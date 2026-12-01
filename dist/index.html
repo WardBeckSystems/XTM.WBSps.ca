@@ -17,32 +17,32 @@
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
       var isWbsPs = /(^|\.)wbsps\.ca$/i.test(host);
 
-      var title = "Ward-Beck Systems";
+      var title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       var icon = "favicon-wbs-dark.svg";
 
       if (isMcLight) {
-        title = "McCurdy Radio Industries";
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
         icon = "favicon-mccurdy-light.svg";
       } else if (isMcDark) {
-        title = "McCurdy Radio Industries";
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
         icon = "favicon-mccurdy-dark.svg";
       } else if (isWbsCa) {
-        title = "Ward-Beck Systems";
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
         icon = "favicon-wbs-ca.svg";
       } else if (isWbsPs) {
-        title = "Ward-Beck Systems Preservation Society";
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
         icon = "favicon-wbs-dark.svg";
       } else {
         try {
           var saved = localStorage.getItem("xtm.mode");
           if (saved === 'mccurdy-light') {
-            title = "McCurdy Radio Industries";
+            title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
             icon = "favicon-mccurdy-light.svg";
           } else if (saved === 'mccurdy-dark') {
-            title = "McCurdy Radio Industries";
+            title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
             icon = "favicon-mccurdy-dark.svg";
           } else if (saved === 'wbs-ca') {
-            title = "Ward-Beck Systems";
+            title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
             icon = "favicon-wbs-ca.svg";
           }
         } catch (_) {}
@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-CN-eOMm_.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-KtJ6UX58.css">
+  <script type="module" crossorigin src="./assets/index-DVK-5aTf.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B3INzCSW.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -115,6 +115,8 @@
       <div class="meter-unit routing-unit" id="generatorsStage" style="display: none;"></div>
       <!-- Ref Tones: the POD-33 AES DARS & precision tone generator (moved here from the generators by GeneratorsView) -->
       <div class="meter-unit routing-unit" id="reftonesStage" style="display: none;"></div>
+      <!-- Arpeggio: the ABS-1 Bit Spitter arpeggio, an 8-channel song (moved here from the spitters by GeneratorsView) -->
+      <div class="meter-unit routing-unit" id="arpeggioStage" style="display: none;"></div>
       <!-- Transmitters: one EBU DMF / MXL ring buffer per flow (moved here from the data tab by DataStreamView) -->
       <div class="meter-unit routing-unit" id="mxlStage" style="display: none;">
         <div class="routing-console-rack"><div id="mxlRingsStage"></div><div id="mxlCbcStage"></div></div>
@@ -190,9 +192,13 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ref tones</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewGenerators" data-view="generators" role="menuitemradio" aria-checked="false" title="Spitters (ABS-1 Bit Spitter, its set and arpeggio → ABB-1)">
+          <button type="button" class="footer-view-btn" id="btnViewGenerators" data-view="generators" role="menuitemradio" aria-checked="false" title="Spitters (ABS-1 Bit Spitter and its set → ABB-1)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">spitters</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewArpeggio" data-view="arpeggio" role="menuitemradio" aria-checked="false" title="Arpeggio (ABS-1 Bit Spitter arpeggio: an 8-channel song on its own flow and transmitter)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">arpeggio</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewMxl" data-view="mxl" role="menuitemradio" aria-checked="false" title="Transmitters (one MXL flow per transmitter, AES67 out; CBC MXL test generator)">
             <span class="footer-view-led"></span>
@@ -265,7 +271,7 @@
           </button>
 
           <!-- 5. MXL, the Media eXchange Layer (EBU / Linux Foundation DMF): the TAP's flows are MXL flows -->
-          <a href="https://MediaExchangeLayer.com" target="_blank" rel="noopener noreferrer" class="footer-style-btn mxl-btn" id="linkMxl" title="MXL - Media eXchange Layer (MediaExchangeLayer.com)" onclick="event.stopPropagation();">
+          <button type="button" class="footer-style-btn mxl-btn" id="btnMxl" title="MXL - Media eXchange Layer (MediaExchangeLayer.com) - Switch to the MXL style: the future" onclick="event.stopPropagation(); switchOrCycleTab('mxl', event);">
             <svg viewBox="0 0 509 235" width="47" height="22" class="footer-logo-badge" aria-hidden="true" style="border-radius:3px;">
               <rect width="509" height="235" fill="#1b3f95"/>
               <g fill="#ffffff">
@@ -280,7 +286,7 @@
               </g>
             </svg>
             <span class="footer-btn-text mxl-text">MediaExchangeLayer.com</span>
-          </a>
+          </button>
         </div>
       </div>
 
@@ -668,7 +674,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.0.221</span>
+            <span class="build-stamp">v2.0.222</span>
           </div>
         </div>
       </div>
@@ -822,28 +828,30 @@
     var isMcLight = mode === "mccurdy-light";
     var isMcDark = mode === "mccurdy-dark";
     var isWbsCa = mode === "wbs-ca";
-    var isWbsDark = mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa);
+    var isMxl = mode === "mxl"; // the future: the Ward-Beck.com console in MXL colours
+    var isWbsDark = mode === "wbs-dark" || isMxl || (!isMcLight && !isMcDark && !isWbsCa);
 
     document.body.classList.toggle("theme-mccurdy", isMcLight);
     document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
     document.body.classList.toggle("theme-wbs-ca", isWbsCa);
     document.body.classList.toggle("theme-wbs-dark", isWbsDark);
+    document.body.classList.toggle("theme-mxl", isMxl);
 
     var favHref = "favicon-wbs-dark.svg";
     if (isMcLight) {
-      document.title = "McCurdy Radio Industries";
+      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       favHref = "favicon-mccurdy-light.svg";
     } else if (isMcDark) {
-      document.title = "McCurdy Radio Industries";
+      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       favHref = "favicon-mccurdy-dark.svg";
     } else if (isWbsCa) {
-      document.title = "Ward-Beck Systems";
+      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       favHref = "favicon-wbs-ca.svg";
     } else if (/(^|\.)wbsps\.ca$/i.test(location.hostname)) {
-      document.title = "Ward-Beck Systems Preservation Society";
+      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       favHref = "favicon-wbs-dark.svg";
     } else {
-      document.title = "Ward-Beck Systems";
+      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       favHref = "favicon-wbs-dark.svg";
     }
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
@@ -858,10 +866,13 @@
     if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark ? "true" : "false");
     if (btnMcCa) btnMcCa.setAttribute("aria-pressed", isMcDark ? "true" : "false");
     if (btnMcCom) btnMcCom.setAttribute("aria-pressed", isMcLight ? "true" : "false");
+    var btnMxl = document.getElementById("btnMxl");
+    if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark && !isMxl ? "true" : "false");
+    if (btnMxl) btnMxl.setAttribute("aria-pressed", isMxl ? "true" : "false");
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : "#07080a"));
+      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : "#07080a")));
       meta.setAttribute("content", themeColor);
     }
 
@@ -907,7 +918,8 @@
     applyBackdrop(null);
     try { localStorage.removeItem("xtm.backdrop"); } catch (e) {}
     var isCurrent = (targetMode === 'wbs-ca' && document.body.classList.contains('theme-wbs-ca')) ||
-                    (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||
+                    (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark') && !document.body.classList.contains('theme-mxl')) ||
+                    (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
                     (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
                     (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy'));
     if (!isCurrent) {
@@ -1131,7 +1143,7 @@
   var onWardBeckCa = /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host) || urlMode === "wbs-ca";
   var onWardBeckHost = /(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host);
 
-  if (urlMode && (urlMode === 'mccurdy-light' || urlMode === 'mccurdy-dark' || urlMode === 'wbs-ca' || urlMode === 'wbs-dark')) {
+  if (urlMode && (urlMode === 'mccurdy-light' || urlMode === 'mccurdy-dark' || urlMode === 'wbs-ca' || urlMode === 'wbs-dark' || urlMode === 'mxl')) {
     applyMode(urlMode);
   } else if (onWardBeckCa || onWardBeckHost) {
     applyMode('wbs-ca');
@@ -1142,7 +1154,7 @@
   } else {
     try {
       // A link's skin (#view/skin) wins over the one this browser last used
-      var fromLink = (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light)\b/) || [])[1];
+      var fromLink = (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl)\b/) || [])[1];
       if (fromLink) localStorage.setItem("xtm.mode", fromLink);
       var saved = fromLink || localStorage.getItem("xtm.mode");
       if (!saved) {
