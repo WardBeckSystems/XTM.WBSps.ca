@@ -89,6 +89,7 @@ export class DataStreamView {
     this.cacheNeedles();
     const wm = this.container.querySelector('#rcWatermarkBox') as HTMLElement | null;
     if (wm) new WatermarkBox(wm, () => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
+    this.placeModules(); // after the needles and the watermark box are bound: they move, still bound
     this.initXmxlBinding();
     this.startRingsPoll();
     const graphEl = this.container.querySelector('#rcPipelineGraph') as HTMLElement | null;
@@ -120,6 +121,42 @@ export class DataStreamView {
     this.phaseNeedle = this.container.querySelector('#rcPhaseNeedle') as HTMLElement | null;
     this.corrValReadout = this.container.querySelector('#rcCorrValReadout') as HTMLElement | null;
     this.eyeCanvas = this.container.querySelector('#rcEyeCanvas') as HTMLCanvasElement | null;
+  }
+
+  /**
+   * Parts of the data tab that are modules elsewhere (docs/MODULE-CONTRACT.md): the phase correlation is its
+   * own tab (#phaseStage); clock & timing, ring status and the Nielsen watermark stand at the end of the
+   * Receivers bay (it is built by the router, perhaps after this, so wait for it).
+   */
+  private placeModules(): void {
+    const mod = (model: string, ...kids: (Element | null)[]) => {
+      const m = document.createElement('section');
+      m.className = 'wbs-mod rc-moved-mod';
+      m.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
+      kids.forEach((k) => k && m.appendChild(k));
+      return m;
+    };
+    const phase = this.container?.querySelector('.rc-scanalyzer-phase-bar-wrapper') ?? null;
+    const phaseHost = document.getElementById('phaseStage');
+    if (phase && phaseHost) {
+      const bay = document.createElement('div');
+      bay.className = 'wbs-bay';
+      const m = mod('PHASE', phase);
+      m.classList.add('rc-phase-mod');
+      bay.appendChild(m);
+      phaseHost.replaceChildren(bay);
+    }
+    const boxes = [...(this.container?.querySelectorAll('.rc-pipeline-telemetry-row > .rc-telemetry-box:not(.wm-box)') ?? [])];
+    const wm = this.container?.querySelector('#rcWatermarkBox') ?? null;
+    let tries = 0;
+    const place = () => {
+      const bay = document.querySelector('#receiversStage .wbs-bay');
+      if (!bay) { if (++tries < 300) requestAnimationFrame(place); return; }
+      const sp = document.createElement('i');
+      sp.className = 'wbs-spacer';
+      bay.append(sp, mod('CLOCK', ...boxes), mod('NIELSEN', wm));
+    };
+    place();
   }
 
   private renderHtml(): string {
@@ -438,7 +475,7 @@ export class DataStreamView {
     this.aes67 = Object.fromEntries(d.transmitters.map((t: any) => [t.flow_id, t]));
     this.aes67At = performance.now();
     // The PTP leader the AES67 SDPs name; without PTP the streams run on this machine's (NTP) clock.
-    const cm = this.container?.querySelector('#rcClockMaster');
+    const cm = document.getElementById('rcClockMaster'); // a module in the Receivers bay now
     const l = d.ptp_leader;
     const text = l ? `PTP domain ${l.domain} · GM ${l.identity}` : 'system clock (NTP)';
     if (cm && cm.textContent !== text) cm.textContent = text;

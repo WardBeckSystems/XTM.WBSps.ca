@@ -7,6 +7,7 @@
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
+ * - phase:      the stereo phase correlation
  * - hardware:   the TAP's outputs to the sound cards
  * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards)
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
@@ -16,7 +17,7 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'hardware' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'hardware' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -24,6 +25,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
+  phase: { ids: ['phaseStage'], display: 'block' },
   hardware: { ids: ['hardwareStage'], display: 'block' },
   reftones: { ids: ['reftonesStage'], display: 'block' },
   generators: { ids: ['generatorsStage'], display: 'block' },

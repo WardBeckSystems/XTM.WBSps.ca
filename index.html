@@ -129,6 +129,8 @@
 
       <!-- Receivers: the Network and MoIP flows the TAP listens to (router CH 9 / CH 10) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
+      <!-- Phase: the stereo phase correlation, its own tab (moved here from the data tab by DataStreamView) -->
+      <div class="meter-unit routing-unit" id="phaseStage" style="display: none;"></div>
 
       <!-- Hardware: the TAP's outputs to the sound cards -->
       <div class="meter-unit routing-unit" id="hardwareStage" style="display: none;"></div>
@@ -186,6 +188,10 @@
           <button type="button" class="footer-view-btn" id="btnViewHardware" data-view="hardware" role="menuitemradio" aria-checked="false" title="Hardware (the TAP's outputs to the sound cards)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">hardware</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPhase" data-view="phase" role="menuitemradio" aria-checked="false" title="Phase (stereo phase correlation)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">phase</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards)">
             <span class="footer-view-led"></span>
