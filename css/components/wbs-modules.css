@@ -129,3 +129,28 @@ body.theme-wbs-ca .wbs-spacer {
 }
 body.theme-wbs-ca .wbs-radar { box-shadow: inset 0 0 22px 6px rgba(0, 0, 0, 0.9), inset 0 0 0 2px #000, 0 0 0 4px #6d6a5e, 0 0 0 6px #2a2b2a, 0 0 0 8px #b9b5a5, 0 3px 0 8px rgba(255, 255, 255, 0.5); }
 .wbs-mod .wbs-radar { margin: 10px auto; width: calc(90% - 16px) !important; }
+
+/* selector row (M451): a scribble strip — white card, icon + words in black — then its latching button.
+   <div class="wbs-sels"><button class="wbs-sel active"><svg…/><span>1 kHz</span></button>…</div> */
+.wbs-sels { display: grid; grid-template-columns: repeat(var(--wbs-keys, 2), minmax(0, 1fr)); gap: 3px 6px; }
+.wbs-sel {
+  position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; height: 19px; margin: 0;
+  padding: 0 22px 0 4px; border: 0; cursor: pointer; color: #111; text-align: left;
+  font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background:
+    linear-gradient(#f4f1e6, #f4f1e6) 1px 1px / calc(100% - 22px) calc(100% - 2px) no-repeat,
+    linear-gradient(#9a968a, #9a968a) left top / calc(100% - 20px) 100% no-repeat;
+}
+.wbs-sel::after {
+  content: ''; position: absolute; right: 0; top: 1px; width: 17px; height: 16px; box-sizing: border-box; border-radius: 2px;
+  background: linear-gradient(180deg, #3a3f45, #23272b); border: 1px solid #0c0e10;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #0c0e10;
+}
+.wbs-sel.active::after, .wbs-sel[aria-pressed="true"]::after {
+  top: 2px;
+  background: radial-gradient(circle at 45% 35%, #e6ffb8, #8fe33a 60%, #4c8f13);
+  box-shadow: 0 0 7px rgba(157, 255, 58, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 1px 0 #0c0e10;
+}
+.wbs-sels .wbs-sel svg { flex: none; width: 24px; height: 10px; display: block; overflow: visible; color: #111; }
+.wbs-sel span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbs-sel:disabled { opacity: 0.4; cursor: default; }
