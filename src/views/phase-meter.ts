@@ -1,0 +1,110 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/**
+ * The phase correlation meter: the console's own VU meter (bezel, glass, lamp-lit face, housing, needle:
+ * whatever the theme and the meter style are) with its scale reprinted -1 … 0 … +1. A copy of the live
+ * meter, so it follows every theme, lamp and movement; rebuilt whenever the console rebuilds its meter.
+ */
+import type { MeterArt } from '../../WebRouter/src';
+import { makePolar, makeArc, tickLine } from './xtm/lib/svg';
+import { R } from './xtm/layout/wbs-layout';
+import { VU_RED } from './xtm/faces/vu/vu-scale';
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/** -1 … +1 printed in the face's own ink: red where the two sides fight (below 0), ink from 0 to mono. */
+function phaseScale(px: number, py: number, span: number, ink: string): string {
+  const P = makePolar(px, py);
+  const arc = makeArc(P);
+  const a = (v: number) => v * span;
+  const col = (v: number) => (v < 0 ? VU_RED : ink);
+  let s = arc(a(0), a(1), R, 3.8, ink) + arc(a(-1), a(0), R + 3, 10, VU_RED);
+  for (let i = -10; i <= 10; i++) {
+    const v = i / 10;
+    if (i % 5 === 0) {
+      const [tx, ty] = P(a(v), R + 46);
+      const label = v === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v) === 1 ? '1' : '.5'}`;
+      s += tickLine(P, a(v), R, R + 24, col(v), '4.2')
+        + `<text x="${tx.toFixed(1)}" y="${(ty + 8).toFixed(1)}" font-size="26" font-weight="700" text-anchor="middle" fill="${col(v)}">${label}</text>`;
+    } else s += tickLine(P, a(v), R, R + 13, col(v), '2.6');
+  }
+  // what the two ends mean, inside the arc like the VU's percentage scale
+  const [ox, oy] = P(a(-0.82), R - 30), [mx, my] = P(a(0.82), R - 30);
+  s += `<text x="${ox.toFixed(1)}" y="${(oy + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${VU_RED}">OUT</text>
+    <text x="${mx.toFixed(1)}" y="${(my + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${ink}">MONO</text>
+    <text x="${px}" y="${py - R + 52}" font-size="20" font-weight="800" text-anchor="middle" letter-spacing="5" fill="${ink}">PHASE</text>`;
+  return s;
+}
+
+export class PhaseMeter {
+  readonly el: HTMLElement;
+  private svg: SVGSVGElement;
+  private src: Element | null = null;
+  private needle: SVGGElement | null = null;
+  private span = 45;
+  private val = 1;
+
+  constructor(private art: () => MeterArt | null) {
+    this.el = document.createElement('div');
+    this.el.className = 'wbs-mod-meter rc-phase-meter';
+    this.svg = document.createElementNS(NS, 'svg');
+    this.svg.setAttribute('role', 'img');
+    this.svg.setAttribute('aria-label', 'Phase correlation: −1 out of phase … +1 mono');
+    this.svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    this.el.appendChild(this.svg);
+  }
+
+  /** Copy the console's meter again when it has been rebuilt (theme, lamp, movement). */
+  private sync(): void {
+    const art = this.art();
+    const src = art ? document.getElementById(art.href) : null;
+    if (!art || !src || src === this.src) return;
+    this.src = src;
+    const [px, py] = art.pivot;
+    const meter = src.cloneNode(true) as Element;
+    const scale = meter.querySelector('.xt-scale');
+    const ink = scale?.getAttribute('data-ink') || '#141008';
+    this.span = /meter-style-(fisam|sifam)\b/.test(src.getAttribute('class') ?? '') ? 50 : 45;
+    if (scale) {
+      const g = document.createElementNS(NS, 'g');
+      g.innerHTML = phaseScale(px, py, this.span, ink);
+      scale.replaceWith(g);
+    }
+    meter.querySelectorAll('.xtm-phase-needle').forEach((n) => n.remove()); // the VU's own % needle
+    // The console's needle, in its place (under the glass and the bezel), turned by the correlation
+    const oldNeedle = meter.querySelector(`#${CSS.escape(art.needle)}`);
+    this.needle = document.createElementNS(NS, 'g');
+    if (oldNeedle) {
+      this.needle.innerHTML = oldNeedle.innerHTML;
+      oldNeedle.replaceWith(this.needle);
+    }
+    const housing = art.under ? document.getElementById(art.under)?.cloneNode(true) as Element | undefined : undefined;
+    const root = document.createElementNS(NS, 'g');
+    if (housing) root.appendChild(housing);
+    root.appendChild(meter);
+    root.querySelectorAll('title').forEach((t) => t.remove());
+    for (const el of [root, ...Array.from(root.querySelectorAll('*'))]) {
+      el.removeAttribute('id'); // clip paths and gradients then resolve to the console's own (same geometry)
+      el.removeAttribute('data-btn');
+      el.classList.remove('xtm-btn');
+    }
+    root.setAttribute('pointer-events', 'none');
+    this.svg.setAttribute('viewBox', art.box.join(' ')); // cropped just below the glass, as on the strips
+    this.svg.replaceChildren(root);
+    this.pivot = [px, py];
+    this.draw();
+  }
+
+  private pivot: [number, number] = [0, 0];
+
+  private draw(): void {
+    this.needle?.setAttribute('transform', `rotate(${(this.val * this.span).toFixed(2)} ${this.pivot[0]} ${this.pivot[1]})`);
+  }
+
+  /** Correlation -1 … +1, with a movement's damping. */
+  set(corr: number): void {
+    this.sync();
+    const target = Math.max(-1, Math.min(1, Number.isFinite(corr) ? corr : 0));
+    this.val += (target - this.val) * 0.2;
+    if (this.el.isConnected && this.el.offsetParent !== null) this.draw();
+  }
+}

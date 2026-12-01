@@ -36,7 +36,11 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
 6. **Latching push buttons** (`wbs-key`) for every choice; lit (`active`) = latched. Short labels; the long name
    goes in the title.
 7. **Make the most of the space**: no empty module face; shrink or spread the modules instead.
-8. **Theme tokens**: dark M498 face by default, cream on Ward-Beck.ca (`body.theme-wbs-ca`).
+8. **Theme tokens**: the rack wears the console's materials in every theme — extrusions `--wbs-rail-hi/mid/lo/line`,
+   the empty bay `--wbs-bay-bg`, the face `--wbs-plate` (`--wbs-plate-v` on spacers), lettering `--wbs-ink`, legends
+   `--wbs-legend` (css/skins/data-themes.css). No hex colours in a view's module styles.
+9. **Off greys out**: a group whose function is switched off gets `wbs-dim` (POD-33: LEVEL Off dims the rest; the
+   LEVEL keys stay as they are, to turn it back on).
 
 ## Hooks
 

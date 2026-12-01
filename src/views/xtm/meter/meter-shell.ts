@@ -57,12 +57,15 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
     }
   }
 
+  // The printed scale in its own group: a copy of this meter can print another (the Phase tab's -1 … +1)
+  s += `<g class="xt-scale" data-ink="${ink}">`;
   if (kind === 'vu') {
     s += style.renderScale ? style.renderScale(ctx) : renderVuScale(ctx);
     s += style.legend(ctx);
   } else {
     s += renderPpmFace(ctx, ppmStandard, isBlackPpm);
   }
+  s += `</g>`;
 
   // Lower half of the face: Brand logos ALWAYS correspond to the active page theme!
   // Clicking either logo cycles the meter styles. Ctrl+Alt+Click toggles Dual Meter only mode.

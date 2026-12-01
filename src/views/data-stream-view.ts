@@ -19,6 +19,7 @@ import {
 } from '../audio/engine/sources/xmxl-discovery';
 import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
+import { PhaseMeter } from './phase-meter';
 import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
 import { module as wbsModule } from '../modules/wbs-module';
 
@@ -32,8 +33,6 @@ export class DataStreamView {
   isBuilt: boolean = false;
 
   // Scanalyzer Audio Eye Visualizer
-  phaseNeedle: HTMLElement | null = null;
-  corrValReadout: HTMLElement | null = null;
   eyeCanvas: HTMLCanvasElement | null = null;
   cachedWaveform: any = null;
   // Real MXL ring state polled from /api/mxl/rings (no synthesized data)
@@ -118,17 +117,16 @@ export class DataStreamView {
 
   private cacheNeedles(): void {
     if (!this.container) return;
-    this.phaseNeedle = this.container.querySelector('#rcPhaseNeedle') as HTMLElement | null;
-    this.corrValReadout = this.container.querySelector('#rcCorrValReadout') as HTMLElement | null;
     this.eyeCanvas = this.container.querySelector('#rcEyeCanvas') as HTMLCanvasElement | null;
   }
 
   /**
    * Parts of the data tab that are modules elsewhere (docs/MODULE-CONTRACT.md): the phase correlation is its
-   * own tab (#phaseStage); clock & timing, ring status and the Nielsen watermark stand at the end of the
-   * Receivers bay (it is built by the router, perhaps after this, so wait for it).
+   * own tab (#phaseStage), the console's VU meter reprinted -1 … +1 (phase-meter.ts); clock & timing with the
+   * ring status stand in the Timing rack, the Nielsen watermark at the end of the Receivers bay (both bays
+   * are built by other views, perhaps after this, so wait for them).
    */
-  private phaseMeterNeedle: Element | null = null;
+  private phaseMeter: PhaseMeter | null = null;
 
   private placeModules(): void {
     const mod = (model: string, ...kids: (Element | null)[]) => {
@@ -138,41 +136,30 @@ export class DataStreamView {
       kids.forEach((k) => k && m.appendChild(k));
       return m;
     };
-    const phase = this.container?.querySelector('.rc-scanalyzer-phase-bar-wrapper') ?? null;
+    const spacer = () => { const sp = document.createElement('i'); sp.className = 'wbs-spacer'; sp.setAttribute('aria-hidden', 'true'); return sp; };
     const phaseHost = document.getElementById('phaseStage');
-    if (phase && phaseHost) {
+    if (phaseHost && this.meterArt) {
       const bay = document.createElement('div');
       bay.className = 'wbs-bay';
-      // A correlation meter: -1 (out of phase, red) … 0 … +1 (mono, green), the needle from the meter telemetry
-      const meter = document.createElement('div');
-      meter.className = 'wbs-mod-meter rc-phase-meter';
-      const pt = (v: number, rr: number) => { const a = Math.PI * (1 - (v + 1) / 2); return [150 + rr * Math.cos(a), 150 - rr * Math.sin(a)]; };
-      const arc = (v0: number, v1: number, rr: number) => { const [x0, y0] = pt(v0, rr), [x1, y1] = pt(v1, rr); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${rr} ${rr} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
-      const ticks = [-1, -0.5, 0, 0.5, 1].map((v) => { const [x0, y0] = pt(v, 112), [x1, y1] = pt(v, 126), [tx, ty] = pt(v, 140); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="currentColor" stroke-width="2"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="currentColor">${v > 0 ? '+' : ''}${v}</text>`; }).join('');
-      meter.innerHTML = `<svg viewBox="0 0 300 165" role="img" aria-label="Phase correlation">
-        <path d="${arc(-1, 0, 118)}" fill="none" stroke="#dc2626" stroke-width="8"/>
-        <path d="${arc(0, 1, 118)}" fill="none" stroke="#16a34a" stroke-width="8"/>
-        ${ticks}
-        <text x="150" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" letter-spacing="2">PHASE</text>
-        <line id="rcPhaseMeterNeedle" x1="150" y1="150" x2="150" y2="40" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="150" cy="150" r="7" fill="#ea580c"/>
-      </svg>`;
-      const m = mod('PHASE', meter, phase);
+      this.phaseMeter = new PhaseMeter(this.meterArt);
+      const m = mod('PHASE', this.phaseMeter.el);
       m.classList.add('rc-phase-mod');
+      m.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
       bay.appendChild(m);
       phaseHost.replaceChildren(bay);
     }
     const boxes = [...(this.container?.querySelectorAll('.rc-pipeline-telemetry-row > .rc-telemetry-box:not(.wm-box)') ?? [])];
     const wm = this.container?.querySelector('#rcWatermarkBox') ?? null;
-    let tries = 0;
-    const place = () => {
-      const bay = document.querySelector('#receiversStage .wbs-bay');
-      if (!bay) { if (++tries < 300) requestAnimationFrame(place); return; }
-      const sp = document.createElement('i');
-      sp.className = 'wbs-spacer';
-      bay.append(sp, mod('CLOCK', ...boxes), mod('NIELSEN', wm));
+    const later = (sel: string, put: (bay: Element) => void) => {
+      let tries = 0;
+      const find = () => {
+        const bay = document.querySelector(sel);
+        if (bay) put(bay); else if (++tries < 300) requestAnimationFrame(find);
+      };
+      find();
     };
-    place();
+    later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
+    later('#receiversStage .wbs-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm)));
   }
 
   private renderHtml(): string {
@@ -187,20 +174,6 @@ export class DataStreamView {
 
             <div class="rc-eye-canvas-container">
               <canvas id="rcEyeCanvas" width="440" height="440" class="rc-eye-canvas"></canvas>
-            </div>
-
-            <!-- Scanalyzer Style Phase Correlation Bar -->
-            <div class="rc-scanalyzer-phase-bar-wrapper">
-              <span class="rc-phase-lbl">L</span>
-              <div class="rc-phase-track">
-                <div class="rc-phase-marker-scale">
-                  <span>-1 out of phase</span>
-                  <span id="rcCorrValReadout">corr +0.96</span>
-                  <span>mono +1</span>
-                </div>
-                <div class="rc-phase-needle" id="rcPhaseNeedle" style="left: 98%;"></div>
-              </div>
-              <span class="rc-phase-lbl">R</span>
             </div>
 
             <!-- Telemetry HUD Cards Grid -->
@@ -361,10 +334,7 @@ export class DataStreamView {
     const diff = Math.abs(vuL - vuR);
     const measured = typeof levels?.phaseCorrelation === 'number' && Number.isFinite(levels.phaseCorrelation) ? levels.phaseCorrelation : null;
     const currentPhaseCorr = measured ?? Math.max(-0.95, Math.min(0.98, 1.0 - (diff / 16.0)));
-    if (!this.phaseMeterNeedle) this.phaseMeterNeedle = document.getElementById('rcPhaseMeterNeedle');
-    if (this.phaseMeterNeedle) this.phaseMeterNeedle.setAttribute('transform', `rotate(${(Math.max(-1, Math.min(1, currentPhaseCorr)) * 90).toFixed(1)} 150 150)`);
-    if (this.corrValReadout) this.corrValReadout.textContent = `corr ${currentPhaseCorr >= 0 ? '+' : ''}${currentPhaseCorr.toFixed(2)}`;
-    if (this.phaseNeedle) this.phaseNeedle.style.left = `${((currentPhaseCorr + 1.0) / 2.0) * 100}%`;
+    this.phaseMeter?.set(currentPhaseCorr);
 
     this.renderFlowRings([ringColor0, ringColor1], isMcDark, isMcLight, isWbsCa);
 

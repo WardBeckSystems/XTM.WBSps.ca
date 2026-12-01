@@ -89,19 +89,12 @@
   --m498-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%);
   flex: none; width: 190px; height: var(--dv-h, 520px); min-height: 300px; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 6px; position: relative; padding: 8px 14px 30px;
-  color: #e6eaee; border-radius: 2px;
-  background:
+  color: var(--wbs-ink, #e6eaee); border-radius: 2px;
+  background: /* the rack's theme tokens (css/skins/data-themes.css) */
     var(--m498-trim) left top / 5px 100% no-repeat,
     var(--m498-trim) right top / 5px 100% no-repeat,
-    linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%);
-}
-body.theme-wbs-ca .dv-m498 {
-  color: #2a2b2a;
-  background:
-    var(--m498-trim) left top / 5px 100% no-repeat,
-    var(--m498-trim) right top / 5px 100% no-repeat,
-    linear-gradient(180deg, #e3e0d4 0%, #d6d3c6 100%);
-  box-shadow: inset 0 0 0 1px #8c897b;
+    var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%));
+  box-shadow: inset 0 0 0 1px var(--wbs-edge, transparent);
 }
 .dv-screw { display: block; width: 18px; height: 18px; background: var(--m498-screw) center / 18px 18px no-repeat; }
 .dv-screw-bottom { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); }

@@ -4,7 +4,8 @@
  * (AMS8-1A front panel: two bars per pair, the scale beside them, CH numbers at the foot).
  * Only the shell is new; scale, colours, ballistics, peak hold and the DOM updater are the POD-22's.
  *
- * Rack8 lays four of them side by side (stereo spacing) for an 8-channel flow.
+ * Rack8 lays four of them side by side (stereo spacing) for an 8-channel flow; or, when its host holds
+ * `[data-meter-ch]` slots (the AMS-81's channel strips), one bar per channel right beside each fader.
  */
 
 import { Pod22View } from './pod22-view';
@@ -22,14 +23,17 @@ const TOP = 3;
 const MARKS = new Set(['PK', '+14', '+10', '+5', '0', '-5', '-10', '-15', '-20', '-28', '-36']);
 
 export class Pod22Micro extends Pod22View {
-  constructor(container: HTMLElement | null, readonly labels: [string, string]) {
+  /** labels: a stereo pair (two bars, the scale beside them), or one channel: a lone bar, no scale and
+   *  no legend (the strip it stands in says which channel; the segment colours say how loud). */
+  constructor(container: HTMLElement | null, readonly labels: [string, string] | [string]) {
     super(container);
     this.extendedLed22 = false;
     this.scaleMode = 'vu';
   }
 
-  get W(): number { return 2 * BAR_W + BAR_GAP + SCALE_W; }
-  get H(): number { return TOP + (this.maxP - this.minP + 1) * PITCH + 12; }
+  private get mono(): boolean { return this.labels.length === 1; }
+  get W(): number { return this.mono ? BAR_W : 2 * BAR_W + BAR_GAP + SCALE_W; }
+  get H(): number { return TOP + (this.maxP - this.minP + 1) * PITCH + (this.mono ? TOP : 12); }
 
   /** Centre y of segment p: 0 VU high on the bar, PK at the top. */
   private segY(p: number): number { return TOP + (this.maxP - p) * PITCH + SEG_H / 2; }
@@ -38,15 +42,16 @@ export class Pod22Micro extends Pod22View {
     const h = this.H;
     let s = `<svg class="p22m" viewBox="0 0 ${this.W} ${h}" width="${this.W}" height="${h}" role="img" aria-label="POD-22 ${this.labels.join(' / ')}" style="display:block">
       <rect class="p22-bg" width="${this.W}" height="${h}" fill="#08090b"/>`;
-    for (let row = 0; row < 2; row++) {
+    for (let row = 0; row < this.labels.length; row++) {
       const x = row * (BAR_W + BAR_GAP);
       for (let p = this.minP; p <= this.maxP; p++) {
         const y = this.segY(p) - SEG_H / 2;
         s += `<rect x="${x}" y="${y}" width="${BAR_W}" height="${SEG_H}" rx="0.6" fill="#06080a"/>
           <rect id="pod_led_${row}_${p}" x="${x + 0.5}" y="${y + 0.5}" width="${BAR_W - 1}" height="${SEG_H - 1}" rx="0.5" fill="#111317" opacity="0.15"><title>${this.labels[row]} ${this.SCALE[p - this.minP] ?? ''}</title></rect>`;
       }
-      s += `<text x="${x + BAR_W / 2}" y="${h - 3}" text-anchor="middle" font-size="5.5" font-weight="700" fill="#cfd5db" font-family="Helvetica, Arial, sans-serif">${this.labels[row]}</text>`;
+      if (!this.mono) s += `<text x="${x + BAR_W / 2}" y="${h - 3}" text-anchor="middle" font-size="5.5" font-weight="700" fill="#cfd5db" font-family="Helvetica, Arial, sans-serif">${this.labels[row]}</text>`;
     }
+    if (this.mono) return s + '</svg>';
     const sx = 2 * BAR_W + BAR_GAP + SCALE_W / 2;
     this.SCALE.forEach((lb, i) => {
       if (!MARKS.has(lb)) return;
@@ -73,11 +78,23 @@ function pairFrame(lv: ChannelLevels | null, a: number, b: number): MeterFrameTe
   };
 }
 
-/** Four micro POD-22s side by side for CH1-CH8 (stereo spacing between pairs). */
+/** Four micro POD-22s side by side for CH1-CH8 (stereo spacing between pairs), or one bar in each
+ *  `[data-meter-ch]` slot of the host (the AMS-81: a meter beside every fader). */
 export class Pod22Rack8 {
   private pods: Pod22Micro[] = [];
+  private chans: number[] = [];
 
   constructor(host: HTMLElement, channels = 8) {
+    const slots = [...host.querySelectorAll<HTMLElement>('[data-meter-ch]')];
+    if (slots.length) {
+      for (const cell of slots) {
+        const c = +cell.dataset.meterCh!;
+        cell.innerHTML = '';
+        this.chans.push(c);
+        this.pods.push(new Pod22Micro(cell, [`CH${c + 1}`]));
+      }
+      return;
+    }
     host.classList.add('p22m-rack');
     host.innerHTML = '';
     for (let k = 0; k < Math.ceil(channels / 2); k++) {
@@ -89,6 +106,7 @@ export class Pod22Rack8 {
   }
 
   render(lv: ChannelLevels | null): void {
+    if (this.chans.length) { this.pods.forEach((pod, k) => pod.render(POWERED, pairFrame(lv, this.chans[k]!, this.chans[k]!))); return; }
     this.pods.forEach((pod, k) => pod.render(POWERED, pairFrame(lv, 2 * k, 2 * k + 1)));
   }
 }

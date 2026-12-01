@@ -285,3 +285,69 @@ html body .rc-gen-card.active {
   box-shadow: 0 0 0 2px #22c55e, 0 0 14px rgba(34, 197, 94, 0.75);
 }
 html body .rc-gen-card.active .rc-gen-name { color: #22c55e; }
+
+/* =================================================================
+   The rack (css/components/wbs-modules.css): every sub tab's bay of WBS modules wears the
+   console's own materials. B 9906 extrusions (--wbs-rail-*), the empty bay behind the modules
+   (--wbs-bay-bg), the module face (--wbs-plate) and its engraving (--wbs-ink, --wbs-legend).
+   ================================================================= */
+body {                               /* Ward-Beck.com: graphite anodized console */
+  --wbs-rail-hi: #6d737a;
+  --wbs-rail-mid: #444950;
+  --wbs-rail-lo: #1d2024;
+  --wbs-rail-line: #0b0c0e;
+  --wbs-bay-bg: #0d0f11;
+  --wbs-plate: linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%);
+  --wbs-plate-v: linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%);
+  --wbs-ink: #e6eaee;
+  --wbs-legend: #ea580c;
+  --wbs-edge: transparent;
+}
+body.theme-wbs-ca {                  /* Ward-Beck.ca: cream brushed aluminium */
+  --wbs-rail-hi: #e5e3d8;
+  --wbs-rail-mid: #c6c3b3;
+  --wbs-rail-lo: #8c897b;
+  --wbs-rail-line: #5c5a50;
+  --wbs-bay-bg: #9c9989;
+  --wbs-plate: linear-gradient(180deg, #e3e0d4 0%, #d6d3c6 100%);
+  --wbs-plate-v: var(--wbs-plate);
+  --wbs-ink: #2a2b2a;
+  --wbs-legend: #b4500e;
+  --wbs-edge: #8c897b;
+}
+body.theme-mccurdy, body.theme-mccurdy-light {   /* McCurdyRadio.com: ATS cream paper, navy + burgundy ink */
+  --wbs-rail-hi: #ece8dc;
+  --wbs-rail-mid: #d3cebf;
+  --wbs-rail-lo: #9e998b;
+  --wbs-rail-line: #7d786b;
+  --wbs-bay-bg: #b9b4a6;
+  --wbs-plate: linear-gradient(180deg, #ebe7db 0%, #ddd8ca 100%);
+  --wbs-plate-v: var(--wbs-plate);
+  --wbs-ink: #1e3a5f;
+  --wbs-legend: #9f1d1d;
+  --wbs-edge: #b5b1a6;
+}
+body.theme-mccurdy-dark {            /* McCurdyRadio.ca: studio blue console */
+  --wbs-rail-hi: #5f7f9c;
+  --wbs-rail-mid: #3a5670;
+  --wbs-rail-lo: #1b2c3b;
+  --wbs-rail-line: #0f1a23;
+  --wbs-bay-bg: #111b23;
+  --wbs-plate: linear-gradient(90deg, #30506d 0%, #284460 6%, #223a52 94%, #1b2f43 100%);
+  --wbs-plate-v: linear-gradient(90deg, #30506d 0%, #284460 20%, #223a52 80%, #1b2f43 100%);
+  --wbs-ink: #e2e8f0;
+  --wbs-legend: #f59e0b;
+  --wbs-edge: transparent;
+}
+body.theme-mxl {                     /* MediaExchangeLayer.com: MXL blue, cyan light */
+  --wbs-rail-hi: #3a5cb0;
+  --wbs-rail-mid: #1b3f95;
+  --wbs-rail-lo: #0a1a44;
+  --wbs-rail-line: #040a1c;
+  --wbs-bay-bg: #040a1c;
+  --wbs-plate: linear-gradient(90deg, #13285e 0%, #0f2251 6%, #0b1b42 94%, #081536 100%);
+  --wbs-plate-v: linear-gradient(90deg, #13285e 0%, #0f2251 20%, #0b1b42 80%, #081536 100%);
+  --wbs-ink: #eaf3ff;
+  --wbs-legend: #4fe3ff;
+  --wbs-edge: transparent;
+}
