@@ -24,7 +24,6 @@ const MARKS = new Set(['PK', '+14', '+10', '+5', '0', '-5', '-10', '-15', '-20',
 export class Pod22Micro extends Pod22View {
   constructor(container: HTMLElement | null, readonly labels: [string, string]) {
     super(container);
-    this.dualRow = true;
     this.extendedLed22 = false;
     this.scaleMode = 'vu';
   }
