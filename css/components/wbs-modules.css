@@ -32,15 +32,16 @@
   flex: 1 1 var(--wbs-mod-w, 150px); max-width: var(--wbs-mod-max, 240px); min-width: 0; min-height: 0; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 9px 26px; overflow: hidden;
   color: #e6eaee; font: 700 0.6rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  background:
+  --wbs-face:
     var(--wbs-screw) center bottom 5px / 16px 16px no-repeat,
     var(--wbs-trim) left top / 4px 100% no-repeat,
     var(--wbs-trim) right top / 4px 100% no-repeat,
     linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%);
+  background: var(--wbs-face);
 }
 body.theme-wbs-ca .wbs-mod {
   color: #2a2b2a;
-  background:
+  --wbs-face:
     var(--wbs-screw) center bottom 5px / 16px 16px no-repeat,
     var(--wbs-trim) left top / 4px 100% no-repeat,
     var(--wbs-trim) right top / 4px 100% no-repeat,
@@ -94,3 +95,14 @@ body.theme-wbs-ca .wbs-spacer {
 }
 .wbs-mod-meter .wr-theme-meters-wrap { width: 100% !important; margin: 0 !important; }
 .wbs-mod > .rc-pod-out-name { align-self: stretch; margin: 0 4%; text-align: center; }
+/* the designation strip: white card, black lettering */
+.wbs-mod-label { flex: none; padding: 2px 5px; background: #f4f1e6; color: #111; border: 1px solid #9a968a; border-radius: 1px; font: 800 0.66rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Transmitters: one module per MXL flow — VU on top, the ring eye, the designation, TX · SDP · ID */
+#mxlStage { overflow: hidden !important; padding: 0 !important; }
+#mxlStage > .routing-console-rack, #mxlRingsStage, #mxlRingsStage .rc-data-buffer, #mxlRingsStage .rc-buffer-card { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
+#mxlRingsStage .rc-tx-bay.wbs-bay { display: flex !important; flex: 1 1 auto; gap: 0; margin: 0; }
+#mxlRingsStage .wbs-mod.rc-tx-mod { --wbs-mod-w: 200px; --wbs-mod-max: 280px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; cursor: pointer; }
+#mxlRingsStage .wbs-mod .rc-flow-eye { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; max-height: 100%; object-fit: contain; aspect-ratio: 1; align-self: center; }
+#mxlRingsStage .wbs-mod.active .wbs-mod-label { outline: 2px solid #22c55e; outline-offset: -1px; }
+#mxlRingsStage .wbs-mod.rc-tx-mod.idle { opacity: 0.55; cursor: default; }

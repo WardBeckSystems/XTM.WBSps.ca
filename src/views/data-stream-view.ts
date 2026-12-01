@@ -20,6 +20,7 @@ import {
 import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
+import { module as wbsModule } from '../modules/wbs-module';
 
 /** Ring audio fades out with age and is gone this many seconds after the write head passed. */
 const FADE_S = 8;
@@ -215,7 +216,7 @@ export class DataStreamView {
             <!-- Top: Continuous Circular Ring Buffer -->
             <div class="rc-buffer-card">
               <!-- One EBU DMF ring buffer per MXL flow the engine writes, each with copyable connection info -->
-              <div class="rc-flow-rings" id="rcFlowRings"></div>
+              <div class="rc-tx-bay wbs-bay" id="rcFlowRings"></div>
 
             </div>
         </div>
@@ -537,21 +538,20 @@ export class DataStreamView {
       grid.innerHTML = flows.length === 0
         ? '<div class="rc-gen-empty">No MXL flows: start ward-beck-audio-tab.py (port 8467)</div>'
         : flows.map((f, i) => `
-          <div class="rc-flow-ring-card${f.idle ? ' idle' : ''}" data-flow-ring="${esc(f.flow_id)}" title="${esc(f.label)}\n${f.idle ? 'Not made by this TAP yet: restart the TAP' : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}">
-            <div class="rc-flow-ring-head${this.aes67For(f.flow_id) ? ' rc-aes67-tx' : ''}"${this.aes67For(f.flow_id) ? ` data-aes67="${esc(f.flow_id)}"` : ''}>
-              ${this.aes67For(f.flow_id) ? '<span class="rc-led-dot rc-aes67-led"></span>' : ''}
-              <span class="rc-flow-ring-name" id="rcFlowName${i}">${esc(f.label)}</span>
-              ${this.aes67For(f.flow_id) ? `
-              <span class="rc-aes67-addr"></span>
-              <button type="button" class="rc-aes67-btn" data-aes67-tx="${esc(f.flow_id)}" title="AES67 on the network (SAP + Bonjour)">TX</button>
-              <button type="button" class="rc-flow-copy" data-aes67-sdp="${esc(f.flow_id)}" title="Copy AES67 SDP (ts-refclk names the PTP leader)" aria-label="Copy AES67 SDP for ${esc(f.label)}">SDP</button>` : ''}
-              <button type="button" class="rc-flow-copy" data-flow-copy="${esc(f.flow_id)}" title="Copy MXL flow ID ${esc(f.flow_id)}\n\n${esc(this.connectionInfo(f))}" aria-label="Copy MXL flow ID for ${esc(f.label)}">ID</button>
-            </div>
-            <div class="rc-flow-ring-chs">
-              <canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye"></canvas>
-              <div class="rc-tx-vus">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>
-            </div>
-          </div>`).join('');
+          ${wbsModule({
+            model: String(f.label).split(' · ')[0],
+            cls: `rc-tx-mod${f.idle ? ' idle' : ''}`,
+            attrs: { 'data-flow-ring': f.flow_id, title: `${f.label}\n${f.idle ? 'Not made by this TAP yet: restart the TAP' : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}` },
+            meter: `<div class="rc-tx-vus">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
+            body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye"></canvas>
+              <div class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</div>
+              <div class="wbs-keys rc-flow-ring-head${this.aes67For(f.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(f.flow_id) ? 3 : 1}"${this.aes67For(f.flow_id) ? ` data-aes67="${esc(f.flow_id)}"` : ''}>
+                ${this.aes67For(f.flow_id) ? `
+                <button type="button" class="wbs-key rc-aes67-btn" data-aes67-tx="${esc(f.flow_id)}" title="AES67 on the network (SAP + Bonjour)">TX</button>
+                <button type="button" class="wbs-key" data-aes67-sdp="${esc(f.flow_id)}" title="Copy AES67 SDP (ts-refclk names the PTP leader)" aria-label="Copy AES67 SDP for ${esc(f.label)}">SDP</button>` : ''}
+                <button type="button" class="wbs-key" data-flow-copy="${esc(f.flow_id)}" title="Copy MXL flow ID ${esc(f.flow_id)}\n\n${esc(this.connectionInfo(f))}" aria-label="Copy MXL flow ID for ${esc(f.label)}">ID</button>
+              </div>`,
+          })}`).join('');
       grid.querySelectorAll('[data-flow-ring]').forEach((card) => {
         card.addEventListener('click', (e) => {
           const t = e.target as HTMLElement;
@@ -582,8 +582,7 @@ export class DataStreamView {
       // The transmitter's name is what feeds it (the router names it; the SDP carries it)
       const nameEl = grid.querySelector(`#rcFlowName${i}`);
       const txName = this.aes67For(f.flow_id)?.name as string | undefined;
-      const tag = String(f.label).split(' · ')[0];
-      const shown = txName ? `${tag} · ${txName}` : f.label;
+      const shown = txName ?? String(f.label).split(' · ').slice(1).join(' · '); // the model is on the module's top
       if (nameEl && nameEl.textContent !== shown) nameEl.textContent = shown;
       grid.querySelector(`[data-flow-ring="${CSS.escape(f.flow_id)}"]`)?.classList.toggle('active', f.flow_id === eyeId);
       // Same eye as the data view: one dial per flow, a band per channel
