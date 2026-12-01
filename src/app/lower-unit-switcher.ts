@@ -9,13 +9,14 @@
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
  * - hardware:   the TAP's outputs to the sound cards
  * - reftones:   Ref Tones, the POD-33 AES DARS & precision tone generator
- * - generators: Spitters: ABS-1 Bit Spitter, its set and arpeggio → ABB-1 Bit Buddy (mode name kept for links)
+ * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
+ * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter, then the CBC MXL test generator
  * - timing:     PTP grandmasters and clocks
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'hardware' | 'reftones' | 'generators' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'hardware' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -26,6 +27,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   hardware: { ids: ['hardwareStage'], display: 'block' },
   reftones: { ids: ['reftonesStage'], display: 'block' },
   generators: { ids: ['generatorsStage'], display: 'block' },
+  arpeggio: { ids: ['arpeggioStage'], display: 'block' },
   mxl: { ids: ['mxlStage'], display: 'block' },
   timing: { ids: ['timingStage'], display: 'block' },
   logging: { ids: ['loggingStage'], display: 'block' },
