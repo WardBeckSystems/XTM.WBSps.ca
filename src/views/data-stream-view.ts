@@ -543,7 +543,7 @@ export class DataStreamView {
             cls: `rc-tx-mod${f.idle ? ' idle' : ''}`,
             attrs: { 'data-flow-ring': f.flow_id, title: `${f.label}\n${f.idle ? 'Not made by this TAP yet: restart the TAP' : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}` },
             meter: `<div class="rc-tx-vus">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
-            body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye"></canvas>
+            body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
               <div class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</div>
               <div class="wbs-keys rc-flow-ring-head${this.aes67For(f.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(f.flow_id) ? 3 : 1}"${this.aes67For(f.flow_id) ? ` data-aes67="${esc(f.flow_id)}"` : ''}>
                 ${this.aes67For(f.flow_id) ? `
