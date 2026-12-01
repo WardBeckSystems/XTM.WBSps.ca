@@ -49,3 +49,28 @@
 .dv-events { margin-top: 8px; max-height: 120px; overflow-y: auto; font-weight: 500; }
 .dv-ev { padding: 1px 0; border-bottom: 1px solid var(--pg-lane-line); }
 .dv-ev-t { color: var(--pg-sub); margin-right: 8px; }
+
+/* WILD · MINE · WRAPPED as three modules the bay's height: a list too long for it flows into another
+   column (the module grows sideways) and the row of modules scrolls left-right */
+.dv-cols { height: var(--dv-h, auto); grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; align-items: stretch; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+.dv-col { display: flex; flex-direction: column; min-height: 0; width: max-content; min-width: 300px; }
+.dv-list { flex: 1 1 auto; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 300px; column-gap: 10px; align-content: start; }
+.dv-col .dv-add { flex: none; width: 300px; }
+.dv-head-auto { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.dv-head-auto .dv-auto { text-transform: none; }
+@media (max-width: 900px) { .dv-cols { height: auto; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); overflow-x: visible; } .dv-col { width: auto; } .dv-list { display: block; } }
+/* Each flow is a selectable button in its module (user, 2026-11-30): raised key, the selected one glows */
+.dv-list .dv-row {
+  border: 1px solid var(--pg-lane-line); border-radius: 4px; margin: 0 0 3px; padding: 4px 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.06)), var(--pg-node, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 1px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+}
+.dv-list .dv-row:nth-child(odd) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.06)), var(--pg-node, transparent); }
+.dv-list .dv-row:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 0 1px var(--pg-flow); }
+.dv-list .dv-row:active { transform: translateY(1px); }
+.dv-list .dv-row.dv-open { outline: 0; border-color: #f97316; box-shadow: 0 0 0 1.5px #f97316, 0 0 10px 2px rgba(249, 115, 22, 0.5); }
+/* the SDP module: the same height, its text scrolls inside it */
+.dv-sdp-col[hidden] { display: none; }
+.dv-sdp-col { width: 360px; min-width: 300px; }
+.dv-sdp-col .dv-sdp { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; }

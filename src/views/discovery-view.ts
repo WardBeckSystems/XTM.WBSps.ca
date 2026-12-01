@@ -41,24 +41,27 @@ export class DiscoveryView {
   private key = '';
 
   constructor(private el: HTMLElement) {}
+  private fitModules: () => void = () => {};
 
   build(): this {
     this.el.innerHTML = `
       <div class="routing-console-rack"><div class="rc-pipeline-graph dv-discovery">
         <div class="dv-bar">
           <div class="pg-status" id="dvStatus"></div>
-          <div class="dv-auto" role="group" aria-label="Automatic translation">
-            <span class="dv-auto-tag">AUTO</span>
-            <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
-            <button type="button" class="dv-key" data-auto="ravenna" title="Every SAP session also on RAVENNA (never doubled)">SAP→RAV</button>
-            <button type="button" class="dv-key" data-auto="local" title="A new wrapped stream goes on both">NEW→BOTH</button>
-          </div>
         </div>
+        <!-- Three modules: WILD, MINE, WRAPPED (its AUTO switches on its face). Each fits the bay's
+             height and grows sideways into more columns; the bay scrolls left-right. -->
         <div class="dv-cols">
-          <section class="dv-col" aria-label="Sources in the wild"><div class="dv-head">In the wild</div><div id="dvWild"></div></section>
-          <section class="dv-col" aria-label="This TAP's transmitters"><div class="dv-head">Mine</div><div id="dvMine"></div></section>
-          <section class="dv-col" aria-label="Wrapped pseudo devices"><div class="dv-head">Wrapped</div>
-            <div id="dvWrapped"></div>
+          <section class="dv-col" aria-label="Sources in the wild"><div class="dv-head">Wild</div><div class="dv-list" id="dvWild"></div></section>
+          <section class="dv-col" aria-label="This TAP's transmitters"><div class="dv-head">Mine</div><div class="dv-list" id="dvMine"></div></section>
+          <section class="dv-col" aria-label="Wrapped pseudo devices"><div class="dv-head dv-head-auto">Wrapped
+            <div class="dv-auto" role="group" aria-label="Automatic translation">
+              <span class="dv-auto-tag">AUTO</span>
+              <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
+              <button type="button" class="dv-key" data-auto="ravenna" title="Every SAP session also on RAVENNA (never doubled)">SAP→RAV</button>
+              <button type="button" class="dv-key" data-auto="local" title="A new wrapped stream goes on both">NEW→BOTH</button>
+            </div></div>
+            <div class="dv-list" id="dvWrapped"></div>
             <div class="dv-add">
               <textarea id="dvAddText" rows="3" spellcheck="false" placeholder="Paste an SDP, or rtsp://host:port/by-name/…" aria-label="SDP or RTSP URL to wrap"></textarea>
               <div class="dv-add-row">
@@ -69,11 +72,34 @@ export class DiscoveryView {
               </div>
             </div>
           </section>
+          <!-- the clicked flow's SDP: a fourth module beside the three -->
+          <section class="dv-col dv-sdp-col" id="dvSdpCol" aria-label="The selected flow's SDP" hidden>
+            <div class="dv-head" id="dvSdpHead">SDP</div>
+            <pre class="dv-sdp" id="dvSdp"></pre>
+          </section>
         </div>
-        <pre class="dv-sdp" id="dvSdp" hidden></pre>
         <div class="dv-events" id="dvEvents"></div>
       </div></div>`;
     this.el.addEventListener('click', (e) => this.click(e));
+    // The modules take the bay's visible height (their tops and bottoms stay on screen)
+    const cols = this.el.querySelector<HTMLElement>('.dv-cols')!;
+    const fit = () => {
+      if (!this.el.offsetParent) return;
+      const room = this.el.clientHeight - (cols.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop) - 14;
+      cols.style.setProperty('--dv-h', `${Math.max(260, room)}px`);
+      // as many buttons down each module as fit; the rest flow into its next column
+      cols.querySelectorAll<HTMLElement>('.dv-list').forEach((list) => {
+        const col = list.parentElement!;
+        const cs = getComputedStyle(col);
+        const others = [...col.children].filter((c) => c !== list).reduce((a, c) => a + (c as HTMLElement).offsetHeight, 0);
+        const avail = col.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others - 8;
+        list.style.gridTemplateRows = `repeat(${Math.max(1, Math.floor(avail / 37))}, max-content)`;
+      });
+    };
+    this.fitModules = fit;
+    new ResizeObserver(fit).observe(this.el);
+    window.addEventListener('resize', fit);
+    new MutationObserver(fit).observe(this.el, { attributes: true, attributeFilter: ['style'] });
     this.el.querySelector<HTMLInputElement>('#dvFile')!.addEventListener('change', async (e) => {
       const f = (e.target as HTMLInputElement).files?.[0];
       if (f) this.post({ import: await f.text() });
@@ -160,7 +186,7 @@ export class DiscoveryView {
       const s = this.el.querySelector<HTMLElement>('#dvStatus');
       if (s) s.innerHTML = `The TAP is not running on this machine. <a href="${TAP_DOWNLOAD}" target="_blank" rel="noopener">Get the Ward-Beck Audio Tap</a>`;
       for (const id of ['dvWild', 'dvMine', 'dvWrapped', 'dvEvents']) this.el.querySelector(`#${id}`)!.innerHTML = '';
-      this.el.querySelector<HTMLElement>('#dvSdp')!.hidden = true;
+      this.el.querySelector<HTMLElement>('#dvSdpCol')!.hidden = true;
       return;
     }
     const d = this.d;
@@ -225,9 +251,12 @@ export class DiscoveryView {
     const row = col === 'wild' ? wild.find((w) => w.key === id) : col === 'wrapped' ? wrapped.find((w) => w.id === id) : null;
     const mineRow = col === 'mine' ? mine.find((m) => m.key === id) : null;
     const text = row?.sdp ?? (mineRow ? `${mineRow.name}: ${addr(mineRow)} · ${fmt(mineRow)} · ${mineRow.engine} · flow ${mineRow.source_flow}` : '');
-    pre.hidden = !text;
+    const sdpCol = this.el.querySelector<HTMLElement>('#dvSdpCol')!;
+    sdpCol.hidden = !text;
+    this.el.querySelector('#dvSdpHead')!.textContent = `SDP · ${row?.name ?? mineRow?.name ?? ''}`;
     pre.textContent = text ? String(text).replace(/\r/g, '') : '';
 
+    this.fitModules();
     const ev: any[] = d.events ?? [];
     this.el.querySelector('#dvEvents')!.innerHTML = ev.slice(-30).reverse().map((e) =>
       `<div class="dv-ev"><span class="dv-ev-t">${new Date(e.t * 1000).toLocaleTimeString([], { hour12: false })}</span>${esc(e.msg)}</div>`).join('');

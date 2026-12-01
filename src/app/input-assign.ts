@@ -16,17 +16,17 @@ const KEY = 'xtm.inputAssign';
 const DEFAULTS = ['dev:', 'tab', 'bitbuddy', 'pod33']; // the tone is input 4 (the XTM-4's TEST GEN button)
 const BUILTIN: InputChoice[] = [
   { id: 'tab', name: 'Browser Tab', short: 'TAB', group: 'Console' },
-  { id: 'pod33', name: 'POD-33 AES1', short: 'POD-33', group: 'Console' },
-  { id: 'pod33:2', name: 'POD-33 AES2', short: 'POD-33 AES2', group: 'Console' },
-  { id: 'pod33:3', name: 'POD-33 AES3', short: 'POD-33 AES3', group: 'Console' },
-  { id: 'pod33:4', name: 'POD-33 AES4', short: 'POD-33 AES4', group: 'Console' },
+  { id: 'pod33', name: 'POD-33 REF 1', short: 'POD-33', group: 'Console' },
+  { id: 'pod33:2', name: 'POD-33 REF 2', short: 'POD-33 REF 2', group: 'Console' },
+  { id: 'pod33:3', name: 'POD-33 REF 3', short: 'POD-33 REF 3', group: 'Console' },
+  { id: 'pod33:4', name: 'POD-33 REF 4', short: 'POD-33 REF 4', group: 'Console' },
   { id: 'bitbuddy', name: 'Bit Buddy', short: 'BIT BUDDY', group: 'Console' },
   { id: 'netrx', name: 'Network Receiver (CH 8)', short: 'NETWORK', group: 'AoIP' },
   { id: 'moiprx', name: 'MoIP Receiver (CH 9)', short: 'MOIP', group: 'AoIP' },
 ];
 /** Router input index for the built-in generators and the tab. */
 const ROUTER_IDX: Record<string, number> = { tab: 1, pod33: 2, 'pod33:2': 3, 'pod33:3': 4, 'pod33:4': 5, bitbuddy: 6, netrx: 7, moiprx: 8 };
-/** Web Router input rows (CH 1-9) as button assignments: CH 1 Soundcard In is the default input; CH 3-6 are POD-33 AES1-4; CH 8 / 9 the network and MoIP receivers. */
+/** Web Router input rows (CH 1-9) as button assignments: CH 1 Soundcard In is the default input; CH 3-6 are the POD-33's four reference tones (REF 1-4); CH 8 / 9 the network and MoIP receivers. */
 const ROUTER_ROWS = ['dev:', 'tab', 'pod33', 'pod33:2', 'pod33:3', 'pod33:4', 'bitbuddy', 'netrx', 'moiprx'];
 const assignListeners = new Set<() => void>();
 
@@ -295,7 +295,7 @@ export function openInputPicker(n: number, x: number, y: number, onPick: (id: st
     b.setAttribute('role', 'menuitemradio');
     b.setAttribute('aria-checked', c.id === cur ? 'true' : 'false');
     b.className = 'xtm-input-pick' + (c.id === cur ? ' active' : '');
-    // Generators say how they are set and whether they run: "POD-33 AES1 (1 kHz · -18 dBFS · stereo · on)"
+    // Generators say how they are set and whether they run: "POD-33 REF 1 (1 kHz · -18 dBFS · stereo · on)"
     const how = liveDetail(c.id);
     b.textContent = how ? `${c.name} (${how})` : c.name;
     b.title = b.textContent;

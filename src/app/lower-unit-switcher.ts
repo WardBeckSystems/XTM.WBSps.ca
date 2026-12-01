@@ -8,7 +8,7 @@
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
  * - hardware:   the TAP's outputs to the sound cards
- * - reftones:   Ref Tones, the POD-33 AES DARS & precision tone generator
+ * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards)
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
  * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter

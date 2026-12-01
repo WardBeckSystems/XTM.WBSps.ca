@@ -1972,3 +1972,8 @@ html body #routingStage .wr-rack .wr-grid .wr-strip.selected {
   #dataStage .rc-pipeline-graph { margin: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .rc-pipeline-graph .pg-svg { min-width: 900px; }
 }
+
+/* The pipeline lanes keep their tops and bottoms in view: a lane with too many cards grows sideways
+   (pipeline-graph.ts wraps it into more columns) and the graph scrolls left-right, not up-down */
+#dataStage .rc-pipeline-graph:has(.pg-svg) { overflow-x: auto; overscroll-behavior-x: contain; }
+#dataStage .rc-pipeline-graph .pg-svg[style*="width"] { max-width: none; }
