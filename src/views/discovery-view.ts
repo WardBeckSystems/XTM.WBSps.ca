@@ -54,10 +54,13 @@ export class DiscoveryView {
         </div>
         <!-- Three modules: WILD, MINE, WRAPPED (its AUTO switches on its face). Each fits the bay's
              height and grows sideways into more columns; the bay scrolls left-right. -->
-        <div class="dv-cols">
+        <div class="dv-cols wbs-bay">
           <section class="dv-rack" aria-label="Sources in the wild" id="dvWild"></section>
+          <i class="wbs-spacer" aria-hidden="true"></i>
           <section class="dv-rack" aria-label="This TAP's transmitters" id="dvMine"></section>
+          <i class="wbs-spacer" aria-hidden="true"></i>
           <section class="dv-rack" aria-label="Wrapped pseudo devices" id="dvWrapped"></section>
+          <i class="wbs-spacer" aria-hidden="true"></i>
           <!-- the wrap tools: AUTO and a stream pasted by hand, a module of their own -->
           <section class="dv-m498 dv-m498-tools" aria-label="Wrap">
             <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>WRAP</span></div>

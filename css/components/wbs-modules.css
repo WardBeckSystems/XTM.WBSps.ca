@@ -1,0 +1,96 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* WBS module kit — the one look every XTM sub tab is built from (user, 2026-11-30: "it's a global thing").
+   Markup contract (any repo may emit it; nothing to import):
+     <div class="wbs-bay">                        the frame: module support extrusions (B 9906) top and bottom
+       <section class="wbs-mod">                  one module: M451 / M475 narrow face, trims down both edges
+         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>MODEL</span></div>
+         <div class="wbs-mod-meter">…svg…</div>   the meter at the top, the module's width less 10 %
+         <div class="wbs-mod-grp" data-title="LEVEL"><div class="wbs-keys">
+           <button class="wbs-key active">-18</button> …   latching push buttons; lit = latched
+         </div></div>
+       </section> …
+     </div>
+   Rules: modules side by side, no gaps, no padding, no titles or details, never a scroll bar (fit the bay). */
+
+.wbs-bay {
+  --wbs-extrusion: linear-gradient(180deg, #e5e3d8 0%, #c6c3b3 40%, #8c897b 100%);
+  box-sizing: border-box; display: flex; gap: 0; align-items: stretch; height: 100%; min-height: 0; margin: 0;
+  padding: 18px 0; overflow: hidden; position: relative;
+  background:
+    var(--wbs-extrusion) left top / 100% 18px no-repeat,
+    linear-gradient(0deg, #e5e3d8 0%, #c6c3b3 40%, #8c897b 100%) left bottom / 100% 18px no-repeat,
+    #15171a;
+}
+.wbs-bay::after { content: ''; position: absolute; inset: 18px 0; pointer-events: none; border-top: 1px solid #5c5a50; border-bottom: 1px solid #5c5a50; }
+/* a stage holding a bay never scrolls: the bay fits it */
+.routing-unit:has(> .wbs-bay), .routing-unit:has(> * > .wbs-bay) { overflow: hidden !important; padding: 0 !important; }
+.routing-unit > .wbs-bay, .routing-unit > * > .wbs-bay { height: 100%; }
+
+.wbs-mod {
+  --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
+  --wbs-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%);
+  flex: 1 1 var(--wbs-mod-w, 150px); max-width: var(--wbs-mod-max, 240px); min-width: 0; min-height: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 9px 26px; overflow: hidden;
+  color: #e6eaee; font: 700 0.6rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background:
+    var(--wbs-screw) center bottom 5px / 16px 16px no-repeat,
+    var(--wbs-trim) left top / 4px 100% no-repeat,
+    var(--wbs-trim) right top / 4px 100% no-repeat,
+    linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%);
+}
+body.theme-wbs-ca .wbs-mod {
+  color: #2a2b2a;
+  background:
+    var(--wbs-screw) center bottom 5px / 16px 16px no-repeat,
+    var(--wbs-trim) left top / 4px 100% no-repeat,
+    var(--wbs-trim) right top / 4px 100% no-repeat,
+    linear-gradient(180deg, #e3e0d4 0%, #d6d3c6 100%);
+}
+.wbs-mod-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; font: 800 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+.wbs-mod-top > span:last-child { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbs-screw { display: block; width: 16px; height: 16px; background: var(--wbs-screw) center / 16px 16px no-repeat; }
+.wbs-mod-meter { flex: none; width: 90%; align-self: center; }
+.wbs-mod-meter svg, .wbs-mod-meter canvas { display: block; width: 100%; height: auto; }
+.wbs-mod-grp { flex: none; min-height: 0; }
+.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; margin: 0 0 2px; font: 800 0.52rem ui-monospace, monospace; letter-spacing: 0.06em; color: #ea580c; }
+body.theme-wbs-ca .wbs-mod-grp[data-title]::before { color: #b4500e; }
+.wbs-keys { display: grid; grid-template-columns: repeat(var(--wbs-keys, 3), minmax(0, 1fr)); gap: 3px; }
+
+/* latching push button: a square cap that sits down and lights when latched */
+.wbs-key {
+  min-width: 0; height: 22px; padding: 0 2px; box-sizing: border-box; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
+  font: 800 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #cfd5db;
+  background: linear-gradient(180deg, #3a3f45, #23272b); border: 1px solid #0c0e10; border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #0c0e10;
+  transition: background 0.1s ease, box-shadow 0.1s ease, transform 0.06s ease;
+}
+.wbs-key:active { transform: translateY(1px); }
+.wbs-key.active, .wbs-key[aria-pressed="true"] {
+  transform: translateY(1px); color: #052e16;
+  background: radial-gradient(circle at 45% 35%, #e6ffb8, #8fe33a 60%, #4c8f13);
+  box-shadow: 0 0 8px rgba(157, 255, 58, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 1px 0 #0c0e10;
+}
+.wbs-key svg { display: none; } /* the label is the key: no icons on the caps */
+
+/* a narrow blank module between sections: trims, a screw top and bottom */
+.wbs-spacer {
+  flex: none; width: 26px; align-self: stretch;
+  background:
+    var(--wbs-screw) center top 6px / 14px 14px no-repeat,
+    var(--wbs-screw) center bottom 6px / 14px 14px no-repeat,
+    var(--wbs-trim) left top / 4px 100% no-repeat,
+    var(--wbs-trim) right top / 4px 100% no-repeat,
+    linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%);
+}
+.wbs-spacer, .wbs-mod { --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E"); --wbs-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%); }
+body.theme-wbs-ca .wbs-spacer {
+  background:
+    var(--wbs-screw) center top 6px / 14px 14px no-repeat,
+    var(--wbs-screw) center bottom 6px / 14px 14px no-repeat,
+    var(--wbs-trim) left top / 4px 100% no-repeat,
+    var(--wbs-trim) right top / 4px 100% no-repeat,
+    linear-gradient(180deg, #e3e0d4 0%, #d6d3c6 100%);
+}
+.wbs-mod-meter .wr-theme-meters-wrap { width: 100% !important; margin: 0 !important; }
+.wbs-mod > .rc-pod-out-name { align-self: stretch; margin: 0 4%; text-align: center; }

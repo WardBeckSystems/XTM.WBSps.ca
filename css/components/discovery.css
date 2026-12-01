@@ -151,5 +151,20 @@ body.theme-wbs-ca .dv-m498 {
 /* label: one big bold name, then the misc a row each (address, port, format, notes) */
 .dv-m498 .dv-strip { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0; padding: 2px 5px; }
 .dv-m498 .dv-strip > .dv-name { order: 1; font: 800 0.74rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dv-m498 .dv-strip > .dv-pill, .dv-m498 .dv-strip > .dv-state, .dv-m498 .dv-strip > .dv-go, .dv-m498 .dv-strip > .dv-gst, .dv-m498 .dv-strip > .dv-keys { order: 0; align-self: flex-start; }
+.dv-m498 .dv-strip > .dv-pill, .dv-m498 .dv-strip > .dv-state, .dv-m498 .dv-strip > .dv-go, .dv-m498 .dv-strip > .dv-gst { order: 0; align-self: flex-start; }
+.dv-m498 .dv-strip > .dv-keys { order: 3; }
 .dv-m498 .dv-strip > .dv-sub { order: 2; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+
+/* Discovery on the module kit: the bay fills the stage, no status line or event log (no details), no scroll */
+#discoveryStage { overflow: hidden !important; }
+#discoveryStage .routing-console-rack, #discoveryStage .dv-discovery { height: 100%; margin: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
+#discoveryStage .dv-bar, #discoveryStage .dv-events { display: none !important; }
+#discoveryStage .dv-cols.wbs-bay { flex: 1 1 auto; height: auto; padding: 18px 0; overflow: hidden; }
+.wbs-bay .dv-rack { height: 100%; }
+.wbs-bay .dv-m498 { height: 100%; min-height: 0; }
+/* name row: pill + bold name side by side; the misc a row each under it */
+.dv-m498 .dv-strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: center; gap: 0 4px; }
+.dv-m498 .dv-strip > .dv-pill, .dv-m498 .dv-strip > .dv-state, .dv-m498 .dv-strip > .dv-gst { grid-row: 1; align-self: center; }
+.dv-m498 .dv-strip > .dv-name { grid-row: 1; grid-column: 2; }
+.dv-m498 .dv-strip > .dv-go { grid-row: 1; grid-column: 3; }
+.dv-m498 .dv-strip > .dv-sub, .dv-m498 .dv-strip > .dv-keys { grid-column: 1 / -1; }
