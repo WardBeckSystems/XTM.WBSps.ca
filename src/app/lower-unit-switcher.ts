@@ -8,13 +8,14 @@
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
  * - hardware:   the TAP's outputs to the sound cards
- * - generators: POD-33, ABS-1 Bit Spitter → ABB-1 Bit Buddy
+ * - reftones:   Ref Tones, the POD-33 AES DARS & precision tone generator
+ * - generators: Spitters: ABS-1 Bit Spitter, its set and arpeggio → ABB-1 Bit Buddy (mode name kept for links)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter, then the CBC MXL test generator
  * - timing:     PTP grandmasters and clocks
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'hardware' | 'generators' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'hardware' | 'reftones' | 'generators' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -23,6 +24,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
   hardware: { ids: ['hardwareStage'], display: 'block' },
+  reftones: { ids: ['reftonesStage'], display: 'block' },
   generators: { ids: ['generatorsStage'], display: 'block' },
   mxl: { ids: ['mxlStage'], display: 'block' },
   timing: { ids: ['timingStage'], display: 'block' },

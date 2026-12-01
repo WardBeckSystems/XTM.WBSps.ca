@@ -112,6 +112,8 @@
         <div id="routerStage"></div>
       </div>
       <div class="meter-unit routing-unit" id="generatorsStage" style="display: none;"></div>
+      <!-- Ref Tones: the POD-33 AES DARS & precision tone generator (moved here from the generators by GeneratorsView) -->
+      <div class="meter-unit routing-unit" id="reftonesStage" style="display: none;"></div>
       <!-- Transmitters: one EBU DMF / MXL ring buffer per flow (moved here from the data tab by DataStreamView) -->
       <div class="meter-unit routing-unit" id="mxlStage" style="display: none;">
         <div class="routing-console-rack"><div id="mxlRingsStage"></div><div id="mxlCbcStage"></div></div>
@@ -183,9 +185,13 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">hardware</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewGenerators" data-view="generators" role="menuitemradio" aria-checked="false" title="Signal generators (POD-33, ABS-1 → ABB-1)">
+          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" role="menuitemradio" aria-checked="false" title="Ref Tones (POD-33 AES DARS &amp; precision tone generator)">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">generators</span>
+            <span class="footer-view-name">ref tones</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewGenerators" data-view="generators" role="menuitemradio" aria-checked="false" title="Spitters (ABS-1 Bit Spitter, its set and arpeggio → ABB-1)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">spitters</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewMxl" data-view="mxl" role="menuitemradio" aria-checked="false" title="Transmitters (one MXL flow per transmitter, AES67 out; CBC MXL test generator)">
             <span class="footer-view-led"></span>

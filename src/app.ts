@@ -136,7 +136,8 @@ export async function initApp(): Promise<void> {
     // The arpeggio's AMS-8 meters: the micro POD-22 rack, fed by the data tab's rings poll
     if (dataView) dataView.watchEyes(generatorsStageEl);
     new GeneratorsView(generatorsStageEl, webRouter, document.getElementById('mxlCbcStage'),
-      dataView ? (host, id) => { const rack = new Pod22Rack8(host); return () => rack.render(dataView.flowLevels(id)); } : undefined).build();
+      dataView ? (host, id) => { const rack = new Pod22Rack8(host); return () => rack.render(dataView.flowLevels(id)); } : undefined,
+      document.getElementById('reftonesStage')).build();
   }
   const timingStageEl = document.getElementById('timingStage');
   if (timingStageEl) new TimingView(timingStageEl).build();
