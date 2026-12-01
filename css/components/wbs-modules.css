@@ -103,7 +103,7 @@ body.theme-wbs-ca .wbs-spacer {
 #mxlStage > .routing-console-rack, #mxlRingsStage, #mxlRingsStage .rc-data-buffer, #mxlRingsStage .rc-buffer-card { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
 #mxlRingsStage .rc-tx-bay.wbs-bay { display: flex !important; flex: 1 1 auto; gap: 0; margin: 0; }
 #mxlRingsStage .wbs-mod.rc-tx-mod { --wbs-mod-w: 200px; --wbs-mod-max: 280px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; cursor: pointer; }
-#mxlRingsStage .wbs-mod .rc-flow-eye { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; max-height: 100%; object-fit: contain; aspect-ratio: 1; align-self: center; }
+#mxlRingsStage .wbs-mod .rc-flow-eye { min-height: 0; aspect-ratio: 1; align-self: center; }
 #mxlRingsStage .wbs-mod.active .wbs-mod-label { outline: 2px solid #22c55e; outline-offset: -1px; }
 #mxlRingsStage .wbs-mod.rc-tx-mod.idle { opacity: 0.55; cursor: default; }
 /* a view's own wrapper inside a bay: only grouping, its modules stand in the bay */
@@ -115,9 +115,9 @@ body.theme-wbs-ca .wbs-spacer {
 .routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay) { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
 .routing-unit:has(.wbs-bay) .routing-aux-panels > .wbs-bay { flex: 1 1 auto; height: auto; }
 
-/* radar screen: a round cut-out in the panel, the scope recessed behind it (Zenith-style bezel) */
+/* radar screen: a square cut-out with radiused corners (a CRT), the scope recessed behind it; always 1:1 */
 .wbs-radar {
-  border-radius: 50%; box-sizing: border-box;
+  border-radius: 16%; box-sizing: border-box; aspect-ratio: 1 / 1; height: auto !important; flex: none !important;
   background: radial-gradient(circle at 50% 50%, #102018 0%, #08110c 62%, #030604 100%);
   box-shadow:
     inset 0 0 22px 6px rgba(0, 0, 0, 0.9),
