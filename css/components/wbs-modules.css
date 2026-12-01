@@ -106,3 +106,11 @@ body.theme-wbs-ca .wbs-spacer {
 #mxlRingsStage .wbs-mod .rc-flow-eye { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; max-height: 100%; object-fit: contain; aspect-ratio: 1; align-self: center; }
 #mxlRingsStage .wbs-mod.active .wbs-mod-label { outline: 2px solid #22c55e; outline-offset: -1px; }
 #mxlRingsStage .wbs-mod.rc-tx-mod.idle { opacity: 0.55; cursor: default; }
+/* a view's own wrapper inside a bay: only grouping, its modules stand in the bay */
+.wbs-bay .wbs-contents { display: contents; }
+/* the module's name as its power key (lit = on) */
+.wbs-key.wbs-key-power { height: 24px; font-size: 0.7rem; letter-spacing: 0.1em; }
+/* stages holding a bay deeper in the old rack wrappers: the wrappers only pass the height through */
+.routing-unit:has(.wbs-bay) { overflow: hidden !important; padding: 0 !important; }
+.routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay) { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
+.routing-unit:has(.wbs-bay) .routing-aux-panels > .wbs-bay { flex: 1 1 auto; height: auto; }
