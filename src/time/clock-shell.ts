@@ -267,8 +267,11 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
     <!-- NRC-CNRC Official Time Alignment Inscription & Canadian Broadcast Logo (Canada) -->
     <g class="clock-nrc-inscription" transform="translate(0, 52)">
       <!-- Official Canadian Maple Leaf Badge -->
-      <g class="clock-nrc-leaf-badge" transform="translate(0, 0)">
-        <path class="clock-nrc-leaf-path" d="M 0,-10 L 1.5,-6.2 L 4.2,-6.8 L 4.5,-3.8 L 2.9,-3.4 L 6.9,-3.5 L 9.8,-0.5 L 7.6,1.3 L 3.9,0.8 L 5.9,3.6 L 2.2,3.9 L 0.7,8.7 L -0.7,8.7 L -2.2,3.9 L -5.9,3.6 L -3.9,0.8 L -7.6,1.3 L -9.8,-0.5 L -6.9,-3.5 L -2.9,-3.4 L -4.5,-3.8 L -4.2,-6.8 L -1.5,-6.2 Z" fill="#b91c1c" />
+      <g class="clock-nrc-leaf-badge" transform="translate(0, -1)">
+        <!-- The flag's leaf to its official construction (Flag of Canada, DPW drawing 6430, 1965): drawn in flag
+             units (white square 4800 × 4800, x 2400 … 7200), stem foot 2.47 units up, 3.6 units in from each side;
+             scaled × 0.00527 to the badge (19.6 wide) about the leaf's centre (4800, 2415). -->
+        <path class="clock-nrc-leaf-path" d="M0.474 10.619 l-0.237 -4.548 a0.501 0.501 0 0 1 0.585 -0.516 l4.527 0.796 l-0.611 -1.686 a0.343 0.343 0 0 1 0.105 -0.385 l4.959 -4.016 l-1.117 -0.522 a0.343 0.343 0 0 1 -0.179 -0.416 l0.98 -3.014 l-2.856 0.606 a0.343 0.343 0 0 1 -0.385 -0.2 l-0.553 -1.302 l-2.229 2.393 a0.343 0.343 0 0 1 -0.585 -0.3 l1.075 -5.544 l-1.723 0.996 a0.343 0.343 0 0 1 -0.48 -0.142 l-1.75 -3.436 l-1.75 3.436 a0.343 0.343 0 0 1 -0.48 0.142 l-1.723 -0.996 l1.075 5.544 a0.343 0.343 0 0 1 -0.585 0.3 l-2.229 -2.393 l-0.553 1.302 a0.343 0.343 0 0 1 -0.385 0.2 l-2.856 -0.606 l0.98 3.014 a0.343 0.343 0 0 1 -0.179 0.416 l-1.117 0.522 l4.959 4.016 a0.343 0.343 0 0 1 0.105 0.385 l-0.611 1.686 l4.527 -0.796 a0.501 0.501 0 0 1 0.585 0.516 l-0.237 4.548 Z" fill="#d52b1e" />
       </g>
       <text x="0" y="17" font-family="'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="800" text-anchor="middle" letter-spacing="1.8" class="clock-nrc-lbl">NRC · CNRC OFFICIAL TIME</text>
       <text x="0" y="28" font-family="'Helvetica Neue', Arial, sans-serif" font-size="7" font-weight="700" text-anchor="middle" letter-spacing="1.2" class="clock-nrc-sub">CANADIAN BROADCAST STANDARD</text>
