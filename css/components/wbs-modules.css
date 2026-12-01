@@ -46,13 +46,27 @@
 .wbs-screw { display: block; width: 16px; height: 16px; background: var(--wbs-screw) center / 16px 16px no-repeat; }
 .wbs-mod-meter { flex: none; width: 90%; align-self: center; }
 .wbs-mod-meter svg, .wbs-mod-meter canvas { display: block; width: 100%; height: auto; }
+/* ───── One row pitch, app-wide (user, 2026-12-01: "spacing between these should be the same across the app
+   and all M457 and switchers and modules") ─────
+   --wbs-row (css/skins/data-themes.css, 22 px) is the pitch of every choice line and every row of keys; a key
+   is the pitch less 5 px, centred on its line. Rows never stretch: what a module does not use stays at its
+   foot, the gap between groups is always --wbs-grp-gap. A bay too short for its modules shrinks the pitch
+   for the whole bay (fitBays, src/modules/wbs-module.ts), never one group. */
+.wbs-mod, .dv-m498 {
+  --wbs-key: calc(var(--wbs-row, 22px) - 5px);    /* key cap height */
+  --wbs-keyw: calc(var(--wbs-row, 22px) - 3px);   /* key cap width (square-ish) */
+  --wbs-keycol: calc(var(--wbs-row, 22px) + 2px); /* the key column beside a scribble strip: key + gap */
+  --wbs-grp-gap: 8px;                             /* between groups, everywhere */
+}
 .wbs-mod-grp { flex: none; min-height: 0; }
-.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; margin: 0 0 2px; font: 800 0.52rem ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); }
-.wbs-keys { display: grid; grid-template-columns: repeat(var(--wbs-keys, 3), minmax(0, 1fr)); gap: 3px; }
+.wbs-mod > .wbs-mod-grp + .wbs-mod-grp { margin-top: calc(var(--wbs-grp-gap) - 4px); } /* the module's own gap is 4 px */
+.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; height: 12px; margin: 0 0 2px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* keys in rows (gangs, tabs): the same pitch as the scribble-strip lines */
+.wbs-keys { display: grid; grid-template-columns: repeat(var(--wbs-keys, 3), minmax(0, 1fr)); grid-auto-rows: var(--wbs-key, 17px); gap: calc(var(--wbs-row, 22px) - var(--wbs-key, 17px)) 3px; }
 
 /* latching push button: a square cap that sits down and lights when latched */
 .wbs-key {
-  min-width: 0; height: 22px; padding: 0 2px; box-sizing: border-box; cursor: pointer;
+  min-width: 0; height: var(--wbs-key, 17px); padding: 0 2px; box-sizing: border-box; cursor: pointer;
   display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
   font: 800 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #cfd5db;
   background: linear-gradient(180deg, #3a3f45, #23272b); border: 1px solid #0c0e10; border-radius: 2px;
@@ -81,7 +95,7 @@
 .wbs-mod-meter .wr-theme-meters-wrap { width: 100% !important; margin: 0 !important; }
 .wbs-mod > .rc-pod-out-name { align-self: stretch; margin: 0 4%; text-align: center; }
 /* the designation strip: white card, black lettering */
-.wbs-mod-label { flex: none; padding: 2px 5px; background: #f4f1e6; color: #111; border: 1px solid #9a968a; border-radius: 1px; font: 800 0.66rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbs-mod-label { flex: none; padding: 2px 5px; background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px; font: 800 0.66rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Transmitters: one module per MXL flow — VU on top, the ring eye, the designation, TX · SDP · ID */
 #mxlStage { overflow: hidden !important; padding: 0 !important; }
@@ -94,7 +108,7 @@
 /* a view's own wrapper inside a bay: only grouping, its modules stand in the bay */
 .wbs-bay .wbs-contents { display: contents; }
 /* the module's name as its power key (lit = on) */
-.wbs-key.wbs-key-power { height: 24px; font-size: 0.7rem; letter-spacing: 0.1em; }
+.wbs-key.wbs-key-power { flex: none; height: calc(var(--wbs-row, 22px) + 2px); font-size: 0.7rem; letter-spacing: 0.1em; }
 /* stages holding a bay deeper in the old rack wrappers: the wrappers only pass the height through */
 .routing-unit:has(.wbs-bay) { overflow: hidden !important; padding: 0 !important; }
 .routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay) { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
@@ -115,30 +129,59 @@
 body:is(.theme-wbs-ca, .theme-mccurdy, .theme-mccurdy-light) .wbs-radar { box-shadow: inset 0 0 22px 6px rgba(0, 0, 0, 0.9), inset 0 0 0 2px #000, 0 0 0 4px #6d6a5e, 0 0 0 6px #2a2b2a, 0 0 0 8px #b9b5a5, 0 3px 0 8px rgba(255, 255, 255, 0.5); }
 .wbs-mod .wbs-radar { margin: 10px auto; width: calc(90% - 16px) !important; }
 
-/* selector row (M451): a scribble strip — white card, icon + words in black — then its latching button.
-   <div class="wbs-sels"><button class="wbs-sel active"><svg…/><span>1 kHz</span></button>…</div> */
-.wbs-sels { display: grid; grid-template-columns: repeat(var(--wbs-keys, 2), minmax(0, 1fr)); gap: 3px 6px; }
-.wbs-sel {
-  position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; height: 19px; margin: 0;
-  padding: 0 22px 0 4px; border: 0; cursor: pointer; color: #111; text-align: left;
-  font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  background:
-    linear-gradient(#f4f1e6, #f4f1e6) 1px 1px / calc(100% - 22px) calc(100% - 2px) no-repeat,
-    linear-gradient(#9a968a, #9a968a) left top / calc(100% - 20px) 100% no-repeat;
+/* A group of choices (M457 / M451): ONE scribble strip — one white card, one border — its choices a line
+   each with a thin rule between, and the column of latching keys beside it, each key on its line
+   (user, 2026-12-01: "if it's a group it should be one label with one border, not 10").
+   <div class="wbs-sels"><button class="wbs-sel active"><svg…/><span>1 kHz</span></button>…</div>
+   One column always: a long group is a long strip. The card is the group's ::before, the key each line's ::after. */
+.wbs-sels {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: var(--wbs-row, 22px); gap: 0;
 }
-.wbs-sel::after {
-  content: ''; position: absolute; right: 0; top: 1px; width: 17px; height: 16px; box-sizing: border-box; border-radius: 2px;
+.wbs-sels::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 var(--wbs-keycol, 24px) 0 0; box-sizing: border-box;
+  background: var(--wbs-strip, #f4f1e6); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px;
+}
+.wbs-sel {
+  position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; height: auto; margin: 0;
+  padding: 0 calc(var(--wbs-keycol, 24px) + 3px) 0 5px; border: 0; background: none; cursor: pointer;
+  color: var(--wbs-strip-ink, #111); text-align: left; font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.wbs-sel + .wbs-sel::before { /* the rule between two lines */
+  content: ''; position: absolute; left: 1px; right: calc(var(--wbs-keycol, 24px) + 1px); top: 0; height: 1px;
+  background: var(--wbs-strip-rule, #d2cdbd);
+}
+.wbs-sel::after { /* its latching key, centred on the line */
+  content: ''; position: absolute; right: 0; top: calc(50% - var(--wbs-key, 17px) / 2);
+  width: var(--wbs-keyw, 19px); height: var(--wbs-key, 17px); box-sizing: border-box; border-radius: 2px;
   background: linear-gradient(180deg, #3a3f45, #23272b); border: 1px solid #0c0e10;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #0c0e10;
 }
 .wbs-sel.active::after, .wbs-sel[aria-pressed="true"]::after {
-  top: 2px;
+  top: calc(50% - var(--wbs-key, 17px) / 2 + 1px);
   background: radial-gradient(circle at 45% 35%, #e6ffb8, #8fe33a 60%, #4c8f13);
   box-shadow: 0 0 7px rgba(157, 255, 58, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 1px 0 #0c0e10;
 }
-.wbs-sels .wbs-sel svg { flex: none; width: 24px; height: 10px; display: block; overflow: visible; color: #111; }
+/* on the wire (if it glows it goes): a green ring round the key */
+.wbs-sel.live::after { outline: 2px solid #22c55e; outline-offset: 1px; }
+.wbs-sels .wbs-sel svg { flex: none; width: 24px; height: 10px; display: block; overflow: visible; color: currentColor; }
 .wbs-sel span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wbs-sel:disabled { opacity: 0.4; cursor: default; }
+
+/* A strip of lines with no keys (lamps, lists): the same one card, a line every --wbs-span pitches.
+   <div class="wbs-lines" style="--wbs-span:2"><div class="wbs-line">…</div>…</div> */
+.wbs-lines {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: calc(var(--wbs-span, 1) * var(--wbs-row, 22px)); gap: 0;
+  background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px;
+}
+.wbs-lines > .wbs-line { min-width: 0; min-height: 0; box-sizing: border-box; overflow: hidden; }
+.wbs-lines > .wbs-line + .wbs-line { border-top: 1px solid var(--wbs-strip-rule, #d2cdbd); }
+
+/* Quadrants (Generators web/views/quads.ts): a module's groups 2 × 2, each quadrant a column of groups at the
+   common pitch; the bottom pair starts under the taller top one, anything left over stays at the foot. */
+.wbs-quads { flex: none; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--wbs-grp-gap, 8px) 8px; align-items: start; }
+.wbs-quad { min-width: 0; display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 8px); }
+.wbs-quads > .wbs-mod-grp + .wbs-mod-grp, .wbs-quad > .wbs-mod-grp + .wbs-mod-grp { margin-top: 0; }
 
 /* data-tab boxes standing as modules (clock & timing, ring status, Nielsen, phase): their old box chrome goes */
 .rc-moved-mod { --wbs-mod-w: 220px; --wbs-mod-max: 300px; }
@@ -150,8 +193,16 @@ body:is(.theme-wbs-ca, .theme-mccurdy, .theme-mccurdy-light) .wbs-radar { box-sh
 /* Timing: a switch module, then NTP / PTP / offset / events modules (a module whose section is off is not shown) */
 .tm-timing.wbs-bay .tm-mod:has(> div:empty) { display: none; }
 .tm-timing.wbs-bay .tm-ctl { --wbs-mod-w: 130px; --wbs-mod-max: 150px; }
-.tm-timing.wbs-bay .tm-opts { display: flex; flex-direction: column; gap: 4px; }
-.tm-timing.wbs-bay .tm-opt { display: flex; align-items: center; gap: 5px; padding: 2px 4px; background: #f4f1e6; color: #111; border: 1px solid #9a968a; font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; }
+/* SHOW: one scribble strip, a line per view on the row pitch */
+.tm-timing.wbs-bay .tm-opts { display: grid; grid-template-rows: 14px; grid-auto-rows: var(--wbs-row, 22px); gap: 0; } /* 14 px: its legend */
+.tm-timing.wbs-bay .tm-opt {
+  display: flex; align-items: center; gap: 5px; padding: 0 4px; box-sizing: border-box; cursor: pointer;
+  background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  border: solid var(--wbs-strip-edge, #9a968a); border-width: 0 1px;
+}
+.tm-timing.wbs-bay .tm-opt:first-of-type { border-top-width: 1px; }
+.tm-timing.wbs-bay .tm-opt:last-of-type { border-bottom-width: 1px; }
+.tm-timing.wbs-bay .tm-opt + .tm-opt { border-top: 1px solid var(--wbs-strip-rule, #d2cdbd); }
 .tm-timing.wbs-bay .tm-mod { --wbs-mod-w: 280px; --wbs-mod-max: 520px; }
 .tm-timing.wbs-bay .tm-mod-ptp { --wbs-mod-max: none; flex-grow: 2; }
 .tm-timing.wbs-bay .tm-mod > div { flex: 1 1 auto; min-height: 0; overflow: hidden; }

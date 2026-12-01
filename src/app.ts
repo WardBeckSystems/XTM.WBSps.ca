@@ -43,6 +43,7 @@ import { registerServiceWorker } from './app/service-worker';
 import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
+import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
 import { BluetoothView } from './views/bluetooth-view';
@@ -241,6 +242,7 @@ export async function initApp(): Promise<void> {
   initPwaInstall();
   initTimeModule(ctx);
   initLowerUnitSwitcher();
+  watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initMetersPreview();
 
   // Auto-detect local XMXL (EBU DMF shared-memory) instances across loopback

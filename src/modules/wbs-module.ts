@@ -21,11 +21,14 @@ export interface WbsKey {
   attrs?: Attrs;
 }
 
-/** A row of keys under a small engraved legend. */
+/** A group under a small engraved legend: a gang of keys, or (strip) one scribble strip with a line per
+ *  choice and the column of latching keys beside it (M457 / M451). */
 export interface WbsGroup {
   title?: string;
-  /** keys across (default 3) */
+  /** keys across (default 3; a strip is always one column) */
   cols?: number;
+  /** one scribble strip, a line per key (the label on the strip, not on the cap) */
+  strip?: boolean;
   keys: WbsKey[];
 }
 
@@ -60,8 +63,16 @@ export function key(k: WbsKey): string {
   return `<button type="button" class="wbs-key${k.on ? ' active' : ''}${k.cls ? ` ${k.cls}` : ''}"${k.title ? ` title="${esc(k.title)}"` : ''} aria-pressed="${!!k.on}"${attrs(k.attrs)}>${esc(k.label)}</button>`;
 }
 
+/** A line of a scribble strip: the words on the strip, its latching key beside it. */
+export function sel(k: WbsKey): string {
+  return `<button type="button" class="wbs-sel${k.on ? ' active' : ''}${k.cls ? ` ${k.cls}` : ''}"${k.title ? ` title="${esc(k.title)}"` : ''} aria-pressed="${!!k.on}"${attrs(k.attrs)}><span>${esc(k.label)}</span></button>`;
+}
+
 export function group(g: WbsGroup): string {
-  return `<div class="wbs-mod-grp"${g.title ? ` data-title="${esc(g.title)}"` : ''}><div class="wbs-keys"${g.cols ? ` style="--wbs-keys:${g.cols}"` : ''}>${g.keys.map(key).join('')}</div></div>`;
+  const body = g.strip
+    ? `<div class="wbs-sels">${g.keys.map(sel).join('')}</div>`
+    : `<div class="wbs-keys"${g.cols ? ` style="--wbs-keys:${g.cols}"` : ''}>${g.keys.map(key).join('')}</div>`;
+  return `<div class="wbs-mod-grp"${g.title ? ` data-title="${esc(g.title)}"` : ''}>${body}</div>`;
 }
 
 export function module(m: WbsModule): string {
@@ -77,4 +88,54 @@ export function module(m: WbsModule): string {
 /** The bay: extrusions top and bottom, modules side by side, no gaps, never a scroll bar. */
 export function bay(parts: string[], a?: Attrs): string {
   return `<div class="wbs-bay"${attrs(a)}>${parts.join('')}</div>`;
+}
+
+/* ───── Fit: one row pitch for the whole bay ─────
+ * Every choice line and key row sits on --wbs-row (css/skins/data-themes.css). When a bay is too short for
+ * its modules (a module's content spills past its foot), the pitch shrinks for that whole bay, a pixel at a
+ * time down to MIN_ROW, never for one group; when there is room again it goes back to the theme's pitch.
+ * One watcher for the document, so Generators and WebRouter bays (which cannot import this) are fitted too. */
+const MIN_ROW = 15;
+const MODULES = '.wbs-mod, .dv-m498';
+
+/** The element whose --wbs-row a module follows: its bay, else the box holding it. */
+const holder = (m: Element): HTMLElement | null => (m.closest('.wbs-bay') ?? m.parentElement) as HTMLElement | null;
+
+const spills = (mods: HTMLElement[]): boolean => mods.some((m) => m.scrollHeight > m.clientHeight + 1);
+
+/** Fit every visible bay under `root` to the common pitch (or less, if it must). */
+export function fitBays(root: ParentNode = document): void {
+  const byHolder = new Map<HTMLElement, HTMLElement[]>();
+  root.querySelectorAll<HTMLElement>(MODULES).forEach((m) => {
+    if (!m.getClientRects().length) return; // hidden tab
+    const h = holder(m);
+    if (!h) return;
+    (byHolder.get(h) ?? byHolder.set(h, []).get(h)!).push(m);
+  });
+  byHolder.forEach((mods, h) => {
+    const was = h.style.getPropertyValue('--wbs-row');
+    h.style.removeProperty('--wbs-row');
+    const full = parseFloat(getComputedStyle(h).getPropertyValue('--wbs-row')) || 22;
+    let row = full;
+    while (row > MIN_ROW && spills(mods)) h.style.setProperty('--wbs-row', `${--row}px`);
+    if (!spills(mods) && row === full && was) h.style.removeProperty('--wbs-row');
+  });
+}
+
+let watching = false;
+/** Keep every bay fitted: on resize, on a tab switch, and when a view redraws its modules. */
+export function watchBays(): void {
+  if (watching) return;
+  watching = true;
+  let raf = 0;
+  const refit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => fitBays()); };
+  window.addEventListener('resize', refit);
+  new ResizeObserver(refit).observe(document.body);
+  // views redraw their modules (lists growing, a tab's size changing): elements added or removed inside a
+  // bay only, so ticking readouts (text) and our own style writes never wake it
+  const inBay = (n: Node) => !!(n as Element).closest?.('.wbs-bay, .wbs-mod, .dv-m498');
+  const isEl = (l: NodeList) => Array.prototype.some.call(l, (n: Node) => n.nodeType === 1);
+  new MutationObserver((recs) => { if (recs.some((r) => inBay(r.target) && (isEl(r.addedNodes) || isEl(r.removedNodes)))) refit(); })
+    .observe(document.body, { childList: true, subtree: true });
+  refit();
 }

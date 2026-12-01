@@ -6,4 +6,4 @@
 .bt-bay .bt-off .dv-strip { opacity: 0.5; }
 .bt-bay .bt-busy .dv-sq { border: 1px dashed #ffe14d; }
 .bt-bay .bt-sym { font-weight: 400; }
-.bt-tools .dv-m498-body { grid-template-rows: repeat(8, minmax(0, 1fr)); }
+/* the radio module: a line per control on the one row pitch (discovery.css, --dv-span 1) */

@@ -192,3 +192,40 @@
 }
 .dv-m498 .dv-strip .dv-sub { font-size: 0.5rem; }
 .dv-m498-top { font-size: 0.62rem; letter-spacing: 0.04em; }
+
+/* One scribble strip per module (user, 2026-12-01: "if it's a group it should be one label with one border,
+   not 10"): the M498's flows are lines of ONE white card (thin rules between them), the column of keys beside
+   it, each key on its line, on the app's row pitch (css/components/wbs-modules.css --wbs-row): a flow line is
+   --dv-span pitches (name + format), never stretched; what is left stays at the foot. The group colours stay
+   as each line's tint and edges. */
+.dv-m498 { --dv-span: 2; }
+#dvWrapped .dv-m498 { --dv-span: 3; }           /* name, SAP · RAV · NMOS keys, format */
+.bt-tools.dv-m498 { --dv-span: 1; }             /* Scan / Radio / Pair / Trust / Forget: one line each */
+.dv-m498 .dv-m498-body {
+  flex: none; position: relative; isolation: isolate; display: grid; gap: 0;
+  grid-template-rows: none; grid-auto-rows: calc(var(--dv-span) * var(--wbs-row, 22px));
+}
+.dv-m498 .dv-m498-body:has(> .dv-row)::before { /* the one card, behind the lines */
+  content: ''; position: absolute; z-index: -1; inset: 0 var(--wbs-keycol, 24px) 0 0; box-sizing: border-box;
+  background: var(--wbs-strip, #f4f1e6); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px;
+}
+.dv-m498 .dv-m498-body:has(> .dv-row)::after { /* its border over the tinted lines */
+  content: ''; position: absolute; z-index: 1; pointer-events: none; inset: 0 var(--wbs-keycol, 24px) 0 0; box-sizing: border-box;
+  border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px;
+}
+.dv-m498 .dv-row { grid-template-columns: minmax(0, 1fr) var(--wbs-keyw, 19px); gap: 0 calc(var(--wbs-keycol, 24px) - var(--wbs-keyw, 19px)); }
+.dv-m498 .dv-strip { border: 0; border-radius: 0; background: transparent; color: var(--wbs-strip-ink, #111); }
+.dv-m498 .dv-row + .dv-row .dv-strip { box-shadow: inset 0 1px 0 var(--wbs-strip-rule, #d2cdbd); }
+.dv-m498 .dv-strip .dv-name { color: var(--wbs-strip-ink, #111); }
+.dv-m498 .dv-strip .dv-sub { color: var(--wbs-strip-sub, #444); }
+/* group colours inside the card: tint, then 3 px edges (channels left, rate right, group top, packet rate bottom) */
+.dv-m498 .dv-strip[style*="--dv-name-hue"] {
+  background: hsl(var(--dv-name-hue) 55% 88%);
+  border-left: 3px solid hsl(var(--dv-ch-hue, 0) 70% 45% / var(--dv-ch-a, 1));
+  border-right: 3px solid hsl(var(--dv-rate-hue, 0) 70% 45% / var(--dv-rate-a, 1));
+  border-top: 2px solid hsl(var(--dv-grp-hue, 0) 70% 45% / var(--dv-grp-a, 1));
+  border-bottom: 2px solid hsl(var(--dv-pt-hue, 0) 70% 45% / var(--dv-pt-a, 1));
+}
+.dv-m498 .dv-row:hover .dv-strip { box-shadow: inset 0 0 0 1px #f97316; }
+/* the latching key: the kit's size, centred on its line */
+.dv-m498 .dv-sq { width: var(--wbs-keyw, 19px); height: var(--wbs-key, 17px); max-height: none; aspect-ratio: auto; align-self: center; border-radius: 2px; }

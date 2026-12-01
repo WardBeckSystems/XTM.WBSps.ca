@@ -159,7 +159,8 @@ export class DataStreamView {
       find();
     };
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
-    later('#receiversStage .wbs-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm)));
+    // Nielsen lives in the Logging rack (user, 2026-12-01)
+    later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm)));
   }
 
   private renderHtml(): string {
@@ -170,7 +171,7 @@ export class DataStreamView {
           <!-- LEFT PANE: Scanalyzer Audio Eye Visualizer & Phase Correlation Bar -->
           <div class="rc-deck-col rc-eye-col">
             <!-- INPUT 1-4 rings across the top, the big eye under them -->
-            <div class="rc-gen-grid" id="rcGenGrid"></div>
+            <!-- no INPUT 1-4 eyes here: the scope always shows what the meters show (user, 2026-12-01) -->
 
             <div class="rc-eye-canvas-container">
               <canvas id="rcEyeCanvas" width="440" height="440" class="rc-eye-canvas"></canvas>
@@ -328,7 +329,6 @@ export class DataStreamView {
         setLabel(this.ringsFresh() ? 'no test point' : 'NO MXL DATA · start ward-beck-audio-tab.py (port 8467)');
       }
     }
-    this.renderGeneratorGrid(isMcDark, isMcLight, isWbsCa);
 
     // Phase Correlation Calculation & Needle Deflection
     const diff = Math.abs(vuL - vuR);

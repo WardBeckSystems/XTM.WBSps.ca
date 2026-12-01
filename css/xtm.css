@@ -7,6 +7,7 @@
 @import "./components/meter-stack.css";
 @import "./components/routing-console.css";
 @import "../Generators.WBSps.ca/web/generators-bitset.css";
+@import "../Generators.WBSps.ca/web/arpeggio.css";
 @import "../WebRouter/src/web-router.css";
 @import "./components/scope-toolbar.css";
 @import "./components/hud.css";

@@ -23,10 +23,15 @@ export class LoggingView {
 
   build(): this {
     this.el.innerHTML = `
-      <div class="routing-console-rack"><div class="rc-pipeline-graph lg-logging">
-        <div class="tm-head">DATA EXPORT</div>
-        <div class="lg-export" id="lgExport"></div>
-        <div class="tm-head lg-tap-head">TAP LOG
+      <div class="wbs-bay lg-bay lg-logging" aria-label="Logging">
+        <section class="wbs-mod lg-mod-export">
+          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>EXPORT</span></div>
+          <div class="lg-export" id="lgExport"></div>
+        </section>
+        <i class="wbs-spacer" aria-hidden="true"></i>
+        <section class="wbs-mod lg-mod-log">
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>TAP LOG</span></div>
+        <div class="lg-tap-head">
           <span class="lg-tools">
             <input type="search" class="lg-filter" id="lgFilter" placeholder="filter" aria-label="Filter the TAP log">
             <label class="tm-opt"><input type="checkbox" id="lgProblems"> warnings only</label>
@@ -36,7 +41,8 @@ export class LoggingView {
         </div>
         <div class="pg-status" id="lgStatus"></div>
         <div class="lg-log" id="lgLog" role="log" aria-live="off"></div>
-      </div></div>`;
+        </section>
+      </div>`;
     // The export controls keep their ids and handlers (csv-export.ts): they are moved, not copied.
     const exp = this.el.querySelector('#lgExport')!;
     document.querySelectorAll('[data-logging-move]').forEach((n) => { if (!n.classList.contains('drawer-section-sub')) exp.appendChild(n); else n.remove(); });

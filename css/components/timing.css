@@ -82,3 +82,16 @@ body.theme-wbs-ca .tm-timing, body.theme-mccurdy .tm-timing, body.theme-mccurdy-
 .lg-err { color: #ef4444; }
 .lg-log * { user-select: text; -webkit-user-select: text; }
 button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
+
+/* Logging as a rack (user, 2026-12-01): EXPORT, the TAP LOG (takes the width, scrolls inside its
+   window only), NIELSEN. */
+#loggingStage { overflow: hidden !important; padding: 0 !important; }
+#loggingStage > .lg-bay { height: 100%; }
+.lg-bay .lg-mod-export { --wbs-mod-w: 300px; --wbs-mod-max: 340px; }
+.lg-bay .lg-mod-export .lg-export { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.lg-bay .lg-mod-export .drawer-row { color: var(--wbs-ink, #e6eaee); font-size: 0.72rem; }
+.lg-bay .lg-mod-log { flex: 1 1 auto; max-width: none; min-width: 360px; display: flex; flex-direction: column; color: var(--wbs-ink, #e6eaee); }
+.lg-bay .lg-mod-log .lg-tap-head { margin: 4px 0; }
+.lg-bay .lg-mod-log .lg-log { flex: 1 1 auto; min-height: 0; max-height: none; background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border-color: var(--wbs-strip-edge, #9a968a); }
+.lg-bay .lg-mod-log .lg-t { color: var(--wbs-strip-sub, #444); }
+.lg-bay .rc-moved-mod { --wbs-mod-w: 250px; --wbs-mod-max: 280px; }

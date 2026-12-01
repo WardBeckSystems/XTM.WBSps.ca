@@ -18,6 +18,11 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
         <button class="wbs-key active" aria-pressed="true">-18</button>  <!-- latching push button -->
       </div>
     </div>
+    <div class="wbs-mod-grp" data-title="SOURCE">      <!-- a group of choices: ONE scribble strip -->
+      <div class="wbs-sels">
+        <button class="wbs-sel active"><span>Sweep</span></button>       <!-- a line, its key beside it -->
+      </div>
+    </div>
   </section>
   <i class="wbs-spacer"></i>                           <!-- narrow blank module between sections -->
 </div>
@@ -39,7 +44,13 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
 8. **Theme tokens**: the rack wears the console's materials in every theme — extrusions `--wbs-rail-hi/mid/lo/line`,
    the empty bay `--wbs-bay-bg`, the face `--wbs-plate` (`--wbs-plate-v` on spacers), lettering `--wbs-ink`, legends
    `--wbs-legend` (css/skins/data-themes.css). No hex colours in a view's module styles.
-9. **Off greys out**: a group whose function is switched off gets `wbs-dim` (POD-33: LEVEL Off dims the rest; the
+9. **One row pitch, one strip per group.** Every choice line and key row sits on `--wbs-row` (22 px,
+   css/skins/data-themes.css). A group of choices is one scribble strip (`wbs-sels`: one white card, one
+   border, thin rules between its lines) with the column of latching keys beside it; a list with no keys is
+   `wbs-lines`. Rows never stretch: groups are `--wbs-grp-gap` apart and what is left stays at the module's
+   foot. A bay too short shrinks `--wbs-row` for the whole bay (`fitBays`, src/modules/wbs-module.ts), never
+   one group; meters and wheels give way before the pitch does.
+10. **Off greys out**: a group whose function is switched off gets `wbs-dim` (POD-33: LEVEL Off dims the rest; the
    LEVEL keys stay as they are, to turn it back on).
 
 ## Hooks

@@ -291,17 +291,25 @@ html body .rc-gen-card.active .rc-gen-name { color: #22c55e; }
    console's own materials. B 9906 extrusions (--wbs-rail-*), the empty bay behind the modules
    (--wbs-bay-bg), the module face (--wbs-plate) and its engraving (--wbs-ink, --wbs-legend).
    ================================================================= */
-body {                               /* Ward-Beck.com: graphite anodized console */
+body {                               /* Ward-Beck.com: black anodized modules (user, 2026-12-01 "black modules") */
   --wbs-rail-hi: #6d737a;
   --wbs-rail-mid: #444950;
   --wbs-rail-lo: #1d2024;
-  --wbs-rail-line: #0b0c0e;
-  --wbs-bay-bg: #0d0f11;
-  --wbs-plate: linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%);
-  --wbs-plate-v: linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%);
+  --wbs-rail-line: #000;
+  --wbs-bay-bg: #050506;
+  --wbs-plate: linear-gradient(90deg, #1c1e20 0%, #111214 6%, #0c0d0e 94%, #060707 100%);
+  --wbs-plate-v: linear-gradient(90deg, #1c1e20 0%, #111214 20%, #0c0d0e 80%, #060707 100%);
   --wbs-ink: #e6eaee;
   --wbs-legend: #ea580c;
   --wbs-edge: transparent;
+  /* choice rows (M457 / M451): one pitch app-wide; a bay too short shrinks it for itself (wbs-module.ts fitBays) */
+  --wbs-row: 22px;
+  /* the scribble strip: a group's one white card, black lettering, thin rules between its lines */
+  --wbs-strip: #f4f1e6;
+  --wbs-strip-ink: #111;
+  --wbs-strip-sub: #444;
+  --wbs-strip-edge: #9a968a;
+  --wbs-strip-rule: #d2cdbd;
 }
 body.theme-wbs-ca {                  /* Ward-Beck.ca: cream brushed aluminium */
   --wbs-rail-hi: #e5e3d8;
@@ -326,6 +334,11 @@ body.theme-mccurdy, body.theme-mccurdy-light {   /* McCurdyRadio.com: ATS cream 
   --wbs-ink: #1e3a5f;
   --wbs-legend: #9f1d1d;
   --wbs-edge: #b5b1a6;
+  --wbs-strip: #fbf8ef;
+  --wbs-strip-ink: #1e3a5f;
+  --wbs-strip-sub: #4a5a70;
+  --wbs-strip-edge: #b5b1a6;
+  --wbs-strip-rule: #ddd6c4;
 }
 body.theme-mccurdy-dark {            /* McCurdyRadio.ca: studio blue console */
   --wbs-rail-hi: #5f7f9c;
