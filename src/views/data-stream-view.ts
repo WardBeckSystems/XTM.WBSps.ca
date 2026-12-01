@@ -128,6 +128,8 @@ export class DataStreamView {
    * own tab (#phaseStage); clock & timing, ring status and the Nielsen watermark stand at the end of the
    * Receivers bay (it is built by the router, perhaps after this, so wait for it).
    */
+  private phaseMeterNeedle: Element | null = null;
+
   private placeModules(): void {
     const mod = (model: string, ...kids: (Element | null)[]) => {
       const m = document.createElement('section');
@@ -141,7 +143,21 @@ export class DataStreamView {
     if (phase && phaseHost) {
       const bay = document.createElement('div');
       bay.className = 'wbs-bay';
-      const m = mod('PHASE', phase);
+      // A correlation meter: -1 (out of phase, red) … 0 … +1 (mono, green), the needle from the meter telemetry
+      const meter = document.createElement('div');
+      meter.className = 'wbs-mod-meter rc-phase-meter';
+      const pt = (v: number, rr: number) => { const a = Math.PI * (1 - (v + 1) / 2); return [150 + rr * Math.cos(a), 150 - rr * Math.sin(a)]; };
+      const arc = (v0: number, v1: number, rr: number) => { const [x0, y0] = pt(v0, rr), [x1, y1] = pt(v1, rr); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${rr} ${rr} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+      const ticks = [-1, -0.5, 0, 0.5, 1].map((v) => { const [x0, y0] = pt(v, 112), [x1, y1] = pt(v, 126), [tx, ty] = pt(v, 140); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="currentColor" stroke-width="2"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="currentColor">${v > 0 ? '+' : ''}${v}</text>`; }).join('');
+      meter.innerHTML = `<svg viewBox="0 0 300 165" role="img" aria-label="Phase correlation">
+        <path d="${arc(-1, 0, 118)}" fill="none" stroke="#dc2626" stroke-width="8"/>
+        <path d="${arc(0, 1, 118)}" fill="none" stroke="#16a34a" stroke-width="8"/>
+        ${ticks}
+        <text x="150" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" letter-spacing="2">PHASE</text>
+        <line id="rcPhaseMeterNeedle" x1="150" y1="150" x2="150" y2="40" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="150" cy="150" r="7" fill="#ea580c"/>
+      </svg>`;
+      const m = mod('PHASE', meter, phase);
       m.classList.add('rc-phase-mod');
       bay.appendChild(m);
       phaseHost.replaceChildren(bay);
@@ -343,7 +359,10 @@ export class DataStreamView {
 
     // Phase Correlation Calculation & Needle Deflection
     const diff = Math.abs(vuL - vuR);
-    const currentPhaseCorr = Math.max(-0.95, Math.min(0.98, 1.0 - (diff / 16.0)));
+    const measured = typeof levels?.phaseCorrelation === 'number' && Number.isFinite(levels.phaseCorrelation) ? levels.phaseCorrelation : null;
+    const currentPhaseCorr = measured ?? Math.max(-0.95, Math.min(0.98, 1.0 - (diff / 16.0)));
+    if (!this.phaseMeterNeedle) this.phaseMeterNeedle = document.getElementById('rcPhaseMeterNeedle');
+    if (this.phaseMeterNeedle) this.phaseMeterNeedle.setAttribute('transform', `rotate(${(Math.max(-1, Math.min(1, currentPhaseCorr)) * 90).toFixed(1)} 150 150)`);
     if (this.corrValReadout) this.corrValReadout.textContent = `corr ${currentPhaseCorr >= 0 ? '+' : ''}${currentPhaseCorr.toFixed(2)}`;
     if (this.phaseNeedle) this.phaseNeedle.style.left = `${((currentPhaseCorr + 1.0) / 2.0) * 100}%`;
 

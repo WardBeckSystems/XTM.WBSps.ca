@@ -163,3 +163,19 @@ body.theme-wbs-ca .wbs-radar { box-shadow: inset 0 0 22px 6px rgba(0, 0, 0, 0.9)
 .rc-moved-mod .rc-telemetry-item strong { background: #f4f1e6; color: #111; border: 1px solid #9a968a; padding: 1px 4px; font: 700 0.6rem ui-monospace, monospace; overflow-wrap: anywhere; }
 .rc-phase-mod { --wbs-mod-w: 100%; --wbs-mod-max: none; justify-content: center; }
 .rc-phase-mod .rc-scanalyzer-phase-bar-wrapper { width: 90%; align-self: center; transform: scale(1.6); transform-origin: center; }
+
+/* Timing: a switch module, then NTP / PTP / offset / events modules (a module whose section is off is not shown) */
+.tm-timing.wbs-bay .tm-mod:has(> div:empty) { display: none; }
+.tm-timing.wbs-bay .tm-ctl { --wbs-mod-w: 130px; --wbs-mod-max: 150px; }
+.tm-timing.wbs-bay .tm-opts { display: flex; flex-direction: column; gap: 4px; }
+.tm-timing.wbs-bay .tm-opt { display: flex; align-items: center; gap: 5px; padding: 2px 4px; background: #f4f1e6; color: #111; border: 1px solid #9a968a; font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif; cursor: pointer; }
+.tm-timing.wbs-bay .tm-mod { --wbs-mod-w: 280px; --wbs-mod-max: 520px; }
+.tm-timing.wbs-bay .tm-mod-ptp { --wbs-mod-max: none; flex-grow: 2; }
+.tm-timing.wbs-bay .tm-mod > div { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.tm-timing.wbs-bay .tm-mod > div > .tm-head:first-child { display: none; } /* the module top names it */
+.tm-timing.wbs-bay .tm-mod .tm-head { color: #ea580c; font: 800 0.52rem ui-monospace, monospace; letter-spacing: 0.06em; margin: 6px 0 2px; }
+.rc-phase-mod { --wbs-mod-w: 420px; --wbs-mod-max: 640px; margin: 0 auto; }
+.rc-phase-mod .rc-phase-meter { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; background: #f4f1e6; color: #111; border: 1px solid #9a968a; border-radius: 3px; }
+.rc-phase-mod .rc-phase-meter svg { width: 100%; height: 100%; max-height: 100%; }
+.rc-phase-mod .rc-scanalyzer-phase-bar-wrapper { transform: none; width: 90%; }
+.wbs-bay:has(> .rc-phase-mod) { justify-content: center; }

@@ -83,19 +83,21 @@ export class TimingView {
     const box = (k: keyof Opts, label: string, title: string) =>
       `<label class="tm-opt" title="${esc(title)}"><input type="checkbox" data-opt="${k}"${this.opts[k] ? ' checked' : ''}> ${label}</label>`;
     this.el.innerHTML = `
-      <div class="routing-console-rack"><div class="rc-pipeline-graph tm-timing">
-        <div class="tm-bar"><div class="pg-status" id="tmStatus"></div>
-          <div class="tm-opts">
+      <div class="wbs-bay tm-timing">
+        <!-- Only modules (docs/MODULE-CONTRACT.md): the switches, then NTP, PTP, PTP − NTP and the event log -->
+        <section class="wbs-mod tm-ctl"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>TIMING</span></div>
+          <div class="pg-status" id="tmStatus" hidden></div>
+          <div class="wbs-mod-grp tm-opts" data-title="SHOW">
             ${box('ntp', 'NTP', 'NTP status and configuration of this machine')}
             ${box('events', 'PTP events', 'Leaders elected, clocks heard / gone, contested domains')}
             ${box('offset', 'PTP − NTP', 'Each PTP leader against this machine’s NTP clock, plotted')}
           </div>
-        </div>
-        <div class="tm-split">
-          <div class="tm-left" id="tmNtp"></div>
-          <div class="tm-right"><div id="tmPtp"></div><div id="tmOffset"></div><div id="tmEvents"></div></div>
-        </div>
-      </div></div>`;
+        </section>
+        <section class="wbs-mod tm-mod tm-mod-ntp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP</span></div><div class="tm-left" id="tmNtp"></div></section>
+        <section class="wbs-mod tm-mod tm-mod-ptp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP</span></div><div id="tmPtp"></div></section>
+        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP − NTP</span></div><div id="tmOffset"></div></section>
+        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>EVENTS</span></div><div id="tmEvents"></div></section>
+      </div>`;
     this.el.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       if (t.closest('[data-fix-open]')) this.syncFix(true);
