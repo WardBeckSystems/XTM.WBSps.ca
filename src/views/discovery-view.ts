@@ -31,6 +31,9 @@ const fmt = (r: any) => {
   return [[ch, k].filter(Boolean).join(' '), pt].filter(Boolean).join(' · ');
 };
 const addr = (r: any) => (r.multicast_ip ? `${r.multicast_ip}${r.port ? `:${r.port}` : ''}` : '');
+/** A label's small lines under the bold name: address · port · format, then any note (one row each). */
+const misc = (r: any, ip = r.multicast_ip || r.origin_ip, note = '') =>
+  [ip, r.multicast_ip && r.port ? `port ${r.port}` : '', fmt(r)].filter(Boolean).map((t) => `<span class="dv-sub">${esc(String(t))}</span>`).join('') + note;
 
 export class DiscoveryView {
   private timer: number | null = null;
@@ -222,7 +225,7 @@ export class DiscoveryView {
       return `<div class="dv-row${sel(r)}${w.multicast_ip ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip">
         <span class="dv-pill dv-pill-${w.protocol}">${PILL[w.protocol] ?? w.protocol}</span>
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}${go}
-        <span class="dv-sub">${esc(addr(w) || w.origin_ip)}${fmt(w) ? ` · ${esc(fmt(w))}` : ''}${w.error ? ` · <b class="dv-err">${esc(w.error)}</b>` : ''}</span>
+        ${misc(w, undefined, w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : '')}
       </span>${KEY}</div>`;
     }), d.listening ? 'Listening…' : '');
 
@@ -233,7 +236,7 @@ export class DiscoveryView {
       const r = `mine|${m.key}`;
       return `<div class="dv-row${sel(r)}${m.running ? ' dv-live' : ''}" data-row="${esc(r)}" aria-label="${esc(m.name)} ${m.running ? 'sending' : 'off'}"><span class="dv-strip">
         <span class="dv-name" title="${esc(m.name)}">${esc(String(m.name).replace(/\s*\(gst\)$/, ''))}</span>
-        <span class="dv-sub">${esc(addr(m))} · ${esc(fmt(m))}${m.error ? ` · <b class="dv-err">${esc(m.error)}</b>` : ''}</span>
+        ${misc(m, undefined, m.error ? `<b class="dv-sub dv-err">${esc(m.error)}</b>` : '')}
       </span>${KEY}</div>`;
     };
     this.el.querySelector('#dvMine')!.innerHTML =
@@ -252,7 +255,7 @@ export class DiscoveryView {
       return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna || w.on_nmos ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip">
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${w.auto ? '<span class="dv-gst">auto</span>' : ''}
         <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type="button" class="dv-x" data-rm="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></span>
-        <span class="dv-sub">${esc(addr(w))} · ${esc(fmt(w))}${w.double ? ` · <b class="dv-dup">${esc(w.double)}</b>` : ''}${w.error ? ` · <b class="dv-err">${esc(w.error)}</b>` : ''}</span>
+        ${misc(w, undefined, (w.double ? `<b class="dv-sub dv-dup">${esc(w.double)}</b>` : '') + (w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : ''))}
       </span>${KEY}</div>`;
     }));
 

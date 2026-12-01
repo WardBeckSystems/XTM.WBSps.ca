@@ -82,12 +82,12 @@
    goes) and yellow when it is the one selected (its SDP opens in the SDP module). Eight flows
    to a module: more flows, more modules side by side, the rack scrolls left-right.
    ================================================================== */
-.dv-cols { display: flex; gap: 10px; align-items: stretch; height: var(--dv-h, auto); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-bottom: 4px; }
-.dv-rack { display: flex; gap: 10px; flex: none; }
+.dv-cols { display: flex; gap: 0; align-items: stretch; height: var(--dv-h, auto); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-bottom: 4px; }
+.dv-rack { display: flex; gap: 0; flex: none; } /* modules side by side, no gaps (user, 2026-11-30) */
 .dv-m498 {
   --m498-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
   --m498-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%);
-  flex: none; width: 240px; height: var(--dv-h, 520px); min-height: 300px; box-sizing: border-box;
+  flex: none; width: 190px; height: var(--dv-h, 520px); min-height: 300px; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 6px; position: relative; padding: 8px 14px 30px;
   color: #e6eaee; border-radius: 2px;
   background:
@@ -147,3 +147,9 @@ body.theme-wbs-ca .dv-m498 {
 @media (max-width: 900px) { .dv-cols { height: auto; flex-wrap: wrap; overflow-x: visible; } }
 /* WRAPPED rows carry their SAP / RAV / NMOS keys: a wider module */
 #dvWrapped .dv-m498 { width: 320px; }
+
+/* label: one big bold name, then the misc a row each (address, port, format, notes) */
+.dv-m498 .dv-strip { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0; padding: 2px 5px; }
+.dv-m498 .dv-strip > .dv-name { order: 1; font: 800 0.74rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-m498 .dv-strip > .dv-pill, .dv-m498 .dv-strip > .dv-state, .dv-m498 .dv-strip > .dv-go, .dv-m498 .dv-strip > .dv-gst, .dv-m498 .dv-strip > .dv-keys { order: 0; align-self: flex-start; }
+.dv-m498 .dv-strip > .dv-sub { order: 2; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
