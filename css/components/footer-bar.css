@@ -288,3 +288,20 @@ body.theme-wbs-ca .footer-view-btn.active {
 /* While the fit is measured nothing may squeeze or wrap, so an overflow shows up */
 .drawer-toggle.fit-measure > *,
 .drawer-toggle.fit-measure .footer-style-btn { flex-shrink: 0; white-space: nowrap; }
+
+/* Footer logos: the name tucked under its logo, small and tight, so the row is a compact set of badges */
+.drawer-toggle-right { gap: 10px; }
+.drawer-toggle-right .footer-style-btn {
+  flex-direction: column;
+  gap: 0;
+  padding: 0 4px;
+}
+.drawer-toggle-right .footer-style-btn svg { padding: 1px 4px; }
+.drawer-toggle-right .footer-btn-text {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  margin-top: -1px;
+  white-space: nowrap;
+}
