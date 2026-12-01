@@ -11,7 +11,7 @@
  * - reftones:   Ref Tones, the POD-33 AES DARS & precision tone generator
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
  * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
- * - mxl:        one EBU DMF / MXL ring buffer per transmitter, then the CBC MXL test generator
+ * - mxl:        one EBU DMF / MXL ring buffer per transmitter
  * - timing:     PTP grandmasters and clocks
  * - logging:    telemetry export and the TAP's live log
  */
