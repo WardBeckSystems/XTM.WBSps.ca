@@ -165,7 +165,7 @@ export class DiscoveryView {
     const d = this.d;
     if (!d) return;
     const key = JSON.stringify([d.wild?.map((w: any) => [w.key, w.state, w.multicast_ip, w.channels, w.error]), d.mine?.map((m: any) => [m.key, m.running, m.name]),
-      d.wrapped?.map((w: any) => [w.id, w.name, w.sap, w.ravenna, w.error]), d.auto, d.events?.length, this.open]);
+      d.wrapped?.map((w: any) => [w.id, w.name, w.sap, w.ravenna, w.on_sap, w.on_ravenna, w.double, w.error]), d.auto, d.events?.length, this.open]);
     if (key === this.key) return;
     this.key = key;
     const wild: any[] = d.wild ?? [];
@@ -182,7 +182,8 @@ export class DiscoveryView {
     this.el.querySelector('#dvWild')!.innerHTML = wild.length ? wild.map((w) => {
       const r = `wild|${w.key}`;
       const st = w.state ? `<span class="dv-state dv-state-${w.state}" title="${w.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}">${w.state}</span>` : '';
-      const go = w.sdp && !w.translated ? `<button type="button" class="dv-go" data-wrap="${esc(w.key)}" title="Wrap: announce it on ${w.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
+      // → only for a stream the other side lacks (never a double)
+      const go = w.translatable ? `<button type="button" class="dv-go" data-wrap="${esc(w.key)}" title="Wrap: announce it on ${w.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
       return `<div class="dv-row${sel(r)}" data-row="${esc(r)}">
         <span class="dv-pill dv-pill-${w.protocol}">${PILL[w.protocol] ?? w.protocol}</span>
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}${go}
@@ -204,11 +205,16 @@ export class DiscoveryView {
     const wrapped: any[] = d.wrapped ?? [];
     this.el.querySelector('#dvWrapped')!.innerHTML = wrapped.map((w) => {
       const r = `wrapped|${w.id}`;
-      const key = (side: string, label: string) => `<button type="button" class="dv-key${w[side] ? ' dv-on' : ''}" data-ann="${esc(w.id)}|${side}" aria-pressed="${w[side]}">${label}</button>`;
-      return `<div class="dv-row${sel(r)}${w.sap || w.ravenna ? ' dv-live' : ''}" data-row="${esc(r)}">
+      // Lit = on the wire; dashed = wanted but held back (a double)
+      const key = (side: string, label: string) => {
+        const live = side === 'sap' ? w.on_sap : w.on_ravenna;
+        const held = w[side] && !live;
+        return `<button type="button" class="dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${esc(w.id)}|${side}" aria-pressed="${w[side]}"${held && w.double ? ` title="${esc(w.double)}"` : ''}>${label}</button>`;
+      };
+      return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna ? ' dv-live' : ''}" data-row="${esc(r)}">
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${w.auto ? '<span class="dv-gst">auto</span>' : ''}
         <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}<button type="button" class="dv-x" data-rm="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></span>
-        <span class="dv-sub">${esc(addr(w))} · ${esc(fmt(w))}${w.error ? ` · <b class="dv-err">${esc(w.error)}</b>` : ''}</span>
+        <span class="dv-sub">${esc(addr(w))} · ${esc(fmt(w))}${w.double ? ` · <b class="dv-dup">${esc(w.double)}</b>` : ''}${w.error ? ` · <b class="dv-err">${esc(w.error)}</b>` : ''}</span>
       </div>`;
     }).join('');
 
