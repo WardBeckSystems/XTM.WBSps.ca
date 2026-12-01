@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-BRlpvIEK.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bv4jJBOz.css">
+  <script type="module" crossorigin src="./assets/index-BZIPQuD4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DqGlgOcj.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -132,10 +132,6 @@
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
       <!-- Phase: the stereo phase correlation, its own tab (moved here from the data tab by DataStreamView) -->
       <div class="meter-unit routing-unit" id="phaseStage" style="display: none;"></div>
-
-      <!-- Hardware: the TAP's outputs to the sound cards -->
-      <div class="meter-unit routing-unit" id="hardwareStage" style="display: none;"></div>
-
       <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
       <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
 
@@ -185,10 +181,6 @@
           <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers (the Network and MoIP flows, router CH 9 / CH 10)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
-          </button>
-          <button type="button" class="footer-view-btn" id="btnViewHardware" data-view="hardware" role="menuitemradio" aria-checked="false" title="Hardware (the TAP's outputs to the sound cards)">
-            <span class="footer-view-led"></span>
-            <span class="footer-view-name">hardware</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewPhase" data-view="phase" role="menuitemradio" aria-checked="false" title="Phase (stereo phase correlation)">
             <span class="footer-view-led"></span>
@@ -680,7 +672,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.0.244</span>
+            <span class="build-stamp">v2.0.245</span>
           </div>
         </div>
       </div>
