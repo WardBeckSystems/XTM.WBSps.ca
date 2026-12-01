@@ -2,7 +2,7 @@
 /** Per-frame needle rotation: direct transform writes, skipped when the angle has not moved. */
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 import { MX, PY } from '../layout/wbs-layout';
-import { vuAngle, ppmAngle, restAngle } from '../lib/scale-math';
+import { vuAngle, ppmAngle, restAngle, vuFrac } from '../lib/scale-math';
 
 /** Target angles for meters 0..3 (VU A, PPM A, VU B, PPM B) */
 export function needleAngles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean): [number, number, number, number] {
@@ -30,7 +30,8 @@ export function phasePosition(corr: number, hasAudio: boolean): number {
 /** The PHASE needles on the two VU meters (meters 0 and 2) */
 export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean, els: (SVGElement | null)[], last: number[]): void {
   const p = on ? phasePosition(levels?.phaseCorrelation ?? 0, !!levels?.hasAudio) : 0;
-  const ang = p > 0 ? vuAngle(p, fisam) : restAngle(fisam);
+  // on the face's percentage scale: 100% = 0 VU, p% = 20·log10(p) VU
+  const ang = p > 0.01 ? vuAngle(vuFrac(20 * Math.log10(p)), fisam) : restAngle(fisam);
   [0, 2].forEach((id, k) => {
     if (Math.abs(ang - (last[k] ?? 999)) < 0.01) return;
     last[k] = ang;
