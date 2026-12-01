@@ -7,9 +7,45 @@
 
 import type { XtmAudioEngine } from '../audio-engine';
 import { WORKLET_PROCESSOR_NAME } from './worklet-source';
+import { initWorklet } from './context';
 import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
 import { clearLufsAccumulators } from './loudness';
 import { createCurrentLevels } from './types';
+
+/**
+ * The meters' processor: the AudioWorklet. Its module loads even while the context waits for a
+ * click (addModule does not need a running context), so the deprecated ScriptProcessor is made
+ * only when the worklet cannot load at all.
+ */
+function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: AudioNode): void {
+  const attach = () => {
+    if (engine.ctx !== ctx || engine.processorNode || !engine.hpfNode) return;
+    if (engine.workletLoaded && typeof AudioWorkletNode !== 'undefined') {
+      try {
+        const node = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME);
+        node.port.onmessage = (e) => {
+          // While an MXL flow feeds the meters, the graph's own (silent) input is ignored
+          if (e.data && e.data.ch0 && e.data.ch1 && !engine.mxlFeed) {
+            engine.processAudioBlockBuffers(e.data.ch0, e.data.ch1);
+          }
+        };
+        engine.processorNode = node;
+      } catch (_) {
+        engine.processorNode = null;
+      }
+    }
+    if (!engine.processorNode) {
+      // Legacy fallback: no AudioWorklet in this browser
+      const proc = ctx.createScriptProcessor(1024, 2, 2);
+      proc.onaudioprocess = (e) => { if (!engine.mxlFeed) engine.processAudioBlock(e); };
+      engine.processorNode = proc;
+    }
+    engine.hpfNode.connect(engine.processorNode);
+    engine.processorNode.connect(sink);
+  };
+  if (engine.workletLoaded || !ctx.audioWorklet) attach();
+  else initWorklet(engine).then(attach, attach);
+}
 
 /**
  * Ensures the Web Audio processing graph (input bus, HPF, monitor, metering)
@@ -42,41 +78,18 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
     // Channel Splitter (Left = Ch A, Right = Ch B)
     engine.splitterNode = ctx.createChannelSplitter(2);
 
-    // AudioWorkletNode fallback management (modernizing deprecated ScriptProcessor)
-    if (engine.workletLoaded && typeof AudioWorkletNode !== 'undefined') {
-      try {
-        engine.processorNode = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME);
-        engine.processorNode.port.onmessage = (e) => {
-          // While an MXL flow feeds the meters, the graph's own (silent) input is ignored
-          if (e.data && e.data.ch0 && e.data.ch1 && !engine.mxlFeed) {
-            engine.processAudioBlockBuffers(e.data.ch0, e.data.ch1);
-          }
-        };
-      } catch (_) {
-        engine.processorNode = null;
-      }
-    }
-
-    if (!engine.processorNode) {
-      // Legacy fallback
-      const bufferSize = 1024;
-      engine.processorNode = ctx.createScriptProcessor(bufferSize, 2, 2);
-      engine.processorNode.onaudioprocess = (e) => { if (!engine.mxlFeed) engine.processAudioBlock(e); };
-    }
-
     engine.inputGainNode.connect(engine.hpfNode);
     engine.hpfNode.connect(engine.monitorGainNode);
     // Cue / HP: silent until the router puts the input on Cue (signal-chain setCue)
     engine.cueGainNode = ctx.createGain();
     engine.cueGainNode.gain.value = 0;
     engine.hpfNode.connect(engine.cueGainNode);
-    engine.hpfNode.connect(engine.processorNode);
 
-    // Connect processor to destination (silent dummy connection required for processor to run)
+    // The meters' processor runs into a silent sink (a processor only runs when it reaches the destination).
     const silentGain = ctx.createGain();
     silentGain.gain.value = 0.0;
-    engine.processorNode.connect(silentGain);
     silentGain.connect(ctx.destination);
+    attachMeterProcessor(engine, ctx, silentGain);
   }
 
   return engine.inputGainNode;
