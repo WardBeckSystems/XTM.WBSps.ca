@@ -18,6 +18,7 @@ import {
   type XmxlInstance,
 } from '../audio/engine/sources/xmxl-discovery';
 import { PipelineGraph } from './pipeline-graph';
+import { WatermarkBox } from './watermark-box';
 import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
 
 /** Ring audio fades out with age and is gone this many seconds after the write head passed. */
@@ -85,6 +86,8 @@ export class DataStreamView {
     const buffer = this.container.querySelector('.rc-data-buffer');
     if (ringsHost && buffer) { ringsHost.appendChild(buffer); this.ringsHost = ringsHost; }
     this.cacheNeedles();
+    const wm = this.container.querySelector('#rcWatermarkBox') as HTMLElement | null;
+    if (wm) new WatermarkBox(wm, () => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
     this.initXmxlBinding();
     this.startRingsPoll();
     const graphEl = this.container.querySelector('#rcPipelineGraph') as HTMLElement | null;
@@ -202,6 +205,7 @@ export class DataStreamView {
                   <div class="rc-telemetry-item"><span>Buffer Overruns:</span> <strong class="rc-tone-ok">0 Overruns / 0 Drops</strong></div>
                 </div>
               </div>
+              <div class="rc-telemetry-box wm-box" id="rcWatermarkBox"></div>
             </div>
           </div>
         </div>

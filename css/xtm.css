@@ -28,6 +28,7 @@
 @import "./skins/mccurdy-vu-face.css";
 @import "./components/clock-popup.css";
 @import "./components/ntp-receipt.css";
+@import "./components/watermark.css";
 @import "./skins/data-themes.css";
 @import "./skins/drawer-themes.css";
 @import "./skins/wbs-dark-console.css";

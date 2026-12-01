@@ -9,6 +9,7 @@ import { drawZoomOverlay } from './zoom-overlay';
 import { drawCursorTrace, drawLeadingDots } from './leading-edge';
 import { drawMinuteMarkers } from './minute-markers';
 import { drawNtpDots } from './ntp-dots';
+import { drawWatermarkMarks } from './watermark-marks';
 import { updateHudReadout, drawSignalLossWarning } from './hud-readout';
 import { drawSampleScope } from './sample-scope';
 
@@ -66,6 +67,7 @@ export function renderFrame(v: DbfsView, _model: XtmModel, levels: MeterFrameTel
   drawCursorTrace(v, ctx, L);
   drawLeadingDots(v, ctx, L);
   drawNtpDots(v, ctx, L, Date.now());
+  drawWatermarkMarks(v, ctx, L, Date.now());
   // Note: Canvas color key legend removed per user request (colors are on the hover HUD)
   updateHudReadout(v, live, L.bufLen);
   drawSignalLossWarning(v, ctx, L, now);

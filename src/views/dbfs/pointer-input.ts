@@ -3,6 +3,8 @@ import type { DbfsView } from '../dbfs-view';
 import type { VisibleNtpDot } from '../../time/ntp-types';
 import { CAPTURE_STEPS } from './capture-steps';
 import { ntpReceiptCard } from './ntp-receipt-card';
+import { watermarkHit, setHoveredWatermark } from './watermark-marks';
+import { watermarkCard } from './watermark-card';
 
 /* Canvas cursor, hover inspection & lime line (-18 dBFS 0 VU reference) scroll zoom. */
 
@@ -59,6 +61,17 @@ export function bindPointerInput(v: DbfsView, wrapper: HTMLElement): void {
       v.hudEl.style.display = 'block';
     }
 
+    const hitWm = hitNtp ? null : watermarkHit(x, y);
+    setHoveredWatermark(hitWm?.d ?? null);
+    if (hitWm) {
+      v.isHoveringLime = false;
+      wrapper.style.cursor = 'pointer';
+      wrapper.title = '';
+      watermarkCard.show(hitWm.d, e.clientX, e.clientY, wrapper.getBoundingClientRect());
+      return;
+    }
+    watermarkCard.hideLater();
+
     if (hitNtp) {
       v.hoveredNtpReceipt = hitNtp.receipt;
       v.isHoveringLime = false;
@@ -95,6 +108,11 @@ export function bindPointerInput(v: DbfsView, wrapper: HTMLElement): void {
       ntpReceiptCard.togglePin(hitNtp.receipt, e.clientX, e.clientY, rect);
       return;
     }
+    const hitWm = watermarkHit(x, y);
+    if (hitWm) {
+      watermarkCard.togglePin(hitWm.d, e.clientX, e.clientY, rect);
+      return;
+    }
 
     if (timeAxisHit(v, wrapper, e)) {
       window.dispatchEvent(new CustomEvent('xtm:open-clock'));
@@ -107,6 +125,8 @@ export function bindPointerInput(v: DbfsView, wrapper: HTMLElement): void {
     v.isHoveringLime = false;
     v.hoveredNtpReceipt = null;
     ntpReceiptCard.hideWithDelay(250);
+    setHoveredWatermark(null);
+    watermarkCard.hideLater();
     wrapper.style.cursor = 'default';
     if (!v.isDocked && v.hudEl) {
       v.hudEl.style.display = '';

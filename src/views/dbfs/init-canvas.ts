@@ -7,6 +7,8 @@ import { bindDisplayOptions } from './display-options';
 import { bindPointerInput } from './pointer-input';
 import { bindHudDrag } from './hud-drag';
 import { ntpReceiptCard } from './ntp-receipt-card';
+import { watermarkCard } from './watermark-card';
+import { watermarkFeed } from '../../app/watermark-feed';
 
 /* Build the scope DOM, cache elements, and wire every control and input handler. */
 
@@ -39,6 +41,8 @@ export function initCanvas(v: DbfsView): void {
     bindPointerInput(v, wrapper);
     bindHudDrag(v, container);
     ntpReceiptCard.init(wrapper);
+    watermarkCard.init(wrapper);
+    watermarkFeed.start();
   }
 
   v.handleResize();

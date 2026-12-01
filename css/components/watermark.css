@@ -1,0 +1,35 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* Nielsen watermark: the NIELSEN box on the data tab (inside .rc-telemetry-box, which the themes
+   colour) and its card on the loudness scope (an .ntp-receipt-card). */
+
+.wm-box { grid-column: 1 / -1; }
+.wm-title { display: flex; align-items: center; gap: 6px; }
+.wm-lamp {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: color-mix(in srgb, var(--tone-ok, #4ade80) 25%, #000);
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6);
+}
+.wm-lamp.lit-green { background: var(--tone-ok, #4ade80); box-shadow: 0 0 6px var(--tone-ok, #4ade80); }
+.wm-add { display: flex; gap: 6px; margin-top: 6px; }
+.wm-add select, .wm-add input {
+  flex: 1; min-width: 0; font: inherit; font-size: 11px; padding: 3px 6px;
+  background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 3px; opacity: 0.85;
+}
+.wm-add select option { color: #111; }
+.wm-btn, .wm-stop {
+  font: inherit; font-size: 10px; letter-spacing: 0.06em; padding: 3px 8px; cursor: pointer;
+  background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 3px; opacity: 0.8;
+}
+.wm-btn:hover, .wm-stop:hover { opacity: 1; }
+.wm-error { color: var(--eye-zero, #ef4444); font-size: 11px; min-height: 0; }
+.wm-error:empty { display: none; }
+.wm-watches { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+.wm-watch { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr) auto auto; gap: 8px; align-items: center; font-size: 11px; }
+.wm-kind { font-size: 9px; letter-spacing: 0.08em; opacity: 0.7; }
+.wm-src, .wm-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wm-status { opacity: 0.7; }
+.wm-count { font-variant-numeric: tabular-nums; }
+.wm-stop { padding: 0 5px; }
+
+.wm-card .wm-badge { color: var(--accent-green, #22c55e); }
+.wm-card .wm-field { word-break: break-all; }
