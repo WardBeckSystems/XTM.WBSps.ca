@@ -258,7 +258,20 @@ body:is(.theme-wbs-ca, .theme-mccurdy, .theme-mccurdy-light) .wbs-radar { box-sh
     linear-gradient(0deg, var(--wbs-rail-hi, #e5e3d8) 0%, var(--wbs-rail-mid, #c6c3b3) 40%, var(--wbs-rail-lo, #8c897b) 100%) left bottom / 100% 18px no-repeat,
     var(--wbs-screw-tile) left top 24px / 26px 14px repeat-x,
     var(--wbs-screw-tile) left bottom 24px / 26px 14px repeat-x,
-    linear-gradient(90deg, #e4e7ea 0 2px, #9ca2a8 2px 4px, transparent 4px 22px, #d2d6da 22px 24px, #fff 24px 26px) left top / 26px 100% repeat-x,
+    var(--wbs-filler-trim, linear-gradient(90deg, #e4e7ea 0 2px, #9ca2a8 2px 4px, transparent 4px 22px, #d2d6da 22px 24px, #fff 24px 26px)) left top / 26px 100% repeat-x,
     var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) left top / 26px 100% repeat-x,
     var(--wbs-bay-bg, #15171a);
+}
+
+/* Ward-Beck.com (the default look, no theme class): no aluminium trim on the module edges; a black
+   void separates the modules instead (user, 2026-12-01). */
+body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) {
+  --wbs-filler-trim: linear-gradient(90deg, #000 0 3px, transparent 3px 23px, #000 23px 26px);
+}
+body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) :is(.wbs-mod, .wbs-spacer, .dv-m498, .wr-grid > * > tr > *) {
+  --wbs-trim: linear-gradient(90deg, #000 0 100%);
+  --m498-trim: linear-gradient(90deg, #000 0 100%);
+}
+body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) :is(#routerStage, #hardwareStage) .wr-grid > * > tr > * {
+  --m498-trim: linear-gradient(90deg, #000 0 100%);
 }
