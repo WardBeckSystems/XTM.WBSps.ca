@@ -28,7 +28,7 @@ const LANE_X = [8, 264, 520, 776]; // module faces span LANE_X-4 .. LANE_X+LANE_
 const NODE_H = 21;
 const NODE_GAP = 4;
 const FOOT = 26;         // module foot: thumb screw + WBS badge (M460 face)
-const TOP = 28;          // first node y
+const TOP = 46;          // first node y (under the centred thumb screw and the lane title)
 const GROUP_GAP = 6;     // between groups of similar names
 
 type Kind = 'hw' | 'pw' | 'mxl' | 'dante' | 'ravenna' | 'sap' | 'nmos' | 'sip' | 'moip' | 'hub';
@@ -666,7 +666,7 @@ export class PipelineGraph {
 
 
     // Each lane is a module on the console, faced like an M460: anodized panel, silver trim
-    // rails down both edges, a thumb screw at each end, engraved lettering, WBS badge at the foot.
+    // rails down both edges, a thumb screw centred at each end, engraved lettering, WBS badge at the foot.
     const laneHead = ['1 · ALSA HARDWARE', '2 · PIPEWIRE GRAPH', '3 · MXL SHARED MEMORY', '4 · NETWORK AoIP'];
     const laneBadge = ['ALSA', 'PW', 'MXL', 'AoIP'];
     const screw = (x: number, y: number) => `<use href="#pgScrew" x="${x}" y="${y}"/>`;
@@ -676,9 +676,9 @@ export class PipelineGraph {
       <rect class="pg-lane" x="${x}" y="4" width="${w}" height="${h}"/>
       <rect class="pg-trim" x="${x}" y="4" width="3.5" height="${h}"/>
       <rect class="pg-trim" x="${x + w - 3.5}" y="4" width="3.5" height="${h}"/>
-      ${screw(x + w - 14, 15)}
-      <text class="pg-head" x="${LANE_X[i] + 4}" y="18">${t}</text>
-      ${screw(x + 16, H - 17)}
+      ${screw(x + w / 2, 15)}
+      <text class="pg-head" x="${x + w / 2}" y="36" text-anchor="middle">${t}</text>
+      ${screw(x + w / 2, H - 15)}
       <text class="pg-brand" x="${x + w - 10}" y="${H - 13}" text-anchor="end">WBS <tspan class="pg-model">${laneBadge[i]}</tspan></text>`;
     }).join('');
     const defs = `<defs>
