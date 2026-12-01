@@ -1,0 +1,77 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* ---------------------------------------------------------------
+   MXL mode (MediaExchangeLayer.com): the future. The Ward-Beck.com console underneath
+   (body keeps theme-wbs-dark), recoloured in the MXL logo's blue with cyan light on a faint grid.
+   --------------------------------------------------------------- */
+body.theme-mxl {
+  --mxl-blue: #1b3f95;
+  --mxl-deep: #040a1c;
+  --mxl-panel: #08132e;
+  --mxl-line: #1d3470;
+  --mxl-cyan: #4fe3ff;
+  --bg-deep: var(--mxl-deep);
+  --bg-panel: var(--mxl-panel);
+  --border-subtle: var(--mxl-line);
+  --ink-primary: #eaf3ff;
+  --ink-secondary: #9fb6e6;
+  --ink-muted: #6b82b8;
+  --accent: var(--mxl-cyan);
+  --accent-blue: var(--mxl-cyan);
+  background:
+    linear-gradient(rgba(79, 227, 255, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(79, 227, 255, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(ellipse at 50% 0%, #0d1f52 0%, var(--mxl-deep) 70%);
+  background-attachment: fixed;
+}
+html:has(body.theme-mxl) { background-color: #040a1c; }
+
+/* Footer bar and the Settings drawer */
+body.theme-mxl .aux-drawer { background: #060f26; border-top-color: var(--mxl-line); }
+body.theme-mxl .drawer-toggle {
+  background: linear-gradient(180deg, #0b1a3f 0%, #060f26 100%);
+  border-top: 1px solid rgba(79, 227, 255, 0.35);
+  box-shadow: 0 -1px 12px rgba(79, 227, 255, 0.12);
+  color: #eaf3ff;
+}
+body.theme-mxl .drawer-toggle:hover { background: linear-gradient(180deg, #0e2150 0%, #071430 100%); border-top-color: var(--mxl-cyan); }
+body.theme-mxl .btn-settings-cog, body.theme-mxl .drawer-gear-label { color: #9fb6e6; }
+body.theme-mxl .btn-settings-cog:hover { color: var(--mxl-cyan); }
+body.theme-mxl .footer-btn-text { color: #cfe0ff; }
+body.theme-mxl .footer-style-btn:hover .footer-btn-text { color: var(--mxl-cyan); }
+body.theme-mxl .footer-style-btn:hover svg { filter: drop-shadow(0 0 6px rgba(79, 227, 255, 0.6)); }
+body.theme-mxl .drawer-grid { background: #060f26; }
+body.theme-mxl .drawer-card { background: var(--mxl-panel); border-color: var(--mxl-line); box-shadow: inset 0 1px 0 rgba(79, 227, 255, 0.08); }
+body.theme-mxl .drawer-card h4,
+body.theme-mxl .drawer-row label,
+body.theme-mxl .drawer-row .drawer-label { color: #eaf3ff; }
+body.theme-mxl .drawer-section-sub { color: #6b82b8; border-color: var(--mxl-line); }
+body.theme-mxl .ctrl-select { background: #071430; color: #eaf3ff; border-color: var(--mxl-line); }
+
+/* Meters, the loudness scope and its toolbar */
+body.theme-mxl .meter-stack { background-color: var(--mxl-deep); }
+body.theme-mxl .p22-bg { fill: #050d22; }
+body.theme-mxl .p22-legend { fill: #9fb6e6; }
+body.theme-mxl .meter-unit.dbfs-unit { --dbfs-bg: #050d22; background: #050d22; border-top: 1px solid var(--mxl-line); }
+body.theme-mxl .scope-toolbar { background: #060f26; border-color: var(--mxl-line); color: #eaf3ff; }
+body.theme-mxl .scope-toolbar-label, body.theme-mxl .scope-ctrl-item label { color: #6b82b8; }
+body.theme-mxl .scope-tab-btn { background: #0b1a3f; color: #eaf3ff; border-color: var(--mxl-line); }
+body.theme-mxl .scope-tab-btn.active { background: var(--mxl-blue); color: #fff; border-color: var(--mxl-cyan); box-shadow: 0 0 8px rgba(79, 227, 255, 0.45); }
+body.theme-mxl .scope-val-badge, body.theme-mxl .scope-meta-badge { background: #0b1a3f; color: #eaf3ff; border-color: var(--mxl-line); }
+
+/* Data tab, router and the other lower-bay pages */
+body.theme-mxl .routing-console-rack {
+  --eye-grid: #10275c;
+  --eye-spoke: #0c1f4a;
+  --eye-label: #9fb6e6;
+  --eye-ch1: rgba(79, 227, 255, 0.9);
+  --eye-ch2: rgba(120, 150, 255, 0.9);
+  --eye-meter: #ff4fd8;
+  --tone-cyan: #4fe3ff;
+  --tone-ok: #39ffb0;
+  --tone-accent: #4fe3ff;
+}
+body.theme-mxl .rc-telemetry-box,
+body.theme-mxl .rc-eye-hud-card { background: rgba(8, 19, 46, 0.9); border-color: var(--mxl-line); }
+body.theme-mxl .rc-telemetry-box-title { border-bottom-color: var(--mxl-line); color: var(--mxl-cyan); }
+body.theme-mxl #routingStage,
+body.theme-mxl .wr-rack { --bg-panel: var(--mxl-panel); }
