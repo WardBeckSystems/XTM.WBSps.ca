@@ -1884,7 +1884,8 @@ body .wr-rack .wr-grid td,
 body .wr-rack .wr-grid tbody tr.live .wr-td-crosspoint { background: var(--bg-panel) !important; }
 html body #routingStage .wr-rack .wr-grid .wr-strip.selected {
   background: transparent !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #f97316 70%, transparent), 0 0 8px rgba(249, 115, 22, 0.25) !important;
+  /* if it glows it goes: the live input's strip and the columns it reaches glow, not just outline */
+  box-shadow: inset 0 0 0 1.5px #f97316, 0 0 6px 1px rgba(249, 115, 22, 0.75), 0 0 16px 3px rgba(249, 115, 22, 0.45) !important;
 }
 
 /* Pipeline graph: the clicked card comes to the front, glows and shows its details */

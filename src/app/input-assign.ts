@@ -138,7 +138,9 @@ export function selectAssignedInput(ctx: AppContext, sync: AudioSync, n: number)
     // Default input with the TAP running: the meters read the TAP's master bus (what the system
     // plays), the same ring this button shows. A named device is metered itself (below).
     window.dispatchEvent(new CustomEvent('xtm:meter-flow', { detail: { port: 8467, flowId: 'wbs-flow-master-stereo' } }));
+    webRouter?.markInput(0); // the router's Soundcard In row is this input: it lights there too
   } else if (id.startsWith('dev:')) {
+    webRouter?.markInput(0);
     const sel = document.getElementById('selectDevice') as HTMLSelectElement | null;
     const value = id.slice(4);
     if (sel && Array.from(sel.options).some((o) => o.value === value)) {
