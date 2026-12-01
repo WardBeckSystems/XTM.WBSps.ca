@@ -4,7 +4,7 @@
    Drawn by ::before over the panel's own colour, so each panel keeps its face and its ink. */
 body.theme-wbs-ca :is(
   #generatorsStage .rc-pod-panel,
-  #reftonesStage .rc-pod-panel,
+  #reftonesStage .rc-pod-panel:not(.wbs-rack),
   #arpeggioStage .rc-pod-panel
 ) {
   position: relative;
@@ -15,7 +15,7 @@ body.theme-wbs-ca :is(
 }
 body.theme-wbs-ca :is(
   #generatorsStage .rc-pod-panel,
-  #reftonesStage .rc-pod-panel,
+  #reftonesStage .rc-pod-panel:not(.wbs-rack),
   #arpeggioStage .rc-pod-panel
 )::before {
   --mf-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
