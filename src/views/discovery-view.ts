@@ -49,9 +49,9 @@ const tint = (r: any) => {
   return ` style="--dv-name-hue:${hueOf(name)}${ch !== null ? `;--dv-ch-hue:${ch}` : ''}${rate !== null ? `;--dv-rate-hue:${rate}` : ''}${grp ? `;--dv-grp-hue:${hueOf(grp)}` : ''}${pt !== null ? `;--dv-pt-hue:${pt}` : ''}"`;
 };
 const addr = (r: any) => (r.multicast_ip ? `${r.multicast_ip}${r.port ? `:${r.port}` : ''}` : '');
-/** A label's small lines under the bold name: address · port · format, then any note (one row each). */
-const misc = (r: any, ip = r.multicast_ip || r.origin_ip, note = '') =>
-  [ip, r.multicast_ip && r.port ? `port ${r.port}` : '', fmt(r)].filter(Boolean).map((t) => `<span class="dv-sub">${esc(String(t))}</span>`).join('') + note;
+/** A label's small line under the bold name: the format, then any note. No address or port (user: "we dont need IP"). */
+const misc = (r: any, _ip?: unknown, note = '') =>
+  [fmt(r)].filter(Boolean).map((t) => `<span class="dv-sub">${esc(String(t))}</span>`).join('') + note;
 
 export class DiscoveryView {
   private timer: number | null = null;

@@ -45,6 +45,7 @@ import { initTimeModule } from './time';
 import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
+import { BluetoothView } from './views/bluetooth-view';
 import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged } from './audio/engine/sources/xmxl-discovery';
@@ -166,6 +167,8 @@ export async function initApp(): Promise<void> {
   if (timingStageEl) new TimingView(timingStageEl).build();
   const discoveryStageEl = document.getElementById('discoveryStage');
   if (discoveryStageEl) new DiscoveryView(discoveryStageEl).build();
+  const bluetoothStageEl = document.getElementById('bluetoothStage');
+  if (bluetoothStageEl) new BluetoothView(bluetoothStageEl).build();
   const loggingStageEl = document.getElementById('loggingStage');
   if (loggingStageEl) new LoggingView(loggingStageEl).build();
   const ctx: AppContext = { model, audio, view, podView, dbfsView, dataView, webRouter };

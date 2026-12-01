@@ -6,6 +6,7 @@
  * - data:       Scanalyzer Audio Eye & pipeline graph
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
+ * - bluetooth:  the Bluetooth devices around the TAP (connect, pair, trust, forget)
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
  * - phase:      the stereo phase correlation
  * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
@@ -17,13 +18,14 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'bluetooth' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   data: { ids: ['dataStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
+  bluetooth: { ids: ['bluetoothStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
   phase: { ids: ['phaseStage'], display: 'block' },
   reftones: { ids: ['reftonesStage'], display: 'block' },

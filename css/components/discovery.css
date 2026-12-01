@@ -185,3 +185,17 @@ body.theme-wbs-ca .dv-m498 {
 }
 .dv-m498 .dv-strip:not([style*="--dv-grp-hue"]) { --dv-grp-a: 0; }
 .dv-m498 .dv-strip:not([style*="--dv-pt-hue"]) { --dv-pt-a: 0; }
+
+/* Smaller (user, 2026-12-01: "try to go smaller", "we dont need IP"): no address / port rows, so a
+   narrower module; the name may take two lines instead of being cut, then the format under it */
+.dv-m498 { width: 150px; padding: 8px 9px 30px; }
+#dvWrapped .dv-m498 { width: 260px; }
+.dv-m498 .dv-row { gap: 4px; }
+.dv-m498 .dv-sq { max-height: 34px; }
+.dv-m498 .dv-strip { padding: 1px 4px; }
+.dv-m498 .dv-strip > .dv-name {
+  font-size: 0.66rem; line-height: 1.1; white-space: normal; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.dv-m498 .dv-strip .dv-sub { font-size: 0.5rem; }
+.dv-m498-top { font-size: 0.62rem; letter-spacing: 0.04em; }
