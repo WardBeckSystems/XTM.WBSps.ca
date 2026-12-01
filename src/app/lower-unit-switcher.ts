@@ -8,7 +8,7 @@
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
  * - phase:      the stereo phase correlation
- * - hardware:   the TAP's outputs to the sound cards
+ * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
  * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards)
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
  * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
@@ -17,7 +17,7 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'hardware' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -26,7 +26,6 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
   phase: { ids: ['phaseStage'], display: 'block' },
-  hardware: { ids: ['hardwareStage'], display: 'block' },
   reftones: { ids: ['reftonesStage'], display: 'block' },
   generators: { ids: ['generatorsStage'], display: 'block' },
   arpeggio: { ids: ['arpeggioStage'], display: 'block' },
@@ -143,7 +142,8 @@ export function initLowerUnitSwitcher(): void {
     localStorage.removeItem('xtm.lower_unit');
   } catch {}
   const fromHash = (): LowerUnitMode => {
-    const h = location.hash.slice(1).split('/')[0] as LowerUnitMode;
+    let h = location.hash.slice(1).split('/')[0] as LowerUnitMode;
+    if ((h as string) === 'hardware') h = 'routing'; // old links: the hardware grid lives in routing now
     return MODES.includes(h) ? h : 'loudness';
   };
   setMode(fromHash());

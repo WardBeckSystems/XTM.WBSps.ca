@@ -41,8 +41,13 @@ function knurlPath(r: number, depth: number, count: number): string {
   return d + 'Z';
 }
 
+/** A knob's identity: the MONITOR knob, or the HP knob opposite it (headphones on Cue/HP). */
+export interface KnobId { id: string; label: string; cls?: string }
+export const MONITOR_KNOB: KnobId = { id: 'xtm_monitor_knob', label: 'MONITOR' };
+export const HP_KNOB: KnobId = { id: 'xtm_hp_knob', label: 'HP', cls: 'xtm-hp-knob' };
+
 /** SVG for the knob (hidden until the TAP is online). */
-export function renderMonitorKnob(): string {
+export function renderMonitorKnob(k: KnobId = MONITOR_KNOB): string {
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((p) => {
     const a = angleOf(p);
     const [x0, y0] = polar(ARC_R + 3, a);
@@ -50,33 +55,33 @@ export function renderMonitorKnob(): string {
     return `<line x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}"/>`;
   }).join('');
   return `
-    <g id="xtm_monitor_knob" class="xtm-monitor-knob" role="slider" tabindex="0"
-       aria-label="Monitor level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"
+    <g id="${k.id}" class="xtm-monitor-knob${k.cls ? ` ${k.cls}` : ''}" role="slider" tabindex="0"
+       aria-label="${k.label} level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"
        font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
-      <title>Monitor level (drag or scroll, double-click for default)</title>
+      <title>${k.label} level (drag or scroll, double-click for default)</title>
       <defs>
-        <radialGradient id="mk_skirt_grad" cx="40%" cy="32%" r="75%">
+        <radialGradient id="${k.id}_skirt_grad" cx="40%" cy="32%" r="75%">
           <stop offset="0%" class="mk-skirt-hi"/><stop offset="100%" class="mk-skirt-lo"/>
         </radialGradient>
-        <linearGradient id="mk_body_grad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${k.id}_body_grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" class="mk-body-hi"/><stop offset="100%" class="mk-body-lo"/>
         </linearGradient>
-        <radialGradient id="mk_cap_grad" cx="38%" cy="30%" r="80%">
+        <radialGradient id="${k.id}_cap_grad" cx="38%" cy="30%" r="80%">
           <stop offset="0%" class="mk-cap-hi"/><stop offset="100%" class="mk-cap-lo"/>
         </radialGradient>
       </defs>
       <circle class="mk-hit" r="30"/>
       <path class="mk-track" d="${arcPath(ARC_R, -SWEEP, SWEEP)}"/>
-      <path class="mk-arc" id="xtm_monitor_knob_arc" d=""/>
+      <path class="mk-arc" id="${k.id}_arc" d=""/>
       <g class="mk-ticks">${ticks}</g>
-      <circle class="mk-skirt" r="17" fill="url(#mk_skirt_grad)"/>
-      <g class="mk-rotor" id="xtm_monitor_knob_rotor">
-        <path class="mk-body" fill="url(#mk_body_grad)" d="${knurlPath(14, 1.6, 20)}"/>
-        <circle class="mk-cap" r="10.5" fill="url(#mk_cap_grad)"/>
+      <circle class="mk-skirt" r="17" fill="url(#${k.id}_skirt_grad)"/>
+      <g class="mk-rotor" id="${k.id}_rotor">
+        <path class="mk-body" fill="url(#${k.id}_body_grad)" d="${knurlPath(14, 1.6, 20)}"/>
+        <circle class="mk-cap" r="10.5" fill="url(#${k.id}_cap_grad)"/>
         <path class="mk-glint" d="M -7 -5 A 9 9 0 0 1 4 -9"/>
         <line class="mk-pointer" x1="0" y1="-4" x2="0" y2="-15.5"/>
       </g>
-      <text class="mk-label" x="0" y="34" text-anchor="middle">MONITOR</text>
+      <text class="mk-label" x="0" y="34" text-anchor="middle">${k.label}</text>
     </g>`;
 }
 
@@ -100,28 +105,28 @@ const snap = (v: number): number => Math.round(clamp01(v) * 100) / 100;
  * Wire the knob inside the XTM stage. Events are delegated on the container, so the
  * knob keeps working after the view rebuilds its SVG; sync() repaints whatever copy is live.
  */
-export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost): { sync(): void } {
+export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k: KnobId = MONITOR_KNOB): { sync(): void } {
   let shownLevel = -1;
   let shownOnline: boolean | null = null;
   let shownEl: Element | null = null;
   let drag: { y: number; v: number; id: number } | null = null;
 
   const knobOf = (t: EventTarget | null): Element | null =>
-    (t instanceof Element ? t.closest('.xtm-monitor-knob') : null);
+    (t instanceof Element ? t.closest(`#${k.id}`) : null);
 
   const paint = (el: Element, level: number): void => {
     const a = angleOf(level);
-    el.querySelector('#xtm_monitor_knob_rotor')?.setAttribute('transform', `rotate(${a.toFixed(1)})`);
-    el.querySelector('#xtm_monitor_knob_arc')?.setAttribute('d', arcPath(ARC_R, -SWEEP, a));
+    el.querySelector(`#${k.id}_rotor`)?.setAttribute('transform', `rotate(${a.toFixed(1)})`);
+    el.querySelector(`#${k.id}_arc`)?.setAttribute('d', arcPath(ARC_R, -SWEEP, a));
     const pct = Math.round(level * 100);
     el.setAttribute('aria-valuenow', String(pct));
     el.setAttribute('aria-valuetext', `${pct}%`);
     const title = el.querySelector('title');
-    if (title) title.textContent = `Monitor level ${pct}% (drag or scroll, double-click for default)`;
+    if (title) title.textContent = `${k.label} level ${pct}% (drag or scroll, double-click for default)`;
   };
 
   const sync = (): void => {
-    const el = container.querySelector('#xtm_monitor_knob');
+    const el = container.querySelector(`#${k.id}`);
     if (!el) return;
     const online = host.online();
     const level = drag ? shownLevel : snap(host.level());
@@ -138,7 +143,7 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost): 
     const lvl = snap(v);
     if (lvl === snap(host.level()) && lvl === shownLevel) return;
     host.setLevel(lvl);
-    const el = container.querySelector('#xtm_monitor_knob');
+    const el = container.querySelector(`#${k.id}`);
     if (el) { shownLevel = lvl; paint(el, lvl); }
   };
 
@@ -165,7 +170,7 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost): 
   const endDrag = (e: PointerEvent): void => {
     if (!drag || e.pointerId !== drag.id) return;
     drag = null;
-    container.querySelector('#xtm_monitor_knob')?.classList.remove('is-turning');
+    container.querySelector(`#${k.id}`)?.classList.remove('is-turning');
     sync();
   };
   window.addEventListener('pointerup', endDrag);

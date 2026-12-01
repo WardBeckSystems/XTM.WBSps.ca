@@ -106,3 +106,9 @@ body.theme-mccurdy .xtm-monitor-knob {
   --mk-glint: rgba(255, 255, 255, 0.25);
   --mk-focus: #dc2626;
 }
+
+/* HP knob: the headphones on Cue/HP, opposite the MONITOR knob (mirrored about the console's centre, x 1600) */
+.xtm-monitor-knob.xtm-hp-knob { transform: translate(1400px, 383px) scale(0.72); }
+body.theme-wbs-ca .xtm-monitor-knob.xtm-hp-knob { transform: translate(1390px, 369px) scale(0.9); }
+body.theme-mccurdy-dark .xtm-monitor-knob.xtm-hp-knob { transform: translate(1410px, 376px) scale(0.8); }
+body.theme-mccurdy .xtm-monitor-knob.xtm-hp-knob { transform: translate(1392px, 330px) scale(0.95); }

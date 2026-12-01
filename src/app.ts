@@ -17,7 +17,7 @@ import { LoggingView } from './views/logging-view';
 import { GeneratorsView } from '../Generators.WBSps.ca/web';
 import { WebRouter, type MeterArt } from '../WebRouter/src';
 import { MX, PY, R } from './views/xtm/layout/wbs-layout';
-import { bindMonitorKnob } from './views/xtm/controls/monitor-knob';
+import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
 import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
@@ -129,6 +129,28 @@ export async function initApp(): Promise<void> {
         defaultLevel: 0.7,
         subscribe: (cb) => { knobListeners.push(cb); webRouter.onChange(cb); },
       });
+      // HP knob: the headphones' level on the TAP (it limits, fades in and follows the headphones itself)
+      const HP = TAP.replace(/\/api\/[^/]+$/, '/api/headphones');
+      let hpLevel = 0.5, hpTurned = 0, hpPending: number | null = null, hpBusy = false;
+      const hpSend = () => {
+        if (hpBusy || hpPending === null) return;
+        const v = hpPending; hpPending = null; hpBusy = true;
+        fetch(HP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: v }) })
+          .catch(() => {}).finally(() => { hpBusy = false; hpSend(); });
+      };
+      setInterval(() => {
+        if (document.hidden) return;
+        fetch(HP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+          if (typeof d?.level === 'number' && Date.now() - hpTurned >= 1500) { hpLevel = d.level; knobListeners.forEach((cb) => cb()); }
+        }).catch(() => {});
+      }, 1000);
+      bindMonitorKnob(stageEl, {
+        level: () => hpLevel,
+        setLevel: (v) => { hpLevel = v; hpTurned = Date.now(); hpPending = v; hpSend(); },
+        online: () => !!(webRouter as unknown as { daemonOnline?: boolean }).daemonOnline,
+        defaultLevel: 0.5,
+        subscribe: (cb) => { knobListeners.push(cb); webRouter.onChange(cb); },
+      }, HP_KNOB);
     }
   }
   const generatorsStageEl = document.getElementById('generatorsStage');
@@ -158,8 +180,6 @@ export async function initApp(): Promise<void> {
     webRouter.mountReceivers(receiversStageEl, dataView ? (cv, id) => dataView.drawEyeFor(cv, id) : undefined,
       dataView ? (host, id) => { const rack = new Pod22Rack8(host); return () => rack.render(dataView.flowLevels(id)); } : undefined);
   }
-  const hardwareStageEl = document.getElementById('hardwareStage');
-  if (webRouter && hardwareStageEl) webRouter.mountHardware(hardwareStageEl);
   (window as any).xtmWebRouter = webRouter;
   // The XTM-4's TEST GEN is the POD-33 (the output being played): SOURCE = frequency, ▲/▼ = level
   if (webRouter) {

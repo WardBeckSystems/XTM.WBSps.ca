@@ -179,3 +179,23 @@ body.theme-wbs-ca .wbs-radar { box-shadow: inset 0 0 22px 6px rgba(0, 0, 0, 0.9)
 .rc-phase-mod .rc-phase-meter svg { width: 100%; height: 100%; max-height: 100%; }
 .rc-phase-mod .rc-scanalyzer-phase-bar-wrapper { transform: none; width: 90%; }
 .wbs-bay:has(> .rc-phase-mod) { justify-content: center; }
+
+/* toggle switch: a bat-handle lever that throws UP (on) or DOWN (off) — always vertical; its legend under it.
+   <button class="wbs-toggle active"><span>L only</span></button> */
+.wbs-toggles { display: flex; justify-content: space-around; gap: 6px; }
+.wbs-toggle {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; margin: 0;
+  border: 0; background: none; cursor: pointer; color: inherit; font: 800 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.wbs-toggle::before { /* the bushing and its nut */
+  content: ''; width: 16px; height: 16px; border-radius: 50%; margin-top: 12px;
+  background: radial-gradient(circle, #1b1d20 0 3px, #9ca2a8 3.5px, #e4e7ea 55%, #7d838a 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.wbs-toggle::after { /* the lever: chrome, thrown down (off) */
+  content: ''; position: absolute; left: 50%; top: 20px; width: 5px; height: 15px; margin-left: -2.5px; border-radius: 3px;
+  background: linear-gradient(90deg, #8a9096, #f4f6f8 45%, #9aa0a6); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 0; transition: transform 0.08s ease;
+}
+.wbs-toggle.active::after, .wbs-toggle[aria-pressed="true"]::after { top: 5px; transform-origin: 50% 100%; } /* thrown up (on) */
+.wbs-toggle span { margin-top: 10px; white-space: nowrap; }
