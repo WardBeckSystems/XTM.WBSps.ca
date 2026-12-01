@@ -248,25 +248,35 @@ body:is(.theme-wbs-ca, .theme-mccurdy, .theme-mccurdy-light) .wbs-radar { box-sh
 .tm-timing .rc-moved-mod .rc-telemetry-item { align-items: stretch; text-align: left; }
 .rc-moved-mod .rc-telemetry-item > span { color: inherit; opacity: 0.75; }
 
-/* Spacer modules fill the rack (user, 2026-12-01 "spacer modules"): wherever the modules leave the bay
-   bare (either side of a centred row), blank 26 px spacer panels show instead of the empty bay:
-   the panel face (theme --wbs-plate-v), trims both edges, a screw top and bottom, tiled sideways. */
+/* One blank filler panel either side of the modules (user, 2026-12-01: "1 filler panel instead of
+   multiple spacers"): the bay's ::before and ::after grow into the width the modules leave, each one
+   panel face with its trims and four screws. The rail lines move into the bay's background. */
 .wbs-bay {
-  --wbs-screw-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -7 26 14'%3E%3Cg transform='scale(0.78)'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  justify-content: flex-start;
   background:
     var(--wbs-extrusion) left top / 100% 18px no-repeat,
     linear-gradient(0deg, var(--wbs-rail-hi, #e5e3d8) 0%, var(--wbs-rail-mid, #c6c3b3) 40%, var(--wbs-rail-lo, #8c897b) 100%) left bottom / 100% 18px no-repeat,
-    var(--wbs-screw-tile) left top 24px / 26px 14px repeat-x,
-    var(--wbs-screw-tile) left bottom 24px / 26px 14px repeat-x,
-    var(--wbs-filler-trim, linear-gradient(90deg, #e4e7ea 0 2px, #9ca2a8 2px 4px, transparent 4px 22px, #d2d6da 22px 24px, #fff 24px 26px)) left top / 26px 100% repeat-x,
-    var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) left top / 26px 100% repeat-x,
+    linear-gradient(var(--wbs-rail-line, #5c5a50), var(--wbs-rail-line, #5c5a50)) left top 18px / 100% 1px no-repeat,
+    linear-gradient(var(--wbs-rail-line, #5c5a50), var(--wbs-rail-line, #5c5a50)) left bottom 18px / 100% 1px no-repeat,
     var(--wbs-bay-bg, #15171a);
+  --wbs-fill-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
 }
-
+.wbs-bay::before, .wbs-bay::after {
+  content: ''; position: static; inset: auto; border: 0; pointer-events: none;
+  flex: 1 1 0; min-width: 0; align-self: stretch;
+  background:
+    var(--wbs-fill-screw) left 6px top 6px / 14px 14px no-repeat,
+    var(--wbs-fill-screw) right 6px top 6px / 14px 14px no-repeat,
+    var(--wbs-fill-screw) left 6px bottom 6px / 14px 14px no-repeat,
+    var(--wbs-fill-screw) right 6px bottom 6px / 14px 14px no-repeat,
+    var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) left top / 4px 100% no-repeat,
+    var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) right top / 4px 100% no-repeat,
+    var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%));
+}
 /* Ward-Beck.com (the default look, no theme class): no aluminium trim on the module edges; a black
    void separates the modules instead (user, 2026-12-01). */
 body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) {
-  --wbs-filler-trim: linear-gradient(90deg, #000 0 3px, transparent 3px 23px, #000 23px 26px);
+  --wbs-fill-trim: linear-gradient(90deg, #000 0 100%);
 }
 body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) :is(.wbs-mod, .wbs-spacer, .dv-m498, .wr-grid > * > tr > *) {
   --wbs-trim: linear-gradient(90deg, #000 0 100%);
