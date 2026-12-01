@@ -30,6 +30,24 @@ const fmt = (r: any) => {
   const pt = r.ptime ? `${r.ptime} ms` : '';
   return [[ch, k].filter(Boolean).join(' '), pt].filter(Boolean).join(' · ');
 };
+/**
+ * Label colours, so groups read at a glance: the background by the name's first 10 letters (one family of
+ * streams, one colour), the left edge by channel count, the right edge by sample rate, the top edge by
+ * multicast group, the bottom edge by packet rate (ptime).
+ */
+const hueOf = (t: string) => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const CH_HUE: Record<number, number> = { 1: 0, 2: 210, 4: 130, 8: 35, 16: 280, 32: 175, 64: 320 };
+const PT_HUE: Record<number, number> = { 0.125: 0, 0.25: 90, 0.333: 150, 1: 200, 4: 300 };
+const RATE_HUE: Record<number, number> = { 44100: 50, 48000: 200, 88200: 100, 96000: 340, 192000: 260 };
+const tint = (r: any) => {
+  const name = String(r.name ?? '').replace(/^\W+/, '').slice(0, 10).toLowerCase();
+  const ch = CH_HUE[+r.channels] ?? (r.channels ? hueOf(String(r.channels)) : null);
+  const rate = RATE_HUE[+r.sample_rate] ?? (r.sample_rate ? hueOf(String(r.sample_rate)) : null);
+  // the multicast group (its first three octets) and the packet rate (ptime)
+  const grp = r.multicast_ip ? String(r.multicast_ip).split('.').slice(0, 3).join('.') : '';
+  const pt = r.ptime ? PT_HUE[+r.ptime] ?? hueOf(String(r.ptime)) : null;
+  return ` style="--dv-name-hue:${hueOf(name)}${ch !== null ? `;--dv-ch-hue:${ch}` : ''}${rate !== null ? `;--dv-rate-hue:${rate}` : ''}${grp ? `;--dv-grp-hue:${hueOf(grp)}` : ''}${pt !== null ? `;--dv-pt-hue:${pt}` : ''}"`;
+};
 const addr = (r: any) => (r.multicast_ip ? `${r.multicast_ip}${r.port ? `:${r.port}` : ''}` : '');
 /** A label's small lines under the bold name: address · port · format, then any note (one row each). */
 const misc = (r: any, ip = r.multicast_ip || r.origin_ip, note = '') =>
@@ -225,7 +243,7 @@ export class DiscoveryView {
       const st = w.state ? `<span class="dv-state dv-state-${w.state}" title="${w.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}">${w.state}</span>` : '';
       // → only for a stream the other side lacks (never a double)
       const go = w.translatable ? `<button type="button" class="dv-go" data-wrap="${esc(w.key)}" title="Wrap: announce it on ${w.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
-      return `<div class="dv-row${sel(r)}${w.multicast_ip ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip">
+      return `<div class="dv-row${sel(r)}${w.multicast_ip ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip"${tint(w)}>
         <span class="dv-pill dv-pill-${w.protocol}">${PILL[w.protocol] ?? w.protocol}</span>
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}${go}
         ${misc(w, undefined, w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : '')}
@@ -237,7 +255,7 @@ export class DiscoveryView {
     // Two flavours of each transmitter (native and its GStreamer twin): a rack of M498s each
     const mineHtml = (m: any) => {
       const r = `mine|${m.key}`;
-      return `<div class="dv-row${sel(r)}${m.running ? ' dv-live' : ''}" data-row="${esc(r)}" aria-label="${esc(m.name)} ${m.running ? 'sending' : 'off'}"><span class="dv-strip">
+      return `<div class="dv-row${sel(r)}${m.running ? ' dv-live' : ''}" data-row="${esc(r)}" aria-label="${esc(m.name)} ${m.running ? 'sending' : 'off'}"><span class="dv-strip"${tint(m)}>
         <span class="dv-name" title="${esc(m.name)}">${esc(String(m.name).replace(/\s*\(gst\)$/, ''))}</span>
         ${misc(m, undefined, m.error ? `<b class="dv-sub dv-err">${esc(m.error)}</b>` : '')}
       </span>${KEY}</div>`;
@@ -255,7 +273,7 @@ export class DiscoveryView {
         const held = w[side] && !live;
         return `<button type="button" class="dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${esc(w.id)}|${side}" aria-pressed="${w[side]}"${held && w.double ? ` title="${esc(w.double)}"` : ''}>${label}</button>`;
       };
-      return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna || w.on_nmos ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip">
+      return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna || w.on_nmos ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip"${tint(w)}>
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${w.auto ? '<span class="dv-gst">auto</span>' : ''}
         <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type="button" class="dv-x" data-rm="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></span>
         ${misc(w, undefined, (w.double ? `<b class="dv-sub dv-dup">${esc(w.double)}</b>` : '') + (w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : ''))}
