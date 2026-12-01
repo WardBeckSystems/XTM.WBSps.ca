@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-C_dy0dAF.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DrZFIIR-.css">
+  <script type="module" crossorigin src="./assets/index-CpxS91TY.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BRZXLsu3.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -121,6 +121,9 @@
       <!-- Timing: PTP grandmasters and clocks (moved here from the data tab's pipeline graph) -->
       <div class="meter-unit routing-unit" id="timingStage" style="display: none;"></div>
 
+      <!-- Discovery: every flow heard, this TAP's own, and the ones it wraps (the TAP's discovery engine) -->
+      <div class="meter-unit routing-unit" id="discoveryStage" style="display: none;"></div>
+
       <!-- Receivers: the Network and MoIP flows the TAP listens to (router CH 9 / CH 10) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
 
@@ -168,6 +171,10 @@
           <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Web Router (inputs × outputs grid)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">routing</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewDiscovery" data-view="discovery" role="menuitemradio" aria-checked="false" title="Discovery (flows in the wild, this TAP's own, and the ones it wraps)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">discovery</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers (the Network and MoIP flows, router CH 9 / CH 10)">
             <span class="footer-view-led"></span>
@@ -637,7 +644,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.0.210</span>
+            <span class="build-stamp">v2.0.211</span>
           </div>
         </div>
       </div>
