@@ -606,7 +606,9 @@ export class DataStreamView {
                 <button type="button" class="wbs-key rc-aes67-btn" data-aes67-tx="${esc(f.flow_id)}" title="AES67 on the network (SAP + Bonjour)">TX</button>
                 <button type="button" class="wbs-key" data-aes67-sdp="${esc(f.flow_id)}" title="Copy AES67 SDP (ts-refclk names the PTP leader)" aria-label="Copy AES67 SDP for ${esc(f.label)}">SDP</button>` : ''}
                 <button type="button" class="wbs-key" data-flow-copy="${esc(f.flow_id)}" title="Copy MXL flow ID ${esc(f.flow_id)}\n\n${esc(this.connectionInfo(f))}" aria-label="Copy MXL flow ID for ${esc(f.label)}">ID</button>
-              </div>`,
+              </div>
+              <div class="wbs-keys rc-brands" style="--wbs-keys:3" data-brands="${esc(f.flow_id)}" aria-label="Standards ${esc(f.label)} is on">${DataStreamView.BRANDS.map(([k, l]) =>
+                `<span class="wbs-key" data-brand="${k}">${l}</span>`).join('')}</div>`,
           })}`).join('');
       grid.querySelectorAll('[data-flow-ring]').forEach((card) => {
         card.addEventListener('click', (e) => {
@@ -658,6 +660,7 @@ export class DataStreamView {
         const [px, py] = a ? a.pivot : [PIVOT_L, PIVOT_Y];
         needle.setAttribute('transform', `rotate(${(a ? a.angle(v) : vuDbToAngle(v)).toFixed(2)} ${px} ${py})`);
       });
+      this.paintBrands(grid, f);
       const tx = this.aes67For(f.flow_id);
       const strip = tx ? grid.querySelector(`[data-aes67="${CSS.escape(f.flow_id)}"]`) as HTMLElement | null : null;
       if (tx && strip) {
@@ -675,6 +678,33 @@ export class DataStreamView {
           tx.error ? `Error: ${tx.error}` : '',
         ].filter(Boolean).join('\n');
       }
+    });
+  }
+
+  /** The standards a transmitter can be on (brand lamps on its module). */
+  static readonly BRANDS: [string, string][] = [['mxl', 'MXL'], ['aes67', 'AES67'], ['st2110', 'ST 2110-30'], ['sap', 'SAP'], ['ipmx', 'IPMX'], ['gst', 'GST']];
+
+  /** Light each brand lamp while it is true of the flow; the lamp's title says why. */
+  private paintBrands(grid: HTMLElement, f: any): void {
+    const host = grid.querySelector(`[data-brands="${CSS.escape(f.flow_id)}"]`);
+    if (!host) return;
+    const tx = this.aes67For(f.flow_id);
+    const twin = Object.values(this.aes67 ?? {}).find((t: any) => t.mirror_of === f.flow_id) as any;
+    const on = !!tx?.running;
+    const fmt = tx ? `${tx.encoding} · ${tx.sample_rate / 1000} kHz · ${tx.channels} ch · ${tx.ptime_ms} ms` : '';
+    const st2110 = on && /^L(24|16)$/.test(tx.encoding) && tx.sample_rate === 48000 && [1, 0.125].includes(+tx.ptime_ms);
+    const lamps: Record<string, [boolean, string]> = {
+      mxl: [!f.idle, f.idle ? 'MXL: no ring yet' : `MXL ring ${f.flow_id} · ${f.channel_count} ch @ ${f.sample_rate / 1000} kHz`],
+      aes67: [on, tx ? `AES67 ${on ? 'on the wire' : 'off'}: ${tx.multicast_ip}:${tx.port} · ${fmt}` : 'AES67: no transmitter'],
+      st2110: [st2110, st2110 ? `SMPTE ST 2110-30 (level ${+tx.ptime_ms === 1 ? 'A' : 'C'}): ${fmt}` : 'ST 2110-30: off, or the format is not 2110-30'],
+      sap: [on, on ? `SAP announced on ${'239.255.255.255:9875'}` : 'SAP: not announced'],
+      ipmx: [!!twin?.running, twin ? `IPMX (ipMXL-67-30-gst): ${twin.running ? `on ${twin.multicast_ip}:${twin.port}` : 'off'}` : 'IPMX: no ipMXL-67-30-gst twin'],
+      gst: [!!twin?.running || tx?.engine === 'gst', twin ? `GStreamer engine: ${twin.running ? 'running' : 'off'}` : 'GStreamer: not used'],
+    };
+    host.querySelectorAll<HTMLElement>('[data-brand]').forEach((el) => {
+      const [lit, why] = lamps[el.dataset.brand!] ?? [false, ''];
+      el.classList.toggle('active', lit);
+      if (el.title !== why) el.title = why;
     });
   }
 
