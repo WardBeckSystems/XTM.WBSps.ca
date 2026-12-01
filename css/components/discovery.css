@@ -74,3 +74,76 @@
 .dv-sdp-col[hidden] { display: none; }
 .dv-sdp-col { width: 360px; min-width: 300px; }
 .dv-sdp-col .dv-sdp { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; }
+
+/* ==================================================================
+   Discovery as a rack of M498 Stereo Selectors (user, 2026-11-30): each module a tall narrow
+   panel, WBS · screw · model across the top, a white designation strip beside a column of 8
+   square lit keys, a screw at the foot. A flow's key is green while it is live (if it glows it
+   goes) and yellow when it is the one selected (its SDP opens in the SDP module). Eight flows
+   to a module: more flows, more modules side by side, the rack scrolls left-right.
+   ================================================================== */
+.dv-cols { display: flex; gap: 10px; align-items: stretch; height: var(--dv-h, auto); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding-bottom: 4px; }
+.dv-rack { display: flex; gap: 10px; flex: none; }
+.dv-m498 {
+  --m498-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
+  --m498-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%);
+  flex: none; width: 240px; height: var(--dv-h, 520px); min-height: 300px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 6px; position: relative; padding: 8px 14px 30px;
+  color: #e6eaee; border-radius: 2px;
+  background:
+    var(--m498-trim) left top / 5px 100% no-repeat,
+    var(--m498-trim) right top / 5px 100% no-repeat,
+    linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%);
+}
+body.theme-wbs-ca .dv-m498 {
+  color: #2a2b2a;
+  background:
+    var(--m498-trim) left top / 5px 100% no-repeat,
+    var(--m498-trim) right top / 5px 100% no-repeat,
+    linear-gradient(180deg, #e3e0d4 0%, #d6d3c6 100%);
+  box-shadow: inset 0 0 0 1px #8c897b;
+}
+.dv-screw { display: block; width: 18px; height: 18px; background: var(--m498-screw) center / 18px 18px no-repeat; }
+.dv-screw-bottom { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); }
+.dv-m498-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font: 800 0.7rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; }
+.dv-m498-top > span:last-child { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-m498-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.dv-m498 .dv-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; min-height: 0;
+  padding: 0; margin: 0; border: 0; background: none !important; box-shadow: none; outline: 0; cursor: pointer;
+}
+/* the designation strip: white card, black lettering */
+.dv-m498 .dv-strip {
+  min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0 5px; align-content: center; align-items: center; padding: 1px 5px;
+  background: #f4f1e6; color: #111; border: 1px solid #9a968a; border-radius: 1px;
+  font: 700 0.6rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.dv-m498 .dv-strip:has(.dv-keys) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.dv-m498 .dv-strip .dv-sub { color: #444; font: 500 0.55rem/1.2 ui-monospace, monospace; }
+.dv-m498 .dv-strip .dv-name { color: #111; }
+/* the square key: dark when idle, green lit while live, yellow when selected */
+.dv-m498 .dv-sq {
+  height: 100%; max-height: 46px; aspect-ratio: 1; align-self: center; box-sizing: border-box; border-radius: 3px;
+  background: linear-gradient(180deg, #3a3f45, #23272b); border: 1px solid #0c0e10;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.06s ease;
+}
+.dv-m498 .dv-row:active .dv-sq { transform: translateY(1px); }
+.dv-m498 .dv-row.dv-live .dv-sq { background: radial-gradient(circle at 40% 35%, #e6ffb8, #8fe33a 55%, #4c8f13); box-shadow: 0 0 10px rgba(157, 255, 58, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+.dv-m498 .dv-row.dv-open .dv-sq { background: radial-gradient(circle at 40% 35%, #fffbe0, #ffe14d 55%, #c79a00); box-shadow: 0 0 12px rgba(255, 225, 77, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.dv-m498 .dv-row.dv-open .dv-strip { outline: 2px solid #ffe14d; outline-offset: -1px; }
+.dv-m498 .dv-row:hover .dv-strip { border-color: #f97316; }
+.dv-m498 .dv-empty { color: inherit; opacity: 0.7; padding: 4px 0; }
+/* the WRAP module: AUTO keys and a stream pasted by hand */
+.dv-m498-tools .dv-auto { flex-wrap: wrap; gap: 4px; }
+.dv-m498-tools .dv-add { width: auto; margin-top: auto; }
+.dv-m498-tools .dv-add textarea { width: 100%; box-sizing: border-box; min-height: 110px; }
+/* the SDP module */
+.dv-m498.dv-sdp-col { width: 380px; }
+.dv-m498.dv-sdp-col[hidden] { display: none; }
+.dv-m498.dv-sdp-col .dv-sdp { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; background: #f4f1e6; color: #111; border: 1px solid #9a968a; }
+.dv-m498.dv-sdp-col .dv-head { color: inherit; margin: 0; }
+@media (max-width: 900px) { .dv-cols { height: auto; flex-wrap: wrap; overflow-x: visible; } }
+/* WRAPPED rows carry their SAP / RAV / NMOS keys: a wider module */
+#dvWrapped .dv-m498 { width: 320px; }

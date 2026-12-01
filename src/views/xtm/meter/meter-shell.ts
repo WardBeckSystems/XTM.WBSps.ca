@@ -78,11 +78,11 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
   // Hardware-accelerated rotating needle assembly
   const needle = isPpm ? style.ppmNeedle(px, py, R) : style.vuNeedle(px, py, R);
   s += renderNeedleGroup(id, restAngle(isFisam), px, py, needle);
-  // PHASE needle on the VU meters (every VU face has the 0-100% modulation scale): short, its tip at
-  // those numbers; 100% in phase, 50% out of phase, at rest with nothing (runtime/needles.ts)
+  // Green needle on the VU meters (every VU face has the 0-100% modulation scale): short, its tip at
+  // those numbers; this channel as a percentage of the stronger one (runtime/needles.ts)
   if (kind === 'vu' && !isBlackPpm) {
     s += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${restAngle(isFisam)} ${px} ${py})" pointer-events="none">
-        <title>PHASE: full scale in phase, half out of phase, at rest with nothing</title>
+        <title>This channel as a percentage of the stronger one (the stronger reads 100)</title>
         <line x1="${px}" y1="${py}" x2="${px}" y2="${py - (R - 46)}" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
       </g>`;
   }

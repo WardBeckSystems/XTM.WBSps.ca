@@ -52,16 +52,18 @@ export class DiscoveryView {
         <!-- Three modules: WILD, MINE, WRAPPED (its AUTO switches on its face). Each fits the bay's
              height and grows sideways into more columns; the bay scrolls left-right. -->
         <div class="dv-cols">
-          <section class="dv-col" aria-label="Sources in the wild"><div class="dv-head">Wild</div><div class="dv-list" id="dvWild"></div></section>
-          <section class="dv-col" aria-label="This TAP's transmitters"><div class="dv-head">Mine</div><div class="dv-list" id="dvMine"></div></section>
-          <section class="dv-col" aria-label="Wrapped pseudo devices"><div class="dv-head dv-head-auto">Wrapped
+          <section class="dv-rack" aria-label="Sources in the wild" id="dvWild"></section>
+          <section class="dv-rack" aria-label="This TAP's transmitters" id="dvMine"></section>
+          <section class="dv-rack" aria-label="Wrapped pseudo devices" id="dvWrapped"></section>
+          <!-- the wrap tools: AUTO and a stream pasted by hand, a module of their own -->
+          <section class="dv-m498 dv-m498-tools" aria-label="Wrap">
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>WRAP</span></div>
             <div class="dv-auto" role="group" aria-label="Automatic translation">
               <span class="dv-auto-tag">AUTO</span>
               <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
               <button type="button" class="dv-key" data-auto="ravenna" title="Every SAP session also on RAVENNA (never doubled)">SAP→RAV</button>
               <button type="button" class="dv-key" data-auto="local" title="A new wrapped stream goes on both">NEW→BOTH</button>
-            </div></div>
-            <div class="dv-list" id="dvWrapped"></div>
+            </div>
             <div class="dv-add">
               <textarea id="dvAddText" rows="3" spellcheck="false" placeholder="Paste an SDP, or rtsp://host:port/by-name/…" aria-label="SDP or RTSP URL to wrap"></textarea>
               <div class="dv-add-row">
@@ -71,11 +73,14 @@ export class DiscoveryView {
                 <input type="file" id="dvFile" accept=".r2s,.sdp,.txt" hidden>
               </div>
             </div>
+            <i class="dv-screw dv-screw-bottom"></i>
           </section>
           <!-- the clicked flow's SDP: a fourth module beside the three -->
-          <section class="dv-col dv-sdp-col" id="dvSdpCol" aria-label="The selected flow's SDP" hidden>
+          <section class="dv-m498 dv-sdp-col" id="dvSdpCol" aria-label="The selected flow's SDP" hidden>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>SDP</span></div>
             <div class="dv-head" id="dvSdpHead">SDP</div>
             <pre class="dv-sdp" id="dvSdp"></pre>
+            <i class="dv-screw dv-screw-bottom"></i>
           </section>
         </div>
         <div class="dv-events" id="dvEvents"></div>
@@ -87,14 +92,6 @@ export class DiscoveryView {
       if (!this.el.offsetParent) return;
       const room = this.el.clientHeight - (cols.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop) - 14;
       cols.style.setProperty('--dv-h', `${Math.max(260, room)}px`);
-      // as many buttons down each module as fit; the rest flow into its next column
-      cols.querySelectorAll<HTMLElement>('.dv-list').forEach((list) => {
-        const col = list.parentElement!;
-        const cs = getComputedStyle(col);
-        const others = [...col.children].filter((c) => c !== list).reduce((a, c) => a + (c as HTMLElement).offsetHeight, 0);
-        const avail = col.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - others - 8;
-        list.style.gridTemplateRows = `repeat(${Math.max(1, Math.floor(avail / 37))}, max-content)`;
-      });
     };
     this.fitModules = fit;
     new ResizeObserver(fit).observe(this.el);
@@ -205,32 +202,46 @@ export class DiscoveryView {
       b.setAttribute('aria-pressed', String(on));
     });
     const sel = (r: string) => (this.open === r ? ' dv-open' : '');
+    // An M498 per 8 flows (a designation strip beside 8 square lit keys); more flows, more modules
+    const m498 = (label: string, rows: string[], empty = '') => {
+      const chunks: string[][] = [];
+      for (let i = 0; i < Math.max(1, rows.length); i += 8) chunks.push(rows.slice(i, i + 8));
+      return chunks.map((c, i) => `<div class="dv-m498">
+        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</span></div>
+        <div class="dv-m498-body">${c.length ? c.join('') : `<div class="dv-empty">${empty}</div>`}</div>
+        <i class="dv-screw dv-screw-bottom"></i>
+      </div>`).join('');
+    };
+    const KEY = '<span class="dv-sq" aria-hidden="true"></span>';
 
-    this.el.querySelector('#dvWild')!.innerHTML = wild.length ? wild.map((w) => {
+    this.el.querySelector('#dvWild')!.innerHTML = m498('WILD', wild.map((w) => {
       const r = `wild|${w.key}`;
       const st = w.state ? `<span class="dv-state dv-state-${w.state}" title="${w.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}">${w.state}</span>` : '';
       // → only for a stream the other side lacks (never a double)
       const go = w.translatable ? `<button type="button" class="dv-go" data-wrap="${esc(w.key)}" title="Wrap: announce it on ${w.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
-      return `<div class="dv-row${sel(r)}" data-row="${esc(r)}">
+      return `<div class="dv-row${sel(r)}${w.multicast_ip ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip">
         <span class="dv-pill dv-pill-${w.protocol}">${PILL[w.protocol] ?? w.protocol}</span>
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}${go}
         <span class="dv-sub">${esc(addr(w) || w.origin_ip)}${fmt(w) ? ` · ${esc(fmt(w))}` : ''}${w.error ? ` · <b class="dv-err">${esc(w.error)}</b>` : ''}</span>
-      </div>`;
-    }).join('') : `<div class="dv-empty">${d.listening ? 'Listening…' : ''}</div>`;
+      </span>${KEY}</div>`;
+    }), d.listening ? 'Listening…' : '');
 
     // Sending first (lit), then the rest in group order
     const mine: any[] = [...(d.mine ?? [])].sort((a: any, b: any) => Number(!!b.running) - Number(!!a.running));
-    this.el.querySelector('#dvMine')!.innerHTML = mine.map((m) => {
+    // Two flavours of each transmitter (native and its GStreamer twin): a rack of M498s each
+    const mineHtml = (m: any) => {
       const r = `mine|${m.key}`;
-      return `<div class="dv-row${sel(r)}${m.running ? ' dv-live' : ''}" data-row="${esc(r)}">
-        <span class="dv-led" aria-label="${m.running ? 'sending' : 'off'}"></span>
-        <span class="dv-name" title="${esc(m.name)}">${esc(m.name)}</span>${m.engine === 'gst' ? '<span class="dv-gst">gst</span>' : ''}
+      return `<div class="dv-row${sel(r)}${m.running ? ' dv-live' : ''}" data-row="${esc(r)}" aria-label="${esc(m.name)} ${m.running ? 'sending' : 'off'}"><span class="dv-strip">
+        <span class="dv-name" title="${esc(m.name)}">${esc(String(m.name).replace(/\s*\(gst\)$/, ''))}</span>
         <span class="dv-sub">${esc(addr(m))} · ${esc(fmt(m))}${m.error ? ` · <b class="dv-err">${esc(m.error)}</b>` : ''}</span>
-      </div>`;
-    }).join('');
+      </span>${KEY}</div>`;
+    };
+    this.el.querySelector('#dvMine')!.innerHTML =
+      m498('MINE', mine.filter((m) => m.engine !== 'gst').map(mineHtml)) +
+      (mine.some((m) => m.engine === 'gst') ? m498('MINE gst', mine.filter((m) => m.engine === 'gst').map(mineHtml)) : '');
 
     const wrapped: any[] = d.wrapped ?? [];
-    this.el.querySelector('#dvWrapped')!.innerHTML = wrapped.map((w) => {
+    this.el.querySelector('#dvWrapped')!.innerHTML = m498('WRAPPED', wrapped.map((w) => {
       const r = `wrapped|${w.id}`;
       // Lit = on the wire; dashed = wanted but held back (a double)
       const key = (side: string, label: string) => {
@@ -238,12 +249,12 @@ export class DiscoveryView {
         const held = w[side] && !live;
         return `<button type="button" class="dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${esc(w.id)}|${side}" aria-pressed="${w[side]}"${held && w.double ? ` title="${esc(w.double)}"` : ''}>${label}</button>`;
       };
-      return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna || w.on_nmos ? ' dv-live' : ''}" data-row="${esc(r)}">
+      return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna || w.on_nmos ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip">
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${w.auto ? '<span class="dv-gst">auto</span>' : ''}
         <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type="button" class="dv-x" data-rm="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></span>
         <span class="dv-sub">${esc(addr(w))} · ${esc(fmt(w))}${w.double ? ` · <b class="dv-dup">${esc(w.double)}</b>` : ''}${w.error ? ` · <b class="dv-err">${esc(w.error)}</b>` : ''}</span>
-      </div>`;
-    }).join('');
+      </span>${KEY}</div>`;
+    }));
 
     // The open row's SDP
     const pre = this.el.querySelector<HTMLElement>('#dvSdp')!;
