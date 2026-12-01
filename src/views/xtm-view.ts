@@ -31,7 +31,7 @@ import { renderMcCurdyPanel } from './xtm/skins/mccurdy/panel';
 import { renderMcCurdyCenter } from './xtm/skins/mccurdy/center';
 import { mcRangeText, renderMcRangeDigits } from './xtm/skins/mccurdy/range';
 import { buildShellSvg } from './xtm/shell/build-shell';
-import { needleAngles, applyNeedleAngles } from './xtm/runtime/needles';
+import { needleAngles, applyNeedleAngles, applyPhaseNeedles } from './xtm/runtime/needles';
 import { phaseLedKey, paintPhaseLeds } from './xtm/runtime/phase-leds';
 import { hasSignal, SIGNAL_LOSS_MS } from './xtm/runtime/signal';
 import { vfdFrame, renderVfd, modeTitle } from './xtm/runtime/vfd';
@@ -230,7 +230,15 @@ export class XtmView {
     if (!this.container || !this.isBuilt) return;
     const fisam = isFisam !== undefined ? isFisam : (this.currentMeterStyle === 'fisam' || this.currentMeterStyle === 'sifam');
     applyNeedleAngles(needleAngles(levels, on, fisam), this.lastAngles, this.needleEls);
+    // PHASE needles: looked up again whenever the meters were rebuilt
+    if (!this.phaseEls[0]?.isConnected) {
+      this.phaseEls = [0, 2].map((i) => this.container!.querySelector<SVGElement>(`#xtm_phase_needle_${i}`));
+      this.lastPhase = [999, 999];
+    }
+    applyPhaseNeedles(levels, on, fisam, this.phaseEls, this.lastPhase);
   }
+  phaseEls: (SVGElement | null)[] = [null, null];
+  lastPhase: number[] = [999, 999];
 
   /* ---------------- Priority 2: Secondary Visual Elements ---------------- */
   renderSecondary(model: XtmModel, levels: MeterFrameTelemetry): void {

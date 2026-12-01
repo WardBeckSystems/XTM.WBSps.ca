@@ -18,6 +18,26 @@ export function needleAngles(levels: MeterFrameTelemetry, on: boolean, fisam: bo
   ];
 }
 
+/**
+ * PHASE needle position, 0..1 of the VU scale: 1 in phase (correlation +1), 0.5 out of phase (-1),
+ * in between by the correlation (uncorrelated 0.75), 0 with nothing.
+ */
+export function phasePosition(corr: number, hasAudio: boolean): number {
+  if (!hasAudio || !isFinite(corr)) return 0;
+  return Math.max(0, Math.min(1, 0.75 + 0.25 * corr));
+}
+
+/** The PHASE needles on the two VU meters (meters 0 and 2) */
+export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean, els: (SVGElement | null)[], last: number[]): void {
+  const p = on ? phasePosition(levels?.phaseCorrelation ?? 0, !!levels?.hasAudio) : 0;
+  const ang = p > 0 ? vuAngle(p, fisam) : restAngle(fisam);
+  [0, 2].forEach((id, k) => {
+    if (Math.abs(ang - (last[k] ?? 999)) < 0.01) return;
+    last[k] = ang;
+    els[k]?.setAttribute('transform', `rotate(${ang.toFixed(2)} ${MX[id] ?? 0} ${PY})`);
+  });
+}
+
 /** Write changed angles to the needle groups; updates lastAngles in place */
 export function applyNeedleAngles(angles: readonly number[], lastAngles: number[], needleEls: (SVGElement | null)[]): void {
   for (let i = 0; i < 4; i++) {
