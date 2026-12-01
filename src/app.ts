@@ -44,6 +44,7 @@ import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
 import { TimingView } from './views/timing-view';
+import { DiscoveryView } from './views/discovery-view';
 import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged } from './audio/engine/sources/xmxl-discovery';
@@ -136,6 +137,8 @@ export async function initApp(): Promise<void> {
   }
   const timingStageEl = document.getElementById('timingStage');
   if (timingStageEl) new TimingView(timingStageEl).build();
+  const discoveryStageEl = document.getElementById('discoveryStage');
+  if (discoveryStageEl) new DiscoveryView(discoveryStageEl).build();
   const loggingStageEl = document.getElementById('loggingStage');
   if (loggingStageEl) new LoggingView(loggingStageEl).build();
   const ctx: AppContext = { model, audio, view, podView, dbfsView, dataView, webRouter };

@@ -5,6 +5,7 @@
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
  * - data:       Scanalyzer Audio Eye & pipeline graph
  * - routing:    Web Router (inputs × outputs grid)
+ * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
  * - hardware:   the TAP's outputs to the sound cards
  * - generators: POD-33, ABS-1 Bit Spitter → ABB-1 Bit Buddy
@@ -13,12 +14,13 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'receivers' | 'hardware' | 'generators' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'receivers' | 'hardware' | 'generators' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   data: { ids: ['dataStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
+  discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
   hardware: { ids: ['hardwareStage'], display: 'block' },
   generators: { ids: ['generatorsStage'], display: 'block' },

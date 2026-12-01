@@ -1,0 +1,49 @@
+/* Discovery tab (discovery-view.ts): in the wild · mine · wrapped, in the pipeline graph's --pg-* tokens */
+.dv-discovery { font: 600 0.62rem/1.3 monospace; color: var(--pg-text); }
+.dv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.dv-bar .pg-status { margin-bottom: 0; }
+.dv-bad { color: #ef4444; }
+.dv-auto { display: flex; align-items: center; gap: 4px; }
+.dv-auto-tag { color: var(--pg-sub); letter-spacing: 0.1em; margin-right: 2px; }
+.dv-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; margin-top: 6px; align-items: start; }
+@media (max-width: 900px) { .dv-cols { grid-template-columns: minmax(0, 1fr); } }
+.dv-col { min-width: 0; }
+.dv-head { color: var(--pg-flow); font-weight: 800; letter-spacing: 0.8px; margin: 4px 0; text-transform: uppercase; }
+.dv-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0 6px; align-items: center; padding: 3px 4px; border-bottom: 1px solid var(--pg-lane-line); cursor: pointer; }
+.dv-row:nth-child(odd) { background: var(--pg-lane); }
+.dv-row.dv-open { outline: 1px solid var(--pg-flow); outline-offset: -1px; }
+.dv-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.dv-sub { grid-column: 1 / -1; color: var(--pg-sub); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-err { color: #ef4444; font-weight: 600; }
+.dv-empty { color: var(--pg-sub); padding: 4px; }
+.dv-pill { font-size: 0.55rem; font-weight: 800; padding: 0 4px; border-radius: 3px; border: 1px solid currentColor; }
+.dv-pill-sap { color: var(--pg-flow); }
+.dv-pill-ravenna { color: var(--pg-clock); }
+.dv-pill-nmos { color: var(--pg-hub); }
+.dv-pill-dante { color: var(--pg-dante); }
+.dv-state { font-weight: 800; padding: 0 3px; border-radius: 2px; }
+.dv-state-W { color: var(--pg-sub); border: 1px dashed currentColor; }
+.dv-state-A { color: #16a34a; border: 1px solid currentColor; }
+.dv-gst { color: var(--pg-sub); font-weight: 600; }
+/* Mine: the LED glows while the transmitter sends (if it glows it goes) */
+.dv-row:not(:has(.dv-pill)):has(.dv-led) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.dv-led { width: 7px; height: 7px; border-radius: 50%; background: var(--pg-lane-line); }
+.dv-live .dv-led { background: #22c55e; box-shadow: 0 0 5px 1px rgba(34, 197, 94, 0.7); }
+/* Wrapped: SAP / RAV keys glow while announced */
+.dv-row:has(.dv-keys) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.dv-keys { display: inline-flex; gap: 3px; align-items: center; }
+.dv-key { font: 800 0.55rem monospace; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--pg-lane-line); background: transparent; color: var(--pg-sub); cursor: pointer; }
+.dv-key.dv-on { color: #052e16; background: #22c55e; border-color: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.7); }
+.dv-go, .dv-x { font: 800 0.7rem monospace; padding: 0 5px; border: 1px solid var(--pg-lane-line); border-radius: 3px; background: transparent; color: var(--pg-text); cursor: pointer; }
+.dv-go:hover { border-color: var(--pg-flow); color: var(--pg-flow); }
+.dv-x:hover { border-color: #ef4444; color: #ef4444; }
+.dv-add { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.dv-add textarea { width: 100%; box-sizing: border-box; font: 500 0.6rem/1.3 monospace; padding: 3px 5px; background: var(--pg-lane); color: var(--pg-text); border: 1px solid var(--pg-lane-line); border-radius: 3px; resize: vertical; }
+.dv-add-row { display: flex; gap: 4px; }
+.dv-btn { font: 700 0.6rem monospace; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--pg-lane-line); background: transparent; color: var(--pg-text); cursor: pointer; }
+.dv-btn:hover { border-color: var(--pg-flow); }
+.dv-sdp { margin: 8px 0 0; padding: 4px 6px; background: var(--pg-lane); border: 1px solid var(--pg-lane-line); border-radius: 3px; font: 500 0.6rem/1.35 monospace; white-space: pre-wrap; }
+.dv-sdp[hidden] { display: none; }
+.dv-events { margin-top: 8px; max-height: 120px; overflow-y: auto; font-weight: 500; }
+.dv-ev { padding: 1px 0; border-bottom: 1px solid var(--pg-lane-line); }
+.dv-ev-t { color: var(--pg-sub); margin-right: 8px; }
