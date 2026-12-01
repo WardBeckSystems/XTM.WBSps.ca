@@ -6,7 +6,8 @@
  *                → wraps a stream (re-announces it on the other side, like RAVENNA-2-SAP).
  *                W = waiting out the SAP time-out, A = announced by this TAP.
  *   Mine         this TAP's transmitters (native and ipMXL-67-30-gst): lit while sending.
- *   Wrapped      pseudo devices: SAP and RAV keys glow while announced; a pasted SDP or an
+ *   Wrapped      pseudo devices: SAP, RAV and NMOS keys glow while announced (NMOS: the TAP's
+ *                read-only IS-04 node on :9012); a pasted SDP or an
  *                rtsp:// URL makes a new one. AUTO keys translate everything (RAV→SAP, SAP→RAV,
  *                new → both). Import / export .r2s lists.
  *
@@ -165,7 +166,7 @@ export class DiscoveryView {
     const d = this.d;
     if (!d) return;
     const key = JSON.stringify([d.wild?.map((w: any) => [w.key, w.state, w.multicast_ip, w.channels, w.error]), d.mine?.map((m: any) => [m.key, m.running, m.name]),
-      d.wrapped?.map((w: any) => [w.id, w.name, w.sap, w.ravenna, w.on_sap, w.on_ravenna, w.double, w.error]), d.auto, d.events?.length, this.open]);
+      d.wrapped?.map((w: any) => [w.id, w.name, w.sap, w.ravenna, w.nmos, w.on_sap, w.on_ravenna, w.on_nmos, w.double, w.error]), d.auto, d.events?.length, this.open]);
     if (key === this.key) return;
     this.key = key;
     const wild: any[] = d.wild ?? [];
@@ -207,13 +208,13 @@ export class DiscoveryView {
       const r = `wrapped|${w.id}`;
       // Lit = on the wire; dashed = wanted but held back (a double)
       const key = (side: string, label: string) => {
-        const live = side === 'sap' ? w.on_sap : w.on_ravenna;
+        const live = side === 'sap' ? w.on_sap : side === 'ravenna' ? w.on_ravenna : w.on_nmos;
         const held = w[side] && !live;
         return `<button type="button" class="dv-key${live ? ' dv-on' : ''}${held ? ' dv-held' : ''}" data-ann="${esc(w.id)}|${side}" aria-pressed="${w[side]}"${held && w.double ? ` title="${esc(w.double)}"` : ''}>${label}</button>`;
       };
-      return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna ? ' dv-live' : ''}" data-row="${esc(r)}">
+      return `<div class="dv-row${sel(r)}${w.on_sap || w.on_ravenna || w.on_nmos ? ' dv-live' : ''}" data-row="${esc(r)}">
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${w.auto ? '<span class="dv-gst">auto</span>' : ''}
-        <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}<button type="button" class="dv-x" data-rm="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></span>
+        <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type="button" class="dv-x" data-rm="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></span>
         <span class="dv-sub">${esc(addr(w))} · ${esc(fmt(w))}${w.double ? ` · <b class="dv-dup">${esc(w.double)}</b>` : ''}${w.error ? ` · <b class="dv-err">${esc(w.error)}</b>` : ''}</span>
       </div>`;
     }).join('');
