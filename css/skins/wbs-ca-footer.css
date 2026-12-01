@@ -13,6 +13,7 @@ body.theme-wbs-ca .wbs-ca-text,
 body.theme-wbs-ca .wbs-com-text,
 body.theme-wbs-ca .mc-ca-text,
 body.theme-wbs-ca .mc-com-text,
+body.theme-wbs-ca .mxl-text,
 body.theme-wbs-ca .wbsps-text,
 body.theme-wbs-ca .mc-toggle-text,
 body.theme-wbs-ca .build-stamp { color: #2a2b2a; }
@@ -20,6 +21,7 @@ body.theme-wbs-ca .footer-style-btn:hover .wbs-ca-text,
 body.theme-wbs-ca .footer-style-btn:hover .wbs-com-text,
 body.theme-wbs-ca .footer-style-btn:hover .mc-ca-text,
 body.theme-wbs-ca .footer-style-btn:hover .mc-com-text,
+body.theme-wbs-ca .footer-style-btn:hover .mxl-text,
 body.theme-wbs-ca .footer-style-btn:hover .wbsps-text { color: #c2410c; }
 body.theme-wbs-ca .wbsps-btn { color: #2a2b2a; }
 body.theme-wbs-ca .footer-logo-badge,

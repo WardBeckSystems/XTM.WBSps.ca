@@ -64,6 +64,7 @@ body.theme-mccurdy .footer-style-btn svg {
 .wbs-com-text,
 .mc-ca-text,
 .mc-com-text,
+.mxl-text,
 .wbsps-text {
   color: #f8fafc;
   text-decoration: none;
@@ -71,6 +72,7 @@ body.theme-mccurdy .footer-style-btn svg {
 
 .footer-style-btn:hover .mc-ca-text,
 .footer-style-btn:hover .mc-com-text,
+.footer-style-btn:hover .mxl-text,
 .footer-style-btn:hover .wbs-ca-text,
 .footer-style-btn:hover .wbs-com-text,
 .footer-style-btn:hover .wbsps-text {
@@ -82,6 +84,7 @@ body.theme-mccurdy .wbs-ca-text,
 body.theme-mccurdy .wbs-com-text,
 body.theme-mccurdy .mc-ca-text,
 body.theme-mccurdy .mc-com-text,
+body.theme-mccurdy .mxl-text,
 body.theme-mccurdy .wbsps-text,
 body.theme-mccurdy .build-stamp {
   color: #1e293b !important;
@@ -91,6 +94,7 @@ body.theme-mccurdy .build-stamp {
 
 body.theme-mccurdy .footer-style-btn:hover .mc-ca-text,
 body.theme-mccurdy .footer-style-btn:hover .mc-com-text,
+body.theme-mccurdy .footer-style-btn:hover .mxl-text,
 body.theme-mccurdy .footer-style-btn:hover .wbs-ca-text,
 body.theme-mccurdy .footer-style-btn:hover .wbs-com-text,
 body.theme-mccurdy .footer-style-btn:hover .wbsps-text {
@@ -102,6 +106,7 @@ body.theme-mccurdy-dark .wbs-ca-text,
 body.theme-mccurdy-dark .wbs-com-text,
 body.theme-mccurdy-dark .mc-ca-text,
 body.theme-mccurdy-dark .mc-com-text,
+body.theme-mccurdy-dark .mxl-text,
 body.theme-mccurdy-dark .wbsps-text {
   color: #f8fafc;
   text-decoration: none;
