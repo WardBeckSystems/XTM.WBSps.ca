@@ -30,6 +30,8 @@ export class Pod22View {
   heldPeak: [number, number] = [-1, -1];
   holdTimer: [number, number] = [0, 0];
   dip: Pod22DipSwitch = { BS0: 0, BS1: 1 };
+  /** Two LED rows (L, R) only on the AMS-81 micro meters; the POD-22 bar folds L/R into one row. */
+  dualRow: boolean = false;
 
   readonly PW: number = POD22_PW;
   readonly PH: number = POD22_PH;
@@ -131,6 +133,9 @@ export class Pod22View {
     this.lastTime = now;
 
     const lit = computeLit(this, levels, model.power, dt);
+    if (!this.dualRow) {
+      for (let p = this.minP; p <= this.maxP; p++) lit[0][p] = !!(lit[0][p] || lit[1][p]);
+    }
     applyLit(this, lit, this.minP, this.maxP, (p) => this.segColor(p));
   }
 }

@@ -65,13 +65,13 @@ export function buildPod22Shell(v: Pod22ShellSource): string {
       <!-- ================= Borderless Meter Sections ================= -->
       <g id="pod_sections">
         <!-- Vertical Bargraphs (32w x 54h, tight 46px pitch) -->
-        <!-- Row 0: Left Channel -->
+        <!-- One row: L/R folded to the louder (dual rows are the AMS-81's) -->
         ${(() => {
           let rs = '';
           for (let p = v.minP; p <= v.maxP; p++) {
             const idx = p - v.minP;
             const label = v.SCALE[idx] ?? '';
-            rs += L(v.segX(p), 38, 32, 54, 0, p, `Left ${label}`);
+            rs += L(v.segX(p), 38, 32, 54, 0, p, label);
           }
           return rs;
         })()}
@@ -85,22 +85,11 @@ export function buildPod22Shell(v: Pod22ShellSource): string {
           const isPk = p === v.maxP;
           const col = v.scaleNumColor(p, lb);
           return `
-            ${isZero ? `<polygon points="${x - 4.5},68 ${x + 4.5},68 ${x},76" fill="#ef4444"/>
-                        <polygon points="${x - 4.5},106 ${x + 4.5},106 ${x},98" fill="#ef4444"/>` : ''}
+            ${isZero ? `<polygon points="${x - 4.5},68 ${x + 4.5},68 ${x},76" fill="#ef4444"/>` : ''}
             <text x="${x}" y="87" dominant-baseline="central" font-size="${isZero || isPk ? 13 : (isOne ? 12 : 11)}" font-weight="${isZero || isPk || isOne || p >= 40 ? '900' : '700'}"
                   fill="${col}" text-anchor="middle" font-family="ui-monospace, monospace">${lb}</text>`;
         }).join('')}
 
-        <!-- Row 1: Right Channel -->
-        ${(() => {
-          let rs = '';
-          for (let p = v.minP; p <= v.maxP; p++) {
-            const idx = p - v.minP;
-            const label = v.SCALE[idx] ?? '';
-            rs += L(v.segX(p), 136, 32, 54, 1, p, `Right ${label}`);
-          }
-          return rs;
-        })()}
 
         <!-- Range Headers Below Meter Segments (Nothing On Top) -->
         ${v.extendedLed22 ? EXT_RANGE_HEADERS : STD_RANGE_HEADERS}
