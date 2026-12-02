@@ -15,7 +15,7 @@
       var isMcLight = m === 'mccurdy-light' || m === 'mccurdy-com' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
       var isMcDark = m === 'mccurdy-dark' || m === 'mccurdy-ca' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
-      var isWbsPs = /(^|\.)wbsps\.ca$/i.test(host);
+      var isWbsPs = m === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
 
       var title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       var icon = "favicon-wbs-dark.svg";
@@ -61,7 +61,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-d36Ej0_5.js"></script>
+  <script type="module" crossorigin src="./assets/index-C22Lg5Tj.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CHwBkIyQ.css">
 </head>
 <body class="">
@@ -679,7 +679,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.0.252</span>
+            <span class="build-stamp">v2.0.253</span>
           </div>
         </div>
       </div>
@@ -1150,8 +1150,10 @@
 
   if (urlMode && (urlMode === 'mccurdy-light' || urlMode === 'mccurdy-dark' || urlMode === 'wbs-ca' || urlMode === 'wbs-dark' || urlMode === 'mxl')) {
     applyMode(urlMode);
-  } else if (onWardBeckCa || onWardBeckHost) {
+  } else if (onWardBeckCa) {
     applyMode('wbs-ca');
+  } else if (onWardBeckHost) {
+    applyMode('wbs-dark');
   } else if (onMcCurdyCom) {
     applyMode('mccurdy-light');
   } else if (onMcCurdyCa) {
