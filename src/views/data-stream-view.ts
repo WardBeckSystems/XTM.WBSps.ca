@@ -20,6 +20,7 @@ import {
 import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { PhaseMeter } from './phase-meter';
+import { MeterRing } from './meter-ring';
 import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
 import { module as wbsModule } from '../modules/wbs-module';
 
@@ -316,7 +317,7 @@ export class DataStreamView {
         const q = eyeFlow.packet_frames || eyeFlow.quantum || 0;
         const set = (id: string, t: string) => { const el = this.container?.querySelector('#' + id); if (el) el.textContent = t; };
         set('rcEyeBufVal', `${len.toLocaleString()} FRAMES (${(len / sr).toFixed(1)}s)`);
-        set('rcEyeBufSub', `${(len * ch * 4 / 1e6).toFixed(2)} MB · ${ch} ch Float32 · ${eyeFlow.shm_path ? '/dev/shm · PROT_READ zero copy' : 'TAP ring'}`);
+        set('rcEyeBufSub', `${(len * ch * 4 / 1e6).toFixed(2)} MB · ${ch} ch Float32 · ${eyeFlow.shm_path ? '/dev/shm · PROT_READ zero copy' : eyeFlow.kind === 'meter' ? 'VU meter ring (browser)' : 'TAP ring'}`);
         set('rcEyeQVal', q ? `${q} FRAMES` : '—');
         set('rcEyeQSub', q ? `${(q / sr * 1000).toFixed(2)} ms @ ${sr / 1000} kHz` : `${sr / 1000} kHz`);
         setLabel(eyeFlow.kind === 'testpoint'
@@ -528,12 +529,22 @@ export class DataStreamView {
   /** The big eye is the lit INPUT's ring (what the XTM-4 plays: if it glows, it goes); an input
    *  with no ring (tab, sound card) falls back to the test point clipped in the pipeline. */
   private getEyeFlow(): any | null {
-    if (!this.ringsFresh() || !this.mxlRings) return null;
     const lit = this.model?.power ? this.model.getSelectedInput() : 0;
+    const rings = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows : [];
+    // A test point clipped in the pipeline shows its own ring
+    if (this.selectedFlowId === 'wbs-test-point') {
+      const tp = rings.find((f: any) => f.kind === 'testpoint');
+      if (tp) return tp;
+    }
+    // The lit input's Tap ring while it carries audio; otherwise the VU meter's own ring
+    // (what the meters hear, kept in the browser: no Tap needed).
     const id = lit ? inputFlowId(inputAssignment(lit)) : null;
-    const input = id ? this.mxlRings.flows.find((f: any) => f.flow_id === id) : null;
-    return input || this.mxlRings.flows.find((f: any) => f.kind === 'testpoint') || null;
+    const input = id ? rings.find((f: any) => f.flow_id === id) : null;
+    if (input && !input.idle && input.channels?.some((c: any) => c?.max?.some((v: number) => v !== 0))) return input;
+    const meter = this.meterRing.update(this.ctx?.audio, `VU meter${lit ? ' · ' + inputCaption(lit) : ''}`);
+    return meter || input || rings.find((f: any) => f.kind === 'testpoint') || null;
   }
+  private meterRing = new MeterRing();
 
   /** One EBU DMF ring buffer card per MXL flow: a ring per channel (real min/max bins) + copyable connection info. */
   private renderFlowRings(colors: string[], isMcDark: boolean, isMcLight: boolean, isWbsCa: boolean): void {
