@@ -3,10 +3,10 @@
  * Lower Console Bay views, picked from the Settings cog's drop-up menu:
  * loudness · data · routing · generators · transmitters · timing (then Settings).
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
+ * - monitoring: the M475As (Cue/HP, one per hardware output) and the Bluetooth modules (Monitor.WBSps.ca)
  * - data:       Scanalyzer Audio Eye & pipeline graph
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
- * - bluetooth:  the Bluetooth devices around the TAP (connect, pair, trust, forget)
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
  * - phase:      the stereo phase correlation
  * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
@@ -18,14 +18,14 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'data' | 'routing' | 'discovery' | 'bluetooth' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
+  monitoring: { ids: ['monitorStage'], display: 'block' },
   data: { ids: ['dataStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
-  bluetooth: { ids: ['bluetoothStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
   phase: { ids: ['phaseStage'], display: 'block' },
   reftones: { ids: ['reftonesStage'], display: 'block' },
@@ -146,6 +146,7 @@ export function initLowerUnitSwitcher(): void {
   const fromHash = (): LowerUnitMode => {
     let h = location.hash.slice(1).split('/')[0] as LowerUnitMode;
     if ((h as string) === 'hardware') h = 'routing'; // old links: the hardware grid lives in routing now
+    if ((h as string) === 'bluetooth') h = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
     return MODES.includes(h) ? h : 'loudness';
   };
   setMode(fromHash());

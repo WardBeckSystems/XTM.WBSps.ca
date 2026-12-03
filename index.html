@@ -127,8 +127,8 @@
       <!-- Discovery: every flow heard, this TAP's own, and the ones it wraps (the TAP's discovery engine) -->
       <div class="meter-unit routing-unit" id="discoveryStage" style="display: none;"></div>
 
-      <!-- Bluetooth: the devices around the TAP (BlueZ), connect / pair / trust / forget -->
-      <div class="meter-unit routing-unit" id="bluetoothStage" style="display: none;"></div>
+      <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output) and the Bluetooth modules -->
+      <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
 
       <!-- Receivers: the Network and MoIP flows the TAP listens to (router CH 9 / CH 10) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
@@ -168,6 +168,10 @@
             <span class="footer-view-led lit-green"></span>
             <span class="footer-view-name">loudness</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewMonitoring" data-view="monitoring" role="menuitemradio" aria-checked="false" title="Monitoring (the M475As: Cue/HP, the speakers and every hardware output; the Bluetooth devices)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">monitoring</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye, EBU DMF / MXL ring buffers &amp; pipeline)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">data</span>
@@ -179,10 +183,6 @@
           <button type="button" class="footer-view-btn" id="btnViewDiscovery" data-view="discovery" role="menuitemradio" aria-checked="false" title="Discovery (flows in the wild, this TAP's own, and the ones it wraps)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">discovery</span>
-          </button>
-          <button type="button" class="footer-view-btn" id="btnViewBluetooth" data-view="bluetooth" role="menuitemradio" aria-checked="false" title="Bluetooth (the devices around the TAP: connect, pair, trust, forget)">
-            <span class="footer-view-led"></span>
-            <span class="footer-view-name">bluetooth</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers (the Network and MoIP flows, router CH 9 / CH 10)">
             <span class="footer-view-led"></span>

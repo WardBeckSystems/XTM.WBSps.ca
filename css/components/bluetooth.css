@@ -1,9 +1,0 @@
-/* Bluetooth tab (bluetooth-view.ts): the Discovery M498 kit (discovery.css), a strip per device beside its key */
-#bluetoothStage { overflow: hidden !important; }
-#bluetoothStage .dv-cols.wbs-bay { height: 100%; box-sizing: border-box; padding: 0; overflow: hidden; }
-.bt-bay .dv-m498 .dv-sq { padding: 0; cursor: pointer; }
-.bt-bay .dv-m498 .dv-sq:disabled { cursor: default; opacity: 0.45; }
-.bt-bay .bt-off .dv-strip { opacity: 0.5; }
-.bt-bay .bt-busy .dv-sq { border: 1px dashed #ffe14d; }
-.bt-bay .bt-sym { font-weight: 400; }
-/* the radio module: a line per control on the one row pitch (discovery.css, --dv-span 1) */

@@ -4,3 +4,6 @@
 [submodule "Generators"]
 	path = Generators.WBSps.ca
 	url = https://github.com/WardBeckSystems/Ward-Beck-Generators.git
+[submodule "Monitor.WBSps.ca"]
+	path = Monitor.WBSps.ca
+	url = https://github.com/WardBeckSystems/Monitor.WBSps.ca.git
