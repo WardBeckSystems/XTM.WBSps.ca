@@ -170,7 +170,7 @@ export class DataStreamView {
         <!-- TOP STUDIO MONITORING DECK: SCANALYZER AUDIO EYE + DUAL STUDIO ANALOG VU METERS -->
         <div class="rc-top-monitoring-deck">
           <!-- LEFT PANE: Scanalyzer Audio Eye Visualizer & Phase Correlation Bar -->
-          <div class="rc-deck-col rc-eye-col">
+          <div class="rc-deck-col rc-eye-col" data-rack-units="2">
             <!-- INPUT 1-4 rings across the top, the big eye under them -->
             <!-- no INPUT 1-4 eyes here: the scope always shows what the meters show (user, 2026-12-01) -->
 

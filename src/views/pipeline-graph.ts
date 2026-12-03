@@ -22,11 +22,15 @@ import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 4000;
 
-const W = 1000;          // viewBox width
-const LANE_W = 214;
-const LANE_X = [8, 264, 520, 776]; // module faces span LANE_X-4 .. LANE_X+LANE_W+4: last ends at 994 < W
-const LANE_GAP = 42;     // between two lane modules
-const COL_GAP = 12;      // between the columns of one lane module when it wraps
+// The Rack's module ratio (user, 2026-12-03): each lane is a module, 1.6 × 5.25 (3U), drawn at
+// MOD_W × MOD_H svg units = px at zoom 1; a lane whose cards need another column is one module wider.
+// The svg is zoomed with the rest of The Rack (--rack-z).
+const MOD_W = 175;
+const MOD_H = MOD_W * 5.25 / 1.6; // 574.2
+const PAD = 10;          // card inset from the module edge
+const W = 4 * MOD_W;     // four lanes, one module each
+const LANE_W = MOD_W - 2 * PAD; // card width
+const COL_GAP = 2 * PAD; // between the columns of one lane module: one column per module width
 const NODE_H = 21;
 const NODE_GAP = 4;
 const FOOT = 26;         // module foot: thumb screw + WBS badge (M460 face)
@@ -597,18 +601,14 @@ export class PipelineGraph {
     const laneBottom = [TOP, TOP, TOP, TOP];
     // Docked cards sit at the top of their lane; the lane's own cards follow below them.
     // the drawn svg's own width (phone width scrolls a wider svg inside the console)
-    // One svg unit = `scale` px: the four lanes fit the width at W; a wider graph scrolls sideways.
-    const scale = (this.el.clientWidth - 16 || W) / W;
+    // One svg unit = one px at The Rack's zoom
+    const scale = parseFloat(getComputedStyle(this.el).getPropertyValue('--rack-z')) || 1;
     const dockTop = [TOP, TOP, TOP, TOP];
     const laneStart = [TOP, TOP, TOP, TOP];
     for (const d of this.docks) laneStart[d.lane] = TOP + (d.el.offsetHeight || 330) / scale + 8;
-    // Modules keep their tops and bottoms on screen (user, 2026-11-30): the bay's height is the
-    // limit, and a lane with more cards than fit grows sideways into another column.
-    // The bay (the lower unit) is the window the modules must fit in
-    const bay = this.el.closest<HTMLElement>('.meter-unit') ?? this.el.parentElement;
-    const top = bay ? this.el.getBoundingClientRect().top - bay.getBoundingClientRect().top + bay.scrollTop : 0;
-    const capPx = bay && bay.clientHeight > 200 ? bay.clientHeight - top - 40 : 0;
-    const limit = capPx > 0 ? Math.max(TOP + 4 * (NODE_H + NODE_GAP), capPx / scale - 6 - FOOT) : Infinity;
+    // Modules keep their tops and bottoms on screen: a lane with more cards than its module holds
+    // grows sideways into another column (another module width).
+    const limit = MOD_H - 6 - FOOT;
     const laneCols = [1, 1, 1, 1];
     const place: { lane: number; c: number; y: number }[] = [];
     for (let lane = 0; lane < 4; lane++) {
@@ -629,12 +629,13 @@ export class PipelineGraph {
     }
     for (const d of this.docks) bottom = Math.max(bottom, laneStart[d.lane]);
     // Lane modules side by side, each as wide as its columns
-    const laneW = laneCols.map((c) => c * LANE_W + (c - 1) * COL_GAP);
-    const LX: number[] = [];
-    laneW.forEach((w, i) => LX.push(i ? LX[i - 1] + laneW[i - 1] + LANE_GAP : LANE_X[0]));
-    const WT = Math.max(W, LX[3] + laneW[3] + 6);
+    const laneW = laneCols.map((c) => c * MOD_W);
+    const LX: number[] = []; // first card x of each lane (its module starts PAD to the left)
+    laneW.forEach((w, i) => LX.push(i ? LX[i - 1] + laneW[i - 1] : PAD));
+    const WT = laneW.reduce((a, b) => a + b, 0);
+    this.el.closest<HTMLElement>('.rc-pipeline-col')?.setAttribute('data-rack-units', String(laneCols.reduce((a, b) => a + b, 0)));
     shown.forEach((n, i) => { const p = pos.get(n.id)!; p.x = LX[place[i].lane] + place[i].c * (LANE_W + COL_GAP); });
-    const H = Math.max(bottom, TOP + NODE_H + NODE_GAP) + 6 + FOOT; // PTP clocks live in the Timing tab
+    const H = MOD_H; // PTP clocks live in the Timing tab
 
     // Network nodes hang off the MXL hub.
     const netLinks = shown.filter((n) => n.lane === 3).map((n) => ({ from: 'mxl', to: n.id, live: n.live }));
@@ -692,11 +693,11 @@ export class PipelineGraph {
     const laneBadge = ['ALSA', 'PW', 'MXL', 'AoIP'];
     const screw = (x: number, y: number) => `<use href="#pgScrew" x="${x}" y="${y}"/>`;
     const heads = laneHead.map((t, i) => {
-      const x = LX[i] - 4, w = laneW[i] + 8, h = H - 8;
+      const x = LX[i] - PAD, w = laneW[i], h = H;
       return `
-      <rect class="pg-lane" x="${x}" y="4" width="${w}" height="${h}"/>
-      <rect class="pg-trim" x="${x}" y="4" width="3.5" height="${h}"/>
-      <rect class="pg-trim" x="${x + w - 3.5}" y="4" width="3.5" height="${h}"/>
+      <rect class="pg-lane" x="${x}" y="0" width="${w}" height="${h}"/>
+      <rect class="pg-trim" x="${x}" y="0" width="3.5" height="${h}"/>
+      <rect class="pg-trim" x="${x + w - 3.5}" y="0" width="3.5" height="${h}"/>
       ${screw(x + w / 2, 15)}
       <text class="pg-head" x="${x + w / 2}" y="36" text-anchor="middle">${t}</text>
       ${screw(x + w / 2, H - 15)}
@@ -728,7 +729,7 @@ export class PipelineGraph {
         ${this.online ? '' : `<span class="pg-iface">TAP offline: <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest" target="_blank" rel="noopener">download the Ward-Beck Audio Tap</a> (Linux, Windows, macOS) and run its installer</span>`}
         ${this.tpChip()}
       </div>
-      <svg class="pg-svg" viewBox="0 0 ${WT} ${H}"${WT > W ? ` style="width:${Math.round(WT * scale)}px"` : ''} role="img" aria-label="Audio pipeline signal flow: ALSA to PipeWire to MXL to network AoIP">
+      <svg class="pg-svg" viewBox="0 0 ${WT} ${H}" width="${WT}" height="${H}" style="width:${WT}px;height:${H}px" role="img" aria-label="Audio pipeline signal flow: ALSA to PipeWire to MXL to network AoIP">
         ${defs}${heads}${edgeSvg}${nodeSvg}${more}
         ${this.online ? empty(0, 'no ALSA cards reported') : ''}
       </svg>
@@ -736,6 +737,7 @@ export class PipelineGraph {
     `;
     const svg = this.el.querySelector('.pg-svg') as SVGSVGElement | null;
     // Measured fit: label clears the badge, sub line clears the METER / ROUTED tags, all inside the card.
+    svg?.querySelectorAll<SVGTextElement>('.pg-head').forEach((t, i) => fitText(t, laneW[i] - 2 * PAD));
     svg?.querySelectorAll<SVGGElement>('.pg-node').forEach((g) => {
       const left = (e: Element | null, dflt: number) => (e ? (e as SVGTextElement).getBBox().x : dflt);
       const badge = g.querySelector('.pg-badge'), tag = g.querySelector('text:not([class])');

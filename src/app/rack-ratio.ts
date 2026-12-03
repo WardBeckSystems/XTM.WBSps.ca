@@ -13,6 +13,12 @@ const RATIO = 1.6 / 5.25;
 export const REF_W = 175;
 export const REF_H = REF_W / RATIO; // 574.2 px: one module's drawn height at zoom 1
 const MOD = '.wbs-mod, .dv-m498';
+const BAYS = '.wr-grid-card, .wbs-bay, .rc-top-monitoring-deck';
+
+/** How many modules wide a piece is: --rack-units (CSS) or data-rack-units, else one. */
+function units(el: Element, cs: CSSStyleDeclaration): number {
+  return Math.max(1, Math.round(+(el.getAttribute('data-rack-units') || cs.getPropertyValue('--rack-units') || 1)));
+}
 
 /** The pieces a bay flows: modules, or groups that stay together (counted in modules). */
 function atoms(bay: Element): number[] {
@@ -22,14 +28,14 @@ function atoms(bay: Element): number[] {
       const cs = getComputedStyle(c);
       if (cs.display === 'none') continue;
       if (cs.display === 'contents') { walk(c); continue; }
-      if (c.matches(MOD)) { out.push(1); continue; }
+      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { out.push(units(c, cs)); continue; }
       if (c.classList.contains('wr-wire-wrap')) {
         // the crosspoint table: the input module and one module per output column
         const cols = Array.from(c.querySelectorAll('thead tr:last-child > *')).filter((th) => getComputedStyle(th).display !== 'none').length;
         if (cols) out.push(cols);
         continue;
       }
-      const n = Array.from(c.querySelectorAll(MOD)).filter((m) => getComputedStyle(m).display !== 'none').length;
+      const n = Array.from(c.querySelectorAll(MOD)).filter((m) => getComputedStyle(m).display !== 'none').reduce((a, m) => a + units(m, getComputedStyle(m)), 0);
       if (n) out.push(n);
     }
   };
@@ -40,7 +46,7 @@ function atoms(bay: Element): number[] {
 function fit(stage: HTMLElement): void {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return; // hidden: done again when shown
-  const bays = Array.from(stage.querySelectorAll('.wr-grid-card, .wbs-bay')).filter((b) => !b.parentElement?.closest('.wbs-bay, .wr-grid-card'));
+  const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
   const widest = Math.max(1, ...bays.flatMap(atoms));
   // as many rows as there is room for at the module's own height …
   let rows = Math.max(1, Math.floor(H / REF_H + 0.01));

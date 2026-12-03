@@ -287,7 +287,8 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
    Fillers take what is left; a row wider than the window scrolls sideways (no scroll bar). */
 .routing-unit :is(.wbs-mod, .dv-m498) {
   flex: none !important; zoom: var(--rack-z, 1);
-  width: 175px !important; min-width: 175px !important; max-width: 175px !important;
+  --rack-w: calc(175px * var(--rack-units, 1)); /* a wide module is a whole number of modules */
+  width: var(--rack-w) !important; min-width: var(--rack-w) !important; max-width: var(--rack-w) !important;
   height: 574.2px !important; min-height: 0 !important; max-height: none !important;
 }
 /* a narrow spacer panel is not 1.6 wide: the modules butt together, the end fillers take the rest */
@@ -301,3 +302,34 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
 .routing-unit.rack-cascade .wbs-bay { background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
 /* one row: the modules stay on it and The Rack scrolls sideways */
 .routing-unit:not(.rack-cascade) .wbs-bay, .routing-unit:not(.rack-cascade) #routerStage .wr-grid-card { flex-wrap: nowrap !important; }
+/* wide modules (user, 2026-12-03): the arpeggio's piano roll is four modules wide */
+.routing-unit .rc-arp-roll-mod { --rack-units: 4; }
+
+/* Data tab in The Rack (user, 2026-12-03): the eye is one module two wide, then the pipeline's lanes,
+   each a module (one more module wide for every extra column of cards), all 3U and zoomed together. */
+#dataStage .routing-console-rack { height: 100%; margin: 0; overflow: hidden; }
+#dataStage .rc-top-monitoring-deck {
+  display: flex !important; flex-wrap: nowrap; align-items: flex-start; align-content: flex-start; gap: 0 !important;
+  height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+#dataStage .rc-top-monitoring-deck::-webkit-scrollbar { display: none; }
+#dataStage.rack-cascade .rc-top-monitoring-deck { flex-wrap: wrap; }
+#dataStage .rc-eye-col {
+  flex: none; zoom: var(--rack-z, 1); width: 350px; height: 574.2px; box-sizing: border-box; margin: 0;
+  padding: 22px 12px 26px; gap: 8px; overflow: hidden; border-radius: 0; box-shadow: none;
+}
+#dataStage .rc-eye-canvas-container { flex: 1 1 auto; min-height: 0; }
+#dataStage .rc-eye-canvas { width: 100%; height: 100%; max-width: none; object-fit: contain; }
+#dataStage .rc-eye-hud-grid { flex: none; max-width: none; }
+#dataStage .rc-pipeline-col { flex: none; max-height: none !important; height: auto; overflow: visible; gap: 0; }
+#dataStage .rc-pipeline-graph { padding: 0 !important; border: 0; background: none; }
+#dataStage .pg-svg { zoom: var(--rack-z, 1); border-radius: 0; max-width: none; }
+#dataStage .rc-pipeline-graph { position: relative; }
+#dataStage .pg-status { position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; }
+#dataStage .pg-status a { pointer-events: auto; }
+#dataStage .rc-top-monitoring-deck { background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) !important; }
+#dataStage .rc-eye-hud-grid { gap: 5px; }
+#dataStage .rc-eye-hud-card { padding: 4px 6px; min-width: 0; }
+#dataStage .rc-eye-hud-label { font-size: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dataStage .rc-eye-hud-val { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dataStage .rc-eye-hud-sub { font-size: 0.52rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
