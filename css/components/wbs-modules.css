@@ -350,6 +350,20 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
 .rack-blank-l { order: -100 !important; }
 .rack-blank-r { order: 100 !important; }
 
-/* Data tab (user, 2026-12-03: "I want the dark grey bg on the .ca look"): its modules keep the dark M460
-   face in every theme, and so do its blank panels and the panel behind them. */
-html body #dataStage .routing-console-rack { --wbs-plate: var(--m460-panel); --wbs-plate-v: var(--m460-panel); --wbs-ink: var(--m460-ink, #e6eaee); }
+/* Ward-Beck.ca only (user, 2026-12-03: "grey looks good, bit darker, and it should be the module colour
+   for each rack in the ward-beck.ca, except the loudness, it is not in a rack ... just on one"): every
+   rack tab's modules, blanks and the panel behind them are the data tab's M460 grey, a shade darker.
+   The other themes keep their own module colours. */
+body.theme-wbs-ca {
+  --rack-grey: linear-gradient(90deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
+  --rack-grey-v: linear-gradient(180deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
+}
+html:root body.theme-wbs-ca .routing-console-rack.routing-console-rack { --m460-panel: var(--rack-grey); --m460-panel-v: var(--rack-grey-v); }
+body.theme-wbs-ca .meter-unit.routing-unit { --wbs-plate: var(--rack-grey); --wbs-plate-v: var(--rack-grey); --wbs-ink: #e6eaee; --wbs-edge: #0c0e10; }
+/* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
+   black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
+html:root body:not(.theme-wbs-ca) #dataStage .routing-console-rack.routing-console-rack { --m460-panel: var(--wbs-plate); --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate)); }
+/* The data tab's lanes (SVG) show the module colour behind them, one module (175 px) per tile, so
+   they match the theme like the eye module does. */
+#dataStage .pg-svg { background: var(--m460-panel); background-size: 175px 100%; }
+#dataStage .pg-svg .pg-lane { fill: transparent; }
