@@ -338,5 +338,14 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
 .rc-arp-panel.wbs-bay > .rc-arp-ch-mod { order: 1; }
 .rc-arp-panel.wbs-bay > .rc-arp-tracks-mod { order: 2; }
 .rc-arp-panel.wbs-bay > .rc-arp-roll-mod { order: 3; }
-.rc-arp-panel.wbs-bay > .wbs-mod:not(.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-arp-roll-mod) { order: 4; }
+.rc-arp-panel.wbs-bay > .wbs-mod:not(.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-arp-roll-mod, .rack-blank) { order: 4; }
 .rc-arp-panel.wbs-bay::after { order: 5; }
+/* Blank panels are blank modules (src/app/rack-ratio.ts): the bay's own fillers give way to them; what is
+   narrower than a module is plain panel. One row is centred, rows start at the left. */
+.routing-unit .wbs-bay::before, .routing-unit .wbs-bay::after { display: none !important; }
+.routing-unit :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: center; background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) !important; }
+.routing-unit.rack-cascade :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: flex-start; }
+.rack-blank .wbs-mod-top { margin-top: 0; }
+/* blanks stay at the ends, whatever order a bay gives its modules */
+.rack-blank-l { order: -100 !important; }
+.rack-blank-r { order: 100 !important; }
