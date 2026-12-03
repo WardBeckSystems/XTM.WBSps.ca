@@ -58,7 +58,7 @@ body.theme-mxl .scope-tab-btn { background: #0b1a3f; color: #eaf3ff; border-colo
 body.theme-mxl .scope-tab-btn.active { background: var(--mxl-blue); color: #fff; border-color: var(--mxl-cyan); box-shadow: 0 0 8px rgba(79, 227, 255, 0.45); }
 body.theme-mxl .scope-val-badge, body.theme-mxl .scope-meta-badge { background: #0b1a3f; color: #eaf3ff; border-color: var(--mxl-line); }
 
-/* Data tab, router and the other lower-bay pages */
+/* Data tab, router and the other pages of The Rack */
 body.theme-mxl .routing-console-rack {
   --eye-grid: #10275c;
   --eye-spoke: #0c1f4a;

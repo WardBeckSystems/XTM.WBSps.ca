@@ -1,6 +1,6 @@
 /* Bluetooth tab (bluetooth-view.ts): the Discovery M498 kit (discovery.css), a strip per device beside its key */
 #bluetoothStage { overflow: hidden !important; }
-#bluetoothStage .dv-cols.wbs-bay { height: 100%; box-sizing: border-box; padding: 18px 0; overflow: hidden; }
+#bluetoothStage .dv-cols.wbs-bay { height: 100%; box-sizing: border-box; padding: 0; overflow: hidden; }
 .bt-bay .dv-m498 .dv-sq { padding: 0; cursor: pointer; }
 .bt-bay .dv-m498 .dv-sq:disabled { cursor: default; opacity: 0.45; }
 .bt-bay .bt-off .dv-strip { opacity: 0.5; }

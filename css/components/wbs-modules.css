@@ -14,16 +14,13 @@
 
 .wbs-bay {
   /* theme tokens: css/skins/data-themes.css (--wbs-rail-*, --wbs-bay-bg, --wbs-plate, --wbs-ink, --wbs-legend) */
-  --wbs-extrusion: linear-gradient(180deg, var(--wbs-rail-hi, #e5e3d8) 0%, var(--wbs-rail-mid, #c6c3b3) 40%, var(--wbs-rail-lo, #8c897b) 100%);
   box-sizing: border-box; display: flex; gap: 0; align-items: stretch; justify-content: center; /* modules always centred in the rack */
   height: 100%; min-height: 0; margin: 0;
-  padding: 18px 0; overflow: hidden; position: relative;
-  background:
-    var(--wbs-extrusion) left top / 100% 18px no-repeat,
-    linear-gradient(0deg, var(--wbs-rail-hi, #e5e3d8) 0%, var(--wbs-rail-mid, #c6c3b3) 40%, var(--wbs-rail-lo, #8c897b) 100%) left bottom / 100% 18px no-repeat,
-    var(--wbs-bay-bg, #15171a);
+  /* The Rack (user, 2026-12-03): the modules use its whole height, flush to the POD-22 above and the
+     footer below; no rails, no gap. */
+  padding: 0; overflow: hidden; position: relative;
+  background: var(--wbs-bay-bg, #15171a);
 }
-.wbs-bay::after { content: ''; position: absolute; inset: 18px 0; pointer-events: none; border-top: 1px solid var(--wbs-rail-line, #5c5a50); border-bottom: 1px solid var(--wbs-rail-line, #5c5a50); }
 /* a stage holding a bay never scrolls: the bay fits it */
 .routing-unit:has(> .wbs-bay), .routing-unit:has(> * > .wbs-bay) { overflow: hidden !important; padding: 0 !important; }
 .routing-unit > .wbs-bay, .routing-unit > * > .wbs-bay { height: 100%; }
@@ -113,6 +110,9 @@
 .routing-unit:has(.wbs-bay) { overflow: hidden !important; padding: 0 !important; }
 .routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay) { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
 .routing-unit:has(.wbs-bay) .routing-aux-panels > .wbs-bay { flex: 1 1 auto; height: auto; }
+/* The Rack: nothing above or below the modules (an emptied panel grid, a column list's top margin) */
+.routing-unit .routing-aux-panels:not(:has(*)) { display: none; }
+.routing-unit .dv-cols.wbs-bay { margin-top: 0; }
 
 /* radar screen: a square cut-out with radiused corners (a CRT), the scope recessed behind it; always 1:1 */
 .wbs-radar {
@@ -250,15 +250,9 @@ body:is(.theme-wbs-ca, .theme-mccurdy, .theme-mccurdy-light) .wbs-radar { box-sh
 
 /* One blank filler panel either side of the modules (user, 2026-12-01: "1 filler panel instead of
    multiple spacers"): the bay's ::before and ::after grow into the width the modules leave, each one
-   panel face with its trims and four screws. The rail lines move into the bay's background. */
+   panel face with its trims and four screws. */
 .wbs-bay {
   justify-content: flex-start;
-  background:
-    var(--wbs-extrusion) left top / 100% 18px no-repeat,
-    linear-gradient(0deg, var(--wbs-rail-hi, #e5e3d8) 0%, var(--wbs-rail-mid, #c6c3b3) 40%, var(--wbs-rail-lo, #8c897b) 100%) left bottom / 100% 18px no-repeat,
-    linear-gradient(var(--wbs-rail-line, #5c5a50), var(--wbs-rail-line, #5c5a50)) left top 18px / 100% 1px no-repeat,
-    linear-gradient(var(--wbs-rail-line, #5c5a50), var(--wbs-rail-line, #5c5a50)) left bottom 18px / 100% 1px no-repeat,
-    var(--wbs-bay-bg, #15171a);
   --wbs-fill-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
 }
 .wbs-bay::before, .wbs-bay::after {

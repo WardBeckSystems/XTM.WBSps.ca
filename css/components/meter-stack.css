@@ -53,11 +53,11 @@
   overflow: hidden;
 }
 
+/* The Rack: every view between the POD-22 and the footer; its modules sit flush to both */
 .meter-unit.routing-unit {
   flex: 1 1 0px;
   min-height: 180px;
   line-height: normal;
-  border-top: 1px solid #161c28;
   background: #09131d;
   display: flex;
   flex-direction: column;

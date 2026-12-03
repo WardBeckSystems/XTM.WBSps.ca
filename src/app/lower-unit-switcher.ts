@@ -47,7 +47,7 @@ export function initLowerUnitSwitcher(): void {
   const buttons = Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]'));
   let currentMode: LowerUnitMode = 'loudness';
 
-  // Settings cog opens a drop-up menu: the lower-bay views, then Settings.
+  // Settings cog opens a drop-up menu: The Rack's views, then Settings.
   const isOpen = () => !!menu?.classList.contains('open');
   const setOpen = (open: boolean) => {
     menu?.classList.toggle('open', open);
@@ -78,7 +78,7 @@ export function initLowerUnitSwitcher(): void {
     if (isInline()) setMode(currentMode === 'settings' ? 'loudness' : 'settings');
     else setOpen(!isOpen());
   });
-  // Settings is its own page: its cards leave the footer drawer for the lower bay, so only
+  // Settings is its own page: its cards leave the footer drawer for The Rack, so only
   // one page shows at a time and the footer bar stays put.
   const drawerEl = document.getElementById('auxDrawer') as HTMLElement | null;
   const settingsStage = document.getElementById('settingsStage');

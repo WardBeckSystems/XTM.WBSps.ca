@@ -152,7 +152,7 @@
 #discoveryStage { overflow: hidden !important; }
 #discoveryStage .routing-console-rack, #discoveryStage .dv-discovery { height: 100%; margin: 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
 #discoveryStage .dv-bar, #discoveryStage .dv-events { display: none !important; }
-#discoveryStage .dv-cols.wbs-bay { flex: 1 1 auto; height: auto; padding: 18px 0; overflow: hidden; }
+#discoveryStage .dv-cols.wbs-bay { flex: 1 1 auto; height: auto; padding: 0; overflow: hidden; }
 .wbs-bay .dv-rack { height: 100%; }
 .wbs-bay .dv-m498 { height: 100%; min-height: 0; }
 /* name row: pill + bold name side by side; the misc a row each under it */
