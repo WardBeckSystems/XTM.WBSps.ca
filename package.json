@@ -11,7 +11,8 @@
     "build": "node tools/check-themes.mjs && npm run build:wasm && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "deploy": "./deploy.sh"
+    "deploy": "./deploy.sh",
+    "build:dsp": "sh tools/build-web-dsp.sh"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

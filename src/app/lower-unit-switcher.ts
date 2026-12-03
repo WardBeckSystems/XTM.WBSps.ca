@@ -5,6 +5,8 @@
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
  * - monitoring: the M475As (Cue/HP, one per hardware output) and the Bluetooth modules (Monitor.WBSps.ca)
  * - data:       Scanalyzer Audio Eye & pipeline graph
+ * - filters:    the FILTERS rack: M464, M404, M462, M462A, M462B on any router input (Filters.WBSps.ca)
+ * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
@@ -18,12 +20,14 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   monitoring: { ids: ['monitorStage'], display: 'block' },
   data: { ids: ['dataStage'], display: 'block' },
+  filters: { ids: ['filtersStage'], display: 'block' },
+  compressor: { ids: ['compressorStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },

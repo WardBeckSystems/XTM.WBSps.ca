@@ -1,0 +1,24 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* The FILTERS and COMPRESSOR racks (src/modules/insert-rack.ts): WBS modules with knobs and lamps. Module
+   materials and ink come from the theme tokens (css/themes/<theme>.css); no theme class here. */
+.ir-bay { height: 100%; }
+.ir-mod { display: flex; flex-direction: column; }
+.ir-knobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 2px 4px; margin-top: 3px; }
+.ir-knob { display: flex; flex-direction: column; align-items: center; cursor: ns-resize; touch-action: none; user-select: none; outline-offset: 1px; border-radius: 4px; }
+.ir-knob:focus-visible { outline: 2px solid #38bdf8; }
+.ir-knob svg { width: 34px; height: 34px; display: block; }
+.ir-knob .ir-ticks line { stroke: var(--wbs-ink, #d6d6d6); stroke-width: 1; opacity: 0.7; }
+.ir-knob .ir-skirt { fill: #0e1012; stroke: #3a3f45; stroke-width: 1; }
+.ir-knob .ir-cap { fill: #24282c; stroke: #4a5058; stroke-width: 0.8; }
+.ir-knob .ir-ptr { stroke: #f4f4f4; stroke-width: 2; stroke-linecap: round; }
+.ir-knob .ir-legend { font: 800 0.5rem/1 ui-monospace, monospace; letter-spacing: 0.05em; color: var(--wbs-legend, #ea580c); margin-top: 1px; }
+.ir-knob .ir-val { font: 700 0.56rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
+.wbs-dim .ir-knob { cursor: default; }
+.ir-lamps { display: flex; justify-content: space-around; gap: 2px; margin: 2px 0; }
+.ir-lamp { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 0.5rem/1 ui-monospace, monospace; color: var(--wbs-legend, #ea580c); }
+.ir-lamp i { width: 10px; height: 10px; border-radius: 50%; background: #2a2e33; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
+.ir-lamp-green.lit i { background: #4ade80; box-shadow: 0 0 4px 1px rgba(34, 197, 94, 0.7); }
+.ir-lamp-amber.lit i { background: #fbbf24; box-shadow: 0 0 4px 1px rgba(245, 158, 11, 0.7); }
+.ir-lamp-red.lit i { background: #ef4444; box-shadow: 0 0 4px 1px rgba(239, 68, 68, 0.7); }
+.ir-foot { margin-top: auto; display: flex; padding-top: 4px; }
+.ir-foot .wbs-key { flex: 1 1 auto; }

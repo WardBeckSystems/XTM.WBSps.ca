@@ -127,6 +127,10 @@
       <!-- Discovery: every flow heard, this TAP's own, and the ones it wraps (the TAP's discovery engine) -->
       <div class="meter-unit routing-unit" id="discoveryStage" style="display: none;"></div>
 
+      <!-- FILTERS (Filters.WBSps.ca) and COMPRESSOR (Compressor.WBSps.ca): module inserts on the router's inputs -->
+      <div class="meter-unit routing-unit" id="filtersStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
+
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output) and the Bluetooth modules -->
       <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
 
@@ -175,6 +179,14 @@
           <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye, EBU DMF / MXL ring buffers &amp; pipeline)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">data</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">filters</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCompressor" data-view="compressor" role="menuitemradio" aria-checked="false" title="Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">compressor</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Web Router (inputs × outputs grid)">
             <span class="footer-view-led"></span>

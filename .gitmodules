@@ -7,3 +7,9 @@
 [submodule "Monitor.WBSps.ca"]
 	path = Monitor.WBSps.ca
 	url = https://github.com/WardBeckSystems/Monitor.WBSps.ca.git
+[submodule "Filters.WBSps.ca"]
+	path = Filters.WBSps.ca
+	url = https://github.com/WardBeckSystems/Filters.WBSps.ca.git
+[submodule "Compressor.WBSps.ca"]
+	path = Compressor.WBSps.ca
+	url = https://github.com/WardBeckSystems/Compressor.WBSps.ca.git

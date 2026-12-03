@@ -6,6 +6,7 @@
  * all follow the flow, not just a pair of level numbers.
  */
 
+import { inserts } from '../inserts';
 import type { XtmAudioEngine } from '../../audio-engine';
 
 const BLOCK = 1024; // same block size the loudness / ballistics time constants assume
@@ -24,6 +25,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
   let stopped = false;
   let busy = false;
   let cursor = -1;
+  let rate = 48000;
   let pendL = new Float32Array(0);
   let pendR = new Float32Array(0);
   const url = `${baseUrl.replace(/\/$/, '')}/api/mxl/flow/${encodeURIComponent(flowId)}/pcm`;
@@ -33,6 +35,8 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
     const nr = new Float32Array(pendR.length + r.length); nr.set(pendR); nr.set(r, pendR.length);
     let o = 0;
     while (nl.length - o >= BLOCK) {
+      // the FILTERS / COMPRESSOR modules on this input (an MXL feed reaches the meters without the graph)
+      inserts.processBlock(nl.subarray(o, o + BLOCK), nr.subarray(o, o + BLOCK), rate);
       engine.processAudioBlockBuffers(nl.subarray(o, o + BLOCK), nr.subarray(o, o + BLOCK));
       o += BLOCK;
     }
@@ -49,6 +53,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       if (!res.ok) return;
       const next = Number(res.headers.get('X-Cursor'));
       const nch = Math.max(1, Number(res.headers.get('X-Channels')) || 2);
+      rate = Number(res.headers.get('X-Sample-Rate')) || rate;
       const frames = Number(res.headers.get('X-Frames')) || 0;
       if (Number.isFinite(next)) cursor = next;
       if (frames > 0) {

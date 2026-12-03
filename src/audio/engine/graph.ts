@@ -11,6 +11,7 @@ import { initWorklet } from './context';
 import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
 import { clearLufsAccumulators } from './loudness';
 import { createCurrentLevels } from './types';
+import { inserts } from './inserts';
 
 /**
  * The meters' processor: the AudioWorklet. Its module loads even while the context waits for a
@@ -90,6 +91,8 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
     silentGain.gain.value = 0.0;
     silentGain.connect(ctx.destination);
     attachMeterProcessor(engine, ctx, silentGain);
+    // The FILTERS and COMPRESSOR racks' modules: between the trim and the HPF (heard, metered, on Cue)
+    void inserts.attach(ctx, engine.inputGainNode, engine.hpfNode, () => !!engine.mxlFeed);
   }
 
   return engine.inputGainNode;
