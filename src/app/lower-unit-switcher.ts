@@ -10,9 +10,8 @@
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
- * - phase:      the stereo phase correlation
  * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
- * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards)
+ * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards) and the phase meter
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
  * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter
@@ -20,7 +19,7 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'routing' | 'discovery' | 'receivers' | 'phase' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -31,7 +30,6 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
-  phase: { ids: ['phaseStage'], display: 'block' },
   reftones: { ids: ['reftonesStage'], display: 'block' },
   generators: { ids: ['generatorsStage'], display: 'block' },
   arpeggio: { ids: ['arpeggioStage'], display: 'block' },
@@ -150,6 +148,7 @@ export function initLowerUnitSwitcher(): void {
   const fromHash = (): LowerUnitMode => {
     let h = location.hash.slice(1).split('/')[0] as LowerUnitMode;
     if ((h as string) === 'hardware') h = 'routing'; // old links: the hardware grid lives in routing now
+    if ((h as string) === 'phase') h = 'reftones'; // old links: the phase meter is in the Ref Tones rack now
     if ((h as string) === 'bluetooth') h = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
     return MODES.includes(h) ? h : 'loudness';
   };

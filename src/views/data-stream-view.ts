@@ -122,8 +122,9 @@ export class DataStreamView {
   }
 
   /**
-   * Parts of the data tab that are modules elsewhere (docs/MODULE-CONTRACT.md): the phase correlation is its
-   * own tab (#phaseStage), the console's VU meter reprinted -1 … +1 (phase-meter.ts); clock & timing with the
+   * Parts of the data tab that are modules elsewhere (docs/MODULE-CONTRACT.md): the phase correlation stands
+   * in the Ref Tones rack after the POD-33's REF modules (user, 2026-12-03), the console's VU meter reprinted
+   * -1 … +1 (phase-meter.ts); clock & timing with the
    * ring status stand in the Timing rack, the Nielsen watermark at the end of the Receivers bay (both bays
    * are built by other views, perhaps after this, so wait for them).
    */
@@ -138,16 +139,16 @@ export class DataStreamView {
       return m;
     };
     const spacer = () => { const sp = document.createElement('i'); sp.className = 'wbs-spacer'; sp.setAttribute('aria-hidden', 'true'); return sp; };
-    const phaseHost = document.getElementById('phaseStage');
-    if (phaseHost && this.meterArt) {
-      const bay = document.createElement('div');
-      bay.className = 'wbs-bay';
+    let phaseMod: HTMLElement | null = null;
+    if (this.meterArt) {
       this.phaseMeter = new PhaseMeter(this.meterArt);
-      const m = mod('PHASE', this.phaseMeter.el);
-      m.classList.add('rc-phase-mod');
-      m.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
-      bay.appendChild(m);
-      phaseHost.replaceChildren(bay);
+      // in the kit's meter slot, so it sits level with the REF modules' meters beside it
+      const slot = document.createElement('div');
+      slot.className = 'wbs-mod-meter rc-pod-vu';
+      slot.appendChild(this.phaseMeter.el);
+      phaseMod = mod('PHASE', slot);
+      phaseMod.classList.add('rc-phase-mod');
+      phaseMod.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
     }
     const boxes = [...(this.container?.querySelectorAll('.rc-pipeline-telemetry-row > .rc-telemetry-box:not(.wm-box)') ?? [])];
     const wm = this.container?.querySelector('#rcWatermarkBox') ?? null;
@@ -159,6 +160,13 @@ export class DataStreamView {
       };
       find();
     };
+    if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => {
+      bay.append(spacer(), phaseMod!);
+      // the meter slot as tall as a REF module's, so the two meters sit on one line
+      const ref = bay.querySelector<HTMLElement>('.rc-pod-out .wbs-mod-meter');
+      const slot = phaseMod!.querySelector<HTMLElement>('.wbs-mod-meter');
+      if (ref && slot) new ResizeObserver(() => { slot.style.height = `${ref.offsetHeight}px`; }).observe(ref);
+    });
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
     // Nielsen lives in the Logging rack (user, 2026-12-01)
     later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm)));

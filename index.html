@@ -136,8 +136,6 @@
 
       <!-- Receivers: the Network and MoIP flows the TAP listens to (router CH 9 / CH 10) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
-      <!-- Phase: the stereo phase correlation, its own tab (moved here from the data tab by DataStreamView) -->
-      <div class="meter-unit routing-unit" id="phaseStage" style="display: none;"></div>
       <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
       <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
 
@@ -200,11 +198,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewPhase" data-view="phase" role="menuitemradio" aria-checked="false" title="Phase (stereo phase correlation)">
-            <span class="footer-view-led"></span>
-            <span class="footer-view-name">phase</span>
-          </button>
-          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards)">
+          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards, and the phase meter)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ref tones</span>
           </button>
