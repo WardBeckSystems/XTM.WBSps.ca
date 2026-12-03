@@ -56,7 +56,6 @@
 }
 /* Every PTP clock has its own shade: its chip, table row, PTP − NTP plot and events all wear it */
 .tm-timing { --tm-shade-l: 66%; }
-body.theme-wbs-ca .tm-timing, body.theme-mccurdy .tm-timing, body.theme-mccurdy-light .tm-timing { --tm-shade-l: 34%; }
 .tm-shade { --tm-c: hsl(var(--tm-hue, 30) 72% var(--tm-shade-l)); }
 .tm-gm.tm-shade { border-color: var(--tm-c); }
 .tm-gm.tm-shade .tm-gm-name { color: var(--tm-c); }

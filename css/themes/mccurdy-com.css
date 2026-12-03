@@ -1,0 +1,800 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* McCurdyRadio.com: every rule of this theme, and only this theme (user, 2026-12-03: "touches can be made to one
+   and not the other"). Each selector carries .theme-mccurdy (or .theme-mccurdy-light on the clock); no other file
+   may name a theme class (tools/check-themes.mjs). Edit this theme here and nowhere else. */
+
+/* ═════ from css/skins/wbs-ca.css ═════ */
+/* In non-wbs-ca modes, hide wbs-ca elements */
+body.theme-mccurdy .wbs-ca-only {
+  display: none !important;
+}
+/* In McCurdy modes, hide both vintage WBS and modern WBS center consoles */
+body.theme-mccurdy .wbs-ca-only,
+body.theme-mccurdy .wbs-modern-only,
+body.theme-mccurdy .wbs-frame-green {
+  display: none !important;
+}
+
+/* ═════ from css/components/meter-stack.css ═════ */
+body.theme-mccurdy :is(.meter-unit.routing-unit, #settingsStage) {
+  border-top-color: #b5b1a6;
+}
+
+/* ═════ from css/components/routing-console.css ═════ */
+/* -----------------------------------------------------------------------------
+   2. Theme: McCurdy ATS-100 Light Studio (body.theme-mccurdy, body.theme-mccurdy-light)
+   ----------------------------------------------------------------------------- */
+body.theme-mccurdy .routing-console-rack {
+  background: #e5e1d5;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+/* McCurdy Dark Miniature Theme Meters (Warm Amber / Yellow Dial matching top meters!) */
+body.theme-mccurdy .routing-rack-header {
+  border-bottom-color: #b5b1a6;
+}
+body.theme-mccurdy .routing-wbs-badge {
+  background: #dedad0;
+  border-color: #1e3a5f;
+}
+body.theme-mccurdy .wbs-mark {
+  color: #1e3a5f;
+}
+body.theme-mccurdy .wbs-rack-code {
+  color: #4a4740;
+}
+body.theme-mccurdy .routing-header-title {
+  color: #232325;
+}
+body.theme-mccurdy .routing-header-sub {
+  color: #68655d;
+}
+body.theme-mccurdy .rc-badge {
+  background: #dedad0;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+body.theme-mccurdy .rc-buffer-card {
+  background: #dedad0;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .rc-buffer-header {
+  color: #232325;
+  border-bottom-color: #c5c0b4;
+}
+body.theme-mccurdy .rc-stat-box {
+  background: #f4f1ea;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .rc-stat-label {
+  color: #1e3a5f;
+}
+body.theme-mccurdy .rc-stat-val {
+  color: #232325;
+}
+body.theme-mccurdy .rc-stat-sub {
+  color: #68655d;
+}
+body.theme-mccurdy .rc-loudness-strip {
+  background: #f4f1ea;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .rc-loudness-metric {
+  color: #232325;
+}
+body.theme-mccurdy .rc-loudness-val {
+  color: #1e3a5f;
+}
+body.theme-mccurdy .rc-pod-panel,
+body.theme-mccurdy .rc-abb-panel {
+  background: #dedad0;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .rc-control-group-title {
+  color: #1e3a5f;
+}
+body.theme-mccurdy .rc-btn-sel {
+  background: #f4f1ea;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+body.theme-mccurdy .rc-btn-sel.active {
+  background: #1e3a5f;
+  border-color: #2a5280;
+  color: #fff;
+}
+/* McCurdy Light: ATS-100 Cream Parchment */
+body.theme-mccurdy .rc-studio-dial-face {
+  fill: #faf6ea;
+}
+body.theme-mccurdy .rc-studio-scale-arc,
+body.theme-mccurdy .rc-studio-ticks,
+body.theme-mccurdy .rc-studio-numeral,
+body.theme-mccurdy .rc-studio-brand-vu {
+  stroke: #1e3a5f;
+  fill: #1e3a5f;
+}
+body.theme-mccurdy .rc-gen-card {
+  background: #f4f1e8;
+  border-color: #c8c4b7;
+}
+body.theme-mccurdy .rc-gen-bar {
+  background: #ddd8cb;
+}
+body.theme-mccurdy .rc-gen-pk {
+  background: #1e293b;
+}
+body.theme-mccurdy .rc-pipeline-graph {
+  --pg-bg: #f4f1e8;
+  --pg-lane: #ece8dc;
+  --pg-lane-line: #c8c4b7;
+  --pg-node: #fbfaf6;
+  --pg-node-line: #c8c4b7;
+  --pg-text: #1e293b;
+  --pg-sub: #64748b;
+  --pg-edge: #b8b2a2;
+  --pg-flow: #1e3a5f;
+  --pg-clock: #b45309;
+}
+
+/* ═════ from WebRouter/src/web-router.css ═════ */
+body.theme-mccurdy .wr-rack {
+  background: #e5e1d5;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+body.theme-mccurdy .wr-rack-header {
+  border-bottom-color: #b5b1a6;
+}
+body.theme-mccurdy .wr-wbs-badge {
+  background: #dedad0;
+  border-color: #1e3a5f;
+}
+body.theme-mccurdy .wr-wbs-mark {
+  color: #1e3a5f;
+}
+body.theme-mccurdy .wr-rack-code {
+  color: #4a4740;
+}
+body.theme-mccurdy .wr-header-title {
+  color: #232325;
+}
+body.theme-mccurdy .wr-header-sub {
+  color: #68655d;
+}
+body.theme-mccurdy .wr-badge {
+  background: #dedad0;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+body.theme-mccurdy .wr-bay {
+  background: #dedad0;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .wr-bay-header {
+  color: #1e3a5f;
+  border-bottom-color: #c5c0b4;
+}
+body.theme-mccurdy .wr-bay-sub {
+  color: #68655d;
+}
+body.theme-mccurdy .wr-strip {
+  background: #f4f1ea;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .wr-strip.selected {
+  background: #ffffff;
+  border-color: #1e3a5f;
+  box-shadow: 0 0 8px rgba(30, 58, 95, 0.25);
+}
+body.theme-mccurdy .wr-strip-name {
+  color: #232325;
+}
+body.theme-mccurdy .wr-strip-sub {
+  color: #68655d;
+}
+body.theme-mccurdy .wr-strip-digits {
+  color: #4a4740;
+}
+body.theme-mccurdy .wr-btn-engage {
+  background: #e5e1d5;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+body.theme-mccurdy .wr-btn-engage:hover {
+  background: #dfdacd;
+}
+body.theme-mccurdy .wr-btn-engage.engaged {
+  background: #1e3a5f;
+  border-color: #2a5280;
+  color: #fff;
+  box-shadow: 0 0 8px rgba(30, 58, 95, 0.3);
+}
+body.theme-mccurdy .wr-btn-out-tool {
+  background: #e5e1d5;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+body.theme-mccurdy .wr-matrix-card {
+  background: #dedad0;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .wr-matrix-header {
+  color: #232325;
+  border-bottom-color: #c5c0b4;
+}
+body.theme-mccurdy .wr-matrix-table th {
+  background: #e5e1d5;
+  border-color: #b5b1a6;
+  color: #1e3a5f;
+}
+body.theme-mccurdy .wr-th-row {
+  background: #e5e1d5;
+  color: #232325;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .wr-matrix-btn {
+  background: #f4f1ea;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .wr-matrix-btn:hover {
+  background: #e5e1d5;
+  border-color: #1e3a5f;
+}
+body.theme-mccurdy .wr-matrix-btn.connected {
+  background: #1e3a5f;
+  border-color: #2a5280;
+}
+body.theme-mccurdy .wr-matrix-led {
+  background: #c5c0b4;
+}
+body.theme-mccurdy .wr-matrix-btn.connected .wr-matrix-led {
+  background: #facc15;
+  box-shadow: 0 0 6px #facc15;
+}
+body.theme-mccurdy .wr-meter-bezel {
+  fill: #d8d4c7;
+  stroke: #a39e90;
+  stroke-width: 1;
+}
+body.theme-mccurdy .wr-meter-face {
+  fill: #faf6ea;
+  stroke: #c8c3b5;
+  stroke-width: 0.8;
+}
+body.theme-mccurdy .wr-meter-ch-lbl {
+  fill: #1e3a5f;
+  font-weight: 800;
+  font-size: 7px;
+}
+body.theme-mccurdy .wr-meter-vu-lbl {
+  fill: #232325;
+  font-weight: 900;
+  font-size: 6px;
+}
+body.theme-mccurdy .wr-meter-arc-norm {
+  stroke: #232325;
+  stroke-width: 1.2;
+  fill: none;
+}
+body.theme-mccurdy .wr-meter-arc-over {
+  stroke: #dc2626;
+  stroke-width: 1.4;
+  fill: none;
+}
+body.theme-mccurdy .wr-meter-tick {
+  stroke: #232325;
+  stroke-width: 0.8;
+}
+body.theme-mccurdy .wr-meter-tick-red {
+  stroke: #dc2626;
+  stroke-width: 1.0;
+}
+body.theme-mccurdy .wr-meter-tick-lbl {
+  fill: #232325;
+  font-size: 5px;
+  font-weight: bold;
+}
+body.theme-mccurdy .wr-meter-tick-lbl-red {
+  fill: #dc2626;
+  font-size: 5.5px;
+  font-weight: 900;
+}
+body.theme-mccurdy .wr-meter-needle {
+  stroke: #1e293b;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+body.theme-mccurdy .wr-meter-hub {
+  fill: #1e3a5f;
+  stroke: #0f172a;
+  stroke-width: 0.6;
+}
+body.theme-mccurdy .wr-strip-info {
+  color: #475569;
+}
+body.theme-mccurdy .wr-meter-needle.wr-meter-needle-l {
+  stroke: #111111;
+}
+body.theme-mccurdy .wr-meter-needle.wr-meter-needle-r {
+  stroke: #dc2626;
+}
+body.theme-mccurdy .wr-level {
+  accent-color: #1e3a5f;
+}
+
+/* ═════ from css/components/sidebar.css ═════ */
+body.theme-mccurdy .xtm-sidebar-tab {
+  background: #f4f1ea;
+  border-color: #b5b1a6;
+  color: #b45309;
+}
+
+/* ═════ from css/skins/mccurdy.css ═════ */
+body.theme-mccurdy .mc-only {
+  display: inline;
+}
+body.theme-mccurdy .mc-com-only {
+  display: inline !important;
+}
+body.theme-mccurdy .mc-ca-only {
+  display: none !important;
+}
+body.theme-mccurdy .wbs-only {
+  display: none;
+}
+body.theme-mccurdy {
+  --bg-deep: #dedad0;
+  --bg-panel: #e5e1d5;
+  --border-subtle: #b5b1a6;
+  --ink-primary: #232325;
+  --ink-secondary: #4a4740;
+  --ink-muted: #68655d;
+}
+html:has(body.theme-mccurdy) {
+  background-color: #dedad0;
+}
+body.theme-mccurdy .xt-deg {
+  fill: #232325;
+}
+body.theme-mccurdy .xt-btn-lbl {
+  fill: #181b1e !important;
+}
+body.theme-mccurdy .aux-drawer {
+  background: #dedad0;
+  border-top-color: #b5b1a6;
+}
+body.theme-mccurdy .drawer-toggle {
+  background: linear-gradient(180deg, #e5e1d5 0%, #d2cec2 100%);
+  border-top-color: #b5b1a6;
+}
+body.theme-mccurdy .drawer-toggle:hover {
+  background: #e9e5da;
+  border-top-color: #3892d4;
+}
+body.theme-mccurdy .btn-settings-cog {
+  color: #232325;
+}
+body.theme-mccurdy .drawer-gear-label {
+  color: #68655d;
+}
+body.theme-mccurdy .wbs-bottom-logo {
+  color: #232325 !important;
+}
+body.theme-mccurdy .wbs-bottom-text {
+  color: #232325;
+}
+body.theme-mccurdy .drawer-grid {
+  background: #dedad0;
+}
+body.theme-mccurdy .drawer-card {
+  background: #e5e1d5;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .drawer-card h4,
+body.theme-mccurdy .drawer-row label,
+body.theme-mccurdy .drawer-row .drawer-label {
+  color: #232325;
+}
+body.theme-mccurdy .drawer-section-sub {
+  color: #68655d;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .ctrl-select {
+  background: #f4f1e8;
+  color: #232325;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .ctrl-hint {
+  color: #4a4740;
+}
+body.theme-mccurdy #xtm_btn_UP {
+  transform: translate(681.5px, 78px) scale(0.5);
+  display: inline !important;
+}
+body.theme-mccurdy #xtm_btn_DOWN {
+  transform: translate(801.5px, 78px) scale(0.5);
+  display: inline !important;
+}
+body.theme-mccurdy #xtm_btn_lbl_UP,
+body.theme-mccurdy #xtm_btn_lbl_DOWN,
+body.theme-mccurdy #xtm_btn_lbl_MODE,
+body.theme-mccurdy #xtm_btn_lbl_SOURCE {
+  display: none !important;
+}
+/* McCurdy: cream backgrounds for the POD-22 LED meter and the dBFS graph
+   (LED segments and traces themselves are unchanged). */
+body.theme-mccurdy .meter-stack {
+  background-color: #dedad0;
+}
+body.theme-mccurdy .p22-bg {
+  fill: #e5e1d5;
+}
+body.theme-mccurdy .p22-legend {
+  fill: #232325;
+}
+body.theme-mccurdy .meter-unit.dbfs-unit {
+  --dbfs-bg: #e5e1d5;
+  background: #e5e1d5;
+  border-top-color: #b5b1a6;
+}
+body.theme-mccurdy .scope-toolbar {
+  background: #dedad0;
+  border-color: #b5b1a6;
+  color: #232325;
+}
+body.theme-mccurdy .scope-toolbar-label,
+body.theme-mccurdy .scope-ctrl-item label {
+  color: #4a4740;
+}
+body.theme-mccurdy .scope-tab-btn {
+  background: #e9e5da;
+  color: #232325;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .scope-tab-btn.active {
+  background: #3892d4;
+  color: #fff;
+  border-color: #1b1c1e;
+}
+body.theme-mccurdy .scope-val-badge,
+body.theme-mccurdy .scope-meta-badge {
+  background: #e9e5da;
+  color: #232325;
+  border-color: #b5b1a6;
+}
+/* McCurdy: the INPUT jacks are the MODE/SOURCE buttons, so the square ones are hidden */
+body.theme-mccurdy #xtm_btn_MODE,
+body.theme-mccurdy #xtm_btn_SOURCE {
+  display: none !important;
+}
+
+/* ═════ from css/components/wbs-modules.css ═════ */
+body.theme-mccurdy .wbs-radar {
+  box-shadow: inset 0 0 22px 6px rgba(0, 0, 0, 0.9), inset 0 0 0 2px #000, 0 0 0 4px #6d6a5e, 0 0 0 6px #2a2b2a, 0 0 0 8px #b9b5a5, 0 3px 0 8px rgba(255, 255, 255, 0.5);
+}
+/* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
+   black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
+html:root body.theme-mccurdy #dataStage .routing-console-rack.routing-console-rack {
+  --m460-panel: var(--wbs-plate);
+  --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate));
+}
+
+/* ═════ from css/components/footer-bar.css ═════ */
+body.theme-mccurdy .footer-logo-badge,
+body.theme-mccurdy .footer-style-btn svg {
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 55%, rgba(255, 255, 255, 0.06) 75%, transparent 100%);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18));
+}
+body.theme-mccurdy .wbs-ca-text,
+body.theme-mccurdy .wbs-com-text,
+body.theme-mccurdy .mc-ca-text,
+body.theme-mccurdy .mc-com-text,
+body.theme-mccurdy .mxl-text,
+body.theme-mccurdy .wbsps-text,
+body.theme-mccurdy .build-stamp {
+  color: #1e293b !important;
+  text-shadow: none !important;
+  text-decoration: none;
+}
+body.theme-mccurdy .footer-style-btn:hover .mc-ca-text,
+body.theme-mccurdy .footer-style-btn:hover .mc-com-text,
+body.theme-mccurdy .footer-style-btn:hover .mxl-text,
+body.theme-mccurdy .footer-style-btn:hover .wbs-ca-text,
+body.theme-mccurdy .footer-style-btn:hover .wbs-com-text,
+body.theme-mccurdy .footer-style-btn:hover .wbsps-text {
+  color: #000000 !important;
+  text-decoration: none;
+}
+body.theme-mccurdy .wbsps-btn {
+  color: #334155;
+}
+body.theme-mccurdy .wbsps-btn:hover {
+  color: #0f172a;
+}
+body.theme-mccurdy .footer-view-btn {
+  color: #475569;
+}
+body.theme-mccurdy .footer-view-btn.active {
+  background: #111417;
+  border-color: #ff7700;
+  color: #ff7700;
+  box-shadow: 0 0 8px rgba(255, 119, 0, 0.4);
+}
+
+/* ═════ from css/skins/mccurdy-footer.css ═════ */
+body.theme-mccurdy .drawer-toggle:hover {
+  background: linear-gradient(180deg, #e5e1d5 0%, #d2cec2 100%);
+  border-top-color: #b5b1a6;
+}
+body.theme-mccurdy .mc-toggle-text {
+  color: #232325;
+}
+
+/* ═════ from css/skins/mccurdy-vu-face.css ═════ */
+/* McCurdy default (parchment) VU face: plain cream ATS-100 dial, no amber incandescent glow */
+body.theme-mccurdy .xt-face.xt-lamp-parchment {
+  fill: url(#mc_vuface);
+}
+body.theme-mccurdy .xt-bloom.xt-lamp-parchment {
+  display: none;
+}
+
+/* ═════ from css/components/clock-popup.css ═════ */
+/* Light / McCurdy theme container adjustments for pills */
+body.theme-mccurdy .clock-theme-pills,
+.clock-modal-overlay.theme-mccurdy-light .clock-theme-pills {
+  background: rgba(222, 218, 208, 0.7);
+  border-color: rgba(0, 0, 0, 0.18);
+}
+body.theme-mccurdy .clock-pill-btn,
+.clock-modal-overlay.theme-mccurdy-light .clock-pill-btn {
+  background: #ece8dc;
+  border-color: #c8bfab;
+  color: #334e68;
+}
+body.theme-mccurdy .clock-pill-btn:hover,
+.clock-modal-overlay.theme-mccurdy-light .clock-pill-btn:hover {
+  background: #fdfbf5;
+  color: #102a43;
+  border-color: #b91c1c;
+}
+body.theme-mccurdy .clock-brand-mc-new,
+.clock-modal-overlay.theme-mccurdy-light .clock-brand-mc-new,
+.clock-svg-root.theme-mccurdy-light .clock-brand-mc-new {
+  display: inline;
+}
+body.theme-mccurdy .clock-nrc-leaf-path,
+.clock-modal-overlay.theme-mccurdy-light .clock-nrc-leaf-path,
+.clock-svg-root.theme-mccurdy-light .clock-nrc-leaf-path {
+  fill: #b91c1c !important;
+}
+/* 4. McCurdy ATS (theme-mccurdy / theme-mccurdy-light): same blue dial, new wordmark */
+body.theme-mccurdy .clock-dial-plate,
+.clock-modal-overlay.theme-mccurdy-light .clock-dial-plate,
+.clock-svg-root.theme-mccurdy-light .clock-dial-plate {
+  fill: url(#clockDialMcCurdyBlue) !important;
+}
+body.theme-mccurdy .clock-baseline-arc,
+.clock-modal-overlay.theme-mccurdy-light .clock-baseline-arc,
+.clock-svg-root.theme-mccurdy-light .clock-baseline-arc {
+  stroke: #f0f4f8 !important;
+}
+body.theme-mccurdy .clock-tick-std,
+.clock-modal-overlay.theme-mccurdy-light .clock-tick-std,
+.clock-svg-root.theme-mccurdy-light .clock-tick-std {
+  stroke: #f0f4f8 !important;
+}
+body.theme-mccurdy .clock-num-std,
+.clock-modal-overlay.theme-mccurdy-light .clock-num-std,
+.clock-svg-root.theme-mccurdy-light .clock-num-std {
+  fill: #f0f4f8 !important;
+}
+body.theme-mccurdy .clock-num-warn,
+.clock-modal-overlay.theme-mccurdy-light .clock-num-warn,
+.clock-svg-root.theme-mccurdy-light .clock-num-warn {
+  fill: #facc15 !important;
+}
+body.theme-mccurdy .clock-num-24,
+.clock-modal-overlay.theme-mccurdy-light .clock-num-24,
+.clock-svg-root.theme-mccurdy-light .clock-num-24 {
+  fill: #9fb3c8 !important;
+}
+body.theme-mccurdy .clock-nrc-lbl,
+.clock-modal-overlay.theme-mccurdy-light .clock-nrc-lbl,
+.clock-svg-root.theme-mccurdy-light .clock-nrc-lbl {
+  fill: #d9e2ec !important;
+}
+body.theme-mccurdy .clock-nrc-sub,
+.clock-modal-overlay.theme-mccurdy-light .clock-nrc-sub,
+.clock-svg-root.theme-mccurdy-light .clock-nrc-sub {
+  fill: #9fb3c8 !important;
+}
+body.theme-mccurdy .clock-nrc-srv,
+.clock-modal-overlay.theme-mccurdy-light .clock-nrc-srv,
+.clock-svg-root.theme-mccurdy-light .clock-nrc-srv {
+  fill: #d9e2ec !important;
+}
+body.theme-mccurdy .timeline-now-time-btn {
+  background: rgba(220, 216, 204, 0.8);
+  border-color: rgba(16, 42, 67, 0.3);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+body.theme-mccurdy .timeline-now-val {
+  color: #102a43;
+  text-shadow: none;
+}
+body.theme-mccurdy .timeline-now-time-btn:hover {
+  border-color: #102a43;
+  background: rgba(220, 216, 204, 0.95);
+}
+body.theme-mccurdy .timeline-now-time-btn:hover .timeline-now-val {
+  color: #0b1b2b;
+}
+
+/* ═════ from css/components/ntp-receipt.css ═════ */
+body.theme-mccurdy .ntp-receipt-card {
+  background: rgba(253, 251, 245, 0.98);
+  border: 1px solid rgba(185, 28, 28, 0.6);
+  box-shadow: 0 16px 36px rgba(40, 20, 10, 0.25);
+  color: #1e293b;
+}
+body.theme-mccurdy .ntp-card-header {
+  border-bottom-color: rgba(185, 28, 28, 0.2);
+}
+body.theme-mccurdy .ntp-card-id {
+  color: #64748b;
+}
+body.theme-mccurdy .ntp-srv {
+  color: #b91c1c;
+}
+body.theme-mccurdy .ntp-receipt-divider {
+  background: rgba(0, 0, 0, 0.08);
+}
+body.theme-mccurdy .ntp-stat-box {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+body.theme-mccurdy .ntp-ledger-section {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* ═════ from css/skins/data-themes.css ═════ */
+/* =================================================================
+   McCurdy (light) — cream paper, navy + burgundy ink
+   ================================================================= */
+body.theme-mccurdy .routing-console-rack {
+  --eye-grid: #c8c4b7;
+  --eye-spoke: #d6d2c6;
+  --eye-zero: #b91c1c;
+  --eye-label: #4a4740;
+  --eye-ch1: rgba(30, 58, 95, 0.9);
+  --eye-ch2: rgba(185, 28, 28, 0.85);
+  --eye-write: #b91c1c;
+  --eye-tip: #7f1d1d;
+  --eye-meter: #3892d4;
+  --eye-glow: 0;
+  --tone-cyan: #1e3a5f;
+  --tone-meter: #1e3a5f;
+  --tone-ok: #166534;
+  --tone-accent: #b91c1c;
+}
+body.theme-mccurdy .rc-top-monitoring-deck,
+body.theme-mccurdy .rc-telemetry-box,
+body.theme-mccurdy .rc-linear-unwrap,
+body.theme-mccurdy .rc-phase-track {
+  background: #ece8dc;
+  border-color: #b5b1a6;
+  box-shadow: none;
+}
+body.theme-mccurdy .rc-eye-canvas-container,
+body.theme-mccurdy .rc-eye-hud-card,
+body.theme-mccurdy .rc-telemetry-pill {
+  background: #f8f6ef;
+  border-color: #b5b1a6;
+  box-shadow: inset 0 0 12px rgba(120, 110, 90, 0.12);
+}
+body.theme-mccurdy .rc-deck-header {
+  color: #1e3a5f;
+  border-bottom-color: #c8c4b7;
+}
+body.theme-mccurdy .rc-eye-hud-val {
+  color: #232325;
+}
+body.theme-mccurdy .rc-deck-sub,
+body.theme-mccurdy .rc-eye-hud-label,
+body.theme-mccurdy .rc-telemetry-box-title,
+body.theme-mccurdy .rc-telemetry-item span,
+body.theme-mccurdy .rc-phase-marker-scale {
+  color: #6b675d;
+  border-bottom-color: #c8c4b7;
+}
+body.theme-mccurdy .rc-eye-hud-sub,
+body.theme-mccurdy .rc-telemetry-item,
+body.theme-mccurdy .rc-phase-lbl,
+body.theme-mccurdy .rc-gen-name {
+  color: #4a4740;
+}
+body.theme-mccurdy .routing-console-rack {
+  --eye-face-hi: #f3e4b3;
+  /* McCurdy ATS cream face */;
+  --eye-face-mid: #eedba1;
+  --eye-face-lo: #d5bd7b;
+  --eye-face-light-y: 0.4;
+  --eye-bezel: #2d2924;
+  --eye-grid: rgba(30, 58, 95, 0.5);
+  --eye-spoke: rgba(30, 58, 95, 0.25);
+  --eye-zero: #b91c1c;
+  --eye-label: #1e3a5f;
+  --eye-ch1: rgba(30, 58, 95, 0.85);
+  --eye-ch2: rgba(185, 28, 28, 0.8);
+  --eye-write: #1e293b;
+  --eye-tip: #1e293b;
+  --eye-meter: #b91c1c;
+  --eye-glow: 0;
+}
+body.theme-mccurdy {
+  /* McCurdyRadio.com: ATS cream paper, navy + burgundy ink */;
+  --wbs-rail-hi: #ece8dc;
+  --wbs-rail-mid: #d3cebf;
+  --wbs-rail-lo: #9e998b;
+  --wbs-rail-line: #7d786b;
+  --wbs-bay-bg: #b9b4a6;
+  /* Mac-Tac maple: a synthetic vinyl maple, grain up and down (user, 2026-12-01), drawn by SVG noise */;
+  --wbs-maple: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22900%22 viewBox=%220 0 360 900%22 preserveAspectRatio=%22none%22%3E%3Cfilter id=%22g%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.045 0.003%22 numOctaves=%223%22 seed=%2211%22 result=%22n%22/%3E%3CfeColorMatrix in=%22n%22 type=%22matrix%22 values=%220 0 0 0 0.62 0 0 0 0 0.43 0 0 0 0 0.24 -2.4 0 0 0 1.3%22/%3E%3C/filter%3E%3Cfilter id=%22l%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence type=%22turbulence%22 baseFrequency=%220.16 0.0025%22 numOctaves=%222%22 seed=%223%22 result=%22n%22/%3E%3CfeColorMatrix in=%22n%22 type=%22matrix%22 values=%220 0 0 0 0.55 0 0 0 0 0.36 0 0 0 0 0.18 -5 0 0 0 1.05%22/%3E%3C/filter%3E%3Cfilter id=%22f%22 x=%220%22 y=%220%22 width=%22100%25%22 height=%22100%25%22%3E%3CfeTurbulence type=%22turbulence%22 baseFrequency=%220.02 0.045%22 numOctaves=%222%22 seed=%224%22 result=%22n%22/%3E%3CfeColorMatrix in=%22n%22 type=%22matrix%22 values=%220 0 0 0 1 0 0 0 0 0.97 0 0 0 0 0.9 1.6 0 0 0 -0.62%22/%3E%3C/filter%3E%3Crect width=%22360%22 height=%22900%22 fill=%22%23efdcbc%22/%3E%3Crect width=%22360%22 height=%22900%22 filter=%22url(%23g)%22 opacity=%220.5%22/%3E%3Crect width=%22360%22 height=%22900%22 filter=%22url(%23l)%22 opacity=%220.45%22/%3E%3Crect width=%22360%22 height=%22900%22 filter=%22url(%23f)%22 opacity=%220.3%22/%3E%3C/svg%3E");
+  --wbs-plate: var(--wbs-maple) center top / 360px 900px repeat, #efdcbc;
+  --wbs-plate-v: var(--wbs-maple);
+  --wbs-ink: #1e3a5f;
+  --wbs-legend: #9f1d1d;
+  --wbs-edge: #b5b1a6;
+  --wbs-strip: #fbf8ef;
+  --wbs-strip-ink: #1e3a5f;
+  --wbs-strip-sub: #4a5a70;
+  --wbs-strip-edge: #b5b1a6;
+  --wbs-strip-rule: #ddd6c4;
+}
+
+/* ═════ from css/components/input-picker.css ═════ */
+body.theme-mccurdy .xtm-input-picker {
+  --ip-bg: #f8f6ef;
+  --ip-line: #e3dfd3;
+  --ip-ink: #1e3a5f;
+  --ip-sub: #4a4740;
+  --ip-on: #b91c1c;
+  border-color: #b5b1a6;
+}
+body.theme-mccurdy .rc-tone-cal-row {
+  color: #4a4740;
+}
+body.theme-mccurdy .rc-tone-cal-row .ctrl-select {
+  background: #f8f6ef;
+  color: #1e3a5f;
+  border: 1px solid #b5b1a6;
+}
+
+/* ═════ from css/components/monitor-knob.css ═════ */
+/* McCurdy .com (cream paper): black knob, red index like the RANGE LEDs, right of the INPUT box */
+body.theme-mccurdy .xtm-monitor-knob {
+  transform: translate(1808px, 330px) scale(0.95);
+  --mk-ink: #181b1e;
+  --mk-track: #b8b2a2;
+  --mk-arc: #dc2626;
+  --mk-skirt-hi: #3a3c40;
+  --mk-skirt-lo: #0d0e10;
+  --mk-body-hi: #33363b;
+  --mk-body-lo: #0f1012;
+  --mk-cap-hi: #45484e;
+  --mk-cap-lo: #111214;
+  --mk-edge: #0b0c0d;
+  --mk-pointer: #f4f1e8;
+  --mk-glint: rgba(255, 255, 255, 0.25);
+  --mk-focus: #dc2626;
+}
+body.theme-mccurdy .xtm-monitor-knob.xtm-hp-knob {
+  transform: translate(1392px, 330px) scale(0.95);
+}
+
+/* ═════ from css/components/timing.css ═════ */
+body.theme-mccurdy .tm-timing {
+  --tm-shade-l: 34%;
+}

@@ -25,14 +25,6 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-body.theme-mccurdy .ntp-receipt-card,
-body.theme-mccurdy-light .ntp-receipt-card {
-  background: rgba(253, 251, 245, 0.98);
-  border: 1px solid rgba(185, 28, 28, 0.6);
-  box-shadow: 0 16px 36px rgba(40, 20, 10, 0.25);
-  color: #1e293b;
-}
-
 .ntp-card-header {
   display: flex;
   justify-content: space-between;
@@ -40,11 +32,6 @@ body.theme-mccurdy-light .ntp-receipt-card {
   margin-bottom: 8px;
   border-bottom: 1px solid rgba(56, 189, 248, 0.25);
   padding-bottom: 6px;
-}
-
-body.theme-mccurdy .ntp-card-header,
-body.theme-mccurdy-light .ntp-card-header {
-  border-bottom-color: rgba(185, 28, 28, 0.2);
 }
 
 .ntp-card-badge {
@@ -58,11 +45,6 @@ body.theme-mccurdy-light .ntp-card-header {
   font-family: ui-monospace, "SF Mono", monospace;
   font-size: 10px;
   color: #94a3b8;
-}
-
-body.theme-mccurdy .ntp-card-id,
-body.theme-mccurdy-light .ntp-card-id {
-  color: #64748b;
 }
 
 .ntp-card-actions {
@@ -118,11 +100,6 @@ body.theme-mccurdy-light .ntp-card-id {
   font-weight: 700;
 }
 
-body.theme-mccurdy .ntp-srv,
-body.theme-mccurdy-light .ntp-srv {
-  color: #b91c1c;
-}
-
 .ntp-stratum {
   font-size: 9px;
   padding: 1px 4px;
@@ -156,11 +133,6 @@ body.theme-mccurdy-light .ntp-srv {
   margin: 6px 0;
 }
 
-body.theme-mccurdy .ntp-receipt-divider,
-body.theme-mccurdy-light .ntp-receipt-divider {
-  background: rgba(0, 0, 0, 0.08);
-}
-
 .ntp-grid-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -173,12 +145,6 @@ body.theme-mccurdy-light .ntp-receipt-divider {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   padding: 4px 6px;
-}
-
-body.theme-mccurdy .ntp-stat-box,
-body.theme-mccurdy-light .ntp-stat-box {
-  background: rgba(0, 0, 0, 0.03);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .ntp-stat-lbl {
@@ -212,11 +178,6 @@ body.theme-mccurdy-light .ntp-stat-box {
   border-radius: 4px;
   padding: 5px 7px;
   margin: 4px 0;
-}
-
-body.theme-mccurdy .ntp-ledger-section,
-body.theme-mccurdy-light .ntp-ledger-section {
-  background: rgba(0, 0, 0, 0.03);
 }
 
 .ntp-ledger-title {

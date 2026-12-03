@@ -126,7 +126,6 @@
     0 0 0 8px #555b62,
     0 3px 0 8px rgba(255, 255, 255, 0.18);
 }
-body:is(.theme-wbs-ca, .theme-mccurdy, .theme-mccurdy-light) .wbs-radar { box-shadow: inset 0 0 22px 6px rgba(0, 0, 0, 0.9), inset 0 0 0 2px #000, 0 0 0 4px #6d6a5e, 0 0 0 6px #2a2b2a, 0 0 0 8px #b9b5a5, 0 3px 0 8px rgba(255, 255, 255, 0.5); }
 .wbs-mod .wbs-radar { margin: 10px auto; width: calc(90% - 16px) !important; }
 
 /* A group of choices (M457 / M451): ONE scribble strip — one white card, one border — its choices a line
@@ -267,18 +266,6 @@ body:is(.theme-wbs-ca, .theme-mccurdy, .theme-mccurdy-light) .wbs-radar { box-sh
     var(--wbs-fill-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)) right top / 4px 100% no-repeat,
     var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%));
 }
-/* Ward-Beck.com (the default look, no theme class): no aluminium trim on the module edges; a black
-   void separates the modules instead (user, 2026-12-01). */
-body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) {
-  --wbs-fill-trim: linear-gradient(90deg, #000 0 100%);
-}
-body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) :is(.wbs-mod, .wbs-spacer, .dv-m498, .wr-grid > * > tr > *) {
-  --wbs-trim: linear-gradient(90deg, #000 0 100%);
-  --m498-trim: linear-gradient(90deg, #000 0 100%);
-}
-body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme-mccurdy-dark):not(.theme-mxl) :is(#routerStage, #hardwareStage) .wr-grid > * > tr > * {
-  --m498-trim: linear-gradient(90deg, #000 0 100%);
-}
 
 /* ───── The Rack's module ratio (user, 2026-12-03) ─────
    Every module is a 3U panel, 1.6 wide by 3 × 1.75 = 5.25 tall: drawn at 175 × 574.2 px and zoomed by
@@ -349,20 +336,6 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
 /* blanks stay at the ends, whatever order a bay gives its modules */
 .rack-blank-l { order: -100 !important; }
 .rack-blank-r { order: 100 !important; }
-
-/* Ward-Beck.ca only (user, 2026-12-03: "grey looks good, bit darker, and it should be the module colour
-   for each rack in the ward-beck.ca, except the loudness, it is not in a rack ... just on one"): every
-   rack tab's modules, blanks and the panel behind them are the data tab's M460 grey, a shade darker.
-   The other themes keep their own module colours. */
-body.theme-wbs-ca {
-  --rack-grey: linear-gradient(90deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
-  --rack-grey-v: linear-gradient(180deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
-}
-html:root body.theme-wbs-ca .routing-console-rack.routing-console-rack { --m460-panel: var(--rack-grey); --m460-panel-v: var(--rack-grey-v); }
-body.theme-wbs-ca .meter-unit.routing-unit { --wbs-plate: var(--rack-grey); --wbs-plate-v: var(--rack-grey); --wbs-ink: #e6eaee; --wbs-edge: #0c0e10; }
-/* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
-   black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
-html:root body:not(.theme-wbs-ca) #dataStage .routing-console-rack.routing-console-rack { --m460-panel: var(--wbs-plate); --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate)); }
 /* The data tab's lanes (SVG) show the module colour behind them, one module (175 px) per tile, so
    they match the theme like the eye module does. */
 #dataStage .pg-svg { background: var(--m460-panel); background-size: 175px 100%; }

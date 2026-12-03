@@ -1,0 +1,15 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* McCurdy panel parts (the .mc-only pieces, the front-panel buttons, the input jacks), shared by both
+   McCurdy themes. Their colours per theme are in css/themes/mccurdy-ca.css and mccurdy-com.css. */
+.mc-only { display: none; }
+.mc-com-only { display: none; }
+.mc-ca-only { display: none; }
+
+/* McCurdy: move the real front-panel buttons into the ATS-100 layout.
+   SVG user units; translate(tx,ty) scale(s) maps x -> tx + s*x. */
+#visualizerStage .xtm-btn { transform-box: view-box; transform-origin: 0 0; }
+.mc-jack circle { transition: stroke 0.1s ease; }
+.mc-jack:hover circle { stroke: #f4f6f8; }
+.mc-jack:active circle { stroke: #ff2d1f; stroke-width: 3; }
+/* The patched input jack (McCurdy .com, four jacks): red ring like the pressed state */
+.mc-jack.mc-jack-active circle { stroke: #ff2d1f; stroke-width: 3; }

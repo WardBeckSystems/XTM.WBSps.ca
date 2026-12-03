@@ -48,18 +48,6 @@
 }
 .xtm-input-pick-group:first-child { padding-top: 4px; }
 
-body.theme-wbs-ca .xtm-input-picker {
-  --ip-bg: #edeae0; --ip-line: #c9c6b7; --ip-ink: #2a2b2a; --ip-sub: #454c59; --ip-on: #c2410c;
-  border-color: #8c897b;
-}
-body.theme-mccurdy .xtm-input-picker, body.theme-mccurdy-light .xtm-input-picker {
-  --ip-bg: #f8f6ef; --ip-line: #e3dfd3; --ip-ink: #1e3a5f; --ip-sub: #4a4740; --ip-on: #b91c1c;
-  border-color: #b5b1a6;
-}
-body.theme-mccurdy-dark .xtm-input-picker {
-  --ip-bg: #132536; --ip-line: #2f475b; --ip-ink: #e2e8f0; --ip-sub: #9fb3c8; --ip-on: #f59e0b;
-}
-
 /* XTM-4 1 kHz reference tone level, at the top of the generators tab (moved from Settings) */
 .rc-tone-cal-row {
   display: flex;
@@ -72,9 +60,3 @@ body.theme-mccurdy-dark .xtm-input-picker {
   color: var(--ink-secondary, #94a3b8);
 }
 .rc-tone-cal-row .ctrl-select { width: auto; max-width: 100%; text-transform: none; letter-spacing: 0; }
-body.theme-wbs-ca .rc-tone-cal-row { color: #454c59; }
-body.theme-mccurdy .rc-tone-cal-row, body.theme-mccurdy-light .rc-tone-cal-row { color: #4a4740; }
-body.theme-mccurdy-dark .rc-tone-cal-row { color: #9fb3c8; }
-body.theme-wbs-ca .rc-tone-cal-row .ctrl-select { background: #edeae0; color: #2a2b2a; border: 1px solid #9e9a89; }
-body.theme-mccurdy .rc-tone-cal-row .ctrl-select, body.theme-mccurdy-light .rc-tone-cal-row .ctrl-select { background: #f8f6ef; color: #1e3a5f; border: 1px solid #b5b1a6; }
-body.theme-mccurdy-dark .rc-tone-cal-row .ctrl-select { background: #0e1a26; color: #e2e8f0; border: 1px solid #2f475b; }

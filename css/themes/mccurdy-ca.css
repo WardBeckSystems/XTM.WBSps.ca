@@ -1,0 +1,807 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* McCurdyRadio.ca: every rule of this theme, and only this theme (user, 2026-12-03: "touches can be made to one
+   and not the other"). Each selector carries .theme-mccurdy-dark; no other file
+   may name a theme class (tools/check-themes.mjs). Edit this theme here and nowhere else. */
+
+/* ═════ from css/skins/wbs-ca.css ═════ */
+/* In non-wbs-ca modes, hide wbs-ca elements */
+body.theme-mccurdy-dark .wbs-ca-only {
+  display: none !important;
+}
+/* In McCurdy modes, hide both vintage WBS and modern WBS center consoles */
+body.theme-mccurdy-dark .wbs-ca-only,
+body.theme-mccurdy-dark .wbs-modern-only,
+body.theme-mccurdy-dark .wbs-frame-green {
+  display: none !important;
+}
+
+/* ═════ from css/components/meter-stack.css ═════ */
+body.theme-mccurdy-dark :is(.meter-unit.routing-unit, #settingsStage) {
+  border-top-color: #384e61;
+}
+
+/* ═════ from css/components/routing-console.css ═════ */
+/* -----------------------------------------------------------------------------
+   1. Theme: McCurdy Dark Studio Broadcast (body.theme-mccurdy-dark)
+   ----------------------------------------------------------------------------- */
+body.theme-mccurdy-dark .routing-console-rack {
+  background: #16222c;
+  border-color: #3d566c;
+  color: #f8fafc;
+}
+/* =============================================================================
+   DATA STREAM THEME COLOURS & MINIATURE THEME VU METERS
+   ============================================================================= */
+body.theme-mccurdy-dark .routing-rack-header {
+  border-bottom-color: #2b3e4f;
+}
+body.theme-mccurdy-dark .routing-wbs-badge {
+  background: #203344;
+  border-color: #3892d4;
+}
+body.theme-mccurdy-dark .wbs-mark {
+  color: #3892d4;
+}
+body.theme-mccurdy-dark .wbs-rack-code {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .routing-header-title {
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .routing-header-sub {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .rc-badge {
+  background: #1c2b38;
+  border-color: #2f475b;
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .rc-badge-active {
+  border-color: #3892d4;
+  color: #3892d4;
+}
+body.theme-mccurdy-dark .rc-badge-cyan {
+  border-color: #7dd3fc;
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .rc-buffer-card {
+  background: #121c25;
+  border-color: #25394a;
+}
+body.theme-mccurdy-dark .rc-buffer-header {
+  color: #cbd5e1;
+  border-bottom-color: #223444;
+}
+body.theme-mccurdy-dark .rc-telemetry-pill {
+  background: #1c2b38;
+  border-color: #2f475b;
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .rc-xmxl-bar {
+  background: #182633;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .rc-xmxl-pill {
+  background: #203344;
+  border-color: #2f475b;
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .rc-xmxl-pill.active {
+  background: #233b50;
+  border-color: #3892d4;
+  color: #fff;
+}
+body.theme-mccurdy-dark .rc-ring-widget {
+  background: #182633;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .rc-ring-title {
+  color: #7dd3fc;
+  border-bottom-color: #223444;
+}
+body.theme-mccurdy-dark .rc-stat-box {
+  background: #182633;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .rc-stat-label {
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .rc-stat-val {
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .rc-stat-sub {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .rc-linear-unwrap {
+  background: #182633;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .rc-slice-past {
+  background: #233b50;
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .rc-slice-headroom {
+  background: #121c25;
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .rc-slice-active {
+  background: #3892d4;
+  color: #0b151e;
+}
+body.theme-mccurdy-dark .rc-loudness-strip {
+  background: #182633;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .rc-loudness-metric {
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .rc-loudness-val {
+  color: #3892d4;
+}
+body.theme-mccurdy-dark .rc-pod-panel,
+body.theme-mccurdy-dark .rc-abb-panel {
+  background: #121c25;
+  border-color: #25394a;
+}
+body.theme-mccurdy-dark .rc-panel-title {
+  border-bottom-color: #223444;
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .rc-power-btn {
+  background: #203344;
+  border-color: #2f475b;
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .rc-power-btn.active {
+  background: #3892d4;
+  border-color: #7dd3fc;
+  color: #0b151e;
+}
+body.theme-mccurdy-dark .rc-control-group-title {
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .rc-btn-sel {
+  background: #182633;
+  border-color: #2a3f52;
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .rc-btn-sel:hover {
+  background: #233748;
+  color: #fff;
+}
+body.theme-mccurdy-dark .rc-btn-sel.active {
+  background: #284055;
+  border-color: #3892d4;
+  color: #fff;
+}
+/* McCurdy Dark: Warm Amber Dials */
+body.theme-mccurdy-dark .rc-studio-dial-face {
+  fill: #eed584;
+}
+/* =============================================================================
+   THEME STYLING OVERRIDES FOR STUDIO VU DIALS
+   ============================================================================= */
+body.theme-mccurdy-dark .rc-studio-scale-arc,
+body.theme-mccurdy-dark .rc-studio-ticks,
+body.theme-mccurdy-dark .rc-studio-numeral,
+body.theme-mccurdy-dark .rc-studio-brand-vu {
+  stroke: #1a2228;
+  fill: #1a2228;
+}
+
+/* ═════ from WebRouter/src/web-router.css ═════ */
+body.theme-mccurdy-dark .wr-rack {
+  background: #16222c;
+  border-color: #3d566c;
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .wr-rack-header {
+  border-bottom-color: #2b3e4f;
+}
+body.theme-mccurdy-dark .wr-wbs-badge {
+  background: #203344;
+  border-color: #3892d4;
+}
+body.theme-mccurdy-dark .wr-wbs-mark {
+  color: #3892d4;
+}
+body.theme-mccurdy-dark .wr-rack-code {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .wr-header-title {
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .wr-header-sub {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .wr-badge {
+  background: #1c2b38;
+  border-color: #2f475b;
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .wr-badge-active {
+  border-color: #3892d4;
+  color: #3892d4;
+}
+body.theme-mccurdy-dark .wr-badge-cyan {
+  border-color: #7dd3fc;
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .wr-bay {
+  background: #121c25;
+  border-color: #25394a;
+}
+body.theme-mccurdy-dark .wr-bay-header {
+  color: #7dd3fc;
+  border-bottom-color: #223444;
+}
+body.theme-mccurdy-dark .wr-bay-sub {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .wr-strip {
+  background: #182633;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .wr-strip.selected {
+  background: #203445;
+  border-color: #3892d4;
+  box-shadow: 0 0 10px rgba(56, 146, 212, 0.35);
+}
+body.theme-mccurdy-dark .wr-strip-tag {
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .wr-strip-pill.wr-pill-sys {
+  background: #233b50;
+  border-color: #3892d4;
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .wr-strip-name {
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .wr-strip-sub {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .wr-strip-digits {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .wr-btn-engage {
+  background: #203344;
+  border-color: #2f475b;
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .wr-btn-engage:hover {
+  background: #284055;
+  color: #fff;
+}
+body.theme-mccurdy-dark .wr-btn-engage.engaged {
+  background: #3892d4;
+  border-color: #7dd3fc;
+  color: #0b151e;
+  box-shadow: 0 0 8px rgba(56, 146, 212, 0.4);
+}
+body.theme-mccurdy-dark .wr-btn-out-tool {
+  background: #203344;
+  border-color: #2f475b;
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .wr-btn-out-tool:hover {
+  background: #284055;
+  color: #fff;
+}
+body.theme-mccurdy-dark .wr-btn-mute.active {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #fff;
+}
+body.theme-mccurdy-dark .wr-btn-dim.active {
+  background: #f59e0b;
+  border-color: #fbbf24;
+  color: #000;
+}
+body.theme-mccurdy-dark .wr-matrix-card {
+  background: #121c25;
+  border-color: #25394a;
+}
+body.theme-mccurdy-dark .wr-matrix-header {
+  color: #cbd5e1;
+  border-bottom-color: #223444;
+}
+body.theme-mccurdy-dark .wr-matrix-table th {
+  background: #182633;
+  border-color: #2a3f52;
+  color: #7dd3fc;
+}
+body.theme-mccurdy-dark .wr-th-row {
+  background: #182633;
+  color: #cbd5e1;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .wr-td-crosspoint {
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .wr-matrix-btn {
+  background: #182633;
+  border-color: #2a3f52;
+}
+body.theme-mccurdy-dark .wr-matrix-btn:hover {
+  background: #233748;
+  border-color: #3892d4;
+}
+body.theme-mccurdy-dark .wr-matrix-btn.connected {
+  background: #3892d4;
+  border-color: #7dd3fc;
+}
+body.theme-mccurdy-dark .wr-matrix-led {
+  background: #2a3f52;
+}
+body.theme-mccurdy-dark .wr-matrix-btn.connected .wr-matrix-led {
+  background: #facc15;
+  box-shadow: 0 0 6px #facc15;
+}
+body.theme-mccurdy-dark .wr-meter-bezel {
+  fill: #15222d;
+  stroke: #2d4559;
+  stroke-width: 1;
+}
+body.theme-mccurdy-dark .wr-meter-face {
+  fill: #eed584;
+  stroke: #c8b060;
+  stroke-width: 0.8;
+}
+body.theme-mccurdy-dark .wr-meter-ch-lbl {
+  fill: #1a2228;
+  font-weight: 800;
+  font-size: 7px;
+}
+body.theme-mccurdy-dark .wr-meter-vu-lbl {
+  fill: #1a2228;
+  font-weight: 900;
+  font-size: 6px;
+  letter-spacing: 0.8px;
+}
+body.theme-mccurdy-dark .wr-meter-arc-norm {
+  stroke: #1a2228;
+  stroke-width: 1.2;
+  fill: none;
+}
+body.theme-mccurdy-dark .wr-meter-arc-over {
+  stroke: #dc2626;
+  stroke-width: 1.4;
+  fill: none;
+}
+body.theme-mccurdy-dark .wr-meter-tick {
+  stroke: #1a2228;
+  stroke-width: 0.8;
+}
+body.theme-mccurdy-dark .wr-meter-tick-red {
+  stroke: #dc2626;
+  stroke-width: 1.0;
+}
+body.theme-mccurdy-dark .wr-meter-tick-lbl {
+  fill: #1a2228;
+  font-size: 5px;
+  font-weight: bold;
+}
+body.theme-mccurdy-dark .wr-meter-tick-lbl-red {
+  fill: #dc2626;
+  font-size: 5.5px;
+  font-weight: 900;
+}
+body.theme-mccurdy-dark .wr-meter-needle {
+  stroke: #0f172a;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+body.theme-mccurdy-dark .wr-meter-hub {
+  fill: #1e293b;
+  stroke: #0f172a;
+  stroke-width: 0.6;
+}
+body.theme-mccurdy-dark .wr-meter-needle.wr-meter-needle-l {
+  stroke: #111111;
+}
+body.theme-mccurdy-dark .wr-meter-needle.wr-meter-needle-r {
+  stroke: #dc2626;
+}
+body.theme-mccurdy-dark .wr-level {
+  accent-color: #f59e0b;
+}
+
+/* ═════ from css/skins/mccurdy-dark.css ═════ */
+/* ---------------------------------------------------------------
+   McCurdy Dark Broadcast Mode (McCurdyRadio.ca)
+   Classic McCurdy Broadcast Slate / Petrol Blue Enamel Palette
+   --------------------------------------------------------------- */
+body.theme-mccurdy-dark .mc-only {
+  display: inline;
+}
+body.theme-mccurdy-dark .mc-ca-only {
+  display: inline !important;
+}
+body.theme-mccurdy-dark .mc-com-only {
+  display: none !important;
+}
+body.theme-mccurdy-dark #xtm_phase_row_assembly .mc-only,
+body.theme-mccurdy-dark .mc-phase-seg {
+  display: none !important;
+}
+body.theme-mccurdy-dark .wbs-only {
+  display: none;
+}
+body.theme-mccurdy-dark .vintage-bezel-3d.bezel-mc {
+  display: inline !important;
+}
+body.theme-mccurdy-dark .vintage-bezel-3d.bezel-wbs {
+  display: none !important;
+}
+body.theme-mccurdy-dark .modern-bezel {
+  display: none !important;
+}
+body.theme-mccurdy-dark {
+  --bg-deep: #16222c;
+  --bg-panel: #263847;
+  --border-subtle: #3d566c;
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --accent: #3892d4;
+}
+html:has(body.theme-mccurdy-dark) {
+  background-color: #16222c;
+}
+body.theme-mccurdy-dark .xt-deg {
+  fill: #cbd5e1;
+}
+body.theme-mccurdy-dark .xt-btn-lbl {
+  fill: #f8fafc !important;
+}
+body.theme-mccurdy-dark .aux-drawer {
+  background: #182531;
+  border-top-color: #384e61;
+}
+body.theme-mccurdy-dark .drawer-toggle {
+  background: linear-gradient(180deg, #243543 0%, #1a2835 100%);
+  border-top-color: #384e61;
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .drawer-toggle:hover {
+  background: #2e4456;
+  border-top-color: #4ba7e8;
+}
+body.theme-mccurdy-dark .btn-settings-cog {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .btn-settings-cog:hover {
+  color: #7ac0f5;
+}
+body.theme-mccurdy-dark .drawer-gear-label {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .wbs-bottom-logo {
+  color: #f8fafc !important;
+}
+body.theme-mccurdy-dark .wbs-bottom-text {
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .mc-toggle-text {
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .drawer-grid {
+  background: #182531;
+}
+body.theme-mccurdy-dark .drawer-card {
+  background: #223240;
+  border-color: #384e61;
+}
+body.theme-mccurdy-dark .drawer-card h4,
+body.theme-mccurdy-dark .drawer-row label,
+body.theme-mccurdy-dark .drawer-row .drawer-label {
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .drawer-section-sub {
+  color: #94a3b8;
+  border-color: #384e61;
+}
+body.theme-mccurdy-dark .ctrl-select {
+  background: #1c2b37;
+  color: #f8fafc;
+  border-color: #3d566c;
+}
+body.theme-mccurdy-dark .ctrl-hint {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .meter-stack {
+  background-color: #16222c;
+}
+body.theme-mccurdy-dark .p22-bg {
+  fill: #1c2b37;
+}
+body.theme-mccurdy-dark .p22-legend {
+  fill: #cbd5e1;
+}
+body.theme-mccurdy-dark .meter-unit.dbfs-unit {
+  --dbfs-bg: #16222c;
+  background: #16222c;
+  border-top: 1px solid #384e61;
+}
+/* Scope Dark Blue Styling */
+body.theme-mccurdy-dark .scope-toolbar {
+  background: #182531;
+  border-color: #384e61;
+  color: #f8fafc;
+}
+body.theme-mccurdy-dark .scope-toolbar-label,
+body.theme-mccurdy-dark .scope-ctrl-item label {
+  color: #94a3b8;
+}
+body.theme-mccurdy-dark .scope-tab-btn {
+  background: #243543;
+  color: #f8fafc;
+  border-color: #384e61;
+}
+body.theme-mccurdy-dark .scope-tab-btn.active {
+  background: #3892d4;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+body.theme-mccurdy-dark .scope-val-badge,
+body.theme-mccurdy-dark .scope-meta-badge {
+  background: #243543;
+  color: #f8fafc;
+  border-color: #384e61;
+}
+body.theme-mccurdy-dark #xtm_btn_UP,
+body.theme-mccurdy-dark #xtm_btn_DOWN,
+body.theme-mccurdy-dark #xtm_btn_lbl_UP,
+body.theme-mccurdy-dark #xtm_btn_lbl_DOWN,
+body.theme-mccurdy-dark #xtm_btn_lbl_MODE,
+body.theme-mccurdy-dark #xtm_btn_lbl_SOURCE,
+body.theme-mccurdy-dark #xtm_btn_MODE,
+body.theme-mccurdy-dark #xtm_btn_SOURCE {
+  display: none !important;
+}
+/* McCurdy Panel SVG Classic Broadcast Slate-Blue Background */
+body.theme-mccurdy-dark .mc-panel-bg {
+  fill: url(#mc_panel_blue) !important;
+  stroke: #456177 !important;
+}
+body.theme-mccurdy-dark .mc-only text {
+  fill: #cbd5e1;
+}
+body.theme-mccurdy-dark .mc-only line {
+  stroke: #456177;
+}
+/* McCurdy Folded Sheet Metal Chassis Broadcast Blue Overrides */
+body.theme-mccurdy-dark .mc-top-rim {
+  fill: #2d4254 !important;
+}
+body.theme-mccurdy-dark .mc-top-vents {
+  fill: #192733 !important;
+}
+body.theme-mccurdy-dark .mc-bottom-rim {
+  fill: #243644 !important;
+}
+body.theme-mccurdy-dark .mc-bottom-vents {
+  fill: #141f28 !important;
+}
+body.theme-mccurdy-dark .mc-rack-flange {
+  fill: #1a2936 !important;
+}
+
+/* ═════ from css/components/wbs-modules.css ═════ */
+/* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
+   black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
+html:root body.theme-mccurdy-dark #dataStage .routing-console-rack.routing-console-rack {
+  --m460-panel: var(--wbs-plate);
+  --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate));
+}
+
+/* ═════ from css/components/footer-bar.css ═════ */
+body.theme-mccurdy-dark .wbs-ca-text,
+body.theme-mccurdy-dark .wbs-com-text,
+body.theme-mccurdy-dark .mc-ca-text,
+body.theme-mccurdy-dark .mc-com-text,
+body.theme-mccurdy-dark .mxl-text,
+body.theme-mccurdy-dark .wbsps-text {
+  color: #f8fafc;
+  text-decoration: none;
+}
+body.theme-mccurdy-dark .wbsps-btn {
+  color: #cbd5e1;
+}
+body.theme-mccurdy-dark .wbsps-btn:hover {
+  color: #ffffff;
+}
+
+/* ═════ from css/components/clock-popup.css ═════ */
+body.theme-mccurdy-dark .clock-brand-mc-vintage,
+.clock-modal-overlay.theme-mccurdy-dark .clock-brand-mc-vintage,
+.clock-svg-root.theme-mccurdy-dark .clock-brand-mc-vintage {
+  display: inline;
+}
+body.theme-mccurdy-dark .clock-nrc-leaf-path,
+.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-leaf-path,
+.clock-svg-root.theme-mccurdy-dark .clock-nrc-leaf-path {
+  fill: #ef4444 !important;
+}
+/* 3. McCurdy Studio Dark (theme-mccurdy-dark): McCurdy-blue dial, vintage cartouche */
+body.theme-mccurdy-dark .clock-dial-plate,
+.clock-modal-overlay.theme-mccurdy-dark .clock-dial-plate,
+.clock-svg-root.theme-mccurdy-dark .clock-dial-plate {
+  fill: url(#clockDialMcCurdyBlue) !important;
+}
+body.theme-mccurdy-dark .clock-baseline-arc,
+.clock-modal-overlay.theme-mccurdy-dark .clock-baseline-arc,
+.clock-svg-root.theme-mccurdy-dark .clock-baseline-arc {
+  stroke: #f0f4f8 !important;
+}
+body.theme-mccurdy-dark .clock-tick-std,
+.clock-modal-overlay.theme-mccurdy-dark .clock-tick-std,
+.clock-svg-root.theme-mccurdy-dark .clock-tick-std {
+  stroke: #f0f4f8 !important;
+}
+body.theme-mccurdy-dark .clock-num-std,
+.clock-modal-overlay.theme-mccurdy-dark .clock-num-std,
+.clock-svg-root.theme-mccurdy-dark .clock-num-std {
+  fill: #f0f4f8 !important;
+}
+body.theme-mccurdy-dark .clock-num-warn,
+.clock-modal-overlay.theme-mccurdy-dark .clock-num-warn,
+.clock-svg-root.theme-mccurdy-dark .clock-num-warn {
+  fill: #facc15 !important;
+}
+body.theme-mccurdy-dark .clock-num-24,
+.clock-modal-overlay.theme-mccurdy-dark .clock-num-24,
+.clock-svg-root.theme-mccurdy-dark .clock-num-24 {
+  fill: #9fb3c8 !important;
+}
+body.theme-mccurdy-dark .clock-nrc-lbl,
+.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-lbl,
+.clock-svg-root.theme-mccurdy-dark .clock-nrc-lbl {
+  fill: #d9e2ec !important;
+}
+body.theme-mccurdy-dark .clock-nrc-sub,
+.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-sub,
+.clock-svg-root.theme-mccurdy-dark .clock-nrc-sub {
+  fill: #9fb3c8 !important;
+}
+body.theme-mccurdy-dark .clock-nrc-srv,
+.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-srv,
+.clock-svg-root.theme-mccurdy-dark .clock-nrc-srv {
+  fill: #d9e2ec !important;
+}
+
+/* ═════ from css/skins/data-themes.css ═════ */
+/* =================================================================
+   McCurdy dark — studio blue, slate blue + warm amber
+   ================================================================= */
+body.theme-mccurdy-dark .routing-console-rack {
+  --eye-grid: #1a2e40;
+  --eye-spoke: #1c3247;
+  --eye-zero: #f87171;
+  --eye-label: #9fb3c8;
+  --eye-ch1: rgba(56, 146, 212, 0.9);
+  --eye-ch2: rgba(245, 158, 11, 0.9);
+  --eye-write: #f59e0b;
+  --eye-tip: #fbbf24;
+  --eye-meter: #e2e8f0;
+  --eye-glow: 0.7;
+  --tone-cyan: #7cc0f0;
+  --tone-meter: #e2e8f0;
+  --tone-ok: #4ade80;
+  --tone-accent: #f59e0b;
+}
+body.theme-mccurdy-dark .rc-top-monitoring-deck,
+body.theme-mccurdy-dark .rc-telemetry-box,
+body.theme-mccurdy-dark .rc-linear-unwrap,
+body.theme-mccurdy-dark .rc-phase-track {
+  background: #132536;
+  border-color: #2f475b;
+}
+body.theme-mccurdy-dark .rc-eye-canvas-container,
+body.theme-mccurdy-dark .rc-eye-hud-card,
+body.theme-mccurdy-dark .rc-gen-card,
+body.theme-mccurdy-dark .rc-telemetry-pill {
+  background: #0e1a26;
+  border-color: #2f475b;
+}
+body.theme-mccurdy-dark .rc-deck-header {
+  color: #7cc0f0;
+  border-bottom-color: #2f475b;
+}
+body.theme-mccurdy-dark .rc-deck-sub,
+body.theme-mccurdy-dark .rc-eye-hud-label,
+body.theme-mccurdy-dark .rc-telemetry-box-title,
+body.theme-mccurdy-dark .rc-telemetry-item span {
+  color: #7d93a8;
+  border-bottom-color: #2f475b;
+}
+body.theme-mccurdy-dark .rc-gen-bar {
+  background: #1b2a3a;
+}
+body.theme-mccurdy-dark .rc-pipeline-graph {
+  --pg-bg: #0f1c2a;
+  --pg-lane: #132536;
+  --pg-lane-line: #2f475b;
+  --pg-node: #16293b;
+  --pg-node-line: #2f475b;
+  --pg-text: #e2e8f0;
+  --pg-sub: #9fb3c8;
+  --pg-edge: #2f5a80;
+  --pg-flow: #3892d4;
+  --pg-clock: #f59e0b;
+  --pg-hub: #3892d4;
+}
+body.theme-mccurdy-dark .routing-console-rack {
+  --eye-face-hi: #f3e4b3;
+  /* McCurdy ATS cream face */;
+  --eye-face-mid: #eedba1;
+  --eye-face-lo: #d5bd7b;
+  --eye-face-light-y: 0.4;
+  --eye-bezel: #2d2924;
+  --eye-grid: rgba(30, 58, 95, 0.5);
+  --eye-spoke: rgba(30, 58, 95, 0.25);
+  --eye-zero: #b91c1c;
+  --eye-label: #1e3a5f;
+  --eye-ch1: rgba(30, 58, 95, 0.85);
+  --eye-ch2: rgba(185, 28, 28, 0.8);
+  --eye-write: #1e293b;
+  --eye-tip: #1e293b;
+  --eye-meter: #b91c1c;
+  --eye-glow: 0;
+}
+body.theme-mccurdy-dark .routing-console-rack {
+  --eye-bezel: #0f1c29;
+}
+body.theme-mccurdy-dark {
+  /* McCurdyRadio.ca: studio blue console */;
+  --wbs-rail-hi: #5f7f9c;
+  --wbs-rail-mid: #3a5670;
+  --wbs-rail-lo: #1b2c3b;
+  --wbs-rail-line: #0f1a23;
+  --wbs-bay-bg: #111b23;
+  --wbs-plate: linear-gradient(90deg, #30506d 0%, #284460 6%, #223a52 94%, #1b2f43 100%);
+  --wbs-plate-v: linear-gradient(90deg, #30506d 0%, #284460 20%, #223a52 80%, #1b2f43 100%);
+  --wbs-ink: #e2e8f0;
+  --wbs-legend: #f59e0b;
+  --wbs-edge: transparent;
+}
+
+/* ═════ from css/components/input-picker.css ═════ */
+body.theme-mccurdy-dark .xtm-input-picker {
+  --ip-bg: #132536;
+  --ip-line: #2f475b;
+  --ip-ink: #e2e8f0;
+  --ip-sub: #9fb3c8;
+  --ip-on: #f59e0b;
+}
+body.theme-mccurdy-dark .rc-tone-cal-row {
+  color: #9fb3c8;
+}
+body.theme-mccurdy-dark .rc-tone-cal-row .ctrl-select {
+  background: #0e1a26;
+  color: #e2e8f0;
+  border: 1px solid #2f475b;
+}
+
+/* ═════ from css/components/monitor-knob.css ═════ */
+/* McCurdy .ca (dark blue panel): chrome skirt, gold cap like the attenuator, right of the 1-4 buttons */
+body.theme-mccurdy-dark .xtm-monitor-knob {
+  transform: translate(1790px, 376px) scale(0.8);
+  --mk-ink: #e2e8f0;
+  --mk-track: rgba(255, 255, 255, 0.22);
+  --mk-arc: #fbbf24;
+  --mk-skirt-hi: #f1f5f9;
+  --mk-skirt-lo: #8b95a3;
+  --mk-body-hi: #cbd5e1;
+  --mk-body-lo: #6b7684;
+  --mk-cap-hi: #fde68a;
+  --mk-cap-lo: #ca8a04;
+  --mk-edge: #334155;
+  --mk-pointer: #111317;
+  --mk-glint: rgba(255, 255, 255, 0.55);
+  --mk-focus: #fbbf24;
+}
+body.theme-mccurdy-dark .xtm-monitor-knob.xtm-hp-knob {
+  transform: translate(1410px, 376px) scale(0.8);
+}

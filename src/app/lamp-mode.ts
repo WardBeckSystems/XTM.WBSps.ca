@@ -49,7 +49,8 @@ export function applyModePpmLamp(ctx: AppContext, selectPpmLampColor?: HTMLSelec
 
 export function updateConsoleBg(selectConsoleBg?: HTMLSelectElement | null): void {
   if (!selectConsoleBg) return;
-  if (document.body.classList.contains('theme-wbs-ca')) selectConsoleBg.value = 'wbs-ca';
+  if (document.body.classList.contains('theme-mxl')) selectConsoleBg.value = 'mxl';
+  else if (document.body.classList.contains('theme-wbs-ca')) selectConsoleBg.value = 'wbs-ca';
   else if (document.body.classList.contains('theme-mccurdy-dark')) selectConsoleBg.value = 'mccurdy-dark';
   else if (document.body.classList.contains('theme-mccurdy')) selectConsoleBg.value = 'mccurdy-light';
   else selectConsoleBg.value = 'wbs-dark';

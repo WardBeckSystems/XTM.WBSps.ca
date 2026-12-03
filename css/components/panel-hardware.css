@@ -1,0 +1,106 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* Panel hardware every theme can show: vintage bezels, fluted knobs, the AC pilot lamp, trim screws and
+   the wink switch. No theme rules here: a theme's look is in css/themes/<theme>.css. */
+.wbs-ca-only {
+  display: none;
+}
+.vintage-bezel-3d {
+  display: none;
+}
+.bezel-mc, .bezel-wbs {
+  display: none;
+}
+.modern-bezel {
+  display: inline;
+}
+
+/* Rotary knob hover & active animations for vintage feel */
+.wbs-vintage-knob {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wbs-vintage-knob:hover circle:first-child {
+  filter: brightness(1.08);
+}
+.wbs-ac-pilot-lamp:hover {
+  filter: brightness(1.15);
+}
+
+/* 3D Meter Bezel Trimmer Screw Hover Styling */
+.trim-screw {
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.trim-screw:hover {
+  filter: brightness(1.2);
+}
+
+/* ---------------------------------------------------------------
+   WBS Wink Switch Selector Cluster (Ward-Beck.ca)
+   - Continuous 4-gang interlocking push switch bank
+   - Depresses / pushes downward when selected
+   - Illuminated neon green core with etched numeral & source
+   --------------------------------------------------------------- */
+.wink-switch {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wink-switch .wink-button-cap {
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.12s ease;
+  transform-box: fill-box;
+}
+
+.wink-switch .wink-shutter-top,
+.wink-switch .wink-shutter-bot {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-box: fill-box;
+}
+
+/* Hover peek effect when inactive */
+.wink-switch:not(.wink-open):hover .wink-button-cap {
+  transform: translateY(1.5px);
+}
+.wink-switch:not(.wink-open):hover .wink-shutter-top {
+  transform: translateY(-22%);
+}
+.wink-switch:not(.wink-open):hover .wink-shutter-bot {
+  transform: translateY(22%);
+}
+.wink-switch:not(.wink-open):hover .wink-text-closed {
+  opacity: 0.35;
+}
+
+/* Active open eye state (shutter blades retract & button pushes downward) */
+.wink-switch.wink-open .wink-button-cap {
+  transform: translateY(4.5px);
+}
+.wink-switch.wink-open .wink-shutter-top {
+  transform: translateY(-110%);
+}
+.wink-switch.wink-open .wink-shutter-bot {
+  transform: translateY(110%);
+}
+.wink-switch.wink-open .wink-slit-line {
+  opacity: 0;
+}
+.wink-switch .wink-text-closed {
+  transition: opacity 0.16s ease;
+}
+.wink-switch.wink-open .wink-text-closed {
+  opacity: 0;
+  pointer-events: none;
+}
+.wink-switch.wink-open .wink-bezel {
+  stroke: #86efac;
+  stroke-width: 1.8;
+}
+.wink-switch.wink-open .wink-depressed-shadow {
+  opacity: 1;
+}
+
+.wink-switch:active .wink-button-cap {
+  transform: translateY(6px) !important;
+  filter: brightness(0.92);
+}
+

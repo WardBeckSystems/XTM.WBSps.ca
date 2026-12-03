@@ -37,9 +37,6 @@
 }
 .xtm-sidebar-body .drawer-card { margin: 0; border-radius: 6px 0 0 6px; }
 
-body.theme-mccurdy .xtm-sidebar-tab,
-body.theme-mccurdy-light .xtm-sidebar-tab { background: #f4f1ea; border-color: #b5b1a6; color: #b45309; }
-
 @media print { .xtm-sidebar { display: none; } }
 
 /* Guides belong to Settings: the tab only shows on the settings page. */

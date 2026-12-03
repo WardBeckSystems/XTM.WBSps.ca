@@ -4,7 +4,7 @@
  * for the precision broadcast master studio clock.
  */
 
-export type ClockTheme = 'wbs-ca' | 'wbs-dark' | 'mccurdy-dark' | 'mccurdy-light';
+export type ClockTheme = 'wbs-ca' | 'wbs-dark' | 'mxl' | 'mccurdy-dark' | 'mccurdy-light';
 
 export type SweepMode = 'smooth' | 'tick';
 

@@ -1,7 +1,7 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /* Entry stylesheet: imports the parts in original cascade order. */
-@import "./skins/wbs-dark.css";
-@import "./skins/wbs-ca.css";
+@import "./base/tokens.css";
+@import "./components/panel-hardware.css";
 @import "./base/reset.css";
 @import "./base/viewport.css";
 @import "./components/meter-stack.css";
@@ -20,25 +20,25 @@
 @import "./components/consent-banner.css";
 @import "./layout/fit-window.css";
 @import "./components/mc-toggle.css";
-@import "./skins/mccurdy.css";
-@import "./skins/mccurdy-dark.css";
-@import "./skins/mxl.css";
+@import "./components/mccurdy-panel.css";
+@import "./components/mccurdy-selector.css";
 @import "./components/module-face.css";
 @import "./components/wbs-modules.css";
 @import "./components/footer-bar.css";
-@import "./skins/mccurdy-footer.css";
-@import "./skins/wbs-ca-footer.css";
 @import "./layout/narrow.css";
-@import "./skins/mccurdy-vu-face.css";
 @import "./components/clock-popup.css";
 @import "./components/ntp-receipt.css";
 @import "./components/watermark.css";
-@import "./skins/data-themes.css";
-@import "./skins/drawer-themes.css";
-@import "./skins/wbs-dark-console.css";
+@import "./components/rack-tones.css";
 @import "./components/input-picker.css";
 @import "./components/monitor-knob.css";
 @import "./components/timing.css";
 @import "./components/discovery.css";
 @import "./components/bluetooth.css";
 @import "./components/m460-console.css";
+/* The themes, one file each and last (user, 2026-12-03): a theme's rules live only in its own file */
+@import "./themes/wbs-ca.css";
+@import "./themes/wbs-com.css";
+@import "./themes/mxl.css";
+@import "./themes/mccurdy-ca.css";
+@import "./themes/mccurdy-com.css";

@@ -43,9 +43,9 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
 7. **Make the most of the space**: no empty module face; shrink or spread the modules instead.
 8. **Theme tokens**: the rack wears the console's materials in every theme — extrusions `--wbs-rail-hi/mid/lo/line`,
    the empty bay `--wbs-bay-bg`, the face `--wbs-plate` (`--wbs-plate-v` on spacers), lettering `--wbs-ink`, legends
-   `--wbs-legend` (css/skins/data-themes.css). No hex colours in a view's module styles.
+   `--wbs-legend` (css/themes/<theme>.css). No hex colours in a view's module styles.
 9. **One row pitch, one strip per group.** Every choice line and key row sits on `--wbs-row` (22 px,
-   css/skins/data-themes.css). A group of choices is one scribble strip (`wbs-sels`: one white card, one
+   css/themes/<theme>.css). A group of choices is one scribble strip (`wbs-sels`: one white card, one
    border, thin rules between its lines) with the column of latching keys beside it; a list with no keys is
    `wbs-lines`. Rows never stretch: groups are `--wbs-grp-gap` apart and what is left stays at the module's
    foot. A bay too short shrinks `--wbs-row` for the whole bay (`fitBays`, src/modules/wbs-module.ts), never

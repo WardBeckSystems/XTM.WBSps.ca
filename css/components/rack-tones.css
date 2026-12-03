@@ -1,0 +1,86 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* The rack's shared tones: the data tab's colour tokens and accents before any theme. Each theme's own
+   values are in css/themes/<theme>.css. */
+
+/* ---------- Default tokens (wbs-dark) ---------- */
+.routing-console-rack {
+  --eye-grid: #0e2338;
+  --eye-spoke: #112942;
+  --eye-zero: #ef4444;
+  --eye-label: #94a3b8;
+  --eye-ch1: rgba(34, 197, 94, 0.9);
+  --eye-ch2: rgba(56, 189, 248, 0.9);
+  --eye-write: #f97316;
+  --eye-tip: #ff2810;
+  --eye-meter: #d946ef;
+  --eye-glow: 1;
+  --tone-cyan: #38bdf8;
+  --tone-meter: #d946ef;
+  --tone-ok: #4ade80;
+  --tone-accent: #ea580c;
+}
+.rc-tone-cyan { color: var(--tone-cyan); }
+.rc-tone-meter { color: var(--tone-meter); }
+.rc-tone-ok { color: var(--tone-ok); }
+.rc-tone-accent { color: var(--tone-accent); }
+.rc-eye-key-write { background: var(--eye-write); box-shadow: 0 0 4px var(--eye-write); }
+.rc-eye-key-meter { background: var(--eye-meter); box-shadow: 0 0 4px var(--eye-meter); }
+.rc-gen-card.active { border-color: var(--eye-meter); }
+
+/* =================================================================
+   MXL eye = a meter dial. The ring wears the same lamp-lit face, ink
+   and needles as the console's VU meters in each theme: black write
+   needle, red read needle, no neon glow.
+   ================================================================= */
+.routing-console-rack {
+  --eye-face-hi: #fff6cc;          /* amber lamp, lit from the top (default VU) */
+  --eye-face-mid: #fbb024;
+  --eye-face-lo: #b85104;
+  --eye-face-light-y: 0.38;
+  --eye-bezel: #0b0c0e;
+  --eye-grid: rgba(20, 16, 8, 0.55);
+  --eye-spoke: rgba(20, 16, 8, 0.28);
+  --eye-zero: #b91c1c;
+  --eye-label: #141008;
+  --eye-ch1: rgba(20, 16, 8, 0.85);
+  --eye-ch2: rgba(153, 27, 27, 0.85);
+  --eye-write: #141008;
+  --eye-tip: #141008;
+  --eye-meter: #c1121f;
+  --eye-glow: 0;
+}
+
+
+/* The INPUT button that is lit is the ring that glows: green, like the XTM-4's selected button.
+   If it glows, it goes. */
+html body .rc-gen-card.active {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 2px #22c55e, 0 0 14px rgba(34, 197, 94, 0.75);
+}
+html body .rc-gen-card.active .rc-gen-name { color: #22c55e; }
+
+/* =================================================================
+   The rack (css/components/wbs-modules.css): every sub tab's bay of WBS modules wears the
+   console's own materials. B 9906 extrusions (--wbs-rail-*), the empty bay behind the modules
+   (--wbs-bay-bg), the module face (--wbs-plate) and its engraving (--wbs-ink, --wbs-legend).
+   ================================================================= */
+body {                               /* Ward-Beck.com: black anodized modules (user, 2026-12-01 "black modules") */
+  --wbs-rail-hi: #6d737a;
+  --wbs-rail-mid: #444950;
+  --wbs-rail-lo: #1d2024;
+  --wbs-rail-line: #000;
+  --wbs-bay-bg: #050506;
+  --wbs-plate: linear-gradient(90deg, #1c1e20 0%, #111214 6%, #0c0d0e 94%, #060707 100%);
+  --wbs-plate-v: linear-gradient(90deg, #1c1e20 0%, #111214 20%, #0c0d0e 80%, #060707 100%);
+  --wbs-ink: #e6eaee;
+  --wbs-legend: #ea580c;
+  --wbs-edge: transparent;
+  /* choice rows (M457 / M451): one pitch app-wide; a bay too short shrinks it for itself (wbs-module.ts fitBays) */
+  --wbs-row: 22px;
+  /* the scribble strip: a group's one white card, black lettering, thin rules between its lines */
+  --wbs-strip: #f4f1e6;
+  --wbs-strip-ink: #111;
+  --wbs-strip-sub: #444;
+  --wbs-strip-edge: #9a968a;
+  --wbs-strip-rule: #d2cdbd;
+}

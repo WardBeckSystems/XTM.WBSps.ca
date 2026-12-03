@@ -37,6 +37,7 @@ export class ClockModalController {
     } else if (body.classList.contains('theme-wbs-ca')) {
       theme = 'wbs-ca';
     }
+    else if (body.classList.contains('theme-mxl')) theme = 'mxl';
     this.options.theme = theme;
     return theme;
   }
@@ -85,6 +86,7 @@ export class ClockModalController {
             <div class="clock-theme-pills">
               <button type="button" class="clock-pill-btn" data-theme="wbs-ca">WBS Vintage</button>
               <button type="button" class="clock-pill-btn" data-theme="wbs-dark">WBS Modern</button>
+              <button type="button" class="clock-pill-btn" data-theme="mxl">MXL</button>
               <button type="button" class="clock-pill-btn" data-theme="mccurdy-dark">McCurdy Dark</button>
               <button type="button" class="clock-pill-btn" data-theme="mccurdy-light">McCurdy ATS</button>
             </div>
@@ -205,13 +207,15 @@ export class ClockModalController {
       const isMcLight = theme === 'mccurdy-light';
       const isMcDark = theme === 'mccurdy-dark';
       const isWbsCa = theme === 'wbs-ca';
-      const isWbsDark = theme === 'wbs-dark' || (!isMcLight && !isMcDark && !isWbsCa);
+      const isMxl = theme === 'mxl';
+      const isWbsDark = !isMxl && (theme === 'wbs-dark' || (!isMcLight && !isMcDark && !isWbsCa));
 
       document.body.classList.toggle('theme-mccurdy', isMcLight);
       document.body.classList.toggle('theme-mccurdy-light', isMcLight);
       document.body.classList.toggle('theme-mccurdy-dark', isMcDark);
       document.body.classList.toggle('theme-wbs-ca', isWbsCa);
       document.body.classList.toggle('theme-wbs-dark', isWbsDark);
+      document.body.classList.toggle('theme-mxl', isMxl);
     }
 
     // 2. Set overlay theme class directly
@@ -224,7 +228,7 @@ export class ClockModalController {
   }
 
   public cycleTheme(): void {
-    const themes: ClockTheme[] = ['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light'];
+    const themes: ClockTheme[] = ['wbs-ca', 'wbs-dark', 'mxl', 'mccurdy-dark', 'mccurdy-light'];
     const curIdx = themes.indexOf(this.options.theme);
     const nextIdx = (curIdx + 1) % themes.length;
     this.setTheme(themes[nextIdx]);

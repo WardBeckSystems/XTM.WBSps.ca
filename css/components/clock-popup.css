@@ -266,27 +266,6 @@
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
 }
 
-/* Light / McCurdy theme container adjustments for pills */
-body.theme-mccurdy .clock-theme-pills,
-.clock-modal-overlay.theme-mccurdy-light .clock-theme-pills {
-  background: rgba(222, 218, 208, 0.7);
-  border-color: rgba(0, 0, 0, 0.18);
-}
-
-body.theme-mccurdy .clock-pill-btn,
-.clock-modal-overlay.theme-mccurdy-light .clock-pill-btn {
-  background: #ece8dc;
-  border-color: #c8bfab;
-  color: #334e68;
-}
-
-body.theme-mccurdy .clock-pill-btn:hover,
-.clock-modal-overlay.theme-mccurdy-light .clock-pill-btn:hover {
-  background: #fdfbf5;
-  color: #102a43;
-  border-color: #b91c1c;
-}
-
 /* =========================================================================
    CONNECTED AT THE STYLE SHEET: METER SKIN COUPLING
    The clock automatically reflects the active meter mode via CSS classes!
@@ -295,91 +274,37 @@ body.theme-mccurdy .clock-pill-btn:hover,
 /* Brand Badges on Clock Dial Face */
 .clock-brand { display: none; }
 
-body.theme-wbs-dark .clock-brand-wbs-modern,
-.clock-modal-overlay.theme-wbs-dark .clock-brand-wbs-modern,
-.clock-svg-root.theme-wbs-dark .clock-brand-wbs-modern {
-  display: inline;
-}
-
-body.theme-wbs-ca .clock-brand-wbs-vintage,
-.clock-modal-overlay.theme-wbs-ca .clock-brand-wbs-vintage,
-.clock-svg-root.theme-wbs-ca .clock-brand-wbs-vintage {
-  display: inline;
-}
-
-body.theme-mccurdy-dark .clock-brand-mc-vintage,
-.clock-modal-overlay.theme-mccurdy-dark .clock-brand-mc-vintage,
-.clock-svg-root.theme-mccurdy-dark .clock-brand-mc-vintage,
-body.theme-mccurdy .clock-brand-mc-new,
-.clock-modal-overlay.theme-mccurdy-light .clock-brand-mc-new,
-.clock-svg-root.theme-mccurdy-light .clock-brand-mc-new {
-  display: inline;
-}
-
 /* 1. Modern Ward-Beck (Default / theme-wbs-dark) */
-body.theme-wbs-dark .clock-dial-plate,
-.clock-modal-overlay.theme-wbs-dark .clock-dial-plate,
-.clock-svg-root.theme-wbs-dark .clock-dial-plate,
 .clock-dial-plate {
   fill: url(#meterDialDark);
 }
-body.theme-wbs-dark .clock-baseline-arc,
-.clock-modal-overlay.theme-wbs-dark .clock-baseline-arc,
-.clock-svg-root.theme-wbs-dark .clock-baseline-arc,
 .clock-baseline-arc {
   stroke: #ffffff;
 }
-body.theme-wbs-dark .clock-yellow-band,
-.clock-modal-overlay.theme-wbs-dark .clock-yellow-band,
-.clock-svg-root.theme-wbs-dark .clock-yellow-band,
 .clock-yellow-band {
   fill: #facc15;
 }
-body.theme-wbs-dark .clock-tick-std,
-.clock-modal-overlay.theme-wbs-dark .clock-tick-std,
-.clock-svg-root.theme-wbs-dark .clock-tick-std,
 .clock-tick-std {
   stroke: #ffffff;
 }
-body.theme-wbs-dark .clock-tick-warn,
-.clock-modal-overlay.theme-wbs-dark .clock-tick-warn,
-.clock-svg-root.theme-wbs-dark .clock-tick-warn,
 .clock-tick-warn {
   stroke: #111317;
 }
-body.theme-wbs-dark .clock-num-std,
-.clock-modal-overlay.theme-wbs-dark .clock-num-std,
-.clock-svg-root.theme-wbs-dark .clock-num-std,
 .clock-num-std {
   fill: #ffffff;
 }
-body.theme-wbs-dark .clock-num-warn,
-.clock-modal-overlay.theme-wbs-dark .clock-num-warn,
-.clock-svg-root.theme-wbs-dark .clock-num-warn,
 .clock-num-warn {
   fill: #facc15;
 }
-body.theme-wbs-dark .clock-num-24,
-.clock-modal-overlay.theme-wbs-dark .clock-num-24,
-.clock-svg-root.theme-wbs-dark .clock-num-24,
 .clock-num-24 {
   fill: #718096;
 }
-body.theme-wbs-dark .clock-nrc-lbl,
-.clock-modal-overlay.theme-wbs-dark .clock-nrc-lbl,
-.clock-svg-root.theme-wbs-dark .clock-nrc-lbl,
 .clock-nrc-lbl {
   fill: #94a3b8;
 }
-body.theme-wbs-dark .clock-nrc-sub,
-.clock-modal-overlay.theme-wbs-dark .clock-nrc-sub,
-.clock-svg-root.theme-wbs-dark .clock-nrc-sub,
 .clock-nrc-sub {
   fill: #64748b;
 }
-body.theme-wbs-dark .clock-nrc-srv,
-.clock-modal-overlay.theme-wbs-dark .clock-nrc-srv,
-.clock-svg-root.theme-wbs-dark .clock-nrc-srv,
 .clock-nrc-srv {
   fill: #94a3b8;
 }
@@ -388,187 +313,6 @@ body.theme-wbs-dark .clock-nrc-srv,
 .clock-nrc-leaf-path {
   fill: #ef4444;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
-}
-body.theme-wbs-dark .clock-nrc-leaf-path,
-.clock-modal-overlay.theme-wbs-dark .clock-nrc-leaf-path,
-.clock-svg-root.theme-wbs-dark .clock-nrc-leaf-path {
-  fill: #ef4444 !important;
-}
-body.theme-wbs-ca .clock-nrc-leaf-path,
-.clock-modal-overlay.theme-wbs-ca .clock-nrc-leaf-path,
-.clock-svg-root.theme-wbs-ca .clock-nrc-leaf-path {
-  fill: #c2410c !important;
-}
-body.theme-mccurdy-dark .clock-nrc-leaf-path,
-.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-leaf-path,
-.clock-svg-root.theme-mccurdy-dark .clock-nrc-leaf-path {
-  fill: #ef4444 !important;
-}
-body.theme-mccurdy .clock-nrc-leaf-path,
-body.theme-mccurdy-light .clock-nrc-leaf-path,
-.clock-modal-overlay.theme-mccurdy-light .clock-nrc-leaf-path,
-.clock-svg-root.theme-mccurdy-light .clock-nrc-leaf-path {
-  fill: #b91c1c !important;
-}
-
-/* 2. Vintage Ward-Beck (theme-wbs-ca) */
-body.theme-wbs-ca .clock-dial-plate,
-.clock-modal-overlay.theme-wbs-ca .clock-dial-plate,
-.clock-svg-root.theme-wbs-ca .clock-dial-plate {
-  fill: url(#clockDialCream) !important;
-}
-body.theme-wbs-ca .clock-baseline-arc,
-.clock-modal-overlay.theme-wbs-ca .clock-baseline-arc,
-.clock-svg-root.theme-wbs-ca .clock-baseline-arc {
-  stroke: #2a2b2a !important;
-}
-body.theme-wbs-ca .clock-yellow-band,
-.clock-modal-overlay.theme-wbs-ca .clock-yellow-band,
-.clock-svg-root.theme-wbs-ca .clock-yellow-band {
-  fill: #facc15 !important;
-}
-body.theme-wbs-ca .clock-tick-std,
-.clock-modal-overlay.theme-wbs-ca .clock-tick-std,
-.clock-svg-root.theme-wbs-ca .clock-tick-std {
-  stroke: #2a2b2a !important;
-}
-body.theme-wbs-ca .clock-tick-warn,
-.clock-modal-overlay.theme-wbs-ca .clock-tick-warn,
-.clock-svg-root.theme-wbs-ca .clock-tick-warn {
-  stroke: #111317 !important;
-}
-body.theme-wbs-ca .clock-num-std,
-.clock-modal-overlay.theme-wbs-ca .clock-num-std,
-.clock-svg-root.theme-wbs-ca .clock-num-std {
-  fill: #1f2421 !important;
-}
-body.theme-wbs-ca .clock-num-warn,
-.clock-modal-overlay.theme-wbs-ca .clock-num-warn,
-.clock-svg-root.theme-wbs-ca .clock-num-warn {
-  fill: #c2410c !important;
-}
-body.theme-wbs-ca .clock-num-24,
-.clock-modal-overlay.theme-wbs-ca .clock-num-24,
-.clock-svg-root.theme-wbs-ca .clock-num-24 {
-  fill: #8c7853 !important;
-}
-body.theme-wbs-ca .clock-nrc-lbl,
-.clock-modal-overlay.theme-wbs-ca .clock-nrc-lbl,
-.clock-svg-root.theme-wbs-ca .clock-nrc-lbl {
-  fill: #57534e !important;
-}
-body.theme-wbs-ca .clock-nrc-sub,
-.clock-modal-overlay.theme-wbs-ca .clock-nrc-sub,
-.clock-svg-root.theme-wbs-ca .clock-nrc-sub {
-  fill: #78716c !important;
-}
-body.theme-wbs-ca .clock-nrc-srv,
-.clock-modal-overlay.theme-wbs-ca .clock-nrc-srv,
-.clock-svg-root.theme-wbs-ca .clock-nrc-srv {
-  fill: #78716c !important;
-}
-
-/* 3. McCurdy Studio Dark (theme-mccurdy-dark): McCurdy-blue dial, vintage cartouche */
-body.theme-mccurdy-dark .clock-dial-plate,
-.clock-modal-overlay.theme-mccurdy-dark .clock-dial-plate,
-.clock-svg-root.theme-mccurdy-dark .clock-dial-plate {
-  fill: url(#clockDialMcCurdyBlue) !important;
-}
-body.theme-mccurdy-dark .clock-baseline-arc,
-.clock-modal-overlay.theme-mccurdy-dark .clock-baseline-arc,
-.clock-svg-root.theme-mccurdy-dark .clock-baseline-arc {
-  stroke: #f0f4f8 !important;
-}
-body.theme-mccurdy-dark .clock-tick-std,
-.clock-modal-overlay.theme-mccurdy-dark .clock-tick-std,
-.clock-svg-root.theme-mccurdy-dark .clock-tick-std {
-  stroke: #f0f4f8 !important;
-}
-body.theme-mccurdy-dark .clock-num-std,
-.clock-modal-overlay.theme-mccurdy-dark .clock-num-std,
-.clock-svg-root.theme-mccurdy-dark .clock-num-std {
-  fill: #f0f4f8 !important;
-}
-body.theme-mccurdy-dark .clock-num-warn,
-.clock-modal-overlay.theme-mccurdy-dark .clock-num-warn,
-.clock-svg-root.theme-mccurdy-dark .clock-num-warn {
-  fill: #facc15 !important;
-}
-body.theme-mccurdy-dark .clock-num-24,
-.clock-modal-overlay.theme-mccurdy-dark .clock-num-24,
-.clock-svg-root.theme-mccurdy-dark .clock-num-24 {
-  fill: #9fb3c8 !important;
-}
-body.theme-mccurdy-dark .clock-nrc-lbl,
-.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-lbl,
-.clock-svg-root.theme-mccurdy-dark .clock-nrc-lbl {
-  fill: #d9e2ec !important;
-}
-body.theme-mccurdy-dark .clock-nrc-sub,
-.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-sub,
-.clock-svg-root.theme-mccurdy-dark .clock-nrc-sub {
-  fill: #9fb3c8 !important;
-}
-body.theme-mccurdy-dark .clock-nrc-srv,
-.clock-modal-overlay.theme-mccurdy-dark .clock-nrc-srv,
-.clock-svg-root.theme-mccurdy-dark .clock-nrc-srv {
-  fill: #d9e2ec !important;
-}
-
-/* 4. McCurdy ATS (theme-mccurdy / theme-mccurdy-light): same blue dial, new wordmark */
-body.theme-mccurdy .clock-dial-plate,
-body.theme-mccurdy-light .clock-dial-plate,
-.clock-modal-overlay.theme-mccurdy-light .clock-dial-plate,
-.clock-svg-root.theme-mccurdy-light .clock-dial-plate {
-  fill: url(#clockDialMcCurdyBlue) !important;
-}
-body.theme-mccurdy .clock-baseline-arc,
-body.theme-mccurdy-light .clock-baseline-arc,
-.clock-modal-overlay.theme-mccurdy-light .clock-baseline-arc,
-.clock-svg-root.theme-mccurdy-light .clock-baseline-arc {
-  stroke: #f0f4f8 !important;
-}
-body.theme-mccurdy .clock-tick-std,
-body.theme-mccurdy-light .clock-tick-std,
-.clock-modal-overlay.theme-mccurdy-light .clock-tick-std,
-.clock-svg-root.theme-mccurdy-light .clock-tick-std {
-  stroke: #f0f4f8 !important;
-}
-body.theme-mccurdy .clock-num-std,
-body.theme-mccurdy-light .clock-num-std,
-.clock-modal-overlay.theme-mccurdy-light .clock-num-std,
-.clock-svg-root.theme-mccurdy-light .clock-num-std {
-  fill: #f0f4f8 !important;
-}
-body.theme-mccurdy .clock-num-warn,
-body.theme-mccurdy-light .clock-num-warn,
-.clock-modal-overlay.theme-mccurdy-light .clock-num-warn,
-.clock-svg-root.theme-mccurdy-light .clock-num-warn {
-  fill: #facc15 !important;
-}
-body.theme-mccurdy .clock-num-24,
-body.theme-mccurdy-light .clock-num-24,
-.clock-modal-overlay.theme-mccurdy-light .clock-num-24,
-.clock-svg-root.theme-mccurdy-light .clock-num-24 {
-  fill: #9fb3c8 !important;
-}
-body.theme-mccurdy .clock-nrc-lbl,
-body.theme-mccurdy-light .clock-nrc-lbl,
-.clock-modal-overlay.theme-mccurdy-light .clock-nrc-lbl,
-.clock-svg-root.theme-mccurdy-light .clock-nrc-lbl {
-  fill: #d9e2ec !important;
-}
-body.theme-mccurdy .clock-nrc-sub,
-body.theme-mccurdy-light .clock-nrc-sub,
-.clock-modal-overlay.theme-mccurdy-light .clock-nrc-sub,
-.clock-svg-root.theme-mccurdy-light .clock-nrc-sub {
-  fill: #9fb3c8 !important;
-}
-body.theme-mccurdy .clock-nrc-srv,
-body.theme-mccurdy-light .clock-nrc-srv,
-.clock-modal-overlay.theme-mccurdy-light .clock-nrc-srv,
-.clock-svg-root.theme-mccurdy-light .clock-nrc-srv {
-  fill: #d9e2ec !important;
 }
 
 /* Interactive Timeline NOW Time Badge (dBFS Scope) */
@@ -609,40 +353,6 @@ body.theme-mccurdy-light .clock-nrc-srv,
 
 .timeline-now-time-btn:hover .timeline-now-val {
   color: #38bdf8;
-}
-
-body.theme-wbs-ca .timeline-now-time-btn {
-  background: rgba(254, 243, 199, 0.75);
-  border-color: rgba(249, 115, 22, 0.35);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-body.theme-wbs-ca .timeline-now-val {
-  color: #c2410c;
-  text-shadow: none;
-}
-body.theme-wbs-ca .timeline-now-time-btn:hover {
-  border-color: #ea580c;
-  background: rgba(254, 243, 199, 0.95);
-}
-body.theme-wbs-ca .timeline-now-time-btn:hover .timeline-now-val {
-  color: #9a3412;
-}
-
-body.theme-mccurdy .timeline-now-time-btn {
-  background: rgba(220, 216, 204, 0.8);
-  border-color: rgba(16, 42, 67, 0.3);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-body.theme-mccurdy .timeline-now-val {
-  color: #102a43;
-  text-shadow: none;
-}
-body.theme-mccurdy .timeline-now-time-btn:hover {
-  border-color: #102a43;
-  background: rgba(220, 216, 204, 0.95);
-}
-body.theme-mccurdy .timeline-now-time-btn:hover .timeline-now-val {
-  color: #0b1b2b;
 }
 
 @media (max-width: 640px) {

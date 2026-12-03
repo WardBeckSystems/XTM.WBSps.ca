@@ -441,6 +441,7 @@
               <option value="wbs-dark">Ward-Beck.com · Modern Studio Dark Mastering</option>
               <option value="mccurdy-dark">McCurdyRadio.ca · McCurdy Studio Slate Neutral</option>
               <option value="mccurdy-light">McCurdyRadio.com · McCurdy ATS-100 Cream Enamel</option>
+              <option value="mxl">MediaExchangeLayer.com · MXL Blue</option>
             </select>
           </div>
           </div>
@@ -841,7 +842,8 @@
     var isMcDark = mode === "mccurdy-dark";
     var isWbsCa = mode === "wbs-ca";
     var isMxl = mode === "mxl"; // the future: the Ward-Beck.com console in MXL colours
-    var isWbsDark = mode === "wbs-dark" || isMxl || (!isMcLight && !isMcDark && !isWbsCa);
+    // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
+    var isWbsDark = !isMxl && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
 
     document.body.classList.toggle("theme-mccurdy", isMcLight);
     document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
@@ -930,7 +932,7 @@
     applyBackdrop(null);
     try { localStorage.removeItem("xtm.backdrop"); } catch (e) {}
     var isCurrent = (targetMode === 'wbs-ca' && document.body.classList.contains('theme-wbs-ca')) ||
-                    (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark') && !document.body.classList.contains('theme-mxl')) ||
+                    (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||
                     (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
                     (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
                     (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy'));

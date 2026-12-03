@@ -111,8 +111,3 @@
 /* The Rack's top edge: the same 2 px line the footer has along its top, in each theme's footer colour,
    so the modules are set off from the POD-22 above as they are from the footer below (user, 2026-12-03). */
 .meter-unit.routing-unit, #settingsStage { border-top: 2px solid #202735; box-sizing: border-box; }
-body.theme-wbs-ca :is(.meter-unit.routing-unit, #settingsStage) { border-top-color: #8c897b; }
-body.theme-mccurdy :is(.meter-unit.routing-unit, #settingsStage),
-body.theme-mccurdy-light :is(.meter-unit.routing-unit, #settingsStage) { border-top-color: #b5b1a6; }
-body.theme-mccurdy-dark :is(.meter-unit.routing-unit, #settingsStage) { border-top-color: #384e61; }
-body.theme-mxl :is(.meter-unit.routing-unit, #settingsStage) { border-top-color: var(--mxl-line); }

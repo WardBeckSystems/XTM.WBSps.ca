@@ -1,0 +1,635 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* MediaExchangeLayer.com (MXL): every rule of this theme, and only this theme (user, 2026-12-03: "touches can be made to one
+   and not the other"). Each selector carries .theme-mxl; no other file
+   may name a theme class (tools/check-themes.mjs). Edit this theme here and nowhere else. */
+
+/* ═════ from css/skins/wbs-ca.css ═════ */
+/* In non-wbs-ca modes, hide wbs-ca elements */
+body.theme-mxl .wbs-ca-only {
+  display: none !important;
+}
+/* Default state: if not theme-wbs-ca and not mccurdy, modern WBS center is shown */
+body.theme-mxl.theme-mxl.theme-mxl .wbs-modern-only {
+  display: inline;
+}
+
+/* ═════ from css/components/meter-stack.css ═════ */
+body.theme-mxl :is(.meter-unit.routing-unit, #settingsStage) {
+  border-top-color: var(--mxl-line);
+}
+
+/* ═════ from css/components/routing-console.css ═════ */
+/* Ward-Beck Systems Modern Dark */
+body.theme-mxl .rc-studio-dial-face {
+  fill: #161b22;
+}
+body.theme-mxl .rc-studio-scale-arc,
+body.theme-mxl .rc-studio-ticks {
+  stroke: #22c55e;
+}
+body.theme-mxl .rc-studio-numeral,
+body.theme-mxl .rc-studio-brand-vu {
+  fill: #22c55e;
+}
+body.theme-mxl .rc-studio-brand-name {
+  fill: #8b949e;
+}
+body.theme-mxl .rc-studio-needle-stem,
+body.theme-mxl .rc-studio-needle-tip {
+  fill: #9dff3a;
+}
+
+/* ═════ from WebRouter/src/web-router.css ═════ */
+body.theme-mxl .wr-meter-bezel {
+  fill: #0d1117;
+  stroke: #21262d;
+  stroke-width: 1;
+}
+body.theme-mxl .wr-meter-face {
+  fill: #161b22;
+  stroke: #30363d;
+  stroke-width: 0.8;
+}
+body.theme-mxl .wr-meter-ch-lbl {
+  fill: #22c55e;
+  font-weight: 800;
+  font-size: 7px;
+}
+body.theme-mxl .wr-meter-vu-lbl {
+  fill: #8b949e;
+  font-weight: 800;
+  font-size: 6px;
+}
+body.theme-mxl .wr-meter-arc-norm {
+  stroke: #4ade80;
+  stroke-width: 1.2;
+  fill: none;
+}
+body.theme-mxl .wr-meter-arc-over {
+  stroke: #ef4444;
+  stroke-width: 1.4;
+  fill: none;
+}
+body.theme-mxl .wr-meter-tick {
+  stroke: #8b949e;
+  stroke-width: 0.8;
+}
+body.theme-mxl .wr-meter-tick-red {
+  stroke: #ef4444;
+  stroke-width: 1.0;
+}
+body.theme-mxl .wr-meter-tick-lbl {
+  fill: #8b949e;
+  font-size: 5px;
+  font-weight: bold;
+}
+body.theme-mxl .wr-meter-tick-lbl-red {
+  fill: #ef4444;
+  font-size: 5.5px;
+  font-weight: 900;
+}
+body.theme-mxl .wr-meter-needle {
+  stroke: #9dff3a;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+body.theme-mxl .wr-meter-hub {
+  fill: #22c55e;
+  stroke: #0f172a;
+  stroke-width: 0.6;
+}
+/* Stacked stereo VU: one face, L needle black, R needle red.
+   On the dark default face "black" would vanish, so L is white there. */
+body.theme-mxl .wr-meter-needle.wr-meter-needle-l {
+  stroke: #f1f5f9;
+  stroke-width: 1.4;
+}
+body.theme-mxl .wr-meter-needle.wr-meter-needle-r {
+  stroke: #ef4444;
+  stroke-width: 1.4;
+}
+body.theme-mxl .wr-speaker-deco {
+  display: block;
+  flex: 1;
+  align-self: stretch;
+  min-width: 60px;
+  min-height: 120px;
+  opacity: 0.9;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='34' viewBox='0 0 23 34'%3E%3Cg fill='none' stroke='%23444b52' stroke-width='1'%3E%3Cpath id='h' d='M0-9.5 8.2-4.75V4.75L0 9.5-8.2 4.75V-4.75Z'/%3E%3Cuse href='%23h' x='23'/%3E%3Cuse href='%23h' y='34'/%3E%3Cuse href='%23h' x='23' y='34'/%3E%3Cuse href='%23h' x='11.5' y='17'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 23px 34px repeat;
+}
+
+/* ═════ from css/skins/mxl.css ═════ */
+/* ---------------------------------------------------------------
+   MXL mode (MediaExchangeLayer.com): the future. The Ward-Beck.com console underneath
+   (body keeps theme-wbs-dark), recoloured in the MXL logo's blue with cyan light on a faint grid.
+   --------------------------------------------------------------- */
+body.theme-mxl {
+  --mxl-blue: #1b3f95;
+  --mxl-deep: #040a1c;
+  --mxl-panel: #08132e;
+  --mxl-line: #1d3470;
+  --mxl-cyan: #4fe3ff;
+  --bg-deep: var(--mxl-deep);
+  --bg-panel: var(--mxl-panel);
+  --border-subtle: var(--mxl-line);
+  --ink-primary: #eaf3ff;
+  --ink-secondary: #9fb6e6;
+  --ink-muted: #6b82b8;
+  --accent: var(--mxl-cyan);
+  --accent-blue: var(--mxl-cyan);
+  background:
+    linear-gradient(rgba(79, 227, 255, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(79, 227, 255, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(ellipse at 50% 0%, #0d1f52 0%, var(--mxl-deep) 70%);
+  background-attachment: fixed;
+}
+html:has(body.theme-mxl) {
+  background-color: #040a1c;
+}
+/* Footer bar and the Settings drawer */
+body.theme-mxl .aux-drawer {
+  background: #060f26;
+  border-top-color: var(--mxl-line);
+}
+body.theme-mxl .drawer-toggle {
+  background: linear-gradient(180deg, #0b1a3f 0%, #060f26 100%);
+  border-top: 1px solid rgba(79, 227, 255, 0.35);
+  box-shadow: 0 -1px 12px rgba(79, 227, 255, 0.12);
+  color: #eaf3ff;
+}
+body.theme-mxl .drawer-toggle:hover {
+  background: linear-gradient(180deg, #0e2150 0%, #071430 100%);
+  border-top-color: var(--mxl-cyan);
+}
+body.theme-mxl .btn-settings-cog,
+body.theme-mxl .drawer-gear-label {
+  color: #9fb6e6;
+}
+body.theme-mxl .btn-settings-cog:hover {
+  color: var(--mxl-cyan);
+}
+body.theme-mxl .footer-btn-text {
+  color: #cfe0ff;
+}
+body.theme-mxl .footer-style-btn:hover .footer-btn-text {
+  color: var(--mxl-cyan);
+}
+body.theme-mxl .footer-style-btn:hover svg {
+  filter: drop-shadow(0 0 6px rgba(79, 227, 255, 0.6));
+}
+body.theme-mxl .drawer-grid {
+  background: #060f26;
+}
+body.theme-mxl .drawer-card {
+  background: var(--mxl-panel);
+  border-color: var(--mxl-line);
+  box-shadow: inset 0 1px 0 rgba(79, 227, 255, 0.08);
+}
+body.theme-mxl .drawer-card h4,
+body.theme-mxl .drawer-row label,
+body.theme-mxl .drawer-row .drawer-label {
+  color: #eaf3ff;
+}
+body.theme-mxl .drawer-section-sub {
+  color: #6b82b8;
+  border-color: var(--mxl-line);
+}
+body.theme-mxl .ctrl-select {
+  background: #071430;
+  color: #eaf3ff;
+  border-color: var(--mxl-line);
+}
+/* Meters, the loudness scope and its toolbar */
+body.theme-mxl .meter-stack {
+  background-color: var(--mxl-deep);
+}
+body.theme-mxl .p22-bg {
+  fill: #050d22;
+}
+body.theme-mxl .p22-legend {
+  fill: #9fb6e6;
+}
+body.theme-mxl .meter-unit.dbfs-unit {
+  --dbfs-bg: #050d22;
+  background: #050d22;
+  border-top: 1px solid var(--mxl-line);
+}
+body.theme-mxl .scope-toolbar {
+  background: #060f26;
+  border-color: var(--mxl-line);
+  color: #eaf3ff;
+}
+body.theme-mxl .scope-toolbar-label,
+body.theme-mxl .scope-ctrl-item label {
+  color: #6b82b8;
+}
+body.theme-mxl .scope-tab-btn {
+  background: #0b1a3f;
+  color: #eaf3ff;
+  border-color: var(--mxl-line);
+}
+body.theme-mxl .scope-tab-btn.active {
+  background: var(--mxl-blue);
+  color: #fff;
+  border-color: var(--mxl-cyan);
+  box-shadow: 0 0 8px rgba(79, 227, 255, 0.45);
+}
+body.theme-mxl .scope-val-badge,
+body.theme-mxl .scope-meta-badge {
+  background: #0b1a3f;
+  color: #eaf3ff;
+  border-color: var(--mxl-line);
+}
+/* Data tab, router and the other pages of The Rack */
+body.theme-mxl .routing-console-rack {
+  --eye-grid: #10275c;
+  --eye-spoke: #0c1f4a;
+  --eye-label: #9fb6e6;
+  --eye-ch1: rgba(79, 227, 255, 0.9);
+  --eye-ch2: rgba(120, 150, 255, 0.9);
+  --eye-meter: #ff4fd8;
+  --tone-cyan: #4fe3ff;
+  --tone-ok: #39ffb0;
+  --tone-accent: #4fe3ff;
+}
+body.theme-mxl .rc-telemetry-box,
+body.theme-mxl .rc-eye-hud-card {
+  background: rgba(8, 19, 46, 0.9);
+  border-color: var(--mxl-line);
+}
+body.theme-mxl .rc-telemetry-box-title {
+  border-bottom-color: var(--mxl-line);
+  color: var(--mxl-cyan);
+}
+body.theme-mxl #routingStage,
+body.theme-mxl .wr-rack {
+  --bg-panel: var(--mxl-panel);
+}
+
+/* ═════ from css/components/wbs-modules.css ═════ */
+/* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
+   black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
+html:root body.theme-mxl #dataStage .routing-console-rack.routing-console-rack {
+  --m460-panel: var(--wbs-plate);
+  --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate));
+}
+
+/* ═════ from css/components/clock-popup.css ═════ */
+body.theme-mxl .clock-brand-wbs-modern,
+.clock-modal-overlay.theme-mxl .clock-brand-wbs-modern,
+.clock-svg-root.theme-mxl .clock-brand-wbs-modern {
+  display: inline;
+}
+/* 1. Modern Ward-Beck (Default / theme-wbs-dark) */
+body.theme-mxl .clock-dial-plate,
+.clock-modal-overlay.theme-mxl .clock-dial-plate,
+.clock-svg-root.theme-mxl .clock-dial-plate {
+  fill: url(#meterDialDark);
+}
+body.theme-mxl .clock-baseline-arc,
+.clock-modal-overlay.theme-mxl .clock-baseline-arc,
+.clock-svg-root.theme-mxl .clock-baseline-arc {
+  stroke: #ffffff;
+}
+body.theme-mxl .clock-yellow-band,
+.clock-modal-overlay.theme-mxl .clock-yellow-band,
+.clock-svg-root.theme-mxl .clock-yellow-band {
+  fill: #facc15;
+}
+body.theme-mxl .clock-tick-std,
+.clock-modal-overlay.theme-mxl .clock-tick-std,
+.clock-svg-root.theme-mxl .clock-tick-std {
+  stroke: #ffffff;
+}
+body.theme-mxl .clock-tick-warn,
+.clock-modal-overlay.theme-mxl .clock-tick-warn,
+.clock-svg-root.theme-mxl .clock-tick-warn {
+  stroke: #111317;
+}
+body.theme-mxl .clock-num-std,
+.clock-modal-overlay.theme-mxl .clock-num-std,
+.clock-svg-root.theme-mxl .clock-num-std {
+  fill: #ffffff;
+}
+body.theme-mxl .clock-num-warn,
+.clock-modal-overlay.theme-mxl .clock-num-warn,
+.clock-svg-root.theme-mxl .clock-num-warn {
+  fill: #facc15;
+}
+body.theme-mxl .clock-num-24,
+.clock-modal-overlay.theme-mxl .clock-num-24,
+.clock-svg-root.theme-mxl .clock-num-24 {
+  fill: #718096;
+}
+body.theme-mxl .clock-nrc-lbl,
+.clock-modal-overlay.theme-mxl .clock-nrc-lbl,
+.clock-svg-root.theme-mxl .clock-nrc-lbl {
+  fill: #94a3b8;
+}
+body.theme-mxl .clock-nrc-sub,
+.clock-modal-overlay.theme-mxl .clock-nrc-sub,
+.clock-svg-root.theme-mxl .clock-nrc-sub {
+  fill: #64748b;
+}
+body.theme-mxl .clock-nrc-srv,
+.clock-modal-overlay.theme-mxl .clock-nrc-srv,
+.clock-svg-root.theme-mxl .clock-nrc-srv {
+  fill: #94a3b8;
+}
+body.theme-mxl .clock-nrc-leaf-path,
+.clock-modal-overlay.theme-mxl .clock-nrc-leaf-path,
+.clock-svg-root.theme-mxl .clock-nrc-leaf-path {
+  fill: #ef4444 !important;
+}
+
+/* ═════ from css/skins/data-themes.css ═════ */
+body.theme-mxl {
+  /* MediaExchangeLayer.com: MXL blue, cyan light */;
+  --wbs-rail-hi: #3a5cb0;
+  --wbs-rail-mid: #1b3f95;
+  --wbs-rail-lo: #0a1a44;
+  --wbs-rail-line: #040a1c;
+  --wbs-bay-bg: #040a1c;
+  --wbs-plate: linear-gradient(90deg, #13285e 0%, #0f2251 6%, #0b1b42 94%, #081536 100%);
+  --wbs-plate-v: linear-gradient(90deg, #13285e 0%, #0f2251 20%, #0b1b42 80%, #081536 100%);
+  --wbs-ink: #eaf3ff;
+  --wbs-legend: #4fe3ff;
+  --wbs-edge: transparent;
+}
+
+/* ═════ from css/skins/wbs-dark-console.css ═════ */
+/* Ward-Beck.com (Modern Studio Dark, the default theme) for the console racks: data, routing and
+   generators. Navy from the base rules becomes the charcoal of wbs-dark.css at the same lightness;
+   bright accents are kept. Generated from the rack CSS; regenerate after palette changes. */
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .routing-console-rack {
+  background: #101113;
+  border: 2px solid #34383f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .routing-rack-header {
+  border-bottom: 2px solid #2e3138;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .routing-wbs-badge {
+  background: #1d2024;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-badge {
+  background: #141619;
+  border: 1px solid #3c4049;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-buffer-card {
+  background: #0e1012;
+  border: 1px solid #32353d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-telemetry-pill {
+  background: #060607;
+  border: 1px solid #292c33;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-stat-box {
+  background: #070809;
+  border: 1px solid #24262c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-linear-unwrap {
+  background: #070809;
+  border: 1px solid #24262c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-unwrap-bar {
+  border: 1px solid #34383f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-slice-past {
+  background: #444953;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-slice-headroom {
+  background: #1a1c1f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .routing-aux-panels {
+  border-top: 2px solid #2e3138;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-pod-panel,
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-abb-panel {
+  background: #0e1012;
+  border: 1px solid #32363d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-panel-title {
+  border-bottom: 1px solid #282b31;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-power-btn {
+  background: #23262b;
+  border: 1px solid #3f444d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-power-btn:hover {
+  background: #34383f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-btn-sel {
+  background: #191b1f;
+  border: 1px solid #3c414a;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-btn-sel:hover {
+  background: #2f3239;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-btn-sel.active {
+  background: #535966;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-led-dot {
+  background: #383c45;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-led-rack {
+  background: #08080a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-led-indicator {
+  background: #25282d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-xmxl-bar {
+  background: #0d0e10;
+  border: 1px solid #33363e;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-xmxl-pill {
+  background: #131417;
+  border: 1px solid #41464f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-xmxl-pill:hover {
+  background: #212328;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-xmxl-pill.active {
+  background: #24272c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-xmxl-flow-btn {
+  background: #141619;
+  border: 1px solid #34383f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-loudness-strip {
+  background: #0b0c0d;
+  border: 1px solid #212428;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-top-monitoring-deck {
+  background: #08090a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-deck-header {
+  border-bottom: 1px solid #27292f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-eye-canvas-container {
+  background: #050607;
+  border: 1px solid #1e2024;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-phase-track {
+  background: #0c0c0e;
+  border: 1px solid #2b2e35;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-eye-hud-card {
+  background: #08090a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-pipeline-card {
+  background: #0c0c0e;
+  border: 1px solid #24262c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-telemetry-box {
+  background: #08090a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-telemetry-box-title {
+  border-bottom: 1px solid #191b1f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-pipeline-footer {
+  border-top: 1px solid #191b1f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-pill-aes67 {
+  background: #464b55 !important;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-cbc-studio-panel {
+  background: #101113;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-cbc-select {
+  background: #08090a;
+  border: 1px solid #33363e;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-cbc-btn {
+  background: #0c0d0f;
+  border: 1px solid #272a30;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-cbc-btn:hover {
+  background: #1d1f23;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-gen-card {
+  background: #050607;
+  border: 1px solid #1e2024;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-gen-bar {
+  background: #141619;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .pg-fix-backdrop {
+  background: rgba(6, 6, 7, 0.62);
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .rc-cbc-svc {
+  border: 1px solid #383c45;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-rack {
+  background: #101113;
+  border: 2px solid #34383f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-rack-header {
+  border-bottom: 2px solid #2e3138;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-wbs-badge {
+  background: #1d2024;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-badge {
+  background: #141619;
+  border: 1px solid #3c4049;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-bay {
+  background: #0c0c0e;
+  border: 1px solid #2b2e35;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-bay-header {
+  border-bottom: 1px solid #24272d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-strip {
+  background: #131417;
+  border: 1px solid #30343b;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-strip.selected {
+  background: #1d1f23;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-pill-sys {
+  background: #535966;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-pill-out {
+  background: #383c45;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-meter-bezel {
+  fill: #121416;
+  stroke: #2a2d34;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-meter-face {
+  fill: #1b1d21;
+  stroke: #34383f;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-meter-hub {
+  stroke: #18191d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-meter-bar-track {
+  background: #070809;
+  border: 1px solid #22252a;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-btn-engage {
+  background: #24262c;
+  border: 1px solid #3f444d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-btn-engage:hover {
+  background: #32363d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-btn-to-speakers {
+  background: #151619;
+  border: 1px solid #33363e;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-btn-to-speakers:hover {
+  background: #272a30;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-btn-out-tool {
+  background: #1c1e22;
+  border: 1px solid #32363d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-btn-out-tool:hover {
+  background: #2f3239;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-matrix-card {
+  background: #0e1012;
+  border: 1px solid #32353d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-btn-master-speakers.inactive {
+  background: #25282d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-matrix-table th {
+  border-bottom: 1px solid #2b2e35;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-th-row {
+  border-bottom: 1px solid #1f2126;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-td-crosspoint {
+  border-bottom: 1px solid #1f2126;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-matrix-btn {
+  background: #141518;
+  border: 2px solid #2e3138;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-matrix-btn:hover {
+  background: #202327;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-matrix-led {
+  background: #32353d;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-grid .wr-grid-in {
+  border-bottom: 1px solid #1f2126;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-grid tfoot td,
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-grid tfoot th {
+  border-top: 2px solid #2e3138;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .wr-grid thead .wr-grid-out {
+  border-bottom: 2px solid #2e3138;
+}
+:is(body.theme-mxl.theme-mxl.theme-mxl.theme-mxl) .routing-console-rack {
+  --eye-grid: #1d1f23;
+  --eye-spoke: #22252a;
+}

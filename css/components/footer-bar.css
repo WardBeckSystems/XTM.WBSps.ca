@@ -42,12 +42,6 @@
   transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
 }
 
-body.theme-mccurdy .footer-logo-badge,
-body.theme-mccurdy .footer-style-btn svg {
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.25) 55%, rgba(255, 255, 255, 0.06) 75%, transparent 100%);
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18));
-}
-
 .footer-style-btn:hover .footer-logo-badge,
 .footer-style-btn:hover svg {
   background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.25) 0%, rgba(56, 189, 248, 0.10) 55%, rgba(56, 189, 248, 0.02) 75%, transparent 100%);
@@ -80,59 +74,11 @@ body.theme-mccurdy .footer-style-btn svg {
   text-decoration: none;
 }
 
-body.theme-mccurdy .wbs-ca-text,
-body.theme-mccurdy .wbs-com-text,
-body.theme-mccurdy .mc-ca-text,
-body.theme-mccurdy .mc-com-text,
-body.theme-mccurdy .mxl-text,
-body.theme-mccurdy .wbsps-text,
-body.theme-mccurdy .build-stamp {
-  color: #1e293b !important;
-  text-shadow: none !important;
-  text-decoration: none;
-}
-
-body.theme-mccurdy .footer-style-btn:hover .mc-ca-text,
-body.theme-mccurdy .footer-style-btn:hover .mc-com-text,
-body.theme-mccurdy .footer-style-btn:hover .mxl-text,
-body.theme-mccurdy .footer-style-btn:hover .wbs-ca-text,
-body.theme-mccurdy .footer-style-btn:hover .wbs-com-text,
-body.theme-mccurdy .footer-style-btn:hover .wbsps-text {
-  color: #000000 !important;
-  text-decoration: none;
-}
-
-body.theme-mccurdy-dark .wbs-ca-text,
-body.theme-mccurdy-dark .wbs-com-text,
-body.theme-mccurdy-dark .mc-ca-text,
-body.theme-mccurdy-dark .mc-com-text,
-body.theme-mccurdy-dark .mxl-text,
-body.theme-mccurdy-dark .wbsps-text {
-  color: #f8fafc;
-  text-decoration: none;
-}
-
 .wbsps-btn {
   color: #cbd5e1;
 }
 
 .wbsps-btn:hover {
-  color: #ffffff;
-}
-
-body.theme-mccurdy .wbsps-btn {
-  color: #334155;
-}
-
-body.theme-mccurdy .wbsps-btn:hover {
-  color: #0f172a;
-}
-
-body.theme-mccurdy-dark .wbsps-btn {
-  color: #cbd5e1;
-}
-
-body.theme-mccurdy-dark .wbsps-btn:hover {
   color: #ffffff;
 }
 
@@ -243,21 +189,6 @@ body.theme-mccurdy-dark .wbsps-btn:hover {
   letter-spacing: 0.5px;
   font-style: italic;
   padding: 0 3px;
-}
-
-body.theme-mccurdy .footer-view-btn,
-body.theme-mccurdy-light .footer-view-btn,
-body.theme-wbs-ca .footer-view-btn {
-  color: #475569;
-}
-
-body.theme-mccurdy .footer-view-btn.active,
-body.theme-mccurdy-light .footer-view-btn.active,
-body.theme-wbs-ca .footer-view-btn.active {
-  background: #111417;
-  border-color: #ff7700;
-  color: #ff7700;
-  box-shadow: 0 0 8px rgba(255, 119, 0, 0.4);
 }
 
 
