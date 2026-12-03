@@ -343,7 +343,7 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
 /* Blank panels are blank modules (src/app/rack-ratio.ts): the bay's own fillers give way to them; what is
    narrower than a module is plain panel. One row is centred, rows start at the left. */
 .routing-unit .wbs-bay::before, .routing-unit .wbs-bay::after { display: none !important; }
-.routing-unit :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: center; background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) !important; }
+.routing-unit :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: safe center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) !important; }
 .routing-unit.rack-cascade :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: flex-start; }
 .rack-blank .wbs-mod-top { margin-top: 0; }
 /* blanks stay at the ends, whatever order a bay gives its modules */
@@ -367,3 +367,8 @@ html:root body:not(.theme-wbs-ca) #dataStage .routing-console-rack.routing-conso
    they match the theme like the eye module does. */
 #dataStage .pg-svg { background: var(--m460-panel); background-size: 175px 100%; }
 #dataStage .pg-svg .pg-lane { fill: transparent; }
+/* The part-module a row leaves at its edge goes to the last blank, which grows by it: one blank module
+   at the end, not a sliver at each side (user, 2026-12-03: "a full module instead of 2 cheeks"). */
+.routing-unit:not(.rack-cascade) .rack-blank-r:last-child { flex: 1 0 auto; }
+.routing-unit:not(.rack-cascade) .rack-blank-rest { flex: 1 1 0; min-width: 0; }
+.rack-blank-rest { order: 100; }

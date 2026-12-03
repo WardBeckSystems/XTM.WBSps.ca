@@ -4,7 +4,7 @@
  * tall, drawn at one size (REF_W × REF_H) and zoomed, so its face keeps its proportions everywhere.
  * The Rack never stretches a module longer: when there is room for another row of modules, another
  * row is made, and the modules cascade into it. If one piece is wider than a row (the router's
- * crosspoint table, one module per output), the rows get smaller until it fits across.
+ * crosspoint table, one module per output), it scrolls sideways at full height.
  *
  * Each stage of The Rack gets --rack-z (the zoom) and --rack-rows; .rack-cascade when it has rows > 1.
  */
@@ -48,18 +48,19 @@ function fit(stage: HTMLElement): void {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return; // hidden: done again when shown
   const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
-  const widest = Math.max(1, ...bays.flatMap(atoms));
-  // as many rows as there is room for at the module's own height …
+  // as many rows as there is room for at the module's own height (never more: a row the modules leave
+  // empty only shrinks them; user, 2026-12-03: "router modules need attention") …
   let rows = Math.max(1, Math.floor(H / REF_H + 0.01));
-  // … and more if the widest piece would not fit across a row
-  rows = Math.max(rows, Math.ceil((H * RATIO * widest) / W - 0.01));
-  // … and, once there are rows to cascade into, more until every module has a place
+  // … and, once there are rows to cascade into, more until every module has a place. A piece wider than
+  // a row (the router's crosspoint table) keeps the height and scrolls sideways instead.
   const pieces = bays.map(atoms);
-  const needs = (n: number) => {
-    const cap = Math.max(1, Math.floor(W / ((H / n) * RATIO) + 0.01));
-    return Math.max(0, ...pieces.map((ps) => { let r = 1, used = 0; for (const u of ps) { if (used && used + u > cap) { r++; used = 0; } used += u; } return r; }));
-  };
-  if (rows > 1) while (needs(rows) > rows && rows < 12) rows++;
+  const cap = (n: number) => Math.max(1, Math.floor(W / ((H / n) * RATIO) + 0.01));
+  const needs = (n: number) => Math.max(0, ...pieces.map((ps) => { let r = 1, used = 0; for (const u of ps) { if (used && used + u > cap(n)) { r++; used = 0; } used += u; } return r; }));
+  if (rows > 1 && needs(rows) > rows) {
+    let r = rows + 1;
+    while (r <= 12 && needs(r) > r) r++;
+    if (r <= 12 && Math.max(...pieces.flat(), 1) <= cap(r)) rows = r;
+  }
   const z = H / rows / REF_H;
   stage.style.setProperty('--rack-z', z.toFixed(4));
   stage.style.setProperty('--rack-rows', String(rows));
@@ -83,7 +84,10 @@ function blanks(bays: Element[], pieces: number[][], cap: number, rows: number):
     if (rows === 1) {
       const free = cap - used, left = Math.floor(free / 2);
       if (left) bay.prepend(make(left, 'l'));
+      // the right-hand blanks take the rest, and the last of them the part-module left over at the edge
+      // (user, 2026-12-03: "a full module instead of 2 cheeks")
       if (free - left) bay.append(make(free - left, 'r'));
+      else bay.append(make(1, 'rest')); // the modules fill the row: a blank as wide as what is left over
     } else {
       const n = cap - used + (rows - r) * cap;
       if (n) bay.append(make(n, 'r'));
