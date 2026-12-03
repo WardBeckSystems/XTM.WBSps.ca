@@ -349,3 +349,30 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
 /* blanks stay at the ends, whatever order a bay gives its modules */
 .rack-blank-l { order: -100 !important; }
 .rack-blank-r { order: 100 !important; }
+
+/* Data tab in Ward-Beck.ca (user, 2026-12-03): the eye module and the pipeline lanes wear the module's
+   colour (--wbs-plate, the brushed aluminium), not the dark M460 face; their cards are the white scribble
+   strips the other modules use, lettered in the module's ink. The eye keeps its black bezel. */
+html body.theme-wbs-ca #dataStage .routing-console-rack .rc-eye-col {
+  background:
+    var(--m460-screw) right 8px top 4px / 14px 14px no-repeat,
+    var(--m460-screw) left 8px bottom 6px / 14px 14px no-repeat,
+    var(--m460-trim-v) left 0 top 0 / 3.5px 100% no-repeat,
+    var(--m460-trim-v) right 0 top 0 / 3.5px 100% no-repeat,
+    var(--wbs-plate);
+  border-color: var(--wbs-edge);
+}
+html body.theme-wbs-ca #dataStage .routing-console-rack .rc-eye-hud-card { background: var(--wbs-strip); border-color: var(--wbs-strip-edge); box-shadow: none; }
+html body.theme-wbs-ca #dataStage .routing-console-rack :is(.rc-eye-hud-label, .rc-eye-hud-sub) { color: var(--wbs-strip-sub); }
+html body.theme-wbs-ca #dataStage .routing-console-rack .rc-eye-hud-val { color: var(--wbs-strip-ink); }
+html body.theme-wbs-ca #dataStage .routing-console-rack .rc-eye-hud-val.rc-tone-ok { color: #15803d; }
+html body.theme-wbs-ca #dataStage .routing-console-rack .rc-eye-hud-val.rc-tone-meter { color: #c2410c; }
+html body.theme-wbs-ca #dataStage .rc-pipeline-graph .pg-svg { background: transparent; }
+html body.theme-wbs-ca #dataStage .pg-svg .pg-lane { fill: #dcd9cc; stroke: var(--wbs-edge); }
+html body.theme-wbs-ca #dataStage .pg-svg :is(.pg-head, .pg-brand, .pg-model) { fill: var(--wbs-ink); }
+html body.theme-wbs-ca #dataStage .pg-svg .pg-node rect { fill: var(--wbs-strip); }
+html body.theme-wbs-ca #dataStage .pg-svg .pg-node:not(.pg-routed, .pg-tp, .pg-pick, .pg-focus) rect { stroke: var(--wbs-strip-edge); }
+html body.theme-wbs-ca #dataStage .pg-svg .pg-label { fill: var(--wbs-strip-ink); }
+html body.theme-wbs-ca #dataStage .pg-svg .pg-sub, html body.theme-wbs-ca #dataStage .pg-svg .pg-more { fill: var(--wbs-strip-sub); }
+html body.theme-wbs-ca #dataStage .pg-svg .pg-badge { fill: var(--wbs-legend); }
+html body.theme-wbs-ca #dataStage .pg-status { color: var(--wbs-ink); }
