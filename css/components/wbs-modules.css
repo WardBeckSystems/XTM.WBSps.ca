@@ -333,3 +333,10 @@ body:not(.theme-wbs-ca):not(.theme-mccurdy):not(.theme-mccurdy-light):not(.theme
 #dataStage .rc-eye-hud-label { font-size: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #dataStage .rc-eye-hud-val { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #dataStage .rc-eye-hud-sub { font-size: 0.52rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Arpeggio (user, 2026-12-03): the synth (CH) left of the tracks, then the roll, the ARP module right of the roll */
+.rc-arp-panel.wbs-bay::before { order: -1; }
+.rc-arp-panel.wbs-bay > .rc-arp-ch-mod { order: 1; }
+.rc-arp-panel.wbs-bay > .rc-arp-tracks-mod { order: 2; }
+.rc-arp-panel.wbs-bay > .rc-arp-roll-mod { order: 3; }
+.rc-arp-panel.wbs-bay > .wbs-mod:not(.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-arp-roll-mod) { order: 4; }
+.rc-arp-panel.wbs-bay::after { order: 5; }
