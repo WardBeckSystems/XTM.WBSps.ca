@@ -71,15 +71,27 @@ function fit(stage: HTMLElement): void {
   const unitH = REF_H * (+(stage.dataset.rackH || 1) || 1) + (stage.querySelector('.ir-slot') ? HAT : 0);
   // ten modules across (a hair under, so ten always fit one line); as many racks down as there is
   // room for at that size, and never taller than the stage
-  const zW = W / (PER_RACK * REF_W) * 0.999;
-  const rows = Math.max(1, Math.floor(H / (unitH * zW) + 0.01));
-  const z = Math.min(zW, H / rows / unitH);
-  // every piece of the stage, in order, into racks of ten; a tab holds `rows` racks
+  const across = (n: number) => {
+    const zW = W / (n * REF_W) * 0.999;
+    const rows = Math.max(1, Math.floor(H / (unitH * zW) + 0.01));
+    return { n, rows, z: Math.min(zW, H / rows / unitH) };
+  };
+  // a rack only ever splits at its centre (user, 2026-12-04: "5 and 5 split … always have a center split
+  // point"): on a tall, narrow window a rack of ten stands as two rows of five, never 6 + 4 or a row of ten
+  // shrunk to a sliver, when the halves come out bigger. A tab then holds whole racks (rows in pairs).
+  let lay = across(PER_RACK);
+  const half = across(PER_RACK / 2);
+  if (half.rows >= 2) {
+    half.rows -= half.rows % 2;
+    if (half.z > lay.z) lay = half;
+  }
+  const { rows, z } = lay;
+  // every piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves); a tab holds `rows`
   const pieces = bays.map(atoms);
   const pageOf = new Map<Piece, number>();
   let rack = 0, used = 0;
   for (const p of pieces.flat()) {
-    if (used && used + p.u > PER_RACK) { rack++; used = 0; }
+    if (used && used + p.u > lay.n) { rack++; used = 0; }
     used += p.u;
     pageOf.set(p, Math.floor(rack / rows));
   }

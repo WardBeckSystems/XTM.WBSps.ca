@@ -5,7 +5,8 @@
  *
  *   RECEIVER  the MXL flow the module takes (any domain, 1 … 64 channels; another module's output chains them);
  *           under it what it transmits: <source>.Filtered / .Equalized / .Compressed / .Gated. The TAP runs it
- *           (src/audio/engine/racks.ts → /api/racks); without the TAP the module is dim.
+ *           (src/audio/engine/racks.ts → /api/racks); without the TAP the module is still drawn in colour, idle
+ *           (nothing lit), with a note that it needs the TAP (user, 2026-12-04).
  *   IN / OUT  a small monitor: a bar per channel in and out (5.1, 7.1.4, 22.2 … as many as the flow has).
  *   IN      the module's own in / out switch (its EQ IN, INSERT, GATE …): a latching key.
  *   knobs   drag up / down (or the wheel) to turn, double-click for the panel's default; the value under it.
@@ -15,6 +16,7 @@
  * their modules; this draws and drives them.
  */
 
+import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
@@ -144,7 +146,9 @@ const VU_SCALE = (() => {
     + `<g class="ir-vu-red" fill="#b8291c" stroke="#b8291c">${l(94, 74, 2.2)}<line x1="128" y1="74" x2="128" y2="178" stroke-width="2.8"/>${t(89, 79, '+3', 14)}${l(104, 112, 2)}${t(98, 117, '+2', 14)}${l(108, 146, 2)}${t(102, 151, '+1', 14)}${l(112, 178, 2.2)}</g>`
     + `<g fill="#262420" stroke="#262420"><line x1="128" y1="178" x2="128" y2="375" stroke-width="1.8"/>${l(104, 178, 2)}${t(98, 183, '0', 15)}${t(82, 182, 'VU', 10, ' letter-spacing="0.5"')}`
     + `${l(112, 205, 1.5)}${l(112, 231, 1.5)}${l(112, 256, 1.5)}${l(112, 279, 1.5)}${l(104, 301, 1.9)}${t(98, 305, '-5', 13)}${l(113, 325, 1.4)}${l(104, 347, 1.8)}${t(98, 351, '-10', 12)}${l(106, 375, 1.6)}${t(100, 379, '-20', 11)}</g>`
-    + `<g transform="translate(93 47)"><rect x="-26" y="-11" width="52" height="19" rx="7" fill="none" stroke="#3b362e" stroke-width="1.4"/><text x="0" y="3" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="12" letter-spacing="1.2" fill="#3b362e">WBS</text></g></g>`;
+    // the dial's Ward-Beck logo, the real one (user, 2026-12-04: "this is not the logo … i expect the actual crest and
+    // text"): the WBS cartouche and lettering of the M467's meter, as the big VU dials draw it (lib/wbs-logo.ts)
+    + `<g transform="translate(66 36.4) scale(0.73)"><path d="${WBS_LOGO_PATH}" fill="#3b362e" fill-rule="evenodd"/></g></g>`;
 })();
 
 function vuSvg(_v: PanelVu): string {
@@ -311,19 +315,19 @@ function faceHtml(f: InsertFace): string {
     : '';
   const receiver = `<div class="wbs-mod-grp ir-rx${keyed ? ' ir-rx-keyed' : ''}" data-title="RECEIVER">
       <select class="ir-rx-pick" data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>${keyPick}
-      <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : ''))}">${esc(m?.error || m?.out_label || '')}</div>
+      <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}${racks.online ? '' : ' ir-tx-note'}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : racks.online ? '' : 'The Ward-Beck Audio Tap runs the racks: start it to put this module on a router input'))}">${esc(m?.error || m?.out_label || (racks.online ? '' : 'needs the Ward-Beck Audio Tap'))}</div>
       <div class="ir-mon${m ? '' : ' wbs-dim'}" data-ir-mon="${f.id}" title="IN above, OUT below: a bar per channel">${bars('in')}${bars('out')}</div>
     </div>`;
   const groups = f.groups.map((g) => {
     const knobs = g.ctls.filter((c) => c.kind === 'knob' || c.kind === 'steps');
     const keys = g.ctls.filter((c) => c.kind === 'key' || c.kind === 'choice');
-    return `<div class="wbs-mod-grp${row < 0 ? ' wbs-dim' : ''}" data-title="${esc(g.title)}">
+    return `<div class="wbs-mod-grp${row < 0 ? ' ir-idle' : ''}" data-title="${esc(g.title)}">
       ${keys.length ? `<div class="wbs-keys" style="--wbs-keys:${Math.min(3, keys.reduce((n, c) => n + (c.kind === 'choice' ? c.choices.length : 1), 0))}">${keys.map((c) => ctlHtml(f, c, s)).join('')}</div>` : ''}
       ${knobs.length ? `<div class="ir-knobs">${knobs.map((c) => ctlHtml(f, c, s)).join('')}</div>` : ''}
     </div>`;
   }).join('');
   const lamps = f.lamps?.length
-    ? `<div class="wbs-mod-grp ir-lamps${row < 0 ? ' wbs-dim' : ''}">${f.lamps.map(([k, l, col]) => `<span class="ir-lamp ir-lamp-${col}" data-ir-lamp="${k}"><i></i>${esc(l)}</span>`).join('')}</div>`
+    ? `<div class="wbs-mod-grp ir-lamps${row < 0 ? ' ir-idle' : ''}">${f.lamps.map(([k, l, col]) => `<span class="ir-lamp ir-lamp-${col}" data-ir-lamp="${k}"><i></i>${esc(l)}</span>`).join('')}</div>`
     : '';
   const inKey = f.inKey
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
@@ -331,8 +335,8 @@ function faceHtml(f: InsertFace): string {
   return `<div class="ir-slot" data-rack-units="1">${receiver}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>
-    ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' wbs-dim' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}
-    <div class="ir-foot${row < 0 ? ' wbs-dim' : ''}">${inKey}</div>`}
+    ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}
+    <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
   </section></div>`;
 }
 

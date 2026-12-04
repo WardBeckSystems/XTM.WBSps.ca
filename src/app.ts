@@ -187,7 +187,16 @@ export async function initApp(): Promise<void> {
   if (comsStageEl) new ComsView(comsStageEl).build();
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
   const monitorStageEl = document.getElementById('monitorStage');
-  if (monitorStageEl) new MonitorView(monitorStageEl, { links: webRouter?.monitorLinks() }).build();
+  if (monitorStageEl) {
+    new MonitorView(monitorStageEl, { links: webRouter?.monitorLinks() }).build();
+    // the IFBs (headphone interrupts) sit in the Monitoring rack after the M475As (user, 2026-12-04: "these belong in
+    // the monitoring section"); COMS runs them
+    const ifbs = document.createElement('div');
+    ifbs.className = 'coms-ifbs';
+    ifbs.style.display = 'contents';
+    monitorStageEl.querySelector('.mon-end')?.after(ifbs);
+    new ComsView(ifbs, { part: 'ifb' }).build();
+  }
   bindSoftStart(document.getElementById('chkSoftStart') as HTMLInputElement | null);
   const loggingStageEl = document.getElementById('loggingStage');
   if (loggingStageEl) new LoggingView(loggingStageEl).build();

@@ -3,12 +3,12 @@
  * Lower Console Bay views, picked from the Settings cog's drop-up menu:
  * loudness · data · routing · generators · transmitters · timing (then Settings).
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
- * - monitoring: the M475As (Cue/HP, one per hardware output) and the Bluetooth modules (Monitor.WBSps.ca)
+ * - monitoring: the M475As (Cue/HP, one per hardware output), the IFBs (COMS) and the Bluetooth modules (Monitor.WBSps.ca)
  * - data:       Scanalyzer Audio Eye & pipeline graph
  * - filters:    the FILTERS rack: M464, M404, M462, M462A, M462B on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
- * - coms:       the COMS rack: M451 talkback, coms lines, IFBs, talk crosspoints (COMS.WBSps.ca)
+ * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)

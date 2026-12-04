@@ -20,7 +20,7 @@
 .ir-knob:hover .ir-skirt { filter: brightness(1.15); }
 .ir-knob .ir-legend { font: 800 0.5rem/1 ui-monospace, monospace; letter-spacing: 0.05em; color: var(--wbs-legend, #ea580c); margin-top: 1px; }
 .ir-knob .ir-val { font: 700 0.56rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
-.wbs-dim .ir-knob { cursor: default; }
+.wbs-dim .ir-knob, .ir-idle .ir-knob { cursor: default; }
 .ir-lamps { display: flex; justify-content: space-around; gap: 2px; margin: 2px 0; }
 .ir-lamp { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 0.5rem/1 ui-monospace, monospace; color: var(--wbs-legend, #ea580c); }
 .ir-lamp i { width: 10px; height: 10px; border-radius: 50%; background: #2a2e33; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
@@ -81,6 +81,7 @@
 .ir-rx-pick:disabled { opacity: 0.5; cursor: default; }
 .ir-tx { min-height: 1.15em; font: 700 0.52rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #9bd17a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .ir-tx.ir-tx-err { color: #ef4444; }
+.ir-tx.ir-tx-note { color: #e0b44a; font-weight: 600; }
 .ir-mon { display: grid; grid-template-rows: 1fr 1fr; gap: 2px; height: 30px; padding: 2px; box-sizing: border-box; background: #0b0c0e; border: 1px solid #000; border-radius: 1px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8); }
 .ir-mon-row { display: flex; align-items: flex-end; gap: 1px; min-height: 0; }
 .ir-mon-row > i {

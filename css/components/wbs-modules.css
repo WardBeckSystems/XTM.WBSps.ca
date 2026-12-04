@@ -236,6 +236,9 @@
 /* a group whose function is switched off (POD-33 LEVEL Off): greyed out, still settable for when it comes back */
 .wbs-mod-grp.wbs-dim { opacity: 0.32; filter: grayscale(1); transition: opacity 0.15s ease, filter 0.15s ease; }
 .wbs-mod-grp.wbs-dim .wbs-sel.active::after, .wbs-mod-grp.wbs-dim .wbs-key.active { box-shadow: none; } /* nothing glows that isn't playing */
+/* a rack module the TAP is not running (user, 2026-12-04: "should always show up in colour and drawn … just with a
+   note"): full colour, nothing glows */
+.wbs-mod-grp.ir-idle .wbs-sel.active::after, .wbs-mod-grp.ir-idle .wbs-key.active { box-shadow: none; }
 
 /* Phase: one module, the console's VU meter reprinted -1 … +1 (src/views/phase-meter.ts), as tall as the bay;
    the module is as wide as its meter (the meter's aspect plus the top and the foot screw) */
