@@ -132,6 +132,8 @@
       <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
+      <!-- COMS (COMS.WBSps.ca): M451 talkback, four coms lines, two IFBs, the talk crosspoints -->
+      <div class="meter-unit routing-unit" id="comsStage" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output) and the Bluetooth modules -->
       <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
@@ -191,6 +193,10 @@
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="P160: POD16 stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">P160</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="COMS: M451 talkback, coms lines, headphone interrupts, the party bus and the talk crosspoints">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">COMS</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Web Router (inputs × outputs grid)">
             <span class="footer-view-led"></span>
@@ -705,7 +711,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.1.21</span>
+            <span class="build-stamp">v2.1.22</span>
           </div>
         </div>
       </div>
