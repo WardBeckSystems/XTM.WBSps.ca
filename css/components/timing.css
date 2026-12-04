@@ -94,3 +94,7 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .lg-bay .lg-mod-log .lg-log { flex: 1 1 auto; min-height: 0; max-height: none; background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border-color: var(--wbs-strip-edge, #9a968a); }
 .lg-bay .lg-mod-log .lg-t { color: var(--wbs-strip-sub, #444); }
 .lg-bay .rc-moved-mod { --wbs-mod-w: 250px; --wbs-mod-max: 280px; }
+
+/* The Rack: PTP is three modules wide, NTP two (user, 2026-12-03) */
+.routing-unit .tm-timing .tm-mod-ptp { --rack-units: 3; }
+.routing-unit .tm-timing .tm-mod-ntp { --rack-units: 2; }
