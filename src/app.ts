@@ -51,6 +51,7 @@ import { MonitorView, bindSoftStart } from '../Monitor.WBSps.ca/web';
 import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
+import { ComsView } from '../COMS.WBSps.ca/web';
 import { inserts } from './audio/engine/inserts';
 import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
@@ -181,6 +182,8 @@ export async function initApp(): Promise<void> {
   if (compressorStageEl) new CompressorView(compressorStageEl).build();
   const p160StageEl = document.getElementById('p160Stage');
   if (p160StageEl) new P160View(p160StageEl).build();
+  const comsStageEl = document.getElementById('comsStage');
+  if (comsStageEl) new ComsView(comsStageEl).build();
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
   const monitorStageEl = document.getElementById('monitorStage');
   if (monitorStageEl) new MonitorView(monitorStageEl, { links: webRouter?.monitorLinks() }).build();

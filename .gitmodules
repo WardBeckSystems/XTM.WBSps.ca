@@ -16,3 +16,6 @@
 [submodule "P160.WBSps.ca"]
 	path = P160.WBSps.ca
 	url = https://github.com/WardBeckSystems/P160.WBSps.ca.git
+[submodule "COMS.WBSps.ca"]
+	path = COMS.WBSps.ca
+	url = https://github.com/WardBeckSystems/COMS.WBSps.ca.git
