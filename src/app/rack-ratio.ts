@@ -67,7 +67,8 @@ function fit(stage: HTMLElement): void {
   const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
   // a module with its RECEIVER under it (an insert rack, css/components/insert-rack.css --ir-hat) is not
   // shrunk to make room: a row is then a whole module and the receiver tall
-  const unitH = REF_H + (stage.querySelector('.ir-slot') ? HAT : 0);
+  // a stage of shorter modules (data-rack-h: the Transmitters are half height, two rows) fits more rows
+  const unitH = REF_H * (+(stage.dataset.rackH || 1) || 1) + (stage.querySelector('.ir-slot') ? HAT : 0);
   // ten modules across (a hair under, so ten always fit one line); as many racks down as there is
   // room for at that size, and never taller than the stage
   const zW = W / (PER_RACK * REF_W) * 0.999;

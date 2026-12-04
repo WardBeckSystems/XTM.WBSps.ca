@@ -373,3 +373,19 @@
 .pg-svg .pg-brand-mxl { display: none; }
 /* a module on another tab of the same racks (src/app/rack-ratio.ts: ten modules to a rack) */
 .routing-unit .rack-spill { display: none !important; }
+
+/* Transmitters (user, 2026-12-03: "DOUBLE ROW top and bottom"): half-height modules, two rows of them
+   (#mxlStage data-rack-h="0.5", src/app/rack-ratio.ts); the meter, the eye and the name on the face, the
+   details (TX, SDP, ID, the standards) pop out over the module from its name */
+#mxlStage.routing-unit :is(.wbs-mod, .dv-m498) { height: 287.1px !important; }
+#mxlRingsStage .wbs-mod.rc-tx-mod { padding-bottom: 24px; gap: 3px; }
+#mxlRingsStage .rc-tx-mod .rc-tx-bars { height: 40px; }
+#mxlRingsStage .rc-tx-mod .rc-flow-eye { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; height: auto; }
+#mxlRingsStage .rc-tx-mod .rc-flow-ring-name { flex: none; width: 100%; cursor: pointer; }
+#mxlRingsStage .rc-tx-mod .rc-flow-ring-name[aria-expanded="true"] { box-shadow: 0 0 0 2px #22c55e; }
+.rc-tx-pop {
+  position: absolute; left: 4px; right: 4px; bottom: 50px; z-index: 5; padding: 6px 5px 4px;
+  display: flex; flex-direction: column; gap: 3px; cursor: default;
+  background: var(--wbs-plate, #25292e); border: 1px solid #000; border-radius: 2px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+.rc-tx-pop[hidden] { display: none; }

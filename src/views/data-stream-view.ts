@@ -89,6 +89,8 @@ export class DataStreamView {
     const ringsHost = document.getElementById('mxlRingsStage');
     const buffer = this.container.querySelector('.rc-data-buffer');
     if (ringsHost && buffer) { ringsHost.appendChild(buffer); this.ringsHost = ringsHost; }
+    // the transmitters are half-height modules, two rows of them, top and bottom (user, 2026-12-03: "DOUBLE ROW")
+    document.getElementById('mxlStage')?.setAttribute('data-rack-h', '0.5');
     this.cacheNeedles();
     const wm = this.container.querySelector('#rcWatermarkBox') as HTMLElement | null;
     if (wm) new WatermarkBox(wm, () => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
@@ -633,7 +635,9 @@ export class DataStreamView {
               ? `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: f.channel_count }, (_, c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</div>`
               : `<div class="rc-tx-vus${f.channel_count === 2 ? ' rc-tx-stereo' : ''}">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
             body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
-              <div class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</div>
+              <button type="button" class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}" data-tx-pop="${i}" aria-expanded="false" title="The transmitter's details: TX, SDP, ID and the standards it is on">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</button>
+              <!-- the transmitter's details pop out over the module (user, 2026-12-03), so two rows of modules fit -->
+              <div class="rc-tx-pop" id="rcTxPop${i}" hidden>
               <div class="wbs-keys rc-flow-ring-head${this.aes67For(f.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(f.flow_id) ? 3 : 1}"${this.aes67For(f.flow_id) ? ` data-aes67="${esc(f.flow_id)}"` : ''}>
                 ${this.aes67For(f.flow_id) ? `
                 <button type="button" class="wbs-key rc-aes67-btn" data-aes67-tx="${esc(f.flow_id)}" title="AES67 on the network (SAP + Bonjour)">TX</button>
@@ -641,11 +645,26 @@ export class DataStreamView {
                 <button type="button" class="wbs-key" data-flow-copy="${esc(f.flow_id)}" title="Copy MXL flow ID ${esc(f.flow_id)}\n\n${esc(this.connectionInfo(f))}" aria-label="Copy MXL flow ID for ${esc(f.label)}">ID</button>
               </div>
               <div class="wbs-keys rc-brands" style="--wbs-keys:2" data-brands="${esc(f.flow_id)}" aria-label="Standards ${esc(f.label)} is on">${DataStreamView.BRANDS.map(([k, l]) =>
-                `<span class="wbs-key" data-brand="${k}">${l}</span>`).join('')}</div>`,
+                `<span class="wbs-key" data-brand="${k}">${l}</span>`).join('')}</div>
+              </div>`,
           })}`).join('');
       grid.querySelectorAll('[data-flow-ring]').forEach((card) => {
         card.addEventListener('click', (e) => {
           const t = e.target as HTMLElement;
+          const popBtn = t.closest<HTMLElement>('[data-tx-pop]');
+          if (popBtn) {
+            const pop = card.querySelector<HTMLElement>('.rc-tx-pop');
+            const open = !!pop?.hidden;
+            grid.querySelectorAll<HTMLElement>('.rc-tx-pop').forEach((p) => { p.hidden = true; });
+            grid.querySelectorAll('[data-tx-pop]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            if (pop) pop.hidden = !open;
+            popBtn.setAttribute('aria-expanded', String(open));
+            return;
+          }
+          if (t.closest('.rc-tx-pop')) {
+            const tx0 = t.closest('[data-aes67-tx], [data-aes67-sdp], [data-flow-copy]');
+            if (!tx0) return; // a click on the pop-out itself does nothing else
+          }
           const tx = t.closest('[data-aes67-tx]') as HTMLElement | null;
           if (tx) { this.toggleAes67(tx as HTMLButtonElement); return; }
           const sdp = t.closest('[data-aes67-sdp]') as HTMLElement | null;
@@ -853,6 +872,27 @@ export class DataStreamView {
    * Each channel is a concentric band (stacked, thinner as channels increase) drawn from
    * the flow's min/max bins. Two heads: the buffer write head and the meter read head.
    */
+  /** Each eye's turn onto PTP time (see drawScanalyzerEye), by canvas or flow. */
+  private ptpTurns = new Map<string, number>();
+
+  /**
+   * The turn that puts a ring's write head at PTP now: PTP is TAI, 37 s ahead of UTC (this machine's clock,
+   * NTP-disciplined); the ring's period is its own length. Eased toward the target, the shorter way round.
+   */
+  private ptpTurn(key: string, writeHead: number, len: number, sr: number): number {
+    const TAU = Math.PI * 2;
+    const period = len / sr;
+    const ptp = Date.now() / 1000 + 37;
+    const target = ((ptp % period) / period) * TAU - (writeHead / len) * TAU;
+    const prev = this.ptpTurns.get(key);
+    if (prev === undefined) { this.ptpTurns.set(key, target); return target; }
+    const d = Math.atan2(Math.sin(target - prev), Math.cos(target - prev));
+    // a big step (a new flow on this canvas, a restarted ring) snaps; small ones ease
+    const next = Math.abs(d) > 0.5 ? target : prev + d * 0.15;
+    this.ptpTurns.set(key, next);
+    return next;
+  }
+
   private drawScanalyzerEye(
     canvas: HTMLCanvasElement,
     flow: any | null,
@@ -971,6 +1011,12 @@ export class DataStreamView {
       return;
     }
 
+    // Every eye on PTP time (user, 2026-12-03: "all of the eyes synchronized with PTP … at the 10 second mark
+    // all the play heads align"): the dial stays fixed, 0 at 3 o'clock being each whole PTP period of the ring
+    // (10 s rings: every PTP second ending in 0), and the flow's data and heads turn so its write head stands
+    // at PTP now. The turn is the flow's own offset, eased, so the data does not jump between polls.
+    const dRot = this.ptpTurn(`${canvas.id}|${flow.flow_id ?? ''}`, flow.write_head, len, sr);
+
     // 2. Real min/max bins per channel, stacked outer (ch1) → inner (chN)
     ctx.save();
     ctx.lineWidth = compact ? 1 : 1.3;
@@ -992,7 +1038,7 @@ export class DataStreamView {
         const age = (((flow.write_head - pos) % len) + len) % len / sr;
         const step = Math.floor((age / FADE_S) * FADE_STEPS);
         if (step >= FADE_STEPS) continue;
-        const a = ((b + 0.5) / bins) * Math.PI * 2 + rot;
+        const a = ((b + 0.5) / bins) * Math.PI * 2 + dRot;
         const r0 = base + mn * reach;
         const r1 = base + Math.max(mx * reach, mn * reach + 0.6);
         paths[step].moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
@@ -1006,8 +1052,8 @@ export class DataStreamView {
     }
     ctx.restore();
 
-    const wA = (flow.write_head / len) * Math.PI * 2 + rot;
-    const mA = (flow.meter_head / len) * Math.PI * 2 + rot;
+    const wA = (flow.write_head / len) * Math.PI * 2 + dRot;
+    const mA = (flow.meter_head / len) * Math.PI * 2 + dRot;
 
     // 3. Meter read head: arm across the bands + pointer at centre
     ctx.save();
