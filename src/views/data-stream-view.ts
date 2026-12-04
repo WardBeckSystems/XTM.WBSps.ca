@@ -130,7 +130,7 @@ export class DataStreamView {
    */
   private phaseMeter: PhaseMeter | null = null;
   /** The Ward-Beck.ca and McCurdyRadio.ca themes have no phase meter on the console's face (the .com XTM and
-   *  ATS faces do): a small one at the end of the Receivers bay, after the last AMS-81 pair (user, 2026-12-03). */
+   *  ATS faces do): a small one in the data tab, after the pipeline's NETWORK AoIP module (user, 2026-12-03). */
   private rxPhaseMeter: PhaseMeter | null = null;
 
   private placeModules(): void {
@@ -180,7 +180,7 @@ export class DataStreamView {
       const slot = phaseMod!.querySelector<HTMLElement>('.wbs-mod-meter');
       if (ref && slot) new ResizeObserver(() => { slot.style.height = `${ref.offsetHeight}px`; }).observe(ref);
     });
-    if (rxPhaseMod) later('#receiversStage .wr-rx-pair.wbs-bay', (bay) => bay.append(rxPhaseMod!));
+    if (rxPhaseMod) this.container?.querySelector('.rc-top-monitoring-deck')?.appendChild(rxPhaseMod);
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
     // Nielsen lives in the Logging rack (user, 2026-12-01)
     later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm)));

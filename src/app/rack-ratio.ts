@@ -142,6 +142,8 @@ export function initRackRatio(): void {
       .observe(s, { childList: true, subtree: true });
     fit(s);
   });
+  // a theme can show or hide a module (the .ca themes' PHASE module): fit every stage again
+  new MutationObserver(() => stages.forEach(later)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // the router drops its TAP-only columns when the TAP is off (a class on #routerStage)
   const rs = document.getElementById('routerStage');
   if (rs) new MutationObserver(() => later(rs.closest<HTMLElement>('.routing-unit')!)).observe(rs, { attributes: true, attributeFilter: ['class'] });

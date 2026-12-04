@@ -1225,5 +1225,5 @@ body.theme-wbs-ca .xtm-monitor-knob.xtm-hp-knob {
 body.theme-wbs-ca .tm-timing {
   --tm-shade-l: 34%;
 }
-/* the PHASE module at the end of the Receivers bay (this face has no phase meter of its own) */
+/* the PHASE module after the data tab's NETWORK AoIP (this face has no phase meter of its own) */
 body.theme-wbs-ca .wbs-mod.rc-phase-rx { display: flex; }

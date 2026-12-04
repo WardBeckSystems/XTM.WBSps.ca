@@ -246,7 +246,7 @@
 #reftonesStage .rc-phase-mod .rc-phase-meter { flex: none; height: auto; width: 100%; }
 .rc-phase-mod .rc-phase-meter { flex: 1 1 auto; min-height: 0; width: 100%; }
 .rc-phase-mod .rc-phase-meter svg { width: 100%; height: 100%; }
-/* the Receivers bay's PHASE module (only the .ca themes show it: css/themes/wbs-ca.css, mccurdy-ca.css): a small
+/* the data tab's PHASE module, after NETWORK AoIP (only the .ca themes show it: css/themes/wbs-ca.css, mccurdy-ca.css): a small
    VU at the top of the module, like the other modules' meters */
 .wbs-mod.rc-phase-rx { display: none; }
 .rc-phase-rx .wbs-mod-meter { width: 100%; }
