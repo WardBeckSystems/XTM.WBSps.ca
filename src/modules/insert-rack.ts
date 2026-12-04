@@ -396,7 +396,9 @@ export class InsertRack {
     else if (c && c.kind === 'choice') range = c.choices.map(([v]) => v).join(' | ');
     const label = c?.label ?? (el as HTMLElement).getAttribute('aria-label') ?? key;
     return { module, does, control: label, value: String(now ?? '—'), range,
-      method: 'POST', path: '/api/racks', body: { id, settings: { [key]: send } }, read: `/api/racks → racks["${id}"].settings.${key}` };
+      method: 'POST', path: '/api/racks',
+      ...(key === 'key_db' ? { body: { id, key_db: send }, read: `/api/racks → racks["${id}"].key_db` }
+        : { body: { id, settings: { [key]: send } }, read: `/api/racks → racks["${id}"].settings.${key}` }) };
   }
 
   private render(): void {

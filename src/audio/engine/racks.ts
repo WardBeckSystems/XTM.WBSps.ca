@@ -24,6 +24,8 @@ export interface RackModule {
   key?: string;
   key_label?: string;
   key_dbfs?: number[];
+  /** the KEY level, dB (−20 … +20): the module's, not its DSP's */
+  key_db?: number;
   channels: number;
   rate: number;
   settings: Record<string, number | boolean | string>;
@@ -84,7 +86,7 @@ class Racks {
       this.busy = false;
     }
     // redraw only when something besides the meters changed (a knob being turned keeps its element)
-    const shape = JSON.stringify(Object.values(this.mods).map((m) => [m.id, m.on, m.source, m.source_label, m.key, m.key_label, m.channels, m.out_label, m.error, m.settings]))
+    const shape = JSON.stringify(Object.values(this.mods).map((m) => [m.id, m.on, m.source, m.source_label, m.key, m.key_label, m.key_db, m.channels, m.out_label, m.error, m.settings]))
       + this.flows.map((f) => f.id + f.channels).join();
     if (full && shape !== this.shape) { this.shape = shape; this.emit(); }
   }
@@ -97,7 +99,10 @@ class Racks {
 
   /** Its settings, or the panel's defaults while it receives nothing. */
   settingsOf(id: string): Record<string, number | boolean | string> {
-    return this.mods[id]?.settings ?? inserts.defaultsOf(id);
+    const m = this.mods[id];
+    if (!m) return inserts.defaultsOf(id);
+    // a keyed module's KEY level sits beside its settings on the panel
+    return m.keyed ? { ...m.settings, key_db: m.key_db ?? 0 } : m.settings;
   }
 
   meters(id: string): Record<string, number | boolean> | null {
@@ -125,8 +130,10 @@ class Racks {
   set(id: string, changes: Record<string, number | boolean | string>): string | null {
     const m = this.mods[id];
     if (!m) return 'no TAP';
-    Object.assign(m.settings, changes);
-    this.send(id, { settings: changes });
+    // the KEY level is the module's own (POST {id, key_db}), the rest its DSP's settings
+    const { key_db, ...rest } = changes;
+    if (key_db !== undefined) { m.key_db = +key_db; this.send(id, { key_db }); }
+    if (Object.keys(rest).length) { Object.assign(m.settings, rest); this.send(id, { settings: rest }); }
     return null;
   }
 }
