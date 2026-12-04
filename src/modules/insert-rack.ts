@@ -104,6 +104,64 @@ function knobSvg(t: number, c: KnobLook, positions?: number): string {
     + `<g class="ir-ptr ir-ptr-${cap}">${line(a, 2.5, 10.6)}</g></svg>`;
 }
 
+/**
+ * The edgewise VU (the M466M / M467 movement, user 2026-12-03: gemini-code-1796350867895.html): a cream scale card
+ * behind a cylindrical lens in a metal bezel, the red vane riding up and down it, lit like the console's VU dials
+ * (an amber lamp at each end of the card, their light falling off toward the middle). Drawn in the movement's own
+ * 180 × 440 units, cropped to its bezel and stretched to the panel's hole.
+ */
+const VU_PTS: [number, number][] = [[-20, 375], [-10, 347], [-7, 325], [-5, 301], [-4, 279], [-3, 256], [-2, 231], [-1, 205], [0, 178], [1, 146], [2, 112], [3, 74]];
+const vuY = (db: number) => {
+  if (db <= -20) return 375;
+  if (db >= 3) return 74;
+  for (let i = 0; i < VU_PTS.length - 1; i++) {
+    const [d1, y1] = VU_PTS[i], [d2, y2] = VU_PTS[i + 1];
+    if (db <= d2) return y1 + ((db - d1) / (d2 - d1)) * (y2 - y1);
+  }
+  return 178;
+};
+const VU_DEFS = `<linearGradient id="ir-vu-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4e4c47"/><stop offset="0.08" stop-color="#b8b3a6"/><stop offset="0.2" stop-color="#6e6b63"/><stop offset="0.8" stop-color="#6e6b63"/><stop offset="0.92" stop-color="#c9c4b6"/><stop offset="1" stop-color="#3a3834"/></linearGradient>`
+  // the card under the lamps: the amber dial's warm cream, deeper at the sides
+  + `<linearGradient id="ir-vu-card" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d98a1c"/><stop offset="0.14" stop-color="#f7bd4a"/><stop offset="0.38" stop-color="#ffdc82"/><stop offset="0.72" stop-color="#ffd06a"/><stop offset="0.92" stop-color="#f0a232"/><stop offset="1" stop-color="#b86a10"/></linearGradient>`
+  // a lamp at each end, as the dial lamps bloom (xamber): white-hot at the bulb, amber, gone by mid-card
+  + `<radialGradient id="ir-vu-lamp-top" cx="0.5" cy="0" r="0.75" gradientTransform="translate(0.5 0) scale(1 0.55) translate(-0.5 0)"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset="0.22" stop-color="#fff0b8" stop-opacity="0.9"/><stop offset="0.5" stop-color="#ffd36a" stop-opacity="0.45"/><stop offset="0.8" stop-color="#f5a623" stop-opacity="0.12"/><stop offset="1" stop-color="#f5a623" stop-opacity="0"/></radialGradient>`
+  + `<radialGradient id="ir-vu-lamp-bot" cx="0.5" cy="1" r="0.75" gradientTransform="translate(0.5 1) scale(1 0.55) translate(-0.5 -1)"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset="0.22" stop-color="#fff0b8" stop-opacity="0.9"/><stop offset="0.5" stop-color="#ffd36a" stop-opacity="0.45"/><stop offset="0.8" stop-color="#f5a623" stop-opacity="0.12"/><stop offset="1" stop-color="#f5a623" stop-opacity="0"/></radialGradient>`
+  + `<linearGradient id="ir-vu-slot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#171512"/><stop offset="0.35" stop-color="#2c2822"/><stop offset="0.75" stop-color="#5a4a32"/><stop offset="1" stop-color="#9a7c4a"/></linearGradient>`
+  + `<linearGradient id="ir-vu-dome-h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.45"/><stop offset="0.06" stop-color="#fff9e6" stop-opacity="0.45"/><stop offset="0.13" stop-color="#fff" stop-opacity="0.1"/><stop offset="0.24" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.34" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.68" stop-color="#000" stop-opacity="0.03"/><stop offset="0.86" stop-color="#fff6d6" stop-opacity="0.25"/><stop offset="0.94" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></linearGradient>`
+  + `<linearGradient id="ir-vu-dome-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.04" stop-color="#1a1712" stop-opacity="0.3"/><stop offset="0.1" stop-color="#fff" stop-opacity="0.12"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.12"/><stop offset="0.96" stop-color="#1a1712" stop-opacity="0.3"/><stop offset="1" stop-color="#fff" stop-opacity="0.55"/></linearGradient>`
+  + `<linearGradient id="ir-vu-vane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a36"/><stop offset="0.45" stop-color="#d92b14"/><stop offset="1" stop-color="#8c1507"/></linearGradient>`
+  + `<clipPath id="ir-vu-lens"><path d="M 32,24 Q 90,18 148,24 L 148,416 Q 90,422 32,416 Z"/></clipPath>`;
+
+const VU_SCALE = (() => {
+  const t = (x: number, y: number, s: string, size: number, extra = '') => `<text x="${x}" y="${y}" text-anchor="end" font-size="${size}"${extra}>${s}</text>`;
+  const l = (x1: number, y: number, w: number, x2 = 128) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke-width="${w}"/>`;
+  return `<g class="ir-vu-ink" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700">`
+    + `<g class="ir-vu-red" fill="#b8291c" stroke="#b8291c">${l(94, 74, 2.2)}<line x1="128" y1="74" x2="128" y2="178" stroke-width="2.8"/>${t(89, 79, '+3', 14)}${l(104, 112, 2)}${t(98, 117, '+2', 14)}${l(108, 146, 2)}${t(102, 151, '+1', 14)}${l(112, 178, 2.2)}</g>`
+    + `<g fill="#262420" stroke="#262420"><line x1="128" y1="178" x2="128" y2="375" stroke-width="1.8"/>${l(104, 178, 2)}${t(98, 183, '0', 15)}${t(82, 182, 'VU', 10, ' letter-spacing="0.5"')}`
+    + `${l(112, 205, 1.5)}${l(112, 231, 1.5)}${l(112, 256, 1.5)}${l(112, 279, 1.5)}${l(104, 301, 1.9)}${t(98, 305, '-5', 13)}${l(113, 325, 1.4)}${l(104, 347, 1.8)}${t(98, 351, '-10', 12)}${l(106, 375, 1.6)}${t(100, 379, '-20', 11)}</g>`
+    + `<g transform="translate(93 47)"><rect x="-26" y="-11" width="52" height="19" rx="7" fill="none" stroke="#3b362e" stroke-width="1.4"/><text x="0" y="3" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="12" letter-spacing="1.2" fill="#3b362e">WBS</text></g></g>`;
+})();
+
+function vuSvg(_v: PanelVu): string {
+  return `<svg viewBox="18 10 144 420" preserveAspectRatio="none" aria-hidden="true">`
+    + `<rect x="18" y="10" width="144" height="420" rx="4" fill="#0b0b0c"/>`
+    + `<rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/>`
+    + `<rect x="28" y="20" width="124" height="400" rx="2" fill="#2b2823"/>`
+    + `<g clip-path="url(#ir-vu-lens)">`
+    + `<rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-card)"/>`
+    + `<rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-top)"/>`
+    + `<rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-bot)"/>`
+    + `<rect x="28" y="20" width="23" height="400" fill="url(#ir-vu-slot)"/><line x1="51" y1="20" x2="51" y2="420" stroke="#5c5446" stroke-width="1"/>`
+    + VU_SCALE
+    + `<g class="ir-vu-needle" transform="translate(0 ${vuY(-20)})"><polygon points="30,4 86,4 86,8 30,9" fill="rgba(0,0,0,0.32)"/>`
+    + `<polygon points="26,-3.5 85,-1.8 85,1.8 26,3.5" fill="url(#ir-vu-vane)"/><line x1="28" y1="-1.5" x2="84" y2="-0.8" stroke="#ff9c85" stroke-width="0.8" opacity="0.8"/>`
+    + `<rect x="26" y="-7" width="14" height="14" rx="1.5" fill="#7a1509"/></g>`
+    + `<rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-h)" pointer-events="none"/>`
+    + `<rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-v)" pointer-events="none"/>`
+    + `<path d="M 32,25 Q 90,19 148,25" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/><path d="M 32,415 Q 90,421 148,415" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/>`
+    + `</g><rect x="22" y="14" width="136" height="412" rx="3" fill="none" stroke="#111" stroke-width="1.5"/></svg>`;
+}
+
 /** The skirt's and caps' gradients, once in the document (a rack's own copy would go dark while its tab is hidden): [highlight, body, edge] (the plugin's `Cap::colours`). */
 const CAPS: Record<Cap, [string, string, string]> = {
   green: ['#34d07d', '#169853', '#0b5c31'],
@@ -118,7 +176,7 @@ const grad = (id: string, [hi, body, edge]: [string, string, string], body_at: n
 const KNOB_DEFS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true"><defs>`
   + grad('ir-skirt', ['#3b4046', '#1b1e21', '#0c0e10'], 0.7, 0.4, 0.35)
   + (Object.keys(CAPS) as Cap[]).map((k) => grad(`ir-cap-${k}`, CAPS[k], 0.65, 0.35, 0.3)).join('')
-  + `<linearGradient id="ir-vu-face"><stop offset="0" stop-color="#d4bd7d"/><stop offset="0.2" stop-color="#f5e7b8"/><stop offset="0.5" stop-color="#fff4cf"/><stop offset="0.85" stop-color="#ebd79c"/><stop offset="1" stop-color="#bfa663"/></linearGradient>`
+  + VU_DEFS
   + `</defs></svg>`;
 
 function ctlHtml(f: InsertFace, c: Ctl, s: Record<string, Setting>): string {
@@ -164,20 +222,16 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
     + `<g class="ir-rot ir-ptr ir-ptr-${cap}" ${rot}><line x1="0" y1="${(-r * 0.12).toFixed(2)}" x2="0" y2="${(-r * 0.9).toFixed(2)}"/></g></svg>`;
 }
 
-/** The edgewise VU, as the plugins draw it (Ward-Beck-Plugin-Core panel `edgewise_vu`): −20 … +3 bottom → top. */
-const vuPos = (db: number, h: number) => {
-  const t = Math.max(0, Math.min(1, (Math.pow(10, db / 20) - 0.1) / (1.4125 - 0.1)));
-  return h - 4 - t * (h - 8);
-};
-function vuSvg(v: PanelVu): string {
-  const { w, h } = v, mid = w * 0.55;
-  const marks = ([[-20, '20'], [-10, '10'], [-7, '7'], [-5, '5'], [-3, '3'], [-1, '1'], [0, '0'], [1, '1'], [2, '2'], [3, '3']] as [number, string][])
-    .map(([db, s]) => { const y = vuPos(db, h).toFixed(2), c = db >= 0 ? 'ir-vu-red' : ''; return `<line class="${c}" x1="${mid - 3.5}" y1="${y}" x2="${mid + 0.6}" y2="${y}"/><text class="${c}" x="${mid - 6.2}" y="${y}">${s}</text>`; }).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect class="ir-vu-bezel" width="${w}" height="${h}" rx="1.6"/>`
-    + `<rect class="ir-vu-face" x="1.6" y="1.6" width="${w - 3.2}" height="${h - 3.2}" fill="url(#ir-vu-face)"/>`
-    + `<rect class="ir-vu-band" x="${mid - 1}" y="${vuPos(3, h)}" width="2" height="${vuPos(0, h) - vuPos(3, h)}"/>`
-    + `<g class="ir-vu-scale">${marks}<text class="ir-vu-name" x="${mid + 4.6}" y="${h / 2}">VU</text></g>`
-    + `<line class="ir-vu-needle" x1="2.2" x2="${w - 2.2}" y1="${vuPos(-20, h)}" y2="${vuPos(-20, h)}"/></svg>`;
+/** The vane's ballistics (the movement's spring and damping): where it is and how fast it moves, per meter. */
+const vanes = new WeakMap<Element, { y: number; v: number; t: number }>();
+function moveVane(needle: Element, db: number): void {
+  const now = performance.now(), st = vanes.get(needle) ?? { y: vuY(-20), v: 0, t: now };
+  const dt = Math.min(0.05, (now - st.t) / 1000);
+  st.v = (st.v + (vuY(db) - st.y) * 175 * dt) * Math.exp(-22.5 * dt);
+  st.y += st.v * dt;
+  st.t = now;
+  vanes.set(needle, st);
+  needle.setAttribute('transform', `translate(0 ${st.y.toFixed(2)}) rotate(${(((st.y - 178) / 197) * 3.2).toFixed(2)} 26 0)`);
 }
 
 /** The module's own panel, every part where its repo puts it. */
@@ -394,9 +448,7 @@ export class InsertRack {
       });
       vus.forEach((v) => {
         const db = typeof meters?.[v.dataset.irVu!] === 'number' ? (meters[v.dataset.irVu!] as number) : -30;
-        const needle = v.querySelector('.ir-vu-needle')!, h = +v.querySelector('svg')!.viewBox.baseVal.height;
-        const y = vuPos(db, h).toFixed(2);
-        needle.setAttribute('y1', y); needle.setAttribute('y2', y);
+        moveVane(v.querySelector('.ir-vu-needle')!, db);
       });
     });
   }
