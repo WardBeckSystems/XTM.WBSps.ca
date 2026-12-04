@@ -124,7 +124,10 @@ export class Inserts {
   private defaultCache: Record<string, Place['settings']> = {};
   /** The panel's defaults of module `id` (what a fresh one is set to). */
   defaultsOf(id: string): Place['settings'] {
-    return (this.defaultCache[id] ??= this.local({ defaults: id }) ?? {});
+    // kept only once the DSP has answered (asked before it has loaded: none yet, asked again next time)
+    const d = this.defaultCache[id] ?? this.local({ defaults: id });
+    if (d) this.defaultCache[id] = d;
+    return d ?? {};
   }
 
   private index(id: string): { slot: string; index: number } | null {

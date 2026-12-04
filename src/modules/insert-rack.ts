@@ -49,8 +49,9 @@ export interface InsertFace {
 /** A point on a panel in mm, as the module repo's MECHANICAL/<Mxxx>.model.json gives its holes: x across from the
  *  panel's left edge, y up from its bottom. */
 export type At = [number, number];
-/** a knob: `d` its skirt's diameter, `scale` the engraved legends at their values */
-export interface PanelKnob extends KnobCtl { at: At; d: number; scale: [number, string][] }
+/** a knob: `d` its skirt's diameter, `scale` the engraved legends at their values; `values` makes it a switch over a
+ *  setting that is a word (position i = values[i], the M404's HI / BOTH / LO) */
+export interface PanelKnob extends KnobCtl { at: At; d: number; scale: [number, string][]; values?: string[] }
 /** a push key: a latching flag, or with `value` one of an interlocked set over a number (the M467's COMP TIE) */
 export interface PanelPush { kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black'; value?: number }
 /** a lamp: lit while meter `meter` is (`!meter`: is not) and every setting in `when` is on */
@@ -139,6 +140,9 @@ function ctlHtml(f: InsertFace, c: Ctl, s: Record<string, Setting>): string {
   }
 }
 
+/** One step of a stepped knob as a fraction of its travel (a switch moves a whole position per notch). */
+const oneStep = (c: Ctl | undefined) => (c?.kind === 'knob' && c.step && !c.log ? c.step / (c.max - c.min) : 0);
+
 /** A panel knob's angle: 300° of travel, as the scales on the M466 / M467 drawings. */
 const PANEL_TRAVEL = 300;
 const panelAngle = (t: number) => -PANEL_TRAVEL / 2 + PANEL_TRAVEL * Math.max(0, Math.min(1, t));
@@ -191,7 +195,7 @@ function panelHtml(f: InsertFace, p: Panel, s: Record<string, Setting>): string 
   const parts = [...p.items].sort((a, b) => +(b.kind === 'wire') - +(a.kind === 'wire')).map((i) => {
     switch (i.kind) {
       case 'knob': {
-        const v = typeof s[i.key] === 'number' ? (s[i.key] as number) : i.min;
+        const v = i.values ? Math.max(0, i.values.indexOf(String(s[i.key]))) : typeof s[i.key] === 'number' ? (s[i.key] as number) : i.min;
         const size = mm(i.d + 10.4);
         return `<div class="ir-p ir-knob ir-pknob" ${data(i.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${esc(i.label)}" aria-valuemin="${i.min}" aria-valuemax="${i.max}" aria-valuenow="${v}" title="${esc(`${i.label} ${fmtOf(i)(v)}`)}" style="${pos(i.at)};width:${size};height:${size}">${panelKnobSvg(i, toT(i, v))}</div>`;
       }
@@ -219,7 +223,7 @@ function panelHtml(f: InsertFace, p: Panel, s: Record<string, Setting>): string 
 /** One module's face. */
 function faceHtml(f: InsertFace): string {
   const p = inserts.places[f.id];
-  const s = p?.settings ?? {};
+  const s = p?.settings ?? inserts.defaultsOf(f.id); // off any input: the panel's own defaults
   const info = inserts.modules.find((m) => m.id === f.id);
   const row = p?.row ?? -1;
   const inputs = INPUTS.map((c, r) => `<button type="button" class="wbs-key${r === row ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-row="${r}" aria-pressed="${r === row}" title="${esc(c.name)}">${r + 1}</button>`).join('');
@@ -298,13 +302,14 @@ export class InsertRack {
     const c = this.ctl(id, key);
     const p = inserts.places[id];
     if (!c || !p) return;
-    const cur = typeof p.settings[key] === 'number' ? (p.settings[key] as number) : 0;
+    const words = c.kind === 'knob' ? (c as PanelKnob).values : undefined;
+    const cur = words ? Math.max(0, words.indexOf(String(p.settings[key]))) : typeof p.settings[key] === 'number' ? (p.settings[key] as number) : 0;
     let v: number;
     if (c.kind === 'steps') v = Math.max(0, Math.min(c.legends.length - 1, Math.round((from ?? cur) + dt)));
     else if (c.kind === 'knob') v = fromT(c, Math.max(0, Math.min(1, (from ?? toT(c, cur)) + dt)));
     else return;
     if (v === cur) return;
-    if (inserts.set(id, { [key]: v })) return;
+    if (inserts.set(id, { [key]: words ? words[v] : v })) return;
     // only this knob is redrawn while it turns
     const t = c.kind === 'steps' ? v / (c.legends.length - 1) : toT(c, v);
     const rot = knob.querySelectorAll('.ir-rot');
@@ -329,7 +334,8 @@ export class InsertRack {
     knob.setPointerCapture(e.pointerId);
     this.dragging = true;
     const y0 = e.clientY;
-    const cur = p.settings[c.key] as number;
+    const words = c.kind === 'knob' ? (c as PanelKnob).values : undefined;
+    const cur = words ? Math.max(0, words.indexOf(String(p.settings[c.key]))) : (p.settings[c.key] as number);
     const start = c.kind === 'knob' ? toT(c, cur) : cur;
     const move = (m: PointerEvent) => {
       const dy = y0 - m.clientY;
@@ -350,7 +356,7 @@ export class InsertRack {
     if (!knob || !inserts.places[knob.dataset.irMod!]) return;
     e.preventDefault();
     const c = this.ctl(knob.dataset.irMod!, knob.dataset.irKey!);
-    this.turn(knob, (e.deltaY < 0 ? 1 : -1) * (c?.kind === 'steps' ? 1 : 0.02));
+    this.turn(knob, (e.deltaY < 0 ? 1 : -1) * (c?.kind === 'steps' ? 1 : Math.max(0.02, oneStep(c))));
   }
 
   private keys(e: KeyboardEvent): void {
@@ -360,7 +366,7 @@ export class InsertRack {
     const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
     if (!d) return;
     e.preventDefault();
-    this.turn(knob, d * (c?.kind === 'steps' ? 1 : 0.01));
+    this.turn(knob, d * (c?.kind === 'steps' ? 1 : Math.max(0.01, oneStep(c))));
   }
 
   private reset(e: Event): void {
