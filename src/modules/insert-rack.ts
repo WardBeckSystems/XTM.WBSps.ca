@@ -17,6 +17,7 @@
 
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
+import { registerApiHover, type ApiTarget } from '../app/api-hover';
 
 export type Setting = number | boolean | string;
 
@@ -350,7 +351,38 @@ export class InsertRack {
     this.el.addEventListener('keydown', (e) => this.keys(e));
     const tick = () => { this.raf = requestAnimationFrame(tick); if (this.el.offsetParent !== null) this.lamps(); };
     tick();
+    registerApiHover((el) => this.apiOf(el));
     return this;
+  }
+
+  /** What a control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+  private apiOf(el: Element): ApiTarget | null {
+    if (!this.el.contains(el)) return null;
+    const mod = el.closest<HTMLElement>('[data-ir-face]') ?? el.closest('.ir-slot')?.querySelector<HTMLElement>('[data-ir-face]');
+    const id = (el as HTMLElement).dataset?.irMod ?? (el as HTMLElement).dataset?.irRx;
+    if (!id || !mod) return null;
+    const module = mod.getAttribute('aria-label') ?? id;
+    const does = mod.title || undefined;
+    if (el.matches('select[data-ir-rx]')) {
+      const m = racks.live(id);
+      return { module, does, control: 'RECEIVER', value: m?.source_label || m?.source || 'nothing', range: 'any MXL flow: GET /api/racks/flows',
+        method: 'POST', path: '/api/racks', body: { id, source: (el as HTMLSelectElement).value || '<flow id>' }, read: `/api/racks → racks["${id}"].source` };
+    }
+    const key = (el as HTMLElement).dataset.irKey;
+    if (!key) return null;
+    const c = this.ctl(id, key);
+    const now = racks.settingsOf(id)[key];
+    const kind = (el as HTMLElement).dataset.irKind;
+    let send: unknown = now, range: string | undefined;
+    if (kind === 'choice') send = (el as HTMLElement).dataset.irVal;
+    else if (kind === 'radio') send = +(el as HTMLElement).dataset.irVal!;
+    else if (kind === 'key') { send = !now; range = 'true | false'; }
+    if (c && c.kind === 'knob') range = `${c.min} … ${c.max}${c.unit ? ` ${c.unit}` : ''}${c.log ? ' (log)' : ''}`;
+    else if (c && c.kind === 'steps') range = `0 … ${c.legends.length - 1}: ${c.legends.join(' · ')}`;
+    else if (c && c.kind === 'choice') range = c.choices.map(([v]) => v).join(' | ');
+    const label = c?.label ?? (el as HTMLElement).getAttribute('aria-label') ?? key;
+    return { module, does, control: label, value: String(now ?? '—'), range,
+      method: 'POST', path: '/api/racks', body: { id, settings: { [key]: send } }, read: `/api/racks → racks["${id}"].settings.${key}` };
   }
 
   private render(): void {
