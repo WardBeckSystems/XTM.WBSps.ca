@@ -1321,6 +1321,12 @@
 .rc-tx-vus { flex: 1; min-width: 0; display: flex; align-items: center; }
 .rc-tx-vus .wr-theme-meters-wrap { position: relative; width: 100%; margin: 0; }
 .rc-tx-vus .wr-theme-meter-svg { display: block; width: 100%; height: auto; }
+/* a stereo transmitter's VU shows its green PHASE needle whatever the console's own setting */
+body .rc-tx-stereo.rc-tx-stereo :is(.wr-art-needle-p, .wr-meter-needle-p) { display: inline !important; }
+/* wider than stereo: a micro POD-22 bar per channel, side by side in the VU's place */
+.rc-tx-bars { flex: 1; min-width: 0; display: flex; gap: 2px; justify-content: center; align-items: stretch; height: 52px; padding: 2px 3px; box-sizing: border-box; background: #08090b; border-radius: 2px; }
+.rc-tx-bar { flex: 1 1 0; min-width: 0; max-width: 14px; display: flex; }
+.rc-tx-bar svg { width: 100% !important; height: 100% !important; }
 @media (max-width: 1500px) { .rc-flow-rings { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .rc-flow-rings { grid-template-columns: minmax(0, 1fr); } }
 

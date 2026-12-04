@@ -20,6 +20,7 @@ import {
 import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { PhaseMeter } from './phase-meter';
+import { Pod22Rack8 } from './pod22-micro';
 import { MeterRing } from './meter-ring';
 import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
@@ -626,7 +627,11 @@ export class DataStreamView {
             model: String(f.label).split(' · ')[0],
             cls: `rc-tx-mod${f.idle ? ' idle' : ''}`,
             attrs: { 'data-flow-ring': f.flow_id, title: `${f.label}\n${f.idle ? (f.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}` },
-            meter: `<div class="rc-tx-vus">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
+            // mono and stereo: the console's VU (stereo with its green PHASE needle); wider: a bar per channel
+            // (user, 2026-12-03: "if this is 8 channels... it should be 8 vertical meters and not a VU meter")
+            meter: (f.channel_count || 2) > 2
+              ? `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: f.channel_count }, (_, c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</div>`
+              : `<div class="rc-tx-vus${f.channel_count === 2 ? ' rc-tx-stereo' : ''}">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
             body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
               <div class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</div>
               <div class="wbs-keys rc-flow-ring-head${this.aes67For(f.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(f.flow_id) ? 3 : 1}"${this.aes67For(f.flow_id) ? ` data-aes67="${esc(f.flow_id)}"` : ''}>
@@ -635,7 +640,7 @@ export class DataStreamView {
                 <button type="button" class="wbs-key" data-aes67-sdp="${esc(f.flow_id)}" title="Copy AES67 SDP (ts-refclk names the PTP leader)" aria-label="Copy AES67 SDP for ${esc(f.label)}">SDP</button>` : ''}
                 <button type="button" class="wbs-key" data-flow-copy="${esc(f.flow_id)}" title="Copy MXL flow ID ${esc(f.flow_id)}\n\n${esc(this.connectionInfo(f))}" aria-label="Copy MXL flow ID for ${esc(f.label)}">ID</button>
               </div>
-              <div class="wbs-keys rc-brands" style="--wbs-keys:3" data-brands="${esc(f.flow_id)}" aria-label="Standards ${esc(f.label)} is on">${DataStreamView.BRANDS.map(([k, l]) =>
+              <div class="wbs-keys rc-brands" style="--wbs-keys:2" data-brands="${esc(f.flow_id)}" aria-label="Standards ${esc(f.label)} is on">${DataStreamView.BRANDS.map(([k, l]) =>
                 `<span class="wbs-key" data-brand="${k}">${l}</span>`).join('')}</div>`,
           })}`).join('');
       grid.querySelectorAll('[data-flow-ring]').forEach((card) => {
@@ -656,6 +661,7 @@ export class DataStreamView {
         });
       });
       this.artSrc = null;
+      this.txBars = new Map([...grid.querySelectorAll<HTMLElement>('[data-tx-bars]')].map((h) => [h.dataset.txBars!, new Pod22Rack8(h)]));
     }
     // A copy of the console's meter in every card; again whenever the console rebuilds it (theme, lamp, style)
     if (this.art && document.getElementById(this.art.href) !== this.artSrc) {
@@ -676,6 +682,24 @@ export class DataStreamView {
       // Same eye as the data view: one dial per flow, a band per channel
       const cv = grid.querySelector(`#rcFlowRing${i}`) as HTMLCanvasElement | null;
       if (cv) this.drawScanalyzerEye(cv, f, isMcDark, isMcLight, isWbsCa, false, '');
+      this.txBars.get(f.flow_id)?.render(f.idle || !Array.isArray(f.channels) ? null
+        : { peak: f.channels.map((c: any) => c?.peak_db ?? -120), rms: f.channels.map((c: any) => c?.rms_db ?? -120) });
+      // the bars fill their slots (the POD-22 draws them at its own aspect)
+      grid.querySelectorAll(`[data-tx-bars="${CSS.escape(f.flow_id)}"] svg:not([preserveAspectRatio])`).forEach((v) => v.setAttribute('preserveAspectRatio', 'none'));
+      // stereo: the green PHASE needle from the TAP's L/R correlation, on the face's percentage scale
+      // ((correlation + 1) / 2: 100 % in phase, 50 % unrelated, 0 out of phase), at rest when silent
+      const pn = f.channel_count === 2 ? grid.querySelector(`#rcTxNeedleP${i}`) : null;
+      if (pn) {
+        const loud = !f.idle && f.channels?.some((c: any) => typeof c?.rms_db === 'number' && c.rms_db > -73);
+        const pos = loud && typeof f.phase === 'number' ? (f.phase + 1) / 2 : 0;
+        const k = `${f.flow_id}:p`;
+        const v = (this.txVu.get(k) ?? 0) + (pos - (this.txVu.get(k) ?? 0)) * 0.18;
+        this.txVu.set(k, v);
+        const a = this.art;
+        const [px, py] = a ? a.pivot : [PIVOT_L, PIVOT_Y];
+        const db = v > 0.01 ? 20 * Math.log10(v) : -60;
+        pn.setAttribute('transform', `rotate(${(a ? a.angle(db) : vuDbToAngle(db)).toFixed(2)} ${px} ${py})`);
+      }
       // L / R needles from the ring's RMS (0 VU = -18 dBFS), with VU-like ballistics
       [0, 1].forEach((c) => {
         const needle = grid.querySelector(`#rcTxNeedle${c ? 'R' : 'L'}${i}`);
@@ -740,6 +764,8 @@ export class DataStreamView {
 
   /** Smoothed VU readings of the transmitter meters, per flow and channel. */
   private txVu = new Map<string, number>();
+  /** flows wider than stereo: a micro POD-22 bar per channel, by flow */
+  private txBars = new Map<string, Pod22Rack8>();
   /** rack output flow → its card's name */
   private rackNames = new Map<string, string>();
 
