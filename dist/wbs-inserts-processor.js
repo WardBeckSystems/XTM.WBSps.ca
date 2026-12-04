@@ -2,7 +2,8 @@
 /**
  * The FILTERS and COMPRESSOR racks' modules on the audio thread: the Ward-Beck module DSPs (Rust, the same
  * code as the VST3 / CLAP plugins and the Audio Tap's inserts: Ward-Beck-Plugin-Core web-dsp) as
- * WebAssembly, run over the router input that is playing (its row's chain). Stereo in, stereo out.
+ * WebAssembly, run over the router input that is playing (its row's chain). 5.1 in and out: the modules work on L / R, the
+ * other channels (C LFE Ls Rs) pass through.
  *
  * Port in:  {wasm: WebAssembly.Module}  {cmd: "<json>"}  {row: n}  {bypass: bool}
  * Port out: {meters: {...}} about ten times a second while a chain runs
@@ -10,6 +11,9 @@
 // An AudioWorklet has no TextEncoder / TextDecoder: UTF-8 by hand (the commands and replies are short JSON)
 const utf8 = (t) => { const s = unescape(encodeURIComponent(t)); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
 const text = (b) => { let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); try { return decodeURIComponent(escape(s)); } catch (_) { return s; } };
+
+const ZERO = new Float32Array(128);
+const zero = (n) => (n <= 128 ? ZERO.subarray(0, n) : new Float32Array(n));
 
 class WbsInserts extends AudioWorkletProcessor {
   constructor() {
@@ -47,12 +51,12 @@ class WbsInserts extends AudioWorkletProcessor {
       if (this.x.wbs_process(this.row, frames, sampleRate)) {
         o[0].set(io.subarray(0, frames));
         if (o[1]) o[1].set(io.subarray(128, 128 + frames));
+        for (let c = 2; c < o.length; c++) o[c].set(i[c] || zero(frames));
         if (++this.n % 37 === 0) this.port.postMessage({ meters: JSON.parse(this.cmd('{"meters":true}')) });
         return true;
       }
     }
-    o[0].set(l);
-    if (o[1]) o[1].set(r);
+    for (let c = 0; c < o.length; c++) o[c].set(i[c] || (c === 1 ? r : zero(frames)));
     return true;
   }
 }
