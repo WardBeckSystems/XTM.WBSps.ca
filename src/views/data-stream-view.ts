@@ -632,7 +632,7 @@ export class DataStreamView {
             // mono and stereo: the console's VU (stereo with its green PHASE needle); wider: a bar per channel
             // (user, 2026-12-03: "if this is 8 channels... it should be 8 vertical meters and not a VU meter")
             meter: (f.channel_count || 2) > 2
-              ? `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: f.channel_count }, (_, c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</div>`
+              ? `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: Math.ceil(f.channel_count / 2) }, (_, p) => `<span class="rc-tx-pair">${[2 * p, 2 * p + 1].filter((c) => c < f.channel_count).map((c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</span>`).join('')}</div>`
               : `<div class="rc-tx-vus${f.channel_count === 2 ? ' rc-tx-stereo' : ''}">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
             body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
               <button type="button" class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}" data-tx-pop="${i}" aria-expanded="false" title="The transmitter's details: TX, SDP, ID and the standards it is on">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</button>

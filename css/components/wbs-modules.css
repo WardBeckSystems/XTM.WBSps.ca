@@ -389,3 +389,8 @@
   background: var(--wbs-plate, #25292e); border: 1px solid #000; border-radius: 2px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
 }
 .rc-tx-pop[hidden] { display: none; }
+
+/* No screws on the modules (user, 2026-12-04: "no screws"): the faces, blanks, spacers and fill panels keep their
+   trims; the screw's place at the top stays (WBS · · MODEL keep their spacing) */
+* { --wbs-screw: none !important; --wbs-fill-screw: none !important; }
+.wbs-screw, .dv-screw { visibility: hidden !important; }

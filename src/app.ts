@@ -47,7 +47,7 @@ import { initRackRatio } from './app/rack-ratio';
 import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
-import { MonitorView } from '../Monitor.WBSps.ca/web';
+import { MonitorView, bindSoftStart } from '../Monitor.WBSps.ca/web';
 import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
@@ -184,6 +184,7 @@ export async function initApp(): Promise<void> {
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
   const monitorStageEl = document.getElementById('monitorStage');
   if (monitorStageEl) new MonitorView(monitorStageEl, { links: webRouter?.monitorLinks() }).build();
+  bindSoftStart(document.getElementById('chkSoftStart') as HTMLInputElement | null);
   const loggingStageEl = document.getElementById('loggingStage');
   if (loggingStageEl) new LoggingView(loggingStageEl).build();
   const ctx: AppContext = { model, audio, view, podView, dbfsView, dataView, webRouter };
@@ -196,7 +197,11 @@ export async function initApp(): Promise<void> {
   if (webRouter && receiversStageEl) {
     if (dataView) dataView.watchEyes(receiversStageEl);
     webRouter.mountReceivers(receiversStageEl, dataView ? (cv, id) => dataView.drawEyeFor(cv, id) : undefined,
-      dataView ? (host, id) => { const rack = new Pod22Rack8(host); return () => rack.render(dataView.flowLevels(id)); } : undefined);
+      dataView ? (host, id) => {
+        const rack = new Pod22Rack8(host);
+        // the bars fill their slots, as the transmitters' do (the POD-22 draws at its own aspect)
+        return () => { rack.render(dataView.flowLevels(id)); host.querySelectorAll('svg:not([preserveAspectRatio])').forEach((v) => v.setAttribute('preserveAspectRatio', 'none')); };
+      } : undefined);
   }
   (window as any).xtmWebRouter = webRouter;
   // The XTM-4's TEST GEN is the POD-33 (the output being played): SOURCE = frequency, ▲/▼ = level
