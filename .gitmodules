@@ -13,3 +13,6 @@
 [submodule "Compressor.WBSps.ca"]
 	path = Compressor.WBSps.ca
 	url = https://github.com/WardBeckSystems/Compressor.WBSps.ca.git
+[submodule "P160.WBSps.ca"]
+	path = P160.WBSps.ca
+	url = https://github.com/WardBeckSystems/P160.WBSps.ca.git

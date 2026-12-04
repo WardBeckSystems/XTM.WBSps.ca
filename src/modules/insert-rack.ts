@@ -75,11 +75,11 @@ const hz = (v: number) => (v >= 1000 ? `${+(v / 1000).toFixed(v >= 10000 ? 0 : 1
 const fmtOf = (c: KnobCtl) => c.fmt ?? ((v: number) => (c.unit === 'Hz' ? hz(v) : `${+v.toFixed(Math.abs(v) < 10 ? 1 : 0)}${c.unit === 'dB' ? '' : c.unit === 's' ? 's' : c.unit ?? ''}`));
 
 /** 0 … 1 along the knob's travel. */
-const toT = (c: KnobCtl, v: number) => {
+export const toT = (c: KnobCtl, v: number) => {
   const t = c.log ? Math.log(v / c.min) / Math.log(c.max / c.min) : (v - c.min) / (c.max - c.min);
   return c.reverse ? 1 - t : t;
 };
-const fromT = (c: KnobCtl, t: number) => {
+export const fromT = (c: KnobCtl, t: number) => {
   if (c.reverse) t = 1 - t;
   const v = c.log ? c.min * Math.pow(c.max / c.min, t) : c.min + t * (c.max - c.min);
   return c.step ? Math.round(v / c.step) * c.step : v;
@@ -237,7 +237,7 @@ function moveVane(needle: Element, db: number): void {
 }
 
 /** The module's own panel, every part where its repo puts it. */
-function panelHtml(f: InsertFace, p: Panel, s: Record<string, Setting>): string {
+export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string, Setting>): string {
   const span = p.top - p.bottom;
   const pos = ([x, y]: At) => `left:${((x / p.w) * 100).toFixed(2)}%;top:${(((p.top - y) / span) * 100).toFixed(2)}%`;
   const mm = (n: number) => `calc(var(--u) * ${n})`;
@@ -323,13 +323,18 @@ function faceHtml(f: InsertFace): string {
   </section></div>`;
 }
 
+/** The knobs' and the VU's gradients, once in the document (other racks' faces draw with them too). */
+export function installKnobDefs(): void {
+  if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFS);
+}
+
 /** Draws a rack of `faces` into `el` and drives it. */
 export class InsertRack {
   private raf = 0;
   constructor(private el: HTMLElement, private faces: InsertFace[]) {}
 
   build(): this {
-    if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFS);
+    installKnobDefs();
     racks.onChange(() => this.render());
     racks.watch(() => this.el.offsetParent !== null);
     void inserts.whenReady().then(() => this.render()); // the panels' defaults

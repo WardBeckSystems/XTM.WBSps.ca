@@ -7,6 +7,7 @@
  * - data:       Scanalyzer Audio Eye & pipeline graph
  * - filters:    the FILTERS rack: M464, M404, M462, M462A, M462B on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
+ * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
@@ -21,7 +22,7 @@
 
 import { showRackPage } from './rack-ratio';
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'p160' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -29,6 +30,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   data: { ids: ['dataStage'], display: 'block' },
   filters: { ids: ['filtersStage'], display: 'block' },
   compressor: { ids: ['compressorStage'], display: 'block' },
+  p160: { ids: ['p160Stage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
