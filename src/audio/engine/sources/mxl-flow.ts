@@ -7,6 +7,7 @@
  */
 
 import { inserts } from '../inserts';
+import { setFeedChannels, peakDb, fold51 } from '../surround';
 import type { XtmAudioEngine } from '../../audio-engine';
 
 const BLOCK = 1024; // same block size the loudness / ballistics time constants assume
@@ -58,8 +59,12 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       if (Number.isFinite(next)) cursor = next;
       if (frames > 0) {
         const all = new Float32Array(await res.arrayBuffer());
-        const l = all.subarray(0, frames);
-        const r = nch > 1 ? all.subarray(frames, frames * 2) : l;
+        const ch = (c: number) => all.subarray(c * frames, (c + 1) * frames);
+        // every channel to the 5.1 strip; a 5.1 flow folds to stereo for the needles (ITU), others give L / R
+        setFeedChannels(Array.from({ length: Math.min(nch, 6) }, (_, c) => peakDb(ch(c))));
+        let l: Float32Array = ch(0);
+        let r: Float32Array = nch > 1 ? ch(1) : l;
+        if (nch === 6) [l, r] = fold51(ch(0), ch(1), ch(2), ch(4), ch(5));
         if (!stopped) push(l, r);
       }
     } catch (_) {
