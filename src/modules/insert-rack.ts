@@ -1,10 +1,12 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /**
  * A rack of insert modules (the FILTERS and COMPRESSOR racks): each module a WBS module face (the module
- * contract, docs/MODULE-CONTRACT.md) driving its Rust DSP through `inserts` (src/audio/engine/inserts.ts).
+ * contract, docs/MODULE-CONTRACT.md) driving its Rust DSP in the Audio Tap (src/audio/engine/racks.ts → /api/racks).
  *
- *   INPUT   nine keys, one per router input (CH 1 … 9): the module sits on that input's chain, the lit key
- *           pressed again takes it out. One input per module.
+ *   RECEIVER  the MXL flow the module takes (any domain, 1 … 64 channels; another module's output chains them);
+ *           under it what it transmits: <source>.Filtered / .Equalized / .Compressed / .Gated. The TAP runs it
+ *           (src/audio/engine/racks.ts → /api/racks); without the TAP the module is dim.
+ *   IN / OUT  a small monitor: a bar per channel in and out (5.1, 7.1.4, 22.2 … as many as the flow has).
  *   IN      the module's own in / out switch (its EQ IN, INSERT, GATE …): a latching key.
  *   knobs   drag up / down (or the wheel) to turn, double-click for the panel's default; the value under it.
  *   lamps   the module's own lamps (the M466's COMP / LIM / -6 / -12, the M467's gate) lit from its meters.
@@ -14,7 +16,7 @@
  */
 
 import { inserts, modelOf } from '../audio/engine/inserts';
-import { INPUTS } from '../../WebRouter/src';
+import { racks } from '../audio/engine/racks';
 
 export type Setting = number | boolean | string;
 
@@ -274,13 +276,30 @@ function panelHtml(f: InsertFace, p: Panel, s: Record<string, Setting>): string 
     + `${parts}</div>`;
 }
 
+/** A rack module's output flow (the TAP's racks.rs out_flow_id). */
+const rackFlowId = (id: string) => `wbs-rack-${id.toLowerCase().replace('.', '-')}`;
+/** A channel's name: the 5.1 / 7.1 layouts by their speakers, any other count by number. */
+const LAYOUTS: Record<number, string[]> = { 2: ['L', 'R'], 6: ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'], 8: ['L', 'R', 'C', 'LFE', 'Ls', 'Rs', 'Lrs', 'Rrs'] };
+const chName = (c: number, n: number) => LAYOUTS[n]?.[c] ?? `${c + 1}`;
+/** dBFS → a bar's height, -60 … 0. */
+const barH = (db: number) => `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100)).toFixed(0)}%`;
+
 /** One module's face. */
 function faceHtml(f: InsertFace): string {
-  const p = inserts.places[f.id];
-  const s = p?.settings ?? inserts.defaultsOf(f.id); // off any input: the panel's own defaults
-  const info = inserts.modules.find((m) => m.id === modelOf(f.id));
-  const row = p?.row ?? -1;
-  const inputs = INPUTS.map((c, r) => `<button type="button" class="wbs-key${r === row ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-row="${r}" aria-pressed="${r === row}" title="${esc(c.name)}">${r + 1}</button>`).join('');
+  const m = racks.live(f.id);
+  const s = racks.settingsOf(f.id); // receiving nothing: the panel's own defaults
+  const info = inserts.modules.find((x) => x.id === modelOf(f.id));
+  const row = m ? 0 : -1;
+  const own = rackFlowId(f.id);
+  const opts = racks.flows.filter((x) => x.id !== own)
+    .map((x) => `<option value="${esc(x.id)}"${x.id === m?.source ? ' selected' : ''} title="${esc(`${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz`)}">${esc(x.label)} (${x.channels})</option>`).join('');
+  const lost = m && !racks.flows.some((x) => x.id === m.source) ? `<option value="${esc(m.source)}" selected>${esc(m.source_label || m.source)}</option>` : '';
+  const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: m?.channels || 6 }, (_, c) => `<i title="${esc(chName(c, m?.channels || 6))}"></i>`).join('')}</div>`;
+  const receiver = `<div class="wbs-mod-grp ir-rx" data-title="RECEIVER">
+      <select class="ir-rx-pick" data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>
+      <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : ''))}">${esc(m?.error || m?.out_label || '')}</div>
+      <div class="ir-mon${m ? '' : ' wbs-dim'}" data-ir-mon="${f.id}" title="IN above, OUT below: a bar per channel">${bars('in')}${bars('out')}</div>
+    </div>`;
   const groups = f.groups.map((g) => {
     const knobs = g.ctls.filter((c) => c.kind === 'knob' || c.kind === 'steps');
     const keys = g.ctls.filter((c) => c.kind === 'key' || c.kind === 'choice');
@@ -298,7 +317,7 @@ function faceHtml(f: InsertFace): string {
   return `<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>
-    <div class="wbs-mod-grp" data-title="INPUT"><div class="wbs-keys" style="--wbs-keys:3">${inputs}</div></div>
+    ${receiver}
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' wbs-dim' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' wbs-dim' : ''}">${inKey}</div>`}
   </section>`;
@@ -311,10 +330,15 @@ export class InsertRack {
 
   build(): this {
     if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFS);
-    inserts.onChange(() => this.render());
-    void inserts.whenReady().then(() => this.render());
+    racks.onChange(() => this.render());
+    racks.watch(() => this.el.offsetParent !== null);
+    void inserts.whenReady().then(() => this.render()); // the panels' defaults
     this.render();
     this.el.addEventListener('click', (e) => this.click(e));
+    this.el.addEventListener('change', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-rx]');
+      if (t) racks.receive(t.dataset.irRx!, t.value);
+    });
     this.el.addEventListener('dblclick', (e) => this.reset(e));
     this.el.addEventListener('pointerdown', (e) => this.drag(e));
     this.el.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
@@ -338,23 +362,20 @@ export class InsertRack {
     const t = (e.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
     if (!t) return;
     const id = t.dataset.irMod!;
-    if (t.dataset.irRow !== undefined) {
-      const r = +t.dataset.irRow;
-      inserts.place(id, inserts.places[id]?.row === r ? -1 : r);
-      return;
-    }
-    if (!inserts.places[id]) return; // on no input: nothing to switch
+    const m = racks.live(id);
+    if (!m) return; // receiving nothing: nothing to switch
     const key = t.dataset.irKey!;
-    if (t.dataset.irKind === 'choice') inserts.set(id, { [key]: t.dataset.irVal! });
-    else if (t.dataset.irKind === 'radio') inserts.set(id, { [key]: +t.dataset.irVal! });
-    else inserts.set(id, { [key]: !inserts.places[id].settings[key] });
+    if (t.dataset.irKind === 'choice') racks.set(id, { [key]: t.dataset.irVal! });
+    else if (t.dataset.irKind === 'radio') racks.set(id, { [key]: +t.dataset.irVal! });
+    else racks.set(id, { [key]: !m.settings[key] });
+    this.render();
   }
 
   /** a knob's value from its control, after a step of `dt` (knobs: a fraction of the travel; steps: positions) */
   private turn(knob: HTMLElement, dt: number, from?: number): void {
     const id = knob.dataset.irMod!, key = knob.dataset.irKey!;
     const c = this.ctl(id, key);
-    const p = inserts.places[id];
+    const p = racks.live(id);
     if (!c || !p) return;
     const words = c.kind === 'knob' ? (c as PanelKnob).values : undefined;
     const cur = words ? Math.max(0, words.indexOf(String(p.settings[key]))) : typeof p.settings[key] === 'number' ? (p.settings[key] as number) : 0;
@@ -363,7 +384,7 @@ export class InsertRack {
     else if (c.kind === 'knob') v = fromT(c, Math.max(0, Math.min(1, (from ?? toT(c, cur)) + dt)));
     else return;
     if (v === cur) return;
-    if (inserts.set(id, { [key]: words ? words[v] : v })) return;
+    if (racks.set(id, { [key]: words ? words[v] : v })) return;
     // only this knob is redrawn while it turns
     const t = c.kind === 'steps' ? v / (c.legends.length - 1) : toT(c, v);
     const rot = knob.querySelectorAll('.ir-rot');
@@ -380,9 +401,9 @@ export class InsertRack {
   private dragging = false;
   private drag(e: PointerEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
-    if (!knob || !inserts.places[knob.dataset.irMod!]) return;
+    if (!knob || !racks.live(knob.dataset.irMod!)) return;
     const c = this.ctl(knob.dataset.irMod!, knob.dataset.irKey!);
-    const p = inserts.places[knob.dataset.irMod!];
+    const p = racks.live(knob.dataset.irMod!);
     if (!c || !p) return;
     e.preventDefault();
     knob.setPointerCapture(e.pointerId);
@@ -407,7 +428,7 @@ export class InsertRack {
 
   private wheel(e: WheelEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
-    if (!knob || !inserts.places[knob.dataset.irMod!]) return;
+    if (!knob || !racks.live(knob.dataset.irMod!)) return;
     e.preventDefault();
     const c = this.ctl(knob.dataset.irMod!, knob.dataset.irKey!);
     this.turn(knob, (e.deltaY < 0 ? 1 : -1) * (c?.kind === 'steps' ? 1 : Math.max(0.02, oneStep(c))));
@@ -428,18 +449,29 @@ export class InsertRack {
     if (!knob) return;
     const id = knob.dataset.irMod!, key = knob.dataset.irKey!;
     const d = inserts.defaultsOf(id)[key];
-    if (typeof d === 'number' && inserts.places[id]) inserts.set(id, { [key]: d });
+    if (typeof d === 'number' && racks.live(id)) { racks.set(id, { [key]: d }); this.render(); }
   }
 
   /** The modules' lamps from their meters (each frame the tab shows). */
   private lamps(): void {
     this.el.querySelectorAll<HTMLElement>('[data-ir-face]').forEach((m) => {
+      const id = m.dataset.irFace!;
+      const live = racks.live(id);
+      // the monitor: a bar per channel, in and out
+      m.querySelectorAll<HTMLElement>('.ir-mon-row').forEach((row) => {
+        const dbs = row.dataset.io === 'in' ? live?.in_dbfs : live?.out_dbfs;
+        row.querySelectorAll<HTMLElement>('i').forEach((b, c) => {
+          const db = dbs?.[c] ?? -120;
+          b.style.setProperty('--h', barH(db));
+          b.classList.toggle('hot', db > -12 && db <= -3);
+          b.classList.toggle('over', db > -3);
+        });
+      });
       const lamps = m.querySelectorAll<HTMLElement>('[data-ir-lamp]');
       const vus = m.querySelectorAll<HTMLElement>('[data-ir-vu]');
       if (!lamps.length && !vus.length) return;
-      const id = m.dataset.irFace!;
-      const meters = inserts.meters(id);
-      const s = inserts.places[id]?.settings;
+      const meters = racks.meters(id);
+      const s = live?.settings;
       lamps.forEach((l) => {
         const k = l.dataset.irLamp ?? '', not = k.startsWith('!'), key = not ? k.slice(1) : k;
         const metered = !key || (!!meters && (not ? !meters[key] : !!meters[key]));

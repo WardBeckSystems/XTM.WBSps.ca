@@ -47,7 +47,9 @@ export class Inserts {
   private ready: Promise<boolean>;
 
   constructor() {
-    try { this.places = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { this.places = {}; }
+    // the racks' modules are MXL receivers run by the TAP now (racks.ts, user 2026-12-03: "the chain 1-9 replaced
+    // with a receiver"): chains on the router's inputs saved by the old INPUT keys are dropped, so nothing plays unseen
+    try { localStorage.removeItem(KEY); } catch { /* private window */ }
     this.ready = this.load();
   }
 

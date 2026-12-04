@@ -60,3 +60,27 @@
 /* the movement's lamps light the glass, and a little of the panel round it (as the console's VU dials glow) */
 .ir-vu { filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 196, 96, 0.38)); }
 .wbs-dim .ir-vu { filter: none; }
+
+/* RECEIVER (user, 2026-12-03: "the chain 1-9 replaced with a receiver"): the MXL flow the module takes, a scribble
+   strip; under it what it transmits (<source>.Equalized …), then the monitor: a bar per channel, IN over OUT */
+.ir-rx { display: flex; flex-direction: column; gap: 2px; }
+.ir-rx-pick {
+  width: 100%; min-width: 0; height: var(--wbs-row, 22px); box-sizing: border-box; padding: 0 3px; cursor: pointer;
+  background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px;
+  font: 700 0.58rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+.ir-rx-pick:disabled { opacity: 0.5; cursor: default; }
+.ir-tx { min-height: 1.15em; font: 700 0.52rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #9bd17a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.ir-tx.ir-tx-err { color: #ef4444; }
+.ir-mon { display: grid; grid-template-rows: 1fr 1fr; gap: 2px; height: 30px; padding: 2px; box-sizing: border-box; background: #0b0c0e; border: 1px solid #000; border-radius: 1px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8); }
+.ir-mon-row { display: flex; align-items: flex-end; gap: 1px; min-height: 0; }
+.ir-mon-row > i {
+  flex: 1 1 0; min-width: 1px; height: 100%; position: relative; background: #17191c;
+  --h: 0%;
+}
+.ir-mon-row > i::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); background: #22c55e;
+}
+/* hot: yellow past -12 dBFS (80 %), red past -3 (95 %), set per bar by its level */
+.ir-mon-row > i.hot::after { background: #eab308; }
+.ir-mon-row > i.over::after { background: #ef4444; }
