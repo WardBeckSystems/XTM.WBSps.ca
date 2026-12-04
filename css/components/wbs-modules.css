@@ -394,3 +394,10 @@
    trims; the screw's place at the top stays (WBS · · MODEL keep their spacing) */
 * { --wbs-screw: none !important; --wbs-fill-screw: none !important; }
 .wbs-screw, .dv-screw { visibility: hidden !important; }
+
+/* Changing tabs (user, 2026-12-04: "NO rendering or effects … load the rails then the inside of the rack"): a
+   rack's rails and plate show at once, its modules only once src/app/rack-ratio.ts has fitted them to the tab
+   (.rack-fitted, done before the paint), so a module is never seen at another tab's size, and nothing on the
+   way in animates */
+.routing-unit:not(.rack-fitted) :is(.wbs-bay, .wr-grid-card, .rc-top-monitoring-deck) > * { visibility: hidden; }
+.routing-unit:not(.rack-fitted) * { transition: none !important; animation: none !important; }

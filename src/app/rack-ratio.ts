@@ -61,7 +61,7 @@ export const PER_RACK = 10;
 
 function fit(stage: HTMLElement): void {
   const W = stage.clientWidth, H = stage.clientHeight;
-  if (!W || !H) return; // hidden: done again when shown
+  if (!W || !H) { stage.classList.remove('rack-fitted'); return; } // hidden: done again when shown
   // what an earlier tab hid is measured again
   stage.querySelectorAll('.rack-spill').forEach((e) => e.classList.remove('rack-spill'));
   const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
@@ -91,6 +91,8 @@ function fit(stage: HTMLElement): void {
   stage.style.setProperty('--rack-rows', String(rows));
   stage.classList.toggle('rack-cascade', rows > 1);
   blanks(bays, shown, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows);
+  // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
+  stage.classList.add('rack-fitted');
   if (stage.dataset.rackPages !== String(pages)) {
     stage.dataset.rackPages = String(pages);
     stage.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages } }));
@@ -124,9 +126,13 @@ function blanks(bays: Element[], pieces: number[][], cap: number, rows: number):
   });
 }
 
-/** Show tab `page` (0 = the first) of a stage's racks: what the switcher calls for "routing 2" and so on. */
+/**
+ * Show tab `page` (0 = the first) of a stage's racks: what the switcher calls for "routing 2" and so on. Called as
+ * the tab is shown, it fits the rack there and then, before the browser paints (user, 2026-12-04: "when changing
+ * from tab to tab there should be NO rendering or effects … load the rails then the inside of the rack … always to
+ * scale"): never a frame at the last tab's size.
+ */
 export function showRackPage(stage: HTMLElement, page: number): void {
-  if ((+(stage.dataset.rackPage || 0)) === page) return;
   stage.dataset.rackPage = String(page);
   fit(stage);
 }
@@ -138,7 +144,12 @@ export function initRackRatio(): void {
     if (timers.has(s)) return;
     timers.set(s, window.setTimeout(() => { timers.delete(s); fit(s); }, 120));
   };
-  const ro = new ResizeObserver((es) => es.forEach((e) => later(e.target as HTMLElement)));
+  // a stage that has just been shown (it was not fitted) is fitted at once, before the paint; a window being
+  // resized is fitted when it settles
+  const ro = new ResizeObserver((es) => es.forEach((e) => {
+    const s = e.target as HTMLElement;
+    if (!s.classList.contains('rack-fitted')) fit(s); else later(s);
+  }));
   stages.forEach((s) => {
     ro.observe(s);
     // modules mount late and tabs re-render: fit again when the stage's modules change
@@ -148,8 +159,12 @@ export function initRackRatio(): void {
       .observe(s, { childList: true, subtree: true });
     fit(s);
   });
-  // a theme can show or hide a module (the .ca themes' PHASE module): fit every stage again
-  new MutationObserver(() => stages.forEach(later)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  // a theme can show or hide a module (the .ca themes' PHASE module): fit every stage again, on a change of
+  // theme only (not every class the page wears)
+  const themeOf = () => Array.from(document.body.classList).filter((c) => c.startsWith('theme-')).sort().join(' ');
+  let theme = themeOf();
+  new MutationObserver(() => { const t = themeOf(); if (t !== theme) { theme = t; stages.forEach(later); } })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // the router drops its TAP-only columns when the TAP is off (a class on #routerStage)
   const rs = document.getElementById('routerStage');
   if (rs) new MutationObserver(() => later(rs.closest<HTMLElement>('.routing-unit')!)).observe(rs, { attributes: true, attributeFilter: ['class'] });
