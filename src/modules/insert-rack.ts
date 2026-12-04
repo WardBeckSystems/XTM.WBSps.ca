@@ -295,6 +295,7 @@ function faceHtml(f: InsertFace): string {
     .map((x) => `<option value="${esc(x.id)}"${x.id === m?.source ? ' selected' : ''} title="${esc(`${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz`)}">${esc(x.label)} (${x.channels})</option>`).join('');
   const lost = m && !racks.flows.some((x) => x.id === m.source) ? `<option value="${esc(m.source)}" selected>${esc(m.source_label || m.source)}</option>` : '';
   const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: m?.channels || 6 }, (_, c) => `<i title="${esc(chName(c, m?.channels || 6))}"></i>`).join('')}</div>`;
+  // the receiver sits above the module, not on its face (user, 2026-12-03: "this should be above the module")
   const receiver = `<div class="wbs-mod-grp ir-rx" data-title="RECEIVER">
       <select class="ir-rx-pick" data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>
       <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : ''))}">${esc(m?.error || m?.out_label || '')}</div>
@@ -314,13 +315,12 @@ function faceHtml(f: InsertFace): string {
   const inKey = f.inKey
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
     : '';
-  return `<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
+  return `<div class="ir-slot" data-rack-units="1">${receiver}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>
-    ${receiver}
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' wbs-dim' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' wbs-dim' : ''}">${inKey}</div>`}
-  </section>`;
+  </section></div>`;
 }
 
 /** Draws a rack of `faces` into `el` and drives it. */
