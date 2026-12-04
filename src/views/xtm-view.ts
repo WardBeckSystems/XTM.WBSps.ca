@@ -262,7 +262,7 @@ export class XtmView {
     }
 
     // 2b. The 5.1 strip: the TAP's six meter-tap channels, else the stereo source on L / R
-    if (!this.surroundEls[0]?.isConnected) this.surroundEls = [0, 1, 2, 3, 4, 5].map((c) => this.container!.querySelector<SVGRectElement>(`#xtm_51_${c}`));
+    if (!this.surroundEls[0]?.isConnected) this.surroundEls = [0, 1, 2, 3, 4, 5].map((c) => document.getElementById(`xtm_51_${c}`) as SVGRectElement | null); // in the POD-22
     paintSurroundStrip(this.surroundEls, channels51(levels.dbfs[0], levels.dbfs[1]), on);
 
     // 3. Signal Presence Tracking & 10s Loss of Signal Warning

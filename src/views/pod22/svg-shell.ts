@@ -5,6 +5,7 @@
  */
 
 import { EXT_RANGE_HEADERS, STD_RANGE_HEADERS } from './range-headers';
+import { renderSurroundStrip } from '../xtm/runtime/surround-strip';
 
 /** The view state the shell builder reads. */
 export interface Pod22ShellSource {
@@ -105,6 +106,8 @@ export function buildPod22Shell(v: Pod22ShellSource): string {
         <!-- Range Headers Below Meter Segments (Nothing On Top) -->
         ${v.extendedLed22 ? EXT_RANGE_HEADERS : STD_RANGE_HEADERS}
       </g>
+      <!-- the 5.1 strip, right of the PK LEDs -->
+      ${renderSurroundStrip(v.segX(v.maxP) + 70, 22, 140)}
     </svg>`;
 
     return s;
