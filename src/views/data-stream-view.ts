@@ -22,6 +22,8 @@ import { WatermarkBox } from './watermark-box';
 import { PhaseMeter } from './phase-meter';
 import { MeterRing } from './meter-ring';
 import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
+import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
+import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 
 /** Ring audio fades out with age and is gone this many seconds after the write head passed. */
@@ -494,6 +496,13 @@ export class DataStreamView {
     if (cm && cm.textContent !== text) cm.textContent = text;
   }
 
+  /** A rack module's output flow (as insert-rack.ts and the TAP's racks.rs name it). */
+  static rackFlowId(id: string): string { return `wbs-rack-${id.toLowerCase().replace('.', '-')}`; }
+  /** "ABS-1 Bit Spitter (8 ch, 44.1 kHz)" → "Bit Spitter 8 ch, 44.1 kHz"; "Ward-Beck Master Bus (Float32 5.1)" → "Master Bus 5.1". */
+  static shortLabel(l: string): string {
+    return l.replace(/^Ward-Beck /, '').replace(/^ABS-1 /, '').replace(/^WBS /, '').replace('Float32 ', '').replace(' (', ' ').replace(')', '').trim();
+  }
+
   /** Generator panel (generators tab) that feeds each MXL flow. */
   static readonly GEN_PANELS: Record<string, string> = {
     'wbs-flow-ref-tone': '.rc-pod-panel',
@@ -576,7 +585,7 @@ export class DataStreamView {
     const live: any[] = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows : [];
     // The router's four transmitters, in its order (MXL67-1 … 4), each with its AES67 sender.
     // A transmitter the TAP has not made yet keeps its place as an idle card.
-    const TX = [
+    const TX: [string, string][] = [
       ['wbs-flow-master-stereo', 'MXL67-1 · Repeater'],
       ['wbs-flow-ref-tone', 'MXL67-2 · POD-33 1 kHz'],
       ['wbs-flow-ref-tone-low', 'MXL67-3 · POD-33 400 / 100 Hz'],
@@ -584,6 +593,21 @@ export class DataStreamView {
       ['wbs-network-ams81', 'MXL67-5 · Network loop out'],
       ['wbs-moip-ams81', 'MXL67-6 · MoIP loop out'],
     ];
+    // Then a transmitter for everything else this TAP writes (user, 2026-12-03: "a bunch more transmitters for all
+    // the bit spitters and the filters and the compressors"): MXL67-1's 5.1 twin, every Bit Spitter and test-signal
+    // flow, then every FILTERS and COMPRESSOR module (idle until it receives); MXL67-7 on, ten to a rack.
+    const fixed = new Set(TX.map(([id]) => id));
+    const gens = live.filter((f) => !fixed.has(f.flow_id) && (f.kind === 'generator' || f.kind === 'program')).map((f) => f.flow_id);
+    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES].map((m) => m.id);
+    const extra: [string, string][] = [
+      ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(live.find((f) => f.flow_id === id)?.label ?? id)]),
+      ...racks.map((id): [string, string] => [DataStreamView.rackFlowId(id), id]),
+    ];
+    this.rackNames = new Map(racks.map((id) => {
+      const out = live.find((f) => f.flow_id === DataStreamView.rackFlowId(id))?.label as string | undefined;
+      return [DataStreamView.rackFlowId(id), out ? `${id} ${out.split('.').pop()}` : id];
+    }));
+    for (const [id, name] of extra) TX.push([id, `MXL67-${TX.length + 1} · ${name}`]);
     const flows: any[] = live.length ? TX.map(([id, name]) => {
       const f = live.find((x) => x.flow_id === id);
       return f ? { ...f, label: name } : { flow_id: id, label: name, idle: true,
@@ -601,7 +625,7 @@ export class DataStreamView {
           ${wbsModule({
             model: String(f.label).split(' · ')[0],
             cls: `rc-tx-mod${f.idle ? ' idle' : ''}`,
-            attrs: { 'data-flow-ring': f.flow_id, title: `${f.label}\n${f.idle ? 'Not made by this TAP yet: restart the TAP' : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}` },
+            attrs: { 'data-flow-ring': f.flow_id, title: `${f.label}\n${f.idle ? (f.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}` },
             meter: `<div class="rc-tx-vus">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
             body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
               <div class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</div>
@@ -644,7 +668,9 @@ export class DataStreamView {
       // The transmitter's name is what feeds it (the router names it; the SDP carries it)
       const nameEl = grid.querySelector(`#rcFlowName${i}`);
       const txName = this.aes67For(f.flow_id)?.name as string | undefined;
-      const shown = txName ?? String(f.label).split(' · ').slice(1).join(' · '); // the model is on the module's top
+      // a rack module's transmitter: its module and what it does ("M462A Equalized"), the source in the title
+      const rack = this.rackNames.get(f.flow_id);
+      const shown = rack ?? txName ?? String(f.label).split(' · ').slice(1).join(' · '); // the model is on the module's top
       if (nameEl && nameEl.textContent !== shown) nameEl.textContent = shown;
       grid.querySelector(`[data-flow-ring="${CSS.escape(f.flow_id)}"]`)?.classList.toggle('active', f.flow_id === eyeId);
       // Same eye as the data view: one dial per flow, a band per channel
@@ -714,6 +740,8 @@ export class DataStreamView {
 
   /** Smoothed VU readings of the transmitter meters, per flow and channel. */
   private txVu = new Map<string, number>();
+  /** rack output flow → its card's name */
+  private rackNames = new Map<string, string>();
 
   /** Everything a reader needs to attach to a flow: SHM ring files, format, clock and the daemon's HTTP taps. */
   private connectionInfo(f: any): string {
