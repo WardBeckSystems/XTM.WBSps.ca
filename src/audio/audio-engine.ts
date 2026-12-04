@@ -70,6 +70,8 @@ export class XtmAudioEngine {
 
   // Gain & Filtering
   inputGainNode: GainNode | null = null;
+  /** The sources' stereo entry into the 5.1 bus (inputGainNode); a multichannel source plugs into the bus itself. */
+  stereoInNode: GainNode | null = null;
   inputTrimDb: number = 0; // -24 to +24 dB
   hpfNode: BiquadFilterNode | null = null;
   hpfEnabled: boolean = false;

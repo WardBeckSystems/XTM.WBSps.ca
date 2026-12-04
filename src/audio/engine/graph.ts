@@ -11,6 +11,7 @@ import { initWorklet } from './context';
 import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
 import { clearLufsAccumulators } from './loudness';
 import { createCurrentLevels } from './types';
+import { tapChannels } from './surround';
 import { inserts } from './inserts';
 
 /**
@@ -59,7 +60,9 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
   if (!engine.inputGainNode) {
     // Input Trim Gain / Master Summing Bus
     engine.inputGainNode = ctx.createGain();
-    engine.inputGainNode.channelCount = 2;
+    // 5.1 (user, 2026-12-03: every routing, metering and monitoring point thinks 5.1): 'speakers' lays a stereo
+    // source on L / R, a 5.1 one on all six; the system output and the stereo meters fold it down (ITU) at the edge.
+    engine.inputGainNode.channelCount = 6;
     engine.inputGainNode.channelCountMode = 'explicit';
     engine.inputGainNode.channelInterpretation = 'speakers';
     updateInputGain(engine);
@@ -91,11 +94,20 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
     silentGain.gain.value = 0.0;
     silentGain.connect(ctx.destination);
     attachMeterProcessor(engine, ctx, silentGain);
+    // A meter per channel for the 5.1 strip (L R C LFE Ls Rs), after the HPF: what is heard
+    tapChannels(ctx, engine.hpfNode, () => !engine.mxlFeed);
     // The FILTERS and COMPRESSOR racks' modules: between the trim and the HPF (heard, metered, on Cue)
     void inserts.attach(ctx, engine.inputGainNode, engine.hpfNode, () => !!engine.mxlFeed);
+    // Where the sources plug in: stereo, so a mono source (a tone, a mic) is L + R as ever, not the centre the
+    // 5.1 rules would give it (and 0 VU stays 0 VU on the stereo needles); stereo lands on the bus's L / R.
+    engine.stereoInNode = ctx.createGain();
+    engine.stereoInNode.channelCount = 2;
+    engine.stereoInNode.channelCountMode = 'explicit';
+    engine.stereoInNode.channelInterpretation = 'speakers';
+    engine.stereoInNode.connect(engine.inputGainNode);
   }
 
-  return engine.inputGainNode;
+  return engine.stereoInNode;
 }
 
 /**

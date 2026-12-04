@@ -14,8 +14,39 @@ export function setTapChannels(db: unknown): void {
   if (Array.isArray(db) && db.length) ext = { db: db.map((v) => (typeof v === 'number' ? v : -120)), at: performance.now() };
 }
 
-/** The six channels now: the TAP's while it sends them (a second), else the stereo source on L / R. */
+let local: { an: AnalyserNode[]; buf: Float32Array<ArrayBuffer>; live: () => boolean } | null = null;
+
+/** The console's own bus (Web Audio, 5.1): a meter per channel. `live()`: the bus carries the source (no MXL feed). */
+export function tapChannels(ctx: BaseAudioContext, from: AudioNode, live: () => boolean): void {
+  const split = ctx.createChannelSplitter(6);
+  from.connect(split);
+  const an = NAMES_51.map((_, c) => {
+    const a = ctx.createAnalyser();
+    a.fftSize = 1024;
+    split.connect(a, c);
+    return a;
+  });
+  local = { an, buf: new Float32Array(1024), live };
+}
+
+/** Peak dBFS of each channel of the bus now. */
+function localDb(): number[] | null {
+  if (!local || !local.live()) return null;
+  return local.an.map((a) => {
+    a.getFloatTimeDomainData(local!.buf);
+    let p = 0;
+    for (const v of local!.buf) p = Math.max(p, Math.abs(v));
+    return p > 0 ? 20 * Math.log10(p) : -120;
+  });
+}
+
+/**
+ * The six channels now: the TAP's while it sends them (a second), else the console's own 5.1 bus, else (an MXL
+ * feed owns the meters) the stereo levels on L / R.
+ */
 export function channels51(dbfsL: number, dbfsR: number): number[] {
   if (ext && performance.now() - ext.at < 1000) return NAMES_51.map((_, c) => ext!.db[c] ?? -120);
+  const own = localDb();
+  if (own && own.some((v) => v > -120)) return own;
   return [dbfsL, dbfsR, -120, -120, -120, -120];
 }

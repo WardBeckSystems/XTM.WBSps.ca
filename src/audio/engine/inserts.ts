@@ -193,13 +193,16 @@ export class Inserts {
     if (!(await this.ready) || !this.mod || this.node || !ctx.audioWorklet) return;
     try {
       await ctx.audioWorklet.addModule(WORKLET_URL);
-      const node = new AudioWorkletNode(ctx, 'wbs-inserts', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      const node = new AudioWorkletNode(ctx, 'wbs-inserts', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [6] });
       node.port.onmessage = (e) => { if (e.data?.meters) this.graphMeters = e.data.meters; };
       node.port.postMessage({ wasm: this.mod });
       this.node = node;
       this.graphLive = () => !mxlFeeding();
       this.rebuild(); // the same chains on the audio thread
       node.port.postMessage({ row: this.row });
+      node.channelCountMode = 'explicit';
+      node.channelCount = 6;
+      node.channelInterpretation = 'speakers';
       from.disconnect(to);
       from.connect(node);
       node.connect(to);
