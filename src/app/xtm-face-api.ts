@@ -13,9 +13,9 @@ export function registerXtmFaceApi(model: XtmModel): void {
   registerApiHover((el) => {
     const b = (el as HTMLElement).getAttribute?.('data-btn');
     if (b === 'CYCLE_STYLE')
-      return { module, does, control: 'STYLE', value: String(model.meterStyle), range: 'fisam | pimson | wbs_m405 | mccurdy_vu | standard_vu', method: 'LOCAL', path: 'the meter face, in this page; ctrl+alt-click: dual meters only' };
+      return { module, does, control: 'STYLE', value: String(model.meterStyle), range: 'fisam | pimson | wbs_m405 | mccurdy_vu | standard_vu', method: 'LOCAL', path: 'the meter face, in this page; ctrl+alt-click: dual meters only', js: `xtmCtx.view.onButtonPressed('CYCLE_STYLE')` };
     if (b?.startsWith('MC_'))
-      return { module, does, control: b.slice(3).replace('_', ' '), value: String((model as any).mcRangeMode ?? ''), range: 'outer | inner | cal', method: 'LOCAL', path: 'the McCurdy range switch, in this page' };
+      return { module, does, control: b.slice(3).replace('_', ' '), value: String((model as any).mcRangeMode ?? ''), range: 'outer | inner | cal', method: 'LOCAL', path: 'the McCurdy range switch, in this page', js: `xtmCtx.view.onButtonPressed('${b}')` };
     return null;
   });
 }

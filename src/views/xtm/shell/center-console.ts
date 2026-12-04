@@ -31,8 +31,10 @@ function consoleApi(el: Element): ApiTarget | null {
   const router = (window as unknown as { xtmWebRouter?: WebRouter | null }).xtmWebRouter;
   const module = 'XTM-4 meter';
   const does = 'The meter\'s front panel: mode, input, reference sensitivity';
+  // what the key does, from the console: the front panel's own handler (src/app/model-bindings.ts)
+  const press = knob ? 'UP' : btn;
   const local = (control: string, value: string, range: string, path: string): ApiTarget =>
-    ({ module, does, control, value, range, method: 'LOCAL', path });
+    ({ module, does, control, value, range, method: 'LOCAL', path, js: `xtmCtx.view.onButtonPressed('${press}')` });
   if (!m) return null;
   const on = m.power;
 

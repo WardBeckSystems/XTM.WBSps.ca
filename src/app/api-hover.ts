@@ -26,6 +26,9 @@ export interface ApiTarget {
   body?: Record<string, unknown>;
   /** where to read it back: GET path, then the field */
   read?: string;
+  /** a control in the page: the call that does what it does, typed in the browser's console (window.xtmWebRouter,
+   *  window.xtmCtx) */
+  js?: string;
 }
 
 export type ApiResolver = (el: Element) => ApiTarget | null;
@@ -87,9 +90,11 @@ function show(at: Element, t: ApiTarget): void {
       : `<div class="api-hover-api"><span class="api-hover-verb">${t.method}</span> ${esc(t.path)}</div>`}
     ${t.body ? `<pre class="api-hover-json">${esc(JSON.stringify(t.body, null, 1))}</pre>` : ''}
     ${t.read ? `<div class="api-hover-read">read back: GET ${esc(t.read)}</div>` : ''}
-    ${c ? `<button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>` : ''}`;
+    ${t.js ? `<div class="api-hover-read">in the browser's console:</div><pre class="api-hover-json">${esc(t.js)}</pre>` : ''}
+    ${c ? `<button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>`
+      : t.js ? `<button type="button" class="api-hover-copy" title="${esc(t.js)}">COPY JS</button>` : ''}`;
   card.querySelector('button')?.addEventListener('click', () => {
-    void navigator.clipboard?.writeText(c).then(() => { const b = card?.querySelector('button'); if (b) b.textContent = 'COPIED'; });
+    void navigator.clipboard?.writeText(c || t.js || '').then(() => { const b = card?.querySelector('button'); if (b) b.textContent = 'COPIED'; });
   });
   card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) hide(); });
   document.body.appendChild(card);
