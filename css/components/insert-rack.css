@@ -93,3 +93,8 @@
 /* hot: yellow past -12 dBFS (80 %), red past -3 (95 %), set per bar by its level */
 .ir-mon-row > i.hot::after { background: #eab308; }
 .ir-mon-row > i.over::after { background: #ef4444; }
+
+/* a keyed module (the M467): RECEIVER and KEY one over the other, the monitor shorter so the hat stays the same */
+.ir-rx-keyed .ir-rx-pick { height: 19px; }
+.ir-rx-keyed .ir-mon { height: 16px; }
+.ir-key-pick { background: var(--wbs-strip, #f4f1e6); font-style: italic; }

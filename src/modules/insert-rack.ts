@@ -45,6 +45,8 @@ export interface InsertFace {
   groups: { title: string; ctls: Ctl[] }[];
   /** lamps lit from the meters: [meter key, legend, colour] */
   lamps?: [string, string, 'green' | 'amber' | 'red'][];
+  /** it has a KEY input (the M467): a second receiver, the flow that opens it (default: itself) */
+  keyed?: boolean;
   /** the module's own panel (its repo's front panel), drawn instead of `groups` / `lamps` / `inKey` */
   panel?: Panel;
 }
@@ -297,8 +299,18 @@ function faceHtml(f: InsertFace): string {
   const lost = m && !racks.flows.some((x) => x.id === m.source) ? `<option value="${esc(m.source)}" selected>${esc(m.source_label || m.source)}</option>` : '';
   const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: m?.channels || 6 }, (_, c) => `<i title="${esc(chName(c, m?.channels || 6))}"></i>`).join('')}</div>`;
   // the receiver sits above the module, not on its face (user, 2026-12-03: "this should be above the module")
-  const receiver = `<div class="wbs-mod-grp ir-rx" data-title="RECEIVER">
-      <select class="ir-rx-pick" data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>
+  // a keyed module (the M467 gate) has a KEY input too: what opens it, itself unless another flow is picked
+  // (user, 2026-12-04: "the Gate needs a key input" … "default is itself")
+  const keyed = f.keyed || !!m?.keyed;
+  const key = m?.key ?? '';
+  const keyLost = key && !racks.flows.some((x) => x.id === key) ? `<option value="${esc(key)}" selected>${esc(m?.key_label || key)}</option>` : '';
+  const keyOpts = racks.flows.filter((x) => x.id !== own)
+    .map((x) => `<option value="${esc(x.id)}"${x.id === key ? ' selected' : ''} title="${esc(`${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz`)}">KEY ${esc(x.label)} (${x.channels})</option>`).join('');
+  const keyPick = keyed
+    ? `<select class="ir-rx-pick ir-key-pick" data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: what opens the gate`)}" title="KEY: what opens the gate"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
+    : '';
+  const receiver = `<div class="wbs-mod-grp ir-rx${keyed ? ' ir-rx-keyed' : ''}" data-title="RECEIVER">
+      <select class="ir-rx-pick" data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>${keyPick}
       <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : ''))}">${esc(m?.error || m?.out_label || '')}</div>
       <div class="ir-mon${m ? '' : ' wbs-dim'}" data-ir-mon="${f.id}" title="IN above, OUT below: a bar per channel">${bars('in')}${bars('out')}</div>
     </div>`;
@@ -344,6 +356,8 @@ export class InsertRack {
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-rx]');
       if (t) racks.receive(t.dataset.irRx!, t.value);
+      const k = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-key-rx]');
+      if (k) racks.key(k.dataset.irKeyRx!, k.value);
     });
     this.el.addEventListener('dblclick', (e) => this.reset(e));
     this.el.addEventListener('pointerdown', (e) => this.drag(e));

@@ -19,6 +19,11 @@ export interface RackModule {
   on: boolean;
   source: string;
   source_label: string;
+  /** a keyed module (the M467): its KEY flow, "" = itself */
+  keyed?: boolean;
+  key?: string;
+  key_label?: string;
+  key_dbfs?: number[];
   channels: number;
   rate: number;
   settings: Record<string, number | boolean | string>;
@@ -79,7 +84,7 @@ class Racks {
       this.busy = false;
     }
     // redraw only when something besides the meters changed (a knob being turned keeps its element)
-    const shape = JSON.stringify(Object.values(this.mods).map((m) => [m.id, m.on, m.source, m.source_label, m.channels, m.out_label, m.error, m.settings]))
+    const shape = JSON.stringify(Object.values(this.mods).map((m) => [m.id, m.on, m.source, m.source_label, m.key, m.key_label, m.channels, m.out_label, m.error, m.settings]))
       + this.flows.map((f) => f.id + f.channels).join();
     if (full && shape !== this.shape) { this.shape = shape; this.emit(); }
   }
@@ -109,6 +114,11 @@ class Racks {
   /** Receive `flow` (empty: stop). */
   receive(id: string, flow: string): void {
     this.send(id, { source: flow });
+  }
+
+  /** Key it from `flow` (empty: itself, the default). */
+  key(id: string, flow: string): void {
+    this.send(id, { key: flow });
   }
 
   /** Change some of its controls (shown at once). Null, or why not. */
