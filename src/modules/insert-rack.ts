@@ -241,9 +241,9 @@ function faceHtml(f: InsertFace): string {
   const inKey = f.inKey
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
     : '';
-  return `<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id} ${info?.name ?? f.label}`)}">
+  return `<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.id)}</span></div>
-    <div class="wbs-mod-label" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">${esc(f.label)}</div>
+    <div class="wbs-mod-does">${esc(f.label)}</div>
     <div class="wbs-mod-grp" data-title="INPUT"><div class="wbs-keys" style="--wbs-keys:3">${inputs}</div></div>
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' wbs-dim' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' wbs-dim' : ''}">${inKey}</div>`}

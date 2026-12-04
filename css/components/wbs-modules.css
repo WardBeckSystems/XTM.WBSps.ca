@@ -302,7 +302,7 @@
 /* wide modules (user, 2026-12-03): the arpeggio's piano roll is four modules wide */
 .routing-unit .rc-arp-roll-mod { --rack-units: 4; }
 
-/* Data tab in The Rack (user, 2026-12-03): the eye is one module two wide, then the pipeline's lanes,
+/* Data tab in The Rack (user, 2026-12-03): the eye is one module three wide, then the pipeline's lanes,
    each a module (one more module wide for every extra column of cards), all 3U and zoomed together. */
 #dataStage .routing-console-rack { height: 100%; margin: 0; overflow: hidden; }
 #dataStage .rc-top-monitoring-deck {
@@ -312,7 +312,7 @@
 #dataStage .rc-top-monitoring-deck::-webkit-scrollbar { display: none; }
 #dataStage.rack-cascade .rc-top-monitoring-deck { flex-wrap: wrap; }
 #dataStage .rc-eye-col {
-  flex: none; zoom: var(--rack-z, 1); width: 350px; height: 574.2px; box-sizing: border-box; margin: 0;
+  flex: none; zoom: var(--rack-z, 1); width: calc(175px * 3); height: 574.2px; box-sizing: border-box; margin: 0;
   padding: 22px 12px 26px; gap: 8px; overflow: hidden; border-radius: 0; box-shadow: none;
 }
 #dataStage .rc-eye-canvas-container { flex: 1 1 auto; min-height: 0; }
@@ -355,3 +355,21 @@
 .routing-unit:not(.rack-cascade) .rack-blank-r:last-child { flex: 1 0 auto; }
 .routing-unit:not(.rack-cascade) .rack-blank-rest { flex: 1 1 0; min-width: 0; }
 .rack-blank-rest { order: 100; }
+
+/* ───── Module face lettering (user, 2026-12-03) ─────
+   Top left: the brand, by theme (--mod-brand: WBS; MXL in the MXL theme; none in the McCurdy themes).
+   Top right: the model number. At the foot, over the screw: what the module does (.wbs-mod-does).
+   The brand is the theme's, whatever the markup's first span says. */
+:is(.wbs-mod-top, .dv-m498-top) > span:first-child { font-size: 0; }
+:is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: var(--mod-brand, 'WBS'); font-size: 0.62rem; }
+.rack-blank :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: none; }
+.wbs-mod-does {
+  position: absolute; left: 9px; right: 9px; bottom: 24px; text-align: center; pointer-events: none;
+  font: 800 0.56rem/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--wbs-ink, #e6eaee);
+}
+:is(.wbs-mod, .dv-m498):has(> .wbs-mod-does) { padding-bottom: 38px !important; }
+/* the pipeline's lane modules (SVG) letter the same way */
+.pg-svg .pg-brand-mxl { display: none; }
+/* a module on another tab of the same racks (src/app/rack-ratio.ts: ten modules to a rack) */
+.routing-unit .rack-spill { display: none !important; }

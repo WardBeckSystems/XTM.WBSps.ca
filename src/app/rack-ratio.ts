@@ -7,6 +7,7 @@
  * crosspoint table, one module per output), it scrolls sideways at full height.
  *
  * Each stage of The Rack gets --rack-z (the zoom) and --rack-rows; .rack-cascade when it has rows > 1.
+ * Ten modules make a rack; more spill to another tab (PER_RACK, below).
  */
 
 const RATIO = 1.6 / 5.25;
@@ -20,52 +21,74 @@ function units(el: Element, cs: CSSStyleDeclaration): number {
   return Math.max(1, Math.round(+(el.getAttribute('data-rack-units') || cs.getPropertyValue('--rack-units') || 1)));
 }
 
+/** A piece a bay flows: a module, or a group that stays together, and how many modules wide it is. */
+interface Piece { el: Element; u: number; }
+
 /** The pieces a bay flows: modules, or groups that stay together (counted in modules). */
-function atoms(bay: Element): number[] {
-  const out: number[] = [];
+function atoms(bay: Element): Piece[] {
+  const out: Piece[] = [];
   const walk = (el: Element) => {
     for (const c of Array.from(el.children)) {
       if (c.classList.contains('rack-blank')) continue;
       const cs = getComputedStyle(c);
       if (cs.display === 'none') continue;
       if (cs.display === 'contents') { walk(c); continue; }
-      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { out.push(units(c, cs)); continue; }
+      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { out.push({ el: c, u: units(c, cs) }); continue; }
       if (c.classList.contains('wr-wire-wrap')) {
         // the crosspoint table: the input module and one module per output column
         const cols = Array.from(c.querySelectorAll('thead tr:last-child > *')).filter((th) => getComputedStyle(th).display !== 'none').length;
-        if (cols) out.push(cols);
+        if (cols) out.push({ el: c, u: cols });
         continue;
       }
       const n = Array.from(c.querySelectorAll(MOD)).filter((m) => getComputedStyle(m).display !== 'none').reduce((a, m) => a + units(m, getComputedStyle(m)), 0);
-      if (n) out.push(n);
+      if (n) out.push({ el: c, u: n });
     }
   };
   walk(bay);
   return out;
 }
 
+/**
+ * Ten modules to a rack (user, 2026-12-03: "10 modules per rack the normal … anything above spills to a
+ * new tab"). The Rack is ten modules wide; when the window is tall enough for another rack of ten, another
+ * rack stands under it. What the racks of a tab cannot hold goes to the next tab ("routing 2" …): the
+ * footer gets a button per tab (lower-unit-switcher.ts, from the 'rack-pages' event). A piece wider than a
+ * rack (the router's crosspoint table) has a rack of its own and scrolls sideways.
+ */
+export const PER_RACK = 10;
+
 function fit(stage: HTMLElement): void {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) return; // hidden: done again when shown
+  // what an earlier tab hid is measured again
+  stage.querySelectorAll('.rack-spill').forEach((e) => e.classList.remove('rack-spill'));
   const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
-  // as many rows as there is room for at the module's own height (never more: a row the modules leave
-  // empty only shrinks them; user, 2026-12-03: "router modules need attention") …
-  let rows = Math.max(1, Math.floor(H / REF_H + 0.01));
-  // … and, once there are rows to cascade into, more until every module has a place. A piece wider than
-  // a row (the router's crosspoint table) keeps the height and scrolls sideways instead.
+  // ten modules across (a hair under, so ten always fit one line); as many racks down as there is
+  // room for at that size, and never taller than the stage
+  const zW = W / (PER_RACK * REF_W) * 0.999;
+  const rows = Math.max(1, Math.floor(H / (REF_H * zW) + 0.01));
+  const z = Math.min(zW, H / rows / REF_H);
+  // every piece of the stage, in order, into racks of ten; a tab holds `rows` racks
   const pieces = bays.map(atoms);
-  const cap = (n: number) => Math.max(1, Math.floor(W / ((H / n) * RATIO) + 0.01));
-  const needs = (n: number) => Math.max(0, ...pieces.map((ps) => { let r = 1, used = 0; for (const u of ps) { if (used && used + u > cap(n)) { r++; used = 0; } used += u; } return r; }));
-  if (rows > 1 && needs(rows) > rows) {
-    let r = rows + 1;
-    while (r <= 12 && needs(r) > r) r++;
-    if (r <= 12 && Math.max(...pieces.flat(), 1) <= cap(r)) rows = r;
+  const pageOf = new Map<Piece, number>();
+  let rack = 0, used = 0;
+  for (const p of pieces.flat()) {
+    if (used && used + p.u > PER_RACK) { rack++; used = 0; }
+    used += p.u;
+    pageOf.set(p, Math.floor(rack / rows));
   }
-  const z = H / rows / REF_H;
+  const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
+  const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
+  pageOf.forEach((pg, p) => { if (pg !== page) p.el.classList.add('rack-spill'); });
+  const shown = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page).map((p) => p.u));
   stage.style.setProperty('--rack-z', z.toFixed(4));
   stage.style.setProperty('--rack-rows', String(rows));
   stage.classList.toggle('rack-cascade', rows > 1);
-  blanks(bays, pieces, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows);
+  blanks(bays, shown, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows);
+  if (stage.dataset.rackPages !== String(pages)) {
+    stage.dataset.rackPages = String(pages);
+    stage.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages } }));
+  }
 }
 
 /**
@@ -93,6 +116,13 @@ function blanks(bays: Element[], pieces: number[][], cap: number, rows: number):
       if (n) bay.append(make(n, 'r'));
     }
   });
+}
+
+/** Show tab `page` (0 = the first) of a stage's racks: what the switcher calls for "routing 2" and so on. */
+export function showRackPage(stage: HTMLElement, page: number): void {
+  if ((+(stage.dataset.rackPage || 0)) === page) return;
+  stage.dataset.rackPage = String(page);
+  fit(stage);
 }
 
 export function initRackRatio(): void {

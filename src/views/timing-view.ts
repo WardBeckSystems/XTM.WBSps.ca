@@ -85,7 +85,7 @@ export class TimingView {
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
         <!-- Only modules (docs/MODULE-CONTRACT.md): the switches, then NTP, PTP, PTP − NTP and the event log -->
-        <section class="wbs-mod tm-ctl"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>TIMING</span></div>
+        <section class="wbs-mod tm-ctl"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">TIMING</div>
           <div class="pg-status" id="tmStatus" hidden></div>
           <div class="wbs-mod-grp tm-opts" data-title="SHOW">
             ${box('ntp', 'NTP', 'NTP status and configuration of this machine')}
@@ -93,10 +93,10 @@ export class TimingView {
             ${box('offset', 'PTP − NTP', 'Each PTP leader against this machine’s NTP clock, plotted')}
           </div>
         </section>
-        <section class="wbs-mod tm-mod tm-mod-ntp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP</span></div><div class="tm-left" id="tmNtp"></div></section>
-        <section class="wbs-mod tm-mod tm-mod-ptp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP</span></div><div id="tmPtp"></div></section>
-        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP − NTP</span></div><div id="tmOffset"></div></section>
-        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>EVENTS</span></div><div id="tmEvents"></div></section>
+        <section class="wbs-mod tm-mod tm-mod-ntp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">NTP</div><div class="tm-left" id="tmNtp"></div></section>
+        <section class="wbs-mod tm-mod tm-mod-ptp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">PTP</div><div id="tmPtp"></div></section>
+        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">PTP − NTP</div><div id="tmOffset"></div></section>
+        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">EVENTS</div><div id="tmEvents"></div></section>
       </div>`;
     this.el.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
@@ -299,8 +299,11 @@ export class TimingView {
     if (!this.opts.ntp || !n) { host.innerHTML = ''; return; }
     const st = n.status ?? {};
     const cell = (k: string, v: unknown) => (v != null && v !== '' ? `<div><span>${k}</span>${esc(v)}</div>` : '');
-    const servers = Object.entries(n.servers ?? {}).filter(([, v]) => Array.isArray(v) && v.length)
+    // received, then the configuration, then the fallbacks (user, 2026-12-03)
+    const list = (keep: (k: string) => boolean) => Object.entries(n.servers ?? {}).filter(([k, v]) => keep(k) && Array.isArray(v) && v.length)
       .map(([k, v]) => cell(k, (v as string[]).join(' '))).join('');
+    const servers = list((k) => k !== 'fallback');
+    const fallback = list((k) => k === 'fallback');
     host.innerHTML = `
       <div class="tm-head">NTP</div>
       <div class="pg-status"><span class="pg-chip pg-chip-${n.synchronized ? 'on' : 'off'}"><i></i>${n.synchronized ? 'synchronized' : n.enabled ? 'not synchronized' : 'NTP off'}</span><span class="pg-iface">${esc(n.daemon)}${n.timezone ? ` · ${esc(n.timezone)}` : ''}${n.nrc ? ' · NRC' : ''}</span>${n.fix ? `<button type="button" class="pg-fix-open" data-ntp-fix title="${esc(n.fix.title)}">${n.nrc ? 'Poll every 45 s…' : 'Use NRC time…'}</button>` : ''}</div>
@@ -309,11 +312,12 @@ export class TimingView {
         ${cell('jitter', st.jitter)}${cell('poll', st.poll_interval)}${cell('root distance', st.root_distance)}${cell('leap', st.leap)}
         ${cell('frequency', st.frequency)}${cell('packets', st.packets)}
       </div>
+      ${this.ntpLog(n)}
       <div class="tm-head">NTP CONFIG</div>
       <div class="tm-kv">${servers}${cell('poll min', n.poll_min)}${cell('poll max', n.poll_max)}${cell('root distance max', n.root_distance_max)}</div>
       ${(n.config ?? []).map((f: any) => `
         <div class="tm-conf"><div class="tm-conf-file">${esc(f.file)}</div><pre>${esc((f.lines ?? []).join('\n') || '(defaults: nothing set)')}</pre></div>`).join('')}
-      ${this.ntpLog(n)}`;
+      ${fallback ? `<div class="tm-head">FALLBACK</div><div class="tm-kv">${fallback}</div>` : ''}`;
   }
 
   /** Every NTP answer the clock took while the TAP watched (newest first). */
@@ -321,7 +325,7 @@ export class TimingView {
     const rs: any[] = n.receipts ?? [];
     if (!rs.length) return '';
     return `
-      <div class="tm-head">NTP LOG</div>
+      <div class="tm-head">RECEIVED</div>
       <div class="tm-table-wrap tm-ntp-log"><table class="tm-table">
         <thead><tr><th>Time</th><th>Server</th><th>Offset</th><th>Delay</th><th>Jitter</th><th>Stratum</th><th>Poll</th></tr></thead>
         <tbody>${rs.slice(0, 100).map((r) => `

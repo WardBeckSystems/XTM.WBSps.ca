@@ -33,8 +33,8 @@ const LANE_W = MOD_W - 2 * PAD; // card width
 const COL_GAP = 2 * PAD; // between the columns of one lane module: one column per module width
 const NODE_H = 21;
 const NODE_GAP = 4;
-const FOOT = 26;         // module foot: thumb screw + WBS badge (M460 face)
-const TOP = 46;          // first node y (under the centred thumb screw and the lane title)
+const FOOT = 40;         // module foot: what the module does, over its thumb screw (M460 face)
+const TOP = 32;          // first node y (under the top row: brand · thumb screw · model)
 const GROUP_GAP = 6;     // between groups of similar names
 
 type Kind = 'hw' | 'pw' | 'mxl' | 'dante' | 'ravenna' | 'sap' | 'nmos' | 'sip' | 'moip' | 'hub';
@@ -687,22 +687,25 @@ export class PipelineGraph {
     const more = extra.map((e) => `<text class="pg-more" x="${LX[e.lane] + 8}" y="${e.y + 10}">+${e.n} more</text>`).join('');
 
 
-    // Each lane is a module on the console, faced like an M460: anodized panel, silver trim
-    // rails down both edges, a thumb screw centred at each end, engraved lettering, WBS badge at the foot.
-    const laneHead = ['1 · ALSA HARDWARE', '2 · PIPEWIRE GRAPH', '3 · MXL SHARED MEMORY', '4 · NETWORK AoIP'];
-    const laneBadge = ['ALSA', 'PW', 'MXL', 'AoIP'];
+    // Each column of cards is a module on the console, faced like an M460 (user, 2026-12-03: a lane two
+    // columns wide is "two modules"): anodized panel, silver trims down both edges, a thumb screw centred
+    // at each end, the brand top left (theme: WBS, MXL, none for McCurdy), the model top right and what
+    // the module does at its foot.
+    const laneDoes = ['ALSA HARDWARE', 'PIPEWIRE GRAPH', 'MXL SHARED MEMORY', 'NETWORK AoIP'];
+    const laneModel = ['ALSA', 'PW', 'MXL', 'AoIP'];
     const screw = (x: number, y: number) => `<use href="#pgScrew" x="${x}" y="${y}"/>`;
-    const heads = laneHead.map((t, i) => {
-      const x = LX[i] - PAD, w = laneW[i], h = H;
+    const heads = laneDoes.map((does, i) => Array.from({ length: laneCols[i] }, (_, c) => {
+      const x = LX[i] - PAD + c * MOD_W, w = MOD_W, h = H;
       return `
       <rect class="pg-lane" x="${x}" y="0" width="${w}" height="${h}"/>
       <rect class="pg-trim" x="${x}" y="0" width="3.5" height="${h}"/>
       <rect class="pg-trim" x="${x + w - 3.5}" y="0" width="3.5" height="${h}"/>
       ${screw(x + w / 2, 15)}
-      <text class="pg-head" x="${x + w / 2}" y="36" text-anchor="middle">${t}</text>
-      ${screw(x + w / 2, H - 15)}
-      <text class="pg-brand" x="${x + w - 10}" y="${H - 13}" text-anchor="end">WBS <tspan class="pg-model">${laneBadge[i]}</tspan></text>`;
-    }).join('');
+      <text class="pg-brand pg-brand-wbs" x="${x + 10}" y="18">WBS</text><text class="pg-brand pg-brand-mxl" x="${x + 10}" y="18">MXL</text>
+      <text class="pg-brand pg-model" x="${x + w - 10}" y="18" text-anchor="end">${laneModel[i]}</text>
+      <text class="pg-head" x="${x + w / 2}" y="${H - 32}" text-anchor="middle">${does}</text>
+      ${screw(x + w / 2, H - 15)}`;
+    }).join('')).join('');
     const defs = `<defs>
       <linearGradient id="pgPanel" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#383e44"/><stop offset="0.06" stop-color="#2c3136"/>
@@ -737,7 +740,7 @@ export class PipelineGraph {
     `;
     const svg = this.el.querySelector('.pg-svg') as SVGSVGElement | null;
     // Measured fit: label clears the badge, sub line clears the METER / ROUTED tags, all inside the card.
-    svg?.querySelectorAll<SVGTextElement>('.pg-head').forEach((t, i) => fitText(t, laneW[i] - 2 * PAD));
+    svg?.querySelectorAll<SVGTextElement>('.pg-head').forEach((t) => fitText(t, MOD_W - 2 * PAD));
     svg?.querySelectorAll<SVGGElement>('.pg-node').forEach((g) => {
       const left = (e: Element | null, dflt: number) => (e ? (e as SVGTextElement).getBBox().x : dflt);
       const badge = g.querySelector('.pg-badge'), tag = g.querySelector('text:not([class])');

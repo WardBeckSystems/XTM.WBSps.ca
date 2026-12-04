@@ -32,10 +32,14 @@ export interface WbsGroup {
   keys: WbsKey[];
 }
 
-/** One module: top (WBS · screw · model), the meter, a designation label, keys, a screw at the foot. */
+/** One module: top (brand · screw · model number), the meter, a designation label, keys, and at the foot what
+ *  the module does, over its screw (user, 2026-12-03). */
 export interface WbsModule {
+  /** the model number, top right */
   model: string;
-  /** left of the top screw (default WBS) */
+  /** what the module does, at its foot */
+  does?: string;
+  /** left of the top screw: the theme's (--mod-brand: WBS, MXL, none for McCurdy), whatever this says */
   brand?: string;
   /** the meter markup: drawn at the top, the module's width less 10 % */
   meter?: string;
@@ -78,6 +82,7 @@ export function group(g: WbsGroup): string {
 export function module(m: WbsModule): string {
   return `<section class="wbs-mod${m.cls ? ` ${m.cls}` : ''}"${m.width ? ` style="--wbs-mod-w:${m.width}px;--wbs-mod-max:${m.width}px"` : ''}${attrs(m.attrs)}>
     <div class="wbs-mod-top"><span>${esc(m.brand ?? 'WBS')}</span><i class="wbs-screw"></i><span>${esc(m.model)}</span></div>
+    ${m.does ? `<div class="wbs-mod-does">${esc(m.does)}</div>` : ''}
     ${m.meter !== undefined ? `<div class="wbs-mod-meter">${m.meter}</div>` : ''}
     ${m.label ? `<div class="wbs-mod-label">${esc(m.label)}</div>` : ''}
     ${m.body ?? ''}

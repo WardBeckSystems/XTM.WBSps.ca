@@ -807,3 +807,7 @@ body.theme-mccurdy-dark .xtm-monitor-knob.xtm-hp-knob {
 }
 /* the PHASE module at the end of the Receivers bay (this face has no phase meter of its own) */
 body.theme-mccurdy-dark .wbs-mod.rc-phase-rx { display: flex; }
+
+/* Module face lettering (user, 2026-12-03): nothing top left on a McCurdy module */
+body.theme-mccurdy-dark { --mod-brand: ''; }
+body.theme-mccurdy-dark .pg-svg .pg-brand-wbs { display: none; }

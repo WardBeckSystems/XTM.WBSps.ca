@@ -633,3 +633,8 @@ body.theme-mxl {
   --eye-grid: #1d1f23;
   --eye-spoke: #22252a;
 }
+
+/* Module face lettering (user, 2026-12-03): MXL top left on every module */
+body.theme-mxl { --mod-brand: 'MXL'; }
+body.theme-mxl .pg-svg .pg-brand-wbs { display: none; }
+body.theme-mxl .pg-svg .pg-brand-mxl { display: inline; }

@@ -798,3 +798,7 @@ body.theme-mccurdy .xtm-monitor-knob.xtm-hp-knob {
 body.theme-mccurdy .tm-timing {
   --tm-shade-l: 34%;
 }
+
+/* Module face lettering (user, 2026-12-03): nothing top left on a McCurdy module */
+:is(body.theme-mccurdy, body.theme-mccurdy-light) { --mod-brand: ''; }
+:is(body.theme-mccurdy, body.theme-mccurdy-light) .pg-svg .pg-brand-wbs { display: none; }

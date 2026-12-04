@@ -137,7 +137,7 @@ export class DataStreamView {
     const mod = (model: string, ...kids: (Element | null)[]) => {
       const m = document.createElement('section');
       m.className = 'wbs-mod rc-moved-mod';
-      m.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
+      m.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${model}</div>`;
       kids.forEach((k) => k && m.appendChild(k));
       return m;
     };
@@ -192,7 +192,7 @@ export class DataStreamView {
         <!-- TOP STUDIO MONITORING DECK: SCANALYZER AUDIO EYE + DUAL STUDIO ANALOG VU METERS -->
         <div class="rc-top-monitoring-deck">
           <!-- LEFT PANE: Scanalyzer Audio Eye Visualizer & Phase Correlation Bar -->
-          <div class="rc-deck-col rc-eye-col" data-rack-units="2">
+          <div class="rc-deck-col rc-eye-col" data-rack-units="3">
             <!-- INPUT 1-4 rings across the top, the big eye under them -->
             <!-- no INPUT 1-4 eyes here: the scope always shows what the meters show (user, 2026-12-01) -->
 

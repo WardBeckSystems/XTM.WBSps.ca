@@ -25,12 +25,12 @@ export class LoggingView {
     this.el.innerHTML = `
       <div class="wbs-bay lg-bay lg-logging" aria-label="Logging">
         <section class="wbs-mod lg-mod-export">
-          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>EXPORT</span></div>
+          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">DATA EXPORT</div>
           <div class="lg-export" id="lgExport"></div>
         </section>
         <i class="wbs-spacer" aria-hidden="true"></i>
         <section class="wbs-mod lg-mod-log">
-        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>TAP LOG</span></div>
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">TAP LOG</div>
         <div class="lg-tap-head">
           <span class="lg-tools">
             <input type="search" class="lg-filter" id="lgFilter" placeholder="filter" aria-label="Filter the TAP log">

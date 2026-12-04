@@ -19,6 +19,8 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
+import { showRackPage } from './rack-ratio';
+
 export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
@@ -46,8 +48,12 @@ export function initLowerUnitSwitcher(): void {
   const menu = document.getElementById('footerViewMenu');
   const trigger = document.getElementById('btnOpenSettings');
   const currentName = document.getElementById('footerViewCurrentName');
-  const buttons = Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]'));
+  // the views' buttons, and a button per extra tab of a view's racks ("routing 2": ten modules to a
+  // rack, the rest spill to another tab; rack-ratio.ts)
+  const all = () => Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]'));
   let currentMode: LowerUnitMode = 'loudness';
+  let currentPage = 0;
+  const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
 
   // Settings cog opens a drop-up menu: The Rack's views, then Settings.
   const isOpen = () => !!menu?.classList.contains('open');
@@ -94,10 +100,12 @@ export function initLowerUnitSwitcher(): void {
     if (e.key === 'Escape' && isOpen()) { setOpen(false); trigger?.focus(); }
   });
 
-  const setMode = (mode: LowerUnitMode) => {
+  const setMode = (mode: LowerUnitMode, page = 0) => {
     currentMode = mode;
+    currentPage = page;
+    const buttons = all();
     for (const btn of buttons) {
-      const on = btn.dataset.view === mode;
+      const on = btn.dataset.view === mode && pageOf(btn) === page;
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
@@ -106,9 +114,9 @@ export function initLowerUnitSwitcher(): void {
     // …followed by the skin (#routing/wbs-ca), so the link reproduces the console
     let skin = location.hash.slice(1).split('/')[1] || '';
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}
-    const want = `#${mode}${skin ? `/${skin}` : ''}`;
+    const want = `#${mode}${page ? `-${page + 1}` : ''}${skin ? `/${skin}` : ''}`;
     if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
-    if (currentName) currentName.textContent = buttons.find((b) => b.dataset.view === mode)?.querySelector('.footer-view-name')?.textContent ?? mode;
+    if (currentName) currentName.textContent = buttons.find((b) => b.dataset.view === mode && pageOf(b) === page)?.querySelector('.footer-view-name')?.textContent ?? mode;
     setOpen(false);
     trigger?.classList.toggle('settings-on', mode === 'settings');
     // One page at a time
@@ -117,6 +125,7 @@ export function initLowerUnitSwitcher(): void {
       for (const id of STAGES[m].ids) {
         const el = document.getElementById(id);
         if (el) el.style.display = m === mode ? STAGES[m].display : 'none';
+        if (el && m === mode) showRackPage(el, page);
       }
     }
 
@@ -132,28 +141,51 @@ export function initLowerUnitSwitcher(): void {
     window.dispatchEvent(new Event('resize'));
   };
 
-  for (const btn of buttons) {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setMode(btn.dataset.view as LowerUnitMode);
-    });
-  }
+  menu?.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-view]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setMode(btn.dataset.view as LowerUnitMode, pageOf(btn));
+  });
+
+  // A view's racks ran over (or back): a button for each of its tabs after the first, after its own
+  document.addEventListener('rack-pages', (e) => {
+    const stage = e.target as HTMLElement;
+    const mode = MODES.find((m) => STAGES[m].ids.includes(stage.id));
+    const base = mode && menu?.querySelector<HTMLElement>(`[data-view="${mode}"]:not([data-page])`);
+    if (!mode || !base) return;
+    const pages = (e as CustomEvent).detail.pages as number;
+    menu!.querySelectorAll(`[data-view="${mode}"][data-page]`).forEach((b) => b.remove());
+    let after = base;
+    for (let p = 1; p < pages; p++) {
+      const b = base.cloneNode(true) as HTMLElement;
+      b.removeAttribute('id');
+      b.dataset.page = String(p);
+      const name = b.querySelector('.footer-view-name');
+      if (name) name.textContent = `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
+      after.after(b);
+      after = b;
+    }
+    if (mode === currentMode) setMode(mode, Math.min(currentPage, pages - 1));
+    if (bar) requestAnimationFrame(fit);
+  });
 
   // The address names the view (#routing …); without one, loudness.
   try {
     localStorage.removeItem('xtm.lower_unit_pref');
     localStorage.removeItem('xtm.lower_unit');
   } catch {}
+  const hashPage = () => { const m = /-(\d+)$/.exec(location.hash.slice(1).split('/')[0]); return m ? Math.max(0, +m[1] - 1) : 0; };
   const fromHash = (): LowerUnitMode => {
-    let h = location.hash.slice(1).split('/')[0] as LowerUnitMode;
+    let h = location.hash.slice(1).split('/')[0].replace(/-\d+$/, '') as LowerUnitMode;
     if ((h as string) === 'hardware') h = 'routing'; // old links: the hardware grid lives in routing now
     if ((h as string) === 'phase') h = 'reftones'; // old links: the phase meter is in the Ref Tones rack now
     if ((h as string) === 'bluetooth') h = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
     return MODES.includes(h) ? h : 'loudness';
   };
-  setMode(fromHash());
-  window.addEventListener('hashchange', () => { const m = fromHash(); if (m !== currentMode) setMode(m); });
+  setMode(fromHash(), hashPage());
+  window.addEventListener('hashchange', () => { const m = fromHash(), p = hashPage(); if (m !== currentMode || p !== currentPage) setMode(m, p); });
 
   if (bar) {
     let raf = 0;

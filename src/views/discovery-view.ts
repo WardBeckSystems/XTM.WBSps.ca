@@ -81,7 +81,7 @@ export class DiscoveryView {
           <i class="wbs-spacer" aria-hidden="true"></i>
           <!-- the wrap tools: AUTO and a stream pasted by hand, a module of their own -->
           <section class="dv-m498 dv-m498-tools" aria-label="Wrap">
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>WRAP</span></div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">WRAP</div>
             <div class="dv-auto" role="group" aria-label="Automatic translation">
               <span class="dv-auto-tag">AUTO</span>
               <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
@@ -101,7 +101,7 @@ export class DiscoveryView {
           </section>
           <!-- the clicked flow's SDP: a fourth module beside the three -->
           <section class="dv-m498 dv-sdp-col" id="dvSdpCol" aria-label="The selected flow's SDP" hidden>
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>SDP</span></div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">SDP</div>
             <div class="dv-head" id="dvSdpHead">SDP</div>
             <pre class="dv-sdp" id="dvSdp"></pre>
             <i class="dv-screw dv-screw-bottom"></i>
@@ -231,7 +231,7 @@ export class DiscoveryView {
       const chunks: string[][] = [];
       for (let i = 0; i < Math.max(1, rows.length); i += 8) chunks.push(rows.slice(i, i + 8));
       return chunks.map((c, i) => `<div class="dv-m498">
-        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</span></div>
+        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
         <div class="dv-m498-body">${c.length ? c.join('') : `<div class="dv-empty">${empty}</div>`}</div>
         <i class="dv-screw dv-screw-bottom"></i>
       </div>`).join('');
