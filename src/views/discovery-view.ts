@@ -14,6 +14,8 @@
  * Clicking a row shows its SDP. Theme colours are the pipeline graph's --pg-* tokens.
  */
 
+import { registerApiHover, type ApiTarget } from '../app/api-hover';
+
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
@@ -110,6 +112,7 @@ export class DiscoveryView {
         <div class="dv-events" id="dvEvents"></div>
       </div></div>`;
     this.el.addEventListener('click', (e) => this.click(e));
+    if (!this.hoverOn) { this.hoverOn = true; registerApiHover((el) => this.apiOf(el)); }
     // The modules take the bay's visible height (their tops and bottoms stay on screen)
     const cols = this.el.querySelector<HTMLElement>('.dv-cols')!;
     const fit = () => {
@@ -131,6 +134,56 @@ export class DiscoveryView {
       if (this.el.offsetParent !== null) this.poll();
     }, POLL_MS);
     return this;
+  }
+
+  private hoverOn = false;
+
+  /** What a Discovery control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+  private apiOf(el: Element): ApiTarget | null {
+    const h = el as HTMLElement, d = h.dataset;
+    const ours = d.auto || d.wrap || d.ann || d.rm || d.act || d.row || h.id === 'dvAddText';
+    if (!ours || !this.el.contains(h)) return null;
+    const mod = h.closest('.dv-m498')?.querySelector('.wbs-mod-does')?.textContent?.trim();
+    const module = `M498 Discovery${mod ? ` · ${mod}` : ''}`;
+    const does = "The Audio Tap's flow discovery: SAP, RAVENNA, NMOS and Dante heard; a stream wrapped onto the other side (like RAVENNA-2-SAP)";
+    const D = this.d ?? {};
+    const post = (control: string, value: string, range: string, body: Record<string, unknown>, read: string): ApiTarget =>
+      ({ module, does, control, value, range, method: 'POST', path: '/api/discovery', body, read: `/api/discovery → ${read}` });
+    const wrapped = (id: string) => (D.wrapped ?? []).find((x: any) => x.id === id);
+    if (d.auto) {
+      const on = !!D.auto?.[d.auto];
+      return post(`AUTO ${h.textContent?.trim()}`, on ? 'on' : 'off', 'true | false', { auto: { [d.auto]: !on } }, `auto.${d.auto}`);
+    }
+    if (d.wrap) {
+      const w = (D.wild ?? []).find((x: any) => x.key === d.wrap);
+      return post('WRAP →', w?.name ?? d.wrap, `announce it on ${w?.protocol === 'sap' ? 'RAVENNA' : 'SAP'} (never a double)`, { wrap: { from: d.wrap } }, 'wrapped[].from');
+    }
+    if (d.ann) {
+      const [id, side] = d.ann.split('|');
+      const w = wrapped(id);
+      const live = w?.[`on_${side}`];
+      return post(`${w?.name ?? id} on ${PILL[side] ?? side.toUpperCase()}`, live ? 'on the wire' : w?.[side] ? 'held back (a double)' : 'off', 'true | false',
+        { id, [side]: !w?.[side] }, `wrapped[id = ${id}].${side}, on_${side}`);
+    }
+    if (d.rm) return post('REMOVE', wrapped(d.rm)?.name ?? d.rm, 'removes the wrapped stream (withdrawn first)', { id: d.rm, remove: true }, 'wrapped[]');
+    if (d.act === 'add' || h.id === 'dvAddText') {
+      const v = this.el.querySelector<HTMLTextAreaElement>('#dvAddText')?.value.trim() ?? '';
+      return post('WRAP', v ? `${v.slice(0, 40)}${v.length > 40 ? '…' : ''}` : 'nothing pasted', 'an SDP, or an rtsp:// URL (its SDP is fetched by DESCRIBE)',
+        { wrap: v.startsWith('rtsp://') ? { rtsp: v } : { sdp: v || '<the SDP>' } }, 'wrapped[]');
+    }
+    if (d.act === 'import') return post('IMPORT', `${(D.wrapped ?? []).length} wrapped`, 'an .r2s list: SDPs between ### ### ### lines (doubles skipped)', { import: '<.r2s text>' }, 'wrapped[]');
+    if (d.act === 'export') {
+      return { module, does, control: 'EXPORT', value: `${(D.wrapped ?? []).length} wrapped`, range: 'saves wrapped.r2s', method: 'GET', path: '/api/discovery/export', read: '/api/discovery/export → r2s' };
+    }
+    if (d.row) {
+      const [col, key] = d.row.split(/\|(.*)/s);
+      const list = col === 'wild' ? D.wild : col === 'mine' ? D.mine : D.wrapped;
+      const r = (list ?? []).find((x: any) => (col === 'wrapped' ? x.id : x.key) === key);
+      const live = col === 'wild' ? !!r?.multicast_ip : col === 'mine' ? !!r?.running : !!(r?.on_sap || r?.on_ravenna || r?.on_nmos);
+      return { module, does, control: r?.name ?? key, value: [live ? 'live' : 'quiet', fmt(r ?? {})].filter(Boolean).join(' · '), method: 'LOCAL',
+        path: 'click shows its SDP beside the racks', read: `/api/discovery → ${col}[].${col === 'mine' ? 'running' : 'sdp'}` };
+    }
+    return null;
   }
 
   destroy(): void {

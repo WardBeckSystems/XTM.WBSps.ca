@@ -20,8 +20,8 @@ export interface ApiTarget {
   value: string;
   /** what it can be: "0.01 … 2 s", "log | cross | v" … */
   range?: string;
-  /** the call that sets it */
-  method: 'POST' | 'GET';
+  /** the call that sets it; LOCAL: the control lives in this page (the browser's own audio), no TAP call sets it */
+  method: 'POST' | 'GET' | 'LOCAL';
   path: string;
   body?: Record<string, unknown>;
   /** where to read it back: GET path, then the field */
@@ -59,6 +59,7 @@ function resolve(el: Element): { at: Element; t: ApiTarget } | null {
 }
 
 function curl(t: ApiTarget): string {
+  if (t.method === 'LOCAL') return '';
   return t.method === 'GET'
     ? `curl ${DAEMON}${t.path}`
     : `curl -X POST ${DAEMON}${t.path} -H 'Content-Type: application/json' -d '${JSON.stringify(t.body ?? {})}'`;
@@ -81,11 +82,13 @@ function show(at: Element, t: ApiTarget): void {
     ${t.does ? `<div class="api-hover-does">${esc(t.does)}</div>` : ''}
     <div class="api-hover-row"><span>${esc(t.control)}</span><b>${esc(t.value)}</b></div>
     ${t.range ? `<div class="api-hover-range">${esc(t.range)}</div>` : ''}
-    <div class="api-hover-api"><span class="api-hover-verb">${t.method}</span> ${esc(t.path)}</div>
+    ${t.method === 'LOCAL'
+      ? `<div class="api-hover-api"><span class="api-hover-verb">IN THE PAGE</span> ${esc(t.path)}</div>`
+      : `<div class="api-hover-api"><span class="api-hover-verb">${t.method}</span> ${esc(t.path)}</div>`}
     ${t.body ? `<pre class="api-hover-json">${esc(JSON.stringify(t.body, null, 1))}</pre>` : ''}
     ${t.read ? `<div class="api-hover-read">read back: GET ${esc(t.read)}</div>` : ''}
-    <button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>`;
-  card.querySelector('button')!.addEventListener('click', () => {
+    ${c ? `<button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>` : ''}`;
+  card.querySelector('button')?.addEventListener('click', () => {
     void navigator.clipboard?.writeText(c).then(() => { const b = card?.querySelector('button'); if (b) b.textContent = 'COPIED'; });
   });
   card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) hide(); });

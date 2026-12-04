@@ -9,6 +9,8 @@
  *   its position per theme is set there too.
  */
 
+import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
+
 /** Pointer sweep: 0 at -135°, full at +135° (7 o'clock to 5 o'clock). */
 const SWEEP = 135;
 const ARC_R = 22;
@@ -41,10 +43,55 @@ function knurlPath(r: number, depth: number, count: number): string {
   return d + 'Z';
 }
 
+/** What a knob is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+export interface KnobApi {
+  module: string;
+  does: string;
+  path: string;
+  /** the exact JSON that sets the knob to `level` (0..1) */
+  body(level: number): Record<string, unknown>;
+  /** the value as the knob shows it */
+  value(level: number): string;
+  range: string;
+  read: string;
+}
+
 /** A knob's identity: the MONITOR knob, or the HP knob opposite it (headphones on Cue/HP). */
-export interface KnobId { id: string; label: string; cls?: string }
-export const MONITOR_KNOB: KnobId = { id: 'xtm_monitor_knob', label: 'MONITOR' };
-export const HP_KNOB: KnobId = { id: 'xtm_hp_knob', label: 'HP', cls: 'xtm-hp-knob' };
+export interface KnobId { id: string; label: string; cls?: string; api?: KnobApi }
+export const MONITOR_KNOB: KnobId = {
+  id: 'xtm_monitor_knob', label: 'MONITOR', api: {
+    module: 'XTM-4 MONITOR',
+    does: 'The system volume, as the keyboard\'s volume keys move it: the default output\'s level (above 0 also unmutes)',
+    path: '/api/system_volume', body: (v) => ({ percent: Math.round(v * 100) }), value: (v) => `${Math.round(v * 100)} %`,
+    range: 'percent: 0 … 100; double-click: 70', read: '/api/system_volume → percent (and muted)',
+  },
+};
+export const HP_KNOB: KnobId = {
+  id: 'xtm_hp_knob', label: 'HP', cls: 'xtm-hp-knob', api: {
+    module: 'XTM-4 HP',
+    does: 'The headphones on Cue/HP: the level of the TAP\'s M475A headphone feed (it fades them in, follows them and limits at the ceiling)',
+    path: '/api/headphones', body: (v) => ({ level: v }), value: (v) => `${Math.round(v * 100)} %`,
+    range: 'level: 0 … 1; double-click: 0.5', read: '/api/headphones → level',
+  },
+};
+
+/** Every bound knob, for the one API card resolver */
+const hovered: { k: KnobId; host: MonitorKnobHost; container: HTMLElement }[] = [];
+function hoverKnob(k: KnobId, host: MonitorKnobHost, container: HTMLElement): void {
+  if (!k.api) return;
+  if (!hovered.length) {
+    registerApiHover((el): ApiTarget | null => {
+      for (const { k, host, container } of hovered) {
+        if (!el.matches(`#${k.id}`) || !container.contains(el)) continue;
+        const a = k.api!, v = snap(host.level());
+        return { module: a.module, does: a.does, control: `${k.label} level`, value: a.value(v), range: a.range,
+          method: 'POST', path: a.path, body: a.body(v), read: a.read };
+      }
+      return null;
+    });
+  }
+  hovered.push({ k, host, container });
+}
 
 /** SVG for the knob (hidden until the TAP is online). */
 export function renderMonitorKnob(k: KnobId = MONITOR_KNOB): string {
@@ -210,6 +257,7 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k
     turnTo(next);
   });
 
+  hoverKnob(k, host, container);
   host.subscribe?.(sync);
   // The router has no event for every TAP flip and the view may rebuild its SVG: a cheap poll catches both
   setInterval(sync, 1000);

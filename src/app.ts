@@ -52,6 +52,7 @@ import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
 import { ComsView } from '../COMS.WBSps.ca/web';
+import { registerXtmFaceApi } from './app/xtm-face-api';
 import { inserts } from './audio/engine/inserts';
 import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
@@ -214,6 +215,7 @@ export async function initApp(): Promise<void> {
       set: (p) => webRouter.setPod33Output(webRouter.pod33Out, p.freq !== undefined ? { ...p, freqR: null } : p),
     };
   }
+  registerXtmFaceApi(model);
   (window as any).xtmCtx = ctx;
 
   initSettingsDrawer();

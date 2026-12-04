@@ -26,6 +26,7 @@ import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L,
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
+import { registerApiHover, type ApiTarget } from '../app/api-hover';
 
 /** Ring audio fades out with age and is gone this many seconds after the write head passed. */
 const FADE_S = 8;
@@ -97,6 +98,7 @@ export class DataStreamView {
     this.placeModules(); // after the needles and the watermark box are bound: they move, still bound
     this.initXmxlBinding();
     this.startRingsPoll();
+    if (!this.hoverOn) { this.hoverOn = true; registerApiHover((el) => this.apiOf(el)); }
     const graphEl = this.container.querySelector('#rcPipelineGraph') as HTMLElement | null;
     // Clicking a pipeline card clips the test point there; the eye follows it.
     if (graphEl) {
@@ -548,6 +550,41 @@ export class DataStreamView {
       .then((d) => { if (d && Array.isArray(d.transmitters)) this.setAes67(d); })
       .catch(() => {})
       .finally(() => { btn.disabled = false; });
+  }
+
+  private hoverOn = false;
+
+  /** What a transmitter's control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+  private apiOf(el: Element): ApiTarget | null {
+    const h = el as HTMLElement, d = h.dataset;
+    const ours = d.aes67Tx !== undefined || d.aes67Sdp !== undefined || d.flowCopy !== undefined || d.txPop !== undefined || h.matches('canvas.rc-flow-eye');
+    if (!ours || !h.closest('#rcFlowRings')) return null;
+    const id = h.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing;
+    if (!id) return null;
+    const f = this.flowCards.find((x: any) => x.flow_id === id);
+    const tx = this.aes67For(id);
+    const module = `${String(f?.label ?? '').split(' · ')[0] || 'MXL67'} Transmitter`;
+    const does = `MXL flow ${id}${tx ? `, sent as AES67 to ${tx.multicast_ip}:${tx.port} (SAP announced while on)` : ''}`;
+    const read = (k: string) => `/api/aes67 → transmitters[flow_id = ${id}].${k}`;
+    if (d.aes67Tx !== undefined) {
+      return { module, does, control: 'TX', value: tx?.running ? `on air${tx.error ? `, ${tx.error}` : ''}` : 'off', range: 'enabled: true | false',
+        method: 'POST', path: '/api/aes67', body: { flow_id: id, enabled: !tx?.running }, read: read('running') };
+    }
+    if (d.aes67Sdp !== undefined) {
+      return { module, does, control: 'SDP', value: tx ? `${tx.encoding} · ${tx.channels} ch · ${tx.sample_rate} Hz` : '—', range: 'click copies it (ts-refclk names the PTP leader)',
+        method: 'GET', path: '/api/aes67', read: read('sdp') };
+    }
+    if (d.flowCopy !== undefined) {
+      return { module, does, control: 'ID', value: id, range: 'click copies the MXL flow ID', method: 'GET', path: `/api/mxl/flow/${id}/levels`, read: '/api/mxl → flows[].flow_id' };
+    }
+    if (d.txPop !== undefined) {
+      const name = h.textContent?.trim() ?? '';
+      if (!tx) return { module, does, control: 'NAME', value: name, method: 'LOCAL', path: 'click opens the details (no AES67 transmitter for this flow yet)' };
+      return { module, does, control: 'NAME', value: tx.name ?? name, range: 'any text; null = back to the default (click opens the details)',
+        method: 'POST', path: '/api/aes67', body: { flow_id: id, name: tx.name ?? name }, read: read('name') };
+    }
+    return { module, does, control: 'RING', value: f?.idle ? 'idle' : `${f?.channel_count ?? 2} ch`, method: 'LOCAL',
+      path: DataStreamView.GEN_PANELS[id] ? 'click opens its generator' : 'click shows the flow in the Scanalyzer eye', read: '/api/mxl/rings → flows[]' };
   }
 
   private copyAes67Sdp(btn: HTMLElement): void {
