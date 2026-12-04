@@ -164,6 +164,7 @@ export async function initApp(): Promise<void> {
     // The arpeggio (its own tab) and its AMS-8 meters: the micro POD-22 rack, fed by the data tab's rings poll
     const arpeggioStageEl = document.getElementById('arpeggioStage');
     if (dataView && arpeggioStageEl) dataView.watchEyes(arpeggioStageEl);
+    if (dataView) dataView.watchEyes(generatorsStageEl); // the spitters' meters
     new GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
       dataView ? (host, id) => { const rack = new Pod22Rack8(host); return () => rack.render(dataView.flowLevels(id)); } : undefined,
       document.getElementById('reftonesStage'), arpeggioStageEl, (host, n) => webRouter.refToneMeter(host, n)).build();
