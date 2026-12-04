@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-CvTkWsLE.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B8xi6ueM.css">
+  <script type="module" crossorigin src="./assets/index-C3NfXwL1.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-R2OqFhsm.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -131,6 +131,8 @@
       <!-- FILTERS (Filters.WBSps.ca) and COMPRESSOR (Compressor.WBSps.ca): module inserts on the router's inputs -->
       <div class="meter-unit routing-unit" id="filtersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
+      <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
+      <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output) and the Bluetooth modules -->
       <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
@@ -186,6 +188,10 @@
           <button type="button" class="footer-view-btn" id="btnViewCompressor" data-view="compressor" role="menuitemradio" aria-checked="false" title="Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">compressor</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="P160: POD16 stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">P160</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Web Router (inputs × outputs grid)">
             <span class="footer-view-led"></span>
@@ -693,7 +699,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.1.14</span>
+            <span class="build-stamp">v2.1.15</span>
           </div>
         </div>
       </div>
