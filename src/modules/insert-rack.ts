@@ -13,7 +13,7 @@
  * their modules; this draws and drives them.
  */
 
-import { inserts } from '../audio/engine/inserts';
+import { inserts, modelOf } from '../audio/engine/inserts';
 import { INPUTS } from '../../WebRouter/src';
 
 export type Setting = number | boolean | string;
@@ -224,7 +224,7 @@ function panelHtml(f: InsertFace, p: Panel, s: Record<string, Setting>): string 
 function faceHtml(f: InsertFace): string {
   const p = inserts.places[f.id];
   const s = p?.settings ?? inserts.defaultsOf(f.id); // off any input: the panel's own defaults
-  const info = inserts.modules.find((m) => m.id === f.id);
+  const info = inserts.modules.find((m) => m.id === modelOf(f.id));
   const row = p?.row ?? -1;
   const inputs = INPUTS.map((c, r) => `<button type="button" class="wbs-key${r === row ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-row="${r}" aria-pressed="${r === row}" title="${esc(c.name)}">${r + 1}</button>`).join('');
   const groups = f.groups.map((g) => {
@@ -241,8 +241,8 @@ function faceHtml(f: InsertFace): string {
   const inKey = f.inKey
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
     : '';
-  return `<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.id)}</span></div>
+  return `<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>
     <div class="wbs-mod-grp" data-title="INPUT"><div class="wbs-keys" style="--wbs-keys:3">${inputs}</div></div>
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' wbs-dim' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}

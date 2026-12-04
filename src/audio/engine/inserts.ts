@@ -29,6 +29,10 @@ type Exports = {
   wbs_process(slot: number, frames: number, rate: number): number;
 };
 
+/** A module's model from its rack id: a rack can hold several of one module (M466, M466.2 … M466.4). */
+export const modelOf = (id: string): string => id.split('.')[0];
+const copyOf = (id: string): number => +(id.split('.')[1] ?? 1);
+
 export class Inserts {
   modules: ModuleInfo[] = [];
   /** module id → where it is */
@@ -54,7 +58,7 @@ export class Inserts {
       this.x = (await WebAssembly.instantiate(this.mod, {})).exports as unknown as Exports;
       this.modules = ((this.local({ status: true }) as { modules: ModuleInfo[] }).modules) ?? [];
       // the saved places, dropping modules this build does not have
-      for (const id of Object.keys(this.places)) if (!this.modules.some((m) => m.id === id)) delete this.places[id];
+      for (const id of Object.keys(this.places)) if (!this.modules.some((m) => m.id === modelOf(id))) delete this.places[id];
       this.rebuild();
       this.emit();
       return true;
@@ -89,7 +93,8 @@ export class Inserts {
   /** The modules on `row`, in rack order (FILTERS first, then DYNAMICS; within a rack, the rack's order). */
   chainOf(row: number): string[] {
     const order = this.modules.map((m) => m.id);
-    return order.filter((id) => this.places[id]?.row === row);
+    return Object.keys(this.places).filter((id) => this.places[id].row === row)
+      .sort((a, b) => order.indexOf(modelOf(a)) - order.indexOf(modelOf(b)) || copyOf(a) - copyOf(b));
   }
 
   /** Every chain from the places (a new chain starts its DSP afresh: only on a change of row). */
@@ -97,13 +102,14 @@ export class Inserts {
     const chains: Record<string, unknown[]> = {};
     for (let r = 0; r < 9; r++) {
       const ids = this.chainOf(r);
-      if (ids.length) chains[String(r)] = ids.map((id) => ({ module: id, on: this.places[id].on, settings: this.places[id].settings }));
+      if (ids.length) chains[String(r)] = ids.map((id) => ({ module: modelOf(id), on: this.places[id].on, settings: this.places[id].settings }));
     }
     this.cmd({ load: chains });
     // what the DSP made of the saved settings (ranges checked there)
     const st = this.local({ status: true });
     for (const [slot, list] of Object.entries<any[]>(st?.slots ?? {})) {
-      list.forEach((ins) => { if (this.places[ins.module] && this.places[ins.module].row === +slot) this.places[ins.module].settings = ins.settings; });
+      const ids = this.chainOf(+slot);
+      list.forEach((ins, i) => { const id = ids[i]; if (id && modelOf(id) === ins.module) this.places[id].settings = ins.settings; });
     }
     this.save();
   }
@@ -125,8 +131,9 @@ export class Inserts {
   /** The panel's defaults of module `id` (what a fresh one is set to). */
   defaultsOf(id: string): Place['settings'] {
     // kept only once the DSP has answered (asked before it has loaded: none yet, asked again next time)
-    const d = this.defaultCache[id] ?? this.local({ defaults: id });
-    if (d) this.defaultCache[id] = d;
+    const m = modelOf(id);
+    const d = this.defaultCache[m] ?? this.local({ defaults: m });
+    if (d) this.defaultCache[m] = d;
     return d ?? {};
   }
 
