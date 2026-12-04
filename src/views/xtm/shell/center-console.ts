@@ -8,6 +8,7 @@ import { renderCenterPlate } from '../skins/wbs/center-plate';
 import { renderButtons } from '../skins/wbs/buttons';
 import { renderVintageWbsCenter } from '../skins/wbs/vintage-center';
 import { renderMonitorKnob, HP_KNOB } from '../controls/monitor-knob';
+import { renderSurroundStrip } from '../runtime/surround-strip';
 
 export function renderCenterConsole(on: boolean): string {
   return `<g id="xtm_center_console" class="xtm-center-console">
@@ -39,6 +40,9 @@ export function renderCenterConsole(on: boolean): string {
 
           <!-- Vintage Ward-Beck Console Section (Ward-Beck.ca - DR Vernier Dial, Skirted Knob, AC Lamp) -->
           ${renderVintageWbsCenter(on)}
+
+          <!-- The 5.1 strip beside the left meter pair (every theme) -->
+          ${renderSurroundStrip()}
 
           <!-- Mode & Source / Up & Down Front-Panel Buttons -->
           ${renderButtons()}

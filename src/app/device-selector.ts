@@ -4,6 +4,7 @@
 import type { AppContext } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
+import { setTapChannels } from '../audio/engine/surround';
 import {
   scanXmxlInstances,
   getActiveXmxlInstances,
@@ -291,6 +292,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       const routerInst = allInsts.find((i) => i.port === 8467);
       if (routerInst) {
         xmxlDisconnect = connectXmxlStream(routerInst, (d: any) => {
+          setTapChannels(d.channels_db);
           if (audio.currentLevels) {
             const vuL = typeof d.left_vu === 'number' ? d.left_vu : -2;
             const vuR = typeof d.right_vu === 'number' ? d.right_vu : -2;
@@ -356,6 +358,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       };
 
       const applyLevels = (d: any) => {
+        setTapChannels(d.channels_db);
         if (audio.currentLevels) {
           const vuL = typeof d.left_vu === 'number' ? d.left_vu : -42;
           const vuR = typeof d.right_vu === 'number' ? d.right_vu : -42;
