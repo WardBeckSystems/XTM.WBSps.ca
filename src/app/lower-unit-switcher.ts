@@ -74,13 +74,17 @@ export function initLowerUnitSwitcher(): void {
   const fit = () => {
     if (!menu || !left || !bar) return;
     setOpen(false);
+    // measured from one row every time (a wrap left from the last fit would hide the overflow)
+    menu.classList.remove('wrap');
+    left.classList.remove('views-wrap');
     menu.classList.add('inline');
     left.classList.add('views-inline');
     bar.classList.add('fit-measure');
-    const tight = bar.scrollWidth > bar.clientWidth + 1;
+    // the bar, or the row of views inside it, running over
+    const over = () => bar.scrollWidth > bar.clientWidth + 1 || menu.scrollWidth > menu.clientWidth + 1;
+    let tight = over();
     bar.classList.remove('fit-measure');
-    menu.classList.remove('wrap');
-    left.classList.remove('views-wrap');
+    tight ||= over(); // and as the bar lays it out (its neighbours may squeeze the row)
     if (!tight) return;
     // too many for one row: spill them out over two rows on the bar (user, 2026-12-04: "spill this out"), the
     // drop-up only when two rows will not hold them
@@ -88,7 +92,7 @@ export function initLowerUnitSwitcher(): void {
     left.classList.add('views-wrap');
     const btn = menu.querySelector<HTMLElement>('.footer-view-btn');
     const rows = btn ? Math.round(menu.offsetHeight / (btn.offsetHeight + 2)) : 99;
-    if (rows > 2 || bar.scrollWidth > bar.clientWidth + 1) {
+    if (rows > 2 || over()) {
       menu.classList.remove('inline', 'wrap');
       left.classList.remove('views-inline', 'views-wrap');
     }
@@ -203,7 +207,12 @@ export function initLowerUnitSwitcher(): void {
   if (bar) {
     let raf = 0;
     const refit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
-    new ResizeObserver(refit).observe(bar);
+    // only a change of width refits: the fit itself changes the bar's height (one row or two), and a refit on that
+    // flipped it back and forth for ever (user, 2026-12-04: "the bottom bar is just jiggling all over")
+    let w = -1;
+    const onWidth = () => { const now = Math.round(bar.clientWidth); if (now !== w) { w = now; refit(); } };
+    new ResizeObserver(onWidth).observe(bar);
+    window.addEventListener('resize', onWidth);
     document.fonts?.ready.then(refit).catch(() => {});
     refit();
   }
