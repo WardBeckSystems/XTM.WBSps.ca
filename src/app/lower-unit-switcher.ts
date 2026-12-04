@@ -79,9 +79,18 @@ export function initLowerUnitSwitcher(): void {
     bar.classList.add('fit-measure');
     const tight = bar.scrollWidth > bar.clientWidth + 1;
     bar.classList.remove('fit-measure');
-    if (tight) {
-      menu.classList.remove('inline');
-      left.classList.remove('views-inline');
+    menu.classList.remove('wrap');
+    left.classList.remove('views-wrap');
+    if (!tight) return;
+    // too many for one row: spill them out over two rows on the bar (user, 2026-12-04: "spill this out"), the
+    // drop-up only when two rows will not hold them
+    menu.classList.add('wrap');
+    left.classList.add('views-wrap');
+    const btn = menu.querySelector<HTMLElement>('.footer-view-btn');
+    const rows = btn ? Math.round(menu.offsetHeight / (btn.offsetHeight + 2)) : 99;
+    if (rows > 2 || bar.scrollWidth > bar.clientWidth + 1) {
+      menu.classList.remove('inline', 'wrap');
+      left.classList.remove('views-inline', 'views-wrap');
     }
   };
   trigger?.addEventListener('click', (e) => {

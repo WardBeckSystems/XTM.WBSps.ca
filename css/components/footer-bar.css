@@ -236,3 +236,6 @@
   margin-top: -1px;
   white-space: nowrap;
 }
+/* Too many views for one row: they spill out over two rows on the bar (lower-unit-switcher fit) */
+.drawer-toggle-left.views-wrap { flex: 1 1 auto; min-width: 0; }
+.footer-view-menu.inline.wrap { flex-wrap: wrap; row-gap: 2px; flex: 1 1 auto; min-width: 0; }
