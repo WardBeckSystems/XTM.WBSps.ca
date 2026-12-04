@@ -68,7 +68,7 @@ export interface ChannelLevels { peak: number[]; rms: number[] }
 const POWERED = { power: true } as unknown as XtmModel;
 
 /** One stereo pair's frame: RMS drives the bar (0 VU = -18 dBFS), peak the hold dot and PK. */
-function pairFrame(lv: ChannelLevels | null, a: number, b: number): MeterFrameTelemetry {
+export function pairFrame(lv: ChannelLevels | null, a: number, b: number): MeterFrameTelemetry {
   const r = (c: number) => (lv && Number.isFinite(lv.rms[c]) ? lv.rms[c]! : -120);
   const p = (c: number) => (lv && Number.isFinite(lv.peak[c]) ? lv.peak[c]! : -120);
   return {

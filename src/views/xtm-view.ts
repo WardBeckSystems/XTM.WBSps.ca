@@ -33,7 +33,7 @@ import { mcRangeText, renderMcRangeDigits } from './xtm/skins/mccurdy/range';
 import { buildShellSvg } from './xtm/shell/build-shell';
 import { needleAngles, applyNeedleAngles, applyPhaseNeedles } from './xtm/runtime/needles';
 import { phaseLedKey, paintPhaseLeds } from './xtm/runtime/phase-leds';
-import { paintSurroundStrip } from './xtm/runtime/surround-strip';
+import { Surround51 } from './surround-pods';
 import { channels51 } from '../audio/engine/surround';
 import { hasSignal, SIGNAL_LOSS_MS } from './xtm/runtime/signal';
 import { vfdFrame, renderVfd, modeTitle } from './xtm/runtime/vfd';
@@ -240,7 +240,7 @@ export class XtmView {
     applyPhaseNeedles(levels, on, fisam, this.phaseEls, this.lastPhase);
   }
   phaseEls: (SVGElement | null)[] = [null, null];
-  surroundEls: (SVGRectElement | null)[] = [];
+  surround: Surround51 | null = null;
   lastPhase: number[] = [999, 999];
 
   /* ---------------- Priority 2: Secondary Visual Elements ---------------- */
@@ -262,8 +262,8 @@ export class XtmView {
     }
 
     // 2b. The 5.1 strip: the TAP's six meter-tap channels, else the stereo source on L / R
-    if (!this.surroundEls[0]?.isConnected) this.surroundEls = [0, 1, 2, 3, 4, 5].map((c) => document.getElementById(`xtm_51_${c}`) as SVGRectElement | null); // in the POD-22
-    paintSurroundStrip(this.surroundEls, channels51(levels.dbfs[0], levels.dbfs[1]), on);
+    if (!this.surround?.connected) { const w = document.getElementById('pod22Wrap'); this.surround = w ? new Surround51(w) : null; } // in the POD-22
+    this.surround?.render(model, channels51(levels.dbfs[0], levels.dbfs[1]), on);
 
     // 3. Signal Presence Tracking & 10s Loss of Signal Warning
     const now = performance.now();
