@@ -14,6 +14,8 @@ const RATIO = 1.6 / 5.25;
 export const REF_W = 175;
 export const REF_H = REF_W / RATIO; // 574.2 px: one module's drawn height at zoom 1
 const MOD = '.wbs-mod, .dv-m498';
+/** An insert rack's RECEIVER under its module (css/components/insert-rack.css --ir-hat), px at zoom 1. */
+const HAT = 76;
 const BAYS = '.wr-grid-card, .wbs-bay, .rc-top-monitoring-deck';
 
 /** How many modules wide a piece is: --rack-units (CSS) or data-rack-units, else one. */
@@ -63,11 +65,14 @@ function fit(stage: HTMLElement): void {
   // what an earlier tab hid is measured again
   stage.querySelectorAll('.rack-spill').forEach((e) => e.classList.remove('rack-spill'));
   const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
+  // a module with its RECEIVER under it (an insert rack, css/components/insert-rack.css --ir-hat) is not
+  // shrunk to make room: a row is then a whole module and the receiver tall
+  const unitH = REF_H + (stage.querySelector('.ir-slot') ? HAT : 0);
   // ten modules across (a hair under, so ten always fit one line); as many racks down as there is
   // room for at that size, and never taller than the stage
   const zW = W / (PER_RACK * REF_W) * 0.999;
-  const rows = Math.max(1, Math.floor(H / (REF_H * zW) + 0.01));
-  const z = Math.min(zW, H / rows / REF_H);
+  const rows = Math.max(1, Math.floor(H / (unitH * zW) + 0.01));
+  const z = Math.min(zW, H / rows / unitH);
   // every piece of the stage, in order, into racks of ten; a tab holds `rows` racks
   const pieces = bays.map(atoms);
   const pageOf = new Map<Piece, number>();
