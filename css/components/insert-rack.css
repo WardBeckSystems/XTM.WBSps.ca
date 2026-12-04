@@ -7,10 +7,17 @@
 .ir-knob { display: flex; flex-direction: column; align-items: center; cursor: ns-resize; touch-action: none; user-select: none; outline-offset: 1px; border-radius: 4px; }
 .ir-knob:focus-visible { outline: 2px solid #38bdf8; }
 .ir-knob svg { width: 34px; height: 34px; display: block; }
-.ir-knob .ir-ticks line { stroke: var(--wbs-ink, #d6d6d6); stroke-width: 1; opacity: 0.7; }
-.ir-knob .ir-skirt { fill: #0e1012; stroke: #3a3f45; stroke-width: 1; }
-.ir-knob .ir-cap { fill: #24282c; stroke: #4a5058; stroke-width: 0.8; }
-.ir-knob .ir-ptr { stroke: #f4f4f4; stroke-width: 2; stroke-linecap: round; }
+/* The knob is the plugins' (Ward-Beck-Plugin-Core panel Face::knob): the skirt and caps are the parts' own
+   colours in every theme, only the scale's ticks take the theme's ink. Gradients: KNOB_DEFS in insert-rack.ts. */
+.ir-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ir-knob .ir-ticks line { stroke: var(--wbs-ink, #d5dbe0); stroke-width: 0.9; stroke-linecap: round; }
+.ir-knob .ir-shadow { fill: rgba(0, 0, 0, 0.28); }
+.ir-knob .ir-skirt { stroke: #090a0b; stroke-width: 1.1; }
+.ir-knob .ir-flutes line { stroke: #111315; stroke-width: 1.45; }
+.ir-knob .ir-inner { fill: #181b1e; }
+.ir-knob .ir-ptr line { stroke: #ffffff; stroke-width: 1.75; stroke-linecap: round; }
+.ir-knob .ir-ptr-yellow line, .ir-knob .ir-ptr-amber line, .ir-knob .ir-ptr-white line { stroke: #181b1e; }
+.ir-knob:hover .ir-skirt { filter: brightness(1.15); }
 .ir-knob .ir-legend { font: 800 0.5rem/1 ui-monospace, monospace; letter-spacing: 0.05em; color: var(--wbs-legend, #ea580c); margin-top: 1px; }
 .ir-knob .ir-val { font: 700 0.56rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
 .wbs-dim .ir-knob { cursor: default; }
@@ -22,3 +29,39 @@
 .ir-lamp-red.lit i { background: #ef4444; box-shadow: 0 0 4px 1px rgba(239, 68, 68, 0.7); }
 .ir-foot { margin-top: auto; display: flex; padding-top: 4px; }
 .ir-foot .wbs-key { flex: 1 1 auto; }
+
+/* A face drawn as the module's own panel (InsertFace.panel): parts placed in mm from the module repo's model.json,
+   --u one mm (the panel fitted to the room under the INPUT keys); keys, lamps and the VU as the plugins draw them. */
+.wbs-mod > .ir-panel-grp { flex: 1 1 0; min-height: 0; display: flex; }
+.ir-panel { position: relative; flex: 1 1 auto; min-height: 0; container-type: size; }
+.ir-p { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; }
+.ir-wire { position: absolute; display: block; width: 1.5px; height: 1.5px; transform: translate(-50%, 0); background: var(--wbs-ink, #e6eaee); }
+.ir-wire[style*="width"] { transform: translate(0, -50%); }
+.ir-pknob svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ir-pknob .ir-dots circle { fill: var(--wbs-ink, #d5dbe0); }
+.ir-pknob .ir-scale text { fill: var(--wbs-ink, #e6eaee); font: 700 2.3px 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.ir-pknob .ir-flutes line { stroke: #0b0c0d; stroke-width: 0.55; }
+.ir-pknob .ir-skirt { stroke: #090a0b; stroke-width: 0.35; }
+.ir-pknob .ir-ptr line { stroke-width: 0.75; }
+.ir-t { color: var(--wbs-ink, #e6eaee); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: 0.02em; pointer-events: none; }
+.ir-t-down { writing-mode: vertical-lr; text-orientation: upright; letter-spacing: 0; }
+.ir-push { border-radius: 50%; padding: 0; cursor: pointer; border: 1px solid #0c0d0e; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.35); transition: transform 0.06s ease, box-shadow 0.06s ease; }
+.ir-push-red { background: radial-gradient(circle at 35% 30%, #ff8a75 0%, #d93218 55%, #871908 100%); }
+.ir-push-white { background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d5d9de 65%, #8c9298 100%); }
+.ir-push-black { background: radial-gradient(circle at 35% 30%, #5a6068 0%, #202327 60%, #0e1012 100%); }
+.ir-push.active { transform: translate(-50%, -50%) scale(0.92); box-shadow: 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 3px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
+.ir-push:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.ir-led { border-radius: 50%; border: 1px solid #141618; background: radial-gradient(circle at 40% 35%, var(--ir-led-off-hi) 0%, var(--ir-led-off) 70%, #000 100%); }
+.ir-led-red { --ir-led-off-hi: #6e1406; --ir-led-off: #3a0a02; --ir-led-hi: #ff8a75; --ir-led: #d41e08; --ir-glow: rgba(239, 68, 68, 0.75); }
+.ir-led-green { --ir-led-off-hi: #0d4a22; --ir-led-off: #062812; --ir-led-hi: #75ffad; --ir-led: #12a84e; --ir-glow: rgba(34, 197, 94, 0.75); }
+.ir-led-amber { --ir-led-off-hi: #5a3e00; --ir-led-off: #2e2000; --ir-led-hi: #ffe875; --ir-led: #d99b00; --ir-glow: rgba(245, 158, 11, 0.75); }
+.ir-led.lit { background: radial-gradient(circle at 40% 35%, var(--ir-led-hi) 0%, var(--ir-led) 60%, var(--ir-led-off) 100%); box-shadow: 0 0 5px 1px var(--ir-glow); }
+.ir-vu svg { width: 100%; height: 100%; display: block; }
+.ir-vu .ir-vu-bezel { fill: #111315; }
+.ir-vu .ir-vu-band { fill: #c42b14; }
+.ir-vu .ir-vu-scale line { stroke: #2b2316; stroke-width: 0.3; }
+.ir-vu .ir-vu-scale text { fill: #2b2316; font: 700 2.1px 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.ir-vu .ir-vu-scale line.ir-vu-red { stroke: #c42b14; }
+.ir-vu .ir-vu-scale text.ir-vu-red { fill: #c42b14; }
+.ir-vu .ir-vu-scale .ir-vu-name { font-size: 2.6px; }
+.ir-vu .ir-vu-needle { stroke: #d4240e; stroke-width: 0.5; stroke-linecap: round; }
