@@ -805,3 +805,5 @@ body.theme-mccurdy-dark .xtm-monitor-knob {
 body.theme-mccurdy-dark .xtm-monitor-knob.xtm-hp-knob {
   transform: translate(1410px, 376px) scale(0.8);
 }
+/* the PHASE module at the end of the Receivers bay (this face has no phase meter of its own) */
+body.theme-mccurdy-dark .wbs-mod.rc-phase-rx { display: flex; }

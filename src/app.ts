@@ -23,7 +23,7 @@ import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initSettingsDrawer } from './app/settings-drawer';
 import { initVfdMetric } from './app/vfd-metric';
-import { initPodExtendedRange, initPodScaleAndHold, initPodDecay } from './app/pod22-options';
+import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
 import { bindRouterMeterInputs, routerMeterInput, routerRowsOfButtons } from './app/input-assign';
 import { createAudioSync } from './app/audio-sync';
@@ -208,6 +208,7 @@ export async function initApp(): Promise<void> {
 
   initVfdMetric(ctx);
   initPodExtendedRange(ctx);
+  initRelNeedle();
   const recorder = initCsvExport();
 
   const refs = queryDrawerControls();

@@ -53,3 +53,17 @@ export function initPodDecay(ctx: AppContext, refs: DrawerControls): void {
     });
   }
 }
+
+/** The green needle on the VU meters (each channel as a % of the stronger one): off unless ticked. */
+export function initRelNeedle(): void {
+  const chk = document.getElementById('chkRelNeedle') as HTMLInputElement | null;
+  let on = false;
+  try { on = localStorage.getItem('xtm_rel_needle') === 'true'; } catch (_) {}
+  document.body.classList.toggle('rel-needle-on', on);
+  if (!chk) return;
+  chk.checked = on;
+  chk.addEventListener('change', () => {
+    document.body.classList.toggle('rel-needle-on', chk.checked);
+    try { localStorage.setItem('xtm_rel_needle', String(chk.checked)); } catch (_) {}
+  });
+}

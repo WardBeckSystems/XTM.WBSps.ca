@@ -129,6 +129,9 @@ export class DataStreamView {
    * are built by other views, perhaps after this, so wait for them).
    */
   private phaseMeter: PhaseMeter | null = null;
+  /** The Ward-Beck.ca and McCurdyRadio.ca themes have no phase meter on the console's face (the .com XTM and
+   *  ATS faces do): a small one at the end of the Receivers bay, after the last AMS-81 pair (user, 2026-12-03). */
+  private rxPhaseMeter: PhaseMeter | null = null;
 
   private placeModules(): void {
     const mod = (model: string, ...kids: (Element | null)[]) => {
@@ -150,6 +153,16 @@ export class DataStreamView {
       phaseMod.classList.add('rc-phase-mod');
       phaseMod.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
     }
+    let rxPhaseMod: HTMLElement | null = null;
+    if (this.meterArt) {
+      this.rxPhaseMeter = new PhaseMeter(this.meterArt);
+      const slot = document.createElement('div');
+      slot.className = 'wbs-mod-meter';
+      slot.appendChild(this.rxPhaseMeter.el);
+      rxPhaseMod = mod('PHASE', slot);
+      rxPhaseMod.classList.add('rc-phase-mod', 'rc-phase-rx');
+      rxPhaseMod.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
+    }
     const boxes = [...(this.container?.querySelectorAll('.rc-pipeline-telemetry-row > .rc-telemetry-box:not(.wm-box)') ?? [])];
     const wm = this.container?.querySelector('#rcWatermarkBox') ?? null;
     const later = (sel: string, put: (bay: Element) => void) => {
@@ -167,6 +180,7 @@ export class DataStreamView {
       const slot = phaseMod!.querySelector<HTMLElement>('.wbs-mod-meter');
       if (ref && slot) new ResizeObserver(() => { slot.style.height = `${ref.offsetHeight}px`; }).observe(ref);
     });
+    if (rxPhaseMod) later('#receiversStage .wr-rx-pair.wbs-bay', (bay) => bay.append(rxPhaseMod!));
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
     // Nielsen lives in the Logging rack (user, 2026-12-01)
     later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm)));
@@ -344,6 +358,7 @@ export class DataStreamView {
     const measured = typeof levels?.phaseCorrelation === 'number' && Number.isFinite(levels.phaseCorrelation) ? levels.phaseCorrelation : null;
     const currentPhaseCorr = measured ?? Math.max(-0.95, Math.min(0.98, 1.0 - (diff / 16.0)));
     this.phaseMeter?.set(currentPhaseCorr);
+    this.rxPhaseMeter?.set(currentPhaseCorr);
 
     this.renderFlowRings([ringColor0, ringColor1], isMcDark, isMcLight, isWbsCa);
 

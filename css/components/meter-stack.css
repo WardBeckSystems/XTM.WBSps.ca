@@ -111,3 +111,7 @@
 /* The Rack's top edge: the same 2 px line the footer has along its top, in each theme's footer colour,
    so the modules are set off from the POD-22 above as they are from the footer below (user, 2026-12-03). */
 .meter-unit.routing-unit, #settingsStage { border-top: 2px solid #202735; box-sizing: border-box; }
+
+/* The green needle (each channel as a % of the stronger one) on the VU meters and the router's meters:
+   off unless Settings → Analog VU Meters → Green Needle is ticked (user, 2026-12-03) */
+body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-needle-p) { display: none !important; }
