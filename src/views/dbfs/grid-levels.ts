@@ -30,6 +30,12 @@ export const GRID_DBS: GridLevel[] = [
   { db: -60, lineCol: 'rgba(71, 85, 105, 0.15)',   labelCol: '#475569', bold: false, label: '-60 dBFS' }
 ];
 
+/** The industry hint of a level, in brackets: "(BROADCAST)", "(0 VU)" …; '' for a plain number */
+export function hintOf(g: GridLevel): string {
+  const m = /\(([^)]+)\)/.exec(g.label);
+  return m ? `(${m[1]})` : '';
+}
+
 /** Requirement 8: 0 dBFS line only when show0DbfsLine; +3/+6 headroom only when Sum is enabled. */
 export function activeGridDbs(v: DbfsView): GridLevel[] {
   return GRID_DBS.filter(g => {

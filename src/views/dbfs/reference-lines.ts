@@ -1,13 +1,27 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 import type { DbfsView } from '../dbfs-view';
 import type { ScopeLayout } from './layout';
-import type { GridLevel } from './grid-levels';
+import { hintOf, type GridLevel } from './grid-levels';
 
 /* Loudness target zone and the solid reference lines + left-margin labels drawn over the traces. */
 
-/** Orange loudness zone: light band between -24 LUFS (broadcast) and -14 LUFS (streaming). */
+/**
+ * Orange zone: where the POD-22's VU RANGE is (user, 2026-12-05: "the orange range should be where the vu meter range
+ * currently is. so as the DR dynamic range changes, the orange loudness bar moves with the DR"): PR (−42) up to 0 VU,
+ * 0 VU in dBFS from what the DR reads (−18 dBFS at +4 dBu; src/audio/engine/reference.ts).
+ */
+const VU_RANGE_DB = 42;
+export function zeroVuDbfs(): number {
+  // the DR's own reading (src/views/xtm-view.ts): CARD IN / SYST OUT sensitivity, or the McCurdy attenuator
+  const m = (window as any).xtmModel;
+  if (!m?.lvlDb) return -18;
+  const sens: number = m.mode === 'A' ? m.lvlDb(m.a.lvl) : m.mode === 'D' ? m.lvlDb(m.d.lvl) : m.getMcCurdySensitivityDb();
+  // SYST OUT reads in dBFS (0 VU at it), the rest in dBu (+4 dBu = −18 dBFS)
+  return m.mode === 'D' ? sens : -18 + (sens - 4);
+}
 export function drawLoudnessZone(ctx: CanvasRenderingContext2D, L: ScopeLayout, mc: boolean): void {
-  const zTop = L.dbToY(-14), zBot = L.dbToY(-24);
+  const top = zeroVuDbfs();
+  const zTop = L.dbToY(top), zBot = L.dbToY(top - VU_RANGE_DB);
   ctx.save();
   ctx.fillStyle = mc ? 'rgba(249, 115, 22, 0.08)' : 'rgba(249, 115, 22, 0.06)';
   ctx.fillRect(L.padL, zTop, L.plotW, zBot - zTop);
@@ -65,7 +79,16 @@ export function drawReferenceLines(v: DbfsView, ctx: CanvasRenderingContext2D, L
     }
     ctx.fillStyle = (g.bold || isLimeLine) ? g.labelCol : (mc ? '#4a4740' : '#94a3b8');
     // the number only; what it is (STREAM, BROADCAST …) is its colour
-    if (showLabel.has(g.db)) ctx.fillText(`${g.db > 0 ? '+' : ''}${g.db}`, padL - 10 * dpr, y);
+    if (showLabel.has(g.db)) {
+      ctx.fillText(`${g.db > 0 ? '+' : ''}${g.db}`, padL - 10 * dpr, y);
+      // its industry hint under it, in brackets, where the next number down leaves room
+      const hint = hintOf(g);
+      const below = y + L.scaleFont * 0.5 + L.hintFont * 0.5;
+      if (hint && keptY.every((k) => k <= y + 1 || k - L.scaleFont * 0.4 >= below + L.hintFont * 0.5)) {
+        ctx.font = `700 ${L.hintFont}px ui-monospace, "SF Mono", monospace`;
+        ctx.fillText(hint, padL - 10 * dpr, below);
+      }
+    }
     ctx.restore();
   });
   ctx.restore();

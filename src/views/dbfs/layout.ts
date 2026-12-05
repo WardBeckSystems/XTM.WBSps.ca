@@ -3,6 +3,11 @@ import type { DbfsView } from '../dbfs-view';
 
 /* Plot geometry for one frame: margins, plot box, dB -> y mapping and the lime (-18 dBFS) line. */
 
+import { GRID_DBS, hintOf } from './grid-levels';
+
+/** characters in the longest hint, its brackets too */
+const LONGEST_HINT = Math.max(...GRID_DBS.map((g) => hintOf(g).length));
+
 export interface ScopeLayout {
   W: number;
   H: number;
@@ -19,6 +24,8 @@ export interface ScopeLayout {
   dbToY: (db: number) => number;
   /** the scale's numbers, px (device): they grow with the scope, and the left margin with them */
   scaleFont: number;
+  /** the industry hints under the numbers, "(BROADCAST)" … px (device) */
+  hintFont: number;
 }
 
 export function computeLayout(v: DbfsView): ScopeLayout {
@@ -33,7 +40,10 @@ export function computeLayout(v: DbfsView): ScopeLayout {
   // (user, 2026-12-05: "the scale and the text of the scale should become numbers and the legend key should grow
   // with it as needed"): "-24" is three characters of a monospace about 0.62 em wide.
   const scaleFont = Math.round(Math.max(10 * dpr, Math.min(30 * dpr, (H - padT - padB) / 16.5 * 0.7)));
-  const padL = Math.round(scaleFont * 0.62 * 3 + 22 * dpr);
+  // the industry hints back under their numbers, in brackets (user, 2026-12-05: "i miss the industry hints here. put
+  // them below in brackets"): smaller, and the margin as wide as the longest of them too
+  const hintFont = Math.round(Math.max(8 * dpr, scaleFont * 0.36));
+  const padL = Math.round(Math.max(scaleFont * 0.62 * 3, hintFont * 0.62 * LONGEST_HINT) + 22 * dpr);
   const plotW = Math.max(10, W - padL - padR);
   const plotH = Math.max(10, H - padT - padB);
 
@@ -46,5 +56,5 @@ export function computeLayout(v: DbfsView): ScopeLayout {
   const limeY = Math.round(dbToY(-18));
   const bufLen = v.bufferSize;
 
-  return { W, H, dpr, padL, padR, padT, padB, plotW, plotH, maxX, limeY, bufLen, dbToY, scaleFont };
+  return { W, H, dpr, padL, padR, padT, padB, plotW, plotH, maxX, limeY, bufLen, dbToY, scaleFont, hintFont };
 }
