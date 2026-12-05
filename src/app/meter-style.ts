@@ -28,14 +28,20 @@ export function applyModeMeter(ctx: AppContext, selectMeterStyle?: HTMLSelectEle
   const key = getMeterKey();
   const defaultMeter = getDefaultMeterForMode();
   const stored = lsGet(key);
-  const meter = (stored === 'sifam') ? 'fisam' : (stored === 'simpson' || stored === 'pimsom') ? 'pimson' : (stored || defaultMeter);
+  // MXL: always its square meters, whatever was picked before (user, 2026-12-04: "all the MXL meters should be square")
+  const mxl = document.body.classList.contains('theme-mxl');
+  const meter = mxl ? 'mxl_square' : (stored === 'sifam') ? 'fisam' : (stored === 'simpson' || stored === 'pimsom') ? 'pimson' : (stored || defaultMeter);
   if (meter !== model.meterStyle) {
     model.meterStyle = meter as any;
     audio.setVuStyle(meter);
     view.isBuilt = false;
     model.notify();
   }
-  if (selectMeterStyle) selectMeterStyle.value = model.meterStyle;
+  if (selectMeterStyle) {
+    selectMeterStyle.value = model.meterStyle;
+    selectMeterStyle.disabled = mxl;
+    selectMeterStyle.title = mxl ? 'MXL: the square MXL meters' : '';
+  }
 }
 
 export function initMeterStyle(ctx: AppContext, refs: DrawerControls): void {
