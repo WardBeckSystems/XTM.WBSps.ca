@@ -25,6 +25,18 @@ export function drawLoudnessZone(ctx: CanvasRenderingContext2D, L: ScopeLayout, 
   ctx.save();
   ctx.fillStyle = mc ? 'rgba(249, 115, 22, 0.08)' : 'rgba(249, 115, 22, 0.06)';
   ctx.fillRect(L.padL, zTop, L.plotW, zBot - zTop);
+  // a solid top and bottom threshold (user, 2026-12-05: "it should be a more solid top threshold and bottom
+  // threshold"): 0 VU and PR as firm orange lines across the plot
+  ctx.strokeStyle = mc ? 'rgba(249, 115, 22, 0.85)' : 'rgba(249, 115, 22, 0.7)';
+  ctx.lineWidth = 1.5 * L.dpr;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  for (const y of [zTop, zBot]) {
+    const yy = Math.round(y) + 0.5;
+    ctx.moveTo(L.padL, yy);
+    ctx.lineTo(L.padL + L.plotW, yy);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 
