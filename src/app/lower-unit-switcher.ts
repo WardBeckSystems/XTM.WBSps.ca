@@ -71,7 +71,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
 /**
- * The footer's drop-ups, INPUTS · PROCESSORS · ANALYZERS · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · PROCESSORS · ANALYZERS · SCIENCE · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -80,7 +80,10 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
-  ['ANALYZERS', ['loudness', 'data', 'pipeline', 'scanalyzers', 'sprockets', 'timing', 'logging']],
+  // loudness, then the Scanalyzers, then the Sprockets recorder (user, 2026-12-05); the data, timing and logging are
+  // the SCIENCE ("Timing and Logging should be SCIENCE drop up tab", "DATA should be in the Science tab")
+  ['ANALYZERS', ['loudness', 'scanalyzers', 'sprockets', 'pipeline']],
+  ['SCIENCE', ['data', 'timing', 'logging']],
   ['OUTPUTS', ['routing', 'p160', 'distribution', 'mxl', 'monitoring']],
   // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
   ['INTERCOM', ['coms']],

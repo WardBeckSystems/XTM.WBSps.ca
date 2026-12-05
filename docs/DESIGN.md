@@ -67,8 +67,8 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
    - A rack wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
      pans it under the hand (`src/app/rack-pan.ts`); keys, knobs, screens and screws keep their clicks.
-7. **The footer** holds the views in four drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS · PROCESSORS ·
-   ANALYZERS (the recorder is an analyzer) · OUTPUTS · INTERCOM. A new view joins a group. Visible names may differ
+7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS · PROCESSORS ·
+   ANALYZERS (loudness, Scanalyzers, the Sprockets recorder, MXL) · SCIENCE (data, timing, logging) · OUTPUTS · INTERCOM. A new view joins a group. Visible names may differ
    from ids (INTERCOM = `coms`, TURRET = `p160`). Pressing a group's key again and again steps through its views and
    their tabs (the first press: the one last on in that group); its list stays open with that one lit.
 

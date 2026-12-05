@@ -812,3 +812,20 @@ body.theme-mccurdy .sz-mod {
   --sz-ink: rgba(30, 58, 95, 0.9); --sz-ink2: rgba(185, 28, 28, 0.85); --sz-label: #1e3a5f;
   --sz-red: #b91c1c; --sz-ok: #15803d; --sz-grid: rgba(30, 58, 95, 0.3);
 }
+
+/* ═════ Dot matrix as e-ink (user, 2026-12-05: "in the creme mode the DOT matrix should turn into eink" … "white BG with
+   dot matrix eink looking black"): every red / green / blue / yellow screen a white page, its lit dots black ink, the
+   unlit ones a faint grey, no glow ═════ */
+body.theme-mccurdy :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .coms-screen, .wr-hp-name, .bt-dm-strip),
+body.theme-mccurdy .bt-bay .dv-row .dv-strip.bt-dm-strip {
+  border-color: rgba(40, 36, 30, 0.35) !important;
+  background: #f8f7f2 !important;
+  box-shadow: inset 0 0 0 1px rgba(40, 36, 30, 0.28), inset 0 1px 2px rgba(40, 36, 30, 0.12) !important;
+}
+body.theme-mccurdy :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .coms-screen, .wr-hp-name) circle { fill: rgba(40, 36, 30, 0.07); filter: none !important; }
+body.theme-mccurdy :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .coms-screen, .wr-hp-name) circle[fill="transparent"] { fill: transparent; }
+body.theme-mccurdy :is(.dm-name, .dm-step-scr, .dm-kbd-scr, .coms-screen, .wr-hp-name) circle:is([fill="#ff3b2f"], [fill="#39ff6e"], [fill="#3aa8ff"], [fill="#ffd21f"]) { fill: #161512; r: 0.46px; }
+body.theme-mccurdy .dm-menu { background: #f8f7f2; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(40, 36, 30, 0.35); }
+body.theme-mccurdy .dm-menu :is(b, .dm-opt) { color: #161512; }
+body.theme-mccurdy .dm-menu .dm-opt:is(:hover, :focus-visible) { background: rgba(40, 36, 30, 0.1); }
+body.theme-mccurdy .dm-menu .dm-opt.dm-on { background: #161512; color: #f8f7f2; }
