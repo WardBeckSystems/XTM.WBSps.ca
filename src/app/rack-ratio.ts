@@ -86,6 +86,11 @@ function fit(stage: HTMLElement): void {
     if (half.z > lay.z) lay = half;
   }
   const { rows, z } = lay;
+  // a bank too short for its racks of ten to fill its width (the modules sized by its height) is filled
+  // with modules, not blanks: as many as fit across, and only what the whole bank cannot hold goes to
+  // another tab (user, 2026-12-04: "the bottom half of the screen should be modules in the whole bank …
+  // it could be everything at once")
+  lay.n = Math.max(lay.n, Math.floor(W / (REF_W * z) + 0.01));
   // every piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves); a tab holds `rows`
   const pieces = bays.map(atoms);
   const pageOf = new Map<Piece, number>();
