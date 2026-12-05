@@ -33,7 +33,15 @@ export class XtmModel {
 
   public set: XtmModeStateSet = { scr: 'HP' };
 
-  public meterStyle: MeterStyle = 'fisam';
+  private style: MeterStyle = 'fisam';
+  /**
+   * The meter face. MXL always wears its own meters (user, 2026-12-04: "legacy vu should not be in MXL"): a saved
+   * console (EEPROM, a loaded config) may name another face, and comes in after the theme, so the theme wins here.
+   */
+  public get meterStyle(): MeterStyle {
+    return typeof document !== 'undefined' && document.body?.classList.contains('theme-mxl') ? 'mxl_square' : this.style;
+  }
+  public set meterStyle(v: MeterStyle) { this.style = v; }
   public dialLamp: string = 'amber';
   public dialBg: string = 'auto';
   public ppmLamp: string = 'unlit';
@@ -458,7 +466,7 @@ export class XtmModel {
         s: this.s,
         hp: this.hp,
         term: this.term,
-        meterStyle: this.meterStyle,
+        meterStyle: this.style,
         dialLamp: this.dialLamp,
         dialBg: this.dialBg,
         ppmLamp: this.ppmLamp,
