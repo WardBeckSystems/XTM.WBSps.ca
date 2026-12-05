@@ -14,7 +14,8 @@ export const DM_GREEN_OFF = 'rgba(57, 255, 110, 0.08)';
 /** blue: the Bluetooth screens (user, 2026-12-04: "these should be blue dot matrix") */
 export const DM_BLUE = '#3aa8ff';
 export const DM_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
-/** yellow: a fault that needs help, two big blinking lines (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING") */
+/** yellow: a user's label (user, 2026-12-05: "IF IT's YELLOW dot matrix it is a user label"), and blinking, two big
+ *  lines of it, a fault that needs help (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING") */
 export const DM_YELLOW = '#ffd21f';
 export const DM_YELLOW_OFF = 'rgba(255, 210, 31, 0.09)';
 const PITCH = 6.2;
@@ -48,14 +49,15 @@ export function dotName(text: string, cols = 16, cls = '', colour: DotColour = '
 }
 
 /** Put a name on an existing screen, redrawing only when it changed. */
-export function setDotName(el: Element | null, text: string, cols = 16): void {
-  if (!el || (el as HTMLElement).dataset.dm === text) return;
+export function setDotName(el: Element | null, text: string, cols = 16, colour: DotColour = 'red'): void {
+  if (!el || ((el as HTMLElement).dataset.dm === text && ((el as HTMLElement).dataset.dmInk ?? 'red') === colour)) return;
   const h = el as HTMLElement;
   h.dataset.dm = text;
+  h.dataset.dmInk = colour;
   h.title = text;
   h.classList.add('dm-name');
   h.style.setProperty('--dm-cols', String(cols));
-  h.innerHTML = `<span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols)}`;
+  h.innerHTML = `<span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour)}`;
 }
 
 /**
