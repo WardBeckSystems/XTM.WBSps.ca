@@ -356,10 +356,15 @@ export function initLowerUnitSwitcher(): void {
     }
     // Each view has its own address (#routing, #receivers …): a refresh or a shared link opens it
     // …followed by the skin (#routing/wbs-ca), so the link reproduces the console
-    let skin = location.hash.slice(1).split('/')[1] || '';
+    // …and what is open in it (#filters/mxl/m462: that module's deep settings), kept while the view stays
+    const [was, hSkin = '', ...open] = location.hash.slice(1).split('/');
+    let skin = hSkin;
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}
-    const want = `#${mode}${page ? `-${page + 1}` : ''}${skin ? `/${skin}` : ''}`;
+    const view = `${mode}${page ? `-${page + 1}` : ''}`;
+    const rest = was === view ? open.filter(Boolean) : [];
+    const want = `#${view}${skin || rest.length ? `/${skin}` : ''}${rest.map((r) => `/${r}`).join('')}`;
     if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+    window.dispatchEvent(new Event('xtm-address'));
     // the groups' keys: lit with the view they hold (blue: the right-hand rack in quadrants), closed again
     for (const g of groups) {
       const on = g.querySelector<HTMLElement>('.footer-view-btn.active[data-view]');

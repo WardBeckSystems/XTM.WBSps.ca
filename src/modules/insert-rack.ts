@@ -406,6 +406,18 @@ export class InsertRack {
   private openDeep(id: string | null): void {
     this.deep = id;
     this.render();
+    // its own address (user, 2026-12-05: "this needs a URL"): #filters/mxl/m462, a refresh or a link opens it again
+    const [view = '', skin = ''] = location.hash.slice(1).split('/');
+    const want = `#${view}${skin || id ? `/${skin}` : ''}${id ? `/${id.toLowerCase()}` : ''}`;
+    if (view && location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+  }
+
+  /** The address's module (#filters/mxl/m462.2), if it is one of this rack's: its deep settings open, else closed. */
+  private fromAddress(): void {
+    const named = (location.hash.slice(1).split('/')[2] ?? '').toLowerCase();
+    const f = named ? this.faces.find((x) => x.id.toLowerCase() === named) : undefined;
+    const want = f?.id ?? (this.deep && !named ? null : this.deep);
+    if (want !== this.deep) { this.deep = want; this.render(); }
   }
 
   build(): this {
@@ -413,7 +425,10 @@ export class InsertRack {
     racks.onChange(() => this.render());
     racks.watch(this.el); // lazy: polled only while on screen
     void inserts.whenReady().then(() => this.render()); // the panels' defaults
+    this.fromAddress();
     this.render();
+    window.addEventListener('hashchange', () => this.fromAddress());
+    window.addEventListener('xtm-address', () => this.fromAddress());
     this.el.addEventListener('click', (e) => this.click(e));
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-rx]');
