@@ -5,7 +5,7 @@ import { SHELL_DEFS } from './defs';
 import { renderCenterConsole } from './center-console';
 import { renderMeterShell } from '../meter/meter-shell';
 import { renderMcCurdyPanel } from '../skins/mccurdy/panel';
-import { renderWbsCanvas, CHANNEL_A_FRAME, CHANNEL_B_FRAME } from '../skins/wbs/frames';
+import { renderWbsCanvas, CHANNEL_A_FRAME, CHANNEL_B_FRAME, MXL_CHANNEL_A_FRAME, MXL_CHANNEL_B_FRAME, MXL_SHIFT } from '../skins/wbs/frames';
 
 export interface ShellOptions {
   power: boolean;
@@ -22,10 +22,14 @@ export function buildShellSvg(o: ShellOptions): string {
   const dialBg = o.dialBg || 'auto';
   const ppmLamp = o.ppmLamp || 'unlit';
   const ppmDialBg = o.ppmDialBg || 'auto';
+  // MXL: the meter pairs pull in to meet the wider centre unit (skins/wbs/frames.ts). A wrapper carries the move, so
+  // the meter keeps its own coordinates (needles about MX, meterArt's copies of meter 0)
+  const mxl = document.body.classList.contains('theme-mxl');
   const meter = (id: number, fallbackX: number, kind: 'vu' | 'ppm') => {
     const lamp = kind === 'ppm' ? ppmLamp : o.dialLamp;
     const bg = kind === 'ppm' ? ppmDialBg : dialBg;
-    return renderMeterShell(id, MX[id] ?? fallbackX, MYc, kind, on, lamp, kind === 'ppm', o.meterStyle, o.ppmStandard, bg);
+    const m = renderMeterShell(id, MX[id] ?? fallbackX, MYc, kind, on, lamp, kind === 'ppm', o.meterStyle, o.ppmStandard, bg);
+    return mxl ? `<g class="xtm-mxl-shift" transform="translate(${MXL_SHIFT[id] ?? 0} 0)">${m}</g>` : m;
   };
 
   return `<svg class="xtm-master-panel" id="xtm_master_panel" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Ward-Beck Systems XTM Master Visualizer" style="width:100%;display:block;border-radius:0">
@@ -37,7 +41,7 @@ export function buildShellSvg(o: ShellOptions): string {
 
       <!-- Channel A Signature Green Console Frame -->
       <g id="xtm_channel_a_frame" class="xtm-channel-frame">
-        ${CHANNEL_A_FRAME}
+        ${mxl ? MXL_CHANNEL_A_FRAME : CHANNEL_A_FRAME}
       </g>
 
       <!-- Channel A Pair: Meter 0 (VU) + Meter 1 (PPM) -->
@@ -49,7 +53,7 @@ export function buildShellSvg(o: ShellOptions): string {
 
       <!-- Channel B Signature Green Console Frame -->
       <g id="xtm_channel_b_frame" class="xtm-channel-frame">
-        ${CHANNEL_B_FRAME}
+        ${mxl ? MXL_CHANNEL_B_FRAME : CHANNEL_B_FRAME}
       </g>
 
       <!-- Channel B Pair: Meter 2 (VU) + Meter 3 (PPM) -->

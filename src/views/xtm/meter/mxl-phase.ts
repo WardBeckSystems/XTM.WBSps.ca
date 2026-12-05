@@ -8,8 +8,8 @@
  * It wears the same housing as the MXL VU / PPM meters (mxl-variants.ts) and steps with them on a logo click, but
  * always centred (user, 2026-12-04: "phase should be centered"): where they wear a quadrant (the pivot in a corner),
  * it wears the DIN square of the same size, its pivot in the middle and 1 at the top.
- * Captioned PHASE (user, 2026-12-05). In the top half of the centre unit, left of the Lissajous meter
- * (mxl-lissajous.ts); the VFD below them, the keys in a column at the right (shell/center-console.ts).
+ * Captioned PHASE (user, 2026-12-05). In the centre unit's left column over the VFD, left of the full-height
+ * Lissajous meter (mxl-lissajous.ts); the knobs and the keys' column right of it (shell/center-console.ts).
  */
 import { R } from '../layout/wbs-layout';
 import { tickLine } from '../lib/svg';
@@ -17,8 +17,8 @@ import { VU_RED } from '../faces/vu/vu-scale';
 import { mxlSquareGeom, widePolar, centreHousingBack, centreHousingFront, faceCentre } from './mxl-square';
 import { mxlVariant, MXL_VARIANTS, mxlCosScale, type MxlVariant, type MxlCosScale } from './mxl-variants';
 
-/** Where it sits: the centre unit's middle, the top half */
-export const MXL_PHASE = { cx: 1472, cy: 110, side: 196 } as const;
+/** Where it sits: the centre unit's left column, over the VFD */
+export const MXL_PHASE = { cx: 1254, cy: 160, side: 280 } as const;
 const ID = 9;
 const WHITE = '#ffffff';
 /** The widest φ each range shows (a click on the caption steps it): full ±180 deg (cos −1), the contact sheet's

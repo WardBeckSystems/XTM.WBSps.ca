@@ -65,13 +65,16 @@ Sixteen housings (`MXL_VARIANTS`), all worn at once by the four VU / PPM meters 
 - **Face colours.** VU and COS φ: MXL blue (`#2654b4` → `#142f72`). PPM: a darker navy (`#183c88` → `#0b1f50`),
   so the PPM reads apart from the VU beside it (`faceStops`, `mxl-square.ts`). Unpowered faces are dimmer.
 - **Needles.** VU a white flat pointer, PPM yellow.
-- **The centre unit** (`shell/center-console.ts`): two square meters side by side in the top half, PHASE left and
-  LISSAJOUS right; the VFD under them at 0.82; the MODE / SOURCE / DOWN / UP keys in a column down the right edge
-  at 0.55 (`renderButtons(place)`); HP and MONITOR in the bottom corners left of the keys (`css/themes/mxl.css`).
+- **The centre unit** (`shell/center-console.ts`): a wider plate (x 1104 … 2096). LISSAJOUS in its middle, a square
+  the unit's full height (396); PHASE (280) over the VFD at 0.62 left of it; MONITOR over HP right of it
+  (`css/themes/mxl.css`), then the MODE / SOURCE / DOWN / UP keys in a column down the right edge at 0.55
+  (`renderButtons(place)`). The LEFT / RIGHT frames pull in to meet it and each meter pair closes up evenly in its
+  frame (`MXL_CHANNEL_A_FRAME` / `B`, `MXL_SHIFT`, `skins/wbs/frames.ts`): a wrapper `<g>` carries the move, so the
+  meters keep their own coordinates (needles about `MX`, `meterArt`).
 - **PHASE** (captioned PHASE, a COS φ dial). A stereo correlation is cos φ, so the dial reads it straight: 1 (in
   phase) at the middle, LEAD left, LAG right, −1 at both ends in red. It is always centred: where the VU / PPM
   meters wear a quadrant or a bend, it wears the DIN square or the round dial of the same size.
-- **LISSAJOUS** wears PHASE's housing, with no movement (no zero screw). L against R turned 45° (after LikeDotAudio's
+- **LISSAJOUS** wears PHASE's housing (twice its size), with no movement (no zero screw). L against R turned 45° (after LikeDotAudio's
   APK.softapp.TEST.AUDIO.Goniometer): mono stands up M, L or R alone lean to their diagonal, out of phase lies
   along S. The trace is the engine's `lissajousBlock` (256 L, R pairs a block, `phase-correlation.ts`), drawn as
   white dots; a gain that drops at once and rises slowly holds the loudest point at 0.8 of the ring (at most

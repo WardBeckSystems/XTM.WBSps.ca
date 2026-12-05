@@ -79,17 +79,19 @@ function consoleApi(el: Element): ApiTarget | null {
 }
 
 /**
- * MXL: two square meters take the top half of the unit on a plain blue plate (user, 2026-12-04: "top half of the
- * unit"; 2026-12-05: the second one): PHASE, the COS φ meter (meter/mxl-phase.ts), and the Lissajous phase meter
- * (meter/mxl-lissajous.ts). The VFD sits under them at 0.82, and the keys stand in a column down the right edge at
- * 0.55 (user, 2026-12-05: "the buttons should be vertical now"). The meters only exist in MXL.
+ * MXL: a wider plain blue plate (user, 2026-12-05: "the left and right can compress together. and lisajouse goes
+ * center square 2RU tall"). The Lissajous meter (meter/mxl-lissajous.ts) stands in the middle, the unit's full
+ * height. Left of it PHASE, the COS φ meter (meter/mxl-phase.ts), over the VFD at 0.62; right of it MONITOR over
+ * HP (css/themes/mxl.css), and the keys in a column down the right edge at 0.55 (user, 2026-12-05: "the buttons should be
+ * vertical now"). The meters only exist in MXL; the meter pairs pull in to meet the plate (MXL_SHIFT).
  */
-const MXL_VFD = 'translate(1574 285) scale(0.82) translate(-1600 -129)';
+const MXL_VFD = 'translate(1254 352) scale(0.62) translate(-1600 -129)';
 /** the keys' column: each key (its label's top at y 192, the key's foot at 359) set at MXL_KEY_Y[i] */
-const MXL_KEY_X = 1812, MXL_KEY_S = 0.55, MXL_KEY_Y = [16, 114, 212, 310];
+const MXL_KEY_X = 2046, MXL_KEY_S = 0.55, MXL_KEY_Y = [16, 114, 212, 310];
 const mxlKey = (b: string, i: number) =>
   `translate(${MXL_KEY_X} ${MXL_KEY_Y[i]}) scale(${MXL_KEY_S}) translate(${-((BX[b] ?? 1385) + BW / 2)} -192)`;
-const MXL_PLATE = 'M 1367 4 H 1833 A 12 12 0 0 1 1845 16 V 402 A 12 12 0 0 1 1833 414 H 1367 A 12 12 0 0 1 1355 402 V 16 A 12 12 0 0 1 1367 4 Z';
+/** the plate: x 1104 … 2096, the Lissajous square (1402 … 1798) in its middle */
+const MXL_PLATE = 'M 1116 4 H 2084 A 12 12 0 0 1 2096 16 V 402 A 12 12 0 0 1 2084 414 H 1116 A 12 12 0 0 1 1104 402 V 16 A 12 12 0 0 1 1116 4 Z';
 
 export function renderCenterConsole(on: boolean): string {
   if (!hovering) { hovering = true; registerApiHover(consoleApi); }

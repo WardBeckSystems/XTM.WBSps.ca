@@ -656,7 +656,9 @@ body.theme-mxl .sz-mod {
   --sz-red: #ff4d4d; --sz-ok: #4ade80; --sz-grid: rgba(255, 255, 255, 0.22);
 }
 
-/* The MXL centre unit's knobs: the keys stand in a column down the right edge (shell/center-console.ts), so
-   MONITOR moves in beside them, level with HP (user, 2026-12-05). */
-body.theme-mxl .xtm-monitor-knob { transform: translate(1748px, 383px) scale(0.72); }
-body.theme-mxl .xtm-monitor-knob.xtm-hp-knob { transform: translate(1400px, 383px) scale(0.72); }
+/* The MXL centre unit's knobs (shell/center-console.ts): HP under the VFD at the left, MONITOR in the column between
+   the Lissajous square and the keys (user, 2026-12-05). */
+body.theme-mxl .xtm-monitor-knob { transform: translate(1922px, 200px) scale(1); }
+body.theme-mxl .xtm-monitor-knob.xtm-hp-knob { transform: translate(1922px, 340px) scale(1); }
+/* Dual Meter mode keeps its own moves: the MXL pull-in steps aside */
+.xtm-expanded-meters .xtm-mxl-shift { transform: none; }
