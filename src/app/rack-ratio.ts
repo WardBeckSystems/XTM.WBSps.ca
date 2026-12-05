@@ -86,7 +86,7 @@ function fit(stage: HTMLElement): void {
     half.rows -= half.rows % 2;
     if (half.z > lay.z) lay = half;
   }
-  const { rows, z } = lay;
+  let { rows, z } = lay;
   // a bank too short for its racks of ten to fill its width (the modules sized by its height) is filled
   // with modules, not blanks: as many as fit across, and only what the whole bank cannot hold goes to
   // another tab (user, 2026-12-04: "the bottom half of the screen should be modules in the whole bank …
@@ -108,6 +108,13 @@ function fit(stage: HTMLElement): void {
     }
   });
   const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
+  // a short rack (under ten modules, all in one row) drops its blanks to grow into the height it would leave empty
+  // (user, 2026-12-05: "when zoomed out this far a blank space can be dropped so the vertical space is grown")
+  const total = pieces.flat().reduce((a, p) => a + p.u, 0);
+  if (pages === 1 && rack === 0 && total && total < lay.n) {
+    const grown = Math.min(W / (total * REF_W) * 0.999, H / unitH);
+    if (grown > z) { z = grown; rows = 1; }
+  }
   const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   pageOf.forEach((pg, p) => { if (pg !== page) p.el.classList.add('rack-spill'); });
   const shown = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page).map((p) => p.u));
@@ -116,7 +123,7 @@ function fit(stage: HTMLElement): void {
   stage.style.setProperty('--rack-z', z.toFixed(4));
   stage.style.setProperty('--rack-rows', String(rows));
   stage.classList.toggle('rack-cascade', rows > 1);
-  blanks(bays, shown, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows);
+  blanks(bays, shown, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows, stage.dataset.rackAlign === 'east');
   // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
   stage.classList.add('rack-fitted');
   if (stage.dataset.rackPages !== String(pages)) {
@@ -131,7 +138,9 @@ function fit(stage: HTMLElement): void {
  * side of the modules as fit; rows: after the last module, and whole rows of them below.
  */
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
-function blanks(bays: Element[], pieces: number[][], cap: number, rows: number): void {
+/** `east`: the modules against the right-hand end, every blank to their left (data-rack-align="east": the Monitoring
+ *  rack, user, 2026-12-05: "the monitor section can always be sticky east") */
+function blanks(bays: Element[], pieces: number[][], cap: number, rows: number, east = false): void {
   bays.forEach((bay, i) => {
     bay.querySelectorAll(':scope > .rack-blank').forEach((b) => b.remove());
     let r = 1, used = 0;
@@ -140,6 +149,8 @@ function blanks(bays: Element[], pieces: number[][], cap: number, rows: number):
     const make = (n: number, side: string) => { const t = document.createElement('template'); t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n); return t.content; };
     if (rows === 1) {
       const free = cap - used, left = Math.floor(free / 2);
+      // sticky east: every blank to the left, the first of them taking the part-module at the edge
+      if (east) { bay.prepend(make(free || 1, free ? 'l' : 'rest-l')); return; }
       if (left) bay.prepend(make(left, 'l'));
       // the right-hand blanks take the rest, and the last of them the part-module left over at the edge
       // (user, 2026-12-03: "a full module instead of 2 cheeks")
