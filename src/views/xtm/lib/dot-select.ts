@@ -116,12 +116,15 @@ function upgrade(sel: HTMLSelectElement): void {
 
 /** Every upgraded screen shows its <select>'s value (the views set .value without an event). */
 function sync(): void {
+  if (document.hidden) return; // lazy: nothing while the browser tab is hidden
   document.querySelectorAll<HTMLSelectElement>('select[data-dm-up]').forEach((s) => {
     const screen = s.nextElementSibling as HTMLElement | null;
     if (!screen?.classList.contains('dm-select')) return;
     setDotName(screen, label(s), COLS);
     screen.classList.toggle('dm-disabled', s.disabled);
-    if (s.title && screen.title !== s.title) screen.title = `${label(s)} · ${s.title}`;
+    // (written only on a change: compared with what it would write, not with the select's own title)
+    const title = `${label(s)} · ${s.title}`;
+    if (s.title && screen.title !== title) screen.title = title;
   });
 }
 

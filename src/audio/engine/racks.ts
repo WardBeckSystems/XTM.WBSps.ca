@@ -9,6 +9,7 @@
  */
 
 import { inserts } from './inserts';
+import { ShownTimer } from '../../modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
 
@@ -43,25 +44,20 @@ class Racks {
   flows: RackFlow[] = [];
   /** the TAP answered the last poll */
   online = false;
+  /** counts the TAP's answers (a view draws its meters again only when this moved) */
+  stamp = 0;
   private listeners = new Set<() => void>();
   private shape = '';
-  private timer = 0;
+  /** ten times a second while a rack watching shows (lazy: nothing while none does); the flows each tenth */
+  private n = 0;
+  private timer = new ShownTimer(100, () => void this.poll(this.n++ % 10 === 0));
   private flowsAt = 0;
-  private shown: (() => boolean)[] = [];
 
   onChange(cb: () => void): () => void { this.listeners.add(cb); return () => this.listeners.delete(cb); }
   private emit(): void { this.listeners.forEach((cb) => cb()); }
 
-  /** Poll while `visible()` (a rack tab on screen). */
-  watch(visible: () => boolean): void {
-    this.shown.push(visible);
-    if (this.timer) return;
-    let n = 0;
-    this.timer = window.setInterval(() => {
-      if (!this.shown.some((v) => v())) return;
-      void this.poll(n++ % 10 === 0);
-    }, 100);
-  }
+  /** Poll while el (a rack's view) is on screen; every rack watching counts. */
+  watch(el: Element): void { this.timer.watch(el); }
 
   private busy = false;
   private async poll(full: boolean): Promise<void> {
@@ -71,6 +67,7 @@ class Racks {
       const r = await fetch(`${DAEMON}/api/racks`, { cache: 'no-store' });
       const d = await r.json();
       this.mods = d.racks ?? {};
+      this.stamp++;
       if (!this.online) full = true;
       this.online = true;
       if (Date.now() - this.flowsAt > 5000) {
@@ -80,7 +77,7 @@ class Racks {
         full = true;
       }
     } catch {
-      if (this.online) { this.online = false; this.mods = {}; this.shape = ''; this.emit(); }
+      if (this.online) { this.online = false; this.mods = {}; this.stamp++; this.shape = ''; this.emit(); }
       return;
     } finally {
       this.busy = false;
@@ -111,7 +108,7 @@ class Racks {
 
   private send(id: string, body: Record<string, unknown>): void {
     void fetch(`${DAEMON}/api/racks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...body }) })
-      .then(async (r) => { if (r.ok) { this.mods[id] = await r.json(); } })
+      .then(async (r) => { if (r.ok) { this.mods[id] = await r.json(); this.stamp++; } })
       .catch(() => {})
       .finally(() => { this.shape = ''; void this.poll(true); });
   }
@@ -134,6 +131,7 @@ class Racks {
     const { key_db, ...rest } = changes;
     if (key_db !== undefined) { m.key_db = +key_db; this.send(id, { key_db }); }
     if (Object.keys(rest).length) { Object.assign(m.settings, rest); this.send(id, { settings: rest }); }
+    this.stamp++; // shown at once
     return null;
   }
 }

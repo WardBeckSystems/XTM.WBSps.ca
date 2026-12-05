@@ -7,6 +7,7 @@
 
 import { bpmFeed } from '../app/bpm-feed';
 import { dotName, setDotName } from './xtm/lib/dot-name';
+import { shownFrames } from '../modules/visible-loop';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -32,13 +33,12 @@ export class BpmModule {
     bpmFeed.onChange(() => this.render());
     bpmFeed.start();
     this.render();
-    const beat = () => {
+    // lazy: the beat lamp's frame loop only while the module is on screen
+    shownFrames(el, () => {
       const p = bpmFeed.beatPhase();
       // a flash at the beat, gone by a quarter of the way to the next
       this.lamp.classList.toggle('lit-green', p !== null && p < 0.25);
-      requestAnimationFrame(beat);
-    };
-    requestAnimationFrame(beat);
+    });
   }
 
   render(): void {

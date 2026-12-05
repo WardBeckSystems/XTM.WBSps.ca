@@ -28,6 +28,7 @@ import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
+import { isShown, putAttr, ShownTimer } from '../modules/visible-loop';
 
 /** Ring audio fades out with age and is gone this many seconds after the write head passed. */
 const FADE_S = 8;
@@ -43,7 +44,6 @@ export class DataStreamView {
   cachedWaveform: any = null;
   // Real MXL ring state polled from /api/mxl/rings (no synthesized data)
   mxlRings: { flows: any[]; ntp_sec?: number } | null = null;
-  mxlRingsPollTimer: number | null = null;
   mxlRingsAt: number = 0;
   genGridKey: string = '';
 
@@ -326,7 +326,8 @@ export class DataStreamView {
     const vuR = levels?.vuDb ? levels.vuDb[1] : -60.0;
 
     // Scanalyzer Audio Eye: real 10-second ring buffer of the selected flow
-    if (this.eyeCanvas) {
+    // (lazy: drawn only while the eye is on screen)
+    if (this.eyeCanvas && isShown(this.eyeCanvas)) {
       this.drawScanalyzerEye(this.eyeCanvas, eyeFlow, isMcDark, isMcLight, isWbsCa, false);
 
       const clkEl = this.container.querySelector('#rcEyeNtpClock');
@@ -438,7 +439,11 @@ export class DataStreamView {
   /** Polls the backend for real ring-buffer state of every MXL flow. */
   /** Other places that draw ring eyes (the receivers tab): the rings are polled while they show. */
   private eyeHosts: HTMLElement[] = [];
-  watchEyes(host: HTMLElement): void { if (!this.eyeHosts.includes(host)) this.eyeHosts.push(host); }
+  watchEyes(host: HTMLElement): void {
+    if (this.eyeHosts.includes(host)) return;
+    this.eyeHosts.push(host);
+    this.ringTimers.forEach((t) => t.watch(host));
+  }
 
   /** Draw one flow's ring eye (compact) into a canvas; idle dial when the flow has no ring. */
   drawEyeFor(canvas: HTMLCanvasElement, flowId: string): void {
@@ -454,13 +459,14 @@ export class DataStreamView {
     return { peak: f.channels.map((c: any) => c?.peak_db ?? -120), rms: f.channels.map((c: any) => c?.rms_db ?? -120) };
   }
 
+  /** The rings (10 a second), the AES67 senders (each second) and the flows' definitions (each 5 s): lazy, polled only
+   *  while a ring shows (data or transmitters tab, or an eye host). Otherwise they hit the TAP for nothing, and from a
+   *  public page each one is a Local Network Access request. */
+  private ringTimers: ShownTimer[] = [];
   private startRingsPoll(): void {
-    if (this.mxlRingsPollTimer !== null) return;
+    if (this.ringTimers.length) return;
     const poll = () => {
       if (!this.container || !this.container.isConnected) return;
-      // Only while a ring is on screen (data or transmitters tab): 10 polls a second otherwise
-      // hit the TAP for nothing, and from a public page each one is a Local Network Access request.
-      if (!this.container.offsetParent && !this.ringsHost?.offsetParent && !this.eyeHosts.some((h) => h.offsetParent)) return;
       const port = this.selectedPort || 8467;
       fetch(`http://localhost:${port}/api/mxl/rings?bins=360`)
         .then((r) => (r.ok ? r.json() : null))
@@ -472,8 +478,6 @@ export class DataStreamView {
         })
         .catch(() => {});
     };
-    poll();
-    this.mxlRingsPollTimer = window.setInterval(poll, 100);
     // Flow definitions change rarely: domain, SHM paths, quantum (used for connection info).
     const info = () => {
       if (!this.container || !this.container.isConnected) return;
@@ -482,8 +486,6 @@ export class DataStreamView {
         .then((d) => { if (d) this.mxlInfo = d; })
         .catch(() => {});
     };
-    info();
-    window.setInterval(info, 5000);
     const aes = () => {
       if (!this.container || !this.container.isConnected) return;
       fetch(`http://localhost:${this.selectedPort || 8467}/api/aes67`)
@@ -491,8 +493,8 @@ export class DataStreamView {
         .then((d) => { if (d && Array.isArray(d.transmitters)) this.setAes67(d); })
         .catch(() => {});
     };
-    aes();
-    window.setInterval(aes, 1000);
+    this.ringTimers = [new ShownTimer(100, poll), new ShownTimer(5000, info), new ShownTimer(1000, aes)];
+    for (const h of [this.container, this.ringsHost, ...this.eyeHosts]) if (h) this.ringTimers.forEach((t) => t.watch(h));
   }
 
   private setAes67(d: any): void {
@@ -729,6 +731,8 @@ export class DataStreamView {
       this.artSrc = t?.src ?? null;
       grid.querySelectorAll('.wr-art-slot').forEach((slot) => slot.replaceChildren(...(t ? [t.tpl.cloneNode(true)] : [])));
     }
+    // lazy: the cards' eyes, meters and needles are drawn only while the transmitters are on screen
+    if (!isShown(grid)) return;
     const eyeId = this.getEyeFlow()?.flow_id;
     flows.forEach((f, i) => {
       // The transmitter's name is what feeds it (the router names it; the SDP carries it)
@@ -758,7 +762,7 @@ export class DataStreamView {
         const a = this.art;
         const [px, py] = a ? a.pivot : [PIVOT_L, PIVOT_Y];
         const db = v > 0.01 ? 20 * Math.log10(v) : -60;
-        pn.setAttribute('transform', `rotate(${(a ? a.angle(db) : vuDbToAngle(db)).toFixed(2)} ${px} ${py})`);
+        putAttr(pn, 'transform', `rotate(${(a ? a.angle(db) : vuDbToAngle(db)).toFixed(2)} ${px} ${py})`);
       }
       // L / R needles from the ring's RMS (0 VU = -18 dBFS), with VU-like ballistics
       [0, 1].forEach((c) => {
@@ -772,7 +776,7 @@ export class DataStreamView {
         this.txVu.set(key, v);
         const a = this.art;
         const [px, py] = a ? a.pivot : [PIVOT_L, PIVOT_Y];
-        needle.setAttribute('transform', `rotate(${(a ? a.angle(v) : vuDbToAngle(v)).toFixed(2)} ${px} ${py})`);
+        putAttr(needle, 'transform', `rotate(${(a ? a.angle(v) : vuDbToAngle(v)).toFixed(2)} ${px} ${py})`);
       });
       this.paintBrands(grid, f);
       const tx = this.aes67For(f.flow_id);

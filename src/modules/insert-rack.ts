@@ -20,6 +20,7 @@
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
+import { shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
 
@@ -236,14 +237,17 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
 
 /** The vane's ballistics (the movement's spring and damping): where it is and how fast it moves, per meter. */
 const vanes = new WeakMap<Element, { y: number; v: number; t: number }>();
-function moveVane(needle: Element, db: number): void {
+/** Moves a VU's vane a frame on; true while it is still moving (at rest, nothing is written) */
+function moveVane(needle: Element, db: number): boolean {
   const now = performance.now(), st = vanes.get(needle) ?? { y: vuY(-20), v: 0, t: now };
   const dt = Math.min(0.05, (now - st.t) / 1000);
   st.v = (st.v + (vuY(db) - st.y) * 175 * dt) * Math.exp(-22.5 * dt);
   st.y += st.v * dt;
   st.t = now;
   vanes.set(needle, st);
-  needle.setAttribute('transform', `translate(0 ${st.y.toFixed(2)}) rotate(${(((st.y - 178) / 197) * 3.2).toFixed(2)} 26 0)`);
+  const t = `translate(0 ${st.y.toFixed(2)}) rotate(${(((st.y - 178) / 197) * 3.2).toFixed(2)} 26 0)`;
+  if (needle.getAttribute('transform') !== t) needle.setAttribute('transform', t);
+  return Math.abs(vuY(db) - st.y) > 0.01 || Math.abs(st.v) > 0.01;
 }
 
 /** The module's own panel, every part where its repo puts it. */
@@ -350,10 +354,13 @@ export function installKnobDefs(): void {
 
 /** Draws a rack of `faces` into `el` and drives it. */
 export class InsertRack {
-  private raf = 0;
   /** the module whose deep settings are open (null: the rack) */
   private deep: string | null = null;
   private holdTimer = 0;
+  /** what the lamps last drew from: racks' poll count, the rack's element, a vane still moving */
+  private stamp = -1;
+  private drawn: Element | null = null;
+  private moving = false;
   constructor(private el: HTMLElement, private faces: InsertFace[]) {}
 
   /** Hold the model number: the deep settings open (or close). */
@@ -378,7 +385,7 @@ export class InsertRack {
   build(): this {
     installKnobDefs();
     racks.onChange(() => this.render());
-    racks.watch(() => this.el.offsetParent !== null);
+    racks.watch(this.el); // lazy: polled only while on screen
     void inserts.whenReady().then(() => this.render()); // the panels' defaults
     this.render();
     this.el.addEventListener('click', (e) => this.click(e));
@@ -399,8 +406,14 @@ export class InsertRack {
       if (v) { racks.set(v[0], { [v[1]]: v[2] }); this.render(); }
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.deep && this.el.offsetParent !== null) this.openDeep(null); });
-    const tick = () => { this.raf = requestAnimationFrame(tick); if (this.el.offsetParent !== null) this.lamps(); };
-    tick();
+    // lazy: the lamps' frame loop only while on screen, and drawn only when the TAP said something new, the rack was
+    // drawn again, or a vane is still on its way
+    shownFrames(this.el, () => {
+      if (racks.stamp === this.stamp && !this.moving && this.el.firstElementChild === this.drawn) return;
+      this.stamp = racks.stamp;
+      this.drawn = this.el.firstElementChild;
+      this.moving = this.lamps();
+    });
     registerApiHover((el) => this.apiOf(el));
     return this;
   }
@@ -556,14 +569,15 @@ export class InsertRack {
     if (typeof d === 'number' && racks.live(id)) { racks.set(id, { [key]: d }); this.render(); }
   }
 
-  /** The modules' lamps from their meters (each frame the tab shows). */
-  private lamps(): void {
+  /** The modules' lamps from their meters (a frame the tab shows and something changed); true while a vane moves. */
+  private lamps(): boolean {
+    let moving = false;
     // the deep view's IN and OUT VUs: the loudest channel, 0 VU at the console's −20 dBFS
     this.el.querySelectorAll<HTMLElement>('[data-deep-vu]').forEach((v) => {
       const live = racks.live(v.dataset.deepVu!);
       const dbs = v.dataset.io === 'in' ? live?.in_dbfs : live?.out_dbfs;
       const needle = v.querySelector('.ir-vu-needle');
-      if (needle) moveVane(needle, dbs?.length ? Math.max(...dbs) + 20 : -30);
+      if (needle && moveVane(needle, dbs?.length ? Math.max(...dbs) + 20 : -30)) moving = true;
     });
     this.el.querySelectorAll<HTMLElement>('[data-ir-face]').forEach((m) => {
       const id = m.dataset.irFace!;
@@ -573,7 +587,8 @@ export class InsertRack {
         const dbs = row.dataset.io === 'in' ? live?.in_dbfs : live?.out_dbfs;
         row.querySelectorAll<HTMLElement>('i').forEach((b, c) => {
           const db = dbs?.[c] ?? -120;
-          b.style.setProperty('--h', barH(db));
+          const h = barH(db);
+          if (b.style.getPropertyValue('--h') !== h) b.style.setProperty('--h', h);
           b.classList.toggle('hot', db > -12 && db <= -3);
           b.classList.toggle('over', db > -3);
         });
@@ -591,8 +606,9 @@ export class InsertRack {
       });
       vus.forEach((v) => {
         const db = typeof meters?.[v.dataset.irVu!] === 'number' ? (meters[v.dataset.irVu!] as number) : -30;
-        moveVane(v.querySelector('.ir-vu-needle')!, db);
+        if (moveVane(v.querySelector('.ir-vu-needle')!, db)) moving = true;
       });
     });
+    return moving;
   }
 }
