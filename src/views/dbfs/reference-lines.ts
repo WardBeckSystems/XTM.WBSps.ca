@@ -19,24 +19,43 @@ export function zeroVuDbfs(): number {
   // SYST OUT reads in dBFS (0 VU at it), the rest in dBu (+4 dBu = −18 dBFS)
   return m.mode === 'D' ? sens : -18 + (sens - 4);
 }
+/** the threshold lines' glow: when the DR last moved or was hovered; held HOLD_MS, then faded over FADE_MS */
+const HOLD_MS = 400, FADE_MS = 1500;
+let lastTop = NaN, touchedAt = -Infinity, drHover = false;
+if (typeof document !== 'undefined') {
+  // the DR knob (src/views/xtm/skins/wbs/vintage-center.ts #instrument-knob): hovering it lights the lines
+  document.addEventListener('pointerover', (e) => { if ((e.target as Element)?.closest?.('#instrument-knob')) drHover = true; });
+  document.addEventListener('pointerout', (e) => {
+    if ((e.target as Element)?.closest?.('#instrument-knob') && !(e.relatedTarget as Element | null)?.closest?.('#instrument-knob')) drHover = false;
+  });
+}
 export function drawLoudnessZone(ctx: CanvasRenderingContext2D, L: ScopeLayout, mc: boolean): void {
   const top = zeroVuDbfs();
   const zTop = L.dbToY(top), zBot = L.dbToY(top - VU_RANGE_DB);
   ctx.save();
   ctx.fillStyle = mc ? 'rgba(249, 115, 22, 0.08)' : 'rgba(249, 115, 22, 0.06)';
   ctx.fillRect(L.padL, zTop, L.plotW, zBot - zTop);
-  // a solid top and bottom threshold (user, 2026-12-05: "it should be a more solid top threshold and bottom
-  // threshold"): 0 VU and PR as firm orange lines across the plot
-  ctx.strokeStyle = mc ? 'rgba(249, 115, 22, 0.85)' : 'rgba(249, 115, 22, 0.7)';
-  ctx.lineWidth = 1.5 * L.dpr;
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  for (const y of [zTop, zBot]) {
-    const yy = Math.round(y) + 0.5;
-    ctx.moveTo(L.padL, yy);
-    ctx.lineTo(L.padL + L.plotW, yy);
+  // a solid top and bottom threshold, shown only while the DR is touched (user, 2026-12-05: "the tick orange lines
+  // should only show up when being adjusted … hover over glow orange move glow then fade away"): lit while the DR
+  // knob is hovered or its reading moves, then fading out over FADE_MS
+  const now = performance.now();
+  if (top !== lastTop) { if (!Number.isNaN(lastTop)) touchedAt = now; lastTop = top; } // not on the first frame
+  if (drHover) touchedAt = now;
+  const a = Math.min(1, Math.max(0, 1 - (now - touchedAt - HOLD_MS) / FADE_MS));
+  if (a > 0) {
+    ctx.strokeStyle = `rgba(249, 115, 22, ${(0.9 * a).toFixed(3)})`;
+    ctx.shadowColor = `rgba(249, 115, 22, ${(0.8 * a).toFixed(3)})`;
+    ctx.shadowBlur = 8 * L.dpr;
+    ctx.lineWidth = 1.5 * L.dpr;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    for (const y of [zTop, zBot]) {
+      const yy = Math.round(y) + 0.5;
+      ctx.moveTo(L.padL, yy);
+      ctx.lineTo(L.padL + L.plotW, yy);
+    }
+    ctx.stroke();
   }
-  ctx.stroke();
   ctx.restore();
 }
 
