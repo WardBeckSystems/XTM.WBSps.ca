@@ -5,7 +5,7 @@ import { SHELL_DEFS } from './defs';
 import { renderCenterConsole } from './center-console';
 import { renderMeterShell } from '../meter/meter-shell';
 import { renderMcCurdyPanel } from '../skins/mccurdy/panel';
-import { renderWbsCanvas, CHANNEL_A_FRAME, CHANNEL_B_FRAME, MXL_CHANNEL_A_FRAME, MXL_CHANNEL_B_FRAME, MXL_SHIFT } from '../skins/wbs/frames';
+import { renderWbsCanvas, CHANNEL_A_FRAME, CHANNEL_B_FRAME, MXL_SHIFT } from '../skins/wbs/frames';
 
 export interface ShellOptions {
   power: boolean;
@@ -22,7 +22,7 @@ export function buildShellSvg(o: ShellOptions): string {
   const dialBg = o.dialBg || 'auto';
   const ppmLamp = o.ppmLamp || 'unlit';
   const ppmDialBg = o.ppmDialBg || 'auto';
-  // MXL: the meter pairs pull in to meet the wider centre unit (skins/wbs/frames.ts). A wrapper carries the move, so
+  // MXL: no channel frames; the meters sit evenly either side of the centre unit (skins/wbs/frames.ts). A wrapper carries the move, so
   // the meter keeps its own coordinates (needles about MX, meterArt's copies of meter 0)
   const mxl = document.body.classList.contains('theme-mxl');
   const meter = (id: number, fallbackX: number, kind: 'vu' | 'ppm') => {
@@ -41,7 +41,7 @@ export function buildShellSvg(o: ShellOptions): string {
 
       <!-- Channel A Signature Green Console Frame -->
       <g id="xtm_channel_a_frame" class="xtm-channel-frame">
-        ${mxl ? MXL_CHANNEL_A_FRAME : CHANNEL_A_FRAME}
+        ${mxl ? '' : CHANNEL_A_FRAME}
       </g>
 
       <!-- Channel A Pair: Meter 0 (VU) + Meter 1 (PPM) -->
@@ -53,7 +53,7 @@ export function buildShellSvg(o: ShellOptions): string {
 
       <!-- Channel B Signature Green Console Frame -->
       <g id="xtm_channel_b_frame" class="xtm-channel-frame">
-        ${mxl ? MXL_CHANNEL_B_FRAME : CHANNEL_B_FRAME}
+        ${mxl ? '' : CHANNEL_B_FRAME}
       </g>
 
       <!-- Channel B Pair: Meter 2 (VU) + Meter 3 (PPM) -->

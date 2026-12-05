@@ -45,16 +45,8 @@ export const CHANNEL_B_FRAME = `<path d="M 2455 414 H 1874 A 14 14 0 0 1 1860 40
       <text class="wbs-only wbs-frame-green" x="2512.5" y="414" dominant-baseline="central" font-size="18" font-weight="900" fill="#22c55e" text-anchor="middle" letter-spacing="3" font-family="'Arial Narrow', Arial, sans-serif">RIGHT</text>`;
 
 /**
- * MXL: the channel frames pulled in to meet the centre unit's wider plate (shell/center-console.ts; user, 2026-12-05:
- * "the left and right can compress together"), and each meter moved to sit evenly in its frame (MXL_SHIFT).
+ * MXL: no channel frames (user, 2026-12-05: "lose the border around the meter"); the meters, the unit's full height
+ * (meter/mxl-square.ts MXL_FULL), sit evenly either side of the centre unit's plate (x 982 … 2218,
+ * shell/center-console.ts): centres 261, 720 | 2480, 2939, 63 apart at the edges and between.
  */
-export const MXL_CHANNEL_A_FRAME = `<path d="M 505 414 H 49 A 14 14 0 0 1 35 400 V 30 A 14 14 0 0 1 49 16 H 1075 A 14 14 0 0 1 1089 30 V 400 A 14 14 0 0 1 1075 414 H 619"
-            fill="none" stroke="#22c55e" stroke-width="2.5" opacity="0.85" class="wbs-only wbs-frame-green"/>
-      <text class="wbs-only wbs-frame-green" x="562" y="414" dominant-baseline="central" font-size="18" font-weight="900" fill="#22c55e" text-anchor="middle" letter-spacing="3" font-family="'Arial Narrow', Arial, sans-serif">LEFT</text>`;
-
-export const MXL_CHANNEL_B_FRAME = `<path d="M 2581 414 H 2125 A 14 14 0 0 1 2111 400 V 30 A 14 14 0 0 1 2125 16 H 3151 A 14 14 0 0 1 3165 30 V 400 A 14 14 0 0 1 3151 414 H 2695"
-            fill="none" stroke="#22c55e" stroke-width="2.5" opacity="0.85" class="wbs-only wbs-frame-green"/>
-      <text class="wbs-only wbs-frame-green" x="2638" y="414" dominant-baseline="central" font-size="18" font-weight="900" fill="#22c55e" text-anchor="middle" letter-spacing="3" font-family="'Arial Narrow', Arial, sans-serif">RIGHT</text>`;
-
-/** MXL: each meter's move along x, so the 368-wide housings sit evenly in the pulled-in frames (centres 325, 799 | 2401, 2875) */
-export const MXL_SHIFT: readonly number[] = [-48, -203, 203, 48];
+export const MXL_SHIFT: readonly number[] = [-112, -282, 282, 112];

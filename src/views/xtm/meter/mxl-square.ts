@@ -26,11 +26,14 @@ import { renderPpmFace } from '../faces/ppm/index';
 
 /** The +-45 deg law turned so rest lies horizontal (left) and full scale vertical (the quadrants) */
 export const TURN = -45;
-/** Console units per housing unit at full size: the 920-unit quadrant housing is 368 wide */
-const G = 0.4;
+/** Console units per housing unit at full size: the 920-unit quadrant housing is 396 wide, the unit's full height
+ *  (user, 2026-12-05: "make the meters a bit bigger", from 368) */
+const SIDE = 920;
+const G = 0.43;
+/** A full-size housing's side, console units: VU, PPM, PHASE and LISSAJOUS all wear it */
+export const MXL_FULL = SIDE * G;
 /** The quadrants' engraving (scale radius R) scaled to fit the face about the corner pivot */
 const K = 0.7;
-const SIDE = 920;
 /** Housing units: face window and the pivot under the cover plate */
 const FACE = { x: 118, y: 115, w: 724, h: 730 };
 const PIVOT = { x: 715, y: 735 };

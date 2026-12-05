@@ -20,7 +20,7 @@ export interface MxlVariant {
   /** the type on the contact sheet */
   name: string;
   housing: MxlHousing;
-  /** of the full housing (368 console units for the VU / PPM meters) */
+  /** of the full housing (396 console units, MXL_FULL, for the VU / PPM meters) */
   size: number;
   /** total sweep, degrees */
   sweep: number;

@@ -6,17 +6,17 @@
  * stereo fills the circle and out of phase lies along the S axis.
  *
  * It wears the PHASE meter's housing (mxl-phase.ts centred: DIN square, or the round dial of its size), the full
- * height of the unit in its middle; PHASE and the VFD left of it, the knobs and keys right (shell/center-console.ts).
+ * height of the unit in its middle; PHASE left of it, the VFD, knobs and keys right (shell/center-console.ts).
  * The trace is the engine's lissajousBlock points (audio/engine/phase-correlation.ts), held at a steady size by a slow gain (the loudest point at 0.8 of the circle, never more than +40 dB), and its
  * last frames stay on the glass, dimmer each frame, as a scope's phosphor does.
  */
-import { mxlSquareGeom, centreHousingBack, centreHousingFront, faceCentre } from './mxl-square';
+import { mxlSquareGeom, MXL_FULL, centreHousingBack, centreHousingFront, faceCentre } from './mxl-square';
 import { mxlVariant } from './mxl-variants';
 import { centred } from './mxl-phase';
 
 /** Where it sits: the middle of the centre unit, a square the unit's full height (user, 2026-12-05: "lisajouse goes
  *  center square 2RU tall") */
-export const MXL_XY = { cx: 1600, cy: 209, side: 396 } as const;
+export const MXL_XY = { cx: 1600, cy: 210, side: MXL_FULL } as const;
 const ID = 10;
 const WHITE = '#ffffff';
 /** The phosphor's frames, newest first, and each one's opacity */
