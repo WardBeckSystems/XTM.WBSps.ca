@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-BD_uONav.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-WxH7KgpE.css">
+  <script type="module" crossorigin src="./assets/index-C71EMvPp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dv6qq9iU.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -135,6 +135,8 @@
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
       <div class="meter-unit routing-unit" id="comsStage" style="display: none;"></div>
+      <!-- DISTRIBUTION (Distribution.WBSps.ca): DAs, one stream in, eight outputs announced under new SDPs -->
+      <div class="meter-unit routing-unit" id="distributionStage" style="display: none;"></div>
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
       <div class="meter-unit routing-unit" id="sprocketsStage" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" style="display: none;"></div>
@@ -201,6 +203,10 @@
           <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight intercom lines, the party bus and the talk crosspoints">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">INTERCOM</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewDistribution" data-view="distribution" role="menuitemradio" aria-checked="false" title="DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">DISTRIBUTION</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewSprockets" data-view="sprockets" role="menuitemradio" aria-checked="false" title="SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over">
             <span class="footer-view-led"></span>
@@ -724,7 +730,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.2.27</span>
+            <span class="build-stamp">v2.2.28</span>
           </div>
         </div>
       </div>
