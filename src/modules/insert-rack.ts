@@ -11,6 +11,7 @@
  *   IN      the module's own in / out switch (its EQ IN, INSERT, GATE …): a latching key.
  *   knobs   drag up / down (or the wheel) to turn, double-click for the panel's default; the value under it.
  *   lamps   the module's own lamps (the M466's COMP / LIM / -6 / -12, the M467's gate) lit from its meters.
+ *   model   held (0.6 s): the module to the rack's first place, its deep settings over the rest (deep-panel.ts).
  *
  * Faces are data (`InsertFace`): the racks' own folders (Filters.WBSps.ca, Compressor.WBSps.ca) describe
  * their modules; this draws and drives them.
@@ -20,6 +21,7 @@ import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
+import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
 
 export type Setting = number | boolean | string;
 
@@ -348,7 +350,29 @@ export function installKnobDefs(): void {
 /** Draws a rack of `faces` into `el` and drives it. */
 export class InsertRack {
   private raf = 0;
+  /** the module whose deep settings are open (null: the rack) */
+  private deep: string | null = null;
+  private holdTimer = 0;
   constructor(private el: HTMLElement, private faces: InsertFace[]) {}
+
+  /** Hold the model number: the deep settings open (or close). */
+  private hold(e: PointerEvent): boolean {
+    const model = (e.target as HTMLElement).closest<HTMLElement>('.wbs-mod-top > span:last-child');
+    const id = model?.closest<HTMLElement>('[data-ir-face]')?.dataset.irFace;
+    if (!model || !id || e.button !== 0) return false;
+    model.classList.add('ir-holding');
+    const stop = () => { window.clearTimeout(this.holdTimer); model.classList.remove('ir-holding'); };
+    this.holdTimer = window.setTimeout(() => { stop(); this.openDeep(this.deep === id ? null : id); }, 600);
+    model.addEventListener('pointerup', stop, { once: true });
+    model.addEventListener('pointerleave', stop, { once: true });
+    model.addEventListener('pointercancel', stop, { once: true });
+    return true;
+  }
+
+  private openDeep(id: string | null): void {
+    this.deep = id;
+    this.render();
+  }
 
   build(): this {
     installKnobDefs();
@@ -364,9 +388,16 @@ export class InsertRack {
       if (k) racks.key(k.dataset.irKeyRx!, k.value);
     });
     this.el.addEventListener('dblclick', (e) => this.reset(e));
-    this.el.addEventListener('pointerdown', (e) => this.drag(e));
+    this.el.addEventListener('pointerdown', (e) => { if (!this.hold(e)) this.drag(e); });
     this.el.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
     this.el.addEventListener('keydown', (e) => this.keys(e));
+    // the deep settings: a typed value or a word chosen; Escape back to the rack
+    this.el.addEventListener('change', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLInputElement | HTMLSelectElement>('[data-deep-key]');
+      const v = t && deepValue(t);
+      if (v) { racks.set(v[0], { [v[1]]: v[2] }); this.render(); }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.deep && this.el.offsetParent !== null) this.openDeep(null); });
     const tick = () => { this.raf = requestAnimationFrame(tick); if (this.el.offsetParent !== null) this.lamps(); };
     tick();
     registerApiHover((el) => this.apiOf(el));
@@ -407,15 +438,29 @@ export class InsertRack {
 
   private render(): void {
     if (this.dragging) return; // the knob being turned keeps its element
-    this.el.innerHTML = `<div class="wbs-bay ir-bay">${this.faces.map(faceHtml).join('')}</div>`;
+    // a value being typed keeps its field
+    const a = document.activeElement;
+    if (a && this.el.contains(a) && a.matches('input')) return;
+    const f = this.deep ? this.faces.find((x) => x.id === this.deep) : undefined;
+    if (!f) {
+      this.el.innerHTML = `<div class="wbs-bay ir-bay">${this.faces.map(faceHtml).join('')}</div>`;
+      return;
+    }
+    // the module in the rack's first place, its deep settings over the rest
+    this.el.innerHTML = `<div class="wbs-bay ir-bay ir-deep-on">${faceHtml(f)}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }))}</div>`;
+    paintCurve(this.el, f.id);
   }
 
   private ctl(id: string, key: string): Ctl | undefined {
     const f = this.faces.find((f) => f.id === id);
-    return [...(f?.groups.flatMap((g) => g.ctls) ?? []), ...(f?.panel?.items.filter((i): i is PanelKnob => i.kind === 'knob') ?? [])].find((c) => c.key === key);
+    return [...(f?.groups.flatMap((g) => g.ctls) ?? []), ...(f?.panel?.items.filter((i): i is PanelKnob => i.kind === 'knob') ?? []), ...PRE_CTLS].find((c) => c.key === key);
   }
 
   private click(e: Event): void {
+    if ((e.target as HTMLElement).closest('[data-deep-close]')) return this.openDeep(null);
+    const flag = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-deep-key]');
+    const fv = flag && deepValue(flag);
+    if (fv) { racks.set(fv[0], { [fv[1]]: fv[2] }); this.render(); return; }
     const t = (e.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
     if (!t) return;
     const id = t.dataset.irMod!;
@@ -442,6 +487,7 @@ export class InsertRack {
     else return;
     if (v === cur) return;
     if (racks.set(id, { [key]: words ? words[v] : v })) return;
+    if (this.deep === id) paintCurve(this.el, id);
     // only this knob is redrawn while it turns
     const t = c.kind === 'steps' ? v / (c.legends.length - 1) : toT(c, v);
     const rot = knob.querySelectorAll('.ir-rot');

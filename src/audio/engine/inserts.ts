@@ -167,6 +167,71 @@ export class Inserts {
     return null;
   }
 
+  /** A private copy of the module DSPs, never heard: the deep panel measures a module's curves on it. */
+  private bench: Exports | null = null;
+  private async benchX(): Promise<Exports | null> {
+    if (this.bench) return this.bench;
+    if (!(await this.ready) || !this.mod) return null;
+    this.bench = (await WebAssembly.instantiate(this.mod, {})).exports as unknown as Exports;
+    return this.bench;
+  }
+  private benchCmd(x: Exports, c: unknown): any {
+    const b = new TextEncoder().encode(JSON.stringify(c));
+    const p = x.wbs_alloc(b.length);
+    new Uint8Array(x.memory.buffer, p, b.length).set(b);
+    const n = x.wbs_command(p, b.length);
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.wbs_reply(), n)));
+  }
+  /** `model` set to `settings`, fresh, on the bench; then `feed` gets each block's input to fill and its output. */
+  private async run(model: string, settings: Place['settings'], blocks: number, feed: (io: Float32Array, block: number) => void): Promise<boolean> {
+    const x = await this.benchX();
+    if (!x) return false;
+    // the KEY level is the rack's, not the module's
+    const { key_db: _k, ...own } = settings as Record<string, unknown>;
+    const r = this.benchCmd(x, { load: { 8: [{ module: model, on: true, settings: own }] } });
+    if (r?.error) return false;
+    for (let k = 0; k < blocks; k++) {
+      const io = new Float32Array(x.memory.buffer, x.wbs_io(), 256);
+      feed(io, k);
+      x.wbs_process(8, 128, 48000);
+      feed(new Float32Array(x.memory.buffer, x.wbs_io(), 256), -1 - k);
+    }
+    return true;
+  }
+
+  /** Frequency response (dB) of `model` at `settings`, at each of `freqs` Hz: a small impulse through it. */
+  async response(model: string, settings: Place['settings'], freqs: number[]): Promise<number[] | null> {
+    const N = 64 * 128, A = 1e-3, out = new Float32Array(N);
+    const ok = await this.run(model, settings, N / 128, (io, k) => {
+      if (k >= 0) { io.fill(0); if (k === 0) io[0] = A; }
+      else out.set(io.subarray(0, 128), (-1 - k) * 128);
+    });
+    if (!ok) return null;
+    return freqs.map((f) => {
+      const w = (2 * Math.PI * f) / 48000;
+      let re = 0, im = 0;
+      for (let n = 0; n < N; n++) { re += out[n]! * Math.cos(w * n); im -= out[n]! * Math.sin(w * n); }
+      return 20 * Math.log10(Math.max(1e-9, Math.hypot(re, im) / A));
+    });
+  }
+
+  /** In → out level (dBFS, a 1 kHz tone held 0.4 s) of `model` at `settings`, at each of `levels` dBFS. */
+  async transfer(model: string, settings: Place['settings'], levels: number[]): Promise<number[] | null> {
+    const out: number[] = [];
+    const B = Math.ceil((0.4 * 48000) / 128), tail = 24;
+    for (const lv of levels) {
+      const a = 10 ** (lv / 20) * Math.SQRT2;
+      let sq = 0, n = 0, t = 0;
+      const ok = await this.run(model, settings, B, (io, k) => {
+        if (k >= 0) { for (let i = 0; i < 128; i++) { const v = a * Math.sin((2 * Math.PI * 1000 * (t + i)) / 48000); io[i] = v; io[128 + i] = v; } t += 128; }
+        else if (-1 - k >= B - tail) { for (let i = 0; i < 128; i++) { sq += io[i]! * io[i]!; n++; } }
+      });
+      if (!ok) return null;
+      out.push(10 * Math.log10(Math.max(1e-12, sq / Math.max(1, n))));
+    }
+    return out;
+  }
+
   /** Module `id`'s meters (M466 gain reduction, M467 gate), from whichever path is running it. */
   meters(id: string): Record<string, number | boolean> | null {
     const at = this.index(id);
