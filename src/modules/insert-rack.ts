@@ -644,7 +644,14 @@ export class InsertRack {
         const k = l.dataset.irLamp ?? '', not = k.startsWith('!'), key = not ? k.slice(1) : k;
         const metered = !key || (!!meters && (not ? !meters[key] : !!meters[key]));
         const when = (l.dataset.irWhen ?? '').split(',').filter(Boolean).every((w) => !!s?.[w]);
-        l.classList.toggle('lit', !!s && metered && when);
+        const lit = !!s && metered && when;
+        l.classList.toggle('lit', lit);
+        // a lamp a key lights (no meter behind it) pulses 20 % at 1 PPS (user, 2026-12-05), every one on the second
+        const pulse = lit && !key && !!l.dataset.irWhen;
+        if (pulse !== l.classList.contains('ir-pulse')) {
+          l.style.animationDelay = pulse ? `-${Date.now() % 1000}ms` : '';
+          l.classList.toggle('ir-pulse', pulse);
+        }
       });
       vus.forEach((v) => {
         const db = typeof meters?.[v.dataset.irVu!] === 'number' ? (meters[v.dataset.irVu!] as number) : -30;

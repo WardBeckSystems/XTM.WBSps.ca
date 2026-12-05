@@ -56,6 +56,10 @@
 .ir-led-green { --ir-led-off-hi: #0d4a22; --ir-led-off: #062812; --ir-led-hi: #75ffad; --ir-led: #12a84e; --ir-glow: rgba(34, 197, 94, 0.75); }
 .ir-led-amber { --ir-led-off-hi: #5a3e00; --ir-led-off: #2e2000; --ir-led-hi: #ffe875; --ir-led: #d99b00; --ir-glow: rgba(245, 158, 11, 0.75); }
 .ir-led.lit { background: radial-gradient(circle at 40% 35%, var(--ir-led-hi) 0%, var(--ir-led) 60%, var(--ir-led-off) 100%); box-shadow: 0 0 5px 1px var(--ir-glow); }
+/* a lamp a key lights pulses 20 % at 1 PPS, bright on the second (src/modules/insert-rack.ts sets the phase) */
+.ir-led.lit.ir-pulse { animation: ir-pps 1s ease-in-out infinite; }
+@keyframes ir-pps { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(0.8); } }
+@media (prefers-reduced-motion: reduce) { .ir-led.lit.ir-pulse { animation: none; } }
 /* a square lamp key (the IFB's INTERRUPT, like the M490's CH ON): rounded corners, a lens over it */
 .ir-led.ir-led-sq { border-radius: 3px; border: 1px solid #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 0 #0c0e10; background: linear-gradient(180deg, var(--ir-led-off-hi), var(--ir-led-off)); }
 .ir-led.ir-led-sq.lit { background: radial-gradient(circle at 40% 35%, var(--ir-led-hi) 0%, var(--ir-led) 60%, var(--ir-led-off) 100%); box-shadow: 0 0 12px 2px var(--ir-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 2px 0 #0c0e10; }
