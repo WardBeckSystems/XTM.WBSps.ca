@@ -137,16 +137,87 @@ function quadColumns(): void {
   const stack = document.querySelector<HTMLElement>('.meter-stack');
   if (!stack) return;
   measureBridge();
-  const split = monitorSeam() ?? window.innerWidth / 2;
-  const w = bridgeAspect > 0 ? Math.min(split, (0.4 * window.innerHeight) / bridgeAspect) : split;
+  const W = window.innerWidth, H = window.innerHeight;
+  const split = monitorSeam() ?? W / 2;
+  // the meters and the POD-22 keep their aspect (bridgeAspect); the 5.1 strip under them takes STRIP more
+  const auto = bridgeAspect > 0 ? bridgeAspect + STRIP : 0;
+  let w = auto > 0 ? Math.min(split, (0.4 * H) / auto) : split;
+  // the sashes (user, 2026-12-05: "a sash between so the user can make the space of meter to loudness", "all these
+  // should be sashable"): each a share of the window, kept per browser; a double-click goes back to automatic
+  const f = sashShare('w'), g = sashShare('h');
+  if (f !== null) w = Math.max(SASH_MIN_W, Math.min(W - SASH_MIN_LOUD, f * W));
+  let top = auto > 0 ? Math.min(w * auto, 0.75 * H) : 0;
+  if (g !== null) top = Math.max(SASH_MIN_TOP, Math.min(0.85 * H, g * H));
+  // the meters and the POD-22 always whole in the top: narrower when the top is shorter than they are
+  if (bridgeAspect > 0 && top) w = Math.min(w, top / bridgeAspect);
   stack.style.setProperty('--quad-split', `${Math.floor(split)}px`);
   stack.style.setProperty('--quad-mw', `${Math.floor(w)}px`);
-  if (bridgeAspect > 0) stack.style.setProperty('--quad-top', `${Math.floor(w * bridgeAspect)}px`);
+  // the grid's first two columns: up to the nearer of the meters' edge and the racks' split, then the gap to the other
+  const mw = Math.floor(w), sp = Math.floor(split);
+  stack.style.setProperty('--quad-c1', `${Math.min(mw, sp)}px`);
+  stack.style.setProperty('--quad-c2', `${Math.abs(mw - sp)}px`);
+  document.documentElement.classList.toggle('xtm-quad-wide', mw > sp);
+  if (top) stack.style.setProperty('--quad-top', `${Math.floor(top)}px`);
+}
+
+/** The 5.1 strip's height for the meters' width, when the sashes are automatic */
+const STRIP = 0.15;
+const SASH_KEYS = { w: 'xtm.quad.sash.v1', h: 'xtm.quad.sash-h.v1' } as const;
+const SASH_MIN_W = 320; // the meters' narrowest
+const SASH_MIN_LOUD = 240; // the loudness's narrowest
+const SASH_MIN_TOP = 120; // the top's shortest
+function sashShare(k: 'w' | 'h'): number | null {
+  try { const v = localStorage.getItem(SASH_KEYS[k]); const f = v === null ? NaN : +v; return f > 0 && f < 1 ? f : null; } catch { return null; }
+}
+
+/**
+ * The sashes in quadrants: the upright one between the meters and the loudness (the meters' width), the level one
+ * under the top half (its height: the meters and the POD-22 stay whole, the 5.1 strip and the loudness take the
+ * rest, the racks what is left below). Drag to move, double-click: automatic.
+ */
+function initQuadSash(): void {
+  const stack = document.querySelector<HTMLElement>('.meter-stack');
+  if (!stack || stack.querySelector('.quad-sash')) return;
+  const make = (k: 'w' | 'h', title: string) => {
+    const sash = document.createElement('div');
+    sash.className = `quad-sash quad-sash-${k}`;
+    sash.title = title;
+    stack.appendChild(sash);
+    sash.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      sash.setPointerCapture(e.pointerId);
+      sash.classList.add('dragging');
+      const box = stack.getBoundingClientRect();
+      const move = (ev: PointerEvent) => {
+        const v = k === 'w' ? (ev.clientX - box.left) / window.innerWidth : (ev.clientY - box.top) / window.innerHeight;
+        try { localStorage.setItem(SASH_KEYS[k], String(Math.min(0.99, Math.max(0.01, v)))); } catch { /* storage blocked */ }
+        quadColumns();
+      };
+      const up = () => {
+        sash.classList.remove('dragging');
+        sash.removeEventListener('pointermove', move);
+        sash.removeEventListener('pointerup', up);
+        sash.removeEventListener('pointercancel', up);
+        window.dispatchEvent(new Event('resize')); // the loudness and the racks fit their new room
+      };
+      sash.addEventListener('pointermove', move);
+      sash.addEventListener('pointerup', up);
+      sash.addEventListener('pointercancel', up);
+    });
+    sash.addEventListener('dblclick', () => {
+      try { localStorage.removeItem(SASH_KEYS[k]); } catch { /* storage blocked */ }
+      quadColumns();
+      window.dispatchEvent(new Event('resize'));
+    });
+  };
+  make('w', 'Drag: meters ↔ loudness · double-click: automatic');
+  make('h', 'Drag: meters and loudness ↕ racks · double-click: automatic');
 }
 
 /** The bridge's height for its width (the XTM and the POD-22 scale with their width), once they are drawn */
 function measureBridge(): void {
-  const vis = document.getElementById('visualizerStage'), pod = document.getElementById('pod22Wrap');
+  // the meters and the POD-22 itself (#pod22Stage), not its row: in quadrants the row also holds the 5.1 strip
+  const vis = document.getElementById('visualizerStage'), pod = document.getElementById('pod22Stage');
   const w = vis?.offsetWidth ?? 0, h = (vis?.offsetHeight ?? 0) + (pod?.offsetHeight ?? 0);
   if (w > 0 && (vis?.offsetHeight ?? 0) > 40) bridgeAspect = h / w;
 }
@@ -240,7 +311,7 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-tiny', tiny);
     const quad = !tiny && quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
-    if (quad) quadColumns();
+    if (quad) { initQuadSash(); quadColumns(); }
     if (mode !== 'loudness') { rackA = mode; pageA = page; }
     if (rackA === rackB && pageA === pageB) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
     const buttons = all();

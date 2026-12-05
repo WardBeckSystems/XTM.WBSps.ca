@@ -8,12 +8,15 @@ html.xtm-quad .meter-stack {
   /* the meters' column --quad-mw (half, or narrower in a short window: lower-unit-switcher.ts quadColumns); the
      loudness takes the rest of the top, the racks share the bottom at --quad-split: half, or the seam between two
      monitors (src/app/monitor-seam.ts) so nothing but the loudness graph crosses it */
-  grid-template-columns: var(--quad-mw, 50%) minmax(0, calc(var(--quad-split, 50%) - var(--quad-mw, 50%))) minmax(0, 1fr);
+  grid-template-columns: var(--quad-c1, 50%) var(--quad-c2, 0px) minmax(0, 1fr);
   /* the meters' row as tall as the meters; the loudness's spare height (--quad-top) goes to the POD-22's row, never
      between the meters and the POD-22 */
   grid-template-rows: min-content minmax(min-content, 1fr) calc(100% - var(--quad-top, 50%));
   grid-template-areas: "vis loud loud" "pod loud loud" "a a b";
 }
+/* the meters wider than the racks' split (the sash dragged past it): they and the POD-22 span the first two columns,
+   the loudness the last; the racks keep their split (--quad-c1 = the nearer of the two, --quad-c2 the gap) */
+html.xtm-quad.xtm-quad-wide .meter-stack { grid-template-areas: "vis vis loud" "pod pod loud" "a b b"; }
 html.xtm-quad #visualizerStage { grid-area: vis; }
 html.xtm-quad #pod22Wrap { grid-area: pod; display: flex; flex-direction: column; min-height: 0; }
 html.xtm-quad #pod22Wrap > #pod22Stage { flex: 0 0 auto; }
@@ -28,5 +31,14 @@ html.xtm-quad .meter-stack > .quad-b { grid-area: b; min-height: 0; border-left:
 html.xtm-quad .footer-view-btn.active-b .footer-view-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
 /* the two racks meet flush at the split: what is left of a module's width goes to the outer edges, never a slot
    between them (user, 2026-12-05: "something weird in the middle") */
-html.xtm-quad .routing-unit.quad-a:not(.rack-cascade) :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: flex-end !important; }
-html.xtm-quad .routing-unit.quad-b:not(.rack-cascade) :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: flex-start !important; }
+html.xtm-quad .routing-unit.quad-a:not(.rack-cascade) :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: safe flex-end !important; }
+html.xtm-quad .routing-unit.quad-b:not(.rack-cascade) :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: safe flex-start !important; }
+/* the sashes (lower-unit-switcher.ts initQuadSash): upright on the meters | loudness seam, as tall as the top; level
+   under the top, the whole width */
+.meter-stack > .quad-sash { display: none; }
+html.xtm-quad .meter-stack { position: relative; }
+html.xtm-quad .meter-stack > .quad-sash { display: block; position: absolute; z-index: 5; touch-action: none; background: transparent; }
+html.xtm-quad .meter-stack > .quad-sash-w { top: 0; left: calc(var(--quad-mw, 50%) - 4px); width: 8px; height: var(--quad-top, 50%); cursor: col-resize; }
+html.xtm-quad .meter-stack > .quad-sash-h { left: 0; right: 0; top: calc(var(--quad-top, 50%) - 4px); height: 8px; cursor: row-resize; }
+html.xtm-quad .meter-stack > .quad-sash-w:is(:hover, .dragging) { background: linear-gradient(90deg, transparent 2px, rgba(96, 165, 250, 0.7) 2px 6px, transparent 6px); }
+html.xtm-quad .meter-stack > .quad-sash-h:is(:hover, .dragging) { background: linear-gradient(180deg, transparent 2px, rgba(96, 165, 250, 0.7) 2px 6px, transparent 6px); }
