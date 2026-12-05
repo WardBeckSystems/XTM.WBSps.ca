@@ -238,10 +238,14 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
   // under the pivot: the caption, then the logo (the sweep's open bottom); a bend: the caption in the far top
   // corner of the dial, the logo under the pivot's rest line
   const side = g.variant.right ? 1 : -1;
-  h += bend ? captionText(cx + side * 0.16 * s, cy - 0.1 * s, 15 * u, caption, 'middle') : captionText(px, py + 44 * u, 15 * u, caption, 'middle');
+  const lw = 34 * u, lh = 13 * u;
+  const logoTop = py + (round ? 52 : 58) * u;
+  // no logo (the LISSAJOUS): its caption down at the height of the PHASE's MXL logo (user, 2026-12-05)
+  h += bend ? captionText(cx + side * 0.16 * s, cy - 0.1 * s, 15 * u, caption, 'middle')
+    : logo ? captionText(px, py + 44 * u, 15 * u, caption, 'middle')
+    : captionText(px, logoTop + lh / 2, 15 * u, caption, 'middle', ' dominant-baseline="central"');
   if (logo) {
-    const lw = 34 * u, lh = 13 * u;
-    const [lx, ly] = bend ? [cx - side * 0.02 * s - lw / 2, py + 0.035 * s] : [px - lw / 2, py + (round ? 52 : 58) * u];
+    const [lx, ly] = bend ? [cx - side * 0.02 * s - lw / 2, py + 0.035 * s] : [px - lw / 2, logoTop];
     h += `<g class="xtm-btn dial-logo-interactive" data-btn="CYCLE_STYLE" style="cursor: pointer;" transform="translate(${lx} ${ly})">
         <title>Click: the next MXL meter housing | Ctrl+Alt+Click for Dual Meter mode</title>
         <rect x="0" y="0" width="${lw}" height="${lh}" rx="${1.2 * u}" fill="${WHITE}"/>

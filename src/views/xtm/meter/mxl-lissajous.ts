@@ -24,6 +24,8 @@ const FADE = [0.95, 0.5, 0.26, 0.12];
 /** The circle's radius and its centre above the face's middle, as a share of the housing side */
 const RING = 0.39; // 1.5 × 0.26, out under the bezel (user, 2026-12-05: "1.5 the graph … it can go under the bezel too")
 const LIFT = 0.05;
+/** L M R S out by the circle's edge, on their axes, as ghosts (user, 2026-12-05: "closer to edge of circle and ghosts") */
+const E = 0.86;
 
 export function renderMxlLissajous(isPowered: boolean): string {
   const v = centred(mxlVariant());
@@ -32,7 +34,7 @@ export function renderMxlLissajous(isPowered: boolean): string {
   const [fx, fy, fw, fh, fr] = g.face;
   const r = RING * g.side, cx = mx, cy = my - LIFT * g.side;
   const d = r * Math.SQRT1_2, fs = (r * 0.2).toFixed(1);
-  const t = (x: number, y: number, s: string) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${WHITE}" opacity="0.85">${s}</text>`;
+  const t = (x: number, y: number, s: string) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="${WHITE}" opacity="0.3">${s}</text>`;
   const clip = v.housing === 'round' ? `<circle cx="${mx}" cy="${my}" r="${(fw / 2).toFixed(1)}"/>`
     : `<rect x="${fx.toFixed(1)}" y="${fy.toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="${fr}"/>`;
   const grat = `<g fill="none" stroke="${WHITE}" stroke-width="0.8" opacity="0.45">
@@ -40,7 +42,7 @@ export function renderMxlLissajous(isPowered: boolean): string {
       <line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}"/><line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}"/>
       <line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}" stroke-dasharray="2 2"/><line x1="${cx + d}" y1="${cy - d}" x2="${cx - d}" y2="${cy + d}" stroke-dasharray="2 2"/>
     </g>
-    ${t(cx, cy - r * 0.62, 'M')}${t(cx - d * 0.66, cy - d * 0.6, 'L')}${t(cx + d * 0.66, cy - d * 0.6, 'R')}${t(cx + r * 0.62, cy - 4, 'S')}`;
+    ${t(cx, Math.max(cy - r * E, fy + +fs * 0.75), 'M')}${t(cx - d * E, cy - d * E, 'L')}${t(cx + d * E, cy - d * E, 'R')}${t(cx + r * E, cy, 'S')}`;
   const traces = FADE.map((o) => `<path d="" fill="none" stroke="${WHITE}" stroke-width="1.7" stroke-linecap="round" opacity="${o}"/>`).join('');
 
   return `<g id="xtm_lissajous" class="mxl-lissajous mxl-${v.name}" data-cx="${cx.toFixed(2)}" data-cy="${cy.toFixed(2)}" data-r="${r.toFixed(2)}">
