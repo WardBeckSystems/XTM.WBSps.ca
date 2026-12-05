@@ -1,7 +1,7 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /* Quadrants on a big screen (user, 2026-12-04: "half the screen should be meter and loudness then double racks …
    in extreme conditions where it makes nice geometric logic"): src/app/lower-unit-switcher.ts sets html.xtm-quad
-   when the meters at half width still leave the racks half the window. Top: the meter bridge | loudness;
+   on a window 2400 wide or more, or one 1600 wide or more that the full-width meters would half fill. Top: the meter bridge | loudness;
    bottom: rack A | rack B (click a tab: A, Shift + click: B). */
 html.xtm-quad .meter-stack {
   display: grid;

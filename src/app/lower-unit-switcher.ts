@@ -68,24 +68,25 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
 /**
- * Quadrants (css/components/quad.css): only where the geometry holds — a window at least 2400 wide in which the
- * meter bridge and the POD-22 at half width (their own aspect) leave the racks at least half the height. Then the
+ * Quadrants (css/components/quad.css), where the geometry calls for them: a window 2400 wide or more (two racks of
+ * ten side by side), or one 1600 wide or more that is so short the meter bridge and the POD-22 at full width (their
+ * own aspect) would take more than half of it (user, 2026-12-04: a 2576 × 450 window was all meters). Then the
  * loudness scope has its own quadrant and two racks share the bottom: A by a click on a tab, B by Shift + click.
  */
 const QUAD_MIN_W = 2400;
+const QUAD_SHORT_MIN_W = 1600;
 const QUAD_B_KEY = 'xtm.quad.b.v1';
 let bridgeAspect = 0; // (bridge + POD-22 height) / width, measured at full width
 function quadFits(): boolean {
   if (POPOUT) return false;
   const W = window.innerWidth, H = window.innerHeight;
-  if (W < QUAD_MIN_W) return false;
+  if (W < QUAD_SHORT_MIN_W) return false;
   if (!document.documentElement.classList.contains('xtm-quad')) {
     const vis = document.getElementById('visualizerStage'), pod = document.getElementById('pod22Wrap');
     const w = vis?.offsetWidth ?? 0;
     if (w > 0) bridgeAspect = ((vis?.offsetHeight ?? 0) + (pod?.offsetHeight ?? 0)) / w;
   }
-  const foot = document.getElementById('auxDrawer')?.offsetHeight ?? 0;
-  return bridgeAspect > 0 && (W / 2) * bridgeAspect <= H / 2 - foot;
+  return bridgeAspect > 0 && (W >= QUAD_MIN_W || W * bridgeAspect > H / 2);
 }
 
 export function initLowerUnitSwitcher(): void {
