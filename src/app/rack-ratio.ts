@@ -129,6 +129,10 @@ function fit(stage: HTMLElement): void {
       rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
     }
     for (const p of ps) {
+      // a piece with data-rack-break="page" starts a tab of its own too (DATA 2: the 4D, 5D and EXAMINER)
+      if (p.el.getAttribute('data-rack-break') === 'page' && (used || rack % rows)) {
+        rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
+      }
       if (used && used + p.u > lay.n) { rack++; used = 0; }
       used += p.u;
       pageOf.set(p, Math.floor(rack / rows));
@@ -139,9 +143,16 @@ function fit(stage: HTMLElement): void {
   const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
   // a short rack (under ten modules, all in one row) drops its blanks to grow into the height it would leave empty
   // (user, 2026-12-05: "when zoomed out this far a blank space can be dropped so the vertical space is grown")
-  const total = pieces.flat().reduce((a, p) => a + p.u, 0);
-  if (pages === 1 && rack === 0 && total && total < lay.n) {
-    const grown = Math.min(W / (total * REF_W) * 0.999, H / unitH);
+  // the same on every tab when each tab is one short row (DATA | DATA 2: a tab broken early is not a rack of blanks)
+  const racksOn = new Map<number, Set<number>>(), widest = new Map<number, number>();
+  pageOf.forEach((pg, p) => {
+    if (!racksOn.has(pg)) racksOn.set(pg, new Set());
+    racksOn.get(pg)!.add(rowOf.get(p)!);
+    widest.set(pg, (widest.get(pg) ?? 0) + p.u);
+  });
+  const longest = Math.max(0, ...widest.values());
+  if (longest && longest < lay.n && [...racksOn.values()].every((r) => r.size === 1)) {
+    const grown = Math.min(W / (longest * REF_W) * 0.999, H / unitH);
     if (grown > z) { z = grown; rows = 1; }
   }
   // quadrants: the two racks side by side wear one module height, the smaller of the two (user, 2026-12-05: "the

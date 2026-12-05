@@ -92,9 +92,10 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['CAPTURE', ['sprockets']],
   ['SCIENCE', ['timing', 'logging']],
   // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing")
-  ['OUTPUTS', ['monitoring', 'routing', 'p160', 'distribution', 'mxl']],
+  ['OUTPUTS', ['monitoring', 'routing', 'distribution', 'mxl']],
   // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
-  ['INTERCOM', ['coms']],
+  // TURRET (p160) is intercom (user, 2026-12-05: "turret should be in the intercom tab")
+  ['INTERCOM', ['coms', 'p160']],
 ];
 
 function groupMenu(menu: HTMLElement): HTMLElement[] {
@@ -360,7 +361,11 @@ export function initLowerUnitSwitcher(): void {
     if (e.key === 'Escape' && isOpen()) { setOpen(false); trigger?.focus(); }
   });
 
-  const setMode = (mode: LowerUnitMode, page = 0) => {
+  // the tab asked for (a click, the address), kept while a rack still building has fewer tabs (user, 2026-12-05: "Data 1
+  // should be a different page than data 2": #data-2 opened DATA, its rack had one tab until the visualizers mounted)
+  let wantPage = 0;
+  const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
+    if (asked) wantPage = page;
     currentMode = mode;
     currentPage = page;
     const tiny = tinyFits();
@@ -476,7 +481,7 @@ export function initLowerUnitSwitcher(): void {
       after.after(b);
       after = b;
     }
-    if (mode === currentMode) setMode(mode, Math.min(currentPage, pages - 1));
+    if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
     if (bar) requestAnimationFrame(fit);
   });
 
