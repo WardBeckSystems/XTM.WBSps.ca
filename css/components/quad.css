@@ -9,11 +9,17 @@ html.xtm-quad .meter-stack {
      loudness takes the rest of the top, the racks share the bottom at --quad-split: half, or the seam between two
      monitors (src/app/monitor-seam.ts) so nothing but the loudness graph crosses it */
   grid-template-columns: var(--quad-mw, 50%) minmax(0, calc(var(--quad-split, 50%) - var(--quad-mw, 50%))) minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  /* the meters' row as tall as the meters; the loudness's spare height (--quad-top) goes to the POD-22's row, never
+     between the meters and the POD-22 */
+  grid-template-rows: min-content minmax(min-content, 1fr) calc(100% - var(--quad-top, 50%));
   grid-template-areas: "vis loud loud" "pod loud loud" "a a b";
 }
 html.xtm-quad #visualizerStage { grid-area: vis; }
-html.xtm-quad #pod22Wrap { grid-area: pod; }
+html.xtm-quad #pod22Wrap { grid-area: pod; display: flex; flex-direction: column; min-height: 0; }
+html.xtm-quad #pod22Wrap > #pod22Stage { flex: 0 0 auto; }
+/* the 5.1 strip (the AMS-81's meters) below the POD-22, not beside it, in what is left of the row (user, 2026-12-05:
+   "the ams should go below them"); surround-pods.ts sets its left for the full-width bridge */
+html.xtm-quad #pod22Wrap > .p22-51 { position: static; left: auto !important; flex: 1 1 0; min-height: 0; padding: 4px 2% 6px; justify-content: space-evenly; }
 /* the loudness fills what the meters make of the top rows; its own drawing never sets their height (--quad-top: the meters at --quad-mw) */
 html.xtm-quad #dbfsStage { grid-area: loud; min-height: 0; height: var(--quad-top, auto); border-top: none; border-left: 1px solid #161c28; }
 html.xtm-quad .meter-stack > .quad-a { grid-area: a; min-height: 0; }
