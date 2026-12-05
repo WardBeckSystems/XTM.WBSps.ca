@@ -46,3 +46,25 @@ select.dm-hidden-select { display: none !important; }
 .dm-step .dm-step-scr circle[fill="#ff3b2f"] { filter: drop-shadow(0 0 0.4px #ff3b2f); }
 .dm-step .dm-step-scr .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dm-step .dm-step-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: 8em; }
+
+/* Naming a screen (src/views/xtm/lib/dot-keyboard.ts): the red screen as it is typed, a QWERTY of square white keys */
+.dm-kbd-back { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.dm-kbd {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 4px;
+  background: linear-gradient(180deg, #2c3136, #1d2024); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.dm-kbd-title { font: 800 0.6rem ui-monospace, monospace; letter-spacing: 0.08em; color: #ea580c; }
+.dm-kbd-scr { height: 34px; padding: 5px 8px; border-radius: 2px; background: #0a0606; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55); margin-bottom: 4px; }
+.dm-kbd-scr svg { display: block; width: 100%; height: 100%; }
+.dm-kbd-row { display: flex; gap: 5px; justify-content: center; }
+.dm-kbd-key {
+  width: 36px; height: 36px; padding: 0; box-sizing: border-box; cursor: pointer;
+  font: 800 0.8rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #111;
+  background: linear-gradient(180deg, #ffffff, #dfe3e6); border: 1px solid #0c0e10; border-radius: 2px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15), 0 2px 0 #0c0e10;
+}
+.dm-kbd-key:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15), 0 1px 0 #0c0e10; }
+.dm-kbd-key:focus-visible { outline: 2px solid #ff3b2f; outline-offset: 1px; }
+.dm-kbd-wide { width: 77px; font-size: 0.65rem; letter-spacing: 0.06em; }
+.dm-kbd-space { width: 159px; font-size: 0.65rem; letter-spacing: 0.1em; }
+.dm-kbd-enter { background: radial-gradient(circle at 45% 35%, #e6ffb8, #8fe33a 60%, #4c8f13); }
