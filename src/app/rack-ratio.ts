@@ -77,7 +77,17 @@ const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
 
 function fit(stage: HTMLElement): void {
   const W = stage.clientWidth, H = stage.clientHeight;
-  if (!W || !H) { stage.classList.remove('rack-fitted'); return; } // hidden: done again when shown
+  if (!W || !H) {
+    // hidden: done again when shown; a stage that names its tabs has them in the menu already (user, 2026-12-05:
+    // CAPTURE "should be two tabs": SPROCKETS and MAG WRITER before the recorder is ever opened)
+    stage.classList.remove('rack-fitted');
+    const named = stage.dataset.rackPageNames?.split('|').length ?? 0;
+    if (named > 1 && !stage.dataset.rackPages) {
+      stage.dataset.rackPages = String(named);
+      stage.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages: named } }));
+    }
+    return;
+  }
   // what an earlier tab hid is measured again
   stage.querySelectorAll('.rack-spill').forEach((e) => e.classList.remove('rack-spill'));
   const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
