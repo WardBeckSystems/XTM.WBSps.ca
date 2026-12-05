@@ -61,7 +61,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-ca6LjPJt.js"></script>
+  <script type="module" crossorigin src="./assets/index-CeukWFox.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-DEwnHjC9.css">
 </head>
 <body class="">
@@ -738,7 +738,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.2.67</span>
+            <span class="build-stamp">v2.2.68</span>
           </div>
         </div>
       </div>
@@ -1206,10 +1206,14 @@
   var onMcCurdyCom = /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host) || urlMode === "mccurdy-light" || urlMode === "mccurdy-com";
   var onMcCurdyCa = /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host) || urlMode === "mccurdy-dark" || urlMode === "mccurdy-ca";
   var onWardBeckCa = /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host) || urlMode === "wbs-ca";
+  // mediaexchangelayer.com -> the MXL view (user, 2026-12-05)
+  var onMxlHost = /(^|\.)mediaexchangelayer\.com$/i.test(host);
   var onWardBeckHost = /(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host);
 
   if (urlMode && (urlMode === 'mccurdy-light' || urlMode === 'mccurdy-dark' || urlMode === 'wbs-ca' || urlMode === 'wbs-dark' || urlMode === 'mxl')) {
     applyMode(urlMode);
+  } else if (onMxlHost) {
+    applyMode('mxl');
   } else if (onWardBeckCa) {
     applyMode('wbs-ca');
   } else if (onWardBeckHost) {
