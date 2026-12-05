@@ -49,4 +49,6 @@ export const CHANNEL_B_FRAME = `<path d="M 2455 414 H 1874 A 14 14 0 0 1 1860 40
  * (meter/mxl-square.ts MXL_FULL), stand flush, no gap (user, 2026-12-05: "close the gap"): each pair against the
  * other and against the centre unit's plate (x 982 … 2218, shell/center-console.ts): centres 388, 784 | 2416, 2812.
  */
-export const MXL_SHIFT: readonly number[] = [15, -218, 218, -15];
+// each pair then steps 34 units (≈ 20 px on a 1900 px window) out from the centre unit (user, 2026-12-05: "some space
+// between the Left PPM and the RIGHT VU and the center sections just 20 pixels of buffer")
+export const MXL_SHIFT: readonly number[] = [15 - 34, -218 - 34, 218 + 34, -15 + 34];
