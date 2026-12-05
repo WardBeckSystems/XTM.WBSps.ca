@@ -42,6 +42,7 @@
 @import "../COMS.WBSps.ca/web/coms.css";
 @import "../Sprockets.WBSps.ca/web/sprockets.css";
 @import "../Scanalyzers.WBSps.ca/web/scanalyzers.css";
+@import "./components/popout.css";
 @import "./components/insert-rack.css";
 @import "./components/m460-console.css";
 /* The themes, one file each and last (user, 2026-12-03): a theme's rules live only in its own file */

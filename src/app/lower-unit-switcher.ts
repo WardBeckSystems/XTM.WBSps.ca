@@ -25,6 +25,19 @@
 
 import { showRackPage } from './rack-ratio';
 
+/** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
+export const POPOUT = new URLSearchParams(location.search).has('popout');
+if (POPOUT) document.documentElement.classList.add('xtm-popout');
+
+/** Open a view in its own window: the same console at that view and skin, as a pop-out */
+function popOut(mode: LowerUnitMode, page: number, name: string): void {
+  const skin = location.hash.slice(1).split('/')[1] || (() => { try { return localStorage.getItem('xtm.mode') || ''; } catch { return ''; } })();
+  const url = `${location.pathname}?popout#${mode}${page ? `-${page + 1}` : ''}${skin ? `/${skin}` : ''}`;
+  const w = window.open(url, `xtm-${mode}-${page}`, `popup,width=${Math.min(screen.availWidth, 1800)},height=${Math.min(screen.availHeight, 760)}`);
+  w?.focus();
+  if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
+}
+
 export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'p160' | 'coms' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
@@ -167,6 +180,9 @@ export function initLowerUnitSwitcher(): void {
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
+    // Ctrl (⌘) + click: the rack pops out into its own window (user, 2026-12-04: "holding ctrl and clicking … should
+    // open the rack into another window … like a pop out"); one window a rack, a second click brings it forward
+    if (e.ctrlKey || e.metaKey) { popOut(btn.dataset.view as LowerUnitMode, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
     setMode(btn.dataset.view as LowerUnitMode, pageOf(btn));
   });
 
