@@ -25,7 +25,7 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-import { showRackPage } from './rack-ratio';
+import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
 import { monitorSeam, watchMonitorSeam } from './monitor-seam';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
@@ -148,6 +148,12 @@ function quadColumns(): void {
   if (f !== null) w = Math.max(SASH_MIN_W, Math.min(W - SASH_MIN_LOUD, f * W));
   let top = auto > 0 ? Math.min(w * auto, 0.75 * H) : 0;
   if (g !== null) top = Math.max(SASH_MIN_TOP, Math.min(0.85 * H, g * H));
+  // automatic: the racks' row only as tall as a rack of ten at the width it has, the top grows into the rest; no
+  // empty panel under the modules (user, 2026-12-05: "spaces and free spaces is acordioned in the middle")
+  else if (auto > 0) {
+    const need = Math.ceil(REF_H * Math.min(split, W - split) / (PER_RACK * REF_W) * 0.999) + 2;
+    top = Math.max(top, Math.min(0.85 * H, (stack.clientHeight || H) - need));
+  }
   // the meters and the POD-22 always whole in the top: narrower when the top is shorter than they are
   if (bridgeAspect > 0 && top) w = Math.min(w, top / bridgeAspect);
   stack.style.setProperty('--quad-split', `${Math.floor(split)}px`);
