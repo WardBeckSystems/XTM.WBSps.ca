@@ -1,0 +1,8 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* A window too short for a rack (src/app/lower-unit-switcher.ts TINY_H; user, 2026-12-04: "this small should JUST be
+   the vu meters"): the meter bridge alone, as tall as the window, centred; nothing else. */
+html.xtm-tiny .meter-stack > :not(#visualizerStage),
+html.xtm-tiny :is(#auxDrawer, #pwaInstallBanner, #xtmSidebar, .logo-box) { display: none !important; }
+html.xtm-tiny .meter-stack { height: 100vh; }
+html.xtm-tiny #visualizerStage { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; justify-content: center; align-items: center; }
+html.xtm-tiny #visualizerStage > svg { width: auto !important; height: 100% !important; max-width: 100%; }

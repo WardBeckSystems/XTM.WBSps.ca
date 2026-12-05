@@ -107,6 +107,12 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
  * own aspect) would take more than half of it (user, 2026-12-04: a 2576 × 450 window was all meters). Then the
  * loudness scope has its own quadrant and two racks share the bottom: A by a click on a tab, B by Shift + click.
  */
+/**
+ * A window too short for a rack (user, 2026-12-04, a 1717 × 230 window: "this small should JUST be the vu meters"):
+ * the meter bridge alone, as big as the height allows (css/components/tiny.css); no POD-22, loudness, racks or bar.
+ */
+const TINY_H = 420;
+const tinyFits = () => !POPOUT && window.innerHeight < TINY_H;
 const QUAD_MIN_W = 2400;
 const QUAD_SHORT_MIN_W = 1600;
 const QUAD_B_KEY = 'xtm.quad.b.v1';
@@ -228,7 +234,9 @@ export function initLowerUnitSwitcher(): void {
   const setMode = (mode: LowerUnitMode, page = 0) => {
     currentMode = mode;
     currentPage = page;
-    const quad = quadFits();
+    const tiny = tinyFits();
+    document.documentElement.classList.toggle('xtm-tiny', tiny);
+    const quad = !tiny && quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) quadColumns();
     if (mode !== 'loudness') { rackA = mode; pageA = page; }
@@ -369,7 +377,8 @@ export function initLowerUnitSwitcher(): void {
   window.addEventListener('resize', () => {
     cancelAnimationFrame(quadRaf);
     quadRaf = requestAnimationFrame(() => {
-      if (quadFits() !== document.documentElement.classList.contains('xtm-quad')) setMode(currentMode, currentPage);
+      const cl = document.documentElement.classList;
+      if (tinyFits() !== cl.contains('xtm-tiny') || (!cl.contains('xtm-tiny') && quadFits() !== cl.contains('xtm-quad'))) setMode(currentMode, currentPage);
       else if (document.documentElement.classList.contains('xtm-quad')) quadColumns();
     });
   });
