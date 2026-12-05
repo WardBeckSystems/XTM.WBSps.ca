@@ -409,15 +409,22 @@
 /* a module on another tab of the same racks (src/app/rack-ratio.ts: ten modules to a rack) */
 .routing-unit .rack-spill { display: none !important; }
 
-/* Transmitters (user, 2026-12-03: "DOUBLE ROW top and bottom"): half-height modules, two rows of them
-   (#mxlStage data-rack-h="0.5", src/app/rack-ratio.ts); the meter, the eye and the name on the face, the
-   details (TX, SDP, ID, the standards) pop out over the module from its name */
-#mxlStage.routing-unit :is(.wbs-mod, .dv-m498) { height: 287.1px !important; }
+/* Transmitters (user, 2026-12-05: "2 transmitters per module"): full-height modules, two transmitters in each, one over
+   the other; each half its meter, its eye and its yellow name; the details (TX, SDP, ID, the standards) pop out over
+   the half from its meter */
 #mxlRingsStage .wbs-mod.rc-tx-mod { padding-bottom: 24px; gap: 3px; }
-#mxlRingsStage .rc-tx-mod .rc-tx-bars { height: 40px; }
+#mxlRingsStage .rc-tx-duo .rc-tx-half { position: relative; flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+#mxlRingsStage .rc-tx-duo .rc-tx-half + .rc-tx-half { border-top: 1px solid rgba(0, 0, 0, 0.55); padding-top: 4px; }
+#mxlRingsStage .rc-tx-half.idle { opacity: 0.55; cursor: default; }
+#mxlRingsStage .rc-tx-half .wbs-mod-meter { flex: none; height: 26%; max-height: 72px; display: flex; justify-content: center; }
+#mxlRingsStage .rc-tx-half .rc-tx-vus { height: 100%; justify-content: center; }
+#mxlRingsStage .rc-tx-half .rc-tx-vus .wr-theme-meters-wrap { height: 100%; width: auto; display: flex; justify-content: center; }
+#mxlRingsStage .rc-tx-half .rc-tx-vus :is(svg, .wr-theme-meter-svg) { height: 100%; width: auto; max-width: 100%; }
+#mxlRingsStage .rc-tx-half .rc-tx-bars { height: 100%; }
+#mxlRingsStage .rc-tx-half .rc-tx-meter[aria-expanded="true"] { box-shadow: 0 0 0 2px #22c55e; }
 #mxlRingsStage .rc-tx-mod .rc-flow-eye { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; height: auto; }
-#mxlRingsStage .rc-tx-mod .rc-flow-ring-name { flex: none; width: 100%; cursor: pointer; }
-#mxlRingsStage .rc-tx-mod .rc-flow-ring-name[aria-expanded="true"] { box-shadow: 0 0 0 2px #22c55e; }
+#mxlRingsStage .rc-tx-mod .rc-flow-ring-name { flex: none; width: 90%; cursor: text; }
+#mxlRingsStage .rc-tx-half.active .rc-flow-ring-name { outline: 2px solid #22c55e; outline-offset: 1px; }
 .rc-tx-pop {
   position: absolute; left: 4px; right: 4px; bottom: 50px; z-index: 5; padding: 6px 5px 4px;
   display: flex; flex-direction: column; gap: 3px; cursor: default;

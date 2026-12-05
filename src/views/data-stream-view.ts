@@ -8,6 +8,11 @@
  */
 
 import { setDotName } from './xtm/lib/dot-name';
+import { openDotKeyboard } from './xtm/lib/dot-keyboard';
+
+/** The transmitters' names as the user set them (flow id → name), in this browser */
+const TX_NAMES_KEY = 'xtm.tx.names';
+const TX_NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TX_NAMES_KEY) || '{}'); } catch { return {}; } })();
 import type { AppContext } from '../app/app-context';
 import type { XtmModel } from '../models/xtm-model';
 import { inputAssignment, inputCaption, inputFlowId } from '../app/input-assign';
@@ -93,8 +98,6 @@ export class DataStreamView {
     const ringsHost = document.getElementById('mxlRingsStage');
     const buffer = this.container.querySelector('.rc-data-buffer');
     if (ringsHost && buffer) { ringsHost.appendChild(buffer); this.ringsHost = ringsHost; }
-    // the transmitters are half-height modules, two rows of them, top and bottom (user, 2026-12-03: "DOUBLE ROW")
-    document.getElementById('mxlStage')?.setAttribute('data-rack-h', '0.5');
     this.cacheNeedles();
     const wm = this.container.querySelector('#rcWatermarkBox') as HTMLElement | null;
     if (wm) new WatermarkBox(wm, () => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
@@ -666,19 +669,21 @@ export class DataStreamView {
       const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
       grid.innerHTML = flows.length === 0
         ? '<div class="rc-gen-empty">No MXL flows: start ward-beck-audio-tab.py (port 8467)</div>'
-        : flows.map((f, i) => `
-          ${wbsModule({
-            model: String(f.label).split(' · ')[0],
-            cls: `rc-tx-mod${f.idle ? ' idle' : ''}`,
-            attrs: { 'data-flow-ring': f.flow_id, title: `${f.label}\n${f.idle ? (f.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}` },
-            // mono and stereo: the console's VU (stereo with its green PHASE needle); wider: a bar per channel
-            // (user, 2026-12-03: "if this is 8 channels... it should be 8 vertical meters and not a VU meter")
-            meter: (f.channel_count || 2) > 2
-              ? `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: Math.ceil(f.channel_count / 2) }, (_, p) => `<span class="rc-tx-pair">${[2 * p, 2 * p + 1].filter((c) => c < f.channel_count).map((c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</span>`).join('')}</div>`
-              : `<div class="rc-tx-vus${f.channel_count === 2 ? ' rc-tx-stereo' : ''}">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`,
-            body: `<canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
-              <button type="button" class="wbs-mod-label rc-flow-ring-name" id="rcFlowName${i}" data-tx-pop="${i}" aria-expanded="false" title="The transmitter's details: TX, SDP, ID and the standards it is on">${esc(String(f.label).split(' · ').slice(1).join(' · '))}</button>
-              <!-- the transmitter's details pop out over the module (user, 2026-12-03), so two rows of modules fit -->
+        : (() => {
+          // Two transmitters to a module, one over the other, full height (user, 2026-12-05: "transmitters should
+          // not be half modules it should be 2 transmitters per module"): each half its meter, its eye and its name
+          const half = (f: any, i: number) => `<div class="rc-tx-half${f.idle ? ' idle' : ''}" data-flow-ring="${esc(f.flow_id)}" title="${esc(`${f.label}\n${f.idle ? (f.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}\nThe meter: its details (TX, SDP, ID, the standards)`)}">
+              <div class="wbs-mod-meter rc-tx-meter" data-tx-pop="${i}" aria-expanded="false">${
+              // mono and stereo: the console's VU (stereo with its green PHASE needle); wider: a bar per channel
+              // (user, 2026-12-03: "if this is 8 channels... it should be 8 vertical meters and not a VU meter")
+              (f.channel_count || 2) > 2
+                ? `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: Math.ceil(f.channel_count / 2) }, (_, p) => `<span class="rc-tx-pair">${[2 * p, 2 * p + 1].filter((c) => c < f.channel_count).map((c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</span>`).join('')}</div>`
+                : `<div class="rc-tx-vus${f.channel_count === 2 ? ' rc-tx-stereo' : ''}">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`}</div>
+              <canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
+              <!-- the name on yellow dot matrix, the user's to edit (user, 2026-12-05: "the label of the transmitter
+                   should be yellow dot so it can be edited") -->
+              <span class="rc-flow-ring-name" id="rcFlowName${i}" data-tx-name="${esc(f.flow_id)}" role="button" tabindex="0" title="Name this transmitter"></span>
+              <!-- the transmitter's details pop out over its half (from its meter) -->
               <div class="rc-tx-pop" id="rcTxPop${i}" hidden>
               <div class="wbs-keys rc-flow-ring-head${this.aes67For(f.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(f.flow_id) ? 3 : 1}"${this.aes67For(f.flow_id) ? ` data-aes67="${esc(f.flow_id)}"` : ''}>
                 ${this.aes67For(f.flow_id) ? `
@@ -688,11 +693,36 @@ export class DataStreamView {
               </div>
               <div class="wbs-keys rc-brands" style="--wbs-keys:2" data-brands="${esc(f.flow_id)}" aria-label="Standards ${esc(f.label)} is on">${DataStreamView.BRANDS.map(([k, l]) =>
                 `<span class="wbs-key" data-brand="${k}">${l}</span>`).join('')}</div>
-              </div>`,
-          })}`).join('');
+              </div></div>`;
+          const out: string[] = [];
+          for (let i = 0; i < flows.length; i += 2) {
+            const pair = flows.slice(i, i + 2);
+            const models = pair.map((f) => String(f.label).split(' · ')[0]);
+            out.push(wbsModule({
+              model: models[0], // the first's number (the second's on its title); both did not fit
+              cls: `rc-tx-mod rc-tx-duo${pair.every((f) => f.idle) ? ' idle' : ''}`,
+              body: pair.map((f, k) => half(f, i + k)).join(''),
+            }));
+          }
+          return out.join('');
+        })();
       grid.querySelectorAll('[data-flow-ring]').forEach((card) => {
         card.addEventListener('click', (e) => {
           const t = e.target as HTMLElement;
+          // the name: the dot keyboard, the name kept in this browser ("" = back to what feeds it)
+          const nm = t.closest<HTMLElement>('[data-tx-name]');
+          if (nm) {
+            const id = nm.dataset.txName!;
+            openDotKeyboard({
+              title: `${String(flows.find((f) => f.flow_id === id)?.label ?? id).split(' · ')[0]} NAME`, value: TX_NAMES[id] ?? '', max: 16,
+              words: Object.values(TX_NAMES),
+              done: (v) => {
+                if (v) TX_NAMES[id] = v; else delete TX_NAMES[id];
+                try { localStorage.setItem(TX_NAMES_KEY, JSON.stringify(TX_NAMES)); } catch {}
+              },
+            });
+            return;
+          }
           const popBtn = t.closest<HTMLElement>('[data-tx-pop]');
           if (popBtn) {
             const pop = card.querySelector<HTMLElement>('.rc-tx-pop');
@@ -740,11 +770,12 @@ export class DataStreamView {
       // a rack module's transmitter: its module and what it does ("M462A Equalized"), the source in the title
       const rack = this.rackNames.get(f.flow_id);
       const shown = rack ?? txName ?? String(f.label).split(' · ').slice(1).join(' · '); // the model is on the module's top
-      if (nameEl && nameEl.textContent !== shown) nameEl.textContent = shown;
+      // yellow: a name the user may change (8 a line, two lines), theirs if they named it
+      setDotName(nameEl, (TX_NAMES[f.flow_id] ?? shown).toUpperCase(), 8, 'yellow', 2);
       grid.querySelector(`[data-flow-ring="${CSS.escape(f.flow_id)}"]`)?.classList.toggle('active', f.flow_id === eyeId);
       // Same eye as the data view: one dial per flow, a band per channel
       const cv = grid.querySelector(`#rcFlowRing${i}`) as HTMLCanvasElement | null;
-      if (cv) this.drawScanalyzerEye(cv, f, isMcDark, isMcLight, isWbsCa, false, '');
+      if (cv) this.drawTxLine(cv, f);
       this.txBars.get(f.flow_id)?.render(f.idle || !Array.isArray(f.channels) ? null
         : { peak: f.channels.map((c: any) => c?.peak_db ?? -120), rms: f.channels.map((c: any) => c?.rms_db ?? -120) });
       // the bars fill their slots (the POD-22 draws them at its own aspect)
@@ -935,6 +966,53 @@ export class DataStreamView {
     const next = Math.abs(d) > 0.5 ? target : prev + d * 0.15;
     this.ptpTurns.set(key, next);
     return next;
+  }
+
+  /**
+   * A transmitter's eye: the dial face and the audio as one line round it (user, 2026-12-05: "track lanes are
+   * redundant … just put the audio line … no signal is a straight line all around"). The channels together (the
+   * larger swing of each bin), turning on PTP time like the other eyes, gone FADE_S behind the write head.
+   */
+  private drawTxLine(canvas: HTMLCanvasElement, flow: any): void {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, k = w / 440;
+    const T = this.eyeTheme(canvas);
+    ctx.clearRect(0, 0, w, h);
+    const rFace = Math.min(w, h) / 2 - 3 * k;
+    if (T.faceMid) {
+      const ly = cy + (T.faceLightY - 0.5) * 2 * rFace;
+      const face = ctx.createRadialGradient(cx, ly, 0, cx, ly, rFace * 1.35);
+      face.addColorStop(0, T.faceHi); face.addColorStop(0.5, T.faceMid); face.addColorStop(1, T.faceLo);
+      ctx.beginPath(); ctx.arc(cx, cy, rFace, 0, Math.PI * 2);
+      ctx.fillStyle = face; ctx.fill();
+      ctx.lineWidth = Math.max(2, 5 * k); ctx.strokeStyle = T.bezel; ctx.stroke();
+    }
+    const r0 = rFace * 0.6, reach = rFace * 0.34;
+    const chs: any[] = flow && !flow.idle && Array.isArray(flow.channels) ? flow.channels.filter((c: any) => c?.max?.length) : [];
+    ctx.lineWidth = Math.max(1.5, 3 * k);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = T.ch1;
+    ctx.beginPath();
+    if (!chs.length) { ctx.arc(cx, cy, r0, 0, Math.PI * 2); ctx.stroke(); return; }
+    const len = flow.buffer_length || this.RING_CAPACITY, sr = flow.sample_rate || 48000;
+    const dRot = this.ptpTurn(`${canvas.id}|${flow.flow_id ?? ''}`, flow.write_head, len, sr);
+    const bins = chs[0].max.length;
+    for (let b = 0; b <= bins; b++) {
+      const j = b % bins;
+      let v = 0;
+      const pos = ((j + 0.5) / bins) * len;
+      const age = ((((flow.write_head - pos) % len) + len) % len) / sr;
+      if (age < FADE_S) for (const c of chs) {
+        const mx = Math.max(-1, Math.min(1, c.max[j] || 0)), mn = Math.max(-1, Math.min(1, c.min[j] || 0));
+        const s = Math.abs(mx) >= Math.abs(mn) ? mx : mn;
+        if (Math.abs(s) > Math.abs(v)) v = s;
+      }
+      const a = ((j + 0.5) / bins) * Math.PI * 2 + dRot, r = r0 + v * reach;
+      if (b === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.stroke();
   }
 
   private drawScanalyzerEye(
