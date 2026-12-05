@@ -49,7 +49,9 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
 9. **One row pitch, one strip per group.** Every choice line and key row sits on `--wbs-row` (22 px,
    css/themes/<theme>.css). A group of choices is one scribble strip (`wbs-sels`: one white card, one
    border, thin rules between its lines) with the column of latching keys beside it; a list with no keys is
-   `wbs-lines`. Rows never stretch: groups are `--wbs-grp-gap` apart and what is left stays at the module's
+   `wbs-lines`. `wbs-sels wbs-sels-dm` draws the lines as red dot-matrix screens (six letters, one size
+   everywhere) instead of the white card, the key the selector, the picked line green (the generators' lists,
+   Generators `strip()`). Rows never stretch: groups are `--wbs-grp-gap` apart and what is left stays at the module's
    foot. A bay too short shrinks `--wbs-row` for the whole bay (`fitBays`, src/modules/wbs-module.ts), never
    one group; meters and wheels give way before the pitch does.
 10. **Off greys out**: a group whose function is switched off gets `wbs-dim` (POD-33: LEVEL Off dims the rest; the
