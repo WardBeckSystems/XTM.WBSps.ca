@@ -22,7 +22,7 @@ const WHITE = '#ffffff';
 /** The phosphor's frames, newest first, and each one's opacity */
 const FADE = [0.95, 0.5, 0.26, 0.12];
 /** The circle's radius and its centre above the face's middle, as a share of the housing side */
-const RING = 0.26;
+const RING = 0.39; // 1.5 × 0.26, out under the bezel (user, 2026-12-05: "1.5 the graph … it can go under the bezel too")
 const LIFT = 0.05;
 
 export function renderMxlLissajous(isPowered: boolean): string {
@@ -40,14 +40,14 @@ export function renderMxlLissajous(isPowered: boolean): string {
       <line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}"/><line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}"/>
       <line x1="${cx - d}" y1="${cy - d}" x2="${cx + d}" y2="${cy + d}" stroke-dasharray="2 2"/><line x1="${cx + d}" y1="${cy - d}" x2="${cx - d}" y2="${cy + d}" stroke-dasharray="2 2"/>
     </g>
-    ${t(cx, cy - r - 3, 'M')}${t(cx - d - 6, cy - d - 2, 'L')}${t(cx + d + 6, cy - d - 2, 'R')}${t(cx + r + 7, cy + 3, 'S')}`;
+    ${t(cx, cy - r * 0.62, 'M')}${t(cx - d * 0.66, cy - d * 0.6, 'L')}${t(cx + d * 0.66, cy - d * 0.6, 'R')}${t(cx + r * 0.62, cy - 4, 'S')}`;
   const traces = FADE.map((o) => `<path d="" fill="none" stroke="${WHITE}" stroke-width="1.7" stroke-linecap="round" opacity="${o}"/>`).join('');
 
   return `<g id="xtm_lissajous" class="mxl-lissajous mxl-${v.name}" data-cx="${cx.toFixed(2)}" data-cy="${cy.toFixed(2)}" data-r="${r.toFixed(2)}">
     <title>Lissajous phase: L against R, turned 45 deg. Mono stands up M, L or R alone lean to their diagonal, out of phase lies along S</title>
     <clipPath id="xmc${ID}">${clip}</clipPath>
     ${centreHousingBack(ID, g, isPowered, 'LISSAJOUS', false)}
-    ${grat}
+    <g clip-path="url(#xmc${ID})" pointer-events="none">${grat}</g>
     <g id="xtm_lissajous_trace" clip-path="url(#xmc${ID})" pointer-events="none" style="filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.8))">${traces}</g>
     <g pointer-events="none">${centreHousingFront(ID, g, false)}</g>
   </g>`;
