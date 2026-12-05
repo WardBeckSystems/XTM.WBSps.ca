@@ -116,9 +116,15 @@ function squareNeedle(px: number, py: number, len: number, fill: string, line: s
   };
 }
 
+/** The MXL blue face's gradient stops; the PPM wears a darker navy than the VU and COS φ */
+function faceStops(isPowered: boolean, caption: string): string[] {
+  if (caption === 'PPM') return isPowered ? ['#183c88', '#112c6c', '#0b1f50'] : ['#122e6a', '#0d2457', '#091a42'];
+  return isPowered ? ['#2654b4', '#1b3f95', '#142f72'] : ['#1d418f', '#163479', '#10275a'];
+}
+
 /** Bezel, sloped mask and the MXL blue face, in housing units */
 export function housingBack(id: number, isPowered: boolean, caption: string, right = false): string {
-  const face = isPowered ? ['#2654b4', '#1b3f95', '#142f72'] : ['#1d418f', '#163479', '#10275a'];
+  const face = faceStops(isPowered, caption);
   return `
       <defs>
         <linearGradient id="mxsq_bt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#383c42"/><stop offset="1" stop-color="#17191c"/></linearGradient>
@@ -191,7 +197,7 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
   const [cx, cy] = faceCentre(g);
   const bend = g.variant.housing === 'bend';
   const round = g.variant.housing === 'round' || bend;
-  const face = isPowered ? ['#2654b4', '#1b3f95', '#142f72'] : ['#1d418f', '#163479', '#10275a'];
+  const face = faceStops(isPowered, caption);
   const u = s / 210; // the sheet's units
   let h = `
       <defs>
