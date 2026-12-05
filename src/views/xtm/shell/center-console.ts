@@ -8,6 +8,7 @@ import { renderCenterPlate } from '../skins/wbs/center-plate';
 import { renderButtons } from '../skins/wbs/buttons';
 import { renderVintageWbsCenter } from '../skins/wbs/vintage-center';
 import { renderMonitorKnob, HP_KNOB } from '../controls/monitor-knob';
+import { renderMxlPhaseMeter } from '../meter/mxl-phase';
 import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
 import type { XtmModel } from '../../../models/xtm-model';
 import type { WebRouter } from '../../../../WebRouter/src';
@@ -76,30 +77,41 @@ function consoleApi(el: Element): ApiTarget | null {
   return null;
 }
 
+/**
+ * MXL: the COS φ phase meter takes the top half of the unit (meter/mxl-phase.ts), on a plain blue plate; the
+ * VFD and the keys sit below it at 0.62 (user, 2026-12-04: "top half of the unit"). The meter only exists in MXL.
+ */
+const MXL_VFD = 'translate(1600 249) scale(0.62) translate(-1600 -129)';
+const MXL_KEYS = 'translate(1603 340) scale(0.62) translate(-1603 -276)';
+const MXL_PLATE = 'M 1367 4 H 1833 A 12 12 0 0 1 1845 16 V 402 A 12 12 0 0 1 1833 414 H 1367 A 12 12 0 0 1 1355 402 V 16 A 12 12 0 0 1 1367 4 Z';
+
 export function renderCenterConsole(on: boolean): string {
   if (!hovering) { hovering = true; registerApiHover(consoleApi); }
+  const mxl = document.body.classList.contains('theme-mxl');
   return `<g id="xtm_center_console" class="xtm-center-console">
         <!-- Correlation Phase Row Assembly (translates down when meters expand) -->
         <g id="xtm_phase_row_assembly" class="xtm-phase-row-assembly" style="transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);">
           ${MC_PHASE_WINDOW}
 
-          <!-- Modern Ward-Beck Console Section (Ward-Beck.com) -->
-          <g class="wbs-modern-only">
+          <!-- Modern Ward-Beck Console Section (Ward-Beck.com); MXL: its plate and the COS φ meter -->
+          ${mxl ? `<path d="${MXL_PLATE}" fill="#2654b4"/>${renderMxlPhaseMeter(on)}` : `<g class="wbs-modern-only">
             <text class="xt-deg" x="1390" y="48" font-size="16" font-weight="700" fill="#718096" text-anchor="middle">0°</text>
             ${renderPhaseLedRow()}
             <text class="xt-deg" x="1812" y="48" font-size="16" font-weight="700" fill="#718096" text-anchor="middle">180°</text>
-          </g>
+          </g>`}
         </g>
 
         <!-- Center Controls Group (locks in place with preserved settings) -->
         <g id="xtm_center_controls_group" class="xtm-center-controls-group" style="transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s ease;">
           <g class="wbs-modern-only">
             <!-- Center Console Signature Solid Green Plate Stencil (Borders just the shape with scalloped notches) -->
-            ${renderCenterPlate()}
+            ${mxl ? '' : renderCenterPlate()}
 
             <!-- Center VFD Dot-Matrix Display Cutout Window -->
+            <g${mxl ? ` transform="${MXL_VFD}"` : ''}>
             <rect class="wbs-only" x="${DISP.x}" y="${DISP.y}" width="${DISP.w}" height="${DISP.h}" rx="6" fill="#040605" stroke="#052e16" stroke-width="2.5"/>
             <g class="wbs-only" id="xvfd_group" ${on ? 'filter="url(#xglow)"' : ''}></g>
+            </g>
           </g>
 
           <!-- McCurdy Centre Console Section (McCurdyRadio.ca / .com) -->
@@ -109,7 +121,7 @@ export function renderCenterConsole(on: boolean): string {
           ${renderVintageWbsCenter(on)}
 
           <!-- Mode & Source / Up & Down Front-Panel Buttons -->
-          ${renderButtons()}
+          ${mxl ? `<g transform="${MXL_KEYS}">${renderButtons()}</g>` : renderButtons()}
 
           <!-- MONITOR level knob beside the input selector (only while the Audio Tap is online) -->
           ${renderMonitorKnob()}

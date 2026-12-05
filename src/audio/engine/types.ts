@@ -30,6 +30,12 @@ export interface PhaseCorrelationState {
   sLR: number;
   correlation: number;
   led: number;
+  /** LEAD / LAG (phase-correlation.ts phaseSideBlock): smoothed L·dR, L², dR², the last R, the side */
+  sLdR: number;
+  sLL: number;
+  sdR2: number;
+  prevR: number;
+  side: number;
 }
 
 export interface BiquadState {
@@ -68,6 +74,8 @@ export interface CurrentLevelsState {
   rmsDb: [number, number];
   phaseCorrelation: number;
   phaseLed: number;
+  /** +1 LAG (R behind L), -1 LEAD */
+  phaseSide: number;
   peak: [boolean, boolean];
   hasAudio: boolean;
 }
@@ -100,7 +108,7 @@ export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
 }
 
 export function createPhaseState(): PhaseCorrelationState {
-  return { sL2: 0, sR2: 0, sLR: 0, correlation: 1.0, led: 7 };
+  return { sL2: 0, sR2: 0, sLR: 0, correlation: 1.0, led: 7, sLdR: 0, sLL: 0, sdR2: 0, prevR: 0, side: 1 };
 }
 
 export function createLufsState(): LufsState {
@@ -136,6 +144,7 @@ export function createCurrentLevels(): CurrentLevelsState {
     rmsDb: [-60, -60],
     phaseCorrelation: 1.0,
     phaseLed: -1,     // 0..7
+    phaseSide: 1,
     peak: [false, false],
     hasAudio: false
   };

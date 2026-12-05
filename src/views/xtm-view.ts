@@ -33,6 +33,7 @@ import { mcRangeText, renderMcRangeDigits } from './xtm/skins/mccurdy/range';
 import { buildShellSvg } from './xtm/shell/build-shell';
 import { needleAngles, applyNeedleAngles, applyPhaseNeedles } from './xtm/runtime/needles';
 import { phaseLedKey, paintPhaseLeds } from './xtm/runtime/phase-leds';
+import { MxlPhaseNeedle } from './xtm/meter/mxl-phase';
 import { Surround51 } from './surround-pods';
 import { channels51 } from '../audio/engine/surround';
 import { hasSignal, SIGNAL_LOSS_MS } from './xtm/runtime/signal';
@@ -185,7 +186,9 @@ export class XtmView {
     if (!this.container) return;
     for (let i = 0; i < 4; i++) {
       this.needleEls[i] = this.container.querySelector<SVGElement>(`#xtm_needle_${i}`);
+      this.needleGains[i] = Number(this.container.querySelector(`#xtm_meter_group_${i}`)?.getAttribute('data-gain')) || 1;
     }
+    this.lastAngles.fill(999);
     this.phaseLedEls = [];
     for (let i = 0; i < 8; i++) {
       this.phaseLedEls[i] = this.container.querySelector<SVGElement>(`#xphase_led_${i}`);
@@ -231,15 +234,18 @@ export class XtmView {
   updateNeedles(levels: MeterFrameTelemetry, on: boolean = true, isFisam?: boolean): void {
     if (!this.container || !this.isBuilt) return;
     const fisam = isFisam !== undefined ? isFisam : (this.currentMeterStyle === 'fisam' || this.currentMeterStyle === 'sifam');
-    applyNeedleAngles(needleAngles(levels, on, fisam), this.lastAngles, this.needleEls);
+    applyNeedleAngles(needleAngles(levels, on, fisam), this.lastAngles, this.needleEls, this.needleGains);
     // PHASE needles: looked up again whenever the meters were rebuilt
     if (!this.phaseEls[0]?.isConnected) {
       this.phaseEls = [0, 2].map((i) => this.container!.querySelector<SVGElement>(`#xtm_phase_needle_${i}`));
       this.lastPhase = [999, 999];
     }
-    applyPhaseNeedles(levels, on, fisam, this.phaseEls, this.lastPhase);
+    applyPhaseNeedles(levels, on, fisam, this.phaseEls, this.lastPhase, this.needleGains);
   }
+  /** each meter's angle gain (data-gain), read when the meters are built */
+  needleGains: number[] = [1, 1, 1, 1];
   phaseEls: (SVGElement | null)[] = [null, null];
+  cosPhi = new MxlPhaseNeedle();
   surround: Surround51 | null = null;
   lastPhase: number[] = [999, 999];
 
@@ -260,6 +266,8 @@ export class XtmView {
       this.lastPhaseLed = ledKey;
       paintPhaseLeds(mc ? this.phaseLedRectEls : this.phaseLedEls, led, on, mc);
     }
+    // MXL: the COS φ meter in the centre unit (only built in MXL)
+    if (this.currentMeterStyle === 'mxl_square') this.cosPhi.update(this.container, levels.phaseCorrelation, levels.phaseSide ?? 1, on && levels.hasAudio);
 
     // 2b. The 5.1 strip: the TAP's six meter-tap channels, else the stereo source on L / R
     if (!this.surround?.connected) { const w = document.getElementById('pod22Wrap'); this.surround = w ? new Surround51(w) : null; } // in the POD-22

@@ -63,7 +63,8 @@ export class PhaseMeter {
     const meter = src.cloneNode(true) as Element;
     const scale = meter.querySelector('.xt-scale');
     const ink = scale?.getAttribute('data-ink') || '#141008';
-    this.span = /meter-style-(fisam|sifam)\b/.test(src.getAttribute('class') ?? '') ? 50 : 45;
+    // an MXL round or DIN housing sweeps wider than the +-45 deg law (data-gain)
+    this.span = (/meter-style-(fisam|sifam)\b/.test(src.getAttribute('class') ?? '') ? 50 : 45) * (Number(src.getAttribute('data-gain')) || 1);
     if (scale) {
       // a turned movement (the MXL square meter) prints about its corner pivot, in the scale's own frame
       const turn = Number(src.getAttribute('data-turn')) || 0;

@@ -17,7 +17,7 @@ import { LoggingView } from './views/logging-view';
 import { GeneratorsView } from '../Generators.WBSps.ca/web';
 import { WebRouter, type MeterArt } from '../WebRouter/src';
 import { MX, MYc, PY, R } from './views/xtm/layout/wbs-layout';
-import { mxlSquareGeom, TURN as MXL_TURN } from './views/xtm/meter/mxl-square';
+import { mxlSquareGeom } from './views/xtm/meter/mxl-square';
 import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
 import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
@@ -91,7 +91,7 @@ export async function initApp(): Promise<void> {
     get window(): [number, number, number, number, number] {
       return isSquare() ? mxlSquareGeom(MX[0]!, MYc).face : [MX[0]! - 288, 65, 576, 211, 7];
     },
-    angle: (db: number) => vuLaw(db) + (isSquare() ? MXL_TURN : 0),
+    angle: (db: number) => { if (!isSquare()) return vuLaw(db); const q = mxlSquareGeom(MX[0]!, MYc); return vuLaw(db) * q.gain + q.turn; },
     under: 'mc_bezel_0', // the McCurdy console's black stepped bezel (hidden under other skins)
   } : null);
   if (dataView) dataView.meterArt = meterArt;

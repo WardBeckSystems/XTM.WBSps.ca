@@ -21,6 +21,8 @@ export interface MeterFrameTelemetry {
   readonly rmsDb: readonly [left: number, right: number];
   readonly phaseCorrelation: number;
   readonly phaseLed: number;
+  /** +1 LAG (R behind L), -1 LEAD: the side of in-phase the COS φ needle swings to */
+  readonly phaseSide?: number;
   readonly peak: readonly [left: boolean, right: boolean];
   readonly hasAudio: boolean;
 }

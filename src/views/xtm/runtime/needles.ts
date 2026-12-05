@@ -38,22 +38,25 @@ export function relativePositions(vuA: number, vuB: number, hasAudio: boolean): 
   return [a / top, b / top];
 }
 
-export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean, els: (SVGElement | null)[], last: number[]): void {
+export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean, els: (SVGElement | null)[], last: number[], gains: readonly number[] = []): void {
   const rel = on ? relativePositions(levels?.vu?.[0] ?? 0, levels?.vu?.[1] ?? 0, !!levels?.hasAudio) : [0, 0];
   [0, 2].forEach((id, k) => {
     const p = rel[k]!;
     // on the face's percentage scale: 100% = 0 VU, p% = 20·log10(p) VU
-    const ang = p > 0.01 ? vuAngle(vuFrac(20 * Math.log10(p)), fisam) : restAngle(fisam);
+    const ang = (p > 0.01 ? vuAngle(vuFrac(20 * Math.log10(p)), fisam) : restAngle(fisam)) * (gains[id] ?? 1);
     if (Math.abs(ang - (last[k] ?? 999)) < 0.01) return;
     last[k] = ang;
     els[k]?.setAttribute('transform', `rotate(${ang.toFixed(2)} ${MX[id] ?? 0} ${PY})`);
   });
 }
 
-/** Write changed angles to the needle groups; updates lastAngles in place */
-export function applyNeedleAngles(angles: readonly number[], lastAngles: number[], needleEls: (SVGElement | null)[]): void {
+/**
+ * Write changed angles to the needle groups; updates lastAngles in place. A meter's gain (its group's data-gain:
+ * the MXL round and DIN housings sweep wider than the +-45 deg law) multiplies its angle.
+ */
+export function applyNeedleAngles(angles: readonly number[], lastAngles: number[], needleEls: (SVGElement | null)[], gains: readonly number[] = []): void {
   for (let i = 0; i < 4; i++) {
-    const ang = angles[i]!;
+    const ang = angles[i]! * (gains[i] ?? 1);
     const lastAng = lastAngles[i]!;
     if (Math.abs(ang - lastAng) > 0.005) {
       lastAngles[i] = ang;

@@ -51,3 +51,28 @@ export function phaseLedLinear(corr: number, hasAudio: boolean): number {
   if (pIdx > 7) pIdx = 7;
   return hasAudio ? pIdx : -1;
 }
+
+/**
+ * LEAD or LAG: which side of in-phase the right channel sits. For a sine with R behind L by φ, the mean of
+ * L·dR/dt is ½·ω·sin φ, so its sign is the side (the correlation is cos φ and cannot tell). One pass over the
+ * block, smoothed over 300 ms like the correlation; the side is held while sin φ is too small to tell.
+ * Returns +1 LAG, -1 LEAD.
+ */
+export function phaseSideBlock(st: PhaseCorrelationState, inputL: Float32Array, inputR: Float32Array, fs: number): number {
+  const len = inputL.length;
+  if (!len) return st.side;
+  let ldr = 0, ll = 0, dr2 = 0, prev = st.prevR;
+  for (let i = 0; i < len; i++) {
+    const l = inputL[i]!, r = inputR[i]!, d = r - prev;
+    prev = r;
+    ldr += l * d; ll += l * l; dr2 += d * d;
+  }
+  st.prevR = prev;
+  const a = 1 - Math.exp(-len / (0.3 * fs));
+  st.sLdR += a * (ldr / len - st.sLdR);
+  st.sLL += a * (ll / len - st.sLL);
+  st.sdR2 += a * (dr2 / len - st.sdR2);
+  const sin = st.sLdR / (Math.sqrt(st.sLL * st.sdR2) + 1e-12);
+  if (Math.abs(sin) > 0.03) st.side = sin > 0 ? 1 : -1;
+  return st.side;
+}

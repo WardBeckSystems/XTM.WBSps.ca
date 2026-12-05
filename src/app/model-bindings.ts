@@ -5,6 +5,7 @@ import { type AppContext, saveAppConfig } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
 import { getMeterKey } from './meter-style';
+import { nextMxlVariant } from '../views/xtm/meter/mxl-variants';
 import { assignInput, inputAssignment, openInputPicker, selectAssignedInput } from './input-assign';
 
 /** Push the model's current reference level, HPF and VU style to the audio engine. */
@@ -80,6 +81,14 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
       // Revert locked expanded meters when user changes meter sets
       if (model.isLockedExpanded) {
         model.isLockedExpanded = false;
+      }
+      // MXL: the logo steps every MXL meter through its seven housings (meter/mxl-variants.ts)
+      if (document.body.classList.contains('theme-mxl')) {
+        nextMxlVariant();
+        ctx.view.isBuilt = false;
+        model.notify();
+        sync.syncAudioWithHardwareMode(model);
+        return;
       }
       const styles = ['fisam', 'pimson', 'wbs_m405', 'mccurdy_vu', 'standard_vu', 'mxl_square'];
       const curIdx = styles.indexOf(model.meterStyle);
