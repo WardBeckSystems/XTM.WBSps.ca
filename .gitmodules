@@ -25,3 +25,6 @@
 [submodule "Scanalyzers.WBSps.ca"]
 	path = Scanalyzers.WBSps.ca
 	url = https://github.com/WardBeckSystems/Scanalyzers.WBSps.ca.git
+[submodule "Distribution.WBSps.ca"]
+	path = Distribution.WBSps.ca
+	url = https://github.com/WardBeckSystems/Distribution.WBSps.ca.git

@@ -54,6 +54,7 @@ import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
 import { ComsView } from '../COMS.WBSps.ca/web';
+import { DistributionView } from '../Distribution.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
 import { ScanalyzersView } from '../Scanalyzers.WBSps.ca/web';
 import { registerXtmFaceApi } from './app/xtm-face-api';
@@ -198,6 +199,8 @@ export async function initApp(): Promise<void> {
   if (p160StageEl) new P160View(p160StageEl).build();
   const comsStageEl = document.getElementById('comsStage');
   if (comsStageEl) new ComsView(comsStageEl).build();
+  const distributionStageEl = document.getElementById('distributionStage');
+  if (distributionStageEl) new DistributionView(distributionStageEl).build();
   const sprocketsStageEl = document.getElementById('sprocketsStage');
   if (sprocketsStageEl) new SprocketsView(sprocketsStageEl).build();
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');

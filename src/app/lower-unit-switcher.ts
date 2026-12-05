@@ -9,6 +9,7 @@
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
+ * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
  * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV, 10-minute files (Sprockets.WBSps.ca)
  * - scanalyzers: SCANALYZERS, the Scanalyzer's song analyzer live: CHORDS, NOTES, RHYTHM, GUITAR, each with a history (Scanalyzers.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
@@ -38,7 +39,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'p160' | 'coms' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'p160' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -48,6 +49,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   compressor: { ids: ['compressorStage'], display: 'block' },
   p160: { ids: ['p160Stage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
+  distribution: { ids: ['distributionStage'], display: 'block' },
   sprockets: { ids: ['sprocketsStage'], display: 'block' },
   scanalyzers: { ids: ['scanalyzersStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
