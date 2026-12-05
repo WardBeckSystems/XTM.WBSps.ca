@@ -50,10 +50,10 @@ racks are drawn but nothing is lit.
 
 | Group | Views (repo, where it has its own) |
 |---|---|
-| INPUTS | Receivers, Discovery, Ref Tones (POD-33), Spitters and Arpeggio ([Generators](Generators.WBSps.ca/README.md)), INTERCOM ([COMS](COMS.WBSps.ca/README.md)) |
+| INPUTS | Routing ([WebRouter](WebRouter/README.md)), Receivers, DMF (signal flow), Discovery |
 | PROCESSORS | [FILTERS](Filters.WBSps.ca/README.md), [COMPRESSOR](Compressor.WBSps.ca/README.md): each module run by the Tap on any MXL flow (1 … 64 channels) with the modules' own Rust DSP, its output sent on as `<source>.Filtered` / `.Compressed` …; hold a model number for its deep settings |
 | ANALYZERS | Loudness, Data ([VISUALIZERS](Visualizers.WBSps.ca/README.md)), MXL (signal flow), [SCANALYZERS](Scanalyzers.WBSps.ca/README.md), [SPROCKETS](Sprockets.WBSps.ca/README.md) (the recorder), Timing, Logging |
-| OUTPUTS | Routing ([WebRouter](WebRouter/README.md)), TURRET ([P160](P160.WBSps.ca/README.md)), [DISTRIBUTION](Distribution.WBSps.ca/README.md), Transmitters, Monitoring ([Monitor](Monitor.WBSps.ca/README.md)) |
+| OUTPUTS | Monitoring ([Monitor](Monitor.WBSps.ca/README.md)), TURRET ([P160](P160.WBSps.ca/README.md)), [DISTRIBUTION](Distribution.WBSps.ca/README.md), Transmitters |
 
 Each folder above is its own public repo, a submodule here. How it is built:
 

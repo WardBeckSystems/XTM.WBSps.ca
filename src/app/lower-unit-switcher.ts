@@ -78,7 +78,9 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the signal flow (ALSA → PipeWire → MXL shared memory → AoIP) is an input view, called DMF (user, 2026-12-05: "this
   // MXL should be under inputs … rack is called DMF")
-  ['INPUTS', ['receivers', 'discovery', 'pipeline']],
+  // the router at the top, DMF second to the receivers (user, 2026-12-05: "DMF should be second to receivers and
+  // Router should be top of the input list")
+  ['INPUTS', ['routing', 'receivers', 'pipeline', 'discovery']],
   // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
@@ -91,8 +93,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // should be a drop up called Capture")
   ['CAPTURE', ['sprockets']],
   ['SCIENCE', ['timing', 'logging']],
-  // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing")
-  ['OUTPUTS', ['monitoring', 'routing', 'distribution', 'mxl']],
+  // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing"); the router since moved to
+  // the top of INPUTS
+  ['OUTPUTS', ['monitoring', 'distribution', 'mxl']],
   // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
   // TURRET (p160) is intercom (user, 2026-12-05: "turret should be in the intercom tab")
   ['INTERCOM', ['coms', 'p160']],
