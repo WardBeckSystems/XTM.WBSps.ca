@@ -70,12 +70,17 @@
 /* the receiver stands under its module, off the face (user, 2026-12-03: "push the module down --- not shrink
    it", then "put it below it"): the slot is a whole 3U module with the receiver (--ir-hat tall, which
    src/app/rack-ratio.ts adds to a row's height) in the free space below it, on the theme's own background */
-.ir-slot { display: flex; flex-direction: column; --ir-hat: 76px; }
-.ir-slot > .ir-rx { order: 2; flex: none; height: var(--ir-hat); padding: 4px 4px 3px; box-sizing: border-box; overflow: hidden; background: transparent; }
+/* the bottom screw down where the receivers are (user, 2026-12-05: "the screws should be where the input and
+   outputs are"): the hat 20 px taller for it, the module 20 px shorter and its 20 px screw margin gone, so the
+   panel keeps its room and the slot its height */
+.ir-slot { display: flex; flex-direction: column; --ir-hat: 96px; }
+.ir-slot > .wbs-mod { --wbs-screw-b: none; padding-bottom: 6px; }
+.ir-slot > .ir-rx { order: 2; flex: none; height: var(--ir-hat); padding: 4px 4px 22px; box-sizing: border-box; overflow: hidden;
+  background: var(--wbs-screw) center bottom 6px / 12px 12px no-repeat; }
 .routing-unit .wbs-bay > .ir-slot.ir-slot {
-  flex: none !important; zoom: var(--rack-z, 1); width: 175px; min-width: 175px; height: calc(var(--ir-hat) + 574.2px) !important; box-sizing: border-box;
+  flex: none !important; zoom: var(--rack-z, 1); width: 175px; min-width: 175px; height: calc(var(--ir-hat) + 554.2px) !important; box-sizing: border-box;
 }
-.routing-unit .ir-slot > .wbs-mod.wbs-mod { zoom: 1; flex: none !important; height: 574.2px !important; min-height: 0 !important; }
+.routing-unit .ir-slot > .wbs-mod.wbs-mod { zoom: 1; flex: none !important; height: 554.2px !important; min-height: 0 !important; }
 .ir-rx-pick {
   width: 100%; min-width: 0; height: var(--wbs-row, 22px); box-sizing: border-box; padding: 0 3px; cursor: pointer;
   background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px;

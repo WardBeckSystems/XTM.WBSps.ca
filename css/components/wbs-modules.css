@@ -32,7 +32,7 @@
   display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 9px 26px; overflow: hidden;
   color: var(--wbs-ink, #e6eaee); font: 700 0.6rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --wbs-face:
-    var(--wbs-screw) center bottom 7px / 12px 12px no-repeat,
+    var(--wbs-screw-b, var(--wbs-screw)) center bottom 7px / 12px 12px no-repeat,
     var(--wbs-trim) left top / 4px 100% no-repeat,
     var(--wbs-trim) right top / 4px 100% no-repeat,
     var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%));
