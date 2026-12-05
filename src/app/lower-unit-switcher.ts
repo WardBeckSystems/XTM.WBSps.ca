@@ -67,6 +67,27 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
+/**
+ * Quadrants (css/components/quad.css): only where the geometry holds — a window at least 2400 wide in which the
+ * meter bridge and the POD-22 at half width (their own aspect) leave the racks at least half the height. Then the
+ * loudness scope has its own quadrant and two racks share the bottom: A by a click on a tab, B by Shift + click.
+ */
+const QUAD_MIN_W = 2400;
+const QUAD_B_KEY = 'xtm.quad.b.v1';
+let bridgeAspect = 0; // (bridge + POD-22 height) / width, measured at full width
+function quadFits(): boolean {
+  if (POPOUT) return false;
+  const W = window.innerWidth, H = window.innerHeight;
+  if (W < QUAD_MIN_W) return false;
+  if (!document.documentElement.classList.contains('xtm-quad')) {
+    const vis = document.getElementById('visualizerStage'), pod = document.getElementById('pod22Wrap');
+    const w = vis?.offsetWidth ?? 0;
+    if (w > 0) bridgeAspect = ((vis?.offsetHeight ?? 0) + (pod?.offsetHeight ?? 0)) / w;
+  }
+  const foot = document.getElementById('auxDrawer')?.offsetHeight ?? 0;
+  return bridgeAspect > 0 && (W / 2) * bridgeAspect <= H / 2 - foot;
+}
+
 export function initLowerUnitSwitcher(): void {
   const menu = document.getElementById('footerViewMenu');
   const trigger = document.getElementById('btnOpenSettings');
@@ -76,6 +97,10 @@ export function initLowerUnitSwitcher(): void {
   const all = () => Array.from(document.querySelectorAll<HTMLElement>('#footerViewMenu [data-view]'));
   let currentMode: LowerUnitMode = 'loudness';
   let currentPage = 0;
+  // quadrants: the left rack (the last view that was not loudness) and the right one (kept per browser)
+  let rackA: LowerUnitMode = 'routing', pageA = 0;
+  let rackB: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_B_KEY) as LowerUnitMode | null; return v && MODES.includes(v) ? v : 'monitoring'; } catch { return 'monitoring'; } })();
+  let pageB = 0;
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
 
   // Settings cog opens a drop-up menu: The Rack's views, then Settings.
@@ -139,10 +164,15 @@ export function initLowerUnitSwitcher(): void {
   const setMode = (mode: LowerUnitMode, page = 0) => {
     currentMode = mode;
     currentPage = page;
+    const quad = quadFits();
+    document.documentElement.classList.toggle('xtm-quad', quad);
+    if (mode !== 'loudness') { rackA = mode; pageA = page; }
+    if (rackA === rackB && pageA === pageB) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
     const buttons = all();
     for (const btn of buttons) {
       const on = btn.dataset.view === mode && pageOf(btn) === page;
       btn.classList.toggle('active', on);
+      btn.classList.toggle('active-b', quad && btn.dataset.view === rackB && pageOf(btn) === pageB);
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
     }
@@ -160,8 +190,15 @@ export function initLowerUnitSwitcher(): void {
     for (const m of MODES) {
       for (const id of STAGES[m].ids) {
         const el = document.getElementById(id);
-        if (el) el.style.display = m === mode ? STAGES[m].display : 'none';
-        if (el && m === mode) showRackPage(el, page);
+        if (!el) continue;
+        // quadrants: loudness always, rack A on the left, rack B on the right
+        const a = quad ? m === rackA : m === mode, b = quad && m === rackB;
+        el.classList.toggle('quad-a', quad && a);
+        el.classList.toggle('quad-b', b);
+        const shown = a || b || (quad && m === 'loudness');
+        el.style.display = shown ? STAGES[m].display : 'none';
+        if (a) showRackPage(el, quad ? pageA : page);
+        else if (b) showRackPage(el, pageB);
       }
     }
 
@@ -185,7 +222,16 @@ export function initLowerUnitSwitcher(): void {
     // Ctrl (⌘) + click: the rack pops out into its own window (user, 2026-12-04: "holding ctrl and clicking … should
     // open the rack into another window … like a pop out"); one window a rack, a second click brings it forward
     if (e.ctrlKey || e.metaKey) { popOut(btn.dataset.view as LowerUnitMode, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
-    setMode(btn.dataset.view as LowerUnitMode, pageOf(btn));
+    // quadrants: Shift + click puts the view in the right-hand rack
+    const v = btn.dataset.view as LowerUnitMode;
+    if (e.shiftKey && document.documentElement.classList.contains('xtm-quad') && v !== 'loudness') {
+      rackB = v; pageB = pageOf(btn);
+      if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }
+      try { localStorage.setItem(QUAD_B_KEY, v); } catch {}
+      setMode(currentMode === v ? rackA : currentMode, currentMode === v ? pageA : currentPage);
+      return;
+    }
+    setMode(v, pageOf(btn));
   });
 
   // A view's racks ran over (or back): a button for each of its tabs after the first, after its own
@@ -240,6 +286,13 @@ export function initLowerUnitSwitcher(): void {
     document.fonts?.ready.then(refit).catch(() => {});
     refit();
   }
+
+  // the quadrants come and go with the window's size
+  let quadRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(quadRaf);
+    quadRaf = requestAnimationFrame(() => { if (quadFits() !== document.documentElement.classList.contains('xtm-quad')) setMode(currentMode, currentPage); });
+  });
 
   (window as any).setLowerUnitMode = (m: LowerUnitMode) => { if (MODES.includes(m)) setMode(m); };
   (window as any).cycleLowerUnitMode = () => setMode(MODES[(MODES.indexOf(currentMode) + 1) % MODES.length]);

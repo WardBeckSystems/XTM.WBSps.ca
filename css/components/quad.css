@@ -1,0 +1,18 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* Quadrants on a big screen (user, 2026-12-04: "half the screen should be meter and loudness then double racks …
+   in extreme conditions where it makes nice geometric logic"): src/app/lower-unit-switcher.ts sets html.xtm-quad
+   when the meters at half width still leave the racks half the window. Top: the meter bridge | loudness;
+   bottom: rack A | rack B (click a tab: A, Shift + click: B). */
+html.xtm-quad .meter-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "vis loud" "pod loud" "a b";
+}
+html.xtm-quad #visualizerStage { grid-area: vis; }
+html.xtm-quad #pod22Wrap { grid-area: pod; }
+html.xtm-quad #dbfsStage { grid-area: loud; min-height: 0; border-top: none; border-left: 1px solid #161c28; }
+html.xtm-quad .meter-stack > .quad-a { grid-area: a; min-height: 0; }
+html.xtm-quad .meter-stack > .quad-b { grid-area: b; min-height: 0; border-left: 1px solid #161c28; }
+/* the right-hand rack's tab */
+html.xtm-quad .footer-view-btn.active-b .footer-view-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
