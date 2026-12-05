@@ -275,11 +275,12 @@
 #reftonesStage .rc-phase-mod .rc-phase-meter { flex: none; height: auto; width: 90%; max-height: 100%; }
 .rc-phase-mod .rc-phase-meter { flex: 1 1 auto; min-height: 0; width: 100%; }
 .rc-phase-mod .rc-phase-meter svg { width: 100%; height: 100%; }
-/* the data tab's PHASE module, after NETWORK AoIP (only the .ca themes show it: css/themes/wbs-ca.css, mccurdy-ca.css): a small
-   VU at the top of the module, like the other modules' meters */
-.wbs-mod.rc-phase-rx { display: none; }
-.rc-phase-rx .wbs-mod-meter { width: 100%; }
-.rc-phase-rx .rc-phase-meter { flex: none; height: auto; }
+/* the data tab's PHASE module, after NETWORK AoIP (only the .ca themes show it: css/themes/wbs-ca.css, mccurdy-ca.css):
+   three modules wide like the Ref Tones one, its meter centred on the face (user, 2026-12-05: "phase meter should be
+   3 modules wide") */
+.wbs-mod.rc-phase-rx { display: none; --rack-units: 3; aspect-ratio: auto; padding-bottom: 0; }
+.rc-phase-rx .wbs-mod-meter { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.rc-phase-rx .rc-phase-meter { flex: none; height: auto; width: 90%; max-height: 100%; }
 .rc-phase-rx .rc-phase-meter svg { display: block; height: auto; }
 /* Timing: the CLOCK module (from the data tab); the module's top names it, so its first legend goes */
 .tm-timing .rc-moved-mod > .wbs-mod-top + .rc-telemetry-box > .rc-telemetry-box-title { display: none; }
