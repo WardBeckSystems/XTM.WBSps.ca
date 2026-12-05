@@ -24,9 +24,12 @@ const TOP = 3;
 /** Scale marks shown beside the bars: every other step, small. */
 const MARKS = new Set(['PK', '+14', '+12', '+10', '+8', '+6', '+4', '+2', '0', '-2', '-4', '-6', '-8', '-10', '-12', '-14', '-16', '-20', '-24', '-28', '-36']);
 const MARK_FONT = 4.2;
-/** Wide bars (the 5.1 strip) stand in a short space: bigger type, fewer numbers, room between them. */
-const WIDE_MARKS = new Set(['PK', '+12', '+6', '0', '-6', '-12', '-20', '-36']);
-const WIDE_FONT = 9, WIDE_SCALE_W = 22;
+/** Wide bars (the 5.1 strip) stand in a short space: bigger type, fewer numbers, room between them, the numbers on both
+ *  sides of the pair (user, 2026-12-05: "the number can be on both sides of the meter and less digits … the 32ME and
+ *  AMS81 is smaller number of elements"): 16 segments, not the POD-22's 41 (the others are not drawn, so never lit). */
+const WIDE_MARKS = new Set(['PK', '+6', '0', '-6', '-12', '-36']);
+const WIDE_SEGS = new Set(['PK', '+12', '+8', '+6', '+4', '+2', '0', '-2', '-4', '-6', '-8', '-10', '-12', '-20', '-28', '-36']);
+const WIDE_FONT = 9, WIDE_SCALE_W = 20, WIDE_PITCH = 8, WIDE_SEG_H = 6;
 
 export class Pod22Micro extends Pod22View {
   /** labels: a stereo pair (two bars, the scale beside them), or one channel: a lone bar, no scale and
@@ -40,19 +43,30 @@ export class Pod22Micro extends Pod22View {
 
   private get mono(): boolean { return this.labels.length === 1; }
   private get wide(): boolean { return this.barW > BAR_W; }
-  get W(): number { return this.mono ? this.barW : 2 * this.barW + BAR_GAP + (this.wide ? WIDE_SCALE_W : SCALE_W); }
-  get H(): number { return TOP + (this.maxP - this.minP + 1) * PITCH + (this.mono ? TOP : this.wide ? 16 : 12); }
+  get W(): number { return this.mono ? this.barW : 2 * this.barW + BAR_GAP + (this.wide ? 2 * WIDE_SCALE_W : SCALE_W); }
+  get H(): number { return TOP + this.segs.length * this.pitch + (this.mono ? TOP : this.wide ? 16 : 12); }
+  private get pitch(): number { return this.wide ? WIDE_PITCH : PITCH; }
+  private get segH(): number { return this.wide ? WIDE_SEG_H : SEG_H; }
+  /** the segments drawn, top (PK) first: all of them, or the wide strip's sixteen */
+  private _segs: number[] | null = null;
+  private get segs(): number[] {
+    if (this._segs) return this._segs;
+    const all: number[] = [];
+    for (let p = this.maxP; p >= this.minP; p--) if (!this.wide || WIDE_SEGS.has(this.SCALE[p - this.minP] ?? '')) all.push(p);
+    return (this._segs = all);
+  }
 
   /** Centre y of segment p: 0 VU high on the bar, PK at the top. */
-  private segY(p: number): number { return TOP + (this.maxP - p) * PITCH + SEG_H / 2; }
+  private segY(p: number): number { return TOP + this.segs.indexOf(p) * this.pitch + this.segH / 2; }
 
   override buildShell(): string {
-    const h = this.H, BAR_W = this.barW;
+    const h = this.H, BAR_W = this.barW, SEG_H = this.segH;
+    const x0 = this.wide ? WIDE_SCALE_W : 0; // the wide strip's left scale
     let s = `<svg class="p22m" viewBox="0 0 ${this.W} ${h}" width="${this.W}" height="${h}" role="img" aria-label="POD-22 ${this.labels.join(' / ')}" style="display:block">
       <rect class="p22-bg" width="${this.W}" height="${h}" fill="#08090b"/>`;
     for (let row = 0; row < this.labels.length; row++) {
-      const x = row * (BAR_W + BAR_GAP);
-      for (let p = this.minP; p <= this.maxP; p++) {
+      const x = x0 + row * (BAR_W + BAR_GAP);
+      for (const p of this.segs) {
         const y = this.segY(p) - SEG_H / 2;
         s += `<rect x="${x}" y="${y}" width="${BAR_W}" height="${SEG_H}" rx="0.6" fill="#06080a"/>
           <rect id="pod_led_${row}_${p}" x="${x + 0.5}" y="${y + 0.5}" width="${BAR_W - 1}" height="${SEG_H - 1}" rx="0.5" fill="#111317" opacity="0.15"><title>${this.labels[row]} ${this.SCALE[p - this.minP] ?? ''}</title></rect>`;
@@ -60,11 +74,13 @@ export class Pod22Micro extends Pod22View {
       if (!this.mono) s += `<text class="p22-legend" x="${x + BAR_W / 2}" y="${h - 3}" text-anchor="middle" font-size="${this.wide ? WIDE_FONT : 5.5}" font-weight="700" fill="#cfd5db" font-family="Helvetica, Arial, sans-serif">${this.labels[row]}</text>`;
     }
     if (this.mono) return s + '</svg>';
-    const sx = 2 * BAR_W + BAR_GAP + (this.wide ? WIDE_SCALE_W : SCALE_W) / 2, marks = this.wide ? WIDE_MARKS : MARKS;
+    const marks = this.wide ? WIDE_MARKS : MARKS;
+    // the scale right of the pair, and in the wide strip left of it too
+    const xs = this.wide ? [WIDE_SCALE_W / 2, x0 + 2 * BAR_W + BAR_GAP + WIDE_SCALE_W / 2] : [2 * BAR_W + BAR_GAP + SCALE_W / 2];
     this.SCALE.forEach((lb, i) => {
-      if (!marks.has(lb)) return;
       const p = this.minP + i;
-      s += `<text class="p22-legend" x="${sx}" y="${this.segY(p)}" dominant-baseline="central" text-anchor="middle" font-size="${this.wide ? WIDE_FONT : MARK_FONT}" font-weight="700" fill="${this.scaleNumColor(p)}" font-family="ui-monospace, monospace">${lb}</text>`;
+      if (!marks.has(lb) || !this.segs.includes(p)) return;
+      for (const sx of xs) s += `<text class="p22-legend" x="${sx}" y="${this.segY(p)}" dominant-baseline="central" text-anchor="middle" font-size="${this.wide ? WIDE_FONT : MARK_FONT}" font-weight="700" fill="${this.scaleNumColor(p)}" font-family="ui-monospace, monospace">${lb}</text>`;
     });
     return s + '</svg>';
   }
