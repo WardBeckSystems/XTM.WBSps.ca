@@ -591,7 +591,7 @@ body.theme-mccurdy-dark .mc-rack-flange {
 /* ═════ from css/components/wbs-modules.css ═════ */
 /* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
    black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
-html:root body.theme-mccurdy-dark #dataStage .routing-console-rack.routing-console-rack {
+html:root body.theme-mccurdy-dark :is(#dataStage, #pipelineStage) .routing-console-rack.routing-console-rack {
   --m460-panel: var(--wbs-plate);
   --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate));
 }

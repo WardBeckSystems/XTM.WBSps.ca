@@ -1264,9 +1264,9 @@
 .rc-flow-ring-chs canvas.rc-flow-eye { width: 220px; height: 220px; }
 
 /* Data tab: no nested frames. The rack and deck add no padding or borders; the eye and pipeline sit edge to edge. */
-#dataStage .routing-console-rack { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
-#dataStage .rc-top-monitoring-deck { padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; gap: 6px; }
-#dataStage .rc-pipeline-graph { padding: 4px; }
+:is(#dataStage, #pipelineStage) .routing-console-rack { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+:is(#dataStage, #pipelineStage) .rc-top-monitoring-deck { padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; gap: 6px; }
+:is(#dataStage, #pipelineStage) .rc-pipeline-graph { padding: 4px; }
 
 /* Generator panel opened from its MXL flow card (MXL transmitters tab) */
 @keyframes gen-flash {
@@ -1479,11 +1479,11 @@ html body #routingStage .wr-rack .wr-grid .wr-strip.selected {
 /* Phone width: the four modules keep a readable scale and swipe sideways inside the console
    (16px gutter like the cards above); the page itself never scrolls horizontally. */
 @media (max-width: 600px) {
-  #dataStage .rc-pipeline-graph { margin: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  :is(#dataStage, #pipelineStage) .rc-pipeline-graph { margin: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   .rc-pipeline-graph .pg-svg { min-width: 900px; }
 }
 
 /* The pipeline lanes keep their tops and bottoms in view: a lane with too many cards grows sideways
    (pipeline-graph.ts wraps it into more columns) and the graph scrolls left-right, not up-down */
-#dataStage .rc-pipeline-graph:has(.pg-svg) { overflow-x: auto; overscroll-behavior-x: contain; }
-#dataStage .rc-pipeline-graph .pg-svg[style*="width"] { max-width: none; }
+:is(#dataStage, #pipelineStage) .rc-pipeline-graph:has(.pg-svg) { overflow-x: auto; overscroll-behavior-x: contain; }
+:is(#dataStage, #pipelineStage) .rc-pipeline-graph .pg-svg[style*="width"] { max-width: none; }

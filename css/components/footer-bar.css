@@ -240,7 +240,7 @@
 .drawer-toggle-left.views-wrap { flex: 1 1 auto; min-width: 0; }
 .footer-view-menu.inline.wrap { flex-wrap: wrap; row-gap: 2px; flex: 1 1 auto; min-width: 0; }
 
-/* The three drop-ups (src/app/lower-unit-switcher.ts GROUPS): INPUTS · OUTPUTS · ANALYZERS. On the bar, each key opens
+/* The four drop-ups (src/app/lower-unit-switcher.ts GROUPS): INPUTS · PROCESSORS · ANALYZERS · OUTPUTS. On the bar, each key opens
    its list above it; in the cog's drop-up (no room on the bar) the lists stand open under their names. */
 .fv-group { position: relative; display: flex; flex-direction: column; align-items: stretch; }
 .fv-group-now:not(:empty)::before { content: '·'; margin: 0 5px 0 1px; opacity: 0.6; }

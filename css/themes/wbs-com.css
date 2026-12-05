@@ -128,7 +128,7 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark 
 }
 /* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
    black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
-html:root body.theme-wbs-dark #dataStage .routing-console-rack.routing-console-rack {
+html:root body.theme-wbs-dark :is(#dataStage, #pipelineStage) .routing-console-rack.routing-console-rack {
   --m460-panel: var(--wbs-plate);
   --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate));
 }

@@ -46,7 +46,7 @@
   background: #090a0c;
   color: var(--m460-ink-2);
 }
-html body #dataStage { background: #090a0c; }
+html body :is(#dataStage, #pipelineStage) { background: #090a0c; }
 html body .routing-console-rack .rc-top-monitoring-deck { background: #090a0c; border-color: #1d2024; }
 
 /* ---- INPUT 1-4 / eye column: one module face with trim rails and thumb screws ---- */

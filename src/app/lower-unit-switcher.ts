@@ -4,7 +4,8 @@
  * loudness · data · routing · generators · transmitters · timing (then Settings).
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
  * - monitoring: the M475As (Cue/HP, one per hardware output), the IFBs (COMS) and the Bluetooth modules (Monitor.WBSps.ca)
- * - data:       Scanalyzer Audio Eye & pipeline graph
+ * - data:       Scanalyzer Audio Eye
+ * - pipeline:   MXL, the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name MXL)
  * - filters:    the FILTERS rack: M464, M404, M462, M462A, M462B on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
@@ -40,12 +41,13 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'p160' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   monitoring: { ids: ['monitorStage'], display: 'block' },
   data: { ids: ['dataStage'], display: 'block' },
+  pipeline: { ids: ['pipelineStage'], display: 'block' },
   filters: { ids: ['filtersStage'], display: 'block' },
   compressor: { ids: ['compressorStage'], display: 'block' },
   p160: { ids: ['p160Stage'], display: 'block' },
@@ -69,14 +71,17 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
 /**
- * The footer's three drop-ups (user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's four drop-ups, INPUTS · PROCESSORS · ANALYZERS · OUTPUTS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
-  ['INPUTS', ['receivers', 'discovery', 'reftones', 'generators', 'arpeggio', 'filters', 'compressor', 'coms']],
+  ['INPUTS', ['receivers', 'discovery', 'reftones', 'generators', 'arpeggio', 'coms']],
+  // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
+  // analyuzers..." / "processors" / "outputs")
+  ['PROCESSORS', ['filters', 'compressor']],
+  ['ANALYZERS', ['loudness', 'data', 'pipeline', 'scanalyzers', 'sprockets', 'timing', 'logging']],
   ['OUTPUTS', ['routing', 'p160', 'distribution', 'mxl', 'monitoring']],
-  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'sprockets', 'timing', 'logging']],
 ];
 
 function groupMenu(menu: HTMLElement): HTMLElement[] {
