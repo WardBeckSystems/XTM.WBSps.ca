@@ -73,10 +73,23 @@
 /* the bottom screw down where the receivers are (user, 2026-12-05: "the screws should be where the input and
    outputs are"): the hat 20 px taller for it, the module 20 px shorter and its 20 px screw margin gone, so the
    panel keeps its room and the slot its height */
-.ir-slot { display: flex; flex-direction: column; --ir-hat: 96px; }
+/* … then the receiver hidden in that screw (user, 2026-12-05: "this should all be hidden in the screw"): the hat is
+   only the screw, the module's own 20 px back, so module and screw make one 3U module again; a click on the screw
+   opens the receiver over the module's foot (src/modules/insert-rack.ts rxOpen) */
+.ir-slot { position: relative; display: flex; flex-direction: column; --ir-hat: 20px; }
 .ir-slot > .wbs-mod { --wbs-screw-b: none; padding-bottom: 6px; }
-.ir-slot > .ir-rx { order: 2; flex: none; height: var(--ir-hat); padding: 4px 4px 22px; box-sizing: border-box; overflow: hidden;
-  background: var(--wbs-screw) center bottom 6px / 12px 12px no-repeat; }
+.ir-slot > .ir-rx-screw {
+  order: 2; flex: none; align-self: center; width: 16px; height: 16px; margin: 2px 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--wbs-screw) center / 12px 12px no-repeat; transition: box-shadow 0.15s ease;
+}
+.ir-slot > .ir-rx-screw:hover, .ir-slot > .ir-rx-screw:focus-visible { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c); outline: none; }
+.ir-slot > .ir-rx-screw.ir-rx-err { box-shadow: 0 0 0 2px #ef4444, 0 0 6px #ef4444; }
+.ir-slot.ir-rx-open > .ir-rx-screw { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c), 0 0 8px var(--wbs-legend, #ea580c); }
+.ir-slot > .ir-rx {
+  display: none; position: absolute; z-index: 6; left: 4px; right: 4px; bottom: calc(var(--ir-hat) + 2px); padding: 4px; box-sizing: border-box;
+  background: #15171a; border: 1px solid #000; border-radius: 3px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+}
+.ir-slot.ir-rx-open > .ir-rx { display: flex; }
 .routing-unit .wbs-bay > .ir-slot.ir-slot {
   flex: none !important; zoom: var(--rack-z, 1); width: 175px; min-width: 175px; height: calc(var(--ir-hat) + 554.2px) !important; box-sizing: border-box;
 }

@@ -299,6 +299,13 @@ const chName = (c: number, n: number) => LAYOUTS[n]?.[c] ?? `${c + 1}`;
 const barH = (db: number) => `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100)).toFixed(0)}%`;
 
 /** One module's face. */
+/**
+ * The RECEIVER hidden in the screw under its module (user, 2026-12-05: "this should all be hidden in the screw"):
+ * the slot below a module is only its screw; a click on it opens the receiver (flow, what it transmits, the
+ * monitor) over the module's foot, another closes it. Which are open survives the rack being drawn again.
+ */
+const rxOpen = new Set<string>();
+
 function faceHtml(f: InsertFace): string {
   const m = racks.live(f.id);
   const s = racks.settingsOf(f.id); // receiving nothing: the panel's own defaults
@@ -320,6 +327,8 @@ function faceHtml(f: InsertFace): string {
   const keyPick = keyed
     ? `<select class="ir-rx-pick ir-key-pick" data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: what opens the gate`)}" title="KEY: what opens the gate"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
     : '';
+  const said = m?.error || (m ? `${m.source_label || m.source || 'receiving'}${m.out_label ? ` → ${m.out_label}` : ''}` : racks.online ? 'receiving nothing' : 'needs the Ward-Beck Audio Tap');
+  const screw = `<button type="button" class="ir-rx-screw${m ? ' ir-rx-live' : ''}${m?.error ? ' ir-rx-err' : ''}" data-ir-rx-screw="${f.id}" aria-expanded="${rxOpen.has(f.id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${f.id} receiver: ${said}`)}"></button>`;
   const receiver = `<div class="wbs-mod-grp ir-rx${keyed ? ' ir-rx-keyed' : ''}" data-title="RECEIVER">
       <select class="ir-rx-pick" data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>${keyPick}
       <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}${racks.online ? '' : ' ir-tx-note'}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : racks.online ? '' : 'The Ward-Beck Audio Tap runs the racks: start it to put this module on a router input'))}">${esc(m?.error || m?.out_label || (racks.online ? '' : 'needs the Ward-Beck Audio Tap'))}</div>
@@ -339,7 +348,7 @@ function faceHtml(f: InsertFace): string {
   const inKey = f.inKey
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
     : '';
-  return `<div class="ir-slot" data-rack-units="1">${receiver}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
+  return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="1">${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}
@@ -471,6 +480,15 @@ export class InsertRack {
   }
 
   private click(e: Event): void {
+    const screw = (e.target as HTMLElement).closest<HTMLElement>('[data-ir-rx-screw]');
+    if (screw) {
+      const id = screw.dataset.irRxScrew!;
+      const open = !rxOpen.delete(id);
+      if (open) rxOpen.add(id);
+      screw.closest('.ir-slot')?.classList.toggle('ir-rx-open', open);
+      screw.setAttribute('aria-expanded', String(open));
+      return;
+    }
     if ((e.target as HTMLElement).closest('[data-deep-close]')) return this.openDeep(null);
     const flag = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-deep-key]');
     const fv = flag && deepValue(flag);

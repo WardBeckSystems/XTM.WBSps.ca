@@ -14,8 +14,8 @@ const RATIO = 1.6 / 5.25;
 export const REF_W = 175;
 export const REF_H = REF_W / RATIO; // 574.2 px: one module's drawn height at zoom 1
 const MOD = '.wbs-mod, .dv-m498';
-/** What an insert rack's slot adds under a module's height, px at zoom 1: its RECEIVER (css/components/insert-rack.css --ir-hat, 96) less the 20 px its module gave up for the screw. */
-const HAT = 76;
+/** What an insert rack's slot adds under a module's height, px at zoom 1: its screw (css/components/insert-rack.css --ir-hat, 20; the RECEIVER hides in it) less the 20 px its module gave up for it. */
+const HAT = 0;
 const BAYS = '.wr-grid-card, .wbs-bay, .rc-top-monitoring-deck';
 
 /** How many modules wide a piece is: --rack-units (CSS) or data-rack-units, else one. */
