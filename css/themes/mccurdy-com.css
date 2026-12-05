@@ -755,7 +755,9 @@ body.theme-mccurdy {
   --wbs-strip-edge: #b5b1a6;
   --wbs-strip-rule: #ddd6c4;
 }
-body.theme-mccurdy :is(.wbs-mod, .wbs-spacer) { --wbs-trim: linear-gradient(90deg, #000, #000); }
+/* the MACtac faces edged in aluminium extrusion, not black (user, 2026-12-05: "the mac tac should have the aluminium
+   extrusion"): a ridged, brushed edge each side */
+body.theme-mccurdy :is(.wbs-mod, .wbs-spacer) { --wbs-trim: linear-gradient(90deg, #6f757b 0%, #e8ebee 22%, #b4bac0 45%, #f6f7f8 62%, #9aa0a6 82%, #5d6369 100%); }
 
 /* ═════ from css/components/input-picker.css ═════ */
 body.theme-mccurdy .xtm-input-picker {
