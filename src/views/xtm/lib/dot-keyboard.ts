@@ -18,7 +18,9 @@ import { renderDotMatrix } from './dot-matrix';
 import { DM_RED, DM_RED_OFF } from './dot-name';
 import { FONT_5X7 } from './font-5x7';
 
-const ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL-', 'ZXCVBNM/.+'];
+const ROWS = ['QWERTYUIOP', 'ASDFGHJKL-', 'ZXCVBNM/.+'];
+/** the numbers on a keypad beside the letters (user, 2026-12-05: "the keypad should be numbers with the qwerty keyboard") */
+const NUM_ROWS = ['123', '456', '789', ' 0 '];
 /** the keypad: key → its letters (1: the marks, 0: space) */
 const PAD: Record<string, string> = { '1': '.-/+', '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ', '0': ' ' };
 /** #☺: the marks, then the pictographs */
@@ -71,8 +73,9 @@ export function openDotKeyboard(o: DotKeyboard): void {
 
   const k = document.createElement('div');
   k.className = 'dm-kbd-back';
-  const qwerty = () => `${(sym ? SYM_ROWS : ROWS).map((r) => `<div class="dm-kbd-row">${[...r].map((c) => `<button type="button" class="dm-kbd-key${sym && /[^\x20-\x7e]/.test(c) ? ' dm-kbd-pic' : ''}" data-k="${attr(c)}">${attr(c)}</button>`).join('')}</div>`).join('')}
-    <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button></div>`;
+  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(sym ? SYM_ROWS : ROWS).map((r) => `<div class="dm-kbd-row">${[...r].map((c) => `<button type="button" class="dm-kbd-key${sym && /[^\x20-\x7e]/.test(c) ? ' dm-kbd-pic' : ''}" data-k="${attr(c)}">${attr(c)}</button>`).join('')}</div>`).join('')}
+    <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button></div></div>
+    <div class="dm-kbd-num" role="group" aria-label="Numbers">${NUM_ROWS.join('').split('').map((c) => (c === ' ' ? '<i></i>' : `<button type="button" class="dm-kbd-key" data-k="${c}">${c}</button>`)).join('')}</div></div>`;
   const pad = () => `<div class="dm-kbd-pad">${PAD_ROWS.map((r) => [...r].map((c) => {
     const sub = c === '*' ? 'NEXT' : c === '#' ? (nums ? 'ABC' : '123') : c === '0' ? '␣' : PAD[c];
     return `<button type="button" class="dm-kbd-key dm-kbd-pkey" data-k="T${c}">${c === '*' ? '✱' : c}<small>${sub}</small></button>`;

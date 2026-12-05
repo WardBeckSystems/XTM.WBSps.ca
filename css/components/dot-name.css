@@ -61,6 +61,10 @@ select.dm-hidden-select { display: none !important; }
 .dm-kbd-scr { height: 34px; padding: 5px 8px; border-radius: 2px; background: #0a0606; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55); margin-bottom: 4px; }
 .dm-kbd-scr svg { display: block; width: 100%; height: 100%; }
 .dm-kbd-row { display: flex; gap: 5px; justify-content: center; }
+/* the letters, and the numbers on a keypad beside them, its 0 on the CLEAR / SPACE row */
+.dm-kbd-main { display: flex; gap: 14px; align-items: flex-start; }
+.dm-kbd-letters { display: flex; flex-direction: column; gap: 6px; }
+.dm-kbd-num { display: grid; grid-template-columns: repeat(3, 36px); grid-auto-rows: 36px; gap: 6px 5px; }
 .dm-kbd-key {
   width: 36px; height: 36px; padding: 0; box-sizing: border-box; cursor: pointer;
   font: 800 0.8rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #111;
