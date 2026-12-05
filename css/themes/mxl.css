@@ -661,4 +661,4 @@ body.theme-mxl .sz-mod {
 body.theme-mxl .xtm-monitor-knob { transform: translate(1922px, 200px) scale(1); }
 body.theme-mxl .xtm-monitor-knob.xtm-hp-knob { transform: translate(1922px, 340px) scale(1); }
 /* Dual Meter mode keeps its own moves: the MXL pull-in steps aside */
-.xtm-expanded-meters .xtm-mxl-shift { transform: none; }
+body.theme-mxl .xtm-expanded-meters .xtm-mxl-shift { transform: none; }
