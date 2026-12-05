@@ -1228,3 +1228,10 @@ body.theme-wbs-ca .tm-timing {
 }
 /* the PHASE module after the data tab's NETWORK AoIP (this face has no phase meter of its own) */
 body.theme-wbs-ca .wbs-mod.rc-phase-rx { display: flex; }
+
+/* SCANALYZERS (Scanalyzers.WBSps.ca): the history windows wear Ward-Beck.ca's amber lamp from below the rim, black ink */
+body.theme-wbs-ca .sz-mod {
+  --sz-face-hi: #ffeaa0; --sz-face-mid: #f5ad2b; --sz-face-lo: #cc7408; --sz-face-y: 65%; --sz-bezel: #2a2926;
+  --sz-ink: rgba(20, 16, 8, 0.88); --sz-ink2: rgba(153, 27, 27, 0.9); --sz-label: #141008;
+  --sz-red: #b91c1c; --sz-ok: #15803d; --sz-grid: rgba(20, 16, 8, 0.3);
+}

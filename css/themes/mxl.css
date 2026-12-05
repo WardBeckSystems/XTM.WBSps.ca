@@ -647,3 +647,10 @@ body.theme-mxl #xvfd_group circle[fill="#c8f53c"] { fill: #d8b4fe; }
 body.theme-mxl #xvfd_group circle[fill="rgba(150,200,60,.06)"] { fill: rgba(192, 132, 252, 0.07); }
 body.theme-mxl .wbs-frame-green:is(rect, path) { stroke: #a855f7; }
 body.theme-mxl text.wbs-frame-green { fill: #a855f7; }
+
+/* SCANALYZERS (Scanalyzers.WBSps.ca): the history windows wear the MXL square meters' blue face, white lettering, the PPM's yellow */
+body.theme-mxl .sz-mod {
+  --sz-face-hi: #2654b4; --sz-face-mid: #1b3f95; --sz-face-lo: #142f72; --sz-face-y: 45%; --sz-bezel: #05070d;
+  --sz-ink: #ffffff; --sz-ink2: #ffd84a; --sz-label: #ffffff;
+  --sz-red: #ff4d4d; --sz-ok: #4ade80; --sz-grid: rgba(255, 255, 255, 0.22);
+}

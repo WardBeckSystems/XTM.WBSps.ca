@@ -811,3 +811,10 @@ body.theme-mccurdy-dark .wbs-mod.rc-phase-rx { display: flex; }
 /* Module face lettering (user, 2026-12-03): nothing top left on a McCurdy module */
 body.theme-mccurdy-dark { --mod-brand: ''; }
 body.theme-mccurdy-dark .pg-svg .pg-brand-wbs { display: none; }
+
+/* SCANALYZERS (Scanalyzers.WBSps.ca): the history windows wear McCurdy's cream face in the studio-blue frame, navy ink, burgundy */
+body.theme-mccurdy-dark .sz-mod {
+  --sz-face-hi: #f3e4b3; --sz-face-mid: #eedba1; --sz-face-lo: #d5bd7b; --sz-face-y: 40%; --sz-bezel: #0f1c29;
+  --sz-ink: rgba(30, 58, 95, 0.9); --sz-ink2: rgba(185, 28, 28, 0.85); --sz-label: #1e3a5f;
+  --sz-red: #b91c1c; --sz-ok: #15803d; --sz-grid: rgba(30, 58, 95, 0.3);
+}

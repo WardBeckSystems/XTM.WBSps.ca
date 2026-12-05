@@ -802,3 +802,10 @@ body.theme-mccurdy .tm-timing {
 /* Module face lettering (user, 2026-12-03): nothing top left on a McCurdy module */
 :is(body.theme-mccurdy, body.theme-mccurdy-light) { --mod-brand: ''; }
 :is(body.theme-mccurdy, body.theme-mccurdy-light) .pg-svg .pg-brand-wbs { display: none; }
+
+/* SCANALYZERS (Scanalyzers.WBSps.ca): the history windows wear McCurdy's cream paper face, navy ink, burgundy */
+body.theme-mccurdy .sz-mod {
+  --sz-face-hi: #f3e4b3; --sz-face-mid: #eedba1; --sz-face-lo: #d5bd7b; --sz-face-y: 40%; --sz-bezel: #2d2924;
+  --sz-ink: rgba(30, 58, 95, 0.9); --sz-ink2: rgba(185, 28, 28, 0.85); --sz-label: #1e3a5f;
+  --sz-red: #b91c1c; --sz-ok: #15803d; --sz-grid: rgba(30, 58, 95, 0.3);
+}
