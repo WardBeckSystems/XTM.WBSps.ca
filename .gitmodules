@@ -22,3 +22,6 @@
 [submodule "Sprockets.WBSps.ca"]
 	path = Sprockets.WBSps.ca
 	url = https://github.com/WardBeckSystems/Sprockets.WBSps.ca.git
+[submodule "Scanalyzers.WBSps.ca"]
+	path = Scanalyzers.WBSps.ca
+	url = https://github.com/WardBeckSystems/Scanalyzers.WBSps.ca.git

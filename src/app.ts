@@ -55,6 +55,7 @@ import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
 import { ComsView } from '../COMS.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
+import { ScanalyzersView } from '../Scanalyzers.WBSps.ca/web';
 import { registerXtmFaceApi } from './app/xtm-face-api';
 import { inserts } from './audio/engine/inserts';
 import { initMetersPreview } from './app/meters-preview';
@@ -199,6 +200,8 @@ export async function initApp(): Promise<void> {
   if (comsStageEl) new ComsView(comsStageEl).build();
   const sprocketsStageEl = document.getElementById('sprocketsStage');
   if (sprocketsStageEl) new SprocketsView(sprocketsStageEl).build();
+  const scanalyzersStageEl = document.getElementById('scanalyzersStage');
+  if (scanalyzersStageEl) new ScanalyzersView(scanalyzersStageEl).build();
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
   const monitorStageEl = document.getElementById('monitorStage');
   if (monitorStageEl) {

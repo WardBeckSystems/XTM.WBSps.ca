@@ -128,6 +128,10 @@ export class XtmAudioEngine {
   onStatusChange: ((status: any) => void) | null = null;
   /** Live MXL flow feeding the meters (set by connectMxlFlow). */
   mxlFeed: MxlFlowFeed | null = null;
+  /** the MXL flow's sample rate (X-Sample-Rate) while one feeds the meters */
+  mxlRate = 48000;
+  /** listeners to every metered block (L, R, sample rate) */
+  readonly blockTaps = new Set<(l: Float32Array, r: Float32Array, rate: number) => void>();
   /** What the shared browser tab / window / screen is (set by connectSystemAudio). */
   tabInfo: import('../../WebRouter/src').BrowserTabInfo | null = null;
   onDevicesChange: ((devices: MediaDeviceInfo[], activeId?: string | null) => void) | null = null;
@@ -231,6 +235,11 @@ export class XtmAudioEngine {
 
   /** Real-time audio integration & ITU-R BS.1770 / IEC 60268 ballistics engine */
   processAudioBlockBuffers(inputL: Float32Array, inputR: Float32Array): void {
+    // whoever listens to what is metered (the SCANALYZERS rack): same samples, before the ballistics
+    if (this.blockTaps.size) {
+      const rate = this.mxlFeed ? this.mxlRate : (this.ctx?.sampleRate ?? 48000);
+      this.blockTaps.forEach((fn) => fn(inputL, inputR, rate));
+    }
     // WebAssembly SIMD/C-speed acceleration path, JS fallback otherwise
     if (processWasmBlock(this, inputL, inputR)) return;
     processJsBlock(this, inputL, inputR);

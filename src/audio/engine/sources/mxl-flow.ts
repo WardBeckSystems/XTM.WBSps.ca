@@ -55,6 +55,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       const next = Number(res.headers.get('X-Cursor'));
       const nch = Math.max(1, Number(res.headers.get('X-Channels')) || 2);
       rate = Number(res.headers.get('X-Sample-Rate')) || rate;
+      engine.mxlRate = rate;
       const frames = Number(res.headers.get('X-Frames')) || 0;
       if (Number.isFinite(next)) cursor = next;
       if (frames > 0) {
