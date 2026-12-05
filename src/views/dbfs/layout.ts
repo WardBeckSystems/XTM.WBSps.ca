@@ -39,10 +39,11 @@ export function computeLayout(v: DbfsView): ScopeLayout {
   // The scale is numbers only, as tall as a 4 dB step allows (10 … 30 px), and the left margin as wide as they need
   // (user, 2026-12-05: "the scale and the text of the scale should become numbers and the legend key should grow
   // with it as needed"): "-24" is three characters of a monospace about 0.62 em wide.
-  const scaleFont = Math.round(Math.max(10 * dpr, Math.min(30 * dpr, (H - padT - padB) / 16.5 * 0.7)));
+  // half the size it was (user, 2026-12-05: "half the size of these")
+  const scaleFont = Math.round(Math.max(7 * dpr, Math.min(15 * dpr, (H - padT - padB) / 16.5 * 0.35)));
   // the industry hints back under their numbers, in brackets (user, 2026-12-05: "i miss the industry hints here. put
   // them below in brackets"): smaller, and the margin as wide as the longest of them too
-  const hintFont = Math.round(Math.max(8 * dpr, scaleFont * 0.36));
+  const hintFont = Math.round(Math.max(6 * dpr, scaleFont * 0.5));
   const padL = Math.round(Math.max(scaleFont * 0.62 * 3, hintFont * 0.62 * LONGEST_HINT) + 22 * dpr);
   const plotW = Math.max(10, W - padL - padR);
   const plotH = Math.max(10, H - padT - padB);
