@@ -142,7 +142,8 @@
       <div class="meter-unit routing-unit" id="distributionStage" style="display: none;"></div>
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
       <div class="meter-unit routing-unit" id="sprocketsStage" style="display: none;"></div>
-        <div class="meter-unit routing-unit" id="scanalyzersStage" style="display: none;"></div>
+        <!-- SCANALYZERS' two racks are MUSIC (chords, notes, rhythm, guitar) and SPECTRUM (spectrum, waterfall, assay) (user, 2026-12-05) -->
+        <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
       <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
@@ -193,7 +194,7 @@
           </button>
           <button type="button" class="footer-view-btn" id="btnViewPipeline" data-view="pipeline" role="menuitemradio" aria-checked="false" title="MXL (signal flow: ALSA hardware, the PipeWire graph, MXL shared memory, network AoIP)">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">MXL</span>
+            <span class="footer-view-name">DMF</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
             <span class="footer-view-led"></span>
@@ -221,7 +222,7 @@
           </button>
           <button type="button" class="footer-view-btn" id="btnViewScanalyzers" data-view="scanalyzers" role="menuitemradio" aria-checked="false" title="SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">SCANALYZERS</span>
+            <span class="footer-view-name">MUSIC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Web Router (inputs × outputs grid)">
             <span class="footer-view-led"></span>

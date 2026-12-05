@@ -35,7 +35,7 @@ import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
-import { isShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
+import { isShown, onShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
 
 /** Ring audio fades out with age and is gone this many seconds after the write head passed. */
 const FADE_S = 8;
@@ -129,6 +129,9 @@ export class DataStreamView {
   private cacheNeedles(): void {
     if (!this.container) return;
     this.eyeCanvas = this.container.querySelector('#rcEyeCanvas') as HTMLCanvasElement | null;
+    // the eye hears the metered blocks while it is on screen (as the VISUALIZERS do), no tap off it
+    const audio = (this.ctx as any)?.audio;
+    if (this.eyeCanvas && audio?.blockTaps) onShown(this.eyeCanvas, (on) => { if (on) audio.blockTaps.add(this.meterRing.push); else audio.blockTaps.delete(this.meterRing.push); });
   }
 
   /**

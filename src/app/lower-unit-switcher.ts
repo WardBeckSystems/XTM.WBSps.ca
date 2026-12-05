@@ -5,7 +5,7 @@
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
  * - monitoring: the M475As (Cue/HP, one per hardware output), the IFBs (COMS) and the Bluetooth modules (Monitor.WBSps.ca)
  * - data:       Scanalyzer Audio Eye
- * - pipeline:   MXL, the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name MXL)
+ * - pipeline:   DMF (INPUTS), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
  * - filters:    the FILTERS rack: M464, M404, M462, M462A, M462B on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
@@ -71,21 +71,26 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
 /**
- * The footer's drop-ups, INPUTS · PROCESSORS · ANALYZERS · SCIENCE · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · TONES · PROCESSORS · ANALYZERS · SCIENCE · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
-  ['INPUTS', ['receivers', 'discovery', 'reftones', 'generators', 'arpeggio']],
+  // the signal flow (ALSA → PipeWire → MXL shared memory → AoIP) is an input view, called DMF (user, 2026-12-05: "this
+  // MXL should be under inputs … rack is called DMF")
+  ['INPUTS', ['receivers', 'discovery', 'pipeline']],
+  // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
+  ['TONES', ['reftones', 'generators', 'arpeggio']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
   // loudness, then the Sprockets recorder (user, 2026-12-05); the data, timing and logging are the SCIENCE ("Timing
   // and Logging should be SCIENCE drop up tab", "DATA should be in the Science tab"), the Scanalyzers beside the data
   // ("song glide should be a data tool")
-  ['ANALYZERS', ['loudness', 'sprockets', 'pipeline']],
+  ['ANALYZERS', ['loudness', 'sprockets']],
   ['SCIENCE', ['data', 'scanalyzers', 'timing', 'logging']],
-  ['OUTPUTS', ['routing', 'p160', 'distribution', 'mxl', 'monitoring']],
+  // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing")
+  ['OUTPUTS', ['monitoring', 'routing', 'p160', 'distribution', 'mxl']],
   // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
   ['INTERCOM', ['coms']],
 ];

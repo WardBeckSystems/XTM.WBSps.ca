@@ -229,18 +229,22 @@ export function initRackRatio(): void {
     timers.set(s, window.setTimeout(() => { timers.delete(s); fit(s); }, 120));
   };
   refit = later;
-  // a stage that has just been shown (it was not fitted) is fitted at once, before the paint; a window being
-  // resized is fitted when it settles
+  // a stage whose size changed is fitted at once, before the paint (user, 2026-12-05: "the filter always opens with
+  // more models than displayed … then fits": the meters above drew after the rack was shown, the rack came out
+  // shorter, and 120 ms of the old, bigger modules showed before the refit)
   const ro = new ResizeObserver((es) => es.forEach((e) => {
     const s = e.target as HTMLElement;
-    if (!s.classList.contains('rack-fitted')) fit(s); else later(s);
+    const t = timers.get(s);
+    if (t !== undefined) { clearTimeout(t); timers.delete(s); }
+    fit(s);
   }));
   stages.forEach((s) => {
     ro.observe(s);
     // modules mount late and tabs re-render: fit again when the stage's modules change
     // (the blank panels this file puts in do not count)
     const real = (n: Node) => n instanceof Element && !n.classList.contains('rack-blank');
-    new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(real))) later(s); })
+    // at once (a microtask, before the paint): a rebuilt rack never shows its next tab's modules for a moment
+    new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(real))) fit(s); })
       .observe(s, { childList: true, subtree: true });
     fit(s);
   });

@@ -16,8 +16,37 @@ export class MeterRing {
   private ctx: AudioContext | null = null;
   private flow: any = null;
 
+  /** The blocks the meters measure (XtmAudioEngine.blockTaps), written in as they come (user, 2026-12-05: "why doesnt
+   *  the eye display it … but the sphere does": the sample tap needs a running AudioContext, the blocks do not) */
+  private pos = 0;
+  private rate = 0;
+  private pushedAt = 0;
+  readonly push = (l: Float32Array, r: Float32Array, rate: number): void => {
+    if (rate !== this.rate) { this.rate = rate; this.pos = 0; this.clear(); }
+    const len = RING_S * rate, perBin = len / BINS;
+    for (let i = 0; i < l.length; i++) {
+      const p = this.pos % len, b = Math.floor(p / perBin);
+      if (p % perBin < 1) { this.max[0][b] = this.max[1][b] = this.min[0][b] = this.min[1][b] = 0; }
+      const lv = l[i], rv = r[i];
+      if (lv > this.max[0][b]) this.max[0][b] = lv; else if (lv < this.min[0][b]) this.min[0][b] = lv;
+      if (rv > this.max[1][b]) this.max[1][b] = rv; else if (rv < this.min[1][b]) this.min[1][b] = rv;
+      this.pos++;
+    }
+    this.pushedAt = performance.now();
+  };
+
   /** Fold the samples written since the last call into the ring; null when no audio graph runs. */
   update(engine: any, label: string): any | null {
+    // the metered blocks, while they come
+    if (this.pushedAt && performance.now() - this.pushedAt < 1000) {
+      const len = RING_S * this.rate, head = this.pos % len;
+      this.ctx = null;
+      return (this.flow = {
+        flow_id: 'xtm-vu-meter', kind: 'meter', label, sample_rate: this.rate, channel_count: 2, buffer_length: len,
+        write_head: head, meter_head: head, packet_frames: 128,
+        channels: [0, 1].map((c) => ({ max: this.max[c], min: this.min[c] })),
+      });
+    }
     const tap = readSampleTap(engine);
     const ctx: AudioContext | null = engine?.ctx || null;
     if (!tap || !ctx || ctx.state !== 'running') return this.flow && this.ctx === ctx ? this.flow : null;
