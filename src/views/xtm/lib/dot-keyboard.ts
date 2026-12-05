@@ -10,6 +10,8 @@
  * (and back; remembered). Each press narrows the panel names (the caller's, then the usual broadcast ones) to those
  * its keys spell; they show under the screen, a click takes one. ✱ steps to the next name (with none, turns the
  * last letter over its key's letters), # letters / numbers, 0 a space.
+ * #☺ (user, 2026-12-04: "a few special characters … an extension that has emojis"): the letter rows swap for the
+ * marks and the pictographs the screen can draw (♥ ★ ♪ ☺ ✓ ✕ → ← ↑ ↓ ● ☎ ⚠, dot glyphs in font-5x7.ts).
  * The look is css/components/dot-name.css (.dm-kbd).
  */
 import { renderDotMatrix } from './dot-matrix';
@@ -19,6 +21,9 @@ import { FONT_5X7 } from './font-5x7';
 const ROWS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL-', 'ZXCVBNM/.+'];
 /** the keypad: key → its letters (1: the marks, 0: space) */
 const PAD: Record<string, string> = { '1': '.-/+', '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ', '0': ' ' };
+/** #☺: the marks, then the pictographs */
+const SYM_ROWS = ["!?#&()'*=_", '<>@,;:%-/+', '♥★♪☺✓✕●☎⚠', '→←↑↓.'];
+const attr = (c: string) => c.replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]!));
 const PAD_ROWS = ['123', '456', '789', '*0#'];
 /** names a panel is usually given, after the caller's own */
 const USUAL = ['PRODUCER', 'DIRECTOR', 'TD', 'AUDIO', 'A1', 'A2', 'FLOOR', 'STAGE', 'LIGHTS', 'GFX', 'VIDEO', 'REPLAY', 'HOST', 'TALENT',
@@ -28,6 +33,7 @@ const keyOf = (c: string) => (/[0-9]/.test(c) ? c : Object.keys(PAD).find((k) =>
 const spell = (s: string) => [...s].map(keyOf).join('');
 const T9_KEY = 'xtm.kbd.t9';
 let open: HTMLDivElement | null = null;
+let typing: ((e: KeyboardEvent) => void) | null = null;
 
 export interface DotKeyboard {
   /** what is being named, over the screen (e.g. "LINE 1") */
@@ -44,7 +50,12 @@ export interface DotKeyboard {
 
 const fits = (c: string) => !!FONT_5X7[c.toUpperCase()];
 
-export function closeDotKeyboard(): void { open?.remove(); open = null; }
+export function closeDotKeyboard(): void {
+  open?.remove();
+  open = null;
+  if (typing) document.removeEventListener('keydown', typing, true);
+  typing = null;
+}
 
 export function openDotKeyboard(o: DotKeyboard): void {
   closeDotKeyboard();
@@ -52,6 +63,7 @@ export function openDotKeyboard(o: DotKeyboard): void {
   let v = clean(o.value);
   let t9 = (() => { try { return localStorage.getItem(T9_KEY) === '1'; } catch { return false; } })();
   let nums = false; // T9's #: the keys type their numbers
+  let sym = false; // #☺: the marks and pictographs for the letter rows
   let typed = spell(v); // the T9 keys behind the name
   let ci = 0; // which matching name
   const dict = [...new Set([...(o.words ?? []), ...USUAL].map(clean).filter(Boolean))];
@@ -59,7 +71,7 @@ export function openDotKeyboard(o: DotKeyboard): void {
 
   const k = document.createElement('div');
   k.className = 'dm-kbd-back';
-  const qwerty = () => `${ROWS.map((r) => `<div class="dm-kbd-row">${[...r].map((c) => `<button type="button" class="dm-kbd-key" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}
+  const qwerty = () => `${(sym ? SYM_ROWS : ROWS).map((r) => `<div class="dm-kbd-row">${[...r].map((c) => `<button type="button" class="dm-kbd-key${sym && /[^\x20-\x7e]/.test(c) ? ' dm-kbd-pic' : ''}" data-k="${attr(c)}">${attr(c)}</button>`).join('')}</div>`).join('')}
     <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button></div>`;
   const pad = () => `<div class="dm-kbd-pad">${PAD_ROWS.map((r) => [...r].map((c) => {
     const sub = c === '*' ? 'NEXT' : c === '#' ? (nums ? 'ABC' : '123') : c === '0' ? '␣' : PAD[c];
@@ -72,7 +84,7 @@ export function openDotKeyboard(o: DotKeyboard): void {
       <div class="dm-kbd-scr" aria-live="polite"></div>
       ${t9 ? '<div class="dm-kbd-names"></div>' : ''}
       ${t9 ? pad() : qwerty()}
-      <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="ESC">CANCEL</button><button type="button" class="dm-kbd-key dm-kbd-wide dm-kbd-enter" data-k="ENTER">ENTER</button><button type="button" class="dm-kbd-key dm-kbd-mode" data-k="MODE" title="${t9 ? 'Back to the QWERTY' : 'A T9 keypad: the panel names as you press'}">${t9 ? 'ABC' : 'T9'}</button></div>
+      <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="ESC">CANCEL</button><button type="button" class="dm-kbd-key dm-kbd-wide dm-kbd-enter" data-k="ENTER">ENTER</button>${t9 ? '' : `<button type="button" class="dm-kbd-key dm-kbd-mode${sym ? ' on' : ''}" data-k="SYM" title="${sym ? 'Back to the letters' : 'Marks and pictographs'}">${sym ? 'ABC' : '#☺'}</button>`}<button type="button" class="dm-kbd-key dm-kbd-mode" data-k="MODE" title="${t9 ? 'Back to the QWERTY' : 'A T9 keypad: the panel names as you press'}">${t9 ? 'ABC' : 'T9'}</button></div>
     </div>`;
     paint();
     k.querySelector<HTMLElement>('.dm-kbd-enter')?.focus();
@@ -108,6 +120,7 @@ export function openDotKeyboard(o: DotKeyboard): void {
   const key = (c: string) => {
     if (c === 'ENTER') { closeDotKeyboard(); o.done(v.trim()); return; }
     if (c === 'ESC') { closeDotKeyboard(); return; }
+    if (c === 'SYM') { sym = !sym; build(); return; }
     if (c === 'MODE') { t9 = !t9; try { localStorage.setItem(T9_KEY, t9 ? '1' : '0'); } catch {} build(); return; }
     if (c.length === 2 && c[0] === 'T') return padKey(c[1]!);
     if (c === 'BKSP') { v = v.slice(0, -1); typed = typed.slice(0, -1); ci = 0; }
@@ -122,7 +135,9 @@ export function openDotKeyboard(o: DotKeyboard): void {
     const b = (e.target as Element).closest<HTMLElement>('[data-k]');
     if (b) key(b.dataset.k!);
   });
-  k.addEventListener('keydown', (e) => {
+  // the computer's keyboard types wherever the focus is while the keyboard is open (user: "i should be able to type")
+  typing = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const m: Record<string, string> = { Enter: 'ENTER', Escape: 'ESC', Backspace: 'BKSP', Delete: 'CLEAR' };
     let c = m[e.key] ?? (e.key.length === 1 ? e.key : '');
     if (!c) return;
@@ -131,7 +146,8 @@ export function openDotKeyboard(o: DotKeyboard): void {
     e.preventDefault();
     e.stopPropagation();
     key(c);
-  });
+  };
+  document.addEventListener('keydown', typing, true);
   document.body.appendChild(k);
   open = k;
   build();

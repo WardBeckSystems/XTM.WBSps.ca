@@ -447,7 +447,7 @@ export class InsertRack {
       return;
     }
     // the module in the rack's first place, its deep settings over the rest
-    this.el.innerHTML = `<div class="wbs-bay ir-bay ir-deep-on">${faceHtml(f)}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }))}</div>`;
+    this.el.innerHTML = `<div class="wbs-bay ir-bay ir-deep-on">${faceHtml(f)}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu))}</div>`;
     paintCurve(this.el, f.id);
   }
 
@@ -557,6 +557,13 @@ export class InsertRack {
 
   /** The modules' lamps from their meters (each frame the tab shows). */
   private lamps(): void {
+    // the deep view's IN and OUT VUs: the loudest channel, 0 VU at the console's −20 dBFS
+    this.el.querySelectorAll<HTMLElement>('[data-deep-vu]').forEach((v) => {
+      const live = racks.live(v.dataset.deepVu!);
+      const dbs = v.dataset.io === 'in' ? live?.in_dbfs : live?.out_dbfs;
+      const needle = v.querySelector('.ir-vu-needle');
+      if (needle) moveVane(needle, dbs?.length ? Math.max(...dbs) + 20 : -30);
+    });
     this.el.querySelectorAll<HTMLElement>('[data-ir-face]').forEach((m) => {
       const id = m.dataset.irFace!;
       const live = racks.live(id);

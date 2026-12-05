@@ -10,7 +10,10 @@
  *              .transfer), its frequency response (FILTERS) or its in → out levels (DYNAMICS).
  *   SETTINGS   every control the module has, its exact value typed in.
  *
- * The panel is nine modules wide: with the module, a whole rack of ten (src/app/rack-ratio.ts).
+ * Laid out as modules (user: "this is 2 modules", "one module", "a VU module should always be added", "a vertical meter
+ * for input and output … left and right most"): the module, then IN (a VU, 1), PREAMP (1), the curve (4), SETTINGS (2),
+ * OUT (a VU, 1): a whole rack of ten (src/app/rack-ratio.ts). Each is a circuit board (user: "the compressor insides are
+ * like a PCB … each these will have a shade of green"): solder-mask green, a shade of its own per model (--pcb).
  * Hold the model number again, press CLOSE or Escape: back to the rack.
  */
 import { inserts, modelOf } from '../audio/engine/inserts';
@@ -40,6 +43,13 @@ function controls(f: InsertFace): Map<string, { label: string; c?: Ctl; values?:
 /** A setting's name from its key, as the panels engrave them: lf_gain_db → LF GAIN dB, comp_rls_s → COMP RLS s. */
 const nameOf = (key: string) => key.split('_').map((w) => ({ hz: 'Hz', db: 'dB', q: 'Q', s: 's' }[w] ?? w.toUpperCase())).join(' ');
 
+/** The model's own shade of PCB green: hue 125 … 165, a darker or lighter board. */
+export function pcbOf(model: string): string {
+  let h = 0;
+  for (const c of model) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `hsl(${125 + (h % 41)} ${48 + ((h >> 6) % 22)}% ${17 + ((h >> 11) % 9)}%)`;
+}
+
 /** One setting as a row: its name, its exact value (typed), its range. */
 function row(id: string, key: string, v: Setting | undefined, info: { label: string; c?: Ctl; values?: string[] } | undefined, live: boolean): string {
   const name = esc(nameOf(key));
@@ -60,11 +70,11 @@ function row(id: string, key: string, v: Setting | undefined, info: { label: str
     else if (steps) range = steps.legends.join(' · ');
     if (c?.fmt && typeof v === 'number') range = `${c.fmt(v)} · ${range}`;
   }
-  return `<tr title="${esc(`${info?.label ?? key} (${key})`)}"><th scope="row">${name}</th><td>${input}</td><td class="ir-deep-range">${esc(range)}</td></tr>`;
+  return `<tr title="${esc(`${info?.label ?? key} (${key})`)}"><th scope="row">${name}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${input}</td></tr>`;
 }
 
-/** The extended panel for module `id` of face `f`; `knob` draws a knob as the rack does. */
-export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string): string {
+/** The deep view of face `f`: its modules after it. `knob` draws a knob as the rack does, `vu` the vane VU. */
+export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string, vu: () => string): string {
   const id = f.id, model = modelOf(id);
   const info = inserts.modules.find((x) => x.id === model);
   const s = racks.settingsOf(id);
@@ -73,18 +83,19 @@ export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string)
   const pre = PRE_CTLS.map((c) => knob(c, typeof s[c.key] === 'number' ? (s[c.key] as number) : 0)).join('');
   const keys = Object.keys(s).filter((k) => !PRE_CTLS.some((c) => c.key === k));
   const dyn = info?.category === 'DYNAMICS';
-  return `<section class="ir-deep wbs-mod" data-ir-deep="${id}" data-rack-units="9" style="--rack-units:9" aria-label="${esc(`${model} deep settings`)}">
-    <header class="ir-deep-head"><b>${esc(model)}</b><span>${esc(info?.name ?? f.label)}${info ? ` · ${info.year}` : ''}</span>
-      ${live ? '' : '<em>receiving nothing: pick its RECEIVER to set it</em>'}
-      <button type="button" class="wbs-key" data-deep-close title="Back to the rack (Escape, or hold the model number again)">CLOSE</button></header>
-    <div class="ir-deep-body">
-      <div class="wbs-mod-grp ir-deep-pre${live ? '' : ' ir-idle'}" data-title="PREAMP"><div class="ir-knobs">${pre}</div>
-        <p>GAIN into the module, DRIVE a soft clip (its peak kept), OUTPUT after it.</p></div>
-      <div class="wbs-mod-grp ir-deep-curve" data-title="${dyn ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}">
-        <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${dyn ? 'transfer' : 'response'}">${grid(dyn)}<path class="ir-deep-line" d=""/></svg></div>
-      <div class="wbs-mod-grp ir-deep-set" data-title="SETTINGS"><table>${keys.map((k) => row(id, k, s[k], ctls.get(k), live)).join('')}</table></div>
-    </div>
-  </section>`;
+  const board = (units: number, cls: string, label: string, body: string, foot: string) =>
+    `<section class="ir-deep ir-pcb wbs-mod ${cls}" data-ir-deep="${id}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${pcbOf(model)}" aria-label="${esc(`${model} ${label}`)}">
+      <div class="wbs-mod-top"><span>${esc(model)}</span><span>${esc(label)}</span></div>${body}<div class="ir-pcb-foot">${esc(foot)}</div></section>`;
+  const meter = (io: 'in' | 'out') => board(1, 'ir-deep-vu', io.toUpperCase(),
+    `<div class="ir-deep-vane" data-deep-vu="${id}" data-io="${io}">${vu()}</div>`, io === 'in' ? 'INPUT' : 'OUTPUT');
+  return meter('in')
+    + board(1, 'ir-deep-pre', 'PRE', `<div class="ir-knobs${live ? '' : ' ir-idle'}">${pre}</div>`, 'PREAMP')
+    + board(4, 'ir-deep-curve', info ? `${info.name} · ${info.year}` : f.label,
+      `<div class="ir-deep-graph"><b>${dyn ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b>${live ? '' : '<em>receiving nothing: pick its RECEIVER to set it</em>'}
+        <button type="button" class="wbs-key" data-deep-close title="Back to the rack (Escape, or hold the model number again)">CLOSE</button></div>
+        <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${dyn ? 'transfer' : 'response'}">${grid(dyn)}<path class="ir-deep-line" d=""/></svg>`, dyn ? 'TRANSFER' : 'RESPONSE')
+    + board(2, 'ir-deep-set', 'SET', `<table>${keys.map((k) => row(id, k, s[k], ctls.get(k), live)).join('')}</table>`, 'SETTINGS')
+    + meter('out');
 }
 
 /** Response: 20 Hz … 20 kHz across (log), ±24 dB up; transfer: −60 … 0 dBFS in across and out up. */

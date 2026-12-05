@@ -215,10 +215,12 @@ export class Inserts {
     });
   }
 
-  /** In → out level (dBFS, a 1 kHz tone held 0.4 s) of `model` at `settings`, at each of `levels` dBFS. */
+  /** In → out level (dBFS, a 1 kHz tone) of `model` at `settings`, at each of `levels` dBFS: each held until the
+   *  slowest release has settled (0.4 s, plus three of the longest RLS), so the curve is the module's steady state. */
   async transfer(model: string, settings: Place['settings'], levels: number[]): Promise<number[] | null> {
     const out: number[] = [];
-    const B = Math.ceil((0.4 * 48000) / 128), tail = 24;
+    const rls = Object.entries(settings).filter(([k, v]) => /rls_s$/.test(k) && typeof v === 'number').map(([, v]) => v as number);
+    const B = Math.ceil(((0.4 + 3 * Math.min(5, Math.max(0, ...rls))) * 48000) / 128), tail = 24;
     for (const lv of levels) {
       const a = 10 ** (lv / 20) * Math.SQRT2;
       let sq = 0, n = 0, t = 0;
