@@ -477,3 +477,17 @@ body.theme-wbs-dark .clock-nrc-leaf-path,
   --eye-grid: #1d1f23;
   --eye-spoke: #22252a;
 }
+
+/* The deep view's boards as a modern card (user, 2026-12-04, the M6205 photo and gemini-svg (6).svg): matte dark pine
+   mask over the ground planes, an emerald copper-cleared rail along the foot, white silkscreen; each model a touch of
+   its own shade (--pcb) */
+body.theme-wbs-dark .ir-pcb.wbs-mod {
+  color: #f4f6f5;
+  background:
+    linear-gradient(0deg, #278248 0, #1e6b3a 26px, transparent 26px),
+    linear-gradient(135deg, color-mix(in srgb, var(--pcb, #132f20) 10%, #132f20) 0%, color-mix(in srgb, var(--pcb, #193b28) 10%, #193b28) 50%, color-mix(in srgb, var(--pcb, #122b1d) 10%, #122b1d) 100%) !important;
+  border: 1px solid #0b1d13 !important;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35);
+}
+body.theme-wbs-dark .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #f4f6f5; }
+body.theme-wbs-dark .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 1px #2a6d43, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
