@@ -96,6 +96,9 @@ function open(sel: HTMLSelectElement, screen: HTMLElement): void {
   }, sel, sel.getAttribute('aria-label') || 'assign');
 }
 
+/** a <select data-dm-rows="2"> shows its value on two lines */
+const rowsOf = (s: HTMLSelectElement): 1 | 2 => (s.dataset.dmRows === '2' ? 2 : 1);
+
 function upgrade(sel: HTMLSelectElement): void {
   if (sel.dataset.dmUp) return;
   sel.dataset.dmUp = '1';
@@ -111,7 +114,7 @@ function upgrade(sel: HTMLSelectElement): void {
   screen.addEventListener('contextmenu', go);
   screen.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') go(e); });
   sel.after(screen);
-  setDotName(screen, label(sel), COLS);
+  setDotName(screen, label(sel), COLS, 'red', rowsOf(sel));
 }
 
 /** Every upgraded screen shows its <select>'s value (the views set .value without an event). */
@@ -120,7 +123,7 @@ function sync(): void {
   document.querySelectorAll<HTMLSelectElement>('select[data-dm-up]').forEach((s) => {
     const screen = s.nextElementSibling as HTMLElement | null;
     if (!screen?.classList.contains('dm-select')) return;
-    setDotName(screen, label(s), COLS);
+    setDotName(screen, label(s), COLS, 'red', rowsOf(s));
     screen.classList.toggle('dm-disabled', s.disabled);
     // (written only on a change: compared with what it would write, not with the select's own title)
     const title = `${label(s)} · ${s.title}`;

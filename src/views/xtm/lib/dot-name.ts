@@ -49,11 +49,29 @@ export function dotName(text: string, cols = 16, cls = '', colour: DotColour = '
 }
 
 /** Put a name on an existing screen, redrawing only when it changed. */
-export function setDotName(el: Element | null, text: string, cols = 16, colour: DotColour = 'red'): void {
-  if (!el || ((el as HTMLElement).dataset.dm === text && ((el as HTMLElement).dataset.dmInk ?? 'red') === colour)) return;
+/** `text` in two lines of `cols`: whole words where they fit, a long word broken; the second line keeps the rest. */
+export function twoLines(text: string, cols: number): [string, string] {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= cols) return [t, ''];
+  const cut = t.lastIndexOf(' ', cols);
+  return cut > 0 ? [t.slice(0, cut), t.slice(cut + 1)] : [t.slice(0, cols), t.slice(cols)];
+}
+
+/** `rows` 2: the name in two lines, the second scrolling when it is still longer (user, 2026-12-05: "two rows") */
+export function setDotName(el: Element | null, text: string, cols = 16, colour: DotColour = 'red', rows: 1 | 2 = 1): void {
+  if (!el || ((el as HTMLElement).dataset.dm === text && ((el as HTMLElement).dataset.dmInk ?? 'red') === colour && +((el as HTMLElement).dataset.dmRows ?? 1) === rows)) return;
   const h = el as HTMLElement;
   h.dataset.dm = text;
   h.dataset.dmInk = colour;
+  h.dataset.dmRows = String(rows);
+  if (rows === 2) {
+    h.title = text;
+    h.classList.add('dm-name', 'dm-rows2');
+    h.style.setProperty('--dm-cols', String(cols));
+    h.innerHTML = `<span class="dm-sr">${esc(text)}</span>` + twoLines(text, cols).map((t) => `<span class="dm-line">${dotNameSvg(t, cols, colour)}</span>`).join('');
+    return;
+  }
+  h.classList.remove('dm-rows2');
   h.title = text;
   h.classList.add('dm-name');
   h.style.setProperty('--dm-cols', String(cols));
