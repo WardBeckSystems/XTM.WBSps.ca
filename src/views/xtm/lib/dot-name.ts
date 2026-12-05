@@ -8,30 +8,40 @@ import { renderDotMatrix } from './dot-matrix';
 
 export const DM_RED = '#ff3b2f';
 export const DM_RED_OFF = 'rgba(255, 59, 47, 0.08)';
+/** green: a screen whose setting is live (user, 2026-12-04: "it should go from red to green"; if it glows it goes) */
+export const DM_GREEN = '#39ff6e';
+export const DM_GREEN_OFF = 'rgba(57, 255, 110, 0.08)';
+/** blue: the Bluetooth screens (user, 2026-12-04: "these should be blue dot matrix") */
+export const DM_BLUE = '#3aa8ff';
+export const DM_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
 const PITCH = 6.2;
 const GAP = 3; // blank characters between the end of a scrolling name and its start again
 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** The screen's inside: an SVG `cols` characters wide, the name scrolling in it when it is longer. */
-export function dotNameSvg(text: string, cols = 16): string {
+export type DotColour = 'red' | 'green' | 'blue';
+const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF] };
+
+export function dotNameSvg(text: string, cols = 16, colour: DotColour = 'red'): string {
+  const [on, off] = INK[colour];
   const t = text.replace(/\s+/g, ' ').trim();
   const w = cols * PITCH - 1.2 + 1.6;
   const vb = `-0.8 -0.8 ${w.toFixed(1)} 7.6`;
   if (t.length <= cols) {
-    return `<svg viewBox="${vb}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(t.padEnd(cols), 0, 0, 1, DM_RED, DM_RED_OFF)}</svg>`;
+    return `<svg viewBox="${vb}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(t.padEnd(cols), 0, 0, 1, on, off)}</svg>`;
   }
   // the off dots stay put (the screen), the lit ones run: name, gap, name again, so the loop is seamless
   const run = t + ' '.repeat(GAP) + t;
   const shift = (t.length + GAP) * PITCH;
   return `<svg viewBox="${vb}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">`
-    + renderDotMatrix(' '.repeat(cols), 0, 0, 1, DM_RED, DM_RED_OFF)
-    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${((t.length + GAP) * 0.28).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, DM_RED, 'transparent')}</g></svg>`;
+    + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off)
+    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${((t.length + GAP) * 0.28).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent')}</g></svg>`;
 }
 
 /** A dot-matrix name as an element: the text stays readable to screen readers and as the tooltip. */
-export function dotName(text: string, cols = 16, cls = ''): string {
-  return `<span class="dm-name${cls ? ` ${cls}` : ''}" style="--dm-cols:${cols}" data-dm="${esc(text)}" title="${esc(text)}"><span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols)}</span>`;
+export function dotName(text: string, cols = 16, cls = '', colour: DotColour = 'red'): string {
+  return `<span class="dm-name${cls ? ` ${cls}` : ''}" style="--dm-cols:${cols}" data-dm="${esc(text)}" title="${esc(text)}"><span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour)}</span>`;
 }
 
 /** Put a name on an existing screen, redrawing only when it changed. */

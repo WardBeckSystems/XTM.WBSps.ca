@@ -15,7 +15,7 @@
  * so a panel's click handling and its API card work on them as on the old list keys.
  */
 import { renderDotMatrix } from './dot-matrix';
-import { DM_RED, DM_RED_OFF } from './dot-name';
+import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF } from './dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './dot-select';
 
 /** One state: its value, its name in the list, its two screen rows, what it does. */
@@ -44,11 +44,12 @@ const rows = (o: StepOpt | undefined): [string, string] => {
 const centre = (t: string) => t.padStart(Math.floor((COLS + t.length) / 2)).padEnd(COLS);
 
 /** The screen's inside: two rows of eight. */
-function screenSvg(o: StepOpt | undefined): string {
+function screenSvg(o: StepOpt | undefined, lit = false): string {
   const [a, b] = rows(o);
+  const [on, off] = lit ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
   const w = COLS * PITCH - 1.2 + 1.6;
   return `<svg viewBox="-0.8 -0.8 ${w.toFixed(1)} ${(ROW + 7.6).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
-    + renderDotMatrix(centre(a), 0, 0, 1, DM_RED, DM_RED_OFF) + renderDotMatrix(centre(b), 0, ROW, 1, DM_RED, DM_RED_OFF) + '</svg>';
+    + renderDotMatrix(centre(a), 0, 0, 1, on, off) + renderDotMatrix(centre(b), 0, ROW, 1, on, off) + '</svg>';
 }
 
 /** A group: its title, the screen, BACK and NEXT. `id` names it inside its panel (data-step). */
@@ -60,15 +61,17 @@ export function stepHtml(title: string, id: string, aria = title): string {
 
 /**
  * Show the state `cur` of the group `grp`, and point its keys at the states either side. `attrs(v)` are the
- * data attributes a key needs to go to `v` (the panel's own, e.g. { 'bsset-val': v }).
+ * data attributes a key needs to go to `v` (the panel's own, e.g. { 'bsset-val': v }). `lit`: the setting is live
+ * (something routed, not OFF): the screen goes green.
  */
-export function paintStep(grp: Element, opts: readonly StepOpt[], cur: string, attrs: (v: string) => Record<string, string>): void {
+export function paintStep(grp: Element, opts: readonly StepOpt[], cur: string, attrs: (v: string) => Record<string, string>, lit = false): void {
   const o = opts.find(([v]) => v === cur);
   const scr = grp.querySelector<HTMLElement>('.dm-step-scr');
-  if (scr && scr.dataset.dm !== cur) {
+  if (scr && (scr.dataset.dm !== cur || scr.classList.contains('dm-lit') !== lit)) {
     scr.dataset.dm = cur;
+    scr.classList.toggle('dm-lit', lit);
     scr.title = o ? `${o[1]}${o[2] ? ` · ${o[2]}` : ''}` : '';
-    scr.innerHTML = `<span class="dm-sr">${o?.[1] ?? ''}</span>${screenSvg(o)}`;
+    scr.innerHTML = `<span class="dm-sr">${o?.[1] ?? ''}</span>${screenSvg(o, lit)}`;
   }
   grp.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((k) => {
     const to = ringStep(opts, cur, +k.dataset.stepDir! as 1 | -1);

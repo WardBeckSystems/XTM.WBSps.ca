@@ -64,7 +64,8 @@ export interface PanelKnob extends KnobCtl { at: At; d: number; scale: [number, 
 /** a push key: a latching flag, or with `value` one of an interlocked set over a number (the M467's COMP TIE) */
 export interface PanelPush { kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black'; value?: number }
 /** a lamp: lit while meter `meter` is (`!meter`: is not) and every setting in `when` is on */
-export interface PanelLed { kind: 'led'; label: string; at: At; colour: 'red' | 'green' | 'amber'; meter?: string; when?: string[] }
+/** `size` mm (4.6 by default); `square`: a big lit key with rounded corners, like the M490's CH ON */
+export interface PanelLed { kind: 'led'; label: string; at: At; colour: 'red' | 'green' | 'amber'; meter?: string; when?: string[]; size?: number; square?: boolean }
 /** the line printed between a lamp and its key */
 export interface PanelWire { kind: 'wire'; from: At; to: At }
 /** engraving: `size` the letter height in mm, `down` set letter over letter */
@@ -270,7 +271,7 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
         return `<button type="button" class="ir-p ir-push ir-push-${i.colour}${on ? ' active' : ''}" ${data(i.key)} ${kind} aria-pressed="${on}" aria-label="${esc(i.label)}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.d)};height:${mm(i.d)}"></button>`;
       }
       case 'led':
-        return `<span class="ir-p ir-led ir-led-${i.colour}" data-ir-lamp="${esc(i.meter ?? '')}" data-ir-when="${esc((i.when ?? []).join(','))}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(4.6)};height:${mm(4.6)}"></span>`;
+        return `<span class="ir-p ir-led ir-led-${i.colour}${i.square ? ' ir-led-sq' : ''}" data-ir-lamp="${esc(i.meter ?? '')}" data-ir-when="${esc((i.when ?? []).join(','))}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.size ?? 4.6)};height:${mm(i.size ?? 4.6)}"></span>`;
       case 'text':
         return `<span class="ir-p ir-t${i.down ? ' ir-t-down' : ''}" style="${pos(i.at)};font-size:${mm(i.size ?? 2.5)}">${esc(i.s)}</span>`;
       case 'wire':
