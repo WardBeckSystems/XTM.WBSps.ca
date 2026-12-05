@@ -68,6 +68,13 @@ function quadPartner(stage: HTMLElement): HTMLElement | null {
   return p && p !== stage && p.clientWidth > 0 ? p : null;
 }
 
+/** Fits a stage again a moment later (set by initRackRatio); a piece's size changing calls it */
+let refit: (s: HTMLElement) => void = () => {};
+const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
+  const s = (e.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
+  if (s?.classList.contains('rack-fitted')) refit(s);
+}));
+
 function fit(stage: HTMLElement): void {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) { stage.classList.remove('rack-fitted'); return; } // hidden: done again when shown
@@ -139,6 +146,8 @@ function fit(stage: HTMLElement): void {
   stage.style.setProperty('--rack-rows', String(rows));
   stage.classList.toggle('rack-cascade', rows > 1);
   blanks(bays, shown, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows, stage.dataset.rackAlign === 'east');
+  // a piece that draws late (the data tab's lanes) fits the rack again when its size settles
+  bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
   // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
   stage.classList.add('rack-fitted');
   if (stage.dataset.rackPages !== String(pages)) {
@@ -177,6 +186,10 @@ function blanks(bays: Element[], pieces: number[][], cap: number, rows: number, 
       const n = cap - used + (rows - r) * cap;
       if (n) bay.append(make(n, 'r'));
     }
+    // a piece drawn wider than its modules count (the data tab's lanes, an SVG) leaves less room than counted: the
+    // blanks that would hang off the right-hand end go (the rack never scrolls for a blank)
+    const rb = bay.querySelectorAll<HTMLElement>(':scope > .rack-blank-r');
+    for (let k = rb.length - 1; k >= 0 && bay.scrollWidth > bay.clientWidth + 1; k--) rb[k].remove();
   });
 }
 
@@ -198,6 +211,7 @@ export function initRackRatio(): void {
     if (timers.has(s)) return;
     timers.set(s, window.setTimeout(() => { timers.delete(s); fit(s); }, 120));
   };
+  refit = later;
   // a stage that has just been shown (it was not fitted) is fitted at once, before the paint; a window being
   // resized is fitted when it settles
   const ro = new ResizeObserver((es) => es.forEach((e) => {
