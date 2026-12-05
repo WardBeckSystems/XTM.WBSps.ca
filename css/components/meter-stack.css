@@ -117,7 +117,8 @@
 body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-needle-p) { display: none !important; }
 
 /* The 5.1 strip in the POD-22, right of its PK LEDs (src/views/surround-pods.ts): three micro POD-22s as the
-   AMS-81's, L / R, C / LFE, Ls / Rs, as tall as the POD-22 */
-.pod22-wrap > .p22-51 { position: absolute; top: 6%; bottom: 6%; display: flex; gap: 3px; line-height: 0; pointer-events: auto; }
+   AMS-81's, L / R, C / LFE, Ls / Rs, as tall as the POD-22, spread over the space to the right edge (user, 2026-12-04:
+   "spread this wider … use the space") */
+.pod22-wrap > .p22-51 { position: absolute; top: 6%; bottom: 6%; right: 1.5%; display: flex; justify-content: space-evenly; gap: 3px; line-height: 0; pointer-events: auto; }
 .p22-51 .p22m-pair { height: 100%; }
 .p22-51 .p22m-pair svg { height: 100%; width: auto; }
