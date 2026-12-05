@@ -242,7 +242,30 @@ export function initLowerUnitSwitcher(): void {
     x.classList.toggle('open', on);
     x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', on ? 'true' : 'false');
   });
-  groups.forEach((g) => g.querySelector('.fv-group-btn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openGroup(g); }));
+  // a group's key pressed over and over steps through its views and their tabs (user, 2026-12-05: "pushing these
+  // footer buttons over and over should cycle opening the sub windows and tabs"): the first press opens the one
+  // last on in the group, each press after the next one round; the list stays open with it lit (Shift: the
+  // right-hand rack in quadrants)
+  const lastIn = new Map<HTMLElement, HTMLElement>();
+  groups.forEach((g) => g.querySelector('.fv-group-btn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
+    if (!keys.length) return;
+    const b = (e as MouseEvent).shiftKey && document.documentElement.classList.contains('xtm-quad');
+    const on = g.querySelector<HTMLElement>(b ? '.footer-view-btn.active-b[data-view]' : '.footer-view-btn.active[data-view]');
+    const last = lastIn.get(g);
+    const next = on ? keys[(keys.indexOf(on) + 1) % keys.length] : last && keys.includes(last) ? last : keys[0];
+    next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b }));
+    lastIn.set(g, next);
+    groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); });
+  }));
+  // a view picked from a list is the group's last one too
+  menu?.addEventListener('click', (e) => {
+    const k = (e.target as Element).closest<HTMLElement>('.fv-group-list [data-view]');
+    const g = k?.closest<HTMLElement>('.fv-group');
+    if (k && g && e.isTrusted) lastIn.set(g, k);
+  }, true);
   document.addEventListener('click', (e) => { if (!groups.some((g) => g.contains(e.target as Node))) groups.forEach((g) => g.classList.remove('open')); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') groups.forEach((g) => g.classList.remove('open')); });
 
