@@ -11,8 +11,8 @@ import { hintOf, type GridLevel } from './grid-levels';
  * 0 VU in dBFS from what the DR reads (−18 dBFS at +4 dBu; src/audio/engine/reference.ts).
  */
 const VU_RANGE_DB = 42;
-/** the meter's top numbered segment above 0 VU (+14, then PK; src/views/pod22/scale.ts) */
-const PEAK_RANGE_DB = 14;
+/** headroom above 0 VU to the orange top line (user, 2026-12-05: "it should move with 3 dB of head room") */
+const HEADROOM_DB = 3;
 export function zeroVuDbfs(): number {
   // the DR's own reading (src/views/xtm-view.ts): CARD IN / SYST OUT sensitivity, or the McCurdy attenuator
   const m = (window as any).xtmModel;
@@ -51,8 +51,8 @@ export function drawLoudnessZone(ctx: CanvasRenderingContext2D, L: ScopeLayout, 
     ctx.lineWidth = 1.5 * L.dpr;
     ctx.setLineDash([]);
     ctx.beginPath();
-    // the orange pair = the meter's whole range as the DR moves it: PR at the foot, +14 (PK) at the top (≤ 0 dBFS)
-    for (const y of [L.dbToY(Math.min(0, top + PEAK_RANGE_DB)), zBot]) {
+    // the orange pair moves with the DR: PR at the foot, 0 VU + 3 dB headroom at the top (≤ 0 dBFS)
+    for (const y of [L.dbToY(Math.min(0, top + HEADROOM_DB)), zBot]) {
       const yy = Math.round(y) + 0.5;
       ctx.moveTo(L.padL, yy);
       ctx.lineTo(L.padL + L.plotW, yy);
