@@ -818,3 +818,15 @@ body.theme-mccurdy-dark .sz-mod {
   --sz-ink: rgba(30, 58, 95, 0.9); --sz-ink2: rgba(185, 28, 28, 0.85); --sz-label: #1e3a5f;
   --sz-red: #b91c1c; --sz-ok: #15803d; --sz-grid: rgba(30, 58, 95, 0.3);
 }
+
+/* The deep view's boards as McCurdy.ca's own PCB (user, 2026-12-04, the photo and gemini-svg (4).svg): sage-grey
+   board, a darker trace border inside the edge, silver tinned lettering; each model a touch of its own shade (--pcb) */
+body.theme-mccurdy-dark .ir-pcb.wbs-mod {
+  color: #e6eaed;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pcb, #6f7d64) 12%, #6f7d64) 0%, color-mix(in srgb, var(--pcb, #7e8d72) 12%, #7e8d72) 50%, color-mix(in srgb, var(--pcb, #6b7860) 12%, #6b7860) 100%) !important;
+  border: 1px solid #8f4332 !important;
+  box-shadow: inset 0 0 0 4px #5a6651, inset 0 0 0 5px rgba(239, 236, 230, 0.25), inset 0 0 22px rgba(0, 0, 0, 0.25);
+}
+body.theme-mccurdy-dark .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #eef1f3; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+body.theme-mccurdy-dark .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 2px #bfc6ca, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+body.theme-mccurdy-dark .ir-pcb .ir-deep-set :is(th, td) { border-bottom-color: rgba(230, 234, 237, 0.22); }
