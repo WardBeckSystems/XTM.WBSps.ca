@@ -108,6 +108,10 @@
 
       <!-- Unit 3: The Rack: everything below the POD-22 and above the footer. One view at a time (Settings drop-up: loudness · data · routing · …), its modules rack-mounted the full height, flush to the POD-22 and the footer -->
       <div class="meter-unit routing-unit" id="dataStage" style="display: none;"></div>
+      <!-- MXL: the signal-flow graph, ALSA → PipeWire → MXL shared memory → network AoIP, a rack of its own (moved here from the data tab by DataStreamView) -->
+      <div class="meter-unit routing-unit" id="pipelineStage" style="display: none;">
+        <div class="routing-console-rack"><div class="rc-top-monitoring-deck"></div></div>
+      </div>
       <div class="meter-unit routing-unit" id="routingStage" style="display: none;">
         <div id="routerStage"></div>
       </div>
@@ -183,9 +187,13 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">monitoring</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye, EBU DMF / MXL ring buffers &amp; pipeline)">
+          <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">data</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPipeline" data-view="pipeline" role="menuitemradio" aria-checked="false" title="MXL (signal flow: ALSA hardware, the PipeWire graph, MXL shared memory, network AoIP)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">MXL</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
             <span class="footer-view-led"></span>
@@ -729,7 +737,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.2.33</span>
+            <span class="build-stamp">v2.2.34</span>
           </div>
         </div>
       </div>
