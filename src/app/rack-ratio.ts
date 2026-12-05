@@ -164,13 +164,15 @@ function blanks(bays: Element[], pieces: number[][], cap: number, rows: number, 
     const make = (n: number, side: string) => { const t = document.createElement('template'); t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n); return t.content; };
     if (rows === 1) {
       const free = cap - used;
-      // sticky east: every blank to the left, the first of them taking the part-module at the edge
-      if (east) { bay.prepend(make(free || 1, free ? 'l' : 'rest-l')); return; }
+      // a row the modules fill gets no blank: a blank is always a whole module (1.6 × 3U, wbs-modules.css), so one
+      // more pushed the row a module too wide and it scrolled the first module out of sight (user, 2026-12-05: "lost
+      // a module"); what is under a module's width shows as the bay's own panel
+      if (!free) return;
+      // sticky east: every blank to the left
+      if (east) { bay.prepend(make(free, 'l')); return; }
       // left anchored (user, 2026-12-05: "the rack should always be drawn left anchored with the extra space on the
-      // right"): every blank after the modules, the last of them taking the part-module left over at the edge
-      // (user, 2026-12-03: "a full module instead of 2 cheeks")
-      if (free) bay.append(make(free, 'r'));
-      else bay.append(make(1, 'rest')); // the modules fill the row: a blank as wide as what is left over
+      // right"): every blank after the modules
+      bay.append(make(free, 'r'));
     } else {
       const n = cap - used + (rows - r) * cap;
       if (n) bay.append(make(n, 'r'));

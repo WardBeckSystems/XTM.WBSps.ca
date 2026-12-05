@@ -371,14 +371,10 @@
 /* The part-module a row leaves at its edge goes to the last blank, which grows by it: one blank module
    at the end, not a sliver at each side (user, 2026-12-03: "a full module instead of 2 cheeks"). */
 .routing-unit:not(.rack-cascade) .rack-blank-r:last-child { flex: 1 0 auto; }
-.routing-unit:not(.rack-cascade) .rack-blank-rest { flex: 1 1 0; min-width: 0; }
-.rack-blank-rest { order: 100; }
 /* sticky east (data-rack-align="east": the Monitoring rack): the modules at the right-hand end, the blanks before them,
    the first blank growing by the part-module left over (src/app/rack-ratio.ts blanks) */
 .routing-unit[data-rack-align="east"]:not(.rack-cascade) .wbs-bay { justify-content: flex-end !important; }
 .routing-unit[data-rack-align="east"]:not(.rack-cascade) .rack-blank-l:first-child { flex: 1 0 auto; }
-.rack-blank-rest-l { order: -100 !important; }
-.routing-unit:not(.rack-cascade) .rack-blank-rest-l { flex: 1 1 0; min-width: 0; }
 
 /* ───── Module face lettering (user, 2026-12-03) ─────
    Top left: the brand, by theme (--mod-brand: WBS; MXL in the MXL theme; none in the McCurdy themes).
