@@ -110,6 +110,8 @@ function fit(stage: HTMLElement): void {
   // every piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves); a tab holds `rows`
   const pieces = bays.map(atoms);
   const pageOf = new Map<Piece, number>();
+  const rowOf = new Map<Piece, number>();
+  const rowUsed: number[] = [];
   let rack = 0, used = 0;
   pieces.forEach((ps, i) => {
     // a bay with data-rack-break="page" starts a tab of its own (SPROCKETS: the M411s on MAG WRITER)
@@ -120,6 +122,8 @@ function fit(stage: HTMLElement): void {
       if (used && used + p.u > lay.n) { rack++; used = 0; }
       used += p.u;
       pageOf.set(p, Math.floor(rack / rows));
+      rowOf.set(p, rack);
+      rowUsed[rack] = used;
     }
   });
   const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
@@ -137,6 +141,19 @@ function fit(stage: HTMLElement): void {
   if (partner?.dataset.rackZn) z = Math.min(z, +partner.dataset.rackZn);
   const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   pageOf.forEach((pg, p) => { if (pg !== page) p.el.classList.add('rack-spill'); });
+  // a piece that may grow (data-rack-grow="5": MICROCOM III's screen, user, 2026-12-05: "if the space allows, make the
+  // terminal larger") takes the whole modules its row leaves free, up to that many
+  for (const p of pieces.flat()) {
+    const el = p.el as HTMLElement, max = +(el.dataset.rackGrow || 0);
+    if (!max) continue;
+    const r = rowOf.get(p)!;
+    const extra = pageOf.get(p) === page ? Math.max(0, Math.min(max - p.u, lay.n - rowUsed[r])) : 0;
+    rowUsed[r] += extra;
+    p.u += extra;
+    const w = extra ? `${REF_W * p.u}px` : '';
+    el.style.width = w; el.style.minWidth = w;
+    el.classList.toggle('rack-grown', !!extra);
+  }
   const shown = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page).map((p) => p.u));
   // a bay with nothing on this tab takes no room (SPROCKETS: the machine's bay on MAG WRITER)
   bays.forEach((b, i) => { if (pieces[i].length && !shown[i].length) b.classList.add('rack-spill'); });
