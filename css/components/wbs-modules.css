@@ -61,20 +61,30 @@
 /* keys in rows (gangs, tabs): the same pitch as the scribble-strip lines */
 .wbs-keys { display: grid; grid-template-columns: repeat(var(--wbs-keys, 3), minmax(0, 1fr)); grid-auto-rows: var(--wbs-key, 17px); gap: calc(var(--wbs-row, 22px) - var(--wbs-key, 17px)) 3px; }
 
-/* latching push button: a square cap that sits down and lights when latched */
+/* latching push button as the INPUT SELECTOR's wink switch (user, 2026-12-05: "these winks and switch style should
+   be applied to all the modules"): out = two shutter blades meeting at a slit, the legend etched grey; latched =
+   the shutters open on the neon green core, the legend white, the cap sat down, a light bezel. */
 .wbs-key {
-  min-width: 0; height: var(--wbs-key, 17px); padding: 0 2px; box-sizing: border-box; cursor: pointer;
+  position: relative; min-width: 0; height: var(--wbs-key, 17px); padding: 0 2px; box-sizing: border-box; cursor: pointer;
   display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
-  font: 800 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #cfd5db;
-  background: linear-gradient(180deg, #3a3f45, #23272b); border: 1px solid #0c0e10; border-radius: 2px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #0c0e10;
-  transition: background 0.1s ease, box-shadow 0.1s ease, transform 0.06s ease;
+  font: 900 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: #64748b;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 25%, transparent 60%, rgba(0, 0, 0, 0.22)),
+    linear-gradient(180deg, #2c3038 0%, #1e2229 calc(50% - 0.6px), #0a0c0f calc(50% - 0.6px) calc(50% + 0.6px), #2c3038 calc(50% + 0.6px), #1e2229 75%, #14171d 100%);
+  border: 1px solid #383d47; border-top-color: #646b77; border-bottom-color: #1c2026; border-radius: 2px;
+  box-shadow: 0 0 0 1px #0c0e11, 0 2px 0 #060709;
+  transition: background 0.16s ease, box-shadow 0.12s ease, transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.16s ease;
 }
-.wbs-key:active { transform: translateY(1px); }
+.wbs-key:hover:not(.active):not([aria-pressed="true"]) { color: rgba(100, 116, 139, 0.6); transform: translateY(0.5px); }
+.wbs-key:active { transform: translateY(1.5px); filter: brightness(0.92); }
 .wbs-key.active, .wbs-key[aria-pressed="true"] {
-  transform: translateY(1px); color: #052e16;
-  background: radial-gradient(circle at 45% 35%, #e6ffb8, #8fe33a 60%, #4c8f13);
-  box-shadow: 0 0 8px rgba(157, 255, 58, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 1px 0 #0c0e10;
+  transform: translateY(1px); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 3px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 25%, transparent 60%, rgba(0, 0, 0, 0.22)),
+    linear-gradient(180deg, #4ade80 0%, #22c55e 35%, #15803d 100%);
+  border-color: #86efac;
+  box-shadow: 0 0 0 1px #0c0e11, 0 0 8px rgba(74, 222, 128, 0.55), 0 1px 0 #060709;
 }
 .wbs-key svg { display: none; } /* the label is the key: no icons on the caps */
 

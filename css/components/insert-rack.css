@@ -136,12 +136,24 @@
 .ir-deep-grid line.ir-deep-unity { stroke: rgba(255, 255, 255, 0.28); }
 .ir-deep-grid text { fill: rgba(255, 255, 255, 0.45); font: 600 11px ui-monospace, monospace; }
 .ir-deep-line { fill: none; stroke: #9dff3a; stroke-width: 2.2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px rgba(157, 255, 58, 0.6)); }
-/* SETTINGS: two modules of rows, the range under each name */
+/* SETTINGS: three modules of rows (1.5× the old two, user 2026-12-05), the range under each name; each value on a
+   red dot-matrix screen with its field lying unseen over it, shown only while it is typed in */
 .ir-deep-set table { width: 100%; border-collapse: collapse; }
 .ir-deep-set { overflow-y: auto; }
-.ir-deep-set th, .ir-deep-set td { padding: 3px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); text-align: left; vertical-align: middle; }
-.ir-deep-set th { font: 800 0.64rem 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: nowrap; }
-.ir-deep-set th small { display: block; font: 600 0.52rem ui-monospace, monospace; opacity: 0.7; }
+.ir-deep-set th, .ir-deep-set td { padding: 5px 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); text-align: left; vertical-align: middle; }
+.ir-deep-set th { font: 800 0.96rem 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: nowrap; }
+.ir-deep-set th small { display: block; font: 600 0.78rem ui-monospace, monospace; opacity: 0.7; }
 .ir-deep-set td { text-align: right; }
-.ir-deep-set input, .ir-deep-set select { width: 6.5em; box-sizing: border-box; padding: 2px 4px; font: 700 0.7rem ui-monospace, monospace; color: #ff3b2f; background: #0a0606; border: 1px solid #000; border-radius: 2px; }
-.ir-deep-set .wbs-key { width: 4em; }
+.ir-deep-scr { position: relative; display: inline-block; width: 9.5em; vertical-align: middle; }
+.ir-deep-scr .dm-name { width: 100%; max-width: none; box-sizing: border-box; padding: 4px 5px; }
+.ir-deep-scr :is(input, select) {
+  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 2px 6px; cursor: pointer;
+  font: 700 1.05rem ui-monospace, monospace; text-align: right; color: transparent; caret-color: transparent; background: transparent;
+  border: 1px solid transparent; border-radius: 2px; appearance: none; -moz-appearance: textfield;
+}
+.ir-deep-scr input::-webkit-inner-spin-button, .ir-deep-scr input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ir-deep-scr select option { color: #ff3b2f; background: #0a0606; }
+.ir-deep-scr :is(input, select):hover:not(:disabled) { border-color: rgba(255, 59, 47, 0.55); }
+.ir-deep-scr input:focus { color: #ff3b2f; caret-color: #ff3b2f; background: #0a0606; border-color: rgba(255, 59, 47, 0.7); outline: none; cursor: text; }
+.ir-deep-scr :disabled { cursor: default; }
+.ir-deep-set .wbs-key { width: 6em; height: calc(var(--wbs-key, 17px) * 1.5); font-size: 0.82rem; }

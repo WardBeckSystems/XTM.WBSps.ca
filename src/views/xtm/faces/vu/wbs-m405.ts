@@ -30,7 +30,8 @@ const PERCENT_POINTS = [
 
 function legend(ctx: FaceCtx): string {
   const { ink, x0, y0 } = ctx;
-  const lx = x0 + 60, rx = x0 + MW - 60, ty = y0 + 52;
+  // 10 further out than the old 60 (user, 2026-12-05: "move the VU meter away from center 10 pixel"): clear of −10 and +1
+  const lx = x0 + 50, rx = x0 + MW - 50, ty = y0 + 52;
   return `
     <text x="${lx.toFixed(0)}" y="${ty.toFixed(0)}" font-size="24" font-weight="700" fill="${ink}" transform="rotate(-26, ${lx.toFixed(0)}, ${ty.toFixed(0)})" letter-spacing="0.5">VU</text>
     <text x="${rx.toFixed(0)}" y="${ty.toFixed(0)}" font-size="24" font-weight="700" fill="${VU_RED}" transform="rotate(26, ${rx.toFixed(0)}, ${ty.toFixed(0)})" letter-spacing="0.5" text-anchor="end">VU</text>`;

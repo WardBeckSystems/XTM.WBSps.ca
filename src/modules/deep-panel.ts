@@ -11,7 +11,7 @@
  *   SETTINGS   every control the module has, its exact value typed in.
  *
  * Laid out as modules (user: "this is 2 modules", "one module", "a VU module should always be added", "a vertical meter
- * for input and output … left and right most"): the module, then IN (a VU, 1), PREAMP (1), the curve (4), SETTINGS (2),
+ * for input and output … left and right most"): the module, then IN (a VU, 1), PREAMP (1), the curve (3), SETTINGS (3, 1.5× its old 2: user, 2026-12-05),
  * OUT (a VU, 1): a whole rack of ten (src/app/rack-ratio.ts). Each is a circuit board (user: "the compressor insides are
  * like a PCB … each these will have a shade of green"): solder-mask green, a shade of its own per model (--pcb).
  * Hold the model number again, press CLOSE or Escape: back to the rack.
@@ -19,6 +19,8 @@
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
 import type { Ctl, InsertFace, KnobCtl, PanelItem, Setting } from './insert-rack';
+import { DM_RED, DM_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
+import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -50,6 +52,19 @@ export function pcbOf(model: string): string {
   return `hsl(${125 + (h % 41)} ${48 + ((h >> 6) % 22)}% ${17 + ((h >> 11) % 9)}%)`;
 }
 
+/**
+ * A value on a red dot-matrix screen (user, 2026-12-05: "use the dot matrix here with red"): the field lies over
+ * the screen, unseen until it is being typed in (or its list opened), so a click on the screen sets the value.
+ */
+const SCREEN_COLS = 6;
+const screen = (text: string, field: string) => {
+  const t = text.toUpperCase();
+  // right-aligned like a figure; a longer word keeps the scrolling screen
+  const svg = t.length > SCREEN_COLS ? dotNameSvg(t, SCREEN_COLS)
+    : `<svg viewBox="-0.8 -0.8 ${(SCREEN_COLS * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${renderDotMatrix(t.padStart(SCREEN_COLS), 0, 0, 1, DM_RED, DM_RED_OFF)}</svg>`;
+  return `<span class="ir-deep-scr"><span class="dm-name" style="--dm-cols:${SCREEN_COLS}" title="${esc(text)}">${svg}</span>${field}</span>`;
+};
+
 /** One setting as a row: its name, its exact value (typed), its range. */
 function row(id: string, key: string, v: Setting | undefined, info: { label: string; c?: Ctl; values?: string[] } | undefined, live: boolean): string {
   const name = esc(nameOf(key));
@@ -60,12 +75,13 @@ function row(id: string, key: string, v: Setting | undefined, info: { label: str
     input = `<button type="button" class="wbs-key${v ? ' active' : ''}" ${data} data-deep-kind="flag" aria-pressed="${v}"${dis}>${v ? 'IN' : 'OUT'}</button>`;
   } else if (info?.values || typeof v === 'string') {
     const opts = info?.values ?? [String(v)];
-    input = `<select ${data} data-deep-kind="word"${dis}>${opts.map((o) => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    input = screen(String(v ?? ''), `<select ${data} data-deep-kind="word"${dis}>${opts.map((o) => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`);
   } else {
     const c = info?.c?.kind === 'knob' ? info.c : undefined;
     const steps = info?.c?.kind === 'steps' ? info.c : undefined;
     const min = c?.min ?? 0, max = c?.max ?? (steps ? steps.legends.length - 1 : undefined);
-    input = `<input type="number" ${data} data-deep-kind="num" value="${typeof v === 'number' ? +v.toFixed(3) : ''}"${c || steps ? ` min="${min}" max="${max}"` : ''} step="${c?.step ?? (steps ? 1 : 'any')}"${dis}>`;
+    const shown = typeof v === 'number' ? String(+v.toFixed(3)) : '';
+    input = screen(shown, `<input type="number" ${data} data-deep-kind="num" value="${shown}"${c || steps ? ` min="${min}" max="${max}"` : ''} step="${c?.step ?? (steps ? 1 : 'any')}"${dis}>`);
     if (c) range = `${c.min} … ${c.max}${c.unit ? ` ${c.unit}` : ''}`;
     else if (steps) range = steps.legends.join(' · ');
     if (c?.fmt && typeof v === 'number') range = `${c.fmt(v)} · ${range}`;
@@ -90,11 +106,11 @@ export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string,
     `<div class="ir-deep-vane" data-deep-vu="${id}" data-io="${io}">${vu()}</div>`, io === 'in' ? 'INPUT' : 'OUTPUT');
   return meter('in')
     + board(1, 'ir-deep-pre', 'PRE', `<div class="ir-knobs${live ? '' : ' ir-idle'}">${pre}</div>`, 'PREAMP')
-    + board(4, 'ir-deep-curve', info ? `${info.name} · ${info.year}` : f.label,
+    + board(3, 'ir-deep-curve', info ? `${info.name} · ${info.year}` : f.label,
       `<div class="ir-deep-graph"><b>${dyn ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b>${live ? '' : '<em>receiving nothing: pick its RECEIVER to set it</em>'}
         <button type="button" class="wbs-key" data-deep-close title="Back to the rack (Escape, or hold the model number again)">CLOSE</button></div>
         <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${dyn ? 'transfer' : 'response'}">${grid(dyn)}<path class="ir-deep-line" d=""/></svg>`, dyn ? 'TRANSFER' : 'RESPONSE')
-    + board(2, 'ir-deep-set', 'SET', `<table>${keys.map((k) => row(id, k, s[k], ctls.get(k), live)).join('')}</table>`, 'SETTINGS')
+    + board(3, 'ir-deep-set', 'SET', `<table>${keys.map((k) => row(id, k, s[k], ctls.get(k), live)).join('')}</table>`, 'SETTINGS')
     + meter('out');
 }
 
