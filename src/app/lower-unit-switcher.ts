@@ -118,7 +118,15 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
  * the meter bridge alone, as big as the height allows (css/components/tiny.css); no POD-22, loudness, racks or bar.
  */
 const TINY_H = 420;
-const tinyFits = () => !POPOUT && window.innerHeight < TINY_H;
+const coarse = () => matchMedia('(pointer: coarse)').matches;
+/**
+ * A phone or tablet held sideways (user, 2026-12-05: "in the mobile horizontal I want to see VU and pod and loudness"
+ * … "the logo and the setting"): the small view with the POD-22 under the meters and the footer bar (the WBSps.ca
+ * logo, the settings cog), never the tiny one (css/components/small.css, html.xtm-land).
+ */
+const landFits = () => !POPOUT && coarse() && window.innerWidth > window.innerHeight
+  && Math.min(window.innerWidth, window.innerHeight) < 1100;
+const tinyFits = () => !POPOUT && !landFits() && window.innerHeight < TINY_H;
 /**
  * A small screen, a phone or a tablet, or a short window (user, 2026-12-05, a 1734 × 470 window: "when this small like
  * on an iphone or tablet I want the VU and the loudness only"): the meter bridge and the loudness scope, nothing else
@@ -126,7 +134,7 @@ const tinyFits = () => !POPOUT && window.innerHeight < TINY_H;
  */
 const SMALL_H = 600, SMALL_TOUCH = 1100;
 const smallFits = () => !POPOUT && !tinyFits() && (window.innerHeight < SMALL_H
-  || (matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) < SMALL_TOUCH));
+  || (coarse() && Math.min(window.innerWidth, window.innerHeight) < SMALL_TOUCH));
 const QUAD_MIN_W = 2400;
 const QUAD_SHORT_MIN_W = 1600;
 const QUAD_B_KEY = 'xtm.quad.b.v1';
@@ -352,6 +360,7 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-tiny', tiny);
     const small = smallFits();
     document.documentElement.classList.toggle('xtm-small', small);
+    document.documentElement.classList.toggle('xtm-land', small && landFits());
     const quad = !tiny && !small && quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }
@@ -502,7 +511,7 @@ export function initLowerUnitSwitcher(): void {
     cancelAnimationFrame(quadRaf);
     quadRaf = requestAnimationFrame(() => {
       const cl = document.documentElement.classList;
-      if (tinyFits() !== cl.contains('xtm-tiny') || smallFits() !== cl.contains('xtm-small')
+      if (tinyFits() !== cl.contains('xtm-tiny') || smallFits() !== cl.contains('xtm-small') || (smallFits() && landFits()) !== cl.contains('xtm-land')
         || (!cl.contains('xtm-tiny') && !cl.contains('xtm-small') && quadFits() !== cl.contains('xtm-quad'))) setMode(currentMode, currentPage);
       else if (document.documentElement.classList.contains('xtm-quad')) quadColumns();
     });

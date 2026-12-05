@@ -8,3 +8,9 @@ html.xtm-small .meter-stack { height: 100vh; height: 100dvh; display: flex; flex
 html.xtm-small #visualizerStage { flex: 0 0 auto; display: flex; justify-content: center; max-height: 50%; min-height: 0; }
 html.xtm-small #visualizerStage > svg { width: 100% !important; height: auto !important; max-height: 100%; }
 html.xtm-small #dbfsStage { display: flex !important; flex: 1 1 0; min-height: 0; min-width: 0; }
+/* Sideways on a phone or tablet (lower-unit-switcher.ts landFits; user, 2026-12-05): the POD-22 under the meters and
+   the footer bar (the logo and the settings cog) at the foot, the loudness between them */
+html.xtm-small.xtm-land body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+html.xtm-small.xtm-land .meter-stack { flex: 1 1 0; height: auto; min-height: 0; }
+html.xtm-small.xtm-land .meter-stack > #pod22Wrap { display: block !important; flex: 0 0 auto; }
+html.xtm-small.xtm-land #auxDrawer { display: block !important; flex: 0 0 auto; }
