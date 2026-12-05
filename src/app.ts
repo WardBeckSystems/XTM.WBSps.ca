@@ -62,8 +62,10 @@ import { inserts } from './audio/engine/inserts';
 import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged } from './audio/engine/sources/xmxl-discovery';
+import { initUiScale } from './app/ui-scale';
 
 export async function initApp(): Promise<void> {
+  initUiScale(); // the chrome in proportion to the window (a huge window, or the browser zoomed out)
   const stageEl = document.getElementById('visualizerStage');
   const podStageEl = document.getElementById('pod22Stage');
   const dbfsStageEl = document.getElementById('dbfsStage');
