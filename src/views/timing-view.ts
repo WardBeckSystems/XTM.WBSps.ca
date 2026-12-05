@@ -12,6 +12,7 @@
  */
 
 import { configManager } from '../config/config-manager';
+import { shownEvery } from '../modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
@@ -44,7 +45,7 @@ const fmtNs = (ns: number) => {
 const hms = (t: number) => new Date(t * 1000).toLocaleTimeString([], { hour12: false });
 
 export class TimingView {
-  private timer: number | null = null;
+  private unwatch: (() => void) | null = null;
   private online = false;
   private ptp: any = null;
   /** Grandmasters and clocks seen this session: a dropout stays as an inactive placeholder. */
@@ -112,14 +113,15 @@ export class TimingView {
       if (k === 'ntp' && t.checked) this.ntpAt = 0;
       this.poll();
     });
+    // polled only while on screen (and once at the start)
     this.poll();
-    this.timer = window.setInterval(() => this.poll(), POLL_MS);
+    this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     return this;
   }
 
   destroy(): void {
-    if (this.timer !== null) window.clearInterval(this.timer);
-    this.timer = null;
+    this.unwatch?.();
+    this.unwatch = null;
     this.closeFix();
   }
 
@@ -186,7 +188,6 @@ export class TimingView {
   }
 
   private async poll(): Promise<void> {
-    if (!this.el.offsetParent && this.ptp !== null) return; // hidden: keep the last view, skip the fetch
     try {
       const r = await fetch(`${DAEMON}/api/aoip/multicast`, { cache: 'no-store' });
       if (!r.ok) throw new Error(String(r.status));

@@ -8,6 +8,7 @@ import type { MeterArt } from '../../WebRouter/src';
 import { makePolar, makeArc, tickLine } from './xtm/lib/svg';
 import { R } from './xtm/layout/wbs-layout';
 import { VU_RED } from './xtm/faces/vu/vu-scale';
+import { isShown } from '../modules/visible-loop';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -109,9 +110,11 @@ export class PhaseMeter {
 
   /** Correlation -1 … +1, with a movement's damping. */
   set(corr: number): void {
+    // off screen: nothing (isShown is the observer's word; offsetParent forced a layout of the page every frame)
+    if (!isShown(this.el)) return;
     this.sync();
     const target = Math.max(-1, Math.min(1, Number.isFinite(corr) ? corr : 0));
     this.val += (target - this.val) * 0.2;
-    if (this.el.isConnected && this.el.offsetParent !== null) this.draw();
+    this.draw();
   }
 }

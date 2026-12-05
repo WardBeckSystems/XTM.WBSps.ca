@@ -12,7 +12,7 @@ body.theme-wbs-ca {
   --ink-secondary: #454c59;
   --ink-muted: #6c7077;
 }
-html:has(body.theme-wbs-ca) {
+html:has(> body.theme-wbs-ca) {
   background-color: #111316;
 }
 body.theme-wbs-ca .wbs-ca-only {

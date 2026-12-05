@@ -115,5 +115,11 @@ export const shownFrames = (el: Element, fn: (now: number) => void): (() => void
 /** "Don't draw what we don't need to see over and over" (user, 2026-12-04): writes that do nothing when the value is
  *  already there, so a frame loop writing the same thing costs no style or layout work. */
 export const putVar = (el: HTMLElement | SVGElement, name: string, v: string): void => { if (el.style.getPropertyValue(name) !== v) el.style.setProperty(name, v); };
-export const putText = (el: Element, v: string): void => { if (el.textContent !== v) el.textContent = v; };
+/** Text written into the element's own text node (its data), not a new node: textContent = … inserts a node, and an
+ *  insertion sets off every :has() above it (a style recalculation of the page each frame: 30 % of the CPU) */
+export const putText = (el: Element, v: string): void => {
+  const t = el.firstChild;
+  if (t && t === el.lastChild && t.nodeType === 3) { if ((t as Text).data !== v) (t as Text).data = v; }
+  else if (el.textContent !== v) el.textContent = v;
+};
 export const putAttr = (el: Element, name: string, v: string): void => { if (el.getAttribute(name) !== v) el.setAttribute(name, v); };

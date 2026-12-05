@@ -15,6 +15,7 @@
  */
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
+import { shownEvery } from '../modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
@@ -56,7 +57,7 @@ const misc = (r: any, _ip?: unknown, note = '') =>
   [fmt(r)].filter(Boolean).map((t) => `<span class="dv-sub">${esc(String(t))}</span>`).join('') + note;
 
 export class DiscoveryView {
-  private timer: number | null = null;
+  private unwatch: (() => void) | null = null;
   private d: any = null;
   private online: boolean | null = null;
   /** The row whose SDP is open ("wild|key", "mine|key", "wrapped|id"). */
@@ -129,10 +130,9 @@ export class DiscoveryView {
       if (f) this.post({ import: await f.text() });
       (e.target as HTMLInputElement).value = '';
     });
+    // polled only while on screen (and once at the start)
     this.poll();
-    this.timer = window.setInterval(() => {
-      if (this.el.offsetParent !== null) this.poll();
-    }, POLL_MS);
+    this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     return this;
   }
 
@@ -187,8 +187,8 @@ export class DiscoveryView {
   }
 
   destroy(): void {
-    if (this.timer !== null) window.clearInterval(this.timer);
-    this.timer = null;
+    this.unwatch?.();
+    this.unwatch = null;
   }
 
   private poll(): void {

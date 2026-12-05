@@ -143,7 +143,7 @@ body.theme-mxl {
     radial-gradient(ellipse at 50% 0%, #0d1f52 0%, var(--mxl-deep) 70%);
   background-attachment: fixed;
 }
-html:has(body.theme-mxl) {
+html:has(> body.theme-mxl) {
   background-color: #040a1c;
 }
 /* Footer bar and the Settings drawer */
@@ -644,8 +644,8 @@ body.theme-mxl .pg-svg .pg-brand-mxl { display: inline; }
    the frames round LEFT / RIGHT, the LCD. */
 body.theme-mxl #xtm_center_controls_group path[fill="#15803d"] { fill: #2654b4; }
 body.theme-mxl #xtm_center_controls_group rect[fill="#040605"] { fill: #050b1c; stroke: #142f72; }
-body.theme-mxl #xvfd_group circle[fill="#c8f53c"] { fill: #dbe7ff; }
-body.theme-mxl #xvfd_group circle[fill="rgba(150,200,60,.06)"] { fill: rgba(147, 187, 255, 0.08); }
+body.theme-mxl #xvfd_group :is(circle, .dm-dots)[fill="#c8f53c"] { fill: #dbe7ff; stroke: #dbe7ff; }
+body.theme-mxl #xvfd_group :is(circle, .dm-dots)[fill="rgba(150,200,60,.06)"] { fill: rgba(147, 187, 255, 0.08); stroke: rgba(147, 187, 255, 0.08); }
 body.theme-mxl .wbs-frame-green:is(rect, path) { stroke: #2654b4; }
 body.theme-mxl text.wbs-frame-green { fill: #5b86e0; }
 

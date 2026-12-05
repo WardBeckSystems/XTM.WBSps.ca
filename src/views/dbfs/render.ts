@@ -12,6 +12,7 @@ import { drawNtpDots } from './ntp-dots';
 import { drawWatermarkMarks } from './watermark-marks';
 import { updateHudReadout, drawSignalLossWarning } from './hud-readout';
 import { drawSampleScope } from './sample-scope';
+import { isShown } from '../../modules/visible-loop';
 
 /* Per-frame render: push the live sample, refresh the offscreen graph, blit, draw live overlays + HUD. */
 
@@ -26,6 +27,8 @@ export function renderFrame(v: DbfsView, _model: XtmModel, levels: MeterFrameTel
   trackSignal(v, levels, live, now);
 
   v.push(live.liveL, live.liveR, live.liveLufsM, live.liveLufsS, live.livePhase, live.liveSum, live.liveDiff, live.liveLufsI);
+  // the history is kept (the scope shows the past when it comes back); off screen nothing is drawn
+  if (!v.canvas || !isShown(v.canvas)) return;
 
   const W = v.w;
   const H = v.h;

@@ -18,6 +18,7 @@
  */
 
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
+import { shownEvery } from '../modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 4000;
@@ -94,7 +95,8 @@ async function getJson(path: string): Promise<any | null> {
 }
 
 export class PipelineGraph {
-  private timer: number | null = null;
+  private unwatch: (() => void) | null = null;
+  private polling = false;
   private pipeline: any = null;
   private aoip: any = null;
   private online = false;
@@ -335,9 +337,11 @@ export class PipelineGraph {
 
   start(): void {
     this.draw();
+    // polled only while on screen (no timer at all off it)
     const tick = async () => {
-      // Only poll while the data tab is on screen.
-      if (this.el.offsetParent !== null) {
+      if (this.polling) return;
+      this.polling = true;
+      try {
         const [p, a, t, r] = await Promise.all([getJson('/api/pipeline'), getJson('/api/aoip'), getJson('/api/testpoint'), getJson('/api/receiver')]);
         this.receivers = r ?? {};
         this.online = !!(p || a);
@@ -345,15 +349,15 @@ export class PipelineGraph {
         this.aoip = a;
         this.testPoint = t?.point ?? null;
         this.draw();
-      }
-      this.timer = window.setTimeout(tick, POLL_MS);
+      } finally { this.polling = false; }
     };
-    tick();
+    this.unwatch?.();
+    this.unwatch = shownEvery(this.el, POLL_MS, () => void tick());
   }
 
   stop(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
+    this.unwatch?.();
+    this.unwatch = null;
   }
 
   // ───────────────────────── model ─────────────────────────

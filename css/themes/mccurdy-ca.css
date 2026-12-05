@@ -446,7 +446,7 @@ body.theme-mccurdy-dark {
   --ink-muted: #94a3b8;
   --accent: #3892d4;
 }
-html:has(body.theme-mccurdy-dark) {
+html:has(> body.theme-mccurdy-dark) {
   background-color: #16222c;
 }
 body.theme-mccurdy-dark .xt-deg {

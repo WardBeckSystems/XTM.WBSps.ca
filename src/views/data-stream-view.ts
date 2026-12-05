@@ -30,7 +30,7 @@ import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
-import { isShown, putAttr, ShownTimer } from '../modules/visible-loop';
+import { isShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
 
 /** Ring audio fades out with age and is gone this many seconds after the write head passed. */
 const FADE_S = 8;
@@ -336,19 +336,19 @@ export class DataStreamView {
       const headSecEl = this.container.querySelector('#rcEyeHeadSec');
       // No header: the flow line is drawn inside the eye's hub (next frame) and is its tooltip
       const setLabel = (t: string) => { this.eyeLabel = t; if (this.eyeCanvas) this.eyeCanvas.title = t; };
-      if (clkEl) clkEl.textContent = new Date().toISOString().slice(11, 23);
+      if (clkEl) putText(clkEl, new Date().toISOString().slice(11, 23));
       if (eyeFlow) {
         const sr = eyeFlow.sample_rate || 48000;
         const len = eyeFlow.buffer_length || this.RING_CAPACITY;
         const lag = (eyeFlow.write_head - eyeFlow.meter_head + len) % len;
-        if (secEl) secEl.textContent = `#${eyeFlow.meter_head}`;
-        if (lagEl) lagEl.textContent = `${(eyeFlow.meter_head / sr).toFixed(3)}s · lag ${(lag / sr * 1000).toFixed(1)} ms`;
-        if (headIdxEl) headIdxEl.textContent = `#${eyeFlow.write_head}`;
-        if (headSecEl) headSecEl.textContent = `${(eyeFlow.write_head / sr).toFixed(3)}s / ${len.toLocaleString()} frames`;
+        if (secEl) putText(secEl, `#${eyeFlow.meter_head}`);
+        if (lagEl) putText(lagEl, `${(eyeFlow.meter_head / sr).toFixed(3)}s · lag ${(lag / sr * 1000).toFixed(1)} ms`);
+        if (headIdxEl) putText(headIdxEl, `#${eyeFlow.write_head}`);
+        if (headSecEl) putText(headSecEl, `${(eyeFlow.write_head / sr).toFixed(3)}s / ${len.toLocaleString()} frames`);
         // The selected signal's own buffer and quantum
         const ch = eyeFlow.channel_count || 2;
         const q = eyeFlow.packet_frames || eyeFlow.quantum || 0;
-        const set = (id: string, t: string) => { const el = this.container?.querySelector('#' + id); if (el) el.textContent = t; };
+        const set = (id: string, t: string) => { const el = this.container?.querySelector('#' + id); if (el) putText(el, t); };
         set('rcEyeBufVal', `${len.toLocaleString()} FRAMES (${(len / sr).toFixed(1)}s)`);
         set('rcEyeBufSub', `${(len * ch * 4 / 1e6).toFixed(2)} MB · ${ch} ch Float32 · ${eyeFlow.shm_path ? '/dev/shm · PROT_READ zero copy' : eyeFlow.kind === 'meter' ? 'VU meter ring (browser)' : 'TAP ring'}`);
         set('rcEyeQVal', q ? `${q} FRAMES` : '—');
@@ -357,9 +357,9 @@ export class DataStreamView {
           ? `${eyeFlow.label} · ${eyeFlow.source || ''} · ring ${eyeFlow.buffer_length / eyeFlow.packet_frames <= 64 ? `10 × ${eyeFlow.packet_frames} fr` : `${(eyeFlow.ring_ms / 1000).toFixed(0)} s`} (${eyeFlow.ring_frames.toLocaleString()} fr)${eyeFlow.status !== 'running' ? ' · ' + String(eyeFlow.status).toUpperCase() : ''}`
           : `${String(eyeFlow.label).replace(/\s*\([^)]*\)\s*$/, '')} · ${eyeFlow.channel_count}ch @ ${sr / 1000}kHz`);
       } else {
-        if (secEl) secEl.textContent = '—';
-        if (headIdxEl) headIdxEl.textContent = 'HEAD: —';
-        if (headSecEl) headSecEl.textContent = 'no MXL ring data';
+        if (secEl) putText(secEl, '—');
+        if (headIdxEl) putText(headIdxEl, 'HEAD: —');
+        if (headSecEl) putText(headSecEl, 'no MXL ring data');
         setLabel(this.ringsFresh() ? 'no test point' : 'NO MXL DATA · start ward-beck-audio-tab.py (port 8467)');
       }
     }

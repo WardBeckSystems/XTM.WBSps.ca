@@ -3,6 +3,7 @@
  * Logging tab: telemetry export (moved here from Settings) and the TAP's own log, live
  * (GET /api/log?since=), with the diagnostics bundle a tester can send.
  */
+import { shownEvery } from '../modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
@@ -14,7 +15,7 @@ const esc = (v: unknown) =>
 export class LoggingView {
   private seq = 0;
   private lines: string[] = [];
-  private timer: number | null = null;
+  private unwatch: (() => void) | null = null;
   private online: boolean | null = null;
   private filter = '';
   private problemsOnly = false;
@@ -54,18 +55,18 @@ export class LoggingView {
       const done = (ok: boolean) => { copy.textContent = ok ? 'copied' : 'copy failed'; setTimeout(() => { copy.textContent = 'copy'; }, 1500); };
       navigator.clipboard?.writeText(text).then(() => done(true), () => done(this.copyFallback(text))) ?? done(this.copyFallback(text));
     });
+    // polled only while on screen (and once at the start, for the TAP's state)
     this.poll();
-    this.timer = window.setInterval(() => this.poll(), POLL_MS);
+    this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     return this;
   }
 
   destroy(): void {
-    if (this.timer !== null) window.clearInterval(this.timer);
-    this.timer = null;
+    this.unwatch?.();
+    this.unwatch = null;
   }
 
   private async poll(): Promise<void> {
-    if (!this.el.offsetParent && this.online !== null) return; // hidden: poll again when shown
     try {
       const r = await fetch(`${DAEMON}/api/log?since=${this.seq}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(String(r.status));
