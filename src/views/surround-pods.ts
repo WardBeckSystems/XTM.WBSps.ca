@@ -22,7 +22,7 @@ export class Surround51 {
       const cell = document.createElement('div');
       cell.className = 'p22m-pair';
       this.host.appendChild(cell);
-      return new Pod22Micro(cell, labels);
+      return new Pod22Micro(cell, labels, 26);
     });
   }
 
