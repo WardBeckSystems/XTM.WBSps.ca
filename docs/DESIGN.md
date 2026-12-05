@@ -57,7 +57,8 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 6. **The window decides the layout, by geometry, not breakpoints.**
    - Quadrants: 2400 px wide and up, or 1600 wide and so short the meters would take half the height: meters |
      loudness on top, two racks below (click a tab: the left rack; Shift + click: the right one). In the meters'
-     column the POD-22 sits right under the meters and the 5.1 strip below the POD-22, never beside it.
+     column the POD-22 sits right under the meters and the 5.1 strip below the POD-22, never beside it. The two
+     racks wear one module height and meet flush at the split.
    - Over two monitors: split at the seam; meters and racks never straddle it (`src/app/monitor-seam.ts`).
    - Under 420 px tall: the meter bridge alone, as tall as the window.
    - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
