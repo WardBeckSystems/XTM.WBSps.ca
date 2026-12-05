@@ -27,18 +27,25 @@ const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export type DotColour = 'red' | 'green' | 'blue' | 'yellow';
 const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF], yellow: [DM_YELLOW, DM_YELLOW_OFF] };
 
-export function dotNameSvg(text: string, cols = 16, colour: DotColour = 'red'): string {
+/** A name up to this many times the screen's width is squeezed in whole (user, 2026-12-05: "cheat this to fit"):
+ *  narrower letters in the same screen; a longer one scrolls, squeezed as much */
+const SQUEEZE = 2;
+
+export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'red'): string {
   const [on, off] = INK[colour];
   const t = text.replace(/\s+/g, ' ').trim();
+  // the screen keeps its size (--dm-cols); the drawing inside it holds `cols` letters, stretched to fill it
+  const cols = t.length > screenCols ? Math.min(t.length, Math.floor(screenCols * SQUEEZE)) : screenCols;
+  const fit = cols === screenCols ? 'xMinYMid meet' : 'none';
   const w = cols * PITCH - 1.2 + 1.6;
   const vb = `-0.8 -0.8 ${w.toFixed(1)} 7.6`;
   if (t.length <= cols) {
-    return `<svg viewBox="${vb}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(t.padEnd(cols), 0, 0, 1, on, off)}</svg>`;
+    return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(t.padEnd(cols), 0, 0, 1, on, off)}</svg>`;
   }
   // the off dots stay put (the screen), the lit ones run: name, gap, name again, so the loop is seamless
   const run = t + ' '.repeat(GAP) + t;
   const shift = (t.length + GAP) * PITCH;
-  return `<svg viewBox="${vb}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">`
+  return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">`
     + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off)
     + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${((t.length + GAP) * 0.28).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent')}</g></svg>`;
 }
