@@ -3,11 +3,15 @@ import type { DbfsView } from '../dbfs-view';
 import type { ScopeLayout } from './layout';
 import { isWarpedMode } from './time-modes';
 import { drawSparkle } from './ntp-dots';
+import { bpmFeed } from '../../app/bpm-feed';
 
 /**
  * Draw vertical minute lines with sparkles of clocking along the dBFS Scope Graph Timeline.
  * At every minute boundary (:00 seconds), a vertical dashed hairline with animated sparkles
  * moves across the screen in perfect lockstep with the waveform, compressing on the log scale.
+ *
+ * With a tempo (the BPM module, app/bpm-feed.ts) the sparkles are fireworks on the beat of the tempo heard
+ * at their own minute, counted from that minute: not the tempo playing now (user, 2026-12-04).
  */
 export function drawMinuteMarkers(v: DbfsView, ctx: CanvasRenderingContext2D, L: ScopeLayout, nowMs: number): void {
   const { dpr, padL, padT, plotW, plotH, maxX } = L;
@@ -60,11 +64,16 @@ export function drawMinuteMarkers(v: DbfsView, ctx: CanvasRenderingContext2D, L:
     // 2. Sparkles of Clocking along the Vertical Minute Hairline
     // Sparkles drift gracefully and twinkle as the minute marker compresses to the left
     const hairSparkleCount = 4;
+    const bpm = bpmFeed.bpmAt(mMs);
+    // beats since the sparkle's minute, at that minute's tempo; each beat a burst that fades before the next
+    const beats = bpm ? (nowMs - mMs) * bpm / 60000 : 0;
+    const burst = bpm ? Math.exp(-(beats - Math.floor(beats)) * 5) : 0;
     for (let h = 0; h < hairSparkleCount; h++) {
       const seedH = h * 79 + (mMs % 10000);
-      const progress = ((nowMs * 0.0004 + seedH * 0.15) % 1.0);
+      // with a tempo the sparkles climb one plot height every four bars (16 beats), spread a beat apart
+      const progress = bpm ? (((beats + h * 4) / 16 + seedH * 0.15) % 1.0) : ((nowMs * 0.0004 + seedH * 0.15) % 1.0);
       const hy = padT + plotH * (1 - progress);
-      const flickerH = Math.sin(nowMs * 0.006 + seedH);
+      const flickerH = bpm ? -0.2 + 1.2 * burst : Math.sin(nowMs * 0.006 + seedH);
       if (flickerH > -0.2) {
         const hSize = (1.8 + (flickerH + 0.2) * 1.5) * dpr;
         const hCol = isMcCurdy

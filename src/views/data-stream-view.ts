@@ -19,6 +19,7 @@ import {
 } from '../audio/engine/sources/xmxl-discovery';
 import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
+import { BpmModule } from './bpm-module';
 import { PhaseMeter } from './phase-meter';
 import { Pod22Rack8 } from './pod22-micro';
 import { MeterRing } from './meter-ring';
@@ -189,8 +190,11 @@ export class DataStreamView {
     });
     if (rxPhaseMod) this.container?.querySelector('.rc-top-monitoring-deck')?.appendChild(rxPhaseMod);
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
-    // Nielsen lives in the Logging rack (user, 2026-12-01)
-    later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm)));
+    // Nielsen lives in the Logging rack (user, 2026-12-01); the tempo of a flow beside it (user, 2026-12-04)
+    const bpm = new BpmModule(() => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
+    const bpmMod = mod('BPM', bpm.el);
+    bpmMod.classList.add('bpm-mod');
+    later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm), spacer(), bpmMod));
   }
 
   private renderHtml(): string {

@@ -31,6 +31,7 @@
 @import "./components/clock-popup.css";
 @import "./components/ntp-receipt.css";
 @import "./components/watermark.css";
+@import "./components/bpm.css";
 @import "./components/rack-tones.css";
 @import "./components/input-picker.css";
 @import "./components/monitor-knob.css";

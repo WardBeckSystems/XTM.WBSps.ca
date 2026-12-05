@@ -1,0 +1,13 @@
+/* Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* BPM module in the Logging rack (src/views/bpm-module.ts): the receiver's picker, a lamp on the beat,
+   the tempo on a red dot-matrix screen. Colours come from the module (themes) and the red screen. */
+.bpm-body { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 6px; }
+.bpm-body .dm-select { width: 100%; }
+.bpm-lamp {
+  width: 14px; height: 14px; border-radius: 50%; margin-top: 10px;
+  background: color-mix(in srgb, var(--tone-ok, #4ade80) 25%, #000);
+  box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.6);
+}
+.bpm-lamp.lit-green { background: var(--tone-ok, #4ade80); box-shadow: 0 0 10px var(--tone-ok, #4ade80); }
+.bpm-body .bpm-screen { font-size: 26px; }
+.bpm-unit { font-size: 9px; letter-spacing: 0.12em; color: var(--wbs-ink, #e6eaee); opacity: 0.7; }
