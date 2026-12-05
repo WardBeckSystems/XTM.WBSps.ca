@@ -45,6 +45,7 @@ import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
 import { initRackRatio } from './app/rack-ratio';
+import { initRackPan } from './app/rack-pan';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
@@ -299,6 +300,7 @@ export async function initApp(): Promise<void> {
   initTimeModule(ctx);
   initLowerUnitSwitcher();
   initRackRatio();
+  initRackPan();
   initDotSelects();
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initMetersPreview();
