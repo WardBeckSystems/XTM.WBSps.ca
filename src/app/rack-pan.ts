@@ -9,10 +9,11 @@
 
 /** The aluminium: the module's own face (trims, foot, the room between its groups) or the bay behind it (pressed
  *  on themselves), its top strip and a blank panel (anything in them) */
-const FACE = '.wbs-mod, .dv-m498, .wbs-bay';
-const GRAB = '.wbs-mod-top, .rack-blank';
+const FACE = '.wbs-mod, .dv-m498, .wbs-bay, .wr-grid-card, .wr-wire-wrap, .wr-grid :is(th, td):not(.wr-td-crosspoint)';
+/** the router's are its table's top and foot rows and the M498's top strip */
+const GRAB = '.wbs-mod-top, .rack-blank, .dv-m498-top, .wr-grid .wr-mod-top, .wr-grid .wr-mod-foot';
 /** what is never a handle, even on the aluminium */
-const NOT = 'button, a, input, select, textarea, label, canvas, svg, [role="button"], [role="slider"], [tabindex], .wbs-screw, .dm-name, .wbs-mod-meter';
+const NOT = 'button, a, input, select, textarea, label, canvas, svg, [role="button"], [role="slider"], [tabindex], .wbs-screw, .dv-screw, .wr-td-crosspoint, .dm-name, .wbs-mod-meter';
 const MOVE = 4; // px before a press is a pan
 
 const isHandle = (t: Element): boolean => {
@@ -63,10 +64,11 @@ export function initRackPan(): void {
         window.getSelection()?.removeAllRanges();
       }
       ev.preventDefault();
-      box.scrollLeft = l0 - dx;
-      box.scrollTop = t0 - dy;
+      // instant: a rack that scrolls smoothly would chase the hand and fall behind it
+      box.scrollTo({ left: l0 - dx, top: t0 - dy, behavior: 'instant' as ScrollBehavior });
     };
-    const up = () => {
+    const up = (ev: Event) => {
+      if (!ev.isTrusted) return; // our own pointercancel, sent to stop a hold, is not the end of the pan
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
