@@ -71,17 +71,19 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
 /**
- * The footer's four drop-ups, INPUTS · PROCESSORS · ANALYZERS · OUTPUTS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · PROCESSORS · ANALYZERS · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
-  ['INPUTS', ['receivers', 'discovery', 'reftones', 'generators', 'arpeggio', 'coms']],
+  ['INPUTS', ['receivers', 'discovery', 'reftones', 'generators', 'arpeggio']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
   ['ANALYZERS', ['loudness', 'data', 'pipeline', 'scanalyzers', 'sprockets', 'timing', 'logging']],
   ['OUTPUTS', ['routing', 'p160', 'distribution', 'mxl', 'monitoring']],
+  // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
+  ['INTERCOM', ['coms']],
 ];
 
 function groupMenu(menu: HTMLElement): HTMLElement[] {
@@ -261,7 +263,10 @@ export function initLowerUnitSwitcher(): void {
       g.classList.toggle('on', !!on);
       g.classList.toggle('on-b', !!g.querySelector('.footer-view-btn.active-b'));
       const now = g.querySelector('.fv-group-now');
-      if (now) now.textContent = on?.querySelector('.footer-view-name')?.textContent ?? '';
+      // the group's own name not said twice (INTERCOM · INTERCOM → INTERCOM, INTERCOM · INTERCOM 2 → INTERCOM · 2)
+      const said = on?.querySelector('.footer-view-name')?.textContent ?? '';
+      const grp = g.dataset.group ?? '';
+      if (now) now.textContent = said.toUpperCase().startsWith(grp) ? said.slice(grp.length).trim() : said;
       g.classList.remove('open');
     }
     if (currentName) currentName.textContent = buttons.find((b) => b.dataset.view === mode && pageOf(b) === page)?.querySelector('.footer-view-name')?.textContent ?? mode;
