@@ -229,3 +229,7 @@
 .dv-m498 .dv-row:hover .dv-strip { box-shadow: inset 0 0 0 1px #f97316; }
 /* the latching key: the kit's size, centred on its line */
 .dv-m498 .dv-sq { width: var(--wbs-keyw, 19px); height: var(--wbs-key, 17px); max-height: none; aspect-ratio: auto; align-self: center; border-radius: 2px; }
+/* MINE folded by name: ×n doubles, GST the GStreamer twin (lit while it sends) */
+.dv-dup, .dv-gst { flex: none; font: 800 0.55rem ui-monospace, monospace; padding: 0 3px; margin-left: 3px; border-radius: 2px; border: 1px solid currentColor; opacity: 0.6; }
+.dv-dup { color: #b45309; opacity: 0.9; }
+.dv-gst.dv-on { color: #16a34a; opacity: 1; }

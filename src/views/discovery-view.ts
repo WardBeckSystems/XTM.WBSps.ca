@@ -305,17 +305,30 @@ export class DiscoveryView {
 
     // Sending first (lit), then the rest in group order
     const mine: any[] = [...(d.mine ?? [])].sort((a: any, b: any) => Number(!!b.running) - Number(!!a.running));
-    // Two flavours of each transmitter (native and its GStreamer twin): a rack of M498s each
-    const mineHtml = (m: any) => {
+    // Grouped by family, a module (or two) each (user, 2026-12-04: "too much to discover … need more groups"): one row
+    // per name, its GStreamer twin and its doubles folded into it (GST lit when the twin sends, ×n for doubles)
+    const base = (m: any) => String(m.name).replace(/\s*\(gst\)$/, '');
+    const rowsOf = new Map<string, any[]>();
+    for (const m of mine) { const k = base(m); rowsOf.set(k, [...(rowsOf.get(k) ?? []), m]); }
+    const mineHtml = ([name, all]: [string, any[]]) => {
+      const m = all.find((x) => x.engine !== 'gst') ?? all[0];
+      const gst = all.filter((x) => x.engine === 'gst');
+      const n = all.length - gst.length;
+      const on = all.some((x) => x.running);
       const r = `mine|${m.key}`;
-      return `<div class="dv-row${sel(r)}${m.running ? ' dv-live' : ''}" data-row="${esc(r)}" aria-label="${esc(m.name)} ${m.running ? 'sending' : 'off'}"><span class="dv-strip"${tint(m)}>
-        <span class="dv-name" title="${esc(m.name)}">${esc(String(m.name).replace(/\s*\(gst\)$/, ''))}</span>
+      return `<div class="dv-row${sel(r)}${on ? ' dv-live' : ''}" data-row="${esc(r)}" aria-label="${esc(name)} ${on ? 'sending' : 'off'}"><span class="dv-strip"${tint(m)}>
+        <span class="dv-name" title="${esc(name)}">${esc(name)}</span>${n > 1 ? `<b class="dv-dup" title="${n} transmitters of this name">×${n}</b>` : ''}${gst.length ? `<b class="dv-gst${gst.some((x) => x.running) ? ' dv-on' : ''}" title="A GStreamer twin too">GST</b>` : ''}
         ${misc(m, undefined, m.error ? `<b class="dv-sub dv-err">${esc(m.error)}</b>` : '')}
       </span>${KEY}</div>`;
     };
-    this.el.querySelector('#dvMine')!.innerHTML =
-      m498('MINE', mine.filter((m) => m.engine !== 'gst').map(mineHtml)) +
-      (mine.some((m) => m.engine === 'gst') ? m498('MINE gst', mine.filter((m) => m.engine === 'gst').map(mineHtml)) : '');
+    const FAMILIES: [string, RegExp][] = [
+      ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1)/i], ['BATCH', /^Batch\b/i], ['MASTER BUS', /^Master Bus/i],
+      ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['POD-33', /^POD-33/i], ['LOOPS', /./],
+    ];
+    const fam = new Map<string, [string, any[]][]>();
+    for (const e of rowsOf) { const f = FAMILIES.find(([, re]) => re.test(e[0]))![0]; fam.set(f, [...(fam.get(f) ?? []), e]); }
+    this.el.querySelector('#dvMine')!.innerHTML = FAMILIES.filter(([f]) => fam.has(f)).map(([f]) => m498(f, fam.get(f)!.map(mineHtml))).join('')
+      || m498('MINE', []);
 
     const wrapped: any[] = d.wrapped ?? [];
     this.el.querySelector('#dvWrapped')!.innerHTML = m498('WRAPPED', wrapped.map((w) => {
