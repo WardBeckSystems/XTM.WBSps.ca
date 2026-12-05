@@ -210,7 +210,7 @@ body.theme-mxl .p22-legend {
   fill: #9fb6e6;
 }
 body.theme-mxl .meter-unit.dbfs-unit {
-  --dbfs-bg: #050d22;
+  --dbfs-bg: #142f72;
   background: #050d22;
   border-top: 1px solid var(--mxl-line);
 }
@@ -639,14 +639,15 @@ body.theme-mxl { --mod-brand: 'MXL'; }
 body.theme-mxl .pg-svg .pg-brand-wbs { display: none; }
 body.theme-mxl .pg-svg .pg-brand-mxl { display: inline; }
 
-/* The meter bridge's centre unit in MXL purple (user, 2026-12-04: "in the MXL the green in the VU here should go
-   purple … and so the back ground … and the lcd colour"): the plate, the frames round LEFT / RIGHT, the LCD. */
-body.theme-mxl #xtm_center_controls_group path[fill="#15803d"] { fill: #6d28d9; }
-body.theme-mxl #xtm_center_controls_group rect[fill="#040605"] { fill: #08040f; stroke: #2e1065; }
-body.theme-mxl #xvfd_group circle[fill="#c8f53c"] { fill: #d8b4fe; }
-body.theme-mxl #xvfd_group circle[fill="rgba(150,200,60,.06)"] { fill: rgba(192, 132, 252, 0.07); }
-body.theme-mxl .wbs-frame-green:is(rect, path) { stroke: #a855f7; }
-body.theme-mxl text.wbs-frame-green { fill: #a855f7; }
+/* The meter bridge's centre unit in the MXL meters' blue (user, 2026-12-04: first "the green … should go purple … and
+   so the back ground … and the lcd colour", then "the purple should match the blue of the meters"): the plate,
+   the frames round LEFT / RIGHT, the LCD. */
+body.theme-mxl #xtm_center_controls_group path[fill="#15803d"] { fill: #2654b4; }
+body.theme-mxl #xtm_center_controls_group rect[fill="#040605"] { fill: #050b1c; stroke: #142f72; }
+body.theme-mxl #xvfd_group circle[fill="#c8f53c"] { fill: #dbe7ff; }
+body.theme-mxl #xvfd_group circle[fill="rgba(150,200,60,.06)"] { fill: rgba(147, 187, 255, 0.08); }
+body.theme-mxl .wbs-frame-green:is(rect, path) { stroke: #2654b4; }
+body.theme-mxl text.wbs-frame-green { fill: #5b86e0; }
 
 /* SCANALYZERS (Scanalyzers.WBSps.ca): the history windows wear the MXL square meters' blue face, white lettering, the PPM's yellow */
 body.theme-mxl .sz-mod {

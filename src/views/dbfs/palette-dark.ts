@@ -28,6 +28,7 @@ export function createDarkPalette(): Record<string, string> {
     fillR: 'rgba(239, 68, 68, 0.08)',
     fillSum: 'rgba(34, 197, 94, 0.09)',
     fillDiff: 'rgba(6, 182, 212, 0.08)',
-    fillLufs: 'rgba(244, 144, 44, 0.14)'
+    fillLufs: 'rgba(244, 144, 44, 0.14)',
+    phase: 'rgba(168, 85, 247, 0.85)', // the phase band and its trace (MXL: blue)
   };
 }

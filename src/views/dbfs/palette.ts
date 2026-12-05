@@ -3,8 +3,9 @@ import type { DbfsView } from '../dbfs-view';
 import { PAL_MC } from './palette-mccurdy';
 import { PAL_WBS_CA } from './palette-wbs-ca';
 import { PAL_MC_DARK } from './palette-mccurdy-dark';
+import { PAL_MXL } from './palette-mxl';
 
-/** Palette follows the page mode (Ward-Beck.ca = M600 cream aluminum, McCurdy = cream paper, McCurdy.ca = studio blue). */
+/** Palette follows the page mode (Ward-Beck.ca = M600 cream aluminum, McCurdy = cream paper, McCurdy.ca = studio blue, MXL = its meters' blue). */
 export function applyThemePalette(v: DbfsView): boolean {
   if (!v.PAL_DARK) v.PAL_DARK = { ...v.PAL };
 
@@ -18,6 +19,9 @@ export function applyThemePalette(v: DbfsView): boolean {
   } else if (isMcLight) {
     v.PAL = { ...v.PAL_DARK, ...PAL_MC };
     return true; // Light cream paper
+  } else if (document.body.classList.contains('theme-mxl')) {
+    v.PAL = { ...v.PAL_DARK, ...PAL_MXL };
+    return false; // the MXL meters' blue
   } else if (isMcDark) {
     v.PAL = { ...v.PAL_DARK, ...PAL_MC_DARK };
     return false; // Studio blue background

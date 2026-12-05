@@ -13,19 +13,21 @@ export function drawPhasePlot(v: DbfsView, ctx: CanvasRenderingContext2D, L: Sco
   const { minX, targetSamples, startIdx } = win;
   const yTop = dbToY(-46), yBot = dbToY(-60);   // half-height band at the bottom
   const degToY = (deg: number) => yBot - (deg / 180) * (yBot - yTop);
-  const phaseCol = 'rgba(168, 85, 247, 0.85)';
+  const phaseCol = v.PAL.phase ?? 'rgba(168, 85, 247, 0.85)';
 
   // Band, guide lines and scale
   ctx.save();
-  ctx.fillStyle = mc ? 'rgba(168, 85, 247, 0.06)' : 'rgba(168, 85, 247, 0.05)';
+  ctx.fillStyle = phaseCol; ctx.globalAlpha = mc ? 0.07 : 0.06;
   ctx.fillRect(padL, yTop, plotW, yBot - yTop);
+  ctx.globalAlpha = 1;
   ctx.setLineDash([3 * dpr, 4 * dpr]);
   ctx.lineWidth = 1 * dpr;
-  ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+  ctx.strokeStyle = phaseCol; ctx.globalAlpha = 0.4;
   for (const d of [0, 90, 180]) {
     const y = Math.round(degToY(d)) + 0.5;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
   }
+  ctx.globalAlpha = 1;
   ctx.setLineDash([]);
   ctx.font = `bold ${Math.round(10 * dpr)}px ui-monospace, "SF Mono", monospace`;
   ctx.textAlign = 'right';
