@@ -90,15 +90,23 @@ function fit(stage: HTMLElement): void {
   const pieces = bays.map(atoms);
   const pageOf = new Map<Piece, number>();
   let rack = 0, used = 0;
-  for (const p of pieces.flat()) {
-    if (used && used + p.u > lay.n) { rack++; used = 0; }
-    used += p.u;
-    pageOf.set(p, Math.floor(rack / rows));
-  }
+  pieces.forEach((ps, i) => {
+    // a bay with data-rack-break="page" starts a tab of its own (SPROCKETS: the M411s on MAG WRITER)
+    if (bays[i].getAttribute('data-rack-break') === 'page' && ps.length && (used || rack % rows)) {
+      rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
+    }
+    for (const p of ps) {
+      if (used && used + p.u > lay.n) { rack++; used = 0; }
+      used += p.u;
+      pageOf.set(p, Math.floor(rack / rows));
+    }
+  });
   const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
   const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   pageOf.forEach((pg, p) => { if (pg !== page) p.el.classList.add('rack-spill'); });
   const shown = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page).map((p) => p.u));
+  // a bay with nothing on this tab takes no room (SPROCKETS: the machine's bay on MAG WRITER)
+  bays.forEach((b, i) => { if (pieces[i].length && !shown[i].length) b.classList.add('rack-spill'); });
   stage.style.setProperty('--rack-z', z.toFixed(4));
   stage.style.setProperty('--rack-rows', String(rows));
   stage.classList.toggle('rack-cascade', rows > 1);

@@ -182,7 +182,9 @@ export function initLowerUnitSwitcher(): void {
       b.removeAttribute('id');
       b.dataset.page = String(p);
       const name = b.querySelector('.footer-view-name');
-      if (name) name.textContent = `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
+      // a stage may name its tabs (data-rack-page-names="SPROCKETS|MAG WRITER"), else "routing 2" …
+      const named = stage.dataset.rackPageNames?.split('|')[p];
+      if (name) name.textContent = named || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
       after.after(b);
       after = b;
     }
