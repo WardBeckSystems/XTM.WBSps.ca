@@ -63,8 +63,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    - Under 420 px tall: the meter bridge alone, as tall as the window.
    - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
 7. **The footer** holds the views in four drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS · PROCESSORS ·
-   ANALYZERS (the recorder is an analyzer) · OUTPUTS. A new view joins a group. Visible names may differ from ids
-   (INTERCOM = `coms`, TURRET = `p160`).
+   ANALYZERS (the recorder is an analyzer) · OUTPUTS · INTERCOM. A new view joins a group. Visible names may differ
+   from ids (INTERCOM = `coms`, TURRET = `p160`). Pressing a group's key again and again steps through its views and
+   their tabs (the first press: the one last on in that group); its list stays open with that one lit.
 
 ## 4. Themes
 
