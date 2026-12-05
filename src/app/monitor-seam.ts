@@ -14,7 +14,9 @@ export function monitorSeam(): number | null {
   const mid = ow / 2;
   const edges = [left, left + s.width]
     .map((e) => e - window.screenX)
-    .filter((d) => d > 80 && d < ow - 80)
+    // a window that only pokes over the edge is on one monitor: the seam counts when each side holds a quarter of it
+    // (user, 2026-12-04: a window 150 px over the edge split its racks 150 | 1550, "WOWzers that is weird")
+    .filter((d) => d > ow / 4 && d < (ow * 3) / 4)
     .sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
   return edges.length ? Math.round(edges[0]! * k) : null;
 }
