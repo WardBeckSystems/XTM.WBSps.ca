@@ -478,7 +478,8 @@ export function initLowerUnitSwitcher(): void {
       // a stage may name its tabs (data-rack-page-names="SPROCKETS|MAG WRITER"), else "routing 2" …
       const named = stage.dataset.rackPageNames?.split('|')[p];
       if (name) name.textContent = named || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
-      after.after(b);
+      // DATA 2 last in ANALYZERS, after MUSIC and SPECTRUM (user, 2026-12-05: "Data 2 should be the last in the analyzers")
+      if (mode === 'data') base.parentElement!.append(b); else after.after(b);
       after = b;
     }
     if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
