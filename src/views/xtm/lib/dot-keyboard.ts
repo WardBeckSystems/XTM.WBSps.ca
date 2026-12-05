@@ -11,7 +11,9 @@
  * its keys spell; they show under the screen, a click takes one. ✱ steps to the next name (with none, turns the
  * last letter over its key's letters), # letters / numbers, 0 a space.
  * #☺ (user, 2026-12-04: "a few special characters … an extension that has emojis"): the letter rows swap for the
- * marks and the pictographs the screen can draw (♥ ★ ♪ ☺ ✓ ✕ → ← ↑ ↓ ● ☎ ⚠, dot glyphs in font-5x7.ts).
+ * marks and the pictographs the screen can draw (♥ ★ ♪ ☺ ✓ ✕ → ← ↑ ↓ ● ☎ ⚠, and the broadcast ones: MIC, CAM, LX,
+ * SPEAKER, TALLY, HEADPHONES, ON AIR, AUDIO, FADER, MONITOR, PERSON, TALENT, PLACE, THING, DANGER, HIGH VOLTAGE,
+ * CLOCK, ALERT, LOCK, HOME; dot glyphs in font-5x7.ts), each key drawn in its dots.
  * The look is css/components/dot-name.css (.dm-kbd).
  */
 import { renderDotMatrix } from './dot-matrix';
@@ -24,7 +26,12 @@ const NUM_ROWS = ['123', '456', '789', ' 0 '];
 /** the keypad: key → its letters (1: the marks, 0: space) */
 const PAD: Record<string, string> = { '1': '.-/+', '2': 'ABC', '3': 'DEF', '4': 'GHI', '5': 'JKL', '6': 'MNO', '7': 'PQRS', '8': 'TUV', '9': 'WXYZ', '0': ' ' };
 /** #☺: the marks, then the pictographs */
-const SYM_ROWS = ["!?#&()'*=_", '<>@,;:%-/+', '♥★♪☺✓✕●☎⚠', '→←↑↓.'];
+const SYM_ROWS = ["!?#&()'*=_", '<>@,;:%-/+', '♥★♪☺✓✕●☎⚠', '⚲◙☼◄◎ΩΨ∿╪▣', '♙♔⌖◫☠⚡◷⍾⚿⌂', '→←↑↓.'];
+/** what each broadcast pictograph is (its key's tooltip) */
+const PIC_NAME: Record<string, string> = { '⚲': 'MIC', '◙': 'CAM', '☼': 'LX', '◄': 'SPEAKER', '◎': 'TALLY', 'Ω': 'HEADPHONES', 'Ψ': 'ON AIR', '∿': 'AUDIO', '╪': 'FADER', '▣': 'MONITOR',
+  '♙': 'PERSON', '♔': 'TALENT', '⌖': 'PLACE', '◫': 'THING', '☠': 'DANGER', '⚡': 'HIGH VOLTAGE', '◷': 'CLOCK', '⍾': 'ALERT', '⚿': 'LOCK', '⌂': 'HOME' };
+/** a pictograph's key shows its own dots, as the screen draws them (no font on the computer needed) */
+const glyph = (c: string) => `<svg class="dm-kbd-glyph" viewBox="-0.8 -0.8 5.6 7.6" aria-hidden="true">${renderDotMatrix(c, 0, 0, 1, 'currentColor', 'transparent')}</svg>`;
 const attr = (c: string) => c.replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]!));
 const PAD_ROWS = ['123', '456', '789', '*0#'];
 /** names a panel is usually given, after the caller's own */
@@ -73,7 +80,7 @@ export function openDotKeyboard(o: DotKeyboard): void {
 
   const k = document.createElement('div');
   k.className = 'dm-kbd-back';
-  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(sym ? SYM_ROWS : ROWS).map((r) => `<div class="dm-kbd-row">${[...r].map((c) => `<button type="button" class="dm-kbd-key${sym && /[^\x20-\x7e]/.test(c) ? ' dm-kbd-pic' : ''}" data-k="${attr(c)}">${attr(c)}</button>`).join('')}</div>`).join('')}
+  const qwerty = () => `<div class="dm-kbd-main"><div class="dm-kbd-letters">${(sym ? SYM_ROWS : ROWS).map((r) => `<div class="dm-kbd-row">${[...r].map((c) => (sym && /[^\x20-\x7e]/.test(c) ? `<button type="button" class="dm-kbd-key dm-kbd-pic" data-k="${attr(c)}" aria-label="${PIC_NAME[c] ?? attr(c)}" title="${PIC_NAME[c] ?? attr(c)}">${glyph(c)}</button>` : `<button type="button" class="dm-kbd-key" data-k="${attr(c)}">${attr(c)}</button>`)).join('')}</div>`).join('')}
     <div class="dm-kbd-row"><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="CLEAR">CLEAR</button><button type="button" class="dm-kbd-key dm-kbd-space" data-k=" ">SPACE</button><button type="button" class="dm-kbd-key dm-kbd-wide" data-k="BKSP" aria-label="Back space">⌫</button></div></div>
     <div class="dm-kbd-num" role="group" aria-label="Numbers">${NUM_ROWS.join('').split('').map((c) => (c === ' ' ? '<i></i>' : `<button type="button" class="dm-kbd-key" data-k="${c}">${c}</button>`)).join('')}</div></div>`;
   const pad = () => `<div class="dm-kbd-pad">${PAD_ROWS.map((r) => [...r].map((c) => {
