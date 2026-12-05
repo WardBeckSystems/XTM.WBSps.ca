@@ -71,7 +71,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
 /**
- * The footer's drop-ups, INPUTS · TONES · PROCESSORS · ANALYZERS · SCIENCE · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · TONES · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -84,11 +84,13 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
-  // loudness, then the Sprockets recorder (user, 2026-12-05); the data, timing and logging are the SCIENCE ("Timing
-  // and Logging should be SCIENCE drop up tab", "DATA should be in the Science tab"), the Scanalyzers beside the data
-  // ("song glide should be a data tool")
-  ['ANALYZERS', ['loudness', 'sprockets']],
-  ['SCIENCE', ['data', 'scanalyzers', 'timing', 'logging']],
+  // loudness, then DATA and MUSIC with their second tabs, DATA 2 and SPECTRUM (user, 2026-12-05: "these should move to
+  // Analyzers"); timing and logging stay the SCIENCE ("Timing and Logging should be SCIENCE drop up tab")
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers']],
+  // the recorder's two tabs, SPROCKETS and MAG WRITER, their own drop-up (user, 2026-12-05: "Sprockets and Mag Writer
+  // should be a drop up called Capture")
+  ['CAPTURE', ['sprockets']],
+  ['SCIENCE', ['timing', 'logging']],
   // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing")
   ['OUTPUTS', ['monitoring', 'routing', 'p160', 'distribution', 'mxl']],
   // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
