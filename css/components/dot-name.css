@@ -68,3 +68,15 @@ select.dm-hidden-select { display: none !important; }
 .dm-kbd-wide { width: 77px; font-size: 0.65rem; letter-spacing: 0.06em; }
 .dm-kbd-space { width: 159px; font-size: 0.65rem; letter-spacing: 0.1em; }
 .dm-kbd-enter { background: radial-gradient(circle at 45% 35%, #e6ffb8, #8fe33a 60%, #4c8f13); }
+/* T9 (the key at the lower right): a phone keypad of the same white keys, the panel names that match under the screen */
+.dm-kbd-mode { font-size: 0.62rem; letter-spacing: 0.04em; }
+.dm-kbd-t9 { width: 236px; }
+.dm-kbd-pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; justify-content: center; }
+.dm-kbd-pkey { width: 64px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 1.1rem; }
+.dm-kbd-pkey small { font: 700 0.5rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; color: #444; }
+.dm-kbd-names { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; max-height: 74px; overflow-y: auto; }
+.dm-kbd-name {
+  padding: 3px 6px; cursor: pointer; border: 0; border-radius: 2px; background: #0a0606; color: #ff3b2f;
+  font: 700 0.62rem ui-monospace, monospace; letter-spacing: 0.06em; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+.dm-kbd-name.on { box-shadow: 0 0 0 2px #22c55e, 0 0 8px rgba(34, 197, 94, 0.6); }
