@@ -1236,13 +1236,19 @@ body.theme-wbs-ca .sz-mod {
   --sz-red: #b91c1c; --sz-ok: #15803d; --sz-grid: rgba(20, 16, 8, 0.3);
 }
 
-/* The deep view's boards as a Ward-Beck card (user, 2026-12-04, the photo and gemini-svg (5).svg): WBS green, a dark
-   trace border inside the edge, silver tinned lettering; each model a touch of its own shade (--pcb) */
+/* The deep view's boards as a Ward-Beck card (user, 2026-12-05, the M166 photo and gemini-svg (8).svg): pale sage
+   solder mask (#a8cea2 → #8bb98a) with rust-brown oxide blooms, a darker green edge and a mint highlight inside it,
+   lettering in dark board ink for the light mask; each model a touch of its own shade (--pcb) */
 body.theme-wbs-ca .ir-pcb.wbs-mod {
-  color: #e8ecea;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--pcb, #225e32) 15%, #225e32) 0%, color-mix(in srgb, var(--pcb, #2d7640) 15%, #2d7640) 55%, color-mix(in srgb, var(--pcb, #1e522c) 15%, #1e522c) 100%) !important;
-  border: 1px solid #15381e !important;
-  box-shadow: inset 0 0 0 4px #15381e, inset 0 0 0 5px rgba(232, 236, 234, 0.22), inset 0 0 22px rgba(0, 0, 0, 0.3);
+  color: #1f2b21;
+  background:
+    radial-gradient(ellipse 34% 14% at 22% 18%, rgba(181, 121, 93, 0.34), rgba(158, 100, 73, 0.14) 65%, transparent),
+    radial-gradient(ellipse 28% 18% at 78% 46%, rgba(181, 121, 93, 0.3), rgba(158, 100, 73, 0.12) 65%, transparent),
+    radial-gradient(ellipse 38% 12% at 40% 84%, rgba(181, 121, 93, 0.3), rgba(158, 100, 73, 0.12) 65%, transparent),
+    linear-gradient(135deg, color-mix(in srgb, var(--pcb, #a8cea2) 8%, #a8cea2) 0%, color-mix(in srgb, var(--pcb, #9cc99b) 8%, #9cc99b) 50%, color-mix(in srgb, var(--pcb, #8bb98a) 8%, #8bb98a) 100%) !important;
+  border: 1px solid #5b7a5a !important;
+  box-shadow: inset 0 0 0 3px #5b7a5a, inset 0 0 0 4px rgba(200, 230, 195, 0.6), inset 0 0 22px rgba(26, 36, 27, 0.18);
 }
-body.theme-wbs-ca .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #e8ecea; }
-body.theme-wbs-ca .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 2px #dce2e5, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+body.theme-wbs-ca .ir-pcb :is(.wbs-mod-top, .wbs-mod-top span:last-child, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th, .ir-knob-label, .ir-knob-value, text) { color: #1f2b21; }
+body.theme-wbs-ca .ir-pcb .ir-deep-set :is(th, td) { border-bottom-color: rgba(31, 43, 33, 0.25); }
+body.theme-wbs-ca .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 2px #cfd5d8, 0 0 0 3px #6d7873, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
