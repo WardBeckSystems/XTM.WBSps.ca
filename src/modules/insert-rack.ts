@@ -305,6 +305,23 @@ const barH = (db: number) => `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100
  * monitor) over the module's foot, another closes it. Which are open survives the rack being drawn again.
  */
 const rxOpen = new Set<string>();
+/** The screw that hides a module's RECEIVER, for any rack whose slots carry one (TURRET, INTERCOM too): `id` the
+ *  slot's own key, `said` what it receives (its tooltip). */
+export const rxScrew = (id: string, said: string, err = false): string =>
+  `<button type="button" class="ir-rx-screw${err ? ' ir-rx-err' : ''}" data-ir-rx-screw="${esc(id)}" aria-expanded="${rxOpen.has(id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${id} receiver: ${said}`)}"></button>`;
+/** ' ir-rx-open' on a slot whose receiver is open */
+export const rxSlotOpen = (id: string): string => (rxOpen.has(id) ? ' ir-rx-open' : '');
+/** A click on a receiver's screw: open or close it. True when it was one. */
+export function rxScrewClick(e: Event): boolean {
+  const screw = (e.target as HTMLElement).closest<HTMLElement>('[data-ir-rx-screw]');
+  if (!screw) return false;
+  const id = screw.dataset.irRxScrew!;
+  const open = !rxOpen.delete(id);
+  if (open) rxOpen.add(id);
+  screw.closest('.ir-slot')?.classList.toggle('ir-rx-open', open);
+  screw.setAttribute('aria-expanded', String(open));
+  return true;
+}
 
 function faceHtml(f: InsertFace): string {
   const m = racks.live(f.id);
@@ -480,15 +497,7 @@ export class InsertRack {
   }
 
   private click(e: Event): void {
-    const screw = (e.target as HTMLElement).closest<HTMLElement>('[data-ir-rx-screw]');
-    if (screw) {
-      const id = screw.dataset.irRxScrew!;
-      const open = !rxOpen.delete(id);
-      if (open) rxOpen.add(id);
-      screw.closest('.ir-slot')?.classList.toggle('ir-rx-open', open);
-      screw.setAttribute('aria-expanded', String(open));
-      return;
-    }
+    if (rxScrewClick(e)) return;
     if ((e.target as HTMLElement).closest('[data-deep-close]')) return this.openDeep(null);
     const flag = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-deep-key]');
     const fv = flag && deepValue(flag);

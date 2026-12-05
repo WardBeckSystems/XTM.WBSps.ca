@@ -76,24 +76,26 @@
 /* … then the receiver hidden in that screw (user, 2026-12-05: "this should all be hidden in the screw"): the hat is
    only the screw, the module's own 20 px back, so module and screw make one 3U module again; a click on the screw
    opens the receiver over the module's foot (src/modules/insert-rack.ts rxOpen) */
-.ir-slot { position: relative; display: flex; flex-direction: column; --ir-hat: 20px; }
-.ir-slot > .wbs-mod { --wbs-screw-b: none; padding-bottom: 6px; }
+/* … and that screw is the module's own bottom screw, where every module has it (user, 2026-12-05: "i think these
+   screws are in the wrong place too"): on the face, centred 7 px up from its foot, nothing under the module */
+.ir-slot { position: relative; display: flex; flex-direction: column; --ir-hat: 0px; }
+.ir-slot:has(> .ir-rx-screw) > .wbs-mod { --wbs-screw-b: none; } /* its screw is the button; a slot without one keeps its own */
 .ir-slot > .ir-rx-screw {
-  order: 2; flex: none; align-self: center; width: 16px; height: 16px; margin: 2px 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  position: absolute; z-index: 5; left: 50%; bottom: 5px; width: 16px; height: 16px; margin: 0 0 0 -8px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: var(--wbs-screw) center / 12px 12px no-repeat; transition: box-shadow 0.15s ease;
 }
 .ir-slot > .ir-rx-screw:hover, .ir-slot > .ir-rx-screw:focus-visible { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c); outline: none; }
 .ir-slot > .ir-rx-screw.ir-rx-err { box-shadow: 0 0 0 2px #ef4444, 0 0 6px #ef4444; }
 .ir-slot.ir-rx-open > .ir-rx-screw { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c), 0 0 8px var(--wbs-legend, #ea580c); }
 .ir-slot > .ir-rx {
-  display: none; position: absolute; z-index: 6; left: 4px; right: 4px; bottom: calc(var(--ir-hat) + 2px); padding: 4px; box-sizing: border-box;
+  display: none; position: absolute; z-index: 6; left: 4px; right: 4px; bottom: 24px; padding: 4px; box-sizing: border-box;
   background: #15171a; border: 1px solid #000; border-radius: 3px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
 }
 .ir-slot.ir-rx-open > .ir-rx { display: flex; }
 .routing-unit .wbs-bay > .ir-slot.ir-slot {
-  flex: none !important; zoom: var(--rack-z, 1); width: 175px; min-width: 175px; height: calc(var(--ir-hat) + 554.2px) !important; box-sizing: border-box;
+  flex: none !important; zoom: var(--rack-z, 1); width: 175px; min-width: 175px; height: calc(var(--ir-hat) + 574.2px) !important; box-sizing: border-box;
 }
-.routing-unit .ir-slot > .wbs-mod.wbs-mod { zoom: 1; flex: none !important; height: 554.2px !important; min-height: 0 !important; }
+.routing-unit .ir-slot > .wbs-mod.wbs-mod { zoom: 1; flex: none !important; height: 574.2px !important; min-height: 0 !important; }
 .ir-rx-pick {
   width: 100%; min-width: 0; height: var(--wbs-row, 22px); box-sizing: border-box; padding: 0 3px; cursor: pointer;
   background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px;
