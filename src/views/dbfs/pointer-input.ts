@@ -2,6 +2,7 @@
 import type { DbfsView } from '../dbfs-view';
 import type { VisibleNtpDot } from '../../time/ntp-types';
 import { CAPTURE_STEPS } from './capture-steps';
+import { computeLayout } from './layout';
 import { ntpReceiptCard } from './ntp-receipt-card';
 import { watermarkHit, setHoveredWatermark } from './watermark-marks';
 import { watermarkCard } from './watermark-card';
@@ -14,13 +15,7 @@ function limeHit(v: DbfsView, wrapper: HTMLElement, e: any, tol: number): { x: n
   const dpr = v.dpr || 1;
   const x = (e.clientX - rect.left) * dpr;
   const y = (e.clientY - rect.top) * dpr;
-  const padT = 18 * dpr;
-  const padB = 26 * dpr;
-  const padL = 175 * dpr;
-  const padR = 28 * dpr;
-  const plotH = Math.max(10, (v.h || 300) - padT - padB);
-  const plotW = Math.max(10, (v.w || 800) - padL - padR);
-  const limeY = Math.round(padT + plotH * (1 - (-18 + 60) / 60));
+  const { padL, plotW, limeY } = computeLayout(v); // the plot's own geometry (its margin follows the scale)
   const over = Math.abs(y - limeY) <= tol * dpr && x >= (padL - 40 * dpr) && x <= (padL + plotW + 20 * dpr);
   return { x, y, over };
 }

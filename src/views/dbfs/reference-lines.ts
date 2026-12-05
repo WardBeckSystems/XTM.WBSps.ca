@@ -18,7 +18,7 @@ export function drawLoudnessZone(ctx: CanvasRenderingContext2D, L: ScopeLayout, 
 export function drawReferenceLines(v: DbfsView, ctx: CanvasRenderingContext2D, L: ScopeLayout, grid: GridLevel[], mc: boolean): void {
   const { dpr, padL, plotW, dbToY } = L;
   ctx.save();
-  ctx.font = `${Math.round(10 * dpr)}px ui-monospace, "SF Mono", monospace`;
+  ctx.font = `700 ${L.scaleFont}px ui-monospace, "SF Mono", monospace`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.setLineDash([]); // 100% Solid Lines
@@ -26,7 +26,7 @@ export function drawReferenceLines(v: DbfsView, ctx: CanvasRenderingContext2D, L
   // Short graphs (e.g. phone in landscape): thin the grid so labels never overlap.
   // Important (bold) lines win first; ordinary lines are kept only where there is room,
   // and a skipped ordinary line is dropped entirely (line + label).
-  const minGap = 13 * dpr;
+  const minGap = L.scaleFont * 1.25;
   const keptY: number[] = [];
   const showLabel = new Set<number>();
   const ranked = [...grid].sort((p, q) => Number(q.bold) - Number(p.bold));
@@ -64,7 +64,8 @@ export function drawReferenceLines(v: DbfsView, ctx: CanvasRenderingContext2D, L
       ctx.shadowBlur = 3 * dpr;
     }
     ctx.fillStyle = (g.bold || isLimeLine) ? g.labelCol : (mc ? '#4a4740' : '#94a3b8');
-    if (showLabel.has(g.db)) ctx.fillText(g.label, padL - 10 * dpr, y);
+    // the number only; what it is (STREAM, BROADCAST …) is its colour
+    if (showLabel.has(g.db)) ctx.fillText(`${g.db > 0 ? '+' : ''}${g.db}`, padL - 10 * dpr, y);
     ctx.restore();
   });
   ctx.restore();

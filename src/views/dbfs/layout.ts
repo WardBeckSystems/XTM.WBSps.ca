@@ -17,6 +17,8 @@ export interface ScopeLayout {
   limeY: number;
   bufLen: number;
   dbToY: (db: number) => number;
+  /** the scale's numbers, px (device): they grow with the scope, and the left margin with them */
+  scaleFont: number;
 }
 
 export function computeLayout(v: DbfsView): ScopeLayout {
@@ -24,11 +26,14 @@ export function computeLayout(v: DbfsView): ScopeLayout {
   const H = v.h;
   const dpr = v.dpr || 1;
 
-  // Generous Left Margin (175px) so labels never clip, and Full-Width Right Margin (28px)
-  const padL = 175 * dpr;
   const padR = 28 * dpr;
   const padT = 18 * dpr;
   const padB = 26 * dpr;
+  // The scale is numbers only, as tall as a 4 dB step allows (10 … 30 px), and the left margin as wide as they need
+  // (user, 2026-12-05: "the scale and the text of the scale should become numbers and the legend key should grow
+  // with it as needed"): "-24" is three characters of a monospace about 0.62 em wide.
+  const scaleFont = Math.round(Math.max(10 * dpr, Math.min(30 * dpr, (H - padT - padB) / 16.5 * 0.7)));
+  const padL = Math.round(scaleFont * 0.62 * 3 + 22 * dpr);
   const plotW = Math.max(10, W - padL - padR);
   const plotH = Math.max(10, H - padT - padB);
 
@@ -41,5 +46,5 @@ export function computeLayout(v: DbfsView): ScopeLayout {
   const limeY = Math.round(dbToY(-18));
   const bufLen = v.bufferSize;
 
-  return { W, H, dpr, padL, padR, padT, padB, plotW, plotH, maxX, limeY, bufLen, dbToY };
+  return { W, H, dpr, padL, padR, padT, padB, plotW, plotH, maxX, limeY, bufLen, dbToY, scaleFont };
 }
