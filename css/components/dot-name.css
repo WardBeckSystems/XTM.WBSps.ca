@@ -1,0 +1,33 @@
+/* Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* A name on a little red dot-matrix screen (src/views/xtm/lib/dot-name.ts): the same screen in every theme,
+   like the M411's. A longer name scrolls once its strip is selected (a live row / column, a channel ON). */
+.dm-name {
+  display: block; width: 100%; max-width: calc(var(--dm-cols, 16) * 0.62em); aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 7.6;
+  padding: 2px 3px; box-sizing: content-box; border-radius: 2px; background: #0a0606; overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55);
+  font-size: 11px; line-height: 0; text-decoration: none !important; cursor: inherit;
+}
+.dm-name svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.dm-name .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dm-name .dm-run { transform: translateX(0); }
+.selected .dm-name .dm-run, [data-on="1"] .dm-name .dm-run, .dm-name:hover .dm-run, :focus-visible > .dm-name .dm-run {
+  animation: dm-scroll var(--dm-dur, 6s) linear infinite;
+}
+@keyframes dm-scroll { to { transform: translateX(var(--dm-shift)); } }
+@media (prefers-reduced-motion: reduce) { .dm-name .dm-run { animation: none !important; } }
+
+/* A picker as a screen (src/views/xtm/lib/dot-select.ts): the <select> hidden, the screen opens its list */
+select.dm-hidden-select { display: none !important; }
+.dm-select { cursor: pointer; }
+.dm-select:hover, .dm-select:focus-visible { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
+.dm-select.dm-disabled { cursor: default; opacity: 0.6; outline: none; }
+.dm-menu {
+  position: fixed; z-index: 10000; max-height: min(60vh, 420px); overflow-y: auto; display: flex; flex-direction: column;
+  padding: 3px; border-radius: 3px; background: #0a0606; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 59, 47, 0.35);
+  font: 600 11px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.dm-menu b { padding: 5px 6px 2px; color: rgba(255, 59, 47, 0.55); font-size: 9px; }
+.dm-menu .dm-opt { all: unset; box-sizing: border-box; padding: 4px 6px; color: #ff3b2f; cursor: pointer; white-space: nowrap; border-radius: 2px; }
+.dm-menu .dm-opt:hover, .dm-menu .dm-opt:focus-visible { background: rgba(255, 59, 47, 0.16); }
+.dm-menu .dm-opt.dm-on { background: rgba(255, 59, 47, 0.28); color: #ffd2cf; }
+.dm-menu .dm-opt:disabled { opacity: 0.4; cursor: default; }

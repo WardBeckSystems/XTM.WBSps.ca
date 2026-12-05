@@ -11,6 +11,7 @@
 @import "../WebRouter/src/web-router.css";
 @import "./components/scope-toolbar.css";
 @import "./components/api-hover.css";
+@import "./components/dot-name.css";
 @import "./components/hud.css";
 @import "./components/drawer.css";
 @import "./components/drawer-cards.css";
