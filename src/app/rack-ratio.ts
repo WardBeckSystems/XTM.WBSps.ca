@@ -60,6 +60,14 @@ function atoms(bay: Element): Piece[] {
  */
 export const PER_RACK = 10;
 
+/** In quadrants, the rack beside this one (quad-a ↔ quad-b), when it is showing */
+function quadPartner(stage: HTMLElement): HTMLElement | null {
+  if (!document.documentElement.classList.contains('xtm-quad')) return null;
+  const other = stage.classList.contains('quad-a') ? 'quad-b' : stage.classList.contains('quad-b') ? 'quad-a' : '';
+  const p = other ? document.querySelector<HTMLElement>(`.meter-unit.routing-unit.${other}`) : null;
+  return p && p !== stage && p.clientWidth > 0 ? p : null;
+}
+
 function fit(stage: HTMLElement): void {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (!W || !H) { stage.classList.remove('rack-fitted'); return; } // hidden: done again when shown
@@ -115,12 +123,19 @@ function fit(stage: HTMLElement): void {
     const grown = Math.min(W / (total * REF_W) * 0.999, H / unitH);
     if (grown > z) { z = grown; rows = 1; }
   }
+  // quadrants: the two racks side by side wear one module height, the smaller of the two (user, 2026-12-05: "the
+  // modules should be the same height"); each keeps its own size in rackZn, and the other is fitted again to match
+  stage.dataset.rackZn = z.toFixed(4);
+  const partner = quadPartner(stage);
+  if (partner?.dataset.rackZn) z = Math.min(z, +partner.dataset.rackZn);
   const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   pageOf.forEach((pg, p) => { if (pg !== page) p.el.classList.add('rack-spill'); });
   const shown = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page).map((p) => p.u));
   // a bay with nothing on this tab takes no room (SPROCKETS: the machine's bay on MAG WRITER)
   bays.forEach((b, i) => { if (pieces[i].length && !shown[i].length) b.classList.add('rack-spill'); });
   stage.style.setProperty('--rack-z', z.toFixed(4));
+  stage.dataset.rackZ = z.toFixed(4);
+  if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner);
   stage.style.setProperty('--rack-rows', String(rows));
   stage.classList.toggle('rack-cascade', rows > 1);
   blanks(bays, shown, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows, stage.dataset.rackAlign === 'east');
