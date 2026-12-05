@@ -12,7 +12,7 @@
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
  * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
  * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV, 10-minute files (Sprockets.WBSps.ca)
- * - scanalyzers: SCANALYZERS, the Scanalyzer's song analyzer live: CHORDS, NOTES, RHYTHM, GUITAR, each with a history (Scanalyzers.WBSps.ca)
+ * - scanalyzers: SCANALYZERS, the Scanalyzer's data tools live: CHORDS, NOTES, RHYTHM, GUITAR (Song Glide), then SPECTRUM, WATERFALL, ASSAY (Scanalyzers.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
@@ -80,10 +80,11 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
-  // loudness, then the Scanalyzers, then the Sprockets recorder (user, 2026-12-05); the data, timing and logging are
-  // the SCIENCE ("Timing and Logging should be SCIENCE drop up tab", "DATA should be in the Science tab")
-  ['ANALYZERS', ['loudness', 'scanalyzers', 'sprockets', 'pipeline']],
-  ['SCIENCE', ['data', 'timing', 'logging']],
+  // loudness, then the Sprockets recorder (user, 2026-12-05); the data, timing and logging are the SCIENCE ("Timing
+  // and Logging should be SCIENCE drop up tab", "DATA should be in the Science tab"), the Scanalyzers beside the data
+  // ("song glide should be a data tool")
+  ['ANALYZERS', ['loudness', 'sprockets', 'pipeline']],
+  ['SCIENCE', ['data', 'scanalyzers', 'timing', 'logging']],
   ['OUTPUTS', ['routing', 'p160', 'distribution', 'mxl', 'monitoring']],
   // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
   ['INTERCOM', ['coms']],
