@@ -27,7 +27,7 @@ Both units share the exact same live audio input stream captured from your compu
 ### 1. Obsessive hardware and ballistics authenticity
 Most browser audio meters draw a generic needle or bargraph. Here, both the physical dial geometry and the underlying mathematical ballistics are modelled after specific broadcast standards.
 
-- **Era-specific movements and faceplates.** Switches between distinct hardware movements: the Ward-Beck M405 (S4 vintage dial), McCurdy SA14023 (red 0–100 % modulation scale), Simpson 42V400C (Ampex teardrop) and Sifam Director 14 (AL29 tapered wand). Alongside them, authentic chassis finishes (vintage champagne anodized, McCurdy studio slate, ATS-100 cream enamel) and filament / halogen backlight colour temperatures.
+- **Era-specific movements and faceplates.** Switches between distinct hardware movements: the Ward-Beck M405 (S4 vintage dial), McCurdy SA14023 (red 0–100 % modulation scale), Simpson 42V400C (Ampex teardrop) and Sifam Director 14 (AL29 tapered wand). The MXL theme wears its own panel meters in sixteen housings (round, bent, DIN and quadrant), with a COS φ phase meter in the centre. Alongside them, authentic chassis finishes (vintage champagne anodized, McCurdy studio slate, ATS-100 cream enamel) and filament / halogen backlight colour temperatures.
 - **True IEC and ANSI ballistics curves.** Models mechanical overshoot and asymmetric decay curves rather than simple RMS smoothing: ANSI C16.5-1942 300 ms VU with 1–1.5 % overshoot, BBC BS 4297 PPM Type II, DIN 45406 Type I, Nordic N9, and the Ward-Beck M433 / M434 scales.
 - **Built-in industrial design styleguides.** Interactive vector blueprints and hardware styleguides (XTM-4, the M600 modular rack grid, the DR fluted Bakelite vernier attenuator physics, and the faceted 6-point McCurdy cartouche) document the industrial design rules behind the instruments.
 
@@ -38,6 +38,33 @@ Most browser audio meters draw a generic needle or bargraph. Here, both the phys
 
 ### 3. A living tribute to Toronto's broadcast engineering heritage
 Rather than letting the Ward-Beck Systems and McCurdy Radio Industries legacies disappear after manufacturing ceased, the site repurposes their domain names into an open, interactive instrument and living archive, bridging Toronto's classic analog broadcast console era with modern IP / digital loudness workflows.
+
+---
+
+## The console
+
+Under the meter bridge and the POD-22 is **The Rack**: frames of ten 3U Ward-Beck modules, one rack per view. The
+views sit in four drop-ups in the footer. The work is done by the
+[Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) (`localhost:8467`); without it the
+racks are drawn but nothing is lit.
+
+| Group | Views (repo, where it has its own) |
+|---|---|
+| INPUTS | Receivers, Discovery, Ref Tones (POD-33), Spitters and Arpeggio ([Generators](Generators.WBSps.ca/README.md)), INTERCOM ([COMS](COMS.WBSps.ca/README.md)) |
+| PROCESSORS | [FILTERS](Filters.WBSps.ca/README.md), [COMPRESSOR](Compressor.WBSps.ca/README.md): the modules' own Rust DSP as inserts on any router input; hold a model number for its deep settings |
+| ANALYZERS | Loudness, Data, MXL (signal flow), [SCANALYZERS](Scanalyzers.WBSps.ca/README.md), [SPROCKETS](Sprockets.WBSps.ca/README.md) (the recorder), Timing, Logging |
+| OUTPUTS | Routing ([WebRouter](WebRouter/README.md)), TURRET ([P160](P160.WBSps.ca/README.md)), [DISTRIBUTION](Distribution.WBSps.ca/README.md), Transmitters, Monitoring ([Monitor](Monitor.WBSps.ca/README.md)) |
+
+Each folder above is its own public repo, a submodule here. How it is built:
+
+- [docs/DESIGN.md](docs/DESIGN.md): the design rules and why (show don't tell, if it glows it goes, racks of ten,
+  themes, N channels, be lazy).
+- [docs/MODULE-CONTRACT.md](docs/MODULE-CONTRACT.md): the markup every module is made of.
+- [docs/METERS.md](docs/METERS.md): how the meters are built (ballistics, faces, the sixteen MXL housings, the micro
+  POD-22).
+- [docs/CTRL-CLICK.md](docs/CTRL-CLICK.md): Ctrl / ⌘ + click.
+
+Five themes, one file each in `css/themes/`: Ward-Beck.ca, Ward-Beck.com, MXL, McCurdyRadio.ca, McCurdyRadio.com.
 
 ---
 
@@ -55,6 +82,9 @@ Or using Python directly:
 ```bash
 python3 server.py
 ```
+
+For development, `npm run dev` (Vite); `npm run build` checks the themes, builds the WebAssembly and bundles to
+`dist/`; `python3 deploy.py` bumps the version, builds and uploads.
 
 The server binds to `http://localhost:8080` and opens your default web browser automatically. Running over `http://localhost` ensures full access to audio devices and system audio capture without browser permission restrictions.
 
@@ -112,13 +142,17 @@ The visualizer renders the authentic CorelDRAW silkscreen artwork and PIC16F874 
 ### 1. Moving-Coil VU Meter (ANSI C16.5 / IEC 60268-17)
 Simulated via a continuous 2nd-order electromechanical mass-spring-damper differential equation transformed via bilinear transform:
 $$H_{needle}(s) = \frac{\omega_0^2}{s^2 + 2\zeta \omega_0 s + \omega_0^2}$$
-- **Pimson Style:** $\omega_0 = 2\pi \cdot 2.1\text{ Hz}$, damping ratio $\zeta = 0.65$ ($300\text{ ms}$ rise time, $1.0\%\text{--}1.5\%$ overshoot, warm amber dial backlighting).
-- **Modern Fisam Style:** $\omega_0 = 2\pi \cdot 3.2\text{ Hz}$, damping ratio $\zeta = 0.85$ ($200\text{ ms}$ settling, taut-band movement, crisp white dial).
+- **Simpson:** $f_0 = 2.16\text{ Hz}$, $\zeta = 0.815$ (about $300\text{ ms}$ to 99 %, 1–1.5 % overshoot).
+- **Sifam:** $f_0 = 2.40\text{ Hz}$, $\zeta = 0.85$ (taut band, a little quicker).
+- $0\text{ VU} = -18\text{ dBFS}$.
 
-### 2. Peak Program Meter (IEC 60268-10 Type IIb Nordic / BBC)
-- Logarithmic attack time constant $\tau_{att} = 5\text{ ms}$.
-- Accurate logarithmic decay rate of $24\text{ dB} / 2.8\text{ s}$ ($8.6\text{ dB/s}$).
-- Scaled from $-12\text{ dB}$ to $+12\text{ dB}$ reference with peak overload indication.
+### 2. Peak Program Meter (quasi-peak)
+| Standard | Attack | Release |
+|---|---|---|
+| DIN 45406 (Type I) | 10 ms | −20 dB in 1.5 s |
+| BBC BS 4297 / IEC 60268-10 Type II, Ward-Beck M433 / M434 Scales 2 and 3 | 10 ms | −24 dB in 2.8 s |
+| Nordic N9 | 5 ms | −20 dB in 2.0 s |
+| Fast digital quasi-peak | 1 ms | −20 dB in 1.0 s |
 
 ### 3. Normalized Pearson Phase Correlation Engine
 Calculates the real-time normalized cross-correlation between Left (Channel A) and Right (Channel B):
@@ -132,24 +166,26 @@ $$r = \frac{\sum (L \cdot R)}{\sqrt{\sum L^2 \cdot \sum R^2} + \epsilon}$$
 
 ```
 XTM.WBSps.ca/
-├── index.html          # Main standalone application HTML
+├── index.html            # the page
+├── src/
+│   ├── main.ts, app.ts   # start-up and wiring
+│   ├── app/              # layout (rack-ratio, quadrants, monitor seam, footer drop-ups), settings, telemetry
+│   ├── audio/            # Web Audio engine: ballistics, loudness, phase, inserts, sources
+│   ├── views/            # POD-22, loudness scope, data eye, discovery, timing, logging
+│   │   └── xtm/          # the XTM-4: faces, meters (MXL housings), shell, dot-matrix screens, runtime
+│   ├── modules/          # the WBS module renderer, insert racks, deep settings, the visible-only loop
+│   └── models/           # the XTM-4 firmware state and EEPROM
 ├── css/
-│   └── xtm.css         # Studio rack aesthetic & responsive styling
-├── js/
-│   ├── audio-engine.js # Web Audio capture, DSP ballistics, phase correlation
-│   ├── xtm-model.js    # PIC firmware state machine & EEPROM simulation
-│   ├── xtm-view.js     # SVG vector renderer for XTM-4 (moving coils & display)
-│   ├── pod22-view.js   # SVG vector renderer for POD-22 (dual LED bargraphs)
-│   └── app.js          # Main coordinator & 60 FPS animation loop
-├── assets/
-│   ├── xtm4-front.svg  # CorelDRAW vector silkscreen XTM-4 front panel
-│   ├── xtm4-rear.svg   # CorelDRAW vector silkscreen XTM-4 rear panel
-│   ├── pod22-front.svg # CorelDRAW vector silkscreen POD-22 front panel
-│   ├── pod22-rear.svg  # CorelDRAW vector silkscreen POD-22 rear panel
-│   └── ...
-├── server.py           # Zero-dependency Python 3 local server
-├── run.sh              # Terminal launch script
-└── README.md           # Documentation
+│   ├── components/       # theme-free parts (wbs-modules.css, insert-rack.css, dot-name.css, quad.css …)
+│   └── themes/           # one file per theme
+├── assembly/             # AssemblyScript level meters (WebAssembly)
+├── docs/                 # DESIGN, MODULE-CONTRACT, METERS, CTRL-CLICK
+├── Generators.WBSps.ca/ WebRouter/ Monitor.WBSps.ca/ Filters.WBSps.ca/ Compressor.WBSps.ca/
+│   COMS.WBSps.ca/ P160.WBSps.ca/ Distribution.WBSps.ca/ Scanalyzers.WBSps.ca/ Sprockets.WBSps.ca/
+│                         # submodules: one public repo per rack
+├── tools/check-themes.mjs  # theme isolation check, run before every build
+├── server.py, run.sh     # local server
+└── deploy.py             # bump, build, upload
 ```
 
 ---

@@ -1,0 +1,105 @@
+# XTM design rules
+
+How the XTM looks and behaves, and why. Each rule came from a correction while the XTM was built (2026-11 to 2026-12).
+`MODULE-CONTRACT.md` is the markup that carries these rules; `METERS.md` is how the meters are built.
+
+## The idea
+
+The XTM is a Ward-Beck console you can open in a browser: an XTM-4 meter bridge and a POD-22 on top, and below them
+**The Rack**, a frame of 3U Ward-Beck modules. Everything is a module with its real model number, lettered and lit
+the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhost:8467`); the XTM is its face.
+
+## 1. Show, don't tell
+
+1. **Less is more.** Every fact has one place. Never show the same thing twice; no badge restating a title, no
+   readout restating a lamp, no suffix repeated down a list.
+2. **Art and lamps over readouts.** The panel art, the LEDs and the needles carry the state; explanations go in a
+   tooltip. Icons over words on keys, the full name in the title.
+3. **If it glows, it goes.** Lit (green) means live and on screen. The selected input glows everywhere it shows: its
+   key, its ring, the big eye. Nothing glows for decoration. Screens are green while their stream is live, blue for
+   Bluetooth.
+4. **Faults are seen across the room.** A fault is two lines of big, bright, blinking yellow dot matrix
+   (`setDotAlarm`, `src/views/xtm/lib/dot-name.ts`); the explanation only as its tooltip.
+5. **No needless content.** No headers, subtitles, status lines or details text. A control that lived in a header
+   moves onto a module.
+
+## 2. Modules
+
+1. **Only modules.** Every view below the POD-22 is a bay of Ward-Beck modules and nothing else (`MODULE-CONTRACT.md`).
+2. **Lettering.** Brand top left by theme (WBS, MXL, nothing on McCurdy), the real model number top right (never an
+   invented one: none known, none shown), what it does at the foot.
+3. **Hardware.** Mini black Robertson cheese-head screws in an aluminium-edged hole (`--wbs-screw`); never Phillips
+   or slotted. Ward-Beck is Canadian.
+4. **Keys are wink switches.** Out: two shutter blades meeting at a slit, the legend etched grey. Latched: the
+   shutters open on the green core, the legend white. One look at a row of keys says what is in.
+5. **Screens are red dot matrix.** Pickers, names and values sit on red 5 × 7 dot-matrix screens, never under 10 px a
+   character. A long one-of-N list becomes a **setting ring**: a two-row screen with BACK / NEXT that loop round, a
+   click on the screen for the whole list (`dot-step.ts`). A nameable screen opens a QWERTY of square white keys
+   when clicked (`dot-keyboard.ts`).
+6. **Meters at the top**, the module's width less 10 %. Never a new meter face (`METERS.md`).
+7. **Hold the model number** of a FILTERS or COMPRESSOR module to see inside it: the module moves to the first place
+   and the rest of the rack becomes its deep settings, modules of PCB green: IN VU · PREAMP · its measured curve (3)
+   · SETTINGS (3) · OUT VU. The curve is measured on the module's own DSP, not drawn from a formula.
+8. **Without the Tap** a rack is still drawn in colour, nothing lit, with a note that it needs the Ward-Beck Audio
+   Tap; never greyed out.
+
+## 3. The Rack
+
+1. **Everything is a ratio.** A module is a 3U panel, 1.6 wide × 5.25 tall, all one width; a wide module is a whole
+   number of widths (`--rack-units`). Drawn at 175 × 574.2 px and zoomed together (`src/app/rack-ratio.ts`).
+2. **Ten to a rack.** A rack is ten modules wide; fill a short rack with copies or natural additions (COMPRESSOR:
+   five M466 + M467 pairs; FILTERS: two of each). Blank panels are blank modules with their own screws.
+3. **Split only at the centre.** A narrow window (a phone) shows a rack as two rows of five, never 6 + 4.
+4. **Fill the bank.** Ten is a minimum, not a cap: a short bank holds as many modules as fit across. Only what the
+   whole bank cannot hold spills to another tab (`receivers 2`, `#receivers-2`).
+5. **No rails, no padding, no gaps, never a scroll bar.** Modules stand flush against the POD-22 and the footer,
+   their tops and bottoms always in view; a 2 px line in the footer's colour marks the top of The Rack.
+6. **The window decides the layout, by geometry, not breakpoints.**
+   - Quadrants: 2400 px wide and up, or 1600 wide and so short the meters would take half the height: meters |
+     loudness on top, two racks below (click a tab: the left rack; Shift + click: the right one).
+   - Over two monitors: split at the seam; meters and racks never straddle it (`src/app/monitor-seam.ts`).
+   - Under 420 px tall: the meter bridge alone, as tall as the window.
+   - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
+7. **The footer** holds the views in four drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS · PROCESSORS ·
+   ANALYZERS (the recorder is an analyzer) · OUTPUTS. A new view joins a group. Visible names may differ from ids
+   (INTERCOM = `coms`, TURRET = `p160`).
+
+## 4. Themes
+
+1. **Five themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
+   McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`). A theme rule lives only in its file, so one theme
+   can change without touching another; no `body:not(...)`, no multi-theme `:is()`. `node tools/check-themes.mjs`
+   enforces it before every build.
+2. **Every view follows the theme.** No hex colours in view code; use the theme's tokens (canvas code reads them with
+   `getComputedStyle`). Each theme is a material: Ward-Beck.ca aluminium and M460 grey, Ward-Beck.com black, MXL
+   blue, McCurdy paper and studio blue.
+3. **The theme picks the meters** and wins over a saved face (MXL always wears its own).
+
+## 5. Signals
+
+1. **Think N channels.** Every routing, metering and monitoring point carries as many channels as its source
+   (1 … 64; 5.1 the everyday case, Atmos and 22.2 just as well). Only the edges stay stereo: sound cards, apps into
+   the Tap, the two-needle VUs, with the channel bars beside them.
+2. **The XTM-4's INPUT 1 – 4 are the router's MTR 1 – 4**, on every face, with no captions on the panel.
+3. **Streams are announced, not copied.** A DA's eight outputs are the same multicast under eight new SDPs.
+4. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
+
+## 6. Performance
+
+**Be lazy.** Nothing runs for what is not on screen; nothing is redrawn that has not changed
+(`src/modules/visible-loop.ts`, the needles' skip on an unchanged angle, analysis in a worker for SCANALYZERS).
+
+## 7. Words
+
+- Plain words and short labels; no jargon on a first look.
+- Years as `YYYY|n` (n = YYYY − 1967), for example `1998|31`.
+- No third-party product names where a function will do; describe what it does.
+- Code is © Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca).
+
+## 8. Testing
+
+Headless tests click the real page, and the page talks to the live Tap: never click ENGAGE, POWER or START in a
+screenshot run, and stop the daemon with SIGINT. Pass the screen size to the emulator (its 800 × 600 default fakes a
+monitor seam).
+
+Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
