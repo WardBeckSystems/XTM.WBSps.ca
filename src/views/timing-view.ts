@@ -246,9 +246,59 @@ export class TimingView {
           <div class="tm-off-name">${esc(ptpName(g))} · ${esc(portOf(g) || g.network)}<br><span>GM ${esc(g.identity)}</span></div>
           <div class="tm-off-val">${fmtNs(h[h.length - 1].v)}${o.spread_ns != null ? `<span>± ${fmtNs(o.spread_ns).slice(1)}</span>` : ''}</div>
           <canvas class="tm-off-plot" id="tmOffPlot${i}" height="54"></canvas>
+          <canvas class="tm-off-hist" id="tmOffHist${i}" height="64" title="How often each offset came up (the last 10 minutes): 0 in the middle, − left, + right${o.ptp_timescale === false ? '\nThis leader is not on the PTP timescale: offsets about its own mean' : ''}"></canvas>
         </div>`;
       }).join('')}`;
-    rows.forEach(([, h], i) => this.plot(host.querySelector(`#tmOffPlot${i}`) as HTMLCanvasElement, h));
+    rows.forEach(([k, h], i) => {
+      this.plot(host.querySelector(`#tmOffPlot${i}`) as HTMLCanvasElement, h);
+      const g = (this.ptp.grandmasters as any[]).find((x) => TimingView.gmKey(x) === k);
+      this.histogram(host.querySelector(`#tmOffHist${i}`) as HTMLCanvasElement, h, g?.ptp_offset?.ptp_timescale === false);
+    });
+  }
+
+  /**
+   * The offsets as a histogram (user, 2026-12-05): 0 in the middle, negative left, positive right. The span is the
+   * 1-2-5 step that holds 95 % of the samples either side; the rest pile into the end bins. A leader off the PTP
+   * timescale (an arbitrary epoch) is shown about its own mean.
+   */
+  private histogram(cv: HTMLCanvasElement | null, h: { t: number; v: number }[], aboutMean: boolean): void {
+    if (!cv) return;
+    const dpr = devicePixelRatio;
+    const w = (cv.width = Math.max(120, Math.round(cv.clientWidth * dpr)));
+    const ht = (cv.height = Math.round(64 * dpr));
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const css = getComputedStyle(cv);
+    const bar = css.getPropertyValue('--tm-c').trim() || css.getPropertyValue('--pg-clock').trim() || '#b45309';
+    const grid = css.getPropertyValue('--pg-lane-line').trim() || '#8c897b';
+    const ink = css.getPropertyValue('--pg-sub').trim() || '#8c897b';
+    const mean = aboutMean ? h.reduce((a, p) => a + p.v, 0) / h.length : 0;
+    const vs = h.map((p) => p.v - mean);
+    const mags = vs.map(Math.abs).sort((a, b) => a - b);
+    const p95 = mags[Math.min(mags.length - 1, Math.floor(mags.length * 0.95))] || 1;
+    let span = 1;
+    while (span < p95) span *= span.toString()[0] === '2' ? 2.5 : 2; // 1, 2, 5, 10, 20, 50 … ns
+    const BINS = 21; // odd: 0 has the middle bin
+    const n = new Array<number>(BINS).fill(0);
+    for (const v of vs) n[Math.max(0, Math.min(BINS - 1, Math.round((v / span) * ((BINS - 1) / 2)) + (BINS - 1) / 2))]++;
+    const top = Math.max(...n);
+    const lab = 11 * dpr, base = ht - lab - 2 * dpr, bw = w / BINS;
+    ctx.clearRect(0, 0, w, ht);
+    ctx.fillStyle = bar;
+    n.forEach((c, i) => {
+      if (!c) return;
+      const bh = Math.max(dpr, (c / top) * (base - 2 * dpr));
+      ctx.fillRect(i * bw + dpr, base - bh, bw - 2 * dpr, bh);
+    });
+    ctx.strokeStyle = grid; ctx.lineWidth = dpr;
+    ctx.beginPath(); ctx.moveTo(0, base + 0.5); ctx.lineTo(w, base + 0.5); ctx.stroke();
+    ctx.setLineDash([3 * dpr, 3 * dpr]);
+    ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, base); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.font = `${9 * dpr}px monospace`; ctx.textBaseline = 'bottom';
+    const end = (v: number) => fmtNs(v).replace(/(\.\d*?)0+ /, '$1 ').replace('. ', ' '); // −200 ms, not −200.000 ms
+    ctx.textAlign = 'left'; ctx.fillText(end(-span), 0, ht);
+    ctx.textAlign = 'center'; ctx.fillText(aboutMean ? 'mean' : '0', w / 2, ht);
+    ctx.textAlign = 'right'; ctx.fillText(end(span), w, ht);
   }
 
   private plot(cv: HTMLCanvasElement | null, h: { t: number; v: number }[]): void {

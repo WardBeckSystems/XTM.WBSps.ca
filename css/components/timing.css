@@ -31,6 +31,8 @@
 .tm-off-val { font-size: 0.75rem; font-weight: 800; text-align: right; color: var(--pg-clock); }
 .tm-off-val span { display: block; font-size: 0.58rem; }
 .tm-off-plot { width: 100%; height: 54px; display: block; }
+/* the offsets' histogram under each leader's row: 0 in the middle, − left, + right */
+.tm-off-hist { grid-column: 1 / -1; width: 100%; height: 64px; display: block; }
 @media (max-width: 640px) { .tm-off-row { grid-template-columns: 1fr auto; } .tm-off-plot { grid-column: 1 / -1; } }
 /* Events: newest first */
 .tm-events { max-height: 180px; overflow-y: auto; font-weight: 500; }
@@ -106,3 +108,7 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .routing-unit .tm-timing .tm-mod-ptp .tm-table-wrap { overflow-x: hidden; }
 .routing-unit .tm-timing .tm-mod-ptp .tm-table th, .routing-unit .tm-timing .tm-mod-ptp .tm-table td { padding: 5px 4px; white-space: normal; vertical-align: top; }
 .routing-unit .tm-timing .tm-mod-ptp .tm-table td:nth-child(2) { overflow-wrap: anywhere; min-width: 9ch; }
+/* PTP − NTP is one module wide: each leader's name, value, plot and histogram stacked */
+.routing-unit .tm-timing .tm-off-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.routing-unit .tm-timing .tm-off-val { text-align: left; }
+.routing-unit .tm-timing .tm-off-name { overflow-wrap: anywhere; }
