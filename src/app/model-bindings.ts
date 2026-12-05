@@ -5,7 +5,7 @@ import { type AppContext, saveAppConfig } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
 import { getMeterKey } from './meter-style';
-import { nextMxlVariant } from '../views/xtm/meter/mxl-variants';
+import { nextMxlVariant, nextMxlSweep, nextMxlCosScale } from '../views/xtm/meter/mxl-variants';
 import { assignInput, inputAssignment, openInputPicker, selectAssignedInput } from './input-assign';
 
 /** Push the model's current reference level, HPF and VU style to the audio engine. */
@@ -77,6 +77,19 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
         // Each button plays whatever input is assigned to it (hold / right-click to choose)
         selectAssignedInput(ctx, sync, inputNum);
       }
+    } else if (btnName === 'MXL_SWEEP' || btnName === 'MXL_COS' || btnName === 'MXL_PPM') {
+      // MXL scale options, a click on a meter's caption (meter/mxl-variants.ts)
+      if (btnName === 'MXL_PPM') {
+        const sel = document.getElementById('selectPpmBallistics') as HTMLSelectElement | null;
+        if (sel && sel.options.length) {
+          sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+          sel.dispatchEvent(new Event('change'));
+        }
+      } else if (btnName === 'MXL_SWEEP') nextMxlSweep();
+      else nextMxlCosScale();
+      ctx.view.isBuilt = false;
+      model.notify();
+      return;
     } else if (btnName === 'CYCLE_STYLE') {
       // Revert locked expanded meters when user changes meter sets
       if (model.isLockedExpanded) {
