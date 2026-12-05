@@ -17,9 +17,12 @@ import { renderWbsFaceLogo } from '../skins/wbs/face-logo';
 import { renderMcCurdyVuBadge } from '../skins/mccurdy/vu-badge';
 import { chamberShadows, bezelRim } from './chamber';
 import { renderGlassShatter } from './shatter';
+import { renderMxlSquareMeter } from './mxl-square';
 
 export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' | 'ppm', isPowered: boolean,
                                  dialLamp: string, isBlackPpm: boolean, meterStyle: string, ppmStandard: string, dialBg = 'auto'): string {
+  // MXL square panel meter: corner pivot, 90 deg sweep, MXL blue face (its own housing, no lamps)
+  if (meterStyle === 'mxl_square') return renderMxlSquareMeter(id, cx, cy, kind, isPowered, isBlackPpm, ppmStandard);
   const x0 = cx - MW / 2, y0 = cy - MH / 2;
   const px = cx, py = PY;
   const style = vuFaceStyle(meterStyle);

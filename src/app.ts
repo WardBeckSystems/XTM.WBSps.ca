@@ -16,7 +16,8 @@ import { DataStreamView } from './views/data-stream-view';
 import { LoggingView } from './views/logging-view';
 import { GeneratorsView } from '../Generators.WBSps.ca/web';
 import { WebRouter, type MeterArt } from '../WebRouter/src';
-import { MX, PY, R } from './views/xtm/layout/wbs-layout';
+import { MX, MYc, PY, R } from './views/xtm/layout/wbs-layout';
+import { mxlSquareGeom, TURN as MXL_TURN } from './views/xtm/meter/mxl-square';
 import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
 import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
@@ -44,6 +45,7 @@ import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
 import { initRackRatio } from './app/rack-ratio';
+import { initDotSelects } from './views/xtm/lib/dot-select';
 import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
@@ -71,14 +73,23 @@ export async function initApp(): Promise<void> {
   const dataView = dataStageEl ? new DataStreamView(dataStageEl) : null;
   const routerStageEl = document.getElementById('routerStage');
   // The XTM's own VU meter (meter 0) in miniature: every router strip and transmitter card shows it
+  // The square MXL meter (theme MXL) is read at the time of use: copies made once still follow a theme change
+  const isSquare = () => !!document.getElementById('xtm_meter_group_0')?.classList.contains('meter-style-mxl_square');
+  const vuLaw = (db: number) => (db <= -55 || !isFinite(db) ? restAngle(false) : vuAngle(vuFrac(db), false));
   const meterArt = (): MeterArt | null => (document.getElementById('xtm_meter_group_0') ? {
     href: 'xtm_meter_group_0',
     needle: 'xtm_needle_0',
-    box: [MX[0] - 312, 42, 624, 252], // cropped just below the glass: the housing's lower lip goes first
-    pivot: [MX[0], PY],
-    length: R + 8,
-    window: [MX[0] - 288, 65, 576, 211, 7],
-    angle: (db: number) => (db <= -55 || !isFinite(db) ? restAngle(false) : vuAngle(vuFrac(db), false)),
+    get box(): [number, number, number, number] {
+      const q = mxlSquareGeom(MX[0]!, MYc);
+      return isSquare() ? [q.ox, q.oy, q.side, q.side]
+        : [MX[0]! - 312, 42, 624, 252]; // cropped just below the glass: the housing's lower lip goes first
+    },
+    get pivot(): [number, number] { return isSquare() ? mxlSquareGeom(MX[0]!, MYc).pivot : [MX[0]!, PY]; },
+    get length() { return isSquare() ? (R + 8) * mxlSquareGeom(MX[0]!, MYc).k : R + 8; },
+    get window(): [number, number, number, number, number] {
+      return isSquare() ? mxlSquareGeom(MX[0]!, MYc).face : [MX[0]! - 288, 65, 576, 211, 7];
+    },
+    angle: (db: number) => vuLaw(db) + (isSquare() ? MXL_TURN : 0),
     under: 'mc_bezel_0', // the McCurdy console's black stepped bezel (hidden under other skins)
   } : null);
   if (dataView) dataView.meterArt = meterArt;
@@ -280,6 +291,7 @@ export async function initApp(): Promise<void> {
   initTimeModule(ctx);
   initLowerUnitSwitcher();
   initRackRatio();
+  initDotSelects();
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initMetersPreview();
 

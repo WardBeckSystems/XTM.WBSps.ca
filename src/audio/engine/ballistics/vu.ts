@@ -58,6 +58,8 @@ export function vuDbOf(p: number): number {
  * Set VU Movement Style: 'pimson' (classic amber 300ms) or 'fisam' (crisp 200ms)
  */
 export function setVuStyle(engine: XtmAudioEngine, style: 'pimson' | 'pimsom' | 'simpson' | 'fisam' | 'sifam' | string): void {
+  // MXL square: the Fisam movement (the MXL theme's before), only turned 45 deg on the face
+  if (style === 'mxl_square') style = 'fisam';
   if (style !== 'pimson' && style !== 'pimsom' && style !== 'simpson' && style !== 'fisam' && style !== 'sifam') return;
   engine.vuStyle = (style === 'sifam') ? 'fisam' : (style === 'simpson' || style === 'pimsom') ? 'pimson' : (style as any);
   engine.calculateCoefficients();

@@ -11,6 +11,7 @@ export function getMeterKey(): string {
   if (document.body.classList.contains('theme-mccurdy-dark')) return 'xtm.meter.v2.mccurdyDark';
   if (document.body.classList.contains('theme-mccurdy')) return 'xtm.meter.v2.mccurdyLight';
   if (document.body.classList.contains('theme-wbs-ca')) return 'xtm.meter.v2.wbsca';
+  if (document.body.classList.contains('theme-mxl')) return 'xtm.meter.v2.mxl';
   return 'xtm.meter.v2.wbsdark';
 }
 
@@ -18,6 +19,7 @@ export function getDefaultMeterForMode(): string {
   if (document.body.classList.contains('theme-mccurdy-dark')) return 'mccurdy_vu'; // mccurdy.ca: authentic McCurdy broadcast console VU meter
   if (document.body.classList.contains('theme-mccurdy')) return 'fisam';       // Mccurdy.com: the sifam with minimal lighting
   if (document.body.classList.contains('theme-wbs-ca')) return 'wbs_m405';     // wardbeck.ca: authentic Ward-Beck M405 extended range VU
+  if (document.body.classList.contains('theme-mxl')) return 'mxl_square';      // MediaExchangeLayer.com: square MXL blue panel meters, corner pivot
   return 'fisam';                                                              // Wardbeck.com: the sifam
 }
 

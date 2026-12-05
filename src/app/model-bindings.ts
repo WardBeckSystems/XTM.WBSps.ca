@@ -81,7 +81,7 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
       if (model.isLockedExpanded) {
         model.isLockedExpanded = false;
       }
-      const styles = ['fisam', 'pimson', 'wbs_m405', 'mccurdy_vu', 'standard_vu'];
+      const styles = ['fisam', 'pimson', 'wbs_m405', 'mccurdy_vu', 'standard_vu', 'mxl_square'];
       const curIdx = styles.indexOf(model.meterStyle);
       model.meterStyle = styles[(curIdx + 1) % styles.length] as any;
       try { localStorage.setItem(getMeterKey(), model.meterStyle); } catch {}

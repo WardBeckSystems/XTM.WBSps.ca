@@ -4,10 +4,10 @@
 export type PolarFn = (a: number, r: number) => [number, number];
 export type ArcFn = (a0: number, a1: number, r: number, w: number, col: string) => string;
 
-/** Polar point about the pivot (px, py); angle a in degrees from vertical, radius r. */
-export function makePolar(px: number, py: number): PolarFn {
+/** Polar point about the pivot (px, py); angle a in degrees from vertical (plus turn), radius r. */
+export function makePolar(px: number, py: number, turn = 0): PolarFn {
   return (a: number, r: number): [number, number] => {
-    const t = a * Math.PI / 180;
+    const t = (a + turn) * Math.PI / 180;
     return [px + r * Math.sin(t), py - r * Math.cos(t)];
   };
 }

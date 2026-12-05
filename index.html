@@ -424,6 +424,7 @@
               <option value="fisam" selected>Fisam Director 14 (AL29 Tapered Wand)</option>
               <option value="wbs_m405">Ward-Beck M405 (S4 Vintage Dial)</option>
               <option value="mccurdy_vu">McCurdy (Red 0-100% Modulation Scale)</option>
+              <option value="mxl_square">MXL Square (Corner Pivot, 90° Sweep)</option>
             </select>
           </div>
           <div class="drawer-row">
@@ -984,7 +985,7 @@
   function cycleWardBeckStyle() {
     var select = document.getElementById("selectMeterStyle");
     if (!select) return;
-    var styles = ["fisam", "pimson", "wbs_m405", "mccurdy_vu", "standard_vu"];
+    var styles = ["fisam", "pimson", "wbs_m405", "mccurdy_vu", "standard_vu", "mxl_square"];
     var currentIdx = styles.indexOf(select.value);
     var nextStyle = styles[(currentIdx + 1) % styles.length];
     select.value = nextStyle;

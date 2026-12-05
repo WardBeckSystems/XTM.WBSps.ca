@@ -12,8 +12,8 @@ import { VU_RED } from './xtm/faces/vu/vu-scale';
 const NS = 'http://www.w3.org/2000/svg';
 
 /** -1 … +1 printed in the face's own ink: red where the two sides fight (below 0), ink from 0 to mono. */
-function phaseScale(px: number, py: number, span: number, ink: string): string {
-  const P = makePolar(px, py);
+function phaseScale(px: number, py: number, span: number, ink: string, turn = 0): string {
+  const P = makePolar(px, py, turn);
   const arc = makeArc(P);
   const a = (v: number) => v * span;
   const col = (v: number) => (v < 0 ? VU_RED : ink);
@@ -28,10 +28,10 @@ function phaseScale(px: number, py: number, span: number, ink: string): string {
     } else s += tickLine(P, a(v), R, R + 13, col(v), '2.6');
   }
   // what the two ends mean, inside the arc like the VU's percentage scale
-  const [ox, oy] = P(a(-0.82), R - 30), [mx, my] = P(a(0.82), R - 30);
+  const [ox, oy] = P(a(-0.82), R - 30), [mx, my] = P(a(0.82), R - 30), [lx, ly] = P(0, R - 52);
   s += `<text x="${ox.toFixed(1)}" y="${(oy + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${VU_RED}">OUT</text>
     <text x="${mx.toFixed(1)}" y="${(my + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${ink}">MONO</text>
-    <text x="${px}" y="${py - R + 52}" font-size="20" font-weight="800" text-anchor="middle" letter-spacing="5" fill="${ink}">PHASE</text>`;
+    <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="20" font-weight="800" text-anchor="middle" letter-spacing="5" fill="${ink}">PHASE</text>`;
   return s;
 }
 
@@ -65,14 +65,21 @@ export class PhaseMeter {
     const ink = scale?.getAttribute('data-ink') || '#141008';
     this.span = /meter-style-(fisam|sifam)\b/.test(src.getAttribute('class') ?? '') ? 50 : 45;
     if (scale) {
+      // a turned movement (the MXL square meter) prints about its corner pivot, in the scale's own frame
+      const turn = Number(src.getAttribute('data-turn')) || 0;
       const g = document.createElementNS(NS, 'g');
-      g.innerHTML = phaseScale(px, py, this.span, ink);
+      g.innerHTML = phaseScale(px, py, this.span, ink, turn);
+      const tf = scale.getAttribute('transform');
+      if (tf) g.setAttribute('transform', tf);
       scale.replaceWith(g);
     }
     meter.querySelectorAll('.xtm-phase-needle').forEach((n) => n.remove()); // the VU's own % needle
     // The console's needle, in its place (under the glass and the bezel), turned by the correlation
     const oldNeedle = meter.querySelector(`#${CSS.escape(art.needle)}`);
     this.needle = document.createElementNS(NS, 'g');
+    // turned about the needle group's own pivot (inside a turned movement's frame, not the dial's)
+    const own = /rotate\(\s*[-\d.]+[ ,]+([-\d.]+)[ ,]+([-\d.]+)\s*\)/.exec(oldNeedle?.getAttribute('transform') ?? '');
+    this.needlePivot = own ? [Number(own[1]), Number(own[2])] : [px, py];
     if (oldNeedle) {
       this.needle.innerHTML = oldNeedle.innerHTML;
       oldNeedle.replaceWith(this.needle);
@@ -90,14 +97,13 @@ export class PhaseMeter {
     root.setAttribute('pointer-events', 'none');
     this.svg.setAttribute('viewBox', art.box.join(' ')); // cropped just below the glass, as on the strips
     this.svg.replaceChildren(root);
-    this.pivot = [px, py];
     this.draw();
   }
 
-  private pivot: [number, number] = [0, 0];
+  private needlePivot: [number, number] = [0, 0];
 
   private draw(): void {
-    this.needle?.setAttribute('transform', `rotate(${(this.val * this.span).toFixed(2)} ${this.pivot[0]} ${this.pivot[1]})`);
+    this.needle?.setAttribute('transform', `rotate(${(this.val * this.span).toFixed(2)} ${this.needlePivot[0]} ${this.needlePivot[1]})`);
   }
 
   /** Correlation -1 … +1, with a movement's damping. */
