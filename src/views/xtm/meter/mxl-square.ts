@@ -40,6 +40,9 @@ const PIVOT = { x: 715, y: 735 };
 const WHITE = '#ffffff';
 /** Round and DIN: the scale radius as a share of the housing side (the contact sheet's 75 / 210) */
 const CENTRE_SCALE = 0.3;
+/** DIN: the face as wide as the quadrants' window, inside the same bezel and sloped blue frame (user, 2026-12-05:
+ *  "the vu and ppm have an inner frame missing in the phase and lissajous") */
+const DIN_FACE = 724;
 /** Bend: the pivot's offset right (or left) and down from the dial's centre, as a share of the housing side */
 const BEND = 0.24;
 
@@ -103,7 +106,7 @@ export function mxlSquareGeom(cx: number, cy: number, v: MxlVariant = mxlVariant
     return { ox, oy, side, pivot: [cx + (v.right ? -1 : 1) * BEND * side, cy + BEND * side], face, k: (0.4 * side) / R, turn, gain, variant: v };
   }
   // round: a dial 0.79 of the side in a black square bezel; DIN: a square face 0.873 of it; the pivot in the middle
-  const w = side * (v.housing === 'round' ? 0.79 : 0.873);
+  const w = side * (v.housing === 'round' ? 0.79 : DIN_FACE / SIDE);
   const face: [number, number, number, number, number] = [cx - w / 2, cy - w / 2, w, w, v.housing === 'round' ? w / 2 : 2];
   return { ox, oy, side, pivot: [cx, cy], face, k: (CENTRE_SCALE * side) / R, turn: 0, gain, variant: v };
 }
@@ -127,11 +130,10 @@ function faceStops(isPowered: boolean, caption: string): string[] {
   return isPowered ? ['#2654b4', '#1b3f95', '#142f72'] : ['#1d418f', '#163479', '#10275a'];
 }
 
-/** Bezel, sloped mask and the MXL blue face, in housing units */
-export function housingBack(id: number, isPowered: boolean, caption: string, right = false): string {
-  const face = faceStops(isPowered, caption);
-  return `
-      <defs>
+/** The black sloped bezel and the blue sloped frame (mask) inside it round a face window from 118 to 842 across and
+ *  top to bot down, with their gradients, in 920-unit housing units (the quadrants; the DIN square too) */
+function bezelAndFrame(id: number, top: number, bot: number): string {
+  return `<defs>
         <linearGradient id="mxsq_bt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#383c42"/><stop offset="1" stop-color="#17191c"/></linearGradient>
         <linearGradient id="mxsq_bb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141619"/><stop offset="1" stop-color="#2a2d32"/></linearGradient>
         <linearGradient id="mxsq_bl${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c3035"/><stop offset="1" stop-color="#16181b"/></linearGradient>
@@ -140,9 +142,6 @@ export function housingBack(id: number, isPowered: boolean, caption: string, rig
         <linearGradient id="mxsq_ml${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a173c"/><stop offset="1" stop-color="#12285f"/></linearGradient>
         <linearGradient id="mxsq_mr${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#18347a"/><stop offset="1" stop-color="#22428f"/></linearGradient>
         <linearGradient id="mxsq_mb${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a377e"/><stop offset="1" stop-color="#244594"/></linearGradient>
-        <radialGradient id="mxsq_face${id}" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${face[0]}"/><stop offset="0.75" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></radialGradient>
-        <linearGradient id="mxsq_plate${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24479a"/><stop offset="0.6" stop-color="#1a3a84"/><stop offset="1" stop-color="#122c68"/></linearGradient>
-        <linearGradient id="mxsq_glass${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.85" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient>
       </defs>
       <rect x="20" y="20" width="920" height="920" rx="14" fill="#181a1d"/>
       <polygon points="20,20 940,20 890,70 70,70" fill="url(#mxsq_bt${id})"/>
@@ -151,10 +150,22 @@ export function housingBack(id: number, isPowered: boolean, caption: string, rig
       <polygon points="940,20 890,70 890,890 940,940" fill="url(#mxsq_br${id})"/>
       <rect x="21" y="21" width="918" height="918" rx="13" fill="none" stroke="#454a52" stroke-width="2"/>
       <rect x="70" y="70" width="820" height="820" rx="4" fill="#13306f"/>
-      <polygon points="70,70 890,70 842,115 118,115" fill="url(#mxsq_mt${id})"/>
-      <polygon points="70,70 118,115 118,845 70,890" fill="url(#mxsq_ml${id})"/>
-      <polygon points="890,70 842,115 842,845 890,890" fill="url(#mxsq_mr${id})"/>
-      <polygon points="70,890 118,845 842,845 890,890" fill="url(#mxsq_mb${id})"/>
+      <polygon points="70,70 890,70 842,${top} 118,${top}" fill="url(#mxsq_mt${id})"/>
+      <polygon points="70,70 118,${top} 118,${bot} 70,890" fill="url(#mxsq_ml${id})"/>
+      <polygon points="890,70 842,${top} 842,${bot} 890,890" fill="url(#mxsq_mr${id})"/>
+      <polygon points="70,890 118,${bot} 842,${bot} 890,890" fill="url(#mxsq_mb${id})"/>`;
+}
+
+/** Bezel, sloped mask and the MXL blue face, in housing units */
+export function housingBack(id: number, isPowered: boolean, caption: string, right = false): string {
+  const face = faceStops(isPowered, caption);
+  return `
+      <defs>
+        <radialGradient id="mxsq_face${id}" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${face[0]}"/><stop offset="0.75" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></radialGradient>
+        <linearGradient id="mxsq_plate${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24479a"/><stop offset="0.6" stop-color="#1a3a84"/><stop offset="1" stop-color="#122c68"/></linearGradient>
+        <linearGradient id="mxsq_glass${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.85" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient>
+      </defs>
+      ${bezelAndFrame(id, 115, 845)}
       <rect class="mxl-sq-face" x="118" y="115" width="724" height="730" rx="6" fill="url(#mxsq_face${id})"/>
       <path d="M118,115 H842 V136 H138 V845 H118 Z" fill="#000" opacity="0.16"/>
       <path d="M118,115 H842 V124 H126 V845 H118 Z" fill="#000" opacity="0.22"/>
@@ -209,8 +220,9 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
         <radialGradient id="mxsq_face${id}" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${face[0]}"/><stop offset="0.75" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></radialGradient>
         <linearGradient id="mxsq_glass${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.85" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient>
       </defs>
-      <rect x="${ox}" y="${oy}" width="${s}" height="${s}" rx="${(round ? 16 : 4) * u}" fill="#1c1d1f" stroke="#0e0e10" stroke-width="${1.5 * u}"/>
-      <rect x="${ox + 4 * u}" y="${oy + 4 * u}" width="${s - 8 * u}" height="${s - 8 * u}" rx="${(round ? 13 : 3) * u}" fill="none" stroke="#454a52" stroke-width="${u}"/>`;
+      ${round ? `<rect x="${ox}" y="${oy}" width="${s}" height="${s}" rx="${16 * u}" fill="#1c1d1f" stroke="#0e0e10" stroke-width="${1.5 * u}"/>
+      <rect x="${ox + 4 * u}" y="${oy + 4 * u}" width="${s - 8 * u}" height="${s - 8 * u}" rx="${13 * u}" fill="none" stroke="#454a52" stroke-width="${u}"/>`
+        : `<g transform="translate(${ox} ${oy}) scale(${s / SIDE}) translate(-20 -20)">${bezelAndFrame(id, 118, 842)}</g>`}`;
   if (round) {
     for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
       const x = cx + dx * 87 * u, y = cy + dy * 87 * u;

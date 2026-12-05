@@ -53,7 +53,7 @@ Sixteen housings (`MXL_VARIANTS`), all worn at once by the four VU / PPM meters 
 |---|---|---|
 | round | L120, L96, L80 | middle, about 240° |
 | bend | L96-L / -R, L80-L / -R | a round dial with a corner pivot, 90°, bending left or right |
-| DIN square | F96, F72, F48 | middle, 232° |
+| DIN square | F96, F72, F48 | middle, 232°; the quadrant's bezel and sloped blue inner frame round a face as wide as its window |
 | quadrant | F96A, F72A (flush zero screw), F72B (raised cover plate), each also mirrored (-R) | a corner, 90° from horizontal (rest) to vertical (full scale) |
 
 - **How a housing changes the law.** The ±45° law is multiplied by `data-gain` = sweep / 90 and turned by `turn`
