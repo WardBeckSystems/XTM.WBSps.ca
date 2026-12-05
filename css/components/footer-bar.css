@@ -229,6 +229,7 @@
 }
 .drawer-toggle-right .footer-style-btn svg { padding: 1px 4px; }
 .drawer-toggle-right .footer-btn-text {
+  position: relative; top: 4px; /* the URL 4 px lower under its logo (user, 2026-12-05) */
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.3px;
