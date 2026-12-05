@@ -15,12 +15,15 @@ import type { XtmModel } from '../models/xtm-model';
 /** Geometry (SVG units = px at 1:1): segment pitch, bar width, the scale column. */
 const PITCH = 5;
 const SEG_H = 4;
-const BAR_W = 7;
-const BAR_GAP = 2;
-const SCALE_W = 15;
+/** Wide bars, the scale small beside each pair (user, 2026-12-04: "should be wider … more like this with some
+ *  numbers small ones": an 8-channel LED meter, two bars a pair, small numbers between the pairs). */
+const BAR_W = 13;
+const BAR_GAP = 4;
+const SCALE_W = 14;
 const TOP = 3;
-/** Scale marks shown beside the bars (the AMS-81 prints a handful, not every step). */
-const MARKS = new Set(['PK', '+14', '+10', '+5', '0', '-5', '-10', '-15', '-20', '-28', '-36']);
+/** Scale marks shown beside the bars: every other step, small. */
+const MARKS = new Set(['PK', '+14', '+12', '+10', '+8', '+6', '+4', '+2', '0', '-2', '-4', '-6', '-8', '-10', '-12', '-14', '-16', '-20', '-24', '-28', '-36']);
+const MARK_FONT = 4.2;
 
 export class Pod22Micro extends Pod22View {
   /** labels: a stereo pair (two bars, the scale beside them), or one channel: a lone bar, no scale and
@@ -56,7 +59,7 @@ export class Pod22Micro extends Pod22View {
     this.SCALE.forEach((lb, i) => {
       if (!MARKS.has(lb)) return;
       const p = this.minP + i;
-      s += `<text x="${sx}" y="${this.segY(p)}" dominant-baseline="central" text-anchor="middle" font-size="5.5" font-weight="700" fill="${this.scaleNumColor(p)}" font-family="ui-monospace, monospace">${lb}</text>`;
+      s += `<text x="${sx}" y="${this.segY(p)}" dominant-baseline="central" text-anchor="middle" font-size="${MARK_FONT}" font-weight="700" fill="${this.scaleNumColor(p)}" font-family="ui-monospace, monospace">${lb}</text>`;
     });
     return s + '</svg>';
   }

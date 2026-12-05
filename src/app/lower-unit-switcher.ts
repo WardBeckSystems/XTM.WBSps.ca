@@ -9,6 +9,7 @@
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
+ * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV, 10-minute files (Sprockets.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
@@ -23,7 +24,7 @@
 
 import { showRackPage } from './rack-ratio';
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'p160' | 'coms' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'filters' | 'compressor' | 'p160' | 'coms' | 'sprockets' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -33,6 +34,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   compressor: { ids: ['compressorStage'], display: 'block' },
   p160: { ids: ['p160Stage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
+  sprockets: { ids: ['sprocketsStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
