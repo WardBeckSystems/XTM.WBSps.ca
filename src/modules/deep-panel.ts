@@ -19,7 +19,7 @@
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
 import type { Ctl, InsertFace, KnobCtl, PanelItem, Setting } from './insert-rack';
-import { DM_RED, DM_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
+import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -53,16 +53,18 @@ export function pcbOf(model: string): string {
 }
 
 /**
- * A value on a red dot-matrix screen (user, 2026-12-05: "use the dot matrix here with red"): the field lies over
+ * A value on a dot-matrix screen (user, 2026-12-05: "use the dot matrix here with red"; then "if the number is
+ * editable it should be GREEN"): green while it can be set, red when the module is not live. The field lies over
  * the screen, unseen until it is being typed in (or its list opened), so a click on the screen sets the value.
  */
 const SCREEN_COLS = 6;
-const screen = (text: string, field: string) => {
+const screen = (text: string, field: string, editable: boolean) => {
   const t = text.toUpperCase();
+  const [on, off] = editable ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
   // right-aligned like a figure; a longer word keeps the scrolling screen
-  const svg = t.length > SCREEN_COLS ? dotNameSvg(t, SCREEN_COLS)
-    : `<svg viewBox="-0.8 -0.8 ${(SCREEN_COLS * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${renderDotMatrix(t.padStart(SCREEN_COLS), 0, 0, 1, DM_RED, DM_RED_OFF)}</svg>`;
-  return `<span class="ir-deep-scr"><span class="dm-name" style="--dm-cols:${SCREEN_COLS}" title="${esc(text)}">${svg}</span>${field}</span>`;
+  const svg = t.length > SCREEN_COLS ? dotNameSvg(t, SCREEN_COLS, editable ? 'green' : 'red')
+    : `<svg viewBox="-0.8 -0.8 ${(SCREEN_COLS * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${renderDotMatrix(t.padStart(SCREEN_COLS), 0, 0, 1, on, off)}</svg>`;
+  return `<span class="ir-deep-scr${editable ? ' ir-deep-edit' : ''}"><span class="dm-name" style="--dm-cols:${SCREEN_COLS}" title="${esc(text)}">${svg}</span>${field}</span>`;
 };
 
 /** One setting as a row: its name, its exact value (typed), its range. */
@@ -75,13 +77,13 @@ function row(id: string, key: string, v: Setting | undefined, info: { label: str
     input = `<button type="button" class="wbs-key${v ? ' active' : ''}" ${data} data-deep-kind="flag" aria-pressed="${v}"${dis}>${v ? 'IN' : 'OUT'}</button>`;
   } else if (info?.values || typeof v === 'string') {
     const opts = info?.values ?? [String(v)];
-    input = screen(String(v ?? ''), `<select ${data} data-deep-kind="word"${dis}>${opts.map((o) => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`);
+    input = screen(String(v ?? ''), `<select ${data} data-deep-kind="word"${dis}>${opts.map((o) => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`, live);
   } else {
     const c = info?.c?.kind === 'knob' ? info.c : undefined;
     const steps = info?.c?.kind === 'steps' ? info.c : undefined;
     const min = c?.min ?? 0, max = c?.max ?? (steps ? steps.legends.length - 1 : undefined);
     const shown = typeof v === 'number' ? String(+v.toFixed(3)) : '';
-    input = screen(shown, `<input type="number" ${data} data-deep-kind="num" value="${shown}"${c || steps ? ` min="${min}" max="${max}"` : ''} step="${c?.step ?? (steps ? 1 : 'any')}"${dis}>`);
+    input = screen(shown, `<input type="number" ${data} data-deep-kind="num" value="${shown}"${c || steps ? ` min="${min}" max="${max}"` : ''} step="${c?.step ?? (steps ? 1 : 'any')}"${dis}>`, live);
     if (c) range = `${c.min} … ${c.max}${c.unit ? ` ${c.unit}` : ''}`;
     else if (steps) range = steps.legends.join(' · ');
     if (c?.fmt && typeof v === 'number') range = `${c.fmt(v)} · ${range}`;
