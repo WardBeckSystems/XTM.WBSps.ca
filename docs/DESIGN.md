@@ -49,6 +49,8 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    number of widths (`--rack-units`). Drawn at 175 × 574.2 px and zoomed together (`src/app/rack-ratio.ts`).
 2. **Ten to a rack.** A rack is ten modules wide; fill a short rack with copies or natural additions (COMPRESSOR:
    five M466 + M467 pairs; FILTERS: two of each). Blank panels are blank modules with their own screws.
+   Every rack is left anchored: the modules from its left edge, the blanks after them on the right, the last one
+   taking the part-module over (Monitoring alone sticky east: `data-rack-align="east"`).
 3. **Split only at the centre.** A narrow window (a phone) shows a rack as two rows of five, never 6 + 4.
 4. **Fill the bank.** Ten is a minimum, not a cap: a short bank holds as many modules as fit across. Only what the
    whole bank cannot hold spills to another tab (`receivers 2`, `#receivers-2`).

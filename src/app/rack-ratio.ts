@@ -149,8 +149,8 @@ function fit(stage: HTMLElement): void {
 
 /**
  * Blank panels (user, 2026-12-03): what the modules leave of a row is filled with blank modules, the
- * module's own width, face, side trims and screws (one centred top and bottom). One row: as many either
- * side of the modules as fit; rows: after the last module, and whole rows of them below.
+ * module's own width, face, side trims and screws (one centred top and bottom). One row: after the modules,
+ * to the right; rows: after the last module, and whole rows of them below.
  */
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 /** `east`: the modules against the right-hand end, every blank to their left (data-rack-align="east": the Monitoring
@@ -163,13 +163,13 @@ function blanks(bays: Element[], pieces: number[][], cap: number, rows: number, 
     if (!pieces[i].length || r > rows || used > cap) return; // overflowing: it scrolls, no room for blanks
     const make = (n: number, side: string) => { const t = document.createElement('template'); t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n); return t.content; };
     if (rows === 1) {
-      const free = cap - used, left = Math.floor(free / 2);
+      const free = cap - used;
       // sticky east: every blank to the left, the first of them taking the part-module at the edge
       if (east) { bay.prepend(make(free || 1, free ? 'l' : 'rest-l')); return; }
-      if (left) bay.prepend(make(left, 'l'));
-      // the right-hand blanks take the rest, and the last of them the part-module left over at the edge
+      // left anchored (user, 2026-12-05: "the rack should always be drawn left anchored with the extra space on the
+      // right"): every blank after the modules, the last of them taking the part-module left over at the edge
       // (user, 2026-12-03: "a full module instead of 2 cheeks")
-      if (free - left) bay.append(make(free - left, 'r'));
+      if (free) bay.append(make(free, 'r'));
       else bay.append(make(1, 'rest')); // the modules fill the row: a blank as wide as what is left over
     } else {
       const n = cap - used + (rows - r) * cap;
