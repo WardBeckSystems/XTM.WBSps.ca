@@ -238,7 +238,7 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
 /** The vane's ballistics (the movement's spring and damping): where it is and how fast it moves, per meter. */
 const vanes = new WeakMap<Element, { y: number; v: number; t: number }>();
 /** Moves a VU's vane a frame on; true while it is still moving (at rest, nothing is written) */
-function moveVane(needle: Element, db: number): boolean {
+export function moveVane(needle: Element, db: number): boolean {
   const now = performance.now(), st = vanes.get(needle) ?? { y: vuY(-20), v: 0, t: now };
   const dt = Math.min(0.05, (now - st.t) / 1000);
   st.v = (st.v + (vuY(db) - st.y) * 175 * dt) * Math.exp(-22.5 * dt);
