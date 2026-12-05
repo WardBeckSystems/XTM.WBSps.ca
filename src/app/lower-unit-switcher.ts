@@ -25,6 +25,7 @@
  */
 
 import { showRackPage } from './rack-ratio';
+import { monitorSeam, watchMonitorSeam } from './monitor-seam';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 export const POPOUT = new URLSearchParams(location.search).has('popout');
@@ -109,12 +110,32 @@ function quadFits(): boolean {
   if (POPOUT) return false;
   const W = window.innerWidth, H = window.innerHeight;
   if (W < QUAD_SHORT_MIN_W) return false;
-  if (!document.documentElement.classList.contains('xtm-quad')) {
-    const vis = document.getElementById('visualizerStage'), pod = document.getElementById('pod22Wrap');
-    const w = vis?.offsetWidth ?? 0;
-    if (w > 0) bridgeAspect = ((vis?.offsetHeight ?? 0) + (pod?.offsetHeight ?? 0)) / w;
-  }
+  measureBridge();
+  // a window over two monitors: always quadrants, split at the seam (meters never across it)
+  if (monitorSeam() !== null) return true;
   return bridgeAspect > 0 && (W >= QUAD_MIN_W || W * bridgeAspect > H / 2);
+}
+
+/**
+ * The meters' column in quadrants: half the width, narrower in a short window so the meters take at most 40% of
+ * the height and the racks (their modules taller) the rest (user, 2026-12-04: "bigger taller modules").
+ */
+function quadColumns(): void {
+  const stack = document.querySelector<HTMLElement>('.meter-stack');
+  if (!stack) return;
+  measureBridge();
+  const split = monitorSeam() ?? window.innerWidth / 2;
+  const w = bridgeAspect > 0 ? Math.min(split, (0.4 * window.innerHeight) / bridgeAspect) : split;
+  stack.style.setProperty('--quad-split', `${Math.floor(split)}px`);
+  stack.style.setProperty('--quad-mw', `${Math.floor(w)}px`);
+  if (bridgeAspect > 0) stack.style.setProperty('--quad-top', `${Math.floor(w * bridgeAspect)}px`);
+}
+
+/** The bridge's height for its width (the XTM and the POD-22 scale with their width), once they are drawn */
+function measureBridge(): void {
+  const vis = document.getElementById('visualizerStage'), pod = document.getElementById('pod22Wrap');
+  const w = vis?.offsetWidth ?? 0, h = (vis?.offsetHeight ?? 0) + (pod?.offsetHeight ?? 0);
+  if (w > 0 && (vis?.offsetHeight ?? 0) > 40) bridgeAspect = h / w;
 }
 
 export function initLowerUnitSwitcher(): void {
@@ -204,6 +225,7 @@ export function initLowerUnitSwitcher(): void {
     currentPage = page;
     const quad = quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
+    if (quad) quadColumns();
     if (mode !== 'loudness') { rackA = mode; pageA = page; }
     if (rackA === rackB && pageA === pageB) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
     const buttons = all();
@@ -334,11 +356,17 @@ export function initLowerUnitSwitcher(): void {
     refit();
   }
 
-  // the quadrants come and go with the window's size
+  // the quadrants come and go with the window's size and the monitors it is on
   let quadRaf = 0;
+  watchMonitorSeam(() => setMode(currentMode, currentPage));
+  // the meters are drawn after the first layout: their real height sets the columns
+  window.setTimeout(() => { if (document.documentElement.classList.contains('xtm-quad')) quadColumns(); }, 1500);
   window.addEventListener('resize', () => {
     cancelAnimationFrame(quadRaf);
-    quadRaf = requestAnimationFrame(() => { if (quadFits() !== document.documentElement.classList.contains('xtm-quad')) setMode(currentMode, currentPage); });
+    quadRaf = requestAnimationFrame(() => {
+      if (quadFits() !== document.documentElement.classList.contains('xtm-quad')) setMode(currentMode, currentPage);
+      else if (document.documentElement.classList.contains('xtm-quad')) quadColumns();
+    });
   });
 
   (window as any).setLowerUnitMode = (m: LowerUnitMode) => { if (MODES.includes(m)) setMode(m); };
