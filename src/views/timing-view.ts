@@ -96,7 +96,7 @@ export class TimingView {
         <section class="wbs-mod tm-mod tm-mod-ntp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">NTP</div><div class="tm-left" id="tmNtp"></div></section>
         <section class="wbs-mod tm-mod tm-mod-ptp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">PTP</div><div id="tmPtp"></div></section>
         <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">PTP − NTP</div><div id="tmOffset"></div></section>
-        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">EVENTS</div><div id="tmEvents"></div></section>
+        <section class="wbs-mod tm-mod tm-mod-events"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">EVENTS</div><div id="tmEvents"></div></section>
       </div>`;
     this.el.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;

@@ -7,6 +7,7 @@
  * ABB-1 and CBC panels live in generators-view.ts (tab "generators").
  */
 
+import { setDotName } from './xtm/lib/dot-name';
 import type { AppContext } from '../app/app-context';
 import type { XtmModel } from '../models/xtm-model';
 import { inputAssignment, inputCaption, inputFlowId } from '../app/input-assign';
@@ -104,14 +105,11 @@ export class DataStreamView {
     // Clicking a pipeline card clips the test point there; the eye follows it.
     if (graphEl) {
       this.graph = new PipelineGraph(graphEl, (on) => { if (on) this.setFlow('wbs-test-point'); });
-      // The eye column sets the deck's height: the pipeline scrolls inside it
-      const eyeCol = this.container.querySelector('.rc-eye-col') as HTMLElement | null;
+      // The graph is a rack of its own: the MXL tab (#pipelineStage; user, 2026-12-04: "all this should be on a
+      // tab called MXL")
       const pipeCol = this.container.querySelector('.rc-pipeline-col') as HTMLElement | null;
-      if (eyeCol && pipeCol) {
-        const fit = () => { if (eyeCol.offsetHeight) pipeCol.style.maxHeight = `${eyeCol.offsetHeight}px`; };
-        new ResizeObserver(fit).observe(eyeCol);
-        fit();
-      }
+      const deck = document.querySelector('#pipelineStage .rc-top-monitoring-deck');
+      if (pipeCol && deck) deck.appendChild(pipeCol);
       this.graph.start();
       this.updateXmxlBar();
     }
@@ -142,6 +140,8 @@ export class DataStreamView {
   private rxPhaseMeter: PhaseMeter | null = null;
 
   private placeModules(): void {
+    // clock & ring values on red dot-matrix screens, like every module's (user, 2026-12-04: "should be dot matrix")
+    document.querySelectorAll('.rc-telemetry-box:not(.wm-box) .rc-telemetry-item strong').forEach((el) => setDotName(el, el.textContent ?? ''));
     const mod = (model: string, ...kids: (Element | null)[]) => {
       const m = document.createElement('section');
       m.className = 'wbs-mod rc-moved-mod';
@@ -504,7 +504,7 @@ export class DataStreamView {
     const cm = document.getElementById('rcClockMaster'); // a module in the Receivers bay now
     const l = d.ptp_leader;
     const text = l ? `PTP domain ${l.domain} · GM ${l.identity}` : 'system clock (NTP)';
-    if (cm && cm.textContent !== text) cm.textContent = text;
+    setDotName(cm, text);
   }
 
   /** A rack module's output flow (as insert-rack.ts and the TAP's racks.rs name it). */

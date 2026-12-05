@@ -259,6 +259,8 @@
 .tm-timing .rc-moved-mod > .wbs-mod-top + .rc-telemetry-box > .rc-telemetry-box-title { display: none; }
 .tm-timing .rc-moved-mod .rc-telemetry-item { align-items: stretch; text-align: left; }
 .rc-moved-mod .rc-telemetry-item > span { color: inherit; opacity: 0.75; }
+/* the values on the red dot-matrix screen (dot-name.css), not paper strips */
+.rc-moved-mod .rc-telemetry-item strong.dm-name { background: #0a0606; border: none; padding: 2px 3px; width: auto; max-width: none; }
 
 /* One blank filler panel either side of the modules (user, 2026-12-01: "1 filler panel instead of
    multiple spacers"): the bay's ::before and ::after grow into the width the modules leave, each one
@@ -307,13 +309,13 @@
 
 /* Data tab in The Rack (user, 2026-12-03): the eye is one module three wide, then the pipeline's lanes,
    each a module (one more module wide for every extra column of cards), all 3U and zoomed together. */
-#dataStage .routing-console-rack { height: 100%; margin: 0; overflow: hidden; }
-#dataStage .rc-top-monitoring-deck {
+:is(#dataStage, #pipelineStage) .routing-console-rack { height: 100%; margin: 0; overflow: hidden; }
+:is(#dataStage, #pipelineStage) .rc-top-monitoring-deck {
   display: flex !important; flex-wrap: nowrap; align-items: flex-start; align-content: flex-start; gap: 0 !important;
   height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
-#dataStage .rc-top-monitoring-deck::-webkit-scrollbar { display: none; }
-#dataStage.rack-cascade .rc-top-monitoring-deck { flex-wrap: wrap; }
+:is(#dataStage, #pipelineStage) .rc-top-monitoring-deck::-webkit-scrollbar { display: none; }
+:is(#dataStage, #pipelineStage).rack-cascade .rc-top-monitoring-deck { flex-wrap: wrap; }
 #dataStage .rc-eye-col {
   flex: none; zoom: var(--rack-z, 1); width: calc(175px * 3); height: 574.2px; box-sizing: border-box; margin: 0;
   padding: 22px 12px 26px; gap: 8px; overflow: hidden; border-radius: 0; box-shadow: none;
@@ -321,13 +323,13 @@
 #dataStage .rc-eye-canvas-container { flex: 1 1 auto; min-height: 0; }
 #dataStage .rc-eye-canvas { width: 100%; height: 100%; max-width: none; object-fit: contain; }
 #dataStage .rc-eye-hud-grid { flex: none; max-width: none; }
-#dataStage .rc-pipeline-col { flex: none; max-height: none !important; height: auto; overflow: visible; gap: 0; }
-#dataStage .rc-pipeline-graph { padding: 0 !important; border: 0; background: none; }
-#dataStage .pg-svg { zoom: var(--rack-z, 1); border-radius: 0; max-width: none; }
-#dataStage .rc-pipeline-graph { position: relative; }
-#dataStage .pg-status { position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; }
-#dataStage .pg-status a { pointer-events: auto; }
-#dataStage .rc-top-monitoring-deck { background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) !important; }
+:is(#dataStage, #pipelineStage) .rc-pipeline-col { flex: none; max-height: none !important; height: auto; overflow: visible; gap: 0; }
+:is(#dataStage, #pipelineStage) .rc-pipeline-graph { padding: 0 !important; border: 0; background: none; }
+:is(#dataStage, #pipelineStage) .pg-svg { zoom: var(--rack-z, 1); border-radius: 0; max-width: none; }
+:is(#dataStage, #pipelineStage) .rc-pipeline-graph { position: relative; }
+:is(#dataStage, #pipelineStage) .pg-status { position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; }
+:is(#dataStage, #pipelineStage) .pg-status a { pointer-events: auto; }
+:is(#dataStage, #pipelineStage) .rc-top-monitoring-deck { background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) !important; }
 #dataStage .rc-eye-hud-grid { gap: 5px; }
 #dataStage .rc-eye-hud-card { padding: 4px 6px; min-width: 0; }
 #dataStage .rc-eye-hud-label { font-size: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -351,8 +353,8 @@
 .rack-blank-r { order: 100 !important; }
 /* The data tab's lanes (SVG) show the module colour behind them, one module (175 px) per tile, so
    they match the theme like the eye module does. */
-#dataStage .pg-svg { background: var(--m460-panel); background-size: 175px 100%; }
-#dataStage .pg-svg .pg-lane { fill: transparent; }
+:is(#dataStage, #pipelineStage) .pg-svg { background: var(--m460-panel); background-size: 175px 100%; }
+:is(#dataStage, #pipelineStage) .pg-svg .pg-lane { fill: transparent; }
 /* The part-module a row leaves at its edge goes to the last blank, which grows by it: one blank module
    at the end, not a sliver at each side (user, 2026-12-03: "a full module instead of 2 cheeks"). */
 .routing-unit:not(.rack-cascade) .rack-blank-r:last-child { flex: 1 0 auto; }

@@ -95,6 +95,14 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .lg-bay .lg-mod-log .lg-t { color: var(--wbs-strip-sub, #444); }
 .lg-bay .rc-moved-mod { --wbs-mod-w: 250px; --wbs-mod-max: 280px; }
 
-/* The Rack: PTP is three modules wide, NTP two (user, 2026-12-03) */
-.routing-unit .tm-timing .tm-mod-ptp { --rack-units: 3; }
+/* The Rack: PTP four modules wide, NTP and EVENTS two, the TIMING keys and PTP − NTP one: a rack of ten
+   (user, 2026-12-03 / 2026-12-04: "too small", "events should be one more module wide") */
+.routing-unit .tm-timing .tm-mod-ptp { --rack-units: 4; }
 .routing-unit .tm-timing .tm-mod-ntp { --rack-units: 2; }
+.routing-unit .tm-timing .tm-mod-events { --rack-units: 2; }
+/* PTP's clocks read at the module's size: bigger type, the whole table without a scroll bar */
+.routing-unit .tm-timing .tm-mod-ptp > #tmPtp { font-size: 13px; display: flex; flex-direction: column; justify-content: center; }
+.routing-unit .tm-timing .tm-mod-ptp .tm-head { font-size: 0.8rem; }
+.routing-unit .tm-timing .tm-mod-ptp .tm-table-wrap { overflow-x: hidden; }
+.routing-unit .tm-timing .tm-mod-ptp .tm-table th, .routing-unit .tm-timing .tm-mod-ptp .tm-table td { padding: 5px 4px; white-space: normal; vertical-align: top; }
+.routing-unit .tm-timing .tm-mod-ptp .tm-table td:nth-child(2) { overflow-wrap: anywhere; min-width: 9ch; }
