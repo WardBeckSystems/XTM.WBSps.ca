@@ -2,7 +2,9 @@
 /* A name on a little red dot-matrix screen (src/views/xtm/lib/dot-name.ts): the same screen in every theme,
    like the M411's. A longer name scrolls once its strip is selected (a live row / column, a channel ON). */
 .dm-name {
-  display: block; width: 100%; max-width: calc(var(--dm-cols, 16) * 0.62em); aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 7.6;
+  /* never too small to read (user, 2026-12-05: "cant read this dot matrix it should never be this small"): at
+     least 10 px a character where there is room, so a letter stands about 12 px tall */
+  display: block; width: 100%; max-width: max(calc(var(--dm-cols, 16) * 0.62em), calc(var(--dm-cols, 16) * 10px)); aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 7.6;
   padding: 2px 3px; box-sizing: content-box; border-radius: 2px; background: #0a0606; overflow: hidden;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55);
   font-size: 11px; line-height: 0; text-decoration: none !important; cursor: inherit;
