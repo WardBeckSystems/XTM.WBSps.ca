@@ -239,3 +239,23 @@
 /* Too many views for one row: they spill out over two rows on the bar (lower-unit-switcher fit) */
 .drawer-toggle-left.views-wrap { flex: 1 1 auto; min-width: 0; }
 .footer-view-menu.inline.wrap { flex-wrap: wrap; row-gap: 2px; flex: 1 1 auto; min-width: 0; }
+
+/* The three drop-ups (src/app/lower-unit-switcher.ts GROUPS): INPUTS · OUTPUTS · ANALYZERS. On the bar, each key opens
+   its list above it; in the cog's drop-up (no room on the bar) the lists stand open under their names. */
+.fv-group { position: relative; display: flex; flex-direction: column; align-items: stretch; }
+.fv-group-now:not(:empty)::before { content: '·'; margin: 0 5px 0 1px; opacity: 0.6; }
+.fv-group.on > .fv-group-btn { border-color: #ff7700; color: #ff7700; background: #111417; box-shadow: 0 0 8px rgba(255, 119, 0, 0.4); }
+.fv-group.on > .fv-group-btn .footer-view-led { background: #ff7700; box-shadow: 0 0 7px #ff7700; }
+.fv-group.on-b:not(.on) > .fv-group-btn .footer-view-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
+.fv-group-list { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+.footer-view-menu.inline .fv-group-list {
+  display: none; position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 170px; z-index: 1000;
+  background: #d8d3c5; border: 1px solid #7c776b; border-radius: 10px; padding: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.footer-view-menu.inline .fv-group.open > .fv-group-list { display: flex; }
+.footer-view-menu.inline .fv-group-list .footer-view-btn { justify-content: flex-start; width: 100%; }
+/* in the cog's drop-up the key is the list's heading */
+.footer-view-menu:not(.inline) .fv-group-btn { pointer-events: none; opacity: 0.7; }
+.footer-view-menu:not(.inline) .fv-group-now { display: none; }
+.footer-view-menu:not(.inline) .fv-group > .fv-group-btn { background: none !important; box-shadow: none !important; border-color: transparent !important; }

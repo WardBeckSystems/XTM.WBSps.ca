@@ -68,6 +68,34 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
 /**
+ * The footer's three drop-ups (user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
+ * it holds when that view is on. Settings stays on the cog.
+ */
+const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
+  ['INPUTS', ['receivers', 'discovery', 'reftones', 'generators', 'arpeggio', 'filters', 'compressor', 'coms']],
+  ['OUTPUTS', ['routing', 'p160', 'distribution', 'mxl', 'monitoring']],
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'sprockets', 'timing', 'logging']],
+];
+
+function groupMenu(menu: HTMLElement): HTMLElement[] {
+  const before = menu.querySelector('.footer-view-sep');
+  return GROUPS.map(([name, views]) => {
+    const g = document.createElement('div');
+    g.className = 'fv-group';
+    g.dataset.group = name;
+    g.innerHTML = `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></button><div class="fv-group-list" role="menu" aria-label="${name}"></div>`;
+    const list = g.querySelector('.fv-group-list')!;
+    for (const v of views) {
+      const b = menu.querySelector(`[data-view="${v}"]:not([data-page])`);
+      if (b) list.appendChild(b);
+    }
+    menu.insertBefore(g, before);
+    return g;
+  });
+}
+
+/**
  * Quadrants (css/components/quad.css), where the geometry calls for them: a window 2400 wide or more (two racks of
  * ten side by side), or one 1600 wide or more that is so short the meter bridge and the POD-22 at full width (their
  * own aspect) would take more than half of it (user, 2026-12-04: a 2576 × 450 window was all meters). Then the
@@ -103,6 +131,15 @@ export function initLowerUnitSwitcher(): void {
   let rackB: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_B_KEY) as LowerUnitMode | null; return v && MODES.includes(v) ? v : 'monitoring'; } catch { return 'monitoring'; } })();
   let pageB = 0;
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
+  const groups = menu ? groupMenu(menu) : [];
+  const openGroup = (g: HTMLElement | null) => groups.forEach((x) => {
+    const on = x === g && !x.classList.contains('open');
+    x.classList.toggle('open', on);
+    x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', on ? 'true' : 'false');
+  });
+  groups.forEach((g) => g.querySelector('.fv-group-btn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openGroup(g); }));
+  document.addEventListener('click', (e) => { if (!groups.some((g) => g.contains(e.target as Node))) groups.forEach((g) => g.classList.remove('open')); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') groups.forEach((g) => g.classList.remove('open')); });
 
   // Settings cog opens a drop-up menu: The Rack's views, then Settings.
   const isOpen = () => !!menu?.classList.contains('open');
@@ -183,6 +220,15 @@ export function initLowerUnitSwitcher(): void {
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}
     const want = `#${mode}${page ? `-${page + 1}` : ''}${skin ? `/${skin}` : ''}`;
     if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+    // the groups' keys: lit with the view they hold (blue: the right-hand rack in quadrants), closed again
+    for (const g of groups) {
+      const on = g.querySelector<HTMLElement>('.footer-view-btn.active[data-view]');
+      g.classList.toggle('on', !!on);
+      g.classList.toggle('on-b', !!g.querySelector('.footer-view-btn.active-b'));
+      const now = g.querySelector('.fv-group-now');
+      if (now) now.textContent = on?.querySelector('.footer-view-name')?.textContent ?? '';
+      g.classList.remove('open');
+    }
     if (currentName) currentName.textContent = buttons.find((b) => b.dataset.view === mode && pageOf(b) === page)?.querySelector('.footer-view-name')?.textContent ?? mode;
     setOpen(false);
     trigger?.classList.toggle('settings-on', mode === 'settings');
