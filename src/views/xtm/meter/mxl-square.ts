@@ -126,7 +126,8 @@ function squareNeedle(px: number, py: number, len: number, fill: string, line: s
 
 /** The MXL blue face's gradient stops; the PPM wears a darker navy than the VU and COS φ */
 function faceStops(isPowered: boolean, caption: string): string[] {
-  if (caption === 'PPM') return isPowered ? ['#183c88', '#112c6c', '#0b1f50'] : ['#122e6a', '#0d2457', '#091a42'];
+  // the PPM darker still (user, 2026-12-05: "ppm can be darker")
+  if (caption === 'PPM') return isPowered ? ['#0f265a', '#0a1b44', '#061230'] : ['#0b1d46', '#081638', '#050e26'];
   return isPowered ? ['#2654b4', '#1b3f95', '#142f72'] : ['#1d418f', '#163479', '#10275a'];
 }
 
