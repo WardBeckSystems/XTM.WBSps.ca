@@ -97,7 +97,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 ## 6. Performance
 
 **Be lazy.** Nothing runs for what is not on screen; nothing is redrawn that has not changed
-(`src/modules/visible-loop.ts`, the needles' skip on an unchanged angle, analysis in a worker for SCANALYZERS).
+(`src/modules/visible-loop.ts`, the needles' skip on an unchanged angle, analysis in a worker for SCANALYZERS, one analysis for all six VISUALIZERS in the data tab).
 
 ## 7. Words
 

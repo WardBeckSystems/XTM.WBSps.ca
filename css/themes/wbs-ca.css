@@ -1252,3 +1252,9 @@ body.theme-wbs-ca .ir-pcb.wbs-mod {
 body.theme-wbs-ca .ir-pcb :is(.wbs-mod-top, .wbs-mod-top span:last-child, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th, .ir-knob-label, .ir-knob-value, text) { color: #1f2b21; }
 body.theme-wbs-ca .ir-pcb .ir-deep-set :is(th, td) { border-bottom-color: rgba(31, 43, 33, 0.25); }
 body.theme-wbs-ca .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 2px #cfd5d8, 0 0 0 3px #6d7873, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+
+/* VISUALIZERS (Visualizers.WBSps.ca): the screens wear this theme's meter face, like SCANALYZERS' */
+body.theme-wbs-ca .viz-mod {
+  --viz-face-hi: #ffeaa0; --viz-face-mid: #f5ad2b; --viz-face-lo: #cc7408; --viz-face-y: 65%; --viz-bezel: #2a2926;
+  --viz-ink: rgba(20, 16, 8, 0.88); --viz-hot: rgba(153, 27, 27, 0.9); --viz-grid: rgba(20, 16, 8, 0.3);
+}

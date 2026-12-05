@@ -43,6 +43,7 @@
 @import "../Distribution.WBSps.ca/web/distribution.css";
 @import "../Sprockets.WBSps.ca/web/sprockets.css";
 @import "../Scanalyzers.WBSps.ca/web/scanalyzers.css";
+@import "../Visualizers.WBSps.ca/web/visualizers.css";
 @import "./components/popout.css";
 @import "./components/quad.css";
 @import "./components/rack-pan.css";

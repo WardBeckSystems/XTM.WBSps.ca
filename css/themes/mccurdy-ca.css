@@ -830,3 +830,9 @@ body.theme-mccurdy-dark .ir-pcb.wbs-mod {
 body.theme-mccurdy-dark .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #eef1f3; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
 body.theme-mccurdy-dark .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 2px #bfc6ca, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
 body.theme-mccurdy-dark .ir-pcb .ir-deep-set :is(th, td) { border-bottom-color: rgba(230, 234, 237, 0.22); }
+
+/* VISUALIZERS (Visualizers.WBSps.ca): the screens wear this theme's meter face, like SCANALYZERS' */
+body.theme-mccurdy-dark .viz-mod {
+  --viz-face-hi: #f3e4b3; --viz-face-mid: #eedba1; --viz-face-lo: #d5bd7b; --viz-face-y: 40%; --viz-bezel: #0f1c29;
+  --viz-ink: rgba(30, 58, 95, 0.9); --viz-hot: rgba(185, 28, 28, 0.85); --viz-grid: rgba(30, 58, 95, 0.3);
+}

@@ -662,3 +662,9 @@ body.theme-mxl .xtm-monitor-knob { transform: translate(1910px, 290px) scale(1.3
 body.theme-mxl .xtm-monitor-knob.xtm-hp-knob { transform: translate(2034px, 290px) scale(1.3); }
 /* Dual Meter mode keeps its own moves: the MXL pull-in steps aside */
 body.theme-mxl .xtm-expanded-meters .xtm-mxl-shift { transform: none; }
+
+/* VISUALIZERS (Visualizers.WBSps.ca): the screens wear this theme's meter face, like SCANALYZERS' */
+body.theme-mxl .viz-mod {
+  --viz-face-hi: #2654b4; --viz-face-mid: #1b3f95; --viz-face-lo: #142f72; --viz-face-y: 45%; --viz-bezel: #05070d;
+  --viz-ink: #ffffff; --viz-hot: #ffd84a; --viz-grid: rgba(255, 255, 255, 0.22);
+}

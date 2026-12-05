@@ -52,7 +52,7 @@ racks are drawn but nothing is lit.
 |---|---|
 | INPUTS | Receivers, Discovery, Ref Tones (POD-33), Spitters and Arpeggio ([Generators](Generators.WBSps.ca/README.md)), INTERCOM ([COMS](COMS.WBSps.ca/README.md)) |
 | PROCESSORS | [FILTERS](Filters.WBSps.ca/README.md), [COMPRESSOR](Compressor.WBSps.ca/README.md): each module run by the Tap on any MXL flow (1 … 64 channels) with the modules' own Rust DSP, its output sent on as `<source>.Filtered` / `.Compressed` …; hold a model number for its deep settings |
-| ANALYZERS | Loudness, Data, MXL (signal flow), [SCANALYZERS](Scanalyzers.WBSps.ca/README.md), [SPROCKETS](Sprockets.WBSps.ca/README.md) (the recorder), Timing, Logging |
+| ANALYZERS | Loudness, Data ([VISUALIZERS](Visualizers.WBSps.ca/README.md)), MXL (signal flow), [SCANALYZERS](Scanalyzers.WBSps.ca/README.md), [SPROCKETS](Sprockets.WBSps.ca/README.md) (the recorder), Timing, Logging |
 | OUTPUTS | Routing ([WebRouter](WebRouter/README.md)), TURRET ([P160](P160.WBSps.ca/README.md)), [DISTRIBUTION](Distribution.WBSps.ca/README.md), Transmitters, Monitoring ([Monitor](Monitor.WBSps.ca/README.md)) |
 
 Each folder above is its own public repo, a submodule here. How it is built:
@@ -182,6 +182,7 @@ XTM.WBSps.ca/
 ├── docs/                 # DESIGN, MODULE-CONTRACT, METERS, CTRL-CLICK
 ├── Generators.WBSps.ca/ WebRouter/ Monitor.WBSps.ca/ Filters.WBSps.ca/ Compressor.WBSps.ca/
 │   COMS.WBSps.ca/ P160.WBSps.ca/ Distribution.WBSps.ca/ Scanalyzers.WBSps.ca/ Sprockets.WBSps.ca/
+│   Visualizers.WBSps.ca/
 │                         # submodules: one public repo per rack
 ├── tools/check-themes.mjs  # theme isolation check, run before every build
 ├── server.py, run.sh     # local server

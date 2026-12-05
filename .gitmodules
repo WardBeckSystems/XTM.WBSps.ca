@@ -28,3 +28,6 @@
 [submodule "Distribution.WBSps.ca"]
 	path = Distribution.WBSps.ca
 	url = https://github.com/WardBeckSystems/Distribution.WBSps.ca.git
+[submodule "Visualizers.WBSps.ca"]
+	path = Visualizers.WBSps.ca
+	url = https://github.com/WardBeckSystems/Visualizers.WBSps.ca.git

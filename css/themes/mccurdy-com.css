@@ -829,3 +829,9 @@ body.theme-mccurdy .dm-menu { background: #f8f7f2; box-shadow: 0 6px 18px rgba(0
 body.theme-mccurdy .dm-menu :is(b, .dm-opt) { color: #161512; }
 body.theme-mccurdy .dm-menu .dm-opt:is(:hover, :focus-visible) { background: rgba(40, 36, 30, 0.1); }
 body.theme-mccurdy .dm-menu .dm-opt.dm-on { background: #161512; color: #f8f7f2; }
+
+/* VISUALIZERS (Visualizers.WBSps.ca): the screens wear this theme's meter face, like SCANALYZERS' */
+body.theme-mccurdy .viz-mod {
+  --viz-face-hi: #f3e4b3; --viz-face-mid: #eedba1; --viz-face-lo: #d5bd7b; --viz-face-y: 40%; --viz-bezel: #2d2924;
+  --viz-ink: rgba(30, 58, 95, 0.9); --viz-hot: rgba(185, 28, 28, 0.85); --viz-grid: rgba(30, 58, 95, 0.3);
+}

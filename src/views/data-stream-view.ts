@@ -22,6 +22,7 @@ import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
 import { PhaseMeter } from './phase-meter';
+import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { Pod22Rack8 } from './pod22-micro';
 import { MeterRing } from './meter-ring';
 import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
@@ -184,6 +185,9 @@ export class DataStreamView {
     // three modules wide, its meter centred on the face (css/components/wbs-modules.css)
     if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => bay.append(spacer(), phaseMod!));
     if (rxPhaseMod) this.container?.querySelector('.rc-top-monitoring-deck')?.appendChild(rxPhaseMod);
+    // the Scanalyzer's visualizers, live, after the eye (user, 2026-12-05: "this should be in the data tab")
+    const eyeCol = this.container?.querySelector('.rc-eye-col');
+    if (eyeCol) mountVisualizers(eyeCol);
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
     // Nielsen lives in the Logging rack (user, 2026-12-01); the tempo of a flow beside it (user, 2026-12-04)
     const bpm = new BpmModule(() => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
