@@ -638,3 +638,12 @@ body.theme-mxl {
 body.theme-mxl { --mod-brand: 'MXL'; }
 body.theme-mxl .pg-svg .pg-brand-wbs { display: none; }
 body.theme-mxl .pg-svg .pg-brand-mxl { display: inline; }
+
+/* The meter bridge's centre unit in MXL purple (user, 2026-12-04: "in the MXL the green in the VU here should go
+   purple … and so the back ground … and the lcd colour"): the plate, the frames round LEFT / RIGHT, the LCD. */
+body.theme-mxl #xtm_center_controls_group path[fill="#15803d"] { fill: #6d28d9; }
+body.theme-mxl #xtm_center_controls_group rect[fill="#040605"] { fill: #08040f; stroke: #2e1065; }
+body.theme-mxl #xvfd_group circle[fill="#c8f53c"] { fill: #d8b4fe; }
+body.theme-mxl #xvfd_group circle[fill="rgba(150,200,60,.06)"] { fill: rgba(192, 132, 252, 0.07); }
+body.theme-mxl .wbs-frame-green:is(rect, path) { stroke: #a855f7; }
+body.theme-mxl text.wbs-frame-green { fill: #a855f7; }
