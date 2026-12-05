@@ -10,8 +10,8 @@ import { inputCaption } from '../../../../app/input-assign';
 
 export function renderVintageWbsCenter(isPowered = true): string {
   return `<g class="wbs-ca-only" id="vintage-wbs-center">
-    <!-- 1. Centered DR Vernier Dial Scale + Fluted Instrument Knob (Centered at x=1600, y=180, Scale=1.32 - 20% Larger) -->
-    <g transform="translate(1600, 180) scale(1.32)">
+    <!-- 1. Centered DR Vernier Dial Scale + Fluted Instrument Knob (Centered at x=1600, y=184 (5 px lower, user 2026-12-05), Scale=1.32 - 20% Larger) -->
+    <g transform="translate(1600, 184) scale(1.32)">
       <!-- DR Differential Decade / Vernier Dial Scale & Markings (Origin at 0, 0) -->
       <g id="dr-dial-scale" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#2A2B2A" stroke="#2A2B2A">
         <!-- Top Header "DR" and "- 0 +" with interactive Auto-Range toggle -->
