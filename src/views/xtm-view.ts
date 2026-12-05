@@ -34,6 +34,7 @@ import { buildShellSvg } from './xtm/shell/build-shell';
 import { needleAngles, applyNeedleAngles, applyPhaseNeedles } from './xtm/runtime/needles';
 import { phaseLedKey, paintPhaseLeds } from './xtm/runtime/phase-leds';
 import { MxlPhaseNeedle } from './xtm/meter/mxl-phase';
+import { MxlLissajous } from './xtm/meter/mxl-lissajous';
 import { Surround51 } from './surround-pods';
 import { channels51 } from '../audio/engine/surround';
 import { hasSignal, SIGNAL_LOSS_MS } from './xtm/runtime/signal';
@@ -246,6 +247,7 @@ export class XtmView {
   needleGains: number[] = [1, 1, 1, 1];
   phaseEls: (SVGElement | null)[] = [null, null];
   cosPhi = new MxlPhaseNeedle();
+  lissajous = new MxlLissajous();
   surround: Surround51 | null = null;
   lastPhase: number[] = [999, 999];
 
@@ -266,8 +268,11 @@ export class XtmView {
       this.lastPhaseLed = ledKey;
       paintPhaseLeds(mc ? this.phaseLedRectEls : this.phaseLedEls, led, on, mc);
     }
-    // MXL: the COS φ meter in the centre unit (only built in MXL)
-    if (this.currentMeterStyle === 'mxl_square') this.cosPhi.update(this.container, levels.phaseCorrelation, levels.phaseSide ?? 1, on && levels.hasAudio);
+    // MXL: the PHASE (COS φ) and Lissajous meters in the centre unit (only built in MXL)
+    if (this.currentMeterStyle === 'mxl_square') {
+      this.cosPhi.update(this.container, levels.phaseCorrelation, levels.phaseSide ?? 1, on && levels.hasAudio);
+      this.lissajous.update(this.container, levels.lissajous, on && levels.hasAudio);
+    }
 
     // 2b. The 5.1 strip: the TAP's six meter-tap channels, else the stereo source on L / R
     if (!this.surround?.connected) { const w = document.getElementById('pod22Wrap'); this.surround = w ? new Surround51(w) : null; } // in the POD-22

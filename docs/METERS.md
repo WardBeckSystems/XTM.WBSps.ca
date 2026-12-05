@@ -33,7 +33,7 @@ The XTM's needles, bars and dials, and the rules they are built by. Read this be
 | Round-window shell | `src/views/xtm/meter/meter-shell.ts` (face plate, lamp bloom, engraving, logos, needle, `chamber.ts` recess and bezel, `shatter.ts` glass) |
 | VU faces | `src/views/xtm/faces/vu/` (Ward-Beck M405, McCurdy, Simpson, Sifam, standard), shared scale `vu-scale.ts` |
 | PPM faces | `src/views/xtm/faces/ppm/` (Scale 2 / 3 and Type II, DIN Type I, Nordic, fast peak, McCurdy PGM) |
-| MXL meters | `src/views/xtm/meter/mxl-variants.ts` (housings, scale options), `mxl-square.ts` (VU / PPM), `mxl-phase.ts` (COS φ) |
+| MXL meters | `src/views/xtm/meter/mxl-variants.ts` (housings, scale options), `mxl-square.ts` (VU / PPM), `mxl-phase.ts` (PHASE, COS φ), `mxl-lissajous.ts` (LISSAJOUS) |
 | Bars | `src/views/pod22-view.ts` (POD-22), `src/views/pod22-micro.ts` (micro POD-22: `Pod22Micro`, `Pod22Rack8`), `src/views/surround-pods.ts` (the 5.1 strip) |
 
 ## A face
@@ -61,14 +61,21 @@ Sixteen housings (`MXL_VARIANTS`), all worn at once by the four VU / PPM meters 
   the phase meter) must apply the gain too.
 - **Clicks.** The MXL logo steps every MXL meter to the next housing (kept per browser, `xtm.mxl.meter.v2`; F72B
   first). A meter's caption steps its scale: VU the sweep of the round and DIN meters (own, 90, 120, 270°), PPM the
-  PPM standard, COS φ its range (full −1 … 1 … −1, or power factor .5 LEAD … 1 … .5 LAG).
+  PPM standard, PHASE (COS φ) its range (full −1 … 1 … −1, or power factor .5 LEAD … 1 … .5 LAG).
 - **Face colours.** VU and COS φ: MXL blue (`#2654b4` → `#142f72`). PPM: a darker navy (`#183c88` → `#0b1f50`),
   so the PPM reads apart from the VU beside it (`faceStops`, `mxl-square.ts`). Unpowered faces are dimmer.
 - **Needles.** VU a white flat pointer, PPM yellow.
-- **COS φ** sits in the top half of the centre unit (the VFD and keys smaller below it). A stereo correlation is
-  cos φ, so the dial reads it straight: 1 (in phase) at the middle, LEAD left, LAG right, −1 at both ends in red.
-  It is always centred: where the VU / PPM meters wear a quadrant or a bend, it wears the DIN square or the round
-  dial of the same size.
+- **The centre unit** (`shell/center-console.ts`): two square meters side by side in the top half, PHASE left and
+  LISSAJOUS right; the VFD under them at 0.82; the MODE / SOURCE / DOWN / UP keys in a column down the right edge
+  at 0.55 (`renderButtons(place)`); HP and MONITOR in the bottom corners left of the keys (`css/themes/mxl.css`).
+- **PHASE** (captioned PHASE, a COS φ dial). A stereo correlation is cos φ, so the dial reads it straight: 1 (in
+  phase) at the middle, LEAD left, LAG right, −1 at both ends in red. It is always centred: where the VU / PPM
+  meters wear a quadrant or a bend, it wears the DIN square or the round dial of the same size.
+- **LISSAJOUS** wears PHASE's housing, with no movement (no zero screw). L against R turned 45° (after LikeDotAudio's
+  APK.softapp.TEST.AUDIO.Goniometer): mono stands up M, L or R alone lean to their diagonal, out of phase lies
+  along S. The trace is the engine's `lissajousBlock` (256 L, R pairs a block, `phase-correlation.ts`), drawn as
+  white dots; a gain that drops at once and rises slowly holds the loudest point at 0.8 of the ring (at most
+  +40 dB); the last four frames stay on, dimmer each frame (the phosphor). Its caption is plain lettering.
 
 ## Bars: the micro POD-22
 

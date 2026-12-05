@@ -7,7 +7,7 @@
 import type { XtmAudioEngine } from '../audio-engine';
 import { VU_K_AVG, vuDbOf, vuStep } from './ballistics/vu';
 import { ppmDbToFrac, ppmEnvToDb, ppmStep } from './ballistics/ppm';
-import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock } from './phase-correlation';
+import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from './phase-correlation';
 import { kHighPassStep, kShelfStep } from './k-weighting';
 import { integrateMomentaryShort, integratedLufs, loudnessRange, pushShortTerm, toLufs } from './loudness';
 import { referenceCalGain } from './reference';
@@ -118,6 +118,7 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
     phaseCorrelation: corr,
     phaseLed: pLed,
     phaseSide: phaseSideBlock(engine.phaseState, inputL, inputR, engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000)),
+    lissajous: lissajousBlock(engine.phaseState, inputL, inputR),
     peak: [peakA, peakB],
     hasAudio: hasSignal
   };

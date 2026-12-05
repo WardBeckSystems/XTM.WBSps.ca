@@ -76,3 +76,18 @@ export function phaseSideBlock(st: PhaseCorrelationState, inputL: Float32Array, 
   if (Math.abs(sin) > 0.03) st.side = sin > 0 ? 1 : -1;
   return st.side;
 }
+
+/**
+ * The Lissajous trace: the block's L, R pairs at an even stride into st.xy (LISSAJOUS_POINTS of them,
+ * interleaved), for the MXL phase unit's X-Y meter (meter/mxl-lissajous.ts). Returns the buffer.
+ */
+export function lissajousBlock(st: PhaseCorrelationState, inputL: Float32Array, inputR: Float32Array): Float32Array {
+  const xy = st.xy, n = xy.length >> 1, len = Math.min(inputL.length, inputR.length);
+  if (!len) return xy;
+  for (let i = 0; i < n; i++) {
+    const k = Math.min(len - 1, Math.floor(((i + 0.5) * len) / n));
+    xy[2 * i] = inputL[k]!;
+    xy[2 * i + 1] = inputR[k]!;
+  }
+  return xy;
+}

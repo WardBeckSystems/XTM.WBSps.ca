@@ -8,7 +8,8 @@
  * It wears the same housing as the MXL VU / PPM meters (mxl-variants.ts) and steps with them on a logo click, but
  * always centred (user, 2026-12-04: "phase should be centered"): where they wear a quadrant (the pivot in a corner),
  * it wears the DIN square of the same size, its pivot in the middle and 1 at the top.
- * In the top half of the centre unit; the VFD and the keys sit smaller below it (shell/center-console.ts).
+ * Captioned PHASE (user, 2026-12-05). In the top half of the centre unit, left of the Lissajous meter
+ * (mxl-lissajous.ts); the VFD below them, the keys in a column at the right (shell/center-console.ts).
  */
 import { R } from '../layout/wbs-layout';
 import { tickLine } from '../lib/svg';
@@ -17,7 +18,7 @@ import { mxlSquareGeom, widePolar, centreHousingBack, centreHousingFront, faceCe
 import { mxlVariant, MXL_VARIANTS, mxlCosScale, type MxlVariant, type MxlCosScale } from './mxl-variants';
 
 /** Where it sits: the centre unit's middle, the top half */
-export const MXL_PHASE = { cx: 1600, cy: 108, side: 204 } as const;
+export const MXL_PHASE = { cx: 1472, cy: 110, side: 196 } as const;
 const ID = 9;
 const WHITE = '#ffffff';
 /** The widest φ each range shows (a click on the caption steps it): full ±180 deg (cos −1), the contact sheet's
@@ -35,7 +36,7 @@ const deg = (c: number) => (Math.acos(c) * 180) / Math.PI;
 const label = (c: number) => (c === 1 ? '1' : c === 0 ? '0' : c === -1 ? '−1' : `${c < 0 ? '−' : ''}.${Math.round(Math.abs(c) * 10)}`);
 
 /** The phase meter's housing: the selected one, a quadrant swapped for the centred DIN square */
-function centred(v: MxlVariant): MxlVariant {
+export function centred(v: MxlVariant): MxlVariant {
   // a quadrant: the DIN square; a bend (round, corner pivot): the round dial of its size
   if (v.housing === 'quad') return MXL_VARIANTS.find((d) => d.housing === 'din')!;
   if (v.housing === 'bend') return MXL_VARIANTS.find((d) => d.housing === 'round' && d.size <= v.size) ?? MXL_VARIANTS[0]!;
@@ -80,9 +81,9 @@ export function renderMxlPhaseMeter(isPowered: boolean): string {
   const rest = law(-S) * g.gain;
 
   return `<g id="xtm_cosphi" class="mxl-cosphi mxl-${v.name}" data-turn="${g.turn}" data-gain="${g.gain}" data-scale="${sc}">
-    <title>Phase: COS φ (the stereo correlation). 1 in phase at the middle; LEAD left, LAG right; -1 out of phase at the ends</title>
+    <title>PHASE: COS φ, the stereo correlation. 1 in phase at the middle; LEAD left, LAG right; -1 out of phase at the ends</title>
     <clipPath id="xmc${ID}">${clip}</clipPath>
-    ${centreHousingBack(ID, g, isPowered, 'COS φ', true)}
+    ${centreHousingBack(ID, g, isPowered, 'PHASE', true)}
     <g class="xt-scale" transform="translate(${qx.toFixed(1)} ${qy.toFixed(1)}) scale(${g.k.toFixed(4)}) translate(${(-qx).toFixed(1)} ${(-qy).toFixed(1)})">${e}</g>
     <g clip-path="url(#xmc${ID})" pointer-events="none"><g transform="translate(${qx.toFixed(1)} ${qy.toFixed(1)}) scale(${g.k.toFixed(4)}) rotate(${g.turn})">
       <g id="xtm_cosphi_needle" transform="rotate(${rest.toFixed(2)})">${needle}</g>

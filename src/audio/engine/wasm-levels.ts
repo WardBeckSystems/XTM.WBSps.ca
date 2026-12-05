@@ -6,7 +6,7 @@
 
 import type { XtmAudioEngine } from '../audio-engine';
 import { vuDbOf } from './ballistics/vu';
-import { phaseLedLinear, phaseSideBlock } from './phase-correlation';
+import { phaseLedLinear, phaseSideBlock, lissajousBlock } from './phase-correlation';
 import {
   LUFS_ABSOLUTE_GATE_Z,
   accumulateIntegrated,
@@ -46,6 +46,7 @@ export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, i
 
   lv.phaseLed = phaseLedLinear(r.phaseCorr, r.hasAudio);
   lv.phaseSide = phaseSideBlock(engine.phaseState, inputL, inputR, engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000));
+  lv.lissajous = lissajousBlock(engine.phaseState, inputL, inputR);
 
   // BS.1770-4 Gated Integrated Loudness & LRA calculation over time
   const blockTotalZ = r.blockEnergy > 0 ? r.blockEnergy : (r.lufsM > -70 ? Math.pow(10, (r.lufsM + 0.691) / 10) : 0);

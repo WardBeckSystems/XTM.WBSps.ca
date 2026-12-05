@@ -1,6 +1,6 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /** Centre console: phase LED row, green plate / McCurdy centre, VFD window and buttons. */
-import { DISP } from '../layout/wbs-layout';
+import { DISP, BX, BW } from '../layout/wbs-layout';
 import { MC_PHASE_WINDOW } from '../skins/mccurdy/phase-window';
 import { renderMcCurdyCenter } from '../skins/mccurdy/center';
 import { renderPhaseLedRow } from '../skins/wbs/phase-leds';
@@ -9,6 +9,7 @@ import { renderButtons } from '../skins/wbs/buttons';
 import { renderVintageWbsCenter } from '../skins/wbs/vintage-center';
 import { renderMonitorKnob, HP_KNOB } from '../controls/monitor-knob';
 import { renderMxlPhaseMeter } from '../meter/mxl-phase';
+import { renderMxlLissajous } from '../meter/mxl-lissajous';
 import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
 import type { XtmModel } from '../../../models/xtm-model';
 import type { WebRouter } from '../../../../WebRouter/src';
@@ -78,11 +79,16 @@ function consoleApi(el: Element): ApiTarget | null {
 }
 
 /**
- * MXL: the COS φ phase meter takes the top half of the unit (meter/mxl-phase.ts), on a plain blue plate; the
- * VFD and the keys sit below it at 0.62 (user, 2026-12-04: "top half of the unit"). The meter only exists in MXL.
+ * MXL: two square meters take the top half of the unit on a plain blue plate (user, 2026-12-04: "top half of the
+ * unit"; 2026-12-05: the second one): PHASE, the COS φ meter (meter/mxl-phase.ts), and the Lissajous phase meter
+ * (meter/mxl-lissajous.ts). The VFD sits under them at 0.82, and the keys stand in a column down the right edge at
+ * 0.55 (user, 2026-12-05: "the buttons should be vertical now"). The meters only exist in MXL.
  */
-const MXL_VFD = 'translate(1600 249) scale(0.62) translate(-1600 -129)';
-const MXL_KEYS = 'translate(1603 340) scale(0.62) translate(-1603 -276)';
+const MXL_VFD = 'translate(1574 285) scale(0.82) translate(-1600 -129)';
+/** the keys' column: each key (its label's top at y 192, the key's foot at 359) set at MXL_KEY_Y[i] */
+const MXL_KEY_X = 1812, MXL_KEY_S = 0.55, MXL_KEY_Y = [16, 114, 212, 310];
+const mxlKey = (b: string, i: number) =>
+  `translate(${MXL_KEY_X} ${MXL_KEY_Y[i]}) scale(${MXL_KEY_S}) translate(${-((BX[b] ?? 1385) + BW / 2)} -192)`;
 const MXL_PLATE = 'M 1367 4 H 1833 A 12 12 0 0 1 1845 16 V 402 A 12 12 0 0 1 1833 414 H 1367 A 12 12 0 0 1 1355 402 V 16 A 12 12 0 0 1 1367 4 Z';
 
 export function renderCenterConsole(on: boolean): string {
@@ -93,8 +99,8 @@ export function renderCenterConsole(on: boolean): string {
         <g id="xtm_phase_row_assembly" class="xtm-phase-row-assembly" style="transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);">
           ${MC_PHASE_WINDOW}
 
-          <!-- Modern Ward-Beck Console Section (Ward-Beck.com); MXL: its plate and the COS φ meter -->
-          ${mxl ? `<path d="${MXL_PLATE}" fill="#2654b4"/>${renderMxlPhaseMeter(on)}` : `<g class="wbs-modern-only">
+          <!-- Modern Ward-Beck Console Section (Ward-Beck.com); MXL: its plate, PHASE and the Lissajous meter -->
+          ${mxl ? `<path d="${MXL_PLATE}" fill="#2654b4"/>${renderMxlPhaseMeter(on)}${renderMxlLissajous(on)}` : `<g class="wbs-modern-only">
             <text class="xt-deg" x="1390" y="48" font-size="16" font-weight="700" fill="#718096" text-anchor="middle">0°</text>
             ${renderPhaseLedRow()}
             <text class="xt-deg" x="1812" y="48" font-size="16" font-weight="700" fill="#718096" text-anchor="middle">180°</text>
@@ -121,7 +127,7 @@ export function renderCenterConsole(on: boolean): string {
           ${renderVintageWbsCenter(on)}
 
           <!-- Mode & Source / Up & Down Front-Panel Buttons -->
-          ${mxl ? `<g transform="${MXL_KEYS}">${renderButtons()}</g>` : renderButtons()}
+          ${mxl ? renderButtons(mxlKey) : renderButtons()}
 
           <!-- MONITOR level knob beside the input selector (only while the Audio Tap is online) -->
           ${renderMonitorKnob()}

@@ -46,9 +46,10 @@ export function faceCentre(g: MxlSquareGeom): [number, number] {
   return [fx + fw / 2, fy + fh / 2];
 }
 
-/** The caption is a key: VU steps the centred meters' sweep, PPM the PPM standard, COS φ its range */
-export function captionKey(caption: string): string {
-  return caption === 'PPM' ? 'MXL_PPM' : caption === 'VU' ? 'MXL_SWEEP' : 'MXL_COS';
+/** The caption is a key: VU steps the centred meters' sweep, PPM the PPM standard, PHASE (COS φ) its range;
+ *  the others (LISSAJOUS) are plain lettering */
+export function captionKey(caption: string): string | null {
+  return caption === 'PPM' ? 'MXL_PPM' : caption === 'VU' ? 'MXL_SWEEP' : caption === 'PHASE' ? 'MXL_COS' : null;
 }
 const CAPTION_TITLE: Record<string, string> = {
   MXL_SWEEP: 'Click: the next sweep of the round and DIN meters (their own, 90, 120, 270 deg)',
@@ -58,6 +59,7 @@ const CAPTION_TITLE: Record<string, string> = {
 /** A caption that steps its meter's scale */
 function captionText(x: number, y: number, size: number, caption: string, anchor: string, extra = ''): string {
   const key = captionKey(caption);
+  if (!key) return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${WHITE}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}>${caption}</text>`;
   return `<text class="xtm-btn mxl-caption" data-btn="${key}" style="cursor: pointer;" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${WHITE}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}><title>${CAPTION_TITLE[key]}</title>${caption}</text>`;
 }
 
@@ -233,8 +235,8 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
   return h;
 }
 
-/** The pivot's zero screw and the glass, over the needle (round and DIN) */
-export function centreHousingFront(id: number, g: MxlSquareGeom): string {
+/** The pivot's zero screw and the glass, over the needle (round and DIN); screw false: the glass only (no movement) */
+export function centreHousingFront(id: number, g: MxlSquareGeom, screw = true): string {
   const [cx, cy] = g.pivot;
   const [mx, my] = faceCentre(g);
   const [fx, fy, fw] = g.face;
@@ -243,6 +245,7 @@ export function centreHousingFront(id: number, g: MxlSquareGeom): string {
   const dome = round ? `<circle cx="${cx}" cy="${cy}" r="${22 * u}" fill="#e2e2df" opacity="0.18" stroke="#9fb6e6" stroke-width="${u}"/>` : '';
   const glass = round ? `<circle cx="${mx}" cy="${my}" r="${fw / 2}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`
     : `<rect x="${fx}" y="${fy}" width="${fw}" height="${fw}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`;
+  if (!screw) return glass;
   return `${dome}
       <circle cx="${cx}" cy="${cy}" r="${(round ? 11 : 14) * u}" fill="#252525" stroke="#555" stroke-width="${1.2 * u}"/>
       <line x1="${cx - 7 * u}" y1="${cy}" x2="${cx + 7 * u}" y2="${cy}" stroke="#777" stroke-width="${1.2 * u}"/>

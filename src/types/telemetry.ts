@@ -23,6 +23,8 @@ export interface MeterFrameTelemetry {
   readonly phaseLed: number;
   /** +1 LAG (R behind L), -1 LEAD: the side of in-phase the COS φ needle swings to */
   readonly phaseSide?: number;
+  /** the Lissajous trace: L, R pairs of the last block, interleaved (the MXL phase unit's X-Y meter) */
+  readonly lissajous?: Float32Array;
   readonly peak: readonly [left: boolean, right: boolean];
   readonly hasAudio: boolean;
 }

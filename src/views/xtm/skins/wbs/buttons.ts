@@ -5,15 +5,16 @@
  */
 import { BX, BY, BW, BH } from '../../layout/wbs-layout';
 
-export function renderButtons(): string {
-  return Object.keys(BX).map(b => {
+/** place: a transform per key (the MXL unit stands them in a column), else the row as drawn */
+export function renderButtons(place?: (b: string, i: number) => string): string {
+  return Object.keys(BX).map((b, i) => {
     const x = BX[b] ?? 1385;
     const y = BY;
     const bh = BH;
     const topH = Math.round(bh * 0.44);
     const botH = bh - topH - 5;
     return `
-          <g class="xtm-btn" id="xtm_btn_${b}" data-btn="${b}" style="cursor:pointer">
+          <g class="xtm-btn" id="xtm_btn_${b}" data-btn="${b}" style="cursor:pointer"${place ? ` transform="${place(b, i)}"` : ''}>
             <text class="xt-btn-lbl" id="xtm_btn_lbl_${b}" x="${x + BW / 2}" y="206" font-size="14" font-weight="900" text-anchor="middle"
                   fill="#ffffff" letter-spacing="1.5">${b}</text>
             <rect id="xtm_btn_border_${b}" x="${x}" y="${y}" width="${BW}" height="${bh}" rx="2"

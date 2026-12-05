@@ -24,6 +24,9 @@ export interface PpmStateChannel {
   qv: number;
 }
 
+/** The Lissajous trace's points a block */
+export const LISSAJOUS_POINTS = 256;
+
 export interface PhaseCorrelationState {
   sL2: number;
   sR2: number;
@@ -36,6 +39,8 @@ export interface PhaseCorrelationState {
   sdR2: number;
   prevR: number;
   side: number;
+  /** the Lissajous trace (phase-correlation.ts lissajousBlock): the last block's L, R pairs, interleaved */
+  xy: Float32Array;
 }
 
 export interface BiquadState {
@@ -76,6 +81,8 @@ export interface CurrentLevelsState {
   phaseLed: number;
   /** +1 LAG (R behind L), -1 LEAD */
   phaseSide: number;
+  /** the Lissajous trace: L, R pairs of the last block, interleaved */
+  lissajous?: Float32Array;
   peak: [boolean, boolean];
   hasAudio: boolean;
 }
@@ -108,7 +115,7 @@ export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
 }
 
 export function createPhaseState(): PhaseCorrelationState {
-  return { sL2: 0, sR2: 0, sLR: 0, correlation: 1.0, led: 7, sLdR: 0, sLL: 0, sdR2: 0, prevR: 0, side: 1 };
+  return { sL2: 0, sR2: 0, sLR: 0, correlation: 1.0, led: 7, sLdR: 0, sLL: 0, sdR2: 0, prevR: 0, side: 1, xy: new Float32Array(2 * LISSAJOUS_POINTS) };
 }
 
 export function createLufsState(): LufsState {
