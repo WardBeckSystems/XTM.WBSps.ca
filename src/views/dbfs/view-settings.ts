@@ -63,7 +63,7 @@ export function setTimeMode(v: DbfsView, mode: TimeScaleMode): void {
 }
 
 export function setCaptureLength(v: DbfsView, seconds: number): void {
-  v.captureLength = Math.max(1, Math.min(v.maxCaptureSec || 600, seconds));
+  v.captureLength = Math.max(1, Math.min(v.maxCaptureSec || 300, seconds));
   const lengthVal = document.getElementById('scopeLengthVal');
   const lengthSlider = document.getElementById('scopeLengthSlider') as HTMLInputElement | null;
   if (lengthVal) lengthVal.textContent = v.formatDuration(v.captureLength);

@@ -18,7 +18,7 @@ import { renderFrame } from './dbfs/render';
  * real-time Perceived Loudness (Momentary & Short-term LUFS) from -60 dBFS to 0 dBFS ceiling at 60 FPS.
  *
  * Supports selectable Logarithmic (default, expanded recent transients) or Linear time scale.
- * User-adjustable Capture Length up to 1 Hour (3600s) with dedicated CLEAR button.
+ * User-adjustable Capture Length up to 5 minutes (nothing older is kept) with dedicated CLEAR button.
  * Downsampled min/max peak decimation for high-performance 60 FPS rendering across large buffers.
  * Horizontal level reference grid every 4 dBFS across dynamic range.
  * Zero vertical grid lines in logarithmic time mode.
@@ -47,7 +47,7 @@ export class DbfsView {
   beta: number = 15;
   logBetaDenom: number = Math.log(1 + 15);
 
-  maxCaptureSec: number = 600;
+  maxCaptureSec: number = 300;
   captureLength: number = 60;
   captureSpeed: number = 60;
   lastPushTime: number = 0;
@@ -179,13 +179,13 @@ export class DbfsView {
     this.beta = 15;
     this.logBetaDenom = Math.log(1 + 15);
 
-    // Adjustable Capture Controls (Max 10 minutes / 600 seconds ring buffer, default: 60s)
-    this.maxCaptureSec = 600; // 10 minutes maximum capture time
+    // Adjustable Capture Controls (Max 5 minutes / 300 seconds ring buffer, default: 60s)
+    this.maxCaptureSec = 300; // 5 minutes: no analyzer keeps more (user, 2026-12-05)
     this.captureLength = 60;  // seconds (default: 60s timeline into the past)
     this.captureSpeed = 240;  // 60 to 960 FPS (default 240 FPS)
     this.lastPushTime = 0;
 
-    // 10-Minute Rolling Circular Ring Buffer Cache; anything older is continuously flushed.
+    // 5-Minute Rolling Circular Ring Buffer Cache; anything older is continuously flushed.
     this.bufferSize = Math.round(this.maxCaptureSec * this.captureSpeed);
     allocHistories(this, this.bufferSize);
     this.envL = -60;
@@ -241,7 +241,7 @@ export class DbfsView {
   formatDuration(sec: number): string { return formatDuration(sec); }
 
   getActiveSpanSec(): number {
-    return Math.min(this.maxCaptureSec || 600, this.captureLength);
+    return Math.min(this.maxCaptureSec || 300, this.captureLength);
   }
 
   resizeBuffer(newSize: number): void { resizeBuffer(this, newSize); }

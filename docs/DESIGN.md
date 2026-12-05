@@ -99,6 +99,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 **Be lazy.** Nothing runs for what is not on screen; nothing is redrawn that has not changed
 (`src/modules/visible-loop.ts`, the needles' skip on an unchanged angle, analysis in a worker for SCANALYZERS, one analysis for all six VISUALIZERS in the data tab).
 
+**Five minutes, never more.** No analyzer holds a history older than 5 minutes: the loudness scope's capture
+(`dbfs/capture-steps.ts`, 10 s … 5 min), SCANALYZERS (purged by the wall clock, on screen or off, `scan.ts`).
+
 ## 7. Words
 
 - Plain words and short labels; no jargon on a first look.

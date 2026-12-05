@@ -2,7 +2,7 @@
 /* Discrete capture length / capture speed steps and their slider <-> value mapping. */
 
 // Discrete Capture Length Intervals:
-// 10s, 20s, 30s, 40s, 50s, 1 min, 1 min 30, 2 min, 2 min 30, 3 min .. 10 min, then 20 min .. 1h
+// 10s … 5 min: no analyzer keeps more than 5 minutes (user, 2026-12-05: "no more than 5 min history ever")
 export const CAPTURE_STEPS = [
   { sec: 10, label: '10s' },
   { sec: 20, label: '20s' },
@@ -15,12 +15,7 @@ export const CAPTURE_STEPS = [
   { sec: 150, label: '2 min 30' },
   { sec: 180, label: '3 min' },
   { sec: 240, label: '4 min' },
-  { sec: 300, label: '5 min' },
-  { sec: 360, label: '6 min' },
-  { sec: 420, label: '7 min' },
-  { sec: 480, label: '8 min' },
-  { sec: 540, label: '9 min' },
-  { sec: 600, label: '10 min' }
+  { sec: 300, label: '5 min' }
 ];
 
 // Discrete Capture Speed Intervals in Steps (15, 30, 60, 120, 240 FPS)
@@ -56,7 +51,7 @@ export function formatDuration(sec: number): string {
   if (sec < 60) return sec + 's';
   const m = Math.floor(sec / 60);
   const remS = sec % 60;
-  if (m >= 10) return '10 min';
+  if (m >= 5) return '5 min';
   if (remS > 0) return `${m} min ${remS}`;
   return `${m} min`;
 }
