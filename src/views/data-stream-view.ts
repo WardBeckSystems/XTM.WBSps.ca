@@ -181,13 +181,8 @@ export class DataStreamView {
       };
       find();
     };
-    if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => {
-      bay.append(spacer(), phaseMod!);
-      // the meter slot as tall as a REF module's, so the two meters sit on one line
-      const ref = bay.querySelector<HTMLElement>('.rc-pod-out .wbs-mod-meter');
-      const slot = phaseMod!.querySelector<HTMLElement>('.wbs-mod-meter');
-      if (ref && slot) new ResizeObserver(() => { slot.style.height = `${ref.offsetHeight}px`; }).observe(ref);
-    });
+    // three modules wide, its meter centred on the face (css/components/wbs-modules.css)
+    if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => bay.append(spacer(), phaseMod!));
     if (rxPhaseMod) this.container?.querySelector('.rc-top-monitoring-deck')?.appendChild(rxPhaseMod);
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
     // Nielsen lives in the Logging rack (user, 2026-12-01); the tempo of a flow beside it (user, 2026-12-04)
