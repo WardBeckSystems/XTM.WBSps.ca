@@ -11,8 +11,8 @@ import { hintOf, type GridLevel } from './grid-levels';
  * 0 VU in dBFS from what the DR reads (−18 dBFS at +4 dBu; src/audio/engine/reference.ts).
  */
 const VU_RANGE_DB = 42;
-/** 0 VU at the standard alignment, the DR at 0: +4 dBu = −18 dBFS (src/audio/engine/reference.ts) */
-const ZERO_VU_DBFS = -18;
+/** the meter's top numbered segment above 0 VU (+14, then PK; src/views/pod22/scale.ts) */
+const PEAK_RANGE_DB = 14;
 export function zeroVuDbfs(): number {
   // the DR's own reading (src/views/xtm-view.ts): CARD IN / SYST OUT sensitivity, or the McCurdy attenuator
   const m = (window as any).xtmModel;
@@ -51,16 +51,17 @@ export function drawLoudnessZone(ctx: CanvasRenderingContext2D, L: ScopeLayout, 
     ctx.lineWidth = 1.5 * L.dpr;
     ctx.setLineDash([]);
     ctx.beginPath();
-    for (const y of [zTop, zBot]) {
+    // the orange pair = the meter's whole range as the DR moves it: PR at the foot, +14 (PK) at the top (≤ 0 dBFS)
+    for (const y of [L.dbToY(Math.min(0, top + PEAK_RANGE_DB)), zBot]) {
       const yy = Math.round(y) + 0.5;
       ctx.moveTo(L.padL, yy);
       ctx.lineTo(L.padL + L.plotW, yy);
     }
     ctx.stroke();
-    // a third line, red, at 0 VU of the standard (+4 dBu = −18 dBFS, the DR at 0) (user, 2026-12-05: "in the orange
-    // lines being adjusted there should be a red line indicating zero … a third temporary line for 0VU"): it shows
-    // how far the DR has moved the band; lit and faded with the orange pair
-    const yz = Math.round(L.dbToY(ZERO_VU_DBFS)) + 0.5;
+    // a third line, red, where 0 VU falls as the meter range is moved (user, 2026-12-05: "in the orange lines being
+    // adjusted there should be a red line indicating zero … a third temporary line for 0VU … where the 0VU would fall
+    // when the meter range is moved"); lit and faded with the orange pair
+    const yz = Math.round(zTop) + 0.5;
     ctx.strokeStyle = `rgba(239, 68, 68, ${(0.95 * a).toFixed(3)})`;
     ctx.shadowColor = `rgba(239, 68, 68, ${(0.8 * a).toFixed(3)})`;
     ctx.beginPath();
