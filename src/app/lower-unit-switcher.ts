@@ -118,6 +118,14 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
  */
 const TINY_H = 420;
 const tinyFits = () => !POPOUT && window.innerHeight < TINY_H;
+/**
+ * A small screen, a phone or a tablet, or a short window (user, 2026-12-05, a 1734 × 470 window: "when this small like
+ * on an iphone or tablet I want the VU and the loudness only"): the meter bridge and the loudness scope, nothing else
+ * (css/components/small.css). Under 600 px tall, or a touch screen whose short side is under 1100 px.
+ */
+const SMALL_H = 600, SMALL_TOUCH = 1100;
+const smallFits = () => !POPOUT && !tinyFits() && (window.innerHeight < SMALL_H
+  || (matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth, window.innerHeight) < SMALL_TOUCH));
 const QUAD_MIN_W = 2400;
 const QUAD_SHORT_MIN_W = 1600;
 const QUAD_B_KEY = 'xtm.quad.b.v1';
@@ -341,7 +349,9 @@ export function initLowerUnitSwitcher(): void {
     currentPage = page;
     const tiny = tinyFits();
     document.documentElement.classList.toggle('xtm-tiny', tiny);
-    const quad = !tiny && quadFits();
+    const small = smallFits();
+    document.documentElement.classList.toggle('xtm-small', small);
+    const quad = !tiny && !small && quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }
     if (mode !== 'loudness') { rackA = mode; pageA = page; }
@@ -491,7 +501,8 @@ export function initLowerUnitSwitcher(): void {
     cancelAnimationFrame(quadRaf);
     quadRaf = requestAnimationFrame(() => {
       const cl = document.documentElement.classList;
-      if (tinyFits() !== cl.contains('xtm-tiny') || (!cl.contains('xtm-tiny') && quadFits() !== cl.contains('xtm-quad'))) setMode(currentMode, currentPage);
+      if (tinyFits() !== cl.contains('xtm-tiny') || smallFits() !== cl.contains('xtm-small')
+        || (!cl.contains('xtm-tiny') && !cl.contains('xtm-small') && quadFits() !== cl.contains('xtm-quad'))) setMode(currentMode, currentPage);
       else if (document.documentElement.classList.contains('xtm-quad')) quadColumns();
     });
   });

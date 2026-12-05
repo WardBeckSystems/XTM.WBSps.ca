@@ -63,6 +63,8 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
      column the POD-22 sits right under the meters and the 5.1 strip below the POD-22, never beside it. The two
      racks wear one module height and meet flush at the split.
    - Over two monitors: split at the seam; meters and racks never straddle it (`src/app/monitor-seam.ts`).
+   - Small (a phone, a tablet: touch with a short side under 1100 px; or any window under 600 px tall): the meter
+     bridge across the top and the loudness scope below, nothing else (`css/components/small.css`).
    - Under 420 px tall: the meter bridge alone, as tall as the window.
    - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
    - A rack wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
