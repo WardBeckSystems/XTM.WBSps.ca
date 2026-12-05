@@ -14,14 +14,17 @@ export const DM_GREEN_OFF = 'rgba(57, 255, 110, 0.08)';
 /** blue: the Bluetooth screens (user, 2026-12-04: "these should be blue dot matrix") */
 export const DM_BLUE = '#3aa8ff';
 export const DM_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
+/** yellow: a fault that needs help, two big blinking lines (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING") */
+export const DM_YELLOW = '#ffd21f';
+export const DM_YELLOW_OFF = 'rgba(255, 210, 31, 0.09)';
 const PITCH = 6.2;
 const GAP = 3; // blank characters between the end of a scrolling name and its start again
 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** The screen's inside: an SVG `cols` characters wide, the name scrolling in it when it is longer. */
-export type DotColour = 'red' | 'green' | 'blue';
-const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF] };
+export type DotColour = 'red' | 'green' | 'blue' | 'yellow';
+const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF], yellow: [DM_YELLOW, DM_YELLOW_OFF] };
 
 export function dotNameSvg(text: string, cols = 16, colour: DotColour = 'red'): string {
   const [on, off] = INK[colour];
@@ -53,4 +56,37 @@ export function setDotName(el: Element | null, text: string, cols = 16): void {
   h.classList.add('dm-name');
   h.style.setProperty('--dm-cols', String(cols));
   h.innerHTML = `<span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols)}`;
+}
+
+/**
+ * A fault on a screen: two lines of big bright yellow, blinking (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW
+ * BLINKING I NEED HELP" … "PUT IT IN THE DOT MATRIX"). The fault's head (before its ':') in capitals, words filled
+ * into two lines of `cols`; the whole message is the tooltip. Redrawn only when it changed (the blink runs on).
+ */
+export function setDotAlarm(el: Element | null, message: string, cols = 10): void {
+  if (!el || (el as HTMLElement).dataset.dmAlarm === message) return;
+  const h = el as HTMLElement;
+  h.dataset.dmAlarm = message;
+  delete h.dataset.dm;
+  h.title = message;
+  const lines = ['', ''];
+  let i = 0;
+  for (const w of message.split(':')[0].trim().toUpperCase().split(/\s+/)) {
+    if (lines[i] && (lines[i] + ' ' + w).length > cols) i++;
+    if (i > 1) break;
+    lines[i] = (lines[i] ? lines[i] + ' ' : '') + w;
+  }
+  h.classList.add('dm-alarm');
+  h.style.setProperty('--dm-cols', String(cols));
+  h.innerHTML = `<span class="dm-sr">${esc(message)}</span>` + lines.map((t) => `<span class="dm-alarm-line">${dotNameSvg(t.slice(0, cols), cols, 'yellow')}</span>`).join('');
+}
+
+/** The screen back to plain text after a fault. */
+export function clearDotAlarm(el: Element | null): void {
+  const h = el as HTMLElement | null;
+  if (!h?.dataset.dmAlarm) return;
+  delete h.dataset.dmAlarm;
+  h.classList.remove('dm-alarm');
+  h.removeAttribute('title');
+  h.textContent = '';
 }

@@ -84,3 +84,12 @@ select.dm-hidden-select { display: none !important; }
 .dm-kbd-name.on { box-shadow: 0 0 0 2px #22c55e, 0 0 8px rgba(34, 197, 94, 0.6); }
 .dm-kbd-pic { font-size: 1.05rem; font-family: 'Segoe UI Symbol', 'DejaVu Sans', sans-serif; }
 .dm-kbd-mode.on { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15), 0 2px 0 #0c0e10, 0 0 0 2px #22c55e; }
+
+/* A fault on a screen (dot-name.ts setDotAlarm): two lines of big bright yellow, blinking */
+.dm-alarm { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 4px 5px; box-sizing: border-box; border-radius: 2px; background: #0a0806;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 10px rgba(255, 210, 31, 0.25); line-height: 0; }
+.dm-alarm .dm-alarm-line { display: block; width: 100%; aspect-ratio: calc(var(--dm-cols, 10) * 6.2 + 0.4) / 7.6; }
+.dm-alarm .dm-alarm-line svg { display: block; width: 100%; height: 100%; animation: dm-blink 1s steps(1, end) infinite; }
+.dm-alarm .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes dm-blink { 50% { opacity: 0.12; } }
+@media (prefers-reduced-motion: reduce) { .dm-alarm .dm-alarm-line svg { animation: none; } }
