@@ -7,7 +7,7 @@
  *   timecode   what it reads, on green dot matrix; lamps LOCK (a word in the last ¼ s), DF, CF (colour frame),
  *              PAR (an even number of zeros)
  *   RATE       the rate the labels and the drop flag say; USER the eight user-bit groups (hex)
- *   POP OUT    the reader alone in its own window, one big dot-matrix screen that scales (?tcr, tcr-page.ts)
+ *   POP OUT    the reader alone in its own window, one big dot-matrix screen that scales (/tcr, tcr-page.ts)
  *   AUDIO      what it hears (user, 2026-12-06: "an audio vu meter as well displaying the raw audio data pcm"): the
  *              level, RMS bar and peak tick on −60 … 0 dBFS, over a scope of the last 480 samples (10 ms at 48 kHz:
  *              the biphase square wave itself)
@@ -64,7 +64,7 @@ export function tcrHtml(): string {
       <div class="tcr-level" title="level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcr-rms" data-tcr-rms></i><i class="tcr-pk" data-tcr-pk></i></div>
       <div class="tcr-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">BITS</div>${bitsSvg()}</div>
-    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address ?tcr)">POP OUT</button></div>
+    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address /tcr)">POP OUT</button></div>
     <div class="wbs-mod-does">Timecode Reader</div>
   </section>`;
 }

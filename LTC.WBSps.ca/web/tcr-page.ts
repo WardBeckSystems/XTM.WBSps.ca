@@ -1,7 +1,7 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /**
  * TC-R popped out (user, 2026-12-06: "a pop out for the TCR … so it can be displayed in a url with a large scalable
- * dot matrix"): `?tcr` is the console's address with nothing but what TC-R reads, one dot-matrix screen as wide as the
+ * dot matrix"): `/tcr` (or `?tcr`) is the console's address with nothing but what TC-R reads, one dot-matrix screen as wide as the
  * window (an SVG: it scales to any size, a wall display or a corner of a monitor), green while it reads, red when
  * the timecode is lost; the rate and the source small under it. The skin from the address or the last one used.
  *
@@ -14,7 +14,8 @@ import { ltc } from './ltc';
 /** a screen exactly as wide as its text (so the window's width is all letters) */
 const face = (t: string, ink: 'green' | 'red') => dotNameSvg(t, Math.max(1, t.length), ink);
 
-export const TCR_PAGE = new URLSearchParams(location.search).has('tcr');
+/** the address …/tcr (user, 2026-12-06: "should be https://ward-beck.ca/tcr"); ?tcr still works */
+export const TCR_PAGE = /\/tcr\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('tcr');
 
 /** Take the whole page for the big reader (instead of the console). */
 export function mountTcrPage(): void {
@@ -42,7 +43,7 @@ export function mountTcrPage(): void {
 
 /** Open the pop-out in its own window. */
 export function popOutTcr(): void {
-  const skin = location.hash.slice(1).split('/')[1] || (() => { try { return localStorage.getItem('xtm.mode') || ''; } catch { return ''; } })();
-  const w = window.open(`${location.pathname}?tcr${skin ? `#ltc/${skin}` : ''}`, 'xtm-tcr', `popup,width=${Math.min(screen.availWidth, 1400)},height=420`);
+  const url = location.pathname.replace(/[^/]*$/, '') + 'tcr';
+  const w = window.open(url, 'xtm-tcr', `popup,width=${Math.min(screen.availWidth, 1400)},height=420`);
   w?.focus();
 }
