@@ -61,6 +61,11 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
    character. A long one-of-N list is a setting ring (`dot-step.ts`: two rows, BACK / NEXT, click for the list); a
    nameable screen opens the square-key keyboard (`dot-keyboard.ts`); a fault is `setDotAlarm`.
 12. **Real model numbers only**, top right; the brand top left comes from the theme (`--mod-brand`).
+13. **Settings in the bottom screw**: a screen module's key groups (the data tab's CM-8 … CM-13: SHOW / HEAT / EXAG /
+   SPEED, ACROSS / UP / DEPTH) are put away and the screen fills the face; the screw under the module's name is a
+   button (`.viz-cfg-screw`, Visualizers.WBSps.ca/web/index.ts) that brings them out and puts them away, lit while
+   they are out (user, 2026-12-06: "all this shows up when you press the bottom screw"). The racks hide their
+   RECEIVER the same way (`rxScrew`).
 
 ## Hooks
 
