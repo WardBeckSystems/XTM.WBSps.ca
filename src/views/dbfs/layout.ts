@@ -34,8 +34,10 @@ export function computeLayout(v: DbfsView): ScopeLayout {
   const dpr = v.dpr || 1;
 
   const padR = 28 * dpr;
-  const padT = 18 * dpr;
-  const padB = 26 * dpr;
+  // the scope is modules now (user, 2026-12-06: "the loudness analyzer should be modular now"): the plot clears each
+  // module's top (WBS · screw · model) and its foot (dbfs-modules.css)
+  const padT = (18 + 22) * dpr;
+  const padB = (26 + 24) * dpr;
   // The scale is numbers only, as tall as a 4 dB step allows (10 … 30 px), and the left margin as wide as they need
   // (user, 2026-12-05: "the scale and the text of the scale should become numbers and the legend key should grow
   // with it as needed"): "-24" is three characters of a monospace about 0.62 em wide.

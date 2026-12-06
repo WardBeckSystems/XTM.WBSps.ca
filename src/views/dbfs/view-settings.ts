@@ -1,4 +1,5 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+import { computeLayout } from './layout';
 import type { DbfsView } from '../dbfs-view';
 import type { TimeScaleMode } from '../../types/telemetry';
 
@@ -92,4 +93,6 @@ export function handleResize(v: DbfsView): void {
     v.graphCtx = v.graphCanvas.getContext('2d', { alpha: false });
     v.graphDirty = true;
   }
+  // the SCALE module as wide as the scale's margin (dbfs-modules.css)
+  if (v.w > 0) v.container?.style.setProperty('--dbfs-padl', `${computeLayout(v).padL / (v.dpr || 1)}px`);
 }

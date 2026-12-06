@@ -42,6 +42,7 @@
 @import "../LTC.WBSps.ca/web/ltc.css";
 @import "../PreMix.WBSps.ca/web/premix.css";
 @import "../Faders.WBSps.ca/web/faders.css";
+@import "./components/dbfs-modules.css";
 @import "../COMS.WBSps.ca/web/coms.css";
 @import "../Distribution.WBSps.ca/web/distribution.css";
 @import "../Sprockets.WBSps.ca/web/sprockets.css";

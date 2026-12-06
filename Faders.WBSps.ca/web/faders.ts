@@ -14,7 +14,7 @@ const DAEMON = 'http://localhost:8467';
 export interface Aux { level_db: number; pre: boolean }
 export interface FaderCh {
   ch: number; stereo: boolean; flow: string; label: string; level_db: number; pan: number; on: boolean;
-  m1: boolean; m2: boolean; subs: boolean[]; aux: Aux[]; dbfs: number[];
+  m1: boolean; m2: boolean; subs: boolean[]; aux: Aux[]; dbfs: number[]; solo?: boolean;
 }
 export interface Bus { flow: string; dbfs: number[] }
 export interface Faders { channels: FaderCh[]; buses: { master: Bus; sub: Bus; aux: Bus }; error: string }
@@ -63,7 +63,7 @@ class FadersClient {
       this.busy = false;
     }
     // drawn again when anything but the meters (and the hand's own fader) changed
-    const shape = JSON.stringify([this.s.channels.map((c) => [c.flow, c.label, c.on, c.m1, c.m2, c.subs, c.aux.map((a) => a.pre)]), this.s.error]);
+    const shape = JSON.stringify([this.s.channels.map((c) => [c.flow, c.label, c.on, c.solo, c.m1, c.m2, c.subs, c.aux.map((a) => a.pre)]), this.s.error]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 

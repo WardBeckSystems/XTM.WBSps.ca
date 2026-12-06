@@ -49,6 +49,7 @@ export class FadersView {
       if (!faders.online) return;
       const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k);
       if (k === 'on' || k === 'm1' || k === 'm2') faders.set({ ch: n, [k]: !c[k] });
+      else if (k === 'solo') faders.set({ ch: n, solo: !c.solo });
       else if (sub) { const subs = c.subs.slice(); subs[+sub[1] - 1] = !subs[+sub[1] - 1]; faders.set({ ch: n, subs }); }
       else if (pre) faders.set({ ch: n, aux: +pre[1], pre: !c.aux[+pre[1] - 1].pre });
       this.render();

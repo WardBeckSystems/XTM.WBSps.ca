@@ -11,6 +11,7 @@ import { PAL_MC } from './dbfs/palette-mccurdy';
 import { initCanvas } from './dbfs/init-canvas';
 import { setDocked, setBeta, setTimeMode, setCaptureLength, handleResize } from './dbfs/view-settings';
 import { renderFrame } from './dbfs/render';
+import { moveVane } from '../modules/insert-rack';
 /**
  * dBFS & ITU-R BS.1770 / EBU R128 Loudness Over Time Audio Scope
  * Inspired by APK.softapp.TEST.AUDIO.DbfsMeters (LikeDotAudio) & professional broadcast mastering scopes.
@@ -271,5 +272,15 @@ export class DbfsView {
     pushSample(this, dbL, dbR, lufsM, lufsS, phase, dbSum, dbDiff, lufsI);
   }
 
-  render(model: XtmModel, levels: MeterFrameTelemetry): void { renderFrame(this, model, levels); }
+  /** the VU module's needle (init-canvas.ts) */
+  vuNeedle: Element | null = null;
+  render(model: XtmModel, levels: MeterFrameTelemetry): void {
+    renderFrame(this, model, levels);
+    // the VU module: the louder side, as the console's VUs read it
+    if (this.vuNeedle) {
+      const d = levels.vuDb ?? [-Infinity, -Infinity];
+      const db = Math.max(d[0] ?? -Infinity, d[1] ?? -Infinity);
+      moveVane(this.vuNeedle, model.power && Number.isFinite(db) ? db : -30);
+    }
+  }
 }

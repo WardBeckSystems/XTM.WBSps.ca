@@ -1,6 +1,12 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 import type { DbfsView } from '../dbfs-view';
 import { DBFS_TEMPLATE } from './template';
+import { panelHtml, vuSize, installKnobDefs, type Panel } from '../../modules/insert-rack';
+
+/** The VU module left of the SCALE: the M466M / M467's vertical VU, its size (vuSize) */
+const VU_W = 40.64;
+const [VW, VH] = vuSize(VU_W);
+const DBFS_VU_PANEL: Panel = { w: VU_W, top: 128, bottom: 8, items: [{ kind: 'vu', at: [VU_W / 2, 64 - VH / 2], w: VW, h: VH, meter: 'vu' }] };
 import { queryHudElements, bindHudTraceToggles, bindDrawerTraceToggles } from './hud-toggles';
 import { bindCaptureControls } from './capture-controls';
 import { bindDisplayOptions } from './display-options';
@@ -15,7 +21,21 @@ import { watermarkFeed } from '../../app/watermark-feed';
 export function initCanvas(v: DbfsView): void {
   if (!v.container) return;
   const container = v.container;
-  container.innerHTML = DBFS_TEMPLATE;
+  installKnobDefs();
+  // modules (user, 2026-12-06: "the loudness analyzer should be modular now", "scale is a module", "and the rest is one
+  // big modules", "SCALE and to the left of it a vertical VU meter"): a VU module, the SCALE module and the LOUDNESS
+  // module; the scope's one canvas runs under the last two, their frames over it (css/components/dbfs-modules.css)
+  container.innerHTML = `<section class="wbs-mod ir-mod dbfs-vu-mod" aria-label="VU">
+      <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>VU</span></div>
+      <div class="wbs-mod-grp ir-panel-grp">${panelHtml({ id: 'DBFSVU' }, DBFS_VU_PANEL, {})}</div>
+      <div class="wbs-mod-does">VU</div>
+    </section>${DBFS_TEMPLATE}`;
+  const wrap = container.querySelector('.dbfs-canvas-wrapper');
+  wrap?.insertAdjacentHTML('beforeend', `<div class="dbfs-mods" aria-hidden="true">
+      <div class="dbfs-frame dbfs-frame-scale"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>SCALE</span></div><div class="dbfs-foot"><i class="wbs-screw"></i><span>SCALE</span></div></div>
+      <div class="dbfs-frame dbfs-frame-graph"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>LOUDNESS</span></div><div class="dbfs-foot"><i class="wbs-screw"></i><span>LOUDNESS · ITU-R BS.1770</span></div></div>
+    </div>`);
+  v.vuNeedle = container.querySelector('.dbfs-vu-mod .ir-vu-needle');
 
   v.canvas = container.querySelector('#dbfsCanvas');
   if (v.canvas) v.ctx = v.canvas.getContext('2d', { alpha: false });

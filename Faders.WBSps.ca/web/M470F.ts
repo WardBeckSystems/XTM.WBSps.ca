@@ -47,7 +47,6 @@ function faderPage(c: FaderCh): string {
         <input type="range" class="wr-mix-fader" data-mf="lvl" min="${FADER_OFF}" max="${FADER_MAX}" step="0.5" value="${c.level_db}" aria-label="${esc(`${c.ch} level`)}" title="${esc(`Level ${dB(c.level_db, FADER_OFF)} (bottom = off; double-click: 0 dB)`)}"${faders.online ? '' : ' disabled'}></div>
       <div class="mf-bars">${bars}</div>
     </div>
-    <button type="button" class="wr-chon${c.on ? ' lit' : ''}" data-mf-key="on" aria-pressed="${c.on}" title="CH ON"${faders.online ? '' : ' disabled'}><span>CH ON</span></button>
   </div>`;
 }
 
@@ -75,7 +74,13 @@ export function m470fHtml(n: number, route: boolean): string {
   return `<section class="wbs-mod mf-mod${route ? ' mf-route' : ''}${faders.online ? '' : ' ir-idle'}" data-mf-mod="${n}" aria-label="${esc(`M470F fader ${name}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M470F</span></div>
     ${route ? routePage(c) : faderPage(c)}
-    <button type="button" class="mf-turn" data-mf-key="page" title="${route ? 'FADER page' : 'ROUTE page: MASTER, SUB, AUX'}">${route ? 'FADER' : 'ROUTE'}</button>
+    <div class="mf-foot-keys">
+      <!-- SOLO bottom left, CH ON bottom right (user, 2026-12-06: "the other side of the CH ON should be SOLO") -->
+      ${key('data-mf-key="solo"', !!c.solo, 'amber', 'SOLO', 'SOLO: while any channel is soloed, the masters and subs carry only the soloed ones')}
+      <button type="button" class="mf-turn" data-mf-key="page" title="${route ? 'FADER page' : 'ROUTE page: MASTER, SUB, AUX'}">${route ? 'FADER' : 'ROUTE'}</button>
+      <!-- CH ON at the bottom right, on both pages (user, 2026-12-06: "the CH on should be on the bottom right") -->
+      <button type="button" class="wr-chon${c.on ? ' lit' : ''}" data-mf-key="on" aria-pressed="${c.on}" title="CH ON"${faders.online ? '' : ' disabled'}><span>CH ON</span></button>
+    </div>
     <div class="wbs-mod-does">${name}</div>
   </section>`;
 }
