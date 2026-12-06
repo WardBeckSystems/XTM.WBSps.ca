@@ -19,7 +19,9 @@ export interface LtcRate { key: string; model: string; fps: number; name: string
 export interface LtcReader {
   source: string; channel: number; label: string; channels: number; locked: boolean;
   tc: string | null; rate: string | null; drop: boolean | null; colour: boolean | null; user: string | null;
-  flags: boolean[] | null; parity_ok: boolean | null; bits: string | null; fps_heard: number; peak_dbfs: number; words: number; error: string;
+  flags: boolean[] | null; parity_ok: boolean | null; bits: string | null; fps_heard: number; peak_dbfs: number;
+  /** the RMS of the last 480 samples and the samples themselves (the raw PCM) */
+  rms_dbfs?: number; scope?: number[]; words: number; error: string;
 }
 export interface LtcState {
   running: boolean;

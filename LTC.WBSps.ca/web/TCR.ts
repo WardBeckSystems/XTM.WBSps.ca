@@ -8,6 +8,9 @@
  *              PAR (an even number of zeros)
  *   RATE       the rate the labels and the drop flag say; USER the eight user-bit groups (hex)
  *   POP OUT    the reader alone in its own window, one big dot-matrix screen that scales (?tcr, tcr-page.ts)
+ *   AUDIO      what it hears (user, 2026-12-06: "an audio vu meter as well displaying the raw audio data pcm"): the
+ *              level, RMS bar and peak tick on −60 … 0 dBFS, over a scope of the last 480 samples (10 ms at 48 kHz:
+ *              the biphase square wave itself)
  *   BITS       the 80 bits of the last word, five rows of 16, bit 0 top left: lit = 1; the sync word (the last row)
  *              amber
  * The TAP decodes (apps/ltc reader.rs, wbs_generators::ltc::Decoder); this paints what it says.
@@ -56,6 +59,10 @@ export function tcrHtml(): string {
       <div class="tcr-lamps">${lamp('lock', 'LOCK', 'a word read in the last quarter second')}${lamp('drop', 'DF', 'drop frame (bit 10)')}${lamp('colour', 'CF', 'colour frame (bit 11)')}${lamp('parity', 'PAR', 'an even number of zeros: the phase correction bit right')}</div></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RATE</div><span class="dm-name" data-tcr="rate" style="--dm-cols:8"></span>
       <div class="ltc-legend">USER BITS</div><span class="dm-name" data-tcr="user" style="--dm-cols:8"></span></div>
+    <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">AUDIO</div>
+      <svg class="tcr-scope" viewBox="0 0 480 100" preserveAspectRatio="none" role="img" aria-label="the raw PCM: the last 480 samples"><line x1="0" y1="50" x2="480" y2="50" class="axis"/><polyline data-tcr-scope points=""/></svg>
+      <div class="tcr-level" title="level: RMS bar, peak tick (−60 … 0 dBFS)"><i class="tcr-rms" data-tcr-rms></i><i class="tcr-pk" data-tcr-pk></i></div>
+      <div class="tcr-scale"><span>-60</span><span>-40</span><span>-20</span><span>-6</span><span>0</span></div></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">BITS</div>${bitsSvg()}</div>
     <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address ?tcr)">POP OUT</button></div>
     <div class="wbs-mod-does">Timecode Reader</div>
@@ -72,6 +79,12 @@ export function paintTcr(root: Element): void {
   setDotName(root.querySelector('[data-tcr="user"]'), r?.user ?? '--------', 8, 'green');
   const lit: Record<string, boolean> = { lock: on, drop: on && !!r?.drop, colour: on && !!r?.colour, parity: on && !!r?.parity_ok };
   root.querySelectorAll<HTMLElement>('[data-tcr-lamp]').forEach((l) => l.classList.toggle('lit', lit[l.dataset.tcrLamp!]));
+  // the audio: the level on −60 … 0 dBFS, the raw samples as a trace (full scale = the box)
+  const pos = (db: number | undefined) => `${Math.max(0, Math.min(100, (((db ?? -120) + 60) / 60) * 100)).toFixed(1)}%`;
+  root.querySelector<HTMLElement>('[data-tcr-rms]')?.style.setProperty('width', pos(r?.rms_dbfs));
+  root.querySelector<HTMLElement>('[data-tcr-pk]')?.style.setProperty('left', pos(r?.peak_dbfs));
+  const sc = r?.scope ?? [];
+  root.querySelector('[data-tcr-scope]')?.setAttribute('points', sc.map((v, i) => `${i},${(50 - v * 48).toFixed(1)}`).join(' '));
   const bits = on ? r?.bits ?? '' : '';
   root.querySelectorAll<SVGCircleElement>('.tcr-bits circle').forEach((c) => c.classList.toggle('on', bits[+c.dataset.b!] === '1'));
 }
