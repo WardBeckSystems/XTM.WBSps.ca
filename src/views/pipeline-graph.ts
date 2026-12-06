@@ -171,7 +171,8 @@ export class PipelineGraph {
     if (!n.tap || (n.tap.kind !== 'aoip' && n.tap.kind !== 'mxl')) return [];
     const own = new Set(Object.values(this.receivers).flatMap((r: any) => [r?.flow_id, r?.fold_flow_id]).filter(Boolean));
     if (n.tap.kind === 'mxl' && own.has(n.tap.ref)) return [];
-    return Object.keys(this.receivers);
+    // the RX-8's eight (rx1-rx8) are picked on the RX-8, not here
+    return Object.keys(this.receivers).filter((k) => !/^rx\d$/.test(k));
   }
 
   private holds(slot: string, n: GNode): boolean {
