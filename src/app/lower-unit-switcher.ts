@@ -9,6 +9,7 @@
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
+ * - premix:     the PRE-MIX rack: two M457 4×2 pre-mixers and the M457A master (PreMix.WBSps.ca)
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
  * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
@@ -42,7 +43,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -52,6 +53,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   filters: { ids: ['filtersStage'], display: 'block' },
   compressor: { ids: ['compressorStage'], display: 'block' },
   p160: { ids: ['p160Stage'], display: 'block' },
+  premix: { ids: ['premixStage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
   distribution: { ids: ['distributionStage'], display: 'block' },
@@ -86,7 +88,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
-  ['MIX', ['p160']],
+  ['MIX', ['p160', 'premix']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],

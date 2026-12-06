@@ -35,14 +35,15 @@ export interface LtcState {
 }
 
 /** The seven rates as the TAP has them (shown before it answers): key, model, frames a second as a ratio, drop frame. */
+/** model numbers TCG24 … TCG100 (user, 2026-12-06: "TCGXX and TCGMXL") */
 export const RATES = [
-  { key: '24', model: 'TC24', num: 24, den: 1, drop: false, name: '24' },
-  { key: '25', model: 'TC25', num: 25, den: 1, drop: false, name: '25' },
-  { key: '29df', model: 'TC29', num: 30000, den: 1001, drop: true, name: '29.97 DF' },
-  { key: '30', model: 'TC30', num: 30, den: 1, drop: false, name: '30' },
-  { key: '59df', model: 'TC59', num: 60000, den: 1001, drop: true, name: '59.94 DF' },
-  { key: '60', model: 'TC60', num: 60, den: 1, drop: false, name: '60' },
-  { key: '100', model: 'TC100', num: 100, den: 1, drop: false, name: '100' },
+  { key: '24', model: 'TCG24', num: 24, den: 1, drop: false, name: '24' },
+  { key: '25', model: 'TCG25', num: 25, den: 1, drop: false, name: '25' },
+  { key: '29df', model: 'TCG29', num: 30000, den: 1001, drop: true, name: '29.97 DF' },
+  { key: '30', model: 'TCG30', num: 30, den: 1, drop: false, name: '30' },
+  { key: '59df', model: 'TCG59', num: 60000, den: 1001, drop: true, name: '59.94 DF' },
+  { key: '60', model: 'TCG60', num: 60, den: 1, drop: false, name: '60' },
+  { key: '100', model: 'TCG100', num: 100, den: 1, drop: false, name: '100' },
 ] as const;
 export type Rate = (typeof RATES)[number];
 export const REFS: Ref[] = ['utc', 'computer', 'offset'];

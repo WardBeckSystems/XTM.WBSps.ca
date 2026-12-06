@@ -433,6 +433,11 @@
 #mxlRingsStage .rc-tx-empty { cursor: default; }
 #mxlRingsStage .rc-tx-half .rc-tx-meter[aria-expanded="true"] { box-shadow: 0 0 0 2px #22c55e; }
 #mxlRingsStage .rc-tx-mod .rc-flow-ring-name { flex: none; width: 90%; cursor: text; }
+/* by group: the group's yellow name over its first module's transmitters (a later module of the group keeps the
+   place, dark); each transmitter's origin in silkscreen under its own yellow name */
+#mxlRingsStage .rc-tx-mod .rc-tx-group { flex: none; width: 90%; margin: 2px auto 4px; cursor: text; }
+#mxlRingsStage .rc-tx-mod .rc-tx-group-more { visibility: hidden; }
+#mxlRingsStage .rc-tx-mod .rc-tx-silk { flex: none; font: 700 0.5rem/1.1 ui-monospace, monospace; letter-spacing: 0.04em; color: var(--wbs-ink, #e6eaee); text-align: center; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #mxlRingsStage .rc-tx-half.active .rc-flow-ring-name { outline: 2px solid #22c55e; outline-offset: 1px; }
 .rc-tx-pop {
   position: absolute; left: 4px; right: 4px; bottom: 50px; z-index: 5; padding: 6px 5px 4px;

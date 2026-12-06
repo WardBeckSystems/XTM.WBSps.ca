@@ -15,6 +15,23 @@ import { openDotKeyboard } from './xtm/lib/dot-keyboard';
 
 /** The transmitters' names as the user set them (flow id → name), in this browser */
 const TX_NAMES_KEY = 'xtm.tx.names';
+/** The groups' own names (yellow, the user's: "a new group should have a yellow option") */
+const TX_GROUPS_KEY = 'xtm.tx.groups';
+const TX_GROUPS: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TX_GROUPS_KEY) || '{}'); } catch { return {}; } })();
+/** A transmitter's group: where it comes from (user, 2026-12-06: "MXL67 should be by Group"); a group starts its own module */
+export function txGroup(id: string, label = ''): string {
+  const what = label.replace(/^MXL\d+-\d+ · /, ''); // not its own number
+  if (/^wbs-(flow-master|network|moip)-/.test(id)) return 'ROUTER';
+  if (id.startsWith('wbs-flow-ref-')) return 'TONES';
+  if (id.startsWith('wbs-ltc-')) return 'LTC';
+  if (id.startsWith('wbs-pod-')) return 'TURRET';
+  if (id.startsWith('wbs-premix-')) return 'PRE-MIX';
+  if (id.startsWith('wbs-sprockets')) return 'SPROCKET';
+  if (id.startsWith('wbs-rack-')) return /m46[67]|m406/i.test(id) ? 'DYNAMICS' : 'FILTERS';
+  if (/bit.?spitter|wbs-bits|arpeggio/i.test(`${id} ${what}`)) return 'SPITTERS';
+  if (/8-channel/i.test(what)) return 'TEST';
+  return (what.split(/[ ·]/)[0] || 'OTHER').toUpperCase().slice(0, 8);
+}
 const TX_NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TX_NAMES_KEY) || '{}'); } catch { return {}; } })();
 import type { AppContext } from '../app/app-context';
 import type { XtmModel } from '../models/xtm-model';
@@ -626,7 +643,10 @@ export class DataStreamView {
     // the bit spitters and the filters and the compressors"): MXL67-1's 5.1 twin, every Bit Spitter and test-signal
     // flow, then every FILTERS and COMPRESSOR module (idle until it receives); MXL67-7 on, ten to a rack.
     const fixed = new Set(TX.map(([id]) => id));
-    const gens = live.filter((f) => !fixed.has(f.flow_id) && (f.kind === 'generator' || f.kind === 'program')).map((f) => f.flow_id);
+    const gensAll = live.filter((f) => !fixed.has(f.flow_id) && (f.kind === 'generator' || f.kind === 'program'));
+    // a group together, so a group's numbers run on (groups in the order they first come)
+    const order = [...new Set(gensAll.map((f) => txGroup(f.flow_id, f.label)))];
+    const gens = gensAll.sort((a, b) => order.indexOf(txGroup(a.flow_id, a.label)) - order.indexOf(txGroup(b.flow_id, b.label))).map((f) => f.flow_id);
     const racks = [...FILTER_FACES, ...COMPRESSOR_FACES].filter((m) => !m.follows).map((m) => m.id); // meter modules have no DSP, no flow
     const extra: [string, string][] = [
       ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(live.find((f) => f.flow_id === id)?.label ?? id)]),
@@ -657,9 +677,11 @@ export class DataStreamView {
               <div class="wbs-mod-meter rc-tx-meter" data-tx-pop="${i}" aria-expanded="false">${
               // a bar per channel, every count (mono and stereo too, no VU: four to a module leave it no room)
               `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: Math.ceil((f.channel_count || 2) / 2) }, (_, p) => `<span class="rc-tx-pair">${[2 * p, 2 * p + 1].filter((c) => c < (f.channel_count || 2)).map((c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</span>`).join('')}</div>`}</div>
-              <!-- the name on yellow dot matrix, the user's to edit (user, 2026-12-05: "the label of the transmitter
-                   should be yellow dot so it can be edited") -->
+              <!-- the name on yellow dot matrix, the user's to give (user, 2026-12-05: "the label of the transmitter
+                   should be yellow dot so it can be edited"); where it comes from in silkscreen under it (user,
+                   2026-12-06: "their origin comes from a silkscreened output") -->
               <span class="rc-flow-ring-name" id="rcFlowName${i}" data-tx-name="${esc(f.flow_id)}" role="button" tabindex="0" title="Name this transmitter"></span>
+              <span class="rc-tx-silk" id="rcFlowSilk${i}"></span>
               <!-- the transmitter's details pop out over its half (from its meter) -->
               <div class="rc-tx-pop" id="rcTxPop${i}" hidden>
               <div class="wbs-keys rc-flow-ring-head${this.aes67For(f.flow_id) ? ' rc-aes67-tx' : ''}" style="--wbs-keys:${this.aes67For(f.flow_id) ? 3 : 1}"${this.aes67For(f.flow_id) ? ` data-aes67="${esc(f.flow_id)}"` : ''}>
@@ -674,17 +696,35 @@ export class DataStreamView {
           const out: string[] = [];
           // a module short of four keeps each transmitter in its quarter: the rest stay empty, nothing stretched
           const empty = '<div class="rc-tx-half rc-tx-empty" aria-hidden="true"></div>';
-          for (let i = 0; i < flows.length; i += 4) {
-            const four = flows.slice(i, i + 4);
-            const models = four.map((f) => String(f.label).split(' · ')[0]);
-            out.push(wbsModule({
-              model: models[0], // the first's number (the others' on their titles); all did not fit
-              cls: `rc-tx-mod rc-tx-quad${four.every((f) => f.idle) ? ' idle' : ''}`,
-              body: four.map((f, k) => half(f, i + k)).join('') + empty.repeat(4 - four.length),
-            }));
+          // by group (user, 2026-12-06: "MXL67 should be by Group"): a group starts a module, its first module its
+          // name on a yellow screen (the user's to change), the transmitters under it
+          const groups = new Map<string, number[]>();
+          flows.forEach((f, i) => { const g = txGroup(f.flow_id, f.label); groups.set(g, [...(groups.get(g) ?? []), i]); });
+          for (const [g, idx] of groups) {
+            for (let j = 0; j < idx.length; j += 4) {
+              const four = idx.slice(j, j + 4);
+              out.push(wbsModule({
+                model: String(flows[four[0]].label).split(' · ')[0], // the first's number (the others' on their titles)
+                cls: `rc-tx-mod rc-tx-quad${four.every((i) => flows[i].idle) ? ' idle' : ''}`,
+                body: `<span class="rc-tx-group${j ? ' rc-tx-group-more' : ''}" data-tx-group="${esc(g)}" role="button" tabindex="0" title="${esc(`${g}: name this group`)}"></span>`
+                  + four.map((i) => half(flows[i], i)).join('') + empty.repeat(4 - four.length),
+              }));
+            }
           }
           return out.join('');
         })();
+      grid.querySelectorAll<HTMLElement>('[data-tx-group]').forEach((el) => {
+        const g = el.dataset.txGroup!;
+        setDotName(el, (TX_GROUPS[g] ?? g).toUpperCase(), 8, 'yellow');
+        el.addEventListener('click', () => openDotKeyboard({
+          title: `${g} GROUP NAME`, value: TX_GROUPS[g] ?? '', max: 8, words: Object.values(TX_GROUPS),
+          done: (v) => {
+            if (v) TX_GROUPS[g] = v; else delete TX_GROUPS[g];
+            try { localStorage.setItem(TX_GROUPS_KEY, JSON.stringify(TX_GROUPS)); } catch {}
+            setDotName(el, (TX_GROUPS[g] ?? g).toUpperCase(), 8, 'yellow');
+          },
+        }));
+      });
       grid.querySelectorAll('[data-flow-ring]').forEach((card) => {
         card.addEventListener('click', (e) => {
           const t = e.target as HTMLElement;
@@ -745,8 +785,10 @@ export class DataStreamView {
       // a rack module's transmitter: its module and what it does ("M462A Equalized"), the source in the title
       const rack = this.rackNames.get(f.flow_id);
       const shown = rack ?? txName ?? String(f.label).split(' · ').slice(1).join(' · '); // the model is on the module's top
-      // yellow: a name the user may change (8 a line, two lines), theirs if they named it
-      setDotName(nameEl, (TX_NAMES[f.flow_id] ?? shown).toUpperCase(), 8, 'yellow', 2);
+      // yellow: the user's name for it (8 a line, two lines), dark until named; where it comes from in silkscreen
+      setDotName(nameEl, (TX_NAMES[f.flow_id] ?? '').toUpperCase(), 8, 'yellow', 2);
+      const silk = grid.querySelector<HTMLElement>(`#rcFlowSilk${i}`);
+      if (silk) putText(silk, shown.toUpperCase());
       grid.querySelector(`[data-flow-ring="${CSS.escape(f.flow_id)}"]`)?.classList.toggle('active', f.flow_id === eyeId);
       this.txBars.get(f.flow_id)?.render(f.idle || !Array.isArray(f.channels) ? null
         : { peak: f.channels.map((c: any) => c?.peak_db ?? -120), rms: f.channels.map((c: any) => c?.rms_db ?? -120) });

@@ -52,13 +52,13 @@ function genHtml(r: Rate, ref: Ref): string {
 }
 
 /** TC100 UTC always runs and cannot be stopped (user, 2026-12-06: "TC100UTC must always be on … it cannot be shut off") */
-const always = (key: string, ref: Ref) => key === '100' && ref === 'utc';
+const always = (key: string, ref: Ref) => key === '100' && (ref === 'utc' || ref === 'tai');
 
 function moduleHtml(r: Rate): string {
   return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${r.model} LTC Generator ${r.name} fps" title="${r.model}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${r.model}</span></div>
     ${REFS.map((ref) => genHtml(r, ref)).join('')}
-    <div class="wbs-mod-does">LTC / ${r.name}</div>
+    <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name}</div>
   </section>`;
 }
 
