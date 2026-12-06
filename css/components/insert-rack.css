@@ -187,3 +187,7 @@
 .ir-deep-edit input:focus { color: #39ff6e; caret-color: #39ff6e; border-color: rgba(57, 255, 110, 0.7); }
 .ir-deep-scr input { font-size: 1.6rem; }
 .ir-deep-set .wbs-key { width: 6em; height: calc(var(--wbs-key, 17px) * 1.5); font-size: 0.82rem; }
+
+/* a panel place a module fills itself (PanelSlotIn): the POD16's INPUT 1 / 2 pickers, red dot-matrix selectors */
+.ir-p.ir-html { position: absolute; transform: translate(-50%, -50%); line-height: 0; }
+.ir-p.ir-html .dm-select { width: 100%; max-width: none; box-sizing: border-box; }

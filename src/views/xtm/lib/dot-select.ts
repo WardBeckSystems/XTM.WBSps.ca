@@ -98,6 +98,8 @@ function open(sel: HTMLSelectElement, screen: HTMLElement): void {
 
 /** a <select data-dm-rows="2"> shows its value on two lines */
 const rowsOf = (s: HTMLSelectElement): 1 | 2 => (s.dataset.dmRows === '2' ? 2 : 1);
+/** a picker's own screen width in characters (data-dm-cols), else 16 */
+const colsOf = (s: HTMLSelectElement): number => +(s.dataset.dmCols ?? 0) || COLS;
 
 function upgrade(sel: HTMLSelectElement): void {
   if (sel.dataset.dmUp) return;
@@ -114,7 +116,7 @@ function upgrade(sel: HTMLSelectElement): void {
   screen.addEventListener('contextmenu', go);
   screen.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') go(e); });
   sel.after(screen);
-  setDotName(screen, label(sel), COLS, 'red', rowsOf(sel));
+  setDotName(screen, label(sel), colsOf(sel), 'red', rowsOf(sel));
 }
 
 /** Every upgraded screen shows its <select>'s value (the views set .value without an event). */
@@ -123,7 +125,7 @@ function sync(): void {
   document.querySelectorAll<HTMLSelectElement>('select[data-dm-up]').forEach((s) => {
     const screen = s.nextElementSibling as HTMLElement | null;
     if (!screen?.classList.contains('dm-select')) return;
-    setDotName(screen, label(s), COLS, 'red', rowsOf(s));
+    setDotName(screen, label(s), colsOf(s), 'red', rowsOf(s));
     screen.classList.toggle('dm-disabled', s.disabled);
     // (written only on a change: compared with what it would write, not with the select's own title)
     const title = `${label(s)} · ${s.title}`;

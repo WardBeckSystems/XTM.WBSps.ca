@@ -93,9 +93,13 @@ export interface PanelWire { kind: 'wire'; from: At; to: At }
 export interface PanelText { kind: 'text'; at: At; s: string; size?: number; down?: boolean }
 /** an edgewise VU (−20 … +3) on meter `meter`, `at` its centre, `w` × `h` mm */
 export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string }
-export type PanelItem = PanelKnob | PanelPush | PanelLed | PanelWire | PanelText | PanelVu;
+/** a place on the panel the module fills with its own markup (`html[key]` given to panelHtml): the POD16's INPUT 1 / 2
+ *  receiver pickers, red selectors where the legends were (user, 2026-12-06: "actually they should be red selectors") */
+export interface PanelSlotIn { kind: 'html'; key: string; at: At; w: number }
+export type PanelItem = PanelKnob | PanelPush | PanelLed | PanelWire | PanelText | PanelVu | PanelSlotIn;
 /** `w` the panel's width (mm), `top` … `bottom` the band of it drawn under the INPUT keys */
 export interface Panel { w: number; top: number; bottom: number; items: PanelItem[] }
+
 
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -274,7 +278,7 @@ export function moveVane(needle: Element, db: number): boolean {
 }
 
 /** The module's own panel, every part where its repo puts it. */
-export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string, Setting>): string {
+export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string, Setting>, html?: Record<string, string>): string {
   const span = p.top - p.bottom;
   const pos = ([x, y]: At) => `left:${((x / p.w) * 100).toFixed(2)}%;top:${(((p.top - y) / span) * 100).toFixed(2)}%`;
   const mm = (n: number) => `calc(var(--u) * ${n})`;
@@ -303,6 +307,8 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
         return `<span class="ir-p ir-t${i.down ? ' ir-t-down' : ''}" style="${pos(i.at)};font-size:${mm(i.size ?? 2.5)}">${esc(i.s)}</span>`;
       case 'wire':
         return wire(i);
+      case 'html':
+        return `<div class="ir-p ir-html" style="${pos(i.at)};width:${mm(i.w)}">${html?.[i.key] ?? ''}</div>`;
       case 'vu':
         return `<div class="ir-p ir-vu" data-ir-vu="${esc(i.meter)}" style="${pos(i.at)};width:${mm(i.w)};height:${mm(i.h)}">${vuSvg(i)}</div>`;
       default:
