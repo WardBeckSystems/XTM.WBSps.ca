@@ -35,7 +35,7 @@ function pick(): string {
   const old = ltc.online && !r;
   const off = !ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it reads the timecode"' : old ? ' disabled title="This Ward-Beck Audio Tap has no TC-R: install the new one (linux/install.sh)"' : '';
   return `<select class="ltc-rx" data-ltc-rx aria-label="TC-R receives"${off}>
-    <option value="">${!ltc.online ? 'no TAP' : old ? 'UPDATE TAP' : 'RECEIVE —'}</option>${lost}${ltcs ? `<optgroup label="LTC (started)">${ltcs}</optgroup>` : ''}${rest ? `<optgroup label="AUDIO">${rest}</optgroup>` : ''}</select>`;
+    ${!ltc.online || old ? `<option value="">${!ltc.online ? 'no TAP' : 'UPDATE TAP'}</option>` : ''}${lost}${ltcs ? `<optgroup label="LTC (started)">${ltcs}</optgroup>` : ''}${rest ? `<optgroup label="AUDIO">${rest}</optgroup>` : ''}</select>`;
 }
 
 const lamp = (key: string, name: string, title: string) =>

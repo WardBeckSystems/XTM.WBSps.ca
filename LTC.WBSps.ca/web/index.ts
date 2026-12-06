@@ -46,9 +46,12 @@ function genHtml(r: Rate, ref: Ref): string {
   return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
       <div class="ltc-legend">${NAMES[ref]}${lamp}</div><span class="dm-name ltc-tc" data-ltc-tc="${r.key}:${ref}" style="--dm-cols:${COLS}"></span>
       ${ref === 'offset' ? offsetPick(r) : ''}
-      <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${r.model} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref)}"${ltc.online ? ' title="RUN: the timecode and its transmitter (lit while they run)"' : ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"'}></button><b>RUN</b></span>
+      <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) || always(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${r.model} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref) || always(r.key, ref)}"${!ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"' : always(r.key, ref) ? ' disabled title="TC100 UTC always runs: the house timecode, TC-R reads it"' : ' title="RUN: the timecode and its transmitter (lit while they run)"'}></button><b>RUN</b></span>
     </div>`;
 }
+
+/** TC100 UTC always runs and cannot be stopped (user, 2026-12-06: "TC100UTC must always be on … it cannot be shut off") */
+const always = (key: string, ref: Ref) => key === '100' && ref === 'utc';
 
 function moduleHtml(r: Rate): string {
   return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${r.model} LTC Generator ${r.name} fps" title="${r.model}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
@@ -100,7 +103,7 @@ export class LtcView {
       for (const ref of REFS) {
         const el = this.el.querySelector(`[data-ltc-tc="${r.key}:${ref}"]`);
         // only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count")
-        if (!ltc.active(r.key, ref)) { setDotName(el, '', COLS, INK[ref]); continue; }
+        if (!ltc.active(r.key, ref) && !(always(r.key, ref) && ltc.online)) { setDotName(el, '', COLS, INK[ref]); continue; }
         const day = (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400;
         setDotName(el, label(r, day), COLS, INK[ref]);
       }
