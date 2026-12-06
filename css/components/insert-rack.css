@@ -191,8 +191,5 @@
 /* a panel place a module fills itself (PanelSlotIn): the POD16's INPUT 1 / 2 pickers, red dot-matrix selectors */
 .ir-p.ir-html { position: absolute; transform: translate(-50%, -50%); line-height: 0; }
 .ir-p.ir-html .dm-select { width: 100%; max-width: none; box-sizing: border-box; }
-/* the edgewise VU's dial logo follows the theme (insert-rack.ts VU_SCALE) */
+/* the edgewise VU's dial logo follows the theme (insert-rack.ts VU_SCALE; each theme's file shows its own) */
 .ir-vu-logo-mc, .ir-vu-logo-mxl { display: none; }
-body:is(.theme-mccurdy, .theme-mccurdy-dark, .theme-mccurdy-light) .ir-vu-logo-wbs, body.theme-mxl .ir-vu-logo-wbs { display: none; }
-body:is(.theme-mccurdy, .theme-mccurdy-dark, .theme-mccurdy-light) .ir-vu-logo-mc { display: inline; }
-body.theme-mxl .ir-vu-logo-mxl { display: inline; }

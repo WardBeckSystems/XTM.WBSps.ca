@@ -848,3 +848,6 @@ body:is(.theme-mccurdy, .theme-mccurdy-light) .ir-knob .ir-flutes line { stroke:
 body:is(.theme-mccurdy, .theme-mccurdy-light) .ir-knob .ir-inner { fill: #a3acb6; }
 body:is(.theme-mccurdy, .theme-mccurdy-light) .ir-knob .ir-cap[fill="url(#ir-cap-black)"] { fill: url(#ir-cap-grey); }
 body:is(.theme-mccurdy, .theme-mccurdy-light) .ir-knob .ir-ptr-black line { stroke: #111317; }
+/* the edgewise VU's dial: McCurdy's badge (insert-rack.ts) */
+body.theme-mccurdy .ir-vu-logo-wbs { display: none; }
+body.theme-mccurdy .ir-vu-logo-mc { display: inline; }

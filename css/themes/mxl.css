@@ -668,3 +668,6 @@ body.theme-mxl .viz-mod {
   --viz-face-hi: #2654b4; --viz-face-mid: #1b3f95; --viz-face-lo: #142f72; --viz-face-y: 45%; --viz-bezel: #05070d;
   --viz-ink: #ffffff; --viz-hot: #ffd84a; --viz-grid: rgba(255, 255, 255, 0.22);
 }
+/* the edgewise VU's dial: the MXL mark (insert-rack.ts) */
+body.theme-mxl .ir-vu-logo-wbs { display: none; }
+body.theme-mxl .ir-vu-logo-mxl { display: inline; }
