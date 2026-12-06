@@ -9,7 +9,7 @@
  */
 
 import { dotNameSvg } from '../../src/views/xtm/lib/dot-name';
-import { ltc } from './ltc';
+import { ltc, tcText } from './ltc';
 
 /** a screen exactly as wide as its text (so the window's width is all letters) */
 const face = (t: string, ink: 'green' | 'red') => dotNameSvg(t, Math.max(1, t.length), ink);
@@ -30,7 +30,7 @@ export function mountTcrPage(): void {
   let shown = '', sub = '';
   const draw = () => {
     const r = ltc.state?.reader;
-    const tc = !ltc.online ? 'NO TAP' : r?.locked && r.tc ? r.tc : r?.source ? (r.tc ?? 'NO LTC') : 'NO SOURCE';
+    const tc = !ltc.online ? 'NO TAP' : r?.locked && r.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : r?.source ? (r.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : 'NO LTC') : 'NO SOURCE';
     const ink = r?.locked ? 'green' : 'red';
     const key = `${tc}|${ink}`;
     if (key !== shown) { shown = key; tcEl.innerHTML = face(tc, ink); tcEl.title = tc; }

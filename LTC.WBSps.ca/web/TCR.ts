@@ -18,7 +18,7 @@
 
 import { racks } from '../../src/audio/engine/racks';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
-import { ltc } from './ltc';
+import { ltc, tcText } from './ltc';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -73,7 +73,7 @@ export function tcrHtml(): string {
 export function paintTcr(root: Element): void {
   const r = ltc.state?.reader;
   const on = !!r?.locked;
-  setDotName(root.querySelector('[data-tcr="tc"]'), r?.tc ?? '--:--:--:--', 11, on ? 'green' : 'red');
+  setDotName(root.querySelector('[data-tcr="tc"]'), r?.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : '--:--:--:--', 11, on ? 'green' : 'red');
   const old = ltc.online && !r;
   setDotName(root.querySelector('[data-tcr="rate"]'), old ? 'OLD TAP' : r?.rate ?? (r?.source ? 'NO LTC' : '-'), 8, old ? 'yellow' : 'green');
   setDotName(root.querySelector('[data-tcr="user"]'), r?.user ?? '--------', 8, 'green');

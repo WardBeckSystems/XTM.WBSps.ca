@@ -49,6 +49,12 @@ export const REFS: Ref[] = ['utc', 'computer', 'offset'];
 const p2 = (n: number) => String(n).padStart(2, '0');
 
 /** The label of the instant `daySec` seconds after midnight (the TAP's ltc::label). */
+/** Before the frames: ';' drop frame, '.' at 100 fps (the frames are hundredths: user, 2026-12-06 "the : at the end
+ *  should be a . … .frames"), ':' otherwise. */
+export const sepOf = (fps: number, drop: boolean): string => (drop ? ';' : fps >= 100 ? '.' : ':');
+/** A reader's "HH:MM:SS:FF" with the right mark before the frames */
+export const tcText = (tc: string, fps: number, drop: boolean): string => tc.replace(/[:;.](\d+)$/, `${sepOf(fps, drop)}$1`);
+
 export function label(r: Rate, daySec: number): string {
   const fps = Math.ceil(r.num / r.den);
   let n = Math.floor((daySec * r.num) / r.den);
@@ -58,7 +64,7 @@ export function label(r: Rate, daySec: number): string {
     n += 9 * d * tens + (rem < d ? 0 : d * Math.floor((rem - d) / per1));
   }
   const s = Math.floor(n / fps);
-  return `${p2(Math.floor(s / 3600) % 24)}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}${r.drop ? ';' : ':'}${p2(n % fps)}`;
+  return `${p2(Math.floor(s / 3600) % 24)}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}${sepOf(r.num / r.den, r.drop)}${p2(n % fps)}`;
 }
 
 /** "+05:30", "-03:30", "±00:00" (the TAP's offset_text). */
