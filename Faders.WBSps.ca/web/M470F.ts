@@ -15,11 +15,12 @@
 
 import { PG_PLATE, ELMA_KNOB } from '../../WebRouter/src/ams81';
 import { racks } from '../../src/audio/engine/racks';
-import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh, SUBS } from './faders';
+import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh, SUBS, SENS_MIN, SENS_MAX, filtId, compId } from './faders';
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export const pgPos = (v: number) => (Math.max(FADER_OFF, Math.min(FADER_MAX, v)) - FADER_OFF) / (FADER_MAX - FADER_OFF);
 /** an AUX level → the knob's turn, −135° … +135° */
+export const sensRot = (v: number) => ((Math.max(SENS_MIN, Math.min(SENS_MAX, v)) - SENS_MIN) / (SENS_MAX - SENS_MIN)) * 270 - 135;
 export const auxRot = (v: number) => ((Math.max(AUX_OFF, Math.min(AUX_MAX, v)) - AUX_OFF) / (AUX_MAX - AUX_OFF)) * 270 - 135;
 const dB = (v: number, off: number) => (v <= off ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`);
 
@@ -54,8 +55,8 @@ function faderPage(c: FaderCh): string {
 /* As the M470A's (user, 2026-12-06: "look again at the M470A", "rectangle buttons", "M1 M2 are silk screen outside",
    "S1 2 3 4 5 are yellow tall and they wink left to right"): tall keys, their names silkscreened beside them, odd on
    the left, even on the right; the shutter's two halves part left and right, yellow under them */
-const wink = (attrs: string, lit: boolean, title: string) =>
-  `<button type="button" class="mf-wink${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}></button>`;
+const wink = (attrs: string, lit: boolean, title: string, red = false) =>
+  `<button type="button" class="mf-wink${red ? ' mf-wink-red' : ''}${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}></button>`;
 const winkRow = (l: string, a: string, b: string, r: string) => `<span class="mf-silk">${l}</span>${a}${b}<span class="mf-silk">${r}</span>`;
 
 /* The ROUTE page, laid out as the M520's (user, 2026-12-06: "look at the M470A", "the WINK buttons are needed",
@@ -75,8 +76,14 @@ function routePage(c: FaderCh): string {
       <span class="mf-lbl">AUX ${i + 1}</span>
     </div>`).reverse().join('');
   return `<div class="mf-page mf-route-page">
-    <div class="mf-winks">${winkRow('M1', wink('data-mf-key="m1"', c.m1, 'MASTER 1 (left)'), wink('data-mf-key="m2"', c.m2, 'MASTER 2 (right)'), 'M2')}</div>
+    <div class="mf-winks">${winkRow('M1', wink('data-mf-key="m1"', c.m1, 'MASTER 1 (left)', true), wink('data-mf-key="m2"', c.m2, 'MASTER 2 (right)', true), 'M2')}</div>
     <div class="mf-winks mf-subs">${subs}</div>
+    <!-- SENS, the input trim (user, 2026-12-06: "we need a sensitivity knob here"; the M470A's SENS) -->
+    <div class="mf-sens">
+      <div class="wr-pan mf-auxknob" style="--rot:${sensRot(c.sens_db ?? 0)}deg">${ELMA_KNOB}
+        <input type="range" class="wr-mix-pan" data-mf="sens" min="${SENS_MIN}" max="${SENS_MAX}" step="0.5" value="${c.sens_db ?? 0}" aria-label="${esc(`${c.ch} sensitivity`)}" title="${esc(`SENS ${(c.sens_db ?? 0) > 0 ? '+' : ''}${(c.sens_db ?? 0).toFixed(1)} dB (double-click: 0)`)}"${faders.online ? '' : ' disabled'}></div>
+      <span class="mf-lbl">SENS</span>
+    </div>
     <div class="mf-auxes">${aux}</div>
   </div>`;
 }
@@ -89,6 +96,12 @@ export function m470fHtml(n: number, route: boolean): string {
     <!-- M470F the fader, M470R its routing page (user, 2026-12-06: "M470F … f Fader", "then the M470R") -->
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${route ? 'M470R' : 'M470F'}</span></div>
     ${route ? routePage(c) : faderPage(c)}
+    <!-- the inserts and their enables (user, 2026-12-06: "these should have inserts and enable switches for the
+         inserts", hard-wired over MXL: the FILTERS rack's filter, then the COMPRESSOR rack's compressor) -->
+    <div class="mf-inserts">
+      ${key('data-mf-key="filt"', !!c.filt, 'green', 'FLT', `FILTER insert: ${filtId(n)} (FILTERS rack)`)}
+      ${key('data-mf-key="comp"', !!c.comp, 'green', 'COMP', `COMPRESSOR insert: ${compId(n)} (COMPRESSOR rack), after the filter`)}
+    </div>
     <!-- the channel's name on yellow dot matrix, the user's to give (user, 2026-12-06: "yellow channel name here") -->
     <span class="mf-name" data-mf-name="${n}" role="button" tabindex="0" title="Name ${name}"></span>
     <div class="mf-foot-keys">

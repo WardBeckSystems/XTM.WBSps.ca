@@ -14,7 +14,7 @@ import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 const NAMES_KEY = 'xtm.faders.names';
 const NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}'); } catch { return {}; } })();
 const nameOf = (n: number) => (NAMES[n] || `${n > 8 ? 'ST' : 'CH'} ${n}`).toUpperCase();
-import { m470fHtml, pgPos, auxRot } from './M470F';
+import { m470fHtml, pgPos, auxRot, sensRot } from './M470F';
 
 /** Two racks showing (APK.audio, quadrants): ROUTE opens the ROUTE rack in the other one (lower-unit-switcher.ts) */
 const twoRacks = () => document.documentElement.classList.contains('xtm-apk') || document.documentElement.classList.contains('xtm-quad');
@@ -83,6 +83,7 @@ export class FadersView {
       const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k), aon = /^aon(\d)$/.exec(k);
       if (k === 'on' || k === 'm1' || k === 'm2') faders.set({ ch: n, [k]: !c[k] });
       else if (k === 'solo') faders.set({ ch: n, solo: !c.solo });
+      else if (k === 'filt' || k === 'comp') faders.set({ ch: n, [k]: !c[k] });
       else if (sub) { const subs = Array.from({ length: SUBS }, (_, i) => !!c.subs[i]); subs[+sub[1] - 1] = !subs[+sub[1] - 1]; faders.set({ ch: n, subs }); }
       else if (aon) faders.set({ ch: n, aux: +aon[1], on: c.aux[+aon[1] - 1].on === false });
       else if (pre) faders.set({ ch: n, aux: +pre[1], pre: !c.aux[+pre[1] - 1].pre });
@@ -97,7 +98,7 @@ export class FadersView {
     const n = +r.closest<HTMLElement>('[data-mf-mod]')!.dataset.mfMod!, k = r.dataset.mf!, v = +r.value;
     if (k === 'lvl') r.closest<HTMLElement>('.wr-pg')?.style.setProperty('--pos', String(pgPos(v)));
     else if (k === 'pan') r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${v * 135}deg`);
-    else r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${auxRot(v)}deg`);
+    else r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${k === 'sens' ? sensRot(v) : auxRot(v)}deg`);
     const id = `${n}:${k}`, t = performance.now();
     if (!now && t - (this.last.get(id) ?? 0) < 66) return;
     this.last.set(id, t);
@@ -105,6 +106,7 @@ export class FadersView {
     if (k === 'lvl') faders.set({ ch: n, level_db: v });
     else if (k === 'pan') faders.set({ ch: n, pan: v });
     else if (aux) faders.set({ ch: n, aux: +aux[1], level_db: v });
+    else if (k === 'sens') faders.set({ ch: n, sens_db: v });
   }
 
   private render(): void {

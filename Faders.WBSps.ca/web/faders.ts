@@ -15,6 +15,8 @@ export interface Aux { level_db: number; pre: boolean; on?: boolean }
 export interface FaderCh {
   ch: number; stereo: boolean; flow: string; label: string; level_db: number; pan: number; on: boolean;
   m1: boolean; m2: boolean; subs: boolean[]; aux: Aux[]; dbfs: number[]; solo?: boolean;
+  /** the input SENSITIVITY trim, dB; the FILTER and COMPRESSOR inserts in (filtId / compId) */
+  sens_db?: number; filt?: boolean; comp?: boolean;
 }
 export interface Bus { flow: string; dbfs: number[] }
 export interface Faders { channels: FaderCh[]; buses: { master: Bus; sub: Bus; aux: Bus }; error: string }
@@ -22,6 +24,13 @@ export interface Faders { channels: FaderCh[]; buses: { master: Bus; sub: Bus; a
 export const CHANNELS = 10;
 /** SUB 1-8 (user, 2026-12-06: "make 8 subs please") */
 export const SUBS = 8;
+/** SENS: the input trim, ±20 dB */
+export const SENS_MIN = -20, SENS_MAX = 20;
+/** The inserts, hard-wired over MXL (user, 2026-12-06: "through a compressor 1-9 accordingly", "the M4 Filters"):
+ *  CH 1-8 → M404 … M404.8 then M466 … M466.8; ST 9 → M464, M406B; ST 10 → M464.2, M406B.2 */
+const nth = (m: string, k: number) => (k === 1 ? m : `${m}.${k}`);
+export const filtId = (ch: number) => (ch <= 8 ? nth('M404', ch) : nth('M464', ch - 8));
+export const compId = (ch: number) => (ch <= 8 ? nth('M466', ch) : nth('M406B', ch - 8));
 export const FADER_OFF = -16, FADER_MAX = 15, AUX_OFF = -60, AUX_MAX = 10;
 /** the rack's own outputs: a channel may not take them */
 export const OWN = ['wbs-faders-master', 'wbs-faders-sub', 'wbs-faders-aux'];
@@ -65,7 +74,7 @@ class FadersClient {
       this.busy = false;
     }
     // drawn again when anything but the meters (and the hand's own fader) changed
-    const shape = JSON.stringify([this.s.channels.map((c) => [c.flow, c.label, c.on, c.solo, c.m1, c.m2, c.subs, c.aux.map((a) => [a.pre, a.on])]), this.s.error]);
+    const shape = JSON.stringify([this.s.channels.map((c) => [c.flow, c.label, c.on, c.solo, c.filt, c.comp, c.m1, c.m2, c.subs, c.aux.map((a) => [a.pre, a.on])]), this.s.error]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 

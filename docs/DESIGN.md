@@ -104,7 +104,10 @@ pages, turned by the key at its foot: FADER (the red input selector, PAN / BAL, 
 meter bars, the fader as tall as the module allows; SOLO bottom left, CH ON bottom right, the page key between) and ROUTE (the M470C's MASTER 1 · 2 and SUB 1-6 assigns, the pan between each pair; the M470A's four
 AUX sends, PRE lit = before the fader). The ROUTE page is the M470R (the router module; the fader page is the M470F): M1 · M2 and SUB 1-8 as the M470A's tall
 wink keys, names silkscreened outside (odd left, even right, the highest pair on top), the shutter's halves parting
-left and right over a yellow lamp; then AUX 4 down to AUX 1 as the M520's, an ON key over a PRE / PST key left of its knob.
+left and right over a yellow lamp; M1 and M2 red. Then SENS (the input trim, ±20 dB), then
+the AUX sends two by two (AUX 4 · 3 over AUX 2 · 1), each as the M520's, an ON key over a PRE / PST key left of its knob.
+Both modules carry the insert enables FLT and COMP over the name: hard-wired over MXL, SENS → FILTER (CH 1-8 M404 …
+M404.8, ST 9 / 10 M464, M464.2) → COMPRESSOR (CH 1-8 M466 … M466.8, ST 9 / 10 M406B, M406B.2) → fader (faders.ts filtId / compId).
 Each M470F has a yellow name screen over its foot keys (dot keyboard, localStorage xtm.faders.names). With two racks showing (APK.audio, quadrants), ROUTE opens the FADER ROUTE rack (all ten on their ROUTE page, column
 for column) in the other rack: up top when the faders are at the bottom, and the other way round; FADER there puts that
 rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
