@@ -47,8 +47,10 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 
 1. **Everything is a ratio.** A module is a 3U panel, 1.6 wide × 5.25 tall, all one width; a wide module is a whole
    number of widths (`--rack-units`). Drawn at 175 × 574.2 px and zoomed together (`src/app/rack-ratio.ts`).
-2. **Ten to a rack.** A rack is ten modules wide; fill a short rack with copies or natural additions (COMPRESSOR:
-   five M466 + M467 pairs; FILTERS: two of each). Blank panels are blank modules with their own screws.
+2. **Ten to a rack.** A rack is ten modules wide; fill a short rack with copies or natural additions. Except
+   COMPRESSOR and FILTERS: two racks of eight each (user, 2026-12-06), four of the same pair a rack (COMPRESSOR
+   M466 + M467 ×4, twice; FILTERS M464 + M462 ×4, then M404 + M462A ×4), the second rack starting on
+   `data-rack-break="rack"` (InsertFace.rackBreak). Blank panels are blank modules with their own screws.
    Every rack is left anchored: the modules from its left edge, whole blank modules after them on the right, what
    is under a module's width plain panel at the right end; a full row gets no blank. Monitoring too (its old sticky east,
    `data-rack-align="east"`, is still in `rack-ratio.ts` but no rack wears it).

@@ -6,7 +6,7 @@
  * - monitoring: the M475As (Cue/HP, one per hardware output), the IFBs (COMS) and the Bluetooth modules (Monitor.WBSps.ca)
  * - data:       Scanalyzer Audio Eye
  * - pipeline:   DMF (INPUTS), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
- * - filters:    the FILTERS rack: M464, M404, M462, M462A, M462B on any router input (Filters.WBSps.ca)
+ * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)

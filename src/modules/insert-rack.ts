@@ -50,6 +50,8 @@ export interface InsertFace {
   groups: { title: string; ctls: Ctl[] }[];
   /** lamps lit from the meters: [meter key, legend, colour] */
   lamps?: [string, string, 'green' | 'amber' | 'red'][];
+  /** it starts a rack of its own (rack-ratio.ts data-rack-break="rack") */
+  rackBreak?: boolean;
   /** it has a KEY input (the M467): a second receiver, the flow that opens it (default: itself) */
   keyed?: boolean;
   /** the module's own panel (its repo's front panel), drawn instead of `groups` / `lamps` / `inKey` */
@@ -365,7 +367,7 @@ function faceHtml(f: InsertFace): string {
   const inKey = f.inKey
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
     : '';
-  return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="1">${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
+  return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}

@@ -133,7 +133,9 @@ function fit(stage: HTMLElement): void {
       if (p.el.getAttribute('data-rack-break') === 'page' && (used || rack % rows)) {
         rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
       }
-      if (used && used + p.u > lay.n) { rack++; used = 0; }
+      // data-rack-break="rack" starts a rack of its own (user, 2026-12-06: COMPRESSOR and FILTERS "2 racks of 4 …
+      // 8 modules each rack"); the rest of the row is blanks
+      if (used && (used + p.u > lay.n || p.el.getAttribute('data-rack-break') === 'rack')) { rack++; used = 0; }
       used += p.u;
       pageOf.set(p, Math.floor(rack / rows));
       rowOf.set(p, rack);
