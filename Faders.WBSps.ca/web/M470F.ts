@@ -51,15 +51,22 @@ function faderPage(c: FaderCh): string {
 }
 
 /** A wink key (the XTM-4's INPUT SELECTOR keys): shuttered dark, open green with its name when on */
-const wink = (attrs: string, lit: boolean, label: string, title: string) =>
-  `<button type="button" class="mf-wink${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}><b>${label}</b></button>`;
+/* As the M470A's (user, 2026-12-06: "look again at the M470A", "rectangle buttons", "M1 M2 are silk screen outside",
+   "S1 2 3 4 5 are yellow tall and they wink left to right"): tall keys, their names silkscreened beside them, odd on
+   the left, even on the right; the shutter's two halves part left and right, yellow under them */
+const wink = (attrs: string, lit: boolean, title: string) =>
+  `<button type="button" class="mf-wink${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}></button>`;
+const winkRow = (l: string, a: string, b: string, r: string) => `<span class="mf-silk">${l}</span>${a}${b}<span class="mf-silk">${r}</span>`;
 
 /* The ROUTE page, laid out as the M520's (user, 2026-12-06: "look at the M470A", "the WINK buttons are needed",
    "for the pre and the On button look at the M520 how the aux is done", "master is M1 and M2", "make 8 subs"):
    M1 · M2 and SUB 1-8 as butted wink keys, then AUX 4 down to AUX 1, each an ON key over a PRE / PST key left of
    its level knob. */
 function routePage(c: FaderCh): string {
-  const subs = Array.from({ length: SUBS }, (_, i) => !!c.subs[i]).map((on, i) => wink(`data-mf-key="sub${i + 1}"`, on, String(i + 1), `SUB ${i + 1}`)).join('');
+  const sub = Array.from({ length: SUBS }, (_, i) => !!c.subs[i]);
+  const sw = (i: number) => wink(`data-mf-key="sub${i + 1}"`, sub[i], `SUB ${i + 1}`);
+  // the highest pair on top, as the M470A's 3 · 4 over 1 · 2
+  const subs = Array.from({ length: SUBS / 2 }, (_, p) => SUBS / 2 - 1 - p).map((p) => winkRow(String(2 * p + 1), sw(2 * p), sw(2 * p + 1), String(2 * p + 2))).join('');
   const aux = c.aux.map((a, i) => `<div class="mf-aux">
       ${key(`data-mf-key="aon${i + 1}"`, a.on !== false, 'green', 'ON', `AUX ${i + 1} ON`)}
       ${key(`data-mf-key="pre${i + 1}"`, a.pre, 'amber', a.pre ? 'PRE' : 'PST', `AUX ${i + 1}: PRE (lit) before the fader, PST after it`)}
@@ -68,9 +75,8 @@ function routePage(c: FaderCh): string {
       <span class="mf-lbl">AUX ${i + 1}</span>
     </div>`).reverse().join('');
   return `<div class="mf-page mf-route-page">
-    <div class="mf-winks">${wink('data-mf-key="m1"', c.m1, 'M1', 'MASTER 1 (left)')}${wink('data-mf-key="m2"', c.m2, 'M2', 'MASTER 2 (right)')}</div>
-    <span class="mf-lbl">SUB</span>
-    <div class="mf-winks">${subs}</div>
+    <div class="mf-winks">${winkRow('M1', wink('data-mf-key="m1"', c.m1, 'MASTER 1 (left)'), wink('data-mf-key="m2"', c.m2, 'MASTER 2 (right)'), 'M2')}</div>
+    <div class="mf-winks mf-subs">${subs}</div>
     <div class="mf-auxes">${aux}</div>
   </div>`;
 }
@@ -79,8 +85,9 @@ function routePage(c: FaderCh): string {
 export function m470fHtml(n: number, route: boolean): string {
   const c = faders.ch(n);
   const name = `${c.stereo ? 'ST' : 'CH'} ${n}`;
-  return `<section class="wbs-mod mf-mod${route ? ' mf-route' : ''}${faders.online ? '' : ' ir-idle'}" data-mf-mod="${n}" aria-label="${esc(`M470F fader ${name}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M470F</span></div>
+  return `<section class="wbs-mod mf-mod${route ? ' mf-route' : ''}${faders.online ? '' : ' ir-idle'}" data-mf-mod="${n}" aria-label="${esc(`${route ? 'M470R router' : 'M470F fader'} ${name}`)}">
+    <!-- M470F the fader, M470R its routing page (user, 2026-12-06: "M470F … f Fader", "then the M470R") -->
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${route ? 'M470R' : 'M470F'}</span></div>
     ${route ? routePage(c) : faderPage(c)}
     <!-- the channel's name on yellow dot matrix, the user's to give (user, 2026-12-06: "yellow channel name here") -->
     <span class="mf-name" data-mf-name="${n}" role="button" tabindex="0" title="Name ${name}"></span>
@@ -91,6 +98,6 @@ export function m470fHtml(n: number, route: boolean): string {
       <!-- CH ON at the bottom right, on both pages (user, 2026-12-06: "the CH on should be on the bottom right") -->
       <button type="button" class="wr-chon${c.on ? ' lit' : ''}" data-mf-key="on" aria-pressed="${c.on}" title="CH ON"${faders.online ? '' : ' disabled'}><span>CH ON</span></button>
     </div>
-    <div class="wbs-mod-does">FADER</div>
+    <div class="wbs-mod-does">${route ? 'ROUTER' : 'FADER'}</div>
   </section>`;
 }
