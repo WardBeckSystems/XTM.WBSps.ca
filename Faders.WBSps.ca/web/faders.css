@@ -1,0 +1,31 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* FADERS rack (Faders.WBSps.ca): M470F fader modules, two pages each (M470F.ts). The fader, its cap, the Elma knobs and
+   CH ON are the AMS-81's (WebRouter/src/web-router.css); laid out here at the module's drawn size. */
+.mf-mod { align-items: stretch; }
+.mf-page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mf-lbl { font: 800 0.6rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-legend, #ea580c); text-align: center; }
+.mf-pick { width: 100%; }
+.mf-pan { width: 48px; height: 48px; }
+.mf-fm { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; justify-content: center; gap: 6px; }
+.mf-pg.wr-pg { height: auto; flex: none; width: 64px; }
+.mf-bars { display: flex; gap: 3px; padding: 24px 0; }
+.mf-bar { --lvl: 0; position: relative; display: block; width: 7px; background: #08090b; border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px #000; }
+.mf-bar > i { position: absolute; left: 1px; right: 1px; bottom: 1px; height: calc((100% - 2px) * var(--lvl)); background: linear-gradient(0deg, #12a84e 0%, #12a84e 70%, #d99b00 85%, #d41e08 100%); background-size: 100% calc(100% / max(var(--lvl), 0.001)); background-position: bottom; border-radius: 1px; }
+.mf-mod .wr-chon { flex: none; }
+.mf-turn { flex: none; align-self: center; margin-top: 6px; padding: 3px 10px; border: 1px solid #000; border-radius: 3px; background: linear-gradient(180deg, #3a3f44, #24282c); color: #e6eaee; font: 800 0.55rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; cursor: pointer; box-shadow: 0 2px 0 #0c0e10; }
+.mf-turn:active { transform: translateY(1px); box-shadow: 0 1px 0 #0c0e10; }
+.mf-route .mf-turn { background: linear-gradient(180deg, #f4902c, #c86f18); color: #1e1e1e; }
+/* the ROUTE page: M1 · M2, SUB 1 … 6 in pairs of keys, the four AUX sends */
+.mf-keys { display: grid; gap: 6px; justify-content: center; }
+.mf-keys2 { grid-template-columns: repeat(2, 34px); }
+.mf-keys3 { grid-template-columns: repeat(2, 34px); }
+.mf-key { width: 34px; height: 24px; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.mf-key b { font: 800 0.55rem/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #c9cdd1; }
+.mf-key.lit b { color: #1e1e1e; }
+.mf-key:disabled { cursor: default; }
+.mf-auxes { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; width: 100%; }
+.mf-aux { display: grid; grid-template-columns: 34px 44px; grid-template-rows: auto auto; column-gap: 10px; align-items: center; justify-content: center; }
+.mf-aux .mf-key { grid-row: 1; }
+.mf-aux .mf-auxknob { grid-row: 1 / span 2; grid-column: 2; width: 44px; height: 44px; }
+.mf-aux .mf-auxknob .wr-elma { width: 44px; height: 44px; }
+.mf-aux .mf-lbl { grid-row: 2; grid-column: 1; }

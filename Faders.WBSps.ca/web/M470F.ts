@@ -1,0 +1,81 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/**
+ * M470F fader module (user, 2026-12-06: "a rack of faders from the AMS81 … those should be called M470F for fader",
+ * "each should have two pages", "input routing this should be the auxes from the M470A and the sub masters of the
+ * M470C and the stereo faders"). The M470 input modules of 1977|10 carried no fader of their own: the P&G fader sat in
+ * the console's fader panel. Here a module each, two pages:
+ *
+ *   FADER   the red input selector (the source, any MXL flow), PAN, the AMS-81's P&G fader with the channel's meter
+ *           bar beside it, CH ON
+ *   ROUTE   the M470C's assigns: MASTER 1 · 2 and SUB 1 … 6 (the pan between the pairs), and the M470A's four AUX
+ *           sends, each a PRE key (lit: before the fader) and its level
+ *
+ * The key at the foot turns the page. 9 and 10 are stereo (ST): a pair, the pan their balance.
+ */
+
+import { PG_PLATE, ELMA_KNOB } from '../../WebRouter/src/ams81';
+import { racks } from '../../src/audio/engine/racks';
+import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh } from './faders';
+
+export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+export const pgPos = (v: number) => (Math.max(FADER_OFF, Math.min(FADER_MAX, v)) - FADER_OFF) / (FADER_MAX - FADER_OFF);
+/** an AUX level → the knob's turn, −135° … +135° */
+export const auxRot = (v: number) => ((Math.max(AUX_OFF, Math.min(AUX_MAX, v)) - AUX_OFF) / (AUX_MAX - AUX_OFF)) * 270 - 135;
+const dB = (v: number, off: number) => (v <= off ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`);
+
+/** A red input selector: any MXL flow but the rack's own outputs. */
+function pick(c: FaderCh): string {
+  const opts = racks.flows.filter((f) => !OWN.includes(f.id))
+    .map((f) => `<option value="${esc(f.id)}"${f.id === c.flow ? ' selected' : ''} title="${esc(`${f.domain} · ${f.channels} ch`)}">${esc(f.label)} (${f.channels})</option>`).join('');
+  const lost = c.flow && !racks.flows.some((f) => f.id === c.flow) ? `<option value="${esc(c.flow)}" selected>${esc(c.label || c.flow)}</option>` : '';
+  const name = `${c.stereo ? 'ST' : 'CH'} ${c.ch}`;
+  return `<select class="ir-rx-pick mf-pick" data-mf-ch="${c.ch}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`${name} source`)}"${faders.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${faders.online ? `${name} —` : 'no TAP'}</option>${lost}${opts}</select>`;
+}
+
+const key = (attrs: string, lit: boolean, colour: string, label: string, title: string) =>
+  `<button type="button" class="mf-key ir-led ir-led-sq ir-led-${colour}${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}><b>${label}</b></button>`;
+
+function faderPage(c: FaderCh): string {
+  const bars = (c.stereo ? [0, 1] : [0]).map((i) => `<i class="mf-bar" data-mf-bar="${i}"><i></i></i>`).join('');
+  return `<div class="mf-page mf-fader-page">
+    ${pick(c)}
+    <div class="wr-pan mf-pan" style="--rot:${c.pan * 135}deg">${ELMA_KNOB}
+      <input type="range" class="wr-mix-pan" data-mf="pan" min="-1" max="1" step="0.05" value="${c.pan}" aria-label="${esc(`${c.ch} ${c.stereo ? 'balance' : 'pan'}`)}" title="${c.stereo ? 'BALANCE' : 'PAN'} (double-click: centre)"${faders.online ? '' : ' disabled'}></div>
+    <span class="mf-lbl">${c.stereo ? 'BAL' : 'PAN'}</span>
+    <div class="mf-fm">
+      <div class="wr-pg mf-pg" style="--pos:${pgPos(c.level_db)}">${PG_PLATE}<span class="wr-pg-cap" aria-hidden="true"></span>
+        <input type="range" class="wr-mix-fader" data-mf="lvl" min="${FADER_OFF}" max="${FADER_MAX}" step="0.5" value="${c.level_db}" aria-label="${esc(`${c.ch} level`)}" title="${esc(`Level ${dB(c.level_db, FADER_OFF)} (bottom = off; double-click: 0 dB)`)}"${faders.online ? '' : ' disabled'}></div>
+      <div class="mf-bars">${bars}</div>
+    </div>
+    <button type="button" class="wr-chon${c.on ? ' lit' : ''}" data-mf-key="on" aria-pressed="${c.on}" title="CH ON"${faders.online ? '' : ' disabled'}><span>CH ON</span></button>
+  </div>`;
+}
+
+function routePage(c: FaderCh): string {
+  const subs = c.subs.map((on, i) => key(`data-mf-key="sub${i + 1}"`, on, 'amber', String(i + 1), `SUB ${i + 1}`)).join('');
+  const aux = c.aux.map((a, i) => `<div class="mf-aux">
+      ${key(`data-mf-key="pre${i + 1}"`, a.pre, 'green', 'PRE', `AUX ${i + 1}: lit before the fader, dark after it`)}
+      <div class="wr-pan mf-auxknob" style="--rot:${auxRot(a.level_db)}deg">${ELMA_KNOB}
+        <input type="range" class="wr-mix-pan" data-mf="aux${i + 1}" min="${AUX_OFF}" max="${AUX_MAX}" step="0.5" value="${a.level_db}" aria-label="${esc(`AUX ${i + 1} send`)}" title="${esc(`AUX ${i + 1} ${dB(a.level_db, AUX_OFF)}`)}"${faders.online ? '' : ' disabled'}></div>
+      <span class="mf-lbl">AUX ${i + 1}</span>
+    </div>`).join('');
+  return `<div class="mf-page mf-route-page">
+    <span class="mf-lbl">MASTER</span>
+    <div class="mf-keys mf-keys2">${key('data-mf-key="m1"', c.m1, 'amber', '1', 'MASTER 1 (left)')}${key('data-mf-key="m2"', c.m2, 'amber', '2', 'MASTER 2 (right)')}</div>
+    <span class="mf-lbl">SUB</span>
+    <div class="mf-keys mf-keys3">${subs}</div>
+    <div class="mf-auxes">${aux}</div>
+  </div>`;
+}
+
+/** One M470F; `route`: the ROUTE page showing. */
+export function m470fHtml(n: number, route: boolean): string {
+  const c = faders.ch(n);
+  const name = `${c.stereo ? 'ST' : 'CH'} ${n}`;
+  return `<section class="wbs-mod mf-mod${route ? ' mf-route' : ''}${faders.online ? '' : ' ir-idle'}" data-mf-mod="${n}" aria-label="${esc(`M470F fader ${name}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M470F</span></div>
+    ${route ? routePage(c) : faderPage(c)}
+    <button type="button" class="mf-turn" data-mf-key="page" title="${route ? 'FADER page' : 'ROUTE page: MASTER, SUB, AUX'}">${route ? 'FADER' : 'ROUTE'}</button>
+    <div class="wbs-mod-does">${name}</div>
+  </section>`;
+}

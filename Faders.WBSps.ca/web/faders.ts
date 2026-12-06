@@ -1,0 +1,86 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/**
+ * The FADERS rack's client: the TAP does the mixing (apps/faders, /api/faders). Ten M470F fader modules, 1-8 mono,
+ * 9-10 stereo; each a fader, pan and CH ON onto MASTER 1 / 2, the six SUB buses (paired 1/2, 3/4, 5/6, the pan between)
+ * and the four AUX sends (pre or post the fader). The TAP transmits MASTER, SUB 1-6 and AUX 1-4 as three flows.
+ *
+ * Polled ten times a second while the rack shows; a change is shown at once and sent, the next poll has the TAP's word.
+ */
+
+import { ShownTimer } from '../../src/modules/visible-loop';
+
+const DAEMON = 'http://localhost:8467';
+
+export interface Aux { level_db: number; pre: boolean }
+export interface FaderCh {
+  ch: number; stereo: boolean; flow: string; label: string; level_db: number; pan: number; on: boolean;
+  m1: boolean; m2: boolean; subs: boolean[]; aux: Aux[]; dbfs: number[];
+}
+export interface Bus { flow: string; dbfs: number[] }
+export interface Faders { channels: FaderCh[]; buses: { master: Bus; sub: Bus; aux: Bus }; error: string }
+
+export const CHANNELS = 10;
+export const FADER_OFF = -16, FADER_MAX = 15, AUX_OFF = -60, AUX_MAX = 10;
+/** the rack's own outputs: a channel may not take them */
+export const OWN = ['wbs-faders-master', 'wbs-faders-sub', 'wbs-faders-aux'];
+
+const freshCh = (ch: number): FaderCh => ({
+  ch, stereo: ch > 8, flow: '', label: '', level_db: 0, pan: 0, on: true, m1: true, m2: true,
+  subs: [false, false, false, false, false, false], aux: [0, 1, 2, 3].map(() => ({ level_db: AUX_OFF, pre: false })), dbfs: [],
+});
+const freshBus = (flow: string): Bus => ({ flow, dbfs: [] });
+
+class FadersClient {
+  s: Faders = { channels: [], buses: { master: freshBus(OWN[0]), sub: freshBus(OWN[1]), aux: freshBus(OWN[2]) }, error: '' };
+  online = false;
+  stamp = 0;
+  private listeners = new Set<() => void>();
+  private shape = '';
+  private timer = new ShownTimer(100, () => void this.poll());
+  private busy = false;
+
+  onChange(cb: () => void): void { this.listeners.add(cb); }
+  private emit(): void { this.listeners.forEach((cb) => cb()); }
+  watch(el: Element): void { this.timer.watch(el); }
+
+  ch(n: number): FaderCh {
+    return this.s.channels.find((c) => c.ch === n) ?? freshCh(n);
+  }
+
+  private async poll(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      const d = await (await fetch(`${DAEMON}/api/faders`, { cache: 'no-store' })).json();
+      this.s = { channels: d.channels ?? [], buses: d.buses ?? this.s.buses, error: d.error ?? '' };
+      this.online = true;
+      this.stamp++;
+    } catch {
+      if (this.online) { this.online = false; this.stamp++; this.shape = ''; this.emit(); }
+      else if (!this.shape) { this.shape = 'off'; this.emit(); }
+      return;
+    } finally {
+      this.busy = false;
+    }
+    // drawn again when anything but the meters (and the hand's own fader) changed
+    const shape = JSON.stringify([this.s.channels.map((c) => [c.flow, c.label, c.on, c.m1, c.m2, c.subs, c.aux.map((a) => a.pre)]), this.s.error]);
+    if (shape !== this.shape) { this.shape = shape; this.emit(); }
+  }
+
+  /** Send a change ({ch, …} or {ch, aux, …}); shown at once. */
+  set(body: Record<string, unknown>): void {
+    if (!this.online) return;
+    const c = this.s.channels.find((x) => x.ch === body.ch);
+    if (c) {
+      if (typeof body.aux === 'number') {
+        const { ch: _c, aux: _a, ...rest } = body;
+        Object.assign(c.aux[(body.aux as number) - 1], rest);
+      } else Object.assign(c, body);
+    }
+    this.stamp++;
+    void fetch(`${DAEMON}/api/faders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .catch(() => {});
+  }
+}
+
+export const faders = new FadersClient();

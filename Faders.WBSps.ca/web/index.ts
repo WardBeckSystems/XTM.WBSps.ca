@@ -1,0 +1,97 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/**
+ * The FADERS rack in MIX: ten M470F fader modules (M470F.ts), 1-8 mono, 9-10 stereo, each with two pages, FADER and
+ * ROUTE. faders.ts is the TAP client (apps/faders → /api/faders). Without the TAP: dim.
+ */
+
+import { racks } from '../../src/audio/engine/racks';
+import { shownFrames } from '../../src/modules/visible-loop';
+import { faders, CHANNELS } from './faders';
+import { m470fHtml, pgPos, auxRot } from './M470F';
+
+export class FadersView {
+  private route = new Set<number>();
+  private held = false;      // a fader or knob in the hand: not drawn over
+  private stamp = -1;
+  private last = new Map<string, number>(); // the last send a control, ~15 a second
+  constructor(private el: HTMLElement) {}
+
+  build(): this {
+    faders.onChange(() => this.render());
+    faders.watch(this.el);
+    racks.onChange(() => this.render());
+    racks.watch(this.el);
+    this.render();
+    this.el.addEventListener('change', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-mf-ch]');
+      if (t) faders.set({ ch: +t.dataset.mfCh!, flow: t.value });
+      const r = (e.target as HTMLElement).closest<HTMLInputElement>('input[data-mf]');
+      if (r) this.send(r, true);
+    });
+    this.el.addEventListener('input', (e) => {
+      const r = (e.target as HTMLElement).closest<HTMLInputElement>('input[data-mf]');
+      if (r) this.send(r, false);
+    });
+    this.el.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('input[data-mf]')) this.held = true; });
+    window.addEventListener('pointerup', () => { if (this.held) { this.held = false; this.render(); } });
+    this.el.addEventListener('dblclick', (e) => {
+      const r = (e.target as HTMLElement).closest<HTMLInputElement>('input[data-mf]');
+      if (!r) return;
+      r.value = r.dataset.mf!.startsWith('aux') ? '-60' : '0';
+      this.send(r, true);
+    });
+    this.el.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mf-key]');
+      const mod = b?.closest<HTMLElement>('[data-mf-mod]');
+      if (!b || !mod) return;
+      const n = +mod.dataset.mfMod!, k = b.dataset.mfKey!, c = faders.ch(n);
+      if (k === 'page') { if (!this.route.delete(n)) this.route.add(n); this.render(); return; }
+      if (!faders.online) return;
+      const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k);
+      if (k === 'on' || k === 'm1' || k === 'm2') faders.set({ ch: n, [k]: !c[k] });
+      else if (sub) { const subs = c.subs.slice(); subs[+sub[1] - 1] = !subs[+sub[1] - 1]; faders.set({ ch: n, subs }); }
+      else if (pre) faders.set({ ch: n, aux: +pre[1], pre: !c.aux[+pre[1] - 1].pre });
+      this.render();
+    });
+    shownFrames(this.el, () => this.paint());
+    return this;
+  }
+
+  /** A fader, pan or AUX knob moved: drawn at once, sent ~15 a second (and on letting go). */
+  private send(r: HTMLInputElement, now: boolean): void {
+    const n = +r.closest<HTMLElement>('[data-mf-mod]')!.dataset.mfMod!, k = r.dataset.mf!, v = +r.value;
+    if (k === 'lvl') r.closest<HTMLElement>('.wr-pg')?.style.setProperty('--pos', String(pgPos(v)));
+    else if (k === 'pan') r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${v * 135}deg`);
+    else r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${auxRot(v)}deg`);
+    const id = `${n}:${k}`, t = performance.now();
+    if (!now && t - (this.last.get(id) ?? 0) < 66) return;
+    this.last.set(id, t);
+    const aux = /^aux(\d)$/.exec(k);
+    if (k === 'lvl') faders.set({ ch: n, level_db: v });
+    else if (k === 'pan') faders.set({ ch: n, pan: v });
+    else if (aux) faders.set({ ch: n, aux: +aux[1], level_db: v });
+  }
+
+  private render(): void {
+    if (this.held) return;
+    const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.route.has(i + 1))).join('');
+    this.el.innerHTML = `<div class="wbs-bay mf-bay">${mods}</div>`;
+    this.stamp = -1;
+  }
+
+  /** Each frame the rack shows and the TAP spoke: the meter bars (0 at the top = 0 dBFS, the foot −60). */
+  private paint(): void {
+    if (faders.stamp === this.stamp) return;
+    this.stamp = faders.stamp;
+    for (const c of faders.s.channels) {
+      const m = this.el.querySelector(`[data-mf-mod="${c.ch}"]`);
+      if (!m) continue;
+      m.querySelectorAll<HTMLElement>('[data-mf-bar]').forEach((b) => {
+        const d = c.dbfs[+b.dataset.mfBar!] ?? c.dbfs[0] ?? -120;
+        const f = faders.online ? Math.max(0, Math.min(1, (d + 60) / 60)) : 0;
+        b.style.setProperty('--lvl', f.toFixed(3));
+        b.classList.toggle('hot', d > -6);
+      });
+    }
+  }
+}

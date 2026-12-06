@@ -97,6 +97,13 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    key opens `/tcr`: what it reads alone, one dot-matrix screen as wide as the window (SVG, scales to a wall),
    green while it reads, red when the timecode is lost.
 
+### FADERS (MIX)
+
+Ten M470F fader modules (Faders.WBSps.ca; TAP apps/faders, /api/faders), 1-8 mono, 9-10 stereo (2026-12-06). Each has two
+pages, turned by the key at its foot: FADER (the red input selector, PAN / BAL, the AMS-81's P&G fader with the channel's
+meter bars, CH ON) and ROUTE (the M470C's MASTER 1 · 2 and SUB 1-6 assigns, the pan between each pair; the M470A's four
+AUX sends, PRE lit = before the fader). The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
+
 ## 4. Themes
 
 1. **Six themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
