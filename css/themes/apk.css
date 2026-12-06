@@ -501,17 +501,6 @@ body.theme-apk {
   --apk-orange-tint: rgba(244, 144, 44, 0.18);
   --apk-on-orange: #1e1e1e;
 }
-/* two racks, one over the other: no XTM meters, no POD-22, no loudness (src/app/lower-unit-switcher.ts sets the
-   racks quad-a / quad-b, as in quadrants) */
-body.theme-apk :is(#visualizerStage, #pod22Wrap, #dbfsStage, .quad-sash) { display: none !important; }
-body.theme-apk .meter-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "a" "b";
-}
-body.theme-apk .meter-stack > .quad-a { grid-area: a; min-height: 0; }
-body.theme-apk .meter-stack > .quad-b { grid-area: b; min-height: 0; border-top: 2px solid var(--apk-orange); }
 /* the footer in orange: the lit keys, the open view, the logo */
 body.theme-apk .footer-view-led.lit-green { background: var(--apk-orange); box-shadow: 0 0 6px var(--apk-orange); }
 body.theme-apk .footer-view-btn.active-b .footer-view-led { background: var(--apk-orange-hover); box-shadow: 0 0 6px var(--apk-orange-hover); }
@@ -519,3 +508,16 @@ body.theme-apk :is(.fv-group.on .fv-group-btn, .drawer-gear-label) { color: var(
 body.theme-apk .btn-settings-cog { color: var(--apk-orange); }
 body.theme-apk .apk-btn[aria-pressed="true"] .apk-text { color: var(--apk-orange); }
 body.theme-apk .drawer-toggle { border-top-color: var(--apk-orange); }
+/* the orange racks (user, 2026-12-06: "add another orange one"): the modules' plates, rails and legends in APK orange */
+body.theme-apk {
+  --wbs-rail-hi: #ffa552;
+  --wbs-rail-mid: #f4902c;
+  --wbs-rail-lo: #b8661c;
+  --wbs-rail-line: #1e1e1e;
+  --wbs-bay-bg: #1e1e1e;
+  --wbs-plate: linear-gradient(90deg, #f9a54e 0%, #f4902c 6%, #ea841f 94%, #d4721a 100%);
+  --wbs-plate-v: linear-gradient(90deg, #f9a54e 0%, #f4902c 20%, #ea841f 80%, #d4721a 100%);
+  --wbs-ink: #1e1e1e;
+  --wbs-legend: #1e1e1e;
+  --wbs-edge: transparent;
+}

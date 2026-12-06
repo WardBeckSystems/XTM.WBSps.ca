@@ -153,8 +153,8 @@ const tinyFits = () => !POPOUT && !landFits() && window.innerHeight < TINY_H;
 const SMALL_H = 600, SMALL_TOUCH = 1100;
 const smallFits = () => !POPOUT && !tinyFits() && (window.innerHeight < SMALL_H
   || (coarse() && Math.min(window.innerWidth, window.innerHeight) < SMALL_TOUCH));
-/** APK.audio's theme: two racks, nothing else */
-const apkTheme = () => !POPOUT && document.body.classList.contains('theme-apk');
+/** APK.audio's layout (index.html, html.xtm-apk-layout): two racks, nothing else, in any theme */
+const apkTheme = () => !POPOUT && document.documentElement.classList.contains('xtm-apk-layout');
 /** two racks showing (quadrants, or APK.audio): Shift + click puts a view in the second */
 const twoRacks = () => document.documentElement.classList.contains('xtm-quad') || document.documentElement.classList.contains('xtm-apk');
 const QUAD_MIN_W = 2400;
@@ -459,8 +459,83 @@ export function initLowerUnitSwitcher(): void {
       } catch {}
     }
 
+    if (apk) paintSides();
     // Inform layout and canvas elements
     window.dispatchEvent(new Event('resize'));
+  };
+
+  /** the second rack (quadrants' right, APK.audio's bottom) gets a view */
+  const putB = (v: LowerUnitMode, p: number) => {
+    rackB = v; pageB = p;
+    if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }
+    try { localStorage.setItem(QUAD_B_KEY, v); } catch {}
+    setMode(currentMode === v ? rackA : currentMode, currentMode === v ? pageA : currentPage);
+  };
+
+  /**
+   * APK.audio: a panel at the right end of each rack row says what view is on that row, and carries the footer's
+   * groups, their lists dropping out to the left (user, 2026-12-06: "this panel should become what view is on the
+   * rack row" … "this right space … should turn into the drop left menus from the right side here on this panel").
+   * A view picked there goes on that row.
+   */
+  const sides = (['a', 'b'] as const).map((row) => {
+    const el = document.createElement('div');
+    el.className = `apk-side apk-side-${row}`;
+    el.dataset.row = row;
+    el.innerHTML = `<div class="apk-side-now"></div>` + GROUPS.map(([name]) =>
+      `<div class="apk-side-group" data-group="${name}"><button type="button" class="apk-side-key"><span class="footer-view-led"></span><span>${name}</span></button><div class="apk-side-list" role="menu"></div></div>`).join('');
+    document.querySelector('.meter-stack')?.appendChild(el);
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const t = e.target as Element;
+      const item = t.closest<HTMLElement>('.apk-side-list [data-view]');
+      if (item) {
+        el.querySelectorAll('.apk-side-group.open').forEach((g) => g.classList.remove('open'));
+        const v = item.dataset.view as LowerUnitMode, p = +(item.dataset.page || 0);
+        if (row === 'a') setMode(v, p); else putB(v, p);
+        return;
+      }
+      const g = t.closest<HTMLElement>('.apk-side-group');
+      if (!g) return;
+      const open = !g.classList.contains('open');
+      document.querySelectorAll('.apk-side-group.open').forEach((x) => x.classList.remove('open'));
+      if (!open) return;
+      // the group's views and their tabs, as the footer has them now
+      const list = g.querySelector('.apk-side-list')!;
+      list.innerHTML = '';
+      const keys = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [];
+      const [mv, mp] = row === 'a' ? [rackA, pageA] : [rackB, pageB];
+      for (const k of keys) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'apk-side-item';
+        b.dataset.view = k.dataset.view!;
+        if (k.dataset.page) b.dataset.page = k.dataset.page;
+        const on = k.dataset.view === mv && pageOf(k) === mp;
+        b.classList.toggle('on', on);
+        b.innerHTML = `<span class="footer-view-led${on ? ' lit-green' : ''}"></span><span>${k.querySelector('.footer-view-name')?.textContent ?? k.dataset.view}</span>`;
+        list.appendChild(b);
+      }
+      g.classList.add('open');
+    });
+    return el;
+  });
+  document.addEventListener('click', () => document.querySelectorAll('.apk-side-group.open').forEach((x) => x.classList.remove('open')));
+  /** each panel names its row's view and lights its group */
+  const paintSides = () => {
+    if (!menu) return;
+    sides.forEach((el) => {
+      const [v, p] = el.dataset.row === 'a' ? [rackA, pageA] : [rackB, pageB];
+      const key = menu.querySelector<HTMLElement>(`[data-view="${v}"]${p ? `[data-page="${p}"]` : ':not([data-page])'}`);
+      const grp = key?.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
+      const name = (key?.querySelector('.footer-view-name')?.textContent ?? v).toUpperCase();
+      el.querySelector('.apk-side-now')!.textContent = name;
+      el.querySelectorAll<HTMLElement>('.apk-side-group').forEach((g) => {
+        const on = g.dataset.group === grp;
+        g.classList.toggle('on', on);
+        g.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
+      });
+    });
   };
 
   menu?.addEventListener('click', (e) => {
@@ -473,13 +548,7 @@ export function initLowerUnitSwitcher(): void {
     if (e.ctrlKey || e.metaKey) { popOut(btn.dataset.view as LowerUnitMode, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
     // quadrants: Shift + click puts the view in the right-hand rack
     const v = btn.dataset.view as LowerUnitMode;
-    if (e.shiftKey && twoRacks() && v !== 'loudness') {
-      rackB = v; pageB = pageOf(btn);
-      if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }
-      try { localStorage.setItem(QUAD_B_KEY, v); } catch {}
-      setMode(currentMode === v ? rackA : currentMode, currentMode === v ? pageA : currentPage);
-      return;
-    }
+    if (e.shiftKey && twoRacks() && v !== 'loudness') { putB(v, pageOf(btn)); return; }
     setMode(v, pageOf(btn));
   });
 

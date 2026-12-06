@@ -964,7 +964,7 @@
     if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark && !isMxl ? "true" : "false");
     if (btnMxl) btnMxl.setAttribute("aria-pressed", isMxl ? "true" : "false");
     var btnApk = document.getElementById("btnApk");
-    if (btnApk) btnApk.setAttribute("aria-pressed", isApk ? "true" : "false");
+    if (btnApk) btnApk.setAttribute("aria-pressed", document.documentElement.classList.contains("xtm-apk-layout") ? "true" : "false");
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
@@ -1010,11 +1010,34 @@
   }
   try { applyBackdrop(localStorage.getItem("xtm.backdrop")); } catch (e) {}
 
+  // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
+  // the racks through these themes
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light"];
+  function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
+  function setApkLayout(on) {
+    document.documentElement.classList.toggle("xtm-apk-layout", on);
+    try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (e) {}
+    var b = document.getElementById("btnApk");
+    if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
   function switchOrCycleTab(targetMode, ev) {
     if (ev && (ev.ctrlKey || ev.metaKey)) { cycleBackdrop(); return; }
     // A plain click is the whole house look again: the background follows the skin
     applyBackdrop(null);
     try { localStorage.removeItem("xtm.backdrop"); } catch (e) {}
+    // APK.audio: its first push is the two-rack layout in orange; each push after rotates the racks' theme, orange
+    // among them (user, 2026-12-06: "pressing the APK audio should rotate the rack themes and add another orange one")
+    if (targetMode === "apk") {
+      var cur = "apk";
+      try { cur = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
+      var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(cur) + 1) % APK_RACKS.length] : "apk";
+      setApkLayout(true);
+      setMode(next);
+      if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+      return;
+    }
+    setApkLayout(false);
     // every logo push is a full reset to that theme as it starts (user, 2026-12-06: "each logo push shall yield a
     // full reset … starting theme"): no cycling of meter styles from the logos any more
     setMode(targetMode);
@@ -1234,6 +1257,8 @@
   var linkSkin = SKINS.indexOf(urlMode) >= 0 ? urlMode : (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk)\b/) || [])[1];
   var savedSkin = null;
   try { savedSkin = localStorage.getItem("xtm.mode"); } catch (e) {}
+  // APK.audio's layout as this browser left it, or a link in its orange
+  try { document.documentElement.classList.toggle("xtm-apk-layout", linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
   // wbsps.ca is the house's own address: it opens in the viewer's last skin (the brand domains keep theirs)
   var onWbsPs = /(^|\.)wbsps\.ca$/i.test(host);
   if (linkSkin) {
