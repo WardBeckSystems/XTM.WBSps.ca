@@ -46,3 +46,9 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .ltc-mod .ltc-big { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px 8px 4px; }
 .ltc-mod .ltc-big .ltc-div { display: block; width: 100%; max-width: 100%; aspect-ratio: 2 / 1.55; }
 .ltc-mod .ltc-gen { max-height: 120px; }
+/* a timecode split HH:MM:SS: · FF, one line (ltc.ts tcSplitHtml) */
+.ltc-split { display: flex; width: 100%; }
+.ltc-split > .ltc-split-hms { flex: 9 1 0; min-width: 0; }
+.ltc-split > .ltc-split-ff { flex: 2 1 0; min-width: 0; }
+.ltc-split > .ltc-split-hms { padding-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.ltc-split > .ltc-split-ff { padding-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }

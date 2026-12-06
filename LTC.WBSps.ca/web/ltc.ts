@@ -13,6 +13,7 @@ import { ShownTimer } from '../../src/modules/visible-loop';
 const DAEMON = 'http://localhost:8467';
 
 /** 'tai': TC100 on TAI only (the MXL module's generator) */
+import { setDotName } from '../../src/views/xtm/lib/dot-name';
 export type Ref = 'utc' | 'computer' | 'offset' | 'tai';
 export interface LtcGen { ref: Ref; flow_id: string; label: string; tc: string; shift_s: number; locked: boolean; active: boolean }
 export interface LtcRate { key: string; model: string; fps: number; name: string; drop: boolean; offset_s: number; gens: LtcGen[] }
@@ -154,3 +155,14 @@ class Ltc {
 }
 
 export const ltc = new Ltc();
+
+/** A timecode on one line as two screens side by side, HH:MM:SS: and FF, so a frame redraws only its last two digits
+ *  (user, 2026-12-06: "just redraw the last two digits"); `tcSplitHtml` the markup, `paintTcSplit` the text */
+export const tcSplitHtml = (attr: string) =>
+  `<span class="ltc-split" ${attr}><span class="dm-name ltc-split-hms" style="--dm-cols:9"></span><span class="dm-name ltc-split-ff" style="--dm-cols:2"></span></span>`;
+export function paintTcSplit(el: Element | null, text: string, ink: import('../../src/views/xtm/lib/dot-name').DotColour): void {
+  if (!el) return;
+  const cut = Math.max(0, text.length - 2);
+  setDotName(el.querySelector('.ltc-split-hms'), text.slice(0, cut), 9, ink);
+  setDotName(el.querySelector('.ltc-split-ff'), text.slice(cut), 2, ink);
+}

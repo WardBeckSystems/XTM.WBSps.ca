@@ -18,7 +18,7 @@
 
 import { racks } from '../../src/audio/engine/racks';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
-import { ltc, tcText } from './ltc';
+import { ltc, tcText, tcSplitHtml, paintTcSplit } from './ltc';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -55,7 +55,7 @@ export function tcrHtml(): string {
   return `<section class="wbs-mod ltc-mod tcr-mod" aria-label="TC-R Timecode Reader" title="TC-R: reads SMPTE LTC from any flow and shows the bits of each word">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>TC-R</span></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RECEIVER</div>${pick()}</div>
-    <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">TIMECODE</div><span class="dm-name ltc-tc" data-tcr="tc" style="--dm-cols:11"></span>
+    <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">TIMECODE</div>${tcSplitHtml('data-tcr="tc"')}
       <div class="tcr-lamps">${lamp('lock', 'LOCK', 'a word read in the last quarter second')}${lamp('drop', 'DF', 'drop frame (bit 10)')}${lamp('colour', 'CF', 'colour frame (bit 11)')}${lamp('parity', 'PAR', 'an even number of zeros: the phase correction bit right')}</div></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RATE</div><span class="dm-name" data-tcr="rate" style="--dm-cols:8"></span>
       <div class="ltc-legend">USER BITS</div><span class="dm-name" data-tcr="user" style="--dm-cols:8"></span></div>
@@ -73,7 +73,7 @@ export function tcrHtml(): string {
 export function paintTcr(root: Element): void {
   const r = ltc.state?.reader;
   const on = !!r?.locked;
-  setDotName(root.querySelector('[data-tcr="tc"]'), r?.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : '--:--:--:--', 11, on ? 'green' : 'red');
+  paintTcSplit(root.querySelector('[data-tcr="tc"]'), r?.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : '--:--:--:--', on ? 'green' : 'red');
   const old = ltc.online && !r;
   setDotName(root.querySelector('[data-tcr="rate"]'), old ? 'OLD TAP' : r?.rate ?? (r?.source ? 'NO LTC' : '-'), 8, old ? 'yellow' : 'green');
   setDotName(root.querySelector('[data-tcr="user"]'), r?.user ?? '--------', 8, 'green');
