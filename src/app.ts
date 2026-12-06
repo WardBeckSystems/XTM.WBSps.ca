@@ -54,6 +54,7 @@ import { MonitorView, bindSoftStart } from '../Monitor.WBSps.ca/web';
 import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
+import { LtcView } from '../LTC.WBSps.ca/web';
 import { ComsView } from '../COMS.WBSps.ca/web';
 import { DistributionView } from '../Distribution.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
@@ -201,6 +202,8 @@ export async function initApp(): Promise<void> {
   if (compressorStageEl) new CompressorView(compressorStageEl).build();
   const p160StageEl = document.getElementById('p160Stage');
   if (p160StageEl) new P160View(p160StageEl).build();
+  const ltcStageEl = document.getElementById('ltcStage');
+  if (ltcStageEl) new LtcView(ltcStageEl).build();
   const comsStageEl = document.getElementById('comsStage');
   if (comsStageEl) new ComsView(comsStageEl).build();
   const distributionStageEl = document.getElementById('distributionStage');

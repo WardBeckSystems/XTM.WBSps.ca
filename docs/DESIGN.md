@@ -83,9 +83,13 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    - A rack wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
      pans it under the hand (`src/app/rack-pan.ts`); keys, knobs, screens and screws keep their clicks.
 7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS (the router first, receivers, DMF) · TONES · MIX (the TURRET, 2026-12-06) · PROCESSORS ·
-   ANALYZERS (loudness, Scanalyzers, the Sprockets recorder, MXL) · SCIENCE (data, timing, logging) · OUTPUTS · INTERCOM. A new view joins a group. Visible names may differ
+   ANALYZERS (loudness, Scanalyzers, the Sprockets recorder, MXL) · SCIENCE (data, timing, logging, LTC) · OUTPUTS · INTERCOM. A new view joins a group. Visible names may differ
    from ids (INTERCOM = `coms`, TURRET = `p160`). Pressing a group's key again and again steps through its views and
    their tabs (the first press: the one last on in that group); its list stays open with that one lit.
+   **LTC** (SCIENCE, 2026-12-06): seven timecode modules TC24 TC25 TC29 TC30 TC59 TC60 TC100 (29.97 / 59.94 drop
+   frame), three generators each — UTC (the NTP-disciplined clock, frame 00 on the second, lamp lit while NTP is
+   synchronized), COMPUTER (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its own
+   mono 48 kHz transmitter from the TAP (apps/ltc, groups .161 … .181). Running timecode on green dot matrix.
 
 ## 4. Themes
 

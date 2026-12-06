@@ -137,6 +137,7 @@
       <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
       <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|MATRIX" style="display: none;"></div>
       <!-- DISTRIBUTION (Distribution.WBSps.ca): DAs, one stream in, eight outputs announced under new SDPs -->
@@ -208,6 +209,10 @@
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="TURRET: POD16 stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TURRET</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLtc" data-view="ltc" role="menuitemradio" aria-checked="false" title="LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LTC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight intercom lines, the party bus and the talk crosspoints">
             <span class="footer-view-led"></span>
