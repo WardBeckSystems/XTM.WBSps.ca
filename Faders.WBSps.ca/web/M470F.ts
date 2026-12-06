@@ -15,7 +15,7 @@
 
 import { PG_PLATE, ELMA_KNOB } from '../../WebRouter/src/ams81';
 import { racks } from '../../src/audio/engine/racks';
-import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh } from './faders';
+import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh, SUBS } from './faders';
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export const pgPos = (v: number) => (Math.max(FADER_OFF, Math.min(FADER_MAX, v)) - FADER_OFF) / (FADER_MAX - FADER_OFF);
@@ -50,19 +50,27 @@ function faderPage(c: FaderCh): string {
   </div>`;
 }
 
+/** A wink key (the XTM-4's INPUT SELECTOR keys): shuttered dark, open green with its name when on */
+const wink = (attrs: string, lit: boolean, label: string, title: string) =>
+  `<button type="button" class="mf-wink${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}><b>${label}</b></button>`;
+
+/* The ROUTE page, laid out as the M520's (user, 2026-12-06: "look at the M470A", "the WINK buttons are needed",
+   "for the pre and the On button look at the M520 how the aux is done", "master is M1 and M2", "make 8 subs"):
+   M1 · M2 and SUB 1-8 as butted wink keys, then AUX 4 down to AUX 1, each an ON key over a PRE / PST key left of
+   its level knob. */
 function routePage(c: FaderCh): string {
-  const subs = c.subs.map((on, i) => key(`data-mf-key="sub${i + 1}"`, on, 'amber', String(i + 1), `SUB ${i + 1}`)).join('');
+  const subs = Array.from({ length: SUBS }, (_, i) => !!c.subs[i]).map((on, i) => wink(`data-mf-key="sub${i + 1}"`, on, String(i + 1), `SUB ${i + 1}`)).join('');
   const aux = c.aux.map((a, i) => `<div class="mf-aux">
-      ${key(`data-mf-key="pre${i + 1}"`, a.pre, 'green', 'PRE', `AUX ${i + 1}: lit before the fader, dark after it`)}
+      ${key(`data-mf-key="aon${i + 1}"`, a.on !== false, 'green', 'ON', `AUX ${i + 1} ON`)}
+      ${key(`data-mf-key="pre${i + 1}"`, a.pre, 'amber', a.pre ? 'PRE' : 'PST', `AUX ${i + 1}: PRE (lit) before the fader, PST after it`)}
       <div class="wr-pan mf-auxknob" style="--rot:${auxRot(a.level_db)}deg">${ELMA_KNOB}
         <input type="range" class="wr-mix-pan" data-mf="aux${i + 1}" min="${AUX_OFF}" max="${AUX_MAX}" step="0.5" value="${a.level_db}" aria-label="${esc(`AUX ${i + 1} send`)}" title="${esc(`AUX ${i + 1} ${dB(a.level_db, AUX_OFF)}`)}"${faders.online ? '' : ' disabled'}></div>
       <span class="mf-lbl">AUX ${i + 1}</span>
-    </div>`).join('');
+    </div>`).reverse().join('');
   return `<div class="mf-page mf-route-page">
-    <span class="mf-lbl">MASTER</span>
-    <div class="mf-keys mf-keys2">${key('data-mf-key="m1"', c.m1, 'amber', '1', 'MASTER 1 (left)')}${key('data-mf-key="m2"', c.m2, 'amber', '2', 'MASTER 2 (right)')}</div>
+    <div class="mf-winks">${wink('data-mf-key="m1"', c.m1, 'M1', 'MASTER 1 (left)')}${wink('data-mf-key="m2"', c.m2, 'M2', 'MASTER 2 (right)')}</div>
     <span class="mf-lbl">SUB</span>
-    <div class="mf-keys mf-keys3">${subs}</div>
+    <div class="mf-winks">${subs}</div>
     <div class="mf-auxes">${aux}</div>
   </div>`;
 }
@@ -74,6 +82,8 @@ export function m470fHtml(n: number, route: boolean): string {
   return `<section class="wbs-mod mf-mod${route ? ' mf-route' : ''}${faders.online ? '' : ' ir-idle'}" data-mf-mod="${n}" aria-label="${esc(`M470F fader ${name}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M470F</span></div>
     ${route ? routePage(c) : faderPage(c)}
+    <!-- the channel's name on yellow dot matrix, the user's to give (user, 2026-12-06: "yellow channel name here") -->
+    <span class="mf-name" data-mf-name="${n}" role="button" tabindex="0" title="Name ${name}"></span>
     <div class="mf-foot-keys">
       <!-- SOLO bottom left, CH ON bottom right (user, 2026-12-06: "the other side of the CH ON should be SOLO") -->
       ${key('data-mf-key="solo"', !!c.solo, 'amber', 'SOLO', 'SOLO: while any channel is soloed, the masters and subs carry only the soloed ones')}
@@ -81,6 +91,6 @@ export function m470fHtml(n: number, route: boolean): string {
       <!-- CH ON at the bottom right, on both pages (user, 2026-12-06: "the CH on should be on the bottom right") -->
       <button type="button" class="wr-chon${c.on ? ' lit' : ''}" data-mf-key="on" aria-pressed="${c.on}" title="CH ON"${faders.online ? '' : ' disabled'}><span>CH ON</span></button>
     </div>
-    <div class="wbs-mod-does">${name}</div>
+    <div class="wbs-mod-does">FADER</div>
   </section>`;
 }

@@ -6,7 +6,14 @@
 
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
-import { faders, CHANNELS } from './faders';
+import { faders, CHANNELS, SUBS } from './faders';
+import { setDotName } from '../../src/views/xtm/lib/dot-name';
+import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
+
+/** The channels' names (yellow, kept in this browser; both FADERS racks share them) */
+const NAMES_KEY = 'xtm.faders.names';
+const NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}'); } catch { return {}; } })();
+const nameOf = (n: number) => (NAMES[n] || `${n > 8 ? 'ST' : 'CH'} ${n}`).toUpperCase();
 import { m470fHtml, pgPos, auxRot } from './M470F';
 
 /** Two racks showing (APK.audio, quadrants): ROUTE opens the ROUTE rack in the other one (lower-unit-switcher.ts) */
@@ -46,6 +53,19 @@ export class FadersView {
       this.send(r, true);
     });
     this.el.addEventListener('click', (e) => {
+      const nm = (e.target as HTMLElement).closest<HTMLElement>('[data-mf-name]');
+      if (nm) {
+        const n = +nm.dataset.mfName!;
+        openDotKeyboard({
+          title: `${n > 8 ? 'ST' : 'CH'} ${n} NAME`, value: NAMES[n] ?? '', max: 8, words: Object.values(NAMES),
+          done: (v) => {
+            if (v) NAMES[n] = v; else delete NAMES[n];
+            try { localStorage.setItem(NAMES_KEY, JSON.stringify(NAMES)); } catch {}
+            document.querySelectorAll<HTMLElement>(`[data-mf-name="${n}"]`).forEach((x) => setDotName(x, nameOf(n), 8, 'yellow'));
+          },
+        });
+        return;
+      }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mf-key]');
       const mod = b?.closest<HTMLElement>('[data-mf-mod]');
       if (!b || !mod) return;
@@ -60,10 +80,11 @@ export class FadersView {
         return;
       }
       if (!faders.online) return;
-      const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k);
+      const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k), aon = /^aon(\d)$/.exec(k);
       if (k === 'on' || k === 'm1' || k === 'm2') faders.set({ ch: n, [k]: !c[k] });
       else if (k === 'solo') faders.set({ ch: n, solo: !c.solo });
-      else if (sub) { const subs = c.subs.slice(); subs[+sub[1] - 1] = !subs[+sub[1] - 1]; faders.set({ ch: n, subs }); }
+      else if (sub) { const subs = Array.from({ length: SUBS }, (_, i) => !!c.subs[i]); subs[+sub[1] - 1] = !subs[+sub[1] - 1]; faders.set({ ch: n, subs }); }
+      else if (aon) faders.set({ ch: n, aux: +aon[1], on: c.aux[+aon[1] - 1].on === false });
       else if (pre) faders.set({ ch: n, aux: +pre[1], pre: !c.aux[+pre[1] - 1].pre });
       this.render();
     });
@@ -90,6 +111,7 @@ export class FadersView {
     if (this.held) return;
     const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.routeRack || this.route.has(i + 1))).join('');
     this.el.innerHTML = `<div class="wbs-bay mf-bay">${mods}</div>`;
+    this.el.querySelectorAll<HTMLElement>('[data-mf-name]').forEach((e) => setDotName(e, nameOf(+e.dataset.mfName!), 8, 'yellow'));
     this.stamp = -1;
   }
 

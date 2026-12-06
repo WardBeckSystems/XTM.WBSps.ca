@@ -11,7 +11,7 @@ import { ShownTimer } from '../../src/modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
 
-export interface Aux { level_db: number; pre: boolean }
+export interface Aux { level_db: number; pre: boolean; on?: boolean }
 export interface FaderCh {
   ch: number; stereo: boolean; flow: string; label: string; level_db: number; pan: number; on: boolean;
   m1: boolean; m2: boolean; subs: boolean[]; aux: Aux[]; dbfs: number[]; solo?: boolean;
@@ -20,13 +20,15 @@ export interface Bus { flow: string; dbfs: number[] }
 export interface Faders { channels: FaderCh[]; buses: { master: Bus; sub: Bus; aux: Bus }; error: string }
 
 export const CHANNELS = 10;
+/** SUB 1-8 (user, 2026-12-06: "make 8 subs please") */
+export const SUBS = 8;
 export const FADER_OFF = -16, FADER_MAX = 15, AUX_OFF = -60, AUX_MAX = 10;
 /** the rack's own outputs: a channel may not take them */
 export const OWN = ['wbs-faders-master', 'wbs-faders-sub', 'wbs-faders-aux'];
 
 const freshCh = (ch: number): FaderCh => ({
   ch, stereo: ch > 8, flow: '', label: '', level_db: 0, pan: 0, on: true, m1: true, m2: true,
-  subs: [false, false, false, false, false, false], aux: [0, 1, 2, 3].map(() => ({ level_db: AUX_OFF, pre: false })), dbfs: [],
+  subs: Array(SUBS).fill(false), aux: [0, 1, 2, 3].map(() => ({ level_db: AUX_OFF, pre: false })), dbfs: [],
 });
 const freshBus = (flow: string): Bus => ({ flow, dbfs: [] });
 
@@ -63,7 +65,7 @@ class FadersClient {
       this.busy = false;
     }
     // drawn again when anything but the meters (and the hand's own fader) changed
-    const shape = JSON.stringify([this.s.channels.map((c) => [c.flow, c.label, c.on, c.solo, c.m1, c.m2, c.subs, c.aux.map((a) => a.pre)]), this.s.error]);
+    const shape = JSON.stringify([this.s.channels.map((c) => [c.flow, c.label, c.on, c.solo, c.m1, c.m2, c.subs, c.aux.map((a) => [a.pre, a.on])]), this.s.error]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
