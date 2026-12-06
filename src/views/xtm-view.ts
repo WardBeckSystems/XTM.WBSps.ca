@@ -254,7 +254,9 @@ export class XtmView {
   /* ---------------- Priority 2: Secondary Visual Elements ---------------- */
   renderSecondary(model: XtmModel, levels: MeterFrameTelemetry): void {
     if (!this.container) return;
-    if (!this.isBuilt) {
+    // drawn again whenever the face drawn is not the model's (a theme change that slipped past isBuilt: the MXL logo
+    // left round meters in MXL, user 2026-12-06)
+    if (!this.isBuilt || (model.meterStyle && this.currentMeterStyle !== model.meterStyle)) {
       this.build(model);
     }
 

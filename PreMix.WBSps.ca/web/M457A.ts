@@ -6,25 +6,29 @@
  */
 
 import type { Panel, PanelItem, PanelKnob } from '../../src/modules/insert-rack';
-import { panelHtml } from '../../src/modules/insert-rack';
+import { panelHtml, vuSize } from '../../src/modules/insert-rack';
 import { premix } from './premix';
 import { STRIP, esc, pick } from './M457';
 
 export const masterKnob = (ch: 'a' | 'b', cx: number): PanelKnob => ({
-  kind: 'knob', key: `lv_${ch}`, label: `MASTER LEVEL ${ch.toUpperCase()}`, at: [cx, 36], d: 14, min: -60, max: 10, step: 0.5, unit: 'dB',
+  kind: 'knob', key: `lv_${ch}`, label: `MASTER LEVEL ${ch.toUpperCase()}`, at: [cx, 28], d: 12, min: -60, max: 10, step: 0.5, unit: 'dB',
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: (v) => (v <= -60 ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`),
 });
 
+const [VW, VH] = vuSize(STRIP); // the M466M / M467 VU, never another size
+
 const channel = (ch: 'a' | 'b'): PanelItem[] => {
-  const cx = (ch === 'a' ? 0 : 1) * STRIP + STRIP / 2;
+  const cx = (ch === 'a' ? 0 : 1) * STRIP + STRIP / 2, C = ch.toUpperCase();
   return [
-    { kind: 'text', at: [cx, 122], s: `CHANNEL ${ch.toUpperCase()}`, size: 2.3 },
-    { kind: 'vu', at: [cx, 104], w: 34, h: 20, meter: `vu_${ch}` },
-    { kind: 'push', key: `src_${ch}`, label: `CHANNEL ${ch.toUpperCase()}: the M457s' bus ${ch.toUpperCase()}`, at: [cx - 8, 80], d: 8, colour: 'black', value: 0 },
-    { kind: 'push', key: `src_${ch}`, label: `CHANNEL ${ch.toUpperCase()}: the EXTERNAL input`, at: [cx + 8, 80], d: 8, colour: 'black', value: 1 },
-    { kind: 'text', at: [cx - 8, 72.5], s: 'MIX', size: 2.2 }, { kind: 'text', at: [cx + 8, 72.5], s: 'EXT', size: 2.2 },
-    { kind: 'html', key: `ext_${ch}`, at: [cx, 63], w: 34 },
-    masterKnob(ch, cx), { kind: 'text', at: [cx, 19], s: 'MASTER LEVEL', size: 2.1 },
+    { kind: 'text', at: [cx, 124], s: `CHANNEL ${C}`, size: 2.3 },
+    // the VU on the left, SW10 (MIX / EXT) beside it
+    { kind: 'vu', at: [cx - 7, 116 - VH / 2], w: VW, h: VH, meter: `vu_${ch}` },
+    { kind: 'push', key: `src_${ch}`, label: `CHANNEL ${C}: the M457s' bus ${C}`, at: [cx + 11, 106], d: 7, colour: 'black', value: 0 },
+    { kind: 'text', at: [cx + 11, 99.8], s: 'MIX', size: 2.2 },
+    { kind: 'push', key: `src_${ch}`, label: `CHANNEL ${C}: the EXTERNAL input`, at: [cx + 11, 88], d: 7, colour: 'black', value: 1 },
+    { kind: 'text', at: [cx + 11, 81.8], s: 'EXT', size: 2.2 },
+    { kind: 'html', key: `ext_${ch}`, at: [cx, 50], w: 34 },
+    masterKnob(ch, cx), { kind: 'text', at: [cx, 12.5], s: 'MASTER LEVEL', size: 2.1 },
   ];
 };
 export const M457A_PANEL: Panel = { w: STRIP * 2, top: 128, bottom: 8, items: [...channel('a'), ...channel('b')] };

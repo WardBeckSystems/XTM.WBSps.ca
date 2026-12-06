@@ -7,7 +7,7 @@
  * M457.ts and M457A.ts the faces, premix.ts the TAP client (apps/premix → /api/premix). Without the TAP: dim.
  */
 
-import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../../src/modules/insert-rack';
+import { installKnobDefs, toT, fromT, moveVane, fitVus, type PanelKnob } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { premix, MIXERS } from './premix';
@@ -66,6 +66,7 @@ export class PreMixView {
   private render(): void {
     if (this.dragging) return;
     this.el.innerHTML = `<div class="wbs-bay ir-bay pm-bay">${MIXERS.map(m457Html).join('')}${m457aHtml()}</div>`;
+    fitVus(this.el); // the M466M / M467 VU's size on this two-wide module
     this.stamp = -1;
   }
 

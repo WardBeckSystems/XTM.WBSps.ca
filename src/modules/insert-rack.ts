@@ -93,6 +93,30 @@ export interface PanelWire { kind: 'wire'; from: At; to: At }
 export interface PanelText { kind: 'text'; at: At; s: string; size?: number; down?: boolean }
 /** an edgewise VU (−20 … +3) on meter `meter`, `at` its centre, `w` × `h` mm */
 export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string }
+/** The vertical VU is one size everywhere (user, 2026-12-06: "that vertical vu meter may never be any other size than
+ *  what it is on the modules M466M and M467 … never different scale"): 22 × 80 mm on their 55.49 mm wide panel, so on
+ *  a panel `moduleW` mm a module wide, the same share of the module. Every PanelVu takes its w and h from here. */
+export const vuSize = (moduleW: number): [number, number] => [(22 * moduleW) / 55.49, (80 * moduleW) / 55.49];
+
+/** A wide module's panel loses the module's padding only once, so its per-module share is wider than a one-wide
+ *  module's: set every VU under `root` to the one-wide size in pixels (22/55.49 of a one-wide module's panel), again on
+ *  every resize. Call after drawing. */
+const vuRoots = new WeakSet<Element>();
+export function fitVus(root: HTMLElement): void {
+  const fit = () => root.querySelectorAll<HTMLElement>('.ir-vu').forEach((vu) => {
+    const mod = vu.closest<HTMLElement>('.wbs-mod'), panel = vu.closest<HTMLElement>('.ir-panel');
+    if (!mod || !panel || !mod.offsetWidth) return;
+    const units = Math.max(1, parseFloat(getComputedStyle(mod).getPropertyValue('--rack-units')) || 1);
+    if (units === 1) return; // a one-wide module is the measure itself
+    const mw = mod.getBoundingClientRect().width, pw = panel.getBoundingClientRect().width;
+    // as a share of the panel's width (cqw: no zoom in the way)
+    const f = (((mw / units - (mw - pw)) * 22) / 55.49) / pw;
+    vu.style.width = `calc(100cqw * ${f.toFixed(5)})`;
+    vu.style.height = `calc(100cqw * ${((f * 80) / 22).toFixed(5)})`;
+  });
+  fit();
+  if (!vuRoots.has(root)) { vuRoots.add(root); new ResizeObserver(fit).observe(root); }
+}
 /** a place on the panel the module fills with its own markup (`html[key]` given to panelHtml): the POD16's INPUT 1 / 2
  *  receiver pickers, red selectors where the legends were (user, 2026-12-06: "actually they should be red selectors") */
 export interface PanelSlotIn { kind: 'html'; key: string; at: At; w: number }
@@ -310,7 +334,8 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
       case 'html':
         return `<div class="ir-p ir-html" style="${pos(i.at)};width:${mm(i.w)}">${html?.[i.key] ?? ''}</div>`;
       case 'vu':
-        return `<div class="ir-p ir-vu" data-ir-vu="${esc(i.meter)}" style="${pos(i.at)};width:${mm(i.w)};height:${mm(i.h)}">${vuSvg(i)}</div>`;
+        // sized from the panel's width only (never its height): the same VU on every module (vuSize)
+        return `<div class="ir-p ir-vu" data-ir-vu="${esc(i.meter)}" style="${pos(i.at)};width:calc(100cqw * ${(i.w / p.w).toFixed(5)});height:calc(100cqw * ${(i.h / p.w).toFixed(5)})">${vuSvg(i)}</div>`;
       default:
         return '';
     }

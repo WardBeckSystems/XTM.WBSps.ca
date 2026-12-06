@@ -51,6 +51,17 @@ export function initMeterStyle(ctx: AppContext, refs: DrawerControls): void {
   const onModeChange = () => applyModeMeter(ctx, selectMeterStyle);
   onModeChange();
   (window as any).applyModeMeter = onModeChange;
+  // a logo push: the theme as it starts, in full (user, 2026-12-06: "pushing MXL once does not make them square VU …
+  // each logo push shall yield a full reset … starting theme"): its stored meter forgotten (MXL: its housing, sweep
+  // and COS φ range too), the meters drawn again
+  (window as any).resetModeMeter = () => {
+    try {
+      localStorage.removeItem(getMeterKey());
+      if (document.body.classList.contains('theme-mxl')) ['xtm.mxl.meter.v2', 'xtm.mxl.sweep.v1', 'xtm.mxl.cos.v1'].forEach((k) => localStorage.removeItem(k));
+    } catch { /* storage blocked */ }
+    model.meterStyle = '' as any; // so the theme's meter is drawn again even if it is the same style
+    onModeChange();
+  };
   new MutationObserver(onModeChange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   if (selectMeterStyle) {
