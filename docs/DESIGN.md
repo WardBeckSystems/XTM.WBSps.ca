@@ -54,6 +54,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    M466 + M467 ×4, twice; FILTERS M464 + M462 ×4, then M404 + M462A ×4), the second rack starting on
    `data-rack-break="rack"` (InsertFace.rackBreak; blanks fill the row before it, so on screen it starts a row too).
    COMPRESSOR racks: four M466 + M467 pairs then two M406B Compressor/Limiter (de-ess) each, ten wide (2026-12-06).
+   COMPRESSOR racks: four M466 + M467 pairs then two M406B Compressor/Limiter (de-ess) each, ten wide (2026-12-06).
    FILTERS rack 2 ends with two M462B (ten); rack 3 is M404 + M402B ×4 (the M402B Effects Equalizer, 2026-12-06). Blank panels are blank modules with their own screws.
    Every rack is left anchored: the modules from its left edge, whole blank modules after them on the right, what
    is under a module's width plain panel at the right end; a full row gets no blank. Monitoring too (its old sticky east,
