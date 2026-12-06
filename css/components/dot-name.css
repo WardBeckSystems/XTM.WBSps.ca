@@ -36,6 +36,19 @@ select.dm-hidden-select { display: none !important; }
 .dm-menu .dm-opt:hover, .dm-menu .dm-opt:focus-visible { background: rgba(255, 59, 47, 0.16); }
 .dm-menu .dm-opt.dm-on { background: rgba(255, 59, 47, 0.28); color: #ffd2cf; }
 .dm-menu .dm-opt:disabled { opacity: 0.4; cursor: default; }
+/* STREAM MANAGER (stream-manager.ts): a long flow pick as families, outputs under their source, type to find */
+.dm-menu.sm-menu { overflow: hidden; padding: 0; min-width: 340px; }
+.dm-menu .sm-top { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px solid rgba(255, 59, 47, 0.3); flex: none; }
+.dm-menu .sm-title { color: rgba(255, 59, 47, 0.7); font-size: 9px; letter-spacing: 0.12em; white-space: nowrap; }
+.dm-menu .sm-find { all: unset; flex: 1; min-width: 0; padding: 3px 6px; border-radius: 2px; background: rgba(255, 59, 47, 0.1); color: #ff3b2f; caret-color: #ff3b2f; text-transform: uppercase; }
+.dm-menu .sm-find::placeholder { color: rgba(255, 59, 47, 0.4); }
+.dm-menu .sm-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 3px; }
+.dm-menu .sm-fam { all: unset; padding: 6px 6px 2px; color: rgba(255, 59, 47, 0.6); font-size: 9px; cursor: pointer; white-space: nowrap; }
+.dm-menu .sm-fam:hover, .dm-menu .sm-fam:focus-visible { color: #ff3b2f; }
+.dm-menu .dm-opt.sm-in { padding-left: 16px; }
+.dm-menu .dm-opt.sm-out { padding-left: 28px; opacity: 0.85; }
+.dm-menu .dm-opt.sm-out.sm-in { padding-left: 32px; }
+.dm-menu .sm-none { padding: 6px; color: rgba(255, 59, 47, 0.5); font-style: normal; }
 
 /* A setting as a ring (src/views/xtm/lib/dot-step.ts): the red two-row screen says the state, BACK and NEXT step round
    it; a click on the screen opens the list. The screen is the M411's, the same in every theme. */

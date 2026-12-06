@@ -6,6 +6,7 @@
  * its value and its change events, so the views' own code is untouched.
  */
 import { setDotName } from './dot-name';
+import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
 
 const COLS = 16;
 const SCOPE = '.routing-unit select';
@@ -43,8 +44,11 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   m.className = 'dm-menu';
   m.setAttribute('role', 'listbox');
   m.setAttribute('aria-label', label);
+  // a long list the view did not group: the STREAM MANAGER (families, outputs under their source, type to find)
+  const sm = choices.length >= STREAM_MANAGER_MIN && !choices.some((c) => c.group);
+  if (sm) buildStreamManager(m, choices, current, (v) => { close(); pick(v); });
   let group: string | undefined;
-  for (const c of choices) {
+  if (!sm) for (const c of choices) {
     if (c.group !== group) {
       group = c.group;
       if (group) { const h = document.createElement('b'); h.textContent = group; m.appendChild(h); }
@@ -70,6 +74,13 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   Object.assign(m.style, { left: `${x}px`, top: `${y}px`, minWidth: `${r.width}px` });
   menu = m;
   menuAnchor = anchor;
+  if (sm) {
+    // held at its opening size while the search narrows it; the search has the keys, the pick is in view
+    Object.assign(m.style, { height: `${m.offsetHeight}px`, width: `${m.offsetWidth}px` });
+    m.querySelector<HTMLInputElement>('.sm-find')?.focus();
+    m.querySelector<HTMLElement>('.dm-on')?.scrollIntoView({ block: 'center' });
+    return;
+  }
   (m.querySelector<HTMLButtonElement>('.dm-on') ?? m.querySelector<HTMLButtonElement>('.dm-opt'))?.focus();
 }
 

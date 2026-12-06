@@ -35,7 +35,10 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 5. **Screens are red dot matrix.** Pickers, names and values sit on red 5 × 7 dot-matrix screens, never under 10 px a
    character. A long one-of-N list becomes a **setting ring**: a two-row screen with BACK / NEXT that loop round, a
    click on the screen for the whole list (`dot-step.ts`). A nameable screen opens a QWERTY of square white keys
-   when clicked (`dot-keyboard.ts`). **Dot matrix is a fixed width, always** (user, 2026-12-06): every character the
+   when clicked (`dot-keyboard.ts`). A pick of ten or more streams opens as the **STREAM MANAGER**
+   (`stream-manager.ts`, user, 2026-12-06): families (same first 4–6 characters) under a heading that folds; an
+   output (`<source>.EQUALIZED`, `.COMPRESSED`, `.GATED.COMPRESSED` …) indented under its source, named by what was
+   done and the module that did it; typing anywhere in the open list filters it. **Dot matrix is a fixed width, always** (user, 2026-12-06): every character the
    same cell everywhere, never narrowed to fit. A key label is shortened to the screen's cells (`fitDots`: PRO,
    CONSMR, NONAUD, SAME A, PH 180, INVAL, 44.1K); a longer name shows its start and scrolls.
 6. **Meters at the top**, the module's width less 10 %. Never a new meter face (`METERS.md`).
