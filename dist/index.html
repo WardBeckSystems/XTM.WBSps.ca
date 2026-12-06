@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-kK8XCEuy.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BQRJ-gWR.css">
+  <script type="module" crossorigin src="./assets/index-BKc2hxTI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dv2pqeZK.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -138,6 +138,7 @@
       <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
       <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|MATRIX" style="display: none;"></div>
@@ -210,6 +211,10 @@
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="TURRET: POD16 stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TURRET</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPremix" data-view="premix" role="menuitemradio" aria-checked="false" title="PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PRE-MIX</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewLtc" data-view="ltc" role="menuitemradio" aria-checked="false" title="LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter">
             <span class="footer-view-led"></span>
@@ -745,7 +750,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.3.50</span>
+            <span class="build-stamp">v2.3.51</span>
           </div>
         </div>
       </div>
