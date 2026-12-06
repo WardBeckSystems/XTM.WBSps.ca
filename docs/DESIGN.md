@@ -97,6 +97,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    `getComputedStyle`). Each theme is a material: Ward-Beck.ca aluminium and M460 grey, Ward-Beck.com black, MXL
    blue, McCurdy paper and studio blue.
 3. **The theme picks the meters** and wins over a saved face (MXL always wears its own).
+4. **The theme survives a reload.** The address carries it (`#data/mxl`), and it wins over the host's own skin. On
+   wbsps.ca with no theme in the address, the viewer's last theme (`xtm.mode`) opens; the brand domains
+   (Ward-Beck.ca, McCurdyRadio.*, MediaExchangeLayer.com) keep theirs (2026-12-06).
 
 ## 5. Signals
 
