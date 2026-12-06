@@ -836,3 +836,12 @@ body.theme-mccurdy-dark .viz-mod {
   --viz-face-hi: #f3e4b3; --viz-face-mid: #eedba1; --viz-face-lo: #d5bd7b; --viz-face-y: 40%; --viz-bezel: #0f1c29;
   --viz-ink: rgba(30, 58, 95, 0.9); --viz-hot: rgba(185, 28, 28, 0.85); --viz-grid: rgba(30, 58, 95, 0.3);
 }
+
+/* ═════ the insert racks' knobs (src/modules/insert-rack.ts) ═════ */
+/* the black Elma knob light grey, as the McCurdy DR knob (user, 2026-12-06: "the knob caps are fine, but the black
+   Emla knob ... should be grey a light grey like in the DR meter of mccurdy.ca"); coloured caps stay */
+body.theme-mccurdy-dark .ir-knob .ir-skirt { fill: url(#ir-skirt-grey); stroke: #5b636d; }
+body.theme-mccurdy-dark .ir-knob .ir-flutes line { stroke: #7c8692; }
+body.theme-mccurdy-dark .ir-knob .ir-inner { fill: #a3acb6; }
+body.theme-mccurdy-dark .ir-knob .ir-cap[fill="url(#ir-cap-black)"] { fill: url(#ir-cap-grey); }
+body.theme-mccurdy-dark .ir-knob .ir-ptr-black line { stroke: #111317; }

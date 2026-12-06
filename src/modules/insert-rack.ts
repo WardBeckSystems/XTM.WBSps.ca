@@ -208,6 +208,9 @@ const grad = (id: string, [hi, body, edge]: [string, string, string], body_at: n
   `<radialGradient id="${id}" cx="0.5" cy="0.5" r="0.5" fx="${fx}" fy="${fy}"><stop offset="0" stop-color="${hi}"/><stop offset="${body_at}" stop-color="${body}"/><stop offset="1" stop-color="${edge}"/></radialGradient>`;
 const KNOB_DEFS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true"><defs>`
   + grad('ir-skirt', ['#3b4046', '#1b1e21', '#0c0e10'], 0.7, 0.4, 0.35)
+  // the McCurdy themes' light grey Elma knob, as their DR knob's chrome (css/themes/mccurdy-*.css pick these)
+  + grad('ir-skirt-grey', ['#f1f5f9', '#b6bec8', '#6b7684'], 0.7, 0.4, 0.35)
+  + grad('ir-cap-grey', ['#ffffff', '#cbd5e1', '#8b95a3'], 0.65, 0.35, 0.3)
   + (Object.keys(CAPS) as Cap[]).map((k) => grad(`ir-cap-${k}`, CAPS[k], 0.65, 0.35, 0.3)).join('')
   + VU_DEFS
   + `</defs></svg>`;
