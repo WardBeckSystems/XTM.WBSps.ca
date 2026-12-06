@@ -99,6 +99,14 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
+/** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
+const TX_SOURCE: Record<string, LowerUnitMode> = {
+  ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', FADERS: 'faders', TURRET: 'p160', SPROCKET: 'sprockets',
+};
+const txSource = (page: number): LowerUnitMode | null =>
+  TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
+
 /**
  * The footer's drop-ups, INPUTS · TONES · MIX · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
@@ -424,6 +432,9 @@ export function initLowerUnitSwitcher(): void {
     if (quad) { initQuadSash(); quadColumns(); }
     const two = quad || apk; // two racks: A and B
     if (mode !== 'loudness') { rackA = mode; pageA = page; }
+    // a transmitters page over or under what feeds it (user, 2026-12-06: "Transmitters ---- repeaters... tx ---
+    // tones --- tx LTC GENS", "each type is a page"): its group's source rack in the other rack
+    if (two && mode === 'mxl') { const pv = txSource(pageA); if (pv) { rackB = pv; pageB = 0; } }
     if (rackA === rackB && pageA === pageB) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
     const buttons = all();
     for (const btn of buttons) {
@@ -491,6 +502,9 @@ export function initLowerUnitSwitcher(): void {
 
   /** the second rack (quadrants' right, APK.audio's bottom) gets a view */
   const putB = (v: LowerUnitMode, p: number) => {
+    // the transmitters in the second rack: their source in the first
+    const src = v === 'mxl' ? txSource(p) : null;
+    if (src) { rackB = v; pageB = p; setMode(src, 0); return; }
     rackB = v; pageB = p;
     if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }
     try { localStorage.setItem(QUAD_B_KEY, v); } catch {}

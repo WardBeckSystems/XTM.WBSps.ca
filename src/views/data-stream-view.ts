@@ -26,6 +26,7 @@ export function txGroup(id: string, label = ''): string {
   if (id.startsWith('wbs-ltc-')) return 'LTC';
   if (id.startsWith('wbs-pod-')) return 'TURRET';
   if (id.startsWith('wbs-premix-')) return 'PRE-MIX';
+  if (id.startsWith('wbs-faders-')) return 'FADERS';
   if (id.startsWith('wbs-sprockets')) return 'SPROCKET';
   if (id.startsWith('wbs-rack-')) return /m46[67]|m406/i.test(id) ? 'DYNAMICS' : 'FILTERS';
   if (/bit.?spitter|wbs-bits|arpeggio/i.test(`${id} ${what}`)) return 'SPITTERS';
@@ -700,16 +701,26 @@ export class DataStreamView {
           // name on a yellow screen (the user's to change), the transmitters under it
           const groups = new Map<string, number[]>();
           flows.forEach((f, i) => { const g = txGroup(f.flow_id, f.label); groups.set(g, [...(groups.get(g) ?? []), i]); });
+          // each group its own page, named for it (user, 2026-12-06: "each type is a page"); lower-unit-switcher.ts
+          // pairs a page with its source's rack in two racks
+          const stage = grid.closest<HTMLElement>('.meter-unit');
+          if (stage) {
+            stage.dataset.rackPageNames = [...groups.keys()].map((g) => (TX_GROUPS[g] ?? g).toUpperCase()).join('|');
+            stage.dataset.rackPageGroups = [...groups.keys()].join('|');
+          }
+          let first = true;
           for (const [g, idx] of groups) {
             for (let j = 0; j < idx.length; j += 4) {
               const four = idx.slice(j, j + 4);
-              out.push(wbsModule({
+              const brk = j === 0 && !first;
+              out.push((brk ? (h: string) => h.replace(/^(\s*<\w+)/, '$1 data-rack-break="page"') : (h: string) => h)(wbsModule({
                 model: String(flows[four[0]].label).split(' · ')[0], // the first's number (the others' on their titles)
                 cls: `rc-tx-mod rc-tx-quad${four.every((i) => flows[i].idle) ? ' idle' : ''}`,
                 body: `<span class="rc-tx-group${j ? ' rc-tx-group-more' : ''}" data-tx-group="${esc(g)}" role="button" tabindex="0" title="${esc(`${g}: name this group`)}"></span>`
                   + four.map((i) => half(flows[i], i)).join('') + empty.repeat(4 - four.length),
-              }));
+              })));
             }
+            first = false;
           }
           return out.join('');
         })();

@@ -114,6 +114,13 @@ The loudness scope is modules (2026-12-06): a VU module (the M466M / M467 vertic
 module (as wide as the scale's margin) and the LOUDNESS module (the rest). The scope's one canvas runs under the SCALE
 and LOUDNESS frames; their tops, feet, screws and aluminium trim are drawn over it (css/components/dbfs-modules.css).
 
+### Transmitters by group, a page each
+
+The transmitters (MXL67) are one page per group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX,
+FADERS …), each tab named for its group (data-rack-page-names). With two racks showing, a transmitters page brings
+what feeds it into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
+generators, FILTERS / DYNAMICS their racks, PRE-MIX, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
+
 ### Lone panels
 
 A module can stand alone at its own address, its module id: `ward-beck.ca/M494.3` (or `?panel=M494.3`) is the
