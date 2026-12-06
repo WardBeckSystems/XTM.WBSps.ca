@@ -177,7 +177,8 @@ function fit(stage: HTMLElement): void {
     el.style.width = w; el.style.minWidth = w;
     el.classList.toggle('rack-grown', !!extra);
   }
-  const shown = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page).map((p) => p.u));
+  const onPage = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page));
+  const shown = onPage.map((ps) => ps.map((p) => p.u));
   // a bay with nothing on this tab takes no room (SPROCKETS: the machine's bay on MAG WRITER)
   bays.forEach((b, i) => { if (pieces[i].length && !shown[i].length) b.classList.add('rack-spill'); });
   stage.style.setProperty('--rack-z', z.toFixed(4));
@@ -185,7 +186,7 @@ function fit(stage: HTMLElement): void {
   if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner);
   stage.style.setProperty('--rack-rows', String(rows));
   stage.classList.toggle('rack-cascade', rows > 1);
-  blanks(bays, shown, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows, stage.dataset.rackAlign === 'east');
+  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows, stage.dataset.rackAlign === 'east');
   // a piece that draws late (the data tab's lanes) fits the rack again when its size settles
   bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
   // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
@@ -204,13 +205,25 @@ function fit(stage: HTMLElement): void {
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 /** `east`: the modules against the right-hand end, every blank to their left (data-rack-align="east": the Monitoring
  *  rack, user, 2026-12-05: "the monitor section can always be sticky east") */
-function blanks(bays: Element[], pieces: number[][], cap: number, rows: number, east = false): void {
+function blanks(bays: Element[], pieces: Piece[][], cap: number, rows: number, east = false): void {
   bays.forEach((bay, i) => {
-    bay.querySelectorAll(':scope > .rack-blank').forEach((b) => b.remove());
-    let r = 1, used = 0;
-    for (const u of pieces[i]) { if (used && used + u > cap) { r++; used = 0; } used += u; }
-    if (!pieces[i].length || r > rows || used > cap) return; // overflowing: it scrolls, no room for blanks
+    bay.querySelectorAll(':scope > .rack-blank, .rack-blank-b').forEach((b) => b.remove());
     const make = (n: number, side: string) => { const t = document.createElement('template'); t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n); return t.content; };
+    // a piece that starts a rack of its own (data-rack-break="rack") on a row already begun: blanks fill that row
+    // first, so the rack it starts begins on a row of its own on screen too (the bay only wraps)
+    let r = 1, used = 0;
+    const fill: [Element, number][] = [];
+    for (const p of pieces[i]) {
+      const brk = p.el.getAttribute('data-rack-break') === 'rack';
+      if (used && (used + p.u > cap || brk)) {
+        if (brk && used < cap) fill.push([p.el, cap - used]);
+        r++; used = 0;
+      }
+      used += p.u;
+    }
+    if (!pieces[i].length || r > rows || used > cap) return; // overflowing: it scrolls, no room for blanks
+    // (the piece may sit in a display: contents wrapper of the bay: the blanks go beside it there)
+    for (const [el, n] of fill) el.parentElement?.insertBefore(make(n, 'b'), el);
     if (rows === 1) {
       const free = cap - used;
       // a row the modules fill gets no blank: a blank is always a whole module (1.6 × 3U, wbs-modules.css), so one

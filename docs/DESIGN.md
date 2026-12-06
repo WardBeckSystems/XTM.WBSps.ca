@@ -50,7 +50,8 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 2. **Ten to a rack.** A rack is ten modules wide; fill a short rack with copies or natural additions. Except
    COMPRESSOR and FILTERS: two racks of eight each (user, 2026-12-06), four of the same pair a rack (COMPRESSOR
    M466 + M467 ×4, twice; FILTERS M464 + M462 ×4, then M404 + M462A ×4), the second rack starting on
-   `data-rack-break="rack"` (InsertFace.rackBreak). Blank panels are blank modules with their own screws.
+   `data-rack-break="rack"` (InsertFace.rackBreak; blanks fill the row before it, so on screen it starts a row too).
+   FILTERS rack 2 ends with two M462B (ten); rack 3 is M404 + M402B ×4 (the M402B Effects Equalizer, 2026-12-06). Blank panels are blank modules with their own screws.
    Every rack is left anchored: the modules from its left edge, whole blank modules after them on the right, what
    is under a module's width plain panel at the right end; a full row gets no blank. Monitoring too (its old sticky east,
    `data-rack-align="east"`, is still in `rack-ratio.ts` but no rack wears it).
