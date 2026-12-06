@@ -139,6 +139,7 @@
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
       <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|MATRIX" style="display: none;"></div>
@@ -226,6 +227,10 @@
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">FADERS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewFadersRoute" data-view="fadersroute" role="menuitemradio" aria-checked="false" title="FADERS ROUTE: the ten M470Fs' ROUTE pages (MASTER 1 · 2, SUB 1-6, AUX 1-4); in two racks it opens over or under the faders">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">FADER ROUTE</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewLtc" data-view="ltc" role="menuitemradio" aria-checked="false" title="LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter">
             <span class="footer-view-led"></span>

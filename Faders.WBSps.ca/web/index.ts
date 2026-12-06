@@ -9,12 +9,17 @@ import { shownFrames } from '../../src/modules/visible-loop';
 import { faders, CHANNELS } from './faders';
 import { m470fHtml, pgPos, auxRot } from './M470F';
 
+/** Two racks showing (APK.audio, quadrants): ROUTE opens the ROUTE rack in the other one (lower-unit-switcher.ts) */
+const twoRacks = () => document.documentElement.classList.contains('xtm-apk') || document.documentElement.classList.contains('xtm-quad');
+
 export class FadersView {
   private route = new Set<number>();
   private held = false;      // a fader or knob in the hand: not drawn over
   private stamp = -1;
   private last = new Map<string, number>(); // the last send a control, ~15 a second
-  constructor(private el: HTMLElement) {}
+  /** `routeRack`: the FADERS ROUTE rack, every M470F on its ROUTE page (user, 2026-12-06: "When the faders are on the
+   *  bottom the routing should open up top", "and visa versa") */
+  constructor(private el: HTMLElement, private routeRack = false) {}
 
   build(): this {
     faders.onChange(() => this.render());
@@ -45,7 +50,15 @@ export class FadersView {
       const mod = b?.closest<HTMLElement>('[data-mf-mod]');
       if (!b || !mod) return;
       const n = +mod.dataset.mfMod!, k = b.dataset.mfKey!, c = faders.ch(n);
-      if (k === 'page') { if (!this.route.delete(n)) this.route.add(n); this.render(); return; }
+      if (k === 'page') {
+        // two racks: the ROUTE rack opens in the other one, the FADER key there closes it
+        const w = window as unknown as { xtmBeside?: (v: string, beside: string) => boolean; xtmRackBack?: (v: string) => void };
+        if (this.routeRack) { w.xtmRackBack?.('fadersroute'); return; }
+        if (twoRacks() && w.xtmBeside?.('fadersroute', 'faders')) return;
+        if (!this.route.delete(n)) this.route.add(n);
+        this.render();
+        return;
+      }
       if (!faders.online) return;
       const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k);
       if (k === 'on' || k === 'm1' || k === 'm2') faders.set({ ch: n, [k]: !c[k] });
@@ -75,7 +88,7 @@ export class FadersView {
 
   private render(): void {
     if (this.held) return;
-    const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.route.has(i + 1))).join('');
+    const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.routeRack || this.route.has(i + 1))).join('');
     this.el.innerHTML = `<div class="wbs-bay mf-bay">${mods}</div>`;
     this.stamp = -1;
   }

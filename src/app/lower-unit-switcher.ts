@@ -66,7 +66,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'faders' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'faders' | 'fadersroute' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -78,6 +78,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   p160: { ids: ['p160Stage'], display: 'block' },
   premix: { ids: ['premixStage'], display: 'block' },
   faders: { ids: ['fadersStage'], display: 'block' },
+  fadersroute: { ids: ['fadersRouteStage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
   distribution: { ids: ['distributionStage'], display: 'block' },
@@ -112,7 +113,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
-  ['MIX', ['p160', 'premix', 'faders']],
+  ['MIX', ['p160', 'premix', 'faders', 'fadersroute']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
@@ -652,5 +653,20 @@ export function initLowerUnitSwitcher(): void {
   });
 
   (window as any).setLowerUnitMode = (m: LowerUnitMode) => { if (MODES.includes(m)) setMode(m); };
+  // a view opened in the other rack, beside the one showing `beside` (the FADERS ROUTE rack over or under the faders);
+  // false when there are not two racks or `beside` is not in either
+  const before = new Map<LowerUnitMode, [LowerUnitMode, number]>();
+  (window as any).xtmBeside = (v: LowerUnitMode, beside: LowerUnitMode): boolean => {
+    if (!twoRacks() || !MODES.includes(v)) return false;
+    if (rackA === beside) { before.set(v, [rackB, pageB]); putB(v, 0); return true; }
+    if (rackB === beside) { before.set(v, [rackA, pageA]); setMode(v, 0); return true; }
+    return false;
+  };
+  // and back: the rack holding `v` shows what it had before
+  (window as any).xtmRackBack = (v: LowerUnitMode): void => {
+    const [w, p] = before.get(v) ?? ['routing', 0];
+    if (rackA === v) setMode(w === rackB ? 'routing' : w, p);
+    else if (rackB === v) putB(w === rackA ? 'monitoring' : w, p);
+  };
   (window as any).cycleLowerUnitMode = () => setMode(MODES[(MODES.indexOf(currentMode) + 1) % MODES.length]);
 }

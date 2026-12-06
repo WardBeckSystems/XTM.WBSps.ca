@@ -102,7 +102,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 Ten M470F fader modules (Faders.WBSps.ca; TAP apps/faders, /api/faders), 1-8 mono, 9-10 stereo (2026-12-06). Each has two
 pages, turned by the key at its foot: FADER (the red input selector, PAN / BAL, the AMS-81's P&G fader with the channel's
 meter bars, the fader as tall as the module allows; SOLO bottom left, CH ON bottom right, the page key between) and ROUTE (the M470C's MASTER 1 · 2 and SUB 1-6 assigns, the pan between each pair; the M470A's four
-AUX sends, PRE lit = before the fader). The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
+AUX sends, PRE lit = before the fader). With two racks showing (APK.audio, quadrants), ROUTE opens the FADER ROUTE rack (all ten on their ROUTE page, column
+for column) in the other rack: up top when the faders are at the bottom, and the other way round; FADER there puts that
+rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
 ### Loudness as modules
 

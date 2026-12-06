@@ -211,6 +211,8 @@ export async function initApp(): Promise<void> {
   if (premixStageEl) new PreMixView(premixStageEl).build();
   const fadersStageEl = document.getElementById('fadersStage');
   if (fadersStageEl) new FadersView(fadersStageEl).build();
+  const fadersRouteStageEl = document.getElementById('fadersRouteStage');
+  if (fadersRouteStageEl) new FadersView(fadersRouteStageEl, true).build();
   const ltcStageEl = document.getElementById('ltcStage');
   if (ltcStageEl) new LtcView(ltcStageEl).build();
   const comsStageEl = document.getElementById('comsStage');
