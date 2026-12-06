@@ -54,7 +54,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    M466 + M467 ×4, twice; FILTERS M464 + M462 ×4, then M404 + M462A ×4), the second rack starting on
    `data-rack-break="rack"` (InsertFace.rackBreak; blanks fill the row before it, so on screen it starts a row too).
    COMPRESSOR racks: four M466 + M467 pairs then two M406B Compressor/Limiter (de-ess) each, ten wide (2026-12-06).
-   COMPRESSOR racks: four M466 + M467 pairs then two M406B Compressor/Limiter (de-ess) each, ten wide (2026-12-06).
+   COMPRESSOR racks: rack 1 four M466 + M466M meter, rack 2 four M466 + M467 gate, each ending M406B + M406M meter (2026-12-06). A meter module (InsertFace.follows) has no DSP: it reads the module beside it, its keys kept in the browser.
    FILTERS rack 2 ends with two M462B (ten); rack 3 is M404 + M402B ×4 (the M402B Effects Equalizer, 2026-12-06). Blank panels are blank modules with their own screws.
    Every rack is left anchored: the modules from its left edge, whole blank modules after them on the right, what
    is under a module's width plain panel at the right end; a full row gets no blank. Monitoring too (its old sticky east,
@@ -109,6 +109,11 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    RX 1 – RX 8 with their aliases. CH 9 (MoIP) has no module there: the CH key beside each alias gives a line to none,
    CH 8 or CH 9 and lights with the channel's number. A line's fault blinks the yellow dot alarm on its alias, the
    message as its tooltip. On the AMS-81 the scope sits under the preset keys and the text sticks to the foot.
+   The router's inputs are picked and named the same way (2026-12-06, `WebRouter/src/m498.ts`): each M498 input is a
+   red selector (CH 1 the sound card, CH 2 the tab shared or "Share a tab…", REF 1 – 4 the tone, the Bit Spitter its
+   pattern, CH 8 / 9 the RX-8's lines then every stream) over a yellow alias that names the input everywhere: the
+   router, the M475A keys, the transmitters it feeds and the meter's INPUT captions (`wr.inAlias`, read by
+   `src/app/input-assign.ts`). The RX-8's alias screen, its dot keyboard and its fault alarm are shared code.
 5. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
 
 ## 6. Performance

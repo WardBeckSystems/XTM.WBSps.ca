@@ -19,7 +19,7 @@
 
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { inserts, modelOf } from '../audio/engine/inserts';
-import { racks } from '../audio/engine/racks';
+import { racks, type RackModule } from '../audio/engine/racks';
 import { shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
@@ -56,6 +56,24 @@ export interface InsertFace {
   keyed?: boolean;
   /** the module's own panel (its repo's front panel), drawn instead of `groups` / `lamps` / `inKey` */
   panel?: Panel;
+  /** a meter module beside another (the M466M beside its M466, the M406M beside its M406B; user, 2026-12-06): no DSP
+   *  and no receiver of its own, it shows the module `follows` names; its keys are its own (`local`, their defaults,
+   *  kept in this browser) and `meters` makes what its lamps and VU read from that module and those keys */
+  follows?: string;
+  local?: Record<string, Setting>;
+  meters?: (live: RackModule | null, local: Record<string, Setting>) => Record<string, number | boolean>;
+}
+
+/** A meter module's own keys, kept in this browser (localStorage xtm.ir.local.<id>). */
+const LOCAL = 'xtm.ir.local.';
+export function localOf(f: InsertFace): Record<string, Setting> {
+  let saved: Record<string, Setting> = {};
+  try { saved = JSON.parse(localStorage.getItem(LOCAL + f.id) || '{}'); } catch { /* none kept */ }
+  return { ...f.local, ...saved };
+}
+function setLocal(f: InsertFace, key: string, v: Setting): void {
+  const all = { ...localOf(f), [key]: v };
+  try { localStorage.setItem(LOCAL + f.id, JSON.stringify(all)); } catch { /* session only */ }
 }
 
 /** A point on a panel in mm, as the module repo's MECHANICAL/<Mxxx>.model.json gives its holes: x across from the
@@ -326,6 +344,7 @@ export function rxScrewClick(e: Event): boolean {
 }
 
 function faceHtml(f: InsertFace): string {
+  if (f.follows) return meterFaceHtml(f);
   const m = racks.live(f.id);
   const s = racks.settingsOf(f.id); // receiving nothing: the panel's own defaults
   const info = inserts.modules.find((x) => x.id === modelOf(f.id));
@@ -375,6 +394,16 @@ function faceHtml(f: InsertFace): string {
   </section></div>`;
 }
 
+/** A meter module beside another: its panel only, its keys its own, dim while the module it follows receives nothing. */
+function meterFaceHtml(f: InsertFace): string {
+  const idle = !racks.live(f.follows!);
+  return `<div class="ir-slot" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${f.id}" data-ir-follows="${f.follows}" aria-label="${esc(`${f.id.replace('.', ' #')} ${f.label} of ${f.follows}`)}" title="${esc(`${f.label}: ${f.follows}'s meter`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(modelOf(f.id))}</span></div>
+    <div class="wbs-mod-does">${esc(f.label)}</div>
+    ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${panelHtml(f, f.panel, { ...racks.settingsOf(f.follows!), ...localOf(f) })}</div>` : ''}
+  </section></div>`;
+}
+
 /** The knobs' and the VU's gradients, once in the document (other racks' faces draw with them too). */
 export function installKnobDefs(): void {
   if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFS);
@@ -395,7 +424,7 @@ export class InsertRack {
   private hold(e: PointerEvent): boolean {
     const model = (e.target as HTMLElement).closest<HTMLElement>('.wbs-mod-top > span:last-child');
     const id = model?.closest<HTMLElement>('[data-ir-face]')?.dataset.irFace;
-    if (!model || !id || e.button !== 0) return false;
+    if (!model || !id || e.button !== 0 || this.faces.some((x) => x.id === id && x.follows)) return false;
     model.classList.add('ir-holding');
     const stop = () => { window.clearTimeout(this.holdTimer); model.classList.remove('ir-holding'); };
     this.holdTimer = window.setTimeout(() => { stop(); this.openDeep(this.deep === id ? null : id); }, 600);
@@ -522,6 +551,14 @@ export class InsertRack {
     const t = (e.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
     if (!t) return;
     const id = t.dataset.irMod!;
+    // a meter module's keys are its own (kept here), whatever the module it follows is doing
+    const mf = this.faces.find((x) => x.id === id && x.follows);
+    if (mf) {
+      const key = t.dataset.irKey!;
+      setLocal(mf, key, t.dataset.irKind === 'radio' ? +t.dataset.irVal! : !localOf(mf)[key]);
+      this.render();
+      return;
+    }
     const m = racks.live(id);
     if (!m) return; // receiving nothing: nothing to switch
     const key = t.dataset.irKey!;
@@ -625,7 +662,9 @@ export class InsertRack {
     });
     this.el.querySelectorAll<HTMLElement>('[data-ir-face]').forEach((m) => {
       const id = m.dataset.irFace!;
-      const live = racks.live(id);
+      // a meter module reads the module it follows, through its own keys
+      const mf = m.dataset.irFollows ? this.faces.find((x) => x.id === id) : undefined;
+      const live = racks.live(m.dataset.irFollows ?? id);
       // the monitor: a bar per channel, in and out
       m.querySelectorAll<HTMLElement>('.ir-mon-row').forEach((row) => {
         const dbs = row.dataset.io === 'in' ? live?.in_dbfs : live?.out_dbfs;
@@ -640,8 +679,8 @@ export class InsertRack {
       const lamps = m.querySelectorAll<HTMLElement>('[data-ir-lamp]');
       const vus = m.querySelectorAll<HTMLElement>('[data-ir-vu]');
       if (!lamps.length && !vus.length) return;
-      const meters = racks.meters(id);
-      const s = live?.settings;
+      const meters = mf?.meters ? (live ? mf.meters(live, localOf(mf)) : null) : racks.meters(id);
+      const s = mf && live ? { ...live.settings, ...localOf(mf) } : live?.settings;
       lamps.forEach((l) => {
         const k = l.dataset.irLamp ?? '', not = k.startsWith('!'), key = not ? k.slice(1) : k;
         const metered = !key || (!!meters && (not ? !meters[key] : !!meters[key]));

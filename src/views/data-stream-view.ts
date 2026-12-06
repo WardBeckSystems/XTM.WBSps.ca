@@ -629,7 +629,7 @@ export class DataStreamView {
     // flow, then every FILTERS and COMPRESSOR module (idle until it receives); MXL67-7 on, ten to a rack.
     const fixed = new Set(TX.map(([id]) => id));
     const gens = live.filter((f) => !fixed.has(f.flow_id) && (f.kind === 'generator' || f.kind === 'program')).map((f) => f.flow_id);
-    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES].map((m) => m.id);
+    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES].filter((m) => !m.follows).map((m) => m.id); // meter modules have no DSP, no flow
     const extra: [string, string][] = [
       ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(live.find((f) => f.flow_id === id)?.label ?? id)]),
       ...racks.map((id): [string, string] => [DataStreamView.rackFlowId(id), id]),
