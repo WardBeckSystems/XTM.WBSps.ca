@@ -2,7 +2,7 @@
 /* A phone, a tablet or a short window (src/app/lower-unit-switcher.ts smallFits; user, 2026-12-05: "when this small
    like on an iphone or tablet I want the VU and the loudness only"): the meter bridge and the loudness scope: the meters
    across the top, the loudness below, the footer bar at the foot. */
-html.xtm-small .meter-stack > :not(#visualizerStage, #dbfsStage),
+html.xtm-small:not(.xtm-small-rack) .meter-stack > :not(#visualizerStage, #pod22Wrap, #dbfsStage),
 html.xtm-small :is(#pwaInstallBanner, #xtmSidebar, .logo-box) { display: none !important; }
 /* the footer bar (the logos, the settings cog, the tabs) always at the foot, short or tall (user, 2026-12-06: "when i
    short we loose all the logos and the foot" … "ditto vertical tall"); the loudness takes what is left between */
@@ -11,6 +11,15 @@ html.xtm-small .meter-stack { flex: 1 1 0; height: auto; min-height: 0; display:
 html.xtm-small #auxDrawer { display: block !important; flex: 0 0 auto; }
 html.xtm-small #visualizerStage { flex: 0 0 auto; display: flex; justify-content: center; max-height: 50%; min-height: 0; }
 html.xtm-small #visualizerStage > svg { width: 100% !important; height: auto !important; max-height: 100%; }
-html.xtm-small #dbfsStage { display: flex !important; flex: 1 1 0; min-height: 0; min-width: 0; }
-/* Sideways on a phone or tablet (lower-unit-switcher.ts landFits; user, 2026-12-05): the POD-22 under the meters too */
-html.xtm-small.xtm-land .meter-stack > #pod22Wrap { display: block !important; flex: 0 0 auto; }
+html.xtm-small:not(.xtm-small-rack) #dbfsStage { display: flex !important; flex: 1 1 0; min-height: 0; min-width: 0; }
+/* the POD-22 under the meters too, sideways (user, 2026-12-05) and upright (user, 2026-12-06: "when in mobile view I
+   want to see the POD22 when vertical") */
+html.xtm-small .meter-stack > #pod22Wrap { display: block !important; flex: 0 0 auto; }
+/* A rack picked in the footer on a phone (lower-unit-switcher.ts xtm-small-rack; user, 2026-12-06: "on the mobile
+   view I can't see any of the racks" … "I want to see the POD22 when vertical"): the meters, the POD-22 and the rack in
+   place of the loudness (only the picked stage shows, as on a big screen). Upright the rack takes what is left; sideways
+   the meters scroll away and the rack has the whole height of its own under the meters, its modules' tops and bottoms whole. */
+html.xtm-small-rack .meter-stack > .routing-unit { flex: 1 1 0; min-height: 0; min-width: 0; }
+html.xtm-small-rack.xtm-land .meter-stack { overflow-x: hidden; overflow-y: auto; }
+html.xtm-small-rack.xtm-land .meter-stack > * { flex-shrink: 0; }
+html.xtm-small-rack.xtm-land .meter-stack > .routing-unit { flex: 0 0 auto; height: 100%; }

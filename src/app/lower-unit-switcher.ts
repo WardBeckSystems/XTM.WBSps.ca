@@ -378,6 +378,8 @@ export function initLowerUnitSwitcher(): void {
     const small = smallFits();
     document.documentElement.classList.toggle('xtm-small', small);
     document.documentElement.classList.toggle('xtm-land', small && landFits());
+    // a phone with a rack picked (not the loudness): the meters, the POD-22 and that rack (css/components/small.css)
+    document.documentElement.classList.toggle('xtm-small-rack', small && mode !== 'loudness');
     const quad = !tiny && !small && quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }

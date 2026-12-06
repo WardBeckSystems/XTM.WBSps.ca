@@ -74,8 +74,10 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
      racks wear one module height and meet flush at the split.
    - Over two monitors: split at the seam; meters and racks never straddle it (`src/app/monitor-seam.ts`).
    - Small (a phone, a tablet: touch with a short side under 1100 px; or any window under 600 px tall): the meter
-     bridge across the top, the loudness scope below and the footer bar (logos, cog, tabs) always at the foot
-     (`css/components/small.css`); sideways on a phone the POD-22 too.
+     bridge and the POD-22 across the top (upright and sideways), the loudness scope below and the footer bar (logos,
+     cog, tabs) always at the foot (`css/components/small.css`). A rack picked in the footer takes the loudness's
+     place (`html.xtm-small-rack`): upright it fills what is left under the POD-22; sideways the meters scroll away
+     and the rack has the whole height, its modules' tops and bottoms whole.
    - Under 420 px tall: the meter bridge alone, as tall as the window.
    - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
    - A rack wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
