@@ -1,0 +1,37 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/**
+ * MXL, the machine's clock (user, 2026-12-06: "as much machine time as possible", "MXL should go towards this",
+ * "everything recorded should be using this time code. the rest are just there for convenience"): the clock every MXL
+ * flow is indexed by, first in the LTC rack.
+ *
+ *   TAI       the time of day on TAI (no leap seconds) at 100 fps: what the flows' heads count
+ *   SAMPLE    the 48 kHz index since the epoch: the number a flow's head writes at now
+ *   LEAP      TAI − UTC (37 s): TC UTC 100, what everything recorded carries, is TAI less this
+ *
+ * From this computer's clock (the TAP's is the same machine's, kept by NTP), drawn each frame while the rack shows.
+ */
+
+import { setDotName } from '../../src/views/xtm/lib/dot-name';
+import { RATES, label } from './ltc';
+
+const TAI_S = 37;
+const R100 = RATES.find((r) => r.key === '100')!;
+
+export function mxlHtml(): string {
+  return `<section class="wbs-mod ltc-mod mxl-clk" aria-label="MXL clock" title="MXL: the clock every flow is indexed by (TAI); everything recorded carries TC UTC 100 from it">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>MXL</span></div>
+    <div class="wbs-mod-grp ltc-gen"><div class="ltc-legend">TAI</div><span class="dm-name ltc-tc" data-mxl="tai" style="--dm-cols:11"></span></div>
+    <div class="wbs-mod-grp ltc-gen"><div class="ltc-legend">SAMPLE</div><span class="dm-name ltc-tc" data-mxl="idx" style="--dm-cols:14"></span></div>
+    <div class="wbs-mod-grp ltc-gen"><div class="ltc-legend">LEAP</div><span class="dm-name" data-mxl="leap" style="--dm-cols:5"></span></div>
+    <div class="wbs-mod-does">MXL / TAI</div>
+  </section>`;
+}
+
+let leapShown = false;
+export function paintMxl(root: HTMLElement): void {
+  const tai = Date.now() / 1000 + TAI_S;
+  setDotName(root.querySelector('[data-mxl="tai"]'), label(R100, ((tai % 86400) + 86400) % 86400), 11, 'green');
+  setDotName(root.querySelector('[data-mxl="idx"]'), String(Math.floor(tai * 48000)), 14, 'green');
+  const leap = root.querySelector('[data-mxl="leap"]');
+  if (leap && !(leapShown && leap.childElementCount)) { leapShown = true; setDotName(leap, `${TAI_S} S`, 5, 'green'); }
+}
