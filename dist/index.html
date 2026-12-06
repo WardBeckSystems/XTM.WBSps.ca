@@ -11,7 +11,7 @@
     (function() {
       var host = location.hostname;
       var params = new URLSearchParams(location.search);
-      var m = params.get('mode') || params.get('console') || params.get('theme') || location.hash.replace('#', '');
+      var m = params.get('mode') || params.get('console') || params.get('theme') || (location.hash.match(/(?:^#|\/)(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl)\b/) || [])[1] || location.hash.replace('#', '');
       var isMcLight = m === 'mccurdy-light' || m === 'mccurdy-com' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
       var isMcDark = m === 'mccurdy-dark' || m === 'mccurdy-ca' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
@@ -61,7 +61,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-CphLfBEr.js"></script>
+  <script type="module" crossorigin src="./assets/index-Dp8kzapk.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Dd8miMZA.css">
 </head>
 <body class="">
@@ -740,7 +740,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.3.36</span>
+            <span class="build-stamp">v2.3.37</span>
           </div>
         </div>
       </div>
@@ -1212,8 +1212,20 @@
   var onMxlHost = /(^|\.)mediaexchangelayer\.com$/i.test(host);
   var onWardBeckHost = /(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host);
 
-  if (urlMode && (urlMode === 'mccurdy-light' || urlMode === 'mccurdy-dark' || urlMode === 'wbs-ca' || urlMode === 'wbs-dark' || urlMode === 'mxl')) {
-    applyMode(urlMode);
+  // the skin a link carries: ?mode=…, #mxl, or the address the views write (#data/mxl). It was read as the whole
+  // hash, so "#data/mxl" never matched and every reload fell back to the host's skin (user, 2026-12-06: "mccurdy
+  // theme is not applying", "mxl theme not applying")
+  var SKINS = ['mccurdy-light', 'mccurdy-dark', 'wbs-ca', 'wbs-dark', 'mxl'];
+  var linkSkin = SKINS.indexOf(urlMode) >= 0 ? urlMode : (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl)\b/) || [])[1];
+  var savedSkin = null;
+  try { savedSkin = localStorage.getItem("xtm.mode"); } catch (e) {}
+  // wbsps.ca is the house's own address: it opens in the viewer's last skin (the brand domains keep theirs)
+  var onWbsPs = /(^|\.)wbsps\.ca$/i.test(host);
+  if (linkSkin) {
+    try { localStorage.setItem("xtm.mode", linkSkin); } catch (e) {}
+    applyMode(linkSkin);
+  } else if (onWbsPs && SKINS.indexOf(savedSkin) >= 0) {
+    applyMode(savedSkin);
   } else if (onMxlHost) {
     applyMode('mxl');
   } else if (onWardBeckCa) {
