@@ -517,3 +517,6 @@ body.theme-apk {
    where it is black here"): the router's, POD-33's and every copy of the console VU (dial-palette.ts ink #141008) */
 .theme-apk svg [stroke="#141008"] { stroke: #fff; }
 .theme-apk svg [fill="#141008"] { fill: #fff; }
+/* no lit face behind the meters in APK (user, 2026-12-06: "IN apk mode there should be no light BG of the vu
+   meters"): the copies of the console VU dark, their ink white (above) */
+.theme-apk .wr-art-meter :is(.xt-face, .xt-bloom) { display: none; }
