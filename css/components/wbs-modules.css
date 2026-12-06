@@ -424,7 +424,13 @@
 #mxlRingsStage .rc-tx-quad .rc-tx-half + .rc-tx-half { border-top: 1px solid rgba(0, 0, 0, 0.55); padding-top: 4px; }
 #mxlRingsStage .rc-tx-half.idle { opacity: 0.55; cursor: default; }
 #mxlRingsStage .rc-tx-half .wbs-mod-meter { flex: 1 1 0; min-height: 0; width: 100%; display: flex; justify-content: center; }
-#mxlRingsStage .rc-tx-half .rc-tx-bars { height: 100%; }
+#mxlRingsStage .rc-tx-half .wbs-mod-meter { align-items: center; }
+/* the small micro POD-22 pairs at their own fixed scale, the same in every quarter, never stretched (user, 2026-12-06:
+   "small scale POD 22/2") */
+#mxlRingsStage .rc-tx-half .rc-tx-bars.p22m-wide { flex: none; height: 64px; max-height: 100%; width: 100%; gap: 6px; justify-content: center; background: none; padding: 0; }
+#mxlRingsStage .rc-tx-half .rc-tx-bars .p22m-pair { height: 100%; display: flex; justify-content: center; }
+#mxlRingsStage .rc-tx-half .rc-tx-bars .p22m-pair svg { height: 100%; width: auto; max-width: 100%; }
+#mxlRingsStage .rc-tx-empty { cursor: default; }
 #mxlRingsStage .rc-tx-half .rc-tx-meter[aria-expanded="true"] { box-shadow: 0 0 0 2px #22c55e; }
 #mxlRingsStage .rc-tx-mod .rc-flow-ring-name { flex: none; width: 90%; cursor: text; }
 #mxlRingsStage .rc-tx-half.active .rc-flow-ring-name { outline: 2px solid #22c55e; outline-offset: 1px; }

@@ -7,7 +7,7 @@
  * ABB-1 and CBC panels live in generators-view.ts (tab "generators").
  */
 
-import { setDotName } from './xtm/lib/dot-name';
+import { setDotName, setDotAlarm } from './xtm/lib/dot-name';
 
 /** the HUD's screens: a value and the detail under it, a fixed number of characters each */
 const HUD_VAL = 13, HUD_SUB = 20;
@@ -344,7 +344,7 @@ export class DataStreamView {
         hud('rcEyeSec10', '-');
         hud('rcEyeHeadIndex', '-');
         hud('rcEyeHeadSec', 'NO RING DATA');
-        setLabel(this.ringsFresh() ? 'no test point' : 'NO MXL DATA · start ward-beck-audio-tab.py (port 8467)');
+        setLabel(this.ringsFresh() ? 'no test point' : 'NO TAP · start the Ward-Beck Audio Tap (port 8467)');
       }
     }
 
@@ -648,7 +648,7 @@ export class DataStreamView {
       this.flowRingsKey = key;
       const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
       grid.innerHTML = flows.length === 0
-        ? '<div class="rc-gen-empty">No MXL flows: start ward-beck-audio-tab.py (port 8467)</div>'
+        ? '<div class="rc-gen-empty rc-no-tap"></div>' // the yellow alarm, filled below
         : (() => {
           // Four transmitters to a module, one over the other, full height (user, 2026-12-06: "rebuild the
           // transmitters page … remove all Audio eyes from the transmitter modules … put 4 tx per module now"):
@@ -672,13 +672,15 @@ export class DataStreamView {
                 `<span class="wbs-key" data-brand="${k}">${l}</span>`).join('')}</div>
               </div></div>`;
           const out: string[] = [];
+          // a module short of four keeps each transmitter in its quarter: the rest stay empty, nothing stretched
+          const empty = '<div class="rc-tx-half rc-tx-empty" aria-hidden="true"></div>';
           for (let i = 0; i < flows.length; i += 4) {
             const four = flows.slice(i, i + 4);
             const models = four.map((f) => String(f.label).split(' · ')[0]);
             out.push(wbsModule({
               model: models[0], // the first's number (the others' on their titles); all did not fit
               cls: `rc-tx-mod rc-tx-quad${four.every((f) => f.idle) ? ' idle' : ''}`,
-              body: four.map((f, k) => half(f, i + k)).join(''),
+              body: four.map((f, k) => half(f, i + k)).join('') + empty.repeat(4 - four.length),
             }));
           }
           return out.join('');
@@ -728,7 +730,10 @@ export class DataStreamView {
           this.meterFlow(this.selectedPort || 8467, this.selectedFlowId);
         });
       });
-      this.txBars = new Map([...grid.querySelectorAll<HTMLElement>('[data-tx-bars]')].map((h) => [h.dataset.txBars!, new Pod22Rack8(h)]));
+      // the small micro POD-22 at its own scale, in pairs (1 2 · 3 4) with PK +6 0 −6 −12 −36 (as the 5.1 strip)
+      this.txBars = new Map([...grid.querySelectorAll<HTMLElement>('[data-tx-bars]')].map((h) => [h.dataset.txBars!, new Pod22Rack8(h, 8, true)]));
+      // no flows: the Tap isn't running (the yellow alarm, the message as its tooltip)
+      setDotAlarm(grid.querySelector('.rc-no-tap'), 'NO TAP: start the Ward-Beck Audio Tap (port 8467)', 8);
     }
     // lazy: the cards' meters and names are drawn only while the transmitters are on screen
     if (!isShown(grid)) return;
@@ -745,8 +750,6 @@ export class DataStreamView {
       grid.querySelector(`[data-flow-ring="${CSS.escape(f.flow_id)}"]`)?.classList.toggle('active', f.flow_id === eyeId);
       this.txBars.get(f.flow_id)?.render(f.idle || !Array.isArray(f.channels) ? null
         : { peak: f.channels.map((c: any) => c?.peak_db ?? -120), rms: f.channels.map((c: any) => c?.rms_db ?? -120) });
-      // the bars fill their slots (the POD-22 draws them at its own aspect)
-      grid.querySelectorAll(`[data-tx-bars="${CSS.escape(f.flow_id)}"] svg:not([preserveAspectRatio])`).forEach((v) => v.setAttribute('preserveAspectRatio', 'none'));
       this.paintBrands(grid, f);
       const tx = this.aes67For(f.flow_id);
       const strip = tx ? grid.querySelector(`[data-aes67="${CSS.escape(f.flow_id)}"]`) as HTMLElement | null : null;

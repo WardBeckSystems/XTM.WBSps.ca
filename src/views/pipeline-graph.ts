@@ -5,7 +5,7 @@
  *   1 ALSA HARDWARE → 2 PIPEWIRE GRAPH → 3 MXL SHARED MEMORY → 4 NETWORK AoIP
  *                                                        └── PTP clock band ──┘
  *
- * Fed by the ward-beck-audio-tab.py daemon: /api/pipeline (layers 1–3) and
+ * Fed by the Ward-Beck Audio Tap: /api/pipeline (layers 1–3) and
  * /api/aoip (layer 4 + the "multicast" block: SAP sessions, PTP clocks, SIP).
  * PTP is read passively by the daemon from the apk-ptp MQTT topic.
  * Nothing is synthesized: an empty lane means the daemon reported nothing.
