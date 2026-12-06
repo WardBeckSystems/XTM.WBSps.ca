@@ -8,7 +8,6 @@
 .ltc-mod .ltc-lock { position: absolute; top: 2px; right: -14px; width: 8px; height: 8px; }
 /* the legend: white silkscreen (the theme's ink), the UTC one's NTP lamp after it */
 .ltc-mod .ltc-legend { position: relative; height: 12px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
-.ltc-mod .ltc-start { width: 60%; height: var(--wbs-key, 17px); margin-top: 2px; font-size: 0.5rem; }
 /* TC-R, the reader (TCR.ts): the receiver, the timecode and its lamps, rate and user bits, the 80 bits as dots */
 .tcr-mod .tcr-grp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 8px; }
 .tcr-mod .tcr-grp .dm-select { width: 100%; max-width: 100%; box-sizing: border-box; }
@@ -28,3 +27,8 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .tcr-page-tc, .tcr-page-sub { width: 100%; line-height: 0; }
 .tcr-page-tc svg { width: 100%; height: auto; max-height: 80vh; }
 .tcr-page-sub svg { width: 60%; height: auto; display: block; margin: 0 auto; }
+/* RUN: a square lamp key like the M490's CH ON (insert-rack.css .ir-led-sq), RUN in silkscreen beside it */
+.ltc-mod .ltc-run-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.ltc-mod .ltc-start { width: 22px; height: 22px; padding: 0; cursor: pointer; }
+.ltc-mod .ltc-start:disabled { cursor: default; opacity: 0.6; }
+.ltc-mod .ltc-run-row b { font: 800 0.52rem/1 ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); }

@@ -9,13 +9,15 @@
  *                  synchronized), COMPUTER TIME (the computer's local time), OFFSET (UTC plus the zone offset picked
  *                  on its red screen). Each its running timecode on its own colour of dot matrix (user, 2026-12-06:
  *                  "three different colours time codes"): UTC green, COMPUTER TIME blue, OFFSET yellow (the user's
- *                  pick). Legends in white silkscreen. Each generator its START key (user: "each LTC generator should
- *                  start when active"): lit while its flow is written and its transmitter sends.
+ *                  pick). Legends in white silkscreen. Each generator its RUN key, a square lamp key like the
+ *                  M490's CH ON (user: "each LTC generator should start when active", "more like the WBS CH ON",
+ *                  "call it RUN"): lit while its flow is written and its transmitter sends; only a generator that
+ *                  runs shows its timecode (the others' screens dark).
  *
  *   TC-R           the reader: any flow in, the timecode and the bits of each word out (TCR.ts).
  *
- * The TAP makes the timecode (apps/ltc, wbs_generators::ltc). The screens run from this computer's clock whether or not
- * it is there (user: "each should have COMPUTER TIME"); without it the START keys are dim.
+ * The TAP makes the timecode (apps/ltc, wbs_generators::ltc); a running generator's screen counts from this computer's
+ * clock on the TAP's rules. Without the TAP the RUN keys are dim.
  */
 
 import { shownFrames } from '../../src/modules/visible-loop';
@@ -44,7 +46,7 @@ function genHtml(r: Rate, ref: Ref): string {
   return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
       <div class="ltc-legend">${NAMES[ref]}${lamp}</div><span class="dm-name ltc-tc" data-ltc-tc="${r.key}:${ref}" style="--dm-cols:${COLS}"></span>
       ${ref === 'offset' ? offsetPick(r) : ''}
-      <button type="button" class="wbs-key ltc-start${ltc.active(r.key, ref) ? ' active' : ''}" data-ltc-start="${r.key}:${ref}" aria-pressed="${ltc.active(r.key, ref)}"${ltc.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"'}>START</button>
+      <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${r.model} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref)}"${ltc.online ? ' title="RUN: the timecode and its transmitter (lit while they run)"' : ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"'}></button><b>RUN</b></span>
     </div>`;
 }
 
@@ -97,6 +99,8 @@ export class LtcView {
     for (const r of RATES) {
       for (const ref of REFS) {
         const el = this.el.querySelector(`[data-ltc-tc="${r.key}:${ref}"]`);
+        // only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count")
+        if (!ltc.active(r.key, ref)) { setDotName(el, '', COLS, INK[ref]); continue; }
         const day = (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400;
         setDotName(el, label(r, day), COLS, INK[ref]);
       }
