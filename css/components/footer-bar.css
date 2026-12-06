@@ -82,6 +82,11 @@
   color: #ffffff;
 }
 
+/* APK.audio, right of WBSps.ca: the orange O (index.html #btnApk) */
+.apk-btn { color: #cbd5e1; }
+.apk-btn:hover { color: #ffffff; }
+.apk-btn svg.apk-o { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; } /* the O its full size, not the badges' padding */
+
 /* Legacy class compatibility */
 .mc-toggle { gap: 8px; margin-right: 0; }
 .mc-toggle-text {

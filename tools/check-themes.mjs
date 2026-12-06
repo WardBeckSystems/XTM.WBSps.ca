@@ -20,6 +20,7 @@ const THEMES = {
   'wbs-ca.css': ['theme-wbs-ca'],
   'wbs-com.css': ['theme-wbs-dark'],
   'mxl.css': ['theme-mxl'],
+  'apk.css': ['theme-apk'],
   'mccurdy-ca.css': ['theme-mccurdy-dark'],
   'mccurdy-com.css': ['theme-mccurdy', 'theme-mccurdy-light'],
 };

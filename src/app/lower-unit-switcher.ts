@@ -153,6 +153,10 @@ const tinyFits = () => !POPOUT && !landFits() && window.innerHeight < TINY_H;
 const SMALL_H = 600, SMALL_TOUCH = 1100;
 const smallFits = () => !POPOUT && !tinyFits() && (window.innerHeight < SMALL_H
   || (coarse() && Math.min(window.innerWidth, window.innerHeight) < SMALL_TOUCH));
+/** APK.audio's theme: two racks, nothing else */
+const apkTheme = () => !POPOUT && document.body.classList.contains('theme-apk');
+/** two racks showing (quadrants, or APK.audio): Shift + click puts a view in the second */
+const twoRacks = () => document.documentElement.classList.contains('xtm-quad') || document.documentElement.classList.contains('xtm-apk');
 const QUAD_MIN_W = 2400;
 const QUAD_SHORT_MIN_W = 1600;
 const QUAD_B_KEY = 'xtm.quad.b.v1';
@@ -296,7 +300,7 @@ export function initLowerUnitSwitcher(): void {
     e.stopPropagation();
     const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
     if (!keys.length) return;
-    const b = (e as MouseEvent).shiftKey && document.documentElement.classList.contains('xtm-quad');
+    const b = (e as MouseEvent).shiftKey && twoRacks();
     const on = g.querySelector<HTMLElement>(b ? '.footer-view-btn.active-b[data-view]' : '.footer-view-btn.active[data-view]');
     const last = lastIn.get(g);
     const next = on ? keys[(keys.indexOf(on) + 1) % keys.length] : last && keys.includes(last) ? last : keys[0];
@@ -378,23 +382,29 @@ export function initLowerUnitSwitcher(): void {
     if (asked) wantPage = page;
     currentMode = mode;
     currentPage = page;
-    const tiny = tinyFits();
+    // APK.audio (css/themes/apk.css): two racks, one over the other, and nothing else: no meters, no POD-22, no
+    // loudness (user, 2026-12-06: "it is 2 racks tall no XTM 4 and No POD 22")
+    const apk = apkTheme();
+    document.documentElement.classList.toggle('xtm-apk', apk);
+    if (apk && mode === 'loudness') { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
+    const tiny = !apk && tinyFits();
     document.documentElement.classList.toggle('xtm-tiny', tiny);
-    const small = smallFits();
+    const small = !apk && smallFits();
     document.documentElement.classList.toggle('xtm-small', small);
     document.documentElement.classList.toggle('xtm-land', small && landFits());
     // a phone with a rack picked (not the loudness): the meters, the POD-22 and that rack (css/components/small.css)
     document.documentElement.classList.toggle('xtm-small-rack', small && mode !== 'loudness');
-    const quad = !tiny && !small && quadFits();
+    const quad = !apk && !tiny && !small && quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }
+    const two = quad || apk; // two racks: A and B
     if (mode !== 'loudness') { rackA = mode; pageA = page; }
     if (rackA === rackB && pageA === pageB) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
     const buttons = all();
     for (const btn of buttons) {
       const on = btn.dataset.view === mode && pageOf(btn) === page;
       btn.classList.toggle('active', on);
-      btn.classList.toggle('active-b', quad && btn.dataset.view === rackB && pageOf(btn) === pageB);
+      btn.classList.toggle('active-b', two && btn.dataset.view === rackB && pageOf(btn) === pageB);
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
     }
@@ -431,12 +441,12 @@ export function initLowerUnitSwitcher(): void {
         const el = document.getElementById(id);
         if (!el) continue;
         // quadrants: loudness always, rack A on the left, rack B on the right
-        const a = quad ? m === rackA : m === mode, b = quad && m === rackB;
-        el.classList.toggle('quad-a', quad && a);
+        const a = two ? m === rackA : m === mode, b = two && m === rackB;
+        el.classList.toggle('quad-a', two && a);
         el.classList.toggle('quad-b', b);
         const shown = a || b || (quad && m === 'loudness');
         el.style.display = shown ? STAGES[m].display : 'none';
-        if (a) showRackPage(el, quad ? pageA : page);
+        if (a) showRackPage(el, two ? pageA : page);
         else if (b) showRackPage(el, pageB);
       }
     }
@@ -463,7 +473,7 @@ export function initLowerUnitSwitcher(): void {
     if (e.ctrlKey || e.metaKey) { popOut(btn.dataset.view as LowerUnitMode, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
     // quadrants: Shift + click puts the view in the right-hand rack
     const v = btn.dataset.view as LowerUnitMode;
-    if (e.shiftKey && document.documentElement.classList.contains('xtm-quad') && v !== 'loudness') {
+    if (e.shiftKey && twoRacks() && v !== 'loudness') {
       rackB = v; pageB = pageOf(btn);
       if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }
       try { localStorage.setItem(QUAD_B_KEY, v); } catch {}
@@ -536,8 +546,8 @@ export function initLowerUnitSwitcher(): void {
     cancelAnimationFrame(quadRaf);
     quadRaf = requestAnimationFrame(() => {
       const cl = document.documentElement.classList;
-      if (tinyFits() !== cl.contains('xtm-tiny') || smallFits() !== cl.contains('xtm-small') || (smallFits() && landFits()) !== cl.contains('xtm-land')
-        || (!cl.contains('xtm-tiny') && !cl.contains('xtm-small') && quadFits() !== cl.contains('xtm-quad'))) setMode(currentMode, currentPage);
+      if (apkTheme() !== cl.contains('xtm-apk') || (!apkTheme() && tinyFits() !== cl.contains('xtm-tiny')) || (!apkTheme() && (smallFits() !== cl.contains('xtm-small') || (smallFits() && landFits()) !== cl.contains('xtm-land')))
+        || (!apkTheme() && !cl.contains('xtm-tiny') && !cl.contains('xtm-small') && quadFits() !== cl.contains('xtm-quad'))) setMode(currentMode, currentPage);
       else if (document.documentElement.classList.contains('xtm-quad')) quadColumns();
     });
   });

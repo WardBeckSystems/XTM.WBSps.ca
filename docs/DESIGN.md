@@ -99,8 +99,8 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 
 ## 4. Themes
 
-1. **Five themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
-   McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`). A theme rule lives only in its file, so one theme
+1. **Six themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
+   APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`). A theme rule lives only in its file, so one theme
    can change without touching another; no `body:not(...)`, no multi-theme `:is()`. `node tools/check-themes.mjs`
    enforces it before every build.
 2. **Every view follows the theme.** No hex colours in view code; use the theme's tokens (canvas code reads them with
@@ -110,6 +110,11 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 4. **The theme survives a reload.** The address carries it (`#data/mxl`), and it wins over the host's own skin. On
    wbsps.ca with no theme in the address, the viewer's last theme (`xtm.mode`) opens; the brand domains
    (Ward-Beck.ca, McCurdyRadio.*, MediaExchangeLayer.com) keep theirs (2026-12-06).
+5. **Every logo push is a full reset** to that theme as it starts: its saved meter forgotten (MXL: its housing,
+   sweep and COS φ range too). The logos never cycle meter styles (2026-12-06).
+6. **APK.audio** (the orange O, right of WBSps.ca in the footer): orange #f4902c (R244 G144 B44) on the Ward-Beck.com
+   black; two racks, one over the other, and nothing else: no XTM meters, no POD-22, no loudness. A tab key fills
+   the top rack, Shift + click the bottom one, as in quadrants (2026-12-06).
 
 ## 5. Signals
 
