@@ -3,7 +3,11 @@
    has rotated them to (user, 2026-12-06: "pressing the APK audio should rotate the rack themes"). */
 /* two racks, one over the other: no XTM meters, no POD-22, no loudness (src/app/lower-unit-switcher.ts sets the
    racks quad-a / quad-b, as in quadrants) */
-html.xtm-apk :is(#visualizerStage, #pod22Wrap, #dbfsStage, .quad-sash) { display: none !important; }
+html.xtm-apk :is(#pod22Wrap, #dbfsStage, .quad-sash) { display: none !important; }
+/* the console meters out of sight but still drawn: the copies of them (the phase meter, the POD-33 and router VUs)
+   take their art and gradients from them, so the other themes keep their own look in this layout (user, 2026-12-06:
+   "in APK theme only", "leave the mccurdy and WBS the old styling") */
+html.xtm-apk #visualizerStage { position: fixed !important; left: 0; top: 0; width: 100vw; opacity: 0; z-index: -1; pointer-events: none; }
 html.xtm-apk .meter-stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--apk-side-w, 96px);

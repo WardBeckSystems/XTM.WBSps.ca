@@ -4,7 +4,7 @@
    meter"): a VU module, the SCALE module (as wide as the scale's margin, --dbfs-padl) and the LOUDNESS module. The
    scope's one canvas runs under the SCALE and LOUDNESS frames: their tops, feet and aluminium trim are drawn over it. */
 #dbfsStage { flex-direction: row; }
-#dbfsStage > .dbfs-vu-mod { flex: none; height: 100%; aspect-ratio: 3.2 / 5.25; max-width: 100%; }
+#dbfsStage > .dbfs-vu-mod { flex: none; height: 100%; aspect-ratio: 1.6 / 5.25; max-width: 100%; }
 #dbfsStage > .dbfs-vu-mod .ir-panel-grp { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; }
 #dbfsStage > .dbfs-inner { min-width: 0; }
 .dbfs-mods { position: absolute; inset: 0; display: flex; pointer-events: none; z-index: 2; }
@@ -28,3 +28,7 @@
 #dbfsStage .dbfs-vu-mod .ir-vu::after { position: absolute; top: calc(100% + 6px); left: 0; right: 0; text-align: center; font: 800 0.7rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
 #dbfsStage .dbfs-vu-mod .ir-vu[data-ir-vu="vu_l"]::after { content: 'L'; }
 #dbfsStage .dbfs-vu-mod .ir-vu[data-ir-vu="vu_r"]::after { content: 'R'; }
+/* no metal on the loudness modules (user, 2026-12-06: "no metal on the loudness panels"): no aluminium trim at their
+   edges, the plates meet */
+#dbfsStage .dbfs-vu-mod { --wbs-trim: linear-gradient(transparent, transparent) !important; }
+#dbfsStage .dbfs-frame { background: none !important; }

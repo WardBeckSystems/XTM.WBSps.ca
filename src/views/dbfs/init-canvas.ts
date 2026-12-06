@@ -7,9 +7,10 @@ import { panelHtml, vuSize, installKnobDefs, type Panel } from '../../modules/in
 const VU_W = 40.64;
 const [VW, VH] = vuSize(VU_W);
 // two of them, LEFT and RIGHT (user, 2026-12-06: "I would like this ... to be 2 vertical meters", "Left and Right")
-const DBFS_VU_PANEL: Panel = { w: VU_W * 2, top: 128, bottom: 8, items: [
-  { kind: 'vu', at: [VU_W / 2 - VW / 2, 64 - VH / 2], w: VW, h: VH, meter: 'vu_l' },
-  { kind: 'vu', at: [VU_W * 1.5 - VW / 2, 64 - VH / 2], w: VW, h: VH, meter: 'vu_r' },
+// one module wide, the two side by side (user, 2026-12-06: "1 module wide")
+const DBFS_VU_PANEL: Panel = { w: VU_W, top: 128, bottom: 8, items: [
+  { kind: 'vu', at: [VU_W / 4, 68], w: VW, h: VH, meter: 'vu_l' },
+  { kind: 'vu', at: [(VU_W * 3) / 4, 68], w: VW, h: VH, meter: 'vu_r' },
 ] };
 import { queryHudElements, bindHudTraceToggles, bindDrawerTraceToggles } from './hud-toggles';
 import { bindCaptureControls } from './capture-controls';
