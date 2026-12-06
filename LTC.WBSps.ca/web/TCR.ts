@@ -28,8 +28,11 @@ function pick(): string {
   const ltcs = flows.filter((f) => started.has(f.id)).map((f) => opt(f.id, f.label)).join('');
   const rest = flows.filter((f) => !f.id.startsWith('wbs-ltc-')).map((f) => opt(f.id, `${f.label} (${f.channels})`)).join('');
   const lost = cur && !flows.some((f) => f.id === cur) ? opt(cur, r?.label || cur) : '';
-  return `<select class="ltc-rx" data-ltc-rx aria-label="TC-R receives"${ltc.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it reads the timecode"'}>
-    <option value="">${ltc.online ? 'RECEIVE —' : 'no TAP'}</option>${lost}${ltcs ? `<optgroup label="LTC (started)">${ltcs}</optgroup>` : ''}${rest ? `<optgroup label="AUDIO">${rest}</optgroup>` : ''}</select>`;
+  // a TAP from before TC-R answers /api/ltc without a reader: it cannot receive (install the new one)
+  const old = ltc.online && !r;
+  const off = !ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it reads the timecode"' : old ? ' disabled title="This Ward-Beck Audio Tap has no TC-R: install the new one (linux/install.sh)"' : '';
+  return `<select class="ltc-rx" data-ltc-rx aria-label="TC-R receives"${off}>
+    <option value="">${!ltc.online ? 'no TAP' : old ? 'UPDATE TAP' : 'RECEIVE —'}</option>${lost}${ltcs ? `<optgroup label="LTC (started)">${ltcs}</optgroup>` : ''}${rest ? `<optgroup label="AUDIO">${rest}</optgroup>` : ''}</select>`;
 }
 
 const lamp = (key: string, name: string, title: string) =>
@@ -64,7 +67,8 @@ export function paintTcr(root: Element): void {
   const r = ltc.state?.reader;
   const on = !!r?.locked;
   setDotName(root.querySelector('[data-tcr="tc"]'), r?.tc ?? '--:--:--:--', 11, on ? 'green' : 'red');
-  setDotName(root.querySelector('[data-tcr="rate"]'), r?.rate ?? (r?.source ? 'NO LTC' : '-'), 8, 'green');
+  const old = ltc.online && !r;
+  setDotName(root.querySelector('[data-tcr="rate"]'), old ? 'OLD TAP' : r?.rate ?? (r?.source ? 'NO LTC' : '-'), 8, old ? 'yellow' : 'green');
   setDotName(root.querySelector('[data-tcr="user"]'), r?.user ?? '--------', 8, 'green');
   const lit: Record<string, boolean> = { lock: on, drop: on && !!r?.drop, colour: on && !!r?.colour, parity: on && !!r?.parity_ok };
   root.querySelectorAll<HTMLElement>('[data-tcr-lamp]').forEach((l) => l.classList.toggle('lit', lit[l.dataset.tcrLamp!]));
