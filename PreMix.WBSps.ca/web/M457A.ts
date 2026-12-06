@@ -18,9 +18,9 @@ export const masterKnob = (ch: 'a' | 'b', cx: number): PanelKnob => ({
 const [VW, VH] = vuSize(STRIP); // the M466M / M467 VU, never another size
 
 const channel = (ch: 'a' | 'b'): PanelItem[] => {
-  const cx = (ch === 'a' ? 0 : 1) * STRIP + STRIP / 2, C = ch.toUpperCase();
+  const cx = STRIP / 2, C = ch.toUpperCase();
   return [
-    { kind: 'text', at: [cx, 124], s: `CHANNEL ${C}`, size: 2.3 },
+    { kind: 'html', key: `name_${ch}`, at: [cx, 124], w: 30 },
     // the VU on the left, SW10 (MIX / EXT) beside it
     { kind: 'vu', at: [cx - 7, 116 - VH / 2], w: VW, h: VH, meter: `vu_${ch}` },
     { kind: 'push', key: `src_${ch}`, label: `CHANNEL ${C}: the M457s' bus ${C}`, at: [cx + 11, 106], d: 7, colour: 'black', value: 0 },
@@ -31,7 +31,8 @@ const channel = (ch: 'a' | 'b'): PanelItem[] => {
     masterKnob(ch, cx), { kind: 'text', at: [cx, 12.5], s: 'MASTER LEVEL', size: 2.1 },
   ];
 };
-export const M457A_PANEL: Panel = { w: STRIP * 2, top: 128, bottom: 8, items: [...channel('a'), ...channel('b')] };
+/** Each channel its own module (user, 2026-12-06: "2 modules") */
+export const m457aPanel = (ch: 'a' | 'b'): Panel => ({ w: STRIP, top: 128, bottom: 8, items: channel(ch) });
 
 export function m457aHtml(): string {
   const { a, b } = premix.s.master;
@@ -39,11 +40,13 @@ export function m457aHtml(): string {
   const html = {
     ext_a: pick('data-pm-ext="a"', a.ext, a.ext_label, 'EXTERNAL A'),
     ext_b: pick('data-pm-ext="b"', b.ext, b.ext_label, 'EXTERNAL B'),
+    name_a: '<span class="pm-bus-name" data-pm-bus-name="a" role="button" tabindex="0" title="Name channel A (the M457s\' A keys take it)"></span>',
+    name_b: '<span class="pm-bus-name" data-pm-bus-name="b" role="button" tabindex="0" title="Name channel B (the M457s\' B keys take it)"></span>',
   };
-  return `<div class="ir-slot pm-slot" data-rack-units="2" style="width:350px;min-width:350px">
-    <section class="wbs-mod ir-mod pm-mod" data-pm="M457A" style="--rack-units:2" aria-label="M457A Pre-Mixer Master" title="M457A Pre-Mixer Master (1975|8): the summing point, channels A and B">
+  return (['a', 'b'] as const).map((ch) => `<div class="ir-slot pm-slot" data-rack-units="1">
+    <section class="wbs-mod ir-mod pm-mod" data-pm="M457A" aria-label="M457A Pre-Mixer Master channel ${ch.toUpperCase()}" title="M457A Pre-Mixer Master (1975|8): the summing point, channel ${ch.toUpperCase()}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M457A</span></div>
-      <div class="wbs-mod-grp ir-panel-grp${premix.online ? '' : ' ir-idle'}">${panelHtml({ id: 'M457A' }, M457A_PANEL, s, html)}</div>
-      <div class="wbs-mod-does">${esc('Pre-Mixer Master')}</div>
-    </section></div>`;
+      <div class="wbs-mod-grp ir-panel-grp${premix.online ? '' : ' ir-idle'}">${panelHtml({ id: 'M457A' }, m457aPanel(ch), s, html)}</div>
+      <div class="wbs-mod-does">MASTER</div>
+    </section></div>`).join('');
 }

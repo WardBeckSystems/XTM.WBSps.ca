@@ -76,3 +76,13 @@ class PreMixClient {
 }
 
 export const premix = new PreMixClient();
+
+/** The buses' names, A and B: the user's, on yellow (user, 2026-12-06: "channel A and B should be Yellow namable and
+ *  when named then channels inherit the bus name"); kept in this browser */
+const BUS_KEY = 'xtm.premix.bus';
+export const BUS_NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(BUS_KEY) || '{}'); } catch { return {}; } })();
+export const busName = (ch: 'a' | 'b') => (BUS_NAMES[ch] || ch).toUpperCase();
+export const setBusName = (ch: 'a' | 'b', v: string) => {
+  if (v) BUS_NAMES[ch] = v; else delete BUS_NAMES[ch];
+  try { localStorage.setItem(BUS_KEY, JSON.stringify(BUS_NAMES)); } catch {}
+};

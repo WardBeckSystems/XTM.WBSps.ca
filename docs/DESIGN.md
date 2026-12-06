@@ -129,6 +129,17 @@ FADERS …), each tab named for its group (data-rack-page-names). With two racks
 what feeds it into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
 generators, FILTERS / DYNAMICS their racks, PRE-MIX, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
 
+### Pairs in APK.audio's two racks
+
+In the APK layout only, a view picked in one rack that has a partner loads the partner in the other rack, once, then
+lets it go: the other rack stays free to change. Partners: a transmitters page and what feeds it (TX_SOURCE), FADERS
+and FADER ROUTE (PARTNER, lower-unit-switcher.ts).
+
+### PRE-MIX as modules
+
+Each M457 input is its own module (two M457s: eight modules) and each M457A channel too (two). Channel A and B carry
+yellow names (dot keyboard, localStorage xtm.premix.bus); the M457s' A / B keys are labelled with them.
+
 ### Lone panels
 
 A module can stand alone at its own address, its module id: `ward-beck.ca/M494.3` (or `?panel=M494.3`) is the

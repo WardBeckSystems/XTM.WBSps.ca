@@ -16,7 +16,7 @@
 import type { Panel, PanelItem, PanelKnob } from '../../src/modules/insert-rack';
 import { panelHtml } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
-import { premix, OWN, type Mixer } from './premix';
+import { premix, OWN, busName, type Mixer } from './premix';
 
 export const STRIP = 40.64;
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -31,8 +31,7 @@ export const levelKnob = (n: number, cx: number): PanelKnob => ({
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: dB,
 });
 
-const strip = (n: number): PanelItem[] => {
-  const cx = (n - 1) * STRIP + STRIP / 2;
+const strip = (n: number, cx = STRIP / 2): PanelItem[] => {
   return [
     { kind: 'text', at: [cx, 122], s: `INPUT ${n}`, size: 2.3 },
     { kind: 'html', key: `in${n}`, at: [cx, 113], w: 34 },
@@ -41,10 +40,12 @@ const strip = (n: number): PanelItem[] => {
     { kind: 'led', label: `input ${n} has level`, at: [cx, 35], colour: 'green', meter: `sig${n}` },
     { kind: 'push', key: `a${n}`, label: `INPUT ${n} to bus A`, at: [cx - 8, 22], d: 8, colour: 'white' },
     { kind: 'push', key: `b${n}`, label: `INPUT ${n} to bus B`, at: [cx + 8, 22], d: 8, colour: 'white' },
-    { kind: 'text', at: [cx - 8, 14.5], s: 'A', size: 2.4 }, { kind: 'text', at: [cx + 8, 14.5], s: 'B', size: 2.4 },
+    // the buses' names under their keys (the M457A's yellow names: busName)
+    { kind: 'html', key: `bus_a${n}`, at: [cx - 8, 14.5], w: 18 }, { kind: 'html', key: `bus_b${n}`, at: [cx + 8, 14.5], w: 18 },
   ];
 };
-export const M457_PANEL: Panel = { w: STRIP * 4, top: 128, bottom: 8, items: [1, 2, 3, 4].flatMap(strip) };
+/** Each input its own module (user, 2026-12-06: "this should be 8 modules": two M457s, four inputs each) */
+export const m457Panel = (n: number): Panel => ({ w: STRIP, top: 128, bottom: 8, items: strip(n) });
 
 /** A red input selector: any MXL flow but the rack's own outputs. */
 export function pick(attrs: string, cur: string, label: string, name: string): string {
@@ -61,13 +62,15 @@ export function m457Html(id: string): string {
   m.inputs.forEach((i, k) => {
     const n = k + 1;
     Object.assign(s, { [`s${n}`]: i.sens_db, [`l${n}`]: i.level_db, [`a${n}`]: i.a, [`b${n}`]: i.b });
+    html[`bus_a${n}`] = `<span class="pm-bus" data-pm-bus="a">${esc(busName('a'))}</span>`;
+    html[`bus_b${n}`] = `<span class="pm-bus" data-pm-bus="b">${esc(busName('b'))}</span>`;
     html[`in${n}`] = pick(`data-pm-mixer="${id}" data-pm-input="${n}"`, i.flow, i.label, `INPUT ${n}`);
   });
   const nr = id.split('.')[1];
-  return `<div class="ir-slot pm-slot" data-rack-units="4" style="width:700px;min-width:700px">
-    <section class="wbs-mod ir-mod pm-mod" data-pm="${id}" style="--rack-units:4" aria-label="${esc(`M457${nr ? ` #${nr}` : ''} 4x2 Pre-Mixer`)}" title="${esc(m.error || 'M457 4×2 Pre-Mixer (1975|8): four inputs onto summing buses A and B')}">
+  return [1, 2, 3, 4].map((n) => `<div class="ir-slot pm-slot" data-rack-units="1">
+    <section class="wbs-mod ir-mod pm-mod" data-pm="${id}" aria-label="${esc(`M457${nr ? ` #${nr}` : ''} input ${n}`)}" title="${esc(m.error || `M457 4×2 Pre-Mixer (1975|8), input ${n}: onto summing buses A and B`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M457</span></div>
-      <div class="wbs-mod-grp ir-panel-grp${premix.online ? '' : ' ir-idle'}">${panelHtml({ id }, M457_PANEL, s, html)}</div>
-      <div class="wbs-mod-does">${m.error ? `<span class="pm-err">${esc(m.error)}</span>` : '4×2 Pre-Mixer'}</div>
-    </section></div>`;
+      <div class="wbs-mod-grp ir-panel-grp${premix.online ? '' : ' ir-idle'}">${panelHtml({ id }, m457Panel(n), s, html)}</div>
+      <div class="wbs-mod-does">${m.error && n === 1 ? `<span class="pm-err">${esc(m.error)}</span>` : 'PRE-MIXER'}</div>
+    </section></div>`).join('');
 }

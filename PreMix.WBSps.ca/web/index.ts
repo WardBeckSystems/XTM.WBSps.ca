@@ -10,7 +10,9 @@
 import { installKnobDefs, toT, fromT, moveVane, fitVus, type PanelKnob } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
-import { premix, MIXERS } from './premix';
+import { premix, MIXERS, busName, setBusName, BUS_NAMES } from './premix';
+import { setDotName } from '../../src/views/xtm/lib/dot-name';
+import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 import { m457Html, sensKnob, levelKnob } from './M457';
 import { m457aHtml, masterKnob } from './M457A';
 
@@ -49,6 +51,19 @@ export class PreMixView {
       else premix.set({ id: t.dataset.pmMixer, input: +t.dataset.pmInput!, flow: t.value });
     });
     this.el.addEventListener('click', (e) => {
+      const nm = (e.target as HTMLElement).closest<HTMLElement>('[data-pm-bus-name]');
+      if (nm) {
+        const ch = nm.dataset.pmBusName as 'a' | 'b';
+        openDotKeyboard({
+          title: `CHANNEL ${ch.toUpperCase()} NAME`, value: BUS_NAMES[ch] ?? '', max: 8, words: Object.values(BUS_NAMES),
+          done: (v) => {
+            setBusName(ch, v);
+            this.el.querySelectorAll<HTMLElement>(`[data-pm-bus-name="${ch}"]`).forEach((x) => setDotName(x, busName(ch), 8, 'yellow'));
+            this.el.querySelectorAll<HTMLElement>(`[data-pm-bus="${ch}"]`).forEach((x) => { x.textContent = busName(ch); });
+          },
+        });
+        return;
+      }
       const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
       if (!b || !premix.online) return;
       const id = b.dataset.irMod!, key = b.dataset.irKey!;
@@ -66,6 +81,7 @@ export class PreMixView {
   private render(): void {
     if (this.dragging) return;
     this.el.innerHTML = `<div class="wbs-bay ir-bay pm-bay">${MIXERS.map(m457Html).join('')}${m457aHtml()}</div>`;
+    this.el.querySelectorAll<HTMLElement>('[data-pm-bus-name]').forEach((e) => setDotName(e, busName(e.dataset.pmBusName as 'a' | 'b'), 8, 'yellow'));
     fitVus(this.el); // the M466M / M467 VU's size on this two-wide module
     this.stamp = -1;
   }
@@ -111,16 +127,14 @@ export class PreMixView {
     this.stamp = premix.stamp;
     if (fresh) {
       for (const id of MIXERS) {
-        const m = this.el.querySelector(`[data-pm="${id}"]`);
         premix.mixer(id).inputs.forEach((i, k) => {
           const lit = premix.online && Math.max(-120, ...i.dbfs) > -50;
-          m?.querySelector(`[data-ir-lamp="sig${k + 1}"]`)?.classList.toggle('lit', lit);
+          this.el.querySelector(`[data-pm="${id}"] [data-ir-lamp="sig${k + 1}"]`)?.classList.toggle('lit', lit);
         });
       }
     }
-    const master = this.el.querySelector('[data-pm="M457A"]');
     for (const ch of ['a', 'b'] as const) {
-      const needle = master?.querySelector(`[data-ir-vu="vu_${ch}"] .ir-vu-needle`);
+      const needle = this.el.querySelector(`[data-pm="M457A"] [data-ir-vu="vu_${ch}"] .ir-vu-needle`);
       const d = premix.s.master[ch].dbfs;
       // 0 VU at the console's −20 dBFS
       if (needle) moveVane(needle, premix.online && d.length ? Math.max(...d) + 20 : -30);
