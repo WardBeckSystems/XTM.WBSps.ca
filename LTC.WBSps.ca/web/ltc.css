@@ -9,3 +9,15 @@
 /* the legend: white silkscreen (the theme's ink), the UTC one's NTP lamp after it */
 .ltc-mod .ltc-legend { position: relative; height: 12px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
 .ltc-mod .ltc-start { width: 60%; height: var(--wbs-key, 17px); margin-top: 2px; font-size: 0.5rem; }
+/* TC-R, the reader (TCR.ts): the receiver, the timecode and its lamps, rate and user bits, the 80 bits as dots */
+.tcr-mod .tcr-grp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 8px; }
+.tcr-mod .tcr-grp .dm-select { width: 100%; max-width: 100%; box-sizing: border-box; }
+.tcr-mod .tcr-lamps { display: flex; gap: 6px; justify-content: center; }
+.tcr-mod .tcr-lamp { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tcr-mod .tcr-lamp .ir-led { width: 8px; height: 8px; }
+.tcr-mod .tcr-lamp b { font: 800 0.45rem/1 ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); }
+.tcr-mod .tcr-bits { width: 100%; background: #050605; border-radius: 2px; }
+.tcr-mod .tcr-bits circle { fill: #0c2a14; }
+.tcr-mod .tcr-bits circle.on { fill: #3dff7a; }
+.tcr-mod .tcr-bits circle.sync { fill: #2a1d05; }
+.tcr-mod .tcr-bits circle.sync.on { fill: #ffb020; }

@@ -3,7 +3,7 @@
  * The LTC generators' client (Ward-Beck Audio Tap apps/ltc, /api/ltc): seven rates × UTC / COMPUTER / OFFSET, each a
  * mono 48 kHz flow wbs-ltc-<rate>-<ref> with its own AES67 transmitter (.161 … .181).
  *
- * The TAP is polled once a second while the rack shows (its references' shifts, NTP, the OFFSET picks); the running
+ * The TAP is polled ten times a second while the rack shows (TC-R's word) (its references' shifts, NTP, the OFFSET picks); the running
  * timecode on the screens is worked out here from this computer's clock on the TAP's own rules (`label`, the same
  * drop-frame arithmetic as wbs_generators::ltc), so it runs at frame rate without asking the TAP each frame.
  */
@@ -15,8 +15,15 @@ const DAEMON = 'http://localhost:8467';
 export type Ref = 'utc' | 'computer' | 'offset';
 export interface LtcGen { ref: Ref; flow_id: string; label: string; tc: string; shift_s: number; locked: boolean; active: boolean }
 export interface LtcRate { key: string; model: string; fps: number; name: string; drop: boolean; offset_s: number; gens: LtcGen[] }
+/** TC-R, the reader (the TAP's apps/ltc reader.rs) */
+export interface LtcReader {
+  source: string; channel: number; label: string; channels: number; locked: boolean;
+  tc: string | null; rate: string | null; drop: boolean | null; colour: boolean | null; user: string | null;
+  flags: boolean[] | null; parity_ok: boolean | null; bits: string | null; fps_heard: number; peak_dbfs: number; words: number; error: string;
+}
 export interface LtcState {
   running: boolean;
+  reader?: LtcReader;
   ntp: { synchronized: boolean; pps: boolean };
   local_offset_s: number;
   offsets: { s: number; label: string }[];
@@ -62,8 +69,10 @@ export function offsetText(s: number): string {
 class Ltc {
   state: LtcState | null = null;
   online = false;
+  /** counts the TAP's answers (the reader's screens are painted again only when it moved) */
+  stamp = 0;
   private listeners = new Set<() => void>();
-  private timer = new ShownTimer(1000, () => void this.poll());
+  private timer = new ShownTimer(100, () => void this.poll());
   private busy = false;
 
   onChange(cb: () => void): void { this.listeners.add(cb); }
@@ -76,8 +85,9 @@ class Ltc {
     this.busy = true;
     try {
       const d = (await (await fetch(`${DAEMON}/api/ltc`, { cache: 'no-store' })).json()) as LtcState;
-      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), d.ntp, this.online]);
-      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), this.state.ntp, true]) : '';
+      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), d.ntp, this.online, d.reader?.source, d.reader?.label]);
+      this.stamp++;
+      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), this.state.ntp, true, this.state.reader?.source, this.state.reader?.label]) : '';
       this.state = d;
       this.online = true;
       if (shape !== was) this.emit();
@@ -107,6 +117,16 @@ class Ltc {
     this.emit();
     try {
       const d = await (await fetch(`${DAEMON}/api/ltc`, { method: 'POST', body: JSON.stringify({ key: rateKey, ref, active: on }) })).json();
+      if (d?.rates) this.state = d;
+    } catch { /* the next poll says */ }
+    this.emit();
+  }
+
+  /** TC-R's receiver: a flow id ('' = nothing) */
+  async setReader(source: string): Promise<void> {
+    if (this.state?.reader) this.state.reader.source = source;
+    try {
+      const d = await (await fetch(`${DAEMON}/api/ltc`, { method: 'POST', body: JSON.stringify({ reader: { source, channel: 0 } }) })).json();
       if (d?.rates) this.state = d;
     } catch { /* the next poll says */ }
     this.emit();

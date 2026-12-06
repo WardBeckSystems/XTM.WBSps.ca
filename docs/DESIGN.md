@@ -91,7 +91,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    synchronized), COMPUTER TIME (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its
    own mono 48 kHz transmitter from the TAP (apps/ltc, groups .161 … .181), running while its START key is lit. The
    timecodes in three colours of dot matrix (UTC green, COMPUTER TIME blue, OFFSET yellow), always running from this
-   computer's clock; legends white silkscreen (the theme's ink).
+   computer's clock; legends white silkscreen (the theme's ink). **TC-R** beside them (2026-12-06), the reader: a red receiver pick (the
+   started LTC first, then every flow), what it reads on green dot matrix with LOCK / DF / CF / PAR lamps, the rate and
+   user bits, and the 80 bits of each word as a 16 × 5 dot grid (sync word amber); the TAP decodes (reader.rs).
 
 ## 4. Themes
 

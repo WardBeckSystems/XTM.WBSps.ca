@@ -12,6 +12,8 @@
  *                  pick). Legends in white silkscreen. Each generator its START key (user: "each LTC generator should
  *                  start when active"): lit while its flow is written and its transmitter sends.
  *
+ *   TC-R           the reader: any flow in, the timecode and the bits of each word out (TCR.ts).
+ *
  * The TAP makes the timecode (apps/ltc, wbs_generators::ltc). The screens run from this computer's clock whether or not
  * it is there (user: "each should have COMPUTER TIME"); without it the START keys are dim.
  */
@@ -19,6 +21,8 @@
 import { shownFrames } from '../../src/modules/visible-loop';
 import { setDotName, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
+import { racks } from '../../src/audio/engine/racks';
+import { tcrHtml, paintTcr } from './TCR';
 
 const COLS = 11; // HH:MM:SS:FF
 const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET' };
@@ -57,10 +61,14 @@ export class LtcView {
   build(): this {
     ltc.onChange(() => this.render());
     ltc.watch(this.el);
+    racks.onChange(() => this.render()); // the flows TC-R offers
+    racks.watch(this.el);
     this.render();
     this.el.addEventListener('change', (e) => {
       const s = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-offset]');
       if (s) void ltc.setOffset(s.dataset.ltcOffset!, +s.value);
+      const rx = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-rx]');
+      if (rx) void ltc.setReader(rx.value);
     });
     this.el.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-start]');
@@ -74,11 +82,14 @@ export class LtcView {
   }
 
   private render(): void {
-    this.el.innerHTML = `<div class="wbs-bay ltc-bay">${RATES.map(moduleHtml).join('')}</div>`;
+    this.stamp = -1;
+    this.el.innerHTML = `<div class="wbs-bay ltc-bay">${RATES.map(moduleHtml).join('')}${tcrHtml()}</div>`;
     this.paint();
   }
 
+  private stamp = -1;
   private paint(): void {
+    if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintTcr(this.el); }
     const now = Date.now() / 1000;
     const ntp = !!ltc.state?.ntp.synchronized;
     for (const r of RATES) {
