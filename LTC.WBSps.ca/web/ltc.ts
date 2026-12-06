@@ -13,7 +13,7 @@ import { ShownTimer } from '../../src/modules/visible-loop';
 const DAEMON = 'http://localhost:8467';
 
 export type Ref = 'utc' | 'computer' | 'offset';
-export interface LtcGen { ref: Ref; flow_id: string; label: string; tc: string; shift_s: number; locked: boolean }
+export interface LtcGen { ref: Ref; flow_id: string; label: string; tc: string; shift_s: number; locked: boolean; active: boolean }
 export interface LtcRate { key: string; model: string; fps: number; name: string; drop: boolean; offset_s: number; gens: LtcGen[] }
 export interface LtcState {
   running: boolean;
@@ -76,8 +76,8 @@ class Ltc {
     this.busy = true;
     try {
       const d = (await (await fetch(`${DAEMON}/api/ltc`, { cache: 'no-store' })).json()) as LtcState;
-      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => r.offset_s), d.ntp, this.online]);
-      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => r.offset_s), this.state.ntp, true]) : '';
+      const shape = JSON.stringify([d.offsets?.length, d.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), d.ntp, this.online]);
+      const was = this.state ? JSON.stringify([this.state.offsets?.length, this.state.rates?.map((r) => [r.offset_s, r.gens.map((g) => g.active)]), this.state.ntp, true]) : '';
       this.state = d;
       this.online = true;
       if (shape !== was) this.emit();
@@ -93,6 +93,23 @@ class Ltc {
     const g = this.state?.rates.find((r) => r.key === rateKey)?.gens.find((x) => x.ref === ref);
     if (g) return g.shift_s;
     return ref === 'computer' ? -new Date().getTimezoneOffset() * 60 : 0;
+  }
+
+  /** Is this generator running (its START on)? */
+  active(rateKey: string, ref: Ref): boolean {
+    return !!this.state?.rates.find((r) => r.key === rateKey)?.gens.find((x) => x.ref === ref)?.active;
+  }
+
+  /** START / stop one generator: its flow and its transmitter (the TAP's word comes back with the answer). */
+  async setActive(rateKey: string, ref: Ref, on: boolean): Promise<void> {
+    const g = this.state?.rates.find((r) => r.key === rateKey)?.gens.find((x) => x.ref === ref);
+    if (g) g.active = on;
+    this.emit();
+    try {
+      const d = await (await fetch(`${DAEMON}/api/ltc`, { method: 'POST', body: JSON.stringify({ key: rateKey, ref, active: on }) })).json();
+      if (d?.rates) this.state = d;
+    } catch { /* the next poll says */ }
+    this.emit();
   }
 
   async setOffset(rateKey: string, s: number): Promise<void> {

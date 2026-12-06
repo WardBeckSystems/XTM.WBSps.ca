@@ -5,4 +5,7 @@
 .ltc-mod .ltc-gen { position: relative; flex: 1 1 0; max-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 6px 12px; }
 .ltc-mod .ltc-tc { width: 100%; max-width: 100%; }
 .ltc-mod .ltc-gen .dm-select { width: 82%; max-width: 100%; box-sizing: border-box; }
-.ltc-mod .ltc-lock { position: absolute; top: calc(50% - 19px); right: 8px; width: 8px; height: 8px; }
+.ltc-mod .ltc-lock { position: absolute; top: 2px; right: -14px; width: 8px; height: 8px; }
+/* the legend: white silkscreen (the theme's ink), the UTC one's NTP lamp after it */
+.ltc-mod .ltc-legend { position: relative; height: 12px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-ink, #e6eaee); white-space: nowrap; }
+.ltc-mod .ltc-start { width: 60%; height: var(--wbs-key, 17px); margin-top: 2px; font-size: 0.5rem; }

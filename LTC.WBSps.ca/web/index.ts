@@ -6,18 +6,23 @@
  *
  *   TC24 … TC100   one rate each (24, 25, 29.97 DF, 30, 59.94 DF, 60, 100 fps). Three generators, each its own mono
  *                  transmitter: UTC (the NTP-disciplined clock, frame 00 on the second; its lamp lit while NTP is
- *                  synchronized), COMPUTER (the computer's local time), OFFSET (UTC plus the zone offset picked on
- *                  its red screen). The running timecode on a green dot-matrix screen each (drop frame: HH:MM:SS;FF).
+ *                  synchronized), COMPUTER TIME (the computer's local time), OFFSET (UTC plus the zone offset picked
+ *                  on its red screen). Each its running timecode on its own colour of dot matrix (user, 2026-12-06:
+ *                  "three different colours time codes"): UTC green, COMPUTER TIME blue, OFFSET yellow (the user's
+ *                  pick). Legends in white silkscreen. Each generator its START key (user: "each LTC generator should
+ *                  start when active"): lit while its flow is written and its transmitter sends.
  *
- * The TAP makes the timecode (apps/ltc, wbs_generators::ltc); without it the rack shows the yellow NO TAP alarm.
+ * The TAP makes the timecode (apps/ltc, wbs_generators::ltc). The screens run from this computer's clock whether or not
+ * it is there (user: "each should have COMPUTER TIME"); without it the START keys are dim.
  */
 
 import { shownFrames } from '../../src/modules/visible-loop';
-import { setDotName, setDotAlarm } from '../../src/views/xtm/lib/dot-name';
+import { setDotName, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
 
 const COLS = 11; // HH:MM:SS:FF
-const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER', offset: 'OFFSET' };
+const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET' };
+const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow' };
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** the OFFSET pick: the TAP's list of zone offsets (before it answers, only the one set) */
@@ -31,9 +36,10 @@ function offsetPick(r: Rate): string {
 function genHtml(r: Rate, ref: Ref): string {
   const flow = `wbs-ltc-${r.key}-${ref}`;
   const lamp = ref === 'utc' ? `<i class="ir-led ir-led-green ltc-lock" data-ltc-lock="${r.key}" title="NTP synchronized: the UTC second is the 1PPS"></i>` : '';
-  return `<div class="wbs-mod-grp ltc-gen" data-title="${NAMES[ref]}" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
-      ${lamp}<span class="dm-name ltc-tc" data-ltc-tc="${r.key}:${ref}" style="--dm-cols:${COLS}"></span>
+  return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
+      <div class="ltc-legend">${NAMES[ref]}${lamp}</div><span class="dm-name ltc-tc" data-ltc-tc="${r.key}:${ref}" style="--dm-cols:${COLS}"></span>
       ${ref === 'offset' ? offsetPick(r) : ''}
+      <button type="button" class="wbs-key ltc-start${ltc.active(r.key, ref) ? ' active' : ''}" data-ltc-start="${r.key}:${ref}" aria-pressed="${ltc.active(r.key, ref)}"${ltc.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"'}>START</button>
     </div>`;
 }
 
@@ -56,6 +62,12 @@ export class LtcView {
       const s = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-offset]');
       if (s) void ltc.setOffset(s.dataset.ltcOffset!, +s.value);
     });
+    this.el.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-start]');
+      if (!b || b.disabled) return;
+      const [key, ref] = b.dataset.ltcStart!.split(':') as [string, Ref];
+      void ltc.setActive(key, ref, !ltc.active(key, ref));
+    });
     // lazy: the screens run only while the rack shows; a screen is drawn again only when its label moved
     shownFrames(this.el, () => this.paint());
     return this;
@@ -72,9 +84,8 @@ export class LtcView {
     for (const r of RATES) {
       for (const ref of REFS) {
         const el = this.el.querySelector(`[data-ltc-tc="${r.key}:${ref}"]`);
-        if (!ltc.online) { setDotAlarm(el, 'NO TAP · start the Ward-Beck Audio Tap: it makes the timecode', COLS); continue; }
         const day = (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400;
-        setDotName(el, label(r, day), COLS, 'green');
+        setDotName(el, label(r, day), COLS, INK[ref]);
       }
       this.el.querySelector(`[data-ltc-lock="${r.key}"]`)?.classList.toggle('lit', ltc.online && ntp);
     }

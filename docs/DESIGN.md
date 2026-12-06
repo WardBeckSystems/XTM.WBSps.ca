@@ -88,8 +88,10 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    their tabs (the first press: the one last on in that group); its list stays open with that one lit.
    **LTC** (SCIENCE, 2026-12-06): seven timecode modules TC24 TC25 TC29 TC30 TC59 TC60 TC100 (29.97 / 59.94 drop
    frame), three generators each — UTC (the NTP-disciplined clock, frame 00 on the second, lamp lit while NTP is
-   synchronized), COMPUTER (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its own
-   mono 48 kHz transmitter from the TAP (apps/ltc, groups .161 … .181). Running timecode on green dot matrix.
+   synchronized), COMPUTER TIME (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its
+   own mono 48 kHz transmitter from the TAP (apps/ltc, groups .161 … .181), running while its START key is lit. The
+   timecodes in three colours of dot matrix (UTC green, COMPUTER TIME blue, OFFSET yellow), always running from this
+   computer's clock; legends white silkscreen (the theme's ink).
 
 ## 4. Themes
 
