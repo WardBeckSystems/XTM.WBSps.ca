@@ -61,7 +61,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-D6CLs1la.js"></script>
+  <script type="module" crossorigin src="./assets/index-DELKVSep.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-lOgJMYiD.css">
 </head>
 <body class="">
@@ -769,7 +769,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.3.71</span>
+            <span class="build-stamp">v2.3.72</span>
           </div>
         </div>
       </div>
@@ -1041,11 +1041,28 @@
       if (typeof window.resetModeMeter === "function") window.resetModeMeter();
       return;
     }
+    // a push that changes the theme is a full reset to it as it starts (user, 2026-12-06: "each logo push shall yield a
+    // full reset … starting theme"); the theme's own logo pushed again cycles its meter scales (user, 2026-12-06:
+    // "clicking these logoes does not cycle the meters scales anymore")
+    var isCurrent = !isApkLayout() && (
+      (targetMode === 'wbs-ca' && document.body.classList.contains('theme-wbs-ca')) ||
+      (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||
+      (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
+      (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
+      (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
+    if (isCurrent) { cycleWardBeckStyle(); return; }
     setApkLayout(false);
-    // every logo push is a full reset to that theme as it starts (user, 2026-12-06: "each logo push shall yield a
-    // full reset … starting theme"): no cycling of meter styles from the logos any more
     setMode(targetMode);
     if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+  }
+
+  function cycleWardBeckStyle() {
+    var select = document.getElementById("selectMeterStyle");
+    if (!select) return;
+    var styles = ["fisam", "pimson", "wbs_m405", "mccurdy_vu", "standard_vu", "mxl_square"];
+    var currentIdx = styles.indexOf(select.value);
+    select.value = styles[(currentIdx + 1) % styles.length];
+    select.dispatchEvent(new Event("change"));
   }
 
   function toggleMode() {
