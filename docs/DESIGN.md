@@ -35,7 +35,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 5. **Screens are red dot matrix.** Pickers, names and values sit on red 5 × 7 dot-matrix screens, never under 10 px a
    character. A long one-of-N list becomes a **setting ring**: a two-row screen with BACK / NEXT that loop round, a
    click on the screen for the whole list (`dot-step.ts`). A nameable screen opens a QWERTY of square white keys
-   when clicked (`dot-keyboard.ts`).
+   when clicked (`dot-keyboard.ts`). **Dot matrix is a fixed width, always** (user, 2026-12-06): every character the
+   same cell everywhere, never narrowed to fit. A key label is shortened to the screen's cells (`fitDots`: PRO,
+   CONSMR, NONAUD, SAME A, PH 180, INVAL, 44.1K); a longer name shows its start and scrolls.
 6. **Meters at the top**, the module's width less 10 %. Never a new meter face (`METERS.md`).
 7. **Hold the model number** of a FILTERS or COMPRESSOR module to see inside it: the module moves to the first place
    and the rest of the rack becomes its deep settings, modules of PCB green: IN VU · PREAMP · its measured curve (3)
@@ -51,6 +53,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    COMPRESSOR and FILTERS: two racks of eight each (user, 2026-12-06), four of the same pair a rack (COMPRESSOR
    M466 + M467 ×4, twice; FILTERS M464 + M462 ×4, then M404 + M462A ×4), the second rack starting on
    `data-rack-break="rack"` (InsertFace.rackBreak; blanks fill the row before it, so on screen it starts a row too).
+   COMPRESSOR racks: four M466 + M467 pairs then two M406B Compressor/Limiter (de-ess) each, ten wide (2026-12-06).
    FILTERS rack 2 ends with two M462B (ten); rack 3 is M404 + M402B ×4 (the M402B Effects Equalizer, 2026-12-06). Blank panels are blank modules with their own screws.
    Every rack is left anchored: the modules from its left edge, whole blank modules after them on the right, what
    is under a module's width plain panel at the right end; a full row gets no blank. Monitoring too (its old sticky east,

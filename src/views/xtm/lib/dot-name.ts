@@ -29,16 +29,36 @@ export type DotColour = 'red' | 'green' | 'blue' | 'yellow';
 export type DotAlign = 'left' | 'right';
 const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF], yellow: [DM_YELLOW, DM_YELLOW_OFF] };
 
-/** A name up to this many times the screen's width is squeezed in whole (user, 2026-12-05: "cheat this to fit"):
- *  narrower letters in the same screen; a longer one scrolls, squeezed as much */
-const SQUEEZE = 2;
+/** Dot matrix is a fixed width, always (user, 2026-12-06: "the dot matrix is a fixed width always"; it replaces the
+ *  2026-12-05 "cheat this to fit" squeeze): every character the same cell everywhere, never narrowed. A name longer than
+ *  its screen shows its start and scrolls (when selected); a key label is shortened to fit instead (fitDots). */
+const ABBR: [RegExp, string][] = [
+  [/^PROFESSIONAL$/, 'PRO'], [/^CONSUMER$/, 'CONSMR'], [/^NON-AUDIO$/, 'NONAUD'], [/^SAME AS A$/, 'SAME A'],
+  [/^PHASE ?180$/, 'PH 180'], [/^INVALID$/, 'INVAL'], [/^(\d+(?:\.\d+)?) KHZ$/, '$1K'], [/^(\d+) HZ$/, '$1HZ'],
+];
+
+/** `text` in at most `cols` dot-matrix cells, never squeezed: a known short form, else spaces, then inner vowels,
+ *  dropped, else cut. */
+export function fitDots(text: string, cols: number): string {
+  let t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= cols) return t;
+  for (const [re, to] of ABBR) if (re.test(t.toUpperCase())) { const v = t.toUpperCase().replace(re, to); if (v.length <= cols) return v; }
+  if (t.replace(/ /g, '').length <= cols) return t.replace(/ /g, '');
+  t = t.replace(/ /g, '');
+  while (t.length > cols) {
+    const i = t.slice(1).search(/[AEIOU](?=.)/i);
+    if (i < 0) break;
+    t = t.slice(0, i + 1) + t.slice(i + 2);
+  }
+  return t.slice(0, cols);
+}
 
 export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'red', align: DotAlign = 'left'): string {
   const [on, off] = INK[colour];
   const t = text.replace(/\s+/g, ' ').trim();
-  // the screen keeps its size (--dm-cols); the drawing inside it holds `cols` letters, stretched to fill it
-  const cols = t.length > screenCols ? Math.min(t.length, Math.floor(screenCols * SQUEEZE)) : screenCols;
-  const fit = cols === screenCols ? 'xMinYMid meet' : 'none';
+  // the screen keeps its size (--dm-cols) and its cells: never more letters than it has (fixed width, always)
+  const cols = screenCols;
+  const fit = 'xMinYMid meet';
   const w = cols * PITCH - 1.2 + 1.6;
   const vb = `-0.8 -0.8 ${w.toFixed(1)} 7.6`;
   if (t.length <= cols) {
