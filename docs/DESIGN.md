@@ -77,7 +77,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
    - A rack wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
      pans it under the hand (`src/app/rack-pan.ts`); keys, knobs, screens and screws keep their clicks.
-7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS (the router first, receivers, DMF) · PROCESSORS ·
+7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS (the router first, receivers, DMF) · TONES · MIX (the TURRET, 2026-12-06) · PROCESSORS ·
    ANALYZERS (loudness, Scanalyzers, the Sprockets recorder, MXL) · SCIENCE (data, timing, logging) · OUTPUTS · INTERCOM. A new view joins a group. Visible names may differ
    from ids (INTERCOM = `coms`, TURRET = `p160`). Pressing a group's key again and again steps through its views and
    their tabs (the first press: the one last on in that group); its list stays open with that one lit.
@@ -114,7 +114,10 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    pattern, CH 8 / 9 the RX-8's lines then every stream) over a yellow alias that names the input everywhere: the
    router, the M475A keys, the transmitters it feeds and the meter's INPUT captions (`wr.inAlias`, read by
    `src/app/input-assign.ts`). The RX-8's alias screen, its dot keyboard and its fault alarm are shared code.
-5. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
+5. **Transmitters: four to a module** (2026-12-06, the transmitters tab `#mxl`): one over the other, each its micro
+   POD-22 bars (a bar per channel, in pairs, mono and stereo too, no VU) and its yellow name; the details (TX, SDP, ID,
+   the standards) pop out from its meter. No audio eye on any transmitter, nothing drawn for one.
+6. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
 
 ## 6. Performance
 

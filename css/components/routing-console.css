@@ -1298,13 +1298,7 @@
 .rc-flow-ring-head .rc-aes67-addr { display: none; } /* on hover: the line's tooltip has the address */
 .rc-flow-ring-chs { display: grid; grid-template-columns: 44% 1fr; align-items: center; gap: 6px; }
 .rc-flow-ring-chs canvas.rc-flow-eye { width: min(100%, 24vh); height: auto; aspect-ratio: 1; justify-self: center; }
-/* The console's own VU meter in miniature (L black, R red needles on one face) */
-.rc-tx-vus { flex: 1; min-width: 0; display: flex; align-items: center; }
-.rc-tx-vus .wr-theme-meters-wrap { position: relative; width: 100%; margin: 0; }
-.rc-tx-vus .wr-theme-meter-svg { display: block; width: 100%; height: auto; }
-/* a stereo transmitter's VU shows its green PHASE needle whatever the console's own setting */
-body .rc-tx-stereo.rc-tx-stereo :is(.wr-art-needle-p, .wr-meter-needle-p) { display: inline !important; }
-/* wider than stereo: a micro POD-22 bar per channel, side by side in the VU's place */
+/* a transmitter's meter: a micro POD-22 bar per channel, in pairs (every channel count) */
 .rc-tx-bars { flex: 1; min-width: 0; display: flex; gap: 2px; justify-content: center; align-items: stretch; height: 52px; padding: 2px 3px; box-sizing: border-box; background: #08090b; border-radius: 2px; }
 .rc-tx-bar { flex: 1 1 0; min-width: 0; max-width: 14px; display: flex; }
 /* the bars in pairs, each pair a set: 1 2 · 3 4 · 5 6 · 7 8 (user, 2026-12-04): 1 px within a pair, 6 px between */

@@ -33,7 +33,7 @@ import { PhaseMeter } from './phase-meter';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { Pod22Rack8 } from './pod22-micro';
 import { MeterRing } from './meter-ring';
-import { vuDbToAngle, renderArtMeterPair, renderMeterPair, artTemplate, PIVOT_L, PIVOT_Y, type MeterArt } from '../../WebRouter/src';
+import { type MeterArt } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
@@ -74,8 +74,6 @@ export class DataStreamView {
   private flowCards: any[] = [];
   /** The console's own VU meter (set by the host): the transmitter cards show it in miniature. */
   meterArt: (() => MeterArt | null) | null = null;
-  private art: MeterArt | null = null;
-  private artSrc: Element | null = null;
   ringsHost: HTMLElement | null = null;
 
   /** Query the data tab, then the MXL ring card that was moved into the Transmitters tab. */
@@ -548,7 +546,7 @@ export class DataStreamView {
   /** What a transmitter's control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
   private apiOf(el: Element): ApiTarget | null {
     const h = el as HTMLElement, d = h.dataset;
-    const ours = d.aes67Tx !== undefined || d.aes67Sdp !== undefined || d.flowCopy !== undefined || d.txPop !== undefined || h.matches('canvas.rc-flow-eye');
+    const ours = d.aes67Tx !== undefined || d.aes67Sdp !== undefined || d.flowCopy !== undefined || d.txPop !== undefined;
     if (!ours || !h.closest('#rcFlowRings')) return null;
     const id = h.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing;
     if (!id) return null;
@@ -645,24 +643,20 @@ export class DataStreamView {
         channel_count: 2, sample_rate: 48000, write_head: 0, buffer_length: this.RING_CAPACITY, channels: [] };
     }) : [];
     this.flowCards = flows;
-    if (!this.art && this.meterArt) this.art = this.meterArt();
-    const key = (this.art ? 'art|' : '') + flows.map((f) => `${f.flow_id}:${f.channel_count}:${f.idle ? 'idle' : ''}:${this.aes67For(f.flow_id) ? 'aes67' : ''}`).join('|');
+    const key = flows.map((f) => `${f.flow_id}:${f.channel_count}:${f.idle ? 'idle' : ''}:${this.aes67For(f.flow_id) ? 'aes67' : ''}`).join('|');
     if (key !== this.flowRingsKey) {
       this.flowRingsKey = key;
       const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
       grid.innerHTML = flows.length === 0
         ? '<div class="rc-gen-empty">No MXL flows: start ward-beck-audio-tab.py (port 8467)</div>'
         : (() => {
-          // Two transmitters to a module, one over the other, full height (user, 2026-12-05: "transmitters should
-          // not be half modules it should be 2 transmitters per module"): each half its meter, its eye and its name
+          // Four transmitters to a module, one over the other, full height (user, 2026-12-06: "rebuild the
+          // transmitters page … remove all Audio eyes from the transmitter modules … put 4 tx per module now"):
+          // each its micro POD-22 bars (pairs as a set, any channel count) and its yellow name
           const half = (f: any, i: number) => `<div class="rc-tx-half${f.idle ? ' idle' : ''}" data-flow-ring="${esc(f.flow_id)}" title="${esc(`${f.label}\n${f.idle ? (f.flow_id.startsWith('wbs-rack-') ? 'Receives nothing yet: pick its source on its FILTERS / COMPRESSOR module' : 'Not made by this TAP yet: restart the TAP') : DataStreamView.GEN_PANELS[f.flow_id] ? 'Click to open its generator' : 'Click to show in the Scanalyzer eye'}\nThe meter: its details (TX, SDP, ID, the standards)`)}">
               <div class="wbs-mod-meter rc-tx-meter" data-tx-pop="${i}" aria-expanded="false">${
-              // mono and stereo: the console's VU (stereo with its green PHASE needle); wider: a bar per channel
-              // (user, 2026-12-03: "if this is 8 channels... it should be 8 vertical meters and not a VU meter")
-              (f.channel_count || 2) > 2
-                ? `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: Math.ceil(f.channel_count / 2) }, (_, p) => `<span class="rc-tx-pair">${[2 * p, 2 * p + 1].filter((c) => c < f.channel_count).map((c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</span>`).join('')}</div>`
-                : `<div class="rc-tx-vus${f.channel_count === 2 ? ' rc-tx-stereo' : ''}">${this.art ? renderArtMeterPair('rcTx', i, this.art) : renderMeterPair('rcTx', i)}</div>`}</div>
-              <canvas id="rcFlowRing${i}" width="220" height="220" class="rc-flow-eye wbs-radar"></canvas>
+              // a bar per channel, every count (mono and stereo too, no VU: four to a module leave it no room)
+              `<div class="rc-tx-bars" data-tx-bars="${esc(f.flow_id)}">${Array.from({ length: Math.ceil((f.channel_count || 2) / 2) }, (_, p) => `<span class="rc-tx-pair">${[2 * p, 2 * p + 1].filter((c) => c < (f.channel_count || 2)).map((c) => `<div class="rc-tx-bar" data-meter-ch="${c}"></div>`).join('')}</span>`).join('')}</div>`}</div>
               <!-- the name on yellow dot matrix, the user's to edit (user, 2026-12-05: "the label of the transmitter
                    should be yellow dot so it can be edited") -->
               <span class="rc-flow-ring-name" id="rcFlowName${i}" data-tx-name="${esc(f.flow_id)}" role="button" tabindex="0" title="Name this transmitter"></span>
@@ -678,13 +672,13 @@ export class DataStreamView {
                 `<span class="wbs-key" data-brand="${k}">${l}</span>`).join('')}</div>
               </div></div>`;
           const out: string[] = [];
-          for (let i = 0; i < flows.length; i += 2) {
-            const pair = flows.slice(i, i + 2);
-            const models = pair.map((f) => String(f.label).split(' · ')[0]);
+          for (let i = 0; i < flows.length; i += 4) {
+            const four = flows.slice(i, i + 4);
+            const models = four.map((f) => String(f.label).split(' · ')[0]);
             out.push(wbsModule({
-              model: models[0], // the first's number (the second's on its title); both did not fit
-              cls: `rc-tx-mod rc-tx-duo${pair.every((f) => f.idle) ? ' idle' : ''}`,
-              body: pair.map((f, k) => half(f, i + k)).join(''),
+              model: models[0], // the first's number (the others' on their titles); all did not fit
+              cls: `rc-tx-mod rc-tx-quad${four.every((f) => f.idle) ? ' idle' : ''}`,
+              body: four.map((f, k) => half(f, i + k)).join(''),
             }));
           }
           return out.join('');
@@ -734,16 +728,9 @@ export class DataStreamView {
           this.meterFlow(this.selectedPort || 8467, this.selectedFlowId);
         });
       });
-      this.artSrc = null;
       this.txBars = new Map([...grid.querySelectorAll<HTMLElement>('[data-tx-bars]')].map((h) => [h.dataset.txBars!, new Pod22Rack8(h)]));
     }
-    // A copy of the console's meter in every card; again whenever the console rebuilds it (theme, lamp, style)
-    if (this.art && document.getElementById(this.art.href) !== this.artSrc) {
-      const t = artTemplate(this.art);
-      this.artSrc = t?.src ?? null;
-      grid.querySelectorAll('.wr-art-slot').forEach((slot) => slot.replaceChildren(...(t ? [t.tpl.cloneNode(true)] : [])));
-    }
-    // lazy: the cards' eyes, meters and needles are drawn only while the transmitters are on screen
+    // lazy: the cards' meters and names are drawn only while the transmitters are on screen
     if (!isShown(grid)) return;
     const eyeId = this.getEyeFlow()?.flow_id;
     flows.forEach((f, i) => {
@@ -756,41 +743,10 @@ export class DataStreamView {
       // yellow: a name the user may change (8 a line, two lines), theirs if they named it
       setDotName(nameEl, (TX_NAMES[f.flow_id] ?? shown).toUpperCase(), 8, 'yellow', 2);
       grid.querySelector(`[data-flow-ring="${CSS.escape(f.flow_id)}"]`)?.classList.toggle('active', f.flow_id === eyeId);
-      // Same eye as the data view: one dial per flow, a band per channel
-      const cv = grid.querySelector(`#rcFlowRing${i}`) as HTMLCanvasElement | null;
-      if (cv) this.drawTxLine(cv, f);
       this.txBars.get(f.flow_id)?.render(f.idle || !Array.isArray(f.channels) ? null
         : { peak: f.channels.map((c: any) => c?.peak_db ?? -120), rms: f.channels.map((c: any) => c?.rms_db ?? -120) });
       // the bars fill their slots (the POD-22 draws them at its own aspect)
       grid.querySelectorAll(`[data-tx-bars="${CSS.escape(f.flow_id)}"] svg:not([preserveAspectRatio])`).forEach((v) => v.setAttribute('preserveAspectRatio', 'none'));
-      // stereo: the green PHASE needle from the TAP's L/R correlation, on the face's percentage scale
-      // ((correlation + 1) / 2: 100 % in phase, 50 % unrelated, 0 out of phase), at rest when silent
-      const pn = f.channel_count === 2 ? grid.querySelector(`#rcTxNeedleP${i}`) : null;
-      if (pn) {
-        const loud = !f.idle && f.channels?.some((c: any) => typeof c?.rms_db === 'number' && c.rms_db > -73);
-        const pos = loud && typeof f.phase === 'number' ? (f.phase + 1) / 2 : 0;
-        const k = `${f.flow_id}:p`;
-        const v = (this.txVu.get(k) ?? 0) + (pos - (this.txVu.get(k) ?? 0)) * 0.18;
-        this.txVu.set(k, v);
-        const a = this.art;
-        const [px, py] = a ? a.pivot : [PIVOT_L, PIVOT_Y];
-        const db = v > 0.01 ? 20 * Math.log10(v) : -60;
-        putAttr(pn, 'transform', `rotate(${(a ? a.angle(db) : vuDbToAngle(db)).toFixed(2)} ${px} ${py})`);
-      }
-      // L / R needles from the ring's RMS (0 VU = -18 dBFS), with VU-like ballistics
-      [0, 1].forEach((c) => {
-        const needle = grid.querySelector(`#rcTxNeedle${c ? 'R' : 'L'}${i}`);
-        if (!needle) return;
-        const ch = f.channels?.[c] ?? f.channels?.[0];
-        const target = f.idle || !ch || typeof ch.rms_db !== 'number' || ch.rms_db <= -100 ? -60 : ch.rms_db + 18;
-        const key = `${f.flow_id}:${c}`;
-        const prev = this.txVu.get(key) ?? -60;
-        const v = prev + (target - prev) * 0.18;
-        this.txVu.set(key, v);
-        const a = this.art;
-        const [px, py] = a ? a.pivot : [PIVOT_L, PIVOT_Y];
-        putAttr(needle, 'transform', `rotate(${(a ? a.angle(v) : vuDbToAngle(v)).toFixed(2)} ${px} ${py})`);
-      });
       this.paintBrands(grid, f);
       const tx = this.aes67For(f.flow_id);
       const strip = tx ? grid.querySelector(`[data-aes67="${CSS.escape(f.flow_id)}"]`) as HTMLElement | null : null;
@@ -840,7 +796,6 @@ export class DataStreamView {
   }
 
   /** Smoothed VU readings of the transmitter meters, per flow and channel. */
-  private txVu = new Map<string, number>();
   /** flows wider than stereo: a micro POD-22 bar per channel, by flow */
   private txBars = new Map<string, Pod22Rack8>();
   /** rack output flow → its card's name */
@@ -949,53 +904,6 @@ export class DataStreamView {
     const next = Math.abs(d) > 0.5 ? target : prev + d * 0.15;
     this.ptpTurns.set(key, next);
     return next;
-  }
-
-  /**
-   * A transmitter's eye: the dial face and the audio as one line round it (user, 2026-12-05: "track lanes are
-   * redundant … just put the audio line … no signal is a straight line all around"). The channels together (the
-   * larger swing of each bin), turning on PTP time like the other eyes, gone FADE_S behind the write head.
-   */
-  private drawTxLine(canvas: HTMLCanvasElement, flow: any): void {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, k = w / 440;
-    const T = this.eyeTheme(canvas);
-    ctx.clearRect(0, 0, w, h);
-    const rFace = Math.min(w, h) / 2 - 3 * k;
-    if (T.faceMid) {
-      const ly = cy + (T.faceLightY - 0.5) * 2 * rFace;
-      const face = ctx.createRadialGradient(cx, ly, 0, cx, ly, rFace * 1.35);
-      face.addColorStop(0, T.faceHi); face.addColorStop(0.5, T.faceMid); face.addColorStop(1, T.faceLo);
-      ctx.beginPath(); ctx.arc(cx, cy, rFace, 0, Math.PI * 2);
-      ctx.fillStyle = face; ctx.fill();
-      ctx.lineWidth = Math.max(2, 5 * k); ctx.strokeStyle = T.bezel; ctx.stroke();
-    }
-    const r0 = rFace * 0.6, reach = rFace * 0.34;
-    const chs: any[] = flow && !flow.idle && Array.isArray(flow.channels) ? flow.channels.filter((c: any) => c?.max?.length) : [];
-    ctx.lineWidth = Math.max(1.5, 3 * k);
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = T.ch1;
-    ctx.beginPath();
-    if (!chs.length) { ctx.arc(cx, cy, r0, 0, Math.PI * 2); ctx.stroke(); return; }
-    const len = flow.buffer_length || this.RING_CAPACITY, sr = flow.sample_rate || 48000;
-    const dRot = this.ptpTurn(`${canvas.id}|${flow.flow_id ?? ''}`, flow.write_head, len, sr);
-    const bins = chs[0].max.length;
-    for (let b = 0; b <= bins; b++) {
-      const j = b % bins;
-      let v = 0;
-      const pos = ((j + 0.5) / bins) * len;
-      const age = ((((flow.write_head - pos) % len) + len) % len) / sr;
-      if (age < FADE_S) for (const c of chs) {
-        const mx = Math.max(-1, Math.min(1, c.max[j] || 0)), mn = Math.max(-1, Math.min(1, c.min[j] || 0));
-        const s = Math.abs(mx) >= Math.abs(mn) ? mx : mn;
-        if (Math.abs(s) > Math.abs(v)) v = s;
-      }
-      const a = ((j + 0.5) / bins) * Math.PI * 2 + dRot, r = r0 + v * reach;
-      if (b === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-    }
-    ctx.closePath();
-    ctx.stroke();
   }
 
   private drawScanalyzerEye(
