@@ -27,7 +27,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 
 1. **Only modules.** Every view below the POD-22 is a bay of Ward-Beck modules and nothing else (`MODULE-CONTRACT.md`).
 2. **Lettering.** Brand top left by theme (WBS, MXL, nothing on McCurdy), the real model number top right (never an
-   invented one: none known, none shown), what it does at the foot.
+   invented one: none known, none shown), what it does at the foot, on the screw's line: one line centred on the 3/4; too long, split either side of the screw on the 1/4 and 3/4 (" / " is the split; src/modules/foot-title.ts, 2026-12-06). Readouts are dot matrix, their names silk-screened in legend ink (the data tab's HUD).
 3. **Hardware.** Mini black Robertson cheese-head screws in an aluminium-edged hole (`--wbs-screw`); never Phillips
    or slotted. Ward-Beck is Canadian.
 4. **Keys are wink switches.** Out: two shutter blades meeting at a slit, the legend etched grey. Latched: the

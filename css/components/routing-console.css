@@ -808,33 +808,14 @@
   margin: 0 auto;
 }
 
-.rc-eye-hud-card {
-  background: #040910;
-  border: 1px solid #142a42;
-  border-radius: 4px;
-  padding: 6px 8px;
-}
-
+/* the readings on dot-matrix screens (data-stream-view.ts hud), their names silk-screened on the plate in the
+   module legend ink (user, 2026-12-06: "this should be in dot matrix with silk screen") */
+.rc-eye-hud-card { background: none !important; border: 0 !important; padding: 2px 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rc-eye-hud-label {
-  font-size: 0.6rem;
-  color: #64748b;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+  font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--wbs-legend, #ea580c) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-
-.rc-eye-hud-val {
-  font-family: monospace;
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: #ffffff;
-  margin: 2px 0 1px 0;
-}
-
-.rc-eye-hud-sub {
-  font-size: 0.6rem;
-  color: #94a3b8;
-}
+.rc-eye-hud-val, .rc-eye-hud-sub { min-width: 0; }
 
 /* LAYERED LINUX AUDIO PIPELINE & TOPOLOGY */
 .rc-pipeline-col {

@@ -23,7 +23,7 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
         <button class="wbs-sel active"><span>Sweep</span></button>       <!-- a line, its key beside it -->
       </div>
     </div>
-    <div class="wbs-mod-does">What it does</div>        <!-- at the foot, over the screw -->
+    <div class="wbs-mod-does">What it does</div>        <!-- at the foot, on the screw's line (foot-title.ts) -->
   </section>
   <i class="wbs-spacer"></i>                           <!-- narrow blank module between sections -->
 </div>

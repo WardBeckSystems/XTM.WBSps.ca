@@ -1,4 +1,5 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+import { layoutFootTitles } from '../modules/foot-title';
 /**
  * The Rack's module ratio (user, 2026-12-03): every module is a 3U panel, 1.6 wide by 3 × 1.75 = 5.25
  * tall, drawn at one size (REF_W × REF_H) and zoomed, so its face keeps its proportions everywhere.
@@ -189,6 +190,8 @@ function fit(stage: HTMLElement): void {
   blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows, stage.dataset.rackAlign === 'east');
   // a piece that draws late (the data tab's lanes) fits the rack again when its size settles
   bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
+  // the modules' foot titles on the screw's line, once this layout is drawn (src/modules/foot-title.ts)
+  requestAnimationFrame(() => layoutFootTitles(stage));
   // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
   stage.classList.add('rack-fitted');
   if (stage.dataset.rackPages !== String(pages)) {

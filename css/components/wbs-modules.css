@@ -399,11 +399,17 @@
 :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: var(--mod-brand, 'WBS'); font-size: 0.62rem; }
 .rack-blank :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: none; }
 .wbs-mod-does {
-  position: absolute; left: 9px; right: 9px; bottom: 24px; text-align: center; pointer-events: none;
+  /* on the screw's line (src/modules/foot-title.ts): one line centred on the 3/4 (the right half), or split
+     either side of the screw, centred on the 1/4 and the 3/4 (.does-split) */
+  position: absolute; left: 50%; right: 0; bottom: 7px; height: 12px; line-height: 12px !important; padding: 0 9px 0 9px; box-sizing: border-box; text-align: center; pointer-events: none;
   font: 800 0.56rem/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--wbs-ink, #e6eaee);
 }
-:is(.wbs-mod, .dv-m498):has(> .wbs-mod-does) { padding-bottom: 38px !important; }
+.wbs-mod-does.does-split { left: 0; padding: 0; overflow: visible; }
+.wbs-mod-does .does-l, .wbs-mod-does .does-r { position: absolute; top: 0; width: 50%; padding: 0 9px; box-sizing: border-box; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+.wbs-mod-does .does-l { left: 0; }
+.wbs-mod-does .does-r { right: 0; }
+:is(.wbs-mod, .dv-m498):has(> .wbs-mod-does) { padding-bottom: 24px !important; }
 /* the pipeline's lane modules (SVG) letter the same way */
 .pg-svg .pg-brand-mxl { display: none; }
 /* a module on another tab of the same racks (src/app/rack-ratio.ts: ten modules to a rack) */

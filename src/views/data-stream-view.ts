@@ -8,6 +8,9 @@
  */
 
 import { setDotName } from './xtm/lib/dot-name';
+
+/** the HUD's screens: a value and the detail under it, a fixed number of characters each */
+const HUD_VAL = 13, HUD_SUB = 20;
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
 
 /** The transmitters' names as the user set them (flow id → name), in this browser */
@@ -216,38 +219,15 @@ export class DataStreamView {
               <canvas id="rcEyeCanvas" width="440" height="440" class="rc-eye-canvas"></canvas>
             </div>
 
-            <!-- Telemetry HUD Cards Grid -->
+            <!-- Telemetry HUD: the readings on dot-matrix screens, their names silk-screened on the plate (user,
+                 2026-12-06: "this should be in dot matrix with silk screen"); filled by hudDots() -->
             <div class="rc-eye-hud-grid">
-              <div class="rc-eye-hud-card">
-                <div class="rc-eye-hud-label">NTP TIME (UTC / SMPTE 2059-1)</div>
-                <div class="rc-eye-hud-val rc-tone-cyan" id="rcEyeNtpClock">00:00:00.000</div>
-                <div class="rc-eye-hud-sub" id="rcEyeTaiNs">TAI: SYNCED (0 ns)</div>
-              </div>
-              <div class="rc-eye-hud-card">
-                <div class="rc-eye-hud-label"><i class="rc-eye-key rc-eye-key-meter"></i>METER READ HEAD</div>
-                <div class="rc-eye-hud-val rc-tone-meter" id="rcEyeSec10">—</div>
-                <div class="rc-eye-hud-sub" id="rcEyeMeterLag">—</div>
-              </div>
-              <div class="rc-eye-hud-card">
-                <div class="rc-eye-hud-label"><i class="rc-eye-key rc-eye-key-write"></i>WRITE HEAD</div>
-                <div class="rc-eye-hud-val" id="rcEyeHeadIndex">#0</div>
-                <div class="rc-eye-hud-sub" id="rcEyeHeadSec">0.000s / 480,000 frames</div>
-              </div>
-              <div class="rc-eye-hud-card">
-                <div class="rc-eye-hud-label">BUFFER CAPACITY &amp; SHM</div>
-                <div class="rc-eye-hud-val rc-tone-ok" id="rcEyeBufVal">—</div>
-                <div class="rc-eye-hud-sub" id="rcEyeBufSub">—</div>
-              </div>
-              <div class="rc-eye-hud-card">
-                <div class="rc-eye-hud-label">QUANTUM</div>
-                <div class="rc-eye-hud-val" id="rcEyeQVal">—</div>
-                <div class="rc-eye-hud-sub" id="rcEyeQSub">—</div>
-              </div>
-              <div class="rc-eye-hud-card">
-                <div class="rc-eye-hud-label">SLIP RATE</div>
-                <div class="rc-eye-hud-val rc-tone-ok">0.00 ppm</div>
-                <div class="rc-eye-hud-sub">SMPTE 2059-1</div>
-              </div>
+              <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">NTP TIME UTC</div><div class="rc-eye-hud-val" id="rcEyeNtpClock"></div><div class="rc-eye-hud-sub" id="rcEyeTaiNs"></div></div>
+              <div class="rc-eye-hud-card"><div class="rc-eye-hud-label"><i class="rc-eye-key rc-eye-key-meter"></i>METER READ HEAD</div><div class="rc-eye-hud-val" id="rcEyeSec10"></div><div class="rc-eye-hud-sub" id="rcEyeMeterLag"></div></div>
+              <div class="rc-eye-hud-card"><div class="rc-eye-hud-label"><i class="rc-eye-key rc-eye-key-write"></i>WRITE HEAD</div><div class="rc-eye-hud-val" id="rcEyeHeadIndex"></div><div class="rc-eye-hud-sub" id="rcEyeHeadSec"></div></div>
+              <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">BUFFER &amp; SHM</div><div class="rc-eye-hud-val" id="rcEyeBufVal"></div><div class="rc-eye-hud-sub" id="rcEyeBufSub"></div></div>
+              <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">QUANTUM</div><div class="rc-eye-hud-val" id="rcEyeQVal"></div><div class="rc-eye-hud-sub" id="rcEyeQSub"></div></div>
+              <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">SLIP RATE</div><div class="rc-eye-hud-val" id="rcEyeSlip"></div><div class="rc-eye-hud-sub" id="rcEyeSlipSub"></div></div>
             </div>
           </div>
 
@@ -335,37 +315,37 @@ export class DataStreamView {
     if (this.eyeCanvas && isShown(this.eyeCanvas)) {
       this.drawScanalyzerEye(this.eyeCanvas, eyeFlow, isMcDark, isMcLight, isWbsCa, false);
 
-      const clkEl = this.container.querySelector('#rcEyeNtpClock');
-      const secEl = this.container.querySelector('#rcEyeSec10');
-      const lagEl = this.container.querySelector('#rcEyeMeterLag');
-      const headIdxEl = this.container.querySelector('#rcEyeHeadIndex');
-      const headSecEl = this.container.querySelector('#rcEyeHeadSec');
+      // a reading on its screen: the value big (green = live, red = a number), its detail under it, small and red
+      const hud = (id: string, t: string, colour: 'green' | 'red' = 'red') =>
+        setDotName(this.container?.querySelector('#' + id) ?? null, t.toUpperCase(), id.endsWith('Sub') || /Ns|Lag|Sec$/.test(id) ? HUD_SUB : HUD_VAL, colour);
       // No header: the flow line is drawn inside the eye's hub (next frame) and is its tooltip
       const setLabel = (t: string) => { this.eyeLabel = t; if (this.eyeCanvas) this.eyeCanvas.title = t; };
-      if (clkEl) putText(clkEl, new Date().toISOString().slice(11, 23));
+      hud('rcEyeNtpClock', new Date().toISOString().slice(11, 23), 'green');
+      hud('rcEyeTaiNs', 'TAI SYNCED 0 ns');
+      hud('rcEyeSlip', '0.00 ppm', 'green');
+      hud('rcEyeSlipSub', 'SMPTE 2059-1');
       if (eyeFlow) {
         const sr = eyeFlow.sample_rate || 48000;
         const len = eyeFlow.buffer_length || this.RING_CAPACITY;
         const lag = (eyeFlow.write_head - eyeFlow.meter_head + len) % len;
-        if (secEl) putText(secEl, `#${eyeFlow.meter_head}`);
-        if (lagEl) putText(lagEl, `${(eyeFlow.meter_head / sr).toFixed(3)}s · lag ${(lag / sr * 1000).toFixed(1)} ms`);
-        if (headIdxEl) putText(headIdxEl, `#${eyeFlow.write_head}`);
-        if (headSecEl) putText(headSecEl, `${(eyeFlow.write_head / sr).toFixed(3)}s / ${len.toLocaleString()} frames`);
+        hud('rcEyeSec10', `#${eyeFlow.meter_head}`);
+        hud('rcEyeMeterLag', `${(eyeFlow.meter_head / sr).toFixed(3)}s lag ${(lag / sr * 1000).toFixed(1)}ms`);
+        hud('rcEyeHeadIndex', `#${eyeFlow.write_head}`);
+        hud('rcEyeHeadSec', `${(eyeFlow.write_head / sr).toFixed(3)}s of ${(len / sr).toFixed(1)}s`);
         // The selected signal's own buffer and quantum
         const ch = eyeFlow.channel_count || 2;
         const q = eyeFlow.packet_frames || eyeFlow.quantum || 0;
-        const set = (id: string, t: string) => { const el = this.container?.querySelector('#' + id); if (el) putText(el, t); };
-        set('rcEyeBufVal', `${len.toLocaleString()} FRAMES (${(len / sr).toFixed(1)}s)`);
-        set('rcEyeBufSub', `${(len * ch * 4 / 1e6).toFixed(2)} MB · ${ch} ch Float32 · ${eyeFlow.shm_path ? '/dev/shm · PROT_READ zero copy' : eyeFlow.kind === 'meter' ? 'VU meter ring (browser)' : 'TAP ring'}`);
-        set('rcEyeQVal', q ? `${q} FRAMES` : '—');
-        set('rcEyeQSub', q ? `${(q / sr * 1000).toFixed(2)} ms @ ${sr / 1000} kHz` : `${sr / 1000} kHz`);
+        hud('rcEyeBufVal', `${len >= 1000 ? `${len / 1000}k` : len} fr ${(len / sr).toFixed(1)}s`, 'green');
+        hud('rcEyeBufSub', `${(len * ch * 4 / 1e6).toFixed(2)}MB ${ch}ch F32 ${eyeFlow.shm_path ? 'SHM' : eyeFlow.kind === 'meter' ? 'VU RING' : 'TAP RING'}`);
+        hud('rcEyeQVal', q ? `${q} frames` : '-');
+        hud('rcEyeQSub', q ? `${(q / sr * 1000).toFixed(2)}ms @ ${sr / 1000}kHz` : `${sr / 1000}kHz`);
         setLabel(eyeFlow.kind === 'testpoint'
           ? `${eyeFlow.label} · ${eyeFlow.source || ''} · ring ${eyeFlow.buffer_length / eyeFlow.packet_frames <= 64 ? `10 × ${eyeFlow.packet_frames} fr` : `${(eyeFlow.ring_ms / 1000).toFixed(0)} s`} (${eyeFlow.ring_frames.toLocaleString()} fr)${eyeFlow.status !== 'running' ? ' · ' + String(eyeFlow.status).toUpperCase() : ''}`
           : `${String(eyeFlow.label).replace(/\s*\([^)]*\)\s*$/, '')} · ${eyeFlow.channel_count}ch @ ${sr / 1000}kHz`);
       } else {
-        if (secEl) putText(secEl, '—');
-        if (headIdxEl) putText(headIdxEl, 'HEAD: —');
-        if (headSecEl) putText(headSecEl, 'no MXL ring data');
+        hud('rcEyeSec10', '-');
+        hud('rcEyeHeadIndex', '-');
+        hud('rcEyeHeadSec', 'NO RING DATA');
         setLabel(this.ringsFresh() ? 'no test point' : 'NO MXL DATA · start ward-beck-audio-tab.py (port 8467)');
       }
     }
