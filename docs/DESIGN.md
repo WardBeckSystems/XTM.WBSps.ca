@@ -95,11 +95,12 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    the Tap, the two-needle VUs, with the channel bars beside them.
 2. **The XTM-4's INPUT 1 – 4 are the router's MTR 1 – 4**, on every face, with no captions on the panel.
 3. **Streams are announced, not copied.** A DA's eight outputs are the same multicast under eight new SDPs.
-4. **Receivers are picked on the RX-8** (`WebRouter/src/rx8.ts`, first in the receivers tab): eight red pickers, each
-   stream received on the Tap's rx1 – rx8, folded to stereo by its own AMS-81 in the background and sent on as its
-   own stereo transmitter (`RX n fold-down`, .23 – .30, SDP i= naming the stream); clearing a picker stops all three.
-   A line's key puts that receiver onto the Network AMS-81 on the tab (Shift + click: the MoIP one); the AMS-81s
-   have no stream picker of their own. The eight fold-downs' L R bars stand on top, in pairs.
+4. **Receivers are picked and named on the RX-8** (`WebRouter/src/rx8.ts`, first in the receivers tab): eight lines,
+   each a red picker (the stream, by its received name) over a yellow alias (8 characters, the dot keyboard). A stream
+   picked is received on the Tap's rx1 – rx8, folded to stereo by its own AMS-81 in the background and sent on as its
+   own stereo transmitter (.23 – .30: s= the alias, i= what it carries); clearing a picker stops all three. The alias
+   is the receiver's name everywhere: the router, the transmitter, the Network / MoIP AMS-81s, whose short picker
+   lists the RX-8's lines. On those two modules the scope sits under the preset keys and the text sticks to the foot.
 5. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
 
 ## 6. Performance
