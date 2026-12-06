@@ -115,18 +115,8 @@ body.theme-apk .wr-speaker-deco {
 }
 
 /* ═════ from css/components/wbs-modules.css ═════ */
-/* Ward-Beck.com (the default look, no theme class): no aluminium trim on the module edges; a black
-   void separates the modules instead (user, 2026-12-01). */
-body.theme-apk.theme-apk.theme-apk.theme-apk.theme-apk {
-  --wbs-fill-trim: linear-gradient(90deg, #000 0 100%);
-}
-body.theme-apk.theme-apk.theme-apk.theme-apk.theme-apk :is(.wbs-mod, .wbs-spacer, .dv-m498, .wr-grid > * > tr > *) {
-  --wbs-trim: linear-gradient(90deg, #000 0 100%);
-  --m498-trim: linear-gradient(90deg, #000 0 100%);
-}
-body.theme-apk.theme-apk.theme-apk.theme-apk.theme-apk :is(#routerStage, #hardwareStage) .wr-grid > * > tr > * {
-  --m498-trim: linear-gradient(90deg, #000 0 100%);
-}
+/* APK.audio: the modules keep their aluminium trim, the aluminium between modules (user, 2026-12-06: "yes AND the
+   aluminium between modules") — the Ward-Beck.com black trim this file was copied with is gone */
 /* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
    black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
 html:root body.theme-apk :is(#dataStage, #pipelineStage) .routing-console-rack.routing-console-rack {
@@ -508,17 +498,18 @@ body.theme-apk :is(.fv-group.on .fv-group-btn, .drawer-gear-label) { color: var(
 body.theme-apk .btn-settings-cog { color: var(--apk-orange); }
 body.theme-apk .apk-btn[aria-pressed="true"] .apk-text { color: var(--apk-orange); }
 body.theme-apk .drawer-toggle { border-top-color: var(--apk-orange); }
-/* the APK racks (user, 2026-12-06: "the aluminium should be normal. and the silkscreen should be orange"): plain clear
-   anodized aluminium plates and extrusions, every legend in APK orange */
+/* the APK racks (user, 2026-12-06: "the aluminium should be normal. and the silkscreen should be orange" … "yes AND
+   the aluminium between modules"): the M460 grey module faces of the Ward-Beck.ca racks, plain clear anodized
+   aluminium extrusions and gaps between them, every legend in APK orange */
 body.theme-apk {
   --wbs-rail-hi: #e4e7ea;
   --wbs-rail-mid: #b9bec3;
   --wbs-rail-lo: #7d8389;
   --wbs-rail-line: #3a3f44;
-  --wbs-bay-bg: #1e1e1e;
-  --wbs-plate: linear-gradient(90deg, #dfe2e5 0%, #cfd3d7 6%, #c3c7cb 94%, #aeb3b8 100%);
-  --wbs-plate-v: linear-gradient(90deg, #dfe2e5 0%, #cfd3d7 20%, #c3c7cb 80%, #aeb3b8 100%);
+  --wbs-bay-bg: #c3c7cb;
+  --wbs-plate: linear-gradient(90deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
+  --wbs-plate-v: linear-gradient(180deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
   --wbs-ink: #f4902c;
   --wbs-legend: #f4902c;
-  --wbs-edge: #8a9096;
+  --wbs-edge: #c3c7cb;
 }
