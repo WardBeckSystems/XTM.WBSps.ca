@@ -7,6 +7,7 @@
  *   timecode   what it reads, on green dot matrix; lamps LOCK (a word in the last ¼ s), DF, CF (colour frame),
  *              PAR (an even number of zeros)
  *   RATE       the rate the labels and the drop flag say; USER the eight user-bit groups (hex)
+ *   POP OUT    the reader alone in its own window, one big dot-matrix screen that scales (?tcr, tcr-page.ts)
  *   BITS       the 80 bits of the last word, five rows of 16, bit 0 top left: lit = 1; the sync word (the last row)
  *              amber
  * The TAP decodes (apps/ltc reader.rs, wbs_generators::ltc::Decoder); this paints what it says.
@@ -53,6 +54,7 @@ export function tcrHtml(): string {
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">RATE</div><span class="dm-name" data-tcr="rate" style="--dm-cols:8"></span>
       <div class="ltc-legend">USER BITS</div><span class="dm-name" data-tcr="user" style="--dm-cols:8"></span></div>
     <div class="wbs-mod-grp tcr-grp"><div class="ltc-legend">BITS</div>${bitsSvg()}</div>
+    <div class="wbs-mod-grp tcr-grp"><button type="button" class="wbs-key tcr-pop" data-tcr-pop title="TC-R in its own window: a big dot-matrix screen that scales (the address ?tcr)">POP OUT</button></div>
     <div class="wbs-mod-does">Timecode Reader</div>
   </section>`;
 }

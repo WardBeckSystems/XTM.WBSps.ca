@@ -21,3 +21,10 @@
 .tcr-mod .tcr-bits circle.on { fill: #3dff7a; }
 .tcr-mod .tcr-bits circle.sync { fill: #2a1d05; }
 .tcr-mod .tcr-bits circle.sync.on { fill: #ffb020; }
+.tcr-mod .tcr-pop { width: 70%; height: var(--wbs-key, 17px); font-size: 0.5rem; }
+/* ?tcr: the reader alone (tcr-page.ts), the screen as wide as the window, on black */
+html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.tcr-page { box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 3vw; }
+.tcr-page-tc, .tcr-page-sub { width: 100%; line-height: 0; }
+.tcr-page-tc svg { width: 100%; height: auto; max-height: 80vh; }
+.tcr-page-sub svg { width: 60%; height: auto; display: block; margin: 0 auto; }

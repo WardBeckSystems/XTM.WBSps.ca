@@ -55,6 +55,7 @@ import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
 import { LtcView } from '../LTC.WBSps.ca/web';
+import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { ComsView } from '../COMS.WBSps.ca/web';
 import { DistributionView } from '../Distribution.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
@@ -67,6 +68,8 @@ import { startXmxlDiscoveryLoop, onXmxlInstancesChanged } from './audio/engine/s
 import { initUiScale } from './app/ui-scale';
 
 export async function initApp(): Promise<void> {
+  // ?tcr: the TC-R reader popped out, a big dot-matrix screen and nothing else
+  if (TCR_PAGE) { mountTcrPage(); return; }
   initUiScale(); // the chrome in proportion to the window (a huge window, or the browser zoomed out)
   const stageEl = document.getElementById('visualizerStage');
   const podStageEl = document.getElementById('pod22Stage');

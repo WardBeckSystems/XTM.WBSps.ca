@@ -23,6 +23,7 @@ import { setDotName, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
 import { racks } from '../../src/audio/engine/racks';
 import { tcrHtml, paintTcr } from './TCR';
+import { popOutTcr } from './tcr-page';
 
 const COLS = 11; // HH:MM:SS:FF
 const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET' };
@@ -71,6 +72,7 @@ export class LtcView {
       if (rx) void ltc.setReader(rx.value);
     });
     this.el.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button[data-tcr-pop]')) { popOutTcr(); return; }
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-start]');
       if (!b || b.disabled) return;
       const [key, ref] = b.dataset.ltcStart!.split(':') as [string, Ref];

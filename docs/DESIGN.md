@@ -93,7 +93,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    timecodes in three colours of dot matrix (UTC green, COMPUTER TIME blue, OFFSET yellow), always running from this
    computer's clock; legends white silkscreen (the theme's ink). **TC-R** beside them (2026-12-06), the reader: a red receiver pick (the
    started LTC first, then every flow), what it reads on green dot matrix with LOCK / DF / CF / PAR lamps, the rate and
-   user bits, and the 80 bits of each word as a 16 × 5 dot grid (sync word amber); the TAP decodes (reader.rs).
+   user bits, and the 80 bits of each word as a 16 × 5 dot grid (sync word amber); the TAP decodes (reader.rs). Its POP OUT
+   key opens `?tcr`: what it reads alone, one dot-matrix screen as wide as the window (SVG, scales to a wall),
+   green while it reads, red when the timecode is lost.
 
 ## 4. Themes
 
