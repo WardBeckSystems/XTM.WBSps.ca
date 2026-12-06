@@ -104,8 +104,11 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    each a red picker (the stream, by its received name) over a yellow alias (8 characters, the dot keyboard). A stream
    picked is received on the Tap's rx1 – rx8, folded to stereo by its own AMS-81 in the background and sent on as its
    own stereo transmitter (.23 – .30: s= the alias, i= what it carries); clearing a picker stops all three. The alias
-   is the receiver's name everywhere: the router, the transmitter, the Network / MoIP AMS-81s, whose short picker
-   lists the RX-8's lines. On those two modules the scope sits under the preset keys and the text sticks to the foot.
+   is the receiver's name everywhere: the router, the transmitter, the AMS-81. The tab has one AMS-81 only, CH 8's
+   (Network), and its four fader modules: one rack, no second page (2026-12-06). Its short picker lists the lines as
+   RX 1 – RX 8 with their aliases. CH 9 (MoIP) has no module there: the CH key beside each alias gives a line to none,
+   CH 8 or CH 9 and lights with the channel's number. A line's fault blinks the yellow dot alarm on its alias, the
+   message as its tooltip. On the AMS-81 the scope sits under the preset keys and the text sticks to the foot.
 5. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
 
 ## 6. Performance
