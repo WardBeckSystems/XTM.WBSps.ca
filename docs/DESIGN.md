@@ -118,7 +118,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    The layout is its own switch (`html.xtm-apk-layout`, kept per browser): the first APK.audio push opens it in
    orange; each push after rotates the racks' theme: orange, Ward-Beck.ca, Ward-Beck.com, MXL,
    McCurdyRadio.ca, McCurdyRadio.com. Any other logo leaves it. A panel at the right end of each rack row names the
-   view on that row and carries the footer's groups; their lists drop out to the left, and a pick goes on that row.
+   view on that row and carries the footer's groups: the first push on a group shows its first rack, each push after the next; the list drops out to the left, a pick goes on that row.
 
 ## 5. Signals
 

@@ -497,14 +497,20 @@ export function initLowerUnitSwitcher(): void {
       }
       const g = t.closest<HTMLElement>('.apk-side-group');
       if (!g) return;
-      const open = !g.classList.contains('open');
-      document.querySelectorAll('.apk-side-group.open').forEach((x) => x.classList.remove('open'));
-      if (!open) return;
-      // the group's views and their tabs, as the footer has them now
+      document.querySelectorAll('.apk-side-group.open').forEach((x) => { if (x !== g) x.classList.remove('open'); });
+      // the group's views and their tabs, as the footer has them now: the first push shows the group's first rack, each
+      // push after the next one round (user, 2026-12-06: "clicking the first should display the first rack in the pile",
+      // "then clicking again cycles the racks"); the list stays open with the one showing lit
+      const keys = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [];
+      if (!keys.length) return;
+      const [cv, cp] = row === 'a' ? [rackA, pageA] : [rackB, pageB];
+      const at = keys.findIndex((k) => k.dataset.view === cv && pageOf(k) === cp);
+      const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
+      const nv = next.dataset.view as LowerUnitMode, np = pageOf(next);
+      if (row === 'a') setMode(nv, np); else putB(nv, np);
       const list = g.querySelector('.apk-side-list')!;
       list.innerHTML = '';
-      const keys = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [];
-      const [mv, mp] = row === 'a' ? [rackA, pageA] : [rackB, pageB];
+      const [mv, mp] = [nv, np];
       for (const k of keys) {
         const b = document.createElement('button');
         b.type = 'button';
