@@ -29,8 +29,8 @@ import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
 
 const COLS = 11; // HH:MM:SS:FF
-const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET' };
-const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow' };
+const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET', tai: 'TAI' };
+const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow', tai: 'green' };
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** the OFFSET pick: the TAP's list of zone offsets (before it answers, only the one set) */

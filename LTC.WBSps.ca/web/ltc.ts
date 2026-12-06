@@ -12,7 +12,8 @@ import { ShownTimer } from '../../src/modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
 
-export type Ref = 'utc' | 'computer' | 'offset';
+/** 'tai': TC100 on TAI only (the MXL module's generator) */
+export type Ref = 'utc' | 'computer' | 'offset' | 'tai';
 export interface LtcGen { ref: Ref; flow_id: string; label: string; tc: string; shift_s: number; locked: boolean; active: boolean }
 export interface LtcRate { key: string; model: string; fps: number; name: string; drop: boolean; offset_s: number; gens: LtcGen[] }
 /** TC-R, the reader (the TAP's apps/ltc reader.rs) */
