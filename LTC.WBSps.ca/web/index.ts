@@ -28,7 +28,6 @@ import { tcrHtml, paintTcr } from './TCR';
 import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
 
-const COLS = 11; // HH:MM:SS:FF
 const NAMES: Record<Ref, string> = { utc: 'UTC', computer: 'COMPUTER TIME', offset: 'OFFSET', tai: 'TAI' };
 const INK: Record<Ref, DotColour> = { utc: 'green', computer: 'blue', offset: 'yellow', tai: 'green' };
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -45,7 +44,7 @@ function genHtml(r: Rate, ref: Ref): string {
   const flow = `wbs-ltc-${r.key}-${ref}`;
   const lamp = ref === 'utc' ? `<i class="ir-led ir-led-green ltc-lock" data-ltc-lock="${r.key}" title="NTP synchronized: the UTC second is the 1PPS"></i>` : '';
   return `<div class="wbs-mod-grp ltc-gen" title="${esc(`${r.model} ${NAMES[ref]}: transmits ${flow} (mono, 48 kHz)`)}">
-      <div class="ltc-legend">${NAMES[ref]}${lamp}</div><span class="dm-name ltc-tc" data-ltc-tc="${r.key}:${ref}" style="--dm-cols:${COLS}"></span>
+      <div class="ltc-legend">${NAMES[ref]}${lamp}</div>
       ${ref === 'offset' ? offsetPick(r) : ''}
       <span class="ltc-run-row"><button type="button" class="ir-led ir-led-green ir-led-sq ltc-start${ltc.active(r.key, ref) || always(r.key, ref) ? ' lit' : ''}" data-ltc-start="${r.key}:${ref}" aria-label="${r.model} ${NAMES[ref]} RUN" aria-pressed="${ltc.active(r.key, ref) || always(r.key, ref)}"${!ltc.online ? ' disabled title="Start the Ward-Beck Audio Tap: it makes the timecode"' : always(r.key, ref) ? ' disabled title="TC100 UTC always runs: the house timecode, TC-R reads it"' : ' title="RUN: the timecode and its transmitter (lit while they run)"'}></button><b>RUN</b></span>
     </div>`;
@@ -57,6 +56,10 @@ const always = (key: string, ref: Ref) => key === '100' && (ref === 'utc' || ref
 function moduleHtml(r: Rate): string {
   return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${r.model} LTC Generator ${r.name} fps" title="${r.model}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${r.model}</span></div>
+    <!-- the timecode big, in its divisions, HH MM over SS FF (user, 2026-12-06: "a little bigger or just show the
+         trailing number change", "a BIG division of the TCG value", "the sub ones are just enables based on the time"):
+         the running generator's (UTC first, then COMPUTER TIME, then OFFSET), in its colour; the three under it RUN keys -->
+    <div class="ltc-big" data-ltc-big="${r.key}">${['HH', 'MM', 'SS', 'FF'].map((d) => `<span class="dm-name ltc-div" data-ltc-div="${d}" title="${d}"></span>`).join('')}</div>
     ${REFS.map((ref) => genHtml(r, ref)).join('')}
     <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name}</div>
   </section>`;
@@ -102,13 +105,11 @@ export class LtcView {
     const now = Date.now() / 1000;
     const ntp = !!ltc.state?.ntp.synchronized;
     for (const r of RATES) {
-      for (const ref of REFS) {
-        const el = this.el.querySelector(`[data-ltc-tc="${r.key}:${ref}"]`);
-        // only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count")
-        if (!ltc.active(r.key, ref) && !(always(r.key, ref) && ltc.online)) { setDotName(el, '', COLS, INK[ref]); continue; }
-        const day = (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400;
-        setDotName(el, label(r, day), COLS, INK[ref]);
-      }
+      // only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count")
+      const ref = REFS.find((x) => ltc.active(r.key, x) || (always(r.key, x) && ltc.online));
+      const divs = this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`);
+      const parts = ref ? label(r, (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400).split(/[:;.]/) : [];
+      divs.forEach((el, i) => setDotName(el, parts[i] ?? '', 2, ref ? INK[ref] : 'green'));
       this.el.querySelector(`[data-ltc-lock="${r.key}"]`)?.classList.toggle('lit', ltc.online && ntp);
     }
   }

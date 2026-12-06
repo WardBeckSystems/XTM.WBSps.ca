@@ -16,6 +16,7 @@ import { DataStreamView } from './views/data-stream-view';
 import { LoggingView } from './views/logging-view';
 import { GeneratorsView } from '../Generators.WBSps.ca/web';
 import { WebRouter, type MeterArt } from '../WebRouter/src';
+import { MC_BEZEL } from './views/xtm/layout/mccurdy-layout';
 import { MX, MYc, PY, R } from './views/xtm/layout/wbs-layout';
 import { mxlSquareGeom } from './views/xtm/meter/mxl-square';
 import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
@@ -92,8 +93,13 @@ export async function initApp(): Promise<void> {
     needle: 'xtm_needle_0',
     get box(): [number, number, number, number] {
       const q = mxlSquareGeom(MX[0]!, MYc);
-      return isSquare() ? [q.ox, q.oy, q.side, q.side]
-        : [MX[0]! - 312, 42, 624, 252]; // cropped just below the glass: the housing's lower lip goes first
+      if (isSquare()) return [q.ox, q.oy, q.side, q.side];
+      // McCurdy's stepped bezel whole (user, 2026-12-06: "mccurdy mode looses the bottom of the meter")
+      if (document.body.classList.contains('theme-mccurdy')) {
+        const { bx, by } = MC_BEZEL;
+        return [MX[0]! - 290 - bx - 4, MYc - 145 - by - 4, 580 + 2 * bx + 8, 290 + 2 * by + 10];
+      }
+      return [MX[0]! - 312, 42, 624, 252]; // cropped just below the glass: the housing's lower lip goes first
     },
     get pivot(): [number, number] { return isSquare() ? mxlSquareGeom(MX[0]!, MYc).pivot : [MX[0]!, PY]; },
     get length() { return isSquare() ? (R + 8) * mxlSquareGeom(MX[0]!, MYc).k : R + 8; },

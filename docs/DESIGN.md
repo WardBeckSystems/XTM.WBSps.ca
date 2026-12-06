@@ -140,6 +140,12 @@ and FADER ROUTE (PARTNER, lower-unit-switcher.ts).
 Each M457 input is its own module (two M457s: eight modules) and each M457A channel too (two). Channel A and B carry
 yellow names (dot keyboard, localStorage xtm.premix.bus); the M457s' A / B keys are labelled with them.
 
+### TCG timecode big
+
+Each TCG module shows its running generator's timecode big, in its divisions, HH MM over SS FF (UTC first, then
+COMPUTER TIME, then OFFSET, in that generator's colour); under it the three generators are only their RUN enables
+(and OFFSET's zone pick).
+
 ### Lone panels
 
 A module can stand alone at its own address, its module id: `ward-beck.ca/M494.3` (or `?panel=M494.3`) is the
