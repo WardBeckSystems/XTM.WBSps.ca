@@ -102,9 +102,18 @@ export function inputFlowId(id: string): string | null {
 }
 
 /** Caption for button n (1-4). */
+/** A router input's alias (the M498's yellow screens, WebRouter m498.ts: key wr.inAlias, by router row; '' = none). */
+function routerAlias(id: string): string {
+  const row = id === 'dev:' ? 0 : ROUTER_IDX[id];
+  if (row === undefined) return '';
+  try { const a = JSON.parse(localStorage.getItem('wr.inAlias') || '[]'); return Array.isArray(a) ? String(a[row] ?? '').toUpperCase() : ''; } catch { return ''; }
+}
+
 export function inputCaption(n: number): string {
   const id = assigned[n - 1];
   if (id === 'none') return '—';
+  const alias = routerAlias(id);
+  if (alias) return alias; // the input's name everywhere (user, 2026-12-06: the input selectors' aliases)
   const b = BUILTIN.find((c) => c.id === id);
   if (b) return b.short;
   if (id === 'dev:') return 'SOUNDCARD';
@@ -244,7 +253,8 @@ export function bindRouterMeterInputs(ctx: AppContext): void {
   if (!r) return;
   const mirror = () => r.setMeterInputs(routerRowsOfButtons());
   assignListeners.add(mirror);
-  mirror();
+  mirror();  // an input renamed on the M498 (its alias): the INPUT captions are drawn into the panel art, draw it again
+  window.addEventListener('wr-input-names', () => { ctx.view.isBuilt = false; });
 }
 
 /** Small list of every input, opened by holding or right-clicking button n. */
