@@ -56,9 +56,6 @@ body.theme-wbs-ca .meter-stack {
 body.theme-wbs-ca .p22-bg {
   fill: #dedcd4;
 }
-/* the receivers' and the arpeggio's meters keep their black face in this theme */
-body.theme-wbs-ca :is(.wr-mix-meter, .rc-arp-vu) .p22-bg { fill: #08090b; }
-body.theme-wbs-ca :is(.wr-mix-meter, .rc-arp-vu) .p22-legend { fill: #cfd5db; }
 body.theme-wbs-ca .p22-legend {
   fill: #2a2b2a;
 }

@@ -455,3 +455,10 @@
    way in animates */
 .routing-unit:not(.rack-fitted) :is(.wbs-bay, .wr-grid-card, .rc-top-monitoring-deck) > * { visibility: hidden; }
 .routing-unit:not(.rack-fitted) * { transition: none !important; animation: none !important; }
+
+/* The micro POD-22 bars on a module (transmitters, AMS-81, receivers' mixes, the arpeggio …; user, 2026-12-06: "the
+   vertical VU meters need to match the theme … white silkscreen on transparent"): no card of their own, the plate
+   shows through; scale and channel legends in the plate's silkscreen ink (light on dark plates, dark on paper).
+   Beats every theme's .p22-bg / .p22-legend (those are the big POD-22 strip's face). */
+.wbs-mod svg.p22m .p22-bg { fill: transparent; }
+.wbs-mod svg.p22m .p22-legend { fill: var(--wbs-ink, #e6eaee); }

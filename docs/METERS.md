@@ -92,6 +92,9 @@ transmitters keep the VU (stereo adds the green PHASE needle); wider flows show 
 Don't make a new bar style. The AMS-81 keeps its bar beside each fader.
 The ABS-1 Bit Spitter modules wear the 5.1 strip's pairs (`new Pod22Rack8(host, 8, true)`: wide bars, PK +6 0 -6
 -12 -36 on both sides of each pair, at their own aspect, not stretched; user, 2026-12-06).
+On a module the bars have no card: the plate shows through, the scale and channel legends in the plate's silkscreen
+ink (`--wbs-ink`: light on dark plates, dark on paper), so they take every theme (user, 2026-12-06: "white silkscreen on
+transparent"; `css/components/wbs-modules.css`). The big POD-22 strip keeps its theme face.
 
 ## Housings in The Rack
 
