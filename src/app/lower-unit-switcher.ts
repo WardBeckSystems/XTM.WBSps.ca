@@ -50,11 +50,46 @@ if (PANEL) {
   if (location.hash.slice(1).split('/')[0] !== view) history.replaceState(null, '', `${location.pathname}${location.search}#${view}${skin ? `/${skin}` : ''}`);
   document.title = `${PANEL} · XTM`;
 }
-/** Open a module alone in its own window, at its own address. */
+/** a module's own address (ward-beck.ca/M494.4) */
+export const panelUrl = (id: string) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${id}`;
+/** Open a module alone in its own window, at its own address (again: the same window brought forward). */
 export function popOutPanel(id: string): void {
-  const url = `${location.pathname.replace(/[^/]*$/, '')}${id}${location.hash.split('/')[1] ? `#x/${location.hash.split('/')[1]}` : ''}`;
-  const w = window.open(url, `xtm-${id}`, `popup,width=${Math.min(screen.availWidth, 420)},height=${Math.min(screen.availHeight, 1100)}`);
+  const url = `${panelUrl(id)}${location.hash.split('/')[1] ? `#x/${location.hash.split('/')[1]}` : ''}`;
+  const w = window.open(url, `xtm-${id}`, `popup,width=${Math.min(screen.availWidth, 1400)},height=${Math.min(screen.availHeight, 940)}`);
   w?.focus();
+}
+
+/**
+ * Which modules are out in their own windows (user, 2026-12-06: "when it is popped out there should be a link and there
+ * should be something indicating they moved it"): each lone panel says so on a BroadcastChannel every 2 s and when it
+ * closes; the console covers that module with MOVED and its link while it hears it.
+ */
+const panelsOut = new Map<string, number>();
+const panelWatchers = new Set<() => void>();
+export const panelOut = (id: string) => panelsOut.has(id.toUpperCase());
+export const onPanels = (fn: () => void) => { panelWatchers.add(fn); };
+const panelBus = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xtm-panels') : null;
+const panelsChanged = () => panelWatchers.forEach((f) => f());
+if (panelBus && PANEL) {
+  const say = (out: boolean) => panelBus.postMessage({ id: PANEL, out });
+  say(true);
+  setInterval(() => say(true), 2000);
+  panelBus.onmessage = (e) => { if (e.data?.ask) say(true); };
+  addEventListener('pagehide', () => say(false));
+} else if (panelBus) {
+  panelBus.onmessage = (e) => {
+    const { id, out } = e.data ?? {};
+    if (typeof id !== 'string') return;
+    const had = panelsOut.has(id);
+    if (out) panelsOut.set(id, Date.now()); else panelsOut.delete(id);
+    if (had !== !!out) panelsChanged();
+  };
+  panelBus.postMessage({ ask: true });
+  setInterval(() => { // a window that died without a word
+    let gone = false;
+    for (const [id, t] of panelsOut) if (Date.now() - t > 6000) { panelsOut.delete(id); gone = true; }
+    if (gone) panelsChanged();
+  }, 2000);
 }
 
 /** Open a view in its own window: the same console at that view and skin, as a pop-out */

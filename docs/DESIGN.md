@@ -148,6 +148,10 @@ COMPUTER TIME, then OFFSET, in that generator's colour); under it the three gene
 
 ### Lone panels
 
+A lone M494 (its own address) is five modules wide, its keys, knobs and screens twice the size, the nine cells in one
+row. While it is out the console covers that line with MOVED and its address (a click brings the window forward); the
+lone window reports on BroadcastChannel xtm-panels every 2 s and when it closes.
+
 A module can stand alone at its own address, its module id: `ward-beck.ca/M494.3` (or `?panel=M494.3`) is the
 rack pop-out of its view with only that module, as big as the window allows (a rack of one). Each intercom line's
 M494 has POP OUT under its bottom screw, in its drawer (2026-12-06: "each intercom needs a POP OUT", "for each user to

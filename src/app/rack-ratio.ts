@@ -108,7 +108,7 @@ function fit(stage: HTMLElement): void {
   // shrunk to a sliver, when the halves come out bigger. A tab then holds whole racks (rows in pairs).
   // a lone panel at its own address (lower-unit-switcher.ts PANEL): a rack of one, as big as the window allows
   const lone = document.documentElement.classList.contains('xtm-panel');
-  let lay = across(lone ? 1 : PER_RACK);
+  let lay = across(lone ? +(stage.querySelector('[data-rack-units]')?.getAttribute('data-rack-units') ?? 1) || 1 : PER_RACK);
   const half = across(PER_RACK / 2);
   if (!lone && half.rows >= 2) {
     half.rows -= half.rows % 2;
