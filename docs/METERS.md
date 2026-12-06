@@ -90,6 +90,8 @@ colours, ballistics and peak hold, with only the shell new. Bars go in pairs, ea
 `.rc-tx-bars` / `.rc-tx-pair` are the model ("those meters, those speeds, sizing and spacing"). Mono and stereo
 transmitters keep the VU (stereo adds the green PHASE needle); wider flows show a bar per channel in its place.
 Don't make a new bar style. The AMS-81 keeps its bar beside each fader.
+The ABS-1 Bit Spitter modules wear the 5.1 strip's pairs (`new Pod22Rack8(host, 8, true)`: wide bars, PK +6 0 -6
+-12 -36 on both sides of each pair, at their own aspect, not stretched; user, 2026-12-06).
 
 ## Housings in The Rack
 

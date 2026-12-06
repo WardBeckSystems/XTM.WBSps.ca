@@ -103,13 +103,31 @@ export function pairFrame(lv: ChannelLevels | null, a: number, b: number): Meter
 }
 
 /** Four micro POD-22s side by side for CH1-CH8 (stereo spacing between pairs), or one bar in each
- *  `[data-meter-ch]` slot of the host (the AMS-81: a meter beside every fader). */
+ *  `[data-meter-ch]` slot of the host (the AMS-81: a meter beside every fader). With `pairs` the slots are taken two
+ *  at a time as the 5.1 strip draws them: wide bars, PK +6 0 -6 -12 -36 on both sides of each pair (user, 2026-12-06,
+ *  of the ABS-1s: "the meters … should be more like the lower number on the other"). */
 export class Pod22Rack8 {
   private pods: Pod22Micro[] = [];
   private chans: number[] = [];
+  /** with `pairs`: each pod's two channels */
+  private duo: [number, number][] = [];
 
-  constructor(host: HTMLElement, channels = 8) {
+  constructor(host: HTMLElement, channels = 8, pairs = false) {
     const slots = [...host.querySelectorAll<HTMLElement>('[data-meter-ch]')];
+    if (slots.length && pairs) {
+      const ch = slots.map((c) => +c.dataset.meterCh!);
+      host.innerHTML = '';
+      host.classList.add('p22m-wide');
+      for (let k = 0; k < ch.length; k += 2) {
+        const a = ch[k]!, b = ch[k + 1] ?? a;
+        const cell = document.createElement('div');
+        cell.className = 'p22m-pair';
+        host.appendChild(cell);
+        this.duo.push([a, b]);
+        this.pods.push(new Pod22Micro(cell, b === a ? [`CH${a + 1}`, `CH${a + 1}`] : [`CH${a + 1}`, `CH${b + 1}`], 26));
+      }
+      return;
+    }
     if (slots.length) {
       for (const cell of slots) {
         const c = +cell.dataset.meterCh!;
@@ -130,6 +148,7 @@ export class Pod22Rack8 {
   }
 
   render(lv: ChannelLevels | null): void {
+    if (this.duo.length) { this.pods.forEach((pod, k) => pod.render(POWERED, pairFrame(lv, this.duo[k]![0], this.duo[k]![1]))); return; }
     if (this.chans.length) { this.pods.forEach((pod, k) => pod.render(POWERED, pairFrame(lv, this.chans[k]!, this.chans[k]!))); return; }
     this.pods.forEach((pod, k) => pod.render(POWERED, pairFrame(lv, 2 * k, 2 * k + 1)));
   }

@@ -186,7 +186,8 @@ export async function initApp(): Promise<void> {
     if (dataView && arpeggioStageEl) dataView.watchEyes(arpeggioStageEl);
     if (dataView) dataView.watchEyes(generatorsStageEl); // the spitters' meters
     new GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
-      dataView ? (host, id) => { const rack = new Pod22Rack8(host); return () => rack.render(dataView.flowLevels(id)); } : undefined,
+      // the ABS-1s' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
+      dataView ? (host, id) => { const rack = new Pod22Rack8(host, 8, true); return () => rack.render(dataView.flowLevels(id)); } : undefined,
       document.getElementById('reftonesStage'), arpeggioStageEl, (host, n) => webRouter.refToneMeter(host, n)).build();
   }
   const timingStageEl = document.getElementById('timingStage');
