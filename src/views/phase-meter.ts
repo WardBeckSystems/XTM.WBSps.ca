@@ -56,6 +56,10 @@ export class PhaseMeter {
 
   /** Copy the console's meter again when it has been rebuilt (theme, lamp, movement). */
   private sync(): void {
+    // APK.audio draws no console meters (user, 2026-12-06: "the BG should be no bezel … but white on the BG"): the scale
+    // and the needle alone, white, printed on the module's own face
+    if (document.body.classList.contains('theme-apk')) { this.bare(); return; }
+    this.isBare = false;
     const art = this.art();
     const src = art ? document.getElementById(art.href) : null;
     if (!art || !src || src === this.src) return;
@@ -103,6 +107,27 @@ export class PhaseMeter {
   }
 
   private needlePivot: [number, number] = [0, 0];
+  private isBare = false;
+
+  /** No housing, glass or bezel: the −1 … +1 scale and a needle in white on the module face. */
+  private bare(): void {
+    if (this.isBare) return;
+    this.isBare = true;
+    this.src = null;
+    this.span = 45;
+    const px = 0, py = 0, ink = '#ffffff';
+    const root = document.createElementNS(NS, 'g');
+    root.innerHTML = phaseScale(px, py, this.span, ink);
+    this.needle = document.createElementNS(NS, 'g');
+    this.needle.innerHTML = `<line x1="0" y1="-60" x2="0" y2="${-(R + 20)}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+    this.needlePivot = [px, py];
+    root.appendChild(this.needle);
+    root.setAttribute('pointer-events', 'none');
+    const w = (R + 70) * Math.sin((55 * Math.PI) / 180);
+    this.svg.setAttribute('viewBox', `${-w} ${-(R + 80)} ${2 * w} ${(R + 80) - 40}`);
+    this.svg.replaceChildren(root);
+    this.draw();
+  }
 
   private draw(): void {
     this.needle?.setAttribute('transform', `rotate(${(this.val * this.span).toFixed(2)} ${this.needlePivot[0]} ${this.needlePivot[1]})`);
