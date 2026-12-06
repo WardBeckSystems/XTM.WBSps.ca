@@ -32,8 +32,30 @@ import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
 import { monitorSeam, watchMonitorSeam } from './monitor-seam';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
-export const POPOUT = new URLSearchParams(location.search).has('popout');
+/**
+ * One module alone at its own address, the module id (user, 2026-12-06: "each intercom needs a POP OUT", "for each user
+ * to have their own URL for their panel", "it should be the module id"): ward-beck.ca/M494.3 (or ?panel=M494.3) is the
+ * rack pop-out of that module's view with only that module in it, as big as the window allows (rack-ratio.ts).
+ */
+export const PANEL = (/\/(M494\.[1-8])\/?$/i.exec(location.pathname)?.[1] ?? new URLSearchParams(location.search).get('panel') ?? '').toUpperCase();
+/** the view each lone panel lives in */
+const PANEL_VIEW: Record<string, string> = { M494: 'coms' };
+export const POPOUT = new URLSearchParams(location.search).has('popout') || !!PANEL;
 if (POPOUT) document.documentElement.classList.add('xtm-popout');
+if (PANEL) {
+  document.documentElement.classList.add('xtm-panel');
+  document.documentElement.dataset.panel = PANEL;
+  const view = PANEL_VIEW[PANEL.split('.')[0]!] ?? 'coms';
+  const skin = location.hash.slice(1).split('/')[1] ?? '';
+  if (location.hash.slice(1).split('/')[0] !== view) history.replaceState(null, '', `${location.pathname}${location.search}#${view}${skin ? `/${skin}` : ''}`);
+  document.title = `${PANEL} · XTM`;
+}
+/** Open a module alone in its own window, at its own address. */
+export function popOutPanel(id: string): void {
+  const url = `${location.pathname.replace(/[^/]*$/, '')}${id}${location.hash.split('/')[1] ? `#x/${location.hash.split('/')[1]}` : ''}`;
+  const w = window.open(url, `xtm-${id}`, `popup,width=${Math.min(screen.availWidth, 420)},height=${Math.min(screen.availHeight, 1100)}`);
+  w?.focus();
+}
 
 /** Open a view in its own window: the same console at that view and skin, as a pop-out */
 function popOut(mode: LowerUnitMode, page: number, name: string): void {

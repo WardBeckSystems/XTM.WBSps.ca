@@ -104,6 +104,13 @@ pages, turned by the key at its foot: FADER (the red input selector, PAN / BAL, 
 meter bars, CH ON) and ROUTE (the M470C's MASTER 1 · 2 and SUB 1-6 assigns, the pan between each pair; the M470A's four
 AUX sends, PRE lit = before the fader). The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
+### Lone panels
+
+A module can stand alone at its own address, its module id: `ward-beck.ca/M494.3` (or `?panel=M494.3`) is the
+rack pop-out of its view with only that module, as big as the window allows (a rack of one). Each intercom line's
+M494 has POP OUT under its bottom screw, in its drawer (2026-12-06: "each intercom needs a POP OUT", "for each user to
+have their own URL for their panel", "it should be the module id", "click the screw to 'Get to the bottom of that'").
+
 ## 4. Themes
 
 1. **Six themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),

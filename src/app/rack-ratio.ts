@@ -106,9 +106,11 @@ function fit(stage: HTMLElement): void {
   // a rack only ever splits at its centre (user, 2026-12-04: "5 and 5 split … always have a center split
   // point"): on a tall, narrow window a rack of ten stands as two rows of five, never 6 + 4 or a row of ten
   // shrunk to a sliver, when the halves come out bigger. A tab then holds whole racks (rows in pairs).
-  let lay = across(PER_RACK);
+  // a lone panel at its own address (lower-unit-switcher.ts PANEL): a rack of one, as big as the window allows
+  const lone = document.documentElement.classList.contains('xtm-panel');
+  let lay = across(lone ? 1 : PER_RACK);
   const half = across(PER_RACK / 2);
-  if (half.rows >= 2) {
+  if (!lone && half.rows >= 2) {
     half.rows -= half.rows % 2;
     if (half.z > lay.z) lay = half;
   }
