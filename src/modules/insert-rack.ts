@@ -18,6 +18,7 @@
  */
 
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
+import { renderMcCurdyVuBadge } from '../views/xtm/skins/mccurdy/vu-badge';
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks, type RackModule } from '../audio/engine/racks';
 import { shownFrames } from './visible-loop';
@@ -200,7 +201,10 @@ const VU_SCALE = (() => {
     + `${l(112, 205, 1.5)}${l(112, 231, 1.5)}${l(112, 256, 1.5)}${l(112, 279, 1.5)}${l(104, 301, 1.9)}${t(98, 305, '-5', 13)}${l(113, 325, 1.4)}${l(104, 347, 1.8)}${t(98, 351, '-10', 12)}${l(106, 375, 1.6)}${t(100, 379, '-20', 11)}</g>`
     // the dial's Ward-Beck logo, the real one (user, 2026-12-04: "this is not the logo … i expect the actual crest and
     // text"): the WBS cartouche and lettering of the M467's meter, as the big VU dials draw it (lib/wbs-logo.ts)
-    + `<g transform="translate(66 36.4) scale(0.73)"><path d="${WBS_LOGO_PATH}" fill="#3b362e" fill-rule="evenodd"/></g></g>`;
+    // …and the theme's own (user, 2026-12-06: "this should be the logo accordingly"): McCurdy's badge, MXL's mark
+    + `<g class="ir-vu-logo ir-vu-logo-wbs" transform="translate(66 36.4) scale(0.73)"><path d="${WBS_LOGO_PATH}" fill="#3b362e" fill-rule="evenodd"/></g>`
+    + `<g class="ir-vu-logo ir-vu-logo-mc" transform="translate(93 44) scale(0.62)">${renderMcCurdyVuBadge(0, -34, '#3b362e')}</g>`
+    + `<g class="ir-vu-logo ir-vu-logo-mxl"><rect x="70" y="36" width="46" height="16" rx="1.5" fill="none" stroke="#3b362e" stroke-width="1.6"/><text x="93" y="48.6" text-anchor="middle" font-size="12" font-weight="900" letter-spacing="0.5" fill="#3b362e" stroke="none">MXL</text></g></g>`;
 })();
 
 function vuSvg(_v: PanelVu): string {

@@ -513,3 +513,7 @@ body.theme-apk {
   --wbs-legend: #f4902c;
   --wbs-edge: #c3c7cb;
 }
+/* The meters' ink white in APK, where it is black elsewhere (user, 2026-12-06: "the meter vu meters shall be white
+   where it is black here"): the router's, POD-33's and every copy of the console VU (dial-palette.ts ink #141008) */
+.theme-apk svg [stroke="#141008"] { stroke: #fff; }
+.theme-apk svg [fill="#141008"] { fill: #fff; }

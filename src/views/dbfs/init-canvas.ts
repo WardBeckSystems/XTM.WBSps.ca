@@ -6,7 +6,11 @@ import { panelHtml, vuSize, installKnobDefs, type Panel } from '../../modules/in
 /** The VU module left of the SCALE: the M466M / M467's vertical VU, its size (vuSize) */
 const VU_W = 40.64;
 const [VW, VH] = vuSize(VU_W);
-const DBFS_VU_PANEL: Panel = { w: VU_W, top: 128, bottom: 8, items: [{ kind: 'vu', at: [VU_W / 2, 64 - VH / 2], w: VW, h: VH, meter: 'vu' }] };
+// two of them, LEFT and RIGHT (user, 2026-12-06: "I would like this ... to be 2 vertical meters", "Left and Right")
+const DBFS_VU_PANEL: Panel = { w: VU_W * 2, top: 128, bottom: 8, items: [
+  { kind: 'vu', at: [VU_W / 2 - VW / 2, 64 - VH / 2], w: VW, h: VH, meter: 'vu_l' },
+  { kind: 'vu', at: [VU_W * 1.5 - VW / 2, 64 - VH / 2], w: VW, h: VH, meter: 'vu_r' },
+] };
 import { queryHudElements, bindHudTraceToggles, bindDrawerTraceToggles } from './hud-toggles';
 import { bindCaptureControls } from './capture-controls';
 import { bindDisplayOptions } from './display-options';
@@ -35,12 +39,12 @@ export function initCanvas(v: DbfsView): void {
       <div class="dbfs-frame dbfs-frame-scale"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>SCALE</span></div><div class="dbfs-foot"><i class="wbs-screw"></i><span>SCALE</span></div></div>
       <div class="dbfs-frame dbfs-frame-graph"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>LOUDNESS</span></div><div class="dbfs-foot"><i class="wbs-screw"></i><span>LOUDNESS · ITU-R BS.1770</span></div></div>
     </div>`);
-  v.vuNeedle = container.querySelector('.dbfs-vu-mod .ir-vu-needle');
+  v.vuNeedles = [...container.querySelectorAll('.dbfs-vu-mod .ir-vu-needle')];
 
   v.canvas = container.querySelector('#dbfsCanvas');
-  if (v.canvas) v.ctx = v.canvas.getContext('2d', { alpha: false });
+  if (v.canvas) v.ctx = v.canvas.getContext('2d', { alpha: true });
   v.graphCanvas = document.createElement('canvas');
-  v.graphCtx = v.graphCanvas.getContext('2d', { alpha: false });
+  v.graphCtx = v.graphCanvas.getContext('2d', { alpha: true });
   v.graphDirty = true;
   v.renderFrameCount = 0;
 

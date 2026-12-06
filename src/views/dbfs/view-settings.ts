@@ -90,7 +90,7 @@ export function handleResize(v: DbfsView): void {
     }
     v.graphCanvas.width = w;
     v.graphCanvas.height = h;
-    v.graphCtx = v.graphCanvas.getContext('2d', { alpha: false });
+    v.graphCtx = v.graphCanvas.getContext('2d', { alpha: true });
     v.graphDirty = true;
   }
   // the SCALE module as wide as the scale's margin (dbfs-modules.css)

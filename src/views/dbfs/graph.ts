@@ -21,9 +21,12 @@ export function drawGraph(v: DbfsView, L: ScopeLayout): boolean {
   // Palette follows the page mode (McCurdy = cream paper)
   const mc = applyThemePalette(v);
 
-  // Background
+  // Background, translucent: the module's plate shows through (user, 2026-12-06: "this graph bg should be translucent")
+  ctx.clearRect(0, 0, L.W, L.H);
+  ctx.globalAlpha = 0.55;
   ctx.fillStyle = v.PAL.bg;
   ctx.fillRect(0, 0, L.W, L.H);
+  ctx.globalAlpha = 1;
 
   const grid = activeGridDbs(v);
 

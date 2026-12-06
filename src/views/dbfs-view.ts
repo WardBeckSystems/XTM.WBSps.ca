@@ -272,15 +272,12 @@ export class DbfsView {
     pushSample(this, dbL, dbR, lufsM, lufsS, phase, dbSum, dbDiff, lufsI);
   }
 
-  /** the VU module's needle (init-canvas.ts) */
-  vuNeedle: Element | null = null;
+  /** the VU module's needles, L and R (init-canvas.ts) */
+  vuNeedles: Element[] = [];
   render(model: XtmModel, levels: MeterFrameTelemetry): void {
     renderFrame(this, model, levels);
-    // the VU module: the louder side, as the console's VUs read it
-    if (this.vuNeedle) {
-      const d = levels.vuDb ?? [-Infinity, -Infinity];
-      const db = Math.max(d[0] ?? -Infinity, d[1] ?? -Infinity);
-      moveVane(this.vuNeedle, model.power && Number.isFinite(db) ? db : -30);
-    }
+    // the VU module: LEFT and RIGHT
+    const d = levels.vuDb ?? [-Infinity, -Infinity];
+    this.vuNeedles.forEach((n, i) => { const db = d[i] ?? -Infinity; moveVane(n, model.power && Number.isFinite(db) ? db : -30); });
   }
 }

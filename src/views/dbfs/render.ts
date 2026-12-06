@@ -36,7 +36,7 @@ export function renderFrame(v: DbfsView, _model: XtmModel, levels: MeterFrameTel
     if (!v.graphCanvas) v.graphCanvas = document.createElement('canvas');
     v.graphCanvas.width = W;
     v.graphCanvas.height = H;
-    v.graphCtx = v.graphCanvas.getContext('2d', { alpha: false });
+    v.graphCtx = v.graphCanvas.getContext('2d', { alpha: true });
     v.graphDirty = true;
   }
 
@@ -62,6 +62,7 @@ export function renderFrame(v: DbfsView, _model: XtmModel, levels: MeterFrameTel
 
   // Blit pre-rendered graph from offscreen canvas at 1/2 frame rate
   if (!v.ctx || !v.graphCanvas) return;
+  v.ctx.clearRect(0, 0, v.canvas?.width ?? 0, v.canvas?.height ?? 0);
   v.ctx.drawImage(v.graphCanvas, 0, 0);
   const ctx = v.ctx;
 

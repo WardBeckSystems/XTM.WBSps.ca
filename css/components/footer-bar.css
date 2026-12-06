@@ -86,6 +86,12 @@
 .apk-btn { color: #cbd5e1; }
 .apk-btn:hover { color: #ffffff; }
 .apk-btn svg.apk-o { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; } /* the O its full size, not the badges' padding */
+/* WBSps.ca and APK.audio as the other domains are: the logo, the address under it (user, 2026-12-06: "should be like
+   the other domains styling. logo then link below", "ditto the WBSPS", "it's the WBS logo with preservation society
+   below it") */
+.wbsps-btn, .apk-btn { flex-direction: column; gap: 0; padding: 0 4px; }
+.wbsps-btn svg.wbsps-logo { padding: 1px 4px; }
+.wbsps-btn .footer-btn-text, .apk-btn .footer-btn-text { position: relative; top: 2px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.3px; }
 
 /* Legacy class compatibility */
 .mc-toggle { gap: 8px; margin-right: 0; }

@@ -113,6 +113,8 @@ rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 The loudness scope is modules (2026-12-06): a VU module (the M466M / M467 vertical VU, the louder side), the SCALE
 module (as wide as the scale's margin) and the LOUDNESS module (the rest). The scope's one canvas runs under the SCALE
 and LOUDNESS frames; their tops, feet, screws and aluminium trim are drawn over it (css/components/dbfs-modules.css).
+The VU module is two edgewise VUs, L and R; the graph's background is translucent over the module plate. The
+edgewise VU's dial logo follows the theme (WBS, McCurdy badge, MXL). In APK the meters' black ink is white.
 
 ### Transmitters by group, a page each
 
