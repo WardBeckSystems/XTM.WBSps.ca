@@ -1,5 +1,5 @@
 {
- "about": "The XTM's Rosetta Stone (user, 2026-12-06: \"I would like this EBU languages to cover a list of words like a rosetta stone\"): every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme each push of the MXL logo turns all the text to the next language (src/app/rosetta.ts). An all-lower-case word matches any case; a word with capitals matches only as written (IN, OUT, ON, OFF on keys); \"exact\": true makes a lower-case word match only as written (a, not the channel A). Names, model numbers and standards (MXL, AES67, PTP, LUFS) are not in it: they stay as they are. \"sentences\": the tooltips as whole sentences (each number a #, put back in order), read before the words.",
+ "about": "The XTM's Rosetta Stone (user, 2026-12-06: \"I would like this EBU languages to cover a list of words like a rosetta stone\"): every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme each push of the MXL logo turns all the text to the next language (src/app/rosetta.ts). An all-lower-case word matches any case; a word with capitals matches only as written (IN, OUT, ON, OFF on keys); \"exact\": true makes a lower-case word match only as written (a, not the channel A). Names, model numbers and standards (MXL, AES67, PTP, LUFS) are not in it: they stay as they are. \"sentences\": the tooltips as whole sentences (each number a #, put back in order), read before the words. \"name\": true marks a name (a product, a company, a system, a person): as written in the Latin-letter languages, in Cyrillic in Ukrainian (user, 2026-12-06: \"Transliterate in Ukrainian\"); its capitals form (BLUETOOTH) matches too.",
  "languages": [
   {
    "code": "en",
@@ -1972,14 +1972,14 @@
   },
   {
    "en": "fader",
-   "fr": "fader",
+   "fr": "potentio",
    "de": "Regler",
    "nl": "fader",
    "uk": "фейдер"
   },
   {
    "en": "faders",
-   "fr": "faders",
+   "fr": "potentios",
    "de": "Regler",
    "nl": "faders",
    "uk": "фейдери"
@@ -2514,7 +2514,7 @@
    "fr": "grand maître",
    "de": "Grandmaster",
    "nl": "grandmaster",
-   "uk": "гросмейстер"
+   "uk": "грандмайстер"
   },
   {
    "en": "grandmasters",
@@ -3627,7 +3627,7 @@
    "fr": "général",
    "de": "Summe",
    "nl": "master",
-   "uk": "майстер"
+   "uk": "мастер"
   },
   {
    "en": "masters",
@@ -7646,6 +7646,687 @@
    "de": "Zip",
    "nl": "zip",
    "uk": "zip"
+  },
+  {
+   "en": "activate",
+   "fr": "activer",
+   "de": "aktivieren",
+   "nl": "activeren",
+   "uk": "активувати"
+  },
+  {
+   "en": "arpeggio",
+   "fr": "arpège",
+   "de": "Arpeggio",
+   "nl": "arpeggio",
+   "uk": "арпеджіо"
+  },
+  {
+   "en": "bright",
+   "fr": "lumineux",
+   "de": "hell",
+   "nl": "helder",
+   "uk": "яскравий"
+  },
+  {
+   "en": "computer",
+   "fr": "ordinateur",
+   "de": "Computer",
+   "nl": "computer",
+   "uk": "комп'ютер"
+  },
+  {
+   "en": "config",
+   "fr": "config",
+   "de": "Konfig",
+   "nl": "config",
+   "uk": "конфіг"
+  },
+  {
+   "en": "covers",
+   "fr": "couvre",
+   "de": "deckt ab",
+   "nl": "dekt",
+   "uk": "охоплює"
+  },
+  {
+   "en": "damping",
+   "fr": "amortissement",
+   "de": "Dämpfung",
+   "nl": "demping",
+   "uk": "демпфування"
+  },
+  {
+   "en": "ducker",
+   "fr": "ducker",
+   "de": "Ducker",
+   "nl": "ducker",
+   "uk": "дакер"
+  },
+  {
+   "en": "graphs",
+   "fr": "graphes",
+   "de": "Grafiken",
+   "nl": "grafieken",
+   "uk": "графіки"
+  },
+  {
+   "en": "infinite",
+   "fr": "infini",
+   "de": "unendlich",
+   "nl": "oneindig",
+   "uk": "нескінченний"
+  },
+  {
+   "en": "LEDs",
+   "fr": "LED",
+   "de": "LEDs",
+   "nl": "leds",
+   "uk": "світлодіоди"
+  },
+  {
+   "en": "operator",
+   "fr": "opérateur",
+   "de": "Operator",
+   "nl": "operator",
+   "uk": "оператор"
+  },
+  {
+   "en": "overlays",
+   "fr": "superpositions",
+   "de": "Overlays",
+   "nl": "overlays",
+   "uk": "накладання"
+  },
+  {
+   "en": "perceived",
+   "fr": "perçue",
+   "de": "wahrgenommene",
+   "nl": "waargenomen",
+   "uk": "сприйнята"
+  },
+  {
+   "en": "podium",
+   "fr": "podium",
+   "de": "Podium",
+   "nl": "podium",
+   "uk": "подіум"
+  },
+  {
+   "en": "producer",
+   "fr": "producteur",
+   "de": "Produzent",
+   "nl": "producer",
+   "uk": "продюсер"
+  },
+  {
+   "en": "profile",
+   "fr": "profil",
+   "de": "Profil",
+   "nl": "profiel",
+   "uk": "профіль"
+  },
+  {
+   "en": "recovery",
+   "fr": "rétablissement",
+   "de": "Erholung",
+   "nl": "herstel",
+   "uk": "відновлення"
+  },
+  {
+   "en": "rescan",
+   "fr": "rebalayer",
+   "de": "neu scannen",
+   "nl": "opnieuw scannen",
+   "uk": "пересканувати"
+  },
+  {
+   "en": "scratch",
+   "fr": "brouillon",
+   "de": "Notiz",
+   "nl": "kladblok",
+   "uk": "чернетка"
+  },
+  {
+   "en": "section",
+   "fr": "section",
+   "de": "Abschnitt",
+   "nl": "sectie",
+   "uk": "секція"
+  },
+  {
+   "en": "supply",
+   "fr": "alimentation",
+   "de": "Versorgung",
+   "nl": "voeding",
+   "uk": "живлення"
+  },
+  {
+   "en": "synced",
+   "fr": "synchronisé",
+   "de": "synchronisiert",
+   "nl": "gesynchroniseerd",
+   "uk": "синхронізовано"
+  },
+  {
+   "en": "tension",
+   "fr": "tension",
+   "de": "Spannung",
+   "nl": "spanning",
+   "uk": "натяг"
+  },
+  {
+   "en": "visibility",
+   "fr": "visibilité",
+   "de": "Sichtbarkeit",
+   "nl": "zichtbaarheid",
+   "uk": "видимість"
+  },
+  {
+   "en": "risers",
+   "fr": "gradins",
+   "de": "Podeste",
+   "nl": "verhogingen",
+   "uk": "подіуми"
+  },
+  {
+   "en": "tiers",
+   "fr": "rangs",
+   "de": "Ränge",
+   "nl": "rangen",
+   "uk": "яруси"
+  },
+  {
+   "en": "styleguide",
+   "fr": "guide de style",
+   "de": "Styleguide",
+   "nl": "stijlgids",
+   "uk": "посібник зі стилю"
+  },
+  {
+   "en": "Preservation Society",
+   "fr": "Société de préservation",
+   "de": "Erhaltungsgesellschaft",
+   "nl": "Behoudgenootschap",
+   "uk": "Товариство збереження"
+  },
+  {
+   "en": "test signals",
+   "fr": "Signaux de test",
+   "de": "Testsignale",
+   "nl": "Testsignalen",
+   "uk": "Тестові сигнали"
+  },
+  {
+   "en": "master bus",
+   "fr": "Bus master",
+   "de": "Summenbus",
+   "nl": "Masterbus",
+   "uk": "Мастер-шина"
+  },
+  {
+   "en": "precision tone flow",
+   "fr": "Flux de tonalité de précision",
+   "de": "Präzisions-Tonfluss",
+   "nl": "Precisietoonstroom",
+   "uk": "Прецизійний тоновий потік"
+  },
+  {
+   "en": "high pass low pass filter",
+   "fr": "Filtre passe-haut passe-bas",
+   "de": "Hochpass-Tiefpass-Filter",
+   "nl": "Hoogdoorlaat-laagdoorlaatfilter",
+   "uk": "Фільтр ВЧ і НЧ"
+  },
+  {
+   "en": "hi-lo pass equalizer",
+   "fr": "Égaliseur passe-haut/bas",
+   "de": "Hoch-/Tiefpass-Entzerrer",
+   "nl": "Hoog-/laagdoorlaat-equalizer",
+   "uk": "Еквалайзер ВЧ/НЧ"
+  },
+  {
+   "en": "compressor - limiter",
+   "fr": "Compresseur - Limiteur",
+   "de": "Kompressor - Limiter",
+   "nl": "Compressor - Limiter",
+   "uk": "Компресор - Лімітер"
+  },
+  {
+   "en": "noise gate",
+   "fr": "Noise gate",
+   "de": "Noise Gate",
+   "nl": "Noise gate",
+   "uk": "Шумовий гейт"
+  },
+  {
+   "en": "test point",
+   "fr": "Point de test",
+   "de": "Messpunkt",
+   "nl": "Testpunt",
+   "uk": "Контрольна точка"
+  },
+  {
+   "en": "Ward-Beck Systems",
+   "fr": "Ward-Beck Systems",
+   "de": "Ward-Beck Systems",
+   "nl": "Ward-Beck Systems",
+   "uk": "Ворд-Бек Системз",
+   "name": true
+  },
+  {
+   "en": "Ward-Beck",
+   "fr": "Ward-Beck",
+   "de": "Ward-Beck",
+   "nl": "Ward-Beck",
+   "uk": "Ворд-Бек",
+   "name": true
+  },
+  {
+   "en": "WARD",
+   "fr": "WARD",
+   "de": "WARD",
+   "nl": "WARD",
+   "uk": "ВОРД",
+   "name": true
+  },
+  {
+   "en": "BECK",
+   "fr": "BECK",
+   "de": "BECK",
+   "nl": "BECK",
+   "uk": "БЕК",
+   "name": true
+  },
+  {
+   "en": "McCurdy Radio Industries",
+   "fr": "McCurdy Radio Industries",
+   "de": "McCurdy Radio Industries",
+   "nl": "McCurdy Radio Industries",
+   "uk": "Маккерді Радіо Індастріз",
+   "name": true
+  },
+  {
+   "en": "McCurdy",
+   "fr": "McCurdy",
+   "de": "McCurdy",
+   "nl": "McCurdy",
+   "uk": "Маккерді",
+   "name": true
+  },
+  {
+   "en": "McCURDY",
+   "fr": "McCURDY",
+   "de": "McCURDY",
+   "nl": "McCURDY",
+   "uk": "МАККЕРДІ",
+   "name": true
+  },
+  {
+   "en": "Media eXchange Layer",
+   "fr": "Media eXchange Layer",
+   "de": "Media eXchange Layer",
+   "nl": "Media eXchange Layer",
+   "uk": "Медіа Ексчейндж Леєр",
+   "name": true
+  },
+  {
+   "en": "Linux",
+   "fr": "Linux",
+   "de": "Linux",
+   "nl": "Linux",
+   "uk": "Лінукс",
+   "name": true
+  },
+  {
+   "en": "linux",
+   "fr": "linux",
+   "de": "linux",
+   "nl": "linux",
+   "uk": "лінукс",
+   "name": true
+  },
+  {
+   "en": "Windows",
+   "fr": "Windows",
+   "de": "Windows",
+   "nl": "Windows",
+   "uk": "Віндовс",
+   "name": true
+  },
+  {
+   "en": "macOS",
+   "fr": "macOS",
+   "de": "macOS",
+   "nl": "macOS",
+   "uk": "макОС",
+   "name": true
+  },
+  {
+   "en": "Apple silicon",
+   "fr": "Apple silicon",
+   "de": "Apple silicon",
+   "nl": "Apple silicon",
+   "uk": "Епл Силікон",
+   "name": true
+  },
+  {
+   "en": "Apple",
+   "fr": "Apple",
+   "de": "Apple",
+   "nl": "Apple",
+   "uk": "Епл",
+   "name": true
+  },
+  {
+   "en": "Intel",
+   "fr": "Intel",
+   "de": "Intel",
+   "nl": "Intel",
+   "uk": "Інтел",
+   "name": true
+  },
+  {
+   "en": "NVidia",
+   "fr": "NVidia",
+   "de": "NVidia",
+   "nl": "NVidia",
+   "uk": "Енвідіа",
+   "name": true
+  },
+  {
+   "en": "Chrome",
+   "fr": "Chrome",
+   "de": "Chrome",
+   "nl": "Chrome",
+   "uk": "Хром",
+   "name": true
+  },
+  {
+   "en": "GitHub",
+   "fr": "GitHub",
+   "de": "GitHub",
+   "nl": "GitHub",
+   "uk": "ҐітХаб",
+   "name": true
+  },
+  {
+   "en": "Bonjour",
+   "fr": "Bonjour",
+   "de": "Bonjour",
+   "nl": "Bonjour",
+   "uk": "Бонжур",
+   "name": true
+  },
+  {
+   "en": "Bluetooth",
+   "fr": "Bluetooth",
+   "de": "Bluetooth",
+   "nl": "Bluetooth",
+   "uk": "Блютуз",
+   "name": true
+  },
+  {
+   "en": "bluetooth",
+   "fr": "bluetooth",
+   "de": "bluetooth",
+   "nl": "bluetooth",
+   "uk": "блютуз",
+   "name": true
+  },
+  {
+   "en": "PipeWire",
+   "fr": "PipeWire",
+   "de": "PipeWire",
+   "nl": "PipeWire",
+   "uk": "ПайпВайр",
+   "name": true
+  },
+  {
+   "en": "PulseAudio",
+   "fr": "PulseAudio",
+   "de": "PulseAudio",
+   "nl": "PulseAudio",
+   "uk": "ПалсАудіо",
+   "name": true
+  },
+  {
+   "en": "GStreamer",
+   "fr": "GStreamer",
+   "de": "GStreamer",
+   "nl": "GStreamer",
+   "uk": "Джі-Стрімер",
+   "name": true
+  },
+  {
+   "en": "Ethernet",
+   "fr": "Ethernet",
+   "de": "Ethernet",
+   "nl": "Ethernet",
+   "uk": "Етернет",
+   "name": true
+  },
+  {
+   "en": "Dante",
+   "fr": "Dante",
+   "de": "Dante",
+   "nl": "Dante",
+   "uk": "Данте",
+   "name": true
+  },
+  {
+   "en": "RAVENNA",
+   "fr": "RAVENNA",
+   "de": "RAVENNA",
+   "nl": "RAVENNA",
+   "uk": "РАВЕННА",
+   "name": true
+  },
+  {
+   "en": "Nielsen",
+   "fr": "Nielsen",
+   "de": "Nielsen",
+   "nl": "Nielsen",
+   "uk": "Нільсен",
+   "name": true
+  },
+  {
+   "en": "Bit Spitters",
+   "fr": "Bit Spitters",
+   "de": "Bit Spitters",
+   "nl": "Bit Spitters",
+   "uk": "Біт Спіттери",
+   "name": true
+  },
+  {
+   "en": "Bit Spitter",
+   "fr": "Bit Spitter",
+   "de": "Bit Spitter",
+   "nl": "Bit Spitter",
+   "uk": "Біт Спіттер",
+   "name": true
+  },
+  {
+   "en": "Spitters",
+   "fr": "Spitters",
+   "de": "Spitters",
+   "nl": "Spitters",
+   "uk": "Спіттери",
+   "name": true
+  },
+  {
+   "en": "Bit Buddy",
+   "fr": "Bit Buddy",
+   "de": "Bit Buddy",
+   "nl": "Bit Buddy",
+   "uk": "Біт Бадді",
+   "name": true
+  },
+  {
+   "en": "Buddy",
+   "fr": "Buddy",
+   "de": "Buddy",
+   "nl": "Buddy",
+   "uk": "Бадді",
+   "name": true
+  },
+  {
+   "en": "MoipBuddy",
+   "fr": "MoipBuddy",
+   "de": "MoipBuddy",
+   "nl": "MoipBuddy",
+   "uk": "МоїпБадді",
+   "name": true
+  },
+  {
+   "en": "MicroCOM",
+   "fr": "MicroCOM",
+   "de": "MicroCOM",
+   "nl": "MicroCOM",
+   "uk": "МікроКОМ",
+   "name": true
+  },
+  {
+   "en": "Scanalyzers",
+   "fr": "Scanalyzers",
+   "de": "Scanalyzers",
+   "nl": "Scanalyzers",
+   "uk": "Сканалайзери",
+   "name": true
+  },
+  {
+   "en": "Scanalyzer",
+   "fr": "Scanalyzer",
+   "de": "Scanalyzer",
+   "nl": "Scanalyzer",
+   "uk": "Сканалайзер",
+   "name": true
+  },
+  {
+   "en": "SCANALYZERS",
+   "fr": "SCANALYZERS",
+   "de": "SCANALYZERS",
+   "nl": "SCANALYZERS",
+   "uk": "СКАНАЛАЙЗЕРИ",
+   "name": true
+  },
+  {
+   "en": "Lissajous",
+   "fr": "Lissajous",
+   "de": "Lissajous",
+   "nl": "Lissajous",
+   "uk": "Ліссажу",
+   "name": true
+  },
+  {
+   "en": "Sprockets",
+   "fr": "Sprockets",
+   "de": "Sprockets",
+   "nl": "Sprockets",
+   "uk": "Спрокетс",
+   "name": true
+  },
+  {
+   "en": "preMO",
+   "fr": "preMO",
+   "de": "preMO",
+   "nl": "preMO",
+   "uk": "преМО",
+   "name": true
+  },
+  {
+   "en": "Simon P",
+   "fr": "Simon P",
+   "de": "Simon P",
+   "nl": "Simon P",
+   "uk": "Саймон П.",
+   "name": true
+  },
+  {
+   "en": "circuit",
+   "fr": "circuit",
+   "de": "Schaltung",
+   "nl": "circuit",
+   "uk": "схема"
+  },
+  {
+   "en": "weeds",
+   "fr": "mauvaises herbes",
+   "de": "Unkraut",
+   "nl": "onkruid",
+   "uk": "бур'яни"
+  },
+  {
+   "en": "recommended",
+   "fr": "recommandé",
+   "de": "empfohlen",
+   "nl": "aanbevolen",
+   "uk": "рекомендовано"
+  },
+  {
+   "en": "Banner-Free",
+   "fr": "Sans bannière",
+   "de": "Ohne Banner",
+   "nl": "Zonder banner",
+   "uk": "Без банера"
+  },
+  {
+   "en": "part",
+   "fr": "partie",
+   "de": "Teil",
+   "nl": "deel",
+   "uk": "частина"
+  },
+  {
+   "en": "announcer",
+   "fr": "annonceur",
+   "de": "Sprecher",
+   "nl": "omroeper",
+   "uk": "диктор"
+  },
+  {
+   "en": "latency",
+   "fr": "latence",
+   "de": "Latenz",
+   "nl": "latentie",
+   "uk": "затримка"
+  },
+  {
+   "en": "timestamp",
+   "fr": "horodatage",
+   "de": "Zeitstempel",
+   "nl": "tijdstempel",
+   "uk": "мітка часу"
+  },
+  {
+   "en": "Google Chrome",
+   "fr": "Google Chrome",
+   "de": "Google Chrome",
+   "nl": "Google Chrome",
+   "uk": "Гугл Хром",
+   "name": true
+  },
+  {
+   "en": "Google",
+   "fr": "Google",
+   "de": "Google",
+   "nl": "Google",
+   "uk": "Гугл",
+   "name": true
+  },
+  {
+   "en": "transition",
+   "fr": "transition",
+   "de": "Übergang",
+   "nl": "overgang",
+   "uk": "перехід"
+  },
+  {
+   "en": "IFBs",
+   "fr": "IFB",
+   "de": "IFBs",
+   "nl": "IFB's",
+   "uk": "IFB"
   }
  ],
  "sentences": [
@@ -8127,7 +8808,7 @@
   },
   {
    "en": "AUX #: PRE (lit) before the fader, PST after it",
-   "fr": "AUX # : PRE (allumé) avant le fader, PST après",
+   "fr": "AUX # : PRE (allumé) avant le potentio, PST après",
    "de": "AUX #: PRE (leuchtet) vor dem Fader, PST danach",
    "nl": "AUX #: PRE (verlicht) vóór de fader, PST erna",
    "uk": "AUX #: PRE (світиться) — до фейдера, PST — після нього"
@@ -9394,14 +10075,14 @@
   },
   {
    "en": "FADERS ROUTE: the ten M#R route modules (MASTER # · #, SUB #-#, AUX #-#); in two racks it opens over or under the faders",
-   "fr": "FADERS ROUTE : les dix modules de routage M#R (MASTER # · #, SUB #-#, AUX #-#) ; avec deux racks, s'ouvre au-dessus ou au-dessous des faders",
+   "fr": "POTENTIOS ROUTE : les dix modules de routage M#R (MASTER # · #, SUB #-#, AUX #-#) ; avec deux racks, s'ouvre au-dessus ou au-dessous des potentios",
    "de": "FADERS ROUTE: die zehn M#R-Routingmodule (MASTER # · #, SUB #-#, AUX #-#); bei zwei Racks öffnet es über oder unter den Fadern",
    "nl": "FADERS ROUTE: de tien M#R-routemodules (MASTER # · #, SUB #-#, AUX #-#); bij twee racks opent hij boven of onder de faders",
    "uk": "FADERS ROUTE: десять модулів маршрутизації M#R (MASTER # · #, SUB #-#, AUX #-#); у двох стійках відкривається над або під фейдерами"
   },
   {
    "en": "FADERS: ten M#F faders (#-# mono, #-# stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER # · #, SUB #-#, AUX #-# pre / post)",
-   "fr": "FADERS : dix faders M#F (#-# mono, #-# stéréo), chacun avec une page FADER (source, pan, fader, CH ON) et une page ROUTE (MASTER # · #, SUB #-#, AUX #-# pre / post)",
+   "fr": "POTENTIOS : dix potentios M#F (#-# mono, #-# stéréo), chacun avec une page POTENTIO (source, pan, potentio, CH ON) et une page ROUTE (MASTER # · #, SUB #-#, AUX #-# pre / post)",
    "de": "FADERS: zehn M#F-Fader (#-# mono, #-# stereo), je eine FADER-Seite (Quelle, Panorama, Fader, CH ON) und eine ROUTE-Seite (MASTER # · #, SUB #-#, AUX #-# pre / post)",
    "nl": "FADERS: tien M#F-faders (#-# mono, #-# stereo), elk een FADER-pagina (bron, pan, fader, CH ON) en een ROUTE-pagina (MASTER # · #, SUB #-#, AUX #-# pre / post)",
    "uk": "FADERS: десять фейдерів M#F (#-# моно, #-# стерео), у кожного сторінка FADER (джерело, панорама, фейдер, CH ON) і сторінка ROUTE (MASTER # · #, SUB #-#, AUX #-# pre / post)"
@@ -11074,7 +11755,7 @@
   },
   {
    "en": "POD# fader: INPUT # at the bottom, INPUT # at the top",
-   "fr": "Fader POD# : ENTRÉE # en bas, ENTRÉE # en haut",
+   "fr": "Potentio POD# : ENTRÉE # en bas, ENTRÉE # en haut",
    "de": "POD#-Fader: INPUT # unten, INPUT # oben",
    "nl": "POD# fader: INPUT # onderaan, INPUT # bovenaan",
    "uk": "Фейдер POD#: ВХІД # внизу, ВХІД # вгорі"
@@ -11403,28 +12084,28 @@
   },
   {
    "en": "Preset A: tap to recall, hold to store the stream, faders, CH ONs and pans",
-   "fr": "Preset A : toucher pour rappeler, maintenir pour mémoriser le flux, les faders, les CH ON et les pans",
+   "fr": "Preset A : toucher pour rappeler, maintenir pour mémoriser le flux, les potentios, les CH ON et les pans",
    "de": "Preset A: tippen zum Abrufen, halten zum Speichern von Stream, Fadern, CH ONs und Panoramen",
    "nl": "Preset A: tik om op te roepen, houd vast om de stream, faders, CH ON's en pans op te slaan",
    "uk": "Пресет A: торкніться, щоб викликати; утримуйте, щоб зберегти потік, фейдери, CH ON і панорами"
   },
   {
    "en": "Preset B: tap to recall, hold to store the stream, faders, CH ONs and pans",
-   "fr": "Preset B : toucher pour rappeler, maintenir pour mémoriser le flux, les faders, les CH ON et les pans",
+   "fr": "Preset B : toucher pour rappeler, maintenir pour mémoriser le flux, les potentios, les CH ON et les pans",
    "de": "Preset B: tippen zum Abrufen, halten zum Speichern von Stream, Fadern, CH ONs und Panoramen",
    "nl": "Preset B: tik om op te roepen, houd vast om de stream, faders, CH ON's en pans op te slaan",
    "uk": "Пресет B: торкніться, щоб викликати; утримуйте, щоб зберегти потік, фейдери, CH ON і панорами"
   },
   {
    "en": "Preset C: tap to recall, hold to store the stream, faders, CH ONs and pans",
-   "fr": "Preset C : toucher pour rappeler, maintenir pour mémoriser le flux, les faders, les CH ON et les pans",
+   "fr": "Preset C : toucher pour rappeler, maintenir pour mémoriser le flux, les potentios, les CH ON et les pans",
    "de": "Preset C: tippen zum Abrufen, halten zum Speichern von Stream, Fadern, CH ONs und Panoramen",
    "nl": "Preset C: tik om op te roepen, houd vast om de stream, faders, CH ON's en pans op te slaan",
    "uk": "Пресет C: торкніться, щоб викликати; утримуйте, щоб зберегти потік, фейдери, CH ON і панорами"
   },
   {
    "en": "Preset D: tap to recall, hold to store the stream, faders, CH ONs and pans",
-   "fr": "Preset D : toucher pour rappeler, maintenir pour mémoriser le flux, les faders, les CH ON et les pans",
+   "fr": "Preset D : toucher pour rappeler, maintenir pour mémoriser le flux, les potentios, les CH ON et les pans",
    "de": "Preset D: tippen zum Abrufen, halten zum Speichern von Stream, Fadern, CH ONs und Panoramen",
    "nl": "Preset D: tik om op te roepen, houd vast om de stream, faders, CH ON's en pans op te slaan",
    "uk": "Пресет D: торкніться, щоб викликати; утримуйте, щоб зберегти потік, фейдери, CH ON і панорами"
@@ -12327,7 +13008,7 @@
   },
   {
    "en": "TURRET: POD# stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders",
-   "fr": "TURRET : faders audio stéréo POD# (deux entrées, LOG / CROSS / V-FADE, FADE TIME, DUCK) et leurs faders",
+   "fr": "TURRET : potentios audio stéréo POD# (deux entrées, LOG / CROSS / V-FADE, FADE TIME, DUCK) et leurs potentios",
    "de": "TURRET: POD#-Stereo-Audiofader (zwei Eingänge, LOG / CROSS / V-FADE, FADE TIME, DUCK) und ihre Fader",
    "nl": "TURRET: POD#-stereo-audiofaders (twee ingangen, LOG / CROSS / V-FADE, FADE TIME, DUCK) en hun faders",
    "uk": "TURRET: стереоаудіофейдери POD# (два входи, LOG / CROSS / V-FADE, FADE TIME, DUCK) і їхні фейдери"
