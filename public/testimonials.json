@@ -1,10 +1,16 @@
 {
-  "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}.",
+  "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}. Optional \"in\": {fr, de, nl, uk} translations, shown when the MXL logo turns the language (the original stays in the tooltip).",
   "testimonials": [
     {
       "quote": "...thing is that the UI brings back memories of a truck we had at.... and it had a smell. Like not a bad or good smell, just a smell. I can smell this UI",
       "by": "Simon P",
-      "date": "2026-12-06"
+      "date": "2026-12-06",
+      "in": {
+        "fr": "…le truc, c'est que l'interface me rappelle un car régie qu'on avait à…. et il avait une odeur. Ni bonne ni mauvaise, juste une odeur. Je sens cette interface",
+        "de": "…die Sache ist, die Oberfläche weckt Erinnerungen an einen Ü-Wagen, den wir bei…. hatten, und er hatte einen Geruch. Nicht schlecht oder gut, einfach ein Geruch. Ich kann diese Oberfläche riechen",
+        "nl": "…het punt is dat de interface herinneringen oproept aan een reportagewagen die we hadden bij…. en die had een geur. Geen slechte of goede geur, gewoon een geur. Ik kan deze interface ruiken",
+        "uk": "…річ у тім, що інтерфейс нагадує мені ПТС, яка була в нас у…. і вона мала запах. Не поганий і не добрий, просто запах. Я відчуваю запах цього інтерфейсу"
+      }
     }
   ]
 }
