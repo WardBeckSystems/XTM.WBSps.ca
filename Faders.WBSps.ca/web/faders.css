@@ -56,12 +56,11 @@
 .mf-wink:disabled { cursor: default; }
 .mf-foot-keys > .mf-key { width: 30px; height: 30px; }
 .mf-pg .wr-pg-plate { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; }
-.mf-name { flex: none; width: 88%; height: 20px; margin: 5px auto 0; font-size: 12px; } /* the tape itself: masking-tape.css */
+.mf-name { flex: none; width: 98%; height: 34px; margin: 5px auto 0; font-size: 12px; white-space: normal; display: flex; align-items: center; justify-content: center; } /* the tape itself: masking-tape.css; two lines */
+.mf-name .mtape-text { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .mf-sens { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 4px; }
 .mf-sens .mf-auxknob { width: 34px; height: 34px; }
 .mf-sens .mf-auxknob .wr-elma { width: 34px; height: 34px; }
-.mf-inserts { flex: none; display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
-.mf-inserts > .mf-key { width: 40px; height: 22px; }
 /* M1 red, M2 green (user, 2026-12-06: "M1 IS red"; 2026-12-07: "m2 is green"), the SUBs yellow */
 .mf-wink.mf-wink-red { background: radial-gradient(ellipse at 50% 45%, #ffc2b0, #ef4444 55%, #8f1d12); }
 .mf-wink.mf-wink-red.lit { box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }

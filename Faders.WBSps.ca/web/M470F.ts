@@ -16,7 +16,7 @@
 import { PG_PLATE, ELMA_KNOB } from '../../WebRouter/src/ams81';
 import { racks } from '../../src/audio/engine/racks';
 import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
-import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh, SUBS, SENS_MIN, SENS_MAX, filtId, compId } from './faders';
+import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh, SUBS, SENS_MIN, SENS_MAX } from './faders';
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export const pgPos = (v: number) => (Math.max(FADER_OFF, Math.min(FADER_MAX, v)) - FADER_OFF) / (FADER_MAX - FADER_OFF);
@@ -108,14 +108,9 @@ export function m470fHtml(n: number, route: boolean): string {
     <!-- M470F the fader, M470R its routing page (user, 2026-12-06: "M470F … f Fader", "then the M470R") -->
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${route ? 'M470R' : 'M470F'}</span></div>
     ${route ? routePage(c) : faderPage(c)}
-    <!-- the inserts and their enables (user, 2026-12-06: "these should have inserts and enable switches for the
-         inserts", hard-wired over MXL: the FILTERS rack's filter, then the COMPRESSOR rack's compressor) -->
-    <div class="mf-inserts">
-      ${key('data-mf-key="filt"', !!c.filt, 'green', 'FLT', `FILTER insert: ${filtId(n)} (FILTERS rack)`)}
-      ${key('data-mf-key="comp"', !!c.comp, 'green', 'COMP', `COMPRESSOR insert: ${compId(n)} (COMPRESSOR rack), after the filter`)}
-    </div>
     <!-- the channel's name, the user's to give (user, 2026-12-06: "yellow channel name here"; 2026-12-07: "this yellow
-         should be a masking tape"): written, coloured or drawn on (src/modules/masking-tape.ts) -->
+         should be a masking tape"; "two lines and a bit wider"): written, coloured or drawn on (src/modules/masking-tape.ts);
+         no FLT / COMP keys above it (user, 2026-12-07: "get rid of filter and compresor") -->
     ${maskingTape(names, String(n), name, { cls: 'mf-name', attrs: ` data-mf-name="${n}"` })}
     <div class="mf-foot-keys">
       <!-- SOLO bottom left, CH ON bottom right (user, 2026-12-06: "the other side of the CH ON should be SOLO") -->

@@ -60,7 +60,7 @@ export class FadersView {
       if ((e.target as HTMLElement).closest('[data-deep-close]')) { this.openMic(null); return; }
       if (this.mic !== null && micClick(e, this.mic, () => this.render())) return;
       const nm = (e.target as HTMLElement).closest<HTMLElement>('.mf-name[data-mtape]');
-      if (nm) { e.stopPropagation(); editTape(nm, names, () => this.render(), 8); return; }
+      if (nm) { e.stopPropagation(); editTape(nm, names, () => this.render(), 16); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mf-key]');
       const mod = b?.closest<HTMLElement>('[data-mf-mod]');
       if (!b || !mod) return;
@@ -78,7 +78,6 @@ export class FadersView {
       const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k), aon = /^aon(\d)$/.exec(k);
       if (k === 'on' || k === 'm1' || k === 'm2') faders.set({ ch: n, [k]: !c[k] });
       else if (k === 'solo') faders.set({ ch: n, solo: !c.solo });
-      else if (k === 'filt' || k === 'comp') faders.set({ ch: n, [k]: !c[k] });
       else if (sub) { const subs = Array.from({ length: SUBS }, (_, i) => !!c.subs[i]); subs[+sub[1] - 1] = !subs[+sub[1] - 1]; faders.set({ ch: n, subs }); }
       else if (aon) faders.set({ ch: n, aux: +aon[1], on: c.aux[+aon[1] - 1].on === false });
       else if (pre) faders.set({ ch: n, aux: +pre[1], pre: !c.aux[+pre[1] - 1].pre });
