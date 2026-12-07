@@ -1,0 +1,10 @@
+{
+  "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}.",
+  "testimonials": [
+    {
+      "quote": "...thing is that the UI brings back memories of a truck we had at.... and it had a smell. Like not a bad or good smell, just a smell. I can smell this UI",
+      "by": "Simon P",
+      "date": "2026-12-06"
+    }
+  ]
+}
