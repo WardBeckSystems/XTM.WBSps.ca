@@ -44,3 +44,17 @@
   font: 0.62rem/1.35 ui-monospace, monospace; white-space: pre-wrap;
 }
 .midi-card .midi-log:empty { display: none; }
+/* testimonials in SETTINGS (src/app/testimonials.ts, public/testimonials.json): one quote, big, who said it */
+.quotes-card .quote-fig { margin: 6px 0 0; }
+.quotes-card .quote-text {
+  margin: 0; padding: 4px 0 0 18px; position: relative;
+  font: italic 600 1.05rem/1.45 Georgia, 'Times New Roman', serif; color: var(--wbs-ink, #e6eaee);
+}
+.quotes-card .quote-text::before {
+  content: '\201C'; position: absolute; left: -4px; top: -10px;
+  font: 700 2.6rem/1 Georgia, serif; color: var(--wbs-legend, #f4902c);
+}
+.quotes-card .quote-by { margin-top: 8px; text-align: right; font: 800 0.72rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: var(--wbs-legend, #f4902c); }
+.quotes-card .quote-nav { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; font: 700 0.65rem ui-monospace, monospace; opacity: 0.8; }
+.quotes-card .quote-btn { background: none; border: 1px solid currentColor; color: inherit; border-radius: 2px; width: 22px; height: 20px; cursor: pointer; line-height: 1; }
+.quotes-card .quote-nav[hidden] { display: none; }

@@ -25,6 +25,7 @@ import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initSettingsDrawer } from './app/settings-drawer';
 import { initMidiLayer } from './app/midi-layer';
+import { initTestimonials } from './app/testimonials';
 import { initVfdMetric } from './app/vfd-metric';
 import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
@@ -274,6 +275,7 @@ export async function initApp(): Promise<void> {
 
   initSettingsDrawer();
   initMidiLayer();
+  initTestimonials();
 
   initVfdMetric(ctx);
   initPodExtendedRange(ctx);
