@@ -186,6 +186,19 @@ In APK every needle meter is as the PHASE meter: scale and needle on the module 
 css/components/apk-layout.css), also between the two tabs of one view over both (SPROCKETS over MAG WRITER: the
 CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywhere (FACE_BUMP, + 2pt in the CSS).
 
+### ARENA, STADIUM, STUDIO (MIX)
+
+Like the STAGE, three more places (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio"), each
+its own folder and repo (Arena / Stadium / Studio.WBSps.ca: the place's geometry and floor) over one venue kit
+(src/modules/venue: client, set, faces, view) and one TAP crate (apps/venues, /api/arena | stadium | studio). Each rack
+is ten: the place eight wide (M456), the POSITION picked (M456B), one MASTER (M477, 2.0 / 4.0 / 5.1, wbs-<place>-mix).
+How tall a position stands is how loud, always; the floor is the place's own. ARENA: in the round, the listener on the
+centre spot facing FRONT: the angle is the direction all round the speakers, the distance from the centre how much it
+is only there (the centre spot: every speaker). STADIUM: an oval bowl panned as the ARENA, and how far away is how late
+(sound crossing a 120 × 80 m bowl at 343 m/s, up to ~0.17 s, shown in ms while dragged; the lateness glides, so a
+moved position walks). STUDIO: the live room through the control room glass: across is left … right on the fronts,
+how far from the glass how much of the room (a small room reverb, in the surrounds for 4.0 / 5.1).
+
 ### TCG timecode big
 
 Each TCG module's top screen shows ONLY the last two digits (FF, the frames) of its running generator's timecode,

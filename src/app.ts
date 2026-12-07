@@ -61,6 +61,9 @@ import { LtcView } from '../LTC.WBSps.ca/web';
 import { CartsView } from './views/carts-view';
 import { PreMixView } from '../PreMix.WBSps.ca/web';
 import { StageView } from '../Stage.WBSps.ca/web';
+import { ArenaView } from '../Arena.WBSps.ca/web';
+import { StadiumView } from '../Stadium.WBSps.ca/web';
+import { StudioView } from '../Studio.WBSps.ca/web';
 import { FadersView } from '../Faders.WBSps.ca/web';
 import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { ComsView } from '../COMS.WBSps.ca/web';
@@ -221,6 +224,10 @@ export async function initApp(): Promise<void> {
   if (premixStageEl) new PreMixView(premixStageEl).build();
   const stageStageEl = document.getElementById('stageStage');
   if (stageStageEl) new StageView(stageStageEl).build();
+  for (const [id, View] of [['arenaStage', ArenaView], ['stadiumStage', StadiumView], ['studioStage', StudioView]] as const) {
+    const el = document.getElementById(id);
+    if (el) new View(el).build();
+  }
   const fadersStageEl = document.getElementById('fadersStage');
   if (fadersStageEl) new FadersView(fadersStageEl).build();
   const fadersRouteStageEl = document.getElementById('fadersRouteStage');

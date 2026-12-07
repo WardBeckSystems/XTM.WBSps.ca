@@ -1,0 +1,11 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* ARENA, STADIUM, STUDIO (src/modules/venue): the place eight modules wide, its set filling the face (black glass in
+   every theme; floor, field, seats and glass are --stage-* / --venue-*, a theme may set them), then POSITION and
+   MASTER drawn by the panel kit. */
+.wbs-mod.vn-set { --rack-units: 8; display: flex; flex-direction: column; align-items: center; }
+.vn-set .vn-screen { flex: 1 1 auto; min-height: 0; width: 96%; display: flex; }
+.vn-set .vn-screen canvas {
+  flex: 1 1 auto; width: 100%; height: 100%; box-sizing: border-box; border-radius: 3px; border: 2px solid #0b0c0e; touch-action: none;
+  background: var(--stage-screen, #050608);
+}
+.vn-name { display: block; width: 100%; height: 16px; cursor: pointer; }

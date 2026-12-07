@@ -40,3 +40,12 @@
 [submodule "Cart-Library.WBSps.ca"]
 	path = Cart-Library.WBSps.ca
 	url = https://github.com/WardBeckSystems/Cart-Library.WBSps.ca.git
+[submodule "Arena.WBSps.ca"]
+	path = Arena.WBSps.ca
+	url = https://github.com/WardBeckSystems/Arena.WBSps.ca.git
+[submodule "Stadium.WBSps.ca"]
+	path = Stadium.WBSps.ca
+	url = https://github.com/WardBeckSystems/Stadium.WBSps.ca.git
+[submodule "Studio.WBSps.ca"]
+	path = Studio.WBSps.ca
+	url = https://github.com/WardBeckSystems/Studio.WBSps.ca.git
