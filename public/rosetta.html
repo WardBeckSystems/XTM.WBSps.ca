@@ -15,6 +15,7 @@
   td { padding: 4px 8px; border-bottom: 1px solid #1c2b55; }
   td:first-child { font-weight: 700; color: #fff; }
   tr:hover td { background: #13224a; }
+  .now { background: #1d3a7a; color: #fff; }
 </style>
 </head>
 <body>
@@ -25,8 +26,11 @@
 <script>
   fetch('rosetta.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     const L = d.languages, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    document.getElementById('h').innerHTML = '<tr>' + L.map((l) => `<th lang="${l.code}">${esc(l.name)}</th>`).join('') + '</tr>';
-    const rows = d.words.map((w) => ({ hay: L.map((l) => w[l.code]).join(' ').toLowerCase(), html: '<tr>' + L.map((l) => `<td lang="${l.code}">${esc(w[l.code])}</td>`).join('') + '</tr>' }));
+    // the column of the language the console shows now (the MXL logo turns it)
+    let now = 'en'; try { now = localStorage.getItem('xtm.lang') || 'en'; } catch (e) {}
+    const cls = (l) => (l.code === now ? ' class="now"' : '');
+    document.getElementById('h').innerHTML = '<tr>' + L.map((l) => `<th lang="${l.code}"${cls(l)}>${esc(l.name)}</th>`).join('') + '</tr>';
+    const rows = d.words.map((w) => ({ hay: L.map((l) => w[l.code]).join(' ').toLowerCase(), html: '<tr>' + L.map((l) => `<td lang="${l.code}"${cls(l)}>${esc(w[l.code])}</td>`).join('') + '</tr>' }));
     const draw = () => { const q = document.getElementById('q').value.trim().toLowerCase(); document.getElementById('b').innerHTML = rows.filter((r) => !q || r.hay.includes(q)).map((r) => r.html).join(''); };
     document.getElementById('q').addEventListener('input', draw);
     draw();

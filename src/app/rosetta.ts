@@ -44,15 +44,18 @@ export function rosetta(s: string): string {
   if (lang === 'en' || !re || !s || !/\p{L}{2}/u.test(s)) return s;
   const hit = cache.get(s);
   if (hit !== undefined) return hit;
-  const out = s.replace(re, (m) => {
+  let gone = false;
+  let out = s.replace(re, (m) => {
     const w = exact.get(m) ?? anyCase.get(m.toLowerCase());
     if (!w) return m;
     const t = w[lang];
-    if (!t) return m;
+    if (t === undefined) return m;
+    if (t === '') { gone = true; return ''; } // a word the language does without (Ukrainian has no "the")
     if (m.length > 1 && m === m.toUpperCase()) return upper(t);
     if (m[0] !== m[0]!.toLowerCase()) return upper(t[0]!) + t.slice(1);
     return t;
   });
+  if (gone) out = out.replace(/(\S) {2,}(?=\S)/g, '$1 ').replace(/^ (?=\S)/, '');
   if (cache.size > 20000) cache.clear();
   cache.set(s, out);
   return out;
@@ -137,14 +140,21 @@ const listeners = new Set<() => void>();
 /** Called when the language shown changes (views drawn from strings, canvases, may draw again). */
 export const onLanguage = (fn: () => void) => { listeners.add(fn); };
 
-async function show(): Promise<void> {
-  const want: Lang = isMxl() ? chosen : 'en';
-  if (want !== 'en' && !doc) {
+/** one change at a time, each reading the latest choice when its turn comes (quick pushes while the list loads) */
+let queue: Promise<void> = Promise.resolve();
+function show(): Promise<void> {
+  queue = queue.then(apply, apply);
+  return queue;
+}
+
+async function apply(): Promise<void> {
+  if (!doc && isMxl() && chosen !== 'en') {
     try {
       doc = await (await fetch(`${import.meta.env.BASE_URL}rosetta.json`, { cache: 'no-cache' })).json();
       build(doc!);
     } catch { return; }
   }
+  const want: Lang = isMxl() && doc ? chosen : 'en';
   if (want === lang) return;
   lang = want;
   cache.clear();
