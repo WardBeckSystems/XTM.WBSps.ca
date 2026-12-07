@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-ToSx976J.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Pm4ebqvW.css">
+  <script type="module" crossorigin src="./assets/index-CdiU6xhi.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-uMRH5Hsq.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -139,6 +139,8 @@
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
+      <!-- STAGE (Stage.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
+      <div class="meter-unit routing-unit" id="stageStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
@@ -226,6 +228,10 @@
           <button type="button" class="footer-view-btn" id="btnViewPremix" data-view="premix" role="menuitemradio" aria-checked="false" title="PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">PRE-MIX</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStage" data-view="stage" role="menuitemradio" aria-checked="false" title="STAGE: a 3D set of sixteen positions; where a position stands is its pan, how tall it stands is how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STAGE</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>
@@ -779,7 +785,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.5.7</span>
+            <span class="build-stamp">v2.5.8</span>
           </div>
         </div>
       </div>
