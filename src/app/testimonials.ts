@@ -18,6 +18,7 @@ export function initTestimonials(): void {
   const card = document.createElement('div');
   card.className = 'drawer-card quotes-card';
   card.id = 'quotesCard';
+  // a quote stays in the words it was said in (the Rosetta Stone leaves .notranslate alone)
   card.innerHTML = `<h4>What people say</h4><figure class="quote-fig" aria-live="polite"></figure>
     <div class="quote-nav" hidden><button type="button" class="quote-btn" data-q="-1" aria-label="Previous quote">‹</button>
     <span class="quote-count"></span><button type="button" class="quote-btn" data-q="1" aria-label="Next quote">›</button></div>`;
@@ -28,7 +29,7 @@ export function initTestimonials(): void {
     const q = list[i];
     if (!q) return;
     const who = [q.by, q.where].filter(Boolean).map(esc).join(', ');
-    fig.innerHTML = `<blockquote class="quote-text">${esc(q.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
+    fig.innerHTML = `<blockquote class="quote-text notranslate" title="in their own words">${esc(q.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
     card.querySelector('.quote-count')!.textContent = `${i + 1} / ${list.length}`;
   };
   const step = (d: number) => { i = (i + d + list.length) % list.length; show(); };
