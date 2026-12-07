@@ -382,6 +382,28 @@ export function initLowerUnitSwitcher(): void {
     e.stopPropagation();
     const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
     if (!keys.length) return;
+    // APK.audio's two racks: a group's key routes a pair, its first two views top and bottom; pushed again, the next
+    // pair up (user, 2026-12-06: "the bottom buttons route a pair of racks", "push again pushes up to the next set of racks")
+    if (apkTheme() && !(e as MouseEvent).shiftKey) {
+      const at = (k: HTMLElement): [LowerUnitMode, number] => [k.dataset.view as LowerUnitMode, pageOf(k)];
+      // (one view cannot be in both racks: the bottom is the next key of another view; past the end, the top steps on alone)
+      const n = keys.length, idx = (v: string, p: number) => keys.findIndex((k) => k.dataset.view === v && pageOf(k) === p);
+      const top = idx(rackA, pageA), bot = idx(rackB, pageB);
+      const i = top < 0 ? 0 : bot > top ? (bot + 1) % n : (top + 1) % n;
+      const [va, pa] = at(keys[i]!);
+      for (let d = 1; d < n; d++) {
+        const k = keys[(i + d) % n]!;
+        if (k.dataset.view === va) continue;
+        [rackB, pageB] = at(k);
+        try { localStorage.setItem(QUAD_B_KEY, rackB); } catch {}
+        break;
+      }
+      wantPage = pa;
+      setMode(va, pa, false);
+      lastIn.set(g, keys[i]!);
+      groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); });
+      return;
+    }
     const b = (e as MouseEvent).shiftKey && twoRacks();
     const on = g.querySelector<HTMLElement>(b ? '.footer-view-btn.active-b[data-view]' : '.footer-view-btn.active[data-view]');
     const last = lastIn.get(g);
