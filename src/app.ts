@@ -24,6 +24,7 @@ import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initSettingsDrawer } from './app/settings-drawer';
+import { initMidiLayer } from './app/midi-layer';
 import { initVfdMetric } from './app/vfd-metric';
 import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
@@ -272,6 +273,7 @@ export async function initApp(): Promise<void> {
   (window as any).xtmCtx = ctx;
 
   initSettingsDrawer();
+  initMidiLayer();
 
   initVfdMetric(ctx);
   initPodExtendedRange(ctx);

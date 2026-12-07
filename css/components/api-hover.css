@@ -30,3 +30,17 @@
 .api-hover:has(.hv-alt) { max-width: 440px; }
 .api-hover .hv-api { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .api-hover .hv-api:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+/* the lens: the control and the ones around it, 3 ×, glowing rim; the hand stays on the real control under it */
+.hv-lens {
+  position: fixed; z-index: 9500; overflow: hidden; pointer-events: none; border-radius: 10px;
+  background: var(--wbs-bay-bg, #15181c);
+  border: 3px solid var(--wbs-legend, #f4902c);
+  box-shadow: 0 0 18px 3px color-mix(in srgb, var(--wbs-legend, #f4902c) 55%, transparent), 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.hv-lens * { transition: none !important; animation: none !important; }
+/* the MIDI layer's card in SETTINGS (src/app/midi-layer.ts): its map and the last messages, in and out */
+.midi-card .midi-map, .midi-card .midi-log {
+  margin: 6px 0 0; padding: 6px 8px; background: #08090b; color: #9bd17a; border-radius: 2px;
+  font: 0.62rem/1.35 ui-monospace, monospace; white-space: pre-wrap;
+}
+.midi-card .midi-log:empty { display: none; }

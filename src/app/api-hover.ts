@@ -11,7 +11,8 @@
  * The hover in steps (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
  * read it better... a zoom in, then after the alt text, then below all that the API call out window"):
  *   1. at once        the control glows (the theme's legend colour)
- *   2. ZOOM_MS        it grows where it is (scale, nothing moves) so its legend can be read
+ *   2. ZOOM_MS        a lens 3 × over it and the controls around it (user: "I LOVE the zoom … extended to all the
+ *                     buttons around it … like 3 X the size"), nothing under it moves
  *   3. TEXT_MS        its alt text (its title / aria-label), big, in a card under it; the browser's own tooltip held back
  *   4. API_MS         the API call-out joins the card, below the text (when a rack says what the control is)
  * Any control with a title or a rack's resolver takes part; a whole module (bigger than a control) only glows and talks.
@@ -54,6 +55,11 @@ const timers: number[] = [];
 /** the control in its steps, and its title held back from the browser's own tooltip */
 let lit: HTMLElement | null = null;
 let heldTitle: string | null = null;
+/** the titles of the ones around it held back too (a module's own title is a browser tooltip over the lens) */
+const heldUp: [Element, string][] = [];
+let lens: HTMLElement | null = null;
+/** the lens: how much it magnifies, how big it is */
+const LENS_X = 3, LENS_PX = 420;
 let card: HTMLElement | null = null;
 let over: Element | null = null;
 
@@ -87,6 +93,9 @@ function hide(): void {
   timers.splice(0).forEach(clearTimeout);
   card?.remove();
   card = null;
+  lens?.remove();
+  lens = null;
+  heldUp.splice(0).forEach(([e, t]) => e.setAttribute('title', t));
   if (lit) {
     lit.classList.remove('hv-glow', 'hv-zoom');
     lit.style.removeProperty('--hv-scale');
@@ -99,10 +108,64 @@ function hide(): void {
 /** the words a control carries: its title, else its aria-label */
 const altOf = (el: Element) => (el.getAttribute('title') || el.getAttribute('aria-label') || '').trim();
 
+/**
+ * The lens: a still copy of the control and the ones around it, LENS_X times, centred on it, over the page (no
+ * pointer: the hand stays on the real control, and moving to the next one moves the lens). The copy keeps its place
+ * in the page's structure (its ancestors copied shallow, display: contents) so every theme rule still reaches it;
+ * canvases are painted over from the real ones.
+ */
+function showLens(at: HTMLElement): void {
+  const r = at.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const box = Math.min(LENS_PX, innerWidth - 8, innerHeight - 8), need = box / LENS_X;
+  // the smallest ancestor that holds the neighbourhood the lens shows
+  let src: HTMLElement = at;
+  while (src.parentElement && src.parentElement !== document.body) {
+    const q = src.getBoundingClientRect();
+    if (q.width >= need * 1.5 && q.height >= need * 1.5) break;
+    src = src.parentElement;
+  }
+  const q = src.getBoundingClientRect();
+  const copy = src.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+  const reals = src.querySelectorAll('canvas'), fakes = copy.querySelectorAll('canvas');
+  reals.forEach((c, i) => { try { fakes[i]?.getContext('2d')?.drawImage(c, 0, 0); } catch { /* tainted */ } });
+  Object.assign(copy.style, { position: 'absolute', margin: '0', left: `${q.left - (cx - box / 2)}px`, top: `${q.top - (cy - box / 2)}px`,
+    width: `${q.width}px`, height: `${q.height}px`, transformOrigin: `${cx - q.left}px ${cy - q.top}px`, transform: `scale(${LENS_X})`, scale: 'none' });
+  // the copy's ancestors, shallow, so the theme's selectors match
+  let inner: HTMLElement = copy;
+  for (let a = src.parentElement; a && a !== document.body; a = a.parentElement) {
+    const s = a.cloneNode(false) as HTMLElement;
+    s.removeAttribute('id');
+    s.style.display = 'contents';
+    s.appendChild(inner);
+    inner = s;
+  }
+  lens = document.createElement('div');
+  lens.className = 'hv-lens';
+  const left = Math.min(Math.max(4, cx - box / 2), innerWidth - box - 4), top = Math.min(Math.max(4, cy - box / 2), innerHeight - box - 4);
+  Object.assign(lens.style, { left: `${left}px`, top: `${top}px`, width: `${box}px`, height: `${box}px` });
+  copy.style.left = `${q.left - left}px`;
+  copy.style.top = `${q.top - top}px`;
+  copy.style.transformOrigin = `${cx - q.left}px ${cy - q.top}px`;
+  // the control in the middle of the lens, even where the lens is held inside the window
+  copy.style.translate = `${box / 2 - (cx - left)}px ${box / 2 - (cy - top)}px`;
+
+  lens.appendChild(inner);
+  document.body.appendChild(lens);
+}
+
 /** The card under the control: its alt text big (step 3), the API call-out below it (step 4). */
 function place(at: Element): void {
   if (!card) return;
   const r = at.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+  // beside the lens when it shows (the lens is the context, the card never covers it), else under the control
+  const l = lens?.getBoundingClientRect();
+  if (l) {
+    const x = l.right + 10 + w <= innerWidth - 4 ? l.right + 10 : Math.max(4, l.left - w - 10);
+    card.style.left = `${x}px`;
+    card.style.top = `${Math.min(Math.max(4, l.top), innerHeight - h - 4)}px`;
+    return;
+  }
   let x = r.left + r.width / 2 - w / 2, y = r.bottom + 10;
   x = Math.min(Math.max(4, x), innerWidth - w - 4);
   if (y + h > innerHeight - 4) y = Math.max(4, r.top - h - 10);
@@ -181,13 +244,13 @@ function install(): void {
     lit = at;
     at.classList.add('hv-glow');
     if (at.hasAttribute('title')) { heldTitle = at.getAttribute('title'); at.removeAttribute('title'); }
+    for (let a = at.parentElement; a && a !== document.body; a = a.parentElement) {
+      const t = a.getAttribute('title');
+      if (t !== null) { heldUp.push([a, t]); a.removeAttribute('title'); }
+    }
     const still = () => over === at && at.isConnected;
-    // 2. it grows, to about 72 px tall (1.25 … 2.5 times), where it is
-    if (small) timers.push(window.setTimeout(() => {
-      if (!still()) return;
-      at.style.setProperty('--hv-scale', String(Math.min(2.5, Math.max(1.25, 72 / Math.max(1, r.height)))));
-      at.classList.add('hv-zoom');
-    }, ZOOM_MS));
+    // 2. the lens: it and the controls around it, three times
+    if (small) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MS));
     // 3. its alt text, big, under it
     timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MS));
     // 4. the API call-out below the text, read now so the value is the value then
