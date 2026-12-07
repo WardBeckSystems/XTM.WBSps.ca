@@ -138,6 +138,8 @@
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
+      <!-- STAGE (Stage.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
+      <div class="meter-unit routing-unit" id="stageStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
@@ -225,6 +227,10 @@
           <button type="button" class="footer-view-btn" id="btnViewPremix" data-view="premix" role="menuitemradio" aria-checked="false" title="PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">PRE-MIX</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStage" data-view="stage" role="menuitemradio" aria-checked="false" title="STAGE: a 3D set of sixteen positions; where a position stands is its pan, how tall it stands is how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STAGE</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>

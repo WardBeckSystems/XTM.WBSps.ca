@@ -10,6 +10,7 @@
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - premix:     the PRE-MIX rack: two M457 4×2 pre-mixers and the M457A master (PreMix.WBSps.ca)
+ * - stage:      the STAGE: a 3D set of positions, where each stands its pan, how tall its level (Stage.WBSps.ca)
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
@@ -37,9 +38,9 @@ import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
  * to have their own URL for their panel", "it should be the module id"): ward-beck.ca/M494.3 (or ?panel=M494.3) is the
  * rack pop-out of that module's view with only that module in it, as big as the window allows (rack-ratio.ts).
  */
-export const PANEL = (/\/(M494\.[1-8])\/?$/i.exec(location.pathname)?.[1] ?? new URLSearchParams(location.search).get('panel') ?? '').toUpperCase();
+export const PANEL = (/\/(M494\.[1-8]|M7880\.[1-8])\/?$/i.exec(location.pathname)?.[1] ?? new URLSearchParams(location.search).get('panel') ?? '').toUpperCase();
 /** the view each lone panel lives in */
-const PANEL_VIEW: Record<string, string> = { M494: 'coms' };
+const PANEL_VIEW: Record<string, string> = { M494: 'coms', M7880: 'coms' };
 export const POPOUT = new URLSearchParams(location.search).has('popout') || !!PANEL;
 if (POPOUT) document.documentElement.classList.add('xtm-popout');
 if (PANEL) {
@@ -49,7 +50,7 @@ if (PANEL) {
   const skin = location.hash.slice(1).split('/')[1] ?? '';
   if (location.hash.slice(1).split('/')[0] !== view) history.replaceState(null, '', `${location.pathname}${location.search}#${view}${skin ? `/${skin}` : ''}`);
   // a line alone is the M7880, the M494's big station panel (user, 2026-12-06: "this module that is popped out should be called the M7880")
-  document.title = PANEL.startsWith('M494.') ? `M7880 · LINE ${PANEL.slice(5)} · XTM` : `${PANEL} · XTM`;
+  document.title = PANEL.startsWith('M494.') ? `M7880 · LINE ${PANEL.slice(5)} · XTM` : PANEL.startsWith('M7880.') ? `M7880 · STATION ${PANEL.slice(6)} · XTM` : `${PANEL} · XTM`;
   // every theme's logo down the right (user, 2026-12-06: "on the right there should be links for the logos … all logos
   // on the right and this changes the intercom panel"): the footer's own logo keys, moved, so each does what it does there
   const logos = () => {
@@ -114,7 +115,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'faders' | 'fadersroute' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'faders' | 'fadersroute' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -125,6 +126,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   compressor: { ids: ['compressorStage'], display: 'block' },
   p160: { ids: ['p160Stage'], display: 'block' },
   premix: { ids: ['premixStage'], display: 'block' },
+  stage: { ids: ['stageStage'], display: 'block' },
   faders: { ids: ['fadersStage'], display: 'block' },
   fadersroute: { ids: ['fadersRouteStage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
@@ -150,7 +152,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', FADERS: 'faders', TURRET: 'p160', SPROCKET: 'sprockets',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', FADERS: 'faders', TURRET: 'p160', SPROCKET: 'sprockets',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -171,7 +173,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
-  ['MIX', ['p160', 'premix', 'faders', 'fadersroute']],
+  ['MIX', ['p160', 'premix', 'stage', 'faders', 'fadersroute']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],

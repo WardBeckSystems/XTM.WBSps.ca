@@ -26,6 +26,7 @@ export function txGroup(id: string, label = ''): string {
   if (id.startsWith('wbs-ltc-')) return 'LTC';
   if (id.startsWith('wbs-pod-')) return 'TURRET';
   if (id.startsWith('wbs-premix-')) return 'PRE-MIX';
+  if (id === 'wbs-stage-mix') return 'STAGE';
   if (id.startsWith('wbs-faders-')) return 'FADERS';
   if (id.startsWith('wbs-sprockets')) return 'SPROCKET';
   if (id.startsWith('wbs-rack-')) return /m46[67]|m406/i.test(id) ? 'DYNAMICS' : 'FILTERS';

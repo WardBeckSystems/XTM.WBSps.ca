@@ -59,6 +59,7 @@ import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
 import { LtcView } from '../LTC.WBSps.ca/web';
 import { PreMixView } from '../PreMix.WBSps.ca/web';
+import { StageView } from '../Stage.WBSps.ca/web';
 import { FadersView } from '../Faders.WBSps.ca/web';
 import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { ComsView } from '../COMS.WBSps.ca/web';
@@ -217,6 +218,8 @@ export async function initApp(): Promise<void> {
   if (p160StageEl) new P160View(p160StageEl).build();
   const premixStageEl = document.getElementById('premixStage');
   if (premixStageEl) new PreMixView(premixStageEl).build();
+  const stageStageEl = document.getElementById('stageStage');
+  if (stageStageEl) new StageView(stageStageEl).build();
   const fadersStageEl = document.getElementById('fadersStage');
   if (fadersStageEl) new FadersView(fadersStageEl).build();
   const fadersRouteStageEl = document.getElementById('fadersRouteStage');
