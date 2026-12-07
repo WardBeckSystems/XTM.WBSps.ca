@@ -84,7 +84,7 @@ async function connectSystemAudioOnce(
   }
 
   try {
-    const savedSurface = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || preferredSurface || 'browser';
+    const savedSurface = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || preferredSurface || 'loopback';
     // Must prompt for display media IMMEDIATELY while user activation gesture is valid!
     // Any preceding 'await' (like await ensureContext()) would discard transient user activation.
     const displayPromise = (navigator.mediaDevices as any).getDisplayMedia({

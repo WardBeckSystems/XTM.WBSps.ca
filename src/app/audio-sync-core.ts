@@ -106,7 +106,7 @@ export async function syncAudioCore(
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = 'Source: Computer Audio Output';
       }
-      const sysMode = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || 'browser';
+      const sysMode = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || 'loopback'; // Auto / OS Audio by default
       let connected = audio.sourceType === 'system' && !!audio.stream && audio.stream.active;
 
       // Auto / OS loopback: try native OS audio bridge first if explicitly configured

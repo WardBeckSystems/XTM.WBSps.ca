@@ -29,6 +29,50 @@ export async function probeLinuxHost(): Promise<boolean> {
   }
 }
 
+/**
+ * The microphone watchdog: a device the browser refused is asked for again on the next click or key (the prompt needs
+ * a gesture), and is put back the moment the permission turns to granted (the padlock, or that prompt). One device
+ * watched at a time; picking another input by hand ends it.
+ */
+let watched: { id: string; done: () => void } | null = null;
+function micWatchdog(id: string, select: HTMLSelectElement): void {
+  watched?.done();
+  let status: PermissionStatus | null = null;
+  const back = () => {
+    if (watched?.id !== id) return;
+    watched.done();
+    select.value = id;
+    select.dispatchEvent(new Event('change'));
+  };
+  const ask = async () => {
+    if (watched?.id !== id) return;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+      back();
+    } catch { /* still refused: the permission watch carries on */ }
+  };
+  const onPick = () => { if (select.value !== id && select.value !== '__WBS_LINUX_HOST__') watched?.done(); };
+  watched = {
+    id,
+    done: () => {
+      if (status) status.onchange = null;
+      removeEventListener('pointerdown', ask, true);
+      removeEventListener('keydown', ask, true);
+      select.removeEventListener('change', onPick);
+      watched = null;
+    },
+  };
+  addEventListener('pointerdown', ask, { capture: true, once: true });
+  addEventListener('keydown', ask, { capture: true, once: true });
+  select.addEventListener('change', onPick);
+  navigator.permissions?.query({ name: 'microphone' as PermissionName }).then((st) => {
+    if (watched?.id !== id) return;
+    status = st;
+    st.onchange = () => { if (st.state === 'granted') back(); };
+  }).catch(() => { /* no Permissions API: the next gesture asks */ });
+}
+
 /** Checks whether an audio device represents an OS loopback or monitor sink */
 export function isLoopbackDevice(label: string): boolean {
   if (!label) return false;
@@ -197,7 +241,8 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
   const { selectDevice, drawerSourceBadge, btnBridgeOsAudio, selectSysAudioMode } = refs;
 
   if (selectSysAudioMode) {
-    const saved = localStorage.getItem('xtm.sysaudio.surface') || 'browser';
+    // Auto / OS Audio by default (user, 2026-12-06: "default"): banner-free, no tab to share
+    const saved = localStorage.getItem('xtm.sysaudio.surface') || 'loopback';
     selectSysAudioMode.value = saved;
     selectSysAudioMode.addEventListener('change', (e: any) => {
       localStorage.setItem('xtm.sysaudio.surface', e.target.value);
@@ -416,6 +461,21 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       audio.setReferenceLevel(model.getActiveReferenceLevel(), (model.mode as string) === 'D');
     } catch (err: any) {
       const isNotFound = err?.name === 'NotFoundError' || err?.message?.includes('not found') || err?.message?.includes('detected');
+      // refused: never a dead input. The Linux Host carries the audio meanwhile (no browser permission), and the
+      // watchdog brings the picked device back the moment the browser allows it (user, 2026-12-06: "dont fail",
+      // "watchdog this", "if there.... watch it")
+      if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
+        micWatchdog(selectedId ?? '', selectDevice);
+        if (linuxHostAvailable || await probeLinuxHost()) {
+          selectDevice.value = '__WBS_LINUX_HOST__';
+          selectDevice.dispatchEvent(new Event('change'));
+          if (drawerSourceBadge) {
+            drawerSourceBadge.textContent = `Source: 🐧 Linux Host · ${optText} waits for the microphone to be allowed (padlock), then takes over`;
+            drawerSourceBadge.style.color = '#38bdf8';
+          }
+          return;
+        }
+      }
       if (!isNotFound) {
         console.error('Failed to connect selected device:', err);
       }

@@ -113,9 +113,10 @@ export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string 
     if ((checkErr as any)?.name === 'NotFoundError') throw checkErr;
   }
 
-  // Already refused: don't fire another round of getUserMedia prompts/errors.
+  // Blocked for the site: no prompt can come (the device selector's watchdog waits for it to be allowed). A refusal
+  // earlier this session is no reason not to ask again when an input is picked (user, 2026-12-06: "it should ask again")
   const perm = await micPermissionState();
-  if (perm === 'denied' || (micBlocked && perm !== 'granted')) {
+  if (perm === 'denied') {
     const err = deniedError();
     if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: err.message });
     throw err;
