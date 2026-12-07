@@ -21,7 +21,7 @@ const TX_GROUPS: Record<string, string> = (() => { try { return JSON.parse(local
 /** A transmitter's group: where it comes from (user, 2026-12-06: "MXL67 should be by Group"); a group starts its own module */
 export function txGroup(id: string, label = ''): string {
   const what = label.replace(/^MXL\d+-\d+ · /, ''); // not its own number
-  if (/^wbs-(flow-master|network|moip)-/.test(id)) return 'ROUTER';
+  if (/^wbs-(flow-master|network|moip|router)-/.test(id)) return 'ROUTER';
   if (id.startsWith('wbs-flow-ref-')) return 'TONES';
   if (id.startsWith('wbs-ltc-')) return 'LTC';
   if (id.startsWith('wbs-pod-')) return 'TURRET';

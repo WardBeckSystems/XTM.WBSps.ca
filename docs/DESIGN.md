@@ -141,6 +141,18 @@ Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-pag
 transmitters page brings what feeds its first group into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
 generators, FILTERS / DYNAMICS their racks, PRE-MIX, STAGE, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
 
+### ROUTER part 1 / part 2, RTR outputs
+
+The router is two parts (2026-12-06, "the router needs more rows", "a part 1 and part 2", "top and bottom"): part 1 is
+the output meters on top over inputs CH 1-5, part 2 is CH 6-9 over the meters at the foot. Each meter is drawn once, a
+wire crossing from one part to the other runs to the part's edge and on from the other's. Part 2 is its own tab
+(ROUTING 2); in APK.audio ROUTING opens part 1 in the top rack and part 2 under it (SELF_PAIR), the band between.
+
+RTR 1-10 are the router's own outputs ("more outputs"): the TAP's apps/router (/api/router), each an MXL flow
+wbs-router-out-n and an AES67 transmitter (.191 … .200, group ROUTER on the transmitters page). A crosspoint on one
+patches the input's flow in sample for sample at its own TAI index ("as close to 0 latency … the in to the out"):
+0 samples late, about 1 ms in wall time. The tab (CH 2) has no TAP flow, so it cannot go to an RTR.
+
 ### Pairs in APK.audio's two racks
 
 In the APK layout only, a view picked in one rack that has a partner loads the partner in the other rack, once, then

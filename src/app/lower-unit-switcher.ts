@@ -178,7 +178,8 @@ const TX_SOURCE: Record<string, LowerUnitMode> = {
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
 /** Views whose two tabs pair with each other in APK's two racks, the first up top, the second below (user, 2026-12-06:
  *  "bottom button in APK mode loads sprockets up top and mag writer below") */
-const SELF_PAIR: readonly LowerUnitMode[] = ['sprockets'];
+// the ROUTER's part 1 over its part 2 (user, 2026-12-06: "a part 1 and part 2", "top and bottom")
+const SELF_PAIR: readonly LowerUnitMode[] = ['sprockets', 'routing'];
 const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
