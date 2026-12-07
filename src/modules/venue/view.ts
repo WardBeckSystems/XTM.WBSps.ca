@@ -10,13 +10,15 @@ import { racks } from '../../audio/engine/racks';
 import { shownFrames } from '../visible-loop';
 import { setDotName } from '../../views/xtm/lib/dot-name';
 import { openDotKeyboard } from '../../views/xtm/lib/dot-keyboard';
-import { PlaceClient, PlaceNames, POSITIONS, FORMATS } from './client';
+import { PlaceClient, PlaceNames, PlaceProps, POSITIONS, FORMATS } from './client';
+import type { Prop } from './props';
 import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob } from './faces';
 import { PlaceSet, type Place } from './set';
 
 export class PlaceView {
   readonly c: PlaceClient;
   readonly names: PlaceNames;
+  readonly props: PlaceProps;
   private set!: PlaceSet;
   private dragging = false;
   private stamp = -1;
@@ -24,12 +26,13 @@ export class PlaceView {
   constructor(private el: HTMLElement, private place: Place, private title: string) {
     this.c = new PlaceClient(place.key, place.home, place.format0);
     this.names = new PlaceNames(`xtm.${place.key}.names`);
+    this.props = new PlaceProps(`xtm.${place.key}.props`, place.props0 ?? (() => 'NONE'));
   }
 
   build(): this {
     installKnobDefs();
-    this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, 1)}${masterHtml(this.c, this.place)}</div>`;
-    this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, () => this.render());
+    this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1)}${masterHtml(this.c, this.place)}</div>`;
+    this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
     this.c.onChange(() => this.render());
     this.c.watch(this.el);
     racks.onChange(() => this.render());
@@ -38,6 +41,8 @@ export class PlaceView {
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-vn-input]');
       if (t) this.c.setPos(+t.dataset.vnInput!, { flow: t.value });
+      const w = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-vn-what]');
+      if (w) { this.props.set(+w.dataset.vnWhat!, w.value as Prop); this.c.stamp++; }
     });
     this.el.addEventListener('click', (e) => this.click(e));
     this.el.addEventListener('pointerdown', (e) => this.drag(e));
@@ -49,7 +54,7 @@ export class PlaceView {
   private render(): void {
     if (this.dragging) return;
     const n = this.set.picked;
-    this.el.querySelector('[data-vn-slot="pos"]')!.outerHTML = positionHtml(this.c, n);
+    this.el.querySelector('[data-vn-slot="pos"]')!.outerHTML = positionHtml(this.c, this.props, n);
     this.el.querySelector('[data-vn-slot="master"]')!.outerHTML = masterHtml(this.c, this.place);
     setDotName(this.el.querySelector('[data-vn-name]'), this.names.of(this.c.pos(n)), 8, 'yellow');
     this.stamp = -1;

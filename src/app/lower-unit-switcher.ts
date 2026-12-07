@@ -117,7 +117,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'faders' | 'fadersroute' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'faders' | 'fadersroute' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -133,6 +133,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   stadium: { ids: ['stadiumStage'], display: 'block' },
   studio: { ids: ['studioStage'], display: 'block' },
   gathering: { ids: ['gatheringStage'], display: 'block' },
+  audience: { ids: ['audienceStage'], display: 'block' },
   faders: { ids: ['fadersStage'], display: 'block' },
   fadersroute: { ids: ['fadersRouteStage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
@@ -159,7 +160,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', FADERS: 'faders', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', FADERS: 'faders', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -185,8 +186,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
   // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
   // ARENA, STADIUM, STUDIO, GATHERING after the STAGE (user, 2026-12-06: "like stage I would like arena", "and stadium",
-  // "and studio", "another one called GATHERING")
-  ['MIX', ['p160', 'premix', 'stage', 'arena', 'stadium', 'studio', 'gathering', 'faders', 'fadersroute']],
+  // "and studio", "another one called GATHERING", "then there is a studio audience")
+  ['MIX', ['p160', 'premix', 'stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'faders', 'fadersroute']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],

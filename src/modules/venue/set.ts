@@ -16,7 +16,8 @@
  * come closer or stand back; a double-click puts the camera back.
  */
 
-import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames } from './client';
+import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
+import { drawProp, type Prop } from './props';
 
 export type V3 = [number, number, number];
 
@@ -41,7 +42,7 @@ export interface Draw {
 
 /** A place: its geometry in metres, how its floor maps to the pan, and how it is drawn. */
 export interface Place {
-  key: 'arena' | 'stadium' | 'studio' | 'gathering';
+  key: 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience';
   name: string;
   /** the camera at rest: its height and how far in front of Z = 0 (it looks at the middle of `fit`) */
   camY: number;
@@ -65,6 +66,10 @@ export interface Place {
   /** what a position's place says while it is moved (the stadium: how late) */
   moving?: (p: Pos) => string;
   format0: Format;
+  /** what stands at position n until the user picks (props.ts; NONE: the column alone) */
+  props0?: (n: number) => Prop;
+  /** how high the floor is at (X, Z), metres (the studio audience's risers); flat when not given */
+  ground?: (X: number, Z: number) => number;
 }
 
 const LIVE_DB = -50;
@@ -83,7 +88,7 @@ export class PlaceSet {
   private eye: V3 = [0, 0, 0]; private fw: V3 = [0, 0, 1]; private rt: V3 = [1, 0, 0]; private upv: V3 = [0, 1, 0];
   private look: { mode: 'turn' | 'slide'; x: number; y: number; yaw: number; pitch: number; px: number; pz: number } | null = null;
 
-  constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private onPick: (n: number) => void) {
+  constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private props: PlaceProps, private onPick: (n: number) => void) {
     this.g = cv.getContext('2d')!;
     cv.addEventListener('pointerdown', (e) => this.down(e));
     cv.addEventListener('pointermove', (e) => this.move(e));
@@ -134,17 +139,19 @@ export class PlaceSet {
   }
 
   /** a point on the screen → where on the floor (world X, Z) it lands, or null above the horizon */
-  private floorXZ(sx: number, sy: number): [number, number] | null {
+  private floorXZ(sx: number, sy: number, h = 0): [number, number] | null {
     const u = (sx - this.ox) / this.k, v = -(sy - this.oy) / this.k;
     const dir = [0, 1, 2].map((i) => this.rt[i] * u + this.upv[i] * v + this.fw[i]);
-    if (dir[1] > -1e-4) return null;
-    const t = -this.eye[1] / dir[1];
+    if (dir[1] > -1e-4 || this.eye[1] <= h) return null;
+    const t = (h - this.eye[1]) / dir[1];
     return [this.eye[0] + dir[0] * t, this.eye[2] + dir[2] * t];
   }
 
   /** a point on the screen → where on the floor it lands, as the pan's (x, y) */
   private floorAt(sx: number, sy: number): [number, number] | null {
-    const w = this.floorXZ(sx, sy);
+    let w = this.floorXZ(sx, sy);
+    // on risers: where the ray meets the floor at the height found, a few times over
+    for (let i = 0; i < 4 && w && this.place.ground; i++) w = this.floorXZ(sx, sy, this.place.ground(w[0], w[1])) ?? w;
     return w ? this.place.clamp(...this.place.fromWorld(w[0], w[1])) : null;
   }
 
@@ -194,11 +201,14 @@ export class PlaceSet {
       .map((o) => ({ ...o, z: this.cam([o.w[0], 0, o.w[1]])[2] })).sort((a, b) => b.z - a.z);
     this.hits = [];
     for (const { p, w: [X, Z] } of order) {
-      const m = this.ppm([X, 0, Z]), hgt = tall(p.level_db) * HMAX;
-      const [bx, by] = this.P([X, 0, Z]), [tx, ty] = this.P([X, hgt, Z]);
+      const y0 = this.place.ground?.(X, Z) ?? 0;
+      // what stands there (WYSIWYG): in front of its column, the column a slim beam through it
+      const what = this.props.of(p.n), slim = what === 'NONE' ? 1 : 0.45;
+      const m = this.ppm([X, y0, Z]), hgt = tall(p.level_db) * HMAX;
+      const [bx, by] = this.P([X, y0, Z]), [tx, ty] = this.P([X, y0 + hgt, Z]);
       // the ring's depth on the screen: a radius toward the camera's forward, along the floor
-      const fl = Math.hypot(this.fw[0], this.fw[2]) || 1, far = this.P([X + (R * this.fw[0]) / fl, 0, Z + (R * this.fw[2]) / fl]);
-      const rx = R * m, ry = Math.max(rx * 0.08, Math.min(rx, Math.hypot(far[0] - bx, far[1] - by)));
+      const fl = Math.hypot(this.fw[0], this.fw[2]) || 1, far = this.P([X + (R * this.fw[0]) / fl, y0, Z + (R * this.fw[2]) / fl]);
+      const rx = R * m * slim, ry = Math.max(rx * 0.08, Math.min(rx, Math.hypot(far[0] - bx, far[1] - by) * slim));
       this.hits.push({ n: p.n, bx, by, tx, ty, rx, ry, ppm: m });
       const has = !!p.flow, sig = peak(p.dbfs), live = this.c.online && has && p.on && sig > LIVE_DB && p.level_db > -60;
       const body = !has || !p.on ? c.off : live ? c.live : c.legend;
@@ -218,7 +228,7 @@ export class PlaceSet {
         // its meter: a lit core up the column, as high as the column's share of what it plays (VU-slow)
         const vu = this.vu(p.n, this.c.online && has && p.on ? sig : -120);
         if (vu > 0.01) {
-          const [, my] = this.P([X, hgt * vu, Z]), cw = rx * 0.32;
+          const [, my] = this.P([X, y0 + hgt * vu, Z]), cw = rx * 0.32;
           const core = g.createLinearGradient(0, by, 0, ty);
           core.addColorStop(0, c.live); core.addColorStop(0.8, c.live); core.addColorStop(0.9, c.pick); core.addColorStop(1, '#ef4444');
           g.save(); g.shadowColor = c.live; g.shadowBlur = 8 * dpr;
@@ -228,8 +238,9 @@ export class PlaceSet {
         g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2);
         g.fillStyle = body; g.fill(); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = dpr; g.stroke();
       }
+      drawProp(d, what, X, y0, Z);
       g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.font = font(rx * 0.85);
+      g.font = font(R * m * 0.85);
       g.fillStyle = p.n === this.picked ? c.pick : has ? c.ink : c.off;
       g.fillText(has ? this.names.of(p) : String(p.n), tx, (hgt > 0 ? ty - ry : by - ry) - 3 * dpr);
     }

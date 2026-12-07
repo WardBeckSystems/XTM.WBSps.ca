@@ -8,6 +8,7 @@
  */
 
 import { ShownTimer } from '../visible-loop';
+import { PROPS, type Prop } from './props';
 
 const DAEMON = 'http://localhost:8467';
 
@@ -20,7 +21,7 @@ export const POSITIONS = 16;
 export const LEVEL: [number, number] = [-60, 10];
 export const FORMATS: Format[] = ['2.0', '4.0', '5.1'];
 /** every place's own mix (and the STAGE's): a position may not take them */
-export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering)-mix$|^wbs-stage-mix/;
+export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering|audience)-mix$|^wbs-stage-mix/;
 
 export class PlaceClient {
   s: PlaceState;
@@ -84,6 +85,19 @@ export class PlaceClient {
 
   private send(body: Record<string, unknown>): void {
     void fetch(`${DAEMON}/api/${this.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+  }
+}
+
+/** What stands at each position (props.ts): the user's pick, else the place's own; kept in this browser, per place. */
+export class PlaceProps {
+  readonly props: Record<string, Prop>;
+  constructor(private storeKey: string, private dflt: (n: number) => Prop) {
+    this.props = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
+  }
+  of(n: number): Prop { const p = this.props[n]; return p && PROPS.includes(p) ? p : this.dflt(n); }
+  set(n: number, v: Prop): void {
+    this.props[n] = v;
+    try { localStorage.setItem(this.storeKey, JSON.stringify(this.props)); } catch {}
   }
 }
 

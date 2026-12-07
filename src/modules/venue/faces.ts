@@ -3,14 +3,16 @@
  * A place's rack, ten modules (the STAGE's, Stage.WBSps.ca/web/faces.ts, with one master):
  *
  *   M456   the place, eight wide: the set (set.ts) fills the face, its name at the foot
- *   M456B  POSITION  the one picked: its yellow name, a red input selector, BACK / NEXT, LEVEL, a signal lamp, ON
+ *   M456B  POSITION  the one picked: its yellow name, a red input selector, a red WHAT (what stands there, props.ts),
+ *                    BACK / NEXT, LEVEL, a signal lamp, ON
  *   M477   MASTER    FORMAT 2.0 / 4.0 / 5.1, its VU, MASTER LEVEL; the place's mix, wbs-<place>-mix
  */
 
 import type { Panel, PanelKnob } from '../insert-rack';
 import { panelHtml, vuSize } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
-import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient } from './client';
+import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient, type PlaceProps } from './client';
+import { PROPS } from './props';
 import type { Place } from './set';
 
 export const STRIP = 40.64;
@@ -30,10 +32,11 @@ const positionPanel: Panel = {
   w: STRIP, top: 128, bottom: 8, items: [
     { kind: 'html', key: 'name', at: [cx, 121], w: 34 },
     { kind: 'html', key: 'in', at: [cx, 110], w: 34 },
-    { kind: 'push', key: 'prev', label: 'the position before', at: [cx - 9, 96], d: 7, colour: 'black' },
-    { kind: 'text', at: [cx - 9, 89.5], s: 'BACK', size: 2.1 },
-    { kind: 'push', key: 'next', label: 'the next position', at: [cx + 9, 96], d: 7, colour: 'black' },
-    { kind: 'text', at: [cx + 9, 89.5], s: 'NEXT', size: 2.1 },
+    { kind: 'html', key: 'what', at: [cx, 99.5], w: 34 },
+    { kind: 'push', key: 'prev', label: 'the position before', at: [cx - 9, 89], d: 7, colour: 'black' },
+    { kind: 'text', at: [cx - 9, 82.5], s: 'BACK', size: 2.1 },
+    { kind: 'push', key: 'next', label: 'the next position', at: [cx + 9, 89], d: 7, colour: 'black' },
+    { kind: 'text', at: [cx + 9, 82.5], s: 'NEXT', size: 2.1 },
     levelKnob(), { kind: 'text', at: [cx, 50.5], s: 'LEVEL', size: 2.1 },
     { kind: 'led', label: 'the position has signal', at: [cx, 43], colour: 'green', meter: 'sig' },
     { kind: 'push', key: 'on', label: 'the position ON (off: it stands but is not heard)', at: [cx, 30], d: 8, colour: 'white' },
@@ -67,12 +70,19 @@ export const setHtml = (pl: Place, title: string): string => `<section class="wb
     <div class="wbs-mod-does">${pl.name}</div>
   </section>`;
 
-export function positionHtml(c: PlaceClient, n: number): string {
+/** A red WHAT selector: what stands at the position, drawn on its mark. */
+const what = (props: PlaceProps, n: number): string => {
+  const cur = props.of(n);
+  return `<select class="ir-rx-pick" data-vn-what="${n}" data-dm-cols="8" aria-label="${esc(`POSITION ${n}: what stands there`)}">${PROPS.map((p) => `<option value="${p}"${p === cur ? ' selected' : ''}>${p}</option>`).join('')}</select>`;
+};
+
+export function positionHtml(c: PlaceClient, props: PlaceProps, n: number): string {
   const p = c.pos(n);
   const s = { lv: p.level_db, on: p.on, prev: false, next: false };
   const html = {
     name: `<span class="vn-name" data-vn-name="${n}" role="button" tabindex="0" title="Name position ${n}"></span>`,
     in: pick(c, n, p.flow, p.label),
+    what: what(props, n),
   };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="pos">
     <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${n}" title="${esc(c.s.error || `M456B POSITION ${n}: the one picked`)}">

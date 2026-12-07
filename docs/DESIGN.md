@@ -186,7 +186,7 @@ In APK every needle meter is as the PHASE meter: scale and needle on the module 
 css/components/apk-layout.css), also between the two tabs of one view over both (SPROCKETS over MAG WRITER: the
 CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywhere (FACE_BUMP, + 2pt in the CSS).
 
-### ARENA, STADIUM, STUDIO, GATHERING (MIX)
+### ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE (MIX)
 
 Like the STAGE, three more places (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio"), each
 its own folder and repo (Arena / Stadium / Studio.WBSps.ca: the place's geometry and floor) over one venue kit
@@ -202,6 +202,16 @@ GATHERING (Gathering.WBSps.ca; user: "a meeting room and meeting space 3 present
 room, positions 1-3 the presenters at the table under the screen, 4-16 the audience in rows of chairs: across is
 left … right, at the table on the fronts, further back turning toward the surrounds (the back row half there) and into
 the room (the studio's reverb, the table a little).
+
+STUDIO AUDIENCE (StudioAudience.WBSps.ca, key audience; user: "then there is a studio audience", "yes seperate
+field"): a television studio, the set on its stage under the APPLAUSE sign (1-4), the audience on three tiers of risers
+(5-16, Place.ground lifts them): on the set the fronts, up the risers toward the surrounds (the top tier ¾) and the room.
+
+What stands at a position is its own (user: "gathering can be anything pupit", "three podium", "drum set", "guitar",
+"WYSIWYG"): src/modules/venue/props.ts draws it on the mark and moves it with it (NONE, MIC, PODIUM, PULPIT, TABLE,
+DRUMS, GUITAR, BASS, KEYS, CHAIR), picked on the M456B's red WHAT screen, kept per place in the browser
+(xtm.<place>.props; Place.props0 the start: GATHERING three podiums and chairs, AUDIENCE mics and chairs). With a prop
+the column is a slim beam through it.
 
 Every place is walked round (user: "i want to be able to move around in this space", "rotate"): drag the empty place
 to turn round it and tilt, Shift / right / middle drag to slide, the wheel over the empty place to come closer, a
