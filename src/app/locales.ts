@@ -4,7 +4,7 @@
  * like each of these to be a part of the URL"). Every language-country pair is an address: xtm.wbsps.ca/fr-CA,
  * /de-CH, /ar-EG … (public/.htaccess serves the app there; src/app/rosetta.ts reads and writes it).
  *
- * The MXL logo pushed again steps through the languages in this order. The next language is taken in the same
+ * The MXL logo pushed again steps through CYCLE (below), the EBU five; the rest by their address. The next language is taken in the same
  * country when it is spoken there (en-CA → fr-CA, fr-CH → de-CH, it-CH → … → rm-CH), else in its home country.
  */
 
@@ -83,9 +83,12 @@ export function parseLocale(s: string | null | undefined): Locale | null {
 }
 
 /** the next language after this one, in the same country when it is spoken there */
+/** The languages the MXL logo steps through (user, 2026-12-06: "EBU 5 only"): the ones whose tooltips read as whole
+ *  sentences. The others are shown by their address (/es-ES …); from one of them the logo goes back to English. */
+export const CYCLE = ['en', 'fr', 'de', 'nl', 'uk'];
 export function nextLocale(cur: Locale): Locale {
-  const i = LANG_CODES.indexOf(cur.lang);
-  const L = LANGUAGES[(i + 1) % LANGUAGES.length]!;
+  const i = CYCLE.indexOf(cur.lang);
+  const L = LANGUAGES.find((x) => x.code === CYCLE[(i + 1) % CYCLE.length])!;
   return { lang: L.code, country: L.countries.includes(cur.country) ? cur.country : L.countries[0]! };
 }
 
