@@ -31,3 +31,6 @@
 [submodule "Visualizers.WBSps.ca"]
 	path = Visualizers.WBSps.ca
 	url = https://github.com/WardBeckSystems/Visualizers.WBSps.ca.git
+[submodule "Microphones.Like.audio"]
+	path = Microphones.Like.audio
+	url = https://github.com/LikeDotAudio/APK.softapp.DATABASE.Microphones.Like.audio.git

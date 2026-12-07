@@ -15,6 +15,7 @@ const NAMES_KEY = 'xtm.faders.names';
 const NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}'); } catch { return {}; } })();
 const nameOf = (n: number) => (NAMES[n] || `${n > 8 ? 'ST' : 'CH'} ${n}`).toUpperCase();
 import { m470fHtml, pgPos, auxRot, sensRot } from './M470F';
+import { micPanelHtml, paintMicPanel, micClick, loadMics } from './mic-panel';
 
 /** Two racks showing (APK.audio, quadrants): ROUTE opens the ROUTE rack in the other one (lower-unit-switcher.ts) */
 const twoRacks = () => document.documentElement.classList.contains('xtm-apk') || document.documentElement.classList.contains('xtm-quad');
@@ -24,6 +25,9 @@ export class FadersView {
   private held = false;      // a fader or knob in the hand: not drawn over
   private stamp = -1;
   private last = new Map<string, number>(); // the last send a control, ~15 a second
+  /** the channel whose microphone is open (hold the M470R's model number), null: the rack */
+  private mic: number | null = null;
+  private holdTimer = 0;
   /** `routeRack`: the FADERS ROUTE rack, every M470F on its ROUTE page (user, 2026-12-06: "When the faders are on the
    *  bottom the routing should open up top", "and visa versa") */
   constructor(private el: HTMLElement, private routeRack = false) {}
@@ -33,7 +37,12 @@ export class FadersView {
     faders.watch(this.el);
     racks.onChange(() => this.render());
     racks.watch(this.el);
+    this.fromAddress();
     this.render();
+    window.addEventListener('hashchange', () => this.fromAddress());
+    window.addEventListener('xtm-address', () => this.fromAddress());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.mic !== null && this.el.offsetParent !== null) this.openMic(null); });
+    this.el.addEventListener('pointerdown', (e) => this.hold(e));
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-mf-ch]');
       if (t) faders.set({ ch: +t.dataset.mfCh!, flow: t.value });
@@ -53,6 +62,8 @@ export class FadersView {
       this.send(r, true);
     });
     this.el.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-deep-close]')) { this.openMic(null); return; }
+      if (this.mic !== null && micClick(e, this.mic, () => this.render())) return;
       const nm = (e.target as HTMLElement).closest<HTMLElement>('[data-mf-name]');
       if (nm) {
         const n = +nm.dataset.mfName!;
@@ -109,8 +120,51 @@ export class FadersView {
     else if (k === 'sens') faders.set({ ch: n, sens_db: v });
   }
 
+  /** Hold an M470R's model number 0.6 s: its microphone opens over the rack (or closes). */
+  private hold(e: PointerEvent): void {
+    const model = (e.target as HTMLElement).closest<HTMLElement>('.mf-route > .wbs-mod-top > span:last-child');
+    const n = model?.closest<HTMLElement>('[data-mf-mod]')?.dataset.mfMod;
+    if (!model || !n || e.button !== 0) return;
+    model.classList.add('ir-holding');
+    const stop = () => { window.clearTimeout(this.holdTimer); model.classList.remove('ir-holding'); };
+    this.holdTimer = window.setTimeout(() => { stop(); this.openMic(this.mic === +n ? null : +n); }, 600);
+    model.addEventListener('pointerup', stop, { once: true });
+    model.addEventListener('pointerleave', stop, { once: true });
+    model.addEventListener('pointercancel', stop, { once: true });
+  }
+
+  /** Open channel n's microphone (null: back to the rack); its address #<view>/<skin>/m470r.<n> as the deep settings'. */
+  private openMic(n: number | null): void {
+    this.mic = n;
+    this.render();
+    const [view = '', skin = ''] = location.hash.slice(1).split('/');
+    const id = n === null ? '' : n === 1 ? 'm470r' : `m470r.${n}`;
+    const want = `#${view}${skin || id ? `/${skin}` : ''}${id ? `/${id}` : ''}`;
+    if (view && location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+  }
+
+  /** The address's M470R (#mix/mxl/m470r.3), if it is this rack's view: its microphone open, else closed. */
+  private fromAddress(): void {
+    const [view = '', , named = ''] = location.hash.slice(1).split('/');
+    const mine = view === (this.routeRack ? 'fadersroute' : 'faders');
+    const m = /^m470r(?:\.(\d+))?$/i.exec(named);
+    const want = m ? +(m[1] ?? 1) : null;
+    if (want !== null && (!mine || want < 1 || want > CHANNELS)) return;
+    if (want !== this.mic && (want !== null || !named)) { this.mic = want; this.render(); }
+  }
+
   private render(): void {
     if (this.held) return;
+    if (this.mic !== null) {
+      // the M470R in the rack's first place, its microphone over the rest (as a module's deep settings)
+      const n = this.mic;
+      loadMics(() => this.render());
+      this.el.innerHTML = `<div class="wbs-bay mf-bay ir-deep-on">${m470fHtml(n, true)}${micPanelHtml(n)}</div>`;
+      this.el.querySelectorAll<HTMLElement>('[data-mf-name]').forEach((e) => setDotName(e, nameOf(+e.dataset.mfName!), 8, 'yellow'));
+      paintMicPanel(this.el, n);
+      this.stamp = -1;
+      return;
+    }
     const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.routeRack || this.route.has(i + 1))).join('');
     this.el.innerHTML = `<div class="wbs-bay mf-bay">${mods}</div>`;
     this.el.querySelectorAll<HTMLElement>('[data-mf-name]').forEach((e) => setDotName(e, nameOf(+e.dataset.mfName!), 8, 'yellow'));

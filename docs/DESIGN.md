@@ -108,6 +108,13 @@ left and right over a yellow lamp; M1 and M2 red. Then SENS (the input trim, ±2
 the AUX sends two by two (AUX 4 · 3 over AUX 2 · 1), each as the M520's, an ON key over a PRE / PST key left of its knob.
 Both modules carry the insert enables FLT and COMP over the name: hard-wired over MXL, SENS → FILTER (CH 1-8 M404 …
 M404.8, ST 9 / 10 M464, M464.2) → COMPRESSOR (CH 1-8 M466 … M466.8, ST 9 / 10 M406B, M406B.2) → fader (faders.ts filtId / compId).
+Hold the M470R's model number (0.6 s): the M470R goes to rack position 1 and the rest of the rack is its microphone
+(Faders.WBSps.ca/web/mic-panel.ts, 2026-12-06), PCB green as a module's deep settings: MIC (5 units, the mic in
+silk screen with its polar pattern over it) and SET (4: MAKER · MODEL rings with BACK / NEXT, a click on the screen lists
+them all; TYPE and PATTERN screens, PATTERN a ring when the mic has more than one, cardioid first). The catalogue is the
+Microphones.Like.audio submodule (LikeDotAudio, 1,962 mics, 205 makers): `node tools/build-mics.mjs` → public/microphones.json,
+fetched when a mic panel first opens; its drawings/ (body + pattern SVGs, render.js) draw the picture. A channel's mic is
+kept in the browser (xtm.faders.mics). Address #faders/<skin>/m470r.<n>; CLOSE, Escape or holding again: back to the rack.
 Each M470F has a yellow name screen over its foot keys (dot keyboard, localStorage xtm.faders.names). With two racks showing (APK.audio, quadrants), ROUTE opens the FADER ROUTE rack (all ten on their ROUTE page, column
 for column) in the other rack: up top when the faders are at the bottom, and the other way round; FADER there puts that
 rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
