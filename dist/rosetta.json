@@ -24,6 +24,27 @@
  ],
  "words": [
   {
+   "en": "above",
+   "fr": "au-dessus",
+   "de": "über",
+   "nl": "boven",
+   "uk": "над"
+  },
+  {
+   "en": "accuracy",
+   "fr": "exactitude",
+   "de": "Genauigkeit",
+   "nl": "nauwkeurigheid",
+   "uk": "точність"
+  },
+  {
+   "en": "across",
+   "fr": "à travers",
+   "de": "über",
+   "nl": "over",
+   "uk": "через"
+  },
+  {
    "en": "active",
    "fr": "actif",
    "de": "aktiv",
@@ -36,6 +57,13 @@
    "de": "hinzufügen",
    "nl": "toevoegen",
    "uk": "додати"
+  },
+  {
+   "en": "add ward-beck xtm to your home screen for full-screen audio metering",
+   "fr": "ajoutez Ward-Beck XTM à l'écran d'accueil pour la mesure audio plein écran",
+   "de": "Ward-Beck XTM zum Startbildschirm hinzufügen für Vollbild-Audiomessung",
+   "nl": "voeg Ward-Beck XTM toe aan je startscherm voor audiometing op volledig scherm",
+   "uk": "додайте Ward-Beck XTM на головний екран для вимірювання аудіо на весь екран"
   },
   {
    "en": "address",
@@ -52,11 +80,102 @@
    "uk": "після"
   },
   {
+   "en": "again",
+   "fr": "encore",
+   "de": "wieder",
+   "nl": "opnieuw",
+   "uk": "знову"
+  },
+  {
+   "en": "against",
+   "fr": "contre",
+   "de": "gegen",
+   "nl": "tegen",
+   "uk": "проти"
+  },
+  {
+   "en": "age",
+   "fr": "âge",
+   "de": "Alter",
+   "nl": "leeftijd",
+   "uk": "вік"
+  },
+  {
+   "en": "alias",
+   "fr": "alias",
+   "de": "Alias",
+   "nl": "alias",
+   "uk": "псевдонім"
+  },
+  {
+   "en": "align",
+   "fr": "aligner",
+   "de": "ausrichten",
+   "nl": "uitlijnen",
+   "uk": "вирівняти"
+  },
+  {
+   "en": "alignment",
+   "fr": "alignement",
+   "de": "Ausrichtung",
+   "nl": "uitlijning",
+   "uk": "вирівнювання"
+  },
+  {
    "en": "all",
    "fr": "tout",
    "de": "alle",
    "nl": "alle",
    "uk": "всі"
+  },
+  {
+   "en": "allow",
+   "fr": "autoriser",
+   "de": "erlauben",
+   "nl": "toestaan",
+   "uk": "дозволити"
+  },
+  {
+   "en": "alloy",
+   "fr": "alliage",
+   "de": "Legierung",
+   "nl": "legering",
+   "uk": "сплав"
+  },
+  {
+   "en": "alone",
+   "fr": "seul",
+   "de": "allein",
+   "nl": "alleen",
+   "uk": "окремо"
+  },
+  {
+   "en": "already",
+   "fr": "déjà",
+   "de": "bereits",
+   "nl": "al",
+   "uk": "вже"
+  },
+  {
+   "en": "also",
+   "fr": "aussi",
+   "de": "auch",
+   "nl": "ook",
+   "uk": "також"
+  },
+  {
+   "en": "aluminum",
+   "fr": "aluminium",
+   "de": "Aluminium",
+   "nl": "aluminium",
+   "uk": "алюміній"
+  },
+  {
+   "en": "always",
+   "fr": "toujours",
+   "de": "immer",
+   "nl": "altijd",
+   "uk": "завжди"
   },
   {
    "en": "amber",
@@ -94,11 +213,109 @@
    "uk": "і"
   },
   {
+   "en": "angle",
+   "fr": "angle",
+   "de": "Winkel",
+   "nl": "hoek",
+   "uk": "кут"
+  },
+  {
+   "en": "announce",
+   "fr": "annoncer",
+   "de": "ankündigen",
+   "nl": "aankondigen",
+   "uk": "оголосити"
+  },
+  {
+   "en": "announced",
+   "fr": "annoncé",
+   "de": "angekündigt",
+   "nl": "aangekondigd",
+   "uk": "оголошено"
+  },
+  {
+   "en": "announces",
+   "fr": "annonce",
+   "de": "kündigt an",
+   "nl": "kondigt aan",
+   "uk": "оголошує"
+  },
+  {
+   "en": "anodized",
+   "fr": "anodisé",
+   "de": "eloxiert",
+   "nl": "geanodiseerd",
+   "uk": "анодований"
+  },
+  {
+   "en": "answer",
+   "fr": "réponse",
+   "de": "Antwort",
+   "nl": "antwoord",
+   "uk": "відповідь"
+  },
+  {
+   "en": "any",
+   "fr": "tout",
+   "de": "jede",
+   "nl": "elk",
+   "uk": "будь-який"
+  },
+  {
+   "en": "app",
+   "fr": "appli",
+   "de": "App",
+   "nl": "app",
+   "uk": "застосунок"
+  },
+  {
+   "en": "applies",
+   "fr": "applique",
+   "de": "wendet an",
+   "nl": "past toe",
+   "uk": "застосовує"
+  },
+  {
+   "en": "apps",
+   "fr": "applis",
+   "de": "Apps",
+   "nl": "apps",
+   "uk": "застосунки"
+  },
+  {
+   "en": "are",
+   "fr": "sont",
+   "de": "sind",
+   "nl": "zijn",
+   "uk": "є"
+  },
+  {
    "en": "arena",
    "fr": "arène",
    "de": "Arena",
    "nl": "arena",
    "uk": "арена"
+  },
+  {
+   "en": "armed",
+   "fr": "armé",
+   "de": "scharf",
+   "nl": "gewapend",
+   "uk": "готовий"
+  },
+  {
+   "en": "asks",
+   "fr": "demande",
+   "de": "fragt",
+   "nl": "vraagt",
+   "uk": "питає"
+  },
+  {
+   "en": "assign",
+   "fr": "affecter",
+   "de": "zuweisen",
+   "nl": "toewijzen",
+   "uk": "призначити"
   },
   {
    "en": "assignment",
@@ -120,6 +337,20 @@
    "de": "Ansprechzeit",
    "nl": "attack",
    "uk": "атака"
+  },
+  {
+   "en": "attenuator",
+   "fr": "atténuateur",
+   "de": "Abschwächer",
+   "nl": "verzwakker",
+   "uk": "атенюатор"
+  },
+  {
+   "en": "audible",
+   "fr": "audible",
+   "de": "hörbar",
+   "nl": "hoorbaar",
+   "uk": "чутно"
   },
   {
    "en": "audio",
@@ -150,11 +381,32 @@
    "uk": "дод"
   },
   {
+   "en": "away",
+   "fr": "loin",
+   "de": "weg",
+   "nl": "weg",
+   "uk": "геть"
+  },
+  {
+   "en": "axes",
+   "fr": "axes",
+   "de": "Achsen",
+   "nl": "assen",
+   "uk": "осі"
+  },
+  {
    "en": "back",
    "fr": "retour",
    "de": "zurück",
    "nl": "terug",
    "uk": "назад"
+  },
+  {
+   "en": "background",
+   "fr": "arrière-plan",
+   "de": "Hintergrund",
+   "nl": "achtergrond",
+   "uk": "тло"
   },
   {
    "en": "bad",
@@ -164,11 +416,67 @@
    "uk": "погано"
   },
   {
+   "en": "badge",
+   "fr": "badge",
+   "de": "Plakette",
+   "nl": "badge",
+   "uk": "емблема"
+  },
+  {
+   "en": "bakelite",
+   "fr": "bakélite",
+   "de": "Bakelit",
+   "nl": "bakeliet",
+   "uk": "бакеліт"
+  },
+  {
+   "en": "balance",
+   "fr": "balance",
+   "de": "Balance",
+   "nl": "balans",
+   "uk": "баланс"
+  },
+  {
+   "en": "ball",
+   "fr": "boule",
+   "de": "Kugel",
+   "nl": "bal",
+   "uk": "куля"
+  },
+  {
    "en": "ballistics",
    "fr": "balistique",
    "de": "Ballistik",
    "nl": "ballistiek",
    "uk": "балістика"
+  },
+  {
+   "en": "band",
+   "fr": "bande",
+   "de": "Band",
+   "nl": "band",
+   "uk": "смуга"
+  },
+  {
+   "en": "bands",
+   "fr": "bandes",
+   "de": "Bänder",
+   "nl": "banden",
+   "uk": "смуги"
+  },
+  {
+   "en": "banner",
+   "fr": "bannière",
+   "de": "Banner",
+   "nl": "banner",
+   "uk": "банер"
+  },
+  {
+   "en": "bar",
+   "fr": "barre",
+   "de": "Balken",
+   "nl": "balk",
+   "uk": "смуга"
   },
   {
    "en": "bargraph",
@@ -178,11 +486,95 @@
    "uk": "шкальний індикатор"
   },
   {
+   "en": "bass",
+   "fr": "basse",
+   "de": "Bass",
+   "nl": "bas",
+   "uk": "бас"
+  },
+  {
+   "en": "batch",
+   "fr": "lot",
+   "de": "Stapel",
+   "nl": "batch",
+   "uk": "пакет"
+  },
+  {
+   "en": "beep",
+   "fr": "bip",
+   "de": "Piep",
+   "nl": "piep",
+   "uk": "гудок"
+  },
+  {
+   "en": "beeping",
+   "fr": "bipe",
+   "de": "piept",
+   "nl": "piept",
+   "uk": "гуде"
+  },
+  {
+   "en": "beeps",
+   "fr": "bips",
+   "de": "Pieptöne",
+   "nl": "piepjes",
+   "uk": "гудки"
+  },
+  {
    "en": "before",
    "fr": "avant",
    "de": "vor",
    "nl": "voor",
    "uk": "перед"
+  },
+  {
+   "en": "below",
+   "fr": "en dessous",
+   "de": "unter",
+   "nl": "onder",
+   "uk": "нижче"
+  },
+  {
+   "en": "between",
+   "fr": "entre",
+   "de": "zwischen",
+   "nl": "tussen",
+   "uk": "між"
+  },
+  {
+   "en": "big",
+   "fr": "grand",
+   "de": "groß",
+   "nl": "groot",
+   "uk": "великий"
+  },
+  {
+   "en": "bigger",
+   "fr": "plus grand",
+   "de": "größer",
+   "nl": "groter",
+   "uk": "більший"
+  },
+  {
+   "en": "binary",
+   "fr": "binaire",
+   "de": "Binärdatei",
+   "nl": "binair",
+   "uk": "двійковий файл"
+  },
+  {
+   "en": "bit",
+   "fr": "bit",
+   "de": "Bit",
+   "nl": "bit",
+   "uk": "біт"
+  },
+  {
+   "en": "bits",
+   "fr": "bits",
+   "de": "Bits",
+   "nl": "bits",
+   "uk": "біти"
   },
   {
    "en": "black",
@@ -192,11 +584,46 @@
    "uk": "чорний"
   },
   {
+   "en": "blank",
+   "fr": "vide",
+   "de": "leer",
+   "nl": "leeg",
+   "uk": "порожній"
+  },
+  {
+   "en": "block",
+   "fr": "bloc",
+   "de": "Block",
+   "nl": "blok",
+   "uk": "блок"
+  },
+  {
+   "en": "blocked",
+   "fr": "bloqué",
+   "de": "blockiert",
+   "nl": "geblokkeerd",
+   "uk": "заблоковано"
+  },
+  {
    "en": "blue",
    "fr": "bleu",
    "de": "blau",
    "nl": "blauw",
    "uk": "синій"
+  },
+  {
+   "en": "blueprint",
+   "fr": "plan",
+   "de": "Bauplan",
+   "nl": "blauwdruk",
+   "uk": "креслення"
+  },
+  {
+   "en": "both",
+   "fr": "les deux",
+   "de": "beide",
+   "nl": "beide",
+   "uk": "обидва"
   },
   {
    "en": "bottom",
@@ -206,6 +633,13 @@
    "uk": "низ"
   },
   {
+   "en": "bowl",
+   "fr": "bol",
+   "de": "Schale",
+   "nl": "kom",
+   "uk": "чаша"
+  },
+  {
    "en": "bridge",
    "fr": "pont",
    "de": "Brücke",
@@ -213,11 +647,39 @@
    "uk": "міст"
   },
   {
+   "en": "bridging",
+   "fr": "pontage",
+   "de": "Brückung",
+   "nl": "overbrugging",
+   "uk": "мостове"
+  },
+  {
+   "en": "brightness",
+   "fr": "luminosité",
+   "de": "Helligkeit",
+   "nl": "helderheid",
+   "uk": "яскравість"
+  },
+  {
+   "en": "brings",
+   "fr": "ramène",
+   "de": "bringt",
+   "nl": "brengt",
+   "uk": "повертає"
+  },
+  {
    "en": "broadcast",
    "fr": "radiodiffusion",
    "de": "Rundfunk",
    "nl": "omroep",
    "uk": "мовлення"
+  },
+  {
+   "en": "broken",
+   "fr": "cassé",
+   "de": "defekt",
+   "nl": "kapot",
+   "uk": "зламано"
   },
   {
    "en": "browser",
@@ -234,6 +696,13 @@
    "uk": "буфер"
   },
   {
+   "en": "bursts",
+   "fr": "salves",
+   "de": "Stöße",
+   "nl": "uitbarstingen",
+   "uk": "сплески"
+  },
+  {
    "en": "bus",
    "fr": "bus",
    "de": "Bus",
@@ -246,6 +715,20 @@
    "de": "Busse",
    "nl": "bussen",
    "uk": "шини"
+  },
+  {
+   "en": "busy",
+   "fr": "occupé",
+   "de": "belegt",
+   "nl": "bezet",
+   "uk": "зайнято"
+  },
+  {
+   "en": "but",
+   "fr": "mais",
+   "de": "aber",
+   "nl": "maar",
+   "uk": "але"
   },
   {
    "en": "button",
@@ -262,11 +745,32 @@
    "uk": "від"
   },
   {
+   "en": "bytes",
+   "fr": "octets",
+   "de": "Bytes",
+   "nl": "bytes",
+   "uk": "байти"
+  },
+  {
+   "en": "calibrated",
+   "fr": "étalonné",
+   "de": "kalibriert",
+   "nl": "gekalibreerd",
+   "uk": "відкалібровано"
+  },
+  {
    "en": "calibration",
    "fr": "étalonnage",
    "de": "Kalibrierung",
    "nl": "kalibratie",
    "uk": "калібрування"
+  },
+  {
+   "en": "call",
+   "fr": "appel",
+   "de": "Aufruf",
+   "nl": "oproep",
+   "uk": "виклик"
   },
   {
    "en": "camera",
@@ -276,11 +780,53 @@
    "uk": "камера"
   },
   {
+   "en": "can",
+   "fr": "peut",
+   "de": "kann",
+   "nl": "kan",
+   "uk": "може"
+  },
+  {
+   "en": "capabilities",
+   "fr": "capacités",
+   "de": "Fähigkeiten",
+   "nl": "mogelijkheden",
+   "uk": "можливості"
+  },
+  {
    "en": "capture",
    "fr": "capture",
    "de": "Aufnahme",
    "nl": "opname",
    "uk": "захоплення"
+  },
+  {
+   "en": "capturing",
+   "fr": "capture",
+   "de": "nimmt auf",
+   "nl": "legt vast",
+   "uk": "захоплює"
+  },
+  {
+   "en": "card",
+   "fr": "carte",
+   "de": "Karte",
+   "nl": "kaart",
+   "uk": "карта"
+  },
+  {
+   "en": "carries",
+   "fr": "porte",
+   "de": "trägt",
+   "nl": "draagt",
+   "uk": "несе"
+  },
+  {
+   "en": "carry",
+   "fr": "porter",
+   "de": "tragen",
+   "nl": "dragen",
+   "uk": "нести"
   },
   {
    "en": "cart",
@@ -290,6 +836,13 @@
    "uk": "картридж"
   },
   {
+   "en": "cartouche",
+   "fr": "cartouche",
+   "de": "Kartusche",
+   "nl": "cartouche",
+   "uk": "картуш"
+  },
+  {
    "en": "carts",
    "fr": "cartouches",
    "de": "Kassetten",
@@ -297,11 +850,46 @@
    "uk": "картриджі"
   },
   {
+   "en": "casing",
+   "fr": "boîtier",
+   "de": "Gehäuse",
+   "nl": "behuizing",
+   "uk": "корпус"
+  },
+  {
+   "en": "ceiling",
+   "fr": "plafond",
+   "de": "Obergrenze",
+   "nl": "plafond",
+   "uk": "стеля"
+  },
+  {
+   "en": "centre",
+   "fr": "centre",
+   "de": "Mitte",
+   "nl": "midden",
+   "uk": "центр"
+  },
+  {
+   "en": "centroid",
+   "fr": "centroïde",
+   "de": "Schwerpunkt",
+   "nl": "zwaartepunt",
+   "uk": "центроїд"
+  },
+  {
    "en": "change",
    "fr": "changer",
    "de": "ändern",
    "nl": "wijzigen",
    "uk": "змінити"
+  },
+  {
+   "en": "changeover",
+   "fr": "basculement",
+   "de": "Umschaltung",
+   "nl": "omschakeling",
+   "uk": "перемикання"
   },
   {
    "en": "channel",
@@ -318,11 +906,74 @@
    "uk": "канали"
   },
   {
+   "en": "chart",
+   "fr": "graphique",
+   "de": "Diagramm",
+   "nl": "grafiek",
+   "uk": "діаграма"
+  },
+  {
+   "en": "chassis",
+   "fr": "châssis",
+   "de": "Chassis",
+   "nl": "chassis",
+   "uk": "шасі"
+  },
+  {
    "en": "choose",
    "fr": "choisir",
    "de": "wählen",
    "nl": "kiezen",
    "uk": "вибрати"
+  },
+  {
+   "en": "chord",
+   "fr": "accord",
+   "de": "Akkord",
+   "nl": "akkoord",
+   "uk": "акорд"
+  },
+  {
+   "en": "chords",
+   "fr": "accords",
+   "de": "Akkorde",
+   "nl": "akkoorden",
+   "uk": "акорди"
+  },
+  {
+   "en": "chrome",
+   "fr": "chrome",
+   "de": "Chrom",
+   "nl": "chroom",
+   "uk": "хром"
+  },
+  {
+   "en": "circle",
+   "fr": "cercle",
+   "de": "Kreis",
+   "nl": "cirkel",
+   "uk": "коло"
+  },
+  {
+   "en": "class",
+   "fr": "classe",
+   "de": "Klasse",
+   "nl": "klasse",
+   "uk": "клас"
+  },
+  {
+   "en": "classic",
+   "fr": "classique",
+   "de": "klassisch",
+   "nl": "klassiek",
+   "uk": "класичний"
+  },
+  {
+   "en": "clean",
+   "fr": "propre",
+   "de": "sauber",
+   "nl": "schoon",
+   "uk": "чистий"
   },
   {
    "en": "clear",
@@ -339,6 +990,13 @@
    "uk": "клацнути"
   },
   {
+   "en": "client",
+   "fr": "client",
+   "de": "Client",
+   "nl": "client",
+   "uk": "клієнт"
+  },
+  {
    "en": "clock",
    "fr": "horloge",
    "de": "Uhr",
@@ -351,6 +1009,13 @@
    "de": "Uhren",
    "nl": "klokken",
    "uk": "годинники"
+  },
+  {
+   "en": "clockwise",
+   "fr": "sens horaire",
+   "de": "im Uhrzeigersinn",
+   "nl": "met de klok mee",
+   "uk": "за годинниковою"
   },
   {
    "en": "close",
@@ -367,11 +1032,81 @@
    "uk": "закрито"
   },
   {
+   "en": "closer",
+   "fr": "plus près",
+   "de": "näher",
+   "nl": "dichterbij",
+   "uk": "ближче"
+  },
+  {
+   "en": "closes",
+   "fr": "ferme",
+   "de": "schließt",
+   "nl": "sluit",
+   "uk": "закриває"
+  },
+  {
+   "en": "cloud",
+   "fr": "nuage",
+   "de": "Wolke",
+   "nl": "wolk",
+   "uk": "хмара"
+  },
+  {
+   "en": "colour",
+   "fr": "couleur",
+   "de": "Farbe",
+   "nl": "kleur",
+   "uk": "колір"
+  },
+  {
+   "en": "coloured",
+   "fr": "coloré",
+   "de": "farbig",
+   "nl": "gekleurd",
+   "uk": "кольоровий"
+  },
+  {
+   "en": "column",
+   "fr": "colonne",
+   "de": "Spalte",
+   "nl": "kolom",
+   "uk": "стовпець"
+  },
+  {
+   "en": "comes",
+   "fr": "vient",
+   "de": "kommt",
+   "nl": "komt",
+   "uk": "надходить"
+  },
+  {
    "en": "command",
    "fr": "commande",
    "de": "Befehl",
    "nl": "opdracht",
    "uk": "команда"
+  },
+  {
+   "en": "comp",
+   "fr": "comp",
+   "de": "Komp",
+   "nl": "comp",
+   "uk": "комп"
+  },
+  {
+   "en": "compressed",
+   "fr": "compressé",
+   "de": "komprimiert",
+   "nl": "gecomprimeerd",
+   "uk": "стиснуто"
+  },
+  {
+   "en": "compressing",
+   "fr": "compresse",
+   "de": "komprimiert",
+   "nl": "comprimeert",
+   "uk": "стискає"
   },
   {
    "en": "compression",
@@ -423,6 +1158,20 @@
    "uk": "пульт"
   },
   {
+   "en": "consumer",
+   "fr": "grand public",
+   "de": "Consumer",
+   "nl": "consument",
+   "uk": "побутовий"
+  },
+  {
+   "en": "contested",
+   "fr": "contesté",
+   "de": "umstritten",
+   "nl": "betwist",
+   "uk": "оскаржено"
+  },
+  {
    "en": "continuous",
    "fr": "continu",
    "de": "kontinuierlich",
@@ -430,11 +1179,88 @@
    "uk": "безперервний"
   },
   {
+   "en": "controller",
+   "fr": "contrôleur",
+   "de": "Controller",
+   "nl": "controller",
+   "uk": "контролер"
+  },
+  {
    "en": "copy",
    "fr": "copier",
    "de": "kopieren",
    "nl": "kopiëren",
    "uk": "копіювати"
+  },
+  {
+   "en": "corner",
+   "fr": "coin",
+   "de": "Ecke",
+   "nl": "hoek",
+   "uk": "кут"
+  },
+  {
+   "en": "corporation",
+   "fr": "société",
+   "de": "Gesellschaft",
+   "nl": "maatschappij",
+   "uk": "корпорація"
+  },
+  {
+   "en": "correction",
+   "fr": "correction",
+   "de": "Korrektur",
+   "nl": "correctie",
+   "uk": "корекція"
+  },
+  {
+   "en": "correlation",
+   "fr": "corrélation",
+   "de": "Korrelation",
+   "nl": "correlatie",
+   "uk": "кореляція"
+  },
+  {
+   "en": "count",
+   "fr": "compte",
+   "de": "Zählung",
+   "nl": "telling",
+   "uk": "лічба"
+  },
+  {
+   "en": "cream",
+   "fr": "crème",
+   "de": "Creme",
+   "nl": "crème",
+   "uk": "кремовий"
+  },
+  {
+   "en": "crosshair",
+   "fr": "réticule",
+   "de": "Fadenkreuz",
+   "nl": "dradenkruis",
+   "uk": "перехрестя"
+  },
+  {
+   "en": "crossing",
+   "fr": "passage",
+   "de": "Durchgang",
+   "nl": "doorgang",
+   "uk": "перетин"
+  },
+  {
+   "en": "crossings",
+   "fr": "passages",
+   "de": "Durchgänge",
+   "nl": "doorgangen",
+   "uk": "перетини"
+  },
+  {
+   "en": "crosspoint",
+   "fr": "point de croisement",
+   "de": "Koppelpunkt",
+   "nl": "kruispunt",
+   "uk": "точка комутації"
   },
   {
    "en": "crosspoints",
@@ -451,6 +1277,34 @@
    "uk": "прослуховування"
   },
   {
+   "en": "current",
+   "fr": "actuel",
+   "de": "aktuell",
+   "nl": "huidig",
+   "uk": "поточний"
+  },
+  {
+   "en": "cursor",
+   "fr": "curseur",
+   "de": "Cursor",
+   "nl": "cursor",
+   "uk": "курсор"
+  },
+  {
+   "en": "cut",
+   "fr": "coupure",
+   "de": "Schnitt",
+   "nl": "knip",
+   "uk": "зріз"
+  },
+  {
+   "en": "cyan",
+   "fr": "cyan",
+   "de": "Cyan",
+   "nl": "cyaan",
+   "uk": "блакитний"
+  },
+  {
    "en": "cycle",
    "fr": "cycle",
    "de": "Zyklus",
@@ -458,11 +1312,32 @@
    "uk": "цикл"
   },
   {
+   "en": "cymbals",
+   "fr": "cymbales",
+   "de": "Becken",
+   "nl": "bekkens",
+   "uk": "тарілки"
+  },
+  {
+   "en": "damaged",
+   "fr": "endommagé",
+   "de": "beschädigt",
+   "nl": "beschadigd",
+   "uk": "пошкоджено"
+  },
+  {
    "en": "dark",
    "fr": "sombre",
    "de": "dunkel",
    "nl": "donker",
    "uk": "темний"
+  },
+  {
+   "en": "dashed",
+   "fr": "pointillé",
+   "de": "gestrichelt",
+   "nl": "gestippeld",
+   "uk": "пунктир"
   },
   {
    "en": "data",
@@ -477,6 +1352,62 @@
    "de": "Datum",
    "nl": "datum",
    "uk": "дата"
+  },
+  {
+   "en": "day",
+   "fr": "jour",
+   "de": "Tag",
+   "nl": "dag",
+   "uk": "день"
+  },
+  {
+   "en": "daylight",
+   "fr": "heure d'été",
+   "de": "Sommerzeit",
+   "nl": "zomertijd",
+   "uk": "літній час"
+  },
+  {
+   "en": "decoder",
+   "fr": "décodeur",
+   "de": "Decoder",
+   "nl": "decoder",
+   "uk": "декодер"
+  },
+  {
+   "en": "dedicated",
+   "fr": "dédié",
+   "de": "eigen",
+   "nl": "toegewijd",
+   "uk": "виділений"
+  },
+  {
+   "en": "default",
+   "fr": "par défaut",
+   "de": "Standard",
+   "nl": "standaard",
+   "uk": "типовий"
+  },
+  {
+   "en": "definition",
+   "fr": "définition",
+   "de": "Definition",
+   "nl": "definitie",
+   "uk": "визначення"
+  },
+  {
+   "en": "degree",
+   "fr": "degré",
+   "de": "Grad",
+   "nl": "graad",
+   "uk": "градус"
+  },
+  {
+   "en": "degrees",
+   "fr": "degrés",
+   "de": "Grad",
+   "nl": "graden",
+   "uk": "градуси"
   },
   {
    "en": "delay",
@@ -500,11 +1431,39 @@
    "uk": "глибина"
   },
   {
+   "en": "design",
+   "fr": "conception",
+   "de": "Design",
+   "nl": "ontwerp",
+   "uk": "дизайн"
+  },
+  {
+   "en": "desk",
+   "fr": "pupitre",
+   "de": "Pult",
+   "nl": "tafel",
+   "uk": "пульт"
+  },
+  {
    "en": "destination",
    "fr": "destination",
    "de": "Ziel",
    "nl": "bestemming",
    "uk": "призначення"
+  },
+  {
+   "en": "destinations",
+   "fr": "destinations",
+   "de": "Ziele",
+   "nl": "bestemmingen",
+   "uk": "призначення"
+  },
+  {
+   "en": "details",
+   "fr": "détails",
+   "de": "Details",
+   "nl": "details",
+   "uk": "подробиці"
   },
   {
    "en": "device",
@@ -521,11 +1480,53 @@
    "uk": "пристрої"
   },
   {
+   "en": "diagnostics",
+   "fr": "diagnostic",
+   "de": "Diagnose",
+   "nl": "diagnose",
+   "uk": "діагностика"
+  },
+  {
+   "en": "diagonal",
+   "fr": "diagonale",
+   "de": "Diagonale",
+   "nl": "diagonaal",
+   "uk": "діагональ"
+  },
+  {
+   "en": "dial",
+   "fr": "cadran",
+   "de": "Skala",
+   "nl": "wijzerplaat",
+   "uk": "шкала"
+  },
+  {
+   "en": "diff",
+   "fr": "diff",
+   "de": "Diff",
+   "nl": "diff",
+   "uk": "різн"
+  },
+  {
    "en": "digital",
    "fr": "numérique",
    "de": "digital",
    "nl": "digitaal",
    "uk": "цифровий"
+  },
+  {
+   "en": "directory",
+   "fr": "répertoire",
+   "de": "Verzeichnis",
+   "nl": "map",
+   "uk": "каталог"
+  },
+  {
+   "en": "disc",
+   "fr": "disque",
+   "de": "Scheibe",
+   "nl": "schijf",
+   "uk": "диск"
   },
   {
    "en": "disconnect",
@@ -542,11 +1543,25 @@
    "uk": "виявлення"
   },
   {
+   "en": "dismiss",
+   "fr": "ignorer",
+   "de": "schließen",
+   "nl": "sluiten",
+   "uk": "закрити"
+  },
+  {
    "en": "display",
    "fr": "affichage",
    "de": "Anzeige",
    "nl": "weergave",
    "uk": "дисплей"
+  },
+  {
+   "en": "distance",
+   "fr": "distance",
+   "de": "Abstand",
+   "nl": "afstand",
+   "uk": "відстань"
   },
   {
    "en": "distortion",
@@ -563,11 +1578,60 @@
    "uk": "розподіл"
   },
   {
+   "en": "dock",
+   "fr": "ancrer",
+   "de": "andocken",
+   "nl": "koppelen",
+   "uk": "док"
+  },
+  {
+   "en": "does",
+   "fr": "fait",
+   "de": "macht",
+   "nl": "doet",
+   "uk": "робить"
+  },
+  {
    "en": "domain",
    "fr": "domaine",
    "de": "Domäne",
    "nl": "domein",
    "uk": "домен"
+  },
+  {
+   "en": "domains",
+   "fr": "domaines",
+   "de": "Domänen",
+   "nl": "domeinen",
+   "uk": "домени"
+  },
+  {
+   "en": "dots",
+   "fr": "points",
+   "de": "Punkte",
+   "nl": "stippen",
+   "uk": "точки"
+  },
+  {
+   "en": "double",
+   "fr": "double",
+   "de": "doppelt",
+   "nl": "dubbel",
+   "uk": "подвійний"
+  },
+  {
+   "en": "doubled",
+   "fr": "doublé",
+   "de": "verdoppelt",
+   "nl": "verdubbeld",
+   "uk": "подвоєно"
+  },
+  {
+   "en": "doubles",
+   "fr": "doublons",
+   "de": "Doppel",
+   "nl": "dubbels",
+   "uk": "дублікати"
   },
   {
    "en": "down",
@@ -598,6 +1662,48 @@
    "uk": "перевантаження"
   },
   {
+   "en": "drop",
+   "fr": "perte",
+   "de": "Ausfall",
+   "nl": "uitval",
+   "uk": "втрата"
+  },
+  {
+   "en": "drops",
+   "fr": "pertes",
+   "de": "Aussetzer",
+   "nl": "uitval",
+   "uk": "пропуски"
+  },
+  {
+   "en": "drum",
+   "fr": "batterie",
+   "de": "Schlagzeug",
+   "nl": "drum",
+   "uk": "барабан"
+  },
+  {
+   "en": "drums",
+   "fr": "batterie",
+   "de": "Schlagzeug",
+   "nl": "drums",
+   "uk": "барабани"
+  },
+  {
+   "en": "dual",
+   "fr": "double",
+   "de": "doppelt",
+   "nl": "dubbel",
+   "uk": "подвійний"
+  },
+  {
+   "en": "dynamics",
+   "fr": "dynamique",
+   "de": "Dynamik",
+   "nl": "dynamiek",
+   "uk": "динаміка"
+  },
+  {
    "en": "each",
    "fr": "chaque",
    "de": "jede",
@@ -605,11 +1711,39 @@
    "uk": "кожен"
   },
   {
+   "en": "ears",
+   "fr": "oreilles",
+   "de": "Ohren",
+   "nl": "oren",
+   "uk": "вуха"
+  },
+  {
+   "en": "effects",
+   "fr": "effets",
+   "de": "Effekte",
+   "nl": "effecten",
+   "uk": "ефекти"
+  },
+  {
    "en": "eight",
    "fr": "huit",
    "de": "acht",
    "nl": "acht",
    "uk": "вісім"
+  },
+  {
+   "en": "elected",
+   "fr": "élu",
+   "de": "gewählt",
+   "nl": "gekozen",
+   "uk": "обрано"
+  },
+  {
+   "en": "empty",
+   "fr": "vide",
+   "de": "leer",
+   "nl": "leeg",
+   "uk": "порожній"
   },
   {
    "en": "enable",
@@ -624,6 +1758,27 @@
    "de": "aktiv",
    "nl": "ingeschakeld",
    "uk": "увімкнено"
+  },
+  {
+   "en": "end",
+   "fr": "fin",
+   "de": "Ende",
+   "nl": "einde",
+   "uk": "кінець"
+  },
+  {
+   "en": "enter",
+   "fr": "entrée",
+   "de": "Eingabe",
+   "nl": "enter",
+   "uk": "ввід"
+  },
+  {
+   "en": "equalized",
+   "fr": "égalisé",
+   "de": "entzerrt",
+   "nl": "geëgaliseerd",
+   "uk": "вирівняно"
   },
   {
    "en": "equalizer",
@@ -647,6 +1802,27 @@
    "uk": "помилка"
   },
   {
+   "en": "even",
+   "fr": "même",
+   "de": "sogar",
+   "nl": "zelfs",
+   "uk": "навіть"
+  },
+  {
+   "en": "events",
+   "fr": "événements",
+   "de": "Ereignisse",
+   "nl": "gebeurtenissen",
+   "uk": "події"
+  },
+  {
+   "en": "ever",
+   "fr": "jamais",
+   "de": "je",
+   "nl": "ooit",
+   "uk": "колись"
+  },
+  {
    "en": "every",
    "fr": "chaque",
    "de": "jede",
@@ -654,11 +1830,88 @@
    "uk": "кожен"
   },
   {
+   "en": "everything",
+   "fr": "tout",
+   "de": "alles",
+   "nl": "alles",
+   "uk": "все"
+  },
+  {
+   "en": "exited",
+   "fr": "terminé",
+   "de": "beendet",
+   "nl": "beëindigd",
+   "uk": "завершено"
+  },
+  {
    "en": "export",
    "fr": "exporter",
    "de": "exportieren",
    "nl": "exporteren",
    "uk": "експорт"
+  },
+  {
+   "en": "external",
+   "fr": "externe",
+   "de": "extern",
+   "nl": "extern",
+   "uk": "зовнішній"
+  },
+  {
+   "en": "extras",
+   "fr": "extras",
+   "de": "Extras",
+   "nl": "extra's",
+   "uk": "додатки"
+  },
+  {
+   "en": "eye",
+   "fr": "œil",
+   "de": "Auge",
+   "nl": "oog",
+   "uk": "око"
+  },
+  {
+   "en": "face",
+   "fr": "face",
+   "de": "Front",
+   "nl": "front",
+   "uk": "лицьова панель"
+  },
+  {
+   "en": "faced",
+   "fr": "à face",
+   "de": "beschichtet",
+   "nl": "bekleed",
+   "uk": "з лицем"
+  },
+  {
+   "en": "faceplates",
+   "fr": "façades",
+   "de": "Frontplatten",
+   "nl": "frontplaten",
+   "uk": "лицьові панелі"
+  },
+  {
+   "en": "faces",
+   "fr": "faces",
+   "de": "Fronten",
+   "nl": "fronten",
+   "uk": "панелі"
+  },
+  {
+   "en": "faceted",
+   "fr": "à facettes",
+   "de": "facettiert",
+   "nl": "gefacetteerd",
+   "uk": "гранований"
+  },
+  {
+   "en": "fade",
+   "fr": "fondu",
+   "de": "Blende",
+   "nl": "fade",
+   "uk": "згасання"
   },
   {
    "en": "fader",
@@ -675,6 +1928,20 @@
    "uk": "фейдери"
   },
   {
+   "en": "fades",
+   "fr": "fondus",
+   "de": "Blenden",
+   "nl": "fades",
+   "uk": "згасання"
+  },
+  {
+   "en": "fading",
+   "fr": "en fondu",
+   "de": "blendet",
+   "nl": "vervagend",
+   "uk": "згасає"
+  },
+  {
    "en": "failure",
    "fr": "panne",
    "de": "Ausfall",
@@ -682,11 +1949,88 @@
    "uk": "збій"
   },
   {
+   "en": "false",
+   "fr": "faux",
+   "de": "falsch",
+   "nl": "onwaar",
+   "uk": "ні"
+  },
+  {
+   "en": "far",
+   "fr": "loin",
+   "de": "weit",
+   "nl": "ver",
+   "uk": "далеко"
+  },
+  {
    "en": "fast",
    "fr": "rapide",
    "de": "schnell",
    "nl": "snel",
    "uk": "швидко"
+  },
+  {
+   "en": "faster",
+   "fr": "plus rapide",
+   "de": "schneller",
+   "nl": "sneller",
+   "uk": "швидше"
+  },
+  {
+   "en": "feature",
+   "fr": "fonction",
+   "de": "Funktion",
+   "nl": "functie",
+   "uk": "функція"
+  },
+  {
+   "en": "feed",
+   "fr": "alimentation",
+   "de": "Zuspielung",
+   "nl": "feed",
+   "uk": "подача"
+  },
+  {
+   "en": "feeds",
+   "fr": "alimente",
+   "de": "speist",
+   "nl": "voedt",
+   "uk": "живить"
+  },
+  {
+   "en": "feet",
+   "fr": "pieds",
+   "de": "Fuß",
+   "nl": "voet",
+   "uk": "фути"
+  },
+  {
+   "en": "fewer",
+   "fr": "moins",
+   "de": "weniger",
+   "nl": "minder",
+   "uk": "менше"
+  },
+  {
+   "en": "field",
+   "fr": "champ",
+   "de": "Feld",
+   "nl": "veld",
+   "uk": "поле"
+  },
+  {
+   "en": "fifths",
+   "fr": "quintes",
+   "de": "Quinten",
+   "nl": "kwinten",
+   "uk": "квінти"
+  },
+  {
+   "en": "filament",
+   "fr": "filament",
+   "de": "Glühfaden",
+   "nl": "gloeidraad",
+   "uk": "нитка"
   },
   {
    "en": "file",
@@ -703,6 +2047,27 @@
    "uk": "файли"
   },
   {
+   "en": "fill",
+   "fr": "remplir",
+   "de": "füllen",
+   "nl": "vullen",
+   "uk": "заповнити"
+  },
+  {
+   "en": "filled",
+   "fr": "rempli",
+   "de": "gefüllt",
+   "nl": "gevuld",
+   "uk": "заповнено"
+  },
+  {
+   "en": "fills",
+   "fr": "remplit",
+   "de": "füllt",
+   "nl": "vult",
+   "uk": "заповнює"
+  },
+  {
    "en": "film",
    "fr": "film",
    "de": "Film",
@@ -717,6 +2082,13 @@
    "uk": "фільтр"
   },
   {
+   "en": "filtered",
+   "fr": "filtré",
+   "de": "gefiltert",
+   "nl": "gefilterd",
+   "uk": "відфільтровано"
+  },
+  {
    "en": "filters",
    "fr": "filtres",
    "de": "Filter",
@@ -724,11 +2096,67 @@
    "uk": "фільтри"
   },
   {
+   "en": "finer",
+   "fr": "plus fin",
+   "de": "feiner",
+   "nl": "fijner",
+   "uk": "тонше"
+  },
+  {
+   "en": "fire",
+   "fr": "feu",
+   "de": "Feuer",
+   "nl": "vuur",
+   "uk": "вогонь"
+  },
+  {
+   "en": "firewall",
+   "fr": "pare-feu",
+   "de": "Firewall",
+   "nl": "firewall",
+   "uk": "брандмауер"
+  },
+  {
    "en": "first",
    "fr": "premier",
    "de": "erste",
    "nl": "eerste",
    "uk": "перший"
+  },
+  {
+   "en": "five",
+   "fr": "cinq",
+   "de": "fünf",
+   "nl": "vijf",
+   "uk": "п'ять"
+  },
+  {
+   "en": "fix",
+   "fr": "correctif",
+   "de": "Korrektur",
+   "nl": "oplossing",
+   "uk": "виправлення"
+  },
+  {
+   "en": "flatness",
+   "fr": "planéité",
+   "de": "Flachheit",
+   "nl": "vlakheid",
+   "uk": "пласкість"
+  },
+  {
+   "en": "float",
+   "fr": "flottant",
+   "de": "Gleitkomma",
+   "nl": "float",
+   "uk": "дійсне"
+  },
+  {
+   "en": "floating",
+   "fr": "flottant",
+   "de": "schwebend",
+   "nl": "zwevend",
+   "uk": "плаваючий"
   },
   {
    "en": "flow",
@@ -743,6 +2171,48 @@
    "de": "Flüsse",
    "nl": "flows",
    "uk": "потоки"
+  },
+  {
+   "en": "flush",
+   "fr": "affleurant",
+   "de": "bündig",
+   "nl": "vlak",
+   "uk": "врівень"
+  },
+  {
+   "en": "fluting",
+   "fr": "cannelure",
+   "de": "Riffelung",
+   "nl": "groeven",
+   "uk": "рифлення"
+  },
+  {
+   "en": "fold",
+   "fr": "replier",
+   "de": "falten",
+   "nl": "vouwen",
+   "uk": "згорнути"
+  },
+  {
+   "en": "folded",
+   "fr": "replié",
+   "de": "gefaltet",
+   "nl": "gevouwen",
+   "uk": "згорнуто"
+  },
+  {
+   "en": "folder",
+   "fr": "dossier",
+   "de": "Ordner",
+   "nl": "map",
+   "uk": "тека"
+  },
+  {
+   "en": "footage",
+   "fr": "images",
+   "de": "Material",
+   "nl": "beeldmateriaal",
+   "uk": "матеріал"
   },
   {
    "en": "for",
@@ -780,11 +2250,39 @@
    "uk": "чотири"
   },
   {
+   "en": "fps",
+   "fr": "i/s",
+   "de": "B/s",
+   "nl": "b/s",
+   "uk": "к/с"
+  },
+  {
+   "en": "frame",
+   "fr": "image",
+   "de": "Bild",
+   "nl": "frame",
+   "uk": "кадр"
+  },
+  {
+   "en": "frames",
+   "fr": "images",
+   "de": "Bilder",
+   "nl": "frames",
+   "uk": "кадри"
+  },
+  {
    "en": "free",
    "fr": "libre",
    "de": "frei",
    "nl": "vrij",
    "uk": "вільний"
+  },
+  {
+   "en": "freeze",
+   "fr": "figer",
+   "de": "einfrieren",
+   "nl": "bevriezen",
+   "uk": "заморозити"
   },
   {
    "en": "frequency",
@@ -815,6 +2313,27 @@
    "uk": "повний"
   },
   {
+   "en": "fullscreen",
+   "fr": "plein écran",
+   "de": "Vollbild",
+   "nl": "volledig scherm",
+   "uk": "на весь екран"
+  },
+  {
+   "en": "further",
+   "fr": "plus loin",
+   "de": "weiter",
+   "nl": "verder",
+   "uk": "далі"
+  },
+  {
+   "en": "future",
+   "fr": "avenir",
+   "de": "Zukunft",
+   "nl": "toekomst",
+   "uk": "майбутнє"
+  },
+  {
    "en": "gain",
    "fr": "gain",
    "de": "Verstärkung",
@@ -829,11 +2348,25 @@
    "uk": "зниження підсилення"
   },
   {
+   "en": "gap",
+   "fr": "écart",
+   "de": "Lücke",
+   "nl": "gat",
+   "uk": "проміжок"
+  },
+  {
    "en": "gate",
    "fr": "porte",
    "de": "Gate",
    "nl": "gate",
    "uk": "гейт"
+  },
+  {
+   "en": "gated",
+   "fr": "fermé",
+   "de": "gegated",
+   "nl": "gegate",
+   "uk": "з гейтом"
   },
   {
    "en": "gateway",
@@ -857,6 +2390,55 @@
    "uk": "генератори"
   },
   {
+   "en": "generic",
+   "fr": "générique",
+   "de": "generisch",
+   "nl": "generiek",
+   "uk": "загальний"
+  },
+  {
+   "en": "geometry",
+   "fr": "géométrie",
+   "de": "Geometrie",
+   "nl": "geometrie",
+   "uk": "геометрія"
+  },
+  {
+   "en": "get",
+   "fr": "obtenir",
+   "de": "holen",
+   "nl": "halen",
+   "uk": "отримати"
+  },
+  {
+   "en": "glass",
+   "fr": "verre",
+   "de": "Glas",
+   "nl": "glas",
+   "uk": "скло"
+  },
+  {
+   "en": "glow",
+   "fr": "lueur",
+   "de": "Glühen",
+   "nl": "gloed",
+   "uk": "світіння"
+  },
+  {
+   "en": "goes",
+   "fr": "va",
+   "de": "geht",
+   "nl": "gaat",
+   "uk": "йде"
+  },
+  {
+   "en": "gone",
+   "fr": "parti",
+   "de": "weg",
+   "nl": "weg",
+   "uk": "зникло"
+  },
+  {
    "en": "good",
    "fr": "bon",
    "de": "gut",
@@ -864,11 +2446,74 @@
    "uk": "добре"
   },
   {
+   "en": "grandmaster",
+   "fr": "grand maître",
+   "de": "Grandmaster",
+   "nl": "grandmaster",
+   "uk": "гросмейстер"
+  },
+  {
+   "en": "grandmasters",
+   "fr": "grands maîtres",
+   "de": "Grandmaster",
+   "nl": "grandmasters",
+   "uk": "гросмейстери"
+  },
+  {
+   "en": "grant",
+   "fr": "accorder",
+   "de": "gewähren",
+   "nl": "verlenen",
+   "uk": "надати"
+  },
+  {
+   "en": "granting",
+   "fr": "accordant",
+   "de": "gewährend",
+   "nl": "verlenend",
+   "uk": "надання"
+  },
+  {
+   "en": "grants",
+   "fr": "accorde",
+   "de": "gewährt",
+   "nl": "verleent",
+   "uk": "надає"
+  },
+  {
+   "en": "graph",
+   "fr": "graphe",
+   "de": "Graph",
+   "nl": "grafiek",
+   "uk": "графік"
+  },
+  {
    "en": "green",
    "fr": "vert",
    "de": "grün",
    "nl": "groen",
    "uk": "зелений"
+  },
+  {
+   "en": "grey",
+   "fr": "gris",
+   "de": "grau",
+   "nl": "grijs",
+   "uk": "сірий"
+  },
+  {
+   "en": "grid",
+   "fr": "grille",
+   "de": "Raster",
+   "nl": "raster",
+   "uk": "сітка"
+  },
+  {
+   "en": "guess",
+   "fr": "estimation",
+   "de": "Schätzung",
+   "nl": "gok",
+   "uk": "здогад"
   },
   {
    "en": "guide",
@@ -885,11 +2530,81 @@
    "uk": "посібники"
   },
   {
+   "en": "guitar",
+   "fr": "guitare",
+   "de": "Gitarre",
+   "nl": "gitaar",
+   "uk": "гітара"
+  },
+  {
+   "en": "had",
+   "fr": "avait",
+   "de": "hatte",
+   "nl": "had",
+   "uk": "мав"
+  },
+  {
+   "en": "hairline",
+   "fr": "trait fin",
+   "de": "Haarlinie",
+   "nl": "haarlijn",
+   "uk": "тонка лінія"
+  },
+  {
+   "en": "half",
+   "fr": "moitié",
+   "de": "halb",
+   "nl": "half",
+   "uk": "половина"
+  },
+  {
+   "en": "hand",
+   "fr": "main",
+   "de": "Hand",
+   "nl": "hand",
+   "uk": "рука"
+  },
+  {
+   "en": "hard",
+   "fr": "dur",
+   "de": "hart",
+   "nl": "hard",
+   "uk": "жорсткий"
+  },
+  {
    "en": "hardware",
    "fr": "matériel",
    "de": "Hardware",
    "nl": "hardware",
    "uk": "обладнання"
+  },
+  {
+   "en": "has",
+   "fr": "a",
+   "de": "hat",
+   "nl": "heeft",
+   "uk": "має"
+  },
+  {
+   "en": "hat",
+   "fr": "chapeau",
+   "de": "Kappe",
+   "nl": "kap",
+   "uk": "ковпак"
+  },
+  {
+   "en": "head",
+   "fr": "tête",
+   "de": "Kopf",
+   "nl": "kop",
+   "uk": "головка"
+  },
+  {
+   "en": "header",
+   "fr": "en-tête",
+   "de": "Kopfzeile",
+   "nl": "koptekst",
+   "uk": "заголовок"
   },
   {
    "en": "headphone",
@@ -906,11 +2621,25 @@
    "uk": "навушники"
   },
   {
+   "en": "heads",
+   "fr": "têtes",
+   "de": "Köpfe",
+   "nl": "koppen",
+   "uk": "головки"
+  },
+  {
    "en": "headset",
    "fr": "casque",
    "de": "Sprechgarnitur",
    "nl": "headset",
    "uk": "гарнітура"
+  },
+  {
+   "en": "health",
+   "fr": "santé",
+   "de": "Zustand",
+   "nl": "gezondheid",
+   "uk": "стан"
   },
   {
    "en": "hear",
@@ -927,6 +2656,20 @@
    "uk": "чути"
   },
   {
+   "en": "hears",
+   "fr": "entend",
+   "de": "hört",
+   "nl": "hoort",
+   "uk": "чує"
+  },
+  {
+   "en": "held",
+   "fr": "maintenu",
+   "de": "gehalten",
+   "nl": "vastgehouden",
+   "uk": "утримано"
+  },
+  {
    "en": "help",
    "fr": "aide",
    "de": "Hilfe",
@@ -939,6 +2682,13 @@
    "de": "hier",
    "nl": "hier",
    "uk": "тут"
+  },
+  {
+   "en": "hex",
+   "fr": "hexagonal",
+   "de": "sechseckig",
+   "nl": "zeshoekig",
+   "uk": "шестикутний"
   },
   {
    "en": "hide",
@@ -962,6 +2712,13 @@
    "uk": "фільтр високих частот"
   },
   {
+   "en": "hiss",
+   "fr": "souffle",
+   "de": "Rauschen",
+   "nl": "ruis",
+   "uk": "шипіння"
+  },
+  {
    "en": "history",
    "fr": "historique",
    "de": "Verlauf",
@@ -976,6 +2733,27 @@
    "uk": "утримання"
   },
   {
+   "en": "holds",
+   "fr": "maintient",
+   "de": "hält",
+   "nl": "houdt",
+   "uk": "тримає"
+  },
+  {
+   "en": "home",
+   "fr": "accueil",
+   "de": "Start",
+   "nl": "start",
+   "uk": "головна"
+  },
+  {
+   "en": "hourly",
+   "fr": "horaire",
+   "de": "stündlich",
+   "nl": "per uur",
+   "uk": "щогодини"
+  },
+  {
    "en": "hours",
    "fr": "heures",
    "de": "Stunden",
@@ -983,11 +2761,53 @@
    "uk": "години"
   },
   {
+   "en": "house",
+   "fr": "maison",
+   "de": "Haus",
+   "nl": "huis",
+   "uk": "домашній"
+  },
+  {
    "en": "hover",
    "fr": "survol",
    "de": "überfahren",
    "nl": "zweven",
    "uk": "наведення"
+  },
+  {
+   "en": "how",
+   "fr": "comment",
+   "de": "wie",
+   "nl": "hoe",
+   "uk": "як"
+  },
+  {
+   "en": "hybrid",
+   "fr": "hybride",
+   "de": "Hybrid",
+   "nl": "hybride",
+   "uk": "гібрид"
+  },
+  {
+   "en": "ice",
+   "fr": "glace",
+   "de": "Eis",
+   "nl": "ijs",
+   "uk": "лід"
+  },
+  {
+   "en": "ident",
+   "fr": "ident",
+   "de": "Kennung",
+   "nl": "ident",
+   "uk": "ідент"
+  },
+  {
+   "en": "identity",
+   "fr": "identité",
+   "de": "Identität",
+   "nl": "identiteit",
+   "uk": "ідентичність"
   },
   {
    "en": "idle",
@@ -1016,6 +2836,27 @@
    "de": "in",
    "nl": "in",
    "uk": "у"
+  },
+  {
+   "en": "indexed",
+   "fr": "indexé",
+   "de": "indiziert",
+   "nl": "geïndexeerd",
+   "uk": "проіндексовано"
+  },
+  {
+   "en": "industries",
+   "fr": "industries",
+   "de": "Industrien",
+   "nl": "industrieën",
+   "uk": "галузі"
+  },
+  {
+   "en": "ink",
+   "fr": "encre",
+   "de": "Tinte",
+   "nl": "inkt",
+   "uk": "чорнило"
   },
   {
    "en": "input",
@@ -1053,6 +2894,20 @@
    "uk": "встановити"
   },
   {
+   "en": "install app",
+   "fr": "installer l'appli",
+   "de": "App installieren",
+   "nl": "app installeren",
+   "uk": "встановити застосунок"
+  },
+  {
+   "en": "install page as app",
+   "fr": "installer la page comme appli",
+   "de": "Seite als App installieren",
+   "nl": "pagina als app installeren",
+   "uk": "встановити сторінку як застосунок"
+  },
+  {
    "en": "installed",
    "fr": "installé",
    "de": "installiert",
@@ -1060,11 +2915,25 @@
    "uk": "встановлено"
   },
   {
+   "en": "integrated",
+   "fr": "intégré",
+   "de": "integriert",
+   "nl": "geïntegreerd",
+   "uk": "інтегрований"
+  },
+  {
    "en": "intercom",
    "fr": "intercom",
    "de": "Kommandoanlage",
    "nl": "intercom",
    "uk": "інтерком"
+  },
+  {
+   "en": "internal",
+   "fr": "interne",
+   "de": "intern",
+   "nl": "intern",
+   "uk": "внутрішній"
   },
   {
    "en": "interrupt",
@@ -1081,6 +2950,41 @@
    "uk": "порядок переривання"
   },
   {
+   "en": "interrupting",
+   "fr": "interrompt",
+   "de": "unterbricht",
+   "nl": "onderbreekt",
+   "uk": "перериває"
+  },
+  {
+   "en": "interrupts",
+   "fr": "interruptions",
+   "de": "Unterbrechungen",
+   "nl": "onderbrekingen",
+   "uk": "переривання"
+  },
+  {
+   "en": "into",
+   "fr": "dans",
+   "de": "in",
+   "nl": "in",
+   "uk": "у"
+  },
+  {
+   "en": "invalid",
+   "fr": "invalide",
+   "de": "ungültig",
+   "nl": "ongeldig",
+   "uk": "недійсний"
+  },
+  {
+   "en": "invert",
+   "fr": "inverser",
+   "de": "invertieren",
+   "nl": "omkeren",
+   "uk": "інвертувати"
+  },
+  {
    "en": "is",
    "fr": "est",
    "de": "ist",
@@ -1088,11 +2992,60 @@
    "uk": "є"
   },
   {
+   "en": "its",
+   "fr": "son",
+   "de": "sein",
+   "nl": "zijn",
+   "uk": "його"
+  },
+  {
+   "en": "itself",
+   "fr": "lui-même",
+   "de": "selbst",
+   "nl": "zelf",
+   "uk": "сам"
+  },
+  {
+   "en": "jittery",
+   "fr": "instable",
+   "de": "zittrig",
+   "nl": "schokkerig",
+   "uk": "нестабільний"
+  },
+  {
+   "en": "joined",
+   "fr": "joint",
+   "de": "verbunden",
+   "nl": "verbonden",
+   "uk": "з'єднано"
+  },
+  {
    "en": "jump",
    "fr": "saut",
    "de": "Sprung",
    "nl": "sprong",
    "uk": "перехід"
+  },
+  {
+   "en": "just",
+   "fr": "juste",
+   "de": "nur",
+   "nl": "gewoon",
+   "uk": "просто"
+  },
+  {
+   "en": "keeps",
+   "fr": "garde",
+   "de": "behält",
+   "nl": "houdt",
+   "uk": "зберігає"
+  },
+  {
+   "en": "kept",
+   "fr": "gardé",
+   "de": "behalten",
+   "nl": "bewaard",
+   "uk": "збережено"
   },
   {
    "en": "key",
@@ -1109,11 +3062,32 @@
    "uk": "клавіші"
   },
   {
+   "en": "kick",
+   "fr": "grosse caisse",
+   "de": "Bassdrum",
+   "nl": "kick",
+   "uk": "бочка"
+  },
+  {
+   "en": "kind",
+   "fr": "type",
+   "de": "Art",
+   "nl": "soort",
+   "uk": "тип"
+  },
+  {
    "en": "knob",
    "fr": "bouton",
    "de": "Drehknopf",
    "nl": "knop",
    "uk": "ручка"
+  },
+  {
+   "en": "kurtosis",
+   "fr": "kurtosis",
+   "de": "Kurtosis",
+   "nl": "kurtosis",
+   "uk": "ексцес"
   },
   {
    "en": "label",
@@ -1151,11 +3125,60 @@
    "uk": "останній"
   },
   {
+   "en": "late",
+   "fr": "tard",
+   "de": "spät",
+   "nl": "laat",
+   "uk": "пізно"
+  },
+  {
+   "en": "layer",
+   "fr": "couche",
+   "de": "Schicht",
+   "nl": "laag",
+   "uk": "шар"
+  },
+  {
+   "en": "leader",
+   "fr": "maître",
+   "de": "Leader",
+   "nl": "leider",
+   "uk": "ведучий"
+  },
+  {
+   "en": "leaders",
+   "fr": "maîtres",
+   "de": "Leader",
+   "nl": "leiders",
+   "uk": "ведучі"
+  },
+  {
+   "en": "leaves",
+   "fr": "laisse",
+   "de": "lässt",
+   "nl": "laat",
+   "uk": "залишає"
+  },
+  {
    "en": "left",
    "fr": "gauche",
    "de": "links",
    "nl": "links",
    "uk": "лівий"
+  },
+  {
+   "en": "length",
+   "fr": "longueur",
+   "de": "Länge",
+   "nl": "lengte",
+   "uk": "довжина"
+  },
+  {
+   "en": "let",
+   "fr": "laisser",
+   "de": "lassen",
+   "nl": "laten",
+   "uk": "дати"
   },
   {
    "en": "level",
@@ -1179,6 +3202,20 @@
    "uk": "бібліотека"
   },
   {
+   "en": "licensed",
+   "fr": "sous licence",
+   "de": "lizenziert",
+   "nl": "gelicentieerd",
+   "uk": "ліцензований"
+  },
+  {
+   "en": "lies",
+   "fr": "se trouve",
+   "de": "liegt",
+   "nl": "ligt",
+   "uk": "лежить"
+  },
+  {
    "en": "light",
    "fr": "clair",
    "de": "hell",
@@ -1191,6 +3228,20 @@
    "de": "Beleuchtung",
    "nl": "verlichting",
    "uk": "освітлення"
+  },
+  {
+   "en": "like",
+   "fr": "comme",
+   "de": "wie",
+   "nl": "zoals",
+   "uk": "як"
+  },
+  {
+   "en": "likely",
+   "fr": "probable",
+   "de": "wahrscheinlich",
+   "nl": "waarschijnlijk",
+   "uk": "ймовірно"
   },
   {
    "en": "limit",
@@ -1228,6 +3279,13 @@
    "uk": "лінійний вихід"
   },
   {
+   "en": "linear",
+   "fr": "linéaire",
+   "de": "linear",
+   "nl": "lineair",
+   "uk": "лінійний"
+  },
+  {
    "en": "lines",
    "fr": "lignes",
    "de": "Leitungen",
@@ -1249,6 +3307,27 @@
    "uk": "слухати"
   },
   {
+   "en": "listening",
+   "fr": "écoute",
+   "de": "hört",
+   "nl": "luistert",
+   "uk": "слухає"
+  },
+  {
+   "en": "listens",
+   "fr": "écoute",
+   "de": "hört",
+   "nl": "luistert",
+   "uk": "слухає"
+  },
+  {
+   "en": "lit",
+   "fr": "allumé",
+   "de": "leuchtet",
+   "nl": "verlicht",
+   "uk": "світиться"
+  },
+  {
    "en": "live",
    "fr": "en direct",
    "de": "live",
@@ -1261,6 +3340,13 @@
    "de": "laden",
    "nl": "laden",
    "uk": "завантажити"
+  },
+  {
+   "en": "local",
+   "fr": "local",
+   "de": "lokal",
+   "nl": "lokaal",
+   "uk": "локальний"
   },
   {
    "en": "lock",
@@ -1284,11 +3370,25 @@
    "uk": "журнал"
   },
   {
+   "en": "logarithmic",
+   "fr": "logarithmique",
+   "de": "logarithmisch",
+   "nl": "logaritmisch",
+   "uk": "логарифмічний"
+  },
+  {
    "en": "logging",
    "fr": "journal",
    "de": "Protokoll",
    "nl": "logboek",
    "uk": "журнал"
+  },
+  {
+   "en": "logo",
+   "fr": "logo",
+   "de": "Logo",
+   "nl": "logo",
+   "uk": "логотип"
   },
   {
    "en": "long",
@@ -1298,6 +3398,13 @@
    "uk": "довгий"
   },
   {
+   "en": "look",
+   "fr": "aspect",
+   "de": "Aussehen",
+   "nl": "uiterlijk",
+   "uk": "вигляд"
+  },
+  {
    "en": "loop",
    "fr": "boucle",
    "de": "Schleife",
@@ -1305,11 +3412,46 @@
    "uk": "петля"
   },
   {
+   "en": "loopback",
+   "fr": "bouclage",
+   "de": "Rückschleife",
+   "nl": "loopback",
+   "uk": "петля"
+  },
+  {
+   "en": "loss",
+   "fr": "perte",
+   "de": "Verlust",
+   "nl": "verlies",
+   "uk": "втрата"
+  },
+  {
+   "en": "lost",
+   "fr": "perdu",
+   "de": "verloren",
+   "nl": "verloren",
+   "uk": "втрачено"
+  },
+  {
    "en": "loud",
    "fr": "fort",
    "de": "laut",
    "nl": "luid",
    "uk": "гучно"
+  },
+  {
+   "en": "louder",
+   "fr": "plus fort",
+   "de": "lauter",
+   "nl": "luider",
+   "uk": "гучніше"
+  },
+  {
+   "en": "loudest",
+   "fr": "le plus fort",
+   "de": "lautester",
+   "nl": "luidste",
+   "uk": "найгучніший"
   },
   {
    "en": "loudness",
@@ -1347,11 +3489,74 @@
    "uk": "фільтр низьких частот"
   },
   {
+   "en": "machine",
+   "fr": "machine",
+   "de": "Maschine",
+   "nl": "machine",
+   "uk": "машина"
+  },
+  {
+   "en": "made",
+   "fr": "fait",
+   "de": "gemacht",
+   "nl": "gemaakt",
+   "uk": "зроблено"
+  },
+  {
+   "en": "maintain",
+   "fr": "maintenir",
+   "de": "halten",
+   "nl": "handhaven",
+   "uk": "підтримувати"
+  },
+  {
+   "en": "make",
+   "fr": "faire",
+   "de": "machen",
+   "nl": "maken",
+   "uk": "зробити"
+  },
+  {
+   "en": "makes",
+   "fr": "fait",
+   "de": "macht",
+   "nl": "maakt",
+   "uk": "робить"
+  },
+  {
    "en": "manual",
    "fr": "manuel",
    "de": "manuell",
    "nl": "handmatig",
    "uk": "ручний"
+  },
+  {
+   "en": "map",
+   "fr": "carte",
+   "de": "Karte",
+   "nl": "kaart",
+   "uk": "мапа"
+  },
+  {
+   "en": "mark",
+   "fr": "marque",
+   "de": "Marke",
+   "nl": "markering",
+   "uk": "мітка"
+  },
+  {
+   "en": "marker",
+   "fr": "marqueur",
+   "de": "Marker",
+   "nl": "markering",
+   "uk": "маркер"
+  },
+  {
+   "en": "marks",
+   "fr": "marques",
+   "de": "Marken",
+   "nl": "markeringen",
+   "uk": "мітки"
   },
   {
    "en": "master",
@@ -1361,11 +3566,74 @@
    "uk": "майстер"
   },
   {
+   "en": "masters",
+   "fr": "maîtres",
+   "de": "Master",
+   "nl": "masters",
+   "uk": "майстри"
+  },
+  {
+   "en": "matched",
+   "fr": "apparié",
+   "de": "angepasst",
+   "nl": "gematcht",
+   "uk": "узгоджено"
+  },
+  {
    "en": "matrix",
    "fr": "matrice",
    "de": "Matrix",
    "nl": "matrix",
    "uk": "матриця"
+  },
+  {
+   "en": "max",
+   "fr": "max",
+   "de": "Max",
+   "nl": "max",
+   "uk": "макс"
+  },
+  {
+   "en": "may",
+   "fr": "peut",
+   "de": "kann",
+   "nl": "kan",
+   "uk": "може"
+  },
+  {
+   "en": "mean",
+   "fr": "moyenne",
+   "de": "Mittelwert",
+   "nl": "gemiddelde",
+   "uk": "середнє"
+  },
+  {
+   "en": "measured",
+   "fr": "mesuré",
+   "de": "gemessen",
+   "nl": "gemeten",
+   "uk": "виміряно"
+  },
+  {
+   "en": "measures",
+   "fr": "mesures",
+   "de": "Takte",
+   "nl": "maten",
+   "uk": "такти"
+  },
+  {
+   "en": "media",
+   "fr": "média",
+   "de": "Medien",
+   "nl": "media",
+   "uk": "медіа"
+  },
+  {
+   "en": "memories",
+   "fr": "souvenirs",
+   "de": "Erinnerungen",
+   "nl": "herinneringen",
+   "uk": "спогади"
   },
   {
    "en": "memory",
@@ -1375,11 +3643,25 @@
    "uk": "пам'ять"
   },
   {
+   "en": "meridian",
+   "fr": "méridien",
+   "de": "Meridian",
+   "nl": "meridiaan",
+   "uk": "меридіан"
+  },
+  {
    "en": "meter",
    "fr": "indicateur",
    "de": "Messgerät",
    "nl": "meter",
    "uk": "вимірювач"
+  },
+  {
+   "en": "metered",
+   "fr": "mesuré",
+   "de": "gemessen",
+   "nl": "gemeten",
+   "uk": "виміряно"
   },
   {
    "en": "metering",
@@ -1417,11 +3699,39 @@
    "uk": "мікрофон"
   },
   {
+   "en": "mid",
+   "fr": "milieu",
+   "de": "Mitte",
+   "nl": "midden",
+   "uk": "середина"
+  },
+  {
+   "en": "milliseconds",
+   "fr": "millisecondes",
+   "de": "Millisekunden",
+   "nl": "milliseconden",
+   "uk": "мілісекунди"
+  },
+  {
+   "en": "min",
+   "fr": "min",
+   "de": "Min",
+   "nl": "min",
+   "uk": "хв"
+  },
+  {
    "en": "minute",
    "fr": "minute",
    "de": "Minute",
    "nl": "minuut",
    "uk": "хвилина"
+  },
+  {
+   "en": "minutes",
+   "fr": "minutes",
+   "de": "Minuten",
+   "nl": "minuten",
+   "uk": "хвилини"
   },
   {
    "en": "mix",
@@ -1438,11 +3748,39 @@
    "uk": "мікшер"
   },
   {
+   "en": "mixing",
+   "fr": "mixage",
+   "de": "Mischen",
+   "nl": "mixen",
+   "uk": "мікшування"
+  },
+  {
    "en": "mode",
    "fr": "mode",
    "de": "Modus",
    "nl": "modus",
    "uk": "режим"
+  },
+  {
+   "en": "modern",
+   "fr": "moderne",
+   "de": "modern",
+   "nl": "modern",
+   "uk": "сучасний"
+  },
+  {
+   "en": "modular",
+   "fr": "modulaire",
+   "de": "modular",
+   "nl": "modulair",
+   "uk": "модульний"
+  },
+  {
+   "en": "modulation",
+   "fr": "modulation",
+   "de": "Modulation",
+   "nl": "modulatie",
+   "uk": "модуляція"
   },
   {
    "en": "module",
@@ -1457,6 +3795,27 @@
    "de": "Module",
    "nl": "modules",
    "uk": "модулі"
+  },
+  {
+   "en": "moment",
+   "fr": "moment",
+   "de": "Moment",
+   "nl": "moment",
+   "uk": "мить"
+  },
+  {
+   "en": "momentary",
+   "fr": "momentané",
+   "de": "momentan",
+   "nl": "momentaan",
+   "uk": "миттєвий"
+  },
+  {
+   "en": "moments",
+   "fr": "moments",
+   "de": "Momente",
+   "nl": "momenten",
+   "uk": "миті"
   },
   {
    "en": "monitor",
@@ -1480,6 +3839,20 @@
    "uk": "моно"
   },
   {
+   "en": "more",
+   "fr": "plus",
+   "de": "mehr",
+   "nl": "meer",
+   "uk": "більше"
+  },
+  {
+   "en": "motor",
+   "fr": "moteur",
+   "de": "Motor",
+   "nl": "motor",
+   "uk": "мотор"
+  },
+  {
    "en": "move",
    "fr": "déplacer",
    "de": "verschieben",
@@ -1492,6 +3865,27 @@
    "de": "verschoben",
    "nl": "verplaatst",
    "uk": "переміщено"
+  },
+  {
+   "en": "movement",
+   "fr": "mouvement",
+   "de": "Bewegung",
+   "nl": "beweging",
+   "uk": "рух"
+  },
+  {
+   "en": "moves",
+   "fr": "déplace",
+   "de": "bewegt",
+   "nl": "verplaatst",
+   "uk": "переміщує"
+  },
+  {
+   "en": "much",
+   "fr": "beaucoup",
+   "de": "viel",
+   "nl": "veel",
+   "uk": "багато"
   },
   {
    "en": "music",
@@ -1522,6 +3916,20 @@
    "uk": "ім'я"
   },
   {
+   "en": "names",
+   "fr": "noms",
+   "de": "Namen",
+   "nl": "namen",
+   "uk": "імена"
+  },
+  {
+   "en": "need",
+   "fr": "besoin",
+   "de": "brauchen",
+   "nl": "nodig",
+   "uk": "потрібно"
+  },
+  {
    "en": "needle",
    "fr": "aiguille",
    "de": "Zeiger",
@@ -1543,11 +3951,32 @@
    "uk": "мережа"
   },
   {
+   "en": "neutral",
+   "fr": "neutre",
+   "de": "neutral",
+   "nl": "neutraal",
+   "uk": "нейтральний"
+  },
+  {
+   "en": "never",
+   "fr": "jamais",
+   "de": "nie",
+   "nl": "nooit",
+   "uk": "ніколи"
+  },
+  {
    "en": "new",
    "fr": "nouveau",
    "de": "neu",
    "nl": "nieuw",
    "uk": "новий"
+  },
+  {
+   "en": "newest",
+   "fr": "plus récent",
+   "de": "neueste",
+   "nl": "nieuwste",
+   "uk": "найновіший"
   },
   {
    "en": "next",
@@ -1564,11 +3993,25 @@
    "uk": "ні"
   },
   {
+   "en": "node",
+   "fr": "nœud",
+   "de": "Knoten",
+   "nl": "knooppunt",
+   "uk": "вузол"
+  },
+  {
    "en": "noise",
    "fr": "bruit",
    "de": "Rauschen",
    "nl": "ruis",
    "uk": "шум"
+  },
+  {
+   "en": "noisiness",
+   "fr": "bruité",
+   "de": "Rauschanteil",
+   "nl": "ruisigheid",
+   "uk": "шумність"
   },
   {
    "en": "none",
@@ -1578,11 +4021,32 @@
    "uk": "немає"
   },
   {
+   "en": "normal",
+   "fr": "normal",
+   "de": "normal",
+   "nl": "normaal",
+   "uk": "нормальний"
+  },
+  {
    "en": "not",
    "fr": "pas",
    "de": "nicht",
    "nl": "niet",
    "uk": "не"
+  },
+  {
+   "en": "note",
+   "fr": "note",
+   "de": "Note",
+   "nl": "noot",
+   "uk": "нота"
+  },
+  {
+   "en": "notes",
+   "fr": "notes",
+   "de": "Noten",
+   "nl": "noten",
+   "uk": "ноти"
   },
   {
    "en": "nothing",
@@ -1597,6 +4061,20 @@
    "de": "jetzt",
    "nl": "nu",
    "uk": "зараз"
+  },
+  {
+   "en": "number",
+   "fr": "numéro",
+   "de": "Nummer",
+   "nl": "nummer",
+   "uk": "номер"
+  },
+  {
+   "en": "odd",
+   "fr": "impair",
+   "de": "ungerade",
+   "nl": "oneven",
+   "uk": "непарний"
   },
   {
    "en": "of",
@@ -1620,11 +4098,25 @@
    "uk": "вимк"
   },
   {
+   "en": "official",
+   "fr": "officiel",
+   "de": "offiziell",
+   "nl": "officieel",
+   "uk": "офіційний"
+  },
+  {
    "en": "offset",
    "fr": "décalage",
    "de": "Versatz",
    "nl": "verschuiving",
    "uk": "зсув"
+  },
+  {
+   "en": "old",
+   "fr": "ancien",
+   "de": "alt",
+   "nl": "oud",
+   "uk": "старий"
   },
   {
    "en": "ON",
@@ -1641,6 +4133,27 @@
    "uk": "на"
   },
   {
+   "en": "once",
+   "fr": "une fois",
+   "de": "einmal",
+   "nl": "eenmaal",
+   "uk": "раз"
+  },
+  {
+   "en": "one",
+   "fr": "un",
+   "de": "eins",
+   "nl": "een",
+   "uk": "один"
+  },
+  {
+   "en": "ones",
+   "fr": "ceux",
+   "de": "die",
+   "nl": "die",
+   "uk": "ті"
+  },
+  {
    "en": "only",
    "fr": "seulement",
    "de": "nur",
@@ -1648,11 +4161,25 @@
    "uk": "лише"
   },
   {
+   "en": "onto",
+   "fr": "sur",
+   "de": "auf",
+   "nl": "op",
+   "uk": "на"
+  },
+  {
    "en": "open",
    "fr": "ouvrir",
    "de": "öffnen",
    "nl": "openen",
    "uk": "відкрити"
+  },
+  {
+   "en": "opens",
+   "fr": "ouvre",
+   "de": "öffnet",
+   "nl": "opent",
+   "uk": "відкриває"
   },
   {
    "en": "optional",
@@ -1669,11 +4196,25 @@
    "uk": "або"
   },
   {
+   "en": "orange",
+   "fr": "orange",
+   "de": "orange",
+   "nl": "oranje",
+   "uk": "помаранчевий"
+  },
+  {
    "en": "order",
    "fr": "ordre",
    "de": "Folge",
    "nl": "volgorde",
    "uk": "порядок"
+  },
+  {
+   "en": "origin",
+   "fr": "origine",
+   "de": "Ursprung",
+   "nl": "oorsprong",
+   "uk": "походження"
   },
   {
    "en": "other",
@@ -1711,6 +4252,13 @@
    "uk": "виходи"
   },
   {
+   "en": "oval",
+   "fr": "ovale",
+   "de": "oval",
+   "nl": "ovaal",
+   "uk": "овальний"
+  },
+  {
    "en": "over",
    "fr": "sur",
    "de": "über",
@@ -1718,11 +4266,60 @@
    "uk": "над"
   },
   {
+   "en": "overlap",
+   "fr": "chevauchement",
+   "de": "Überlappung",
+   "nl": "overlap",
+   "uk": "перекриття"
+  },
+  {
    "en": "overload",
    "fr": "surcharge",
    "de": "Übersteuerung",
    "nl": "overbelasting",
    "uk": "перевантаження"
+  },
+  {
+   "en": "overruns",
+   "fr": "débordements",
+   "de": "Überläufe",
+   "nl": "overlopen",
+   "uk": "переповнення"
+  },
+  {
+   "en": "overshoot",
+   "fr": "dépassement",
+   "de": "Überschwingen",
+   "nl": "doorschot",
+   "uk": "перерегулювання"
+  },
+  {
+   "en": "own",
+   "fr": "propre",
+   "de": "eigen",
+   "nl": "eigen",
+   "uk": "власний"
+  },
+  {
+   "en": "packet",
+   "fr": "paquet",
+   "de": "Paket",
+   "nl": "pakket",
+   "uk": "пакет"
+  },
+  {
+   "en": "packets",
+   "fr": "paquets",
+   "de": "Pakete",
+   "nl": "pakketten",
+   "uk": "пакети"
+  },
+  {
+   "en": "padlock",
+   "fr": "cadenas",
+   "de": "Vorhängeschloss",
+   "nl": "hangslot",
+   "uk": "замок"
   },
   {
    "en": "page",
@@ -1737,6 +4334,20 @@
    "de": "koppeln",
    "nl": "koppelen",
    "uk": "пара"
+  },
+  {
+   "en": "paired",
+   "fr": "appairé",
+   "de": "gekoppelt",
+   "nl": "gekoppeld",
+   "uk": "спарено"
+  },
+  {
+   "en": "pairs",
+   "fr": "paires",
+   "de": "Paare",
+   "nl": "paren",
+   "uk": "пари"
   },
   {
    "en": "pan",
@@ -1760,6 +4371,27 @@
    "uk": "панелі"
   },
   {
+   "en": "panned",
+   "fr": "panoramiqué",
+   "de": "panoramiert",
+   "nl": "gepand",
+   "uk": "панорамовано"
+  },
+  {
+   "en": "pans",
+   "fr": "panoramiques",
+   "de": "Panoramen",
+   "nl": "pans",
+   "uk": "панорами"
+  },
+  {
+   "en": "parametric",
+   "fr": "paramétrique",
+   "de": "parametrisch",
+   "nl": "parametrisch",
+   "uk": "параметричний"
+  },
+  {
    "en": "party",
    "fr": "conférence",
    "de": "Konferenz",
@@ -1772,6 +4404,27 @@
    "de": "Konferenzbus",
    "nl": "conferentiebus",
    "uk": "конференц-шина"
+  },
+  {
+   "en": "pass",
+   "fr": "passe",
+   "de": "Durchlass",
+   "nl": "doorlaat",
+   "uk": "смуга пропускання"
+  },
+  {
+   "en": "passes",
+   "fr": "passe",
+   "de": "lässt durch",
+   "nl": "laat door",
+   "uk": "пропускає"
+  },
+  {
+   "en": "passive",
+   "fr": "passif",
+   "de": "passiv",
+   "nl": "passief",
+   "uk": "пасивний"
   },
   {
    "en": "password",
@@ -1802,6 +4455,13 @@
    "uk": "пауза"
   },
   {
+   "en": "payloads",
+   "fr": "charges utiles",
+   "de": "Nutzlasten",
+   "nl": "payloads",
+   "uk": "дані"
+  },
+  {
    "en": "peak",
    "fr": "crête",
    "de": "Spitze",
@@ -1809,11 +4469,32 @@
    "uk": "пік"
   },
   {
+   "en": "peakiness",
+   "fr": "pointes",
+   "de": "Spitzigkeit",
+   "nl": "piekerigheid",
+   "uk": "піковість"
+  },
+  {
+   "en": "pentagon",
+   "fr": "pentagone",
+   "de": "Fünfeck",
+   "nl": "vijfhoek",
+   "uk": "п'ятикутник"
+  },
+  {
    "en": "people",
    "fr": "gens",
    "de": "Leute",
    "nl": "mensen",
    "uk": "люди"
+  },
+  {
+   "en": "perfs",
+   "fr": "perforations",
+   "de": "Perforationen",
+   "nl": "perforaties",
+   "uk": "перфорації"
   },
   {
    "en": "permission",
@@ -1830,6 +4511,41 @@
    "uk": "фаза"
   },
   {
+   "en": "physics",
+   "fr": "physique",
+   "de": "Physik",
+   "nl": "natuurkunde",
+   "uk": "фізика"
+  },
+  {
+   "en": "pick",
+   "fr": "choisir",
+   "de": "wählen",
+   "nl": "kiezen",
+   "uk": "вибрати"
+  },
+  {
+   "en": "picked",
+   "fr": "choisi",
+   "de": "gewählt",
+   "nl": "gekozen",
+   "uk": "вибрано"
+  },
+  {
+   "en": "picture",
+   "fr": "image",
+   "de": "Bild",
+   "nl": "beeld",
+   "uk": "зображення"
+  },
+  {
+   "en": "pin",
+   "fr": "épingler",
+   "de": "anheften",
+   "nl": "vastzetten",
+   "uk": "закріпити"
+  },
+  {
    "en": "pink noise",
    "fr": "bruit rose",
    "de": "rosa Rauschen",
@@ -1837,11 +4553,53 @@
    "uk": "рожевий шум"
   },
   {
+   "en": "pinned",
+   "fr": "épinglé",
+   "de": "angeheftet",
+   "nl": "vastgezet",
+   "uk": "закріплено"
+  },
+  {
+   "en": "pins",
+   "fr": "broches",
+   "de": "Stifte",
+   "nl": "pinnen",
+   "uk": "контакти"
+  },
+  {
    "en": "pipeline",
    "fr": "chaîne",
    "de": "Signalkette",
    "nl": "keten",
    "uk": "конвеєр"
+  },
+  {
+   "en": "pitch",
+   "fr": "hauteur",
+   "de": "Tonhöhe",
+   "nl": "toonhoogte",
+   "uk": "висота"
+  },
+  {
+   "en": "pivot",
+   "fr": "pivot",
+   "de": "Drehpunkt",
+   "nl": "draaipunt",
+   "uk": "вісь"
+  },
+  {
+   "en": "planar",
+   "fr": "planaire",
+   "de": "planar",
+   "nl": "planair",
+   "uk": "планарний"
+  },
+  {
+   "en": "plant",
+   "fr": "installation",
+   "de": "Anlage",
+   "nl": "installatie",
+   "uk": "установка"
   },
   {
    "en": "play",
@@ -1858,11 +4616,60 @@
    "uk": "програвач"
   },
   {
+   "en": "players",
+   "fr": "lecteurs",
+   "de": "Spieler",
+   "nl": "spelers",
+   "uk": "програвачі"
+  },
+  {
    "en": "playing",
    "fr": "en lecture",
    "de": "spielt",
    "nl": "speelt",
    "uk": "відтворюється"
+  },
+  {
+   "en": "playlist",
+   "fr": "liste de lecture",
+   "de": "Wiedergabeliste",
+   "nl": "afspeellijst",
+   "uk": "плейлист"
+  },
+  {
+   "en": "playlists",
+   "fr": "listes de lecture",
+   "de": "Wiedergabelisten",
+   "nl": "afspeellijsten",
+   "uk": "плейлисти"
+  },
+  {
+   "en": "plays",
+   "fr": "joue",
+   "de": "spielt",
+   "nl": "speelt",
+   "uk": "грає"
+  },
+  {
+   "en": "plot",
+   "fr": "tracé",
+   "de": "Darstellung",
+   "nl": "plot",
+   "uk": "графік"
+  },
+  {
+   "en": "plotted",
+   "fr": "tracé",
+   "de": "gezeichnet",
+   "nl": "geplot",
+   "uk": "побудовано"
+  },
+  {
+   "en": "pluck",
+   "fr": "pincement",
+   "de": "Zupfen",
+   "nl": "pluk",
+   "uk": "щипок"
   },
   {
    "en": "plug",
@@ -1877,6 +4684,13 @@
    "de": "Erweiterung",
    "nl": "plug-in",
    "uk": "плагін"
+  },
+  {
+   "en": "plugins",
+   "fr": "extensions",
+   "de": "Erweiterungen",
+   "nl": "plug-ins",
+   "uk": "плагіни"
   },
   {
    "en": "point",
@@ -1921,6 +4735,34 @@
    "uk": "позиція"
   },
   {
+   "en": "positions",
+   "fr": "positions",
+   "de": "Positionen",
+   "nl": "posities",
+   "uk": "позиції"
+  },
+  {
+   "en": "pre",
+   "fr": "pré",
+   "de": "Vor",
+   "nl": "voor",
+   "uk": "перед"
+  },
+  {
+   "en": "precision",
+   "fr": "précision",
+   "de": "Präzision",
+   "nl": "precisie",
+   "uk": "точність"
+  },
+  {
+   "en": "prefix",
+   "fr": "préfixe",
+   "de": "Präfix",
+   "nl": "voorvoegsel",
+   "uk": "префікс"
+  },
+  {
    "en": "preservation society",
    "fr": "société de préservation",
    "de": "Erhaltungsgesellschaft",
@@ -1928,11 +4770,32 @@
    "uk": "товариство збереження"
   },
   {
+   "en": "preset",
+   "fr": "préréglage",
+   "de": "Voreinstellung",
+   "nl": "voorinstelling",
+   "uk": "пресет"
+  },
+  {
+   "en": "presets",
+   "fr": "préréglages",
+   "de": "Voreinstellungen",
+   "nl": "voorinstellingen",
+   "uk": "пресети"
+  },
+  {
    "en": "press",
    "fr": "appuyer",
    "de": "drücken",
    "nl": "drukken",
    "uk": "натиснути"
+  },
+  {
+   "en": "preview",
+   "fr": "aperçu",
+   "de": "Vorschau",
+   "nl": "voorbeeld",
+   "uk": "перегляд"
   },
   {
    "en": "previous",
@@ -1949,6 +4812,13 @@
    "uk": "обробка"
   },
   {
+   "en": "professional",
+   "fr": "professionnel",
+   "de": "professionell",
+   "nl": "professioneel",
+   "uk": "професійний"
+  },
+  {
    "en": "program",
    "fr": "programme",
    "de": "Programm",
@@ -1963,11 +4833,102 @@
    "uk": "рівень програми"
   },
   {
+   "en": "prompt",
+   "fr": "invite",
+   "de": "Aufforderung",
+   "nl": "prompt",
+   "uk": "запит"
+  },
+  {
+   "en": "protection",
+   "fr": "protection",
+   "de": "Schutz",
+   "nl": "bescherming",
+   "uk": "захист"
+  },
+  {
+   "en": "pseudo",
+   "fr": "pseudo",
+   "de": "Pseudo",
+   "nl": "pseudo",
+   "uk": "псевдо"
+  },
+  {
+   "en": "pulled",
+   "fr": "tiré",
+   "de": "gezogen",
+   "nl": "getrokken",
+   "uk": "витягнуто"
+  },
+  {
+   "en": "pulse",
+   "fr": "impulsion",
+   "de": "Impuls",
+   "nl": "puls",
+   "uk": "імпульс"
+  },
+  {
+   "en": "pulses",
+   "fr": "impulsions",
+   "de": "Impulse",
+   "nl": "pulsen",
+   "uk": "імпульси"
+  },
+  {
+   "en": "pure",
+   "fr": "pur",
+   "de": "rein",
+   "nl": "zuiver",
+   "uk": "чистий"
+  },
+  {
+   "en": "put",
+   "fr": "mettre",
+   "de": "setzen",
+   "nl": "zetten",
+   "uk": "покласти"
+  },
+  {
+   "en": "quality",
+   "fr": "qualité",
+   "de": "Qualität",
+   "nl": "kwaliteit",
+   "uk": "якість"
+  },
+  {
+   "en": "quantum",
+   "fr": "quantum",
+   "de": "Quantum",
+   "nl": "quantum",
+   "uk": "квант"
+  },
+  {
+   "en": "quarter",
+   "fr": "quart",
+   "de": "Viertel",
+   "nl": "kwart",
+   "uk": "чверть"
+  },
+  {
+   "en": "quartz",
+   "fr": "quartz",
+   "de": "Quarz",
+   "nl": "kwarts",
+   "uk": "кварц"
+  },
+  {
    "en": "quiet",
    "fr": "calme",
    "de": "leise",
    "nl": "stil",
    "uk": "тихо"
+  },
+  {
+   "en": "quote",
+   "fr": "citation",
+   "de": "Zitat",
+   "nl": "citaat",
+   "uk": "цитата"
   },
   {
    "en": "rack",
@@ -2005,6 +4966,41 @@
    "uk": "частота"
   },
   {
+   "en": "raw",
+   "fr": "brut",
+   "de": "roh",
+   "nl": "ruw",
+   "uk": "сирий"
+  },
+  {
+   "en": "read",
+   "fr": "lire",
+   "de": "lesen",
+   "nl": "lezen",
+   "uk": "читати"
+  },
+  {
+   "en": "reader",
+   "fr": "lecteur",
+   "de": "Leser",
+   "nl": "lezer",
+   "uk": "зчитувач"
+  },
+  {
+   "en": "readout",
+   "fr": "lecture",
+   "de": "Anzeige",
+   "nl": "uitlezing",
+   "uk": "показ"
+  },
+  {
+   "en": "reads",
+   "fr": "lit",
+   "de": "liest",
+   "nl": "leest",
+   "uk": "читає"
+  },
+  {
    "en": "ready",
    "fr": "prêt",
    "de": "bereit",
@@ -2012,11 +5008,32 @@
    "uk": "готово"
   },
   {
+   "en": "real",
+   "fr": "réel",
+   "de": "echt",
+   "nl": "echt",
+   "uk": "справжній"
+  },
+  {
    "en": "rear",
    "fr": "arrière",
    "de": "hinten",
    "nl": "achterkant",
    "uk": "тил"
+  },
+  {
+   "en": "recall",
+   "fr": "rappel",
+   "de": "Abruf",
+   "nl": "oproepen",
+   "uk": "виклик"
+  },
+  {
+   "en": "received",
+   "fr": "reçu",
+   "de": "empfangen",
+   "nl": "ontvangen",
+   "uk": "отримано"
   },
   {
    "en": "receiver",
@@ -2033,6 +5050,13 @@
    "uk": "приймачі"
   },
   {
+   "en": "receives",
+   "fr": "reçoit",
+   "de": "empfängt",
+   "nl": "ontvangt",
+   "uk": "отримує"
+  },
+  {
    "en": "receiving",
    "fr": "réception",
    "de": "Empfang",
@@ -2047,11 +5071,25 @@
    "uk": "запис"
   },
   {
+   "en": "recorded",
+   "fr": "enregistré",
+   "de": "aufgenommen",
+   "nl": "opgenomen",
+   "uk": "записано"
+  },
+  {
    "en": "recorder",
    "fr": "enregistreur",
    "de": "Rekorder",
    "nl": "recorder",
    "uk": "рекордер"
+  },
+  {
+   "en": "recording",
+   "fr": "enregistrement",
+   "de": "Aufnahme",
+   "nl": "opname",
+   "uk": "запис"
   },
   {
    "en": "recordings",
@@ -2068,6 +5106,27 @@
    "uk": "червоний"
   },
   {
+   "en": "reducing",
+   "fr": "réduction",
+   "de": "Reduktion",
+   "nl": "vermindering",
+   "uk": "зменшення"
+  },
+  {
+   "en": "ref",
+   "fr": "réf",
+   "de": "Bez",
+   "nl": "ref",
+   "uk": "оп"
+  },
+  {
+   "en": "REF",
+   "fr": "RÉF",
+   "de": "BEZ",
+   "nl": "REF",
+   "uk": "ОП"
+  },
+  {
    "en": "reference",
    "fr": "référence",
    "de": "Bezug",
@@ -2082,11 +5141,25 @@
    "uk": "опорний тон"
   },
   {
+   "en": "reinstalled",
+   "fr": "réinstallé",
+   "de": "neu installiert",
+   "nl": "opnieuw geïnstalleerd",
+   "uk": "перевстановлено"
+  },
+  {
    "en": "release",
    "fr": "retour",
    "de": "Rückstellzeit",
    "nl": "release",
    "uk": "відновлення"
+  },
+  {
+   "en": "releases",
+   "fr": "versions",
+   "de": "Versionen",
+   "nl": "releases",
+   "uk": "випуски"
   },
   {
    "en": "remove",
@@ -2096,11 +5169,46 @@
    "uk": "прибрати"
   },
   {
+   "en": "repeater",
+   "fr": "répéteur",
+   "de": "Repeater",
+   "nl": "repeater",
+   "uk": "ретранслятор"
+  },
+  {
+   "en": "report",
+   "fr": "rapport",
+   "de": "Bericht",
+   "nl": "rapport",
+   "uk": "звіт"
+  },
+  {
+   "en": "request",
+   "fr": "requête",
+   "de": "Anfrage",
+   "nl": "verzoek",
+   "uk": "запит"
+  },
+  {
+   "en": "reserved",
+   "fr": "réservé",
+   "de": "reserviert",
+   "nl": "gereserveerd",
+   "uk": "зарезервовано"
+  },
+  {
    "en": "reset",
    "fr": "réinitialiser",
    "de": "zurücksetzen",
    "nl": "resetten",
    "uk": "скинути"
+  },
+  {
+   "en": "resonant",
+   "fr": "résonant",
+   "de": "resonant",
+   "nl": "resonant",
+   "uk": "резонансний"
   },
   {
    "en": "restart",
@@ -2110,6 +5218,27 @@
    "uk": "перезапуск"
   },
   {
+   "en": "restored",
+   "fr": "restauré",
+   "de": "wiederhergestellt",
+   "nl": "hersteld",
+   "uk": "відновлено"
+  },
+  {
+   "en": "rests",
+   "fr": "repose",
+   "de": "ruht",
+   "nl": "rust",
+   "uk": "спочиває"
+  },
+  {
+   "en": "resumes",
+   "fr": "reprend",
+   "de": "setzt fort",
+   "nl": "hervat",
+   "uk": "відновлює"
+  },
+  {
    "en": "return",
    "fr": "retour",
    "de": "Rückweg",
@@ -2117,11 +5246,67 @@
    "uk": "повернення"
   },
   {
+   "en": "rhythm",
+   "fr": "rythme",
+   "de": "Rhythmus",
+   "nl": "ritme",
+   "uk": "ритм"
+  },
+  {
+   "en": "ridgelines",
+   "fr": "crêtes",
+   "de": "Grate",
+   "nl": "richels",
+   "uk": "хребти"
+  },
+  {
    "en": "right",
    "fr": "droite",
    "de": "rechts",
    "nl": "rechts",
    "uk": "правий"
+  },
+  {
+   "en": "rims",
+   "fr": "jantes",
+   "de": "Ränder",
+   "nl": "randen",
+   "uk": "обідки"
+  },
+  {
+   "en": "ring",
+   "fr": "anneau",
+   "de": "Ring",
+   "nl": "ring",
+   "uk": "кільце"
+  },
+  {
+   "en": "roll",
+   "fr": "défilement",
+   "de": "Rolle",
+   "nl": "rol",
+   "uk": "рулон"
+  },
+  {
+   "en": "room",
+   "fr": "salle",
+   "de": "Raum",
+   "nl": "ruimte",
+   "uk": "кімната"
+  },
+  {
+   "en": "round",
+   "fr": "rond",
+   "de": "rund",
+   "nl": "rond",
+   "uk": "круглий"
+  },
+  {
+   "en": "route",
+   "fr": "acheminer",
+   "de": "routen",
+   "nl": "routeren",
+   "uk": "маршрут"
   },
   {
    "en": "routed",
@@ -2138,11 +5323,46 @@
    "uk": "маршрутизатор"
   },
   {
+   "en": "routes",
+   "fr": "routes",
+   "de": "Routen",
+   "nl": "routes",
+   "uk": "маршрути"
+  },
+  {
    "en": "routing",
    "fr": "routage",
    "de": "Routing",
    "nl": "routering",
    "uk": "маршрутизація"
+  },
+  {
+   "en": "rule",
+   "fr": "règle",
+   "de": "Regel",
+   "nl": "regel",
+   "uk": "правило"
+  },
+  {
+   "en": "rules",
+   "fr": "règles",
+   "de": "Regeln",
+   "nl": "regels",
+   "uk": "правила"
+  },
+  {
+   "en": "rumble",
+   "fr": "ronflement",
+   "de": "Rumpeln",
+   "nl": "rommel",
+   "uk": "гул"
+  },
+  {
+   "en": "run",
+   "fr": "exécuter",
+   "de": "ausführen",
+   "nl": "uitvoeren",
+   "uk": "запустити"
   },
   {
    "en": "running",
@@ -2173,11 +5393,32 @@
    "uk": "відлік"
   },
   {
+   "en": "samples",
+   "fr": "échantillons",
+   "de": "Abtastwerte",
+   "nl": "samples",
+   "uk": "відліки"
+  },
+  {
+   "en": "sampling",
+   "fr": "échantillonnage",
+   "de": "Abtastung",
+   "nl": "bemonstering",
+   "uk": "дискретизація"
+  },
+  {
    "en": "save",
    "fr": "enregistrer",
    "de": "speichern",
    "nl": "opslaan",
    "uk": "зберегти"
+  },
+  {
+   "en": "saw",
+   "fr": "dent de scie",
+   "de": "Sägezahn",
+   "nl": "zaagtand",
+   "uk": "пилка"
   },
   {
    "en": "say",
@@ -2187,11 +5428,25 @@
    "uk": "кажуть"
   },
   {
+   "en": "says",
+   "fr": "dit",
+   "de": "sagt",
+   "nl": "zegt",
+   "uk": "каже"
+  },
+  {
    "en": "scale",
    "fr": "échelle",
    "de": "Skala",
    "nl": "schaal",
    "uk": "шкала"
+  },
+  {
+   "en": "scales",
+   "fr": "échelles",
+   "de": "Skalen",
+   "nl": "schalen",
+   "uk": "шкали"
   },
   {
    "en": "scan",
@@ -2208,11 +5463,25 @@
    "uk": "наука"
   },
   {
+   "en": "scope",
+   "fr": "oscilloscope",
+   "de": "Oszilloskop",
+   "nl": "scoop",
+   "uk": "осцилограф"
+  },
+  {
    "en": "screen",
    "fr": "écran",
    "de": "Bildschirm",
    "nl": "scherm",
    "uk": "екран"
+  },
+  {
+   "en": "scroll",
+   "fr": "défiler",
+   "de": "scrollen",
+   "nl": "scrollen",
+   "uk": "прокрутка"
   },
   {
    "en": "search",
@@ -2222,11 +5491,32 @@
    "uk": "пошук"
   },
   {
+   "en": "second",
+   "fr": "seconde",
+   "de": "Sekunde",
+   "nl": "seconde",
+   "uk": "секунда"
+  },
+  {
    "en": "seconds",
    "fr": "secondes",
    "de": "Sekunden",
    "nl": "seconden",
    "uk": "секунди"
+  },
+  {
+   "en": "see",
+   "fr": "voir",
+   "de": "sehen",
+   "nl": "zien",
+   "uk": "бачити"
+  },
+  {
+   "en": "seen",
+   "fr": "vu",
+   "de": "gesehen",
+   "nl": "gezien",
+   "uk": "побачено"
   },
   {
    "en": "select",
@@ -2236,6 +5526,13 @@
    "uk": "вибрати"
   },
   {
+   "en": "selected",
+   "fr": "choisi",
+   "de": "gewählt",
+   "nl": "gekozen",
+   "uk": "вибрано"
+  },
+  {
    "en": "send",
    "fr": "départ",
    "de": "Weg",
@@ -2243,11 +5540,53 @@
    "uk": "посил"
   },
   {
+   "en": "senders",
+   "fr": "émetteurs",
+   "de": "Sender",
+   "nl": "zenders",
+   "uk": "відправники"
+  },
+  {
+   "en": "sending",
+   "fr": "envoi",
+   "de": "sendet",
+   "nl": "verzendt",
+   "uk": "надсилає"
+  },
+  {
+   "en": "sends",
+   "fr": "envoie",
+   "de": "sendet",
+   "nl": "verzendt",
+   "uk": "надсилає"
+  },
+  {
    "en": "sensitivity",
    "fr": "sensibilité",
    "de": "Empfindlichkeit",
    "nl": "gevoeligheid",
    "uk": "чутливість"
+  },
+  {
+   "en": "sent",
+   "fr": "envoyé",
+   "de": "gesendet",
+   "nl": "verzonden",
+   "uk": "надіслано"
+  },
+  {
+   "en": "series",
+   "fr": "série",
+   "de": "Serie",
+   "nl": "serie",
+   "uk": "серія"
+  },
+  {
+   "en": "servers",
+   "fr": "serveurs",
+   "de": "Server",
+   "nl": "servers",
+   "uk": "сервери"
   },
   {
    "en": "service",
@@ -2271,6 +5610,20 @@
    "uk": "сесії"
   },
   {
+   "en": "set",
+   "fr": "régler",
+   "de": "setzen",
+   "nl": "instellen",
+   "uk": "встановити"
+  },
+  {
+   "en": "sets",
+   "fr": "règle",
+   "de": "setzt",
+   "nl": "stelt",
+   "uk": "встановлює"
+  },
+  {
    "en": "settings",
    "fr": "réglages",
    "de": "Einstellungen",
@@ -2285,6 +5638,34 @@
    "uk": "налаштування"
   },
   {
+   "en": "share",
+   "fr": "partager",
+   "de": "teilen",
+   "nl": "delen",
+   "uk": "поділитися"
+  },
+  {
+   "en": "shared",
+   "fr": "partagé",
+   "de": "geteilt",
+   "nl": "gedeeld",
+   "uk": "спільний"
+  },
+  {
+   "en": "sharing",
+   "fr": "partage",
+   "de": "Freigabe",
+   "nl": "delen",
+   "uk": "спільний доступ"
+  },
+  {
+   "en": "shelf",
+   "fr": "plateau",
+   "de": "Kuhschwanz",
+   "nl": "shelf",
+   "uk": "полиця"
+  },
+  {
    "en": "short",
    "fr": "court",
    "de": "kurz",
@@ -2292,11 +5673,39 @@
    "uk": "короткий"
   },
   {
+   "en": "shorter",
+   "fr": "plus court",
+   "de": "kürzer",
+   "nl": "korter",
+   "uk": "коротший"
+  },
+  {
    "en": "show",
    "fr": "afficher",
    "de": "zeigen",
    "nl": "tonen",
    "uk": "показати"
+  },
+  {
+   "en": "shown",
+   "fr": "affiché",
+   "de": "gezeigt",
+   "nl": "getoond",
+   "uk": "показано"
+  },
+  {
+   "en": "shows",
+   "fr": "affiche",
+   "de": "zeigt",
+   "nl": "toont",
+   "uk": "показує"
+  },
+  {
+   "en": "side",
+   "fr": "côté",
+   "de": "Seite",
+   "nl": "kant",
+   "uk": "бік"
   },
   {
    "en": "signal",
@@ -2327,11 +5736,53 @@
    "uk": "тихий"
   },
   {
+   "en": "silicon",
+   "fr": "silicium",
+   "de": "Silizium",
+   "nl": "silicium",
+   "uk": "кремній"
+  },
+  {
+   "en": "since",
+   "fr": "depuis",
+   "de": "seit",
+   "nl": "sinds",
+   "uk": "від"
+  },
+  {
    "en": "sine",
    "fr": "sinus",
    "de": "Sinus",
    "nl": "sinus",
    "uk": "синус"
+  },
+  {
+   "en": "sinks",
+   "fr": "sorties",
+   "de": "Senken",
+   "nl": "uitgangen",
+   "uk": "приймачі"
+  },
+  {
+   "en": "six",
+   "fr": "six",
+   "de": "sechs",
+   "nl": "zes",
+   "uk": "шість"
+  },
+  {
+   "en": "sixteen",
+   "fr": "seize",
+   "de": "sechzehn",
+   "nl": "zestien",
+   "uk": "шістнадцять"
+  },
+  {
+   "en": "slice",
+   "fr": "tranche",
+   "de": "Scheibe",
+   "nl": "plak",
+   "uk": "зріз"
   },
   {
    "en": "slope",
@@ -2341,11 +5792,53 @@
    "uk": "крутизна"
   },
   {
+   "en": "slot",
+   "fr": "emplacement",
+   "de": "Steckplatz",
+   "nl": "sleuf",
+   "uk": "слот"
+  },
+  {
    "en": "slow",
    "fr": "lent",
    "de": "langsam",
    "nl": "langzaam",
    "uk": "повільно"
+  },
+  {
+   "en": "slower",
+   "fr": "plus lent",
+   "de": "langsamer",
+   "nl": "langzamer",
+   "uk": "повільніше"
+  },
+  {
+   "en": "smell",
+   "fr": "odeur",
+   "de": "Geruch",
+   "nl": "geur",
+   "uk": "запах"
+  },
+  {
+   "en": "smooth",
+   "fr": "lisse",
+   "de": "glatt",
+   "nl": "glad",
+   "uk": "гладкий"
+  },
+  {
+   "en": "snare",
+   "fr": "caisse claire",
+   "de": "Snare",
+   "nl": "snare",
+   "uk": "малий барабан"
+  },
+  {
+   "en": "soft",
+   "fr": "doux",
+   "de": "weich",
+   "nl": "zacht",
+   "uk": "м'який"
   },
   {
    "en": "software",
@@ -2362,11 +5855,32 @@
    "uk": "соло"
   },
   {
+   "en": "soloed",
+   "fr": "en solo",
+   "de": "solo",
+   "nl": "solo",
+   "uk": "соло"
+  },
+  {
+   "en": "something",
+   "fr": "quelque chose",
+   "de": "etwas",
+   "nl": "iets",
+   "uk": "щось"
+  },
+  {
    "en": "song",
    "fr": "chanson",
    "de": "Lied",
    "nl": "lied",
    "uk": "пісня"
+  },
+  {
+   "en": "sound",
+   "fr": "son",
+   "de": "Ton",
+   "nl": "geluid",
+   "uk": "звук"
   },
   {
    "en": "sound card",
@@ -2381,6 +5895,13 @@
    "de": "Soundkarten",
    "nl": "geluidskaarten",
    "uk": "звукові карти"
+  },
+  {
+   "en": "soundcard",
+   "fr": "carte son",
+   "de": "Soundkarte",
+   "nl": "geluidskaart",
+   "uk": "звукова карта"
   },
   {
    "en": "source",
@@ -2418,11 +5939,109 @@
    "uk": "гучномовці"
   },
   {
+   "en": "spectra",
+   "fr": "spectres",
+   "de": "Spektren",
+   "nl": "spectra",
+   "uk": "спектри"
+  },
+  {
+   "en": "spectral",
+   "fr": "spectral",
+   "de": "spektral",
+   "nl": "spectraal",
+   "uk": "спектральний"
+  },
+  {
+   "en": "spectrogram",
+   "fr": "spectrogramme",
+   "de": "Spektrogramm",
+   "nl": "spectrogram",
+   "uk": "спектрограма"
+  },
+  {
    "en": "spectrum",
    "fr": "spectre",
    "de": "Spektrum",
    "nl": "spectrum",
    "uk": "спектр"
+  },
+  {
+   "en": "speed",
+   "fr": "vitesse",
+   "de": "Geschwindigkeit",
+   "nl": "snelheid",
+   "uk": "швидкість"
+  },
+  {
+   "en": "sphere",
+   "fr": "sphère",
+   "de": "Kugel",
+   "nl": "bol",
+   "uk": "сфера"
+  },
+  {
+   "en": "spiky",
+   "fr": "pointu",
+   "de": "spitz",
+   "nl": "piekerig",
+   "uk": "гострий"
+  },
+  {
+   "en": "spin",
+   "fr": "rotation",
+   "de": "Drehung",
+   "nl": "draai",
+   "uk": "обертання"
+  },
+  {
+   "en": "spitter",
+   "fr": "cracheur",
+   "de": "Spucker",
+   "nl": "spuwer",
+   "uk": "плювач"
+  },
+  {
+   "en": "spitters",
+   "fr": "cracheurs",
+   "de": "Spucker",
+   "nl": "spuwers",
+   "uk": "плювачі"
+  },
+  {
+   "en": "split",
+   "fr": "séparer",
+   "de": "teilen",
+   "nl": "splitsen",
+   "uk": "розділити"
+  },
+  {
+   "en": "spoke",
+   "fr": "rayon",
+   "de": "Speiche",
+   "nl": "spaak",
+   "uk": "спиця"
+  },
+  {
+   "en": "spot",
+   "fr": "point",
+   "de": "Punkt",
+   "nl": "plek",
+   "uk": "точка"
+  },
+  {
+   "en": "sprocketed",
+   "fr": "perforé",
+   "de": "perforiert",
+   "nl": "geperforeerd",
+   "uk": "перфорований"
+  },
+  {
+   "en": "square",
+   "fr": "carré",
+   "de": "quadratisch",
+   "nl": "vierkant",
+   "uk": "квадрат"
   },
   {
    "en": "stadium",
@@ -2439,11 +6058,32 @@
    "uk": "сцена"
   },
   {
+   "en": "standalone",
+   "fr": "autonome",
+   "de": "eigenständig",
+   "nl": "zelfstandig",
+   "uk": "окремий"
+  },
+  {
    "en": "standard",
    "fr": "norme",
    "de": "Norm",
    "nl": "norm",
    "uk": "стандарт"
+  },
+  {
+   "en": "standards",
+   "fr": "normes",
+   "de": "Normen",
+   "nl": "normen",
+   "uk": "стандарти"
+  },
+  {
+   "en": "stands",
+   "fr": "se tient",
+   "de": "steht",
+   "nl": "staat",
+   "uk": "стоїть"
   },
   {
    "en": "start",
@@ -2458,6 +6098,13 @@
    "de": "gestartet",
    "nl": "gestart",
    "uk": "запущено"
+  },
+  {
+   "en": "starts",
+   "fr": "démarre",
+   "de": "startet",
+   "nl": "start",
+   "uk": "починає"
   },
   {
    "en": "station",
@@ -2481,6 +6128,20 @@
    "uk": "стан"
   },
   {
+   "en": "stay",
+   "fr": "rester",
+   "de": "bleiben",
+   "nl": "blijven",
+   "uk": "залишатися"
+  },
+  {
+   "en": "stays",
+   "fr": "reste",
+   "de": "bleibt",
+   "nl": "blijft",
+   "uk": "залишається"
+  },
+  {
    "en": "steady",
    "fr": "stable",
    "de": "stetig",
@@ -2493,6 +6154,13 @@
    "de": "Schritt",
    "nl": "stap",
    "uk": "крок"
+  },
+  {
+   "en": "steps",
+   "fr": "pas",
+   "de": "Schritte",
+   "nl": "stappen",
+   "uk": "кроки"
   },
   {
    "en": "stereo",
@@ -2523,6 +6191,20 @@
    "uk": "сховище"
   },
   {
+   "en": "store",
+   "fr": "stocker",
+   "de": "speichern",
+   "nl": "opslaan",
+   "uk": "зберігати"
+  },
+  {
+   "en": "stratum",
+   "fr": "strate",
+   "de": "Stratum",
+   "nl": "stratum",
+   "uk": "страта"
+  },
+  {
    "en": "stream",
    "fr": "flux",
    "de": "Strom",
@@ -2535,6 +6217,27 @@
    "de": "Ströme",
    "nl": "streams",
    "uk": "потоки"
+  },
+  {
+   "en": "strip",
+   "fr": "tranche",
+   "de": "Zug",
+   "nl": "strip",
+   "uk": "смуга"
+  },
+  {
+   "en": "strips",
+   "fr": "tranches",
+   "de": "Züge",
+   "nl": "strips",
+   "uk": "смуги"
+  },
+  {
+   "en": "stronger",
+   "fr": "plus fort",
+   "de": "stärker",
+   "nl": "sterker",
+   "uk": "сильніше"
   },
   {
    "en": "studio",
@@ -2558,6 +6261,27 @@
    "uk": "підгрупа"
   },
   {
+   "en": "subdomain",
+   "fr": "sous-domaine",
+   "de": "Subdomain",
+   "nl": "subdomein",
+   "uk": "піддомен"
+  },
+  {
+   "en": "subs",
+   "fr": "sous-groupes",
+   "de": "Subgruppen",
+   "nl": "subgroepen",
+   "uk": "підгрупи"
+  },
+  {
+   "en": "such",
+   "fr": "tel",
+   "de": "solche",
+   "nl": "zulk",
+   "uk": "такий"
+  },
+  {
    "en": "sum",
    "fr": "somme",
    "de": "Summe",
@@ -2572,11 +6296,46 @@
    "uk": "підсумовування"
   },
   {
+   "en": "sunset",
+   "fr": "coucher de soleil",
+   "de": "Sonnenuntergang",
+   "nl": "zonsondergang",
+   "uk": "захід сонця"
+  },
+  {
+   "en": "super",
+   "fr": "super",
+   "de": "super",
+   "nl": "super",
+   "uk": "супер"
+  },
+  {
+   "en": "surface",
+   "fr": "surface",
+   "de": "Oberfläche",
+   "nl": "oppervlak",
+   "uk": "поверхня"
+  },
+  {
    "en": "sweep",
    "fr": "balayage",
    "de": "Wobbel",
    "nl": "sweep",
    "uk": "розгортка"
+  },
+  {
+   "en": "switch",
+   "fr": "commutateur",
+   "de": "Schalter",
+   "nl": "schakelaar",
+   "uk": "перемикач"
+  },
+  {
+   "en": "synchronized",
+   "fr": "synchronisé",
+   "de": "synchronisiert",
+   "nl": "gesynchroniseerd",
+   "uk": "синхронізовано"
   },
   {
    "en": "system",
@@ -2598,6 +6357,20 @@
    "de": "Tab",
    "nl": "tabblad",
    "uk": "вкладка"
+  },
+  {
+   "en": "tail",
+   "fr": "queue",
+   "de": "Schwanz",
+   "nl": "staart",
+   "uk": "хвіст"
+  },
+  {
+   "en": "take",
+   "fr": "prendre",
+   "de": "nehmen",
+   "nl": "nemen",
+   "uk": "взяти"
   },
   {
    "en": "talk",
@@ -2628,11 +6401,81 @@
    "uk": "зв'язок"
   },
   {
+   "en": "talks",
+   "fr": "parle",
+   "de": "spricht",
+   "nl": "spreekt",
+   "uk": "говорить"
+  },
+  {
+   "en": "tall",
+   "fr": "haut",
+   "de": "hoch",
+   "nl": "hoog",
+   "uk": "високий"
+  },
+  {
+   "en": "taller",
+   "fr": "plus haut",
+   "de": "höher",
+   "nl": "hoger",
+   "uk": "вищий"
+  },
+  {
+   "en": "tap",
+   "fr": "prise",
+   "de": "Abgriff",
+   "nl": "aftakking",
+   "uk": "відгалуження"
+  },
+  {
+   "en": "telemetry",
+   "fr": "télémesure",
+   "de": "Telemetrie",
+   "nl": "telemetrie",
+   "uk": "телеметрія"
+  },
+  {
    "en": "television",
    "fr": "télévision",
    "de": "Fernsehen",
    "nl": "televisie",
    "uk": "телебачення"
+  },
+  {
+   "en": "tempo",
+   "fr": "tempo",
+   "de": "Tempo",
+   "nl": "tempo",
+   "uk": "темп"
+  },
+  {
+   "en": "ten",
+   "fr": "dix",
+   "de": "zehn",
+   "nl": "tien",
+   "uk": "десять"
+  },
+  {
+   "en": "terminal",
+   "fr": "terminal",
+   "de": "Terminal",
+   "nl": "terminal",
+   "uk": "термінал"
+  },
+  {
+   "en": "terminated",
+   "fr": "terminé",
+   "de": "beendet",
+   "nl": "beëindigd",
+   "uk": "завершено"
+  },
+  {
+   "en": "termination",
+   "fr": "terminaison",
+   "de": "Abschluss",
+   "nl": "afsluiting",
+   "uk": "навантаження"
   },
   {
    "en": "test",
@@ -2649,6 +6492,13 @@
    "uk": "тестові вимірювачі"
   },
   {
+   "en": "than",
+   "fr": "que",
+   "de": "als",
+   "nl": "dan",
+   "uk": "ніж"
+  },
+  {
    "en": "that",
    "fr": "cela",
    "de": "das",
@@ -2656,11 +6506,53 @@
    "uk": "те"
   },
   {
+   "en": "the",
+   "fr": "le",
+   "de": "der",
+   "nl": "de",
+   "uk": ""
+  },
+  {
+   "en": "their",
+   "fr": "leur",
+   "de": "ihr",
+   "nl": "hun",
+   "uk": "їхній"
+  },
+  {
+   "en": "them",
+   "fr": "les",
+   "de": "sie",
+   "nl": "ze",
+   "uk": "їх"
+  },
+  {
    "en": "theme",
    "fr": "thème",
    "de": "Thema",
    "nl": "thema",
    "uk": "тема"
+  },
+  {
+   "en": "then",
+   "fr": "puis",
+   "de": "dann",
+   "nl": "dan",
+   "uk": "потім"
+  },
+  {
+   "en": "there",
+   "fr": "là",
+   "de": "dort",
+   "nl": "daar",
+   "uk": "там"
+  },
+  {
+   "en": "they",
+   "fr": "ils",
+   "de": "sie",
+   "nl": "ze",
+   "uk": "вони"
   },
   {
    "en": "this",
@@ -2675,6 +6567,20 @@
    "de": "Schwelle",
    "nl": "drempel",
    "uk": "поріг"
+  },
+  {
+   "en": "through",
+   "fr": "à travers",
+   "de": "durch",
+   "nl": "door",
+   "uk": "через"
+  },
+  {
+   "en": "tick",
+   "fr": "graduation",
+   "de": "Strich",
+   "nl": "streepje",
+   "uk": "поділка"
   },
   {
    "en": "time",
@@ -2698,6 +6604,34 @@
    "uk": "тайм-код"
   },
   {
+   "en": "timecoded",
+   "fr": "horodaté",
+   "de": "mit Zeitcode",
+   "nl": "met tijdcode",
+   "uk": "з тайм-кодом"
+  },
+  {
+   "en": "timed",
+   "fr": "minuté",
+   "de": "zeitgesteuert",
+   "nl": "getimed",
+   "uk": "за часом"
+  },
+  {
+   "en": "times",
+   "fr": "fois",
+   "de": "Mal",
+   "nl": "keer",
+   "uk": "рази"
+  },
+  {
+   "en": "timestamps",
+   "fr": "horodatages",
+   "de": "Zeitstempel",
+   "nl": "tijdstempels",
+   "uk": "мітки часу"
+  },
+  {
    "en": "timing",
    "fr": "synchronisation",
    "de": "Takt",
@@ -2710,6 +6644,34 @@
    "de": "nach",
    "nl": "naar",
    "uk": "до"
+  },
+  {
+   "en": "together",
+   "fr": "ensemble",
+   "de": "zusammen",
+   "nl": "samen",
+   "uk": "разом"
+  },
+  {
+   "en": "toggle",
+   "fr": "basculer",
+   "de": "umschalten",
+   "nl": "schakelen",
+   "uk": "перемкнути"
+  },
+  {
+   "en": "tokens",
+   "fr": "jetons",
+   "de": "Token",
+   "nl": "tokens",
+   "uk": "токени"
+  },
+  {
+   "en": "tonality",
+   "fr": "tonalité",
+   "de": "Tonalität",
+   "nl": "tonaliteit",
+   "uk": "тональність"
   },
   {
    "en": "tone",
@@ -2726,11 +6688,32 @@
    "uk": "тони"
   },
   {
+   "en": "too",
+   "fr": "aussi",
+   "de": "auch",
+   "nl": "ook",
+   "uk": "також"
+  },
+  {
+   "en": "tools",
+   "fr": "outils",
+   "de": "Werkzeuge",
+   "nl": "gereedschap",
+   "uk": "інструменти"
+  },
+  {
    "en": "top",
    "fr": "haut",
    "de": "oben",
    "nl": "boven",
    "uk": "верх"
+  },
+  {
+   "en": "trace",
+   "fr": "tracé",
+   "de": "Spur",
+   "nl": "spoor",
+   "uk": "трасування"
   },
   {
    "en": "track",
@@ -2740,6 +6723,13 @@
    "uk": "доріжка"
   },
   {
+   "en": "tracking",
+   "fr": "suivi",
+   "de": "Verfolgung",
+   "nl": "volgen",
+   "uk": "відстеження"
+  },
+  {
    "en": "tracks",
    "fr": "pistes",
    "de": "Spuren",
@@ -2747,11 +6737,53 @@
    "uk": "доріжки"
   },
   {
+   "en": "transcription",
+   "fr": "transcription",
+   "de": "Transkription",
+   "nl": "transcriptie",
+   "uk": "транскрипція"
+  },
+  {
+   "en": "transient",
+   "fr": "transitoire",
+   "de": "Transient",
+   "nl": "transiënt",
+   "uk": "перехідний"
+  },
+  {
+   "en": "transients",
+   "fr": "transitoires",
+   "de": "Transienten",
+   "nl": "transiënten",
+   "uk": "перехідні"
+  },
+  {
+   "en": "translation",
+   "fr": "traduction",
+   "de": "Übersetzung",
+   "nl": "vertaling",
+   "uk": "переклад"
+  },
+  {
    "en": "transmit",
    "fr": "émettre",
    "de": "Senden",
    "nl": "zenden",
    "uk": "передавати"
+  },
+  {
+   "en": "transmits",
+   "fr": "émet",
+   "de": "sendet",
+   "nl": "zendt",
+   "uk": "передає"
+  },
+  {
+   "en": "transmitted",
+   "fr": "émis",
+   "de": "gesendet",
+   "nl": "verzonden",
+   "uk": "передано"
   },
   {
    "en": "transmitter",
@@ -2775,11 +6807,39 @@
    "uk": "передача"
   },
   {
+   "en": "triangle",
+   "fr": "triangle",
+   "de": "Dreieck",
+   "nl": "driehoek",
+   "uk": "трикутник"
+  },
+  {
    "en": "trim",
    "fr": "ajustage",
    "de": "Feinabgleich",
    "nl": "trim",
    "uk": "підстроювання"
+  },
+  {
+   "en": "trims",
+   "fr": "garnitures",
+   "de": "Blenden",
+   "nl": "lijsten",
+   "uk": "обрамлення"
+  },
+  {
+   "en": "truck",
+   "fr": "car régie",
+   "de": "Ü-Wagen",
+   "nl": "reportagewagen",
+   "uk": "ПТС"
+  },
+  {
+   "en": "true",
+   "fr": "vrai",
+   "de": "wahr",
+   "nl": "waar",
+   "uk": "так"
   },
   {
    "en": "true peak",
@@ -2796,6 +6856,20 @@
    "uk": "довіра"
   },
   {
+   "en": "trusted",
+   "fr": "de confiance",
+   "de": "vertraut",
+   "nl": "vertrouwd",
+   "uk": "довірений"
+  },
+  {
+   "en": "tuner",
+   "fr": "tuner",
+   "de": "Tuner",
+   "nl": "tuner",
+   "uk": "тюнер"
+  },
+  {
    "en": "turn",
    "fr": "tourner",
    "de": "drehen",
@@ -2803,11 +6877,46 @@
    "uk": "повернути"
   },
   {
+   "en": "turning",
+   "fr": "tournant",
+   "de": "drehend",
+   "nl": "draaiend",
+   "uk": "обертання"
+  },
+  {
+   "en": "turns",
+   "fr": "tourne",
+   "de": "dreht",
+   "nl": "draait",
+   "uk": "повертає"
+  },
+  {
    "en": "turret",
    "fr": "pupitre",
    "de": "Sprechpult",
    "nl": "tafel",
    "uk": "пульт"
+  },
+  {
+   "en": "twelve",
+   "fr": "douze",
+   "de": "zwölf",
+   "nl": "twaalf",
+   "uk": "дванадцять"
+  },
+  {
+   "en": "twice",
+   "fr": "deux fois",
+   "de": "zweimal",
+   "nl": "tweemaal",
+   "uk": "двічі"
+  },
+  {
+   "en": "twin",
+   "fr": "jumeau",
+   "de": "Zwilling",
+   "nl": "tweeling",
+   "uk": "близнюк"
   },
   {
    "en": "two",
@@ -2831,6 +6940,69 @@
    "uk": "під"
   },
   {
+   "en": "uninstallers",
+   "fr": "désinstalleurs",
+   "de": "Deinstallationsprogramme",
+   "nl": "verwijderprogramma's",
+   "uk": "деінсталятори"
+  },
+  {
+   "en": "unit",
+   "fr": "unité",
+   "de": "Einheit",
+   "nl": "eenheid",
+   "uk": "блок"
+  },
+  {
+   "en": "unknown",
+   "fr": "inconnu",
+   "de": "unbekannt",
+   "nl": "onbekend",
+   "uk": "невідомо"
+  },
+  {
+   "en": "unless",
+   "fr": "sauf si",
+   "de": "außer",
+   "nl": "tenzij",
+   "uk": "якщо не"
+  },
+  {
+   "en": "unlit",
+   "fr": "éteint",
+   "de": "unbeleuchtet",
+   "nl": "onverlicht",
+   "uk": "не світиться"
+  },
+  {
+   "en": "unpack",
+   "fr": "décompresser",
+   "de": "entpacken",
+   "nl": "uitpakken",
+   "uk": "розпакувати"
+  },
+  {
+   "en": "unrelated",
+   "fr": "sans rapport",
+   "de": "unabhängig",
+   "nl": "ongerelateerd",
+   "uk": "непов'язаний"
+  },
+  {
+   "en": "until",
+   "fr": "jusqu'à",
+   "de": "bis",
+   "nl": "tot",
+   "uk": "до"
+  },
+  {
+   "en": "unzip",
+   "fr": "décompresser",
+   "de": "entpacken",
+   "nl": "uitpakken",
+   "uk": "розпакувати"
+  },
+  {
    "en": "up",
    "fr": "haut",
    "de": "auf",
@@ -2843,6 +7015,13 @@
    "de": "Aktualisierung",
    "nl": "update",
    "uk": "оновлення"
+  },
+  {
+   "en": "used",
+   "fr": "utilisé",
+   "de": "verwendet",
+   "nl": "gebruikt",
+   "uk": "використано"
   },
   {
    "en": "user",
@@ -2859,6 +7038,48 @@
    "uk": "користувачі"
   },
   {
+   "en": "uses",
+   "fr": "utilise",
+   "de": "nutzt",
+   "nl": "gebruikt",
+   "uk": "використовує"
+  },
+  {
+   "en": "valid",
+   "fr": "valide",
+   "de": "gültig",
+   "nl": "geldig",
+   "uk": "дійсний"
+  },
+  {
+   "en": "validity",
+   "fr": "validité",
+   "de": "Gültigkeit",
+   "nl": "geldigheid",
+   "uk": "дійсність"
+  },
+  {
+   "en": "vector",
+   "fr": "vecteur",
+   "de": "Vektor",
+   "nl": "vector",
+   "uk": "вектор"
+  },
+  {
+   "en": "vendor",
+   "fr": "fabricant",
+   "de": "Hersteller",
+   "nl": "leverancier",
+   "uk": "виробник"
+  },
+  {
+   "en": "vernier",
+   "fr": "vernier",
+   "de": "Nonius",
+   "nl": "nonius",
+   "uk": "ноніус"
+  },
+  {
    "en": "version",
    "fr": "version",
    "de": "Version",
@@ -2873,11 +7094,60 @@
    "uk": "вигляд"
   },
   {
+   "en": "viewports",
+   "fr": "fenêtres",
+   "de": "Ansichten",
+   "nl": "weergaven",
+   "uk": "вікна"
+  },
+  {
+   "en": "views",
+   "fr": "vues",
+   "de": "Ansichten",
+   "nl": "weergaven",
+   "uk": "види"
+  },
+  {
+   "en": "vintage",
+   "fr": "vintage",
+   "de": "Vintage",
+   "nl": "vintage",
+   "uk": "вінтажний"
+  },
+  {
+   "en": "violet",
+   "fr": "violet",
+   "de": "violett",
+   "nl": "violet",
+   "uk": "фіолетовий"
+  },
+  {
+   "en": "visualizer",
+   "fr": "visualiseur",
+   "de": "Visualisierer",
+   "nl": "visualizer",
+   "uk": "візуалізатор"
+  },
+  {
    "en": "volume",
    "fr": "volume",
    "de": "Lautstärke",
    "nl": "volume",
    "uk": "гучність"
+  },
+  {
+   "en": "waiting",
+   "fr": "en attente",
+   "de": "wartet",
+   "nl": "wacht",
+   "uk": "очікує"
+  },
+  {
+   "en": "warm",
+   "fr": "chaud",
+   "de": "warm",
+   "nl": "warm",
+   "uk": "теплий"
   },
   {
    "en": "warning",
@@ -2894,6 +7164,13 @@
    "uk": "попередження"
   },
   {
+   "en": "warp",
+   "fr": "déformation",
+   "de": "Verzerrung",
+   "nl": "vervorming",
+   "uk": "викривлення"
+  },
+  {
    "en": "watch",
    "fr": "surveiller",
    "de": "beobachten",
@@ -2908,6 +7185,41 @@
    "uk": "водоспад"
   },
   {
+   "en": "watermark",
+   "fr": "filigrane",
+   "de": "Wasserzeichen",
+   "nl": "watermerk",
+   "uk": "водяний знак"
+  },
+  {
+   "en": "waveform",
+   "fr": "forme d'onde",
+   "de": "Wellenform",
+   "nl": "golfvorm",
+   "uk": "форма хвилі"
+  },
+  {
+   "en": "way",
+   "fr": "manière",
+   "de": "Weg",
+   "nl": "manier",
+   "uk": "спосіб"
+  },
+  {
+   "en": "web",
+   "fr": "web",
+   "de": "Web",
+   "nl": "web",
+   "uk": "веб"
+  },
+  {
+   "en": "what",
+   "fr": "quoi",
+   "de": "was",
+   "nl": "wat",
+   "uk": "що"
+  },
+  {
    "en": "what people say",
    "fr": "ce qu'on en dit",
    "de": "was man sagt",
@@ -2915,11 +7227,32 @@
    "uk": "що кажуть люди"
   },
   {
+   "en": "wheel",
+   "fr": "molette",
+   "de": "Rad",
+   "nl": "wiel",
+   "uk": "коліщатко"
+  },
+  {
    "en": "when",
    "fr": "quand",
    "de": "wenn",
    "nl": "wanneer",
    "uk": "коли"
+  },
+  {
+   "en": "where",
+   "fr": "où",
+   "de": "wo",
+   "nl": "waar",
+   "uk": "де"
+  },
+  {
+   "en": "which",
+   "fr": "qui",
+   "de": "welche",
+   "nl": "welke",
+   "uk": "який"
   },
   {
    "en": "while",
@@ -2943,6 +7276,27 @@
    "uk": "білий шум"
   },
   {
+   "en": "wide",
+   "fr": "large",
+   "de": "breit",
+   "nl": "breed",
+   "uk": "широкий"
+  },
+  {
+   "en": "width",
+   "fr": "largeur",
+   "de": "Breite",
+   "nl": "breedte",
+   "uk": "ширина"
+  },
+  {
+   "en": "wild",
+   "fr": "sauvage",
+   "de": "wild",
+   "nl": "wild",
+   "uk": "дикий"
+  },
+  {
    "en": "window",
    "fr": "fenêtre",
    "de": "Fenster",
@@ -2955,6 +7309,13 @@
    "de": "mit",
    "nl": "met",
    "uk": "з"
+  },
+  {
+   "en": "withdrawn",
+   "fr": "retiré",
+   "de": "zurückgezogen",
+   "nl": "ingetrokken",
+   "uk": "відкликано"
   },
   {
    "en": "without",
@@ -2978,6 +7339,55 @@
    "uk": "слова"
   },
   {
+   "en": "wrap",
+   "fr": "encapsuler",
+   "de": "verpacken",
+   "nl": "verpakken",
+   "uk": "обгорнути"
+  },
+  {
+   "en": "wrapped",
+   "fr": "encapsulé",
+   "de": "verpackt",
+   "nl": "verpakt",
+   "uk": "обгорнуто"
+  },
+  {
+   "en": "wraps",
+   "fr": "encapsule",
+   "de": "verpackt",
+   "nl": "verpakt",
+   "uk": "обгортає"
+  },
+  {
+   "en": "write",
+   "fr": "écrire",
+   "de": "schreiben",
+   "nl": "schrijven",
+   "uk": "записати"
+  },
+  {
+   "en": "writer",
+   "fr": "enregistreur",
+   "de": "Schreiber",
+   "nl": "schrijver",
+   "uk": "записувач"
+  },
+  {
+   "en": "writing",
+   "fr": "écriture",
+   "de": "schreibt",
+   "nl": "schrijft",
+   "uk": "запис"
+  },
+  {
+   "en": "wrong",
+   "fr": "faux",
+   "de": "falsch",
+   "nl": "fout",
+   "uk": "неправильно"
+  },
+  {
    "en": "yellow",
    "fr": "jaune",
    "de": "gelb",
@@ -2992,11 +7402,39 @@
    "uk": "так"
   },
   {
+   "en": "yet",
+   "fr": "encore",
+   "de": "noch",
+   "nl": "nog",
+   "uk": "ще"
+  },
+  {
    "en": "your",
    "fr": "votre",
    "de": "Ihr",
    "nl": "uw",
    "uk": "ваш"
+  },
+  {
+   "en": "zero",
+   "fr": "zéro",
+   "de": "Null",
+   "nl": "nul",
+   "uk": "нуль"
+  },
+  {
+   "en": "zeros",
+   "fr": "zéros",
+   "de": "Nullen",
+   "nl": "nullen",
+   "uk": "нулі"
+  },
+  {
+   "en": "zip",
+   "fr": "zip",
+   "de": "Zip",
+   "nl": "zip",
+   "uk": "zip"
   }
  ]
 }
