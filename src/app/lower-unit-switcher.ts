@@ -29,7 +29,7 @@
  */
 
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
-import { monitorSeam, watchMonitorSeam } from './monitor-seam';
+import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -366,6 +366,39 @@ export function initLowerUnitSwitcher(): void {
   let rackA: LowerUnitMode = 'routing', pageA = 0;
   let rackB: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_B_KEY) as LowerUnitMode | null; return v && MODES.includes(v) ? v : 'monitoring'; } catch { return 'monitoring'; } })();
   let pageB = 0;
+  /**
+   * APK.audio over more than one monitor (user, 2026-12-06: "this should repeat every monitor width", "every monitor
+   * width should detect a start so there are no half modules"): each monitor its own pair of racks and side panels,
+   * starting at its own left edge. The first monitor is rack A over rack B; each one after takes a pair of its own,
+   * first filled in this order with what the monitors before it do not show (user, 2026-12-06: "dual racks should fill
+   * MIXER FIRST with routers, then filters and dynamics, then intercom and monitors").
+   */
+  type Slot = [LowerUnitMode, number];
+  const FILL: [LowerUnitMode, LowerUnitMode][] = [['faders', 'fadersroute'], ['filters', 'compressor'], ['coms', 'monitoring']];
+  const extra: { a: Slot; b: Slot }[] = [];
+  let segs = 1;
+  const slotOf = (seg: number, row: 'a' | 'b'): Slot => seg === 0 ? (row === 'a' ? [rackA, pageA] : [rackB, pageB]) : extra[seg - 1]![row];
+  const setSlot = (seg: number, row: 'a' | 'b', v: Slot) => {
+    if (seg === 0) { if (row === 'a') [rackA, pageA] = v; else [rackB, pageB] = v; } else extra[seg - 1]![row] = v;
+  };
+  /** the monitors' pairs: as many as the window covers, a new one filled from FILL */
+  const fillSegments = (n: number) => {
+    extra.length = Math.min(extra.length, n - 1);
+    while (extra.length < n - 1) {
+      const used = new Set<LowerUnitMode>([rackA, rackB, ...extra.flatMap((x) => [x.a[0], x.b[0]])]);
+      const pair = FILL.find(([x, y]) => !used.has(x) && !used.has(y))
+        ?? [...FILL.flat(), ...MODES].filter((m) => m !== 'loudness' && m !== 'settings' && !used.has(m)).slice(0, 2) as [LowerUnitMode, LowerUnitMode];
+      extra.push({ a: [pair[0], 0], b: [pair[1] ?? pair[0], 0] });
+    }
+  };
+  /** a view put on a monitor's rack: where it showed before takes what this rack showed (one view shows once) */
+  const place = (seg: number, row: 'a' | 'b', v: Slot) => {
+    const old = slotOf(seg, row);
+    for (let k = 0; k < segs; k++) for (const r of ['a', 'b'] as const) {
+      if ((k !== seg || r !== row) && slotOf(k, r)[0] === v[0]) setSlot(k, r, old);
+    }
+    setSlot(seg, row, v);
+  };
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
   const groups = menu ? groupMenu(menu) : [];
   const openGroup = (g: HTMLElement | null) => groups.forEach((x) => {
@@ -503,6 +536,10 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }
     const two = quad || apk; // two racks: A and B
+    const starts = apk ? monitorStarts() : [0];
+    segs = starts.length;
+    fillSegments(segs);
+    apkGrid(starts);
     const picked = mode !== 'loudness' && (mode !== rackA || page !== pageA);
     // Settings is over every rack (user, 2026-12-06: "settings should always be over all racks"): it never becomes rack
     // A or B, so leaving it gives back the racks as they were
@@ -517,6 +554,14 @@ export function initLowerUnitSwitcher(): void {
       if (pv && pv !== rackA) { rackB = pv; pageB = 0; }
     }
     if (rackA === rackB && pageA === pageB) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
+    // a view picked on the first monitor that another monitor showed: that monitor takes one nobody shows
+    if (apk) for (const x of extra) for (const r of ['a', 'b'] as const) {
+      const used = new Set<LowerUnitMode>([rackA, rackB, ...extra.flatMap((y) => [y.a, y.b].filter((z) => z !== x[r]).map((z) => z[0]))]);
+      if (x[r][0] === rackA || x[r][0] === rackB || (r === 'b' && x.b[0] === x.a[0])) {
+        const free = [...FILL.flat(), ...MODES].find((m) => m !== 'loudness' && m !== 'settings' && !used.has(m));
+        if (free) x[r] = [free, 0];
+      }
+    }
     const buttons = all();
     for (const btn of buttons) {
       const on = btn.dataset.view === mode && pageOf(btn) === page;
@@ -558,6 +603,12 @@ export function initLowerUnitSwitcher(): void {
         const el = document.getElementById(id);
         if (!el) continue;
         // quadrants: loudness always, rack A on the left, rack B on the right
+        // a monitor after the first: its pair in its own grid areas (a1 / b1 …)
+        const on = allOver ? -1 : extra.findIndex((x) => x.a[0] === m || x.b[0] === m);
+        const xr = on >= 0 ? (extra[on]!.a[0] === m ? 'a' : 'b') : '';
+        el.style.gridArea = on >= 0 ? `${xr}${on + 1}` : '';
+        el.classList.toggle('apk-x-b', xr === 'b');
+        if (on >= 0) { el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
         const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB;
         el.classList.toggle('quad-a', two && a && !allOver);
         el.classList.toggle('quad-b', b);
@@ -600,10 +651,13 @@ export function initLowerUnitSwitcher(): void {
    * rack row" … "this right space … should turn into the drop left menus from the right side here on this panel").
    * A view picked there goes on that row.
    */
-  const sides = (['a', 'b'] as const).map((row) => {
+  const sides: HTMLElement[] = [];
+  const makeSide = (row: 'a' | 'b', seg: number) => {
     const el = document.createElement('div');
     el.className = `apk-side apk-side-${row}`;
     el.dataset.row = row;
+    el.dataset.seg = String(seg);
+    if (seg) el.style.gridArea = `s${row}${seg}`;
     el.innerHTML = `<div class="apk-side-now"></div>` + GROUPS.map(([name]) =>
       `<div class="apk-side-group" data-group="${name}"><button type="button" class="apk-side-key"><span class="footer-view-led"></span><span>${name}</span></button><div class="apk-side-list" role="menu"></div></div>`).join('');
     document.querySelector('.meter-stack')?.appendChild(el);
@@ -614,7 +668,7 @@ export function initLowerUnitSwitcher(): void {
       if (item) {
         el.querySelectorAll('.apk-side-group.open').forEach((g) => g.classList.remove('open'));
         const v = item.dataset.view as LowerUnitMode, p = +(item.dataset.page || 0);
-        if (row === 'a') setMode(v, p); else putB(v, p);
+        if (seg) { place(seg, row, [v, p]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p);
         return;
       }
       const g = t.closest<HTMLElement>('.apk-side-group');
@@ -625,11 +679,11 @@ export function initLowerUnitSwitcher(): void {
       // "then clicking again cycles the racks"); the list stays open with the one showing lit
       const keys = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [];
       if (!keys.length) return;
-      const [cv, cp] = row === 'a' ? [rackA, pageA] : [rackB, pageB];
+      const [cv, cp] = slotOf(seg, row);
       const at = keys.findIndex((k) => k.dataset.view === cv && pageOf(k) === cp);
       const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
       const nv = next.dataset.view as LowerUnitMode, np = pageOf(next);
-      if (row === 'a') setMode(nv, np); else putB(nv, np);
+      if (seg) { place(seg, row, [nv, np]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nv, np); else putB(nv, np);
       const list = g.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [mv, mp] = [nv, np];
@@ -646,14 +700,30 @@ export function initLowerUnitSwitcher(): void {
       }
       g.classList.add('open');
     });
+    sides.push(el);
     return el;
-  });
+  };
+  makeSide('a', 0); makeSide('b', 0);
+  /** APK.audio's grid: per monitor a rack column and its side panels, each column from that monitor's left edge */
+  function apkGrid(starts: number[]): void {
+    const stack = document.querySelector<HTMLElement>('.meter-stack');
+    if (!stack) return;
+    while (sides.length < starts.length * 2) { const k = sides.length >> 1; makeSide('a', k); makeSide('b', k); }
+    sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length; });
+    if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = ''; return; }
+    const W = stack.clientWidth || window.innerWidth;
+    const side = 'var(--apk-side-w, 96px)';
+    stack.style.gridTemplateColumns = starts.map((x, i) => `calc(${(starts[i + 1] ?? W) - x}px - ${side}) ${side}`).join(' ');
+    const row = (r: 'a' | 'b') => `"${starts.map((_, i) => (i ? `${r}${i} s${r}${i}` : `${r} s${r}`)).join(' ')}"`;
+    stack.style.gridTemplateAreas = `${row('a')} ${row('b')}`;
+  }
   document.addEventListener('click', () => document.querySelectorAll('.apk-side-group.open').forEach((x) => x.classList.remove('open')));
   /** each panel names its row's view and lights its group */
   const paintSides = () => {
     if (!menu) return;
     sides.forEach((el) => {
-      const [v, p] = el.dataset.row === 'a' ? [rackA, pageA] : [rackB, pageB];
+      if (el.hidden) return;
+      const [v, p] = slotOf(+el.dataset.seg!, el.dataset.row as 'a' | 'b');
       const key = menu.querySelector<HTMLElement>(`[data-view="${v}"]${p ? `[data-page="${p}"]` : ':not([data-page])'}`);
       const grp = key?.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
       const name = (key?.querySelector('.footer-view-name')?.textContent ?? v).toUpperCase();

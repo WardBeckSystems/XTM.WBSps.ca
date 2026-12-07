@@ -23,10 +23,33 @@ export function monitorSeam(): number | null {
 
 /** Call back when the seam moves (the window dragged to other monitors has no event: looked at once a second) */
 export function watchMonitorSeam(cb: () => void): void {
-  let last = `${monitorSeam()}`;
+  const at = () => `${monitorSeam()}|${monitorStarts().join()}`;
+  let last = at();
   window.setInterval(() => {
     if (document.hidden) return;
-    const now = `${monitorSeam()}`;
+    const now = at();
     if (now !== last) { last = now; cb(); }
   }, 1000);
+}
+
+/**
+ * Where every monitor the window covers starts, in page pixels from the window's left (user, 2026-12-06: "this should
+ * repeat every monitor width", "every monitor width should detect a start so there are no half modules"): 0, then each
+ * monitor edge inside the window, the monitors taken as the one the window is mostly on (its width), side by side.
+ * An edge counts when a quarter of a monitor stands on each side of it. ?monitors=N (testing) splits the window in N.
+ */
+export function monitorStarts(): number[] {
+  const test = +(new URLSearchParams(location.search).get('monitors') ?? 0);
+  if (test > 1) return Array.from({ length: Math.floor(test) }, (_, i) => Math.round((window.innerWidth / Math.floor(test)) * i));
+  const s = window.screen as Screen & { availLeft?: number; left?: number };
+  const left = s.availLeft ?? s.left ?? 0, sw = s.width, ow = window.outerWidth;
+  if (!ow || !sw) return [0];
+  const k = window.innerWidth / ow, x0 = window.screenX, x1 = x0 + ow;
+  const out = [0];
+  // the edges of monitors that many widths to either side of this one
+  for (let m = Math.floor((x0 - left) / sw) - 1; m <= Math.ceil((x1 - left) / sw) + 1; m++) {
+    const e = left + m * sw;
+    if (e - x0 > sw / 4 && x1 - e > sw / 4) out.push(Math.round((e - x0) * k));
+  }
+  return [...new Set(out)].sort((a, b) => a - b);
 }

@@ -50,3 +50,7 @@ html.xtm-apk .apk-side-b { grid-area: sb; border-top: 2px solid #f4902c; }
 .apk-side .footer-view-led { flex: 0 0 auto; }
 /* Settings over both racks and their side panels (lower-unit-switcher.ts allOver) */
 html.xtm-apk .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; min-height: 0; position: relative; z-index: 7; align-self: stretch; overflow: auto; background: var(--bg-color, #0b0c0e); }
+/* a monitor after the first (lower-unit-switcher.ts apkGrid): its bottom rack under the same orange line */
+html.xtm-apk .meter-stack > .apk-x-b { min-height: 0; border-top: 2px solid #f4902c; }
+html.xtm-apk .meter-stack > [style*="grid-area"] { min-height: 0; min-width: 0; }
+html.xtm-apk .apk-side[hidden] { display: none; }
