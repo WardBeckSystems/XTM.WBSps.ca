@@ -15,7 +15,7 @@ const NAMES_KEY = 'xtm.faders.names';
 const NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}'); } catch { return {}; } })();
 const nameOf = (n: number) => (NAMES[n] || `${n > 8 ? 'ST' : 'CH'} ${n}`).toUpperCase();
 import { m470fHtml, pgPos, auxRot, sensRot } from './M470F';
-import { micPanelHtml, paintMicPanel, micClick, loadMics } from './mic-panel';
+import { micPanelHtml, paintMicPanel, micClick, loadMics, tickMic, micPress } from './mic-panel';
 
 /** Two racks showing (APK.audio, quadrants): ROUTE opens the ROUTE rack in the other one (lower-unit-switcher.ts) */
 const twoRacks = () => document.documentElement.classList.contains('xtm-apk') || document.documentElement.classList.contains('xtm-quad');
@@ -42,7 +42,7 @@ export class FadersView {
     window.addEventListener('hashchange', () => this.fromAddress());
     window.addEventListener('xtm-address', () => this.fromAddress());
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.mic !== null && this.el.offsetParent !== null) this.openMic(null); });
-    this.el.addEventListener('pointerdown', (e) => this.hold(e));
+    this.el.addEventListener('pointerdown', (e) => { if (this.mic === null || !micPress(e, this.el, this.mic)) this.hold(e); });
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-mf-ch]');
       if (t) faders.set({ ch: +t.dataset.mfCh!, flow: t.value });
@@ -172,7 +172,11 @@ export class FadersView {
   }
 
   /** Each frame the rack shows and the TAP spoke: the meter bars (0 at the top = 0 dBFS, the foot −60). */
+  private lastFrame = 0;
   private paint(): void {
+    const now = performance.now();
+    if (this.mic !== null) tickMic(this.el, this.mic, this.lastFrame ? (now - this.lastFrame) / 1000 : 0);
+    this.lastFrame = now;
     if (faders.stamp === this.stamp) return;
     this.stamp = faders.stamp;
     for (const c of faders.s.channels) {

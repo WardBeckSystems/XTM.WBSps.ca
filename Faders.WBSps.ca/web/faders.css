@@ -77,3 +77,6 @@
 .mic-rings .dm-step .dm-step-scr, .mic-rings .dm-step .dm-step-keys { max-width: none; }
 .mic-ro .dm-step-scr { cursor: default; }
 .mic-close { align-self: flex-end; width: auto; padding: 0 12px; }
+/* the live gooseneck (gooseneck.ts): the board is its desk; drag the neck, it sags back slowly */
+.mic-gooseneck { touch-action: none; user-select: none; cursor: grab; }
+.mic-gooseneck:active { cursor: grabbing; }

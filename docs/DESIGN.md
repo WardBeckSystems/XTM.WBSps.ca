@@ -115,6 +115,9 @@ them all; TYPE and PATTERN screens, PATTERN a ring when the mic has more than on
 Microphones.Like.audio submodule (LikeDotAudio, 1,962 mics, 205 makers): `node tools/build-mics.mjs` → public/microphones.json,
 fetched when a mic panel first opens; its drawings/ (body + pattern SVGs, render.js) draw the picture. A channel's mic is
 kept in the browser (xtm.faders.mics). Address #faders/<skin>/m470r.<n>; CLOSE, Escape or holding again: back to the rack.
+A gooseneck mic (body gooseneck: podium, lectern, talkback) is live (gooseneck.ts): a chain of segments on a desk
+flange that sags slowly under its own weight (about 80 s from standing to the desk), the pattern riding the capsule;
+drag it and the neck bends after the hand (FABRIK, a coil's tightest bend per joint), let go and it sags again.
 Each M470F has a yellow name screen over its foot keys (dot keyboard, localStorage xtm.faders.names). With two racks showing (APK.audio, quadrants), ROUTE opens the FADER ROUTE rack (all ten on their ROUTE page, column
 for column) in the other rack: up top when the faders are at the bottom, and the other way round; FADER there puts that
 rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
