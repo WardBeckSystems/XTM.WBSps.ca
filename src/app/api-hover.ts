@@ -130,6 +130,18 @@ function showLens(at: HTMLElement): void {
   at.setAttribute('data-hv-at', '');
   const copy = src.cloneNode(true) as HTMLElement;
   at.removeAttribute('data-hv-at');
+  // what the page hides stays hidden in the copy: a rule by id (APK.audio's #pod22Wrap { display: none }, the XTM-4
+  // meters drawn unseen in #visualizerStage, opacity 0) no longer reaches it once its ids go (user, 2026-12-06: "i see
+  // some xtm 4 and pod 22")
+  const hide = (real: Element, twin: Element) => {
+    const cs = getComputedStyle(real);
+    if (cs.display === 'none') { (twin as HTMLElement).style.setProperty('display', 'none', 'important'); return; }
+    // unseen but in place (opacity 0 keeps its room, so the copy keeps it too)
+    if (cs.opacity === '0') { (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important'); return; }
+    if (cs.visibility === 'hidden') (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important');
+    for (let i = 0; i < real.children.length; i++) if (twin.children[i]) hide(real.children[i], twin.children[i]);
+  };
+  hide(src, copy);
   copy.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
   const reals = src.querySelectorAll('canvas'), fakes = copy.querySelectorAll('canvas');
   reals.forEach((c, i) => { try { fakes[i]?.getContext('2d')?.drawImage(c, 0, 0); } catch { /* tainted */ } });
