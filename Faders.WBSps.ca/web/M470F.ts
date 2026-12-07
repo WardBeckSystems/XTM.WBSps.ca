@@ -26,7 +26,8 @@ const dB = (v: number, off: number) => (v <= off ? 'OFF' : `${v > 0 ? '+' : ''}$
 
 /** A red input selector: any MXL flow but the rack's own outputs. */
 function pick(c: FaderCh): string {
-  const opts = racks.flows.filter((f) => !OWN.includes(f.id))
+  // never the rack's own outputs (MASTER, SUB, AUX, each SUB / AUX summing output, the insert sends)
+  const opts = racks.flows.filter((f) => !OWN.includes(f.id) && !f.id.startsWith('wbs-faders-'))
     .map((f) => `<option value="${esc(f.id)}"${f.id === c.flow ? ' selected' : ''} title="${esc(`${f.domain} · ${f.channels} ch`)}">${esc(f.label)} (${f.channels})</option>`).join('');
   const lost = c.flow && !racks.flows.some((f) => f.id === c.flow) ? `<option value="${esc(c.flow)}" selected>${esc(c.label || c.flow)}</option>` : '';
   const name = `${c.stereo ? 'ST' : 'CH'} ${c.ch}`;
