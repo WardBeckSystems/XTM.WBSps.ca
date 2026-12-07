@@ -6,7 +6,7 @@
  * beside index.html), so a new quote is an edit to that file and a deploy.
  */
 
-import { onLanguage } from './rosetta';
+import { onLanguage } from '../../Rosetta.WBSps.ca/web/rosetta';
 
 interface Quote { quote: string; by: string; where?: string; date?: string; in?: Partial<Record<'fr' | 'de' | 'nl' | 'uk', string>> }
 
@@ -31,7 +31,7 @@ export function initTestimonials(): void {
     const q = list[i];
     if (!q) return;
     const who = [q.by, q.where].filter(Boolean).map(esc).join(', ');
-    // in the language shown (the MXL logo, src/app/rosetta.ts) when it has been put into it; the words as said in the tooltip
+    // in the language shown (the MXL logo, Rosetta.WBSps.ca/web/rosetta.ts) when it has been put into it; the words as said in the tooltip
     const said = q.in?.[document.documentElement.lang as keyof NonNullable<Quote['in']>];
     fig.innerHTML = `<blockquote class="quote-text notranslate"${said ? ` title="${esc(q.quote)}"` : ''}>${esc(said ?? q.quote)}</blockquote><figcaption class="quote-by">— ${who}</figcaption>`;
     card.querySelector('.quote-count')!.textContent = `${i + 1} / ${list.length}`;

@@ -1,7 +1,7 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /** 5x7 dot-matrix SVG renderer (VFD display). */
 import { dotGlyph } from './font-5x7';
-import { rosettaDots, onLanguage } from '../../../app/rosetta';
+import { rosettaDots, onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
 
 /**
  * The dots of one colour are one <path> (each dot a zero-length round-capped stroke), not a <circle> each: a screen of
@@ -47,7 +47,7 @@ export function dotPaths(d: Record<string, string>, r: number): string {
   return s;
 }
 
-/** The language changed (src/app/rosetta.ts): every screen on the page drawn again in it, in place. */
+/** The language changed (Rosetta.WBSps.ca/web/rosetta.ts): every screen on the page drawn again in it, in place. */
 onLanguage(() => {
   document.querySelectorAll<SVGGElement>('g.dm-text[data-dm]').forEach((g) => {
     try {

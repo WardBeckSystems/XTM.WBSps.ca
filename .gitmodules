@@ -55,3 +55,6 @@
 [submodule "StudioAudience.WBSps.ca"]
 	path = StudioAudience.WBSps.ca
 	url = https://github.com/WardBeckSystems/StudioAudience.WBSps.ca.git
+[submodule "Rosetta.WBSps.ca"]
+	path = Rosetta.WBSps.ca
+	url = https://github.com/WardBeckSystems/Rosetta.WBSps.ca.git

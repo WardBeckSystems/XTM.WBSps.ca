@@ -19,7 +19,7 @@
 
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { shownEvery } from '../modules/visible-loop';
-import { onLanguage, rosetta } from '../app/rosetta';
+import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 4000;

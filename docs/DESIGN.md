@@ -338,10 +338,14 @@ Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights 
 
 ## 9. Languages: the Rosetta Stone
 
-`public/rosetta.json` is the word list: every word of the console beside its French, German, Dutch and Ukrainian
+The Rosetta Stone is its own repository, [Rosetta.WBSps.ca](https://github.com/WardBeckSystems/Rosetta.WBSps.ca)
+(submodule `Rosetta.WBSps.ca/`, user 2026-12-07): the word lists, the engine (`web/`), the guide; `public/` links
+`rosetta.json`, `rosetta/` and `rosetta.html` to it.
+
+`Rosetta.WBSps.ca/rosetta.json` is the word list: every word of the console beside its French, German, Dutch and Ukrainian
 (user, 2026-12-06). In the MXL theme the MXL logo pushed again turns all the text to the next language
 (English → Français → Deutsch → Nederlands → Українська); coming into MXL from another theme starts in English, and
-the other themes are always English. `src/app/rosetta.ts` does it word by word, the longest phrase first, keeping the
+the other themes are always English. `Rosetta.WBSps.ca/web/rosetta.ts` does it word by word, the longest phrase first, keeping the
 original's case: page text, titles and aria labels (kept up by a MutationObserver), canvas text, and the dot-matrix
 screens (`renderDotMatrix` keeps each screen's English and draws it again in place; Ukrainian capitals are in the 5x7
 font, accents fold to their letter). Names joined by `.` `-` `_` `/` `@` (APK.audio, wbs-coms-line1), model numbers and
@@ -351,12 +355,12 @@ lists them.
 Every language of the EBU list, each in each country it is spoken in, is an address (user, 2026-12-06: "I would like
 each of these to be a part of the URL"): `xtm.wbsps.ca/fr-CA`, `/de-CH`, `/ar-EG` … opens MXL in that language, and
 each push of the logo writes the language shown into the address (`history.replaceState`; English with no address of
-its own is the bare address). `src/app/locales.ts` lists the 43 languages and their countries. The logo steps
+its own is the bare address). `Rosetta.WBSps.ca/web/locales.ts` lists the 43 languages and their countries. The logo steps
 only the EBU five (`CYCLE`: en fr de nl uk; user: "EBU 5 only"), from any other language back to English; the other
 38 are reached by their address. The next language stays in the country when it is spoken there (en-CA → fr-CA). The
-first five keep their words in `rosetta.json`; the other 38 are `public/rosetta/<code>.json` (`{code, name, dir,
+first five keep their words in `rosetta.json`; the other 38 are `Rosetta.WBSps.ca/rosetta/<code>.json` (`{code, name, dir,
 words: {english: translation}}`), fetched when first shown. A word a file lacks shows in English:
-`node tools/check-rosetta.mjs` (part of `npm run build`) lists what each lacks and writes `public/rosetta/languages.json`
+`node Rosetta.WBSps.ca/tools/check-rosetta.mjs` (part of `npm run build`) lists what each lacks and writes `Rosetta.WBSps.ca/rosetta/languages.json`
 for the guide, which links every address. Swiss German writes ss for ß. Arabic and Hebrew run right to left inside
 their own text (the layout is not mirrored); dot-matrix screens draw them right to left. The 5x7 letters of the other
 scripts (Greek, Cyrillic, Armenian, Georgian, Hebrew, Arabic, Tifinagh, Ł Ø Æ …) are in `font-5x7-world.ts`.
@@ -364,7 +368,7 @@ scripts (Greek, Cyrillic, Armenian, Georgian, Hebrew, Arabic, Tifinagh, Ł Ø Æ
 page for it.
 
 **The logo cycle** steps the EBU five only (English, French, German, Dutch, Ukrainian; `CYCLE` in
-`src/app/locales.ts`); the other languages open by their address (/es-ES …).
+`Rosetta.WBSps.ca/web/locales.ts`); the other languages open by their address (/es-ES …).
 
 **Names** (`"name": true` in `rosetta.json`): products, companies, systems, people (Ward-Beck, Linux, Dante,
 Bluetooth, Bit Spitter) stay as written in the Latin-letter languages and are spelt in Cyrillic in Ukrainian
