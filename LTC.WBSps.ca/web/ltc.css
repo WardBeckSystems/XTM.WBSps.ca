@@ -43,7 +43,7 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .tcr-mod .tcr-pk { position: absolute; top: 0; bottom: 0; width: 2px; left: 0; background: #e6eaee; }
 .tcr-mod .tcr-scale { display: flex; justify-content: space-between; width: 100%; font: 700 0.42rem/1 ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); }
 /* the big timecode, HH MM over SS FF (index.ts) */
-.ltc-mod .ltc-big { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 8px 8px 4px; }
+.ltc-mod .ltc-big { flex: none; display: grid; grid-template-columns: 1fr; gap: 4px; padding: 8px 8px 4px; }
 .ltc-mod .ltc-big .ltc-div { display: block; width: 100%; max-width: 100%; aspect-ratio: 2 / 1.55; }
 .ltc-mod .ltc-gen { max-height: 120px; }
 /* a timecode split HH:MM:SS: · FF, one line (ltc.ts tcSplitHtml) */

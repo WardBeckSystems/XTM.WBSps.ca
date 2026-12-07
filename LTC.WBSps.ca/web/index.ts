@@ -56,10 +56,10 @@ const always = (key: string, ref: Ref) => key === '100' && (ref === 'utc' || ref
 function moduleHtml(r: Rate): string {
   return `<section class="wbs-mod ltc-mod" data-ltc="${r.key}" aria-label="${r.model} LTC Generator ${r.name} fps" title="${r.model}: SMPTE ST 12-1 linear timecode, ${r.name} fps">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${r.model}</span></div>
-    <!-- the timecode big, in its divisions, HH MM over SS FF (user, 2026-12-06: "a little bigger or just show the
-         trailing number change", "a BIG division of the TCG value", "the sub ones are just enables based on the time"):
-         the running generator's (UTC first, then COMPUTER TIME, then OFFSET), in its colour; the three under it RUN keys -->
-    <div class="ltc-big" data-ltc-big="${r.key}">${['HH', 'MM', 'SS', 'FF'].map((d) => `<span class="dm-name ltc-div" data-ltc-div="${d}" title="${d}"></span>`).join('')}</div>
+    <!-- the frames ONLY, big: the last two digits of the running generator's timecode (user, 2026-12-06: "all displays
+         on all tcg at the top shall be the last two digits ONLY"; earlier "just show the trailing number change"):
+         UTC first, then COMPUTER TIME, then OFFSET, in its colour; the three under it RUN keys -->
+    <div class="ltc-big" data-ltc-big="${r.key}"><span class="dm-name ltc-div" data-ltc-div="FF" title="FF"></span></div>
     ${REFS.map((ref) => genHtml(r, ref)).join('')}
     <div class="wbs-mod-does">SMPTE LTC / GEN ${r.name}</div>
   </section>`;
@@ -108,8 +108,8 @@ export class LtcView {
       // only a generator that runs shows its timecode (user, 2026-12-06: "only the started ones should count")
       const ref = REFS.find((x) => ltc.active(r.key, x) || (always(r.key, x) && ltc.online));
       const divs = this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`);
-      const parts = ref ? label(r, (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400).split(/[:;.]/) : [];
-      divs.forEach((el, i) => setDotName(el, parts[i] ?? '', 2, ref ? INK[ref] : 'green'));
+      const ff = ref ? label(r, (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400).slice(-2) : '';
+      divs.forEach((el) => setDotName(el, ff, 2, ref ? INK[ref] : 'green'));
       this.el.querySelector(`[data-ltc-lock="${r.key}"]`)?.classList.toggle('lit', ltc.online && ntp);
     }
   }

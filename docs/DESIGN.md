@@ -124,10 +124,10 @@ edgewise VU's dial logo follows the theme (WBS, McCurdy badge, MXL). In APK the 
 
 ### Transmitters by group, a page each
 
-The transmitters (MXL67) are one page per group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX,
+The transmitters (MXL67) are one page per group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE,
 FADERS …), each tab named for its group (data-rack-page-names). With two racks showing, a transmitters page brings
 what feeds it into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
-generators, FILTERS / DYNAMICS their racks, PRE-MIX, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
+generators, FILTERS / DYNAMICS their racks, PRE-MIX, STAGE, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
 
 ### Pairs in APK.audio's two racks
 
@@ -140,10 +140,23 @@ and FADER ROUTE (PARTNER, lower-unit-switcher.ts).
 Each M457 input is its own module (two M457s: eight modules) and each M457A channel too (two). Channel A and B carry
 yellow names (dot keyboard, localStorage xtm.premix.bus); the M457s' A / B keys are labelled with them.
 
+### STAGE
+
+MIX → STAGE (Stage.WBSps.ca, Tap apps/stage /api/stage; user, 2026-12-06: "a STAGE that is a 3D SET that has a BUNCH
+OF POSITIONS ON IT … a mix module that is 8 modules wide … the 3d space is where and how the mix is panned and how
+tall it is is how loud it is"). One rack: the M456 STAGE eight wide (the set fills its face), the M456B POSITION and
+the M477 MASTER. Sixteen positions on the set, each a receiver summed to mono: where it stands is its pan (across L … R;
+upstage = the front speakers, downstage = the surrounds), how tall its column is its level (flat OFF … +10 dB). Drag a
+column to move it, drag its top or turn the wheel over it for its level, click to pick it. Columns green while they
+play, the legend colour while assigned and quiet, grey while OFF; the picked one ringed yellow, its name yellow (dot
+keyboard, localStorage xtm.stage.names). The POSITION module is the picked one (red source selector, BACK / NEXT,
+LEVEL, lamp, ON); MASTER picks FORMAT 2.0 / 4.0 / 5.1 (the speakers drawn on the set, each lit by its channel), VU,
+MASTER LEVEL. The pan keeps the power; the mix is one transmitter, wbs-stage-mix, as wide as the format.
+
 ### TCG timecode big
 
-Each TCG module shows its running generator's timecode big, in its divisions, HH MM over SS FF (UTC first, then
-COMPUTER TIME, then OFFSET, in that generator's colour); under it the three generators are only their RUN enables
+Each TCG module's top screen shows ONLY the last two digits (FF, the frames) of its running generator's timecode,
+big (UTC first, then COMPUTER TIME, then OFFSET, in that generator's colour); under it the three generators are only their RUN enables
 (and OFFSET's zone pick).
 
 ### Lone panels
