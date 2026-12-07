@@ -772,6 +772,7 @@ export function initLowerUnitSwitcher(): void {
       after = b;
     }
     if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
+    else if (apkTheme()) paintSides(); // a side panel naming a tab that has its key only now
     if (bar) requestAnimationFrame(fit);
   });
 
@@ -819,6 +820,22 @@ export function initLowerUnitSwitcher(): void {
     });
   });
 
+  // a view's own key to another of its tabs (the INTERCOM's MATRIX / PANELS): in two racks, the rack it is on turns
+  window.addEventListener('xtm-view-page', (e) => {
+    const { view } = (e as CustomEvent).detail ?? {};
+    let { page } = (e as CustomEvent).detail ?? {};
+    if (!twoRacks() || typeof page !== 'number' || !(view in STAGES)) return;
+    // a rack holding the whole view on one tab has no other tab to turn to
+    const pages = +(document.getElementById(STAGES[view as LowerUnitMode].ids[0]!)?.dataset.rackPages || 1);
+    page = Math.min(page, pages - 1);
+    for (let k = 0; k < segs; k++) for (const r of ['a', 'b'] as const) {
+      if (slotOf(k, r)[0] !== view) continue;
+      e.preventDefault();
+      if (k === 0 && r === 'a') setMode(view, page);
+      else { setSlot(k, r, [view, page]); setMode(currentMode, currentPage, false); }
+      return;
+    }
+  });
   (window as any).setLowerUnitMode = (m: LowerUnitMode) => { if (MODES.includes(m)) setMode(m); };
   // a view opened in the other rack, beside the one showing `beside` (the FADERS ROUTE rack over or under the faders);
   // false when there are not two racks or `beside` is not in either
