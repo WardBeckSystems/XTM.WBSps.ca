@@ -34,3 +34,9 @@
 [submodule "Microphones.Like.audio"]
 	path = Microphones.Like.audio
 	url = https://github.com/LikeDotAudio/APK.softapp.DATABASE.Microphones.Like.audio.git
+[submodule "PL400.WBSps.ca"]
+	path = PL400.WBSps.ca
+	url = https://github.com/WardBeckSystems/PL400.WBSps.ca.git
+[submodule "Cart-Library.WBSps.ca"]
+	path = Cart-Library.WBSps.ca
+	url = https://github.com/WardBeckSystems/Cart-Library.WBSps.ca.git

@@ -131,7 +131,7 @@ edgewise VU's dial logo follows the theme (WBS, McCurdy badge, MXL). In APK the 
 
 ### Transmitters by group, packed into the rack
 
-The transmitters (MXL67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE,
+The transmitters (MXL67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE, CARTS,
 FADERS …). The next group fills the empty space the one before it leaves (2026-12-06), so a rack is never a group and
 blanks; a group starts a new tab only when the rest of the tab can't hold it whole (rack-ratio.ts data-rack-group).
 Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-page-names). With two racks showing, a
@@ -161,6 +161,20 @@ play, the legend colour while assigned and quiet, grey while OFF; the picked one
 keyboard, localStorage xtm.stage.names). The POSITION module is the picked one (red source selector, BACK / NEXT,
 LEVEL, lamp, ON); MASTER picks FORMAT 2.0 / 4.0 / 5.1 (the speakers drawn on the set, each lit by its channel), VU,
 MASTER LEVEL. The pan keeps the power; the mix is one transmitter, wbs-stage-mix, as wide as the format.
+
+### CARTS (TONES)
+
+TONES → CARTS (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing files", "a
+rack under tones that plays these carts", "a library module manager … handles the save and the playlists all in the
+dot matrix style"; each its own folder and repo). One rack of ten: the cart LIBRARY two wide (Cart-Library.WBSps.ca:
+PLAYLIST screen with BACK / NEXT / SAVE (lit while not kept) / SAVE AS (dot keyboard) / DELETE (press twice), the
+LIBRARY folder's files and the playlist's TRACKS as red line lists, picked line green) and eight PL400s
+(PL400.WBSps.ca). A PL400 is four carts: a red two-row selector screen (click: pick a library file for that place;
+green while playing), the PLAY key under it (its place in the playlist on the cap; press = from the top, again =
+stop; lit while playing, blinking in its last 10 %) and LOOP beside it. The playlist lays across the carts in order
+(PL400 #1 tracks 1-4, #2 5-8 …); a PL400's top screw moves it on four tracks, round to the start. The TAP plays them
+(apps/carts, /api/carts: library ~/Music/Carts or WBS_CARTS_DIR, playlists in carts.json); each PL400 one stereo
+transmitter, wbs-carts-pl400-<n> (group CARTS).
 
 ### TCG timecode big
 

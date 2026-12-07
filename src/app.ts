@@ -58,6 +58,7 @@ import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
 import { LtcView } from '../LTC.WBSps.ca/web';
+import { CartsView } from './views/carts-view';
 import { PreMixView } from '../PreMix.WBSps.ca/web';
 import { StageView } from '../Stage.WBSps.ca/web';
 import { FadersView } from '../Faders.WBSps.ca/web';
@@ -226,6 +227,8 @@ export async function initApp(): Promise<void> {
   if (fadersRouteStageEl) new FadersView(fadersRouteStageEl, true).build();
   const ltcStageEl = document.getElementById('ltcStage');
   if (ltcStageEl) new LtcView(ltcStageEl).build();
+  const cartsStageEl = document.getElementById('cartsStage');
+  if (cartsStageEl) new CartsView(cartsStageEl).build();
   const comsStageEl = document.getElementById('comsStage');
   if (comsStageEl) new ComsView(comsStageEl).build();
   const distributionStageEl = document.getElementById('distributionStage');

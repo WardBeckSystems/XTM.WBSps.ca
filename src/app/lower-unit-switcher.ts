@@ -24,6 +24,7 @@
  * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards) and the phase meter
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
  * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
+ * - carts:      the CARTS rack: the cart LIBRARY and eight PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter
  * - timing:     PTP grandmasters and clocks
  * - logging:    telemetry export and the TAP's live log
@@ -115,7 +116,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'faders' | 'fadersroute' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'faders' | 'fadersroute' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -140,6 +141,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   reftones: { ids: ['reftonesStage'], display: 'block' },
   generators: { ids: ['generatorsStage'], display: 'block' },
   arpeggio: { ids: ['arpeggioStage'], display: 'block' },
+  carts: { ids: ['cartsStage'], display: 'block' },
   mxl: { ids: ['mxlStage'], display: 'block' },
   timing: { ids: ['timingStage'], display: 'block' },
   logging: { ids: ['loggingStage'], display: 'block' },
@@ -152,7 +154,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', FADERS: 'faders', TURRET: 'p160', SPROCKET: 'sprockets',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', FADERS: 'faders', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -171,7 +173,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // Router should be top of the input list")
   ['INPUTS', ['routing', 'receivers', 'pipeline', 'discovery']],
   // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
-  ['TONES', ['reftones', 'generators', 'arpeggio']],
+  // the CARTS rack after them (user, 2026-12-06: "I would like a rack under tones that plays these carts")
+  ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
   // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
   ['MIX', ['p160', 'premix', 'stage', 'faders', 'fadersroute']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
