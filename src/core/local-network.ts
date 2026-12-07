@@ -8,6 +8,11 @@
  * - A port that fails (TAP not running, or Chrome blocking it) cools down: further calls fail
  *   at once, without touching the network, for 1 s, doubling to 30 s, until one gets through.
  *   Ten polls a second against a blocked port would otherwise be ten blocked requests a second.
+ * - Only one call per port goes out while it is failing (a probe): the rest fail at once, so the pollers waking
+ *   together when a cool-down ends make one request, not forty (user, 2026-12-07: 537 "Blocked" requests in the
+ *   Issues panel with the transmitter meters up).
+ * - While Chrome has not granted local network access (denied, or its prompt never answered) the page makes no
+ *   request to this machine at all, until the permission changes or the user asks from the prompt below.
  * - If Chrome reports the permission as denied, or never answered (its prompt dismissed or ignored: every request
  *   "Blocked"), the page says so once a session, with a key that asks Chrome from the user's own click (Chrome only
  *   prompts on a user action) and the Site settings way as the fallback.
@@ -18,7 +23,10 @@ const COOL_MIN_MS = 1000;
 const COOL_MAX_MS = 30000;
 
 const cool = new Map<string, { until: number; ms: number }>();
+const probing = new Set<string>();
 let promptShown = false;
+/** Chrome has not granted local network access: no requests to this machine until it changes */
+let held = false;
 
 export function installLocalNetworkFetch(): void {
   if (typeof window === 'undefined' || (window as any).__wbsLnaFetch) return;
@@ -32,8 +40,10 @@ export function installLocalNetworkFetch(): void {
     } catch { /* not a URL we can read */ }
     if (!url || !LOOPBACK.test(url.hostname)) return native(input, init);
     const key = url.host;
+    if (held) throw new TypeError(`Failed to fetch (${key}: local network access not granted)`);
     const c = cool.get(key);
-    if (c && Date.now() < c.until) throw new TypeError(`Failed to fetch (${key} cooling down)`);
+    if (c && (Date.now() < c.until || probing.has(key))) throw new TypeError(`Failed to fetch (${key} cooling down)`);
+    if (c) probing.add(key);
     try {
       const res = await native(input, publicPage && !(init as any)?.targetAddressSpace
         ? ({ ...(init || {}), targetAddressSpace: 'loopback' } as RequestInit)
@@ -44,21 +54,34 @@ export function installLocalNetworkFetch(): void {
       if ((err as any)?.name === 'AbortError') throw err; // our own timeout, not the port
       const ms = Math.min(COOL_MAX_MS, c ? c.ms * 2 : COOL_MIN_MS);
       cool.set(key, { until: Date.now() + ms, ms });
-      if (publicPage && key.endsWith(':8467')) void checkPermission();
+      if (publicPage) void checkPermission();
       throw err;
+    } finally {
+      probing.delete(key);
     }
   };
 }
 
 /** Chrome names the permission 'local-network-access' (later split into loopback / local). */
+let checking = false;
 async function checkPermission(): Promise<void> {
-  if (promptShown || !navigator.permissions?.query) return;
-  for (const name of ['loopback-network', 'local-network', 'local-network-access']) {
-    try {
-      const st = await navigator.permissions.query({ name } as any);
-      if (st.state === 'denied' || st.state === 'prompt') return showPrompt(st.state);
-      if (st.state === 'granted') return; // allowed: the TAP is just not running
-    } catch { /* this browser does not know the name */ }
+  if (checking || held || !navigator.permissions?.query) return;
+  checking = true;
+  try {
+    for (const name of ['loopback-network', 'local-network', 'local-network-access']) {
+      try {
+        const st = await navigator.permissions.query({ name } as any);
+        if (st.state === 'granted') return; // allowed: the TAP is just not running
+        if (st.state === 'denied' || st.state === 'prompt') {
+          // a request failed and Chrome has not granted access: hold every request until it does
+          held = true;
+          st.onchange = () => { if (st.state === 'granted') { held = false; cool.clear(); } };
+          return showPrompt(st.state);
+        }
+      } catch { /* this browser does not know the name */ }
+    }
+  } finally {
+    checking = false;
   }
 }
 
@@ -90,8 +113,10 @@ function showPrompt(state: string): void {
     // Chrome prompts for a request made in the user's own click: one call to the TAP, then the page again
     if (t.closest('[data-lna-ask]')) {
       cool.clear();
+      held = false;
       void fetch('http://localhost:8467/api/status', { cache: 'no-store' }).then(() => location.reload(), () => {
         const b = t.closest<HTMLButtonElement>('[data-lna-ask]');
+        held = true;
         if (b) b.textContent = 'Still blocked: use Site settings below';
       });
     }
