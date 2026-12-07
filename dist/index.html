@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-B7CeYxgz.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-KuFlGUkh.css">
+  <script type="module" crossorigin src="./assets/index-BOXtntvY.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B6VH0PZM.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -142,6 +142,9 @@
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
       <!-- STAGE (Stage.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
       <div class="meter-unit routing-unit" id="stageStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="arenaStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="stadiumStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="studioStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
@@ -233,6 +236,18 @@
           <button type="button" class="footer-view-btn" id="btnViewStage" data-view="stage" role="menuitemradio" aria-checked="false" title="STAGE: a 3D set of sixteen positions; where a position stands is its pan, how tall it stands is how loud">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">STAGE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewArena" data-view="arena" role="menuitemradio" aria-checked="false" title="ARENA: in the round; the angle round the centre is where a position is heard from, how far from the centre how much only there, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">ARENA</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStadium" data-view="stadium" role="menuitemradio" aria-checked="false" title="STADIUM: an oval bowl panned as the arena, and how far away a position stands is how late it is heard; how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STADIUM</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStudio" data-view="studio" role="menuitemradio" aria-checked="false" title="STUDIO: the live room through the glass; across is left … right, how far from the glass how much of the room, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STUDIO</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>
@@ -790,7 +805,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.5.11</span>
+            <span class="build-stamp">v2.5.12</span>
           </div>
         </div>
       </div>
