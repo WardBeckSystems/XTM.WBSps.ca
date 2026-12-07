@@ -213,7 +213,7 @@ function vuSvg(_v: PanelVu): string {
     + `<g class="ir-vu-glass"><rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/></g>`
     + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" rx="2" fill="#2b2823"/></g>`
     + `<g clip-path="url(#ir-vu-lens)">`
-    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-card)"/></g>`
+    + `<g class="ir-vu-glass"><rect class="ir-vu-card" x="28" y="20" width="124" height="400" fill="url(#ir-vu-card)"/></g>`
     + `<g class="ir-vu-glass"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-top)"/></g>`
     + `<g class="ir-vu-glass"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-bot)"/></g>`
     + `<g class="ir-vu-glass"><rect x="28" y="20" width="23" height="400" fill="url(#ir-vu-slot)"/><line x1="51" y1="20" x2="51" y2="420" stroke="#5c5446" stroke-width="1"/></g>`

@@ -193,3 +193,9 @@
 .ir-p.ir-html .dm-select { width: 100%; max-width: none; box-sizing: border-box; }
 /* the edgewise VU's dial logo follows the theme (insert-rack.ts VU_SCALE; each theme's file shows its own) */
 .ir-vu-logo-mc, .ir-vu-logo-mxl { display: none; }
+
+/* The vertical VU's card is the big VU's face (meter-shell.ts sets --ir-vu-face / --ir-vu-lamp): cream where it is
+   cream, the lamp's orange where it is lit. Without the meters on screen (APK.audio's layout) its own amber card. */
+.ir-vu .ir-vu-card { fill: var(--ir-vu-face, url(#ir-vu-card)); }
+.ir-vu .ir-vu-lamp { opacity: var(--ir-vu-lamp, 1); }
+html.xtm-apk-layout body { --ir-vu-face: url(#ir-vu-card); --ir-vu-lamp: 1; }

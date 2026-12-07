@@ -35,6 +35,13 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
   const activeLamp = (isWbsCa && dialLamp === 'amber') ? 'amber_bottom' : dialLamp;
   const { fill: fillGrad, ink } = dialPalette(isPpm, isPowered, activeLamp, dialBg);
   const ctx: FaceCtx = { P, arc, ink, isFisam, isSifam: isFisam, x0, y0 };
+  // The panel kit's vertical VUs wear this face (user, 2026-12-07: "the vertical meter … should match the creme"):
+  // its fill and whether a lamp glows, for insert-rack.ts's card (css/components/insert-rack.css)
+  if (!isPpm && typeof document !== 'undefined') {
+    const r = document.documentElement.style;
+    r.setProperty('--ir-vu-face', fillGrad);
+    r.setProperty('--ir-vu-lamp', isPowered && lampHasBloom(activeLamp) ? '1' : '0');
+  }
 
   let s = `<g id="xtm_meter_group_${id}" class="xtm-meter-group xtm-meter-${id} meter-style-${meterStyle}">
     <clipPath id="xmc${id}"><rect x="${x0}" y="${y0}" width="${MW}" height="${MH}" rx="5"/></clipPath>
