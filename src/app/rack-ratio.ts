@@ -61,9 +61,12 @@ function atoms(bay: Element): Piece[] {
  */
 export const PER_RACK = 10;
 
-/** In quadrants, the rack beside this one (quad-a ↔ quad-b), when it is showing */
+/** In quadrants, the rack beside this one (quad-a ↔ quad-b), when it is showing; in APK.audio the rack over or under
+ *  it (user, 2026-12-06: "spacing is not proper": each fitted alone, the two racks' modules came out different widths
+ *  and their columns did not line up) */
 function quadPartner(stage: HTMLElement): HTMLElement | null {
-  if (!document.documentElement.classList.contains('xtm-quad')) return null;
+  const html = document.documentElement.classList;
+  if (!html.contains('xtm-quad') && !html.contains('xtm-apk')) return null;
   const other = stage.classList.contains('quad-a') ? 'quad-b' : stage.classList.contains('quad-b') ? 'quad-a' : '';
   const p = other ? document.querySelector<HTMLElement>(`.meter-unit.routing-unit.${other}`) : null;
   return p && p !== stage && p.clientWidth > 0 ? p : null;

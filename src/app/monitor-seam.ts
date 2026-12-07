@@ -36,10 +36,11 @@ export function watchMonitorSeam(cb: () => void): void {
  * Where every monitor the window covers starts, in page pixels from the window's left (user, 2026-12-06: "this should
  * repeat every monitor width", "every monitor width should detect a start so there are no half modules"): 0, then each
  * monitor edge inside the window, the monitors taken as the one the window is mostly on (its width), side by side.
- * An edge counts when a quarter of a monitor stands on each side of it. ?monitors=N (testing) splits the window in N.
+ * An edge counts when a quarter of a monitor stands on each side of it. ?monitors=N (testing) splits the window in N (1: one monitor).
  */
 export function monitorStarts(): number[] {
   const test = +(new URLSearchParams(location.search).get('monitors') ?? 0);
+  if (test === 1) return [0]; // one monitor (a headless browser's screen is smaller than its window)
   if (test > 1) return Array.from({ length: Math.floor(test) }, (_, i) => Math.round((window.innerWidth / Math.floor(test)) * i));
   const s = window.screen as Screen & { availLeft?: number; left?: number };
   const left = s.availLeft ?? s.left ?? 0, sw = s.width, ow = window.outerWidth;
