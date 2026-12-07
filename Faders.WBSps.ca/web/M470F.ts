@@ -57,8 +57,8 @@ function faderPage(c: FaderCh): string {
 /* As the M470A's (user, 2026-12-06: "look again at the M470A", "rectangle buttons", "M1 M2 are silk screen outside",
    "S1 2 3 4 5 are yellow tall and they wink left to right"): tall keys, their names silkscreened beside them, odd on
    the left, even on the right; the shutter's two halves part left and right, yellow under them */
-const wink = (attrs: string, lit: boolean, title: string, red = false) =>
-  `<button type="button" class="mf-wink${red ? ' mf-wink-red' : ''}${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}></button>`;
+const wink = (attrs: string, lit: boolean, title: string, red: boolean | 'green' = false) =>
+  `<button type="button" class="mf-wink${red === 'green' ? ' mf-wink-green' : red ? ' mf-wink-red' : ''}${lit ? ' lit' : ''}" ${attrs} aria-pressed="${lit}" title="${esc(title)}"${faders.online ? '' : ' disabled'}></button>`;
 const winkRow = (l: string, a: string, b: string, r: string) => `<span class="mf-silk">${l}</span>${a}${b}<span class="mf-silk">${r}</span>`;
 
 /* The ROUTE page, laid out as the M520's (user, 2026-12-06: "look at the M470A", "the WINK buttons are needed",
@@ -78,7 +78,7 @@ function routePage(c: FaderCh): string {
       <span class="mf-lbl">AUX ${i + 1}</span>
     </div>`).reverse().join('');
   return `<div class="mf-page mf-route-page">
-    <div class="mf-winks">${winkRow('M1', wink('data-mf-key="m1"', c.m1, 'MASTER 1 (left)', true), wink('data-mf-key="m2"', c.m2, 'MASTER 2 (right)', true), 'M2')}</div>
+    <div class="mf-winks">${winkRow('M1', wink('data-mf-key="m1"', c.m1, 'MASTER 1 (left)', true), wink('data-mf-key="m2"', c.m2, 'MASTER 2 (right)', 'green'), 'M2')}</div>
     <div class="mf-winks mf-subs">${subs}</div>
     <!-- SENS, the input trim (user, 2026-12-06: "we need a sensitivity knob here"; the M470A's SENS) -->
     <div class="mf-sens">
