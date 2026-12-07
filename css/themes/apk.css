@@ -501,18 +501,21 @@ body.theme-apk .drawer-toggle { border-top-color: var(--apk-orange); }
 /* the APK racks (user, 2026-12-06: "the aluminium should be normal. and the silkscreen should be orange" … "yes AND
    the aluminium between modules"): the M460 grey module faces of the Ward-Beck.ca racks, plain clear anodized
    aluminium extrusions and gaps between them, every legend in APK orange */
+/* the aluminium anodized orange (user, 2026-12-06: "i would like the aluminum to be tinted orange like anodizing"):
+   the rails, the gaps between modules and the modules' side trims, a satin orange with the metal's light in it */
 body.theme-apk {
-  --wbs-rail-hi: #e4e7ea;
-  --wbs-rail-mid: #b9bec3;
-  --wbs-rail-lo: #7d8389;
-  --wbs-rail-line: #3a3f44;
-  --wbs-bay-bg: #c3c7cb;
+  --wbs-rail-hi: #ffc58a;
+  --wbs-rail-mid: #e88a34;
+  --wbs-rail-lo: #a8561a;
+  --wbs-rail-line: #5a2c0c;
+  --wbs-bay-bg: #d9782a;
   --wbs-plate: linear-gradient(90deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
   --wbs-plate-v: linear-gradient(180deg, #2b3035 0%, #212529 6%, #1b1e21 94%, #141618 100%);
   --wbs-ink: #f4902c;
   --wbs-legend: #f4902c;
-  --wbs-edge: #c3c7cb;
+  --wbs-edge: #d9782a;
 }
+body.theme-apk :is(.wbs-mod, .wbs-spacer) { --wbs-trim: linear-gradient(90deg, #ffd3a3 0%, #ef9442 45%, #b8601f 55%, #f6a95c 100%); }
 /* The meters' ink white in APK, where it is black elsewhere (user, 2026-12-06: "the meter vu meters shall be white
    where it is black here"): the router's, POD-33's and every copy of the console VU (dial-palette.ts ink #141008) */
 .theme-apk svg [stroke="#141008"] { stroke: #fff; }
