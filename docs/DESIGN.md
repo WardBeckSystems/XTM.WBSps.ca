@@ -147,6 +147,9 @@ In the APK layout only, a view picked in one rack that has a partner loads the p
 lets it go: the other rack stays free to change. Partners: a transmitters page and what feeds it (TX_SOURCE), FADERS
 and FADER ROUTE (PARTNER, lower-unit-switcher.ts).
 
+The two racks, one over the other, wear one module size, the smaller of the two fits (rack-ratio.ts quadPartner, as
+in quadrants), so their columns line up (user, 2026-12-06: "spacing is not proper").
+
 ### PRE-MIX as modules
 
 Each M457 input is its own module (two M457s: eight modules) and each M457A channel too (two). Channel A and B carry
