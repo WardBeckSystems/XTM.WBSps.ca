@@ -6,6 +6,8 @@
  * the 3/4, the screw between them (css/components/wbs-modules.css .wbs-mod-does).
  */
 
+import { englishText } from '../app/rosetta';
+
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Lay out every foot title under `root` (after a layout: it measures). */
@@ -13,7 +15,8 @@ export function layoutFootTitles(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('.wbs-mod-does').forEach((el) => {
     if (!el.offsetWidth) return;
     // the text as last written (a module that rewrites its title writes plain text again)
-    const plain = el.classList.contains('does-split') && el.dataset.does ? el.dataset.does : (el.textContent ?? '').trim();
+    // (in English: the page may show it translated, src/app/rosetta.ts; the spans are translated again as they go in)
+    const plain = el.classList.contains('does-split') && el.dataset.does ? el.dataset.does : englishText(el).trim();
     el.dataset.does = plain;
     el.classList.remove('does-split');
     if (el.innerHTML !== esc(plain)) el.textContent = plain;

@@ -108,6 +108,19 @@ function doTree(root: Node): void {
   }
 }
 
+/** An element's text as the app wrote it, in English, whatever the page shows now (for code that reads the page's
+ *  own text back to lay it out again, src/modules/foot-title.ts: reading the translation would keep it). */
+export function englishText(el: Element): string {
+  let out = '';
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let n: Node | null;
+  while ((n = w.nextNode())) {
+    const t = n as Text, v = t.nodeValue ?? '';
+    out += textOut.get(t) === v ? textEn.get(t)! : v;
+  }
+  return out;
+}
+
 const watcher = new MutationObserver((recs) => {
   for (const r of recs) {
     if (r.type === 'characterData') doText(r.target as Text);

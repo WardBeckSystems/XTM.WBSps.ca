@@ -19,15 +19,31 @@
 </style>
 </head>
 <body>
-<h1>Rosetta Stone</h1>
-<p>Every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme, press the MXL logo again to turn all the text to the next language. Names, model numbers and standards stay as they are.</p>
+<h1 id="t">Rosetta Stone</h1>
+<p id="i">Every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme, press the MXL logo again to turn all the text to the next language. Names, model numbers and standards stay as they are.</p>
 <input type="search" id="q" placeholder="Find a word in any language" aria-label="Find a word in any language">
 <table><thead id="h"></thead><tbody id="b"></tbody></table>
 <script>
   fetch('rosetta.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
     const L = d.languages, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    // the column of the language the console shows now (the MXL logo turns it)
+    // the column of the language the console shows now (the MXL logo turns it); the page's own words in it too
     let now = 'en'; try { now = localStorage.getItem('xtm.lang') || 'en'; } catch (e) {}
+    const OWN = {
+      en: ['Rosetta Stone', 'Every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme, press the MXL logo again to turn all the text to the next language. Names, model numbers and standards stay as they are.', 'Find a word in any language'],
+      fr: ['Pierre de Rosette', 'Chaque mot de la console à côté de son français, allemand, néerlandais et ukrainien. Dans le thème MXL, appuyez de nouveau sur le logo MXL pour passer tout le texte à la langue suivante. Les noms, numéros de modèle et normes restent tels quels.', 'Chercher un mot dans toute langue'],
+      de: ['Stein von Rosette', 'Jedes Wort des Pults neben seinem Französisch, Deutsch, Niederländisch und Ukrainisch. Im MXL-Thema schaltet ein erneuter Druck auf das MXL-Logo den ganzen Text in die nächste Sprache. Namen, Modellnummern und Normen bleiben, wie sie sind.', 'Ein Wort in jeder Sprache suchen'],
+      nl: ['Steen van Rosetta', 'Elk woord van de console naast zijn Frans, Duits, Nederlands en Oekraïens. In het MXL-thema zet nogmaals drukken op het MXL-logo alle tekst in de volgende taal. Namen, modelnummers en normen blijven zoals ze zijn.', 'Zoek een woord in elke taal'],
+      uk: ['Розетський камінь', 'Кожне слово пульта поряд із французьким, німецьким, нідерландським і українським. У темі MXL повторне натискання логотипа MXL перемикає весь текст на наступну мову. Назви, номери моделей і стандарти лишаються як є.', 'Знайти слово будь-якою мовою'],
+    };
+    const own = OWN[now] || OWN.en;
+    document.documentElement.lang = now;
+    document.getElementById('t').textContent = own[0];
+    document.getElementById('i').textContent = own[1];
+    document.getElementById('q').placeholder = own[2];
+    document.getElementById('q').setAttribute('aria-label', own[2]);
+    document.title = own[0] + ' · XTM';
+    // the console turned the language while this page is open: show it in the new one
+    addEventListener('storage', (e) => { if (e.key === 'xtm.lang') location.reload(); });
     const cls = (l) => (l.code === now ? ' class="now"' : '');
     document.getElementById('h').innerHTML = '<tr>' + L.map((l) => `<th lang="${l.code}"${cls(l)}>${esc(l.name)}</th>`).join('') + '</tr>';
     const rows = d.words.map((w) => ({ hay: L.map((l) => w[l.code]).join(' ').toLowerCase(), html: '<tr>' + L.map((l) => `<td lang="${l.code}"${cls(l)}>${esc(w[l.code])}</td>`).join('') + '</tr>' }));
