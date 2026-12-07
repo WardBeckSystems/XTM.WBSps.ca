@@ -814,7 +814,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.5.19</span>
+            <span class="build-stamp">v2.5.20</span>
           </div>
         </div>
       </div>
@@ -1339,9 +1339,13 @@
   try { document.documentElement.classList.toggle("xtm-apk-layout", linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
   // wbsps.ca is the house's own address: it opens in the viewer's last skin (the brand domains keep theirs)
   var onWbsPs = /(^|\.)wbsps\.ca$/i.test(host);
+  // a language in the address (/fr-CA, src/app/locales.ts): the Rosetta Stone speaks only in MXL, so MXL it is
+  var pathLang = /\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname);
   if (linkSkin) {
     try { localStorage.setItem("xtm.mode", linkSkin); } catch (e) {}
     applyMode(linkSkin);
+  } else if (pathLang) {
+    applyMode('mxl');
   } else if (onWbsPs && SKINS.indexOf(savedSkin) >= 0) {
     applyMode(savedSkin);
   } else if (onMxlHost) {

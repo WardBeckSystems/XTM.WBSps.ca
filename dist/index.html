@@ -61,7 +61,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-B-v6APID.js"></script>
+  <script type="module" crossorigin src="./assets/index-C3WJdKAS.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CmeuLNGk.css">
 </head>
 <body class="">
@@ -146,6 +146,7 @@
       <div class="meter-unit routing-unit" id="stadiumStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="studioStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="gatheringStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="audienceStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
@@ -253,6 +254,10 @@
           <button type="button" class="footer-view-btn" id="btnViewGathering" data-view="gathering" role="menuitemradio" aria-checked="false" title="GATHERING: a meeting room, three presenters at the table and the audience in rows behind; across is left … right, how far back how much toward the surrounds and the room, how tall how loud">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">GATHERING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewAudience" data-view="audience" role="menuitemradio" aria-checked="false" title="AUDIENCE: a television studio, the set up front and the audience on risers; across is left … right, how high up the risers how much toward the surrounds and the room, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">AUDIENCE</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>
@@ -810,7 +815,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.5.19</span>
+            <span class="build-stamp">v2.5.20</span>
           </div>
         </div>
       </div>
@@ -1327,9 +1332,13 @@
   try { document.documentElement.classList.toggle("xtm-apk-layout", linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
   // wbsps.ca is the house's own address: it opens in the viewer's last skin (the brand domains keep theirs)
   var onWbsPs = /(^|\.)wbsps\.ca$/i.test(host);
+  // a language in the address (/fr-CA, src/app/locales.ts): the Rosetta Stone speaks only in MXL, so MXL it is
+  var pathLang = /\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname);
   if (linkSkin) {
     try { localStorage.setItem("xtm.mode", linkSkin); } catch (e) {}
     applyMode(linkSkin);
+  } else if (pathLang) {
+    applyMode('mxl');
   } else if (onWbsPs && SKINS.indexOf(savedSkin) >= 0) {
     applyMode(savedSkin);
   } else if (onMxlHost) {
