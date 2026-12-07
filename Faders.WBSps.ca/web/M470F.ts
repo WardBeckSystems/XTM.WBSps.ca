@@ -15,6 +15,7 @@
 
 import { PG_PLATE, ELMA_KNOB } from '../../WebRouter/src/ams81';
 import { racks } from '../../src/audio/engine/racks';
+import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
 import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh, SUBS, SENS_MIN, SENS_MAX, filtId, compId } from './faders';
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -90,6 +91,16 @@ function routePage(c: FaderCh): string {
 }
 
 /** One M470F; `route`: the ROUTE page showing. */
+/** The channels' names on their tapes, kept in this browser (both FADERS racks share them); the names given before
+ *  the tape (xtm.faders.names) carried over. */
+export const names = (() => {
+  const t = tapeStore('xtm.faders');
+  if (!Object.keys(t.text).length) {
+    try { Object.assign(t.text, JSON.parse(localStorage.getItem('xtm.faders.names') || '{}')); } catch { /* none */ }
+  }
+  return t;
+})();
+
 export function m470fHtml(n: number, route: boolean): string {
   const c = faders.ch(n);
   const name = `${c.stereo ? 'ST' : 'CH'} ${n}`;
@@ -103,8 +114,9 @@ export function m470fHtml(n: number, route: boolean): string {
       ${key('data-mf-key="filt"', !!c.filt, 'green', 'FLT', `FILTER insert: ${filtId(n)} (FILTERS rack)`)}
       ${key('data-mf-key="comp"', !!c.comp, 'green', 'COMP', `COMPRESSOR insert: ${compId(n)} (COMPRESSOR rack), after the filter`)}
     </div>
-    <!-- the channel's name on yellow dot matrix, the user's to give (user, 2026-12-06: "yellow channel name here") -->
-    <span class="mf-name" data-mf-name="${n}" role="button" tabindex="0" title="Name ${name}"></span>
+    <!-- the channel's name, the user's to give (user, 2026-12-06: "yellow channel name here"; 2026-12-07: "this yellow
+         should be a masking tape"): written, coloured or drawn on (src/modules/masking-tape.ts) -->
+    ${maskingTape(names, String(n), name, { cls: 'mf-name', attrs: ` data-mf-name="${n}"` })}
     <div class="mf-foot-keys">
       <!-- SOLO bottom left, CH ON bottom right (user, 2026-12-06: "the other side of the CH ON should be SOLO") -->
       ${key('data-mf-key="solo"', !!c.solo, 'amber', 'SOLO', 'SOLO: while any channel is soloed, the masters and subs carry only the soloed ones')}

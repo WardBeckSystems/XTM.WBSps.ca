@@ -13,7 +13,8 @@ import { shownFrames } from '../../src/modules/visible-loop';
 import { premix, MIXERS, busName, setBusName, BUS_NAMES } from './premix';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
-import { m457Html, sensKnob, levelKnob } from './M457';
+import { m457Html, sensKnob, levelKnob, tapes } from './M457';
+import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 import { m457aHtml, masterKnob } from './M457A';
 
 /** The knob a panel key turns, and what it sends. */
@@ -51,6 +52,8 @@ export class PreMixView {
       else premix.set({ id: t.dataset.pmMixer, input: +t.dataset.pmInput!, flow: t.value });
     });
     this.el.addEventListener('click', (e) => {
+      const tp = (e.target as HTMLElement).closest<HTMLElement>('.pm-tape[data-mtape]');
+      if (tp) { e.stopPropagation(); editTape(tp, tapes, () => this.render(), 10); return; }
       const nm = (e.target as HTMLElement).closest<HTMLElement>('[data-pm-bus-name]');
       if (nm) {
         const ch = nm.dataset.pmBusName as 'a' | 'b';
@@ -79,6 +82,7 @@ export class PreMixView {
   }
 
   private render(): void {
+    if (tapeBusy(this.el)) return;
     if (this.dragging) return;
     this.el.innerHTML = `<div class="wbs-bay ir-bay pm-bay">${MIXERS.map(m457Html).join('')}${m457aHtml()}</div>`;
     this.el.querySelectorAll<HTMLElement>('[data-pm-bus-name]').forEach((e) => setDotName(e, busName(e.dataset.pmBusName as 'a' | 'b'), 8, 'yellow'));

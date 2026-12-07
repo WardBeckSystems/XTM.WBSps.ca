@@ -13,12 +13,15 @@
  * The two buses go to the M457A's summing point; the TAP transmits each too (wbs-premix-m457-a …).
  */
 
+import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
 import type { Panel, PanelItem, PanelKnob } from '../../src/modules/insert-rack';
 import { panelHtml } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
 import { premix, OWN, busName, type Mixer } from './premix';
 
 export const STRIP = 40.64;
+/** the tapes under the inputs' sources: written, coloured or drawn on (the XTM's src/modules/masking-tape.ts) */
+export const tapes = tapeStore('xtm.premix');
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const dB = (v: number) => (v <= -60 ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`);
 
@@ -35,6 +38,8 @@ const strip = (n: number, cx = STRIP / 2): PanelItem[] => {
   return [
     { kind: 'text', at: [cx, 122], s: `INPUT ${n}`, size: 2.3 },
     { kind: 'html', key: `in${n}`, at: [cx, 113], w: 34 },
+    // a piece of masking tape under the source (user, 2026-12-07: "masking tape … after the red assignments")
+    { kind: 'html', key: `tape${n}`, at: [cx, 103.2], w: 30 },
     sensKnob(n, cx), { kind: 'text', at: [cx, 77.5], s: 'SENSITIVITY', size: 2.1 },
     levelKnob(n, cx), { kind: 'text', at: [cx, 42.5], s: 'MIXER LEVEL', size: 2.1 },
     { kind: 'led', label: `input ${n} has level`, at: [cx, 35], colour: 'green', meter: `sig${n}` },
@@ -65,6 +70,7 @@ export function m457Html(id: string): string {
     Object.assign(s, { [`s${n}`]: i.sens_db, [`l${n}`]: i.level_db, [`a${n}`]: i.a, [`b${n}`]: i.b });
     html[`bus_a${n}`] = `<span class="pm-bus" data-pm-bus="a">${esc(busName('a'))}</span>`;
     html[`bus_b${n}`] = `<span class="pm-bus" data-pm-bus="b">${esc(busName('b'))}</span>`;
+    html[`tape${n}`] = maskingTape(tapes, `${id}.${n}`, '', { cls: 'pm-tape' });
     html[`in${n}`] = pick(`data-pm-mixer="${id}" data-pm-input="${n}"`, i.flow, i.label, `INPUT ${n}`);
   });
   const nr = id.split('.')[1];

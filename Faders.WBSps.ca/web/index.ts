@@ -7,14 +7,9 @@
 import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { faders, CHANNELS, SUBS } from './faders';
-import { setDotName } from '../../src/views/xtm/lib/dot-name';
-import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 
-/** The channels' names (yellow, kept in this browser; both FADERS racks share them) */
-const NAMES_KEY = 'xtm.faders.names';
-const NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}'); } catch { return {}; } })();
-const nameOf = (n: number) => (NAMES[n] || `${n > 8 ? 'ST' : 'CH'} ${n}`).toUpperCase();
-import { m470fHtml, pgPos, auxRot, sensRot } from './M470F';
+import { m470fHtml, pgPos, auxRot, sensRot, names } from './M470F';
+import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 import { micPanelHtml, paintMicPanel, micClick, loadMics, tickMic, micPress } from './mic-panel';
 
 /** Two racks showing (APK.audio, quadrants): ROUTE opens the ROUTE rack in the other one (lower-unit-switcher.ts) */
@@ -64,19 +59,8 @@ export class FadersView {
     this.el.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('[data-deep-close]')) { this.openMic(null); return; }
       if (this.mic !== null && micClick(e, this.mic, () => this.render())) return;
-      const nm = (e.target as HTMLElement).closest<HTMLElement>('[data-mf-name]');
-      if (nm) {
-        const n = +nm.dataset.mfName!;
-        openDotKeyboard({
-          title: `${n > 8 ? 'ST' : 'CH'} ${n} NAME`, value: NAMES[n] ?? '', max: 8, words: Object.values(NAMES),
-          done: (v) => {
-            if (v) NAMES[n] = v; else delete NAMES[n];
-            try { localStorage.setItem(NAMES_KEY, JSON.stringify(NAMES)); } catch {}
-            document.querySelectorAll<HTMLElement>(`[data-mf-name="${n}"]`).forEach((x) => setDotName(x, nameOf(n), 8, 'yellow'));
-          },
-        });
-        return;
-      }
+      const nm = (e.target as HTMLElement).closest<HTMLElement>('.mf-name[data-mtape]');
+      if (nm) { e.stopPropagation(); editTape(nm, names, () => this.render(), 8); return; }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mf-key]');
       const mod = b?.closest<HTMLElement>('[data-mf-mod]');
       if (!b || !mod) return;
@@ -154,20 +138,18 @@ export class FadersView {
   }
 
   private render(): void {
-    if (this.held) return;
+    if (this.held || tapeBusy(this.el)) return;
     if (this.mic !== null) {
       // the M470R in the rack's first place, its microphone over the rest (as a module's deep settings)
       const n = this.mic;
       loadMics(() => this.render());
       this.el.innerHTML = `<div class="wbs-bay mf-bay ir-deep-on">${m470fHtml(n, true)}${micPanelHtml(n)}</div>`;
-      this.el.querySelectorAll<HTMLElement>('[data-mf-name]').forEach((e) => setDotName(e, nameOf(+e.dataset.mfName!), 8, 'yellow'));
       paintMicPanel(this.el, n);
       this.stamp = -1;
       return;
     }
     const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.routeRack || this.route.has(i + 1))).join('');
     this.el.innerHTML = `<div class="wbs-bay mf-bay">${mods}</div>`;
-    this.el.querySelectorAll<HTMLElement>('[data-mf-name]').forEach((e) => setDotName(e, nameOf(+e.dataset.mfName!), 8, 'yellow'));
     this.stamp = -1;
   }
 

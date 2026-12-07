@@ -1,0 +1,36 @@
+/* MASKING TAPE (src/modules/masking-tape.ts; user, 2026-12-07): a label on a module is a torn piece of masking tape,
+   its colour --tape, marker lettering, pencil marks over it. Its tear and tilt come inline (tornStyle). A physical
+   thing on the panel: the same tape in every theme. */
+.mtape {
+  --tape: #e8d9a0;
+  position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  min-width: 0; padding: 1px 7%; overflow: hidden; cursor: text;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.08)),
+    repeating-linear-gradient(90deg, rgba(90, 60, 10, 0.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    var(--tape);
+  color: #161616; border: 0; border-radius: 0; box-shadow: none; opacity: 0.97;
+  font-family: 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', 'Segoe Print', 'Chalkboard SE', 'Helvetica Neue', Arial, sans-serif; font-weight: 800;
+  white-space: nowrap; text-align: center; line-height: 1.25;
+}
+.mtape:not([data-mtape]) { cursor: default; }
+.mtape[data-mtape]:is(:hover, :focus-visible) { filter: brightness(1.06); outline: none; }
+.mtape-text { display: block; max-width: 100%; overflow: hidden; text-overflow: clip; line-height: 1.15; pointer-events: none; }
+.mtape-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.mtape-ink path { fill: none; stroke: #1d1d1d; stroke-width: 1.6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mtape.mtape-drawing .mtape-ink { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.mtape.mtape-drawing .mtape-in { pointer-events: none; opacity: 0.6; }
+.mtape-in {
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 0; border: 0; outline: none; background: transparent;
+  color: inherit; font: inherit; text-align: center;
+}
+/* under the tape while it is written on: its colours, PENCIL, CLEAR (on the page: the tear would cut it off) */
+.mtape-tools {
+  position: fixed; z-index: 10000; display: flex; gap: 3px; padding: 3px; transform: translateX(-50%);
+  background: #111; border-radius: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.mtape-tools button { width: 16px; height: 16px; padding: 0; border: 1px solid #000; border-radius: 2px; cursor: pointer; }
+.mtape-tools button.on { outline: 2px solid #fff; }
+.mtape-tools .mtape-word { width: auto; padding: 0 5px; background: #2a2d31; color: #e6e6e6; font: 800 9px/14px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+.mtape-tools .mtape-word.on { background: #e8d9a0; color: #111; }

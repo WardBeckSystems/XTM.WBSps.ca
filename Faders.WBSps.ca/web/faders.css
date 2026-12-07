@@ -56,7 +56,7 @@
 .mf-wink:disabled { cursor: default; }
 .mf-foot-keys > .mf-key { width: 30px; height: 30px; }
 .mf-pg .wr-pg-plate { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; }
-.mf-name { display: block; flex: none; width: 88%; height: 18px; margin: 6px auto 0; cursor: pointer; }
+.mf-name { flex: none; width: 88%; height: 20px; margin: 5px auto 0; font-size: 12px; } /* the tape itself: masking-tape.css */
 .mf-sens { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 4px; }
 .mf-sens .mf-auxknob { width: 34px; height: 34px; }
 .mf-sens .mf-auxknob .wr-elma { width: 34px; height: 34px; }
