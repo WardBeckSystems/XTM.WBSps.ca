@@ -194,7 +194,10 @@ export function rosettaDots(s: string): string {
   if (lang === 'en') return s;
   const t = rosetta(s);
   if (t === s) return s;
-  const fit = upper(t).slice(0, s.length).padEnd(s.length, ' ');
+  // the whole translation, never cut: a longer one is drawn with smaller dots in the same width (dot-matrix.ts)
+  let fit = upper(t);
+  if (fit.length > s.length) fit = fit.trim();
+  fit = fit.length < s.length ? fit.padEnd(s.length, ' ') : fit;
   return isRtl(lang) ? visual(fit) : fit;
 }
 

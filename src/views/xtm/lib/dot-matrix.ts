@@ -16,7 +16,15 @@ export function renderDotMatrix(text: string, x: number, y: number, pitch: numbe
 
 function dotsOf(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
   const d: Record<string, string> = {};
-  text = rosettaDots(text); // the language shown (MXL logo), kept to its cells
+  // the language shown (MXL logo): a translation longer than the screen's cells is drawn whole, its dots smaller so
+  // it fills the same width, centred on the line (never cut short)
+  const cells = text.length;
+  text = rosettaDots(text);
+  if (cells && text.length > cells) {
+    const p2 = (pitch * cells) / text.length;
+    y += ((pitch - p2) * 7) / 2;
+    pitch = p2;
+  }
   for (let ci = 0; ci < text.length; ci++) {
     const char = text[ci] ?? ' ';
     const g = dotGlyph(char);
