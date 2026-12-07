@@ -12,43 +12,90 @@
  * page shows: its text, titles and aria labels (a MutationObserver keeps up as views draw), the canvases' text
  * (fillText / strokeText / measureText) and the dot-matrix screens (dot-matrix.ts calls rosettaDots). The English is
  * kept beside each node, so English comes back exactly.
+ *
+ * Every language of the EBU list (src/app/locales.ts), each in each country it is spoken in, is an address (user,
+ * 2026-12-06: "I would like each of these to be a part of the URL"): xtm.wbsps.ca/fr-CA opens MXL in French, and each
+ * push of the logo writes the language shown into the address (English with no country of its own is the bare
+ * address). The first five keep their words here in rosetta.json; the others are public/rosetta/<code>.json, loaded
+ * when first shown. A word a language's file lacks (a new one) stays in English. Arabic and Hebrew are written right
+ * to left inside their own text (the console's layout stays as it is); on dot-matrix screens they run right to left.
  */
+import { BUILT_IN, LANGUAGES, appFolder, nextLocale, parseLocale, pathLocale, tagOf, type Locale } from './locales';
 
-export type Lang = 'en' | 'fr' | 'de' | 'nl' | 'uk';
-export const LANGS: Lang[] = ['en', 'fr', 'de', 'nl', 'uk'];
+export type Lang = string;
+/** the language alone, for the Rosetta guide (public/rosetta.html); the locale (fr-CA) beside it */
 const KEY = 'xtm.lang';
+const KEY_LOCALE = 'xtm.locale';
 
-interface Doc { languages: { code: Lang; name: string }[]; words: (Record<Lang, string> & { exact?: boolean })[] }
+interface Doc {
+  languages: { code: Lang; name: string }[];
+  words: (Record<Lang, string> & { exact?: boolean })[];
+  /** whole sentences (the tooltips), each number a # put back in order: read as sentences, not word by word */
+  sentences?: Record<Lang, string>[];
+}
+/** a language of its own file: its name and its words by their English */
+interface LangFile { code: string; name: string; dir?: 'ltr' | 'rtl'; words: Record<string, string> }
 let doc: Doc | null = null;
-let chosen: Lang = (() => { try { const v = localStorage.getItem(KEY) as Lang | null; return v && LANGS.includes(v) ? v : 'en'; } catch { return 'en'; } })();
+const files = new Map<string, LangFile>();
+const EN: Locale = { lang: 'en', country: 'CA' };
+/** the locale chosen: the address's (/fr-CA) first, else the one this browser last turned to */
+let chosen: Locale = pathLocale() ?? (() => {
+  try { return parseLocale(localStorage.getItem(KEY_LOCALE) ?? localStorage.getItem(KEY)) ?? EN; } catch { return EN; }
+})();
 /** what is shown: the chosen language in MXL, English elsewhere (or until the list has loaded) */
 let lang: Lang = 'en';
+let country = 'CA';
 let re: RegExp | null = null;
 const exact = new Map<string, Record<Lang, string>>();
 const anyCase = new Map<string, Record<Lang, string>>();
 const cache = new Map<string, string>();
+const sentences = new Map<string, Record<Lang, string>>();
+const NUM = /\d+(?:\.\d+)?/g;
+/** a word in the language shown: rosetta.json's own column, or the language's file */
+const wordIn = (w: Record<Lang, string>): string | undefined => {
+  const t = BUILT_IN.has(lang) ? w[lang] : files.get(lang)?.words[w.en!];
+  // Swiss and Liechtenstein German write ss for ß
+  return t !== undefined && lang === 'de' && (country === 'CH' || country === 'LI') ? t.replace(/ß/g, 'ss') : t;
+};
+const isRtl = (l: string) => !!LANGUAGES.find((x) => x.code === l)?.rtl;
 
 const isMxl = () => document.body?.classList.contains('theme-mxl') ?? false;
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function build(d: Doc): void {
+  for (const t of d.sentences ?? []) sentences.set(t.en, t);
   for (const w of d.words) (w.en === w.en.toLowerCase() && !w.exact ? anyCase : exact).set(w.en, w);
   const keys = d.words.map((w) => w.en).sort((a, b) => b.length - a.length).map(escRe);
   // a whole word, not part of a name joined by . - _ / @ (APK.audio, Ward-Beck.ca, wbs-coms-line1 stay as they are)
   re = new RegExp(`(?<![\\p{L}\\p{N}._/@-])(?:${keys.join('|')})(?![\\p{L}\\p{N}_/@-]|\\.[\\p{L}\\p{N}])`, 'giu');
 }
 
-const upper = (s: string) => s.toLocaleUpperCase(lang);
+// Georgian has no capitals on screen (its Mtavruli capitals are display letters few fonts carry)
+const upper = (s: string) => (lang === 'ka' ? s : s.toLocaleUpperCase(lang));
 /** one string, in the language shown */
 export function rosetta(s: string): string {
   if (lang === 'en' || !re || !s || !/\p{L}{2}/u.test(s)) return s;
   const hit = cache.get(s);
   if (hit !== undefined) return hit;
+  // a whole sentence first (a tooltip), its numbers put back in the order they came
+  const whole = sentences.get(s.replace(NUM, '#'))?.[lang];
+  if (whole) {
+    const nums = s.match(NUM) ?? [];
+    let k = 0;
+    // key names left in English capitals (LINE, TALK) through the word list, so the tooltip says what the key says
+    const out = whole.replace(/#/g, () => nums[k++] ?? '#').replace(/(?<![\p{L}\p{N}._/@-])[A-Z]{2,}(?![\p{L}\p{N}_/@-])/gu, (m) => {
+      const w = exact.get(m) ?? anyCase.get(m.toLowerCase());
+      const t = w && wordIn(w);
+      return t ? upper(t) : m;
+    });
+    cache.set(s, out);
+    return out;
+  }
   let gone = false;
   let out = s.replace(re, (m) => {
     const w = exact.get(m) ?? anyCase.get(m.toLowerCase());
     if (!w) return m;
-    const t = w[lang];
+    const t = wordIn(w);
     if (t === undefined) return m;
     if (t === '') { gone = true; return ''; } // a word the language does without (Ukrainian has no "the")
     if (m.length > 1 && m === m.toUpperCase()) return upper(t);
@@ -146,8 +193,15 @@ for (const proto of [globalThis.CanvasRenderingContext2D?.prototype, (globalThis
 export function rosettaDots(s: string): string {
   if (lang === 'en') return s;
   const t = rosetta(s);
-  return t === s ? s : upper(t).slice(0, s.length).padEnd(s.length, ' ');
+  if (t === s) return s;
+  const fit = upper(t).slice(0, s.length).padEnd(s.length, ' ');
+  return isRtl(lang) ? visual(fit) : fit;
 }
+
+/** Right-to-left text laid out for a screen drawn cell by cell from the left: the whole reversed, then each run of
+ *  left-to-right characters (numbers, Latin names) turned back so it still reads forwards. */
+const visual = (s: string): string =>
+  [...s].reverse().join('').replace(/[\p{N}\p{Script=Latin}][\p{N}\p{Script=Latin}.:%/+-]*/gu, (r) => [...r].reverse().join(''));
 
 // ───── turning it ─────
 const listeners = new Set<() => void>();
@@ -161,44 +215,59 @@ function show(): Promise<void> {
   return queue;
 }
 
+const fetchJson = async (f: string) => (await fetch(`${import.meta.env.BASE_URL}${f}`, { cache: 'no-cache' })).json();
+
+/** The address names the locale shown: /fr-CA, or the bare address for English with no country of its own. A page
+ *  of its own (/M494.3, /tcr) keeps its address. */
+function writeAddress(shown: Locale): void {
+  const dir = appFolder();
+  if (dir == null) return;
+  const L = LANGUAGES.find((x) => x.code === shown.lang)!;
+  const bare = shown.lang === 'en' && (!pathLocale() || !L.countries.includes(shown.country) || !isMxl());
+  const path = bare ? dir : `${dir}${tagOf(shown)}`;
+  if (path !== location.pathname) history.replaceState(history.state, '', `${path}${location.search}${location.hash}`);
+}
+
 async function apply(): Promise<void> {
-  if (!doc && isMxl() && chosen !== 'en') {
+  if (isMxl() && chosen.lang !== 'en') {
     try {
-      doc = await (await fetch(`${import.meta.env.BASE_URL}rosetta.json`, { cache: 'no-cache' })).json();
-      build(doc!);
+      if (!doc) { doc = await fetchJson('rosetta.json'); build(doc!); }
+      if (!BUILT_IN.has(chosen.lang) && !files.has(chosen.lang)) files.set(chosen.lang, await fetchJson(`rosetta/${chosen.lang}.json`));
     } catch { return; }
   }
-  const want: Lang = isMxl() && doc ? chosen : 'en';
-  if (want === lang) return;
-  lang = want;
+  const want: Locale = isMxl() && doc ? chosen : EN;
+  writeAddress(want);
+  if (want.lang === lang && want.country === country) return;
+  lang = want.lang;
+  country = want.country;
   cache.clear();
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === 'en' ? 'en' : `${lang}-${country}`;
   watcher.disconnect();
   doTree(document.body);
   if (lang !== 'en') watcher.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] });
   const btn = document.getElementById('btnMxl');
-  const name = doc?.languages.find((l) => l.code === lang)?.name ?? 'English';
+  const name = (BUILT_IN.has(lang) ? doc?.languages.find((l) => l.code === lang)?.name : files.get(lang)?.name) ?? 'English';
   if (btn) btn.dataset.lang = lang, btn.setAttribute('aria-description', name);
   listeners.forEach((f) => f());
   window.dispatchEvent(new Event('resize')); // canvases and dot-matrix screens draw again
 }
 
 /** The MXL logo pushed again: the next language. */
-export function cycleLanguage(): void {
-  chosen = LANGS[(LANGS.indexOf(chosen) + 1) % LANGS.length]!;
-  try { localStorage.setItem(KEY, chosen); } catch { /* private mode */ }
+function choose(l: Locale): void {
+  chosen = l;
+  try { localStorage.setItem(KEY, l.lang); localStorage.setItem(KEY_LOCALE, tagOf(l)); } catch { /* private mode */ }
   void show();
 }
-/** Into MXL from another theme: English, as it starts. */
-export function resetLanguage(): void {
-  chosen = 'en';
-  try { localStorage.setItem(KEY, chosen); } catch { /* private mode */ }
-  void show();
-}
+export function cycleLanguage(): void { choose(nextLocale(chosen)); }
+/** Into MXL from another theme: English, as it starts (in the country the address had). */
+export function resetLanguage(): void { choose({ lang: 'en', country: EN.country }); }
+/** A locale by its tag (fr-CA), as the address would carry it. */
+export function setLocale(tag: string): void { const l = parseLocale(tag); if (l) choose(l); }
 
 export function initRosetta(): void {
   (window as any).cycleLanguage = cycleLanguage;
   (window as any).resetLanguage = resetLanguage;
+  (window as any).setLocale = setLocale;
   // the theme is a body class: leaving MXL is English, coming back the language chosen
   new MutationObserver(() => void show()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   void show();

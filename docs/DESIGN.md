@@ -335,3 +335,17 @@ screens (`renderDotMatrix` keeps each screen's English and draws it again in pla
 font, accents fold to their letter). Names joined by `.` `-` `_` `/` `@` (APK.audio, wbs-coms-line1), model numbers and
 standards are never translated. A new word goes in the JSON, all five languages; the GUIDES side bar's Rosetta page
 lists them.
+
+Every language of the EBU list, each in each country it is spoken in, is an address (user, 2026-12-06: "I would like
+each of these to be a part of the URL"): `xtm.wbsps.ca/fr-CA`, `/de-CH`, `/ar-EG` … opens MXL in that language, and
+each push of the logo writes the language shown into the address (`history.replaceState`; English with no address of
+its own is the bare address). `src/app/locales.ts` lists the 43 languages and their countries in the logo's order;
+the next language stays in the country when it is spoken there (en-CA → fr-CA, fr-CH → de-CH, it-CH → … → rm-CH). The
+first five keep their words in `rosetta.json`; the other 38 are `public/rosetta/<code>.json` (`{code, name, dir,
+words: {english: translation}}`), fetched when first shown. A word a file lacks shows in English:
+`node tools/check-rosetta.mjs` (part of `npm run build`) lists what each lacks and writes `public/rosetta/languages.json`
+for the guide, which links every address. Swiss German writes ss for ß. Arabic and Hebrew run right to left inside
+their own text (the layout is not mirrored); dot-matrix screens draw them right to left. The 5x7 letters of the other
+scripts (Greek, Cyrillic, Armenian, Georgian, Hebrew, Arabic, Tifinagh, Ł Ø Æ …) are in `font-5x7-world.ts`.
+`public/.htaccess` serves the app at `/<ll>-<CC>` (and sends `/<ll>-<CC>/` there); the service worker serves its stored
+page for it.

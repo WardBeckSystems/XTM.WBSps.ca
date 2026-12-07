@@ -1,0 +1,381 @@
+{
+ "about": "Written by tools/check-rosetta.mjs from src/app/locales.ts: every language of the Rosetta Stone and its countries; each language-country pair is an address of the console (/fr-CA).",
+ "languages": [
+  {
+   "code": "en",
+   "name": "English",
+   "en": "English",
+   "countries": [
+    "CA",
+    "GB",
+    "IE",
+    "MT"
+   ]
+  },
+  {
+   "code": "fr",
+   "name": "Français",
+   "en": "French",
+   "countries": [
+    "FR",
+    "BE",
+    "CA",
+    "LU",
+    "MC",
+    "CH"
+   ]
+  },
+  {
+   "code": "de",
+   "name": "Deutsch",
+   "en": "German",
+   "countries": [
+    "DE",
+    "AT",
+    "BE",
+    "LU",
+    "CH"
+   ]
+  },
+  {
+   "code": "nl",
+   "name": "Nederlands",
+   "en": "Dutch",
+   "countries": [
+    "NL",
+    "BE"
+   ]
+  },
+  {
+   "code": "uk",
+   "name": "Українська",
+   "en": "Ukrainian",
+   "countries": [
+    "UA"
+   ]
+  },
+  {
+   "code": "sq",
+   "name": "Shqip",
+   "en": "Albanian",
+   "countries": [
+    "AL",
+    "MK"
+   ]
+  },
+  {
+   "code": "ar",
+   "name": "العربية",
+   "en": "Arabic",
+   "countries": [
+    "EG",
+    "DZ",
+    "JO",
+    "LB",
+    "LY",
+    "MA",
+    "TN"
+   ],
+   "dir": "rtl"
+  },
+  {
+   "code": "hy",
+   "name": "Հայերեն",
+   "en": "Armenian",
+   "countries": [
+    "AM"
+   ]
+  },
+  {
+   "code": "az",
+   "name": "Azərbaycanca",
+   "en": "Azerbaijani",
+   "countries": [
+    "AZ"
+   ]
+  },
+  {
+   "code": "bs",
+   "name": "Bosanski",
+   "en": "Bosnian",
+   "countries": [
+    "BA"
+   ]
+  },
+  {
+   "code": "bg",
+   "name": "Български",
+   "en": "Bulgarian",
+   "countries": [
+    "BG"
+   ]
+  },
+  {
+   "code": "ca",
+   "name": "Català",
+   "en": "Catalan",
+   "countries": [
+    "AD"
+   ]
+  },
+  {
+   "code": "hr",
+   "name": "Hrvatski",
+   "en": "Croatian",
+   "countries": [
+    "HR",
+    "BA"
+   ]
+  },
+  {
+   "code": "cs",
+   "name": "Čeština",
+   "en": "Czech",
+   "countries": [
+    "CZ"
+   ]
+  },
+  {
+   "code": "da",
+   "name": "Dansk",
+   "en": "Danish",
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "code": "et",
+   "name": "Eesti",
+   "en": "Estonian",
+   "countries": [
+    "EE"
+   ]
+  },
+  {
+   "code": "fi",
+   "name": "Suomi",
+   "en": "Finnish",
+   "countries": [
+    "FI"
+   ]
+  },
+  {
+   "code": "ka",
+   "name": "ქართული",
+   "en": "Georgian",
+   "countries": [
+    "GE"
+   ]
+  },
+  {
+   "code": "el",
+   "name": "Ελληνικά",
+   "en": "Greek",
+   "countries": [
+    "GR",
+    "CY"
+   ]
+  },
+  {
+   "code": "he",
+   "name": "עברית",
+   "en": "Hebrew",
+   "countries": [
+    "IL"
+   ],
+   "dir": "rtl"
+  },
+  {
+   "code": "hu",
+   "name": "Magyar",
+   "en": "Hungarian",
+   "countries": [
+    "HU"
+   ]
+  },
+  {
+   "code": "is",
+   "name": "Íslenska",
+   "en": "Icelandic",
+   "countries": [
+    "IS"
+   ]
+  },
+  {
+   "code": "ga",
+   "name": "Gaeilge",
+   "en": "Irish",
+   "countries": [
+    "IE"
+   ]
+  },
+  {
+   "code": "it",
+   "name": "Italiano",
+   "en": "Italian",
+   "countries": [
+    "IT",
+    "SM",
+    "CH",
+    "VA"
+   ]
+  },
+  {
+   "code": "la",
+   "name": "Latina",
+   "en": "Latin",
+   "countries": [
+    "VA"
+   ]
+  },
+  {
+   "code": "lv",
+   "name": "Latviešu",
+   "en": "Latvian",
+   "countries": [
+    "LV"
+   ]
+  },
+  {
+   "code": "lt",
+   "name": "Lietuvių",
+   "en": "Lithuanian",
+   "countries": [
+    "LT"
+   ]
+  },
+  {
+   "code": "lb",
+   "name": "Lëtzebuergesch",
+   "en": "Luxembourgish",
+   "countries": [
+    "LU"
+   ]
+  },
+  {
+   "code": "mk",
+   "name": "Македонски",
+   "en": "Macedonian",
+   "countries": [
+    "MK"
+   ]
+  },
+  {
+   "code": "mt",
+   "name": "Malti",
+   "en": "Maltese",
+   "countries": [
+    "MT"
+   ]
+  },
+  {
+   "code": "cnr",
+   "name": "Crnogorski",
+   "en": "Montenegrin",
+   "countries": [
+    "ME"
+   ]
+  },
+  {
+   "code": "nb",
+   "name": "Norsk",
+   "en": "Norwegian",
+   "countries": [
+    "NO"
+   ]
+  },
+  {
+   "code": "pl",
+   "name": "Polski",
+   "en": "Polish",
+   "countries": [
+    "PL"
+   ]
+  },
+  {
+   "code": "pt",
+   "name": "Português",
+   "en": "Portuguese",
+   "countries": [
+    "PT"
+   ]
+  },
+  {
+   "code": "ro",
+   "name": "Română",
+   "en": "Romanian",
+   "countries": [
+    "RO",
+    "MD"
+   ]
+  },
+  {
+   "code": "rm",
+   "name": "Rumantsch",
+   "en": "Romansh",
+   "countries": [
+    "CH"
+   ]
+  },
+  {
+   "code": "sr",
+   "name": "Српски",
+   "en": "Serbian",
+   "countries": [
+    "RS",
+    "BA"
+   ]
+  },
+  {
+   "code": "sk",
+   "name": "Slovenčina",
+   "en": "Slovak",
+   "countries": [
+    "SK"
+   ]
+  },
+  {
+   "code": "sl",
+   "name": "Slovenščina",
+   "en": "Slovenian",
+   "countries": [
+    "SI"
+   ]
+  },
+  {
+   "code": "es",
+   "name": "Español",
+   "en": "Spanish",
+   "countries": [
+    "ES"
+   ]
+  },
+  {
+   "code": "sv",
+   "name": "Svenska",
+   "en": "Swedish",
+   "countries": [
+    "SE",
+    "FI"
+   ]
+  },
+  {
+   "code": "zgh",
+   "name": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+   "en": "Tamazight",
+   "countries": [
+    "MA",
+    "DZ"
+   ]
+  },
+  {
+   "code": "tr",
+   "name": "Türkçe",
+   "en": "Turkish",
+   "countries": [
+    "TR",
+    "CY"
+   ]
+  }
+ ]
+}

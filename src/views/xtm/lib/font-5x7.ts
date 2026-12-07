@@ -1,4 +1,5 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+import { FONT_5X7_WORLD, DOT_SAME_WORLD } from './font-5x7-world';
 /** 5x7 dot-matrix font glyphs: 7 rows, 5 bits per row (MSB = left column) */
 export const FONT_5X7: Record<string, readonly number[]> = {
   // specials and pictographs, for names (user, 2026-12-04: "a few special characters … an extension that has emojis")
@@ -48,6 +49,19 @@ export const FONT_5X7: Record<string, readonly number[]> = {
 };
 /** Cyrillic capitals drawn as the Latin letter they look like */
 export const DOT_SAME: Record<string, string> = { 'А': 'A', 'В': 'B', 'Е': 'E', 'І': 'I', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X' };
-/** A character the font has: itself, its Latin look-alike, or the letter without its accent (É → E, Ü → U; ß → S). */
-export const dotChar = (c: string): string =>
-  FONT_5X7[c] ? c : DOT_SAME[c] ?? (c === 'ß' ? 'S' : c === '’' ? "'" : c.normalize('NFD').replace(/\p{M}/gu, '').charAt(0) || c);
+/** A character the font has: itself, its Latin look-alike, or the letter without its accent (É → E, Ü → U; ß → S).
+ *  The other scripts of the Rosetta Stone (Greek, Armenian, Georgian, Hebrew, Arabic, Tifinagh …) are font-5x7-world.ts. */
+export const dotChar = (c: string): string => {
+  if (FONT_5X7[c] || FONT_5X7_WORLD[c]) return c;
+  const same = DOT_SAME[c] ?? DOT_SAME_WORLD[c];
+  if (same) return same;
+  if (c === 'ß') return 'S';
+  if (c === '’') return "'";
+  const base = c.normalize('NFD').replace(/\p{M}/gu, '').charAt(0) || c; // Ά → Α, Ё → Е: look again
+  return base !== c ? dotChar(base) : c;
+};
+/** The glyph a character is drawn with (a blank when the font has nothing like it). */
+export const dotGlyph = (c: string): readonly number[] => {
+  const d = dotChar(c);
+  return FONT_5X7[d] ?? FONT_5X7_WORLD[d] ?? FONT_5X7[' ']!;
+};

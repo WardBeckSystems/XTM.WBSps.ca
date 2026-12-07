@@ -1,6 +1,6 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /** 5x7 dot-matrix SVG renderer (VFD display). */
-import { FONT_5X7, dotChar } from './font-5x7';
+import { dotGlyph } from './font-5x7';
 import { rosettaDots, onLanguage } from '../../../app/rosetta';
 
 /**
@@ -19,7 +19,7 @@ function dotsOf(text: string, x: number, y: number, pitch: number, onColor: stri
   text = rosettaDots(text); // the language shown (MXL logo), kept to its cells
   for (let ci = 0; ci < text.length; ci++) {
     const char = text[ci] ?? ' ';
-    const g = FONT_5X7[dotChar(char)] ?? FONT_5X7[' ']!;
+    const g = dotGlyph(char);
     const cx = x + ci * pitch * 6.2;
     for (let row = 0; row < 7; row++) {
       const rowBits = g[row] ?? 0;
