@@ -6,7 +6,7 @@ DirectoryIndex index.html
   RewriteEngine On
   RewriteRule ^tcr/?$ index.html [L]
   # /M494.3 …: one intercom panel alone, its own address (src/app/lower-unit-switcher.ts PANEL)
-  RewriteRule ^(M494|M7880)\.[1-8]/?$ index.html [L,NC]
+  RewriteRule ^(M494|M7880|M7886)\.[1-8]/?$ index.html [L,NC]
   # /fr-CA, /de-CH, /ar-EG …: the console in that language (src/app/locales.ts); /fr-CA/ → /fr-CA so its files
   # are found beside it
   RewriteRule ^([a-z]{2,3}-[A-Za-z]{2})/$ $1 [R=301,L]
