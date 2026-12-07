@@ -29,7 +29,7 @@ const KEY_LOCALE = 'xtm.locale';
 
 interface Doc {
   languages: { code: Lang; name: string }[];
-  words: (Record<Lang, string> & { exact?: boolean })[];
+  words: (Record<Lang, string> & { exact?: boolean; name?: boolean })[];
   /** whole sentences (the tooltips), each number a # put back in order: read as sentences, not word by word */
   sentences?: Record<Lang, string>[];
 }
@@ -49,6 +49,8 @@ let re: RegExp | null = null;
 const exact = new Map<string, Record<Lang, string>>();
 const anyCase = new Map<string, Record<Lang, string>>();
 const cache = new Map<string, string>();
+/** names in capitals: the name entries again, by their capitals form */
+const shout = new Map<string, Doc['words'][number]>();
 const sentences = new Map<string, Record<Lang, string>>();
 const NUM = /\d+(?:\.\d+)?/g;
 /** a word in the language shown: rosetta.json's own column, or the language's file */
@@ -65,6 +67,8 @@ const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function build(d: Doc): void {
   for (const t of d.sentences ?? []) sentences.set(t.en, t);
   for (const w of d.words) (w.en === w.en.toLowerCase() && !w.exact ? anyCase : exact).set(w.en, w);
+  // a name in capitals (BLUETOOTH, MICROCOM) is the same name
+  for (const w of d.words) if (w.name && w.en !== w.en.toUpperCase()) shout.set(w.en.toUpperCase(), w);
   const keys = d.words.map((w) => w.en).sort((a, b) => b.length - a.length).map(escRe);
   // a whole word, not part of a name joined by . - _ / @ (APK.audio, Ward-Beck.ca, wbs-coms-line1 stay as they are)
   re = new RegExp(`(?<![\\p{L}\\p{N}._/@-])(?:${keys.join('|')})(?![\\p{L}\\p{N}_/@-]|\\.[\\p{L}\\p{N}])`, 'giu');
@@ -72,28 +76,68 @@ function build(d: Doc): void {
 
 // Georgian has no capitals on screen (its Mtavruli capitals are display letters few fonts carry)
 const upper = (s: string) => (lang === 'ka' ? s : s.toLocaleUpperCase(lang));
+/** Every translation made, back to its English (any language): text the app copies from a translated label (a
+ *  footer key's name, a picker's aria-label) comes back here as English, never as the language it was read in. */
+const back = new Map<string, string>();
+function toEnglish(s: string): string {
+  const e = back.get(s);
+  if (e !== undefined) return e;
+  if (s.length < 4) return s;
+  const l = back.get(s.toLocaleLowerCase());
+  if (l === undefined) return s;
+  return s === s.toLocaleUpperCase() ? l.toUpperCase() : l;
+}
+function remember(en: string, out: string): void {
+  if (out === en) return;
+  if (back.size > 60000) back.clear();
+  back.set(out, en);
+  if (out.length >= 4) back.set(out.toLocaleLowerCase(), en);
+}
+
 /** one string, in the language shown */
 export function rosetta(s: string): string {
+  if (s && back.size) s = toEnglish(s);
   if (lang === 'en' || !re || !s || !/\p{L}{2}/u.test(s)) return s;
   const hit = cache.get(s);
   if (hit !== undefined) return hit;
   // a whole sentence first (a tooltip), its numbers put back in the order they came
   const whole = sentences.get(s.replace(NUM, '#'))?.[lang];
+  let out: string;
   if (whole) {
     const nums = s.match(NUM) ?? [];
     let k = 0;
-    // key names left in English capitals (LINE, TALK) through the word list, so the tooltip says what the key says
-    const out = whole.replace(/#/g, () => nums[k++] ?? '#').replace(/(?<![\p{L}\p{N}._/@-])[A-Z]{2,}(?![\p{L}\p{N}_/@-])/gu, (m) => {
-      const w = exact.get(m) ?? anyCase.get(m.toLowerCase());
-      const t = w && wordIn(w);
-      return t ? upper(t) : m;
-    });
-    cache.set(s, out);
-    return out;
-  }
+    out = whole.replace(/#/g, () => nums[k++] ?? '#');
+    // in a language of other letters (Ukrainian) every Latin word left in it (a stream's name, Bit Spitter) goes
+    // through the word list too; in a Latin one only the key names left in English capitals (LINE, TALK), so the
+    // tooltip says what the key says and a French or German word is never read as English
+    out = otherLetters()
+      ? byWord(out)
+      : out.replace(/(?<![\p{L}\p{N}._/@-])[A-Z]{2,}(?![\p{L}\p{N}_/@-])/gu, (m) => {
+          const w = exact.get(m) ?? shout.get(m) ?? anyCase.get(m.toLowerCase());
+          const t = w && wordIn(w);
+          return t ? upper(t) : m;
+        });
+  } else out = byWord(s);
+  if (cache.size > 20000) cache.clear();
+  cache.set(s, out);
+  remember(s, out);
+  return out;
+}
+
+/** the language shown is written in other letters than Latin (its own name tells: Українська) */
+const otherLetters = () => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(doc?.languages.find((l) => l.code === lang)?.name ?? '');
+
+/** word by word (the longest phrase first), each in the original's case */
+// data inside a sentence stays as typed: a JSON body, an HTTP method before its path (the TAP's log lines)
+const AS_TYPED = /(\{[^{}]*"[^{}]*\}|\b(?:GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)(?= \/))/;
+function byWord(s: string): string {
+  if (AS_TYPED.test(s)) return s.split(AS_TYPED).map((part, i) => (i % 2 ? part : part && byWord1(part))).join('');
+  return byWord1(s);
+}
+function byWord1(s: string): string {
   let gone = false;
-  let out = s.replace(re, (m) => {
-    const w = exact.get(m) ?? anyCase.get(m.toLowerCase());
+  let out = s.replace(re!, (m) => {
+    const w = exact.get(m) ?? shout.get(m) ?? anyCase.get(m.toLowerCase());
     if (!w) return m;
     const t = wordIn(w);
     if (t === undefined) return m;
@@ -103,9 +147,27 @@ export function rosetta(s: string): string {
     return t;
   });
   if (gone) out = out.replace(/(\S) {2,}(?=\S)/g, '$1 ').replace(/^ (?=\S)/, '');
-  if (cache.size > 20000) cache.clear();
-  cache.set(s, out);
+  // Ukrainian: a name not in the list (a maker's name from the PTP vendor list: Presonus) spelt in Cyrillic
+  if (lang === 'uk') out = out.replace(/(?<![\p{L}\p{N}._/@+-])[A-Z][a-z]{2,}(?![\p{L}\p{N}_/@+-]|\.[\p{L}\p{N}])/gu, cyrillic);
   return out;
+}
+
+/** a Latin name in Ukrainian letters, by its sounds (user, 2026-12-06: "Transliterate in Ukrainian") */
+const SOUNDS: [RegExp, string][] = [
+  [/sch/g, 'ш'], [/sh/g, 'ш'], [/ch/g, 'ч'], [/th/g, 'т'], [/ph/g, 'ф'], [/ck/g, 'к'], [/qu/g, 'кв'], [/oo/g, 'у'], [/ee/g, 'і'],
+  [/ea/g, 'і'], [/ou/g, 'ау'], [/c(?=[eiy])/g, 'с'], [/ge(?=[aeiou]|$)/g, 'дже'], [/x/g, 'кс'], [/j/g, 'дж'], [/w/g, 'в'],
+  [/y$/g, 'і'], [/(?<=[aeiou])y/g, 'й'], [/ye/g, 'є'], [/yu/g, 'ю'], [/ya/g, 'я'],
+];
+const LETTER: Record<string, string> = {
+  a: 'а', b: 'б', c: 'к', d: 'д', e: 'е', f: 'ф', g: 'г', h: 'х', i: 'і', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п',
+  q: 'к', r: 'р', s: 'с', t: 'т', u: 'у', v: 'в', y: 'и', z: 'з',
+};
+function cyrillic(w: string): string {
+  if (!/[aeiouy]/.test(w.slice(1))) return w; // a channel's name (Lrs, Rrs), not a word
+  let t = w.toLowerCase();
+  for (const [re, c] of SOUNDS) t = t.replace(re, c);
+  t = t.replace(/[a-z]/g, (ch) => LETTER[ch] ?? ch);
+  return t[0]!.toUpperCase() + t.slice(1);
 }
 
 // ───── the page: text nodes and the attributes a reader sees ─────
@@ -122,7 +184,7 @@ function doText(n: Text): void {
   const p = n.parentElement;
   if (!p || p.closest(SKIP)) return;
   const v = n.nodeValue ?? '';
-  const en = textOut.get(n) === v ? textEn.get(n)! : v;
+  const en = textOut.get(n) === v ? textEn.get(n)! : toEnglish(v);
   const out = rosetta(en);
   textEn.set(n, en);
   textOut.set(n, out);
@@ -134,7 +196,7 @@ function doAttr(el: Element, a: string): void {
   if (v == null) return;
   let en = attrEn.get(el), last = attrOut.get(el);
   if (!en) { en = new Map(); attrEn.set(el, en); last = new Map(); attrOut.set(el, last); }
-  const base = last!.get(a) === v ? en.get(a)! : v;
+  const base = last!.get(a) === v ? en.get(a)! : toEnglish(v);
   const out = rosetta(base);
   en.set(a, base);
   last!.set(a, out);

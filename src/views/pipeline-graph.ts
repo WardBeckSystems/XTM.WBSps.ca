@@ -19,6 +19,7 @@
 
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { shownEvery } from '../modules/visible-loop';
+import { onLanguage, rosetta } from '../app/rosetta';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 4000;
@@ -71,6 +72,8 @@ const dnsName = (s: string) => s.replace(/\\(\d{3})/g, (_, d) => String.fromChar
 // Character-count trunc() guesses; this measures, so badges and tags never collide.
 function fitText(t: SVGTextContentElement | null, maxW: number): void {
   if (!t || maxW <= 0) return;
+  // cut in the language shown (MXL logo), not cut in English and then translated (Біт Budd…)
+  if (!t.classList.contains('notranslate')) { t.textContent = rosetta(t.textContent ?? ''); t.classList.add('notranslate'); }
   const full = t.textContent ?? '';
   if (t.getComputedTextLength() <= maxW) return;
   let lo = 0, hi = full.length;
@@ -130,6 +133,7 @@ export class PipelineGraph {
   }
 
   constructor(private el: HTMLElement, private onTap?: (active: boolean) => void) {
+    onLanguage(() => this.draw()); // node names are cut after translating: drawn again in the new language
     // One delegated listener: cards are re-rendered on every poll.
     this.el.addEventListener('click', (e) => {
       if ((e.target as Element).closest?.('[data-fix-open]')) {
@@ -682,9 +686,9 @@ export class PipelineGraph {
           <title>${esc(dnsName(n.label))}${n.sub ?? n.detail ? ` — ${esc(n.sub ?? n.detail!)}` : ''}${n.title ? `\n${esc(n.title)}` : ''}${tapHint}</title>
           <rect width="${LANE_W}" height="${NODE_H}" rx="4"/>
           <circle class="pg-dot" cx="8" cy="${NODE_H / 2}" r="2.6"/>
-          <text class="pg-label" x="15" y="9">${esc(trunc(dnsName(n.label), n.badges?.length ? 34 : 40))}</text>
+          <text class="pg-label notranslate" x="15" y="9">${esc(trunc(rosetta(dnsName(n.label)), n.badges?.length ? 34 : 40))}</text>
           ${n.badges?.length ? `<text class="pg-badge" x="${LANE_W - 5}" y="9" text-anchor="end">${esc(n.badges.join(' '))}</text>` : ''}
-          ${line2 ? `<text class="pg-sub" x="15" y="17.5">${esc(trunc(line2, tags.length ? 50 - 10 * tags.length : 50))}</text>` : ''}
+          ${line2 ? `<text class="pg-sub notranslate" x="15" y="17.5">${esc(trunc(rosetta(line2), tags.length ? 50 - 10 * tags.length : 50))}</text>` : ''}
           ${tags.length ? `<text x="${LANE_W - 5}" y="17.5" text-anchor="end">${tags.map((t) => `<tspan class="${t.includes('METER') ? 'pg-tp-tag' : 'pg-rt-tag'}" dx="3">${t}</tspan>`).join('')}</text>` : ''}
         </g>`;
     }).join('');

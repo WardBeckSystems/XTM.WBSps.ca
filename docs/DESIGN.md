@@ -362,3 +362,17 @@ their own text (the layout is not mirrored); dot-matrix screens draw them right 
 scripts (Greek, Cyrillic, Armenian, Georgian, Hebrew, Arabic, Tifinagh, Ł Ø Æ …) are in `font-5x7-world.ts`.
 `public/.htaccess` serves the app at `/<ll>-<CC>` (and sends `/<ll>-<CC>/` there); the service worker serves its stored
 page for it.
+
+**The logo cycle** steps the EBU five only (English, French, German, Dutch, Ukrainian; `CYCLE` in
+`src/app/locales.ts`); the other languages open by their address (/es-ES …).
+
+**Names** (`"name": true` in `rosetta.json`): products, companies, systems, people (Ward-Beck, Linux, Dante,
+Bluetooth, Bit Spitter) stay as written in the Latin-letter languages and are spelt in Cyrillic in Ukrainian
+(user, 2026-12-06: "Transliterate in Ukrainian"). A capitalised name missing from the list (a maker from the PTP
+vendor list) is spelt in Cyrillic by its sounds. Standards and acronyms (MXL, AES67, PTP, LUFS), commands, URLs,
+ids joined by `. - _ / @`, JSON bodies and HTTP methods in log lines stay as typed.
+
+**Rules for code:** never read a label back from the page and write it somewhere else as new text without going
+through `englishText()` / `rosetta()`; the engine also remembers every translation it made and turns a copied one
+back to its English, so an earlier language never sticks. Text cut to fit (`…`) is cut after translating, never
+before (pipeline-graph `fitText`, `trunc(rosetta(…))`).
