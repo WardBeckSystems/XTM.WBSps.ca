@@ -37,7 +37,8 @@
   border: 3px solid var(--wbs-legend, #f4902c);
   box-shadow: 0 0 18px 3px color-mix(in srgb, var(--wbs-legend, #f4902c) 55%, transparent), 0 10px 30px rgba(0, 0, 0, 0.6);
 }
-.hv-lens * { transition: none !important; animation: none !important; }
+/* live, not still (user: "the animation should scale up as well"): the copy follows the real one every frame (api-hover.ts) */
+.hv-lens * { transition: none !important; }
 /* the MIDI layer's card in SETTINGS (src/app/midi-layer.ts): its map and the last messages, in and out */
 .midi-card .midi-map, .midi-card .midi-log {
   margin: 6px 0 0; padding: 6px 8px; background: #08090b; color: #9bd17a; border-radius: 2px;
