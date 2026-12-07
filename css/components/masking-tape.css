@@ -12,11 +12,12 @@
     var(--tape);
   color: #161616; border: 0; border-radius: 0; box-shadow: none; opacity: 0.97;
   font-family: 'Permanent Marker', 'Marker Felt', 'Comic Sans MS', 'Segoe Print', 'Chalkboard SE', 'Helvetica Neue', Arial, sans-serif; font-weight: 800;
-  white-space: nowrap; text-align: center; line-height: 1.25;
+  white-space: normal; text-align: center; line-height: 1.25;
 }
 .mtape:not([data-mtape]) { cursor: default; }
 .mtape[data-mtape]:is(:hover, :focus-visible) { filter: brightness(1.06); outline: none; }
-.mtape-text { display: block; max-width: 100%; overflow: hidden; text-overflow: clip; line-height: 1.15; pointer-events: none; }
+/* two lines (user, 2026-12-07: "make the masking tape two lines and a bit wider overall"): a long name wraps once */
+.mtape-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; line-height: 1.1; pointer-events: none; }
 .mtape-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .mtape-ink path { fill: none; stroke: #1d1d1d; stroke-width: 1.6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .mtape.mtape-drawing .mtape-ink { pointer-events: auto; cursor: crosshair; touch-action: none; }

@@ -39,7 +39,7 @@ const strip = (n: number, cx = STRIP / 2): PanelItem[] => {
     { kind: 'text', at: [cx, 122], s: `INPUT ${n}`, size: 2.3 },
     { kind: 'html', key: `in${n}`, at: [cx, 113], w: 34 },
     // a piece of masking tape under the source (user, 2026-12-07: "masking tape … after the red assignments")
-    { kind: 'html', key: `tape${n}`, at: [cx, 103.2], w: 30 },
+    { kind: 'html', key: `tape${n}`, at: [cx, 102], w: 34 },
     sensKnob(n, cx), { kind: 'text', at: [cx, 77.5], s: 'SENSITIVITY', size: 2.1 },
     levelKnob(n, cx), { kind: 'text', at: [cx, 42.5], s: 'MIXER LEVEL', size: 2.1 },
     { kind: 'led', label: `input ${n} has level`, at: [cx, 35], colour: 'green', meter: `sig${n}` },

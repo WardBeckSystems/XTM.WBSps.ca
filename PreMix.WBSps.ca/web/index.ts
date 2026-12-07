@@ -53,7 +53,7 @@ export class PreMixView {
     });
     this.el.addEventListener('click', (e) => {
       const tp = (e.target as HTMLElement).closest<HTMLElement>('.pm-tape[data-mtape]');
-      if (tp) { e.stopPropagation(); editTape(tp, tapes, () => this.render(), 10); return; }
+      if (tp) { e.stopPropagation(); editTape(tp, tapes, () => this.render(), 16); return; }
       const nm = (e.target as HTMLElement).closest<HTMLElement>('[data-pm-bus-name]');
       if (nm) {
         const ch = nm.dataset.pmBusName as 'a' | 'b';

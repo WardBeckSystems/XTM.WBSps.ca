@@ -56,8 +56,7 @@
 .mf-wink:disabled { cursor: default; }
 .mf-foot-keys > .mf-key { width: 30px; height: 30px; }
 .mf-pg .wr-pg-plate { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; }
-.mf-name { flex: none; width: 98%; height: 34px; margin: 5px auto 0; font-size: 12px; white-space: normal; display: flex; align-items: center; justify-content: center; } /* the tape itself: masking-tape.css; two lines */
-.mf-name .mtape-text { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.mf-name { flex: none; width: 98%; height: 34px; margin: 5px auto 0; font-size: 12px; display: flex; align-items: center; justify-content: center; } /* the tape itself: masking-tape.css; two lines */
 .mf-sens { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 4px; }
 .mf-sens .mf-auxknob { width: 34px; height: 34px; }
 .mf-sens .mf-auxknob .wr-elma { width: 34px; height: 34px; }
