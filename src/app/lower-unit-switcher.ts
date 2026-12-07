@@ -40,9 +40,13 @@ import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
  * to have their own URL for their panel", "it should be the module id"): ward-beck.ca/M494.3 (or ?panel=M494.3) is the
  * rack pop-out of that module's view with only that module in it, as big as the window allows (rack-ratio.ts).
  */
-export const PANEL = (/\/(M494\.[1-8]|M7880\.[1-8])\/?$/i.exec(location.pathname)?.[1] ?? new URLSearchParams(location.search).get('panel') ?? '').toUpperCase();
+// every intercom panel is also a socket of its own on the Tap (host/src/http.rs serve_panels, user 2026-12-06: "a local
+// port per panel", "each is served as a URL with a socket"): :788n = the M7880 (coms line n), :789n = M7886 announcer n
+const PORT_PANEL = ((p) => (p > 7880 && p < 7889 ? `M494.${p - 7880}` : p > 7890 && p < 7899 ? `M7886.${p - 7890}` : ''))(+location.port);
+export const PANEL = (PORT_PANEL || (/\/(M494\.[1-8]|M7880\.[1-8]|M7886\.[1-8])\/?$/i.exec(location.pathname)?.[1] ?? new URLSearchParams(location.search).get('panel') ?? '').toUpperCase())
+  .replace(/^M7880\./, 'M494.');  // the M7880 is the line panel alone (M494.<n>)
 /** the view each lone panel lives in */
-const PANEL_VIEW: Record<string, string> = { M494: 'coms', M7880: 'coms' };
+const PANEL_VIEW: Record<string, string> = { M494: 'coms', M7880: 'coms', M7886: 'coms' };
 export const POPOUT = new URLSearchParams(location.search).has('popout') || !!PANEL;
 if (POPOUT) document.documentElement.classList.add('xtm-popout');
 if (PANEL) {
@@ -52,7 +56,7 @@ if (PANEL) {
   const skin = location.hash.slice(1).split('/')[1] ?? '';
   if (location.hash.slice(1).split('/')[0] !== view) history.replaceState(null, '', `${location.pathname}${location.search}#${view}${skin ? `/${skin}` : ''}`);
   // a line alone is the M7880, the M494's big station panel (user, 2026-12-06: "this module that is popped out should be called the M7880")
-  document.title = PANEL.startsWith('M494.') ? `M7880 · LINE ${PANEL.slice(5)} · XTM` : PANEL.startsWith('M7880.') ? `M7880 · STATION ${PANEL.slice(6)} · XTM` : `${PANEL} · XTM`;
+  document.title = PANEL.startsWith('M494.') ? `M7880 · LINE ${PANEL.slice(5)} · XTM` : PANEL.startsWith('M7886.') ? `M7886 · ANNOUNCER ${PANEL.slice(6)} · XTM` : `${PANEL} · XTM`;
   // every theme's logo down the right (user, 2026-12-06: "on the right there should be links for the logos … all logos
   // on the right and this changes the intercom panel"): the footer's own logo keys, moved, so each does what it does there
   const logos = () => {
@@ -67,10 +71,18 @@ if (PANEL) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', logos, { once: true }); else logos();
 }
 /** a module's own address (ward-beck.ca/M494.4) */
-export const panelUrl = (id: string) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${id}`;
+/** A panel's own Tap socket (host/src/http.rs serve_panels): M494.<n> (the M7880) on :788n, M7886.<n> on :789n. */
+export const panelPort = (id: string): number => {
+  const m = /^(M494|M7880|M7886)\.([1-8])$/i.exec(id);
+  return m ? (m[1]!.toUpperCase() === 'M7886' ? 7890 : 7880) + +m[2]! : 0;
+};
+/** where a panel lives: its own socket on the Tap when one is running (tap), else its address on this site */
+export const panelUrl = (id: string, tap = false) => (tap && panelPort(id)
+  ? `http://127.0.0.1:${panelPort(id)}/`
+  : `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${id}`);
 /** Open a module alone in its own window, at its own address (again: the same window brought forward). */
-export function popOutPanel(id: string): void {
-  const url = `${panelUrl(id)}${location.hash.split('/')[1] ? `#x/${location.hash.split('/')[1]}` : ''}`;
+export function popOutPanel(id: string, tap = false): void {
+  const url = `${panelUrl(id, tap)}${location.hash.split('/')[1] ? `#x/${location.hash.split('/')[1]}` : ''}`;
   const w = window.open(url, `xtm-${id}`, `popup,width=${Math.min(screen.availWidth, 1400)},height=${Math.min(screen.availHeight, 940)}`);
   w?.focus();
 }
