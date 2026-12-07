@@ -339,8 +339,9 @@ lists them.
 Every language of the EBU list, each in each country it is spoken in, is an address (user, 2026-12-06: "I would like
 each of these to be a part of the URL"): `xtm.wbsps.ca/fr-CA`, `/de-CH`, `/ar-EG` … opens MXL in that language, and
 each push of the logo writes the language shown into the address (`history.replaceState`; English with no address of
-its own is the bare address). `src/app/locales.ts` lists the 43 languages and their countries in the logo's order;
-the next language stays in the country when it is spoken there (en-CA → fr-CA, fr-CH → de-CH, it-CH → … → rm-CH). The
+its own is the bare address). `src/app/locales.ts` lists the 43 languages and their countries. The logo steps
+only the EBU five (`CYCLE`: en fr de nl uk; user: "EBU 5 only"), from any other language back to English; the other
+38 are reached by their address. The next language stays in the country when it is spoken there (en-CA → fr-CA). The
 first five keep their words in `rosetta.json`; the other 38 are `public/rosetta/<code>.json` (`{code, name, dir,
 words: {english: translation}}`), fetched when first shown. A word a file lacks shows in English:
 `node tools/check-rosetta.mjs` (part of `npm run build`) lists what each lacks and writes `public/rosetta/languages.json`
