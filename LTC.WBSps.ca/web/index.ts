@@ -24,7 +24,7 @@ import { shownFrames } from '../../src/modules/visible-loop';
 import { setDotName, dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
 import { racks } from '../../src/audio/engine/racks';
-import { tcrHtml, paintTcr, runTcr } from './TCR';
+import { tcrHtml, paintTcr, runTcr, toggleTcrDeep } from './TCR';
 import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
 
@@ -101,6 +101,14 @@ export class LtcView {
       const rx = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ltc-rx]');
       if (rx) void ltc.setReader(rx.value);
     });
+    // hold TC-R's model number: the circuit weeds (its raw audio) in, or out again
+    let hold = 0;
+    this.el.addEventListener('pointerdown', (e) => {
+      if (!(e.target as HTMLElement).closest('[data-tcr-hold]')) return;
+      clearTimeout(hold);
+      hold = window.setTimeout(() => { toggleTcrDeep(); this.render(); }, 600);
+    });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) this.el.addEventListener(ev, () => clearTimeout(hold), true);
     this.el.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('button[data-tcr-pop]')) { popOutTcr(); return; }
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ltc-start]');
