@@ -7,6 +7,14 @@
  * with the GET that reads it back.
  *
  * Each rack says what its controls are with registerApiHover(resolver); the first resolver to answer wins.
+ *
+ * The hover in steps (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
+ * read it better... a zoom in, then after the alt text, then below all that the API call out window"):
+ *   1. at once        the control glows (the theme's legend colour)
+ *   2. ZOOM_MS        it grows where it is (scale, nothing moves) so its legend can be read
+ *   3. TEXT_MS        its alt text (its title / aria-label), big, in a card under it; the browser's own tooltip held back
+ *   4. API_MS         the API call-out joins the card, below the text (when a rack says what the control is)
+ * Any control with a title or a rack's resolver takes part; a whole module (bigger than a control) only glows and talks.
  */
 
 export interface ApiTarget {
@@ -34,12 +42,18 @@ export interface ApiTarget {
 export type ApiResolver = (el: Element) => ApiTarget | null;
 
 const DAEMON = 'http://localhost:8467';
-/** how long the pointer rests on a control before the module speaks */
-const DWELL_MS = 1200;
+/** the steps: grow, its alt text, the API call-out (ms after the pointer arrives) */
+const ZOOM_MS = 250, TEXT_MS = 1500, API_MS = 3000;
+/** what counts as a control (the rest of an element with a title: a module, a rack: glows and talks, never grows) */
+const CONTROL = 'button, a, input, select, [role="button"], [role="slider"], [tabindex], .ir-p, .wr-elma, .coms-screen, .dm-name, svg';
 
 const resolvers: ApiResolver[] = [];
 let installed = false;
 let timer = 0;
+const timers: number[] = [];
+/** the control in its steps, and its title held back from the browser's own tooltip */
+let lit: HTMLElement | null = null;
+let heldTitle: string | null = null;
 let card: HTMLElement | null = null;
 let over: Element | null = null;
 
@@ -70,17 +84,56 @@ function curl(t: ApiTarget): string {
 
 function hide(): void {
   clearTimeout(timer);
+  timers.splice(0).forEach(clearTimeout);
   card?.remove();
   card = null;
+  if (lit) {
+    lit.classList.remove('hv-glow', 'hv-zoom');
+    lit.style.removeProperty('--hv-scale');
+    if (heldTitle !== null) lit.setAttribute('title', heldTitle);
+  }
+  lit = null;
+  heldTitle = null;
+}
+
+/** the words a control carries: its title, else its aria-label */
+const altOf = (el: Element) => (el.getAttribute('title') || el.getAttribute('aria-label') || '').trim();
+
+/** The card under the control: its alt text big (step 3), the API call-out below it (step 4). */
+function place(at: Element): void {
+  if (!card) return;
+  const r = at.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.bottom + 10;
+  x = Math.min(Math.max(4, x), innerWidth - w - 4);
+  if (y + h > innerHeight - 4) y = Math.max(4, r.top - h - 10);
+  card.style.left = `${x}px`;
+  card.style.top = `${y}px`;
+}
+function showText(at: Element, text: string): void {
+  if (!text) return;
+  if (!card) {
+    card = document.createElement('div');
+    card.className = 'api-hover';
+    card.setAttribute('role', 'tooltip');
+    card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) { over = null; hide(); } });
+    document.body.appendChild(card);
+  }
+  card.insertAdjacentHTML('afterbegin', `<div class="hv-alt">${esc(text)}</div>`);
+  place(at);
 }
 
 function show(at: Element, t: ApiTarget): void {
-  hide();
-  card = document.createElement('div');
-  card.className = 'api-hover';
-  card.setAttribute('role', 'tooltip');
+  if (!card) {
+    card = document.createElement('div');
+    card.className = 'api-hover';
+    card.setAttribute('role', 'tooltip');
+    document.body.appendChild(card);
+  }
   const c = curl(t);
-  card.innerHTML = `
+  const api = document.createElement('div');
+  api.className = 'hv-api';
+  card.append(api);
+  api.innerHTML = `
     <div class="api-hover-mod">${esc(t.module)}</div>
     ${t.does ? `<div class="api-hover-does">${esc(t.does)}</div>` : ''}
     <div class="api-hover-row"><span>${esc(t.control)}</span><b>${esc(t.value)}</b></div>
@@ -93,18 +146,19 @@ function show(at: Element, t: ApiTarget): void {
     ${t.js ? `<div class="api-hover-read">in the browser's console:</div><pre class="api-hover-json">${esc(t.js)}</pre>` : ''}
     ${c ? `<button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>`
       : t.js ? `<button type="button" class="api-hover-copy" title="${esc(t.js)}">COPY JS</button>` : ''}`;
-  card.querySelector('button')?.addEventListener('click', () => {
-    void navigator.clipboard?.writeText(c || t.js || '').then(() => { const b = card?.querySelector('button'); if (b) b.textContent = 'COPIED'; });
+  api.querySelector('button')?.addEventListener('click', () => {
+    void navigator.clipboard?.writeText(c || t.js || '').then(() => { const b = api.querySelector('button'); if (b) b.textContent = 'COPIED'; });
   });
-  card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) hide(); });
-  document.body.appendChild(card);
-  // beside the control, inside the window
-  const r = at.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
-  let x = r.right + 8, y = r.top;
-  if (x + w > innerWidth - 4) x = Math.max(4, r.left - w - 8);
-  if (y + h > innerHeight - 4) y = Math.max(4, innerHeight - h - 4);
-  card.style.left = `${x}px`;
-  card.style.top = `${y}px`;
+  card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) { over = null; hide(); } });
+  place(at);
+}
+
+/** What the pointer is over that takes the steps: a rack's control (its resolver), else the nearest element with words. */
+function target(el: Element): { at: Element; api: boolean } | null {
+  const hit = resolve(el);
+  if (hit) return { at: hit.at, api: true };
+  const t = el.closest('[title], [aria-label]');
+  return t && t !== document.body && !t.closest('.api-hover') ? { at: t, api: false } : null;
 }
 
 function install(): void {
@@ -113,17 +167,35 @@ function install(): void {
   document.addEventListener('pointerover', (e) => {
     const el = e.target as Element;
     if (card?.contains(el)) return;
-    const hit = resolve(el);
+    const hit = target(el);
     if (hit?.at === over) return;
     over = hit?.at ?? null;
     hide();
     if (!hit) return;
-    // read the target when the card opens, so the value is the value then
-    timer = window.setTimeout(() => {
-      if (over !== hit.at || !hit.at.isConnected) return;
-      const now = resolve(hit.at);
-      if (now) show(hit.at, now.t);
-    }, DWELL_MS);
+    const at = hit.at as HTMLElement;
+    const r = at.getBoundingClientRect();
+    // a control, not a whole module: it grows; anything over a fifth of the window only glows and talks
+    const small = at.matches(CONTROL) && r.width * r.height < (innerWidth * innerHeight) / 20 && r.height > 0;
+    const text = altOf(at);
+    // 1. it glows; its title held back so the browser's own tooltip never covers the steps
+    lit = at;
+    at.classList.add('hv-glow');
+    if (at.hasAttribute('title')) { heldTitle = at.getAttribute('title'); at.removeAttribute('title'); }
+    const still = () => over === at && at.isConnected;
+    // 2. it grows, to about 72 px tall (1.25 … 2.5 times), where it is
+    if (small) timers.push(window.setTimeout(() => {
+      if (!still()) return;
+      at.style.setProperty('--hv-scale', String(Math.min(2.5, Math.max(1.25, 72 / Math.max(1, r.height)))));
+      at.classList.add('hv-zoom');
+    }, ZOOM_MS));
+    // 3. its alt text, big, under it
+    timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MS));
+    // 4. the API call-out below the text, read now so the value is the value then
+    if (hit.api) timers.push(window.setTimeout(() => {
+      if (!still()) return;
+      const now = resolve(at);
+      if (now) show(at, now.t);
+    }, API_MS));
   });
   document.addEventListener('pointerout', (e) => {
     const to = e.relatedTarget as Node | null;

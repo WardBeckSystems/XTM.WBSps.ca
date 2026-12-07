@@ -23,3 +23,10 @@
   margin-top: 6px; width: 100%; padding: 3px 0; cursor: pointer; border: 1px solid #000; border-radius: 2px;
   background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); font: 800 0.58rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em;
 }
+/* the hover in steps (src/app/api-hover.ts): it glows, it grows where it is, its alt text big under it, the API below */
+.hv-glow { outline: 2px solid var(--wbs-legend, #f4902c) !important; outline-offset: 2px; box-shadow: 0 0 12px 2px color-mix(in srgb, var(--wbs-legend, #f4902c) 60%, transparent) !important; transition: scale 0.18s ease-out; }
+.hv-zoom { scale: var(--hv-scale, 1.5); z-index: 9000 !important; }
+.api-hover .hv-alt { font: 700 1.05rem/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.01em; max-width: 420px; }
+.api-hover:has(.hv-alt) { max-width: 440px; }
+.api-hover .hv-api { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.api-hover .hv-api:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
