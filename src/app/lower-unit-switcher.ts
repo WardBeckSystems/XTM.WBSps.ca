@@ -48,7 +48,8 @@ if (PANEL) {
   const view = PANEL_VIEW[PANEL.split('.')[0]!] ?? 'coms';
   const skin = location.hash.slice(1).split('/')[1] ?? '';
   if (location.hash.slice(1).split('/')[0] !== view) history.replaceState(null, '', `${location.pathname}${location.search}#${view}${skin ? `/${skin}` : ''}`);
-  document.title = `${PANEL} · XTM`;
+  // a line alone is the M7880, the M494's big station panel (user, 2026-12-06: "this module that is popped out should be called the M7880")
+  document.title = PANEL.startsWith('M494.') ? `M7880 · LINE ${PANEL.slice(5)} · XTM` : `${PANEL} · XTM`;
   // every theme's logo down the right (user, 2026-12-06: "on the right there should be links for the logos … all logos
   // on the right and this changes the intercom panel"): the footer's own logo keys, moved, so each does what it does there
   const logos = () => {
