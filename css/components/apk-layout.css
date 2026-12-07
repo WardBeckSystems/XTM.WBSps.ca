@@ -33,7 +33,7 @@ html.xtm-apk .meter-stack > .quad-b { grid-area: b; min-height: 0; border-top: v
 /* the panel at the right end of each rack row (lower-unit-switcher.ts sides): the row's view on top, the groups
    below, each group's list dropping out to the left */
 .apk-side { display: none; }
-html.xtm-apk .apk-side {
+html:is(.xtm-apk, .xtm-quad) .apk-side {
   display: flex; flex-direction: column; gap: 4px; min-height: 0; position: relative; z-index: 6;
   padding: 6px 5px; background: #16181c; border-left: 1px solid #2a2d33;
   font: 700 10px/1.1 var(--font-ui, system-ui, sans-serif); letter-spacing: 0.06em; color: #cbd5e1;
@@ -66,7 +66,7 @@ html.xtm-apk .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; m
 /* a monitor after the first (lower-unit-switcher.ts apkGrid): its bottom rack under the same orange line */
 html.xtm-apk .meter-stack > .apk-x-b { min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
 html.xtm-apk .meter-stack > [style*="grid-area"] { min-height: 0; min-width: 0; }
-html.xtm-apk .apk-side[hidden] { display: none; }
+html:is(.xtm-apk, .xtm-quad) .apk-side[hidden] { display: none; }
 /* one view over both racks (SPROCKETS over MAG WRITER): the band between its two bays too */
 html.xtm-apk .rack-span-bays > .wbs-bay:not(.rack-spill) ~ .wbs-bay:not(.rack-spill) {
   box-sizing: border-box; border-top: var(--apk-band-h) solid; border-image: var(--apk-band);

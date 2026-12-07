@@ -695,7 +695,7 @@ export function initLowerUnitSwitcher(): void {
       } catch {}
     }
 
-    if (apk) paintSides();
+    if (apk || quad) paintSides();
     // Inform layout and canvas elements
     window.dispatchEvent(new Event('resize'));
   };
@@ -785,9 +785,38 @@ export function initLowerUnitSwitcher(): void {
     stack.style.gridTemplateAreas = `${row('a')} ${row('b')}`;
   }
   document.addEventListener('click', () => document.querySelectorAll('.apk-side-group.open').forEach((x) => x.classList.remove('open')));
+  /**
+   * Quadrants (the meters and the loudness up top, two racks side by side under them, each on its monitor): the same
+   * side panel at the right end of each rack (user, 2026-12-06: "we should have the side selectors like the apk audio
+   * racks", "per page... per monitor"); the rack gives up the panel's width (css/components/quad.css), the panel sits
+   * in it, as tall as its rack.
+   */
+  const quadRo = new ResizeObserver(() => placeQuadSides());
+  let quadSeen: Element[] = [];
+  function placeQuadSides(): void {
+    const stack = document.querySelector<HTMLElement>('.meter-stack');
+    if (!stack || !document.documentElement.classList.contains('xtm-quad')) return;
+    const box = stack.getBoundingClientRect();
+    const racks = { a: stack.querySelector<HTMLElement>(':scope > .quad-a'), b: stack.querySelector<HTMLElement>(':scope > .quad-b') };
+    const now = [stack, racks.a, racks.b].filter(Boolean) as Element[];
+    if (now.some((e, i) => e !== quadSeen[i]) || now.length !== quadSeen.length) {
+      quadRo.disconnect(); now.forEach((e) => quadRo.observe(e)); quadSeen = now;
+    }
+    for (const el of sides) {
+      if (el.dataset.seg !== '0') continue;
+      const r = racks[el.dataset.row as 'a' | 'b'];
+      el.hidden = !r;
+      if (!r) continue;
+      const rr = r.getBoundingClientRect();
+      el.style.left = `${rr.right - box.left + stack.scrollLeft}px`;
+      el.style.top = `${rr.top - box.top + stack.scrollTop}px`;
+      el.style.height = `${rr.height}px`;
+    }
+  }
   /** each panel names its row's view and lights its group */
   const paintSides = () => {
     if (!menu) return;
+    if (document.documentElement.classList.contains('xtm-quad')) requestAnimationFrame(placeQuadSides);
     sides.forEach((el) => {
       if (el.hidden) return;
       const [v, p] = slotOf(+el.dataset.seg!, el.dataset.row as 'a' | 'b');
@@ -839,7 +868,7 @@ export function initLowerUnitSwitcher(): void {
       after = b;
     }
     if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
-    else if (apkTheme()) paintSides(); // a side panel naming a tab that has its key only now
+    else if (apkTheme() || twoRacks()) paintSides(); // a side panel naming a tab that has its key only now
     if (bar) requestAnimationFrame(fit);
   });
 
