@@ -503,7 +503,10 @@ export function initLowerUnitSwitcher(): void {
     if (quad) { initQuadSash(); quadColumns(); }
     const two = quad || apk; // two racks: A and B
     const picked = mode !== 'loudness' && (mode !== rackA || page !== pageA);
-    if (mode !== 'loudness') { rackA = mode; pageA = page; }
+    // Settings is over every rack (user, 2026-12-06: "settings should always be over all racks"): it never becomes rack
+    // A or B, so leaving it gives back the racks as they were
+    const allOver = mode === 'settings';
+    if (mode !== 'loudness' && !allOver) { rackA = mode; pageA = page; }
     // APK.audio's two racks: a view picked up top that has a partner opens it underneath, once, and then lets it go,
     // the bottom rack free to be changed (user, 2026-12-06: "just in APK dual rack mode", "if the top pick a paired
     // module the other should open then left to be freely changed"): a transmitters page over what feeds it
@@ -554,12 +557,13 @@ export function initLowerUnitSwitcher(): void {
         const el = document.getElementById(id);
         if (!el) continue;
         // quadrants: loudness always, rack A on the left, rack B on the right
-        const a = two ? m === rackA : m === mode, b = two && m === rackB;
-        el.classList.toggle('quad-a', two && a);
+        const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB;
+        el.classList.toggle('quad-a', two && a && !allOver);
         el.classList.toggle('quad-b', b);
+        el.classList.toggle('quad-all', two && a && allOver);
         const shown = a || b || (quad && m === 'loudness');
         el.style.display = shown ? STAGES[m].display : 'none';
-        if (a) showRackPage(el, two ? pageA : page);
+        if (a) showRackPage(el, two && !allOver ? pageA : page);
         else if (b) showRackPage(el, pageB);
       }
     }
