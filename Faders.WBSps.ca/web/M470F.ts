@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * M470F fader module (user, 2026-12-06: "a rack of faders from the AMS81 … those should be called M470F for fader",
  * "each should have two pages", "input routing this should be the auxes from the M470A and the sub masters of the

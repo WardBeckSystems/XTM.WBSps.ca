@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * 5x7 dot-matrix glyphs for the world's scripts, beside FONT_5X7 (font-5x7.ts): 7 rows, 5 bits per row
  * (MSB = left column), single-dot strokes. Capitals only where a script has case (screens are upper-cased);

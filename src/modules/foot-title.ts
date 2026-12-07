@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * What a module does, at its foot on the screw's line (user, 2026-12-06: "this title should try to be 1 line bottom
  * right. if 2 split it left right. center on the 1/4 and 3/4 spacing"): one line centred on the module's 3/4 when

@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * MXL meter (meterStyle 'mxl_square', the MediaExchangeLayer.com theme's movement), in one of seven housings
  * (mxl-variants.ts; a click on the MXL logo steps them). The quadrants (F96A, F72B): a square

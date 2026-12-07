@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 import { kHp_b0, kHp_b1, kHp_b2, kHp_a1, kHp_a2, s2_x1_R, s2_x2_R, s2_y1_R, s2_y2_R } from "./state";
 
 // K-weighting stage 2 (RLB high pass), channel R: one sample in, one sample out.

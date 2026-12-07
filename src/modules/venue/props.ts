@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * What stands at a position (user, 2026-12-06: "gathering can be anything pupit", "three podium", "drum set",
  * "guitar", "WYSIWYG"): drawn on its mark in the place and moved with it, so what is seen is what is mixed. Picked on

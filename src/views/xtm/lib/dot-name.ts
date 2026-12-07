@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * A name on a little red dot-matrix screen (user, 2026-12-04: "red DOT MATRIX … 16 chars … scrolling once
  * selected"): the XTM's 5×7 font in red, `cols` characters wide. A longer name shows its start and scrolls

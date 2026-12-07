@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /* Grab and pan (src/app/rack-pan.ts): a rack wider (or taller) than the screen moves under a hand on the aluminium */
 .rack-pannable :is(.wbs-mod-top, .rack-blank, .dv-m498-top, .wr-mod-top, .wr-mod-foot) { cursor: grab; }
 .rack-panning, .rack-panning * { cursor: grabbing !important; user-select: none !important; }

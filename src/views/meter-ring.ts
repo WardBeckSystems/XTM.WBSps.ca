@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /* The VU meter's own 10-second ring, kept in the browser: min/max bins of the audio the
  * meters read (post trim + HPF, via the sample tap), shaped like a /api/mxl/rings flow so the
  * Scanalyzer eye draws it with or without the Tap running. The write head is the audio

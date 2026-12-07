@@ -8,7 +8,7 @@ Inspects and visualizes the 4-layer Linux audio & AoIP broadcast architecture:
 3. High-Throughput Shared-Memory Layer: EBU DMF / MXL (/dev/shm/mxl) continuous Float32 circular ring buffers.
 4. Audio-over-IP (AoIP) Network Layer: Dante, Ravenna (uNet2500), AES67 (SAP/SDP), NMOS IS-04/05, SIP & LikeDotAudio MoipBuddy.
 
-Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
+Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio
 """
 
 import json

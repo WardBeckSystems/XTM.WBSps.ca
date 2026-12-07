@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * The LTC generators' client (Ward-Beck Audio Tap apps/ltc, /api/ltc): seven rates × UTC / COMPUTER / OFFSET, each a
  * mono 48 kHz flow wbs-ltc-<rate>-<ref> with its own AES67 transmitter (.161 … .181).

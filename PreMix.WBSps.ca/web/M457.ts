@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * M457 4×2 Pre-Mixer (1975|8), set upright: the real one lies in a tray, four channels across, each a concentric
  * SENSITIVITY / MIXER LEVEL knob and the A and B assign switches (user, 2026-12-06: "4 plus a summing point so that's

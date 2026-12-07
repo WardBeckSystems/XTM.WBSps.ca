@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /** McCurdy RANGE readout: 2-character text for the model and its 7-segment markup. */
 import type { XtmModel } from '../../../../models/xtm-model';
 import { MC_WIN } from '../../layout/mccurdy-layout';

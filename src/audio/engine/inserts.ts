@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * Module inserts on the router's inputs (the FILTERS and COMPRESSOR racks): the Ward-Beck module DSPs, Rust
  * compiled to WebAssembly (Ward-Beck-Plugin-Core web-dsp → public/wbs-web-dsp.wasm), the same code as the
