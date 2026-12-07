@@ -1,10 +1,10 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /**
- * A place's client (ARENA, STADIUM, STUDIO; the TAP's apps/venues, /api/<place>): sixteen positions, each a receiver;
+ * A place's client (ARENA, STADIUM, STUDIO, GATHERING; the TAP's apps/venues, /api/<place>): sixteen positions, each a receiver;
  * where it stands its pan, how tall its level (−60 off … +10 dB); one M477 MASTER, 2.0 / 4.0 / 5.1.
  *
  * Polled ten times a second while the place shows; a change is shown at once and sent, the next poll has the TAP's
- * word. Without the TAP the place still stands (dim) and nothing moves.
+ * word. Without the TAP the place still stands (dim); its positions still move and stand, here only.
  */
 
 import { ShownTimer } from '../visible-loop';
@@ -20,7 +20,7 @@ export const POSITIONS = 16;
 export const LEVEL: [number, number] = [-60, 10];
 export const FORMATS: Format[] = ['2.0', '4.0', '5.1'];
 /** every place's own mix (and the STAGE's): a position may not take them */
-export const OWN_MIXES = /^wbs-(arena|stadium|studio)-mix$|^wbs-stage-mix/;
+export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering)-mix$|^wbs-stage-mix/;
 
 export class PlaceClient {
   s: PlaceState;
@@ -67,11 +67,11 @@ export class PlaceClient {
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
+  /** shown at once; without the TAP the place keeps it here (the TAP's word wins when it comes back) */
   setPos(n: number, body: Partial<Pos>): void {
-    if (!this.online) return;
     Object.assign(this.s.positions[n - 1], body);
     this.stamp++;
-    this.send({ n, ...body });
+    if (this.online) this.send({ n, ...body });
   }
 
   setMix(body: { format?: Format; master_db?: number }): void {

@@ -49,3 +49,6 @@
 [submodule "Studio.WBSps.ca"]
 	path = Studio.WBSps.ca
 	url = https://github.com/WardBeckSystems/Studio.WBSps.ca.git
+[submodule "Gathering.WBSps.ca"]
+	path = Gathering.WBSps.ca
+	url = https://github.com/WardBeckSystems/Gathering.WBSps.ca.git

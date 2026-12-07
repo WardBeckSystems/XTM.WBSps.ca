@@ -186,7 +186,7 @@ In APK every needle meter is as the PHASE meter: scale and needle on the module 
 css/components/apk-layout.css), also between the two tabs of one view over both (SPROCKETS over MAG WRITER: the
 CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywhere (FACE_BUMP, + 2pt in the CSS).
 
-### ARENA, STADIUM, STUDIO (MIX)
+### ARENA, STADIUM, STUDIO, GATHERING (MIX)
 
 Like the STAGE, three more places (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio"), each
 its own folder and repo (Arena / Stadium / Studio.WBSps.ca: the place's geometry and floor) over one venue kit
@@ -198,6 +198,18 @@ is only there (the centre spot: every speaker). STADIUM: an oval bowl panned as 
 (sound crossing a 120 × 80 m bowl at 343 m/s, up to ~0.17 s, shown in ms while dragged; the lateness glides, so a
 moved position walks). STUDIO: the live room through the control room glass: across is left … right on the fronts,
 how far from the glass how much of the room (a small room reverb, in the surrounds for 4.0 / 5.1).
+GATHERING (Gathering.WBSps.ca; user: "a meeting room and meeting space 3 presenters audience simulation"): a meeting
+room, positions 1-3 the presenters at the table under the screen, 4-16 the audience in rows of chairs: across is
+left … right, at the table on the fronts, further back turning toward the surrounds (the back row half there) and into
+the room (the studio's reverb, the table a little).
+
+Every place is walked round (user: "i want to be able to move around in this space", "rotate"): drag the empty place
+to turn round it and tilt, Shift / right / middle drag to slide, the wheel over the empty place to come closer, a
+double-click back to rest (the camera at rest = the place's camY / z0, fitted once so the scale holds). A wall the
+camera stands behind is left out (Draw.eye). Every position moves and stands, with a source or without, with the TAP or
+without (kept in the browser until the TAP answers; user: "move things in height for all the placements"). Each column
+is a mix point and a meter at once (user: "all of these are both mixing points as well as VU meters"): its height the
+level, a lit core up it the signal (−60 … 0 dBFS of its height, VU-slow 300 ms, green → yellow → red at the top).
 
 ### TCG timecode big
 

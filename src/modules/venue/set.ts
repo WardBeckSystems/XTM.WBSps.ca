@@ -8,7 +8,12 @@
  *                theme's legend colour while assigned and quiet, a ring on the floor while it has no source, grey
  *                while switched off; the one picked ringed yellow (the POSITION module beside is it).
  *
- * Drag a column to move it (its pan); drag its top, or turn the wheel over it, for its level. A click picks it.
+ * Drag a column to move it (its pan); drag its top, or turn the wheel over it, for its level. A click picks it. Every
+ * position moves and stands, with a source or not, with the TAP or not (without it the place keeps it here).
+ *
+ * The camera (user, 2026-12-06: "i want to be able to move around in this space", "rotate"): drag the empty place to
+ * walk round it and tilt; Shift-drag (or the right / middle button) to slide it; the wheel over the empty place to
+ * come closer or stand back; a double-click puts the camera back.
  */
 
 import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames } from './client';
@@ -24,18 +29,21 @@ export interface Colours {
 export interface Draw {
   g: CanvasRenderingContext2D;
   P: (v: V3) => [number, number];
-  ppm: (Z: number) => number;
+  /** pixels a metre at a point (a number = the point [0, 0, Z]) */
+  ppm: (at: number | V3) => number;
   poly: (pts: V3[], fill: string | CanvasGradient, stroke?: string) => void;
   font: (px: number, weight?: number) => string;
   dpr: number;
   c: Colours;
+  /** where the camera stands (a wall it stands behind is left out, so turning round never looks into a wall) */
+  eye: V3;
 }
 
 /** A place: its geometry in metres, how its floor maps to the pan, and how it is drawn. */
 export interface Place {
-  key: 'arena' | 'stadium' | 'studio';
+  key: 'arena' | 'stadium' | 'studio' | 'gathering';
   name: string;
-  /** the camera: its height and how far in front of Z = 0 */
+  /** the camera at rest: its height and how far in front of Z = 0 (it looks at the middle of `fit`) */
   camY: number;
   z0: number;
   /** the tallest column (+10 dB) and a column's radius, metres */
@@ -69,6 +77,11 @@ export class PlaceSet {
   private k = 1; private ox = 0; private oy = 0; private dpr = 1;
   private hits: Hit[] = [];
   private drag: { n: number; mode: 'move' | 'lift'; x0: number; y0: number; t0: number; moved: boolean; sent: number } | null = null;
+  /** the camera: round the pivot (yaw), up from the floor (pitch), how far, and the pivot on the floor */
+  private yaw = 0; private pitch = 0; private dist = 0; private px = 0; private pz = 0;
+  private rest = { pitch: 0, dist: 0, px: 0, pz: 0 };
+  private eye: V3 = [0, 0, 0]; private fw: V3 = [0, 0, 1]; private rt: V3 = [1, 0, 0]; private upv: V3 = [0, 1, 0];
+  private look: { mode: 'turn' | 'slide'; x: number; y: number; yaw: number; pitch: number; px: number; pz: number } | null = null;
 
   constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private onPick: (n: number) => void) {
     this.g = cv.getContext('2d')!;
@@ -77,28 +90,62 @@ export class PlaceSet {
     cv.addEventListener('pointerup', (e) => this.up(e));
     cv.addEventListener('pointercancel', (e) => this.up(e));
     cv.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
+    cv.addEventListener('dblclick', (e) => { if (!this.hitAt(...this.at(e))) this.home(); });
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    // the camera at rest: from (0, camY, -z0), looking at the middle of what must show
+    const f = place.fit, cx = (Math.min(...f.map((p) => p[0])) + Math.max(...f.map((p) => p[0]))) / 2;
+    const cz = (Math.min(...f.map((p) => p[2])) + Math.max(...f.map((p) => p[2]))) / 2;
+    this.rest = { pitch: Math.atan2(place.camY, cz + place.z0), dist: Math.hypot(place.camY, cz + place.z0, cx), px: cx, pz: cz };
+    this.home();
   }
 
-  private raw([X, Y, Z]: V3): [number, number] { const zc = Z + this.place.z0; return [X / zc, (this.place.camY - Y) / zc]; }
-  private P = (v: V3): [number, number] => { const [u, w] = this.raw(v); return [this.ox + u * this.k, this.oy + w * this.k]; };
-  private ppm = (Z: number): number => this.k / (Z + this.place.z0);
+  /** the camera back where it stands at rest */
+  home(): void { ({ pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz } = this.rest); this.yaw = 0; this.aim(); }
 
+  private aim(): void {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    this.fw = [sy * cp, -sp, cy * cp];
+    this.rt = [cy, 0, -sy];
+    this.upv = [sy * sp, cp, cy * sp];
+    this.eye = [this.px - this.fw[0] * this.dist, -this.fw[1] * this.dist, this.pz - this.fw[2] * this.dist];
+  }
+
+  /** a point → the camera's (right, up, depth) */
+  private cam([X, Y, Z]: V3): V3 {
+    const d: V3 = [X - this.eye[0], Y - this.eye[1], Z - this.eye[2]];
+    const dot = (a: V3) => a[0] * d[0] + a[1] * d[1] + a[2] * d[2];
+    return [dot(this.rt), dot(this.upv), Math.max(0.05, dot(this.fw))];
+  }
+  private P = (v: V3): [number, number] => { const [x, y, z] = this.cam(v); return [this.ox + (x / z) * this.k, this.oy - (y / z) * this.k]; };
+  private ppm = (at: number | V3): number => this.k / this.cam(typeof at === 'number' ? [0, 0, at] : at)[2];
+
+  /** fitted with the camera at rest, so turning and coming closer change what shows, not the scale */
   private fit(w: number, h: number): void {
-    const uv = this.place.fit.map((p) => this.raw(p));
+    const keep = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz };
+    this.yaw = 0; ({ pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz } = this.rest); this.aim();
+    const uv = this.place.fit.map((p) => { const [x, y, z] = this.cam(p); return [x / z, -y / z]; });
+    Object.assign(this, keep); this.aim();
     const [u0, u1] = [Math.min(...uv.map((p) => p[0])), Math.max(...uv.map((p) => p[0]))];
     const [w0, w1] = [Math.min(...uv.map((p) => p[1])), Math.max(...uv.map((p) => p[1]))];
     const m = 0.04;
     this.k = Math.min((w * (1 - 2 * m)) / (u1 - u0), (h * (1 - 2 * m)) / (w1 - w0));
     this.ox = w / 2 - ((u0 + u1) / 2) * this.k;
-    this.oy = h * m - w0 * this.k + (h * (1 - 2 * m) - (w1 - w0) * this.k) / 2;
+    this.oy = h / 2 - ((w0 + w1) / 2) * this.k;
+  }
+
+  /** a point on the screen → where on the floor (world X, Z) it lands, or null above the horizon */
+  private floorXZ(sx: number, sy: number): [number, number] | null {
+    const u = (sx - this.ox) / this.k, v = -(sy - this.oy) / this.k;
+    const dir = [0, 1, 2].map((i) => this.rt[i] * u + this.upv[i] * v + this.fw[i]);
+    if (dir[1] > -1e-4) return null;
+    const t = -this.eye[1] / dir[1];
+    return [this.eye[0] + dir[0] * t, this.eye[2] + dir[2] * t];
   }
 
   /** a point on the screen → where on the floor it lands, as the pan's (x, y) */
-  private floorAt(sx: number, sy: number): [number, number] {
-    const u = (sx - this.ox) / this.k, v = (sy - this.oy) / this.k;
-    const zc = v > 1e-4 ? this.place.camY / v : 1e4;
-    const [x, y] = this.place.fromWorld(u * zc, zc - this.place.z0);
-    return this.place.clamp(x, y);
+  private floorAt(sx: number, sy: number): [number, number] | null {
+    const w = this.floorXZ(sx, sy);
+    return w ? this.place.clamp(...this.place.fromWorld(w[0], w[1])) : null;
   }
 
   draw(): void {
@@ -123,13 +170,14 @@ export class PlaceSet {
       g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = dpr; g.stroke(); }
     };
     const font = (px: number, wgt = 800) => `${wgt} ${Math.max(9 * dpr, px).toFixed(0)}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
-    const d: Draw = { g, P: this.P, ppm: this.ppm, poly, font, dpr, c };
+    const d: Draw = { g, P: this.P, ppm: this.ppm, poly, font, dpr, c, eye: this.eye };
     this.place.drawFloor(d);
 
     // the speakers of the format, lit by their channel of the mix
     const mm = this.c.s.master;
-    for (const [name, X, Y, Z, ch] of this.place.speakers(mm.format)) {
-      const m = this.ppm(Z), [px, py] = this.P([X, Y, Z]), bw = 0.7 * m, bh = 1.0 * m;
+    const spk = this.place.speakers(mm.format).sort((a, b) => this.cam([b[1], b[2], b[3]])[2] - this.cam([a[1], a[2], a[3]])[2]);
+    for (const [name, X, Y, Z, ch] of spk) {
+      const m = this.ppm([X, Y, Z]), [px, py] = this.P([X, Y, Z]), bw = 0.7 * m, bh = 1.0 * m;
       const lvl = this.c.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
       g.fillStyle = c.spk; g.strokeStyle = glow > 0 ? c.live : c.off; g.lineWidth = 1.5 * dpr;
       g.shadowColor = c.live; g.shadowBlur = glow * 18 * dpr;
@@ -142,35 +190,48 @@ export class PlaceSet {
 
     // the positions, far to near so the near stand in front
     const R = this.place.r, HMAX = this.place.hmax;
-    const order = [...this.c.s.positions].map((p) => ({ p, w: this.place.toWorld(p.x, p.y) })).sort((a, b) => b.w[1] - a.w[1] || a.w[0] - b.w[0]);
+    const order = [...this.c.s.positions].map((p) => ({ p, w: this.place.toWorld(p.x, p.y) }))
+      .map((o) => ({ ...o, z: this.cam([o.w[0], 0, o.w[1]])[2] })).sort((a, b) => b.z - a.z);
     this.hits = [];
     for (const { p, w: [X, Z] } of order) {
-      const m = this.ppm(Z), hgt = tall(p.level_db) * HMAX;
+      const m = this.ppm([X, 0, Z]), hgt = tall(p.level_db) * HMAX;
       const [bx, by] = this.P([X, 0, Z]), [tx, ty] = this.P([X, hgt, Z]);
-      const rx = R * m, ry = rx * Math.max(0.25, Math.min(0.6, this.place.camY / (Z + this.place.z0)));
+      // the ring's depth on the screen: a radius toward the camera's forward, along the floor
+      const fl = Math.hypot(this.fw[0], this.fw[2]) || 1, far = this.P([X + (R * this.fw[0]) / fl, 0, Z + (R * this.fw[2]) / fl]);
+      const rx = R * m, ry = Math.max(rx * 0.08, Math.min(rx, Math.hypot(far[0] - bx, far[1] - by)));
       this.hits.push({ n: p.n, bx, by, tx, ty, rx, ry, ppm: m });
       const has = !!p.flow, sig = peak(p.dbfs), live = this.c.online && has && p.on && sig > LIVE_DB && p.level_db > -60;
-      const body = !has ? '' : !p.on ? c.off : live ? c.live : c.legend;
+      const body = !has || !p.on ? c.off : live ? c.live : c.legend;
       g.beginPath(); g.ellipse(bx, by, rx * 1.35, ry * 1.35, 0, 0, Math.PI * 2);
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
       g.lineWidth = (p.n === this.picked ? 2.5 : 1.2) * dpr; g.strokeStyle = p.n === this.picked ? c.pick : body || c.off; g.stroke();
-      if (has && hgt > 0) {
+      if (hgt > 0) {
         const glow = live ? Math.max(0.15, Math.min(1, (sig - LIVE_DB) / -LIVE_DB)) : 0;
         const side = g.createLinearGradient(bx - rx, 0, bx + rx, 0);
         side.addColorStop(0, 'rgba(0,0,0,0.55)'); side.addColorStop(0.35, 'rgba(255,255,255,0.12)'); side.addColorStop(1, 'rgba(0,0,0,0.65)');
         const shape = () => { g.beginPath(); g.moveTo(bx - rx, by); g.lineTo(tx - rx, ty); g.ellipse(tx, ty, rx, ry, 0, Math.PI, 0, true); g.lineTo(bx + rx, by); g.ellipse(bx, by, rx, ry, 0, 0, Math.PI); g.closePath(); };
         g.save();
         g.shadowColor = body; g.shadowBlur = glow * 22 * dpr;
-        shape(); g.globalAlpha = 0.55 + 0.45 * Math.max(glow, live ? 0 : 0.5); g.fillStyle = body; g.fill();
+        shape(); g.globalAlpha = (has ? 1 : 0.45) * (0.55 + 0.45 * Math.max(glow, live ? 0 : 0.5)); g.fillStyle = body; g.fill();
         g.restore();
         shape(); g.fillStyle = side; g.fill();
+        // its meter: a lit core up the column, as high as the column's share of what it plays (VU-slow)
+        const vu = this.vu(p.n, this.c.online && has && p.on ? sig : -120);
+        if (vu > 0.01) {
+          const [, my] = this.P([X, hgt * vu, Z]), cw = rx * 0.32;
+          const core = g.createLinearGradient(0, by, 0, ty);
+          core.addColorStop(0, c.live); core.addColorStop(0.8, c.live); core.addColorStop(0.9, c.pick); core.addColorStop(1, '#ef4444');
+          g.save(); g.shadowColor = c.live; g.shadowBlur = 8 * dpr;
+          g.fillStyle = core; g.fillRect(bx - cw, my, cw * 2, Math.max(0, by - my));
+          g.restore();
+        }
         g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2);
         g.fillStyle = body; g.fill(); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = dpr; g.stroke();
       }
       g.textAlign = 'center'; g.textBaseline = 'bottom';
       g.font = font(rx * 0.85);
       g.fillStyle = p.n === this.picked ? c.pick : has ? c.ink : c.off;
-      g.fillText(has ? this.names.of(p) : String(p.n), tx, (has && hgt > 0 ? ty - ry : by - ry) - 3 * dpr);
+      g.fillText(has ? this.names.of(p) : String(p.n), tx, (hgt > 0 ? ty - ry : by - ry) - 3 * dpr);
     }
     if (this.drag?.moved) {
       const h = this.hits.find((x) => x.n === this.drag!.n), p = this.c.pos(this.drag.n);
@@ -180,14 +241,24 @@ export class PlaceSet {
     this.place.drawOver?.(d, W, H);
   }
 
-  private at(e: PointerEvent | WheelEvent): [number, number] {
+  /** a position's meter, 0 … 1 (−60 … 0 dBFS), rising and falling like a VU (300 ms) */
+  private vus = new Map<number, { v: number; t: number }>();
+  private vu(n: number, db: number): number {
+    const now = performance.now(), o = this.vus.get(n) ?? { v: 0, t: now };
+    const want = Math.max(0, Math.min(1, (db + 60) / 60)), a = 1 - Math.exp(-(now - o.t) / 300);
+    o.v += (want - o.v) * a; o.t = now;
+    this.vus.set(n, o);
+    return o.v;
+  }
+
+  private at(e: MouseEvent): [number, number] {
     const r = this.cv.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * this.cv.width, ((e.clientY - r.top) / r.height) * this.cv.height];
   }
 
   private hitAt(x: number, y: number): { n: number; mode: 'move' | 'lift' } | null {
     const near = [...this.hits].reverse(), pad = 4 * this.dpr;
-    for (const h of near) if (Math.hypot((x - h.tx) / (h.rx + pad), (y - h.ty) / (h.ry + pad)) <= 1.25 && this.c.pos(h.n).flow) return { n: h.n, mode: 'lift' };
+    for (const h of near) if (Math.hypot((x - h.tx) / (h.rx + pad), (y - h.ty) / (h.ry + pad)) <= 1.25) return { n: h.n, mode: 'lift' };
     for (const h of near) {
       const inBody = Math.abs(x - h.bx) <= h.rx + pad && y >= h.ty && y <= h.by + h.ry;
       const onMark = Math.hypot((x - h.bx) / (h.rx * 1.35 + pad), (y - h.by) / (h.ry * 1.35 + pad)) <= 1;
@@ -197,8 +268,14 @@ export class PlaceSet {
   }
 
   private down(e: PointerEvent): void {
-    const [x, y] = this.at(e), hit = this.hitAt(x, y);
-    if (!hit) return;
+    const [x, y] = this.at(e), hit = e.button === 0 && !e.shiftKey ? this.hitAt(x, y) : null;
+    if (!hit) {
+      e.preventDefault();
+      this.cv.setPointerCapture(e.pointerId);
+      this.look = { mode: e.button === 0 && !e.shiftKey ? 'turn' : 'slide', x, y, yaw: this.yaw, pitch: this.pitch, px: this.px, pz: this.pz };
+      this.cv.style.cursor = this.look.mode === 'turn' ? 'grabbing' : 'move';
+      return;
+    }
     e.preventDefault();
     this.cv.setPointerCapture(e.pointerId);
     this.drag = { ...hit, x0: x, y0: y, t0: tall(this.c.pos(hit.n).level_db), moved: false, sent: 0 };
@@ -208,20 +285,21 @@ export class PlaceSet {
 
   private move(e: PointerEvent): void {
     const [x, y] = this.at(e);
+    if (this.look) { this.moveLook(x, y); return; }
     if (!this.drag) {
       const h = this.hitAt(x, y);
-      this.cv.style.cursor = !h ? 'default' : h.mode === 'lift' ? 'ns-resize' : 'grab';
+      this.cv.style.cursor = !h ? 'grab' : h.mode === 'lift' ? 'ns-resize' : 'pointer';
       return;
     }
     const d = this.drag, p = this.c.pos(d.n);
     if (!d.moved && Math.hypot(x - d.x0, y - d.y0) < 3 * this.dpr) return;
     d.moved = true;
-    if (!this.c.online) return;
     if (d.mode === 'lift') {
       const h = this.hits.find((k) => k.n === d.n)!;
       p.level_db = dbOf(d.t0 + (d.y0 - y) / (h.ppm * this.place.hmax));
     } else {
-      [p.x, p.y] = this.floorAt(x, y);
+      const at = this.floorAt(x, y);
+      if (at) [p.x, p.y] = at;
     }
     this.c.stamp++;
     const now = performance.now();
@@ -233,7 +311,31 @@ export class PlaceSet {
     this.c.setPos(n, mode === 'lift' ? { level_db: p.level_db } : { x: +p.x.toFixed(3), y: +p.y.toFixed(3) });
   }
 
+  /** turn: across = round the place, up and down = tilt; slide: the pivot follows the hand over the floor */
+  private moveLook(x: number, y: number): void {
+    const L = this.look!, s = this.cv.height || 1;
+    if (L.mode === 'turn') {
+      this.yaw = L.yaw + ((x - L.x) / (this.cv.width || 1)) * Math.PI * 1.5;
+      this.pitch = Math.max(0.06, Math.min(1.5, L.pitch + ((y - L.y) / s) * 1.5));
+      this.aim();
+      return;
+    }
+    Object.assign(this, { px: L.px, pz: L.pz }); this.aim();
+    const a = this.floorXZ(L.x, L.y), b = this.floorXZ(x, y);
+    if (a && b) { this.px = L.px + a[0] - b[0]; this.pz = L.pz + a[1] - b[1]; }
+    const lim = this.rest.dist * 1.2;
+    this.px = Math.max(this.rest.px - lim, Math.min(this.rest.px + lim, this.px));
+    this.pz = Math.max(this.rest.pz - lim, Math.min(this.rest.pz + lim, this.pz));
+    this.aim();
+  }
+
   private up(e: PointerEvent): void {
+    if (this.look) {
+      this.look = null;
+      this.cv.style.cursor = 'grab';
+      try { this.cv.releasePointerCapture(e.pointerId); } catch {}
+      return;
+    }
     const d = this.drag;
     if (!d) return;
     this.drag = null;
@@ -244,8 +346,12 @@ export class PlaceSet {
 
   private wheel(e: WheelEvent): void {
     const [x, y] = this.at(e), hit = this.hitAt(x, y);
-    if (!hit || !this.c.online || !this.c.pos(hit.n).flow) return;
     e.preventDefault();
+    if (!hit) {
+      this.dist = Math.max(this.rest.dist * 0.3, Math.min(this.rest.dist * 2.5, this.dist * Math.exp(Math.sign(e.deltaY) * 0.1)));
+      this.aim();
+      return;
+    }
     const p = this.c.pos(hit.n);
     this.c.setPos(hit.n, { level_db: Math.max(-60, Math.min(10, p.level_db + (e.deltaY < 0 ? 1 : -1))) });
     this.pick(hit.n);
