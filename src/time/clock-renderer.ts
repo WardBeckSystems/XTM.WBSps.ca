@@ -11,7 +11,7 @@ import { renderClockHands } from './clock-hands';
 export function renderCompleteClockSvg(options: ClockOptions): string {
   return `<svg id="clockMasterSvg" viewBox="-240 -240 480 480" width="100%" height="100%" class="clock-svg-root theme-${options.theme}" xmlns="http://www.w3.org/2000/svg">
     ${renderClockDefs()}
-    ${renderClockDialFace(options.theme, options.showCueSectors)}
+    ${renderClockDialFace(options.theme)}
     ${renderClockHands(options.theme)}
   </svg>`;
 }

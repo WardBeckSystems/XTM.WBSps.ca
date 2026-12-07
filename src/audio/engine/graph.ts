@@ -131,7 +131,7 @@ export function setupAudioGraph(engine: XtmAudioEngine, sourceObj: any, isDirect
   }
 
   try {
-    engine.sourceNode.connect(bus);
+    engine.sourceNode?.connect(bus);
   } catch (err) {
     console.warn('Error connecting source node to audio graph:', err);
   }
