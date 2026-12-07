@@ -671,3 +671,8 @@ body.theme-mxl .viz-mod {
 /* the edgewise VU's dial: the MXL mark (insert-rack.ts) */
 body.theme-mxl .ir-vu-logo-wbs { display: none; }
 body.theme-mxl .ir-vu-logo-mxl { display: inline; }
+/* modules carrying vertical VUs wear the MXL VU face blue (mxl-square.ts #2654b4 / #1b3f95 / #142f72), not the navy plate
+   (user, 2026-12-07: "vertical meters … background to match the vu meter blue") */
+body.theme-mxl .wbs-mod:has(.ir-vu) {
+  --wbs-plate: linear-gradient(90deg, #2654b4 0%, #1f479f 6%, #1b3f95 94%, #142f72 100%);
+}
