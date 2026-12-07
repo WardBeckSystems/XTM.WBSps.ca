@@ -75,3 +75,6 @@ html.xtm-apk .rack-span-bays > .wbs-bay:not(.rack-spill) ~ .wbs-bay:not(.rack-sp
 html.xtm-apk .apk-span .wr-part-1:not(.rack-spill) ~ .wr-part-2:not(.rack-spill) {
   border-top: calc(var(--apk-band-h) / var(--rack-z, 1)) solid; border-image: var(--apk-band);
 }
+/* the M470F faders over their M470R ROUTE rack: one channel strip top to bottom, no band between the racks (user,
+   2026-12-07: "top row and bottom row should have no gap") */
+html.xtm-apk .meter-stack:has(> #fadersStage.quad-a) > #fadersRouteStage.quad-b { border-top-width: 0; }

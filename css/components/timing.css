@@ -22,9 +22,6 @@
 /* Toolbar: status left, the three view check boxes right */
 .tm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .tm-bar .pg-status { margin-bottom: 0; }
-.tm-opts { display: flex; flex-wrap: wrap; gap: 12px; color: var(--pg-sub); }
-.tm-opt { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
-.tm-opt input { accent-color: var(--pg-clock); margin: 0; }
 /* PTP − NTP: one row per leader, value then plot */
 .tm-off-row { display: grid; grid-template-columns: minmax(170px, auto) 120px 1fr; gap: 10px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--pg-lane-line); }
 .tm-off-name span, .tm-off-val span { color: var(--pg-sub); font-weight: 500; }
@@ -112,3 +109,18 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .routing-unit .tm-timing .tm-off-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .routing-unit .tm-timing .tm-off-val { text-align: left; }
 .routing-unit .tm-timing .tm-off-name { overflow-wrap: anywhere; }
+/* PTP-RX (one per clock) and NTP-RX: a narrow module, the clock's shade down its left, GM / HEARD (SYNC / NRC) lamps,
+   its identity, then what it says about itself a line each */
+.tm-rx { position: relative; }
+.tm-rx.tm-shade::before { content: ''; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px; background: var(--tm-c); }
+.tm-rx.tm-gone { opacity: 0.55; }
+.tm-rx-face { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; padding: 6px 8px 4px 10px; font: 600 0.62rem/1.25 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
+.tm-rx-lamps { display: flex; justify-content: space-around; margin-bottom: 4px; }
+.tm-rx-lamp { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 800 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-legend, #ea580c); letter-spacing: 0.06em; }
+.tm-rx-lamp i { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #5a2a10, #1c0d05); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 0 1px #000; }
+.tm-rx-lamp.on i { background: radial-gradient(circle at 40% 35%, #fff3c4, #f5b524 55%, #8a5a06); box-shadow: 0 0 8px 2px rgba(245, 181, 36, 0.6), 0 0 0 1px #000; }
+.tm-rx-heard.on i { background: radial-gradient(circle at 40% 35%, #d6ffd9, #22c55e 55%, #0d5a26); box-shadow: 0 0 8px 2px rgba(34, 197, 94, 0.6), 0 0 0 1px #000; }
+.tm-rx-id { color: var(--tm-c, var(--wbs-ink, #e6eaee)); font-weight: 800; font-size: 0.66rem; margin: 2px 0 4px; word-break: break-all; }
+.tm-rx-row { display: flex; justify-content: space-between; gap: 6px; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 2px; }
+.tm-rx-row span { color: var(--wbs-legend, #ea580c); font-weight: 700; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.tm-rx-row b { font-weight: 700; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -214,19 +214,10 @@
 .rc-moved-mod .rc-telemetry-item { display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
 .rc-moved-mod .rc-telemetry-item strong { background: #f4f1e6; color: #111; border: 1px solid #9a968a; padding: 1px 4px; font: 700 0.6rem ui-monospace, monospace; overflow-wrap: anywhere; }
 
-/* Timing: a switch module, then NTP / PTP / offset / events modules (a module whose section is off is not shown) */
+/* Timing: NTP-RX, NTP, PTP, a PTP-RX per clock, PTP − NTP, events (a module with nothing to show is not shown) */
 .tm-timing.wbs-bay .tm-mod:has(> div:empty) { display: none; }
-.tm-timing.wbs-bay .tm-ctl { --wbs-mod-w: 130px; --wbs-mod-max: 150px; }
-/* SHOW: one scribble strip, a line per view on the row pitch */
-.tm-timing.wbs-bay .tm-opts { display: grid; grid-template-rows: 14px; grid-auto-rows: var(--wbs-row, 22px); gap: 0; } /* 14 px: its legend */
-.tm-timing.wbs-bay .tm-opt {
-  display: flex; align-items: center; gap: 5px; padding: 0 4px; box-sizing: border-box; cursor: pointer;
-  background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  border: solid var(--wbs-strip-edge, #9a968a); border-width: 0 1px;
-}
-.tm-timing.wbs-bay .tm-opt:first-of-type { border-top-width: 1px; }
-.tm-timing.wbs-bay .tm-opt:last-of-type { border-bottom-width: 1px; }
-.tm-timing.wbs-bay .tm-opt + .tm-opt { border-top: 1px solid var(--wbs-strip-rule, #d2cdbd); }
+.tm-timing.wbs-bay .tm-rx-set { display: contents; }
+.tm-timing.wbs-bay .tm-rx { --wbs-mod-w: 150px; --wbs-mod-max: 170px; }
 .tm-timing.wbs-bay .tm-mod { --wbs-mod-w: 280px; --wbs-mod-max: 520px; }
 .tm-timing.wbs-bay .tm-mod-ptp { --wbs-mod-max: none; flex-grow: 2; }
 .tm-timing.wbs-bay .tm-mod > div { flex: 1 1 auto; min-height: 0; overflow: hidden; }

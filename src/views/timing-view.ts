@@ -5,13 +5,13 @@
  * chips, one per network/domain; the clock table follows. Theme colours are the
  * pipeline graph's --pg-* tokens (the container carries .rc-pipeline-graph).
  *
- * Three check boxes add: NTP (status and config, GET /api/ntp), PTP events (what
- * changed: leaders, clocks heard / gone, contested) and PTP − NTP (each leader's
- * time against this host's NTP clock, plotted). No PTP on the wire is silence:
- * no fault colour, no empty headings, no plot.
+ * Always shown (user, 2026-12-07: "this clock selector should go"): NTP (status and config,
+ * GET /api/ntp), PTP events (what changed: leaders, clocks heard / gone, contested) and PTP − NTP
+ * (each leader's time against this host's NTP clock, plotted). A PTP-RX module per clock heard and
+ * an NTP-RX module for what NTP receives (user, 2026-12-07: "PTP-RX modules … one per clock", "one
+ * for NTP-RX module as well"). No PTP on the wire is silence: no fault colour, no empty headings, no plot.
  */
 
-import { configManager } from '../config/config-manager';
 import { shownEvery } from '../modules/visible-loop';
 
 const DAEMON = 'http://localhost:8467';
@@ -19,9 +19,7 @@ const POLL_MS = 2000;
 const NTP_POLL_MS = 10000;
 /** PTP − NTP history per leader: 300 polls × 2 s = 10 minutes. */
 const OFFSET_KEEP = 300;
-const OPTS_KEY = 'xtm_timing_opts';
 const CLOCK_ID = /[0-9A-F]{2}(?:-[0-9A-F]{2}){7}/i; // a PTP clock identity inside an event's text
-type Opts = { ntp: boolean; events: boolean; offset: boolean };
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
 const esc = (v: unknown) =>
@@ -54,7 +52,7 @@ export class TimingView {
   /** Runtime prompt (pg-fix styles) when the sniffer needs something only the user can grant. */
   private fixEl: HTMLElement | null = null;
   private fixDismissed = new Set<string>();
-  private opts: Opts = { ntp: false, events: false, offset: false };
+  private opts = { ntp: true, events: true, offset: true };
   private ntp: any = null;
   private ntpAt = 0;
   /** PTP − NTP samples per leader key, oldest first. */
@@ -80,38 +78,22 @@ export class TimingView {
   }
 
   build(): this {
-    try { Object.assign(this.opts, JSON.parse(configManager.storageGet(OPTS_KEY) || '{}')); } catch { /* default off */ }
-    const box = (k: keyof Opts, label: string, title: string) =>
-      `<label class="tm-opt" title="${esc(title)}"><input type="checkbox" data-opt="${k}"${this.opts[k] ? ' checked' : ''}> ${label}</label>`;
+    const mod = (cls: string, does: string, body: string) =>
+      `<section class="wbs-mod tm-mod ${cls}"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
-        <!-- Only modules (docs/MODULE-CONTRACT.md): the switches, then NTP, PTP, PTP − NTP and the event log -->
-        <section class="wbs-mod tm-ctl"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">TIMING</div>
-          <div class="pg-status" id="tmStatus" hidden></div>
-          <div class="wbs-mod-grp tm-opts" data-title="SHOW">
-            ${box('ntp', 'NTP', 'NTP status and configuration of this machine')}
-            ${box('events', 'PTP events', 'Leaders elected, clocks heard / gone, contested domains')}
-            ${box('offset', 'PTP − NTP', 'Each PTP leader against this machine’s NTP clock, plotted')}
-          </div>
-        </section>
-        <section class="wbs-mod tm-mod tm-mod-ntp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">NTP</div><div class="tm-left" id="tmNtp"></div></section>
-        <section class="wbs-mod tm-mod tm-mod-ptp"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">PTP</div><div id="tmPtp"></div></section>
-        <section class="wbs-mod tm-mod"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">PTP − NTP</div><div id="tmOffset"></div></section>
-        <section class="wbs-mod tm-mod tm-mod-events"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">EVENTS</div><div id="tmEvents"></div></section>
+        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, PTP and a PTP-RX per clock, PTP − NTP, the event log -->
+        <div class="tm-rx-set" id="tmNtpRx"></div>
+        ${mod('tm-mod-ntp', 'NTP', '<div class="tm-left" id="tmNtp"></div>')}
+        ${mod('tm-mod-ptp', 'PTP', '<span id="tmStatus" hidden></span><div id="tmPtp"></div>')}
+        <div class="tm-rx-set" id="tmRx"></div>
+        ${mod('', 'PTP − NTP', '<div id="tmOffset"></div>')}
+        ${mod('tm-mod-events', 'EVENTS', '<div id="tmEvents"></div>')}
       </div>`;
     this.el.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       if (t.closest('[data-fix-open]')) this.syncFix(true);
       if (t.closest('[data-ntp-fix]') && this.ntp?.fix) this.showFix(this.ntp.fix, 'ntp', this.ntp.nrc ? 'This closes by itself once timesyncd polls every 45 s.' : 'This closes by itself once the clock takes its time from the NRC.');
-    });
-    this.el.addEventListener('change', (e) => {
-      const t = e.target as HTMLInputElement;
-      const k = t.dataset?.opt as keyof Opts | undefined;
-      if (!k) return;
-      this.opts[k] = t.checked;
-      configManager.storageSet(OPTS_KEY, JSON.stringify(this.opts));
-      if (k === 'ntp' && t.checked) this.ntpAt = 0;
-      this.poll();
     });
     // polled only while on screen (and once at the start)
     this.poll();
@@ -347,6 +329,7 @@ export class TimingView {
     const host = this.el.querySelector('#tmNtp') as HTMLElement | null;
     if (!host) return;
     const n = this.ntp;
+    this.drawNtpRx(n);
     if (!this.opts.ntp || !n) { host.innerHTML = ''; return; }
     const st = n.status ?? {};
     const cell = (k: string, v: unknown) => (v != null && v !== '' ? `<div><span>${k}</span>${esc(v)}</div>` : '');
@@ -369,6 +352,33 @@ export class TimingView {
       ${(n.config ?? []).map((f: any) => `
         <div class="tm-conf"><div class="tm-conf-file">${esc(f.file)}</div><pre>${esc((f.lines ?? []).join('\n') || '(defaults: nothing set)')}</pre></div>`).join('')}
       ${fallback ? `<div class="tm-head">FALLBACK</div><div class="tm-kv">${fallback}</div>` : ''}`;
+  }
+
+  /** The NTP-RX module (user, 2026-12-07: "one for NTP-RX module as well"): the server this machine takes its time
+   *  from and what came back, SYNC lit while the clock is synchronized. */
+  private drawNtpRx(n: any): void {
+    const host = this.el.querySelector('#tmNtpRx') as HTMLElement | null;
+    if (!host) return;
+    if (!n) { host.innerHTML = ''; return; }
+    const st = n.status ?? {};
+    const last = (n.receipts ?? [])[0] ?? {};
+    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${k}</span><b>${esc(v ?? '—')}</b></div>`;
+    host.innerHTML = `
+      <section class="wbs-mod tm-rx tm-rx-ntp" title="NTP-RX: the time this machine receives over NTP">
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP-RX</span></div>
+        <div class="tm-rx-face">
+          <div class="tm-rx-lamps">
+            <span class="tm-rx-lamp tm-rx-heard${n.synchronized ? ' on' : ''}"><i></i>SYNC</span>
+            <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Time from the NRC (National Research Council Canada)"><i></i>NRC</span>
+          </div>
+          <div class="tm-rx-id tm-mono">${esc(st.server ?? last.server ?? '—')}</div>
+          ${row('stratum', st.stratum ?? last.stratum)}${row('offset', st.offset ?? last.offset)}${row('delay', st.delay ?? last.delay)}
+          ${row('jitter', st.jitter ?? last.jitter)}${row('poll', st.poll_interval ?? last.poll)}${row('root dist.', st.root_distance)}
+          ${row('frequency', st.frequency)}${row('leap', st.leap)}${row('daemon', n.daemon)}
+          ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}
+        </div>
+        <div class="wbs-mod-does">NTP-RX</div>
+      </section>`;
   }
 
   /** Every NTP answer the clock took while the TAP watched (newest first). */
@@ -454,5 +464,34 @@ export class TimingView {
         <thead><tr><th></th><th>Identity</th><th>Vendor</th><th>PTP</th><th>Network</th><th>Port</th><th>P1 / P2</th><th>Class</th><th>Accuracy</th><th>Time source</th><th>Health</th><th>Seen</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>` : ''}`;
+    this.drawRx(sorted);
+  }
+
+  /** A PTP-RX module per clock heard (user, 2026-12-07: "PTP-RX modules … one per clock"): its shade down the side,
+   *  GM lit while it leads, HEARD while it is heard; what it says about itself under them. */
+  private drawRx(clocks: any[]): void {
+    const host = this.el.querySelector('#tmRx') as HTMLElement | null;
+    if (!host) return;
+    const row = (k: string, v: unknown, mono = false) => `<div class="tm-rx-row"><span>${k}</span><b${mono ? ' class="tm-mono"' : ''}>${esc(v ?? '—')}</b></div>`;
+    host.innerHTML = clocks.map((c) => {
+      const id = String(c.clock_identity ?? '');
+      const heard = !c.gone && c.online !== false;
+      return `
+      <section class="wbs-mod tm-rx tm-shade${heard ? '' : ' tm-gone'}"${this.shade(id)} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP-RX</span></div>
+        <div class="tm-rx-face">
+          <div class="tm-rx-lamps">
+            <span class="tm-rx-lamp${c.is_grandmaster && heard ? ' on' : ''}"><i></i>GM</span>
+            <span class="tm-rx-lamp tm-rx-heard${heard ? ' on' : ''}"><i></i>HEARD</span>
+          </div>
+          <div class="tm-rx-id tm-mono">${esc(id.slice(0, 11))}<br>${esc(id.slice(12))}</div>
+          ${row('vendor', c.vendor || '—')}${row('PTP', ptpName(c))}${row('network', c.network)}${row('port', portOf(c) || '—', true)}
+          ${row('P1 / P2', `${c.priority1 ?? '—'} / ${c.priority2 ?? '—'}`)}${row('class', c.clock_class ?? '—')}${row('accuracy', c.clock_accuracy || '—')}
+          ${row('source', c.time_source || '—')}${row('health', c.sync_health || '—')}
+          ${row('seen', c.gone ? 'gone' : c.last_seen_text || (c.age_s != null ? `${Math.round(c.age_s)} s ago` : '—'))}
+        </div>
+        <div class="wbs-mod-does">PTP-RX</div>
+      </section>`;
+    }).join('');
   }
 }
