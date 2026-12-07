@@ -1,5 +1,5 @@
 {
- "about": "The XTM's Rosetta Stone (user, 2026-12-06: \"I would like this EBU languages to cover a list of words like a rosetta stone\"): every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme each push of the MXL logo turns all the text to the next language (src/app/rosetta.ts). An all-lower-case word matches any case; a word with capitals matches only as written (IN, OUT, ON, OFF on keys). Names, model numbers and standards (MXL, AES67, PTP, LUFS) are not in it: they stay as they are.",
+ "about": "The XTM's Rosetta Stone (user, 2026-12-06: \"I would like this EBU languages to cover a list of words like a rosetta stone\"): every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme each push of the MXL logo turns all the text to the next language (src/app/rosetta.ts). An all-lower-case word matches any case; a word with capitals matches only as written (IN, OUT, ON, OFF on keys); \"exact\": true makes a lower-case word match only as written (a, not the channel A). Names, model numbers and standards (MXL, AES67, PTP, LUFS) are not in it: they stay as they are.",
  "languages": [
   {
    "code": "en",
@@ -23,6 +23,14 @@
   }
  ],
  "words": [
+  {
+   "en": "a",
+   "fr": "un",
+   "de": "ein",
+   "nl": "een",
+   "uk": "",
+   "exact": true
+  },
   {
    "en": "above",
    "fr": "au-dessus",
@@ -164,6 +172,13 @@
    "uk": "також"
   },
   {
+   "en": "alt",
+   "fr": "alt",
+   "de": "Alt",
+   "nl": "alt",
+   "uk": "alt"
+  },
+  {
    "en": "aluminum",
    "fr": "aluminium",
    "de": "Aluminium",
@@ -183,6 +198,13 @@
    "de": "gelb",
    "nl": "amber",
    "uk": "бурштиновий"
+  },
+  {
+   "en": "an",
+   "fr": "un",
+   "de": "ein",
+   "nl": "een",
+   "uk": ""
   },
   {
    "en": "analog",
@@ -351,6 +373,13 @@
    "de": "hörbar",
    "nl": "hoorbaar",
    "uk": "чутно"
+  },
+  {
+   "en": "audience",
+   "fr": "public",
+   "de": "Publikum",
+   "nl": "publiek",
+   "uk": "глядачі"
   },
   {
    "en": "audio",
@@ -526,6 +555,13 @@
    "de": "vor",
    "nl": "voor",
    "uk": "перед"
+  },
+  {
+   "en": "behind",
+   "fr": "derrière",
+   "de": "hinter",
+   "nl": "achter",
+   "uk": "позаду"
   },
   {
    "en": "below",
@@ -1130,6 +1166,13 @@
    "uk": "лінія зв'язку"
   },
   {
+   "en": "configuration",
+   "fr": "configuration",
+   "de": "Konfiguration",
+   "nl": "configuratie",
+   "uk": "конфігурація"
+  },
+  {
    "en": "connect",
    "fr": "connecter",
    "de": "verbinden",
@@ -1571,6 +1614,13 @@
    "uk": "спотворення"
   },
   {
+   "en": "distribute",
+   "fr": "distribuer",
+   "de": "verteilen",
+   "nl": "verdelen",
+   "uk": "розподілити"
+  },
+  {
    "en": "distribution",
    "fr": "distribution",
    "de": "Verteilung",
@@ -1765,6 +1815,13 @@
    "de": "Ende",
    "nl": "einde",
    "uk": "кінець"
+  },
+  {
+   "en": "engine",
+   "fr": "moteur",
+   "de": "Engine",
+   "nl": "engine",
+   "uk": "рушій"
   },
   {
    "en": "enter",
@@ -2374,6 +2431,13 @@
    "de": "Gateway",
    "nl": "gateway",
    "uk": "шлюз"
+  },
+  {
+   "en": "gathering",
+   "fr": "rassemblement",
+   "de": "Versammlung",
+   "nl": "bijeenkomst",
+   "uk": "зібрання"
   },
   {
    "en": "generator",
@@ -3629,6 +3693,13 @@
    "uk": "медіа"
   },
   {
+   "en": "meeting",
+   "fr": "réunion",
+   "de": "Besprechung",
+   "nl": "vergadering",
+   "uk": "нарада"
+  },
+  {
    "en": "memories",
    "fr": "souvenirs",
    "de": "Erinnerungen",
@@ -3886,6 +3957,13 @@
    "de": "viel",
    "nl": "veel",
    "uk": "багато"
+  },
+  {
+   "en": "multicast",
+   "fr": "multidiffusion",
+   "de": "Multicast",
+   "nl": "multicast",
+   "uk": "багатоадресний"
   },
   {
    "en": "music",
@@ -4490,6 +4568,13 @@
    "uk": "люди"
   },
   {
+   "en": "per",
+   "fr": "par",
+   "de": "pro",
+   "nl": "per",
+   "uk": "на"
+  },
+  {
    "en": "perfs",
    "fr": "perforations",
    "de": "Perforationen",
@@ -4693,6 +4778,13 @@
    "uk": "плагіни"
   },
   {
+   "en": "plus",
+   "fr": "plus",
+   "de": "plus",
+   "nl": "plus",
+   "uk": "плюс"
+  },
+  {
    "en": "point",
    "fr": "point",
    "de": "Punkt",
@@ -4705,6 +4797,13 @@
    "de": "Zeiger",
    "nl": "wijzer",
    "uk": "стрілка"
+  },
+  {
+   "en": "points",
+   "fr": "points",
+   "de": "Punkte",
+   "nl": "punten",
+   "uk": "точки"
   },
   {
    "en": "pop out",
@@ -4742,6 +4841,13 @@
    "uk": "позиції"
   },
   {
+   "en": "post",
+   "fr": "post",
+   "de": "Post",
+   "nl": "post",
+   "uk": "після"
+  },
+  {
    "en": "pre",
    "fr": "pré",
    "de": "Vor",
@@ -4761,6 +4867,20 @@
    "de": "Präfix",
    "nl": "voorvoegsel",
    "uk": "префікс"
+  },
+  {
+   "en": "presenter",
+   "fr": "présentateur",
+   "de": "Moderator",
+   "nl": "presentator",
+   "uk": "ведучий"
+  },
+  {
+   "en": "presenters",
+   "fr": "présentateurs",
+   "de": "Moderatoren",
+   "nl": "presentatoren",
+   "uk": "ведучі"
   },
   {
    "en": "preservation society",
@@ -5335,6 +5455,20 @@
    "de": "Routing",
    "nl": "routering",
    "uk": "маршрутизація"
+  },
+  {
+   "en": "row",
+   "fr": "rangée",
+   "de": "Reihe",
+   "nl": "rij",
+   "uk": "ряд"
+  },
+  {
+   "en": "rows",
+   "fr": "rangées",
+   "de": "Reihen",
+   "nl": "rijen",
+   "uk": "ряди"
   },
   {
    "en": "rule",
@@ -6044,6 +6178,13 @@
    "uk": "квадрат"
   },
   {
+   "en": "stable",
+   "fr": "stable",
+   "de": "stabil",
+   "nl": "stabiel",
+   "uk": "стабільний"
+  },
+  {
    "en": "stadium",
    "fr": "stade",
    "de": "Stadion",
@@ -6317,6 +6458,20 @@
    "uk": "поверхня"
   },
   {
+   "en": "surround",
+   "fr": "surround",
+   "de": "Surround",
+   "nl": "surround",
+   "uk": "об'ємний"
+  },
+  {
+   "en": "surrounds",
+   "fr": "entoure",
+   "de": "umgibt",
+   "nl": "omringt",
+   "uk": "оточує"
+  },
+  {
    "en": "sweep",
    "fr": "balayage",
    "de": "Wobbel",
@@ -6357,6 +6512,13 @@
    "de": "Tab",
    "nl": "tabblad",
    "uk": "вкладка"
+  },
+  {
+   "en": "table",
+   "fr": "table",
+   "de": "Tisch",
+   "nl": "tafel",
+   "uk": "стіл"
   },
   {
    "en": "tail",
@@ -6455,6 +6617,13 @@
    "de": "zehn",
    "nl": "tien",
    "uk": "десять"
+  },
+  {
+   "en": "term",
+   "fr": "terme",
+   "de": "Zeit",
+   "nl": "termijn",
+   "uk": "термін"
   },
   {
    "en": "terminal",
@@ -6560,6 +6729,13 @@
    "de": "dies",
    "nl": "dit",
    "uk": "це"
+  },
+  {
+   "en": "three",
+   "fr": "trois",
+   "de": "drei",
+   "nl": "drie",
+   "uk": "три"
   },
   {
    "en": "threshold",
@@ -6707,6 +6883,20 @@
    "de": "oben",
    "nl": "boven",
    "uk": "верх"
+  },
+  {
+   "en": "toward",
+   "fr": "vers",
+   "de": "zu",
+   "nl": "naar",
+   "uk": "до"
+  },
+  {
+   "en": "towards",
+   "fr": "vers",
+   "de": "zu",
+   "nl": "naar",
+   "uk": "до"
   },
   {
    "en": "trace",
@@ -6926,6 +7116,13 @@
    "uk": "два"
   },
   {
+   "en": "type",
+   "fr": "type",
+   "de": "Typ",
+   "nl": "type",
+   "uk": "тип"
+  },
+  {
    "en": "ugly",
    "fr": "laid",
    "de": "hässlich",
@@ -6938,6 +7135,13 @@
    "de": "unter",
    "nl": "onder",
    "uk": "під"
+  },
+  {
+   "en": "underruns",
+   "fr": "sous-alimentations",
+   "de": "Unterläufe",
+   "nl": "onderlopen",
+   "uk": "недовантаження"
   },
   {
    "en": "uninstallers",
@@ -7302,6 +7506,13 @@
    "de": "Fenster",
    "nl": "venster",
    "uk": "вікно"
+  },
+  {
+   "en": "wire",
+   "fr": "câble",
+   "de": "Leitung",
+   "nl": "draad",
+   "uk": "дріт"
   },
   {
    "en": "with",

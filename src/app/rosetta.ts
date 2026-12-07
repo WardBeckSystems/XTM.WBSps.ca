@@ -18,7 +18,7 @@ export type Lang = 'en' | 'fr' | 'de' | 'nl' | 'uk';
 export const LANGS: Lang[] = ['en', 'fr', 'de', 'nl', 'uk'];
 const KEY = 'xtm.lang';
 
-interface Doc { languages: { code: Lang; name: string }[]; words: Record<Lang, string>[] }
+interface Doc { languages: { code: Lang; name: string }[]; words: (Record<Lang, string> & { exact?: boolean })[] }
 let doc: Doc | null = null;
 let chosen: Lang = (() => { try { const v = localStorage.getItem(KEY) as Lang | null; return v && LANGS.includes(v) ? v : 'en'; } catch { return 'en'; } })();
 /** what is shown: the chosen language in MXL, English elsewhere (or until the list has loaded) */
@@ -32,7 +32,7 @@ const isMxl = () => document.body?.classList.contains('theme-mxl') ?? false;
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function build(d: Doc): void {
-  for (const w of d.words) (w.en === w.en.toLowerCase() ? anyCase : exact).set(w.en, w);
+  for (const w of d.words) (w.en === w.en.toLowerCase() && !w.exact ? anyCase : exact).set(w.en, w);
   const keys = d.words.map((w) => w.en).sort((a, b) => b.length - a.length).map(escRe);
   // a whole word, not part of a name joined by . - _ / @ (APK.audio, Ward-Beck.ca, wbs-coms-line1 stay as they are)
   re = new RegExp(`(?<![\\p{L}\\p{N}._/@-])(?:${keys.join('|')})(?![\\p{L}\\p{N}_/@-]|\\.[\\p{L}\\p{N}])`, 'giu');
@@ -68,7 +68,8 @@ const textEn = new WeakMap<Text, string>();
 const textOut = new WeakMap<Text, string>();
 const attrEn = new WeakMap<Element, Map<string, string>>();
 const attrOut = new WeakMap<Element, Map<string, string>>();
-const SKIP = 'script,style,textarea,input,code,pre,[contenteditable],.notranslate';
+// <code> is left as typed (commands); a <pre> map or table is words like any other (the MIDI map)
+const SKIP = 'script,style,textarea,input,code,[contenteditable],.notranslate';
 
 function doText(n: Text): void {
   const p = n.parentElement;
