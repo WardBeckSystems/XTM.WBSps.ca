@@ -8,7 +8,9 @@
  * - A port that fails (TAP not running, or Chrome blocking it) cools down: further calls fail
  *   at once, without touching the network, for 1 s, doubling to 30 s, until one gets through.
  *   Ten polls a second against a blocked port would otherwise be ten blocked requests a second.
- * - If Chrome reports the permission as denied, the page says how to allow it (once a session).
+ * - If Chrome reports the permission as denied, or never answered (its prompt dismissed or ignored: every request
+ *   "Blocked"), the page says so once a session, with a key that asks Chrome from the user's own click (Chrome only
+ *   prompts on a user action) and the Site settings way as the fallback.
  */
 
 const LOOPBACK = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/i;
@@ -51,16 +53,16 @@ export function installLocalNetworkFetch(): void {
 /** Chrome names the permission 'local-network-access' (later split into loopback / local). */
 async function checkPermission(): Promise<void> {
   if (promptShown || !navigator.permissions?.query) return;
-  for (const name of ['loopback-network', 'local-network-access']) {
+  for (const name of ['loopback-network', 'local-network', 'local-network-access']) {
     try {
       const st = await navigator.permissions.query({ name } as any);
-      if (st.state === 'denied') return showPrompt();
+      if (st.state === 'denied' || st.state === 'prompt') return showPrompt(st.state);
       if (st.state === 'granted') return; // allowed: the TAP is just not running
     } catch { /* this browser does not know the name */ }
   }
 }
 
-function showPrompt(): void {
+function showPrompt(state: string): void {
   if (promptShown) return;
   promptShown = true;
   const el = document.createElement('div');
@@ -71,8 +73,12 @@ function showPrompt(): void {
       <h3 id="lnaTitle">Let this page reach the Audio Tap</h3>
       <p class="pg-fix-why">The meters, router and timing views talk to the Ward-Beck Audio Tap running on this
         computer (localhost:8467). Chrome is blocking this site from local network access.</p>
+      ${state === 'prompt' ? `<div class="pg-fix-opt">
+        <div class="pg-fix-opt-head"><b>Ask Chrome</b><span>it asks once: choose Allow</span></div>
+        <div class="pg-fix-actions" style="justify-content:flex-start"><button type="button" data-lna-ask>Allow the Audio Tap…</button></div>
+      </div>` : ''}
       <div class="pg-fix-opt">
-        <div class="pg-fix-opt-head"><b>Allow it</b><span>once, for this site</span></div>
+        <div class="pg-fix-opt-head"><b>${state === 'prompt' ? 'Or allow it by hand' : 'Allow it'}</b><span>once, for this site</span></div>
         <p class="pg-fix-how">Click the site icon left of the address, open <b>Site settings</b>, set
           <b>Local network access</b> to <b>Allow</b>, then reload the page.</p>
       </div>
@@ -81,6 +87,14 @@ function showPrompt(): void {
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.closest('[data-lna-reload]')) location.reload();
+    // Chrome prompts for a request made in the user's own click: one call to the TAP, then the page again
+    if (t.closest('[data-lna-ask]')) {
+      cool.clear();
+      void fetch('http://localhost:8467/api/status', { cache: 'no-store' }).then(() => location.reload(), () => {
+        const b = t.closest<HTMLButtonElement>('[data-lna-ask]');
+        if (b) b.textContent = 'Still blocked: use Site settings below';
+      });
+    }
     if (t.closest('[data-lna-dismiss]') || t === el) el.remove();
   });
   document.body.appendChild(el);
