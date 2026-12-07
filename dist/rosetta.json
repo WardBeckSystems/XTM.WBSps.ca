@@ -1461,6 +1461,9 @@
    "en": "locked"
   },
   {
+   "en": "LOG"
+  },
+  {
    "en": "log"
   },
   {
@@ -3589,6 +3592,765 @@
   },
   {
    "en": "IFBs"
+  },
+  {
+   "en": "CH ON"
+  },
+  {
+   "en": "LF CUT"
+  },
+  {
+   "en": "HF CUT"
+  },
+  {
+   "en": "NO TAP"
+  },
+  {
+   "en": "FADE TIME"
+  },
+  {
+   "en": "MASTER LEVEL"
+  },
+  {
+   "en": "NO INPUT"
+  },
+  {
+   "en": "NO METER COVERS"
+  },
+  {
+   "en": "NO METER COVER"
+  },
+  {
+   "en": "EQ IN"
+  },
+  {
+   "en": "MIXER LEVEL"
+  },
+  {
+   "en": "COMP TIE"
+  },
+  {
+   "en": "COMP TIE OFF"
+  },
+  {
+   "en": "LINE FAULT"
+  },
+  {
+   "en": "STUDIO AUDIENCE"
+  },
+  {
+   "en": "MIC OFF"
+  },
+  {
+   "en": "MIC ON"
+  },
+  {
+   "en": "MIC LIVE"
+  },
+  {
+   "en": "TALK LEVEL"
+  },
+  {
+   "en": "CUE LEVEL"
+  },
+  {
+   "en": "INTERCOM LINES"
+  },
+  {
+   "en": "ENABLE CAPTURE"
+  },
+  {
+   "en": "CARD IN"
+  },
+  {
+   "en": "VU RANGE"
+  },
+  {
+   "en": "PEAK RANGE"
+  },
+  {
+   "en": "LOSS OF SIGNAL"
+  },
+  {
+   "en": "CONSOLE PROFILE"
+  },
+  {
+   "en": "DATA EXPORT"
+  },
+  {
+   "en": "SUPER TRANSIENT LOG"
+  },
+  {
+   "en": "SESSION ONLY"
+  },
+  {
+   "en": "LIMIT THLD"
+  },
+  {
+   "en": "COMP THLD"
+  },
+  {
+   "en": "ON AIR"
+  },
+  {
+   "en": "SAMPLE RATE"
+  },
+  {
+   "en": "CHANNEL STATUS"
+  },
+  {
+   "en": "LF SHELF"
+  },
+  {
+   "en": "NO LTC"
+  },
+  {
+   "en": "COMPUTER TIME"
+  },
+  {
+   "en": "NO BEZELS"
+  },
+  {
+   "en": "NO BEZEL"
+  },
+  {
+   "en": "OUT CH"
+  },
+  {
+   "en": "INFINITE SILENCE"
+  },
+  {
+   "en": "DISTORTION RANGE"
+  },
+  {
+   "en": "INPUT SELECTOR"
+  },
+  {
+   "en": "RANGE SWITCH"
+  },
+  {
+   "en": "SAVE AS"
+  },
+  {
+   "en": "START METERS"
+  },
+  {
+   "en": "FADERS ROUTE"
+  },
+  {
+   "en": "FADER ROUTE"
+  },
+  {
+   "en": "AUDIO SETTINGS"
+  },
+  {
+   "en": "TIME SCALE"
+  },
+  {
+   "en": "WAVEFORM FADE"
+  },
+  {
+   "en": "EXPORT CONFIG"
+  },
+  {
+   "en": "IMPORT CONFIG"
+  },
+  {
+   "en": "CHANGE PERMISSION"
+  },
+  {
+   "en": "EXPORT CSV"
+  },
+  {
+   "en": "DATA CONSOLE"
+  },
+  {
+   "en": "ALLOW MEMORY"
+  },
+  {
+   "en": "OPEN IN NEW TAB"
+  },
+  {
+   "en": "AUDIO LEVEL"
+  },
+  {
+   "en": "REFERENCE TONE GENERATOR"
+  },
+  {
+   "en": "MXL TEST GENERATOR"
+  },
+  {
+   "en": "PATTERN STUDIO"
+  },
+  {
+   "en": "MXL TEST TOOLS"
+  },
+  {
+   "en": "NO CLOCK"
+  },
+  {
+   "en": "XTM EXTRAS"
+  },
+  {
+   "en": "AES OUT"
+  },
+  {
+   "en": "EQUALIZER ON"
+  },
+  {
+   "en": "UPDATE TAP"
+  },
+  {
+   "en": "USER BITS"
+  },
+  {
+   "en": "OLD TAP"
+  },
+  {
+   "en": "NO SOURCE"
+  },
+  {
+   "en": "UNITY INPUT"
+  },
+  {
+   "en": "CART PLAYER"
+  },
+  {
+   "en": "CART LIBRARY"
+  },
+  {
+   "en": "DRAG TO ROTATE"
+  },
+  {
+   "en": "LIVE TELEMETRY"
+  },
+  {
+   "en": "LEFT METER"
+  },
+  {
+   "en": "RIGHT METER"
+  },
+  {
+   "en": "OSC OUT"
+  },
+  {
+   "en": "EVERYTHING SAID"
+  },
+  {
+   "en": "RECENTLY SAID TO YOU"
+  },
+  {
+   "en": "WORLD MAP"
+  },
+  {
+   "en": "TALKING TO YOU"
+  },
+  {
+   "en": "TALKING WITH YOU"
+  },
+  {
+   "en": "PROGRAM DOWN"
+  },
+  {
+   "en": "OPERATOR MIC"
+  },
+  {
+   "en": "PRODUCER MIC"
+  },
+  {
+   "en": "THIS TAP"
+  },
+  {
+   "en": "OTHER FOLDER"
+  },
+  {
+   "en": "NEXT CUT"
+  },
+  {
+   "en": "RECORD TO"
+  },
+  {
+   "en": "RECORD HERE"
+  },
+  {
+   "en": "TAP HEAD"
+  },
+  {
+   "en": "ONE FLOW"
+  },
+  {
+   "en": "TO TRACK"
+  },
+  {
+   "en": "PLAY HEAD"
+  },
+  {
+   "en": "GAP EQ"
+  },
+  {
+   "en": "MIDI IN"
+  },
+  {
+   "en": "MIDI OUT"
+  },
+  {
+   "en": "FREQUENCY RESPONSE"
+  },
+  {
+   "en": "TAP LOG"
+  },
+  {
+   "en": "LEFT PANE"
+  },
+  {
+   "en": "RIGHT PANE"
+  },
+  {
+   "en": "METER READ HEAD"
+  },
+  {
+   "en": "WRITE HEAD"
+  },
+  {
+   "en": "SLIP RATE"
+  },
+  {
+   "en": "STREAM CLOCK"
+  },
+  {
+   "en": "RING STATUS"
+  },
+  {
+   "en": "TAI SYNCED"
+  },
+  {
+   "en": "VU RING"
+  },
+  {
+   "en": "TAP RING"
+  },
+  {
+   "en": "NO RING DATA"
+  },
+  {
+   "en": "GROUP NAME"
+  },
+  {
+   "en": "PTP EVENTS"
+  },
+  {
+   "en": "NTP CONFIG"
+  },
+  {
+   "en": "MXL SHARED MEMORY"
+  },
+  {
+   "en": "TEST GEN"
+  },
+  {
+   "en": "RANGE LED"
+  },
+  {
+   "en": "DUAL SCALE"
+  },
+  {
+   "en": "WINK SWITCH"
+  },
+  {
+   "en": "NO AUDIO DETECTED"
+  },
+  {
+   "en": "COMPUTER AUDIO OUTPUT"
+  },
+  {
+   "en": "TONE GENERATOR"
+  },
+  {
+   "en": "SOUNDCARD INPUT"
+  },
+  {
+   "en": "HIGH VOLTAGE"
+  },
+  {
+   "en": "SAME AS"
+  },
+  {
+   "en": "STREAM MANAGER"
+  },
+  {
+   "en": "NO AUDIO"
+  },
+  {
+   "en": "SUM MAX"
+  },
+  {
+   "en": "SUM OVERLOAD"
+  },
+  {
+   "en": "SCROLL TO ZOOM TIME"
+  },
+  {
+   "en": "LOUDNESS SCOPE"
+  },
+  {
+   "en": "PERCEIVED LOUDNESS"
+  },
+  {
+   "en": "TIME SERVER"
+  },
+  {
+   "en": "UTC TIME"
+  },
+  {
+   "en": "LOCAL TIME"
+  },
+  {
+   "en": "CLOCK SKEW"
+  },
+  {
+   "en": "TIMESTAMP AUDIT TRAIL"
+  },
+  {
+   "en": "THE WHOLE CONSOLE"
+  },
+  {
+   "en": "AUTO ON"
+  },
+  {
+   "en": "AUTO OFF"
+  },
+  {
+   "en": "NO FILES"
+  },
+  {
+   "en": "MONITOR OVERLOAD PROTECTION"
+  },
+  {
+   "en": "WIDE CARDIOID"
+  },
+  {
+   "en": "SUPER CARDIOID"
+  },
+  {
+   "en": "MAKER AND MODEL"
+  },
+  {
+   "en": "CHANNEL A"
+  },
+  {
+   "en": "CHANNEL B"
+  },
+  {
+   "en": "CH A"
+  },
+  {
+   "en": "COPY HEX"
+  },
+  {
+   "en": "SYST OUT"
+  },
+  {
+   "en": "HW OUT"
+  },
+  {
+   "en": "MATRIX EXT"
+  },
+  {
+   "en": "CANADIAN BROADCAST STANDARD"
+  },
+  {
+   "en": "NTP TIME UTC"
+  },
+  {
+   "en": "OMNI"
+  },
+  {
+   "en": "CARDIOID"
+  },
+  {
+   "en": "HYPER CARDIOID"
+  },
+  {
+   "en": "FIGURE 8"
+  },
+  {
+   "en": "SHOTGUN"
+  },
+  {
+   "en": "Soundcard In"
+  },
+  {
+   "en": "Browser Tab"
+  },
+  {
+   "en": "Network loop out"
+  },
+  {
+   "en": "MoIP loop out"
+  },
+  {
+   "en": "Repeater"
+  },
+  {
+   "en": "Meter Input"
+  },
+  {
+   "en": "Test point"
+  },
+  {
+   "en": "Master Bus"
+  },
+  {
+   "en": "Test Signals"
+  },
+  {
+   "en": "Precision Tone Flow"
+  },
+  {
+   "en": "Channel Diagonal"
+  },
+  {
+   "en": "Channel ID"
+  },
+  {
+   "en": "HEMI SPHERE"
+  },
+  {
+   "en": "PATTERN"
+  },
+  {
+   "en": "BELL"
+  },
+  {
+   "en": "CHAIR"
+  },
+  {
+   "en": "TRANSPORT"
+  },
+  {
+   "en": "TALENT"
+  },
+  {
+   "en": "SLATE"
+  },
+  {
+   "en": "INHIBIT"
+  },
+  {
+   "en": "COUGH"
+  },
+  {
+   "en": "CANCEL"
+  },
+  {
+   "en": "PULPIT"
+  },
+  {
+   "en": "DUCK"
+  },
+  {
+   "en": "PINK"
+  },
+  {
+   "en": "BROWN"
+  },
+  {
+   "en": "WALKING"
+  },
+  {
+   "en": "CABLE"
+  },
+  {
+   "en": "JITTER"
+  },
+  {
+   "en": "DROPOUTS"
+  },
+  {
+   "en": "MUTES"
+  },
+  {
+   "en": "SLIPS"
+  },
+  {
+   "en": "ERRORS"
+  },
+  {
+   "en": "LEAP"
+  },
+  {
+   "en": "APPLAUSE"
+  },
+  {
+   "en": "ASSAY"
+  },
+  {
+   "en": "FLAT"
+  },
+  {
+   "en": "LOADING"
+  },
+  {
+   "en": "MISSED"
+  },
+  {
+   "en": "EVERYWHERE"
+  },
+  {
+   "en": "GLOBE"
+  },
+  {
+   "en": "WORLD"
+  },
+  {
+   "en": "EXPANSION"
+  },
+  {
+   "en": "ARM"
+  },
+  {
+   "en": "COPIED"
+  },
+  {
+   "en": "TRANSFER"
+  },
+  {
+   "en": "RESPONSE"
+  },
+  {
+   "en": "MASKING"
+  },
+  {
+   "en": "PENCIL"
+  },
+  {
+   "en": "SPROCKET"
+  },
+  {
+   "en": "FALLBACK"
+  },
+  {
+   "en": "SYNC"
+  },
+  {
+   "en": "LOOPS"
+  },
+  {
+   "en": "MINE"
+  },
+  {
+   "en": "LEAD"
+  },
+  {
+   "en": "LAG"
+  },
+  {
+   "en": "TALLY"
+  },
+  {
+   "en": "PERSON"
+  },
+  {
+   "en": "PLACE"
+  },
+  {
+   "en": "THING"
+  },
+  {
+   "en": "DANGER"
+  },
+  {
+   "en": "ALERT"
+  },
+  {
+   "en": "DIRECTOR"
+  },
+  {
+   "en": "FLOOR"
+  },
+  {
+   "en": "LIGHTS"
+  },
+  {
+   "en": "VIDEO"
+  },
+  {
+   "en": "REPLAY"
+  },
+  {
+   "en": "HOST"
+  },
+  {
+   "en": "BOOTH"
+  },
+  {
+   "en": "SPOTTER"
+  },
+  {
+   "en": "STATS"
+  },
+  {
+   "en": "CALLER"
+  },
+  {
+   "en": "SATELLITE"
+  },
+  {
+   "en": "NEWS"
+  },
+  {
+   "en": "SPACE"
+  },
+  {
+   "en": "VERIFIED"
+  },
+  {
+   "en": "ACQUIRED"
+  },
+  {
+   "en": "CROSS"
+  },
+  {
+   "en": "SUN"
+  },
+  {
+   "en": "HEAT"
+  },
+  {
+   "en": "EXAG"
+  },
+  {
+   "en": "NOISY"
+  },
+  {
+   "en": "FLUX"
+  },
+  {
+   "en": "PEAKY"
+  },
+  {
+   "en": "TONAL"
+  },
+  {
+   "en": "CLIP"
+  },
+  {
+   "en": "CREST"
+  },
+  {
+   "en": "EXAMINER"
+  },
+  {
+   "en": "TUBE"
+  },
+  {
+   "en": "MAKER"
+  },
+  {
+   "en": "MODEL"
+  },
+  {
+   "en": "BINAURAL"
   }
  ],
  "sentences": [
