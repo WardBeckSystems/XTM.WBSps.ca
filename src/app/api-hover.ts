@@ -11,9 +11,9 @@
  * The hover in steps (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
  * read it better... a zoom in, then after the alt text, then below all that the API call out window"):
  *   1. at once        the control glows (the theme's legend colour)
- *   2. ZOOM_MS        a lens 3 × over it and the controls around it (user: "I LOVE the zoom … extended to all the
+ *   2. ZOOM_MS        (any target smaller than a twentieth of the window: keys, knobs, meters, screens) a lens 3 × over it and the controls around it (user: "I LOVE the zoom … extended to all the
  *                     buttons around it … like 3 X the size"), nothing under it moves
- *   3. TEXT_MS        its alt text (its title / aria-label), big, in a card under it; the browser's own tooltip held back
+ *   3. TEXT_MS        (after the zoom has been read) its alt text (its title / aria-label), big, in a card under it; the browser's own tooltip held back
  *   4. API_MS         the API call-out joins the card, below the text (when a rack says what the control is)
  * Any control with a title or a rack's resolver takes part; a whole module (bigger than a control) only glows and talks.
  */
@@ -44,9 +44,7 @@ export type ApiResolver = (el: Element) => ApiTarget | null;
 
 const DAEMON = 'http://localhost:8467';
 /** the steps: grow, its alt text, the API call-out (ms after the pointer arrives) */
-const ZOOM_MS = 250, TEXT_MS = 1500, API_MS = 3000;
-/** what counts as a control (the rest of an element with a title: a module, a rack: glows and talks, never grows) */
-const CONTROL = 'button, a, input, select, [role="button"], [role="slider"], [tabindex], .ir-p, .wr-elma, .coms-screen, .dm-name, svg';
+const ZOOM_MS = 600, TEXT_MS = 3000, API_MS = 4500;
 
 const resolvers: ApiResolver[] = [];
 let installed = false;
@@ -116,7 +114,10 @@ const altOf = (el: Element) => (el.getAttribute('title') || el.getAttribute('ari
  */
 function showLens(at: HTMLElement): void {
   const r = at.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  const box = Math.min(LENS_PX, innerWidth - 8, innerHeight - 8), need = box / LENS_X;
+  // big enough for the whole control three times (a meter is wider than a key), never past the window
+  const box = Math.min(Math.max(LENS_PX, Math.max(r.width, r.height) * LENS_X * 1.3), 900, innerWidth - 8, innerHeight - 8);
+  // 3 × when it fits; a big one (a whole output strip) as large as fits the lens, never under 1.5 ×
+  const X = Math.max(1.5, Math.min(LENS_X, (box * 0.85) / Math.max(1, r.width, r.height))), need = box / X;
   // the smallest ancestor that holds the neighbourhood the lens shows
   let src: HTMLElement = at;
   while (src.parentElement && src.parentElement !== document.body) {
@@ -125,12 +126,16 @@ function showLens(at: HTMLElement): void {
     src = src.parentElement;
   }
   const q = src.getBoundingClientRect();
+  at.setAttribute('data-hv-at', '');
   const copy = src.cloneNode(true) as HTMLElement;
+  at.removeAttribute('data-hv-at');
   copy.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
   const reals = src.querySelectorAll('canvas'), fakes = copy.querySelectorAll('canvas');
   reals.forEach((c, i) => { try { fakes[i]?.getContext('2d')?.drawImage(c, 0, 0); } catch { /* tainted */ } });
-  Object.assign(copy.style, { position: 'absolute', margin: '0', left: `${q.left - (cx - box / 2)}px`, top: `${q.top - (cy - box / 2)}px`,
-    width: `${q.width}px`, height: `${q.height}px`, transformOrigin: `${cx - q.left}px ${cy - q.top}px`, transform: `scale(${LENS_X})`, scale: 'none' });
+  // the rack may be drawn smaller than its layout (rack-ratio zoom): the copy at layout size, that ratio folded in
+  const k = q.width / Math.max(1, src.offsetWidth), Z = X * k;
+  Object.assign(copy.style, { position: 'absolute', margin: '0', width: `${src.offsetWidth}px`, height: `${src.offsetHeight}px`,
+    transform: `scale(${Z})`, scale: 'none', zoom: '1' });
   // the copy's ancestors, shallow, so the theme's selectors match
   let inner: HTMLElement = copy;
   for (let a = src.parentElement; a && a !== document.body; a = a.parentElement) {
@@ -144,14 +149,28 @@ function showLens(at: HTMLElement): void {
   lens.className = 'hv-lens';
   const left = Math.min(Math.max(4, cx - box / 2), innerWidth - box - 4), top = Math.min(Math.max(4, cy - box / 2), innerHeight - box - 4);
   Object.assign(lens.style, { left: `${left}px`, top: `${top}px`, width: `${box}px`, height: `${box}px` });
-  copy.style.left = `${q.left - left}px`;
-  copy.style.top = `${q.top - top}px`;
-  copy.style.transformOrigin = `${cx - q.left}px ${cy - q.top}px`;
-  // the control in the middle of the lens, even where the lens is held inside the window
+  // the control's point in the copy (layout px) sits where the control is, then the lens centres it
+  const ox = (cx - q.left) / k, oy = (cy - q.top) / k;
+  copy.style.transformOrigin = `${ox}px ${oy}px`;
+  copy.style.left = `${cx - left - ox}px`;
+  copy.style.top = `${cy - top - oy}px`;
   copy.style.translate = `${box / 2 - (cx - left)}px ${box / 2 - (cy - top)}px`;
 
   lens.appendChild(inner);
   document.body.appendChild(lens);
+  // measured, not reckoned (racks are zoomed and transformed on the way down): the copied control to the middle
+  const twin = copy.matches('[data-hv-at]') ? copy : copy.querySelector('[data-hv-at]');
+  let me = twin?.getBoundingClientRect();
+  // exactly X times what is on screen
+  if (me && me.width > 0 && Math.abs(me.width / r.width - X) / X > 0.05) {
+    copy.style.transform = `scale(${(Z * X * r.width) / me.width})`;
+    me = twin!.getBoundingClientRect();
+  }
+  if (me) {
+    const dx = left + box / 2 - (me.left + me.width / 2), dy = top + box / 2 - (me.top + me.height / 2);
+    const [tx, ty] = (copy.style.translate || '0px 0px').split(' ').map(parseFloat);
+    copy.style.translate = `${(tx || 0) + dx}px ${(ty || 0) + dy}px`;
+  }
 }
 
 /** The card under the control: its alt text big (step 3), the API call-out below it (step 4). */
@@ -238,7 +257,8 @@ function install(): void {
     const at = hit.at as HTMLElement;
     const r = at.getBoundingClientRect();
     // a control, not a whole module: it grows; anything over a fifth of the window only glows and talks
-    const small = at.matches(CONTROL) && r.width * r.height < (innerWidth * innerHeight) / 20 && r.height > 0;
+    // anything a hand rests on that is smaller than a twentieth of the window: a key, a knob, a meter, a screen
+    const small = r.width * r.height < (innerWidth * innerHeight) / 20 && r.height > 0 && r.width < innerWidth / 4;
     const text = altOf(at);
     // 1. it glows; its title held back so the browser's own tooltip never covers the steps
     lit = at;

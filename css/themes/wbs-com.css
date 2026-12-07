@@ -123,6 +123,10 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark 
   --wbs-trim: linear-gradient(90deg, #000 0 100%);
   --m498-trim: linear-gradient(90deg, #000 0 100%);
 }
+/* the loudness scope's SCALE and LOUDNESS frames too (user, 2026-12-06: "loudness... no aluminum when in ward-beck.com mode") */
+body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark .dbfs-frame {
+  --wbs-ext-trim: linear-gradient(90deg, #000 0 100%);
+}
 body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark :is(#routerStage, #hardwareStage) .wr-grid > * > tr > * {
   --m498-trim: linear-gradient(90deg, #000 0 100%);
 }
