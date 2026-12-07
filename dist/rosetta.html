@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosetta Stone · XTM</title>
+<style>
+  body { margin: 0; padding: 18px 22px; background: #0b1530; color: #dbe4f5; font: 14px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: 0.04em; }
+  p { margin: 0 0 12px; color: #9fb0d0; max-width: 70ch; }
+  input { width: 100%; max-width: 420px; box-sizing: border-box; padding: 7px 10px; margin-bottom: 12px; border: 1px solid #34508c; border-radius: 4px; background: #08102a; color: inherit; font: inherit; }
+  table { border-collapse: collapse; width: 100%; }
+  th { position: sticky; top: 0; background: #14244d; text-align: left; padding: 6px 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  td { padding: 4px 8px; border-bottom: 1px solid #1c2b55; }
+  td:first-child { font-weight: 700; color: #fff; }
+  tr:hover td { background: #13224a; }
+</style>
+</head>
+<body>
+<h1>Rosetta Stone</h1>
+<p>Every word of the console beside its French, German, Dutch and Ukrainian. In the MXL theme, press the MXL logo again to turn all the text to the next language. Names, model numbers and standards stay as they are.</p>
+<input type="search" id="q" placeholder="Find a word in any language" aria-label="Find a word in any language">
+<table><thead id="h"></thead><tbody id="b"></tbody></table>
+<script>
+  fetch('rosetta.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
+    const L = d.languages, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    document.getElementById('h').innerHTML = '<tr>' + L.map((l) => `<th lang="${l.code}">${esc(l.name)}</th>`).join('') + '</tr>';
+    const rows = d.words.map((w) => ({ hay: L.map((l) => w[l.code]).join(' ').toLowerCase(), html: '<tr>' + L.map((l) => `<td lang="${l.code}">${esc(w[l.code])}</td>`).join('') + '</tr>' }));
+    const draw = () => { const q = document.getElementById('q').value.trim().toLowerCase(); document.getElementById('b').innerHTML = rows.filter((r) => !q || r.hay.includes(q)).map((r) => r.html).join(''); };
+    document.getElementById('q').addEventListener('input', draw);
+    draw();
+  });
+</script>
+</body>
+</html>

@@ -61,7 +61,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-BOXtntvY.js"></script>
+  <script type="module" crossorigin src="./assets/index-CMpvh4oX.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-B6VH0PZM.css">
 </head>
 <body class="">
@@ -805,7 +805,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.5.12</span>
+            <span class="build-stamp">v2.5.14</span>
           </div>
         </div>
       </div>
@@ -1086,8 +1086,12 @@
       (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
       (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
       (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
+    // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
+    // you press the MXL logo all the text should change languages … FRENCH, GERMAN, DUTCH", "UKRAINIAN")
+    if (isCurrent && targetMode === 'mxl' && typeof window.cycleLanguage === 'function') { window.cycleLanguage(); return; }
     if (isCurrent) { cycleWardBeckStyle(); return; }
     setApkLayout(false);
+    if (targetMode === 'mxl' && typeof window.resetLanguage === 'function') window.resetLanguage();
     setMode(targetMode);
     if (typeof window.resetModeMeter === "function") window.resetModeMeter();
   }
@@ -1364,6 +1368,7 @@
         <button type="button" class="guide-tab-btn" data-url="styleguide-mccurdy-meter-logo.html" data-title="McCurdy Meter Dial Cartouche Logo Styleguide" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">McCurdy Logo</button>
         <button type="button" class="guide-tab-btn" data-url="mccurdy_ats_dual_meters.html" data-title="McCurdy ATS-100 Dual Analog Meters Specification" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">ATS-100 Meters</button>
         <button type="button" class="guide-tab-btn" data-url="os-audio-bridge.html" data-title="OS Audio Loopback &amp; System Bridge Setup" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">OS Audio Bridge</button>
+        <button type="button" class="guide-tab-btn" data-url="rosetta.html" data-title="Rosetta Stone: every word in English, French, German, Dutch and Ukrainian" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">Rosetta</button>
       </div>
 
       <div style="display:flex;gap:12px;align-items:center;">
