@@ -220,6 +220,24 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['INTERCOM', ['coms']],
 ];
 
+/**
+ * The side panels' group keys are one width (85 px); a longer name (another language, or PROCESSORS) is set smaller
+ * to fit, never cut short or spilled over: tighter letters first, then a smaller size, no smaller than 7 px.
+ */
+function fitSideKeys(): void {
+  document.querySelectorAll<HTMLElement>('.apk-side-key').forEach((k) => {
+    const name = k.lastElementChild as HTMLElement | null;
+    if (!name || !k.offsetWidth) return;
+    name.style.fontSize = ''; name.style.letterSpacing = '';
+    if (k.scrollWidth <= k.clientWidth) return;
+    name.style.letterSpacing = '0';
+    const over = k.scrollWidth - k.clientWidth;
+    if (over <= 0) return;
+    const px = parseFloat(getComputedStyle(name).fontSize);
+    name.style.fontSize = `${Math.max(7, px * (name.offsetWidth - over) / name.offsetWidth).toFixed(2)}px`;
+  });
+}
+
 function groupMenu(menu: HTMLElement): HTMLElement[] {
   const before = menu.querySelector('.footer-view-sep');
   return GROUPS.map(([name, views]) => {
@@ -771,12 +789,13 @@ export function initLowerUnitSwitcher(): void {
     sides.push(el);
     return el;
   };
-  makeSide('a', 0); makeSide('b', 0);
+  makeSide('a', 0); makeSide('b', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(fitSideKeys).catch(() => {});
   /** APK.audio's grid: per monitor a rack column and its side panels, each column from that monitor's left edge */
   function apkGrid(starts: number[]): void {
     const stack = document.querySelector<HTMLElement>('.meter-stack');
     if (!stack) return;
     while (sides.length < starts.length * 2) { const k = sides.length >> 1; makeSide('a', k); makeSide('b', k); }
+    requestAnimationFrame(fitSideKeys);
     sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length; });
     if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = ''; return; }
     const W = stack.clientWidth || window.innerWidth;
@@ -914,6 +933,7 @@ export function initLowerUnitSwitcher(): void {
       if (apkTheme() !== cl.contains('xtm-apk') || (!apkTheme() && tinyFits() !== cl.contains('xtm-tiny')) || (!apkTheme() && (smallFits() !== cl.contains('xtm-small') || (smallFits() && landFits()) !== cl.contains('xtm-land')))
         || (!apkTheme() && !cl.contains('xtm-tiny') && !cl.contains('xtm-small') && quadFits() !== cl.contains('xtm-quad'))) setMode(currentMode, currentPage);
       else if (document.documentElement.classList.contains('xtm-quad')) quadColumns();
+      fitSideKeys();
     });
   });
 

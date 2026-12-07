@@ -380,3 +380,5 @@ ids joined by `. - _ / @`, JSON bodies and HTTP methods in log lines stay as typ
 through `englishText()` / `rosetta()`; the engine also remembers every translation it made and turns a copied one
 back to its English, so an earlier language never sticks. Text cut to fit (`…`) is cut after translating, never
 before (pipeline-graph `fitText`, `trunc(rosetta(…))`).
+
+- Side-panel group keys (APK / quadrants) are 85 px; a longer name (PROCESSORS, other languages) is set smaller to fit by `fitSideKeys` in lower-unit-switcher.ts, never cut or spilled (2026-12-07).
