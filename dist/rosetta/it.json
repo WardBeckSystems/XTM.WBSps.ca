@@ -1437,7 +1437,14 @@
   "TUBE": "VALVOLA",
   "MAKER": "MARCA",
   "MODEL": "MODELLO",
-  "BINAURAL": "BINAURALE"
+  "BINAURAL": "BINAURALE",
+  "ANALYZERS": "ANALISI",
+  "CAPTURE": "CATTURA",
+  "INPUTS": "INGRESSI",
+  "INTERCOM": "INTERCOM",
+  "OUTPUTS": "USCITE",
+  "PROCESSORS": "PROCESSORI",
+  "SCIENCE": "SCIENZA"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz verso LINEA #",

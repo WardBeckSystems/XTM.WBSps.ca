@@ -1434,10 +1434,17 @@
   "CLIP": "ΨΑΛΙΔΙΣΜΟΣ",
   "CREST": "CREST",
   "EXAMINER": "ΕΞΕΤΑΣΤΗΣ",
-  "TUBE": "ΛΥΧΝΙΑ",
+  "TUBE": "ΛΥΧΝΙΑΚΟ",
   "MAKER": "ΚΑΤΑΣΚΕΥΑΣΤΗΣ",
   "MODEL": "ΜΟΝΤΕΛΟ",
-  "BINAURAL": "ΑΜΦΩΤΙΚΟ"
+  "BINAURAL": "ΑΜΦΩΤΙΚΟ",
+  "PROCESSORS": "ΕΠΕΞΕΡΓΑΣΙΑ",
+  "INTERCOM": "ΙΝΤΕΡΚΟΜ",
+  "ANALYZERS": "ΑΝΑΛΥΤΕΣ",
+  "CAPTURE": "ΚΑΤΑΓΡΑΦΗ",
+  "INPUTS": "ΕΙΣΟΔΟΙ",
+  "OUTPUTS": "ΕΞΟΔΟΙ",
+  "SCIENCE": "ΕΠΙΣΤΗΜΗ"
  },
  "sentences": {
   "# Hz to LINE #": "Δρομολόγηση: # Hz → ΓΡΑΜΜΗ #",

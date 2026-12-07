@@ -1423,7 +1423,7 @@
   "SPACE": "RAZMAK",
   "VERIFIED": "PROVJERENO",
   "ACQUIRED": "UHVAĆENO",
-  "CROSS": "UNAKRSNO",
+  "CROSS": "PRETAPANJE",
   "SUN": "ZALAZAK",
   "HEAT": "TOPLOTA",
   "EXAG": "NADVIŠENJE",
@@ -1437,7 +1437,14 @@
   "TUBE": "CIJEVNI",
   "MAKER": "PROIZVOĐAČ",
   "MODEL": "MODEL",
-  "BINAURAL": "BINAURALNO"
+  "BINAURAL": "BINAURALNO",
+  "ANALYZERS": "ANALIZA",
+  "CAPTURE": "SNIMANJE",
+  "INPUTS": "ULAZI",
+  "INTERCOM": "INTERKOM",
+  "OUTPUTS": "IZLAZI",
+  "PROCESSORS": "PROCESORI",
+  "SCIENCE": "NAUKA"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINIJA #",
@@ -2108,7 +2115,7 @@
   "TCG# UTC: transmits wbs-ltc-#df-utc (mono, # kHz)": "TCG# UTC: emituje wbs-ltc-#df-utc (mono, # kHz)",
   "TCG#: SMPTE ST #-# linear timecode, # DF fps": "TCG#: SMPTE ST #-# linearni timecode, # DF fps",
   "TCG#: SMPTE ST #-# linear timecode, # fps": "TCG#: SMPTE ST #-# linearni timecode, # fps",
-  "TURRET: POD# stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders": "PULT: POD# stereo audio faderi (dva ulaza, LOG / UNAKRSNO / V-FADE, VRIJEME PRETAPANJA, DUCKING) i njihovi faderi",
+  "TURRET: POD# stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders": "PULT: POD# stereo audio faderi (dva ulaza, LOG / PRETAPANJE / V-FADE, VRIJEME PRETAPANJA, DUCKING) i njihovi faderi",
   "Take the picked track out of the playlist": "Izbaci izabranu numeru iz plejliste",
   "The #D cloud in a ball of # faces: each moment pulled to the pentagon of its loudest pitch class (round the circle of fifths), as hard as the sound is tonal. Drag to turn it": "#D oblak u lopti od # strana: svaki trenutak privučen petouglu svoje najglasnije tonske klase (po kvintnom krugu), to jače što je zvuk tonalniji. Povucite da ga okrenete",
   "The Ward-Beck Audio Tap runs the racks: start it to put this module on a router input": "Ward-Beck Audio Tap pokreće rekove: pokrenite ga da biste ovaj modul stavili na ulaz rutera",
