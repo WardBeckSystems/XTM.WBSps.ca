@@ -129,6 +129,15 @@ function fit(stage: HTMLElement): void {
   const rowOf = new Map<Piece, number>();
   const rowUsed: number[] = [];
   let rack = 0, used = 0;
+  // a group (data-rack-group, the transmitters' groups) fills the room the one before it left (user, 2026-12-06:
+  // "fill the empty space with the next group of transmitters"); it starts a tab of its own only when the rest of
+  // this tab cannot hold it whole (and a whole tab can)
+  const flat = pieces.flat(), perPage = rows * lay.n;
+  const groupU = (k: number) => {
+    let n = flat[k].u;
+    for (let j = k + 1; j < flat.length && !flat[j].el.hasAttribute('data-rack-group'); j++) n += flat[j].u;
+    return n;
+  };
   pieces.forEach((ps, i) => {
     // a bay with data-rack-break="page" starts a tab of its own (SPROCKETS: the M411s on MAG WRITER)
     if (bays[i].getAttribute('data-rack-break') === 'page' && ps.length && (used || rack % rows)) {
@@ -138,6 +147,10 @@ function fit(stage: HTMLElement): void {
       // a piece with data-rack-break="page" starts a tab of its own too (DATA 2: the 4D, 5D and EXAMINER)
       if (p.el.getAttribute('data-rack-break') === 'page' && (used || rack % rows)) {
         rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
+      }
+      if (p.el.hasAttribute('data-rack-group') && (used || rack % rows)) {
+        const g = groupU(flat.indexOf(p)), taken = (rack % rows) * lay.n + used;
+        if (taken + g > perPage && g <= perPage) { rack = (Math.floor(rack / rows) + 1) * rows; used = 0; }
       }
       // data-rack-break="rack" starts a rack of its own (user, 2026-12-06: COMPRESSOR and FILTERS "2 racks of 4 …
       // 8 modules each rack"); the rest of the row is blanks
@@ -149,6 +162,20 @@ function fit(stage: HTMLElement): void {
     }
   });
   const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
+  // the groups name the tabs they start on (TONES · SPITTERS …); the first group on a tab is its source
+  // (lower-unit-switcher.ts txSource)
+  const grouped = flat.filter((p) => p.el.hasAttribute('data-rack-group'));
+  if (grouped.length) {
+    const names: string[][] = Array.from({ length: pages }, () => []), keys: string[] = Array(pages).fill('');
+    for (const p of grouped) {
+      const pg = pageOf.get(p)!;
+      names[pg].push(p.el.getAttribute('data-rack-group-name') || p.el.getAttribute('data-rack-group')!);
+      keys[pg] ||= p.el.getAttribute('data-rack-group')!;
+    }
+    const n = names.map((x) => x.join(' · ')).join('|');
+    if (stage.dataset.rackPageNames !== n) { stage.dataset.rackPageNames = n; stage.dataset.rackPages = ''; }
+    stage.dataset.rackPageGroups = keys.join('|');
+  }
   // a short rack (under ten modules, all in one row) drops its blanks to grow into the height it would leave empty
   // (user, 2026-12-05: "when zoomed out this far a blank space can be dropped so the vertical space is grown")
   // the same on every tab when each tab is one short row (DATA | DATA 2: a tab broken early is not a rack of blanks)

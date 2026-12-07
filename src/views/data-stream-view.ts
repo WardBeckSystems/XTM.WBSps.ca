@@ -26,6 +26,7 @@ export function txGroup(id: string, label = ''): string {
   if (id.startsWith('wbs-ltc-')) return 'LTC';
   if (id.startsWith('wbs-pod-')) return 'TURRET';
   if (id.startsWith('wbs-premix-')) return 'PRE-MIX';
+  if (id.startsWith('wbs-carts-')) return 'CARTS';
   if (id === 'wbs-stage-mix') return 'STAGE';
   if (id.startsWith('wbs-faders-')) return 'FADERS';
   if (id.startsWith('wbs-sprockets')) return 'SPROCKET';
@@ -702,26 +703,26 @@ export class DataStreamView {
           // name on a yellow screen (the user's to change), the transmitters under it
           const groups = new Map<string, number[]>();
           flows.forEach((f, i) => { const g = txGroup(f.flow_id, f.label); groups.set(g, [...(groups.get(g) ?? []), i]); });
-          // each group its own page, named for it (user, 2026-12-06: "each type is a page"); lower-unit-switcher.ts
-          // pairs a page with its source's rack in two racks
+          // the tabs named for their groups; lower-unit-switcher.ts pairs a tab with its first group's source rack in
+          // two racks. Until the rack is first laid out, a tab a group (rack-ratio.ts then names them by the groups on each)
           const stage = grid.closest<HTMLElement>('.meter-unit');
-          if (stage) {
+          if (stage && !stage.dataset.rackPageGroups) {
             stage.dataset.rackPageNames = [...groups.keys()].map((g) => (TX_GROUPS[g] ?? g).toUpperCase()).join('|');
             stage.dataset.rackPageGroups = [...groups.keys()].join('|');
           }
-          let first = true;
+          // a group's first module carries its name to the rack (rack-ratio.ts data-rack-group): the next group fills
+          // the room it leaves, a tab named for the groups on it
           for (const [g, idx] of groups) {
             for (let j = 0; j < idx.length; j += 4) {
               const four = idx.slice(j, j + 4);
-              const brk = j === 0 && !first;
-              out.push((brk ? (h: string) => h.replace(/^(\s*<\w+)/, '$1 data-rack-break="page"') : (h: string) => h)(wbsModule({
+              const tag = j === 0 ? (h: string) => h.replace(/^(\s*<\w+)/, `$1 data-rack-group="${esc(g)}" data-rack-group-name="${esc((TX_GROUPS[g] ?? g).toUpperCase())}"`) : (h: string) => h;
+              out.push(tag(wbsModule({
                 model: String(flows[four[0]].label).split(' · ')[0], // the first's number (the others' on their titles)
                 cls: `rc-tx-mod rc-tx-quad${four.every((i) => flows[i].idle) ? ' idle' : ''}`,
                 body: `<span class="rc-tx-group${j ? ' rc-tx-group-more' : ''}" data-tx-group="${esc(g)}" role="button" tabindex="0" title="${esc(`${g}: name this group`)}"></span>`
                   + four.map((i) => half(flows[i], i)).join('') + empty.repeat(4 - four.length),
               })));
             }
-            first = false;
           }
           return out.join('');
         })();

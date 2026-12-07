@@ -122,11 +122,13 @@ module plate; no aluminium trim on these modules. In the APK layout the console 
 copies keep each theme's look; only the APK theme makes them bare and white. The
 edgewise VU's dial logo follows the theme (WBS, McCurdy badge, MXL). In APK the meters' black ink is white.
 
-### Transmitters by group, a page each
+### Transmitters by group, packed into the rack
 
-The transmitters (MXL67) are one page per group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE,
-FADERS …), each tab named for its group (data-rack-page-names). With two racks showing, a transmitters page brings
-what feeds it into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
+The transmitters (MXL67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE,
+FADERS …). The next group fills the empty space the one before it leaves (2026-12-06), so a rack is never a group and
+blanks; a group starts a new tab only when the rest of the tab can't hold it whole (rack-ratio.ts data-rack-group).
+Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-page-names). With two racks showing, a
+transmitters page brings what feeds its first group into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
 generators, FILTERS / DYNAMICS their racks, PRE-MIX, STAGE, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
 
 ### Pairs in APK.audio's two racks
