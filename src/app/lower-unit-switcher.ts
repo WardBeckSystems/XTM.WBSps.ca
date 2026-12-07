@@ -366,6 +366,13 @@ function measureBridge(): void {
   if (w > 0 && (vis?.offsetHeight ?? 0) > 40) bridgeAspect = h / w;
 }
 
+/**
+ * The meter's MODE key (every face; the vintage face's AC lamp too) steps the racks (user, 2026-12-06: "mode should
+ * change the racks"): the next view in the footer's order (GROUPS), round to the first; `dir` -1 the one before.
+ */
+let stepRack: (dir: 1 | -1) => void = () => {};
+export const nextRack = (dir: 1 | -1 = 1): void => stepRack(dir);
+
 export function initLowerUnitSwitcher(): void {
   const menu = document.getElementById('footerViewMenu');
   const trigger = document.getElementById('btnOpenSettings');
@@ -860,6 +867,12 @@ export function initLowerUnitSwitcher(): void {
     }
   });
   (window as any).setLowerUnitMode = (m: LowerUnitMode) => { if (MODES.includes(m)) setMode(m); };
+  stepRack = (dir) => {
+    const order = GROUPS.flatMap(([, v]) => v).filter((v) => document.querySelector(`.footer-view-btn[data-view="${v}"]`));
+    if (!order.length) return;
+    const i = order.indexOf(currentMode);
+    setMode(order[i < 0 ? 0 : (i + dir + order.length) % order.length]!);
+  };
   // a view opened in the other rack, beside the one showing `beside` (the FADERS ROUTE rack over or under the faders);
   // false when there are not two racks or `beside` is not in either
   const before = new Map<LowerUnitMode, [LowerUnitMode, number]>();

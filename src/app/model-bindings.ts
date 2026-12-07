@@ -1,6 +1,7 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /** Model ↔ engine/drawer bindings: initial sync, model.onChange, front-panel buttons, audio unlock. */
 
+import { nextRack } from './lower-unit-switcher';
 import { type AppContext, saveAppConfig } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
@@ -43,8 +44,10 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
   const { model, view, audio } = ctx;
   bindInputPicker(ctx, sync);
   view.onButtonPressed = async (btnName) => {
-    if (btnName === 'MODE') {
-      model.pressMode();
+    if (btnName === 'MODE' || btnName === 'RACKS') {
+      // MODE (the vintage face: its AC lamp) steps the racks below the meters (user, 2026-12-06: "mode should change
+      // the racks"); the meter's own mode follows the INPUT picked (input-assign.ts)
+      nextRack(1);
     } else if (btnName === 'SOURCE') {
       // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's MTR 1-4),
       // skipping any the router left empty, exactly as pressing that INPUT button

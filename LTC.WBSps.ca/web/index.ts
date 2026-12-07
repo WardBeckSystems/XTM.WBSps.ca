@@ -21,10 +21,10 @@
  */
 
 import { shownFrames } from '../../src/modules/visible-loop';
-import { setDotName, type DotColour } from '../../src/views/xtm/lib/dot-name';
+import { setDotName, dotNameSvg, type DotColour } from '../../src/views/xtm/lib/dot-name';
 import { ltc, label, offsetText, RATES, REFS, type Rate, type Ref } from './ltc';
 import { racks } from '../../src/audio/engine/racks';
-import { tcrHtml, paintTcr } from './TCR';
+import { tcrHtml, paintTcr, runTcr } from './TCR';
 import { popOutTcr } from './tcr-page';
 import { mxlHtml, paintMxl } from './MXL';
 
@@ -65,6 +65,27 @@ function moduleHtml(r: Rate): string {
   </section>`;
 }
 
+/**
+ * The frame screens drawn once (user, 2026-12-06: "maybe pre render these as it loads"): every label 00 … the rate's
+ * last, plus the dark one, built when the rack is made (and again for a new colour); a frame then only shows another.
+ */
+function showFrame(el: Element, r: Rate, ff: string, ink: DotColour): void {
+  const h = el as HTMLElement;
+  if (h.dataset.pre !== ink) {
+    h.dataset.pre = ink;
+    h.classList.add('dm-name', 'ltc-pre');
+    h.style.setProperty('--dm-cols', '2');
+    const n = Math.ceil(r.num / r.den);
+    h.innerHTML = ['', ...Array.from({ length: n }, (_, i) => String(i).padStart(2, '0'))].map((t) => dotNameSvg(t, 2, ink).replace('<svg', `<svg data-ff="${t}"`)).join('');
+    delete h.dataset.ff;
+  }
+  if (h.dataset.ff === ff) return;
+  h.querySelector(`svg[data-ff="${h.dataset.ff ?? ''}"]`)?.classList.remove('on');
+  h.querySelector(`svg[data-ff="${ff}"]`)?.classList.add('on');
+  h.dataset.ff = ff;
+  h.title = ff;
+}
+
 export class LtcView {
   constructor(private el: HTMLElement) {}
 
@@ -95,12 +116,15 @@ export class LtcView {
   private render(): void {
     this.stamp = -1;
     this.el.innerHTML = `<div class="wbs-bay ltc-bay">${mxlHtml()}${RATES.map(moduleHtml).join('')}${tcrHtml()}</div>`;
+    // every TCG's frames drawn now, dark, so none waits for its first frame
+    for (const r of RATES) this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`).forEach((el) => showFrame(el, r, '', 'green'));
     this.paint();
   }
 
   private stamp = -1;
   private paint(): void {
     if (ltc.stamp !== this.stamp) { this.stamp = ltc.stamp; paintTcr(this.el); }
+    runTcr(this.el);
     paintMxl(this.el);
     const now = Date.now() / 1000;
     const ntp = !!ltc.state?.ntp.synchronized;
@@ -109,7 +133,7 @@ export class LtcView {
       const ref = REFS.find((x) => ltc.active(r.key, x) || (always(r.key, x) && ltc.online));
       const divs = this.el.querySelectorAll(`[data-ltc-big="${r.key}"] [data-ltc-div]`);
       const ff = ref ? label(r, (((now + ltc.shift(r.key, ref)) % 86400) + 86400) % 86400).slice(-2) : '';
-      divs.forEach((el) => setDotName(el, ff, 2, ref ? INK[ref] : 'green'));
+      divs.forEach((el) => showFrame(el, r, ff, ref ? INK[ref] : 'green'));
       this.el.querySelector(`[data-ltc-lock="${r.key}"]`)?.classList.toggle('lit', ltc.online && ntp);
     }
   }

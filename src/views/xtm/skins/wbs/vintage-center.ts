@@ -160,8 +160,8 @@ export function renderVintageWbsCenter(isPowered = true): string {
     </g>
 
     <!-- 2. AC Pilot Indicator Lamp Assembly (Placed in Right Margin at cx=1785, cy=180) -->
-    <g id="ac-pilot-lamp" class="wbs-ac-pilot-lamp" transform="translate(1785, 180)" filter="url(#lampDropShadow)">
-      <title>AC Mains Pilot Lamp ${isPowered ? '(Energized)' : '(Off)'}</title>
+    <g id="ac-pilot-lamp" class="wbs-ac-pilot-lamp xtm-btn" data-btn="RACKS" style="cursor:pointer" role="button" tabindex="0" aria-label="The next rack" transform="translate(1785, 180)" filter="url(#lampDropShadow)">
+      <title>AC: the next rack</title>
       <!-- Outer Chrome Mounting Collar / Nut -->
       <ellipse cx="-4" cy="-1" rx="17.5" ry="18.5" fill="url(#chromeBezelGrad)" stroke="#383c42" stroke-width="0.9" />
       <!-- Inner Bezel Step -->

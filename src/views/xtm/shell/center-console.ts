@@ -20,7 +20,6 @@ import type { WebRouter } from '../../../../WebRouter/src';
  * the TAP's /api/test_tone follows. The MONITOR and HP knobs speak for themselves (controls/monitor-knob.ts).
  */
 let hovering = false;
-const MODES: Record<string, string> = { A: 'CARD IN: soundcard input', D: 'SYST OUT: computer audio', S: 'POD-33 tone generator', SET: 'SETUP' };
 const dB = (v: number) => `${v > 0 ? '+' : ''}${v} dB`;
 const isMc = () => document.body.classList.contains('theme-mccurdy') || document.body.classList.contains('theme-mccurdy-dark');
 
@@ -64,7 +63,7 @@ function consoleApi(el: Element): ApiTarget | null {
   if (knob) return step(1, 'SENSITIVITY', '; drag or scroll to turn, Ctrl-click: 0 dB');
   if (btn === 'UP') return step(1, '▲ UP', '; held: repeats');
   if (btn === 'DOWN') return step(-1, '▼ DOWN', '; held: repeats');
-  if (btn === 'MODE') return local('MODE', on ? MODES[m.mode] ?? m.mode : 'off', 'CARD IN → SYST OUT → POD-33', 'the meter\'s mode');
+  if (btn === 'MODE' || btn === 'RACKS') return local(btn === 'MODE' ? 'MODE' : 'AC', 'the next rack', 'the footer\'s views in order, round to the first', 'steps the racks below the meters');
   if (btn === 'SOURCE') {
     const n = on ? m.getSelectedInput() : 0;
     return local('SOURCE', n ? `INPUT ${n}` : 'none', 'INPUT 1 → 2 → 3 → 4, the empty ones skipped', 'steps the INPUT keys (the router\'s MTR 1-4)');

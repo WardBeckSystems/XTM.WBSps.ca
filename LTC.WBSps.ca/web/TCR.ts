@@ -18,7 +18,7 @@
 
 import { racks } from '../../src/audio/engine/racks';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
-import { ltc, tcText, tcSplitHtml, paintTcSplit } from './ltc';
+import { ltc, tcText, tcSplitHtml, paintTcSplit, RATES, label, daySecOf, type Rate } from './ltc';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -41,15 +41,27 @@ function pick(): string {
 const lamp = (key: string, name: string, title: string) =>
   `<span class="tcr-lamp"><i class="ir-led ir-led-green" data-tcr-lamp="${key}" title="${title}"></i><b>${name}</b></span>`;
 
-/** the bit grid: five rows of 16 dots */
+/** the bit grid: five rows of 16 dots, drawn as four paths (off, lit, the sync row off and lit): a word repaints four
+ *  attributes, not 80 dots (user, 2026-12-06: "this is an illustration … display less") */
+const dot = (i: number) => { const x = 4 + (i % 16) * 7, y = 4 + Math.floor(i / 16) * 7; return `M${x - 2.3} ${y}a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0`; };
 function bitsSvg(): string {
-  const dots: string[] = [];
-  for (let i = 0; i < 80; i++) {
-    const x = 4 + (i % 16) * 7, y = 4 + Math.floor(i / 16) * 7;
-    dots.push(`<circle cx="${x}" cy="${y}" r="2.3" data-b="${i}"${i >= 64 ? ' class="sync"' : ''}/>`);
-  }
-  return `<svg class="tcr-bits" viewBox="0 0 113 36" role="img" aria-label="the 80 bits of the word read">${dots.join('')}</svg>`;
+  return `<svg class="tcr-bits" viewBox="0 0 113 36" role="img" aria-label="the 80 bits of the word read">${['off', 'on', 'sync', 'sync on'].map((c) => `<path class="${c}" d=""/>`).join('')}</svg>`;
 }
+function paintBits(svg: Element | null, bits: string): void {
+  if (!svg || (svg as SVGElement).dataset.bits === bits) return;
+  (svg as SVGElement).dataset.bits = bits;
+  const d = ['', '', '', ''];
+  for (let i = 0; i < 80; i++) d[(i >= 64 ? 2 : 0) + (bits[i] === '1' ? 1 : 0)] += dot(i);
+  svg.querySelectorAll('path').forEach((p, k) => p.setAttribute('d', d[k]!));
+}
+
+/**
+ * The timecode runs on here between the reads (user, 2026-12-06: "slow down… predict the loop"): the last word read
+ * anchors the count, each frame shows the label it predicts; a read more than two frames off the prediction re-anchors.
+ * The illustrations (the bits, the scope) change once a second: ten words of the same are fine.
+ */
+let anchor: { rate: Rate; sec: number; at: number } | null = null;
+let slowAt = 0;
 
 export function tcrHtml(): string {
   return `<section class="wbs-mod ltc-mod tcr-mod" aria-label="TC-R Timecode Reader" title="TC-R: reads SMPTE LTC from any flow and shows the bits of each word">
@@ -73,7 +85,15 @@ export function tcrHtml(): string {
 export function paintTcr(root: Element): void {
   const r = ltc.state?.reader;
   const on = !!r?.locked;
-  paintTcSplit(root.querySelector('[data-tcr="tc"]'), r?.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : '--:--:--:--', on ? 'green' : 'red');
+  const rate = RATES.find((x) => x.name === r?.rate);
+  if (on && rate && r?.tc) {
+    const sec = daySecOf(rate, r.tc), now = performance.now();
+    const guess = anchor && anchor.rate === rate ? anchor.sec + (now - anchor.at) / 1000 : NaN;
+    if (!(Math.abs(guess - sec) < (2 * rate.den) / rate.num)) anchor = { rate, sec, at: now };
+  } else {
+    anchor = null;
+    paintTcSplit(root.querySelector('[data-tcr="tc"]'), r?.tc ? tcText(r.tc, parseFloat(r.rate ?? '') || 0, !!r.drop) : '--:--:--:--', 'red');
+  }
   const old = ltc.online && !r;
   setDotName(root.querySelector('[data-tcr="rate"]'), old ? 'OLD TAP' : r?.rate ?? (r?.source ? 'NO LTC' : '-'), 8, old ? 'yellow' : 'green');
   setDotName(root.querySelector('[data-tcr="user"]'), r?.user ?? '--------', 8, 'green');
@@ -83,8 +103,17 @@ export function paintTcr(root: Element): void {
   const pos = (db: number | undefined) => `${Math.max(0, Math.min(100, (((db ?? -120) + 60) / 60) * 100)).toFixed(1)}%`;
   root.querySelector<HTMLElement>('[data-tcr-rms]')?.style.setProperty('width', pos(r?.rms_dbfs));
   root.querySelector<HTMLElement>('[data-tcr-pk]')?.style.setProperty('left', pos(r?.peak_dbfs));
+  const t = performance.now();
+  if (on && t - slowAt < 1000 && root.querySelector('.tcr-bits')?.hasAttribute('data-bits')) return;
+  slowAt = t;
   const sc = r?.scope ?? [];
   root.querySelector('[data-tcr-scope]')?.setAttribute('points', sc.map((v, i) => `${i},${(50 - v * 48).toFixed(1)}`).join(' '));
-  const bits = on ? r?.bits ?? '' : '';
-  root.querySelectorAll<SVGCircleElement>('.tcr-bits circle').forEach((c) => c.classList.toggle('on', bits[+c.dataset.b!] === '1'));
+  paintBits(root.querySelector('.tcr-bits'), on ? r?.bits ?? '' : '');
+}
+
+/** Every frame: the predicted label (only its changed half redrawn) */
+export function runTcr(root: Element): void {
+  if (!anchor) return;
+  const sec = anchor.sec + (performance.now() - anchor.at) / 1000;
+  paintTcSplit(root.querySelector('[data-tcr="tc"]'), label(anchor.rate, ((sec % 86400) + 86400) % 86400), 'green');
 }

@@ -205,6 +205,17 @@ Each TCG module's top screen shows ONLY the last two digits (FF, the frames) of 
 big (UTC first, then COMPUTER TIME, then OFFSET, in that generator's colour); under it the three generators are only their RUN enables
 (and OFFSET's zone pick).
 
+Pre-drawn (user, 2026-12-06: "maybe pre render these as it loads"): every frame label of a TCG's rate (and the dark
+one) is drawn once when the rack is made; a frame only shows another. TC-R runs its timecode on between the TAP's reads
+("predict the loop": a read more than two frames off re-anchors it) and its illustrations (BITS, the scope) change once
+a second ("10 of the same is fine … display less"); the bits are four paths, not 80 dots.
+
+### MODE steps the racks
+
+The meter's MODE key (and the vintage face's AC lamp, and the M key) steps the racks below the meters through the
+footer's views in order (user, 2026-12-06: "mode should change the racks"). SOURCE steps INPUT 1 → 2 → 3 → 4 (the
+router's MTR 1-4, the empty ones skipped; the S key too). The meter's own mode follows the input picked.
+
 ### Lone panels
 
 A lone M494 (its own address) is five modules wide, its keys, knobs and screens twice the size, the nine cells in one

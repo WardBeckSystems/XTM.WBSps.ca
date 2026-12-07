@@ -1,5 +1,5 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
-/** Keyboard shortcuts (M: Mode, S: Source, Up/Down: Trim, H: Setup, P: Power). */
+/** Keyboard shortcuts (M: Mode = the next rack, S: Source = the next INPUT, Up/Down: Trim, H: Setup, P: Power). */
 
 import type { AppContext } from './app-context';
 import type { AudioSync } from './audio-sync';
@@ -9,12 +9,9 @@ export function initKeyboardShortcuts(ctx: AppContext, sync: AudioSync): void {
   window.addEventListener('keydown', (e: any) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     const k = e.key.toUpperCase();
-    if (k === 'M') {
-      model.pressMode();
-      sync.syncAudioWithHardwareMode(model);
-    } else if (k === 'S') {
-      model.pressSource();
-      sync.syncAudioWithHardwareMode(model);
+    if (k === 'M' || k === 'S') {
+      // as the panel's keys: MODE steps the racks, SOURCE the INPUT keys 1-4 (model-bindings.ts)
+      ctx.view.onButtonPressed?.(k === 'M' ? 'MODE' : 'SOURCE');
     } else if (k === 'ARROWDOWN' || k === 'D') {
       model.pressDown();
     } else if (k === 'ARROWUP' || k === 'U') {

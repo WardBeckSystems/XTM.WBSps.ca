@@ -70,6 +70,15 @@ export function label(r: Rate, daySec: number): string {
   return `${p2(Math.floor(s / 3600) % 24)}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}${sepOf(r.num / r.den, r.drop)}${p2(n % fps)}`;
 }
 
+/** The other way: the seconds after midnight a label stands for (drop frame: its skipped labels taken out). */
+export function daySecOf(r: Rate, tc: string): number {
+  const [h = 0, m = 0, s = 0, f = 0] = tc.split(/[:;.]/).map(Number);
+  const fps = Math.ceil(r.num / r.den), mins = h * 60 + m;
+  let n = (h * 3600 + m * 60 + s) * fps + f;
+  if (r.drop) n -= (fps / 15) * (mins - Math.floor(mins / 10));
+  return (n * r.den) / r.num;
+}
+
 /** "+05:30", "-03:30", "±00:00" (the TAP's offset_text). */
 export function offsetText(s: number): string {
   if (!s) return '±00:00';

@@ -16,10 +16,10 @@
 .tcr-mod .tcr-lamp .ir-led { width: 8px; height: 8px; }
 .tcr-mod .tcr-lamp b { font: 800 0.45rem/1 ui-monospace, monospace; color: var(--wbs-ink, #e6eaee); }
 .tcr-mod .tcr-bits { width: 100%; background: #050605; border-radius: 2px; }
-.tcr-mod .tcr-bits circle { fill: #0c2a14; }
-.tcr-mod .tcr-bits circle.on { fill: #3dff7a; }
-.tcr-mod .tcr-bits circle.sync { fill: #2a1d05; }
-.tcr-mod .tcr-bits circle.sync.on { fill: #ffb020; }
+.tcr-mod .tcr-bits path.off { fill: #0c2a14; }
+.tcr-mod .tcr-bits path.on { fill: #3dff7a; }
+.tcr-mod .tcr-bits path.sync { fill: #2a1d05; }
+.tcr-mod .tcr-bits path.sync.on { fill: #ffb020; }
 .tcr-mod .tcr-pop { width: 70%; height: var(--wbs-key, 17px); font-size: 0.5rem; }
 /* ?tcr: the reader alone (tcr-page.ts), the screen as wide as the window, on black */
 html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -52,3 +52,5 @@ html.tcr-page-on, html.tcr-page-on body { margin: 0; height: 100%; background: #
 .ltc-split > .ltc-split-ff { flex: 2 1 0; min-width: 0; }
 .ltc-split > .ltc-split-hms { padding-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .ltc-split > .ltc-split-ff { padding-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+/* the pre-drawn frames: only the one shown (index.ts showFrame) */
+.ltc-mod .ltc-div.ltc-pre > svg:not(.on) { display: none; }
