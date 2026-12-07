@@ -35,11 +35,12 @@
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     // the column of the language the console shows now (the MXL logo turns it); the page's own words in it too
     let now = 'en'; try { now = localStorage.getItem('xtm.lang') || 'en'; } catch (e) {}
-    // the first five beside the English, and the language shown when it is one of the others (rosetta/<code>.json)
-    const L = d.languages.slice();
-    if (!L.some((l) => l.code === now)) {
-      try { const f = await get(`rosetta/${now}.json`); L.push({ code: now, name: f.name, dir: f.dir }); d.words.forEach((w) => { w[now] = f.words[w.en] ?? ''; }); } catch (e) { now = 'en'; }
-    }
+    // the EBU five beside the English, and the language shown when it is one of the others: each its own file (rosetta/<code>.json)
+    const L = [{ code: 'en', name: 'English' }];
+    const add = async (code) => { const f = await get(`rosetta/${code}.json`); L.push({ code, name: f.name, dir: f.dir }); d.words.forEach((w) => { w[code] = f.words[w.en] ?? ''; }); };
+    await Promise.all(['fr', 'de', 'nl', 'uk'].map((c) => add(c).catch(() => {})));
+    L.sort((a, b) => ['en', 'fr', 'de', 'nl', 'uk'].indexOf(a.code) - ['en', 'fr', 'de', 'nl', 'uk'].indexOf(b.code));
+    if (!L.some((l) => l.code === now)) { try { await add(now); } catch (e) { now = 'en'; } }
     // every language and its addresses: the console in that language (web/locales.ts)
     document.getElementById('langs').innerHTML = all.languages.map((l) => `<li${l.code === now ? ' class="now"' : ''}><b lang="${l.code}"${l.dir ? ` dir="${l.dir}"` : ''}>${esc(l.name)}</b> ${esc(l.en === l.name ? '' : l.en)}${l.countries.map((c) => `<a href="${l.code}-${c}" target="_top">${l.code}-${c}</a>`).join('')}</li>`).join('');
     const OWN = {
