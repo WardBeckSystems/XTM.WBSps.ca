@@ -213,7 +213,7 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     const g = document.createElement('div');
     g.className = 'fv-group';
     g.dataset.group = name;
-    g.innerHTML = `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></button><div class="fv-group-list" role="menu" aria-label="${name}"></div>`;
+    g.innerHTML = `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="footer-view-name">${name}</span></button><div class="fv-group-list" role="menu" aria-label="${name}"></div>`;
     const list = g.querySelector('.fv-group-list')!;
     for (const v of views) {
       const b = menu.querySelector(`[data-view="${v}"]:not([data-page])`);
@@ -222,6 +222,27 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     menu.insertBefore(g, before);
     return g;
   });
+}
+
+/**
+ * The groups' keys one fixed width (user, 2026-12-06: "These footer buttons are fixeds width", "appending is bad",
+ * "switch"): the key says the view open in it in place of the group's name, so the footer never moves; as wide as the
+ * longest name any key can say (measured in the face's own lettering), a longer word (another language) cut short.
+ */
+function sizeKeys(groups: HTMLElement[], on = true): void {
+  const keys = groups.map((g) => g.querySelector<HTMLElement>('.fv-group-btn')).filter((k): k is HTMLElement => !!k);
+  // in the drop-up (no room on the bar) they are a list's headings, as wide as the list
+  if (!on) { keys.forEach((k) => { k.style.width = ''; }); return; }
+  if (!keys.length || !keys[0].offsetParent) return;
+  let w = 0;
+  for (const [i, k] of keys.entries()) {
+    const name = k.querySelector('.footer-view-name')!, was = name.textContent;
+    const says = [groups[i].dataset.group ?? '', ...Array.from(groups[i].querySelectorAll('.fv-group-list .footer-view-name'), (n) => n.textContent ?? '')];
+    k.style.width = 'auto';
+    for (const s of says) { name.textContent = s; w = Math.max(w, k.offsetWidth); }
+    name.textContent = was;
+  }
+  keys.forEach((k) => { k.style.width = `${Math.ceil(w)}px`; });
 }
 
 /**
@@ -498,6 +519,7 @@ export function initLowerUnitSwitcher(): void {
     left.classList.remove('views-wrap');
     menu.classList.add('inline');
     left.classList.add('views-inline');
+    sizeKeys(groups);
     bar.classList.add('fit-measure');
     // the bar, or the row of views inside it, running over
     const over = () => bar.scrollWidth > bar.clientWidth + 1 || menu.scrollWidth > menu.clientWidth + 1;
@@ -514,6 +536,7 @@ export function initLowerUnitSwitcher(): void {
     if (rows > 2 || over()) {
       menu.classList.remove('inline', 'wrap');
       left.classList.remove('views-inline', 'views-wrap');
+      sizeKeys(groups, false);
     }
   };
   trigger?.addEventListener('click', (e) => {
@@ -617,11 +640,9 @@ export function initLowerUnitSwitcher(): void {
       const on = g.querySelector<HTMLElement>('.footer-view-btn.active[data-view]');
       g.classList.toggle('on', !!on);
       g.classList.toggle('on-b', !!g.querySelector('.footer-view-btn.active-b'));
-      const now = g.querySelector('.fv-group-now');
-      // the group's own name not said twice (INTERCOM · INTERCOM → INTERCOM, INTERCOM · INTERCOM 2 → INTERCOM · 2)
-      const said = on?.querySelector('.footer-view-name')?.textContent ?? '';
-      const grp = g.dataset.group ?? '';
-      if (now) now.textContent = said.toUpperCase().startsWith(grp) ? said.slice(grp.length).trim() : said;
+      // the key says the view open in it, else the group (sizeKeys: one width, nothing appended)
+      const key = g.querySelector('.fv-group-btn .footer-view-name');
+      if (key) key.textContent = on?.querySelector('.footer-view-name')?.textContent || g.dataset.group || '';
       g.classList.remove('open');
     }
     if (currentName) currentName.textContent = buttons.find((b) => b.dataset.view === mode && pageOf(b) === page)?.querySelector('.footer-view-name')?.textContent ?? mode;

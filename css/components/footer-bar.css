@@ -255,7 +255,8 @@
 /* The four drop-ups (src/app/lower-unit-switcher.ts GROUPS): INPUTS · PROCESSORS · ANALYZERS · OUTPUTS. On the bar, each key opens
    its list above it; in the cog's drop-up (no room on the bar) the lists stand open under their names. */
 .fv-group { position: relative; display: flex; flex-direction: column; align-items: stretch; }
-.fv-group-now:not(:empty)::before { content: '·'; margin: 0 5px 0 1px; opacity: 0.6; }
+.footer-view-menu.inline .fv-group > .fv-group-btn { justify-content: center; overflow: hidden; }
+.fv-group > .fv-group-btn .footer-view-name { overflow: hidden; text-overflow: ellipsis; }
 .fv-group.on > .fv-group-btn { border-color: #ff7700; color: #ff7700; background: #111417; box-shadow: 0 0 8px rgba(255, 119, 0, 0.4); }
 .fv-group.on > .fv-group-btn .footer-view-led { background: #ff7700; box-shadow: 0 0 7px #ff7700; }
 .fv-group.on-b:not(.on) > .fv-group-btn .footer-view-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
@@ -269,5 +270,4 @@
 .footer-view-menu.inline .fv-group-list .footer-view-btn { justify-content: flex-start; width: 100%; }
 /* in the cog's drop-up the key is the list's heading */
 .footer-view-menu:not(.inline) .fv-group-btn { pointer-events: none; opacity: 0.7; }
-.footer-view-menu:not(.inline) .fv-group-now { display: none; }
 .footer-view-menu:not(.inline) .fv-group > .fv-group-btn { background: none !important; box-shadow: none !important; border-color: transparent !important; }
