@@ -39,20 +39,32 @@
 .mf-aux .mf-auxknob { grid-row: 1 / span 2; grid-column: 2; width: 32px; height: 32px; }
 .mf-aux .mf-auxknob .wr-elma { width: 32px; height: 32px; }
 .mf-aux .mf-lbl { grid-row: 3; grid-column: 1 / span 2; }
-/* wink keys as the M470A's: tall rectangles in a row of label · key · key · label; shut, two dark halves meet at a
-   slit; on, they part left and right over the yellow lamp */
+/* wink keys as the INPUT SELECTOR's wink switch on the Ward-Beck.ca face (vintage-center.ts, panel-hardware.css; user,
+   2026-12-07: "those hover over mouse wink caps are the thing i expect on the M470"): shut, two shutter blades meet at
+   a slit under a glass lens and a grey bezel; hovered, they peek open over the lamp and the cap gives a little; on,
+   they part up and down, the cap sits in and the bezel lights */
 .mf-winks { display: grid; grid-template-columns: 14px 22px 22px 14px; gap: 3px 3px; justify-content: center; align-items: center; }
 .mf-subs { margin-top: 6px; }
 .mf-silk { font: 800 0.55rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); text-align: center; }
-.mf-wink { position: relative; width: 22px; height: 28px; padding: 0; overflow: hidden; cursor: pointer; border: 1px solid #000; border-radius: 2px;
-  background: radial-gradient(ellipse at 50% 45%, #fff6b0, #facc15 55%, #a16207); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.6); }
-.mf-wink::before, .mf-wink::after { content: ''; position: absolute; top: 0; bottom: 0; width: 50%; transition: transform 0.18s ease-out;
-  background: linear-gradient(180deg, #3a414b, #1f242b); }
-.mf-wink::before { left: 0; border-right: 1px solid #0b0d10; }
-.mf-wink::after { right: 0; border-left: 1px solid #0b0d10; }
-.mf-wink.lit { box-shadow: 0 0 8px rgba(250, 204, 21, 0.6); }
-.mf-wink.lit::before { transform: translateX(-100%); }
-.mf-wink.lit::after { transform: translateX(100%); }
+.mf-wink { --mf-lamp: radial-gradient(ellipse at 50% 45%, #fff6b0, #facc15 55%, #a16207); --mf-glow: rgba(250, 204, 21, 0.6); --mf-rim: #fde68a;
+  position: relative; width: 22px; height: 28px; padding: 0; overflow: hidden; cursor: pointer; border-radius: 2px;
+  border: 1px solid #383d47; border-top-color: #646b77; border-bottom-color: #1c2026;
+  background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.08) 25%, transparent 60%, rgba(0,0,0,0.22)), var(--mf-lamp);
+  box-shadow: 0 0 0 1px #0c0e11, 0 2px 0 #060709;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.12s ease, filter 0.12s ease; }
+.mf-wink::before, .mf-wink::after { content: ''; position: absolute; left: 0; right: 0; height: 50%;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.08) 25%, transparent 60%, rgba(0,0,0,0.22)), linear-gradient(180deg, #2c3038, #1e2229 50%, #14171d); }
+.mf-wink::before { top: 0; border-bottom: 1px solid #0a0c0f; }
+.mf-wink::after { bottom: 0; border-top: 1px solid #0a0c0f; }
+.mf-wink:not(.lit):not(:disabled):hover { transform: translateY(0.5px); }
+.mf-wink:not(.lit):not(:disabled):hover::before { transform: translateY(-22%); }
+.mf-wink:not(.lit):not(:disabled):hover::after { transform: translateY(22%); }
+.mf-wink.lit { transform: translateY(1px); border-color: var(--mf-rim);
+  box-shadow: 0 0 0 1px #0c0e11, 0 0 8px var(--mf-glow), 0 1px 0 #060709, inset 0 3px 3px -2px rgba(0,0,0,0.5); }
+.mf-wink.lit::before { transform: translateY(-110%); }
+.mf-wink.lit::after { transform: translateY(110%); }
+.mf-wink:not(:disabled):active { transform: translateY(1.5px); filter: brightness(0.92); }
 .mf-wink:disabled { cursor: default; }
 .mf-foot-keys > .mf-key { width: 30px; height: 30px; }
 .mf-pg .wr-pg-plate { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; }
@@ -61,10 +73,8 @@
 .mf-sens .mf-auxknob { width: 34px; height: 34px; }
 .mf-sens .mf-auxknob .wr-elma { width: 34px; height: 34px; }
 /* M1 red, M2 green (user, 2026-12-06: "M1 IS red"; 2026-12-07: "m2 is green"), the SUBs yellow */
-.mf-wink.mf-wink-red { background: radial-gradient(ellipse at 50% 45%, #ffc2b0, #ef4444 55%, #8f1d12); }
-.mf-wink.mf-wink-red.lit { box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
-.mf-wink.mf-wink-green { background: radial-gradient(ellipse at 50% 45%, #c8ffcf, #22c55e 55%, #14612e); }
-.mf-wink.mf-wink-green.lit { box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
+.mf-wink.mf-wink-red { --mf-lamp: radial-gradient(ellipse at 50% 45%, #ffc2b0, #ef4444 55%, #8f1d12); --mf-glow: rgba(239, 68, 68, 0.6); --mf-rim: #fca5a5; }
+.mf-wink.mf-wink-green { --mf-lamp: radial-gradient(ellipse at 50% 45%, #c8ffcf, #22c55e 55%, #14612e); --mf-glow: rgba(34, 197, 94, 0.6); --mf-rim: #86efac; }
 /* The M470R's microphone (mic-panel.ts): hold its model number; the mic drawn in silk screen with its pattern over
    it (MIC, 5 units), MAKER · MODEL · TYPE · PATTERN on dot-matrix screens (SET, 4 units) */
 .mf-route > .wbs-mod-top > span:last-child { cursor: pointer; border-radius: 2px; transition: box-shadow 0.6s linear; }
