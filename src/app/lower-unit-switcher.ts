@@ -687,8 +687,9 @@ export function initLowerUnitSwitcher(): void {
       }
     }
 
-    // Routing and generators drive audio: make sure the context is running.
-    if (mode !== 'loudness') {
+    // Routing and generators drive audio: make sure the context is running (only after the user has clicked or
+    // pressed a key on the page: before that Chrome refuses and says so in the console).
+    if (mode !== 'loudness' && (navigator as any).userActivation?.hasBeenActive !== false) {
       try {
         const audio = (window as any).xtmAudio;
         if (audio?.ctx && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
