@@ -39,7 +39,7 @@
 .ir-wire[style*="width"] { transform: translate(0, -50%); }
 .ir-pknob svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .ir-pknob .ir-dots circle { fill: var(--wbs-ink, #d5dbe0); }
-.ir-pknob .ir-scale text { fill: var(--wbs-ink, #e6eaee); font: 700 2.3px 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.ir-pknob .ir-scale text { fill: var(--wbs-ink, #e6eaee); font: 700 3.01px /* 2.3 mm + 2 pt (FACE_BUMP) */ 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
 .ir-pknob .ir-flutes line { stroke: #0b0c0d; stroke-width: 0.55; }
 .ir-pknob .ir-skirt { stroke: #090a0b; stroke-width: 0.35; }
 .ir-pknob .ir-ptr line { stroke-width: 0.75; }

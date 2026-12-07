@@ -48,11 +48,12 @@ const strip = (n: number, cx = STRIP / 2): PanelItem[] => {
 export const m457Panel = (n: number): Panel => ({ w: STRIP, top: 128, bottom: 8, items: strip(n) });
 
 /** A red input selector: any MXL flow but the rack's own outputs. */
-export function pick(attrs: string, cur: string, label: string, name: string): string {
+/** `empty`: what the screen shows with no source (default "<name> —") */
+export function pick(attrs: string, cur: string, label: string, name: string, empty = `${name} —`): string {
   const opts = racks.flows.filter((f) => !OWN.includes(f.id))
     .map((f) => `<option value="${esc(f.id)}"${f.id === cur ? ' selected' : ''} title="${esc(`${f.domain} · ${f.channels} ch`)}">${esc(f.label)} (${f.channels})</option>`).join('');
   const lost = cur && !racks.flows.some((f) => f.id === cur) ? `<option value="${esc(cur)}" selected>${esc(label || cur)}</option>` : '';
-  return `<select class="ir-rx-pick" ${attrs} data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`${name} source`)}"${premix.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${premix.online ? `${name} —` : 'no TAP'}</option>${lost}${opts}</select>`;
+  return `<select class="ir-rx-pick" ${attrs} data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`${name} source`)}"${premix.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${premix.online ? empty : 'no TAP'}</option>${lost}${opts}</select>`;
 }
 
 export function m457Html(id: string): string {

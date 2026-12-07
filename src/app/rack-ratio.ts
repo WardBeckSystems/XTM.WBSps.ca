@@ -220,7 +220,14 @@ function fit(stage: HTMLElement): void {
   if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner);
   stage.style.setProperty('--rack-rows', String(rows * span));
   stage.classList.toggle('rack-cascade', rows * span > 1);
-  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows * span, stage.dataset.rackAlign === 'east');
+  // over two racks, a bay fills only the tabs it shows (SPROCKETS up top, its blanks one rack's rows, MAG WRITER's bay
+  // under it); a lone bay over both, both racks' rows
+  const lit = onPage.filter((ps) => ps.length).length;
+  // …and each bay then one rack's height (css/components/wbs-modules.css .rack-span-bays)
+  stage.classList.toggle('rack-span-bays', span > 1 && lit > 1);
+  stage.style.setProperty('--rack-span', String(span));
+  const bayRows = onPage.map((ps) => (span > 1 && lit > 1 ? rows * Math.max(1, new Set(ps.map((p) => pageOf.get(p))).size) : rows * span));
+  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), bayRows, stage.dataset.rackAlign === 'east');
   // a piece that draws late (the data tab's lanes) fits the rack again when its size settles
   bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
   // the modules' foot titles on the screw's line, once this layout is drawn (src/modules/foot-title.ts)
@@ -241,8 +248,9 @@ function fit(stage: HTMLElement): void {
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 /** `east`: the modules against the right-hand end, every blank to their left (data-rack-align="east": the Monitoring
  *  rack, user, 2026-12-05: "the monitor section can always be sticky east") */
-function blanks(bays: Element[], pieces: Piece[][], cap: number, rows: number, east = false): void {
+function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[], east = false): void {
   bays.forEach((bay, i) => {
+    const rows = rowsOf[i];
     bay.querySelectorAll(':scope > .rack-blank, .rack-blank-b').forEach((b) => b.remove());
     const make = (n: number, side: string) => { const t = document.createElement('template'); t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n); return t.content; };
     // a piece that starts a rack of its own (data-rack-break="rack") on a row already begun: blanks fill that row

@@ -27,6 +27,8 @@ const channel = (ch: 'a' | 'b'): PanelItem[] => {
     { kind: 'text', at: [cx + 11, 99.8], s: 'MIX', size: 2.2 },
     { kind: 'push', key: `src_${ch}`, label: `CHANNEL ${C}: the EXTERNAL input`, at: [cx + 11, 88], d: 7, colour: 'black', value: 1 },
     { kind: 'text', at: [cx + 11, 81.8], s: 'EXT', size: 2.2 },
+    // the EXTERNAL input silkscreened as what it is (user, 2026-12-06: "this should be silk screen 'Unity Input'")
+    { kind: 'text', at: [cx, 57], s: 'UNITY INPUT', size: 2.1 },
     { kind: 'html', key: `ext_${ch}`, at: [cx, 50], w: 34 },
     masterKnob(ch, cx), { kind: 'text', at: [cx, 12.5], s: 'MASTER LEVEL', size: 2.1 },
   ];
@@ -38,8 +40,8 @@ export function m457aHtml(): string {
   const { a, b } = premix.s.master;
   const s = { src_a: a.source === 'ext' ? 1 : 0, src_b: b.source === 'ext' ? 1 : 0, lv_a: a.level_db, lv_b: b.level_db };
   const html = {
-    ext_a: pick('data-pm-ext="a"', a.ext, a.ext_label, 'EXTERNAL A'),
-    ext_b: pick('data-pm-ext="b"', b.ext, b.ext_label, 'EXTERNAL B'),
+    ext_a: pick('data-pm-ext="a"', a.ext, a.ext_label, 'EXTERNAL A', '—'),
+    ext_b: pick('data-pm-ext="b"', b.ext, b.ext_label, 'EXTERNAL B', '—'),
     name_a: '<span class="pm-bus-name" data-pm-bus-name="a" role="button" tabindex="0" title="Name channel A (the M457s\' A keys take it)"></span>',
     name_b: '<span class="pm-bus-name" data-pm-bus-name="b" role="button" tabindex="0" title="Name channel B (the M457s\' B keys take it)"></span>',
   };

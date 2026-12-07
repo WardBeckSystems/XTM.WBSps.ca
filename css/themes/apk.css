@@ -524,3 +524,13 @@ body.theme-apk { --wbs-ext-trim: linear-gradient(90deg, #ffd3a3 0%, #ef9442 45%,
 /* no lit face behind the meters in APK (user, 2026-12-06: "IN apk mode there should be no light BG of the vu
    meters"): the copies of the console VU dark, their ink white (above) */
 .theme-apk .wr-art-meter :is(.xt-face, .xt-bloom) { display: none; }
+/* No glass on any meter in APK (user, 2026-12-06: "I like the phase meter without glass, remove the glass from the
+   others"): as the PHASE meter (phase-meter.ts bare()), only the scale and the needle, printed on the module's face.
+   The copies of the console VU (POD-33 OUTPUTS, the router's strips) lose their bezel, chamber shadows and sheen
+   (chamber.ts .xt-glass); the panel kit's vertical VU its housing, lit card and dome (insert-rack.ts .ir-vu-glass) */
+.theme-apk .wr-art-meter :is(.xt-glass, .modern-bezel, .bezel-mc, .bezel-wbs) { display: none; }
+.theme-apk .ir-vu .ir-vu-glass { display: none; }
+.theme-apk .ir-vu .ir-vu-ink > g:not(.ir-vu-red) { fill: #fff; stroke: #fff; }
+.theme-apk .ir-vu .ir-vu-logo :is(path, rect, text) { fill: #fff; stroke: none; }
+.theme-apk .ir-vu .ir-vu-logo-mxl rect { fill: none; stroke: #fff; }
+.theme-apk .ir-vu .ir-vu-vane { fill: #fff; }

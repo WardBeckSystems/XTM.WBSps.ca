@@ -1,6 +1,6 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /**
- * The FADERS rack in MIX: ten M470F fader modules (M470F.ts), 1-8 mono, 9-10 stereo, each with two pages, FADER and
+ * The FADERS rack in MIX: twelve M470F fader modules (M470F.ts), 1-8 mono, 9-12 stereo, each with two pages, FADER and
  * ROUTE. faders.ts is the TAP client (apps/faders → /api/faders). Without the TAP: dim.
  */
 

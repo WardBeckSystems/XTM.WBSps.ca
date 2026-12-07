@@ -2,8 +2,8 @@
 /**
  * The STAGE rack in MIX (user, 2026-12-06: "I would like a STAGE that is a 3D SET that has a BUNCH OF POSITIONS ON
  * IT. it's a mix module that is 8 modules wide"; "the 3d space is where and how the mix is panned and how tall it is
- * is how loud it is"): the M456 STAGE eight modules wide, the M456B POSITION (the one picked) and the M477 MASTER;
- * ten modules, one rack.
+ * is how loud it is"): the M456 STAGE eight modules wide, the M456B POSITION (the one picked) and three M477 MASTERs
+ * ("needs 2 more M477"), each its own mix of the stage.
  *
  * stage.ts the TAP client (apps/stage → /api/stage), set.ts the set, faces.ts the modules. Without the TAP: dim.
  */
@@ -13,7 +13,7 @@ import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { setDotName } from '../../src/views/xtm/lib/dot-name';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
-import { stage, NAMES, posName, setPosName, POSITIONS, FORMATS } from './stage';
+import { stage, NAMES, posName, setPosName, POSITIONS, FORMATS, MASTERS } from './stage';
 import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob } from './faces';
 import { StageSet } from './set';
 
@@ -25,7 +25,7 @@ export class StageView {
 
   build(): this {
     installKnobDefs();
-    this.el.innerHTML = `<div class="wbs-bay ir-bay st-bay">${setHtml()}${positionHtml(1)}${masterHtml()}</div>`;
+    this.el.innerHTML = `<div class="wbs-bay ir-bay st-bay">${setHtml()}${positionHtml(1)}${[1, 2, 3].map((m) => masterHtml(m, m === 1)).join('')}</div>`;
     this.set = new StageSet(this.el.querySelector<HTMLCanvasElement>('.st-screen canvas')!, () => this.render());
     stage.onChange(() => this.render());
     stage.watch(this.el);
@@ -48,7 +48,7 @@ export class StageView {
     if (this.dragging) return;
     const n = this.set.picked;
     this.el.querySelector('[data-st-slot="pos"]')!.outerHTML = positionHtml(n);
-    this.el.querySelector('[data-st-slot="master"]')!.outerHTML = masterHtml();
+    for (let m = 1; m <= MASTERS; m++) this.el.querySelector(`[data-st-slot="master${m}"]`)!.outerHTML = masterHtml(m, m === this.set.master);
     setDotName(this.el.querySelector('[data-st-name]'), posName(stage.pos(n)), 8, 'yellow');
     this.stamp = -1;
   }
@@ -64,26 +64,30 @@ export class StageView {
       });
       return;
     }
+    // a touch on a master: the set shows its speakers
+    const mod = t.closest<HTMLElement>('[data-st^="MASTER"]');
+    const mn = mod ? +mod.dataset.st!.slice(6) : 0;
+    if (mn && mn !== this.set.master) { this.set.master = mn; this.render(); }
     const b = t.closest<HTMLElement>('button[data-ir-mod]');
     if (!b) return;
     const key = b.dataset.irKey!, n = this.set.picked;
     if (key === 'prev' || key === 'next') { this.set.pick(((n - 1 + (key === 'next' ? 1 : POSITIONS - 1)) % POSITIONS) + 1); return; }
     if (!stage.online) return;
     if (key === 'on') stage.setPos(n, { on: !stage.pos(n).on });
-    else if (key === 'fmt') stage.setMix({ format: FORMATS[+b.dataset.irVal!] });
+    else if (key === 'fmt' && mn) stage.setMix(mn, { format: FORMATS[+b.dataset.irVal!] });
     this.render();
   }
 
   /** The knob a panel key turns, and what it sends. */
-  private knobOf(key: string): { k: PanelKnob; now: number; send: (v: number) => void } | null {
-    const n = this.set.picked;
+  private knobOf(mod: string, key: string): { k: PanelKnob; now: number; send: (v: number) => void } | null {
+    const n = this.set.picked, m = mod.startsWith('MASTER') ? +mod.slice(6) : 0;
     if (key === 'lv') return { k: levelKnob(), now: stage.pos(n).level_db, send: (v) => stage.setPos(n, { level_db: v }) };
-    if (key === 'mlv') return { k: masterKnob(), now: stage.s.master_db, send: (v) => stage.setMix({ master_db: v }) };
+    if (key === 'mlv' && m) return { k: masterKnob(), now: stage.master(m).master_db, send: (v) => stage.setMix(m, { master_db: v }) };
     return null;
   }
 
   private turn(knob: HTMLElement, t: number): void {
-    const k = this.knobOf(knob.dataset.irKey!);
+    const k = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!k) return;
     const v = fromT(k.k, Math.max(0, Math.min(1, t)));
     if (v === k.now) return;
@@ -95,7 +99,7 @@ export class StageView {
   private drag(e: PointerEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob[data-ir-mod]');
     if (!knob || !stage.online) return;
-    const k = this.knobOf(knob.dataset.irKey!);
+    const k = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!k) return;
     e.preventDefault();
     knob.setPointerCapture(e.pointerId);
@@ -111,7 +115,7 @@ export class StageView {
   private wheel(e: WheelEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob[data-ir-mod]');
     if (!knob || !stage.online) return;
-    const k = this.knobOf(knob.dataset.irKey!);
+    const k = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!k) return;
     e.preventDefault();
     this.turn(knob, toT(k.k, k.now) + (e.deltaY < 0 ? 0.02 : -0.02));
@@ -130,9 +134,11 @@ export class StageView {
       const knob = this.el.querySelector<HTMLElement>('[data-st="POS"] .ir-knob[data-ir-key="lv"]');
       if (knob && !this.dragging) knob.querySelectorAll('.ir-rot').forEach((g) => g.setAttribute('transform', `rotate(${(-150 + 300 * toT(levelKnob(), p.level_db)).toFixed(1)})`));
     }
-    const needle = this.el.querySelector('[data-st="MASTER"] [data-ir-vu="out"] .ir-vu-needle');
-    const d = stage.s.out_dbfs;
-    // 0 VU at the console's −20 dBFS
-    if (needle) moveVane(needle, stage.online && d.length ? Math.max(...d) + 20 : -30);
+    for (let m = 1; m <= MASTERS; m++) {
+      const needle = this.el.querySelector(`[data-st="MASTER${m}"] [data-ir-vu="out"] .ir-vu-needle`);
+      const d = stage.master(m).out_dbfs;
+      // 0 VU at the console's −20 dBFS
+      if (needle) moveVane(needle, stage.online && d.length ? Math.max(...d) + 20 : -30);
+    }
   }
 }

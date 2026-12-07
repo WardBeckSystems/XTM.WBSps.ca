@@ -11,7 +11,7 @@
  * The hover in steps (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
  * read it better... a zoom in, then after the alt text, then below all that the API call out window"):
  *   1. at once        the control glows (the theme's legend colour)
- *   2. ZOOM_MS        (any target smaller than a twentieth of the window: keys, knobs, meters, screens) a lens 3 × over it and the controls around it (user: "I LOVE the zoom … extended to all the
+ *   2. ZOOM_MS        (any target smaller than a twentieth of the window: keys, knobs, meters, screens) a lens 5 × over it and the controls around it (user: "I LOVE the zoom … extended to all the
  *                     buttons around it … like 3 X the size"), nothing under it moves
  *   3. TEXT_MS        (after the zoom has been read) its alt text (its title / aria-label), big, in a card under it; the browser's own tooltip held back
  *   4. API_MS         the API call-out joins the card, below the text (when a rack says what the control is)
@@ -57,7 +57,8 @@ let heldTitle: string | null = null;
 const heldUp: [Element, string][] = [];
 let lens: HTMLElement | null = null;
 /** the lens: how much it magnifies, how big it is */
-const LENS_X = 3, LENS_PX = 420;
+// 5 × (user, 2026-12-06: "larger": the zoom, not the lens)
+const LENS_X = 5, LENS_PX = 420;
 let card: HTMLElement | null = null;
 let over: Element | null = null;
 
@@ -116,8 +117,8 @@ function showLens(at: HTMLElement): void {
   const r = at.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   // big enough for the whole control three times (a meter is wider than a key), never past the window
   const box = Math.min(Math.max(LENS_PX, Math.max(r.width, r.height) * LENS_X * 1.3), 900, innerWidth - 8, innerHeight - 8);
-  // 3 × when it fits; a big one (a whole output strip) as large as fits the lens, never under 1.5 ×
-  const X = Math.max(1.5, Math.min(LENS_X, (box * 0.85) / Math.max(1, r.width, r.height))), need = box / X;
+  // LENS_X when it fits; a big one (a whole output strip) as large as fits the lens, never under 2.5 ×
+  const X = Math.max(2.5, Math.min(LENS_X, (box * 0.85) / Math.max(1, r.width, r.height))), need = box / X;
   // the smallest ancestor that holds the neighbourhood the lens shows
   let src: HTMLElement = at;
   while (src.parentElement && src.parentElement !== document.body) {

@@ -2,7 +2,7 @@
 /**
  * The STAGE's client: the TAP does the mixing (apps/stage, /api/stage). Sixteen positions on the set, each a receiver;
  * where it stands its pan (x across −1 … 1, y depth 0 downstage … 1 upstage), how tall its level (−60 off … +10 dB);
- * one mix, wbs-stage-mix, 2.0 / 4.0 / 5.1.
+ * three M477 masters, each its own mix of the stage (wbs-stage-mix, -2, -3), 2.0 / 4.0 / 5.1.
  *
  * Polled ten times a second while the stage shows; a change is shown at once and sent, the next poll has the TAP's
  * word. Without the TAP the set still stands (dim) and nothing moves.
@@ -14,12 +14,17 @@ const DAEMON = 'http://localhost:8467';
 
 export interface Pos { n: number; flow: string; label: string; x: number; y: number; level_db: number; on: boolean; dbfs: number[] }
 export type Format = '2.0' | '4.0' | '5.1';
-export interface StageState { positions: Pos[]; format: Format; master_db: number; channels: number; out_flow: string; out_dbfs: number[]; error: string }
+export interface Master { n: number; format: Format; master_db: number; channels: number; out_flow: string; out_label: string; out_dbfs: number[] }
+export interface StageState { positions: Pos[]; masters: Master[]; error: string }
 
 export const POSITIONS = 16;
 export const LEVEL: [number, number] = [-60, 10];
 export const FORMATS: Format[] = ['2.0', '4.0', '5.1'];
-export const OUT = 'wbs-stage-mix';
+export const MASTERS = 3;
+/** the stage's own mixes: a position may not take them */
+export const OUTS = ['wbs-stage-mix', 'wbs-stage-mix-2', 'wbs-stage-mix-3'];
+const FMT0: Format[] = ['2.0', '5.1', '4.0'];
+const freshMaster = (m: number): Master => ({ n: m + 1, format: FMT0[m] ?? '2.0', master_db: 0, channels: 2, out_flow: OUTS[m], out_label: '', out_dbfs: [] });
 
 /** The sixteen marks (the TAP's home()): four on the riser upstage, six mid-stage, six downstage. */
 export function home(k: number): [number, number] {
@@ -31,7 +36,7 @@ export function home(k: number): [number, number] {
 const freshPos = (k: number): Pos => { const [x, y] = home(k); return { n: k + 1, flow: '', label: '', x, y, level_db: 0, on: true, dbfs: [] }; };
 
 class StageClient {
-  s: StageState = { positions: Array.from({ length: POSITIONS }, (_, k) => freshPos(k)), format: '2.0', master_db: 0, channels: 2, out_flow: OUT, out_dbfs: [], error: '' };
+  s: StageState = { positions: Array.from({ length: POSITIONS }, (_, k) => freshPos(k)), masters: Array.from({ length: MASTERS }, (_, m) => freshMaster(m)), error: '' };
   online = false;
   /** bumped on every word from the TAP and every change made here */
   stamp = 0;
@@ -47,6 +52,7 @@ class StageClient {
   watch(el: Element): void { this.timer.watch(el); }
 
   pos(n: number): Pos { return this.s.positions[n - 1] ?? freshPos(n - 1); }
+  master(n: number): Master { return this.s.masters[n - 1] ?? freshMaster(n - 1); }
 
   private async poll(): Promise<void> {
     if (this.busy) return;
@@ -54,7 +60,7 @@ class StageClient {
     try {
       const d = await (await fetch(`${DAEMON}/api/stage`, { cache: 'no-store' })).json();
       const keep = this.held ? this.pos(this.held) : null;
-      this.s = { ...this.s, ...d, positions: (d.positions ?? []).length ? d.positions : this.s.positions };
+      this.s = { positions: (d.positions ?? []).length ? d.positions : this.s.positions, masters: (d.masters ?? []).length ? d.masters : this.s.masters, error: d.error ?? '' };
       if (keep) this.s.positions[keep.n - 1] = { ...this.s.positions[keep.n - 1], x: keep.x, y: keep.y, level_db: keep.level_db };
       this.online = true;
       this.stamp++;
@@ -66,7 +72,7 @@ class StageClient {
       this.busy = false;
     }
     // the modules drawn again when anything but where they stand and the meters changed (the set draws every frame)
-    const shape = JSON.stringify([this.s.positions.map((p) => [p.flow, p.label, p.on]), this.s.format, this.s.error]);
+    const shape = JSON.stringify([this.s.positions.map((p) => [p.flow, p.label, p.on]), this.s.masters.map((m) => m.format), this.s.error]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
@@ -78,12 +84,12 @@ class StageClient {
     this.send({ n, ...body });
   }
 
-  /** The mix's change ({format, master_db}). */
-  setMix(body: { format?: Format; master_db?: number }): void {
+  /** A master's change ({format, master_db}). */
+  setMix(master: number, body: { format?: Format; master_db?: number }): void {
     if (!this.online) return;
-    Object.assign(this.s, body);
+    Object.assign(this.master(master), body);
     this.stamp++;
-    this.send(body);
+    this.send({ master, ...body });
     if (body.format) { this.shape = ''; this.emit(); }
   }
 

@@ -1,7 +1,7 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /**
  * The FADERS rack's client: the TAP does the mixing (apps/faders, /api/faders). Ten M470F fader modules, 1-8 mono,
- * 9-10 stereo; each a fader, pan and CH ON onto MASTER 1 / 2, the six SUB buses (paired 1/2, 3/4, 5/6, the pan between)
+ * 9-12 stereo (ST 11, ST 12: user, 2026-12-06 "and ST 11 and ST12"); each a fader, pan and CH ON onto MASTER 1 / 2, the six SUB buses (paired 1/2, 3/4, 5/6, the pan between)
  * and the four AUX sends (pre or post the fader). The TAP transmits MASTER, SUB 1-6 and AUX 1-4 as three flows.
  *
  * Polled ten times a second while the rack shows; a change is shown at once and sent, the next poll has the TAP's word.
@@ -21,13 +21,13 @@ export interface FaderCh {
 export interface Bus { flow: string; dbfs: number[] }
 export interface Faders { channels: FaderCh[]; buses: { master: Bus; sub: Bus; aux: Bus }; error: string }
 
-export const CHANNELS = 10;
+export const CHANNELS = 12;
 /** SUB 1-8 (user, 2026-12-06: "make 8 subs please") */
 export const SUBS = 8;
 /** SENS: the input trim, ±20 dB */
 export const SENS_MIN = -20, SENS_MAX = 20;
 /** The inserts, hard-wired over MXL (user, 2026-12-06: "through a compressor 1-9 accordingly", "the M4 Filters"):
- *  CH 1-8 → M404 … M404.8 then M466 … M466.8; ST 9 → M464, M406B; ST 10 → M464.2, M406B.2 */
+ *  CH 1-8 → M404 … M404.8 then M466 … M466.8; ST 9-12 → M464 … M464.4, M406B … M406B.4 */
 const nth = (m: string, k: number) => (k === 1 ? m : `${m}.${k}`);
 export const filtId = (ch: number) => (ch <= 8 ? nth('M404', ch) : nth('M464', ch - 8));
 export const compId = (ch: number) => (ch <= 8 ? nth('M466', ch) : nth('M406B', ch - 8));

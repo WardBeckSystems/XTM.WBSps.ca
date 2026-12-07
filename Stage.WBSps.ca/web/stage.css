@@ -8,3 +8,5 @@
   background: var(--stage-screen, #050608);
 }
 .st-name { display: block; width: 100%; height: 16px; cursor: pointer; }
+/* the M477 whose speakers the set shows: its name lit (if it glows it goes) */
+.st-mod.st-shown .wbs-mod-does { color: var(--wbs-legend, #ea580c); text-shadow: 0 0 6px var(--wbs-legend, #ea580c); }

@@ -158,6 +158,9 @@ const TX_SOURCE: Record<string, LowerUnitMode> = {
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
+/** Views whose two tabs pair with each other in APK's two racks, the first up top, the second below (user, 2026-12-06:
+ *  "bottom button in APK mode loads sprockets up top and mag writer below") */
+const SELF_PAIR: readonly LowerUnitMode[] = ['sprockets'];
 const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
@@ -559,6 +562,8 @@ export function initLowerUnitSwitcher(): void {
     if (apk && asked && picked) {
       const pv = mode === 'mxl' ? txSource(pageA) : PARTNER[mode] ?? null;
       if (pv && pv !== rackA) { rackB = pv; pageB = 0; }
+      // SPROCKETS up top, MAG WRITER below (the swap under puts the first tab up top whichever was picked)
+      if (SELF_PAIR.includes(mode)) { rackB = mode; pageB = pageA === 0 ? 1 : 0; }
     }
     // one view on both racks: two tabs of it running on, the stage over both racks (user, 2026-12-06: SPROCKETS and MAG
     // WRITER "both load when dropped up"); any other pairing of a view with itself gives the bottom another view

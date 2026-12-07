@@ -209,22 +209,22 @@ const VU_SCALE = (() => {
 
 function vuSvg(_v: PanelVu): string {
   return `<svg viewBox="18 10 144 420" preserveAspectRatio="none" aria-hidden="true">`
-    + `<rect x="18" y="10" width="144" height="420" rx="4" fill="#0b0b0c"/>`
-    + `<rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/>`
-    + `<rect x="28" y="20" width="124" height="400" rx="2" fill="#2b2823"/>`
+    + `<g class="ir-vu-glass"><rect x="18" y="10" width="144" height="420" rx="4" fill="#0b0b0c"/></g>`
+    + `<g class="ir-vu-glass"><rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/></g>`
+    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" rx="2" fill="#2b2823"/></g>`
     + `<g clip-path="url(#ir-vu-lens)">`
-    + `<rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-card)"/>`
-    + `<rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-top)"/>`
-    + `<rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-bot)"/>`
-    + `<rect x="28" y="20" width="23" height="400" fill="url(#ir-vu-slot)"/><line x1="51" y1="20" x2="51" y2="420" stroke="#5c5446" stroke-width="1"/>`
+    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-card)"/></g>`
+    + `<g class="ir-vu-glass"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-top)"/></g>`
+    + `<g class="ir-vu-glass"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-bot)"/></g>`
+    + `<g class="ir-vu-glass"><rect x="28" y="20" width="23" height="400" fill="url(#ir-vu-slot)"/><line x1="51" y1="20" x2="51" y2="420" stroke="#5c5446" stroke-width="1"/></g>`
     + VU_SCALE
-    + `<g class="ir-vu-needle" transform="translate(0 ${vuY(-20)})"><polygon points="30,4 86,4 86,8 30,9" fill="rgba(0,0,0,0.32)"/>`
-    + `<polygon points="26,-3.5 85,-1.8 85,1.8 26,3.5" fill="url(#ir-vu-vane)"/><line x1="28" y1="-1.5" x2="84" y2="-0.8" stroke="#ff9c85" stroke-width="0.8" opacity="0.8"/>`
+    + `<g class="ir-vu-needle" transform="translate(0 ${vuY(-20)})"><polygon class="ir-vu-glass" points="30,4 86,4 86,8 30,9" fill="rgba(0,0,0,0.32)"/>`
+    + `<polygon class="ir-vu-vane" points="26,-3.5 85,-1.8 85,1.8 26,3.5" fill="url(#ir-vu-vane)"/><line x1="28" y1="-1.5" x2="84" y2="-0.8" stroke="#ff9c85" stroke-width="0.8" opacity="0.8"/>`
     + `<rect x="26" y="-7" width="14" height="14" rx="1.5" fill="#7a1509"/></g>`
-    + `<rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-h)" pointer-events="none"/>`
-    + `<rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-v)" pointer-events="none"/>`
-    + `<path d="M 32,25 Q 90,19 148,25" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/><path d="M 32,415 Q 90,421 148,415" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/>`
-    + `</g><rect x="22" y="14" width="136" height="412" rx="3" fill="none" stroke="#111" stroke-width="1.5"/></svg>`;
+    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-h)" pointer-events="none"/></g>`
+    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-v)" pointer-events="none"/></g>`
+    + `<g class="ir-vu-glass"><path d="M 32,25 Q 90,19 148,25" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/><path d="M 32,415 Q 90,421 148,415" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/></g>`
+    + `</g><g class="ir-vu-glass"><rect x="22" y="14" width="136" height="412" rx="3" fill="none" stroke="#111" stroke-width="1.5"/></g></svg>`;
 }
 
 /** The skirt's and caps' gradients, once in the document (a rack's own copy would go dark while its tab is hidden): [highlight, body, edge] (the plugin's `Cap::colours`). */
@@ -305,6 +305,10 @@ export function moveVane(needle: Element, db: number): boolean {
   return Math.abs(vuY(db) - st.y) > 0.01 || Math.abs(st.v) > 0.01;
 }
 
+/** Every module face's lettering 2 pt larger than drawn (user, 2026-12-06: "the text should be bumped up 2pt across all
+ *  module faces"): 2 pt in the panel's millimetres. */
+export const FACE_BUMP = (2 * 25.4) / 72;
+
 /** The module's own panel, every part where its repo puts it. */
 export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string, Setting>, html?: Record<string, string>): string {
   const span = p.top - p.bottom;
@@ -332,7 +336,7 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
       case 'led':
         return `<span class="ir-p ir-led ir-led-${i.colour}${i.square ? ' ir-led-sq' : ''}" data-ir-lamp="${esc(i.meter ?? '')}" data-ir-when="${esc((i.when ?? []).join(','))}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.size ?? 4.6)};height:${mm(i.size ?? 4.6)}"></span>`;
       case 'text':
-        return `<span class="ir-p ir-t${i.down ? ' ir-t-down' : ''}" style="${pos(i.at)};font-size:${mm(i.size ?? 2.5)}">${esc(i.s)}</span>`;
+        return `<span class="ir-p ir-t${i.down ? ' ir-t-down' : ''}" style="${pos(i.at)};font-size:${mm((i.size ?? 2.5) + FACE_BUMP)}">${esc(i.s)}</span>`;
       case 'wire':
         return wire(i);
       case 'html':

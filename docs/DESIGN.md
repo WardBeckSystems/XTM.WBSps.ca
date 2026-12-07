@@ -153,14 +153,14 @@ yellow names (dot keyboard, localStorage xtm.premix.bus); the M457s' A / B keys 
 
 MIX → STAGE (Stage.WBSps.ca, Tap apps/stage /api/stage; user, 2026-12-06: "a STAGE that is a 3D SET that has a BUNCH
 OF POSITIONS ON IT … a mix module that is 8 modules wide … the 3d space is where and how the mix is panned and how
-tall it is is how loud it is"). One rack: the M456 STAGE eight wide (the set fills its face), the M456B POSITION and
-the M477 MASTER. Sixteen positions on the set, each a receiver summed to mono: where it stands is its pan (across L … R;
+tall it is is how loud it is"). The M456 STAGE eight wide (the set fills its face), the M456B POSITION and three
+M477 MASTERs ("needs 2 more M477"), each its own mix of the stage (wbs-stage-mix, -2, -3; 2.0, 5.1, 4.0 at first). Sixteen positions on the set, each a receiver summed to mono: where it stands is its pan (across L … R;
 upstage = the front speakers, downstage = the surrounds), how tall its column is its level (flat OFF … +10 dB). Drag a
 column to move it, drag its top or turn the wheel over it for its level, click to pick it. Columns green while they
 play, the legend colour while assigned and quiet, grey while OFF; the picked one ringed yellow, its name yellow (dot
 keyboard, localStorage xtm.stage.names). The POSITION module is the picked one (red source selector, BACK / NEXT,
-LEVEL, lamp, ON); MASTER picks FORMAT 2.0 / 4.0 / 5.1 (the speakers drawn on the set, each lit by its channel), VU,
-MASTER LEVEL. The pan keeps the power; the mix is one transmitter, wbs-stage-mix, as wide as the format.
+LEVEL, lamp, ON); each MASTER picks its FORMAT 2.0 / 4.0 / 5.1, VU, MASTER LEVEL; the set draws the speakers of the
+master touched last (its name lit), each lit by its channel. The pan keeps the power; a mix is as wide as its format.
 
 ### CARTS (TONES)
 
@@ -175,6 +175,13 @@ stop; lit while playing, blinking in its last 10 %) and LOOP beside it. The play
 (PL400 #1 tracks 1-4, #2 5-8 …); a PL400's top screw moves it on four tracks, round to the start. The TAP plays them
 (apps/carts, /api/carts: library ~/Music/Carts or WBS_CARTS_DIR, playlists in carts.json); each PL400 one stereo
 transmitter, wbs-carts-pl400-<n> (group CARTS).
+
+### APK: no glass, a band between the racks
+
+In APK every needle meter is as the PHASE meter: scale and needle on the module face, no bezel, glass or lit card
+(.xt-glass, .ir-vu-glass in css/themes/apk.css). The two racks are parted by the rack's orange extrusion (--apk-band,
+css/components/apk-layout.css), also between the two tabs of one view over both (SPROCKETS over MAG WRITER: the
+CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywhere (FACE_BUMP, + 2pt in the CSS).
 
 ### TCG timecode big
 

@@ -24,13 +24,15 @@
 /* a stage holding a bay never scrolls: the bay fits it */
 .routing-unit:has(> .wbs-bay), .routing-unit:has(> * > .wbs-bay) { overflow: hidden !important; padding: 0 !important; }
 .routing-unit > .wbs-bay, .routing-unit > * > .wbs-bay { height: 100%; }
+/* a stage over two racks with a bay for each tab (APK: SPROCKETS over MAG WRITER, src/app/rack-ratio.ts): a rack's height each */
+.routing-unit.rack-span-bays > .wbs-bay, .routing-unit.rack-span-bays > * > .wbs-bay { height: calc(100% / var(--rack-span, 2)); }
 
 .wbs-mod {
   --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
   --wbs-trim: var(--wbs-ext-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%));
   flex: 1 1 var(--wbs-mod-w, 150px); max-width: var(--wbs-mod-max, 240px); min-width: 0; min-height: 0; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 9px 26px; overflow: hidden;
-  color: var(--wbs-ink, #e6eaee); font: 700 0.6rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: var(--wbs-ink, #e6eaee); font: 700 calc(0.6rem + 2pt)/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --wbs-face:
     var(--wbs-screw-b, var(--wbs-screw)) center bottom 7px / 12px 12px no-repeat,
     var(--wbs-trim) left top / 4px 100% no-repeat,
@@ -38,7 +40,7 @@
     var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%));
   background: var(--wbs-face);
 }
-.wbs-mod-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; font: 800 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+.wbs-mod-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; font: 800 calc(0.62rem + 2pt) 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
 .wbs-mod-top > span:last-child { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wbs-screw { display: block; width: 16px; height: 16px; background: var(--wbs-screw) center / 16px 16px no-repeat; }
 .wbs-mod-meter { flex: none; width: 90%; align-self: center; }
@@ -57,7 +59,7 @@
 }
 .wbs-mod-grp { flex: none; min-height: 0; }
 .wbs-mod > .wbs-mod-grp + .wbs-mod-grp { margin-top: calc(var(--wbs-grp-gap) - 4px); } /* the module's own gap is 4 px */
-.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; height: 12px; margin: 0 0 2px; font: 800 0.52rem/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; height: 12px; margin: 0 0 2px; font: 800 calc(0.52rem + 2pt)/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* keys in rows (gangs, tabs): the same pitch as the scribble-strip lines */
 .wbs-keys { display: grid; grid-template-columns: repeat(var(--wbs-keys, 3), minmax(0, 1fr)); grid-auto-rows: var(--wbs-key, 17px); gap: calc(var(--wbs-row, 22px) - var(--wbs-key, 17px)) 3px; }
 
@@ -102,7 +104,7 @@
 .wbs-mod-meter .wr-theme-meters-wrap { width: 100% !important; margin: 0 !important; }
 .wbs-mod > .rc-pod-out-name { align-self: stretch; margin: 0 4%; text-align: center; }
 /* the designation strip: white card, black lettering */
-.wbs-mod-label { flex: none; padding: 2px 5px; background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px; font: 800 0.66rem/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbs-mod-label { flex: none; padding: 2px 5px; background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px; font: 800 calc(0.66rem + 2pt)/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Transmitters: one module per MXL flow — VU on top, the ring eye, the designation, TX · SDP · ID */
 #mxlStage { overflow: hidden !important; padding: 0 !important; }
@@ -395,13 +397,14 @@
    Top right: the model number. At the foot, over the screw: what the module does (.wbs-mod-does).
    The brand is the theme's, whatever the markup's first span says. */
 :is(.wbs-mod-top, .dv-m498-top) > span:first-child { font-size: 0; }
-:is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: var(--mod-brand, 'WBS'); font-size: 0.62rem; }
+:is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: var(--mod-brand, 'WBS'); font-size: calc(0.62rem + 2pt); }
 .rack-blank :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: none; }
 .wbs-mod-does {
   /* on the screw's line (src/modules/foot-title.ts): one line centred on the 3/4 (the right half), or split
      either side of the screw, centred on the 1/4 and the 3/4 (.does-split) */
-  position: absolute; left: 50%; right: 0; bottom: 7px; height: 12px; line-height: 12px !important; padding: 0 9px 0 9px; box-sizing: border-box; text-align: center; pointer-events: none;
-  font: 800 0.56rem/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
+  /* the +2 pt lettering: less padding and spacing, so PRE-MIXER / HEADPHONE still fit the half */
+  position: absolute; left: 50%; right: 0; bottom: 7px; height: 12px; line-height: 12px !important; padding: 0 4px 0 9px; box-sizing: border-box; text-align: center; pointer-events: none;
+  font: 800 calc(0.56rem + 2pt)/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--wbs-ink, #e6eaee);
 }
 .wbs-mod-does.does-split { left: 0; padding: 0; overflow: visible; }

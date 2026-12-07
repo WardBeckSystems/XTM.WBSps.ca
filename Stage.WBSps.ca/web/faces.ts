@@ -5,13 +5,14 @@
  *   M456   STAGE     eight wide: the set (set.ts) fills the face
  *   M456B  POSITION  the position picked on the set: its yellow name, a red input selector (its source), BACK / NEXT,
  *                    its LEVEL (how tall it stands), a signal lamp, ON
- *   M477   MASTER    the mix's FORMAT (2.0 / 4.0 / 5.1: the speakers on the set), its VU, MASTER LEVEL
+ *   M477   MASTER ×3 each its own mix of the stage (user, 2026-12-06: "needs 2 more M477"): FORMAT (2.0 / 4.0 / 5.1),
+ *                    its VU, MASTER LEVEL; the set draws the speakers of the one touched last
  */
 
 import type { Panel, PanelKnob } from '../../src/modules/insert-rack';
 import { panelHtml, vuSize } from '../../src/modules/insert-rack';
 import { racks } from '../../src/audio/engine/racks';
-import { stage, FORMATS, OUT, LEVEL, fmtDb } from './stage';
+import { stage, FORMATS, OUTS, LEVEL, fmtDb } from './stage';
 
 export const STRIP = 40.64;
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -55,7 +56,7 @@ const masterPanel: Panel = {
 
 /** A red input selector: any MXL flow but the stage's own mix. */
 function pick(n: number, cur: string, label: string): string {
-  const opts = racks.flows.filter((f) => f.id !== OUT)
+  const opts = racks.flows.filter((f) => !OUTS.includes(f.id))
     .map((f) => `<option value="${esc(f.id)}"${f.id === cur ? ' selected' : ''} title="${esc(`${f.domain} · ${f.channels} ch`)}">${esc(f.label)} (${f.channels})</option>`).join('');
   const lost = cur && !racks.flows.some((f) => f.id === cur) ? `<option value="${esc(cur)}" selected>${esc(label || cur)}</option>` : '';
   return `<select class="ir-rx-pick" data-st-input="${n}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`POSITION ${n} source`)}"${stage.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${stage.online ? `POS ${n} —` : 'no TAP'}</option>${lost}${opts}</select>`;
@@ -83,12 +84,13 @@ export function positionHtml(n: number): string {
     </section></div>`;
 }
 
-export function masterHtml(): string {
-  const s = { fmt: Math.max(0, FORMATS.indexOf(stage.s.format)), mlv: stage.s.master_db };
-  return `<div class="ir-slot st-slot" data-rack-units="1" data-st-slot="master">
-    <section class="wbs-mod ir-mod st-mod" data-st="MASTER" aria-label="M477 MASTER" title="M477 Master: the stage's mix, ${esc(stage.s.format)}, transmitted as ${OUT}">
+export function masterHtml(m: number, shown: boolean): string {
+  const x = stage.master(m);
+  const s = { fmt: Math.max(0, FORMATS.indexOf(x.format)), mlv: x.master_db };
+  return `<div class="ir-slot st-slot" data-rack-units="1" data-st-slot="master${m}">
+    <section class="wbs-mod ir-mod st-mod${shown ? ' st-shown' : ''}" data-st="MASTER${m}" aria-label="M477 MASTER ${m}" title="M477 Master ${m}: a ${esc(x.format)} mix of the stage, transmitted as ${esc(x.out_flow)}${shown ? ' (its speakers on the set)' : ' (click: its speakers on the set)'}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M477</span></div>
-      <div class="wbs-mod-grp ir-panel-grp${stage.online ? '' : ' ir-idle'}">${panelHtml({ id: 'MASTER' }, masterPanel, s)}</div>
-      <div class="wbs-mod-does">MASTER</div>
+      <div class="wbs-mod-grp ir-panel-grp${stage.online ? '' : ' ir-idle'}">${panelHtml({ id: `MASTER${m}` }, masterPanel, s)}</div>
+      <div class="wbs-mod-does">MASTER ${m}</div>
     </section></div>`;
 }

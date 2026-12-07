@@ -11,6 +11,8 @@
  *                    a ring on the floor while it has no source, grey while switched off. The one picked has a
  *                    yellow ring, and the POSITION module beside the stage is it.
  *
+ * The speakers drawn are those of the M477 master touched last (`master`).
+ *
  * Drag a column to move it on the floor (its pan); drag its top up and down, or turn the wheel over it, to make it
  * taller or shorter (its level). A click picks it.
  */
@@ -37,6 +39,8 @@ const peak = (d: number[]) => (d.length ? Math.max(...d) : -120);
 export class StageSet {
   /** the position picked (1 … 16) */
   picked = 1;
+  /** the master whose speakers the set shows (1 … 3) */
+  master = 1;
   private g: CanvasRenderingContext2D;
   private k = 1; private ox = 0; private oy = 0; private dpr = 1;
   private hits: Hit[] = [];
@@ -122,10 +126,11 @@ export class StageSet {
 
     // the speakers of the format, lit by their channel of the mix
     const font = (px: number, wgt = 800) => `${wgt} ${Math.max(9 * dpr, px).toFixed(0)}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
-    for (const [name, sx, sy, ch] of SPEAKERS[s.format] ?? SPEAKERS['2.0']) {
+    const mm = stage.master(this.master);
+    for (const [name, sx, sy, ch] of SPEAKERS[mm.format] ?? SPEAKERS['2.0']) {
       const Z = sy * SD, X = sx * SW, Y = sy > 0.5 ? DROP_H * 0.72 : 1.3;
       const m = this.ppm(Z), [px, py] = this.P([X, Y, Z]), bw = 0.7 * m, bh = 1.0 * m;
-      const lvl = stage.online ? s.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
+      const lvl = stage.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
       g.fillStyle = c.spk; g.strokeStyle = glow > 0 ? c.live : c.off; g.lineWidth = 1.5 * dpr;
       g.shadowColor = c.live; g.shadowBlur = glow * 18 * dpr;
       g.fillRect(px - bw / 2, py - bh / 2, bw, bh); g.strokeRect(px - bw / 2, py - bh / 2, bw, bh);

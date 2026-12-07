@@ -10,7 +10,7 @@
  *   ROUTE   the M470C's assigns: MASTER 1 · 2 and SUB 1 … 6 (the pan between the pairs), and the M470A's four AUX
  *           sends, each a PRE key (lit: before the fader) and its level
  *
- * The key at the foot turns the page. 9 and 10 are stereo (ST): a pair, the pan their balance.
+ * The key at the foot turns the page. 9 … 12 are stereo (ST): a pair, the pan their balance.
  */
 
 import { PG_PLATE, ELMA_KNOB } from '../../WebRouter/src/ams81';

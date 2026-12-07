@@ -13,6 +13,14 @@ html.xtm-apk .meter-stack > .quad-a.apk-span { grid-row: 1 / 3; }
    take their art and gradients from them, so the other themes keep their own look in this layout (user, 2026-12-06:
    "in APK theme only", "leave the mccurdy and WBS the old styling") */
 html.xtm-apk #visualizerStage { position: fixed !important; left: 0; top: 0; width: 100vw; opacity: 0; z-index: -1; pointer-events: none; }
+/* the band between the two racks (user, 2026-12-06: "need an orange band in the middle showing the modular space"): the
+   rack's extrusion, lit as the rails and the trims between modules are (--wbs-rail-*), across racks and side panels */
+html.xtm-apk body {
+  --apk-band-h: 12px;
+  /* in px: border-image slices the band's own 12 px off the top of it */
+  --apk-band: linear-gradient(180deg, var(--wbs-rail-line, #5a2c0c) 0, var(--wbs-rail-hi, #ffc58a) 1.5px, var(--wbs-rail-mid, #e88a34) 5.5px,
+    var(--wbs-rail-lo, #a8561a) 10.5px, var(--wbs-rail-line, #5a2c0c) 12px) 12 0 0 0 / var(--apk-band-h) 0 0 0;
+}
 html.xtm-apk .meter-stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--apk-side-w, 96px);
@@ -20,7 +28,7 @@ html.xtm-apk .meter-stack {
   grid-template-areas: "a sa" "b sb";
 }
 html.xtm-apk .meter-stack > .quad-a { grid-area: a; min-height: 0; }
-html.xtm-apk .meter-stack > .quad-b { grid-area: b; min-height: 0; border-top: 2px solid #f4902c; }
+html.xtm-apk .meter-stack > .quad-b { grid-area: b; min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
 
 /* the panel at the right end of each rack row (lower-unit-switcher.ts sides): the row's view on top, the groups
    below, each group's list dropping out to the left */
@@ -31,7 +39,7 @@ html.xtm-apk .apk-side {
   font: 700 10px/1.1 var(--font-ui, system-ui, sans-serif); letter-spacing: 0.06em; color: #cbd5e1;
 }
 html.xtm-apk .apk-side-a { grid-area: sa; }
-html.xtm-apk .apk-side-b { grid-area: sb; border-top: 2px solid #f4902c; }
+html.xtm-apk .apk-side-b { grid-area: sb; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
 .apk-side-now {
   padding: 6px 4px; margin-bottom: 4px; text-align: center; border-radius: 3px;
   background: #0b0c0e; color: #f4902c; font-size: 10px; letter-spacing: 0; white-space: nowrap; overflow: hidden;
@@ -56,6 +64,10 @@ html.xtm-apk .apk-side-b { grid-area: sb; border-top: 2px solid #f4902c; }
 /* Settings over both racks and their side panels (lower-unit-switcher.ts allOver) */
 html.xtm-apk .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; min-height: 0; position: relative; z-index: 7; align-self: stretch; overflow: auto; background: var(--bg-color, #0b0c0e); }
 /* a monitor after the first (lower-unit-switcher.ts apkGrid): its bottom rack under the same orange line */
-html.xtm-apk .meter-stack > .apk-x-b { min-height: 0; border-top: 2px solid #f4902c; }
+html.xtm-apk .meter-stack > .apk-x-b { min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
 html.xtm-apk .meter-stack > [style*="grid-area"] { min-height: 0; min-width: 0; }
 html.xtm-apk .apk-side[hidden] { display: none; }
+/* one view over both racks (SPROCKETS over MAG WRITER): the band between its two bays too */
+html.xtm-apk .rack-span-bays > .wbs-bay:not(.rack-spill) ~ .wbs-bay:not(.rack-spill) {
+  box-sizing: border-box; border-top: var(--apk-band-h) solid; border-image: var(--apk-band);
+}
