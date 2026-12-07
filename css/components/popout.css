@@ -3,3 +3,14 @@
    only the rack, the whole window. */
 html.xtm-popout :is(#visualizerStage, #pod22Wrap, #pwaInstallBanner, #auxDrawer, #xtmSidebar, .logo-box) { display: none !important; }
 html.xtm-popout .meter-stack { height: 100vh; }
+/* a lone panel (…/M494.4): every theme's logo down the right, the panel beside them */
+html.xtm-panel .meter-stack { margin-right: 92px; }
+html.xtm-panel .xtm-panel-logos {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: 92px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 10px 6px;
+  background: var(--xtm-footer-bg, #0b0c0e); border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+html.xtm-panel .xtm-panel-logos .footer-style-btn { display: flex !important; flex-direction: column; align-items: center; gap: 3px; width: 100%; }
+html.xtm-panel .xtm-panel-logos .footer-btn-text { font-size: 9px; }
+html.xtm-panel .xtm-panel-logos svg { width: 70px !important; height: auto !important; max-height: 34px; }
+html.xtm-panel .xtm-panel-logos .footer-btn-text { color: #c9ccd2 !important; font-size: 8px; max-width: 84px; overflow-wrap: anywhere; text-align: center; line-height: 1.15; }

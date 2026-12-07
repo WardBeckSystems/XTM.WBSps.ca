@@ -49,6 +49,18 @@ if (PANEL) {
   const skin = location.hash.slice(1).split('/')[1] ?? '';
   if (location.hash.slice(1).split('/')[0] !== view) history.replaceState(null, '', `${location.pathname}${location.search}#${view}${skin ? `/${skin}` : ''}`);
   document.title = `${PANEL} · XTM`;
+  // every theme's logo down the right (user, 2026-12-06: "on the right there should be links for the logos … all logos
+  // on the right and this changes the intercom panel"): the footer's own logo keys, moved, so each does what it does there
+  const logos = () => {
+    const keys = [...document.querySelectorAll<HTMLElement>('.footer-style-btn')];
+    if (!keys.length) return;
+    const nav = document.createElement('nav');
+    nav.className = 'xtm-panel-logos';
+    nav.setAttribute('aria-label', 'Themes');
+    nav.append(...keys);
+    document.body.append(nav);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', logos, { once: true }); else logos();
 }
 /** a module's own address (ward-beck.ca/M494.4) */
 export const panelUrl = (id: string) => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}${id}`;
