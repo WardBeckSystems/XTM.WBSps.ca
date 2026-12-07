@@ -180,7 +180,14 @@ def bump_version(repo_dir: Path, bump_type: str = 'patch', set_version: str = No
         new_version = set_version.lstrip('v').strip()
     else:
         match = re.match(r'^(\d+)\.(\d+)\.(\d+)(.*)$', old_version)
-        if match:
+        if bump_type == 'date':
+            # date-based (user, 2026-12-07): YY.M.D, then YY.M.D-2, -3 … for more deploys the same day
+            import datetime
+            d = datetime.date.today()
+            today = f"{d.year % 100}.{d.month}.{d.day}"
+            m2 = re.match(r'^' + re.escape(today) + r'(?:-(\d+))?$', old_version)
+            new_version = f"{today}-{int(m2.group(1) or 1) + 1}" if m2 else today
+        elif match:
             major, minor, patch, suffix = match.groups()
             if bump_type == 'major':
                 new_version = f"{int(major) + 1}.0.0"
@@ -253,8 +260,8 @@ def main():
     parser.add_argument("--remote-dir", default=None,
                         help="Target remote directory (auto-detects 'XTM/' vs root)")
     parser.add_argument("--no-verify", action="store_true", help="Skip post-deployment HTTP verification")
-    parser.add_argument("--bump", choices=['patch', 'minor', 'major'], default='patch',
-                        help="Increment version type: patch (default), minor, or major")
+    parser.add_argument("--bump", choices=['date', 'patch', 'minor', 'major'], default='date',
+                        help="Version: date (YY.M.D, -2 … for more the same day; default), patch, minor or major")
     parser.add_argument("--no-bump", action="store_true",
                         help="Skip version increment for this deploy")
     parser.add_argument("--set-version", default=None,
