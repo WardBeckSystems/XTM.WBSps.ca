@@ -149,8 +149,8 @@
 .ir-deep-vane { flex: none; height: 50%; display: flex; justify-content: center; }
 .ir-deep-vane svg { width: 50%; height: 100%; }
 /* PREAMP: the three knobs down the board */
-.ir-deep-pre .ir-knobs { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
-.ir-deep-pre .ir-knob svg { width: 72px; height: 72px; }
+.ir-deep-vu .ir-knobs.ir-deep-pre { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; margin: 0; }
+.ir-deep-vu .ir-deep-pre .ir-knob svg { width: 64px; height: 64px; }
 /* the curve */
 .ir-deep-graph { display: flex; align-items: baseline; gap: 10px; font: 800 0.62rem ui-monospace, monospace; letter-spacing: 0.06em; }
 .ir-deep-graph em { font-style: normal; opacity: 0.75; }

@@ -4,15 +4,17 @@
  * settings of the eq filter and compressor and pre amp with gain and overdrive … an over the rack … the module goes
  * to rack position 1, then the extended panel gets the rest of the screen").
  *
- *   PREAMP     GAIN into the module, DRIVE (a soft clip), OUTPUT after it: the stage every module has in front of
- *              it (Ward-Beck-Plugin-Core inserts `Pre`; pre_gain_db, pre_drive, out_db).
+ *   IN / OUT   the preamp every module has around it, on its VU modules (user, 2026-12-06: "the gain should be on the
+ *              VU module", "two drives, input drive and output drive", "the drive and out on the output module"):
+ *              IN = its VU, GAIN, DRIVE IN (a soft clip) before the module; OUT = its VU, DRIVE OUT, OUTPUT after it
+ *              (Ward-Beck-Plugin-Core inserts `Pre`; pre_gain_db, pre_drive, out_drive, out_db).
  *   the curve  measured, not drawn from a formula: the module's own DSP on a private copy (inserts.response /
  *              .transfer), its frequency response (FILTERS) or its in → out levels (DYNAMICS).
  *   SETTINGS   every control the module has, its exact value typed in.
  *
  * Laid out as modules (user: "this is 2 modules", "one module", "a VU module should always be added", "a vertical meter
- * for input and output … left and right most"): the module, then IN (a VU, 1), PREAMP (1), the curve (3), SETTINGS (3, 1.5× its old 2: user, 2026-12-05),
- * OUT (a VU, 1): a whole rack of ten (src/app/rack-ratio.ts). Each is a circuit board (user: "the compressor insides are
+ * for input and output … left and right most"): the module, then IN (a VU + GAIN + DRIVE, 1), the curve (4), SETTINGS (3, 1.5× its old 2: user,
+ * 2026-12-05), OUT (a VU + DRIVE + OUTPUT, 1): a whole rack of ten (src/app/rack-ratio.ts). Each is a circuit board (user: "the compressor insides are
  * like a PCB … each these will have a shade of green"): solder-mask green, a shade of its own per model (--pcb).
  * Hold the model number again, press CLOSE or Escape: back to the rack.
  */
@@ -24,12 +26,16 @@ import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** The preamp's knobs (in front of every module). */
-export const PRE_CTLS: KnobCtl[] = [
+/** The preamp's knobs: IN's (before the module) then OUT's (after it). */
+const IN_CTLS: KnobCtl[] = [
   { kind: 'knob', key: 'pre_gain_db', label: 'GAIN', min: -20, max: 40, step: 0.5, unit: 'dB', cap: 'red', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}` },
   { kind: 'knob', key: 'pre_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (v) => `${Math.round(v)}%` },
+];
+const OUT_CTLS: KnobCtl[] = [
+  { kind: 'knob', key: 'out_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (v) => `${Math.round(v)}%` },
   { kind: 'knob', key: 'out_db', label: 'OUTPUT', min: -20, max: 20, step: 0.5, unit: 'dB', cap: 'white', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}` },
 ];
+export const PRE_CTLS: KnobCtl[] = [...IN_CTLS, ...OUT_CTLS];
 
 /** Every control of a face, by its key (panel knobs and keys, or its groups). */
 function controls(f: InsertFace): Map<string, { label: string; c?: Ctl; values?: string[] }> {
@@ -98,17 +104,17 @@ export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string,
   const s = racks.settingsOf(id);
   const live = !!racks.live(id);
   const ctls = controls(f);
-  const pre = PRE_CTLS.map((c) => knob(c, typeof s[c.key] === 'number' ? (s[c.key] as number) : 0)).join('');
+  const knobs = (cs: KnobCtl[]) => cs.map((c) => knob(c, typeof s[c.key] === 'number' ? (s[c.key] as number) : 0)).join('');
   const keys = Object.keys(s).filter((k) => !PRE_CTLS.some((c) => c.key === k));
   const dyn = info?.category === 'DYNAMICS';
   const board = (units: number, cls: string, label: string, body: string, foot: string) =>
     `<section class="ir-deep ir-pcb wbs-mod ${cls}" data-ir-deep="${id}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${pcbOf(model)}" aria-label="${esc(`${model} ${label}`)}">
       <div class="wbs-mod-top"><span>${esc(model)}</span><span>${esc(label)}</span></div>${body}<div class="ir-pcb-foot">${esc(foot)}</div></section>`;
   const meter = (io: 'in' | 'out') => board(1, 'ir-deep-vu', io.toUpperCase(),
-    `<div class="ir-deep-vane" data-deep-vu="${id}" data-io="${io}">${vu()}</div>`, io === 'in' ? 'INPUT' : 'OUTPUT');
+    `<div class="ir-deep-vane" data-deep-vu="${id}" data-io="${io}">${vu()}</div>
+     <div class="ir-knobs ir-deep-pre${live ? '' : ' ir-idle'}">${knobs(io === 'in' ? IN_CTLS : OUT_CTLS)}</div>`, io === 'in' ? 'INPUT' : 'OUTPUT');
   return meter('in')
-    + board(1, 'ir-deep-pre', 'PRE', `<div class="ir-knobs${live ? '' : ' ir-idle'}">${pre}</div>`, 'PREAMP')
-    + board(3, 'ir-deep-curve', info ? `${info.name} · ${info.year}` : f.label,
+    + board(4, 'ir-deep-curve', info ? `${info.name} · ${info.year}` : f.label,
       `<div class="ir-deep-graph"><b>${dyn ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b>${live ? '' : '<em>receiving nothing: pick its RECEIVER to set it</em>'}
         <button type="button" class="wbs-key" data-deep-close title="Back to the rack (Escape, or hold the model number again)">CLOSE</button></div>
         <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${dyn ? 'transfer' : 'response'}">${grid(dyn)}<path class="ir-deep-line" d=""/></svg>`, dyn ? 'TRANSFER' : 'RESPONSE')
