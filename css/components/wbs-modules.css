@@ -27,7 +27,7 @@
 
 .wbs-mod {
   --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
-  --wbs-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%);
+  --wbs-trim: var(--wbs-ext-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%));
   flex: 1 1 var(--wbs-mod-w, 150px); max-width: var(--wbs-mod-max, 240px); min-width: 0; min-height: 0; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 9px 26px; overflow: hidden;
   color: var(--wbs-ink, #e6eaee); font: 700 0.6rem/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -98,7 +98,7 @@
     var(--wbs-trim) right top / 4px 100% no-repeat,
     var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%));
 }
-.wbs-spacer, .wbs-mod { --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E"); --wbs-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%); }
+.wbs-spacer, .wbs-mod { --wbs-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E"); --wbs-trim: var(--wbs-ext-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%)); }
 .wbs-mod-meter .wr-theme-meters-wrap { width: 100% !important; margin: 0 !important; }
 .wbs-mod > .rc-pod-out-name { align-self: stretch; margin: 0 4%; text-align: center; }
 /* the designation strip: white card, black lettering */

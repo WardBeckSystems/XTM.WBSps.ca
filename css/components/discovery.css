@@ -86,7 +86,7 @@
 .dv-rack { display: flex; gap: 0; flex: none; } /* modules side by side, no gaps (user, 2026-11-30) */
 .dv-m498 {
   --m498-screw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 18 18'%3E%3Ccircle r='8.5' fill='%23111315' stroke='%23454b52' stroke-width='0.8'/%3E%3Ccircle r='6' fill='%232c3136' stroke='%23687078' stroke-width='0.9'/%3E%3Cpath d='M-4 0H4M0-4V4' stroke='%23111315' stroke-width='1.4'/%3E%3C/svg%3E");
-  --m498-trim: linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%);
+  --m498-trim: var(--wbs-ext-trim, linear-gradient(90deg, #fff 0%, #d2d6da 45%, #9ca2a8 55%, #e4e7ea 100%));
   flex: none; width: 190px; height: var(--dv-h, 520px); min-height: 300px; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 6px; position: relative; padding: 8px 14px 30px;
   color: var(--wbs-ink, #e6eaee); border-radius: 2px;

@@ -515,7 +515,8 @@ body.theme-apk {
   --wbs-legend: #f4902c;
   --wbs-edge: #d9782a;
 }
-body.theme-apk :is(.wbs-mod, .wbs-spacer) { --wbs-trim: linear-gradient(90deg, #ffd3a3 0%, #ef9442 45%, #b8601f 55%, #f6a95c 100%); }
+/* the extrusion every module wears, the router's switchers and the M498 too (--wbs-ext-trim, wbs-modules.css / web-router.css) */
+body.theme-apk { --wbs-ext-trim: linear-gradient(90deg, #ffd3a3 0%, #ef9442 45%, #b8601f 55%, #f6a95c 100%); }
 /* The meters' ink white in APK, where it is black elsewhere (user, 2026-12-06: "the meter vu meters shall be white
    where it is black here"): the router's, POD-33's and every copy of the console VU (dial-palette.ts ink #141008) */
 .theme-apk svg [stroke="#141008"] { stroke: #fff; }

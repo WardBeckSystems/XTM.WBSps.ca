@@ -427,7 +427,7 @@ export function initLowerUnitSwitcher(): void {
       const [va, pa] = at(keys[i]!);
       for (let d = 1; d < n; d++) {
         const k = keys[(i + d) % n]!;
-        if (k.dataset.view === va) continue;
+        if (k.dataset.view === va && pageOf(k) !== pa + 1) continue; // the same view only as its next tab (both racks)
         [rackB, pageB] = at(k);
         try { localStorage.setItem(QUAD_B_KEY, rackB); } catch {}
         break;
@@ -524,7 +524,9 @@ export function initLowerUnitSwitcher(): void {
     // loudness (user, 2026-12-06: "it is 2 racks tall no XTM 4 and No POD 22")
     const apk = apkTheme();
     document.documentElement.classList.toggle('xtm-apk', apk);
-    if (apk && mode === 'loudness') { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
+    // the loudness a rack like the others when asked for (user, 2026-12-06: "loudness should display in APK mode"); an
+    // address naming no view opens the racks as they were
+    if (apk && mode === 'loudness' && !location.hash.slice(1).split('/')[0]) { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
     const tiny = !apk && tinyFits();
     document.documentElement.classList.toggle('xtm-tiny', tiny);
     const small = !apk && smallFits();
@@ -540,11 +542,11 @@ export function initLowerUnitSwitcher(): void {
     segs = starts.length;
     fillSegments(segs);
     apkGrid(starts);
-    const picked = mode !== 'loudness' && (mode !== rackA || page !== pageA);
+    const picked = (mode !== 'loudness' || apk) && (mode !== rackA || page !== pageA);
     // Settings is over every rack (user, 2026-12-06: "settings should always be over all racks"): it never becomes rack
     // A or B, so leaving it gives back the racks as they were
     const allOver = mode === 'settings';
-    if (mode !== 'loudness' && !allOver) { rackA = mode; pageA = page; }
+    if ((mode !== 'loudness' || apk) && !allOver) { rackA = mode; pageA = page; }
     // APK.audio's two racks: a view picked up top that has a partner opens it underneath, once, and then lets it go,
     // the bottom rack free to be changed (user, 2026-12-06: "just in APK dual rack mode", "if the top pick a paired
     // module the other should open then left to be freely changed"): a transmitters page over what feeds it
@@ -553,7 +555,11 @@ export function initLowerUnitSwitcher(): void {
       const pv = mode === 'mxl' ? txSource(pageA) : PARTNER[mode] ?? null;
       if (pv && pv !== rackA) { rackB = pv; pageB = 0; }
     }
-    if (rackA === rackB && pageA === pageB) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
+    // one view on both racks: two tabs of it running on, the stage over both racks (user, 2026-12-06: SPROCKETS and MAG
+    // WRITER "both load when dropped up"); any other pairing of a view with itself gives the bottom another view
+    if (apk && rackA === rackB && pageB === pageA - 1) [pageA, pageB] = [pageB, pageA];
+    const spanned = apk && !allOver && rackA === rackB && pageB === pageA + 1;
+    if (rackA === rackB && !spanned) { rackB = rackA === 'routing' ? 'monitoring' : 'routing'; pageB = 0; }
     // a view picked on the first monitor that another monitor showed: that monitor takes one nobody shows
     if (apk) for (const x of extra) for (const r of ['a', 'b'] as const) {
       const used = new Set<LowerUnitMode>([rackA, rackB, ...extra.flatMap((y) => [y.a, y.b].filter((z) => z !== x[r]).map((z) => z[0]))]);
@@ -609,7 +615,9 @@ export function initLowerUnitSwitcher(): void {
         el.style.gridArea = on >= 0 ? `${xr}${on + 1}` : '';
         el.classList.toggle('apk-x-b', xr === 'b');
         if (on >= 0) { el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
-        const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB;
+        const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB && !(spanned && m === rackA);
+        el.classList.toggle('apk-span', !!(spanned && m === rackA));
+        if (spanned && m === rackA) el.dataset.rackSpan = '2'; else delete el.dataset.rackSpan;
         el.classList.toggle('quad-a', two && a && !allOver);
         el.classList.toggle('quad-b', b);
         el.classList.toggle('quad-all', two && a && allOver);

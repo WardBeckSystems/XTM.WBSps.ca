@@ -96,12 +96,15 @@ function fit(stage: HTMLElement): void {
   // shrunk to make room: a row is then a whole module and the receiver tall
   // a stage of shorter modules (data-rack-h: the Transmitters are half height, two rows) fits more rows
   const unitH = REF_H * (+(stage.dataset.rackH || 1) || 1) + (stage.querySelector('.ir-slot') ? HAT : 0);
+  // a stage over two racks (data-rack-span="2", APK.audio's two tabs of one view): laid out for one rack's height,
+  // that many tabs shown one over the other
+  const span = Math.max(1, +(stage.dataset.rackSpan || 1) || 1), Hr = H / span;
   // ten modules across (a hair under, so ten always fit one line); as many racks down as there is
   // room for at that size, and never taller than the stage
   const across = (n: number) => {
     const zW = W / (n * REF_W) * 0.999;
-    const rows = Math.max(1, Math.floor(H / (unitH * zW) + 0.01));
-    return { n, rows, z: Math.min(zW, H / rows / unitH) };
+    const rows = Math.max(1, Math.floor(Hr / (unitH * zW) + 0.01));
+    return { n, rows, z: Math.min(zW, Hr / rows / unitH) };
   };
   // a rack only ever splits at its centre (user, 2026-12-04: "5 and 5 split … always have a center split
   // point"): on a tall, narrow window a rack of ten stands as two rows of five, never 6 + 4 or a row of ten
@@ -157,7 +160,7 @@ function fit(stage: HTMLElement): void {
   });
   const longest = Math.max(0, ...widest.values());
   if (longest && longest < lay.n && [...racksOn.values()].every((r) => r.size === 1)) {
-    const grown = Math.min(W / (longest * REF_W) * 0.999, H / unitH);
+    const grown = Math.min(W / (longest * REF_W) * 0.999, Hr / unitH);
     if (grown > z) { z = grown; rows = 1; }
   }
   // quadrants: the two racks side by side wear one module height, the smaller of the two (user, 2026-12-05: "the
@@ -166,30 +169,31 @@ function fit(stage: HTMLElement): void {
   const partner = quadPartner(stage);
   if (partner?.dataset.rackZn) z = Math.min(z, +partner.dataset.rackZn);
   const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
-  pageOf.forEach((pg, p) => { if (pg !== page) p.el.classList.add('rack-spill'); });
+  const showing = (pg: number | undefined) => pg !== undefined && pg >= page && pg < page + span;
+  pageOf.forEach((pg, p) => { if (!showing(pg)) p.el.classList.add('rack-spill'); });
   // a piece that may grow (data-rack-grow="5": MICROCOM III's screen, user, 2026-12-05: "if the space allows, make the
   // terminal larger") takes the whole modules its row leaves free, up to that many
   for (const p of pieces.flat()) {
     const el = p.el as HTMLElement, max = +(el.dataset.rackGrow || 0);
     if (!max) continue;
     const r = rowOf.get(p)!;
-    const extra = pageOf.get(p) === page ? Math.max(0, Math.min(max - p.u, lay.n - rowUsed[r])) : 0;
+    const extra = showing(pageOf.get(p)) ? Math.max(0, Math.min(max - p.u, lay.n - rowUsed[r])) : 0;
     rowUsed[r] += extra;
     p.u += extra;
     const w = extra ? `${REF_W * p.u}px` : '';
     el.style.width = w; el.style.minWidth = w;
     el.classList.toggle('rack-grown', !!extra);
   }
-  const onPage = pieces.map((ps) => ps.filter((p) => pageOf.get(p) === page));
+  const onPage = pieces.map((ps) => ps.filter((p) => showing(pageOf.get(p))));
   const shown = onPage.map((ps) => ps.map((p) => p.u));
   // a bay with nothing on this tab takes no room (SPROCKETS: the machine's bay on MAG WRITER)
   bays.forEach((b, i) => { if (pieces[i].length && !shown[i].length) b.classList.add('rack-spill'); });
   stage.style.setProperty('--rack-z', z.toFixed(4));
   stage.dataset.rackZ = z.toFixed(4);
   if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner);
-  stage.style.setProperty('--rack-rows', String(rows));
-  stage.classList.toggle('rack-cascade', rows > 1);
-  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows, stage.dataset.rackAlign === 'east');
+  stage.style.setProperty('--rack-rows', String(rows * span));
+  stage.classList.toggle('rack-cascade', rows * span > 1);
+  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rows * span, stage.dataset.rackAlign === 'east');
   // a piece that draws late (the data tab's lanes) fits the rack again when its size settles
   bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
   // the modules' foot titles on the screw's line, once this layout is drawn (src/modules/foot-title.ts)
