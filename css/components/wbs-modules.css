@@ -323,8 +323,6 @@
 .routing-unit.rack-cascade .wbs-bay { background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
 /* one row: the modules stay on it and The Rack scrolls sideways */
 .routing-unit:not(.rack-cascade) .wbs-bay, .routing-unit:not(.rack-cascade) #routerStage .wr-grid-card { flex-wrap: nowrap !important; }
-/* wide modules (user, 2026-12-03): the arpeggio's piano roll is four modules wide */
-.routing-unit .rc-arp-roll-mod { --rack-units: 4; }
 
 /* Data tab in The Rack (user, 2026-12-03): the eye is one module three wide, then the pipeline's lanes,
    each a module (one more module wide for every extra column of cards), all 3U and zoomed together. */
@@ -354,12 +352,11 @@
 #dataStage .rc-eye-hud-label { font-size: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #dataStage .rc-eye-hud-val { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #dataStage .rc-eye-hud-sub { font-size: 0.52rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Arpeggio (user, 2026-12-03): the synth (CH) left of the tracks, then the roll, the ARP module right of the roll */
+/* Arpeggio (user, 2026-12-07): CH 1 … 8 (each its voice and roll), the meters, then ARP */
 .rc-arp-panel.wbs-bay::before { order: -1; }
 .rc-arp-panel.wbs-bay > .rc-arp-ch-mod { order: 1; }
 .rc-arp-panel.wbs-bay > .rc-arp-tracks-mod { order: 2; }
-.rc-arp-panel.wbs-bay > .rc-arp-roll-mod { order: 3; }
-.rc-arp-panel.wbs-bay > .wbs-mod:not(.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-arp-roll-mod, .rack-blank) { order: 4; }
+.rc-arp-panel.wbs-bay > .wbs-mod:not(.rc-arp-ch-mod, .rc-arp-tracks-mod, .rack-blank) { order: 4; }
 .rc-arp-panel.wbs-bay::after { order: 5; }
 /* Blank panels are blank modules (src/app/rack-ratio.ts): the bay's own fillers give way to them; what is
    narrower than a module is plain panel. Every row starts at the left, the room over is on the right (user,
