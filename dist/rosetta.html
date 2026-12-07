@@ -35,12 +35,12 @@
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     // the column of the language the console shows now (the MXL logo turns it); the page's own words in it too
     let now = 'en'; try { now = localStorage.getItem('xtm.lang') || 'en'; } catch (e) {}
-    // the first five beside the English, and the language shown when it is one of the others (public/rosetta/<code>.json)
+    // the first five beside the English, and the language shown when it is one of the others (rosetta/<code>.json)
     const L = d.languages.slice();
     if (!L.some((l) => l.code === now)) {
       try { const f = await get(`rosetta/${now}.json`); L.push({ code: now, name: f.name, dir: f.dir }); d.words.forEach((w) => { w[now] = f.words[w.en] ?? ''; }); } catch (e) { now = 'en'; }
     }
-    // every language and its addresses: the console in that language (src/app/locales.ts)
+    // every language and its addresses: the console in that language (web/locales.ts)
     document.getElementById('langs').innerHTML = all.languages.map((l) => `<li${l.code === now ? ' class="now"' : ''}><b lang="${l.code}"${l.dir ? ` dir="${l.dir}"` : ''}>${esc(l.name)}</b> ${esc(l.en === l.name ? '' : l.en)}${l.countries.map((c) => `<a href="${l.code}-${c}" target="_top">${l.code}-${c}</a>`).join('')}</li>`).join('');
     const OWN = {
       en: ['Rosetta Stone', 'Every word of the console beside its French, German, Dutch and Ukrainian, and the language shown. In the MXL theme, press the MXL logo again to turn all the text to the next language. Each language in each of its countries has its own address: open one below. Names, model numbers and standards stay as they are.', 'Find a word in any language'],

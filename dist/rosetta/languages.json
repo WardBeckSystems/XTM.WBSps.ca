@@ -1,5 +1,5 @@
 {
- "about": "Written by tools/check-rosetta.mjs from src/app/locales.ts: every language of the Rosetta Stone and its countries; each language-country pair is an address of the console (/fr-CA).",
+ "about": "Written by tools/check-rosetta.mjs from web/locales.ts: every language of the Rosetta Stone and its countries; each language-country pair is an address of the console (/fr-CA).",
  "languages": [
   {
    "code": "en",
