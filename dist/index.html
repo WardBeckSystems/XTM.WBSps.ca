@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-j-8X7h5o.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DA09J7G0.css">
+  <script type="module" crossorigin src="./assets/index-fiEgESY2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-n34-N2Bw.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -145,6 +145,7 @@
       <div class="meter-unit routing-unit" id="arenaStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="stadiumStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="studioStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="gatheringStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
@@ -248,6 +249,10 @@
           <button type="button" class="footer-view-btn" id="btnViewStudio" data-view="studio" role="menuitemradio" aria-checked="false" title="STUDIO: the live room through the glass; across is left … right, how far from the glass how much of the room, how tall how loud">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">STUDIO</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewGathering" data-view="gathering" role="menuitemradio" aria-checked="false" title="GATHERING: a meeting room, three presenters at the table and the audience in rows behind; across is left … right, how far back how much toward the surrounds and the room, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">GATHERING</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>
@@ -805,7 +810,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.5.16</span>
+            <span class="build-stamp">v2.5.17</span>
           </div>
         </div>
       </div>
