@@ -9,6 +9,9 @@ export const CONSENT_KEY = 'wbs_storage_consent';
 export const CONFIG_STORAGE_KEY = 'wbs_console_config_profile';
 
 export interface WbsConsoleConfig {
+  /** the page's own settings by group, and the TAP's saved state (config-whole.ts) */
+  browser?: import('./config-whole').WholeBrowser;
+  tap?: import('./config-whole').WholeTap | null;
   version: string;
   timestamp: string;
   profileName: string;

@@ -13,8 +13,10 @@ export function configToWbsYaml(config: WbsConsoleConfig): string {
 
   const header = [
     '# ======================================================================',
-    '# WARD-BECK SYSTEMS - CONSOLE MASTER CALIBRATION PROFILE (.WBS)',
-    '# Hardware Emulation: XTM-4 Mastering Meter & POD-22 Dual LED Bar',
+    '# WARD-BECK SYSTEMS - CONSOLE PROFILE (.WBS): THE WHOLE CONSOLE',
+    '# console / ballistics / pod22 / scope: the XTM-4 meter and POD-22',
+    '# browser: racks, routes (ins and outs), selectors, scribble, masking tape (and its pencil), look',
+    '# tap: the Audio Tap\'s saved state, every app (router, faders, intercom, carts, stage, racks …)',
     `# Exported: ${config.timestamp}`,
     '# Compatible with: https://xtm.wbsps.ca/',
     '# ======================================================================\n\n'

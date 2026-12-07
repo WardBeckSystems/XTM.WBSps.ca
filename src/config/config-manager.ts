@@ -26,6 +26,7 @@ import {
   applyScopeSection
 } from './config-apply';
 import { syncDrawerDomFromConfig } from './config-dom-sync';
+import { browserSettings, tapSettings, restoreBrowser, restoreTap } from './config-whole';
 
 export type { StorageConsentState, WbsConsoleConfig } from './config-types';
 export { CONSENT_KEY, CONFIG_STORAGE_KEY } from './config-types';
@@ -90,14 +91,27 @@ export class ConfigManager {
     return configToWbsYaml(this.buildConfig(model, audio, podView, dbfsView));
   }
 
-  public downloadWbsFile(
+  /** The whole console: the meter's sections, every page setting and the TAP's saved state. */
+  public async downloadWbsFile(
     model: XtmModel,
     audio: XtmAudioEngine,
     podView: Pod22View,
     dbfsView: DbfsView,
     customFilename?: string
-  ): void {
-    downloadYamlText(this.exportToYaml(model, audio, podView, dbfsView), customFilename);
+  ): Promise<void> {
+    this.saveConfig(model, audio, podView, dbfsView);
+    const cfg = this.buildConfig(model, audio, podView, dbfsView);
+    cfg.browser = browserSettings();
+    cfg.tap = await tapSettings();
+    downloadYamlText(configToWbsYaml(cfg), customFilename);
+  }
+
+  /** The rest of a whole-console file: the page's settings, then the TAP's (it restarts to load them). Returns
+   *  what went wrong, or '' — and whether there was anything beyond the meter's sections (the page then reloads). */
+  public async applyWhole(cfg: WbsConsoleConfig): Promise<{ error: string; reload: boolean }> {
+    const n = restoreBrowser(cfg.browser, (k, v) => this.storageSet(k, v));
+    const error = cfg.tap ? await restoreTap(cfg.tap) : '';
+    return { error, reload: n > 0 || !!cfg.tap };
   }
 
   /* ---------------- YAML Import (.WBS) ---------------- */

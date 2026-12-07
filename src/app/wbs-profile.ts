@@ -20,8 +20,8 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
   // Export .WBS Profile (YAML)
   const btnExportWbs = document.getElementById('btnExportWbs');
   if (btnExportWbs && dbfsView) {
-    btnExportWbs.addEventListener('click', () => {
-      configManager.downloadWbsFile(model, audio, podView, dbfsView);
+    btnExportWbs.addEventListener('click', async () => {
+      await configManager.downloadWbsFile(model, audio, podView, dbfsView);
       model.flash('SAVED.WBS', 1400);
     });
   }
@@ -42,6 +42,10 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
         const cfg = configManager.parseWbsYaml(text);
         configManager.applyConfig(cfg, model, audio, podView, dbfsView);
         await sync.syncAudioWithHardwareMode(model);
+        // the whole console: racks, routes, selectors, tape … then the page again, once the TAP is back up
+        const { error, reload } = await configManager.applyWhole(cfg);
+        if (error) alert('.WBS import: ' + error);
+        if (reload) setTimeout(() => location.reload(), cfg.tap ? 4000 : 300);
       } catch (err: any) {
         console.error('WBS configuration import failed:', err);
         alert('Error importing .WBS configuration: ' + (err?.message || 'Invalid format'));
