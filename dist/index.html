@@ -61,8 +61,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/index-CdiU6xhi.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-uMRH5Hsq.css">
+  <script type="module" crossorigin src="./assets/index-Dgiep5xw.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C1D0lhGN.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -122,6 +122,7 @@
       <div class="meter-unit routing-unit" id="reftonesStage" style="display: none;"></div>
       <!-- Arpeggio: the ABS-1 Bit Spitter arpeggio, an 8-channel song (moved here from the spitters by GeneratorsView) -->
       <div class="meter-unit routing-unit" id="arpeggioStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="cartsStage" style="display: none;"></div>
       <!-- Transmitters: one EBU DMF / MXL ring buffer per flow (moved here from the data tab by DataStreamView) -->
       <div class="meter-unit routing-unit" id="mxlStage" style="display: none;">
         <div class="routing-console-rack"><div id="mxlRingsStage"></div></div>
@@ -284,6 +285,10 @@
           <button type="button" class="footer-view-btn" id="btnViewArpeggio" data-view="arpeggio" role="menuitemradio" aria-checked="false" title="Arpeggio (ABS-1 Bit Spitter arpeggio: an 8-channel song on its own flow and transmitter)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">arpeggio</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCarts" data-view="carts" role="menuitemradio" aria-checked="false" title="CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">carts</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewMxl" data-view="mxl" role="menuitemradio" aria-checked="false" title="Transmitters (one MXL flow per transmitter, AES67 out)">
             <span class="footer-view-led"></span>
@@ -785,7 +790,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v2.5.8</span>
+            <span class="build-stamp">v2.5.9</span>
           </div>
         </div>
       </div>
