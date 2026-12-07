@@ -6,7 +6,7 @@ DirectoryIndex index.html
   RewriteEngine On
   RewriteRule ^tcr/?$ index.html [L]
   # /M494.3 …: one intercom panel alone, its own address (src/app/lower-unit-switcher.ts PANEL)
-  RewriteRule ^M494\.[1-8]/?$ index.html [L,NC]
+  RewriteRule ^(M494|M7880)\.[1-8]/?$ index.html [L,NC]
 </IfModule>
 
 <IfModule mod_mime.c>
