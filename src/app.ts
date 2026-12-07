@@ -51,6 +51,7 @@ import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
 import { initDotSelects } from './views/xtm/lib/dot-select';
+import { initNoSound } from './app/no-sound';
 import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
@@ -342,6 +343,7 @@ export async function initApp(): Promise<void> {
   initRackRatio();
   initRackPan();
   initDotSelects();
+  initNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initMetersPreview();
 

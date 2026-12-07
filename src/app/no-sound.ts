@@ -1,0 +1,81 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/**
+ * NO SOUND (user, 2026-12-06: "i had no audio and doing this cleaned it up … maybe this should be a no sound???").
+ *
+ * The TAP's /api/sound says whether it can reach the sound server (PipeWire's PulseAudio takes 64 clients; other
+ * TAPs left running fill them and the TAP is turned away). When it can't, or the server is nearly full, this asks
+ * for the fix as the Timing tab does (pg-fix): why, the exact commands (now: stop the other TAPs, grant the PTP
+ * capabilities again if they were lost, restart the TAP; for good: 256 clients), Copy, and it closes by itself
+ * once the sound is back. Asked every five seconds while the page shows; a TAP without /api/sound is left alone.
+ */
+
+const DAEMON = 'http://localhost:8467';
+const EVERY_MS = 5000;
+
+interface Fix { title: string; why: string; options?: { label: string; note?: string; command: string }[] }
+
+const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const keyOf = (f: Fix) => `${f.title}|${(f.options ?? []).map((o) => o.command).join('|')}`;
+
+let el: HTMLElement | null = null;
+const dismissed = new Set<string>();
+
+function close(): void {
+  el?.remove();
+  el = null;
+}
+
+function show(fix: Fix): void {
+  const key = keyOf(fix);
+  if (el?.dataset.key === key || dismissed.has(key)) return;
+  close();
+  el = document.createElement('div');
+  el.className = 'pg-fix-backdrop';
+  el.dataset.key = key;
+  el.innerHTML = `
+    <div class="pg-fix" role="alertdialog" aria-modal="true" aria-labelledby="nsFixTitle">
+      <div class="pg-fix-kicker">Ward-Beck Audio Tap · sound</div>
+      <h3 id="nsFixTitle">${esc(fix.title)}</h3>
+      <p class="pg-fix-why">${esc(fix.why)}</p>
+      ${(fix.options ?? []).map((o, i) => `
+        <div class="pg-fix-opt">
+          <div class="pg-fix-opt-head"><b>${esc(o.label)}</b>${o.note ? `<span>${esc(o.note)}</span>` : ''}</div>
+          <div class="pg-fix-cmd"><code>${esc(o.command)}</code><button type="button" data-fix-copy="${i}">Copy</button></div>
+        </div>`).join('')}
+      <p class="pg-fix-how">Paste it into a terminal and press Enter${fix.options?.some((o) => o.command.includes('sudo')) ? ' (it asks for your password)' : ''}.
+        This closes by itself once the sound is back.</p>
+      <div class="pg-fix-actions"><button type="button" data-fix-dismiss>Not now</button></div>
+    </div>`;
+  el.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const copy = t.closest<HTMLElement>('[data-fix-copy]');
+    if (copy) {
+      void navigator.clipboard?.writeText(fix.options?.[+copy.dataset.fixCopy!]?.command ?? '').then(() => {
+        copy.textContent = 'Copied';
+        setTimeout(() => (copy.textContent = 'Copy'), 1500);
+      });
+      return;
+    }
+    if (t.closest('[data-fix-dismiss]') || t === el) { dismissed.add(key); close(); }
+  });
+  document.body.appendChild(el);
+}
+
+async function check(): Promise<void> {
+  if (document.hidden) return;
+  try {
+    const r = await fetch(`${DAEMON}/api/sound`, { cache: 'no-store' });
+    if (!r.ok) return; // an older TAP: nothing to say
+    const s = await r.json();
+    if (s?.fix) show(s.fix as Fix); else close();
+  } catch {
+    // no TAP: the views say so themselves
+  }
+}
+
+/** Start asking (once, at start-up). */
+export function initNoSound(): void {
+  void check();
+  window.setInterval(() => void check(), EVERY_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void check(); });
+}
