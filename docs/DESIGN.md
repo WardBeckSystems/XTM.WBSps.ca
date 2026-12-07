@@ -287,3 +287,15 @@ screenshot run, and stop the daemon with SIGINT. Pass the screen size to the emu
 monitor seam).
 
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
+
+## 9. Languages: the Rosetta Stone
+
+`public/rosetta.json` is the word list: every word of the console beside its French, German, Dutch and Ukrainian
+(user, 2026-12-06). In the MXL theme the MXL logo pushed again turns all the text to the next language
+(English → Français → Deutsch → Nederlands → Українська); coming into MXL from another theme starts in English, and
+the other themes are always English. `src/app/rosetta.ts` does it word by word, the longest phrase first, keeping the
+original's case: page text, titles and aria labels (kept up by a MutationObserver), canvas text, and the dot-matrix
+screens (`renderDotMatrix` keeps each screen's English and draws it again in place; Ukrainian capitals are in the 5x7
+font, accents fold to their letter). Names joined by `.` `-` `_` `/` `@` (APK.audio, wbs-coms-line1), model numbers and
+standards are never translated. A new word goes in the JSON, all five languages; the GUIDES side bar's Rosetta page
+lists them.

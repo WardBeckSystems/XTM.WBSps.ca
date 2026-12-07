@@ -1,6 +1,7 @@
 /*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
 /** 5x7 dot-matrix SVG renderer (VFD display). */
-import { FONT_5X7 } from './font-5x7';
+import { FONT_5X7, dotChar } from './font-5x7';
+import { rosettaDots, onLanguage } from '../../../app/rosetta';
 
 /**
  * The dots of one colour are one <path> (each dot a zero-length round-capped stroke), not a <circle> each: a screen of
@@ -8,10 +9,17 @@ import { FONT_5X7 } from './font-5x7';
  * keeps fill="<colour>" so the themes' [fill="…"] selectors still match it (they set stroke and stroke-width).
  */
 export function renderDotMatrix(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
+  // in a group that keeps its English and its place, so a language change draws it again where it is (below)
+  const at = JSON.stringify([text, x, y, pitch, onColor, offColor]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return `<g class="dm-text" data-dm="${at}">${dotsOf(text, x, y, pitch, onColor, offColor)}</g>`;
+}
+
+function dotsOf(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
   const d: Record<string, string> = {};
+  text = rosettaDots(text); // the language shown (MXL logo), kept to its cells
   for (let ci = 0; ci < text.length; ci++) {
     const char = text[ci] ?? ' ';
-    const g = FONT_5X7[char] ?? FONT_5X7[' ']!;
+    const g = FONT_5X7[dotChar(char)] ?? FONT_5X7[' ']!;
     const cx = x + ci * pitch * 6.2;
     for (let row = 0; row < 7; row++) {
       const rowBits = g[row] ?? 0;
@@ -30,3 +38,13 @@ export function dotPaths(d: Record<string, string>, r: number): string {
   for (const c in d) if (c !== 'transparent' && c !== 'none') s += `<path class="dm-dots" fill="${c}" stroke="${c}" stroke-width="${(2 * r).toFixed(2)}" stroke-linecap="round" d="${d[c]}"/>`;
   return s;
 }
+
+/** The language changed (src/app/rosetta.ts): every screen on the page drawn again in it, in place. */
+onLanguage(() => {
+  document.querySelectorAll<SVGGElement>('g.dm-text[data-dm]').forEach((g) => {
+    try {
+      const [t, x, y, p, on, off] = JSON.parse(g.dataset.dm!) as [string, number, number, number, string, string];
+      g.innerHTML = dotsOf(t, x, y, p, on, off);
+    } catch { /* not one of ours */ }
+  });
+});

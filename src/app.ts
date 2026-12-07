@@ -26,6 +26,7 @@ import { queryDrawerControls } from './app/dom-refs';
 import { initSettingsDrawer } from './app/settings-drawer';
 import { initMidiLayer } from './app/midi-layer';
 import { initTestimonials } from './app/testimonials';
+import { initRosetta } from './app/rosetta';
 import { initVfdMetric } from './app/vfd-metric';
 import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
@@ -289,6 +290,7 @@ export async function initApp(): Promise<void> {
   initSettingsDrawer();
   initMidiLayer();
   initTestimonials();
+  initRosetta(); // the MXL logo turns the language (public/rosetta.json)
 
   initVfdMetric(ctx);
   initPodExtendedRange(ctx);
