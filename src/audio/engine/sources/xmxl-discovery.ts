@@ -614,8 +614,13 @@ export function connectXmxlStream(instance: XmxlInstance, onUpdate: (data: any) 
       } catch (_) {}
     };
 
-    sse.onerror = (e) => {
-      console.warn('XMXL SSE stream connection issue:', e);
+    // the browser retries a lost stream every ~3 s on its own: say so once per outage, not every retry
+    let down = false;
+    sse.onopen = () => { if (down) console.info('XMXL SSE stream back'); down = false; };
+    sse.onerror = () => {
+      if (down) return;
+      down = true;
+      console.warn(`XMXL SSE stream lost (${instance.baseUrl}): the Audio Tap is not answering; retrying quietly`);
     };
 
     return () => {
