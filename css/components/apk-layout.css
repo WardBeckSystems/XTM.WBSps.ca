@@ -27,7 +27,13 @@ html.xtm-apk .meter-stack {
   grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas: "a sa" "b sb";
 }
-html.xtm-apk .meter-stack > .quad-a { grid-area: a; min-height: 0; }
+html.xtm-apk .meter-stack > .quad-a { grid-area: a; min-height: 0; border-top: var(--apk-band-h) solid transparent; }
+html.xtm-apk :is(.apk-side-a, .meter-stack > .apk-x-a) { border-top: var(--apk-band-h) solid transparent; }
+/* the same metal along the top of the first rack (user, 2026-12-08: "what about the top here?") */
+html.xtm-apk .meter-stack::before {
+  content: ''; grid-row: 1; grid-column: 1 / -1; align-self: start; height: var(--apk-band-h); z-index: 5; pointer-events: none;
+  border-top: var(--apk-band-h) solid; border-image: var(--apk-band);
+}
 html.xtm-apk .meter-stack > .quad-b { grid-area: b; min-height: 0; border-top: var(--apk-band-h) solid transparent; }
 /* the band itself: one strip at the top of the second row, over whatever the racks show (user, 2026-12-08: "it should
    always be there", "switching shall never make the metal jump"); the racks under it only keep its room */

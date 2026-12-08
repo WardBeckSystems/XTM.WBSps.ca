@@ -13,6 +13,13 @@
  */
 
 import { shownEvery } from '../modules/visible-loop';
+import { dotName } from './xtm/lib/dot-name';
+
+/* The NTP / PTP modules' readings on red dot matrix, their names in the panel's silkscreen (user, 2026-12-08: "all the
+   values should be red Dot matrix and the label should be silkscreen coloured on the panel"); a longer one scrolls. */
+const VAL_COLS = 11;
+// the dot font has no em dash: nothing known shows as a short dash
+const dm = (v: unknown, cols = VAL_COLS) => dotName(String(v ?? '-').replace(/[—–]/g, '-').replace(/µ/g, 'u'), cols, 'tm-dm');
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
@@ -220,7 +227,7 @@ export class TimingView {
     const o = c.ptp_offset ?? {};
     return `
           <div class="tm-rx-off" title="PTP − NTP: this clock's time minus this machine's NTP clock, plus a few µs of network delay${o.utc_offset_applied ? '' : '\nTAI→UTC offset not announced: the figure includes it'}">
-            <div class="tm-rx-off-val">${fmtNs(h[h.length - 1].v)}${o.spread_ns != null ? `<span>± ${fmtNs(o.spread_ns).slice(1)}</span>` : ''}</div>
+            <div class="tm-rx-off-val">${dm(fmtNs(h[h.length - 1].v))}${o.spread_ns != null ? dm(`± ${fmtNs(o.spread_ns).slice(1)}`) : ''}</div>
             <canvas class="tm-off-plot" data-off-plot="${i}" height="54"></canvas>
             <canvas class="tm-off-hist" data-off-hist="${i}" height="64" title="How often each offset came up (the last 10 minutes): 0 in the middle, − left, + right${o.ptp_timescale === false ? '\nThis clock is not on the PTP timescale: offsets about its own mean' : ''}"></canvas>
           </div>`;
@@ -337,7 +344,7 @@ export class TimingView {
     const n = this.ntp;
     this.drawNtpRx(n);
     if (!this.opts.ntp || !n) { host.innerHTML = ''; return; }
-    const row = (k: string, v: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${esc(title)}"` : ''}><span>${esc(k)}</span><b>${esc(v ?? '—')}</b></div>`;
+    const row = (k: string, v: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${esc(title)}"` : ''}><span>${esc(k)}</span>${dm(v)}</div>`;
     const using = TimingView.ntpInUse(n);
     const servers = TimingView.ntpServers(n);
     host.innerHTML = `
@@ -348,9 +355,9 @@ export class TimingView {
             <span class="tm-rx-lamp tm-rx-heard${n.synchronized ? ' on' : ''}"><i></i>SYNC</span>
             <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Time from the NRC (National Research Council Canada)"><i></i>NRC</span>
           </div>
-          <div class="tm-rx-id tm-mono">${esc(n.daemon ?? '—')}</div>
+          <div class="tm-rx-id">${dm(n.daemon ?? '—', 16)}</div>
           <div class="tm-co">${servers.map((x) => `
-            <div class="tm-co-row${x.name === using ? ' on' : ''}" title="${esc(`${x.role}: ${x.name}${x.name === using ? ' (in use)' : ''}`)}"><i></i><span>${esc(x.role)}</span><b>${esc(x.name)}</b></div>`).join('')}
+            <div class="tm-co-row${x.name === using ? ' on' : ''}" title="${esc(`${x.role}: ${x.name}${x.name === using ? ' (in use)' : ''}`)}"><i></i><span>${esc(x.role)}</span>${dm(x.name)}</div>`).join('')}
           </div>
           ${row('poll min', n.poll_min)}${row('poll max', n.poll_max)}${row('root dist. max', n.root_distance_max)}
           ${row('zone', n.timezone)}
@@ -370,7 +377,7 @@ export class TimingView {
     const st = n.status ?? {};
     const last = (n.receipts ?? [])[0] ?? {};
     const using = TimingView.ntpInUse(n);
-    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${k}</span><b>${esc(v ?? '—')}</b></div>`;
+    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
     let servers = TimingView.ntpServers(n);
     // a clock on a server not in its lists (or a TAP without server_name): that server, as it reports it
     if (!servers.some((x) => x.name === using) && (using || st.server)) servers = [{ name: using || st.server, role: 'IN USE' }, ...servers];
@@ -384,7 +391,7 @@ export class TimingView {
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp tm-rx-heard${on && n.synchronized ? ' on' : ''}"><i></i>IN USE</span>
           </div>
-          <div class="tm-rx-id tm-mono">${esc(x.name)}</div>
+          <div class="tm-rx-id">${dm(x.name, 16)}</div>
           ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server) : ''}${row('stratum', st.stratum ?? last.stratum)}${row('offset', st.offset ?? last.offset)}${row('delay', st.delay ?? last.delay)}
           ${row('jitter', st.jitter ?? last.jitter)}${row('poll', st.poll_interval ?? last.poll)}${row('root dist.', st.root_distance)}
           ${row('frequency', st.frequency)}${row('leap', st.leap)}
@@ -431,7 +438,7 @@ export class TimingView {
   private drawRx(clocks: any[]): void {
     const host = this.el.querySelector('#tmRx') as HTMLElement | null;
     if (!host) return;
-    const row = (k: string, v: unknown, mono = false) => `<div class="tm-rx-row"><span>${k}</span><b${mono ? ' class="tm-mono"' : ''}>${esc(v ?? '—')}</b></div>`;
+    const row = (k: string, v: unknown, _mono = false) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
     host.innerHTML = clocks.map((c, i) => {
       const id = String(c.clock_identity ?? '');
       const heard = !c.gone && c.online !== false;
@@ -443,7 +450,7 @@ export class TimingView {
             <span class="tm-rx-lamp${c.is_grandmaster && heard ? ' on' : ''}"><i></i>GM</span>
             <span class="tm-rx-lamp tm-rx-heard${heard ? ' on' : ''}"><i></i>HEARD</span>
           </div>
-          <div class="tm-rx-id tm-mono">${esc(id.slice(0, 11))}<br>${esc(id.slice(12))}</div>
+          <div class="tm-rx-id">${dm(id.slice(0, 11), 11)}${dm(id.slice(12), 11)}</div>
           ${row('vendor', c.vendor || '—')}${row('PTP', ptpName(c))}${row('network', c.network)}${row('port', portOf(c) || '—', true)}
           ${row('P1 / P2', `${c.priority1 ?? '—'} / ${c.priority2 ?? '—'}`)}${row('class', c.clock_class ?? '—')}${row('accuracy', c.clock_accuracy || '—')}
           ${row('source', c.time_source || '—')}${row('health', c.sync_health || '—')}
