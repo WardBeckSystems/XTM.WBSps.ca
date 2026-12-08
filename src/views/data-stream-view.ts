@@ -24,7 +24,7 @@ export function txGroup(id: string, label = ''): string {
   if (/^wbs-(flow-master|network|moip|router)-/.test(id)) return 'ROUTER';
   if (id.startsWith('wbs-flow-ref-')) return 'TONES';
   if (id.startsWith('wbs-ltc-')) return 'LTC';
-  if (id.startsWith('wbs-pod-')) return 'TURRET';
+  if (id.startsWith('wbs-pod-')) return 'AUTOFADER';
   if (id.startsWith('wbs-premix-')) return 'PRE-MIX';
   if (id.startsWith('wbs-carts-')) return 'CARTS';
   if (id.startsWith('wbs-stage-mix')) return 'STAGE';
