@@ -17,6 +17,7 @@
  * their modules; this draws and drives them.
  */
 
+import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../views/xtm/skins/mccurdy/vu-badge';
 import { inserts, modelOf } from '../audio/engine/inserts';
@@ -93,7 +94,8 @@ export interface PanelWire { kind: 'wire'; from: At; to: At }
 /** engraving: `size` the letter height in mm, `down` set letter over letter */
 export interface PanelText { kind: 'text'; at: At; s: string; size?: number; down?: boolean }
 /** an edgewise VU (−20 … +3) on meter `meter`, `at` its centre, `w` × `h` mm */
-export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string }
+/** `square`: the small square VU (square-vu.ts), `w` wide and as tall, not the vertical one */
+export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string; square?: boolean }
 /** The vertical VU is one size everywhere (user, 2026-12-06: "that vertical vu meter may never be any other size than
  *  what it is on the modules M466M and M467 … never different scale"): 22 × 80 mm on their 55.49 mm wide panel, so on
  *  a panel `moduleW` mm a module wide, the same share of the module. Every PanelVu takes its w and h from here. */
@@ -344,6 +346,7 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
       case 'html':
         return `<div class="ir-p ir-html" style="${pos(i.at)};width:${mm(i.w)}">${html?.[i.key] ?? ''}</div>`;
       case 'vu':
+        if (i.square) return `<div class="ir-p ir-vusq" data-ir-vu="${esc(i.meter)}" style="${pos(i.at)};width:calc(100cqw * ${(i.w / p.w).toFixed(5)});height:calc(100cqw * ${(i.w / p.w).toFixed(5)})">${squareVuSvg()}</div>`;
         // sized from the panel's width only (never its height): the same VU on every module (vuSize)
         return `<div class="ir-p ir-vu" data-ir-vu="${esc(i.meter)}" style="${pos(i.at)};width:calc(100cqw * ${(i.w / p.w).toFixed(5)});height:calc(100cqw * ${(i.h / p.w).toFixed(5)})">${vuSvg(i)}</div>`;
       default:
@@ -451,6 +454,7 @@ function meterFaceHtml(f: InsertFace): string {
 /** The knobs' and the VU's gradients, once in the document (other racks' faces draw with them too). */
 export function installKnobDefs(): void {
   if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFS);
+  if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
 }
 
 /** Draws a rack of `faces` into `el` and drives it. */
@@ -740,7 +744,8 @@ export class InsertRack {
       });
       vus.forEach((v) => {
         const db = typeof meters?.[v.dataset.irVu!] === 'number' ? (meters[v.dataset.irVu!] as number) : -30;
-        if (moveVane(v.querySelector('.ir-vu-needle')!, db)) moving = true;
+        const dial = v.querySelector('.ir-vusq-needle');
+        if (dial ? moveDial(dial, db) : moveVane(v.querySelector('.ir-vu-needle')!, db)) moving = true;
       });
     });
     return moving;
