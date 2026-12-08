@@ -1,11 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 import { sampleRate, peakSensTrim } from "./state";
 import { setRefLevel } from "./setRefLevel";
-import { setVuBallistics } from "../vu/setVuBallistics";
-import { VU_DEFAULT_F0, VU_DEFAULT_ZETA } from "../vu/constants";
-import { updatePpmDecay } from "../ppm/updatePpmDecay";
-import { setPhaseSmoothing } from "../phase/setPhaseSmoothing";
-import { initBs1770Filters } from "../loudness/kweighting/initBs1770Filters";
+import { setVuBallistics } from "../../VU.WBSps.ca/assembly/setVuBallistics";
+import { VU_DEFAULT_F0, VU_DEFAULT_ZETA } from "../../VU.WBSps.ca/assembly/constants";
+import { updatePpmDecay } from "../../PPM.WBSps.ca/assembly/updatePpmDecay";
+import { setPhaseSmoothing } from "../../Phase.WBSps.ca/assembly/setPhaseSmoothing";
+import { initBs1770Filters } from "../../Loudness.WBSps.ca/assembly/kweighting/initBs1770Filters";
 
 /**
  * Initialize DSP filters and ballistics for a specific sample rate and reference alignment

@@ -178,7 +178,7 @@ XTM.WBSps.ca/
 ├── css/
 │   ├── components/       # theme-free parts (wbs-modules.css, insert-rack.css, dot-name.css, quad.css …)
 │   └── themes/           # one file per theme
-├── assembly/             # AssemblyScript level meters (WebAssembly)
+├── assembly/             # AssemblyScript meter engine core (WebAssembly); each meter in its own repo: VU.WBSps.ca, PPM.WBSps.ca, Loudness.WBSps.ca, Phase.WBSps.ca
 ├── docs/                 # DESIGN, MODULE-CONTRACT, METERS, CTRL-CLICK
 ├── Generators.WBSps.ca/ WebRouter/ Monitor.WBSps.ca/ Filters.WBSps.ca/ Compressor.WBSps.ca/
 │   COMS.WBSps.ca/ P160.WBSps.ca/ Distribution.WBSps.ca/ Scanalyzers.WBSps.ca/ Sprockets.WBSps.ca/

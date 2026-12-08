@@ -70,3 +70,15 @@
 [submodule "Stage.WBSps.ca"]
 	path = Stage.WBSps.ca
 	url = https://github.com/WardBeckSystems/Stage.WBSps.ca.git
+[submodule "VU.WBSps.ca"]
+	path = VU.WBSps.ca
+	url = https://github.com/WardBeckSystems/VU.WBSps.ca.git
+[submodule "PPM.WBSps.ca"]
+	path = PPM.WBSps.ca
+	url = https://github.com/WardBeckSystems/PPM.WBSps.ca.git
+[submodule "Loudness.WBSps.ca"]
+	path = Loudness.WBSps.ca
+	url = https://github.com/WardBeckSystems/Loudness.WBSps.ca.git
+[submodule "Phase.WBSps.ca"]
+	path = Phase.WBSps.ca
+	url = https://github.com/WardBeckSystems/Phase.WBSps.ca.git

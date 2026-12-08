@@ -3,22 +3,22 @@ import { MAX_BUFFER_SIZE } from "./constants";
 import { inputBufferL, inputBufferR, outputTelemetry } from "./buffers";
 import { sampleRate, calGain } from "./state";
 import { peakToDbfs } from "./peakToDbfs";
-import { vu_p_L, vu_p_R } from "../vu/state";
-import { processVuSample } from "../vu/processVuSample";
-import { kShelfL } from "../loudness/kweighting/kShelfL";
-import { kShelfR } from "../loudness/kweighting/kShelfR";
-import { kHighPassL } from "../loudness/kweighting/kHighPassL";
-import { kHighPassR } from "../loudness/kweighting/kHighPassR";
-import { integrateLoudness } from "../loudness/integrateLoudness";
-import { powerToLufs } from "../loudness/powerToLufs";
-import { msM_L, msM_R, msS_L, msS_R } from "../loudness/state";
-import { ppm_env_L, ppm_env_R } from "../ppm/state";
-import { processPpmSample } from "../ppm/processPpmSample";
-import { ppmEnvToDb } from "../ppm/ppmEnvToDb";
-import { ppmDbToFrac } from "../ppm/ppmDbToFrac";
-import { phase_corr } from "../phase/state";
-import { processPhaseSample } from "../phase/processPhaseSample";
-import { updatePhaseCorrelation } from "../phase/updatePhaseCorrelation";
+import { vu_p_L, vu_p_R } from "../../VU.WBSps.ca/assembly/state";
+import { processVuSample } from "../../VU.WBSps.ca/assembly/processVuSample";
+import { kShelfL } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfL";
+import { kShelfR } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfR";
+import { kHighPassL } from "../../Loudness.WBSps.ca/assembly/kweighting/kHighPassL";
+import { kHighPassR } from "../../Loudness.WBSps.ca/assembly/kweighting/kHighPassR";
+import { integrateLoudness } from "../../Loudness.WBSps.ca/assembly/integrateLoudness";
+import { powerToLufs } from "../../Loudness.WBSps.ca/assembly/powerToLufs";
+import { msM_L, msM_R, msS_L, msS_R } from "../../Loudness.WBSps.ca/assembly/state";
+import { ppm_env_L, ppm_env_R } from "../../PPM.WBSps.ca/assembly/state";
+import { processPpmSample } from "../../PPM.WBSps.ca/assembly/processPpmSample";
+import { ppmEnvToDb } from "../../PPM.WBSps.ca/assembly/ppmEnvToDb";
+import { ppmDbToFrac } from "../../PPM.WBSps.ca/assembly/ppmDbToFrac";
+import { phase_corr } from "../../Phase.WBSps.ca/assembly/state";
+import { processPhaseSample } from "../../Phase.WBSps.ca/assembly/processPhaseSample";
+import { updatePhaseCorrelation } from "../../Phase.WBSps.ca/assembly/updatePhaseCorrelation";
 
 /**
  * High-speed DSP processing block executed over linear WASM memory.
