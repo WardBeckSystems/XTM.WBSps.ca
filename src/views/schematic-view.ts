@@ -301,20 +301,43 @@ export class SchematicView {
     return s;
   }
 
-  /** The Ward-Beck title block: the WBS logo and name, the title, the drawing number and the issue, as on the 1985 sheets. */
+  /** The Ward-Beck title block, boxed into the sheet's bottom-right corner as on the 1985 sheets: the WBS logo and name,
+   *  ENGINEERED BY Tony Kuzub (signed) beside the title, then the drawing number, the date and the issue. */
   private titleBlock(): string {
-    const w = 540, h = 150, x = this.W - w - 50, y = this.H - h - 40;
-    const f = (k: string, d: string) => esc(this.title[k] ?? d);
+    const w = 600, h = 196, x = this.W - 24 - w, y = this.H - 24 - h;
+    const r1 = y + 50, r2 = y + 146, cx = x + 170, tx = (cx + x + w) / 2;
+    // the first sheet's fields are the user's to write; the others carry their rack's name and their number
+    const n = this.ix + 1, first = this.ix === 0, no = `14-900-02-${String(n).padStart(3, '0')}`;
+    const f = (k: string, d: string) => esc(first ? (this.title[k] ?? d) : d);
+    const L = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sc-ink sc-border"/>`;
     return `<g class="sc-tb">`
-      + `<rect x="${x}" y="${y + 6}" width="62" height="28" rx="7" class="sc-ink sc-logo"/>` + T(x + 31, y + 27, 'WBS', 'sc-logo-t', 'middle')
-      + T(x + 74, y + 28, 'WARD-BECK SYSTEMS', 'sc-tb-name')
-      + T(x + w / 2, y + 62, f('model', 'XTM'), 'sc-tb-t sc-edit" data-tb="model', 'middle')
-      + T(x + w / 2, y + 86, f('title', 'SIGNAL FLOW'), 'sc-tb-t sc-edit" data-tb="title', 'middle')
-      + T(x + w / 2, y + 110, f('kind', 'SCHEMATIC'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
-      + T(x, y + 142, `B ${f('dwg', '14-900-02-001')}`, 'sc-tb-no sc-edit" data-tb="dwg', 'start')
-      + T(x + w, y + 142, `ISS.${f('iss', '1')}`, 'sc-tb-no sc-edit" data-tb="iss', 'end')
-      + T(x + w / 2, y + 142, `DATE ${yearMark()}`, 'sc-ref', 'middle')
+      + `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sc-ink sc-border"/>`
+      + L(x, r1, x + w, r1) + L(x, r2, x + w, r2) + L(cx, r1, cx, r2) + L(x + 250, r2, x + 250, y + h) + L(x + w - 110, r2, x + w - 110, y + h)
+      + `<rect x="${x + 16}" y="${y + 11}" width="62" height="28" rx="7" class="sc-ink sc-logo"/>` + T(x + 47, y + 32, 'WBS', 'sc-logo-t', 'middle')
+      + T(x + 90, y + 33, 'WARD-BECK SYSTEMS', 'sc-tb-name')
+      + T(x + w - 16, y + 33, `SHEET ${n} / ${SHEETS.length}`, 'sc-tb-sheet', 'end')
+      + T(x + 85, r1 + 34, 'ENGINEERED BY', 'sc-ref', 'middle')
+      + T(x + 85, r1 + 72, 'Tony Kuzub', 'sc-sig', 'middle')
+      + T(tx, r1 + 28, f('model', 'XTM'), 'sc-tb-t sc-edit" data-tb="model', 'middle')
+      + T(tx, r1 + 54, f('title', first ? 'SIGNAL FLOW' : SHEETS[this.ix].name), 'sc-tb-t sc-edit" data-tb="title', 'middle')
+      + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : this.ix === 1 ? 'MIXER ROUTING' : 'MIXER · EXTERNAL CONTROL'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
+      + T(x + 16, r2 + 33, `B ${f('dwg', no)}`, 'sc-tb-no sc-edit" data-tb="dwg', 'start')
+      + T((x + 250 + x + w - 110) / 2, r2 + 30, `DATE ${yearMark()}`, 'sc-ref', 'middle')
+      + T(x + w - 55, r2 + 33, `ISS.${f('iss', '1')}`, 'sc-tb-no sc-edit" data-tb="iss', 'middle')
       + `</g>`;
+  }
+
+  /** the sheet strip along the foot: every sheet, the one on the paper inked in; click to turn */
+  private sheetStrip(): string {
+    const x0 = 60, y = this.H - 92, gap = 4;
+    const w = Math.min(130, (this.W - 720 - x0) / SHEETS.length - gap);
+    let s = T(x0, y - 10, 'SHEETS', 'sc-ref');
+    SHEETS.forEach((sh, i) => {
+      const x = x0 + i * (w + gap), on = i === this.ix;
+      s += `<g class="sc-tab${on ? ' sc-tab-on' : ''}" data-sheet="${i}"><rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="34" class="sc-box sc-tabbox"/>`
+        + T(x + w / 2, y + 14, String(i + 1), 'sc-ref sc-tabt', 'middle') + T(x + w / 2, y + 27, esc(cut(sh.name, Math.max(4, Math.floor(w / 7)))), 'sc-tiny sc-tabt', 'middle') + `</g>`;
+    });
+    return s;
   }
 
   private notes(): string {

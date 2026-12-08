@@ -1,0 +1,9 @@
+# wbsps.ca (the FTP account root): serve the XTM from XTM/ — the same folder xtm.wbsps.ca serves — so both
+# addresses show one build. Uploaded by deploy.py beside every /XTM deploy. The archive lives on GitHub Pages
+# (https://wardbecksystems.github.io/WBSps.ca/); the XTM's WBSps.ca button links there.
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} !^/(XTM|\.well-known)(/|$)
+  RewriteRule ^(.*)$ XTM/$1 [L]
+</IfModule>

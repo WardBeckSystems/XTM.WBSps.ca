@@ -1385,7 +1385,7 @@ HTML_UI = """<!DOCTYPE html>
     <div class="footer-links">
       <a href="https://ward-beck.ca" target="_blank" rel="noopener">Ward-Beck.ca</a>
       <a href="https://xtm.wbsps.ca" target="_blank" rel="noopener">XTM.WBSps.ca</a>
-      <a href="https://wbsps.ca" target="_blank" rel="noopener">WBSps.ca</a>
+      <a href="https://wardbecksystems.github.io/WBSps.ca/" target="_blank" rel="noopener">WBSps.ca</a>
     </div>
   </div>
 </div>

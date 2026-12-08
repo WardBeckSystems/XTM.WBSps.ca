@@ -394,6 +394,13 @@ def main():
         files_uploaded, bytes_uploaded = upload_tree(ftp, upload_source, remote_target)
         print(f"✔ Completed '{remote_target}': {len(files_uploaded)} files ({bytes_uploaded:,} bytes)")
 
+        # wbsps.ca itself serves XTM/ through the account root's .htaccess (wbsps-root.htaccess)
+        if remote_target.rstrip('/') == '/XTM' and (HERE / 'wbsps-root.htaccess').is_file():
+            ftp.cwd('/')
+            with open(HERE / 'wbsps-root.htaccess', 'rb') as fh:
+                ftp.storbinary('STOR .htaccess', fh)
+            print("✔ Root .htaccess: wbsps.ca → XTM/")
+
         ftp.quit()
         elapsed = time.time() - t0
         print(f"\nFTP transfer complete in {elapsed:.2f}s!")
