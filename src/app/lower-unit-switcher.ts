@@ -622,6 +622,8 @@ export function initLowerUnitSwitcher(): void {
   // the tab asked for (a click, the address), kept while a rack still building has fewer tabs (user, 2026-12-05: "Data 1
   // should be a different page than data 2": #data-2 opened DATA, its rack had one tab until the visualizers mounted)
   let wantPage = 0;
+  /** the bottom rack named by the address (b=): a paired view does not replace it on the way in */
+  let bFromAddress = false;
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (asked) wantPage = page;
     currentMode = mode;
@@ -632,7 +634,7 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-apk', apk);
     // the loudness a rack like the others when asked for (user, 2026-12-06: "loudness should display in APK mode"); an
     // address naming no view opens the racks as they were
-    if (apk && mode === 'loudness' && !location.hash.slice(1).split('/')[0]) { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
+    if (apk && mode === 'loudness' && !location.hash.slice(1).split('/')[0].split('+')[0]) { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
     const tiny = !apk && tinyFits();
     document.documentElement.classList.toggle('xtm-tiny', tiny);
     const small = !apk && smallFits();
@@ -659,7 +661,7 @@ export function initLowerUnitSwitcher(): void {
     // the bottom rack free to be changed (user, 2026-12-06: "just in APK dual rack mode", "if the top pick a paired
     // module the other should open then left to be freely changed"): a transmitters page over what feeds it
     // ("Transmitters ---- repeaters... tx --- tones --- tx LTC GENS"), the faders over their routing and back
-    if (apk && asked && picked) {
+    if (apk && asked && picked && !bFromAddress) {
       const pv = mode === 'mxl' ? txSource(pageA) : PARTNER[mode] ?? null;
       if (pv && pv !== rackA) { rackB = pv; pageB = 0; }
       // SPROCKETS up top, MAG WRITER below (the swap under puts the first tab up top whichever was picked)
@@ -693,10 +695,15 @@ export function initLowerUnitSwitcher(): void {
     const [was, hSkin = '', ...open] = location.hash.slice(1).split('/');
     let skin = hSkin;
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}
-    const view = `${mode}${page ? `-${page + 1}` : ''}`;
-    const rest = was === view ? open.filter(Boolean) : [];
+    // …and, over two racks, what each shows (user, 2026-12-08: "this URL does not describe this view or bring me back
+    // to it"): #loudness+b=data-3/wbs-ca; a= the first rack when the view asked is not it, l= the quadrants' top right
+    const at = (v: LowerUnitMode, p: number) => `${v}${p ? `-${p + 1}` : ''}`;
+    const slots = two ? [...(rackA !== mode ? [`a=${at(rackA, pageA)}`] : []), `b=${at(rackB, pageB)}`, ...(quad && rackL !== 'loudness' ? [`l=${at(rackL, pageL)}`] : [])] : [];
+    const view = [at(mode, page), ...slots].join('+');
+    const rest = was.split('+')[0] === view.split('+')[0] ? open.filter(Boolean) : [];
     const want = `#${view}${skin || rest.length ? `/${skin}` : ''}${rest.map((r) => `/${r}`).join('')}`;
     if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+    bFromAddress = false;
     window.dispatchEvent(new Event('xtm-address'));
     // the groups' keys: lit with the view they hold (blue: the right-hand rack in quadrants), closed again
     for (const g of groups) {
@@ -973,16 +980,30 @@ export function initLowerUnitSwitcher(): void {
     localStorage.removeItem('xtm.lower_unit_pref');
     localStorage.removeItem('xtm.lower_unit');
   } catch {}
-  const hashPage = () => { const m = /-(\d+)$/.exec(location.hash.slice(1).split('/')[0]); return m ? Math.max(0, +m[1] - 1) : 0; };
+  const head = () => location.hash.slice(1).split('/')[0].split('+');
+  const hashPage = () => { const m = /-(\d+)$/.exec(head()[0]); return m ? Math.max(0, +m[1] - 1) : 0; };
+  /** the racks the address names besides the view (a= b= l=, written by setMode): set before the view opens */
+  const hashSlots = (): boolean => {
+    let changed = false;
+    for (const kv of head().slice(1)) {
+      const [k, v = ''] = kv.split('='), m = /^(.*?)(?:-(\d+))?$/.exec(v)!, view = m[1] as LowerUnitMode, p = m[2] ? Math.max(0, +m[2] - 1) : 0;
+      if (!MODES.includes(view) || view === 'settings') continue;
+      if (k === 'a' && (rackA !== view || pageA !== p)) { rackA = view; pageA = p; changed = true; }
+      if (k === 'b' && (rackB !== view || pageB !== p)) { rackB = view; pageB = p; changed = bFromAddress = true; try { localStorage.setItem(QUAD_B_KEY, view); } catch {} }
+      if (k === 'l' && (rackL !== view || pageL !== p)) { setL(view, p); changed = true; }
+    }
+    return changed;
+  };
   const fromHash = (): LowerUnitMode => {
-    let h = location.hash.slice(1).split('/')[0].replace(/-\d+$/, '') as LowerUnitMode;
+    let h = head()[0].replace(/-\d+$/, '') as LowerUnitMode;
     if ((h as string) === 'hardware') h = 'routing'; // old links: the hardware grid lives in routing now
     if ((h as string) === 'phase') h = 'reftones'; // old links: the phase meter is in the Ref Tones rack now
     if ((h as string) === 'bluetooth') h = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
     return MODES.includes(h) ? h : 'loudness';
   };
+  hashSlots();
   setMode(fromHash(), hashPage());
-  window.addEventListener('hashchange', () => { const m = fromHash(), p = hashPage(); if (m !== currentMode || p !== currentPage) setMode(m, p); });
+  window.addEventListener('hashchange', () => { const moved = hashSlots(), m = fromHash(), p = hashPage(); if (moved || m !== currentMode || p !== currentPage) setMode(m, p); });
 
   if (bar) {
     let raf = 0;

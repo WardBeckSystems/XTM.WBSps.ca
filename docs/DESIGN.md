@@ -395,3 +395,10 @@ back to its English, so an earlier language never sticks. Text cut to fit (`…`
 before (pipeline-graph `fitText`, `trunc(rosetta(…))`).
 
 - Side-panel group keys (APK / quadrants) are 85 px; a longer name (PROCESSORS, other languages) is set smaller to fit by `fitSideKeys` in lower-unit-switcher.ts, never cut or spilled (2026-12-07).
+
+## The address names every rack (2026-12-08)
+
+`#<view>[-n][+a=<view>[-n]][+b=<view>[-n]][+l=<view>[-n]]/<skin>/<open>`: over two racks (quadrants, APK.audio) the
+address carries what each rack shows, so a refresh or a shared link brings the same console back
+(`src/app/lower-unit-switcher.ts`). `a=` only when the first rack is not the view asked for, `l=` only when the
+quadrants' top right is not LOUDNESS. A `b=` from the address is kept on the way in (a paired view does not replace it).
