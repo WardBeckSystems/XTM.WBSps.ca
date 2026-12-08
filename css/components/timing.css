@@ -14,14 +14,9 @@
 .tm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .tm-bar .pg-status { margin-bottom: 0; }
 /* PTP − NTP: one row per leader, value then plot */
-.tm-off-row { display: grid; grid-template-columns: minmax(170px, auto) 120px 1fr; gap: 10px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--pg-lane-line); }
-.tm-off-name span, .tm-off-val span { color: var(--pg-sub); font-weight: 500; }
-.tm-off-val { font-size: 0.75rem; font-weight: 800; text-align: right; color: var(--pg-clock); }
-.tm-off-val span { display: block; font-size: 0.58rem; }
 .tm-off-plot { width: 100%; height: 54px; display: block; }
 /* the offsets' histogram under each leader's row: 0 in the middle, − left, + right */
 .tm-off-hist { grid-column: 1 / -1; width: 100%; height: 64px; display: block; }
-@media (max-width: 640px) { .tm-off-row { grid-template-columns: 1fr auto; } .tm-off-plot { grid-column: 1 / -1; } }
 /* Events: newest first */
 .tm-events { max-height: 180px; overflow-y: auto; font-weight: 500; }
 .tm-ev { padding: 2px 0; border-bottom: 1px solid var(--pg-lane-line); }
@@ -49,7 +44,6 @@
 .tm-shade { --tm-c: hsl(var(--tm-hue, 30) 72% var(--tm-shade-l)); }
 .tm-table tr.tm-shade td:first-child { box-shadow: inset 4px 0 0 var(--tm-c); }
 .tm-table tr.tm-shade td:nth-child(2) { color: var(--tm-c); font-weight: 700; }
-.tm-off-row.tm-shade .tm-off-name, .tm-off-row.tm-shade .tm-off-val { color: var(--tm-c); }
 .tm-ev.tm-shade { color: var(--tm-c); box-shadow: inset 3px 0 0 var(--tm-c); padding-left: 6px; }
 /* NTP log: one row per answer the clock took, newest first */
 /* Logging tab (logging-view.ts): export controls, then the TAP log */
@@ -86,9 +80,6 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .routing-unit .tm-timing .tm-mod-events { --rack-units: 2; }
 /* PTP's clocks read at the module's size: bigger type, the whole table without a scroll bar */
 /* PTP − NTP is one module wide: each leader's name, value, plot and histogram stacked */
-.routing-unit .tm-timing .tm-off-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.routing-unit .tm-timing .tm-off-val { text-align: left; }
-.routing-unit .tm-timing .tm-off-name { overflow-wrap: anywhere; }
 /* PTP-RX (one per clock) and NTP-RX: a narrow module, the clock's shade down its left, GM / HEARD (SYNC / NRC) lamps,
    its identity, then what it says about itself a line each */
 .tm-rx { position: relative; }
@@ -108,3 +99,8 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 /* the NTP module: a server list one name a line; its fix a key at the foot */
 .tm-rx-list b { white-space: normal; overflow-wrap: anywhere; }
 .tm-ntp-fix { margin-top: auto; }
+
+/* a PTP-RX's PTP − NTP at its foot: the value, its spread, the line and the histogram in the clock's shade */
+.tm-rx-off { margin-top: auto; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.tm-rx-off-val { color: var(--tm-c, var(--wbs-legend, #ea580c)); font-weight: 800; font-size: 0.66rem; overflow-wrap: anywhere; }
+.tm-rx-off-val span { display: block; font-size: 0.55rem; font-weight: 600; opacity: 0.8; }

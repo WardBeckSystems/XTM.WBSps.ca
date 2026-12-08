@@ -6,8 +6,8 @@
  * pipeline graph's --pg-* tokens (the container carries .rc-pipeline-graph).
  *
  * Always shown (user, 2026-12-07: "this clock selector should go"): NTP (status and config,
- * GET /api/ntp), PTP events (what changed: leaders, clocks heard / gone, contested) and PTP − NTP
- * (each leader's time against this host's NTP clock, plotted). A PTP-RX module per clock heard and
+ * GET /api/ntp) and PTP events (what changed: leaders, clocks heard / gone, contested). A PTP-RX module per clock
+ * heard (with its PTP − NTP at its foot: the leader's time against this host's NTP clock, plotted) and
  * an NTP-RX module for what NTP receives (user, 2026-12-07: "PTP-RX modules … one per clock", "one
  * for NTP-RX module as well"). No PTP on the wire is silence: no fault colour, no empty headings, no plot.
  */
@@ -51,7 +51,7 @@ export class TimingView {
   /** Runtime prompt (pg-fix styles) when the sniffer needs something only the user can grant. */
   private fixEl: HTMLElement | null = null;
   private fixDismissed = new Set<string>();
-  private opts = { ntp: true, events: true, offset: true };
+  private opts = { ntp: true, events: true };
   private ntp: any = null;
   private ntpAt = 0;
   /** PTP − NTP samples per leader key, oldest first. */
@@ -81,13 +81,12 @@ export class TimingView {
       `<section class="wbs-mod tm-mod ${cls}"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
-        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, a PTP-RX per clock, PTP − NTP, the event log.
+        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, a PTP-RX per clock (its PTP − NTP at its foot), the event log.
              No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
         <span id="tmStatus" hidden></span>
         <div class="tm-rx-set" id="tmNtpRx"></div>
         <div class="tm-rx-set" id="tmNtp"></div>
         <div class="tm-rx-set" id="tmRx"></div>
-        ${mod('', 'PTP − NTP', '<div id="tmOffset"></div>')}
         ${mod('tm-mod-events', 'EVENTS', '<div id="tmEvents"></div>')}
       </div>`;
     this.el.addEventListener('click', (e) => {
@@ -188,23 +187,23 @@ export class TimingView {
     }
     this.recordOffsets();
     this.draw();
-    this.drawOffset();
     this.drawEvents();
     this.drawNtp();
     if (this.el.offsetParent) this.syncFix();
   }
 
-  private static gmKey(c: any): string {
-    return `${ptpName(c)} · ${portOf(c)} · ${c.network} · ${c.identity}`;
+  /** A clock's key: the same clock on another port or domain is another PTP-RX. */
+  private static clockKey(c: any): string {
+    return `${portOf(c)} · ${c.network} · ${ptpName(c)} · ${c.clock_identity}`;
   }
 
-  /** Sample every leader's PTP − NTP, whether or not the plot is showing. */
+  /** Sample every clock's PTP − NTP (only one sending timed Syncs, a leader, has one), shown or not. */
   private recordOffsets(): void {
     const t = Date.now() / 1000;
-    for (const g of this.ptp?.grandmasters ?? []) {
-      const v = g.ptp_offset?.ptp_minus_ntp_ns;
+    for (const c of this.ptp?.clocks ?? []) {
+      const v = c.ptp_offset?.ptp_minus_ntp_ns;
       if (typeof v !== 'number') continue;
-      const k = TimingView.gmKey(g);
+      const k = TimingView.clockKey(c);
       const h = this.offsets.get(k) ?? [];
       h.push({ t, v });
       if (h.length > OFFSET_KEEP) h.shift();
@@ -212,31 +211,18 @@ export class TimingView {
     }
   }
 
-  /** One row per leader: the latest value and a plot of the last 10 minutes. Nothing at all without PTP. */
-  private drawOffset(): void {
-    const host = this.el.querySelector('#tmOffset') as HTMLElement | null;
-    if (!host) return;
-    const live = new Set((this.ptp?.grandmasters ?? []).map((g: any) => TimingView.gmKey(g)));
-    const rows = [...this.offsets].filter(([k, h]) => live.has(k) && h.length > 1);
-    if (!this.opts.offset || !rows.length) { host.innerHTML = ''; return; }
-    host.innerHTML = `
-      <div class="tm-head">PTP − NTP</div>
-      ${rows.map(([k, h], i) => {
-        const g = (this.ptp.grandmasters as any[]).find((x) => TimingView.gmKey(x) === k);
-        const o = g?.ptp_offset ?? {};
-        return `
-        <div class="tm-off-row tm-shade"${this.shade(g?.identity)} title="Leader time minus this machine's NTP clock, plus a few µs of network delay${o.utc_offset_applied ? '' : '\nTAI→UTC offset not announced: the figure includes it'}">
-          <div class="tm-off-name">${esc(ptpName(g))} · ${esc(portOf(g) || g.network)}<br><span>GM ${esc(g.identity)}</span></div>
-          <div class="tm-off-val">${fmtNs(h[h.length - 1].v)}${o.spread_ns != null ? `<span>± ${fmtNs(o.spread_ns).slice(1)}</span>` : ''}</div>
-          <canvas class="tm-off-plot" id="tmOffPlot${i}" height="54"></canvas>
-          <canvas class="tm-off-hist" id="tmOffHist${i}" height="64" title="How often each offset came up (the last 10 minutes): 0 in the middle, − left, + right${o.ptp_timescale === false ? '\nThis leader is not on the PTP timescale: offsets about its own mean' : ''}"></canvas>
-        </div>`;
-      }).join('')}`;
-    rows.forEach(([k, h], i) => {
-      this.plot(host.querySelector(`#tmOffPlot${i}`) as HTMLCanvasElement, h);
-      const g = (this.ptp.grandmasters as any[]).find((x) => TimingView.gmKey(x) === k);
-      this.histogram(host.querySelector(`#tmOffHist${i}`) as HTMLCanvasElement, h, g?.ptp_offset?.ptp_timescale === false);
-    });
+  /** A PTP-RX's PTP − NTP (user, 2026-12-08: "can I get this histogram per PTP rx"): the latest value, its spread,
+   *  the line of the last 10 minutes and the histogram, at the foot of the clock's own module. */
+  private offsetHtml(c: any, i: number): string {
+    const h = this.offsets.get(TimingView.clockKey(c));
+    if (c.gone || !h || h.length < 2) return '';
+    const o = c.ptp_offset ?? {};
+    return `
+          <div class="tm-rx-off" title="PTP − NTP: this clock's time minus this machine's NTP clock, plus a few µs of network delay${o.utc_offset_applied ? '' : '\nTAI→UTC offset not announced: the figure includes it'}">
+            <div class="tm-rx-off-val">${fmtNs(h[h.length - 1].v)}${o.spread_ns != null ? `<span>± ${fmtNs(o.spread_ns).slice(1)}</span>` : ''}</div>
+            <canvas class="tm-off-plot" data-off-plot="${i}" height="54"></canvas>
+            <canvas class="tm-off-hist" data-off-hist="${i}" height="64" title="How often each offset came up (the last 10 minutes): 0 in the middle, − left, + right${o.ptp_timescale === false ? '\nThis clock is not on the PTP timescale: offsets about its own mean' : ''}"></canvas>
+          </div>`;
   }
 
   /**
@@ -395,7 +381,7 @@ export class TimingView {
       for (const c of list) { const k = key(c); now.add(k); seen.set(k, c); }
       return [...seen].map(([k, c]) => (now.has(k) ? c : { ...c, gone: true }));
     };
-    const clockKey = (c: any) => `${portOf(c)} · ${c.network} · ${ptpName(c)} · ${c.clock_identity}`;
+    const clockKey = TimingView.clockKey;
     const clocks: any[] = keep(this.seenClocks, p.clocks ?? [], clockKey);
     this.learnShades(clocks.map((c) => c.clock_identity));
 
@@ -421,7 +407,7 @@ export class TimingView {
     const host = this.el.querySelector('#tmRx') as HTMLElement | null;
     if (!host) return;
     const row = (k: string, v: unknown, mono = false) => `<div class="tm-rx-row"><span>${k}</span><b${mono ? ' class="tm-mono"' : ''}>${esc(v ?? '—')}</b></div>`;
-    host.innerHTML = clocks.map((c) => {
+    host.innerHTML = clocks.map((c, i) => {
       const id = String(c.clock_identity ?? '');
       const heard = !c.gone && c.online !== false;
       return `
@@ -437,9 +423,16 @@ export class TimingView {
           ${row('P1 / P2', `${c.priority1 ?? '—'} / ${c.priority2 ?? '—'}`)}${row('class', c.clock_class ?? '—')}${row('accuracy', c.clock_accuracy || '—')}
           ${row('source', c.time_source || '—')}${row('health', c.sync_health || '—')}
           ${row('seen', c.gone ? 'gone' : c.last_seen_text || (c.age_s != null ? `${Math.round(c.age_s)} s ago` : '—'))}
+          ${this.offsetHtml(c, i)}
         </div>
         <div class="wbs-mod-does">PTP-RX</div>
       </section>`;
     }).join('');
+    clocks.forEach((c, i) => {
+      const h = this.offsets.get(TimingView.clockKey(c));
+      if (!h || h.length < 2) return;
+      this.plot(host.querySelector(`[data-off-plot="${i}"]`), h);
+      this.histogram(host.querySelector(`[data-off-hist="${i}"]`), h, c.ptp_offset?.ptp_timescale === false);
+    });
   }
 }
