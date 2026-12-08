@@ -597,8 +597,14 @@ export function initLowerUnitSwitcher(): void {
     left.classList.add('views-inline');
     sizeKeys(groups);
     bar.classList.add('fit-measure');
-    // the bar, or the row of views inside it, running over
-    const over = () => bar.scrollWidth > bar.clientWidth + 1 || menu.scrollWidth > menu.clientWidth + 1;
+    // the bar, or the row of views inside it, running over, or a key under the logos (user, 2026-12-07: SCIENCE under
+    // Ward-Beck.ca: "science should carriage return this")
+    const logos = bar.querySelector<HTMLElement>('.drawer-toggle-right');
+    const under = () => {
+      const edge = logos?.getBoundingClientRect().left ?? Infinity;
+      return groups.some((g) => g.offsetParent && g.getBoundingClientRect().right > edge - 4);
+    };
+    const over = () => bar.scrollWidth > bar.clientWidth + 1 || menu.scrollWidth > menu.clientWidth + 1 || under();
     let tight = over();
     bar.classList.remove('fit-measure');
     tight ||= over(); // and as the bar lays it out (its neighbours may squeeze the row)
@@ -973,6 +979,10 @@ export function initLowerUnitSwitcher(): void {
     new ResizeObserver(onWidth).observe(bar);
     window.addEventListener('resize', onWidth);
     document.fonts?.ready.then(refit).catch(() => {});
+    // a theme changes the keys' lettering, not the bar's width: fit them again
+    const theme = () => [...document.body.classList].filter((c) => c.startsWith('theme-')).join(' ');
+    let was = theme();
+    new MutationObserver(() => { const t = theme(); if (t !== was) { was = t; refit(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     refit();
   }
 
