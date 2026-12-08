@@ -16,6 +16,12 @@
  *   Issues panel with the transmitter meters up).
  * - While Chrome has not granted local network access (denied, or its prompt never answered) the page makes no
  *   request to this machine at all, until the permission changes or the user asks from the prompt below.
+ * - One TAP, one flow (user, 2026-12-07: "it is indeed very chatty", "it is one tap", "instead of a request getting
+ *   an answer it just adds that request to the data flow"): a plain GET to the TAP is not sent. Its target joins the
+ *   page's wants (POST /api/stream/want, only when the list changes), and one stream (/api/stream/flow) brings the
+ *   answers, each only when it changed. The GET is answered with the latest. Views poll only while on screen (see
+ *   visible-loop), so a want nobody asked for in 3 s leaves the flow: what is shown is what flows. A TAP without the
+ *   flow (older) is asked one by one, as before.
  * - If Chrome reports the permission as denied, or never answered (its prompt dismissed or ignored: every request
  *   "Blocked"), the page says so once a session, with a key that asks Chrome from the user's own click (Chrome only
  *   prompts on a user action) and the Site settings way as the fallback.
@@ -26,6 +32,96 @@ const COOL_MIN_MS = 1000;
 const COOL_MAX_MS = 30000;
 
 const cool = new Map<string, { until: number; ms: number }>();
+/** A want nobody has asked for in this long is dropped from the flow (its view went off screen or closed). */
+const WANT_IDLE_MS = 3000;
+/** An answer the flow has not brought in this long: asked the plain way instead. */
+const FLOW_WAIT_MS = 2500;
+type Waiter = { resolve: (r: Response) => void; reject: (e: unknown) => void };
+type Answer = { s: number; t: string; b: string };
+/** One flow per TAP: one stream carries everything the views want; a GET only adds its target to the wants. */
+type Flow = {
+  id: string;
+  es: EventSource | null;
+  open: boolean;
+  /** the latest answer per target (path + query) */
+  latest: Map<string, Answer>;
+  /** when each target was last asked for */
+  asked: Map<string, number>;
+  waiting: Map<string, Waiter[]>;
+  sent: string;
+  timer: number;
+};
+const flows = new Map<string, Flow>();
+/** TAPs without the flow (older, or it failed): asked one by one */
+const noFlow = new Set<string>();
+
+function answer(a: Answer): Response {
+  const empty = a.s === 204 || a.s === 205 || a.s === 304;
+  return new Response(empty ? null : a.b, { status: a.s, headers: a.t ? { 'Content-Type': a.t } : {} });
+}
+
+/** The want list goes to the TAP only when it changed: a view coming or going, nothing else. */
+function sendWants(native: typeof fetch, origin: string, f: Flow): void {
+  const now = Date.now();
+  for (const [t, at] of f.asked) if (now - at > WANT_IDLE_MS) { f.asked.delete(t); f.latest.delete(t); }
+  const want = [...f.asked.keys()].sort();
+  const body = JSON.stringify({ id: f.id, want });
+  if (!f.open || body === f.sent) return;
+  f.sent = body;
+  native(`${origin}/api/stream/want`, { method: 'POST', body }).catch(() => { f.sent = ''; });
+}
+
+function flowFor(native: typeof fetch, Native: typeof EventSource, origin: string): Flow {
+  let f = flows.get(origin);
+  if (f) return f;
+  const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), asked: new Map(), waiting: new Map(), sent: '', timer: 0 };
+  f = g;
+  flows.set(origin, g);
+  const es = new Native(`${origin}/api/stream/flow?id=${g.id}`);
+  g.es = es;
+  es.onopen = () => { g.open = true; g.sent = ''; sendWants(native, origin, g); };
+  es.onmessage = (e) => {
+    let a: Answer & { p: string };
+    try { a = JSON.parse(e.data); } catch { return; }
+    if (!g.asked.has(a.p)) return;
+    g.latest.set(a.p, a);
+    const ws = g.waiting.get(a.p);
+    g.waiting.delete(a.p);
+    ws?.forEach((w) => w.resolve(answer(a)));
+  };
+  es.onerror = () => {
+    // the TAP went, or it has no flow: drop it; the waiting are asked the plain way; the next GET opens a new one
+    es.close();
+    clearInterval(g.timer);
+    flows.delete(origin);
+    if (!g.open) noFlow.add(origin);
+    for (const [t, ws] of g.waiting) ws.forEach((w) => native(origin + t, { cache: 'no-store' }).then(w.resolve, w.reject));
+    g.waiting.clear();
+  };
+  g.timer = window.setInterval(() => sendWants(native, origin, g), 1000);
+  return g;
+}
+
+/** A GET to the TAP: answered from the flow (the latest answer the TAP sent), the first time once it arrives. */
+function fromFlow(native: typeof fetch, Native: typeof EventSource, url: URL): Promise<Response> {
+  const origin = url.origin, t = url.pathname + url.search;
+  const f = flowFor(native, Native, origin);
+  const isNew = !f.asked.has(t);
+  f.asked.set(t, Date.now());
+  const a = f.latest.get(t);
+  if (a) return Promise.resolve(answer(a));
+  return new Promise((resolve, reject) => {
+    const w: Waiter = { resolve, reject };
+    f.waiting.set(t, [...(f.waiting.get(t) ?? []), w]);
+    if (isNew) sendWants(native, origin, f);
+    setTimeout(() => {
+      const ws = f.waiting.get(t);
+      if (!ws?.includes(w)) return;
+      f.waiting.set(t, ws.filter((x) => x !== w));
+      native(url.href, { cache: 'no-store' }).then(resolve, reject);
+    }, FLOW_WAIT_MS);
+  });
+}
 const probing = new Set<string>();
 let promptShown = false;
 /** Chrome has not granted local network access: no requests to this machine until it changes */
@@ -36,6 +132,7 @@ export function installLocalNetworkFetch(): void {
   (window as any).__wbsLnaFetch = true;
   const publicPage = !LOOPBACK.test(location.hostname);
   const native = window.fetch.bind(window);
+  const NativeES = window.EventSource;
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     let url: URL | null = null;
     try {
@@ -47,8 +144,12 @@ export function installLocalNetworkFetch(): void {
     const c = cool.get(key);
     if (c && (Date.now() < c.until || probing.has(key))) throw new TypeError(`Failed to fetch (${key} cooling down)`);
     if (c) probing.add(key);
+    // a plain GET (no body, no headers, no abort of its own) joins the flow; anything else goes now
+    const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    const plain = method === 'GET' && !(input instanceof Request) && !init?.body && !init?.headers && !init?.signal && !!NativeES
+      && !noFlow.has(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream');
     try {
-      const res = await native(input, init);
+      const res = plain ? await fromFlow(native, NativeES, url) : await native(input, init);
       cool.delete(key);
       return res;
     } catch (err) {
