@@ -228,6 +228,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the INTERCOM's tabs of M7886 announcer turrets their own drop-up (user, 2026-12-07: "these should be announcers Turrets
   // in their own drop up called Turrets"): filled with those tabs as the rack lays them out (rack-pages, below)
   ['TURRETS', []],
+  // the INTERCOM's tabs of M7880 line panels (user, 2026-12-08: "each of these panels should be on the rack to start
+  // then a pop out button on the panel"): racked, each with its own POP OUT; filled as the rack lays them out
+  ['PANELS', []],
 ];
 
 /**
@@ -262,45 +265,7 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     }
     menu.insertBefore(g, before);
     return g;
-  }).concat(panelsGroup(menu, before));
-}
-
-/**
- * The lone panels their own drop-up (user, 2026-12-07: "these panels should be a drop up by themselves", "they should be
- * a drop up module"): every M7880 line panel; a pick opens it alone in its own window, as its
- * POP OUT key does (on its Tap socket :788n / :789n when the Tap answers, else at its address on this site); lit while
- * it is out.
- */
-// the M7880 line panels only: the announcers are TURRETS (user, 2026-12-07: "these should be racked panels only since we have turrets now")
-const PANEL_IDS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`M494.${n}`, `LINE ${n}`]);
-function panelsGroup(menu: HTMLElement, before: Element | null): HTMLDivElement[] {
-  if (POPOUT) return [];
-  const g = document.createElement('div');
-  g.className = 'fv-group fv-panels';
-  g.dataset.group = 'PANELS';
-  g.innerHTML = `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="footer-view-name">PANELS</span></button><div class="fv-group-list" role="menu" aria-label="PANELS">${
-    PANEL_IDS.map(([id, name]) => `<button type="button" class="footer-view-btn" role="menuitem" data-panel="${id}" title="${id.replace(/^M494\./, 'M7880 · LINE ')} alone in its own window"><span class="footer-view-led"></span><span class="footer-view-name">${name}</span></button>`).join('')}</div>`;
-  g.querySelector('.fv-group-list')!.addEventListener('click', (e) => {
-    const k = (e.target as Element).closest<HTMLElement>('[data-panel]');
-    if (!k) return;
-    e.stopPropagation();
-    const id = k.dataset.panel!;
-    // opened now (a window opened after waiting is blocked), sent to the Tap's socket if it answers in time
-    const w = window.open('about:blank', `xtm-${id}`, `popup,width=${Math.min(screen.availWidth, 1400)},height=${Math.min(screen.availHeight, 940)}`);
-    const skin = location.hash.split('/')[1] ? `#x/${location.hash.split('/')[1]}` : '';
-    const go = (tap: boolean) => { if (w) { w.location.href = `${panelUrl(id, tap)}${skin}`; w.focus(); } };
-    fetch(`http://127.0.0.1:8467/api/coms`, { signal: AbortSignal.timeout(600) }).then((r) => go(r.ok), () => go(false));
-    g.classList.remove('open');
   });
-  const lamps = () => g.querySelectorAll<HTMLElement>('[data-panel]').forEach((k) => {
-    const out = panelOut(k.dataset.panel!);
-    k.classList.toggle('active', out);
-    k.querySelector('.footer-view-led')?.classList.toggle('lit-green', out);
-  });
-  onPanels(lamps);
-  lamps();
-  menu.insertBefore(g, before);
-  return [g];
 }
 
 /**
@@ -546,7 +511,8 @@ export function initLowerUnitSwitcher(): void {
     e.stopPropagation();
     const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
-    if (!keys.length && g.dataset.group === 'TURRETS') { turretWanted = true; setMode('coms', 0); return; }
+    // (and PANELS: its tab of M7880 line panels)
+    if (!keys.length && (g.dataset.group === 'TURRETS' || g.dataset.group === 'PANELS')) { tabWanted = g.dataset.group; setMode('coms', 0); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
     // APK.audio's two racks: a group's key routes a pair, its first two views top and bottom; pushed again, the next
     // pair up (user, 2026-12-06: "the bottom buttons route a pair of racks", "push again pushes up to the next set of racks")
@@ -951,7 +917,7 @@ export function initLowerUnitSwitcher(): void {
   });
 
   // A view's racks ran over (or back): a button for each of its tabs after the first, after its own
-  let turretWanted = false;
+  let tabWanted = '';
   document.addEventListener('rack-pages', (e) => {
     const stage = e.target as HTMLElement;
     const mode = MODES.find((m) => STAGES[m].ids.includes(stage.id));
@@ -970,13 +936,16 @@ export function initLowerUnitSwitcher(): void {
       if (name) name.textContent = named || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
       // DATA 2 last in ANALYZERS, after MUSIC and SPECTRUM (user, 2026-12-05: "Data 2 should be the last in the analyzers")
       // an INTERCOM tab of announcer turrets: in TURRETS, named by the announcers on it
-      const stn = mode === 'coms' ? [...stage.querySelectorAll<HTMLElement>(`[data-rack-page="${p}"] [data-coms^="M7886."]`)].map((m) => m.dataset.coms!.slice(6)) : [];
-      if (stn.length) {
-        if (turretWanted) { turretWanted = false; wantPage = p; }
+      // a tab of M7880 line panels: in PANELS, named by the lines on it
+      const on = (sel: string) => (mode === 'coms' ? [...stage.querySelectorAll<HTMLElement>(`[data-rack-page="${p}"] ${sel}`)].map((m) => m.dataset.coms!.replace(/^[^.]*\./, '')) : []);
+      const stn = on('[data-coms^="M7886."]'), lns = on('.coms-wide[data-coms^="M494."]');
+      const [group, ids, word] = stn.length ? ['TURRETS', stn, 'ANNOUNCER'] : lns.length ? ['PANELS', lns, 'LINE'] : ['', [], ''];
+      if (group) {
+        if (tabWanted === group) { tabWanted = ''; wantPage = p; }
         // short, as every other tab (user, 2026-12-07: "weird this happens on the announcers only"): runs as ranges,
-        // ANNOUNCER 3 · ANNOUNCERS 1-8 · ANNOUNCERS 1-4 · 7
-        if (name) name.textContent = `ANNOUNCER${stn.length > 1 ? 'S' : ''} ${runs(stn)}`;
-        menu!.querySelector('.fv-group[data-group="TURRETS"] .fv-group-list')?.append(b);
+        // ANNOUNCER 3 · ANNOUNCERS 1-8 · ANNOUNCERS 1-4 · 7 (LINES 1 · 2 …)
+        if (name) name.textContent = `${word}${ids.length > 1 ? 'S' : ''} ${runs(ids)}`;
+        menu!.querySelector(`.fv-group[data-group="${group}"] .fv-group-list`)?.append(b);
         continue;
       }
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
