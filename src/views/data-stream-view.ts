@@ -54,9 +54,9 @@ import {
 import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
-import { PhaseMeter } from './phase-meter';
+import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
-import { Pod22Rack8 } from './pod22-micro';
+import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
 import { type MeterArt } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';

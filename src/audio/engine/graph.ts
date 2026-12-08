@@ -9,7 +9,7 @@ import type { XtmAudioEngine } from '../audio-engine';
 import { WORKLET_PROCESSOR_NAME } from './worklet-source';
 import { initWorklet } from './context';
 import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
-import { clearLufsAccumulators } from './loudness';
+import { clearLufsAccumulators } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { createCurrentLevels } from './types';
 import { tapChannels } from './surround';
 import { inserts } from './inserts';

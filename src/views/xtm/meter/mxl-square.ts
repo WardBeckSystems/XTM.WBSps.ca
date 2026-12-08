@@ -21,8 +21,8 @@ import { restAngle } from '../lib/scale-math';
 import type { PolarFn, ArcFn } from '../lib/svg';
 import { mxlVariant, mxlGain, type MxlVariant } from './mxl-variants';
 import type { FaceCtx } from '../faces/face-types';
-import { renderVuScale } from '../faces/vu/vu-scale';
-import { renderPpmFace } from '../faces/ppm/index';
+import { renderVuScale } from '../../../../VU.WBSps.ca/web/faces/vu-scale';
+import { renderPpmFace } from '../../../../PPM.WBSps.ca/web/faces/index';
 
 /** The +-45 deg law turned so rest lies horizontal (left) and full scale vertical (the quadrants) */
 export const TURN = -45;

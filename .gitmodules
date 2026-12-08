@@ -82,3 +82,9 @@
 [submodule "Phase.WBSps.ca"]
 	path = Phase.WBSps.ca
 	url = https://github.com/WardBeckSystems/Phase.WBSps.ca.git
+[submodule "A566.WBSps.ca"]
+	path = A566.WBSps.ca
+	url = https://github.com/WardBeckSystems/A566.WBSps.ca.git
+[submodule "POD22.WBSps.ca"]
+	path = POD22.WBSps.ca
+	url = https://github.com/WardBeckSystems/POD22.WBSps.ca.git

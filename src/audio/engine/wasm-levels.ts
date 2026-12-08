@@ -6,14 +6,14 @@
 
 import type { XtmAudioEngine } from '../audio-engine';
 import { vuDbOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
-import { phaseLedLinear, phaseSideBlock, lissajousBlock } from './phase-correlation';
+import { phaseLedLinear, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
 import {
   LUFS_ABSOLUTE_GATE_Z,
   accumulateIntegrated,
   integratedLufs,
   loudnessRange,
   pushShortTerm
-} from './loudness';
+} from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 
 /** Returns true when the WASM path handled the block. */
 export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, inputR: Float32Array): boolean {

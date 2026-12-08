@@ -4,8 +4,8 @@
 import { xtmModel } from '../models/xtm-model';
 import { audio as audioEngine } from '../audio/audio-engine';
 import type { XtmView } from '../views/xtm-view';
-import type { Pod22View } from '../views/pod22-view';
-import type { DbfsView } from '../views/dbfs-view';
+import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
+import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
 import type { DataStreamView } from '../views/data-stream-view';
 import type { WebRouter } from '../../WebRouter/src';
 import { configManager } from '../config/config-manager';

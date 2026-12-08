@@ -41,7 +41,7 @@ import * as graph from './engine/graph';
 configureGenerators({ ensureAudioGraph: graph.ensureAudioGraph, resumeAudio });
 import * as chain from './engine/signal-chain';
 import * as reference from './engine/reference';
-import { resetLoudness } from './engine/loudness';
+import { resetLoudness } from '../../Loudness.WBSps.ca/web/dsp/loudness';
 import { processWasmBlock } from './engine/wasm-levels';
 import { processJsBlock } from './engine/js-levels';
 

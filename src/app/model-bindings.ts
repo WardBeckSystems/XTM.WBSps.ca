@@ -5,7 +5,7 @@ import { nextRack } from './lower-unit-switcher';
 import { type AppContext, saveAppConfig } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
-import { getMeterKey } from './meter-style';
+import { getMeterKey } from '../../VU.WBSps.ca/web/settings/meter-style';
 import { nextMxlVariant, nextMxlSweep, nextMxlCosScale } from '../views/xtm/meter/mxl-variants';
 import { assignInput, inputAssignment, openInputPicker, selectAssignedInput } from './input-assign';
 

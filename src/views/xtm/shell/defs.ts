@@ -16,7 +16,7 @@ import {
   DIAL_BG_GRADIENTS
 } from '../skins/lamps/index';
 import { BLACK_PPM_GRADIENT } from '../skins/dial-palette';
-import { MC_VUFACE_GRADIENT } from '../skins/mccurdy/vu-face-gradient';
+import { MC_VUFACE_GRADIENT } from '../../../../VU.WBSps.ca/web/skins/mccurdy/vu-face-gradient';
 import { CHAMBER_GRADIENTS } from '../meter/chamber';
 import { GREEN_PANEL_GRADIENT } from '../skins/wbs/frames';
 import { WBS_VINTAGE_DEFS } from '../skins/wbs/vintage-defs';

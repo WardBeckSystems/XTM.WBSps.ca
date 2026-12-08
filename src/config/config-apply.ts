@@ -3,8 +3,8 @@
 
 import type { XtmModel } from '../models/xtm-model';
 import type { XtmAudioEngine } from '../audio/audio-engine';
-import type { Pod22View } from '../views/pod22-view';
-import type { DbfsView } from '../views/dbfs-view';
+import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
+import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
 import type { WbsConsoleConfig } from './config-types';
 
 /** 1. Console & Firmware Model Settings */

@@ -1,15 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /** Centre console: phase LED row, green plate / McCurdy centre, VFD window and buttons. */
 import { DISP, BX, BW } from '../layout/wbs-layout';
-import { MC_PHASE_WINDOW } from '../skins/mccurdy/phase-window';
+import { MC_PHASE_WINDOW } from '../../../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { renderMcCurdyCenter } from '../skins/mccurdy/center';
-import { renderPhaseLedRow } from '../skins/wbs/phase-leds';
+import { renderPhaseLedRow } from '../../../../Phase.WBSps.ca/web/skins/wbs/phase-leds';
 import { renderCenterPlate } from '../skins/wbs/center-plate';
 import { renderButtons } from '../skins/wbs/buttons';
 import { renderVintageWbsCenter } from '../skins/wbs/vintage-center';
 import { renderMonitorKnob, HP_KNOB } from '../controls/monitor-knob';
-import { renderMxlPhaseMeter } from '../meter/mxl-phase';
-import { renderMxlLissajous } from '../meter/mxl-lissajous';
+import { renderMxlPhaseMeter } from '../../../../Phase.WBSps.ca/web/mxl-phase';
+import { renderMxlLissajous } from '../../../../Phase.WBSps.ca/web/mxl-lissajous';
 import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
 import type { XtmModel } from '../../../models/xtm-model';
 import type { WebRouter } from '../../../../WebRouter/src';

@@ -19,7 +19,7 @@
 
 import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
-import { renderMcCurdyVuBadge } from '../views/xtm/skins/mccurdy/vu-badge';
+import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks, type RackModule } from '../audio/engine/racks';
 import { shownFrames } from './visible-loop';

@@ -7,9 +7,9 @@
 import type { XtmAudioEngine } from '../audio-engine';
 import { VU_K_AVG, vuDbOf, vuStep } from '../../../VU.WBSps.ca/web/ballistics/vu';
 import { ppmDbToFrac, ppmEnvToDb, ppmStep } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
-import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from './phase-correlation';
-import { kHighPassStep, kShelfStep } from './k-weighting';
-import { integrateMomentaryShort, integratedLufs, loudnessRange, pushShortTerm, toLufs } from './loudness';
+import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
+import { kHighPassStep, kShelfStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
+import { integrateMomentaryShort, integratedLufs, loudnessRange, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalGain } from './reference';
 
 const peakDbfs = (m: number): number => m > 1e-6 ? 20 * Math.log10(m) : -120;

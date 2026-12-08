@@ -27,9 +27,11 @@ import { renderMcCurdyAttenuatorKnob, renderMcCurdyDualScale } from '../views/xt
 import { renderMcCurdyToggleSwitch } from '../views/xtm/controls/mccurdy-toggle-switch';
 import { renderMcCurdyRangeSwitch } from '../views/xtm/controls/mccurdy-range-switch';
 import { renderJackSocket } from '../views/xtm/controls/jack-socket';
-import { renderPhaseLedRow } from '../views/xtm/skins/wbs/phase-leds';
-import { MC_PHASE_WINDOW } from '../views/xtm/skins/mccurdy/phase-window';
-import { Pod22Micro, pairFrame } from '../views/pod22-micro';
+import { renderPhaseLedRow } from '../../Phase.WBSps.ca/web/skins/wbs/phase-leds';
+import { installFormNames } from '../core/form-names';
+installFormNames();
+import { MC_PHASE_WINDOW } from '../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
+import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, mixStrip } from '../../WebRouter/src/ams81';
 import { gooseneckSvg, paintNeck } from '../../Faders.WBSps.ca/web/gooseneck';
 
@@ -135,9 +137,9 @@ const GROUPS: [string, Row[]][] = [
     { name: 'AC pilot lamp', demo: fit(renderWbsM405AcPilot(0, 0, true) + `<g transform="translate(40 0)">${renderWbsM405AcPilot(0, 0, false)}</g>`, 40),
       css: 'panel-hardware.css (.wbs-ac-pilot-lamp)', builder: 'renderWbsM405AcPilot() wbs-m405-filter.ts', states: 'powered · off' },
     { name: 'Phase LED row (WBS)', demo: fit(renderPhaseLedRow(), 30),
-      css: 'inline SVG', builder: 'renderPhaseLedRow() src/views/xtm/skins/wbs/phase-leds.ts; paintPhaseLeds()', states: 'lit position (painted live)' },
+      css: 'inline SVG', builder: 'renderPhaseLedRow() Phase.WBSps.ca/web/skins/wbs/phase-leds.ts; paintPhaseLeds()', states: 'lit position (painted live)' },
     { name: 'Phase window (McCurdy)', demo: fit(MC_PHASE_WINDOW, 30),
-      css: 'inline SVG', builder: 'renderMcPhaseWindow() src/views/xtm/skins/mccurdy/phase-window.ts', states: 'red segment on · off' },
+      css: 'inline SVG', builder: 'renderMcPhaseWindow() Phase.WBSps.ca/web/skins/mccurdy/phase-window.ts', states: 'red segment on · off' },
     { name: 'Router badges', demo: `<div class="cl-row"><span class="wr-badge wr-badge-active">LIVE</span><span class="wr-badge wr-badge-cyan">PTP</span><span class="wr-badge wr-badge-orange">SAP</span></div>`,
       css: 'web-router.css (.wr-badge)', builder: 'WebRouter', states: 'green · cyan · orange · pulse' },
   ]],
@@ -176,7 +178,7 @@ const GROUPS: [string, Row[]][] = [
         };
         new IntersectionObserver(([e]) => { on = !!e?.isIntersecting; if (on) requestAnimationFrame(tick); }).observe(cell);
       },
-      css: 'wbs-modules.css (svg.p22m)', builder: 'Pod22Micro / Pod22Rack8 src/views/pod22-micro.ts', states: 'segments lit live · peak' },
+      css: 'wbs-modules.css (svg.p22m)', builder: 'Pod22Micro / Pod22Rack8 POD22.WBSps.ca/web/pod22-micro.ts', states: 'segments lit live · peak' },
     { name: 'Square VU', demo: `${SQVU_DEFS}<div class="cl-sqvu">${squareVuSvg()}</div>`,
       css: 'insert-rack.css (.ir-vusq)', builder: 'squareVuSvg() / moveDial() src/modules/square-vu.ts', states: 'needle angle' },
   ]],
@@ -202,11 +204,11 @@ const GROUPS: [string, Row[]][] = [
 
 /** Drawn only in the app, live (canvas, per-frame paint): named here so the library is whole. */
 const LIVE_ONLY: [string, string][] = [
-  ['Big POD-22 strip', 'Pod22View src/views/pod22-view.ts'],
-  ['5.1 surround pods', 'Surround51 src/views/surround-pods.ts'],
-  ['XTM VU / PPM faces and needles', 'renderVuScale, renderPpmFace, renderNeedleGroup src/views/xtm/'],
-  ['MXL phase meter / Lissajous', 'renderMxlPhaseMeter, renderMxlLissajous src/views/xtm/meter/'],
-  ['Phase meter', 'PhaseMeter src/views/phase-meter.ts'],
+  ['Big POD-22 strip', 'Pod22View POD22.WBSps.ca/web/pod22-view.ts'],
+  ['5.1 surround pods', 'Surround51 POD22.WBSps.ca/web/surround-pods.ts'],
+  ['XTM VU / PPM faces and needles', 'renderVuScale VU.WBSps.ca/web/faces, renderPpmFace PPM.WBSps.ca/web/faces, renderNeedleGroup src/views/xtm/lib'],
+  ['MXL phase meter / Lissajous', 'renderMxlPhaseMeter, renderMxlLissajous Phase.WBSps.ca/web/'],
+  ['Phase meter', 'PhaseMeter Phase.WBSps.ca/web/phase-meter.ts'],
   ['Edgewise / vane VU', "panelHtml() kind:'vu' src/modules/insert-rack.ts"],
   ['Router mini VU pair', 'renderMeterPair WebRouter/src/vu-meter.ts'],
   ['Ring eye / radar CRT', 'MeterRing src/views/meter-ring.ts'],
@@ -218,7 +220,7 @@ const LIVE_ONLY: [string, string][] = [
   ['Dot select / stream manager', 'initDotSelects() dot-select.ts, buildStreamManager() stream-manager.ts'],
   ['MICROCOM CRT', 'mountMc3() COMS.WBSps.ca/web/mc3.ts'],
   ['PL400 cart', 'pl400Html() PL400.WBSps.ca/web/PL400.ts'],
-  ['LUFS ambient glow', '.lufs-glow-* css/components/lufs-glow.css'],
+  ['LUFS ambient glow', '.lufs-glow-* Loudness.WBSps.ca/web/lufs-glow.css'],
 ];
 
 const PAGE_CSS = `

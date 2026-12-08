@@ -256,24 +256,7 @@
    note"): full colour, nothing glows */
 .wbs-mod-grp.ir-idle .wbs-sel.active::after, .wbs-mod-grp.ir-idle .wbs-key.active { box-shadow: none; }
 
-/* Phase: one module, the console's VU meter reprinted -1 … +1 (src/views/phase-meter.ts), as tall as the bay;
-   the module is as wide as its meter (the meter's aspect plus the top and the foot screw) */
-.wbs-mod.rc-phase-mod { flex: 0 0 auto; width: auto; max-width: 100%; aspect-ratio: 2.25; padding-bottom: 24px; }
-/* in the Ref Tones rack (user, 2026-12-03): one module like the REFs, its meter in the same slot as theirs */
-/* three modules wide, its meter centred on the face (user, 2026-12-05: "the meter for phase should be three modules
-   wide" … "centered") */
-#reftonesStage .wbs-mod.rc-phase-mod { --rack-units: 3; aspect-ratio: auto; padding-bottom: 0; }
-#reftonesStage .rc-phase-mod .wbs-mod-meter { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-#reftonesStage .rc-phase-mod .rc-phase-meter { flex: none; height: auto; width: 90%; max-height: 100%; }
-.rc-phase-mod .rc-phase-meter { flex: 1 1 auto; min-height: 0; width: 100%; }
-.rc-phase-mod .rc-phase-meter svg { width: 100%; height: 100%; }
-/* the data tab's PHASE module, after NETWORK AoIP (only the .ca themes show it: css/themes/wbs-ca.css, mccurdy-ca.css):
-   three modules wide like the Ref Tones one, its meter centred on the face (user, 2026-12-05: "phase meter should be
-   3 modules wide") */
-.wbs-mod.rc-phase-rx { display: none; --rack-units: 3; aspect-ratio: auto; padding-bottom: 0; }
-.rc-phase-rx .wbs-mod-meter { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-.rc-phase-rx .rc-phase-meter { flex: none; height: auto; width: 90%; max-height: 100%; }
-.rc-phase-rx .rc-phase-meter svg { display: block; height: auto; }
+/* Phase: Phase.WBSps.ca/web/phase.css (imported after this file in css/xtm.css) */
 /* Timing: the CLOCK module (from the data tab); the module's top names it, so its first legend goes */
 .tm-timing .rc-moved-mod > .wbs-mod-top + .rc-telemetry-box > .rc-telemetry-box-title { display: none; }
 .tm-timing .rc-moved-mod .rc-telemetry-item { align-items: stretch; text-align: left; }
