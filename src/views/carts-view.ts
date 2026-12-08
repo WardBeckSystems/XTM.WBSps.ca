@@ -2,7 +2,7 @@
 /**
  * The CARTS rack under TONES (user, 2026-12-06: "I would like a rack under tones that plays these carts"): the cart
  * LIBRARY manager (two wide, Cart-Library.WBSps.ca) and eight PL400 cart players (PL400.WBSps.ca), ten modules.
- * The TAP plays them (apps/carts, /api/carts); without it the rack is drawn, nothing lit.
+ * The TAP plays them (Cart-Library.WBSps.ca/rust, /api/carts); without it the rack is drawn, nothing lit.
  */
 
 import { carts, MODS } from '../../PL400.WBSps.ca/web/carts';

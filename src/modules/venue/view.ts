@@ -2,7 +2,7 @@
 /**
  * A place's rack in MIX (ARENA, STADIUM, STUDIO; user, 2026-12-06: "like stage I would like arena", "and stadium",
  * "and studio"): the place eight wide, the POSITION picked, the MASTER. The STAGE's rack (Stage.WBSps.ca/web/index.ts)
- * with one master; the TAP mixes (apps/venues).
+ * with one master; the TAP mixes (Stage.WBSps.ca/rust/venues).
  */
 
 import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../insert-rack';

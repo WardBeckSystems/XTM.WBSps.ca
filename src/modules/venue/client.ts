@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * A place's client (ARENA, STADIUM, STUDIO, GATHERING; the TAP's apps/venues, /api/<place>): sixteen positions, each a receiver;
+ * A place's client (ARENA, STADIUM, STUDIO, GATHERING; the TAP's Stage.WBSps.ca/rust/venues, /api/<place>): sixteen positions, each a receiver;
  * where it stands its pan, how tall its level (−60 off … +10 dB); one M477 MASTER, 2.0 / 4.0 / 5.1.
  *
  * Polled ten times a second while the place shows; a change is shown at once and sent, the next poll has the TAP's

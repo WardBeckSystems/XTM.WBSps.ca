@@ -5,6 +5,17 @@ is a **bay of WBS modules and nothing else** (why: `DESIGN.md`; meters: `METERS.
 `css/components/wbs-modules.css` draws it. XTM views call the typed renderer `src/modules/wbs-module.ts`;
 repos that cannot import it (Generators, WebRouter, the Tap's web pages) write the same markup.
 
+## A module's repo: face and plugin together
+
+A rack with an engine in the Audio Tap is one public repo, `<Name>.WBSps.ca`, holding both halves (user, 2026-12-07:
+"the gui and the rust go together hand in hand"): `web/` is its face, mounted here as `<Name>.WBSps.ca/`; `rust/` is
+its Tap plugin (one crate, or `rust/<crate>/` for more than one), mounted in the Tap as `modules/<Name>.WBSps.ca/`
+and built in the Tap's workspace against its `plugin/` contract. Change both in the one repo, then move both
+pointers (XTM and Tap). So far: COMS, Sprockets, Cart-Library (the PL400s' engine too), P160, PreMix, Faders, LTC,
+Stage (`rust/stage` + `rust/venues` for Arena, Stadium, Studio, Gathering, StudioAudience); Generators the same, as
+`Generators/` in the Tap. The DISTRIBUTION engine is still inside the Tap's `apps/discovery` (its DAs are
+discovery's wrapped streams).
+
 ## Markup
 
 ```html

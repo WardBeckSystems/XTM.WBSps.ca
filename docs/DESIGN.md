@@ -99,9 +99,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    **LTC** (SCIENCE, 2026-12-06): seven timecode modules TC24 TC25 TC29 TC30 TC59 TC60 TC100 (29.97 / 59.94 drop
    frame), three generators each — UTC (the NTP-disciplined clock, frame 00 on the second, lamp lit while NTP is
    synchronized), COMPUTER TIME (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its
-   own mono 48 kHz transmitter from the TAP (apps/ltc, groups .161 … .181), running while its RUN key (a square lamp
+   own mono 48 kHz transmitter from the TAP (LTC.WBSps.ca/rust, groups .161 … .181), running while its RUN key (a square lamp
    key like the M490's CH ON) is lit. The timecodes in three colours of dot matrix (UTC green, COMPUTER TIME blue,
-   OFFSET yellow), shown only while the generator runs; TC100 UTC always runs (its RUN lit and locked) and TC-R reads it when nothing else is picked; first in the rack the MXL clock (TAI at 100 fps, the 48 kHz sample index, LEAP 37 s): everything recorded carries TC UTC 100 from it (SPROCKETS files named and foldered on the local clock), the other generators are for convenience; models TCG24 … TCG100 and TCGMXL (TAI always runs too), feet SMPTE LTC | GEN <rate>; the PRE-MIX rack in MIX: two M457 4×2 pre-mixers (four modules wide: a red input selector, SENSITIVITY, MIXER LEVEL, signal lamp, A / B per input) and the M457A master, their summing point (MIX / EXT, a red EXTERNAL selector, MASTER LEVEL, VU), Tap apps/premix; the vertical VU one size on every module, the M466M / M467's (vuSize, fitVus for wide modules); every footer logo push a full reset to that theme as it starts (its stored meter, MXL's housing / sweep / COS φ forgotten); the transmitters by group (a group starts its module, its name yellow and the user's, each transmitter's yellow name the user's and where it comes from in silkscreen under it); legends white silkscreen (the theme's ink). **TC-R** beside them (2026-12-06), the reader: a red receiver pick (the
+   OFFSET yellow), shown only while the generator runs; TC100 UTC always runs (its RUN lit and locked) and TC-R reads it when nothing else is picked; first in the rack the MXL clock (TAI at 100 fps, the 48 kHz sample index, LEAP 37 s): everything recorded carries TC UTC 100 from it (SPROCKETS files named and foldered on the local clock), the other generators are for convenience; models TCG24 … TCG100 and TCGMXL (TAI always runs too), feet SMPTE LTC | GEN <rate>; the PRE-MIX rack in MIX: two M457 4×2 pre-mixers (four modules wide: a red input selector, SENSITIVITY, MIXER LEVEL, signal lamp, A / B per input) and the M457A master, their summing point (MIX / EXT, a red EXTERNAL selector, MASTER LEVEL, VU), Tap PreMix.WBSps.ca/rust; the vertical VU one size on every module, the M466M / M467's (vuSize, fitVus for wide modules); every footer logo push a full reset to that theme as it starts (its stored meter, MXL's housing / sweep / COS φ forgotten); the transmitters by group (a group starts its module, its name yellow and the user's, each transmitter's yellow name the user's and where it comes from in silkscreen under it); legends white silkscreen (the theme's ink). **TC-R** beside them (2026-12-06), the reader: a red receiver pick (the
    started LTC first, then every flow), what it reads on green dot matrix with LOCK / DF / CF / PAR lamps, the rate and
    user bits, and the 80 bits of each word as a 16 × 5 dot grid (sync word amber); the TAP decodes (reader.rs). Its raw AUDIO (scope + level) only in the circuit weeds: hold TC-R to show it, hold again to hide it. Its POP OUT
    key opens `/tcr`: what it reads alone, one dot-matrix screen as wide as the window (SVG, scales to a wall),
@@ -109,7 +109,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 
 ### FADERS (MIX)
 
-Ten M470F fader modules (Faders.WBSps.ca; TAP apps/faders, /api/faders), 1-8 mono, 9-10 stereo (2026-12-06). Each has two
+Ten M470F fader modules (Faders.WBSps.ca; TAP Faders.WBSps.ca/rust, /api/faders), 1-8 mono, 9-10 stereo (2026-12-06). Each has two
 pages, turned by the key at its foot: FADER (the red input selector, PAN / BAL, the AMS-81's P&G fader with the channel's
 meter bars, the fader as tall as the module allows; SOLO bottom left, CH ON bottom right, the page key between) and ROUTE (the M470C's MASTER 1 · 2 and SUB 1-6 assigns, the pan between each pair; the M470A's four
 AUX sends, PRE lit = before the fader). The ROUTE page is the M470R (the router module; the fader page is the M470F): M1 · M2 and SUB 1-8 as the M470A's tall
@@ -179,7 +179,7 @@ yellow names (dot keyboard, localStorage xtm.premix.bus); the M457s' A / B keys 
 
 ### STAGE
 
-MIX → STAGE (Stage.WBSps.ca, Tap apps/stage /api/stage; user, 2026-12-06: "a STAGE that is a 3D SET that has a BUNCH
+MIX → STAGE (Stage.WBSps.ca, Tap Stage.WBSps.ca/rust/stage /api/stage; user, 2026-12-06: "a STAGE that is a 3D SET that has a BUNCH
 OF POSITIONS ON IT … a mix module that is 8 modules wide … the 3d space is where and how the mix is panned and how
 tall it is is how loud it is"). The M456 STAGE eight wide (the set fills its face), the M456B POSITION and three
 M477 MASTERs ("needs 2 more M477"), each its own mix of the stage (wbs-stage-mix, -2, -3; 2.0, 5.1, 4.0 at first). Sixteen positions on the set, each a receiver summed to mono: where it stands is its pan (across L … R;
@@ -201,7 +201,7 @@ LIBRARY folder's files and the playlist's TRACKS as red line lists, picked line 
 green while playing), the PLAY key under it (its place in the playlist on the cap; press = from the top, again =
 stop; lit while playing, blinking in its last 10 %) and LOOP beside it. The playlist lays across the carts in order
 (PL400 #1 tracks 1-4, #2 5-8 …); a PL400's top screw moves it on four tracks, round to the start. The TAP plays them
-(apps/carts, /api/carts: library ~/Music/Carts or WBS_CARTS_DIR, playlists in carts.json); each PL400 one stereo
+(Cart-Library.WBSps.ca/rust, /api/carts: library ~/Music/Carts or WBS_CARTS_DIR, playlists in carts.json); each PL400 one stereo
 transmitter, wbs-carts-pl400-<n> (group CARTS).
 
 ### APK: no glass, a band between the racks
@@ -215,7 +215,7 @@ CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywh
 
 Like the STAGE, three more places (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio"), each
 its own folder and repo (Arena / Stadium / Studio.WBSps.ca: the place's geometry and floor) over one venue kit
-(src/modules/venue: client, set, faces, view) and one TAP crate (apps/venues, /api/arena | stadium | studio). Each rack
+(src/modules/venue: client, set, faces, view) and one TAP crate (Stage.WBSps.ca/rust/venues, /api/arena | stadium | studio). Each rack
 is ten: the place eight wide (M456), the POSITION picked (M456B), one MASTER (M477, 2.0 / 4.0 / 5.1, wbs-<place>-mix).
 How tall a position stands is how loud, always; the floor is the place's own. ARENA: in the round, the listener on the
 centre spot facing FRONT: the angle is the direction all round the speakers, the distance from the centre how much it
