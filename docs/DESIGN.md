@@ -451,3 +451,18 @@ SELECTOR (contacts 1 … 9, the wiper on each routed input), a LEVEL pot where i
 goes. NOTES and the 1985 title block (WBS logo, WARD-BECK SYSTEMS, title lines, B drawing no., ISS., DATE YYYY|n).
 Live from /api/discovery, /api/aoip, /api/pipeline and the router, polled only on screen. Drag a block (kept in
 `xtm.schematic.pos`), wheel zooms, drag the paper pans, double-click fits, click a title-block field to write it.
+
+SHEETS (user, 2026-12-08: "a page two that explains all the routing for the mixer racks", "each rack should get a … page",
+"the intercome needs a page as well", "think big architectural", "all buttons all API calls should be drawn as dotted url
+lines … like an external control", "all level values … knobs, values etc"): the schematic is a set of numbered sheets
+(`src/views/schematic-sheets.ts`), SHEET n / N in the title block, B 14-900-02-00n, a sheet strip along the foot to
+turn them (`xtm.schematic.sheet`); only the sheet on the paper is polled. 1 SIGNAL FLOW (above). 2 MIXER ROUTING: every
+mixer rack a block, its input flows left, its output flows right, a wire where one rack makes the flow another takes
+(columns by that depth), the rest off / to the AoIP NETWORK. 3 … one rack a sheet (FADERS, PRE-MIX, AUTOFADER, A566,
+INTERCOM, STAGE, every place and sport), drawn from its own /api/<rack> as a console: strips dropped from the AoIP rail,
+every control in the signal line (knob = a pot, its wiper where set; key = a switch open / closed; selector = its value
+in a box; read-backs = a value off the line), the buses across the foot with an assign switch at each crossing, the
+masters to the right to a VU and the output flow. EXTERNAL CONTROL is drawn dotted: the URL bus across the top (GET =
+status, POST = set), each strip's dotted drop with its POST body, a dotted link to the actuator of every control, its JSON
+key and present value beside it. INTERCOM: the crosspoint matrix (sources × destinations, a switch at each, its level),
+the stations, IFBs and keys as strips. A rack the running TAP does not have says so in the notes.

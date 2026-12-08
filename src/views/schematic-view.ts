@@ -15,14 +15,38 @@
  *
  * The editor: drag any block (its wires follow; kept in this browser), the wheel zooms, dragging the paper pans,
  * double-click the paper to fit; click a title block field to write it.
+ *
+ * More sheets after it (schematic-sheets.ts; user, 2026-12-08: "a page two that explains all the routing for the mixer
+ * racks", "each rack should get a … page", "the intercome needs a page as well"): SHEET 2 MIXER ROUTING, then one sheet
+ * a rack (FADERS, PRE-MIX, AUTOFADER, A566, INTERCOM, STAGE, every place and sport), every control drawn as a dotted
+ * external control off the URL. The sheet strip along the foot turns them (kept in this browser, xtm.schematic.sheet);
+ * only the sheet on the paper is polled.
  */
 
 import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
 import { shownEvery } from '../modules/visible-loop';
+import { mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
 
 const DAEMON = 'http://localhost:8467';
 const POS_KEY = 'xtm.schematic.pos';
 const TB_KEY = 'xtm.schematic.title';
+const SHEET_KEY = 'xtm.schematic.sheet';
+
+/** the sheets: the signal flow, the mixer routing, then one a rack (its URL on the TAP, how it is drawn) */
+type Json = Record<string, any>;
+interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn }
+const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
+  ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
+  ['pingpong', 'PING PONG'], ['hockey', 'HOCKEY'], ['boxing', 'BOXING'], ['swimming', 'SWIMMING']];
+const RACKS: SheetDef[] = [
+  { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => mixer(fadersMixer(d)) },
+  { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => mixer(premixMixer(d)) },
+  { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => mixer(podsMixer(d)) },
+  { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => mixer(a566Mixer(d)) },
+  { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
+  ...PLACES.map(([k, n]): SheetDef => ({ key: k, name: n, api: `/api/${k}`, draw: (d) => mixer(placeMixer(n, `/api/${k}`, d)) })),
+];
+const SHEETS: SheetDef[] = [{ key: 'flow', name: 'SIGNAL FLOW' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS];
 
 /** what the router tells the schematic */
 export interface SchematicRouter { matrix: boolean[][]; inAlias?: string[]; speakerLevel?: number }
@@ -59,12 +83,16 @@ export class SchematicView {
   private W = 2300;
   private H = 1500;
   private key = '';
+  /** the sheet on the paper (0 = the signal flow) and what was drawn on it */
+  private ix = 0;
+  private drawn: Drawn | null = null;
 
   constructor(private el: HTMLElement, private router?: SchematicRouter | null) {}
 
   build(): this {
     try { this.pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}'); } catch { /* private window */ }
     try { this.title = JSON.parse(localStorage.getItem(TB_KEY) || '{}'); } catch { /* private window */ }
+    try { this.ix = Math.max(0, Math.min(SHEETS.length - 1, +(localStorage.getItem(SHEET_KEY) || 0) || 0)); } catch { /* private window */ }
     this.el.classList.add('sc-unit');
     this.el.innerHTML = `<div class="sc-desk"><svg class="sc-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Signal flow schematic">
       <defs>
@@ -96,11 +124,45 @@ export class SchematicView {
 
   // ───────────────────────── data ─────────────────────────
 
+  private async get(p: string): Promise<Json | null> {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3000);
+    try { const r = await fetch(`${DAEMON}${p}`, { signal: ctl.signal, cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); }
+  }
+
+  /** a sheet after the first: only its own URL (the routing sheet: every rack's) */
+  private async pollSheet(): Promise<void> {
+    const sh = SHEETS[this.ix];
+    let drawn: Drawn;
+    if (sh.key === 'routing') {
+      const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
+      this.online = all.some(Boolean);
+      drawn = routing(RACKS.map((r, i) => rackIO(r.key, r.name, r.api!, all[i])).filter((r) => r.ins.length || r.outs.length));
+    } else {
+      const d = await this.get(sh.api!);
+      this.online = !!d;
+      drawn = d ? sh.draw!(d) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
+    }
+    const key = JSON.stringify([this.ix, drawn.body]);
+    if (key === this.key) return;
+    this.key = key;
+    this.drawn = drawn;
+    this.W = drawn.W; this.H = drawn.H;
+    this.render();
+    if (!this.fitted) { this.fit(); this.fitted = true; }
+  }
+
+  /** turn to sheet i */
+  private turn(i: number): void {
+    this.ix = (i + SHEETS.length) % SHEETS.length;
+    try { localStorage.setItem(SHEET_KEY, String(this.ix)); } catch { /* private window */ }
+    this.key = ''; this.drawn = null;
+    if (this.ix === 0) this.layout();
+    void this.poll();
+  }
+
   private async poll(): Promise<void> {
-    const get = async (p: string) => {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3000);
-      try { const r = await fetch(`${DAEMON}${p}`, { signal: ctl.signal, cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); }
-    };
+    if (this.ix > 0) return this.pollSheet();
+    const get = (p: string) => this.get(p);
     const [disc, aoip, pipe] = await Promise.all([get('/api/discovery'), get('/api/aoip'), get('/api/pipeline')]);
     this.online = !!(disc || aoip || pipe);
     const nodes: { name: string; ip: string; host?: string }[] = aoip?.nmos?.nodes ?? [];
@@ -342,6 +404,17 @@ export class SchematicView {
 
   private notes(): string {
     const x = this.W - 640, y = this.H - 330;
+    if (this.ix > 0) {
+      // the sheet's own notes, wrapped to the title block's width
+      const lines = (this.drawn?.notes ?? []).flatMap((n, i) => {
+        const words = `${i + 1}.  ${n}`.split(' '), out: string[] = [];
+        let l = '';
+        for (const w of words) { if ((l + w).length > 74 && l.trim()) { out.push(l.trimEnd()); l = '    '; } l += `${w} `; }
+        return [...out, l.trimEnd()];
+      });
+      const y0 = this.H - 250 - lines.length * 19;
+      return T(x, y0, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note') + lines.map((l, i) => T(x + (l.startsWith(' ') ? 26 : 0), y0 + 22 + i * 19, esc(l.trim()), 'sc-note sc-note-s')).join('');
+    }
     return T(x, y, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note')
       + T(x, y + 22, '1.  ALL STREAMS L24 / 48 kHz UNLESS OTHERWISE SPECIFIED.', 'sc-note')
       + T(x, y + 42, '2.  MULTICAST GROUP : PORT AS ANNOUNCED (SAP / RAVENNA / NMOS).', 'sc-note')
@@ -371,11 +444,17 @@ export class SchematicView {
   }
 
   private render(): void {
+    if (this.ix > 0) {
+      this.svg.setAttribute('viewBox', `0 0 ${this.W} ${this.H}`);
+      this.sheet.innerHTML = this.paper() + `<g class="sc-inkl" filter="url(#sc-hand)">`
+        + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
+        + (this.drawn?.body ?? '') + this.notes() + this.titleBlock() + this.sheetStrip() + `</g>`;
+      return;
+    }
     const ys = this.wires.filter((w) => w.b === 'rail').map((w) => this.pinAt(w.a[0], w.a[1])?.[1] ?? 0);
     const r0 = Math.min(100, ...ys) - 20, r1 = Math.max(400, ...ys) + 40;
     this.svg.setAttribute('viewBox', `0 0 ${this.W} ${this.H}`);
-    this.sheet.innerHTML = `<rect class="sc-paper" width="${this.W}" height="${this.H}"/>`
-      + `<rect width="${this.W}" height="${this.H}" filter="url(#sc-paper)"/><rect width="${this.W}" height="${this.H}" fill="url(#sc-age)"/>`
+    this.sheet.innerHTML = this.paper()
       + `<g class="sc-inkl" filter="url(#sc-hand)">`
       + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
       + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1420, 74, 'OUTPUTS · SELECTORS · LEVELS · VU METERS', 'sc-head')
@@ -383,8 +462,14 @@ export class SchematicView {
       + T(this.railX, r0 - 10, 'AoIP NETWORK', 'sc-sub', 'middle') + `</g>`
       + this.wires.map((w) => this.wireSvg(w)).join('')
       + this.blocks.map((b) => `<g class="sc-block" data-block="${esc(b.id)}">${b.draw(b)}</g>`).join('')
-      + this.notes() + this.titleBlock()
+      + this.notes() + this.titleBlock() + this.sheetStrip()
       + `</g>`;
+  }
+
+  /** the copy paper: the stock, its grain, its age */
+  private paper(): string {
+    return `<rect class="sc-paper" width="${this.W}" height="${this.H}"/>`
+      + `<rect width="${this.W}" height="${this.H}" filter="url(#sc-paper)"/><rect width="${this.W}" height="${this.H}" fill="url(#sc-age)"/>`;
   }
 
   // ───────────────────────── the editor ─────────────────────────
@@ -411,7 +496,7 @@ export class SchematicView {
     let pan: { x: number; y: number; vx: number; vy: number } | null = null;
     this.svg.addEventListener('pointerdown', (e) => {
       const t = e.target as Element;
-      if (t.closest('.sc-edit')) return;
+      if (t.closest('.sc-edit, [data-sheet]')) return;
       const g = t.closest<SVGGElement>('[data-block]');
       const [x, y] = this.pt(e);
       if (g) {
@@ -455,13 +540,15 @@ export class SchematicView {
       this.apply();
     }, { passive: false });
     this.svg.addEventListener('dblclick', (e) => {
-      if ((e.target as Element).closest('[data-block], .sc-edit')) return;
+      if ((e.target as Element).closest('[data-block], .sc-edit, [data-sheet]')) return;
       this.fit();
     });
     // the title block: click a field to write it
     this.svg.addEventListener('click', (e) => {
+      const tab = (e.target as Element).closest<SVGGElement>('[data-sheet]');
+      if (tab) { this.turn(+tab.dataset.sheet!); return; }
       const t = (e.target as Element).closest<SVGTextElement>('.sc-edit');
-      if (!t) return;
+      if (!t || this.ix > 0) return;
       const k = t.dataset.tb!;
       const r = t.getBoundingClientRect(), host = this.el.getBoundingClientRect();
       const inp = document.createElement('input');
