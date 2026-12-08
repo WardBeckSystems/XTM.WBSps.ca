@@ -18,18 +18,18 @@ declare namespace __AdaptedExports {
     get value(): ArrayLike<number>
   };
   /**
-   * assembly/ppm/setPpmType/setPpmType
+   * PPM.WBSps.ca/assembly/setPpmType/setPpmType
    * @param type `i32`
    */
   export function setPpmType(type: number): void;
   /**
-   * assembly/vu/setVuBallistics/setVuBallistics
+   * VU.WBSps.ca/assembly/setVuBallistics/setVuBallistics
    * @param f0 `f64`
    * @param zeta `f64`
    */
   export function setVuBallistics(f0: number, zeta: number): void;
   /**
-   * assembly/loudness/resetLoudness/resetLoudness
+   * Loudness.WBSps.ca/assembly/resetLoudness/resetLoudness
    */
   export function resetLoudness(): void;
   /**
