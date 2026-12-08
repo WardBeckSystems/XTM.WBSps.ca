@@ -164,7 +164,7 @@ export class DataStreamView {
    * Parts of the data tab that are modules elsewhere (docs/MODULE-CONTRACT.md): the phase correlation stands
    * in the Ref Tones rack after the POD-33's REF modules (user, 2026-12-03), the console's VU meter reprinted
    * -1 … +1 (phase-meter.ts); clock & timing with the
-   * ring status stand in the Timing rack, the Nielsen watermark at the end of the Receivers bay (both bays
+   * ring status stand in the Timing rack, the Nielsen watermark beside the data tab's phase meter (both bays
    * are built by other views, perhaps after this, so wait for them).
    */
   private phaseMeter: PhaseMeter | null = null;
@@ -216,16 +216,20 @@ export class DataStreamView {
     };
     // three modules wide, its meter centred on the face (css/components/wbs-modules.css)
     if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => bay.append(spacer(), phaseMod!));
-    if (rxPhaseMod) this.container?.querySelector('.rc-top-monitoring-deck')?.appendChild(rxPhaseMod);
+    const deck = this.container?.querySelector('.rc-top-monitoring-deck');
+    // Nielsen beside the phase meter in the ANALYZERS data tab (user, 2026-12-07; was the Logging rack): the
+    // pair starts a tab of its own, DATA 2 is full with the visualizers and PHASE alone
+    if (rxPhaseMod) { rxPhaseMod.setAttribute('data-rack-break', 'page'); deck?.appendChild(rxPhaseMod); }
+    deck?.appendChild(mod('NIELSEN', wm));
     // the Scanalyzer's visualizers, live, after the eye (user, 2026-12-05: "this should be in the data tab")
     const eyeCol = this.container?.querySelector('.rc-eye-col');
     if (eyeCol) mountVisualizers(eyeCol);
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
-    // Nielsen lives in the Logging rack (user, 2026-12-01); the tempo of a flow beside it (user, 2026-12-04)
+    // the tempo of a flow in the Logging rack (user, 2026-12-04)
     const bpm = new BpmModule(() => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
     const bpmMod = mod('BPM', bpm.el);
     bpmMod.classList.add('bpm-mod');
-    later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), mod('NIELSEN', wm), spacer(), bpmMod));
+    later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), bpmMod));
   }
 
   private renderHtml(): string {

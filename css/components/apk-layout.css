@@ -78,3 +78,6 @@ html.xtm-apk .apk-span .wr-part-1:not(.rack-spill) ~ .wr-part-2:not(.rack-spill)
 /* the M470F faders over their M470R ROUTE rack: one channel strip top to bottom, no band between the racks (user,
    2026-12-07: "top row and bottom row should have no gap") */
 html.xtm-apk .meter-stack:has(> #fadersStage.quad-a) > #fadersRouteStage.quad-b { border-top-width: 0; }
+/* the top rack's modules stand on the band (user, 2026-12-07: "the space between the middle metal and the track should
+   not be there"): what its half leaves over goes above them, at the top of the screen, never between the racks */
+html.xtm-apk .meter-stack > :is(.quad-a:not(.apk-span), .apk-x-a) :is(.wbs-bay, .wr-grid-card, .rc-top-monitoring-deck) { align-content: flex-end; align-items: flex-end; }

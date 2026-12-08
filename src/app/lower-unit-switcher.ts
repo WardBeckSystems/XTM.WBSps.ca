@@ -691,6 +691,7 @@ export function initLowerUnitSwitcher(): void {
         const xr = on >= 0 ? (extra[on]!.a[0] === m ? 'a' : 'b') : '';
         el.style.gridArea = on >= 0 ? `${xr}${on + 1}` : '';
         el.classList.toggle('apk-x-b', xr === 'b');
+        el.classList.toggle('apk-x-a', xr === 'a'); // its top rack: modules on the band (css/components/apk-layout.css)
         if (on >= 0) { el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
         const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB && !(spanned && m === rackA);
         el.classList.toggle('apk-span', !!(spanned && m === rackA));
