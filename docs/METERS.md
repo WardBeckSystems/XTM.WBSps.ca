@@ -111,3 +111,12 @@ they are the console's VU in miniature like every other.
 - Headless screenshots: never click ENGAGE / POWER / START (the clicks reach the live Audio Tap).
 
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
+
+## Masking tape on a meter's black (2026-12-08)
+
+A click on the black of a meter's case (under the window) sticks on a piece of masking tape and writes on it
+(`src/modules/masking-tape.ts` `chinHtml` / `chinClick`); written empty it comes off. Where:
+
+- Main meters, Ward-Beck.ca bezel: the skirt left of the zero screw (`meter-shell.ts` `meterChin`, store `xtm.meters`).
+- Router output meters: right of the output's name; taped, the tape takes the name's place (`WebRouter/src/output-module.ts`, store `xtm.router`).
+- POD-33 REF modules: the meter on top carries `REF n` on tape (store `xtm.pod33`); the red LEVEL (dBFS) knob is the REF's on / off.
