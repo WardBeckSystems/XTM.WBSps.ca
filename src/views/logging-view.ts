@@ -30,7 +30,7 @@ export class LoggingView {
           <div class="lg-export" id="lgExport"></div>
         </section>
         <i class="wbs-spacer" aria-hidden="true"></i>
-        <section class="wbs-mod lg-mod-log">
+        <section class="wbs-mod lg-mod-log" data-rack-units="3" style="--rack-units:3">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">TAP LOG</div>
         <div class="lg-tap-head">
           <span class="lg-tools">

@@ -69,7 +69,8 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .lg-bay .lg-mod-export { --wbs-mod-w: 300px; --wbs-mod-max: 340px; }
 .lg-bay .lg-mod-export .lg-export { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .lg-bay .lg-mod-export .drawer-row { color: var(--wbs-ink, #e6eaee); font-size: 0.72rem; }
-.lg-bay .lg-mod-log { flex: 1 1 auto; max-width: none; min-width: 360px; display: flex; flex-direction: column; color: var(--wbs-ink, #e6eaee); }
+/* three modules wide (user, 2026-12-08: "this should be 3 modules wide") */
+.lg-bay .lg-mod-log { display: flex; flex-direction: column; color: var(--wbs-ink, #e6eaee); }
 .lg-bay .lg-mod-log .lg-tap-head { margin: 4px 0; }
 .lg-bay .lg-mod-log .lg-log { flex: 1 1 auto; min-height: 0; max-height: none; background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border-color: var(--wbs-strip-edge, #9a968a); }
 .lg-bay .lg-mod-log .lg-t { color: var(--wbs-strip-sub, #444); }
