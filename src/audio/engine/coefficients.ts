@@ -5,8 +5,8 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { computeVuCoefficients } from './ballistics/vu';
-import { computeDefaultPpmCoefficients } from './ballistics/ppm';
+import { computeVuCoefficients } from '../../../VU.WBSps.ca/web/ballistics/vu';
+import { computeDefaultPpmCoefficients } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
 import { computePhaseAlpha } from './phase-correlation';
 import { computeKWeightingCoefficients } from './k-weighting';
 import { computeLufsTimeConstants } from './loudness';

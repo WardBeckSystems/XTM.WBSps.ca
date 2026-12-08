@@ -27,9 +27,9 @@ import {
 } from './engine/types';
 import * as context from './engine/context';
 import { calculateCoefficients } from './engine/coefficients';
-import * as vu from './engine/ballistics/vu';
-import * as ppm from './engine/ballistics/ppm';
-import type { PpmTypeInput } from './engine/ballistics/ppm-standards';
+import * as vu from '../../VU.WBSps.ca/web/ballistics/vu';
+import * as ppm from '../../PPM.WBSps.ca/web/ballistics/ppm';
+import type { PpmTypeInput } from '../../PPM.WBSps.ca/web/ballistics/ppm-standards';
 import * as soundcard from './engine/sources/soundcard';
 import { connectSystemAudio } from './engine/sources/system-audio';
 import { connectMxlFlow, type MxlFlowFeed } from './engine/sources/mxl-flow';

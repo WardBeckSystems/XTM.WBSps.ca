@@ -5,7 +5,7 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { vuDbOf } from './ballistics/vu';
+import { vuDbOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
 import { phaseLedLinear, phaseSideBlock, lissajousBlock } from './phase-correlation';
 import {
   LUFS_ABSOLUTE_GATE_Z,
