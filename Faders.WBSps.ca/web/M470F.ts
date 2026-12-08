@@ -13,17 +13,42 @@
  * The key at the foot turns the page. 9 … 12 are stereo (ST): a pair, the pan their balance.
  */
 
-import { PG_PLATE, ELMA_KNOB } from '../../WebRouter/src/ams81';
+import { ELMA_KNOB } from '../../WebRouter/src/ams81';
 import { racks } from '../../src/audio/engine/racks';
 import { maskingTape, tapeStore } from '../../src/modules/masking-tape';
-import { faders, OWN, FADER_OFF, FADER_MAX, AUX_OFF, AUX_MAX, type FaderCh, SUBS, SENS_MIN, SENS_MAX } from './faders';
+import { faders, OWN, FADER_OFF, faderPos, AUX_OFF, AUX_MAX, type FaderCh, SUBS, SENS_MIN, SENS_MAX } from './faders';
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-export const pgPos = (v: number) => (Math.max(FADER_OFF, Math.min(FADER_MAX, v)) - FADER_OFF) / (FADER_MAX - FADER_OFF);
+export const pgPos = faderPos;
 /** an AUX level → the knob's turn, −135° … +135° */
 export const sensRot = (v: number) => ((Math.max(SENS_MIN, Math.min(SENS_MAX, v)) - SENS_MIN) / (SENS_MAX - SENS_MIN)) * 270 - 135;
 export const auxRot = (v: number) => ((Math.max(AUX_OFF, Math.min(AUX_MAX, v)) - AUX_OFF) / (AUX_MAX - AUX_OFF)) * 270 - 135;
 const dB = (v: number, off: number) => (v <= off ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`);
+
+/**
+ * The M470F's fader, redrawn from the console's own (user, 2026-12-07: "the fader needs to really be redone … the fader
+ * cap is wrong sized", with a photograph of the P&G fader and a drawing of it): a long black slot, the scale beside it,
+ * and the black cap, ribbed across, bright at each end where it rounds over, its white line across the middle. The cap
+ * is 0.64 as wide as it is tall, and its line sits on the mark: 0 at the top, ∞ (off) at the bottom (faders.ts FADER_TAPER).
+ */
+const MF_MARKS: [number, string][] = [0, -5, -10, -15, -20, -30, -40, -50, -60, -70].map((d) => [d, String(-d)] as [number, string]).concat([[FADER_OFF, '∞']]);
+const MF_SCALE = `<span class="mf-scale" aria-hidden="true">${MF_MARKS.map(([db, t]) => `<b style="--at:${pgPos(db)}"${t === '∞' ? ' class="mf-inf"' : ''}>${t}</b>`).join('')}</span>`;
+const MF_CAP = (() => {
+  // grooves: light ridge then its shadow, from the drawing; the middle one is the white line
+  const ribs = [15, 21, 33, 46, 77, 90, 102, 108].map((y) => `<rect y="${y}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${y + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
+  const end = (d: string) => `<path d="${d}" fill="url(#mfCapEnd)" opacity=".85"/>`;
+  return `<svg class="mf-cap" viewBox="0 0 80.5 126" aria-hidden="true">`
+    + `<rect width="80.5" height="126" rx="2.5" fill="url(#mfCapBody)"/>`
+    + end('M5 1Q40.25 14 75.5 1L73 6Q40.25 17 7.5 6Z') + end('M5 125Q40.25 112 75.5 125L73 120Q40.25 109 7.5 120Z')
+    + ribs
+    + `<rect y="61" width="80.5" height="3.2" fill="#e8e5de" opacity=".92"/><rect y="64.2" width="80.5" height="1.8" fill="#0f0f0f" opacity=".65"/>`
+    + `<rect x=".5" y=".5" width="79.5" height="125" rx="2.5" fill="none" stroke="#121212"/></svg>`;
+})();
+/** The cap's gradients, once on the page (the caps are many: no ids in each) */
+export const MF_CAP_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>`
+  + `<linearGradient id="mfCapBody"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".18" stop-color="#262626"/><stop offset=".5" stop-color="#222"/><stop offset=".82" stop-color="#262626"/><stop offset="1" stop-color="#191919"/></linearGradient>`
+  + `<linearGradient id="mfCapEnd"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".3" stop-color="#9e9e9e"/><stop offset=".5" stop-color="#c8c8c8"/><stop offset=".7" stop-color="#9e9e9e"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient>`
+  + `</defs></svg>`;
 
 /** A red input selector: any MXL flow but the rack's own outputs. */
 function pick(c: FaderCh): string {
@@ -46,8 +71,8 @@ function faderPage(c: FaderCh): string {
       <input type="range" class="wr-mix-pan" data-mf="pan" min="-1" max="1" step="0.05" value="${c.pan}" aria-label="${esc(`${c.ch} ${c.stereo ? 'balance' : 'pan'}`)}" title="${c.stereo ? 'BALANCE' : 'PAN'} (double-click: centre)"${faders.online ? '' : ' disabled'}></div>
     <span class="mf-lbl">${c.stereo ? 'BAL' : 'PAN'}</span>
     <div class="mf-fm">
-      <div class="wr-pg mf-pg" style="--pos:${pgPos(c.level_db)}">${PG_PLATE}<span class="wr-pg-cap" aria-hidden="true"></span>
-        <input type="range" class="wr-mix-fader" data-mf="lvl" min="${FADER_OFF}" max="${FADER_MAX}" step="0.5" value="${c.level_db}" aria-label="${esc(`${c.ch} level`)}" title="${esc(`Level ${dB(c.level_db, FADER_OFF)} (bottom = off; double-click: 0 dB)`)}"${faders.online ? '' : ' disabled'}></div>
+      <div class="mf-pg" style="--pos:${pgPos(c.level_db)}">${MF_SCALE}<i class="mf-slot" aria-hidden="true"></i>${MF_CAP}
+        <input type="range" class="mf-fader" data-mf="lvl" min="0" max="1" step="0.001" value="${pgPos(c.level_db).toFixed(3)}" aria-label="${esc(`${c.ch} level`)}" title="${esc(`Level ${dB(c.level_db, FADER_OFF)} (bottom = off; double-click: 0 dB, the top)`)}"${faders.online ? '' : ' disabled'}></div>
       <div class="mf-bars">${bars}</div>
     </div>
   </div>`;

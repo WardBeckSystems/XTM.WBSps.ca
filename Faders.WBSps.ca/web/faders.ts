@@ -31,7 +31,34 @@ export const SENS_MIN = -20, SENS_MAX = 20;
 const nth = (m: string, k: number) => (k === 1 ? m : `${m}.${k}`);
 export const filtId = (ch: number) => (ch <= 8 ? nth('M404', ch) : nth('M464', ch - 8));
 export const compId = (ch: number) => (ch <= 8 ? nth('M466', ch) : nth('M406B', ch - 8));
-export const FADER_OFF = -16, FADER_MAX = 15, AUX_OFF = -60, AUX_MAX = 10;
+export const FADER_OFF = -80, FADER_MAX = 0, AUX_OFF = -60, AUX_MAX = 10;
+/**
+ * The P&G fader's taper (user, 2026-12-07: "0 at the top", the photograph of the console's fader): 0 at the top, then
+ * attenuation 5 10 15 20 30 40 50 60 70 down to ∞ (off, FADER_OFF), each mark where the photograph's scale has it
+ * (0 = bottom of travel, 1 = top). Ward-Beck Audio Tap apps/faders FADER_RANGE is the same −80 … 0.
+ */
+export const FADER_TAPER: [number, number][] = [
+  [0, 1], [-5, 0.8784], [-10, 0.7621], [-15, 0.6315], [-20, 0.517], [-30, 0.3918], [-40, 0.2683], [-50, 0.1556],
+  [-60, 0.1002], [-70, 0.0465], [FADER_OFF, 0],
+];
+/** a level → where the cap sits, 0 bottom … 1 top */
+export function faderPos(db: number): number {
+  const v = Math.max(FADER_OFF, Math.min(FADER_MAX, db));
+  for (let i = 1; i < FADER_TAPER.length; i++) {
+    const [d0, p0] = FADER_TAPER[i - 1], [d1, p1] = FADER_TAPER[i];
+    if (v >= d1) return p1 + ((v - d1) / (d0 - d1)) * (p0 - p1);
+  }
+  return 0;
+}
+/** where the cap sits → its level, to the half dB (the bottom is off) */
+export function faderDb(pos: number): number {
+  const p = Math.max(0, Math.min(1, pos));
+  for (let i = 1; i < FADER_TAPER.length; i++) {
+    const [d0, p0] = FADER_TAPER[i - 1], [d1, p1] = FADER_TAPER[i];
+    if (p >= p1) return Math.round((d1 + ((p - p1) / (p0 - p1)) * (d0 - d1)) * 2) / 2;
+  }
+  return FADER_OFF;
+}
 /** the rack's own outputs: a channel may not take them */
 export const OWN = ['wbs-faders-master', 'wbs-faders-sub', 'wbs-faders-aux'];
 

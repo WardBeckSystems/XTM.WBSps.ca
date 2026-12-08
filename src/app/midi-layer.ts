@@ -17,7 +17,7 @@
  *              MUTE (= not CH ON) and SOLO switches (B0 0F zone / 2F port), ping answered (90 00 7F)
  */
 
-import { FADER_OFF, FADER_MAX, SENS_MIN, SENS_MAX, AUX_OFF, AUX_MAX, CHANNELS, faders, type FaderCh } from '../../Faders.WBSps.ca/web/faders';
+import { faderPos, faderDb, SENS_MIN, SENS_MAX, AUX_OFF, AUX_MAX, CHANNELS, faders, type FaderCh } from '../../Faders.WBSps.ca/web/faders';
 
 const DAEMON = 'http://localhost:8467';
 const KEY = 'xtm.midi';
@@ -31,7 +31,7 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(conf));
 type Ctl = 'lvl' | 'pan' | 'sens' | 'aux1' | 'aux2' | 'aux3' | 'aux4' | 'on' | 'solo' | 'filt' | 'comp';
 const CC: Record<Ctl, number> = { lvl: 7, pan: 10, sens: 12, aux1: 16, aux2: 17, aux3: 18, aux4: 19, on: 20, solo: 21, filt: 22, comp: 23 };
 const RANGE: Partial<Record<Ctl, [number, number]>> = {
-  lvl: [FADER_OFF, FADER_MAX], pan: [-1, 1], sens: [SENS_MIN, SENS_MAX],
+  pan: [-1, 1], sens: [SENS_MIN, SENS_MAX],
   aux1: [AUX_OFF, AUX_MAX], aux2: [AUX_OFF, AUX_MAX], aux3: [AUX_OFF, AUX_MAX], aux4: [AUX_OFF, AUX_MAX],
 };
 const SWITCH: Ctl[] = ['on', 'solo', 'filt', 'comp'];
@@ -55,8 +55,9 @@ function body(ch: number, k: Ctl, v: number): Record<string, unknown> {
   if (SWITCH.includes(k)) return { ch, [k]: v >= 0.5 };
   return { ch, [{ lvl: 'level_db', pan: 'pan', sens: 'sens_db' }[k as 'lvl' | 'pan' | 'sens']]: v };
 }
-const toUnit = (k: Ctl, v: number) => { const r = RANGE[k]; return r ? (Math.min(r[1], Math.max(r[0], v)) - r[0]) / (r[1] - r[0]) : v; };
-const fromUnit = (k: Ctl, u: number) => { const r = RANGE[k]; return r ? r[0] + Math.min(1, Math.max(0, u)) * (r[1] - r[0]) : (u >= 0.5 ? 1 : 0); };
+// the fader moves along the P&G taper (a motor fader's travel is the cap's): its unit is where the cap sits
+const toUnit = (k: Ctl, v: number) => { if (k === 'lvl') return faderPos(v); const r = RANGE[k]; return r ? (Math.min(r[1], Math.max(r[0], v)) - r[0]) / (r[1] - r[0]) : v; };
+const fromUnit = (k: Ctl, u: number) => { if (k === 'lvl') return faderDb(u); const r = RANGE[k]; return r ? r[0] + Math.min(1, Math.max(0, u)) * (r[1] - r[0]) : (u >= 0.5 ? 1 : 0); };
 
 // ── the ports ─────────────────────────────────────────────────────────────────────────────────────────────────────
 let access: MIDIAccess | null = null;
