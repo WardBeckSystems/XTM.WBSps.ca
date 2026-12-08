@@ -75,9 +75,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-DtEGSnBf.js"></script>
+  <script type="module" crossorigin src="./assets/main-CH0iYDHL.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/gooseneck-BSg_8jNU.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-D00_aC6g.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-K-T5KITU.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -155,13 +155,15 @@
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
-      <!-- STAGE (Stage.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
+      <!-- STAGE (PLACE.STAGE.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
       <div class="meter-unit routing-unit" id="stageStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="arenaStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="stadiumStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="studioStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="gatheringStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="audienceStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="concerthallStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="openfieldStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <!-- A566 (A566.WBSps.ca): the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 -->
@@ -277,6 +279,14 @@
           <button type="button" class="footer-view-btn" id="btnViewAudience" data-view="audience" role="menuitemradio" aria-checked="false" title="AUDIENCE: a television studio, the set up front and the audience on risers; across is left … right, how high up the risers how much toward the surrounds and the room, how tall how loud">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">AUDIENCE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewConcertHall" data-view="concerthall" role="menuitemradio" aria-checked="false" title="CONCERT HALL: the orchestra on the stage, the audience in the stalls; across is left … right, upstage more of the hall, how far back in the stalls how much toward the surrounds, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CONCERT HALL</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewOpenField" data-view="openfield" role="menuitemradio" aria-checked="false" title="OPEN FIELD: no walls, the listener in the middle; the angle is where it is heard from, how far away how late and how quiet, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">OPEN FIELD</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>
@@ -848,7 +858,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.8-14</span>
+            <span class="build-stamp">v26.12.8-15</span>
           </div>
         </div>
       </div>
