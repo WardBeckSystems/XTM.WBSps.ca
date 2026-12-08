@@ -475,12 +475,26 @@ export class DataStreamView {
    *  while a ring shows (data or transmitters tab, or an eye host). Otherwise they hit the TAP for nothing, and from a
    *  public page each one is a Local Network Access request. */
   private ringTimers: ShownTimer[] = [];
+  /** The flows whose rings an eye on screen draws: the lit input's, and the test point while it is clipped in. */
+  private eyeWants(): string[] {
+    const shown = [this.container, ...this.eyeHosts].some((h) => !!h?.isConnected && h.querySelector('canvas')?.checkVisibility?.() !== false
+      && !!h.querySelector('canvas'));
+    if (!shown) return [];
+    const lit = this.model?.power ? this.model.getSelectedInput() : 0;
+    const id = lit ? inputFlowId(inputAssignment(lit)) : null;
+    const tp = (this.mxlRings?.flows ?? []).find((f: any) => f.kind === 'testpoint')?.flow_id;
+    return [id, this.selectedFlowId === 'wbs-test-point' ? tp : null].filter((v): v is string => !!v);
+  }
   private startRingsPoll(): void {
     if (this.ringTimers.length) return;
     const poll = () => {
       if (!this.container || !this.container.isConnected) return;
       const port = this.selectedPort || 8467;
-      fetch(`http://localhost:${port}/api/mxl/rings?bins=360`)
+      // Lazy flow (user, 2026-12-07: "lazy load... = lazy flow", "the request for the flow has to be made", "flow grows
+      // dynamically as load shows"): the 360 steps only for the rings an eye on screen draws (the lit input, the test
+      // point); every other flow its heads and peak / RMS (the transmitters' bars). An eye coming on screen widens the
+      // ask, going off narrows it, and the flow carries just that.
+      fetch(`http://localhost:${port}/api/mxl/rings?bins=360&full=${encodeURIComponent(this.eyeWants().join(','))}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (d && Array.isArray(d.flows)) {
