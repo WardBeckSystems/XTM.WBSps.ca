@@ -163,6 +163,9 @@ export const fromT = (c: KnobCtl, t: number) => {
  *  scale's ticks outside a black fluted skirt (the flutes turn with it), the coloured cap lit from the top left
  *  (gradients in `KNOB_DEFS`) and its pointer line. */
 const TRAVEL = 270;
+/** The knob's face upright (pointer at 12 o'clock), for a host that turns its `.ir-flutes` and `.ir-ptr` by CSS
+ *  (--rot, WebRouter's AMS-81 pans: user, 2026-12-08 "the same … knobs as the eq M462"). */
+export const knobFaceSvg = (cap: Cap = 'black', ticks = 11): string => knobSvg(0.5, { cap, ticks });
 function knobSvg(t: number, c: KnobLook, positions?: number): string {
   const deg = (n: number) => (-TRAVEL / 2 + TRAVEL * Math.max(0, Math.min(1, n))) * (Math.PI / 180);
   const xy = (a: number, r: number, k: string) => `x${k}="${(20 + r * Math.sin(a)).toFixed(2)}" y${k}="${(20 - r * Math.cos(a)).toFixed(2)}"`;
