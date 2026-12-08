@@ -7,6 +7,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter</title>
   <link rel="icon" type="image/svg+xml" href="favicon-wbs-dark.svg" id="appFavicon" vite-ignore>
+  <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
+       full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
+       — src/app/rack-ratio.ts shows it; the same tests as src/app/lower-unit-switcher.ts PANEL -->
+  <style>html.xtm-panel-boot body { visibility: hidden; }</style>
+  <script>
+    (function() {
+      var p = +location.port;
+      if ((p > 7880 && p < 7889) || (p > 7890 && p < 7899) || /\/(M494|M7880|M7886)\.[1-8]\/?$/i.test(location.pathname) || /[?&]panel=/.test(location.search)) {
+        var h = document.documentElement;
+        h.classList.add('xtm-panel-boot');
+        setTimeout(function() { h.classList.remove('xtm-panel-boot'); }, 3000); // never hidden for good
+      }
+    })();
+  </script>
   <script>
     (function() {
       var host = location.hostname;

@@ -239,6 +239,10 @@ function fit(stage: HTMLElement): void {
   requestAnimationFrame(() => layoutFootTitles(stage));
   // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
   stage.classList.add('rack-fitted');
+  // a lone panel shown now, at its size (index.html hid it until this, its first fit)
+  if (document.documentElement.classList.contains('xtm-panel-boot') && stage.offsetWidth) {
+    requestAnimationFrame(() => document.documentElement.classList.remove('xtm-panel-boot'));
+  }
   if (stage.dataset.rackPages !== String(pages)) {
     stage.dataset.rackPages = String(pages);
     stage.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages } }));
