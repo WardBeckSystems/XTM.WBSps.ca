@@ -29,6 +29,7 @@
  * - carts:      the CARTS rack: the cart LIBRARY and eight PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter
  * - timing:     PTP grandmasters and clocks
+ * - schematic:  the signal flow as a hand-drawn Ward-Beck schematic (devices, IPs, selectors, levels, VU meters)
  * - logging:    telemetry export and the TAP's live log
  */
 
@@ -130,7 +131,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -151,6 +152,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   fadersroute: { ids: ['fadersRouteStage'], display: 'block' },
   a566: { ids: ['a566Stage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
+  schematic: { ids: ['schematicStage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
   distribution: { ids: ['distributionStage'], display: 'block' },
   sprockets: { ids: ['sprocketsStage'], display: 'block' },
@@ -218,7 +220,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // should be a drop up called Capture")
   ['CAPTURE', ['sprockets']],
   // the LTC generators with the clocks (user, 2026-12-06: "new modules under Science … LTC generators")
-  ['SCIENCE', ['timing', 'logging', 'ltc']],
+  ['SCIENCE', ['timing', 'logging', 'ltc', 'schematic']], // SCHEMATIC with them (user, 2026-12-08: "this should be in the science group")
   // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing"); the router since moved to
   // the top of INPUTS
   ['OUTPUTS', ['monitoring', 'distribution', 'mxl']],

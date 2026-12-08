@@ -56,6 +56,7 @@ import { initNoSound } from './app/no-sound';
 import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
+import { SchematicView } from './views/schematic-view';
 import { MonitorView, bindSoftStart } from '../Monitor.WBSps.ca/web';
 import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
@@ -240,6 +241,8 @@ export async function initApp(): Promise<void> {
   if (fadersRouteStageEl) new FadersView(fadersRouteStageEl, true).build();
   const a566StageEl = document.getElementById('a566Stage');
   if (a566StageEl) new A566View(a566StageEl).build();
+  const schematicStageEl = document.getElementById('schematicStage');
+  if (schematicStageEl) new SchematicView(schematicStageEl, webRouter).build();
   const ltcStageEl = document.getElementById('ltcStage');
   if (ltcStageEl) new LtcView(ltcStageEl).build();
   const cartsStageEl = document.getElementById('cartsStage');

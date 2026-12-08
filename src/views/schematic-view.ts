@@ -1,0 +1,458 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/**
+ * SCHEMATIC (SCIENCE drop-up): the signal flow drawn as a hand-drawn Ward-Beck schematic on 1970s copy paper (user,
+ * 2026-12-08: "a schematic editor of the flow. Think hand drawn schematic … all the devices as sources, their IPs … lines
+ * and boxes showing signal flow … the Ward-Beck schematics and title block … paper colour and make the ink like a 1970
+ * copy paper"; "All VU meters", "selectors", "knobs to manipulate should be drawn").
+ *
+ * Left to right, as the drawings run:
+ *   SOURCES (every device heard, by IP: its streams out, multicast group : port, channels)
+ *   → the AoIP NETWORK rail → the TAP (the flows it wraps and re-announces) and the router's network / MoIP receivers
+ *   → ROUTER INPUTS CH 1 … 9 (sound card, browser tab, POD-33 REF 1 … 4, Bit Buddy, Network, MoIP)
+ *   → per router output: its SELECTOR (contacts = the inputs, the wiper on what is routed), its LEVEL pot where it has a
+ *     knob, its VU meter, and where it goes (XTM-4 INPUT n, sound card, AES67 multicast).
+ * Live from the TAP (/api/discovery, /api/aoip, /api/pipeline) and the router, polled only while on screen.
+ *
+ * The editor: drag any block (its wires follow; kept in this browser), the wheel zooms, dragging the paper pans,
+ * double-click the paper to fit; click a title block field to write it.
+ */
+
+import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
+import { shownEvery } from '../modules/visible-loop';
+
+const DAEMON = 'http://localhost:8467';
+const POS_KEY = 'xtm.schematic.pos';
+const TB_KEY = 'xtm.schematic.title';
+
+/** what the router tells the schematic */
+export interface SchematicRouter { matrix: boolean[][]; inAlias?: string[]; speakerLevel?: number }
+
+type Side = 'l' | 'r';
+interface Pin { id: string; side: Side; y: number; label?: string; sub?: string }
+interface Block { id: string; x: number; y: number; w: number; h: number; draw: (b: Block) => string; pins: Pin[] }
+interface Wire { a: [string, string]; b: [string, string] | 'rail'; arrow?: boolean; label?: string; /** its vertical run this far left of the target, so runs side by side don't overlap */ jog?: number }
+
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const dns = (s: string) => s.replace(/\\(\d{3})/g, (_, d) => String.fromCharCode(+d));
+const up = (s: unknown) => esc(dns(String(s ?? '')).toUpperCase());
+const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const T = (x: number, y: number, s: string, cls = '', anchor = 'start') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="sc-t ${cls}" text-anchor="${anchor}">${s}</text>`;
+/** the year as the archive writes it: YYYY|n (n = YYYY - 1967) */
+const yearMark = (d = new Date()) => `${d.getFullYear()}|${d.getFullYear() - 1967}`;
+
+interface Wild { protocol: string; name: string; origin_ip: string; multicast_ip: string | null; port: number | null; channels: number | null; sample_rate: number | null; encoding: string | null; translated: string | null }
+interface Wrapped { id: string; name: string; from: string; multicast_ip: string; port: number; channels: number; on_sap?: boolean; on_ravenna?: boolean; on_nmos?: boolean }
+interface Mine { key: string; name: string; running: boolean; multicast_ip: string; port: number; channels: number }
+
+export class SchematicView {
+  private svg!: SVGSVGElement;
+  private sheet!: SVGGElement;
+  private pos: Record<string, [number, number]> = {};
+  private title: Record<string, string> = {};
+  private view = { x: 0, y: 0, k: 1 };
+  private fitted = false;
+  private data: { wild: Wild[]; wrapped: Wrapped[]; mine: Mine[]; dante: { name: string; ip: string; manufacturer?: string }[]; cards: string[]; tapIp: string; tapHost: string; mxl: string } =
+    { wild: [], wrapped: [], mine: [], dante: [], cards: [], tapIp: '', tapHost: '', mxl: '' };
+  private online = false;
+  private blocks: Block[] = [];
+  private wires: Wire[] = [];
+  private W = 2300;
+  private H = 1500;
+  private key = '';
+
+  constructor(private el: HTMLElement, private router?: SchematicRouter | null) {}
+
+  build(): this {
+    try { this.pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}'); } catch { /* private window */ }
+    try { this.title = JSON.parse(localStorage.getItem(TB_KEY) || '{}'); } catch { /* private window */ }
+    this.el.classList.add('sc-unit');
+    this.el.innerHTML = `<div class="sc-desk"><svg class="sc-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Signal flow schematic">
+      <defs>
+        <!-- the hand: a pen line that wanders a little -->
+        <filter id="sc-hand" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="wob"/>
+          <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="hand"/>
+          <!-- the copy: toner that took unevenly, a little soft -->
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.55" result="take"/>
+          <feComposite in="hand" in2="take" operator="in" result="inked"/>
+          <feGaussianBlur in="inked" stdDeviation="0.35"/>
+        </filter>
+        <filter id="sc-paper" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="2" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.38  0 0 0 0 0.28  0 0 0 0.16 0"/>
+        </filter>
+        <radialGradient id="sc-age" cx="50%" cy="45%" r="75%"><stop offset="0.6" stop-color="#b9a97c" stop-opacity="0"/><stop offset="1" stop-color="#9c8a58" stop-opacity="0.32"/></radialGradient>
+        <marker id="sc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1.5 L9.5 5 L0 8.5" class="sc-arrowhead"/></marker>
+      </defs>
+      <g class="sc-view"><g class="sc-sheet"></g></g></svg></div>`;
+    this.svg = this.el.querySelector('svg')!;
+    this.sheet = this.el.querySelector('.sc-sheet')!;
+    this.wire();
+    shownEvery(this.el, 5000, () => { void this.poll(); });
+    window.addEventListener('resize', () => { if (this.el.offsetWidth) this.fit(); });
+    return this;
+  }
+
+  // ───────────────────────── data ─────────────────────────
+
+  private async poll(): Promise<void> {
+    const get = async (p: string) => {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3000);
+      try { const r = await fetch(`${DAEMON}${p}`, { signal: ctl.signal, cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); }
+    };
+    const [disc, aoip, pipe] = await Promise.all([get('/api/discovery'), get('/api/aoip'), get('/api/pipeline')]);
+    this.online = !!(disc || aoip || pipe);
+    const nodes: { name: string; ip: string; host?: string }[] = aoip?.nmos?.nodes ?? [];
+    const tap = nodes.find((n) => /tap/i.test(dns(n.name)));
+    const l3 = pipe?.layers?.layer3_shared_memory_mxl?.telemetry;
+    this.data = {
+      wild: disc?.wild ?? [],
+      wrapped: disc?.wrapped ?? [],
+      mine: (disc?.mine ?? []).filter((m: Mine) => m.running),
+      dante: aoip?.dante?.devices ?? [],
+      cards: (pipe?.layers?.layer1_kernel_hardware?.telemetry?.cards ?? []) as string[],
+      tapIp: tap?.ip ?? '', tapHost: (tap?.host ?? '').replace(/\.local\.?$/, ''),
+      mxl: l3?.domain_id ?? '',
+    };
+    const r = this.router;
+    const key = JSON.stringify([this.data, r?.matrix, r?.inAlias, r?.speakerLevel, this.online]);
+    if (key === this.key) return;
+    this.key = key;
+    this.layout();
+    this.render();
+    if (!this.fitted) { this.fit(); this.fitted = true; }
+  }
+
+  // ───────────────────────── layout ─────────────────────────
+
+  private layout(): void {
+    const B: Block[] = [], Wr: Wire[] = [];
+    const d = this.data;
+    const at = (id: string, x: number, y: number): [number, number] => this.pos[id] ?? [x, y];
+    const add = (id: string, x0: number, y0: number, w: number, h: number, pins: Pin[], draw: (b: Block) => string) => {
+      const [x, y] = at(id, x0, y0);
+      const b = { id, x, y, w, h, pins, draw };
+      B.push(b);
+      return b;
+    };
+
+    // ── SOURCES: every device heard, by its IP ──
+    const devs = new Map<string, { names: Set<string>; protos: Set<string>; streams: Wild[]; extra?: string }>();
+    const dev = (ip: string) => { let v = devs.get(ip); if (!v) devs.set(ip, (v = { names: new Set(), protos: new Set(), streams: [] })); return v; };
+    for (const w of d.wild) {
+      if (!w.origin_ip || w.origin_ip === d.tapIp) continue;
+      const v = dev(w.origin_ip);
+      v.protos.add(w.protocol.toUpperCase());
+      if (w.protocol === 'dante' || w.protocol === 'nmos') v.names.add(dns(w.name));
+      if (w.multicast_ip) {
+        const same = v.streams.find((s) => s.multicast_ip === w.multicast_ip && s.port === w.port);
+        if (!same) v.streams.push(w);
+        else if (!same.translated && w.translated) same.translated = w.translated;
+      }
+    }
+    for (const dd of d.dante) { const v = dev(dd.ip); v.names.add(dns(dd.name)); v.protos.add('DANTE'); if (dd.manufacturer) v.extra = dd.manufacturer; }
+    let y = 110;
+    const srcX = 60, srcW = 330;
+    const ips = [...devs.keys()].sort((a, b) => a.split('.').map(Number).reduce((s, n) => s * 256 + n, 0) - b.split('.').map(Number).reduce((s, n) => s * 256 + n, 0));
+    for (const ip of ips) {
+      const v = devs.get(ip)!;
+      const names = v.names.size ? [...v.names] : [v.streams[0]?.name ? `${dns(v.streams[0].name).split(/[-\s]/)[0]} DEVICE` : 'DEVICE'];
+      const rows = Math.max(1, v.streams.length);
+      const h = 62 + rows * 30;
+      const pins: Pin[] = v.streams.length
+        ? v.streams.map((s, i) => ({ id: `s${i}`, side: 'r', y: 62 + i * 30 + 12, label: cut(dns(s.name), 26), sub: `${s.multicast_ip}:${s.port}  ${s.channels ?? '?'} CH ${s.encoding ?? ''}` }))
+        : [{ id: 's0', side: 'r', y: 74, label: [...v.protos].join(' / '), sub: 'NO MULTICAST ANNOUNCED' }];
+      add(`dev:${ip}`, srcX, y, srcW, h, pins, (b) => this.boxSvg(b, names.map((n) => cut(n.toUpperCase(), 30)), `IP ${ip}${v.extra ? `  · ${v.extra.toUpperCase()}` : ''}`, [...v.protos].join(' · ')));
+      pins.forEach((p) => Wr.push({ a: [`dev:${ip}`, p.id], b: 'rail' }));
+      y += h + 34;
+    }
+    const srcBottom = Math.max(y, 700);
+
+    // ── the TAP: what it wraps, re-announced ──
+    const railX = 470;
+    this.railX = this.pos.rail?.[0] ?? railX;
+    const tapX = 560, tapW = 360;
+    const wr = d.wrapped;
+    const tapH = 96 + Math.max(1, wr.length) * 30;
+    const tapPins: Pin[] = wr.map((w, i) => ({ id: w.id, side: 'l', y: 96 + i * 30, label: `${w.id.toUpperCase()}  ${cut(dns(w.name), 24)}`, sub: `${w.multicast_ip}:${w.port}  ${w.channels} CH  ${[w.on_sap && 'SAP', w.on_ravenna && 'RAVENNA', w.on_nmos && 'NMOS'].filter(Boolean).join(' ') || 'NOT ANNOUNCED'}` }));
+    add('tap', tapX, 110, tapW, tapH, tapPins, (b) => this.boxSvg(b, ['WARD-BECK AUDIO TAP', 'DISCOVERY · WRAPPED FLOWS'], `${d.tapHost ? `${d.tapHost.toUpperCase()}  ` : ''}IP ${d.tapIp || '—'}`, this.online ? `MXL ${d.mxl.toUpperCase()}` : 'TAP NOT ANSWERING'));
+    tapPins.forEach((p) => Wr.push({ a: ['tap', p.id], b: 'rail', arrow: true }));
+
+    // ── the router's sources ──
+    const rIn = INPUTS.map((c, i) => ({ id: `ch${i}`, side: 'r' as Side, y: 70 + i * 34, label: `${c.tag}  ${cut((this.router?.inAlias?.[i] || c.name).toUpperCase(), 20)}` }));
+    const rInL = INPUTS.map((_, i) => ({ id: `in${i}`, side: 'l' as Side, y: 70 + i * 34 }));
+    const ry = 130 + tapH + 60;
+    add('rin', 1040, ry, 250, 70 + INPUTS.length * 34, [...rIn, ...rInL], (b) => {
+      // the inputs joined on BUS A, which runs on to every output's selector
+      const bx = b.x + b.w + 14, y0 = b.y + 70, y1 = b.y + 70 + (INPUTS.length - 1) * 34, ym = Math.round((y0 + y1) / 2);
+      return this.boxSvg(b, ['ROUTER INPUTS'], 'CH 1 … 9', '')
+        + `<line x1="${bx}" y1="${y0}" x2="${bx}" y2="${y1}" class="sc-ink sc-railline"/>`
+        + `<line x1="${bx}" y1="${ym}" x2="${bx + 70}" y2="${ym}" class="sc-ink" marker-end="url(#sc-arrow)"/>`
+        + T(bx + 8, ym - 8, 'BUS A', 'sc-pin') + T(bx + 8, ym + 16, 'TO SW1 … SW22', 'sc-pinsub');
+    });
+    // what feeds each input
+    const cardY = ry;
+    const cards = d.cards.map((c) => c.replace(/^card (\d+): [^[]*\[([^\]]*)\], device (\d+): ([^[]*)\[?([^\]]*)\]?/, (_, n, card, dv, name, label) => `${n}.${dv} ${card} ${label || name}`.trim()));
+    add('alsa', 640, cardY, 300, 70 + Math.max(1, Math.min(cards.length, 10)) * 18, [{ id: 'o', side: 'r', y: 44, label: '' }], (b) => this.boxSvg(b, ['ALSA HARDWARE'], `${cards.length} PCM DEVICES`, '', cards.slice(0, 10).map((c) => cut(c.toUpperCase(), 40))));
+    Wr.push({ a: ['alsa', 'o'], b: ['rin', 'in0'], arrow: true });
+    const genY = cardY + 90 + Math.min(cards.length, 10) * 18;
+    add('tab', 640, genY, 300, 64, [{ id: 'o', side: 'r', y: 40 }], (b) => this.boxSvg(b, ['BROWSER TAB'], 'getDisplayMedia', ''));
+    Wr.push({ a: ['tab', 'o'], b: ['rin', 'in1'], arrow: true });
+    add('pod', 640, genY + 90, 300, 190, [0, 1, 2, 3].map((i) => ({ id: `r${i}`, side: 'r' as Side, y: 50 + i * 36 })), (b) => this.podSvg(b));
+    [0, 1, 2, 3].forEach((i) => Wr.push({ a: ['pod', `r${i}`], b: ['rin', `in${2 + i}`], arrow: true }));
+    add('bits', 640, genY + 306, 300, 64, [{ id: 'o', side: 'r', y: 40 }], (b) => this.boxSvg(b, ['ABS-1 BIT BUDDY'], 'BIT SPITTER', ''));
+    Wr.push({ a: ['bits', 'o'], b: ['rin', 'in6'], arrow: true });
+    add('netrx', 640, genY + 396, 300, 120, [{ id: 'i', side: 'l', y: 40 }, { id: 'o', side: 'r', y: 40 }, { id: 'i2', side: 'l', y: 86 }, { id: 'o2', side: 'r', y: 86 }], (b) => this.boxSvg(b, ['TAP RECEIVERS'], 'AMS-81 FOLD-DOWN', '', ['NETWORK  (wbs-network-rx)', '', 'MOIP  (wbs-moip-rx)'].map((s) => s.toUpperCase())));
+    Wr.push({ a: ['netrx', 'i'], b: 'rail', arrow: true }, { a: ['netrx', 'i2'], b: 'rail', arrow: true });
+    Wr.push({ a: ['netrx', 'o'], b: ['rin', 'in7'], arrow: true }, { a: ['netrx', 'o2'], b: ['rin', 'in8'], arrow: true });
+
+    Wr.forEach((w) => { if (Array.isArray(w.b) && w.b[0] === 'rin') w.jog = 24 + (8 - +w.b[1].slice(2)) * 9; });
+    // ── per output: SELECTOR → LEVEL → VU → where it goes ──
+    const m = this.router?.matrix ?? [];
+    const colX = [1420, 1990], rowH = 96, perCol = Math.ceil(OUTPUTS.length / 2), oy = 110;
+    OUTPUTS.forEach((o, c) => {
+      const col = Math.floor(c / perCol), row = c % perCol;
+      const x = colX[col], yy = oy + row * rowH;
+      const on = INPUTS.map((_, r) => !!m[r]?.[c]);
+      const pot = c === 4 || c === 5; // the sound card outs have their knob (MON LEVEL)
+      add(`out:${c}`, x, yy, 400, 80, [{ id: 'i', side: 'l', y: 40 }], (b) => this.stripSvg(b, o, on, pot ? (this.router?.speakerLevel ?? 0.7) : null, c));
+    });
+    this.H = Math.max(srcBottom, oy + perCol * rowH, genY + 560) + 260;
+    this.W = 2560;
+    this.blocks = B;
+    this.wires = Wr;
+  }
+  private railX = 470;
+
+  // ───────────────────────── drawing ─────────────────────────
+
+  /** A box: its title lines, the IP and what it speaks, any listed lines, and its pins with their labels outside. */
+  private boxSvg(b: Block, title: string[], ip: string, proto: string, lines: string[] = []): string {
+    let s = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" class="sc-box"/>`;
+    title.forEach((t, i) => { s += T(b.x + b.w / 2, b.y + 22 + i * 17, esc(t), i ? 'sc-sub' : 'sc-title', 'middle'); });
+    const y0 = b.y + 22 + title.length * 17;
+    s += T(b.x + 10, y0 + 2, esc(ip), 'sc-ip');
+    if (proto) s += T(b.x + b.w - 10, y0 + 2, esc(proto), 'sc-proto', 'end');
+    lines.forEach((l, i) => { s += T(b.x + 14, y0 + 22 + i * 18, esc(l), 'sc-line'); });
+    for (const p of b.pins) {
+      const px = p.side === 'r' ? b.x + b.w : b.x, py = b.y + p.y;
+      s += `<line x1="${px}" y1="${py}" x2="${px + (p.side === 'r' ? 14 : -14)}" y2="${py}" class="sc-ink"/>`;
+      if (p.label) s += T(p.side === 'r' ? px - 8 : px + 8, py - 3, up(p.label), 'sc-pin', p.side === 'r' ? 'end' : 'start');
+      if (p.sub) s += T(p.side === 'r' ? px - 8 : px + 8, py + 11, esc(p.sub), 'sc-pinsub', p.side === 'r' ? 'end' : 'start');
+    }
+    return s;
+  }
+
+  /** The POD-33: four oscillators (a circle with its sine) each to its REF output. */
+  private podSvg(b: Block): string {
+    let s = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" class="sc-box"/>` + T(b.x + b.w / 2, b.y + 22, 'POD-33 REFERENCE TONES', 'sc-title', 'middle');
+    b.pins.forEach((p, i) => {
+      const cx = b.x + 60, cy = b.y + p.y;
+      s += `<circle cx="${cx}" cy="${cy}" r="13" class="sc-ink"/><path d="M${cx - 8} ${cy} q4 -9 8 0 t8 0" class="sc-ink"/>`;
+      s += `<line x1="${cx + 13}" y1="${cy}" x2="${b.x + b.w + 14}" y2="${cy}" class="sc-ink"/>` + T(cx + 24, cy - 4, `REF ${i + 1}`, 'sc-pin');
+      s += T(cx - 22, cy + 4, `G${i + 1}`, 'sc-ref', 'end');
+    });
+    return s;
+  }
+
+  /**
+   * One router output: the SELECTOR (a rotary switch; contacts 1 … 9 = ROUTER INPUTS CH 1 … 9, the wiper on each one
+   * routed), its LEVEL pot where it has a knob, its VU meter, and the arrow to where it goes.
+   */
+  private stripSvg(b: Block, o: { tag: string; name: string; sub?: string }, on: boolean[], level: number | null, c: number): string {
+    const x = b.x, cy = b.y + 40;
+    let s = `<line x1="${x - 14}" y1="${cy}" x2="${x}" y2="${cy}" class="sc-ink"/>`;
+    // the selector: nine contacts on an arc, the common on its right
+    const sx = x + 60, n = INPUTS.length;
+    const com: [number, number] = [sx + 34, cy];
+    for (let i = 0; i < n; i++) {
+      const a = (-70 + (140 * i) / (n - 1)) * (Math.PI / 180);
+      const px = sx - 6 + Math.cos(a) * -12, py = cy + Math.sin(a) * 30;
+      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.6" class="sc-contact${on[i] ? ' sc-on' : ''}"/>`;
+      if (i === 0 || i === n - 1 || on[i]) s += T(px - 6, py + 3, String(i + 1), 'sc-ref', 'end');
+      if (on[i]) s += `<line x1="${com[0]}" y1="${com[1]}" x2="${(px + 3).toFixed(1)}" y2="${py.toFixed(1)}" class="sc-ink sc-wiper"/>`;
+    }
+    s += `<line x1="${x}" y1="${cy}" x2="${sx - 30}" y2="${cy}" class="sc-ink sc-bus"/>` + T(sx - 46, cy - 6, 'A', 'sc-ref', 'middle');
+    s += `<circle cx="${com[0]}" cy="${com[1]}" r="2.6" class="sc-ink"/>` + T(sx + 4, cy + 46, `SW${c + 1}`, 'sc-ref', 'middle');
+    let ex = com[0] + 4;
+    // the knob: a pot, its wiper arrow where it is set
+    if (level !== null) {
+      const px = ex + 30;
+      s += `<line x1="${com[0]}" y1="${cy}" x2="${px}" y2="${cy}" class="sc-ink"/>`;
+      s += `<path d="M${px} ${cy} l4 -6 l6 12 l6 -12 l6 12 l6 -12 l6 12 l4 -6" class="sc-ink"/>`;
+      const wx = px + 2 + level * 34;
+      s += `<line x1="${wx}" y1="${cy - 22}" x2="${wx}" y2="${cy - 8}" class="sc-ink" marker-end="url(#sc-arrow)"/>` + T(px + 19, cy + 22, `LEVEL ${Math.round(level * 100)}%`, 'sc-ref', 'middle');
+      ex = px + 38;
+    }
+    // the VU meter, bridged across the line
+    const vx = ex + 44;
+    s += `<line x1="${level !== null ? ex : com[0]}" y1="${cy}" x2="${b.x + b.w - 40}" y2="${cy}" class="sc-ink"/>`;
+    s += `<circle cx="${vx}" cy="${cy}" r="2.4" class="sc-dot"/><line x1="${vx}" y1="${cy}" x2="${vx}" y2="${cy + 16}" class="sc-ink"/>`;
+    s += `<circle cx="${vx}" cy="${cy + 30}" r="14" class="sc-ink sc-meter"/>` + T(vx, cy + 34, 'VU', 'sc-ref', 'middle');
+    s += `<line x1="${vx - 9}" y1="${cy + 38}" x2="${vx + 9}" y2="${cy + 21}" class="sc-ink" marker-end="url(#sc-arrow)"/>`;
+    s += `<line x1="${vx - 4}" y1="${cy + 44}" x2="${vx + 4}" y2="${cy + 44}" class="sc-ink"/>`;
+    // where it goes
+    s += `<line x1="${b.x + b.w - 40}" y1="${cy}" x2="${b.x + b.w}" y2="${cy}" class="sc-ink" marker-end="url(#sc-arrow)"/>`;
+    s += T(b.x + b.w - 40, cy - 10, up(o.tag), 'sc-pin', 'end');
+    s += T(b.x + b.w - 40, cy + 16, up(cut(o.name, 22)), 'sc-pinsub', 'end');
+    const dest = /^MTR (\d)/.exec(o.tag)?.[1];
+    s += T(b.x + b.w + 6, cy + 4, dest ? `XTM-4 INPUT ${dest}` : /^HW/.test(o.tag) ? 'SOUND CARD' : 'AES67', 'sc-dest');
+    return s;
+  }
+
+  /** The Ward-Beck title block: the WBS logo and name, the title, the drawing number and the issue, as on the 1985 sheets. */
+  private titleBlock(): string {
+    const w = 540, h = 150, x = this.W - w - 50, y = this.H - h - 40;
+    const f = (k: string, d: string) => esc(this.title[k] ?? d);
+    return `<g class="sc-tb">`
+      + `<rect x="${x}" y="${y + 6}" width="62" height="28" rx="7" class="sc-ink sc-logo"/>` + T(x + 31, y + 27, 'WBS', 'sc-logo-t', 'middle')
+      + T(x + 74, y + 28, 'WARD-BECK SYSTEMS', 'sc-tb-name')
+      + T(x + w / 2, y + 62, f('model', 'XTM'), 'sc-tb-t sc-edit" data-tb="model', 'middle')
+      + T(x + w / 2, y + 86, f('title', 'SIGNAL FLOW'), 'sc-tb-t sc-edit" data-tb="title', 'middle')
+      + T(x + w / 2, y + 110, f('kind', 'SCHEMATIC'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
+      + T(x, y + 142, `B ${f('dwg', '14-900-02-001')}`, 'sc-tb-no sc-edit" data-tb="dwg', 'start')
+      + T(x + w, y + 142, `ISS.${f('iss', '1')}`, 'sc-tb-no sc-edit" data-tb="iss', 'end')
+      + T(x + w / 2, y + 142, `DATE ${yearMark()}`, 'sc-ref', 'middle')
+      + `</g>`;
+  }
+
+  private notes(): string {
+    const x = this.W - 640, y = this.H - 330;
+    return T(x, y, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note')
+      + T(x, y + 22, '1.  ALL STREAMS L24 / 48 kHz UNLESS OTHERWISE SPECIFIED.', 'sc-note')
+      + T(x, y + 42, '2.  MULTICAST GROUP : PORT AS ANNOUNCED (SAP / RAVENNA / NMOS).', 'sc-note')
+      + T(x, y + 62, '3.  SELECTOR CONTACTS 1 … 9 = ROUTER INPUTS CH 1 … 9 (BUS A).', 'sc-note')
+      + T(x, y + 82, '4.  DRAWN LIVE FROM THE TAP; BLOCKS MAY BE MOVED BY HAND.', 'sc-note');
+  }
+
+  private pinAt(id: string, pin: string): [number, number, Side] | null {
+    const b = this.blocks.find((v) => v.id === id); const p = b?.pins.find((v) => v.id === pin);
+    if (!b || !p) return null;
+    return [b.x + (p.side === 'r' ? b.w + 14 : -14), b.y + p.y, p.side];
+  }
+
+  private wireSvg(w: Wire): string {
+    const a = this.pinAt(w.a[0], w.a[1]);
+    if (!a) return '';
+    const [ax, ay] = a;
+    if (w.b === 'rail') {
+      // straight across to the rail, a dot where it joins
+      return `<path d="M${ax} ${ay} H${this.railX}" class="sc-ink"${w.arrow ? ' marker-start="url(#sc-arrow)"' : ''}/><circle cx="${this.railX}" cy="${ay}" r="3" class="sc-dot"/>`;
+    }
+    const b = this.pinAt(w.b[0], w.b[1]);
+    if (!b) return '';
+    const [bx, by] = b;
+    const mx = w.jog !== undefined ? bx - w.jog : Math.round((ax + bx) / 2);
+    return `<path d="M${ax} ${ay} H${mx} V${by} H${bx}" class="sc-ink"${w.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`;
+  }
+
+  private render(): void {
+    const ys = this.wires.filter((w) => w.b === 'rail').map((w) => this.pinAt(w.a[0], w.a[1])?.[1] ?? 0);
+    const r0 = Math.min(100, ...ys) - 20, r1 = Math.max(400, ...ys) + 40;
+    this.svg.setAttribute('viewBox', `0 0 ${this.W} ${this.H}`);
+    this.sheet.innerHTML = `<rect class="sc-paper" width="${this.W}" height="${this.H}"/>`
+      + `<rect width="${this.W}" height="${this.H}" filter="url(#sc-paper)"/><rect width="${this.W}" height="${this.H}" fill="url(#sc-age)"/>`
+      + `<g class="sc-inkl" filter="url(#sc-hand)">`
+      + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
+      + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1420, 74, 'OUTPUTS · SELECTORS · LEVELS · VU METERS', 'sc-head')
+      + `<g class="sc-rail" data-block="rail"><line x1="${this.railX}" y1="${r0}" x2="${this.railX}" y2="${r1}" class="sc-ink sc-railline"/>`
+      + T(this.railX, r0 - 10, 'AoIP NETWORK', 'sc-sub', 'middle') + `</g>`
+      + this.wires.map((w) => this.wireSvg(w)).join('')
+      + this.blocks.map((b) => `<g class="sc-block" data-block="${esc(b.id)}">${b.draw(b)}</g>`).join('')
+      + this.notes() + this.titleBlock()
+      + `</g>`;
+  }
+
+  // ───────────────────────── the editor ─────────────────────────
+
+  private fit(): void {
+    const r = this.svg.getBoundingClientRect();
+    if (!r.width) return;
+    this.view = { x: 0, y: 0, k: 1 };
+    this.apply();
+  }
+  private apply(): void {
+    this.el.querySelector<SVGGElement>('.sc-view')!.setAttribute('transform', `translate(${this.view.x} ${this.view.y}) scale(${this.view.k})`);
+  }
+  /** the pointer in sheet units */
+  private pt(e: PointerEvent | WheelEvent): [number, number] {
+    const m = this.svg.getScreenCTM();
+    if (!m) return [0, 0];
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    return [(p.x - this.view.x) / this.view.k, (p.y - this.view.y) / this.view.k];
+  }
+
+  private wire(): void {
+    let drag: { id: string; dx: number; dy: number } | null = null;
+    let pan: { x: number; y: number; vx: number; vy: number } | null = null;
+    this.svg.addEventListener('pointerdown', (e) => {
+      const t = e.target as Element;
+      if (t.closest('.sc-edit')) return;
+      const g = t.closest<SVGGElement>('[data-block]');
+      const [x, y] = this.pt(e);
+      if (g) {
+        const id = g.dataset.block!;
+        if (id === 'rail') drag = { id, dx: x - this.railX, dy: 0 };
+        else { const b = this.blocks.find((v) => v.id === id); if (b) drag = { id, dx: x - b.x, dy: y - b.y }; }
+      } else {
+        const m = this.svg.getScreenCTM();
+        pan = { x: e.clientX, y: e.clientY, vx: this.view.x, vy: this.view.y };
+        if (m) pan = { ...pan, x: e.clientX / m.a, y: e.clientY / m.d };
+      }
+      this.svg.setPointerCapture(e.pointerId);
+    });
+    this.svg.addEventListener('pointermove', (e) => {
+      if (drag) {
+        const [x, y] = this.pt(e);
+        if (drag.id === 'rail') { this.railX = Math.round(x - drag.dx); this.pos.rail = [this.railX, 0]; }
+        else {
+          const b = this.blocks.find((v) => v.id === drag!.id);
+          if (b) { b.x = Math.round((x - drag.dx) / 5) * 5; b.y = Math.round((y - drag.dy) / 5) * 5; this.pos[b.id] = [b.x, b.y]; }
+        }
+        this.render();
+      } else if (pan) {
+        const m = this.svg.getScreenCTM();
+        const sx = m ? e.clientX / m.a : e.clientX, sy = m ? e.clientY / m.d : e.clientY;
+        this.view.x = pan.vx + (sx - pan.x); this.view.y = pan.vy + (sy - pan.y);
+        this.apply();
+      }
+    });
+    const end = () => {
+      if (drag) { try { localStorage.setItem(POS_KEY, JSON.stringify(this.pos)); } catch { /* private window */ } }
+      drag = null; pan = null;
+    };
+    this.svg.addEventListener('pointerup', end);
+    this.svg.addEventListener('pointercancel', end);
+    this.svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const [x, y] = this.pt(e);
+      const k = Math.max(0.3, Math.min(6, this.view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      this.view.x += (this.view.k - k) * x; this.view.y += (this.view.k - k) * y; this.view.k = k;
+      this.apply();
+    }, { passive: false });
+    this.svg.addEventListener('dblclick', (e) => {
+      if ((e.target as Element).closest('[data-block], .sc-edit')) return;
+      this.fit();
+    });
+    // the title block: click a field to write it
+    this.svg.addEventListener('click', (e) => {
+      const t = (e.target as Element).closest<SVGTextElement>('.sc-edit');
+      if (!t) return;
+      const k = t.dataset.tb!;
+      const r = t.getBoundingClientRect(), host = this.el.getBoundingClientRect();
+      const inp = document.createElement('input');
+      inp.className = 'sc-input';
+      inp.value = this.title[k] ?? (t.textContent ?? '').replace(/^B |^ISS\./, '');
+      Object.assign(inp.style, { left: `${r.left - host.left - 8}px`, top: `${r.top - host.top - 4}px`, width: `${Math.max(120, r.width + 40)}px`, height: `${r.height + 8}px` });
+      this.el.appendChild(inp);
+      inp.focus(); inp.select();
+      const done = (keep: boolean) => {
+        if (keep) { this.title[k] = inp.value.toUpperCase(); try { localStorage.setItem(TB_KEY, JSON.stringify(this.title)); } catch { /* private window */ } }
+        inp.remove(); this.render();
+      };
+      inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') done(false); });
+      inp.addEventListener('blur', () => { if (inp.isConnected) done(true); });
+    });
+  }
+}

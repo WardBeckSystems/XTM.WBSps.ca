@@ -38,6 +38,7 @@
 @import "./components/monitor-knob.css";
 @import "./components/timing.css";
 @import "./components/discovery.css";
+@import "./components/schematic.css";
 @import "../Monitor.WBSps.ca/web/monitor.css";
 @import "./components/masking-tape.css";
 @import "components/pg-fader.css";
