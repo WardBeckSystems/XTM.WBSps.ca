@@ -33,7 +33,7 @@ function atoms(bay: Element): Piece[] {
   const out: Piece[] = [];
   const walk = (el: Element) => {
     for (const c of Array.from(el.children)) {
-      if (c.classList.contains('rack-blank')) continue;
+      if (c.classList.contains('rack-blank') || c.hasAttribute('data-rack-spare')) continue; // a spare: only in blanks' room
       const cs = getComputedStyle(c);
       if (cs.display === 'none') continue;
       if (cs.display === 'contents') { walk(c); continue; }
@@ -274,14 +274,24 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
       }
       used += p.u;
     }
+    // spares (data-rack-spare, user, 2026-12-08: "if there is ever 3 spaces … include the CM10 ball here"): a module
+    // that stands in the blanks' room when a one-row rack has that many free after the piece before it; else hidden
+    const spares = [...bay.querySelectorAll<HTMLElement>('[data-rack-spare]')];
+    spares.forEach((sp) => { sp.style.display = 'none'; });
     if (!pieces[i].length || r > rows || used > cap) return; // overflowing: it scrolls, no room for blanks
     // (the piece may sit in a display: contents wrapper of the bay: the blanks go beside it there)
     for (const [el, n] of fill) el.parentElement?.insertBefore(make(n, 'b'), el);
     if (rows === 1) {
-      const free = cap - used;
+      let free = cap - used;
       // a row the modules fill gets no blank: a blank is always a whole module (1.6 × 3U, wbs-modules.css), so one
       // more pushed the row a module too wide and it scrolled the first module out of sight (user, 2026-12-05: "lost
       // a module"); what is under a module's width shows as the bay's own panel
+      for (const sp of spares) {
+        const u = Math.max(1, +(sp.dataset.rackUnits || 1)), prev = sp.previousElementSibling;
+        if (free < u || !prev || prev.classList.contains('rack-spill') || getComputedStyle(prev).display === 'none') continue;
+        sp.style.display = '';
+        free -= u;
+      }
       if (!free) return;
       // sticky east: every blank to the left
       if (east) { bay.prepend(make(free, 'l')); return; }
