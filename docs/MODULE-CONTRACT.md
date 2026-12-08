@@ -12,9 +12,12 @@ A rack with an engine in the Audio Tap is one public repo, `<Name>.WBSps.ca`, ho
 its Tap plugin (one crate, or `rust/<crate>/` for more than one), mounted in the Tap as `modules/<Name>.WBSps.ca/`
 and built in the Tap's workspace against its `plugin/` contract. Change both in the one repo, then move both
 pointers (XTM and Tap). So far: COMS, Sprockets, Cart-Library (the PL400s' engine too), P160, PreMix, Faders, LTC,
-Stage (`rust/stage` + `rust/venues` for Arena, Stadium, Studio, Gathering, StudioAudience); Generators the same, as
-`Generators/` in the Tap. The DISTRIBUTION engine is still inside the Tap's `apps/discovery` (its DAs are
-discovery's wrapped streams).
+Stage (`rust/stage` + `rust/venues` for Arena, Stadium, Studio, Gathering, StudioAudience), Distribution (it hands its
+DAs' outputs to the Tap's Discovery to announce, through Discovery's service), Microcom-Simulator (the MicroCOM matrix
+engine, `rust/`, beside the simulator it mirrors; its face is COMS's MICROCOM III), Monitor (`rust/headphones` for
+the M475As, `rust/bluetooth`); Generators the same, as
+`Generators/` in the Tap. What a plugin needs from another goes through the Tap's `plugin/` services, never a crate
+dependency; helpers two plugins share are a Tap `utils/` crate (`wbs-sdp`).
 
 ## Markup
 
