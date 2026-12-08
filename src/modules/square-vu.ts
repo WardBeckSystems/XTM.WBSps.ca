@@ -41,7 +41,7 @@ export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" ar
 <linearGradient id="sqvu-side"><stop offset="0" stop-color="#3e3324" stop-opacity=".34"/><stop offset=".05" stop-color="#3e3324" stop-opacity="0"/><stop offset=".95" stop-color="#3e3324" stop-opacity="0"/><stop offset="1" stop-color="#3e3324" stop-opacity=".34"/></linearGradient>
 <linearGradient id="sqvu-hood" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".55"/><stop offset=".85" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="sqvu-glare" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".4" stop-color="#fff" stop-opacity=".06"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="sqvu-case"><stop offset="0" stop-color="#2b2b2e"/><stop offset=".04" stop-color="#19191b"/><stop offset=".96" stop-color="#19191b"/><stop offset="1" stop-color="#29292c"/></linearGradient>
+<linearGradient id="sqvu-case"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".04" stop-color="#000" stop-opacity="0"/><stop offset=".96" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
 <radialGradient id="sqvu-hub" cx="42%" cy="38%" r="58%"><stop offset="0" stop-color="#e4e4e4"/><stop offset=".45" stop-color="#9e9e9e"/><stop offset=".8" stop-color="#4e4e4e"/><stop offset="1" stop-color="#242424"/></radialGradient>
 <radialGradient id="sqvu-screw" cx="40%" cy="35%" r="60%"><stop offset="0" stop-color="#e8dcc4"/><stop offset=".65" stop-color="#9c8e74"/><stop offset="1" stop-color="#52493a"/></radialGradient>
 <filter id="sqvu-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2.5" dy="3.5" stdDeviation="2.2" flood-color="#3a2e1f" flood-opacity=".32"/></filter>
@@ -75,7 +75,7 @@ export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, 
 
 /** The square VU's drawing; its needle (.ir-vusq-needle) turned by moveDial, or `needles` (sqvuNeedle) in its place */
 export const squareVuSvg = (needles = sqvuNeedle()): string => `<svg viewBox="0 0 400 400" aria-hidden="true">`
-  + `<path d="M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z" fill="url(#sqvu-case)" stroke="#111113" stroke-width="2"/>`
+  + `<path d="M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z" fill="url(#sqvu-case)" stroke="#000" stroke-opacity=".45" stroke-width="2"/>` // the case: the theme's plate showing through, its edges shaded (user, 2026-12-08: "the bg of the square should match the theme")
   + `<path d="M38 19.5L362 19.5" stroke="#48484e" stroke-width="1.5" stroke-linecap="round"/>`
   + `<g clip-path="url(#sqvu-window)">`
   + `<rect class="ir-vu-card" x="30" y="20" width="340" height="235" fill="url(#ir-vu-card)"/><rect class="ir-vu-lamp" x="30" y="20" width="340" height="235" fill="url(#ir-vu-lamp-bot)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-top)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-side)"/>`
