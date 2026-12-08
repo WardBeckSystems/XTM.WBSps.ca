@@ -81,7 +81,8 @@ export class TimingView {
       `<section class="wbs-mod tm-mod ${cls}"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
-        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, a PTP-RX per clock (its PTP − NTP at its foot), the event log.
+        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, then a rack of their own (user, 2026-12-08: "split ptp and
+             NTP into 2 racks"): a PTP-RX per clock (its PTP − NTP at its foot) and the event log.
              No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
         <span id="tmStatus" hidden></span>
         <div class="tm-rx-set" id="tmNtpRx"></div>
@@ -411,7 +412,7 @@ export class TimingView {
       const id = String(c.clock_identity ?? '');
       const heard = !c.gone && c.online !== false;
       return `
-      <section class="wbs-mod tm-rx tm-shade${heard ? '' : ' tm-gone'}"${this.shade(id)} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
+      <section class="wbs-mod tm-rx tm-shade${heard ? '' : ' tm-gone'}"${i ? '' : ' data-rack-break="rack"'}${this.shade(id)} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP-RX</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
