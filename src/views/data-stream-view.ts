@@ -967,8 +967,11 @@ export class DataStreamView {
     const prev = this.ptpTurns.get(key);
     if (prev === undefined) { this.ptpTurns.set(key, target); return target; }
     const d = Math.atan2(Math.sin(target - prev), Math.cos(target - prev));
-    // a big step (a new flow on this canvas, a restarted ring) snaps; small ones ease
-    const next = Math.abs(d) > 0.5 ? target : prev + d * 0.15;
+    // a big step (a new flow on this canvas, a restarted ring) snaps; small ones ease, slowly: the write head moves in
+    // bursts (a block, a poll) while PTP moves every frame, so the target saw-tooths by a block's time; followed at 15 %
+    // a frame the whole ring shook (user, 2026-12-07: "as this grows it is jiggling"). Over about a second only the
+    // two clocks' steady offset is left.
+    const next = Math.abs(d) > 0.5 ? target : prev + d * 0.02;
     this.ptpTurns.set(key, next);
     return next;
   }

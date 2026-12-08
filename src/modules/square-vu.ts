@@ -1,7 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * The small square VU (user, 2026-12-07: "on the M406M, I would like a different VU meter … Small square", "it should be
- * 1.25" wide if the module is 1.6"): a black case, the cream dial under an acrylic hood, the VU scale −20 … +3 with its
+ * 1.25" wide if the module is 1.6"): a black case, the dial lit as the vertical VU's and the console's meters above
+ * (2026-12-07: "the background can be same as the above and the vertical": their card, lamp and glow) under an acrylic hood, the VU scale −20 … +3 with its
  * red overload arc and the 0 … 100 % modulation dots under it, the needle on a pivot well at the foot. Drawn 400 × 400;
  * the needle turns about (200, 252), −45° at −20 VU to +45° at +3, each mark where the dial prints it.
  * A panel item (insert-rack.ts PanelVu square) draws it; moveDial swings its needle with the vane's ballistics.
@@ -36,7 +37,6 @@ export function moveDial(needle: Element, vu: number): boolean {
 const WINDOW = 'M40 24L360 24L362 215Q362 250 328 250L72 250Q38 250 38 215Z';
 /** one gradient set for every square VU, once in the document (installKnobDefs): a gradient in a hidden svg paints nothing */
 export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sqvu-defs"><defs>
-<radialGradient id="sqvu-dial" cx="50%" cy="68%" r="65%" fx="50%" fy="62%"><stop offset="0" stop-color="#f7e3b7"/><stop offset=".72" stop-color="#edd49f"/><stop offset="1" stop-color="#c9af7d"/></radialGradient>
 <linearGradient id="sqvu-top" x2="0" y2="1"><stop offset="0" stop-color="#3e3324" stop-opacity=".58"/><stop offset=".12" stop-color="#3e3324" stop-opacity=".16"/><stop offset=".22" stop-color="#3e3324" stop-opacity="0"/></linearGradient>
 <linearGradient id="sqvu-side"><stop offset="0" stop-color="#3e3324" stop-opacity=".34"/><stop offset=".05" stop-color="#3e3324" stop-opacity="0"/><stop offset=".95" stop-color="#3e3324" stop-opacity="0"/><stop offset="1" stop-color="#3e3324" stop-opacity=".34"/></linearGradient>
 <linearGradient id="sqvu-hood" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#fff" stop-opacity=".55"/><stop offset=".85" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -74,7 +74,7 @@ export const squareVuSvg = (): string => `<svg viewBox="0 0 400 400" aria-hidden
   + `<path d="M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z" fill="url(#sqvu-case)" stroke="#111113" stroke-width="2"/>`
   + `<path d="M38 19.5L362 19.5" stroke="#48484e" stroke-width="1.5" stroke-linecap="round"/>`
   + `<g clip-path="url(#sqvu-window)">`
-  + `<rect x="30" y="20" width="340" height="235" fill="url(#sqvu-dial)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-top)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-side)"/>`
+  + `<rect class="ir-vu-card" x="30" y="20" width="340" height="235" fill="url(#ir-vu-card)"/><rect class="ir-vu-lamp" x="30" y="20" width="340" height="235" fill="url(#ir-vu-lamp-bot)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-top)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-side)"/>`
   + screw(95, 'y1="-9" y2="9"') + screw(305, 'x1="-9" x2="9"') + SCALE + LETTERS
   + `<circle cx="200" cy="252" r="55" fill="#171718"/><circle cx="200" cy="252" r="42" fill="none" stroke="#3c3c40" stroke-width="5"/><circle cx="200" cy="252" r="32" fill="none" stroke="#2c2c30" stroke-width="3"/>`
   + `<line x1="164" y1="224" x2="184" y2="240" stroke="#4a4a50" stroke-width="7"/><line x1="236" y1="224" x2="216" y2="240" stroke="#4a4a50" stroke-width="7"/>`

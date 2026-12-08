@@ -201,6 +201,8 @@ function fit(stage: HTMLElement): void {
   const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   const showing = (pg: number | undefined) => pg !== undefined && pg >= page && pg < page + span;
   pageOf.forEach((pg, p) => { if (!showing(pg)) p.el.classList.add('rack-spill'); });
+  // each piece says which tab it is on (lower-unit-switcher.ts: the announcers' tabs go to TURRETS)
+  pageOf.forEach((pg, p) => { (p.el as HTMLElement).dataset.rackPage = String(pg); });
   // a piece that may grow (data-rack-grow="5": MICROCOM III's screen, user, 2026-12-05: "if the space allows, make the
   // terminal larger") takes the whole modules its row leaves free, up to that many
   for (const p of pieces.flat()) {

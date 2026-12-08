@@ -184,7 +184,7 @@ const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
 /**
- * The footer's drop-ups, INPUTS · TONES · MIX · PLACEMENT · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · TONES · MIX · PLACEMENT · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -220,6 +220,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
   // (the TURRET moved to MIX, 2026-12-06)
   ['INTERCOM', ['coms']],
+  // the INTERCOM's tabs of M7886 announcer turrets their own drop-up (user, 2026-12-07: "these should be announcers Turrets
+  // in their own drop up called Turrets"): filled with those tabs as the rack lays them out (rack-pages, below)
+  ['TURRETS', []],
 ];
 
 /**
@@ -529,6 +532,8 @@ export function initLowerUnitSwitcher(): void {
     e.preventDefault();
     e.stopPropagation();
     const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
+    // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
+    if (!keys.length && g.dataset.group === 'TURRETS') { turretWanted = true; setMode('coms', 0); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
     // APK.audio's two racks: a group's key routes a pair, its first two views top and bottom; pushed again, the next
     // pair up (user, 2026-12-06: "the bottom buttons route a pair of racks", "push again pushes up to the next set of racks")
@@ -907,6 +912,7 @@ export function initLowerUnitSwitcher(): void {
   });
 
   // A view's racks ran over (or back): a button for each of its tabs after the first, after its own
+  let turretWanted = false;
   document.addEventListener('rack-pages', (e) => {
     const stage = e.target as HTMLElement;
     const mode = MODES.find((m) => STAGES[m].ids.includes(stage.id));
@@ -924,6 +930,14 @@ export function initLowerUnitSwitcher(): void {
       const named = stage.dataset.rackPageNames?.split('|')[p];
       if (name) name.textContent = named || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
       // DATA 2 last in ANALYZERS, after MUSIC and SPECTRUM (user, 2026-12-05: "Data 2 should be the last in the analyzers")
+      // an INTERCOM tab of announcer turrets: in TURRETS, named by the announcers on it
+      const stn = mode === 'coms' ? [...stage.querySelectorAll<HTMLElement>(`[data-rack-page="${p}"] [data-coms^="M7886."]`)].map((m) => m.dataset.coms!.slice(6)) : [];
+      if (stn.length) {
+        if (turretWanted) { turretWanted = false; wantPage = p; }
+        if (name) name.textContent = `ANNOUNCER ${stn.join(' · ')}`;
+        menu!.querySelector('.fv-group[data-group="TURRETS"] .fv-group-list')?.append(b);
+        continue;
+      }
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
       after = b;
     }

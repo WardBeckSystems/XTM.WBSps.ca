@@ -65,8 +65,9 @@
 .ir-led.ir-led-sq.lit { background: radial-gradient(circle at 40% 35%, var(--ir-led-hi) 0%, var(--ir-led) 60%, var(--ir-led-off) 100%); box-shadow: 0 0 12px 2px var(--ir-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 2px 0 #0c0e10; }
 .ir-vu svg { width: 100%; height: 100%; display: block; }
 /* the movement's lamps light the glass, and a little of the panel round it (as the console's VU dials glow) */
-.ir-vu { filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 196, 96, 0.38)); }
-.wbs-dim .ir-vu { filter: none; }
+.ir-vu, .ir-vusq { filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 196, 96, 0.38)); }
+.wbs-dim :is(.ir-vu, .ir-vusq) { filter: none; }
+.ir-vusq svg { width: 100%; height: 100%; display: block; }
 
 /* RECEIVER (user, 2026-12-03: "the chain 1-9 replaced with a receiver"): the MXL flow the module takes, a scribble
    strip; under it what it transmits (<source>.Equalized …), then the monitor: a bar per channel, IN over OUT */
@@ -196,6 +197,6 @@
 
 /* The vertical VU's card is the big VU's face (meter-shell.ts sets --ir-vu-face / --ir-vu-lamp): cream where it is
    cream, the lamp's orange where it is lit. Without the meters on screen (APK.audio's layout) its own amber card. */
-.ir-vu .ir-vu-card { fill: var(--ir-vu-face, url(#ir-vu-card)); }
-.ir-vu .ir-vu-lamp { opacity: var(--ir-vu-lamp, 1); }
+.ir-vu .ir-vu-card, .ir-vusq .ir-vu-card { fill: var(--ir-vu-face, url(#ir-vu-card)); }
+.ir-vu .ir-vu-lamp, .ir-vusq .ir-vu-lamp { opacity: var(--ir-vu-lamp, 1); }
 html.xtm-apk-layout body { --ir-vu-face: url(#ir-vu-card); --ir-vu-lamp: 1; }
