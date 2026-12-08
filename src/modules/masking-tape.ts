@@ -210,3 +210,30 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
 
 /** A tape in `root` is being written on: the rack waits to draw again (it would take the field from under the hand). */
 export const tapeBusy = (root: ParentNode): boolean => !!root.querySelector('.mtape-in');
+
+/* ── A meter's chin (user, 2026-12-08: "If the user clicks here they can Add a piece of Masking tape to the meter",
+   "ditto this"): the black of a meter's case under its window holds a piece of tape. A click on the bare black
+   sticks a piece on and writes on it; written empty (no text, colour or pencil) it comes off again. `fallback`:
+   a piece the meter always carries (the POD-33's REF n). The host places the chin box over the black. ── */
+
+/** The tape on a chin, or nothing while it is bare. */
+export function chinTapeHtml(store: TapeStore, id: string, fallback = ''): string {
+  return fallback || store.text[id] || store.ink[id] || store.col[id] ? maskingTape(store, id, fallback, { cls: 'mtape-chin' }) : '';
+}
+
+/** A chin box: `cls` places it over the black (the meter's own CSS). */
+export function chinHtml(store: TapeStore, id: string, fallback = '', cls = ''): string {
+  return `<div class="mtape-chinbox${cls ? ` ${cls}` : ''}" data-chin="${esc(id)}" data-chin-num="${esc(fallback)}" title="Click: a piece of masking tape on the meter">${chinTapeHtml(store, id, fallback)}</div>`;
+}
+
+/** A click (capture it on the rack) on a chin: a piece stuck on and written on. True when it was a chin's. */
+export function chinClick(e: Event, store: TapeStore, max = 12): boolean {
+  const chin = (e.target as HTMLElement).closest<HTMLElement>('[data-chin]');
+  if (!chin || (e.target as HTMLElement).closest('.mtape-in, .mtape-tools')) return false;
+  e.preventDefault();
+  e.stopPropagation();
+  const id = chin.dataset.chin!, fb = chin.dataset.chinNum ?? '';
+  if (!chin.querySelector('.mtape')) chin.innerHTML = maskingTape(store, id, fb, { cls: 'mtape-chin' });
+  editTape(chin.querySelector<HTMLElement>('.mtape')!, store, () => { chin.innerHTML = chinTapeHtml(store, id, fb); }, max);
+  return true;
+}

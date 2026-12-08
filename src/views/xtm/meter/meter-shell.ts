@@ -16,6 +16,22 @@ import { lampHasBloom, lampBloomPos } from '../skins/lamps/index';
 import { renderWbsFaceLogo } from '../skins/wbs/face-logo';
 import { renderMcCurdyVuBadge } from '../../../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import { chamberShadows, bezelRim } from './chamber';
+import { chinClick, chinHtml, tapeStore } from '../../../modules/masking-tape';
+
+/** The tapes on the main meters' black (user, 2026-12-08: "If the user clicks here they can Add a piece of Masking
+ *  tape to the meter"): the Ward-Beck.ca bezel's skirt, left of the zero screw; a click on the bare black puts one on. */
+const meterTapes = tapeStore('xtm.meters');
+let chinsWired = false;
+function meterChin(id: number, cx: number): string {
+  if (!chinsWired && typeof document !== 'undefined') {
+    chinsWired = true;
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element).closest?.('[data-chin]')?.getAttribute('data-chin')?.startsWith('meter')) chinClick(e, meterTapes);
+    }, true);
+  }
+  // the skirt: seam y 292 … foot 386, the screw at (cx, 339) r 14 (chamber.ts bezel-wbs)
+  return `<g class="xt-chin"><foreignObject x="${cx - 292}" y="300" width="262" height="78">${chinHtml(meterTapes, `meter${id}`, '', 'xt-chinbox')}</foreignObject></g>`;
+}
 import { renderGlassShatter } from './shatter';
 import { renderMxlSquareMeter } from './mxl-square';
 
@@ -108,6 +124,7 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
   }
 
   s += bezelRim(x0, y0, cx);
+  s += meterChin(id, cx);
   s += `</g>`; // close clip-path="url(#xmc${id})"
   s += `</g>`; // close xtm_meter_group_${id}
   return s;
