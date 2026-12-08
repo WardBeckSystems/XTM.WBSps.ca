@@ -58,3 +58,15 @@
 [submodule "Rosetta.WBSps.ca"]
 	path = Rosetta.WBSps.ca
 	url = https://github.com/WardBeckSystems/Rosetta.WBSps.ca.git
+[submodule "PreMix.WBSps.ca"]
+	path = PreMix.WBSps.ca
+	url = https://github.com/WardBeckSystems/PreMix.WBSps.ca.git
+[submodule "Faders.WBSps.ca"]
+	path = Faders.WBSps.ca
+	url = https://github.com/WardBeckSystems/Faders.WBSps.ca.git
+[submodule "LTC.WBSps.ca"]
+	path = LTC.WBSps.ca
+	url = https://github.com/WardBeckSystems/LTC.WBSps.ca.git
+[submodule "Stage.WBSps.ca"]
+	path = Stage.WBSps.ca
+	url = https://github.com/WardBeckSystems/Stage.WBSps.ca.git
