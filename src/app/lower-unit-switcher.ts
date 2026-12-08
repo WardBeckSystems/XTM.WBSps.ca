@@ -973,7 +973,9 @@ export function initLowerUnitSwitcher(): void {
       const stn = mode === 'coms' ? [...stage.querySelectorAll<HTMLElement>(`[data-rack-page="${p}"] [data-coms^="M7886."]`)].map((m) => m.dataset.coms!.slice(6)) : [];
       if (stn.length) {
         if (turretWanted) { turretWanted = false; wantPage = p; }
-        if (name) name.textContent = `ANNOUNCER ${stn.join(' · ')}`;
+        // short, as every other tab (user, 2026-12-07: "weird this happens on the announcers only"): runs as ranges,
+        // ANNOUNCER 3 · ANNOUNCERS 1-8 · ANNOUNCERS 1-4 · 7
+        if (name) name.textContent = `ANNOUNCER${stn.length > 1 ? 'S' : ''} ${runs(stn)}`;
         menu!.querySelector('.fv-group[data-group="TURRETS"] .fv-group-list')?.append(b);
         continue;
       }
@@ -984,6 +986,18 @@ export function initLowerUnitSwitcher(): void {
     else if (apkTheme() || twoRacks()) paintSides(); // a side panel naming a tab that has its key only now
     if (bar) requestAnimationFrame(fit);
   });
+
+  /** "1 2 3 4 5 7" → "1-5 · 7" (numbers in runs; anything else as it is) */
+  function runs(ids: string[]): string {
+    const out: string[] = [];
+    for (let i = 0; i < ids.length; i++) {
+      let j = i;
+      while (j + 1 < ids.length && /^\d+$/.test(ids[j]) && +ids[j + 1] === +ids[j] + 1) j++;
+      out.push(j > i + 1 ? `${ids[i]}-${ids[j]}` : j === i + 1 ? `${ids[i]} · ${ids[j]}` : ids[i]);
+      i = j;
+    }
+    return out.join(' · ');
+  }
 
   // The address names the view (#routing …); without one, loudness.
   try {
