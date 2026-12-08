@@ -356,11 +356,13 @@
 :is(#dataStage, #pipelineStage) .pg-svg .pg-lane { fill: transparent; }
 /* The part-module a row leaves at its edge goes to the last blank, which grows by it: one blank module
    at the end, not a sliver at each side (user, 2026-12-03: "a full module instead of 2 cheeks"). */
-.routing-unit:not(.rack-cascade) .rack-blank-r:last-child { flex: 1 0 auto; }
+/* (!important: every module is pinned to its width above, the blank too, so without it the rack stopped short of its end
+   and left a bare strip — user, 2026-12-08: "something is too wide?") */
+.routing-unit:not(.rack-cascade) .rack-blank-r:last-child { flex: 1 0 auto !important; max-width: none !important; }
 /* sticky east (data-rack-align="east": the Monitoring rack): the modules at the right-hand end, the blanks before them,
    the first blank growing by the part-module left over (src/app/rack-ratio.ts blanks) */
 .routing-unit[data-rack-align="east"]:not(.rack-cascade) .wbs-bay { justify-content: flex-end !important; }
-.routing-unit[data-rack-align="east"]:not(.rack-cascade) .rack-blank-l:first-child { flex: 1 0 auto; }
+.routing-unit[data-rack-align="east"]:not(.rack-cascade) .rack-blank-l:first-child { flex: 1 0 auto !important; max-width: none !important; }
 
 /* ───── Module face lettering (user, 2026-12-03) ─────
    Top left: the brand, by theme (--mod-brand: WBS; MXL in the MXL theme; none in the McCurdy themes).
