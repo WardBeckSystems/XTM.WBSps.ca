@@ -283,8 +283,11 @@ export async function initApp(): Promise<void> {
     if (dataView) dataView.watchEyes(receiversStageEl);
     webRouter.mountReceivers(receiversStageEl, dataView ? (cv, id) => dataView.drawEyeFor(cv, id) : undefined,
       dataView ? (host, id) => {
-        const rack = new Pod22Rack8(host);
-        // the bars fill their slots, as the transmitters' do (the POD-22 draws at its own aspect)
+        // the receivers' own bars in pairs, the scale both sides (meters-in-pairs); the AMS-81's one a fader
+        const pairs = host.classList.contains('wr-rxl-meters');
+        const rack = new Pod22Rack8(host, 8, pairs);
+        // the bars fill their slots, as the transmitters' do (the POD-22 draws at its own aspect); pairs keep theirs
+        if (pairs) return () => rack.render(dataView.flowLevels(id));
         return () => { rack.render(dataView.flowLevels(id)); host.querySelectorAll('svg:not([preserveAspectRatio])').forEach((v) => v.setAttribute('preserveAspectRatio', 'none')); };
       } : undefined);
   }

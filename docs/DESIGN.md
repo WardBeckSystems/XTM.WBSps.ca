@@ -335,7 +335,11 @@ have their own URL for their panel", "it should be the module id", "click the sc
    picked is received on the Tap's rx1 – rx8, folded to stereo by its own AMS-81 in the background and sent on as its
    own stereo transmitter (.23 – .30: s= the alias, i= what it carries); clearing a picker stops all three. The alias
    is the receiver's name everywhere: the router, the transmitter, the AMS-81. The tab has one AMS-81 only, CH 8's
-   (Network), and its four fader modules: one rack, no second page (2026-12-06). Its short picker lists the lines as
+   (Network), and its four fader modules, in the first rack. Then two racks of receivers (2026-12-08: "I would like 2
+   racks of recievers", "16... so 8 and 8", "they should have red drop down selectors, then a vu meter set then a AMS
+   button"): RX 1 – RX 8 and RX 9 – RX 16, a module each, top to bottom the red picker (lines 1 – 8 the RX-8's own),
+   the stream's micro POD-22 bars in pairs and the AMS key, lit while its line is on CH 8 (the AMS-81 and its faders;
+   one at a time). The Tap receives sixteen (rx1 – rx16), each folded and sent: .23 – .30, then .45 – .52. Its short picker lists the lines as
    RX 1 – RX 8 with their aliases. CH 9 (MoIP) has no module there: the CH key beside each alias gives a line to none,
    CH 8 or CH 9 and lights with the channel's number. A line's fault blinks the yellow dot alarm on its alias, the
    message as its tooltip. On the AMS-81 the scope sits under the preset keys and the text sticks to the foot.
