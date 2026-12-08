@@ -28,7 +28,13 @@ html.xtm-apk .meter-stack {
   grid-template-areas: "a sa" "b sb";
 }
 html.xtm-apk .meter-stack > .quad-a { grid-area: a; min-height: 0; }
-html.xtm-apk .meter-stack > .quad-b { grid-area: b; min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
+html.xtm-apk .meter-stack > .quad-b { grid-area: b; min-height: 0; border-top: var(--apk-band-h) solid transparent; }
+/* the band itself: one strip at the top of the second row, over whatever the racks show (user, 2026-12-08: "it should
+   always be there", "switching shall never make the metal jump"); the racks under it only keep its room */
+html.xtm-apk .meter-stack::after {
+  content: ''; grid-row: 2; grid-column: 1 / -1; align-self: start; height: var(--apk-band-h); z-index: 5; pointer-events: none;
+  border-top: var(--apk-band-h) solid; border-image: var(--apk-band);
+}
 
 /* the panel at the right end of each rack row (lower-unit-switcher.ts sides): the row's view on top, the groups
    below, each group's list dropping out to the left */
@@ -39,7 +45,7 @@ html:is(.xtm-apk, .xtm-quad) .apk-side {
   font: 700 10px/1.1 var(--font-ui, system-ui, sans-serif); letter-spacing: 0.06em; color: #cbd5e1;
 }
 html.xtm-apk .apk-side-a { grid-area: sa; }
-html.xtm-apk .apk-side-b { grid-area: sb; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
+html.xtm-apk .apk-side-b { grid-area: sb; border-top: var(--apk-band-h) solid transparent; }
 .apk-side-now {
   padding: 6px 4px; margin-bottom: 4px; text-align: center; border-radius: 3px;
   background: #0b0c0e; color: #f4902c; font-size: 10px; letter-spacing: 0; white-space: nowrap; overflow: hidden;
@@ -67,17 +73,13 @@ html.xtm-apk .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; m
 html.xtm-apk .meter-stack > .apk-x-b { min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
 html.xtm-apk .meter-stack > [style*="grid-area"] { min-height: 0; min-width: 0; }
 html:is(.xtm-apk, .xtm-quad) .apk-side[hidden] { display: none; }
-/* one view over both racks (SPROCKETS over MAG WRITER): the band between its two bays too */
+/* one view over both racks (SPROCKETS over MAG WRITER, the ROUTER's parts): its second bay keeps the band's room */
 html.xtm-apk .rack-span-bays > .wbs-bay:not(.rack-spill) ~ .wbs-bay:not(.rack-spill) {
-  box-sizing: border-box; border-top: var(--apk-band-h) solid; border-image: var(--apk-band);
+  box-sizing: border-box; border-top: var(--apk-band-h) solid transparent;
 }
-/* the ROUTER's part 1 over its part 2 (one stage over both racks): the band between them too */
 html.xtm-apk .apk-span .wr-part-1:not(.rack-spill) ~ .wr-part-2:not(.rack-spill) {
-  border-top: calc(var(--apk-band-h) / var(--rack-z, 1)) solid; border-image: var(--apk-band);
+  border-top: calc(var(--apk-band-h) / var(--rack-z, 1)) solid transparent;
 }
-/* the M470F faders over their M470R ROUTE rack: one channel strip top to bottom, no band between the racks (user,
-   2026-12-07: "top row and bottom row should have no gap") */
-html.xtm-apk .meter-stack:has(> #fadersStage.quad-a) > #fadersRouteStage.quad-b { border-top-width: 0; }
 /* the top rack's modules stand on the band (user, 2026-12-07: "the space between the middle metal and the track should
    not be there"): what its half leaves over goes above them, at the top of the screen, never between the racks */
 html.xtm-apk .meter-stack > :is(.quad-a:not(.apk-span), .apk-x-a) :is(.wbs-bay, .wr-grid-card, .rc-top-monitoring-deck) { align-content: flex-end; align-items: flex-end; }
