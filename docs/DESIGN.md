@@ -257,6 +257,16 @@ one) is drawn once when the rack is made; a frame only shows another. TC-R runs 
 ("predict the loop": a read more than two frames off re-anchors it) and its illustrations (BITS, the scope) change once
 a second ("10 of the same is fine … display less"); the bits are four paths, not 80 dots.
 
+### SKOTEL TCG-80
+
+Between TCG60 and TCG100 (user, 2026-12-08): the Skotel TCG-80 N time code generator, its 1 RU panel stood on end.
+Four banks of red seven-segment digits (HOUR, MINUTE, SECOND, FRAME), each with its pair of thumbwheels beside it
+(scroll, drag, or press the top / bottom half) to dial the start; SET TIME loads the wheels, RUN / HOLD counts on or
+holds; MODE (LINE 30, DROP FRAME 29.97 DF, COLOR TIME + CL); VL lit while running; POWER darkens the digits. Counts
+in the browser off this computer's clock, kept in localStorage; no TAP flow yet. Its own look, not the theme's:
+the Skotel style guide heads LTC.WBSps.ca/web/skotel.css (palette tokens --sk-*, type, parts, N / P variants), the
+wordmark traced from the panel photo (SKOTEL.ts MARK).
+
 ### MODE steps the racks
 
 The meter's MODE key (and the vintage face's AC lamp, and the M key) steps the racks below the meters through the
