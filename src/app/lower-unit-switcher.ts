@@ -184,7 +184,7 @@ const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
 /**
- * The footer's drop-ups, INPUTS · TONES · MIX · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · TONES · MIX · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -252,7 +252,44 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     }
     menu.insertBefore(g, before);
     return g;
+  }).concat(panelsGroup(menu, before));
+}
+
+/**
+ * The lone panels their own drop-up (user, 2026-12-07: "these panels should be a drop up by themselves", "they should be
+ * a drop up module"): every M7880 line panel and M7886 announcer turret; a pick opens it alone in its own window, as its
+ * POP OUT key does (on its Tap socket :788n / :789n when the Tap answers, else at its address on this site); lit while
+ * it is out.
+ */
+const PANEL_IDS = [...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`M494.${n}`, `LINE ${n}`]), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`M7886.${n}`, `ANNOUNCER ${n}`])];
+function panelsGroup(menu: HTMLElement, before: Element | null): HTMLDivElement[] {
+  if (POPOUT) return [];
+  const g = document.createElement('div');
+  g.className = 'fv-group fv-panels';
+  g.dataset.group = 'PANELS';
+  g.innerHTML = `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="footer-view-name">PANELS</span></button><div class="fv-group-list" role="menu" aria-label="PANELS">${
+    PANEL_IDS.map(([id, name]) => `<button type="button" class="footer-view-btn" role="menuitem" data-panel="${id}" title="${id.replace(/^M494\./, 'M7880 · LINE ')} alone in its own window"><span class="footer-view-led"></span><span class="footer-view-name">${name}</span></button>`).join('')}</div>`;
+  g.querySelector('.fv-group-list')!.addEventListener('click', (e) => {
+    const k = (e.target as Element).closest<HTMLElement>('[data-panel]');
+    if (!k) return;
+    e.stopPropagation();
+    const id = k.dataset.panel!;
+    // opened now (a window opened after waiting is blocked), sent to the Tap's socket if it answers in time
+    const w = window.open('about:blank', `xtm-${id}`, `popup,width=${Math.min(screen.availWidth, 1400)},height=${Math.min(screen.availHeight, 940)}`);
+    const skin = location.hash.split('/')[1] ? `#x/${location.hash.split('/')[1]}` : '';
+    const go = (tap: boolean) => { if (w) { w.location.href = `${panelUrl(id, tap)}${skin}`; w.focus(); } };
+    fetch(`http://127.0.0.1:8467/api/coms`, { signal: AbortSignal.timeout(600) }).then((r) => go(r.ok), () => go(false));
+    g.classList.remove('open');
   });
+  const lamps = () => g.querySelectorAll<HTMLElement>('[data-panel]').forEach((k) => {
+    const out = panelOut(k.dataset.panel!);
+    k.classList.toggle('active', out);
+    k.querySelector('.footer-view-led')?.classList.toggle('lit-green', out);
+  });
+  onPanels(lamps);
+  lamps();
+  menu.insertBefore(g, before);
+  return [g];
 }
 
 /**
@@ -268,7 +305,7 @@ function sizeKeys(groups: HTMLElement[], on = true): void {
   let w = 0;
   for (const [i, k] of keys.entries()) {
     const name = k.querySelector('.footer-view-name')!, was = name.textContent;
-    const says = [groups[i].dataset.group ?? '', ...Array.from(groups[i].querySelectorAll('.fv-group-list .footer-view-name'), (n) => n.textContent ?? '')];
+    const says = [groups[i].dataset.group ?? '', ...Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '')];
     k.style.width = 'auto';
     for (const s of says) { name.textContent = s; w = Math.max(w, k.offsetWidth); }
     name.textContent = was;
@@ -490,7 +527,7 @@ export function initLowerUnitSwitcher(): void {
     e.preventDefault();
     e.stopPropagation();
     const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
-    if (!keys.length) return;
+    if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
     // APK.audio's two racks: a group's key routes a pair, its first two views top and bottom; pushed again, the next
     // pair up (user, 2026-12-06: "the bottom buttons route a pair of racks", "push again pushes up to the next set of racks")
     if (apkTheme() && !(e as MouseEvent).shiftKey) {
