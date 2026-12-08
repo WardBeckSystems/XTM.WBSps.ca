@@ -85,7 +85,7 @@ export class TimingView {
              No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
         <span id="tmStatus" hidden></span>
         <div class="tm-rx-set" id="tmNtpRx"></div>
-        ${mod('tm-mod-ntp', 'NTP', '<div class="tm-left" id="tmNtp"></div>')}
+        <div class="tm-rx-set" id="tmNtp"></div>
         <div class="tm-rx-set" id="tmRx"></div>
         ${mod('', 'PTP − NTP', '<div id="tmOffset"></div>')}
         ${mod('tm-mod-events', 'EVENTS', '<div id="tmEvents"></div>')}
@@ -325,33 +325,36 @@ export class TimingView {
   }
 
   /** NTP: how this machine keeps time, and the configuration behind it. */
+  /** The NTP module (user, 2026-12-07: "needs to be in the NTP module", a module face like NTP-RX): how this machine
+   *  is set to take its time, ON lit while NTP is on; what it receives is the NTP-RX's, never shown here again. */
   private drawNtp(): void {
     const host = this.el.querySelector('#tmNtp') as HTMLElement | null;
     if (!host) return;
     const n = this.ntp;
     this.drawNtpRx(n);
     if (!this.opts.ntp || !n) { host.innerHTML = ''; return; }
-    const st = n.status ?? {};
-    const cell = (k: string, v: unknown) => (v != null && v !== '' ? `<div><span>${k}</span>${esc(v)}</div>` : '');
-    // received, then the configuration, then the fallbacks (user, 2026-12-03)
-    const list = (keep: (k: string) => boolean) => Object.entries(n.servers ?? {}).filter(([k, v]) => keep(k) && Array.isArray(v) && v.length)
-      .map(([k, v]) => cell(k, (v as string[]).join(' '))).join('');
-    const servers = list((k) => k !== 'fallback');
-    const fallback = list((k) => k === 'fallback');
+    const row = (k: string, v: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${esc(title)}"` : ''}><span>${esc(k)}</span><b>${esc(v ?? '—')}</b></div>`;
+    // a server list: one name a line under its label
+    const list = (k: string, v: string[]) => `<div class="tm-rx-row tm-rx-list"><span>${esc(k)}</span><b>${v.map(esc).join('<br>')}</b></div>`;
+    const servers = Object.entries(n.servers ?? {}).filter(([, v]) => Array.isArray(v) && (v as string[]).length) as [string, string[]][];
     host.innerHTML = `
-      <div class="tm-head">NTP</div>
-      <div class="pg-status"><span class="pg-chip pg-chip-${n.synchronized ? 'on' : 'off'}"><i></i>${n.synchronized ? 'synchronized' : n.enabled ? 'not synchronized' : 'NTP off'}</span><span class="pg-iface">${esc(n.daemon)}${n.timezone ? ` · ${esc(n.timezone)}` : ''}${n.nrc ? ' · NRC' : ''}</span>${n.fix ? `<button type="button" class="pg-fix-open" data-ntp-fix title="${esc(n.fix.title)}">${n.nrc ? 'Poll every 45 s…' : 'Use NRC time…'}</button>` : ''}</div>
-      <div class="tm-kv">
-        ${cell('server', st.server)}${cell('stratum', st.stratum)}${cell('offset', st.offset)}${cell('delay', st.delay)}
-        ${cell('jitter', st.jitter)}${cell('poll', st.poll_interval)}${cell('root distance', st.root_distance)}${cell('leap', st.leap)}
-        ${cell('frequency', st.frequency)}${cell('packets', st.packets)}
-      </div>
-      ${this.ntpLog(n)}
-      <div class="tm-head">NTP CONFIG</div>
-      <div class="tm-kv">${servers}${cell('poll min', n.poll_min)}${cell('poll max', n.poll_max)}${cell('root distance max', n.root_distance_max)}</div>
-      ${(n.config ?? []).map((f: any) => `
-        <div class="tm-conf"><div class="tm-conf-file">${esc(f.file)}</div><pre>${esc((f.lines ?? []).join('\n') || '(defaults: nothing set)')}</pre></div>`).join('')}
-      ${fallback ? `<div class="tm-head">FALLBACK</div><div class="tm-kv">${fallback}</div>` : ''}`;
+      <section class="wbs-mod tm-rx tm-ntp" title="NTP: how this machine takes its time">
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP</span></div>
+        <div class="tm-rx-face">
+          <div class="tm-rx-lamps">
+            <span class="tm-rx-lamp tm-rx-heard${n.enabled ? ' on' : ''}"><i></i>ON</span>
+            <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Set to the NRC (National Research Council Canada)"><i></i>NRC</span>
+          </div>
+          <div class="tm-rx-id tm-mono">${esc(n.daemon ?? '—')}</div>
+          ${servers.filter(([k]) => k !== 'fallback').map(([k, v]) => list(k, v)).join('')}
+          ${row('poll min', n.poll_min)}${row('poll max', n.poll_max)}${row('root dist. max', n.root_distance_max)}
+          ${row('zone', n.timezone)}
+          ${servers.filter(([k]) => k === 'fallback').map(([k, v]) => list(k, v)).join('')}
+          ${(n.config ?? []).map((f: any) => row('file', String(f.file ?? '').split('/').pop(), `${f.file}\n${(f.lines ?? []).join('\n') || '(defaults: nothing set)'}`)).join('')}
+          ${n.fix ? `<button type="button" class="wbs-key tm-ntp-fix" data-ntp-fix title="${esc(n.fix.title)}">${n.nrc ? 'POLL 45 s' : 'USE NRC'}</button>` : ''}
+        </div>
+        <div class="wbs-mod-does">NTP</div>
+      </section>`;
   }
 
   /** The NTP-RX module (user, 2026-12-07: "one for NTP-RX module as well"): the server this machine takes its time
@@ -374,28 +377,11 @@ export class TimingView {
           <div class="tm-rx-id tm-mono">${esc(st.server ?? last.server ?? '—')}</div>
           ${row('stratum', st.stratum ?? last.stratum)}${row('offset', st.offset ?? last.offset)}${row('delay', st.delay ?? last.delay)}
           ${row('jitter', st.jitter ?? last.jitter)}${row('poll', st.poll_interval ?? last.poll)}${row('root dist.', st.root_distance)}
-          ${row('frequency', st.frequency)}${row('leap', st.leap)}${row('daemon', n.daemon)}
+          ${row('frequency', st.frequency)}${row('leap', st.leap)}
           ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}
         </div>
         <div class="wbs-mod-does">NTP-RX</div>
       </section>`;
-  }
-
-  /** Every NTP answer the clock took while the TAP watched (newest first). */
-  private ntpLog(n: any): string {
-    const rs: any[] = n.receipts ?? [];
-    if (!rs.length) return '';
-    return `
-      <div class="tm-head">RECEIVED</div>
-      <div class="tm-table-wrap tm-ntp-log"><table class="tm-table">
-        <thead><tr><th>Time</th><th>Server</th><th>Offset</th><th>Delay</th><th>Jitter</th><th>Stratum</th><th>Poll</th></tr></thead>
-        <tbody>${rs.slice(0, 100).map((r) => `
-          <tr${r.first ? ' class="tm-off" title="The last answer before the TAP started watching"' : ''}>
-            <td class="tm-mono">${r.first ? 'earlier' : hms(r.t)}</td><td>${esc(r.server ?? '—')}</td>
-            <td class="tm-num">${esc(r.offset ?? '—')}</td><td class="tm-num">${esc(r.delay ?? '—')}</td>
-            <td class="tm-num">${esc(r.jitter ?? '—')}</td><td class="tm-num">${esc(r.stratum ?? '—')}</td><td>${esc(r.poll ?? '—')}</td>
-          </tr>`).join('')}</tbody>
-      </table></div>`;
   }
 
   private draw(): void {
