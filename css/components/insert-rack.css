@@ -64,9 +64,8 @@
 .ir-led.ir-led-sq { border-radius: 3px; border: 1px solid #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 0 #0c0e10; background: linear-gradient(180deg, var(--ir-led-off-hi), var(--ir-led-off)); }
 .ir-led.ir-led-sq.lit { background: radial-gradient(circle at 40% 35%, var(--ir-led-hi) 0%, var(--ir-led) 60%, var(--ir-led-off) 100%); box-shadow: 0 0 12px 2px var(--ir-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 2px 0 #0c0e10; }
 .ir-vu svg { width: 100%; height: 100%; display: block; }
-/* the movement's lamps light the glass, and a little of the panel round it (as the console's VU dials glow) */
-.ir-vu, .ir-vusq { filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 196, 96, 0.38)); }
-.wbs-dim :is(.ir-vu, .ir-vusq) { filter: none; }
+/* the movement's lamps light the glass only: no glow spilt on the panel round it (user, 2026-12-07: "no need for an
+   orange glow around it") */
 .ir-vusq svg { width: 100%; height: 100%; display: block; }
 
 /* RECEIVER (user, 2026-12-03: "the chain 1-9 replaced with a receiver"): the MXL flow the module takes, a scribble
