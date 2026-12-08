@@ -262,11 +262,12 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
 
 /**
  * The lone panels their own drop-up (user, 2026-12-07: "these panels should be a drop up by themselves", "they should be
- * a drop up module"): every M7880 line panel and M7886 announcer turret; a pick opens it alone in its own window, as its
+ * a drop up module"): every M7880 line panel; a pick opens it alone in its own window, as its
  * POP OUT key does (on its Tap socket :788n / :789n when the Tap answers, else at its address on this site); lit while
  * it is out.
  */
-const PANEL_IDS = [...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`M494.${n}`, `LINE ${n}`]), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`M7886.${n}`, `ANNOUNCER ${n}`])];
+// the M7880 line panels only: the announcers are TURRETS (user, 2026-12-07: "these should be racked panels only since we have turrets now")
+const PANEL_IDS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`M494.${n}`, `LINE ${n}`]);
 function panelsGroup(menu: HTMLElement, before: Element | null): HTMLDivElement[] {
   if (POPOUT) return [];
   const g = document.createElement('div');
