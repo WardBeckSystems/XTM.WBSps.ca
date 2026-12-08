@@ -45,4 +45,4 @@
 .xt-chinbox { width: 100%; height: 100%; font-size: 30px; }
 .xt-chinbox .mtape-chin { font-size: 30px; max-height: 64px; }
 .xt-chin { display: none; }
-body.theme-wbs-ca .xt-chin { display: inline; }
+/* shown in the wbs-ca theme (css/themes/wbs-ca.css) */

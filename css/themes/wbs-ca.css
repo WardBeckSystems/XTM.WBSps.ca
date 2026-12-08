@@ -1255,3 +1255,6 @@ body.theme-wbs-ca .viz-mod {
   --viz-face-hi: #ffeaa0; --viz-face-mid: #f5ad2b; --viz-face-lo: #cc7408; --viz-face-y: 65%; --viz-bezel: #2a2926;
   --viz-ink: rgba(20, 16, 8, 0.88); --viz-hot: rgba(153, 27, 27, 0.9); --viz-grid: rgba(20, 16, 8, 0.3);
 }
+
+/* the main meters' skirt keeps its masking tape (css/components/masking-tape.css .xt-chin) */
+body.theme-wbs-ca .xt-chin { display: inline; }
