@@ -97,7 +97,7 @@
 .ir-slot { position: relative; display: flex; flex-direction: column; --ir-hat: 0px; }
 .ir-slot:has(> .ir-rx-screw) > .wbs-mod { --wbs-screw-b: none; } /* its screw is the button; a slot without one keeps its own */
 .ir-slot > .ir-rx-screw {
-  position: absolute; z-index: 5; left: 50%; bottom: 5px; width: 16px; height: 16px; margin: 0 0 0 -8px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  position: absolute; z-index: 5; left: 50%; bottom: 6px; width: 16px; height: 16px; margin: 0 0 0 -8px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: var(--wbs-screw) center / 12px 12px no-repeat; transition: box-shadow 0.15s ease;
 }
 .ir-slot > .ir-rx-screw:hover, .ir-slot > .ir-rx-screw:focus-visible { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c); outline: none; }

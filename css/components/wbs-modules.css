@@ -34,7 +34,7 @@
   display: flex; flex-direction: column; gap: 4px; position: relative; padding: 6px 9px 26px; overflow: hidden;
   color: var(--wbs-ink, #e6eaee); font: 700 calc(0.6rem + 2pt)/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --wbs-face:
-    var(--wbs-screw-b, var(--wbs-screw)) center bottom 7px / 12px 12px no-repeat,
+    var(--wbs-screw-b, var(--wbs-screw)) center bottom 8px / 12px 12px no-repeat, /* centred 14 px up, as the top screw is down */
     var(--wbs-trim) left top / 4px 100% no-repeat,
     var(--wbs-trim) right top / 4px 100% no-repeat,
     var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%));
@@ -391,7 +391,7 @@
   /* on the screw's line (src/modules/foot-title.ts): one line centred on the 3/4 (the right half), or split
      either side of the screw, centred on the 1/4 and the 3/4 (.does-split) */
   /* the +2 pt lettering: less padding and spacing, so PRE-MIXER / HEADPHONE still fit the half */
-  position: absolute; left: 50%; right: 0; bottom: 7px; height: 12px; line-height: 12px !important; padding: 0 4px 0 9px; box-sizing: border-box; text-align: center; pointer-events: none;
+  position: absolute; left: 50%; right: 0; bottom: 6px; height: 16px; line-height: 16px !important; /* the top row's mirror (user, 2026-12-07: "the bottoms padding should be exactly the same") */ padding: 0 4px 0 9px; box-sizing: border-box; text-align: center; pointer-events: none;
   font: 800 calc(0.56rem + 2pt)/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--wbs-ink, #e6eaee);
 }
