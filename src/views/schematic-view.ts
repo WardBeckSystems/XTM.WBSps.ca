@@ -25,10 +25,17 @@
 
 import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
 import { shownEvery } from '../modules/visible-loop';
+import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
+import { signature } from './signature';
 import { mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
 
 const DAEMON = 'http://localhost:8467';
 const POS_KEY = 'xtm.schematic.pos';
+/** The drawing number K44-YYYYMM-DD-nnn (user, 2026-12-08): K44, the year and month, the day it was drawn, the sheet. */
+function dwgNo(sheet: number, d = new Date()): string {
+  const p = (v: number, k = 2) => String(v).padStart(k, '0');
+  return `K44-${d.getFullYear()}${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(sheet, 3)}`;
+}
 const TB_KEY = 'xtm.schematic.title';
 const SHEET_KEY = 'xtm.schematic.sheet';
 
@@ -364,27 +371,26 @@ export class SchematicView {
   }
 
   /** The Ward-Beck title block, boxed into the sheet's bottom-right corner as on the 1985 sheets: the WBS logo and name,
-   *  ENGINEERED BY Tony Kuzub (signed) beside the title, then the drawing number, the date and the issue. */
+   *  ENGINEERED BY with Tony Kuzub's signature (signature.ts) beside the title, then the drawing number, the date and the issue. */
   private titleBlock(): string {
     const w = 600, h = 196, x = this.W - 24 - w, y = this.H - 24 - h;
     const r1 = y + 50, r2 = y + 146, cx = x + 170, tx = (cx + x + w) / 2;
     // the first sheet's fields are the user's to write; the others carry their rack's name and their number
-    const n = this.ix + 1, first = this.ix === 0, no = `14-900-02-${String(n).padStart(3, '0')}`;
+    const n = this.ix + 1, first = this.ix === 0, no = dwgNo(n);
     const f = (k: string, d: string) => esc(first ? (this.title[k] ?? d) : d);
     const L = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sc-ink sc-border"/>`;
     return `<g class="sc-tb">`
       + `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sc-ink sc-border"/>`
-      + L(x, r1, x + w, r1) + L(x, r2, x + w, r2) + L(cx, r1, cx, r2) + L(x + 250, r2, x + 250, y + h) + L(x + w - 110, r2, x + w - 110, y + h)
-      + `<rect x="${x + 16}" y="${y + 11}" width="62" height="28" rx="7" class="sc-ink sc-logo"/>` + T(x + 47, y + 32, 'WBS', 'sc-logo-t', 'middle')
-      + T(x + 90, y + 33, 'WARD-BECK SYSTEMS', 'sc-tb-name')
+      + L(x, r1, x + w, r1) + L(x, r2, x + w, r2) + L(cx, r1, cx, r2) + L(x + 290, r2, x + 290, y + h) + L(x + w - 110, r2, x + w - 110, y + h)
+      + `<path d="${WBS_LOGO_PATH}" transform="translate(${x + 14} ${y + 10}) scale(1.4)" class="sc-dot" fill-rule="evenodd"/>`
+      + T(x + 124, y + 33, 'WARD-BECK SYSTEMS', 'sc-tb-name')
       + T(x + w - 16, y + 33, `SHEET ${n} / ${SHEETS.length}`, 'sc-tb-sheet', 'end')
-      + T(x + 85, r1 + 34, 'ENGINEERED BY', 'sc-ref', 'middle')
-      + T(x + 85, r1 + 72, 'Tony Kuzub', 'sc-sig', 'middle')
+      + T(x + 85, r1 + 15, 'ENGINEERED BY', 'sc-ref', 'middle') + signature(x + 85, r1 + 58, 80)
       + T(tx, r1 + 28, f('model', 'XTM'), 'sc-tb-t sc-edit" data-tb="model', 'middle')
       + T(tx, r1 + 54, f('title', first ? 'SIGNAL FLOW' : SHEETS[this.ix].name), 'sc-tb-t sc-edit" data-tb="title', 'middle')
       + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : this.ix === 1 ? 'MIXER ROUTING' : 'MIXER · EXTERNAL CONTROL'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
-      + T(x + 16, r2 + 33, `B ${f('dwg', no)}`, 'sc-tb-no sc-edit" data-tb="dwg', 'start')
-      + T((x + 250 + x + w - 110) / 2, r2 + 30, `DATE ${yearMark()}`, 'sc-ref', 'middle')
+      + T(x + 16, r2 + 33, f('dwg', no), 'sc-tb-no sc-edit" data-tb="dwg', 'start')
+      + T((x + 290 + x + w - 110) / 2, r2 + 30, `DATE ${yearMark()}`, 'sc-ref', 'middle')
       + T(x + w - 55, r2 + 33, `ISS.${f('iss', '1')}`, 'sc-tb-no sc-edit" data-tb="iss', 'middle')
       + `</g>`;
   }

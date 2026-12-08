@@ -33,7 +33,7 @@
 .sc-logo-t { font-size: 18px; font-weight: 900; letter-spacing: 0.04em; }
 .sc-tb-name { font-size: 22px; font-weight: 800; letter-spacing: 0.08em; }
 .sc-tb-t { font-size: 21px; letter-spacing: 0.1em; }
-.sc-sig { font-family: 'Segoe Script', 'Brush Script MT', 'URW Chancery L', 'Z003', cursive; font-style: italic; font-size: 27px; font-weight: 400; letter-spacing: 0; }
+.sc-sig { fill: none; stroke: var(--ink); stroke-width: 14.5; stroke-linecap: round; stroke-linejoin: round; }
 .sc-tb-no { font-size: 22px; font-weight: 600; letter-spacing: 0.08em; }
 .sc-edit { cursor: text; }
 .sc-block { cursor: move; }
