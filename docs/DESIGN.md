@@ -402,3 +402,14 @@ before (pipeline-graph `fitText`, `trunc(rosetta(…))`).
 address carries what each rack shows, so a refresh or a shared link brings the same console back
 (`src/app/lower-unit-switcher.ts`). `a=` only when the first rack is not the view asked for, `l=` only when the
 quadrants' top right is not LOUDNESS. A `b=` from the address is kept on the way in (a paired view does not replace it).
+
+## SCHEMATIC (2026-12-08)
+
+SCIENCE → SCHEMATIC (`src/views/schematic-view.ts`, `css/components/schematic.css`): the signal flow drawn as a
+Ward-Beck schematic on 1970s copy paper in every theme: warm stock, blue-black toner that took unevenly, a pen line
+that wanders (svg filters). Left to right: SOURCES (every device heard, by IP, its streams group:port and channels) →
+the AoIP NETWORK rail → the TAP (wrapped flows) and its receivers → ROUTER INPUTS CH 1 … 9 on BUS A → per output a
+SELECTOR (contacts 1 … 9, the wiper on each routed input), a LEVEL pot where it has a knob, its VU meter, and where it
+goes. NOTES and the 1985 title block (WBS logo, WARD-BECK SYSTEMS, title lines, B drawing no., ISS., DATE YYYY|n).
+Live from /api/discovery, /api/aoip, /api/pipeline and the router, polled only on screen. Drag a block (kept in
+`xtm.schematic.pos`), wheel zooms, drag the paper pans, double-click fits, click a title-block field to write it.
