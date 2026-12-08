@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * A place in perspective, the same rules as the STAGE's set (Stage.WBSps.ca/web/set.ts): where a position stands is
- * its pan, how tall it stands its level. Each place (Arena.WBSps.ca, Stadium.WBSps.ca, Studio.WBSps.ca) gives its
+ * A place in perspective, the same rules as the STAGE's set (PLACE.STAGE.WBSps.ca/web/set.ts): where a position stands is
+ * its pan, how tall it stands its level. Each place (PLACE.ARENA.WBSps.ca, PLACE.STADIUM.WBSps.ca, PLACE.STUDIO.WBSps.ca) gives its
  * geometry and draws its own floor; this draws the speakers, the columns and handles the hand.
  *
  *   a position   a column on its mark; flat = OFF, the top = +10 dB. Green while it plays (if it glows it goes), the
@@ -42,7 +42,7 @@ export interface Draw {
 
 /** A place: its geometry in metres, how its floor maps to the pan, and how it is drawn. */
 export interface Place {
-  key: 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience';
+  key: 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield';
   name: string;
   /** the camera at rest: its height and how far in front of Z = 0 (it looks at the middle of `fit`) */
   camY: number;

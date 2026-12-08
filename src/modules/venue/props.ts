@@ -7,7 +7,7 @@
 
 import type { Draw, V3 } from './set';
 
-export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUITAR', 'BASS', 'KEYS', 'CHAIR'] as const;
+export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUITAR', 'BASS', 'KEYS', 'CHAIR', 'STAND', 'TIMPANI'] as const;
 export type Prop = (typeof PROPS)[number];
 
 /** a box at (X, Z) standing on y0: its sides, far first, then its top */
@@ -94,6 +94,20 @@ export function drawProp(d: Draw, p: Prop, X: number, y: number, Z: number): voi
     case 'CHAIR':
       box(d, X, Z, 0.5, 0.5, y, 0.45, c.seat, c.edge);
       box(d, X, Z - 0.26, 0.5, 0.08, y, 0.9, c.seat, c.edge);
+      break;
+    case 'STAND':
+      // an orchestra desk (the concert hall): the chair, the music stand before it
+      box(d, X, Z + 0.15, 0.5, 0.5, y, 0.45, dark, dark, '#333');
+      box(d, X, Z + 0.15 - 0.26, 0.5, 0.08, y, 0.9, dark, dark, '#333');
+      rod(d, [X, y, Z - 0.45], [X, y + 1.05, Z - 0.45]);
+      box(d, X, Z - 0.45, 0.5, 0.04, y + 1.05, 0.35, '#2b2b2b', '#2b2b2b', '#555');
+      break;
+    case 'TIMPANI':
+      // a pair of kettles, copper, their heads up
+      for (const sx of [-0.4, 0.4]) {
+        for (let i = 0; i < 5; i++) disc(d, X + sx, y + 0.16 * i, Z, 0.3 + 0.04 * Math.sin((i / 4) * Math.PI), '#9a5a2a');
+        disc(d, X + sx, y + 0.8, Z, 0.34, '#e8e4da', '#55595f');
+      }
       break;
     default:
   }

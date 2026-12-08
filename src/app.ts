@@ -64,12 +64,14 @@ import { P160View } from '../P160.WBSps.ca/web';
 import { LtcView } from '../LTC.WBSps.ca/web';
 import { CartsView } from './views/carts-view';
 import { PreMixView } from '../PreMix.WBSps.ca/web';
-import { StageView } from '../Stage.WBSps.ca/web';
-import { ArenaView } from '../Arena.WBSps.ca/web';
-import { StadiumView } from '../Stadium.WBSps.ca/web';
-import { StudioView } from '../Studio.WBSps.ca/web';
-import { GatheringView } from '../Gathering.WBSps.ca/web';
-import { StudioAudienceView } from '../StudioAudience.WBSps.ca/web';
+import { StageView } from '../PLACE.STAGE.WBSps.ca/web';
+import { ArenaView } from '../PLACE.ARENA.WBSps.ca/web';
+import { StadiumView } from '../PLACE.STADIUM.WBSps.ca/web';
+import { StudioView } from '../PLACE.STUDIO.WBSps.ca/web';
+import { GatheringView } from '../PLACE.GATHERING.WBSps.ca/web';
+import { StudioAudienceView } from '../PLACE.STUDIOAUDIENCE.WBSps.ca/web';
+import { ConcertHallView } from '../PLACE.CONCERTHALL.WBSps.ca/web';
+import { OpenFieldView } from '../PLACE.OPENFIELD.WBSps.ca/web';
 import { FadersView } from '../Faders.WBSps.ca/web';
 import { A566View } from '../A566.WBSps.ca/web';
 import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
@@ -231,7 +233,7 @@ export async function initApp(): Promise<void> {
   if (premixStageEl) new PreMixView(premixStageEl).build();
   const stageStageEl = document.getElementById('stageStage');
   if (stageStageEl) new StageView(stageStageEl).build();
-  for (const [id, View] of [['arenaStage', ArenaView], ['stadiumStage', StadiumView], ['studioStage', StudioView], ['gatheringStage', GatheringView], ['audienceStage', StudioAudienceView]] as const) {
+  for (const [id, View] of [['arenaStage', ArenaView], ['stadiumStage', StadiumView], ['studioStage', StudioView], ['gatheringStage', GatheringView], ['audienceStage', StudioAudienceView], ['concerthallStage', ConcertHallView], ['openfieldStage', OpenFieldView]] as const) {
     const el = document.getElementById(id);
     if (el) new View(el).build();
   }

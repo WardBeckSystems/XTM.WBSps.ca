@@ -10,8 +10,9 @@
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - premix:     the PRE-MIX rack: two M457 4×2 pre-mixers and the M457A master (PreMix.WBSps.ca)
- * - stage:      the STAGE: a 3D set of positions, where each stands its pan, how tall its level (Stage.WBSps.ca)
- * - arena, stadium, studio, gathering: the same idea in other places (Arena / Stadium / Studio / Gathering.WBSps.ca, src/modules/venue)
+ * - stage:      the STAGE: a 3D set of positions, where each stands its pan, how tall its level (PLACE.STAGE.WBSps.ca)
+ * - arena, stadium, studio, gathering, audience, concerthall, openfield: the same idea in other places
+ *   (PLACE.ARENA / STADIUM / STUDIO / GATHERING / STUDIOAUDIENCE / CONCERTHALL / OPENFIELD.WBSps.ca, src/modules/venue)
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
@@ -131,7 +132,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -148,6 +149,8 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   studio: { ids: ['studioStage'], display: 'block' },
   gathering: { ids: ['gatheringStage'], display: 'block' },
   audience: { ids: ['audienceStage'], display: 'block' },
+  concerthall: { ids: ['concerthallStage'], display: 'block' },
+  openfield: { ids: ['openfieldStage'], display: 'block' },
   faders: { ids: ['fadersStage'], display: 'block' },
   fadersroute: { ids: ['fadersRouteStage'], display: 'block' },
   a566: { ids: ['a566Stage'], display: 'block' },
@@ -176,7 +179,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', FADERS: 'faders', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', FADERS: 'faders', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -206,10 +209,11 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
   // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
   // ARENA, STADIUM, STUDIO, GATHERING after the STAGE (user, 2026-12-06: "like stage I would like arena", "and stadium",
-  // "and studio", "another one called GATHERING", "then there is a studio audience")
+  // "and studio", "another one called GATHERING", "then there is a studio audience"; 2026-12-08: "a concert hall so
+  // orchestra on stage then audience", "another placement called open field")
   ['MIX', ['p160', 'premix', 'faders', 'fadersroute', 'a566']],
   // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
-  ['PLACEMENT', ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience']],
+  ['PLACEMENT', ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],

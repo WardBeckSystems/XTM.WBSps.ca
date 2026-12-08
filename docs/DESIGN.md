@@ -179,7 +179,7 @@ yellow names (dot keyboard, localStorage xtm.premix.bus); the M457s' A / B keys 
 
 ### STAGE
 
-MIX → STAGE (Stage.WBSps.ca, Tap Stage.WBSps.ca/rust/stage /api/stage; user, 2026-12-06: "a STAGE that is a 3D SET that has a BUNCH
+MIX → STAGE (PLACE.STAGE.WBSps.ca, Tap PLACE.STAGE.WBSps.ca/rust/stage /api/stage; user, 2026-12-06: "a STAGE that is a 3D SET that has a BUNCH
 OF POSITIONS ON IT … a mix module that is 8 modules wide … the 3d space is where and how the mix is panned and how
 tall it is is how loud it is"). The M456 STAGE eight wide (the set fills its face), the M456B POSITION and three
 M477 MASTERs ("needs 2 more M477"), each its own mix of the stage (wbs-stage-mix, -2, -3; 2.0, 5.1, 4.0 at first). Sixteen positions on the set, each a receiver summed to mono: where it stands is its pan (across L … R;
@@ -211,11 +211,14 @@ In APK every needle meter is as the PHASE meter: scale and needle on the module 
 css/components/apk-layout.css), also between the two tabs of one view over both (SPROCKETS over MAG WRITER: the
 CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywhere (FACE_BUMP, + 2pt in the CSS).
 
-### ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE (MIX)
+### ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL, OPEN FIELD (PLACEMENT)
+
+Every place is its own repo named PLACE.<NAME>.WBSps.ca (user, 2026-12-08: "these are called PLACE.STUDIO.wbsps.ca"):
+PLACE.STAGE, ARENA, STADIUM, STUDIO, GATHERING, STUDIOAUDIENCE, CONCERTHALL, OPENFIELD.
 
 Like the STAGE, three more places (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio"), each
-its own folder and repo (Arena / Stadium / Studio.WBSps.ca: the place's geometry and floor) over one venue kit
-(src/modules/venue: client, set, faces, view) and one TAP crate (Stage.WBSps.ca/rust/venues, /api/arena | stadium | studio). Each rack
+its own folder and repo (PLACE.ARENA / STADIUM / STUDIO.WBSps.ca: the place's geometry and floor) over one venue kit
+(src/modules/venue: client, set, faces, view) and one TAP crate (PLACE.STAGE.WBSps.ca/rust/venues, /api/arena | stadium | studio). Each rack
 is ten: the place eight wide (M456), the POSITION picked (M456B), one MASTER (M477, 2.0 / 4.0 / 5.1, wbs-<place>-mix).
 How tall a position stands is how loud, always; the floor is the place's own. ARENA: in the round, the listener on the
 centre spot facing FRONT: the angle is the direction all round the speakers, the distance from the centre how much it
@@ -223,18 +226,28 @@ is only there (the centre spot: every speaker). STADIUM: an oval bowl panned as 
 (sound crossing a 120 × 80 m bowl at 343 m/s, up to ~0.17 s, shown in ms while dragged; the lateness glides, so a
 moved position walks). STUDIO: the live room through the control room glass: across is left … right on the fronts,
 how far from the glass how much of the room (a small room reverb, in the surrounds for 4.0 / 5.1).
-GATHERING (Gathering.WBSps.ca; user: "a meeting room and meeting space 3 presenters audience simulation"): a meeting
+GATHERING (PLACE.GATHERING.WBSps.ca; user: "a meeting room and meeting space 3 presenters audience simulation"): a meeting
 room, positions 1-3 the presenters at the table under the screen, 4-16 the audience in rows of chairs: across is
 left … right, at the table on the fronts, further back turning toward the surrounds (the back row half there) and into
 the room (the studio's reverb, the table a little).
 
-STUDIO AUDIENCE (StudioAudience.WBSps.ca, key audience; user: "then there is a studio audience", "yes seperate
+STUDIO AUDIENCE (PLACE.STUDIOAUDIENCE.WBSps.ca, key audience; user: "then there is a studio audience", "yes seperate
 field"): a television studio, the set on its stage under the APPLAUSE sign (1-4), the audience on three tiers of risers
 (5-16, Place.ground lifts them): on the set the fronts, up the risers toward the surrounds (the top tier ¾) and the room.
 
+CONCERT HALL (PLACE.CONCERTHALL.WBSps.ca, key concerthall; user, 2026-12-08: "a concert hall so orchestra on stage then
+audience"): a shoebox hall, the organ behind the raised stage, balconies along the sides. 1-12 the orchestra (STAND
+desks: strings at the lip, winds behind, brass and TIMPANI at the back), 13-16 the audience in the stalls. On the stage
+the fronts, upstage more hall; in the stalls from the best seat back toward the surrounds (the back row ⅔) and more
+hall. The hall is the room reverb stretched 1.7× with a long decay (room.rs Room::hall). Starts in 5.1.
+
+OPEN FIELD (PLACE.OPENFIELD.WBSps.ca, key openfield; user, 2026-12-08: "another placement called open field"): grass to
+the tree line, no walls, no room. Panned as the ARENA round the listener; how far away is how late (50 m at 343 m/s)
+and how quiet (inverse distance from 5 m, the tree line −20 dB), both shown while dragged.
+
 What stands at a position is its own (user: "gathering can be anything pupit", "three podium", "drum set", "guitar",
 "WYSIWYG"): src/modules/venue/props.ts draws it on the mark and moves it with it (NONE, MIC, PODIUM, PULPIT, TABLE,
-DRUMS, GUITAR, BASS, KEYS, CHAIR), picked on the M456B's red WHAT screen, kept per place in the browser
+DRUMS, GUITAR, BASS, KEYS, CHAIR, STAND, TIMPANI), picked on the M456B's red WHAT screen, kept per place in the browser
 (xtm.<place>.props; Place.props0 the start: GATHERING three podiums and chairs, AUDIENCE mics and chairs). With a prop
 the column is a slim beam through it.
 

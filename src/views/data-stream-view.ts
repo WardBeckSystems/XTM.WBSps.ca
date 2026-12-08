@@ -32,6 +32,8 @@ export function txGroup(id: string, label = ''): string {
   if (id === 'wbs-stadium-mix') return 'STADIUM';
   if (id === 'wbs-studio-mix') return 'STUDIO';
   if (id === 'wbs-gathering-mix') return 'GATHERING';
+  if (id === 'wbs-concerthall-mix') return 'CONCERT HALL';
+  if (id === 'wbs-openfield-mix') return 'OPEN FIELD';
   if (id === 'wbs-audience-mix') return 'STUDIO AUDIENCE';
   if (id.startsWith('wbs-faders-')) return 'FADERS';
   if (id.startsWith('wbs-sprockets')) return 'SPROCKET';

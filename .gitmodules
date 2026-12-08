@@ -40,21 +40,21 @@
 [submodule "Cart-Library.WBSps.ca"]
 	path = Cart-Library.WBSps.ca
 	url = https://github.com/WardBeckSystems/Cart-Library.WBSps.ca.git
-[submodule "Arena.WBSps.ca"]
-	path = Arena.WBSps.ca
-	url = https://github.com/WardBeckSystems/Arena.WBSps.ca.git
-[submodule "Stadium.WBSps.ca"]
-	path = Stadium.WBSps.ca
-	url = https://github.com/WardBeckSystems/Stadium.WBSps.ca.git
-[submodule "Studio.WBSps.ca"]
-	path = Studio.WBSps.ca
-	url = https://github.com/WardBeckSystems/Studio.WBSps.ca.git
-[submodule "Gathering.WBSps.ca"]
-	path = Gathering.WBSps.ca
-	url = https://github.com/WardBeckSystems/Gathering.WBSps.ca.git
-[submodule "StudioAudience.WBSps.ca"]
-	path = StudioAudience.WBSps.ca
-	url = https://github.com/WardBeckSystems/StudioAudience.WBSps.ca.git
+[submodule "PLACE.ARENA.WBSps.ca"]
+	path = PLACE.ARENA.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.ARENA.WBSps.ca.git
+[submodule "PLACE.STADIUM.WBSps.ca"]
+	path = PLACE.STADIUM.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.STADIUM.WBSps.ca.git
+[submodule "PLACE.STUDIO.WBSps.ca"]
+	path = PLACE.STUDIO.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.STUDIO.WBSps.ca.git
+[submodule "PLACE.GATHERING.WBSps.ca"]
+	path = PLACE.GATHERING.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.GATHERING.WBSps.ca.git
+[submodule "PLACE.STUDIOAUDIENCE.WBSps.ca"]
+	path = PLACE.STUDIOAUDIENCE.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.STUDIOAUDIENCE.WBSps.ca.git
 [submodule "Rosetta.WBSps.ca"]
 	path = Rosetta.WBSps.ca
 	url = https://github.com/WardBeckSystems/Rosetta.WBSps.ca.git
@@ -67,9 +67,9 @@
 [submodule "LTC.WBSps.ca"]
 	path = LTC.WBSps.ca
 	url = https://github.com/WardBeckSystems/LTC.WBSps.ca.git
-[submodule "Stage.WBSps.ca"]
-	path = Stage.WBSps.ca
-	url = https://github.com/WardBeckSystems/Stage.WBSps.ca.git
+[submodule "PLACE.STAGE.WBSps.ca"]
+	path = PLACE.STAGE.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.STAGE.WBSps.ca.git
 [submodule "VU.WBSps.ca"]
 	path = VU.WBSps.ca
 	url = https://github.com/WardBeckSystems/VU.WBSps.ca.git
@@ -88,3 +88,9 @@
 [submodule "POD22.WBSps.ca"]
 	path = POD22.WBSps.ca
 	url = https://github.com/WardBeckSystems/POD22.WBSps.ca.git
+[submodule "PLACE.CONCERTHALL.WBSps.ca"]
+	path = PLACE.CONCERTHALL.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.CONCERTHALL.WBSps.ca.git
+[submodule "PLACE.OPENFIELD.WBSps.ca"]
+	path = PLACE.OPENFIELD.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.OPENFIELD.WBSps.ca.git

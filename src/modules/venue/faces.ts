@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * A place's rack, ten modules (the STAGE's, Stage.WBSps.ca/web/faces.ts, with one master):
+ * A place's rack, ten modules (the STAGE's, PLACE.STAGE.WBSps.ca/web/faces.ts, with one master):
  *
  *   M456   the place, eight wide: the set (set.ts) fills the face, its name at the foot
  *   M456B  POSITION  the one picked: its yellow name, a red input selector, a red WHAT (what stands there, props.ts),
