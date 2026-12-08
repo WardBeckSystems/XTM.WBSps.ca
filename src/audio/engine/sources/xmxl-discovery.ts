@@ -9,9 +9,10 @@ import { isShown } from '../../../modules/visible-loop';
  * - Port 9600: CBC/Radio-Canada MXL Test Generator (/domains)
  * - Port 9601: CBC/Radio-Canada MXL WebRTC Receiver (/openapi.json)
  * - Port 9602: CBC/Radio-Canada MXL Clip / File Player (/openapi.json)
- * - Port 9699: CBC/Radio-Canada MXL Domain Info GUI (/get-domains)
- * - Port 8040: Ward-Beck Systems MXL DSP Micro-Server Host (wbs_mxl_host)
- * - Port 8100: BareMetal Audio / NMOS IS-04 Broadcast Supervisor (/status)
+ * - Port 9699: CBC/Radio-Canada MXL Domain Info GUI (/openapi.json)
+ * The CBC ports are probed only while the TAP's /api/cbc/status says that container is up: a port with nothing
+ * on it is a refused request in the browser's network log, every pass (user, 2026-12-07, the red ERR_CONNECTION_
+ * REFUSED lines). 8040 (wbs_mxl_host) and 8100 (BareMetal supervisor) are gone: nothing serves them any more.
  */
 
 export interface XmxlFlowInfo {
@@ -50,6 +51,8 @@ export interface XmxlInstance {
 
 interface ProbeTarget {
   port: number;
+  /** a CBC container: probed only while the TAP's /api/cbc/status has services[cbc].up */
+  cbc?: string;
   path: string;
   type: XmxlInstance['type'];
   defaultName: string;
@@ -58,13 +61,22 @@ interface ProbeTarget {
 
 const CANDIDATE_TARGETS: ProbeTarget[] = [
   { port: 8467, path: '/api/mxl', type: 'wbs-router', defaultName: 'WARD BECK TAP (MXL Engine)' },
-  { port: 9600, path: '/domains', type: 'mxl-generator', defaultName: 'CBC MXL Test Generator' },
-  { port: 9601, path: '/openapi.json', type: 'mxl-receiver', defaultName: 'CBC MXL WebRTC Receiver' },
-  { port: 9602, path: '/openapi.json', type: 'mxl-player', defaultName: 'CBC MXL Clip / File Player' },
-  { port: 9699, path: '/openapi.json', type: 'mxl-gui', defaultName: 'CBC MXL Domain Info GUI' },
-  { port: 8040, path: '/api/status', type: 'wbs-dsp', defaultName: 'Ward-Beck MXL DSP Micro-Server' },
-  { port: 8100, path: '/status', type: 'apk-node', defaultName: 'BareMetal Audio Supervisor' },
+  { port: 9600, path: '/domains', type: 'mxl-generator', defaultName: 'CBC MXL Test Generator', cbc: 'generator' },
+  { port: 9601, path: '/openapi.json', type: 'mxl-receiver', defaultName: 'CBC MXL WebRTC Receiver', cbc: 'webrtc' },
+  { port: 9602, path: '/openapi.json', type: 'mxl-player', defaultName: 'CBC MXL Clip / File Player', cbc: 'player' },
+  { port: 9699, path: '/openapi.json', type: 'mxl-gui', defaultName: 'CBC MXL Domain Info GUI', cbc: 'info' },
 ];
+
+/** The CBC containers the TAP sees up (its /api/cbc/status); none when the TAP is not there. */
+async function cbcUp(): Promise<Set<string>> {
+  try {
+    const res = await fetchWithTimeout('http://127.0.0.1:8467/api/cbc/status', {}, 800);
+    const st = res.ok ? await res.json() : {};
+    return new Set(Object.entries(st.services ?? {}).filter(([, v]: [string, any]) => v?.up).map(([k]) => k));
+  } catch {
+    return new Set();
+  }
+}
 
 let discoveredInstances: XmxlInstance[] = [];
 let selectedInstanceId: string | null = null;
@@ -142,7 +154,8 @@ async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutM
 
 /** Probes a single candidate port and extracts XMXL metadata */
 async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | null> {
-  const hosts = ['127.0.0.1', 'localhost'];
+  // the TAP on either name (Local Network Access treats them apart); a container the TAP saw up, on the one
+  const hosts = target.cbc ? ['127.0.0.1'] : ['127.0.0.1', 'localhost'];
   for (const host of hosts) {
     const t0 = performance.now();
     const baseUrl = `http://${host}:${target.port}`;
@@ -495,11 +508,13 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
   isScanning = true;
 
   try {
-    // A port with nothing on it is re-probed once a minute, not every pass: each probe from
-    // a public page is a Local Network Access request. The TAP (8467) is always probed.
+    // A CBC port only while the TAP sees its container up; one that still answered nothing is re-probed once a
+    // minute, not every pass (each probe from a public page is a Local Network Access request). The TAP (8467)
+    // is always probed.
     const now = Date.now();
+    const up = await cbcUp();
     const probePromises = CANDIDATE_TARGETS.map((t) =>
-      t.port !== 8467 && (deadUntil.get(t.port) ?? 0) > now
+      (t.cbc && !up.has(t.cbc)) || (t.port !== 8467 && (deadUntil.get(t.port) ?? 0) > now)
         ? Promise.resolve(null)
         : probeTarget(t).then((r) => {
             if (r) deadUntil.delete(t.port);
