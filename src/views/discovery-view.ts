@@ -1,6 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * Discovery tab: the TAP's flow discovery engine (GET / POST /api/discovery), in three columns.
+ * Discovery: the TAP's flow discovery engine (GET / POST /api/discovery), on two tabs (user, 2026-12-08: "the RAV2SAP
+ * here should be a whole page that announces the streams it has created and the tone generators … also the conversion
+ * of making announcements of things it found").
+ *
+ *   DISCOVERY  what it found: WILD, and the clicked flow's SDP.
+ *   RAV2SAP    what it announces: the streams it made (CREATED families), its tone generators (TONES families), the
+ *              found streams it re-announces (WRAPPED) and the WRAP module (AUTO, paste, import / export); SAP and
+ *              RAV lamps lit while on the wire, and the clicked flow's SDP.
+ *
  *
  *   In the wild  every stream and device heard: SAP, RAVENNA (SDP by RTSP), NMOS, Dante.
  *                → wraps a stream (re-announces it on the other side, like RAVENNA-2-SAP).
@@ -75,15 +83,20 @@ export class DiscoveryView {
         </div>
         <!-- Three modules: WILD, MINE, WRAPPED (its AUTO switches on its face). Each fits the bay's
              height and grows sideways into more columns; the bay scrolls left-right. -->
+        <!-- DISCOVERY: what it found, then its SDP. RAV2SAP (a tab of its own, from the first CREATED module): what it
+             announces, then the WRAP module and an SDP of its own. Each M498 holds 8 flows; the rack lays them out. -->
         <div class="dv-cols wbs-bay">
           <section class="dv-rack" aria-label="Sources in the wild" id="dvWild"></section>
-          <i class="wbs-spacer" aria-hidden="true"></i>
-          <section class="dv-rack" aria-label="This TAP's transmitters" id="dvMine"></section>
-          <i class="wbs-spacer" aria-hidden="true"></i>
-          <section class="dv-rack" aria-label="Wrapped pseudo devices" id="dvWrapped"></section>
-          <i class="wbs-spacer" aria-hidden="true"></i>
+          <section class="dv-m498 dv-sdp-col" id="dvSdpColA" aria-label="The found flow's SDP" hidden>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">SDP</div>
+            <div class="dv-head" data-sdp-head></div>
+            <pre class="dv-sdp" data-sdp></pre>
+            <i class="dv-screw dv-screw-bottom"></i>
+          </section>
+          <section class="dv-rack" aria-label="This TAP's streams and tone generators, announced" id="dvMine"></section>
+          <section class="dv-rack" aria-label="Found streams announced again (wrapped)" id="dvWrapped"></section>
           <!-- the wrap tools: AUTO and a stream pasted by hand, a module of their own -->
-          <section class="dv-m498 dv-m498-tools" aria-label="Wrap">
+          <section class="dv-m498 dv-m498-tools" id="dvTools" aria-label="Wrap">
             <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">WRAP</div>
             <div class="dv-auto" role="group" aria-label="Automatic translation">
               <span class="dv-auto-tag">AUTO</span>
@@ -102,11 +115,10 @@ export class DiscoveryView {
             </div>
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
-          <!-- the clicked flow's SDP: a fourth module beside the three -->
-          <section class="dv-m498 dv-sdp-col" id="dvSdpCol" aria-label="The selected flow's SDP" hidden>
+          <section class="dv-m498 dv-sdp-col" id="dvSdpColB" aria-label="The announced flow's SDP" hidden>
             <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">SDP</div>
-            <div class="dv-head" id="dvSdpHead">SDP</div>
-            <pre class="dv-sdp" id="dvSdp"></pre>
+            <div class="dv-head" data-sdp-head></div>
+            <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
         </div>
@@ -260,7 +272,7 @@ export class DiscoveryView {
       const s = this.el.querySelector<HTMLElement>('#dvStatus');
       if (s) s.innerHTML = `The TAP is not running on this machine. <a href="${TAP_DOWNLOAD}" target="_blank" rel="noopener">Get the Ward-Beck Audio Tap</a>`;
       for (const id of ['dvWild', 'dvMine', 'dvWrapped', 'dvEvents']) this.el.querySelector(`#${id}`)!.innerHTML = '';
-      this.el.querySelector<HTMLElement>('#dvSdpCol')!.hidden = true;
+      this.el.querySelectorAll<HTMLElement>('.dv-sdp-col').forEach((c) => { c.hidden = true; });
       return;
     }
     const d = this.d;
@@ -280,10 +292,10 @@ export class DiscoveryView {
     });
     const sel = (r: string) => (this.open === r ? ' dv-open' : '');
     // An M498 per 8 flows (a designation strip beside 8 square lit keys); more flows, more modules
-    const m498 = (label: string, rows: string[], empty = '') => {
+    const m498 = (label: string, rows: string[], empty = '', first = '') => {
       const chunks: string[][] = [];
       for (let i = 0; i < Math.max(1, rows.length); i += 8) chunks.push(rows.slice(i, i + 8));
-      return chunks.map((c, i) => `<div class="dv-m498">
+      return chunks.map((c, i) => `<div class="dv-m498"${i ? '' : first}>
         <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
         <div class="dv-m498-body">${c.length ? c.join('') : `<div class="dv-empty">${empty}</div>`}</div>
         <i class="dv-screw dv-screw-bottom"></i>
@@ -316,19 +328,30 @@ export class DiscoveryView {
       const n = all.length - gst.length;
       const on = all.some((x) => x.running);
       const r = `mine|${m.key}`;
+      // announced while it sends: SAP and RAV lit (the TAP announces its own; nothing to press)
+      const lamp = (side: string, label: string) => {
+        const lit = all.some((x) => x[side]);
+        return `<span class="dv-key dv-lamp${lit ? ' dv-on' : ''}" title="${lit ? `On ${label}` : `Not on ${label}: not sending`}">${label}</span>`;
+      };
       return `<div class="dv-row${sel(r)}${on ? ' dv-live' : ''}" data-row="${esc(r)}" aria-label="${esc(name)} ${on ? 'sending' : 'off'}"><span class="dv-strip"${tint(m)}>
         <span class="dv-name" title="${esc(name)}">${esc(name)}</span>${n > 1 ? `<b class="dv-dup" title="${n} transmitters of this name">×${n}</b>` : ''}${gst.length ? `<b class="dv-gst${gst.some((x) => x.running) ? ' dv-on' : ''}" title="A GStreamer twin too">GST</b>` : ''}
+        <span class="dv-keys">${lamp('sap', 'SAP')}${lamp('ravenna', 'RAV')}</span>
         ${misc(m, undefined, m.error ? `<b class="dv-sub dv-err">${esc(m.error)}</b>` : '')}
       </span>${KEY}</div>`;
     };
+    // the streams it made first, then its tone generators (TONES: what the generators send)
     const FAMILIES: [string, RegExp][] = [
-      ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1)/i], ['BATCH', /^Batch\b/i], ['MASTER BUS', /^Master Bus/i],
-      ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['POD-33', /^POD-33/i], ['LOOPS', /./],
+      ['MASTER BUS', /^Master Bus/i], ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['CREATED', /^(?!Bit Spitter|ABB-1|ABP-1|Batch\b|POD-33|LTC\b)/i],
+      ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1)/i], ['BATCH', /^Batch\b/i], ['POD-33', /^POD-33/i], ['LTC', /^LTC\b/i],
     ];
+    const TONES = new Set(['BIT SPITTERS', 'BATCH', 'POD-33', 'LTC']);
     const fam = new Map<string, [string, any[]][]>();
     for (const e of rowsOf) { const f = FAMILIES.find(([, re]) => re.test(e[0]))![0]; fam.set(f, [...(fam.get(f) ?? []), e]); }
-    this.el.querySelector('#dvMine')!.innerHTML = FAMILIES.filter(([f]) => fam.has(f)).map(([f]) => m498(f, fam.get(f)!.map(mineHtml))).join('')
-      || m498('MINE', []);
+    // the RAV2SAP tab starts here (rack-ratio.ts: data-rack-break="page", named by data-rack-group)
+    const tab = ' data-rack-break="page" data-rack-group="RAV2SAP"';
+    this.el.querySelector('#dvMine')!.innerHTML = FAMILIES.filter(([f]) => fam.has(f))
+      .map(([f], i) => m498(TONES.has(f) ? `TONES · ${f}` : f, fam.get(f)!.map(mineHtml), '', i ? '' : tab)).join('')
+      || m498('CREATED', [], 'Nothing sending', tab);
 
     const wrapped: any[] = d.wrapped ?? [];
     this.el.querySelector('#dvWrapped')!.innerHTML = m498('WRAPPED', wrapped.map((w) => {
@@ -347,15 +370,18 @@ export class DiscoveryView {
     }));
 
     // The open row's SDP
-    const pre = this.el.querySelector<HTMLElement>('#dvSdp')!;
     const [col, id] = this.open.split(/\|(.*)/s);
     const row = col === 'wild' ? wild.find((w) => w.key === id) : col === 'wrapped' ? wrapped.find((w) => w.id === id) : null;
     const mineRow = col === 'mine' ? mine.find((m) => m.key === id) : null;
     const text = row?.sdp ?? (mineRow ? `${mineRow.name}: ${addr(mineRow)} · ${fmt(mineRow)} · ${mineRow.engine} · flow ${mineRow.source_flow}` : '');
-    const sdpCol = this.el.querySelector<HTMLElement>('#dvSdpCol')!;
-    sdpCol.hidden = !text;
-    this.el.querySelector('#dvSdpHead')!.textContent = `SDP · ${row?.name ?? mineRow?.name ?? ''}`;
-    pre.textContent = text ? String(text).replace(/\r/g, '') : '';
+    // the found flow's on the DISCOVERY tab, an announced one's on RAV2SAP
+    (['A', 'B'] as const).forEach((k) => {
+      const c = this.el.querySelector<HTMLElement>(`#dvSdpCol${k}`)!;
+      const mine = (col === 'wild') === (k === 'A');
+      c.hidden = !text || !mine;
+      c.querySelector('[data-sdp-head]')!.textContent = `SDP · ${row?.name ?? mineRow?.name ?? ''}`;
+      c.querySelector('[data-sdp]')!.textContent = text && mine ? String(text).replace(/\r/g, '') : '';
+    });
 
     this.fitModules();
     const ev: any[] = d.events ?? [];

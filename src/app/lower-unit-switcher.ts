@@ -940,7 +940,11 @@ export function initLowerUnitSwitcher(): void {
       const name = b.querySelector('.footer-view-name');
       // a stage may name its tabs (data-rack-page-names="SPROCKETS|MAG WRITER"), else "routing 2" …
       const named = stage.dataset.rackPageNames?.split('|')[p];
-      if (name) name.textContent = named || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
+      // a named tab run over: its name again, numbered (RAV2SAP, RAV2SAP 2)
+      const all = stage.dataset.rackPageNames?.split('|') ?? [];
+      let k = p; while (k > 0 && !all[k]) k--;
+      const carried = !named && k > 0 && all[k] ? `${all[k]} ${p - k + 1}` : '';
+      if (name) name.textContent = named || carried || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
       // DATA 2 last in ANALYZERS, after MUSIC and SPECTRUM (user, 2026-12-05: "Data 2 should be the last in the analyzers")
       // an INTERCOM tab of announcer turrets: in TURRETS, named by the announcers on it
       // a tab of M7880 line panels: in PANELS, named by the lines on it

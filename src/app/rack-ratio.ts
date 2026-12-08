@@ -343,9 +343,9 @@ export function initRackRatio(): void {
     // (the blank panels this file puts in do not count, nor anything inside a module: its screens redraw every
     // frame and its foot title is split by the fit itself, so counting them fitted the rack every frame, more and
     // more often, until the LTC rack crawled — user, 2026-12-08: "starts fast then lags to nothing")
-    const PIECE = '.wbs-mod, .wbs-bay, [data-rack-units], .ir-slot';
+    const PIECE = '.wbs-mod, .dv-m498, .wbs-bay, [data-rack-units], .ir-slot';
     const real = (n: Node) => n instanceof Element && !n.classList.contains('rack-blank')
-      && (n.matches(PIECE) || (!n.closest('.wbs-mod') && !!n.querySelector(PIECE)));
+      && (n.matches(PIECE) || (!n.closest('.wbs-mod, .dv-m498') && !!n.querySelector(PIECE)));
     // at once (a microtask, before the paint): a rebuilt rack never shows its next tab's modules for a moment
     new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(real))) fit(s); })
       .observe(s, { childList: true, subtree: true });

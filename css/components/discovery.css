@@ -233,3 +233,7 @@
 .dv-dup, .dv-gst { flex: none; font: 800 0.55rem ui-monospace, monospace; padding: 0 3px; margin-left: 3px; border-radius: 2px; border: 1px solid currentColor; opacity: 0.6; }
 .dv-dup { color: #b45309; opacity: 0.9; }
 .dv-gst.dv-on { color: #16a34a; opacity: 1; }
+.dv-key.dv-lamp { cursor: default; }
+/* in the Rack each M498 is a module of its own (the columns only hold them in order): a tab can start at one
+   (RAV2SAP, user 2026-12-08) and a column spills over racks module by module */
+.routing-unit .dv-rack { display: contents; }
