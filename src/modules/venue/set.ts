@@ -42,7 +42,8 @@ export interface Draw {
 
 /** A place: its geometry in metres, how its floor maps to the pan, and how it is drawn. */
 export interface Place {
-  key: 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield';
+  key: 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield'
+    | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming';
   name: string;
   /** the camera at rest: its height and how far in front of Z = 0 (it looks at the middle of `fit`) */
   camY: number;

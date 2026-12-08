@@ -21,7 +21,7 @@ export const POSITIONS = 16;
 export const LEVEL: [number, number] = [-60, 10];
 export const FORMATS: Format[] = ['2.0', '4.0', '5.1'];
 /** every place's own mix (and the STAGE's): a position may not take them */
-export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering|audience|concerthall|openfield)-mix$|^wbs-stage-mix/;
+export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering|audience|concerthall|openfield|bobsleigh|tennis|pingpong|hockey|boxing|swimming)-mix$|^wbs-stage-mix/;
 
 export class PlaceClient {
   s: PlaceState;

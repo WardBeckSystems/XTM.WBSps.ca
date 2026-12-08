@@ -13,6 +13,8 @@
  * - stage:      the STAGE: a 3D set of positions, where each stands its pan, how tall its level (PLACE.STAGE.WBSps.ca)
  * - arena, stadium, studio, gathering, audience, concerthall, openfield: the same idea in other places
  *   (PLACE.ARENA / STADIUM / STUDIO / GATHERING / STUDIOAUDIENCE / CONCERTHALL / OPENFIELD.WBSps.ca, src/modules/venue)
+ * - bobsleigh, tennis, pingpong, hockey, boxing, swimming: the SPORTS, places too (PLACE.<NAME>.WBSps.ca,
+ *   src/modules/venue/sport.ts)
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
@@ -132,7 +134,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -151,6 +153,12 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   audience: { ids: ['audienceStage'], display: 'block' },
   concerthall: { ids: ['concerthallStage'], display: 'block' },
   openfield: { ids: ['openfieldStage'], display: 'block' },
+  bobsleigh: { ids: ['bobsleighStage'], display: 'block' },
+  tennis: { ids: ['tennisStage'], display: 'block' },
+  pingpong: { ids: ['pingpongStage'], display: 'block' },
+  hockey: { ids: ['hockeyStage'], display: 'block' },
+  boxing: { ids: ['boxingStage'], display: 'block' },
+  swimming: { ids: ['swimmingStage'], display: 'block' },
   faders: { ids: ['fadersStage'], display: 'block' },
   fadersroute: { ids: ['fadersRouteStage'], display: 'block' },
   a566: { ids: ['a566Stage'], display: 'block' },
@@ -179,7 +187,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', FADERS: 'faders', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', FADERS: 'faders', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -191,7 +199,7 @@ const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
 /**
- * The footer's drop-ups, INPUTS · MOIP · TONES · MIX · PLACEMENT · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · MOIP · TONES · MIX · PLACEMENT · SPORTS · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -214,6 +222,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['MIX', ['p160', 'premix', 'faders', 'fadersroute', 'a566']],
   // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
   ['PLACEMENT', ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield']],
+  // the sports venues, places too, their own drop-up after PLACEMENT (user, 2026-12-08: "I would like a bob slaigh
+  // run", "I would like tennis", "I would like ping pong", "a gaggle of sports venues")
+  ['SPORTS', ['bobsleigh', 'tennis', 'pingpong', 'hockey', 'boxing', 'swimming']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],

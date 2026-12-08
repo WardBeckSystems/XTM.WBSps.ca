@@ -72,6 +72,12 @@ import { GatheringView } from '../PLACE.GATHERING.WBSps.ca/web';
 import { StudioAudienceView } from '../PLACE.STUDIOAUDIENCE.WBSps.ca/web';
 import { ConcertHallView } from '../PLACE.CONCERTHALL.WBSps.ca/web';
 import { OpenFieldView } from '../PLACE.OPENFIELD.WBSps.ca/web';
+import { BobsleighView } from '../PLACE.BOBSLEIGH.WBSps.ca/web';
+import { TennisView } from '../PLACE.TENNIS.WBSps.ca/web';
+import { PingPongView } from '../PLACE.PINGPONG.WBSps.ca/web';
+import { HockeyView } from '../PLACE.HOCKEY.WBSps.ca/web';
+import { BoxingView } from '../PLACE.BOXING.WBSps.ca/web';
+import { SwimmingView } from '../PLACE.SWIMMING.WBSps.ca/web';
 import { FadersView } from '../Faders.WBSps.ca/web';
 import { A566View } from '../A566.WBSps.ca/web';
 import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
@@ -233,7 +239,7 @@ export async function initApp(): Promise<void> {
   if (premixStageEl) new PreMixView(premixStageEl).build();
   const stageStageEl = document.getElementById('stageStage');
   if (stageStageEl) new StageView(stageStageEl).build();
-  for (const [id, View] of [['arenaStage', ArenaView], ['stadiumStage', StadiumView], ['studioStage', StudioView], ['gatheringStage', GatheringView], ['audienceStage', StudioAudienceView], ['concerthallStage', ConcertHallView], ['openfieldStage', OpenFieldView]] as const) {
+  for (const [id, View] of [['arenaStage', ArenaView], ['stadiumStage', StadiumView], ['studioStage', StudioView], ['gatheringStage', GatheringView], ['audienceStage', StudioAudienceView], ['concerthallStage', ConcertHallView], ['openfieldStage', OpenFieldView], ['bobsleighStage', BobsleighView], ['tennisStage', TennisView], ['pingpongStage', PingPongView], ['hockeyStage', HockeyView], ['boxingStage', BoxingView], ['swimmingStage', SwimmingView]] as const) {
     const el = document.getElementById(id);
     if (el) new View(el).build();
   }

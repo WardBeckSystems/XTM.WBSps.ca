@@ -94,3 +94,21 @@
 [submodule "PLACE.OPENFIELD.WBSps.ca"]
 	path = PLACE.OPENFIELD.WBSps.ca
 	url = https://github.com/WardBeckSystems/PLACE.OPENFIELD.WBSps.ca.git
+[submodule "PLACE.BOBSLEIGH.WBSps.ca"]
+	path = PLACE.BOBSLEIGH.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.BOBSLEIGH.WBSps.ca.git
+[submodule "PLACE.TENNIS.WBSps.ca"]
+	path = PLACE.TENNIS.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.TENNIS.WBSps.ca.git
+[submodule "PLACE.PINGPONG.WBSps.ca"]
+	path = PLACE.PINGPONG.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.PINGPONG.WBSps.ca.git
+[submodule "PLACE.HOCKEY.WBSps.ca"]
+	path = PLACE.HOCKEY.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.HOCKEY.WBSps.ca.git
+[submodule "PLACE.BOXING.WBSps.ca"]
+	path = PLACE.BOXING.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.BOXING.WBSps.ca.git
+[submodule "PLACE.SWIMMING.WBSps.ca"]
+	path = PLACE.SWIMMING.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.SWIMMING.WBSps.ca.git

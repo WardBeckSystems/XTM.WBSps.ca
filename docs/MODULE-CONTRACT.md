@@ -12,7 +12,7 @@ A rack with an engine in the Audio Tap is one public repo, `<Name>.WBSps.ca`, ho
 its Tap plugin (one crate, or `rust/<crate>/` for more than one), mounted in the Tap as `modules/<Name>.WBSps.ca/`
 and built in the Tap's workspace against its `plugin/` contract. Change both in the one repo, then move both
 pointers (XTM and Tap). So far: COMS, Sprockets, Cart-Library (the PL400s' engine too), P160, PreMix, Faders, LTC,
-PLACE.STAGE (`rust/stage` + `rust/venues` for the PLACE.* repos: Arena, Stadium, Studio, Gathering, StudioAudience, ConcertHall, OpenField), Distribution (it hands its
+PLACE.STAGE (`rust/stage` + `rust/venues` for the PLACE.* repos: Arena, Stadium, Studio, Gathering, StudioAudience, ConcertHall, OpenField and the sports Bobsleigh, Tennis, PingPong, Hockey, Boxing, Swimming), Distribution (it hands its
 DAs' outputs to the Tap's Discovery to announce, through Discovery's service), Microcom-Simulator (the MicroCOM matrix
 engine, `rust/`, beside the simulator it mirrors; its face is COMS's MICROCOM III), Monitor (`rust/headphones` for
 the M475As, `rust/bluetooth`); Generators the same, as

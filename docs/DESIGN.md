@@ -245,6 +245,17 @@ OPEN FIELD (PLACE.OPENFIELD.WBSps.ca, key openfield; user, 2026-12-08: "another 
 the tree line, no walls, no room. Panned as the ARENA round the listener; how far away is how late (50 m at 343 m/s)
 and how quiet (inverse distance from 5 m, the tree line −20 dB), both shown while dragged.
 
+SPORTS (their own drop-up after PLACEMENT; user, 2026-12-08: "I would like a bob slaigh run", "I would like tennis", "I
+would like ping pong", "a gaggle of sports venues"): BOBSLEIGH, TENNIS, PING PONG, HOCKEY, BOXING, SWIMMING, each
+PLACE.<NAME>.WBSps.ca over the venue kit's src/modules/venue/sport.ts (round pan, oval floor, listener, stands) and one
+TAP Sport each in pan.rs (half size across × into the screen, near distance, room). All panned as the ARENA round the
+listener (always the pan's centre, drawn there), late by the venue's size (ms shown while dragged). BOBSLEIGH: the run
+down the hill past the big curve, 80 m, quieter by distance from 8 m (−dB shown), the hill rises into the screen
+(Place.ground). TENNIS: centre court from the net, 15 × 22 m, outdoors. PING PONG: the table from the umpire's chair,
+8 × 6 m, small hall. HOCKEY: centre ice, 36 × 20 m, the barn (Room::hall). BOXING: the middle of the raised ring,
+14 m, the arena (hall). SWIMMING: over the middle of the 50 m pool, 30 × 16 m, tiled and live (hall). Indoors the room
+send grows from the centre to the edge.
+
 What stands at a position is its own (user: "gathering can be anything pupit", "three podium", "drum set", "guitar",
 "WYSIWYG"): src/modules/venue/props.ts draws it on the mark and moves it with it (NONE, MIC, PODIUM, PULPIT, TABLE,
 DRUMS, GUITAR, BASS, KEYS, CHAIR, STAND, TIMPANI), picked on the M456B's red WHAT screen, kept per place in the browser
