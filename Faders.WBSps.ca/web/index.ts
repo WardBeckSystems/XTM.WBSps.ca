@@ -75,6 +75,8 @@ export class FadersView {
         return;
       }
       if (!faders.online) return;
+      // a wink key winks as it is pressed, through the re-draws that follow (render)
+      if (b.classList.contains('mf-wink')) this.winked = { n, k, at: performance.now() };
       const sub = /^sub(\d)$/.exec(k), pre = /^pre(\d)$/.exec(k), aon = /^aon(\d)$/.exec(k);
       if (k === 'on' || k === 'm1' || k === 'm2') faders.set({ ch: n, [k]: !c[k] });
       else if (k === 'solo') faders.set({ ch: n, solo: !c.solo });
@@ -151,7 +153,14 @@ export class FadersView {
     const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.routeRack || this.route.has(i + 1))).join('');
     this.el.innerHTML = `${MF_CAP_DEFS}<div class="wbs-bay mf-bay">${mods}</div>`;
     this.stamp = -1;
+    // the key just pressed carries on its wink where it was (faders.css .mf-wink-now)
+    const w = this.winked, t = w ? performance.now() - w.at : 1e9;
+    if (w && t < 600) {
+      const el = this.el.querySelector<HTMLElement>(`[data-mf-mod="${w.n}"] .mf-wink[data-mf-key="${w.k}"]`);
+      if (el) { el.classList.add('mf-wink-now'); el.style.setProperty('--wink-t', `${-t}ms`); }
+    } else this.winked = null;
   }
+  private winked: { n: number; k: string; at: number } | null = null;
 
   /** Each frame the rack shows and the TAP spoke: the meter bars (0 at the top = 0 dBFS, the foot −60). */
   private lastFrame = 0;
