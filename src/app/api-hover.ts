@@ -22,7 +22,7 @@
  */
 
 export interface ApiTarget {
-  /** the module: "POD16 Stereo Audio Fader", "M462A Equalizer" … */
+  /** the module: "POD16 AutoFader", "M462A Equalizer" … */
   module: string;
   /** a line on what the module does (optional) */
   does?: string;
