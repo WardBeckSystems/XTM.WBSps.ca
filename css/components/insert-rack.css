@@ -38,11 +38,23 @@
 .ir-wire { position: absolute; display: block; width: 1.5px; height: 1.5px; transform: translate(-50%, 0); background: var(--wbs-ink, #e6eaee); }
 .ir-wire[style*="width"] { transform: translate(0, -50%); }
 .ir-pknob svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.ir-pknob .ir-dots circle { fill: var(--wbs-ink, #d5dbe0); }
-.ir-pknob .ir-scale text { fill: var(--wbs-ink, #e6eaee); font: 700 3.01px /* 2.3 mm + 2 pt (FACE_BUMP) */ 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
-.ir-pknob .ir-flutes line { stroke: #0b0c0d; stroke-width: 0.55; }
-.ir-pknob .ir-skirt { stroke: #090a0b; stroke-width: 0.35; }
-.ir-pknob .ir-ptr line { stroke-width: 0.75; }
+/* the 400-series knobs (style guide 2026-12-07, docs/DESIGN.md): line ticks and legends in the silkscreen ink, the
+   frequency sub-legends a size down; moulded Bakelite with crevice strokes, a faint top-left rim, white index lines */
+.ir-pknob .ir-ticks line { stroke: var(--wbs-ink, #d5dbe3); stroke-width: 0.3; stroke-linecap: round; }
+.ir-pknob .ir-scale text { fill: var(--wbs-ink, #e8ecf2); font: 700 3.01px /* 2.3 mm + 2 pt (FACE_BUMP) */ 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.ir-pknob .ir-scale-small text { font-size: 2.55px; }
+.ir-pknob .ir-skirt { stroke: #08090b; stroke-width: 0.3; }
+.ir-pknob .ir-inner { fill: #141619; stroke: #090a0c; stroke-width: 0.22; }
+.ir-pknob .ir-cap { stroke: #0a0b0d; stroke-width: 0.2; }
+.ir-pknob .ir-hilite { fill: none; stroke: #5a5f66; stroke-width: 0.12; opacity: 0.5; }
+.ir-pknob .ir-ptr line { stroke-width: 0.45; }
+.ir-pknob .ir-ptr-black line { stroke: #f3f5f8; }
+.ir-pknob .ir-wing { stroke: #090a0c; stroke-width: 0.2; stroke-linejoin: round; }
+.ir-pknob .ir-wing-ptr { stroke: #f3f5f8; stroke-width: 0.4; stroke-linecap: round; }
+.ir-pknob .ir-wing-rib { stroke: #484b52; stroke-width: 0.2; stroke-linecap: round; }
+/* the small knob on a winged ring: only its cap takes the pointer, the ring round it is the ring's */
+.ir-pknob.ir-on-ring { pointer-events: none; }
+.ir-pknob.ir-on-ring .ir-grip { pointer-events: auto; cursor: ns-resize; }
 .ir-t { color: var(--wbs-ink, #e6eaee); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: 0.02em; pointer-events: none; }
 .ir-t-down { writing-mode: vertical-lr; text-orientation: upright; letter-spacing: 0; }
 .ir-push { border-radius: 50%; padding: 0; cursor: pointer; border: 1px solid #0c0d0e; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.35); transition: transform 0.06s ease, box-shadow 0.06s ease; }

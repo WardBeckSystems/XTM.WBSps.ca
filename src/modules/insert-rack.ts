@@ -83,7 +83,21 @@ function setLocal(f: InsertFace, key: string, v: Setting): void {
 export type At = [number, number];
 /** a knob: `d` its skirt's diameter, `scale` the engraved legends at their values; `values` makes it a switch over a
  *  setting that is a word (position i = values[i], the M404's HI / BOTH / LO) */
-export interface PanelKnob extends KnobCtl { at: At; d: number; scale: [number, string][]; values?: string[] }
+export interface PanelKnob extends KnobCtl {
+  at: At; d: number; scale: [number, string][]; values?: string[];
+  /** the travel, degrees from 12 o'clock at the scale's two ends (default −150 … +150): the M402B's gain runs from −30
+   *  down the left through 0 at the bottom to +30 (−330), its frequency ring over the bottom arc */
+  arc?: [number, number];
+  /** the winged outer ring of a concentric pair (the 400-series style guide, 2026-12-07): a tab each side, the white
+   *  pointer on the one at `arc`'s reading */
+  wing?: boolean;
+  /** the small knob on a winged ring, at the same `at`: its cap alone, the ring's collar round it */
+  onRing?: boolean;
+  /** the legends' radius in mm (default skirt + 3.5): an `onRing` knob's scale sits outside its ring */
+  scaleR?: number;
+  /** the legends a size smaller (the frequency sub-legends) */
+  small?: boolean;
+}
 /** a push key: a latching flag, or with `value` one of an interlocked set over a number (the M467's COMP TIE) */
 export interface PanelPush { kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black'; value?: number }
 /** a lamp: lit while meter `meter` is (`!meter`: is not) and every setting in `when` is on */
@@ -237,13 +251,15 @@ const CAPS: Record<Cap, [string, string, string]> = {
   yellow: ['#ffea4d', '#e5b800', '#9c7a00'],
   amber: ['#ffbf5a', '#e88a00', '#9c5a00'],
   red: ['#ff664d', '#d93218', '#871908'],
-  black: ['#484d54', '#202327', '#0e1012'],
+  black: ['#4d525a', '#22252a', '#101215'],
   white: ['#ffffff', '#dce0e4', '#9da3a9'],
 };
 const grad = (id: string, [hi, body, edge]: [string, string, string], body_at: number, fx: number, fy: number) =>
   `<radialGradient id="${id}" cx="0.5" cy="0.5" r="0.5" fx="${fx}" fy="${fy}"><stop offset="0" stop-color="${hi}"/><stop offset="${body_at}" stop-color="${body}"/><stop offset="1" stop-color="${edge}"/></radialGradient>`;
 const KNOB_DEFS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true"><defs>`
-  + grad('ir-skirt', ['#3b4046', '#1b1e21', '#0c0e10'], 0.7, 0.4, 0.35)
+  // the style guide's moulded Bakelite (2026-12-07): skirt #3c4047 → #1d1f23 → #0b0c0e, lit from the top left
+  + grad('ir-skirt', ['#3c4047', '#1d1f23', '#0b0c0e'], 0.65, 0.4, 0.35)
+  + `<linearGradient id="ir-wing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#15171a"/><stop offset="0.35" stop-color="#3a3d43"/><stop offset="1" stop-color="#0e0f12"/></linearGradient>`
   // the McCurdy themes' light grey Elma knob, as their DR knob's chrome (css/themes/mccurdy-*.css pick these)
   + grad('ir-skirt-grey', ['#f1f5f9', '#b6bec8', '#6b7684'], 0.7, 0.4, 0.35)
   + grad('ir-cap-grey', ['#ffffff', '#cbd5e1', '#8b95a3'], 0.65, 0.35, 0.3)
@@ -273,25 +289,51 @@ function ctlHtml(f: InsertFace, c: Ctl, s: Record<string, Setting>): string {
 /** One step of a stepped knob as a fraction of its travel (a switch moves a whole position per notch). */
 const oneStep = (c: Ctl | undefined) => (c?.kind === 'knob' && c.step && !c.log ? c.step / (c.max - c.min) : 0);
 
-/** A panel knob's angle: 300° of travel, as the scales on the M466 / M467 drawings. */
+/** A panel knob's angle: 300° of travel (the M466 / M467 drawings), or its own `arc`. */
 const PANEL_TRAVEL = 300;
-const panelAngle = (t: number) => -PANEL_TRAVEL / 2 + PANEL_TRAVEL * Math.max(0, Math.min(1, t));
+const panelAngle = (t: number, k?: Pick<PanelKnob, 'arc'>) => {
+  const [a, b] = k?.arc ?? [-PANEL_TRAVEL / 2, PANEL_TRAVEL / 2];
+  return a + (b - a) * Math.max(0, Math.min(1, t));
+};
+/** the scale's minus a true minus sign, never a hyphen (the style guide) */
+const minus = (s: string) => s.replace(/^-/, '−');
+/** the panel's size round a knob (its legends included), in mm from its centre */
+const knobReach = (k: PanelKnob) => Math.max(k.d / 2 + 5.2, (k.scaleR ?? 0) + 2.6);
 
-/** A knob on a panel, in mm: tick dots and the engraved legends round a black fluted skirt, the coloured cap. */
+/**
+ * A knob on a panel, in mm, after the 400-series style guide (user, 2026-12-07; the M402B's winged and non-winged
+ * concentric knobs): moulded black Bakelite lit from the top left, no flutes. Non-winged: a flanged base, a stepped
+ * bevel (0.8), the raised cap (0.68) and a white index line from the centre to the cap's edge. Winged (`wing`): the
+ * skirt with a tapered tab each side, the white pointer on the reading tab, a moulded rib on the other, its recessed
+ * collar (0.7) for the small knob that sits on it (`onRing`: that knob's cap alone). Line ticks and the legends in
+ * the panel's silkscreen ink round it.
+ */
 function panelKnobSvg(k: PanelKnob, t: number): string {
-  const r = k.d / 2, R = r + 5.2;
+  const r = k.d / 2, R = knobReach(k), lr = k.scaleR ?? r + 3.5;
   const at = (a: number, rr: number) => { const b = (a * Math.PI) / 180; return [rr * Math.sin(b), -rr * Math.cos(b)].map((n) => n.toFixed(2)); };
   const n = k.ticks ?? 11;
-  const dots = Array.from({ length: n }, (_, i) => { const [x, y] = at(panelAngle(i / (n - 1)), r + 1.25); return `<circle cx="${x}" cy="${y}" r="0.42"/>`; }).join('');
-  const legends = k.scale.map(([v, s]) => { const [x, y] = at(panelAngle(toT(k, v)), r + 3.5); return `<text x="${x}" y="${y}">${esc(s)}</text>`; }).join('');
-  const flutes = Array.from({ length: 14 }, (_, i) => { const [x1, y1] = at((i * 360) / 14, r * 0.8), [x2, y2] = at((i * 360) / 14, r); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('');
-  const rot = `transform="rotate(${panelAngle(t).toFixed(1)})"`;
+  const t0 = k.scaleR ? lr - 2.4 : r + 0.6, t1 = k.scaleR ? lr - 1.2 : r + 1.7;
+  const ticks = n > 1 ? Array.from({ length: n }, (_, i) => { const a = panelAngle(i / (n - 1), k), [x1, y1] = at(a, t0), [x2, y2] = at(a, t1); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('') : '';
+  const legends = k.scale.map(([v, s]) => { const [x, y] = at(panelAngle(toT(k, v), k), lr); return `<text x="${x}" y="${y}">${esc(minus(s))}</text>`; }).join('');
+  const rot = `transform="rotate(${panelAngle(t, k).toFixed(1)})"`;
   const cap = k.cap ?? 'black';
-  return `<svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" aria-hidden="true"><g class="ir-dots">${dots}</g><g class="ir-scale">${legends}</g>`
-    + `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${r + 0.3}"/><circle class="ir-skirt" r="${r}" fill="url(#ir-skirt)"/>`
-    + `<g class="ir-rot ir-flutes" ${rot}>${flutes}</g><circle class="ir-inner" r="${(r * 0.8).toFixed(2)}"/>`
-    + `<circle class="ir-cap" r="${(r * 0.68).toFixed(2)}" fill="url(#ir-cap-${cap})"/>`
-    + `<g class="ir-rot ir-ptr ir-ptr-${cap}" ${rot}><line x1="0" y1="${(-r * 0.12).toFixed(2)}" x2="0" y2="${(-r * 0.9).toFixed(2)}"/></g></svg>`;
+  const f = (n: number) => (n * r).toFixed(2);
+  const ptr = (len: number) => `<g class="ir-rot ir-ptr ir-ptr-${cap}" ${rot}><line x1="0" y1="0" x2="0" y2="${f(-len)}"/></g>`;
+  let body: string;
+  if (k.onRing) {
+    body = `<circle class="ir-cap ir-grip" r="${f(1)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.96)}"/>${ptr(0.9)}`;
+  } else if (k.wing) {
+    // the tabs (the guide's 200-unit knob: skirt 68, tab ±8 at 84 to ±5 at 56), the white pointer on the reading one
+    const tab = (dir: 1 | -1) => `<polygon class="ir-wing" points="${f(-0.118)},${f(-1.235 * dir)} ${f(0.118)},${f(-1.235 * dir)} ${f(0.074)},${f(-0.824 * dir)} ${f(-0.074)},${f(-0.824 * dir)}" fill="url(#ir-wing)"/>`;
+    body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/>`
+      + `<g class="ir-rot" ${rot}>${tab(1)}${tab(-1)}<line class="ir-wing-ptr" x1="0" y1="${f(-1.206)}" x2="0" y2="${f(-0.868)}"/><line class="ir-wing-rib" x1="0" y1="${f(0.868)}" x2="0" y2="${f(1.206)}"/></g>`
+      + `<circle class="ir-skirt" r="${f(1)}" fill="url(#ir-skirt)"/><circle class="ir-hilite" r="${f(0.972)}"/>`
+      + `<circle class="ir-inner" r="${f(0.705)}"/>`;
+  } else {
+    body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/><circle class="ir-skirt" r="${f(1)}" fill="url(#ir-skirt)"/>`
+      + `<circle class="ir-inner" r="${f(0.8)}"/><circle class="ir-cap" r="${f(0.68)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.66)}"/>${ptr(0.66)}`;
+  }
+  return `<svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${k.small ? ' ir-scale-small' : ''}">${legends}</g>${body}</svg>`;
 }
 
 /** The vane's ballistics (the movement's spring and damping): where it is and how fast it moves, per meter. */
@@ -329,8 +371,8 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
     switch (i.kind) {
       case 'knob': {
         const v = i.values ? Math.max(0, i.values.indexOf(String(s[i.key]))) : typeof s[i.key] === 'number' ? (s[i.key] as number) : i.min;
-        const size = mm(i.d + 10.4);
-        return `<div class="ir-p ir-knob ir-pknob" ${data(i.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${esc(i.label)}" aria-valuemin="${i.min}" aria-valuemax="${i.max}" aria-valuenow="${v}" title="${esc(`${i.label} ${fmtOf(i)(v)}`)}" style="${pos(i.at)};width:${size};height:${size}">${panelKnobSvg(i, toT(i, v))}</div>`;
+        const size = mm(2 * knobReach(i));
+        return `<div class="ir-p ir-knob ir-pknob${i.onRing ? ' ir-on-ring' : ''}" ${data(i.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${esc(i.label)}" aria-valuemin="${i.min}" aria-valuemax="${i.max}" aria-valuenow="${v}" title="${esc(`${i.label} ${fmtOf(i)(v)}`)}" style="${pos(i.at)};width:${size};height:${size}">${panelKnobSvg(i, toT(i, v))}</div>`;
       }
       case 'push': {
         const on = i.value === undefined ? !!s[i.key] : s[i.key] === i.value;
@@ -634,9 +676,11 @@ export class InsertRack {
     // only this knob is redrawn while it turns
     const t = c.kind === 'steps' ? v / (c.legends.length - 1) : toT(c, v);
     const rot = knob.querySelectorAll('.ir-rot');
-    if (rot.length && c.kind === 'knob') {
-      rot.forEach((g) => g.setAttribute('transform', `rotate(${panelAngle(t).toFixed(1)})`));
-      knob.title = `${c.label} ${fmtOf(c)(v)}`;
+    // a panel knob (the M402B's are switches whose group control is a steps): turned on its own arc
+    const pk = knob.classList.contains('ir-pknob') ? this.faces.find((f) => f.id === id)?.panel?.items.find((i): i is PanelKnob => i.kind === 'knob' && i.key === key) : undefined;
+    if (rot.length && pk) {
+      rot.forEach((g) => g.setAttribute('transform', `rotate(${panelAngle(t, pk).toFixed(1)})`));
+      knob.title = `${pk.label} ${fmtOf(pk)(v)}`;
     } else {
       knob.querySelector('svg')!.outerHTML = knobSvg(t, c, c.kind === 'steps' ? c.legends.length : undefined);
       knob.querySelector('.ir-val')!.textContent = c.kind === 'steps' ? c.legends[v] : fmtOf(c)(v);

@@ -47,6 +47,16 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    · SETTINGS (3) · OUT VU. The curve is measured on the module's own DSP, not drawn from a formula.
 8. **Without the Tap** a rack is still drawn in colour, nothing lit, with a note that it needs the Ward-Beck Audio
    Tap; never greyed out.
+9. **400-series knobs** (style guide, user, 2026-12-07; `panelKnobSvg` in `src/modules/insert-rack.ts`). Moulded
+   black Bakelite lit from the top left, no flutes: skirt `#3c4047 → #1d1f23 → #0b0c0e`, black cap
+   `#4d525a → #22252a → #101215`, crevice strokes `#08090b`, index and pointer lines `#f3f5f8`. **Non-winged**: base,
+   stepped bevel (0.8), raised cap (0.68), the index line from the centre to the cap's edge. **Winged** (`wing`): the
+   outer ring of a concentric switch, a tapered tab each side (`#15171a → #3a3d43 → #0e0f12`), the white pointer on the
+   reading tab, a moulded rib on the other, a recessed collar (0.7) for the small knob on it (`onRing`, same `at`:
+   only its cap takes the pointer). Line ticks and legends in the silkscreen ink, Helvetica 700, a true minus `−`,
+   sub-legends a size down (`small`). The M402B's dial (B 402-04-005): gain 0 at the bottom, "+ 0 −", boost up the left
+   to 10 at −30°, cut up the right to 15 at +30° (`arc`), the frequencies small round the bottom arc, the band's name
+   over the top.
 
 ## 3. The Rack
 
