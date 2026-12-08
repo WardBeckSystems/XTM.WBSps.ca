@@ -81,7 +81,7 @@ export class TimingView {
       `<section class="wbs-mod tm-mod ${cls}"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
-        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, then a rack of their own (user, 2026-12-08: "split ptp and
+        <!-- Only modules (docs/MODULE-CONTRACT.md): an NTP-RX per server and the NTP CHANGEOVER, then a rack of their own (user, 2026-12-08: "split ptp and
              NTP into 2 racks"): a PTP-RX per clock (its PTP − NTP at its foot) and the event log.
              No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
         <span id="tmStatus" hidden></span>
@@ -312,8 +312,25 @@ export class TimingView {
   }
 
   /** NTP: how this machine keeps time, and the configuration behind it. */
-  /** The NTP module (user, 2026-12-07: "needs to be in the NTP module", a module face like NTP-RX): how this machine
-   *  is set to take its time, ON lit while NTP is on; what it receives is the NTP-RX's, never shown here again. */
+  /** The NTP servers in the order the clock changes over to them: its own (system, link, runtime; chrony's sources),
+   *  then the fallbacks. Each once. */
+  private static ntpServers(n: any): { name: string; role: string }[] {
+    const sv = n?.servers ?? {}, out: { name: string; role: string }[] = [];
+    const add = (list: unknown, role: (i: number) => string) =>
+      (Array.isArray(list) ? list : []).forEach((name: string) => { if (!out.some((x) => x.name === name)) out.push({ name, role: role(out.length) }); });
+    for (const k of ['system', 'link', 'runtime', 'sources']) add(sv[k], (i) => `NTP ${i + 1}`);
+    add(sv.fallback, () => 'FALLBACK');
+    return out;
+  }
+
+  /** The server the clock is on: by the name it asked for (TAP status.server_name), else none known. */
+  private static ntpInUse(n: any): string {
+    return String(n?.status?.server_name ?? '');
+  }
+
+  /** The CHANGEOVER (user, 2026-12-08: "there should be a changeover module"): every server in the order the clock
+   *  falls back through, the one it is on lit (if it glows it goes); SYNC and NRC; then how it is set (poll min /
+   *  max, root distance max, zone, the files) and its fix as a key. What a server answers is on its own NTP-RX. */
   private drawNtp(): void {
     const host = this.el.querySelector('#tmNtp') as HTMLElement | null;
     if (!host) return;
@@ -321,54 +338,61 @@ export class TimingView {
     this.drawNtpRx(n);
     if (!this.opts.ntp || !n) { host.innerHTML = ''; return; }
     const row = (k: string, v: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${esc(title)}"` : ''}><span>${esc(k)}</span><b>${esc(v ?? '—')}</b></div>`;
-    // a server list: one name a line under its label
-    const list = (k: string, v: string[]) => `<div class="tm-rx-row tm-rx-list"><span>${esc(k)}</span><b>${v.map(esc).join('<br>')}</b></div>`;
-    const servers = Object.entries(n.servers ?? {}).filter(([, v]) => Array.isArray(v) && (v as string[]).length) as [string, string[]][];
+    const using = TimingView.ntpInUse(n);
+    const servers = TimingView.ntpServers(n);
     host.innerHTML = `
-      <section class="wbs-mod tm-rx tm-ntp" title="NTP: how this machine takes its time">
+      <section class="wbs-mod tm-rx tm-ntp" title="NTP changeover: the servers in the order the clock falls back through, the one it is on lit">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
-            <span class="tm-rx-lamp tm-rx-heard${n.enabled ? ' on' : ''}"><i></i>ON</span>
-            <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Set to the NRC (National Research Council Canada)"><i></i>NRC</span>
+            <span class="tm-rx-lamp tm-rx-heard${n.synchronized ? ' on' : ''}"><i></i>SYNC</span>
+            <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Time from the NRC (National Research Council Canada)"><i></i>NRC</span>
           </div>
           <div class="tm-rx-id tm-mono">${esc(n.daemon ?? '—')}</div>
-          ${servers.filter(([k]) => k !== 'fallback').map(([k, v]) => list(k, v)).join('')}
+          <div class="tm-co">${servers.map((x) => `
+            <div class="tm-co-row${x.name === using ? ' on' : ''}" title="${esc(`${x.role}: ${x.name}${x.name === using ? ' (in use)' : ''}`)}"><i></i><span>${esc(x.role)}</span><b>${esc(x.name)}</b></div>`).join('')}
+          </div>
           ${row('poll min', n.poll_min)}${row('poll max', n.poll_max)}${row('root dist. max', n.root_distance_max)}
           ${row('zone', n.timezone)}
-          ${servers.filter(([k]) => k === 'fallback').map(([k, v]) => list(k, v)).join('')}
           ${(n.config ?? []).map((f: any) => row('file', String(f.file ?? '').split('/').pop(), `${f.file}\n${(f.lines ?? []).join('\n') || '(defaults: nothing set)'}`)).join('')}
           ${n.fix ? `<button type="button" class="wbs-key tm-ntp-fix" data-ntp-fix title="${esc(n.fix.title)}">${n.nrc ? 'POLL 45 s' : 'USE NRC'}</button>` : ''}
         </div>
-        <div class="wbs-mod-does">NTP</div>
+        <div class="wbs-mod-does">CHANGEOVER</div>
       </section>`;
   }
 
-  /** The NTP-RX module (user, 2026-12-07: "one for NTP-RX module as well"): the server this machine takes its time
-   *  from and what came back, SYNC lit while the clock is synchronized. */
+  /** An NTP-RX module per server (user, 2026-12-08: "each NTP server should be a module"): IN USE lit on the one
+   *  the clock is on, with what came back from it; the others stand by (the clock asks one server at a time). */
   private drawNtpRx(n: any): void {
     const host = this.el.querySelector('#tmNtpRx') as HTMLElement | null;
     if (!host) return;
     if (!n) { host.innerHTML = ''; return; }
     const st = n.status ?? {};
     const last = (n.receipts ?? [])[0] ?? {};
+    const using = TimingView.ntpInUse(n);
     const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${k}</span><b>${esc(v ?? '—')}</b></div>`;
-    host.innerHTML = `
-      <section class="wbs-mod tm-rx tm-rx-ntp" title="NTP-RX: the time this machine receives over NTP">
+    let servers = TimingView.ntpServers(n);
+    // a clock on a server not in its lists (or a TAP without server_name): that server, as it reports it
+    if (!servers.some((x) => x.name === using) && (using || st.server)) servers = [{ name: using || st.server, role: 'IN USE' }, ...servers];
+    const inUse = (x: { name: string }) => x.name === (using || st.server);
+    host.innerHTML = servers.map((x) => {
+      const on = inUse(x);
+      return `
+      <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" title="${esc(`NTP-RX: ${x.name} (${x.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP-RX</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
-            <span class="tm-rx-lamp tm-rx-heard${n.synchronized ? ' on' : ''}"><i></i>SYNC</span>
-            <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Time from the NRC (National Research Council Canada)"><i></i>NRC</span>
+            <span class="tm-rx-lamp tm-rx-heard${on && n.synchronized ? ' on' : ''}"><i></i>IN USE</span>
           </div>
-          <div class="tm-rx-id tm-mono">${esc(st.server ?? last.server ?? '—')}</div>
-          ${row('stratum', st.stratum ?? last.stratum)}${row('offset', st.offset ?? last.offset)}${row('delay', st.delay ?? last.delay)}
+          <div class="tm-rx-id tm-mono">${esc(x.name)}</div>
+          ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server) : ''}${row('stratum', st.stratum ?? last.stratum)}${row('offset', st.offset ?? last.offset)}${row('delay', st.delay ?? last.delay)}
           ${row('jitter', st.jitter ?? last.jitter)}${row('poll', st.poll_interval ?? last.poll)}${row('root dist.', st.root_distance)}
           ${row('frequency', st.frequency)}${row('leap', st.leap)}
-          ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}
+          ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}` : row('state', 'standby')}
         </div>
-        <div class="wbs-mod-does">NTP-RX</div>
+        <div class="wbs-mod-does">${esc(x.role)}</div>
       </section>`;
+    }).join('');
   }
 
   private draw(): void {
