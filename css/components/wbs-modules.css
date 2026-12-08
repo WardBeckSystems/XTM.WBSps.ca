@@ -219,7 +219,6 @@
 .tm-timing.wbs-bay .tm-rx-set { display: contents; }
 .tm-timing.wbs-bay .tm-rx { --wbs-mod-w: 150px; --wbs-mod-max: 170px; }
 .tm-timing.wbs-bay .tm-mod { --wbs-mod-w: 280px; --wbs-mod-max: 520px; }
-.tm-timing.wbs-bay .tm-mod-ptp { --wbs-mod-max: none; flex-grow: 2; }
 .tm-timing.wbs-bay .tm-mod > div { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .tm-timing.wbs-bay .tm-mod > div > .tm-head:first-child { display: none; } /* the module top names it */
 .tm-timing.wbs-bay .tm-mod .tm-head { color: var(--wbs-legend, #ea580c); font: 800 0.52rem ui-monospace, monospace; letter-spacing: 0.06em; margin: 6px 0 2px; }

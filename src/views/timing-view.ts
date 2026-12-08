@@ -47,7 +47,6 @@ export class TimingView {
   private online = false;
   private ptp: any = null;
   /** Grandmasters and clocks seen this session: a dropout stays as an inactive placeholder. */
-  private seenGms = new Map<string, any>();
   private seenClocks = new Map<string, any>();
   /** Runtime prompt (pg-fix styles) when the sniffer needs something only the user can grant. */
   private fixEl: HTMLElement | null = null;
@@ -82,10 +81,11 @@ export class TimingView {
       `<section class="wbs-mod tm-mod ${cls}"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
-        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, PTP and a PTP-RX per clock, PTP − NTP, the event log -->
+        <!-- Only modules (docs/MODULE-CONTRACT.md): NTP-RX and NTP, a PTP-RX per clock, PTP − NTP, the event log.
+             No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
+        <span id="tmStatus" hidden></span>
         <div class="tm-rx-set" id="tmNtpRx"></div>
         ${mod('tm-mod-ntp', 'NTP', '<div class="tm-left" id="tmNtp"></div>')}
-        ${mod('tm-mod-ptp', 'PTP', '<span id="tmStatus" hidden></span><div id="tmPtp"></div>')}
         <div class="tm-rx-set" id="tmRx"></div>
         ${mod('', 'PTP − NTP', '<div id="tmOffset"></div>')}
         ${mod('tm-mod-events', 'EVENTS', '<div id="tmEvents"></div>')}
@@ -399,9 +399,8 @@ export class TimingView {
   }
 
   private draw(): void {
-    const host = this.el.querySelector('#tmPtp');
     const statusEl = this.el.querySelector('#tmStatus');
-    if (!host || !statusEl) return;
+    if (!statusEl) return;
     const p = this.ptp || {};
     const abc = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
     // Keep everything ever heard; what is not reported now is drawn as gone. Alphabetical, so rows never jump.
@@ -410,11 +409,9 @@ export class TimingView {
       for (const c of list) { const k = key(c); now.add(k); seen.set(k, c); }
       return [...seen].map(([k, c]) => (now.has(k) ? c : { ...c, gone: true }));
     };
-    const gmKey = TimingView.gmKey;
     const clockKey = (c: any) => `${portOf(c)} · ${c.network} · ${ptpName(c)} · ${c.clock_identity}`;
-    const gms: any[] = keep(this.seenGms, p.grandmasters ?? [], gmKey).sort((a, b) => abc(gmKey(a), gmKey(b)));
     const clocks: any[] = keep(this.seenClocks, p.clocks ?? [], clockKey);
-    this.learnShades([...clocks.map((c) => c.clock_identity), ...gms.map((g) => g.identity)]);
+    this.learnShades(clocks.map((c) => c.clock_identity));
 
     // No PTP on the wire is silence, not a fault: a grey chip and nothing below it.
     const quiet = this.online && p.listening && !clocks.length;
@@ -426,44 +423,9 @@ export class TimingView {
       ? 'TAP offline'
       : p.listening ? (quiet ? '' : `${src} · ${clocks.length} clock${clocks.length === 1 ? '' : 's'}${p.error ? ` · ${p.error}` : ''}`) : (p.error || 'PTP listener not running');
 
-    const chips = gms.length
-      ? gms.map((c) => {
-          const contested = c.sync_health === 'contested';
-          return `
-            <div class="tm-gm tm-shade tm-v${c.version}${contested ? ' tm-contested' : ''}${c.gone ? ' tm-gone' : ''}"${this.shade(c.identity)} title="Grandmaster ${esc(c.identity)}${c.source_ip ? ` from ${esc(c.source_ip)}` : ''}${portOf(c) ? ` on port ${esc(portOf(c))}` : ''}${c.version === 1 ? ` (subdomain ${esc(c.domain)})` : ''}${contested ? '\nContested: more than one grandmaster on this domain and port' : ''}${c.gone ? '\nNot heard now: kept as a placeholder' : ''}">
-              <div class="tm-gm-name">⏱ ${esc(ptpName(c))} · ${esc(c.network)}${c.priority1 != null ? ` · p1 ${esc(c.priority1)}` : ''}</div>
-              <div class="tm-gm-id">${contested ? '⚠ contested · ' : ''}GM ${esc(c.identity)}${portOf(c) ? ` · ${esc(portOf(c))}` : ''}</div>
-            </div>`;
-        }).join('')
-      : '';
-
     const sorted = clocks.slice().sort((a, b) => abc(clockKey(a), clockKey(b)));
-    const rows = sorted.map((c) => `
-      <tr class="tm-shade${c.online === false || c.gone ? ' tm-off' : ''}${c.gone ? ' tm-gone' : ''}${c.sync_health === 'contested' ? ' tm-row-contested' : ''}"${this.shade(c.clock_identity)}>
-        <td>${c.is_grandmaster ? '<b class="tm-gm-tag">GM</b>' : ''}</td>
-        <td class="tm-mono">${esc(c.clock_identity)}</td>
-        <td>${esc(c.vendor || '—')}</td>
-        <td>${esc(ptpName(c))}</td>
-        <td>${esc(c.network)}</td>
-        <td class="tm-mono">${esc(portOf(c) || '—')}</td>
-        <td class="tm-num">${esc(c.priority1 ?? '—')} / ${esc(c.priority2 ?? '—')}</td>
-        <td class="tm-num">${esc(c.clock_class ?? '—')}</td>
-        <td>${esc(c.clock_accuracy || '—')}</td>
-        <td>${esc(c.time_source || '—')}</td>
-        <td>${esc(c.sync_health || '—')}</td>
-        <td>${c.gone ? 'gone' : esc(c.last_seen_text || (c.age_s != null ? `${Math.round(c.age_s)} s ago` : '—'))}</td>
-      </tr>`).join('');
 
     statusEl.innerHTML = `<span class="pg-chip pg-chip-${state}"><i></i>PTP</span><span class="pg-iface">${esc(status)}${getTap ? `${status ? ' · ' : ''}<a href="${TAP_DOWNLOAD}" target="_blank" rel="noopener">${this.online ? 'update' : 'download'} the Ward-Beck Audio Tap</a> to hear PTP clocks` : ''}</span>${p.fix && this.online ? '<button type="button" class="pg-fix-open" data-fix-open>Fix…</button>' : ''}`;
-    host.innerHTML = `
-      ${gms.length ? `<div class="tm-head">GRANDMASTERS</div>
-      <div class="tm-gms">${chips}</div>` : ''}
-      ${clocks.length ? `
-      <div class="tm-head">CLOCKS</div>
-      <div class="tm-table-wrap"><table class="tm-table">
-        <thead><tr><th></th><th>Identity</th><th>Vendor</th><th>PTP</th><th>Network</th><th>Port</th><th>P1 / P2</th><th>Class</th><th>Accuracy</th><th>Time source</th><th>Health</th><th>Seen</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table></div>` : ''}`;
     this.drawRx(sorted);
   }
 
