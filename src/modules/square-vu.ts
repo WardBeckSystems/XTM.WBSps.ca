@@ -69,8 +69,12 @@ const LETTERS = `<g font-family="Georgia, 'Times New Roman', serif" font-weight=
   + t(113, 170, '0', -43) + t(124, 160, '20', -37) + t(143, 147, '40', -27) + t(170, 136, '60', -15) + t(203, 132, '80') + t(236, 137, '100', 15) + `</g>`;
 const screw = (x: number, slot: string) => `<g transform="translate(${x} 250)"><circle r="10" fill="url(#sqvu-screw)" stroke="#4a4031" stroke-width="1.2"/><line ${slot} stroke="#4a4031" stroke-width="2.2"/></g>`;
 
-/** The square VU's drawing; its needle (.ir-vusq-needle) turned by moveDial */
-export const squareVuSvg = (): string => `<svg viewBox="0 0 400 400" aria-hidden="true">`
+/** The square VU's needle at rest: `cls` its class (turned by moveDial or setAttribute), `fill` its colour, `len` its reach up from the pivot */
+export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, id = ''): string =>
+  `<g${id ? ` id="${id}"` : ''} class="${cls}" transform="rotate(-48 200 252)" filter="url(#sqvu-shadow)"><rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}" fill="${fill}"/></g>`;
+
+/** The square VU's drawing; its needle (.ir-vusq-needle) turned by moveDial, or `needles` (sqvuNeedle) in its place */
+export const squareVuSvg = (needles = sqvuNeedle()): string => `<svg viewBox="0 0 400 400" aria-hidden="true">`
   + `<path d="M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z" fill="url(#sqvu-case)" stroke="#111113" stroke-width="2"/>`
   + `<path d="M38 19.5L362 19.5" stroke="#48484e" stroke-width="1.5" stroke-linecap="round"/>`
   + `<g clip-path="url(#sqvu-window)">`
@@ -79,7 +83,7 @@ export const squareVuSvg = (): string => `<svg viewBox="0 0 400 400" aria-hidden
   + `<circle cx="200" cy="252" r="55" fill="#171718"/><circle cx="200" cy="252" r="42" fill="none" stroke="#3c3c40" stroke-width="5"/><circle cx="200" cy="252" r="32" fill="none" stroke="#2c2c30" stroke-width="3"/>`
   + `<line x1="164" y1="224" x2="184" y2="240" stroke="#4a4a50" stroke-width="7"/><line x1="236" y1="224" x2="216" y2="240" stroke="#4a4a50" stroke-width="7"/>`
   + `<circle cx="200" cy="252" r="24" fill="#252528" stroke="#66666c" stroke-width="2"/>`
-  + `<g class="ir-vusq-needle" transform="rotate(-48 200 252)" filter="url(#sqvu-shadow)"><rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,85 199.3,85" fill="#1c1c1e"/></g>`
+  + needles
   + `<path d="M207 232L210 218L216 219L213 233Z" fill="#b8b8be" stroke="#3a3a3e"/><circle cx="200" cy="252" r="15" fill="url(#sqvu-hub)" stroke="#1f1f22" stroke-width="1.5"/><circle cx="200" cy="252" r="8" fill="none" stroke="#55555a" stroke-width="1.2"/>`
   + `<path d="M40 24L360 24L360 44L40 44Z" fill="url(#sqvu-hood)"/><line x1="40" y1="34.5" x2="360" y2="34.5" stroke="#fff" stroke-opacity=".65" stroke-width="2.2"/>`
   + `<polygon points="40,24 256,24 140,250 40,250" fill="url(#sqvu-glare)"/></g>`
