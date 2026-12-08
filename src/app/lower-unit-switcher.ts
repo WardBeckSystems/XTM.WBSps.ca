@@ -5,7 +5,7 @@
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
  * - monitoring: the M475As (Cue/HP, one per hardware output), the IFBs (COMS) and the Bluetooth modules (Monitor.WBSps.ca)
  * - data:       Scanalyzer Audio Eye
- * - pipeline:   DMF (INPUTS), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
+ * - pipeline:   DMF (MOIP), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
@@ -184,7 +184,7 @@ const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
 /**
- * The footer's drop-ups, INPUTS · TONES · MIX · PLACEMENT · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · MOIP · TONES · MIX · PLACEMENT · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -193,7 +193,10 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // MXL should be under inputs … rack is called DMF")
   // the router at the top, DMF second to the receivers (user, 2026-12-05: "DMF should be second to receivers and
   // Router should be top of the input list")
-  ['INPUTS', ['routing', 'receivers', 'pipeline', 'discovery']],
+  ['INPUTS', ['routing', 'receivers']],
+  // DMF and DISCOVERY, the media-over-IP views, their own drop-up after INPUTS (user, 2026-12-07: "discovery and DMF
+  // should be moved to a new drop up called MOIP")
+  ['MOIP', ['pipeline', 'discovery']],
   // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
   // the CARTS rack after them (user, 2026-12-06: "I would like a rack under tones that plays these carts")
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
