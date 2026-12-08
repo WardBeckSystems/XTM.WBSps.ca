@@ -18,3 +18,15 @@
 .pgf-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--cap-w); height: var(--cap-h); }
 .pgf-range::-moz-range-thumb { width: var(--cap-w); height: var(--cap-h); border: 0; }
 .pgf:has(.pgf-range:focus-visible) .pgf-cap { outline: 2px solid #38bdf8; outline-offset: 2px; }
+/* the cap in its tape's colour (pg-fader.ts pgCapAttr): cream and worn with grime under masking tape, new white under white */
+.pgf-grime { display: none; }
+.pgf[data-cap] .pgf-body { fill: var(--cap-col, #222); }
+.pgf[data-cap="masking"] { --cap-col: #ddd2b4; }
+.pgf[data-cap="masking"] .pgf-grime { display: inline; }
+.pgf[data-cap="white"] { --cap-col: #f6f6f3; }
+.pgf[data-cap="yellow"] { --cap-col: #f3d53a; }
+.pgf[data-cap="red"] { --cap-col: #d8402c; }
+.pgf[data-cap="orange"] { --cap-col: #ec8526; }
+.pgf[data-cap="green"] { --cap-col: #47b043; }
+.pgf[data-cap="blue"] { --cap-col: #4486d6; }
+.pgf[data-cap="violet"] { --cap-col: #9264cf; }
