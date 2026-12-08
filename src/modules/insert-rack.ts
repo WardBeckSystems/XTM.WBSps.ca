@@ -163,9 +163,6 @@ export const fromT = (c: KnobCtl, t: number) => {
  *  scale's ticks outside a black fluted skirt (the flutes turn with it), the coloured cap lit from the top left
  *  (gradients in `KNOB_DEFS`) and its pointer line. */
 const TRAVEL = 270;
-/** The knob's face upright (pointer at 12 o'clock), for a host that turns its `.ir-flutes` and `.ir-ptr` by CSS
- *  (--rot, WebRouter's AMS-81 pans: user, 2026-12-08 "the same … knobs as the eq M462"). */
-export const knobFaceSvg = (cap: Cap = 'black', ticks = 11): string => knobSvg(0.5, { cap, ticks });
 function knobSvg(t: number, c: KnobLook, positions?: number): string {
   const deg = (n: number) => (-TRAVEL / 2 + TRAVEL * Math.max(0, Math.min(1, n))) * (Math.PI / 180);
   const xy = (a: number, r: number, k: string) => `x${k}="${(20 + r * Math.sin(a)).toFixed(2)}" y${k}="${(20 - r * Math.cos(a)).toFixed(2)}"`;
@@ -311,6 +308,25 @@ const knobReach = (k: PanelKnob) => Math.max(k.d / 2 + 5.2, (k.scaleR ?? 0) + 2.
  * collar (0.7) for the small knob that sits on it (`onRing`: that knob's cap alone). Line ticks and the legends in
  * the panel's silkscreen ink round it.
  */
+/** The Elma skirt's ribbed edge (user, 2026-12-08: "should be the ribbed elma", "like this but smaller"): `n` small
+ *  rounded ribs round a circle of radius r, the grooves between them `depth` in. Centred on 0 0. */
+export function ribbedEdge(r: number, n = 24, depth = 0.06): string {
+  const pt = (rr: number, a: number) => `${(rr * Math.sin(a)).toFixed(3)} ${(-rr * Math.cos(a)).toFixed(3)}`;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 2 * Math.PI, a1 = ((i + 0.6) / n) * 2 * Math.PI, a2 = ((i + 1) / n) * 2 * Math.PI;
+    d += `${i ? 'L' : 'M'}${pt(r, a0)} A${r} ${r} 0 0 1 ${pt(r, a1)} Q${pt(r * (1 - 2 * depth), (a1 + a2) / 2)} ${pt(r, a2)} `;
+  }
+  return `${d}Z`;
+}
+/** The small black ribbed Elma knob for strips (pans, auxes, SENS): viewBox centred on 0 0; its `.ir-turn` parts turn by
+ *  --rot on the host (web-router.css .wr-pan). The McCurdy themes repaint it as their grey knob (.ir-knob rules). */
+export function elmaKnobSvg(cap: Cap = 'black'): string {
+  return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
+    + `<g class="ir-turn"><path class="ir-skirt" d="${ribbedEdge(10.4)}" fill="url(#ir-skirt)"/></g>`
+    + `<circle class="ir-inner" r="8.3"/><circle class="ir-cap" r="7" fill="url(#ir-cap-${cap})"/>`
+    + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7"/></g></svg>`;
+}
 function panelKnobSvg(k: PanelKnob, t: number): string {
   const r = k.d / 2, R = knobReach(k), lr = k.scaleR ?? r + 3.5;
   const at = (a: number, rr: number) => { const b = (a * Math.PI) / 180; return [rr * Math.sin(b), -rr * Math.cos(b)].map((n) => n.toFixed(2)); };
@@ -333,7 +349,7 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
       + `<circle class="ir-skirt" r="${f(1)}" fill="url(#ir-skirt)"/><circle class="ir-hilite" r="${f(0.972)}"/>`
       + `<circle class="ir-inner" r="${f(0.705)}"/>`;
   } else {
-    body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/><circle class="ir-skirt" r="${f(1)}" fill="url(#ir-skirt)"/>`
+    body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/><g class="ir-rot" ${rot}><path class="ir-skirt" d="${ribbedEdge(r, Math.max(18, Math.round(r * 5)))}" fill="url(#ir-skirt)"/></g>`
       + `<circle class="ir-inner" r="${f(0.8)}"/><circle class="ir-cap" r="${f(0.68)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.66)}"/>${ptr(0.66)}`;
   }
   return `<svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${k.small ? ' ir-scale-small' : ''}">${legends}</g>${body}</svg>`;
