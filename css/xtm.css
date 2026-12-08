@@ -39,6 +39,7 @@
 @import "./components/discovery.css";
 @import "../Monitor.WBSps.ca/web/monitor.css";
 @import "./components/masking-tape.css";
+@import "components/pg-fader.css";
 @import "../P160.WBSps.ca/web/p160.css";
 @import "../LTC.WBSps.ca/web/ltc.css";
 @import "../PreMix.WBSps.ca/web/premix.css";

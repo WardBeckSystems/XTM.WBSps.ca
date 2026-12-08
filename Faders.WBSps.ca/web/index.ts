@@ -8,7 +8,8 @@ import { racks } from '../../src/audio/engine/racks';
 import { shownFrames } from '../../src/modules/visible-loop';
 import { faders, CHANNELS, SUBS, faderDb } from './faders';
 
-import { m470fHtml, auxRot, sensRot, names, MF_CAP_DEFS } from './M470F';
+import { m470fHtml, auxRot, sensRot, names } from './M470F';
+import { installPgDefs } from '../../src/modules/pg-fader';
 import { editTape, tapeBusy } from '../../src/modules/masking-tape';
 import { micPanelHtml, paintMicPanel, micClick, loadMics, tickMic, micPress } from './mic-panel';
 
@@ -93,7 +94,7 @@ export class FadersView {
   private send(r: HTMLInputElement, now: boolean): void {
     // the fader's range is where the cap sits (0 … 1), its level read off the P&G taper (faders.ts faderDb)
     const n = +r.closest<HTMLElement>('[data-mf-mod]')!.dataset.mfMod!, k = r.dataset.mf!, v = k === 'lvl' ? faderDb(+r.value) : +r.value;
-    if (k === 'lvl') r.closest<HTMLElement>('.mf-pg')?.style.setProperty('--pos', r.value);
+    if (k === 'lvl') r.closest<HTMLElement>('.pgf')?.style.setProperty('--pos', r.value);
     else if (k === 'pan') r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${v * 135}deg`);
     else r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${k === 'sens' ? sensRot(v) : auxRot(v)}deg`);
     const id = `${n}:${k}`, t = performance.now();
@@ -140,18 +141,19 @@ export class FadersView {
   }
 
   private render(): void {
+    installPgDefs();
     if (this.held || tapeBusy(this.el)) return;
     if (this.mic !== null) {
       // the M470R in the rack's first place, its microphone over the rest (as a module's deep settings)
       const n = this.mic;
       loadMics(() => this.render());
-      this.el.innerHTML = `${MF_CAP_DEFS}<div class="wbs-bay mf-bay ir-deep-on">${m470fHtml(n, true)}${micPanelHtml(n)}</div>`;
+      this.el.innerHTML = `<div class="wbs-bay mf-bay ir-deep-on">${m470fHtml(n, true)}${micPanelHtml(n)}</div>`;
       paintMicPanel(this.el, n);
       this.stamp = -1;
       return;
     }
     const mods = Array.from({ length: CHANNELS }, (_, i) => m470fHtml(i + 1, this.routeRack || this.route.has(i + 1))).join('');
-    this.el.innerHTML = `${MF_CAP_DEFS}<div class="wbs-bay mf-bay">${mods}</div>`;
+    this.el.innerHTML = `<div class="wbs-bay mf-bay">${mods}</div>`;
     this.stamp = -1;
     // the key just pressed carries on its wink where it was (faders.css .mf-wink-now)
     const w = this.winked, t = w ? performance.now() - w.at : 1e9;

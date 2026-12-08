@@ -1,0 +1,20 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/* The P&G fader, redrawn (src/modules/pg-fader.ts PG_CAP; user, 2026-12-07: "the fader needs to really be redone … the fader cap is
+   wrong sized"): the slot runs the column, the scale on its left, the cap rides it and its white line sits on the mark.
+   --cap-h is the cap's height; the travel is the slot less half a cap at each end. */
+.pgf { --cap-w: 46px; --cap-h: calc(var(--cap-w) * 126 / 80.5); --slot-x: calc(50% - 8px);
+  position: relative; }
+.pgf-slot { position: absolute; top: 0; bottom: 0; left: var(--slot-x); width: 7px; transform: translateX(-50%); border-radius: 3.5px;
+  background: linear-gradient(90deg, #141414, #2c2c2c 50%, #141414); box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.08); }
+.pgf-scale { position: absolute; top: calc(var(--cap-h) / 2); bottom: calc(var(--cap-h) / 2); left: 0; width: calc(var(--slot-x) - var(--cap-w) / 2 - 4px); pointer-events: none; }
+.pgf-scale > b { position: absolute; right: 0; top: calc((1 - var(--at)) * 100%); transform: translateY(-50%);
+  font: 500 15px/1 'DIN Condensed', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif; color: var(--wbs-ink, #d6d6d6); }
+.pgf-scale > b.pgf-inf { font-family: Arial, 'Helvetica Neue', sans-serif; }
+.pgf-cap { position: absolute; left: var(--slot-x); width: var(--cap-w) !important; height: var(--cap-h) !important; pointer-events: none; /* not the box (meter-stack.css .meter-unit svg) */
+  top: calc(var(--cap-h) / 2 + (1 - var(--pos)) * (100% - var(--cap-h))); transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6)); }
+.pgf-range { position: absolute; left: calc(var(--slot-x) - var(--cap-w) / 2); width: var(--cap-w); top: 0; height: 100%; margin: 0;
+  writing-mode: vertical-lr; direction: rtl; opacity: 0; cursor: ns-resize; -webkit-appearance: none; appearance: none; }
+.pgf-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--cap-w); height: var(--cap-h); }
+.pgf-range::-moz-range-thumb { width: var(--cap-w); height: var(--cap-h); border: 0; }
+.pgf:has(.pgf-range:focus-visible) .pgf-cap { outline: 2px solid #38bdf8; outline-offset: 2px; }

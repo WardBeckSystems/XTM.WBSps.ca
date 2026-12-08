@@ -184,7 +184,7 @@ const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
 /**
- * The footer's drop-ups, INPUTS · TONES · MIX · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · TONES · MIX · PLACEMENT · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -200,7 +200,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
   // ARENA, STADIUM, STUDIO, GATHERING after the STAGE (user, 2026-12-06: "like stage I would like arena", "and stadium",
   // "and studio", "another one called GATHERING", "then there is a studio audience")
-  ['MIX', ['p160', 'premix', 'stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'faders', 'fadersroute']],
+  ['MIX', ['p160', 'premix', 'faders', 'fadersroute']],
+  // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
+  ['PLACEMENT', ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],

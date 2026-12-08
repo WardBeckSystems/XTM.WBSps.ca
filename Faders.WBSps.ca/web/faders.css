@@ -9,25 +9,8 @@
 .mf-pan .wr-elma { width: 40px; height: 40px; }
 .mf-fm { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; justify-content: center; gap: 6px; }
 .mf-fm { position: relative; width: 100%; }
-/* The P&G fader, redrawn (M470F.ts MF_CAP; user, 2026-12-07: "the fader needs to really be redone … the fader cap is
-   wrong sized"): the slot runs the column, the scale on its left, the cap rides it and its white line sits on the mark.
-   --cap-h is the cap's height; the travel is the slot less half a cap at each end. */
-.mf-pg { --cap-w: 46px; --cap-h: calc(var(--cap-w) * 126 / 80.5); --slot-x: calc(50% - 8px);
-  position: absolute; inset: 0; }
-.mf-slot { position: absolute; top: 0; bottom: 0; left: var(--slot-x); width: 7px; transform: translateX(-50%); border-radius: 3.5px;
-  background: linear-gradient(90deg, #141414, #2c2c2c 50%, #141414); box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.08); }
-.mf-scale { position: absolute; top: calc(var(--cap-h) / 2); bottom: calc(var(--cap-h) / 2); left: 0; width: calc(var(--slot-x) - var(--cap-w) / 2 - 4px); pointer-events: none; }
-.mf-scale > b { position: absolute; right: 0; top: calc((1 - var(--at)) * 100%); transform: translateY(-50%);
-  font: 500 15px/1 'DIN Condensed', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif; color: var(--wbs-ink, #d6d6d6); }
-.mf-scale > b.mf-inf { font-family: Arial, 'Helvetica Neue', sans-serif; }
-.mf-cap { position: absolute; left: var(--slot-x); width: var(--cap-w) !important; height: var(--cap-h) !important; pointer-events: none; /* not the box (meter-stack.css .meter-unit svg) */
-  top: calc(var(--cap-h) / 2 + (1 - var(--pos)) * (100% - var(--cap-h))); transform: translate(-50%, -50%);
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6)); }
-.mf-fader { position: absolute; left: calc(var(--slot-x) - var(--cap-w) / 2); width: var(--cap-w); top: 0; height: 100%; margin: 0;
-  writing-mode: vertical-lr; direction: rtl; opacity: 0; cursor: ns-resize; -webkit-appearance: none; appearance: none; }
-.mf-fader::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--cap-w); height: var(--cap-h); }
-.mf-fader::-moz-range-thumb { width: var(--cap-w); height: var(--cap-h); border: 0; }
-.mf-pg:has(.mf-fader:focus-visible) .mf-cap { outline: 2px solid #38bdf8; outline-offset: 2px; }
+/* the fader: the shared P&G fader (css/components/pg-fader.css), its scale on the left, the meter bars on the right */
+.mf-pg { position: absolute; inset: 0; }
 .mf-bars { position: absolute; top: 0; bottom: 0; left: calc(50% + 26px); display: flex; gap: 3px; }
 .mf-bar { --lvl: 0; position: relative; display: block; width: 7px; background: #08090b; border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 0 1px #000; }
 .mf-bar > i { position: absolute; left: 1px; right: 1px; bottom: 1px; height: calc((100% - 2px) * var(--lvl)); background: linear-gradient(0deg, #12a84e 0%, #12a84e 70%, #d99b00 85%, #d41e08 100%); background-size: 100% calc(100% / max(var(--lvl), 0.001)); background-position: bottom; border-radius: 1px; }
