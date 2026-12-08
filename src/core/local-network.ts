@@ -3,8 +3,11 @@
  * Calls to the Ward-Beck Audio Tap on this machine (localhost / 127.0.0.1).
  *
  * - Chrome's Local Network Access: a public page (WBSps.ca, ward-beck.ca) needs the user's
- *   permission to reach localhost, and each request says it is meant for this machine
- *   (`targetAddressSpace: 'loopback'`; other browsers ignore the option).
+ *   permission to reach localhost. No `targetAddressSpace` option: it only lifts mixed-content blocking for plain
+ *   http to private addresses, localhost is never mixed content, and Chrome's enum has changed names (private/local
+ *   vs local/loopback): a name it does not know makes fetch() throw before any request.
+ * - EventSource (the meter stream) goes through the same hold: no stream to this machine while access is not
+ *   granted, and a stream that fails while it is held is closed instead of retrying every 3 s.
  * - A port that fails (TAP not running, or Chrome blocking it) cools down: further calls fail
  *   at once, without touching the network, for 1 s, doubling to 30 s, until one gets through.
  *   Ten polls a second against a blocked port would otherwise be ten blocked requests a second.
@@ -45,9 +48,7 @@ export function installLocalNetworkFetch(): void {
     if (c && (Date.now() < c.until || probing.has(key))) throw new TypeError(`Failed to fetch (${key} cooling down)`);
     if (c) probing.add(key);
     try {
-      const res = await native(input, publicPage && !(init as any)?.targetAddressSpace
-        ? ({ ...(init || {}), targetAddressSpace: 'loopback' } as RequestInit)
-        : init);
+      const res = await native(input, init);
       cool.delete(key);
       return res;
     } catch (err) {
@@ -60,6 +61,28 @@ export function installLocalNetworkFetch(): void {
       probing.delete(key);
     }
   };
+  installLocalNetworkEventSource(publicPage);
+}
+
+/** Streams to this machine: none while held; a failing one closes once Chrome has not granted access. */
+function installLocalNetworkEventSource(publicPage: boolean): void {
+  const Native = window.EventSource;
+  if (!publicPage || !Native) return;
+  class LnaEventSource extends Native {
+    constructor(url: string | URL, init?: EventSourceInit) {
+      let u: URL | null = null;
+      try { u = new URL(String(url), location.href); } catch { /* let the browser complain */ }
+      const local = !!u && LOOPBACK.test(u.hostname);
+      // about:blank fails at once (error event, CLOSED), without touching the network
+      super(local && held ? 'about:blank' : url, init);
+      if (!local) return;
+      this.addEventListener('error', () => {
+        if (this.readyState === Native.CLOSED) return;
+        void checkPermission().then(() => { if (held) this.close(); });
+      });
+    }
+  }
+  window.EventSource = LnaEventSource as typeof EventSource;
 }
 
 /** Chrome names the permission 'local-network-access' (later split into loopback / local). */
