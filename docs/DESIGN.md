@@ -289,7 +289,10 @@ have their own URL for their panel", "it should be the module id", "click the sc
    (Ward-Beck.ca, McCurdyRadio.*, MediaExchangeLayer.com) keep theirs (2026-12-06).
 5. **Every logo push is a full reset** to that theme as it starts: its saved meter forgotten (MXL: its housing,
    sweep and COS φ range too). The logos never cycle meter styles (2026-12-06).
-6. **APK.audio** (the orange O, right of WBSps.ca in the footer): orange #f4902c (R244 G144 B44) on the Ward-Beck.com
+6. **The control library** (styleguide.html § 06, `controls.html`, `src/styleguide/controls.ts`): every control
+   element by name, a live demo drawn by the app's own CSS and builders, its stylesheet and builder, its states; a
+   theme picker puts it in any of the six. A new control gets its row there (2026-12-07).
+7. **APK.audio** (the orange O, right of WBSps.ca in the footer): orange #f4902c (R244 G144 B44) on the Ward-Beck.com
    black, its modules the M460 grey with aluminium trim between them and orange silkscreen; the PHASE meter bare (no housing or bezel), its scale and needle white on the module face; two racks, one over the other, and nothing else: no XTM meters, no POD-22, no loudness. A tab key fills
    the top rack, Shift + click the bottom one, as in quadrants (2026-12-06).
    The layout is its own switch (`html.xtm-apk-layout`, kept per browser): the first APK.audio push opens it in

@@ -502,6 +502,7 @@
         <a href="#meter-bridge">03 Meter Bridge</a>
         <a href="#rules">04 Design Rules</a>
         <a href="#tokens">05 Tokens</a>
+        <a href="#controls">06 Controls</a>
         <a href="styleguide-m600.html" style="color:var(--text-secondary);border-color:var(--border-subtle);">M600 Guide →</a>
         <a href="https://wardbecksystems.github.io/WBSps.ca/meters.html" style="color:var(--text-secondary);border-color:var(--border-subtle);">Meters →</a>
       </nav>
@@ -994,7 +995,22 @@
 }</pre>
       </div>
     </section>
-  </main>
+      <!-- 06 CONTROL LIBRARY: drawn by the app's own CSS and builders (controls.html, src/styleguide/controls.ts) -->
+    <section id="controls">
+      <div class="section-header">
+        <h2>06 / Control Library</h2>
+        <span>Every control by name, live in the chosen theme, with where it lives · <a href="controls.html" target="_blank" rel="noopener" style="color:inherit">open alone</a></span>
+      </div>
+      <iframe id="controlLibrary" src="controls.html" title="XTM control library" loading="lazy" style="width:100%;height:1200px;border:0;display:block;"></iframe>
+      <script>
+        // the library says how tall it is; the frame follows (no scroll bar of its own)
+        addEventListener('message', function (e) {
+          var f = document.getElementById('controlLibrary');
+          if (f && e.source === f.contentWindow && e.data && e.data.clHeight) f.style.height = e.data.clHeight + 'px';
+        });
+      </script>
+    </section>
+</main>
 
   <footer>
     <span>WARD-BECK SYSTEMS LTD. • 841 PROGRESS AVENUE, SCARBOROUGH, ONTARIO, CANADA</span>

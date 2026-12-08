@@ -37,6 +37,8 @@ export default defineConfig({
     sourcemap: true,
     target: 'es2022',
     rollupOptions: {
+      // the app, and the control library shown in styleguide.html § 06 (src/styleguide/controls.ts)
+      input: { main: resolve(__dirname, 'index.html'), controls: resolve(__dirname, 'controls.html') },
       output: {
         postBanner: '/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */'
       }
