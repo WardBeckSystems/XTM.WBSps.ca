@@ -1,4 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+import { isShown } from '../../../modules/visible-loop';
 /**
  * Local XMXL / EBU DMF Shared-Memory Instance Auto-Discovery Engine
  *
@@ -565,9 +566,17 @@ export function startXmxlDiscoveryLoop(intervalMs = 4500): void {
   if (discoveryTimer) clearInterval(discoveryTimer);
   // Initial immediate scan
   scanXmxlInstances();
+  // then only while something showing what it finds is on screen (lazy flow, user 2026-12-07: "no watermark visible...
+  // why call it?"): the data tab, the Settings input list
   discoveryTimer = setInterval(() => {
-    scanXmxlInstances();
+    if (xmxlShownBy.some((e) => e.isConnected && isShown(e))) scanXmxlInstances();
   }, intervalMs);
+}
+
+const xmxlShownBy: Element[] = [];
+/** Discovery runs while `el` (it shows what discovery finds) is on screen; every caller passes its own. */
+export function watchXmxl(el: Element | null | undefined): void {
+  if (el && !xmxlShownBy.includes(el)) xmxlShownBy.push(el);
 }
 
 /** Stop recurring discovery loop */

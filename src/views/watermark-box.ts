@@ -53,7 +53,7 @@ export class WatermarkBox {
       if (id) go({ stop: id });
     });
     watermarkFeed.onChange(() => this.render());
-    watermarkFeed.start();
+    watermarkFeed.start(this.el);
     this.render();
   }
 

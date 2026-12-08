@@ -32,7 +32,8 @@ const COOL_MIN_MS = 1000;
 const COOL_MAX_MS = 30000;
 
 const cool = new Map<string, { until: number; ms: number }>();
-/** A want nobody has asked for in this long is dropped from the flow (its view went off screen or closed). */
+/** A want is dropped from the flow when nobody has asked for it in three of its own gaps (at least 3 s): its view
+ *  went off screen or closed. A slow poll (every 5 s) keeps its place; no churn. */
 const WANT_IDLE_MS = 3000;
 /** An answer the flow has not brought in this long: asked the plain way instead. */
 const FLOW_WAIT_MS = 2500;
@@ -45,13 +46,22 @@ type Flow = {
   open: boolean;
   /** the latest answer per target (path + query) */
   latest: Map<string, Answer>;
-  /** when each target was last asked for */
-  asked: Map<string, number>;
+  /** when each target was last asked for, and the gap between its asks */
+  asked: Map<string, { at: number; gap: number }>;
+  /** the want list's number: the TAP keeps the newest, whatever order the POSTs land in */
+  seq: number;
   waiting: Map<string, Waiter[]>;
   sent: string;
   timer: number;
 };
 const flows = new Map<string, Flow>();
+/** each target's gap between asks, kept after it leaves the flow (a slow poll keeps its place on its return) */
+const gaps = new Map<string, number>();
+const lastAsk = new Map<string, number>();
+/** The flow's own line says whether the TAP is there: no poll needed to know it (lazy flow) */
+const linkFns = new Set<(online: boolean) => void>();
+export function onTapLink(fn: (online: boolean) => void): () => void { linkFns.add(fn); return () => linkFns.delete(fn); }
+const link = (online: boolean) => linkFns.forEach((fn) => { try { fn(online); } catch { /* the listener's own fault */ } });
 /** TAPs without the flow (older, or it failed): asked one by one */
 const noFlow = new Set<string>();
 
@@ -63,23 +73,24 @@ function answer(a: Answer): Response {
 /** The want list goes to the TAP only when it changed: a view coming or going, nothing else. */
 function sendWants(native: typeof fetch, origin: string, f: Flow): void {
   const now = Date.now();
-  for (const [t, at] of f.asked) if (now - at > WANT_IDLE_MS) { f.asked.delete(t); f.latest.delete(t); }
+  for (const [t, a] of f.asked) if (now - a.at > Math.max(WANT_IDLE_MS, 3 * a.gap)) { f.asked.delete(t); f.latest.delete(t); }
   const want = [...f.asked.keys()].sort();
-  const body = JSON.stringify({ id: f.id, want });
-  if (!f.open || body === f.sent) return;
-  f.sent = body;
+  const key = want.join('\n');
+  if (!f.open || key === f.sent) return;
+  f.sent = key;
+  const body = JSON.stringify({ id: f.id, n: ++f.seq, want });
   native(`${origin}/api/stream/want`, { method: 'POST', body }).catch(() => { f.sent = ''; });
 }
 
 function flowFor(native: typeof fetch, Native: typeof EventSource, origin: string): Flow {
   let f = flows.get(origin);
   if (f) return f;
-  const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), asked: new Map(), waiting: new Map(), sent: '', timer: 0 };
+  const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), asked: new Map(), seq: 0, waiting: new Map(), sent: '', timer: 0 };
   f = g;
   flows.set(origin, g);
   const es = new Native(`${origin}/api/stream/flow?id=${g.id}`);
   g.es = es;
-  es.onopen = () => { g.open = true; g.sent = ''; sendWants(native, origin, g); };
+  es.onopen = () => { g.open = true; g.sent = ''; sendWants(native, origin, g); link(true); };
   es.onmessage = (e) => {
     let a: Answer & { p: string };
     try { a = JSON.parse(e.data); } catch { return; }
@@ -92,6 +103,7 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
   es.onerror = () => {
     // the TAP went, or it has no flow: drop it; the waiting are asked the plain way; the next GET opens a new one
     es.close();
+    if (g.open) link(false);
     clearInterval(g.timer);
     flows.delete(origin);
     if (!g.open) noFlow.add(origin);
@@ -103,15 +115,24 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
 }
 
 /** A GET to the TAP: answered from the flow (the latest answer the TAP sent), the first time once it arrives. */
-function fromFlow(native: typeof fetch, Native: typeof EventSource, url: URL): Promise<Response> {
+function fromFlow(native: typeof fetch, Native: typeof EventSource, url: URL, signal?: AbortSignal | null): Promise<Response> {
   const origin = url.origin, t = url.pathname + url.search;
   const f = flowFor(native, Native, origin);
-  const isNew = !f.asked.has(t);
-  f.asked.set(t, Date.now());
+  const prev = f.asked.get(t), now = Date.now();
+  const isNew = !prev;
+  const last = prev?.at ?? lastAsk.get(origin + t);
+  if (last) gaps.set(origin + t, Math.max(gaps.get(origin + t) ?? 0, Math.min(60000, now - last)));
+  lastAsk.set(origin + t, now);
+  f.asked.set(t, { at: now, gap: gaps.get(origin + t) ?? 0 });
   const a = f.latest.get(t);
   if (a) return Promise.resolve(answer(a));
   return new Promise((resolve, reject) => {
     const w: Waiter = { resolve, reject };
+    // the caller's own time-out: it stops waiting (the want stays; its answer is kept for the next ask)
+    signal?.addEventListener('abort', () => {
+      f.waiting.set(t, (f.waiting.get(t) ?? []).filter((x) => x !== w));
+      reject(new DOMException('Aborted', 'AbortError'));
+    }, { once: true });
     f.waiting.set(t, [...(f.waiting.get(t) ?? []), w]);
     if (isNew) sendWants(native, origin, f);
     setTimeout(() => {
@@ -146,10 +167,10 @@ export function installLocalNetworkFetch(): void {
     if (c) probing.add(key);
     // a plain GET (no body, no headers, no abort of its own) joins the flow; anything else goes now
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
-    const plain = method === 'GET' && !(input instanceof Request) && !init?.body && !init?.headers && !init?.signal && !!NativeES
+    const plain = method === 'GET' && !(input instanceof Request) && !init?.body && !init?.headers && !!NativeES
       && !noFlow.has(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream');
     try {
-      const res = plain ? await fromFlow(native, NativeES, url) : await native(input, init);
+      const res = plain ? await fromFlow(native, NativeES, url, init?.signal) : await native(input, init);
       cool.delete(key);
       return res;
     } catch (err) {

@@ -20,6 +20,7 @@ import { MC_BEZEL } from './views/xtm/layout/mccurdy-layout';
 import { MX, MYc, PY, R } from './views/xtm/layout/wbs-layout';
 import { mxlSquareGeom } from './views/xtm/meter/mxl-square';
 import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
+import { shownEvery } from './modules/visible-loop';
 import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
@@ -79,7 +80,7 @@ import { registerXtmFaceApi } from './app/xtm-face-api';
 import { inserts } from './audio/engine/inserts';
 import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
-import { startXmxlDiscoveryLoop, onXmxlInstancesChanged } from './audio/engine/sources/xmxl-discovery';
+import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initUiScale } from './app/ui-scale';
 
 export async function initApp(): Promise<void> {
@@ -162,7 +163,9 @@ export async function initApp(): Promise<void> {
           .catch(() => {}).finally(() => { sending = 0; send(); });
       };
       let turnedAt = 0;
-      window.setInterval(() => {
+      // read only while the XTM-4 (its MONITOR and HP knobs) is on screen: lazy flow (user, 2026-12-07: "no headphones
+      // on screen why call it?")
+      shownEvery(stageEl, 1000, () => {
         if (!(webRouter as unknown as { daemonOnline?: boolean }).daemonOnline || Date.now() - turnedAt < 1500) return;
         fetch(TAP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
           if (typeof d?.percent === 'number' && Date.now() - turnedAt >= 1500) {
@@ -170,7 +173,7 @@ export async function initApp(): Promise<void> {
             knobListeners.forEach((cb) => cb());
           }
         }).catch(() => {});
-      }, 1000);
+      });
       bindMonitorKnob(stageEl, {
         level: () => sysVol,
         setLevel: (v) => { sysVol = v; turnedAt = Date.now(); pendingVol = v; send(); },
@@ -187,12 +190,11 @@ export async function initApp(): Promise<void> {
         fetch(HP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: v }) })
           .catch(() => {}).finally(() => { hpBusy = false; hpSend(); });
       };
-      setInterval(() => {
-        if (document.hidden) return;
+      shownEvery(stageEl, 1000, () => {
         fetch(HP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
           if (typeof d?.level === 'number' && Date.now() - hpTurned >= 1500) { hpLevel = d.level; knobListeners.forEach((cb) => cb()); }
         }).catch(() => {});
-      }, 1000);
+      });
       bindMonitorKnob(stageEl, {
         level: () => hpLevel,
         setLevel: (v) => { hpLevel = v; hpTurned = Date.now(); hpPending = v; hpSend(); },
@@ -353,6 +355,7 @@ export async function initApp(): Promise<void> {
 
   // Auto-detect local XMXL (EBU DMF shared-memory) instances across loopback
   startXmxlDiscoveryLoop(4000);
+  watchXmxl(document.getElementById('selectDevice'));
   let hasFlashedXmxl = false;
   onXmxlInstancesChanged((instances) => {
     if (instances.length > 0 && !hasFlashedXmxl) {

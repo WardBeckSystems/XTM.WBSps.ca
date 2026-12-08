@@ -1,4 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+
+import { isShown } from '../modules/visible-loop';
 /**
  * Tempo feed from the Ward-Beck Audio Tap (GET/POST /api/bpm, app apps/bpm): the BPM of one flow,
  * measured over its last 5 seconds, and the history of it (one reading a second).
@@ -37,9 +39,18 @@ class BpmFeed {
     return `http://localhost:${this.port}/api/bpm${q}`;
   }
 
-  start(): void {
+  /** what shows this feed: it is asked for only while one of them is on screen (lazy flow, user 2026-12-07: "no
+   *  watermark visible... why call it?") */
+  private shownBy: Element[] = [];
+
+  /** Poll while `el` (what draws this feed) is on screen; each caller passes its own. */
+  start(el: Element): void {
+    if (!this.shownBy.includes(el)) this.shownBy.push(el);
     if (this.timer !== null) return;
-    const tick = () => { this.poll().finally(() => { this.timer = window.setTimeout(tick, this.online ? POLL_MS : OFFLINE_MS); }); };
+    const tick = () => {
+      const wanted = this.shownBy.some((e) => isShown(e));
+      (wanted ? this.poll() : Promise.resolve()).finally(() => { this.timer = window.setTimeout(tick, wanted && !this.online ? OFFLINE_MS : POLL_MS); });
+    };
     tick();
   }
 

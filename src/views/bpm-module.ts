@@ -31,7 +31,7 @@ export class BpmModule {
     this.lamp = el.querySelector('.bpm-lamp')!;
     this.sel.addEventListener('change', () => bpmFeed.listen(this.sel.value));
     bpmFeed.onChange(() => this.render());
-    bpmFeed.start();
+    bpmFeed.start(el);
     this.render();
     // lazy: the beat lamp's frame loop only while the module is on screen
     shownFrames(el, () => {

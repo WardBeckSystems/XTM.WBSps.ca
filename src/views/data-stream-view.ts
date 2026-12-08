@@ -47,6 +47,7 @@ import { inputAssignment, inputCaption, inputFlowId } from '../app/input-assign'
 import {
   getActiveXmxlInstances,
   onXmxlInstancesChanged,
+  watchXmxl,
   connectXmxlStream,
   setSelectedXmxlInstance,
   type XmxlInstance,
@@ -114,6 +115,7 @@ export class DataStreamView {
 
   constructor(containerEl: HTMLElement | null) {
     this.container = containerEl;
+    watchXmxl(containerEl);
   }
 
   build(ctx: AppContext): void {
