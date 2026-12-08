@@ -981,9 +981,11 @@
   <!-- Application Scripts (Vite + TypeScript + WebAssembly Entrypoint) -->
   <script type="module">
     import { installLocalNetworkFetch } from '/src/core/local-network.ts';
+    import { installFormNames } from '/src/core/form-names.ts';
     import { initApp } from '/src/app.ts';
     // before anything polls the Audio Tap on localhost (Chrome Local Network Access)
     installLocalNetworkFetch();
+    installFormNames();
     window.audioReady = true;
     initApp();
     if (window.audioContext && window.audioContext.state === "suspended") {
