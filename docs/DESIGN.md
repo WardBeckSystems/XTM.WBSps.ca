@@ -151,17 +151,25 @@ Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-pag
 transmitters page brings what feeds its first group into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
 generators, FILTERS / DYNAMICS their racks, PRE-MIX, STAGE, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
 
-### ROUTER part 1 / part 2, RTR outputs
+### ROUTER: two racks, eight inputs, sixteen outputs
 
-The router is two parts (2026-12-06, "the router needs more rows", "a part 1 and part 2", "top and bottom"): part 1 is
-the output meters on top over inputs CH 1-5, part 2 is CH 6-9 over the meters at the foot. Each meter is drawn once, a
-wire crossing from one part to the other runs to the part's edge and on from the other's. Part 2 is its own tab
-(ROUTING 2); in APK.audio ROUTING opens part 1 in the top rack and part 2 under it (SELF_PAIR), the band between.
+The router is two racks (2026-12-08: "this should also be 8 inputs … route those 8 to the top meters in one rack and
+then another set of top meters in the second rack", "16 buttons so 8 and 8", "X 2", "but with 8 inputs total", "and
+then each module chooses one of those 8"). Each rack is the M498 (two modules: the eight inputs' screens, their VUs)
+and eight output modules (POD02), one output each: its meter on top, under it a key per input, one lit (an output takes
+one input; the lit key again clears it). Rack 1: MTR 1-4 and RTR 1-4; rack 2 (its own tab, ROUTING 2; in APK.audio
+the rack under, SELF_PAIR): RTR 5-12. Rack 2's M498 is a mirror of the first: the same eight inputs, picked and named
+on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (MXL67-1 … 6: the
+repeater, the tones, the Bit Spitter, the loop outs) are not in the grid: they send their own source, shown in the
+transmitters tab only.
 
-RTR 1-10 are the router's own outputs ("more outputs"): the TAP's apps/router (/api/router), each an MXL flow
-wbs-router-out-n and an AES67 transmitter (.191 … .200, group ROUTER on the transmitters page). A crosspoint on one
-patches the input's flow in sample for sample at its own TAI index ("as close to 0 latency … the in to the out"):
-0 samples late, about 1 ms in wall time. The tab (CH 2) has no TAP flow, so it cannot go to an RTR.
+The inputs carry the resistor colour code ("brown red orange yellow green blue violet grey"): CH 1 brown … CH 8 grey
+(WebRouter/src/kit.ts IN_COLOURS), the stripe on the input's screen, its wires and the key lit for it in every module.
+
+RTR 1-12 are the router's own outputs ("more outputs"; 11, 12 since 2026-12-08): the TAP's apps/router (/api/router),
+each an MXL flow wbs-router-out-n and an AES67 transmitter (.191 … .202, group ROUTER on the transmitters page). A
+crosspoint on one patches the input's flow in sample for sample at its own TAI index ("as close to 0 latency … the in
+to the out"): 0 samples late, about 1 ms in wall time. The tab (CH 2) has no TAP flow, so it cannot go to an RTR.
 
 ### Pairs in APK.audio's two racks
 
@@ -351,8 +359,8 @@ have their own URL for their panel", "it should be the module id", "click the sc
    button"): RX 1 – RX 8 and RX 9 – RX 16, a module each, top to bottom the red picker (lines 1 – 8 the RX-8's own),
    the stream's micro POD-22 bars in pairs and the AMS key, lit while its line is on CH 8 (the AMS-81 and its faders;
    one at a time). The Tap receives sixteen (rx1 – rx16), each folded and sent: .23 – .30, then .45 – .52. Its short picker lists the lines as
-   RX 1 – RX 8 with their aliases. CH 9 (MoIP) has no module there: the CH key beside each alias gives a line to none,
-   CH 8 or CH 9 and lights with the channel's number. A line's fault blinks the yellow dot alarm on its alias, the
+   RX 1 – RX 8 with their aliases. The CH key beside each alias gives a line to CH 8 or none and lights with the
+   channel's number (CH 9 left the router, 2026-12-08). A line's fault blinks the yellow dot alarm on its alias, the
    message as its tooltip. On the AMS-81 the scope sits under the preset keys and the text sticks to the foot.
    The router's inputs are picked and named the same way (2026-12-06, `WebRouter/src/m498.ts`): each M498 input is a
    red selector (CH 1 the sound card, CH 2 the tab shared or "Share a tab…", REF 1 – 4 the tone, the Bit Spitter its

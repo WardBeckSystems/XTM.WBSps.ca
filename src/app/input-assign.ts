@@ -22,12 +22,11 @@ const BUILTIN: InputChoice[] = [
   { id: 'pod33:4', name: 'POD-33 REF 4', short: 'POD-33 REF 4', group: 'Console' },
   { id: 'bitbuddy', name: 'Bit Buddy', short: 'BIT BUDDY', group: 'Console' },
   { id: 'netrx', name: 'Network Receiver (CH 8)', short: 'NETWORK', group: 'AoIP' },
-  { id: 'moiprx', name: 'MoIP Receiver (CH 9)', short: 'MOIP', group: 'AoIP' },
 ];
 /** Router input index for the built-in generators and the tab. */
-const ROUTER_IDX: Record<string, number> = { tab: 1, pod33: 2, 'pod33:2': 3, 'pod33:3': 4, 'pod33:4': 5, bitbuddy: 6, netrx: 7, moiprx: 8 };
-/** Web Router input rows (CH 1-9) as button assignments: CH 1 Soundcard In is the default input; CH 3-6 are the POD-33's four reference tones (REF 1-4); CH 8 / 9 the network and MoIP receivers. */
-const ROUTER_ROWS = ['dev:', 'tab', 'pod33', 'pod33:2', 'pod33:3', 'pod33:4', 'bitbuddy', 'netrx', 'moiprx'];
+const ROUTER_IDX: Record<string, number> = { tab: 1, pod33: 2, 'pod33:2': 3, 'pod33:3': 4, 'pod33:4': 5, bitbuddy: 6, netrx: 7 };
+/** Web Router input rows (CH 1-8) as button assignments: CH 1 Soundcard In is the default input; CH 3-6 are the POD-33's four reference tones (REF 1-4); CH 8 the network receiver (CH 9 MoIP left the router, 2026-12-08). */
+const ROUTER_ROWS = ['dev:', 'tab', 'pod33', 'pod33:2', 'pod33:3', 'pod33:4', 'bitbuddy', 'netrx'];
 const assignListeners = new Set<() => void>();
 
 let assigned: string[] = load();
