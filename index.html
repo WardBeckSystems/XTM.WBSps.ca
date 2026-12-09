@@ -882,16 +882,16 @@
             </label>
           </div>
 
-          <div class="drawer-section-sub">CONSOLE PROFILE &amp; MEMORY (.WBS YAML)</div>
-          <div class="drawer-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div class="drawer-section-sub" data-logging-profile>CONSOLE PROFILE &amp; MEMORY (.WBS YAML)</div>
+          <div class="drawer-row lg-profile" data-logging-profile style="flex-direction:column;align-items:stretch;gap:8px;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="scope-clear-btn" id="btnExportWbs" style="background:#0f2e1a;border-color:#22c55e;color:#86efac;padding:6px 14px;font-weight:700;display:flex;align-items:center;gap:6px;">
+              <button type="button" class="wbs-key lg-wbs-key" id="btnExportWbs" title="Save the whole console (every page and the TAP's settings) to a .WBS file">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                EXPORT CONFIG (.WBS)
+                EXPORT
               </button>
-              <button type="button" class="scope-clear-btn" id="btnImportWbs" style="background:#132338;border-color:#38bdf8;color:#bae6fd;padding:6px 14px;font-weight:700;display:flex;align-items:center;gap:6px;">
+              <button type="button" class="wbs-key lg-wbs-key" id="btnImportWbs" title="Load a .WBS file: the whole console and the TAP's settings">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                IMPORT CONFIG (.WBS)
+                IMPORT
               </button>
               <input type="file" id="inputImportWbs" accept=".WBS,.wbs,.yaml,.yml" style="display:none;">
             </div>

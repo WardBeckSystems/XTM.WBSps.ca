@@ -126,3 +126,11 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .tm-dm.dm-name .dm-run { animation: dm-scroll var(--dm-dur, 6s) linear infinite; }
 /* the unit on the silkscreen, lower case (timing-view.ts label) */
 .tm-rx-row .tm-unit { font-style: normal; text-transform: none; }
+/* CONSOLE MEMORY (.WBS): EXPORT / IMPORT keys, one over the other, the memory's permission under them */
+.lg-bay .lg-profile-face { display: flex; flex-direction: column; gap: 10px; padding: 40px 12px 0; }
+.lg-bay .lg-profile > div:first-child { flex-direction: column; align-items: stretch; }
+.lg-bay .lg-wbs-key { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; font-weight: 700; letter-spacing: 0.06em; }
+.lg-bay .lg-profile > div:last-child { flex-direction: column; align-items: flex-start !important; gap: 6px; color: var(--wbs-ink, #e6eaee) !important; }
+/* lettered like DATA EXPORT's keys beside it: EXPORT green, IMPORT blue */
+.lg-bay .lg-wbs-key { background: #0f2e1a !important; border: 2px solid #22c55e !important; color: #86efac !important; border-radius: 4px; }
+.lg-bay #btnImportWbs.lg-wbs-key { background: #132338 !important; border-color: #38bdf8 !important; color: #bae6fd !important; }

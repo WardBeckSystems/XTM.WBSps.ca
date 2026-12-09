@@ -25,6 +25,12 @@ export class LoggingView {
   build(): this {
     this.el.innerHTML = `
       <div class="wbs-bay lg-bay lg-logging" aria-label="Logging">
+        <!-- the console's memory, .WBS export / import, a module of its own (user, 2026-12-09: "this should be a logging
+             module"; was a Settings card) -->
+        <section class="wbs-mod lg-mod-profile">
+          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>.WBS</span></div><div class="wbs-mod-does">CONSOLE MEMORY</div>
+          <div class="lg-profile-face" id="lgProfile"></div>
+        </section>
         <section class="wbs-mod lg-mod-export">
           <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">DATA EXPORT</div>
           <div class="lg-export" id="lgExport"></div>
@@ -45,6 +51,8 @@ export class LoggingView {
         </section>
       </div>`;
     // The export controls keep their ids and handlers (csv-export.ts): they are moved, not copied.
+    const prof = this.el.querySelector('#lgProfile')!;
+    document.querySelectorAll('[data-logging-profile]').forEach((n) => { if (!n.classList.contains('drawer-section-sub')) prof.appendChild(n); else n.remove(); });
     const exp = this.el.querySelector('#lgExport')!;
     document.querySelectorAll('[data-logging-move]').forEach((n) => { if (!n.classList.contains('drawer-section-sub')) exp.appendChild(n); else n.remove(); });
     this.el.querySelector('#lgFilter')!.addEventListener('input', (e) => { this.filter = (e.target as HTMLInputElement).value.toLowerCase(); this.draw(); });

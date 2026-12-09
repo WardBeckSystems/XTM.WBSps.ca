@@ -580,3 +580,4 @@ NTP-RX + NTP CHANGEOVER: two modules wide, 15-letter screens (a whole IPv4 at th
 Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE · PLACEMENT · PROCESSING · MIXERS · EFFECTS (reverb + delay) · MONITORING; row 2 INTERCOM · TURRETS · PANELS · TIMING (timing, LTC, STATE-A-BASE) · CAPTURE · MOIP · TONES · ANALYZERS · DOCUMENTATION (schematic, logging). Keys at most 108 px, longer names set smaller.
 TIMING: NTP and PTP on separate pages (NTP, NTP 2, PTP); the router outputs' MTR/RTR foot tags hidden.
 MONITORING: page 1 the M475As + Bluetooth, page 2 (IFB) the eight IFBs (user, 2026-12-09); rack-ratio.ts: a display: contents wrapper with data-rack-break hands it to its first piece.
+LOGGING: CONSOLE MEMORY (.WBS) module first: EXPORT / IMPORT keys and the memory permission (user, 2026-12-09; was a Settings card).
