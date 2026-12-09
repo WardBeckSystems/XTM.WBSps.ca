@@ -190,7 +190,9 @@ export async function initApp(): Promise<void> {
       let turnedAt = 0;
       // read only while the XTM-4 (its MONITOR and HP knobs) is on screen: lazy flow (user, 2026-12-07: "no headphones
       // on screen why call it?")
-      shownEvery(stageEl, 1000, () => {
+      // every 3 s, and only while this window has the focus (the volume keys move it): at once when it comes back
+      // (user, 2026-12-09: "why so many calls")
+      const readVol = () => {
         if (!(webRouter as unknown as { daemonOnline?: boolean }).daemonOnline || Date.now() - turnedAt < 1500) return;
         fetch(TAP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
           if (typeof d?.percent === 'number' && Date.now() - turnedAt >= 1500) {
@@ -198,7 +200,9 @@ export async function initApp(): Promise<void> {
             knobListeners.forEach((cb) => cb());
           }
         }).catch(() => {});
-      });
+      };
+      shownEvery(stageEl, 3000, () => { if (document.hasFocus()) readVol(); });
+      window.addEventListener('focus', () => readVol());
       bindMonitorKnob(stageEl, {
         level: () => sysVol,
         setLevel: (v) => { sysVol = v; turnedAt = Date.now(); pendingVol = v; send(); },
@@ -215,11 +219,14 @@ export async function initApp(): Promise<void> {
         fetch(HP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ level: v }) })
           .catch(() => {}).finally(() => { hpBusy = false; hpSend(); });
       };
-      shownEvery(stageEl, 1000, () => {
+      const readHp = () => {
+        if (!(webRouter as unknown as { daemonOnline?: boolean }).daemonOnline) return;
         fetch(HP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
           if (typeof d?.level === 'number' && Date.now() - hpTurned >= 1500) { hpLevel = d.level; knobListeners.forEach((cb) => cb()); }
         }).catch(() => {});
-      });
+      };
+      shownEvery(stageEl, 3000, () => { if (document.hasFocus()) readHp(); });
+      window.addEventListener('focus', () => readHp());
       bindMonitorKnob(stageEl, {
         level: () => hpLevel,
         setLevel: (v) => { hpLevel = v; hpTurned = Date.now(); hpPending = v; hpSend(); },
