@@ -541,3 +541,4 @@ MIX is broken in two (user, 2026-12-09: "i want to break Mix into Console and th
 M401: the small square VU (its output, 0 VU = −20 dBFS) between ADAPT and HUM. MP8: each cable in the input's colour, the VUs cropped to their window (squareVuSvg crop) and as tall as the spacing (user, 2026-12-09).
 APK.audio: a side panel key changes its own rack only, never opening a partner in the other (user, 2026-12-09). The M470 tapes are larger.
 M401: no INS key, the module always in; HUM and the VU moved down (user, 2026-12-09). M7886 turrets: the WBS logo in the badge, not lettering ("these need logos").
+CONSOLE in APK: ROUTE 1 over FADERS 1, then ROUTE 2 over FADERS 2, then SUMMING (the tabs interleaved; the routing given as many banks as its faders); with both showing the ROUTE / FADER page keys hide (user, 2026-12-09).

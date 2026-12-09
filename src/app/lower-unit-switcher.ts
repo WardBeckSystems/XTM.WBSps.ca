@@ -243,7 +243,10 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // orchestra on stage then audience", "another placement called open field")
   // MIX broken in two (user, 2026-12-09: "i want to break Mix into Console and then Mixers"): CONSOLE the console's
   // own channels and sub-groups, MIXERS the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
-  ['CONSOLE', ['faders', 'fadersroute', 'summing']],
+  // the routing over its faders, bank by bank (user, 2026-12-09: "when the faders are in 2 row they should be on the
+  // bottom and the routing loads up top … routing fader then routing 2 then faders"): APK's pairs ROUTE 1 / FADERS 1,
+  // ROUTE 2 / FADERS 2 (the tabs interleaved in rack-pages, below)
+  ['CONSOLE', ['fadersroute', 'faders', 'summing']],
   ['MIXERS', ['p160', 'premix', 'a566']],
   // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
   // PLACES with them, every other place microphones are, picked from columns (user, 2026-12-09: "I would like other
@@ -1077,6 +1080,18 @@ export function initLowerUnitSwitcher(): void {
       }
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
       after = b;
+    }
+    // CONSOLE: each bank's routing then its faders (ROUTE 1, FADERS 1, ROUTE 2, FADERS 2 …), SUMMING after
+    if (mode === 'faders' || mode === 'fadersroute') {
+      const list = menu!.querySelector<HTMLElement>('.fv-group[data-group="CONSOLE"] .fv-group-list');
+      const ks = list ? [...list.querySelectorAll<HTMLElement>('[data-view="fadersroute"], [data-view="faders"]')] : [];
+      const rest = list?.querySelector('[data-view="summing"]');
+      ks.sort((x, y) => pageOf(x) - pageOf(y) || (x.dataset.view === 'fadersroute' ? -1 : 1) - (y.dataset.view === 'fadersroute' ? -1 : 1))
+        .forEach((k) => (rest ? list!.insertBefore(k, rest) : list!.append(k)));
+    }
+    // the routing has as many banks as its faders (laid out only once shown): its keys made now, so the pairs line up
+    if (mode === 'faders' && menu!.querySelectorAll('[data-view="fadersroute"]').length !== pages) {
+      document.getElementById(STAGES.fadersroute.ids[0])?.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages } }));
     }
     if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
     else if (apkTheme() || twoRacks()) paintSides(); // a side panel naming a tab that has its key only now
