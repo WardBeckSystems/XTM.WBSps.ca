@@ -75,9 +75,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-l-2DGghm.js"></script>
+  <script type="module" crossorigin src="./assets/main-B59e75KY.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/gooseneck-BdO0vaxw.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-VBXZ0aqs.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-CL8xKYWR.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -175,6 +175,7 @@
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <!-- A566 (A566.WBSps.ca): the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 -->
+      <div class="meter-unit routing-unit" id="summingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
@@ -335,6 +336,10 @@
           <button type="button" class="footer-view-btn" id="btnViewFadersRoute" data-view="fadersroute" role="menuitemradio" aria-checked="false" title="FADERS ROUTE: the ten M470R route modules (MASTER 1 · 2, SUB 1-6, AUX 1-4); in two racks it opens over or under the faders">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">FADER ROUTE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSumming" data-view="summing" role="menuitemradio" aria-checked="false" title="SUMMING: eight M473 sub-groups, each a bus of any width (the placement's mix, a SUB, a PRE-MIX bus), its level and ON onto MASTER 1 / 2 and the four AUX sends">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SUMMING</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewA566" data-view="a566" role="menuitemradio" aria-checked="false" title="A566: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto A566 MIX">
             <span class="footer-view-led"></span>
@@ -905,7 +910,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.9-13</span>
+            <span class="build-stamp">v26.12.9-14</span>
           </div>
         </div>
       </div>
