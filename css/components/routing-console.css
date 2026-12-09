@@ -1462,3 +1462,14 @@ html body #routingStage .wr-rack .wr-grid .wr-strip.selected {
    (pipeline-graph.ts wraps it into more columns) and the graph scrolls left-right, not up-down */
 :is(#dataStage, #pipelineStage) .rc-pipeline-graph:has(.pg-svg) { overflow-x: auto; overscroll-behavior-x: contain; }
 :is(#dataStage, #pipelineStage) .rc-pipeline-graph .pg-svg[style*="width"] { max-width: none; }
+
+/* The Audio Eye on clear glass in every theme (user, 2026-12-08: "it should be clear translucent on the module",
+   "the dots should be white", "no more black"): no dial face, no black well, white ink. The tokens are set on the
+   canvas itself, so they win over every theme's --eye-* on the rack. */
+.rc-eye-canvas {
+  --eye-face-hi: ; --eye-face-mid: ; --eye-face-lo: ;
+  --eye-grid: rgba(255, 255, 255, 0.22); --eye-spoke: rgba(255, 255, 255, 0.12); --eye-label: rgba(255, 255, 255, 0.85);
+  --eye-ch1: rgba(255, 255, 255, 0.9); --eye-ch2: rgba(255, 196, 120, 0.9); --eye-write: #ffffff; --eye-tip: #ff4834;
+  --eye-zero: #ff4834; --eye-meter: #ff4834;
+}
+html body .rc-eye-canvas-container { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.14) !important; box-shadow: none !important; }
