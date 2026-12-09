@@ -55,7 +55,7 @@ type Json = Record<string, any>;
 interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; /** drawn from its defaults when the TAP has no answer */ always?: boolean }
 const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
   ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
-  ['pingpong', 'PING PONG'], ['hockey', 'HOCKEY'], ['boxing', 'BOXING'], ['swimming', 'SWIMMING']];
+  ['pingpong', 'PING PONG'], ['hockey', 'HOCKEY'], ['boxing', 'BOXING'], ['swimming', 'SWIMMING'], ['places', 'PLACES'], ['sports', 'SPORTS']];
 const RACKS: SheetDef[] = [
   { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => mixer(fadersMixer(d)) },
   { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => mixer(premixMixer(d)) },

@@ -317,7 +317,7 @@ function planSvg(m: PlanMap, x: number, y: number): string {
   const w = 900, h = 440, cx = x + w / 2;
   const [y0, y1] = m.yr[0] === m.yr[1] ? [0, 1] : m.yr;
   const px = (v: number) => cx + Math.max(-1, Math.min(1, v)) * (w / 2 - 40);
-  const py = (v: number) => y + h - 30 - ((v - y0) / (y1 - y0)) * (h - 60);
+  const py = (v: number) => y + h - 30 - Math.max(0, Math.min(1, (v - y0) / (y1 - y0))) * (h - 60);
   let s = T(x, y - 14, `PLAN · ${esc(m.name)} · POSITIONS WHERE THEY STAND`, 'sc-head');
   s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sc-box sc-anc"/>`;
   s += L(cx, y, cx, y + h, 'sc-api') + T(x + 6, y + 14, 'BACK', 'sc-micro') + T(x + 6, y + h - 6, 'FRONT', 'sc-micro')
@@ -430,7 +430,7 @@ export function placeMixer(name: string, api: string, d: J | null): Mixer {
       assign: masters.map(() => ({ on: !!p.on && p.level_db > -60 })),
     })),
     buses: masters.map((m, k) => ({ name: `MASTER ${m.n ?? k + 1}`, flow: m.out_flow, also: `${m.channels} CH`, body: `{master: ${m.n ?? 1}}`, ctls: [sel('format', m.format), pot('master_db', m.master_db)], dbfs: peak(m.out_dbfs) })),
-    map: { name, yr: [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs) })) },
+    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs) })) },
     foot: `EVERY POSITION IS SUMMED TO MONO, PANNED BY WHERE IT STANDS INTO THE MASTER'S FORMAT (2.0 / 4.0 / 5.1).${none ? ' NO REPLY FROM THE TAP AT ' + api + ': DRAWN FROM ITS DEFAULTS (REBUILD THE TAP).' : ''}`,
   };
 }
