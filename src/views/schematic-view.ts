@@ -32,7 +32,7 @@ import { shownEvery } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { svgToJpeg, pdfOf, type PdfPage } from './pdf-pages';
-import { vuFace, mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
+import { vuFace, mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
 
 const DAEMON = 'http://localhost:8467';
 const POS_KEY = 'xtm.schematic.pos';
@@ -62,12 +62,20 @@ const placeNow = (): [string, string] => {
   try { k = localStorage.getItem('xtm.placement.v1') || ''; } catch { /* private window */ }
   return PLACES.find(([v]) => v === k) ?? PLACES[0];
 };
+/** a sheet as wide as its strips need (a full insert rack runs past 2560) */
+const wide = (m: Parameters<typeof mixer>[0]) => mixer(m, Math.max(2560, 420 + m.strips.length * 135));
 const RACKS: SheetDef[] = [
   { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => mixer(fadersMixer(d)) },
   { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => mixer(premixMixer(d)) },
   { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => mixer(podsMixer(d)) },
   { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => mixer(a566Mixer(d)) },
   { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
+  // the processing racks and the recorder (user, 2026-12-09: "there are no pages in the schematic of the dynamics and
+  // filters and reverb", "the recorder is not on the schematic")
+  { key: 'filters', name: 'FILTERS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('FILTERS', 'FILTERS', d)) },
+  { key: 'dynamics', name: 'DYNAMICS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('DYNAMICS', 'DYNAMICS', d)) },
+  { key: 'reverb', name: 'REVERB', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('REVERB', 'REVERB · DELAY · DEFECTS', d)) },
+  { key: 'recorder', name: 'RECORDER', api: '/api/sprockets', always: true, draw: (d) => mixer(recorderMixer(d)) },
   // one placement sheet, the map picked (user, 2026-12-09: "one schematic", "the selected venue gets draw[n]")
   {
     key: 'placement', always: true,
@@ -76,7 +84,10 @@ const RACKS: SheetDef[] = [
     draw: (d) => { const [k, n] = placeNow(); return mixer(placeMixer(n, `/api/${k}`, d)); },
   },
 ];
-const SHEETS: SheetDef[] = [{ key: 'flow', name: 'SIGNAL FLOW' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS];
+// the placement sheet first (user, 2026-12-09: "the placement should be page 1"), then the signal flow, the routing, the racks
+const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement')];
+/** the signal flow sheet: drawn here, not from one URL */
+const FLOW_I = SHEETS.findIndex((x) => x.key === 'flow');
 
 /** what the router tells the schematic */
 export interface SchematicRouter { matrix: boolean[][]; inAlias?: string[]; speakerLevel?: number; pod33Outputs?: { levelDb: number }[] }
@@ -237,7 +248,7 @@ export class SchematicView {
 
   private async poll(): Promise<void> {
     if (this.view.k < OVERVIEW) void this.pollOthers();
-    if (this.ix > 0) return this.pollSheet();
+    if (this.ix !== FLOW_I) return this.pollSheet();
     await this.fetchFlow();
     const r = this.router;
     const key = JSON.stringify([this.data, r?.matrix, r?.inAlias, r?.speakerLevel, this.online]);
@@ -252,8 +263,8 @@ export class SchematicView {
   private async pollOthers(force = false): Promise<void> {
     if (!force && Date.now() - this.othersAt < 4500) return;
     this.othersAt = Date.now();
-    if (this.ix !== 0) await this.fetchFlow();
-    const drawn = await Promise.all(SHEETS.map((_, i) => (i === 0 || i === this.ix ? null : this.fetchSheet(i))));
+    if (this.ix !== FLOW_I) await this.fetchFlow();
+    const drawn = await Promise.all(SHEETS.map((_, i) => (i === FLOW_I || i === this.ix ? null : this.fetchSheet(i))));
     SHEETS.forEach((_, i) => { if (i !== this.ix) this.cache.set(i, this.as(i, drawn[i], () => ({ W: this.W, H: this.H, svg: this.inner(false) }))); });
     this.drawOthers();
   }
@@ -263,7 +274,7 @@ export class SchematicView {
     const keep = { ix: this.ix, drawn: this.drawn, W: this.W, H: this.H, blocks: this.blocks, wires: this.wires, railX: this.railX };
     try {
       this.ix = i; this.drawn = drawn;
-      if (i === 0) this.layout(); else if (drawn) { this.W = drawn.W; this.H = drawn.H; }
+      if (i === FLOW_I) this.layout(); else if (drawn) { this.W = drawn.W; this.H = drawn.H; }
       return fn();
     } finally { Object.assign(this, keep); }
   }
@@ -283,7 +294,7 @@ export class SchematicView {
   private async fetchFlow(): Promise<void> {
     const get = (p: string) => this.get(p);
     const [disc, aoip, pipe] = await Promise.all([get('/api/discovery'), get('/api/aoip'), get('/api/pipeline')]);
-    if (this.ix === 0) this.online = !!(disc || aoip || pipe);
+    if (this.ix === FLOW_I) this.online = !!(disc || aoip || pipe);
     const nodes: { name: string; ip: string; host?: string }[] = aoip?.nmos?.nodes ?? [];
     const tap = nodes.find((n) => /tap/i.test(dns(n.name)));
     const l3 = pipe?.layers?.layer3_shared_memory_mxl?.telemetry;
@@ -495,7 +506,7 @@ export class SchematicView {
     const w = 600, h = 196, x = this.W - 24 - w, y = this.H - 24 - h;
     const r1 = y + 50, r2 = y + 146, cx = x + 170, tx = (cx + x + w) / 2;
     // the first sheet's fields are the user's to write; the others carry their rack's name and their number
-    const n = this.ix + 1, first = this.ix === 0, no = dwgNo(n);
+    const n = this.ix + 1, first = this.ix === FLOW_I, no = dwgNo(n);
     const f = (k: string, d: string) => esc(first ? (this.title[k] ?? d) : d);
     const L = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sc-ink sc-border"/>`;
     return `<g class="sc-tb">`
@@ -507,7 +518,7 @@ export class SchematicView {
       + T(x + 85, r1 + 15, 'ENGINEERED BY', 'sc-ref', 'middle') + signature(x + 85, r1 + 58, 80)
       + T(tx, r1 + 28, f('model', 'XTM'), 'sc-tb-t sc-edit" data-tb="model', 'middle')
       + T(tx, r1 + 54, f('title', first ? 'SIGNAL FLOW' : SHEETS[this.ix].name), 'sc-tb-t sc-edit" data-tb="title', 'middle')
-      + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : this.ix === 1 ? 'MIXER ROUTING' : 'MIXER · EXTERNAL CONTROL'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
+      + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : SHEETS[this.ix].key === 'routing' ? 'MIXER ROUTING' : 'MIXER · EXTERNAL CONTROL'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
       + T(x + 16, r2 + 33, f('dwg', no), 'sc-tb-no sc-edit" data-tb="dwg', 'start')
       + T((x + 290 + x + w - 110) / 2, r2 + 30, `DATE ${yearMark()}`, 'sc-ref', 'middle')
       + T(x + w - 55, r2 + 33, `ISS.${f('iss', '1')}`, 'sc-tb-no sc-edit" data-tb="iss', 'middle')
@@ -529,7 +540,7 @@ export class SchematicView {
 
   private notes(): string {
     const x = this.W - 640, y = this.H - 330;
-    if (this.ix > 0) {
+    if (this.ix !== FLOW_I) {
       // the sheet's own notes, wrapped to the title block's width
       const lines = (this.drawn?.notes ?? []).flatMap((n, i) => {
         const words = `${i + 1}.  ${n}`.split(' '), out: string[] = [];
@@ -578,7 +589,7 @@ export class SchematicView {
   /** the sheet as svg: `pen` = the hand-drawn, copied look (the filters); off for the desk around it */
   private inner(pen: boolean): string {
     const ink = `<g class="sc-inkl"${pen ? ' filter="url(#sc-hand)"' : ''}>`;
-    if (this.ix > 0) {
+    if (this.ix !== FLOW_I) {
       return this.paper(pen) + ink
         + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
         + (this.drawn?.body ?? '') + this.notes() + this.titleBlock() + this.sheetStrip() + `</g>`;
@@ -612,7 +623,7 @@ export class SchematicView {
     const pages: PdfPage[] = [];
     for (let i = 0; i < SHEETS.length; i++) {
       step(i + 1, SHEETS.length);
-      const drawn = i === 0 ? null : await this.fetchSheet(i);
+      const drawn = i === FLOW_I ? null : await this.fetchSheet(i);
       const { W, H, svg } = this.as(i, drawn, () => ({ W: this.W, H: this.H, svg: this.inner(true) }));
       const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style>${defs}${svg}</svg>`;
       pages.push(await svgToJpeg(doc, W, H, 1.5, 0.85));
@@ -727,7 +738,7 @@ export class SchematicView {
       const other = (e.target as Element).closest<SVGGElement>('[data-goto]');
       if (other) { this.turn(+other.dataset.goto!, true); return; }
       const t = (e.target as Element).closest<SVGTextElement>('.sc-edit');
-      if (!t || this.ix > 0) return;
+      if (!t || this.ix !== FLOW_I) return;
       const k = t.dataset.tb!;
       const r = t.getBoundingClientRect(), host = this.el.getBoundingClientRect();
       const inp = document.createElement('input');

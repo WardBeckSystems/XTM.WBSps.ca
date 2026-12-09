@@ -454,6 +454,39 @@ export function a566Mixer(d: J): Mixer {
   };
 }
 
+/** an insert rack's sheet (user, 2026-12-09: "there are no pages in the schematic of the dynamics and filters and
+ *  reverb"): one strip a module inserted, its source in, its settings as the controls, its out flow; a module of the
+ *  category not inserted yet is drawn as a strip waiting for a source (never an empty page) */
+export function insertsMixer(cat: string, title: string, d: J | null): Mixer {
+  const mods: J[] = (d?.modules ?? []).filter((m: J) => m.category === cat);
+  const ids = new Set(mods.map((m) => m.id));
+  const racks: J[] = Object.values(d?.racks ?? {}).filter((r: any) => ids.has(r.module)) as J[];
+  const ctl = (k: string, v: unknown): Ctl => (typeof v === 'boolean' ? sw(k, v) : typeof v === 'number' ? val(k, `${+v.toFixed(2)}`) : sel(k, v));
+  const strips: Strip[] = racks.map((r) => ({
+    title: r.id, label: r.source_label || mods.find((m) => m.id === r.module)?.name, flow: r.source ?? '', body: `{id: "${r.id}"}`,
+    out: r.out_flow, dbfs: peak(r.out_dbfs),
+    ctls: [sw('on', r.on), ...Object.entries(r.settings ?? {}).slice(0, 12).map(([k, v]) => ctl(k, v)), ...(r.keyed ? [{ ...val('key', cut(r.key_label || r.key || '—', 18)), feed: true }] : [])],
+  }));
+  const waiting = mods.filter((m) => !racks.some((r) => r.module === m.id)).map((m) => ({
+    title: m.id, label: `${m.name} (${m.year})`, flow: '', body: `{id: "${m.id}"}`, ctls: [val('source', 'NONE YET')],
+  }));
+  return { api: '/api/racks', head: `${title} · INSERTS ON THE ROUTER'S INPUTS (POST /api/racks {id, source, settings})`, buses: [], strips: [...strips, ...waiting],
+    foot: 'EACH INSERT READS ITS SOURCE FLOW AND WRITES ITS OWN OUT FLOW (THE SOURCE\'S NAME .PROCESSED); ITS DSP IS PLUGIN-CORE (wbs-insert-dsp), THE SAME IN THE TAP, THE PLUGINS AND THE PAGE.' };
+}
+
+/** the RECORDER (SPROCKETS / MAG WRITER): a track an M411, its input, gain, scratch, ARM, into the files */
+export function recorderMixer(d: J | null): Mixer {
+  const t: J[] = d?.tracks ?? Array.from({ length: 8 }, (_, k) => ({ n: k + 1 }));
+  return {
+    api: '/api/sprockets', head: `RECORDER · ${t.length} M411 TRACKS → ${d?.flow ?? 'THE FILES'} · ARMED TRACKS WRITE THE FILES WHILE RECORDING`, buses: [],
+    strips: t.map((x) => ({
+      title: `M411 TRK ${x.n}`, label: x.label || '', flow: x.flow ?? '', body: `{track: ${x.n}}`, dbfs: peak(x.dbfs),
+      ctls: [sel('ch', x.ch ? `CH ${x.ch}` : 'SUM'), pot('gain_db', x.gain_db ?? 0, -20, 20), sw('scratch', x.scratch), sw('arm', x.arm)],
+    })),
+    foot: 'POST /api/sprockets {track, flow?, ch?, gain_db?, arm?, scratch?}. THE RECORD HEAD WRITES WAV FILES INTO THE BIN, A FOLDER A DAY.',
+  };
+}
+
 /** the STAGE and every place and sport: sixteen positions, where each stands (x, y) its pan, its level, its masters */
 export function placeMixer(name: string, api: string, d: J | null): Mixer {
   // no answer from the TAP (a TAP built before this place): drawn from its defaults, never a blank sheet (user,
