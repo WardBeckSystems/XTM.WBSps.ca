@@ -455,7 +455,7 @@ Live from /api/discovery, /api/aoip, /api/pipeline and the router, polled only o
 SHEETS (user, 2026-12-08: "a page two that explains all the routing for the mixer racks", "each rack should get a … page",
 "the intercome needs a page as well", "think big architectural", "all buttons all API calls should be drawn as dotted url
 lines … like an external control", "all level values … knobs, values etc"): the schematic is a set of numbered sheets
-(`src/views/schematic-sheets.ts`), SHEET n / N in the title block, drawing no. K44-YYYYMM-DD-00n (the day drawn, the sheet), a sheet strip along the foot to
+(`src/views/schematic-sheets.ts`), SHEET n / N in the title block, drawing no. K44-YYYYMM-DD-00n (the day drawn, the sheet), a desk of every sheet when zoomed out (wheel into one to turn to it), DOWNLOAD SCHEMATIC AS PDF = the whole set, a sheet strip along the foot to
 turn them (`xtm.schematic.sheet`); only the sheet on the paper is polled. 1 SIGNAL FLOW (above). 2 MIXER ROUTING: every
 mixer rack a block, its input flows left, its output flows right, a wire where one rack makes the flow another takes
 (columns by that depth), the rest off / to the AoIP NETWORK. 3 … one rack a sheet (FADERS, PRE-MIX, AUTOFADER, A566,

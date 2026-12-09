@@ -21,12 +21,17 @@
  * a rack (FADERS, PRE-MIX, AUTOFADER, A566, INTERCOM, STAGE, every place and sport), every control drawn as a dotted
  * external control off the URL. The sheet strip along the foot turns them (kept in this browser, xtm.schematic.sheet);
  * only the sheet on the paper is polled.
+ *
+ * The desk: every sheet lies in its own place (COLS a row); zoomed out, the others are drawn round it (polled only
+ * then), the wheel into one turns to it, a click on one goes onto it. DOWNLOAD SCHEMATIC AS PDF writes the whole set,
+ * fresh from the TAP, one sheet a page (pdf-pages.ts).
  */
 
 import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
 import { shownEvery } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
+import { svgToJpeg, pdfOf, type PdfPage } from './pdf-pages';
 import { mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
 
 const DAEMON = 'http://localhost:8467';
@@ -38,6 +43,12 @@ function dwgNo(sheet: number, d = new Date()): string {
 }
 const TB_KEY = 'xtm.schematic.title';
 const SHEET_KEY = 'xtm.schematic.sheet';
+/** the desk: every sheet in its own place, COLS a row (user, 2026-12-08: "in the really zoomed out view all the pages
+ *  should be there so we can zoom into it"); the screen shows VW × VH of it at zoom 1 */
+const COLS = 6, PX = 2900, PY = 2600, VW = 2600, VH = 1500;
+/** zoomed out past this, the other sheets are drawn (and polled) around the one on the paper */
+const OVERVIEW = 0.75;
+const slot = (i: number): [number, number] => [(i % COLS) * PX, Math.floor(i / COLS) * PY];
 
 /** the sheets: the signal flow, the mixer routing, then one a rack (its URL on the TAP, how it is drawn) */
 type Json = Record<string, any>;
@@ -93,6 +104,12 @@ export class SchematicView {
   /** the sheet on the paper (0 = the signal flow) and what was drawn on it */
   private ix = 0;
   private drawn: Drawn | null = null;
+  /** every sheet as last drawn (no pen filter), for the desk around the one on the paper */
+  private cache = new Map<number, { W: number; H: number; svg: string }>();
+  private others!: SVGGElement;
+  private othersAt = 0;
+  /** fit the sheet once it is drawn (turned to from the strip or the desk) */
+  private look = false;
 
   constructor(private el: HTMLElement, private router?: SchematicRouter | null) {}
 
@@ -120,9 +137,20 @@ export class SchematicView {
         <radialGradient id="sc-age" cx="50%" cy="45%" r="75%"><stop offset="0.6" stop-color="#b9a97c" stop-opacity="0"/><stop offset="1" stop-color="#9c8a58" stop-opacity="0.32"/></radialGradient>
         <marker id="sc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1.5 L9.5 5 L0 8.5" class="sc-arrowhead"/></marker>
       </defs>
-      <g class="sc-view"><g class="sc-sheet"></g></g></svg></div>`;
+      <g class="sc-view"><g class="sc-others"></g><g class="sc-sheet"></g></g></svg></div>
+      <button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>`;
     this.svg = this.el.querySelector('svg')!;
     this.sheet = this.el.querySelector('.sc-sheet')!;
+    this.others = this.el.querySelector('.sc-others')!;
+    this.svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
+    const pdf = this.el.querySelector<HTMLButtonElement>('.sc-pdf')!;
+    pdf.addEventListener('click', () => {
+      if (pdf.disabled) return;
+      pdf.disabled = true; const was = pdf.textContent;
+      void this.downloadPdf((n, of) => { pdf.textContent = `DRAWING SHEET ${n} / ${of}`; })
+        .catch((e) => console.warn('[schematic] PDF', e))
+        .finally(() => { pdf.disabled = false; pdf.textContent = was; });
+    });
     this.wire();
     shownEvery(this.el, 5000, () => { void this.poll(); });
     window.addEventListener('resize', () => { if (this.el.offsetWidth) this.fit(); });
@@ -136,42 +164,96 @@ export class SchematicView {
     try { const r = await fetch(`${DAEMON}${p}`, { signal: ctl.signal, cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); }
   }
 
-  /** a sheet after the first: only its own URL (the routing sheet: every rack's) */
-  private async pollSheet(): Promise<void> {
-    const sh = SHEETS[this.ix];
-    let drawn: Drawn;
+  /** sheet i (after the first) from its own URL (the routing sheet: every rack's) */
+  private async fetchSheet(i: number): Promise<Drawn> {
+    const sh = SHEETS[i];
     if (sh.key === 'routing') {
       const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
-      this.online = all.some(Boolean);
-      drawn = routing(RACKS.map((r, i) => rackIO(r.key, r.name, r.api!, all[i])).filter((r) => r.ins.length || r.outs.length));
-    } else {
-      const d = await this.get(sh.api!);
-      this.online = !!d;
-      drawn = d ? sh.draw!(d) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
+      if (i === this.ix) this.online = all.some(Boolean);
+      return routing(RACKS.map((r, k) => rackIO(r.key, r.name, r.api!, all[k])).filter((r) => r.ins.length || r.outs.length));
     }
+    const d = await this.get(sh.api!);
+    if (i === this.ix) this.online = !!d;
+    return d ? sh.draw!(d) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
+  }
+
+  /** a sheet after the first: only its own URL */
+  private async pollSheet(): Promise<void> {
+    const drawn = await this.fetchSheet(this.ix);
     const key = JSON.stringify([this.ix, drawn.body]);
     if (key === this.key) return;
     this.key = key;
     this.drawn = drawn;
     this.W = drawn.W; this.H = drawn.H;
     this.render();
-    if (!this.fitted) { this.fit(); this.fitted = true; }
+    if (!this.fitted || this.look) { this.fit(); this.fitted = true; this.look = false; }
   }
 
-  /** turn to sheet i */
-  private turn(i: number): void {
+  /** turn to sheet i: it stays in its place on the desk; `look` moves the view onto it */
+  private turn(i: number, look = false): void {
     this.ix = (i + SHEETS.length) % SHEETS.length;
     try { localStorage.setItem(SHEET_KEY, String(this.ix)); } catch { /* private window */ }
     this.key = ''; this.drawn = null;
-    if (this.ix === 0) this.layout();
+    const c = this.cache.get(this.ix), [sx, sy] = slot(this.ix);
+    if (c) { this.W = c.W; this.H = c.H; }
+    // as last seen until it is fetched
+    this.sheet.setAttribute('transform', `translate(${sx} ${sy})`);
+    this.sheet.innerHTML = c?.svg ?? '';
+    this.drawOthers();
+    this.look = look;
+    if (look) this.fit();
     void this.poll();
   }
 
   private async poll(): Promise<void> {
+    if (this.view.k < OVERVIEW) void this.pollOthers();
     if (this.ix > 0) return this.pollSheet();
+    await this.fetchFlow();
+    const r = this.router;
+    const key = JSON.stringify([this.data, r?.matrix, r?.inAlias, r?.speakerLevel, this.online]);
+    if (key === this.key) return;
+    this.key = key;
+    this.layout();
+    this.render();
+    if (!this.fitted || this.look) { this.fit(); this.fitted = true; this.look = false; }
+  }
+
+  /** the other sheets, while the desk shows them (at most every 5 s) */
+  private async pollOthers(force = false): Promise<void> {
+    if (!force && Date.now() - this.othersAt < 4500) return;
+    this.othersAt = Date.now();
+    if (this.ix !== 0) await this.fetchFlow();
+    const drawn = await Promise.all(SHEETS.map((_, i) => (i === 0 || i === this.ix ? null : this.fetchSheet(i))));
+    SHEETS.forEach((_, i) => { if (i !== this.ix) this.cache.set(i, this.as(i, drawn[i], () => ({ W: this.W, H: this.H, svg: this.inner(false) }))); });
+    this.drawOthers();
+  }
+
+  /** sheet i drawn with this view's state swapped in (sheet 0: laid out from the last flow data) */
+  private as<R>(i: number, drawn: Drawn | null, fn: () => R): R {
+    const keep = { ix: this.ix, drawn: this.drawn, W: this.W, H: this.H, blocks: this.blocks, wires: this.wires, railX: this.railX };
+    try {
+      this.ix = i; this.drawn = drawn;
+      if (i === 0) this.layout(); else if (drawn) { this.W = drawn.W; this.H = drawn.H; }
+      return fn();
+    } finally { Object.assign(this, keep); }
+  }
+
+  /** the desk around the sheet on the paper (only zoomed out) */
+  private drawOthers(): void {
+    if (this.view.k >= OVERVIEW) { if (this.others.firstChild) this.others.innerHTML = ''; return; }
+    this.others.innerHTML = SHEETS.map((sh, i) => {
+      if (i === this.ix) return '';
+      const [x, y] = slot(i), c = this.cache.get(i);
+      return `<g class="sc-other" data-goto="${i}" transform="translate(${x} ${y})">`
+        + (c ? c.svg : `<rect class="sc-paper" width="2560" height="1400"/>` + T(1280, 700, `${i + 1}  ${esc(sh.name)}`, 'sc-head', 'middle'))
+        + `</g>`;
+    }).join('');
+  }
+
+  private async fetchFlow(): Promise<void> {
     const get = (p: string) => this.get(p);
     const [disc, aoip, pipe] = await Promise.all([get('/api/discovery'), get('/api/aoip'), get('/api/pipeline')]);
-    this.online = !!(disc || aoip || pipe);
+    if (this.ix === 0) this.online = !!(disc || aoip || pipe);
     const nodes: { name: string; ip: string; host?: string }[] = aoip?.nmos?.nodes ?? [];
     const tap = nodes.find((n) => /tap/i.test(dns(n.name)));
     const l3 = pipe?.layers?.layer3_shared_memory_mxl?.telemetry;
@@ -184,13 +266,6 @@ export class SchematicView {
       tapIp: tap?.ip ?? '', tapHost: (tap?.host ?? '').replace(/\.local\.?$/, ''),
       mxl: l3?.domain_id ?? '',
     };
-    const r = this.router;
-    const key = JSON.stringify([this.data, r?.matrix, r?.inAlias, r?.speakerLevel, this.online]);
-    if (key === this.key) return;
-    this.key = key;
-    this.layout();
-    this.render();
-    if (!this.fitted) { this.fit(); this.fitted = true; }
   }
 
   // ───────────────────────── layout ─────────────────────────
@@ -449,19 +524,24 @@ export class SchematicView {
     return `<path d="M${ax} ${ay} H${mx} V${by} H${bx}" class="sc-ink"${w.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`;
   }
 
+  /** the sheet on the paper, in its place on the desk */
   private render(): void {
+    const [x, y] = slot(this.ix);
+    this.sheet.setAttribute('transform', `translate(${x} ${y})`);
+    this.sheet.innerHTML = this.inner(true);
+  }
+
+  /** the sheet as svg: `pen` = the hand-drawn, copied look (the filters); off for the desk around it */
+  private inner(pen: boolean): string {
+    const ink = `<g class="sc-inkl"${pen ? ' filter="url(#sc-hand)"' : ''}>`;
     if (this.ix > 0) {
-      this.svg.setAttribute('viewBox', `0 0 ${this.W} ${this.H}`);
-      this.sheet.innerHTML = this.paper() + `<g class="sc-inkl" filter="url(#sc-hand)">`
+      return this.paper(pen) + ink
         + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
         + (this.drawn?.body ?? '') + this.notes() + this.titleBlock() + this.sheetStrip() + `</g>`;
-      return;
     }
     const ys = this.wires.filter((w) => w.b === 'rail').map((w) => this.pinAt(w.a[0], w.a[1])?.[1] ?? 0);
     const r0 = Math.min(100, ...ys) - 20, r1 = Math.max(400, ...ys) + 40;
-    this.svg.setAttribute('viewBox', `0 0 ${this.W} ${this.H}`);
-    this.sheet.innerHTML = this.paper()
-      + `<g class="sc-inkl" filter="url(#sc-hand)">`
+    return this.paper(pen) + ink
       + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
       + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1420, 74, 'OUTPUTS · SELECTORS · LEVELS · VU METERS', 'sc-head')
       + `<g class="sc-rail" data-block="rail"><line x1="${this.railX}" y1="${r0}" x2="${this.railX}" y2="${r1}" class="sc-ink sc-railline"/>`
@@ -472,22 +552,62 @@ export class SchematicView {
       + `</g>`;
   }
 
-  /** the copy paper: the stock, its grain, its age */
-  private paper(): string {
+  /** the copy paper: the stock, its grain (`pen` only), its age */
+  private paper(pen = true): string {
     return `<rect class="sc-paper" width="${this.W}" height="${this.H}"/>`
-      + `<rect width="${this.W}" height="${this.H}" filter="url(#sc-paper)"/><rect width="${this.W}" height="${this.H}" fill="url(#sc-age)"/>`;
+      + (pen ? `<rect width="${this.W}" height="${this.H}" filter="url(#sc-paper)"/>` : '') + `<rect width="${this.W}" height="${this.H}" fill="url(#sc-age)"/>`;
+  }
+
+  /** every sheet, fresh from the TAP, as one PDF (user, 2026-12-08: "Download schematic as PDF … downloads the
+   *  schematics as a set"): each drawn with its pen and paper, its own styles inlined, to a JPEG page */
+  private async downloadPdf(step: (n: number, of: number) => void): Promise<void> {
+    const css = [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } })
+      .map((r) => r.cssText).filter((t) => /\.sc-/.test(t) && !/#schematicStage|\.sc-(desk|svg|input|pdf|unit)\b/.test(t)).join('\n');
+    const defs = this.svg.querySelector('defs')!.outerHTML;
+    await this.fetchFlow();
+    const pages: PdfPage[] = [];
+    for (let i = 0; i < SHEETS.length; i++) {
+      step(i + 1, SHEETS.length);
+      const drawn = i === 0 ? null : await this.fetchSheet(i);
+      const { W, H, svg } = this.as(i, drawn, () => ({ W: this.W, H: this.H, svg: this.inner(true) }));
+      const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style>${defs}${svg}</svg>`;
+      pages.push(await svgToJpeg(doc, W, H, 1.5, 0.85));
+    }
+    const d = new Date(), name = `${dwgNo(1, d).replace(/-001$/, '')} XTM SCHEMATIC SET.pdf`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(pdfOf(pages, `XTM schematic set ${dwgNo(1, d)}`));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
 
   // ───────────────────────── the editor ─────────────────────────
 
+  /** the sheet on the paper, filling the screen */
   private fit(): void {
     const r = this.svg.getBoundingClientRect();
     if (!r.width) return;
-    this.view = { x: 0, y: 0, k: 1 };
+    const [sx, sy] = slot(this.ix), k = Math.min(VW / this.W, VH / this.H);
+    this.view = { x: (VW - this.W * k) / 2 - sx * k, y: (VH - this.H * k) / 2 - sy * k, k };
     this.apply();
   }
   private apply(): void {
     this.el.querySelector<SVGGElement>('.sc-view')!.setAttribute('transform', `translate(${this.view.x} ${this.view.y}) scale(${this.view.k})`);
+    // the desk shows (and polls) the other sheets only zoomed out
+    const out = this.view.k < OVERVIEW;
+    if (out !== !!this.others.firstChild) { this.drawOthers(); if (out) void this.pollOthers(); }
+  }
+  /** the pointer on the sheet on the paper (its own units) */
+  private ptSheet(e: PointerEvent | WheelEvent): [number, number] {
+    const [x, y] = this.pt(e), [sx, sy] = slot(this.ix);
+    return [x - sx, y - sy];
+  }
+  /** the sheet under the desk point (x, y), if any */
+  private sheetAt(x: number, y: number): number {
+    return SHEETS.findIndex((_, i) => {
+      const [sx, sy] = slot(i), c = i === this.ix ? { W: this.W, H: this.H } : this.cache.get(i) ?? { W: 2560, H: 1400 };
+      return x >= sx && x <= sx + c.W && y >= sy && y <= sy + c.H;
+    });
   }
   /** the pointer in sheet units */
   private pt(e: PointerEvent | WheelEvent): [number, number] {
@@ -500,11 +620,13 @@ export class SchematicView {
   private wire(): void {
     let drag: { id: string; dx: number; dy: number } | null = null;
     let pan: { x: number; y: number; vx: number; vy: number } | null = null;
+    let moved = 0;
     this.svg.addEventListener('pointerdown', (e) => {
+      moved = 0;
       const t = e.target as Element;
       if (t.closest('.sc-edit, [data-sheet]')) return;
-      const g = t.closest<SVGGElement>('[data-block]');
-      const [x, y] = this.pt(e);
+      const g = t.closest<SVGGElement>('.sc-sheet [data-block]');
+      const [x, y] = this.ptSheet(e);
       if (g) {
         const id = g.dataset.block!;
         if (id === 'rail') drag = { id, dx: x - this.railX, dy: 0 };
@@ -517,8 +639,9 @@ export class SchematicView {
       this.svg.setPointerCapture(e.pointerId);
     });
     this.svg.addEventListener('pointermove', (e) => {
+      moved += Math.abs(e.movementX) + Math.abs(e.movementY);
       if (drag) {
-        const [x, y] = this.pt(e);
+        const [x, y] = this.ptSheet(e);
         if (drag.id === 'rail') { this.railX = Math.round(x - drag.dx); this.pos.rail = [this.railX, 0]; }
         else {
           const b = this.blocks.find((v) => v.id === drag!.id);
@@ -541,18 +664,24 @@ export class SchematicView {
     this.svg.addEventListener('wheel', (e) => {
       e.preventDefault();
       const [x, y] = this.pt(e);
-      const k = Math.max(0.3, Math.min(6, this.view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      const k = Math.max(0.1, Math.min(6, this.view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
       this.view.x += (this.view.k - k) * x; this.view.y += (this.view.k - k) * y; this.view.k = k;
+      // zooming into another sheet on the desk turns to it, where it lies
+      if (e.deltaY < 0) { const j = this.sheetAt(x, y); if (j >= 0 && j !== this.ix) this.turn(j); }
       this.apply();
     }, { passive: false });
     this.svg.addEventListener('dblclick', (e) => {
-      if ((e.target as Element).closest('[data-block], .sc-edit, [data-sheet]')) return;
+      if ((e.target as Element).closest('[data-block], .sc-edit, [data-sheet], [data-goto]')) return;
       this.fit();
     });
     // the title block: click a field to write it
     this.svg.addEventListener('click', (e) => {
+      if (moved > 6) return;
       const tab = (e.target as Element).closest<SVGGElement>('[data-sheet]');
-      if (tab) { this.turn(+tab.dataset.sheet!); return; }
+      if (tab) { this.turn(+tab.dataset.sheet!, true); return; }
+      // a sheet on the desk: onto it
+      const other = (e.target as Element).closest<SVGGElement>('[data-goto]');
+      if (other) { this.turn(+other.dataset.goto!, true); return; }
       const t = (e.target as Element).closest<SVGTextElement>('.sc-edit');
       if (!t || this.ix > 0) return;
       const k = t.dataset.tb!;
