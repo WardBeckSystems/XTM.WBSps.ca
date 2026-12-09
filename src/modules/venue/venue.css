@@ -8,7 +8,9 @@
   flex: 1 1 auto; width: 100%; height: 100%; box-sizing: border-box; border-radius: 3px; border: 2px solid #0b0c0e; touch-action: none;
   background: var(--stage-screen, #050608);
 }
-.vn-name { display: block; width: 100%; height: 16px; cursor: pointer; }
+/* the yellow name as wide as the red screens under it (user, 2026-12-09: "dot matrix offset?"): its height from its width */
+.vn-name { display: block; width: 100%; cursor: pointer; }
+.ir-p.ir-html .vn-name.dm-name { max-width: none; box-sizing: border-box; }
 
 /* The picked places' drop-ups (pick.ts pickList; user, 2026-12-09: "very very fast to choose from"): the fields in
    columns under their headings, one click a field; the view's own key hidden (it names the field picked). */
