@@ -453,6 +453,9 @@ quadrants' top right is not LOUDNESS. A `b=` from the address is kept on the way
 
 ## SCHEMATIC (2026-12-08)
 
+The sheets lie over the whole console, full window down to the footer, the console dimmed under them ("on top of
+everything like they are dropped on the console", "full screen"); the footer still turns away.
+
 SCIENCE → SCHEMATIC (`src/views/schematic-view.ts`, `css/components/schematic.css`): the signal flow drawn as a
 Ward-Beck schematic on 1970s copy paper in every theme: warm stock, blue-black toner that took unevenly, a pen line
 that wanders (svg filters). Left to right: SOURCES (every device heard, by IP, its streams group:port and channels) →

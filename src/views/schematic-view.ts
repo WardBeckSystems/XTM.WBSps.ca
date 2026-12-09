@@ -153,7 +153,14 @@ export class SchematicView {
     });
     this.wire();
     shownEvery(this.el, 5000, () => { void this.poll(); });
-    window.addEventListener('resize', () => { if (this.el.offsetWidth) this.fit(); });
+    // full window over the console, down to the footer (its height: --sc-foot)
+    const foot = () => {
+      const d = document.querySelector('#auxDrawer .drawer-toggle') ?? document.getElementById('auxDrawer');
+      if (d) this.el.style.setProperty('--sc-foot', `${Math.max(0, innerHeight - d.getBoundingClientRect().top).toFixed(0)}px`);
+    };
+    foot();
+    shownEvery(this.el, 1000, foot);
+    window.addEventListener('resize', () => { foot(); if (this.el.offsetWidth) this.fit(); });
     return this;
   }
 
