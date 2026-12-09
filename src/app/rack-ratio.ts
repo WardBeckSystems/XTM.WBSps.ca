@@ -318,6 +318,18 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
     const bl = [...bay.querySelectorAll<HTMLElement>(':scope .rack-blank')];
     if (east) { if (bl[0]) bl[0].before(filler()); }
     else bl.forEach((b, k) => { if (!bl[k + 1] || bl[k + 1].offsetTop !== b.offsetTop) b.after(filler()); });
+    // a filler too narrow to be a panel (a few pixels: only its two trims showed, stray lines; user, 2026-12-09 "what is
+    // up here"): none, the blank beside it takes those pixels
+    bay.querySelectorAll<HTMLElement>(':scope .rack-filler').forEach((f) => {
+      const w = f.offsetWidth;
+      if (w >= 14) return;
+      const b = (east ? f.nextElementSibling : f.previousElementSibling) as HTMLElement | null;
+      f.remove();
+      if (b?.classList.contains('rack-blank') && w > 0) {
+        const bw = b.offsetWidth + w;
+        for (const k of ['width', 'min-width', 'max-width', 'flex-basis']) b.style.setProperty(k, `${bw}px`, 'important');
+      }
+    });
   });
 }
 
