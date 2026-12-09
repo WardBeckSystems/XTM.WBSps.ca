@@ -540,3 +540,4 @@ FALL BACK WHEN SILENT: a light grey key to the right of every crosspoint picks a
 MIX is broken in two (user, 2026-12-09: "i want to break Mix into Console and then Mixers"): CONSOLE = FADERS, FADER ROUTE, SUMMING; MIXERS = AUTOFADER, PRE-MIX, A566 ("the A566 autofader and premix should end up there", "in the mixers").
 M401: the small square VU (its output, 0 VU = −20 dBFS) between ADAPT and HUM. MP8: each cable in the input's colour, the VUs cropped to their window (squareVuSvg crop) and as tall as the spacing (user, 2026-12-09).
 APK.audio: a side panel key changes its own rack only, never opening a partner in the other (user, 2026-12-09). The M470 tapes are larger.
+M401: no INS key, the module always in; HUM and the VU moved down (user, 2026-12-09). M7886 turrets: the WBS logo in the badge, not lettering ("these need logos").
