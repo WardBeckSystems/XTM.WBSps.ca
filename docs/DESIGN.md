@@ -504,3 +504,10 @@ The POD02's VU sits right under its top screw (user, 2026-12-09: "I would like t
 and a piece of masking tape is always on the case's black under the window, blank until written ("then masking tape on
 the VU"; masking-tape.ts chinHtml `always`). The foot keeps the MTR/RTR tag and what is routed. Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
 bezel under the window halved, the case flush at the top of its box; "cut the bezel in half as a variant of the meter").
+
+### Any input receives
+
+Every RX-8 input picker on the router lists, after what the row is by itself, the RX-8's lines (by alias) and every
+stream (RECEIVE) (user, 2026-12-09: "i want to be able to rx anything"). A stream picked on row r is taken by RX-8 line
+r + 1; the row then plays, meters and routes that line's AMS-81 fold (wbs-rx<n>-ams81; WebRouter kit.ts ROW_RX, kept in
+wr.rowRx). Picking the row's own source again lets the line go back to being the row's.
