@@ -173,6 +173,7 @@
       <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <!-- A566 (A566.WBSps.ca): the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 -->
+      <div class="meter-unit routing-unit" id="summingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
@@ -333,6 +334,10 @@
           <button type="button" class="footer-view-btn" id="btnViewFadersRoute" data-view="fadersroute" role="menuitemradio" aria-checked="false" title="FADERS ROUTE: the ten M470R route modules (MASTER 1 · 2, SUB 1-6, AUX 1-4); in two racks it opens over or under the faders">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">FADER ROUTE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSumming" data-view="summing" role="menuitemradio" aria-checked="false" title="SUMMING: eight M473 sub-groups, each a bus of any width (the placement's mix, a SUB, a PRE-MIX bus), its level and ON onto MASTER 1 / 2 and the four AUX sends">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SUMMING</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewA566" data-view="a566" role="menuitemradio" aria-checked="false" title="A566: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto A566 MIX">
             <span class="footer-view-led"></span>
