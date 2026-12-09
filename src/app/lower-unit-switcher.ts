@@ -142,7 +142,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'statebase' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -175,6 +175,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   a566: { ids: ['a566Stage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
+  statebase: { ids: ['statebaseStage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
   distribution: { ids: ['distributionStage'], display: 'block' },
   sprockets: { ids: ['sprocketsStage'], display: 'block' },
@@ -198,7 +199,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -267,7 +268,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // should be a drop up called Capture")
   ['CAPTURE', ['sprockets']],
   // the LTC generators with the clocks (user, 2026-12-06: "new modules under Science … LTC generators")
-  ['SCIENCE', ['timing', 'logging', 'ltc', 'schematic']], // SCHEMATIC with them (user, 2026-12-08: "this should be in the science group")
+  // STATE-A-BASE with them (user, 2026-12-09: "a modules that just handles the state the pipe growing thing")
+  ['SCIENCE', ['timing', 'logging', 'ltc', 'schematic', 'statebase']], // SCHEMATIC with them (user, 2026-12-08: "this should be in the science group")
   // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing"); the router since moved to
   // the top of INPUTS
   ['OUTPUTS', ['monitoring', 'distribution', 'mxl']],

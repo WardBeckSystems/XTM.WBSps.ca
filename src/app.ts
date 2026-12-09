@@ -8,6 +8,7 @@
 
 import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
+import { StatebaseView } from '../Statebase.WBSps.ca/web';
 import { audio } from './audio/audio-engine';
 import { XtmView } from './views/xtm-view';
 import { Pod22View } from '../POD22.WBSps.ca/web/pod22-view';
@@ -253,6 +254,8 @@ export async function initApp(): Promise<void> {
   if (fadersStageEl) new FadersView(fadersStageEl).build();
   const fadersRouteStageEl = document.getElementById('fadersRouteStage');
   if (fadersRouteStageEl) new FadersView(fadersRouteStageEl, true).build();
+  const statebaseStageEl = document.getElementById('statebaseStage');
+  if (statebaseStageEl) new StatebaseView(statebaseStageEl).build();
   const summingStageEl = document.getElementById('summingStage');
   if (summingStageEl) new SummingView(summingStageEl).build();
   const a566StageEl = document.getElementById('a566Stage');

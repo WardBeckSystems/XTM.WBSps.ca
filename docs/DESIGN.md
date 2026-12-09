@@ -554,3 +554,4 @@ that just handles the state the pipe growing thing... this is the statebase"): t
 every tape and position name, the router's fall-backs and receiver picks. A write is a WANT (POST); every window reads
 the pipe of changes (GET ?since=rev, twice a second) and draws again (src/state/statebase.ts). Without the TAP: this
 browser's own; when it comes, the TAP's copy wins. M470F knobs: PAN, PUSH (closer … away), PULL (pull down … pull up).
+STATE-A-BASE (SCIENCE): the statebase as its own module repo, Statebase.WBSps.ca (rust/ the TAP plugin, web/ the client and this face): REV, KEYS, and the pipe of changes growing, newest on top (user, 2026-12-09: "i would like a modules that just handles the state the pipe growing thing... this is the statebase").

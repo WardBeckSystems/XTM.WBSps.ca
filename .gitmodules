@@ -118,3 +118,6 @@
 [submodule "PLACE.PLACES.WBSps.ca"]
 	path = PLACE.PLACES.WBSps.ca
 	url = https://github.com/WardBeckSystems/PLACE.PLACES.WBSps.ca.git
+[submodule "Statebase.WBSps.ca"]
+	path = Statebase.WBSps.ca
+	url = https://github.com/WardBeckSystems/Statebase.WBSps.ca.git

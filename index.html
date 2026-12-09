@@ -178,6 +178,7 @@
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
       <div class="meter-unit" id="schematicStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="statebaseStage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
       <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|MATRIX" style="display: none;"></div>
       <!-- DISTRIBUTION (Distribution.WBSps.ca): DAs, one stream in, eight outputs announced under new SDPs -->
@@ -346,6 +347,10 @@
           <button type="button" class="footer-view-btn" id="btnViewLtc" data-view="ltc" role="menuitemradio" aria-checked="false" title="LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LTC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStatebase" data-view="statebase" role="menuitemradio" aria-checked="false" title="STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STATE-A-BASE</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewSchematic" data-view="schematic" role="menuitemradio" aria-checked="false" title="SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and its IP, the network, the TAP, the router's selectors, levels and VU meters. Drag a block to move it, the wheel zooms, drag the paper to pan, double-click to fit, click the title block to write it">
             <span class="footer-view-led"></span>
