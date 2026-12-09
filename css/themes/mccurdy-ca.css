@@ -848,3 +848,7 @@ body.theme-mccurdy-dark .ir-knob .ir-ptr-black line { stroke: #111317; }
 /* the edgewise VU's dial: McCurdy's badge (insert-rack.ts) */
 body.theme-mccurdy-dark .ir-vu-logo-wbs { display: none; }
 body.theme-mccurdy-dark .ir-vu-logo-mc { display: inline; }
+
+/* the POD-33's small VU in a black bezel (user, 2026-12-09: "in the POD 33 in the Mccurdy it should be a black bezel on
+   the small meter"), as the console's own meters (moved here from Generators.WBSps.ca: the themes are separate) */
+body.theme-mccurdy-dark .rc-pod33-panel .rc-pod-vu .wr-sq-meter path[fill="url(#sqvu-case)"] { fill: #141414; stroke: #000; stroke-opacity: 1; }
