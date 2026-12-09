@@ -151,7 +151,17 @@ export class SchematicView {
         <marker id="sc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1.5 L9.5 5 L0 8.5" class="sc-arrowhead"/></marker>
       </defs>
       <g class="sc-view"><g class="sc-others"></g><g class="sc-sheet"></g></g></svg></div>
-      <button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>`;
+      <button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>
+      <button type="button" class="sc-close" title="Close (Esc)" aria-label="Close the schematic">✕</button>`;
+    // CLOSE, and Esc (user, 2026-12-09: "the schematic view needs a close and should close on esc key"): the rack
+    // shows what it had before
+    const close = () => (window as unknown as { xtmCloseView?: (v: string) => void }).xtmCloseView?.('schematic');
+    this.el.querySelector('.sc-close')!.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || this.el.offsetParent === null || e.defaultPrevented) return;
+      if ((e.target as HTMLElement).closest?.('input, textarea, select')) return;
+      close();
+    });
     this.svg = this.el.querySelector('svg')!;
     this.sheet = this.el.querySelector('.sc-sheet')!;
     this.others = this.el.querySelector('.sc-others')!;

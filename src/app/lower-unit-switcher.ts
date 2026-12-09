@@ -503,6 +503,8 @@ export function initLowerUnitSwitcher(): void {
   let currentPage = 0;
   // quadrants: the left rack (the last view that was not loudness) and the right one (kept per browser)
   let rackA: LowerUnitMode = 'routing', pageA = 0;
+  /** what each rack showed before (a view closed: CLOSE / Esc on the schematic) */
+  let wasA: [LowerUnitMode, number] = ['routing', 0], wasB: [LowerUnitMode, number] = ['monitoring', 0];
   let rackB: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_B_KEY) as LowerUnitMode | null; return v && MODES.includes(v) ? v : 'monitoring'; } catch { return 'monitoring'; } })();
   let pageB = 0;
   // quadrants: the top right, the loudness's place, with its own side panel (user, 2026-12-07: "this quad view... needs
@@ -711,7 +713,7 @@ export function initLowerUnitSwitcher(): void {
     // Settings is over every rack (user, 2026-12-06: "settings should always be over all racks"): it never becomes rack
     // A or B, so leaving it gives back the racks as they were
     const allOver = mode === 'settings';
-    if ((mode !== 'loudness' || apk) && !allOver) { rackA = mode; pageA = page; }
+    if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== rackA) wasA = [rackA, pageA]; rackA = mode; pageA = page; }
     // quadrants: LOUDNESS asked for goes back to the top right; a view on a rack is not shown there as well
     if (quad && mode === 'loudness' && asked) setL('loudness', 0);
     // APK.audio's two racks: a view picked up top that has a partner opens it underneath, once, and then lets it go,
@@ -839,6 +841,7 @@ export function initLowerUnitSwitcher(): void {
     // loaded the other is also loaded", "then let go", "free to choose"): the transmitters' source, the faders' routing
     const src = !apkTheme() || (v === rackB && p === pageB) ? null : v === 'mxl' ? txSource(p) : PARTNER[v] ?? null;
     if (src && src !== v) { rackB = v; pageB = p; try { localStorage.setItem(QUAD_B_KEY, v); } catch {} setMode(src, 0); return; }
+    if (v !== rackB) wasB = [rackB, pageB];
     rackB = v; pageB = p;
     if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }
     try { localStorage.setItem(QUAD_B_KEY, v); } catch {}
@@ -1186,6 +1189,12 @@ export function initLowerUnitSwitcher(): void {
     const [w, p] = before.get(v) ?? ['routing', 0];
     if (rackA === v) setMode(w === rackB ? 'routing' : w, p);
     else if (rackB === v) putB(w === rackA ? 'monitoring' : w, p);
+  };
+  // a view closed (user, 2026-12-09: "the schematic view needs a close and should close on esc key"): its rack shows
+  // what it had before
+  (window as any).xtmCloseView = (v: LowerUnitMode): void => {
+    if (rackA === v) setMode(wasA[0] === v ? 'routing' : wasA[0], wasA[1]);
+    else if (rackB === v) putB(wasB[0] === v || wasB[0] === rackA ? 'monitoring' : wasB[0], wasB[1]);
   };
   (window as any).cycleLowerUnitMode = () => setMode(MODES[(MODES.indexOf(currentMode) + 1) % MODES.length]);
 }

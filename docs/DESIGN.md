@@ -534,3 +534,4 @@ wrote on keeps their writing. MIX → SUMMING: eight M473 sub-groups ("this is a
 "busses can be however big into a sub group", "it can route to the masters and auxes"): any flow of any width in, a bar
 per channel, folded to stereo onto M1 / M2 (4.0 and 5.1 by the ITU fold), the four AUX as the M470R's, the P&G fader,
 ON. Sub-group 1 starts on the placement's mix. TAP: Faders.WBSps.ca/rust, /api/faders {group}.
+The schematic has a CLOSE (✕, top left) and closes on Esc: its rack shows what it had before (user, 2026-12-09).
