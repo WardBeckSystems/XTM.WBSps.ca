@@ -73,7 +73,9 @@ export interface Strip {
 }
 /** a summing bus across the foot and its master */
 export interface Bus { name: string; flow?: string; also?: string; body?: string; ctls: Ctl[]; dbfs?: number }
-export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string }
+/** a place's plan: its positions where they stand (x −1 left … 1 right, y its range front … back) */
+export interface PlanMap { name: string; yr: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number }[] }
+export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap }
 export interface Drawn { W: number; H: number; body: string; notes: string[] }
 
 // ───────────────────────── the symbols ─────────────────────────
@@ -298,13 +300,38 @@ export function mixer(m: Mixer, W = 2560): Drawn {
     if (b.dbfs !== undefined && b.dbfs > -100) s += T(vx + 24, y - 12, `${b.dbfs.toFixed(0)}`, 'sc-tiny', 'middle');
   });
   if (m.buses.length) s += T(mx, bus0 - 40, 'MASTERS · BUS OUTPUTS', 'sc-head');
-  const H = Math.max(footY + 420, 1300);
+  let H = Math.max(footY + 420, 1300);
+  if (m.map) { const top = footY + 90; s += planSvg(m.map, x0, top); H = Math.max(H, top + 560); }
   return { W, H, body: s, notes: [
     'DOTTED LINES = EXTERNAL CONTROL (HTTP API). THE TOP BUS IS THE URL; EACH STRIP\'S DROP CARRIES ITS POST BODY.',
     'EACH CONTROL\'S JSON KEY AND PRESENT VALUE WRITTEN BESIDE IT; WIPERS AND BLADES WHERE THE TAP SAYS THEY ARE.',
     'POTS: SET BY ITS KEY IN dB (−60 = OFF). KEYS: TRUE = CLOSED. SELECTORS: THE VALUE IN THE BOX.',
     ...(m.foot ? [m.foot] : []),
   ] };
+}
+
+/** A place's plan (user, 2026-12-08: "the places and the sports should have the map of the positions on the
+ *  schematics"): the floor as a box (front at the foot, where the listener is), each position a numbered circle where
+ *  it stands, filled when it is on and patched, its name beside it, its lead to the listener's mark. */
+function planSvg(m: PlanMap, x: number, y: number): string {
+  const w = 900, h = 440, cx = x + w / 2;
+  const [y0, y1] = m.yr[0] === m.yr[1] ? [0, 1] : m.yr;
+  const px = (v: number) => cx + Math.max(-1, Math.min(1, v)) * (w / 2 - 40);
+  const py = (v: number) => y + h - 30 - ((v - y0) / (y1 - y0)) * (h - 60);
+  let s = T(x, y - 14, `PLAN · ${esc(m.name)} · POSITIONS WHERE THEY STAND`, 'sc-head');
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sc-box sc-anc"/>`;
+  s += L(cx, y, cx, y + h, 'sc-api') + T(x + 6, y + 14, 'BACK', 'sc-micro') + T(x + 6, y + h - 6, 'FRONT', 'sc-micro')
+    + T(x + 6, y + h / 2, 'L', 'sc-tiny sc-bold') + T(x + w - 6, y + h / 2, 'R', 'sc-tiny sc-bold', 'end');
+  const lx = cx, ly = y + h + 18;
+  s += `<polygon points="${lx - 9},${ly + 8} ${lx + 9},${ly + 8} ${lx},${ly - 8}" class="sc-box"/>` + T(lx, ly + 22, 'LISTENER · MASTER', 'sc-micro', 'middle');
+  m.pos.forEach((p) => {
+    const a = px(p.x), b = py(p.y);
+    s += L(a, b, lx, ly - 8, 'sc-api');
+    s += `<circle cx="${a}" cy="${b}" r="11" class="sc-contact${p.on && p.patched ? ' sc-on' : ''}"/>` + T(a, b + 4, String(p.n), 'sc-tiny sc-bold', 'middle');
+    if (p.name && p.name !== `POS ${p.n}`) s += T(a + 15, b - 6, esc(cut(p.name, 16)), 'sc-micro');
+    if (p.dbfs !== undefined && p.dbfs > -100) s += T(a + 15, b + 8, `${p.dbfs.toFixed(0)} dBFS`, 'sc-micro');
+  });
+  return s;
 }
 
 // ───────────────────────── each rack, from its status ─────────────────────────
@@ -384,7 +411,13 @@ export function a566Mixer(d: J): Mixer {
 }
 
 /** the STAGE and every place and sport: sixteen positions, where each stands (x, y) its pan, its level, its masters */
-export function placeMixer(name: string, api: string, d: J): Mixer {
+export function placeMixer(name: string, api: string, d: J | null): Mixer {
+  // no answer from the TAP (a TAP built before this place): drawn from its defaults, never a blank sheet (user,
+  // 2026-12-08: "empty pages mean nothing to me") — sixteen positions on a ring, one stereo master
+  const none = !d?.positions?.length;
+  if (none) d = { positions: Array.from({ length: 16 }, (_, i) => ({ n: i + 1, flow: '', x: +Math.sin((i / 16) * 2 * Math.PI).toFixed(2), y: +Math.cos((i / 16) * 2 * Math.PI).toFixed(2), level_db: 0, on: true })),
+    master: { n: 1, out_flow: `wbs-${api.replace('/api/', '')}-mix`, channels: 2, format: '2.0', master_db: 0 } };
+  d = d!;
   const pos: J[] = d.positions ?? [];
   const masters: J[] = d.masters ?? (d.master ? [d.master] : []);
   const late = pos.some((p) => (p.delay_ms ?? 0) > 0);
@@ -397,7 +430,8 @@ export function placeMixer(name: string, api: string, d: J): Mixer {
       assign: masters.map(() => ({ on: !!p.on && p.level_db > -60 })),
     })),
     buses: masters.map((m, k) => ({ name: `MASTER ${m.n ?? k + 1}`, flow: m.out_flow, also: `${m.channels} CH`, body: `{master: ${m.n ?? 1}}`, ctls: [sel('format', m.format), pot('master_db', m.master_db)], dbfs: peak(m.out_dbfs) })),
-    foot: 'EVERY POSITION IS SUMMED TO MONO, PANNED BY WHERE IT STANDS INTO THE MASTER\'S FORMAT (2.0 / 4.0 / 5.1).',
+    map: { name, yr: [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs) })) },
+    foot: `EVERY POSITION IS SUMMED TO MONO, PANNED BY WHERE IT STANDS INTO THE MASTER'S FORMAT (2.0 / 4.0 / 5.1).${none ? ' NO REPLY FROM THE TAP AT ' + api + ': DRAWN FROM ITS DEFAULTS (REBUILD THE TAP).' : ''}`,
   };
 }
 

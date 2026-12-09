@@ -52,7 +52,7 @@ const slot = (i: number): [number, number] => [(i % COLS) * PX, Math.floor(i / C
 
 /** the sheets: the signal flow, the mixer routing, then one a rack (its URL on the TAP, how it is drawn) */
 type Json = Record<string, any>;
-interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn }
+interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; /** drawn from its defaults when the TAP has no answer */ always?: boolean }
 const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
   ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
   ['pingpong', 'PING PONG'], ['hockey', 'HOCKEY'], ['boxing', 'BOXING'], ['swimming', 'SWIMMING']];
@@ -62,7 +62,7 @@ const RACKS: SheetDef[] = [
   { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => mixer(podsMixer(d)) },
   { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => mixer(a566Mixer(d)) },
   { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
-  ...PLACES.map(([k, n]): SheetDef => ({ key: k, name: n, api: `/api/${k}`, draw: (d) => mixer(placeMixer(n, `/api/${k}`, d)) })),
+  ...PLACES.map(([k, n]): SheetDef => ({ key: k, name: n, api: `/api/${k}`, always: true, draw: (d) => mixer(placeMixer(n, `/api/${k}`, d)) })),
 ];
 const SHEETS: SheetDef[] = [{ key: 'flow', name: 'SIGNAL FLOW' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS];
 
@@ -182,7 +182,7 @@ export class SchematicView {
     }
     const d = await this.get(sh.api!);
     if (i === this.ix) this.online = !!d;
-    return d ? sh.draw!(d) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
+    return d || sh.always ? sh.draw!(d as Json) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
   }
 
   /** a sheet after the first: only its own URL */
