@@ -568,3 +568,4 @@ the time between two presses), 2 RMA-404 defective modules (a key + lamp each: N
 COMPRESSOR rack 3 (user, 2026-12-09: "explode the M466 into some sub modules", "the DSP is the same as the M466 just
 split UI"): 4 M466C (compressor + MAKEUP), 3 M466L (limiter, VU, MAKEUP), 3 M466D (de-esser: DS-NG, THLD, RANGE, RLS).
 REMT: a vertical VU shows the damping, the damper travelling ~3 s between LONG and SHORT, the decay following it.
+M466C: a vertical VU with the GR / VU key (out: −GR, in: the output); M466D knobs red; RBX30 DECAY knobs the McCurdy DR knob's size (user, 2026-12-09).
