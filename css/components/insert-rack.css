@@ -211,3 +211,37 @@
 .ir-vu .ir-vu-card, .ir-vusq .ir-vu-card { fill: var(--ir-vu-face, url(#ir-vu-card)); }
 .ir-vu .ir-vu-lamp, .ir-vusq .ir-vu-lamp { opacity: var(--ir-vu-lamp, 1); }
 html.xtm-apk-layout body { --ir-vu-face: url(#ir-vu-card); --ir-vu-lamp: 1; }
+
+/* M401 STEREO NOISE SUPPRESSOR (the M466S's DSP on the M401 face; user, 2026-12-09: "the module should be this colour
+   with these style of knobs and switches", the WBS 401-3 for CFRA-FM): an olive-green panel in every theme, black
+   engraving, big black fluted knobs with black caps, the red push in a chrome bezel, the other keys smoked black
+   lenses as its ON / OFF. A physical thing: the same in every theme. */
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] {
+  --wbs-plate: linear-gradient(90deg, #b2bb8c 0%, #a3ad7d 8%, #98a271 92%, #87915f 100%);
+  --wbs-ink: #1e2414;
+  --wbs-legend: #1e2414;
+  background:
+    var(--wbs-screw) center bottom 8px / 12px 12px no-repeat,
+    var(--wbs-trim) left top / 4px 100% no-repeat,
+    var(--wbs-trim) right top / 4px 100% no-repeat,
+    var(--wbs-plate) !important;
+  color: #1e2414 !important;
+}
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] :is(.wbs-mod-top, .wbs-mod-does, .ir-t, .ir-scale text) { color: #1e2414 !important; fill: #1e2414 !important; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-ticks line { stroke: #1e2414 !important; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-wire { background: #3a4228 !important; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-pknob .ir-skirt { fill: url(#ir-skirt) !important; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-pknob .ir-cap { fill: url(#ir-cap-black) !important; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-pknob .ir-shadow { opacity: 0.7; }
+/* the red key in its chrome bezel */
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-push-red {
+  background: radial-gradient(circle at 38% 32%, #ff8f7f 0%, #e0322a 45%, #9c1410 100%) !important;
+  box-shadow: 0 0 0 calc(var(--u, 1px) * 1.1) #e9ecee, 0 0 0 calc(var(--u, 1px) * 1.5) #6b7076, 0 2px 4px calc(var(--u, 1px) * 1.5) rgba(0, 0, 0, 0.45) !important;
+}
+/* the other keys: smoked black lenses (its ON / OFF) */
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] :is(.ir-push-white, .ir-push-black) {
+  background: radial-gradient(circle at 40% 35%, #6b5f5c 0%, #2a2322 50%, #0d0a0a 100%) !important;
+  box-shadow: 0 0 0 calc(var(--u, 1px) * 0.8) #3c4230, inset 0 1px 3px rgba(255, 255, 255, 0.12), 0 2px 3px rgba(0, 0, 0, 0.5) !important;
+}
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-push.active { filter: brightness(0.8); }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-push-red.active { box-shadow: 0 0 0 calc(var(--u, 1px) * 1.1) #e9ecee, 0 0 0 calc(var(--u, 1px) * 1.5) #6b7076, 0 0 10px #ff3b2b !important; filter: none; }

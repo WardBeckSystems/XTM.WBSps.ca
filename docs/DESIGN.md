@@ -511,3 +511,9 @@ Every RX-8 input picker on the router lists, after what the row is by itself, th
 stream (RECEIVE) (user, 2026-12-09: "i want to be able to rx anything"). A stream picked on row r is taken by RX-8 line
 r + 1; the row then plays, meters and routes that line's AMS-81 fold (wbs-rx<n>-ams81; WebRouter kit.ts ROW_RX, kept in
 wr.rowRx). Picking the row's own source again lets the line go back to being the row's.
+
+### M401 Noise Suppressor
+
+The M401 (the M466S's DSP) is olive green in every theme, as the WBS 401-3 STEREO NOISE SUPPRESSOR (user, 2026-12-09:
+"the module should be this colour with these style of knobs and switches"): black engraving, big black fluted knobs with
+black caps, the red keys in a chrome bezel, the other keys smoked black lenses (css/components/insert-rack.css).
