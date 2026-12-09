@@ -32,7 +32,7 @@ import { shownEvery } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { vectorPdfOf } from './pdf-pages';
-import { vuFace, mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
+import { vuFace, mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
 
 const DAEMON = 'http://localhost:8467';
@@ -67,6 +67,7 @@ const placeNow = (): [string, string] => {
 const wide = (m: Parameters<typeof mixer>[0]) => mixer(m, Math.max(2560, 420 + m.strips.length * 135));
 const RACKS: SheetDef[] = [
   { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => mixer(fadersMixer(d)) },
+  { key: 'summing', name: 'SUMMING', api: '/api/faders', draw: (d) => mixer(summingMixer(d)) },
   { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => mixer(premixMixer(d)) },
   { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => mixer(podsMixer(d)) },
   { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => mixer(a566Mixer(d)) },

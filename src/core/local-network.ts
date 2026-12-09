@@ -107,11 +107,26 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
     clearInterval(g.timer);
     flows.delete(origin);
     if (!g.open) noFlow.add(origin);
-    for (const [t, ws] of g.waiting) ws.forEach((w) => native(origin + t, { cache: 'no-store' }).then(w.resolve, w.reject));
+    for (const [t, ws] of g.waiting) ws.forEach((w) => plainOnce(native, origin + t).then(w.resolve, w.reject));
     g.waiting.clear();
   };
   g.timer = window.setInterval(() => sendWants(native, origin, g), 1000);
   return g;
+}
+
+/** The plain way, once (user, 2026-12-09: "no tap for a few seconds then it sometimes connects"): every waiter on the
+ *  same path shares one request, so a slow flow does not turn seventeen waiters into seventeen requests that hold the
+ *  browser's six connections to the TAP for seconds. */
+const plainAsks = new Map<string, Promise<Answer>>();
+function plainOnce(native: typeof fetch, href: string): Promise<Response> {
+  let p = plainAsks.get(href);
+  if (!p) {
+    p = native(href, { cache: 'no-store' }).then(async (r) => ({ s: r.status, b: await r.text(), t: r.headers.get('Content-Type') ?? '' } as Answer));
+    plainAsks.set(href, p);
+    const done = () => { plainAsks.delete(href); };
+    p.then(done, done);
+  }
+  return p.then(answer);
 }
 
 /** A GET to the TAP: answered from the flow (the latest answer the TAP sent), the first time once it arrives. */
@@ -139,7 +154,7 @@ function fromFlow(native: typeof fetch, Native: typeof EventSource, url: URL, si
       const ws = f.waiting.get(t);
       if (!ws?.includes(w)) return;
       f.waiting.set(t, ws.filter((x) => x !== w));
-      native(url.href, { cache: 'no-store' }).then(resolve, reject);
+      plainOnce(native, url.href).then(resolve, reject);
     }, FLOW_WAIT_MS);
   });
 }

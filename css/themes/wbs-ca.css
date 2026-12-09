@@ -1258,3 +1258,12 @@ body.theme-wbs-ca .viz-mod {
 
 /* the main meters' skirt keeps its masking tape (css/components/masking-tape.css .xt-chin) */
 body.theme-wbs-ca .xt-chin { display: inline; }
+
+/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): Ward-Beck.ca: a perforated aluminium plate, round holes staggered. Worn by the M7886
+   turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
+body.theme-wbs-ca.theme-wbs-ca.theme-wbs-ca.theme-wbs-ca {
+  --spk-grille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10.4'%3E%3Cg fill='%2324272b'%3E%3Ccircle cx='3' cy='2.6' r='2.2'/%3E%3Ccircle cx='9' cy='7.8' r='2.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='.6'%3E%3Cpath d='M1.2 3.9a2.2 2.2 0 0 0 3.6 0'/%3E%3Cpath d='M7.2 9.1a2.2 2.2 0 0 0 3.6 0'/%3E%3C/g%3E%3C/svg%3E");
+  --spk-grille-size: 8px 6.93px;
+  --spk-grille-plate: #b8bdc3;
+  --spk-grille-rim: #8e949a;
+}

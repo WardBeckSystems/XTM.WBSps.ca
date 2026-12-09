@@ -110,7 +110,7 @@ body.theme-wbs-dark .wr-speaker-deco {
   min-width: 60px;
   min-height: 120px;
   opacity: 0.9;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='34' viewBox='0 0 23 34'%3E%3Cg fill='none' stroke='%23444b52' stroke-width='1'%3E%3Cpath id='h' d='M0-9.5 8.2-4.75V4.75L0 9.5-8.2 4.75V-4.75Z'/%3E%3Cuse href='%23h' x='23'/%3E%3Cuse href='%23h' y='34'/%3E%3Cuse href='%23h' x='23' y='34'/%3E%3Cuse href='%23h' x='11.5' y='17'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 23px 34px repeat;
+  background: var(--spk-grille-plate); background-image: var(--spk-grille); background-size: var(--spk-grille-size); border-radius: 6px; box-shadow: inset 0 0 0 2px var(--spk-grille-rim);
 }
 
 /* ═════ from css/components/wbs-modules.css ═════ */
@@ -495,3 +495,12 @@ body.theme-wbs-dark .ir-pcb.wbs-mod {
 }
 body.theme-wbs-dark .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #f4f6f5; }
 body.theme-wbs-dark .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 1px #2a6d43, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+
+/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): Ward-Beck.com: the AMS8-1A hex mesh, black. Worn by the M7886
+   turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
+body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark {
+  --spk-grille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='34' viewBox='0 0 23 34'%3E%3Cg fill='none' stroke='%23565d64' stroke-width='1.2'%3E%3Cpath id='h' d='M0-9.5 8.2-4.75V4.75L0 9.5-8.2 4.75V-4.75Z'/%3E%3Cuse href='%23h' x='23'/%3E%3Cuse href='%23h' y='34'/%3E%3Cuse href='%23h' x='23' y='34'/%3E%3Cuse href='%23h' x='11.5' y='17'/%3E%3C/g%3E%3C/svg%3E");
+  --spk-grille-size: 14px 21px;
+  --spk-grille-plate: #15171a;
+  --spk-grille-rim: #2a2d31;
+}

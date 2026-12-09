@@ -443,16 +443,9 @@ const val = (key: string, v: string): Ctl => ({ kind: 'val', key, value: v });
 
 export function fadersMixer(d: J): Mixer {
   const ch: J[] = d.channels ?? [];
-  const outs: J[] = d.outs ?? [];
-  const outOf = (bus: string, n: number) => outs.find((o) => o.bus === bus && o.n === n)?.flow;
-  const buses: Bus[] = [
-    { name: 'MASTER 1', flow: d.buses?.master?.flow, ctls: [], dbfs: peak(d.buses?.master?.dbfs) },
-    { name: 'MASTER 2', flow: d.buses?.master?.flow, also: '(THE SAME MASTER, ITS 2ND PAIR)', ctls: [] },
-    ...Array.from({ length: 8 }, (_, k) => ({ name: `SUB ${k + 1}`, flow: outOf('sub', k + 1) ?? `${d.buses?.sub?.flow ?? 'wbs-faders-sub'} CH ${k + 1}`, ctls: [] })),
-    ...Array.from({ length: 4 }, (_, k) => ({ name: `AUX ${k + 1}`, flow: outOf('aux', k + 1) ?? `${d.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${k + 1}`, ctls: [] })),
-  ];
+  const buses = rackBuses(d, true);
   return {
-    api: '/api/faders', head: 'FADERS · TEN M470F (1-8 MONO, 9-10 STEREO) · MASTER · SUB 1-8 · AUX 1-4', buses,
+    api: '/api/faders', head: 'FADERS · TEN M470F (1-8 MONO, 9-10 STEREO) · M477 MASTER · SUB 1-8 (TO THE SUMMING M473s) · M479 AUX 1-4', buses,
     strips: ch.map((c) => ({
       title: `CH ${c.ch}${c.stereo ? ' ST' : ''}`, label: c.label, flow: c.flow ?? '', body: `{ch: ${c.ch}}`, pan: 10,
       ctls: [pot('sens_db', c.sens_db, -15, 15), sw(`filt ${c.filt_module ?? ''}`.trim(), c.filt), sw(`comp ${c.comp_module ?? ''}`.trim(), c.comp), pot('level_db', c.level_db), pot('pan', c.pan, -1, 1, ''), sw('on', c.on), sw('solo', c.solo)],
@@ -461,6 +454,37 @@ export function fadersMixer(d: J): Mixer {
       dbfs: peak(c.dbfs),
     })),
     foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; EACH A PRE / POST SELECTOR (PRE TAPPED ABOVE THE LEVEL POT), THE LEVEL WRITTEN AT THE CROSSING.',
+  };
+}
+
+/** the faders' outputs (user, 2026-12-09: "master bus outputs are M477 and M479 now"): the M477 master (its two
+ *  pairs), the SUB buses (`subs`: the M470Fs' only) to the SUMMING tab's M473s, the four AUX buses through the M479 (each
+ *  its LEVEL and ON, after the sum) */
+function rackBuses(d: J, subs: boolean): Bus[] {
+  const outs: J[] = d.outs ?? [];
+  const outOf = (bus: string, n: number) => outs.find((o) => o.bus === bus && o.n === n)?.flow;
+  const am: J[] = d.aux_masters ?? [];
+  return [
+    { name: 'M477 MASTER 1', flow: d.buses?.master?.flow, ctls: [], dbfs: peak(d.buses?.master?.dbfs) },
+    { name: 'M477 MASTER 2', flow: d.buses?.master?.flow, also: '(THE SAME MASTER, ITS 2ND PAIR)', ctls: [] },
+    ...(subs ? Array.from({ length: 8 }, (_, k) => ({ name: `SUB ${k + 1}`, flow: outOf('sub', k + 1) ?? `${d.buses?.sub?.flow ?? 'wbs-faders-sub'} CH ${k + 1}`, also: '→ SUMMING M473', ctls: [] as Ctl[], dbfs: peak(d.buses?.sub?.dbfs?.[k]) })) : []),
+    ...Array.from({ length: 4 }, (_, k) => ({ name: `M479 AUX ${k + 1}`, flow: outOf('aux', k + 1) ?? `${d.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${k + 1}`, body: `{aux_master: ${k + 1}}`,
+      ctls: [pot('level_db', am[k]?.level_db ?? 0), sw('on', am[k]?.on ?? true)], dbfs: peak(d.buses?.aux?.dbfs?.[k]) })),
+  ];
+}
+
+/** the SUMMING tab: eight M473 sub groups, each any flow in, onto the M477 masters and the M479 auxes */
+export function summingMixer(d: J): Mixer {
+  const g: J[] = d.groups ?? [];
+  return {
+    api: '/api/faders', head: 'SUMMING · EIGHT M473 SUB GROUPS · ONTO THE M477 MASTER AND THE M479 AUX 1-4', buses: rackBuses(d, false),
+    strips: g.map((x) => ({
+      title: `M473 ${x.group}`, label: x.label, flow: x.flow ?? '', body: `{group: ${x.group}}`,
+      ctls: [val('channels', String(x.channels ?? '—')), pot('level_db', x.level_db), sw('on', x.on)],
+      assign: [{ on: !!x.m1 }, { on: !!x.m2 }, ...(x.aux ?? []).map((a: J) => ({ on: !!a.on && a.level_db > -60, text: db(a.level_db), pre: !!a.pre }))],
+      dbfs: peak(x.dbfs),
+    })),
+    foot: 'EACH SUB GROUP SUMS ANY FLOW OF ANY WIDTH (THE PLACEMENT\'S MIX, A SUB, A PRE-MIX BUS); M1 · M2 FOLD IT TO STEREO (ITU) ONTO THE MASTERS; ITS AUX SENDS OFF ITS MONO SUM.',
   };
 }
 

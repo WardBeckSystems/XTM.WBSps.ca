@@ -855,3 +855,12 @@ body.theme-mccurdy .ir-vu-logo-mc { display: inline; }
 /* the POD-33's small VU in a black bezel (user, 2026-12-09: "in the POD 33 in the Mccurdy it should be a black bezel on
    the small meter"), as the console's own meters (moved here from Generators.WBSps.ca: the themes are separate) */
 body.theme-mccurdy .rc-pod33-panel .rc-pod-vu .wr-sq-meter path[fill="url(#sqvu-case)"] { fill: #141414; stroke: #000; stroke-opacity: 1; }
+
+/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): McCurdyRadio.com: woven grille cloth on the cream console. Worn by the M7886
+   turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
+body.theme-mccurdy.theme-mccurdy.theme-mccurdy.theme-mccurdy {
+  --spk-grille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%236e5a43'/%3E%3Cpath d='M0 1h4M0 3h4' stroke='%238d7656' stroke-width='1'/%3E%3Cpath d='M1 0v4M3 0v4' stroke='%23544332' stroke-width='.8' stroke-opacity='.8'/%3E%3C/svg%3E");
+  --spk-grille-size: 4px 4px;
+  --spk-grille-plate: #6e5a43;
+  --spk-grille-rim: #4a3b2b;
+}

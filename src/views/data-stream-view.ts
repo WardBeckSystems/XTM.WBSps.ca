@@ -91,6 +91,8 @@ export class DataStreamView {
   // Real MXL ring state polled from /api/mxl/rings (no synthesized data)
   mxlRings: { flows: any[]; ntp_sec?: number } | null = null;
   mxlRingsAt: number = 0;
+  /** asks in a row the TAP did not answer: NO TAP only after a few (never before the first answer has had its chance) */
+  ringsDown = 0;
   genGridKey: string = '';
 
   // XMXL Dynamic Instances & Flow Discovery
@@ -502,8 +504,13 @@ export class DataStreamView {
   }
   private startRingsPoll(): void {
     if (this.ringTimers.length) return;
+    // one ask at a time (user, 2026-12-09: "when I go to transmitters I see no tap for a few seconds then it sometimes
+    // connects"): asks every 100 ms that pile up behind the browser's six connections to the TAP come back late, and
+    // late reads as no TAP
+    let asking = false;
     const poll = () => {
-      if (!this.container || !this.container.isConnected) return;
+      if (!this.container || !this.container.isConnected || asking) return;
+      asking = true;
       const port = this.selectedPort || 8467;
       // Lazy flow (user, 2026-12-07: "lazy load... = lazy flow", "the request for the flow has to be made", "flow grows
       // dynamically as load shows"): the 360 steps only for the rings an eye on screen draws (the lit input, the test
@@ -515,9 +522,11 @@ export class DataStreamView {
           if (d && Array.isArray(d.flows)) {
             this.mxlRings = d;
             this.mxlRingsAt = performance.now();
-          }
+            this.ringsDown = 0;
+          } else this.ringsDown++;
         })
-        .catch(() => {});
+        .catch(() => { this.ringsDown++; })
+        .finally(() => { asking = false; });
     };
     // Flow definitions change rarely: domain, SHM paths, quantum (used for connection info).
     const info = () => {
@@ -704,12 +713,13 @@ export class DataStreamView {
         channel_count: 2, sample_rate: 48000, write_head: 0, buffer_length: this.RING_CAPACITY, channels: [] };
     }) : [];
     this.flowCards = flows;
-    const key = flows.map((f) => `${f.flow_id}:${f.channel_count}:${f.idle ? 'idle' : ''}:${this.aes67For(f.flow_id) ? 'aes67' : ''}`).join('|');
+    const noTap = !flows.length && this.ringsDown >= 3;
+    const key = (noTap ? 'down|' : '') + flows.map((f) => `${f.flow_id}:${f.channel_count}:${f.idle ? 'idle' : ''}:${this.aes67For(f.flow_id) ? 'aes67' : ''}`).join('|');
     if (key !== this.flowRingsKey) {
       this.flowRingsKey = key;
       const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
       grid.innerHTML = flows.length === 0
-        ? '<div class="rc-gen-empty rc-no-tap"></div>' // the yellow alarm, filled below
+        ? (noTap ? '<div class="rc-gen-empty rc-no-tap"></div>' : '') // the yellow alarm (filled below) once the TAP has not answered
         : (() => {
           // Four transmitters to a module, one over the other, full height (user, 2026-12-06: "rebuild the
           // transmitters page … remove all Audio eyes from the transmitter modules … put 4 tx per module now"):
