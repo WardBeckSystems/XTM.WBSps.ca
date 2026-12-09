@@ -506,6 +506,8 @@ export function initLowerUnitSwitcher(): void {
   let currentPage = 0;
   // quadrants: the left rack (the last view that was not loudness) and the right one (kept per browser)
   let rackA: LowerUnitMode = 'routing', pageA = 0;
+  /** a side panel's pick under way: its rack only (alone, below) */
+  let sideAlone = false;
   /** what each rack showed before (a view closed: CLOSE / Esc on the schematic) */
   let wasA: [LowerUnitMode, number] = ['routing', 0], wasB: [LowerUnitMode, number] = ['monitoring', 0];
   let rackB: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_B_KEY) as LowerUnitMode | null; return v && MODES.includes(v) ? v : 'monitoring'; } catch { return 'monitoring'; } })();
@@ -723,7 +725,7 @@ export function initLowerUnitSwitcher(): void {
     // the bottom rack free to be changed (user, 2026-12-06: "just in APK dual rack mode", "if the top pick a paired
     // module the other should open then left to be freely changed"): a transmitters page over what feeds it
     // ("Transmitters ---- repeaters... tx --- tones --- tx LTC GENS"), the faders over their routing and back
-    if (apk && asked && picked && !bFromAddress) {
+    if (apk && asked && picked && !bFromAddress && !sideAlone) {
       const pv = mode === 'mxl' ? txSource(pageA) : PARTNER[mode] ?? null;
       if (pv && pv !== rackA) { rackB = pv; pageB = 0; }
       // SPROCKETS up top, MAG WRITER below (the swap under puts the first tab up top whichever was picked)
@@ -842,7 +844,7 @@ export function initLowerUnitSwitcher(): void {
   const putB = (v: LowerUnitMode, p: number) => {
     // APK.audio: a paired view picked underneath loads its partner up top too, once, then lets it go ("when one is
     // loaded the other is also loaded", "then let go", "free to choose"): the transmitters' source, the faders' routing
-    const src = !apkTheme() || (v === rackB && p === pageB) ? null : v === 'mxl' ? txSource(p) : PARTNER[v] ?? null;
+    const src = !apkTheme() || sideAlone || (v === rackB && p === pageB) ? null : v === 'mxl' ? txSource(p) : PARTNER[v] ?? null;
     if (src && src !== v) { rackB = v; pageB = p; try { localStorage.setItem(QUAD_B_KEY, v); } catch {} setMode(src, 0); return; }
     if (v !== rackB) wasB = [rackB, pageB];
     rackB = v; pageB = p;
@@ -858,6 +860,9 @@ export function initLowerUnitSwitcher(): void {
    * A view picked there goes on that row.
    */
   const sides: HTMLElement[] = [];
+  // a side panel's key changes its own rack only, never opens a partner in the other (user, 2026-12-09: "these right
+  // side selectors may only impact ONE rack in APK mode")
+  const alone = (f: () => void) => { sideAlone = true; try { f(); } finally { sideAlone = false; } };
   const makeSide = (row: Row, seg: number) => {
     const el = document.createElement('div');
     el.className = `apk-side apk-side-${row}`;
@@ -874,7 +879,7 @@ export function initLowerUnitSwitcher(): void {
       if (item) {
         el.querySelectorAll('.apk-side-group.open').forEach((g) => g.classList.remove('open'));
         const v = item.dataset.view as LowerUnitMode, p = +(item.dataset.page || 0);
-        if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p);
+        alone(() => { if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p); });
         return;
       }
       const g = t.closest<HTMLElement>('.apk-side-group');
@@ -886,7 +891,7 @@ export function initLowerUnitSwitcher(): void {
       // PLACEMENT: one map, the one last shown (its list is the M456's top screw)
       if (g.dataset.group === 'PLACEMENT') {
         const v = placeNow();
-        if (row === 'l') putL(v, 0); else if (seg) { place(seg, row, [v, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, 0); else putB(v, 0);
+        alone(() => { if (row === 'l') putL(v, 0); else if (seg) { place(seg, row, [v, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, 0); else putB(v, 0); });
         return;
       }
       const keys = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [];
@@ -895,7 +900,7 @@ export function initLowerUnitSwitcher(): void {
       const at = keys.findIndex((k) => k.dataset.view === cv && pageOf(k) === cp);
       const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
       const nv = next.dataset.view as LowerUnitMode, np = pageOf(next);
-      if (row === 'l') putL(nv, np); else if (seg) { place(seg, row, [nv, np]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nv, np); else putB(nv, np);
+      alone(() => { if (row === 'l') putL(nv, np); else if (seg) { place(seg, row, [nv, np]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nv, np); else putB(nv, np); });
       const list = g.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [mv, mp] = [nv, np];
