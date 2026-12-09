@@ -8,7 +8,7 @@
  * Left to right, as the drawings run:
  *   SOURCES (every device heard, by IP: its streams out, multicast group : port, channels)
  *   → the AoIP NETWORK rail → the TAP (the flows it wraps and re-announces) and the router's network / MoIP receivers
- *   → ROUTER INPUTS CH 1 … 9 (sound card, browser tab, POD-33 REF 1 … 4, Bit Buddy, Network, MoIP)
+ *   → ROUTER INPUTS CH 1 … 8 (sound card, browser tab, POD-33 REF 1 … 4, Bit Buddy, Network)
  *   → per router output: its SELECTOR (contacts = the inputs, the wiper on what is routed), its LEVEL pot where it has a
  *     knob, its VU meter, and where it goes (XTM-4 INPUT n, sound card, AES67 multicast).
  * Live from the TAP (/api/discovery, /api/aoip, /api/pipeline) and the router, polled only while on screen.
@@ -338,7 +338,7 @@ export class SchematicView {
     add('rin', 1040, ry, 250, 70 + INPUTS.length * 34, [...rIn, ...rInL], (b) => {
       // the inputs joined on BUS A, which runs on to every output's selector
       const bx = b.x + b.w + 14, y0 = b.y + 70, y1 = b.y + 70 + (INPUTS.length - 1) * 34, ym = Math.round((y0 + y1) / 2);
-      return this.boxSvg(b, ['ROUTER INPUTS'], 'CH 1 … 9', '')
+      return this.boxSvg(b, ['ROUTER INPUTS'], `CH 1 … ${INPUTS.length}`, '')
         + `<line x1="${bx}" y1="${y0}" x2="${bx}" y2="${y1}" class="sc-ink sc-railline"/>`
         + `<line x1="${bx}" y1="${ym}" x2="${bx + 70}" y2="${ym}" class="sc-ink" marker-end="url(#sc-arrow)"/>`
         + T(bx + 8, ym - 8, 'BUS A', 'sc-pin') + T(bx + 8, ym + 16, 'TO SW1 … SW22', 'sc-pinsub');
@@ -419,7 +419,7 @@ export class SchematicView {
   }
 
   /**
-   * One router output: the SELECTOR (a rotary switch; contacts 1 … 9 = ROUTER INPUTS CH 1 … 9, the wiper on each one
+   * One router output: the SELECTOR (an M498 8 × 1; contacts 1 … 8 = ROUTER INPUTS CH 1 … 8, the wiper on each one
    * routed), its LEVEL pot where it has a knob, its VU meter, and the arrow to where it goes.
    */
   private stripSvg(b: Block, o: { tag: string; name: string; sub?: string }, on: boolean[], level: number | null, c: number): string {
@@ -521,7 +521,7 @@ export class SchematicView {
     return T(x, y, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note')
       + T(x, y + 22, '1.  ALL STREAMS L24 / 48 kHz UNLESS OTHERWISE SPECIFIED.', 'sc-note')
       + T(x, y + 42, '2.  MULTICAST GROUP : PORT AS ANNOUNCED (SAP / RAVENNA / NMOS).', 'sc-note')
-      + T(x, y + 62, '3.  SELECTOR CONTACTS 1 … 9 = ROUTER INPUTS CH 1 … 9 (BUS A).', 'sc-note')
+      + T(x, y + 62, `3.  EACH OUTPUT AN M498 ${INPUTS.length} × 1 SELECTOR: CONTACTS 1 … ${INPUTS.length} = ROUTER INPUTS CH 1 … ${INPUTS.length} (BUS A).`, 'sc-note')
       + T(x, y + 82, '4.  DRAWN LIVE FROM THE TAP; BLOCKS MAY BE MOVED BY HAND.', 'sc-note');
   }
 
