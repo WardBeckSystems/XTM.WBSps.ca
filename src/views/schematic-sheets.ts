@@ -60,6 +60,8 @@ export interface Strip {
   assign?: (Assign | null)[];
   /** its own output (a strip that is its own mix: the AUTOFADER, a station) */
   out?: string;
+  /** a return beside its output, coming back (an IFB's: the talent's talkback; user, 2026-12-08: "Each IFB needs a return") */
+  ret?: string;
   dbfs?: number;
 }
 /** a summing bus across the foot and its master */
@@ -127,10 +129,10 @@ function ctlV(c: Ctl, x: number, y: number, cx: number): string {
 /** The meter as Ward-Beck drew it (user, 2026-12-08, the M1 VI symbol): a square case, its window with the scale's arc
  *  and the needle, the dark band of the scale's foot, its name over it; (x, cy) its middle. */
 export function vuFace(x: number, cy: number, name = 'VU'): string {
-  return `<rect x="${x - 14}" y="${cy - 12}" width="28" height="24" class="sc-box"/>`
+  return `<rect x="${x - 14}" y="${cy - 12}" width="28" height="24" class="sc-box sc-vucase"/>`
     + `<path d="M${x - 10} ${cy - 2}Q${x} ${cy - 10} ${x + 10} ${cy - 2}" class="sc-ink" style="stroke-width:1"/>`
     + L(x - 7, cy - 8, x + 1, cy + 4) + `<rect x="${x - 14}" y="${cy + 5}" width="28" height="7" class="sc-dot"/>`
-    + T(x + 17, cy - 5, esc(name), 'sc-tiny sc-bold');
+    + (name ? T(x + 17, cy - 5, esc(name), 'sc-tiny sc-bold') : '');
 }
 
 /** A VU meter bridged off a line at (x, y), the meter below; lit dBFS written beside. */
@@ -221,6 +223,12 @@ export function mixer(m: Mixer, W = 2560): Drawn {
       s += vu(x, yEnd + 6, st.dbfs);
       s += L(x, yEnd, x, yEnd + 70) + L(x, yEnd + 70, x, yEnd + 96, 'sc-ink', ' marker-end="url(#sc-arrow)"');
       s += T(x, yEnd + 112, esc(cut(st.out, Math.round(sw / 5.8))), 'sc-pinsub sc-mono', 'middle') + T(x, yEnd + 126, 'AES67 / MXL', 'sc-dest', 'middle');
+      if (st.ret) {
+        // the return: up from its open terminal beside the output, into the strip
+        const rx = x + 30;
+        s += `<circle cx="${rx}" cy="${yEnd + 98}" r="2.4" class="sc-contact"/>` + L(rx, yEnd + 96, rx, yEnd + 4, 'sc-ink', ' marker-end="url(#sc-arrow)"') + dot(rx, yEnd, 2) + L(x, yEnd, rx, yEnd);
+        s += T(rx + 4, yEnd + 140, 'RETURN', 'sc-tiny sc-bold') + T(rx + 4, yEnd + 151, esc(st.ret), 'sc-micro');
+      }
     }
   });
   // the buses across the foot, each to its master
@@ -250,7 +258,7 @@ export function mixer(m: Mixer, W = 2560): Drawn {
       x += slot;
     }
     const vx = x + 18;
-    s += L(x, y, vx + 50, y) + dot(vx, y, 2) + `<circle cx="${vx + 24}" cy="${y}" r="9" class="sc-ink sc-meter"/>` + L(vx, y, vx + 15, y) + T(vx + 24, y + 3, 'VU', 'sc-tiny', 'middle');
+    s += L(x, y, vx + 50, y) + dot(vx, y, 2) + L(vx, y, vx + 13, y) + `<g transform="translate(${vx + 24} ${y}) scale(0.8) translate(${-(vx + 24)} ${-y})">${vuFace(vx + 24, y, '')}</g>`;
     s += L(vx + 50, y, vx + 78, y, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     s += T(vx + 84, y - 2, esc(b.flow ?? ''), 'sc-pinsub sc-mono') + (b.also ? T(vx + 84, y + 10, esc(b.also), 'sc-tiny sc-mono') : '');
     if (b.body) s += T(mx, y + 13, esc(b.body), 'sc-url');
@@ -402,14 +410,33 @@ export function intercom(d: J, W = 2560): Drawn {
     s += vu(x, yb + 10, d.dst_dbfs?.[name]);
     s += L(x, yb + 52, x, yb + 80, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     s += `<text class="sc-t sc-tiny sc-mono" transform="translate(${x + 4} ${yb + 90}) rotate(90)">${esc(d.flows?.[name] ?? '')}</text>`;
+    // what is at the far end (user, 2026-12-08: "each announcer turret and each module in the rack and each turret should
+    // be on this"): a line goes to its M7886 announcer turret and its M7880 panel; a talk bus and PARTY are the M451's
+    const ln = /^LINE(\d)$/.exec(name)?.[1];
+    const far = ln ? [`M7886 ${ln}`, `M7880 ${ln}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : [];
+    far.forEach((f, k) => {
+      const by = yb + 250 + k * 34;
+      s += L(x, yb + 236 + k * 34, x, by - 2, 'sc-ink', ' marker-end="url(#sc-arrow)"') + `<rect x="${x - 30}" y="${by}" width="60" height="22" class="sc-box"/>` + T(x, by + 15, f, 'sc-micro sc-bold', 'middle');
+    });
   });
+  // the rack's modules round the matrix: the M494 a line's, the M451 the talk buses', the MATRIX itself (dashed)
+  {
+    const yb = y0 + src.length * rh;
+    s += `<rect x="${x0 - 50}" y="${y0 - 64}" width="${xr - x0 + 60}" height="${yb - y0 + 84}" class="sc-box sc-anc"/>` + T(x0 - 44, y0 - 70, 'MATRIX', 'sc-tiny sc-bold');
+    dst.forEach((name, j) => {
+      const x = x0 + j * cw + cw / 2, ln = /^LINE(\d)$/.exec(name)?.[1];
+      if (ln) s += T(x, y0 - 50, `M494 ${ln}`, 'sc-micro', 'middle');
+    });
+    s += T(x0 - 104, y0 - 14, 'M451 OPERATOR', 'sc-micro');
+    s += T(x0 + 2, yb + 252, 'TURRETS', 'sc-tiny sc-bold', 'end') + T(x0 + 2, yb + 286, 'PANELS', 'sc-tiny sc-bold', 'end');
+  }
   // the stations and the IFBs: strips, each a dotted external control too
   const strips: Strip[] = [
-    ...(d.stn ?? []).map((t: J) => ({ title: `STN ${t.n}`, body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
+    ...(d.stn ?? []).map((t: J) => ({ title: `M7886 ${t.n}`, label: `TURRET · LINE ${t.n}`, body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
       ctls: [sw('mic', t.mic), sw('talkback', t.talkback), pot('spk_db', t.spk_db), pot('hs_l_db', t.hs_l_db), pot('hs_r_db', t.hs_r_db)] })),
-    ...(d.ifb ?? []).map((f: J) => ({ title: `IFB ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs,
+    ...(d.ifb ?? []).map((f: J) => ({ title: `IFB ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs, ret: `TALENT ${f.n} TALKBACK`,
       ctls: [sel('order', (f.order ?? []).filter(Boolean)[0] ?? '—'), pot('depth_db', f.depth_db, -40, 0), val('live', String(f.live ?? '—')), sw('keyed', f.keyed)] })),
-    { title: 'KEYS', body: '{op_talk…}', ctls: [sw('op_talk', d.op_talk), sw('prod_talk', d.prod_talk), sw('slate', d.slate), pot('threshold_db', d.threshold_db, -40, 0), pot('level_db', d.level_db, -20, 10), val('gr', db(d.gr_db))] },
+    { title: 'M451', label: 'TALKBACK KEYS', body: '{op_talk…}', ctls: [sw('op_talk', d.op_talk), sw('prod_talk', d.prod_talk), sw('slate', d.slate), pot('threshold_db', d.threshold_db, -40, 0), pot('level_db', d.level_db, -20, 10), val('gr', db(d.gr_db))] },
   ];
   // the strips drawn to the right of the matrix, hanging off the same URL bus
   const ox = xr + 120;
@@ -420,12 +447,28 @@ export function intercom(d: J, W = 2560): Drawn {
     'ROWS = SOURCES (THE RECEIVERS), COLUMNS = DESTINATIONS. A CLOSED CROSSPOINT ROUTES THE ROW TO THE COLUMN AT ITS LEVEL.',
     'EVERY CROSSPOINT IS AN EXTERNAL CONTROL: POST /api/coms {xp: {src, dst, on, db}} (DOTTED).',
     'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8 AND PARTY GO OUT AS AES67.',
+    'LINE n (AN M494) GOES TO ITS M7886 ANNOUNCER TURRET AND ITS M7880 PANEL; TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
+    'EACH IFB HAS A RETURN: THE TALENT\'S TALKBACK, BACK UP BESIDE ITS OUTPUT.',
   ] };
 }
 
 // ───────────────────────── sheet 2: how the mixer racks are routed ─────────────────────────
 
-export interface RackIO { key: string; name: string; api: string; ins: { name: string; flow: string }[]; outs: { name: string; flow: string }[] }
+export interface RackIO {
+  key: string; name: string; api: string;
+  /** dbfs / level_db / on: an input drawn with its own VU (a place's positions: each tower is a VU) */
+  ins: { name: string; flow: string; dbfs?: number; level_db?: number; on?: boolean }[];
+  outs: { name: string; flow: string }[];
+  /** its inputs are positions, each with its VU (user, 2026-12-08: "each vertical tower is actually a tower of VU meter") */
+  meters?: boolean;
+}
+
+/** A place's position by what the user calls it: its name (the yellow screen), its label, what stands there, its number. */
+function posName(key: string, p: J): string {
+  const read = (k: string): J => { try { return JSON.parse(localStorage.getItem(`xtm.${key}.${k}`) || '{}'); } catch { return {}; } };
+  const what = read('props')[p.n];
+  return String(read('names')[p.n] || p.label || (what && what !== 'NONE' ? `${what} ${p.n}` : `POS ${p.n}`)).toUpperCase();
+}
 
 /** what flows each rack takes and makes, from its status */
 export function rackIO(key: string, name: string, api: string, d: J | null): RackIO {
@@ -449,7 +492,9 @@ export function rackIO(key: string, name: string, api: string, d: J | null): Rac
     for (const [k, v] of Object.entries(d.flows ?? {})) out(k, v);
     (d.stn ?? []).forEach((t: J) => out(`STN ${t.n}`, t.flow)); (d.ifb ?? []).forEach((f: J) => out(`IFB ${f.n}`, f.flow));
   } else {
-    (d.positions ?? []).forEach((p: J) => inn(`POS ${p.n}`, p.flow));
+    // a place: every position an input (the speaker, the announcer, the main channel …), patched or not, each its VU
+    io.meters = true;
+    (d.positions ?? []).forEach((p: J) => io.ins.push({ name: posName(key, p), flow: String(p.flow ?? ''), dbfs: peak(p.dbfs), level_db: p.level_db, on: !!p.on }));
     (d.masters ?? (d.master ? [d.master] : [])).forEach((m: J, k: number) => out(`MASTER ${m.n ?? k + 1}`, m.out_flow));
   }
   return io;
@@ -477,7 +522,7 @@ export function routing(racks: RackIO[], W = 2560): Drawn {
   const place: { r: RackIO; col: number; y: number; h: number }[] = [];
   let col = -1, y = top, lastDepth = -1;
   for (const r of order) {
-    const h = 52 + Math.max(1, r.ins.length, r.outs.length) * 17;
+    const h = 52 + Math.max(1, r.ins.length, r.outs.length) * (r.meters ? 34 : 17);
     const dd = depth.get(r.key) ?? 0;
     if (dd !== lastDepth || y + h > maxY) { col++; y = top; lastDepth = dd; }
     place.push({ r, col, y, h });
@@ -489,7 +534,7 @@ export function routing(racks: RackIO[], W = 2560): Drawn {
   for (const p of place) {
     const x = 330 + p.col * colW;
     const inY = new Map<string, number>(), outY = new Map<string, number>();
-    p.r.ins.forEach((i, k) => inY.set(i.name, p.y + 50 + k * 17));
+    p.r.ins.forEach((i, k) => inY.set(i.name, p.y + 50 + k * (p.r.meters ? 34 : 17)));
     p.r.outs.forEach((o, k) => outY.set(o.flow, p.y + 50 + k * 17));
     box.set(p.r.key, { x, y: p.y, h: p.h, col: p.col, inY, outY });
   }
@@ -512,6 +557,16 @@ export function routing(racks: RackIO[], W = 2560): Drawn {
     r.ins.forEach((i) => {
       const y = b.inY.get(i.name)!;
       s += T(b.x + 8, y + 4, esc(cut(i.name, 12)), 'sc-tiny');
+      if (r.meters) {
+        // the position's tower: its VU, bridged off its line inside the block, its level and what it reads
+        const vx = b.x + 120;
+        s += L(b.x, y, vx + 60, y, 'sc-ink sc-faint') + dot(vx - 24, y, 1.8) + L(vx - 24, y, vx - 16, y);
+        s += vuFace(vx, y, '');
+        s += T(vx + 20, y - 3, esc(i.on === false ? 'OFF' : db(i.level_db)), 'sc-micro');
+        if (i.dbfs !== undefined && i.dbfs > -100) s += T(vx + 20, y + 8, `${i.dbfs.toFixed(0)} dBFS`, 'sc-micro');
+        // not patched: an open terminal on its lead (NOTE 4)
+        if (!i.flow) { s += `<circle cx="${b.x - 12}" cy="${y}" r="2.4" class="sc-contact"/>` + L(b.x - 10, y, b.x, y, 'sc-ink sc-faint'); return; }
+      }
       const from = maker.get(i.flow);
       const fb = from && from.key !== r.key ? box.get(from.key) : undefined;
       if (fb) {
@@ -541,5 +596,6 @@ export function routing(racks: RackIO[], W = 2560): Drawn {
     'EACH BLOCK IS A RACK; LEFT ITS INPUTS (THE FLOWS IT RECEIVES), RIGHT ITS OUTPUTS (THE FLOWS IT TRANSMITS).',
     'A WIRE BETWEEN TWO RACKS: ONE MAKES THE FLOW THE OTHER TAKES. THE REST COME FROM / GO TO THE AoIP NETWORK.',
     'THE SHEETS THAT FOLLOW DRAW EACH RACK INSIDE: ITS STRIPS, CONTROLS, BUSES AND MASTERS.',
+    'A PLACE\'S INPUTS ARE ITS POSITIONS, EACH WITH ITS VU (ITS TOWER); AN OPEN TERMINAL = NOT PATCHED.',
   ] };
 }

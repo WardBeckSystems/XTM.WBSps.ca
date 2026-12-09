@@ -62,6 +62,8 @@ html body #schematicStage { position: fixed !important; inset: 0 0 var(--sc-foot
 .sc-micro { font-size: 7px; letter-spacing: 0.02em; }
 /* an ancillary (an insert module) in its dashed box, as the drawings show them */
 .sc-anc { stroke-dasharray: 4 3; }
+/* a meter's case is opaque: a line it is bridged on stops at it */
+.sc-vucase { fill: #ebe4cf; }
 .sc-note-s { font-size: 12px; }
 .sc-tb-sheet { font-size: 14px; font-weight: 700; letter-spacing: 0.1em; }
 .sc-tab { cursor: pointer; }
