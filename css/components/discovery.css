@@ -237,3 +237,9 @@
 /* in the Rack each M498 is a module of its own (the columns only hold them in order): a tab can start at one
    (RAV2SAP, user 2026-12-08) and a column spills over racks module by module */
 .routing-unit .dv-rack { display: contents; }
+/* in The Rack the M498s meet like every other module (user, 2026-12-09: "the space between modules here is non
+   conforming"): the same 4 px trims, square corners, no edge line, the rack's own size (no flex growth) */
+.routing-unit .dv-m498 { border-radius: 0; box-shadow: none;
+  background: var(--m498-trim) left top / 4px 100% no-repeat, var(--m498-trim) right top / 4px 100% no-repeat,
+    var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%)); }
+.routing-unit .dv-rack { gap: 0 !important; margin: 0 !important; padding: 0 !important; }
