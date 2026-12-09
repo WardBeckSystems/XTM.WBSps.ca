@@ -48,6 +48,17 @@ export type ApiResolver = (el: Element) => ApiTarget | null;
 const DAEMON = 'http://localhost:8467';
 /** the steps: grow, its alt text, the API call-out (ms after the pointer arrives) */
 const ZOOM_MS = 600, TEXT_MS = 3000, API_MS = 4500;
+/** the magnifier (step 2) is off unless SETTINGS turns it on (user, 2026-12-08: "shut off the magnifier", "should be
+ *  a setting to re enable"): Display for Meters → Magnifier, kept in localStorage */
+const LENS_KEY = 'xtm.hoverLens';
+let lensOn = (() => { try { return localStorage.getItem(LENS_KEY) === '1'; } catch { return false; } })();
+function wireLensSetting(): void {
+  const chk = document.getElementById('chkHoverLens') as HTMLInputElement | null;
+  if (!chk || chk.dataset.wired) return;
+  chk.dataset.wired = '1';
+  chk.checked = lensOn;
+  chk.addEventListener('change', () => { lensOn = chk.checked; try { localStorage.setItem(LENS_KEY, lensOn ? '1' : '0'); } catch { /* private window */ } });
+}
 
 const resolvers: ApiResolver[] = [];
 let installed = false;
@@ -310,6 +321,8 @@ function target(el: Element): { at: Element; api: boolean } | null {
 function install(): void {
   if (installed) return;
   installed = true;
+  wireLensSetting();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireLensSetting, { once: true });
   document.addEventListener('pointerover', (e) => {
     const el = e.target as Element;
     if (card?.contains(el)) return;
@@ -334,7 +347,7 @@ function install(): void {
     }
     const still = () => over === at && at.isConnected;
     // 2. the lens: it and the controls around it, three times
-    if (small || at.matches(METERS)) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MS));
+    if (lensOn && (small || at.matches(METERS))) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MS));
     // 3. its alt text, big, under it
     timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MS));
     // 4. the API call-out below the text, read now so the value is the value then
