@@ -33,7 +33,11 @@ export const DAEMON_URL = 'http://localhost:8467';
 
 /** A control on the drawing: what it is, its JSON key, what it is set to. */
 export interface Ctl {
-  kind: 'pot' | 'sw' | 'sel' | 'val';
+  /** meter: a VU bridged off the line (value = its dBFS) */
+  kind: 'pot' | 'sw' | 'sel' | 'val' | 'meter';
+  /** a second input: the flow (value) drops from the AoIP rail into the strip at this control (user, 2026-12-08:
+   *  "there should be a second input from the MXL") */
+  feed?: boolean;
   key: string;
   value: string;
   /** a key: closed */
@@ -60,6 +64,9 @@ export interface Strip {
   assign?: (Assign | null)[];
   /** its own output (a strip that is its own mix: the AUTOFADER, a station) */
   out?: string;
+  /** the pan splits the strip into a pair (user, 2026-12-08: "there is a pan missing"; the M470A's PAN feeds M1 / M2,
+   *  S1 / S2 …): its first `pan` buses taken in pairs, the left leg on the strip, the right beside it */
+  pan?: number;
   /** a return beside its output, coming back (an IFB's: the talent's talkback; user, 2026-12-08: "Each IFB needs a return") */
   ret?: string;
   dbfs?: number;
@@ -96,6 +103,10 @@ function ctlV(c: Ctl, x: number, y: number, cx: number): string {
     if (c.on) s += L(x, y - 18, x, y - 7) + L(x, y - 7, x + 4, y - 7, 'sc-ink', ' marker-end="url(#sc-arrow)"') + L(x + 4, y + 7, x, y + 7) + L(x, y + 7, x, y + 18);
     else s += L(x, y - 18, x, y + 18) + `<circle cx="${x}" cy="${y - 7}" r="1.8" class="sc-contact"/><circle cx="${x}" cy="${y + 7}" r="1.8" class="sc-contact"/>`;
     ax = x + 44; ay = y;
+  } else if (c.kind === 'meter') {
+    // a VU bridged off the line (a place's position: its tower; user, 2026-12-08: "the arena VU meters should be on the levels")
+    s += L(x, y - 18, x, y + 18) + dot(x, y, 2) + L(x, y, x + 9, y) + vuFace(x + 23, y, '');
+    ax = x + 37;
   } else if (c.kind === 'pot') {
     // a pot in the line: the resistor, the wiper arrow from the right set where it is
     s += L(x, y - 18, x, y - 12) + `<path d="M${x} ${y - 12} l6 3 l-12 4 l12 4 l-12 4 l12 4 l-6 3" class="sc-ink"/>` + L(x, y + 12, x, y + 18);
@@ -121,6 +132,7 @@ function ctlV(c: Ctl, x: number, y: number, cx: number): string {
   // the dotted external control link, the key and its value
   s += L(cx, ay, ax + 2, ay, 'sc-api') + dot(cx, ay, 1.8);
   const lx = c.kind === 'pot' && c.key === 'level_db' ? x - 23 : x - 10;
+  if (c.kind === 'meter') { s += T(x + 40, y + 4, esc(c.value), 'sc-micro'); return s; }
   s += T(lx, y - 3, esc(c.key), 'sc-key', 'end');
   if (c.kind !== 'sel' || c.value.length > 7) s += T(lx, y + 9, esc(cut(c.value, 14)), 'sc-val', 'end');
   return s;
@@ -187,6 +199,11 @@ export function mixer(m: Mixer, W = 2560): Drawn {
     st.ctls.forEach((c, k) => {
       const y = ctlY + k * pitch;
       s += ctlV(c, x, y, cx);
+      if (c.feed) {
+        // a second input off the AoIP rail, in at this control from the left (between the key and its value)
+        const xf = x - sw * 0.44;
+        s += dot(xf, railY, 3) + L(xf, railY, xf, y) + L(xf, y, x - 4, y, 'sc-ink', ' marker-end="url(#sc-arrow)"') + dot(x, y, 2);
+      }
       if (k < st.ctls.length - 1) s += L(x, y + 18, x, y + pitch - 18);
     });
     const yEnd = ctlY + (st.ctls.length - 1) * pitch + 18;
@@ -200,9 +217,25 @@ export function mixer(m: Mixer, W = 2560): Drawn {
         const ty = ctlY + lv * pitch - 20, ey = bus0 + Math.max(...preRows) * busP - 10;
         s += dot(x, ty, 2.2) + L(x, ty, px, ty) + L(px, ty, px, ey) + T(px + 3, ty + 10, 'PRE', 'sc-tiny');
       }
+      // the pan's right leg: off below the pan pot, down beside the strip to the last pair it feeds
+      const pk = st.ctls.findIndex((c) => c.key === 'pan'), rx = x + 9;
+      const panned = st.pan && pk >= 0 ? st.pan : 0;
+      if (panned) {
+        const py = ctlY + pk * pitch + 22, ey = bus0 + (panned - 1) * busP - 10;
+        s += dot(x, py, 2) + L(x, py, rx, py) + L(rx, py, rx, ey) + T(x - 3, py + 9, 'L', 'sc-micro', 'end') + T(rx + 3, py + 9, 'R', 'sc-micro');
+      }
       st.assign.forEach((a, b) => {
         if (!a) return;
-        const by = bus0 + b * busP, tx = x + 12;
+        const by = bus0 + b * busP;
+        if (panned && b < panned && b % 2) {
+          // a right-hand bus of a pair: its switch off the pan's right leg
+          const t2 = rx + 10;
+          s += dot(rx, by - 10, 2) + `<circle cx="${t2}" cy="${by}" r="2.2" class="sc-contact${a.on ? ' sc-on' : ''}"/>`;
+          s += a.on ? L(rx, by - 10, t2 - 1, by - 1, 'sc-ink sc-wiper') : L(rx, by - 10, t2 + 3, by - 15, 'sc-ink sc-wiper');
+          s += L(cx, by - 9, rx + 6, by - 9, 'sc-api');
+          return;
+        }
+        const tx = x + 12;
         if (a.pre !== undefined && lv >= 0 && preRows.length) {
           // the PRE / POST selector: a contact on the PRE line, one on the strip (after the fader), the blade from the
           // send's contact on the bus up to the one chosen; lifted short of it when the send is off
@@ -295,7 +328,7 @@ export function fadersMixer(d: J): Mixer {
   return {
     api: '/api/faders', head: 'FADERS · TEN M470F (1-8 MONO, 9-10 STEREO) · MASTER · SUB 1-8 · AUX 1-4', buses,
     strips: ch.map((c) => ({
-      title: `CH ${c.ch}${c.stereo ? ' ST' : ''}`, label: c.label, flow: c.flow ?? '', body: `{ch: ${c.ch}}`,
+      title: `CH ${c.ch}${c.stereo ? ' ST' : ''}`, label: c.label, flow: c.flow ?? '', body: `{ch: ${c.ch}}`, pan: 10,
       ctls: [pot('sens_db', c.sens_db, -15, 15), sw(`filt ${c.filt_module ?? ''}`.trim(), c.filt), sw(`comp ${c.comp_module ?? ''}`.trim(), c.comp), pot('level_db', c.level_db), pot('pan', c.pan, -1, 1, ''), sw('on', c.on), sw('solo', c.solo)],
       assign: [{ on: !!c.m1 }, { on: !!c.m2 }, ...(c.subs ?? []).map((v: boolean) => ({ on: !!v })),
         ...(c.aux ?? []).map((a: J) => ({ on: !!a.on && a.level_db > -60, text: db(a.level_db), pre: !!a.pre }))],
@@ -329,9 +362,9 @@ export function podsMixer(d: J): Mixer {
     api: '/api/pods', head: 'AUTOFADER · POD16 STEREO AUDIO FADERS (P160): IN 1 ⇄ IN 2, DUCKED BY A KEY', buses: [],
     strips: pods.map((p) => ({
       title: p.id, label: p.in1_label, flow: p.in1 ?? '', body: `{id: "${p.id}"}`, out: p.out_flow, dbfs: peak(p.out_dbfs),
-      ctls: [val('in2', cut(p.in2 || '—', 18)), sel('mode', p.mode), sw('manual', p.manual), sel('select', p.select),
+      ctls: [{ ...val('in2', cut(p.in2 || '—', 18)), feed: !!p.in2 }, sel('mode', p.mode), sw('manual', p.manual), sel('select', p.select),
         { kind: 'pot', key: 'fader', value: p.fader === null || p.fader === undefined ? 'AUTO' : String(+(+p.fader).toFixed(2)), frac: p.fader ?? 0.5 },
-        pot('time_s', p.time_s, 0, 5, 's'), sw('duck', p.duck), val('duck_in', cut(p.duck_in || '—', 18))],
+        pot('time_s', p.time_s, 0, 5, 's'), sw('duck', p.duck), { ...val('duck_in', cut(p.duck_in || '—', 18)), feed: !!p.duck_in }],
     })),
     foot: 'IN 2 AND THE DUCK KEY ARE FLOWS TOO: POST {id, in2: flow} · {id, duck_in: flow}. FADER NULL = THE AUTOMATIC FADE.',
   };
@@ -358,8 +391,9 @@ export function placeMixer(name: string, api: string, d: J): Mixer {
   return {
     api, head: `${name} · SIXTEEN POSITIONS: WHERE IT STANDS = PAN, HOW TALL = LEVEL · ${masters.length > 1 ? `${masters.length} M477 MASTERS` : 'M477 MASTER'}`,
     strips: pos.map((p) => ({
-      title: `POS ${p.n}`, label: p.label, flow: p.flow ?? '', body: `{n: ${p.n}}`, dbfs: peak(p.dbfs),
-      ctls: [pot('x', p.x, -1, 1, ''), pot('y', p.y, d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1, ''), pot('level_db', p.level_db), sw('on', p.on), ...(late ? [val('delay', `${p.delay_ms} ms`)] : [])],
+      title: `POS ${p.n}`, label: ((n) => (n === `POS ${p.n}` ? '' : n))(posName(api.replace('/api/', ''), p)), flow: p.flow ?? '', body: `{n: ${p.n}}`, dbfs: peak(p.dbfs),
+      ctls: [pot('x', p.x, -1, 1, ''), pot('y', p.y, d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1, ''), pot('level_db', p.level_db),
+        { kind: 'meter', key: 'dbfs', value: peak(p.dbfs) > -100 ? `${peak(p.dbfs).toFixed(0)} dBFS` : '' }, sw('on', p.on), ...(late ? [val('delay', `${p.delay_ms} ms`)] : [])],
       assign: masters.map(() => ({ on: !!p.on && p.level_db > -60 })),
     })),
     buses: masters.map((m, k) => ({ name: `MASTER ${m.n ?? k + 1}`, flow: m.out_flow, also: `${m.channels} CH`, body: `{master: ${m.n ?? 1}}`, ctls: [sel('format', m.format), pot('master_db', m.master_db)], dbfs: peak(m.out_dbfs) })),
@@ -492,9 +526,8 @@ export function rackIO(key: string, name: string, api: string, d: J | null): Rac
     for (const [k, v] of Object.entries(d.flows ?? {})) out(k, v);
     (d.stn ?? []).forEach((t: J) => out(`STN ${t.n}`, t.flow)); (d.ifb ?? []).forEach((f: J) => out(`IFB ${f.n}`, f.flow));
   } else {
-    // a place: every position an input (the speaker, the announcer, the main channel …), patched or not, each its VU
-    io.meters = true;
-    (d.positions ?? []).forEach((p: J) => io.ins.push({ name: posName(key, p), flow: String(p.flow ?? ''), dbfs: peak(p.dbfs), level_db: p.level_db, on: !!p.on }));
+    // a place: its patched positions by name (the speaker, the announcer …); each its own sheet draws them all, with their VUs
+    (d.positions ?? []).forEach((p: J) => inn(posName(key, p), p.flow));
     (d.masters ?? (d.master ? [d.master] : [])).forEach((m: J, k: number) => out(`MASTER ${m.n ?? k + 1}`, m.out_flow));
   }
   return io;
