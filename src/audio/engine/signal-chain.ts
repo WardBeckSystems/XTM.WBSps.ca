@@ -74,6 +74,7 @@ let cueWarned = false;
 /** The TAP's HW 1 bus ("Ward-Beck TAP: HW 1 (Speakers)"). */
 const SPEAKER_SINK = /HW 1 \(Speakers\)/;
 let speakerSinkWanted: boolean | null = null;
+let sinkWarned = false;
 
 /**
  * Where the monitor (HW 1 / speakers) plays. With the TAP running it goes into the TAP's
@@ -90,7 +91,8 @@ export async function setMonitorSink(engine: XtmAudioEngine, toTap: boolean): Pr
       const outs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput');
       id = outs.find((d) => SPEAKER_SINK.test(d.label))?.deviceId ?? '';
       if (!id) {
-        console.warn('[Monitor] TAP HW 1 (Speakers) output not found: playing to the default output');
+        // once, not every poll; with the microphone blocked the browser hides every device's name, so it cannot be found
+        if (!sinkWarned) { sinkWarned = true; console.warn(`[Monitor] TAP HW 1 (Speakers) output not found: playing to the default output${outs.every((d) => !d.label) ? ' (the browser hides device names until the microphone is allowed for this site)' : ''}`); }
         speakerSinkWanted = null; // try again next time
         return false;
       }
