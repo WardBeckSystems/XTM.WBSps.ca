@@ -468,7 +468,7 @@ export function intercom(d: J, W = 2560): Drawn {
   const strips: Strip[] = [
     ...(d.stn ?? []).map((t: J) => ({ title: `M7886 ${t.n}`, label: `TURRET · LINE ${t.n}`, body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
       ctls: [sw('mic', t.mic), sw('talkback', t.talkback), pot('spk_db', t.spk_db), pot('hs_l_db', t.hs_l_db), pot('hs_r_db', t.hs_r_db)] })),
-    ...(d.ifb ?? []).map((f: J) => ({ title: `IFB ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs, ret: `TALENT ${f.n} TALKBACK`,
+    ...(d.ifb ?? []).map((f: J) => ({ title: `IFB ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs, ret: f.ret || `TALENT ${f.n} TALKBACK`,
       ctls: [sel('order', (f.order ?? []).filter(Boolean)[0] ?? '—'), pot('depth_db', f.depth_db, -40, 0), val('live', String(f.live ?? '—')), sw('keyed', f.keyed)] })),
     { title: 'M451', label: 'TALKBACK KEYS', body: '{op_talk…}', ctls: [sw('op_talk', d.op_talk), sw('prod_talk', d.prod_talk), sw('slate', d.slate), pot('threshold_db', d.threshold_db, -40, 0), pot('level_db', d.level_db, -20, 10), val('gr', db(d.gr_db))] },
   ];
@@ -482,7 +482,7 @@ export function intercom(d: J, W = 2560): Drawn {
     'EVERY CROSSPOINT IS AN EXTERNAL CONTROL: POST /api/coms {xp: {src, dst, on, db}} (DOTTED).',
     'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8 AND PARTY GO OUT AS AES67.',
     'LINE n (AN M494) GOES TO ITS M7886 ANNOUNCER TURRET AND ITS M7880 PANEL; TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
-    'EACH IFB HAS A RETURN: THE TALENT\'S TALKBACK, BACK UP BESIDE ITS OUTPUT.',
+    'EACH IFB HAS A RETURN: THE TALENT\'S TALKBACK, BACK UP BESIDE ITS OUTPUT (RECEIVER RET 1 … 8).',
   ] };
 }
 
