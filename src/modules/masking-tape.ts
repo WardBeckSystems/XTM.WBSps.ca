@@ -217,13 +217,14 @@ export const tapeBusy = (root: ParentNode): boolean => !!root.querySelector('.mt
    a piece the meter always carries (the POD-33's REF n). The host places the chin box over the black. ── */
 
 /** The tape on a chin, or nothing while it is bare. */
-export function chinTapeHtml(store: TapeStore, id: string, fallback = ''): string {
-  return fallback || store.text[id] || store.ink[id] || store.col[id] ? maskingTape(store, id, fallback, { cls: 'mtape-chin' }) : '';
+export function chinTapeHtml(store: TapeStore, id: string, fallback = '', always = false): string {
+  return always || fallback || store.text[id] || store.ink[id] || store.col[id] ? maskingTape(store, id, fallback, { cls: 'mtape-chin' }) : '';
 }
 
 /** A chin box: `cls` places it over the black (the meter's own CSS). */
-export function chinHtml(store: TapeStore, id: string, fallback = '', cls = ''): string {
-  return `<div class="mtape-chinbox${cls ? ` ${cls}` : ''}" data-chin="${esc(id)}" data-chin-num="${esc(fallback)}" title="Click: a piece of masking tape on the meter">${chinTapeHtml(store, id, fallback)}</div>`;
+/** `always`: a piece always stuck on, blank until written (the POD02's VU: user, 2026-12-09: "masking tape on the VU") */
+export function chinHtml(store: TapeStore, id: string, fallback = '', cls = '', always = false): string {
+  return `<div class="mtape-chinbox${cls ? ` ${cls}` : ''}" data-chin="${esc(id)}" data-chin-num="${esc(fallback)}"${always ? ' data-chin-always=""' : ''} title="Click: a piece of masking tape on the meter">${chinTapeHtml(store, id, fallback, always)}</div>`;
 }
 
 /** A click (capture it on the rack) on a chin: a piece stuck on and written on. True when it was a chin's. */
@@ -234,6 +235,6 @@ export function chinClick(e: Event, store: TapeStore, max = 12): boolean {
   e.stopPropagation();
   const id = chin.dataset.chin!, fb = chin.dataset.chinNum ?? '';
   if (!chin.querySelector('.mtape')) chin.innerHTML = maskingTape(store, id, fb, { cls: 'mtape-chin' });
-  editTape(chin.querySelector<HTMLElement>('.mtape')!, store, () => { chin.innerHTML = chinTapeHtml(store, id, fb); }, max);
+  editTape(chin.querySelector<HTMLElement>('.mtape')!, store, () => { chin.innerHTML = chinTapeHtml(store, id, fb, chin.hasAttribute('data-chin-always')); }, max);
   return true;
 }

@@ -497,3 +497,9 @@ masters to the right to a VU and the output flow. EXTERNAL CONTROL is drawn dott
 status, POST = set), each strip's dotted drop with its POST body, a dotted link to the actuator of every control, its JSON
 key and present value beside it. INTERCOM: the crosspoint matrix (sources × destinations, a switch at each, its level),
 the stations, IFBs and keys as strips. A rack the running TAP does not have says so in the notes.
+
+### POD02 VU and its tape
+
+The POD02's VU sits right under its top screw (user, 2026-12-09: "I would like the meter up kissing the screw almost"),
+and a piece of masking tape is always on the case's black under the window, blank until written ("then masking tape on
+the VU"; masking-tape.ts chinHtml `always`). The foot keeps the MTR/RTR tag and what is routed.
