@@ -57,7 +57,7 @@ class Racks {
   private emit(): void { this.listeners.forEach((cb) => cb()); }
 
   /** Poll while el (a rack's view) is on screen; every rack watching counts. */
-  watch(el: Element): void { this.timer.watch(el); }
+  watch(el: Element): () => void { return this.timer.watch(el); }
 
   private busy = false;
   private async poll(full: boolean): Promise<void> {

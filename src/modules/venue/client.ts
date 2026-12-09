@@ -21,7 +21,7 @@ export const POSITIONS = 16;
 export const LEVEL: [number, number] = [-60, 10];
 export const FORMATS: Format[] = ['2.0', '4.0', '5.1'];
 /** every place's own mix (and the STAGE's): a position may not take them */
-export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering|audience|concerthall|openfield|bobsleigh|tennis|pingpong|hockey|boxing|swimming)-mix$|^wbs-stage-mix/;
+export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering|audience|concerthall|openfield|bobsleigh|tennis|pingpong|hockey|boxing|swimming|sports|places)-mix$|^wbs-stage-mix/;
 
 export class PlaceClient {
   s: PlaceState;
@@ -44,7 +44,7 @@ export class PlaceClient {
   private fresh(k: number): Pos { const [x, y] = this.home(k); return { n: k + 1, flow: '', label: '', x, y, level_db: 0, on: true, dbfs: [], delay_ms: 0 }; }
   onChange(cb: () => void): void { this.listeners.add(cb); }
   private emit(): void { this.listeners.forEach((cb) => cb()); }
-  watch(el: Element): void { this.timer.watch(el); }
+  watch(el: Element): () => void { return this.timer.watch(el); }
   pos(n: number): Pos { return this.s.positions[n - 1] ?? this.fresh(n - 1); }
 
   private async poll(): Promise<void> {
@@ -104,10 +104,11 @@ export class PlaceProps {
 /** The positions' names: the user's, on yellow, eight letters (dot keyboard); kept in this browser, per place. */
 export class PlaceNames {
   readonly names: Record<string, string>;
-  constructor(private storeKey: string) {
+  /** who (a picked field's own names for its marks: SERVER, REF …) */
+  constructor(private storeKey: string, private who?: (n: number) => string) {
     this.names = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
   }
-  of(p: Pos): string { return (this.names[p.n] || p.label || `POS ${p.n}`).toUpperCase().slice(0, 8); }
+  of(p: Pos): string { return (this.names[p.n] || this.who?.(p.n) || p.label || `POS ${p.n}`).toUpperCase().slice(0, 8); }
   set(n: number, v: string): void {
     if (v) this.names[n] = v; else delete this.names[n];
     try { localStorage.setItem(this.storeKey, JSON.stringify(this.names)); } catch {}

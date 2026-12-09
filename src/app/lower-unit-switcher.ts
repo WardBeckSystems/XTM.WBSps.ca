@@ -15,6 +15,8 @@
  *   (PLACE.ARENA / STADIUM / STUDIO / GATHERING / STUDIOAUDIENCE / CONCERTHALL / OPENFIELD.WBSps.ca, src/modules/venue)
  * - bobsleigh, tennis, pingpong, hockey, boxing, swimming: the SPORTS, places too (PLACE.<NAME>.WBSps.ca,
  *   src/modules/venue/sport.ts)
+ * - sports, places: the picked places, one rack each, the field picked from the drop-up's columns (PLACE.SPORTS /
+ *   PLACE.PLACES.WBSps.ca data, src/modules/venue/pick.ts)
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
@@ -37,6 +39,9 @@
  */
 
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
+import { pickList } from '../modules/venue/pick';
+import { SPORTS } from '../../PLACE.SPORTS.WBSps.ca/web';
+import { PLACES } from '../../PLACE.PLACES.WBSps.ca/web';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
@@ -134,7 +139,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -159,6 +164,8 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   hockey: { ids: ['hockeyStage'], display: 'block' },
   boxing: { ids: ['boxingStage'], display: 'block' },
   swimming: { ids: ['swimmingStage'], display: 'block' },
+  sports: { ids: ['sportsStage'], display: 'block' },
+  places: { ids: ['placesStage'], display: 'block' },
   faders: { ids: ['fadersStage'], display: 'block' },
   fadersroute: { ids: ['fadersRouteStage'], display: 'block' },
   a566: { ids: ['a566Stage'], display: 'block' },
@@ -187,7 +194,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', FADERS: 'faders', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
+  DYNAMICS: 'compressor', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -221,10 +228,14 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // orchestra on stage then audience", "another placement called open field")
   ['MIX', ['p160', 'premix', 'faders', 'fadersroute', 'a566']],
   // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
-  ['PLACEMENT', ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield']],
+  // PLACES with them, every other place microphones are, picked from columns (user, 2026-12-09: "I would like other
+  // places", "a place and a sports placements … that is very very fast to choose from"; pick.ts pickList)
+  ['PLACEMENT', ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield', 'places']],
   // the sports venues, places too, their own drop-up after PLACEMENT (user, 2026-12-08: "I would like a bob slaigh
   // run", "I would like tennis", "I would like ping pong", "a gaggle of sports venues")
-  ['SPORTS', ['bobsleigh', 'tennis', 'pingpong', 'hockey', 'boxing', 'swimming']],
+  // every Olympic field of play after them, picked from columns (user, 2026-12-09: "each of these microphone venues"):
+  // the SPORTS rack (PLACE.SPORTS.WBSps.ca, pick.ts pickList), the six with racks of their own in their columns
+  ['SPORTS', ['bobsleigh', 'tennis', 'pingpong', 'hockey', 'boxing', 'swimming', 'sports']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
@@ -281,6 +292,10 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
       if (b) list.appendChild(b);
     }
     menu.insertBefore(g, before);
+    // the picked places' lists in columns (pick.ts)
+    if (name === 'SPORTS') pickList(list as HTMLElement, 'sports', SPORTS, [['pingpong', 'INDOOR'], ['hockey', 'INDOOR'], ['boxing', 'INDOOR'], ['tennis', 'FIELDS'], ['swimming', 'WATER'], ['bobsleigh', 'MOUNTAIN']]
+      .map(([v, c]) => [list.querySelector<HTMLElement>(`[data-view="${v}"]`)!, c] as [HTMLElement, string]).filter(([b]) => b));
+    if (name === 'PLACEMENT') pickList(list as HTMLElement, 'places', PLACES, Array.from(list.querySelectorAll<HTMLElement>('[data-view]:not([data-view="places"])'), (b) => [b, 'VENUES'] as [HTMLElement, string]));
     return g;
   });
 }

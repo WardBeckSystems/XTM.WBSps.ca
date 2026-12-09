@@ -9,3 +9,16 @@
   background: var(--stage-screen, #050608);
 }
 .vn-name { display: block; width: 100%; height: 16px; cursor: pointer; }
+
+/* The picked places' drop-ups (pick.ts pickList; user, 2026-12-09: "very very fast to choose from"): the fields in
+   columns under their headings, one click a field; the view's own key hidden (it names the field picked). */
+.fv-group-list.fv-has-cols .fv-pick-base { display: none !important; }
+.fv-cols { display: flex; flex-direction: row; align-items: flex-start; gap: 6px; }
+.fv-col { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 112px; }
+.fv-col-head { font: 800 9px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.8px; opacity: 0.65; padding: 3px 4px 4px; border-bottom: 1px solid currentColor; margin-bottom: 2px; white-space: nowrap; }
+.fv-col .footer-view-btn { justify-content: flex-start; width: 100%; min-height: 0; padding-top: 2px; padding-bottom: 2px; }
+.fv-col .footer-view-name { white-space: nowrap; }
+.fv-pick.on .footer-view-led { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+.footer-view-menu.inline .fv-group.open > .fv-group-list.fv-has-cols { max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow: auto; }
+/* in the cog's drop-up (no room on the bar) or a narrow window: columns wrap */
+.footer-view-menu:not(.inline) .fv-cols { flex-wrap: wrap; }

@@ -40,6 +40,8 @@ export function txGroup(id: string, label = ''): string {
   if (id === 'wbs-hockey-mix') return 'HOCKEY';
   if (id === 'wbs-boxing-mix') return 'BOXING';
   if (id === 'wbs-swimming-mix') return 'SWIMMING';
+  if (id === 'wbs-sports-mix') return 'SPORTS';
+  if (id === 'wbs-places-mix') return 'PLACES';
   if (id === 'wbs-audience-mix') return 'STUDIO AUDIENCE';
   if (id.startsWith('wbs-faders-')) return 'FADERS';
   if (id.startsWith('wbs-sprockets')) return 'SPROCKET';

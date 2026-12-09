@@ -112,3 +112,9 @@
 [submodule "PLACE.SWIMMING.WBSps.ca"]
 	path = PLACE.SWIMMING.WBSps.ca
 	url = https://github.com/WardBeckSystems/PLACE.SWIMMING.WBSps.ca.git
+[submodule "PLACE.SPORTS.WBSps.ca"]
+	path = PLACE.SPORTS.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.SPORTS.WBSps.ca.git
+[submodule "PLACE.PLACES.WBSps.ca"]
+	path = PLACE.PLACES.WBSps.ca
+	url = https://github.com/WardBeckSystems/PLACE.PLACES.WBSps.ca.git

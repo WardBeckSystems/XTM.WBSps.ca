@@ -43,8 +43,12 @@ export interface Draw {
 /** A place: its geometry in metres, how its floor maps to the pan, and how it is drawn. */
 export interface Place {
   key: 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield'
-    | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming';
+    | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places';
   name: string;
+  /** where its names and props are kept (a picked place: per field, sports.<field>); else the key */
+  store?: string;
+  /** a mark's own name until the user names it (a picked field's: SERVER, REF …; n from 1) */
+  who?: (n: number) => string;
   /** the camera at rest: its height and how far in front of Z = 0 (it looks at the middle of `fit`) */
   camY: number;
   z0: number;
@@ -69,6 +73,8 @@ export interface Place {
   format0: Format;
   /** what stands at position n until the user picks (props.ts; NONE: the column alone) */
   props0?: (n: number) => Prop;
+  /** the camera at rest turned round the field (radians; a long field seen from its side: pick.ts) */
+  yaw0?: number;
   /** how high the floor is at (X, Z), metres (the studio audience's risers); flat when not given */
   ground?: (X: number, Z: number) => number;
 }
@@ -85,7 +91,7 @@ export class PlaceSet {
   private drag: { n: number; mode: 'move' | 'lift'; x0: number; y0: number; t0: number; moved: boolean; sent: number } | null = null;
   /** the camera: round the pivot (yaw), up from the floor (pitch), how far, and the pivot on the floor */
   private yaw = 0; private pitch = 0; private dist = 0; private px = 0; private pz = 0;
-  private rest = { pitch: 0, dist: 0, px: 0, pz: 0 };
+  private rest = { yaw: 0, pitch: 0, dist: 0, px: 0, pz: 0 };
   private eye: V3 = [0, 0, 0]; private fw: V3 = [0, 0, 1]; private rt: V3 = [1, 0, 0]; private upv: V3 = [0, 1, 0];
   private look: { mode: 'turn' | 'slide'; x: number; y: number; yaw: number; pitch: number; px: number; pz: number } | null = null;
 
@@ -101,12 +107,12 @@ export class PlaceSet {
     // the camera at rest: from (0, camY, -z0), looking at the middle of what must show
     const f = place.fit, cx = (Math.min(...f.map((p) => p[0])) + Math.max(...f.map((p) => p[0]))) / 2;
     const cz = (Math.min(...f.map((p) => p[2])) + Math.max(...f.map((p) => p[2]))) / 2;
-    this.rest = { pitch: Math.atan2(place.camY, cz + place.z0), dist: Math.hypot(place.camY, cz + place.z0, cx), px: cx, pz: cz };
+    this.rest = { yaw: place.yaw0 ?? 0, pitch: Math.atan2(place.camY, cz + place.z0), dist: Math.hypot(place.camY, cz + place.z0, cx), px: cx, pz: cz };
     this.home();
   }
 
   /** the camera back where it stands at rest */
-  home(): void { ({ pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz } = this.rest); this.yaw = 0; this.aim(); }
+  home(): void { ({ yaw: this.yaw, pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz } = this.rest); this.aim(); }
 
   private aim(): void {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
@@ -128,7 +134,7 @@ export class PlaceSet {
   /** fitted with the camera at rest, so turning and coming closer change what shows, not the scale */
   private fit(w: number, h: number): void {
     const keep = { yaw: this.yaw, pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz };
-    this.yaw = 0; ({ pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz } = this.rest); this.aim();
+    ({ yaw: this.yaw, pitch: this.pitch, dist: this.dist, px: this.px, pz: this.pz } = this.rest); this.aim();
     const uv = this.place.fit.map((p) => { const [x, y, z] = this.cam(p); return [x / z, -y / z]; });
     Object.assign(this, keep); this.aim();
     const [u0, u1] = [Math.min(...uv.map((p) => p[0])), Math.max(...uv.map((p) => p[0]))];

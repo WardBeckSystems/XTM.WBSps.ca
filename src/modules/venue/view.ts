@@ -22,21 +22,26 @@ export class PlaceView {
   private set!: PlaceSet;
   private dragging = false;
   private stamp = -1;
+  /** what to stop when the view is taken down (a picked place's field picked again: pick.ts) */
+  private stops: (() => void)[] = [];
 
   constructor(private el: HTMLElement, private place: Place, private title: string) {
     this.c = new PlaceClient(place.key, place.home, place.format0);
-    this.names = new PlaceNames(`xtm.${place.key}.names`);
-    this.props = new PlaceProps(`xtm.${place.key}.props`, place.props0 ?? (() => 'NONE'));
+    // a picked place (SPORTS, PLACES): names and props kept per field, the field's own names until the user's
+    const store = place.store ?? place.key;
+    this.names = new PlaceNames(`xtm.${store}.names`, place.who);
+    this.props = new PlaceProps(`xtm.${store}.props`, place.props0 ?? (() => 'NONE'));
   }
+
+  /** taken down: no more polling, painting or listening */
+  dispose(): void { this.stops.forEach((f) => f()); this.stops = []; }
 
   build(): this {
     installKnobDefs();
     this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1)}${masterHtml(this.c, this.place)}</div>`;
     this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
     this.c.onChange(() => this.render());
-    this.c.watch(this.el);
-    racks.onChange(() => this.render());
-    racks.watch(this.el);
+    this.stops.push(this.c.watch(this.el), racks.onChange(() => this.render()), racks.watch(this.el));
     this.render();
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-vn-input]');
@@ -47,7 +52,7 @@ export class PlaceView {
     this.el.addEventListener('click', (e) => this.click(e));
     this.el.addEventListener('pointerdown', (e) => this.drag(e));
     this.el.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
-    shownFrames(this.el, () => this.paint());
+    this.stops.push(shownFrames(this.el, () => this.paint()));
     return this;
   }
 
