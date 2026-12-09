@@ -209,7 +209,7 @@ const txSource = (page: number): LowerUnitMode | null =>
   TX_SOURCE[document.getElementById('mxlStage')?.dataset.rackPageGroups?.split('|')[page] ?? ''] ?? null;
 
 /**
- * The footer's drop-ups, INPUTS · MOIP · TONES · MIX · PLACEMENT · SPORTS · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
+ * The footer's drop-ups, INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT · SPORTS · PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS · INTERCOM · TURRETS · PANELS (first: user, 2026-12-04: "enough for three drop ups … OUTPUTS … INPUTS and ANALYZERS";
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
@@ -241,7 +241,10 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // ARENA, STADIUM, STUDIO, GATHERING after the STAGE (user, 2026-12-06: "like stage I would like arena", "and stadium",
   // "and studio", "another one called GATHERING", "then there is a studio audience"; 2026-12-08: "a concert hall so
   // orchestra on stage then audience", "another placement called open field")
-  ['MIX', ['p160', 'premix', 'faders', 'fadersroute', 'summing', 'a566']],
+  // MIX broken in two (user, 2026-12-09: "i want to break Mix into Console and then Mixers"): CONSOLE the console's
+  // own channels and sub-groups, MIXERS the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
+  ['CONSOLE', ['faders', 'fadersroute', 'summing']],
+  ['MIXERS', ['p160', 'premix', 'a566']],
   // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
   // PLACES with them, every other place microphones are, picked from columns (user, 2026-12-09: "I would like other
   // places", "a place and a sports placements … that is very very fast to choose from"; pick.ts pickList)

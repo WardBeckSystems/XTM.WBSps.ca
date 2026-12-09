@@ -537,3 +537,4 @@ ON. Sub-group 1 starts on the placement's mix. TAP: Faders.WBSps.ca/rust, /api/f
 The schematic has a CLOSE (✕, top left) and closes on Esc: its rack shows what it had before (user, 2026-12-09).
 The MP8 VUs stand in one straight column beside their screens, with no name box on the meter (user, 2026-12-09: "make this a single row", "delete the overly on the meter").
 FALL BACK WHEN SILENT: a light grey key to the right of every crosspoint picks an output's second input; the output's own input silent (below −60 dBFS) 3 s and the fall-back sounding, it takes the fall-back (the key glows), and goes back once its own input sounds 1 s (user, 2026-12-09). Judged in this page while the router shows.
+MIX is broken in two (user, 2026-12-09: "i want to break Mix into Console and then Mixers"): CONSOLE = FADERS, FADER ROUTE, SUMMING; MIXERS = AUTOFADER, PRE-MIX, A566 ("the A566 autofader and premix should end up there", "in the mixers").
