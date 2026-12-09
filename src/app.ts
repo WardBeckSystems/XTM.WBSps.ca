@@ -81,6 +81,7 @@ import { HockeyView } from '../PLACE.HOCKEY.WBSps.ca/web';
 import { BoxingView } from '../PLACE.BOXING.WBSps.ca/web';
 import { SwimmingView } from '../PLACE.SWIMMING.WBSps.ca/web';
 import { FadersView } from '../Faders.WBSps.ca/web';
+import { SummingView } from '../Faders.WBSps.ca/web/summing';
 import { A566View } from '../A566.WBSps.ca/web';
 import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { ComsView } from '../COMS.WBSps.ca/web';
@@ -249,6 +250,8 @@ export async function initApp(): Promise<void> {
   if (fadersStageEl) new FadersView(fadersStageEl).build();
   const fadersRouteStageEl = document.getElementById('fadersRouteStage');
   if (fadersRouteStageEl) new FadersView(fadersRouteStageEl, true).build();
+  const summingStageEl = document.getElementById('summingStage');
+  if (summingStageEl) new SummingView(summingStageEl).build();
   const a566StageEl = document.getElementById('a566Stage');
   if (a566StageEl) new A566View(a566StageEl).build();
   const schematicStageEl = document.getElementById('schematicStage');

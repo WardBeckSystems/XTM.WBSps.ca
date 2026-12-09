@@ -15,6 +15,7 @@ import type { Prop } from './props';
 import { demoOn, demoDb, demoOutDb, installDemo } from './meter-column';
 import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob } from './faces';
 import { PlaceSet, type Place } from './set';
+import { sayPlace, placementPicked } from './current';
 
 export class PlaceView {
   readonly c: PlaceClient;
@@ -43,6 +44,11 @@ export class PlaceView {
     this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1)}${masterHtml(this.c, this.place)}</div>`;
     this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
     this.c.onChange(() => this.render());
+    // FADERS channel n = position n (current.ts)
+    sayPlace(this.place.key, {
+      name: (n) => this.names.of(this.c.pos(n)), level: (n) => this.c.pos(n).level_db, setLevel: (n, db) => this.c.setPos(n, { level_db: db }),
+      mix: this.c.s.master.out_flow, watch: (el) => this.c.watch(el), onChange: (cb) => this.c.onChange(cb),
+    });
     this.stops.push(this.c.watch(this.el), racks.onChange(() => this.render()), racks.watch(this.el));
     this.render();
     this.el.addEventListener('change', (e) => {
@@ -74,7 +80,7 @@ export class PlaceView {
       const n = +nm.dataset.vnName!;
       openDotKeyboard({
         title: `POSITION ${n} NAME`, value: this.names.names[n] ?? '', max: 8, words: Object.values(this.names.names),
-        done: (v) => { this.names.set(n, v); this.render(); },
+        done: (v) => { this.names.set(n, v); this.render(); placementPicked(); },
       });
       return;
     }

@@ -1,0 +1,43 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/**
+ * The placement on the map now, for the rest of the console (user, 2026-12-09: "these channels should reflect the
+ * placement names", "and the levels", "so i think we need to make 16 mono channels and routers"): FADERS channel n is
+ * position n, its tape the position's name, its fader the position's level (both ways).
+ *
+ * Every place (the STAGE, each venue, SPORTS and PLACES' picked field) says itself here as it is built, under its
+ * view's id; the one on the map is the PLACEMENT key's (lower-unit-switcher.ts, localStorage xtm.placement.v1).
+ */
+
+export interface PlaceLink {
+  /** position n's name, eight letters (the user's, the field's, else POS n) */
+  name(n: number): string;
+  /** position n's level, dB (−60 off … +10), and setting it */
+  level(n: number): number;
+  setLevel(n: number, db: number): void;
+  /** its mix (the M473 sub-group's input) */
+  mix: string;
+  /** keep polling while `el` shows; returns a stop */
+  watch(el: Element): () => void;
+  onChange(cb: () => void): void;
+}
+
+const PLACE_KEY = 'xtm.placement.v1';
+const places = new Map<string, PlaceLink>();
+const subs = new Set<() => void>();
+
+export function sayPlace(id: string, p: PlaceLink): void {
+  places.set(id, p);
+  p.onChange(() => { if (placement() === p) subs.forEach((cb) => cb()); });
+  subs.forEach((cb) => cb());
+}
+
+/** the placement on the map now (the STAGE before one was picked) */
+export function placement(): PlaceLink | null {
+  let id = 'stage';
+  try { id = localStorage.getItem(PLACE_KEY) || id; } catch { /* none */ }
+  return places.get(id) ?? places.get('stage') ?? null;
+}
+
+/** a word from the placement, or another placement picked (placementPicked) */
+export function onPlacement(cb: () => void): void { subs.add(cb); }
+export function placementPicked(): void { subs.forEach((cb) => cb()); }

@@ -524,3 +524,13 @@ The data tab's eye column is a module like the rest: CM-510, three wide, the the
 a module # CM-510", "it also is a not aluminum colored"). The NTP / PTP screens are eight letters with larger dots, a
 longer value always scrolling ("larger dots", "scroll long names"). A standing-by NTP-RX shows what its server answered
 the TAP's own SNTP query (every 2 min, /api/ntp probes; "so there is still a cold standby").
+
+### 16 mono channels follow the placement; SUMMING (M473)
+
+FADERS is sixteen mono M470F / M470R (user, 2026-12-09: "so i think we need to make 16 mono channels and routers");
+channel n is the placement's position n: its tape the position's name, its fader the position's level, both ways
+("these channels should reflect the placement names", "and the levels"; src/modules/venue/current.ts). A tape the user
+wrote on keeps their writing. MIX → SUMMING: eight M473 sub-groups ("this is a sub group module summing point",
+"busses can be however big into a sub group", "it can route to the masters and auxes"): any flow of any width in, a bar
+per channel, folded to stereo onto M1 / M2 (4.0 and 5.1 by the ITU fold), the four AUX as the M470R's, the P&G fader,
+ON. Sub-group 1 starts on the placement's mix. TAP: Faders.WBSps.ca/rust, /api/faders {group}.
