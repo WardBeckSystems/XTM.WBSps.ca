@@ -14,6 +14,11 @@ export interface PlaceLink {
   /** position n's level, dB (−60 off … +10), and setting it */
   level(n: number): number;
   setLevel(n: number, db: number): void;
+  /** position n on the floor, x −1 left … +1 right, y its depth (the place's own range), and moving it */
+  xy(n: number): [number, number];
+  setXY(n: number, x: number, y: number): void;
+  /** the depth's range: [far, near] */
+  depth: [number, number];
   /** its mix (the M473 sub-group's input) */
   mix: string;
   /** keep polling while `el` shows; returns a stop */

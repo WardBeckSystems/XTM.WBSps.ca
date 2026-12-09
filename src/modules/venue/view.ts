@@ -47,6 +47,9 @@ export class PlaceView {
     // FADERS channel n = position n (current.ts)
     sayPlace(this.place.key, {
       name: (n) => this.names.of(this.c.pos(n)), level: (n) => this.c.pos(n).level_db, setLevel: (n, db) => this.c.setPos(n, { level_db: db }),
+      xy: (n) => [this.c.pos(n).x, this.c.pos(n).y],
+      setXY: (n, x, y) => { const [cx, cy] = this.place.clamp(x, y); this.c.setPos(n, { x: cx, y: cy }); },
+      depth: [1, this.place.clamp(0, -1)[1] < 0 ? -1 : 0],
       mix: this.c.s.master.out_flow, watch: (el) => this.c.watch(el), onChange: (cb) => this.c.onChange(cb),
     });
     this.stops.push(this.c.watch(this.el), racks.onChange(() => this.render()), racks.watch(this.el));

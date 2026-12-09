@@ -542,3 +542,4 @@ M401: the small square VU (its output, 0 VU = −20 dBFS) between ADAPT and HUM.
 APK.audio: a side panel key changes its own rack only, never opening a partner in the other (user, 2026-12-09). The M470 tapes are larger.
 M401: no INS key, the module always in; HUM and the VU moved down (user, 2026-12-09). M7886 turrets: the WBS logo in the badge, not lettering ("these need logos").
 CONSOLE in APK: ROUTE 1 over FADERS 1, then ROUTE 2 over FADERS 2, then SUMMING (the tabs interleaved; the routing given as many banks as its faders); with both showing the ROUTE / FADER page keys hide (user, 2026-12-09).
+M470F: three knobs, PAN (left … right), PUSH (depth, far … near), LIFT (the height of the sound); PAN and PUSH are the placement position n's x and depth, both ways; LIFT kept by the TAP for an immersive mix (user, 2026-12-09).
