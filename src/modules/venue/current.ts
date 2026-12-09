@@ -19,6 +19,9 @@ export interface PlaceLink {
   setXY(n: number, x: number, y: number): void;
   /** the depth's range: [far, near] */
   depth: [number, number];
+  /** PULL: position n's height, −1 pulled down … +1 pulled up, and setting it (a place that has heights: the STAGE) */
+  z?(n: number): number;
+  setZ?(n: number, z: number): void;
   /** the TAP answering for it (else its values are this window's own, not shared: the faders keep theirs) */
   online(): boolean;
   /** its mix (the M473 sub-group's input) */
