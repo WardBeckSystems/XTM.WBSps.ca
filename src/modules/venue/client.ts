@@ -15,7 +15,7 @@ import { refill } from '../masking-tape';
 
 const DAEMON = 'http://localhost:8467';
 
-export interface Pos { n: number; flow: string; label: string; x: number; y: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
+export interface Pos { n: number; flow: string; label: string; x: number; y: number; /** PULL: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
 export type Format = '2.0' | '4.0' | '5.1';
 export interface Master { format: Format; master_db: number; channels: number; out_flow: string; out_label: string; out_dbfs: number[] }
 export interface PlaceState { positions: Pos[]; master: Master; error: string }
@@ -59,7 +59,7 @@ export class PlaceClient {
       const d = await (await fetch(`${DAEMON}/api/${this.key}`, { cache: 'no-store' })).json();
       const keep = this.held ? this.pos(this.held) : null;
       this.s = { positions: (d.positions ?? []).length ? d.positions : this.s.positions, master: d.master ?? this.s.master, error: d.error ?? '' };
-      if (keep) this.s.positions[keep.n - 1] = { ...this.s.positions[keep.n - 1], x: keep.x, y: keep.y, level_db: keep.level_db };
+      if (keep) this.s.positions[keep.n - 1] = { ...this.s.positions[keep.n - 1], x: keep.x, y: keep.y, z: keep.z, level_db: keep.level_db };
       shareInputs(this.s.positions, this.sent, (n, flow) => this.send({ n, flow }));
       this.online = true;
       this.stamp++;

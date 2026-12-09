@@ -53,6 +53,9 @@ export class PlaceView {
       xy: (n) => [this.c.pos(n).x, this.c.pos(n).y],
       setXY: (n, x, y) => { const [cx, cy] = this.place.clamp(x, y); this.c.setPos(n, { x: cx, y: cy }); },
       depth: [1, this.place.clamp(0, -1)[1] < 0 ? -1 : 0],
+      // PULL: the position's height (the mic and its tower off the floor)
+      z: (n) => this.c.pos(n).z ?? 0,
+      setZ: (n, z) => this.c.setPos(n, { z: Math.max(-1, Math.min(1, z)) }),
       mix: this.c.s.master.out_flow, watch: (el) => this.c.watch(el), onChange: (cb) => this.c.onChange(cb),
     });
     this.stops.push(this.c.watch(this.el), racks.onChange(() => this.render()), racks.watch(this.el));

@@ -209,7 +209,9 @@ export class PlaceSet {
       .map((o) => ({ ...o, z: this.cam([o.w[0], 0, o.w[1]])[2] })).sort((a, b) => b.z - a.z);
     this.hits = [];
     for (const { p, w: [X, Z] } of order) {
-      const y0 = this.place.ground?.(X, Z) ?? 0;
+      // PULL lifts the mic and its tower off the floor (or sinks them), a dashed plumb line down to the mark
+      // (user, 2026-12-09: "PULL is not pulling the mic away from the floor or the tower of sound")
+      const yf = this.place.ground?.(X, Z) ?? 0, y0 = yf + (p.z ?? 0) * HMAX * 0.5;
       // what stands there (WYSIWYG): in front of its column, the column a slim beam through it
       const what = this.props.of(p.n), slim = what === 'NONE' ? 1 : 0.45;
       const m = this.ppm([X, y0, Z]), hgt = tall(p.level_db) * HMAX;
@@ -222,9 +224,11 @@ export class PlaceSet {
       const demo = demoOn(), has = !!p.flow || demo, sig = demo ? demoDb(p.n) : peak(p.dbfs);
       const live = (demo || (this.c.online && !!p.flow)) && p.on && sig > LIVE_DB && p.level_db > -60;
       const body = !has || !p.on ? c.off : live ? c.live : c.legend;
-      g.beginPath(); g.ellipse(bx, by, rx * 1.35, ry * 1.35, 0, 0, Math.PI * 2);
+      const [fx, fy] = yf === y0 ? [bx, by] : this.P([X, yf, Z]);
+      g.beginPath(); g.ellipse(fx, fy, rx * 1.35, ry * 1.35, 0, 0, Math.PI * 2);
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
       g.lineWidth = (p.n === this.picked ? 2.5 : 1.2) * dpr; g.strokeStyle = p.n === this.picked ? c.pick : body || c.off; g.stroke();
+      if (yf !== y0) { g.save(); g.setLineDash([3 * dpr, 3 * dpr]); g.lineWidth = dpr; g.beginPath(); g.moveTo(fx, fy); g.lineTo(bx, by); g.stroke(); g.restore(); }
       // the column a floating AMS-81 (meter-column.ts), as tall as its level, lit by what it plays
       if (hgt > 0) {
         const { vu, pk } = vuOf(`${this.place.key}.${p.n}`, (demo || this.c.online) && has && p.on ? sig : -120);
