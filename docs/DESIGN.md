@@ -587,3 +587,4 @@ M411: foot reads RECORDER; no little meters by the screws. RAV2SAP / DISCOVERY M
 SKOTEL TCG-80: a real TAP generator (wbs-ltc-skotel, 30 / 29.97 DF, RUN / HOLD, POWER) the face drives; TC-R lists it under LTC (started) while on. Its logo turns the face to the theme and back to Skotel cream (user, 2026-12-09).
 SCHEMATIC: PLACEMENT is sheet 1; FILTERS, DYNAMICS, REVERB (insert racks, /api/racks) and RECORDER (/api/sprockets) sheets added (user, 2026-12-09).
 MP8: with room to spare each VU sits beside its own crosspoint row; a short desktop window (xtm-small) shows no rack, only meters + loudness (user, 2026-12-09).
+M466C/L/D: knobs, scales and the GR/VU key 1:1 at the M466 places (+5 mm across); the LIM knobs lower, at the COMP row (user, 2026-12-09).
