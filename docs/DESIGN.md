@@ -155,8 +155,9 @@ generators, FILTERS / DYNAMICS their racks, PRE-MIX, STAGE, FADERS, TURRET, SPRO
 
 The router is two racks (2026-12-08: "this should also be 8 inputs … route those 8 to the top meters in one rack and
 then another set of top meters in the second rack", "16 buttons so 8 and 8", "X 2", "but with 8 inputs total", "and
-then each module chooses one of those 8"). Each rack's inputs are the RX-8 + MP8 (was M498; two modules, the RX-8's screens and the MP8's meters: the eight inputs' screens and their VUs, side by side, spread evenly down
-the whole module, each VU as tall as the spacing allows, 2026-12-08: "spaced out", "larger meters", "8 meters using the space")
+then each module chooses one of those 8"). Each rack's inputs are the RX-8 + MP8 (was M498; two modules, the RX-8's screens and the MP8's meters: the eight inputs' screens down the RX-8; the MP8's VUs in a zigzag from
+under the head's screw to over the foot's, overlapping, as big as half the module's width, each input's yellow alias on its
+VU's bezel, "larger and overlapping", "the Dot Matrix that is yellow should be on top of the meter bezel"; 2026-12-08: "spaced out", "larger meters", "8 meters using the space")
 and eight output modules (POD02), one output each: its meter on top, under it a key per input, one lit (an output takes
 one input; the lit key again clears it). Rack 1: MTR 1-4 and RTR 1-4; rack 2 (its own tab, ROUTING 2; in APK.audio
 the rack under, SELF_PAIR): RTR 5-12. Rack 2's RX-8 + MP8 are a mirror of the first: the same eight inputs, picked and named
