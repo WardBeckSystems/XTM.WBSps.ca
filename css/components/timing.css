@@ -124,3 +124,5 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 /* the NTP / PTP screens: eight larger letters, a longer value always scrolling (user, 2026-12-09: "larger dots",
    "scroll long names") */
 .tm-dm.dm-name .dm-run { animation: dm-scroll var(--dm-dur, 6s) linear infinite; }
+/* the unit on the silkscreen, lower case (timing-view.ts label) */
+.tm-rx-row .tm-unit { font-style: normal; text-transform: none; }

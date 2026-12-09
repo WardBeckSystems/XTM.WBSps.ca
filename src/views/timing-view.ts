@@ -22,6 +22,24 @@ const VAL_COLS = 8;
 // the dot font has no em dash: nothing known shows as a short dash
 const dm = (v: unknown, cols = VAL_COLS) => dotName(String(v ?? '-').replace(/[—–]/g, '-').replace(/µ/g, 'u'), cols, 'tm-dm');
 
+/** NTP modules: two modules wide, fifteen letters a screen, a whole IPv4 address at the same dots (user, 2026-12-09:
+ *  "fit a full IP address without shrinking") */
+const IP_COLS = 15;
+const NTP_W = 'data-rack-units="2" style="--rack-units:2"';
+/** a reading in the row's own unit, the unit on the silkscreen not the screen (user, 2026-12-09: "put the units of
+ *  measure (ms) in the silkscreen not on the dot matrix"): "+847us" → "+0.847" under OFFSET ms */
+const SCALE: Record<string, number> = { ns: 1e-9, us: 1e-6, 'µs': 1e-6, ms: 1e-3, s: 1, ppm: 1 };
+const inUnit = (v: unknown, unit: 'ms' | 's' | 'ppm'): string => {
+  const m = /^\s*([+\-−]?)\s*([\d.]+)\s*(ns|us|µs|ms|s|ppm)?\s*$/.exec(String(v ?? ''));
+  if (!m) return v == null || v === '' ? '-' : String(v);
+  const x = +m[2] * (SCALE[m[3] ?? unit] ?? 1) / SCALE[unit];
+  const d = unit === 'ms' ? 3 : unit === 's' ? 1 : 3;
+  return `${m[1] === '−' ? '-' : m[1]}${x.toFixed(d)}`;
+};
+
+/** a row's name with its unit lower case on the silkscreen (OFFSET ms) */
+const label = (k: string) => esc(k).replace(/ (ms|s|ppm)$/, ' <i class="tm-unit">$1</i>');
+
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
 const NTP_POLL_MS = 10000;
@@ -345,22 +363,22 @@ export class TimingView {
     const n = this.ntp;
     this.drawNtpRx(n);
     if (!this.opts.ntp || !n) { host.innerHTML = ''; return; }
-    const row = (k: string, v: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${esc(title)}"` : ''}><span>${esc(k)}</span>${dm(v)}</div>`;
+    const row = (k: string, v: unknown, title = '') => `<div class="tm-rx-row"${title ? ` title="${esc(title)}"` : ''}><span>${label(k)}</span>${dm(v, IP_COLS)}</div>`;
     const using = TimingView.ntpInUse(n);
     const servers = TimingView.ntpServers(n);
     host.innerHTML = `
-      <section class="wbs-mod tm-rx tm-ntp" title="NTP changeover: the servers in the order the clock falls back through, the one it is on lit">
+      <section class="wbs-mod tm-rx tm-ntp" ${NTP_W} title="NTP changeover: the servers in the order the clock falls back through, the one it is on lit">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp tm-rx-heard${n.synchronized ? ' on' : ''}"><i></i>SYNC</span>
             <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Time from the NRC (National Research Council Canada)"><i></i>NRC</span>
           </div>
-          <div class="tm-rx-id">${dm(n.daemon ?? "—")}</div>
+          <div class="tm-rx-id">${dm(n.daemon ?? "—", IP_COLS)}</div>
           <div class="tm-co">${servers.map((x) => `
-            <div class="tm-co-row${x.name === using ? ' on' : ''}" title="${esc(`${x.role}: ${x.name}${x.name === using ? ' (in use)' : ''}`)}"><i></i><span>${esc(x.role)}</span>${dm(x.name)}</div>`).join('')}
+            <div class="tm-co-row${x.name === using ? ' on' : ''}" title="${esc(`${x.role}: ${x.name}${x.name === using ? ' (in use)' : ''}`)}"><i></i><span>${esc(x.role)}</span>${dm(x.name, IP_COLS)}</div>`).join('')}
           </div>
-          ${row('poll min', n.poll_min)}${row('poll max', n.poll_max)}${row('root dist. max', n.root_distance_max)}
+          ${row('poll min s', inUnit(n.poll_min, 's'))}${row('poll max s', inUnit(n.poll_max, 's'))}${row('root dist. max s', inUnit(n.root_distance_max, 's'))}
           ${row('zone', n.timezone)}
           ${(n.config ?? []).map((f: any) => row('file', String(f.file ?? '').split('/').pop(), `${f.file}\n${(f.lines ?? []).join('\n') || '(defaults: nothing set)'}`)).join('')}
           ${n.fix ? `<button type="button" class="wbs-key tm-ntp-fix" data-ntp-fix title="${esc(n.fix.title)}">${n.nrc ? 'POLL 45 s' : 'USE NRC'}</button>` : ''}
@@ -378,12 +396,13 @@ export class TimingView {
     const st = n.status ?? {};
     const last = (n.receipts ?? [])[0] ?? {};
     const using = TimingView.ntpInUse(n);
-    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
+    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${label(k)}</span>${dm(v, IP_COLS)}</div>`;
+    const ms = (v: unknown) => inUnit(v, 'ms');
     // a server standing by: what it answered the TAP's own query (cold standby; user, 2026-12-09: "this should capture
     // the values here anyway so there is still a cold standby", "it should get it"); a TAP without probes: standby
     const standby = (p: any) => !p ? row('state', 'standby')
       : p.state !== 'standby' ? `${row('state', p.state)}${p.address ? row('address', p.address) : ''}`
-      : `${row('state', 'standby')}${row('address', p.address)}${row('stratum', p.stratum)}${row('offset', p.offset)}${row('delay', p.delay)}${row('root dist.', p.root_distance)}${row('leap', p.leap)}${row('ref id', p.refid)}${row('received', p.t ? hms(p.t) : '—')}`;
+      : `${row('state', 'standby')}${row('address', p.address)}${row('stratum', p.stratum)}${row('offset ms', ms(p.offset))}${row('delay ms', ms(p.delay))}${row('root dist. ms', ms(p.root_distance))}${row('leap', p.leap)}${row('ref id', p.refid)}${row('received', p.t ? hms(p.t) : '—')}`;
     let servers = TimingView.ntpServers(n);
     // a clock on a server not in its lists (or a TAP without server_name): that server, as it reports it
     if (!servers.some((x) => x.name === using) && (using || st.server)) servers = [{ name: using || st.server, role: 'IN USE' }, ...servers];
@@ -391,16 +410,16 @@ export class TimingView {
     host.innerHTML = servers.map((x) => {
       const on = inUse(x);
       return `
-      <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" title="${esc(`NTP-RX: ${x.name} (${x.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
+      <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" ${NTP_W} title="${esc(`NTP-RX: ${x.name} (${x.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP-RX</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp tm-rx-heard${on && n.synchronized ? ' on' : ''}"><i></i>IN USE</span>
           </div>
-          <div class="tm-rx-id">${dm(x.name)}</div>
-          ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server) : ''}${row('stratum', st.stratum ?? last.stratum)}${row('offset', st.offset ?? last.offset)}${row('delay', st.delay ?? last.delay)}
-          ${row('jitter', st.jitter ?? last.jitter)}${row('poll', st.poll_interval ?? last.poll)}${row('root dist.', st.root_distance)}
-          ${row('frequency', st.frequency)}${row('leap', st.leap)}
+          <div class="tm-rx-id">${dm(x.name, IP_COLS)}</div>
+          ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server) : ''}${row('stratum', st.stratum ?? last.stratum)}${row('offset ms', ms(st.offset ?? last.offset))}${row('delay ms', ms(st.delay ?? last.delay))}
+          ${row('jitter ms', ms(st.jitter ?? last.jitter))}${row('poll s', inUnit(st.poll_interval ?? last.poll, 's'))}${row('root dist. ms', ms(st.root_distance))}
+          ${row('frequency ppm', inUnit(st.frequency, 'ppm'))}${row('leap', st.leap)}
           ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}` : standby(n.probes?.[x.name])}
         </div>
         <div class="wbs-mod-does">${esc(x.role)}</div>

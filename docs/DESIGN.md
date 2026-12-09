@@ -576,3 +576,4 @@ M466C/L/D: SENS (top) and MAKEUP (under the key / lamps) right of the VU on ever
 MP8 VUs: the cropped face fills its box (364:256), as tall as the row spacing, centred on the module (user, 2026-12-09: "bigger meters").
 MP8: the fan runs from under the head to the foot screw (the last VU kisses it). Rack blanks: the last blank of every row grows by the part-module left over, one rack or stacked racks alike (rack-ratio.ts .rack-blank-end; user, 2026-12-09).
 Footer: the logos never squeeze (flex-shrink 0); the fit measures the first logo, so a key is never under a logo; too many keys wrap or go to the cog drop-up (user, 2026-12-09).
+NTP-RX + NTP CHANGEOVER: two modules wide, 15-letter screens (a whole IPv4 at the same dots); units on the silkscreen (OFFSET ms, POLL s, FREQUENCY ppm), the screen just the number in that unit (user, 2026-12-09).
