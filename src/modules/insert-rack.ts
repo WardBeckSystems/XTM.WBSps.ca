@@ -66,6 +66,10 @@ export interface InsertFace {
   follows?: string;
   local?: Record<string, Setting>;
   meters?: (live: RackModule | null, local: Record<string, Setting>) => Record<string, number | boolean>;
+  /** the panel's `html` parts (kind 'html', by key) from its settings: the DLY-1K's digits. Buttons in them with
+   *  data-ir-kind "step" (data-ir-step, -min, -max: the setting moved by a step) or "tap" (the setting the time
+   *  between two presses, ms) are handled by the rack */
+  html?: (s: Record<string, Setting>) => Record<string, string>;
 }
 
 /** A meter module's own keys, kept in this browser (localStorage xtm.ir.local.<id>). */
@@ -439,6 +443,9 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
     + `${parts}</div>`;
 }
 
+/** each module's last TAP press (performance.now) */
+const taps = new Map<string, number>();
+
 /** A rack module's output flow (the TAP's racks.rs out_flow_id). */
 const rackFlowId = (id: string) => `wbs-rack-${id.toLowerCase().replace('.', '-')}`;
 /** A channel's name: the 5.1 / 7.1 layouts by their speakers, any other count by number. */
@@ -518,7 +525,7 @@ function faceHtml(f: InsertFace): string {
   return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.model ?? modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>
-    ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s)}</div>` : `${lamps}${groups}
+    ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s, f.html?.(s))}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
   </section></div>`;
 }
@@ -692,7 +699,15 @@ export class InsertRack {
     const m = racks.live(id);
     if (!m) return; // receiving nothing: nothing to switch
     const key = t.dataset.irKey!;
-    if (t.dataset.irKind === 'choice') racks.set(id, { [key]: t.dataset.irVal! });
+    if (t.dataset.irKind === 'step') {
+      const lo = +(t.dataset.irMin ?? -Infinity), hi = +(t.dataset.irMax ?? Infinity);
+      racks.set(id, { [key]: Math.max(lo, Math.min(hi, +(m.settings[key] ?? 0) + +t.dataset.irStep!)) });
+    } else if (t.dataset.irKind === 'tap') {
+      // TAP: the time between two presses (user, 2026-12-09: "a tap feature"), within the setting's range
+      const now = performance.now(), last = taps.get(id) ?? 0, dt = Math.round(now - last);
+      taps.set(id, now);
+      if (dt >= +(t.dataset.irMin ?? 1) && dt <= +(t.dataset.irMax ?? 1000)) racks.set(id, { [key]: dt });
+    } else if (t.dataset.irKind === 'choice') racks.set(id, { [key]: t.dataset.irVal! });
     else if (t.dataset.irKind === 'radio') racks.set(id, { [key]: +t.dataset.irVal! });
     else racks.set(id, { [key]: !m.settings[key] });
     this.render();

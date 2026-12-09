@@ -121,3 +121,6 @@
 [submodule "Statebase.WBSps.ca"]
 	path = Statebase.WBSps.ca
 	url = https://github.com/WardBeckSystems/Statebase.WBSps.ca.git
+[submodule "Reverb.WBSps.ca"]
+	path = Reverb.WBSps.ca
+	url = https://github.com/WardBeckSystems/Reverb.WBSps.ca.git

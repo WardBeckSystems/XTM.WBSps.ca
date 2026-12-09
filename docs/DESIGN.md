@@ -556,3 +556,12 @@ the pipe of changes (GET ?since=rev, twice a second) and draws again (src/state/
 browser's own; when it comes, the TAP's copy wins. M470F knobs: PAN, PUSH (closer … away), PULL (pull down … pull up).
 STATE-A-BASE (SCIENCE): the statebase as its own module repo, Statebase.WBSps.ca (rust/ the TAP plugin, web/ the client and this face): REV, KEYS, and the pipe of changes growing, newest on top (user, 2026-12-09: "i would like a modules that just handles the state the pipe growing thing... this is the statebase").
 M470F PAN · PUSH · PULL = the placement position x · depth · height (z) both ways; on the 3D STAGE Shift-drag / Shift-wheel pulls a column up or down (user, 2026-12-09: "moving in the 3d space should change the PPP of the m470"). A566: CH ON + AUTO the M470 red round lamps (AUTO its own legend art), channel names on masking tape (xtm.a566.tapes, statebase).
+
+### REVERB rack (PROCESSORS)
+
+Reverb.WBSps.ca, one rack of ten inserts on the router's inputs, the DSP in Ward-Beck-Plugin-Core inserts (reverb.rs,
+delay.rs, rma404.rs) for the browser and the TAP alike (user, 2026-12-09: "a new rack of Processors"): 3 RBX30 stereo
+spring remotes (DECAY LEFT / RIGHT 2 … 4.5 s Elma knobs, the red lamp between = IN, MIX), 3 REMT plates (LONG 4.5 s /
+SHORT 1.8 s keys with lamps), 2 DLY-1K delays (1 … 1000 ms: four red dot-matrix digits each with ▲ / ▼, TIME knob, TAP =
+the time between two presses), 2 RMA-404 defective modules (a key + lamp each: NOISE, BUZZ, HUM, FLUTTER, CROSSTALK;
+60 / 50 Hz; FAULT lamp). InsertFace.html + the rack's "step" / "tap" kinds serve the DLY-1K.

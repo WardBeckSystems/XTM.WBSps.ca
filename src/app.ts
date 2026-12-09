@@ -62,6 +62,7 @@ import { SchematicView } from './views/schematic-view';
 import { MonitorView, bindSoftStart } from '../Monitor.WBSps.ca/web';
 import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
+import { ReverbView } from '../Reverb.WBSps.ca/web';
 import { P160View } from '../P160.WBSps.ca/web';
 import { LtcView } from '../LTC.WBSps.ca/web';
 import { CartsView } from './views/carts-view';
@@ -240,6 +241,8 @@ export async function initApp(): Promise<void> {
   if (filtersStageEl) new FiltersView(filtersStageEl).build();
   const compressorStageEl = document.getElementById('compressorStage');
   if (compressorStageEl) new CompressorView(compressorStageEl).build();
+  const reverbStageEl = document.getElementById('reverbStage');
+  if (reverbStageEl) new ReverbView(reverbStageEl).build();
   const p160StageEl = document.getElementById('p160Stage');
   if (p160StageEl) new P160View(p160StageEl).build();
   const premixStageEl = document.getElementById('premixStage');

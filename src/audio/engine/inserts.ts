@@ -13,7 +13,7 @@
  * built from the places in rack order (FILTERS before DYNAMICS) and kept in localStorage.
  */
 
-export interface ModuleInfo { id: string; name: string; year: number; category: 'FILTERS' | 'DYNAMICS' }
+export interface ModuleInfo { id: string; name: string; year: number; category: 'FILTERS' | 'DYNAMICS' | 'REVERB' }
 export interface Place { row: number; on: boolean; settings: Record<string, number | boolean | string> }
 
 const KEY = 'xtm.inserts';
