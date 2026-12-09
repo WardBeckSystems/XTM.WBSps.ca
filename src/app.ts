@@ -125,7 +125,8 @@ export async function initApp(): Promise<void> {
       const q = mxlSquareGeom(MX[0]!, MYc);
       if (isSquare()) return [q.ox, q.oy, q.side, q.side];
       // McCurdy's stepped bezel whole (user, 2026-12-06: "mccurdy mode looses the bottom of the meter")
-      if (document.body.classList.contains('theme-mccurdy')) {
+      // …in both McCurdy themes (user, 2026-12-09: "this big phase meter needs the full bezel as well")
+      if (document.body.classList.contains('theme-mccurdy') || document.body.classList.contains('theme-mccurdy-dark')) {
         const { bx, by } = MC_BEZEL;
         return [MX[0]! - 290 - bx - 4, MYc - 145 - by - 4, 580 + 2 * bx + 8, 290 + 2 * by + 10];
       }
