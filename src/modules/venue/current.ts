@@ -19,6 +19,8 @@ export interface PlaceLink {
   setXY(n: number, x: number, y: number): void;
   /** the depth's range: [far, near] */
   depth: [number, number];
+  /** the TAP answering for it (else its values are this window's own, not shared: the faders keep theirs) */
+  online(): boolean;
   /** its mix (the M473 sub-group's input) */
   mix: string;
   /** keep polling while `el` shows; returns a stop */
@@ -41,6 +43,13 @@ export function placement(): PlaceLink | null {
   let id = 'stage';
   try { id = localStorage.getItem(PLACE_KEY) || id; } catch { /* none */ }
   return places.get(id) ?? places.get('stage') ?? null;
+}
+
+/** the placement whose values come from the TAP, so every window shows the same (user, 2026-12-09: "say i have two
+ *  windows... and one local core... they should be mirrored no?"): without it the faders show the TAP's own */
+export function placementLive(): PlaceLink | null {
+  const p = placement();
+  return p?.online() ? p : null;
 }
 
 /** a word from the placement, or another placement picked (placementPicked) */
