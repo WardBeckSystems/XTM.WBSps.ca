@@ -32,7 +32,7 @@ import { shownEvery } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { svgToJpeg, pdfOf, type PdfPage } from './pdf-pages';
-import { mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
+import { vuFace, mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
 
 const DAEMON = 'http://localhost:8467';
 const POS_KEY = 'xtm.schematic.pos';
@@ -67,7 +67,7 @@ const RACKS: SheetDef[] = [
 const SHEETS: SheetDef[] = [{ key: 'flow', name: 'SIGNAL FLOW' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS];
 
 /** what the router tells the schematic */
-export interface SchematicRouter { matrix: boolean[][]; inAlias?: string[]; speakerLevel?: number }
+export interface SchematicRouter { matrix: boolean[][]; inAlias?: string[]; speakerLevel?: number; pod33Outputs?: { levelDb: number }[] }
 
 type Side = 'l' | 'r';
 interface Pin { id: string; side: Side; y: number; label?: string; sub?: string }
@@ -78,6 +78,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&
 const dns = (s: string) => s.replace(/\\(\d{3})/g, (_, d) => String.fromCharCode(+d));
 const up = (s: unknown) => esc(dns(String(s ?? '')).toUpperCase());
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const L = (x1: number, y1: number, x2: number, y2: number, cls = 'sc-ink') => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${cls}"/>`;
 const T = (x: number, y: number, s: string, cls = '', anchor = 'start') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="sc-t ${cls}" text-anchor="${anchor}">${s}</text>`;
 /** the year as the archive writes it: YYYY|n (n = YYYY - 1967) */
 const yearMark = (d = new Date()) => `${d.getFullYear()}|${d.getFullYear() - 1967}`;
@@ -395,14 +396,24 @@ export class SchematicView {
     return s;
   }
 
-  /** The POD-33: four oscillators (a circle with its sine) each to its REF output. */
+  /**
+   * The POD-33 as Ward-Beck drew an oscillator (user, 2026-12-08, the M452 OSC MODULE drawing): the module a box, its
+   * name underlined in it; each output a line out through its pad (a resistor, its level under it) to a C terminal.
+   */
   private podSvg(b: Block): string {
-    let s = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" class="sc-box"/>` + T(b.x + b.w / 2, b.y + 22, 'POD-33 REFERENCE TONES', 'sc-title', 'middle');
+    const mx = b.x + 16, mw = 104, my = b.y + 34, mh = b.h - 48;
+    let s = T(b.x + 16, b.y + 16, 'OSCILLATOR', 'sc-head');
+    s += `<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" class="sc-box"/>`;
+    ['POD-33', 'OSC', 'MODULE'].forEach((t, i) => { s += T(mx + mw / 2, my + mh / 2 - 14 + i * 16, t, 'sc-sub sc-bold sc-under', 'middle'); });
+    const lv = (this.router?.pod33Outputs ?? []).map((o) => o.levelDb);
     b.pins.forEach((p, i) => {
-      const cx = b.x + 60, cy = b.y + p.y;
-      s += `<circle cx="${cx}" cy="${cy}" r="13" class="sc-ink"/><path d="M${cx - 8} ${cy} q4 -9 8 0 t8 0" class="sc-ink"/>`;
-      s += `<line x1="${cx + 13}" y1="${cy}" x2="${b.x + b.w + 14}" y2="${cy}" class="sc-ink"/>` + T(cx + 24, cy - 4, `REF ${i + 1}`, 'sc-pin');
-      s += T(cx - 22, cy + 4, `G${i + 1}`, 'sc-ref', 'end');
+      const cy = b.y + p.y, x0 = mx + mw, tx = b.x + b.w - 4;
+      const rx = x0 + 44;
+      s += L(x0, cy, rx, cy) + `<path d="M${rx} ${cy} l4 -5 l6 10 l6 -10 l6 10 l6 -10 l4 5" class="sc-ink"/>` + L(rx + 32, cy, tx - 12, cy);
+      if (typeof lv[i] === 'number') s += T(rx + 16, cy + 15, `(${lv[i]} dB)`, 'sc-ref', 'middle');
+      // the C terminal: an open triangle pointing back at the module
+      s += `<path d="M${tx} ${cy - 6} L${tx - 12} ${cy} L${tx} ${cy + 6} Z" class="sc-arrowhead"/>` + L(tx, cy, b.x + b.w + 14, cy);
+      s += T(tx - 6, cy - 9, `C${i + 1}`, 'sc-ref', 'middle') + T(x0 + 6, cy - 4, `REF ${i + 1}`, 'sc-ref');
     });
     return s;
   }
@@ -414,35 +425,39 @@ export class SchematicView {
   private stripSvg(b: Block, o: { tag: string; name: string; sub?: string }, on: boolean[], level: number | null, c: number): string {
     const x = b.x, cy = b.y + 40;
     let s = `<line x1="${x - 14}" y1="${cy}" x2="${x}" y2="${cy}" class="sc-ink"/>`;
-    // the selector: nine contacts on an arc, the common on its right
-    const sx = x + 60, n = INPUTS.length;
-    const com: [number, number] = [sx + 34, cy];
+    // the selector as Ward-Beck drew the M498 8 × 1 (user, 2026-12-08, the 8 x 1 LINE SELECTORS drawing): a dashed
+    // box, the inputs into its left edge each on a contact (filled where it is routed), the output from its right
+    const sx = x + 46, n = INPUTS.length, bh = 64, by = cy - bh / 2, bw = 52;
+    const com: [number, number] = [sx + bw, cy];
+    s += `<rect x="${sx}" y="${by}" width="${bw}" height="${bh}" class="sc-box sc-anc"/>`;
+    s += L(sx - 18, by + 4, sx - 18, by + bh - 4, 'sc-ink sc-bus');
     for (let i = 0; i < n; i++) {
-      const a = (-70 + (140 * i) / (n - 1)) * (Math.PI / 180);
-      const px = sx - 6 + Math.cos(a) * -12, py = cy + Math.sin(a) * 30;
-      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.6" class="sc-contact${on[i] ? ' sc-on' : ''}"/>`;
-      if (i === 0 || i === n - 1 || on[i]) s += T(px - 6, py + 3, String(i + 1), 'sc-ref', 'end');
-      if (on[i]) s += `<line x1="${com[0]}" y1="${com[1]}" x2="${(px + 3).toFixed(1)}" y2="${py.toFixed(1)}" class="sc-ink sc-wiper"/>`;
+      const py = by + 4 + ((bh - 8) * i) / (n - 1);
+      s += L(sx - 18, py, sx - 6, py) + `<circle cx="${sx - 4}" cy="${py.toFixed(1)}" r="2" class="sc-contact${on[i] ? ' sc-on' : ''}"/>` + L(sx - 2, py, sx, py);
+      if (i === 0 || i === n - 1 || on[i]) s += T(sx - 22, py + 3, String(i + 1), 'sc-micro', 'end');
     }
-    s += `<line x1="${x}" y1="${cy}" x2="${sx - 30}" y2="${cy}" class="sc-ink sc-bus"/>` + T(sx - 46, cy - 6, 'A', 'sc-ref', 'middle');
-    s += `<circle cx="${com[0]}" cy="${com[1]}" r="2.6" class="sc-ink"/>` + T(sx + 4, cy + 46, `SW${c + 1}`, 'sc-ref', 'middle');
+    s += T(sx + bw / 2, cy - 12, 'M498', 'sc-micro sc-bold sc-under', 'middle') + T(sx + bw / 2, cy - 2, `${n} × 1`, 'sc-micro sc-under', 'middle') + T(sx + bw / 2, cy + 8, 'SELECTOR', 'sc-micro sc-under', 'middle');
+    const sel = on.map((v, i) => (v ? i + 1 : 0)).filter(Boolean);
+    s += T(sx + bw / 2, cy + 22, sel.length ? `IN ${sel.join(' ')}` : 'NONE', 'sc-micro sc-bold', 'middle');
+    s += `<line x1="${x}" y1="${cy}" x2="${sx - 18}" y2="${cy}" class="sc-ink sc-bus"/>` + T(x + 8, cy - 6, 'A', 'sc-ref', 'middle');
+    s += T(sx + bw / 2, by + bh + 12, `SW${c + 1}`, 'sc-ref', 'middle');
     let ex = com[0] + 4;
     // the knob: a pot, its wiper arrow where it is set
     if (level !== null) {
       const px = ex + 30;
       s += `<line x1="${com[0]}" y1="${cy}" x2="${px}" y2="${cy}" class="sc-ink"/>`;
       s += `<path d="M${px} ${cy} l4 -6 l6 12 l6 -12 l6 12 l6 -12 l6 12 l4 -6" class="sc-ink"/>`;
+      // the M475 monitor module it is (user, 2026-12-08, the MONITORING drawing): a box round its level
+      s += `<rect x="${px - 10}" y="${cy - 30}" width="58" height="46" class="sc-box"/>` + T(px + 19, cy - 34, 'M475 MONITOR', 'sc-micro sc-bold sc-under', 'middle');
       const wx = px + 2 + level * 34;
-      s += `<line x1="${wx}" y1="${cy - 22}" x2="${wx}" y2="${cy - 8}" class="sc-ink" marker-end="url(#sc-arrow)"/>` + T(px + 19, cy + 22, `LEVEL ${Math.round(level * 100)}%`, 'sc-ref', 'middle');
+      s += `<line x1="${wx}" y1="${cy - 22}" x2="${wx}" y2="${cy - 8}" class="sc-ink" marker-end="url(#sc-arrow)"/>` + T(px + 19, cy + 28, `LEVEL ${Math.round(level * 100)}%`, 'sc-ref', 'middle');
       ex = px + 38;
     }
     // the VU meter, bridged across the line
     const vx = ex + 44;
     s += `<line x1="${level !== null ? ex : com[0]}" y1="${cy}" x2="${b.x + b.w - 40}" y2="${cy}" class="sc-ink"/>`;
     s += `<circle cx="${vx}" cy="${cy}" r="2.4" class="sc-dot"/><line x1="${vx}" y1="${cy}" x2="${vx}" y2="${cy + 16}" class="sc-ink"/>`;
-    s += `<circle cx="${vx}" cy="${cy + 30}" r="14" class="sc-ink sc-meter"/>` + T(vx, cy + 34, 'VU', 'sc-ref', 'middle');
-    s += `<line x1="${vx - 9}" y1="${cy + 38}" x2="${vx + 9}" y2="${cy + 21}" class="sc-ink" marker-end="url(#sc-arrow)"/>`;
-    s += `<line x1="${vx - 4}" y1="${cy + 44}" x2="${vx + 4}" y2="${cy + 44}" class="sc-ink"/>`;
+    s += vuFace(vx, cy + 32);
     // where it goes
     s += `<line x1="${b.x + b.w - 40}" y1="${cy}" x2="${b.x + b.w}" y2="${cy}" class="sc-ink" marker-end="url(#sc-arrow)"/>`;
     s += T(b.x + b.w - 40, cy - 10, up(o.tag), 'sc-pin', 'end');

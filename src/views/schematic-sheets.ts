@@ -76,7 +76,25 @@ export interface Drawn { W: number; H: number; body: string; notes: string[] }
 function ctlV(c: Ctl, x: number, y: number, cx: number): string {
   let s = '';
   let ax = x + 14, ay = y; // the actuator: where the dotted link lands
-  if (c.kind === 'pot') {
+  const ins = c.kind === 'sw' && /^(filt|comp)\b/.test(c.key);
+  if (c.kind === 'pot' && c.key === 'level_db') {
+    // the fader as Ward-Beck drew it (user, 2026-12-08, the CHAN FADER symbol): a box, FADER across its head, the
+    // attenuator's slant through it, its arrow where it is set
+    s += L(x, y - 18, x, y - 16) + `<rect x="${x - 19}" y="${y - 16}" width="38" height="32" class="sc-box"/>` + L(x, y + 16, x, y + 18);
+    s += T(x, y - 7, 'FADER', 'sc-micro sc-bold', 'middle');
+    const f = c.frac ?? 0.5;
+    s += L(x, y - 4, x, y + 16) + L(x - 9, y + 13, x + 9, y + 1 - f * 4, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+    ax = x + 19; ay = y;
+  } else if (ins) {
+    // an ancillary (user, 2026-12-08, the ANCILLARIES drawing): the insert module in a dashed box, the line out to it
+    // and back; bypassed (FALSE) the line runs straight past it
+    const name = c.key.replace(/^(filt|comp)\s*/, '') || (c.key.startsWith('filt') ? 'FILTER' : 'COMP');
+    s += `<rect x="${x + 4}" y="${y - 13}" width="40" height="26" class="sc-box sc-anc"/>` + T(x + 24, y - 2, esc(cut(name.toUpperCase(), 8)), 'sc-tiny sc-bold', 'middle')
+      + T(x + 24, y + 8, c.key.startsWith('filt') ? 'FILTER' : 'COMP', 'sc-tiny', 'middle');
+    if (c.on) s += L(x, y - 18, x, y - 7) + L(x, y - 7, x + 4, y - 7, 'sc-ink', ' marker-end="url(#sc-arrow)"') + L(x + 4, y + 7, x, y + 7) + L(x, y + 7, x, y + 18);
+    else s += L(x, y - 18, x, y + 18) + `<circle cx="${x}" cy="${y - 7}" r="1.8" class="sc-contact"/><circle cx="${x}" cy="${y + 7}" r="1.8" class="sc-contact"/>`;
+    ax = x + 44; ay = y;
+  } else if (c.kind === 'pot') {
     // a pot in the line: the resistor, the wiper arrow from the right set where it is
     s += L(x, y - 18, x, y - 12) + `<path d="M${x} ${y - 12} l6 3 l-12 4 l12 4 l-12 4 l12 4 l-6 3" class="sc-ink"/>` + L(x, y + 12, x, y + 18);
     const wy = y + 10 - (c.frac ?? 0.5) * 20;
@@ -100,9 +118,19 @@ function ctlV(c: Ctl, x: number, y: number, cx: number): string {
   }
   // the dotted external control link, the key and its value
   s += L(cx, ay, ax + 2, ay, 'sc-api') + dot(cx, ay, 1.8);
-  s += T(x - 10, y - 3, esc(c.key), 'sc-key', 'end');
-  if (c.kind !== 'sel' || c.value.length > 7) s += T(x - 10, y + 9, esc(cut(c.value, 14)), 'sc-val', 'end');
+  const lx = c.kind === 'pot' && c.key === 'level_db' ? x - 23 : x - 10;
+  s += T(lx, y - 3, esc(c.key), 'sc-key', 'end');
+  if (c.kind !== 'sel' || c.value.length > 7) s += T(lx, y + 9, esc(cut(c.value, 14)), 'sc-val', 'end');
   return s;
+}
+
+/** The meter as Ward-Beck drew it (user, 2026-12-08, the M1 VI symbol): a square case, its window with the scale's arc
+ *  and the needle, the dark band of the scale's foot, its name over it; (x, cy) its middle. */
+export function vuFace(x: number, cy: number, name = 'VU'): string {
+  return `<rect x="${x - 14}" y="${cy - 12}" width="28" height="24" class="sc-box"/>`
+    + `<path d="M${x - 10} ${cy - 2}Q${x} ${cy - 10} ${x + 10} ${cy - 2}" class="sc-ink" style="stroke-width:1"/>`
+    + L(x - 7, cy - 8, x + 1, cy + 4) + `<rect x="${x - 14}" y="${cy + 5}" width="28" height="7" class="sc-dot"/>`
+    + T(x + 17, cy - 5, esc(name), 'sc-tiny sc-bold');
 }
 
 /** A VU meter bridged off a line at (x, y), the meter below; lit dBFS written beside. */
@@ -110,8 +138,7 @@ function vu(x: number, y: number, dbfs?: number, down = true): string {
   const k = down ? 1 : -1;
   let s = dot(x, y, 2.2) + L(x, y, x, y + 14 * k);
   const cy = y + 28 * k;
-  s += `<circle cx="${x}" cy="${cy}" r="13" class="sc-ink sc-meter"/>` + T(x, cy + 4, 'VU', 'sc-ref', 'middle');
-  s += L(x - 8, cy + 8, x + 8, cy - 7, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+  s += vuFace(x, cy);
   if (dbfs !== undefined && dbfs > -100) s += T(x + 17, cy + 4, `${dbfs.toFixed(0)} dBFS`, 'sc-ref');
   return s;
 }
@@ -168,8 +195,8 @@ export function mixer(m: Mixer, W = 2560): Drawn {
       const preRows = st.assign.map((a, b) => (a && a.pre !== undefined ? b : -1)).filter((b) => b >= 0);
       const px = x + 24;
       if (lv >= 0 && preRows.length) {
-        const ty = ctlY + lv * pitch - 24, ey = bus0 + Math.max(...preRows) * busP - 10;
-        s += dot(x, ty, 2.2) + L(x, ty, px, ty) + L(px, ty, px, ey) + T(px + 3, ty - 3, 'PRE', 'sc-tiny');
+        const ty = ctlY + lv * pitch - 20, ey = bus0 + Math.max(...preRows) * busP - 10;
+        s += dot(x, ty, 2.2) + L(x, ty, px, ty) + L(px, ty, px, ey) + T(px + 3, ty + 10, 'PRE', 'sc-tiny');
       }
       st.assign.forEach((a, b) => {
         if (!a) return;

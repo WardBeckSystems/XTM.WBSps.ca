@@ -57,7 +57,11 @@ html body #schematicStage { position: fixed !important; inset: 0 0 var(--sc-foot
 .sc-key { font-size: 9.5px; font-family: 'Courier New', Courier, monospace; letter-spacing: 0; }
 .sc-val { font-size: 10.5px; font-weight: 700; }
 .sc-bold { font-weight: 700; }
+.sc-under { text-decoration: underline; }
 .sc-tiny { font-size: 8.5px; }
+.sc-micro { font-size: 7px; letter-spacing: 0.02em; }
+/* an ancillary (an insert module) in its dashed box, as the drawings show them */
+.sc-anc { stroke-dasharray: 4 3; }
 .sc-note-s { font-size: 12px; }
 .sc-tb-sheet { font-size: 14px; font-weight: 700; letter-spacing: 0.1em; }
 .sc-tab { cursor: pointer; }
