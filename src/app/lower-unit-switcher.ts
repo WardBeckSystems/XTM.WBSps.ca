@@ -582,7 +582,15 @@ export function initLowerUnitSwitcher(): void {
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
     if (g.dataset.group === 'PLACEMENT') {
       const b = (e as MouseEvent).shiftKey && twoRacks();
-      if (b) putB(placeNext(rackB), 0); else setMode(placeNext(currentMode), 0);
+      // every entry of the drop-up in turn, column by column: the venues, then each picked place and sport (user,
+      // 2026-12-09: "placement doesnt cover all the cycles of all the venues")
+      const all = Array.from(g.querySelectorAll<HTMLElement>('.fv-cols [data-view], .fv-cols .fv-pick'));
+      const showing = b ? rackB : currentMode;
+      const picked = (v: string) => { try { return localStorage.getItem(`xtm.${v}.pick`) || ''; } catch { return ''; } };
+      const at = all.findIndex((k) => (k.dataset.pickView ? k.dataset.pickView === showing && k.dataset.pick === picked(showing) : k.dataset.view === showing && pageOf(k) === (b ? pageB : currentPage)));
+      const next = all.length ? all[at < 0 ? all.findIndex((k) => k.dataset.view === placeNow() || k.dataset.pickView === placeNow()) : (at + 1) % all.length] : undefined;
+      if (next && at >= 0 || next && PLACE_VIEWS.includes(showing)) next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b }));
+      else if (b) putB(PLACE_VIEWS.includes(rackB) ? placeNext(rackB) : placeNow(), 0); else setMode(placeNow(), 0);
       groups.forEach((x) => { x.classList.remove('open'); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', 'false'); });
       return;
     }
