@@ -36,6 +36,9 @@ export async function vectorPdfOf(sheets: { svg: string; w: number; h: number }[
         if (cs.display === 'none') e.remove();
       });
       el.querySelectorAll('style').forEach((s) => s.remove());
+      // the PDF's own fonts are WinAnsi: the few signs it lacks, in letters it has
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) n.nodeValue = n.nodeValue!.replace(/[−–]/g, '-').replace(/→/g, '->').replace(/←/g, '<-').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[✕✗]/g, 'x').replace(/√/g, 'sqrt');
       if (i) pdf.addPage([PW, PH], 'landscape');
       const k = Math.min((PW - 2 * M) / w, (PH - 2 * M) / h);
       await svg2pdf(el, pdf, { x: (PW - w * k) / 2, y: (PH - h * k) / 2, width: w * k, height: h * k });
