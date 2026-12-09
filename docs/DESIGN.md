@@ -590,3 +590,4 @@ MP8: with room to spare each VU sits beside its own crosspoint row; a short desk
 M466C/L/D: knobs, scales and the GR/VU key 1:1 at the M466 places (+5 mm across); the LIM knobs lower, at the COMP row (user, 2026-12-09).
 M406B VU/GR key moved to the M406M (its own local key, the M466 white key style) (user, 2026-12-09).
 Placements: every placement one JSON file in Placements.WBSps.ca (submodule), its patch list (ch, name, mic, pattern, x, y) then its floor; pick.ts catalogue() reads them; tools/check-places.mjs checks them. Settings: close (✕, Esc) top right back to what showed before (user, 2026-12-09).
+SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts/src/sonic.rs): one knob MAGIC, two in the EFFECTS rack (SONIC, SONIC.2) (user, 2026-12-09).

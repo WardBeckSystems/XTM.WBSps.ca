@@ -127,3 +127,6 @@
 [submodule "Placements.WBSps.ca"]
 	path = Placements.WBSps.ca
 	url = https://github.com/WardBeckSystems/Placements.WBSps.ca.git
+[submodule "DIST.WBSps.ca"]
+	path = DIST.WBSps.ca
+	url = https://github.com/WardBeckSystems/DIST.WBSps.ca.git
