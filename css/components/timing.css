@@ -99,6 +99,12 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .tm-rx-row .tm-dm.dm-name { width: 58%; }
 .tm-rx-id .tm-dm.dm-name { width: 100%; max-width: none; }
 .tm-rx-row span { color: var(--wbs-ink, #e6eaee); font-weight: 700; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em; }
+/* silkscreen, then the full dot matrix under it (user, 2026-12-08: "the dot matrix should be double the size",
+   "silkscreen then full dot matrix", "lots of space to work with"): each reading its own line, the module's width */
+.tm-rx-row { flex-direction: column; align-items: stretch; gap: 2px; padding-top: 3px; }
+.tm-rx-row .tm-dm.dm-name { width: 100%; max-width: none; }
+.tm-co-row { grid-template-columns: 10px 1fr; row-gap: 2px; }
+.tm-co-row .tm-dm.dm-name { grid-column: 1 / -1; width: 100%; max-width: none; }
 
 /* the NTP CHANGEOVER: a lamp, the role and the server a line, lit on the server in use; its fix a key at the foot */
 .tm-co { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; }
