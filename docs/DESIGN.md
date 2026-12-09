@@ -565,3 +565,6 @@ spring remotes (DECAY LEFT / RIGHT 2 … 4.5 s Elma knobs, the red lamp between 
 SHORT 1.8 s keys with lamps), 2 DLY-1K delays (1 … 1000 ms: four red dot-matrix digits each with ▲ / ▼, TIME knob, TAP =
 the time between two presses), 2 RMA-404 defective modules (a key + lamp each: NOISE, BUZZ, HUM, FLUTTER, CROSSTALK;
 60 / 50 Hz; FAULT lamp). InsertFace.html + the rack's "step" / "tap" kinds serve the DLY-1K.
+COMPRESSOR rack 3 (user, 2026-12-09: "explode the M466 into some sub modules", "the DSP is the same as the M466 just
+split UI"): 4 M466C (compressor + MAKEUP), 3 M466L (limiter, VU, MAKEUP), 3 M466D (de-esser: DS-NG, THLD, RANGE, RLS).
+REMT: a vertical VU shows the damping, the damper travelling ~3 s between LONG and SHORT, the decay following it.
