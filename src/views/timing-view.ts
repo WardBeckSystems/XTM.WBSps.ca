@@ -40,6 +40,10 @@ const inUnit = (v: unknown, unit: 'ms' | 's' | 'ppm'): string => {
 /** a row's name with its unit lower case on the silkscreen (OFFSET ms) */
 const label = (k: string) => esc(k).replace(/ (ms|s|ppm)$/, ' <i class="tm-unit">$1</i>');
 
+/** where the PTP page starts (rack-ratio.ts: a page of its own, named PTP in the TIMING drop-up) */
+const PTP_ATTRS = { 'data-rack-break': 'page', 'data-rack-group': 'ptp', 'data-rack-group-name': 'PTP' };
+const PTP_PAGE = Object.entries(PTP_ATTRS).map(([k, v]) => `${k}="${v}"`).join(' ');
+
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
 const NTP_POLL_MS = 10000;
@@ -104,7 +108,7 @@ export class TimingView {
 
   build(): this {
     const mod = (cls: string, does: string, body: string) =>
-      `<section class="wbs-mod tm-mod ${cls}"><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
+      `<section class="wbs-mod tm-mod ${cls}"${cls === 'tm-mod-events' ? ` ${PTP_PAGE}` : ''}><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
         <!-- Only modules (docs/MODULE-CONTRACT.md): an NTP-RX per server and the NTP CHANGEOVER, then a rack of their own (user, 2026-12-08: "split ptp and
@@ -410,7 +414,7 @@ export class TimingView {
     host.innerHTML = servers.map((x) => {
       const on = inUse(x);
       return `
-      <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" ${NTP_W} title="${esc(`NTP-RX: ${x.name} (${x.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
+      <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" ${NTP_W}${x === servers[0] ? ' data-rack-group="ntp" data-rack-group-name="NTP"' : ''} title="${esc(`NTP-RX: ${x.name} (${x.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP-RX</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
@@ -464,11 +468,15 @@ export class TimingView {
     const host = this.el.querySelector('#tmRx') as HTMLElement | null;
     if (!host) return;
     const row = (k: string, v: unknown, _mono = false) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
+    // PTP on its own page (user, 2026-12-09: "the PTP and NTP need to be separate pages"): the first PTP-RX starts it,
+    // or EVENTS with no clock heard
+    const ev = this.el.querySelector<HTMLElement>('.tm-mod-events');
+    for (const [k, v] of Object.entries(PTP_ATTRS)) { if (clocks.length) ev?.removeAttribute(k); else ev?.setAttribute(k, v); }
     host.innerHTML = clocks.map((c, i) => {
       const id = String(c.clock_identity ?? '');
       const heard = !c.gone && c.online !== false;
       return `
-      <section class="wbs-mod tm-rx tm-shade${heard ? '' : ' tm-gone'}"${i ? '' : ' data-rack-break="rack"'}${this.shade(id)} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
+      <section class="wbs-mod tm-rx tm-shade${heard ? '' : ' tm-gone'}"${i ? '' : ` ${PTP_PAGE}`}${this.shade(id)} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP-RX</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">

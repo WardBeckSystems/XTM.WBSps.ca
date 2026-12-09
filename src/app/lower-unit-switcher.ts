@@ -228,63 +228,43 @@ const placeNow = (): LowerUnitMode => {
   try { const v = localStorage.getItem(PLACE_KEY) as LowerUnitMode | null; if (v && PLACE_VIEWS.includes(v)) return v; } catch {}
   return 'stage';
 };
+/** The footer's order (user, 2026-12-09: "Inputs outputs console placement processing mixers effects (reverb and delay)
+ *  monitoring … on the second row... intercom turrets, panels, timing", "capture is bottom row"); the rest after them on
+ *  the second row. The history of each group is in git (was INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT ·
+ *  PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS …). */
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
-  // the signal flow (ALSA → PipeWire → MXL shared memory → AoIP) is an input view, called DMF (user, 2026-12-05: "this
-  // MXL should be under inputs … rack is called DMF")
-  // the router at the top, DMF second to the receivers (user, 2026-12-05: "DMF should be second to receivers and
-  // Router should be top of the input list")
+  // the router at the top, then the receivers
   ['INPUTS', ['routing', 'receivers']],
-  // DMF and DISCOVERY, the media-over-IP views, their own drop-up after INPUTS (user, 2026-12-07: "discovery and DMF
-  // should be moved to a new drop up called MOIP")
-  ['MOIP', ['pipeline', 'discovery']],
-  // the tone sources their own drop-up (user, 2026-12-05: "these three should be a drop up menu called Tones")
-  // the CARTS rack after them (user, 2026-12-06: "I would like a rack under tones that plays these carts")
-  ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
-  // MIX after the tones, the TURRET in it (user, 2026-12-06: "after tones I want MIX this is where the turret should move to")
-  // ARENA, STADIUM, STUDIO, GATHERING after the STAGE (user, 2026-12-06: "like stage I would like arena", "and stadium",
-  // "and studio", "another one called GATHERING", "then there is a studio audience"; 2026-12-08: "a concert hall so
-  // orchestra on stage then audience", "another placement called open field")
-  // MIX broken in two (user, 2026-12-09: "i want to break Mix into Console and then Mixers"): CONSOLE the console's
-  // own channels and sub-groups, MIXERS the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
-  // the routing over its faders, bank by bank (user, 2026-12-09: "when the faders are in 2 row they should be on the
-  // bottom and the routing loads up top … routing fader then routing 2 then faders"): APK's pairs ROUTE 1 / FADERS 1,
-  // ROUTE 2 / FADERS 2 (the tabs interleaved in rack-pages, below)
+  // the DAs and the transmitters (MONITORING its own drop-up now)
+  ['OUTPUTS', ['distribution', 'mxl']],
+  // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   ['CONSOLE', ['fadersroute', 'faders', 'summing']],
-  ['MIXERS', ['p160', 'premix', 'a566']],
-  // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
-  // PLACES with them, every other place microphones are, picked from columns (user, 2026-12-09: "I would like other
-  // places", "a place and a sports placements … that is very very fast to choose from"; pick.ts pickList)
-  // the sports venues with them (user, 2026-12-08: "I would like a bob slaigh run", "I would like tennis" …; 2026-12-09:
-  // "the placement drawing should be a part of placement there really is only one placement map at a time", "The user
-  // should select from the list by touching the top screw"): one key, the map last picked; the M456's top screw opens
-  // the list (placeList, below)
+  // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
-  // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
-  // analyuzers..." / "processors" / "outputs")
-  // REVERB (user, 2026-12-09: "a new rack of Processors")
-  ['PROCESSORS', ['filters', 'compressor', 'reverb']],
-  // loudness, then DATA and MUSIC with their second tabs, DATA 2 and SPECTRUM (user, 2026-12-05: "these should move to
-  // Analyzers"); timing and logging stay the SCIENCE ("Timing and Logging should be SCIENCE drop up tab")
-  ['ANALYZERS', ['loudness', 'data', 'scanalyzers']],
-  // the recorder's two tabs, SPROCKETS and MAG WRITER, their own drop-up (user, 2026-12-05: "Sprockets and Mag Writer
-  // should be a drop up called Capture")
-  ['CAPTURE', ['sprockets']],
-  // the LTC generators with the clocks (user, 2026-12-06: "new modules under Science … LTC generators")
-  // STATE-A-BASE with them (user, 2026-12-09: "a modules that just handles the state the pipe growing thing")
-  ['SCIENCE', ['timing', 'logging', 'ltc', 'schematic', 'statebase']], // SCHEMATIC with them (user, 2026-12-08: "this should be in the science group")
-  // monitoring first (user, 2026-12-05: "monitoring should be at the top before routing"); the router since moved to
-  // the top of INPUTS
-  ['OUTPUTS', ['monitoring', 'distribution', 'mxl']],
-  // the intercom its own drop-up (user, 2026-12-05: "intercom should be a top level drop up")
-  // (the TURRET moved to MIX, 2026-12-06)
+  ['PROCESSING', ['filters', 'compressor']],
+  // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
+  ['MIXERS', ['p160', 'premix', 'a566']],
+  // the REVERB rack: springs, plates, the DLY-1K delays, the RMA-404
+  ['EFFECTS', ['reverb']],
+  ['MONITORING', ['monitoring']],
+  // the second row
   ['INTERCOM', ['coms']],
-  // the INTERCOM's tabs of M7886 announcer turrets their own drop-up (user, 2026-12-07: "these should be announcers Turrets
-  // in their own drop up called Turrets"): filled with those tabs as the rack lays them out (rack-pages, below)
+  // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
   ['TURRETS', []],
-  // the INTERCOM's tabs of M7880 line panels (user, 2026-12-08: "each of these panels should be on the rack to start
-  // then a pop out button on the panel"): racked, each with its own POP OUT; filled as the rack lays them out
   ['PANELS', []],
+  // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
+  ['TIMING', ['timing', 'ltc', 'statebase']],
+  // the recorder's two tabs, SPROCKETS and MAG WRITER
+  ['CAPTURE', ['sprockets']],
+  // DMF and DISCOVERY, the media-over-IP views
+  ['MOIP', ['pipeline', 'discovery']],
+  ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers']],
+  // SCHEMATIC and LOGGING (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation")
+  ['DOCUMENTATION', ['schematic', 'logging']],
 ];
+/** the first group on the footer's second row */
+const ROW2 = 'INTERCOM';
 
 /**
  * The side panels' group keys are one width (85 px); a longer name (another language, or PROCESSORS) is set smaller
@@ -310,6 +290,8 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     const g = document.createElement('div');
     g.className = 'fv-group';
     g.dataset.group = name;
+    // the second row starts here when the keys wrap (a whole-width break before it, footer-bar.css)
+    if (name === ROW2) menu.insertBefore(Object.assign(document.createElement('i'), { className: 'fv-row-break' }), before);
     g.innerHTML = `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="footer-view-name">${name}</span></button><div class="fv-group-list" role="menu" aria-label="${name}"></div>`;
     const list = g.querySelector('.fv-group-list')!;
     for (const v of views) {
@@ -336,7 +318,7 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
 function sizeKeys(groups: HTMLElement[], on = true): void {
   const keys = groups.map((g) => g.querySelector<HTMLElement>('.fv-group-btn')).filter((k): k is HTMLElement => !!k);
   // in the drop-up (no room on the bar) they are a list's headings, as wide as the list
-  if (!on) { keys.forEach((k) => { k.style.width = ''; }); return; }
+  if (!on) { keys.forEach((k) => { k.style.width = ''; const n = k.querySelector<HTMLElement>('.footer-view-name'); if (n) n.style.fontSize = ''; }); return; }
   if (!keys.length || !keys[0].offsetParent) return;
   let w = 0;
   for (const [i, k] of keys.entries()) {
@@ -346,7 +328,22 @@ function sizeKeys(groups: HTMLElement[], on = true): void {
     for (const s of says) { name.textContent = s; w = Math.max(w, k.offsetWidth); }
     name.textContent = was;
   }
-  keys.forEach((k) => { k.style.width = `${Math.ceil(w)}px`; });
+  // never wider than MONITORING's (user, 2026-12-09: two rows of eight and nine): a longer name set smaller to fit
+  w = Math.min(w, 108);
+  keys.forEach((k) => {
+    k.style.width = `${Math.ceil(w)}px`;
+    const name = k.querySelector<HTMLElement>('.footer-view-name')!;
+    name.style.fontSize = '';
+    // measured at its own size, against the key's room (the key clips it)
+    k.style.width = 'auto';
+    const over = k.offsetWidth - Math.ceil(w), nw = name.offsetWidth;
+    k.style.width = `${Math.ceil(w)}px`;
+    if (over > 0 && nw) {
+      let px = parseFloat(getComputedStyle(name).fontSize) * (nw - over - 1) / nw;
+      // the letter spacing does not shrink with it: a step smaller until the whole name shows
+      for (let i = 0; i < 12 && px >= 6; i++, px -= 0.25) { name.style.fontSize = `${px.toFixed(2)}px`; if (name.scrollWidth <= name.clientWidth) break; }
+    }
+  });
 }
 
 /**
@@ -1068,7 +1065,8 @@ export function initLowerUnitSwitcher(): void {
       // a named tab run over: its name again, numbered (RAV2SAP, RAV2SAP 2)
       const all = stage.dataset.rackPageNames?.split('|') ?? [];
       let k = p; while (k > 0 && !all[k]) k--;
-      const carried = !named && k > 0 && all[k] ? `${all[k]} ${p - k + 1}` : '';
+      // (the first tab's name too: TIMING's NTP run over is NTP 2, its PTP tab PTP; user, 2026-12-09)
+      const carried = !named && k >= 0 && all[k] ? `${all[k]} ${p - k + 1}` : '';
       if (name) name.textContent = named || carried || `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
       // DATA 2 last in ANALYZERS, after MUSIC and SPECTRUM (user, 2026-12-05: "Data 2 should be the last in the analyzers")
       // an INTERCOM tab of announcer turrets: in TURRETS, named by the announcers on it

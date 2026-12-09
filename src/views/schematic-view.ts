@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * SCHEMATIC (SCIENCE drop-up): the signal flow drawn as a hand-drawn Ward-Beck schematic on 1970s copy paper (user,
+ * SCHEMATIC (DOCUMENTATION drop-up): the signal flow drawn as a hand-drawn Ward-Beck schematic on 1970s copy paper (user,
  * 2026-12-08: "a schematic editor of the flow. Think hand drawn schematic … all the devices as sources, their IPs … lines
  * and boxes showing signal flow … the Ward-Beck schematics and title block … paper colour and make the ink like a 1970
  * copy paper"; "All VU meters", "selectors", "knobs to manipulate should be drawn").
