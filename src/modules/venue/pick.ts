@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * The picked places (user, 2026-12-09: "a place and a sports placements … that is very very fast to choose from"):
- * SPORTS (every Olympic field of play, PLACE.SPORTS.WBSps.ca sports.json) and PLACES (anywhere else microphones are:
- * phones, cars, studios, airports, cockpits, dispatch rooms, hydrophones, a rover on Mars …, PLACE.PLACES.WBSps.ca
- * places.json). One rack each; its field picked from the footer's drop-up, set out in columns (pickList), one click.
+ * SPORTS (every Olympic field of play, Placements.WBSps.ca, a file each) and PLACES (anywhere else microphones are:
+ * phones, cars, studios, airports, cockpits, dispatch rooms, hydrophones, a rover on Mars …
+ * Placements.WBSps.ca). One rack each; its field picked from the footer's drop-up, set out in columns (pickList), one click.
  *
  * A field is data, drawn from it (nothing by hand): its size, its sound (room, hall, heard late, quieter by distance),
  * its floor as shapes in metres round the listener (x across, z ahead), its sixteen home marks and who stands on them.
@@ -70,6 +70,22 @@ export interface Field {
 }
 
 export interface Catalogue { columns: string[]; fields: Field[] }
+
+/** one placement's file (Placements.WBSps.ca placements/<rack>.<key>.json): its patch list, then its floor */
+interface PatchRow { ch: number; name: string; mic: string; pattern: string; x: number; y: number }
+type PlacementFile = Omit<Field, 'home'> & { rack: string; patch: PatchRow[] };
+const FILES = import.meta.glob<PlacementFile>('../../../Placements.WBSps.ca/placements/*.json', { eager: true, import: 'default' });
+import INDEX from '../../../Placements.WBSps.ca/index.json';
+/** a rack's catalogue from the placements' own files (user, 2026-12-09: "each of these placements is a JSON file",
+ *  "in their own repository", "a single file that explains the mic types and the channel names like a patch list") */
+export function catalogue(rack: 'sports' | 'places'): Catalogue {
+  const ix = (INDEX as unknown as Record<string, { columns: string[]; order: string[] }>)[rack]!;
+  const byKey = new Map(Object.values(FILES).filter((f) => f.rack === rack).map((f) => [f.key, f]));
+  const fields = ix.order.map((k) => byKey.get(k)).filter((f): f is PlacementFile => !!f).map(({ patch, rack: _r, ...f }) => ({
+    ...f, home: patch.map((p) => [p.x, p.y, p.name] as [number, number, string]),
+  }));
+  return { columns: ix.columns, fields };
+}
 
 /** the drawing's size: every field fits a floor about this many metres across */
 const SPAN = 12;

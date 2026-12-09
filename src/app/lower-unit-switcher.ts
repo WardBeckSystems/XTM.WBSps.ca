@@ -518,6 +518,7 @@ export function initLowerUnitSwitcher(): void {
   /** a side panel's pick under way: its rack only (alone, below) */
   let sideAlone = false;
   /** what each rack showed before (a view closed: CLOSE / Esc on the schematic) */
+  let preSettings: [LowerUnitMode, number] = ['loudness', 0];
   let wasA: [LowerUnitMode, number] = ['routing', 0], wasB: [LowerUnitMode, number] = ['monitoring', 0];
   let rackB: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_B_KEY) as LowerUnitMode | null; return v && MODES.includes(v) ? v : 'monitoring'; } catch { return 'monitoring'; } })();
   let pageB = 0;
@@ -692,6 +693,20 @@ export function initLowerUnitSwitcher(): void {
   const settingsStage = document.getElementById('settingsStage');
   const drawerGrid = drawerEl?.querySelector(':scope > .drawer-grid');
   if (settingsStage && drawerGrid) settingsStage.appendChild(drawerGrid);
+  // a close at its top right, and Esc (user, 2026-12-09: "settings needs a close or esc in top right corner"): back to
+  // what showed before it
+  if (settingsStage) {
+    const x = Object.assign(document.createElement('button'), { type: 'button', className: 'settings-close', title: 'Close (Esc)', textContent: '✕' });
+    x.setAttribute('aria-label', 'Close the settings');
+    settingsStage.prepend(x);
+    const shut = () => { if (currentMode === 'settings') setMode(...preSettings); };
+    x.addEventListener('click', shut);
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || currentMode !== 'settings' || e.defaultPrevented) return;
+      if ((e.target as HTMLElement).closest?.('input, textarea, select')) return;
+      shut();
+    });
+  }
   document.addEventListener('click', (e) => {
     const t = e.target as Node;
     if (isOpen() && !menu?.contains(t) && !trigger?.contains(t)) setOpen(false);
@@ -706,6 +721,7 @@ export function initLowerUnitSwitcher(): void {
   /** the bottom rack named by the address (b=): a paired view does not replace it on the way in */
   let bFromAddress = false;
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
+    if (mode === 'settings' && currentMode !== 'settings') preSettings = [currentMode, currentPage];
     if (PLACE_VIEWS.includes(mode)) { try { localStorage.setItem(PLACE_KEY, mode); } catch {} placementPicked(); }
     if (asked) wantPage = page;
     currentMode = mode;

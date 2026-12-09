@@ -122,3 +122,9 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
 .pod22-wrap > .p22-51 { position: absolute; top: 6%; bottom: 6%; right: 1.5%; display: flex; justify-content: space-evenly; gap: 3px; line-height: 0; pointer-events: auto; }
 .p22-51 .p22m-pair { height: 100%; }
 .p22-51 .p22m-pair svg { height: 100%; width: auto; }
+/* Settings' close, top right (user, 2026-12-09: "settings needs a close or esc in top right corner") */
+#settingsStage { position: relative; }
+#settingsStage > .settings-close { position: absolute; top: 8px; right: 10px; z-index: 5; width: 30px; height: 28px; padding: 0;
+  font: 700 15px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #2b2a3c); background: var(--wbs-plate, #ebe4cf);
+  border: 1.5px solid currentColor; border-radius: 3px; cursor: pointer; }
+#settingsStage > .settings-close:hover { filter: brightness(1.15); }

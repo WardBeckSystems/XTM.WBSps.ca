@@ -124,3 +124,6 @@
 [submodule "Reverb.WBSps.ca"]
 	path = Reverb.WBSps.ca
 	url = https://github.com/WardBeckSystems/Reverb.WBSps.ca.git
+[submodule "Placements.WBSps.ca"]
+	path = Placements.WBSps.ca
+	url = https://github.com/WardBeckSystems/Placements.WBSps.ca.git

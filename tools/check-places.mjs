@@ -1,25 +1,36 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
- * check-places.mjs: checks the picked places' catalogues (PLACE.SPORTS.WBSps.ca/sports.json,
- * PLACE.PLACES.WBSps.ca/places.json; drawn by src/modules/venue/pick.ts, mixed by the TAP's /api/sports, /api/places).
+ * check-places.mjs: checks the placements, a file each (Placements.WBSps.ca/placements/*.json, their order and
+ * columns in its index.json; drawn by src/modules/venue/pick.ts, mixed by the TAP's /api/sports, /api/places).
  *
  *   every field   a unique key (a-z 0-9), a name of 12 letters or fewer, a column the catalogue has, what it is,
  *                 half its size (metres > 0), a room [a, b] 0 … 1 or none, a floor of known shapes
  *   its marks     sixteen, each inside the circle (x² + y² ≤ 1), each its own place (0.05 apart), who 1 … 8 letters
  *   every column  at least one field
  *
- * Usage: node tools/check-places.mjs [file.json …]   (no files: both catalogues). Exit 1 on any fault.
+ * Usage: node tools/check-places.mjs   (every placement file). Exit 1 on any fault.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-const files = process.argv.slice(2).length ? process.argv.slice(2) : ['PLACE.SPORTS.WBSps.ca/sports.json', 'PLACE.PLACES.WBSps.ca/places.json'];
+const DIR = 'Placements.WBSps.ca', INDEX = JSON.parse(readFileSync(`${DIR}/index.json`, 'utf8'));
+const all = readdirSync(`${DIR}/placements`).filter((f) => f.endsWith('.json')).map((f) => ({ f, d: JSON.parse(readFileSync(`${DIR}/placements/${f}`, 'utf8')) }));
+const MICS = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor']);
+// each placement's patch list: sixteen channels, each named, a known microphone type and a pickup pattern
+for (const { f, d } of all) {
+  if (f !== `${d.rack}.${d.key}.json`) console.log(`${f}: named ${d.rack}.${d.key}.json`);
+  if (!Array.isArray(d.patch) || d.patch.length !== 16) { console.log(`${f}: ${d.patch?.length ?? 0} channels (16)`); continue; }
+  d.patch.forEach((p, i) => { if (p.ch !== i + 1 || !p.name || !MICS.has(p.mic) || !p.pattern) console.log(`${f}: channel ${i + 1} ${JSON.stringify(p)}`); });
+}
+// the drop-up's racks as catalogues, in the index's order (the drawing's checks below)
+const files = ['sports', 'places'];
+const catOf = (rack) => ({ columns: INDEX[rack].columns, fields: INDEX[rack].order.map((k) => all.find(({ d }) => d.rack === rack && d.key === k)?.d).filter(Boolean).map((d) => ({ ...d, home: d.patch.map((p) => [p.x, p.y, p.name]) })) });
 const SHAPES = { rect: ['at', 'size'], poly: ['pts'], line: ['pts', 'stroke'], circle: ['at', 'r'], track: ['at', 'straight', 'r', 'width', 'fill'], box: ['at', 'size', 'h', 'fill'], wall: ['pts', 'h', 'fill'], path: ['pts', 'width', 'fill'], lanes: ['at', 'size', 'n', 'along', 'stroke'], grid: ['at', 'size', 'step', 'stroke'], stands: ['shape', 'from', 'to', 'tiers', 'rise'], text: ['at', 's', 'size'] };
 const xz = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
 let bad = 0, n = 0;
 const say = (f, m) => { bad++; console.log(`${f}: ${m}`); };
 for (const file of files) {
-  const cat = JSON.parse(readFileSync(file, 'utf8'));
+  const cat = catOf(file);
   const keys = new Set(), used = new Set();
   for (const f of cat.fields) {
     n++;
