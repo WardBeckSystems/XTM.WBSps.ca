@@ -74,7 +74,7 @@ export interface Strip {
 /** a summing bus across the foot and its master */
 export interface Bus { name: string; flow?: string; also?: string; body?: string; ctls: Ctl[]; dbfs?: number }
 /** a place's plan: its positions where they stand (x −1 left … 1 right, y its range front … back) */
-export interface PlanMap { name: string; yr: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number }[] }
+export interface PlanMap { name: string; yr: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number; level_db?: number }[] }
 export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap }
 export interface Drawn { W: number; H: number; body: string; notes: string[] }
 
@@ -301,7 +301,7 @@ export function mixer(m: Mixer, W = 2560): Drawn {
   });
   if (m.buses.length) s += T(mx, bus0 - 40, 'MASTERS · BUS OUTPUTS', 'sc-head');
   let H = Math.max(footY + 420, 1300);
-  if (m.map) { const top = footY + 90; s += planSvg(m.map, x0, top); H = Math.max(H, top + 560); }
+  if (m.map) { const top = footY + 90; s += planSvg(m.map, x0, top) + isoSvg(m.map, x0 + 960, top); H = Math.max(H, top + 560); }
   return { W, H, body: s, notes: [
     'DOTTED LINES = EXTERNAL CONTROL (HTTP API). THE TOP BUS IS THE URL; EACH STRIP\'S DROP CARRIES ITS POST BODY.',
     'EACH CONTROL\'S JSON KEY AND PRESENT VALUE WRITTEN BESIDE IT; WIPERS AND BLADES WHERE THE TAP SAYS THEY ARE.',
@@ -331,6 +331,40 @@ function planSvg(m: PlanMap, x: number, y: number): string {
     if (p.name && p.name !== `POS ${p.n}`) s += T(a + 15, b - 6, esc(cut(p.name, 16)), 'sc-micro');
     if (p.dbfs !== undefined && p.dbfs > -100) s += T(a + 15, b + 8, `${p.dbfs.toFixed(0)} dBFS`, 'sc-micro');
   });
+  return s;
+}
+
+/** The same place in 3D, isometric (user, 2026-12-09: "this should include a 3d isometric view"): the floor a
+ *  rhombus (front at the foot, the listener's mark there), each position a column standing where it stands, as tall
+ *  as its level (−60 dB, flat … +10 dB), its number on top; filled when it is on and patched. Drawn back to front. */
+function isoSvg(m: PlanMap, x: number, y: number): string {
+  const w = 900, cx = x + w / 2, cy = y + 300;
+  const [y0, y1] = m.yr[0] === m.yr[1] ? [0, 1] : m.yr;
+  // the floor's (u across, v back) −1 … 1 → the sheet: 30° isometric
+  const ax = 300, ay = 150;
+  // across (u) to the right and up, back (v) to the left and up: the front-left corner nearest, at the foot
+  const P = (u: number, v: number, z = 0) => [cx + (u - v) * ax * 0.5, cy - (u + v) * ay * 0.5 - z] as [number, number];
+  const vOf = (yy: number) => -1 + 2 * Math.max(0, Math.min(1, (yy - y0) / (y1 - y0)));
+  const pts = (q: [number, number][]) => q.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ');
+  let s = T(x, y - 14, `ISOMETRIC · ${esc(m.name)} · WHERE THEY STAND, HOW TALL THEY STAND`, 'sc-head');
+  s += `<polygon points="${pts([P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)])}" class="sc-box sc-anc"/>`;
+  for (let k = -0.5; k <= 0.51; k += 0.5) s += L(...P(k, -1), ...P(k, 1), 'sc-api') + L(...P(-1, k), ...P(1, k), 'sc-api');
+  const [fx, fy] = P(0, -1), [bx, by] = P(0, 1), [lx, ly] = P(-1, 0), [rx, ry] = P(1, 0);
+  s += T(fx, fy + 18, 'FRONT', 'sc-micro', 'middle') + T(bx, by - 8, 'BACK', 'sc-micro', 'middle') + T(lx - 8, ly + 4, 'L', 'sc-tiny sc-bold', 'end') + T(rx + 8, ry + 4, 'R', 'sc-tiny sc-bold');
+  const [mx, my] = P(0, -1.12);
+  s += `<polygon points="${mx - 9},${my + 8} ${mx + 9},${my + 8} ${mx},${my - 8}" class="sc-box"/>`;
+  const H = 120, rw = 9;
+  const tall = (db?: number) => (db === undefined ? 0.5 : Math.max(0, Math.min(1, (db + 60) / 70)));
+  // back to front: the larger the sheet's y, the nearer
+  const cols = m.pos.map((p) => ({ p, u: Math.max(-1, Math.min(1, p.x)), v: vOf(p.y) })).sort((a, b) => P(a.u, a.v)[1] - P(b.u, b.v)[1]);
+  for (const { p, u, v } of cols) {
+    const [a, b] = P(u, v), z = tall(p.level_db) * H, on = p.on && p.patched;
+    s += `<ellipse cx="${a}" cy="${b}" rx="${rw}" ry="${rw / 2}" class="sc-box"/>`;
+    s += `<path d="M${a - rw},${b} L${a - rw},${b - z} A${rw},${rw / 2} 0 0 1 ${a + rw},${b - z} L${a + rw},${b} A${rw},${rw / 2} 0 0 1 ${a - rw},${b} Z" class="sc-contact${on ? ' sc-on' : ''}"/>`;
+    s += `<ellipse cx="${a}" cy="${b - z}" rx="${rw}" ry="${rw / 2}" class="sc-contact"/>`;
+    s += T(a, b - z - 8, String(p.n), 'sc-tiny sc-bold', 'middle');
+    if (p.name && p.name !== `POS ${p.n}`) s += T(a + rw + 4, b - z + 2, esc(cut(p.name, 12)), 'sc-micro');
+  }
   return s;
 }
 
@@ -430,7 +464,7 @@ export function placeMixer(name: string, api: string, d: J | null): Mixer {
       assign: masters.map(() => ({ on: !!p.on && p.level_db > -60 })),
     })),
     buses: masters.map((m, k) => ({ name: `MASTER ${m.n ?? k + 1}`, flow: m.out_flow, also: `${m.channels} CH`, body: `{master: ${m.n ?? 1}}`, ctls: [sel('format', m.format), pot('master_db', m.master_db)], dbfs: peak(m.out_dbfs) })),
-    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs) })) },
+    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs), level_db: typeof p.level_db === 'number' ? p.level_db : undefined })) },
     foot: `EVERY POSITION IS SUMMED TO MONO, PANNED BY WHERE IT STANDS INTO THE MASTER'S FORMAT (2.0 / 4.0 / 5.1).${none ? ' NO REPLY FROM THE TAP AT ' + api + ': DRAWN FROM ITS DEFAULTS (REBUILD THE TAP).' : ''}`,
   };
 }
