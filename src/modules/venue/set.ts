@@ -16,6 +16,7 @@
  * come closer or stand back; a double-click puts the camera back.
  */
 
+import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
 import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
 import { drawProp, type Prop } from './props';
 
@@ -192,7 +193,7 @@ export class PlaceSet {
     const spk = this.place.speakers(mm.format).sort((a, b) => this.cam([b[1], b[2], b[3]])[2] - this.cam([a[1], a[2], a[3]])[2]);
     for (const [name, X, Y, Z, ch] of spk) {
       const m = this.ppm([X, Y, Z]), [px, py] = this.P([X, Y, Z]), bw = 0.7 * m, bh = 1.0 * m;
-      const lvl = this.c.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
+      const lvl = demoOn() ? demoOutDb(ch) : this.c.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
       g.fillStyle = c.spk; g.strokeStyle = glow > 0 ? c.live : c.off; g.lineWidth = 1.5 * dpr;
       g.shadowColor = c.live; g.shadowBlur = glow * 18 * dpr;
       g.fillRect(px - bw / 2, py - bh / 2, bw, bh); g.strokeRect(px - bw / 2, py - bh / 2, bw, bh);
@@ -217,33 +218,17 @@ export class PlaceSet {
       const fl = Math.hypot(this.fw[0], this.fw[2]) || 1, far = this.P([X + (R * this.fw[0]) / fl, y0, Z + (R * this.fw[2]) / fl]);
       const rx = R * m * slim, ry = Math.max(rx * 0.08, Math.min(rx, Math.hypot(far[0] - bx, far[1] - by) * slim));
       this.hits.push({ n: p.n, bx, by, tx, ty, rx, ry, ppm: m });
-      const has = !!p.flow, sig = peak(p.dbfs), live = this.c.online && has && p.on && sig > LIVE_DB && p.level_db > -60;
+      // DEMO (meter-column.ts): an event pretended on every position
+      const demo = demoOn(), has = !!p.flow || demo, sig = demo ? demoDb(p.n) : peak(p.dbfs);
+      const live = (demo || (this.c.online && !!p.flow)) && p.on && sig > LIVE_DB && p.level_db > -60;
       const body = !has || !p.on ? c.off : live ? c.live : c.legend;
       g.beginPath(); g.ellipse(bx, by, rx * 1.35, ry * 1.35, 0, 0, Math.PI * 2);
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
       g.lineWidth = (p.n === this.picked ? 2.5 : 1.2) * dpr; g.strokeStyle = p.n === this.picked ? c.pick : body || c.off; g.stroke();
+      // the column a floating AMS-81 (meter-column.ts), as tall as its level, lit by what it plays
       if (hgt > 0) {
-        const glow = live ? Math.max(0.15, Math.min(1, (sig - LIVE_DB) / -LIVE_DB)) : 0;
-        const side = g.createLinearGradient(bx - rx, 0, bx + rx, 0);
-        side.addColorStop(0, 'rgba(0,0,0,0.55)'); side.addColorStop(0.35, 'rgba(255,255,255,0.12)'); side.addColorStop(1, 'rgba(0,0,0,0.65)');
-        const shape = () => { g.beginPath(); g.moveTo(bx - rx, by); g.lineTo(tx - rx, ty); g.ellipse(tx, ty, rx, ry, 0, Math.PI, 0, true); g.lineTo(bx + rx, by); g.ellipse(bx, by, rx, ry, 0, 0, Math.PI); g.closePath(); };
-        g.save();
-        g.shadowColor = body; g.shadowBlur = glow * 22 * dpr;
-        shape(); g.globalAlpha = (has ? 1 : 0.45) * (0.55 + 0.45 * Math.max(glow, live ? 0 : 0.5)); g.fillStyle = body; g.fill();
-        g.restore();
-        shape(); g.fillStyle = side; g.fill();
-        // its meter: a lit core up the column, as high as the column's share of what it plays (VU-slow)
-        const vu = this.vu(p.n, this.c.online && has && p.on ? sig : -120);
-        if (vu > 0.01) {
-          const [, my] = this.P([X, y0 + hgt * vu, Z]), cw = rx * 0.32;
-          const core = g.createLinearGradient(0, by, 0, ty);
-          core.addColorStop(0, c.live); core.addColorStop(0.8, c.live); core.addColorStop(0.9, c.pick); core.addColorStop(1, '#ef4444');
-          g.save(); g.shadowColor = c.live; g.shadowBlur = 8 * dpr;
-          g.fillStyle = core; g.fillRect(bx - cw, my, cw * 2, Math.max(0, by - my));
-          g.restore();
-        }
-        g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2);
-        g.fillStyle = body; g.fill(); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = dpr; g.stroke();
+        const { vu, pk } = vuOf(`${this.place.key}.${p.n}`, (demo || this.c.online) && has && p.on ? sig : -120);
+        drawColumn({ g, dpr, bx, by, tx, ty, rx, ry, vu, pk, off: c.off, cap: p.n === this.picked ? c.pick : body, dim: !has });
       }
       drawProp(d, what, X, y0, Z);
       g.textAlign = 'center'; g.textBaseline = 'bottom';
@@ -257,16 +242,6 @@ export class PlaceSet {
       if (h && say) { g.fillStyle = c.pick; g.font = font(h.rx * 0.8); g.textBaseline = 'top'; g.fillText(say, h.bx, h.by + h.ry + 3 * dpr); }
     }
     this.place.drawOver?.(d, W, H);
-  }
-
-  /** a position's meter, 0 … 1 (−60 … 0 dBFS), rising and falling like a VU (300 ms) */
-  private vus = new Map<number, { v: number; t: number }>();
-  private vu(n: number, db: number): number {
-    const now = performance.now(), o = this.vus.get(n) ?? { v: 0, t: now };
-    const want = Math.max(0, Math.min(1, (db + 60) / 60)), a = 1 - Math.exp(-(now - o.t) / 300);
-    o.v += (want - o.v) * a; o.t = now;
-    this.vus.set(n, o);
-    return o.v;
   }
 
   private at(e: MouseEvent): [number, number] {

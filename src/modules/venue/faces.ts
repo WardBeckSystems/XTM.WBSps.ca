@@ -8,6 +8,7 @@
  *   M477   MASTER    FORMAT 2.0 / 4.0 / 5.1, its VU, MASTER LEVEL; the place's mix, wbs-<place>-mix
  */
 
+import { demoScrew } from './meter-column';
 import type { Panel, PanelKnob } from '../insert-rack';
 import { panelHtml, vuSize } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
@@ -67,7 +68,7 @@ function pick(c: PlaceClient, n: number, cur: string, label: string): string {
 export const setHtml = (pl: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${pl.key}" data-rack-units="8" aria-label="M456 ${pl.name}" title="${esc(title)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456</span></div>
     <div class="vn-screen"><canvas></canvas></div>
-    <div class="wbs-mod-does">${pl.name}</div>
+    <div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
   </section>`;
 
 /** A red WHAT selector: what stands at the position, drawn on its mark. */

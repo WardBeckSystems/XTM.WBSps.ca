@@ -74,7 +74,7 @@ export interface Strip {
 /** a summing bus across the foot and its master */
 export interface Bus { name: string; flow?: string; also?: string; body?: string; ctls: Ctl[]; dbfs?: number }
 /** a place's plan: its positions where they stand (x −1 left … 1 right, y its range front … back) */
-export interface PlanMap { name: string; yr: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number; level_db?: number }[] }
+export interface PlanMap { name: string; yr: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number; level_db?: number; /** heard this late at the centre point (the TAP's delay_ms) */ ms?: number }[] }
 export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap }
 export interface Drawn { W: number; H: number; body: string; notes: string[] }
 
@@ -322,11 +322,16 @@ function planSvg(m: PlanMap, x: number, y: number): string {
   s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sc-box sc-anc"/>`;
   s += L(cx, y, cx, y + h, 'sc-api') + T(x + 6, y + 14, 'BACK', 'sc-micro') + T(x + 6, y + h - 6, 'FRONT', 'sc-micro')
     + T(x + 6, y + h / 2, 'L', 'sc-tiny sc-bold') + T(x + w - 6, y + h / 2, 'R', 'sc-tiny sc-bold', 'end');
-  const lx = cx, ly = y + h + 18;
-  s += `<polygon points="${lx - 9},${ly + 8} ${lx + 9},${ly + 8} ${lx},${ly - 8}" class="sc-box"/>` + T(lx, ly + 22, 'LISTENER · MASTER', 'sc-micro', 'middle');
+  // the centre point (user, 2026-12-09: "the schematic should put the time relative to the center point"): the
+  // listener in the middle of a place that surrounds it, else at the front; each position's time to it beside it
+  const mid = y0 < 0 && y1 > 0, lx = cx, ly = mid ? py(0) : y + h + 18;
+  s += mid
+    ? `<circle cx="${lx}" cy="${ly}" r="7" class="sc-box"/>` + L(lx - 12, ly, lx + 12, ly) + L(lx, ly - 12, lx, ly + 12) + T(lx + 10, ly + 20, 'CENTRE · 0 ms', 'sc-micro')
+    : `<polygon points="${lx - 9},${ly + 8} ${lx + 9},${ly + 8} ${lx},${ly - 8}" class="sc-box"/>` + T(lx, ly + 22, 'LISTENER · MASTER · 0 ms', 'sc-micro', 'middle');
   m.pos.forEach((p) => {
     const a = px(p.x), b = py(p.y);
-    s += L(a, b, lx, ly - 8, 'sc-api');
+    s += L(a, b, lx, mid ? ly : ly - 8, 'sc-api');
+    if (p.ms !== undefined) s += T(a, b + 24, `${p.ms.toFixed(1)} ms`, 'sc-micro sc-bold', 'middle');
     s += `<circle cx="${a}" cy="${b}" r="11" class="sc-contact${p.on && p.patched ? ' sc-on' : ''}"/>` + T(a, b + 4, String(p.n), 'sc-tiny sc-bold', 'middle');
     if (p.name && p.name !== `POS ${p.n}`) s += T(a + 15, b - 6, esc(cut(p.name, 16)), 'sc-micro');
     if (p.dbfs !== undefined && p.dbfs > -100) s += T(a + 15, b + 8, `${p.dbfs.toFixed(0)} dBFS`, 'sc-micro');
@@ -351,8 +356,12 @@ function isoSvg(m: PlanMap, x: number, y: number): string {
   for (let k = -0.5; k <= 0.51; k += 0.5) s += L(...P(k, -1), ...P(k, 1), 'sc-api') + L(...P(-1, k), ...P(1, k), 'sc-api');
   const [fx, fy] = P(0, -1), [bx, by] = P(0, 1), [lx, ly] = P(-1, 0), [rx, ry] = P(1, 0);
   s += T(fx, fy + 18, 'FRONT', 'sc-micro', 'middle') + T(bx, by - 8, 'BACK', 'sc-micro', 'middle') + T(lx - 8, ly + 4, 'L', 'sc-tiny sc-bold', 'end') + T(rx + 8, ry + 4, 'R', 'sc-tiny sc-bold');
-  const [mx, my] = P(0, -1.12);
-  s += `<polygon points="${mx - 9},${my + 8} ${mx + 9},${my + 8} ${mx},${my - 8}" class="sc-box"/>`;
+  // the centre point: the listener in the middle of a place round it, else at the front; leads to it on the floor
+  const mid = y0 < 0 && y1 > 0, [mx, my] = mid ? P(0, vOf(0)) : P(0, -1.12);
+  s += mid
+    ? `<ellipse cx="${mx}" cy="${my}" rx="10" ry="5" class="sc-box"/>` + L(mx - 16, my, mx + 16, my) + L(mx, my - 8, mx, my + 8) + T(mx + 14, my + 16, 'CENTRE · 0 ms', 'sc-micro')
+    : `<polygon points="${mx - 9},${my + 8} ${mx + 9},${my + 8} ${mx},${my - 8}" class="sc-box"/>`;
+  for (const p of m.pos) { const [a, b] = P(Math.max(-1, Math.min(1, p.x)), vOf(p.y)); s += L(a, b, mx, my, 'sc-api'); }
   const H = 120, rw = 9;
   const tall = (db?: number) => (db === undefined ? 0.5 : Math.max(0, Math.min(1, (db + 60) / 70)));
   // back to front: the larger the sheet's y, the nearer
@@ -363,6 +372,7 @@ function isoSvg(m: PlanMap, x: number, y: number): string {
     s += `<path d="M${a - rw},${b} L${a - rw},${b - z} A${rw},${rw / 2} 0 0 1 ${a + rw},${b - z} L${a + rw},${b} A${rw},${rw / 2} 0 0 1 ${a - rw},${b} Z" class="sc-contact${on ? ' sc-on' : ''}"/>`;
     s += `<ellipse cx="${a}" cy="${b - z}" rx="${rw}" ry="${rw / 2}" class="sc-contact"/>`;
     s += T(a, b - z - 8, String(p.n), 'sc-tiny sc-bold', 'middle');
+    if (p.ms !== undefined) s += T(a, b + 16, `${p.ms.toFixed(1)} ms`, 'sc-micro', 'middle');
     if (p.name && p.name !== `POS ${p.n}`) s += T(a + rw + 4, b - z + 2, esc(cut(p.name, 12)), 'sc-micro');
   }
   return s;
@@ -464,7 +474,7 @@ export function placeMixer(name: string, api: string, d: J | null): Mixer {
       assign: masters.map(() => ({ on: !!p.on && p.level_db > -60 })),
     })),
     buses: masters.map((m, k) => ({ name: `MASTER ${m.n ?? k + 1}`, flow: m.out_flow, also: `${m.channels} CH`, body: `{master: ${m.n ?? 1}}`, ctls: [sel('format', m.format), pot('master_db', m.master_db)], dbfs: peak(m.out_dbfs) })),
-    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs), level_db: typeof p.level_db === 'number' ? p.level_db : undefined })) },
+    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs), level_db: typeof p.level_db === 'number' ? p.level_db : undefined, ms: typeof p.delay_ms === 'number' ? p.delay_ms : undefined })) },
     foot: `EVERY POSITION IS SUMMED TO MONO, PANNED BY WHERE IT STANDS INTO THE MASTER'S FORMAT (2.0 / 4.0 / 5.1).${none ? ' NO REPLY FROM THE TAP AT ' + api + ': DRAWN FROM ITS DEFAULTS (REBUILD THE TAP).' : ''}`,
   };
 }

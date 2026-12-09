@@ -12,6 +12,7 @@ import { setDotName } from '../../views/xtm/lib/dot-name';
 import { openDotKeyboard } from '../../views/xtm/lib/dot-keyboard';
 import { PlaceClient, PlaceNames, PlaceProps, POSITIONS, FORMATS } from './client';
 import type { Prop } from './props';
+import { demoOn, demoDb, demoOutDb, installDemo } from './meter-column';
 import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob } from './faces';
 import { PlaceSet, type Place } from './set';
 
@@ -38,6 +39,7 @@ export class PlaceView {
 
   build(): this {
     installKnobDefs();
+    installDemo();
     this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1)}${masterHtml(this.c, this.place)}</div>`;
     this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
     this.c.onChange(() => this.render());
@@ -130,17 +132,17 @@ export class PlaceView {
 
   private paint(): void {
     this.set.draw();
-    const fresh = this.c.stamp !== this.stamp;
+    const fresh = this.c.stamp !== this.stamp || demoOn();
     this.stamp = this.c.stamp;
     if (fresh) {
       const p = this.c.pos(this.set.picked);
-      const lit = this.c.online && !!p.flow && Math.max(-120, ...p.dbfs) > -50;
+      const lit = demoOn() ? p.on && demoDb(p.n) > -50 : this.c.online && !!p.flow && Math.max(-120, ...p.dbfs) > -50;
       this.el.querySelector('[data-vn="POS"] [data-ir-lamp="sig"]')?.classList.toggle('lit', lit);
       const knob = this.el.querySelector<HTMLElement>('[data-vn="POS"] .ir-knob[data-ir-key="lv"]');
       if (knob && !this.dragging) knob.querySelectorAll('.ir-rot').forEach((g) => g.setAttribute('transform', `rotate(${(-150 + 300 * toT(levelKnob(), p.level_db)).toFixed(1)})`));
     }
     const needle = this.el.querySelector('[data-vn="MASTER"] [data-ir-vu="out"] .ir-vu-needle');
     const d = this.c.s.master.out_dbfs;
-    if (needle) moveVane(needle, this.c.online && d.length ? Math.max(...d) + 20 : -30);
+    if (needle) moveVane(needle, demoOn() ? Math.max(demoOutDb(0), demoOutDb(1)) + 20 : this.c.online && d.length ? Math.max(...d) + 20 : -30);
   }
 }

@@ -232,6 +232,15 @@ it; a pick opens that map. POSITION 1 … 16's sources are one set for every map
 `xtm.placement.inputs`): a map shown tells its TAP mix any it had otherwise. SCHEMATIC has one PLACEMENT sheet, the
 map picked.
 
+The columns are floating AMS-81 VU meters (src/modules/venue/meter-column.ts; user, 2026-12-09: "the pillers to be a set
+of floating vu meters that light up using the … ams81 vu meter", "the towers to light up"): its sixteen segments as
+rings up the column's height (its level), lit in the POD-22's colours to what it plays (VU 300 ms, 0 VU = −18 dBFS,
+peak held 1.5 s). The M456's bottom screw is DEMO ("a demo button that pretends to feed signals to all the meters", "to
+simulate an event"): talkers, a band, a crowd and a cheer every ~17 s on every position, speaker, POSITION lamp and
+MASTER needle; nothing sent to the TAP; the screw green while on. The schematic's plan and isometric views mark the
+centre point (the listener, 0 ms) with a lead from each position, and write each position's time to it (the TAP's
+delay_ms; user: "the schematic should put the time relative to the center point").
+
 Every place is its own repo named PLACE.<NAME>.WBSps.ca (user, 2026-12-08: "these are called PLACE.STUDIO.wbsps.ca"):
 PLACE.STAGE, ARENA, STADIUM, STUDIO, GATHERING, STUDIOAUDIENCE, CONCERTHALL, OPENFIELD.
 
