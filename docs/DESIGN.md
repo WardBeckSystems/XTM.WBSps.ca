@@ -535,3 +535,4 @@ wrote on keeps their writing. MIX → SUMMING: eight M473 sub-groups ("this is a
 per channel, folded to stereo onto M1 / M2 (4.0 and 5.1 by the ITU fold), the four AUX as the M470R's, the P&G fader,
 ON. Sub-group 1 starts on the placement's mix. TAP: Faders.WBSps.ca/rust, /api/faders {group}.
 The schematic has a CLOSE (✕, top left) and closes on Esc: its rack shows what it had before (user, 2026-12-09).
+The MP8 VUs stand in one straight column beside their screens, with no name box on the meter (user, 2026-12-09: "make this a single row", "delete the overly on the meter").
