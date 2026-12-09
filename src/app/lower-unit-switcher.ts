@@ -1218,8 +1218,11 @@ export function initLowerUnitSwitcher(): void {
   };
   // and back: the rack holding `v` shows what it had before
   (window as any).xtmRackBack = (v: LowerUnitMode): void => {
-    const [w, p] = before.get(v) ?? ['routing', 0];
-    if (rackA === v) setMode(w === rackB ? 'routing' : w, p);
+    // nothing before it (opened from the menu or an address): its partner, the FADER ROUTE's faders, never the router
+    // (user, 2026-12-09: "pushing the fader button goes to the router for some reason")
+    const [w, p] = before.get(v) ?? [PARTNER[v] ?? 'routing', 0];
+    before.delete(v);
+    if (rackA === v) setMode(w === rackB && twoRacks() ? (PARTNER[v] && PARTNER[v] !== rackB ? PARTNER[v]! : 'routing') : w, p);
     else if (rackB === v) putB(w === rackA ? 'monitoring' : w, p);
   };
   // a view closed (user, 2026-12-09: "the schematic view needs a close and should close on esc key"): its rack shows
