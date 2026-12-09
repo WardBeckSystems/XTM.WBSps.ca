@@ -588,3 +588,4 @@ SKOTEL TCG-80: a real TAP generator (wbs-ltc-skotel, 30 / 29.97 DF, RUN / HOLD, 
 SCHEMATIC: PLACEMENT is sheet 1; FILTERS, DYNAMICS, REVERB (insert racks, /api/racks) and RECORDER (/api/sprockets) sheets added (user, 2026-12-09).
 MP8: with room to spare each VU sits beside its own crosspoint row; a short desktop window (xtm-small) shows no rack, only meters + loudness (user, 2026-12-09).
 M466C/L/D: knobs, scales and the GR/VU key 1:1 at the M466 places (+5 mm across); the LIM knobs lower, at the COMP row (user, 2026-12-09).
+M406B VU/GR key moved to the M406M (its own local key, the M466 white key style) (user, 2026-12-09).
