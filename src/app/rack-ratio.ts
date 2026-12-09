@@ -306,6 +306,12 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
     // blanks that would hang off the right-hand end go (the rack never scrolls for a blank)
     const rb = bay.querySelectorAll<HTMLElement>(':scope > .rack-blank-r');
     for (let k = rb.length - 1; k >= 0 && bay.scrollWidth > bay.clientWidth + 1; k--) rb[k].remove();
+    // the last blank of every row takes the part-module the row leaves, on one rack or stacked racks alike (user,
+    // 2026-12-09: "the blank space does strange things": it grew on a lone rack only, and a stacked one kept a bare strip)
+    if (!east) {
+      const bl = [...bay.querySelectorAll<HTMLElement>('.rack-blank')];
+      bl.forEach((b, k) => b.classList.toggle('rack-blank-end', !bl[k + 1] || bl[k + 1].offsetTop !== b.offsetTop));
+    }
   });
 }
 

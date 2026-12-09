@@ -361,7 +361,8 @@
    at the end, not a sliver at each side (user, 2026-12-03: "a full module instead of 2 cheeks"). */
 /* (!important: every module is pinned to its width above, the blank too, so without it the rack stopped short of its end
    and left a bare strip — user, 2026-12-08: "something is too wide?") */
-.routing-unit:not(.rack-cascade) .rack-blank-r:last-child { flex: 1 0 auto !important; max-width: none !important; }
+/* the last blank of every row (rack-ratio.ts marks it), one rack or stacked: never a bare strip (user, 2026-12-09) */
+.routing-unit:not([data-rack-align="east"]) .rack-blank-end { flex: 1 0 auto !important; max-width: none !important; }
 /* sticky east (data-rack-align="east": the Monitoring rack): the modules at the right-hand end, the blanks before them,
    the first blank growing by the part-module left over (src/app/rack-ratio.ts blanks) */
 .routing-unit[data-rack-align="east"]:not(.rack-cascade) .wbs-bay { justify-content: flex-end !important; }

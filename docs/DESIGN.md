@@ -574,3 +574,4 @@ M466C / M466L / M466D laid out as the M467: the VU top left, its keys and SENS /
 PULL on every placement (venues, SPORTS, STAGE): the mic and its tower lifted off the floor or sunk, a dashed plumb line to the mark; the M470F PULL knob left of centre up, past half way down (user, 2026-12-09).
 M466C/L/D: SENS (top) and MAKEUP (under the key / lamps) right of the VU on every one; below, two rows of two (SLOPE · RLS, RANGE · RLS side by side).
 MP8 VUs: the cropped face fills its box (364:256), as tall as the row spacing, centred on the module (user, 2026-12-09: "bigger meters").
+MP8: the fan runs from under the head to the foot screw (the last VU kisses it). Rack blanks: the last blank of every row grows by the part-module left over, one rack or stacked racks alike (rack-ratio.ts .rack-blank-end; user, 2026-12-09).
