@@ -155,10 +155,11 @@ generators, FILTERS / DYNAMICS their racks, PRE-MIX, STAGE, FADERS, TURRET, SPRO
 
 The router is two racks (2026-12-08: "this should also be 8 inputs … route those 8 to the top meters in one rack and
 then another set of top meters in the second rack", "16 buttons so 8 and 8", "X 2", "but with 8 inputs total", "and
-then each module chooses one of those 8"). Each rack is the M498 (two modules: the eight inputs' screens, their VUs)
+then each module chooses one of those 8"). Each rack is the MP8 (was M498; two modules: the eight inputs' screens and their VUs, side by side, spread evenly down
+the whole module, each VU as tall as the spacing allows, 2026-12-08: "spaced out", "larger meters", "8 meters using the space")
 and eight output modules (POD02), one output each: its meter on top, under it a key per input, one lit (an output takes
 one input; the lit key again clears it). Rack 1: MTR 1-4 and RTR 1-4; rack 2 (its own tab, ROUTING 2; in APK.audio
-the rack under, SELF_PAIR): RTR 5-12. Rack 2's M498 is a mirror of the first: the same eight inputs, picked and named
+the rack under, SELF_PAIR): RTR 5-12. Rack 2's MP8 is a mirror of the first: the same eight inputs, picked and named
 on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (MXL67-1 … 6: the
 repeater, the tones, the Bit Spitter, the loop outs) are not in the grid: they send their own source, shown in the
 transmitters tab only.
