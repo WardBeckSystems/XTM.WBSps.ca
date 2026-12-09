@@ -128,6 +128,13 @@ export async function initApp(): Promise<void> {
       // …in both McCurdy themes (user, 2026-12-09: "this big phase meter needs the full bezel as well")
       if (document.body.classList.contains('theme-mccurdy') || document.body.classList.contains('theme-mccurdy-dark')) {
         const { bx, by } = MC_BEZEL;
+        // the whole of it: the bezel and the meter's own housing below the glass (user, 2026-12-09: "full phase meter")
+        const bb = (id: string) => { try { const r = (document.getElementById(id) as unknown as SVGGraphicsElement | null)?.getBBox(); return r && r.width ? r : null; } catch { return null; } };
+        const a = bb('xtm_meter_group_0'), z = bb('mc_bezel_0');
+        if (a && z) {
+          const x0 = Math.min(a.x, z.x) - 4, y0 = Math.min(a.y, z.y) - 4;
+          return [x0, y0, Math.max(a.x + a.width, z.x + z.width) + 4 - x0, Math.max(a.y + a.height, z.y + z.height) + 6 - y0];
+        }
         return [MX[0]! - 290 - bx - 4, MYc - 145 - by - 4, 580 + 2 * bx + 8, 290 + 2 * by + 10];
       }
       return [MX[0]! - 312, 42, 624, 252]; // cropped just below the glass: the housing's lower lip goes first
