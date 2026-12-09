@@ -191,3 +191,11 @@ html body .routing-console-rack .pg-tp-why { color: #ff664d; }
 html body .routing-console-rack .pg-fix-open { background: radial-gradient(circle at 35% 30%, #ffea4d, #e5b800 65%, #9c7a00); color: #0c0e10; }
 html body .routing-console-rack .pg-errors { color: #ff664d; font-family: var(--m460-font); }
 html body .routing-console-rack .pg-errors b { color: var(--m460-ink); }
+
+/* the eye column is a module, CM-510 (user, 2026-12-09: "this needs a module # CM-510", "it also is a not aluminum
+   colored"): the theme's plate and trim, its screws the module's own (a theme's .wbs-mod face wins over this) */
+html body .routing-console-rack .rc-eye-col.wbs-mod {
+  background: var(--wbs-face); border: 0; border-radius: 0; box-shadow: none; color: var(--wbs-ink, #e6eaee);
+  padding: 6px 12px 26px; max-width: none;
+}
+html body .routing-console-rack .rc-eye-col.wbs-mod > .wbs-mod-top { width: 100%; }

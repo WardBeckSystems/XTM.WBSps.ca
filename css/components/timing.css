@@ -121,3 +121,6 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .tm-rx-off { margin-top: auto; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .tm-rx-off-val { display: flex; flex-direction: column; gap: 2px; }
 .tm-rx-off-val .tm-dm.dm-name { width: 100%; max-width: none; }
+/* the NTP / PTP screens: eight larger letters, a longer value always scrolling (user, 2026-12-09: "larger dots",
+   "scroll long names") */
+.tm-dm.dm-name .dm-run { animation: dm-scroll var(--dm-dur, 6s) linear infinite; }

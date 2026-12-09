@@ -17,7 +17,8 @@ import { dotName } from './xtm/lib/dot-name';
 
 /* The NTP / PTP modules' readings on red dot matrix, their names in the panel's silkscreen (user, 2026-12-08: "all the
    values should be red Dot matrix and the label should be silkscreen coloured on the panel"); a longer one scrolls. */
-const VAL_COLS = 11;
+// eight letters a screen, the dots larger (user, 2026-12-09: "larger dots"); a longer value scrolls all the time ("scroll long names")
+const VAL_COLS = 8;
 // the dot font has no em dash: nothing known shows as a short dash
 const dm = (v: unknown, cols = VAL_COLS) => dotName(String(v ?? '-').replace(/[—–]/g, '-').replace(/µ/g, 'u'), cols, 'tm-dm');
 
@@ -355,7 +356,7 @@ export class TimingView {
             <span class="tm-rx-lamp tm-rx-heard${n.synchronized ? ' on' : ''}"><i></i>SYNC</span>
             <span class="tm-rx-lamp${n.nrc ? ' on' : ''}" title="Time from the NRC (National Research Council Canada)"><i></i>NRC</span>
           </div>
-          <div class="tm-rx-id">${dm(n.daemon ?? '—', 16)}</div>
+          <div class="tm-rx-id">${dm(n.daemon ?? "—")}</div>
           <div class="tm-co">${servers.map((x) => `
             <div class="tm-co-row${x.name === using ? ' on' : ''}" title="${esc(`${x.role}: ${x.name}${x.name === using ? ' (in use)' : ''}`)}"><i></i><span>${esc(x.role)}</span>${dm(x.name)}</div>`).join('')}
           </div>
@@ -378,6 +379,11 @@ export class TimingView {
     const last = (n.receipts ?? [])[0] ?? {};
     const using = TimingView.ntpInUse(n);
     const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
+    // a server standing by: what it answered the TAP's own query (cold standby; user, 2026-12-09: "this should capture
+    // the values here anyway so there is still a cold standby", "it should get it"); a TAP without probes: standby
+    const standby = (p: any) => !p ? row('state', 'standby')
+      : p.state !== 'standby' ? `${row('state', p.state)}${p.address ? row('address', p.address) : ''}`
+      : `${row('state', 'standby')}${row('address', p.address)}${row('stratum', p.stratum)}${row('offset', p.offset)}${row('delay', p.delay)}${row('root dist.', p.root_distance)}${row('leap', p.leap)}${row('ref id', p.refid)}${row('received', p.t ? hms(p.t) : '—')}`;
     let servers = TimingView.ntpServers(n);
     // a clock on a server not in its lists (or a TAP without server_name): that server, as it reports it
     if (!servers.some((x) => x.name === using) && (using || st.server)) servers = [{ name: using || st.server, role: 'IN USE' }, ...servers];
@@ -391,11 +397,11 @@ export class TimingView {
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp tm-rx-heard${on && n.synchronized ? ' on' : ''}"><i></i>IN USE</span>
           </div>
-          <div class="tm-rx-id">${dm(x.name, 16)}</div>
+          <div class="tm-rx-id">${dm(x.name)}</div>
           ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server) : ''}${row('stratum', st.stratum ?? last.stratum)}${row('offset', st.offset ?? last.offset)}${row('delay', st.delay ?? last.delay)}
           ${row('jitter', st.jitter ?? last.jitter)}${row('poll', st.poll_interval ?? last.poll)}${row('root dist.', st.root_distance)}
           ${row('frequency', st.frequency)}${row('leap', st.leap)}
-          ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}` : row('state', 'standby')}
+          ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}` : standby(n.probes?.[x.name])}
         </div>
         <div class="wbs-mod-does">${esc(x.role)}</div>
       </section>`;

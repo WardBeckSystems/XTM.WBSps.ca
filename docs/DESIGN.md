@@ -517,3 +517,10 @@ wr.rowRx). Picking the row's own source again lets the line go back to being the
 The M401 (the M466S's DSP) is olive green in every theme, as the WBS 401-3 STEREO NOISE SUPPRESSOR (user, 2026-12-09:
 "the module should be this colour with these style of knobs and switches"): black engraving, big black fluted knobs with
 black caps, the red keys in a chrome bezel, the other keys smoked black lenses (css/components/insert-rack.css).
+
+### CM-510, NTP screens, NTP cold standby
+
+The data tab's eye column is a module like the rest: CM-510, three wide, the theme's plate (user, 2026-12-09: "this needs
+a module # CM-510", "it also is a not aluminum colored"). The NTP / PTP screens are eight letters with larger dots, a
+longer value always scrolling ("larger dots", "scroll long names"). A standing-by NTP-RX shows what its server answered
+the TAP's own SNTP query (every 2 min, /api/ntp probes; "so there is still a cold standby").

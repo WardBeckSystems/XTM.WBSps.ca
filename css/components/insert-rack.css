@@ -245,3 +245,7 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] :is(.ir-push-white, .ir-push-bl
 }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-push.active { filter: brightness(0.8); }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-push-red.active { box-shadow: 0 0 0 calc(var(--u, 1px) * 1.1) #e9ecee, 0 0 0 calc(var(--u, 1px) * 1.5) #6b7076, 0 0 10px #ff3b2b !important; filter: none; }
+/* the two-flute knob's drop shadow (insert-rack.ts panelKnobSvg `flute`) */
+.ir-fl-shadow { fill: #000; opacity: 0.22; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-scale text { font-family: 'DIN Alternate', 'Bahnschrift', 'Franklin Gothic Medium', 'Arial Narrow', 'Roboto Condensed', sans-serif; font-stretch: condensed; font-weight: 600; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .wbs-mod-does { letter-spacing: -0.02em; font-size: 0.74em; }

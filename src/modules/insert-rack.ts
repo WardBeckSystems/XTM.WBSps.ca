@@ -93,6 +93,9 @@ export interface PanelKnob extends KnobCtl {
   /** the winged outer ring of a concentric pair (the 400-series style guide, 2026-12-07): a tab each side, the white
    *  pointer on the one at `arc`'s reading */
   wing?: boolean;
+  /** the two-flute knob (user, 2026-12-09, the M401's: "wbs-2flute-knob"): a ribbed black barrel, its cap split by a
+   *  ridge into two flutes, a white dot the pointer */
+  flute?: boolean;
   /** the small knob on a winged ring, at the same `at`: its cap alone, the ring's collar round it */
   onRing?: boolean;
   /** the legends' radius in mm (default skirt + 3.5): an `onRing` knob's scale sits outside its ring */
@@ -266,6 +269,11 @@ const KNOB_DEFS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true">
   + grad('ir-skirt-grey', ['#f1f5f9', '#b6bec8', '#6b7684'], 0.7, 0.4, 0.35)
   + grad('ir-cap-grey', ['#ffffff', '#cbd5e1', '#8b95a3'], 0.65, 0.35, 0.3)
   + (Object.keys(CAPS) as Cap[]).map((k) => grad(`ir-cap-${k}`, CAPS[k], 0.65, 0.35, 0.3)).join('')
+  // the two-flute knob's barrel, cap rim and flutes (the user's wbs-2flute-knob, 2026-12-09)
+  + `<linearGradient id="ir-fl-barrel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3d40"/><stop offset="0.5" stop-color="#1e1f21"/><stop offset="1" stop-color="#0e0f10"/></linearGradient>`
+  + `<linearGradient id="ir-fl-rim" x1="0.2" y1="0.15" x2="0.85" y2="0.85"><stop offset="0" stop-color="#4e5155"/><stop offset="0.5" stop-color="#27292c"/><stop offset="1" stop-color="#121315"/></linearGradient>`
+  + `<linearGradient id="ir-fl-left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#474a4e"/><stop offset="1" stop-color="#282a2d"/></linearGradient>`
+  + `<linearGradient id="ir-fl-right" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35373a"/><stop offset="1" stop-color="#18191b"/></linearGradient>`
   + VU_DEFS
   + `</defs></svg>`;
 
@@ -341,7 +349,18 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
   const f = (n: number) => (n * r).toFixed(2);
   const ptr = (len: number) => `<g class="ir-rot ir-ptr ir-ptr-${cap}" ${rot}><line x1="0" y1="0" x2="0" y2="${f(-len)}"/></g>`;
   let body: string;
-  if (k.onRing) {
+  if (k.flute) {
+    // the pasted knob drawn at radius 41: scaled to this one's
+    const u = (n: number) => ((n * r) / 41).toFixed(2);
+    const ribs = Array.from({ length: 24 }, (_, i) => { const a = (i * Math.PI) / 12, sx = Math.sin(a), cy = -Math.cos(a); return `<line x1="${u(40.5 * sx)}" y1="${u(40.5 * cy)}" x2="${u(33 * sx)}" y2="${u(33 * cy)}"/>`; }).join('');
+    body = `<ellipse class="ir-fl-shadow" cx="${u(4)}" cy="${u(7)}" rx="${u(42)}" ry="${u(41)}"/>`
+      + `<g class="ir-rot" ${rot}><circle r="${u(41)}" fill="url(#ir-fl-barrel)" stroke="#111213" stroke-width="${u(1.2)}"/>`
+      + `<g class="ir-fl-ribs" stroke="#404347" stroke-width="${u(2.4)}" stroke-linecap="round">${ribs}</g>`
+      + `<circle r="${u(33.5)}" fill="url(#ir-fl-rim)" stroke="#55585c" stroke-width="${u(0.9)}"/>`
+      + `<path d="M0 ${u(-32.5)} A${u(32.5)} ${u(32.5)} 0 0 0 0 ${u(32.5)} Z" fill="url(#ir-fl-left)"/><path d="M0 ${u(-32.5)} A${u(32.5)} ${u(32.5)} 0 0 1 0 ${u(32.5)} Z" fill="url(#ir-fl-right)"/>`
+      + `<line x1="0" y1="${u(-32.5)}" x2="0" y2="${u(32.5)}" stroke="#5b5e63" stroke-width="${u(1.2)}"/>`
+      + `<circle class="ir-fl-dot" cy="${u(-16.5)}" r="${u(5.8)}" fill="#f2f3ef" stroke="#18191b" stroke-width="${u(0.6)}"/></g>`;
+  } else if (k.onRing) {
     body = `<circle class="ir-cap ir-grip" r="${f(1)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.96)}"/>${ptr(0.9)}`;
   } else if (k.wing) {
     // the tabs (the guide's 200-unit knob: skirt 68, tab ±8 at 84 to ±5 at 56), the white pointer on the reading one

@@ -250,7 +250,10 @@ export class DataStreamView {
         <!-- TOP STUDIO MONITORING DECK: SCANALYZER AUDIO EYE + DUAL STUDIO ANALOG VU METERS -->
         <div class="rc-top-monitoring-deck">
           <!-- LEFT PANE: Scanalyzer Audio Eye Visualizer & Phase Correlation Bar -->
-          <div class="rc-deck-col rc-eye-col" data-rack-units="3">
+          <!-- a module like the rest: CM-510, the theme's plate (user, 2026-12-09: "this needs a module # CM-510", "it also
+               is a not aluminum colored") -->
+          <div class="rc-deck-col rc-eye-col wbs-mod" data-rack-units="3" style="--rack-units:3" aria-label="CM-510 Audio Eye">
+            <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-510</span></div>
             <!-- INPUT 1-4 rings across the top, the big eye under them -->
             <!-- no INPUT 1-4 eyes here: the scope always shows what the meters show (user, 2026-12-01) -->
 
