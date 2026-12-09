@@ -74,8 +74,10 @@ export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, 
   `<g${id ? ` id="${id}"` : ''} class="${cls}" transform="rotate(-48 200 252)" filter="url(#sqvu-shadow)"><rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}" fill="${fill}"/></g>`;
 
 /** The square VU's drawing; its needle (.ir-vusq-needle) turned by moveDial, or `needles` (sqvuNeedle) in its place */
-export const squareVuSvg = (needles = sqvuNeedle()): string => `<svg viewBox="0 0 400 400" aria-hidden="true">`
-  + `<path d="M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z" fill="url(#sqvu-case)" stroke="#000" stroke-opacity=".45" stroke-width="2"/>` // the case: the theme's plate showing through, its edges shaded (user, 2026-12-08: "the bg of the square should match the theme")
+/** `short`: the variant with the bezel under the window cut in half, its top flush (user, 2026-12-09: "the bezel at the
+ *  bottom cut the bezel in half as a variant of the meter"; the POD02) — viewBox 400 × 300 from y 17 */
+export const squareVuSvg = (needles = sqvuNeedle(), short = false): string => `<svg viewBox="${short ? '0 17 400 300' : '0 0 400 400'}" aria-hidden="true">`
+  + `<path d="${short ? 'M38 18L362 18Q380 18 380 36L381 298Q381 316 363 316L37 316Q19 316 19 298L20 36Q20 18 38 18Z' : 'M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z'}" fill="url(#sqvu-case)" stroke="#000" stroke-opacity=".45" stroke-width="2"/>` // the case: the theme's plate showing through, its edges shaded (user, 2026-12-08: "the bg of the square should match the theme")
   + `<path d="M38 19.5L362 19.5" stroke="#48484e" stroke-width="1.5" stroke-linecap="round"/>`
   + `<g clip-path="url(#sqvu-window)">`
   + `<rect class="ir-vu-card" x="30" y="20" width="340" height="235" fill="url(#ir-vu-card)"/><rect class="ir-vu-lamp" x="30" y="20" width="340" height="235" fill="url(#ir-vu-lamp-bot)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-top)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-side)"/>`

@@ -502,4 +502,5 @@ the stations, IFBs and keys as strips. A rack the running TAP does not have says
 
 The POD02's VU sits right under its top screw (user, 2026-12-09: "I would like the meter up kissing the screw almost"),
 and a piece of masking tape is always on the case's black under the window, blank until written ("then masking tape on
-the VU"; masking-tape.ts chinHtml `always`). The foot keeps the MTR/RTR tag and what is routed.
+the VU"; masking-tape.ts chinHtml `always`). The foot keeps the MTR/RTR tag and what is routed. Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
+bezel under the window halved, the case flush at the top of its box; "cut the bezel in half as a variant of the meter").
