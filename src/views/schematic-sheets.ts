@@ -75,7 +75,9 @@ export interface Strip {
 export interface Bus { name: string; flow?: string; also?: string; body?: string; ctls: Ctl[]; dbfs?: number }
 /** a place's plan: its positions where they stand (x −1 left … 1 right, y its range front … back) */
 export interface PlanMap { name: string; yr: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number; level_db?: number; /** heard this late at the centre point (the TAP's delay_ms) */ ms?: number }[] }
-export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap }
+/** a placement's patch past its positions (Placements.WBSps.ca): talkers through their M7886 turret, athletes */
+export interface TalkRow { ch: number; name: string; mic: string; at?: string; role?: string; box?: string }
+export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap; talk?: TalkRow[] }
 export interface Drawn { W: number; H: number; body: string; notes: string[] }
 
 // ───────────────────────── the symbols ─────────────────────────
@@ -301,13 +303,58 @@ export function mixer(m: Mixer, W = 2560): Drawn {
   });
   if (m.buses.length) s += T(mx, bus0 - 40, 'MASTERS · BUS OUTPUTS', 'sc-head');
   let H = Math.max(footY + 420, 1300);
-  if (m.map) { const top = footY + 90; s += planSvg(m.map, x0, top) + isoSvg(m.map, x0 + 960, top); H = Math.max(H, top + 560); }
+  let below = footY + 90;
+  if (m.map) { s += planSvg(m.map, x0, below) + isoSvg(m.map, x0 + 960, below); below += 560; H = Math.max(H, below); }
+  if (m.talk?.length) { const top = below + 60; const t = talkSvg(m.talk, x0, top, Math.min(1500, W - 70 - x0)); s += t.s; H = Math.max(H, top + t.h + 320); }
   return { W, H, body: s, notes: [
     'DOTTED LINES = EXTERNAL CONTROL (HTTP API). THE TOP BUS IS THE URL; EACH STRIP\'S DROP CARRIES ITS POST BODY.',
     'EACH CONTROL\'S JSON KEY AND PRESENT VALUE WRITTEN BESIDE IT; WIPERS AND BLADES WHERE THE TAP SAYS THEY ARE.',
     'POTS: SET BY ITS KEY IN dB (−60 = OFF). KEYS: TRUE = CLOSED. SELECTORS: THE VALUE IN THE BOX.',
     ...(m.foot ? [m.foot] : []),
   ] };
+}
+
+/** The talent and the athletes (user, 2026-12-09: "all the sports need a host and commentator … those should always go
+ *  to announcer boxes THEN to the console", "courtside reporters and field reporters also get announce boxes", "Booth",
+ *  "Field level", "spotter for the winter sports", "each athlete needs a channel", "any talent that talks gets an
+ *  announce turret"): each talker's mic → its M7886 announcer turret → the console, grouped by where they are; the
+ *  athletes' radio mics, a channel each, straight to the console. */
+function talkSvg(rows: TalkRow[], x: number, y: number, w: number): { s: string; h: number } {
+  let s = T(x, y - 14, 'TALENT · ANNOUNCER TURRETS · CONSOLE', 'sc-head');
+  const talk = rows.filter((r) => r.box), ath = rows.filter((r) => !r.box && r.at === 'FIELD OF PLAY');
+  const conX = x + w - 150, rowH = 34;
+  let yy = y + 30;
+  const groups = [...new Set(talk.map((r) => r.at ?? 'AT THE VENUE'))];
+  const top = yy;
+  if (talk.length) s += T(x + 505, yy - 12, 'M7886 ANNOUNCER TURRET', 'sc-micro sc-bold', 'middle');
+  for (const g of groups) {
+    s += T(x, yy, esc(g), 'sc-sub'); yy += 20;
+    for (const r of talk.filter((t) => (t.at ?? 'AT THE VENUE') === g)) {
+      const cy = yy + 8;
+      s += `<circle cx="${x + 14}" cy="${cy}" r="9" class="sc-contact"/>` + L(x + 8, cy + 9, x + 20, cy + 9);
+      s += T(x + 32, cy - 2, `CH ${r.ch} · ${esc(r.name)}`, 'sc-tiny sc-bold') + T(x + 32, cy + 10, esc(`${r.role ?? ''} · ${r.mic}`.toUpperCase()), 'sc-micro');
+      const bx = x + 420;
+      s += L(x + 23, cy, bx, cy, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+      s += `<rect x="${bx}" y="${cy - 13}" width="170" height="26" class="sc-box"/>` + T(bx + 85, cy + 4, esc(r.box!), 'sc-tiny sc-bold', 'middle');
+      s += L(bx + 170, cy, conX, cy, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+      yy += rowH;
+    }
+    yy += 10;
+  }
+  if (talk.length) s += `<rect x="${conX}" y="${top - 10}" width="140" height="${yy - top}" class="sc-box"/>` + T(conX + 70, top + (yy - top) / 2, 'CONSOLE', 'sc-title', 'middle');
+  if (ath.length) {
+    yy += 20;
+    s += T(x, yy, `FIELD OF PLAY · ${ath.length === 1 ? 'THE ATHLETE' : `${ath.length} ATHLETES, A CHANNEL EACH`} (RADIO LAVALIER) → CONSOLE`, 'sc-sub'); yy += 16;
+    const per = Math.max(1, Math.floor((w - 160) / 150)), y0 = yy;
+    ath.forEach((r, i) => {
+      const ax = x + (i % per) * 150, ay = y0 + Math.floor(i / per) * 26 + 10;
+      s += `<circle cx="${ax + 8}" cy="${ay}" r="6" class="sc-contact"/>` + T(ax + 20, ay + 4, `${r.ch} ${esc(r.name)}`, 'sc-micro');
+    });
+    yy = y0 + Math.ceil(ath.length / per) * 26 + 10;
+    s += L(x + per * 150 - 10, (y0 + yy) / 2, conX, (y0 + yy) / 2, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+    s += `<rect x="${conX}" y="${y0 - 4}" width="140" height="${yy - y0}" class="sc-box"/>` + T(conX + 70, (y0 + yy) / 2 + 4, 'CONSOLE', 'sc-title', 'middle');
+  }
+  return { s, h: yy - y };
 }
 
 /** A place's plan (user, 2026-12-08: "the places and the sports should have the map of the positions on the

@@ -67,13 +67,21 @@ export interface Field {
   floor: Shape[];
   /** sixteen marks, the pan's (x, y) −1 … 1 inside the circle, and who stands there (8 letters) */
   home: [number, number, string][];
+  /** the whole patch list: the sixteen positions, then (sports) the talent and the athletes (Placements.WBSps.ca) */
+  patch?: PatchRow[];
 }
 
 export interface Catalogue { columns: string[]; fields: Field[] }
 
 /** one placement's file (Placements.WBSps.ca placements/<rack>.<key>.json): its patch list, then its floor */
-interface PatchRow { ch: number; name: string; mic: string; pattern: string; x: number; y: number }
-type PlacementFile = Omit<Field, 'home'> & { rack: string; patch: PatchRow[] };
+export interface PatchRow {
+  ch: number; name: string; mic: string; pattern: string; x: number; y: number;
+  /** past the sixteen positions: where the talent is (ANNOUNCER BOOTH, FIELD LEVEL) or FIELD OF PLAY (an athlete) */
+  at?: string; role?: string;
+  /** any talent that talks: its announcer turret, M7886 n, THEN the console (user, 2026-12-09) */
+  box?: string; to?: string;
+}
+type PlacementFile = Omit<Field, 'home' | 'patch'> & { rack: string; patch: PatchRow[] };
 const FILES = import.meta.glob<PlacementFile>('../../../Placements.WBSps.ca/placements/*.json', { eager: true, import: 'default' });
 import INDEX from '../../../Placements.WBSps.ca/index.json';
 /** a rack's catalogue from the placements' own files (user, 2026-12-09: "each of these placements is a JSON file",
@@ -82,9 +90,14 @@ export function catalogue(rack: 'sports' | 'places'): Catalogue {
   const ix = (INDEX as unknown as Record<string, { columns: string[]; order: string[] }>)[rack]!;
   const byKey = new Map(Object.values(FILES).filter((f) => f.rack === rack).map((f) => [f.key, f]));
   const fields = ix.order.map((k) => byKey.get(k)).filter((f): f is PlacementFile => !!f).map(({ patch, rack: _r, ...f }) => ({
-    ...f, home: patch.map((p) => [p.x, p.y, p.name] as [number, number, string]),
+    ...f, home: patch.slice(0, 16).map((p) => [p.x, p.y, p.name] as [number, number, string]), patch,
   }));
   return { columns: ix.columns, fields };
+}
+
+/** a placement's whole patch list by its rack and key (venue.<key> for the PLACE.* venues), for the schematic */
+export function patchOf(rack: string, key: string): PatchRow[] {
+  return Object.values(FILES).find((f) => f.rack === rack && f.key === key)?.patch ?? [];
 }
 
 /** the drawing's size: every field fits a floor about this many metres across */

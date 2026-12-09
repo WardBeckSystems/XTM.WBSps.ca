@@ -33,6 +33,7 @@ import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { svgToJpeg, pdfOf, type PdfPage } from './pdf-pages';
 import { vuFace, mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
+import { catalogue, current, patchOf } from '../modules/venue/pick';
 
 const DAEMON = 'http://localhost:8467';
 const POS_KEY = 'xtm.schematic.pos';
@@ -81,7 +82,12 @@ const RACKS: SheetDef[] = [
     key: 'placement', always: true,
     get name() { return placeNow()[1]; },
     get api() { return `/api/${placeNow()[0]}`; },
-    draw: (d) => { const [k, n] = placeNow(); return mixer(placeMixer(n, `/api/${k}`, d)); },
+    draw: (d) => {
+      const [k, n] = placeNow();
+      // past the positions: the talkers through their announcer turrets, the athletes (Placements.WBSps.ca)
+      const pat = k === 'sports' || k === 'places' ? current(k, catalogue(k)).patch ?? [] : patchOf('venue', k);
+      return mixer({ ...placeMixer(n, `/api/${k}`, d), talk: pat.filter((p) => p.box || p.ch > 16) });
+    },
   },
 ];
 // the placement sheet first (user, 2026-12-09: "the placement should be page 1"), then the signal flow, the routing, the racks

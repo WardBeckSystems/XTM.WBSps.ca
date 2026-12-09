@@ -6,6 +6,7 @@
  *
  *   every field   a unique key (a-z 0-9), a name of 12 letters or fewer, a column the catalogue has, what it is,
  *                 half its size (metres > 0), a room [a, b] 0 … 1 or none, a floor of known shapes
+ *   its patch     sixteen positions, then (sports) the talent and athletes; a talker each its own M7886 turret
  *   its marks     sixteen, each inside the circle (x² + y² ≤ 1), each its own place (0.05 apart), who 1 … 8 letters
  *   every column  at least one field
  *
@@ -15,16 +16,21 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const DIR = 'Placements.WBSps.ca', INDEX = JSON.parse(readFileSync(`${DIR}/index.json`, 'utf8'));
 const all = readdirSync(`${DIR}/placements`).filter((f) => f.endsWith('.json')).map((f) => ({ f, d: JSON.parse(readFileSync(`${DIR}/placements/${f}`, 'utf8')) }));
-const MICS = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor']);
-// each placement's patch list: sixteen channels, each named, a known microphone type and a pickup pattern
+const MICS = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor', 'Commentary headset', 'Handheld reporter', 'Gooseneck condenser']);
+// past the sixteen positions: the talent (ANNOUNCER BOOTH, FIELD LEVEL) and the athletes (FIELD OF PLAY), all to the console
+const AT = new Set(['ANNOUNCER BOOTH', 'FIELD LEVEL', 'FIELD OF PLAY']);
+// each placement's patch list: sixteen positions (then, for sports, the talent and the athletes), each named, a known
+// microphone type and a pickup pattern; any talent that talks has its own M7886 announcer turret (1 … 8, each once)
 for (const { f, d } of all) {
   if (f !== `${d.rack}.${d.key}.json`) console.log(`${f}: named ${d.rack}.${d.key}.json`);
-  if (!Array.isArray(d.patch) || d.patch.length !== 16) { console.log(`${f}: ${d.patch?.length ?? 0} channels (16)`); continue; }
-  d.patch.forEach((p, i) => { if (p.ch !== i + 1 || !p.name || !MICS.has(p.mic) || !p.pattern) console.log(`${f}: channel ${i + 1} ${JSON.stringify(p)}`); });
+  if (!Array.isArray(d.patch) || d.patch.length < 16) { console.log(`${f}: ${d.patch?.length ?? 0} channels (16 or more)`); continue; }
+  d.patch.forEach((p, i) => { if (p.ch !== i + 1 || !p.name || !MICS.has(p.mic) || !p.pattern || (i >= 16 && (!AT.has(p.at) || p.to !== 'CONSOLE'))) console.log(`${f}: channel ${i + 1} ${JSON.stringify(p)}`); });
+  const boxes = d.patch.filter((p) => p.box).map((p) => p.box);
+  if (boxes.some((b, i) => b !== `M7886 ${i + 1}`) || boxes.length > 8) console.log(`${f}: turrets ${boxes.join(', ')}`);
 }
 // the drop-up's racks as catalogues, in the index's order (the drawing's checks below)
 const files = ['sports', 'places'];
-const catOf = (rack) => ({ columns: INDEX[rack].columns, fields: INDEX[rack].order.map((k) => all.find(({ d }) => d.rack === rack && d.key === k)?.d).filter(Boolean).map((d) => ({ ...d, home: d.patch.map((p) => [p.x, p.y, p.name]) })) });
+const catOf = (rack) => ({ columns: INDEX[rack].columns, fields: INDEX[rack].order.map((k) => all.find(({ d }) => d.rack === rack && d.key === k)?.d).filter(Boolean).map((d) => ({ ...d, home: d.patch.slice(0, 16).map((p) => [p.x, p.y, p.name]) })) });
 const SHAPES = { rect: ['at', 'size'], poly: ['pts'], line: ['pts', 'stroke'], circle: ['at', 'r'], track: ['at', 'straight', 'r', 'width', 'fill'], box: ['at', 'size', 'h', 'fill'], wall: ['pts', 'h', 'fill'], path: ['pts', 'width', 'fill'], lanes: ['at', 'size', 'n', 'along', 'stroke'], grid: ['at', 'size', 'step', 'stroke'], stands: ['shape', 'from', 'to', 'tiers', 'rise'], text: ['at', 's', 'size'] };
 const xz = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
 let bad = 0, n = 0;
