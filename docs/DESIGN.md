@@ -570,3 +570,4 @@ split UI"): 4 M466C (compressor + MAKEUP), 3 M466L (limiter, VU, MAKEUP), 3 M466
 REMT: a vertical VU shows the damping, the damper travelling ~3 s between LONG and SHORT, the decay following it.
 M466C: a vertical VU with the GR / VU key (out: −GR, in: the output); M466D knobs red; RBX30 DECAY knobs the McCurdy DR knob's size (user, 2026-12-09).
 Dot-matrix scrolling keeps its phase from the wall clock (--dm-delay), so a screen drawn again carries on instead of restarting (user, 2026-12-09: "continuous scrolling not restarting").
+M466C / M466L / M466D laid out as the M467: the VU top left, its keys and SENS / MAKEUP to the right, the knobs below in the 16.5 / 39 mm columns, the foot row (letters stacked, red key, wire, lamp) at inY like every module — COMP / LIM / DEESS (user, 2026-12-09). M466D VU = gain reduction.
