@@ -138,8 +138,8 @@ export function selectAssignedInput(ctx: AppContext, sync: AudioSync, n: number)
   model.flash(inputCaption(n).slice(0, 9));
   model.saveEEPROM();
 
-  // One input at a time: the TAP's tone or Bit Buddy would otherwise keep playing under this input.
-  if (webRouter && !id.startsWith('pod33') && webRouter.pod33Engaged) webRouter.setPod33(false);
+  // One input at a time: the Bit Buddy would otherwise keep playing under this input (the POD-33's REFs run on their own)
+  if (webRouter && !id.startsWith('pod33')) webRouter.quietPod33();
   if (webRouter && id !== 'bitbuddy' && webRouter.bitBuddyEngaged) webRouter.setBitBuddy(false);
 
   if (id === 'dev:' && (webRouter as any)?.daemonOnline) {
@@ -177,7 +177,7 @@ export function selectAssignedInput(ctx: AppContext, sync: AudioSync, n: number)
  */
 function silenceInput(ctx: AppContext, sync: AudioSync, n: number): void {
   const { model, audio, webRouter } = ctx;
-  if (webRouter?.pod33Engaged) webRouter.setPod33(false);
+  webRouter?.quietPod33();
   if (webRouter?.bitBuddyEngaged) webRouter.setBitBuddy(false);
   (audio as any).stopCurrentSource?.();
   // The hardware-mode sync must not connect a source back in under it
@@ -269,7 +269,7 @@ function liveDetail(id: string): string {
     if (!o) return '';
     const f = !o.freq ? 'silence' : o.freqR && o.freqR !== o.freq ? `${hz(o.freq)} / ${hz(o.freqR)}` : hz(o.freq);
     const beep = o.beep ? ` · beep 1/${o.beep} s${o.beepLeft ? ' L' : ''}` : '';
-    const on = r.pod33Engaged && r.pod33Out === n ? ' · on' : '';
+    const on = r.pod33On[n] ? ' · on' : '';
     return `${f} · ${lvl(o.levelDb)} · ${o.channelMode}${beep}${on}`;
   }
   if (id === 'bitbuddy') {
