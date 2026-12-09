@@ -596,7 +596,8 @@ export function placeMixer(name: string, api: string, d: J | null): Mixer {
 export function intercom(d: J, W = 2560): Drawn {
   const src: string[] = d.sources ?? [], dst: string[] = d.dests ?? [];
   const xp: J = d.xp ?? {};
-  const apiY = 110, x0 = 360, y0 = 300, cw = 74, rh = 30;
+  // the columns share what is left of the notes (25 with the IFBs and AUXes: their far ends clear the notes)
+  const apiY = 110, x0 = 360, y0 = 300, cw = Math.min(74, Math.floor((1860 - x0) / Math.max(1, (d.dests ?? []).length))), rh = 30;
   const rxOf = (s: string): string => {
     const k = s.toLowerCase();
     if (d.rx?.[k]) return d.rx[k].flow || 'NO SOURCE';
@@ -605,7 +606,7 @@ export function intercom(d: J, W = 2560): Drawn {
     return d.rx?.[k === 'program' ? 'program' : k]?.flow ?? '';
   };
   let s = apiBus(x0 - 200, W - 70, apiY, '/api/coms', 'POST /api/coms {xp: {src, dst, on?, db?}} · {stn: {n, …}} · {ifb: {n, …}} · {rx: {slot: flow}}');
-  s += T(90, 74, 'INTERCOM · COMS · THE CROSSPOINT MATRIX, STATIONS, IFB', 'sc-head');
+  s += T(90, 74, 'INTERCOM · COMS · THE CROSSPOINT MATRIX', 'sc-head');
   // the network rail the receivers come off
   s += L(70, y0 - 40, 70, y0 + src.length * rh + 10, 'sc-ink sc-railline') + T(76, y0 - 48, 'AoIP NETWORK · MXL', 'sc-sub');
   const xr = x0 + dst.length * cw;
@@ -637,10 +638,11 @@ export function intercom(d: J, W = 2560): Drawn {
     // what is at the far end (user, 2026-12-08: "each announcer turret and each module in the rack and each turret should
     // be on this"): a line goes to its M7886 announcer turret and its M7880 panel; a talk bus and PARTY are the M451's
     const ln = /^LINE(\d)$/.exec(name)?.[1];
-    const far = ln ? [`M7886 ${ln}`, `M7880 ${ln}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : [];
+    const ifb = /^IFB(\d)$/.exec(name)?.[1], aux = /^AUX(\d)$/.exec(name)?.[1];
+    const far = ln ? [`M7886 ${ln}`, `M7880 ${ln}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : ifb ? [`IFB ${ifb}`] : aux ? [`M479 ${aux}`] : [];
     far.forEach((f, k) => {
       const by = yb + 250 + k * 34;
-      s += L(x, yb + 236 + k * 34, x, by - 2, 'sc-ink', ' marker-end="url(#sc-arrow)"') + `<rect x="${x - 30}" y="${by}" width="60" height="22" class="sc-box"/>` + T(x, by + 15, f, 'sc-micro sc-bold', 'middle');
+      s += L(x, yb + 236 + k * 34, x, by - 2, 'sc-ink', ' marker-end="url(#sc-arrow)"') + `<rect x="${x - (cw - 8) / 2}" y="${by}" width="${cw - 8}" height="22" class="sc-box"/>` + T(x, by + 15, f, 'sc-micro sc-bold', 'middle');
     });
   });
   // the rack's modules round the matrix: the M494 a line's, the M451 the talk buses', the MATRIX itself (dashed)
@@ -654,7 +656,19 @@ export function intercom(d: J, W = 2560): Drawn {
     s += T(x0 - 104, y0 - 14, 'M451 OPERATOR', 'sc-micro');
     s += T(x0 + 2, yb + 252, 'TURRETS', 'sc-tiny sc-bold', 'end') + T(x0 + 2, yb + 286, 'PANELS', 'sc-tiny sc-bold', 'end');
   }
-  // the stations and the IFBs: strips, each a dotted external control too
+  return { W, H: Math.max(y0 + src.length * rh + 420, 1400), body: s, notes: [
+    'ROWS = SOURCES (THE RECEIVERS), COLUMNS = DESTINATIONS. A CLOSED CROSSPOINT ROUTES THE ROW TO THE COLUMN AT ITS LEVEL.',
+    'EVERY CROSSPOINT IS AN EXTERNAL CONTROL: POST /api/coms {xp: {src, dst, on, db}} (DOTTED).',
+    'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8, PARTY AND AUX 1-4 GO OUT AS AES67.',
+    'LINE n (AN M494) GOES TO ITS M7886 ANNOUNCER TURRET AND ITS M7880 PANEL; TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
+    'IFB n TALKS STRAIGHT INTO THAT IFB (ITS PROGRAM DUCKS); AUX n SUMS INTO THE FADERS\' AUX n BEFORE ITS M479.',
+    'THE STATIONS, IFBs AND TALKBACK KEYS ARE ON THE NEXT SHEET.',
+  ] };
+}
+
+/** The intercom's stations, IFBs and the M451's keys: a sheet of their own (user, 2026-12-09: "this is crammed up …
+ *  add to a new page"), strips hanging off the same URL bus. */
+export function intercomStations(d: J, W = 2560): Drawn {
   const strips: Strip[] = [
     ...(d.stn ?? []).map((t: J) => ({ title: `M7886 ${t.n}`, label: `TURRET · LINE ${t.n}`, body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
       ctls: [sw('mic', t.mic), sw('talkback', t.talkback), pot('spk_db', t.spk_db), pot('hs_l_db', t.hs_l_db), pot('hs_r_db', t.hs_r_db)] })),
@@ -662,17 +676,12 @@ export function intercom(d: J, W = 2560): Drawn {
       ctls: [sel('order', (f.order ?? []).filter(Boolean)[0] ?? '—'), pot('depth_db', f.depth_db, -40, 0), val('live', String(f.live ?? '—')), sw('keyed', f.keyed)] })),
     { title: 'M451', label: 'TALKBACK KEYS', body: '{op_talk…}', ctls: [sw('op_talk', d.op_talk), sw('prod_talk', d.prod_talk), sw('slate', d.slate), pot('threshold_db', d.threshold_db, -40, 0), pot('level_db', d.level_db, -20, 10), val('gr', db(d.gr_db))] },
   ];
-  // the strips drawn to the right of the matrix, hanging off the same URL bus
-  const ox = xr + 120;
-  const side = mixer({ api: '', head: '', strips, buses: [] }, W - ox);
-  s += `<g transform="translate(${ox} 0)">${side.body}</g>`;
-  s += T(ox + 60, 172, 'STATIONS · IFB · KEYS', 'sc-head');
-  return { W, H: Math.max(y0 + src.length * rh + 420, 1400), body: s, notes: [
-    'ROWS = SOURCES (THE RECEIVERS), COLUMNS = DESTINATIONS. A CLOSED CROSSPOINT ROUTES THE ROW TO THE COLUMN AT ITS LEVEL.',
-    'EVERY CROSSPOINT IS AN EXTERNAL CONTROL: POST /api/coms {xp: {src, dst, on, db}} (DOTTED).',
-    'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8 AND PARTY GO OUT AS AES67.',
-    'LINE n (AN M494) GOES TO ITS M7886 ANNOUNCER TURRET AND ITS M7880 PANEL; TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
+  const m = mixer({ api: '/api/coms', head: 'INTERCOM · STATIONS · IFB · TALKBACK KEYS', strips, buses: [] }, W);
+  return { ...m, notes: [
+    'M7886 n IS LINE n\'S ANNOUNCER TURRET: MIC ON / TALKBACK OPEN ITS LINE; SPEAKER AND HEADSET SIDES AT THEIR LEVELS.',
+    'EACH IFB: THE FIRST OPEN INPUT OF ITS ORDER IS HEARD OVER THE PROGRAM, WHICH DROPS BY depth_db WHILE IT TALKS.',
     'EACH IFB HAS A RETURN: THE TALENT\'S TALKBACK, BACK UP BESIDE ITS OUTPUT (RECEIVER RET 1 … 8).',
+    'EVERY CONTROL IS EXTERNAL: POST /api/coms {stn: {n, …}} · {ifb: {n, …}} · {op_talk, prod_talk, slate, …} (DOTTED).',
   ] };
 }
 

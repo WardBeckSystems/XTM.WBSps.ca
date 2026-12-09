@@ -32,7 +32,7 @@ import { shownEvery } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { vectorPdfOf } from './pdf-pages';
-import { vuFace, mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
+import { vuFace, mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, routing, rackIO, type Drawn } from './schematic-sheets';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
 
 const DAEMON = 'http://localhost:8467';
@@ -72,6 +72,7 @@ const RACKS: SheetDef[] = [
   { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => mixer(podsMixer(d)) },
   { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => mixer(a566Mixer(d)) },
   { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
+  { key: 'coms-stations', name: 'STATIONS', api: '/api/coms', draw: (d) => intercomStations(d) },
   // the processing racks and the recorder (user, 2026-12-09: "there are no pages in the schematic of the dynamics and
   // filters and reverb", "the recorder is not on the schematic")
   { key: 'filters', name: 'FILTERS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('FILTERS', 'FILTERS', d)) },
