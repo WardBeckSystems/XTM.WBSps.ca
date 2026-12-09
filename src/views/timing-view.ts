@@ -25,7 +25,9 @@ const dm = (v: unknown, cols = VAL_COLS) => dotName(String(v ?? '-').replace(/[�
 /** NTP modules: two modules wide, fifteen letters a screen, a whole IPv4 address at the same dots (user, 2026-12-09:
  *  "fit a full IP address without shrinking") */
 const IP_COLS = 15;
-const NTP_W = 'data-rack-units="2" style="--rack-units:2"';
+// one module wide again, the dots smaller (user, 2026-12-09: "go back to the smaller dots... 1 module wide"): fifteen
+// letters across one module, a whole IPv4 at half the dots
+const NTP_W = '';
 /** a reading in the row's own unit, the unit on the silkscreen not the screen (user, 2026-12-09: "put the units of
  *  measure (ms) in the silkscreen not on the dot matrix"): "+847us" → "+0.847" under OFFSET ms */
 const SCALE: Record<string, number> = { ns: 1e-9, us: 1e-6, 'µs': 1e-6, ms: 1e-3, s: 1, ppm: 1 };

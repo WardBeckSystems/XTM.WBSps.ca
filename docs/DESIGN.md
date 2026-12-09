@@ -581,3 +581,4 @@ Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE
 TIMING: NTP and PTP on separate pages (NTP, NTP 2, PTP); the router outputs' MTR/RTR foot tags hidden.
 MONITORING: page 1 the M475As + Bluetooth, page 2 (IFB) the eight IFBs (user, 2026-12-09); rack-ratio.ts: a display: contents wrapper with data-rack-break hands it to its first piece.
 LOGGING: CONSOLE MEMORY (.WBS) module first: EXPORT / IMPORT keys and the memory permission (user, 2026-12-09; was a Settings card).
+NTP-RX / CHANGEOVER back to one module wide: 15-letter screens at the smaller dots, a whole IPv4 on one line (user, 2026-12-09).
