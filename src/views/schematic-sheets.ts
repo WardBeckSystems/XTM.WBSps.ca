@@ -42,7 +42,12 @@ export interface Ctl {
   frac?: number;
 }
 /** where a strip meets a bus: its assign switch (closed = on), and what it sends there */
-export interface Assign { on: boolean; text?: string }
+export interface Assign {
+  on: boolean; text?: string;
+  /** a send with a PRE / POST selector (an aux): true = taken before the level pot (user, 2026-12-08: "the auxiliary has
+   *  a pre and post selector") */
+  pre?: boolean;
+}
 /** a channel strip (or a panel: no input) */
 export interface Strip {
   title: string;
@@ -158,9 +163,27 @@ export function mixer(m: Mixer, W = 2560): Drawn {
     const yEnd = ctlY + (st.ctls.length - 1) * pitch + 18;
     if (st.assign?.length) {
       s += L(x, yEnd, x, bus0 + (st.assign.length - 1) * busP - 10);
+      // the PRE line: tapped off the strip above its level pot, down beside it to the sends that have a selector
+      const lv = st.ctls.findIndex((c) => c.key === 'level_db');
+      const preRows = st.assign.map((a, b) => (a && a.pre !== undefined ? b : -1)).filter((b) => b >= 0);
+      const px = x + 24;
+      if (lv >= 0 && preRows.length) {
+        const ty = ctlY + lv * pitch - 24, ey = bus0 + Math.max(...preRows) * busP - 10;
+        s += dot(x, ty, 2.2) + L(x, ty, px, ty) + L(px, ty, px, ey) + T(px + 3, ty - 3, 'PRE', 'sc-tiny');
+      }
       st.assign.forEach((a, b) => {
         if (!a) return;
         const by = bus0 + b * busP, tx = x + 12;
+        if (a.pre !== undefined && lv >= 0 && preRows.length) {
+          // the PRE / POST selector: a contact on the PRE line, one on the strip (after the fader), the blade from the
+          // send's contact on the bus up to the one chosen; lifted short of it when the send is off
+          const fx = a.pre ? px : x, ox = a.pre ? x : px;
+          s += dot(fx, by - 10, 2) + `<circle cx="${ox}" cy="${by - 10}" r="2" class="sc-contact"/>` + `<circle cx="${tx}" cy="${by}" r="2.2" class="sc-contact${a.on ? ' sc-on' : ''}"/>`;
+          s += a.on ? L(tx, by - 1, fx, by - 9, 'sc-ink sc-wiper') : L(tx, by - 1, tx + (fx - tx) * 0.55, by - 13, 'sc-ink sc-wiper');
+          s += L(cx, by - 9, px + 4, by - 9, 'sc-api');
+          s += T(px + 6, by - 2, esc(`${a.pre ? 'PRE' : 'PST'}${a.text ? ` ${a.text}` : ''}`), 'sc-ref');
+          return;
+        }
         // the assign switch from the strip down onto the bus
         s += dot(x, by - 10, 2) + `<circle cx="${tx}" cy="${by}" r="2.2" class="sc-contact${a.on ? ' sc-on' : ''}"/>`;
         s += a.on ? L(x, by - 10, tx - 1, by - 1, 'sc-ink sc-wiper') : L(x, by - 10, tx + 3, by - 15, 'sc-ink sc-wiper');
@@ -240,10 +263,10 @@ export function fadersMixer(d: J): Mixer {
       title: `CH ${c.ch}${c.stereo ? ' ST' : ''}`, label: c.label, flow: c.flow ?? '', body: `{ch: ${c.ch}}`,
       ctls: [pot('sens_db', c.sens_db, -15, 15), sw(`filt ${c.filt_module ?? ''}`.trim(), c.filt), sw(`comp ${c.comp_module ?? ''}`.trim(), c.comp), pot('level_db', c.level_db), pot('pan', c.pan, -1, 1, ''), sw('on', c.on), sw('solo', c.solo)],
       assign: [{ on: !!c.m1 }, { on: !!c.m2 }, ...(c.subs ?? []).map((v: boolean) => ({ on: !!v })),
-        ...(c.aux ?? []).map((a: J) => ({ on: !!a.on && a.level_db > -60, text: `${db(a.level_db)}${a.pre ? ' PRE' : ''}` }))],
+        ...(c.aux ?? []).map((a: J) => ({ on: !!a.on && a.level_db > -60, text: db(a.level_db), pre: !!a.pre }))],
       dbfs: peak(c.dbfs),
     })),
-    foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; THE LEVEL WRITTEN AT THE CROSSING.',
+    foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; EACH A PRE / POST SELECTOR (PRE TAPPED ABOVE THE LEVEL POT), THE LEVEL WRITTEN AT THE CROSSING.',
   };
 }
 
