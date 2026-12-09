@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
-import{A as e,G as t,H as n,I as r,J as i,L as a,Lt as o,M as s,Mt as c,N as l,P as u,Q as d,U as f,Xt as p,Yt as m,ct as h,gn as g,in as _,j as v,kt as y,ln as b,m as x,p as S,q as C,r as w,s as T,sn as E,t as D,u as O,z as k}from"./gooseneck-CehVsFYm.js";function A(e,t,n=!0){let r=e+(n?-10:10),i=t-19;return`
+import{A as e,G as t,H as n,I as r,J as i,L as a,Lt as o,M as s,Mt as c,N as l,P as u,Q as d,U as f,Xt as p,Yt as m,ct as h,gn as g,in as _,j as v,kt as y,ln as b,m as x,p as S,q as C,r as w,s as T,sn as E,t as D,u as O,z as k}from"./gooseneck-DnRBjTo5.js";function A(e,t,n=!0){let r=e+(n?-10:10),i=t-19;return`
     <g class="wbs-filter-toggle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#3a3936" text-anchor="middle">
       <text x="${e}" y="${t-28}" font-size="11.5" font-weight="600" letter-spacing="0.5">IN</text>
       <!-- Mounting Hex Nut & Bushing -->
@@ -226,4 +226,4 @@ import{A as e,G as t,H as n,I as r,J as i,L as a,Lt as o,M as s,Mt as c,N as l,P
     <table class="cl"><thead><tr><th>Name</th><th>Demo</th><th>Library</th><th>States</th></tr></thead><tbody>${n}
     <tr class="cl-grp"><th colspan="4">Live only (canvas or per-frame paint)</th></tr>${r}</tbody></table>
     <p class="cl-note">Every demo is drawn by the app's own stylesheet and builders: change a control there and it changes here. A new control gets its row in src/styleguide/controls.ts.</p>`,K.forEach(([e,n])=>n.forEach((n,r)=>{if(typeof n.demo==`function`){let i=t.querySelector(`[data-cl="${CSS.escape(`${e}|${r}`)}"]`);if(i)try{n.demo(i)}catch(e){i.textContent=`demo failed: ${e.message}`}}})),t.querySelector(`.cl-head`).addEventListener(`click`,e=>{let t=e.target.closest(`.cl-theme`);t&&X(t.dataset.mode)});let i=new URLSearchParams(location.search).get(`theme`);if(!i)try{i=localStorage.getItem(`xtm.mode`)}catch{}if(X(i||`wbs-ca`),parent!==window){let e=()=>parent.postMessage({clHeight:document.documentElement.scrollHeight},`*`);new ResizeObserver(e).observe(document.body),e()}}document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,Z,{once:!0}):Z();
-//# sourceMappingURL=controls-97fpAPDd.js.map
+//# sourceMappingURL=controls-DuGVGR9h.js.map
