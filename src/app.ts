@@ -281,12 +281,15 @@ export async function initApp(): Promise<void> {
   const monitorStageEl = document.getElementById('monitorStage');
   if (monitorStageEl) {
     new MonitorView(monitorStageEl, { links: webRouter?.monitorLinks() }).build();
-    // the IFBs (headphone interrupts) sit in the Monitoring rack after the M475As (user, 2026-12-04: "these belong in
-    // the monitoring section"); COMS runs them
+    // the IFBs (headphone interrupts) in the Monitoring rack (user, 2026-12-04: "these belong in the monitoring section"),
+    // a whole page of their own after the M475As and the Bluetooth (user, 2026-12-09: "Monitoring should be M475A and
+    // the bluetooth then IFB as a whole page"); COMS runs them
     const ifbs = document.createElement('div');
     ifbs.className = 'coms-ifbs';
     ifbs.style.display = 'contents';
-    monitorStageEl.querySelector('.mon-end')?.after(ifbs);
+    ifbs.setAttribute('data-rack-break', 'page');
+    monitorStageEl.dataset.rackPageNames = '|IFB'; // the tab named IFB in the drop-up, not MONITORING 2
+    monitorStageEl.querySelector('.mon-bay')?.append(ifbs);
     new ComsView(ifbs, { part: 'ifb' }).build();
   }
   bindSoftStart(document.getElementById('chkSoftStart') as HTMLInputElement | null);

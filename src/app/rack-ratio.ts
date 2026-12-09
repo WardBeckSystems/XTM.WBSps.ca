@@ -26,26 +26,30 @@ function units(el: Element, cs: CSSStyleDeclaration): number {
 }
 
 /** A piece a bay flows: a module, or a group that stays together, and how many modules wide it is. */
-interface Piece { el: Element; u: number; }
+interface Piece { el: Element; u: number; /** a break the piece's display: contents wrapper asks for */ brk?: string; }
 
 /** The pieces a bay flows: modules, or groups that stay together (counted in modules). */
 function atoms(bay: Element): Piece[] {
   const out: Piece[] = [];
+  // a display: contents wrapper with data-rack-break (the Monitoring rack's IFBs: "then IFB as a whole page") hands it
+  // to its first piece
+  let carry = '';
+  const push = (p: Piece) => { if (carry) { p.brk = carry; carry = ''; } out.push(p); };
   const walk = (el: Element) => {
     for (const c of Array.from(el.children)) {
       if (c.classList.contains('rack-blank') || c.hasAttribute('data-rack-spare')) continue; // a spare: only in blanks' room
       const cs = getComputedStyle(c);
       if (cs.display === 'none') continue;
-      if (cs.display === 'contents') { walk(c); continue; }
-      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { out.push({ el: c, u: units(c, cs) }); continue; }
+      if (cs.display === 'contents') { carry = c.getAttribute('data-rack-break') || carry; walk(c); continue; }
+      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { push({ el: c, u: units(c, cs) }); continue; }
       if (c.classList.contains('wr-wire-wrap')) {
         // the crosspoint table: the input module and one module per output column
         const cols = Array.from(c.querySelectorAll('thead tr:last-child > *')).filter((th) => getComputedStyle(th).display !== 'none').length;
-        if (cols) out.push({ el: c, u: cols });
+        if (cols) push({ el: c, u: cols });
         continue;
       }
       const n = Array.from(c.querySelectorAll(MOD)).filter((m) => getComputedStyle(m).display !== 'none').reduce((a, m) => a + units(m, getComputedStyle(m)), 0);
-      if (n) out.push({ el: c, u: n });
+      if (n) push({ el: c, u: n });
     }
   };
   walk(bay);
@@ -148,7 +152,7 @@ function fit(stage: HTMLElement): void {
     }
     for (const p of ps) {
       // a piece with data-rack-break="page" starts a tab of its own too (DATA 2: the 4D, 5D and EXAMINER)
-      if (p.el.getAttribute('data-rack-break') === 'page' && (used || rack % rows)) {
+      if ((p.brk ?? p.el.getAttribute('data-rack-break')) === 'page' && (used || rack % rows)) {
         rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
       }
       if (p.el.hasAttribute('data-rack-group') && (used || rack % rows)) {
@@ -157,7 +161,7 @@ function fit(stage: HTMLElement): void {
       }
       // data-rack-break="rack" starts a rack of its own (user, 2026-12-06: COMPRESSOR and FILTERS "2 racks of 4 …
       // 8 modules each rack"); the rest of the row is blanks
-      if (used && (used + p.u > lay.n || p.el.getAttribute('data-rack-break') === 'rack')) { rack++; used = 0; }
+      if (used && (used + p.u > lay.n || (p.brk ?? p.el.getAttribute('data-rack-break')) === 'rack')) { rack++; used = 0; }
       used += p.u;
       pageOf.set(p, Math.floor(rack / rows));
       rowOf.set(p, rack);
@@ -267,7 +271,7 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
     let r = 1, used = 0;
     const fill: [Element, number][] = [];
     for (const p of pieces[i]) {
-      const brk = p.el.getAttribute('data-rack-break') === 'rack';
+      const brk = (p.brk ?? p.el.getAttribute('data-rack-break')) === 'rack';
       if (used && (used + p.u > cap || brk)) {
         if (brk && used < cap) fill.push([p.el, cap - used]);
         r++; used = 0;
