@@ -24,3 +24,16 @@
 .footer-view-menu.inline .fv-group.open > .fv-group-list.fv-has-cols { max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow: auto; }
 /* in the cog's drop-up (no room on the bar) or a narrow window: columns wrap */
 .footer-view-menu:not(.inline) .fv-cols { flex-wrap: wrap; }
+
+/* The M456's top screw opens the placement maps' list (user, 2026-12-09: "select from the list by touching the top
+   screw"): the screw glows under the pointer and while the list is open; the list beside it, the drop-up's paper. */
+.vn-set > .wbs-mod-top > .wbs-screw, .st-set > .wbs-mod-top > .wbs-screw { cursor: pointer; border-radius: 50%; transition: box-shadow 0.15s ease; }
+.vn-set > .wbs-mod-top > .wbs-screw:hover, .st-set > .wbs-mod-top > .wbs-screw:hover,
+.wbs-screw.vn-screw-open { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c), 0 0 8px var(--wbs-legend, #ea580c); }
+.vn-pick-pop {
+  position: fixed; z-index: 3000; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto;
+  background: #d8d3c5; border: 1px solid #7c776b; border-radius: 10px; padding: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.vn-pick-pop > .fv-group-list { display: flex; flex-direction: column; gap: 8px; }
+.vn-pick-pop .fv-cols { flex-wrap: wrap; }

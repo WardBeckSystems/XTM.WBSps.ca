@@ -223,6 +223,15 @@ CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywh
 
 ### ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL, OPEN FIELD (PLACEMENT)
 
+**One placement map at a time** (user, 2026-12-09: "the placement drawing should be a part of placement there really
+is only one placement map at a time", "The user should select from the list by touching the top screw", "only one set
+of inputs", "one schematic", "the selected venue gets draw[n]"): the venues, the sports and the places are one
+PLACEMENT key (no SPORTS drop-up) that opens the map last shown (`xtm.placement.v1`); APK side keys and the MODE key
+count it once. The M456's top screw opens the list of every map in columns (VENUES, the places', the sports') beside
+it; a pick opens that map. POSITION 1 … 16's sources are one set for every map (src/modules/venue/inputs.ts,
+`xtm.placement.inputs`): a map shown tells its TAP mix any it had otherwise. SCHEMATIC has one PLACEMENT sheet, the
+map picked.
+
 Every place is its own repo named PLACE.<NAME>.WBSps.ca (user, 2026-12-08: "these are called PLACE.STUDIO.wbsps.ca"):
 PLACE.STAGE, ARENA, STADIUM, STUDIO, GATHERING, STUDIOAUDIENCE, CONCERTHALL, OPENFIELD.
 
@@ -255,7 +264,7 @@ OPEN FIELD (PLACE.OPENFIELD.WBSps.ca, key openfield; user, 2026-12-08: "another 
 the tree line, no walls, no room. Panned as the ARENA round the listener; how far away is how late (50 m at 343 m/s)
 and how quiet (inverse distance from 5 m, the tree line −20 dB), both shown while dragged.
 
-SPORTS (their own drop-up after PLACEMENT; user, 2026-12-08: "I would like a bob slaigh run", "I would like tennis", "I
+SPORTS (in PLACEMENT since 2026-12-09, was its own drop-up; user, 2026-12-08: "I would like a bob slaigh run", "I would like tennis", "I
 would like ping pong", "a gaggle of sports venues"): BOBSLEIGH, TENNIS, PING PONG, HOCKEY, BOXING, SWIMMING, each
 PLACE.<NAME>.WBSps.ca over the venue kit's src/modules/venue/sport.ts (round pan, oval floor, listener, stands) and one
 TAP Sport each in pan.rs (half size across × into the screen, near distance, room). All panned as the ARENA round the

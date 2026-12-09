@@ -210,6 +210,18 @@ const txSource = (page: number): LowerUnitMode | null =>
  * "the recorder is an analyzer"). Each view's button moves into its group's list; a group's key shows the view
  * it holds when that view is on. Settings stays on the cog.
  */
+const VENUES: readonly LowerUnitMode[] = ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield'];
+/** the sports with racks of their own, and their columns among the SPORTS catalogue's */
+const SPORT_COLS: readonly [LowerUnitMode, string][] = [['pingpong', 'INDOOR'], ['hockey', 'INDOOR'], ['boxing', 'INDOOR'], ['tennis', 'FIELDS'], ['swimming', 'WATER'], ['bobsleigh', 'MOUNTAIN']];
+const SPORT_VIEWS = SPORT_COLS.map(([v]) => v);
+/** every placement map: one shows at a time */
+const PLACE_VIEWS: readonly LowerUnitMode[] = [...VENUES, ...SPORT_VIEWS, 'sports', 'places'];
+const PLACE_KEY = 'xtm.placement.v1';
+/** the placement map last shown (else the STAGE) */
+const placeNow = (): LowerUnitMode => {
+  try { const v = localStorage.getItem(PLACE_KEY) as LowerUnitMode | null; if (v && PLACE_VIEWS.includes(v)) return v; } catch {}
+  return 'stage';
+};
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the signal flow (ALSA → PipeWire → MXL shared memory → AoIP) is an input view, called DMF (user, 2026-12-05: "this
   // MXL should be under inputs … rack is called DMF")
@@ -230,12 +242,11 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the STAGE and the venues their own drop-up after MIX (user, 2026-12-07: "these should be in a drop up called placement")
   // PLACES with them, every other place microphones are, picked from columns (user, 2026-12-09: "I would like other
   // places", "a place and a sports placements … that is very very fast to choose from"; pick.ts pickList)
-  ['PLACEMENT', ['stage', 'arena', 'stadium', 'studio', 'gathering', 'audience', 'concerthall', 'openfield', 'places']],
-  // the sports venues, places too, their own drop-up after PLACEMENT (user, 2026-12-08: "I would like a bob slaigh
-  // run", "I would like tennis", "I would like ping pong", "a gaggle of sports venues")
-  // every Olympic field of play after them, picked from columns (user, 2026-12-09: "each of these microphone venues"):
-  // the SPORTS rack (PLACE.SPORTS.WBSps.ca, pick.ts pickList), the six with racks of their own in their columns
-  ['SPORTS', ['bobsleigh', 'tennis', 'pingpong', 'hockey', 'boxing', 'swimming', 'sports']],
+  // the sports venues with them (user, 2026-12-08: "I would like a bob slaigh run", "I would like tennis" …; 2026-12-09:
+  // "the placement drawing should be a part of placement there really is only one placement map at a time", "The user
+  // should select from the list by touching the top screw"): one key, the map last picked; the M456's top screw opens
+  // the list (placeList, below)
+  ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
   // the processing between them, then the analyzers, then the outputs (user, 2026-12-04: "inputs... processing,
   // analyuzers..." / "processors" / "outputs")
   ['PROCESSORS', ['filters', 'compressor']],
@@ -293,9 +304,12 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     }
     menu.insertBefore(g, before);
     // the picked places' lists in columns (pick.ts)
-    if (name === 'SPORTS') pickList(list as HTMLElement, 'sports', SPORTS, [['pingpong', 'INDOOR'], ['hockey', 'INDOOR'], ['boxing', 'INDOOR'], ['tennis', 'FIELDS'], ['swimming', 'WATER'], ['bobsleigh', 'MOUNTAIN']]
-      .map(([v, c]) => [list.querySelector<HTMLElement>(`[data-view="${v}"]`)!, c] as [HTMLElement, string]).filter(([b]) => b));
-    if (name === 'PLACEMENT') pickList(list as HTMLElement, 'places', PLACES, Array.from(list.querySelectorAll<HTMLElement>('[data-view]:not([data-view="places"])'), (b) => [b, 'VENUES'] as [HTMLElement, string]));
+    // the placement maps' list in columns (pick.ts): the venues, the places, then the sports
+    if (name === 'PLACEMENT') {
+      const at = (v: string) => list.querySelector<HTMLElement>(`[data-view="${v}"]`);
+      pickList(list as HTMLElement, 'places', PLACES, VENUES.map((v) => [at(v)!, 'VENUES'] as [HTMLElement, string]).filter(([b]) => b));
+      pickList(list as HTMLElement, 'sports', SPORTS, SPORT_COLS.map(([v, c]) => [at(v)!, c] as [HTMLElement, string]).filter(([b]) => b));
+    }
     return g;
   });
 }
@@ -546,6 +560,13 @@ export function initLowerUnitSwitcher(): void {
     // (and PANELS: its tab of M7880 line panels)
     if (!keys.length && (g.dataset.group === 'TURRETS' || g.dataset.group === 'PANELS')) { tabWanted = g.dataset.group; setMode('coms', 0); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
+    // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
+    if (g.dataset.group === 'PLACEMENT') {
+      const b = (e as MouseEvent).shiftKey && twoRacks();
+      if (b) putB(placeNow(), 0); else setMode(placeNow(), 0);
+      groups.forEach((x) => { x.classList.remove('open'); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', 'false'); });
+      return;
+    }
     // APK.audio's two racks: a group's key routes a pair, its first two views top and bottom; pushed again, the next
     // pair up (user, 2026-12-06: "the bottom buttons route a pair of racks", "push again pushes up to the next set of racks")
     if (apkTheme() && !(e as MouseEvent).shiftKey) {
@@ -657,6 +678,7 @@ export function initLowerUnitSwitcher(): void {
   /** the bottom rack named by the address (b=): a paired view does not replace it on the way in */
   let bFromAddress = false;
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
+    if (PLACE_VIEWS.includes(mode)) { try { localStorage.setItem(PLACE_KEY, mode); } catch {} }
     if (asked) wantPage = page;
     currentMode = mode;
     currentPage = page;
@@ -852,6 +874,12 @@ export function initLowerUnitSwitcher(): void {
       // the group's views and their tabs, as the footer has them now: the first push shows the group's first rack, each
       // push after the next one round (user, 2026-12-06: "clicking the first should display the first rack in the pile",
       // "then clicking again cycles the racks"); the list stays open with the one showing lit
+      // PLACEMENT: one map, the one last shown (its list is the M456's top screw)
+      if (g.dataset.group === 'PLACEMENT') {
+        const v = placeNow();
+        if (row === 'l') putL(v, 0); else if (seg) { place(seg, row, [v, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, 0); else putB(v, 0);
+        return;
+      }
       const keys = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [];
       if (!keys.length) return;
       const [cv, cp] = slotOf(seg, row);
@@ -941,19 +969,61 @@ export function initLowerUnitSwitcher(): void {
     });
   };
 
-  menu?.addEventListener('click', (e) => {
+  const viewClick = (e: Event) => {
     const btn = (e.target as Element).closest<HTMLElement>('[data-view]');
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
+    const v = btn.dataset.view as LowerUnitMode;
+    const m = e as MouseEvent;
     // Ctrl (⌘) + click: the rack pops out into its own window (user, 2026-12-04: "holding ctrl and clicking … should
     // open the rack into another window … like a pop out"); one window a rack, a second click brings it forward
-    if (e.ctrlKey || e.metaKey) { popOut(btn.dataset.view as LowerUnitMode, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
+    if (m.ctrlKey || m.metaKey) { popOut(v, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
     // quadrants: Shift + click puts the view in the right-hand rack
-    const v = btn.dataset.view as LowerUnitMode;
-    if (e.shiftKey && twoRacks() && v !== 'loudness') { putB(v, pageOf(btn)); return; }
+    if (m.shiftKey && twoRacks() && v !== 'loudness') { putB(v, pageOf(btn)); return; }
     setMode(v, pageOf(btn));
-  });
+  };
+  menu?.addEventListener('click', viewClick);
+
+  /**
+   * The placement maps' list, opened by the M456's top screw (user, 2026-12-09: "The user should select from the list
+   * by touching the top screw"): the PLACEMENT group's columns lifted out beside the screw, put back when shut.
+   */
+  const placeGroup = groups.find((g) => g.dataset.group === 'PLACEMENT');
+  const placeList = placeGroup?.querySelector<HTMLElement>('.fv-group-list');
+  let pop: HTMLElement | null = null;
+  const shutPlaces = () => {
+    if (!pop || !placeGroup || !placeList) return;
+    placeGroup.append(placeList);
+    pop.remove();
+    pop = null;
+    document.querySelectorAll('.vn-screw-open').forEach((x) => x.classList.remove('vn-screw-open'));
+  };
+  const openPlaces = (screw: HTMLElement) => {
+    if (!placeList) return;
+    if (pop) { shutPlaces(); return; }
+    groups.forEach((x) => x.classList.remove('open'));
+    pop = document.createElement('div');
+    pop.className = 'vn-pick-pop';
+    pop.setAttribute('role', 'menu');
+    pop.append(placeList);
+    document.body.append(pop);
+    screw.classList.add('vn-screw-open');
+    const r = screw.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    pop.style.top = `${Math.max(8, Math.min(window.innerHeight - h - 8, r.bottom + 6))}px`;
+    // a pick (pick.ts clicks the view's own key in the list): the view opens, the list shuts
+    pop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if ((e.target as Element).closest('[data-view]')) { viewClick(e); shutPlaces(); }
+    });
+  };
+  document.addEventListener('click', (e) => {
+    const screw = (e.target as Element).closest<HTMLElement>('.vn-set > .wbs-mod-top > .wbs-screw, .st-set > .wbs-mod-top > .wbs-screw');
+    if (screw) { e.stopPropagation(); openPlaces(screw); return; }
+    if (pop && !pop.contains(e.target as Node)) shutPlaces();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shutPlaces(); });
 
   // A view's racks ran over (or back): a button for each of its tabs after the first, after its own
   let tabWanted = '';
@@ -1092,7 +1162,9 @@ export function initLowerUnitSwitcher(): void {
   });
   (window as any).setLowerUnitMode = (m: LowerUnitMode) => { if (MODES.includes(m)) setMode(m); };
   stepRack = (dir) => {
-    const order = GROUPS.flatMap(([, v]) => v).filter((v) => document.querySelector(`.footer-view-btn[data-view="${v}"]`));
+    // the placement maps count as one: the one showing, else the one last shown
+    const one = PLACE_VIEWS.includes(currentMode) ? currentMode : placeNow();
+    const order = GROUPS.flatMap(([, v]) => v).filter((v) => document.querySelector(`.footer-view-btn[data-view="${v}"]`) && (!PLACE_VIEWS.includes(v) || v === one));
     if (!order.length) return;
     const i = order.indexOf(currentMode);
     setMode(order[i < 0 ? 0 : (i + dir + order.length) % order.length]!);

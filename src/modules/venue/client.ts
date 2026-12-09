@@ -9,6 +9,7 @@
 
 import { ShownTimer } from '../visible-loop';
 import { PROPS, type Prop } from './props';
+import { inputOf, setInput, shareInputs } from './inputs';
 
 const DAEMON = 'http://localhost:8467';
 
@@ -32,6 +33,8 @@ export class PlaceClient {
   private shape = '';
   private timer = new ShownTimer(100, () => void this.poll());
   private busy = false;
+  /** the shared inputs asked of this mix (inputs.ts) */
+  private sent = new Map<number, string>();
 
   constructor(readonly key: string, private home: (k: number) => [number, number], format0: Format) {
     this.s = {
@@ -41,7 +44,7 @@ export class PlaceClient {
     };
   }
 
-  private fresh(k: number): Pos { const [x, y] = this.home(k); return { n: k + 1, flow: '', label: '', x, y, level_db: 0, on: true, dbfs: [], delay_ms: 0 }; }
+  private fresh(k: number): Pos { const [x, y] = this.home(k); return { n: k + 1, flow: inputOf(k + 1) ?? '', label: '', x, y, level_db: 0, on: true, dbfs: [], delay_ms: 0 }; }
   onChange(cb: () => void): void { this.listeners.add(cb); }
   private emit(): void { this.listeners.forEach((cb) => cb()); }
   watch(el: Element): () => void { return this.timer.watch(el); }
@@ -55,6 +58,7 @@ export class PlaceClient {
       const keep = this.held ? this.pos(this.held) : null;
       this.s = { positions: (d.positions ?? []).length ? d.positions : this.s.positions, master: d.master ?? this.s.master, error: d.error ?? '' };
       if (keep) this.s.positions[keep.n - 1] = { ...this.s.positions[keep.n - 1], x: keep.x, y: keep.y, level_db: keep.level_db };
+      shareInputs(this.s.positions, this.sent, (n, flow) => this.send({ n, flow }));
       this.online = true;
       this.stamp++;
     } catch {
@@ -70,6 +74,7 @@ export class PlaceClient {
 
   /** shown at once; without the TAP the place keeps it here (the TAP's word wins when it comes back) */
   setPos(n: number, body: Partial<Pos>): void {
+    if (body.flow !== undefined) setInput(n, body.flow);
     Object.assign(this.s.positions[n - 1], body);
     this.stamp++;
     if (this.online) this.send({ n, ...body });

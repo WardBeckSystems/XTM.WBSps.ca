@@ -56,13 +56,25 @@ interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) =
 const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
   ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
   ['pingpong', 'PING PONG'], ['hockey', 'HOCKEY'], ['boxing', 'BOXING'], ['swimming', 'SWIMMING'], ['places', 'PLACES'], ['sports', 'SPORTS']];
+/** the placement map picked (lower-unit-switcher.ts PLACE_KEY), else the STAGE */
+const placeNow = (): [string, string] => {
+  let k = '';
+  try { k = localStorage.getItem('xtm.placement.v1') || ''; } catch { /* private window */ }
+  return PLACES.find(([v]) => v === k) ?? PLACES[0];
+};
 const RACKS: SheetDef[] = [
   { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => mixer(fadersMixer(d)) },
   { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => mixer(premixMixer(d)) },
   { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => mixer(podsMixer(d)) },
   { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => mixer(a566Mixer(d)) },
   { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
-  ...PLACES.map(([k, n]): SheetDef => ({ key: k, name: n, api: `/api/${k}`, always: true, draw: (d) => mixer(placeMixer(n, `/api/${k}`, d)) })),
+  // one placement sheet, the map picked (user, 2026-12-09: "one schematic", "the selected venue gets draw[n]")
+  {
+    key: 'placement', always: true,
+    get name() { return placeNow()[1]; },
+    get api() { return `/api/${placeNow()[0]}`; },
+    draw: (d) => { const [k, n] = placeNow(); return mixer(placeMixer(n, `/api/${k}`, d)); },
+  },
 ];
 const SHEETS: SheetDef[] = [{ key: 'flow', name: 'SIGNAL FLOW' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS];
 
