@@ -31,7 +31,7 @@ import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
 import { shownEvery } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
-import { svgToJpeg, pdfOf, type PdfPage } from './pdf-pages';
+import { vectorPdfOf } from './pdf-pages';
 import { vuFace, mixer, fadersMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, routing, rackIO, type Drawn } from './schematic-sheets';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
 
@@ -560,8 +560,9 @@ export class SchematicView {
     return T(x, y, '<tspan text-decoration="underline">NOTES</tspan>:', 'sc-note')
       + T(x, y + 22, '1.  ALL STREAMS L24 / 48 kHz UNLESS OTHERWISE SPECIFIED.', 'sc-note')
       + T(x, y + 42, '2.  MULTICAST GROUP : PORT AS ANNOUNCED (SAP / RAVENNA / NMOS).', 'sc-note')
-      + T(x, y + 62, `3.  EACH OUTPUT AN M498 ${INPUTS.length} × 1 SELECTOR: CONTACTS 1 … ${INPUTS.length} = ROUTER INPUTS CH 1 … ${INPUTS.length} (BUS A).`, 'sc-note')
-      + T(x, y + 82, '4.  DRAWN LIVE FROM THE TAP; BLOCKS MAY BE MOVED BY HAND.', 'sc-note');
+      + T(x, y + 62, `3.  EACH OUTPUT AN M498 ${INPUTS.length} × 1 SELECTOR: CONTACTS 1 … ${INPUTS.length} =`, 'sc-note')
+      + T(x + 26, y + 82, `ROUTER INPUTS CH 1 … ${INPUTS.length} (BUS A).`, 'sc-note')
+      + T(x, y + 102, '4.  DRAWN LIVE FROM THE TAP; BLOCKS MAY BE MOVED BY HAND.', 'sc-note');
   }
 
   private pinAt(id: string, pin: string): [number, number, Side] | null {
@@ -593,16 +594,18 @@ export class SchematicView {
   }
 
   /** the sheet as svg: `pen` = the hand-drawn, copied look (the filters); off for the desk around it */
-  private inner(pen: boolean): string {
-    const ink = `<g class="sc-inkl"${pen ? ' filter="url(#sc-hand)"' : ''}>`;
+  /** `clean`: the download's (user, 2026-12-09: "the downloaded PDFs should be clean not stylized"): white paper,
+   *  black ink, straight lines, no grain or age */
+  private inner(pen: boolean, clean = false): string {
+    const ink = clean ? '<g class="sc-inkl sc-clean">' : `<g class="sc-inkl"${pen ? ' filter="url(#sc-hand)"' : ''}>`;
     if (this.ix !== FLOW_I) {
-      return this.paper(pen) + ink
+      return this.paper(pen, clean) + ink
         + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
         + (this.drawn?.body ?? '') + this.notes() + this.titleBlock() + this.sheetStrip() + `</g>`;
     }
     const ys = this.wires.filter((w) => w.b === 'rail').map((w) => this.pinAt(w.a[0], w.a[1])?.[1] ?? 0);
     const r0 = Math.min(100, ...ys) - 20, r1 = Math.max(400, ...ys) + 40;
-    return this.paper(pen) + ink
+    return this.paper(pen, clean) + ink
       + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
       + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1420, 74, 'OUTPUTS · SELECTORS · LEVELS · VU METERS', 'sc-head')
       + `<g class="sc-rail" data-block="rail"><line x1="${this.railX}" y1="${r0}" x2="${this.railX}" y2="${r1}" class="sc-ink sc-railline"/>`
@@ -614,29 +617,30 @@ export class SchematicView {
   }
 
   /** the copy paper: the stock, its grain (`pen` only), its age */
-  private paper(pen = true): string {
+  private paper(pen = true, clean = false): string {
+    if (clean) return `<rect width="${this.W}" height="${this.H}" fill="#fff"/>`;
     return `<rect class="sc-paper" width="${this.W}" height="${this.H}"/>`
       + (pen ? `<rect width="${this.W}" height="${this.H}" filter="url(#sc-paper)"/>` : '') + `<rect width="${this.W}" height="${this.H}" fill="url(#sc-age)"/>`;
   }
 
   /** every sheet, fresh from the TAP, as one PDF (user, 2026-12-08: "Download schematic as PDF … downloads the
-   *  schematics as a set"): each drawn with its pen and paper, its own styles inlined, to a JPEG page */
+   *  schematics as a set"): each drawn clean (white, black ink, no pen or paper), as vectors */
   private async downloadPdf(step: (n: number, of: number) => void): Promise<void> {
     const css = [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } })
-      .map((r) => r.cssText).filter((t) => /\.sc-/.test(t) && !/#schematicStage|\.sc-(desk|svg|input|pdf|unit)\b/.test(t)).join('\n');
+      .map((r) => r.cssText).filter((t) => /\.sc-/.test(t) && !/#schematicStage|\.sc-(desk|svg|input|pdf|unit)\b/.test(t)).join('\n')
+      + '\n.sc-clean { --ink: #000; } .sc-clean .sc-contact:not(.sc-on), .sc-clean .sc-paper { fill: #fff; }';
     const defs = this.svg.querySelector('defs')!.outerHTML;
     await this.fetchFlow();
-    const pages: PdfPage[] = [];
+    const sheets: { svg: string; w: number; h: number }[] = [];
     for (let i = 0; i < SHEETS.length; i++) {
       step(i + 1, SHEETS.length);
       const drawn = i === FLOW_I ? null : await this.fetchSheet(i);
-      const { W, H, svg } = this.as(i, drawn, () => ({ W: this.W, H: this.H, svg: this.inner(true) }));
-      const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style>${defs}${svg}</svg>`;
-      pages.push(await svgToJpeg(doc, W, H, 1.5, 0.85));
+      const { W, H, svg } = this.as(i, drawn, () => ({ W: this.W, H: this.H, svg: this.inner(false, true) }));
+      sheets.push({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style>${defs}${svg}</svg>`, w: W, h: H });
     }
     const d = new Date(), name = `${dwgNo(1, d).replace(/-001$/, '')} XTM SCHEMATIC SET.pdf`;
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(pdfOf(pages, `XTM schematic set ${dwgNo(1, d)}`));
+    a.href = URL.createObjectURL(await vectorPdfOf(sheets, `XTM schematic set ${dwgNo(1, d)}`, step));
     a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
