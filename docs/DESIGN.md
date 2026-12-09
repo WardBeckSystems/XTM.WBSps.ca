@@ -582,3 +582,4 @@ TIMING: NTP and PTP on separate pages (NTP, NTP 2, PTP); the router outputs' MTR
 MONITORING: page 1 the M475As + Bluetooth, page 2 (IFB) the eight IFBs (user, 2026-12-09); rack-ratio.ts: a display: contents wrapper with data-rack-break hands it to its first piece.
 LOGGING: CONSOLE MEMORY (.WBS) module first: EXPORT / IMPORT keys and the memory permission (user, 2026-12-09; was a Settings card).
 NTP-RX / CHANGEOVER back to one module wide: 15-letter screens at the smaller dots, a whole IPv4 on one line (user, 2026-12-09).
+Rack blanks always one module wide; the part-module a row leaves is a narrow filler panel (trims + plate, no screw) after them (rack-ratio.ts .rack-filler). PLACEMENT key pressed while a map shows: the next space round (user, 2026-12-09).

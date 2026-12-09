@@ -264,7 +264,7 @@ const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wb
 function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[], east = false): void {
   bays.forEach((bay, i) => {
     const rows = rowsOf[i];
-    bay.querySelectorAll(':scope > .rack-blank, .rack-blank-b').forEach((b) => b.remove());
+    bay.querySelectorAll(':scope > .rack-blank, .rack-blank-b, .rack-filler').forEach((b) => b.remove());
     const make = (n: number, side: string) => { const t = document.createElement('template'); t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n); return t.content; };
     // a piece that starts a rack of its own (data-rack-break="rack") on a row already begun: blanks fill that row
     // first, so the rack it starts begins on a row of its own on screen too (the bay only wraps)
@@ -310,12 +310,14 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
     // blanks that would hang off the right-hand end go (the rack never scrolls for a blank)
     const rb = bay.querySelectorAll<HTMLElement>(':scope > .rack-blank-r');
     for (let k = rb.length - 1; k >= 0 && bay.scrollWidth > bay.clientWidth + 1; k--) rb[k].remove();
-    // the last blank of every row takes the part-module the row leaves, on one rack or stacked racks alike (user,
+    // the part-module every row leaves after its last blank, on one rack or stacked racks alike (user,
     // 2026-12-09: "the blank space does strange things": it grew on a lone rack only, and a stacked one kept a bare strip)
-    if (!east) {
-      const bl = [...bay.querySelectorAll<HTMLElement>('.rack-blank')];
-      bl.forEach((b, k) => b.classList.toggle('rack-blank-end', !bl[k + 1] || bl[k + 1].offsetTop !== b.offsetTop));
-    }
+    // …as a narrow filler panel of its own, every blank one module wide (user, 2026-12-09: "this rack has a weird filler":
+    // the last blank grown wider than a module)
+    const filler = () => Object.assign(document.createElement('i'), { className: 'rack-blank rack-filler' });
+    const bl = [...bay.querySelectorAll<HTMLElement>(':scope .rack-blank')];
+    if (east) { if (bl[0]) bl[0].before(filler()); }
+    else bl.forEach((b, k) => { if (!bl[k + 1] || bl[k + 1].offsetTop !== b.offsetTop) b.after(filler()); });
   });
 }
 

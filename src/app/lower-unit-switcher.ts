@@ -223,6 +223,10 @@ const SPORT_VIEWS = SPORT_COLS.map(([v]) => v);
 /** every placement map: one shows at a time */
 const PLACE_VIEWS: readonly LowerUnitMode[] = [...VENUES, ...SPORT_VIEWS, 'sports', 'places'];
 const PLACE_KEY = 'xtm.placement.v1';
+/** the PLACEMENT key pressed while a map shows: the next space round (user, 2026-12-09: "pushing the placement button
+ *  should cycle through the spaces"); else the one last shown */
+const placeNext = (showing: string): LowerUnitMode =>
+  PLACE_VIEWS.includes(showing as LowerUnitMode) ? PLACE_VIEWS[(PLACE_VIEWS.indexOf(showing as LowerUnitMode) + 1) % PLACE_VIEWS.length] : placeNow();
 /** the placement map last shown (else the STAGE) */
 const placeNow = (): LowerUnitMode => {
   try { const v = localStorage.getItem(PLACE_KEY) as LowerUnitMode | null; if (v && PLACE_VIEWS.includes(v)) return v; } catch {}
@@ -578,7 +582,7 @@ export function initLowerUnitSwitcher(): void {
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
     if (g.dataset.group === 'PLACEMENT') {
       const b = (e as MouseEvent).shiftKey && twoRacks();
-      if (b) putB(placeNow(), 0); else setMode(placeNow(), 0);
+      if (b) putB(placeNext(rackB), 0); else setMode(placeNext(currentMode), 0);
       groups.forEach((x) => { x.classList.remove('open'); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', 'false'); });
       return;
     }
@@ -896,7 +900,7 @@ export function initLowerUnitSwitcher(): void {
       // "then clicking again cycles the racks"); the list stays open with the one showing lit
       // PLACEMENT: one map, the one last shown (its list is the M456's top screw)
       if (g.dataset.group === 'PLACEMENT') {
-        const v = placeNow();
+        const v = placeNext(slotOf(seg, row)[0]);
         alone(() => { if (row === 'l') putL(v, 0); else if (seg) { place(seg, row, [v, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, 0); else putB(v, 0); });
         return;
       }
