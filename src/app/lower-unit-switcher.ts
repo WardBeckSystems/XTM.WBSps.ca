@@ -650,7 +650,8 @@ export function initLowerUnitSwitcher(): void {
     // Ward-Beck.ca: "science should carriage return this")
     const logos = bar.querySelector<HTMLElement>('.drawer-toggle-right');
     const under = () => {
-      const edge = logos?.getBoundingClientRect().left ?? Infinity;
+      // the first logo's own edge, not its box's (a squeezed box let them spill out to its left)
+      const edge = Math.min(logos?.getBoundingClientRect().left ?? Infinity, ...[...(logos?.children ?? [])].map((c) => c.getBoundingClientRect().left));
       return groups.some((g) => g.offsetParent && g.getBoundingClientRect().right > edge - 4);
     };
     const over = () => bar.scrollWidth > bar.clientWidth + 1 || menu.scrollWidth > menu.clientWidth + 1 || under();

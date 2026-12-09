@@ -232,7 +232,9 @@
 .drawer-toggle.fit-measure .footer-style-btn { flex-shrink: 0; white-space: nowrap; }
 
 /* Footer logos: the name tucked under its logo, small and tight, so the row is a compact set of badges */
-.drawer-toggle-right { gap: 10px; }
+/* the logos never squeeze: squeezed, they spilled out to the left under the keys (user, 2026-12-09: "the menu items
+   should never be under the logos"); the keys wrap or go to the cog's drop-up instead (lower-unit-switcher.ts fit) */
+.drawer-toggle-right { gap: 10px; flex-shrink: 0 !important; }
 .drawer-toggle-right .footer-style-btn {
   flex-direction: column;
   gap: 0;
