@@ -680,3 +680,13 @@ body.theme-mxl .ir-vu .ir-vu-ink > g:not(.ir-vu-red) { fill: #fff; stroke: #fff;
 body.theme-mxl .ir-vu .ir-vu-red { fill: #ff4a3d; stroke: #ff4a3d; }
 body.theme-mxl .ir-vu .ir-vu-logo-mxl rect { stroke: #fff; }
 body.theme-mxl .ir-vu .ir-vu-logo-mxl text { fill: #fff; }
+/* the small square VU (square-vu.ts: the MP8, POD02, M406M …) as the VU: blue face, white ink, no lamp (user,
+   2026-12-08: "the bg of the small square vu should be blue in the MXL mode like the vu meter") */
+body.theme-mxl .ir-vusq .ir-vu-card { fill: url(#ir-vu-card-mxl); }
+body.theme-mxl .ir-vusq .ir-vu-lamp { opacity: 0; }
+body.theme-mxl .ir-vusq [fill="#262421"] { fill: #fff; }
+body.theme-mxl .ir-vusq [stroke="#262421"] { stroke: #fff; }
+body.theme-mxl .ir-vusq [fill="#d92929"] { fill: #ff4a3d; }
+body.theme-mxl .ir-vusq [stroke="#d92929"] { stroke: #ff4a3d; }
+/* the black needle white on the blue, as the VU's */
+body.theme-mxl .ir-vusq polygon[fill="#1c1c1e"] { fill: #fff; }
