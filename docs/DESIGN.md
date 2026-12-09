@@ -586,3 +586,4 @@ Rack blanks always one module wide; the part-module a row leaves is a narrow fil
 M411: foot reads RECORDER; no little meters by the screws. RAV2SAP / DISCOVERY M498s: 4 px trims, square, no edge line, so they meet like every module (user, 2026-12-09).
 SKOTEL TCG-80: a real TAP generator (wbs-ltc-skotel, 30 / 29.97 DF, RUN / HOLD, POWER) the face drives; TC-R lists it under LTC (started) while on. Its logo turns the face to the theme and back to Skotel cream (user, 2026-12-09).
 SCHEMATIC: PLACEMENT is sheet 1; FILTERS, DYNAMICS, REVERB (insert racks, /api/racks) and RECORDER (/api/sprockets) sheets added (user, 2026-12-09).
+MP8: with room to spare each VU sits beside its own crosspoint row; a short desktop window (xtm-small) shows no rack, only meters + loudness (user, 2026-12-09).

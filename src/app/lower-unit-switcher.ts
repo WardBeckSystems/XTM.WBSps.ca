@@ -715,7 +715,8 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-small', small);
     document.documentElement.classList.toggle('xtm-land', small && landFits());
     // a phone with a rack picked (not the loudness): the meters, the POD-22 and that rack (css/components/small.css)
-    document.documentElement.classList.toggle('xtm-small-rack', small && mode !== 'loudness');
+    // a short desktop window shows no rack at all: too small for one (user, 2026-12-09: "too small to start showing the racks")
+    document.documentElement.classList.toggle('xtm-small-rack', small && coarse() && mode !== 'loudness');
     const quad = !apk && !tiny && !small && quadFits();
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }
