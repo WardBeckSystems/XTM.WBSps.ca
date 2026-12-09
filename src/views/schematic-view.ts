@@ -85,8 +85,12 @@ const RACKS: SheetDef[] = [
     draw: (d) => {
       const [k, n] = placeNow();
       // past the positions: the talkers through their announcer turrets, the athletes (Placements.WBSps.ca)
-      const pat = k === 'sports' || k === 'places' ? current(k, catalogue(k)).patch ?? [] : patchOf('venue', k);
-      return mixer({ ...placeMixer(n, `/api/${k}`, d), talk: pat.filter((p) => p.box || p.ch > 16) });
+      const f = k === 'sports' || k === 'places' ? current(k, catalogue(k)) : null;
+      const pat = f ? f.patch ?? [] : patchOf('venue', k);
+      const m = placeMixer(n, `/api/${k}`, d);
+      // the field's size: each position's time to the centre point on the plan
+      if (m.map && f) m.map.half = f.half;
+      return mixer({ ...m, talk: pat.filter((p) => p.box || p.ch > 16) });
     },
   },
 ];

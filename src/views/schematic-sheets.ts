@@ -74,7 +74,8 @@ export interface Strip {
 /** a summing bus across the foot and its master */
 export interface Bus { name: string; flow?: string; also?: string; body?: string; ctls: Ctl[]; dbfs?: number }
 /** a place's plan: its positions where they stand (x −1 left … 1 right, y its range front … back) */
-export interface PlanMap { name: string; yr: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number; level_db?: number; /** heard this late at the centre point (the TAP's delay_ms) */ ms?: number }[] }
+/** `half`: the field's half size in metres (a picked sport or place): each position's time to the centre from where it stands */
+export interface PlanMap { name: string; yr: [number, number]; half?: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number; level_db?: number; /** heard this late at the centre point (the TAP's delay_ms) */ ms?: number }[] }
 /** a placement's patch past its positions (Placements.WBSps.ca): talkers through their M7886 turret, athletes */
 export interface TalkRow { ch: number; name: string; mic: string; at?: string; role?: string; box?: string }
 export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap; talk?: TalkRow[] }
@@ -360,6 +361,11 @@ function talkSvg(rows: TalkRow[], x: number, y: number, w: number): { s: string;
 /** A place's plan (user, 2026-12-08: "the places and the sports should have the map of the positions on the
  *  schematics"): the floor as a box (front at the foot, where the listener is), each position a numbered circle where
  *  it stands, filled when it is on and patched, its name beside it, its lead to the listener's mark. */
+/** a position's time to the centre point (user, 2026-12-09: "i think there is a time associated with them"): the
+ *  TAP's delay when it delays, else the sound's own flight from where it stands (343 m/s) */
+const flight = (m: PlanMap, p: PlanMap['pos'][number]): number | undefined =>
+  (p.ms ? p.ms : m.half ? (Math.hypot(p.x * m.half[0], p.y * m.half[1]) / 343) * 1000 : p.ms);
+
 function planSvg(m: PlanMap, x: number, y: number): string {
   const w = 900, h = 440, cx = x + w / 2;
   const [y0, y1] = m.yr[0] === m.yr[1] ? [0, 1] : m.yr;
@@ -378,7 +384,8 @@ function planSvg(m: PlanMap, x: number, y: number): string {
   m.pos.forEach((p) => {
     const a = px(p.x), b = py(p.y);
     s += L(a, b, lx, mid ? ly : ly - 8, 'sc-api');
-    if (p.ms !== undefined) s += T(a, b + 24, `${p.ms.toFixed(1)} ms`, 'sc-micro sc-bold', 'middle');
+    const ms = flight(m, p);
+    if (ms !== undefined) s += T(a, b + 24, `${ms.toFixed(1)} ms`, 'sc-micro sc-bold', 'middle');
     s += `<circle cx="${a}" cy="${b}" r="11" class="sc-contact${p.on && p.patched ? ' sc-on' : ''}"/>` + T(a, b + 4, String(p.n), 'sc-tiny sc-bold', 'middle');
     if (p.name && p.name !== `POS ${p.n}`) s += T(a + 15, b - 6, esc(cut(p.name, 16)), 'sc-micro');
     if (p.dbfs !== undefined && p.dbfs > -100) s += T(a + 15, b + 8, `${p.dbfs.toFixed(0)} dBFS`, 'sc-micro');
@@ -419,7 +426,8 @@ function isoSvg(m: PlanMap, x: number, y: number): string {
     s += `<path d="M${a - rw},${b} L${a - rw},${b - z} A${rw},${rw / 2} 0 0 1 ${a + rw},${b - z} L${a + rw},${b} A${rw},${rw / 2} 0 0 1 ${a - rw},${b} Z" class="sc-contact${on ? ' sc-on' : ''}"/>`;
     s += `<ellipse cx="${a}" cy="${b - z}" rx="${rw}" ry="${rw / 2}" class="sc-contact"/>`;
     s += T(a, b - z - 8, String(p.n), 'sc-tiny sc-bold', 'middle');
-    if (p.ms !== undefined) s += T(a, b + 16, `${p.ms.toFixed(1)} ms`, 'sc-micro', 'middle');
+    const ms = flight(m, p);
+    if (ms !== undefined) s += T(a, b + 16, `${ms.toFixed(1)} ms`, 'sc-micro', 'middle');
     if (p.name && p.name !== `POS ${p.n}`) s += T(a + rw + 4, b - z + 2, esc(cut(p.name, 12)), 'sc-micro');
   }
   return s;
