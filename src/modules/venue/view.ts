@@ -16,6 +16,7 @@ import { demoOn, demoDb, demoOutDb, installDemo } from './meter-column';
 import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob } from './faces';
 import { PlaceSet, type Place } from './set';
 import { sayPlace, placementPicked } from './current';
+import { onState } from '../../state/statebase';
 
 export class PlaceView {
   readonly c: PlaceClient;
@@ -44,6 +45,7 @@ export class PlaceView {
     this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1)}${masterHtml(this.c, this.place)}</div>`;
     this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
     this.c.onChange(() => this.render());
+    onState((k) => k.endsWith('.names'), () => { this.render(); placementPicked(); });
     // FADERS channel n = position n (current.ts)
     sayPlace(this.place.key, {
       name: (n) => this.names.of(this.c.pos(n)), level: (n) => this.c.pos(n).level_db, setLevel: (n, db) => this.c.setPos(n, { level_db: db }),

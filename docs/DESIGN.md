@@ -545,3 +545,12 @@ CONSOLE in APK: ROUTE 1 over FADERS 1, then ROUTE 2 over FADERS 2, then SUMMING 
 M470F: three knobs, PAN (left … right), PUSH (depth, far … near), LIFT (the height of the sound); PAN and PUSH are the placement position n's x and depth, both ways; LIFT kept by the TAP for an immersive mix (user, 2026-12-09).
 SUMMING ends with the M479 (AUX SUMMING): AUX 4 … 1, each ON, its level and meter, after the sum (user, 2026-12-09: "aux 1234 need an M479 aux summing module"). Two windows on one TAP mirror each other: every fader, knob and key is drawn from the TAP each frame; the placement's names / levels / positions are used only while its TAP answers ("say i have two windows... and one local core... they should be mirrored no?").
 M470F: SOLO beside CH ON, the tape at the foot under the page key, the fader larger (cap 56 px) (user, 2026-12-09).
+
+### STATEBASE: one copy of names and picks
+
+What the user names and picks lives once, in the TAP's STATEBASE (apps/statebase, /api/statebase; user, 2026-12-09:
+"the channel names and selected placement should be only 1 copy on the state a base", "the want and get", "a modules
+that just handles the state the pipe growing thing... this is the statebase"): the placement on the map, its inputs,
+every tape and position name, the router's fall-backs and receiver picks. A write is a WANT (POST); every window reads
+the pipe of changes (GET ?since=rev, twice a second) and draws again (src/state/statebase.ts). Without the TAP: this
+browser's own; when it comes, the TAP's copy wins. M470F knobs: PAN, PUSH (closer … away), PULL (pull down … pull up).

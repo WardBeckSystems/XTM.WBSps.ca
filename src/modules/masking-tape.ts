@@ -1,5 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
-/**
+
+import { onState } from '../state/statebase';/**
  * MASKING TAPE (user, 2026-12-07: "these should look like randomly torn piece of MASKING TAPE", "the same on the
  * intercom", "COLOURS", "TEXT", "maybe a pencil so people can draw their own things").
  *
@@ -30,6 +31,14 @@ const load = (k: string): Record<string, string> => {
 };
 
 /** The tapes of one rack, kept as `<prefix>.tapes`, `.tapecols` and `.tapeink`. */
+/** an object kept in storage read again in place (a change from the statebase) */
+export const refill = (o: Record<string, unknown>, key: string) => {
+  let v: Record<string, unknown> = {};
+  try { v = JSON.parse(localStorage.getItem(key) || '{}'); } catch { /* none */ }
+  for (const k of Object.keys(o)) delete o[k];
+  Object.assign(o, v);
+};
+
 export function tapeStore(prefix: string): TapeStore {
   const s: TapeStore = {
     text: load(`${prefix}.tapes`), col: load(`${prefix}.tapecols`), ink: load(`${prefix}.tapeink`),
@@ -41,6 +50,8 @@ export function tapeStore(prefix: string): TapeStore {
       } catch { /* private window: this page only */ }
     },
   };
+  // one copy, in the statebase (src/state/statebase.ts): another window's or machine's writing read in here
+  onState((k) => k.startsWith(`${prefix}.tape`), () => { refill(s.text, `${prefix}.tapes`); refill(s.col, `${prefix}.tapecols`); refill(s.ink, `${prefix}.tapeink`); });
   return s;
 }
 

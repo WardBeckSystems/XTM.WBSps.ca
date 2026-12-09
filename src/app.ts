@@ -7,6 +7,7 @@
  */
 
 import { xtmModel as model } from './models/xtm-model';
+import { startStatebase } from './state/statebase';
 import { audio } from './audio/audio-engine';
 import { XtmView } from './views/xtm-view';
 import { Pod22View } from '../POD22.WBSps.ca/web/pod22-view';
@@ -96,6 +97,8 @@ import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './aud
 import { initUiScale } from './app/ui-scale';
 
 export async function initApp(): Promise<void> {
+  // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
+  startStatebase();
   // ?tcr: the TC-R reader popped out, a big dot-matrix screen and nothing else
   if (TCR_PAGE) { mountTcrPage(); return; }
   initUiScale(); // the chrome in proportion to the window (a huge window, or the browser zoomed out)

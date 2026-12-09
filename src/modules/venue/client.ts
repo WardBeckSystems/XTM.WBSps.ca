@@ -10,6 +10,8 @@
 import { ShownTimer } from '../visible-loop';
 import { PROPS, type Prop } from './props';
 import { inputOf, setInput, shareInputs } from './inputs';
+import { onState } from '../../state/statebase';
+import { refill } from '../masking-tape';
 
 const DAEMON = 'http://localhost:8467';
 
@@ -112,6 +114,7 @@ export class PlaceNames {
   /** who (a picked field's own names for its marks: SERVER, REF …) */
   constructor(private storeKey: string, private who?: (n: number) => string) {
     this.names = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
+    onState((k) => k === storeKey, () => refill(this.names, storeKey));
   }
   of(p: Pos): string { return (this.names[p.n] || this.who?.(p.n) || p.label || `POS ${p.n}`).toUpperCase().slice(0, 8); }
   set(n: number, v: string): void {

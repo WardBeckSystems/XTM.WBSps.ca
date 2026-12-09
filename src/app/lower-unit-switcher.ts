@@ -40,6 +40,7 @@
  */
 
 import { placementPicked } from '../modules/venue/current';
+import { onState } from '../state/statebase';
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
 import { pickList } from '../modules/venue/pick';
 import { SPORTS } from '../../PLACE.SPORTS.WBSps.ca/web';
@@ -1215,6 +1216,13 @@ export function initLowerUnitSwitcher(): void {
   };
   // a view closed (user, 2026-12-09: "the schematic view needs a close and should close on esc key"): its rack shows
   // what it had before
+  // the placement picked in another window (one copy, the statebase): the map shown here follows
+  onState((k) => k === PLACE_KEY, () => {
+    const v = placeNow();
+    placementPicked();
+    if (PLACE_VIEWS.includes(rackA) && rackA !== v) setMode(v, 0, false);
+    else if (PLACE_VIEWS.includes(rackB) && rackB !== v) putB(v, 0);
+  });
   (window as any).xtmCloseView = (v: LowerUnitMode): void => {
     if (rackA === v) setMode(wasA[0] === v ? 'routing' : wasA[0], wasA[1]);
     else if (rackB === v) putB(wasB[0] === v || wasB[0] === rackA ? 'monitoring' : wasB[0], wasB[1]);
