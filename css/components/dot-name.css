@@ -16,7 +16,7 @@
 .dm-name .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dm-name .dm-run { transform: translateX(0); }
 .selected .dm-name .dm-run, [data-on="1"] .dm-name .dm-run, .dm-name:hover .dm-run, :focus-visible > .dm-name .dm-run {
-  animation: dm-scroll var(--dm-dur, 6s) linear infinite;
+  animation: dm-scroll var(--dm-dur, 6s) linear var(--dm-delay, 0s) infinite;
 }
 @keyframes dm-scroll { to { transform: translateX(var(--dm-shift)); } }
 @media (prefers-reduced-motion: reduce) { .dm-name .dm-run { animation: none !important; } }

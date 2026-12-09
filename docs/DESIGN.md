@@ -569,3 +569,4 @@ COMPRESSOR rack 3 (user, 2026-12-09: "explode the M466 into some sub modules", "
 split UI"): 4 M466C (compressor + MAKEUP), 3 M466L (limiter, VU, MAKEUP), 3 M466D (de-esser: DS-NG, THLD, RANGE, RLS).
 REMT: a vertical VU shows the damping, the damper travelling ~3 s between LONG and SHORT, the decay following it.
 M466C: a vertical VU with the GR / VU key (out: −GR, in: the output); M466D knobs red; RBX30 DECAY knobs the McCurdy DR knob's size (user, 2026-12-09).
+Dot-matrix scrolling keeps its phase from the wall clock (--dm-delay), so a screen drawn again carries on instead of restarting (user, 2026-12-09: "continuous scrolling not restarting").

@@ -67,9 +67,12 @@ export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'r
   // the off dots stay put (the screen), the lit ones run: name, gap, name again, so the loop is seamless
   const run = t + ' '.repeat(GAP) + t;
   const shift = (t.length + GAP) * PITCH;
+  const dur = (t.length + GAP) * 0.28;
   return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">`
     + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off)
-    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${((t.length + GAP) * 0.28).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent')}</g></svg>`;
+    // its phase from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"): a screen drawn again (a
+    // view's next poll) carries on where it was instead of starting over
+    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent')}</g></svg>`;
 }
 
 /** A dot-matrix name as an element: the text stays readable to screen readers and as the tooltip. */
