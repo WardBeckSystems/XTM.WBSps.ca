@@ -41,7 +41,14 @@ export interface RackModule {
 class Racks {
   /** rack id → its module, as the TAP last said */
   mods: Record<string, RackModule> = {};
-  flows: RackFlow[] = [];
+  private raw: RackFlow[] = [];
+  /** every MXL flow; the router's outputs named by their POD02 and what is routed into them (user, 2026-12-09: "the
+   *  outputs of these POD 22 should show up in the list", "since they are a decision they generate something") */
+  get flows(): RackFlow[] {
+    const wr = (window as unknown as { xtmWebRouter?: { routerOutLabel?: (n: number) => string } }).xtmWebRouter;
+    if (!wr?.routerOutLabel) return this.raw;
+    return this.raw.map((f) => { const r = /^wbs-router-out-(\d+)$/.exec(f.id); return r ? { ...f, label: wr.routerOutLabel!(+r[1]) } : f; });
+  }
   /** the TAP answered the last poll */
   online = false;
   /** counts the TAP's answers (a view draws its meters again only when this moved) */
@@ -73,7 +80,7 @@ class Racks {
       if (Date.now() - this.flowsAt > 5000) {
         this.flowsAt = Date.now();
         const f = await (await fetch(`${DAEMON}/api/racks/flows`, { cache: 'no-store' })).json();
-        this.flows = f.flows ?? [];
+        this.raw = f.flows ?? [];
         full = true;
       }
     } catch {
@@ -84,7 +91,7 @@ class Racks {
     }
     // redraw only when something besides the meters changed (a knob being turned keeps its element)
     const shape = JSON.stringify(Object.values(this.mods).map((m) => [m.id, m.on, m.source, m.source_label, m.key, m.key_label, m.key_db, m.channels, m.out_label, m.error, m.settings]))
-      + this.flows.map((f) => f.id + f.channels).join();
+      + this.raw.map((f) => f.id + f.channels).join();
     if (full && shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
