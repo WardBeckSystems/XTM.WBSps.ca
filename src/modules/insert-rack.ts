@@ -479,6 +479,20 @@ export function rxScrewClick(e: Event): boolean {
   return true;
 }
 
+/** Each module's rack and channel ID (user, 2026-12-09: "they each need a rack and channel ID"): the rack's code, its
+ *  rack number and the module's place in it ("EQ2·3"), at the foot's bottom left. Set as a rack draws (InsertRack). */
+const modIds = new Map<string, string>();
+export const modIdHtml = (id: string | undefined) => (id ? `<div class="mod-id" aria-hidden="true">${id}</div>` : '');
+/** number `faces` rack by rack: a new rack at a rackBreak, or after ten modules */
+function numberRacks(faces: InsertFace[], code: string): void {
+  let rack = 1, ch = 0;
+  for (const f of faces) {
+    if ((f.rackBreak && ch) || ch >= 10) { rack++; ch = 0; }
+    ch++;
+    modIds.set(f.id, `${code}${rack}·${ch}`);
+  }
+}
+
 function faceHtml(f: InsertFace): string {
   if (f.follows) return meterFaceHtml(f);
   const m = racks.live(f.id);
@@ -524,7 +538,7 @@ function faceHtml(f: InsertFace): string {
     : '';
   return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.model ?? modelOf(f.id))}</span></div>
-    <div class="wbs-mod-does">${esc(f.label)}</div>
+    <div class="wbs-mod-does">${esc(f.label)}</div>${modIdHtml(modIds.get(f.id))}
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s, f.html?.(s))}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
   </section></div>`;
@@ -535,7 +549,7 @@ function meterFaceHtml(f: InsertFace): string {
   const idle = !racks.live(f.follows!);
   return `<div class="ir-slot" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${f.id}" data-ir-follows="${f.follows}" aria-label="${esc(`${f.id.replace('.', ' #')} ${f.label} of ${f.follows}`)}" title="${esc(`${f.label}: ${f.follows}'s meter`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.model ?? modelOf(f.id))}</span></div>
-    <div class="wbs-mod-does">${esc(f.label)}</div>
+    <div class="wbs-mod-does">${esc(f.label)}</div>${modIdHtml(modIds.get(f.id))}
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${panelHtml(f, f.panel, { ...racks.settingsOf(f.follows!), ...localOf(f) })}</div>` : ''}
   </section></div>`;
 }
@@ -555,7 +569,8 @@ export class InsertRack {
   private stamp = -1;
   private drawn: Element | null = null;
   private moving = false;
-  constructor(private el: HTMLElement, private faces: InsertFace[]) {}
+  /** `code`: the rack's short name on each module's ID (EQ, DYN, FX) */
+  constructor(private el: HTMLElement, private faces: InsertFace[], code = '') { numberRacks(faces, code); }
 
   /** Hold the model number: the deep settings open (or close). */
   private hold(e: PointerEvent): boolean {
