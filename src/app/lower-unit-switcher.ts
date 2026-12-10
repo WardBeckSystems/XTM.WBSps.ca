@@ -266,6 +266,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['CAPTURE', ['sprockets']],
   // DMF and DISCOVERY, the media-over-IP views
   ['MOIP', ['pipeline', 'discovery']],
+  // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
+  // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
+  ['NMOS', []],
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'logging']],
@@ -568,6 +571,16 @@ export function initLowerUnitSwitcher(): void {
   };
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
   const groups = menu ? groupMenu(menu) : [];
+  // NMOS's keys there from the start (the DISCOVERY bay lays its tabs out only once shown): IS-12 and IS-07 as the
+  // discovery key's look, each opening the bay at its tab; the bay's own keys take their place (rack-pages)
+  const dvKey = menu?.querySelector<HTMLElement>('[data-view="discovery"]:not([data-page])');
+  const nmosList = menu?.querySelector<HTMLElement>('.fv-group[data-group="NMOS"] .fv-group-list');
+  if (dvKey && nmosList) for (const t of ['NMOS IS-12', 'NMOS IS-07']) {
+    const b = dvKey.cloneNode(true) as HTMLElement;
+    b.removeAttribute('id'); delete b.dataset.view; b.dataset.nmos = t; b.classList.remove('active', 'on');
+    const nm = b.querySelector('.footer-view-name'); if (nm) nm.textContent = t;
+    nmosList.append(b);
+  }
   const openGroup = (g: HTMLElement | null) => groups.forEach((x) => {
     const on = x === g && !x.classList.contains('open');
     x.classList.toggle('open', on);
@@ -578,6 +591,10 @@ export function initLowerUnitSwitcher(): void {
   // last on in the group, each press after the next one round; the list stays open with it lit (Shift: the
   // right-hand rack in quadrants)
   const lastIn = new Map<HTMLElement, HTMLElement>();
+  menu?.querySelectorAll<HTMLElement>('[data-nmos]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    tabWanted = b.dataset.nmos!; openGroup(null); setMode('discovery', 0);
+  }));
   groups.forEach((g) => g.querySelector('.fv-group-btn')?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -585,6 +602,8 @@ export function initLowerUnitSwitcher(): void {
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
     // (and PANELS: its tab of M7880 line panels)
     if (!keys.length && (g.dataset.group === 'TURRETS' || g.dataset.group === 'PANELS')) { tabWanted = g.dataset.group; setMode('coms', 0); return; }
+    // NMOS before the DISCOVERY bay was laid out: open it, at its first NMOS tab once it has them (rack-pages)
+    if (!keys.length && g.dataset.group === 'NMOS') { tabWanted = 'NMOS'; setMode('discovery', 0); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
     if (g.dataset.group === 'PLACEMENT') {
@@ -1135,6 +1154,15 @@ export function initLowerUnitSwitcher(): void {
         // ANNOUNCER 3 · ANNOUNCERS 1-8 · ANNOUNCERS 1-4 · 7 (LINES 1 · 2 …)
         if (name) name.textContent = `${word}${ids.length > 1 ? 'S' : ''} ${runs(ids)}`;
         menu!.querySelector(`.fv-group[data-group="${group}"] .fv-group-list`)?.append(b);
+        continue;
+      }
+      // a DISCOVERY tab of NMOS (IS-12, IS-07): in NMOS, not MOIP
+      if (mode === 'discovery' && /^NMOS\b/.test(name?.textContent ?? '')) {
+        const t = name?.textContent ?? '';
+        if (tabWanted === 'NMOS' || tabWanted === t) { tabWanted = ''; wantPage = p; }
+        const list = menu!.querySelector(`.fv-group[data-group="NMOS"] .fv-group-list`);
+        const stub = list?.querySelector(`[data-nmos="${t}"]`);
+        if (stub) stub.replaceWith(b); else list?.append(b);
         continue;
       }
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
