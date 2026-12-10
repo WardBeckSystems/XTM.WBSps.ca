@@ -540,7 +540,7 @@ function faceHtml(f: InsertFace): string {
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
     : '';
   return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.model ?? modelOf(f.id))}</span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span data-hold="600" tabindex="0" role="button" title="HOLD: SETTINGS" aria-label="${esc(`${f.model ?? modelOf(f.id)} settings`)}">${esc(f.model ?? modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>${modIdHtml(modIds.get(f.id))}
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s, f.html?.(s))}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
@@ -682,14 +682,20 @@ export class InsertRack {
     // a value being typed keeps its field
     const a = document.activeElement;
     if (a && this.el.contains(a) && a.matches('input')) return;
+    // the keyboard's place is kept through a redraw (product review 2.7): the same reachable thing, counted in order
+    const REACH = 'button, select, a[href], [tabindex="0"]';
+    const at = a && this.el.contains(a) ? [...this.el.querySelectorAll(REACH)].indexOf(a) : -1;
+    const refocus = () => { if (at >= 0 && document.activeElement === document.body) this.el.querySelectorAll<HTMLElement>(REACH)[at]?.focus({ preventScroll: true }); };
     const f = this.deep ? this.faces.find((x) => x.id === this.deep) : undefined;
     if (!f) {
       this.el.innerHTML = `<div class="wbs-bay ir-bay">${this.faces.map(faceHtml).join('')}</div>`;
+      refocus();
       return;
     }
     // the module in the rack's first place, its deep settings over the rest
     this.el.innerHTML = `<div class="wbs-bay ir-bay ir-deep-on">${faceHtml(f)}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu))}</div>`;
     paintCurve(this.el, f.id);
+    refocus();
   }
 
   private ctl(id: string, key: string): Ctl | undefined {

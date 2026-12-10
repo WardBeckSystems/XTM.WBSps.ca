@@ -72,7 +72,7 @@
 .wbs-key {
   position: relative; min-width: 0; height: var(--wbs-key, 17px); padding: 0 2px; box-sizing: border-box; cursor: pointer;
   display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
-  font: 900 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: #64748b;
+  font: 900 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: #a3aebd; /* unlit legend: 7:1 on the cap, 4.6:1 at its lightest (product review 2.7) */
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 25%, transparent 60%, rgba(0, 0, 0, 0.22)),
     linear-gradient(180deg, #2c3038 0%, #1e2229 calc(50% - 0.6px), #0a0c0f calc(50% - 0.6px) calc(50% + 0.6px), #2c3038 calc(50% + 0.6px), #1e2229 75%, #14171d 100%);
@@ -80,7 +80,8 @@
   box-shadow: 0 0 0 1px #0c0e11, 0 2px 0 #060709;
   transition: background 0.16s ease, box-shadow 0.12s ease, transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.16s ease;
 }
-.wbs-key:hover:not(.active):not([aria-pressed="true"]) { color: rgba(100, 116, 139, 0.6); transform: translateY(0.5px); }
+.wbs-key:hover:not(.active):not([aria-pressed="true"]) { color: #cbd5e1; transform: translateY(0.5px); }
+.wbs-key:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 1px; }
 .wbs-key:active { transform: translateY(1.5px); filter: brightness(0.92); }
 .wbs-key.active, .wbs-key[aria-pressed="true"] {
   transform: translateY(1px); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);

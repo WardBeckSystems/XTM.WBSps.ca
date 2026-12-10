@@ -54,6 +54,7 @@ import { initTimeModule } from './time';
 import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
+import { initGestureHints } from './app/gesture-hints';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initNoSound } from './app/no-sound';
 import { watchBays } from './modules/wbs-module';
@@ -403,6 +404,7 @@ export async function initApp(): Promise<void> {
   initLowerUnitSwitcher();
   initRackRatio();
   initRackPan();
+  initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();
   initNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)

@@ -1,0 +1,27 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/* Reach, see and stay still (product review 2.7, #34): the rules every view shares. The gestures' hints and the
+   keyboard's hold are src/app/gesture-hints.ts. */
+
+/* the keyboard's ring, on everything it reaches (a component's own ring, where it has one, is drawn the same way) */
+:root { --focus-ring: #38bdf8; }
+:where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="slider"], [role="tab"], [role="menuitemradio"]):focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+
+/* at least 24 px to hit (WCAG 2.5.8) where the key is drawn smaller: a clear pad centred on it, the key as drawn */
+.apk-side-key { position: relative; } /* the clock's key is placed absolute already */
+:is(.apk-side-key, .timeline-now-time-btn)::before {
+  content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100%, 24px); height: max(100%, 24px);
+}
+
+/* still, when asked: every animation and transition (29 keyframes) runs to its end at once; what blinks to warn
+   stays lit, what moves to show a level still moves (those are drawn, not animated) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
+    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+  /* a long name on a dot-matrix screen stays at its start (its whole name is in the tooltip) */
+  .dm-name .dm-run { animation: none !important; }
+}

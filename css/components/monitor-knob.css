@@ -5,13 +5,14 @@
    - Only shown while the Ward-Beck Audio Tap is online (.is-online).
    - Position (SVG user units) and colours per theme; default = wbs-dark.
    --------------------------------------------------------------- */
+/* the keyboard's ring (product review 2.7: it was taken away with nothing in its place) */
+.xtm-monitor-knob:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 2px; }
 .xtm-monitor-knob {
   display: none;
   cursor: ns-resize;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  outline: none;
   /* wbs-dark: lower right of the green plate, under UP */
   transform: translate(1800px, 383px) scale(0.72);
   --mk-ink: #e2e8f0;

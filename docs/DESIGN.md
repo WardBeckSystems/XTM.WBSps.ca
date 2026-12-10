@@ -635,3 +635,27 @@ block kinds, the theme's bay, plate and ink for the canvas. A program is OFF, SI
 "would …") or ARMED; PANIC turns every one OFF; programs come back OFF after a reload. Blockly is loaded only when
 LOGIC first shows; the inventory is read only while it shows, the engine runs only while a program is on. The view is
 never scraped as tallies (`data-is07-skip`).
+
+### Settings that fit, SESSION ONLY, gestures and reach (product review 2.7 / 2.8, 2026-12-10)
+
+- **Settings over the quadrants:** in the quadrant layout Settings covers the whole window above the footer (meters,
+  loudness and both racks; `css/components/quad.css` `.quad-all`), in the console's own colour; at 1920 × 1080 every
+  card shows without scrolling (PPM Ballistics Standard / Scale at y 348 of 1020).
+- **Settings is controls only:** the testimonials card left it for the foot of the GUIDES side bar
+  (`src/app/testimonials.ts`). A **Theme** row heads Display for Meters (the six themes, short names), the same as a
+  footer logo pushed (`switchOrCycleTab`).
+- **SESSION ONLY keeps nothing:** a guard first in `index.html`'s head sends every `localStorage` call (the page's and
+  every module repo's) to `sessionStorage` while SESSION ONLY is chosen; choosing it moves what was kept into the session
+  and clears it from the disk, ALLOW MEMORY moves the session's settings back (`src/config/consent.ts` →
+  `window.wbsSessionOnly`). Only the consent choice and LOGIC's programs (`xtm.logic.*`) stay on the disk.
+- **Every hidden gesture says itself** (`src/app/gesture-hints.ts`, the one list): pointer over or focus on a thing
+  with a hold, right-click, double-click, Ctrl / Shift click, wheel, drag or key adds its line to the tooltip and the
+  screen reader's description ("HOLD: SETTINGS", "SHIFT+CLICK: RIGHT RACK", "DOUBLE-CLICK: 0 dB", "KEY T: CLOCK" …).
+  A new gesture gets its line there.
+- **Keyboard alone:** a model number that holds (`data-hold`, tabbable: the FILTERS / DYNAMICS / REVERB modules, M470R,
+  TC-R) opens with Enter or Space as with the hold, and the keyboard lands on the panel's CLOSE; an INPUT key's picker
+  opens with the Menu key or Shift+F10. A rack's redraw keeps the keyboard's place.
+- **Reach and sight:** a ring (`--focus-ring`) on everything the keyboard reaches, the masking tape, monitor knob,
+  routing console's selects and `.wbs-key` included (`css/components/a11y.css`); unlit key legends `#a3aebd` (7:1 on
+  the cap, 4.6:1 at its lightest); chrome keys drawn under 24 px get a clear 24 px pad; `prefers-reduced-motion` stops
+  every animation and transition (a scrolling dot-matrix name stays at its start).

@@ -15,7 +15,9 @@
   white-space: normal; text-align: center; line-height: 1.25;
 }
 .mtape:not([data-mtape]) { cursor: default; }
-.mtape[data-mtape]:is(:hover, :focus-visible) { filter: brightness(1.06); outline: none; }
+.mtape[data-mtape]:is(:hover, :focus-visible) { filter: brightness(1.06); }
+/* the keyboard's ring (product review 2.7) */
+.mtape[data-mtape]:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 1px; }
 /* two lines (user, 2026-12-07: "make the masking tape two lines and a bit wider overall"): a long name wraps once */
 .mtape-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; line-height: 1.1; pointer-events: none; }
 .mtape-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
