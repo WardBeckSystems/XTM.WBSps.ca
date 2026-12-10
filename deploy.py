@@ -266,6 +266,8 @@ def main():
                         help="Skip version increment for this deploy")
     parser.add_argument("--set-version", default=None,
                         help="Explicitly set a version (e.g. 1.2.0) instead of auto-incrementing")
+    parser.add_argument("--insecure-ftp", action="store_true",
+                        help="if FTPS fails, fall back to PLAIN FTP (password sent unencrypted; prints a warning)")
     parser.add_argument("--dry-run", action="store_true",
                         help="Bump version and build dist/ without connecting to FTP")
 
@@ -299,29 +301,6 @@ def main():
         sys.exit(1)
     print(f"✔ Build successful: dist/ ready for deployment (v{active_version}).")
 
-    # 3. Validate & build Ward-Beck Audio Tab controller daemon
-    for r_name in ("ward-beck-audio-tab.py", "wbs-audio-router.py"):
-        router_script = HERE / "tools" / r_name
-        if router_script.is_file():
-            print(f"\nExecuting Ward-Beck Audio Tab self-test ({r_name} --check)...")
-            res = subprocess.run([sys.executable, str(router_script), "--check"], cwd=str(router_script.parent), capture_output=True, text=True)
-            if res.returncode != 0:
-                print(f"❌ Error validating {r_name}:\n{res.stderr}\n{res.stdout}", file=sys.stderr)
-                sys.exit(1)
-            print(f"✔ {r_name} validated.")
-
-            # Ensure present in dist/tools
-            dist_tools_dir = HERE / "dist" / "tools"
-            dist_tools_dir.mkdir(parents=True, exist_ok=True)
-            if router_script.is_symlink():
-                target = os.readlink(router_script)
-                dest = dist_tools_dir / r_name
-                if dest.exists() or dest.is_symlink():
-                    dest.unlink()
-                os.symlink(target, dest)
-            else:
-                shutil.copy(router_script, dist_tools_dir / r_name)
-                os.chmod(dist_tools_dir / r_name, 0o755)
 
     print("Copying assets to dist/assets...")
     assets_dir = HERE / "assets"
@@ -358,14 +337,24 @@ def main():
         ftp.prot_p()
         print("FTPS authentication successful (TLS data channel secured)!")
     except Exception as e_tls:
-        print(f"FTPS fallback ({e_tls}). Connecting via plain FTP...")
+        # No silent fallback: plain FTP sends the password in the clear. Only --insecure-ftp allows it.
+        try:
+            ftp.close()
+        except Exception:
+            pass
+        if not args.insecure_ftp:
+            print(f"❌ FTPS failed: {e_tls}\n   Nothing uploaded; the password was not sent. "
+                  "(--insecure-ftp would send it unencrypted.)", file=sys.stderr)
+            sys.exit(2)
+        print(f"⚠ WARNING: FTPS failed ({e_tls}). --insecure-ftp: connecting via PLAIN FTP — "
+              "the password and every file travel UNENCRYPTED.", file=sys.stderr)
         ftp = ftplib.FTP()
         ftp.connect(args.host, args.port, timeout=15)
         banner = ftp.getwelcome()
         print(f"Connected: {banner.splitlines()[0] if banner else 'OK'}")
-        print(f"Authenticating as {args.user}...")
+        print(f"Authenticating as {args.user} (in the clear)...")
         ftp.login(args.user, args.password)
-        print("Authentication successful!")
+        print("Authentication successful (unencrypted).")
 
     try:
 
