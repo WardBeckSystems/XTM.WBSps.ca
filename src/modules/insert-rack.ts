@@ -234,7 +234,10 @@ const VU_SCALE = (() => {
     + `<g class="ir-vu-logo ir-vu-logo-mxl"><rect x="70" y="36" width="46" height="16" rx="1.5" fill="none" stroke="#3b362e" stroke-width="1.6"/><text x="93" y="48.6" text-anchor="middle" font-size="12" font-weight="900" letter-spacing="0.5" fill="#3b362e" stroke="none">MXL</text></g></g>`;
 })();
 
-function vuSvg(_v: PanelVu): string {
+/** The vertical VU's face alone (the movement every module shares; installKnobDefs for its gradients, moveVane on its
+ *  `.ir-vu-needle`): the fader strips' meter in the Ward-Beck.ca and McCurdy.ca themes (Faders.WBSps.ca strip-meter.ts) */
+export const vuMeterSvg = (): string => vuSvg();
+function vuSvg(_v?: PanelVu): string {
   return `<svg viewBox="18 10 144 420" preserveAspectRatio="none" aria-hidden="true">`
     + `<g class="ir-vu-glass"><rect x="18" y="10" width="144" height="420" rx="4" fill="#0b0b0c"/></g>`
     + `<g class="ir-vu-glass"><rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/></g>`

@@ -1267,3 +1267,12 @@ body.theme-wbs-ca.theme-wbs-ca.theme-wbs-ca.theme-wbs-ca {
   --spk-grille-plate: #b8bdc3;
   --spk-grille-rim: #8e949a;
 }
+
+/* the fader strips' meter is the vertical VU (user, 2026-12-09: "in the Ward Beck.ca mode and the Mccurdy.ca mode these
+   Vertical vu meters should be the vertical vu needle meter"; Faders.WBSps.ca/web/strip-meter.ts reads --strip-meter) */
+body.theme-wbs-ca { --strip-meter: vu; }
+body.theme-wbs-ca .strip-bars { display: none; }
+body.theme-wbs-ca .strip-vu { display: block; }
+body.theme-wbs-ca .wbs-mod { --strip-vu-room: max(0px, calc(100% - 100px)); } /* the fader and its scale in the 100 px left of the VU */
+body.theme-wbs-ca .sg-page { gap: 2px; } /* the M473's rows closer, so its VU stands clear of AUX 1 */
+body.theme-wbs-ca .sg-auxes .mf-aux { grid-template-rows: 14px 14px; } body.theme-wbs-ca .sg-auxes .mf-aux .mf-key { height: 14px; }

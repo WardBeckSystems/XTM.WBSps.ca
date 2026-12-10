@@ -96,6 +96,13 @@ On a module the bars have no card: the plate shows through, the scale and channe
 ink (`--wbs-ink`: light on dark plates, dark on paper), so they take every theme (user, 2026-12-06: "white silkscreen on
 transparent"; `css/components/wbs-modules.css`). The big POD-22 strip keeps its theme face.
 
+**Fader strips (M470F, M470R, M473), by theme** (user, 2026-12-09: "these meter should be the ams81 ones"; "in the Ward
+Beck.ca mode and the Mccurdy.ca mode these Vertical vu meters should be the vertical vu needle meter... and into the
+other views .com and mxl it should be a bar graph from ams81"): `Faders.WBSps.ca/web/strip-meter.ts` draws both. Ward-Beck.ca
+and McCurdy.ca (`--strip-meter: vu` in their theme files) show one vertical VU at its one size, the loudest channel
+(0 VU = −18 dBFS), the fader in the 100 px left of it; every other theme shows the AMS-81's bars, one per channel.
+Only the one shown is driven.
+
 ## Housings in The Rack
 
 Rack modules carry a meter at the top, the module's width less 10 % (`docs/MODULE-CONTRACT.md`). The deep settings
