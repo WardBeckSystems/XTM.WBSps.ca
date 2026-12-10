@@ -9,7 +9,7 @@ import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../insert
 import { racks } from '../../audio/engine/racks';
 import { shownFrames } from '../visible-loop';
 import { setDotName } from '../../views/xtm/lib/dot-name';
-import { openDotKeyboard } from '../../views/xtm/lib/dot-keyboard';
+import { openDotKeyboard, type DotKeyboard } from '../../views/xtm/lib/dot-keyboard';
 import { PlaceClient, PlaceNames, PlaceProps, POSITIONS, FORMATS } from './client';
 import type { Prop } from './props';
 import { demoOn, demoDb, demoOutDb, installDemo } from './meter-column';
@@ -87,10 +87,13 @@ export class PlaceView {
     const nm = t.closest<HTMLElement>('[data-vn-name]');
     if (nm) {
       const n = +nm.dataset.vnName!;
-      openDotKeyboard({
+      // its neighbours a Ctrl+← / → (or Ctrl+Enter, one number up) away
+      const kb = (n: number): DotKeyboard => ({
         title: `POSITION ${n} NAME`, value: this.names.names[n] ?? '', max: 8, words: Object.values(this.names.names),
         done: (v) => { this.names.set(n, v); this.render(); placementPicked(); },
+        neighbour: (dir) => (n + dir >= 1 && n + dir <= POSITIONS ? kb(n + dir) : null),
       });
+      openDotKeyboard(kb(n));
       return;
     }
     const b = t.closest<HTMLElement>('button[data-ir-mod]');

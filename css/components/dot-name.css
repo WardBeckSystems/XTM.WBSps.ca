@@ -76,6 +76,11 @@ select.dm-hidden-select { display: none !important; }
 .dm-kbd-title { font: 800 0.6rem ui-monospace, monospace; letter-spacing: 0.08em; color: #ea580c; }
 .dm-kbd-scr { height: 34px; padding: 5px 8px; border-radius: 2px; background: #0a0606; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55); margin-bottom: 4px; }
 .dm-kbd-scr svg { display: block; width: 100%; height: 100%; }
+.dm-kbd-cur { animation: dm-kbd-blink 0.8s steps(1) infinite; }
+/* the pictographs, always there under the keys (smaller keys) */
+.dm-kbd-pics { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.dm-kbd-pics .dm-kbd-key { width: 30px; height: 30px; }
+@keyframes dm-kbd-blink { 50% { opacity: 0; } }
 .dm-kbd-row { display: flex; gap: 5px; justify-content: center; }
 /* the letters, and the numbers on a keypad beside them, its 0 on the CLEAR / SPACE row */
 .dm-kbd-main { display: flex; gap: 14px; align-items: flex-start; }
