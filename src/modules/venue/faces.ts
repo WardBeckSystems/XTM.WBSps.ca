@@ -28,6 +28,20 @@ export const masterKnob = (): PanelKnob => ({
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: fmtDb,
 });
 
+/** PAN / PUSH / PULL, the M470F's three (user, 2026-12-09: "this needs the pan push pull controls"): the position's x,
+ *  its depth (closer … away) and its height, each −1 … +1, the knob centred at 0 */
+const three = (key: 'pan' | 'push' | 'pull', x: number, label: string): PanelKnob => ({
+  kind: 'knob', key, label, at: [x, 41], d: 7, min: -1, max: 1, step: 0.02, unit: '', scale: [], fmt: (v: number) => v.toFixed(2),
+});
+export const PPP = {
+  pan: three('pan', STRIP / 2 - 12, 'PAN: left … right'),
+  push: three('push', STRIP / 2, 'PUSH: closer … away'),
+  pull: three('pull', STRIP / 2 + 12, 'PULL: up off the floor (left) … down (right)'),
+};
+/** a position's PUSH from its depth y (the place's [far, near]), and back (the M470F's pushOf / depthOf) */
+export const pushOfY = (y: number, [far, near]: [number, number]) => Math.max(-1, Math.min(1, 1 - (2 * (y - far)) / (near - far)));
+export const yOfPush = (v: number, [far, near]: [number, number]) => far + ((1 - v) / 2) * (near - far);
+
 const cx = STRIP / 2;
 const positionPanel: Panel = {
   w: STRIP, top: 128, bottom: 8, items: [
@@ -38,10 +52,12 @@ const positionPanel: Panel = {
     { kind: 'text', at: [cx - 9, 82.5], s: 'BACK', size: 2.1 },
     { kind: 'push', key: 'next', label: 'the next position', at: [cx + 9, 89], d: 7, colour: 'black' },
     { kind: 'text', at: [cx + 9, 82.5], s: 'NEXT', size: 2.1 },
-    levelKnob(), { kind: 'text', at: [cx, 50.5], s: 'LEVEL', size: 2.1 },
-    { kind: 'led', label: 'the position has signal', at: [cx, 43], colour: 'green', meter: 'sig' },
-    { kind: 'push', key: 'on', label: 'the position ON (off: it stands but is not heard)', at: [cx, 30], d: 8, colour: 'white' },
-    { kind: 'text', at: [cx, 22.5], s: 'ON', size: 2.1 },
+    { ...levelKnob(), at: [cx, 67] }, { kind: 'text', at: [cx, 52.5], s: 'LEVEL', size: 2.1 },
+    PPP.pan, PPP.push, PPP.pull,
+    { kind: 'text', at: [cx - 12, 35], s: 'PAN', size: 1.9 }, { kind: 'text', at: [cx, 35], s: 'PUSH', size: 1.9 }, { kind: 'text', at: [cx + 12, 35], s: 'PULL', size: 1.9 },
+    { kind: 'led', label: 'the position has signal', at: [cx - 11, 24], colour: 'green', meter: 'sig' },
+    { kind: 'push', key: 'on', label: 'the position ON (off: it stands but is not heard)', at: [cx, 24], d: 8, colour: 'white' },
+    { kind: 'text', at: [cx, 16.5], s: 'ON', size: 2.1 },
   ],
 };
 
@@ -77,9 +93,9 @@ const what = (props: PlaceProps, n: number): string => {
   return `<select class="ir-rx-pick" data-vn-what="${n}" data-dm-cols="8" aria-label="${esc(`POSITION ${n}: what stands there`)}">${PROPS.map((p) => `<option value="${p}"${p === cur ? ' selected' : ''}>${p}</option>`).join('')}</select>`;
 };
 
-export function positionHtml(c: PlaceClient, props: PlaceProps, n: number): string {
+export function positionHtml(c: PlaceClient, props: PlaceProps, n: number, depth: [number, number] = [1, -1]): string {
   const p = c.pos(n);
-  const s = { lv: p.level_db, on: p.on, prev: false, next: false };
+  const s = { lv: p.level_db, on: p.on, prev: false, next: false, pan: p.x, push: pushOfY(p.y, depth), pull: -(p.z ?? 0) };
   const html = {
     name: `<span class="vn-name" data-vn-name="${n}" role="button" tabindex="0" title="Name position ${n}"></span>`,
     in: pick(c, n, p.flow, p.label),

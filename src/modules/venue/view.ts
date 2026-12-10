@@ -13,7 +13,7 @@ import { openDotKeyboard, type DotKeyboard } from '../../views/xtm/lib/dot-keybo
 import { PlaceClient, PlaceNames, PlaceProps, POSITIONS, FORMATS } from './client';
 import type { Prop } from './props';
 import { demoOn, demoDb, demoOutDb, installDemo } from './meter-column';
-import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob } from './faces';
+import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob, PPP, pushOfY, yOfPush } from './faces';
 import { PlaceSet, type Place } from './set';
 import { sayPlace, placementPicked } from './current';
 import { onState } from '../../state/statebase';
@@ -42,7 +42,7 @@ export class PlaceView {
   build(): this {
     installKnobDefs();
     installDemo();
-    this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1)}${masterHtml(this.c, this.place)}</div>`;
+    this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1, this.depth())}${masterHtml(this.c, this.place)}</div>`;
     this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
     this.c.onChange(() => this.render());
     onState((k) => k.endsWith('.names'), () => { this.render(); placementPicked(); });
@@ -52,7 +52,7 @@ export class PlaceView {
       online: () => this.c.online,
       xy: (n) => [this.c.pos(n).x, this.c.pos(n).y],
       setXY: (n, x, y) => { const [cx, cy] = this.place.clamp(x, y); this.c.setPos(n, { x: cx, y: cy }); },
-      depth: [1, this.place.clamp(0, -1)[1] < 0 ? -1 : 0],
+      depth: this.depth(),
       // PULL: the position's height (the mic and its tower off the floor)
       z: (n) => this.c.pos(n).z ?? 0,
       setZ: (n, z) => this.c.setPos(n, { z: Math.max(-1, Math.min(1, z)) }),
@@ -76,7 +76,7 @@ export class PlaceView {
   private render(): void {
     if (this.dragging) return;
     const n = this.set.picked;
-    this.el.querySelector('[data-vn-slot="pos"]')!.outerHTML = positionHtml(this.c, this.props, n);
+    this.el.querySelector('[data-vn-slot="pos"]')!.outerHTML = positionHtml(this.c, this.props, n, this.depth());
     this.el.querySelector('[data-vn-slot="master"]')!.outerHTML = masterHtml(this.c, this.place);
     setDotName(this.el.querySelector('[data-vn-name]'), this.names.of(this.c.pos(n)), 8, 'yellow');
     this.stamp = -1;
@@ -106,8 +106,16 @@ export class PlaceView {
     this.render();
   }
 
+  /** the place's depth range [far, near]: down to −1 where the floor runs past the middle, else 0 */
+  private depth(): [number, number] { return [1, this.place.clamp(0, -1)[1] < 0 ? -1 : 0]; }
+
   private knobOf(mod: string, key: string): { k: PanelKnob; now: number; send: (v: number) => void } | null {
     const n = this.set.picked;
+    const p = this.c.pos(n);
+    // PAN / PUSH / PULL: the position's x, depth and height (the M470F's three)
+    if (key === 'pan') return { k: PPP.pan, now: p.x, send: (v) => { const [x, y] = this.place.clamp(v, p.y); this.c.setPos(n, { x, y }); } };
+    if (key === 'push') return { k: PPP.push, now: pushOfY(p.y, this.depth()), send: (v) => { const [x, y] = this.place.clamp(p.x, yOfPush(v, this.depth())); this.c.setPos(n, { x, y }); } };
+    if (key === 'pull') return { k: PPP.pull, now: -(p.z ?? 0), send: (v) => this.c.setPos(n, { z: Math.max(-1, Math.min(1, -v)) }) };
     if (key === 'lv') return { k: levelKnob(), now: this.c.pos(n).level_db, send: (v) => this.c.setPos(n, { level_db: v }) };
     if (key === 'mlv' && mod === 'MASTER') return { k: masterKnob(), now: this.c.s.master.master_db, send: (v) => this.c.setMix({ master_db: v }) };
     return null;
@@ -158,6 +166,11 @@ export class PlaceView {
       this.el.querySelector('[data-vn="POS"] [data-ir-lamp="sig"]')?.classList.toggle('lit', lit);
       const knob = this.el.querySelector<HTMLElement>('[data-vn="POS"] .ir-knob[data-ir-key="lv"]');
       if (knob && !this.dragging) knob.querySelectorAll('.ir-rot').forEach((g) => g.setAttribute('transform', `rotate(${(-150 + 300 * toT(levelKnob(), p.level_db)).toFixed(1)})`));
+      // PAN / PUSH / PULL follow the position as it is dragged on the set or moved from the faders
+      if (!this.dragging) for (const k of ['pan', 'push', 'pull']) {
+        const o = this.knobOf('POS', k)!;
+        this.el.querySelectorAll(`[data-vn="POS"] .ir-knob[data-ir-key="${k}"] .ir-rot`).forEach((g) => g.setAttribute('transform', `rotate(${(-150 + 300 * toT(o.k, o.now)).toFixed(1)})`));
+      }
     }
     const needle = this.el.querySelector('[data-vn="MASTER"] [data-ir-vu="out"] .ir-vu-needle');
     const d = this.c.s.master.out_dbfs;
