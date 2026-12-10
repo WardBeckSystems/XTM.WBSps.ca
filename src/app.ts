@@ -8,6 +8,7 @@
 
 import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
+import { startTally } from '../NMOS-IS-07.WBSps.ca/web';
 import { StatebaseView } from '../Statebase.WBSps.ca/web';
 import { audio } from './audio/audio-engine';
 import { XtmView } from './views/xtm-view';
@@ -103,6 +104,8 @@ export async function initApp(): Promise<void> {
   startStatebase();
   // ?tcr: the TC-R reader popped out, a big dot-matrix screen and nothing else
   if (TCR_PAGE) { mountTcrPage(); return; }
+  // every lamp and key an IS-07 tally event, through the TAP (NMOS-IS-07.WBSps.ca/web/tally.ts)
+  startTally();
   initUiScale(); // the chrome in proportion to the window (a huge window, or the browser zoomed out)
   const stageEl = document.getElementById('visualizerStage');
   const podStageEl = document.getElementById('pod22Stage');

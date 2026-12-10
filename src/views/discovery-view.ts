@@ -24,6 +24,8 @@
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { shownEvery } from '../modules/visible-loop';
+import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
+import { Is07View } from '../../NMOS-IS-07.WBSps.ca/web';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
@@ -121,6 +123,10 @@ export class DiscoveryView {
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
+          <!-- NMOS IS-12: a tab of its own (NMOS-IS-12.WBSps.ca/web: every module an IS-12 device, and a controller) -->
+          <div class="dv-rack is12-bay" id="dvIs12" aria-label="NMOS IS-12"></div>
+          <!-- NMOS IS-07: a tab of its own (NMOS-IS-07.WBSps.ca/web: every lamp and key a tally event) -->
+          <section class="dv-rack" id="dvIs07" aria-label="NMOS IS-07 tallies"></section>
         </div>
         <div class="dv-events" id="dvEvents"></div>
       </div></div>`;
@@ -145,6 +151,8 @@ export class DiscoveryView {
     // polled only while on screen (and once at the start)
     this.poll();
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
+    new Is12View(this.el.querySelector<HTMLElement>('#dvIs12')!).build();
+    new Is07View(this.el.querySelector<HTMLElement>('#dvIs07')!).build();
     return this;
   }
 

@@ -80,6 +80,17 @@ dependency; helpers two plugins share are a Tap `utils/` crate (`wbs-sdp`).
    button (`.viz-cfg-screw`, Visualizers.WBSps.ca/web/index.ts) that brings them out and puts them away, lit while
    they are out (user, 2026-12-06: "all this shows up when you press the bottom screw"). The racks hide their
    RECEIVER the same way (`rxScrew`).
+14. **Every lamp and key is an IS-07 tally** (NMOS-IS-07.WBSps.ca/web/tally.ts; user, 2026-12-09: "all channel on
+   lights … and selection switches to become IS-07 tally events"). So the reporter sees them: a lamp carries a
+   `data-…-lamp` attribute or a `…lamp` / `…led` class and lights with `lit` (`lit-green`, `on`, `active`, `live`); a
+   latching key is a `button[aria-pressed]` (a switch `[aria-checked]`); a selection key lights with one of those
+   classes. Its tally is named from its view, its module's `aria-label` and the words on it, so keep them short. Never
+   draw a lamp as a bare colour with no class: it would not be a tally.
+15. **Every Tap route is an IS-12 block** (NMOS-IS-12.WBSps.ca; user, 2026-12-09: "all the configuration
+   advertisements for all the API blocks that are the module"). Each Tap plugin is an IS-12 device, and each `/api`
+   path its plugin answers is a WbsApiEndpoint object in it: `value` is what GET answers, and `Post` sends a body.
+   `rust/build.rs` reads the paths, so write them as string literals in the plugin's `get` / `post` (a path ending
+   in `/` is a prefix and isn't listed). A GET must never act: controllers read every value.
 
 ## Hooks
 
