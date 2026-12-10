@@ -1127,6 +1127,9 @@ export function initLowerUnitSwitcher(): void {
     const base = mode && menu?.querySelector<HTMLElement>(`[data-view="${mode}"]:not([data-page])`);
     if (!mode || !base) return;
     const pages = (e as CustomEvent).detail.pages as number;
+    // the tab on screen, by name: a tab ahead of it filling in later (RAV2SAP's streams) moves it to another page
+    // number, and the view goes with it, not to whatever took its number
+    const shownAs = mode === currentMode ? menu!.querySelector(`[data-view="${mode}"][data-page].active .footer-view-name`)?.textContent ?? '' : '';
     menu!.querySelectorAll(`[data-view="${mode}"][data-page]`).forEach((b) => b.remove());
     let after = base;
     for (let p = 1; p < pages; p++) {
@@ -1179,6 +1182,10 @@ export function initLowerUnitSwitcher(): void {
     // the routing has as many banks as its faders (laid out only once shown): its keys made now, so the pairs line up
     if (mode === 'faders' && menu!.querySelectorAll('[data-view="fadersroute"]').length !== pages) {
       document.getElementById(STAGES.fadersroute.ids[0])?.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages } }));
+    }
+    if (shownAs && !tabWanted) {
+      const k = [...menu!.querySelectorAll<HTMLElement>(`[data-view="${mode}"][data-page]`)].find((x) => x.querySelector('.footer-view-name')?.textContent === shownAs);
+      if (k) wantPage = pageOf(k);
     }
     if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
     else if (apkTheme() || twoRacks()) paintSides(); // a side panel naming a tab that has its key only now
