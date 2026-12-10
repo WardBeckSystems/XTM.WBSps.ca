@@ -11,14 +11,16 @@
  *   OUT      set my tally (a new IS-07 source on the TAP's node), POST to the TAP's API, IS-12 set, send MIDI, show, log
  *
  * Generated (the palette's lower half, rebuilt when the inventory's shape moves): one category per tally group (every
- * tally as a ready block), the WILD IS-07 senders, every IS-12 device (this TAP's /api paths, and each device opened:
- * its properties), and the MIDI ports.
+ * tally as a ready block), the WILD IS-07 senders and TALLY IN, every IS-12 device (this TAP's /api paths, and each
+ * device opened: its properties), PARAMETERS (any value of the TAP's API, each with its MIDI out and MIDI in pair),
+ * and the TAP's MIDI ports.
  */
 
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import { inventory, tallyGroups } from './inventory';
+import { tap } from './engine';
 
 Blockly.setLocale(En as unknown as { [key: string]: string });
 
@@ -47,6 +49,8 @@ const defs: any[] = [
     { type: 'field_number', name: 'OID', value: 1, min: 1, precision: 1 },
     { type: 'field_input', name: 'PROP', text: '' }],
     nextStatement: null, style: 'wbs_event', tooltip: 'Runs when a property of an IS-12 device changes (the TAP’s controller keeps the device open while this program runs).' },
+  { type: 'wbs_when_api', message0: 'when API %1 value %2 changes', args0: [{ type: 'field_input', name: 'PATH', text: '/api/faders' }, { type: 'field_input', name: 'PTR', text: '/channels/0/level_db' }],
+    nextStatement: null, style: 'wbs_event', tooltip: 'Runs when a value of the TAP’s API changes (read once a second while the program runs). The value is in “MIDI value” too, for MIDI out.' },
 
   // ── LOGIC ──
   { type: 'wbs_tally', message0: 'tally %1', args0: [{ type: 'field_input', name: 'PATH', text: '' }], output: 'Boolean', style: 'wbs_tally', tooltip: 'True while this tally is on.' },
@@ -80,7 +84,9 @@ const defs: any[] = [
   { type: 'wbs_is12_value', message0: 'IS-12 %1 object %2 property %3', args0: [
     { type: 'field_input', name: 'HREF', text: '' }, { type: 'field_number', name: 'OID', value: 1, min: 1, precision: 1 }, { type: 'field_input', name: 'PROP', text: '' }],
     output: null, style: 'wbs_is12', tooltip: 'A property of an IS-12 device, as the TAP’s controller last read it.' },
-  { type: 'wbs_is07_value', message0: 'IS-07 source %1', args0: [{ type: 'field_input', name: 'SOURCE', text: '' }], output: null, style: 'wbs_is07', tooltip: 'The state of an IS-07 sender heard on the network.' },
+  { type: 'wbs_is07_value', message0: 'IS-07 source %1', args0: [{ type: 'field_input', name: 'SOURCE', text: '' }], output: null, style: 'wbs_is07', tooltip: 'The state of an IS-07 sender heard on the network (WILD), or TALLY IN: the outside source the IS-07 module subscribes to.' },
+  { type: 'wbs_api_value', message0: 'API %1 value %2', args0: [{ type: 'field_input', name: 'PATH', text: '/api/faders' }, { type: 'field_input', name: 'PTR', text: '/channels/0/level_db' }],
+    output: null, style: 'wbs_numbers', tooltip: 'Any value of the TAP’s API: a GET path and a JSON pointer into its answer.' },
 
   // ── OUT ──
   { type: 'wbs_set_tally', message0: 'set my tally %1 to %2', args0: [{ type: 'field_input', name: 'NAME', text: 'ON AIR' }, { type: 'input_value', name: 'V' }],
@@ -158,7 +164,7 @@ export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
     kind: 'categoryToolbox',
     contents: [
       { kind: 'category', name: 'EVENTS', colour: HUE.events, contents: [
-        b('wbs_when_start'), b('wbs_when_every'), b('wbs_when_tally'), b('wbs_when_midi'), b('wbs_when_is07'), b('wbs_when_is12')] },
+        b('wbs_when_start'), b('wbs_when_every'), b('wbs_when_tally'), b('wbs_when_midi'), b('wbs_when_is07', { SOURCE: 'TALLY IN' }), b('wbs_when_is12'), b('wbs_when_api')] },
       { kind: 'category', name: 'LOGIC', colour: HUE.logic, contents: [
         b('logic_negate'), b('logic_operation'), b('wbs_xor'), b('logic_compare'), b('logic_boolean'),
         b('wbs_any_of'), b('wbs_edge'), b('wbs_held'), b('wbs_tally'), b('wbs_my_tally')] },
@@ -166,13 +172,14 @@ export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
         b('controls_if'), { kind: 'block', type: 'controls_if', extraState: { hasElse: true } },
         b('controls_repeat_ext', {}, { TIMES: num(4) }), b('controls_whileUntil'), b('wbs_wait'), b('wbs_flip'), b('wbs_latch')] },
       { kind: 'category', name: 'NUMBERS', colour: HUE.numbers, contents: [
-        b('math_number'), b('math_arithmetic'), b('wbs_scale'), b('wbs_midi_value'), b('text')] },
+        b('math_number'), b('math_arithmetic'), b('wbs_scale'), b('wbs_midi_value'), b('wbs_api_value'), b('text')] },
       { kind: 'category', name: 'OUT', colour: HUE.out, contents: [
         b('wbs_set_tally', {}, TRUE), b('wbs_show'), b('wbs_post'), b('wbs_midi_send', {}, { V: num(127) }), b('wbs_is12_set', {}, { V: num(0) })] },
       { kind: 'sep' },
       { kind: 'category', name: 'TALLIES', colour: HUE.tally, custom: 'WBS_TALLIES' },
       { kind: 'category', name: 'IS-07 IN', colour: HUE.is07, custom: 'WBS_IS07' },
       { kind: 'category', name: 'IS-12', colour: HUE.is12, custom: 'WBS_IS12' },
+      { kind: 'category', name: 'PARAMETERS', colour: HUE.numbers, custom: 'WBS_PARAMS' },
       { kind: 'category', name: 'MIDI', colour: HUE.midi, custom: 'WBS_MIDI' },
     ],
   } as Blockly.utils.toolbox.ToolboxDefinition;
@@ -185,7 +192,7 @@ const label = (text: string) => ({ kind: 'label', text });
 const PER_GROUP = 60;
 
 /** The generated categories. `group` = the tally group TALLIES shows (null: the list of groups). */
-export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: string | null; is12: string | null }, openIs12: (href: string) => void): void {
+export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: string | null; is12: string | null; api: string | null }, openIs12: (href: string) => void, openApi: (path: string) => void): void {
   ws.registerToolboxCategoryCallback('WBS_TALLIES', () => {
     const out: Flyout = [];
     const groups = tallyGroups();
@@ -203,7 +210,8 @@ export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: stri
     return out;
   });
   ws.registerToolboxCategoryCallback('WBS_IS07', () => {
-    const out: Flyout = [label('IS-07 senders heard on the network (WILD):')];
+    const out: Flyout = [label('TALLY IN: the outside IS-07 source the IS-07 module subscribes to (pick it in NMOS IS-07):'),
+      b('wbs_when_is07', { SOURCE: 'TALLY IN' }), b('wbs_is07_value', { SOURCE: 'TALLY IN' }), label('IS-07 senders heard on the network (WILD):')];
     if (!inventory.wild.length) out.push(label('None heard yet. Any that appear get their blocks here.'));
     for (const w of inventory.wild) out.push(b('wbs_when_is07', { SOURCE: w.id }), b('wbs_is07_value', { SOURCE: w.id }));
     out.push(label('This program’s own tallies go out as IS-07 sources:'), b('wbs_set_tally', {}, TRUE));
@@ -236,19 +244,46 @@ export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: stri
   });
   ws.registerToolboxCategoryCallback('WBS_MIDI', () => {
     const out: Flyout = [];
-    out.push(label(inventory.midiIn.length ? `MIDI in: ${inventory.midiIn.map((p) => p.name).join(' · ')}` : 'No MIDI input (or the browser was not allowed MIDI).'));
-    for (const p of inventory.midiIn) out.push(b('wbs_when_midi', { KIND: 'cc', NUM: 7, CH: 1, PORT: p.name ?? '*' }), b('wbs_when_midi', { KIND: 'note', NUM: 60, CH: 1, PORT: p.name ?? '*' }));
-    if (!inventory.midiIn.length) out.push(b('wbs_when_midi'));
+    out.push(label(tap.midiIn.length ? `MIDI in (heard by the TAP): ${tap.midiIn.join(' · ')}` : 'No MIDI input on the TAP’s computer.'));
+    for (const p of tap.midiIn) out.push(b('wbs_when_midi', { KIND: 'cc', NUM: 7, CH: 1, PORT: p }), b('wbs_when_midi', { KIND: 'note', NUM: 60, CH: 1, PORT: p }));
+    if (!tap.midiIn.length) out.push(b('wbs_when_midi'));
     out.push(b('wbs_midi_value'), b('wbs_scale', {}, { X: { block: { type: 'wbs_midi_value' } } }));
-    out.push(label(inventory.midiOut.length ? `MIDI out: ${inventory.midiOut.map((p) => p.name).join(' · ')}` : 'No MIDI output.'));
-    for (const p of inventory.midiOut) out.push(b('wbs_midi_send', { KIND: 'cc', NUM: 20, CH: 1, PORT: p.name ?? '*' }, { V: num(127) }));
-    if (!inventory.midiOut.length) out.push(b('wbs_midi_send', {}, { V: num(127) }));
+    out.push(label(tap.midiOut.length ? `MIDI out: ${tap.midiOut.join(' · ')}` : 'No MIDI output on the TAP’s computer.'));
+    for (const p of tap.midiOut) out.push(b('wbs_midi_send', { KIND: 'cc', NUM: 20, CH: 1, PORT: p }, { V: num(127) }));
+    if (!tap.midiOut.length) out.push(b('wbs_midi_send', {}, { V: num(127) }));
     out.push(label('MIDI LEARN (the key on the LOGIC bar): move a control on the surface and its block lands on the canvas.'));
+    out.push(label('MIDI for any parameter: open PARAMETERS, pick a value, and take its MIDI out / MIDI in pair.'));
+    return out;
+  });
+  ws.registerToolboxCategoryCallback('WBS_PARAMS', () => {
+    const out: Flyout = [];
+    if (state.api) {
+      const path = state.api;
+      out.push({ kind: 'button', text: '◀ ALL PATHS', callbackkey: 'WBS_API:' });
+      const vals = inventory.params.get(path);
+      if (!vals) { out.push(label('Reading…')); return out; }
+      out.push(label(`${path}: ${vals.length} values. Each: its trigger, its value, MIDI out (CC 1 scaled), MIDI in (CC 1 → POST, edit the body):`));
+      vals.slice(0, 80).forEach(([ptr, v]) => {
+        out.push(label(`${ptr} = ${JSON.stringify(v)}`));
+        out.push(b('wbs_when_api', { PATH: path, PTR: ptr }), b('wbs_api_value', { PATH: path, PTR: ptr }));
+        const lo = typeof v === 'number' ? Math.min(0, Math.floor(v * 2)) : 0, hi = typeof v === 'number' ? Math.max(1, Math.ceil(Math.abs(v) * 2)) : 1;
+        out.push({ kind: 'block', type: 'wbs_when_api', fields: { PATH: path, PTR: ptr }, next: { block: { type: 'wbs_midi_send', fields: { KIND: 'cc', NUM: 1, CH: 1, PORT: '*' },
+          inputs: { V: { block: { type: 'wbs_scale', fields: { A: lo, B: hi, C: 0, D: 127 }, inputs: { X: { block: { type: 'wbs_api_value', fields: { PATH: path, PTR: ptr } } } } } } } } } });
+        out.push({ kind: 'block', type: 'wbs_when_midi', fields: { KIND: 'cc', NUM: 1, CH: 1, PORT: '*' }, next: { block: { type: 'wbs_post', fields: { PATH: path, BODY: '{"value": $v}' } } } });
+      });
+      if (vals.length > 80) out.push(label(`…and ${vals.length - 80} more: type the pointer in a block.`));
+      return out;
+    }
+    out.push(label('Any value of the TAP’s API. Pick a path:'));
+    for (const x of inventory.is12Blocks.filter((x) => x.get)) out.push({ kind: 'button', text: x.path, callbackkey: `WBS_API:${x.path}` });
+    if (!inventory.is12Blocks.length) out.push(label(inventory.online ? 'Reading the TAP’s paths…' : 'NO TAP'));
     return out;
   });
   const refresh = () => { const tb = ws.getToolbox(); tb?.refreshSelection(); };
   ws.registerButtonCallback('WBS_GROUP:', () => { state.group = null; refresh(); });
   for (const [g] of tallyGroups()) ws.registerButtonCallback(`WBS_GROUP:${g}`, () => { state.group = g; refresh(); });
   ws.registerButtonCallback('WBS_IS12:', () => { state.is12 = null; refresh(); });
+  ws.registerButtonCallback('WBS_API:', () => { state.api = null; refresh(); });
+  for (const x of inventory.is12Blocks.filter((x) => x.get)) ws.registerButtonCallback(`WBS_API:${x.path}`, () => { state.api = x.path; openApi(x.path); refresh(); });
   for (const e of inventory.is12Endpoints) ws.registerButtonCallback(`WBS_IS12:${e.href}`, () => { state.is12 = e.href; openIs12(e.href); refresh(); });
 }
