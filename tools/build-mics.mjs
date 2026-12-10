@@ -1,4 +1,4 @@
-/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * build-mics.mjs — the M470R's microphone catalogue (Faders.WBSps.ca/web/mic-panel.ts) from the Microphones.Like.audio
  * submodule: every microphone's maker, model, transducer type, tube, its body drawing and its polar patterns

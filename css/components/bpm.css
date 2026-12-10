@@ -1,4 +1,4 @@
-/* Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* BPM module in the Logging rack (src/views/bpm-module.ts): the receiver's picker, a lamp on the beat,
    the tempo on a red dot-matrix screen. Colours come from the module (themes) and the red screen. */
 .bpm-body { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 6px; }

@@ -1,4 +1,4 @@
-/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 import{B as e,F as t,G as n,H as r,I as i,It as a,J as o,Jt as s,K as c,L as l,N as u,Nt as d,P as f,Tn as p,Vt as m,X as h,Z as g,cn as _,dt as v,m as y,on as b,p as x,qt as S,r as C,rn as w,s as T,t as E,tt as D,u as O,z as k}from"./gooseneck-CJoFKANC.js";function A(e,t,n=!0){let r=e+(n?-10:10),i=t-19;return`
     <g class="wbs-filter-toggle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#3a3936" text-anchor="middle">
       <text x="${e}" y="${t-28}" font-size="11.5" font-weight="600" letter-spacing="0.5">IN</text>

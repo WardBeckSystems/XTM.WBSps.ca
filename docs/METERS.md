@@ -117,7 +117,7 @@ they are the console's VU in miniature like every other.
   scale's start and track the engraving.
 - Headless screenshots: never click ENGAGE / POWER / START (the clicks reach the live Audio Tap).
 
-Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
+Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 
 ## Masking tape on a meter's black (2026-12-08)
 
