@@ -596,8 +596,11 @@ export function placeMixer(name: string, api: string, d: J | null): Mixer {
 export function intercom(d: J, W = 2560): Drawn {
   const src: string[] = d.sources ?? [], dst: string[] = d.dests ?? [];
   const xp: J = d.xp ?? {};
-  // the columns share what is left of the notes (25 with the IFBs and AUXes: their far ends clear the notes)
-  const apiY = 110, x0 = 360, y0 = 300, cw = Math.min(74, Math.floor((1860 - x0) / Math.max(1, (d.dests ?? []).length))), rh = 30;
+  // every panel its own row and column (user, 2026-12-09: "the intercom matrix should be much larger"): 32 × 41; the
+  // sheet as wide as the columns need to keep their names legible (52 at the least), the notes clear to their right
+  const apiY = 110, x0 = 360, y0 = 300, rh = 30;
+  const cw = Math.max(52, Math.min(74, Math.floor((1860 - x0) / Math.max(1, dst.length))));
+  W = Math.max(W, x0 + dst.length * cw + 700);
   const rxOf = (s: string): string => {
     const k = s.toLowerCase();
     if (d.rx?.[k]) return d.rx[k].flow || 'NO SOURCE';
@@ -614,6 +617,9 @@ export function intercom(d: J, W = 2560): Drawn {
     const y = y0 + i * rh;
     s += dot(70, y, 3) + L(70, y, x0 - 110, y, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     s += T(x0 - 104, y + 4, esc(name), 'sc-pin sc-bold') + T(76, y - 4, esc(cut(rxOf(name), 30)), 'sc-tiny sc-mono');
+    // the first row of each kind of panel says which module it is
+    const kind = /^(LINE|PNL|STN)1$/.exec(name)?.[1];
+    if (kind) s += T(x0 - 104, y - 14, { LINE: 'M494 LINES', PNL: 'M7880 PANELS', STN: 'M7886 TURRETS (MIC GATED)' }[kind]!, 'sc-micro sc-bold');
     s += L(x0 - 40, y, xr, y, 'sc-ink sc-busline');
     const lvl = d.src_dbfs?.[name];
     if (typeof lvl === 'number' && lvl > -100) s += T(x0 - 44, y - 4, `${lvl.toFixed(0)}`, 'sc-tiny', 'end');
@@ -636,10 +642,11 @@ export function intercom(d: J, W = 2560): Drawn {
     s += L(x, yb + 52, x, yb + 80, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     s += `<text class="sc-t sc-tiny sc-mono" transform="translate(${x + 4} ${yb + 90}) rotate(90)">${esc(d.flows?.[name] ?? '')}</text>`;
     // what is at the far end (user, 2026-12-08: "each announcer turret and each module in the rack and each turret should
-    // be on this"): a line goes to its M7886 announcer turret and its M7880 panel; a talk bus and PARTY are the M451's
-    const ln = /^LINE(\d)$/.exec(name)?.[1];
+    // be on this"): each panel its own column (2026-12-09): LINE n its M494, PNL n its M7880, STN n its M7886 announcer
+    // turret; a talk bus and PARTY are the M451's
+    const pk = /^(LINE|PNL|STN)(\d)$/.exec(name);
     const ifb = /^IFB(\d)$/.exec(name)?.[1], aux = /^AUX(\d)$/.exec(name)?.[1];
-    const far = ln ? [`M7886 ${ln}`, `M7880 ${ln}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : ifb ? [`IFB ${ifb}`] : aux ? [`M479 ${aux}`] : [];
+    const far = pk ? [`${{ LINE: 'M494', PNL: 'M7880', STN: 'M7886' }[pk[1]!]} ${pk[2]}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : ifb ? [`IFB ${ifb}`] : aux ? [`M479 ${aux}`] : [];
     far.forEach((f, k) => {
       const by = yb + 250 + k * 34;
       s += L(x, yb + 236 + k * 34, x, by - 2, 'sc-ink', ' marker-end="url(#sc-arrow)"') + `<rect x="${x - (cw - 8) / 2}" y="${by}" width="${cw - 8}" height="22" class="sc-box"/>` + T(x, by + 15, f, 'sc-micro sc-bold', 'middle');
@@ -649,18 +656,24 @@ export function intercom(d: J, W = 2560): Drawn {
   {
     const yb = y0 + src.length * rh;
     s += `<rect x="${x0 - 50}" y="${y0 - 64}" width="${xr - x0 + 60}" height="${yb - y0 + 84}" class="sc-box sc-anc"/>` + T(x0 - 44, y0 - 70, 'MATRIX', 'sc-tiny sc-bold');
-    dst.forEach((name, j) => {
-      const x = x0 + j * cw + cw / 2, ln = /^LINE(\d)$/.exec(name)?.[1];
-      if (ln) s += T(x, y0 - 50, `M494 ${ln}`, 'sc-micro', 'middle');
-    });
+    // the destination groups over the columns
+    let j0 = 0;
+    for (const [g, re] of [['TALK BUSES', /^TB/], ['LINES · M494', /^LINE/], ['PANELS · M7880', /^PNL/], ['TURRETS · M7886', /^STN/], ['PARTY', /^PARTY/], ['IFB', /^IFB/], ['AUX', /^AUX/]] as [string, RegExp][]) {
+      const k = dst.filter((n) => re.test(n)).length;
+      if (!k) continue;
+      const xa = x0 + j0 * cw + 4, xb = x0 + (j0 + k) * cw - 4;
+      s += L(xa, y0 - 56, xb, y0 - 56, 'sc-ink') + T((xa + xb) / 2, y0 - 60, g, 'sc-micro sc-bold', 'middle');
+      j0 += k;
+    }
     s += T(x0 - 104, y0 - 14, 'M451 OPERATOR', 'sc-micro');
-    s += T(x0 + 2, yb + 252, 'TURRETS', 'sc-tiny sc-bold', 'end') + T(x0 + 2, yb + 286, 'PANELS', 'sc-tiny sc-bold', 'end');
+    s += T(x0 + 2, yb + 252, 'AT THE FAR END', 'sc-tiny sc-bold', 'end');
   }
   return { W, H: Math.max(y0 + src.length * rh + 420, 1400), body: s, notes: [
     'ROWS = SOURCES (THE RECEIVERS), COLUMNS = DESTINATIONS. A CLOSED CROSSPOINT ROUTES THE ROW TO THE COLUMN AT ITS LEVEL.',
     'EVERY CROSSPOINT IS AN EXTERNAL CONTROL: POST /api/coms {xp: {src, dst, on, db}} (DOTTED).',
-    'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8, PARTY AND AUX 1-4 GO OUT AS AES67.',
-    'LINE n (AN M494) GOES TO ITS M7886 ANNOUNCER TURRET AND ITS M7880 PANEL; TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
+    'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8, PNL 1-8, PARTY AND AUX 1-4 GO OUT AS AES67.',
+    'EVERY PANEL IS ITS OWN ENDPOINT: LINE n = M494, PNL n = M7880, STN n = M7886 TURRET (3 CH: SPEAKER, HEADSET L, R); TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
+    'A TURRET\'S ROW IS ITS MIC, OPEN WHILE MIC ON OR TALKBACK; EVERY LINE, PANEL AND TURRET ON PARTY HEARS IT LESS ITS OWN VOICE.',
     'IFB n TALKS STRAIGHT INTO THAT IFB (ITS PROGRAM DUCKS); AUX n SUMS INTO THE FADERS\' AUX n BEFORE ITS M479.',
     'THE STATIONS, IFBs AND TALKBACK KEYS ARE ON THE NEXT SHEET.',
   ] };
@@ -670,7 +683,7 @@ export function intercom(d: J, W = 2560): Drawn {
  *  add to a new page"), strips hanging off the same URL bus. */
 export function intercomStations(d: J, W = 2560): Drawn {
   const strips: Strip[] = [
-    ...(d.stn ?? []).map((t: J) => ({ title: `M7886 ${t.n}`, label: `TURRET · LINE ${t.n}`, body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
+    ...(d.stn ?? []).map((t: J) => ({ title: `M7886 ${t.n}`, label: `TURRET · STN ${t.n}`, flow: t.rx ?? '', body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
       ctls: [sw('mic', t.mic), sw('talkback', t.talkback), pot('spk_db', t.spk_db), pot('hs_l_db', t.hs_l_db), pot('hs_r_db', t.hs_r_db)] })),
     ...(d.ifb ?? []).map((f: J) => ({ title: `IFB ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs, ret: f.ret || `TALENT ${f.n} TALKBACK`,
       ctls: [sel('order', (f.order ?? []).filter(Boolean)[0] ?? '—'), pot('depth_db', f.depth_db, -40, 0), val('live', String(f.live ?? '—')), sw('keyed', f.keyed)] })),
@@ -678,7 +691,7 @@ export function intercomStations(d: J, W = 2560): Drawn {
   ];
   const m = mixer({ api: '/api/coms', head: 'INTERCOM · STATIONS · IFB · TALKBACK KEYS', strips, buses: [] }, W);
   return { ...m, notes: [
-    'M7886 n IS LINE n\'S ANNOUNCER TURRET: MIC ON / TALKBACK OPEN ITS LINE; SPEAKER AND HEADSET SIDES AT THEIR LEVELS.',
+    'M7886 n IS ANNOUNCER TURRET STN n, ITS OWN ROW AND COLUMN ON THE MATRIX: MIC ON / TALKBACK OPEN ITS MIC (ALSO OUT ALONE ON wbs-coms-mic n); SPEAKER AND HEADSET SIDES OF ITS OWN MIX AT THEIR LEVELS.',
     'EACH IFB: THE FIRST OPEN INPUT OF ITS ORDER IS HEARD OVER THE PROGRAM, WHICH DROPS BY depth_db WHILE IT TALKS.',
     'EACH IFB HAS A RETURN: THE TALENT\'S TALKBACK, BACK UP BESIDE ITS OUTPUT (RECEIVER RET 1 … 8).',
     'EVERY CONTROL IS EXTERNAL: POST /api/coms {stn: {n, …}} · {ifb: {n, …}} · {op_talk, prod_talk, slate, …} (DOTTED).',
@@ -723,7 +736,8 @@ export function rackIO(key: string, name: string, api: string, d: J | null): Rac
     for (const [k, v] of Object.entries(d.rx ?? {}) as [string, J][]) inn(k.toUpperCase(), v.flow);
     for (const [k, v] of Object.entries(d.router ?? {})) inn(k, v);
     for (const [k, v] of Object.entries(d.flows ?? {})) out(k, v);
-    (d.stn ?? []).forEach((t: J) => out(`STN ${t.n}`, t.flow)); (d.ifb ?? []).forEach((f: J) => out(`IFB ${f.n}`, f.flow));
+    // each turret: its own mix (in flows since every panel is its own endpoint), its mic alone
+    (d.stn ?? []).forEach((t: J) => { if (!d.flows?.[`STN${t.n}`]) out(`STN ${t.n}`, t.flow); out(`MIC ${t.n}`, t.mic_flow); }); (d.ifb ?? []).forEach((f: J) => out(`IFB ${f.n}`, f.flow));
   } else {
     // a place: its patched positions by name (the speaker, the announcer …); each its own sheet draws them all, with their VUs
     (d.positions ?? []).forEach((p: J) => inn(posName(key, p), p.flow));
