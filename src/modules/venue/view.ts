@@ -53,7 +53,7 @@ export class PlaceView {
       xy: (n) => [this.c.pos(n).x, this.c.pos(n).y],
       setXY: (n, x, y) => { const [cx, cy] = this.place.clamp(x, y); this.c.setPos(n, { x: cx, y: cy }); },
       depth: this.depth(),
-      // PULL: the position's height (the mic and its tower off the floor)
+      // PICK: the position's height (the mic and its tower off the floor)
       z: (n) => this.c.pos(n).z ?? 0,
       setZ: (n, z) => this.c.setPos(n, { z: Math.max(-1, Math.min(1, z)) }),
       mix: this.c.s.master.out_flow, watch: (el) => this.c.watch(el), onChange: (cb) => this.c.onChange(cb),
@@ -112,7 +112,7 @@ export class PlaceView {
   private knobOf(mod: string, key: string): { k: PanelKnob; now: number; send: (v: number) => void } | null {
     const n = this.set.picked;
     const p = this.c.pos(n);
-    // PAN / PUSH / PULL: the position's x, depth and height (the M470F's three)
+    // PAN / PUSH / PICK: the position's x, depth and height (the M470F's three)
     if (key === 'pan') return { k: PPP.pan, now: p.x, send: (v) => { const [x, y] = this.place.clamp(v, p.y); this.c.setPos(n, { x, y }); } };
     if (key === 'push') return { k: PPP.push, now: pushOfY(p.y, this.depth()), send: (v) => { const [x, y] = this.place.clamp(p.x, yOfPush(v, this.depth())); this.c.setPos(n, { x, y }); } };
     if (key === 'pull') return { k: PPP.pull, now: -(p.z ?? 0), send: (v) => this.c.setPos(n, { z: Math.max(-1, Math.min(1, -v)) }) };
@@ -166,7 +166,7 @@ export class PlaceView {
       this.el.querySelector('[data-vn="POS"] [data-ir-lamp="sig"]')?.classList.toggle('lit', lit);
       const knob = this.el.querySelector<HTMLElement>('[data-vn="POS"] .ir-knob[data-ir-key="lv"]');
       if (knob && !this.dragging) knob.querySelectorAll('.ir-rot').forEach((g) => g.setAttribute('transform', `rotate(${(-150 + 300 * toT(levelKnob(), p.level_db)).toFixed(1)})`));
-      // PAN / PUSH / PULL follow the position as it is dragged on the set or moved from the faders
+      // PAN / PUSH / PICK follow the position as it is dragged on the set or moved from the faders
       if (!this.dragging) for (const k of ['pan', 'push', 'pull']) {
         const o = this.knobOf('POS', k)!;
         this.el.querySelectorAll(`[data-vn="POS"] .ir-knob[data-ir-key="${k}"] .ir-rot`).forEach((g) => g.setAttribute('transform', `rotate(${(-150 + 300 * toT(o.k, o.now)).toFixed(1)})`));

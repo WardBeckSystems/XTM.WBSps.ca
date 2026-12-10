@@ -15,7 +15,7 @@ import { refill } from '../masking-tape';
 
 const DAEMON = 'http://localhost:8467';
 
-export interface Pos { n: number; flow: string; label: string; x: number; y: number; /** PULL: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
+export interface Pos { n: number; flow: string; label: string; x: number; y: number; /** PICK: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
 export type Format = '2.0' | '4.0' | '5.1';
 export interface Master { format: Format; master_db: number; channels: number; out_flow: string; out_label: string; out_dbfs: number[] }
 export interface PlaceState { positions: Pos[]; master: Master; error: string }

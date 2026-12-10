@@ -209,7 +209,7 @@ export class PlaceSet {
       .map((o) => ({ ...o, z: this.cam([o.w[0], 0, o.w[1]])[2] })).sort((a, b) => b.z - a.z);
     this.hits = [];
     for (const { p, w: [X, Z] } of order) {
-      // PULL lifts the mic and its tower off the floor (or sinks them), a dashed plumb line down to the mark
+      // PICK lifts the mic and its tower off the floor (or sinks them), a dashed plumb line down to the mark
       // (user, 2026-12-09: "PULL is not pulling the mic away from the floor or the tower of sound")
       const yf = this.place.ground?.(X, Z) ?? 0, y0 = yf + (p.z ?? 0) * HMAX * 0.5;
       // what stands there (WYSIWYG): in front of its column, the column a slim beam through it
