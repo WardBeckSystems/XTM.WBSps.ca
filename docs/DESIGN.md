@@ -607,3 +607,12 @@ SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts
 POD-33 REF 1-4 independent (user, 2026-12-09): each on/off by itself (pod33On, kept in the browser, all start on), its own TAP flow wbs-flow-ref-tone / -2 / -3 / -4 (/api/test_tone {ref, restart, listen}), only the REF picked as the input is listened to (input bus); picking another input never stops them.
 - **Talent through turrets** (2026-12-09): any talent that talks has its own M7886 announcer turret, THEN the console. Every sports placement carries an ANNOUNCER BOOTH (host, commentator; a spotter for winter sports), FIELD LEVEL reporters (courtside indoors) and a channel for each athlete. The data is in Placements.WBSps.ca; the placement schematic sheet draws the chain.
 - **PDF download** (2026-12-09): the schematic set downloads as a clean vector PDF (white paper, black ink, Helvetica/Courier text, no pen, grain or age) via jsPDF + svg2pdf.js (src/views/pdf-pages.ts).
+
+### LOGIC (2026-12-10)
+
+A footer group of its own: the block canvas over the console's tallies, the Tap's API, IS-07, IS-12 and MIDI
+(`src/modules/logic/`, design and status in `docs/LOGIC.md`). Scratch look (Blockly `zelos`), Scratch hues for the
+block kinds, the theme's bay, plate and ink for the canvas. A program is OFF, SIMULATE (runs, writes nothing, logs
+"would …") or ARMED; PANIC turns every one OFF; programs come back OFF after a reload. Blockly is loaded only when
+LOGIC first shows; the inventory is read only while it shows, the engine runs only while a program is on. The view is
+never scraped as tallies (`data-is07-skip`).

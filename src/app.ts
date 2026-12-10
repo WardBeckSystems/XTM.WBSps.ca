@@ -23,7 +23,7 @@ import { MC_BEZEL } from './views/xtm/layout/mccurdy-layout';
 import { MX, MYc, PY, R } from './views/xtm/layout/wbs-layout';
 import { mxlSquareGeom } from './views/xtm/meter/mxl-square';
 import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
-import { shownEvery } from './modules/visible-loop';
+import { onShown, shownEvery } from './modules/visible-loop';
 import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
@@ -277,6 +277,15 @@ export async function initApp(): Promise<void> {
   if (fadersRouteStageEl) new FadersView(fadersRouteStageEl, true).build();
   const statebaseStageEl = document.getElementById('statebaseStage');
   if (statebaseStageEl) new StatebaseView(statebaseStageEl).build();
+  // LOGIC (docs/LOGIC.md): Blockly is big, so it is loaded the first time LOGIC shows
+  const logicStageEl = document.getElementById('logicStage');
+  if (logicStageEl) {
+    const off = onShown(logicStageEl, (shown) => {
+      if (!shown) return;
+      off();
+      void import('./modules/logic').then((m) => { new m.LogicView(logicStageEl).build(); });
+    });
+  }
   const summingStageEl = document.getElementById('summingStage');
   if (summingStageEl) new SummingView(summingStageEl).build();
   const a566StageEl = document.getElementById('a566Stage');

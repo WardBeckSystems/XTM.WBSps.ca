@@ -180,6 +180,8 @@
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
       <div class="meter-unit" id="schematicStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="statebaseStage" style="display: none;"></div>
+      <!-- LOGIC: the block canvas over the tallies, the API, IS-07, IS-12 and MIDI (src/modules/logic, docs/LOGIC.md) -->
+      <div class="meter-unit" id="logicStage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
       <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|MATRIX" style="display: none;"></div>
       <!-- DISTRIBUTION (Distribution.WBSps.ca): DAs, one stream in, eight outputs announced under new SDPs -->
@@ -366,6 +368,10 @@
           <button type="button" class="footer-view-btn" id="btnViewSchematic" data-view="schematic" role="menuitemradio" aria-checked="false" title="SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and its IP, the network, the TAP, the router's selectors, levels and VU meters. Drag a block to move it, the wheel zooms, drag the paper to pan, double-click to fit, click the title block to write it">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SCHEMATIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLogic" data-view="logic" role="menuitemradio" aria-checked="false" title="LOGIC: see and change the logic behind the keys, lamps and API as Scratch-style blocks: flip, latch, loop, wait; every tally, every IS-07 and IS-12 parameter, and MIDI in and out">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LOGIC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight intercom lines, the party bus and the talk crosspoints">
             <span class="footer-view-led"></span>

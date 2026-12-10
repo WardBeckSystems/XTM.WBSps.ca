@@ -1,0 +1,137 @@
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/**
+ * LOGIC's inventory (docs/LOGIC.md §4.2, §12): everything a block can be made from, read from the TAP and the browser.
+ *
+ *   tallies   every IS-07 tally the TAP holds (GET /api/is07): the console's lamps and keys, the TAP's SIG, LOGIC's own
+ *   wild      every IS-07 sender heard on the network, with its state (the same GET, `wild`)
+ *   is12      every IS-12 device: this TAP's own modules (`transmit.devices`, each /api path a block) and every control
+ *             heard (`receive.endpoints`); a device opened (GET /api/is12?open=href) gives its objects and properties
+ *   midi      the browser's MIDI ports (Web MIDI)
+ *
+ * Lazy: read only while LOGIC shows or a program runs (the caller asks); tallies as deltas (?since=rev).
+ */
+
+export const DAEMON = 'http://localhost:8467';
+
+export interface Tally { path: string; label: string; group: string; value: unknown; type?: string; from?: string }
+export interface Is12Block { module: string; href: string; path: string; get: boolean; post: boolean }
+export interface Is12Endpoint { href: string; label: string; node?: string; mine?: boolean }
+export interface Is12Prop { id: { level: number; index: number }; name: string; typeName: string; readOnly: boolean; value: unknown }
+export interface Is12Object { oid: number; role: string; className: string; path: string[]; props: Is12Prop[] }
+export interface WildSender { id: string; label: string; value: unknown }
+
+export const inventory = {
+  online: false,
+  rev: 0,
+  tallies: new Map<string, Tally>(),
+  wild: [] as WildSender[],
+  is12Blocks: [] as Is12Block[],
+  is12Endpoints: [] as Is12Endpoint[],
+  /** href → its objects, as the TAP's controller last read them */
+  is12Objects: new Map<string, Is12Object[]>(),
+  midiIn: [] as MIDIInput[],
+  midiOut: [] as MIDIOutput[],
+  /** bumped on every change of the lists (not of values): the palette is rebuilt when it moves */
+  shape: 0,
+};
+
+const listeners = new Set<() => void>();
+/** told after every read that changed a value */
+export const onInventory = (fn: () => void): (() => void) => { listeners.add(fn); return () => listeners.delete(fn); };
+const tell = () => listeners.forEach((f) => f());
+
+async function getJson(path: string): Promise<any> {
+  const r = await fetch(`${DAEMON}${path}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.json();
+}
+
+/** The tallies (deltas after the first read) and the WILD senders. */
+export async function readTallies(): Promise<void> {
+  try {
+    const d = await getJson(`/api/is07${inventory.rev ? `?since=${inventory.rev}` : ''}`);
+    const before = inventory.tallies.size;
+    const list: Tally[] = Array.isArray(d.tallies) ? d.tallies : Object.values(d.tallies ?? {});
+    for (const t of list) if (t?.path) inventory.tallies.set(t.path, t);
+    inventory.rev = Number(d.rev) || inventory.rev;
+    const wild: WildSender[] = (Array.isArray(d.wild) ? d.wild : []).map((w: any) => ({
+      id: String(w.source_id ?? w.id ?? w.href ?? ''), label: String(w.label ?? w.source_id ?? w.id ?? ''), value: w.value ?? w.state ?? null,
+    })).filter((w: WildSender) => w.id);
+    if (wild.length !== inventory.wild.length || before !== inventory.tallies.size) inventory.shape++;
+    inventory.wild = wild;
+    inventory.online = true;
+  } catch {
+    if (inventory.online) inventory.shape++;
+    inventory.online = false;
+  }
+  tell();
+}
+
+/** The IS-12 devices: this TAP's own modules and every control heard. */
+export async function readIs12(): Promise<void> {
+  try {
+    const d = await getJson('/api/is12');
+    const blocks: Is12Block[] = [];
+    for (const dev of d.transmit?.devices ?? []) for (const b of dev.blocks ?? []) blocks.push({ module: dev.module, href: dev.href, path: b.path, get: !!b.get, post: !!b.post });
+    const eps: Is12Endpoint[] = (d.receive?.endpoints ?? []).map((e: any) => ({ href: e.href, label: e.label ?? e.href, node: e.node, mine: !!e.mine }));
+    if (blocks.length !== inventory.is12Blocks.length || eps.length !== inventory.is12Endpoints.length) inventory.shape++;
+    inventory.is12Blocks = blocks;
+    inventory.is12Endpoints = eps;
+  } catch { /* no TAP: kept as it was */ }
+  tell();
+}
+
+/** One IS-12 device opened by the TAP's controller: its objects and their properties (kept open while asked for). */
+export async function readIs12Device(href: string): Promise<Is12Object[]> {
+  try {
+    const d = await getJson(`/api/is12?open=${encodeURIComponent(href)}`);
+    const objs: Is12Object[] = (d.receive?.open?.objects ?? []).map((o: any) => ({
+      oid: o.oid, role: o.role, className: o.className, path: o.path ?? [], props: (o.props ?? []).map((p: any) => ({ id: p.id, name: p.name, typeName: p.typeName, readOnly: !!p.readOnly, value: p.value })),
+    }));
+    const had = inventory.is12Objects.get(href)?.length ?? 0;
+    if (objs.length) inventory.is12Objects.set(href, objs);
+    if (objs.length !== had) { inventory.shape++; tell(); }
+    return objs;
+  } catch { return inventory.is12Objects.get(href) ?? []; }
+}
+
+let midiAsked: Promise<MIDIAccess | null> | null = null;
+/** The browser's MIDI ports (asked once; a browser without Web MIDI, or a refusal: none). */
+export function midiAccess(): Promise<MIDIAccess | null> {
+  if (!midiAsked) {
+    midiAsked = (navigator.requestMIDIAccess ? navigator.requestMIDIAccess({ sysex: false }) : Promise.reject(new Error('no Web MIDI')))
+      .then((m) => {
+        const list = () => {
+          inventory.midiIn = [...m.inputs.values()];
+          inventory.midiOut = [...m.outputs.values()];
+          inventory.shape++;
+          tell();
+        };
+        m.onstatechange = list;
+        list();
+        return m;
+      })
+      .catch(() => null);
+  }
+  return midiAsked;
+}
+
+/** The tally groups, biggest first: [group, paths]. */
+export function tallyGroups(): [string, string[]][] {
+  const g = new Map<string, string[]>();
+  for (const p of inventory.tallies.keys()) {
+    const k = p.split('/')[0];
+    (g.get(k) ?? g.set(k, []).get(k)!).push(p);
+  }
+  return [...g.entries()].sort((a, b) => b[1].length - a[1].length);
+}
+
+/** A tally's value as a truth (booleans as they are, numbers ≠ 0, strings not empty). */
+export const truth = (v: unknown): boolean => (typeof v === 'boolean' ? v : typeof v === 'number' ? v !== 0 : typeof v === 'string' ? v !== '' && v !== 'false' : !!v);
+
+/** `faders/*\/CH ON` → every path that matches (one * = one path part, ** = any). */
+export function matchPaths(pattern: string): string[] {
+  if (!pattern.includes('*')) return inventory.tallies.has(pattern) ? [pattern] : [];
+  const re = new RegExp(`^${pattern.split('/').map((p) => (p === '**' ? '.*' : p.split('*').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*'))).join('/')}$`);
+  return [...inventory.tallies.keys()].filter((p) => re.test(p));
+}

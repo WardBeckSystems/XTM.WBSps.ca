@@ -143,7 +143,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'statebase' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -179,6 +179,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   schematic: { ids: ['schematicStage'], display: 'block' },
   reverb: { ids: ['reverbStage'], display: 'block' },
   statebase: { ids: ['statebaseStage'], display: 'block' },
+  logic: { ids: ['logicStage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
   distribution: { ids: ['distributionStage'], display: 'block' },
   sprockets: { ids: ['sprocketsStage'], display: 'block' },
@@ -275,6 +276,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
   // moved to ANALYZERS)
   ['DOCUMENTATION', ['schematic']],
+  // LOGIC: the block canvas over the commands and the API (docs/LOGIC.md)
+  ['LOGIC', ['logic']],
 ];
 /** the first group on the footer's second row */
 const ROW2 = 'INTERCOM';

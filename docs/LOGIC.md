@@ -4,8 +4,22 @@ A **LOGIC** section in the XTM: a Scratch-style block canvas where the user can 
 lamp and API call, and **change** it: flip a tally, loop, latch, delay, map a fader to a MIDI CC, turn an IS-07 event
 into a key press, or an IS-12 property into a lamp.
 
-Status: research and design. Nothing below is built yet; every "today" fact was read from the code or from the
-running Tap on 2026-12-10.
+Status (2026-12-10): **first build in the XTM** (`src/modules/logic/`, `css/components/logic.css`; footer key
+LOGIC, `#logic`). Built: the canvas (Blockly 13, `zelos`), the basic blocks of §4.1, the generated palette of §4.2
+(every tally by group, the WILD IS-07 senders, this Tap's 78 `/api` paths, every IS-12 device heard opened to its
+properties, the MIDI ports), OFF / SIMULATE / ARMED / PANIC, MIDI LEARN, MIDI OUT for a whole tally group, and the
+§10 examples generated from the live tallies (GENERATE). My tallies go out as IS-07 sources on the Tap's node
+(`logic/<program>/<name>`). **Not yet:** the engine runs in the page (a closed page runs nothing: `apps/logic` in the
+Tap is next), the parameter registry (§5, #28), MIDI in the Tap, programs as IS-12 objects. Every other "today" fact
+was read from the code or from the running Tap on 2026-12-10.
+
+| File | What |
+|---|---|
+| `src/modules/logic/inventory.ts` | tallies (`/api/is07`, deltas), WILD, IS-12 devices and objects (`/api/is12`, `?open=`), Web MIDI ports |
+| `src/modules/logic/blocks.ts` | block definitions, theme (Scratch hues, the theme's bay / plate / ink), palette and the generated categories |
+| `src/modules/logic/engine.ts` | runs the saved programs: events, values, statements, limits, SIMULATE / ARMED writes, MIDI in / LEARN |
+| `src/modules/logic/examples.ts` | ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a tally group |
+| `src/modules/logic/index.ts` | the view: program keys, modes, PANIC, NAME, DELETE (asks), the canvas, status and log; Blockly loaded on first show |
 
 ---
 
