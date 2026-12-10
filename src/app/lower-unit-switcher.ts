@@ -898,6 +898,17 @@ export function initLowerUnitSwitcher(): void {
   // a side panel's key changes its own rack only, never opens a partner in the other (user, 2026-12-09: "these right
   // side selectors may only impact ONE rack in APK mode")
   const alone = (f: () => void) => { sideAlone = true; try { f(); } finally { sideAlone = false; } };
+  /** what every other rack shows: a side panel never takes it from them (user, 2026-12-09: "nothing in the side right
+   *  menu should impact both top and bottom", "one menu one scope of control"); a view showing elsewhere is passed over */
+  const elsewhere = (seg: number, row: Row): Set<LowerUnitMode> => {
+    const out = new Set<LowerUnitMode>();
+    for (let k = 0; k < segs; k++) for (const r of ['a', 'b', 'l'] as Row[]) {
+      if (k === seg && r === row) continue;
+      if (r === 'l' && (k !== 0 || !document.documentElement.classList.contains('xtm-quad'))) continue;
+      out.add(slotOf(k, r)[0]);
+    }
+    return out;
+  };
   const makeSide = (row: Row, seg: number) => {
     const el = document.createElement('div');
     el.className = `apk-side apk-side-${row}`;
@@ -914,6 +925,7 @@ export function initLowerUnitSwitcher(): void {
       if (item) {
         el.querySelectorAll('.apk-side-group.open').forEach((g) => g.classList.remove('open'));
         const v = item.dataset.view as LowerUnitMode, p = +(item.dataset.page || 0);
+        if (elsewhere(seg, row).has(v)) return; // on another rack: that rack's, not this menu's
         alone(() => { if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p); });
         return;
       }
@@ -925,11 +937,16 @@ export function initLowerUnitSwitcher(): void {
       // "then clicking again cycles the racks"); the list stays open with the one showing lit
       // PLACEMENT: one map, the one last shown (its list is the M456's top screw)
       if (g.dataset.group === 'PLACEMENT') {
-        const v = placeNext(slotOf(seg, row)[0]);
+        const taken = elsewhere(seg, row);
+        let v = placeNext(slotOf(seg, row)[0]);
+        for (let i = 0; i < PLACE_VIEWS.length && taken.has(v); i++) v = placeNext(v);
+        if (taken.has(v)) return;
         alone(() => { if (row === 'l') putL(v, 0); else if (seg) { place(seg, row, [v, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, 0); else putB(v, 0); });
         return;
       }
-      const keys = menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [];
+      const taken = elsewhere(seg, row);
+      const keys = (menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [])
+        .filter((k) => !taken.has(k.dataset.view as LowerUnitMode));
       if (!keys.length) return;
       const [cv, cp] = slotOf(seg, row);
       const at = keys.findIndex((k) => k.dataset.view === cv && pageOf(k) === cp);

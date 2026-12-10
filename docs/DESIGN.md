@@ -112,7 +112,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 Ten M470F fader modules (Faders.WBSps.ca; TAP Faders.WBSps.ca/rust, /api/faders), 1-8 mono, 9-10 stereo (2026-12-06). Each has two
 pages, turned by the key at its foot: FADER (the red input selector, PAN / BAL, the AMS-81's P&G fader with the channel's
 meter bars, the fader as tall as the module allows; SOLO bottom left, CH ON bottom right, the page key between) and ROUTE (the M470C's MASTER 1 · 2 and SUB 1-6 assigns, the pan between each pair; the M470A's four
-AUX sends, PRE lit = before the fader). The ROUTE page is the M470R (the router module; the fader page is the M470F): M1 · M2 and SUB 1-8 as the M470A's tall
+AUX sends, PRE lit = before the fader). The ROUTE page is the M470R (the assignment module; the fader page is the M470F; AUX 1-4 stacked top down): M1 · M2 and SUB 1-8 as the M470A's tall
 wink keys, names silkscreened outside (odd left, even right, the highest pair on top), the shutter's halves parting
 left and right over a yellow lamp; M1 and M2 red. Then SENS (the input trim, ±20 dB), then
 the AUX sends two by two (AUX 4 · 3 over AUX 2 · 1), each as the M520's, an ON key over a PRE / PST key left of its knob.
