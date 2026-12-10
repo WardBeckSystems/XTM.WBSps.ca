@@ -1,4 +1,4 @@
-/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* Grab and pan (src/app/rack-pan.ts): a rack wider (or taller) than the screen moves under a hand on the aluminium */
 .rack-pannable :is(.wbs-mod-top, .rack-blank, .dv-m498-top, .wr-mod-top, .wr-mod-foot) { cursor: grab; }
 .rack-panning, .rack-panning * { cursor: grabbing !important; user-select: none !important; }

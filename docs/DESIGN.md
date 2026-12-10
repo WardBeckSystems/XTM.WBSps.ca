@@ -452,7 +452,7 @@ Headless tests click the real page, and the page talks to the live Tap: never cl
 screenshot run, and stop the daemon with SIGINT. Pass the screen size to the emulator (its 800 × 600 default fakes a
 monitor seam).
 
-Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
+Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 
 ## 9. Languages: the Rosetta Stone
 

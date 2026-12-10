@@ -1,4 +1,4 @@
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* The chrome zoomed with the window (src/app/ui-scale.ts --ui-z: 1 at 1920 × 1080 and under, more on a huge window
    or the browser zoomed out), so its buttons stay in proportion to the window instead of a fixed height */
 :is(#auxDrawer, #xtmSidebar, #pwaInstallBanner, .consent-banner) { zoom: var(--ui-z, 1); }

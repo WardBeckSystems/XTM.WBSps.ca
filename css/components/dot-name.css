@@ -1,4 +1,4 @@
-/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* A name on a little red dot-matrix screen (src/views/xtm/lib/dot-name.ts): the same screen in every theme,
    like the M411's. A longer name scrolls once its strip is selected (a live row / column, a channel ON). */
 .dm-name {

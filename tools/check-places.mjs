@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * check-places.mjs: checks the placements, a file each (Placements.WBSps.ca/placements/*.json, their order and
  * columns in its index.json; drawn by src/modules/venue/pick.ts, mixed by the TAP's /api/sports, /api/places).

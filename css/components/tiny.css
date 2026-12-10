@@ -1,4 +1,4 @@
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* A window too short for a rack (src/app/lower-unit-switcher.ts TINY_H; user, 2026-12-04: "this small should JUST be
    the vu meters"): the meter bridge alone, as tall as the window, centred; nothing else. */
 html.xtm-tiny .meter-stack > :not(#visualizerStage),

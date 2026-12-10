@@ -1,4 +1,4 @@
-/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* Quadrants on a big screen (user, 2026-12-04: "half the screen should be meter and loudness then double racks …
    in extreme conditions where it makes nice geometric logic"): src/app/lower-unit-switcher.ts sets html.xtm-quad
    on a window 2400 wide or more, or one 1600 wide or more that the full-width meters would half fill. Top: the meter bridge | loudness;

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
+# Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 # The FILTERS / COMPRESSOR racks' DSP: the Ward-Beck module DSPs (Rust) as WebAssembly, from
 # Ward-Beck-Plugin-Core's web-dsp crate (beside this repo in WBSps.ca), into public/wbs-web-dsp.wasm.
 set -e
