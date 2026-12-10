@@ -34,7 +34,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
-    sourcemap: true,
+    // the source maps stay on the build machine (#36: 4.3 MB shipped beside a 1.9 MB bundle); XTM_SOURCEMAP=1 makes them
+    sourcemap: process.env.XTM_SOURCEMAP === '1',
     target: 'es2022',
     rollupOptions: {
       // the app, and the control library shown in styleguide.html § 06 (src/styleguide/controls.ts)
