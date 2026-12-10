@@ -235,6 +235,10 @@
 /* the logos never squeeze: squeezed, they spilled out to the left under the keys (user, 2026-12-09: "the menu items
    should never be under the logos"); the keys wrap or go to the cog's drop-up instead (lower-unit-switcher.ts fit) */
 .drawer-toggle-right { gap: 10px; flex-shrink: 0 !important; }
+/* sticky east: the logos pinned to the bar's right edge, whatever the keys on the left do (user, 2026-12-10) */
+.drawer-toggle { padding-right: 4px; }
+.drawer-toggle-right { margin-left: auto; min-width: 0; }
+.drawer-toggle-right .footer-style-btn:last-child { padding-right: 0; }
 .drawer-toggle-right .footer-style-btn {
   flex-direction: column;
   gap: 0;
