@@ -296,12 +296,19 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
         sp.style.display = '';
         free -= u;
       }
-      if (!free) return;
       // sticky east: every blank to the left
-      if (east) { bay.prepend(make(free, 'l')); return; }
+      if (east) { if (free) bay.prepend(make(free, 'l')); return; }
       // left anchored (user, 2026-12-05: "the rack should always be drawn left anchored with the extra space on the
       // right"): every blank after the modules
-      bay.append(make(free, 'r'));
+      if (free) bay.append(make(free, 'r'));
+      // …and the room a full rack still leaves on a wide window (more than its modules' count): blanks while one
+      // more fits without scrolling (user, 2026-12-09: "weird spacing here": the first PANELS rack ended in bare panel
+      // where the next one had blanks)
+      for (let k = 0; k < 40; k++) {
+        const t = make(1, 'r'), el = t.firstElementChild as HTMLElement;
+        bay.append(t);
+        if (bay.scrollWidth > bay.clientWidth + 1) { el.remove(); break; }
+      }
     } else {
       const n = cap - used + (rows - r) * cap;
       if (n) bay.append(make(n, 'r'));
