@@ -592,9 +592,9 @@ What the user names and picks lives once, in the TAP's STATEBASE (apps/statebase
 that just handles the state the pipe growing thing... this is the statebase"): the placement on the map, its inputs,
 every tape and position name, the router's fall-backs and receiver picks. A write is a WANT (POST); every window reads
 the pipe of changes (GET ?since=rev, twice a second) and draws again (src/state/statebase.ts). Without the TAP: this
-browser's own; when it comes, the TAP's copy wins. M470F knobs: PAN, PUSH (closer … away), PULL (pull down … pull up).
+browser's own; when it comes, the TAP's copy wins. M470F knobs: PAN, PUSH (closer … away), PICK (down … up; was PULL, renamed 2026-12-10, API field still `pull`).
 STATE-A-BASE (SCIENCE): the statebase as its own module repo, Statebase.WBSps.ca (rust/ the TAP plugin, web/ the client and this face): REV, KEYS, and the pipe of changes growing, newest on top (user, 2026-12-09: "i would like a modules that just handles the state the pipe growing thing... this is the statebase").
-M470F PAN · PUSH · PULL = the placement position x · depth · height (z) both ways; on the 3D STAGE Shift-drag / Shift-wheel pulls a column up or down (user, 2026-12-09: "moving in the 3d space should change the PPP of the m470"). A566: CH ON + AUTO the M470 red round lamps (AUTO its own legend art), channel names on masking tape (xtm.a566.tapes, statebase).
+M470F PAN · PUSH · PICK = the placement position x · depth · height (z) both ways; on the 3D STAGE Shift-drag / Shift-wheel pulls a column up or down (user, 2026-12-09: "moving in the 3d space should change the PPP of the m470"). A566: CH ON + AUTO the M470 red round lamps (AUTO its own legend art), channel names on masking tape (xtm.a566.tapes, statebase).
 
 ### REVERB rack (PROCESSORS)
 
