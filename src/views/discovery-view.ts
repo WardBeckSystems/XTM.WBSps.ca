@@ -24,8 +24,10 @@
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { shownEvery } from '../modules/visible-loop';
-import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
+import { Is04View } from '../../NMOS-IS-04.WBSps.ca/web';
+import { Is05View } from '../../NMOS-IS-05.WBSps.ca/web';
 import { Is07View } from '../../NMOS-IS-07.WBSps.ca/web';
+import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
 
 const DAEMON = 'http://localhost:8467';
 const POLL_MS = 2000;
@@ -123,10 +125,14 @@ export class DiscoveryView {
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
-          <!-- NMOS IS-12: a tab of its own (NMOS-IS-12.WBSps.ca/web: every module an IS-12 device, and a controller) -->
-          <div class="dv-rack is12-bay" id="dvIs12" aria-label="NMOS IS-12"></div>
+          <!-- NMOS IS-04 and IS-05: a tab each (NMOS-IS-04.WBSps.ca/web: everything found, the NMOS toolkit;
+               NMOS-IS-05.WBSps.ca/web: every sender and receiver's connection) -->
+          <div class="dv-rack nmos-bay" id="dvIs04" aria-label="NMOS IS-04"></div>
+          <div class="dv-rack nmos-bay" id="dvIs05" aria-label="NMOS IS-05"></div>
           <!-- NMOS IS-07: a tab of its own (NMOS-IS-07.WBSps.ca/web: every lamp and key a tally event) -->
           <section class="dv-rack" id="dvIs07" aria-label="NMOS IS-07 tallies"></section>
+          <!-- NMOS IS-12: a tab of its own (NMOS-IS-12.WBSps.ca/web: every module an IS-12 device, and a controller) -->
+          <div class="dv-rack is12-bay" id="dvIs12" aria-label="NMOS IS-12"></div>
         </div>
         <div class="dv-events" id="dvEvents"></div>
       </div></div>`;
@@ -151,8 +157,10 @@ export class DiscoveryView {
     // polled only while on screen (and once at the start)
     this.poll();
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
-    new Is12View(this.el.querySelector<HTMLElement>('#dvIs12')!).build();
+    new Is04View(this.el.querySelector<HTMLElement>('#dvIs04')!).build();
+    new Is05View(this.el.querySelector<HTMLElement>('#dvIs05')!).build();
     new Is07View(this.el.querySelector<HTMLElement>('#dvIs07')!).build();
+    new Is12View(this.el.querySelector<HTMLElement>('#dvIs12')!).build();
     return this;
   }
 

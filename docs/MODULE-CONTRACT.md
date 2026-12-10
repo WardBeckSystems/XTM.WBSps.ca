@@ -96,6 +96,12 @@ links, weekly). Run `node tools/module-test.mjs <Repo>|--all`; the browser part 
    path its plugin answers is a WbsApiEndpoint object in it: `value` is what GET answers, and `Post` sends a body.
    `rust/build.rs` reads the paths, so write them as string literals in the plugin's `get` / `post` (a path ending
    in `/` is a prefix and isn't listed). A GET must never act: controllers read every value.
+16. **The NMOS tabs share one toolkit key and one row style** (user, 2026-12-09: "install and launch docker to install
+   the NMOS toolkit … a button an an IS-12 and IS-07 module", "an NMOS-04 and 05 rack... each needs a listing of all
+   things found"). The NMOS TOOLKIT key is `mountToolkit(el)` from `NMOS-IS-04.WBSps.ca/web/toolkit.ts`, never a copy;
+   a face that redraws its module mounts it again after each drawing (keys that leave the page are dropped). The
+   Discovery bay's NMOS tabs run IS-04, IS-05, IS-07, IS-12; IS-04 and IS-05 list in M498s of 8 rows with BACK / NEXT
+   (`nmosModule`, `nmosRow`), and only the page shown is read.
 
 ## Hooks
 

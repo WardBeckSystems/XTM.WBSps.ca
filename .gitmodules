@@ -136,3 +136,9 @@
 [submodule "NMOS-IS-12.WBSps.ca"]
 	path = NMOS-IS-12.WBSps.ca
 	url = https://github.com/WardBeckSystems/NMOS-IS-12.WBSps.ca.git
+[submodule "NMOS-IS-04.WBSps.ca"]
+	path = NMOS-IS-04.WBSps.ca
+	url = https://github.com/WardBeckSystems/NMOS-IS-04.WBSps.ca.git
+[submodule "NMOS-IS-05.WBSps.ca"]
+	path = NMOS-IS-05.WBSps.ca
+	url = https://github.com/WardBeckSystems/NMOS-IS-05.WBSps.ca.git
