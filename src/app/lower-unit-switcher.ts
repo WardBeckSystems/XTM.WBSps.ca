@@ -260,7 +260,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['TURRETS', []],
   ['PANELS', []],
   // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
-  ['TIMING', ['timing', 'ltc', 'statebase']],
+  // LTC first (user, 2026-12-09: "LTC should be first in the timing list")
+  ['TIMING', ['ltc', 'timing', 'statebase']],
   // the recorder's two tabs, SPROCKETS and MAG WRITER
   ['CAPTURE', ['sprockets']],
   // DMF and DISCOVERY, the media-over-IP views
