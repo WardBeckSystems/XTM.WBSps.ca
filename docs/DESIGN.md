@@ -92,10 +92,29 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
    - A rack wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
      pans it under the hand (`src/app/rack-pan.ts`); keys, knobs, screens and screws keep their clicks.
-7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS`): INPUTS (the router first, receivers) · MOIP (DMF, discovery) · TONES · MIX (the TURRET, 2026-12-06) · PROCESSORS ·
-   ANALYZERS (loudness, Scanalyzers, the Sprockets recorder, MXL) · SCIENCE (data, timing, logging, LTC) · OUTPUTS · INTERCOM. A new view joins a group. Visible names may differ
-   from ids (INTERCOM = `coms`, TURRET = `p160`). Pressing a group's key again and again steps through its views and
-   their tabs (the first press: the one last on in that group); its list stays open with that one lit.
+7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS` is the one list; the order
+   is in the footer note further down: INPUTS · OUTPUTS · CONSOLE · PLACEMENT · PROCESSING · MIXERS · EFFECTS · MONITORING,
+   then INTERCOM · TURRETS · PANELS · TIMING · CAPTURE · MOIP · NMOS · TONES · ANALYZERS · DOCUMENTATION · LOGIC). A new
+   view joins a group. **A group's key keeps its name** (product review 2.3): the view open in it is a small second line
+   under the name (none when it says the same). The first press after another group returns to the view last open in
+   this one (kept per browser, `xtm.group.last.v1`); a press while that view shows opens the group's list; only a press
+   while the list shows steps on to the next view or tab, round. So ANALYZERS → INPUTS → INPUTS ends on `#routing`, the
+   key still INPUTS. (APK.audio's two racks keep their pairs: each press routes the next pair.)
+   **FIND** (product review 2.4): the last key on the bar (across the top of the cog's page), a box over every view's
+   name, its group, its tooltip and the model numbers the tooltip names; each hit says its group, a click or Enter opens
+   it. A view's tooltip names the standards and models in it, so FIND finds them ("AES67": receivers, transmitters,
+   Discovery, DMF). **GUIDES**, the right-edge side bar, is on every view (not in popped-out racks); Settings is
+   controls only.
+   **One name per concept** (product review 2.5), on faces, tooltips, the Tap's manual and here; ids and addresses
+   stay as they were:
+
+   | Concept | Its name | Id / address | Not |
+   |---|---|---|---|
+   | the network receivers | RECEIVERS (view), RX-8 (the module), RX 1-8 (its lines), CH 8 (the router input it plays on) | `receivers` | "Network and MoIP flows", CH 9 / CH 10 |
+   | the signal-flow view | DMF | `pipeline` | "MXL", "DATA CONSOLE" |
+   | the transmitters | TRANSMITTERS (view), MXL67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
+   | the intercom | INTERCOM | `coms` | |
+   | the AutoFaders | AUTOFADER | `p160` | TURRET (a TURRET is an M7886 announcer turret, in INTERCOM) |
    **LTC** (SCIENCE, 2026-12-06): seven timecode modules TC24 TC25 TC29 TC30 TC59 TC60 TC100 (29.97 / 59.94 drop
    frame), three generators each — UTC (the NTP-disciplined clock, frame 00 on the second, lamp lit while NTP is
    synchronized), COMPUTER TIME (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its
@@ -590,7 +609,7 @@ MP8 VUs: the cropped face fills its box (364:256), as tall as the row spacing, c
 MP8: the fan runs from under the head to the foot screw (the last VU kisses it). Rack blanks: the last blank of every row grows by the part-module left over, one rack or stacked racks alike (rack-ratio.ts .rack-blank-end; user, 2026-12-09).
 Footer: the logos never squeeze (flex-shrink 0); the fit measures the first logo, so a key is never under a logo; too many keys wrap or go to the cog drop-up (user, 2026-12-09).
 NTP-RX + NTP CHANGEOVER: two modules wide, 15-letter screens (a whole IPv4 at the same dots); units on the silkscreen (OFFSET ms, POLL s, FREQUENCY ppm), the screen just the number in that unit (user, 2026-12-09).
-Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE · PLACEMENT · PROCESSING · MIXERS · EFFECTS (reverb + delay) · MONITORING (monitors, IFB: a rack each); row 2 INTERCOM · TURRETS · PANELS · TIMING (LTC, timing, STATE-A-BASE) · CAPTURE · MOIP · NMOS (the DISCOVERY bay's IS-12 and IS-07 tabs, always there) · TONES · ANALYZERS (loudness, data, Scanalyzers, logging) · DOCUMENTATION (schematic). Keys at most 108 px, longer names set smaller.
+Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE · PLACEMENT · PROCESSING · MIXERS · EFFECTS (reverb + delay) · MONITORING (monitors, IFB: a rack each); row 2 INTERCOM · TURRETS · PANELS · TIMING (LTC, timing, STATE-A-BASE) · CAPTURE · MOIP · NMOS (the DISCOVERY bay's IS-12 and IS-07 tabs, always there) · TONES · ANALYZERS (loudness, data, Scanalyzers, logging) · DOCUMENTATION (schematic) · LOGIC, then FIND. Keys at most 108 px, longer names set smaller; each keeps its group's name, the open view on a second line (item 7).
 TIMING: NTP and PTP on separate pages (NTP, NTP 2, PTP); the router outputs' MTR/RTR foot tags hidden.
 MONITORING: page 1 the M475As + Bluetooth, page 2 (IFB) the eight IFBs (user, 2026-12-09); rack-ratio.ts: a display: contents wrapper with data-rack-break hands it to its first piece.
 LOGGING: CONSOLE MEMORY (.WBS) module first: EXPORT / IMPORT keys and the memory permission (user, 2026-12-09; was a Settings card).

@@ -6,7 +6,8 @@
   right: 0;
   z-index: 900;
   display: flex;
-  align-items: flex-start;
+  /* the tab at the middle of the right edge, on every view (between a quadrant side panel's keys and the next) */
+  align-items: center;
   transform: translate(calc(100% - 26px), -50%);
   transition: transform 0.22s ease;
   max-height: 92vh;
@@ -39,5 +40,7 @@
 
 @media print { .xtm-sidebar { display: none; } }
 
-/* Guides belong to Settings: the tab only shows on the settings page. */
-body:not(.xtm-settings-page) .xtm-sidebar { display: none; }
+/* GUIDES on every view (product review 2.4: it was only on the Settings page, where nobody looked for help);
+   the Settings drawer stays controls only. */
+/* not in a popped-out rack or lone panel, nor the meter bridge alone */
+html.xtm-popout .xtm-sidebar, html.xtm-tiny .xtm-sidebar { display: none; }

@@ -25,7 +25,7 @@
     (function() {
       var host = location.hostname;
       var params = new URLSearchParams(location.search);
-      var m = params.get('mode') || params.get('console') || params.get('theme') || (location.hash.match(/(?:^#|\/)(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk)\b/) || [])[1] || location.hash.replace('#', '');
+      var m = params.get('mode') || params.get('console') || params.get('theme') || (location.hash.match(/(?:^#(?!mxl\b)|\/)(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk)\b/) || [])[1] || location.hash.replace('#', ''); // #mxl alone is the transmitters view, not the MXL skin
       var isMcLight = m === 'mccurdy-light' || m === 'mccurdy-com' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
       var isMcDark = m === 'mccurdy-dark' || m === 'mccurdy-ca' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
@@ -196,7 +196,7 @@
       <!-- the IFBs, a rack of their own beside the monitors (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors") -->
       <div class="meter-unit routing-unit" id="ifbStage" style="display: none;"></div>
 
-      <!-- Receivers: the Network and MoIP flows the TAP listens to (router CH 9 / CH 10) -->
+      <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
       <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
       <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
@@ -253,7 +253,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">data</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewPipeline" data-view="pipeline" role="menuitemradio" aria-checked="false" title="MXL (signal flow: ALSA hardware, the PipeWire graph, MXL shared memory, network AoIP)">
+          <button type="button" class="footer-view-btn" id="btnViewPipeline" data-view="pipeline" role="menuitemradio" aria-checked="false" title="DMF: the signal flow, ALSA hardware → the PipeWire graph → MXL shared memory → network AoIP (AES67)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">DMF</span>
           </button>
@@ -373,7 +373,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LOGIC</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight intercom lines, the party bus and the talk crosspoints">
+          <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">INTERCOM</span>
           </button>
@@ -389,15 +389,15 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MUSIC</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Web Router (inputs × outputs grid)">
+          <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Routing: the router, its inputs (CH 1-8) × its outputs (MTR 1-4, RTR 1-12)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">routing</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewDiscovery" data-view="discovery" role="menuitemradio" aria-checked="false" title="Discovery (flows in the wild, this TAP's own, and the ones it wraps)">
+          <button type="button" class="footer-view-btn" id="btnViewDiscovery" data-view="discovery" role="menuitemradio" aria-checked="false" title="Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">discovery</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers (the Network and MoIP flows, router CH 9 / CH 10)">
+          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers: the RX-8, eight AES67 / RAVENNA / SAP streams the TAP receives; one plays on router CH 8">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
           </button>
@@ -417,7 +417,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">carts</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewMxl" data-view="mxl" role="menuitemradio" aria-checked="false" title="Transmitters (one MXL flow per transmitter, AES67 out)">
+          <button type="button" class="footer-view-btn" id="btnViewMxl" data-view="mxl" role="menuitemradio" aria-checked="false" title="Transmitters: MXL67-1 …, one MXL flow each, sent out as AES67">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">transmitters</span>
           </button>
@@ -1029,7 +1029,7 @@
       </div>
 
       <!-- Data tab console guide -->
-      <div class="drawer-section-sub">DATA CONSOLE</div>
+      <div class="drawer-section-sub">DMF</div>
       <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;color:#94a3b8;line-height:1.45;">
         <div>Faced like an M460 module. Four strips: <strong style="color:#f8fafc;">ALSA → PipeWire → MXL → AoIP</strong>.</div>
         <div>• <strong style="color:#f8fafc;">MXL:</strong> every flow in every domain, with its age (“8m old”). Hover for start time and path.</div>
@@ -1440,7 +1440,9 @@
   // anywhere else (e.g. localhost) -> viewer's remembered preference
   var host = location.hostname;
   var params = new URLSearchParams(location.search);
-  var urlMode = params.get("mode") || params.get("console") || params.get("theme") || location.hash.replace("#", "");
+  // #mxl alone is the transmitters view (product review 2.5): the MXL skin is ?mode=mxl or #<view>/mxl
+  var hashHead = location.hash.slice(1).split("/")[0];
+  var urlMode = params.get("mode") || params.get("console") || params.get("theme") || (hashHead === "mxl" ? "" : hashHead);
 
   var onMcCurdyCom = /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host) || urlMode === "mccurdy-light" || urlMode === "mccurdy-com";
   var onMcCurdyCa = /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host) || urlMode === "mccurdy-dark" || urlMode === "mccurdy-ca";

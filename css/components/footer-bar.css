@@ -300,3 +300,47 @@
 .footer-view-menu.open:not(.inline) > .fv-group > .fv-group-btn { opacity: 1; font-weight: 700; border-bottom: 1px solid #7c776b !important; border-radius: 0; margin-bottom: 3px; }
 .footer-view-menu.open:not(.inline) > .footer-view-btn { margin-bottom: 3px; }
 .footer-view-menu.open:not(.inline) > .footer-view-sep { column-span: all; margin: 6px 0 10px; }
+
+/* A group's key keeps its name; the view open in it is a small second line under it (lower-unit-switcher.ts
+   groupKey, product review 2.3). Every key is as tall as two lines, its name centred when there is no second line, so
+   the bar never moves. */
+.fv-group-label { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; line-height: 1.05; }
+.footer-view-menu.inline .fv-group-label { min-height: 1.8em; }
+.fv-group-now:empty { display: none; }
+.fv-group-now {
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.footer-view-menu.inline .fv-group > .fv-group-btn { padding-top: 1px; padding-bottom: 1px; }
+/* the cog's page: the keys are headings over their lists, which already light the open view */
+.footer-view-menu:not(.inline) .fv-group-now { display: none; }
+
+/* FIND (product review 2.4): the last key on the bar, its list a box and the views it finds; across the top of
+   the cog's page. Colours follow the theme (currentColor). */
+.footer-view-menu.inline > .fv-find { order: 1; }
+.footer-view-menu.open:not(.inline) > .fv-find { column-span: all; }
+.fv-find .fv-group-list { min-width: 240px; }
+.footer-view-menu.inline .fv-find .fv-group-list { left: auto; right: 0; }
+.fv-find-box {
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  margin-bottom: 3px;
+  outline-offset: 1px;
+}
+.footer-view-menu:not(.inline) .fv-find-box { max-width: 22rem; }
+.fv-find-hits { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
+.footer-view-menu.open:not(.inline) .fv-find-hits { flex-flow: row wrap; max-height: none; }
+.footer-view-menu.open:not(.inline) .fv-find-hit { width: auto; }
+.fv-find-in { margin-left: auto; padding-left: 10px; font-size: 0.8em; font-weight: 700; opacity: 0.6; }
+.fv-find-none { padding: 2px 12px; opacity: 0.6; }

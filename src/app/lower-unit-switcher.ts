@@ -28,7 +28,7 @@
  * - scanalyzers: SCANALYZERS, the Scanalyzer's data tools live: CHORDS, NOTES, RHYTHM, GUITAR (Song Glide), then SPECTRUM, WATERFALL, ASSAY (Scanalyzers.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
- * - receivers:  the Network and MoIP flows the TAP listens to (router CH 8 / CH 9)
+ * - receivers:  RECEIVERS, the RX-8's eight lines of AES67 / RAVENNA / SAP streams the TAP receives (router CH 8)
  * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
  * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards) and the phase meter
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
@@ -200,10 +200,11 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
 
-/** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup) */
+/** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup); a TURRET is an
+ *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
-  DYNAMICS: 'compressor', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', TURRET: 'p160', SPROCKET: 'sprockets', CARTS: 'carts',
+  DYNAMICS: 'compressor', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -300,6 +301,9 @@ function fitSideKeys(): void {
   });
 }
 
+/** A group's key: its name, and under it, small, the view open in it (the key keeps its name: product review 2.3) */
+const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
+
 function groupMenu(menu: HTMLElement): HTMLElement[] {
   const before = menu.querySelector('.footer-view-sep');
   return GROUPS.map(([name, views]) => {
@@ -308,7 +312,7 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     g.dataset.group = name;
     // the second row starts here when the keys wrap (a whole-width break before it, footer-bar.css)
     if (name === ROW2) menu.insertBefore(Object.assign(document.createElement('i'), { className: 'fv-row-break' }), before);
-    g.innerHTML = `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="footer-view-name">${name}</span></button><div class="fv-group-list" role="menu" aria-label="${name}"></div>`;
+    g.innerHTML = groupKey(name);
     const list = g.querySelector('.fv-group-list')!;
     for (const v of views) {
       const b = menu.querySelector(`[data-view="${v}"]:not([data-page])`);
@@ -327,9 +331,78 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
 }
 
 /**
+ * FIND (product review 2.4, Devon: "what can this do with an AES67 stream?"): a box among the footer's keys (the last
+ * key on the bar; on top of the cog's page) over every view's name, its group, its tooltip and the model numbers the
+ * tooltip names. Each hit says its group, so the find also teaches where a view lives; a click (or Enter: the first)
+ * opens it with its own key.
+ */
+function findGroup(menu: HTMLElement): HTMLElement {
+  const g = document.createElement('div');
+  g.className = 'fv-group fv-find';
+  g.dataset.group = 'FIND';
+  g.innerHTML = groupKey('FIND', '<input type="search" class="fv-find-box" placeholder="view · model · AES67" aria-label="Find a view by name, tooltip or model number" spellcheck="false" autocomplete="off"><div class="fv-find-hits" role="listbox"></div>');
+  menu.prepend(g);
+  const box = g.querySelector<HTMLInputElement>('.fv-find-box')!, hits = g.querySelector<HTMLElement>('.fv-find-hits')!;
+  const fold = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  /** every view's own key (its first tab), the NMOS keys and the groups made only of tabs (TURRETS, PANELS:
+   *  their key opens them), what each says and where it lives */
+  const index = () => [...menu.querySelectorAll<HTMLElement>('.fv-group:not(.fv-find) [data-view]:not([data-page]), .fv-group [data-nmos], [data-view="settings"], .fv-group:not(.fv-find):not(:has([data-view]:not([data-page]), [data-nmos])) > .fv-group-btn')].map((k) => {
+    const lone = k.classList.contains('fv-group-btn');
+    const name = k.querySelector('.footer-view-name')?.textContent?.trim() || k.dataset.view || '';
+    const group = lone ? '' : k.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
+    // (an NMOS key is a copy of DISCOVERY's: not its tooltip)
+    const words = [name, group, k.dataset.nmos ? '' : k.title, k.dataset.view ?? '', k.dataset.nmos ?? ''];
+    return { k, name, group, words: words.map((w) => w.toLowerCase()), folded: words.map(fold) };
+  });
+  const show = () => {
+    const q = box.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    hits.innerHTML = '';
+    if (!q.length) return;
+    // every word somewhere; the name ahead of the group, the group ahead of the tooltip
+    const found = index().map((x) => {
+      let score = 0;
+      for (const w of q) {
+        const f = fold(w), at = x.words.findIndex((s, i) => s.includes(w) || (!!f && x.folded[i]!.includes(f)));
+        if (at < 0) return null;
+        score += at;
+      }
+      return { ...x, score };
+    }).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => a.score - b.score);
+    for (const x of found) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'footer-view-btn fv-find-hit';
+      b.setAttribute('role', 'option');
+      b.title = x.k.title;
+      b.innerHTML = `<span class="footer-view-led"></span><span class="footer-view-name"></span><span class="fv-find-in"></span>`;
+      b.querySelector('.footer-view-name')!.textContent = x.name;
+      b.querySelector('.fv-find-in')!.textContent = x.group === x.name.toUpperCase() ? '' : x.group;
+      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); x.k.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });
+      hits.append(b);
+    }
+    if (!found.length) hits.innerHTML = '<span class="fv-find-none">—</span>';
+  };
+  box.addEventListener('input', show);
+  box.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // the console's own keys do not hear the typing
+    if (e.key === 'Enter') hits.querySelector<HTMLElement>('.fv-find-hit')?.click();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); hits.querySelector<HTMLElement>('.fv-find-hit')?.focus(); }
+    else if (e.key === 'Escape') { if (box.value) { box.value = ''; show(); } else { g.classList.remove('open'); box.blur(); } }
+  });
+  hits.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === 'ArrowDown') { e.preventDefault(); (t.nextElementSibling as HTMLElement | null)?.focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); ((t.previousElementSibling as HTMLElement | null) ?? box).focus(); }
+  });
+  // opened: the box takes the typing
+  g.querySelector('.fv-group-btn')!.addEventListener('click', () => requestAnimationFrame(() => { if (g.classList.contains('open')) box.focus(); }));
+  return g;
+}
+
+/**
  * The groups' keys one fixed width (user, 2026-12-06: "These footer buttons are fixeds width", "appending is bad",
- * "switch"): the key says the view open in it in place of the group's name, so the footer never moves; as wide as the
- * longest name any key can say (measured in the face's own lettering), a longer word (another language) cut short.
+ * "switch"): the key keeps the group's name and says the view open in it on a small second line, so the footer never
+ * moves; as wide as the longest name (or second line) any key can say (measured in the face's own lettering), capped.
  */
 function sizeKeys(groups: HTMLElement[], on = true): void {
   const keys = groups.map((g) => g.querySelector<HTMLElement>('.fv-group-btn')).filter((k): k is HTMLElement => !!k);
@@ -338,11 +411,11 @@ function sizeKeys(groups: HTMLElement[], on = true): void {
   if (!keys.length || !keys[0].offsetParent) return;
   let w = 0;
   for (const [i, k] of keys.entries()) {
-    const name = k.querySelector('.footer-view-name')!, was = name.textContent;
-    const says = [groups[i].dataset.group ?? '', ...Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '')];
+    const now = k.querySelector<HTMLElement>('.fv-group-now'), was = now?.textContent ?? '';
+    const says = Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '');
     k.style.width = 'auto';
-    for (const s of says) { name.textContent = s; w = Math.max(w, k.offsetWidth); }
-    name.textContent = was;
+    w = Math.max(w, k.offsetWidth);
+    if (now) { for (const s of says) { now.textContent = s; w = Math.max(w, k.offsetWidth); } now.textContent = was; }
   }
   // never wider than MONITORING's (user, 2026-12-09: two rows of eight and nine): a longer name set smaller to fit
   w = Math.min(w, 108);
@@ -574,6 +647,7 @@ export function initLowerUnitSwitcher(): void {
   };
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
   const groups = menu ? groupMenu(menu) : [];
+  if (menu) groups.push(findGroup(menu));
   // NMOS's keys there from the start (the DISCOVERY bay lays its tabs out only once shown): IS-12 and IS-07 as the
   // discovery key's look, each opening the bay at its tab; the bay's own keys take their place (rack-pages)
   const dvKey = menu?.querySelector<HTMLElement>('[data-view="discovery"]:not([data-page])');
@@ -589,11 +663,24 @@ export function initLowerUnitSwitcher(): void {
     x.classList.toggle('open', on);
     x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', on ? 'true' : 'false');
   });
-  // a group's key pressed over and over steps through its views and their tabs (user, 2026-12-05: "pushing these
-  // footer buttons over and over should cycle opening the sub windows and tabs"): the first press opens the one
-  // last on in the group, each press after the next one round; the list stays open with it lit (Shift: the
+  // a group's key (product review 2.3, Maya and Elena: a key that renamed itself and moved on under them): the first
+  // press after another group returns to the view last open in this one (kept per browser); pressed while that view
+  // shows, its list opens; only a press while the list shows steps on to the next view or tab, round (user, 2026-12-05:
+  // "pushing these footer buttons over and over should cycle"), the list staying open with it lit (Shift: the
   // right-hand rack in quadrants)
-  const lastIn = new Map<HTMLElement, HTMLElement>();
+  const LAST_KEY = 'xtm.group.last.v1';
+  const lastIn: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(LAST_KEY) || '{}'); } catch { return {}; } })();
+  const remember = (g: HTMLElement, k: HTMLElement) => {
+    const grp = g.dataset.group ?? '', v = `${k.dataset.view}:${pageOf(k)}`;
+    if (!grp || lastIn[grp] === v) return;
+    lastIn[grp] = v;
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(lastIn)); } catch {}
+  };
+  /** the key of the view last open in a group (its tab, else the view's first tab), if it is still in the group */
+  const lastKey = (g: HTMLElement, keys: HTMLElement[]) => {
+    const [v, p = '0'] = (lastIn[g.dataset.group ?? ''] ?? '').split(':');
+    return keys.find((k) => k.dataset.view === v && pageOf(k) === +p) ?? keys.find((k) => k.dataset.view === v);
+  };
   menu?.querySelectorAll<HTMLElement>('[data-nmos]').forEach((b) => b.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
     tabWanted = b.dataset.nmos!; openGroup(null); setMode('discovery', 0);
@@ -641,24 +728,19 @@ export function initLowerUnitSwitcher(): void {
       }
       wantPage = pa;
       setMode(va, pa, false);
-      lastIn.set(g, keys[i]!);
       groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); });
       return;
     }
     const b = (e as MouseEvent).shiftKey && twoRacks();
     const on = g.querySelector<HTMLElement>(b ? '.footer-view-btn.active-b[data-view]' : '.footer-view-btn.active[data-view]');
-    const last = lastIn.get(g);
-    const next = on ? keys[(keys.indexOf(on) + 1) % keys.length] : last && keys.includes(last) ? last : keys[0];
-    next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b }));
-    lastIn.set(g, next);
+    const open = g.classList.contains('open');
+    // another group's view showing: back to this group's last, the list shut
+    if (!on) { (lastKey(g, keys) ?? keys[0]!).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b })); return; }
+    // this group's view showing: its list opens (a group of one view has nothing to step to)
+    if (!open) { if (keys.length > 1) openGroup(g); return; }
+    keys[(keys.indexOf(on) + 1) % keys.length]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b }));
     groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); });
   }));
-  // a view picked from a list is the group's last one too
-  menu?.addEventListener('click', (e) => {
-    const k = (e.target as Element).closest<HTMLElement>('.fv-group-list [data-view]');
-    const g = k?.closest<HTMLElement>('.fv-group');
-    if (k && g && e.isTrusted) lastIn.set(g, k);
-  }, true);
   document.addEventListener('click', (e) => { if (!groups.some((g) => g.contains(e.target as Node))) groups.forEach((g) => g.classList.remove('open')); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') groups.forEach((g) => g.classList.remove('open')); });
 
@@ -669,6 +751,8 @@ export function initLowerUnitSwitcher(): void {
     const footTop = document.getElementById('drawerToggleLeft')?.parentElement?.getBoundingClientRect().top;
     if (open && footTop) menu?.style.setProperty('--fv-page-bottom', `${Math.max(0, window.innerHeight - footTop)}px`);
     menu?.classList.toggle('open', open);
+    // the cog's page opened: FIND takes the typing (not on a touch screen: no keyboard popping up unasked)
+    if (open && !coarse()) requestAnimationFrame(() => menu?.querySelector<HTMLInputElement>('.fv-find-box')?.focus());
     trigger?.classList.toggle('menu-open', open);
     trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
@@ -842,9 +926,11 @@ export function initLowerUnitSwitcher(): void {
       const on = g.querySelector<HTMLElement>('.footer-view-btn.active[data-view]');
       g.classList.toggle('on', !!on);
       g.classList.toggle('on-b', !!g.querySelector('.footer-view-btn.active-b'));
-      // the key says the view open in it, else the group (sizeKeys: one width, nothing appended)
-      const key = g.querySelector('.fv-group-btn .footer-view-name');
-      if (key) key.textContent = on?.querySelector('.footer-view-name')?.textContent || g.dataset.group || '';
+      if (on) remember(g, on);
+      // the key keeps the group's name; the view open in it on its second line, unless that says the same
+      const now = g.querySelector('.fv-group-btn .fv-group-now');
+      const says = on?.querySelector('.footer-view-name')?.textContent ?? '';
+      if (now) now.textContent = says.toUpperCase() === (g.dataset.group ?? '').toUpperCase() ? '' : says;
       g.classList.remove('open');
     }
     if (currentName) currentName.textContent = buttons.find((b) => b.dataset.view === mode && pageOf(b) === page)?.querySelector('.footer-view-name')?.textContent ?? mode;
