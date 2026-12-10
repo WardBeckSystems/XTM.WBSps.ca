@@ -542,7 +542,9 @@ FADERS is sixteen mono M470F / M470R (user, 2026-12-09: "so i think we need to m
 channel n is the placement's position n: its tape the position's name, its fader the position's level, both ways
 ("these channels should reflect the placement names", "and the levels"; src/modules/venue/current.ts). A tape the user
 wrote on keeps their writing. MIX → SUMMING: eight M473 sub-groups ("this is a sub group module summing point",
-"busses can be however big into a sub group", "it can route to the masters and auxes"): any flow of any width in, a bar
+"busses can be however big into a sub group", "it can route to the masters and auxes"). M473 n is wired straight from the console's SUB n inside the TAP's mix,
+never out to the network and back ("the M473 should be getting their inputs from the console busses", "as direct as
+possible"); its selector adds any flow of any width beside it (never the rack's own outputs), a bar
 per channel, folded to stereo onto M1 / M2 (4.0 and 5.1 by the ITU fold), the four AUX as the M470R's, the P&G fader,
 ON. Sub-group 1 starts on the placement's mix. TAP: Faders.WBSps.ca/rust, /api/faders {group}.
 The schematic has a CLOSE (✕, top left) and closes on Esc: its rack shows what it had before (user, 2026-12-09).

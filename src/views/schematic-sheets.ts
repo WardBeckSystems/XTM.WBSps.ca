@@ -59,6 +59,8 @@ export interface Strip {
   flow?: string;
   /** what selects it in the POST */
   body: string;
+  /** fed straight from a bus of the same rack (a wire, never the network): its name (the M473s' SUB n) */
+  src?: string;
   ctls: Ctl[];
   /** one per bus: its assign switch, null where it never reaches that bus */
   assign?: (Assign | null)[];
@@ -185,16 +187,18 @@ export function mixer(m: Mixer, W = 2560): Drawn {
   const footY = bus0 + Math.max(0, m.buses.length - 1) * busP;
   // the URL across the top (a sheet that has its own leaves it out), the AoIP network the inputs drop from
   let s = m.api ? apiBus(x0, W - 70, apiY, m.api) : '';
-  if (m.strips.some((st) => st.flow !== undefined)) s += L(x0 - 30, railY, x1, railY, 'sc-ink sc-railline') + T(x0 - 30, railY - 10, 'AoIP NETWORK · MXL', 'sc-sub');
+  if (m.strips.some((st) => st.flow !== undefined || st.ctls.some((c) => c.feed))) s += L(x0 - 30, railY, x1, railY, 'sc-ink sc-railline') + T(x0 - 30, railY - 10, 'AoIP NETWORK · MXL', 'sc-sub');
   if (m.head) s += T(x0 - 30, 74, esc(m.head), 'sc-head');
   m.strips.forEach((st, i) => {
     const x = x0 + sw * i + sw * 0.55, cx = x + sw * 0.36;
     // the input from the network, the strip's name
     const yIn = topY + 60;
     if (st.flow !== undefined) s += dot(x, railY, 3) + L(x, railY, x, yIn - 4, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+    // a bus of this rack wired straight in (under the network rail, not off it)
+    if (st.src) s += `<rect x="${x - 30}" y="${railY + 10}" width="60" height="18" class="sc-box"/>` + T(x, railY + 23, esc(st.src), 'sc-tiny sc-bold', 'middle') + L(x, railY + 28, x, yIn - 4, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     s += T(x, topY + 6, esc(st.title), 'sc-pin sc-bold', 'middle');
     if (st.label) s += T(x, topY + 20, esc(cut(st.label.toUpperCase(), Math.round(sw / 6.5))), 'sc-pinsub', 'middle');
-    s += T(x, topY + 33, esc(st.flow ? cut(st.flow, Math.round(sw / 5.8)) : st.flow === undefined ? '' : 'NO SOURCE'), 'sc-pinsub sc-mono', 'middle');
+    s += T(x, topY + 33, esc(st.flow ? cut(st.flow, Math.round(sw / 5.8)) : st.src ? 'DIRECT' : st.flow === undefined ? '' : 'NO SOURCE'), 'sc-pinsub sc-mono', 'middle');
     // its dotted external control drop from the URL, the POST body written on it
     const last = st.assign?.length ? bus0 + (st.assign.length - 1) * busP : ctlY + (st.ctls.length - 1) * pitch;
     s += dot(cx, apiY + 6, 2) + L(cx, apiY + 6, cx, last + 4, 'sc-api');
@@ -473,18 +477,20 @@ function rackBuses(d: J, subs: boolean): Bus[] {
   ];
 }
 
-/** the SUMMING tab: eight M473 sub groups, each any flow in, onto the M477 masters and the M479 auxes */
+/** the SUMMING tab: eight M473 sub groups, M473 n wired straight from the console's SUB n (user, 2026-12-09: "as
+ *  direct as possible", never out to the network and back), a flow summed in beside it at its FLOW input, onto the M477
+ *  masters and the M479 auxes */
 export function summingMixer(d: J): Mixer {
   const g: J[] = d.groups ?? [];
   return {
     api: '/api/faders', head: 'SUMMING · EIGHT M473 SUB GROUPS · ONTO THE M477 MASTER AND THE M479 AUX 1-4', buses: rackBuses(d, false),
     strips: g.map((x) => ({
-      title: `M473 ${x.group}`, label: x.label, flow: x.flow ?? '', body: `{group: ${x.group}}`,
-      ctls: [val('channels', String(x.channels ?? '—')), pot('level_db', x.level_db), sw('on', x.on)],
+      title: `M473 ${x.group}`, label: x.flow ? x.label : '', src: `SUB ${x.group}`, body: `{group: ${x.group}}`,
+      ctls: [{ ...val('+ flow', cut(x.flow || '—', 18)), feed: !!x.flow }, pot('level_db', x.level_db), sw('on', x.on)],
       assign: [{ on: !!x.m1 }, { on: !!x.m2 }, ...(x.aux ?? []).map((a: J) => ({ on: !!a.on && a.level_db > -60, text: db(a.level_db), pre: !!a.pre }))],
       dbfs: peak(x.dbfs),
     })),
-    foot: 'EACH SUB GROUP SUMS ANY FLOW OF ANY WIDTH (THE PLACEMENT\'S MIX, A SUB, A PRE-MIX BUS); M1 · M2 FOLD IT TO STEREO (ITU) ONTO THE MASTERS; ITS AUX SENDS OFF ITS MONO SUM.',
+    foot: 'M473 n IS WIRED STRAIGHT FROM SUB n (NEVER OVER THE NETWORK); + FLOW SUMS IN ANY FLOW OF ANY WIDTH BESIDE IT (THE PLACEMENT\'S MIX, A PRE-MIX BUS); M1 · M2 FOLD IT TO STEREO (ITU) ONTO THE MASTERS; ITS AUX SENDS OFF ITS MONO SUM.',
   };
 }
 
