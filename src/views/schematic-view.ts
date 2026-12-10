@@ -97,7 +97,7 @@ const RACKS: SheetDef[] = [
   },
 ];
 // the placement sheet first (user, 2026-12-09: "the placement should be page 1"), then the signal flow, the routing, the racks
-const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement')];
+const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement')];
 /** the signal flow sheet: drawn here, not from one URL */
 const FLOW_I = SHEETS.findIndex((x) => x.key === 'flow');
 
@@ -220,6 +220,7 @@ export class SchematicView {
   /** sheet i (after the first) from its own URL (the routing sheet: every rack's) */
   private async fetchSheet(i: number): Promise<Drawn> {
     const sh = SHEETS[i];
+    if (sh.key === 'outputs') { if (i === this.ix) this.online = true; return this.outputsSheet(); }
     if (sh.key === 'routing') {
       const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
       if (i === this.ix) this.online = all.some(Boolean);
@@ -405,17 +406,9 @@ export class SchematicView {
     Wr.push({ a: ['netrx', 'o'], b: ['rin', 'in7'], arrow: true }, { a: ['netrx', 'o2'], b: ['rin', 'in8'], arrow: true });
 
     Wr.forEach((w) => { if (Array.isArray(w.b) && w.b[0] === 'rin') w.jog = 24 + (8 - +w.b[1].slice(2)) * 9; });
-    // ── per output: SELECTOR → LEVEL → VU → where it goes ──
-    const m = this.router?.matrix ?? [];
-    const colX = [1420, 1990], rowH = 96, perCol = Math.ceil(OUTPUTS.length / 2), oy = 110;
-    OUTPUTS.forEach((o, c) => {
-      const col = Math.floor(c / perCol), row = c % perCol;
-      const x = colX[col], yy = oy + row * rowH;
-      const on = INPUTS.map((_, r) => !!m[r]?.[c]);
-      const pot = c === 4 || c === 5; // the sound card outs have their knob (MON LEVEL)
-      add(`out:${c}`, x, yy, 400, 80, [{ id: 'i', side: 'l', y: 40 }], (b) => this.stripSvg(b, o, on, pot ? (this.router?.speakerLevel ?? 0.7) : null, c));
-    });
-    this.H = Math.max(srcBottom, oy + perCol * rowH, genY + 560) + 260;
+    // the outputs (SELECTOR → LEVEL → VU → where it goes) are a sheet of their own (user, 2026-12-09: "this should be on
+    // its own page"): outputsSheet()
+    this.H = Math.max(srcBottom, genY + 560) + 260;
     this.W = 2560;
     this.blocks = B;
     this.wires = Wr;
@@ -461,6 +454,34 @@ export class SchematicView {
       s += T(tx - 6, cy - 9, `C${i + 1}`, 'sc-ref', 'middle') + T(x0 + 6, cy - 4, `REF ${i + 1}`, 'sc-ref');
     });
     return s;
+  }
+
+  /** The OUTPUTS sheet: the AoIP network down the left, every router output off it, three columns of eight */
+  private outputsSheet(): Drawn {
+    const m = this.router?.matrix ?? [];
+    const railX = 130, colX = [300, 1040, 1780], rowH = 112, perCol = Math.ceil(OUTPUTS.length / 3), oy = 150;
+    let body = T(60, 74, 'OUTPUTS · SELECTORS · LEVELS · VU METERS', 'sc-head');
+    body += `<line x1="${railX}" y1="${oy - 30}" x2="${railX}" y2="${oy + perCol * rowH}" class="sc-ink sc-railline"/>` + T(railX, oy - 40, 'AoIP NETWORK', 'sc-sub', 'middle');
+    for (const x of colX.slice(1)) {
+      const bx = x - 70, last = oy + (perCol - 1) * rowH + 40;
+      body += `<path d="M${railX} ${oy - 30} H${bx} V${last}" class="sc-ink sc-railline"/><circle cx="${railX}" cy="${oy - 30}" r="3" class="sc-dot"/>`;
+    }
+    OUTPUTS.forEach((o, c) => {
+      const col = Math.floor(c / perCol), row = c % perCol;
+      const b: Block = { id: `out:${c}`, x: colX[col]!, y: oy + row * rowH, w: 400, h: 80, pins: [], draw: () => '' };
+      const on = INPUTS.map((_, r) => !!m[r]?.[c]);
+      const pot = c === 4 || c === 5; // the sound card outs have their knob (MON LEVEL)
+      const cy = b.y + 40;
+      // off its column's bus (each a branch of the network along the top), never across another column
+      const bx = col === 0 ? railX : b.x - 70;
+      body += `<path d="M${bx} ${cy} H${b.x - 14}" class="sc-ink"/><circle cx="${bx}" cy="${cy}" r="3" class="sc-dot"/>`;
+      body += this.stripSvg(b, o, on, pot ? (this.router?.speakerLevel ?? 0.7) : null, c);
+    });
+    return { W: 2560, H: Math.max(1400, oy + perCol * rowH + 360), body, notes: [
+      `EACH OUTPUT AN M498 ${INPUTS.length} × 1 SELECTOR: CONTACTS 1 … ${INPUTS.length} = ROUTER INPUTS CH 1 … ${INPUTS.length} (BUS A).`,
+      'MTR 1-4 FEED THE XTM-4 INPUTS, HW 1-2 THE SOUND CARD, MXL67-1 … 6 AND RTR 1-12 GO OUT AS AES67.',
+      'DRAWN LIVE FROM THE TAP AND THIS PAGE\'S ROUTER.',
+    ] };
   }
 
   /**
@@ -530,7 +551,7 @@ export class SchematicView {
       + T(x + 85, r1 + 15, 'ENGINEERED BY', 'sc-ref', 'middle') + signature(x + 85, r1 + 58, 80)
       + T(tx, r1 + 28, f('model', 'XTM'), 'sc-tb-t sc-edit" data-tb="model', 'middle')
       + T(tx, r1 + 54, f('title', first ? 'SIGNAL FLOW' : SHEETS[this.ix].name), 'sc-tb-t sc-edit" data-tb="title', 'middle')
-      + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : SHEETS[this.ix].key === 'routing' ? 'MIXER ROUTING' : 'MIXER · EXTERNAL CONTROL'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
+      + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : SHEETS[this.ix].key === 'routing' ? 'MIXER ROUTING' : SHEETS[this.ix].key === 'outputs' ? 'SELECTORS · LEVELS' : 'MIXER · EXTERNAL CONTROL'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
       + T(x + 16, r2 + 33, f('dwg', no), 'sc-tb-no sc-edit" data-tb="dwg', 'start')
       + T((x + 290 + x + w - 110) / 2, r2 + 30, `DATE ${yearMark()}`, 'sc-ref', 'middle')
       + T(x + w - 55, r2 + 33, `ISS.${f('iss', '1')}`, 'sc-tb-no sc-edit" data-tb="iss', 'middle')
@@ -613,7 +634,7 @@ export class SchematicView {
     const r0 = Math.min(100, ...ys) - 20, r1 = Math.max(400, ...ys) + 40;
     return this.paper(pen, clean) + ink
       + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
-      + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1420, 74, 'OUTPUTS · SELECTORS · LEVELS · VU METERS', 'sc-head')
+      + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1420, 74, 'OUTPUTS: THE NEXT SHEET', 'sc-head')
       + `<g class="sc-rail" data-block="rail"><line x1="${this.railX}" y1="${r0}" x2="${this.railX}" y2="${r1}" class="sc-ink sc-railline"/>`
       + T(this.railX, r0 - 10, 'AoIP NETWORK', 'sc-sub', 'middle') + `</g>`
       + this.wires.map((w) => this.wireSvg(w)).join('')
