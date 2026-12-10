@@ -5,6 +5,8 @@
  */
 
 import { registerApiHover } from './api-hover';
+// every other rack's controls: their card from the Tap's parameter registry (where no rack's own resolver answers)
+import './params-api-card';
 import type { XtmModel } from '../models/xtm-model';
 
 export function registerXtmFaceApi(model: XtmModel): void {

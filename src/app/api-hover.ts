@@ -6,7 +6,9 @@
  * its value and range, and the call that sets it on the Audio Tap (the endpoint, the JSON, a curl line to copy),
  * with the GET that reads it back.
  *
- * Each rack says what its controls are with registerApiHover(resolver); the first resolver to answer wins.
+ * Each rack says what its controls are with registerApiHover(resolver); the first resolver to answer wins. Where no
+ * rack's resolver answers, the fallbacks do (registerApiFallback): params-api-card.ts gives every control in every
+ * rack a card from the Tap's parameter registry (/api/params), so every rack has one.
  *
  * The hover in steps (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
  * read it better... a zoom in, then after the alt text, then below all that the API call out window"):
@@ -42,6 +44,8 @@ export interface ApiTarget {
   /** a control in the page: the call that does what it does, typed in the browser's console (window.xtmWebRouter,
    *  window.xtmCtx) */
   js?: string;
+  /** its parameter in the Tap's registry ("faders/3/level"): also an IS-07 tally and an IS-12 object of that path */
+  param?: string;
 }
 
 export type ApiResolver = (el: Element) => ApiTarget | null;
@@ -62,6 +66,8 @@ function wireLensSetting(): void {
 }
 
 const resolvers: ApiResolver[] = [];
+/** asked only when no rack's resolver answers anywhere up the tree */
+const fallbacks: ApiResolver[] = [];
 let installed = false;
 let timer = 0;
 const timers: number[] = [];
@@ -90,11 +96,19 @@ export function registerApiHover(r: ApiResolver): void {
   install();
 }
 
+/** A resolver of the last resort: asked only after every rack's resolver said no, all the way up. */
+export function registerApiFallback(r: ApiResolver): void {
+  fallbacks.push(r);
+  install();
+}
+
 function resolve(el: Element): { at: Element; t: ApiTarget } | null {
-  for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
-    for (const r of resolvers) {
-      const t = r(e);
-      if (t) return { at: e, t };
+  for (const list of [resolvers, fallbacks]) {
+    for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
+      for (const r of list) {
+        const t = r(e);
+        if (t) return { at: e, t };
+      }
     }
   }
   return null;
@@ -301,6 +315,7 @@ function show(at: Element, t: ApiTarget): void {
       : `<div class="api-hover-api"><span class="api-hover-verb">${t.method}</span> ${esc(t.path)}</div>`}
     ${t.body ? `<pre class="api-hover-json">${esc(JSON.stringify(t.body, null, 1))}</pre>` : ''}
     ${t.read ? `<div class="api-hover-read">read back: GET ${esc(t.read)}</div>` : ''}
+    ${t.param ? `<div class="api-hover-read">parameter ${esc(t.param)}: IS-07 tally, IS-12 object, POST /api/params {"path", "value"}</div>` : ''}
     ${t.js ? `<div class="api-hover-read">in the browser's console:</div><pre class="api-hover-json">${esc(t.js)}</pre>` : ''}
     ${c ? `<button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>`
       : t.js ? `<button type="button" class="api-hover-copy" title="${esc(t.js)}">COPY JS</button>` : ''}`;

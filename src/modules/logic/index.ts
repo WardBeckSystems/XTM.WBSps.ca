@@ -22,7 +22,7 @@
 import * as Blockly from 'blockly/core';
 import { onShown } from '../visible-loop';
 import { defineBlocks, logicTheme, registerGenerated, toolbox } from './blocks';
-import { inventory, onInventory, readIs12, readIs12Device, readParams, readTallies, tallyGroups } from './inventory';
+import { inventory, onInventory, readIs12, readIs12Device, readParams, readRegistry, readTallies, tallyGroups } from './inventory';
 import { addProgram, deleteProgram, edited, learnMidi, log, onEngine, onFire, panic, programs, readEngine, renameProgram, setMode, tap, type Mode, type Program } from './engine';
 import { examples, learnedBlock, midiForGroup } from './examples';
 
@@ -84,7 +84,7 @@ export class LogicView {
   private show(): void {
     if (!this.ws) this.inject();
     let n = 0;
-    const read = () => { void readEngine(); if (n++ % 2 === 0) void readTallies(); if (n % 10 === 1) void readIs12(); };
+    const read = () => { void readEngine(); if (n++ % 2 === 0) void readTallies(); if (n % 10 === 1) { void readIs12(); void readRegistry(); } };
     read();
     this.poll = window.setInterval(read, 500);
     requestAnimationFrame(() => this.ws && Blockly.svgResize(this.ws));

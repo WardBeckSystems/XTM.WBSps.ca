@@ -154,6 +154,23 @@ pub struct Param {
 - `GET /api/params?since=rev` lists them; changes come on the existing meter/event stream.
 - The IS-07 event types follow the spec: `boolean`, `number` (with unit and scale), `string`, and `enum`.
 
+**Status (2026-12-10, built; product audit 2.1, #28):**
+- `Ward-Beck-Audio-Tap/plugin/src/params.rs`: `Param { path, label, module, kind, get: (path, pointer), set: (path,
+  body with $v), on_air }`, declared in each module's `plug()` (`wbs_plugin::params::declare`). The registry reads the
+  values itself with no page open (every 2 s; every 250 ms while an IS-07 / IS-12 listener or `/api/params` looks;
+  at once after a POST to a path that sets one). `GET /api/params?since=rev[&module=…]`, `POST /api/params {path, value}`.
+- Declared: faders (~530), coms (~2,700: every MATRIX crosspoint), headphones (Cue/HP), pods, a566, premix, stage,
+  dist, sprockets, carts, ltc: about 4,000. Not yet: router (POST takes whole input lists), racks (modules made on
+  demand), microcom (session based), the hardware-output M475As (they come and go with the sound cards).
+- IS-07: every parameter a tally from "tap" at its path (`faders/3/level`, a `number` with `/type` min, max, step,
+  unit `dB`; enums `string/enum/<name>` with their values), there with no page open. IS-12: one `WbsBoolParameter` /
+  `WbsNumberParameter` / `WbsStringParameter` / `WbsActionParameter` object per parameter in its module's device,
+  role = the path with `-`, Set on `value` (or Fire) under CONTROL, notifications on change.
+- XTM: the API card falls back to the registry (`src/app/params-api-card.ts`) wherever no rack's resolver answers, so
+  every rack has a card (the parameter that fits the control, else the module's list, else the page's IS-07 tally or
+  LOCAL); LOGIC's PARAMETERS lists the registry module by module (an older Tap without it: raw GET values, as before).
+- Still to do: the scraper's lamps under `xtm/…`, changes on the meter/event stream instead of `?since` polling.
+
 ---
 
 ## 6. IS-07 and IS-12: in and out

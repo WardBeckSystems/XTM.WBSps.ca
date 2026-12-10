@@ -12,14 +12,16 @@
  *
  * Generated (the palette's lower half, rebuilt when the inventory's shape moves): one category per tally group (every
  * tally as a ready block), the WILD IS-07 senders and TALLY IN, every IS-12 device (this TAP's /api paths, and each
- * device opened: its properties), PARAMETERS (any value of the TAP's API, each with its MIDI out and MIDI in pair),
+ * device opened: its properties), PARAMETERS (the TAP's parameter registry, /api/params: each module's parameters by
+ * name, each with its trigger, value, MIDI out and MIDI in pair; an older TAP: any value of its API by JSON pointer),
  * and the TAP's MIDI ports.
  */
 
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
-import { inventory, tallyGroups } from './inventory';
+import { inventory, registryModules, tallyGroups } from './inventory';
+import { shown } from '../../app/params';
 import { tap } from './engine';
 
 Blockly.setLocale(En as unknown as { [key: string]: string });
@@ -257,6 +259,31 @@ export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: stri
   });
   ws.registerToolboxCategoryCallback('WBS_PARAMS', () => {
     const out: Flyout = [];
+    // the registry (docs/LOGIC.md §5): every parameter by its name, its read and its write from the module itself
+    const mods = registryModules();
+    if (mods.length) {
+      const pick = state.api?.startsWith('mod:') ? state.api.slice(4) : null;
+      const list = pick ? mods.find(([m]) => m === pick)?.[1] : undefined;
+      if (!list) {
+        out.push(label('The TAP’s parameters, module by module (each also an IS-07 tally and an IS-12 object). Pick a module:'));
+        for (const [m, ps] of mods) out.push({ kind: 'button', text: `${m.toUpperCase()} (${ps.length})`, callbackkey: `WBS_API:mod:${m}` });
+        return out;
+      }
+      out.push({ kind: 'button', text: '◀ ALL MODULES', callbackkey: 'WBS_API:' });
+      out.push(label(`${pick!.toUpperCase()}: ${list.length} parameters. Each: its trigger, its value, MIDI out (CC 1 scaled from its range), MIDI in (CC 1 → its POST; $v = the MIDI value):`));
+      list.slice(0, 120).forEach((p) => {
+        out.push(label(`${p.label} = ${shown(p)}${p.on_air ? ' · ON AIR (needs ARM)' : ''}`));
+        if (p.get) {
+          out.push(b('wbs_when_api', { PATH: p.get.path, PTR: p.get.pointer }), b('wbs_api_value', { PATH: p.get.path, PTR: p.get.pointer }));
+          const lo = p.kind === 'number' ? p.min ?? 0 : 0, hi = p.kind === 'number' ? p.max ?? 1 : 1;
+          out.push({ kind: 'block', type: 'wbs_when_api', fields: { PATH: p.get.path, PTR: p.get.pointer }, next: { block: { type: 'wbs_midi_send', fields: { KIND: 'cc', NUM: 1, CH: 1, PORT: '*' },
+            inputs: { V: { block: { type: 'wbs_scale', fields: { A: lo, B: hi, C: 0, D: 127 }, inputs: { X: { block: { type: 'wbs_api_value', fields: { PATH: p.get.path, PTR: p.get.pointer } } } } } } } } } });
+        }
+        if (p.set) out.push({ kind: 'block', type: 'wbs_when_midi', fields: { KIND: 'cc', NUM: 1, CH: 1, PORT: '*' }, next: { block: { type: 'wbs_post', fields: { PATH: p.set.path, BODY: p.set.body } } } });
+      });
+      if (list.length > 120) out.push(label(`…and ${list.length - 120} more: GET /api/params?module=${pick} lists them all.`));
+      return out;
+    }
     if (state.api) {
       const path = state.api;
       out.push({ kind: 'button', text: '◀ ALL PATHS', callbackkey: 'WBS_API:' });
@@ -285,5 +312,6 @@ export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: stri
   ws.registerButtonCallback('WBS_IS12:', () => { state.is12 = null; refresh(); });
   ws.registerButtonCallback('WBS_API:', () => { state.api = null; refresh(); });
   for (const x of inventory.is12Blocks.filter((x) => x.get)) ws.registerButtonCallback(`WBS_API:${x.path}`, () => { state.api = x.path; openApi(x.path); refresh(); });
+  for (const [m] of registryModules()) ws.registerButtonCallback(`WBS_API:mod:${m}`, () => { state.api = `mod:${m}`; refresh(); });
   for (const e of inventory.is12Endpoints) ws.registerButtonCallback(`WBS_IS12:${e.href}`, () => { state.is12 = e.href; openIs12(e.href); refresh(); });
 }
