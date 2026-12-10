@@ -276,3 +276,24 @@
 /* the footer's second row starts at INTERCOM (lower-unit-switcher.ts ROW2), only when the keys wrap */
 .fv-row-break { display: none; }
 .footer-view-menu.inline.wrap > .fv-row-break { display: block; flex-basis: 100%; height: 0; }
+
+/* The cog's drop-up as a page of its own (user, 2026-12-09: "this menu gets huge when not able to view the groups,
+   this should be a full page selection", "groups and all"): every group a column, its keys under its name, the page
+   above the footer bar (lower-unit-switcher.ts sets --fv-page-bottom). */
+.footer-view-menu.open:not(.inline) {
+  position: fixed;
+  inset: 0 0 var(--fv-page-bottom, 56px) 0;
+  display: block;
+  columns: 11rem auto;
+  column-gap: 18px;
+  column-fill: balance;
+  padding: 18px 22px;
+  border-radius: 0;
+  overflow: auto;
+  min-width: 0;
+}
+.footer-view-menu.open:not(.inline) > * { break-inside: avoid; }
+.footer-view-menu.open:not(.inline) > .fv-group { margin: 0 0 12px; }
+.footer-view-menu.open:not(.inline) > .fv-group > .fv-group-btn { opacity: 1; font-weight: 700; border-bottom: 1px solid #7c776b !important; border-radius: 0; margin-bottom: 3px; }
+.footer-view-menu.open:not(.inline) > .footer-view-btn { margin-bottom: 3px; }
+.footer-view-menu.open:not(.inline) > .footer-view-sep { column-span: all; margin: 6px 0 10px; }

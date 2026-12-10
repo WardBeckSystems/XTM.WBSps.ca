@@ -662,6 +662,9 @@ export function initLowerUnitSwitcher(): void {
   // Settings cog opens a drop-up menu: The Rack's views, then Settings.
   const isOpen = () => !!menu?.classList.contains('open');
   const setOpen = (open: boolean) => {
+    // a page above the footer bar (footer-bar.css)
+    const footTop = document.getElementById('drawerToggleLeft')?.parentElement?.getBoundingClientRect().top;
+    if (open && footTop) menu?.style.setProperty('--fv-page-bottom', `${Math.max(0, window.innerHeight - footTop)}px`);
     menu?.classList.toggle('open', open);
     trigger?.classList.toggle('menu-open', open);
     trigger?.setAttribute('aria-expanded', open ? 'true' : 'false');
