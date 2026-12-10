@@ -724,6 +724,8 @@ export function initLowerUnitSwitcher(): void {
   let bFromAddress = false;
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') preSettings = [currentMode, currentPage];
+    // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
+    if (mode === 'schematic' && currentMode !== 'schematic') window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
     if (PLACE_VIEWS.includes(mode)) { try { localStorage.setItem(PLACE_KEY, mode); } catch {} placementPicked(); }
     if (asked) wantPage = page;
     currentMode = mode;
@@ -883,6 +885,7 @@ export function initLowerUnitSwitcher(): void {
     // loaded the other is also loaded", "then let go", "free to choose"): the transmitters' source, the faders' routing
     const src = !apkTheme() || sideAlone || (v === rackB && p === pageB) ? null : v === 'mxl' ? txSource(p) : PARTNER[v] ?? null;
     if (src && src !== v) { rackB = v; pageB = p; try { localStorage.setItem(QUAD_B_KEY, v); } catch {} setMode(src, 0); return; }
+    if (v === 'schematic' && rackB !== 'schematic') window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: rackB }));
     if (v !== rackB) wasB = [rackB, pageB];
     rackB = v; pageB = p;
     if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }

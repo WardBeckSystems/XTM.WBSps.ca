@@ -96,6 +96,16 @@ const RACKS: SheetDef[] = [
     },
   },
 ];
+/** The sheet a rack's view opens at (user, 2026-12-09: "if I am in a rack and press the schematic button the schematics
+ *  of it should open up"): the view → its sheet's key; any other view, the signal flow. */
+const SHEET_OF: Record<string, string> = {
+  faders: 'faders', fadersroute: 'faders', summing: 'summing', premix: 'premix', p160: 'pods', a566: 'a566',
+  coms: 'coms', filters: 'filters', compressor: 'dynamics', reverb: 'reverb', sprockets: 'recorder',
+  routing: 'routing', monitoring: 'outputs', distribution: 'outputs',
+  stage: 'placement', sports: 'placement', places: 'placement', arena: 'placement', stadium: 'placement', studio: 'placement',
+  gathering: 'placement', audience: 'placement', concerthall: 'placement', openfield: 'placement', bobsleigh: 'placement',
+  tennis: 'placement', pingpong: 'placement', hockey: 'placement', boxing: 'placement', swimming: 'placement',
+};
 // the placement sheet first (user, 2026-12-09: "the placement should be page 1"), then the signal flow, the routing, the racks
 const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement')];
 /** the signal flow sheet: drawn here, not from one URL */
@@ -198,6 +208,11 @@ export class SchematicView {
         .finally(() => { pdf.disabled = false; pdf.textContent = was; });
     });
     this.wire();
+    // opened from a rack: that rack's sheet (lower-unit-switcher.ts dispatches xtm-schematic-for with the view it left)
+    window.addEventListener('xtm-schematic-for', (e) => {
+      const ix = SHEETS.findIndex((d) => d.key === (SHEET_OF[(e as CustomEvent<string>).detail] ?? 'flow'));
+      if (ix >= 0 && ix !== this.ix) this.turn(ix, true);
+    });
     shownEvery(this.el, 5000, () => { void this.poll(); });
     // full window over the console, down to the footer (its height: --sc-foot)
     const foot = () => {
