@@ -17,6 +17,7 @@
  * cards only. The holder is lit; pressing it again lifts it ({stop: true}).
  */
 
+import { PER_RACK } from '../app/rack-ratio';
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { shownEvery } from '../modules/visible-loop';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
@@ -134,8 +135,33 @@ export class PipelineGraph {
 
   constructor(private el: HTMLElement, private onTap?: (active: boolean) => void) {
     onLanguage(() => this.draw()); // node names are cut after translating: drawn again in the new language
-    // One delegated listener: cards are re-rendered on every poll.
-    this.el.addEventListener('click', (e) => {
+    // One delegated listener: cards are re-rendered on every poll (the second tab's part too, page2Draw)
+    this.el.addEventListener('click', this.onClick);
+    this.wireDoc();
+  }
+
+  /** where the drawing is cut for the second tab (svg units), and that tab's piece while there is one */
+  private splitX = 0;
+  private page2: HTMLElement | null = null;
+  /** The columns past the first rack, a piece of their own on the next tab: the same drawing from splitX on. */
+  private page2Draw(cols: number, WT: number, H: number, body: string): void {
+    const first = this.el.closest<HTMLElement>('.rc-pipeline-col');
+    if (cols <= 0 || !first) { this.page2?.remove(); this.page2 = null; return; }
+    if (!this.page2 || !this.page2.isConnected) {
+      this.page2?.remove();
+      this.page2 = document.createElement('div');
+      this.page2.className = 'rc-deck-col rc-pipeline-col rc-pipeline-page2';
+      this.page2.setAttribute('data-rack-break', 'page');
+      this.page2.addEventListener('click', this.onClick);
+      first.after(this.page2);
+    }
+    this.page2.setAttribute('data-rack-units', String(cols));
+    const w = WT - this.splitX;
+    this.page2.innerHTML = `<div class="rc-pipeline-graph"><svg class="pg-svg" viewBox="${this.splitX} 0 ${w} ${H}" width="${w}" height="${H}" style="width:${w}px;height:${H}px" role="img" aria-label="Audio pipeline signal flow, continued: MXL shared memory and network AoIP">${body.replace(/url\(#/g, 'url(#p2').replace(/href="#/g, 'href="#p2')}</svg></div>`;
+  }
+
+  private onClick = (e: MouseEvent): void => {
+    {
       if ((e.target as Element).closest?.('[data-fix-open]')) {
         if (this.testPoint?.fix) this.fixDismissed.delete(this.fixKey(this.testPoint.fix));
         this.syncFixPrompt();
@@ -160,13 +186,16 @@ export class PipelineGraph {
       this.chooser = node?.tap && this.chooser !== node.id ? node.id : '';
       if (card || was !== this.chooser) this.draw();
       if (node?.pick) this.onPick?.(node.pick.inst, node.pick.flow);
-    });
+    }
+  };
+
+  private wireDoc(): void {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.chooser) { this.chooser = ''; this.draw(); }
     });
     // composedPath, not contains(): by now the clicked card has been re-rendered out of the DOM.
     document.addEventListener('click', (e) => {
-      if (this.chooser && !e.composedPath().includes(this.el)) { this.chooser = ''; this.draw(); }
+      if (this.chooser && !e.composedPath().includes(this.el) && !(this.page2 && e.composedPath().includes(this.page2))) { this.chooser = ''; this.draw(); }
     });
   }
 
@@ -642,7 +671,12 @@ export class PipelineGraph {
     const LX: number[] = []; // first card x of each lane (its module starts PAD to the left)
     laneW.forEach((w, i) => LX.push(i ? LX[i - 1] + laneW[i - 1] : PAD));
     const WT = laneW.reduce((a, b) => a + b, 0);
-    this.el.closest<HTMLElement>('.rc-pipeline-col')?.setAttribute('data-rack-units', String(laneCols.reduce((a, b) => a + b, 0)));
+    // over a rack's ten modules (the MXL SHARED MEMORY lane alone runs to many): a rack's worth on the first tab, the rest
+    // on a second (user, 2026-12-09: "this should be two pages for the MXL shared memory"): the same drawing, cut at the
+    // module edge, the second part a piece of its own that starts a tab (rack-ratio.ts data-rack-break="page")
+    const cols = laneCols.reduce((a, b) => a + b, 0), split = Math.min(cols, PER_RACK);
+    this.splitX = split * MOD_W;
+    this.el.closest<HTMLElement>('.rc-pipeline-col')?.setAttribute('data-rack-units', String(split));
     shown.forEach((n, i) => { const p = pos.get(n.id)!; p.x = LX[place[i].lane] + place[i].c * (LANE_W + COL_GAP); });
     const H = MOD_H; // PTP clocks live in the Timing tab
 
@@ -741,12 +775,13 @@ export class PipelineGraph {
         ${this.online ? '' : `<span class="pg-iface">TAP offline: <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest" target="_blank" rel="noopener">download the Ward-Beck Audio Tap</a> (Linux, Windows, macOS) and run its installer</span>`}
         ${this.tpChip()}
       </div>
-      <svg class="pg-svg" viewBox="0 0 ${WT} ${H}" width="${WT}" height="${H}" style="width:${WT}px;height:${H}px" role="img" aria-label="Audio pipeline signal flow: ALSA to PipeWire to MXL to network AoIP">
+      <svg class="pg-svg" viewBox="0 0 ${this.splitX} ${H}" width="${this.splitX}" height="${H}" style="width:${this.splitX}px;height:${H}px" role="img" aria-label="Audio pipeline signal flow: ALSA to PipeWire to MXL to network AoIP">
         ${defs}${heads}${edgeSvg}${nodeSvg}${more}
         ${this.online ? empty(0, 'no ALSA cards reported') : ''}
       </svg>
       ${[mc?.sap, mc?.sip].some((l) => l?.error) ? `<div class="pg-errors">${[['SAP', mc.sap], ['SIP', mc.sip]].filter(([, l]) => l?.error).map(([n, l]) => `<div><b>${n}</b> ${esc(l.error)}</div>`).join('')}</div>` : ''}
     `;
+    this.page2Draw(cols - split, WT, H, `${defs.replace(/id="/g, 'id="p2')}${heads}${edgeSvg}${nodeSvg}${more}`);
     const svg = this.el.querySelector('.pg-svg') as SVGSVGElement | null;
     // Measured fit: label clears the badge, sub line clears the METER / ROUTED tags, all inside the card.
     svg?.querySelectorAll<SVGTextElement>('.pg-head').forEach((t) => fitText(t, MOD_W - 2 * PAD));
@@ -778,13 +813,14 @@ export class PipelineGraph {
       const top0 = svg.getBoundingClientRect().top - this.el.getBoundingClientRect().top;
       this.el.style.position = 'relative';
       const c = this.chooserEl(open);
+      const on2 = !!this.page2 && at.x >= this.splitX;
       // Left lanes open rightwards from the card's left edge; the network lane leftwards from its right edge.
       const right = open.lane === 3;
       Object.assign(c.style, {
-        left: `${(at.x + (right ? LANE_W : 0)) * k}px`, top: `${top0 + (at.y + NODE_H + 2) * k}px`,
+        left: `${(at.x - (on2 ? this.splitX : 0) + (right ? LANE_W : 0)) * k}px`, top: `${top0 + (at.y + NODE_H + 2) * k}px`,
         transform: right ? 'translateX(-100%)' : '',
       });
-      this.el.appendChild(c);
+      (on2 ? this.page2!.querySelector<HTMLElement>('.rc-pipeline-graph')! : this.el).appendChild(c);
     }
     this.syncFixPrompt();
   }
