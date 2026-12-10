@@ -191,6 +191,8 @@
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
       <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
+      <!-- the IFBs, a rack of their own beside the monitors (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors") -->
+      <div class="meter-unit routing-unit" id="ifbStage" style="display: none;"></div>
 
       <!-- Receivers: the Network and MoIP flows the TAP listens to (router CH 9 / CH 10) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
@@ -237,9 +239,13 @@
             <span class="footer-view-led lit-green"></span>
             <span class="footer-view-name">loudness</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewMonitoring" data-view="monitoring" role="menuitemradio" aria-checked="false" title="Monitoring (the M475As: Cue/HP, the speakers and every hardware output; the two IFB headphone interrupts; the Bluetooth devices)">
+          <button type="button" class="footer-view-btn" id="btnViewMonitoring" data-view="monitoring" role="menuitemradio" aria-checked="false" title="Monitoring (the M475As: Cue/HP, the speakers and every hardware output; the Bluetooth devices)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">monitoring</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewIfb" data-view="ifb" role="menuitemradio" aria-checked="false" title="IFB: the eight headphone interrupts (program in the ear, a producer's talk cutting in), a rack of their own">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">IFB</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye)">
             <span class="footer-view-led"></span>

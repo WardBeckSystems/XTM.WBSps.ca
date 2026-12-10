@@ -3,7 +3,8 @@
  * Lower Console Bay views, picked from the Settings cog's drop-up menu:
  * loudness · data · routing · generators · transmitters · timing (then Settings).
  * - loudness:   dBFS / BS.1770 LUFS scope (always the view on load)
- * - monitoring: the M475As (Cue/HP, one per hardware output), the IFBs (COMS) and the Bluetooth modules (Monitor.WBSps.ca)
+ * - monitoring: the M475As (Cue/HP, one per hardware output) and the Bluetooth modules (Monitor.WBSps.ca)
+ * - ifb:        the eight IFBs (COMS), a rack of their own
  * - data:       Scanalyzer Audio Eye
  * - pipeline:   DMF (MOIP), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
@@ -142,11 +143,12 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'statebase' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'statebase' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   monitoring: { ids: ['monitorStage'], display: 'block' },
+  ifb: { ids: ['ifbStage'], display: 'block' },
   data: { ids: ['dataStage'], display: 'block' },
   pipeline: { ids: ['pipelineStage'], display: 'block' },
   filters: { ids: ['filtersStage'], display: 'block' },
@@ -250,7 +252,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['MIXERS', ['p160', 'premix', 'a566']],
   // the REVERB rack: springs, plates, the DLY-1K delays, the RMA-404, the SONIC distortion
   ['EFFECTS', ['reverb']],
-  ['MONITORING', ['monitoring']],
+  // the IFBs a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
+  ['MONITORING', ['monitoring', 'ifb']],
   // the second row
   ['INTERCOM', ['coms']],
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)

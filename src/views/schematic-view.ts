@@ -100,7 +100,7 @@ const RACKS: SheetDef[] = [
  *  of it should open up"): the view → its sheet's key; any other view, the signal flow. */
 const SHEET_OF: Record<string, string> = {
   faders: 'faders', fadersroute: 'faders', summing: 'summing', premix: 'premix', p160: 'pods', a566: 'a566',
-  coms: 'coms', filters: 'filters', compressor: 'dynamics', reverb: 'reverb', sprockets: 'recorder',
+  coms: 'coms', ifb: 'coms', filters: 'filters', compressor: 'dynamics', reverb: 'reverb', sprockets: 'recorder',
   routing: 'routing', monitoring: 'outputs', distribution: 'outputs',
   stage: 'placement', sports: 'placement', places: 'placement', arena: 'placement', stadium: 'placement', studio: 'placement',
   gathering: 'placement', audience: 'placement', concerthall: 'placement', openfield: 'placement', bobsleigh: 'placement',

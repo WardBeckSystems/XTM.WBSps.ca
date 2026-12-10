@@ -293,19 +293,16 @@ export async function initApp(): Promise<void> {
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');
   if (scanalyzersStageEl) new ScanalyzersView(scanalyzersStageEl).build();
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
+  // the IFBs (headphone interrupts), a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself
+  // separate from the Monitors"; were the Monitoring rack's second tab); COMS runs them
+  const ifbStageEl = document.getElementById('ifbStage');
+  if (ifbStageEl) {
+    ifbStageEl.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';
+    new ComsView(ifbStageEl.querySelector<HTMLElement>('.coms-ifbs')!, { part: 'ifb' }).build();
+  }
   const monitorStageEl = document.getElementById('monitorStage');
   if (monitorStageEl) {
     new MonitorView(monitorStageEl, { links: webRouter?.monitorLinks() }).build();
-    // the IFBs (headphone interrupts) in the Monitoring rack (user, 2026-12-04: "these belong in the monitoring section"),
-    // a whole page of their own after the M475As and the Bluetooth (user, 2026-12-09: "Monitoring should be M475A and
-    // the bluetooth then IFB as a whole page"); COMS runs them
-    const ifbs = document.createElement('div');
-    ifbs.className = 'coms-ifbs';
-    ifbs.style.display = 'contents';
-    ifbs.setAttribute('data-rack-break', 'page');
-    monitorStageEl.dataset.rackPageNames = '|IFB'; // the tab named IFB in the drop-up, not MONITORING 2
-    monitorStageEl.querySelector('.mon-bay')?.append(ifbs);
-    new ComsView(ifbs, { part: 'ifb' }).build();
   }
   bindSoftStart(document.getElementById('chkSoftStart') as HTMLInputElement | null);
   const loggingStageEl = document.getElementById('loggingStage');
