@@ -254,89 +254,70 @@ function fit(stage: HTMLElement): void {
 }
 
 /**
- * Blank panels (user, 2026-12-03): what the modules leave of a row is filled with blank modules, the
- * module's own width, face, side trims and screws (one centred top and bottom). One row: after the modules,
- * to the right; rows: after the last module, and whole rows of them below.
+ * Blank panels: ONE rule, the same on every rack, tab, theme and window (user, 2026-12-09: "what is up with the filler
+ * modules… overhaul it so it's the same no matter what"):
+ *   1. every row is measured as drawn: its pieces' real widths (a crosspoint table or an SVG lane may be wider than
+ *      its count of modules);
+ *   2. the room a row leaves takes as many blanks as fit whole: each exactly one module wide, the module's face, trims
+ *      and screws, never stretched or shrunk;
+ *   3. what is left under one module's width is one filler at the row's end: plain plate, no screws, whatever its width;
+ *   4. the rows a tab has under its last piece are whole rows of blanks, each with its filler, the same as above.
+ * Left anchored (blanks after the modules); a sticky-east rack (data-rack-align="east": Monitoring) has them before.
  */
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
-/** `east`: the modules against the right-hand end, every blank to their left (data-rack-align="east": the Monitoring
- *  rack, user, 2026-12-05: "the monitor section can always be sticky east") */
 function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[], east = false): void {
   bays.forEach((bay, i) => {
     const rows = rowsOf[i];
-    bay.querySelectorAll(':scope > .rack-blank, .rack-blank-b, .rack-filler').forEach((b) => b.remove());
-    const make = (n: number, side: string) => { const t = document.createElement('template'); t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n); return t.content; };
-    // a piece that starts a rack of its own (data-rack-break="rack") on a row already begun: blanks fill that row
-    // first, so the rack it starts begins on a row of its own on screen too (the bay only wraps)
-    let r = 1, used = 0;
-    const fill: [Element, number][] = [];
-    for (const p of pieces[i]) {
-      const brk = (p.brk ?? p.el.getAttribute('data-rack-break')) === 'rack';
-      if (used && (used + p.u > cap || brk)) {
-        if (brk && used < cap) fill.push([p.el, cap - used]);
-        r++; used = 0;
-      }
-      used += p.u;
-    }
+    bay.querySelectorAll(':scope .rack-blank').forEach((b) => b.remove());
+    const make = (n: number, side: string) => {
+      const t = document.createElement('template');
+      t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n) + `<i class="rack-blank rack-filler rack-filler-${side}"></i>`;
+      return t.content;
+    };
     // spares (data-rack-spare, user, 2026-12-08: "if there is ever 3 spaces … include the CM10 ball here"): a module
     // that stands in the blanks' room when a one-row rack has that many free after the piece before it; else hidden
     const spares = [...bay.querySelectorAll<HTMLElement>('[data-rack-spare]')];
     spares.forEach((sp) => { sp.style.display = 'none'; });
-    if (!pieces[i].length || r > rows || used > cap) return; // overflowing: it scrolls, no room for blanks
-    // (the piece may sit in a display: contents wrapper of the bay: the blanks go beside it there)
-    for (const [el, n] of fill) el.parentElement?.insertBefore(make(n, 'b'), el);
+    if (!pieces[i].length) return;
     if (rows === 1) {
-      let free = cap - used;
-      // a row the modules fill gets no blank: a blank is always a whole module (1.6 × 3U, wbs-modules.css), so one
-      // more pushed the row a module too wide and it scrolled the first module out of sight (user, 2026-12-05: "lost
-      // a module"); what is under a module's width shows as the bay's own panel
+      let free = cap - pieces[i].reduce((a, p) => a + p.u, 0);
       for (const sp of spares) {
         const u = Math.max(1, +(sp.dataset.rackUnits || 1)), prev = sp.previousElementSibling;
         if (free < u || !prev || prev.classList.contains('rack-spill') || getComputedStyle(prev).display === 'none') continue;
         sp.style.display = '';
         free -= u;
       }
-      // sticky east: every blank to the left
-      if (east) { if (free) bay.prepend(make(free, 'l')); return; }
-      // left anchored (user, 2026-12-05: "the rack should always be drawn left anchored with the extra space on the
-      // right"): every blank after the modules
-      if (free) bay.append(make(free, 'r'));
-      // …and the room a full rack still leaves on a wide window (more than its modules' count): blanks while one
-      // more fits without scrolling (user, 2026-12-09: "weird spacing here": the first PANELS rack ended in bare panel
-      // where the next one had blanks)
-      for (let k = 0; k < 40; k++) {
-        const t = make(1, 'r'), el = t.firstElementChild as HTMLElement;
-        bay.append(t);
-        if (bay.scrollWidth > bay.clientWidth + 1) { el.remove(); break; }
-      }
-    } else {
-      const n = cap - used + (rows - r) * cap;
-      if (n) bay.append(make(n, 'r'));
     }
-    // a piece drawn wider than its modules count (the data tab's lanes, an SVG) leaves less room than counted: the
-    // blanks that would hang off the right-hand end go (the rack never scrolls for a blank)
-    const rb = bay.querySelectorAll<HTMLElement>(':scope > .rack-blank-r');
-    for (let k = rb.length - 1; k >= 0 && bay.scrollWidth > bay.clientWidth + 1; k--) rb[k].remove();
-    // the part-module every row leaves after its last blank, on one rack or stacked racks alike (user,
-    // 2026-12-09: "the blank space does strange things": it grew on a lone rack only, and a stacked one kept a bare strip)
-    // …as a narrow filler panel of its own, every blank one module wide (user, 2026-12-09: "this rack has a weird filler":
-    // the last blank grown wider than a module)
-    const filler = () => Object.assign(document.createElement('i'), { className: 'rack-blank rack-filler' });
-    const bl = [...bay.querySelectorAll<HTMLElement>(':scope .rack-blank')];
-    if (east) { if (bl[0]) bl[0].before(filler()); }
-    else bl.forEach((b, k) => { if (!bl[k + 1] || bl[k + 1].offsetTop !== b.offsetTop) b.after(filler()); });
-    // a filler too narrow to be a panel (a few pixels: only its two trims showed, stray lines; user, 2026-12-09 "what is
-    // up here"): none, the blank beside it takes those pixels
-    bay.querySelectorAll<HTMLElement>(':scope .rack-filler').forEach((f) => {
-      const w = f.offsetWidth;
-      if (w >= 14) return;
-      const b = (east ? f.nextElementSibling : f.previousElementSibling) as HTMLElement | null;
-      f.remove();
-      if (b?.classList.contains('rack-blank') && w > 0) {
-        const bw = b.offsetWidth + w;
-        for (const k of ['width', 'min-width', 'max-width', 'flex-basis']) b.style.setProperty(k, `${bw}px`, 'important');
-      }
+    // one module's width, as a blank draws it
+    const probe = make(1, 'r').firstElementChild as HTMLElement;
+    bay.append(probe);
+    const { width: mw, height: mh } = probe.getBoundingClientRect();
+    probe.remove();
+    const W = bay.clientWidth;
+    if (!mw || !W) return;
+    // the rows as the bay wraps them, from the pieces' real widths (+ the spares shown)
+    const shown = [...pieces[i].map((p) => ({ el: p.el as HTMLElement, brk: (p.brk ?? p.el.getAttribute('data-rack-break')) === 'rack' })),
+      ...spares.filter((sp) => sp.style.display !== 'none').map((el) => ({ el, brk: false }))];
+    const rowEnds: { after: HTMLElement; next: HTMLElement | null; px: number }[] = [];
+    let px = 0, last: HTMLElement | null = null;
+    for (const p of shown) {
+      const w = p.el.getBoundingClientRect().width;
+      if (last && (px + w > W + 1 || p.brk)) { rowEnds.push({ after: last, next: p.el, px }); px = 0; }
+      px += w; last = p.el;
+    }
+    rowEnds.push({ after: last!, next: null, px });
+    if (rowEnds.length > rows || rowEnds.some((r) => r.px > W + 1)) return; // overflowing: it scrolls, no blanks
+    const fit = (used: number) => Math.max(0, Math.floor((W - used) / mw + 0.001));
+    rowEnds.forEach((r, k) => {
+      const n = fit(r.px);
+      if (r.next) { r.next.parentElement?.insertBefore(make(n, 'b'), r.next); return; } // a row broken early
+      if (east && rows === 1) { bay.prepend(make(n, 'l')); return; }
+      bay.append(make(n, 'r'));
+      // whole rows of blanks under the last piece, each with its filler
+      for (let q = k + 1; q < rows; q++) bay.append(make(fit(0), 'r'));
     });
+    // a filler stands as tall as a blank (not the bay's full height under the modules)
+    bay.querySelectorAll<HTMLElement>(':scope .rack-filler').forEach((f) => { f.style.height = `${mh}px`; });
   });
 }
 

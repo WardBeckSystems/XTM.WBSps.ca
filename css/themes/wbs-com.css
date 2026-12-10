@@ -126,7 +126,7 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark 
 /* the loudness scope's SCALE and LOUDNESS frames too (user, 2026-12-06: "loudness... no aluminum when in ward-beck.com mode") */
 /* and the rack's narrow filler panel after the blanks (user, 2026-12-09: "the spacer in the .com mode has aluminium on
    the filler panel") */
-body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark :is(.dbfs-frame, .rack-filler) {
+body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark :is(.dbfs-frame) {
   --wbs-ext-trim: linear-gradient(90deg, #000 0 100%);
 }
 body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark :is(#routerStage, #hardwareStage) .wr-grid > * > tr > * {

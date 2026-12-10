@@ -263,9 +263,11 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // DMF and DISCOVERY, the media-over-IP views
   ['MOIP', ['pipeline', 'discovery']],
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
-  ['ANALYZERS', ['loudness', 'data', 'scanalyzers']],
-  // SCHEMATIC and LOGGING (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation")
-  ['DOCUMENTATION', ['schematic', 'logging']],
+  // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'logging']],
+  // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
+  // moved to ANALYZERS)
+  ['DOCUMENTATION', ['schematic']],
 ];
 /** the first group on the footer's second row */
 const ROW2 = 'INTERCOM';
