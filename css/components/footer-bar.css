@@ -294,6 +294,9 @@
 }
 .footer-view-menu.open:not(.inline) > * { break-inside: avoid; }
 .footer-view-menu.open:not(.inline) > .fv-group { margin: 0 0 12px; }
+/* PLACEMENT alone in the full page: its key opens the map last shown, the maps are picked at the M456's top screw
+   (user, 2026-12-10: "in the breakout menu I dont want to see all the venues", "just placement") */
+.footer-view-menu.open:not(.inline) > .fv-group[data-group="PLACEMENT"] > .fv-group-list { display: none; }
 .footer-view-menu.open:not(.inline) > .fv-group > .fv-group-btn { opacity: 1; font-weight: 700; border-bottom: 1px solid #7c776b !important; border-radius: 0; margin-bottom: 3px; }
 .footer-view-menu.open:not(.inline) > .footer-view-btn { margin-bottom: 3px; }
 .footer-view-menu.open:not(.inline) > .footer-view-sep { column-span: all; margin: 6px 0 10px; }
