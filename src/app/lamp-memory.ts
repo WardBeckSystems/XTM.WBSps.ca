@@ -98,9 +98,10 @@ export function initLampMemory(ctx: AppContext, refs: DrawerControls): void {
   if (selectConsoleBg) {
     selectConsoleBg.addEventListener('change', (e: any) => {
       const mode = e.target.value;
-      if (typeof (window as any).setMode === 'function') {
-        (window as any).setMode(mode);
-      }
+      // as its footer logo: the theme as it starts (APK.audio its two racks too)
+      const w = window as any;
+      if (typeof w.switchOrCycleTab === 'function') w.switchOrCycleTab(mode);
+      else if (typeof w.setMode === 'function') w.setMode(mode);
     });
   }
 }

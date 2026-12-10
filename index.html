@@ -7,6 +7,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter</title>
   <link rel="icon" type="image/svg+xml" href="favicon-wbs-dark.svg" id="appFavicon" vite-ignore>
+  <!-- SESSION ONLY keeps nothing (audit 2.8, #35): the page and its module repos write settings straight to
+       localStorage; with SESSION ONLY chosen every one of them lands in sessionStorage instead, so nothing is left after
+       a restart. First of all scripts, before any setting is read. Kept as they are: the consent choice and LOGIC's
+       programs (xtm.logic.*). On the switch (src/config/consent.ts → window.wbsSessionOnly) localStorage moves into
+       sessionStorage, or ALLOW MEMORY moves the session's settings back. -->
+  <script>
+    (function () {
+      var ls, ss, P = Storage.prototype, session = false;
+      try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
+      var CONSENT = 'wbs_storage_consent';
+      var keep = function (k) { k = String(k); return k === CONSENT || k.indexOf('xtm.logic.') === 0; };
+      var raw = { get: P.getItem, set: P.setItem, remove: P.removeItem, key: P.key, clear: P.clear };
+      var len = Object.getOwnPropertyDescriptor(P, 'length').get;
+      var away = function (st, k) { return session && st === ls && (k === undefined || !keep(k)); };
+      P.getItem = function (k) { return raw.get.call(away(this, k) ? ss : this, k); };
+      P.setItem = function (k, v) { raw.set.call(away(this, k) ? ss : this, k, v); };
+      P.removeItem = function (k) { raw.remove.call(away(this, k) ? ss : this, k); };
+      P.key = function (i) { return raw.key.call(away(this) ? ss : this, i); };
+      P.clear = function () { raw.clear.call(away(this) ? ss : this); };
+      Object.defineProperty(P, 'length', { configurable: true, enumerable: true, get: function () { return len.call(away(this) ? ss : this); } });
+      var keys = function (st) { var out = [], n = len.call(st); for (var i = 0; i < n; i++) out.push(raw.key.call(st, i)); return out; };
+      window.wbsSessionOnly = function (on) {
+        try {
+          if (on) keys(ls).forEach(function (k) {
+            if (keep(k)) return;
+            if (raw.get.call(ss, k) === null) raw.set.call(ss, k, raw.get.call(ls, k));
+            raw.remove.call(ls, k);
+          });
+          else if (session) keys(ss).forEach(function (k) { raw.set.call(ls, k, raw.get.call(ss, k)); });
+        } catch (e) {}
+        session = !!on;
+      };
+      try { if (raw.get.call(ls, CONSENT) === 'session_only') window.wbsSessionOnly(true); } catch (e) {}
+    })();
+  </script>
   <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
        full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
        — src/app/rack-ratio.ts shows it; the same tests as src/app/lower-unit-switcher.ts PANEL -->
@@ -610,6 +645,18 @@
         <!-- 2. DISPLAY FOR METERS -->
         <div class="drawer-card meters-card">
           <h4>Display for Meters</h4>
+          <!-- the theme, as the footer logos switch it (audit 2.8: a Theme row in Settings; src/app/lamp-memory.ts) -->
+          <div class="drawer-row">
+            <label for="selectConsoleBackground">Theme</label>
+            <select id="selectConsoleBackground" class="ctrl-select">
+              <option value="wbs-ca">Ward-Beck.ca</option>
+              <option value="wbs-dark">Ward-Beck.com</option>
+              <option value="mccurdy-dark">McCurdyRadio.ca</option>
+              <option value="mccurdy-light">McCurdyRadio.com</option>
+              <option value="mxl">MXL</option>
+              <option value="apk">APK.audio</option>
+            </select>
+          </div>
 
           <!-- Live preview of the meters for the selected sub-tab (src/app/meters-preview.ts) -->
           <div class="meters-preview" id="metersPreview" aria-hidden="true"></div>
@@ -682,17 +729,6 @@
               <option value="slate_neutral">Studio Slate Neutral Gray</option>
               <option value="dark_night">Dark High-Contrast Night Dial</option>
               <option value="pure_white">Bright Studio Technical White</option>
-            </select>
-          </div>
-          <div class="drawer-row">
-            <label for="selectConsoleBackground">Console / Chassis Background</label>
-            <select id="selectConsoleBackground" class="ctrl-select">
-              <option value="wbs-ca">Ward-Beck.ca · Vintage Champagne Anodized</option>
-              <option value="wbs-dark">Ward-Beck.com · Modern Studio Dark Mastering</option>
-              <option value="mccurdy-dark">McCurdyRadio.ca · McCurdy Studio Slate Neutral</option>
-              <option value="mccurdy-light">McCurdyRadio.com · McCurdy ATS-100 Cream Enamel</option>
-              <option value="mxl">MediaExchangeLayer.com · MXL Blue</option>
-              <option value="apk">APK.audio · Orange</option>
             </select>
           </div>
           </div>

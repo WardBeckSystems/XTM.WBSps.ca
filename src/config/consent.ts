@@ -3,6 +3,9 @@
 
 import { CONSENT_KEY, type StorageConsentState } from './config-types';
 
+/** The storage guard in index.html's head: SESSION ONLY sends every localStorage write to sessionStorage. */
+const setSessionOnly = (on: boolean): void => { (window as { wbsSessionOnly?: (on: boolean) => void }).wbsSessionOnly?.(on); };
+
 export function readConsent(): StorageConsentState {
   try {
     const val = localStorage.getItem(CONSENT_KEY);
@@ -18,10 +21,12 @@ export function writeConsent(consent: 'allowed' | 'session_only'): void {
   try {
     localStorage.setItem(CONSENT_KEY, consent);
   } catch (_) {}
+  setSessionOnly(consent === 'session_only');
 }
 
 export function clearConsent(): void {
   try {
     localStorage.removeItem(CONSENT_KEY);
   } catch (_) {}
+  // asked again: until the answer, SESSION ONLY (if it was on) keeps holding nothing
 }

@@ -39,8 +39,10 @@ html.xtm-quad .meter-stack > .quad-sash-w { top: 0; left: calc(var(--quad-mw, 50
 html.xtm-quad .meter-stack > .quad-sash-h { left: 0; right: 0; top: calc(var(--quad-top, 50%) - 4px); height: 8px; cursor: row-resize; }
 html.xtm-quad .meter-stack > .quad-sash-w:is(:hover, .dragging) { background: linear-gradient(90deg, transparent 2px, rgba(96, 165, 250, 0.7) 2px 6px, transparent 6px); }
 html.xtm-quad .meter-stack > .quad-sash-h:is(:hover, .dragging) { background: linear-gradient(180deg, transparent 2px, rgba(96, 165, 250, 0.7) 2px 6px, transparent 6px); }
-/* Settings over both racks (lower-unit-switcher.ts allOver) */
-html.xtm-quad .meter-stack > .quad-all { grid-row: 3; grid-column: 1 / -1; min-height: 0; }
+/* Settings over both racks and the meters, the window's full height (lower-unit-switcher.ts allOver; audit 2.8: its
+   cards fit without scrolling at 1920 x 1080), over the sashes, in the
+   console's own colour (the meters under it keep running: its preview shows them) */
+html.xtm-quad .meter-stack > .quad-all { grid-row: 1 / -1; grid-column: 1 / -1; min-height: 0; z-index: 6; background: inherit; }
 
 /* the side selectors at the right end of each rack, as on APK.audio's racks (lower-unit-switcher.ts placeQuadSides;
    user, 2026-12-06: "we should have the side selectors like the apk audio racks"): the rack gives up their width, the

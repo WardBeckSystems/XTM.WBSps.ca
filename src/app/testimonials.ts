@@ -1,7 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /**
  * Testimonials (user, 2026-12-06: "a comments testimonial screen... like quotes. the list should be json"; "maybe a
- * module ... or in the setting"). A card in SETTINGS: one quote at a time, big, with who said it; ‹ › step through
+ * module ... or in the setting"). A card at the foot of the GUIDES side bar (out of SETTINGS, which is controls only:
+ * audit 2.8, #35): one quote at a time, big, with who said it; ‹ › step through
  * them and they turn on their own every 12 s while the card shows. The list is public/testimonials.json (served
  * beside index.html), so a new quote is an edit to that file and a deploy.
  */
@@ -15,8 +16,8 @@ const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 export function initTestimonials(): void {
-  const grid = document.querySelector('.drawer-grid');
-  if (!grid || document.getElementById('quotesCard')) return;
+  const guides = document.getElementById('xtmSidebarBody');
+  if (!guides || document.getElementById('quotesCard')) return;
   const card = document.createElement('div');
   card.className = 'drawer-card quotes-card';
   card.id = 'quotesCard';
@@ -24,7 +25,7 @@ export function initTestimonials(): void {
   card.innerHTML = `<h4>What people say</h4><figure class="quote-fig" aria-live="polite"></figure>
     <div class="quote-nav" hidden><button type="button" class="quote-btn" data-q="-1" aria-label="Previous quote">‹</button>
     <span class="quote-count"></span><button type="button" class="quote-btn" data-q="1" aria-label="Next quote">›</button></div>`;
-  grid.prepend(card);
+  guides.append(card);
   const fig = card.querySelector<HTMLElement>('.quote-fig')!, nav = card.querySelector<HTMLElement>('.quote-nav')!;
   let list: Quote[] = [], i = 0, timer = 0;
   const show = () => {
