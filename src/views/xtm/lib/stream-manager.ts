@@ -69,6 +69,9 @@ export function streamFamilies(choices: DotChoice[]): { head: string; rows: Row[
     const to = [...fam.keys()].find((o) => o !== k && o && o.slice(0, 4) === k.slice(0, 4) && fam.get(o)!.length);
     if (to) { fam.get(to)!.push(...rs); fam.delete(k); }
   }
+  // within a family in reading order: A before B, 2 before 10
+  const byLabel = (a: Row, b: Row) => a.c.label.localeCompare(b.c.label, undefined, { numeric: true });
+  for (const rs of fam.values()) rs.sort(byLabel);
   return [...fam.entries()].map(([k, rs]) => ({ head: k && rs.length > 1 ? common(rs.map((r) => split(r.c.label).base)) || k : '', rows: rs }));
 }
 
