@@ -1,0 +1,380 @@
+#!/usr/bin/env node
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
+/**
+ * module-test.mjs: the test of each XTM module repo (the XTM's git submodules), run from the XTM.
+ *
+ * Each repo says what to test in its own test/module-test.json; its TEST.md is the procedure a person follows.
+ *
+ *   links    every link in the repo's tracked (or new) *.md / *.html resolves: relative paths exist in this letter
+ *            case and are tracked by git, #anchors name a heading or id (../tools/qc_links.py --strict);
+ *            --external also asks each outside host, politely (HEAD, one at a time per host, one retry on 429)
+ *   rust     `cargo test` of the repo's crate(s) in the Audio Tap's checkout (../Ward-Beck-Audio-Tap): the
+ *            workspace members by -p, or a crate with its own workspace by --manifest-path
+ *   checks   the repo's own data checks (node scripts in the XTM), when it lists any
+ *   browser  the XTM built once into a scratch folder, then per repo one headless page (../tools/screenshot.mjs,
+ *            its own Chrome on a random port): the footer key of each listed view clicked, 2.5 s later the view's
+ *            stage asserted (modules shown, model numbers, named selectors, nothing spilling out of a module,
+ *            no uncaught script error while switching); one screenshot per repo into the scratch folder
+ *   api      only when the Audio Tap answers on http://localhost:8467: each listed endpoint, GET only, answers
+ *            200 JSON with the listed keys
+ *
+ * Safe next to live audio (house rule): the page only clicks footer view keys; never ENGAGE / POWER / START / ON,
+ * never a POST: once the page has loaded, every write it tries (fetch / XHR / beacon that is not GET) is answered
+ * in the page and not sent (listed as a warning), and the statebase's pipe is stopped, so a view that picks a
+ * placement neither moves the shared pick for every open XTM nor follows a pick made in another window. Before that
+ * (the 7 s load) the page talks to the live Tap on :8467 as any open XTM does; its subscription list (POST
+ * /api/stream/want, sent by the page's own Tap link, src/core/local-network.ts) still goes out: it asks, changes nothing.
+ *
+ * test/module-test.json (every part optional):
+ *   { "views":  [{ "view": "filters", "stage": "filtersStage", "minModules": 10, "models": ["M464"],
+ *                  "selectors": { ".ir-rot": 10 }, "page": { "#pod22Stage": 1 }, "text": ["IN"],
+ *                  "overflow": true }],
+ *     "rust":   { "crates": ["wbs-pods"] }  or  { "manifest": "Generators/rust/Cargo.toml" },
+ *     "checks": ["node tools/check-places.mjs"],
+ *     "api":    [{ "path": "/api/pods", "keys": ["pods"] }],
+ *     "links":  { "ignore": ["regex of a URL not to check"] } }
+ *   view      a footer key (src/app/lower-unit-switcher.ts STAGES); stage = its element id (default from STAGES)
+ *   minModules  at least this many .wbs-mod (not rack blanks) showing in the stage
+ *   models    each shown as a module's model number (.wbs-mod-top, right)
+ *   selectors at least N matches inside the stage; page: anywhere on the page
+ *   overflow  false: skip the check that no part of a showing module reaches past its edges (default true)
+ *
+ * Reads:   .gitmodules; each repo's test/module-test.json, *.md, *.html; src/app/lower-unit-switcher.ts (STAGES);
+ *          the Tap's checkout (cargo); http://localhost:8467 (GET); the network only with --external
+ * Writes:  the scratch folder only (--scratch, default $TMPDIR/xtm-module-test): build/, shots/<repo>.png, logs
+ * Status:  active
+ * Rerun:   safe: read-only for the repos; the scratch build is replaced each run (unless --build DIR)
+ * Needs:   Node 22+, python3, git, cargo (rust), Chrome or Chromium (browser), npx vite (the XTM's devDependencies)
+ *
+ * Usage:
+ *     node tools/module-test.mjs --help
+ *     node tools/module-test.mjs Filters.WBSps.ca             # one repo, every part
+ *     node tools/module-test.mjs --all                        # every module repo, summary table, exit 1 on a FAIL
+ *     node tools/module-test.mjs --all --no-browser --no-rust # links (and api) only: quick
+ *     node tools/module-test.mjs COMS.WBSps.ca --external     # outside links too
+ *     node tools/module-test.mjs --all --build /tmp/b         # reuse a build already made in /tmp/b
+ *     node tools/module-test.mjs --all --dry-run              # what would run
+ *
+ * Tutorial:
+ *     1. A new module repo: add test/module-test.json (copy a neighbour's), list the view its face shows in and its
+ *        models, its crate(s), its GET endpoints; write TEST.md (automated command + manual procedure).
+ *     2. Run it on that repo; open the screenshot (scratch/shots/<repo>.png) to see the assertions mean something.
+ *     3. A FAIL prints why under the table: a broken link (fix the doc), a test that fails (cargo prints it), a view
+ *        missing modules or a part spilling out (fix the face), an endpoint without a key (fix the Tap or the list).
+ *     4. Exit status: 0 all pass (or skip), 1 any fail, 2 bad arguments.
+ *
+ * Related: ../tools/qc_links.py, ../tools/screenshot.mjs, tools/check-places.mjs, tools/check-themes.mjs,
+ *          docs/MODULE-CONTRACT.md, each repo's TEST.md and .github/workflows/links.yml
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const HELP = `usage: node tools/module-test.mjs <Repo>... | --all [options]
+  <Repo>          a module repo (an XTM submodule path, e.g. Filters.WBSps.ca; "Filters" works too)
+  --all           every module repo in .gitmodules
+  --no-links      skip the link check
+  --no-rust       skip cargo test
+  --no-checks     skip the repos' data checks
+  --no-browser    skip the headless page
+  --no-api        skip the Tap endpoints
+  --external      also check http(s) links (polite: one at a time per host, retry once on 429)
+  --scratch DIR   scratch folder (default $TMPDIR/xtm-module-test)
+  --build DIR     use this XTM build, don't build
+  --size WxH      headless window (default 1900x1050)
+  --dry-run       print what would run, run nothing
+  -h, --help      this help`;
+
+function main() {
+  const { values: o, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      all: { type: 'boolean' }, 'no-links': { type: 'boolean' }, 'no-rust': { type: 'boolean' }, 'no-checks': { type: 'boolean' },
+      'no-browser': { type: 'boolean' }, 'no-api': { type: 'boolean' }, external: { type: 'boolean' },
+      scratch: { type: 'string' }, build: { type: 'string' }, size: { type: 'string', default: '1900x1050' },
+      'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    },
+  });
+  if (o.help) { console.log(HELP); return 0; }
+  const XTM = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const SITE = resolve(XTM, '..');
+  const TAP = join(SITE, 'Ward-Beck-Audio-Tap');
+  const all = git(XTM, 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((l) => l.split(' ')[1]);
+  let repos;
+  if (o.all) repos = all;
+  else {
+    repos = positionals.map((p) => all.find((r) => r === p.replace(/\/$/, '')) ?? all.find((r) => r.toLowerCase() === `${p}.wbsps.ca`.toLowerCase()) ?? all.find((r) => r.toLowerCase().startsWith(p.toLowerCase())));
+    const bad = positionals.filter((p, i) => !repos[i]);
+    if (!positionals.length || bad.length) { console.error(bad.length ? `not a module repo: ${bad.join(', ')}` : HELP); return 2; }
+  }
+  const scratch = resolve(o.scratch ?? join(tmpdir(), 'xtm-module-test'));
+  const dry = o['dry-run'];
+  const stages = readStages(join(XTM, 'src/app/lower-unit-switcher.ts'));
+  const results = [];
+  const tapUp = !o['no-api'] && !dry && tapAnswers();
+  let build = o.build ? resolve(o.build) : null;
+  const wantBrowser = !o['no-browser'] && repos.some((r) => readSpec(join(XTM, r)).spec?.views?.length);
+
+  if (wantBrowser && !build) {
+    build = join(scratch, 'build');
+    const cmd = ['npx', 'vite', 'build', '--outDir', build, '--emptyOutDir'];
+    if (dry) console.log(`would run (in ${XTM}): ${cmd.join(' ')}`);
+    else {
+      mkdirSync(scratch, { recursive: true });
+      process.stdout.write(`building the XTM into ${build} … `);
+      const r = spawnSync(cmd[0], cmd.slice(1), { cwd: XTM, encoding: 'utf8', maxBuffer: 1 << 26 });
+      writeFileSync(join(scratch, 'vite.log'), `${r.stdout}\n${r.stderr}`);
+      if (r.status !== 0) { console.log(`failed (see ${join(scratch, 'vite.log')})`); build = null; } else console.log('done');
+    }
+  }
+
+  for (const repo of repos) {
+    const dir = join(XTM, repo);
+    const { spec, error } = readSpec(dir);
+    const row = { repo, links: null, rust: null, checks: null, browser: null, api: null, notes: [] };
+    if (error) row.notes.push(error);
+    console.log(`\n== ${repo}`);
+    row.links = o['no-links'] ? skip('--no-links') : linkCheck(dir, SITE, spec, o.external, scratch, dry);
+    row.rust = o['no-rust'] ? skip('--no-rust') : rustTest(repo, spec, TAP, dry);
+    row.checks = o['no-checks'] ? skip('--no-checks') : dataChecks(spec, XTM, dry);
+    row.browser = o['no-browser'] ? skip('--no-browser')
+      : !spec?.views?.length ? skip('no views listed')
+        : !build ? fail('no XTM build')
+          : browserTest(repo, spec.views, stages, build, scratch, SITE, o.size, dry);
+    row.api = o['no-api'] ? skip('--no-api') : !spec?.api?.length ? skip('no endpoints listed')
+      : dry ? skip(`would GET ${spec.api.map((a) => a.path).join(' ')}`) : !tapUp ? skip('Tap not answering on :8467') : apiTest(spec.api);
+    for (const k of ['links', 'rust', 'checks', 'browser', 'api']) console.log(`   ${k.padEnd(8)} ${row[k].s}${row[k].why ? `  ${row[k].why}` : ''}`);
+    results.push(row);
+  }
+
+  // the summary table
+  const W = Math.max(...results.map((r) => r.repo.length), 4);
+  const cols = ['links', 'rust', 'checks', 'browser', 'api'];
+  console.log(`\n${'repo'.padEnd(W)}  ${cols.map((c) => c.padEnd(7)).join(' ')}`);
+  for (const r of results) console.log(`${r.repo.padEnd(W)}  ${cols.map((c) => r[c].s.padEnd(7)).join(' ')}`);
+  const failed = results.filter((r) => cols.some((c) => r[c].s === 'FAIL'));
+  if (failed.length) {
+    console.log('\nfailures:');
+    for (const r of failed) for (const c of cols) if (r[c].s === 'FAIL') console.log(`  ${r.repo} ${c}: ${r[c].why}${r[c].detail ? `\n    ${r[c].detail.join('\n    ')}` : ''}`);
+  }
+  const warned = results.filter((r) => cols.some((c) => r[c].warn?.length) || r.notes.length);
+  if (warned.length) {
+    console.log('\nwarnings:');
+    for (const r of warned) {
+      for (const n of r.notes) console.log(`  ${r.repo}: ${n}`);
+      for (const c of cols) for (const w of r[c].warn ?? []) console.log(`  ${r.repo} ${c}: ${w}`);
+    }
+  }
+  console.log(`\n${results.length} repos: ${results.length - failed.length} pass, ${failed.length} fail`);
+  return failed.length ? 1 : 0;
+}
+
+const pass = (why = '', extra = {}) => ({ s: 'PASS', why, ...extra });
+const fail = (why, extra = {}) => ({ s: 'FAIL', why, ...extra });
+const skip = (why) => ({ s: 'SKIP', why });
+function git(cwd, ...args) { return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 }); }
+
+function readSpec(dir) {
+  const f = join(dir, 'test', 'module-test.json');
+  if (!existsSync(f)) return { spec: null, error: 'no test/module-test.json' };
+  try { return { spec: JSON.parse(readFileSync(f, 'utf8')) }; } catch (e) { return { spec: null, error: `test/module-test.json: ${e.message}` }; }
+}
+
+/** view key → its stage's element id, from the STAGES table */
+function readStages(file) {
+  const src = readFileSync(file, 'utf8');
+  const body = src.slice(src.indexOf('const STAGES'), src.indexOf('};', src.indexOf('const STAGES')));
+  return Object.fromEntries([...body.matchAll(/^\s*(\w+):\s*\{\s*ids:\s*\['(\w+)'/gm)].map((m) => [m[1], m[2]]));
+}
+
+/** links: ../tools/qc_links.py on the repo's tracked (and new, not ignored) pages; new files are a warning, not a fail */
+function linkCheck(dir, SITE, spec, external, scratch, dry) {
+  const pages = git(dir, 'ls-files', '-z', '-co', '--exclude-standard', '--', '*.md', '*.html', '*.htm')
+    .split('\0').filter((f) => f && !f.includes('node_modules/')).map((f) => join(dir, f)).filter(existsSync);
+  if (!pages.length) return skip('no pages');
+  const json = join(scratch, `links-${dir.split('/').pop()}.json`);
+  const cmd = ['python3', join(SITE, 'tools/qc_links.py'), '--root', dir, '--strict', '-q', '--json', json, ...(external ? ['--external'] : []), ...pages];
+  if (dry) return skip(`would run: python3 ../tools/qc_links.py --root ${dir} --strict${external ? ' --external' : ''} (${pages.length} pages)`);
+  mkdirSync(scratch, { recursive: true });
+  const r = spawnSync(cmd[0], cmd.slice(1), { encoding: 'utf8', cwd: dir });
+  if (!existsSync(json) || r.status === 2) return fail(`qc_links.py: ${r.stderr.trim().split('\n').pop()}`);
+  const res = JSON.parse(readFileSync(json, 'utf8'));
+  const ignore = (spec?.links?.ignore ?? []).map((x) => new RegExp(x));
+  const bad = [], warn = res.warn.map((w) => `${w.page} → ${w.url} (${w.why})`), fresh = new Set();
+  for (const f of res.fail) {
+    if (ignore.some((x) => x.test(f.url))) continue;
+    // a page or folder on GitHub: a folder link opens its tree; a file not yet committed is the author's to add
+    if (/folder with no index/.test(f.why)) { warn.push(`${f.page} → ${f.url} (a folder: fine on GitHub, no page on Pages)`); continue; }
+    if (/not published/.test(f.why) && f.page !== '(external)') {
+      const target = resolve(dirname(join(dir, f.page)), decodeURIComponent(f.url.split('#')[0]));
+      if (spawnSync('git', ['-C', dir, 'check-ignore', '-q', target]).status !== 0) { fresh.add(f.url.split('#')[0]); continue; }
+    }
+    bad.push(`${f.page} → ${f.url} (${f.why})`);
+  }
+  if (fresh.size) warn.push(`links to files not committed yet: ${[...fresh].join(', ')}`);
+  const what = `${res.pages} pages, ${res.links} links${external ? '' : ', external skipped'}`;
+  return bad.length ? fail(`${bad.length} broken (${what})`, { detail: bad, warn }) : pass(what, { warn });
+}
+
+/** rust: cargo test of the repo's crate(s) in the Tap's checkout */
+function rustTest(repo, spec, TAP, dry) {
+  const r = spec?.rust;
+  if (!r) return skip(existsSync(join(TAP, 'modules', repo)) ? 'rust not listed in module-test.json' : 'no rust/');
+  const args = r.manifest ? ['test', '-q', '--manifest-path', join(TAP, r.manifest)] : ['test', '-q', ...r.crates.flatMap((c) => ['-p', c])];
+  if (dry) return skip(`would run (in ${TAP}): cargo ${args.join(' ')}`);
+  if (!existsSync(TAP)) return fail(`no Tap checkout at ${TAP}`);
+  const t = Date.now();
+  const p = spawnSync('cargo', args, { cwd: TAP, encoding: 'utf8', timeout: 30 * 60_000, maxBuffer: 1 << 26 });
+  const out = `${p.stdout}\n${p.stderr}`;
+  const n = [...out.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)].reduce((a, m) => [a[0] + +m[1], a[1] + +m[2]], [0, 0]);
+  const what = `cargo ${args.slice(2).filter((a) => !a.startsWith('-')).map((a) => a.split('/').slice(-3).join('/')).join(' ') || ''}: ${n[0]} passed, ${n[1]} failed (${Math.round((Date.now() - t) / 1000)} s)`;
+  if (p.status === 0) return pass(what);
+  return fail(what, { detail: out.split('\n').filter((l) => /^error|FAILED|panicked|^test .* FAILED|failures:/.test(l)).slice(0, 20) });
+}
+
+/** the repo's own data checks: node scripts, run in the XTM */
+function dataChecks(spec, XTM, dry) {
+  const list = spec?.checks ?? [];
+  if (!list.length) return skip('none listed');
+  if (dry) return skip(`would run: ${list.join(' ; ')}`);
+  const bad = [];
+  for (const c of list) {
+    const [bin, ...args] = c.split(/\s+/);
+    if (bin !== 'node') { bad.push(`${c}: only node scripts`); continue; }
+    const p = spawnSync('node', args, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
+    if (p.status !== 0) bad.push(`${c}: exit ${p.status}: ${`${p.stdout}${p.stderr}`.trim().split('\n').slice(-3).join(' | ')}`);
+  }
+  return bad.length ? fail(`${bad.length} of ${list.length} failed`, { detail: bad }) : pass(`${list.length} ran`);
+}
+
+/** browser: one headless page; each view's footer key clicked and its stage asserted, in the page */
+function browserTest(repo, views, stages, build, scratch, SITE, size, dry) {
+  const unknown = views.filter((v) => !v.stage && !stages[v.view]).map((v) => v.view);
+  if (unknown.length) return fail(`views not in STAGES: ${unknown.join(', ')}`);
+  const plan = views.map((v) => ({ ...v, stage: v.stage ?? stages[v.view] }));
+  const shot = join(scratch, 'shots', `${repo}.png`);
+  const cmd = ['node', join(SITE, 'tools/screenshot.mjs'), '#data', '--serve', build, '--size', size, '--wait', '7000', '--eval', pageScript(plan), '--out', shot];
+  if (dry) return skip(`would open ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
+  mkdirSync(dirname(shot), { recursive: true });
+  const p = spawnSync(cmd[0], cmd.slice(1), { encoding: 'utf8', timeout: 5 * 60_000 + plan.length * 10_000 });
+  const line = (p.stdout ?? '').split('\n').find((l) => l.startsWith('eval: '));
+  if (!line) return fail(`headless page gave no verdict (exit ${p.status}): ${(p.stderr ?? '').trim().split('\n').pop()}`);
+  let v;
+  try { v = JSON.parse(line.slice(6)); } catch { return fail(`verdict not JSON: ${line.slice(0, 200)}`); }
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch { return fail(`page: ${v}`); } }
+  if (!v?.views) return fail(`page: ${JSON.stringify(v).slice(0, 300)}`);
+  const bad = v.views.flatMap((x) => x.fails.map((f) => `${x.view}: ${f}`));
+  bad.push(...v.errors.map((e) => `script error: ${e}`));
+  const warn = [...v.logged.map((e) => `console.error: ${e}`), ...(v.blocked ?? []).map((b) => `the page tried a write, not sent: ${b}`)];
+  const what = v.views.map((x) => `${x.view} ${x.n} modules`).join(', ');
+  return bad.length ? fail(`${bad.length} problem(s); ${what}; shot ${shot}`, { detail: bad, warn }) : pass(`${what}; shot ${shot}`, { warn });
+}
+
+/** The script the headless page runs: footer view keys only, then reads; returns the verdict as JSON. */
+function pageScript(plan) {
+  return `(async () => {
+  const plan = ${JSON.stringify(plan)};
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const errors = [], logged = [], blocked = [];
+  // never a write from this page (house rule): every POST / PUT / DELETE answered here with {} and not sent; the
+  // statebase's pipe stopped, so a pick in another window (or this one) never moves the shared state or this page
+  const ok = () => Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  const f0 = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url = String(typeof input === 'string' || input instanceof URL ? input : input.url);
+    const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') { blocked.push(method + ' ' + url.replace(/^https?:\\/\\/[^/]+/, '')); return ok(); }
+    if (/\\/api\\/statebase/.test(url)) return new Promise(() => {});
+    return f0(input, init);
+  };
+  const xo = XMLHttpRequest.prototype.open, xs = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (m, u, ...r) { this.__w = !/^(GET|HEAD)$/i.test(m) && (m + ' ' + u); return xo.call(this, m, u, ...r); };
+  XMLHttpRequest.prototype.send = function (b) { if (this.__w) { blocked.push(this.__w); return; } return xs.call(this, b); };
+  if (navigator.sendBeacon) navigator.sendBeacon = (u) => { blocked.push('BEACON ' + u); return true; };
+  addEventListener('error', (e) => errors.push(String(e.message || e.error || e).slice(0, 200)));
+  addEventListener('unhandledrejection', (e) => logged.push('unhandled rejection: ' + String(e.reason && (e.reason.message || e.reason)).slice(0, 200)));
+  const ce = console.error; console.error = (...a) => { logged.push(a.map(String).join(' ').slice(0, 200)); ce.apply(console, a); };
+  const shows = (el) => !!el && el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const clipped = (el, mod) => { for (let a = el.parentElement; a && a !== mod; a = a.parentElement) { if (a.tagName.toLowerCase() === 'svg') return true; const cs = getComputedStyle(a); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') return true; } return false; };
+  const model = (m) => (m.querySelector(':scope > .wbs-mod-top span:last-child')?.textContent || '').trim();
+  const views = [];
+  for (const p of plan) {
+    const fails = [];
+    // only a footer view key: never ENGAGE / POWER / START / ON, nothing that switches live audio
+    // a page still loading on a busy machine: the key up to 15 s, its stage up to 8 s, then 2.5 s to settle
+    const sel = '.fv-group [data-view="' + p.view + '"]:not([data-page])';
+    for (let t = 0; t < 30 && !document.querySelector(sel); t++) await sleep(500);
+    const key = document.querySelector(sel);
+    if (!key) { views.push({ view: p.view, n: 0, fails: ['no footer key'] }); continue; }
+    // up to three presses: a late first answer from the statebase (a busy machine) can move a placement map back
+    for (let i = 0; i < 3 && !(i && shows(document.getElementById(p.stage))); i++) {
+      key.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      for (let t = 0; t < 16 && !shows(document.getElementById(p.stage)); t++) await sleep(500);
+      await sleep(2500);
+    }
+    const st = document.getElementById(p.stage);
+    if (!shows(st)) { views.push({ view: p.view, n: 0, fails: ['stage #' + p.stage + ' not showing'] }); continue; }
+    const mods = [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].filter(shows);
+    if (p.minModules && mods.length < p.minModules) fails.push(mods.length + ' modules showing, want ' + p.minModules);
+    const have = new Set([...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].map(model));
+    for (const m of p.models || []) if (!have.has(m)) fails.push('model ' + m + ' not shown (have ' + [...have].filter(Boolean).join(' ') + ')');
+    for (const [sel, n] of Object.entries(p.selectors || {})) { const c = st.querySelectorAll(sel).length; if (c < n) fails.push(sel + ': ' + c + ', want ' + n); }
+    for (const [sel, n] of Object.entries(p.page || {})) { const c = document.querySelectorAll(sel).length; if (c < n) fails.push('page ' + sel + ': ' + c + ', want ' + n); }
+    const text = st.textContent || '';
+    for (const t of p.text || []) if (!text.includes(t)) fails.push('text "' + t + '" not in the stage');
+    if (p.overflow !== false) {
+      const spill = [];
+      for (const m of mods) {
+        const r = m.getBoundingClientRect();
+        for (const c of m.querySelectorAll('*')) {
+          const q = c.getBoundingClientRect();
+          if (!q.width || !q.height) continue;
+          if ((q.left < r.left - 2 || q.right > r.right + 2 || q.top < r.top - 2 || q.bottom > r.bottom + 2) && !clipped(c, m) && getComputedStyle(c).visibility !== 'hidden')
+            spill.push((model(m) || '?') + ' ' + c.tagName.toLowerCase() + '.' + String(c.className.baseVal ?? c.className).split(' ')[0]);
+        }
+      }
+      if (spill.length) fails.push(spill.length + ' part(s) spill out of their module: ' + [...new Set(spill)].slice(0, 4).join(', '));
+    }
+    views.push({ view: p.view, n: mods.length, fails });
+  }
+  return JSON.stringify({ views, errors, logged: [...new Set(logged)].slice(0, 8), blocked: [...new Set(blocked)].slice(0, 8) });
+})()`;
+}
+
+/** the Tap answers GET /api/status (three tries: it can be busy for a moment) */
+function tapAnswers() {
+  for (let i = 0; i < 3; i++) {
+    const p = spawnSync('curl', ['-s', '-m', '3', '-o', '/dev/null', '-w', '%{http_code}', 'http://localhost:8467/api/status'], { encoding: 'utf8' });
+    if (p.stdout === '200') return true;
+    spawnSync('sleep', ['1']);
+  }
+  return false;
+}
+
+/** api: GET only, 200 JSON with the listed keys */
+function apiTest(list) {
+  const bad = [];
+  for (const a of list) {
+    if (!/^\/api\/[\w/.-]+$/.test(a.path)) { bad.push(`${a.path}: not a plain /api/ path`); continue; }
+    // one retry when there is no answer at all (a busy Tap)
+    let p;
+    for (let t = 0; t < 2; t++) {
+      p = spawnSync('curl', ['-s', '-m', '8', '-X', 'GET', '-w', '\n%{http_code}', `http://localhost:8467${a.path}`], { encoding: 'utf8', maxBuffer: 1 << 26 });
+      if (!/\n000$/.test(p.stdout) && p.stdout) break;
+    }
+    const i = p.stdout.lastIndexOf('\n'), code = p.stdout.slice(i + 1), body = p.stdout.slice(0, i);
+    if (code !== '200') { bad.push(`${a.path}: HTTP ${code || 'no answer'}`); continue; }
+    let j;
+    try { j = JSON.parse(body); } catch { bad.push(`${a.path}: not JSON`); continue; }
+    const miss = (a.keys ?? []).filter((k) => !(j && typeof j === 'object' && k in j));
+    if (miss.length) bad.push(`${a.path}: no ${miss.join(', ')}`);
+  }
+  // no answer at all and the Tap gone since the start (restarted by someone): not this module's fault
+  if (bad.length && bad.every((b) => /HTTP no answer|HTTP 000/.test(b)) && !tapAnswers()) return skip('the Tap stopped answering on :8467');
+  return bad.length ? fail(`${bad.length} of ${list.length} endpoints`, { detail: bad }) : pass(`${list.length} endpoints`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main();

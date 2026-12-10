@@ -19,6 +19,11 @@ the M475As, `rust/bluetooth`); Generators the same, as
 `Generators/` in the Tap. What a plugin needs from another goes through the Tap's `plugin/` services, never a crate
 dependency; helpers two plugins share are a Tap `utils/` crate (`wbs-sdp`).
 
+Every module repo carries its test (user, 2026-12-09: "a test procedure for the module and a link check as well"):
+`TEST.md` (the automated command and a procedure by hand), `test/module-test.json` (what `tools/module-test.mjs`
+checks: views and their modules, the Rust crates, GET-only API keys) and `.github/workflows/links.yml` (its Markdown
+links, weekly). Run `node tools/module-test.mjs <Repo>|--all`; the browser part blocks every write to the Tap.
+
 ## Markup
 
 ```html
