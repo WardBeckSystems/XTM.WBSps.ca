@@ -17,7 +17,8 @@
  *                     frame. Too big for 5 × whole (a meter: user, "hover over should 10X these") it is a loupe: 10 ×
  *                     what is under the pointer, following it
  *   3. TEXT_MS        (after the zoom has been read) its alt text (its title / aria-label), big, in a card under it; the browser's own tooltip held back
- *   4. API_MS         the API call-out joins the card, below the text (when a rack says what the control is)
+ *   4. API_MS         the API call-out joins the card, below the text (when a rack says what the control is), the card
+ *                     moved so its COPY CURL key is under the pointer: click and it is copied; off the key, the card goes
  * Any control with a title or a rack's resolver takes part; a whole module (bigger than a control) only glows and talks.
  */
 
@@ -308,6 +309,17 @@ function show(at: Element, t: ApiTarget): void {
   });
   card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) { over = null; hide(); } });
   place(at);
+  // the copy key comes up under the hand (user, 2026-12-09: "the mouse should be always on the copy curl button …
+  // click and you have it, move and the window goes away"): the card moved so the key's middle is the pointer, and
+  // off the key it is gone
+  const key = api.querySelector<HTMLElement>('.api-hover-copy');
+  if (key) {
+    const k = key.getBoundingClientRect();
+    const x = parseFloat(card.style.left) + px - (k.left + k.width / 2), y = parseFloat(card.style.top) + py - (k.top + k.height / 2);
+    card.style.left = `${Math.min(Math.max(4, x), innerWidth - card.offsetWidth - 4)}px`;
+    card.style.top = `${Math.min(Math.max(4, y), innerHeight - card.offsetHeight - 4)}px`;
+    key.addEventListener('pointerleave', () => { over = null; hide(); });
+  }
 }
 
 /** What the pointer is over that takes the steps: a rack's control (its resolver), else the nearest element with words. */
