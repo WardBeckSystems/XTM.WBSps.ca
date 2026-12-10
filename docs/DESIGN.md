@@ -335,7 +335,10 @@ Between TCG60 and TCG100 (user, 2026-12-08): the Skotel TCG-80 N time code gener
 Four banks of red seven-segment digits (HOUR, MINUTE, SECOND, FRAME), each with its pair of thumbwheels beside it
 (scroll, drag, or press the top / bottom half) to dial the start; SET TIME loads the wheels, RUN / HOLD counts on or
 holds; MODE (LINE 30, DROP FRAME 29.97 DF, COLOR TIME + CL); VL lit while running; POWER darkens the digits. Counts
-in the browser off this computer's clock, kept in localStorage; no TAP flow yet. Its own look, not the theme's:
+in the browser off this computer's clock, kept in localStorage. TIME / DATE / ST309, a three-way bat beside RUN /
+HOLD (user, 2026-12-10): what the digits show while the counter runs on (the counter; YY MM DD; the eight user-bit
+groups, group 1 first as TC-R reads them); at DATE and ST309 the TAP puts today's date and this computer's zone in the
+user bits as SMPTE ST 309 (BGF2 set), at TIME they are empty. Its own look, not the theme's:
 the Skotel style guide heads LTC.WBSps.ca/web/skotel.css (palette tokens --sk-*, type, parts, N / P variants), the
 wordmark traced from the panel photo (SKOTEL.ts MARK).
 
