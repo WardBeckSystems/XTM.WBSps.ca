@@ -1,0 +1,49 @@
+# Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio
+# XTM CI: types, themes, languages, the build, and every module repo's test (links + headless view).
+# The Rust half of each module is tested in the Audio Tap's CI; there is no Tap here, so --no-rust --no-api.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Site tools the module test uses (../tools from WBSps.ca)
+        run: |
+          mkdir -p ../tools
+          for f in qc_links.py screenshot.mjs; do
+            curl -fsSL "https://raw.githubusercontent.com/WardBeckSystems/WBSps.ca/main/tools/$f" -o "../tools/$f"
+          done
+      - run: npm ci
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Themes
+        run: npm run check:themes
+      - name: Languages
+        run: node Rosetta.WBSps.ca/tools/check-rosetta.mjs
+      - name: Build
+        run: npx vite build --outDir /tmp/build --emptyOutDir
+      - name: Module tests (links + headless view)
+        run: node tools/module-test.mjs --all --no-rust --no-api --build /tmp/build --scratch /tmp/module-test
+      - name: Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-test
+          path: /tmp/module-test
+          retention-days: 7

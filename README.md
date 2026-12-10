@@ -1,5 +1,7 @@
 # Ward-Beck Systems XTM-4 & POD-22 — Standalone Broadcast Metering Rack
 
+[![CI](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml/badge.svg)](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml)
+
 A standalone, broadcast-accurate implementation of the **Ward-Beck Systems XTM-4 Extended Range Test Meter** paired with the **POD-22 Stereo Loudness Meter** in a unified equipment rack.
 
 Both units share the exact same live audio input stream captured from your computer's sound cards (inputs, line-ins, microphones, USB audio interfaces) or system audio outputs ("listen to whatever is playing").
