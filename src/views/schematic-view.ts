@@ -203,6 +203,9 @@ export class SchematicView {
     pdf.addEventListener('click', () => {
       if (pdf.disabled) return;
       pdf.disabled = true; const was = pdf.textContent;
+      // the window shuts at once, the set drawn and saved behind it (user, 2026-12-09: "if I download the schematics,
+      // it should close the window and process the request")
+      close();
       void this.downloadPdf((n, of) => { pdf.textContent = `DRAWING SHEET ${n} / ${of}`; })
         .catch((e) => console.warn('[schematic] PDF', e))
         .finally(() => { pdf.disabled = false; pdf.textContent = was; });
