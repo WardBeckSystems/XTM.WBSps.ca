@@ -254,8 +254,10 @@ export function renderWinkSwitchCluster(isPowered = true): string {
           <!-- Center Meeting Slit Line (Visible when closed) -->
           <line class="wink-slit-line" x1="${x}" y1="${midY}" x2="${x + bw}" y2="${midY}" stroke="#0a0c0f" stroke-width="1.2" />
 
-          <!-- Inactive / Closed Numeral Etched on Shutter Surface -->
-          <text class="wink-text-closed" x="${x + bw / 2}" y="${y + 25}" ${font} font-size="18" font-weight="800" fill="#64748b" text-anchor="middle" letter-spacing="1">${i}</text>
+          <!-- Inactive / Closed Numeral Etched on Shutter Surface, its input's caption under it (product audit
+               2026-12-10: keys 2-4 showed only a number, the caption hid behind the shutter) -->
+          <text class="wink-text-closed" x="${x + bw / 2}" y="${y + 22}" ${font} font-size="18" font-weight="800" fill="#64748b" text-anchor="middle" letter-spacing="1">${i}</text>
+          <text class="wink-text-closed wink-subtext-closed" x="${x + bw / 2}" y="${y + 32}" ${font} font-size="7.5" font-weight="800" fill="#94a3b8" text-anchor="middle" letter-spacing="1">${sw.sub}</text>
 
           <!-- 3. Convex Glass Lens Overlay with Specular Glint & Bezel Rim -->
           <rect class="wink-lens" x="${x}" y="${y}" width="${bw}" height="${bh}" fill="url(#winkGlassLens)" pointer-events="none" />

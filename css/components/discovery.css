@@ -160,6 +160,9 @@
 .dv-m498 .dv-strip > .dv-pill, .dv-m498 .dv-strip > .dv-state, .dv-m498 .dv-strip > .dv-gst { grid-row: 1; align-self: center; }
 .dv-m498 .dv-strip > .dv-name { grid-row: 1; grid-column: 2; }
 .dv-m498 .dv-strip > .dv-go { grid-row: 1; grid-column: 3; }
+/* a WILD row's keys: → (wrap) and RX (a receiver line, product audit 2026-12-10) */
+.dv-m498 .dv-strip > .dv-acts { grid-row: 1; grid-column: 3; display: flex; gap: 3px; align-self: center; }
+.dv-acts > .dv-rx.dv-on { border-color: var(--pg-flow); color: var(--pg-flow); }
 .dv-m498 .dv-strip > .dv-sub, .dv-m498 .dv-strip > .dv-keys { grid-column: 1 / -1; }
 /* group colours: background = name family (first 10 letters), left edge = channel count, right edge = sample rate */
 .dv-m498 .dv-strip[style*="--dv-name-hue"] {

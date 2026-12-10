@@ -178,7 +178,8 @@ then each module chooses one of those 8"). Each rack's inputs are the RX-8 + MP8
 under the head's screw to over the foot's, overlapping, as big as half the module's width, each input's yellow alias on its
 VU's bezel, "larger and overlapping", "the Dot Matrix that is yellow should be on top of the meter bezel"; 2026-12-08: "spaced out", "larger meters", "8 meters using the space")
 and eight output modules (POD02), one output each: its meter on top, under it a key per input, one lit (an output takes
-one input; the lit key again clears it). Rack 1: MTR 1-4 and RTR 1-4; rack 2 (its own tab, ROUTING 2; in APK.audio
+one input; the lit key again clears it, and Ctrl+Z (⌘Z) while the router or the monitors show puts back the last route a
+hand changed, one step: product audit 2026-12-10). Rack 1: MTR 1-4 and RTR 1-4; rack 2 (its own tab, ROUTING 2; in APK.audio
 the rack under, SELF_PAIR): RTR 5-12. Rack 2's RX-8 + MP8 are a mirror of the first: the same eight inputs, picked and named
 on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (MXL67-1 … 6: the
 repeater, the tones, the Bit Spitter, the loop outs) are not in the grid: they send their own source, shown in the
@@ -417,6 +418,11 @@ rack (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns g
    pattern, CH 8 / 9 the RX-8's lines then every stream) over a yellow alias that names the input everywhere: the
    router, the M475A keys, the transmitters it feeds and the meter's INPUT captions (`wr.inAlias`, read by
    `src/app/input-assign.ts`). The RX-8's alias screen, its dot keyboard and its fault alarm are shared code.
+   Every stream picker lists the announced AES67 / SAP streams first under that heading; the MXL flows wait behind
+   "More: n MXL flows…" (once picked, every picker lists them until the page reloads; product audit 2026-12-10). A
+   WILD row in DISCOVERY that carries an SDP has an RX key: click 1 lists RX 1 – 16 (a busy line says what it
+   receives), click 2 makes that line receive the stream (by its announced name, else its SDP); the key then names its
+   line (RX n, lit). The meter's INPUT SELECTOR keys carry their input's caption on the closed shutter too.
 5. **Transmitters: four to a module** (2026-12-06, the transmitters tab `#mxl`): one over the other, each its micro
    POD-22 bars (a bar per channel, in pairs, mono and stereo too, no VU) and its yellow name; the details (TX, SDP, ID,
    the standards) pop out from its meter. No audio eye on any transmitter, nothing drawn for one.
@@ -531,8 +537,9 @@ the stations, IFBs and keys as strips. A rack the running TAP does not have says
 ### POD02 VU and its tape
 
 The POD02's VU sits right under its top screw (user, 2026-12-09: "I would like the meter up kissing the screw almost"),
-and a piece of masking tape is always on the case's black under the window, blank until written ("then masking tape on
-the VU"; masking-tape.ts chinHtml `always`). The foot keeps the MTR/RTR tag and what is routed. Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
+and a piece of masking tape is always on the case's black under the window ("then masking tape on the VU";
+masking-tape.ts chinHtml `always`), its MTR / RTR tag written on until a hand writes a name (product audit 2026-12-10:
+unnamed outputs had to be hovered; written empty, the tag comes back). The foot's tag row stays hidden (2026-12-09). Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
 bezel under the window halved, the case flush at the top of its box; "cut the bezel in half as a variant of the meter").
 
 ### Any input receives

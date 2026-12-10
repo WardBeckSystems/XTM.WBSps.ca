@@ -14,12 +14,14 @@
  *   browser  the XTM built once into a scratch folder, then per repo one headless page (../tools/screenshot.mjs,
  *            its own Chrome on a random port): the footer key of each listed view clicked, 2.5 s later the view's
  *            stage asserted (modules shown, model numbers, named selectors, nothing spilling out of a module,
- *            no uncaught script error while switching); one screenshot per repo into the scratch folder
+ *            no uncaught script error while switching); then each listed `press`: the Tap shut out in the page
+ *            (every request to :8467 fails there, nothing is sent), the key clicked, and asserted unlit with its
+ *            module's dot alarm saying so; one screenshot per repo into the scratch folder
  *   api      only when the Audio Tap answers on http://localhost:8467: each listed endpoint, GET only, answers
  *            200 JSON with the listed keys
  *
- * Safe next to live audio (house rule): the page only clicks footer view keys; never ENGAGE / POWER / START / ON,
- * never a POST: once the page has loaded, every write it tries (fetch / XHR / beacon that is not GET) is answered
+ * Safe next to live audio (house rule): the page only clicks footer view keys, and a `press` key only while the Tap is
+ * shut out in the page (its request fails in the page, never sent); never ENGAGE / POWER / START / ON, never a POST: once the page has loaded, every write it tries (fetch / XHR / beacon that is not GET) is answered
  * in the page and not sent (listed as a warning), and the statebase's pipe is stopped, so a view that picks a
  * placement neither moves the shared pick for every open XTM nor follows a pick made in another window. Before that
  * (the 7 s load) the page talks to the live Tap on :8467 as any open XTM does; its subscription list (POST
@@ -28,7 +30,8 @@
  * test/module-test.json (every part optional):
  *   { "views":  [{ "view": "filters", "stage": "filtersStage", "minModules": 10, "models": ["M464"],
  *                  "selectors": { ".ir-rot": 10 }, "page": { "#pod22Stage": 1 }, "text": ["IN"],
- *                  "overflow": true }],
+ *                  "overflow": true,
+ *                  "press": [{ "click": ".wr-hp-mute", "tapDown": true, "unlit": true, "alarm": ".dm-alarm", "text": "NOT MUTED" }] }],
  *     "rust":   { "crates": ["wbs-pods"] }  or  { "manifest": "Generators/rust/Cargo.toml" },
  *     "checks": ["node tools/check-places.mjs"],
  *     "api":    [{ "path": "/api/pods", "keys": ["pods"] }],
@@ -38,6 +41,9 @@
  *   models    each shown as a module's model number (.wbs-mod-top, right)
  *   selectors at least N matches inside the stage; page: anywhere on the page
  *   overflow  false: skip the check that no part of a showing module reaches past its edges (default true)
+ *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
+ *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
+ *             not aria-pressed; `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`
  *
  * Reads:   .gitmodules; each repo's test/module-test.json, *.md, *.html; src/app/lower-unit-switcher.ts (STAGES);
  *          the Tap's checkout (cargo); http://localhost:8467 (GET); the network only with --external
@@ -283,9 +289,13 @@ function pageScript(plan) {
   // statebase's pipe stopped, so a pick in another window (or this one) never moves the shared state or this page
   const ok = () => Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
   const f0 = window.fetch.bind(window);
+  // a press test shuts the Tap out: every request to it fails in the page, as a stopped Tap's would
+  let tapDown = false;
+  const isTap = (u) => /^https?:\\/\\/(localhost|127\\.0\\.0\\.1):8467\\//.test(u);
   window.fetch = (input, init) => {
     const url = String(typeof input === 'string' || input instanceof URL ? input : input.url);
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    if (tapDown && isTap(url)) return Promise.reject(new TypeError('Failed to fetch (the Tap shut out by the test)'));
     if (method !== 'GET' && method !== 'HEAD') { blocked.push(method + ' ' + url.replace(/^https?:\\/\\/[^/]+/, '')); return ok(); }
     if (/\\/api\\/statebase/.test(url)) return new Promise(() => {});
     return f0(input, init);
@@ -337,6 +347,22 @@ function pageScript(plan) {
         }
       }
       if (spill.length) fails.push(spill.length + ' part(s) spill out of their module: ' + [...new Set(spill)].slice(0, 4).join(', '));
+    }
+    for (const k of p.press || []) {
+      const key = st.querySelector(k.click);
+      if (!key) { fails.push('press: no ' + k.click); continue; }
+      tapDown = !!k.tapDown;
+      if (tapDown) await sleep(2500); // the module's own polls fail first, as with a stopped Tap
+      key.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await sleep(1500);
+      const lit = key.classList.contains('active') || key.getAttribute('aria-pressed') === 'true';
+      if (k.unlit && lit) fails.push('press ' + k.click + ': lit with the Tap ' + (tapDown ? 'stopped' : 'up'));
+      if (k.alarm) {
+        const a = key.closest('.wbs-mod')?.querySelector(k.alarm);
+        if (!shows(a)) fails.push('press ' + k.click + ': no ' + k.alarm + ' in its module');
+        else if (k.text && !String(a.title || a.textContent).includes(k.text)) fails.push('press ' + k.click + ': alarm "' + (a.title || a.textContent) + '", want "' + k.text + '"');
+      }
+      tapDown = false;
     }
     views.push({ view: p.view, n: mods.length, fails });
   }

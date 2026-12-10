@@ -19,17 +19,27 @@
  *                rtsp:// URL makes a new one. AUTO keys translate everything (RAV→SAP, SAP→RAV,
  *                new → both). Import / export .r2s lists.
  *
- * Clicking a row shows its SDP. Theme colours are the pipeline graph's --pg-* tokens.
+ * Clicking a row shows its SDP. RX on a WILD row (product audit 2026-12-10: a found stream into a receiver in two
+ * clicks) lists the router's RX 1 … 16 lines; the one picked receives the stream (the router's RX-8, by its announced
+ * name when the receivers' pickers list it, else by its SDP). Theme colours are the pipeline graph's --pg-* tokens.
  */
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { shownEvery } from '../modules/visible-loop';
+import { openDotMenu } from './xtm/lib/dot-select';
 import { Is04View } from '../../NMOS-IS-04.WBSps.ca/web';
 import { Is05View } from '../../NMOS-IS-05.WBSps.ca/web';
 import { Is07View } from '../../NMOS-IS-07.WBSps.ca/web';
 import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
 
 const DAEMON = 'http://localhost:8467';
+
+/** The router's receivers, as the RX key on a WILD row needs them (WebRouter rxLineList / receiveFound). */
+interface RxLines {
+  rxLineList(): { n: number; name: string; busy: boolean; ref: string }[];
+  receiveFound(n: number, name: string, sdp: string): string | null;
+}
+const rxHost = (): RxLines | null => (window as unknown as { xtmWebRouter?: RxLines | null }).xtmWebRouter ?? null;
 const POLL_MS = 2000;
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
@@ -245,6 +255,19 @@ export class DiscoveryView {
 
   private click(e: Event): void {
     const t = e.target as HTMLElement;
+    // RX on a WILD row: the router's lines in the red list (click 1), the line picked receives the stream (click 2);
+    // taken, the key names its line (RX n, lit); not (no router, nothing to receive by), it stays unlit
+    const rx = t.closest<HTMLElement>('[data-rx-to]');
+    if (rx) {
+      const w = (this.d?.wild ?? []).find((x: any) => x.key === rx.dataset.rxTo);
+      const host = rxHost();
+      if (!w || !host) return;
+      const on = host.rxLineList().find((l) => l.ref && (l.ref === w.name || l.ref === w.sdp));
+      // grouped: a plain list of the sixteen lines (not the stream manager's families)
+      openDotMenu(rx, host.rxLineList().map((l) => ({ value: String(l.n), group: l.n < 8 ? 'RX 1 – 8' : 'RX 9 – 16', label: `RX ${l.n + 1}${l.busy ? ` ${l.name}` : ''}`, title: l.busy ? `RX ${l.n + 1} receives ${l.name}: picked, it takes this one instead` : `RX ${l.n + 1}: free` })),
+        on ? String(on.n) : '', (v) => { host.receiveFound(+v, String(w.name ?? ''), String(w.sdp ?? '')); this.key = ''; this.render(); }, rx, `Receive ${w.name} on`);
+      return;
+    }
     const auto = t.closest<HTMLElement>('[data-auto]');
     if (auto && this.d) { const k = auto.dataset.auto!; this.post({ auto: { [k]: !this.d.auto?.[k] } }); return; }
     const wrap = t.closest<HTMLElement>('[data-wrap]');
@@ -318,6 +341,13 @@ export class DiscoveryView {
       </div>`).join('');
     };
     const KEY = '<span class="dv-sq" aria-hidden="true"></span>';
+    // RX: the router's lines, the one receiving this stream named on the key
+    const rxl = rxHost()?.rxLineList() ?? [];
+    const rxKey = (w: any) => {
+      if (!rxl.length || !String(w.sdp ?? '').trim().startsWith('v=')) return ''; // nothing to receive it by
+      const on = rxl.find((l) => l.ref && (l.ref === w.name || l.ref === w.sdp));
+      return `<button type="button" class="dv-go dv-rx${on ? ' dv-on' : ''}" data-rx-to="${esc(w.key)}" aria-haspopup="listbox" aria-label="Receive ${esc(w.name)} on a receiver line" title="${on ? `RX ${on.n + 1} receives it` : 'Receive it on a receiver line (RX 1 … 16)'}">${on ? `RX ${on.n + 1}` : 'RX'}</button>`;
+    };
 
     this.el.querySelector('#dvWild')!.innerHTML = m498('WILD', wild.map((w) => {
       const r = `wild|${w.key}`;
@@ -326,7 +356,7 @@ export class DiscoveryView {
       const go = w.translatable ? `<button type="button" class="dv-go" data-wrap="${esc(w.key)}" title="Wrap: announce it on ${w.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
       return `<div class="dv-row${sel(r)}${w.multicast_ip ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip"${tint(w)}>
         <span class="dv-pill dv-pill-${w.protocol}">${PILL[w.protocol] ?? w.protocol}</span>
-        <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}${go}
+        <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}<span class="dv-acts">${go}${rxKey(w)}</span>
         ${misc(w, undefined, w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : '')}
       </span>${KEY}</div>`;
     }), d.listening ? 'Listening…' : '');
