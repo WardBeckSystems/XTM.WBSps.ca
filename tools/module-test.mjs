@@ -31,7 +31,8 @@
  *   { "views":  [{ "view": "filters", "stage": "filtersStage", "minModules": 10, "models": ["M464"],
  *                  "selectors": { ".ir-rot": 10 }, "page": { "#pod22Stage": 1 }, "text": ["IN"],
  *                  "overflow": true,
- *                  "press": [{ "click": ".wr-hp-mute", "tapDown": true, "unlit": true, "alarm": ".dm-alarm", "text": "NOT MUTED" }] }],
+ *                  "press": [{ "click": ".wr-hp-mute", "tapDown": true, "unlit": true, "alarm": ".dm-alarm", "text": "NOT MUTED",
+ *                              "alert": "NOT MUTED: TAP did not answer" }] }],
  *     "rust":   { "crates": ["wbs-pods"] }  or  { "manifest": "Generators/rust/Cargo.toml" },
  *     "checks": ["node tools/check-places.mjs"],
  *     "api":    [{ "path": "/api/pods", "keys": ["pods"] }],
@@ -44,7 +45,9 @@
  *   spillOk   selectors of parts meant to reach past their module (a meter's tape spanning the seam onto its pair)
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
- *             not aria-pressed; `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`
+ *             not aria-pressed; `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
+ *             exactly one [role="alert"] node in that module reading this text, inserted once (still once 3 s later,
+ *             while the polls keep failing and the alarm blinks: announced once per alarm)
  *
  * Reads:   .gitmodules; each repo's test/module-test.json, *.md, *.html; src/app/lower-unit-switcher.ts (STAGES);
  *          the Tap's checkout (cargo); http://localhost:8467 (GET); the network only with --external
@@ -354,8 +357,20 @@ function pageScript(plan) {
       if (!key) { fails.push('press: no ' + k.click); continue; }
       tapDown = !!k.tapDown;
       if (tapDown) await sleep(2500); // the module's own polls fail first, as with a stopped Tap
+      // alert: count the [role=alert] nodes put into the key's module from the click on
+      const mod = key.closest('.wbs-mod') || st;
+      let inserted = 0;
+      const mo = k.alert ? new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) inserted += (n.matches('[role="alert"]') ? 1 : 0) + n.querySelectorAll('[role="alert"]').length; }) : null;
+      mo?.observe(mod, { childList: true, subtree: true });
       key.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await sleep(1500);
+      if (k.alert) {
+        const al = [...mod.querySelectorAll('[role="alert"]')];
+        if (al.length !== 1 || (al[0].textContent || '').trim() !== k.alert) fails.push('press ' + k.click + ': ' + al.length + ' alert node(s) "' + al.map((a) => (a.textContent || '').trim()).join('" "') + '", want one "' + k.alert + '"');
+        await sleep(3000);
+        if (inserted !== 1) fails.push('press ' + k.click + ': alert inserted ' + inserted + ' times in 4.5 s, want once');
+        mo.disconnect();
+      }
       const lit = key.classList.contains('active') || key.getAttribute('aria-pressed') === 'true';
       if (k.unlit && lit) fails.push('press ' + k.click + ': lit with the Tap ' + (tapDown ? 'stopped' : 'up'));
       if (k.alarm) {

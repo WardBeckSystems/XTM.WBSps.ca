@@ -139,6 +139,8 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
  * A fault on a screen: two lines of big bright yellow, blinking (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW
  * BLINKING I NEED HELP" … "PUT IT IN THE DOT MATRIX"). The fault's head (before its ':') in capitals, words filled
  * into two lines of `cols`; the whole message is the tooltip. Redrawn only when it changed (the blink runs on).
+ * Its text is a `role="alert"` node, inserted once per alarm (the blink is CSS, nothing re-inserts it), so a screen
+ * reader announces each fault once and never while it blinks (product review S9, XTM#53); a new message is a new one.
  */
 export function setDotAlarm(el: Element | null, message: string, cols = 10): void {
   if (!el || (el as HTMLElement).dataset.dmAlarm === message) return;
@@ -155,7 +157,7 @@ export function setDotAlarm(el: Element | null, message: string, cols = 10): voi
   }
   h.classList.add('dm-alarm');
   h.style.setProperty('--dm-cols', String(cols));
-  h.innerHTML = `<span class="dm-sr">${esc(message)}</span>` + lines.map((t) => `<span class="dm-alarm-line">${dotNameSvg(t.slice(0, cols), cols, 'yellow')}</span>`).join('');
+  h.innerHTML = `<span class="dm-sr" role="alert">${esc(message)}</span>` + lines.map((t) => `<span class="dm-alarm-line">${dotNameSvg(t.slice(0, cols), cols, 'yellow')}</span>`).join('');
 }
 
 /** The screen back to plain text after a fault. */
