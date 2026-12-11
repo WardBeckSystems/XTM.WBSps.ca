@@ -148,3 +148,6 @@
 [submodule "CLD.WBSps.ca"]
 	path = CLD.WBSps.ca
 	url = https://github.com/WardBeckSystems/CLD.WBSps.ca.git
+[submodule "ANC.WBSps.ca"]
+	path = ANC.WBSps.ca
+	url = https://github.com/WardBeckSystems/ANC.WBSps.ca.git
