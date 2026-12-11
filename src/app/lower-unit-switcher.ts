@@ -49,6 +49,7 @@ import { pickList } from '../modules/venue/pick';
 import { SPORTS } from '../../PLACE.SPORTS.WBSps.ca/web';
 import { PLACES } from '../../PLACE.PLACES.WBSps.ca/web';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
+import { BANK, BANKS, bankLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -212,6 +213,23 @@ const TX_SOURCE: Record<string, LowerUnitMode> = {
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
+/** The CONSOLE's two views of one bank of channels: wherever both show, the same bank (user, 2026-12-10: "these should
+ *  always be the right pairs"); FADER ROUTE n over FADERS n, a bank changed on either moves the other */
+const CONSOLE_PAIR: readonly LowerUnitMode[] = ['fadersroute', 'faders'];
+/** channels to a bank (Channels.WBSps.ca/web/channels.ts BANK) */
+const BANK_W = BANK;
+const consoleStage = (v: LowerUnitMode) => document.getElementById(STAGES[v].ids[0]!);
+/** the bank on a tab of a CONSOLE view: its first channel's (rack-ratio.ts writes each module's data-rack-page) */
+const pageBank = (v: LowerUnitMode, p: number): number => {
+  const m = consoleStage(v)?.querySelector<HTMLElement>(`[data-mf-mod][data-rack-page="${p}"]`);
+  return m ? Math.floor((+m.dataset.mfMod! - 1) / BANK_W) : p;
+};
+/** the tab a bank is on in a CONSOLE view */
+const bankPage = (v: LowerUnitMode, bank: number): number => {
+  const s = consoleStage(v), at = s?.querySelector<HTMLElement>(`[data-mf-mod="${bank * BANK_W + 1}"]`)?.dataset.rackPage;
+  const pages = +(s?.dataset.rackPages || 0);
+  return at !== undefined && at !== '' ? +at : pages ? Math.min(bank, pages - 1) : bank;
+};
 /** Views whose two tabs pair with each other in APK's two racks, the first up top, the second below (user, 2026-12-06:
  *  "bottom button in APK mode loads sprockets up top and mag writer below") */
 // the ROUTER's part 1 over its part 2 (user, 2026-12-06: "a part 1 and part 2", "top and bottom")
@@ -613,6 +631,11 @@ export function initLowerUnitSwitcher(): void {
   let wasA: [LowerUnitMode, number] = ['routing', 0], wasB: [LowerUnitMode, number] = ['monitoring', 0];
   let rackB: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_B_KEY) as LowerUnitMode | null; return v && MODES.includes(v) ? v : 'monitoring'; } catch { return 'monitoring'; } })();
   let pageB = 0;
+  /** the CONSOLE's bank on screen (0: channels 1-8), and a bank just picked on a rack that is not the view asked (the
+   *  second rack, a CHANNELS module, a bank key): it leads the next setMode */
+  let consoleBank = 0;
+  let bankLead: number | null = null;
+  const leadIf = (v: LowerUnitMode, p: number) => { if (CONSOLE_PAIR.includes(v)) bankLead = pageBank(v, p); };
   // quadrants: the top right, the loudness's place, with its own side panel (user, 2026-12-07: "this quad view... needs
   // the selector on the loudness"): LOUDNESS, or any view picked there
   let rackL: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_L_KEY) as LowerUnitMode | null; return v && MODES.includes(v) && v !== 'settings' ? v : 'loudness'; } catch { return 'loudness'; } })();
@@ -652,6 +675,34 @@ export function initLowerUnitSwitcher(): void {
     setSlot(seg, row, v);
   };
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
+  // FADER ROUTE and FADERS stacked: the channel banks as keys on the bar, beside the view's name (user, 2026-12-10: "when
+  // this pair of modules are stacked, the footer should show the channel banks 1-8 as buttons"), the bank on screen lit
+  const banksEl = document.createElement('div');
+  banksEl.className = 'footer-banks';
+  banksEl.hidden = true;
+  banksEl.setAttribute('role', 'group');
+  banksEl.setAttribute('aria-label', 'Console channel banks');
+  banksEl.innerHTML = Array.from({ length: BANKS }, (_, b) =>
+    `<button type="button" class="footer-view-btn footer-bank-key" data-bank="${b}" title="CHANNELS ${bankLabel(b)}: both console racks to this bank" aria-pressed="false"><span class="footer-view-led"></span><span>${bankLabel(b)}</span></button>`).join('');
+  trigger?.after(banksEl);
+  banksEl.addEventListener('click', (e) => {
+    const k = (e.target as Element).closest<HTMLElement>('[data-bank]');
+    if (!k) return;
+    e.preventDefault(); e.stopPropagation();
+    bankTo(+k.dataset.bank!);
+  });
+  function paintBanks(show: boolean): void {
+    const was = banksEl.hidden;
+    banksEl.hidden = !show;
+    banksEl.querySelectorAll<HTMLElement>('[data-bank]').forEach((k) => {
+      // lit: every bank on the console's tab (a tall rack may hold two)
+      const on = show ? bankPage(rackA, +k.dataset.bank!) === pageA : +k.dataset.bank! === consoleBank;
+      k.classList.toggle('active', on);
+      k.setAttribute('aria-pressed', String(on));
+      k.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
+    });
+    if (was !== banksEl.hidden && bar) requestAnimationFrame(fit); // the bar's row changed width
+  }
   const groups = menu ? groupMenu(menu) : [];
   if (menu) groups.push(findGroup(menu));
   // NMOS's keys there from the start (the DISCOVERY bay lays its tabs out only once shown): IS-12 and IS-07 as the
@@ -903,6 +954,20 @@ export function initLowerUnitSwitcher(): void {
         if (free) x[r] = [free, 0];
       }
     }
+    // the CONSOLE's bank: the one just picked (a rack, a CHANNELS module, a bank key), else the console view asked for;
+    // every rack showing FADER ROUTE or FADERS shows it, so the routing always stands over its own faders
+    if (bankLead !== null) consoleBank = bankLead;
+    else if (CONSOLE_PAIR.includes(mode) && !allOver) consoleBank = pageBank(mode, page);
+    bankLead = null;
+    const stacked = two && !allOver && CONSOLE_PAIR.includes(rackA) && CONSOLE_PAIR.includes(rackB) && rackA !== rackB;
+    if (two && !allOver) {
+      if (CONSOLE_PAIR.includes(rackA)) pageA = bankPage(rackA, consoleBank);
+      if (CONSOLE_PAIR.includes(rackB)) pageB = bankPage(rackB, consoleBank);
+      for (const x of extra) for (const r of ['a', 'b'] as const) if (CONSOLE_PAIR.includes(x[r][0])) x[r] = [x[r][0], bankPage(x[r][0], consoleBank)];
+      if (mode === rackA) { page = pageA; currentPage = page; }
+    } else if (CONSOLE_PAIR.includes(mode) && !allOver) { page = bankPage(mode, consoleBank); currentPage = page; }
+    if (CONSOLE_PAIR.includes(mode)) wantPage = page;
+    paintBanks(stacked);
     const buttons = all();
     for (const btn of buttons) {
       const on = btn.dataset.view === mode && pageOf(btn) === page;
@@ -1002,6 +1067,7 @@ export function initLowerUnitSwitcher(): void {
 
   /** the second rack (quadrants' right, APK.audio's bottom) gets a view */
   const putB = (v: LowerUnitMode, p: number) => {
+    leadIf(v, p); // a bank picked on the second rack: the console's other rack follows it
     // APK.audio: a paired view picked underneath loads its partner up top too, once, then lets it go ("when one is
     // loaded the other is also loaded", "then let go", "free to choose"): the transmitters' source, the faders' routing
     const src = !apkTheme() || sideAlone || (v === rackB && p === pageB) ? null : v === 'mxl' ? txSource(p) : PARTNER[v] ?? null;
@@ -1052,7 +1118,7 @@ export function initLowerUnitSwitcher(): void {
         el.querySelectorAll('.apk-side-group.open').forEach((g) => g.classList.remove('open'));
         const v = item.dataset.view as LowerUnitMode, p = +(item.dataset.page || 0);
         if (elsewhere(seg, row).has(v)) return; // on another rack: that rack's, not this menu's
-        alone(() => { if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p); });
+        alone(() => { if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); leadIf(v, p); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p); });
         return;
       }
       const g = t.closest<HTMLElement>('.apk-side-group');
@@ -1078,7 +1144,7 @@ export function initLowerUnitSwitcher(): void {
       const at = keys.findIndex((k) => k.dataset.view === cv && pageOf(k) === cp);
       const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
       const nv = next.dataset.view as LowerUnitMode, np = pageOf(next);
-      alone(() => { if (row === 'l') putL(nv, np); else if (seg) { place(seg, row, [nv, np]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nv, np); else putB(nv, np); });
+      alone(() => { if (row === 'l') putL(nv, np); else if (seg) { place(seg, row, [nv, np]); leadIf(nv, np); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nv, np); else putB(nv, np); });
       const list = g.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [mv, mp] = [nv, np];
@@ -1176,6 +1242,13 @@ export function initLowerUnitSwitcher(): void {
     setMode(v, pageOf(btn));
   };
   menu?.addEventListener('click', viewClick);
+
+  // The CONSOLE banked (a CHANNELS module, a bank key on the bar): every rack showing FADER ROUTE or FADERS to that bank
+  window.addEventListener('xtm-console-bank', (e) => {
+    const b = +((e as CustomEvent).detail?.bank ?? 0);
+    bankLead = b;
+    setMode(currentMode, CONSOLE_PAIR.includes(currentMode) ? bankPage(currentMode, b) : currentPage, CONSOLE_PAIR.includes(currentMode));
+  });
 
   /**
    * The placement maps' list, opened by the M456's top screw (user, 2026-12-09: "The user should select from the list
@@ -1377,7 +1450,7 @@ export function initLowerUnitSwitcher(): void {
       if (slotOf(k, r)[0] !== view) continue;
       e.preventDefault();
       if (k === 0 && r === 'a') setMode(view, page);
-      else { setSlot(k, r, [view, page]); setMode(currentMode, currentPage, false); }
+      else { setSlot(k, r, [view, page]); leadIf(view, page); setMode(currentMode, currentPage, false); }
       return;
     }
   });

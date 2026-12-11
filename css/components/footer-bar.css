@@ -350,3 +350,9 @@
 .footer-view-menu.open:not(.inline) .fv-find-hit { width: auto; }
 .fv-find-in { margin-left: auto; padding-left: 10px; font-size: 0.8em; font-weight: 700; opacity: 0.6; }
 .fv-find-none { padding: 2px 12px; opacity: 0.6; }
+
+/* FADER ROUTE over FADERS: the channel banks as keys beside the view's name (lower-unit-switcher.ts paintBanks) */
+.footer-banks { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.footer-banks[hidden] { display: none; }
+.footer-banks .footer-bank-key { padding: 3px 8px; gap: 5px; letter-spacing: 0.4px; white-space: nowrap; }
+.footer-banks .footer-view-led { width: 6px; height: 6px; }
