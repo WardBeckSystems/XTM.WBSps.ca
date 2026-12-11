@@ -51,6 +51,8 @@ rebuilt once a frame, only for their own statebase keys, and not on every releas
 - A canvas's font is set only when it changes: each set restyles the page first.
 - A part drawn the same in every module (the P&G fader cap) is one `<symbol>` in the defs and a `<use>` in each
   module; what differs comes in through custom properties (`--cap-fill`, `--cap-grime`). Page 84.6 k → 81.6 k.
+  The vertical VU's dial the same (`insert-rack.ts VU_DIAL_DEFS`, `--vu-*` set in each theme file): a theme's
+  selectors do not reach inside a `<use>` copy, only inherited custom properties do. Page 81.6 k → 73.6 k.
 
 ## Trace of 2026-12-11 (#65-#71)
 

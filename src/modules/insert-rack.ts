@@ -242,42 +242,65 @@ const VU_DEFS = `<linearGradient id="ir-vu-metal" x1="0" y1="0" x2="1" y2="0"><s
   + `<linearGradient id="ir-vu-vane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a36"/><stop offset="0.45" stop-color="#d92b14"/><stop offset="1" stop-color="#8c1507"/></linearGradient>`
   + `<clipPath id="ir-vu-lens"><path d="M 32,24 Q 90,18 148,24 L 148,416 Q 90,422 32,416 Z"/></clipPath>`;
 
+/** McCurdy's dial badge for the VU symbol: its cream (.com) and crest (.ca) forms switched by custom properties
+ *  (--vu-mc-com / --vu-mc-ca, set in the McCurdy theme files), not by the theme classes, which do not reach a copy */
+const mcBadge = (): string => {
+  const b = renderMcCurdyVuBadge(0, -34, 'currentColor');
+  const com = 'class="mc-only mc-com-only"', ca = 'class="mc-only mc-ca-only mc-vu-brand-badge"';
+  if (!b.includes(com) || !b.includes(ca)) return b;
+  // the crest's lettering as the theme inks it (McCurdy dark: pale, as `.mc-only text`), through --vu-mc-text
+  return b.replace(com, 'style="display: var(--vu-mc-com, none)"').replace(ca, 'class="mc-vu-brand-badge" style="display: var(--vu-mc-ca, none)"')
+    .replace(/(<text [^>]*?)fill="currentColor">(C|CURDY)<\/text>/g, '$1style="fill: var(--vu-mc-text, currentColor)">$2</text>');
+};
 const VU_SCALE = (() => {
   const t = (x: number, y: number, s: string, size: number, extra = '') => `<text x="${x}" y="${y}" text-anchor="end" font-size="${size}"${extra}>${s}</text>`;
   const l = (x1: number, y: number, w: number, x2 = 128) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke-width="${w}"/>`;
   return `<g class="ir-vu-ink" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700">`
-    + `<g class="ir-vu-red" fill="#b8291c" stroke="#b8291c">${l(94, 74, 2.2)}<line x1="128" y1="74" x2="128" y2="178" stroke-width="2.8"/>${t(89, 79, '+3', 14)}${l(104, 112, 2)}${t(98, 117, '+2', 14)}${l(108, 146, 2)}${t(102, 151, '+1', 14)}${l(112, 178, 2.2)}</g>`
-    + `<g fill="#262420" stroke="#262420"><line x1="128" y1="178" x2="128" y2="375" stroke-width="1.8"/>${l(104, 178, 2)}${t(98, 183, '0', 15)}${t(82, 182, 'VU', 10, ' letter-spacing="0.5"')}`
+    + `<g class="ir-vu-red" style="fill: var(--vu-red, #b8291c); stroke: var(--vu-red, #b8291c)">${l(94, 74, 2.2)}<line x1="128" y1="74" x2="128" y2="178" stroke-width="2.8"/>${t(89, 79, '+3', 14)}${l(104, 112, 2)}${t(98, 117, '+2', 14)}${l(108, 146, 2)}${t(102, 151, '+1', 14)}${l(112, 178, 2.2)}</g>`
+    + `<g style="fill: var(--vu-ink, #262420); stroke: var(--vu-ink, #262420)"><line x1="128" y1="178" x2="128" y2="375" stroke-width="1.8"/>${l(104, 178, 2)}${t(98, 183, '0', 15)}${t(82, 182, 'VU', 10, ' letter-spacing="0.5"')}`
     + `${l(112, 205, 1.5)}${l(112, 231, 1.5)}${l(112, 256, 1.5)}${l(112, 279, 1.5)}${l(104, 301, 1.9)}${t(98, 305, '-5', 13)}${l(113, 325, 1.4)}${l(104, 347, 1.8)}${t(98, 351, '-10', 12)}${l(106, 375, 1.6)}${t(100, 379, '-20', 11)}</g>`
     // the dial's Ward-Beck logo, the real one (user, 2026-12-04: "this is not the logo … i expect the actual crest and
     // text"): the WBS cartouche and lettering of the M467's meter, as the big VU dials draw it (lib/wbs-logo.ts)
     // …and the theme's own (user, 2026-12-06: "this should be the logo accordingly"): McCurdy's badge, MXL's mark
-    + `<g class="ir-vu-logo ir-vu-logo-wbs" transform="translate(66 36.4) scale(0.73)"><path d="${WBS_LOGO_PATH}" fill="#3b362e" fill-rule="evenodd"/></g>`
-    + `<g class="ir-vu-logo ir-vu-logo-mc" transform="translate(93 44) scale(0.62)">${renderMcCurdyVuBadge(0, -34, '#3b362e')}</g>`
-    + `<g class="ir-vu-logo ir-vu-logo-mxl"><rect x="70" y="36" width="46" height="16" rx="1.5" fill="none" stroke="#3b362e" stroke-width="1.6"/><text x="93" y="48.6" text-anchor="middle" font-size="12" font-weight="900" letter-spacing="0.5" fill="#3b362e" stroke="none">MXL</text></g></g>`;
+    // (the dial is one symbol, copied into each meter: what a theme changes comes in through custom properties,
+    // css/components/insert-rack.css --vu-*; the logos' ink is their currentColor)
+    + `<g class="ir-vu-logo ir-vu-logo-wbs" transform="translate(66 36.4) scale(0.73)" style="display: var(--vu-logo-wbs, inline); color: var(--vu-logo-ink, #3b362e)"><path d="${WBS_LOGO_PATH}" fill="currentColor" fill-rule="evenodd"/></g>`
+    + `<g class="ir-vu-logo ir-vu-logo-mc" transform="translate(93 44) scale(0.62)" style="display: var(--vu-logo-mc, none); color: var(--vu-logo-ink, #3b362e)">${mcBadge()}</g>`
+    + `<g class="ir-vu-logo ir-vu-logo-mxl" style="display: var(--vu-logo-mxl, none); color: var(--vu-logo-ink, #3b362e)"><rect x="70" y="36" width="46" height="16" rx="1.5" fill="none" style="stroke: var(--vu-logo-box, #3b362e)" stroke-width="1.6"/><text x="93" y="48.6" text-anchor="middle" font-size="12" font-weight="900" letter-spacing="0.5" fill="currentColor" stroke="none">MXL</text></g></g>`;
 })();
 
 /** The vertical VU's face alone (the movement every module shares; installKnobDefs for its gradients, moveVane on its
  *  `.ir-vu-needle`): the fader strips' meter in the Ward-Beck.ca and McCurdy.ca themes (Faders.WBSps.ca strip-meter.ts) */
 export const vuMeterSvg = (): string => vuSvg();
+/**
+ * The vertical VU's dial drawn once (user, 2026-12-11: "render one, copy it paste it"; #65: 75 elements a meter, 126 on
+ * the page): all but the needle is two symbols in the defs, the housing, card and scale behind the needle and the glass in
+ * front, and each meter is a copy (<use>) of them around its own needle. The symbols' holder is an .ir-vu, so the themes'
+ * rules for the dial (`.theme-apk .ir-vu .ir-vu-glass` …) style the one drawing, and so every copy.
+ */
+const VU_VIEW = 'viewBox="18 10 144 420" preserveAspectRatio="none"';
+const VU_DIAL_DEFS = `<svg id="irvu-defs" class="ir-vu" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">`
+  + `<symbol id="irVuBack" ${VU_VIEW}>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="18" y="10" width="144" height="420" rx="4" fill="#0b0b0c"/></g>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/></g>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="28" y="20" width="124" height="400" rx="2" fill="#2b2823"/></g>`
+  + `<g clip-path="url(#ir-vu-lens)">`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect class="ir-vu-card" x="28" y="20" width="124" height="400" style="fill: var(--vu-card, var(--ir-vu-face, url(#ir-vu-card)))"/></g>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-top)" style="opacity: var(--vu-lamp, var(--ir-vu-lamp, 1))"/></g>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-bot)" style="opacity: var(--vu-lamp, var(--ir-vu-lamp, 1))"/></g>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="28" y="20" width="23" height="400" fill="url(#ir-vu-slot)"/><line x1="51" y1="20" x2="51" y2="420" stroke="#5c5446" stroke-width="1"/></g>`
+  + VU_SCALE + `</g></symbol>`
+  + `<symbol id="irVuFront" ${VU_VIEW}><g clip-path="url(#ir-vu-lens)">`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-h)" pointer-events="none"/></g>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-v)" pointer-events="none"/></g>`
+  + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><path d="M 32,25 Q 90,19 148,25" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/><path d="M 32,415 Q 90,421 148,415" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/></g>`
+  + `</g><g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="22" y="14" width="136" height="412" rx="3" fill="none" stroke="#111" stroke-width="1.5"/></g></symbol></svg>`;
 function vuSvg(_v?: PanelVu): string {
-  return `<svg viewBox="18 10 144 420" preserveAspectRatio="none" aria-hidden="true">`
-    + `<g class="ir-vu-glass"><rect x="18" y="10" width="144" height="420" rx="4" fill="#0b0b0c"/></g>`
-    + `<g class="ir-vu-glass"><rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/></g>`
-    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" rx="2" fill="#2b2823"/></g>`
-    + `<g clip-path="url(#ir-vu-lens)">`
-    + `<g class="ir-vu-glass"><rect class="ir-vu-card" x="28" y="20" width="124" height="400" fill="url(#ir-vu-card)"/></g>`
-    + `<g class="ir-vu-glass"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-top)"/></g>`
-    + `<g class="ir-vu-glass"><rect class="ir-vu-lamp" x="28" y="20" width="124" height="400" fill="url(#ir-vu-lamp-bot)"/></g>`
-    + `<g class="ir-vu-glass"><rect x="28" y="20" width="23" height="400" fill="url(#ir-vu-slot)"/><line x1="51" y1="20" x2="51" y2="420" stroke="#5c5446" stroke-width="1"/></g>`
-    + VU_SCALE
-    + `<g class="ir-vu-needle" transform="translate(0 ${vuY(-20)})"><polygon class="ir-vu-glass" points="30,4 86,4 86,8 30,9" fill="rgba(0,0,0,0.32)"/>`
+  return `<svg ${VU_VIEW} aria-hidden="true"><use href="#irVuBack" x="18" y="10" width="144" height="420"/>`
+    + `<g clip-path="url(#ir-vu-lens)"><g class="ir-vu-needle" transform="translate(0 ${vuY(-20)})"><polygon class="ir-vu-glass" points="30,4 86,4 86,8 30,9" fill="rgba(0,0,0,0.32)"/>`
     + `<polygon class="ir-vu-vane" points="26,-3.5 85,-1.8 85,1.8 26,3.5" fill="url(#ir-vu-vane)"/><line x1="28" y1="-1.5" x2="84" y2="-0.8" stroke="#ff9c85" stroke-width="0.8" opacity="0.8"/>`
-    + `<rect x="26" y="-7" width="14" height="14" rx="1.5" fill="#7a1509"/></g>`
-    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-h)" pointer-events="none"/></g>`
-    + `<g class="ir-vu-glass"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-v)" pointer-events="none"/></g>`
-    + `<g class="ir-vu-glass"><path d="M 32,25 Q 90,19 148,25" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/><path d="M 32,415 Q 90,421 148,415" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/></g>`
-    + `</g><g class="ir-vu-glass"><rect x="22" y="14" width="136" height="412" rx="3" fill="none" stroke="#111" stroke-width="1.5"/></g></svg>`;
+    + `<rect x="26" y="-7" width="14" height="14" rx="1.5" fill="#7a1509"/></g></g>`
+    + `<use href="#irVuFront" x="18" y="10" width="144" height="420"/></svg>`;
 }
 
 /** The skirt's and caps' gradients, once in the document (a rack's own copy would go dark while its tab is hidden): [highlight, body, edge] (the plugin's `Cap::colours`). */
@@ -599,6 +622,7 @@ function meterFaceHtml(f: InsertFace): string {
 export function installKnobDefs(): void {
   if (!document.getElementById('ir-skirt')) document.body.insertAdjacentHTML('beforeend', KNOB_DEFS);
   if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
+  if (!document.getElementById('irvu-defs')) document.body.insertAdjacentHTML('beforeend', VU_DIAL_DEFS);
 }
 
 /**

@@ -267,3 +267,7 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-vusq svg > path:first-of-ty
 .ir-mod[data-ir-follows] .ir-tape-4 { position: relative; left: -26%; width: 126%; }
 .ir-mod[data-ir-follows] .ir-tape-4::after { content: ''; position: absolute; top: 0; bottom: 0; left: 19%; width: 5%; pointer-events: none;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.22) 45%, rgba(255, 255, 255, 0.28) 55%, rgba(0, 0, 0, 0) 100%); }
+
+/* The vertical VU's dial is one symbol copied into each meter (insert-rack.ts VU_DIAL_DEFS): a theme's selectors do not
+   reach inside a copy, so what a theme changes in it is set as custom properties (--vu-glass, --vu-card, --vu-lamp,
+   --vu-ink, --vu-red, --vu-logo-wbs/-mc/-mxl, --vu-logo-ink, --vu-logo-box), each theme in its own file. */

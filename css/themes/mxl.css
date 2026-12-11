@@ -695,6 +695,8 @@ body.theme-mxl .ir-vu .ir-vu-ink > g:not(.ir-vu-red) { fill: #fff; stroke: #fff;
 body.theme-mxl .ir-vu .ir-vu-red { fill: #ff4a3d; stroke: #ff4a3d; }
 body.theme-mxl .ir-vu .ir-vu-logo-mxl rect { stroke: #fff; }
 body.theme-mxl .ir-vu .ir-vu-logo-mxl text { fill: #fff; }
+body.theme-mxl { --vu-logo-wbs: none; --vu-logo-mxl: inline; } /* the VU dial's copies (insert-rack.css) */
+body.theme-mxl .ir-vu { --vu-card: url(#ir-vu-card-mxl); --vu-lamp: 0; --vu-ink: #fff; --vu-red: #ff4a3d; --vu-logo-ink: #fff; --vu-logo-box: #fff; }
 /* the small square VU (square-vu.ts: the MP8, POD02, M406M …) as the VU: blue face, white ink, no lamp (user,
    2026-12-08: "the bg of the small square vu should be blue in the MXL mode like the vu meter") */
 body.theme-mxl .ir-vusq .ir-vu-card { fill: url(#ir-vu-card-mxl); }

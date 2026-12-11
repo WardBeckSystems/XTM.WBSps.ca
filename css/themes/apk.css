@@ -534,6 +534,7 @@ body.theme-apk { --wbs-ext-trim: linear-gradient(90deg, #ffd3a3 0%, #ef9442 45%,
 .theme-apk .ir-vu .ir-vu-logo :is(path, rect, text) { fill: #fff; stroke: none; }
 .theme-apk .ir-vu .ir-vu-logo-mxl rect { fill: none; stroke: #fff; }
 .theme-apk .ir-vu .ir-vu-vane { fill: #fff; }
+.theme-apk .ir-vu { --vu-glass: none; --vu-ink: #fff; --vu-logo-ink: #fff; --vu-logo-box: #fff; } /* the VU dial's copies (insert-rack.css) */
 
 /* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): APK.audio: slanted slots, black on the dark plate, an orange rim. Worn by the M7886
    turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
