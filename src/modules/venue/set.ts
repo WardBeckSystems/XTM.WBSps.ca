@@ -23,6 +23,23 @@ import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 
 export type V3 = [number, number, number];
 
+/** the fader's scribble strip drawing (masking-tape.ts ink, a 100 × 30 path) on a ring of the tube, its top or its
+ *  foot (user, 2026-12-10: "the drawings that are on the scribble strip … the top and the bottom of the tube") */
+function inkOn(g: CanvasRenderingContext2D, d: string, cx: number, cy: number, rx: number, ry: number, dpr: number): void {
+  let path: Path2D;
+  try { path = new Path2D(d); } catch { return; }
+  g.save();
+  g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.clip();
+  // the strip across the ring: 100 wide over the ring's width, 30 tall over its depth (at least a third of the width)
+  const sy = Math.max(ry, rx / 3) * 2 / 30;
+  g.translate(cx - rx, cy - 15 * sy);
+  g.scale(rx * 2 / 100, sy);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.lineWidth = 1.6 * dpr / Math.max(0.01, Math.min(rx * 2 / 100, sy));
+  g.strokeStyle = 'rgba(245,245,240,0.95)'; g.stroke(path);
+  g.restore();
+}
+
 export interface Colours {
   screen: string; floor: string; board: string; edge: string; drop: string; ink: string; legend: string; live: string;
   pick: string; off: string; spk: string; field: string; seat: string; glass: string;
@@ -224,16 +241,21 @@ export class PlaceSet {
       // DEMO (meter-column.ts): an event pretended on every position
       const demo = demoOn(), has = !!p.flow || demo, sig = demo ? demoDb(p.n) : peak(p.dbfs);
       const live = (demo || (this.c.online && !!p.flow)) && p.on && sig > LIVE_DB && p.level_db > -60;
-      const body = !has || !p.on ? c.off : live ? c.live : c.legend;
+      // coloured to the console (the fader's tape, user 2026-12-10: "the coloured hats and bottoms … matching the fader
+      // colours"); no colour on its tape: the theme's (live green, assigned legend, off grey)
+      const tint = faderTapes.col[p.n], ink = faderTapes.ink[p.n];
+      const body = tint || (!has || !p.on ? c.off : live ? c.live : c.legend);
       const [fx, fy] = yf === y0 ? [bx, by] : this.P([X, yf, Z]);
       g.beginPath(); g.ellipse(fx, fy, rx * 1.35, ry * 1.35, 0, 0, Math.PI * 2);
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
       g.lineWidth = (p.n === this.picked ? 2.5 : 1.2) * dpr; g.strokeStyle = p.n === this.picked ? c.pick : body || c.off; g.stroke();
+      if (ink) inkOn(g, ink, fx, fy, rx * 1.35, ry * 1.35, dpr);
       if (yf !== y0) { g.save(); g.setLineDash([3 * dpr, 3 * dpr]); g.lineWidth = dpr; g.beginPath(); g.moveTo(fx, fy); g.lineTo(bx, by); g.stroke(); g.restore(); }
       // the column a floating AMS-81 (meter-column.ts), as tall as its level, lit by what it plays
       if (hgt > 0) {
         const { vu, pk } = vuOf(`${this.place.key}.${p.n}`, (demo || this.c.online) && has && p.on ? sig : -120);
-        drawColumn({ g, dpr, bx, by, tx, ty, rx, ry, vu, pk, off: c.off, cap: p.n === this.picked ? c.pick : body, dim: !has, tint: faderTapes.col[p.n] });
+        drawColumn({ g, dpr, bx, by, tx, ty, rx, ry, vu, pk, off: c.off, cap: p.n === this.picked ? c.pick : body, dim: !has, tint });
+        if (ink) inkOn(g, ink, tx, ty, rx, ry, dpr);
       }
       drawProp(d, what, X, y0, Z);
       g.textAlign = 'center'; g.textBaseline = 'bottom';

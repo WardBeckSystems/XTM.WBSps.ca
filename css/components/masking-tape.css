@@ -59,7 +59,7 @@
 .tape-style-keys .scope-tab-btn { padding: 4px 8px; }
 
 /* MYDO: 1960s embossed plastic label tape: glossy vinyl, raised white capitals off a hand-turned wheel */
-html[data-tape-style="mydo"] .mtape, html[data-tape-style="mydo"] .mtape-tools button[data-tc] { --mydo: #151618; }
+html[data-tape-style="mydo"] :where(.mtape, .mtape-tools button[data-tc]) { --mydo: #151618; } /* :where: the colours below win on the swatches too */
 html[data-tape-style="mydo"] [data-tc="yellow"] { --mydo: #b8860e; }
 html[data-tape-style="mydo"] [data-tc="red"] { --mydo: #b4231c; }
 html[data-tape-style="mydo"] [data-tc="orange"] { --mydo: #c45a12; }
@@ -95,7 +95,7 @@ html[data-tape-style="mydo"] .mtape-in { text-transform: inherit; letter-spacing
 html[data-tape-style="mydo"] .mtape-ink path { stroke: #f3f3ee; }
 
 /* SISTER: a desktop label printer's tape: white laminate (a coloured tape a pale tint), crisp black machine print */
-html[data-tape-style="sister"] .mtape, html[data-tape-style="sister"] .mtape-tools button[data-tc] { --sister: #fbfbf7; }
+html[data-tape-style="sister"] :where(.mtape, .mtape-tools button[data-tc]) { --sister: #fbfbf7; }
 html[data-tape-style="sister"] .mtape[data-tc]:not([data-tc="masking"], [data-tc="white"]) { --sister: color-mix(in srgb, var(--tape, #fbfbf7) 42%, #fff); }
 html[data-tape-style="sister"] .mtape-tools button[data-tc="yellow"] { --sister: #f9ebaa; }
 html[data-tape-style="sister"] .mtape-tools button[data-tc="red"] { --sister: #f7b9b0; }
