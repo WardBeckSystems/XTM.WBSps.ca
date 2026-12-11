@@ -55,6 +55,7 @@ import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
 import { initGestureHints } from './app/gesture-hints';
+import { initModulePage } from './modules/module-page';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initNoSound } from './app/no-sound';
 import { watchBays } from './modules/wbs-module';
@@ -87,6 +88,7 @@ import { BoxingView } from '../PLACE.BOXING.WBSps.ca/web';
 import { SwimmingView } from '../PLACE.SWIMMING.WBSps.ca/web';
 import { FadersView } from '../Faders.WBSps.ca/web';
 import { SummingView } from '../Faders.WBSps.ca/web/summing';
+import { ConsoleEqView, SummingFxView } from '../Faders.WBSps.ca/web/console-inserts';
 import { A566View } from '../A566.WBSps.ca/web';
 import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { ComsView } from '../COMS.WBSps.ca/web';
@@ -289,6 +291,10 @@ export async function initApp(): Promise<void> {
   }
   const summingStageEl = document.getElementById('summingStage');
   if (summingStageEl) new SummingView(summingStageEl).build();
+  const consoleEqEl = document.getElementById('consoleEqStage');
+  if (consoleEqEl) new ConsoleEqView(consoleEqEl).build();
+  const summingFxEl = document.getElementById('summingFxStage');
+  if (summingFxEl) new SummingFxView(summingFxEl).build();
   const a566StageEl = document.getElementById('a566Stage');
   if (a566StageEl) new A566View(a566StageEl).build();
   const schematicStageEl = document.getElementById('schematicStage');
@@ -404,6 +410,7 @@ export async function initApp(): Promise<void> {
   initLowerUnitSwitcher();
   initRackRatio();
   initRackPan();
+  initModulePage(); // hold any module's model number: its back end, repo, series and consoles
   initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();
   initNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix

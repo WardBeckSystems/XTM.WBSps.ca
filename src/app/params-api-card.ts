@@ -19,7 +19,7 @@ import { bodyOf, knownParams, rangeOf, readParams, shown, type Param } from './p
 
 /** XTM view (its `…Stage` id less "Stage") → the Tap modules (plugin names) whose parameters it shows */
 const VIEW_MODULES: Record<string, string[]> = {
-  faders: ['faders'], fadersRoute: ['faders'], summing: ['faders'],
+  faders: ['faders'], fadersRoute: ['faders'], summing: ['faders'], consoleeq: ['racks'], summingfx: ['racks'],
   coms: ['coms'], ifb: ['coms'],
   monitor: ['headphones', 'bluetooth'],
   p160: ['pods'], a566: ['a566'], premix: ['premix'], carts: ['carts'], distribution: ['dist'],
