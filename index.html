@@ -186,6 +186,8 @@
       <div class="meter-unit routing-unit" id="filtersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
+      <!-- CLD (CLD.WBSps.ca): the Crazy Long Delay, one input, outputs 15, 30, 60, 120 minutes late -->
+      <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
       <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
@@ -307,6 +309,10 @@
           <button type="button" class="footer-view-btn" id="btnViewReverb" data-view="reverb" role="menuitemradio" aria-checked="false" title="REVERB: RBX30 stereo springs, REMT plates, DLY-1K delays, the RMA-404 defects, as inserts on any router input">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">reverb</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCld" data-view="cld" role="menuitemradio" aria-checked="false" title="CLD: the Crazy Long Delay: one input, four outputs 15, 30, 60 and 120 minutes late, with an ENABLE">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CLD</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewCompressor" data-view="compressor" role="menuitemradio" aria-checked="false" title="Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input)">
             <span class="footer-view-led"></span>
@@ -995,7 +1001,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.11</span>
+            <span class="build-stamp">v26.12.11-2</span>
           </div>
         </div>
       </div>
