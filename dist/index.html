@@ -110,9 +110,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-Dkk97tkp.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/gooseneck-DEw_H32X.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-DFg5s5o-.css">
+  <script type="module" crossorigin src="./assets/main-jF9DPRmc.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/gooseneck-BNCYk8-L.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-CTK8dbC4.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -241,7 +241,7 @@
       <div class="meter-unit routing-unit" id="loudspeakersStage" style="display: none;"></div>
 
       <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
-      <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS|RX 1-8|RX 9-16" style="display: none;"></div>
       <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
       <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
 
@@ -1008,7 +1008,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.11-26</span>
+            <span class="build-stamp">v26.12.11-27</span>
           </div>
         </div>
       </div>
@@ -1113,7 +1113,7 @@
         <div>• <strong style="color:#f8fafc;">MXL:</strong> every flow in every domain, with its age (“8m old”). Hover for start time and path.</div>
         <div>• <strong style="color:#f8fafc;">LEDs:</strong> <span style="color:#22c55e;">green</span> live / writing · <span style="color:#e5a91a;">amber</span> MXL flow · <span style="color:#ef4444;">red</span> test point / Dante · dark = not live · dashed = not seen now.</div>
         <div>• <strong style="color:#ef4444;">● METER</strong> the card on the meters (test point).</div>
-        <div>• <strong style="color:#eab308;">⇄ ROUTED</strong> a router receiver (network / MoIP) has it.</div>
+        <div>• <strong style="color:#eab308;">⇄ ROUTED</strong> a RECEIVERS line has it.</div>
         <div>• <strong style="color:#f8fafc;">Click a card</strong> to point a receiver at it.</div>
       </div>
     </div>
