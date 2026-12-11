@@ -41,6 +41,9 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    done and the module that did it; typing anywhere in the open list filters it. **Dot matrix is a fixed width, always** (user, 2026-12-06): every character the
    same cell everywhere, never narrowed to fit. A key label is shortened to the screen's cells (`fitDots`: PRO,
    CONSMR, NONAUD, SAME A, PH 180, INVAL, 44.1K); a longer name shows its start and scrolls.
+   **MXL: the intercom is blue** (user, 2026-12-10): in the MXL theme every red of INTERCOM (COMS screens, the lamps
+   in the keys, TX lamps, the live-line ring) is the MXL's blue `#3aa8ff`; yellow names and green RX lamps stay
+   (css/themes/mxl.css, "INTERCOM in blue").
 6. **Meters at the top**, the module's width less 10 %. Never a new meter face (`METERS.md`).
 7. **Hold the model number** of a FILTERS or COMPRESSOR module to see inside it: the module moves to the first place
    and the rest of the rack becomes its deep settings, modules of PCB green: IN VU · PREAMP · its measured curve (3)

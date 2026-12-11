@@ -699,3 +699,18 @@ body.theme-mxl.theme-mxl.theme-mxl.theme-mxl {
   --spk-grille-plate: #0b2140;
   --spk-grille-rim: #1f6fb0;
 }
+
+/* ═════ INTERCOM in blue (user, 2026-12-10: "maybe all the red intercom becomes BLUE in the MXL"): the COMS screens,
+   the lamps in the keys, the TX lamps and the live-line ring, red everywhere else, the MXL's blue here. Yellow
+   screens (the user's names) and the green RX lamps stay. ═════ */
+body.theme-mxl .coms-mod .coms-screen:not(.coms-yellow) { background: #02060d; }
+body.theme-mxl .coms-mod .coms-screen:not(.coms-yellow) svg { filter: drop-shadow(0 0 1px rgba(58, 168, 255, 0.6)); }
+body.theme-mxl .coms-mod .coms-screen .dm-dots[fill="#ff3b2f"] { fill: #3aa8ff; stroke: #3aa8ff; }
+body.theme-mxl .coms-mod .coms-screen .dm-dots[fill="#2a0907"] { fill: #06182b; stroke: #06182b; }
+body.theme-mxl .coms-mod .coms-test svg { filter: brightness(1.2) drop-shadow(0 0 1.4px rgba(58, 168, 255, 0.95)); }
+body.theme-mxl .coms-mod :is(.coms-order, .coms-name, .coms-test, .coms-pick):is(:hover, :focus-visible) { outline-color: rgba(58, 168, 255, 0.55); }
+body.theme-mxl .coms-mod .coms-yellow.coms-name:is(:hover, :focus-visible) { outline-color: rgba(255, 210, 31, 0.55); }
+body.theme-mxl .coms-mod .coms-order.coms-live { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px #3aa8ff, 0 0 8px 1px rgba(58, 168, 255, 0.7); }
+body.theme-mxl .coms-mod .coms-key .coms-led { background: radial-gradient(circle at 40% 35%, #0a2a4d 0%, #04121f 75%, #000 100%); }
+body.theme-mxl .coms-mod .coms-key.active .coms-led { background: radial-gradient(circle at 40% 35%, #b3dcff 0%, #2b8fff 55%, #06336b 100%); box-shadow: 0 0 4px 1px rgba(43, 143, 255, 0.8); }
+body.theme-mxl .coms-mod .ir-led-red { --ir-led-off-hi: #0a2a4d; --ir-led-off: #04121f; --ir-led-hi: #b3dcff; --ir-led: #2b8fff; --ir-glow: rgba(43, 143, 255, 0.75); }

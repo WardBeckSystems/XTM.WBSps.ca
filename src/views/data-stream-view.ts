@@ -700,17 +700,20 @@ export class DataStreamView {
     const order = [...new Set(gensAll.map((f) => txGroup(f.flow_id, f.label)))];
     const gens = gensAll.sort((a, b) => order.indexOf(txGroup(a.flow_id, a.label)) - order.indexOf(txGroup(b.flow_id, b.label))).map((f) => f.flow_id);
     const racks = [...FILTER_FACES, ...COMPRESSOR_FACES].filter((m) => !m.follows).map((m) => m.id); // meter modules have no DSP, no flow
+    // each flow looked up by id once a frame, not searched for again per transmitter (2026-12-10: per frame)
+    const byId = new Map<string, any>(live.map((f) => [f.flow_id, f]));
     const extra: [string, string][] = [
-      ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(live.find((f) => f.flow_id === id)?.label ?? id)]),
+      ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(byId.get(id)?.label ?? id)]),
       ...racks.map((id): [string, string] => [DataStreamView.rackFlowId(id), id]),
     ];
     this.rackNames = new Map(racks.map((id) => {
-      const out = live.find((f) => f.flow_id === DataStreamView.rackFlowId(id))?.label as string | undefined;
-      return [DataStreamView.rackFlowId(id), out ? `${id} ${out.split('.').pop()}` : id];
+      const fid = DataStreamView.rackFlowId(id);
+      const out = byId.get(fid)?.label as string | undefined;
+      return [fid, out ? `${id} ${out.split('.').pop()}` : id];
     }));
     for (const [id, name] of extra) TX.push([id, `MXL67-${TX.length + 1} · ${name}`]);
     const flows: any[] = live.length ? TX.map(([id, name]) => {
-      const f = live.find((x) => x.flow_id === id);
+      const f = byId.get(id);
       return f ? { ...f, label: name } : { flow_id: id, label: name, idle: true,
         channel_count: 2, sample_rate: 48000, write_head: 0, buffer_length: this.RING_CAPACITY, channels: [] };
     }) : [];
