@@ -486,9 +486,8 @@ export function rxScrewClick(e: Event): boolean {
  *  rack number and the module's place in it ("EQ2·3"), at the foot's bottom left. Set as a rack draws (InsertRack). */
 const modIds = new Map<string, string>();
 export const modIdHtml = (id: string | undefined) => (id ? `<div class="mod-id" aria-hidden="true">${id}</div>` : '');
-/** number `faces` rack by rack: a new rack at a rackBreak, or after ten modules */
-function numberRacks(faces: InsertFace[], code: string): void {
-  let rack = 1, ch = 0;
+/** number `faces` rack by rack: a new rack at a rackBreak, or after ten modules (from rack `rack`, `ch` places used) */
+function numberRacks(faces: InsertFace[], code: string, rack = 1, ch = 0): void {
   for (const f of faces) {
     if ((f.rackBreak && ch) || ch >= 10) { rack++; ch = 0; }
     ch++;
@@ -564,7 +563,24 @@ export function installKnobDefs(): void {
   if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
 }
 
-/** Draws a rack of `faces` into `el` and drives it. */
+/**
+ * A rack of faces in another view's bay (the INTERCOM's turret chains, COMS.WBSps.ca; user, 2026-12-10: "Right beside
+ * each announcer turret I would like an EQ and Compressor and GATE"): the rack's element is a display: contents
+ * wrapper in the host's bay, so its faces are drawn bare (no bay of their own) and laid out with the host's modules.
+ */
+export interface InsertHost {
+  /** the element whose showing wakes the rack (its own element has no box to watch) */
+  seen: HTMLElement;
+  /** the modules' IDs: the rack number and the places the host's module takes before the first face */
+  rack?: number;
+  places?: number;
+  /** the deep view stands in the host's module's place: the break that module carries (rack-ratio.ts) */
+  deepBreak?: 'rack' | 'page';
+  /** the deep settings opened (the module's id) or closed (null), before the rack draws them */
+  onDeep?: (id: string | null) => void;
+}
+
+/** Draws a rack of `faces` into `el` and drives it (`host`: inside another view's bay, InsertHost). */
 export class InsertRack {
   /** the module whose deep settings are open (null: the rack) */
   private deep: string | null = null;
@@ -574,7 +590,15 @@ export class InsertRack {
   private drawn: Element | null = null;
   private moving = false;
   /** `code`: the rack's short name on each module's ID (EQ, DYN, FX) */
-  constructor(private el: HTMLElement, private faces: InsertFace[], code = '') { numberRacks(faces, code); }
+  constructor(private el: HTMLElement, private faces: InsertFace[], code = '', private host?: InsertHost) { numberRacks(faces, code, host?.rack, host?.places); }
+  /** what is watched for showing: the rack's element, or the host's */
+  private get seen(): HTMLElement { return this.host?.seen ?? this.el; }
+  /** the deep settings of `id` open (null: closed), the host told first */
+  private setDeep(id: string | null): void {
+    if (id === this.deep) return;
+    this.deep = id;
+    this.host?.onDeep?.(id);
+  }
 
   /** Hold the model number: the deep settings open (or close). */
   private hold(e: PointerEvent): boolean {
@@ -591,7 +615,7 @@ export class InsertRack {
   }
 
   private openDeep(id: string | null): void {
-    this.deep = id;
+    this.setDeep(id);
     this.render();
     // its own address (user, 2026-12-05: "this needs a URL"): #filters/mxl/m462, a refresh or a link opens it again
     const [view = '', skin = ''] = location.hash.slice(1).split('/');
@@ -604,13 +628,13 @@ export class InsertRack {
     const named = (location.hash.slice(1).split('/')[2] ?? '').toLowerCase();
     const f = named ? this.faces.find((x) => x.id.toLowerCase() === named) : undefined;
     const want = f?.id ?? (this.deep && !named ? null : this.deep);
-    if (want !== this.deep) { this.deep = want; this.render(); }
+    if (want !== this.deep) { this.setDeep(want); this.render(); }
   }
 
   build(): this {
     installKnobDefs();
     racks.onChange(() => this.render());
-    racks.watch(this.el); // lazy: polled only while on screen
+    racks.watch(this.seen); // lazy: polled only while on screen
     void inserts.whenReady().then(() => this.render()); // the panels' defaults
     this.fromAddress();
     this.render();
@@ -633,10 +657,12 @@ export class InsertRack {
       const v = t && deepValue(t);
       if (v) { racks.set(v[0], { [v[1]]: v[2] }); this.render(); }
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.deep && this.el.offsetParent !== null) this.openDeep(null); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.deep && this.seen.offsetParent !== null) this.openDeep(null); });
     // lazy: the lamps' frame loop only while on screen, and drawn only when the TAP said something new, the rack was
     // drawn again, or a vane is still on its way
-    shownFrames(this.el, () => {
+    shownFrames(this.seen, () => {
+      // in a host's bay: nothing while its faces are on another of the host's tabs (rack-ratio.ts .rack-spill)
+      if (this.host && this.el.querySelector('.ir-slot')?.classList.contains('rack-spill')) return;
       if (racks.stamp === this.stamp && !this.moving && this.el.firstElementChild === this.drawn) return;
       this.stamp = racks.stamp;
       this.drawn = this.el.firstElementChild;
@@ -689,7 +715,17 @@ export class InsertRack {
     const refocus = () => { if (at >= 0 && document.activeElement === document.body) this.el.querySelectorAll<HTMLElement>(REACH)[at]?.focus({ preventScroll: true }); };
     const f = this.deep ? this.faces.find((x) => x.id === this.deep) : undefined;
     if (!f) {
-      this.el.innerHTML = `<div class="wbs-bay ir-bay">${this.faces.map(faceHtml).join('')}</div>`;
+      const faces = this.faces.map(faceHtml).join('');
+      this.el.innerHTML = this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`;
+      refocus();
+      return;
+    }
+    if (this.host) {
+      // in a host's bay: the module where the host's module stood (its break), its deep settings the rest of that rack
+      const brk = this.host.deepBreak;
+      const face = faceHtml({ ...f, rackBreak: !!brk }).replace('data-rack-break="rack"', `data-rack-break="${brk ?? 'rack'}"`);
+      this.el.innerHTML = `${face}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu))}`;
+      paintCurve(this.el, f.id);
       refocus();
       return;
     }
