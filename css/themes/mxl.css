@@ -356,6 +356,9 @@ body.theme-mxl {
   --wbs-ink: #eaf3ff;
   --wbs-legend: #4fe3ff;
   --wbs-edge: transparent;
+  /* no aluminium extrusion on the modules: the seams the bay's dark blue (user, 2026-12-10: "MXL theme shall have no
+     aluminum extrusion metal on the modules") */
+  --wbs-ext-trim: linear-gradient(90deg, #040a1c 0 100%);
 }
 
 /* ═════ from css/skins/wbs-dark-console.css ═════ */
@@ -726,3 +729,7 @@ body.theme-mxl .coms-mod .coms-order.coms-live { box-shadow: inset 0 1px 2px rgb
 body.theme-mxl .coms-mod .coms-key .coms-led { background: radial-gradient(circle at 40% 35%, #0a2a4d 0%, #04121f 75%, #000 100%); }
 body.theme-mxl .coms-mod .coms-key.active .coms-led { background: radial-gradient(circle at 40% 35%, #b3dcff 0%, #2b8fff 55%, #06336b 100%); box-shadow: 0 0 4px 1px rgba(43, 143, 255, 0.8); }
 body.theme-mxl .coms-mod .ir-led-red { --ir-led-off-hi: #0a2a4d; --ir-led-off: #04121f; --ir-led-hi: #b3dcff; --ir-led: #2b8fff; --ir-glow: rgba(43, 143, 255, 0.75); }
+
+/* the M7880 station's badge: MXL's, not WBS (COMS coms.css) */
+body.theme-mxl .coms-stn .coms-badge .coms-badge-wbs { display: none; }
+body.theme-mxl .coms-stn .coms-badge .coms-badge-mxl { display: block; }

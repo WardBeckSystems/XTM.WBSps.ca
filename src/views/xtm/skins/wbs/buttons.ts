@@ -5,8 +5,9 @@
  */
 import { BX, BY, BW, BH } from '../../layout/wbs-layout';
 
-/** place: a transform per key (the MXL unit stands them in a column), else the row as drawn */
-export function renderButtons(place?: (b: string, i: number) => string): string {
+/** place: a transform per key (the MXL unit stands them in a column), else the row as drawn; big: larger labels (the MXL
+ *  column draws the keys at half size: user, 2026-12-10: "larger font") */
+export function renderButtons(place?: (b: string, i: number) => string, big = false): string {
   return Object.keys(BX).map((b, i) => {
     const x = BX[b] ?? 1385;
     const y = BY;
@@ -15,8 +16,8 @@ export function renderButtons(place?: (b: string, i: number) => string): string 
     const botH = bh - topH - 5;
     return `
           <g class="xtm-btn" id="xtm_btn_${b}" data-btn="${b}" style="cursor:pointer"${place ? ` transform="${place(b, i)}"` : ''}>
-            <text class="xt-btn-lbl" id="xtm_btn_lbl_${b}" x="${x + BW / 2}" y="206" font-size="14" font-weight="900" text-anchor="middle"
-                  fill="#ffffff" letter-spacing="1.5">${b}</text>
+            <text class="xt-btn-lbl" id="xtm_btn_lbl_${b}" x="${x + BW / 2}" y="${big ? 219 : 206}" font-size="${big ? 23 : 14}" font-weight="900" text-anchor="middle"
+                  fill="#ffffff" letter-spacing="${big ? 0.5 : 1.5}">${b}</text>
             <rect id="xtm_btn_border_${b}" x="${x}" y="${y}" width="${BW}" height="${bh}" rx="2"
                   fill="#0b0d10" stroke="#1f2937" stroke-width="2"/>
             <rect id="xtm_btn_top_${b}" x="${x + 3}" y="${y + 3}" width="${BW - 6}" height="${topH}" rx="1"

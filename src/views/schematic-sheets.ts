@@ -664,7 +664,7 @@ export function intercom(d: J, W = 2560): Drawn {
     s += T(x0 - 104, y + 4, esc(name), 'sc-pin sc-bold') + T(76, y - 4, esc(cut(rxOf(name), 30)), 'sc-tiny sc-mono');
     // the first row of each kind of panel says which module it is
     const kind = /^(LINE|PNL|STN)1$/.exec(name)?.[1];
-    if (kind) s += T(x0 - 104, y - 14, { LINE: 'M494 LINES', PNL: 'M7880 PANELS', STN: 'M7886 TURRETS (MIC GATED)' }[kind]!, 'sc-micro sc-bold');
+    if (kind) s += T(x0 - 104, y - 14, { LINE: 'M7887 LINES', PNL: 'M7880 PANELS', STN: 'M7886 TURRETS (MIC GATED)' }[kind]!, 'sc-micro sc-bold');
     s += L(x0 - 40, y, xr, y, 'sc-ink sc-busline');
     const lvl = d.src_dbfs?.[name];
     if (typeof lvl === 'number' && lvl > -100) s += T(x0 - 44, y - 4, `${lvl.toFixed(0)}`, 'sc-tiny', 'end');
@@ -691,7 +691,7 @@ export function intercom(d: J, W = 2560): Drawn {
     // turret; a talk bus and PARTY are the M451's
     const pk = /^(LINE|PNL|STN)(\d)$/.exec(name);
     const ifb = /^IFB(\d)$/.exec(name)?.[1], aux = /^AUX(\d)$/.exec(name)?.[1];
-    const far = pk ? [`${{ LINE: 'M494', PNL: 'M7880', STN: 'M7886' }[pk[1]!]} ${pk[2]}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : ifb ? [`IFB ${ifb}`] : aux ? [`M479 ${aux}`] : [];
+    const far = pk ? [`${{ LINE: 'M7887', PNL: 'M7880', STN: 'M7886' }[pk[1]!]} ${pk[2]}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : ifb ? [`IFB ${ifb}`] : aux ? [`M479 ${aux}`] : [];
     far.forEach((f, k) => {
       const by = yb + 250 + k * 34;
       s += L(x, yb + 236 + k * 34, x, by - 2, 'sc-ink', ' marker-end="url(#sc-arrow)"') + `<rect x="${x - (cw - 8) / 2}" y="${by}" width="${cw - 8}" height="22" class="sc-box"/>` + T(x, by + 15, f, 'sc-micro sc-bold', 'middle');
@@ -703,7 +703,7 @@ export function intercom(d: J, W = 2560): Drawn {
     s += `<rect x="${x0 - 50}" y="${y0 - 64}" width="${xr - x0 + 60}" height="${yb - y0 + 84}" class="sc-box sc-anc"/>` + T(x0 - 44, y0 - 70, 'MATRIX', 'sc-tiny sc-bold');
     // the destination groups over the columns
     let j0 = 0;
-    for (const [g, re] of [['TALK BUSES', /^TB/], ['LINES · M494', /^LINE/], ['PANELS · M7880', /^PNL/], ['TURRETS · M7886', /^STN/], ['PARTY', /^PARTY/], ['IFB', /^IFB/], ['AUX', /^AUX/]] as [string, RegExp][]) {
+    for (const [g, re] of [['TALK BUSES', /^TB/], ['LINES · M7887', /^LINE/], ['PANELS · M7880', /^PNL/], ['TURRETS · M7886', /^STN/], ['PARTY', /^PARTY/], ['IFB', /^IFB/], ['AUX', /^AUX/]] as [string, RegExp][]) {
       const k = dst.filter((n) => re.test(n)).length;
       if (!k) continue;
       const xa = x0 + j0 * cw + 4, xb = x0 + (j0 + k) * cw - 4;
@@ -717,7 +717,7 @@ export function intercom(d: J, W = 2560): Drawn {
     'ROWS = SOURCES (THE RECEIVERS), COLUMNS = DESTINATIONS. A CLOSED CROSSPOINT ROUTES THE ROW TO THE COLUMN AT ITS LEVEL.',
     'EVERY CROSSPOINT IS AN EXTERNAL CONTROL: POST /api/coms {xp: {src, dst, on, db}} (DOTTED).',
     'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8, PNL 1-8, PARTY AND AUX 1-4 GO OUT AS AES67.',
-    'EVERY PANEL IS ITS OWN ENDPOINT: LINE n = M494, PNL n = M7880, STN n = M7886 TURRET (3 CH: SPEAKER, HEADSET L, R); TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
+    'EVERY PANEL IS ITS OWN ENDPOINT: LINE n = M7887, PNL n = M7880, STN n = M7886 TURRET (3 CH: SPEAKER, HEADSET L, R); TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
     'A TURRET\'S ROW IS ITS MIC, OPEN WHILE MIC ON OR TALKBACK; EVERY LINE, PANEL AND TURRET ON PARTY HEARS IT LESS ITS OWN VOICE.',
     'IFB n TALKS STRAIGHT INTO THAT IFB (ITS PROGRAM DUCKS); AUX n SUMS INTO THE FADERS\' AUX n BEFORE ITS M479.',
     'THE STATIONS, IFBs AND TALKBACK KEYS ARE ON THE NEXT SHEET.',

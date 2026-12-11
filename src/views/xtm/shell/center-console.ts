@@ -132,7 +132,7 @@ export function renderCenterConsole(on: boolean): string {
           ${renderVintageWbsCenter(on)}
 
           <!-- Mode & Source / Up & Down Front-Panel Buttons -->
-          ${mxl ? renderButtons(mxlKey) : renderButtons()}
+          ${mxl ? renderButtons(mxlKey, true) : renderButtons()}
 
           <!-- MXL: the Audio Eye under the VFD: the meters' Left and Right (the lit input's ring, channels 1 and 2), 330
                square, the plate's right part to itself (user, 2026-12-10: "eye larger and the eye should be displaying the

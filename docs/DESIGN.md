@@ -365,11 +365,11 @@ have their own URL for their panel", "it should be the module id", "click the sc
 ### Every intercom panel its own endpoint
 
 (user, 2026-12-09: "the intercom matrix should be much larger", "the announcer turrets and the panels and the intercoms
-are all different panels", "8 announce turrets, then 8 panels then 8 module panels".) LINE n = the M494 (COMS rack),
+are all different panels", "8 announce turrets, then 8 panels then 8 module panels".) LINE n = the M7887 (COMS rack; its own model no., not the console's M494, 2026-12-10; still addressed …/M494.n),
 PNL n = the M7880 (PANELS tabs; still addressed …/M494.n, its keys `M7880.n`), STN n = the M7886 turret (TURRETS tabs).
 Each has its own receiver (`line<n>` / `pnl<n>` / `stn<n>`, picked at its RX lamp), its own MATRIX row and column, its own
 transmit (`wbs-coms-line<n>`, `wbs-coms-pnl<n>`, the turret's 3-ch `wbs-coms-stn<n>`) and its own name (LINE n / PNL n /
-STN n). Panel keys act on their own kind (M494 → other LINEs, M7880 → other PNLs); cross-kind routes are made on the
+STN n). Panel keys act on their own kind (M7887 → other LINEs, M7880 → other PNLs); cross-kind routes are made on the
 MATRIX. LINE and PNL each have a CUE input (`cue<n>`, `pnlcue<n>`). The MATRIX is 32 × 41: two modules five wide, a whole
 rack (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns grouped), ← PANELS on the second half.
 
