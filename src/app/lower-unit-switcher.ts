@@ -1292,6 +1292,10 @@ export function initLowerUnitSwitcher(): void {
     const { from, to } = (e as CustomEvent).detail ?? {};
     let page = +((e as CustomEvent).detail?.page ?? 0);
     if (!(from in STAGES) || !(to in STAGES)) return;
+    // the console's triangle (ROUTE · EQ · FADER, user 2026-12-10): a key names its channel's bank, so the rack it opens
+    // shows that channel's eight
+    const bank = (e as CustomEvent).detail?.bank;
+    if (typeof bank === 'number' && CONSOLE_PAIR.includes(to as LowerUnitMode)) bankLead = bank;
     const pages = +(document.getElementById(STAGES[to as LowerUnitMode].ids[0]!)?.dataset.rackPages || 1);
     page = Math.max(0, Math.min(page, pages - 1));
     if (twoRacks()) {

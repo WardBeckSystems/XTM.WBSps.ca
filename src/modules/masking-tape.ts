@@ -180,7 +180,7 @@ export function maskingTape(store: TapeStore | null, id: string, fallback: strin
 
 /** The tape `el` clicked: write on it (Enter or a click away keeps it, Escape leaves it), its colours and the pencil
  *  in a bar under it. `done` draws the rack again. */
-export function editTape(el: HTMLElement, store: TapeStore, done: () => void, max = 12): void {
+export function editTape(el: HTMLElement, store: TapeStore, done: () => void, max = 12, unstack?: () => void): void {
   if (el.querySelector('.mtape-in')) return;
   const id = el.dataset.mtape!;
   const before = { text: store.text[id], col: store.col[id], ink: store.ink[id] };
@@ -236,6 +236,17 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
   rub.textContent = 'CLEAR';
   rub.addEventListener('click', () => { path.setAttribute('d', ''); });
   bar.append(pen, rub);
+  // a tape over older ones (an M470F's sources, stacked): UNSTACK peels the old ones off from under it (user,
+  // 2026-12-10: "if they want it off the stack they clear it in the label maker")
+  if (unstack) {
+    const peel = document.createElement('button');
+    peel.type = 'button';
+    peel.className = 'mtape-word';
+    peel.textContent = 'UNSTACK';
+    peel.title = 'Peel the older tapes (the sources before) off from under this one';
+    peel.addEventListener('click', () => { unstack(); peel.disabled = true; });
+    bar.append(peel);
+  }
   bar.addEventListener('pointerdown', (p) => p.preventDefault()); // the label keeps its caret
   document.body.append(bar);
   const place = () => {
