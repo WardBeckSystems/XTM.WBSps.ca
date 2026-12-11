@@ -110,9 +110,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-BAhBWErh.js"></script>
+  <script type="module" crossorigin src="./assets/main-RjlAxDFE.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/gooseneck-CZ72Usot.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-WedrOp4o.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-BP_-jgLh.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -228,12 +228,14 @@
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
       <div class="meter-unit routing-unit" id="sprocketsStage" style="display: none;"></div>
         <!-- SCANALYZERS' two racks are MUSIC (chords, notes, rhythm, guitar) and SPECTRUM (spectrum, waterfall, assay) (user, 2026-12-05) -->
+        <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
       <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
       <!-- the IFBs, a rack of their own beside the monitors (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors") -->
       <div class="meter-unit routing-unit" id="ifbStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="loudspeakersStage" style="display: none;"></div>
 
       <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
@@ -282,11 +284,15 @@
           </button>
           <button type="button" class="footer-view-btn" id="btnViewMonitoring" data-view="monitoring" role="menuitemradio" aria-checked="false" title="Monitoring (the M475As: Cue/HP, the speakers and every hardware output; the Bluetooth devices)">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">monitoring</span>
+            <span class="footer-view-name">MONITORING</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewIfb" data-view="ifb" role="menuitemradio" aria-checked="false" title="IFB: the eight headphone interrupts (program in the ear, a producer's talk cutting in), a rack of their own">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">IFB</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLoudspeakers" data-view="loudspeakers" role="menuitemradio" aria-checked="false" title="LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LOUDSPEAKERS</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye)">
             <span class="footer-view-led"></span>
@@ -435,6 +441,10 @@
           <button type="button" class="footer-view-btn" id="btnViewScanalyzers" data-view="scanalyzers" role="menuitemradio" aria-checked="false" title="SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MUSIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewNielsen" data-view="nielsen" role="menuitemradio" aria-checked="false" title="NIELSEN: eight watermark decoders, each an input, its square VU and the codes it finds">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NIELSEN</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Routing: the router, its inputs (CH 1-8) × its outputs (MTR 1-4, RTR 1-12)">
             <span class="footer-view-led"></span>
@@ -987,7 +997,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.10-22</span>
+            <span class="build-stamp">v26.12.10-24</span>
           </div>
         </div>
       </div>
