@@ -64,6 +64,10 @@ rebuilt once a frame, only for their own statebase keys, and not on every releas
   (`rack-patch.ts rootClassOnly`), not rebuilt.
 - A canvas draws text with its `direction` given (Rosetta sets it once): an inherited one restyles the page first.
 - The end of a reveal fits again only if a module came out another width (a hidden tab's 0 × 0 is not a size).
+- A module that changed only inside its `<select>`s (the flow lists filling in) has those set in place
+  (`rack-patch.ts patchSelects`), its dot screens kept.
+- A `resize` listener does nothing for the view switch's dispatched event (`isTrusted` false) if a ResizeObserver
+  already watches its box, and nothing at all while its view is hidden.
 
 ## Trace of 2026-12-11 (#65-#71)
 

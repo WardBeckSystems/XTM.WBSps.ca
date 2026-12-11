@@ -28,7 +28,7 @@
  */
 
 import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
-import { shownEvery } from '../modules/visible-loop';
+import { shownEvery, isShown } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { vectorPdfOf } from './pdf-pages';
@@ -242,7 +242,8 @@ export class SchematicView {
     };
     foot();
     shownEvery(this.el, 1000, foot);
-    window.addEventListener('resize', () => { foot(); if (this.el.offsetWidth) this.fit(); });
+    // only while it shows (hidden it measured the footer on every view switch's resize, XTM#66); shownEvery runs foot on show
+    window.addEventListener('resize', () => { if (isShown(this.el)) { foot(); this.fit(); } else this.fitted = false; });
     return this;
   }
 

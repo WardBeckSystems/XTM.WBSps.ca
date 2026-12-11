@@ -44,12 +44,46 @@ export function patchRack(host: HTMLElement, html: string): boolean {
       any = true;
       return;
     }
+    // only its pickers' lists changed (the flows' names and titles as the TAP answers): those <select>s set in place,
+    // their dot screens kept (dot-select.ts follows their value), the module not swapped (#66: every module of FADERS
+    // swapped as its lists filled in, the longest frame left in opening it)
+    // (its own classes with them, as above)
+    if (was !== undefined && o.tagName === n.tagName && patchSelects(o, n, was.replace(CLASS1, '$1'), h.replace(CLASS1, '$1'))) {
+      if (o.className !== n.className) {
+        const keep = Array.from(o.classList).filter((c) => c.startsWith('rack-'));
+        o.className = n.className;
+        if (keep.length) o.classList.add(...keep);
+      }
+      drawnFrom.set(o, h);
+      any = true;
+      return;
+    }
     drawnFrom.set(n, h);
     if (o.tagName !== n.tagName) { o.replaceWith(n); any = true; return; }
     swapPiece(o, n);
     any = true;
   });
   return any;
+}
+
+const SELECT = /<select\b[^>]*>[\s\S]*?<\/select>/g;
+/** `was` and `h` the same but inside their <select>s: each changed one set in place in `live` (from `nu`'s) */
+function patchSelects(live: Element, nu: Element, was: string, h: string): boolean {
+  const a = was.match(SELECT), b = h.match(SELECT);
+  if (!a || !b || a.length !== b.length || was.replace(SELECT, '<select>') !== h.replace(SELECT, '<select>')) return false;
+  const ls = live.querySelectorAll('select'), ns = nu.querySelectorAll('select');
+  if (ls.length !== b.length || ns.length !== b.length) return false;
+  b.forEach((sel, i) => {
+    if (sel === a[i]) return;
+    const l = ls[i]!, m = ns[i]!;
+    const up = l.dataset.dmUp; // upgraded to a dot screen (dot-select.ts): stays so
+    for (const at of Array.from(l.attributes)) if (!m.hasAttribute(at.name) && at.name !== 'data-dm-up') l.removeAttribute(at.name);
+    for (const at of Array.from(m.attributes)) if (l.getAttribute(at.name) !== at.value) l.setAttribute(at.name, at.value);
+    if (up) { l.dataset.dmUp = up; l.classList.add('dm-hidden-select'); }
+    l.innerHTML = m.innerHTML;
+    l.value = m.value;
+  });
+  return true;
 }
 
 /** two drawings of a module the same but for the class of its outermost element */
