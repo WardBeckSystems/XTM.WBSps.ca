@@ -10,7 +10,10 @@
 
 import { TAPE_COLOURS } from './masking-tape';
 
-export const PG_CAP = (() => {
+/** The cap drawn once, as a symbol in the defs (installPgDefs); every fader shows a copy (<use>) of it (user,
+ *  2026-12-11: "render one, copy it paste it"; #65: ~95 elements a cap, every fader on the page). What differs from cap
+ *  to cap comes in through custom properties: --cap-fill (the body), --cap-grime (the worn cream cap's specks). */
+const PG_CAP_ART = (() => {
   // grooves: light ridge then its shadow, from the drawing; the middle one is the white line
   const ribs = [15, 21, 33, 46, 77, 90, 102, 108].map((y) => `<rect y="${y}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${y + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
   const end = (d: string) => `<path d="${d}" fill="url(#pgfCapEnd)" opacity=".85"/>`;
@@ -23,15 +26,16 @@ export const PG_CAP = (() => {
     const x = 3 + rnd() * 74.5, y = 6 + rnd() * 114, r = 0.35 + rnd() * rnd() * 1.6;
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" opacity="${(0.25 + rnd() * 0.5).toFixed(2)}"/>`;
   }).join('') + `<ellipse cx="14" cy="96" rx="9" ry="5" opacity=".12"/><ellipse cx="62" cy="30" rx="11" ry="4" opacity=".1"/>`;
-  return `<svg class="pgf-cap" viewBox="0 0 80.5 126" aria-hidden="true">`
-    + `<path class="pgf-body" d="${body}" fill="url(#pgfCapBody)"/>`
+  return `<symbol id="pgfCap" viewBox="0 0 80.5 126">`
+    + `<path class="pgf-body" d="${body}" style="fill: var(--cap-fill, url(#pgfCapBody))"/>`
     + end('M5 4Q40.25 16 75.5 4L73 8.5Q40.25 19 7.5 8.5Z') + end('M5 122Q40.25 110 75.5 122L73 117.5Q40.25 107 7.5 117.5Z')
     + ribs
     + `<rect y="61" width="80.5" height="3.2" fill="#e8e5de" opacity=".92"/><rect y="64.2" width="80.5" height="1.8" fill="#0f0f0f" opacity=".65"/>`
-    + `<g class="pgf-grime" fill="#4a3f2c">${grime}</g>`
+    + `<g class="pgf-grime" fill="#4a3f2c" style="display: var(--cap-grime, none)">${grime}</g>`
     + `<path class="pgf-shade" d="${body}" fill="url(#pgfCapShade)"/>`
-    + `<path d="${body}" fill="none" stroke="#121212" stroke-width="1"/></svg>`;
+    + `<path d="${body}" fill="none" stroke="#121212" stroke-width="1"/></symbol>`;
 })();
+export const PG_CAP = `<svg class="pgf-cap" viewBox="0 0 80.5 126" aria-hidden="true"><use href="#pgfCap"/></svg>`;
 /**
  * The cap takes its channel's tape colour (user, 2026-12-08: "the fader cap should adopt the colour of the masking tape";
  * "if it is creme … a white that is a little creamy and dirty … if white it's new and white"; the cream one has specks of
@@ -46,6 +50,7 @@ const PG_CAP_DEFS = `<svg id="pgf-defs" width="0" height="0" style="position:abs
   + `<linearGradient id="pgfCapBody"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".18" stop-color="#262626"/><stop offset=".5" stop-color="#222"/><stop offset=".82" stop-color="#262626"/><stop offset="1" stop-color="#191919"/></linearGradient>`
   + `<linearGradient id="pgfCapEnd"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".3" stop-color="#9e9e9e"/><stop offset=".5" stop-color="#c8c8c8"/><stop offset=".7" stop-color="#9e9e9e"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient>`
   + `<linearGradient id="pgfCapShade"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".2" stop-color="#000" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".8" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>`
+  + PG_CAP_ART
   + `</defs></svg>`;
 /** The caps' gradients, once in the document */
 export function installPgDefs(): void {

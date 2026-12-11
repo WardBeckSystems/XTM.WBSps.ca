@@ -49,6 +49,8 @@ rebuilt once a frame, only for their own statebase keys, and not on every releas
 - Repeated marks are one path, not an element each (knob ticks and flutes, dots); a small readout in a button is its
   `::after` from a data attribute (COMS crosspoint dB), not a span. Page 95 k → 84.6 k elements (26.12.11-13).
 - A canvas's font is set only when it changes: each set restyles the page first.
+- A part drawn the same in every module (the P&G fader cap) is one `<symbol>` in the defs and a `<use>` in each
+  module; what differs comes in through custom properties (`--cap-fill`, `--cap-grime`). Page 84.6 k → 81.6 k.
 
 ## Trace of 2026-12-11 (#65-#71)
 
