@@ -103,7 +103,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    **FIND** (product review 2.4): the last key on the bar (across the top of the cog's page), a box over every view's
    name, its group, its tooltip and the model numbers the tooltip names; each hit says its group, a click or Enter opens
    it. A view's tooltip names the standards and models in it, so FIND finds them ("AES67": receivers, transmitters,
-   Discovery, DMF). **GUIDES**, the right-edge side bar, is on every view (not in popped-out racks); Settings is
+   Discovery, DMF). **GUIDES**, the right-edge side bar, shows only on the SETTINGS page (user, 2026-12-10: never over the racks); Settings is
    controls only.
    **One name per concept** (product review 2.5), on faces, tooltips, the Tap's manual and here; ids and addresses
    stay as they were:

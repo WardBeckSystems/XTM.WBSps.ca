@@ -111,6 +111,8 @@ export interface ColumnAt {
   vu: number; pk: number;
   /** the rim of an unlit ring (the theme's off colour); the top's colour (picked, live, legend) */
   off: string; cap: string;
+  /** the console's colour for its channel (the fader strip's tape, #rrggbb): the unlit rings in it, not grey */
+  tint?: string;
   /** no source: the rings faint */
   dim?: boolean;
 }
@@ -119,6 +121,11 @@ export interface ColumnAt {
  * A column as the AMS-81: sixteen rings floating up its height, each lit in its colour when the level reaches it
  * (the peak's ring too); its top a cap to lift it by.
  */
+const rgba = (hex: string, a: number): string => {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  return m ? `rgba(${parseInt(m[1]!, 16)},${parseInt(m[2]!, 16)},${parseInt(m[3]!, 16)},${a})` : hex;
+};
+
 export function drawColumn(a: ColumnAt): void {
   const { g, dpr, bx, by, tx, ty, rx, ry } = a, n = SEGS.length;
   const slot = 1 / n, fill = 0.62;
@@ -139,8 +146,9 @@ export function drawColumn(a: ColumnAt): void {
       side.addColorStop(0, 'rgba(0,0,0,0.35)'); side.addColorStop(0.35, 'rgba(255,255,255,0.28)'); side.addColorStop(1, 'rgba(0,0,0,0.45)');
       shape(); g.fillStyle = side; g.fill();
     } else {
-      shape(); g.fillStyle = a.dim ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)'; g.fill();
-      g.strokeStyle = a.off; g.globalAlpha = a.dim ? 0.25 : 0.5; g.lineWidth = 0.8 * dpr; g.stroke(); g.globalAlpha = 1;
+      // coloured to the console (user, 2026-12-10: "the piller of grey should be coloured to the console")
+      shape(); g.fillStyle = a.tint ? rgba(a.tint, a.dim ? 0.14 : 0.3) : a.dim ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)'; g.fill();
+      g.strokeStyle = a.tint ?? a.off; g.globalAlpha = a.dim ? 0.3 : a.tint ? 0.75 : 0.5; g.lineWidth = 0.8 * dpr; g.stroke(); g.globalAlpha = 1;
     }
   }
   // the cap: where the column is lifted

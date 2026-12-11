@@ -44,3 +44,6 @@
    the Settings drawer stays controls only. */
 /* not in a popped-out rack or lone panel, nor the meter bridge alone */
 html.xtm-popout .xtm-sidebar, html.xtm-tiny .xtm-sidebar { display: none; }
+/* the GUIDES tab only over the SETTINGS page, never over the racks' keys (user, 2026-12-10: "gides should only overlay
+   when in the settings") */
+body:not(.xtm-settings-page) .xtm-sidebar { display: none; }

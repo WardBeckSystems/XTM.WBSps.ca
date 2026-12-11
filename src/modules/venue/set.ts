@@ -19,6 +19,7 @@
 import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
 import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
 import { drawProp, type Prop } from './props';
+import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 
 export type V3 = [number, number, number];
 
@@ -232,7 +233,7 @@ export class PlaceSet {
       // the column a floating AMS-81 (meter-column.ts), as tall as its level, lit by what it plays
       if (hgt > 0) {
         const { vu, pk } = vuOf(`${this.place.key}.${p.n}`, (demo || this.c.online) && has && p.on ? sig : -120);
-        drawColumn({ g, dpr, bx, by, tx, ty, rx, ry, vu, pk, off: c.off, cap: p.n === this.picked ? c.pick : body, dim: !has });
+        drawColumn({ g, dpr, bx, by, tx, ty, rx, ry, vu, pk, off: c.off, cap: p.n === this.picked ? c.pick : body, dim: !has, tint: faderTapes.col[p.n] });
       }
       drawProp(d, what, X, y0, Z);
       g.textAlign = 'center'; g.textBaseline = 'bottom';
