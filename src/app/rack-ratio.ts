@@ -201,14 +201,19 @@ function fit(stage: HTMLElement, force = false): void {
   const W = stage.clientWidth, H = stage.clientHeight;
   if (W && H) {
     const sig = sigOf(stage, W, H);
-    if (!force && stage.classList.contains('rack-fitted') && fitSig.get(stage) === sig) return;
+    // shown again as it was fitted (its size, tab, theme and modules the same): its masks lifted, nothing measured
+    // (#66: every view's opening fitted its rack again, ~80 ms of its first frame)
+    if (!force && stage.classList.contains('rack-fitted') && fitSig.get(stage) === sig) {
+      if (stage.querySelector('.rack-mask')) liftMasks(stage);
+      return;
+    }
     fitSig.set(stage, sig);
-  } else fitSig.delete(stage);
+  }
   if (!W || !H) {
     maskPanels(stage);
-    // hidden: done again when shown; a stage that names its tabs has them in the menu already (user, 2026-12-05:
-    // CAPTURE "should be two tabs": SPROCKETS and MAG WRITER before the recorder is ever opened)
-    stage.classList.remove('rack-fitted');
+    // hidden: its fit kept (its blanks, tabs and sizes stay on it), done again on show only if what it was fitted to
+    // changed (sigOf: a module changed while hidden moves pieceRev); a stage that names its tabs has them in the menu
+    // already (user, 2026-12-05: CAPTURE "should be two tabs": SPROCKETS and MAG WRITER before the recorder is ever opened)
     const named = stage.dataset.rackPageNames?.split('|').length ?? 0;
     if (named > 1 && !stage.dataset.rackPages) {
       stage.dataset.rackPages = String(named);
