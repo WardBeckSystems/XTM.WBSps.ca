@@ -62,8 +62,11 @@ const lastAsk = new Map<string, number>();
 const linkFns = new Set<(online: boolean) => void>();
 export function onTapLink(fn: (online: boolean) => void): () => void { linkFns.add(fn); return () => linkFns.delete(fn); }
 const link = (online: boolean) => linkFns.forEach((fn) => { try { fn(online); } catch { /* the listener's own fault */ } });
-/** TAPs without the flow (older, or it failed): asked one by one */
-const noFlow = new Set<string>();
+/** TAPs without the flow (older, or it failed): asked one by one until the flow is tried again (hunting, user
+ *  2026-12-10: "it should always be hunting … if the tab is online try for it") */
+const noFlow = new Map<string, number>();
+const NO_FLOW_RETRY_MS = 15000;
+const flowless = (origin: string) => { const t = noFlow.get(origin); if (t && Date.now() > t) noFlow.delete(origin); return noFlow.has(origin); };
 
 function answer(a: Answer): Response {
   const empty = a.s === 204 || a.s === 205 || a.s === 304;
@@ -106,7 +109,7 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
     if (g.open) link(false);
     clearInterval(g.timer);
     flows.delete(origin);
-    if (!g.open) noFlow.add(origin);
+    if (!g.open) noFlow.set(origin, Date.now() + NO_FLOW_RETRY_MS);
     for (const [t, ws] of g.waiting) ws.forEach((w) => plainOnce(native, origin + t).then(w.resolve, w.reject));
     g.waiting.clear();
   };
@@ -167,14 +170,21 @@ export function installLocalNetworkFetch(): void {
   if (typeof window === 'undefined' || (window as any).__wbsLnaFetch) return;
   (window as any).__wbsLnaFetch = true;
   const publicPage = !LOOPBACK.test(location.hostname);
-  const native = window.fetch.bind(window);
+  const raw = window.fetch.bind(window);
+  // Chrome's Local Network Access (2026-12-10, every request "Blocked" from ward-beck.com): a request from a public
+  // https page to http://localhost says it means the loopback, or it is blocked as mixed content
+  const native: typeof fetch = (input, init) => raw(input, { ...init, targetAddressSpace: 'loopback' } as RequestInit);
   const NativeES = window.EventSource;
+  // hunt again the moment the tab is back online or back in view: no cooling down, the flow tried again
+  const hunt = () => { if (navigator.onLine && document.visibilityState === 'visible') { cool.clear(); noFlow.clear(); } };
+  addEventListener('online', hunt);
+  document.addEventListener('visibilitychange', hunt);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     let url: URL | null = null;
     try {
       url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.href);
     } catch { /* not a URL we can read */ }
-    if (!url || !LOOPBACK.test(url.hostname)) return native(input, init);
+    if (!url || !LOOPBACK.test(url.hostname)) return raw(input, init);
     const key = url.host;
     if (held) throw new TypeError(`Failed to fetch (${key}: local network access not granted)`);
     const c = cool.get(key);
@@ -183,7 +193,7 @@ export function installLocalNetworkFetch(): void {
     // a plain GET (no body, no headers, no abort of its own) joins the flow; anything else goes now
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const plain = method === 'GET' && !(input instanceof Request) && !init?.body && !init?.headers && !!NativeES
-      && !noFlow.has(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream');
+      && !flowless(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream');
     try {
       const res = plain ? await fromFlow(native, NativeES, url, init?.signal) : await native(input, init);
       cool.delete(key);
@@ -235,7 +245,8 @@ async function checkPermission(): Promise<void> {
         if (st.state === 'denied' || st.state === 'prompt') {
           // a request failed and Chrome has not granted access: hold every request until it does
           held = true;
-          st.onchange = () => { if (st.state === 'granted') { held = false; cool.clear(); } };
+          // allowed: the page again, so every stream and view starts over on the Tap
+          st.onchange = () => { if (st.state === 'granted') { held = false; cool.clear(); noFlow.clear(); location.reload(); } };
           return showPrompt(st.state);
         }
       } catch { /* this browser does not know the name */ }

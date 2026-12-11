@@ -189,6 +189,60 @@ function silenceInput(ctx: AppContext, sync: AudioSync, n: number): void {
   model.notify();
 }
 
+/** Is the meter on input `id`'s source? */
+function reaches(ctx: AppContext, id: string): boolean {
+  const a: any = ctx.audio;
+  const flow = a.mxlFeed?.flowId as string | undefined;
+  return id === 'tab' ? a.sourceType === 'system'
+    : id.startsWith('pod33') ? !!a.pod33Node || flow === 'wbs-flow-ref-tone'
+    : id === 'bitbuddy' ? !!a.bitBuddyNode || flow === 'wbs-flow-bit-spitter'
+    : id === 'netrx' || id === 'moiprx' ? flow === inputFlowId(id)
+    : id === 'dev:' && (ctx.webRouter as any)?.daemonOnline ? flow === 'wbs-flow-master-stereo'
+    : id.startsWith('dev:') ? a.sourceType === 'mic' || a.sourceType === 'mxl' || a.sourceType === 'system'
+    : true;
+}
+
+/**
+ * Always hunting for a source (user, 2026-12-10: "it should always be hunting for a [source] to connect with if it's
+ * there.... if the tab is online try for it"; "Both"): while the tab is online, in view and the meter on, the lit input
+ * that is not reaching the meters is applied again the moment the Tap answers (then at most every 10 s while it
+ * answers). With no Tap and nothing playing, the first click or key asks for a tab to share (Chrome only shows its
+ * picker on a gesture).
+ */
+export function huntInput(ctx: AppContext, sync: AudioSync): void {
+  let tapWas = false, triedAt = 0, armed = false;
+  const live = () => navigator.onLine && document.visibilityState === 'visible' && ctx.model.power && ctx.model.selectedInput > 0;
+  const onGesture = () => {
+    armed = false;
+    removeEventListener('pointerdown', onGesture, true);
+    removeEventListener('keydown', onGesture, true);
+    const a: any = ctx.audio, n = ctx.model.selectedInput;
+    if (!live() || (ctx.webRouter as any)?.daemonOnline || reaches(ctx, inputAssignment(n))) return;
+    if (inputAssignment(n) === 'tab') selectAssignedInput(ctx, sync, n);
+    else if (a.sourceType !== 'system') void ctx.audio.connectSystemAudio('browser');
+  };
+  const tick = () => {
+    if (!live()) return;
+    const n = ctx.model.selectedInput, id = inputAssignment(n);
+    const tap = !!(ctx.webRouter as any)?.daemonOnline;
+    const rose = tap && !tapWas;
+    tapWas = tap;
+    if (reaches(ctx, id)) return;
+    if (tap && id !== 'tab' && (rose || Date.now() - triedAt > 10000)) {
+      triedAt = Date.now();
+      console.info(`[input] INPUT ${n} (${id}) not on the meters with the Tap there: applied again`);
+      selectAssignedInput(ctx, sync, n);
+    } else if (!tap && !armed) {
+      armed = true;
+      addEventListener('pointerdown', onGesture, true);
+      addEventListener('keydown', onGesture, true);
+    }
+  };
+  setInterval(tick, 3000);
+  addEventListener('online', tick);
+  document.addEventListener('visibilitychange', tick);
+}
+
 /**
  * After a press: is the meter (VU, loudness) really on that input? If not (a source that did not
  * take, a feed left over from before), apply the input once more. Never re-asks for a tab.
@@ -199,16 +253,7 @@ function verifyInput(ctx: AppContext, sync: AudioSync, n: number, id: string, re
   verifyTimer = window.setTimeout(() => {
     const a: any = ctx.audio;
     if (!ctx.model.power || ctx.model.selectedInput !== n || inputAssignment(n) !== id) return; // moved on
-    const flow = a.mxlFeed?.flowId as string | undefined;
-    const ok =
-      id === 'tab' ? a.sourceType === 'system'
-      : id.startsWith('pod33') ? !!a.pod33Node || flow === 'wbs-flow-ref-tone'
-      : id === 'bitbuddy' ? !!a.bitBuddyNode || flow === 'wbs-flow-bit-spitter'
-      : id === 'netrx' || id === 'moiprx' ? flow === inputFlowId(id)
-      : id === 'dev:' && (ctx.webRouter as any)?.daemonOnline ? flow === 'wbs-flow-master-stereo'
-      : id.startsWith('dev:') ? a.sourceType === 'mic' || a.sourceType === 'mxl' || a.sourceType === 'system'
-      : true;
-    if (ok || !retry) return;
+    if (reaches(ctx, id) || !retry) return;
     if (id === 'tab' && !a.tabStream?.()) return; // the share is gone: only a click may ask again
     console.info(`[input] INPUT ${n} (${id}) did not reach the meters: applied again`);
     selectAssignedInput(ctx, sync, n);

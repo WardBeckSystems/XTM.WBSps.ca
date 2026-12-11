@@ -49,7 +49,10 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    and the rest of the rack becomes its deep settings, modules of PCB green: IN VU · PREAMP · its measured curve (3)
    · SETTINGS (3) · OUT VU. The curve is measured on the module's own DSP, not drawn from a formula.
 8. **Without the Tap** a rack is still drawn in colour, nothing lit, with a note that it needs the Ward-Beck Audio
-   Tap; never greyed out.
+   Tap; never greyed out. **Always hunting** (user, 2026-12-10): while the tab is online and in view the lit input is
+   applied again the moment the Tap answers; with no Tap the first click or key asks for a tab to share
+   (`huntInput`, `src/app/input-assign.ts`). Every Tap request says `targetAddressSpace: 'loopback'` (Chrome's Local
+   Network Access), and a flow that failed is tried again after 15 s (`src/core/local-network.ts`).
 9. **400-series knobs** (style guide, user, 2026-12-07; `panelKnobSvg` in `src/modules/insert-rack.ts`). Moulded
    black Bakelite lit from the top left, no flutes: skirt `#3c4047 → #1d1f23 → #0b0c0e`, black cap
    `#4d525a → #22252a → #101215`, crevice strokes `#08090b`, index and pointer lines `#f3f5f8`. **Non-winged**: base,

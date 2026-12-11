@@ -132,6 +132,7 @@ export class DataStreamView {
 
   build(ctx: AppContext): void {
     this.ctx = ctx;
+    this.eyeHosts.forEach((h) => this.hearWhileShown(h)); // watched before the build: they hear from now on
     if (!this.container) return;
     this.container.innerHTML = this.renderHtml();
     // The MXL ring buffers live in their own tab: Transmitters (#mxlStage).
@@ -171,7 +172,17 @@ export class DataStreamView {
     this.eyeCanvas = this.container.querySelector('#rcEyeCanvas') as HTMLCanvasElement | null;
     // the eye hears the metered blocks while it is on screen (as the VISUALIZERS do), no tap off it
     const audio = (this.ctx as any)?.audio;
-    if (this.eyeCanvas && audio?.blockTaps) onShown(this.eyeCanvas, (on) => { if (on) audio.blockTaps.add(this.meterRing.push); else audio.blockTaps.delete(this.meterRing.push); });
+    if (this.eyeCanvas) this.hearWhileShown(this.eyeCanvas);
+  }
+  /** the eyes on screen: the metered blocks feed the meter ring while any of them shows (one tap for them all) */
+  private eyesShown = new Set<Element>();
+  private hearWhileShown(el: Element): void {
+    const audio = (this.ctx as any)?.audio;
+    if (!audio?.blockTaps) return;
+    onShown(el, (on) => {
+      if (on) this.eyesShown.add(el); else this.eyesShown.delete(el);
+      if (this.eyesShown.size) audio.blockTaps.add(this.meterRing.push); else audio.blockTaps.delete(this.meterRing.push);
+    });
   }
 
   /**
@@ -472,12 +483,17 @@ export class DataStreamView {
     if (this.eyeHosts.includes(host)) return;
     this.eyeHosts.push(host);
     this.ringTimers.forEach((t) => t.watch(host));
+    this.hearWhileShown(host);
   }
 
   /** Draw one flow's ring eye (compact) into a canvas; idle dial when the flow has no ring. `chans`: only the first
    *  so many channels (2 = Left and Right, the XTM's own pair, for the MXL face's eye). */
   drawEyeFor(canvas: HTMLCanvasElement, flowId: string, chans = 0): void {
     let f = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows.find((x: any) => x.flow_id === flowId) : null;
+    // no live ring for the input (a shared tab, a sound card, no Tap yet): what the meters hear, as the data tab's eye
+    // (user, 2026-12-10: "the eagle is gone")
+    if (!f || f.idle || !f.channels?.some((c: any) => c?.max?.some((v: number) => v !== 0)))
+      f = this.meterRing.update(this.ctx?.audio, 'VU meter') ?? f;
     if (f && chans > 0 && (f.channel_count ?? 0) > chans) f = { ...f, channel_count: chans, channels: (f.channels ?? []).slice(0, chans) };
     const b = document.body.classList;
     this.drawScanalyzerEye(canvas, f ?? null, b.contains('theme-mccurdy-dark'), b.contains('theme-mccurdy') || b.contains('theme-mccurdy-light'), b.contains('theme-wbs-ca'), true, '');

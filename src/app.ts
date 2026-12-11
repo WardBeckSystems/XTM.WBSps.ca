@@ -33,7 +33,7 @@ import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
 import { initVfdMetric } from './app/vfd-metric';
 import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
-import { bindRouterMeterInputs, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
+import { bindRouterMeterInputs, huntInput, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
 import { createAudioSync } from './app/audio-sync';
 import { applyInitialAudioState, bindModelChange, bindFrontPanel, bindAudioUnlock } from './app/model-bindings';
 import { bindAudioCallbacks, initDeviceScan, initDeviceSelector } from './app/device-selector';
@@ -395,6 +395,7 @@ export async function initApp(): Promise<void> {
     void view.onButtonPressed?.(`INPUT_${n}`);
   };
   bindRouterMeterInputs(ctx);
+  huntInput(ctx, sync); // the lit input's source, hunted for while the tab is online (the Tap, or a tab share)
   bindModelChange(ctx, refs, sync);
   bindFrontPanel(ctx, sync);
   bindAudioUnlock(ctx, sync);
