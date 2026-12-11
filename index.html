@@ -232,6 +232,7 @@
       <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
       <!-- the IFBs, a rack of their own beside the monitors (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors") -->
       <div class="meter-unit routing-unit" id="ifbStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="loudspeakersStage" style="display: none;"></div>
 
       <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
       <div class="meter-unit routing-unit" id="receiversStage" style="display: none;"></div>
@@ -280,11 +281,15 @@
           </button>
           <button type="button" class="footer-view-btn" id="btnViewMonitoring" data-view="monitoring" role="menuitemradio" aria-checked="false" title="Monitoring (the M475As: Cue/HP, the speakers and every hardware output; the Bluetooth devices)">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">monitoring</span>
+            <span class="footer-view-name">MONITORING</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewIfb" data-view="ifb" role="menuitemradio" aria-checked="false" title="IFB: the eight headphone interrupts (program in the ear, a producer's talk cutting in), a rack of their own">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">IFB</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLoudspeakers" data-view="loudspeakers" role="menuitemradio" aria-checked="false" title="LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LOUDSPEAKERS</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye)">
             <span class="footer-view-led"></span>

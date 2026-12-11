@@ -70,6 +70,7 @@ import { LtcView } from '../LTC.WBSps.ca/web';
 import { CartsView } from './views/carts-view';
 import { PreMixView } from '../PreMix.WBSps.ca/web';
 import { StageView } from '../PLACE.STAGE.WBSps.ca/web';
+import { LoudspeakersView } from '../PLACE.STAGE.WBSps.ca/web/loudspeakers';
 import { ArenaView } from '../PLACE.ARENA.WBSps.ca/web';
 import { StadiumView } from '../PLACE.STADIUM.WBSps.ca/web';
 import { StudioView } from '../PLACE.STUDIO.WBSps.ca/web';
@@ -313,6 +314,8 @@ export async function initApp(): Promise<void> {
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
   // the IFBs (headphone interrupts), a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself
   // separate from the Monitors"; were the Monitoring rack's second tab); COMS runs them
+  const loudspeakersEl = document.getElementById('loudspeakersStage');
+  if (loudspeakersEl) new LoudspeakersView(loudspeakersEl).build();
   const ifbStageEl = document.getElementById('ifbStage');
   if (ifbStageEl) {
     ifbStageEl.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';
