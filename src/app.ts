@@ -33,7 +33,7 @@ import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
 import { initVfdMetric } from './app/vfd-metric';
 import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
-import { bindRouterMeterInputs, routerMeterInput, routerRowsOfButtons } from './app/input-assign';
+import { bindRouterMeterInputs, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
 import { createAudioSync } from './app/audio-sync';
 import { applyInitialAudioState, bindModelChange, bindFrontPanel, bindAudioUnlock } from './app/model-bindings';
 import { bindAudioCallbacks, initDeviceScan, initDeviceSelector } from './app/device-selector';
@@ -119,6 +119,16 @@ export async function initApp(): Promise<void> {
   const dbfsView = dbfsStageEl ? new DbfsView(dbfsStageEl) : null;
   const dataStageEl = document.getElementById('dataStage');
   const dataView = dataStageEl ? new DataStreamView(dataStageEl) : null;
+  // the MXL face's Audio Eye (center-console.ts #xtmMxlEye): the lit input's ring, while it shows
+  if (dataView && stageEl) {
+    dataView.watchEyes(stageEl);
+    shownEvery(stageEl, 50, () => {
+      const cv = document.getElementById('xtmMxlEye') as HTMLCanvasElement | null;
+      if (!cv) return;
+      const lit = model.power ? model.getSelectedInput() : 0;
+      dataView.drawEyeFor(cv, lit ? inputFlowId(inputAssignment(lit)) ?? '' : '');
+    });
+  }
   const routerStageEl = document.getElementById('routerStage');
   // The XTM's own VU meter (meter 0) in miniature: every router strip and transmitter card shows it
   // The square MXL meter (theme MXL) is read at the time of use: copies made once still follow a theme change

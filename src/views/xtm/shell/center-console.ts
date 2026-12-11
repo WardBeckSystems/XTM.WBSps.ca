@@ -131,6 +131,10 @@ export function renderCenterConsole(on: boolean): string {
           <!-- Mode & Source / Up & Down Front-Panel Buttons -->
           ${mxl ? renderButtons(mxlKey) : renderButtons()}
 
+          <!-- MXL: the Audio Eye under the knobs, the lit input's ring (user, 2026-12-10: "I would like these knobs moved
+               up and an audio eye installed here"); drawn by app.ts through the data view's drawEyeFor -->
+          ${mxl ? '<foreignObject class="xtm-mxl-eye" x="1893" y="246" width="158" height="158"><canvas xmlns="http://www.w3.org/1999/xhtml" id="xtmMxlEye" width="316" height="316" style="width:100%;height:100%;display:block"></canvas></foreignObject>' : ''}
+
           <!-- MONITOR level knob beside the input selector (only while the Audio Tap is online) -->
           ${renderMonitorKnob()}
           <!-- HP knob opposite it: the headphones on Cue/HP (the TAP's M475A headphone feed, /api/headphones) -->

@@ -64,13 +64,18 @@ const placeNow = (): [string, string] => {
   return PLACES.find(([v]) => v === k) ?? PLACES[0];
 };
 /** a sheet as wide as its strips need (a full insert rack runs past 2560) */
-const wide = (m: Parameters<typeof mixer>[0]) => mixer(m, Math.max(2560, 420 + m.strips.length * 135));
+/** a mixer sheet as wide as its strips need, 150 each, beside its masters (user, 2026-12-10: "spread this out", "i love
+ *  the ultra wide pages") */
+const wide = (m: Parameters<typeof mixer>[0]) => {
+  const busCtl = m.buses.reduce((k, b) => Math.max(k, b.ctls.length), 0);
+  return mixer(m, Math.max(2560, 230 + m.strips.length * 150 + (m.buses.length ? 320 + busCtl * 96 : 0)));
+};
 const RACKS: SheetDef[] = [
-  { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => mixer(fadersMixer(d)) },
-  { key: 'summing', name: 'SUMMING', api: '/api/faders', draw: (d) => mixer(summingMixer(d)) },
-  { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => mixer(premixMixer(d)) },
-  { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => mixer(podsMixer(d)) },
-  { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => mixer(a566Mixer(d)) },
+  { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => wide(fadersMixer(d)) },
+  { key: 'summing', name: 'SUMMING', api: '/api/faders', draw: (d) => wide(summingMixer(d)) },
+  { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => wide(premixMixer(d)) },
+  { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => wide(podsMixer(d)) },
+  { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => wide(a566Mixer(d)) },
   { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
   { key: 'coms-stations', name: 'STATIONS', api: '/api/coms', draw: (d) => intercomStations(d) },
   // the processing racks and the recorder (user, 2026-12-09: "there are no pages in the schematic of the dynamics and
@@ -78,7 +83,7 @@ const RACKS: SheetDef[] = [
   { key: 'filters', name: 'FILTERS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('FILTERS', 'FILTERS', d)) },
   { key: 'dynamics', name: 'DYNAMICS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('DYNAMICS', 'DYNAMICS', d)) },
   { key: 'reverb', name: 'REVERB', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('REVERB', 'REVERB · DELAY · DEFECTS', d)) },
-  { key: 'recorder', name: 'RECORDER', api: '/api/sprockets', always: true, draw: (d) => mixer(recorderMixer(d)) },
+  { key: 'recorder', name: 'RECORDER', api: '/api/sprockets', always: true, draw: (d) => wide(recorderMixer(d)) },
   // one placement sheet, the map picked (user, 2026-12-09: "one schematic", "the selected venue gets draw[n]")
   {
     key: 'placement', always: true,

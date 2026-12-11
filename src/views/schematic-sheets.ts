@@ -315,7 +315,9 @@ export function mixer(m: Mixer, W = 2560): Drawn {
     if (b.dbfs !== undefined && b.dbfs > -100) s += T(vx + 24, y - 12, `${b.dbfs.toFixed(0)}`, 'sc-tiny', 'middle');
   });
   if (m.buses.length) s += T(mx, bus0 - 40, 'MASTERS · BUS OUTPUTS', 'sc-head');
-  let H = Math.max(footY + 420, 1300);
+  // the notes their own space under the buses, above the title block (user, 2026-12-10: "this table of notes needs its
+  // own space above it"): schematic-view notes() writes them up from H − 250
+  let H = Math.max(footY + 640, 1300);
   let below = footY + 90;
   if (m.map) { s += planSvg(m.map, x0, below) + isoSvg(m.map, x0 + 960, below); H = Math.max(H, below + 560); }
   if (m.patch?.length) { const t = patchTable(m.patch, x0 + 1870, below, W - 70 - (x0 + 1870)); s += t.s; H = Math.max(H, below + t.h + 440); }
