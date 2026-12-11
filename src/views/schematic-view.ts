@@ -92,7 +92,17 @@ const RACKS: SheetDef[] = [
       const m = placeMixer(n, `/api/${k}`, d);
       // the field's size: each position's time to the centre point on the plan
       if (m.map && f) m.map.half = f.half;
-      return mixer({ ...m, talk: pat.filter((p) => p.box || p.ch > 16) });
+      // the patch table: every channel and where it patches (the positions: their flow off the network into POS n;
+      // the talent: their turret, then the console; the athletes: straight to the console)
+      const pos = new Map((m.map?.pos ?? []).map((p) => [p.n, p]));
+      const flowOf = new Map(m.strips.map((st, i) => [i + 1, st.flow ?? '']));
+      const chans: { ch: number; name: string; mic: string; at?: string; box?: string; to?: string }[] = pat.length ? pat : (m.map?.pos ?? []).map((p) => ({ ch: p.n, name: p.name, mic: '' }));
+      const patch = chans.map((r) => {
+        const p = r.ch <= 16 ? pos.get(r.ch) : undefined;
+        if (r.ch <= 16) return { ch: r.ch, name: p?.tape ? p.name : r.name, tape: p?.tape, mic: r.mic, source: flowOf.get(r.ch) || '—', point: `POS ${r.ch}` };
+        return { ch: r.ch, name: r.name, mic: r.mic, source: r.at ?? '—', point: r.box ? `${r.box} → ${r.to ?? 'CONSOLE'}` : r.to ?? 'CONSOLE' };
+      });
+      return mixer({ ...m, talk: pat.filter((p) => p.box || p.ch > 16), patch });
     },
   },
 ];

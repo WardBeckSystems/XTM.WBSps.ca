@@ -56,6 +56,8 @@ export interface Assign {
 export interface Strip {
   title: string;
   label?: string;
+  /** the label is the user's own (their masking tape): written on the sheet in red ballpoint (user, 2026-12-10) */
+  tape?: boolean;
   flow?: string;
   /** what selects it in the POST */
   body: string;
@@ -77,10 +79,12 @@ export interface Strip {
 export interface Bus { name: string; flow?: string; also?: string; body?: string; ctls: Ctl[]; dbfs?: number }
 /** a place's plan: its positions where they stand (x −1 left … 1 right, y its range front … back) */
 /** `half`: the field's half size in metres (a picked sport or place): each position's time to the centre from where it stands */
-export interface PlanMap { name: string; yr: [number, number]; half?: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; patched: boolean; dbfs?: number; level_db?: number; /** heard this late at the centre point (the TAP's delay_ms) */ ms?: number }[] }
+export interface PlanMap { name: string; yr: [number, number]; half?: [number, number]; pos: { n: number; x: number; y: number; on: boolean; name: string; /** the user's own name (red ballpoint) */ tape?: boolean; patched: boolean; dbfs?: number; level_db?: number; /** heard this late at the centre point (the TAP's delay_ms) */ ms?: number }[] }
 /** a placement's patch past its positions (Placements.WBSps.ca): talkers through their M7886 turret, athletes */
 export interface TalkRow { ch: number; name: string; mic: string; at?: string; role?: string; box?: string }
-export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap; talk?: TalkRow[] }
+/** a row of the patch table beside the plan (user, 2026-12-10: "a table of all the channels and their patch point") */
+export interface PatchCell { ch: number; name: string; tape?: boolean; mic: string; source: string; point: string }
+export interface Mixer { api: string; strips: Strip[]; buses: Bus[]; head: string; foot?: string; map?: PlanMap; talk?: TalkRow[]; patch?: PatchCell[] }
 export interface Drawn { W: number; H: number; body: string; notes: string[] }
 
 // ───────────────────────── the symbols ─────────────────────────
@@ -193,12 +197,16 @@ export function mixer(m: Mixer, W = 2560): Drawn {
     const x = x0 + sw * i + sw * 0.55, cx = x + sw * 0.36;
     // the input from the network, the strip's name
     const yIn = topY + 60;
-    if (st.flow !== undefined) s += dot(x, railY, 3) + L(x, railY, x, yIn - 4, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+    // its name, its tape and its source in a square box (user, 2026-12-10: "this gets cluttered … put the text in a
+    // square box", "and the source there as well"): the wire in stops at its top, the signal line leaves its foot
+    const bw = Math.min(150, sw * 0.66), bTop = topY - 7, bBot = topY + 39;
+    if (st.flow !== undefined) s += dot(x, railY, 3) + L(x, railY, x, bTop - 1, 'sc-ink', ' marker-end="url(#sc-arrow)"');
     // a bus of this rack wired straight in (under the network rail, not off it)
-    if (st.src) s += `<rect x="${x - 30}" y="${railY + 10}" width="60" height="18" class="sc-box"/>` + T(x, railY + 23, esc(st.src), 'sc-tiny sc-bold', 'middle') + L(x, railY + 28, x, yIn - 4, 'sc-ink', ' marker-end="url(#sc-arrow)"');
-    s += T(x, topY + 6, esc(st.title), 'sc-pin sc-bold', 'middle');
-    if (st.label) s += T(x, topY + 20, esc(cut(st.label.toUpperCase(), Math.round(sw / 6.5))), 'sc-pinsub', 'middle');
-    s += T(x, topY + 33, esc(st.flow ? cut(st.flow, Math.round(sw / 5.8)) : st.src ? 'DIRECT' : st.flow === undefined ? '' : 'NO SOURCE'), 'sc-pinsub sc-mono', 'middle');
+    if (st.src) s += `<rect x="${x - 30}" y="${railY + 6}" width="60" height="16" class="sc-box"/>` + T(x, railY + 18, esc(st.src), 'sc-tiny sc-bold', 'middle') + L(x, railY + 22, x, bTop - 1, 'sc-ink', ' marker-end="url(#sc-arrow)"');
+    s += `<rect x="${(x - bw / 2).toFixed(1)}" y="${bTop}" width="${bw.toFixed(1)}" height="${bBot - bTop}" class="sc-box sc-chbox"/>` + L(x, bBot, x, yIn);
+    s += T(x, topY + 6, esc(cut(st.title, Math.round(bw / 7))), 'sc-pin sc-bold', 'middle');
+    if (st.label) s += T(x, topY + 20, esc(cut(st.label.toUpperCase(), Math.round(bw / (st.tape ? 6.8 : 6.2)))), st.tape ? 'sc-pinsub sc-pen' : 'sc-pinsub', 'middle');
+    s += T(x, topY + 33, esc(st.flow ? cut(st.flow, Math.round(bw / 5.9)) : st.src ? 'DIRECT' : st.flow === undefined ? '' : 'NO SOURCE'), 'sc-pinsub sc-mono', 'middle');
     // its dotted external control drop from the URL, the POST body written on it
     const last = st.assign?.length ? bus0 + (st.assign.length - 1) * busP : ctlY + (st.ctls.length - 1) * pitch;
     s += dot(cx, apiY + 6, 2) + L(cx, apiY + 6, cx, last + 4, 'sc-api');
@@ -309,7 +317,9 @@ export function mixer(m: Mixer, W = 2560): Drawn {
   if (m.buses.length) s += T(mx, bus0 - 40, 'MASTERS · BUS OUTPUTS', 'sc-head');
   let H = Math.max(footY + 420, 1300);
   let below = footY + 90;
-  if (m.map) { s += planSvg(m.map, x0, below) + isoSvg(m.map, x0 + 960, below); below += 560; H = Math.max(H, below); }
+  if (m.map) { s += planSvg(m.map, x0, below) + isoSvg(m.map, x0 + 960, below); H = Math.max(H, below + 560); }
+  if (m.patch?.length) { const t = patchTable(m.patch, x0 + 1870, below, W - 70 - (x0 + 1870)); s += t.s; H = Math.max(H, below + t.h + 440); }
+  if (m.map) below += 560;
   if (m.talk?.length) { const top = below + 60; const t = talkSvg(m.talk, x0, top, Math.min(1500, W - 70 - x0)); s += t.s; H = Math.max(H, top + t.h + 320); }
   return { W, H, body: s, notes: [
     'DOTTED LINES = EXTERNAL CONTROL (HTTP API). THE TOP BUS IS THE URL; EACH STRIP\'S DROP CARRIES ITS POST BODY.',
@@ -362,6 +372,26 @@ function talkSvg(rows: TalkRow[], x: number, y: number, w: number): { s: string;
   return { s, h: yy - y };
 }
 
+/** The patch table (user, 2026-12-10: "on the right in the white space I want a table of all the channels and their
+ *  patch point"): every channel of the placement in a square box, ruled: CH · NAME · MIC · SOURCE · PATCH POINT. */
+function patchTable(rows: PatchCell[], x: number, y: number, w: number): { s: string; h: number } {
+  const cols: [string, number][] = [['CH', 0.06], ['NAME', 0.17], ['MIC', 0.24], ['SOURCE', 0.24], ['PATCH POINT', 0.29]];
+  const rh = 15, hh = 20, h = hh + rows.length * rh;
+  let s = T(x, y - 14, 'PATCH LIST', 'sc-head');
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="sc-box"/>` + L(x, y + hh, x + w, y + hh);
+  let cx = x;
+  const xs = cols.map(([, f]) => { const a = cx; cx += f * w; return a; });
+  cols.forEach(([n], i) => { if (i) s += L(xs[i], y, xs[i], y + h, 'sc-ink sc-wire2'); s += T(xs[i] + 4, y + 14, n, 'sc-tiny sc-bold'); });
+  const fit = (t: string, i: number) => esc(cut(t.toUpperCase(), Math.floor((cols[i][1] * w - 8) / (i === 3 ? 5.4 : 6.1))));
+  rows.forEach((r, k) => {
+    const ty = y + hh + k * rh + 11;
+    if (k) s += L(x, y + hh + k * rh, x + w, y + hh + k * rh, 'sc-ink sc-faint sc-wire2');
+    s += T(xs[0] + 4, ty, String(r.ch), 'sc-tiny sc-bold') + T(xs[1] + 4, ty, fit(r.name, 1), r.tape ? 'sc-tiny sc-pen' : 'sc-tiny')
+      + T(xs[2] + 4, ty, fit(r.mic, 2), 'sc-tiny') + T(xs[3] + 4, ty, fit(r.source, 3), 'sc-tiny sc-mono') + T(xs[4] + 4, ty, fit(r.point, 4), 'sc-tiny');
+  });
+  return { s, h: h + 10 };
+}
+
 /** A place's plan (user, 2026-12-08: "the places and the sports should have the map of the positions on the
  *  schematics"): the floor as a box (front at the foot, where the listener is), each position a numbered circle where
  *  it stands, filled when it is on and patched, its name beside it, its lead to the listener's mark. */
@@ -391,7 +421,7 @@ function planSvg(m: PlanMap, x: number, y: number): string {
     const ms = flight(m, p);
     if (ms !== undefined) s += T(a, b + 24, `${ms.toFixed(1)} ms`, 'sc-micro sc-bold', 'middle');
     s += `<circle cx="${a}" cy="${b}" r="11" class="sc-contact${p.on && p.patched ? ' sc-on' : ''}"/>` + T(a, b + 4, String(p.n), 'sc-tiny sc-bold', 'middle');
-    if (p.name && p.name !== `POS ${p.n}`) s += T(a + 15, b - 6, esc(cut(p.name, 16)), 'sc-micro');
+    if (p.name && p.name !== `POS ${p.n}`) s += T(a + 15, b - 6, esc(cut(p.name, 16)), p.tape ? 'sc-micro sc-pen' : 'sc-micro');
     if (p.dbfs !== undefined && p.dbfs > -100) s += T(a + 15, b + 8, `${p.dbfs.toFixed(0)} dBFS`, 'sc-micro');
   });
   return s;
@@ -432,7 +462,7 @@ function isoSvg(m: PlanMap, x: number, y: number): string {
     s += T(a, b - z - 8, String(p.n), 'sc-tiny sc-bold', 'middle');
     const ms = flight(m, p);
     if (ms !== undefined) s += T(a, b + 16, `${ms.toFixed(1)} ms`, 'sc-micro', 'middle');
-    if (p.name && p.name !== `POS ${p.n}`) s += T(a + rw + 4, b - z + 2, esc(cut(p.name, 12)), 'sc-micro');
+    if (p.name && p.name !== `POS ${p.n}`) s += T(a + rw + 4, b - z + 2, esc(cut(p.name, 12)), p.tape ? 'sc-micro sc-pen' : 'sc-micro');
   }
   return s;
 }
@@ -440,6 +470,13 @@ function isoSvg(m: PlanMap, x: number, y: number): string {
 // ───────────────────────── each rack, from its status ─────────────────────────
 
 type J = Record<string, any>;
+/** a strip's masking tape (the rack's tape store, masking-tape.ts `<prefix>.tapes`): what the user wrote on it wins the
+ *  label, and is written in red ballpoint (user, 2026-12-10: "the MASKING TAPE name should show up in red ink", "BIC pen") */
+const taped = (prefix: string, id: string, label?: string): { label?: string; tape?: boolean } => {
+  let t = '';
+  try { t = String(JSON.parse(localStorage.getItem(`${prefix}.tapes`) || '{}')[id] ?? '').trim(); } catch { /* private window */ }
+  return t ? { label: t, tape: true } : { label };
+};
 const pot = (key: string, v: number, lo = -60, hi = 10, unit = 'dB'): Ctl => ({ kind: 'pot', key, value: unit === 'dB' ? db(v) : `${typeof v === 'number' ? +v.toFixed(2) : v}${unit ? ` ${unit}` : ''}`, frac: frac(typeof v === 'number' ? v : lo, lo, hi) });
 const sw = (key: string, on: unknown): Ctl => ({ kind: 'sw', key, value: on ? 'TRUE' : 'FALSE', on: !!on });
 const sel = (key: string, v: unknown): Ctl => ({ kind: 'sel', key, value: String(v ?? '—') });
@@ -499,7 +536,7 @@ export function premixMixer(d: J): Mixer {
   const strips: Strip[] = [];
   for (const mx of mixers) {
     (mx.inputs ?? []).forEach((i: J, k: number) => strips.push({
-      title: `${mx.id} IN ${k + 1}`, label: i.label, flow: i.flow ?? '', body: `{id: "${mx.id}", input: ${k + 1}}`,
+      title: `${mx.id} IN ${k + 1}`, ...taped('xtm.premix', `${mx.id}.${k + 1}`, i.label), flow: i.flow ?? '', body: `{id: "${mx.id}", input: ${k + 1}}`,
       ctls: [pot('sens_db', i.sens_db, -15, 15), pot('level_db', i.level_db)], assign: [{ on: !!i.a }, { on: !!i.b }], dbfs: peak(i.dbfs),
     }));
   }
@@ -517,7 +554,7 @@ export function podsMixer(d: J): Mixer {
   return {
     api: '/api/pods', head: 'AUTOFADER · POD16 STEREO AUDIO FADERS (P160): IN 1 ⇄ IN 2, DUCKED BY A KEY', buses: [],
     strips: pods.map((p) => ({
-      title: p.id, label: p.in1_label, flow: p.in1 ?? '', body: `{id: "${p.id}"}`, out: p.out_flow, dbfs: peak(p.out_dbfs),
+      title: p.id, ...taped('xtm.p160', p.id, p.in1_label), flow: p.in1 ?? '', body: `{id: "${p.id}"}`, out: p.out_flow, dbfs: peak(p.out_dbfs),
       ctls: [{ ...val('in2', cut(p.in2 || '—', 18)), feed: !!p.in2 }, sel('mode', p.mode), sw('manual', p.manual), sel('select', p.select),
         { kind: 'pot', key: 'fader', value: p.fader === null || p.fader === undefined ? 'AUTO' : String(+(+p.fader).toFixed(2)), frac: p.fader ?? 0.5 },
         pot('time_s', p.time_s, 0, 5, 's'), sw('duck', p.duck), { ...val('duck_in', cut(p.duck_in || '—', 18)), feed: !!p.duck_in }],
@@ -531,7 +568,7 @@ export function a566Mixer(d: J): Mixer {
   return {
     api: '/api/a566', head: `A566 AUTOMATIC MIXER · gᵢ = wᵢLᵢ / ΣwL · GROUPS A B C · HOLD ${d.hold ? 'ON' : 'OFF'} (POST {hold})`,
     strips: ch.map((c) => ({
-      title: `${c.ch} ${c.name}`, label: c.label, flow: c.flow ?? '', body: `{ch: ${c.ch}}`,
+      title: `${c.ch} ${c.name}`, ...taped('xtm.a566', String(c.ch), c.label), flow: c.flow ?? '', body: `{ch: ${c.ch}}`,
       ctls: [pot('sens_db', c.sens_db, -15, 15), pot('weight_db', c.weight_db, -15, 15), pot('focus', c.focus, 0, 1, ''), sw('mute', c.mute), sw('auto', c.auto), sel('group', c.group), pot('duck_db', c.duck_db, -40, 0), val('gain', db(c.gain_db))],
       assign: (c.buses ?? []).map((v: boolean) => ({ on: !!v })), dbfs: c.dbfs,
     })),
@@ -565,7 +602,7 @@ export function recorderMixer(d: J | null): Mixer {
   return {
     api: '/api/sprockets', head: `RECORDER · ${t.length} M411 TRACKS → ${d?.flow ?? 'THE FILES'} · ARMED TRACKS WRITE THE FILES WHILE RECORDING`, buses: [],
     strips: t.map((x) => ({
-      title: `M411 TRK ${x.n}`, label: x.label || '', flow: x.flow ?? '', body: `{track: ${x.n}}`, dbfs: peak(x.dbfs),
+      title: `M411 TRK ${x.n}`, ...taped('xtm.sprockets', `TRK${x.n}`, x.label || ''), flow: x.flow ?? '', body: `{track: ${x.n}}`, dbfs: peak(x.dbfs),
       ctls: [sel('ch', x.ch ? `CH ${x.ch}` : 'SUM'), pot('gain_db', x.gain_db ?? 0, -20, 20), sw('scratch', x.scratch), sw('arm', x.arm)],
     })),
     foot: 'POST /api/sprockets {track, flow?, ch?, gain_db?, arm?, scratch?}. THE RECORD HEAD WRITES WAV FILES INTO THE BIN, A FOLDER A DAY.',
@@ -586,13 +623,13 @@ export function placeMixer(name: string, api: string, d: J | null): Mixer {
   return {
     api, head: `${name} · SIXTEEN POSITIONS: WHERE IT STANDS = PAN, HOW TALL = LEVEL · ${masters.length > 1 ? `${masters.length} M477 MASTERS` : 'M477 MASTER'}`,
     strips: pos.map((p) => ({
-      title: `POS ${p.n}`, label: ((n) => (n === `POS ${p.n}` ? '' : n))(posName(api.replace('/api/', ''), p)), flow: p.flow ?? '', body: `{n: ${p.n}}`, dbfs: peak(p.dbfs),
+      title: `POS ${p.n}`, label: ((n) => (n === `POS ${p.n}` ? '' : n))(posName(api.replace('/api/', ''), p)), tape: posTaped(api.replace('/api/', ''), p.n), flow: p.flow ?? '', body: `{n: ${p.n}}`, dbfs: peak(p.dbfs),
       ctls: [pot('x', p.x, -1, 1, ''), pot('y', p.y, d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1, ''), pot('level_db', p.level_db),
         { kind: 'meter', key: 'dbfs', value: peak(p.dbfs) > -100 ? `${peak(p.dbfs).toFixed(0)} dBFS` : '' }, sw('on', p.on), ...(late ? [val('delay', `${p.delay_ms} ms`)] : [])],
       assign: masters.map(() => ({ on: !!p.on && p.level_db > -60 })),
     })),
     buses: masters.map((m, k) => ({ name: `MASTER ${m.n ?? k + 1}`, flow: m.out_flow, also: `${m.channels} CH`, body: `{master: ${m.n ?? 1}}`, ctls: [sel('format', m.format), pot('master_db', m.master_db)], dbfs: peak(m.out_dbfs) })),
-    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs), level_db: typeof p.level_db === 'number' ? p.level_db : undefined, ms: typeof p.delay_ms === 'number' ? p.delay_ms : undefined })) },
+    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), tape: posTaped(api.replace('/api/', ''), p.n), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs), level_db: typeof p.level_db === 'number' ? p.level_db : undefined, ms: typeof p.delay_ms === 'number' ? p.delay_ms : undefined })) },
     foot: `EVERY POSITION IS SUMMED TO MONO, PANNED BY WHERE IT STANDS INTO THE MASTER'S FORMAT (2.0 / 4.0 / 5.1).${none ? ' NO REPLY FROM THE TAP AT ' + api + ': DRAWN FROM ITS DEFAULTS (REBUILD THE TAP).' : ''}`,
   };
 }
@@ -715,6 +752,10 @@ export interface RackIO {
   meters?: boolean;
 }
 
+/** the user wrote this position's name themselves (its masking tape / yellow screen) */
+export function posTaped(key: string, n: number): boolean {
+  try { return !!JSON.parse(localStorage.getItem(`xtm.${key}.names`) || '{}')[n]; } catch { return false; }
+}
 /** A place's position by what the user calls it: its name (the yellow screen), its label, what stands there, its number. */
 function posName(key: string, p: J): string {
   const read = (k: string): J => { try { return JSON.parse(localStorage.getItem(`xtm.${key}.${k}`) || '{}'); } catch { return {}; } };

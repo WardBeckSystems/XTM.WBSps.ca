@@ -537,6 +537,14 @@ status, POST = set), each strip's dotted drop with its POST body, a dotted link 
 key and present value beside it. INTERCOM: the crosspoint matrix (sources × destinations, a switch at each, its level),
 the stations, IFBs and keys as strips. A rack the running TAP does not have says so in the notes.
 
+Each strip's head is a square box, paper-filled (2026-12-10: "this gets cluttered … put the text in a square box", "and
+the source there as well"): its title, its label, its source flow; the wire from the rail stops at its top. What the user
+wrote themselves (a rack's masking tape `<prefix>.tapes`, a position's name `xtm.<place>.names`) is written in red BIC
+ballpoint (`.sc-pen`, Reenie Beanie, SIL OFL, `css/fonts/`) on the strip, the plan, the isometric and the patch list;
+everything else stays in the drafting capitals. The PLACEMENT sheet carries a PATCH LIST right of the isometric ("a
+table of all the channels and their patch point"): CH · NAME · MIC · SOURCE · PATCH POINT, the positions to POS n off
+their flow, the talent through their M7886 to the console, the athletes straight to the console.
+
 ### POD02 VU and its tape
 
 The POD02's VU sits right under its top screw (user, 2026-12-09: "I would like the meter up kissing the screw almost"),
