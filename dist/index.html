@@ -110,9 +110,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-Cdi4egW3.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/gooseneck-BpYVh_1r.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-CB7esg66.css">
+  <script type="module" crossorigin src="./assets/main-CyhjXEVE.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/gooseneck-DEw_H32X.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-DFg5s5o-.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -183,6 +183,7 @@
 
       <!-- Discovery: every flow heard, this TAP's own, and the ones it wraps (the TAP's discovery engine) -->
       <div class="meter-unit routing-unit" id="discoveryStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="ancStage" style="display: none;"></div>
 
       <!-- FILTERS (Filters.WBSps.ca) and COMPRESSOR (Compressor.WBSps.ca): module inserts on the router's inputs -->
       <div class="meter-unit routing-unit" id="filtersStage" style="display: none;"></div>
@@ -303,6 +304,10 @@
           <button type="button" class="footer-view-btn" id="btnViewPipeline" data-view="pipeline" role="menuitemradio" aria-checked="false" title="DMF: the signal flow, ALSA hardware → the PipeWire graph → MXL shared memory → network AoIP (AES67)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">DMF</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewAnc" data-view="anc" role="menuitemradio" aria-checked="false" title="ANC: SMPTE ST 2110-40 ancillary data, the ADG-40 generator (timecode, captions, metadata) and the ADR-40 receiver">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">ANC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
             <span class="footer-view-led"></span>
@@ -1003,7 +1008,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.11-23</span>
+            <span class="build-stamp">v26.12.11-24</span>
           </div>
         </div>
       </div>
