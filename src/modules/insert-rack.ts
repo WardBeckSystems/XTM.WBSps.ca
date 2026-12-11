@@ -25,6 +25,7 @@ import { racks, type RackModule } from '../audio/engine/racks';
 import { shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
+import { editTape, type TapeStore } from './masking-tape';
 
 export type Setting = number | boolean | string;
 
@@ -70,6 +71,10 @@ export interface InsertFace {
    *  data-ir-kind "step" (data-ir-step, -min, -max: the setting moved by a step) or "tap" (the setting the time
    *  between two presses, ms) are handled by the rack */
   html?: (s: Record<string, Setting>) => Record<string, string>;
+  /** the store its masking tapes (html parts drawn with maskingTape) are written in: a click on one writes on it
+   *  (user, 2026-12-10: tapes on the console's EQs, the sub-groups' and every M466M); `tapeMax` the letters it takes */
+  tapes?: TapeStore;
+  tapeMax?: number;
 }
 
 /** A meter module's own keys, kept in this browser (localStorage xtm.ir.local.<id>). */
@@ -553,7 +558,7 @@ function meterFaceHtml(f: InsertFace): string {
   return `<div class="ir-slot" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${f.id}" data-ir-follows="${f.follows}" aria-label="${esc(`${f.id.replace('.', ' #')} ${f.label} of ${f.follows}`)}" title="${esc(`${f.label}: ${f.follows}'s meter`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.model ?? modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>${modIdHtml(modIds.get(f.id))}
-    ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${panelHtml(f, f.panel, { ...racks.settingsOf(f.follows!), ...localOf(f) })}</div>` : ''}
+    ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${(() => { const s = { ...racks.settingsOf(f.follows!), ...localOf(f) }; return panelHtml(f, f.panel, s, f.html?.(s)); })()}</div>` : ''}
   </section></div>`;
 }
 
@@ -742,6 +747,10 @@ export class InsertRack {
 
   private click(e: Event): void {
     if (rxScrewClick(e)) return;
+    // a module's masking tape: written on, coloured or drawn on (its face's own store)
+    const tape = (e.target as HTMLElement).closest<HTMLElement>('.mtape[data-mtape]');
+    const tf = tape && this.faces.find((x) => x.id === tape.closest<HTMLElement>('[data-ir-face]')?.dataset.irFace);
+    if (tape && tf?.tapes) { e.stopPropagation(); editTape(tape, tf.tapes, () => this.render(), tf.tapeMax ?? 12); return; }
     if ((e.target as HTMLElement).closest('[data-deep-close]')) return this.openDeep(null);
     const flag = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-deep-key]');
     const fv = flag && deepValue(flag);

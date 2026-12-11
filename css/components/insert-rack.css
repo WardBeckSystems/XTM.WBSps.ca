@@ -251,3 +251,7 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-scale text { font-family: '
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .wbs-mod-does { letter-spacing: -0.02em; font-size: 0.74em; }
 /* the M401's square VU in a black bezel (user, 2026-12-09: "it can be larger and have a black bezel") */
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-vusq svg > path:first-of-type { fill: #121314; stroke: #000; stroke-opacity: 1; }
+/* a module's masking tape (InsertFace.tapes): one row, or four (the M466M's) with the words wrapping */
+.ir-tape { display: flex; align-items: center; justify-content: center; height: calc(var(--u, 4px) * 6); font-size: calc(var(--u, 4px) * 2.6); line-height: 1.1; }
+.ir-tape.ir-tape-4 { height: calc(var(--u, 4px) * 20); }
+.ir-tape.ir-tape-4 .mtape-text { white-space: normal; text-align: center; overflow-wrap: anywhere; }
