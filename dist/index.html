@@ -110,9 +110,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-B6RxWqEO.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/gooseneck-DkClQt1F.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-B7F7MpaA.css">
+  <script type="module" crossorigin src="./assets/main-CZUDLeDg.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/gooseneck-Bpxym3kS.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-etahWARP.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -212,6 +212,8 @@
       <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
       <!-- A566 (A566.WBSps.ca): the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 -->
       <div class="meter-unit routing-unit" id="summingStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="consoleEqStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="summingFxStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
@@ -389,6 +391,14 @@
           <button type="button" class="footer-view-btn" id="btnViewSumming" data-view="summing" role="menuitemradio" aria-checked="false" title="SUMMING: eight M473 sub-groups, each a bus of any width (the placement's mix, a SUB, a PRE-MIX bus), its level and ON onto MASTER 1 / 2 and the four AUX sends">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">SUMMING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewConsoleEq" data-view="consoleeq" role="menuitemradio" aria-checked="false" title="EQ: each channel's equaliser between its router and its fader, three racks of eight: M462B CH 1-8, M462A CH 9-16, M462 CH 17-24">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">EQ</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSummingFx" data-view="summingfx" role="menuitemradio" aria-checked="false" title="SUMMING EQ · COMP: each sub-group's M462B equaliser, then its M466 compressor with its M466M meter">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">EQ · COMP</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewA566" data-view="a566" role="menuitemradio" aria-checked="false" title="A566: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto A566 MIX">
             <span class="footer-view-led"></span>
@@ -968,7 +978,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.10-7</span>
+            <span class="build-stamp">v26.12.10-8</span>
           </div>
         </div>
       </div>
