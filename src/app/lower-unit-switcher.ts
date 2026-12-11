@@ -948,6 +948,10 @@ export function initLowerUnitSwitcher(): void {
     // Settings is over every rack (user, 2026-12-06: "settings should always be over all racks"): it never becomes rack
     // A or B, so leaving it gives back the racks as they were
     const allOver = mode === 'settings';
+    // one rack under the meters: the same side panel at its right end (user, 2026-12-10: "when like this, the side
+    // right menu should show up", "it should be the same flow as everything else")
+    const side1 = !two && !tiny && !small && !allOver && mode !== 'loudness' && !POPOUT;
+    document.documentElement.classList.toggle('xtm-side1', side1);
     if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== rackA) wasA = [rackA, pageA]; rackA = mode; pageA = page; }
     // quadrants: LOUDNESS asked for goes back to the top right; a view on a rack is not shown there as well
     if (quad && mode === 'loudness' && asked) setL('loudness', 0);
@@ -1046,6 +1050,7 @@ export function initLowerUnitSwitcher(): void {
         el.classList.toggle('apk-span', !!(spanned && m === rackA));
         if (spanned && m === rackA) el.dataset.rackSpan = '2'; else delete el.dataset.rackSpan;
         el.classList.toggle('quad-a', two && a && !allOver);
+        el.classList.toggle('side-a', side1 && a);
         el.classList.toggle('quad-b', b);
         el.classList.toggle('quad-all', two && a && allOver);
         const l = quad && !allOver && !a && !b && m === rackL;
@@ -1067,7 +1072,7 @@ export function initLowerUnitSwitcher(): void {
       } catch {}
     }
 
-    if (apk || quad) paintSides();
+    if (apk || quad || side1) paintSides();
     // Inform layout and canvas elements
     window.dispatchEvent(new Event('resize'));
   };
@@ -1211,9 +1216,11 @@ export function initLowerUnitSwitcher(): void {
   let quadSeen: Element[] = [];
   function placeQuadSides(): void {
     const stack = document.querySelector<HTMLElement>('.meter-stack');
-    if (!stack || !document.documentElement.classList.contains('xtm-quad')) return;
+    const one = document.documentElement.classList.contains('xtm-side1');
+    if (!stack || !(one || document.documentElement.classList.contains('xtm-quad'))) return;
     const box = stack.getBoundingClientRect();
-    const racks = { a: stack.querySelector<HTMLElement>(':scope > .quad-a'), b: stack.querySelector<HTMLElement>(':scope > .quad-b'), l: stack.querySelector<HTMLElement>(':scope > .quad-l') };
+    const racks = one ? { a: stack.querySelector<HTMLElement>(':scope > .side-a'), b: null, l: null }
+      : { a: stack.querySelector<HTMLElement>(':scope > .quad-a'), b: stack.querySelector<HTMLElement>(':scope > .quad-b'), l: stack.querySelector<HTMLElement>(':scope > .quad-l') };
     const now = [stack, racks.a, racks.b, racks.l].filter(Boolean) as Element[];
     if (now.some((e, i) => e !== quadSeen[i]) || now.length !== quadSeen.length) {
       quadRo.disconnect(); now.forEach((e) => quadRo.observe(e)); quadSeen = now;
@@ -1232,7 +1239,7 @@ export function initLowerUnitSwitcher(): void {
   /** each panel names its row's view and lights its group */
   const paintSides = () => {
     if (!menu) return;
-    if (document.documentElement.classList.contains('xtm-quad')) requestAnimationFrame(placeQuadSides);
+    if (document.documentElement.classList.contains('xtm-quad') || document.documentElement.classList.contains('xtm-side1')) requestAnimationFrame(placeQuadSides);
     sides.forEach((el) => {
       if (el.hidden) return;
       const [v, p] = slotOf(+el.dataset.seg!, el.dataset.row as Row);
@@ -1399,7 +1406,7 @@ export function initLowerUnitSwitcher(): void {
       if (k) wantPage = pageOf(k);
     }
     if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
-    else if (apkTheme() || twoRacks()) paintSides(); // a side panel naming a tab that has its key only now
+    else if (apkTheme() || twoRacks() || document.documentElement.classList.contains('xtm-side1')) paintSides(); // a side panel naming a tab that has its key only now
     if (bar) fitSoon();
   });
 
