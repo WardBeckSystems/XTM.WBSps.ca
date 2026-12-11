@@ -100,6 +100,8 @@
   position: absolute; z-index: 5; left: 50%; bottom: 6px; width: 16px; height: 16px; margin: 0 0 0 -8px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: var(--wbs-screw) center / 12px 12px no-repeat; transition: box-shadow 0.15s ease;
 }
+/* a module with a rack ID (.mod-id) under the screw: the screw 2 px up to clear it */
+.ir-slot:has(.mod-id) > .ir-rx-screw { bottom: 8px; }
 .ir-slot > .ir-rx-screw:hover, .ir-slot > .ir-rx-screw:focus-visible { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c); outline: none; }
 .ir-slot > .ir-rx-screw.ir-rx-err { box-shadow: 0 0 0 2px #ef4444, 0 0 6px #ef4444; }
 .ir-slot.ir-rx-open > .ir-rx-screw { box-shadow: 0 0 0 2px var(--wbs-legend, #ea580c), 0 0 8px var(--wbs-legend, #ea580c); }

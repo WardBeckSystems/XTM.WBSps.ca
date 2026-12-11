@@ -384,10 +384,10 @@
   font: 800 0.62rem/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--wbs-ink, #e6eaee);
 }
-/* the module's rack and channel ID (EQ2·3, FDR1·7): the foot's bottom left, on the screw's line, the left half's mirror of
-   .wbs-mod-does (user, 2026-12-09: "they each need a rack and channel ID") */
-.mod-id { position: absolute; left: 5px; bottom: 1px; height: 11px; pointer-events: none; z-index: 2;
-  font: 800 0.5rem/11px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.03em; color: var(--wbs-ink, #e6eaee); opacity: 0.8; white-space: nowrap; }
+/* the module's rack and channel ID (EQ2·3, FDR1·7) (user, 2026-12-09: "they each need a rack and channel ID"): very
+   small, centred directly below the bottom screw (screw 8-20 px up; user, 2026-12-10: "right directly below the screw") */
+.mod-id { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; text-align: center; pointer-events: none; z-index: 6;
+  font: 700 5.5px/6px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, #e6eaee); opacity: 0.75; white-space: nowrap; }
 .wbs-mod-does.does-split { left: 0; padding: 0; overflow: visible; }
 .wbs-mod-does .does-l, .wbs-mod-does .does-r { position: absolute; top: 0; width: 50%; padding: 0 9px; box-sizing: border-box; text-align: center; overflow: hidden; text-overflow: ellipsis; }
 .wbs-mod-does .does-l { left: 0; }
