@@ -283,12 +283,16 @@
 
 /* The cog's drop-up as a page of its own (user, 2026-12-09: "this menu gets huge when not able to view the groups,
    this should be a full page selection", "groups and all"): every group a column, its keys under its name, the page
-   above the footer bar (lower-unit-switcher.ts sets --fv-page-bottom). */
+   above the footer bar (lower-unit-switcher.ts sets --fv-page-bottom). Four columns, no wider than they need, up from
+   the cog at the bottom left, never the whole screen (user, 2026-12-10: "this is too big", "should be 4 columns"). */
 .footer-view-menu.open:not(.inline) {
   position: fixed;
-  inset: 0 0 var(--fv-page-bottom, 56px) 0;
+  inset: auto auto var(--fv-page-bottom, 56px) 0;
+  width: min(100vw, calc(4 * 11rem + 3 * 18px + 44px));
+  max-height: calc(100vh - var(--fv-page-bottom, 56px) - 8px);
+  box-sizing: border-box;
   display: block;
-  columns: 11rem auto;
+  columns: 4;
   column-gap: 18px;
   column-fill: balance;
   padding: 18px 22px;
@@ -296,6 +300,7 @@
   overflow: auto;
   min-width: 0;
 }
+.footer-view-menu.open:not(.inline).fv-5 { columns: 5; width: min(100vw, calc(5 * 11rem + 4 * 18px + 44px)); }
 .footer-view-menu.open:not(.inline) > * { break-inside: avoid; }
 .footer-view-menu.open:not(.inline) > .fv-group { margin: 0 0 12px; }
 /* PLACEMENT alone in the full page: its key opens the map last shown, the maps are picked at the M456's top screw

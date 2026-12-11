@@ -808,6 +808,12 @@ export function initLowerUnitSwitcher(): void {
     const footTop = document.getElementById('drawerToggleLeft')?.parentElement?.getBoundingClientRect().top;
     if (open && footTop) menu?.style.setProperty('--fv-page-bottom', `${Math.max(0, window.innerHeight - footTop)}px`);
     menu?.classList.toggle('open', open);
+    // four columns; five when four stand more than half the room above the bar (user, 2026-12-10: "should be 4
+    // columns", "5 if needed", "shorter")
+    if (open && menu && !menu.classList.contains('inline')) {
+      menu.classList.remove('fv-5');
+      if (menu.scrollHeight > (footTop ?? window.innerHeight) * 0.5) menu.classList.add('fv-5');
+    }
     // the cog's page opened: FIND takes the typing (not on a touch screen: no keyboard popping up unasked)
     if (open && !coarse()) requestAnimationFrame(() => menu?.querySelector<HTMLInputElement>('.fv-find-box')?.focus());
     trigger?.classList.toggle('menu-open', open);
