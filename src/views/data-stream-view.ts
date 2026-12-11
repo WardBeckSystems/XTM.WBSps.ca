@@ -474,9 +474,11 @@ export class DataStreamView {
     this.ringTimers.forEach((t) => t.watch(host));
   }
 
-  /** Draw one flow's ring eye (compact) into a canvas; idle dial when the flow has no ring. */
-  drawEyeFor(canvas: HTMLCanvasElement, flowId: string): void {
-    const f = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows.find((x: any) => x.flow_id === flowId) : null;
+  /** Draw one flow's ring eye (compact) into a canvas; idle dial when the flow has no ring. `chans`: only the first
+   *  so many channels (2 = Left and Right, the XTM's own pair, for the MXL face's eye). */
+  drawEyeFor(canvas: HTMLCanvasElement, flowId: string, chans = 0): void {
+    let f = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows.find((x: any) => x.flow_id === flowId) : null;
+    if (f && chans > 0 && (f.channel_count ?? 0) > chans) f = { ...f, channel_count: chans, channels: (f.channels ?? []).slice(0, chans) };
     const b = document.body.classList;
     this.drawScanalyzerEye(canvas, f ?? null, b.contains('theme-mccurdy-dark'), b.contains('theme-mccurdy') || b.contains('theme-mccurdy-light'), b.contains('theme-wbs-ca'), true, '');
   }

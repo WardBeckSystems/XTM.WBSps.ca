@@ -120,14 +120,15 @@ export async function initApp(): Promise<void> {
   const dbfsView = dbfsStageEl ? new DbfsView(dbfsStageEl) : null;
   const dataStageEl = document.getElementById('dataStage');
   const dataView = dataStageEl ? new DataStreamView(dataStageEl) : null;
-  // the MXL face's Audio Eye (center-console.ts #xtmMxlEye): the lit input's ring, while it shows
+  // the MXL face's Audio Eye (center-console.ts #xtmMxlEye): the lit input's ring, its Left and Right only (the
+  // meters' pair: ch 1 and 2, user 2026-12-10), while it shows
   if (dataView && stageEl) {
     dataView.watchEyes(stageEl);
     shownEvery(stageEl, 50, () => {
       const cv = document.getElementById('xtmMxlEye') as HTMLCanvasElement | null;
       if (!cv) return;
       const lit = model.power ? model.getSelectedInput() : 0;
-      dataView.drawEyeFor(cv, lit ? inputFlowId(inputAssignment(lit)) ?? '' : '');
+      dataView.drawEyeFor(cv, lit ? inputFlowId(inputAssignment(lit)) ?? '' : '', 2);
     });
   }
   const nielsenEl = document.getElementById('nielsenStage');

@@ -656,10 +656,10 @@ body.theme-mxl .sz-mod {
   --sz-red: #ff4d4d; --sz-ok: #4ade80; --sz-grid: rgba(255, 255, 255, 0.22);
 }
 
-/* The MXL centre unit's knobs (shell/center-console.ts): MONITOR and HP side by side under the VFD, between the
-   Lissajous square and the keys (user, 2026-12-05). */
-body.theme-mxl .xtm-monitor-knob { transform: translate(1842px, 196px) scale(1.3); } /* far left, stacked (2026-12-10: "THE KNOBS TO THE FAR LEFT"), the big Audio Eye beside */
-body.theme-mxl .xtm-monitor-knob.xtm-hp-knob { transform: translate(1842px, 320px) scale(1.3); }
+/* The MXL knobs (shell/center-console.ts): MONITOR over HP in the black margin left of the meters, x 0 … 156
+   (user, 2026-12-10: "the black areas left [and] right of the xtm, knobs on left, button on right") */
+body.theme-mxl .xtm-monitor-knob { transform: translate(78px, 112px) scale(1.6); }
+body.theme-mxl .xtm-monitor-knob.xtm-hp-knob { transform: translate(78px, 292px) scale(1.6); }
 /* Dual Meter mode keeps its own moves: the MXL pull-in steps aside */
 body.theme-mxl .xtm-expanded-meters .xtm-mxl-shift { transform: none; }
 
