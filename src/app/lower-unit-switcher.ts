@@ -384,9 +384,25 @@ function findGroup(menu: HTMLElement): HTMLElement {
   const g = document.createElement('div');
   g.className = 'fv-group fv-find';
   g.dataset.group = 'FIND';
-  g.innerHTML = groupKey('FIND', '<input type="search" class="fv-find-box" placeholder="view · model · AES67" aria-label="Find a view by name, tooltip or model number" spellcheck="false" autocomplete="off"><div class="fv-find-hits" role="listbox"></div>');
+  g.innerHTML = groupKey('FIND');
   menu.prepend(g);
-  const box = g.querySelector<HTMLInputElement>('.fv-find-box')!, hits = g.querySelector<HTMLElement>('.fv-find-hits')!;
+  const find = makeFind(menu, () => g.classList.remove('open'));
+  g.querySelector('.fv-group-list')!.append(...find.childNodes);
+  const box = g.querySelector<HTMLInputElement>('.fv-find-box')!;
+  // opened: the box takes the typing
+  g.querySelector('.fv-group-btn')!.addEventListener('click', () => requestAnimationFrame(() => { if (g.classList.contains('open')) box.focus(); }));
+  return g;
+}
+
+/**
+ * The FIND box and its hits over the footer's keys (`menu`): one search code for the bar's FIND and the Settings
+ * page's (product review S6, XTM#55). A hit clicks the key it found. Esc in a box with text clears it; in an empty
+ * box it blurs the box and calls `onEmptyEscape`.
+ */
+function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = '<input type="search" class="fv-find-box" placeholder="view · model · AES67" aria-label="Find a view by name, tooltip or model number" spellcheck="false" autocomplete="off"><div class="fv-find-hits" role="listbox"></div>';
+  const box = wrap.querySelector<HTMLInputElement>('.fv-find-box')!, hits = wrap.querySelector<HTMLElement>('.fv-find-hits')!;
   const fold = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '');
   /** every view's own key (its first tab), the NMOS keys and the groups made only of tabs (TURRETS, PANELS:
    *  their key opens them), what each says and where it lives */
@@ -431,16 +447,14 @@ function findGroup(menu: HTMLElement): HTMLElement {
     e.stopPropagation(); // the console's own keys do not hear the typing
     if (e.key === 'Enter') hits.querySelector<HTMLElement>('.fv-find-hit')?.click();
     else if (e.key === 'ArrowDown') { e.preventDefault(); hits.querySelector<HTMLElement>('.fv-find-hit')?.focus(); }
-    else if (e.key === 'Escape') { if (box.value) { box.value = ''; show(); } else { g.classList.remove('open'); box.blur(); } }
+    else if (e.key === 'Escape') { if (box.value) { box.value = ''; show(); } else { box.blur(); onEmptyEscape(); } }
   });
   hits.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (e.key === 'ArrowDown') { e.preventDefault(); (t.nextElementSibling as HTMLElement | null)?.focus(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); ((t.previousElementSibling as HTMLElement | null) ?? box).focus(); }
   });
-  // opened: the box takes the typing
-  g.querySelector('.fv-group-btn')!.addEventListener('click', () => requestAnimationFrame(() => { if (g.classList.contains('open')) box.focus(); }));
-  return g;
+  return wrap;
 }
 
 /**
@@ -945,6 +959,13 @@ export function initLowerUnitSwitcher(): void {
     const x = Object.assign(document.createElement('button'), { type: 'button', className: 'settings-close', title: 'Close (Esc)', textContent: '✕' });
     x.setAttribute('aria-label', 'Close the settings');
     settingsStage.prepend(x);
+    // FIND at the head of the page, always, whatever the footer's rows (product review S6, XTM#55: on two rows the
+    // bar hides its FIND, the owner's rule): the same search over the same keys, a hit opens its view
+    if (menu) {
+      const sf = makeFind(menu, () => {});
+      sf.className = 'settings-find';
+      x.after(sf);
+    }
     const shut = () => { if (currentMode === 'settings') setMode(...preSettings); };
     x.addEventListener('click', shut);
     document.addEventListener('keydown', (e) => {
@@ -1096,6 +1117,8 @@ export function initLowerUnitSwitcher(): void {
     trigger?.classList.toggle('settings-on', mode === 'settings');
     // One page at a time
     document.body.classList.toggle('xtm-settings-page', mode === 'settings');
+    // the Settings page opened: its FIND takes the typing (not on a touch screen: no keyboard popping up)
+    if (mode === 'settings' && !coarse()) requestAnimationFrame(() => document.querySelector<HTMLInputElement>('#settingsStage .settings-find .fv-find-box')?.focus());
     for (const m of MODES) {
       for (const id of STAGES[m].ids) {
         const el = document.getElementById(id);

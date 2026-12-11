@@ -371,3 +371,11 @@
 .footer-banks[hidden] { display: none; }
 .footer-banks .footer-bank-key { padding: 3px 8px; gap: 5px; letter-spacing: 0.4px; white-space: nowrap; }
 .footer-banks .footer-view-led { width: 6px; height: 6px; }
+
+/* FIND at the head of the Settings page (lower-unit-switcher.ts makeFind; product review S6, XTM#55): always there,
+   whatever the footer's rows; the box at least 24 characters, its hits a wrapped row under it; theme colours
+   (currentColor and the page's ink) */
+#settingsStage > .settings-find { display: flex; flex-direction: column; gap: 4px; padding: 8px 52px 6px 12px; color: var(--wbs-ink, inherit); }
+#settingsStage > .settings-find .fv-find-box { width: min(100%, 36ch); min-width: 24ch; box-sizing: border-box; font-size: 13px; }
+#settingsStage > .settings-find .fv-find-hits { flex-flow: row wrap; max-height: none; overflow: visible; }
+#settingsStage > .settings-find .fv-find-hit { width: auto; }
