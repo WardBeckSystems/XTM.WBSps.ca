@@ -667,6 +667,15 @@
               <option value="apk">APK.audio</option>
             </select>
           </div>
+          <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
+          <div class="drawer-row">
+            <span class="drawer-label" id="tapeStyleLabel">Tape Style</span>
+            <div class="scope-tabs-group tape-style-keys" id="tapeStyleKeys" role="group" aria-labelledby="tapeStyleLabel">
+              <button type="button" class="scope-tab-btn active" data-tape-key="HANDWRITTEN" aria-pressed="true">HANDWRITTEN</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="MYDO" aria-pressed="false">MYDO</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="SISTER" aria-pressed="false">SISTER</button>
+            </div>
+          </div>
 
           <!-- Live preview of the meters for the selected sub-tab (src/app/meters-preview.ts) -->
           <div class="meters-preview" id="metersPreview" aria-hidden="true"></div>
@@ -976,7 +985,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.10-9</span>
+            <span class="build-stamp">v26.12.10-11</span>
           </div>
         </div>
       </div>

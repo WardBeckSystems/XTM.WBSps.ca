@@ -57,6 +57,75 @@ export function tapeStore(prefix: string): TapeStore {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/* ── TAPE STYLE (user, 2026-12-10: "an option of masking tape types"): one setting for every tape on the page, an
+   attribute on <html> (data-tape-style) the CSS reads, so no rack draws its tapes any differently.
+   - HANDWRITTEN: torn masking tape, marker lettering (the default);
+   - MYDO: 1960s embossed plastic label tape, green / red / black / blue vinyl, raised white capitals off a hand-turned
+     wheel (each letter a touch off the line), cut square;
+   - SISTER: a desktop label printer's tape, white laminate, crisp black machine print, rounded corners.
+   Settings → Display for Meters → Tape Style (index.html #tapeStyleKeys); kept as xtm.tapeSkin (a "look" setting
+   in the whole-console .WBS, config-whole.ts). ── */
+export const TAPE_STYLES = ['HANDWRITTEN', 'MYDO', 'SISTER'] as const;
+export type TapeStyle = (typeof TAPE_STYLES)[number];
+const STYLE_KEY = 'xtm.tapeSkin';
+
+const asStyle = (v: string | null | undefined): TapeStyle => {
+  const u = (v ?? '').toUpperCase();
+  return (TAPE_STYLES as readonly string[]).includes(u) ? (u as TapeStyle) : 'HANDWRITTEN';
+};
+
+/** the tape style picked (HANDWRITTEN unless SETTINGS says otherwise) */
+export function tapeStyle(): TapeStyle {
+  try { return asStyle(localStorage.getItem(STYLE_KEY)); } catch { return 'HANDWRITTEN'; }
+}
+
+function showTapeStyle(s: TapeStyle): void {
+  document.documentElement.dataset.tapeStyle = s.toLowerCase();
+  document.querySelectorAll<HTMLElement>('#tapeStyleKeys [data-tape-key]').forEach((b) => {
+    const on = b.dataset.tapeKey === s;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+/** every tape on the page in style `s`, kept */
+export function setTapeStyle(s: TapeStyle): void {
+  try { localStorage.setItem(STYLE_KEY, s); } catch { /* private window: this page only */ }
+  showTapeStyle(s);
+}
+
+/** the three latching keys in SETTINGS, and the style worn from the first frame */
+function initTapeStyle(): void {
+  if (typeof document === 'undefined') return;
+  showTapeStyle(tapeStyle());
+  const wire = () => {
+    const keys = document.getElementById('tapeStyleKeys');
+    if (keys && !keys.dataset.wired) {
+      keys.dataset.wired = '1';
+      keys.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tape-key]');
+        if (b) setTapeStyle(asStyle(b.dataset.tapeKey));
+      });
+    }
+    showTapeStyle(tapeStyle());
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire, { once: true });
+  else wire();
+  // another window of this console picked one
+  window.addEventListener('storage', (e) => { if (e.key === STYLE_KEY) showTapeStyle(tapeStyle()); });
+}
+initTapeStyle();
+
+/** a tape colour's name ('red'), for the styles that make their own colours of it (MYDO's vinyl, SISTER's laminate) */
+const colourName = (hex: string | undefined): string => {
+  const c = hex ? TAPE_COLOURS.find(([, h]) => h.toLowerCase() === hex.toLowerCase()) : undefined;
+  return c ? c[0].toLowerCase() : 'masking';
+};
+
+/** the lettering, a span a letter: MYDO's wheel sets each letter a touch off the line (masking-tape.css nth-child) */
+const letters = (t: string): string =>
+  [...t].map((c) => (c === ' ' ? ' ' : `<span class="mtape-ch">${esc(c)}</span>`)).join('');
+
 /** A piece's tear: both ends ragged, the long edges straight (the roll's), a slight tilt. The same id, the same piece. */
 export function tornStyle(seed: string): string {
   let h = 2166136261;
@@ -78,7 +147,8 @@ export function tornStyle(seed: string): string {
   };
   const poly = [...end(true), ...end(false)].join(',');
   const tilt = ((rnd() - 0.5) * 2.4).toFixed(2);
-  return `clip-path:polygon(${poly});transform:rotate(${tilt}deg)`;
+  // --tilt too: MYDO stands its piece nearly straight (a fraction of the tilt), SISTER flat
+  return `--tilt:${tilt}deg;clip-path:polygon(${poly});transform:rotate(${tilt}deg)`;
 }
 
 const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';
@@ -92,7 +162,8 @@ export function maskingTape(store: TapeStore | null, id: string, fallback: strin
   const style = `${tornStyle(o.seed ?? (id || fallback))}${col ? `;--tape:${col}` : ''}`;
   const own = id && store?.text[id] ? ' mtape-own' : '';
   const edit = id ? ` data-mtape="${esc(id)}" data-num="${esc(fallback)}" role="button" tabindex="0" title="Click: write on it, colour it or draw on it"` : '';
-  return `<span class="mtape${own}${o.cls ? ` ${o.cls}` : ''}"${edit}${o.attrs ?? ''} style="${style}"><span class="mtape-text">${esc(text)}</span>${
+  const tc = colourName(col);
+  return `<span class="mtape${own}${o.cls ? ` ${o.cls}` : ''}"${edit}${tc !== 'masking' ? ` data-tc="${tc}"` : ''}${o.attrs ?? ''} style="${style}"><span class="mtape-text">${letters(text)}</span>${
     ink ? `<svg class="mtape-ink" ${INK_VIEW} aria-hidden="true"><path d="${esc(ink)}"/></svg>` : ''}</span>`;
 }
 
@@ -127,10 +198,12 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
     b.type = 'button';
     b.title = name;
     b.style.background = hex;
+    b.dataset.tc = name.toLowerCase(); // MYDO / SISTER show their own colour of it
     if ((store.col[id] ?? TAPE_COLOURS[0]![1]) === hex) b.className = 'on';
     b.addEventListener('click', () => {
       if (hex === TAPE_COLOURS[0]![1]) delete store.col[id]; else store.col[id] = hex;
       el.style.setProperty('--tape', hex);
+      if (hex === TAPE_COLOURS[0]![1]) delete el.dataset.tc; else el.dataset.tc = name.toLowerCase();
       bar.querySelectorAll('button[title]').forEach((x) => x.classList.toggle('on', x === b));
       if (!pencil) inp.focus();
     });
@@ -199,7 +272,7 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
     // the field gone before the rack draws again (a rack does not draw over a tape being written: tapeBusy)
     const span = document.createElement('span');
     span.className = 'mtape-text';
-    span.textContent = store.text[id] ?? el.dataset.num ?? '';
+    span.innerHTML = letters(store.text[id] ?? el.dataset.num ?? '');
     inp.replaceWith(span);
     el.classList.remove('mtape-drawing');
     done();

@@ -545,6 +545,20 @@ masking-tape.ts chinHtml `always`), its MTR / RTR tag written on until a hand wr
 unnamed outputs had to be hovered; written empty, the tag comes back). The foot's tag row stays hidden (2026-12-09). Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
 bezel under the window halved, the case flush at the top of its box; "cut the bezel in half as a variant of the meter").
 
+### TAPE STYLE (2026-12-10)
+
+Every label on a module is drawn by masking-tape.ts `maskingTape()`; one setting picks what tape it is, the same in
+every theme (Settings → Display for Meters → Tape Style, three latching keys; `xtm.tapeSkin`, so it rides in the
+whole-console .WBS under `look`). It is `<html data-tape-style>` and masking-tape.css alone: no rack draws its tapes
+differently.
+- **HANDWRITTEN** (default): torn masking tape, marker lettering, a slight tilt.
+- **MYDO**: 1960s embossed plastic label tape. Glossy vinyl (the tape colours become black, red, green, blue, gold,
+  orange, violet, smoke), raised white capitals in a fixed-pitch wheel letter, each letter a touch off the line and some
+  pressed whiter (`.mtape-ch` nth-child), cut square, a third of the tilt. Pencil marks white.
+- **SISTER**: a desktop label printer's tape. White laminate (a coloured tape a pale tint of it), crisp black machine
+  print, rounded corners with a printed frame inside, flat and straight.
+The tape keeps its colour name as `data-tc`; the editor's swatches show each style's own colour.
+
 ### Any input receives
 
 Every RX-8 input picker on the router lists, after what the row is by itself, the RX-8's lines (by alias) and every
