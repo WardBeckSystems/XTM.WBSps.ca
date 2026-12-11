@@ -12,6 +12,7 @@
  */
 
 import { ownInputs } from './inputs';
+import type { IntercomShow } from '../../../COMS.WBSps.ca/web/mc3';
 import { PlaceView } from './view';
 import type { Place, Draw, V3, Colours } from './set';
 import { sport, line, listener, smooth, stands, boxStands, type Size } from './sport';
@@ -96,6 +97,14 @@ export function catalogue(rack: 'sports' | 'places'): Catalogue {
     ...f, home: patch.slice(0, 16).map((p) => [p.x, p.y, p.name] as [number, number, string]), patch,
   }));
   return { columns: ix.columns, fields };
+}
+
+/** a placement's intercom show by its rack and key (tools/intercom-shows.mjs in Placements.WBSps.ca), if it has one */
+const SHOWS = import.meta.glob<{ key: string; intercom: IntercomShow }>('../../../Placements.WBSps.ca/shows/*.json', { eager: true, import: 'default' });
+export function showOf(rack: string, key: string): IntercomShow | null {
+  return (Object.values(FILES).find((f) => f.rack === rack && f.key === key) as { intercom?: IntercomShow } | undefined)?.intercom
+    // the sports with racks of their own (HOCKEY, TENNIS …): their show alone (Placements.WBSps.ca/shows)
+    ?? Object.values(SHOWS).find((f) => f.key === key)?.intercom ?? null;
 }
 
 /** a placement's whole patch list by its rack and key (venue.<key> for the PLACE.* venues), for the schematic */

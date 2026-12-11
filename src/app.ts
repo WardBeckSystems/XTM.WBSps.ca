@@ -100,6 +100,7 @@ import { registerXtmFaceApi } from './app/xtm-face-api';
 import { inserts } from './audio/engine/inserts';
 import { initMetersPreview } from './app/meters-preview';
 import { startFrameLoop } from './app/frame-loop';
+import { initIntercomShows } from './modules/venue/intercom-show';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initUiScale } from './app/ui-scale';
 
@@ -428,6 +429,7 @@ export async function initApp(): Promise<void> {
   initLowerUnitSwitcher();
   initRackRatio();
   initRackPan();
+  initIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
   initModulePage(); // hold any module's model number: its back end, repo, series and consoles
   initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();

@@ -705,3 +705,14 @@ never scraped as tallies (`data-is07-skip`).
   routing console's selects and `.wbs-key` included (`css/components/a11y.css`); unlit key legends `#a3aebd` (7:1 on
   the cap, 4.6:1 at its lightest); chrome keys drawn under 24 px get a clear 24 px pad; `prefers-reduced-motion` stops
   every animation and transition (a scrolling dot-matrix name stays at its start).
+
+## Every place is an intercom show (2026-12-10)
+
+User: "this list of places should each be an intercom show … the intercom simulator that is there to connect to the
+microcom should have shows … each show should be one of these places. when a place is changed, the show should be
+loaded up". Each placement carries its show (Placements.WBSps.ca `intercom`, written by `tools/intercom-shows.mjs`;
+the sports with racks of their own in `shows/`): the production's name, 24 key panels and 8 talent on IFB (mnemonic +
+role), and who each panel's talk-listen keys reach. The place changing (PLACEMENT key, a SPORTS / PLACES pick, another
+window) loads it into the MICROCOM production on screen, through the engine the screen uses (Tap, else this browser):
+`src/modules/venue/intercom-show.ts` → `COMS.WBSps.ca/web/mc3.ts loadIntercomShow`. A panel's keys stay in its own key
+places; other key functions are left alone. Once per change.
