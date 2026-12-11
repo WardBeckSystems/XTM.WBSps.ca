@@ -435,10 +435,11 @@ function findGroup(menu: HTMLElement): HTMLElement {
  * moves; as wide as the longest name (or second line) any key can say (measured in the face's own lettering), capped.
  */
 const keyW = { sig: '', w: 0 };
-function sizeKeys(groups: HTMLElement[], on = true): void {
+function sizeKeys(groups: HTMLElement[], on = true, namesOnly = false): void {
   const keys = groups.map((g) => g.querySelector<HTMLElement>('.fv-group-btn')).filter((k): k is HTMLElement => !!k);
   // in the drop-up (no room on the bar) they are a list's headings, as wide as the list
-  if (!on) { keyW.sig = ''; keys.forEach((k) => { k.style.width = ''; const n = k.querySelector<HTMLElement>('.footer-view-name'); if (n) n.style.fontSize = ''; }); return; }
+  // two rows: each key as wide as its own name (lower-unit-switcher.ts fit), never one width for all
+  if (!on || namesOnly) { keyW.sig = ''; keys.forEach((k) => { k.style.width = ''; const n = k.querySelector<HTMLElement>('.footer-view-name'); if (n) n.style.fontSize = ''; }); return; }
   if (!keys.length || !keys[0].offsetParent) return;
   // the widest any key can say, measured once per set of names, theme and size (every name tried in the key is a
   // layout each: a launch trace, 2026-12-10, 2 s of them); then only the widths set
@@ -863,9 +864,16 @@ export function initLowerUnitSwitcher(): void {
     // drop-up only when two rows will not hold them
     menu.classList.add('wrap');
     left.classList.add('views-wrap');
-    const btn = menu.querySelector<HTMLElement>('.footer-view-btn');
-    const rows = btn ? Math.round(menu.offsetHeight / (btn.offsetHeight + 2)) : 99;
-    if (rows > 2 || over()) {
+    // two rows: the top-level names only, no line under them and no FIND (user, 2026-12-10: "double rows... just
+    // the top level stuff", "no subs"), so the keys are as narrow as their names
+    sizeKeys(groups, true, true);
+    const btn = menu.querySelector<HTMLElement>('.fv-group:not(.fv-find) > .fv-group-btn'); // a key on the bar (FIND is not, on two rows)
+    const rows = () => (btn ? Math.round(menu.offsetHeight / (btn.offsetHeight + 2)) : 99);
+    // still over two rows: the keys' letters tighter before they go into the drop-up
+    menu.classList.remove('tight');
+    if (rows() > 2 || over()) menu.classList.add('tight');
+    if (rows() > 2 || over()) {
+      menu.classList.remove('tight');
       menu.classList.remove('inline', 'wrap');
       left.classList.remove('views-inline', 'views-wrap');
       sizeKeys(groups, false);

@@ -506,10 +506,10 @@ body.theme-mccurdy .footer-style-btn:hover .wbsps-text {
   color: #000000 !important;
   text-decoration: none;
 }
-body.theme-mccurdy .wbsps-btn {
+body.theme-mccurdy :is(.wbsps-btn, .apk-btn) {
   color: #334155;
 }
-body.theme-mccurdy .wbsps-btn:hover {
+body.theme-mccurdy :is(.wbsps-btn, .apk-btn):hover {
   color: #0f172a;
 }
 body.theme-mccurdy .footer-view-btn {

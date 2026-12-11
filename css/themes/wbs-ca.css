@@ -551,7 +551,7 @@ body.theme-wbs-ca .footer-style-btn:hover .mxl-text,
 body.theme-wbs-ca .footer-style-btn:hover .wbsps-text {
   color: #c2410c;
 }
-body.theme-wbs-ca .wbsps-btn {
+body.theme-wbs-ca :is(.wbsps-btn, .apk-btn) {
   color: #2a2b2a;
 }
 body.theme-wbs-ca .footer-logo-badge,

@@ -154,7 +154,9 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  transition: all 0.15s ease;
+  /* colours only: a size or width that animated was measured mid-way by the bar's fit (lower-unit-switcher.ts), which
+     then dropped the keys into the drop-up */
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
 .footer-view-btn:hover {
@@ -280,6 +282,10 @@
 /* the footer's second row starts at INTERCOM (lower-unit-switcher.ts ROW2), only when the keys wrap */
 .fv-row-break { display: none; }
 .footer-view-menu.inline.wrap > .fv-row-break { display: block; flex-basis: 100%; height: 0; }
+/* two rows: the groups' names only (lower-unit-switcher.ts fit; user, 2026-12-10: "just the top level stuff", "no subs") */
+.footer-view-menu.inline.wrap .fv-group-now, .footer-view-menu.inline.wrap > .fv-find { display: none; }
+.footer-view-menu.inline.wrap .fv-group > .fv-group-btn { padding-left: 5px; padding-right: 5px; font-size: 10px; letter-spacing: 0.2px; }
+.footer-view-menu.inline.wrap.tight .fv-group > .fv-group-btn { padding-left: 3px; padding-right: 3px; font-size: 9px; letter-spacing: 0; }
 
 /* The cog's drop-up as a page of its own (user, 2026-12-09: "this menu gets huge when not able to view the groups,
    this should be a full page selection", "groups and all"): every group a column, its keys under its name, the page
