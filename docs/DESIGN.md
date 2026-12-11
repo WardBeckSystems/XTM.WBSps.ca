@@ -119,7 +119,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 
    | Concept | Its name | Id / address | Not |
    |---|---|---|---|
-   | the network receivers | RECEIVERS (view), RX-8 (the module), RX 1-8 (its lines), CH 8 (the router input it plays on) | `receivers` | "Network and MoIP flows", CH 9 / CH 10 |
+   | the network receivers | RECEIVERS (view; its tabs RECEIVERS / RX 1-8 / RX 9-16, named before it is first shown, XTM#58), RX-8 (the module), RX 1-8 (its lines), CH 8 (the router input it plays on) | `receivers` | "Network and MoIP flows", CH 9 / CH 10 |
    | the signal-flow view | DMF | `pipeline` | "MXL", "DATA CONSOLE" |
    | the transmitters | TRANSMITTERS (view), MXL67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
    | the intercom | INTERCOM | `coms` | |
