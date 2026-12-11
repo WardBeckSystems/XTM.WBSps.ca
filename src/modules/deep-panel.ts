@@ -98,7 +98,7 @@ function row(id: string, key: string, v: Setting | undefined, info: { label: str
 }
 
 /** The deep view of face `f`: its modules after it. `knob` draws a knob as the rack does, `vu` the vane VU. */
-export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string, vu: () => string): string {
+export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string, vu: () => string, rx = ''): string {
   const id = f.id, model = modelOf(id);
   const info = inserts.modules.find((x) => x.id === model);
   const s = racks.settingsOf(id);
@@ -112,7 +112,7 @@ export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string,
       <div class="wbs-mod-top"><span>${esc(model)}</span><span>${esc(label)}</span></div>${body}<div class="ir-pcb-foot">${esc(foot)}</div></section>`;
   const meter = (io: 'in' | 'out') => board(1, 'ir-deep-vu', io.toUpperCase(),
     `<div class="ir-deep-vane" data-deep-vu="${id}" data-io="${io}">${vu()}</div>
-     <div class="ir-knobs ir-deep-pre${live ? '' : ' ir-idle'}">${knobs(io === 'in' ? IN_CTLS : OUT_CTLS)}</div>`, io === 'in' ? 'INPUT' : 'OUTPUT');
+     <div class="ir-knobs ir-deep-pre${live ? '' : ' ir-idle'}">${knobs(io === 'in' ? IN_CTLS : OUT_CTLS)}</div>${io === 'in' && rx ? `<div class="ir-deep-rx">${rx}</div>` : ''}`, io === 'in' ? 'INPUT' : 'OUTPUT');
   return meter('in')
     + board(4, 'ir-deep-curve', info ? `${info.name} · ${info.year}` : f.label,
       `<div class="ir-deep-graph"><b>${dyn ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b>${live ? '' : '<em>receiving nothing: pick its RECEIVER to set it</em>'}

@@ -257,3 +257,6 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-vusq svg > path:first-of-ty
 .ir-tape { display: flex; align-items: center; justify-content: center; height: calc(var(--u, 4px) * 6); font-size: calc(var(--u, 4px) * 2.6); line-height: 1.1; }
 .ir-tape.ir-tape-4 { height: calc(var(--u, 4px) * 20); }
 .ir-tape.ir-tape-4 .mtape-text { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+/* the deep view: the RECEIVER on the INPUT circuit card, always shown; the screw's pop-up stays shut there */
+.ir-deep-rx > .ir-rx { display: block; position: static; margin: 6px 4px 0; box-shadow: none; }
+.ir-deep-on .ir-slot > .ir-rx { display: none !important; }

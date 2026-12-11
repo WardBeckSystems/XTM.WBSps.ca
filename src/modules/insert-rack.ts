@@ -500,12 +500,11 @@ function numberRacks(faces: InsertFace[], code: string, rack = 1, ch = 0): void 
   }
 }
 
-function faceHtml(f: InsertFace): string {
-  if (f.follows) return meterFaceHtml(f);
+/** A module's RECEIVER (its source pick, what it transmits, IN/OUT bars) and the screw that opens it on the rack; in
+ *  the deep view the INPUT circuit card carries the receiver itself (user, 2026-12-10: "details about the reciever and
+ *  the reciver selection shall be in the circuit card") */
+function rxParts(f: InsertFace): { receiver: string; screw: string } {
   const m = racks.live(f.id);
-  const s = racks.settingsOf(f.id); // receiving nothing: the panel's own defaults
-  const info = inserts.modules.find((x) => x.id === modelOf(f.id));
-  const row = m ? 0 : -1;
   const own = rackFlowId(f.id);
   const opts = racks.flows.filter((x) => x.id !== own)
     .map((x) => `<option value="${esc(x.id)}"${x.id === m?.source ? ' selected' : ''} title="${esc(`${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz`)}">${esc(x.label)} (${x.channels})</option>`).join('');
@@ -529,6 +528,16 @@ function faceHtml(f: InsertFace): string {
       <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}${racks.online ? '' : ' ir-tx-note'}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : racks.online ? '' : 'The Ward-Beck Audio Tap runs the racks: start it to put this module on a router input'))}">${esc(m?.error || m?.out_label || (racks.online ? '' : 'needs the Ward-Beck Audio Tap'))}</div>
       <div class="ir-mon${m ? '' : ' wbs-dim'}" data-ir-mon="${f.id}" title="IN above, OUT below: a bar per channel">${bars('in')}${bars('out')}</div>
     </div>`;
+  return { receiver, screw };
+}
+
+function faceHtml(f: InsertFace): string {
+  if (f.follows) return meterFaceHtml(f);
+  const m = racks.live(f.id);
+  const s = racks.settingsOf(f.id); // receiving nothing: the panel's own defaults
+  const info = inserts.modules.find((x) => x.id === modelOf(f.id));
+  const row = m ? 0 : -1;
+  const { receiver, screw } = rxParts(f);
   const groups = f.groups.map((g) => {
     const knobs = g.ctls.filter((c) => c.kind === 'knob' || c.kind === 'steps');
     const keys = g.ctls.filter((c) => c.kind === 'key' || c.kind === 'choice');
@@ -729,13 +738,13 @@ export class InsertRack {
       // in a host's bay: the module where the host's module stood (its break), its deep settings the rest of that rack
       const brk = this.host.deepBreak;
       const face = faceHtml({ ...f, rackBreak: !!brk }).replace('data-rack-break="rack"', `data-rack-break="${brk ?? 'rack'}"`);
-      this.el.innerHTML = `${face}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu))}`;
+      this.el.innerHTML = `${face}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu), f.follows ? '' : rxParts(f).receiver)}`;
       paintCurve(this.el, f.id);
       refocus();
       return;
     }
     // the module in the rack's first place, its deep settings over the rest
-    this.el.innerHTML = `<div class="wbs-bay ir-bay ir-deep-on">${faceHtml(f)}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu))}</div>`;
+    this.el.innerHTML = `<div class="wbs-bay ir-bay ir-deep-on">${faceHtml(f)}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu), f.follows ? '' : rxParts(f).receiver)}</div>`;
     paintCurve(this.el, f.id);
     refocus();
   }
