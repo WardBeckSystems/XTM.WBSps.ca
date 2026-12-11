@@ -5,7 +5,8 @@
  *   M456   the place, eight wide: the set (set.ts) fills the face, its name at the foot
  *   M456B  POSITION  the one picked: its yellow name, a red input selector, a red WHAT (what stands there, props.ts),
  *                    BACK / NEXT, LEVEL, a signal lamp, ON
- *   M477   MASTER    FORMAT 2.0 / 4.0 / 5.1, its VU, MASTER LEVEL; the place's mix, wbs-<place>-mix
+ *   M477   RETURN    FORMAT 2.0 / 4.0 / 5.1, its VU, RETURN LEVEL; the place's mix, wbs-<place>-mix: the return from the PA (user, 2026-12-10: "this really isnt a master level... its actually a return... from the pa system", "the console creates the master"); ids and
+ *                    API keys stay MASTER / mlv
  */
 
 import { demoScrew } from './meter-column';
@@ -24,7 +25,7 @@ export const levelKnob = (): PanelKnob => ({
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: fmtDb,
 });
 export const masterKnob = (): PanelKnob => ({
-  kind: 'knob', key: 'mlv', label: 'MASTER LEVEL', at: [STRIP / 2, 30], d: 12, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
+  kind: 'knob', key: 'mlv', label: 'RETURN LEVEL', at: [STRIP / 2, 30], d: 12, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: fmtDb,
 });
 
@@ -69,7 +70,7 @@ const masterPanel: Panel = {
       { kind: 'push' as const, key: 'fmt', label: `FORMAT ${f}`, at: [cx + 11, 112 - i * 15] as [number, number], d: 7, colour: 'black' as const, value: i },
       { kind: 'text' as const, at: [cx + 11, 105.8 - i * 15] as [number, number], s: f, size: 2.2 },
     ]),
-    masterKnob(), { kind: 'text', at: [cx, 14.5], s: 'MASTER LEVEL', size: 2.1 },
+    masterKnob(), { kind: 'text', at: [cx, 14.5], s: 'RETURN LEVEL', size: 2.1 },
   ],
 };
 
@@ -113,9 +114,9 @@ export function masterHtml(c: PlaceClient, pl: Place): string {
   const x = c.s.master;
   const s = { fmt: Math.max(0, FORMATS.indexOf(x.format)), mlv: x.master_db };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="master">
-    <section class="wbs-mod ir-mod vn-mod" data-vn="MASTER" aria-label="M477 MASTER" title="${esc(`M477 Master: the ${pl.name}'s ${x.format} mix, transmitted as ${x.out_flow}`)}">
+    <section class="wbs-mod ir-mod vn-mod" data-vn="MASTER" aria-label="M477 RETURN" title="${esc(`M477 Return: what leaves the ${pl.name}'s speakers, a ${x.format} mix, transmitted as ${x.out_flow}`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M477</span></div>
       <div class="wbs-mod-grp ir-panel-grp${c.online ? '' : ' ir-idle'}">${panelHtml({ id: 'MASTER' }, masterPanel, s)}</div>
-      <div class="wbs-mod-does">MASTER</div>
+      <div class="wbs-mod-does">RETURN</div>
     </section></div>`;
 }
