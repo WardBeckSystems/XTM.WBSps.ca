@@ -127,8 +127,7 @@ export class TimingView {
       if (t.closest('[data-fix-open]')) this.syncFix(true);
       if (t.closest('[data-ntp-fix]') && this.ntp?.fix) this.showFix(this.ntp.fix, 'ntp', this.ntp.nrc ? 'This closes by itself once timesyncd polls every 45 s.' : 'This closes by itself once the clock takes its time from the NRC.');
     });
-    // polled only while on screen (and once at the start)
-    this.poll();
+    // polled only while on screen (lazy fast load: nothing at the start)
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     return this;
   }

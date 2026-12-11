@@ -312,17 +312,15 @@ const ROW2 = 'INTERCOM';
  * to fit, never cut short or spilled over: tighter letters first, then a smaller size, no smaller than 7 px.
  */
 function fitSideKeys(): void {
-  document.querySelectorAll<HTMLElement>('.apk-side-key').forEach((k) => {
-    const name = k.lastElementChild as HTMLElement | null;
-    if (!name || !k.offsetWidth) return;
-    name.style.fontSize = ''; name.style.letterSpacing = '';
-    if (k.scrollWidth <= k.clientWidth) return;
-    name.style.letterSpacing = '0';
-    const over = k.scrollWidth - k.clientWidth;
-    if (over <= 0) return;
-    const px = parseFloat(getComputedStyle(name).fontSize);
-    name.style.fontSize = `${Math.max(7, px * (name.offsetWidth - over) / name.offsetWidth).toFixed(2)}px`;
-  });
+  // read all, then write all: one layout for every key, not two per key (a launch trace, 2026-12-10: 1.2 s of
+  // forced layouts here)
+  const keys = [...document.querySelectorAll<HTMLElement>('.apk-side-key')]
+    .map((k) => ({ k, name: k.lastElementChild as HTMLElement | null })).filter((x): x is { k: HTMLElement; name: HTMLElement } => !!x.name);
+  keys.forEach(({ name }) => { name.style.fontSize = ''; name.style.letterSpacing = ''; });
+  const tight = keys.filter(({ k }) => k.offsetWidth && k.scrollWidth > k.clientWidth);
+  tight.forEach(({ name }) => { name.style.letterSpacing = '0'; });
+  const m = tight.map(({ k, name }) => ({ name, over: k.scrollWidth - k.clientWidth, w: name.offsetWidth, px: parseFloat(getComputedStyle(name).fontSize) }));
+  m.forEach(({ name, over, w, px }) => { if (over > 0 && w) name.style.fontSize = `${Math.max(7, px * (w - over) / w).toFixed(2)}px`; });
 }
 
 /** A group's key: its name, and under it, small, the view open in it (the key keeps its name: product review 2.3) */
@@ -428,13 +426,17 @@ function findGroup(menu: HTMLElement): HTMLElement {
  * "switch"): the key keeps the group's name and says the view open in it on a small second line, so the footer never
  * moves; as wide as the longest name (or second line) any key can say (measured in the face's own lettering), capped.
  */
+const keyW = { sig: '', w: 0 };
 function sizeKeys(groups: HTMLElement[], on = true): void {
   const keys = groups.map((g) => g.querySelector<HTMLElement>('.fv-group-btn')).filter((k): k is HTMLElement => !!k);
   // in the drop-up (no room on the bar) they are a list's headings, as wide as the list
-  if (!on) { keys.forEach((k) => { k.style.width = ''; const n = k.querySelector<HTMLElement>('.footer-view-name'); if (n) n.style.fontSize = ''; }); return; }
+  if (!on) { keyW.sig = ''; keys.forEach((k) => { k.style.width = ''; const n = k.querySelector<HTMLElement>('.footer-view-name'); if (n) n.style.fontSize = ''; }); return; }
   if (!keys.length || !keys[0].offsetParent) return;
-  let w = 0;
-  for (const [i, k] of keys.entries()) {
+  // the widest any key can say, measured once per set of names, theme and size (every name tried in the key is a
+  // layout each: a launch trace, 2026-12-10, 2 s of them); then only the widths set
+  const sig = [document.body.className, document.documentElement.lang, devicePixelRatio, ...groups.map((g) => g.querySelector('.fv-group-list')?.textContent ?? '')].join('|');
+  let w = sig === keyW.sig ? keyW.w : 0;
+  if (!w) for (const [i, k] of keys.entries()) {
     const now = k.querySelector<HTMLElement>('.fv-group-now'), was = now?.textContent ?? '';
     const says = Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '');
     k.style.width = 'auto';
@@ -443,6 +445,8 @@ function sizeKeys(groups: HTMLElement[], on = true): void {
   }
   // never wider than MONITORING's (user, 2026-12-09: two rows of eight and nine): a longer name set smaller to fit
   w = Math.min(w, 108);
+  if (sig === keyW.sig && keys.every((k) => k.style.width === `${Math.ceil(w)}px`)) return;
+  keyW.sig = sig; keyW.w = w;
   keys.forEach((k) => {
     k.style.width = `${Math.ceil(w)}px`;
     const name = k.querySelector<HTMLElement>('.footer-view-name')!;
@@ -701,7 +705,7 @@ export function initLowerUnitSwitcher(): void {
       k.setAttribute('aria-pressed', String(on));
       k.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
     });
-    if (was !== banksEl.hidden && bar) requestAnimationFrame(fit); // the bar's row changed width
+    if (was !== banksEl.hidden && bar) fitSoon(); // the bar's row changed width
   }
   const groups = menu ? groupMenu(menu) : [];
   if (menu) groups.push(findGroup(menu));
@@ -859,6 +863,9 @@ export function initLowerUnitSwitcher(): void {
       sizeKeys(groups, false);
     }
   };
+  // one fit a frame, however many asked for it (every view's rack-pages at launch asked one each)
+  let fitRaf = 0;
+  const fitSoon = () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); }); };
   trigger?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1366,7 +1373,7 @@ export function initLowerUnitSwitcher(): void {
     }
     if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
     else if (apkTheme() || twoRacks()) paintSides(); // a side panel naming a tab that has its key only now
-    if (bar) requestAnimationFrame(fit);
+    if (bar) fitSoon();
   });
 
   /** "1 2 3 4 5 7" → "1-5 · 7" (numbers in runs; anything else as it is) */
@@ -1413,7 +1420,7 @@ export function initLowerUnitSwitcher(): void {
 
   if (bar) {
     let raf = 0;
-    const refit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+    const refit = () => { cancelAnimationFrame(raf); raf = 0; fitSoon(); };
     // only a change of width refits: the fit itself changes the bar's height (one row or two), and a refit on that
     // flipped it back and forth for ever (user, 2026-12-04: "the bottom bar is just jiggling all over")
     let w = -1;

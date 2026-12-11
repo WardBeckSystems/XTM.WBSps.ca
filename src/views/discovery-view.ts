@@ -164,8 +164,7 @@ export class DiscoveryView {
       if (f) this.post({ import: await f.text() });
       (e.target as HTMLInputElement).value = '';
     });
-    // polled only while on screen (and once at the start)
-    this.poll();
+    // polled only while on screen (lazy fast load: nothing at the start)
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     new Is04View(this.el.querySelector<HTMLElement>('#dvIs04')!).build();
     new Is05View(this.el.querySelector<HTMLElement>('#dvIs05')!).build();

@@ -63,8 +63,7 @@ export class LoggingView {
       const done = (ok: boolean) => { copy.textContent = ok ? 'copied' : 'copy failed'; setTimeout(() => { copy.textContent = 'copy'; }, 1500); };
       navigator.clipboard?.writeText(text).then(() => done(true), () => done(this.copyFallback(text))) ?? done(this.copyFallback(text));
     });
-    // polled only while on screen (and once at the start, for the TAP's state)
-    this.poll();
+    // polled only while on screen (lazy fast load: nothing at the start)
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     return this;
   }
