@@ -193,4 +193,14 @@ XTM.WBSps.ca/
 
 ---
 
+## No connection or affiliation
+
+This is an independent project. It has **no connection to, affiliation with, sponsorship by or endorsement from** any
+company, broadcaster, standards body or project named in it, including CBC/Radio-Canada, Nielsen, the Linux Foundation and the EBU (MXL), AMWA (NMOS), SMPTE, the AES (AES67), Google (Chrome, Blockly), Apple, Microsoft and GitHub.
+
+Those names, and any trademarks they carry, belong to their owners. They are used here only to say what this software
+works with, reads or follows (a format, a protocol, a standard, a test set), which is a description, not a claim of any
+relationship. Nothing here is a product of those organisations, and they do not support it: questions go to this
+repository's issues, never to them.
+
 Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
