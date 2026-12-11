@@ -91,6 +91,8 @@ links, weekly). Run `node tools/module-test.mjs <Repo>|--all`; the browser part 
    latching key is a `button[aria-pressed]` (a switch `[aria-checked]`); a selection key lights with one of those
    classes. Its tally is named from its view, its module's `aria-label` and the words on it, so keep them short. Never
    draw a lamp as a bare colour with no class: it would not be a tally.
+   A selection key's state is also its `aria-pressed` (a router crosspoint: `connected` and `aria-pressed="true"`
+   together, written only when it changes; XTM#52), so a screen reader hears which one is lit.
 15. **Every Tap route is an IS-12 block** (NMOS-IS-12.WBSps.ca; user, 2026-12-09: "all the configuration
    advertisements for all the API blocks that are the module"). Each Tap plugin is an IS-12 device, and each `/api`
    path its plugin answers is a WbsApiEndpoint object in it: `value` is what GET answers, and `Post` sends a body.
