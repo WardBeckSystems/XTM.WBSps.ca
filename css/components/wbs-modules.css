@@ -460,3 +460,15 @@
 .rack-mask:not(.wbs-mod) { background: var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%)); }
 @keyframes rack-mask { from { opacity: 0.55; } to { opacity: 0.85; } }
 @media (prefers-reduced-motion: reduce) { .rack-mask { animation: none; opacity: 0.7; } }
+
+/* ───── Really small phones (user, 2026-12-11: "when really really small on a phone the rack screws and module names
+   should disappear") ─────
+   No tops (brand · screw · model), no feet (what it does · screw · rack ID), no screws: the faces get the room.
+   Screws that are keys (PLACEMENT / STAGE top screw, a receiver's screw) stay. Same query as Loudness dbfs/layout.ts. */
+@media (pointer: coarse) and (max-height: 500px), (pointer: coarse) and (max-width: 500px) {
+  :is(.wbs-mod, .dv-m498):not(.vn-set):not(.st-set) > :is(.wbs-mod-top, .dv-m498-top),
+  .dbfs-frame > :is(.wbs-mod-top, .dbfs-foot),
+  .wbs-mod-does, .mod-id, .dv-screw-bottom { display: none !important; }
+  html body :is(.wbs-mod, .dv-m498) { --wbs-screw-b: none; padding-top: 2px !important; padding-bottom: 2px !important; }
+  html body .wbs-spacer { background: var(--wbs-trim) left top / 4px 100% no-repeat, var(--wbs-trim) right top / 4px 100% no-repeat, var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
+}
