@@ -91,7 +91,7 @@ import { FadersView } from '../Faders.WBSps.ca/web';
 import { SummingView } from '../Faders.WBSps.ca/web/summing';
 import { ConsoleEqView, SummingFxView } from '../Faders.WBSps.ca/web/console-inserts';
 import { A566View } from '../A566.WBSps.ca/web';
-import { TCR_PAGE, mountTcrPage } from '../LTC.WBSps.ca/web/tcr-page';
+import { TCR_PAGE, mountTcrPage, TCRC_PAGE, mountTcrcPage } from '../LTC.WBSps.ca/web/tcr-page';
 import { ComsView } from '../COMS.WBSps.ca/web';
 import { DistributionView } from '../Distribution.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
@@ -107,6 +107,7 @@ export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
   startStatebase();
   // ?tcr: the TC-R reader popped out, a big dot-matrix screen and nothing else
+  if (TCRC_PAGE) { mountTcrcPage(); return; } // /tcrc: the two receivers compared
   if (TCR_PAGE) { mountTcrPage(); return; }
   // no page-side tally scan (user, 2026-12-10: "those scan shall be done in the back end … on the rust", "never ever
   // touching the front end until called for", "LAZY FAST LOAD"): the TAP's own tallies only (NMOS-IS-07 rust)
