@@ -1271,6 +1271,25 @@ export function initLowerUnitSwitcher(): void {
     setMode(currentMode, CONSOLE_PAIR.includes(currentMode) ? bankPage(currentMode, b) : currentPage, CONSOLE_PAIR.includes(currentMode));
   });
 
+  // a CHANNELS module's view keys (Channels.WBSps.ca: ROUTE / EQ on the FADER ROUTE rack, user 2026-12-10): the rack
+  // showing `from` turns to `to` at `page` (in two racks only that rack; else the page)
+  window.addEventListener('xtm-rack-swap', (e) => {
+    const { from, to } = (e as CustomEvent).detail ?? {};
+    let page = +((e as CustomEvent).detail?.page ?? 0);
+    if (!(from in STAGES) || !(to in STAGES)) return;
+    const pages = +(document.getElementById(STAGES[to as LowerUnitMode].ids[0]!)?.dataset.rackPages || 1);
+    page = Math.max(0, Math.min(page, pages - 1));
+    if (twoRacks()) {
+      for (let k = 0; k < segs; k++) for (const r of ['a', 'b'] as const) {
+        if (slotOf(k, r)[0] !== from) continue;
+        if (k === 0 && r === 'a') setMode(to as LowerUnitMode, page);
+        else { setSlot(k, r, [to as LowerUnitMode, page]); setMode(currentMode, currentPage, false); }
+        return;
+      }
+    }
+    if (currentMode === from) setMode(to as LowerUnitMode, page);
+  });
+
   /**
    * The placement maps' list, opened by the M456's top screw (user, 2026-12-09: "The user should select from the list
    * by touching the top screw"): the PLACEMENT group's columns lifted out beside the screw, put back when shut.
