@@ -127,3 +127,11 @@ A click on the black of a meter's case (under the window) sticks on a piece of m
 - Main meters, Ward-Beck.ca bezel: the skirt left of the zero screw (`meter-shell.ts` `meterChin`, store `xtm.meters`).
 - Router output meters: right of the output's name; taped, the tape takes the name's place (`WebRouter/src/output-module.ts`, store `xtm.router`).
 - POD-33 REF modules: the meter on top carries `REF n` on tape (store `xtm.pod33`); the red LEVEL (dBFS) knob is the REF's on / off.
+
+## Loudness scope fills (2026-12-10)
+
+User: "make the phases solid and the loudness solid all the way to zero … they should stack on top of one another".
+Momentary loudness is filled solid down to the floor at the back; the level traces go over it, then the loudness line;
+the phase band (−46 … −60 dBFS) is filled solid from 0° up to its trace, on top. Silence has no phase (sits at 0°).
+Solid colours per theme: `fillLufsSolid`, `fillPhaseSolid` in `Loudness.WBSps.ca/web/dbfs/palette-*.ts`. McCurdy paper:
+the scope's background is opaque (the wood behind it made the traces hard to read); other themes stay translucent.
