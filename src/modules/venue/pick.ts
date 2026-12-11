@@ -11,6 +11,7 @@
  * keeps where each field's marks were moved. Checked by tools/check-places.mjs.
  */
 
+import { ownInputs } from './inputs';
 import { PlaceView } from './view';
 import type { Place, Draw, V3, Colours } from './set';
 import { sport, line, listener, smooth, stands, boxStands, type Size } from './sport';
@@ -76,6 +77,8 @@ export interface Catalogue { columns: string[]; fields: Field[] }
 /** one placement's file (Placements.WBSps.ca placements/<rack>.<key>.json): its patch list, then its floor */
 export interface PatchRow {
   ch: number; name: string; mic: string; pattern: string; x: number; y: number;
+  /** its own source on this map (a flow, or `flow#n` its channel n), instead of the shared set (inputs.ts) */
+  src?: string;
   /** past the sixteen positions: where the talent is (ANNOUNCER BOOTH, FIELD LEVEL) or FIELD OF PLAY (an athlete) */
   at?: string; role?: string;
   /** any talent that talks: its announcer turret, M7886 n, THEN the console (user, 2026-12-09) */
@@ -281,6 +284,9 @@ export class PickView {
     if (!f || f === this.field) return;
     this.field = f;
     try { localStorage.setItem(pickKey(this.key), f.key); } catch {}
+    // a map with its own sources (patch rows' `src`, TEST METERS) takes them; any other, the shared set (inputs.ts)
+    const src = (f.patch ?? []).slice(0, 16).filter((p) => p.src);
+    ownInputs(this.key, f.key, src.length ? Object.fromEntries(src.map((p) => [p.ch, p.src!])) : null);
     void fetch(`${DAEMON}/api/${this.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pick: tapPick(f) }) }).catch(() => {});
     this.view?.dispose();
     const inner = document.createElement('div');
