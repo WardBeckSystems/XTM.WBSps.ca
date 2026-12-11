@@ -25,6 +25,8 @@
 select.dm-hidden-select { display: none !important; }
 .dm-select { cursor: pointer; }
 .dm-select:hover, .dm-select:focus-visible { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
+/* Settings: 12 characters on two lines, as wide as the row allows: dots about half as big again (user, 2026-12-11) */
+.drawer-card .dm-select { max-width: 180px; min-width: 150px; }
 .dm-select.dm-disabled { cursor: default; opacity: 0.6; outline: none; }
 .dm-menu {
   position: fixed; z-index: 10000; max-height: min(60vh, 420px); overflow-y: auto; display: flex; flex-direction: column;

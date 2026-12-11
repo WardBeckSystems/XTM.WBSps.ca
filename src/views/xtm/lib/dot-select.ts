@@ -127,10 +127,12 @@ function open(sel: HTMLSelectElement, screen: HTMLElement): void {
   }, sel, sel.getAttribute('aria-label') || 'assign');
 }
 
-/** a <select data-dm-rows="2"> shows its value on two lines */
-const rowsOf = (s: HTMLSelectElement): 1 | 2 => (s.dataset.dmRows === '2' ? 2 : 1);
-/** a picker's own screen width in characters (data-dm-cols), else 16 */
-const colsOf = (s: HTMLSelectElement): number => +(s.dataset.dmCols ?? 0) || COLS;
+/** in the Settings drawer: larger dots (user, 2026-12-11: "larger dots"): fewer characters a line, two lines */
+const inDrawer = (s: HTMLSelectElement): boolean => !!s.closest('.drawer-card');
+/** a <select data-dm-rows="2"> shows its value on two lines; so does every Settings picker */
+const rowsOf = (s: HTMLSelectElement): 1 | 2 => (s.dataset.dmRows === '2' || (!s.dataset.dmRows && inDrawer(s)) ? 2 : 1);
+/** a picker's own screen width in characters (data-dm-cols), else 12 in Settings, else 16 */
+const colsOf = (s: HTMLSelectElement): number => +(s.dataset.dmCols ?? 0) || (inDrawer(s) ? 12 : COLS);
 
 function upgrade(sel: HTMLSelectElement): void {
   if (sel.dataset.dmUp) return;
