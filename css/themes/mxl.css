@@ -747,3 +747,10 @@ body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-push-red[data-ir-key="comp"] { 
 body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-push-red[data-ir-key="lim"] { background: radial-gradient(circle at 35% 30%, #d6a6ff 0%, #8a3fd9 55%, #4a1785 100%); }
 body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-led-red[data-ir-lamp="comp_led"] { --ir-led-off-hi: #0a2a4d; --ir-led-off: #04121f; --ir-led-hi: #b3dcff; --ir-led: #2b8fff; --ir-glow: rgba(43, 143, 255, 0.75); }
 body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-led-red[data-ir-lamp="lim_led"] { --ir-led-off-hi: #2e0f4d; --ir-led-off: #170626; --ir-led-hi: #e2c2ff; --ir-led: #9b4dff; --ir-glow: rgba(155, 77, 255, 0.75); }
+
+/* ═════ yellow dot matrix (a user's label) is purple in MXL (user, 2026-12-10: "the yellow should be purple"): every
+   yellow screen (dot-name.ts DM_YELLOW, COMS screens), lit and unlit dots, and the COMS screens' glow ═════ */
+body.theme-mxl .dm-dots[fill="#ffd21f"] { fill: #b86bff; stroke: #b86bff; }
+body.theme-mxl .dm-dots:is([fill="#2a2304"], [fill="rgba(255, 210, 31, 0.09)"]) { fill: #1f0b36; stroke: #1f0b36; }
+body.theme-mxl .coms-mod .coms-yellow svg { filter: drop-shadow(0 0 1px rgba(184, 107, 255, 0.6)); }
+body.theme-mxl .coms-mod .coms-yellow.coms-name:is(:hover, :focus-visible) { outline-color: rgba(184, 107, 255, 0.55); }
