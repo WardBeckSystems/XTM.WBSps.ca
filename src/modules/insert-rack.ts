@@ -107,6 +107,10 @@ export interface PanelKnob extends KnobCtl {
   /** the two-flute knob (user, 2026-12-09, the M401's: "wbs-2flute-knob"): a ribbed black barrel, its cap split by a
    *  ridge into two flutes, a white dot the pointer */
   flute?: boolean;
+  /** the big rotating knob after the XTM's DR knob (user, 2026-12-11: "just the rotating knob elma that is bigger for
+   *  the reverb based on the dr knob"): its black fluted barrel (14 moulded ribs) turning round the colour cap, without
+   *  the DR knob's saucer and arrow head */
+  barrel?: boolean;
   /** the small knob on a winged ring, at the same `at`: its cap alone, the ring's collar round it */
   onRing?: boolean;
   /** the legends' radius in mm (default skirt + 3.5): an `onRing` knob's scale sits outside its ring */
@@ -419,6 +423,13 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
       + `<path d="M0 ${u(-32.5)} A${u(32.5)} ${u(32.5)} 0 0 0 0 ${u(32.5)} Z" fill="url(#ir-fl-left)"/><path d="M0 ${u(-32.5)} A${u(32.5)} ${u(32.5)} 0 0 1 0 ${u(32.5)} Z" fill="url(#ir-fl-right)"/>`
       + `<line x1="0" y1="${u(-32.5)}" x2="0" y2="${u(32.5)}" stroke="#5b5e63" stroke-width="${u(1.2)}"/>`
       + `<circle class="ir-fl-dot" cy="${u(-16.5)}" r="${u(5.8)}" fill="#f2f3ef" stroke="#18191b" stroke-width="${u(0.6)}"/></g>`;
+  } else if (k.barrel) {
+    // the DR knob drawn at radius 50 (ribs 10 wide to 50, barrel 47, cap 41): scaled to this one's
+    const u = (n: number) => ((n * r) / 50).toFixed(2);
+    const ribs = Array.from({ length: 7 }, (_, i) => `<rect x="${u(-5)}" y="${u(-50)}" width="${u(10)}" height="${u(100)}" rx="${u(4)}" transform="rotate(${(i * 25.7).toFixed(1)})"/>`).join('');
+    body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/>`
+      + `<g class="ir-rot" ${rot}><g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${u(0.8)}"><circle r="${u(47)}"/>${ribs}</g></g>`
+      + `<circle class="ir-inner" r="${u(41.5)}"/><circle class="ir-cap" r="${u(39)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${u(38)}"/>${ptr(0.78)}`;
   } else if (k.onRing) {
     body = `<circle class="ir-cap ir-grip" r="${f(1)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.96)}"/>${ptr(0.9)}`;
   } else if (k.wing) {
