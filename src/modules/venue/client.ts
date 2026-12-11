@@ -18,7 +18,9 @@ const DAEMON = 'http://localhost:8467';
 export interface Pos { n: number; flow: string; label: string; x: number; y: number; /** PICK: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
 export type Format = '2.0' | '4.0' | '5.1';
 export interface Master { format: Format; master_db: number; channels: number; out_flow: string; out_label: string; out_dbfs: number[] }
-export interface PlaceState { positions: Pos[]; master: Master; error: string }
+/** a PA zone, as the floor shows it (the TAP's zones.rs; its M495 in LOUDSPEAKERS) */
+export interface ZoneDot { n: number; name: string; x: number; y: number; mute: boolean; talk: boolean; keyed?: boolean; out_dbfs: number[] }
+export interface PlaceState { positions: Pos[]; master: Master; error: string; zones?: ZoneDot[] }
 
 export const POSITIONS = 16;
 export const LEVEL: [number, number] = [-60, 10];
@@ -58,7 +60,7 @@ export class PlaceClient {
     try {
       const d = await (await fetch(`${DAEMON}/api/${this.key}`, { cache: 'no-store' })).json();
       const keep = this.held ? this.pos(this.held) : null;
-      this.s = { positions: (d.positions ?? []).length ? d.positions : this.s.positions, master: d.master ?? this.s.master, error: d.error ?? '' };
+      this.s = { positions: (d.positions ?? []).length ? d.positions : this.s.positions, master: d.master ?? this.s.master, error: d.error ?? '', zones: Array.isArray(d.zones) ? d.zones : [] };
       if (keep) this.s.positions[keep.n - 1] = { ...this.s.positions[keep.n - 1], x: keep.x, y: keep.y, z: keep.z, level_db: keep.level_db };
       shareInputs(this.s.positions, this.sent, (n, flow) => this.send({ n, flow }), this.key);
       this.online = true;

@@ -221,6 +221,24 @@ export class PlaceSet {
       g.fillText(name, px, py - bh / 2 - 2 * dpr);
     }
 
+    // the PA's zones where they stand (user, 2026-12-10: "these should be reflected here"): a loudspeaker on a pole, its
+    // name under it, lit by what leaves for it; muted red, talked to yellow (their M495s: LOUDSPEAKERS)
+    const zs = (this.c.s.zones ?? []).map((z) => ({ z, w: this.place.toWorld(z.x, z.y) }))
+      .sort((a, b) => this.cam([b.w[0], 0, b.w[1]])[2] - this.cam([a.w[0], 0, a.w[1]])[2]);
+    for (const { z, w: [X, Z] } of zs) {
+      const yf = this.place.ground?.(X, Z) ?? 0, top = yf + this.place.hmax * 0.55;
+      const m = this.ppm([X, top, Z]), [fx, fy] = this.P([X, yf, Z]), [px, py] = this.P([X, top, Z]), bw = 0.6 * m, bh = 0.85 * m;
+      const lvl = this.c.online && z.out_dbfs?.length ? Math.max(...z.out_dbfs) : -120, glow = z.mute ? 0 : Math.max(0, Math.min(1, (lvl + 50) / 50));
+      const edge = z.mute ? '#ef4444' : z.talk || z.keyed ? c.pick : glow > 0 ? c.live : c.off;
+      g.strokeStyle = c.off; g.lineWidth = dpr; g.setLineDash([3 * dpr, 3 * dpr]);
+      g.beginPath(); g.moveTo(fx, fy); g.lineTo(px, py + bh / 2); g.stroke(); g.setLineDash([]);
+      g.fillStyle = c.spk; g.strokeStyle = edge; g.lineWidth = 1.5 * dpr; g.shadowColor = edge; g.shadowBlur = glow * 16 * dpr;
+      g.fillRect(px - bw / 2, py - bh / 2, bw, bh); g.strokeRect(px - bw / 2, py - bh / 2, bw, bh); g.shadowBlur = 0;
+      g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.28, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = c.ink; g.font = font(Math.min(14 * dpr, bw * 0.4)); g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillText(z.name, px, py + bh / 2 + 3 * dpr);
+    }
+
     // the positions, far to near so the near stand in front
     const R = this.place.r, HMAX = this.place.hmax;
     const order = [...this.c.s.positions].map((p) => ({ p, w: this.place.toWorld(p.x, p.y) }))
