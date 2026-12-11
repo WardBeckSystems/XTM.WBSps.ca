@@ -1,0 +1,6 @@
+/* NIELSEN: eight watermark decoders (src/modules/nielsen-rack.ts) */
+.nl-page { gap: 6px; padding: 6px 0 14px; justify-content: space-evenly; }
+.nl-in { cursor: pointer; width: 92%; }
+.nl-vu { width: 92%; aspect-ratio: 364 / 256; }
+.nl-vu svg { width: 100%; height: 100%; display: block; }
+.nl-code, .nl-state { width: 92%; }

@@ -226,6 +226,7 @@
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
       <div class="meter-unit routing-unit" id="sprocketsStage" style="display: none;"></div>
         <!-- SCANALYZERS' two racks are MUSIC (chords, notes, rhythm, guitar) and SPECTRUM (spectrum, waterfall, assay) (user, 2026-12-05) -->
+        <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
@@ -438,6 +439,10 @@
           <button type="button" class="footer-view-btn" id="btnViewScanalyzers" data-view="scanalyzers" role="menuitemradio" aria-checked="false" title="SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MUSIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewNielsen" data-view="nielsen" role="menuitemradio" aria-checked="false" title="NIELSEN: eight watermark decoders, each an input, its square VU and the codes it finds">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NIELSEN</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Routing: the router, its inputs (CH 1-8) × its outputs (MTR 1-4, RTR 1-12)">
             <span class="footer-view-led"></span>
@@ -990,7 +995,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.10-22</span>
+            <span class="build-stamp">v26.12.10-23</span>
           </div>
         </div>
       </div>

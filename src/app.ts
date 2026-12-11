@@ -71,6 +71,7 @@ import { CartsView } from './views/carts-view';
 import { PreMixView } from '../PreMix.WBSps.ca/web';
 import { StageView } from '../PLACE.STAGE.WBSps.ca/web';
 import { LoudspeakersView } from '../PLACE.STAGE.WBSps.ca/web/loudspeakers';
+import { NielsenRack } from './modules/nielsen-rack';
 import { ArenaView } from '../PLACE.ARENA.WBSps.ca/web';
 import { StadiumView } from '../PLACE.STADIUM.WBSps.ca/web';
 import { StudioView } from '../PLACE.STUDIO.WBSps.ca/web';
@@ -129,6 +130,8 @@ export async function initApp(): Promise<void> {
       dataView.drawEyeFor(cv, lit ? inputFlowId(inputAssignment(lit)) ?? '' : '');
     });
   }
+  const nielsenEl = document.getElementById('nielsenStage');
+  if (nielsenEl) { if (dataView) dataView.watchEyes(nielsenEl); new NielsenRack(nielsenEl, dataView).build(); }
   const routerStageEl = document.getElementById('routerStage');
   // The XTM's own VU meter (meter 0) in miniature: every router strip and transmitter card shows it
   // The square MXL meter (theme MXL) is read at the time of use: copies made once still follow a theme change

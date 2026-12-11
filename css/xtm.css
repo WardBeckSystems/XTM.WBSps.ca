@@ -29,6 +29,7 @@
 @import "./components/wbs-modules.css";
 @import "../Phase.WBSps.ca/web/phase.css";
 @import "./components/footer-bar.css";
+@import "./components/nielsen.css";
 @import "./layout/narrow.css";
 @import "./components/clock-popup.css";
 @import "./components/ntp-receipt.css";
