@@ -7,9 +7,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+# every push to main runs to the end (its own group: one group per ref keeps only one pending run and cancels the
+# older pending one); a PR branch keeps one group, an older run cancelled by a newer push (product review S11, XTM#64)
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   check:
     runs-on: ubuntu-24.04
