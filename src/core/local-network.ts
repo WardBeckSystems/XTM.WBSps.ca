@@ -46,8 +46,8 @@ type Flow = {
   open: boolean;
   /** the latest answer per target (path + query) */
   latest: Map<string, Answer>;
-  /** when each target was last asked for, and the gap between its asks */
-  asked: Map<string, { at: number; gap: number }>;
+  /** when each target was last asked for, the gap between its asks, and its latest gap (the pace the TAP sends it at) */
+  asked: Map<string, { at: number; gap: number; pace: number }>;
   /** the want list's number: the TAP keeps the newest, whatever order the POSTs land in */
   seq: number;
   waiting: Map<string, Waiter[]>;
@@ -73,15 +73,23 @@ function answer(a: Answer): Response {
   return new Response(empty ? null : a.b, { status: a.s, headers: a.t ? { 'Content-Type': a.t } : {} });
 }
 
-/** The want list goes to the TAP only when it changed: a view coming or going, nothing else. */
+/** The pace a want is sent at: its latest gap rounded down to one of these steps, so the list changes only when a
+ *  view's pace does (2026-12-11 HAR: 436 MB in 63 s, every big answer sent 3-10 times a second to views that read it
+ *  every 1.5 s). An answer is then at most one step old when its view asks. */
+const PACE_STEPS_MS = [100, 250, 500, 1000, 1500, 2000, 3000, 5000, 10000];
+const paceOf = (gap: number) => PACE_STEPS_MS.reduce((p, s) => (gap >= s ? s : p), 0);
+
+/** The want list goes to the TAP only when it changed: a view coming, going or changing its pace, nothing else. */
 function sendWants(native: typeof fetch, origin: string, f: Flow): void {
   const now = Date.now();
   for (const [t, a] of f.asked) if (now - a.at > Math.max(WANT_IDLE_MS, 3 * a.gap)) { f.asked.delete(t); f.latest.delete(t); }
   const want = [...f.asked.keys()].sort();
-  const key = want.join('\n');
+  const every: Record<string, number> = {};
+  for (const t of want) { const p = f.asked.get(t)!.pace; if (p) every[t] = p; }
+  const key = want.map((t) => `${t} ${every[t] ?? 0}`).join('\n');
   if (!f.open || key === f.sent) return;
   f.sent = key;
-  const body = JSON.stringify({ id: f.id, n: ++f.seq, want });
+  const body = JSON.stringify({ id: f.id, n: ++f.seq, want, every });
   native(`${origin}/api/stream/want`, { method: 'POST', body }).catch(() => { f.sent = ''; });
 }
 
@@ -91,12 +99,15 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
   const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), asked: new Map(), seq: 0, waiting: new Map(), sent: '', timer: 0 };
   f = g;
   flows.set(origin, g);
-  const es = new Native(`${origin}/api/stream/flow?id=${g.id}`);
+  // raw=1: the TAP sends each answer's head {p, s, t} on the first line and its body as it is after it, so only the
+  // head is parsed here; the body is parsed by the view that reads it (an older TAP sends {p, s, t, b} on one line)
+  const es = new Native(`${origin}/api/stream/flow?id=${g.id}&raw=1`);
   g.es = es;
   es.onopen = () => { g.open = true; g.sent = ''; sendWants(native, origin, g); link(true); };
   es.onmessage = (e) => {
     let a: Answer & { p: string };
-    try { a = JSON.parse(e.data); } catch { return; }
+    const data = String(e.data), nl = data.indexOf('\n');
+    try { a = nl < 0 ? JSON.parse(data) : { ...JSON.parse(data.slice(0, nl)), b: data.slice(nl + 1) }; } catch { return; }
     if (!g.asked.has(a.p)) return;
     g.latest.set(a.p, a);
     const ws = g.waiting.get(a.p);
@@ -141,7 +152,18 @@ function fromFlow(native: typeof fetch, Native: typeof EventSource, url: URL, si
   const last = prev?.at ?? lastAsk.get(origin + t);
   if (last) gaps.set(origin + t, Math.max(gaps.get(origin + t) ?? 0, Math.min(60000, now - last)));
   lastAsk.set(origin + t, now);
-  f.asked.set(t, { at: now, gap: gaps.get(origin + t) ?? 0 });
+  f.asked.set(t, { at: now, gap: gaps.get(origin + t) ?? 0, pace: last ? paceOf(now - last) : 0 });
+  // a newer cursor (?since=N) leaves the older ones of its path that nobody waits on: the view moved on, and an old
+  // since=0 re-sent whole on every change is the heaviest answer the TAP has (/api/is07, 3.4 MB)
+  const since = Number(url.searchParams.get('since'));
+  if (url.searchParams.has('since') && Number.isFinite(since)) {
+    for (const k of [...f.asked.keys()]) {
+      if (k === t || f.waiting.get(k)?.length) continue;
+      const u = new URL(k, origin);
+      if (u.pathname !== url.pathname || !u.searchParams.has('since') || !(Number(u.searchParams.get('since')) < since)) continue;
+      f.asked.delete(k); f.latest.delete(k);
+    }
+  }
   const a = f.latest.get(t);
   if (a) return Promise.resolve(answer(a));
   return new Promise((resolve, reject) => {
