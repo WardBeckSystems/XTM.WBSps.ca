@@ -145,3 +145,6 @@
 [submodule "Channels.WBSps.ca"]
 	path = Channels.WBSps.ca
 	url = https://github.com/WardBeckSystems/Channels.WBSps.ca.git
+[submodule "CLD.WBSps.ca"]
+	path = CLD.WBSps.ca
+	url = https://github.com/WardBeckSystems/CLD.WBSps.ca.git
