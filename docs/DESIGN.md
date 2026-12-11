@@ -559,7 +559,9 @@ their flow, the talent through their M7886 to the console, the athletes straight
 The POD02's VU sits right under its top screw (user, 2026-12-09: "I would like the meter up kissing the screw almost"),
 and a piece of masking tape is always on the case's black under the window ("then masking tape on the VU";
 masking-tape.ts chinHtml `always`), its MTR / RTR tag written on until a hand writes a name (product audit 2026-12-10:
-unnamed outputs had to be hovered; written empty, the tag comes back). The foot's tag row stays hidden (2026-12-09). Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
+unnamed outputs had to be hovered; written empty, the tag comes back). The tape shows the whole tag, never cut to
+"M…": one line, the lettering sized to the tape (`cqi`), MTR 1 … RTR 12 whole at 1920 and 1280 (product review S4,
+XTM#57). The foot's tag row stays hidden (2026-12-09). Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
 bezel under the window halved, the case flush at the top of its box; "cut the bezel in half as a variant of the meter").
 
 ### TAPE STYLE (2026-12-10)
