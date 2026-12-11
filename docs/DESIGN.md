@@ -114,7 +114,7 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    it. A view's tooltip names the standards and models in it, so FIND finds them ("AES67": receivers, transmitters,
    distribution, Discovery, DMF). FIND is also at the head of the Settings page (the cog), always, whatever the
    footer's rows (on two rows the bar hides its own): the same search (`makeFind`), focused when the page opens, Esc
-   clears it, Esc again leaves the box, a third closes Settings (product review S6, XTM#55). **GUIDES**, the right-edge side bar, shows only on the SETTINGS page (user, 2026-12-10: never over the racks); Settings is
+   clears it, Esc again leaves the box, a third closes Settings (product review S6, XTM#55). **GUIDES**, the right-edge side bar, shows only on the SETTINGS page (user, 2026-12-10: never over the racks); its first card is MANUAL, the Tap's manual on GitHub Pages (`wardbecksystems.github.io/Ward-Beck-Audio-Tap/manual/kit.html`, the kit page first) in a new tab (product review S2, XTM#61); Settings is
    controls only.
    **One name per concept** (product review 2.5), on faces, tooltips, the Tap's manual and here; ids and addresses
    stay as they were:
