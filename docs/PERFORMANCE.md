@@ -15,6 +15,8 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 5 | [#43 full rebuilds](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/43) | 570 ms per placement change | release < 16 ms, placement < 100 ms |
 | 6 | [#40 layout thrashing](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/40) | > 1 s reflow in `size`, 2 s in footer fit | read all, then write; one fit a frame |
 | 7 | [#41 layout shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/41) | CLS 0.127 on `#dbfsStage` | CLS < 0.05 |
+| 8 | [#45 render-blocking CSS](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/45) | 473 kB, every theme, 51 `:has()` | < 150 kB critical CSS |
+| — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
 
 Already done (26.12.10-16 … -19): page-side IS-07 tally scan off; no build-time polls in ten views; footer key sizes
 measured once and fitted once a frame; APK side keys read-then-write; strip meters sized read-then-write; faders
