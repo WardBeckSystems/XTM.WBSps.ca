@@ -155,8 +155,10 @@ export function tornStyle(seed: string): string {
   };
   const poly = [...end(true), ...end(false)].join(',');
   const tilt = ((rnd() - 0.5) * 2.4).toFixed(2);
-  // --tilt too: MYDO stands its piece nearly straight (a fraction of the tilt), SISTER flat
-  return `--tilt:${tilt}deg;clip-path:polygon(${poly});transform:rotate(${tilt}deg)`;
+  // a skew of up to 2 % either way, its own per piece (user, 2026-12-10: "a skew of 2% a bit or randomeness is key here")
+  const skew = ((rnd() - 0.5) * 2 * 1.15).toFixed(2);
+  // --tilt too: MYDO stands its piece nearly straight (a fraction of the tilt), SISTER flat; both keep --skew
+  return `--tilt:${tilt}deg;--skew:${skew}deg;clip-path:polygon(${poly});transform:rotate(${tilt}deg) skewX(${skew}deg)`;
 }
 
 const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';

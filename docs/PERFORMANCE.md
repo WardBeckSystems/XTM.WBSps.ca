@@ -1,0 +1,31 @@
+# Performance plan
+
+The rule (user, 2026-12-10): **LAZY FAST LOAD**. Never touch the front end until it is called for; scans and state
+belong in the TAP (Rust), the page draws what shows.
+
+Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and headless CPU profiles (build
+26.12.10-19). Each finding is an issue with its plan; worked in this order:
+
+| # | issue | measured | target |
+|---|---|---|---|
+| 1 | [#44 perf budget tool](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/44) | nothing repeatable | `tools/perf-launch.mjs`, run before each deploy |
+| 2 | [#39 lazy mount](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/39) | every view built at launch (COMS 26k elements hidden) | launch DOM < 15k, main thread < 400 ms |
+| 3 | [#38 receiver pickers](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/38) | 44,249 `<option>`s (34 % of the DOM) | one option until opened |
+| 4 | [#42 TAP flow](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/42) | 15 MB/min, 5 MB `is07?since=0` answers, 15,653 tallies | < 20 kB/s idle; tallies from the TAP's own state |
+| 5 | [#43 full rebuilds](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/43) | 570 ms per placement change | release < 16 ms, placement < 100 ms |
+| 6 | [#40 layout thrashing](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/40) | > 1 s reflow in `size`, 2 s in footer fit | read all, then write; one fit a frame |
+| 7 | [#41 layout shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/41) | CLS 0.127 on `#dbfsStage` | CLS < 0.05 |
+
+Already done (26.12.10-16 … -19): page-side IS-07 tally scan off; no build-time polls in ten views; footer key sizes
+measured once and fitted once a frame; APK side keys read-then-write; strip meters sized read-then-write; faders
+rebuilt once a frame, only for their own statebase keys, and not on every release.
+
+## Rules for new code
+
+- A view builds when it is first shown, never at launch; off screen it does no work (`visible-loop.ts`).
+- No poll at build time: `shownEvery` / `ShownTimer` already run at once when the view shows.
+- Read layout (`clientWidth`, `getBoundingClientRect`, `offsetWidth`, `scrollWidth`) for every element first, then write;
+  never alternate in a loop.
+- Redraw by updating in place (`putText`, `putVar`, `classList.toggle`); rebuild HTML only when the shape changes.
+- A list of choices is filled when it is opened, not carried by every closed picker.
+- What the TAP knows, the TAP sends: small answers, only when changed, only while wanted.
