@@ -200,11 +200,12 @@ body.theme-mxl .ctrl-select {
   border-color: var(--mxl-line);
 }
 /* Meters, the loudness scope and its toolbar */
+/* the POD-22's face in the module blue, not near-black (user, 2026-12-10: "the pod 22 sand should be bluer") */
 body.theme-mxl .meter-stack {
-  background-color: var(--mxl-deep);
+  background-color: #0c1f52;
 }
 body.theme-mxl .p22-bg {
-  fill: #050d22;
+  fill: #10275f;
 }
 body.theme-mxl .p22-legend {
   fill: #9fb6e6;

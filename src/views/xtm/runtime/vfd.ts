@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * VFD dot-matrix display: 8-character text for the current state (flash message,
- * setup text, loss-of-signal warning, or the loudness / WardBeck / Systems cycle)
+ * setup text, loss-of-signal warning, or the loudness / WardBeck / Systems cycle, MEDIA / EXCHANGE / LAYER in the MXL theme)
  * and its dot-matrix markup centred in the window.
  */
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
@@ -57,11 +57,11 @@ export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: numb
     const warnPhase = Math.floor((now % 1600) / 800);
     return { txt: warnPhase === 0 ? 'LOSS OF ' : ' SIGNAL ', on: WARN_ON, off: WARN_OFF };
   }
-  const phaseMs = now % 6000;
-  let txt: string;
-  if (phaseMs < 4000) txt = loudnessText(model, levels);
-  else if (phaseMs < 5000) txt = 'WardBeck';
-  else txt = 'Systems ';
+  // the brand words after the reading: WardBeck Systems, or in the MXL theme the MEDIA EXCHANGE LAYER (user, 2026-12-10)
+  const words = typeof document !== 'undefined' && document.body?.classList.contains('theme-mxl')
+    ? [' MEDIA  ', 'EXCHANGE', ' LAYER  '] : ['WardBeck', 'Systems '];
+  const phaseMs = now % (4000 + words.length * 1000);
+  const txt = phaseMs < 4000 ? loudnessText(model, levels) : words[Math.floor((phaseMs - 4000) / 1000)];
   return { txt, on: VFD_ON, off: VFD_OFF };
 }
 
