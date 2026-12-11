@@ -963,7 +963,7 @@ export function initLowerUnitSwitcher(): void {
     const allOver = mode === 'settings';
     // one rack under the meters: the same side panel at its right end (user, 2026-12-10: "when like this, the side
     // right menu should show up", "it should be the same flow as everything else")
-    const side1 = !two && !tiny && !small && !allOver && mode !== 'loudness' && !POPOUT;
+    const side1 = !two && !tiny && !small && !allOver && !POPOUT; // the loudness too (user, 2026-12-11: "the loudness needs the side right menu")
     document.documentElement.classList.toggle('xtm-side1', side1);
     if ((mode !== 'loudness' || apk) && !allOver) { if (mode !== rackA) wasA = [rackA, pageA]; rackA = mode; pageA = page; }
     // quadrants: LOUDNESS asked for goes back to the top right; a view on a rack is not shown there as well
@@ -1255,7 +1255,8 @@ export function initLowerUnitSwitcher(): void {
     if (document.documentElement.classList.contains('xtm-quad') || document.documentElement.classList.contains('xtm-side1')) requestAnimationFrame(placeQuadSides);
     sides.forEach((el) => {
       if (el.hidden) return;
-      const [v, p] = slotOf(+el.dataset.seg!, el.dataset.row as Row);
+      // one rack under the meters: the view showing there (the loudness too), not the last rack picked
+      const [v, p] = document.documentElement.classList.contains('xtm-side1') ? [currentMode, currentPage] as Slot : slotOf(+el.dataset.seg!, el.dataset.row as Row);
       const key = menu.querySelector<HTMLElement>(`[data-view="${v}"]${p ? `[data-page="${p}"]` : ':not([data-page])'}`);
       const grp = key?.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
       const name = (key?.querySelector('.footer-view-name')?.textContent ?? v).toUpperCase();
