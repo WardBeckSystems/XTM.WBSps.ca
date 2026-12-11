@@ -112,12 +112,16 @@ const spills = (mods: HTMLElement[]): boolean => mods.some((m) => m.scrollHeight
 export function fitBays(root: ParentNode = document): void {
   const byHolder = new Map<HTMLElement, HTMLElement[]>();
   root.querySelectorAll<HTMLElement>(MODULES).forEach((m) => {
-    if (!m.getClientRects().length) return; // hidden tab
+    // hidden tab; a module still under its loading mask (rack-ratio.ts) is fitted once it is uncovered
+    if (m.classList.contains('rack-mask') || !m.getClientRects().length) return;
     const h = holder(m);
     if (!h) return;
     (byHolder.get(h) ?? byHolder.set(h, []).get(h)!).push(m);
   });
-  byHolder.forEach((mods, h) => {
+  // every bay read first (one layout): only a bay that spills, or that was shrunk and may grow back, is worked on
+  // (#66, a trace 2026-12-11: each bay was written then read in turn, a layout of the page per bay)
+  const todo = [...byHolder].filter(([h, mods]) => h.style.getPropertyValue('--wbs-row') || spills(mods));
+  todo.forEach(([h, mods]) => {
     const was = h.style.getPropertyValue('--wbs-row');
     h.style.removeProperty('--wbs-row');
     const full = parseFloat(getComputedStyle(h).getPropertyValue('--wbs-row')) || 22;
@@ -135,10 +139,13 @@ export function watchBays(): void {
   let raf = 0;
   const refit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => fitBays()); };
   window.addEventListener('resize', refit);
+  // a rack's modules uncovered (rack-ratio.ts liftMasks): fitted now
+  document.addEventListener('rack-revealed', refit, true);
   new ResizeObserver(refit).observe(document.body);
   // views redraw their modules (lists growing, a tab's size changing): elements added or removed inside a
   // bay only, so ticking readouts (text) and our own style writes never wake it
-  const inBay = (n: Node) => !!(n as Element).closest?.('.wbs-bay, .wbs-mod, .dv-m498');
+  // (a screen redrawing its dots, a picker's screen put up, a module uncovered: not a change of the bay's rows)
+  const inBay = (n: Node) => !!(n as Element).closest?.('.wbs-bay, .wbs-mod, .dv-m498') && !(n as Element).closest('.dm-name, svg');
   const isEl = (l: NodeList) => Array.prototype.some.call(l, (n: Node) => n.nodeType === 1);
   new MutationObserver((recs) => { if (recs.some((r) => inBay(r.target) && (isEl(r.addedNodes) || isEl(r.removedNodes)))) refit(); })
     .observe(document.body, { childList: true, subtree: true });

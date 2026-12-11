@@ -14,7 +14,20 @@ export function renderDotMatrix(text: string, x: number, y: number, pitch: numbe
   return `<g class="dm-text" data-dm="${at}">${dotsOf(text, x, y, pitch, onColor, offColor)}</g>`;
 }
 
+/** each line of dots drawn once (#66: a TAP poll drew the same screens' dots as text again, hundreds a poll); keyed by
+ *  the text as shown (after the language), so a language change draws anew */
+const dotsDrawn = new Map<string, string>();
 function dotsOf(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
+  const key = `${rosettaDots(text)}|${text.length}|${x}|${y}|${pitch}|${onColor}|${offColor}`;
+  let s = dotsDrawn.get(key);
+  if (s === undefined) {
+    if (dotsDrawn.size > 4000) dotsDrawn.clear();
+    s = drawDots(text, x, y, pitch, onColor, offColor);
+    dotsDrawn.set(key, s);
+  }
+  return s;
+}
+function drawDots(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
   const d: Record<string, string> = {};
   // the language shown (MXL logo): a translation longer than the screen's cells is drawn whole, its dots smaller so
   // it fills the same width, centred on the line (never cut short)

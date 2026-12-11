@@ -862,8 +862,15 @@ export function initLowerUnitSwitcher(): void {
   const left = document.getElementById('drawerToggleLeft');
   const bar = left?.parentElement as HTMLElement | null;
   const isInline = () => !!menu?.classList.contains('inline');
+  // what the bar's fit depends on: the same as last time, nothing to do (#66, a trace 2026-12-11: fitted again on every
+  // view switch and every rack's tab count, each fit a few layouts of the whole page)
+  let barSig = '', barW = -1;
   const fit = () => {
     if (!menu || !left || !bar) return;
+    const de = document.documentElement;
+    const sig = [barW, innerWidth, innerHeight, devicePixelRatio, document.body.className, de.className, de.lang, menu.textContent].join('|');
+    if (sig === barSig) return;
+    barSig = sig;
     setOpen(false);
     // measured from one row every time (a wrap left from the last fit would hide the overflow)
     menu.classList.remove('wrap');
@@ -1515,10 +1522,10 @@ export function initLowerUnitSwitcher(): void {
     // only a change of width refits: the fit itself changes the bar's height (one row or two), and a refit on that
     // flipped it back and forth for ever (user, 2026-12-04: "the bottom bar is just jiggling all over")
     let w = -1;
-    const onWidth = () => { const now = Math.round(bar.clientWidth); if (now !== w) { w = now; refit(); } };
+    const onWidth = () => { const now = Math.round(bar.clientWidth); if (now !== w) { w = barW = now; refit(); } };
     new ResizeObserver(onWidth).observe(bar);
     window.addEventListener('resize', onWidth);
-    document.fonts?.ready.then(refit).catch(() => {});
+    document.fonts?.ready.then(() => { barSig = ''; refit(); }).catch(() => {});
     // a theme changes the keys' lettering, not the bar's width: fit them again
     const theme = () => [...document.body.classList].filter((c) => c.startsWith('theme-')).join(' ');
     let was = theme();

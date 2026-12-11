@@ -41,6 +41,11 @@ rebuilt once a frame, only for their own statebase keys, and not on every releas
 - One tooltip per meter, not a `<title>` per segment.
 - A clicked side or footer key is applied once a frame (`pickSoon`): fast clicks coalesce, never queue.
 - A frame of a `ShownFrames` loop over 50 ms is warned once in the console (`visible-loop.ts`).
+- A rack redraws with `patchRack(host, html)` (`src/modules/rack-patch.ts`), not `innerHTML`: only the modules whose
+  HTML changed are swapped in (`rack-ratio.ts swapPiece`: they take the old one's place, tab and size, and no fit
+  follows). A rack hidden when its data changes draws when it shows (`onShown`).
+- A dot-matrix screen is drawn once per name and copied (`dot-name.ts putDots`, `dot-matrix.ts dotsOf`).
+- Anything that measures modules skips `.rack-mask` ones and listens for `rack-revealed` on the stage.
 
 ## Trace of 2026-12-11 (#65-#71)
 

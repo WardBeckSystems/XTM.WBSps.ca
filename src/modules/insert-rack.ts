@@ -17,13 +17,14 @@
  * their modules; this draws and drives them.
  */
 
+import { patchRack } from './rack-patch';
 import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks, type RackModule, type RackFlow } from '../audio/engine/racks';
 import { flowOptions } from './flow-options';
-import { shownFrames } from './visible-loop';
+import { isShown, onShown, shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
 import { editTape, type TapeStore } from './masking-tape';
@@ -135,19 +136,33 @@ export const vuSize = (moduleW: number): [number, number] => [(22 * moduleW) / 5
  *  every resize. Call after drawing. */
 const vuRoots = new WeakSet<Element>();
 export function fitVus(root: HTMLElement): void {
-  const fit = () => root.querySelectorAll<HTMLElement>('.ir-vu').forEach((vu) => {
-    const mod = vu.closest<HTMLElement>('.wbs-mod'), panel = vu.closest<HTMLElement>('.ir-panel');
-    if (!mod || !panel || !mod.offsetWidth) return;
-    const units = Math.max(1, parseFloat(getComputedStyle(mod).getPropertyValue('--rack-units')) || 1);
-    if (units === 1) return; // a one-wide module is the measure itself
-    const mw = mod.getBoundingClientRect().width, pw = panel.getBoundingClientRect().width;
-    // as a share of the panel's width (cqw: no zoom in the way)
-    const f = (((mw / units - (mw - pw)) * 22) / 55.49) / pw;
-    vu.style.width = `calc(100cqw * ${f.toFixed(5)})`;
-    vu.style.height = `calc(100cqw * ${((f * 80) / 22).toFixed(5)})`;
-  });
+  // every size read first, then every VU written: one layout, not one a VU (#66, a trace 2026-12-11); a module on
+  // another tab or under its mask (rack-ratio.ts) is left for when it shows (the ResizeObserver below)
+  const fit = () => {
+    const want = Array.from(root.querySelectorAll<HTMLElement>('.ir-vu')).map((vu) => {
+      const mod = vu.closest<HTMLElement>('.wbs-mod'), panel = vu.closest<HTMLElement>('.ir-panel');
+      if (!mod || !panel || mod.closest('.rack-mask, .rack-spill')) return null;
+      const units = Math.max(1, +(mod.getAttribute('data-rack-units') || 0) || parseFloat(getComputedStyle(mod).getPropertyValue('--rack-units')) || 1);
+      if (units === 1) return null; // a one-wide module is the measure itself
+      const mw = mod.getBoundingClientRect().width, pw = panel.getBoundingClientRect().width;
+      if (!mw || !pw) return null;
+      // as a share of the panel's width (cqw: no zoom in the way)
+      return { vu, f: (((mw / units - (mw - pw)) * 22) / 55.49) / pw };
+    });
+    for (const w of want) {
+      if (!w) continue;
+      const W = `calc(100cqw * ${w.f.toFixed(5)})`;
+      if (w.vu.style.width === W) continue;
+      w.vu.style.width = W;
+      w.vu.style.height = `calc(100cqw * ${((w.f * 80) / 22).toFixed(5)})`;
+    }
+  };
   fit();
-  if (!vuRoots.has(root)) { vuRoots.add(root); new ResizeObserver(fit).observe(root); }
+  if (!vuRoots.has(root)) {
+    vuRoots.add(root);
+    new ResizeObserver(fit).observe(root);
+    root.closest('.routing-unit')?.addEventListener('rack-revealed', fit);
+  }
 }
 /** a place on the panel the module fills with its own markup (`html[key]` given to panelHtml): the POD16's INPUT 1 / 2
  *  receiver pickers, red selectors where the legends were (user, 2026-12-06: "actually they should be red selectors") */
@@ -653,7 +668,10 @@ export class InsertRack {
 
   build(): this {
     installKnobDefs();
-    racks.onChange(() => this.render());
+    // off screen no work (#66, a trace 2026-12-11: every hidden insert rack drew its HTML again on each poll, ~0.2 s):
+    // a change while hidden is drawn when the rack shows
+    racks.onChange(() => { if (isShown(this.seen)) this.render(); else this.owed = true; });
+    onShown(this.seen, (on) => { if (on && this.owed) { this.owed = false; this.render(); } });
     racks.watch(this.seen); // lazy: polled only while on screen
     void inserts.whenReady().then(() => this.render()); // the panels' defaults
     this.fromAddress();
@@ -724,6 +742,8 @@ export class InsertRack {
         : { body: { id, settings: { [key]: send } }, read: `/api/racks → racks["${id}"].settings.${key}` }) };
   }
 
+  /** a change seen while the rack was hidden */
+  private owed = false;
   private render(): void {
     if (this.dragging) return; // the knob being turned keeps its element
     // a value being typed keeps its field
@@ -736,7 +756,8 @@ export class InsertRack {
     const f = this.deep ? this.faces.find((x) => x.id === this.deep) : undefined;
     if (!f) {
       const faces = this.faces.map(faceHtml).join('');
-      this.el.innerHTML = this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`;
+      // only the modules that changed are drawn again (rack-patch.ts)
+      patchRack(this.el, this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`);
       refocus();
       return;
     }

@@ -5,6 +5,7 @@
  * The TAP plays them (Cart-Library.WBSps.ca/rust, /api/carts); without it the rack is drawn, nothing lit.
  */
 
+import { patchRack } from '../modules/rack-patch';
 import { carts, MODS } from '../../PL400.WBSps.ca/web/carts';
 import { pl400Html, paintPl400 } from '../../PL400.WBSps.ca/web/PL400';
 import { libraryHtml, paintLibrary, libraryClick } from '../../Cart-Library.WBSps.ca/web/LIBRARY';
@@ -29,7 +30,8 @@ export class CartsView {
 
   private render(): void {
     this.stamp = -1;
-    this.el.innerHTML = `<div class="wbs-bay carts-bay">${libraryHtml()}${Array.from({ length: MODS }, (_, m) => pl400Html(m)).join('')}</div>`;
+    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    patchRack(this.el, `<div class="wbs-bay carts-bay">${libraryHtml()}${Array.from({ length: MODS }, (_, m) => pl400Html(m)).join('')}</div>`);
     this.paint();
   }
 

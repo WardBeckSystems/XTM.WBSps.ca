@@ -78,7 +78,12 @@ function quadPartner(stage: HTMLElement): HTMLElement | null {
 
 /** Fits a stage again a moment later (set by initRackRatio); a piece's size changing calls it */
 let refit: (s: HTMLElement) => void = () => {};
+/** each piece's size as last seen: a piece's first report (when it is first watched) is its size, not a change */
+const pieceSize = new WeakMap<Element, string>();
 const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
+  const was = pieceSize.get(e.target), now = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`;
+  pieceSize.set(e.target, now);
+  if (was === undefined || was === now) return;
   const s = (e.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
   // a module coming out from under its mask is not a change: the rack is fitted once when they all are
   if (s?.classList.contains('rack-fitted') && !s.classList.contains('rack-revealing')) { changed(s); refit(s); }
@@ -91,10 +96,32 @@ const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
  * hidden each of its modules but the first wears .rack-mask (css/components/wbs-modules.css): content-visibility:
  * hidden, so the browser styles and lays out only its empty panel, a copy of the module's face at its size. Shown, the
  * rack is fitted on those panels at once (the rails, to scale), then the masks are lifted in order, a few a frame (one,
- * then twice as many while frames stay quick), and the rack is fitted once more at the end. Nothing is rebuilt: each
+ * then twice as many, up to eight, while frames stay quick), and the rack is fitted once more at the end. Nothing is rebuilt: each
  * module keeps its elements, its listeners and its state under the mask.
  */
 const PANEL_SEL = '.wbs-mod, .dv-m498, [data-rack-units]';
+
+/**
+ * A module redrawn in place (src/modules/rack-patch.ts): the new one takes the old one's place in the rack as this
+ * file left it (its tab, spill, width, mask), and the swap is not a change of the rack's pieces, so no fit follows
+ * (#66: every TAP poll rebuilt a whole rack and fitted it again, ~0.3 s). A new size is still seen (pieceSizes).
+ */
+const quiet = new WeakSet<Node>();
+const FIT_PIECES = '.wbs-mod, .dv-m498, [data-rack-units], .ir-slot';
+export function swapPiece(old: Element, nu: Element): void {
+  const a = [old, ...old.querySelectorAll(FIT_PIECES)], b = [nu, ...nu.querySelectorAll(FIT_PIECES)];
+  if (a.length === b.length) a.forEach((o, i) => {
+    const n = b[i] as HTMLElement, oh = o as HTMLElement;
+    for (const c of ['rack-spill', 'rack-grown', 'rack-mask']) n.classList.toggle(c, oh.classList.contains(c));
+    if (oh.dataset.rackPage !== undefined) n.dataset.rackPage = oh.dataset.rackPage;
+    if (oh.style.width && !n.style.width) { n.style.width = oh.style.width; n.style.minWidth = oh.style.minWidth; }
+  });
+  quiet.add(old); quiet.add(nu);
+  const was = pieceSize.get(old);
+  if (was !== undefined) pieceSize.set(nu, was); // the same size: not a change
+  old.replaceWith(nu);
+  if (nu.parentElement?.matches(BAYS)) pieceSizes.observe(nu);
+}
 const reveals = new WeakMap<HTMLElement, number>();
 function maskPanels(stage: HTMLElement): void {
   const cancel = reveals.get(stage);
@@ -115,7 +142,7 @@ function liftMasks(stage: HTMLElement): void {
   const step = () => {
     const now = performance.now();
     // quick frames: twice as many next time; a slow one: half
-    batch = now - last < 24 ? Math.min(64, batch * 2) : Math.max(1, batch >> 1);
+    batch = now - last < 24 ? Math.min(8, batch * 2) : Math.max(1, batch >> 1);
     last = now;
     const left = stage.querySelectorAll<HTMLElement>('.rack-mask');
     let n = 0;
@@ -129,6 +156,8 @@ function liftMasks(stage: HTMLElement): void {
     stage.classList.remove('rack-revealing');
     changed(stage);
     fit(stage);
+    // what measures its modules (insert-rack.ts fitVus) measures them now
+    stage.dispatchEvent(new CustomEvent('rack-revealed'));
   };
   reveals.set(stage, requestAnimationFrame(step));
 }
@@ -448,7 +477,7 @@ export function initRackRatio(): void {
     // frame and its foot title is split by the fit itself, so counting them fitted the rack every frame, more and
     // more often, until the LTC rack crawled — user, 2026-12-08: "starts fast then lags to nothing")
     const PIECE = '.wbs-mod, .dv-m498, .wbs-bay, [data-rack-units], .ir-slot';
-    const real = (n: Node) => n instanceof Element && !n.classList.contains('rack-blank')
+    const real = (n: Node) => n instanceof Element && !quiet.has(n) && !n.classList.contains('rack-blank')
       && (n.matches(PIECE) || (!n.closest('.wbs-mod, .dv-m498') && !!n.querySelector(PIECE)));
     // at once (a microtask, before the paint): a rebuilt rack never shows its next tab's modules for a moment
     new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(real))) { changed(s); fit(s); } })

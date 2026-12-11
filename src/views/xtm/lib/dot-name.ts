@@ -5,6 +5,30 @@
  * through once its strip is selected (css/components/dot-name.css: .selected / [data-on="1"] around it).
  */
 import { renderDotMatrix } from './dot-matrix';
+import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
+
+/**
+ * A screen's dots drawn once and copied (user, 2026-12-11: "render one, copy it paste it"): the same name on the same
+ * screen is parsed once into a template and cloned for every picker that shows it (#65 #66: a TAP poll redrew hundreds
+ * of pickers' screens, each its dots built as text and parsed again). Emptied when the language changes.
+ */
+const drawn = new Map<string, HTMLTemplateElement>();
+onLanguage(() => drawn.clear());
+function putDots(h: HTMLElement, key: string, html: () => string): void {
+  let t = drawn.get(key);
+  if (!t) {
+    if (drawn.size > 2000) drawn.clear();
+    t = document.createElement('template');
+    t.innerHTML = html();
+    drawn.set(key, t);
+  }
+  h.replaceChildren(t.content.cloneNode(true));
+  // a running name carries on from the wall clock (dotNameSvg), not from when it was first drawn
+  h.querySelectorAll<SVGGElement>('.dm-run').forEach((g) => {
+    const dur = parseFloat(g.style.getPropertyValue('--dm-dur')) || 0;
+    if (dur) g.style.setProperty('--dm-delay', `${(-((Date.now() / 1000) % dur)).toFixed(2)}s`);
+  });
+}
 
 export const DM_RED = '#ff3b2f';
 export const DM_RED_OFF = 'rgba(255, 59, 47, 0.08)';
@@ -101,14 +125,14 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
     h.title = text;
     h.classList.add('dm-name', 'dm-rows2');
     h.style.setProperty('--dm-cols', String(cols));
-    h.innerHTML = `<span class="dm-sr">${esc(text)}</span>` + twoLines(text, cols).map((t) => `<span class="dm-line">${dotNameSvg(t, cols, colour, align)}</span>`).join('');
+    putDots(h, `2|${cols}|${colour}|${align}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>` + twoLines(text, cols).map((t) => `<span class="dm-line">${dotNameSvg(t, cols, colour, align)}</span>`).join(''));
     return;
   }
   h.classList.remove('dm-rows2');
   h.title = text;
   h.classList.add('dm-name');
   h.style.setProperty('--dm-cols', String(cols));
-  h.innerHTML = `<span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour, align)}`;
+  putDots(h, `1|${cols}|${colour}|${align}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour, align)}`);
 }
 
 /**
