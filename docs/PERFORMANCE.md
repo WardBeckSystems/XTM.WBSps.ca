@@ -53,6 +53,17 @@ rebuilt once a frame, only for their own statebase keys, and not on every releas
   module; what differs comes in through custom properties (`--cap-fill`, `--cap-grime`). Page 84.6 k → 81.6 k.
   The vertical VU's dial the same (`insert-rack.ts VU_DIAL_DEFS`, `--vu-*` set in each theme file): a theme's
   selectors do not reach inside a `<use>` copy, only inherited custom properties do. Page 81.6 k → 73.6 k.
+- News that can wait (the racks' flow lists, a hidden rack's poll) is drawn when its rack shows:
+  `visible-loop.ts drawWhenShown(el, fn)`, once however many came while it was hidden. Something another module
+  keeps for it (the place's zone names for the INTERCOM MATRIX) comes with an event, not a redraw on every poll.
+- A rack's tab keys and the footer are left as they are when nothing they show changed (the `rack-pages` signature;
+  the footer's own keys, not the view each key says it holds). Never call `setMode` from inside a fit.
+- Measuring many candidates: one hidden copy holding them all (the footer key: every name on its own line), not a
+  copy each.
+- A module whose drawing changed only in its own classes (`ir-idle` as the TAP answers) has its classes set
+  (`rack-patch.ts rootClassOnly`), not rebuilt.
+- A canvas draws text with its `direction` given (Rosetta sets it once): an inherited one restyles the page first.
+- The end of a reveal fits again only if a module came out another width (a hidden tab's 0 × 0 is not a size).
 
 ## Trace of 2026-12-11 (#65-#71)
 
@@ -72,6 +83,8 @@ loading mask"): while a stage is hidden every module but its first wears `.rack-
 empty face at its size). On show the rack is fitted on those faces, then `liftMasks` uncovers them in order, one and
 then twice as many a frame while frames stay quick, and fits once at the end. Nothing is rebuilt. Longest frame of a
 switch (old → new): COMS 386 → ~170 ms, COMPRESSOR 155 → ~80, FILTERS 142 → ~90, SUMMING FX 211 → ~120, FADERS 382 → ~300.
+Then (26.12.11-16): COMS ~105-155, COMPRESSOR ~55, FILTERS ~70, SUMMING FX ~100, FADER ROUTE ~180, FADERS ~190, on a
+machine at load 7-8: the switch frame lays out the stage it shows, which no code can skip.
 
 Left: the switch's own whole-page layout (setMode → showRackPage, ~0.2-0.3 s on a busy machine);
 `slotchange` (~27 k, from the `<select>` UA shadow; ~85 ms in all).

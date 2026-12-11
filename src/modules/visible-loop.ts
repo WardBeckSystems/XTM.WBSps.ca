@@ -43,6 +43,14 @@ const observer = (): IntersectionObserver => {
   return io;
 };
 
+/** A redraw for news that can wait: fn now if el is on screen, else once when it next shows, however many came while
+ *  it was hidden (#66: every hidden rack redrew on each poll of the racks, and all of them as a view opened). */
+export function drawWhenShown(el: Element, fn: () => void): () => void {
+  let owed = false;
+  onShown(el, (on) => { if (on && owed) { owed = false; fn(); } });
+  return () => { if (isShown(el)) { owed = false; fn(); } else owed = true; };
+}
+
 /** fn(true) when el comes on screen (and the browser tab shows), fn(false) when it goes. Returns an unsubscribe
  *  (which says fn(false) first, if el was showing, so counts kept on it stay right). */
 export function onShown(el: Element, fn: Fn): () => void {

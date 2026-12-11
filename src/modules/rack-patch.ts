@@ -32,13 +32,32 @@ export function patchRack(host: HTMLElement, html: string): boolean {
   let any = false;
   nuKids.forEach((n, i) => {
     const o = oldKids[i], h = n.outerHTML;
-    if (drawnFrom.get(o) === h) return;
+    const was = drawnFrom.get(o);
+    if (was === h) return;
+    // only the module's own classes changed (ir-idle as its source comes or goes: every module of a rack at once when
+    // the TAP first answers): its classes set, its inside kept (#66: a whole rack rebuilt in a view's first second)
+    if (was !== undefined && o.tagName === n.tagName && rootClassOnly(was, h)) {
+      const keep = Array.from(o.classList).filter((c) => c.startsWith('rack-'));
+      o.className = n.className;
+      if (keep.length) o.classList.add(...keep);
+      drawnFrom.set(o, h);
+      any = true;
+      return;
+    }
     drawnFrom.set(n, h);
     if (o.tagName !== n.tagName) { o.replaceWith(n); any = true; return; }
     swapPiece(o, n);
     any = true;
   });
   return any;
+}
+
+/** two drawings of a module the same but for the class of its outermost element */
+const CLASS1 = /^(<[a-z][\w-]*\s[^>]*?)class="[^"]*"/i;
+function rootClassOnly(a: string, b: string): boolean {
+  if (a.length > b.length + 200 || b.length > a.length + 200) return false;
+  const x = a.replace(CLASS1, '$1'), y = b.replace(CLASS1, '$1');
+  return x === y && x !== a;
 }
 
 /** the bay's own attributes the same but for what the fit wrote on it (rack-ratio.ts: rack-spill, style) */

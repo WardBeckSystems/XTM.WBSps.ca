@@ -7,7 +7,7 @@
 
 import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
-import { shownFrames } from '../visible-loop';
+import { shownFrames, isShown, onShown } from '../visible-loop';
 import { setDotName } from '../../views/xtm/lib/dot-name';
 import { openDotKeyboard, type DotKeyboard } from '../../views/xtm/lib/dot-keyboard';
 import { PlaceClient, PlaceNames, PlaceProps, POSITIONS, FORMATS } from './client';
@@ -58,7 +58,10 @@ export class PlaceView {
       setZ: (n, z) => this.c.setPos(n, { z: Math.max(-1, Math.min(1, z)) }),
       mix: this.c.s.master.out_flow, watch: (el) => this.c.watch(el), onChange: (cb) => this.c.onChange(cb),
     });
-    this.stops.push(this.c.watch(this.el), racks.onChange(() => this.render()), racks.watch(this.el));
+    // the flows the receivers offer: drawn when on screen, else when next shown (#66: every hidden place redrew each poll)
+    let owed = false;
+    this.stops.push(this.c.watch(this.el), racks.onChange(() => { if (isShown(this.el)) this.render(); else owed = true; }), racks.watch(this.el),
+      onShown(this.el, (on) => { if (on && owed) { owed = false; this.render(); } }));
     this.render();
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-vn-input]');

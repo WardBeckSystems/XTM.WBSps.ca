@@ -81,10 +81,16 @@ let refit: (s: HTMLElement) => void = () => {};
 /** each piece's size as last seen: a piece's first report (when it is first watched) is its size, not a change */
 const pieceSize = new WeakMap<Element, string>();
 const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
+  // a hidden tab's pieces report 0 × 0: not a size (showing the tab again is not a change of its pieces; it was a whole
+  // fit again after every show, and one at the end of every rack's reveal)
+  if (!e.contentRect.width || !e.contentRect.height) return;
   const was = pieceSize.get(e.target), now = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`;
   pieceSize.set(e.target, now);
   if (was === undefined || was === now) return;
   const s = (e.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
+  // uncovered: a mask is its module's width, but not always its height (a module's inside can be taller than its
+  // empty face); the fit goes by widths, so only a new width fits the rack again, once the masks are all lifted
+  if (s?.classList.contains('rack-revealing')) { if (was.split('x')[0] !== now.split('x')[0]) resized.add(s); return; }
   // a module coming out from under its mask is not a change: the rack is fitted once when they all are
   if (s?.classList.contains('rack-fitted') && !s.classList.contains('rack-revealing')) { changed(s); refit(s); }
 }));
@@ -123,6 +129,8 @@ export function swapPiece(old: Element, nu: Element): void {
   if (nu.parentElement?.matches(BAYS)) pieceSizes.observe(nu);
 }
 const reveals = new WeakMap<HTMLElement, number>();
+/** a stage whose modules changed size as they were uncovered: fitted again at the end (else it stands as fitted) */
+const resized = new WeakSet<HTMLElement>();
 function maskPanels(stage: HTMLElement): void {
   const cancel = reveals.get(stage);
   if (cancel) { cancelAnimationFrame(cancel); reveals.delete(stage); }
@@ -138,6 +146,7 @@ function maskPanels(stage: HTMLElement): void {
 function liftMasks(stage: HTMLElement): void {
   if (reveals.has(stage) || !stage.querySelector('.rack-mask')) return;
   stage.classList.add('rack-revealing');
+  resized.delete(stage);
   let batch = 1, last = performance.now();
   const step = () => {
     const now = performance.now();
@@ -154,12 +163,15 @@ function liftMasks(stage: HTMLElement): void {
     if (stage.querySelector('.rack-mask')) { reveals.set(stage, requestAnimationFrame(step)); return; }
     reveals.delete(stage);
     stage.classList.remove('rack-revealing');
-    changed(stage);
-    fit(stage);
+    // the rack was fitted on the masks, each its module's own size: fitted again only if one came out another size
+    // (#66: the whole fit again at the end was a 0.3 s frame)
+    if (resized.has(stage)) { resized.delete(stage); changed(stage); fit(stage); } else footTitlesSoon(stage);
     // what measures its modules (insert-rack.ts fitVus) measures them now
     stage.dispatchEvent(new CustomEvent('rack-revealed'));
   };
-  reveals.set(stage, requestAnimationFrame(step));
+  // the first module a frame after the switch: the switch's own frame (the footer's and side keys' fit, the foot titles)
+  // measures the rack on its masks, not with modules being uncovered under it
+  reveals.set(stage, requestAnimationFrame(() => { last = performance.now(); reveals.set(stage, requestAnimationFrame(step)); }));
 }
 
 /**

@@ -459,21 +459,20 @@ function sizeKeys(groups: HTMLElement[], on = true, namesOnly = false): void {
   let w = sig === keyW.sig ? keyW.w : 0;
   if (!w) {
     // every name each key can say, measured in one layout (#68: one forced layout per name tried, 770 ms on a view
-    // switch): a hidden copy of the key per name, beside it in its own group (the same rules dress it), then all read
+    // switch): a hidden copy of the key beside it in its own group (the same rules dress it), its second line holding
+    // every name it can say, one a line: as wide as the widest (one copy a key, not one a name: ~230 copies were
+    // ~50 ms of a view's first opening)
     const probes: HTMLElement[] = [];
     keys.forEach((k, i) => {
       const was = k.querySelector('.fv-group-now')?.textContent ?? '';
-      const says = [was, ...Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '')];
-      for (const s of new Set(says)) {
-        const c = k.cloneNode(true) as HTMLElement;
-        c.removeAttribute('id');
-        c.setAttribute('aria-hidden', 'true');
-        c.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:max-content';
-        const now = c.querySelector('.fv-group-now');
-        if (now) now.textContent = s;
-        probes.push(c);
-        groups[i].append(c);
-      }
+      const says = [...new Set([was, ...Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '')])];
+      const c = k.cloneNode(true) as HTMLElement;
+      c.removeAttribute('id');
+      c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:max-content';
+      c.querySelector('.fv-group-now')?.replaceChildren(...says.flatMap((t, j) => (j ? [document.createElement('br'), t] : [t])));
+      probes.push(c);
+      groups[i].append(c);
     });
     for (const c of probes) w = Math.max(w, c.offsetWidth);
     probes.forEach((c) => c.remove());
@@ -865,12 +864,22 @@ export function initLowerUnitSwitcher(): void {
   // what the bar's fit depends on: the same as last time, nothing to do (#66, a trace 2026-12-11: fitted again on every
   // view switch and every rack's tab count, each fit a few layouts of the whole page)
   let barSig = '', barW = -1;
+  // how the last fit came out, and the names the keys could say then
+  let barHow: 'inline' | 'wrap' | 'drop' = 'drop', barNames = new Set<string>();
   const fit = () => {
     if (!menu || !left || !bar) return;
     const de = document.documentElement;
-    const sig = [barW, innerWidth, innerHeight, devicePixelRatio, document.body.className, de.className, de.lang, menu.textContent].join('|');
-    if (sig === barSig) return;
-    barSig = sig;
+    // the bar's own keys (not the view each says it has open: the keys are one fixed width, sizeKeys) …
+    const sig = [barW, innerWidth, innerHeight, devicePixelRatio, document.body.className, de.className, de.lang,
+      ...Array.from(menu.querySelectorAll(':scope > .fv-group > .fv-group-btn .footer-view-name, :scope > :not(.fv-group)'), (n) => n.textContent)].join('|');
+    // … and every name a key can say (its width: the widest, capped)
+    const names = new Set(Array.from(menu.querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? ''));
+    // the same bar, its lists only gaining tabs (a view's first opening: FADERS 2 …): the keys can only be as wide or
+    // wider, so a bar that did not hold them on one row still does not; one at the widths' cap stays as it is
+    // (#66: the bar fitted again was five layouts of the page in a view's first frame)
+    const gained = [...barNames].every((n) => names.has(n));
+    if (sig === barSig && (names.size === barNames.size ? gained : gained && (barHow !== 'inline' || keyW.w >= 108))) { barNames = names; return; }
+    barSig = sig; barNames = names; barHow = 'inline';
     setOpen(false);
     // measured from one row every time (a wrap left from the last fit would hide the overflow)
     menu.classList.remove('wrap');
@@ -892,6 +901,7 @@ export function initLowerUnitSwitcher(): void {
     bar.classList.remove('fit-measure');
     tight ||= over(); // and as the bar lays it out (its neighbours may squeeze the row)
     if (!tight) return;
+    barHow = 'wrap';
     // too many for one row: spill them out over two rows on the bar (user, 2026-12-04: "spill this out"), the
     // drop-up only when two rows will not hold them
     menu.classList.add('wrap');
@@ -905,6 +915,7 @@ export function initLowerUnitSwitcher(): void {
     menu.classList.remove('tight');
     if (rows() > 2 || over()) menu.classList.add('tight');
     if (rows() > 2 || over()) {
+      barHow = 'drop';
       menu.classList.remove('tight');
       menu.classList.remove('inline', 'wrap');
       left.classList.remove('views-inline', 'views-wrap');
@@ -953,7 +964,13 @@ export function initLowerUnitSwitcher(): void {
   let wantPage = 0;
   /** the bottom rack named by the address (b=): a paired view does not replace it on the way in */
   let bFromAddress = false;
+  /** setMode running (its rack's fit can tell of new tabs: rack-pages, below) */
+  let settingMode = 0;
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
+    settingMode++;
+    try { setModeIn(mode, page, asked); } finally { settingMode--; }
+  };
+  const setModeIn = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') preSettings = [currentMode, currentPage];
     // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
     if (mode === 'schematic' && currentMode !== 'schematic') window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
@@ -1403,12 +1420,20 @@ export function initLowerUnitSwitcher(): void {
 
   // A view's racks ran over (or back): a button for each of its tabs after the first, after its own
   let tabWanted = '';
+  const pagesSig = new WeakMap<HTMLElement, string>();
   document.addEventListener('rack-pages', (e) => {
     const stage = e.target as HTMLElement;
     const mode = MODES.find((m) => STAGES[m].ids.includes(stage.id));
     const base = mode && menu?.querySelector<HTMLElement>(`[data-view="${mode}"]:not([data-page])`);
     if (!mode || !base) return;
     const pages = (e as CustomEvent).detail.pages as number;
+    // the same tabs as last time (a rack fitted again on its show, or a module redrawn): its keys stand as they are,
+    // and the view is not set again (#66: it was setMode inside every fit, the loudness resized with it)
+    const sig = [pages, stage.dataset.rackPageNames ?? '', mode === 'coms'
+      ? [...stage.querySelectorAll<HTMLElement>('[data-rack-page] [data-coms^="M7886."], [data-rack-page] .coms-wide[data-coms^="M494."]')]
+        .map((m) => `${m.closest<HTMLElement>('[data-rack-page]')!.dataset.rackPage}${m.dataset.coms}`).join(',') : ''].join('|');
+    if (!tabWanted && pagesSig.get(stage) === sig && menu!.querySelectorAll(`[data-view="${mode}"][data-page]`).length === pages - 1) return;
+    pagesSig.set(stage, sig);
     // the tab on screen, by name: a tab ahead of it filling in later (RAV2SAP's streams) moves it to another page
     // number, and the view goes with it, not to whatever took its number
     const shownAs = mode === currentMode ? menu!.querySelector(`[data-view="${mode}"][data-page].active .footer-view-name`)?.textContent ?? '' : '';
@@ -1469,7 +1494,16 @@ export function initLowerUnitSwitcher(): void {
       const k = [...menu!.querySelectorAll<HTMLElement>(`[data-view="${mode}"][data-page]`)].find((x) => x.querySelector('.footer-view-name')?.textContent === shownAs);
       if (k) wantPage = pageOf(k);
     }
-    if (mode === currentMode) setMode(mode, Math.min(wantPage, pages - 1), false);
+    const p = Math.min(wantPage, pages - 1);
+    // told while its own first tab is being set (the rack fitted on its show): the tabs' new keys made unlit, and the
+    // view not set a second time inside the first (#66: the loudness and every rack measured again in that frame)
+    if (mode === currentMode && settingMode && p === 0 && currentPage === 0 && rackB !== mode) {
+      menu!.querySelectorAll<HTMLElement>(`[data-view="${mode}"][data-page]`).forEach((b) => {
+        b.classList.remove('active', 'active-b');
+        b.setAttribute('aria-checked', 'false');
+        b.querySelector('.footer-view-led')?.classList.remove('lit-green');
+      });
+    } else if (mode === currentMode) setMode(mode, p, false);
     else if (apkTheme() || twoRacks() || document.documentElement.classList.contains('xtm-side1')) paintSides(); // a side panel naming a tab that has its key only now
     if (bar) fitSoon();
   });
