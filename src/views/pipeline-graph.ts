@@ -580,8 +580,8 @@ export class PipelineGraph {
         label: domainLabel.get(d) ?? d, sub: `${kids.length} flow${kids.length === 1 ? '' : 's'} / app${kids.length === 1 ? '' : 's'}`, title: `MXL domain ${d}`,
       });
     }
-    // Similar names sit together: grouped by their first four letters (POD-…, WBS-…, ABB-…)
-    const group = (n: GNode) => n.label.replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase();
+    // Similar names sit together: grouped by their first word (COMS …, FADERS …, LTC …, M470F …; user, 2026-12-11)
+    const group = (n: GNode) => (n.label.match(/[a-z0-9]+/i)?.[0] ?? '').toUpperCase();
     const domRank = (n: GNode) => (n.lane !== 2 ? '' : (n.domain ?? tapDomain) === tapDomain ? '0' : '1' + (domainLabel.get(n.domain!) ?? n.domain));
     nodes.push(...[...uniq.values()].sort((a, b) =>
       a.lane - b.lane || domRank(a).localeCompare(domRank(b)) || Number(!!b.hub) - Number(!!a.hub)
@@ -634,7 +634,8 @@ export class PipelineGraph {
     const pos = new Map<string, { x: number; y: number }>();
     const shown: GNode[] = [];
     const extra: { lane: number; n: number; y: number }[] = [];
-    const groupOf = (n: GNode) => `${n.domain ?? ''}|${n.hub ? '' : n.label.replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase()}`;
+    const firstWord = (l: string) => (l.match(/[a-z0-9]+/i)?.[0] ?? '').toUpperCase();
+    const groupOf = (n: GNode) => `${n.domain ?? ''}|${n.hub ? '' : firstWord(n.label)}`;
     let bottom = TOP;
     const laneBottom = [TOP, TOP, TOP, TOP];
     // Docked cards sit at the top of their lane; the lane's own cards follow below them.
@@ -649,11 +650,27 @@ export class PipelineGraph {
     const limit = MOD_H - 6 - FOOT;
     const laneCols = [1, 1, 1, 1];
     const place: { lane: number; c: number; y: number }[] = [];
+    // each MXL domain a module of its own (user, 2026-12-11: "the mxl domains should be a module"): its card at the
+    // top, what it holds under it, its flows in the MXL modules after it
+    const domCols = new Map<number, GNode>();
     for (let lane = 0; lane < 4; lane++) {
-      let y = laneStart[lane], c = 0, prev: string | null = null;
-      for (const n of nodes.filter((n) => n.lane === lane)) {
+      let y = laneStart[lane], c = 0, prev: string | null = null, afterDom = false;
+      const inLane = nodes.filter((n) => n.lane === lane);
+      for (const n of inLane) {
         const g = groupOf(n);
-        if (prev !== null && g !== prev) y += GROUP_GAP;
+        if (lane === 2 && n.hub) {
+          if (y > laneStart[lane]) c++;
+          y = c ? TOP : laneStart[lane];
+          domCols.set(c, n);
+        } else if (afterDom) { c++; y = TOP; }
+        else if (prev !== null && g !== prev) y += GROUP_GAP;
+        // a group kept together (user, 2026-12-11: "the groups of things should be together"): one that fits in a
+        // module but not in what is left of this one starts the next
+        if (!n.hub && g !== prev && y > TOP) {
+          const size = inLane.filter((m) => !m.hub && groupOf(m) === g).length, need = size * (NODE_H + NODE_GAP) - NODE_GAP;
+          if (y + need > limit && TOP + need <= limit) { c++; y = TOP; }
+        }
+        afterDom = lane === 2 && !!n.hub;
         prev = g;
         if (y + NODE_H > limit && y > laneStart[lane]) { c++; y = TOP; } // next column of this module
         place.push({ lane, c, y });
@@ -737,8 +754,17 @@ export class PipelineGraph {
     const laneDoes = ['ALSA HARDWARE', 'PIPEWIRE GRAPH', 'MXL SHARED MEMORY', 'NETWORK AoIP'];
     const laneModel = ['ALSA', 'PW', 'MXL', 'AoIP'];
     const screw = (x: number, y: number) => `<use href="#pgScrew" x="${x}" y="${y}"/>`;
+    // a domain module: what the domain holds, under its card
+    const domFace = (x: number, y0: number, d: GNode) => {
+      const kids = nodes.filter((n) => n.lane === 2 && !n.hub && (n.domain ?? '') === (d.domain ?? ''));
+      const rows = [['FLOWS', kids.filter((k) => !k.id.startsWith('loc_')).length], ['WRITING', kids.filter((k) => k.writing).length],
+        ['APPS', kids.filter((k) => k.id.startsWith('loc_')).length], ['GONE', kids.filter((k) => k.gone).length]] as const;
+      return rows.map(([k, v], i) => `<text class="pg-sub" x="${x + 15}" y="${y0 + 14 + i * 12}">${k}</text><text class="pg-label" x="${x + LANE_W - 5}" y="${y0 + 14 + i * 12}" text-anchor="end">${v}</text>`).join('');
+    };
     const heads = laneDoes.map((does, i) => Array.from({ length: laneCols[i] }, (_, c) => {
       const x = LX[i] - PAD + c * MOD_W, w = MOD_W, h = H;
+      const dom = i === 2 ? domCols.get(c) : undefined;
+      const foot = dom ? 'MXL DOMAIN' : does;
       return `
       <rect class="pg-lane" x="${x}" y="0" width="${w}" height="${h}"/>
       <rect class="pg-trim" x="${x}" y="0" width="3.5" height="${h}"/>
@@ -746,7 +772,8 @@ export class PipelineGraph {
       ${screw(x + w / 2, 15)}
       <text class="pg-brand pg-brand-wbs" x="${x + 10}" y="18">WBS</text><text class="pg-brand pg-brand-mxl" x="${x + 10}" y="18">MXL</text>
       <text class="pg-brand pg-model" x="${x + w - 10}" y="18" text-anchor="end">${laneModel[i]}</text>
-      <text class="pg-head" x="${x + w / 2}" y="${H - 32}" text-anchor="middle">${does}</text>
+      <text class="pg-head" x="${x + w / 2}" y="${H - 32}" text-anchor="middle">${foot}</text>
+      ${dom ? domFace(x + PAD, pos.get(dom.id)!.y + NODE_H + 6, dom) : ''}
       ${screw(x + w / 2, H - 15)}`;
     }).join('')).join('');
     const defs = `<defs>
