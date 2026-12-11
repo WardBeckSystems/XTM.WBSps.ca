@@ -303,11 +303,11 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'logging']],
-  // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
-  // moved to ANALYZERS)
-  ['DOCUMENTATION', ['schematic']],
   // LOGIC: the block canvas over the commands and the API (docs/LOGIC.md)
   ['LOGIC', ['logic']],
+  // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
+  // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
+  ['DOCUMENTATION', ['schematic']],
 ];
 /** the first group on the footer's second row */
 const ROW2 = 'INTERCOM';
