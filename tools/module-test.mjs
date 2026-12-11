@@ -41,6 +41,7 @@
  *   models    each shown as a module's model number (.wbs-mod-top, right)
  *   selectors at least N matches inside the stage; page: anywhere on the page
  *   overflow  false: skip the check that no part of a showing module reaches past its edges (default true)
+ *   spillOk   selectors of parts meant to reach past their module (a meter's tape spanning the seam onto its pair)
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
  *             not aria-pressed; `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`
@@ -342,7 +343,7 @@ function pageScript(plan) {
         for (const c of m.querySelectorAll('*')) {
           const q = c.getBoundingClientRect();
           if (!q.width || !q.height) continue;
-          if ((q.left < r.left - 2 || q.right > r.right + 2 || q.top < r.top - 2 || q.bottom > r.bottom + 2) && !clipped(c, m) && getComputedStyle(c).visibility !== 'hidden')
+          if ((q.left < r.left - 2 || q.right > r.right + 2 || q.top < r.top - 2 || q.bottom > r.bottom + 2) && !clipped(c, m) && !(p.spillOk || []).some((k) => c.closest(k)) && getComputedStyle(c).visibility !== 'hidden')
             spill.push((model(m) || '?') + ' ' + c.tagName.toLowerCase() + '.' + String(c.className.baseVal ?? c.className).split(' ')[0]);
         }
       }
