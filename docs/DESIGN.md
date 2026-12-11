@@ -21,6 +21,8 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
 4. **Faults are seen across the room.** A fault is two lines of big, bright, blinking yellow dot matrix
    (`setDotAlarm`, `src/views/xtm/lib/dot-name.ts`); the explanation only as its tooltip. A screen reader announces
    it once per alarm (its text a `role="alert"` node, never re-inserted while it blinks).
+   A module whose Tap is away says **NO TAP** on its name screen (the M475A in yellow, the Bluetooth radio in blue; the
+   sentence only as a tooltip; XTM#54); an alarm still wins over it.
 5. **No needless content.** No headers, subtitles, status lines or details text. A control that lived in a header
    moves onto a module.
 

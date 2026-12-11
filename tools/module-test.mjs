@@ -30,7 +30,7 @@
  * test/module-test.json (every part optional):
  *   { "views":  [{ "view": "filters", "stage": "filtersStage", "minModules": 10, "models": ["M464"],
  *                  "selectors": { ".ir-rot": 10 }, "page": { "#pod22Stage": 1 }, "text": ["IN"],
- *                  "overflow": true,
+ *                  "overflow": true, "away": { ".wr-hp-name": "NO TAP" },
  *                  "press": [{ "click": ".wr-hp-mute", "tapDown": true, "unlit": true, "alarm": ".dm-alarm", "text": "NOT MUTED",
  *                              "alert": "NOT MUTED: TAP did not answer" }] }],
  *     "rust":   { "crates": ["wbs-pods"] }  or  { "manifest": "Generators/rust/Cargo.toml" },
@@ -43,6 +43,9 @@
  *   selectors at least N matches inside the stage; page: anywhere on the page
  *   overflow  false: skip the check that no part of a showing module reaches past its edges (default true)
  *   spillOk   selectors of parts meant to reach past their module (a meter's tape spanning the seam onto its pair)
+ *   away      { selector: text }: the Tap shut out in the page for 2.5 s (its polls fail, as with a stopped Tap), then
+ *             each selector in the stage must show `text` on its dot matrix (data-dm), e.g. the M475A's NO TAP;
+ *             checked before the presses (an alarm a press leaves would cover it)
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
  *             not aria-pressed; `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
@@ -351,6 +354,16 @@ function pageScript(plan) {
         }
       }
       if (spill.length) fails.push(spill.length + ' part(s) spill out of their module: ' + [...new Set(spill)].slice(0, 4).join(', '));
+    }
+    if (p.away) {
+      tapDown = true;
+      await sleep(2500);
+      for (const [sel, want] of Object.entries(p.away)) {
+        const el = st.querySelector(sel);
+        if (!el) fails.push('away: no ' + sel);
+        else if (el.dataset.dm !== want) fails.push('away: ' + sel + ' says "' + (el.dataset.dm ?? el.dataset.dmAlarm ?? '') + '", want "' + want + '"');
+      }
+      tapDown = false;
     }
     for (const k of p.press || []) {
       const key = st.querySelector(k.click);
