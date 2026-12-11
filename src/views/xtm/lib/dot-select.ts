@@ -88,22 +88,42 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
 export const dotMenuOpenFrom = (anchor: Element) => !!menu && menuAnchor === anchor;
 export { close as closeDotMenu };
 
-function open(sel: HTMLSelectElement, screen: HTMLElement): void {
-  if (sel.disabled) return;
+function choicesOf(sel: HTMLSelectElement): DotChoice[] {
   const choices: DotChoice[] = [];
   for (const c of Array.from(sel.children)) {
     const add = (o: HTMLOptionElement, group?: string) => choices.push({ value: o.value, label: o.textContent ?? '', group, disabled: o.disabled, title: o.title || undefined });
     if (c instanceof HTMLOptGroupElement) Array.from(c.children).forEach((o) => o instanceof HTMLOptionElement && add(o, c.label));
     else if (c instanceof HTMLOptionElement) add(c);
   }
+  return choices;
+}
+
+/** Set `sel` to `v` as a pick from its list would (input + change), its screen written again. */
+function setSel(sel: HTMLSelectElement, v: string): void {
+  // a redraw while the list was open may have taken the <select>: then nothing to set
+  if (sel.isConnected && sel.value !== v) {
+    sel.value = v;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  sync();
+}
+
+/** The screen pressed again while its list shows: the next choice taken, round (user, 2026-12-10: "pushing the button
+ *  over and over should cycle the list choices"), the list staying open on it. */
+function step(sel: HTMLSelectElement, screen: HTMLElement): void {
+  const ok = choicesOf(sel).filter((c) => !c.disabled);
+  if (!ok.length) return;
+  const i = ok.findIndex((c) => c.value === sel.value);
+  setSel(sel, ok[(i + 1) % ok.length]!.value);
+  open(sel, screen);
+}
+
+function open(sel: HTMLSelectElement, screen: HTMLElement): void {
+  if (sel.disabled) return;
+  const choices = choicesOf(sel);
   openDotMenu(screen, choices, sel.value, (v) => {
-    // a redraw while the list was open may have taken the <select>: then nothing to set
-    if (sel.isConnected && sel.value !== v) {
-      sel.value = v;
-      sel.dispatchEvent(new Event('input', { bubbles: true }));
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    sync();
+    setSel(sel, v);
   }, sel, sel.getAttribute('aria-label') || 'assign');
 }
 
@@ -122,9 +142,10 @@ function upgrade(sel: HTMLSelectElement): void {
   screen.setAttribute('role', 'button');
   screen.setAttribute('aria-haspopup', 'listbox');
   screen.setAttribute('aria-label', sel.getAttribute('aria-label') || 'assign');
-  const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); if (dotMenuOpenFrom(screen)) close(); else open(sel, screen); };
+  const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); if (dotMenuOpenFrom(screen)) step(sel, screen); else open(sel, screen); };
   screen.addEventListener('click', go);
-  screen.addEventListener('contextmenu', go);
+  // a right click still opens or closes the list
+  screen.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); if (dotMenuOpenFrom(screen)) close(); else open(sel, screen); });
   screen.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') go(e); });
   sel.after(screen);
   setDotName(screen, label(sel), colsOf(sel), 'red', rowsOf(sel));
@@ -157,7 +178,8 @@ export function initDotSelects(): void {
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('change', (e) => { if ((e.target as Element)?.matches?.('select[data-dm-up]')) sync(); });
   setInterval(sync, 300);
-  document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target as Node)) close(); }, true);
+  // a press on the list's own screen is not "away" (it steps the list on)
+  document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target as Node) && !menuAnchor?.contains(e.target as Node)) close(); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   addEventListener('resize', close);
   document.addEventListener('scroll', (e) => { if (menu && !menu.contains(e.target as Node)) close(); }, true);
