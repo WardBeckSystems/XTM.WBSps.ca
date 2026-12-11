@@ -22,7 +22,9 @@
 .lg-pick { display: inline-flex; align-items: center; gap: 4px; font: 800 0.7rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
 .lg-pick select { min-height: 28px; background: var(--wbs-plate-v, #353b44); color: var(--wbs-ink, #e6eaee); border: 1px solid var(--wbs-edge, #555c66); border-radius: 3px; font: inherit; }
 .lg-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr minmax(220px, 22%); }
-.lg-canvas { position: relative; min-height: 360px; }
+/* hundreds of blocks (#69): a change outside never lays them out again (contain), and a layer of their own, so a meter
+   drawn elsewhere every frame does not layerize them all again (a headless trace: 75 % → 57 % main thread with 900 blocks) */
+.lg-canvas { position: relative; min-height: 360px; contain: strict; will-change: transform; }
 .lg-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--wbs-edge, #555c66); background: var(--wbs-plate, #2b3038); }
 .lg-status { padding: 8px; font: 800 0.66rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; border-bottom: 1px solid var(--wbs-edge, #555c66); }
 .lg-log { list-style: none; margin: 0; padding: 4px 8px; overflow: auto; flex: 1 1 auto; font: 0.7rem/1.35 ui-monospace, Menlo, Consolas, monospace; }

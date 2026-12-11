@@ -80,11 +80,38 @@ function quadPartner(stage: HTMLElement): HTMLElement | null {
 let refit: (s: HTMLElement) => void = () => {};
 const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
   const s = (e.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
-  if (s?.classList.contains('rack-fitted')) refit(s);
+  if (s?.classList.contains('rack-fitted')) { changed(s); refit(s); }
 }));
 
-function fit(stage: HTMLElement): void {
+/**
+ * What a fit depends on (#67, a trace 2026-12-11: the same rack fitted again on every click, each fit a few forced
+ * layouts of the whole page): its size, its tab, the rack beside it, the theme and the page's layout classes, and a
+ * count that its pieces changing (added, removed, resized) moves. The same as last time: nothing to do.
+ */
+const pieceRev = new WeakMap<HTMLElement, number>();
+const fitSig = new WeakMap<HTMLElement, string>();
+const changed = (stage: HTMLElement) => { pieceRev.set(stage, (pieceRev.get(stage) ?? 0) + 1); };
+function sigOf(stage: HTMLElement, W: number, H: number): string {
+  const p = quadPartner(stage);
+  return [W, H, stage.dataset.rackPage ?? '', stage.dataset.rackSpan ?? '', stage.dataset.rackAlign ?? '', p?.dataset.rackZn ?? '',
+    pieceRev.get(stage) ?? 0, document.body.className, document.documentElement.className].join('|');
+}
+
+/** the modules' foot titles on the screw's line, once a frame a stage, after its layout is drawn (foot-title.ts) */
+const titlesDue = new Set<HTMLElement>();
+let titlesRaf = 0;
+function footTitlesSoon(stage: HTMLElement): void {
+  titlesDue.add(stage);
+  titlesRaf ||= requestAnimationFrame(() => { titlesRaf = 0; const ss = [...titlesDue]; titlesDue.clear(); ss.forEach((s) => layoutFootTitles(s)); });
+}
+
+function fit(stage: HTMLElement, force = false): void {
   const W = stage.clientWidth, H = stage.clientHeight;
+  if (W && H) {
+    const sig = sigOf(stage, W, H);
+    if (!force && stage.classList.contains('rack-fitted') && fitSig.get(stage) === sig) return;
+    fitSig.set(stage, sig);
+  } else fitSig.delete(stage);
   if (!W || !H) {
     // hidden: done again when shown; a stage that names its tabs has them in the menu already (user, 2026-12-05:
     // CAPTURE "should be two tabs": SPROCKETS and MAG WRITER before the recorder is ever opened)
@@ -226,7 +253,7 @@ function fit(stage: HTMLElement): void {
   bays.forEach((b, i) => { if (pieces[i].length && !shown[i].length) b.classList.add('rack-spill'); });
   stage.style.setProperty('--rack-z', z.toFixed(4));
   stage.dataset.rackZ = z.toFixed(4);
-  if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner);
+  if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner, true);
   stage.style.setProperty('--rack-rows', String(rows * span));
   stage.classList.toggle('rack-cascade', rows * span > 1);
   // over two racks, a bay fills only the tabs it shows (SPROCKETS up top, its blanks one rack's rows, MAG WRITER's bay
@@ -240,7 +267,7 @@ function fit(stage: HTMLElement): void {
   // a piece that draws late (the data tab's lanes) fits the rack again when its size settles
   bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
   // the modules' foot titles on the screw's line, once this layout is drawn (src/modules/foot-title.ts)
-  requestAnimationFrame(() => layoutFootTitles(stage));
+  footTitlesSoon(stage);
   // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
   stage.classList.add('rack-fitted');
   // a lone panel shown now, at its size (index.html hid it until this, its first fit)
@@ -266,38 +293,43 @@ function fit(stage: HTMLElement): void {
  */
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[], east = false): void {
-  bays.forEach((bay, i) => {
-    const rows = rowsOf[i];
+  const make = (n: number, side: string) => {
+    const t = document.createElement('template');
+    t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n) + `<i class="rack-blank rack-filler rack-filler-${side}"></i>`;
+    return t.content;
+  };
+  // every bay at once, in three steps (#67, a trace 2026-12-11: a probe and a measure per bay, a forced layout each):
+  // 1. writes: the old blanks out, the spares hidden
+  const live = bays.map((bay, i) => {
     bay.querySelectorAll(':scope .rack-blank').forEach((b) => b.remove());
-    const make = (n: number, side: string) => {
-      const t = document.createElement('template');
-      t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n) + `<i class="rack-blank rack-filler rack-filler-${side}"></i>`;
-      return t.content;
-    };
     // spares (data-rack-spare, user, 2026-12-08: "if there is ever 3 spaces … include the CM10 ball here"): a module
     // that stands in the blanks' room when a one-row rack has that many free after the piece before it; else hidden
     const spares = [...bay.querySelectorAll<HTMLElement>('[data-rack-spare]')];
     spares.forEach((sp) => { sp.style.display = 'none'; });
-    if (!pieces[i].length) return;
-    if (rows === 1) {
-      let free = cap - pieces[i].reduce((a, p) => a + p.u, 0);
-      for (const sp of spares) {
-        const u = Math.max(1, +(sp.dataset.rackUnits || 1)), prev = sp.previousElementSibling;
-        if (free < u || !prev || prev.classList.contains('rack-spill') || getComputedStyle(prev).display === 'none') continue;
-        sp.style.display = '';
-        free -= u;
-      }
-    }
-    // one module's width, as a blank draws it
-    const probe = make(1, 'r').firstElementChild as HTMLElement;
-    bay.append(probe);
-    const { width: mw, height: mh } = probe.getBoundingClientRect();
-    probe.remove();
+    return { bay, i, spares, rows: rowsOf[i] };
+  }).filter((b) => pieces[b.i].length);
+  if (!live.length) return;
+  // the spares that stand (a read of the pieces before them, then their writes)
+  const standing = live.map(({ i, spares, rows }) => {
+    if (rows !== 1) return [];
+    let free = cap - pieces[i].reduce((a, p) => a + p.u, 0);
+    return spares.filter((sp) => {
+      const u = Math.max(1, +(sp.dataset.rackUnits || 1)), prev = sp.previousElementSibling;
+      if (free < u || !prev || prev.classList.contains('rack-spill') || getComputedStyle(prev).display === 'none') return false;
+      free -= u;
+      return true;
+    });
+  });
+  standing.flat().forEach((sp) => { sp.style.display = ''; });
+  // 2. reads, one layout: one module's width as a blank draws it (one probe for the stage), each bay's room, and the
+  //    rows as each bay wraps them from its pieces' real widths (+ the spares shown)
+  const probe = make(1, 'r').firstElementChild as HTMLElement;
+  live[0].bay.append(probe);
+  const { width: mw, height: mh } = probe.getBoundingClientRect();
+  const plans = live.map(({ bay, i, rows }, k) => {
     const W = bay.clientWidth;
-    if (!mw || !W) return;
-    // the rows as the bay wraps them, from the pieces' real widths (+ the spares shown)
     const shown = [...pieces[i].map((p) => ({ el: p.el as HTMLElement, brk: (p.brk ?? p.el.getAttribute('data-rack-break')) === 'rack' })),
-      ...spares.filter((sp) => sp.style.display !== 'none').map((el) => ({ el, brk: false }))];
+      ...standing[k].map((el) => ({ el, brk: false }))];
     const rowEnds: { after: HTMLElement; next: HTMLElement | null; px: number }[] = [];
     let px = 0, last: HTMLElement | null = null;
     for (const p of shown) {
@@ -306,7 +338,13 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
       px += w; last = p.el;
     }
     rowEnds.push({ after: last!, next: null, px });
-    if (rowEnds.length > rows || rowEnds.some((r) => r.px > W + 1)) return; // overflowing: it scrolls, no blanks
+    return { bay, rows, W, rowEnds };
+  });
+  probe.remove();
+  if (!mw) return;
+  // 3. writes: the blanks
+  for (const { bay, rows, W, rowEnds } of plans) {
+    if (!W || rowEnds.length > rows || rowEnds.some((r) => r.px > W + 1)) continue; // overflowing: it scrolls, no blanks
     const fit = (used: number) => Math.max(0, Math.floor((W - used) / mw + 0.001));
     rowEnds.forEach((r, k) => {
       const n = fit(r.px);
@@ -318,7 +356,7 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
     });
     // a filler stands as tall as a blank (not the bay's full height under the modules)
     bay.querySelectorAll<HTMLElement>(':scope .rack-filler').forEach((f) => { f.style.height = `${mh}px`; });
-  });
+  }
 }
 
 /**
@@ -337,7 +375,7 @@ export function initRackRatio(): void {
   const timers = new Map<HTMLElement, number>();
   const later = (s: HTMLElement) => {
     if (timers.has(s)) return;
-    timers.set(s, window.setTimeout(() => { timers.delete(s); fit(s); }, 120));
+    timers.set(s, window.setTimeout(() => { timers.delete(s); changed(s); fit(s); }, 120));
   };
   refit = later;
   // a stage whose size changed is fitted at once, before the paint (user, 2026-12-05: "the filter always opens with
@@ -359,7 +397,7 @@ export function initRackRatio(): void {
     const real = (n: Node) => n instanceof Element && !n.classList.contains('rack-blank')
       && (n.matches(PIECE) || (!n.closest('.wbs-mod, .dv-m498') && !!n.querySelector(PIECE)));
     // at once (a microtask, before the paint): a rebuilt rack never shows its next tab's modules for a moment
-    new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(real))) fit(s); })
+    new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(real))) { changed(s); fit(s); } })
       .observe(s, { childList: true, subtree: true });
     fit(s);
   });

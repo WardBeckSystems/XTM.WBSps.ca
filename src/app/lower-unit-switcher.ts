@@ -316,11 +316,18 @@ const ROW2 = 'INTERCOM';
  * The side panels' group keys are one width (85 px); a longer name (another language, or PROCESSORS) is set smaller
  * to fit, never cut short or spilled over: tighter letters first, then a smaller size, no smaller than 7 px.
  */
+let sideSig = '';
 function fitSideKeys(): void {
   // read all, then write all: one layout for every key, not two per key (a launch trace, 2026-12-10: 1.2 s of
   // forced layouts here)
   const keys = [...document.querySelectorAll<HTMLElement>('.apk-side-key')]
     .map((k) => ({ k, name: k.lastElementChild as HTMLElement | null })).filter((x): x is { k: HTMLElement; name: HTMLElement } => !!x.name);
+  // nothing changed (the same keys, names, theme, language and window): nothing measured (#68, a trace 2026-12-11:
+  // 2.5 s over 159 calls, each a forced layout of the whole page)
+  const sig = [keys.length, keys.filter(({ k }) => !k.closest('[hidden]')).length, ...keys.map(({ name }) => name.textContent), [...document.body.classList].filter((c) => c.startsWith('theme-')).join(' '),
+    document.documentElement.lang, document.documentElement.className, innerWidth, innerHeight, devicePixelRatio].join('|');
+  if (sig === sideSig) return;
+  sideSig = sig;
   keys.forEach(({ name }) => { name.style.fontSize = ''; name.style.letterSpacing = ''; });
   const tight = keys.filter(({ k }) => k.offsetWidth && k.scrollWidth > k.clientWidth);
   tight.forEach(({ name }) => { name.style.letterSpacing = '0'; });
@@ -448,33 +455,46 @@ function sizeKeys(groups: HTMLElement[], on = true, namesOnly = false): void {
   if (!keys.length || !keys[0].offsetParent) return;
   // the widest any key can say, measured once per set of names, theme and size (every name tried in the key is a
   // layout each: a launch trace, 2026-12-10, 2 s of them); then only the widths set
-  const sig = [document.body.className, document.documentElement.lang, devicePixelRatio, ...groups.map((g) => g.querySelector('.fv-group-list')?.textContent ?? '')].join('|');
+  const sig = [[...document.body.classList].filter((c) => c.startsWith('theme-')).join(' '), document.documentElement.lang, devicePixelRatio, ...groups.map((g) => g.querySelector('.fv-group-list')?.textContent ?? '')].join('|');
   let w = sig === keyW.sig ? keyW.w : 0;
-  if (!w) for (const [i, k] of keys.entries()) {
-    const now = k.querySelector<HTMLElement>('.fv-group-now'), was = now?.textContent ?? '';
-    const says = Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '');
-    k.style.width = 'auto';
-    w = Math.max(w, k.offsetWidth);
-    if (now) { for (const s of says) { now.textContent = s; w = Math.max(w, k.offsetWidth); } now.textContent = was; }
+  if (!w) {
+    // every name each key can say, measured in one layout (#68: one forced layout per name tried, 770 ms on a view
+    // switch): a hidden copy of the key per name, beside it in its own group (the same rules dress it), then all read
+    const probes: HTMLElement[] = [];
+    keys.forEach((k, i) => {
+      const was = k.querySelector('.fv-group-now')?.textContent ?? '';
+      const says = [was, ...Array.from(groups[i].querySelectorAll('.fv-group-list [data-view] .footer-view-name'), (n) => n.textContent ?? '')];
+      for (const s of new Set(says)) {
+        const c = k.cloneNode(true) as HTMLElement;
+        c.removeAttribute('id');
+        c.setAttribute('aria-hidden', 'true');
+        c.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:max-content';
+        const now = c.querySelector('.fv-group-now');
+        if (now) now.textContent = s;
+        probes.push(c);
+        groups[i].append(c);
+      }
+    });
+    for (const c of probes) w = Math.max(w, c.offsetWidth);
+    probes.forEach((c) => c.remove());
   }
   // never wider than MONITORING's (user, 2026-12-09: two rows of eight and nine): a longer name set smaller to fit
   w = Math.min(w, 108);
   if (sig === keyW.sig && keys.every((k) => k.style.width === `${Math.ceil(w)}px`)) return;
   keyW.sig = sig; keyW.w = w;
-  keys.forEach((k) => {
-    k.style.width = `${Math.ceil(w)}px`;
-    const name = k.querySelector<HTMLElement>('.footer-view-name')!;
-    name.style.fontSize = '';
-    // measured at its own size, against the key's room (the key clips it)
-    k.style.width = 'auto';
-    const over = k.offsetWidth - Math.ceil(w), nw = name.offsetWidth;
-    k.style.width = `${Math.ceil(w)}px`;
-    if (over > 0 && nw) {
-      let px = parseFloat(getComputedStyle(name).fontSize) * (nw - over - 1) / nw;
-      // the letter spacing does not shrink with it: a step smaller until the whole name shows
-      for (let i = 0; i < 12 && px >= 6; i++, px -= 0.25) { name.style.fontSize = `${px.toFixed(2)}px`; if (name.scrollWidth <= name.clientWidth) break; }
-    }
-  });
+  const W = Math.ceil(w);
+  // write, read, write: each key's name at its own size against the key's room (the key clips it), all in one layout
+  const names = keys.map((k) => k.querySelector<HTMLElement>('.footer-view-name')!);
+  keys.forEach((k, i) => { k.style.width = 'auto'; names[i].style.fontSize = ''; });
+  const m = keys.map((k, i) => ({ over: k.offsetWidth - W, nw: names[i].offsetWidth, px: parseFloat(getComputedStyle(names[i]).fontSize) }));
+  keys.forEach((k) => { k.style.width = `${W}px`; });
+  // too long: smaller in proportion; the letter spacing does not shrink with it, so a step smaller (all the keys at
+  // once, a layout a step) until the whole name shows
+  let tight = m.map((x, i) => ({ i, px: x.over > 0 && x.nw ? x.px * (x.nw - x.over - 1) / x.nw : 0 })).filter((x) => x.px);
+  for (let step = 0; step < 12 && tight.length; step++) {
+    tight.forEach((x) => { names[x.i].style.fontSize = `${x.px.toFixed(2)}px`; });
+    tight = tight.filter((x) => names[x.i].scrollWidth > names[x.i].clientWidth && (x.px -= 0.25) >= 6);
+  }
 }
 
 /**
@@ -1143,6 +1163,20 @@ export function initLowerUnitSwitcher(): void {
     }
     return out;
   };
+  /**
+   * A side panel's pick shows on the next frame, and picks before it only move where it goes (#66, a trace 2026-12-11:
+   * 154 clicks cost 35 s, quick clicks queued into 5-9 s freezes, each switch laid out for nothing): one switch a frame
+   * per panel, the last pick wins; a group key pushed again cycles on from the pick still to come.
+   */
+  let pend: { seg: number; row: Row; v: LowerUnitMode; p: number; go: () => void } | null = null;
+  let pendRaf = 0;
+  const flushPick = () => { cancelAnimationFrame(pendRaf); pendRaf = 0; const x = pend; pend = null; if (x) alone(x.go); };
+  const pickSoon = (seg: number, row: Row, v: LowerUnitMode, p: number, go: () => void) => {
+    if (pend && (pend.seg !== seg || pend.row !== row)) flushPick();
+    pend = { seg, row, v, p, go };
+    pendRaf ||= requestAnimationFrame(flushPick);
+  };
+  const slotNow = (seg: number, row: Row): [LowerUnitMode, number] => (pend && pend.seg === seg && pend.row === row ? [pend.v, pend.p] : slotOf(seg, row));
   const makeSide = (row: Row, seg: number) => {
     const el = document.createElement('div');
     el.className = `apk-side apk-side-${row}`;
@@ -1154,13 +1188,15 @@ export function initLowerUnitSwitcher(): void {
     document.querySelector('.meter-stack')?.appendChild(el);
     el.addEventListener('click', (e) => {
       e.stopPropagation();
+      // another panel's pick still to come goes first (what the racks show is then as this one sees it)
+      if (pend && (pend.seg !== seg || pend.row !== row)) flushPick();
       const t = e.target as Element;
       const item = t.closest<HTMLElement>('.apk-side-list [data-view]');
       if (item) {
         el.querySelectorAll('.apk-side-group.open').forEach((g) => g.classList.remove('open'));
         const v = item.dataset.view as LowerUnitMode, p = +(item.dataset.page || 0);
         if (elsewhere(seg, row).has(v)) return; // on another rack: that rack's, not this menu's
-        alone(() => { if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); leadIf(v, p); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p); });
+        pickSoon(seg, row, v, p, () => { if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); leadIf(v, p); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p); });
         return;
       }
       const g = t.closest<HTMLElement>('.apk-side-group');
@@ -1172,21 +1208,21 @@ export function initLowerUnitSwitcher(): void {
       // PLACEMENT: one map, the one last shown (its list is the M456's top screw)
       if (g.dataset.group === 'PLACEMENT') {
         const taken = elsewhere(seg, row);
-        let v = placeNext(slotOf(seg, row)[0]);
+        let v = placeNext(slotNow(seg, row)[0]);
         for (let i = 0; i < PLACE_VIEWS.length && taken.has(v); i++) v = placeNext(v);
         if (taken.has(v)) return;
-        alone(() => { if (row === 'l') putL(v, 0); else if (seg) { place(seg, row, [v, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, 0); else putB(v, 0); });
+        pickSoon(seg, row, v, 0, () => { if (row === 'l') putL(v, 0); else if (seg) { place(seg, row, [v, 0]); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, 0); else putB(v, 0); });
         return;
       }
       const taken = elsewhere(seg, row);
       const keys = (menu ? Array.from(menu.querySelectorAll<HTMLElement>(`.fv-group[data-group="${g.dataset.group}"] .fv-group-list [data-view]`)) : [])
         .filter((k) => !taken.has(k.dataset.view as LowerUnitMode));
       if (!keys.length) return;
-      const [cv, cp] = slotOf(seg, row);
+      const [cv, cp] = slotNow(seg, row);
       const at = keys.findIndex((k) => k.dataset.view === cv && pageOf(k) === cp);
       const next = keys[at < 0 ? 0 : (at + 1) % keys.length];
       const nv = next.dataset.view as LowerUnitMode, np = pageOf(next);
-      alone(() => { if (row === 'l') putL(nv, np); else if (seg) { place(seg, row, [nv, np]); leadIf(nv, np); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nv, np); else putB(nv, np); });
+      pickSoon(seg, row, nv, np, () => { if (row === 'l') putL(nv, np); else if (seg) { place(seg, row, [nv, np]); leadIf(nv, np); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(nv, np); else putB(nv, np); });
       const list = g.querySelector('.apk-side-list')!;
       list.innerHTML = '';
       const [mv, mp] = [nv, np];
@@ -1206,7 +1242,7 @@ export function initLowerUnitSwitcher(): void {
     sides.push(el);
     return el;
   };
-  makeSide('a', 0); makeSide('b', 0); makeSide('l', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(fitSideKeys).catch(() => {});
+  makeSide('a', 0); makeSide('b', 0); makeSide('l', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(() => { sideSig = ''; fitSideKeys(); }).catch(() => {});
   /** APK.audio's grid: per monitor a rack column and its side panels, each column from that monitor's left edge */
   function apkGrid(starts: number[]): void {
     const stack = document.querySelector<HTMLElement>('.meter-stack');

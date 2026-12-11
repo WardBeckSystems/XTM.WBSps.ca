@@ -114,8 +114,14 @@ export class PlaceSet {
   private eye: V3 = [0, 0, 0]; private fw: V3 = [0, 0, 1]; private rt: V3 = [1, 0, 0]; private upv: V3 = [0, 1, 0];
   private look: { mode: 'turn' | 'slide'; x: number; y: number; yaw: number; pitch: number; px: number; pz: number } | null = null;
 
+  /** the canvas's size as its ResizeObserver last said, and its colours as last read (per theme): nothing read from the
+   *  page in a frame (XTM#70: a clientWidth and getComputedStyle each frame forced a style recalc each frame) */
+  private size: [number, number] = [0, 0];
+  private colours: { sig: string; c: Colours } | null = null;
+
   constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private props: PlaceProps, private onPick: (n: number) => void) {
     this.g = cv.getContext('2d')!;
+    new ResizeObserver(([e]) => { this.size = [e.contentRect.width, e.contentRect.height]; }).observe(cv);
     cv.addEventListener('pointerdown', (e) => this.down(e));
     cv.addEventListener('pointermove', (e) => this.move(e));
     cv.addEventListener('pointerup', (e) => this.up(e));
@@ -181,20 +187,27 @@ export class PlaceSet {
     return w ? this.place.clamp(...this.place.fromWorld(w[0], w[1])) : null;
   }
 
-  draw(): void {
-    const cv = this.cv, dpr = (this.dpr = window.devicePixelRatio || 1);
-    const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
-    if (!W || !H) return;
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const g = this.g, cs = getComputedStyle(cv);
+  private readColours(): Colours {
+    const cs = getComputedStyle(this.cv);
     const col = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
-    const c: Colours = {
+    return {
       screen: col('--stage-screen', '#050608'), floor: col('--stage-floor', '#3b2a1d'), board: col('--stage-board', 'rgba(0,0,0,0.35)'),
       edge: col('--stage-edge', '#1b130c'), drop: col('--stage-drop', '#20120f'), ink: col('--stage-ink', 'rgba(236,230,214,0.9)'),
       legend: col('--wbs-legend', '#ea580c'), live: col('--stage-live', '#22c55e'), pick: col('--stage-pick', '#facc15'),
       off: col('--stage-off', '#6b7280'), spk: col('--stage-speaker', '#16181b'), field: col('--venue-field', '#1f5130'),
       seat: col('--venue-seat', '#2a2f38'), glass: col('--venue-glass', 'rgba(150,190,220,0.08)'),
     };
+  }
+
+  draw(): void {
+    const cv = this.cv, dpr = (this.dpr = window.devicePixelRatio || 1);
+    const W = Math.round(this.size[0] * dpr), H = Math.round(this.size[1] * dpr);
+    if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = this.g;
+    const sig = `${document.body.className}|${document.documentElement.className}`;
+    if (this.colours?.sig !== sig) this.colours = { sig, c: this.readColours() };
+    const c = this.colours.c;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = c.screen; g.fillRect(0, 0, W, H);
     this.fit(W, H);

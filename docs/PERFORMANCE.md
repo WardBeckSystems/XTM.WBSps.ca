@@ -31,3 +31,29 @@ rebuilt once a frame, only for their own statebase keys, and not on every releas
 - Redraw by updating in place (`putText`, `putVar`, `classList.toggle`); rebuild HTML only when the shape changes.
 - A list of choices is filled when it is opened, not carried by every closed picker.
 - What the TAP knows, the TAP sends: small answers, only when changed, only while wanted.
+- A flow picker uses `flowOptions(key, …)` (`src/modules/flow-options.ts`): the list is built once and shared; a closed
+  picker holds its picked `<option>` alone, and the list is copied in when it opens (`lazy-options.ts`).
+- An element's size comes from a `ResizeObserver`, not a read in a frame or a render.
+- A layout that depends only on a few inputs keeps a signature of them and skips when nothing changed (`rack-ratio.ts`
+  `sigOf`, `fitSideKeys`, `sizeKeys`).
+- Ids repeat across copies of a module: look them up once inside its container (`querySelectorAll` into a Map), never
+  `container.querySelector('#id')` per element (it walks the whole page when the id is not unique).
+- One tooltip per meter, not a `<title>` per segment.
+- A clicked side or footer key is applied once a frame (`pickSoon`): fast clicks coalesce, never queue.
+- A frame of a `ShownFrames` loop over 50 ms is warned once in the console (`visible-loop.ts`).
+
+## Trace of 2026-12-11 (#65-#71)
+
+A user trace (81 s, 78 s busy, 1.3M nodes) and a headless walk of every view (2560×1440, live TAP):
+
+| | before | after |
+|---|---|---|
+| forced style/layouts, whole walk | 6363 | 2152 |
+| longest task | 10.2 s | 1.2 s |
+| `<option>` elements once flows arrive | +83 000 | +0 (2 700 total) |
+| APK side key, 1 / 3 / 5 clicks | 0.8 / 2.7 / 4.7 s | 3 / 4 / 5 ms (applied next frame) |
+| LOGIC, 900 blocks | 8.7 s (user trace) | 0.74 s longest task |
+| `querySelector` self time (POD-22 bind) | 23.7 s | 0.8 s |
+
+Left: the first fit of a rack page after a view switch (one whole-page layout, ~0.3-0.6 s on a busy machine);
+`slotchange` (~27 k, from the `<select>` UA shadow; ~85 ms in all).

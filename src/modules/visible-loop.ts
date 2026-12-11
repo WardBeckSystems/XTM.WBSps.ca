@@ -98,11 +98,27 @@ export class ShownTimer extends WhileShown {
   protected stop(): void { window.clearInterval(this.t); this.t = 0; }
 }
 
+/** A frame over this (ms) says so once, in the console, with what it draws (#70: a trace held two 1.5 s frames from
+ *  a loop it could not name) */
+const SLOW_FRAME_MS = 50;
 /** A requestAnimationFrame loop while any watched element shows */
 export class ShownFrames extends WhileShown {
   private raf = 0;
+  private told = false;
+  private el: Element | null = null;
   constructor(private fn: (now: number) => void) { super(); }
-  private frame = (now: number): void => { this.raf = requestAnimationFrame(this.frame); this.fn(now); };
+  watch(el: Element): () => void { this.el ??= el; return super.watch(el); }
+  private frame = (now: number): void => {
+    this.raf = requestAnimationFrame(this.frame);
+    const t0 = performance.now();
+    this.fn(now);
+    const ms = performance.now() - t0;
+    if (ms > SLOW_FRAME_MS && !this.told) {
+      this.told = true;
+      const e = this.el, what = e ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.classList.length ? `.${[...e.classList].join('.')}` : ''}` : '?';
+      console.warn(`XTM: a frame of ${this.fn.name || 'a loop'} on ${what} took ${ms.toFixed(0)} ms (budget 4 ms)`, e);
+    }
+  };
   protected start(): void { this.raf = requestAnimationFrame(this.frame); }
   protected stop(): void { cancelAnimationFrame(this.raf); this.raf = 0; }
 }

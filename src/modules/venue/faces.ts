@@ -13,6 +13,7 @@ import { demoScrew } from './meter-column';
 import type { Panel, PanelKnob } from '../insert-rack';
 import { panelHtml, vuSize } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
+import { flowOptions } from '../flow-options';
 import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient, type PlaceProps } from './client';
 import { PROPS } from './props';
 import type { Place } from './set';
@@ -76,10 +77,9 @@ const masterPanel: Panel = {
 
 /** A red input selector: any MXL flow but a place's own mix. */
 function pick(c: PlaceClient, n: number, cur: string, label: string): string {
-  const opts = racks.flows.filter((f) => !OWN_MIXES.test(f.id))
-    .map((f) => `<option value="${esc(f.id)}"${f.id === cur ? ' selected' : ''} title="${esc(`${f.domain} · ${f.channels} ch`)}">${esc(f.label)} (${f.channels})</option>`).join('');
+  const { attr, opts } = flowOptions('venue', (f) => OWN_MIXES.test(f.id), cur);
   const lost = cur && !racks.flows.some((f) => f.id === cur) ? `<option value="${esc(cur)}" selected>${esc(label || cur)}</option>` : '';
-  return `<select class="ir-rx-pick" data-vn-input="${n}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`POSITION ${n} source`)}"${c.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${c.online ? `POS ${n} —` : 'no TAP'}</option>${lost}${opts}</select>`;
+  return `<select class="ir-rx-pick"${attr} data-vn-input="${n}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`POSITION ${n} source`)}"${c.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${c.online ? `POS ${n} —` : 'no TAP'}</option>${lost}${opts}</select>`;
 }
 
 export const setHtml = (pl: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${pl.key}" data-rack-units="8" aria-label="M456 ${pl.name}" title="${esc(title)}">

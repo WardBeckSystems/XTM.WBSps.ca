@@ -133,8 +133,20 @@ export class LogicView {
     if (!this.ws) return;
     this.current = p;
     this.loading = true;
-    this.ws.clear();
-    try { if (p.ws) Blockly.serialization.workspaces.load(p.ws, this.ws); } catch (e) { console.warn('LOGIC: program not loaded', e); }
+    // a program of hundreds of blocks (MIDI for a group: 128 hats) is drawn in one go: each label measured once, not
+    // once per block (Blockly's text-width cache), and the canvas sized once at the end (#69, a trace 2026-12-11: one
+    // 8.7 s task, 2 575 forced layouts)
+    Blockly.utils.dom.startTextWidthCache();
+    this.ws.setResizesEnabled(false);
+    try {
+      this.ws.clear();
+      if (p.ws) Blockly.serialization.workspaces.load(p.ws, this.ws);
+      // drawn now, while the widths are cached (Blockly draws on the next frame otherwise)
+      Blockly.renderManagement.triggerQueuedRenders(this.ws);
+    } catch (e) { console.warn('LOGIC: program not loaded', e); } finally {
+      this.ws.setResizesEnabled(true);
+      Blockly.utils.dom.stopTextWidthCache();
+    }
     this.loading = false;
     this.paintBar();
     this.paintLog();

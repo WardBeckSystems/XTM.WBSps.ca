@@ -7,6 +7,7 @@
  */
 import { setDotName } from './dot-name';
 import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
+import { fillOptions, ensureOption, initLazyOptions } from './lazy-options';
 
 const COLS = 16;
 const SCOPE = '.routing-unit select';
@@ -89,6 +90,8 @@ export const dotMenuOpenFrom = (anchor: Element) => !!menu && menuAnchor === anc
 export { close as closeDotMenu };
 
 function choicesOf(sel: HTMLSelectElement): DotChoice[] {
+  // a picker of a shared list holds its picked choice alone until now (lazy-options.ts)
+  fillOptions(sel);
   const choices: DotChoice[] = [];
   for (const c of Array.from(sel.children)) {
     const add = (o: HTMLOptionElement, group?: string) => choices.push({ value: o.value, label: o.textContent ?? '', group, disabled: o.disabled, title: o.title || undefined });
@@ -102,6 +105,7 @@ function choicesOf(sel: HTMLSelectElement): DotChoice[] {
 function setSel(sel: HTMLSelectElement, v: string): void {
   // a redraw while the list was open may have taken the <select>: then nothing to set
   if (sel.isConnected && sel.value !== v) {
+    ensureOption(sel, v);
     sel.value = v;
     sel.dispatchEvent(new Event('input', { bubbles: true }));
     sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -168,6 +172,7 @@ function sync(): void {
 }
 
 export function initDotSelects(): void {
+  initLazyOptions();
   const scan = (root: ParentNode) => root.querySelectorAll<HTMLSelectElement>(SCOPE).forEach(upgrade);
   scan(document);
   // modules mount late and redraw: upgrade a new <select> before the browser paints it

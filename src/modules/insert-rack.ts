@@ -21,7 +21,8 @@ import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import { inserts, modelOf } from '../audio/engine/inserts';
-import { racks, type RackModule } from '../audio/engine/racks';
+import { racks, type RackModule, type RackFlow } from '../audio/engine/racks';
+import { flowOptions } from './flow-options';
 import { shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
@@ -511,8 +512,9 @@ function numberRacks(faces: InsertFace[], code: string, rack = 1, ch = 0): void 
 function rxParts(f: InsertFace): { receiver: string; screw: string } {
   const m = racks.live(f.id);
   const own = rackFlowId(f.id);
-  const opts = racks.flows.filter((x) => x.id !== own)
-    .map((x) => `<option value="${esc(x.id)}"${x.id === m?.source ? ' selected' : ''} title="${esc(`${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz`)}">${esc(x.label)} (${x.channels})</option>`).join('');
+  // the flows' options built once, shared by every module's picker; the picked one alone until it opens (#65)
+  const kHz = { title: (x: RackFlow) => `${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz` };
+  const { attr: optsAttr, opts } = flowOptions('ir-rx', () => false, m?.source, kHz, own);
   const lost = m && !racks.flows.some((x) => x.id === m.source) ? `<option value="${esc(m.source)}" selected>${esc(m.source_label || m.source)}</option>` : '';
   const bars = (io: string) => `<div class="ir-mon-row" data-io="${io}">${Array.from({ length: m?.channels || 6 }, (_, c) => `<i title="${esc(chName(c, m?.channels || 6))}"></i>`).join('')}</div>`;
   // the receiver sits above the module, not on its face (user, 2026-12-03: "this should be above the module")
@@ -521,15 +523,14 @@ function rxParts(f: InsertFace): { receiver: string; screw: string } {
   const keyed = f.keyed || !!m?.keyed;
   const key = m?.key ?? '';
   const keyLost = key && !racks.flows.some((x) => x.id === key) ? `<option value="${esc(key)}" selected>${esc(m?.key_label || key)}</option>` : '';
-  const keyOpts = racks.flows.filter((x) => x.id !== own)
-    .map((x) => `<option value="${esc(x.id)}"${x.id === key ? ' selected' : ''} title="${esc(`${x.domain} · ${x.channels} ch · ${x.rate / 1000} kHz`)}">KEY ${esc(x.label)} (${x.channels})</option>`).join('');
+  const { attr: keyAttr, opts: keyOpts } = flowOptions('ir-key', () => false, key, { ...kHz, prefix: 'KEY ' }, own);
   const keyPick = keyed
-    ? `<select class="ir-rx-pick ir-key-pick" data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: what opens the gate`)}" title="KEY: what opens the gate"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
+    ? `<select class="ir-rx-pick ir-key-pick"${keyAttr} data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: what opens the gate`)}" title="KEY: what opens the gate"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
     : '';
   const said = m?.error || (m ? `${m.source_label || m.source || 'receiving'}${m.out_label ? ` → ${m.out_label}` : ''}` : racks.online ? 'receiving nothing' : 'needs the Ward-Beck Audio Tap');
   const screw = `<button type="button" class="ir-rx-screw${m ? ' ir-rx-live' : ''}${m?.error ? ' ir-rx-err' : ''}" data-ir-rx-screw="${f.id}" aria-expanded="${rxOpen.has(f.id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${f.id} receiver: ${said}`)}"></button>`;
   const receiver = `<div class="wbs-mod-grp ir-rx${keyed ? ' ir-rx-keyed' : ''}" data-title="RECEIVER">
-      <select class="ir-rx-pick" data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>${keyPick}
+      <select class="ir-rx-pick"${optsAttr} data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the racks"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>${keyPick}
       <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}${racks.online ? '' : ' ir-tx-note'}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : racks.online ? '' : 'The Ward-Beck Audio Tap runs the racks: start it to put this module on a router input'))}">${esc(m?.error || m?.out_label || (racks.online ? '' : 'needs the Ward-Beck Audio Tap'))}</div>
       <div class="ir-mon${m ? '' : ' wbs-dim'}" data-ir-mon="${f.id}" title="IN above, OUT below: a bar per channel">${bars('in')}${bars('out')}</div>
     </div>`;
