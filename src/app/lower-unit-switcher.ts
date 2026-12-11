@@ -340,7 +340,15 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
       const b = menu.querySelector(`[data-view="${v}"]:not([data-page])`);
       if (b) list.appendChild(b);
     }
-    menu.insertBefore(g, before);
+    // DOCUMENTATION opposite SETTINGS, on the drop-up's last line, not among the pages (user, 2026-12-10)
+    const settings = name === 'DOCUMENTATION' ? menu.querySelector<HTMLElement>('[data-view="settings"]') : null;
+    if (settings) {
+      const foot = document.createElement('div');
+      foot.className = 'fv-foot';
+      settings.before(foot);
+      foot.append(settings, g);
+      g.classList.add('fv-docs');
+    } else menu.insertBefore(g, before);
     // the picked places' lists in columns (pick.ts)
     // the placement maps' list in columns (pick.ts): the venues, the places, then the sports
     if (name === 'PLACEMENT') {

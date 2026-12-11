@@ -164,7 +164,8 @@ const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';
 /** A piece of tape: its text (or `fallback`, the number it shows unwritten), colour and pencil marks. `id` empty:
  *  a plain piece, not written on. */
 export function maskingTape(store: TapeStore | null, id: string, fallback: string, o: { cls?: string; attrs?: string; seed?: string } = {}): string {
-  const text = (id && store?.text[id]) || fallback;
+  // a blank piece says so (user, 2026-12-10: "if the label is blank of the masking tape is blank put ------")
+  const text = (id && store?.text[id]) || fallback || '------';
   const col = id ? store?.col[id] : undefined;
   const ink = id ? store?.ink[id] : undefined;
   const style = `${tornStyle(o.seed ?? (id || fallback))}${col ? `;--tape:${col}` : ''}`;

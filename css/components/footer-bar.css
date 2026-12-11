@@ -303,12 +303,16 @@
 .footer-view-menu.open:not(.inline).fv-5 { columns: 5; width: min(100vw, calc(5 * 11rem + 4 * 18px + 44px)); }
 .footer-view-menu.open:not(.inline) > * { break-inside: avoid; }
 .footer-view-menu.open:not(.inline) > .fv-group { margin: 0 0 12px; }
+/* SETTINGS left, DOCUMENTATION right: the drop-up's last line (lower-unit-switcher.ts groupMenu) */
+.fv-foot { display: contents; }
+.footer-view-menu.open:not(.inline) > .fv-foot { column-span: all; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.footer-view-menu.open:not(.inline) > .fv-foot > .fv-docs { margin: 0; min-width: 170px; }
 /* PLACEMENT alone in the full page: its key opens the map last shown, the maps are picked at the M456's top screw
    (user, 2026-12-10: "in the breakout menu I dont want to see all the venues", "just placement") */
 .footer-view-menu.open:not(.inline) > .fv-group[data-group="PLACEMENT"] > .fv-group-list { display: none; }
 /* …and its name is a key there (user, 2026-12-10: "i still want to touch the placement button just no see all the places") */
 .footer-view-menu.open:not(.inline) > .fv-group[data-group="PLACEMENT"] > .fv-group-btn { pointer-events: auto; cursor: pointer; }
-.footer-view-menu.open:not(.inline) > .fv-group > .fv-group-btn { opacity: 1; font-weight: 700; border-bottom: 1px solid #7c776b !important; border-radius: 0; margin-bottom: 3px; }
+.footer-view-menu.open:not(.inline) > .fv-group > .fv-group-btn, .footer-view-menu.open:not(.inline) > .fv-foot > .fv-group > .fv-group-btn { opacity: 1; font-weight: 700; border-bottom: 1px solid #7c776b !important; border-radius: 0; margin-bottom: 3px; }
 .footer-view-menu.open:not(.inline) > .footer-view-btn { margin-bottom: 3px; }
 .footer-view-menu.open:not(.inline) > .footer-view-sep { column-span: all; margin: 6px 0 10px; }
 
