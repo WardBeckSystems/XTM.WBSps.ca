@@ -1006,6 +1006,9 @@ export function initLowerUnitSwitcher(): void {
     } else if (CONSOLE_PAIR.includes(mode) && !allOver) { page = bankPage(mode, consoleBank); currentPage = page; }
     if (CONSOLE_PAIR.includes(mode)) wantPage = page;
     paintBanks(stacked);
+    // FADERS over FADER ROUTE: the route's meter is the channel's, so the fader's goes and the fader stands centred
+    // (user, 2026-12-11: "the meter from the fader should hide and the fader should center on the module")
+    document.documentElement.classList.toggle('xtm-console-stacked', stacked);
     const buttons = all();
     for (const btn of buttons) {
       const on = btn.dataset.view === mode && pageOf(btn) === page;
