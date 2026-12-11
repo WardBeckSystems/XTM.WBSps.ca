@@ -1,5 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 
+import { DYMO_VIEW, dymoId, ensureDymoSprite } from './dymo-glyphs';
 import { onState } from '../state/statebase';/**
  * MASKING TAPE (user, 2026-12-07: "these should look like randomly torn piece of MASKING TAPE", "the same on the
  * intercom", "COLOURS", "TEXT", "maybe a pencil so people can draw their own things").
@@ -122,9 +123,16 @@ const colourName = (hex: string | undefined): string => {
   return c ? c[0].toLowerCase() : 'masking';
 };
 
-/** the lettering, a span a letter: MYDO's wheel sets each letter a touch off the line (masking-tape.css nth-child) */
-const letters = (t: string): string =>
-  [...t].map((c) => (c === ' ' ? ' ' : `<span class="mtape-ch">${esc(c)}</span>`)).join('');
+/** the lettering, a span a letter: MYDO's wheel sets each letter a touch off the line (masking-tape.css nth-child),
+ *  and draws it as its own embossed SVG (dymo-glyphs.ts; the type stays under it, hidden, for reading and copying) */
+const letters = (t: string): string => {
+  ensureDymoSprite();
+  return [...t].map((c) => {
+    if (c === ' ') return ' ';
+    const g = dymoId(c);
+    return g ? `<span class="mtape-ch mtape-dy">${esc(c)}<svg class="mtape-dyg" viewBox="${DYMO_VIEW}" aria-hidden="true"><use href="#${g}"/></svg></span>` : `<span class="mtape-ch">${esc(c)}</span>`;
+  }).join('');
+};
 
 /** A piece's tear: both ends ragged, the long edges straight (the roll's), a slight tilt. The same id, the same piece. */
 export function tornStyle(seed: string): string {

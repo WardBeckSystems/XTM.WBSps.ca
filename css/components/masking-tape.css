@@ -118,3 +118,26 @@ html[data-tape-style="sister"] .mtape {
 }
 html[data-tape-style="sister"] .mtape-text { line-height: 1.1; }
 html[data-tape-style="sister"] .mtape-in { letter-spacing: inherit; }
+
+/* MYDO's letters drawn, each its own embossed SVG (dymo-glyphs.ts; user, 2026-12-10: "SVG this individually for the
+   embossed dymo"): the type stays in the span, see-through, for its width, reading and copying; the glyph over it. A
+   tube pressed up out of the vinyl: a white rim, a crown only a little whiter than the tape, a light top left, a
+   shadow under. Other styles never show the glyphs. */
+.mtape-dyg { display: none; }
+html[data-tape-style="mydo"] .mtape {
+  --dy-rim: #fbfaf6;
+  --dy-core: color-mix(in srgb, var(--mydo) 76%, #ffffff);
+  --dy-shade: rgba(0, 0, 0, 0.6);
+  --dy-hi: rgba(255, 255, 255, 0.95);
+}
+html[data-tape-style="mydo"] .mtape-ch.mtape-dy { color: transparent; text-shadow: none; margin-right: 0.07em; }
+html[data-tape-style="mydo"] .mtape-dy .mtape-dyg {
+  display: block; position: absolute; pointer-events: none; overflow: visible;
+  left: -0.06em; width: 0.735em; top: 50%; height: 1.05em; transform: translateY(-50%);
+}
+/* the wheel's jitter a third of the type's on a drawn letter (taller than the type's caps, the full jitter read as
+   letters of two sizes) */
+html[data-tape-style="mydo"] .mtape-ch.mtape-dy:nth-child(3n + 1) { top: -0.015em; }
+html[data-tape-style="mydo"] .mtape-ch.mtape-dy:nth-child(4n + 2) { top: 0.017em; opacity: 1; }
+html[data-tape-style="mydo"] .mtape-ch.mtape-dy:nth-child(5n) { top: -0.024em; }
+html[data-tape-style="mydo"] .mtape-ch.mtape-dy:nth-child(7n + 3) { top: 0.024em; opacity: 1; }

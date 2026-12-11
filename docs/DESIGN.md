@@ -561,8 +561,13 @@ whole-console .WBS under `look`). It is `<html data-tape-style>` and masking-tap
 differently.
 - **HANDWRITTEN** (default): torn masking tape, marker lettering, a slight tilt.
 - **MYDO**: 1960s embossed plastic label tape. Glossy vinyl (the tape colours become black, red, green, blue, gold,
-  orange, violet, smoke), raised white capitals in a fixed-pitch wheel letter, each letter a touch off the line and some
-  pressed whiter (`.mtape-ch` nth-child), cut square, a third of the tilt. Pencil marks white.
+  orange, violet, smoke), cut square, a third of the tilt. Pencil marks white. Every letter is its own SVG
+  (`src/modules/dymo-glyphs.ts`, 2026-12-10: "SVG this individually for the embossed dymo"): the wheel's wide rounded
+  capitals, figures and marks as single strokes, pressed up as a tube (white rim, a core of the tape's colour whitened
+  and gritty, a light top left, a shadow under: `--dy-*` in masking-tape.css), one hidden sprite and a `<use>` a letter;
+  the type stays under it, see-through, for width, reading and copying. Each letter a touch off the line (`.mtape-ch`
+  nth-child, a third of the type's jitter: the full jitter read as two sizes). A letter the wheel has no glyph for
+  stays type.
 - **SISTER**: a desktop label printer's tape. White laminate (a coloured tape a pale tint of it), crisp black machine
   print, rounded corners with a printed frame inside, flat and straight.
 The tape keeps its colour name as `data-tc`; the editor's swatches show each style's own colour.

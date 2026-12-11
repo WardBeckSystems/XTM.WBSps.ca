@@ -1,0 +1,128 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * MYDO's letters, each its own SVG (user, 2026-12-10: "SVG this individually for the embossed dymo", "this is the
+ * mydo"): the wheel's rounded industrial capitals, figures and marks as single-stroke paths on an 8 × 12 cap grid,
+ * pressed up out of the vinyl as a tube (the reference scans: bright rims either side, the crown between them only a
+ * little whiter than the tape): a shadow under, a white rim where the plastic stretched, a core of the tape's colour
+ * whitened and gritty, a thin light on the top-left edge.
+ *
+ * One hidden sprite in the page (a <symbol> a glyph, `#dy-<code>`); each letter of a tape is a <use> of its symbol
+ * (masking-tape.ts letters()), so a rack of tapes is light. Colours come in from the tape as CSS custom properties
+ * (--dy-rim, --dy-core, --dy-shade, --dy-hi: masking-tape.css), which reach into the <use> copies.
+ */
+
+/** the strokes of each glyph, x 0 … 8, y 0 (cap) … 12 (baseline) */
+const O = 'M3.5 0H4.5Q8 0 8 3.5V8.5Q8 12 4.5 12H3.5Q0 12 0 8.5V3.5Q0 0 3.5 0Z';
+const P = 'M0 12V0H4.8Q8 0 8 3.25Q8 6.5 4.8 6.5H0';
+const DOT = (x: number, y: number) => `M${x} ${y}v.25`;
+export const DYMO_GLYPHS: Record<string, string> = {
+  A: 'M0 12L4 0L8 12M1.4 7.8H6.6',
+  B: 'M0 12V0H4.6Q7.6 0 7.6 3Q7.6 6 4.6 6H0M4.6 6Q8 6 8 9Q8 12 4.6 12H0',
+  C: 'M8 2Q7.2 0 4.5 0H3.5Q0 0 0 3.5V8.5Q0 12 3.5 12H4.5Q7.2 12 8 10',
+  D: 'M0 0H4Q8 0 8 4V8Q8 12 4 12H0Z',
+  E: 'M8 0H0V12H8M0 6H6',
+  F: 'M8 0H0V12M0 6H6',
+  G: 'M8 2Q7.2 0 4.5 0H3.5Q0 0 0 3.5V8.5Q0 12 3.5 12H4.8Q8 12 8 8.8V6.5H4.6',
+  H: 'M0 0V12M8 0V12M0 6H8',
+  I: 'M4 0V12',
+  J: 'M7 0V8.5Q7 12 3.5 12Q0.6 12 0 9.4',
+  K: 'M0 0V12M8 0L0 7.2M2.7 4.9L8 12',
+  L: 'M0 0V12H8',
+  M: 'M0 12V0L4 7.4L8 0V12',
+  N: 'M0 12V0L8 12V0',
+  'Ñ': 'M0 12V0L8 12V0M2.2 -1.3H5.8',
+  O,
+  P,
+  Q: `${O}M5 8.8L8.2 12.6`,
+  R: `${P}M4.4 6.5L8 12`,
+  S: 'M7.8 2Q7 0 4 0Q0.4 0 0.4 3Q0.4 5.6 4 6Q8 6.4 8 9Q8 12 4 12Q1 12 0 10',
+  T: 'M0 0H8M4 0V12',
+  U: 'M0 0V8.5Q0 12 3.5 12H4.5Q8 12 8 8.5V0',
+  V: 'M0 0L4 12L8 0',
+  W: 'M0 0L1.9 12L4 4L6.1 12L8 0',
+  X: 'M0 0L8 12M8 0L0 12',
+  Y: 'M0 0L4 6.2L8 0M4 6.2V12',
+  Z: 'M0 0H8L0 12H8',
+  0: 'M3.6 0H4.4Q7.6 0 7.6 3.5V8.5Q7.6 12 4.4 12H3.6Q0.4 12 0.4 8.5V3.5Q0.4 0 3.6 0Z',
+  1: 'M1.4 2.6L5 0V12',
+  2: 'M0.3 2.4Q1 0 4 0Q8 0 8 3.4Q8 5.6 5.4 7.2L0 12H8',
+  3: 'M0.6 0H7.6L3.6 5Q8 5 8 8.5Q8 12 4 12Q1 12 0 10',
+  4: 'M6 12V0L0 8.4H8',
+  5: 'M7.6 0H1L0.5 5.4Q2 4.6 4 4.6Q8 4.6 8 8.3Q8 12 4 12Q1 12 0 10',
+  6: 'M7 0.9Q6 0 4 0Q0 0 0 5V8.5Q0 12 4 12Q8 12 8 8.4Q8 4.8 4 4.8Q0 4.8 0 8.2',
+  7: 'M0 0H8L3 12',
+  8: 'M4 5.6Q0.8 5.6 0.8 2.8Q0.8 0 4 0Q7.2 0 7.2 2.8Q7.2 5.6 4 5.6Q0 5.6 0 8.8Q0 12 4 12Q8 12 8 8.8Q8 5.6 4 5.6Z',
+  9: 'M1 11.1Q2 12 4 12Q8 12 8 7V3.5Q8 0 4 0Q0 0 0 3.6Q0 7.2 4 7.2Q8 7.2 8 3.8',
+  '.': DOT(4, 11.75),
+  ',': 'M4.4 11L3.6 13.6',
+  "'": 'M4 0V2.6',
+  '"': 'M2.8 0V2.6M5.2 0V2.6',
+  '/': 'M7 0L1 12',
+  '\\': 'M1 0L7 12',
+  '-': 'M1.5 6.5H6.5',
+  '_': 'M0 12.8H8',
+  '+': 'M4 3V10M0.5 6.5H7.5',
+  '=': 'M1 4.5H7M1 8.5H7',
+  ':': `${DOT(4, 3.5)}${DOT(4, 11.75)}`,
+  ';': `${DOT(4, 3.5)}M4.4 11L3.6 13.6`,
+  '!': `M4 0V8${DOT(4, 11.75)}`,
+  '¡': `${DOT(4, 0)}M4 4V12`,
+  '?': `M0.6 2.4Q1.2 0 4 0Q7.6 0 7.6 3Q7.6 5.6 4 6.6V8.4${DOT(4, 11.75)}`,
+  '(': 'M5.6 0Q2.4 3 2.4 6Q2.4 9 5.6 12',
+  ')': 'M2.4 0Q5.6 3 5.6 6Q5.6 9 2.4 12',
+  '<': 'M7 2L1 6.5L7 11',
+  '>': 'M1 2L7 6.5L1 11',
+  '#': 'M2.6 0L1.6 12M6.4 0L5.4 12M0 4H8M0 8H8',
+  '*': 'M4 2V9M1 3.8L7 7.2M7 3.8L1 7.2',
+  '|': 'M4 -0.5V12.5',
+  '%': `M7.4 0L0.6 12${DOT(1.4, 1.6)}${DOT(6.6, 10.4)}`,
+  '&': 'M8 12L1.6 4.4Q0.8 3.4 0.8 2.6Q0.8 0 3.4 0Q6 0 6 2.4Q6 4.4 3 6.2Q0 8 0 9.4Q0 12 3.4 12Q6 12 8 8.4',
+};
+
+const code = (c: string) => c.codePointAt(0)!.toString(16);
+const up = (c: string) => (c === 'ñ' ? 'Ñ' : c === '¡' ? c : c.toUpperCase());
+/** the symbol a letter is drawn with, '' where the wheel has no such letter (it stays type) */
+export const dymoId = (c: string): string => (DYMO_GLYPHS[up(c)] ? `dy-${code(up(c))}` : '');
+
+/** the wheel's letters are wide and round (the reference scans): the 8-wide grid drawn 1.12× across */
+const WIDE = 1.12;
+/** a glyph's path widened: x of every absolute M / L / Q point and of H scaled (V and the dots' v are heights) */
+const widen = (d: string): string => d.replace(/([MLQH])([^MLQHVZvz]*)/g, (_, c: string, args: string) => {
+  const n = args.trim().split(/[\s,]+|(?=-)/).filter(Boolean).map(Number);
+  return c + n.map((v, i) => +(c === 'H' || i % 2 === 0 ? v * WIDE : v).toFixed(3)).join(' ');
+});
+/** the viewBox every glyph sits in: the cap grid, room round it for the stroke, the light and the shadow */
+export const DYMO_VIEW = '-2.2 -2.2 13.4 16.8';
+
+function symbol(c: string, d: string): string {
+  // the shadow under (down-right), the stretched white rim, the whitened core with its grit, the light on the top-left
+  return `<symbol id="dy-${code(c)}" viewBox="${DYMO_VIEW}"><g fill="none" stroke-linecap="round" stroke-linejoin="round">`
+    + `<path d="${d}" transform="translate(.6 .75)" style="stroke:var(--dy-shade);stroke-width:2.9"/>`
+    + `<path d="${d}" style="stroke:var(--dy-rim);stroke-width:2.6"/>`
+    + `<path d="${d}" filter="url(#dy-grit)" style="stroke:var(--dy-core);stroke-width:1.15"/>`
+    + `<path d="${d}" transform="translate(-.32 -.32)" style="stroke:var(--dy-hi);stroke-width:.45"/></g></symbol>`;
+}
+
+let made = false;
+/** the sprite, put in the page once (the first tape drawn) */
+export function ensureDymoSprite(): void {
+  if (made || typeof document === 'undefined' || !document.body) return;
+  made = true;
+  if (document.getElementById('dymo-sprite')) return;
+  const box = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  box.id = 'dymo-sprite';
+  box.setAttribute('aria-hidden', 'true');
+  box.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+  box.innerHTML = dymoDefs();
+  document.body.prepend(box);
+}
+
+/** the sprite's insides: the grit filter, a symbol a glyph */
+export function dymoDefs(): string {
+  // the grit: the core's plastic whitened unevenly where the wheel pressed (speckle cut out of it)
+  return '<defs><filter id="dy-grit" x="-20%" y="-20%" width="140%" height="140%">'
+    + '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="7" result="n"/>'
+    + '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="m"/>'
+    + '<feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'
+    + Object.entries(DYMO_GLYPHS).map(([c, d]) => symbol(c, widen(d))).join('') + '</defs>';
+}
