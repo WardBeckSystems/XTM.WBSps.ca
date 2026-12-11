@@ -212,10 +212,13 @@ export function installLocalNetworkFetch(): void {
     const c = cool.get(key);
     if (c && (Date.now() < c.until || probing.has(key))) throw new TypeError(`Failed to fetch (${key} cooling down)`);
     if (c) probing.add(key);
-    // a plain GET (no body, no headers, no abort of its own) joins the flow; anything else goes now
+    // a plain GET (no body, no headers, no abort of its own) joins the flow; anything else goes now. Never the
+    // sample reads (/pcm, /slice): a cursor of their own, binary bodies and X-Cursor / X-Frames / X-Channels headers
+    // the flow does not carry (found by the Self-Test, 2026-12-11: a meter on an MXL flow read nothing but noise)
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const plain = method === 'GET' && !(input instanceof Request) && !init?.body && !init?.headers && !!NativeES
-      && !flowless(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream');
+      && !flowless(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream')
+      && !/\/(pcm|slice)$/.test(url.pathname);
     try {
       const res = plain ? await fromFlow(native, NativeES, url, init?.signal) : await native(input, init);
       cool.delete(key);
