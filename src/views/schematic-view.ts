@@ -32,7 +32,8 @@ import { shownEvery } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { vectorPdfOf } from './pdf-pages';
-import { vuFace, mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, routing, rackIO, type Drawn } from './schematic-sheets';
+import { vuFace, mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, routing, rackIO, inputList, outputList, logicSheet, type Drawn, type RouterIO, type LogicCard } from './schematic-sheets';
+import { CORE, describe } from '../modules/logic/core';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
 
 const DAEMON = 'http://localhost:8467';
@@ -122,7 +123,9 @@ const SHEET_OF: Record<string, string> = {
   tennis: 'placement', pingpong: 'placement', hockey: 'placement', boxing: 'placement', swimming: 'placement',
 };
 // the placement sheet first (user, 2026-12-09: "the placement should be page 1"), then the signal flow, the routing, the racks
-const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement')];
+const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement'),
+  // the last pages: every input and output, patched or not, and its patch path; then the logic (user, 2026-12-11)
+  { key: 'inputlist', name: 'INPUT LIST' }, { key: 'outputlist', name: 'OUTPUT LIST' }, { key: 'logic', name: 'LOGIC' }];
 /** the signal flow sheet: drawn here, not from one URL */
 const FLOW_I = SHEETS.findIndex((x) => x.key === 'flow');
 
@@ -254,6 +257,25 @@ export class SchematicView {
   private async fetchSheet(i: number): Promise<Drawn> {
     const sh = SHEETS[i];
     if (sh.key === 'outputs') { if (i === this.ix) this.online = true; return this.outputsSheet(); }
+    if (sh.key === 'inputlist' || sh.key === 'outputlist') {
+      const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
+      if (i === this.ix) this.online = all.some(Boolean);
+      // one rack per URL (SUMMING and STATIONS share their rack's: their I/O is listed once, under it)
+      const racks = RACKS.filter((r) => r.key !== 'summing' && r.key !== 'coms-stations').map((r) => rackIO(r.key, r.name, r.api!, all[RACKS.indexOf(r)], true));
+      return (sh.key === 'inputlist' ? inputList : outputList)(racks, this.routerIO());
+    }
+    if (sh.key === 'logic') {
+      const d = await this.get('/api/logic');
+      if (i === this.ix) this.online = !!d;
+      let mine: Json[] = [];
+      try { mine = JSON.parse(localStorage.getItem('xtm.logic.programs') || '[]'); } catch { /* private window */ }
+      // the TAP's programs win (their mode is the TAP's); one only this browser has is listed too
+      const theirs: Json[] = d?.programs ?? [];
+      const progs = [...theirs, ...mine.filter((p) => !theirs.some((t) => t.id === p.id))];
+      const user: LogicCard[] = progs.map((p) => ({ name: String(p.name ?? p.id).toUpperCase(), sub: `MODE ${String(p.mode ?? 'off').toUpperCase()} · LOGIC TAB · POST /api/logic`, stacks: describe(p.ws) }));
+      const core: LogicCard[] = CORE.map((c) => ({ name: c.name, sub: c.where, stacks: describe(c.ws) }));
+      return logicSheet(user, core);
+    }
     if (sh.key === 'routing') {
       const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
       if (i === this.ix) this.online = all.some(Boolean);
@@ -490,6 +512,18 @@ export class SchematicView {
   }
 
   /** The OUTPUTS sheet: the AoIP network down the left, every router output off it, three columns of eight */
+  /** the router as the I/O lists see it: its inputs (by the names given them), its outputs and the flows they make */
+  private routerIO(): RouterIO | null {
+    const r = this.router;
+    if (!r) return null;
+    return {
+      ins: INPUTS.map((c, i) => ({ tag: c.tag, name: r.inAlias?.[i] || c.name })),
+      outs: OUTPUTS.map((o) => ({ tag: o.tag, name: o.name, flow: /MXL flow (\S+)/.exec(o.sub ?? '')?.[1] ?? '',
+        to: /^MTR (\d)/.test(o.tag) ? `XTM-4 INPUT ${o.tag.slice(4)}` : /^HW/.test(o.tag) ? 'SOUND CARD' : 'AES67' })),
+      matrix: r.matrix,
+    };
+  }
+
   private outputsSheet(): Drawn {
     const m = this.router?.matrix ?? [];
     const railX = 130, colX = [300, 1040, 1780], rowH = 112, perCol = Math.ceil(OUTPUTS.length / 3), oy = 150;
