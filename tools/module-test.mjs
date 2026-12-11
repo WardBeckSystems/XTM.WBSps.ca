@@ -48,7 +48,8 @@
  *             checked before the presses (an alarm a press leaves would cover it)
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
- *             not aria-pressed; `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
+ *             not aria-pressed; `lit`: still lit after the click (.connected or aria-pressed="true": a lit router
+ *             crosspoint pressed again stays, XTM#51; Tap up, writes answered in the page); `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
  *             exactly one [role="alert"] node in that module reading this text, inserted once (still once 3 s later,
  *             while the polls keep failing and the alarm blinks: announced once per alarm)
  *
@@ -386,6 +387,7 @@ function pageScript(plan) {
       }
       const lit = key.classList.contains('active') || key.getAttribute('aria-pressed') === 'true';
       if (k.unlit && lit) fails.push('press ' + k.click + ': lit with the Tap ' + (tapDown ? 'stopped' : 'up'));
+      if (k.lit && !(lit || key.classList.contains('connected'))) fails.push('press ' + k.click + ': not lit after the click (want it to stay lit)');
       if (k.alarm) {
         const a = key.closest('.wbs-mod')?.querySelector(k.alarm);
         if (!shows(a)) fails.push('press ' + k.click + ': no ' + k.alarm + ' in its module');
