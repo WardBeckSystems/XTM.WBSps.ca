@@ -1,10 +1,11 @@
 # Ward-Beck Systems XTM-4 Visualizer - Web Server Configuration
 DirectoryIndex index.html
 
-# /tcr: the TC-R reader alone, a big dot-matrix screen (the app reads its own path; tcr-page.ts)
+# /tcr: the TC-R reader alone, a big dot-matrix screen; /tcrc: its two receivers compared (the app reads its own path; tcr-page.ts)
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^tcr/?$ index.html [L]
+  RewriteRule ^tcrc/?$ index.html [L]
   # /M494.3 …: one intercom panel alone, its own address (src/app/lower-unit-switcher.ts PANEL)
   RewriteRule ^(M494|M7880|M7886)\.[1-8]/?$ index.html [L,NC]
   # /fr-CA, /de-CH, /ar-EG …: the console in that language (Rosetta.WBSps.ca/web/locales.ts); /fr-CA/ → /fr-CA so its files
