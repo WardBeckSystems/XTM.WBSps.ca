@@ -105,6 +105,8 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .tm-rx-row .tm-dm.dm-name { width: 100%; max-width: none; }
 .tm-co-row { grid-template-columns: 10px 1fr; row-gap: 2px; }
 .tm-co-row .tm-dm.dm-name { grid-column: 1 / -1; width: 100%; max-width: none; }
+/* the screens east-west sticky (user, 2026-12-11): from the shade strip to the right trim, the module's whole width */
+.tm-rx-face :is(.tm-rx-row, .tm-rx-id, .tm-co-row) .tm-dm.dm-name { box-sizing: border-box; width: calc(100% + 10px); margin: 0 -4px 0 -6px; }
 
 /* the NTP CHANGEOVER: a lamp, the role and the server a line, lit on the server in use; its fix a key at the foot */
 .tm-co { display: flex; flex-direction: column; gap: 3px; margin-bottom: 4px; }
