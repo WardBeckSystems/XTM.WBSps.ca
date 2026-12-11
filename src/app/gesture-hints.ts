@@ -13,6 +13,7 @@
 /** [what, its line]: the first that matches wins ('' = nothing to say); a line already in a tooltip is not added */
 const HINTS: [string, string | ((el: Element) => string)][] = [
   ['[data-hold]', 'ENTER: AS A HOLD'],
+  ['.wbs-mod-top > span:last-child', 'HOLD: THE BACK END'],
   ['[data-btn^="INPUT_"]', 'HOLD, RIGHT-CLICK or MENU KEY: CHOOSE ITS INPUT'],
   ['#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob', 'DRAG or WHEEL: TURN · CTRL+CLICK: 0'],
   ['.xtm-monitor-knob', 'DRAG, WHEEL or ARROWS: TURN · DOUBLE-CLICK: AS IT STARTS'],

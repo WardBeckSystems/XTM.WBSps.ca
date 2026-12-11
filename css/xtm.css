@@ -5,6 +5,7 @@
 @import "./base/reset.css";
 @import "./base/viewport.css";
 @import "./components/meter-stack.css";
+@import "./components/module-page.css";
 @import "./components/routing-console.css";
 @import "../Generators.WBSps.ca/web/generators-bitset.css";
 @import "../Generators.WBSps.ca/web/arpeggio.css";

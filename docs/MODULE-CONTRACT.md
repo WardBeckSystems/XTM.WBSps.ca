@@ -103,6 +103,16 @@ links, weekly). Run `node tools/module-test.mjs <Repo>|--all`; the browser part 
    Discovery bay's NMOS tabs run IS-04, IS-05, IS-07, IS-12; IS-04 and IS-05 list in M498s of 8 rows with BACK / NEXT
    (`nmosModule`, `nmosRow`), and only the page shown is read.
 
+## The Module page
+
+Every module's model number (`.wbs-mod-top > span:last-child`) **held** (0.6 s) opens its Module page
+(`src/modules/module-page.ts`, user 2026-12-10): the back end (its card edge, every contact from the module repo's
+`RTO.json`, rails, straps, a back photo where the archive has one), its page and repo on the WBSps.ca archive, the
+console series it came from and every console it is found in. A model number with a hold of its own (`data-hold`:
+deep settings, the M470R microphone, TC-R) keeps it, and that panel carries a `[data-module-page="<model>"]` key
+(BACK END) instead. Data: `public/module-lineage.json`, written by WBSps.ca `tools/module_lineage.py`; rerun it when
+module or console repos change. Nothing to add per module: a new face with a model number gets its page.
+
 ## Hooks
 
 A view keeps its own data-* attributes on modules and keys for its listeners; the contract classes are only

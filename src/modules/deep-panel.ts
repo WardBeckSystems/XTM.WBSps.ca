@@ -116,6 +116,7 @@ export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string,
   return meter('in')
     + board(4, 'ir-deep-curve', info ? `${info.name} · ${info.year}` : f.label,
       `<div class="ir-deep-graph"><b>${dyn ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b>${live ? '' : '<em>receiving nothing: pick its RECEIVER to set it</em>'}
+        <button type="button" class="wbs-key" data-module-page="${esc(model)}" title="The module's back end, its repo and the consoles it came from">BACK END</button>
         <button type="button" class="wbs-key" data-deep-close title="Back to the rack (Escape, or hold the model number again)">CLOSE</button></div>
         <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${dyn ? 'transfer' : 'response'}">${grid(dyn)}<path class="ir-deep-line" d=""/></svg>`, dyn ? 'TRANSFER' : 'RESPONSE')
     + board(3, 'ir-deep-set', 'SET', `<table>${keys.map((k) => row(id, k, s[k], ctls.get(k), live)).join('')}</table>`, 'SETTINGS')

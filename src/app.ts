@@ -56,6 +56,7 @@ import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
 import { initGestureHints } from './app/gesture-hints';
 import { initModulePage } from './modules/module-page';
+import { initModulePage } from './modules/module-page';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initNoSound } from './app/no-sound';
 import { watchBays } from './modules/wbs-module';
@@ -410,6 +411,7 @@ export async function initApp(): Promise<void> {
   initLowerUnitSwitcher();
   initRackRatio();
   initRackPan();
+  initModulePage(); // hold any module's model number: its back end, repo, series and consoles
   initModulePage(); // hold any module's model number: its back end, repo, series and consoles
   initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();

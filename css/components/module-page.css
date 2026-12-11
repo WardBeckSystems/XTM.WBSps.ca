@@ -1,0 +1,45 @@
+/* The Module page (src/modules/module-page.ts): a module's back end, its card edge on its own PCB green, and its links
+   to the archive (module, series, consoles). Theme tokens for the sheet; the board keeps its solder mask in every theme. */
+.wbs-mod-top > span:last-child.mp-holding { box-shadow: inset 0 -2px 0 var(--wbs-legend, #ea580c), 0 0 8px var(--wbs-legend, #ea580c); transition: box-shadow 0.6s linear; }
+
+.mp-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px); }
+.mp-sheet { display: flex; flex-direction: column; width: min(1100px, 96vw); max-height: 94vh; overflow: hidden; border-radius: 6px;
+  background: var(--bg-panel, #1b1e22); color: var(--ink-primary, #e6eaee); border: 1px solid var(--border-subtle, #3a3f45); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
+.mp-head { display: flex; align-items: baseline; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--border-subtle, #3a3f45); }
+.mp-head h2 { margin: 0; font: 800 1.5rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+.mp-head p { margin: 0; flex: 1; color: var(--ink-secondary, #b8c0c8); font: 600 0.95rem 'Helvetica Neue', Helvetica, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+.mp-body { display: flex; gap: 16px; padding: 14px; overflow: auto; align-items: flex-start; }
+
+/* the board seen from behind: PCB green, gold fingers down its edge */
+.mp-board { flex: 0 0 auto; width: 340px; padding: 10px 10px 12px; border-radius: 4px; background: var(--pcb, #1f5a2c); color: #f4f7f2;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.5); font: 600 0.72rem/1.2 ui-monospace, monospace; }
+.mp-board-top { display: flex; justify-content: space-between; font: 800 0.8rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; margin-bottom: 8px; }
+.mp-edge { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mp-pin { display: grid; grid-template-columns: 2.2em 22px 1fr auto; align-items: center; gap: 6px; min-height: 15px; }
+.mp-pin b { text-align: right; opacity: 0.8; }
+.mp-pin i { height: 11px; border-radius: 1px 3px 3px 1px; background: linear-gradient(90deg, #8a6a1e, #e8c35a 45%, #b98d2a); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.mp-pin.mp-nc i { opacity: 0.35; }
+.mp-pin span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-pin em { font-style: normal; font-size: 0.62rem; padding: 0 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.3); }
+.mp-in em { color: #7dff9a; } .mp-out em { color: #ff8a7a; } .mp-power em { color: #ffd166; } .mp-ground em { color: #c9ced3; } .mp-strap em { color: #8fd3ff; }
+.mp-rails, .mp-straps { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.18); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.mp-straps { flex-direction: column; }
+.mp-straps span { opacity: 0.8; }
+.mp-none { opacity: 0.7; font-style: italic; margin: 6px 0; }
+
+.mp-photo { flex: 0 1 300px; margin: 0; }
+.mp-photo img { display: block; max-width: 100%; max-height: 70vh; border-radius: 4px; }
+
+.mp-links { flex: 1 1 280px; min-width: 240px; font: 0.85rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.mp-links h3 { margin: 0 0 4px; font: 800 0.75rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; color: var(--ink-muted, #8a939c); }
+.mp-links h3 small { font-weight: 600; }
+.mp-links ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.mp-links li { padding: 2px 0; }
+.mp-links a { color: var(--wbs-legend, #ea580c); text-decoration: none; }
+.mp-links a:hover, .mp-links a:focus-visible { text-decoration: underline; }
+.mp-links a.mp-gh { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--ink-muted, #8a939c); margin-left: 4px; }
+.mp-links small { margin-left: 6px; color: var(--ink-muted, #8a939c); }
+.mp-jobs { columns: 2 220px; column-gap: 18px; }
+.mp-jobs li { break-inside: avoid; }
+.mp-foot { margin: 8px 0 0; font-size: 0.75rem; }
+.mp-pin em:empty { display: none; }
