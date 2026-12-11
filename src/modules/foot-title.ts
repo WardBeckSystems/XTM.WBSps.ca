@@ -14,7 +14,8 @@ const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  *  for every title of the rack, not one each (#67, a trace 2026-12-11: ~380 ms a view switch) */
 export function layoutFootTitles(root: ParentNode = document): void {
   // hidden ones are left as they are (laid out again when their rack is fitted on show)
-  const els = Array.from(root.querySelectorAll<HTMLElement>('.wbs-mod-does')).filter((el) => el.offsetWidth > 0);
+  // and masked ones too (rack-ratio.ts liftMasks: measuring inside a mask would lay its whole module out)
+  const els = Array.from(root.querySelectorAll<HTMLElement>('.wbs-mod-does')).filter((el) => !el.closest('.rack-mask') && el.offsetWidth > 0);
   // 1. each back to its one line (the text as last written: a module that rewrites its title writes plain text again;
   //    in English: the page may show it translated, Rosetta.WBSps.ca/web/rosetta.ts, the spans translated as they go in)
   const plain = els.map((el) => {

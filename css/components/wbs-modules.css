@@ -451,3 +451,12 @@
    Beats every theme's .p22-bg / .p22-legend (those are the big POD-22 strip's face). */
 .wbs-mod svg.p22m .p22-bg { fill: transparent; }
 .wbs-mod svg.p22m .p22-legend { fill: var(--wbs-ink, #e6eaee); }
+
+/* The loading mask (src/app/rack-ratio.ts maskPanels / liftMasks, user 2026-12-11: "render one, copy it … render the
+   others one at a time lifting the loading mask"): a masked module is its empty panel at its size, its inside not
+   styled, laid out or painted until the mask lifts, a few modules a frame.
+   Its face is the module's own (a .wbs-mod) or the rack's plate (a wrapper), in the theme's colours. */
+.rack-mask { content-visibility: hidden; pointer-events: none; animation: rack-mask 0.5s ease-in-out infinite alternate; }
+.rack-mask:not(.wbs-mod) { background: var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%)); }
+@keyframes rack-mask { from { opacity: 0.55; } to { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .rack-mask { animation: none; opacity: 0.7; } }

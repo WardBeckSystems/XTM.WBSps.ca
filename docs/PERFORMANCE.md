@@ -55,5 +55,11 @@ A user trace (81 s, 78 s busy, 1.3M nodes) and a headless walk of every view (25
 | LOGIC, 900 blocks | 8.7 s (user trace) | 0.74 s longest task |
 | `querySelector` self time (POD-22 bind) | 23.7 s | 0.8 s |
 
-Left: the first fit of a rack page after a view switch (one whole-page layout, ~0.3-0.6 s on a busy machine);
+The rack builds up under a loading mask (user: "render one, copy it … render the others one at a time lifting the
+loading mask"): while a stage is hidden every module but its first wears `.rack-mask` (content-visibility: hidden, its
+empty face at its size). On show the rack is fitted on those faces, then `liftMasks` uncovers them in order, one and
+then twice as many a frame while frames stay quick, and fits once at the end. Nothing is rebuilt. Longest frame of a
+switch (old → new): COMS 386 → ~170 ms, COMPRESSOR 155 → ~80, FILTERS 142 → ~90, SUMMING FX 211 → ~120, FADERS 382 → ~300.
+
+Left: the switch's own whole-page layout (setMode → showRackPage, ~0.2-0.3 s on a busy machine);
 `slotchange` (~27 k, from the `<select>` UA shadow; ~85 ms in all).

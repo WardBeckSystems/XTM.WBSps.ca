@@ -80,8 +80,58 @@ function quadPartner(stage: HTMLElement): HTMLElement | null {
 let refit: (s: HTMLElement) => void = () => {};
 const pieceSizes = new ResizeObserver((es) => es.forEach((e) => {
   const s = (e.target as Element).closest<HTMLElement>('.meter-unit.routing-unit');
-  if (s?.classList.contains('rack-fitted')) { changed(s); refit(s); }
+  // a module coming out from under its mask is not a change: the rack is fitted once when they all are
+  if (s?.classList.contains('rack-fitted') && !s.classList.contains('rack-revealing')) { changed(s); refit(s); }
 }));
+
+/**
+ * The rack builds up, one module at a time under a loading mask (user, 2026-12-11: "the racks render MANY MANY MANY
+ * of the same elements … it could render one, copy it paste it render the others one at a lime lifting the loading
+ * mask"; #66 #67: the first frame of a shown rack was one layout of every module in it, 0.3-2.6 s). While a stage is
+ * hidden each of its modules but the first wears .rack-mask (css/components/wbs-modules.css): content-visibility:
+ * hidden, so the browser styles and lays out only its empty panel, a copy of the module's face at its size. Shown, the
+ * rack is fitted on those panels at once (the rails, to scale), then the masks are lifted in order, a few a frame (one,
+ * then twice as many while frames stay quick), and the rack is fitted once more at the end. Nothing is rebuilt: each
+ * module keeps its elements, its listeners and its state under the mask.
+ */
+const PANEL_SEL = '.wbs-mod, .dv-m498, [data-rack-units]';
+const reveals = new WeakMap<HTMLElement, number>();
+function maskPanels(stage: HTMLElement): void {
+  const cancel = reveals.get(stage);
+  if (cancel) { cancelAnimationFrame(cancel); reveals.delete(stage); }
+  stage.classList.remove('rack-revealing');
+  let first = true;
+  for (const el of stage.querySelectorAll<HTMLElement>(PANEL_SEL)) {
+    // only a whole module (not a part inside one), never a blank, a spare or the router's crosspoint table
+    if (el.classList.contains('rack-blank') || el.hasAttribute('data-rack-spare') || el.parentElement?.closest('.wbs-mod, .dv-m498, [data-rack-units], .wr-wire-wrap')) continue;
+    if (first) { first = false; el.classList.remove('rack-mask'); continue; } // the first, rendered whole
+    el.classList.add('rack-mask');
+  }
+}
+function liftMasks(stage: HTMLElement): void {
+  if (reveals.has(stage) || !stage.querySelector('.rack-mask')) return;
+  stage.classList.add('rack-revealing');
+  let batch = 1, last = performance.now();
+  const step = () => {
+    const now = performance.now();
+    // quick frames: twice as many next time; a slow one: half
+    batch = now - last < 24 ? Math.min(64, batch * 2) : Math.max(1, batch >> 1);
+    last = now;
+    const left = stage.querySelectorAll<HTMLElement>('.rack-mask');
+    let n = 0;
+    for (const el of left) {
+      el.classList.remove('rack-mask');
+      // one on another tab (display: none) costs nothing: not counted
+      if (!el.closest('.rack-spill') && ++n >= batch) break;
+    }
+    if (stage.querySelector('.rack-mask')) { reveals.set(stage, requestAnimationFrame(step)); return; }
+    reveals.delete(stage);
+    stage.classList.remove('rack-revealing');
+    changed(stage);
+    fit(stage);
+  };
+  reveals.set(stage, requestAnimationFrame(step));
+}
 
 /**
  * What a fit depends on (#67, a trace 2026-12-11: the same rack fitted again on every click, each fit a few forced
@@ -101,6 +151,7 @@ function sigOf(stage: HTMLElement, W: number, H: number): string {
 const titlesDue = new Set<HTMLElement>();
 let titlesRaf = 0;
 function footTitlesSoon(stage: HTMLElement): void {
+  if (stage.querySelector('.rack-mask')) return; // laid out when the masks are lifted (its last fit)
   titlesDue.add(stage);
   titlesRaf ||= requestAnimationFrame(() => { titlesRaf = 0; const ss = [...titlesDue]; titlesDue.clear(); ss.forEach((s) => layoutFootTitles(s)); });
 }
@@ -113,6 +164,7 @@ function fit(stage: HTMLElement, force = false): void {
     fitSig.set(stage, sig);
   } else fitSig.delete(stage);
   if (!W || !H) {
+    maskPanels(stage);
     // hidden: done again when shown; a stage that names its tabs has them in the menu already (user, 2026-12-05:
     // CAPTURE "should be two tabs": SPROCKETS and MAG WRITER before the recorder is ever opened)
     stage.classList.remove('rack-fitted');
@@ -270,6 +322,8 @@ function fit(stage: HTMLElement, force = false): void {
   footTitlesSoon(stage);
   // the rails were up already; now the inside of the rack, at its scale (css/components/wbs-modules.css)
   stage.classList.add('rack-fitted');
+  // then the modules, out from under their masks
+  liftMasks(stage);
   // a lone panel shown now, at its size (index.html hid it until this, its first fit)
   if (document.documentElement.classList.contains('xtm-panel-boot') && stage.offsetWidth) {
     requestAnimationFrame(() => document.documentElement.classList.remove('xtm-panel-boot'));
