@@ -1176,9 +1176,11 @@
 .pg-sub { fill: var(--pg-sub); font-size: 6.6px; }
 .pg-more { fill: var(--pg-sub); font-size: 7.5px; font-style: italic; }
 .pg-dot { fill: #5a5f57; }
-.pg-node:not(.pg-on) { opacity: 0.6; }
+/* an idle or gone flow is dimmed but its pill stays solid: the wires run behind the pills, never through them (user,
+   2026-12-11: "this should be behind the pills of channels") */
+.pg-node:not(.pg-on):not(.pg-tp):not(.pg-pick):not(.pg-routed):not(.pg-focus) > :not(rect) { opacity: 0.6; }
 .pg-node:not(.pg-on) rect { stroke-dasharray: 3 3; }
-.pg-node.pg-gone { opacity: 0.35; filter: grayscale(1); }
+.pg-node.pg-gone:not(.pg-tp):not(.pg-pick):not(.pg-routed):not(.pg-focus) > :not(rect) { opacity: 0.35; filter: grayscale(1); }
 .pg-node.pg-gone .pg-dot { fill: none; stroke: currentColor; }
 .pg-on.pg-hw .pg-dot { fill: var(--pg-hw); } .pg-on.pg-hw rect { stroke: var(--pg-hw); }
 .pg-on.pg-pw .pg-dot { fill: var(--pg-pw); }
@@ -1400,12 +1402,12 @@ html body #routingStage .wr-rack .wr-grid .wr-strip.selected {
 .pg-svg .pg-brand { fill: #eef1f4; font: 800 9px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 1px; }
 .pg-svg .pg-model { fill: #e6eaee; font-weight: 700; }
 /* cards: recessed plates on the face */
-.pg-svg .pg-node rect { fill: url(#pgPlate); stroke: #0c0e10; stroke-width: 1; }
+.pg-svg .pg-node rect { fill: url(#pgPlate) #1b1e22; stroke: #0c0e10; stroke-width: 1; } /* solid when the gradient is out of reach (page 2 while page 1 is hidden) */
 .pg-svg .pg-node.pg-on rect { stroke: #454b52; }
 .pg-svg .pg-node.pg-hub rect { stroke: #687078; stroke-width: 1.2; }
 .pg-svg .pg-node:not(.pg-on) rect { stroke-dasharray: 3 3; }
 /* idle cards: dark LED + dashed edge say "off"; dim less so the small sub line keeps >= 4.5:1 */
-.pg-svg .pg-node:not(.pg-on):not(.pg-gone, .pg-tp, .pg-pick, .pg-routed, .pg-focus) { opacity: 0.75; }
+.pg-svg .pg-node:not(.pg-on):not(.pg-gone, .pg-tp, .pg-pick, .pg-routed, .pg-focus) > :not(rect) { opacity: 0.75; }
 .pg-svg .pg-label { fill: #e6eaee; font-weight: 700; }
 .pg-svg .pg-sub { fill: #aeb5bc; }
 /* status dots are panel LEDs: dark when off, lit with a glow when live */
