@@ -733,3 +733,17 @@ body.theme-mxl .coms-mod .ir-led-red { --ir-led-off-hi: #0a2a4d; --ir-led-off: #
 /* the M7880 station's badge: MXL's, not WBS (COMS coms.css) */
 body.theme-mxl .coms-stn .coms-badge .coms-badge-wbs { display: none; }
 body.theme-mxl .coms-stn .coms-badge .coms-badge-mxl { display: block; }
+
+/* ═════ knob caps and the M466's keys (user, 2026-12-10: "change the comp button and the red led to blue, the limiter to a
+   purple, and the slope green knobs to ice blue like the VU, mid darker blue ... then orange ... then purple for high end"):
+   green → ice blue, yellow → darker blue, amber stays orange, red → purple (gradients: src/modules/insert-rack.ts KNOB_DEFS) ═════ */
+body.theme-mxl .ir-cap[fill="url(#ir-cap-green)"] { fill: url(#ir-cap-ice); }
+body.theme-mxl .ir-cap[fill="url(#ir-cap-yellow)"] { fill: url(#ir-cap-blue); }
+body.theme-mxl .ir-cap[fill="url(#ir-cap-red)"] { fill: url(#ir-cap-purple); }
+body.theme-mxl .ir-ptr-green line { stroke: #0b1b42; }
+body.theme-mxl .ir-ptr-yellow line { stroke: #ffffff; }
+body.theme-mxl .ir-ptr-red line { stroke: #ffffff; }
+body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-push-red[data-ir-key="comp"] { background: radial-gradient(circle at 35% 30%, #8fb8ff 0%, #2b62e0 55%, #122a72 100%); }
+body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-push-red[data-ir-key="lim"] { background: radial-gradient(circle at 35% 30%, #d6a6ff 0%, #8a3fd9 55%, #4a1785 100%); }
+body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-led-red[data-ir-lamp="comp_led"] { --ir-led-off-hi: #0a2a4d; --ir-led-off: #04121f; --ir-led-hi: #b3dcff; --ir-led: #2b8fff; --ir-glow: rgba(43, 143, 255, 0.75); }
+body.theme-mxl .ir-mod[data-ir-face^="M466"] .ir-led-red[data-ir-lamp="lim_led"] { --ir-led-off-hi: #2e0f4d; --ir-led-off: #170626; --ir-led-hi: #e2c2ff; --ir-led: #9b4dff; --ir-glow: rgba(155, 77, 255, 0.75); }

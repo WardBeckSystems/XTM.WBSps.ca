@@ -280,6 +280,11 @@ const KNOB_DEFS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true">
   // the McCurdy themes' light grey Elma knob, as their DR knob's chrome (css/themes/mccurdy-*.css pick these)
   + grad('ir-skirt-grey', ['#f1f5f9', '#b6bec8', '#6b7684'], 0.7, 0.4, 0.35)
   + grad('ir-cap-grey', ['#ffffff', '#cbd5e1', '#8b95a3'], 0.65, 0.35, 0.3)
+  // the MXL theme's caps (css/themes/mxl.css picks these; user, 2026-12-10: low ice blue like the VU, mid a darker blue,
+  // then orange, the high end purple)
+  + grad('ir-cap-ice', ['#e6f6ff', '#8fd3ff', '#3f8fc4'], 0.65, 0.35, 0.3)
+  + grad('ir-cap-blue', ['#7fa6ff', '#2752c9', '#122a72'], 0.65, 0.35, 0.3)
+  + grad('ir-cap-purple', ['#d6a6ff', '#8a3fd9', '#4a1785'], 0.65, 0.35, 0.3)
   + (Object.keys(CAPS) as Cap[]).map((k) => grad(`ir-cap-${k}`, CAPS[k], 0.65, 0.35, 0.3)).join('')
   // the two-flute knob's barrel, cap rim and flutes (the user's wbs-2flute-knob, 2026-12-09)
   + `<linearGradient id="ir-fl-barrel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3d40"/><stop offset="0.5" stop-color="#1e1f21"/><stop offset="1" stop-color="#0e0f10"/></linearGradient>`
