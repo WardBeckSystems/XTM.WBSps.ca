@@ -110,9 +110,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-QLXuw-py.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/gooseneck-Bpxym3kS.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-etahWARP.css">
+  <script type="module" crossorigin src="./assets/main-DLBm0HD4.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/gooseneck-BN1miLGa.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-Ct2KVE0a.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -669,6 +669,15 @@
               <option value="apk">APK.audio</option>
             </select>
           </div>
+          <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
+          <div class="drawer-row">
+            <span class="drawer-label" id="tapeStyleLabel">Tape Style</span>
+            <div class="scope-tabs-group tape-style-keys" id="tapeStyleKeys" role="group" aria-labelledby="tapeStyleLabel">
+              <button type="button" class="scope-tab-btn active" data-tape-key="HANDWRITTEN" aria-pressed="true">HANDWRITTEN</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="MYDO" aria-pressed="false">MYDO</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="SISTER" aria-pressed="false">SISTER</button>
+            </div>
+          </div>
 
           <!-- Live preview of the meters for the selected sub-tab (src/app/meters-preview.ts) -->
           <div class="meters-preview" id="metersPreview" aria-hidden="true"></div>
@@ -978,7 +987,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.10-9</span>
+            <span class="build-stamp">v26.12.10-10</span>
           </div>
         </div>
       </div>
