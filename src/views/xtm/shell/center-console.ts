@@ -87,7 +87,7 @@ function consoleApi(el: Element): ApiTarget | null {
  */
 const MXL_VFD = 'translate(1972 110) scale(0.68) translate(-1600 -129)';
 /** the keys' column: each key (its label's top at y 192, the key's foot at 359) set at MXL_KEY_Y[i] */
-const MXL_KEY_X = 2174, MXL_KEY_S = 0.55, MXL_KEY_Y = [16, 114, 212, 310];
+const MXL_KEY_X = 2188, MXL_KEY_S = 0.55, MXL_KEY_Y = [16, 114, 212, 310];
 const mxlKey = (b: string, i: number) =>
   `translate(${MXL_KEY_X} ${MXL_KEY_Y[i]}) scale(${MXL_KEY_S}) translate(${-((BX[b] ?? 1385) + BW / 2)} -192)`;
 /** the plate: x 982 … 2218, the Lissajous square (1402 … 1798) in its middle */
@@ -131,9 +131,10 @@ export function renderCenterConsole(on: boolean): string {
           <!-- Mode & Source / Up & Down Front-Panel Buttons -->
           ${mxl ? renderButtons(mxlKey) : renderButtons()}
 
-          <!-- MXL: the Audio Eye under the knobs, the lit input's ring (user, 2026-12-10: "I would like these knobs moved
-               up and an audio eye installed here"); drawn by app.ts through the data view's drawEyeFor -->
-          ${mxl ? '<foreignObject class="xtm-mxl-eye" x="1893" y="246" width="158" height="158"><canvas xmlns="http://www.w3.org/1999/xhtml" id="xtmMxlEye" width="316" height="316" style="width:100%;height:100%;display:block"></canvas></foreignObject>' : ''}
+          <!-- MXL: the Audio Eye under the VFD, the lit input's ring (user, 2026-12-10: "I would like these knobs moved
+               up and an audio eye installed here"; then "I WANT A MUCH LARGER EYE": 262 square, between the knobs on
+               the far left and the keys on the far right); drawn by app.ts through the data view's drawEyeFor -->
+          ${mxl ? '<foreignObject class="xtm-mxl-eye" x="1886" y="150" width="262" height="262"><canvas xmlns="http://www.w3.org/1999/xhtml" id="xtmMxlEye" width="524" height="524" style="width:100%;height:100%;display:block"></canvas></foreignObject>' : ''}
 
           <!-- MONITOR level knob beside the input selector (only while the Audio Tap is online) -->
           ${renderMonitorKnob()}
