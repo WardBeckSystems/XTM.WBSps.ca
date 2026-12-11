@@ -46,6 +46,9 @@ rebuilt once a frame, only for their own statebase keys, and not on every releas
   follows). A rack hidden when its data changes draws when it shows (`onShown`).
 - A dot-matrix screen is drawn once per name and copied (`dot-name.ts putDots`, `dot-matrix.ts dotsOf`).
 - Anything that measures modules skips `.rack-mask` ones and listens for `rack-revealed` on the stage.
+- Repeated marks are one path, not an element each (knob ticks and flutes, dots); a small readout in a button is its
+  `::after` from a data attribute (COMS crosspoint dB), not a span. Page 95 k → 84.6 k elements (26.12.11-13).
+- A canvas's font is set only when it changes: each set restyles the page first.
 
 ## Trace of 2026-12-11 (#65-#71)
 

@@ -10,10 +10,10 @@
 /* The knob is the plugins' (Ward-Beck-Plugin-Core panel Face::knob): the skirt and caps are the parts' own
    colours in every theme, only the scale's ticks take the theme's ink. Gradients: KNOB_DEFS in insert-rack.ts. */
 .ir-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.ir-knob .ir-ticks line { stroke: var(--wbs-ink, #d5dbe0); stroke-width: 0.9; stroke-linecap: round; }
+.ir-knob .ir-ticks :is(line, path) { fill: none; stroke: var(--wbs-ink, #d5dbe0); stroke-width: 0.9; stroke-linecap: round; }
 .ir-knob .ir-shadow { fill: rgba(0, 0, 0, 0.28); }
 .ir-knob .ir-skirt { stroke: #090a0b; stroke-width: 1.1; }
-.ir-knob .ir-flutes line { stroke: #111315; stroke-width: 1.45; }
+.ir-knob .ir-flutes :is(line, path) { fill: none; stroke: #111315; stroke-width: 1.45; }
 .ir-knob .ir-inner { fill: #181b1e; }
 .ir-knob .ir-ptr line { stroke: #ffffff; stroke-width: 1.75; stroke-linecap: round; }
 .ir-knob .ir-ptr-yellow line, .ir-knob .ir-ptr-amber line, .ir-knob .ir-ptr-white line { stroke: #181b1e; }
@@ -40,7 +40,7 @@
 .ir-pknob svg { width: 100%; height: 100%; display: block; overflow: visible; }
 /* the 400-series knobs (style guide 2026-12-07, docs/DESIGN.md): line ticks and legends in the silkscreen ink, the
    frequency sub-legends a size down; moulded Bakelite with crevice strokes, a faint top-left rim, white index lines */
-.ir-pknob .ir-ticks line { stroke: var(--wbs-ink, #d5dbe3); stroke-width: 0.3; stroke-linecap: round; }
+.ir-pknob .ir-ticks :is(line, path) { fill: none; stroke: var(--wbs-ink, #d5dbe3); stroke-width: 0.3; stroke-linecap: round; }
 .ir-pknob .ir-scale text { fill: var(--wbs-ink, #e8ecf2); font: 700 3.01px /* 2.3 mm + 2 pt (FACE_BUMP) */ 'Helvetica Neue', Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
 .ir-pknob .ir-scale-small text { font-size: 2.55px; }
 .ir-pknob .ir-skirt { stroke: #08090b; stroke-width: 0.3; }
@@ -230,7 +230,7 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] {
   color: #1e2414 !important;
 }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] :is(.wbs-mod-top, .wbs-mod-does, .ir-t, .ir-scale text) { color: #1e2414 !important; fill: #1e2414 !important; }
-html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-ticks line { stroke: #1e2414 !important; }
+html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-ticks :is(line, path) { stroke: #1e2414 !important; }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-wire { background: #3a4228 !important; }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-pknob .ir-skirt { fill: url(#ir-skirt) !important; }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-pknob .ir-cap { fill: url(#ir-cap-black) !important; }

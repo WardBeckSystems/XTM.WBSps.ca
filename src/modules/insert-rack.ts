@@ -196,11 +196,13 @@ const TRAVEL = 270;
 function knobSvg(t: number, c: KnobLook, positions?: number): string {
   const deg = (n: number) => (-TRAVEL / 2 + TRAVEL * Math.max(0, Math.min(1, n))) * (Math.PI / 180);
   const xy = (a: number, r: number, k: string) => `x${k}="${(20 + r * Math.sin(a)).toFixed(2)}" y${k}="${(20 - r * Math.cos(a)).toFixed(2)}"`;
-  const line = (a: number, r0: number, r1: number) => `<line ${xy(a, r0, '1')} ${xy(a, r1, '2')}/>`;
+  // the scale's ticks one path, not a <line> each (#65: ~100 elements a module): drawn once, the same for every knob
+  const seg = (a: number, r0: number, r1: number) => `M${(20 + r0 * Math.sin(a)).toFixed(2)} ${(20 - r0 * Math.cos(a)).toFixed(2)}L${(20 + r1 * Math.sin(a)).toFixed(2)} ${(20 - r1 * Math.cos(a)).toFixed(2)}`;
   const n = positions ?? c.ticks ?? 11;
-  const ticks = n > 1 ? Array.from({ length: n }, (_, i) => line(deg(i / (n - 1)), 16.2, 19.6)).join('') : '';
+  const ticks = n > 1 ? `<path d="${Array.from({ length: n }, (_, i) => seg(deg(i / (n - 1)), 16.2, 19.6)).join('')}"/>` : '';
+  const line = (a: number, r0: number, r1: number) => `<line ${xy(a, r0, '1')} ${xy(a, r1, '2')}/>`;
   const a = deg(t);
-  const flutes = Array.from({ length: 8 }, (_, i) => line(a + (i / 8) * 2 * Math.PI, 12.1, 15.4)).join('');
+  const flutes = `<path d="${Array.from({ length: 8 }, (_, i) => seg(a + (i / 8) * 2 * Math.PI, 12.1, 15.4)).join('')}"/>`;
   const cap = c.cap ?? 'black';
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><g class="ir-ticks">${ticks}</g>`
     + `<circle class="ir-shadow" cx="20.7" cy="21.8" r="16.2"/>`
@@ -375,7 +377,8 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
   const at = (a: number, rr: number) => { const b = (a * Math.PI) / 180; return [rr * Math.sin(b), -rr * Math.cos(b)].map((n) => n.toFixed(2)); };
   const n = k.ticks ?? 11;
   const t0 = k.scaleR ? lr - 2.4 : r + 0.6, t1 = k.scaleR ? lr - 1.2 : r + 1.7;
-  const ticks = n > 1 ? Array.from({ length: n }, (_, i) => { const a = panelAngle(i / (n - 1), k), [x1, y1] = at(a, t0), [x2, y2] = at(a, t1); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('') : '';
+  // one path for the ticks (#65), not a <line> each
+  const ticks = n > 1 ? `<path d="${Array.from({ length: n }, (_, i) => { const a = panelAngle(i / (n - 1), k), [x1, y1] = at(a, t0), [x2, y2] = at(a, t1); return `M${x1} ${y1}L${x2} ${y2}`; }).join('')}"/>` : '';
   const legends = k.scale.map(([v, s]) => { const [x, y] = at(panelAngle(toT(k, v), k), lr); return `<text x="${x}" y="${y}">${esc(minus(s))}</text>`; }).join('');
   const rot = `transform="rotate(${panelAngle(t, k).toFixed(1)})"`;
   const cap = k.cap ?? 'black';
@@ -385,7 +388,7 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
   if (k.flute) {
     // the pasted knob drawn at radius 41: scaled to this one's
     const u = (n: number) => ((n * r) / 41).toFixed(2);
-    const ribs = Array.from({ length: 24 }, (_, i) => { const a = (i * Math.PI) / 12, sx = Math.sin(a), cy = -Math.cos(a); return `<line x1="${u(40.5 * sx)}" y1="${u(40.5 * cy)}" x2="${u(33 * sx)}" y2="${u(33 * cy)}"/>`; }).join('');
+    const ribs = `<path fill="none" d="${Array.from({ length: 24 }, (_, i) => { const a = (i * Math.PI) / 12, sx = Math.sin(a), cy = -Math.cos(a); return `M${u(40.5 * sx)} ${u(40.5 * cy)}L${u(33 * sx)} ${u(33 * cy)}`; }).join('')}"/>`;
     body = `<ellipse class="ir-fl-shadow" cx="${u(4)}" cy="${u(7)}" rx="${u(42)}" ry="${u(41)}"/>`
       + `<g class="ir-rot" ${rot}><circle r="${u(41)}" fill="url(#ir-fl-barrel)" stroke="#111213" stroke-width="${u(1.2)}"/>`
       + `<g class="ir-fl-ribs" stroke="#404347" stroke-width="${u(2.4)}" stroke-linecap="round">${ribs}</g>`
