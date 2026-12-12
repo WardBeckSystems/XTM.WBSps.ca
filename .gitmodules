@@ -157,3 +157,6 @@
 [submodule "SNMP.WBSps.ca"]
 	path = SNMP.WBSps.ca
 	url = https://github.com/WardBeckSystems/SNMP.WBSps.ca.git
+[submodule "Ember-Plus.WBSps.ca"]
+	path = Ember-Plus.WBSps.ca
+	url = https://github.com/WardBeckSystems/Ember-Plus.WBSps.ca.git
