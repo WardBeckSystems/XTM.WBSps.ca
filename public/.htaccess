@@ -6,6 +6,8 @@ DirectoryIndex index.html
   RewriteEngine On
   RewriteRule ^tcr/?$ index.html [L]
   RewriteRule ^tcrc/?$ index.html [L]
+  # /meinberg (and /m4000): the hidden IMS LANTIME M4000 time code rack, #m4000 (private IMS-M4000.WBSps.ca)
+  RewriteRule ^(meinberg|m4000)/?$ /#m4000 [R=302,NE,L,NC]
   # /M494.3 …: one intercom panel alone, its own address (src/app/lower-unit-switcher.ts PANEL)
   RewriteRule ^(M494|M7880|M7886)\.[1-8]/?$ index.html [L,NC]
   # /fr-CA, /de-CH, /ar-EG …: the console in that language (Rosetta.WBSps.ca/web/locales.ts); /fr-CA/ → /fr-CA so its files

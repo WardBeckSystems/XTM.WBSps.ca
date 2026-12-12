@@ -110,8 +110,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-DuIxP_dX.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/gooseneck-ZcaMl6Xv.js">
+  <script type="module" crossorigin src="./assets/main-DTnbrdNe.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/gooseneck-G7FfB1bQ.js">
   <link rel="stylesheet" crossorigin href="./assets/main-BIvGeZ10.css">
 </head>
 <body class="">
@@ -221,6 +221,8 @@
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
+      <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
+      <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
       <div class="meter-unit" id="schematicStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="statebaseStage" style="display: none;"></div>
@@ -1014,7 +1016,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.12-12</span>
+            <span class="build-stamp">v26.12.12-14</span>
           </div>
         </div>
       </div>
