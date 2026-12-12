@@ -1039,6 +1039,8 @@ export function initLowerUnitSwitcher(): void {
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
     settingMode++;
     try { setModeIn(mode, page, asked); } finally { settingMode--; }
+    // the view asked by the address is up: the loudness stage hidden at first paint (index.html) is the switcher's again
+    document.documentElement.classList.remove('xtm-boot-view');
   };
   const setModeIn = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') preSettings = [currentMode, currentPage];

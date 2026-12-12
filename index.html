@@ -57,6 +57,18 @@
     })();
   </script>
   <script>
+    // a link to another view (#coms-ANNOUNCER2) never shows the loudness meter first (user, 2026-12-12: "i see the
+    // loudness meter first"): the default stage stays hidden until the switcher shows the view asked for
+    (function() {
+      var v = ((location.hash.slice(1).split('/')[0] || '').split('+')[0] || '').split('-')[0];
+      if (v && v !== 'loudness' && !/^(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|apk)$/.test(v)) {
+        document.documentElement.classList.add('xtm-boot-view');
+        var st = document.createElement('style');
+        st.textContent = 'html.xtm-boot-view #dbfsStage{display:none!important}';
+        document.head.appendChild(st);
+        setTimeout(function() { document.documentElement.classList.remove('xtm-boot-view'); }, 8000);
+      }
+    })();
     (function() {
       var host = location.hostname;
       var params = new URLSearchParams(location.search);
