@@ -154,3 +154,6 @@
 [submodule "Timer.WBSps.ca"]
 	path = Timer.WBSps.ca
 	url = https://github.com/WardBeckSystems/Timer.WBSps.ca.git
+[submodule "SNMP.WBSps.ca"]
+	path = SNMP.WBSps.ca
+	url = https://github.com/WardBeckSystems/SNMP.WBSps.ca.git
