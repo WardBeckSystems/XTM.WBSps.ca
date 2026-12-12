@@ -5,8 +5,11 @@
  * things like flipping, looping … handle any IS-07 and IS-12 parameter … midi receptions and midi creation for any
  * parameter").
  *
- * One bay of WBS modules (user, 2026-12-12: "this needs to be in modules"): PROGRAMS (a scribble-strip line per
- * program, twelve to a module; the open one's key latched, a green ring ARMED, a yellow one SIMULATE), CONTROL (NEW,
+ * One bay of WBS modules (user, 2026-12-12: "this needs to be in modules"): the M5200 COMPUTER (user, 2026-12-12:
+ * "these LOGIC programs should be called M5200 computer and they should be a listing of dot matrix and the scroll wheel
+ * from the monitor should shuffle the list … pages of 5 at a time to select": five red dot-matrix lines, the open one
+ * green, a green ring ARMED, a yellow one SIMULATE; the M475A's wheel turns the pages, its LED ring where in the list
+ * the page is), CONTROL (NEW,
  * NAME, GENERATE, DELETE; MODE OFF / SIMULATE / ARMED; PANIC; MIDI LEARN and OUT), BLOCKS (the Blockly canvas, Scratch
  * look, its palette on its left) as wide as the bay allows, and LOG: what fired, what was written, what would have been.
  *
@@ -27,9 +30,19 @@ import { defineBlocks, logicTheme, registerGenerated, toolbox } from './blocks';
 import { inventory, onInventory, readIs12, readIs12Device, readParams, readRegistry, readTallies, tallyGroups } from './inventory';
 import { addProgram, deleteProgram, edited, learnMidi, log, onEngine, onFire, panic, programs, readEngine, renameProgram, setMode, tap, type Mode, type Program } from './engine';
 import { examples, learnedBlock, midiForGroup } from './examples';
+import { dotNameSvg, fitDots } from '../../views/xtm/lib/dot-name';
+import { wheelArt } from '../../../Monitor.WBSps.ca/web';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const LOG_ROWS = 60;
+/** The M5200 COMPUTER: five programs a page, eight letters a screen (a user label's eight) */
+const PAGE = 5, COLS = 8;
+/** The wheel: a page a detent, ten detents a turn (36°), a mouse wheel notch a detent */
+const DETENT = 36;
+const LEDS = 25;
+const dmText = (l: string) => l.replace(/\s+/g, ' ').trim().toUpperCase();
+const screen = (t: string) => `<span class="dm-name" style="--dm-cols:${COLS}"><span class="dm-sr">${esc(t)}</span>${
+  dotNameSvg(fitDots(dmText(t), COLS), COLS, 'red').replace('<svg ', '<svg class="dm-r" ')}${dotNameSvg(fitDots(dmText(t), COLS), COLS, 'green').replace('<svg ', '<svg class="dm-g" ')}</span>`;
 
 export class LogicView {
   private ws: Blockly.WorkspaceSvg | null = null;
@@ -40,6 +53,9 @@ export class LogicView {
   private palette = { group: null as string | null, is12: null as string | null, api: null as string | null };
   private learnedRev = 0;
   private progsHtml = '';
+  /** the M5200's page of five, and its wheel's angle (degrees, endless) */
+  private page = 0;
+  private spin = 0;
 
   constructor(private el: HTMLElement) {}
 
@@ -63,9 +79,11 @@ export class LogicView {
       { title: 'MIDI', cols: 1, keys: [{ label: 'LEARN', title: 'MIDI LEARN: move a control on a MIDI surface (any input of the TAP\'s computer) and its block lands on the canvas', attrs: { 'data-lg': 'learn' } }] },
     ] }).replace(/<\/section>\s*$/, `<label class="lg-pick" title="A program that sends a MIDI note for every tally of this group (note n = the group's n-th tally)">OUT <select data-lg="group" aria-label="Tally group for MIDI out"></select></label></section>`);
     this.el.innerHTML = bay([
-      '<div class="wbs-contents lg-progs" role="tablist" aria-label="Programs"></div>',
+      module({ model: 'M5200', does: 'COMPUTER', cls: 'lg-progmod', body: `<div class="wbs-mod-grp"><div class="wbs-sels wbs-sels-dm lg-progs" role="tablist" aria-label="Programs"></div></div>
+        <div class="lg-wheel" role="slider" tabindex="0" aria-label="Programs: a page of five a detent" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">${wheelArt('lgWheel')}</div>` }),
       ctl,
-      module({ model: 'LOGIC', does: 'BLOCKS', cls: 'lg-blocks', attrs: { 'data-rack-units': '5', style: '--rack-units:5' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
+      // ten modules to the rack: BLOCKS takes what the M5200, CONTROL and LOG (2) leave
+      module({ model: 'LOGIC', does: 'BLOCKS', cls: 'lg-blocks', attrs: { 'data-rack-units': '6', style: '--rack-units:6' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
       module({ model: 'LOGIC', does: 'LOG', cls: 'lg-side', attrs: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class="lg-status" role="status" aria-live="polite"></div><ol class="lg-log" aria-label="What fired and what was written"></ol>' }),
     ]).replace('<div class="wbs-bay"', '<div class="wbs-bay lg-bay"');
     this.el.querySelector('.lg-bay')!.addEventListener('click', (e) => this.onBar(e));
@@ -75,6 +93,7 @@ export class LogicView {
       this.add(midiForGroup(g));
       (e.target as HTMLSelectElement).value = '';
     });
+    this.wheel(this.el.querySelector<HTMLElement>('.lg-wheel')!);
     onShown(this.el, (shown) => (shown ? this.show() : this.hide()));
     onEngine(() => {
       if (!this.ws) return;
@@ -138,6 +157,8 @@ export class LogicView {
   private open(p: Program): void {
     if (!this.ws) return;
     this.current = p;
+    const at = programs.indexOf(p);
+    if (at >= 0) this.page = Math.floor(at / PAGE);
     this.loading = true;
     // a program of hundreds of blocks (MIDI for a group: 128 hats) is drawn in one go: each label measured once, not
     // once per block (Blockly's text-width cache), and the canvas sized once at the end (#69, a trace 2026-12-11: one
@@ -192,21 +213,17 @@ export class LogicView {
 
   private paintBar(): void {
     const box = this.el.querySelector('.lg-progs')!;
-    // twelve lines to a PROGRAMS module, as many modules as it takes
-    const lines = programs.map((p) => sel({ label: p.name, on: p === this.current, cls: `lg-prog${p.mode === 'armed' ? ' live' : p.mode === 'simulate' ? ' lg-sim' : ''}`,
-      title: `${p.name} · ${p.mode.toUpperCase()}`, attrs: { 'data-prog': p.id, role: 'tab', 'aria-selected': String(p === this.current) } }));
-    const mods: string[] = [];
-    for (let i = 0; i < Math.max(1, lines.length); i += 12) {
-      mods.push(module({ model: 'LOGIC', does: `PROGRAMS${lines.length > 12 ? ` ${i / 12 + 1}` : ''}`, cls: 'lg-progmod',
-        body: `<div class="wbs-sels">${lines.slice(i, i + 12).join('')}</div>` }));
-    }
-    const html = mods.join('');
-    if (this.progsHtml !== html) {
-      box.innerHTML = this.progsHtml = html;
-      // ten modules to the rack: BLOCKS takes what PROGRAMS, CONTROL and LOG (2) leave, at least three
-      const u = String(Math.max(3, 10 - mods.length - 3)), b = this.el.querySelector<HTMLElement>('.lg-blocks')!;
-      b.dataset.rackUnits = u; b.style.setProperty('--rack-units', u);
-    }
+    // five lines a page; the last page filled out with dark screens, so the module never changes height
+    const pages = Math.max(1, Math.ceil(programs.length / PAGE));
+    this.page = Math.min(Math.max(0, this.page), pages - 1);
+    const lines = programs.slice(this.page * PAGE, this.page * PAGE + PAGE).map((p) => {
+      const on = p === this.current;
+      return `<button type="button" class="wbs-sel lg-prog${on ? ' active' : ''}${p.mode === 'armed' ? ' live' : p.mode === 'simulate' ? ' lg-sim' : ''}" title="${esc(`${p.name} · ${p.mode.toUpperCase()}`)}" aria-pressed="${on}" data-prog="${esc(p.id)}" role="tab" aria-selected="${on}">${screen(p.name)}</button>`;
+    });
+    while (lines.length < PAGE) lines.push(`<button type="button" class="wbs-sel lg-prog lg-empty" disabled aria-hidden="true">${screen('')}</button>`);
+    const html = lines.join('');
+    if (this.progsHtml !== html) box.innerHTML = this.progsHtml = html;
+    this.paintWheel(pages);
     this.el.querySelectorAll<HTMLElement>('.lg-mode').forEach((m) => {
       const on = m.dataset.mode === (this.current?.mode ?? 'off');
       m.classList.toggle('active', on); m.setAttribute('aria-pressed', String(on));
@@ -225,6 +242,64 @@ export class LogicView {
     const m = this.ws.getMetrics();
     b.moveBy(m.viewLeft / this.ws.scale + 40, m.viewTop / this.ws.scale + 40);
     b.select();
+  }
+
+  /** The wheel's rotor where the hand left it; its LED ring lit up to the page shown (all lit: the last page). */
+  private paintWheel(pages = Math.max(1, Math.ceil(programs.length / PAGE))): void {
+    const w = this.el.querySelector<HTMLElement>('.lg-wheel');
+    if (!w) return;
+    w.querySelector('.wr-hp-rotor')?.setAttribute('transform', `rotate(${(this.spin % 360).toFixed(1)})`);
+    const lit = pages < 2 ? LEDS - 1 : Math.round((this.page / (pages - 1)) * (LEDS - 1));
+    w.querySelectorAll('.wr-hp-leds circle').forEach((c, i) => c.classList.toggle('lit', i <= lit));
+    w.setAttribute('aria-valuemax', String(pages));
+    w.setAttribute('aria-valuenow', String(this.page + 1));
+    w.setAttribute('aria-valuetext', `page ${this.page + 1} of ${pages}: programs ${this.page * PAGE + 1} to ${Math.min(programs.length, this.page * PAGE + PAGE)} of ${programs.length}`);
+  }
+
+  /** A page on (+1) or back (-1); the wheel stops at the ends of the list */
+  private turn(dir: number): void {
+    const pages = Math.max(1, Math.ceil(programs.length / PAGE));
+    const to = Math.min(Math.max(0, this.page + dir), pages - 1);
+    if (to === this.page) return;
+    this.page = to;
+    this.paintBar();
+  }
+
+  /** The M475A's wheel on the M5200: dragged round (a page a 36° detent), a mouse wheel's notch, or the arrow keys. */
+  private wheel(w: HTMLElement): void {
+    let notch = 0;
+    w.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      notch += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+      while (Math.abs(notch) >= 100) {
+        const d = Math.sign(notch);
+        notch -= d * 100; this.spin += d * DETENT; this.turn(d);
+      }
+      this.paintWheel();
+    }, { passive: false });
+    let last: number | null = null, acc = 0;
+    const angle = (e: PointerEvent) => { const r = w.getBoundingClientRect(); return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI; };
+    w.addEventListener('pointerdown', (e) => { last = angle(e); acc = 0; w.setPointerCapture(e.pointerId); w.classList.add('is-turning'); });
+    w.addEventListener('pointermove', (e) => {
+      if (last === null) return;
+      const a = angle(e);
+      let d = a - last;
+      if (d > 180) d -= 360; else if (d < -180) d += 360;
+      last = a; this.spin += d; acc += d;
+      while (Math.abs(acc) >= DETENT) { const s = Math.sign(acc); acc -= s * DETENT; this.turn(s); }
+      this.paintWheel();
+    });
+    const end = () => { last = null; w.classList.remove('is-turning'); };
+    w.addEventListener('pointerup', end);
+    w.addEventListener('pointercancel', end);
+    w.addEventListener('keydown', (e) => {
+      const d = ({ ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1, Home: -1e6, End: 1e6 } as Record<string, number>)[e.key];
+      if (!d) return;
+      e.preventDefault();
+      this.spin += Math.sign(d) * DETENT;
+      this.turn(d);
+      this.paintWheel();
+    });
   }
 
   private paintStatus(): void {

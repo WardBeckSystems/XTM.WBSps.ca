@@ -2,7 +2,13 @@
 /* LOGIC (src/modules/logic) in modules (user, 2026-12-12): PROGRAMS · CONTROL · BLOCKS (the canvas, as wide as the bay
    allows) · LOG, one wbs-bay (css/components/wbs-modules.css). Theme tokens only. */
 #logicStage { height: 100%; }
-/* PROGRAMS: ARMED = the green ring (on the wire), SIMULATE = a yellow one */
+/* M5200 COMPUTER: five dot-matrix lines (wbs-sels-dm), the monitor's wheel under them turning the pages;
+   ARMED = the green ring (on the wire), SIMULATE = a yellow one */
+.lg-progmod .lg-empty { pointer-events: none; }
+.lg-progmod .lg-empty::after { opacity: 0.35; }
+.lg-wheel { flex: none; align-self: center; width: min(120px, 90%); aspect-ratio: 1; margin-top: auto; cursor: grab; touch-action: none; border-radius: 50%; outline-offset: 2px; }
+.lg-wheel.is-turning { cursor: grabbing; }
+.lg-wheel:focus-visible { outline: 2px solid #38bdf8; }
 .lg-prog.lg-sim::after { outline: 2px solid #e0b400; outline-offset: 1px; }
 /* CONTROL: the mode keys lit in their colours, PANIC red */
 .lg-ctl .lg-mode.active[data-mode="simulate"] { background: #ffd24a; color: #1b1f24; box-shadow: 0 0 7px rgba(255, 210, 74, 0.6); }
