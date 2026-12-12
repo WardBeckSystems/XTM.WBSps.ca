@@ -361,7 +361,7 @@ function fit(stage: HTMLElement, force = false): void {
   stage.classList.toggle('rack-span-bays', span > 1 && lit > 1);
   stage.style.setProperty('--rack-span', String(span));
   const bayRows = onPage.map((ps) => (span > 1 && lit > 1 ? rows * Math.max(1, new Set(ps.map((p) => pageOf.get(p))).size) : rows * span));
-  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), bayRows, stage.dataset.rackAlign === 'east');
+  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), bayRows, stage.dataset.rackAlign);
   // a piece that draws late (the data tab's lanes) fits the rack again when its size settles
   bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
   // the modules' foot titles on the screw's line, once this layout is drawn (src/modules/foot-title.ts)
@@ -389,10 +389,13 @@ function fit(stage: HTMLElement, force = false): void {
  *      and screws, never stretched or shrunk;
  *   3. what is left under one module's width is one filler at the row's end: plain plate, no screws, whatever its width;
  *   4. the rows a tab has under its last piece are whole rows of blanks, each with its filler, the same as above.
- * Left anchored (blanks after the modules); a sticky-east rack (data-rack-align="east": Monitoring) has them before.
+ * Left anchored (blanks after the modules); a sticky-east rack (data-rack-align="east": Monitoring) has them before; a
+ * centred one (data-rack-align="centre": the TIMER) half each side, an odd blank and the part-module shared by a filler
+ * at each end.
  */
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
-function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[], east = false): void {
+function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[], align = ''): void {
+  const east = align === 'east';
   const make = (n: number, side: string) => {
     const t = document.createElement('template');
     t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n) + `<i class="rack-blank rack-filler rack-filler-${side}"></i>`;
@@ -450,6 +453,7 @@ function blanks(bays: Element[], pieces: Piece[][], cap: number, rowsOf: number[
       const n = fit(r.px);
       if (r.next) { r.next.parentElement?.insertBefore(make(n, 'b'), r.next); return; } // a row broken early
       if (east && rows === 1) { bay.prepend(make(n, 'l')); return; }
+      if (align === 'centre' && rows === 1) { const h = Math.floor(n / 2); bay.prepend(make(h, 'l')); bay.append(make(h, 'r')); return; }
       bay.append(make(n, 'r'));
       // whole rows of blanks under the last piece, each with its filler
       for (let q = k + 1; q < rows; q++) bay.append(make(fit(0), 'r'));
