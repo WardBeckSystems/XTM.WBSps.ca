@@ -69,6 +69,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export const TAPE_STYLES = ['HANDWRITTEN', 'MYDO', 'SISTER'] as const;
 export type TapeStyle = (typeof TAPE_STYLES)[number];
 const STYLE_KEY = 'xtm.tapeSkin';
+/** what each key's sample piece says */
+const TAPE_SAMPLE: Record<TapeStyle, string> = { HANDWRITTEN: 'HOST MIC', MYDO: 'PGM OUT', SISTER: 'CAM 1' };
 
 const asStyle = (v: string | null | undefined): TapeStyle => {
   const u = (v ?? '').toUpperCase();
@@ -103,6 +105,14 @@ function initTapeStyle(): void {
     const keys = document.getElementById('tapeStyleKeys');
     if (keys && !keys.dataset.wired) {
       keys.dataset.wired = '1';
+      // each key shows its own piece (user, 2026-12-12: "there should be examples here to choose from"): a sample in
+      // that style whatever style the page wears (masking-tape.css scopes each style to its nearest data-tape-style)
+      // (a microtask: this module's own consts below are not yet made when it wires itself at load)
+      queueMicrotask(() => keys.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((b) => {
+        const s = asStyle(b.dataset.tapeKey);
+        b.innerHTML = `<span class="tape-eg" data-tape-style="${s.toLowerCase()}" aria-hidden="true">${
+          maskingTape(null, '', TAPE_SAMPLE[s], { seed: s })}</span><span class="tape-eg-name">${s}</span>`;
+      }));
       keys.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tape-key]');
         if (b) setTapeStyle(asStyle(b.dataset.tapeKey));

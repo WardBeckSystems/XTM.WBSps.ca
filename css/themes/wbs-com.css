@@ -506,3 +506,22 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark {
   --spk-grille-plate: #3b4046;
   --spk-grille-rim: #2a2d31;
 }
+
+/* ═════ red dot matrix → green (user, 2026-12-12: "this theme should have all green lights for routing not red") ═════
+   Ward-Beck.com's screens light green: every red dot-matrix screen (dot-name.ts DM_RED: the router's input names, the
+   pickers, the rings, the keyboard), its list and its hover ring. Yellow (a user's label), blue and black stay. */
+body.theme-wbs-dark .dm-dots[fill="#ff3b2f"] { fill: #39ff6e; stroke: #39ff6e; }
+body.theme-wbs-dark .dm-dots[fill="rgba(255, 59, 47, 0.08)"] { fill: rgba(57, 255, 110, 0.08); stroke: rgba(57, 255, 110, 0.08); }
+body.theme-wbs-dark :is(.dm-select:hover, .dm-select:focus-visible, .wbs-sels-dm .wbs-sel:is(:hover, :focus-visible) > .dm-name) { outline-color: rgba(57, 255, 110, 0.55); }
+body.theme-wbs-dark .dm-menu { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(57, 255, 110, 0.35); }
+body.theme-wbs-dark .dm-menu :is(b, .sm-title, .sm-fam, .sm-none) { color: rgba(57, 255, 110, 0.6); }
+body.theme-wbs-dark .dm-menu :is(.dm-opt, .sm-fam:hover, .sm-fam:focus-visible) { color: #39ff6e; }
+body.theme-wbs-dark .dm-menu :is(.dm-opt:hover, .dm-opt:focus-visible) { background: rgba(57, 255, 110, 0.16); }
+body.theme-wbs-dark .dm-menu .dm-opt.dm-on { background: rgba(57, 255, 110, 0.28); color: #d2ffdc; }
+body.theme-wbs-dark .dm-menu .sm-top { border-bottom-color: rgba(57, 255, 110, 0.3); }
+body.theme-wbs-dark .dm-menu .sm-find { background: rgba(57, 255, 110, 0.1); color: #39ff6e; caret-color: #39ff6e; }
+body.theme-wbs-dark .dm-menu .sm-find::placeholder { color: rgba(57, 255, 110, 0.4); }
+/* and the router's live strips glow green, not orange (if it glows it goes) */
+html body.theme-wbs-dark #routingStage .wr-rack .wr-grid .wr-strip.selected {
+  box-shadow: inset 0 0 0 1.5px #39ff6e, 0 0 6px 1px rgba(57, 255, 110, 0.6), 0 0 16px 3px rgba(57, 255, 110, 0.3) !important;
+}
