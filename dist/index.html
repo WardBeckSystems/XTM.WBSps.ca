@@ -110,9 +110,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-TkwlvSw3.js"></script>
+  <script type="module" crossorigin src="./assets/main-DoD5BDsy.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/gooseneck-BNCYk8-L.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-DHJdCSwn.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-6pJ1KE57.css">
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -219,6 +219,8 @@
       <div class="meter-unit routing-unit" id="summingFxStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
+      <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
+      <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
       <div class="meter-unit" id="schematicStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="statebaseStage" style="display: none;"></div>
@@ -424,6 +426,10 @@
           <button type="button" class="footer-view-btn" id="btnViewLtc" data-view="ltc" role="menuitemradio" aria-checked="false" title="LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LTC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTimer" data-view="timer" role="menuitemradio" aria-checked="false" title="TIMER: the UP/DOWN TIMER, two keypad timers A and B, each sending its count as LTC (wbs-ltc-timer-a, -b)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TIMER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewStatebase" data-view="statebase" role="menuitemradio" aria-checked="false" title="STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing">
             <span class="footer-view-led"></span>
@@ -1008,7 +1014,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.11-30</span>
+            <span class="build-stamp">v26.12.12</span>
           </div>
         </div>
       </div>
