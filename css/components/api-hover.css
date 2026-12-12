@@ -59,3 +59,14 @@
 .quotes-card .quote-nav { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; font: 700 0.65rem ui-monospace, monospace; opacity: 0.8; }
 .quotes-card .quote-btn { background: none; border: 1px solid currentColor; color: inherit; border-radius: 2px; width: 24px; height: 24px; cursor: pointer; line-height: 1; }
 .quotes-card .quote-nav[hidden] { display: none; }
+
+/* the MIDI module in CONTROL (midi-layer.ts midiModule): the card's rows on a module face */
+.midi-bay { display: flex; flex: none; }
+.routing-unit .midi-bay { display: contents; }
+.dv-m498.midi-mod { width: 300px; }
+.midi-mod .midi-card { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; overflow: auto; color: var(--wbs-ink, #e6eaee); font-size: 0.7rem; }
+.midi-mod .drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.midi-mod .drawer-section-sub { font: 700 0.58rem ui-monospace, monospace; letter-spacing: 0.04em; opacity: 0.85; }
+.midi-mod .ctrl-select { max-width: 62%; }
+.midi-mod .midi-card { padding: 0 10px; box-sizing: border-box; }
+.dv-m498.midi-mod .midi-card .drawer-row > label, .dv-m498.midi-mod .midi-card .drawer-row > span { color: var(--wbs-ink, #e6eaee); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.66rem; }

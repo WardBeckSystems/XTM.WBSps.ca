@@ -344,12 +344,12 @@ const DV_TAB_GROUPS = new Map<string, string[]>([
   ['NMOS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008']],
   // IS-12 and IS-07 in CONTROL as well as NMOS (user, 2026-12-12: "IS-12 and IS-07 should be in this control tab as
   // well AND in the NMOS one"): NMOS holds the bay's own keys, CONTROL keeps these copies (they open the same tab)
-  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'EMBER+', 'SNMP', 'SMPTE ST 2138']],
+  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI']],
 ]);
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function dvTabGroup(tab: string): string {
   if (/^NMOS\b/.test(tab)) return 'NMOS';
-  if (/^(EMBER\+|SNMP|SMPTE ST 2138)(\s|$)/.test(tab)) return 'CONTROL';
+  if (/^(EMBER\+|SNMP|SMPTE ST 2138|MIDI)(\s|$)/.test(tab)) return 'CONTROL';
   return '';
 }
 /** the first group on the footer's second row */

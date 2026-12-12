@@ -216,14 +216,24 @@ function mapTable(): string {
     : `HUI on MIDI ch 1, strips 1-8 = CH ${conf.bank}-${conf.bank + 7}\nFADER 14-bit + touch · V-POT = PAN\nMUTE = CH ON off · SOLO · ping answered`;
 }
 
+/** the layer at launch: on as it was left (its controls are the MIDI module, in CONTROL) */
 export function initMidiLayer(): void {
-  const grid = document.querySelector('.drawer-grid');
-  if (!grid || document.getElementById('midiCard')) return;
-  card = document.createElement('div');
-  card.className = 'drawer-card midi-card';
-  card.id = 'midiCard';
+  if (conf.on) void enable();
+}
+
+/**
+ * The MIDI module, a tab of CONTROL beside EMBER+, SNMP and ST 2138 (user, 2026-12-12: "this midi stuff now moves to
+ * the control modules"; it was a card in SETTINGS): on, input, output, map, HUI bank, the map and what came in.
+ */
+export function midiModule(host: HTMLElement): void {
+  if (document.getElementById('midiCard')) return;
+  host.innerHTML = `<section class="dv-m498 midi-mod" data-rack-break="page" data-rack-group="MIDI" data-rack-units="4" style="--rack-units:4" aria-label="MIDI">
+      <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>MIDI</span></div><div class="wbs-mod-does">MIDI</div>
+      <div class="midi-card" id="midiCard"></div>
+      <i class="dv-screw dv-screw-bottom"></i>
+    </section>`;
+  card = host.querySelector<HTMLElement>('#midiCard')!;
   card.innerHTML = `
-    <h4>MIDI</h4>
     <div class="drawer-section-sub">MIDI IN → CONSOLE → MIDI OUT</div>
     <label class="drawer-row"><input type="checkbox" id="midiOn"${conf.on ? ' checked' : ''}><span>MIDI layer on</span></label>
     <div class="drawer-row"><label for="midiIn">Input</label><select id="midiIn" class="ctrl-select"></select></div>
@@ -235,7 +245,6 @@ export function initMidiLayer(): void {
       <select id="midiBank" class="ctrl-select">${[1, 2, 3].map((b) => `<option value="${b}"${b === conf.bank ? ' selected' : ''}>CH ${b}-${b + 7}</option>`).join('')}</select></div>
     <pre class="midi-map">${mapTable()}</pre>
     <pre class="midi-log" aria-live="polite"></pre>`;
-  grid.appendChild(card);
   const q = <T extends HTMLElement>(s: string) => card!.querySelector<T>(s)!;
   q<HTMLInputElement>('#midiOn').addEventListener('change', (e) => { conf.on = (e.target as HTMLInputElement).checked; save(); void enable(); });
   q<HTMLSelectElement>('#midiIn').addEventListener('change', (e) => { conf.inId = (e.target as HTMLSelectElement).value; save(); wire(); });
@@ -245,5 +254,5 @@ export function initMidiLayer(): void {
     q('.midi-bank').hidden = conf.map !== 'hui'; q('.midi-map').textContent = mapTable(); wire();
   });
   q<HTMLSelectElement>('#midiBank').addEventListener('change', (e) => { conf.bank = +(e.target as HTMLSelectElement).value; save(); q('.midi-map').textContent = mapTable(); wire(); });
-  if (conf.on) void enable();
+  wire();
 }
