@@ -262,11 +262,12 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-vusq svg > path:first-of-ty
 .ir-deep-on .ir-slot > .ir-rx { display: none !important; }
 /* a meter module and the module it follows are a pair: its tape spans the seam, creased over the gap, onto the
    module's edge (user, 2026-12-10: "this is acting as a pair... so the masking tape should span across it crease a
-   little then onto the meter") */
+   little then onto the meter"); centred on the seam, the name half over each (2026-12-12: "skooch this left so the
+   name is over the two modules") */
 .ir-mod[data-ir-follows]:has(.ir-tape-4), .ir-mod[data-ir-follows]:has(.ir-tape-4) .ir-panel-grp { overflow: visible; z-index: 3; }
-.ir-mod[data-ir-follows] .ir-tape-4 { position: relative; left: -26%; width: 126%; }
-.ir-mod[data-ir-follows] .ir-tape-4::after { content: ''; position: absolute; top: 0; bottom: 0; left: 19%; width: 5%; pointer-events: none;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.22) 45%, rgba(255, 255, 255, 0.28) 55%, rgba(0, 0, 0, 0) 100%); }
+.ir-mod[data-ir-follows] .ir-tape-4 { position: relative; left: -55%; width: 110%; }
+.ir-mod[data-ir-follows] .ir-tape-4::after { content: ''; position: absolute; top: 0; bottom: 0; left: 47.5%; width: 5%; pointer-events: none;
+  left: 47.5%; background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.22) 45%, rgba(255, 255, 255, 0.28) 55%, rgba(0, 0, 0, 0) 100%); }
 
 /* The vertical VU's dial is one symbol copied into each meter (insert-rack.ts VU_DIAL_DEFS): a theme's selectors do not
    reach inside a copy, so what a theme changes in it is set as custom properties (--vu-glass, --vu-card, --vu-lamp,
