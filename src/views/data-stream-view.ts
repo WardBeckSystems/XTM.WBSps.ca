@@ -67,6 +67,7 @@ import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
+import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
 import { type MeterArt } from '../../WebRouter/src';
@@ -246,6 +247,8 @@ export class DataStreamView {
     // pair starts a tab of its own, DATA 2 is full with the visualizers and PHASE alone
     if (rxPhaseMod) { rxPhaseMod.setAttribute('data-rack-break', 'page'); deck?.appendChild(rxPhaseMod); }
     deck?.appendChild(mod('NIELSEN', wm));
+    // CM444 COMPUTER after it (user, 2026-12-12: "under data i would like CM444 … how is the dsp load spread")
+    deck?.appendChild(new ComputerModule().el);
     // the Scanalyzer's visualizers, live, after the eye (user, 2026-12-05: "this should be in the data tab")
     const eyeCol = this.container?.querySelector('.rc-eye-col');
     if (eyeCol) mountVisualizers(eyeCol);
