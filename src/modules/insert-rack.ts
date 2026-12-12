@@ -77,6 +77,9 @@ export interface InsertFace {
    *  (user, 2026-12-10: tapes on the console's EQs, the sub-groups' and every M466M); `tapeMax` the letters it takes */
   tapes?: TapeStore;
   tapeMax?: number;
+  /** a module of another kind standing after this one in the rack, its own markup (the CONSOLE EQ's CHANNELS module
+   *  after each bank's eighth EQ, Faders.WBSps.ca console-inserts.ts); its clicks are the rack's host's to handle */
+  after?: () => string;
 }
 
 /** A meter module's own keys, kept in this browser (localStorage xtm.ir.local.<id>). */
@@ -793,7 +796,7 @@ export class InsertRack {
     const refocus = () => { if (at >= 0 && document.activeElement === document.body) this.el.querySelectorAll<HTMLElement>(REACH)[at]?.focus({ preventScroll: true }); };
     const f = this.deep ? this.faces.find((x) => x.id === this.deep) : undefined;
     if (!f) {
-      const faces = this.faces.map(faceHtml).join('');
+      const faces = this.faces.map((x) => faceHtml(x) + (x.after?.() ?? '')).join('');
       // only the modules that changed are drawn again (rack-patch.ts)
       patchRack(this.el, this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`);
       refocus();

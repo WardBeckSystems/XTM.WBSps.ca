@@ -225,17 +225,23 @@ const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'faders
 /** The CONSOLE's two views of one bank of channels: wherever both show, the same bank (user, 2026-12-10: "these should
  *  always be the right pairs"); FADER ROUTE n over FADERS n, a bank changed on either moves the other */
 const CONSOLE_PAIR: readonly LowerUnitMode[] = ['fadersroute', 'faders'];
+/** every CONSOLE view of a bank of eight, each with its CHANNELS module (Channels.WBSps.ca): the pair and the CONSOLE EQ
+ *  (user, 2026-12-12: "the channel and eq selectors with the EQ as well"); a bank picked on any moves the others */
+const CONSOLE_BANKED: readonly LowerUnitMode[] = [...CONSOLE_PAIR, 'consoleeq'];
 /** channels to a bank (Channels.WBSps.ca/web/channels.ts BANK) */
 const BANK_W = BANK;
 const consoleStage = (v: LowerUnitMode) => document.getElementById(STAGES[v].ids[0]!);
-/** the bank on a tab of a CONSOLE view: its first channel's (rack-ratio.ts writes each module's data-rack-page) */
+/** the bank on a tab of a CONSOLE view: its first channel's, else its CHANNELS module's (the CONSOLE EQ; rack-ratio.ts
+ *  writes each module's data-rack-page) */
 const pageBank = (v: LowerUnitMode, p: number): number => {
   const m = consoleStage(v)?.querySelector<HTMLElement>(`[data-mf-mod][data-rack-page="${p}"]`);
-  return m ? Math.floor((+m.dataset.mfMod! - 1) / BANK_W) : p;
+  if (m) return Math.floor((+m.dataset.mfMod! - 1) / BANK_W);
+  const c = consoleStage(v)?.querySelector<HTMLElement>(`.mf-banks[data-mf-bank][data-rack-page="${p}"]`);
+  return c ? +c.dataset.mfBank! : p;
 };
 /** the tab a bank is on in a CONSOLE view */
 const bankPage = (v: LowerUnitMode, bank: number): number => {
-  const s = consoleStage(v), at = s?.querySelector<HTMLElement>(`[data-mf-mod="${bank * BANK_W + 1}"]`)?.dataset.rackPage;
+  const s = consoleStage(v), at = (s?.querySelector<HTMLElement>(`[data-mf-mod="${bank * BANK_W + 1}"]`) ?? s?.querySelector<HTMLElement>(`.mf-banks[data-mf-bank="${bank}"]`))?.dataset.rackPage;
   const pages = +(s?.dataset.rackPages || 0);
   return at !== undefined && at !== '' ? +at : pages ? Math.min(bank, pages - 1) : bank;
 };
@@ -690,7 +696,7 @@ export function initLowerUnitSwitcher(): void {
    *  second rack, a CHANNELS module, a bank key): it leads the next setMode */
   let consoleBank = 0;
   let bankLead: number | null = null;
-  const leadIf = (v: LowerUnitMode, p: number) => { if (CONSOLE_PAIR.includes(v)) bankLead = pageBank(v, p); };
+  const leadIf = (v: LowerUnitMode, p: number) => { if (CONSOLE_BANKED.includes(v)) bankLead = pageBank(v, p); };
   // quadrants: the top right, the loudness's place, with its own side panel (user, 2026-12-07: "this quad view... needs
   // the selector on the loudness"): LOUDNESS, or any view picked there
   let rackL: LowerUnitMode = (() => { try { const v = localStorage.getItem(QUAD_L_KEY) as LowerUnitMode | null; return v && MODES.includes(v) && v !== 'settings' ? v : 'loudness'; } catch { return 'loudness'; } })();
@@ -989,6 +995,9 @@ export function initLowerUnitSwitcher(): void {
   let wantPage = 0;
   /** the bottom rack named by the address (b=): a paired view does not replace it on the way in */
   let bFromAddress = false;
+  /** the console being banked (a CHANNELS module, a bank key): its racks stay as they are, no partner opened under the
+   *  one on top (the CONSOLE EQ under the FADER ROUTE keeps its place) */
+  let banking = false;
   /** setMode running (its rack's fit can tell of new tabs: rack-pages, below) */
   let settingMode = 0;
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
@@ -1041,7 +1050,7 @@ export function initLowerUnitSwitcher(): void {
     // the bottom rack free to be changed (user, 2026-12-06: "just in APK dual rack mode", "if the top pick a paired
     // module the other should open then left to be freely changed"): a transmitters page over what feeds it
     // ("Transmitters ---- repeaters... tx --- tones --- tx LTC GENS"), the faders over their routing and back
-    if (apk && asked && picked && !bFromAddress && !sideAlone) {
+    if (apk && asked && picked && !bFromAddress && !sideAlone && !banking) {
       const pv = mode === 'mxl' ? txSource(pageA) : PARTNER[mode] ?? null;
       if (pv && pv !== rackA) { rackB = pv; pageB = 0; }
       // SPROCKETS up top, MAG WRITER below (the swap under puts the first tab up top whichever was picked)
@@ -1064,16 +1073,16 @@ export function initLowerUnitSwitcher(): void {
     // the CONSOLE's bank: the one just picked (a rack, a CHANNELS module, a bank key), else the console view asked for;
     // every rack showing FADER ROUTE or FADERS shows it, so the routing always stands over its own faders
     if (bankLead !== null) consoleBank = bankLead;
-    else if (CONSOLE_PAIR.includes(mode) && !allOver) consoleBank = pageBank(mode, page);
+    else if (CONSOLE_BANKED.includes(mode) && !allOver) consoleBank = pageBank(mode, page);
     bankLead = null;
     const stacked = two && !allOver && CONSOLE_PAIR.includes(rackA) && CONSOLE_PAIR.includes(rackB) && rackA !== rackB;
     if (two && !allOver) {
-      if (CONSOLE_PAIR.includes(rackA)) pageA = bankPage(rackA, consoleBank);
-      if (CONSOLE_PAIR.includes(rackB)) pageB = bankPage(rackB, consoleBank);
-      for (const x of extra) for (const r of ['a', 'b'] as const) if (CONSOLE_PAIR.includes(x[r][0])) x[r] = [x[r][0], bankPage(x[r][0], consoleBank)];
+      if (CONSOLE_BANKED.includes(rackA)) pageA = bankPage(rackA, consoleBank);
+      if (CONSOLE_BANKED.includes(rackB)) pageB = bankPage(rackB, consoleBank);
+      for (const x of extra) for (const r of ['a', 'b'] as const) if (CONSOLE_BANKED.includes(x[r][0])) x[r] = [x[r][0], bankPage(x[r][0], consoleBank)];
       if (mode === rackA) { page = pageA; currentPage = page; }
-    } else if (CONSOLE_PAIR.includes(mode) && !allOver) { page = bankPage(mode, consoleBank); currentPage = page; }
-    if (CONSOLE_PAIR.includes(mode)) wantPage = page;
+    } else if (CONSOLE_BANKED.includes(mode) && !allOver) { page = bankPage(mode, consoleBank); currentPage = page; }
+    if (CONSOLE_BANKED.includes(mode)) wantPage = page;
     paintBanks(stacked);
     // FADERS over FADER ROUTE: the route's meter is the channel's, so the fader's goes and the fader stands centred
     // (user, 2026-12-11: "the meter from the fader should hide and the fader should center on the module")
@@ -1375,11 +1384,12 @@ export function initLowerUnitSwitcher(): void {
   };
   menu?.addEventListener('click', viewClick);
 
-  // The CONSOLE banked (a CHANNELS module, a bank key on the bar): every rack showing FADER ROUTE or FADERS to that bank
+  // The CONSOLE banked (a CHANNELS module, a bank key on the bar): every rack showing FADER ROUTE, FADERS or the CONSOLE EQ to that bank
   window.addEventListener('xtm-console-bank', (e) => {
     const b = +((e as CustomEvent).detail?.bank ?? 0);
     bankLead = b;
-    setMode(currentMode, CONSOLE_PAIR.includes(currentMode) ? bankPage(currentMode, b) : currentPage, CONSOLE_PAIR.includes(currentMode));
+    banking = true;
+    try { setMode(currentMode, CONSOLE_BANKED.includes(currentMode) ? bankPage(currentMode, b) : currentPage, CONSOLE_BANKED.includes(currentMode)); } finally { banking = false; }
   });
 
   // a CHANNELS module's view keys (Channels.WBSps.ca: ROUTE / EQ on the FADER ROUTE rack, user 2026-12-10): the rack
@@ -1391,7 +1401,7 @@ export function initLowerUnitSwitcher(): void {
     // the console's triangle (ROUTE · EQ · FADER, user 2026-12-10): a key names its channel's bank, so the rack it opens
     // shows that channel's eight
     const bank = (e as CustomEvent).detail?.bank;
-    if (typeof bank === 'number' && CONSOLE_PAIR.includes(to as LowerUnitMode)) bankLead = bank;
+    if (typeof bank === 'number' && CONSOLE_BANKED.includes(to as LowerUnitMode)) bankLead = bank;
     const pages = +(document.getElementById(STAGES[to as LowerUnitMode].ids[0]!)?.dataset.rackPages || 1);
     page = Math.max(0, Math.min(page, pages - 1));
     if (twoRacks()) {
