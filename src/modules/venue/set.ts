@@ -13,13 +13,16 @@
  *
  * The camera (user, 2026-12-06: "i want to be able to move around in this space", "rotate"): drag the empty place to
  * walk round it and tilt; Shift-drag (or the right / middle button) to slide it; the wheel over the empty place to
- * come closer or stand back; a double-click puts the camera back.
+ * come closer or stand back; a double-click on the empty place puts the camera back, on anything else opens its
+ * channel editor (editor.ts). What is drawn follows the M456's foot keys (layers.ts).
  */
 
 import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
 import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
 import { drawProp, type Prop } from './props';
-import { drawComsGear, watchComsGear } from './coms-gear';
+import { drawComsGear, watchComsGear, type GearHit } from './coms-gear';
+import { shows } from './layers';
+import type { GearStore } from './editor';
 import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 
 export type V3 = [number, number, number];
@@ -101,6 +104,8 @@ export interface Place {
 
 const LIVE_DB = -50;
 const peak = (d: number[]) => (d.length ? Math.max(...d) : -120);
+/** what a double-click opens the channel editor on (editor.ts) */
+export type EditHit = { kind: 'pos'; n: number } | GearHit | { kind: 'SPK'; n: number; name: string };
 interface Hit { n: number; bx: number; by: number; tx: number; ty: number; rx: number; ry: number; ppm: number }
 
 export class PlaceSet {
@@ -108,6 +113,12 @@ export class PlaceSet {
   private g: CanvasRenderingContext2D;
   private k = 1; private ox = 0; private oy = 0; private dpr = 1;
   private hits: Hit[] = [];
+  private gearHits: GearHit[] = [];
+  private spkHits: { name: string; x: number; y: number; r: number }[] = [];
+  /** a double-click on anything on the set (view.ts opens the channel editor) */
+  onEdit: ((t: EditHit) => void) | null = null;
+  /** the intercom's and outputs' own names (the editor's) */
+  gearOwn?: GearStore;
   private drag: { n: number; mode: 'move' | 'lift'; x0: number; y0: number; t0: number; moved: boolean; sent: number } | null = null;
   /** the camera: round the pivot (yaw), up from the floor (pitch), how far, and the pivot on the floor */
   private yaw = 0; private pitch = 0; private dist = 0; private px = 0; private pz = 0;
@@ -129,7 +140,10 @@ export class PlaceSet {
     cv.addEventListener('pointerup', (e) => this.up(e));
     cv.addEventListener('pointercancel', (e) => this.up(e));
     cv.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
-    cv.addEventListener('dblclick', (e) => { if (!this.hitAt(...this.at(e))) this.home(); });
+    cv.addEventListener('dblclick', (e) => {
+      const t = this.editAt(...this.at(e));
+      if (t && this.onEdit) this.onEdit(t); else if (!t) this.home();
+    });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     // the camera at rest: from (0, camY, -z0), looking at the middle of what must show
     const f = place.fit, cx = (Math.min(...f.map((p) => p[0])) + Math.max(...f.map((p) => p[0]))) / 2;
@@ -223,7 +237,8 @@ export class PlaceSet {
 
     // the speakers of the format, lit by their channel of the mix
     const mm = this.c.s.master;
-    const spk = this.place.speakers(mm.format).sort((a, b) => this.cam([b[1], b[2], b[3]])[2] - this.cam([a[1], a[2], a[3]])[2]);
+    this.spkHits = [];
+    const spk = (shows('out') ? this.place.speakers(mm.format) : []).sort((a, b) => this.cam([b[1], b[2], b[3]])[2] - this.cam([a[1], a[2], a[3]])[2]);
     for (const [name, X, Y, Z, ch] of spk) {
       const m = this.ppm([X, Y, Z]), [px, py] = this.P([X, Y, Z]), bw = 0.7 * m, bh = 1.0 * m;
       const lvl = demoOn() ? demoOutDb(ch) : this.c.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
@@ -233,12 +248,13 @@ export class PlaceSet {
       g.shadowBlur = 0;
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.3, 0, Math.PI * 2); g.stroke();
       g.fillStyle = c.ink; g.font = font(bw * 0.42); g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.fillText(name, px, py - bh / 2 - 2 * dpr);
+      g.fillText(this.gearOwn?.of(`SPK ${name}`).name || name, px, py - bh / 2 - 2 * dpr);
+      this.spkHits.push({ name, x: px, y: py, r: Math.max(bw, bh) * 0.7 });
     }
 
     // the PA's zones where they stand (user, 2026-12-10: "these should be reflected here"): a loudspeaker on a pole, its
     // name under it, lit by what leaves for it; muted red, talked to yellow (their M495s: LOUDSPEAKERS)
-    const zs = (this.c.s.zones ?? []).map((z) => ({ z, w: this.place.toWorld(z.x, z.y) }))
+    const zs = (shows('out') ? this.c.s.zones ?? [] : []).map((z) => ({ z, w: this.place.toWorld(z.x, z.y) }))
       .sort((a, b) => this.cam([b.w[0], 0, b.w[1]])[2] - this.cam([a.w[0], 0, a.w[1]])[2]);
     for (const { z, w: [X, Z] } of zs) {
       const yf = this.place.ground?.(X, Z) ?? 0, top = yf + this.place.hmax * 0.55;
@@ -255,11 +271,11 @@ export class PlaceSet {
     }
 
     // the intercom's turrets and panels (coms-gear.ts)
-    drawComsGear(d, this.place, (v) => this.cam(v)[2]);
+    this.gearHits = drawComsGear(d, this.place, (v) => this.cam(v)[2], this.gearOwn, demoOn() ? Math.max(demoOutDb(0), demoOutDb(1)) : this.c.online ? peak(mm.out_dbfs) : -120);
 
     // the positions, far to near so the near stand in front
     const R = this.place.r, HMAX = this.place.hmax;
-    const order = [...this.c.s.positions].map((p) => ({ p, w: this.place.toWorld(p.x, p.y) }))
+    const order = (shows('ch') ? [...this.c.s.positions] : []).map((p) => ({ p, w: this.place.toWorld(p.x, p.y) }))
       .map((o) => ({ ...o, z: this.cam([o.w[0], 0, o.w[1]])[2] })).sort((a, b) => b.z - a.z);
     this.hits = [];
     for (const { p, w: [X, Z] } of order) {
@@ -310,6 +326,16 @@ export class PlaceSet {
   private at(e: MouseEvent): [number, number] {
     const r = this.cv.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * this.cv.width, ((e.clientY - r.top) / r.height) * this.cv.height];
+  }
+
+  /** what is under a double-click: a position first, then the gear and speakers, nearest first */
+  private editAt(x: number, y: number): EditHit | null {
+    const h = this.hitAt(x, y);
+    if (h) return { kind: 'pos', n: h.n };
+    const g = [...this.gearHits].reverse().find((o) => Math.hypot(x - o.x, y - o.y) <= o.r);
+    if (g) return g;
+    const sp = this.spkHits.find((o) => Math.hypot(x - o.x, y - o.y) <= o.r);
+    return sp ? { kind: 'SPK', n: 0, name: sp.name } : null;
   }
 
   private hitAt(x: number, y: number): { n: number; mode: 'move' | 'lift' } | null {

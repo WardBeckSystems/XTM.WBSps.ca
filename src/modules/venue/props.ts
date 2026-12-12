@@ -6,6 +6,7 @@
  */
 
 import type { Draw, V3 } from './set';
+import { headsetIcon } from './coms-gear';
 
 export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUITAR', 'BASS', 'KEYS', 'CHAIR', 'STAND', 'TIMPANI',
   // the backline (user, 2026-12-09: "i would like to be able to place" backline, instruments, stage monitoring)
@@ -18,7 +19,9 @@ export const PROPS = ['NONE', 'MIC', 'PODIUM', 'PULPIT', 'TABLE', 'DRUMS', 'GUIT
   'VIOLIN', 'VIOLA', 'CELLO', 'UPRIGHT', 'HARP',
   'DJ', 'CDJ', 'SAMPLER', 'LAPTOP',
   // stage monitoring and audio hardware
-  'WEDGE', 'IEM', 'SIDEFILL', 'DRUMFILL', 'DI BOX', 'STAGEBOX', 'WIRELESS'] as const;
+  'WEDGE', 'IEM', 'SIDEFILL', 'DRUMFILL', 'DI BOX', 'STAGEBOX', 'WIRELESS',
+  // talent that talks wears one (user, 2026-12-12: "the annoucers should always have a headset with them")
+  'HEADSET'] as const;
 export type Prop = (typeof PROPS)[number];
 
 /** a box at (X, Z) standing on y0: its sides, far first, then its top */
@@ -99,6 +102,11 @@ function cab(d: Draw, X: number, Z: number, w: number, dz: number, y0: number, h
 export function drawProp(d: Draw, p: Prop, X: number, y: number, Z: number): void {
   const { c } = d, wood = '#5a3a22', dark = '#1c1e22', metal = '#c9a227';
   switch (p) {
+    case 'HEADSET': {
+      const [hx, hy] = d.P([X, y + 1.6, Z]), m = d.ppm([X, y + 1.6, Z]);
+      headsetIcon(d.g, hx, hy, Math.max(10 * d.dpr, 0.5 * m), '#d8dde3');
+      break;
+    }
     case 'MIC':
       rod(d, [X, y, Z], [X, y + 1.55, Z]);
       disc(d, X, y, Z, 0.18, dark);

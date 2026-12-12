@@ -16,6 +16,7 @@ import { racks } from '../../audio/engine/racks';
 import { flowOptions } from '../flow-options';
 import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient, type PlaceProps } from './client';
 import { PROPS } from './props';
+import { layersHtml } from './layers';
 import type { Place } from './set';
 
 export const STRIP = 40.64;
@@ -85,7 +86,7 @@ function pick(c: PlaceClient, n: number, cur: string, label: string): string {
 export const setHtml = (pl: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${pl.key}" data-rack-units="8" aria-label="M456 ${pl.name}" title="${esc(title)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456</span></div>
     <div class="vn-screen"><canvas></canvas></div>
-    <div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
+    ${layersHtml()}<div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
   </section>`;
 
 /** A red WHAT selector: what stands at the position, drawn on its mark. */

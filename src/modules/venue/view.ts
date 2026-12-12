@@ -17,6 +17,10 @@ import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob, PPP, pushOfY,
 import { PlaceSet, type Place } from './set';
 import { sayPlace, placementPicked } from './current';
 import { onState } from '../../state/statebase';
+import { toggle, type Layer } from './layers';
+import { GearStore, openEditor, chosenMic, saveMic } from './editor';
+import { gearId, gearTitle } from './coms-gear';
+import type { EditHit } from './set';
 
 export class PlaceView {
   readonly c: PlaceClient;
@@ -44,6 +48,8 @@ export class PlaceView {
     installDemo();
     this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1, this.depth())}${masterHtml(this.c, this.place)}</div>`;
     this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
+    this.set.gearOwn = new GearStore(`xtm.${this.place.store ?? this.place.key}.gear`);
+    this.set.onEdit = (t) => this.edit(t);
     this.c.onChange(() => this.render());
     onState((k) => k.endsWith('.names'), () => { this.render(); placementPicked(); });
     // FADERS channel n = position n (current.ts)
@@ -85,8 +91,35 @@ export class PlaceView {
     this.stamp = -1;
   }
 
+  /** the channel editor on what was double-clicked (editor.ts) */
+  private edit(t: EditHit): void {
+    if (t.kind === 'pos') {
+      const n = t.n, p = this.c.pos(n);
+      this.set.pick(n);
+      openEditor({
+        title: `POSITION ${n}`, name: this.names.names[n] ?? '', dflt: this.names.of({ ...p, n }), mic: chosenMic(n), what: this.props.of(n),
+        save: (v) => {
+          this.names.set(n, v.name); saveMic(n, v.mic);
+          if (v.what) this.props.set(n, v.what);
+          this.c.stamp++; this.render(); placementPicked();
+        },
+      });
+      return;
+    }
+    const own = this.set.gearOwn!, id = t.kind === 'SPK' ? `SPK ${t.name}` : gearId(t), cur = own.of(id);
+    openEditor({
+      title: t.kind === 'SPK' ? `SPEAKER ${t.name} (OUTPUT)` : gearTitle(t),
+      name: cur.name ?? '', dflt: t.name,
+      // a turret's and a headset's wearer has a headset mic; a panel, a speaker and the press feed none
+      mic: t.kind === 'STN' || t.kind === 'HS' ? cur.mic ?? null : undefined, headset: t.kind === 'STN' || t.kind === 'HS',
+      save: (v) => { own.set(id, { name: v.name || undefined, mic: v.mic ?? undefined }); this.c.stamp++; },
+    });
+  }
+
   private click(e: Event): void {
     const t = e.target as HTMLElement;
+    const ly = t.closest<HTMLElement>('[data-vn-layer]');
+    if (ly) { toggle(ly.dataset.vnLayer as Layer); return; }
     const nm = t.closest<HTMLElement>('[data-vn-name]');
     if (nm) {
       const n = +nm.dataset.vnName!;
