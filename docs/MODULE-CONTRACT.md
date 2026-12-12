@@ -24,6 +24,12 @@ Every module repo carries its test (user, 2026-12-09: "a test procedure for the 
 checks: views and their modules, the Rust crates, GET-only API keys) and `.github/workflows/links.yml` (its Markdown
 links, weekly). Run `node tools/module-test.mjs <Repo>|--all`; the browser part blocks every write to the Tap.
 
+The VST3 / CLAP plugins of the FILTERS and COMPRESSOR modules (M404, M462, M462A, M462B, M402B, M464, M406B, M466,
+M467) wear the face drawn here (user, 2026-12-11: "the VST plugins do not look anything like the website"): after a
+change to one of their `InsertFace.panel`s, run `node tools/plugin-faces.mjs` to write its `face.json` into the module
+repo's `SOFTWARE/plugin` (`--check`: tell which are stale), and commit it there; Ward-Beck-Plugin-Core's `wbs-panel`
+draws it with egui.
+
 ## Markup
 
 ```html
