@@ -68,6 +68,8 @@
 @import "../NMOS-IS-07.WBSps.ca/web/is07.css";
 @import "../Ember-Plus.WBSps.ca/web/ember.css";
 @import "../SNMP.WBSps.ca/web/snmp.css";
+/* SMPTE ST 2138: a tab of the Discovery bay (SMPTE-ST2138.WBSps.ca) */
+@import "../SMPTE-ST2138.WBSps.ca/web/st2138.css";
 @import "../Reverb.WBSps.ca/web/reverb.css";
 @import "../Sprockets.WBSps.ca/web/sprockets.css";
 @import "../Scanalyzers.WBSps.ca/web/scanalyzers.css";

@@ -163,3 +163,6 @@
 [submodule "NMOS-BCP-008.WBSps.ca"]
 	path = NMOS-BCP-008.WBSps.ca
 	url = https://github.com/WardBeckSystems/NMOS-BCP-008.WBSps.ca.git
+[submodule "SMPTE-ST2138.WBSps.ca"]
+	path = SMPTE-ST2138.WBSps.ca
+	url = https://github.com/WardBeckSystems/SMPTE-ST2138.WBSps.ca.git

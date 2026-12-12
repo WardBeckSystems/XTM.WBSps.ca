@@ -39,6 +39,7 @@ import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
 import { Bcp008View } from '../../NMOS-BCP-008.WBSps.ca/web';
 import { EmberView } from '../../Ember-Plus.WBSps.ca/web';
 import { SnmpView } from '../../SNMP.WBSps.ca/web';
+import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
 
 const DAEMON = 'http://localhost:8467';
 
@@ -106,11 +107,11 @@ export class DiscoveryView {
         <!-- Three modules: WILD, MINE, WRAPPED (its AUTO switches on its face). Each fits the bay's
              height and grows sideways into more columns; the bay scrolls left-right. -->
         <!-- DISCOVERY: what it found, then its SDP. RAV2SAP (a tab of its own, from the first CREATED module): what it
-             announces, then the WRAP module and an SDP of its own. Each M498 holds 8 flows; the rack lays them out. -->
+             announces, then the WRAP module and an SDP of its own. Each module (SAP announced, MDS found) holds 8 flows; the rack lays them out. -->
         <div class="dv-cols wbs-bay">
           <section class="dv-rack" aria-label="Sources in the wild" id="dvWild"></section>
           <section class="dv-m498 dv-sdp-col" id="dvSdpColA" aria-label="The found flow's SDP" hidden>
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">SDP</div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>SAP</span></div><div class="wbs-mod-does">SDP</div>
             <div class="dv-head" data-sdp-head></div>
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
@@ -119,7 +120,7 @@ export class DiscoveryView {
           <section class="dv-rack" aria-label="Found streams announced again (wrapped)" id="dvWrapped"></section>
           <!-- the wrap tools: AUTO and a stream pasted by hand, a module of their own -->
           <section class="dv-m498 dv-m498-tools dv-rav" id="dvTools" aria-label="Wrap">
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">RAV-2-SAP</a></div><div class="wbs-mod-does">WRAP</div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">SAP</a></div><div class="wbs-mod-does">WRAP</div>
             <div class="dv-auto" role="group" aria-label="Automatic translation">
               <span class="dv-auto-tag">AUTO</span>
               <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
@@ -138,7 +139,7 @@ export class DiscoveryView {
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
           <section class="dv-m498 dv-sdp-col dv-rav" id="dvSdpColB" aria-label="The announced flow's SDP" hidden>
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">RAV-2-SAP</a></div><div class="wbs-mod-does">SDP</div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">SAP</a></div><div class="wbs-mod-does">SDP</div>
             <div class="dv-head" data-sdp-head></div>
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
@@ -158,6 +159,9 @@ export class DiscoveryView {
           <!-- SNMP: a tab of its own (SNMP.WBSps.ca/web: the MIBs received, a module each, and the TAP's agent; an
                install option of the TAP) -->
           <div class="dv-rack snmp-bay" id="dvSnmp" aria-label="SNMP"></div>
+          <!-- SMPTE ST 2138 (Catena): a tab of its own (SMPTE-ST2138.WBSps.ca/web: every module a device in a slot, the
+               TAP's test tool at /ST2138) -->
+          <div class="dv-rack st2138-bay" id="dvSt2138" aria-label="SMPTE ST 2138"></div>
         </div>
         <div class="dv-events" id="dvEvents"></div>
       </div></div>`;
@@ -188,6 +192,7 @@ export class DiscoveryView {
     new Bcp008View(this.el.querySelector<HTMLElement>('#dvBcp008')!).build();
     new EmberView(this.el.querySelector<HTMLElement>('#dvEmber')!).build();
     new SnmpView(this.el.querySelector<HTMLElement>('#dvSnmp')!).build();
+    new St2138View(this.el.querySelector<HTMLElement>('#dvSt2138')!).build();
     return this;
   }
 
@@ -199,7 +204,7 @@ export class DiscoveryView {
     const ours = d.auto || d.wrap || d.ann || d.rm || d.act || d.row || h.id === 'dvAddText';
     if (!ours || !this.el.contains(h)) return null;
     const mod = h.closest('.dv-m498')?.querySelector('.wbs-mod-does')?.textContent?.trim();
-    const module = `M498 Discovery${mod ? ` · ${mod}` : ''}`;
+    const module = `Discovery${mod ? ` · ${mod}` : ''}`;
     const does = "The Audio Tap's flow discovery: SAP, RAVENNA, NMOS and Dante heard; a stream wrapped onto the other side (like RAVENNA-2-SAP)";
     const D = this.d ?? {};
     const post = (control: string, value: string, range: string, body: Record<string, unknown>, read: string): ApiTarget =>
@@ -347,13 +352,15 @@ export class DiscoveryView {
       b.setAttribute('aria-pressed', String(on));
     });
     const sel = (r: string) => (this.open === r ? ' dv-open' : '');
-    // An M498 per 8 flows (a designation strip beside 8 square lit keys); more flows, more modules
+    // A module per 8 flows (a designation strip beside 8 square lit keys); more flows, more modules
     // rav: a module of the RAV2SAP tab (RAVENNA's green, its RAV-2-SAP mark linking to RAVENNA's page)
-    const m498 = (label: string, rows: string[], empty = '', first = '', rav = false) => {
+    // the model number top right (user, 2026-12-12: "these should be called SAP modules and MDS modules not M498"):
+    // what this TAP announces reads SAP, what it found (WILD) reads MDS
+    const m498 = (label: string, rows: string[], empty = '', first = '', rav = false, model = 'SAP') => {
       const chunks: string[][] = [];
       for (let i = 0; i < Math.max(1, rows.length); i += 8) chunks.push(rows.slice(i, i + 8));
       return chunks.map((c, i) => `<div class="dv-m498${rav ? ' dv-rav' : ''}"${i ? '' : first}>
-        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i>${rav ? `<a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">RAV-2-SAP</a>` : '<span>M498</span>'}</div><div class="wbs-mod-does">${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
+        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i>${rav ? `<a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">${model}</a>` : `<span>${model}</span>`}</div><div class="wbs-mod-does">${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
         <div class="dv-m498-body">${c.length ? c.join('') : `<div class="dv-empty">${empty}</div>`}</div>
         <i class="dv-screw dv-screw-bottom"></i>
       </div>`).join('');
@@ -377,7 +384,7 @@ export class DiscoveryView {
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}<span class="dv-acts">${go}${rxKey(w)}</span>
         ${misc(w, undefined, w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : '')}
       </span>${KEY}</div>`;
-    }), d.listening ? 'Listening…' : '');
+    }), d.listening ? 'Listening…' : '', '', false, 'MDS');
 
     // Sending first (lit), then the rest in group order
     const mine: any[] = [...(d.mine ?? [])].sort((a: any, b: any) => Number(!!b.running) - Number(!!a.running));
