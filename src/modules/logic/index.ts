@@ -5,9 +5,10 @@
  * things like flipping, looping … handle any IS-07 and IS-12 parameter … midi receptions and midi creation for any
  * parameter").
  *
- * One view: a bar of programs (each a key with its name; its mode OFF / SIMULATE / ARMED; PANIC), the block canvas
- * (Blockly, Scratch look) with the palette on its left, and the log on the right: what fired, what was written, what
- * would have been.
+ * One bay of WBS modules (user, 2026-12-12: "this needs to be in modules"): PROGRAMS (a scribble-strip line per
+ * program, twelve to a module; the open one's key latched, a green ring ARMED, a yellow one SIMULATE), CONTROL (NEW,
+ * NAME, GENERATE, DELETE; MODE OFF / SIMULATE / ARMED; PANIC; MIDI LEARN and OUT), BLOCKS (the Blockly canvas, Scratch
+ * look, its palette on its left) as wide as the bay allows, and LOG: what fired, what was written, what would have been.
  *
  *   NEW         an empty program
  *   GENERATE    the example programs, made from the tallies the TAP holds now (examples.ts)
@@ -20,6 +21,7 @@
  */
 
 import * as Blockly from 'blockly/core';
+import { bay, module, sel } from '../wbs-module';
 import { onShown } from '../visible-loop';
 import { defineBlocks, logicTheme, registerGenerated, toolbox } from './blocks';
 import { inventory, onInventory, readIs12, readIs12Device, readParams, readRegistry, readTallies, tallyGroups } from './inventory';
@@ -37,37 +39,36 @@ export class LogicView {
   private shape = -1;
   private palette = { group: null as string | null, is12: null as string | null, api: null as string | null };
   private learnedRev = 0;
+  private progsHtml = '';
 
   constructor(private el: HTMLElement) {}
 
   build(): this {
     this.el.setAttribute('data-is07-skip', '');
-    this.el.innerHTML = `<div class="lg-bay">
-      <div class="lg-bar" role="toolbar" aria-label="LOGIC programs">
-        <div class="lg-progs" role="tablist" aria-label="Programs"></div>
-        <button type="button" class="lg-key" data-lg="new" title="A new, empty program">NEW</button>
-        <button type="button" class="lg-key" data-lg="generate" title="Make the example programs from the tallies the TAP holds now: ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a group">GENERATE</button>
-        <label class="lg-pick" title="A program that sends a MIDI note for every tally of this group (note n = the group's n-th tally)">MIDI OUT <select data-lg="group" aria-label="Tally group for MIDI out"></select></label>
-        <button type="button" class="lg-key" data-lg="learn" aria-pressed="false" title="MIDI LEARN: move a control on a MIDI surface (any input of the TAP's computer) and its block lands on the canvas">MIDI LEARN</button>
-        <span class="lg-gap"></span>
-        <span class="lg-modes" role="radiogroup" aria-label="This program's mode">
-          <button type="button" class="lg-key lg-mode" data-mode="off" role="radio" aria-checked="true" title="OFF: the program does nothing">OFF</button>
-          <button type="button" class="lg-key lg-mode" data-mode="simulate" role="radio" aria-checked="false" title="SIMULATE: it runs on the live values but writes nothing; each write is logged as “would …” and its block glows">SIMULATE</button>
-          <button type="button" class="lg-key lg-mode lg-armed" data-mode="armed" role="radio" aria-checked="false" title="ARMED: its writes are real (IS-07 tallies out, POSTs to the TAP, IS-12 sets, MIDI out)">ARMED</button>
-        </span>
-        <button type="button" class="lg-key lg-panic" data-lg="panic" title="PANIC: every program OFF">PANIC</button>
-        <button type="button" class="lg-key" data-lg="rename" title="Name this program">NAME</button>
-        <button type="button" class="lg-key" data-lg="delete" title="Delete this program (asks first)">DELETE</button>
-      </div>
-      <div class="lg-main">
-        <div class="lg-canvas" aria-label="Block canvas"></div>
-        <aside class="lg-side">
-          <div class="lg-status" role="status" aria-live="polite"></div>
-          <ol class="lg-log" aria-label="What fired and what was written"></ol>
-        </aside>
-      </div>
-    </div>`;
-    this.el.querySelector('.lg-bar')!.addEventListener('click', (e) => this.onBar(e));
+    // in modules (user, 2026-12-12: "this needs to be in modules"): PROGRAMS (a strip line each, its key latched while it
+    // is open; a green ring ARMED, a yellow one SIMULATE), CONTROL, the BLOCKS canvas and the LOG, side by side in a bay
+    const ctl = module({ model: 'LOGIC', does: 'CONTROL', cls: 'lg-ctl', attrs: { 'aria-label': 'LOGIC programs' }, groups: [
+      { title: 'PROGRAM', cols: 2, keys: [
+        { label: 'NEW', title: 'A new, empty program', attrs: { 'data-lg': 'new' } },
+        { label: 'NAME', title: 'Name this program', attrs: { 'data-lg': 'rename' } },
+        { label: 'GENERATE', title: 'Make the example programs from the tallies the TAP holds now: ON AIR, a flow LOST, BLINK, COUNT IN, MIDI TALK, MIDI for a group', attrs: { 'data-lg': 'generate' } },
+        { label: 'DELETE', title: 'Delete this program (asks first)', attrs: { 'data-lg': 'delete' } },
+      ] },
+      { title: 'MODE', cols: 1, keys: [
+        { label: 'OFF', title: 'OFF: the program does nothing', cls: 'lg-mode', attrs: { 'data-mode': 'off' } },
+        { label: 'SIMULATE', title: 'SIMULATE: it runs on the live values but writes nothing; each write is logged as “would …” and its block glows', cls: 'lg-mode', attrs: { 'data-mode': 'simulate' } },
+        { label: 'ARMED', title: 'ARMED: its writes are real (IS-07 tallies out, POSTs to the TAP, IS-12 sets, MIDI out)', cls: 'lg-mode', attrs: { 'data-mode': 'armed' } },
+      ] },
+      { title: 'ALL', cols: 1, keys: [{ label: 'PANIC', title: 'PANIC: every program OFF', cls: 'lg-panic', attrs: { 'data-lg': 'panic' } }] },
+      { title: 'MIDI', cols: 1, keys: [{ label: 'LEARN', title: 'MIDI LEARN: move a control on a MIDI surface (any input of the TAP\'s computer) and its block lands on the canvas', attrs: { 'data-lg': 'learn' } }] },
+    ] }).replace(/<\/section>\s*$/, `<label class="lg-pick" title="A program that sends a MIDI note for every tally of this group (note n = the group's n-th tally)">OUT <select data-lg="group" aria-label="Tally group for MIDI out"></select></label></section>`);
+    this.el.innerHTML = bay([
+      '<div class="wbs-contents lg-progs" role="tablist" aria-label="Programs"></div>',
+      ctl,
+      module({ model: 'LOGIC', does: 'BLOCKS', cls: 'lg-blocks', attrs: { 'data-rack-units': '5', style: '--rack-units:5' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
+      module({ model: 'LOGIC', does: 'LOG', cls: 'lg-side', attrs: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class="lg-status" role="status" aria-live="polite"></div><ol class="lg-log" aria-label="What fired and what was written"></ol>' }),
+    ]).replace('<div class="wbs-bay"', '<div class="wbs-bay lg-bay"');
+    this.el.querySelector('.lg-bay')!.addEventListener('click', (e) => this.onBar(e));
     this.el.querySelector<HTMLSelectElement>('[data-lg="group"]')!.addEventListener('change', (e) => {
       const g = (e.target as HTMLSelectElement).value;
       if (!g) return;
@@ -75,7 +76,12 @@ export class LogicView {
       (e.target as HTMLSelectElement).value = '';
     });
     onShown(this.el, (shown) => (shown ? this.show() : this.hide()));
-    onEngine(() => { if (this.ws) { this.paintLog(); this.takeLearned(); } });
+    onEngine(() => {
+      if (!this.ws) return;
+      // the open one dropped (the blank this page made, once the TAP's programs came): the first of them instead
+      if (this.current && !programs.includes(this.current) && programs.length) { this.open(programs[0]); return; }
+      this.paintLog(); this.takeLearned();
+    });
     onFire((pid, bid) => this.glow(pid, bid));
     onInventory(() => this.paintStatus());
     return this;
@@ -160,6 +166,7 @@ export class LogicView {
 
   private onBar(e: Event): void {
     const k = (e.target as HTMLElement).closest<HTMLElement>('button');
+    if (k?.closest('.lg-canvas')) return;
     if (!k) return;
     if (k.dataset.prog) { const p = programs.find((x) => x.id === k.dataset.prog); if (p) this.open(p); return; }
     if (k.dataset.mode && this.current) { void setMode(this.current, k.dataset.mode as Mode).then(() => this.paintBar()); return; }
@@ -185,15 +192,32 @@ export class LogicView {
 
   private paintBar(): void {
     const box = this.el.querySelector('.lg-progs')!;
-    box.innerHTML = programs.map((p) => `<button type="button" class="lg-key lg-prog lg-${p.mode}" role="tab" data-prog="${p.id}" aria-selected="${p === this.current}" title="${esc(p.name)} · ${p.mode.toUpperCase()}"><i class="lg-lamp"></i>${esc(p.name.slice(0, 12))}</button>`).join('');
-    this.el.querySelectorAll<HTMLElement>('.lg-mode').forEach((m) => m.setAttribute('aria-checked', String(m.dataset.mode === (this.current?.mode ?? 'off'))));
+    // twelve lines to a PROGRAMS module, as many modules as it takes
+    const lines = programs.map((p) => sel({ label: p.name, on: p === this.current, cls: `lg-prog${p.mode === 'armed' ? ' live' : p.mode === 'simulate' ? ' lg-sim' : ''}`,
+      title: `${p.name} · ${p.mode.toUpperCase()}`, attrs: { 'data-prog': p.id, role: 'tab', 'aria-selected': String(p === this.current) } }));
+    const mods: string[] = [];
+    for (let i = 0; i < Math.max(1, lines.length); i += 12) {
+      mods.push(module({ model: 'LOGIC', does: `PROGRAMS${lines.length > 12 ? ` ${i / 12 + 1}` : ''}`, cls: 'lg-progmod',
+        body: `<div class="wbs-sels">${lines.slice(i, i + 12).join('')}</div>` }));
+    }
+    const html = mods.join('');
+    if (this.progsHtml !== html) {
+      box.innerHTML = this.progsHtml = html;
+      // ten modules to the rack: BLOCKS takes what PROGRAMS, CONTROL and LOG (2) leave, at least three
+      const u = String(Math.max(3, 10 - mods.length - 3)), b = this.el.querySelector<HTMLElement>('.lg-blocks')!;
+      b.dataset.rackUnits = u; b.style.setProperty('--rack-units', u);
+    }
+    this.el.querySelectorAll<HTMLElement>('.lg-mode').forEach((m) => {
+      const on = m.dataset.mode === (this.current?.mode ?? 'off');
+      m.classList.toggle('active', on); m.setAttribute('aria-pressed', String(on));
+    });
     this.paintStatus();
   }
 
   /** MIDI LEARN: the TAP heard the next message; its block lands on the canvas. */
   private takeLearned(): void {
     const k = this.el.querySelector<HTMLElement>('[data-lg="learn"]');
-    if (k) { k.setAttribute('aria-pressed', String(tap.learning)); k.textContent = tap.learning ? 'MOVE A CONTROL…' : 'MIDI LEARN'; }
+    if (k) { k.setAttribute('aria-pressed', String(tap.learning)); k.textContent = tap.learning ? 'MOVE…' : 'LEARN'; }
     const l = tap.learned;
     if (!l || !this.ws || l.rev === this.learnedRev) return;
     this.learnedRev = l.rev;

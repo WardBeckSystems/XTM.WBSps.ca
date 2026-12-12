@@ -229,6 +229,12 @@ pub struct Param {
   SIMULATE key. Holding the model number opens its canvas (the deep-settings gesture, with a visible "HOLD: EDIT"
   hint). Racks of ten; an empty slot is a NEW key.
 - **Canvas:** opens over the racks like SCHEMATIC does, full width, theme colours, CLOSE and Escape to leave.
+- **Built (user, 2026-12-12: "this needs to be in modules"):** the LOGIC tab is one rack of ten WBS modules: PROGRAMS
+  (a scribble-strip line per program, twelve to a module, the open one's key latched, ARMED a green ring, SIMULATE a
+  yellow one), CONTROL (PROGRAM NEW / NAME / GENERATE / DELETE, MODE OFF / SIMULATE / ARMED, PANIC, MIDI LEARN and
+  OUT), BLOCKS (the canvas, the modules the others leave, at least three) and LOG (two wide). A page opened on an empty
+  canvas leaves nothing in the TAP: an empty program is sent with its first edit, and the blank one a fresh browser
+  makes is dropped once the TAP's programs come (headless tests had left the TAP 31 blank PROGRAM 1s).
 - **"Show me the logic":** from any control's API card, a **LOGIC** key opens a read-only canvas of that control:
   `when [key] pressed → POST /api/headphones {mute: true, sink: "HDMI 2"} → lamp follows GET …/mute`, generated from
   the registry. COPY makes it an editable program.

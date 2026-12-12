@@ -51,7 +51,11 @@ export async function readEngine(): Promise<void> {
     tap.online = true;
     // the TAP's programs win; one only this browser has is given to it (the TAP was away when it was made)
     const theirs: Program[] = d.programs ?? [];
-    for (const p of programs) if (!theirs.some((t) => t.id === p.id)) void postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch(() => {});
+    // the blank one this page made to have a canvas, never edited: gone once the TAP has programs of its own
+    if (first && theirs.length) {
+      for (let i = programs.length - 1; i >= 0; i--) if (!programs[i].ws && !dirty.has(programs[i].id) && !theirs.some((t) => t.id === programs[i].id)) programs.splice(i, 1);
+    }
+    for (const p of programs) if (p.ws && !theirs.some((t) => t.id === p.id)) void postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch(() => {});
     for (const t of theirs) {
       const mine = programs.find((p) => p.id === t.id);
       if (!mine) programs.push(t);
@@ -87,7 +91,9 @@ export function edited(p: Program): void {
 export function addProgram(p: Program): void {
   programs.push(p);
   keep();
-  if (tap.online) postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch((e) => say(`not saved in the TAP: ${e.message}`));
+  // an empty program reaches the TAP with its first edit (edited): a page opened on an empty canvas leaves nothing
+  // there (every fresh browser used to leave a blank PROGRAM 1 in the TAP)
+  if (tap.online && p.ws) postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch((e) => say(`not saved in the TAP: ${e.message}`));
 }
 export function renameProgram(p: Program, name: string): void { p.name = name; edited(p); }
 

@@ -1,40 +1,32 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* LOGIC (src/modules/logic): the program bar on top, the block canvas, the log on the right. Theme tokens only. */
+/* LOGIC (src/modules/logic) in modules (user, 2026-12-12): PROGRAMS · CONTROL · BLOCKS (the canvas, as wide as the bay
+   allows) · LOG, one wbs-bay (css/components/wbs-modules.css). Theme tokens only. */
 #logicStage { height: 100%; }
-.lg-bay { display: flex; flex-direction: column; height: 100%; min-height: 420px; background: var(--wbs-bay-bg, #1b1f24); color: var(--wbs-ink, #e6eaee); }
-.lg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; background: var(--wbs-plate, #2b3038); border-bottom: 1px solid var(--wbs-edge, #555c66); }
-.lg-progs { display: flex; flex-wrap: wrap; gap: 4px; }
-.lg-gap { flex: 1 1 auto; }
-.lg-key { min-height: 28px; min-width: 28px; padding: 0 10px; border: 1px solid var(--wbs-edge, #555c66); border-radius: 3px; background: var(--wbs-plate-v, #353b44);
-  color: var(--wbs-ink, #e6eaee); font: 800 0.7rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.lg-key:hover { border-color: var(--wbs-legend, #ffd24a); }
-.lg-key:focus-visible, .lg-pick select:focus-visible { outline: 2px solid var(--wbs-legend, #ffd24a); outline-offset: 2px; }
-.lg-prog[aria-selected="true"] { border-color: var(--wbs-legend, #ffd24a); box-shadow: inset 0 -3px 0 var(--wbs-legend, #ffd24a); }
-.lg-lamp { width: 8px; height: 8px; border-radius: 50%; background: #3a3f46; box-shadow: inset 0 0 2px #000; }
-.lg-simulate .lg-lamp { background: #ffd24a; box-shadow: 0 0 6px #ffd24a; }
-.lg-armed .lg-lamp, .lg-prog.lg-armed .lg-lamp { background: #ff3b2f; box-shadow: 0 0 6px #ff3b2f; }
-.lg-modes { display: inline-flex; gap: 4px; }
-.lg-mode[aria-checked="true"][data-mode="off"] { background: #4a5058; }
-.lg-mode[aria-checked="true"][data-mode="simulate"] { background: #ffd24a; color: #1b1f24; }
-.lg-mode[aria-checked="true"][data-mode="armed"] { background: #ff3b2f; color: #fff; }
-.lg-panic { background: #b3261e; border-color: #ff3b2f; color: #fff; }
-.lg-key[aria-pressed="true"] { background: #9a4fb0; color: #fff; }
-.lg-pick { display: inline-flex; align-items: center; gap: 4px; font: 800 0.7rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
-.lg-pick select { min-height: 28px; background: var(--wbs-plate-v, #353b44); color: var(--wbs-ink, #e6eaee); border: 1px solid var(--wbs-edge, #555c66); border-radius: 3px; font: inherit; }
-.lg-main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr minmax(220px, 22%); }
+/* PROGRAMS: ARMED = the green ring (on the wire), SIMULATE = a yellow one */
+.lg-prog.lg-sim::after { outline: 2px solid #e0b400; outline-offset: 1px; }
+/* CONTROL: the mode keys lit in their colours, PANIC red */
+.lg-ctl .lg-mode.active[data-mode="simulate"] { background: #ffd24a; color: #1b1f24; box-shadow: 0 0 7px rgba(255, 210, 74, 0.6); }
+.lg-ctl .lg-mode.active[data-mode="armed"] { background: #ff3b2f; color: #fff; box-shadow: 0 0 7px rgba(255, 59, 47, 0.6); }
+.lg-ctl .lg-panic { background: #b3261e; border-color: #ff3b2f; color: #fff; }
+.lg-ctl [data-lg="learn"][aria-pressed="true"] { background: #9a4fb0; color: #fff; }
+.lg-pick { display: grid; gap: 2px; font: 800 calc(0.52rem + 2pt)/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); }
+.lg-pick select { min-height: var(--wbs-key, 17px); min-width: 0; width: 100%; background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a); border-radius: 1px; font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.lg-pick select:focus-visible { outline: 2px solid var(--wbs-legend, #ffd24a); outline-offset: 2px; }
+/* BLOCKS: what the rack's ten leave (src/modules/logic/index.ts sets its --rack-units); the canvas fills the face */
 /* hundreds of blocks (#69): a change outside never lays them out again (contain), and a layer of their own, so a meter
    drawn elsewhere every frame does not layerize them all again (a headless trace: 75 % → 57 % main thread with 900 blocks) */
-.lg-canvas { position: relative; min-height: 360px; contain: strict; will-change: transform; }
-.lg-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--wbs-edge, #555c66); background: var(--wbs-plate, #2b3038); }
-.lg-status { padding: 8px; font: 800 0.66rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; border-bottom: 1px solid var(--wbs-edge, #555c66); }
-.lg-log { list-style: none; margin: 0; padding: 4px 8px; overflow: auto; flex: 1 1 auto; font: 0.7rem/1.35 ui-monospace, Menlo, Consolas, monospace; }
-.lg-log li { padding: 2px 0; border-bottom: 1px solid #ffffff10; overflow-wrap: anywhere; }
+.lg-canvas { position: relative; flex: 1 1 auto; min-height: 0; contain: strict; will-change: transform; border: 1px solid var(--wbs-edge, #0c0e10); }
+/* LOG: the status, then the lines on the strip card */
+.lg-status { flex: none; font: 800 0.6rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }
+.lg-log { list-style: none; margin: 0; padding: 2px 4px; overflow: auto; flex: 1 1 auto; min-height: 0; scrollbar-width: none;
+  background: var(--wbs-strip, #f4f1e6); color: var(--wbs-strip-ink, #111); border: 1px solid var(--wbs-strip-edge, #9a968a);
+  font: 600 0.58rem/1.35 ui-monospace, Menlo, Consolas, monospace; }
+.lg-log::-webkit-scrollbar { display: none; }
+.lg-log li { padding: 1px 0 1px 5px; border-bottom: 1px solid var(--wbs-strip-rule, #d2cdbd); border-left: 4px solid transparent; overflow-wrap: anywhere; }
 .lg-log b { font-weight: 400; opacity: 0.6; }
-.lg-log span { font-weight: 700; }
-.lg-log li { padding-left: 6px; border-left: 4px solid transparent; }
+.lg-log span { font-weight: 800; }
 /* the kind of a line by its edge (any theme, light or dark): would = yellow, written = green, stopped = red */
 .lg-log .lg-would { border-left-color: #e0b400; }
 .lg-log .lg-write { border-left-color: #2fa84a; }
 .lg-log .lg-error, .lg-log .lg-stop { border-left-color: #ff3b2f; font-weight: 700; }
 .lg-log .lg-show { border-left-color: var(--wbs-legend, #ffd24a); font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .lg-lamp { box-shadow: none !important; } }
