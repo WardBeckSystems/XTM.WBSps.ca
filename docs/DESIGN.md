@@ -269,6 +269,13 @@ it; a pick opens that map. POSITION 1 … 16's sources are one set for every map
 `xtm.placement.inputs`): a map shown tells its TAP mix any it had otherwise. SCHEMATIC has one PLACEMENT sheet, the
 map picked.
 
+The intercom stands in the place (src/modules/venue/coms-gear.ts; user, 2026-12-12: "i would like to see the intercom
+panels and turrets in the visualizer"): the eight M7886 turrets and eight M7880 panels of the INTERCOM tab as small desk
+boxes. A turret stands on its talent's mark when the placement gives one (a patch row's box "M7886 n"), the rest and the
+panels on a production desk across the near edge. A turret's lamp is its M755 tally (green mic on, yellow talkback, white
+off); a panel's lamp is green while its voice is there; a box glows while it carries sound. /api/coms polls only while
+the map shows.
+
 The columns are floating AMS-81 VU meters (src/modules/venue/meter-column.ts; user, 2026-12-09: "the pillers to be a set
 of floating vu meters that light up using the … ams81 vu meter", "the towers to light up"): its sixteen segments as
 rings up the column's height (its level), lit in the POD-22's colours to what it plays (VU 300 ms, 0 VU = −18 dBFS,

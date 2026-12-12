@@ -19,6 +19,7 @@
 import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
 import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
 import { drawProp, type Prop } from './props';
+import { drawComsGear, watchComsGear } from './coms-gear';
 import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 
 export type V3 = [number, number, number];
@@ -121,6 +122,7 @@ export class PlaceSet {
 
   constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private props: PlaceProps, private onPick: (n: number) => void) {
     this.g = cv.getContext('2d')!;
+    watchComsGear(cv);
     new ResizeObserver(([e]) => { this.size = [e.contentRect.width, e.contentRect.height]; }).observe(cv);
     cv.addEventListener('pointerdown', (e) => this.down(e));
     cv.addEventListener('pointermove', (e) => this.move(e));
@@ -251,6 +253,9 @@ export class PlaceSet {
       g.fillStyle = c.ink; g.font = font(Math.min(14 * dpr, bw * 0.4)); g.textAlign = 'center'; g.textBaseline = 'top';
       g.fillText(z.name, px, py + bh / 2 + 3 * dpr);
     }
+
+    // the intercom's turrets and panels (coms-gear.ts)
+    drawComsGear(d, this.place, (v) => this.cam(v)[2]);
 
     // the positions, far to near so the near stand in front
     const R = this.place.r, HMAX = this.place.hmax;
