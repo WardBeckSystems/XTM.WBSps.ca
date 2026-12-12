@@ -166,3 +166,6 @@
 [submodule "SMPTE-ST2138.WBSps.ca"]
 	path = SMPTE-ST2138.WBSps.ca
 	url = https://github.com/WardBeckSystems/SMPTE-ST2138.WBSps.ca.git
+[submodule "NDI.WBSps.ca"]
+	path = NDI.WBSps.ca
+	url = https://github.com/WardBeckSystems/NDI.WBSps.ca.git

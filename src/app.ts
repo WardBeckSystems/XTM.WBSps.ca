@@ -98,6 +98,7 @@ import { DistributionView } from '../Distribution.WBSps.ca/web';
 import { CldView } from '../CLD.WBSps.ca/web';
 import { TimerView } from '../Timer.WBSps.ca/web';
 import { AncView } from '../ANC.WBSps.ca/web';
+import { NdiView } from '../NDI.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
 import { ScanalyzersView } from '../Scanalyzers.WBSps.ca/web';
 import { registerXtmFaceApi } from './app/xtm-face-api';
@@ -338,6 +339,8 @@ export async function initApp(): Promise<void> {
   if (cldStageEl) new CldView(cldStageEl).build();
   const ancStageEl = document.getElementById('ancStage');
   if (ancStageEl) new AncView(ancStageEl).build();
+  const ndiStageEl = document.getElementById('ndiStage');
+  if (ndiStageEl) new NdiView(ndiStageEl).build();
   const sprocketsStageEl = document.getElementById('sprocketsStage');
   if (sprocketsStageEl) new SprocketsView(sprocketsStageEl).build();
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');

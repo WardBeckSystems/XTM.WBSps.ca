@@ -38,6 +38,7 @@
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
  * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
  * - anc:        the ANC rack: ADG-40 ST 2110-40 ancillary data generator, ADR-40 receiver (ANC.WBSps.ca)
+ * - ndi:        the NDI rack: four NDI audio transmitters (MXL flow out) and four receivers (into the MXL pool) (NDI.WBSps.ca)
  * - cld:        the CLD rack: the Crazy Long Delay, outputs 15, 30, 60, 120 minutes late (CLD.WBSps.ca)
  * - carts:      the CARTS rack: the cart LIBRARY and eight PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter
@@ -150,7 +151,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -192,6 +193,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   reverb: { ids: ['reverbStage'], display: 'block' },
   cld: { ids: ['cldStage'], display: 'block' },
   anc: { ids: ['ancStage'], display: 'block' },
+  ndi: { ids: ['ndiStage'], display: 'block' },
   statebase: { ids: ['statebaseStage'], display: 'block' },
   logic: { ids: ['logicStage'], display: 'block' },
   coms: { ids: ['comsStage'], display: 'block' },
@@ -232,7 +234,7 @@ const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'UP/DOWN TIMER': 'timer', UDT: 'timer', FILTERS: 'filters',
-  DYNAMICS: 'compressor', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc',
+  DYNAMICS: 'compressor', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -319,11 +321,14 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['TIMING', ['ltc', 'timer', 'timing', 'statebase']],
   // the recorder's two tabs, SPROCKETS and MAG WRITER
   ['CAPTURE', ['sprockets']],
-  // DMF and DISCOVERY, the media-over-IP views
-  ['MOIP', ['pipeline', 'discovery', 'anc']],
+  // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK")
+  ['MOIP', ['pipeline', 'discovery', 'anc', 'ndi']],
   // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
   // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
   ['NMOS', []],
+  // the DISCOVERY bay's control-protocol tabs, a drop-up of their own right after NMOS (user, 2026-12-12: "should be
+  // under a new group called Control", "right after NMOS"): EMBER+, SNMP, SMPTE ST 2138, filled as the bay lays out
+  ['CONTROL', []],
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'logging']],
@@ -333,6 +338,20 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
   ['DOCUMENTATION', ['schematic']],
 ];
+/** the DISCOVERY bay's tabs that live in a drop-up of their own, not MOIP: group → its tabs (the keys shown before the
+ *  bay is laid out) */
+const DV_TAB_GROUPS = new Map<string, string[]>([
+  ['NMOS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008']],
+  // IS-12 and IS-07 in CONTROL as well as NMOS (user, 2026-12-12: "IS-12 and IS-07 should be in this control tab as
+  // well AND in the NMOS one"): NMOS holds the bay's own keys, CONTROL keeps these copies (they open the same tab)
+  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'EMBER+', 'SNMP', 'SMPTE ST 2138']],
+]);
+/** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
+function dvTabGroup(tab: string): string {
+  if (/^NMOS\b/.test(tab)) return 'NMOS';
+  if (/^(EMBER\+|SNMP|SMPTE ST 2138)(\s|$)/.test(tab)) return 'CONTROL';
+  return '';
+}
 /** the first group on the footer's second row */
 const ROW2 = 'INTERCOM';
 
@@ -802,15 +821,17 @@ export function initLowerUnitSwitcher(): void {
   }
   const groups = menu ? groupMenu(menu) : [];
   if (menu) groups.push(findGroup(menu));
-  // NMOS's keys there from the start (the DISCOVERY bay lays its tabs out only once shown): IS-12 and IS-07 as the
-  // discovery key's look, each opening the bay at its tab; the bay's own keys take their place (rack-pages)
+  // NMOS's and CONTROL's keys there from the start (the DISCOVERY bay lays its tabs out only once shown): each as the
+  // discovery key's look, opening the bay at its tab; the bay's own keys take their place (rack-pages)
   const dvKey = menu?.querySelector<HTMLElement>('[data-view="discovery"]:not([data-page])');
-  const nmosList = menu?.querySelector<HTMLElement>('.fv-group[data-group="NMOS"] .fv-group-list');
-  if (dvKey && nmosList) for (const t of ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008']) {
-    const b = dvKey.cloneNode(true) as HTMLElement;
-    b.removeAttribute('id'); delete b.dataset.view; b.dataset.nmos = t; b.classList.remove('active', 'on');
-    const nm = b.querySelector('.footer-view-name'); if (nm) nm.textContent = t;
-    nmosList.append(b);
+  for (const [grp, tabs] of DV_TAB_GROUPS) {
+    const list = menu?.querySelector<HTMLElement>(`.fv-group[data-group="${grp}"] .fv-group-list`);
+    if (dvKey && list) for (const t of tabs) {
+      const b = dvKey.cloneNode(true) as HTMLElement;
+      b.removeAttribute('id'); delete b.dataset.view; b.dataset.nmos = t; b.classList.remove('active', 'on');
+      const nm = b.querySelector('.footer-view-name'); if (nm) nm.textContent = t;
+      list.append(b);
+    }
   }
   const openGroup = (g: HTMLElement | null) => groups.forEach((x) => {
     const on = x === g && !x.classList.contains('open');
@@ -847,7 +868,8 @@ export function initLowerUnitSwitcher(): void {
     // (and PANELS: its tab of M7880 line panels)
     if (!keys.length && (g.dataset.group === 'TURRETS' || g.dataset.group === 'PANELS')) { tabWanted = g.dataset.group; setMode('coms', 0); return; }
     // NMOS before the DISCOVERY bay was laid out: open it, at its first NMOS tab once it has them (rack-pages)
-    if (!keys.length && g.dataset.group === 'NMOS') { tabWanted = 'NMOS'; setMode('discovery', 0); return; }
+    // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
+    if (!keys.length && DV_TAB_GROUPS.has(g.dataset.group ?? '')) { tabWanted = g.dataset.group!; setMode('discovery', 0); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
     if (g.dataset.group === 'PLACEMENT') {
@@ -1133,6 +1155,13 @@ export function initLowerUnitSwitcher(): void {
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
     }
+    // a copy of a DISCOVERY tab's key (CONTROL's IS-12 / IS-07) glows with the tab it opens
+    const shownTab = mode === 'discovery' ? buttons.find((k) => k.classList.contains('active'))?.querySelector('.footer-view-name')?.textContent ?? '' : '';
+    document.querySelectorAll<HTMLElement>('[data-nmos]').forEach((k) => {
+      const on = !!shownTab && k.dataset.nmos === shownTab;
+      k.classList.toggle('active', on);
+      k.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
+    });
     // Each view has its own address (#routing, #receivers …): a refresh or a shared link opens it
     // …followed by the skin (#routing/wbs-ca), so the link reproduces the console
     // …and what is open in it (#filters/mxl/m462: that module's deep settings), kept while the view stays
@@ -1260,6 +1289,9 @@ export function initLowerUnitSwitcher(): void {
    *  menu should impact both top and bottom", "one menu one scope of control"); a view showing elsewhere is passed over */
   const elsewhere = (seg: number, row: Row): Set<LowerUnitMode> => {
     const out = new Set<LowerUnitMode>();
+    // one rack on screen (the side panel beside it): no other rack holds a view, the hidden second rack's last view is
+    // not taken (user, 2026-12-12: "pushing analyserz does not rotate the racks … only some get previewed")
+    if (!twoRacks()) return out;
     for (let k = 0; k < segs; k++) for (const r of ['a', 'b', 'l'] as Row[]) {
       if (k === seg && r === row) continue;
       if (r === 'l' && (k !== 0 || !document.documentElement.classList.contains('xtm-quad'))) continue;
@@ -1280,7 +1312,9 @@ export function initLowerUnitSwitcher(): void {
     pend = { seg, row, v, p, go };
     pendRaf ||= requestAnimationFrame(flushPick);
   };
-  const slotNow = (seg: number, row: Row): [LowerUnitMode, number] => (pend && pend.seg === seg && pend.row === row ? [pend.v, pend.p] : slotOf(seg, row));
+  // one rack on screen: what it shows now (rackA keeps its last view under the LOUDNESS, a stale place to cycle on from)
+  const slotNow = (seg: number, row: Row): [LowerUnitMode, number] => (pend && pend.seg === seg && pend.row === row ? [pend.v, pend.p]
+    : !twoRacks() && seg === 0 && row === 'a' ? [currentMode, currentPage] : slotOf(seg, row));
   const makeSide = (row: Row, seg: number) => {
     const el = document.createElement('div');
     el.className = `apk-side apk-side-${row}`;
@@ -1548,11 +1582,12 @@ export function initLowerUnitSwitcher(): void {
         menu!.querySelector(`.fv-group[data-group="${group}"] .fv-group-list`)?.append(b);
         continue;
       }
-      // a DISCOVERY tab of NMOS (IS-12, IS-07): in NMOS, not MOIP
-      if (mode === 'discovery' && /^NMOS\b/.test(name?.textContent ?? '')) {
+      // a DISCOVERY tab of NMOS (IS-12, IS-07) or CONTROL (EMBER+, SNMP, SMPTE ST 2138): in that group, not MOIP
+      const dvGroup = mode === 'discovery' ? dvTabGroup(name?.textContent ?? '') : '';
+      if (dvGroup) {
         const t = name?.textContent ?? '';
-        if (tabWanted === 'NMOS' || tabWanted === t) { tabWanted = ''; wantPage = p; }
-        const list = menu!.querySelector(`.fv-group[data-group="NMOS"] .fv-group-list`);
+        if (tabWanted === dvGroup || tabWanted === t) { tabWanted = ''; wantPage = p; }
+        const list = menu!.querySelector(`.fv-group[data-group="${dvGroup}"] .fv-group-list`);
         const stub = list?.querySelector(`[data-nmos="${t}"]`);
         if (stub) stub.replaceWith(b); else list?.append(b);
         continue;
