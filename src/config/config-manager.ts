@@ -4,10 +4,10 @@
  * Handles:
  * 1. Storage / Cookie Consent (GDPR / Persistent memory permission)
  * 2. Complete hardware & visualizer state persistence across sessions
- * 3. Human-readable YAML Profile Export & Import with .WBS file extension
+ * 3. Human-readable JSON Profile Export & Import with .WBS file extension (older YAML files still import)
  *
  * Facade over the focused modules in this folder (types, consent, storage,
- * build, YAML, apply, DOM sync); the public API is unchanged.
+ * build, file, apply, DOM sync); the public API is unchanged.
  */
 
 import type { XtmModel } from '../models/xtm-model';
@@ -18,7 +18,7 @@ import { CONFIG_STORAGE_KEY, type StorageConsentState, type WbsConsoleConfig } f
 import { readConsent, writeConsent, clearConsent } from './consent';
 import { storageGetWith, storageSetWith, storageRemoveBoth } from './config-storage';
 import { buildFullConfig } from './config-build';
-import { configToWbsYaml, downloadYamlText, parseWbsYamlText } from './config-yaml';
+import { configToWbsJson, downloadWbsText, parseWbsText } from './config-wbs-file';
 import {
   applyConsoleSection,
   applyBallisticsSection,
@@ -81,14 +81,14 @@ export class ConfigManager {
     return buildFullConfig(model, audio, podView, dbfsView);
   }
 
-  /* ---------------- YAML Export (.WBS) ---------------- */
-  public exportToYaml(
+  /* ---------------- Export (.WBS, JSON) ---------------- */
+  public exportToJson(
     model: XtmModel,
     audio: XtmAudioEngine,
     podView: Pod22View,
     dbfsView: DbfsView
   ): string {
-    return configToWbsYaml(this.buildConfig(model, audio, podView, dbfsView));
+    return configToWbsJson(this.buildConfig(model, audio, podView, dbfsView));
   }
 
   /** The whole console: the meter's sections, every page setting and the TAP's saved state. */
@@ -103,7 +103,7 @@ export class ConfigManager {
     const cfg = this.buildConfig(model, audio, podView, dbfsView);
     cfg.browser = browserSettings();
     cfg.tap = await tapSettings();
-    downloadYamlText(configToWbsYaml(cfg), customFilename);
+    downloadWbsText(configToWbsJson(cfg), customFilename);
   }
 
   /** The rest of a whole-console file: the page's settings, then the TAP's (it restarts to load them). Returns
@@ -114,9 +114,9 @@ export class ConfigManager {
     return { error, reload: n > 0 || !!cfg.tap };
   }
 
-  /* ---------------- YAML Import (.WBS) ---------------- */
-  public parseWbsYaml(yamlStr: string): WbsConsoleConfig {
-    return parseWbsYamlText(yamlStr);
+  /* ---------------- Import (.WBS: JSON, or older YAML) ---------------- */
+  public parseWbs(text: string): WbsConsoleConfig {
+    return parseWbsText(text);
   }
 
   public applyConfig(

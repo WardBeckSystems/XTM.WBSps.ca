@@ -17,7 +17,7 @@ export function restoreSavedConfig(ctx: AppContext): void {
 export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
   const { model, audio, podView, dbfsView } = ctx;
 
-  // Export .WBS Profile (YAML)
+  // Export .WBS Profile (JSON)
   const btnExportWbs = document.getElementById('btnExportWbs');
   if (btnExportWbs && dbfsView) {
     btnExportWbs.addEventListener('click', async () => {
@@ -26,7 +26,7 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
     });
   }
 
-  // Import .WBS Profile (YAML)
+  // Import .WBS Profile (JSON, or older YAML)
   const btnImportWbs = document.getElementById('btnImportWbs');
   const inputImportWbs = document.getElementById('inputImportWbs') as HTMLInputElement | null;
   if (btnImportWbs && inputImportWbs && dbfsView) {
@@ -39,7 +39,7 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
       if (!file) return;
       try {
         const text = await file.text();
-        const cfg = configManager.parseWbsYaml(text);
+        const cfg = configManager.parseWbs(text);
         configManager.applyConfig(cfg, model, audio, podView, dbfsView);
         await sync.syncAudioWithHardwareMode(model);
         // the whole console: racks, routes, selectors, tape … then the page again, once the TAP is back up
