@@ -36,7 +36,6 @@ import { Is04View } from '../../NMOS-IS-04.WBSps.ca/web';
 import { Is05View } from '../../NMOS-IS-05.WBSps.ca/web';
 import { Is07View } from '../../NMOS-IS-07.WBSps.ca/web';
 import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
-import { EmberView } from '../../Ember-Plus.WBSps.ca/web';
 import { SnmpView } from '../../SNMP.WBSps.ca/web';
 
 const DAEMON = 'http://localhost:8467';
@@ -150,8 +149,6 @@ export class DiscoveryView {
           <section class="dv-rack" id="dvIs07" aria-label="NMOS IS-07 tallies"></section>
           <!-- NMOS IS-12: a tab of its own (NMOS-IS-12.WBSps.ca/web: every module an IS-12 device, and a controller) -->
           <div class="dv-rack is12-bay" id="dvIs12" aria-label="NMOS IS-12"></div>
-          <!-- EMBER+: a tab of its own (Ember-Plus.WBSps.ca/web: the WBS Ember tree, an Ember+ viewer and tester) -->
-          <div class="dv-rack em-bay" id="dvEmber" aria-label="EMBER+"></div>
           <!-- SNMP: a tab of its own (SNMP.WBSps.ca/web: the MIBs received, a module each, and the TAP's agent; an
                install option of the TAP) -->
           <div class="dv-rack snmp-bay" id="dvSnmp" aria-label="SNMP"></div>
@@ -182,7 +179,6 @@ export class DiscoveryView {
     new Is05View(this.el.querySelector<HTMLElement>('#dvIs05')!).build();
     new Is07View(this.el.querySelector<HTMLElement>('#dvIs07')!).build();
     new Is12View(this.el.querySelector<HTMLElement>('#dvIs12')!).build();
-    new EmberView(this.el.querySelector<HTMLElement>('#dvEmber')!).build();
     new SnmpView(this.el.querySelector<HTMLElement>('#dvSnmp')!).build();
     return this;
   }
