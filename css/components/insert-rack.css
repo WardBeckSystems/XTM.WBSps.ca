@@ -63,6 +63,13 @@
 .ir-push-black { background: radial-gradient(circle at 35% 30%, #5a6068 0%, #202327 60%, #0e1012 100%); }
 .ir-push.active { transform: translate(-50%, -50%) scale(0.92); box-shadow: 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 3px rgba(0, 0, 0, 0.55); filter: brightness(0.9); }
 .ir-push:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+/* a square lamp key, its legend on the cap (the M406M's yellow CP ON, from the module on the bench, 2026-12-12) */
+.ir-push-yellow { background: linear-gradient(180deg, #ffe45c 0%, #f2c200 70%, #c79a00 100%); }
+.ir-push.ir-push-sq { border-radius: 6%; display: flex; align-items: center; justify-content: center; }
+.ir-push-legend { color: #1b1a17; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700; line-height: 1.15; letter-spacing: 0.06em; text-align: center; pointer-events: none; }
+.ir-push-yellow.lit { background: radial-gradient(circle at 45% 40%, #fffbd0 0%, #ffe22e 55%, #e0a800 100%); box-shadow: 0 0 10px 2px rgba(255, 214, 10, 0.7), 0 2px 3px rgba(0, 0, 0, 0.55); }
+/* the M406M's VU sits in a black recessed bezel, as on the module */
+.ir-mod[data-ir-face^="M406M"] .ir-vu { box-shadow: 0 0 0 calc(100cqw * 0.045) #0a0a0b, 0 0 0 calc(100cqw * 0.055) #2a2c30; border-radius: 3px; }
 .ir-led { border-radius: 50%; border: 1px solid #141618; background: radial-gradient(circle at 40% 35%, var(--ir-led-off-hi) 0%, var(--ir-led-off) 70%, #000 100%); }
 .ir-led-red { --ir-led-off-hi: #6e1406; --ir-led-off: #3a0a02; --ir-led-hi: #ff8a75; --ir-led: #d41e08; --ir-glow: rgba(239, 68, 68, 0.75); }
 .ir-led-green { --ir-led-off-hi: #0d4a22; --ir-led-off: #062812; --ir-led-hi: #75ffad; --ir-led: #12a84e; --ir-glow: rgba(34, 197, 94, 0.75); }

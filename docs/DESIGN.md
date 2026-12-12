@@ -691,6 +691,7 @@ SCHEMATIC: PLACEMENT is sheet 1; FILTERS, DYNAMICS, REVERB (insert racks, /api/r
 MP8: with room to spare each VU sits beside its own crosspoint row; a short desktop window (xtm-small) shows no rack, only meters + loudness (user, 2026-12-09).
 M466C/L/D: knobs, scales and the GR/VU key 1:1 at the M466 places (+5 mm across); the LIM knobs lower, at the COMP row (user, 2026-12-09).
 M406B VU/GR key moved to the M406M (its own local key, the M466 white key style) (user, 2026-12-09).
+M406M redrawn from the module on the bench (user, 2026-12-12): vertical VU in a black bezel, yellow square CP ON lamp key (PanelPush square/legend/lamp; in = GR, out = output; lit at 1 dB GR), VU CAL and GR SCALE trims. A meter module's knobs are local too (settingsOf/write).
 Placements: every placement one JSON file in Placements.WBSps.ca (submodule), its patch list (ch, name, mic, pattern, x, y) then its floor; pick.ts catalogue() reads them; tools/check-places.mjs checks them. Settings: close (✕, Esc) top right back to what showed before (user, 2026-12-09).
 SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts/src/sonic.rs): one knob MAGIC, two in the EFFECTS rack (SONIC, SONIC.2) (user, 2026-12-09).
 POD-33 REF 1-4 independent (user, 2026-12-09): each on/off by itself (pod33On, kept in the browser, all start on), its own TAP flow wbs-flow-ref-tone / -2 / -3 / -4 (/api/test_tone {ref, restart, listen}), only the REF picked as the input is listened to (input bus); picking another input never stops them.

@@ -122,7 +122,11 @@ export interface PanelKnob extends KnobCtl {
   small?: boolean;
 }
 /** a push key: a latching flag, or with `value` one of an interlocked set over a number (the M467's COMP TIE) */
-export interface PanelPush { kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black'; value?: number }
+export interface PanelPush {
+  kind: 'push'; key: string; label: string; at: At; d: number; colour: 'red' | 'white' | 'black' | 'yellow'; value?: number;
+  /** a square lamp key, its `legend` lines printed on the cap and lit while meter `lamp` is (the M406M's CP ON) */
+  square?: boolean; legend?: string[]; lamp?: string;
+}
 /** a lamp: lit while meter `meter` is (`!meter`: is not) and every setting in `when` is on */
 /** `size` mm (4.6 by default); `square`: a big lit key with rounded corners, like the M490's CH ON */
 export interface PanelLed { kind: 'led'; label: string; at: At; colour: 'red' | 'green' | 'amber'; meter?: string; when?: string[]; size?: number; square?: boolean }
@@ -490,7 +494,9 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
       case 'push': {
         const on = i.value === undefined ? !!s[i.key] : s[i.key] === i.value;
         const kind = i.value === undefined ? 'data-ir-kind="key"' : `data-ir-kind="radio" data-ir-val="${i.value}"`;
-        return `<button type="button" class="ir-p ir-push ir-push-${i.colour}${on ? ' active' : ''}" ${data(i.key)} ${kind} aria-pressed="${on}" aria-label="${esc(i.label)}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.d)};height:${mm(i.d)}"></button>`;
+        const lamp = i.lamp !== undefined ? ` data-ir-lamp="${esc(i.lamp)}" data-ir-when=""` : '';
+        const legend = i.legend ? `<span class="ir-push-legend" style="font-size:${mm(i.d * 0.24)}">${i.legend.map(esc).join('<br>')}</span>` : '';
+        return `<button type="button" class="ir-p ir-push ir-push-${i.colour}${i.square ? ' ir-push-sq' : ''}${on ? ' active' : ''}" ${data(i.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${esc(i.label)}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.d)};height:${mm(i.d)}">${legend}</button>`;
       }
       case 'led':
         return `<span class="ir-p ir-led ir-led-${i.colour}${i.square ? ' ir-led-sq' : ''}" data-ir-lamp="${esc(i.meter ?? '')}" data-ir-when="${esc((i.when ?? []).join(','))}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.size ?? 4.6)};height:${mm(i.size ?? 4.6)}"></span>`;
@@ -817,6 +823,19 @@ export class InsertRack {
     refocus();
   }
 
+  /** a module's settings: a meter module's own (kept in this browser), any other's from the TAP; null if receiving nothing */
+  private settingsOf(id: string): Record<string, Setting> | null {
+    const mf = this.faces.find((x) => x.id === id && x.follows);
+    return mf ? localOf(mf) : racks.live(id)?.settings ?? null;
+  }
+  /** writes a setting: a meter module's here (false: nothing re-rendered), any other's to the TAP (racks.set) */
+  private write(id: string, key: string, v: Setting): boolean {
+    const mf = this.faces.find((x) => x.id === id && x.follows);
+    if (!mf) return !!racks.set(id, { [key]: v });
+    setLocal(mf, key, v);
+    return false;
+  }
+
   private ctl(id: string, key: string): Ctl | undefined {
     const f = this.faces.find((f) => f.id === id);
     return [...(f?.groups.flatMap((g) => g.ctls) ?? []), ...(f?.panel?.items.filter((i): i is PanelKnob => i.kind === 'knob') ?? []), ...PRE_CTLS].find((c) => c.key === key);
@@ -864,16 +883,16 @@ export class InsertRack {
   private turn(knob: HTMLElement, dt: number, from?: number): void {
     const id = knob.dataset.irMod!, key = knob.dataset.irKey!;
     const c = this.ctl(id, key);
-    const p = racks.live(id);
+    const p = this.settingsOf(id);
     if (!c || !p) return;
     const words = c.kind === 'knob' ? (c as PanelKnob).values : undefined;
-    const cur = words ? Math.max(0, words.indexOf(String(p.settings[key]))) : typeof p.settings[key] === 'number' ? (p.settings[key] as number) : 0;
+    const cur = words ? Math.max(0, words.indexOf(String(p[key]))) : typeof p[key] === 'number' ? (p[key] as number) : 0;
     let v: number;
     if (c.kind === 'steps') v = Math.max(0, Math.min(c.legends.length - 1, Math.round((from ?? cur) + dt)));
     else if (c.kind === 'knob') v = fromT(c, Math.max(0, Math.min(1, (from ?? toT(c, cur)) + dt)));
     else return;
     if (v === cur) return;
-    if (racks.set(id, { [key]: words ? words[v] : v })) return;
+    if (this.write(id, key, words ? words[v] : v)) return;
     if (this.deep === id) paintCurve(this.el, id);
     // only this knob is redrawn while it turns
     const t = c.kind === 'steps' ? v / (c.legends.length - 1) : toT(c, v);
@@ -893,16 +912,16 @@ export class InsertRack {
   private dragging = false;
   private drag(e: PointerEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
-    if (!knob || !racks.live(knob.dataset.irMod!)) return;
+    if (!knob || !this.settingsOf(knob.dataset.irMod!)) return;
     const c = this.ctl(knob.dataset.irMod!, knob.dataset.irKey!);
-    const p = racks.live(knob.dataset.irMod!);
+    const p = this.settingsOf(knob.dataset.irMod!);
     if (!c || !p) return;
     e.preventDefault();
     knob.setPointerCapture(e.pointerId);
     this.dragging = true;
     const y0 = e.clientY;
     const words = c.kind === 'knob' ? (c as PanelKnob).values : undefined;
-    const cur = words ? Math.max(0, words.indexOf(String(p.settings[c.key]))) : (p.settings[c.key] as number);
+    const cur = words ? Math.max(0, words.indexOf(String(p[c.key]))) : (p[c.key] as number);
     const start = c.kind === 'knob' ? toT(c, cur) : cur;
     const move = (m: PointerEvent) => {
       const dy = y0 - m.clientY;
@@ -920,7 +939,7 @@ export class InsertRack {
 
   private wheel(e: WheelEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
-    if (!knob || !racks.live(knob.dataset.irMod!)) return;
+    if (!knob || !this.settingsOf(knob.dataset.irMod!)) return;
     e.preventDefault();
     const c = this.ctl(knob.dataset.irMod!, knob.dataset.irKey!);
     this.turn(knob, (e.deltaY < 0 ? 1 : -1) * (c?.kind === 'steps' ? 1 : Math.max(0.02, oneStep(c))));
@@ -940,8 +959,9 @@ export class InsertRack {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
     if (!knob) return;
     const id = knob.dataset.irMod!, key = knob.dataset.irKey!;
-    const d = inserts.defaultsOf(id)[key];
-    if (typeof d === 'number' && racks.live(id)) { racks.set(id, { [key]: d }); this.render(); }
+    const mf = this.faces.find((x) => x.id === id && x.follows);
+    const d = mf ? mf.local?.[key] : inserts.defaultsOf(id)[key];
+    if (typeof d === 'number' && this.settingsOf(id)) { this.write(id, key, d); this.render(); }
   }
 
   /** The modules' lamps from their meters (a frame the tab shows and something changed); true while a vane moves. */
