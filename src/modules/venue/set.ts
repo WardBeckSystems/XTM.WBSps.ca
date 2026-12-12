@@ -102,6 +102,63 @@ export interface Place {
   ground?: (X: number, Z: number) => number;
 }
 
+/** a column's name to write: where it would stand (centred, its foot at y) and the column top it names */
+interface Label { s: string; x: number; y: number; ax: number; ay: number; font: string; fill: string; first: boolean }
+
+/**
+ * The columns' names, none over another (user, 2026-12-12: "the text here should turn into arrows outside the area with
+ * arrows"): each where it belongs while it fits; one that would cover another moves out, away from the middle of the
+ * crowd, as far as it must, and an arrow from it points at its column. The picked one first, then near to far.
+ */
+function labelsOut(g: CanvasRenderingContext2D, ls: Label[], dpr: number, W: number, H: number): void {
+  if (!ls.length) return;
+  const tight = ls.filter((l) => ls.some((o) => o !== l && Math.hypot(o.ax - l.ax, o.ay - l.ay) < 80 * dpr));
+  const mid = tight.length ? tight : ls;
+  const cx = mid.reduce((a, l) => a + l.ax, 0) / mid.length, cy = mid.reduce((a, l) => a + l.ay, 0) / mid.length;
+  const boxes: [number, number, number, number][] = [];
+  // how far the crowd reaches: the columns within two names' width of another count, the loners stay where they are
+  const near = (l: Label) => ls.some((o) => o !== l && Math.hypot(o.ax - l.ax, o.ay - l.ay) < 80 * dpr);
+  const crowd = ls.filter(near);
+  const reach = crowd.length ? Math.max(...crowd.map((l) => Math.hypot(l.ax - cx, l.ay - cy))) : 0;
+  const hit = (b: [number, number, number, number]) => b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H || boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  // the picked first, then the nearest (the last drawn: the far drew first)
+  const order = [...ls].reverse().sort((a, b) => Number(b.first) - Number(a.first));
+  g.textAlign = 'center'; g.textBaseline = 'bottom';
+  for (const l of order) {
+    g.font = l.font;
+    const w = g.measureText(l.s).width + 4 * dpr, h = parseFloat(/(\d+(?:\.\d+)?)px/.exec(l.font)?.[1] ?? '12') * 1.1;
+    const at = (x: number, y: number): [number, number, number, number] => [x - w / 2, y - h, x + w / 2, y];
+    let x = l.x, y = l.y, moved = false;
+    if (hit(at(x, y))) {
+      // outward from the crowd's middle, a step at a time, trying a little either side of straight out
+      // past the crowd: out from its middle beyond the farthest column, then on out until it fits
+      const a0 = Math.atan2(l.ay - cy, l.ax - cx) || -Math.PI / 2;
+      search: for (let r = reach + h; r < Math.max(W, H); r += h * 0.9) {
+        for (const da of [0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5]) {
+          const nx = cx + Math.cos(a0 + da) * r, ny = cy + Math.sin(a0 + da) * r;
+          if (!hit(at(nx, ny))) { x = nx; y = ny; moved = true; break search; }
+        }
+      }
+    }
+    boxes.push(at(x, y));
+    if (moved) {
+      // the arrow: from the name's nearest edge to the column's top, its head at the column
+      const ex = Math.max(x - w / 2, Math.min(x + w / 2, l.ax)), ey = Math.max(y - h, Math.min(y, l.ay));
+      const ang = Math.atan2(l.ay - ey, l.ax - ex), hl = 6 * dpr;
+      g.strokeStyle = l.fill; g.fillStyle = l.fill; g.lineWidth = dpr;
+      g.beginPath(); g.moveTo(ex, ey); g.lineTo(l.ax, l.ay); g.stroke();
+      g.beginPath(); g.moveTo(l.ax, l.ay);
+      g.lineTo(l.ax - hl * Math.cos(ang - 0.4), l.ay - hl * Math.sin(ang - 0.4));
+      g.lineTo(l.ax - hl * Math.cos(ang + 0.4), l.ay - hl * Math.sin(ang + 0.4));
+      g.closePath(); g.fill();
+      // a dark plate under the name, so it reads over the floor
+      g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(x - w / 2, y - h, w, h);
+    }
+    g.fillStyle = l.fill; g.font = l.font;
+    g.fillText(l.s, x, y);
+  }
+}
+
 const LIVE_DB = -50;
 const peak = (d: number[]) => (d.length ? Math.max(...d) : -120);
 /** what a double-click opens the channel editor on (editor.ts) */
@@ -278,6 +335,7 @@ export class PlaceSet {
     const order = (shows('ch') ? [...this.c.s.positions] : []).map((p) => ({ p, w: this.place.toWorld(p.x, p.y) }))
       .map((o) => ({ ...o, z: this.cam([o.w[0], 0, o.w[1]])[2] })).sort((a, b) => b.z - a.z);
     this.hits = [];
+    const labels: Label[] = [];
     for (const { p, w: [X, Z] } of order) {
       // PICK lifts the mic and its tower off the floor (or sinks them), a dashed plumb line down to the mark
       // (user, 2026-12-09: "PULL is not pulling the mic away from the floor or the tower of sound")
@@ -310,11 +368,11 @@ export class PlaceSet {
         if (ink) inkOn(g, ink, tx, ty, rx, ry, dpr);
       }
       drawProp(d, what, X, y0, Z);
-      g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.font = font(R * m * 0.85);
-      g.fillStyle = p.n === this.picked ? c.pick : has ? c.ink : c.off;
-      g.fillText(has ? this.names.of(p) : String(p.n), tx, (hgt > 0 ? ty - ry : by - ry) - 3 * dpr);
+      // its name over it, laid out once every column is drawn (labelsOut)
+      labels.push({ s: has ? this.names.of(p) : String(p.n), x: tx, y: (hgt > 0 ? ty - ry : by - ry) - 3 * dpr, ax: tx, ay: hgt > 0 ? ty - ry : by - ry,
+        font: font(R * m * 0.85), fill: p.n === this.picked ? c.pick : has ? c.ink : c.off, first: p.n === this.picked });
     }
+    labelsOut(g, labels, dpr, W, H);
     if (this.drag?.moved) {
       const h = this.hits.find((x) => x.n === this.drag!.n), p = this.c.pos(this.drag.n);
       const say = this.drag.mode === 'lift' ? fmtDb(p.level_db) : this.place.moving?.(p) ?? '';
