@@ -324,6 +324,10 @@ export async function initApp(): Promise<void> {
   if (ltcStageEl) new LtcView(ltcStageEl).build();
   const timerStageEl = document.getElementById('timerStage');
   if (timerStageEl) new TimerView(timerStageEl).build();
+  // the hidden IMS LANTIME M4000 rack (#m4000): from the private IMS-M4000.WBSps.ca clone when this build has it
+  const m4000StageEl = document.getElementById('m4000Stage');
+  const m4000 = Object.values(import.meta.glob<{ ImsView: new (el: HTMLElement) => { build(): unknown } }>('../IMS-M4000.WBSps.ca/web/index.ts'))[0];
+  if (m4000StageEl && m4000) void m4000().then((m) => new m.ImsView(m4000StageEl).build());
   const cartsStageEl = document.getElementById('cartsStage');
   if (cartsStageEl) new CartsView(cartsStageEl).build();
   const comsStageEl = document.getElementById('comsStage');

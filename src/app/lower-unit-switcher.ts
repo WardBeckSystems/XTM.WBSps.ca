@@ -150,7 +150,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -187,6 +187,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   a566: { ids: ['a566Stage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
   timer: { ids: ['timerStage'], display: 'block' },
+  m4000: { ids: ['m4000Stage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
   reverb: { ids: ['reverbStage'], display: 'block' },
   cld: { ids: ['cldStage'], display: 'block' },
@@ -212,7 +213,13 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   settings: { ids: ['settingsStage'], display: 'block' },
 };
 
-const MODES = Object.keys(STAGES) as LowerUnitMode[];
+/** Hidden views: no footer key, no FIND entry, never picked to fill a quadrant; only their address opens them.
+ *  m4000: the IMS LANTIME M4000 time code rack (user, 2026-12-12: "a new HIDDEN ... Time code rack"), in a private repo
+ *  (IMS-M4000.WBSps.ca, git-ignored here): a build without the clone has no such view and #m4000 opens the default. */
+const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../IMS-M4000.WBSps.ca/web/index.ts')).length ? ['m4000'] : [];
+const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => m !== 'm4000' || HIDDEN.includes(m));
+/** the views a quadrant may be filled with (never a hidden one) */
+const FILLABLE = MODES.filter((m) => !HIDDEN.includes(m));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
 const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
   : /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(h) ? 'wbs-ca'
@@ -730,7 +737,7 @@ export function initLowerUnitSwitcher(): void {
     while (extra.length < n - 1) {
       const used = new Set<LowerUnitMode>([rackA, rackB, ...extra.flatMap((x) => [x.a[0], x.b[0]])]);
       const pair = FILL.find(([x, y]) => !used.has(x) && !used.has(y))
-        ?? [...FILL.flat(), ...MODES].filter((m) => m !== 'loudness' && m !== 'settings' && !used.has(m)).slice(0, 2) as [LowerUnitMode, LowerUnitMode];
+        ?? [...FILL.flat(), ...FILLABLE].filter((m) => m !== 'loudness' && m !== 'settings' && !used.has(m)).slice(0, 2) as [LowerUnitMode, LowerUnitMode];
       extra.push({ a: [pair[0], 0], b: [pair[1] ?? pair[0], 0] });
     }
   };
@@ -1095,7 +1102,7 @@ export function initLowerUnitSwitcher(): void {
     if (apk) for (const x of extra) for (const r of ['a', 'b'] as const) {
       const used = new Set<LowerUnitMode>([rackA, rackB, ...extra.flatMap((y) => [y.a, y.b].filter((z) => z !== x[r]).map((z) => z[0]))]);
       if (x[r][0] === rackA || x[r][0] === rackB || (r === 'b' && x.b[0] === x.a[0])) {
-        const free = [...FILL.flat(), ...MODES].find((m) => m !== 'loudness' && m !== 'settings' && !used.has(m));
+        const free = [...FILL.flat(), ...FILLABLE].find((m) => m !== 'loudness' && m !== 'settings' && !used.has(m));
         if (free) x[r] = [free, 0];
       }
     }
@@ -1211,7 +1218,7 @@ export function initLowerUnitSwitcher(): void {
   }
   const putL = (v: LowerUnitMode, p: number) => {
     const [ov, op] = [rackL, pageL];
-    const swap = (): Slot => (ov !== 'loudness' ? [ov, op] : [([...FILL.flat(), ...MODES] as LowerUnitMode[]).find((m) => m !== 'loudness' && m !== 'settings' && m !== v && m !== rackA && m !== rackB)!, 0]);
+    const swap = (): Slot => (ov !== 'loudness' ? [ov, op] : [([...FILL.flat(), ...FILLABLE] as LowerUnitMode[]).find((m) => m !== 'loudness' && m !== 'settings' && m !== v && m !== rackA && m !== rackB)!, 0]);
     setL(v, p);
     if (v === rackB) { [rackB, pageB] = swap(); try { localStorage.setItem(QUAD_B_KEY, rackB); } catch {} }
     if (v === rackA) { [rackA, pageA] = swap(); setMode(rackA, pageA); return; }

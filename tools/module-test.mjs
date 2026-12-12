@@ -120,7 +120,9 @@ function main() {
   let repos;
   if (o.all) repos = all;
   else {
-    repos = positionals.map((p) => all.find((r) => r === p.replace(/\/$/, '')) ?? all.find((r) => r.toLowerCase() === `${p}.wbsps.ca`.toLowerCase()) ?? all.find((r) => r.toLowerCase().startsWith(p.toLowerCase())));
+    // a private module's own clone (git-ignored, not a submodule: IMS-M4000.WBSps.ca) counts when it has its test
+    const own = (p) => { const d = p.replace(/\/$/, ''); return existsSync(join(XTM, d, 'test', 'module-test.json')) ? d : undefined; };
+    repos = positionals.map((p) => all.find((r) => r === p.replace(/\/$/, '')) ?? all.find((r) => r.toLowerCase() === `${p}.wbsps.ca`.toLowerCase()) ?? all.find((r) => r.toLowerCase().startsWith(p.toLowerCase())) ?? own(p));
     const bad = positionals.filter((p, i) => !repos[i]);
     if (!positionals.length || bad.length) { console.error(bad.length ? `not a module repo: ${bad.join(', ')}` : HELP); return 2; }
   }
@@ -323,13 +325,15 @@ function pageScript(plan) {
     const fails = [];
     // only a footer view key: never ENGAGE / POWER / START / ON, nothing that switches live audio
     // a page still loading on a busy machine: the key up to 15 s, its stage up to 8 s, then 2.5 s to settle
+    // a hidden view ("hidden": true, #m4000) has no key on purpose: it must have none, and its address opens it
     const sel = '.fv-group [data-view="' + p.view + '"]:not([data-page])';
-    for (let t = 0; t < 30 && !document.querySelector(sel); t++) await sleep(500);
+    for (let t = 0; t < (p.hidden ? 4 : 30) && !document.querySelector(sel); t++) await sleep(500);
     const key = document.querySelector(sel);
-    if (!key) { views.push({ view: p.view, n: 0, fails: ['no footer key'] }); continue; }
+    if (p.hidden && key) { views.push({ view: p.view, n: 0, fails: ['hidden, but it has a footer key'] }); continue; }
+    if (!key && !p.hidden) { views.push({ view: p.view, n: 0, fails: ['no footer key'] }); continue; }
     // up to three presses: a late first answer from the statebase (a busy machine) can move a placement map back
     for (let i = 0; i < 3 && !(i && shows(document.getElementById(p.stage))); i++) {
-      key.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      if (key) key.dispatchEvent(new MouseEvent('click', { bubbles: true })); else location.hash = p.view;
       for (let t = 0; t < 16 && !shows(document.getElementById(p.stage)); t++) await sleep(500);
       await sleep(2500);
     }

@@ -126,6 +126,10 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    | the transmitters | TRANSMITTERS (view), MXL67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
    | the intercom | INTERCOM | `coms` | |
    | the AutoFaders | AUTOFADER | `p160` | TURRET (a TURRET is an M7886 announcer turret, in INTERCOM) |
+   **Hidden views** (2026-12-12): no footer key, no FIND entry, never picked to fill a quadrant; only the address opens
+   one (lower-unit-switcher.ts `HIDDEN`). `#m4000`: the IMS LANTIME M4000 time code rack, from the PRIVATE
+   IMS-M4000.WBSps.ca, a git-ignored clone at the XTM root (never a submodule: public CI cannot fetch it), found with
+   `import.meta.glob`, so a build without the clone has no such view; deploy.py's build (FTPS) carries it.
    **TIMER** (TIMING, 2026-12-12; Timer.WBSps.ca): the UP/DOWN TIMER after the SPOG dual timer, two modules two wide,
    UDT-A and UDT-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
    UP / DN, the rate and what the last key did, never the count twice) over a 4 × 5 keypad of the INTERCOM modules' black
@@ -581,6 +585,13 @@ unnamed outputs had to be hovered; written empty, the tag comes back). The tape 
 "M…": one line, the lettering sized to the tape (`cqi`), MTR 1 … RTR 12 whole at 1920 and 1280 (product review S4,
 XTM#57). The foot's tag row stays hidden (2026-12-09). Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
 bezel under the window halved, the case flush at the top of its box; "cut the bezel in half as a variant of the meter").
+
+### The lettering fills the tape (2026-12-12)
+
+"This should consume the masking tape no matter the size", "biggest possible": masking-tape.ts `initTapeFit` sets
+every tape's text at the largest size its piece holds, one line or two, words whole, whatever size the rack made the
+piece; again when the piece changes size, the tape style changes or the fonts arrive. A piece whose height comes from
+its own text (nothing to fill) keeps its rack's size.
 
 ### TAPE STYLE (2026-12-10)
 

@@ -2,3 +2,5 @@ node_modules/
 __pycache__/
 .env
 *.env
+# private module repo (the hidden #m4000 rack): its own clone, never a submodule (public CI cannot fetch it)
+IMS-M4000.WBSps.ca/

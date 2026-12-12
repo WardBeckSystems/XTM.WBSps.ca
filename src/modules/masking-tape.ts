@@ -117,6 +117,78 @@ function initTapeStyle(): void {
 }
 initTapeStyle();
 
+/* ── THE LETTERING FILLS THE TAPE (user, 2026-12-12: "this should consume the masking tape no matter the size",
+   "biggest possible"): every tape's text set at the largest size its piece holds, one line or two (words kept whole),
+   whatever the rack made the piece. Fitted when a tape appears, when its piece changes size, when the tape style or
+   the fonts change; a piece whose height comes from its text (nothing to fill) keeps its rack's size. ── */
+const fitKey = new WeakMap<HTMLElement, string>();
+
+function fitTape(el: HTMLElement): void {
+  const text = el.querySelector<HTMLElement>(':scope > .mtape-text');
+  if (!text || el.querySelector('.mtape-in')) return;
+  const cs = getComputedStyle(el);
+  const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  let H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (W < 4 || H < 4) return;
+  const key = `${text.textContent}|${W.toFixed(1)}|${H.toFixed(1)}|${document.documentElement.dataset.tapeStyle ?? ''}`;
+  if (fitKey.get(el) === key) return;
+  // is the piece's height its own? (without the text it keeps it; a piece sized by its text has nothing to fill)
+  const was = text.style.cssText;
+  text.style.display = 'none';
+  const bare = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  text.style.cssText = was;
+  if (bare < H * 0.6) { fitKey.set(el, key); return; }
+  H = bare;
+  // largest size whose layout fits: words whole, at most two lines (the tape's own clamp)
+  text.style.cssText = `${was};-webkit-line-clamp:unset;line-clamp:none;overflow-wrap:normal;word-break:normal;overflow:visible;max-width:${W}px;display:block`;
+  const fits = (f: number): boolean => {
+    text.style.fontSize = `${f}px`;
+    const lh = parseFloat(getComputedStyle(text).lineHeight) || f * 1.1;
+    return text.scrollWidth <= W + 0.5 && text.scrollHeight <= H + 0.5 && text.scrollHeight <= lh * 2 + 1;
+  };
+  let lo = 4, hi = Math.max(5, H);
+  if (!fits(lo)) hi = lo;
+  else for (let i = 0; i < 9 && hi - lo > 0.4; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+  text.style.cssText = was;
+  text.style.fontSize = `${Math.floor(lo * 10) / 10}px`;
+  fitKey.set(el, key);
+}
+
+function initTapeFit(): void {
+  if (typeof document === 'undefined' || typeof ResizeObserver === 'undefined') return;
+  const pending = new Set<HTMLElement>();
+  let raf = 0;
+  const flush = () => { raf = 0; const all = [...pending]; pending.clear(); all.forEach((t) => { if (t.isConnected) fitTape(t); }); };
+  const queue = (t: HTMLElement) => { pending.add(t); if (!raf) raf = requestAnimationFrame(flush); };
+  const ro = new ResizeObserver((es) => es.forEach((e) => queue(e.target as HTMLElement)));
+  const seen = new WeakSet<HTMLElement>();
+  const take = (root: ParentNode) => {
+    const list = root instanceof HTMLElement && root.matches('.mtape') ? [root] : [];
+    root.querySelectorAll?.<HTMLElement>('.mtape').forEach((t) => list.push(t));
+    for (const t of list) { if (!seen.has(t)) { seen.add(t); ro.observe(t); } queue(t); }
+  };
+  const start = () => {
+    take(document.body);
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        if (m.type === 'childList') {
+          m.addedNodes.forEach((n) => { if (n instanceof HTMLElement) take(n); });
+          // the text written again inside a tape that stays
+          const t = (m.target as HTMLElement).closest?.<HTMLElement>('.mtape');
+          if (t) queue(t);
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    // another tape style or the marker font arriving: every tape again
+    const all = () => document.querySelectorAll<HTMLElement>('.mtape').forEach((t) => { fitKey.delete(t); queue(t); });
+    new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tape-style'] });
+    document.fonts?.ready.then(all).catch(() => {});
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+}
+initTapeFit();
+
 /** a tape colour's name ('red'), for the styles that make their own colours of it (MYDO's vinyl, SISTER's laminate) */
 const colourName = (hex: string | undefined): string => {
   const c = hex ? TAPE_COLOURS.find(([, h]) => h.toLowerCase() === hex.toLowerCase()) : undefined;
