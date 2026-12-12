@@ -71,6 +71,8 @@ html.xtm-apk .apk-side-b { grid-area: sb; border-top: var(--apk-band-h) solid tr
 }
 .apk-side-group.open > .apk-side-list { display: block; }
 .apk-side-item.on { color: #f4902c; }
+/* the names as the footer shows them (capitals), not the view ids */
+.apk-side-item { text-transform: uppercase; }
 .apk-side .footer-view-led.lit-green { background: #f4902c; box-shadow: 0 0 6px #f4902c; }
 .apk-side .footer-view-led { flex: 0 0 auto; }
 /* Settings over both racks and their side panels (lower-unit-switcher.ts allOver) */
