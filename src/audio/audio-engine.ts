@@ -31,7 +31,7 @@ import * as vu from '../../VU.WBSps.ca/web/ballistics/vu';
 import * as ppm from '../../PPM.WBSps.ca/web/ballistics/ppm';
 import type { PpmTypeInput } from '../../PPM.WBSps.ca/web/ballistics/ppm-standards';
 import * as soundcard from './engine/sources/soundcard';
-import { connectSystemAudio } from './engine/sources/system-audio';
+import { connectSystemAudio, stopSystemAudio } from './engine/sources/system-audio';
 import { connectMxlFlow, type MxlFlowFeed } from './engine/sources/mxl-flow';
 import { testGen, pod33Gen, configureGenerators, type Pod33Config, type BitBuddyConfig } from '../../Generators.WBSps.ca/web';
 import { resumeAudio } from './engine/autoplay';
@@ -196,6 +196,8 @@ export class XtmAudioEngine {
 
   /** Connect to System Audio Output ("Listen to whatever is playing") via getDisplayMedia */
   connectSystemAudio(preferredSurface: 'monitor' | 'browser' | 'window' = 'browser', forcePrompt = false): Promise<boolean> { return connectSystemAudio(this, preferredSurface, forcePrompt); }
+  /** Stop sharing the tab (the BROWSER rack's STOP key): its tracks end, playing or parked. */
+  stopTabShare(): void { stopSystemAudio(this); }
 
   /** An MXL flow on the host (:8467) as the meter source: XTM-4, POD-22, loudness and scope all follow it */
   connectMxlFlow(baseUrl: string, flowId: string, label?: string): Promise<boolean> { return connectMxlFlow(this, baseUrl, flowId, label); }

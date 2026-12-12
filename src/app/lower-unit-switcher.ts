@@ -30,6 +30,8 @@
  * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
  * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV, 10-minute files (Sprockets.WBSps.ca)
  * - scanalyzers: SCANALYZERS, the Scanalyzer's data tools live: CHORDS, NOTES, RHYTHM, GUITAR (Song Glide), then SPECTRUM, WATERFALL, ASSAY (Scanalyzers.WBSps.ca)
+ * - browser:    BROWSER, first in INPUTS: WBR, the WEB BROWSER RECEIVER (a shared tab into the TAP), and WBM, the WEB
+ *               BROWSER MICROPHONE + HEADPHONE MONITOR (this browser's mic in, any flow out to its headphones) (Browser.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
  * - receivers:  RECEIVERS, the RX-8's eight lines of AES67 / RAVENNA / SAP streams the TAP receives (router CH 8)
@@ -153,7 +155,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'streamdeck' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'streamdeck' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -204,6 +206,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   sprockets: { ids: ['sprocketsStage'], display: 'block' },
   scanalyzers: { ids: ['scanalyzersStage'], display: 'block' },
   nielsen: { ids: ['nielsenStage'], display: 'block' },
+  browser: { ids: ['browserStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
   receivers: { ids: ['receiversStage'], display: 'block' },
@@ -297,8 +300,9 @@ const placeNow = (): LowerUnitMode => {
  *  the second row. The history of each group is in git (was INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT ·
  *  PROCESSORS · ANALYZERS · CAPTURE · SCIENCE · OUTPUTS …). */
 const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
-  // the router at the top, then the receivers
-  ['INPUTS', ['routing', 'receivers']],
+  // the browser's own audio first (user, 2026-12-12: "the very first module on the inputs should be a web browser
+  // reciever"), then the router, then the receivers
+  ['INPUTS', ['browser', 'routing', 'receivers']],
   // the DAs and the transmitters (MONITORING its own drop-up now)
   ['OUTPUTS', ['distribution', 'mxl']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)

@@ -98,6 +98,7 @@ import { CldView } from '../CLD.WBSps.ca/web';
 import { TimerView } from '../Timer.WBSps.ca/web';
 import { AncView } from '../ANC.WBSps.ca/web';
 import { NdiView } from '../NDI.WBSps.ca/web';
+import { BrowserView } from '../Browser.WBSps.ca/web';
 import { StreamDeckView } from '../Stream-Deck.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
 import { ScanalyzersView } from '../Scanalyzers.WBSps.ca/web';
@@ -341,6 +342,9 @@ export async function initApp(): Promise<void> {
   if (ancStageEl) new AncView(ancStageEl).build();
   const ndiStageEl = document.getElementById('ndiStage');
   if (ndiStageEl) new NdiView(ndiStageEl).build();
+  // BROWSER, first in INPUTS: the shared tab (the router's CH 2 is the same one) and this browser's microphone and headphones
+  const browserStageEl = document.getElementById('browserStage');
+  if (browserStageEl) new BrowserView(browserStageEl, audio).build();
   const streamdeckStageEl = document.getElementById('streamdeckStage');
   if (streamdeckStageEl) new StreamDeckView(streamdeckStageEl).build();
   const sprocketsStageEl = document.getElementById('sprocketsStage');

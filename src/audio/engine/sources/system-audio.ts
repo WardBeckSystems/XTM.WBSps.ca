@@ -158,3 +158,23 @@ function attachTab(engine: XtmAudioEngine, stream: MediaStream, info: BrowserTab
   engine.tabInfo = info;
   if (engine.onStatusChange) engine.onStatusChange({ type: 'system', label: `${info.surface === 'browser' ? 'Browser Tab' : info.surface === 'window' ? 'Window' : 'Screen'}: ${info.title}`, info });
 }
+
+/**
+ * Stop sharing (the BROWSER rack's WEB BROWSER RECEIVER STOP key, Browser.WBSps.ca; user, 2026-12-12: "the very first
+ * module on the inputs should be a web browser reciever"): the shared tab's tracks end, playing or parked, as when the
+ * browser's own "Stop sharing" is pressed. A track stopped here fires no 'ended', so what that handler does is done here.
+ */
+export function stopSystemAudio(engine: XtmAudioEngine): void {
+  const s = engine.tabStream();
+  if (!s) return;
+  const info: BrowserTabInfo | undefined = (s as any).__wbsTabInfo;
+  if (info) info.live = false;
+  if (engine.tabInfo) engine.tabInfo.live = false;
+  if (engine.parkedStreams.get('system') === s) engine.parkedStreams.delete('system');
+  const playing = engine.stream === s;
+  s.getTracks().forEach((t) => t.stop());
+  if (playing) {
+    engine.stopCurrentSource();
+    if (engine.onStatusChange) engine.onStatusChange({ type: 'disconnected', label: 'Audio Stopped' });
+  }
+}
