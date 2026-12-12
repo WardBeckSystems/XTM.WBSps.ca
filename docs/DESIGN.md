@@ -126,6 +126,12 @@ the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhos
    | the transmitters | TRANSMITTERS (view), MXL67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
    | the intercom | INTERCOM | `coms` | |
    | the AutoFaders | AUTOFADER | `p160` | TURRET (a TURRET is an M7886 announcer turret, in INTERCOM) |
+   **TIMER** (TIMING, 2026-12-12; Timer.WBSps.ca): the UP/DOWN TIMER after the SPOG dual timer, two modules two wide,
+   UDT-A and UDT-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
+   UP / DN, the rate and what the last key did, never the count twice) over a 4 × 5 keypad of the INTERCOM modules' black
+   keys, the SHIFT legend small over each, lamps in SHIFT / INPUT / PRESET / START/STOP. The TAP runs both (wbs-timer,
+   /api/timer) and sends each as LTC on wbs-ltc-timer-a / -b: up runs forward, down each frame one less, stopped the one
+   frame, INPUT the time of day; TC-R reads them.
    **LTC** (SCIENCE, 2026-12-06): seven timecode modules TC24 TC25 TC29 TC30 TC59 TC60 TC100 (29.97 / 59.94 drop
    frame), three generators each — UTC (the NTP-disciplined clock, frame 00 on the second, lamp lit while NTP is
    synchronized), COMPUTER TIME (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its

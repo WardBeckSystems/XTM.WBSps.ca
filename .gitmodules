@@ -151,3 +151,6 @@
 [submodule "ANC.WBSps.ca"]
 	path = ANC.WBSps.ca
 	url = https://github.com/WardBeckSystems/ANC.WBSps.ca.git
+[submodule "Timer.WBSps.ca"]
+	path = Timer.WBSps.ca
+	url = https://github.com/WardBeckSystems/Timer.WBSps.ca.git

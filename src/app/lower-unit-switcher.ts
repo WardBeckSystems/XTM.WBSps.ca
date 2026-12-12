@@ -25,6 +25,7 @@
  * - summingfx:  the sub-groups' M462B EQ and M466 compressor + M466M meter (Faders.WBSps.ca console-inserts.ts)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
+ * - timer:      the TIMER rack: the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC (Timer.WBSps.ca)
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
  * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
  * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV, 10-minute files (Sprockets.WBSps.ca)
@@ -149,7 +150,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'reverb' | 'cld' | 'anc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -185,6 +186,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   summingfx: { ids: ['summingFxStage'], display: 'block' },
   a566: { ids: ['a566Stage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
+  timer: { ids: ['timerStage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
   reverb: { ids: ['reverbStage'], display: 'block' },
   cld: { ids: ['cldStage'], display: 'block' },
@@ -215,7 +217,7 @@ const MODES = Object.keys(STAGES) as LowerUnitMode[];
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup); a TURRET is an
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
-  ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', FILTERS: 'filters',
+  ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'UP/DOWN TIMER': 'timer', UDT: 'timer', FILTERS: 'filters',
   DYNAMICS: 'compressor', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
@@ -294,7 +296,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['PANELS', []],
   // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
   // LTC first (user, 2026-12-09: "LTC should be first in the timing list")
-  ['TIMING', ['ltc', 'timing', 'statebase']],
+  ['TIMING', ['ltc', 'timer', 'timing', 'statebase']],
   // the recorder's two tabs, SPROCKETS and MAG WRITER
   ['CAPTURE', ['sprockets']],
   // DMF and DISCOVERY, the media-over-IP views

@@ -95,6 +95,7 @@ import { TCR_PAGE, mountTcrPage, TCRC_PAGE, mountTcrcPage } from '../LTC.WBSps.c
 import { ComsView } from '../COMS.WBSps.ca/web';
 import { DistributionView } from '../Distribution.WBSps.ca/web';
 import { CldView } from '../CLD.WBSps.ca/web';
+import { TimerView } from '../Timer.WBSps.ca/web';
 import { AncView } from '../ANC.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
 import { ScanalyzersView } from '../Scanalyzers.WBSps.ca/web';
@@ -319,6 +320,8 @@ export async function initApp(): Promise<void> {
   if (schematicStageEl) new SchematicView(schematicStageEl, webRouter).build();
   const ltcStageEl = document.getElementById('ltcStage');
   if (ltcStageEl) new LtcView(ltcStageEl).build();
+  const timerStageEl = document.getElementById('timerStage');
+  if (timerStageEl) new TimerView(timerStageEl).build();
   const cartsStageEl = document.getElementById('cartsStage');
   if (cartsStageEl) new CartsView(cartsStageEl).build();
   const comsStageEl = document.getElementById('comsStage');
