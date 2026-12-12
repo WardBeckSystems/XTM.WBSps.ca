@@ -112,6 +112,13 @@ draws it with egui.
    a face that redraws its module mounts it again after each drawing (keys that leave the page are dropped). The
    Discovery bay's NMOS tabs run IS-04, IS-05, IS-07, IS-12; IS-04 and IS-05 list in M498s of 8 rows with BACK / NEXT
    (`nmosModule`, `nmosRow`), and only the page shown is read.
+17. **Everything has a BCP-008 traffic light** (NMOS-BCP-008.WBSps.ca; user, 2026-12-12: "generate a statuse for each
+   reciver each transmitter", "and each module", "also what rack is on screen"). The Tap's GENERATOR gives every router
+   destination, MXL flow and Tap module a status monitor, served as IS-12 objects. A module's health comes from its
+   `Plugin::devices()`: what each device that is on `writes` and `reads`, so list them truthfully. The rack on screen is
+   told by `startRackReport()` (`web/rack-report.ts`): the footer key lit, the modules showing (`.wbs-mod-does`), and the
+   dot alarms showing (`setDotAlarm`). An alarm on a module raises its rack's light, so a fault on a face must be a dot
+   alarm, not a colour alone.
 
 ## The Module page
 

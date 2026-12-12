@@ -770,7 +770,7 @@ export function initLowerUnitSwitcher(): void {
   // discovery key's look, each opening the bay at its tab; the bay's own keys take their place (rack-pages)
   const dvKey = menu?.querySelector<HTMLElement>('[data-view="discovery"]:not([data-page])');
   const nmosList = menu?.querySelector<HTMLElement>('.fv-group[data-group="NMOS"] .fv-group-list');
-  if (dvKey && nmosList) for (const t of ['NMOS IS-12', 'NMOS IS-07']) {
+  if (dvKey && nmosList) for (const t of ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008']) {
     const b = dvKey.cloneNode(true) as HTMLElement;
     b.removeAttribute('id'); delete b.dataset.view; b.dataset.nmos = t; b.classList.remove('active', 'on');
     const nm = b.querySelector('.footer-view-name'); if (nm) nm.textContent = t;

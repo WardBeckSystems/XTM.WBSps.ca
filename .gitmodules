@@ -160,3 +160,6 @@
 [submodule "Ember-Plus.WBSps.ca"]
 	path = Ember-Plus.WBSps.ca
 	url = https://github.com/WardBeckSystems/Ember-Plus.WBSps.ca.git
+[submodule "NMOS-BCP-008.WBSps.ca"]
+	path = NMOS-BCP-008.WBSps.ca
+	url = https://github.com/WardBeckSystems/NMOS-BCP-008.WBSps.ca.git

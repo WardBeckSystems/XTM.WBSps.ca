@@ -60,6 +60,7 @@ import { initNoSound } from './app/no-sound';
 import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
+import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
 import { SchematicView } from './views/schematic-view';
 import { MonitorView, bindSoftStart } from '../Monitor.WBSps.ca/web';
 import { FiltersView } from '../Filters.WBSps.ca/web';
@@ -110,6 +111,7 @@ import { initUiScale } from './app/ui-scale';
 export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
   startStatebase();
+  startRackReport(); // the rack on screen, told to the TAP for its BCP-008 status (NMOS-BCP-008.WBSps.ca)
   // ?tcr: the TC-R reader popped out, a big dot-matrix screen and nothing else
   if (TCRC_PAGE) { mountTcrcPage(); return; } // /tcrc: the two receivers compared
   if (TCR_PAGE) { mountTcrPage(); return; }
