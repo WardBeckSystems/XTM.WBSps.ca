@@ -406,6 +406,9 @@ rack (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns g
    orange; each push after rotates the racks' theme: orange, Ward-Beck.ca, Ward-Beck.com, MXL,
    McCurdyRadio.ca, McCurdyRadio.com. Any other logo leaves it. A panel at the right end of each rack row names the
    view on that row and carries the footer's groups: the first push on a group shows its first rack, each push after the next; the list drops out to the left, a pick goes on that row.
+8. **Each theme its own speaker grille** (`--spk-grille…` in its file; the M7886 turrets' `.coms-grille`, the router's
+   `.wr-speaker-deco`): Ward-Beck.ca a black perforated plate, small round holes (40 % of the pitch) staggered at 60°,
+   softly rounded and set into the panel, in the module unit `--u` (user photo, 2026-12-12); Ward-Beck.com the AMS8-1A hex mesh.
 
 ## 5. Signals
 

@@ -1259,14 +1259,34 @@ body.theme-wbs-ca .viz-mod {
 /* the main meters' skirt keeps its masking tape (css/components/masking-tape.css .xt-chin) */
 body.theme-wbs-ca .xt-chin { display: inline; }
 
-/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): Ward-Beck.ca: a perforated aluminium plate, round holes staggered. Worn by the M7886
-   turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
+/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"; 2026-12-12, a photo: "this should be the
+   speaker pattern for ward-beck.ca"): Ward-Beck.ca: a black perforated plate, softly rounded, set a little into the cream
+   panel: small round holes all one size (40 % of the pitch) on a staggered 60° grid, the holes pure black, the plate dark grey
+   with a faint top-left sheen. CSS only, in the module's unit (--u) so it scales with the face. Worn by the M7886 turrets'
+   speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
 body.theme-wbs-ca.theme-wbs-ca.theme-wbs-ca.theme-wbs-ca {
-  --spk-grille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10.4'%3E%3Cg fill='%2324272b'%3E%3Ccircle cx='3' cy='2.6' r='2.2'/%3E%3Ccircle cx='9' cy='7.8' r='2.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='.6'%3E%3Cpath d='M1.2 3.9a2.2 2.2 0 0 0 3.6 0'/%3E%3Cpath d='M7.2 9.1a2.2 2.2 0 0 0 3.6 0'/%3E%3C/g%3E%3C/svg%3E");
-  --spk-grille-size: 8px 6.93px;
-  --spk-grille-plate: #b8bdc3;
-  --spk-grille-rim: #8e949a;
+  --spk-grille-plate: #2a2b2d;
+  --spk-grille-rim: #121314;
+  --spk-grille-hole: #000;
 }
+body.theme-wbs-ca :is(.coms-stn .coms-grille, .wr-speaker-deco) {
+  --spk-pitch: calc(var(--u, 1px) * 2.6);
+  --spk-r: calc(var(--spk-pitch) * 0.2);
+  /* one tile = pitch × pitch·√3, a hole at (¼, ¼) and (¾, ¾): rows half a pitch apart in x, offset every other row */
+  --spk-grille:
+    radial-gradient(circle at 25% 25%, var(--spk-grille-hole) calc(var(--spk-r) - 0.4px), transparent calc(var(--spk-r) + 0.4px)),
+    radial-gradient(circle at 75% 75%, var(--spk-grille-hole) calc(var(--spk-r) - 0.4px), transparent calc(var(--spk-r) + 0.4px));
+  --spk-grille-size: var(--spk-pitch) calc(var(--spk-pitch) * 1.7320508);
+  background-color: var(--spk-grille-plate);
+  background-image: var(--spk-grille), linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 40%, rgba(0, 0, 0, 0.12));
+  background-size: var(--spk-grille-size), var(--spk-grille-size), 100% 100%;
+  border-radius: calc(var(--spk-pitch) * 1.4);
+  /* the recess: a thin dark line round the plate in the panel; the plate's edge raised (lit top-left, shaded bottom-right) */
+  box-shadow: 0 0 0 1px var(--spk-grille-rim), 0 0 0 2px rgba(0, 0, 0, 0.18),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.16), inset -1px -1px 0 rgba(0, 0, 0, 0.55), inset 0 0 calc(var(--spk-pitch) * 0.8) rgba(0, 0, 0, 0.35);
+  opacity: 1;
+}
+body.theme-wbs-ca .wr-speaker-deco { display: block; flex: 1; align-self: stretch; min-width: 60px; min-height: 120px; }
 
 /* the fader strips' meter is the vertical VU (user, 2026-12-09: "in the Ward Beck.ca mode and the Mccurdy.ca mode these
    Vertical vu meters should be the vertical vu needle meter"; Faders.WBSps.ca/web/strip-meter.ts reads --strip-meter) */
