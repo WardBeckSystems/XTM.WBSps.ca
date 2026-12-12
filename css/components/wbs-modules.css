@@ -472,3 +472,10 @@
   html body :is(.wbs-mod, .dv-m498) { --wbs-screw-b: none; padding-top: 2px !important; padding-bottom: 2px !important; }
   html body .wbs-spacer { background: var(--wbs-trim) left top / 4px 100% no-repeat, var(--wbs-trim) right top / 4px 100% no-repeat, var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)); }
 }
+
+/* Touch (audit, 2026-12-12): holding a model number (deep settings, module page) or a momentary key never brings up
+   the phone's own long-press callout or selects the text */
+.wbs-mod-top > span:last-child, [data-hold], button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk] {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk] { touch-action: none; }

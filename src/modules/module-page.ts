@@ -143,6 +143,11 @@ export function initModulePage(): void {
     }, HOLD_MS);
     for (const ev of ['pointerup', 'pointercancel'] as const) document.addEventListener(ev, stop, { once: true });
   }, true);
+  // a finger held on a model number or a momentary key is the hold, not the browser's menu (touch audit, 2026-12-12)
+  document.addEventListener('contextmenu', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest?.(`${MODEL}, [data-hold], button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk]`)) e.preventDefault();
+  });
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const key = t.closest<HTMLElement>('[data-module-page]');

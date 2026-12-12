@@ -81,3 +81,8 @@ html.xtm-side1 .apk-side-now { color: var(--apk-side-hi); }
 html.xtm-side1 .apk-side-group.on > .apk-side-key, html.xtm-side1 .apk-side-item.on { color: var(--apk-side-hi); }
 html.xtm-side1 .apk-side-list { border-color: var(--apk-side-hi); background: var(--wbs-plate, #16181c); color: var(--wbs-ink, #cbd5e1); z-index: 8; }
 html.xtm-side1 .apk-side .footer-view-led.lit-green { background: var(--apk-side-hi); box-shadow: 0 0 6px var(--apk-side-hi); }
+/* a finger's sash (touch audit, 2026-12-12): 24 px to grab, still centred on the line */
+@media (pointer: coarse) {
+  html.xtm-quad .meter-stack > .quad-sash-w { left: calc(var(--quad-mw, 50%) - 12px); width: 24px; }
+  html.xtm-quad .meter-stack > .quad-sash-h { top: calc(var(--quad-top, 50%) - 12px); height: 24px; }
+}

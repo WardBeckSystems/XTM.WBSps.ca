@@ -30,3 +30,6 @@
 .pgf[data-cap="green"] { --cap-col: #47b043; }
 .pgf[data-cap="blue"] { --cap-col: #4486d6; }
 .pgf[data-cap="violet"] { --cap-col: #9264cf; }
+
+/* a finger on a fader moves the fader, never the page (touch audit, 2026-12-12) */
+.pgf-range { touch-action: none; }

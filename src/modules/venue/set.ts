@@ -14,7 +14,9 @@
  * The camera (user, 2026-12-06: "i want to be able to move around in this space", "rotate"): drag the empty place to
  * walk round it and tilt; Shift-drag (or the right / middle button) to slide it; the wheel over the empty place to
  * come closer or stand back; a double-click on the empty place puts the camera back, on anything else opens its
- * channel editor (editor.ts). What is drawn follows the M456's foot keys (layers.ts).
+ * channel editor (editor.ts). On a touch screen (user, 2026-12-12: "i cant move around and pan around this with my
+ * finger"): one finger as the mouse's left button, two fingers slide the place (their middle), pinch to come closer
+ * and twist to turn round it; a double tap as the double-click. What is drawn follows the M456's foot keys (layers.ts).
  */
 
 import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
@@ -182,6 +184,12 @@ export class PlaceSet {
   private rest = { yaw: 0, pitch: 0, dist: 0, px: 0, pz: 0 };
   private eye: V3 = [0, 0, 0]; private fw: V3 = [0, 0, 1]; private rt: V3 = [1, 0, 0]; private upv: V3 = [0, 1, 0];
   private look: { mode: 'turn' | 'slide'; x: number; y: number; yaw: number; pitch: number; px: number; pz: number } | null = null;
+  /** fingers on the glass (pointerId → where); two of them = slide by their middle, pinch to come closer, twist to turn */
+  private fingers = new Map<number, [number, number]>();
+  private pinch: { mx: number; my: number; d: number; a: number; dist: number; yaw: number; px: number; pz: number } | null = null;
+  private lastTap = 0;
+  /** the last hand: a finger gets a wider target and its own double tap */
+  private touch = false;
 
   /** the canvas's size as its ResizeObserver last said, and its colours as last read (per theme): nothing read from the
    *  page in a frame (XTM#70: a clientWidth and getComputedStyle each frame forced a style recalc each frame) */
@@ -198,6 +206,7 @@ export class PlaceSet {
     cv.addEventListener('pointercancel', (e) => this.up(e));
     cv.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
     cv.addEventListener('dblclick', (e) => {
+      if (this.touch) return; // the double tap did it already (down)
       const t = this.editAt(...this.at(e));
       if (t && this.onEdit) this.onEdit(t); else if (!t) this.home();
     });
@@ -397,7 +406,7 @@ export class PlaceSet {
   }
 
   private hitAt(x: number, y: number): { n: number; mode: 'move' | 'lift' } | null {
-    const near = [...this.hits].reverse(), pad = 4 * this.dpr;
+    const near = [...this.hits].reverse(), pad = (this.touch ? 14 : 4) * this.dpr;
     for (const h of near) if (Math.hypot((x - h.tx) / (h.rx + pad), (y - h.ty) / (h.ry + pad)) <= 1.25) return { n: h.n, mode: 'lift' };
     for (const h of near) {
       const inBody = Math.abs(x - h.bx) <= h.rx + pad && y >= h.ty && y <= h.by + h.ry;
@@ -407,7 +416,51 @@ export class PlaceSet {
     return null;
   }
 
+  /** two fingers down: start (or restart) the pinch from where they are now */
+  private pinchStart(): void {
+    const [a, b] = [...this.fingers.values()];
+    this.pinch = { mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, d: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      a: Math.atan2(b[1] - a[1], b[0] - a[0]), dist: this.dist, yaw: this.yaw, px: this.px, pz: this.pz };
+  }
+
+  private pinchMove(): void {
+    const P = this.pinch!, [a, b] = [...this.fingers.values()];
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) - P.a;
+    this.dist = Math.max(this.rest.dist * 0.3, Math.min(this.rest.dist * 2.5, P.dist * (P.d / d)));
+    this.yaw = P.yaw + Math.atan2(Math.sin(turn), Math.cos(turn));
+    // slide with the fingers' middle, a pixel the floor's width of a pixel at the pivot (the floor under a finger near
+    // the horizon is too far away to follow point for point)
+    const m = this.dist / (this.k || 1), dx = (mx - P.mx) * m, dy = (my - P.my) * m;
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), lim = this.rest.dist * 1.2;
+    this.px = Math.max(this.rest.px - lim, Math.min(this.rest.px + lim, P.px - dx * cy + dy * sy));
+    this.pz = Math.max(this.rest.pz - lim, Math.min(this.rest.pz + lim, P.pz + dx * sy + dy * cy));
+    this.aim();
+  }
+
   private down(e: PointerEvent): void {
+    this.touch = e.pointerType === 'touch';
+    if (this.touch) {
+      this.fingers.set(e.pointerId, this.at(e));
+      this.cv.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      if (this.fingers.size >= 2) {
+        // a second finger: whatever the first was doing stops (a column put back where it was), the camera follows both
+        if (this.drag) { if (this.drag.moved) this.send(this.drag.n, this.drag.mode); this.drag = null; this.c.held = 0; }
+        this.look = null;
+        if (this.fingers.size === 2) this.pinchStart();
+        return;
+      }
+      // a double tap on the empty place = home, on a thing = its editor (touch fires no dblclick reliably)
+      const now = performance.now();
+      if (now - this.lastTap < 320) {
+        this.lastTap = 0;
+        const t = this.editAt(...this.at(e));
+        if (t && this.onEdit) this.onEdit(t); else if (!t) this.home();
+        return;
+      }
+      this.lastTap = now;
+    }
     const [x, y] = this.at(e), hit = e.button === 0 && !e.shiftKey ? this.hitAt(x, y) : null;
     if (!hit) {
       e.preventDefault();
@@ -425,6 +478,10 @@ export class PlaceSet {
 
   private move(e: PointerEvent): void {
     const [x, y] = this.at(e);
+    if (this.fingers.has(e.pointerId)) {
+      this.fingers.set(e.pointerId, [x, y]);
+      if (this.pinch) { if (this.fingers.size >= 2) this.pinchMove(); return; }
+    }
     if (this.look) { this.moveLook(x, y); return; }
     if (!this.drag) {
       const h = this.hitAt(x, y);
@@ -470,6 +527,12 @@ export class PlaceSet {
   }
 
   private up(e: PointerEvent): void {
+    if (this.fingers.delete(e.pointerId) && this.pinch) {
+      try { this.cv.releasePointerCapture(e.pointerId); } catch {}
+      if (this.fingers.size >= 2) this.pinchStart();
+      else this.pinch = null; // the finger left behind does nothing until lifted
+      return;
+    }
     if (this.look) {
       this.look = null;
       this.cv.style.cursor = 'grab';

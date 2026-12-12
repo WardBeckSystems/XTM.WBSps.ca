@@ -103,6 +103,13 @@ export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'r
     + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent')}</g></svg>`;
 }
 
+/** One row exactly as given, every space kept and nothing scrolled: ASCII art (the ADG-40's ART, ANC.WBSps.ca) */
+export function dotRow(text: string, cols = 16, colour: DotColour = 'red'): string {
+  const [on, off] = INK[colour];
+  const w = cols * PITCH - 1.2 + 1.6;
+  return `<span class="dm-name" style="--dm-cols:${cols}" data-dm="${esc(text)}"><span class="dm-sr">${esc(text)}</span><svg viewBox="-0.8 -0.8 ${w.toFixed(1)} 7.6" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, cols).padEnd(cols), 0, 0, 1, on, off)}</svg></span>`;
+}
+
 /** A dot-matrix name as an element: the text stays readable to screen readers and as the tooltip. */
 export function dotName(text: string, cols = 16, cls = '', colour: DotColour = 'red'): string {
   return `<span class="dm-name${cls ? ` ${cls}` : ''}" style="--dm-cols:${cols}" data-dm="${esc(text)}" title="${esc(text)}"><span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour)}</span>`;

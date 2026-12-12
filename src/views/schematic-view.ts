@@ -781,7 +781,34 @@ export class SchematicView {
     let drag: { id: string; dx: number; dy: number } | null = null;
     let pan: { x: number; y: number; vx: number; vy: number } | null = null;
     let moved = 0;
+    // fingers (touch audit, 2026-12-12): two = pinch to zoom about their middle and slide with it; the click test by
+    // distance from the press (a finger's movementX is not to be trusted)
+    const fingers = new Map<number, [number, number]>();
+    let pinch: { d: number; px: number; py: number; k: number } | null = null;
+    let from: [number, number] = [0, 0];
+    const svgAt = (cx: number, cy: number): [number, number] => {
+      const m = this.svg.getScreenCTM();
+      if (!m) return [cx, cy];
+      const p = new DOMPoint(cx, cy).matrixTransform(m.inverse());
+      return [p.x, p.y];
+    };
+    const two = () => {
+      const [a, b] = [...fingers.values()];
+      return { d: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, mid: svgAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) };
+    };
     this.svg.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        fingers.set(e.pointerId, [e.clientX, e.clientY]);
+        if (fingers.size >= 2) {
+          drag = null; pan = null; moved = 99;
+          const { d, mid } = two();
+          // the sheet point under the fingers' middle stays under it
+          pinch = { d, px: (mid[0] - this.view.x) / this.view.k, py: (mid[1] - this.view.y) / this.view.k, k: this.view.k };
+          this.svg.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+      from = [e.clientX, e.clientY];
       moved = 0;
       const t = e.target as Element;
       if (t.closest('.sc-edit, [data-sheet]')) return;
@@ -799,7 +826,16 @@ export class SchematicView {
       this.svg.setPointerCapture(e.pointerId);
     });
     this.svg.addEventListener('pointermove', (e) => {
-      moved += Math.abs(e.movementX) + Math.abs(e.movementY);
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch) {
+        if (fingers.size < 2) return;
+        const { d, mid } = two();
+        const k = Math.max(0.1, Math.min(6, pinch.k * (d / pinch.d)));
+        this.view.k = k; this.view.x = mid[0] - k * pinch.px; this.view.y = mid[1] - k * pinch.py;
+        this.apply();
+        return;
+      }
+      moved = Math.max(moved, Math.hypot(e.clientX - from[0], e.clientY - from[1]));
       if (drag) {
         const [x, y] = this.ptSheet(e);
         if (drag.id === 'rail') { this.railX = Math.round(x - drag.dx); this.pos.rail = [this.railX, 0]; }
@@ -815,7 +851,9 @@ export class SchematicView {
         this.apply();
       }
     });
-    const end = () => {
+    const end = (e: PointerEvent) => {
+      fingers.delete(e.pointerId);
+      if (pinch) { if (fingers.size < 2) pinch = null; return; } // the finger left behind does nothing until lifted
       if (drag) { try { localStorage.setItem(POS_KEY, JSON.stringify(this.pos)); } catch { /* private window */ } }
       drag = null; pan = null;
     };

@@ -498,13 +498,14 @@ body.theme-wbs-dark .ir-pcb.wbs-mod {
 body.theme-wbs-dark .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #f4f6f5; }
 body.theme-wbs-dark .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 1px #2a6d43, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
 
-/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): Ward-Beck.com: a honeycomb cut out of the plate (user, 2026-12-12: "replace the speaker grill with this cutout pattern", "a cutout of honeycomb"): black hex holes, the plate's metal between. Worn by the M7886
+/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): Ward-Beck.com: a honeycomb cut out of the plate (user, 2026-12-12: "replace the speaker grill with this cutout pattern", "a cutout of honeycomb"): black hex holes, the plate's dark grey metal between. Worn by the M7886
    turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
 body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark {
   --spk-grille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='39.84' viewBox='0 0 23 39.84'%3E%3Cg fill='%23050607' stroke='%23000' stroke-width='0.6'%3E%3Cpath id='h' d='M0-9 7.8-4.5V4.5L0 9-7.8 4.5V-4.5Z'/%3E%3Cuse href='%23h' x='23'/%3E%3Cuse href='%23h' y='39.84'/%3E%3Cuse href='%23h' x='23' y='39.84'/%3E%3Cuse href='%23h' x='11.5' y='19.92'/%3E%3C/g%3E%3C/svg%3E");
   --spk-grille-size: 24px 41.6px;
-  --spk-grille-plate: #3b4046;
-  --spk-grille-rim: #2a2d31;
+  /* a dark grey plate, not a light one (user, 2026-12-12: "should be not light grey but a dark grey") */
+  --spk-grille-plate: #1d2023;
+  --spk-grille-rim: #141618;
 }
 
 /* ═════ red dot matrix → green (user, 2026-12-12: "this theme should have all green lights for routing not red") ═════
@@ -512,6 +513,12 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark {
    pickers, the rings, the keyboard), its list and its hover ring. Yellow (a user's label), blue and black stay. */
 body.theme-wbs-dark .dm-dots[fill="#ff3b2f"] { fill: #39ff6e; stroke: #39ff6e; }
 body.theme-wbs-dark .dm-dots[fill="rgba(255, 59, 47, 0.08)"] { fill: rgba(57, 255, 110, 0.08); stroke: rgba(57, 255, 110, 0.08); }
+/* the intercom's key strips too, lit and unlit (user, 2026-12-12: "when the DOTS are green the bg should be green not
+   red faint green not off red"): COMS screen() draws its off dots #2a0907 on a #0d0302 window */
+body.theme-wbs-dark .dm-dots[fill="#2a0907"] { fill: #082a12; stroke: #082a12; }
+body.theme-wbs-dark .coms-mod .coms-screen:not(.coms-yellow) { background: #020d05; }
+body.theme-wbs-dark .coms-mod .coms-screen:not(.coms-yellow) svg { filter: drop-shadow(0 0 1px rgba(57, 255, 110, 0.6)); }
+body.theme-wbs-dark .coms-mod .coms-pick.coms-screen:is(:hover, :focus-visible) { outline-color: rgba(57, 255, 110, 0.55); }
 body.theme-wbs-dark :is(.dm-select:hover, .dm-select:focus-visible, .wbs-sels-dm .wbs-sel:is(:hover, :focus-visible) > .dm-name) { outline-color: rgba(57, 255, 110, 0.55); }
 body.theme-wbs-dark .dm-menu { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(57, 255, 110, 0.35); }
 body.theme-wbs-dark .dm-menu :is(b, .sm-title, .sm-fam, .sm-none) { color: rgba(57, 255, 110, 0.6); }
