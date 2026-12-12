@@ -42,16 +42,20 @@ export const DM_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
  *  lines of it, a fault that needs help (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING") */
 export const DM_YELLOW = '#ffd21f';
 export const DM_YELLOW_OFF = 'rgba(255, 210, 31, 0.09)';
+/** black: dark dots on a lit glass, an LCD (user, 2026-12-12: the M4000's display "a blue screen like robins egg blue
+ *  with black dotted text") */
+export const DM_BLACK = '#0b1418';
+export const DM_BLACK_OFF = 'rgba(11, 20, 24, 0.07)';
 const PITCH = 6.2;
 const GAP = 3; // blank characters between the end of a scrolling name and its start again
 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** The screen's inside: an SVG `cols` characters wide, the name scrolling in it when it is longer. */
-export type DotColour = 'red' | 'green' | 'blue' | 'yellow';
+export type DotColour = 'red' | 'green' | 'blue' | 'yellow' | 'black';
 /** where a short name sits on its screen: from the left, or against the right (the second of a pair) */
 export type DotAlign = 'left' | 'right';
-const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF], yellow: [DM_YELLOW, DM_YELLOW_OFF] };
+const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF], yellow: [DM_YELLOW, DM_YELLOW_OFF], black: [DM_BLACK, DM_BLACK_OFF] };
 
 /** Dot matrix is a fixed width, always (user, 2026-12-06: "the dot matrix is a fixed width always"; it replaces the
  *  2026-12-05 "cheat this to fit" squeeze): every character the same cell everywhere, never narrowed. A name longer than
