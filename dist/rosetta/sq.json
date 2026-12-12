@@ -1444,7 +1444,8 @@
   "INTERCOM": "INTERKOM",
   "OUTPUTS": "DALJE",
   "PROCESSORS": "PËRPUNUES",
-  "SCIENCE": "SHKENCË"
+  "SCIENCE": "SHKENCË",
+  "kit": "kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz te LINJË #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Kopjo rreshtat e regjistrit të shfaqur (filtri zbatohet)",
   "Crosspoint matrix: inputs down, outputs across": "Matrica e pikave të kryqëzimit: hyrjet vertikalisht, daljet horizontalisht",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Ora aktuale (NRC/CHU) - Kliko për të hapur orën kryesore në ekran të plotë",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "SHPËRNDARJE: shpërndarës (DA) për rrjedha: një rrjedhë me çfarëdo gjerësie në hyrje, tetë dalje, e njëjta rrjedhë e njoftuar sërish me SDP të reja (me emrat e veta) në SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "SHPËRNDARJE: shpërndarës (DA) për rrjedha: një rrjedhë me çfarëdo gjerësie në hyrje (AES# / RAVENNA / SAP), tetë dalje, e njëjta rrjedhë e njoftuar sërish me SDP të reja (me emrat e veta) në SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: një ndërprerje që dëgjohet mbi programin; ndërsa flet, programi ulet përgjysmë (dhe ngrihet sërish brenda KOHË ZBEHJEJE)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: një ndërprerje që dëgjohet mbi programin; ndërsa flet, programi ulet përgjysmë (dhe ngrihet sërish brenda KOHË ZBEHJEJE)",
   "Data Stream (Scanalyzer Audio Eye)": "Rrjedhë të dhënash (Scanalyzer Audio Eye)",

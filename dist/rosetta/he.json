@@ -1444,7 +1444,8 @@
   "INTERCOM": "אינטרקום",
   "OUTPUTS": "יציאות",
   "PROCESSORS": "מעבדים",
-  "SCIENCE": "מדע"
+  "SCIENCE": "מדע",
+  "kit": "ערכה"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz אל קו #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "העתק את שורות היומן המוצגות (המסנן חל)",
   "Crosspoint matrix: inputs down, outputs across": "מטריצת נקודות הצטלבות: כניסות לאורך, יציאות לרוחב",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "השעה הנוכחית (NRC/CHU) - לחץ כדי לפתוח שעון ראשי במסך מלא",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "הפצה: מגברי הפצה (DA) לזרמים: זרם אחד בכל רוחב נכנס, שמונה יציאות, ואותו זרם מוכרז מחדש תחת SDP חדשים (בשמות משלהם) ב-SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "הפצה: מגברי הפצה (DA) לזרמים: זרם אחד בכל רוחב נכנס (AES# / RAVENNA / SAP), שמונה יציאות, ואותו זרם מוכרז מחדש תחת SDP חדשים (בשמות משלהם) ב-SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "דאקר — · דאקר: הפרעה שנשמעת מעל התוכנית; כל עוד היא מדברת, התוכנית יורדת לחצי (וחוזרת תוך זמן דעיכה)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "דאקר: הפרעה שנשמעת מעל התוכנית; כל עוד היא מדברת, התוכנית יורדת לחצי (וחוזרת תוך זמן דעיכה)",
   "Data Stream (Scanalyzer Audio Eye)": "זרם נתונים (Scanalyzer Audio Eye)",

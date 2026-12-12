@@ -1444,7 +1444,8 @@
   "INTERCOM": "INTERCOM",
   "OUTPUTS": "SORTIDAS",
   "PROCESSORS": "PROCESSURS",
-  "SCIENCE": "SCIENZA"
+  "SCIENCE": "SCIENZA",
+  "kit": "kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz a LINGIA #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Copiar las lingias dal protocol mussadas (il filter vala)",
   "Crosspoint matrix: inputs down, outputs across": "Matrix da puncts da cruschada: entradas engiu, sortidas en traviers",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Temp actual (NRC/CHU) - Cliccar per avrir l'ura master sin l'entir visur",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUZIUN: DAs per flux: in flux da mintga ladezza en, otg sortidas, il medem flux annunzià danovamain sut novs SDPs (agens nums) sin SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUZIUN: DAs per flux: in flux da mintga ladezza en (AES# / RAVENNA / SAP), otg sortidas, il medem flux annunzià danovamain sut novs SDPs (agens nums) sin SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: ina interrupziun, udida sur il program; durant ch'ella discurra va il program giu per la mesadad (e turna si en il TEMP DA FADE)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: ina interrupziun, udida sur il program; durant ch'ella discurra va il program giu per la mesadad (e turna si en il TEMP DA FADE)",
   "Data Stream (Scanalyzer Audio Eye)": "Flux da datas (egl audio dal Scanalyzer)",

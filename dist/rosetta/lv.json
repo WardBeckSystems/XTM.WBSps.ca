@@ -1444,7 +1444,8 @@
   "INTERCOM": "IEKŠSAKARI",
   "OUTPUTS": "IZEJAS",
   "PROCESSORS": "APSTRĀDE",
-  "SCIENCE": "ZINĀTNE"
+  "SCIENCE": "ZINĀTNE",
+  "kit": "komplekts"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LĪNIJA #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Kopēt redzamās žurnāla rindas (filtrs tiek piemērots)",
   "Crosspoint matrix: inputs down, outputs across": "Krustpunktu matrica: ieejas uz leju, izejas pāri",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Pašreizējais laiks (NRC/CHU) - Noklikšķiniet, lai atvērtu pilnekrāna galveno pulksteni",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "SADALE: straumju sadales pastiprinātāji: ieejā viena jebkura platuma straume, astoņas izejas — tā pati straume no jauna paziņota ar jauniem SDP (saviem nosaukumiem) caur SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "SADALE: straumju sadales pastiprinātāji: ieejā viena jebkura platuma straume (AES# / RAVENNA / SAP), astoņas izejas — tā pati straume no jauna paziņota ar jauniem SDP (saviem nosaukumiem) caur SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: pārtraukums, kas dzirdams pār programmu; kamēr tas runā, programma noiet līdz pusei (un atgriežas iestatītajā laikā PĀREJAS LAIKS)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: pārtraukums, kas dzirdams pār programmu; kamēr tas runā, programma noiet līdz pusei (un atgriežas iestatītajā laikā PĀREJAS LAIKS)",
   "Data Stream (Scanalyzer Audio Eye)": "Datu straume (Scanalyzer audio acs)",

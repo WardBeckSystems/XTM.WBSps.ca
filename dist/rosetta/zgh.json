@@ -1444,7 +1444,8 @@
   "INTERCOM": "ⴰⵏⵎⵢⴰⵡⴰⵍ",
   "OUTPUTS": "ⵉⴼⴼⵓⵖⵏ",
   "PROCESSORS": "ⵉⵎⵙⵙⵓⴳⴰⵔⵏ",
-  "SCIENCE": "ⵜⵓⵙⵙⵏⴰ"
+  "SCIENCE": "ⵜⵓⵙⵙⵏⴰ",
+  "kit": "kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → ⴰⵣⵔⵉⴳ #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "ⵙⵏⵖⵍ ⵉⵣⵔⵉⴳⵏ ⵏ ⵓⵙⵎⵎⴰⵔⵙ ⵉⵜⵜⵓⵙⴽⴰⵏⵏ (ⴰⵙⵙⵓⴼⵙ ⵉⵙⵙⵏⵜⴰⵍ)",
   "Crosspoint matrix: inputs down, outputs across": "ⵜⴰⵎⴰⵜⵔⵉⵙⵜ ⵏ ⵜⵏⵇⵇⵉⴹⵉⵏ ⵏ ⵓⵎⵢⴰⵏⵏⴰⵢ: ⵉⴽⵛⵛⵓⵎⵏ ⵙ ⵓⴷⴷⴰⵢ, ⵉⴼⴼⵓⵖⵏ ⵙ ⵜⵙⴳⴰ",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "ⴰⴽⵓⴷ ⵏ ⵖⵉⵍⴰ (NRC/CHU) - ⴽⵍⵉⴽⵉ ⴰⴷ ⵜⵕⵥⵎⴷ ⵜⴰⵙⵔⴰⴳⵜ ⵜⴰⴳⵊⴷⴰⵏⵜ ⵙ ⵓⴳⴷⵉⴷ ⴰⴽⴽⵡ",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ⴰⴱⴹⴰ: DA ⵉ ⵉⵙⵓⴷⴷⵎⵏ: ⵢⴰⵏ ⵓⵙⵓⴷⴷⵎ ⵏ ⴽⵓ ⵜⵉⵔⵡⵙⵜ ⴳ ⵓⴽⵛⵛⵓⵎ, ⵜⴰⵎ ⵏ ⵉⴼⴼⵓⵖⵏ, ⵢⴰⵏ ⵡⴰⵏⴰⵡ ⵏ ⵓⵙⵓⴷⴷⵎ ⵉⵜⵜⵓⵙⵙⴼⵍⴷ ⴷⴰⵖ ⵙ SDP ⵉⵎⴰⵢⵏⵓⵜⵏ (ⵉⵙⵎⴰⵡⵏ ⵏⵏⵙⵏ) ⵅⴼ SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ⴰⴱⴹⴰ: DA ⵉ ⵉⵙⵓⴷⴷⵎⵏ: ⵢⴰⵏ ⵓⵙⵓⴷⴷⵎ ⵏ ⴽⵓ ⵜⵉⵔⵡⵙⵜ ⴳ ⵓⴽⵛⵛⵓⵎ (AES# / RAVENNA / SAP), ⵜⴰⵎ ⵏ ⵉⴼⴼⵓⵖⵏ, ⵢⴰⵏ ⵡⴰⵏⴰⵡ ⵏ ⵓⵙⵓⴷⴷⵎ ⵉⵜⵜⵓⵙⵙⴼⵍⴷ ⴷⴰⵖ ⵙ SDP ⵉⵎⴰⵢⵏⵓⵜⵏ (ⵉⵙⵎⴰⵡⵏ ⵏⵏⵙⵏ) ⵅⴼ SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "ⴰⵎⵙⵙⵓⴷⵙ — · ⴰⵎⵙⵙⵓⴷⵙ: ⴰⴱⵜⵜⵓ ⵉⵜⵜⵓⵙⵍⴰⵏ ⴰⴼⵍⵍⴰ ⵏ ⵓⵖⴰⵡⴰⵙ; ⵎⴰⵏⴰⴽⵓⴷ ⵉⵙⴰⵡⵍ, ⴰⵖⴰⵡⴰⵙ ⵉⵜⵜⵔⵓⵙ ⴰⵔ ⴰⵣⴳⵏ (ⵉⵜⵜⵓⵖⴰⵍ ⴰⴼⵍⵍⴰ ⴳ: ⴰⴽⵓⴷ ⵏ ⵓⵙⵖⴰⵡⵙ)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "ⴰⵎⵙⵙⵓⴷⵙ: ⴰⴱⵜⵜⵓ ⵉⵜⵜⵓⵙⵍⴰⵏ ⴰⴼⵍⵍⴰ ⵏ ⵓⵖⴰⵡⴰⵙ; ⵎⴰⵏⴰⴽⵓⴷ ⵉⵙⴰⵡⵍ, ⴰⵖⴰⵡⴰⵙ ⵉⵜⵜⵔⵓⵙ ⴰⵔ ⴰⵣⴳⵏ (ⵉⵜⵜⵓⵖⴰⵍ ⴰⴼⵍⵍⴰ ⴳ: ⴰⴽⵓⴷ ⵏ ⵓⵙⵖⴰⵡⵙ)",
   "Data Stream (Scanalyzer Audio Eye)": "ⴰⵙⵓⴷⴷⵎ ⵏ ⵉⵙⴼⴽⴰ (ⵜⵉⵟⵟ ⵏ ⵓⵎⵙⵍⴰⵢ Scanalyzer)",

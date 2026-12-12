@@ -1444,7 +1444,8 @@
   "INPUTS": "مداخل",
   "OUTPUTS": "مخارج",
   "PROCESSORS": "معالجات",
-  "SCIENCE": "علوم"
+  "SCIENCE": "علوم",
+  "kit": "مجموعة"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz إلى خط #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "نسخ أسطر السجل المعروضة (يُطبَّق المرشح)",
   "Crosspoint matrix: inputs down, outputs across": "مصفوفة نقاط التقاطع: المداخل عموديًا، والمخارج أفقيًا",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "الوقت الحالي (NRC/CHU) - انقر لفتح الساعة الرئيسية بملء الشاشة",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "التوزيع: موزعات للبث: بث واحد بأي عدد من القنوات يدخل، وثمانية مخارج، والبث نفسه مُعلَن من جديد تحت SDP جديدة (بأسماء خاصة) على SAP و RAVENNA و NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "التوزيع: موزعات للبث: بث واحد بأي عدد من القنوات يدخل (AES# / RAVENNA / SAP)، وثمانية مخارج، والبث نفسه مُعلَن من جديد تحت SDP جديدة (بأسماء خاصة) على SAP و RAVENNA و NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "داكر — · داكر: مقاطعة تُسمع فوق البرنامج؛ ما دامت تتكلم ينخفض البرنامج إلى النصف (ويعود خلال وقت التلاشي)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "داكر: مقاطعة تُسمع فوق البرنامج؛ ما دامت تتكلم ينخفض البرنامج إلى النصف (ويعود خلال وقت التلاشي)",
   "Data Stream (Scanalyzer Audio Eye)": "بث البيانات (Scanalyzer Audio Eye)",

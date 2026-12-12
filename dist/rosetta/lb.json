@@ -1444,7 +1444,8 @@
   "CAPTURE": "OPNAM",
   "INPUTS": "AGÄNG",
   "INTERCOM": "INTERCOM",
-  "OUTPUTS": "AUSGÄNG"
+  "OUTPUTS": "AUSGÄNG",
+  "kit": "Kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz op LEITUNG #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Déi gewisen Protokollzeilen kopéieren (de Filter gëllt)",
   "Crosspoint matrix: inputs down, outputs across": "Koppelpunktmatrix: Agäng no ënnen, Ausgäng no riets",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Aktuell Zäit (NRC/CHU) - Klicken, fir d'Master-Auer am Vollbild opzemaachen",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "VERDEELUNG: Verdeelverstärker fir Stréim: ee Stroum vun all Breet eran, aacht Ausgäng, dee selwechte Stroum nach eng Kéier ënner neien SDPen (eegen Nimm) op SAP, RAVENNA, NMOS ugekënnegt",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "VERDEELUNG: Verdeelverstärker fir Stréim: ee Stroum vun all Breet eran (AES# / RAVENNA / SAP), aacht Ausgäng, dee selwechte Stroum nach eng Kéier ënner neien SDPen (eegen Nimm) op SAP, RAVENNA, NMOS ugekënnegt",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: eng Ënnerbriechung, iwwer dem Programm ze héieren; soulaang se schwätzt, geet de Programm op d'Halschent erof (an der BLENDZÄIT erëm erop)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: eng Ënnerbriechung, iwwer dem Programm ze héieren; soulaang se schwätzt, geet de Programm op d'Halschent erof (an der BLENDZÄIT erëm erop)",
   "Data Stream (Scanalyzer Audio Eye)": "Datestroum (Scanalyzer Audio Eye)",

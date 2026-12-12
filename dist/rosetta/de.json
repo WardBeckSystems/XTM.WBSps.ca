@@ -1444,7 +1444,8 @@
   "CAPTURE": "AUFNAHME",
   "INPUTS": "EINGÄNGE",
   "INTERCOM": "INTERCOM",
-  "OUTPUTS": "AUSGÄNGE"
+  "OUTPUTS": "AUSGÄNGE",
+  "kit": "Kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz auf LEITUNG #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Angezeigte Logzeilen kopieren (Filter gilt)",
   "Crosspoint matrix: inputs down, outputs across": "Kreuzschiene: Eingänge senkrecht, Ausgänge waagerecht",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Aktuelle Zeit (NRC/CHU) - Klicken für die Hauptuhr im Vollbild",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "VERTEILUNG: Verteilverstärker für Streams: ein Stream beliebiger Breite hinein, acht Ausgänge, derselbe Stream unter neuen SDPs (eigene Namen) erneut auf SAP, RAVENNA, NMOS angekündigt",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "VERTEILUNG: Verteilverstärker für Streams: ein Stream beliebiger Breite hinein (AES# / RAVENNA / SAP), acht Ausgänge, derselbe Stream unter neuen SDPs (eigene Namen) erneut auf SAP, RAVENNA, NMOS angekündigt",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: eine Durchsage über dem Programm; solange sie spricht, wird das Programm halb abgesenkt (und kommt in der BLENDZEIT wieder hoch)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: eine Durchsage über dem Programm; solange sie spricht, wird das Programm halb abgesenkt (und kommt in der BLENDZEIT wieder hoch)",
   "Data Stream (Scanalyzer Audio Eye)": "Datenstrom (Scanalyzer Audio Eye)",

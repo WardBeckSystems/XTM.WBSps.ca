@@ -1444,7 +1444,8 @@
   "INTERCOM": "INTERKOM",
   "OUTPUTS": "IZHODI",
   "PROCESSORS": "OBDELAVA",
-  "SCIENCE": "ZNANOST"
+  "SCIENCE": "ZNANOST",
+  "kit": "komplet"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINIJA #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Kopiraj prikazane vrstice dnevnika (filter velja)",
   "Crosspoint matrix: inputs down, outputs across": "Matrika križnih točk: vhodi navzdol, izhodi počez",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Trenutni čas (NRC/CHU) – kliknite za glavno uro čez cel zaslon",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUCIJA: razdelilni ojačevalniki za tokove: en vhodni tok poljubne širine, osem izhodov, isti tok znova objavljen pod novimi SDP (z lastnimi imeni) na SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUCIJA: razdelilni ojačevalniki za tokove: en vhodni tok poljubne širine (AES# / RAVENNA / SAP), osem izhodov, isti tok znova objavljen pod novimi SDP (z lastnimi imeni) na SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: prekinitev, ki se sliši čez program; medtem ko govori, se program spusti na pol (vrnitev gor: ČAS PREHODA)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: prekinitev, ki se sliši čez program; medtem ko govori, se program spusti na pol (vrnitev gor: ČAS PREHODA)",
   "Data Stream (Scanalyzer Audio Eye)": "Podatkovni tok (Scanalyzer Audio Eye)",

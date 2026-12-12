@@ -1444,7 +1444,8 @@
   "INTERCOM": "ІНТЕРКОМ",
   "OUTPUTS": "ВИХОДИ",
   "PROCESSORS": "ОБРОБКА",
-  "SCIENCE": "НАУКА"
+  "SCIENCE": "НАУКА",
+  "kit": "комплект"
  },
  "sentences": {
   "# Hz to LINE #": "Маршрут: # Hz → ЛІНІЯ #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Копіювати показані рядки журналу (з урахуванням фільтра)",
   "Crosspoint matrix: inputs down, outputs across": "Комутаційна матриця: входи по вертикалі, виходи по горизонталі",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Поточний час (NRC/CHU) — клацніть, щоб відкрити головний годинник на весь екран",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "РОЗПОДІЛ: розподільчі підсилювачі для потоків: один потік будь-якої ширини на вході, вісім виходів, той самий потік оголошено знову під новими SDP (власні назви) у SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "РОЗПОДІЛ: розподільчі підсилювачі для потоків: один потік будь-якої ширини на вході (AES# / RAVENNA / SAP), вісім виходів, той самий потік оголошено знову під новими SDP (власні назви) у SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "ДАКЕР — · ДАКЕР: переривання поверх програми; поки воно звучить, програма стишується наполовину (повертається за ЧАС ПЕРЕХОДУ)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "ДАКЕР: переривання поверх програми; поки воно звучить, програма стишується наполовину (повертається за ЧАС ПЕРЕХОДУ)",
   "Data Stream (Scanalyzer Audio Eye)": "Потік даних (аудіооко Scanalyzer)",

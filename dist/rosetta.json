@@ -4372,6 +4372,9 @@
   },
   {
    "en": "OUTPUTS"
+  },
+  {
+   "en": "kit"
   }
  ],
  "sentences": [
@@ -4601,7 +4604,7 @@
   "Copy the log lines shown (filter applies)",
   "Crosspoint matrix: inputs down, outputs across",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)",
   "Data Stream (Scanalyzer Audio Eye)",

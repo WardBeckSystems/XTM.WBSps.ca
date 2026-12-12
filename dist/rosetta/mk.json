@@ -1444,7 +1444,8 @@
   "INTERCOM": "ИНТЕРКОМ",
   "OUTPUTS": "ИЗЛЕЗИ",
   "PROCESSORS": "ОБРАБОТКА",
-  "SCIENCE": "НАУКА"
+  "SCIENCE": "НАУКА",
+  "kit": "комплет"
  },
  "sentences": {
   "# Hz to LINE #": "Рута: # Hz → ЛИНИЈА #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Копирај ги прикажаните редови од логот (филтерот важи)",
   "Crosspoint matrix: inputs down, outputs across": "Матрица на точки на вкрстување: влезовите надолу, излезите напреку",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Тековно време (NRC/CHU) — кликнете за главниот часовник на цел екран",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ДИСТРИБУЦИЈА: дистрибутивни засилувачи за текови: еден тек со која било ширина влегува, осум излези, истиот тек повторно објавен под нови SDP (со сопствени имиња) на SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ДИСТРИБУЦИЈА: дистрибутивни засилувачи за текови: еден тек со која било ширина влегува (AES# / RAVENNA / SAP), осум излези, истиот тек повторно објавен под нови SDP (со сопствени имиња) на SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "ДАКЕР — · ДАКЕР: прекин што се слуша над програмата; додека трае, програмата се спушта на половина (враќање: ВРЕМЕ НА ПРЕТОПУВАЊЕ)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "ДАКЕР: прекин што се слуша над програмата; додека трае, програмата се спушта на половина (враќање: ВРЕМЕ НА ПРЕТОПУВАЊЕ)",
   "Data Stream (Scanalyzer Audio Eye)": "Тек на податоци (аудио око Scanalyzer)",

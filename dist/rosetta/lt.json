@@ -1444,7 +1444,8 @@
   "INPUTS": "ĮĖJIMAI",
   "OUTPUTS": "IŠĖJIMAI",
   "PROCESSORS": "APDOROJIMAS",
-  "SCIENCE": "MOKSLAS"
+  "SCIENCE": "MOKSLAS",
+  "kit": "rinkinys"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINIJA #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Kopijuoti rodomas žurnalo eilutes (taikomas filtras)",
   "Crosspoint matrix: inputs down, outputs across": "Kryžminių taškų matrica: įėjimai žemyn, išėjimai skersai",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Dabartinis laikas (NRC/CHU) – spustelėkite, kad atvertumėte pagrindinį laikrodį visame ekrane",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "PASKIRSTYMAS: srautų skirstytuvai: vienas bet kokio pločio srautas įėjime, aštuoni išėjimai – tas pats srautas iš naujo paskelbiamas su naujais SDP (savais pavadinimais) per SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "PASKIRSTYMAS: srautų skirstytuvai: vienas bet kokio pločio srautas įėjime (AES# / RAVENNA / SAP), aštuoni išėjimai – tas pats srautas iš naujo paskelbiamas su naujais SDP (savais pavadinimais) per SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: pertraukimas, girdimas virš programos; kol jis kalba, programa nuslopinama perpus (grįžta per laiką, nustatytą rankenėle PERĖJIMO LAIKAS)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: pertraukimas, girdimas virš programos; kol jis kalba, programa nuslopinama perpus (grįžta per laiką, nustatytą rankenėle PERĖJIMO LAIKAS)",
   "Data Stream (Scanalyzer Audio Eye)": "Duomenų srautas (Scanalyzer Audio Eye)",

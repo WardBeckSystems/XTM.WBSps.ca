@@ -1444,7 +1444,8 @@
   "INPUTS": "GİRİŞLƏR",
   "INTERCOM": "İNTERKOM",
   "OUTPUTS": "ÇIXIŞLAR",
-  "SCIENCE": "ELM"
+  "SCIENCE": "ELM",
+  "kit": "dəst"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → XƏTT #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Göstərilən jurnal sətirlərini kopyala (filtr tətbiq olunur)",
   "Crosspoint matrix: inputs down, outputs across": "Kəsişmə nöqtələri matrisi: girişlər şaquli, çıxışlar üfüqi",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Cari vaxt (NRC/CHU) - tam ekran baş saatı açmaq üçün klikləyin",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "PAYLANMA: axınlar üçün paylayıcı gücləndiricilər (DA): istənilən enli bir axın girir, səkkiz çıxış; eyni axın yeni SDP-lərlə (öz adları ilə) SAP, RAVENNA və NMOS-da yenidən elan olunur",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "PAYLANMA: axınlar üçün paylayıcı gücləndiricilər (DA): istənilən enli bir axın girir (AES# / RAVENNA / SAP), səkkiz çıxış; eyni axın yeni SDP-lərlə (öz adları ilə) SAP, RAVENNA və NMOS-da yenidən elan olunur",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: proqramın üstündə eşidilən araya girən səs; o danışarkən proqram yarıya qədər enir (KEÇİD VAXTI ərzində geri qalxır)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: proqramın üstündə eşidilən araya girən səs; o danışarkən proqram yarıya qədər enir (KEÇİD VAXTI ərzində geri qalxır)",
   "Data Stream (Scanalyzer Audio Eye)": "Məlumat axını (Scanalyzer Audio Eye)",

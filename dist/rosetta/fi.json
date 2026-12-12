@@ -1444,7 +1444,8 @@
   "INTERCOM": "INTERCOM",
   "OUTPUTS": "LÄHDÖT",
   "PROCESSORS": "KÄSITTELY",
-  "SCIENCE": "TIEDE"
+  "SCIENCE": "TIEDE",
+  "kit": "pakkaus"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → LINJA #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Kopioi näkyvät lokirivit (suodatin huomioidaan)",
   "Crosspoint matrix: inputs down, outputs across": "Ristikytkentämatriisi: tulot pystysuunnassa, lähdöt vaakasuunnassa",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Nykyinen aika (NRC/CHU) – avaa koko näytön pääkello napsauttamalla",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "JAKELU: jakovahvistimet virroille: yksi minkä tahansa levyinen virta sisään, kahdeksan lähtöä, sama virta ilmoitettuna uudelleen uusilla SDP:illä (omat nimet) SAP:ssa, RAVENNAssa ja NMOS:ssa",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "JAKELU: jakovahvistimet virroille: yksi minkä tahansa levyinen virta sisään (AES# / RAVENNA / SAP), kahdeksan lähtöä, sama virta ilmoitettuna uudelleen uusilla SDP:illä (omat nimet) SAP:ssa, RAVENNAssa ja NMOS:ssa",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: keskeytys, joka kuuluu ohjelman päältä; sen puhuessa ohjelma laskee puoleen väliin (ja nousee takaisin HÄIVYTYSAIKA-asetuksen ajassa)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: keskeytys, joka kuuluu ohjelman päältä; sen puhuessa ohjelma laskee puoleen väliin (ja nousee takaisin HÄIVYTYSAIKA-asetuksen ajassa)",
   "Data Stream (Scanalyzer Audio Eye)": "Datavirta (Scanalyzer Audio Eye)",

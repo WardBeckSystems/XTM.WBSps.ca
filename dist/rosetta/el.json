@@ -1444,7 +1444,8 @@
   "CAPTURE": "ΚΑΤΑΓΡΑΦΗ",
   "INPUTS": "ΕΙΣΟΔΟΙ",
   "OUTPUTS": "ΕΞΟΔΟΙ",
-  "SCIENCE": "ΕΠΙΣΤΗΜΗ"
+  "SCIENCE": "ΕΠΙΣΤΗΜΗ",
+  "kit": "κιτ"
  },
  "sentences": {
   "# Hz to LINE #": "Δρομολόγηση: # Hz → ΓΡΑΜΜΗ #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Αντιγραφή των γραμμών του log που φαίνονται (ισχύει το φίλτρο)",
   "Crosspoint matrix: inputs down, outputs across": "Πίνακας σημείων μεταγωγής: είσοδοι κάθετα, έξοδοι οριζόντια",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Τρέχουσα ώρα (NRC/CHU) - Κλικ για άνοιγμα του κύριου ρολογιού σε πλήρη οθόνη",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ΔΙΑΝΟΜΗ: ενισχυτές διανομής για ροές: μία ροή οποιουδήποτε πλάτους στην είσοδο, οκτώ έξοδοι, η ίδια ροή αναγγέλλεται ξανά με νέα SDP (δικά τους ονόματα) σε SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ΔΙΑΝΟΜΗ: ενισχυτές διανομής για ροές: μία ροή οποιουδήποτε πλάτους στην είσοδο (AES# / RAVENNA / SAP), οκτώ έξοδοι, η ίδια ροή αναγγέλλεται ξανά με νέα SDP (δικά τους ονόματα) σε SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: μια παρεμβολή που ακούγεται πάνω από το πρόγραμμα· όσο μιλά, το πρόγραμμα χαμηλώνει στο μισό (και ανεβαίνει ξανά μέσα στο ΧΡΟΝΟΣ FADE)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: μια παρεμβολή που ακούγεται πάνω από το πρόγραμμα· όσο μιλά, το πρόγραμμα χαμηλώνει στο μισό (και ανεβαίνει ξανά μέσα στο ΧΡΟΝΟΣ FADE)",
   "Data Stream (Scanalyzer Audio Eye)": "Ροή δεδομένων (Scanalyzer Audio Eye)",

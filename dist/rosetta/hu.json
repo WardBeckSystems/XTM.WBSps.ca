@@ -1444,7 +1444,8 @@
   "INPUTS": "BEMENETEK",
   "INTERCOM": "INTERCOM",
   "OUTPUTS": "KIMENETEK",
-  "SCIENCE": "TUDOMÁNY"
+  "SCIENCE": "TUDOMÁNY",
+  "kit": "készlet"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz → VONAL #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "A megjelenített naplósorok másolása (a szűrő érvényes)",
   "Crosspoint matrix: inputs down, outputs across": "Keresztpont-mátrix: bemenetek lefelé, kimenetek vízszintesen",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Pontos idő (NRC/CHU) - kattintson a teljes képernyős főóra megnyitásához",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ELOSZTÁS: elosztóerősítők streamekhez: egy tetszőleges szélességű stream be, nyolc kimenet, ugyanaz a stream új SDP-kkel (saját nevekkel) újra bejelentve SAP-on, RAVENNA-n, NMOS-on",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "ELOSZTÁS: elosztóerősítők streamekhez: egy tetszőleges szélességű stream be (AES# / RAVENNA / SAP), nyolc kimenet, ugyanaz a stream új SDP-kkel (saját nevekkel) újra bejelentve SAP-on, RAVENNA-n, NMOS-on",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: a megszakítás a műsor fölött szól; amíg beszél, a műsor félig lehalkul (az ÁTTŰNÉSI IDŐ alatt visszaáll)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: a megszakítás a műsor fölött szól; amíg beszél, a műsor félig lehalkul (az ÁTTŰNÉSI IDŐ alatt visszaáll)",
   "Data Stream (Scanalyzer Audio Eye)": "Adatfolyam (Scanalyzer Audio Eye)",

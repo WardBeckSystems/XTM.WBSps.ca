@@ -1444,7 +1444,8 @@
   "INPUTS": "IONCHUIR",
   "INTERCOM": "IDIRCHUM",
   "OUTPUTS": "ASCHUIR",
-  "SCIENCE": "EOLAÍOCHT"
+  "SCIENCE": "EOLAÍOCHT",
+  "kit": "trealamh"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz chuig LÍNE #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Cóipeáil na línte loga a thaispeántar (bíonn an scagaire i bhfeidhm)",
   "Crosspoint matrix: inputs down, outputs across": "Maitrís crosphointí: ionchuir síos, aschuir trasna",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Am Reatha (NRC/CHU) - Cliceáil chun an Máistirchlog Lánscáileáin a oscailt",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DÁILEADH: DAnna do shruthanna: sruth d'aon leithead isteach, ocht n-aschur, an sruth céanna fógartha arís faoi SDPanna nua (a n-ainmneacha féin) ar SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DÁILEADH: DAnna do shruthanna: sruth d'aon leithead isteach (AES# / RAVENNA / SAP), ocht n-aschur, an sruth céanna fógartha arís faoi SDPanna nua (a n-ainmneacha féin) ar SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: idirbhriseadh, cloiste os cionn an chláir; fad is a labhraíonn sé téann an clár leath bealaigh síos (agus suas arís laistigh den AM CÉIMNITHE)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: idirbhriseadh, cloiste os cionn an chláir; fad is a labhraíonn sé téann an clár leath bealaigh síos (agus suas arís laistigh den AM CÉIMNITHE)",
   "Data Stream (Scanalyzer Audio Eye)": "Sruth Sonraí (Súil Fuaime an Scanalyzer)",

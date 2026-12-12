@@ -1444,7 +1444,8 @@
   "INPUTS": "ENTRADAS",
   "INTERCOM": "INTERCOM",
   "OUTPUTS": "SALIDAS",
-  "SCIENCE": "CIENCIA"
+  "SCIENCE": "CIENCIA",
+  "kit": "kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz a LÍNEA #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Copiar las líneas de registro mostradas (se aplica el filtro)",
   "Crosspoint matrix: inputs down, outputs across": "Matriz de puntos de cruce: entradas en vertical, salidas en horizontal",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Hora actual (NRC/CHU) - Clic para abrir el reloj maestro a pantalla completa",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUCIÓN: DA para flujos: entra un flujo de cualquier anchura, ocho salidas, el mismo flujo anunciado de nuevo con SDP nuevos (nombres propios) en SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUCIÓN: DA para flujos: entra un flujo de cualquier anchura (AES# / RAVENNA / SAP), ocho salidas, el mismo flujo anunciado de nuevo con SDP nuevos (nombres propios) en SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: una interrupción que se oye sobre el programa; mientras habla, el programa baja a la mitad (y vuelve a subir en el TIEMPO DE FUNDIDO)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: una interrupción que se oye sobre el programa; mientras habla, el programa baja a la mitad (y vuelve a subir en el TIEMPO DE FUNDIDO)",
   "Data Stream (Scanalyzer Audio Eye)": "Flujo de datos (ojo de audio del Scanalyzer)",

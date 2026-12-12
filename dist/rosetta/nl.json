@@ -1444,7 +1444,8 @@
   "INTERCOM": "INTERCOM",
   "OUTPUTS": "UITGANGEN",
   "PROCESSORS": "PROCESSORS",
-  "SCIENCE": "WETENSCHAP"
+  "SCIENCE": "WETENSCHAP",
+  "kit": "kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz naar LIJN #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Kopieer de getoonde logregels (filter geldt)",
   "Crosspoint matrix: inputs down, outputs across": "Kruispuntmatrix: ingangen verticaal, uitgangen horizontaal",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Huidige tijd (NRC/CHU) - Klik om de Master Clock schermvullend te openen",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUTIE: DA's voor streams: één stream van elke breedte erin, acht uitgangen, dezelfde stream opnieuw aangekondigd onder nieuwe SDP's (eigen namen) op SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUTIE: DA's voor streams: één stream van elke breedte erin (AES# / RAVENNA / SAP), acht uitgangen, dezelfde stream opnieuw aangekondigd onder nieuwe SDP's (eigen namen) op SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: een onderbreking die boven het programma uit klinkt; zolang die spreekt, zakt het programma half weg (en komt in de FADETIJD weer terug)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: een onderbreking die boven het programma uit klinkt; zolang die spreekt, zakt het programma half weg (en komt in de FADETIJD weer terug)",
   "Data Stream (Scanalyzer Audio Eye)": "Datastroom (Scanalyzer Audio Eye)",

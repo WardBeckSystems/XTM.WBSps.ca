@@ -1444,7 +1444,8 @@
   "INTERCOM": "INTERCOM",
   "OUTPUTS": "IEȘIRI",
   "PROCESSORS": "PROCESOARE",
-  "SCIENCE": "ȘTIINȚĂ"
+  "SCIENCE": "ȘTIINȚĂ",
+  "kit": "kit"
  },
  "sentences": {
   "# Hz to LINE #": "# Hz către LINIE #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Copiază liniile de jurnal afișate (se aplică filtrul)",
   "Crosspoint matrix: inputs down, outputs across": "Matrice de puncte de comutare: intrările pe verticală, ieșirile pe orizontală",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Ora curentă (NRC/CHU) - Clic pentru a deschide ceasul principal pe tot ecranul",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUȚIE: amplificatoare de distribuție pentru fluxuri: un flux de orice lățime la intrare, opt ieșiri, același flux anunțat din nou sub SDP-uri noi (cu nume proprii) pe SAP, RAVENNA, NMOS",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "DISTRIBUȚIE: amplificatoare de distribuție pentru fluxuri: un flux de orice lățime la intrare (AES# / RAVENNA / SAP), opt ieșiri, același flux anunțat din nou sub SDP-uri noi (cu nume proprii) pe SAP, RAVENNA, NMOS",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: o întrerupere auzită peste program; cât timp vorbește, programul coboară la jumătate (și revine pe durata TIMP FADE)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: o întrerupere auzită peste program; cât timp vorbește, programul coboară la jumătate (și revine pe durata TIMP FADE)",
   "Data Stream (Scanalyzer Audio Eye)": "Flux de date (ochiul audio Scanalyzer)",

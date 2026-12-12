@@ -1444,7 +1444,8 @@
   "INTERCOM": "INTERCOM",
   "OUTPUTS": "VÄLJUNDID",
   "PROCESSORS": "TÖÖTLUS",
-  "SCIENCE": "TEADUS"
+  "SCIENCE": "TEADUS",
+  "kit": "komplekt"
  },
  "sentences": {
   "# Hz to LINE #": "Suuna # Hz → LIIN #",
@@ -1673,7 +1674,7 @@
   "Copy the log lines shown (filter applies)": "Kopeeri näidatud logiread (filter kehtib)",
   "Crosspoint matrix: inputs down, outputs across": "Ristpunktimaatriks: sisendid vertikaalselt, väljundid horisontaalselt",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock": "Praegune aeg (NRC/CHU) – klõpsa, et avada täisekraani peakell",
-  "DISTRIBUTION: DAs for streams: one stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "JAOTUS: voogude jaotusvõimendid: üks mis tahes laiusega voog sisse, kaheksa väljundit, sama voog uuesti teatatud uute SDP-dega (oma nimedega) SAP, RAVENNA, NMOS kaudu",
+  "DISTRIBUTION: DAs for streams: one AES# / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS": "JAOTUS: voogude jaotusvõimendid: üks mis tahes laiusega voog sisse (AES# / RAVENNA / SAP), kaheksa väljundit, sama voog uuesti teatatud uute SDP-dega (oma nimedega) SAP, RAVENNA, NMOS kaudu",
   "DUCKER — · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER — · DUCKER: katkestus, mis kõlab üle programmi; kuni see räägib, langeb programmi tase poole võrra (ja tõuseb tagasi aja jooksul, mille määrab ÜLEMINEKUAEG)",
   "DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)": "DUCKER: katkestus, mis kõlab üle programmi; kuni see räägib, langeb programmi tase poole võrra (ja tõuseb tagasi aja jooksul, mille määrab ÜLEMINEKUAEG)",
   "Data Stream (Scanalyzer Audio Eye)": "Andmevoog (Scanalyzer Audio Eye)",
