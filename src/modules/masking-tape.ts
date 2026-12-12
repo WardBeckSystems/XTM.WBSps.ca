@@ -125,19 +125,19 @@ const fitKey = new WeakMap<HTMLElement, string>();
 
 function fitTape(el: HTMLElement): void {
   const text = el.querySelector<HTMLElement>(':scope > .mtape-text');
-  if (!text || el.querySelector('.mtape-in')) return;
+  if (!text || el.querySelector('.mtape-in')) { el.classList.remove('mtape-fitting'); return; }
   const cs = getComputedStyle(el);
   const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   let H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   if (W < 4 || H < 4) return;
   const key = `${text.textContent}|${W.toFixed(1)}|${H.toFixed(1)}|${document.documentElement.dataset.tapeStyle ?? ''}`;
-  if (fitKey.get(el) === key) return;
+  if (fitKey.get(el) === key) { el.classList.remove('mtape-fitting'); return; }
   // is the piece's height its own? (without the text it keeps it; a piece sized by its text has nothing to fill)
   const was = text.style.cssText;
   text.style.display = 'none';
   const bare = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   text.style.cssText = was;
-  if (bare < H * 0.6) { fitKey.set(el, key); return; }
+  if (bare < H * 0.6) { fitKey.set(el, key); el.classList.remove('mtape-fitting'); return; }
   H = bare;
   // largest size whose layout fits: words whole, at most two lines (the tape's own clamp)
   text.style.cssText = `${was};-webkit-line-clamp:unset;line-clamp:none;overflow-wrap:normal;word-break:normal;overflow:visible;max-width:${W}px;display:block`;
@@ -150,8 +150,12 @@ function fitTape(el: HTMLElement): void {
   if (!fits(lo)) hi = lo;
   else for (let i = 0; i < 9 && hi - lo > 0.4; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
   text.style.cssText = was;
-  text.style.fontSize = `${Math.floor(lo * 10) / 10}px`;
+  // words whole as measured (user, 2026-12-12: "PANTR / Y"), and a little under the largest that fit, so the tape's own
+  // layout (its tilt, its letters' spacing) never tips a word onto a line of its own
+  text.style.overflowWrap = 'normal'; text.style.wordBreak = 'normal';
+  text.style.fontSize = `${Math.floor(lo * 0.97 * 10) / 10}px`;
   fitKey.set(el, key);
+  el.classList.remove('mtape-fitting');
 }
 
 function initTapeFit(): void {
@@ -165,7 +169,9 @@ function initTapeFit(): void {
   const take = (root: ParentNode) => {
     const list = root instanceof HTMLElement && root.matches('.mtape') ? [root] : [];
     root.querySelectorAll?.<HTMLElement>('.mtape').forEach((t) => list.push(t));
-    for (const t of list) { if (!seen.has(t)) { seen.add(t); ro.observe(t); } queue(t); }
+    // a new piece's lettering waits, unseen, until it is fitted (user, 2026-12-12: "these get drawn twice small THEN
+    // expanded", "just wait until everything is drawn... then overlay the expanded")
+    for (const t of list) { if (!seen.has(t)) { seen.add(t); ro.observe(t); if (!fitKey.has(t)) { t.classList.add('mtape-fitting'); setTimeout(() => t.classList.remove('mtape-fitting'), 1500); } } queue(t); }
   };
   const start = () => {
     take(document.body);

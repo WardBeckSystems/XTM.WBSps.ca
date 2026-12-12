@@ -144,3 +144,6 @@ html[data-tape-style="mydo"] .mtape-ch.mtape-dy:nth-child(5n) { top: -0.024em; }
 html[data-tape-style="mydo"] .mtape-ch.mtape-dy:nth-child(7n + 3) { top: 0.024em; opacity: 1; }
 /* black vinyl on a dark face (user, 2026-12-10: "cant see it in the dark"): a thin light rim round the piece */
 html[data-tape-style="mydo"] .mtape:not([data-tc]) { outline: 1px solid rgba(255, 255, 255, 0.28); outline-offset: -1px; }
+
+/* a new piece's lettering unseen until fitted to it (masking-tape.ts initTapeFit): written once, at its size */
+.mtape.mtape-fitting > .mtape-text { visibility: hidden; }
