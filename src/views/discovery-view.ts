@@ -39,7 +39,7 @@ import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
 import { Bcp008View } from '../../NMOS-BCP-008.WBSps.ca/web';
 import { EmberView } from '../../Ember-Plus.WBSps.ca/web';
 import { SnmpView } from '../../SNMP.WBSps.ca/web';
-import { midiModule } from '../app/midi-layer';
+import { MidiView } from '../../MIDI.WBSps.ca/web';
 import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
 
 const DAEMON = 'http://localhost:8467';
@@ -163,7 +163,7 @@ export class DiscoveryView {
           <!-- SMPTE ST 2138 (Catena): a tab of its own (SMPTE-ST2138.WBSps.ca/web: every module a device in a slot, the
                TAP's test tool at /ST2138) -->
           <div class="dv-rack st2138-bay" id="dvSt2138" aria-label="SMPTE ST 2138"></div>
-          <!-- MIDI: a tab of CONTROL (src/app/midi-layer.ts: the console as MIDI, CC or HUI; was a SETTINGS card) -->
+          <!-- MIDI: a tab of CONTROL (MIDI.WBSps.ca/web: the TAP's MIDI layer, CC or HUI, and the MIDI ANALYZER) -->
           <div class="dv-rack midi-bay" id="dvMidi" aria-label="MIDI"></div>
         </div>
         <div class="dv-events" id="dvEvents"></div>
@@ -196,7 +196,7 @@ export class DiscoveryView {
     new EmberView(this.el.querySelector<HTMLElement>('#dvEmber')!).build();
     new SnmpView(this.el.querySelector<HTMLElement>('#dvSnmp')!).build();
     new St2138View(this.el.querySelector<HTMLElement>('#dvSt2138')!).build();
-    midiModule(this.el.querySelector<HTMLElement>('#dvMidi')!);
+    new MidiView(this.el.querySelector<HTMLElement>('#dvMidi')!).build();
     return this;
   }
 

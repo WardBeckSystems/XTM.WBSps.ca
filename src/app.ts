@@ -27,7 +27,6 @@ import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
 import { queryDrawerControls } from './app/dom-refs';
 import { initSettingsDrawer } from './app/settings-drawer';
-import { initMidiLayer } from './app/midi-layer';
 import { initTestimonials } from './app/testimonials';
 import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
 import { initVfdMetric } from './app/vfd-metric';
@@ -393,7 +392,6 @@ export async function initApp(): Promise<void> {
   (window as any).xtmCtx = ctx;
 
   initSettingsDrawer();
-  initMidiLayer();
   initTestimonials();
   initRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
 
