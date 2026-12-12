@@ -259,6 +259,42 @@ function shape(d: Draw, s: Shape, S: Size, W: (x: number, z: number, y?: number)
 }
 
 const pickKey = (view: string) => `xtm.${view}.pick`;
+
+/** A field in the address (user, 2026-12-12: "https://ward-beck.ca/#sports/Biathelon should be the URL"):
+ *  #sports/Biathlon, or after a skin #sports/wbs-dark/Biathlon; its key or its name, any case, and a near miss (a
+ *  letter or two wrong) still finds it. */
+const SKINS = ['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk'];
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const viewOf = (head: string) => head.split('+')[0]!.replace(/-\d+$/, '');
+function lev(a: string, b: string): number {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]!; d[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = d[j]!; d[j] = Math.min(d[j]! + 1, d[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+  }
+  return d[b.length]!;
+}
+export function fieldFromHash(view: string, cat: Catalogue): Field | null {
+  let segs: string[];
+  try { segs = decodeURIComponent(location.hash.slice(1)).split('/'); } catch { return null; }
+  if (viewOf(segs[0] ?? '') !== view) return null;
+  const want = segs.slice(1).find((x) => x && !SKINS.includes(x));
+  if (!want) return null;
+  const n = norm(want);
+  const exact = cat.fields.find((f) => norm(f.key) === n || norm(f.name) === n);
+  if (exact) return exact;
+  const best = cat.fields.map((f) => ({ f, d: Math.min(lev(n, norm(f.key)), lev(n, norm(f.name))) })).sort((a, b) => a.d - b.d)[0];
+  return best && best.d <= Math.max(2, Math.floor(n.length / 4)) ? best.f : null;
+}
+/** the field's own address: its name, Title-case, words joined by '-' (#sports/Biathlon, #places/Arctic-Moose) */
+const slugOf = (f: Field) => f.name.toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/\s+/g, '-');
+function sayField(view: string, f: Field): void {
+  const segs = location.hash.slice(1).split('/');
+  if (viewOf(segs[0] ?? '') !== view) return;
+  const skin = SKINS.includes(segs[1] ?? '') ? segs[1] : '';
+  const want = `#${segs[0]}${skin ? `/${skin}` : ''}/${slugOf(f)}`;
+  if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+}
 /** the field this browser last picked (else the first) */
 export function current(view: 'sports' | 'places', cat: Catalogue): Field {
   let k = '';
@@ -284,7 +320,10 @@ export class PickView {
       const d = (e as CustomEvent<{ view: string; field: string }>).detail;
       if (d.view === this.key) this.pick(d.field);
     });
-    this.pick(current(this.key, this.cat).key);
+    this.pick((fieldFromHash(this.key, this.cat) ?? current(this.key, this.cat)).key);
+    // a link pasted or typed in (#sports/Biathlon), and the view shown again: the address names the field
+    window.addEventListener('hashchange', () => { const f = fieldFromHash(this.key, this.cat); if (f) this.pick(f.key); });
+    window.addEventListener('xtm-address', () => { if (this.field) sayField(this.key, this.field); });
     return this;
   }
 
@@ -293,6 +332,7 @@ export class PickView {
     if (!f || f === this.field) return;
     this.field = f;
     try { localStorage.setItem(pickKey(this.key), f.key); } catch {}
+    sayField(this.key, f);
     // a map with its own sources (patch rows' `src`, TEST METERS) takes them; any other, the shared set (inputs.ts)
     const src = (f.patch ?? []).slice(0, 16).filter((p) => p.src);
     ownInputs(this.key, f.key, src.length ? Object.fromEntries(src.map((p) => [p.ch, p.src!])) : null);

@@ -1134,7 +1134,10 @@ export function initLowerUnitSwitcher(): void {
     // Each view has its own address (#routing, #receivers …): a refresh or a shared link opens it
     // …followed by the skin (#routing/wbs-ca), so the link reproduces the console
     // …and what is open in it (#filters/mxl/m462: that module's deep settings), kept while the view stays
-    const [was, hSkin = '', ...open] = location.hash.slice(1).split('/');
+    const [was, hSkin0 = '', ...open0] = location.hash.slice(1).split('/');
+    // a SPORTS / PLACES field right after the view (#sports/Biathlon: pick.ts) is not a skin
+    const notSkin = !!hSkin0 && !['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk'].includes(hSkin0);
+    const hSkin = notSkin ? '' : hSkin0, open = notSkin ? [hSkin0, ...open0] : open0;
     let skin = hSkin;
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}
     // the skin the site already wears is not said again (user, 2026-12-12: "I'm already on .ca so that is redundant")
@@ -1145,7 +1148,8 @@ export function initLowerUnitSwitcher(): void {
     const slots = two ? [...(rackA !== mode ? [`a=${at(rackA, pageA)}`] : []), `b=${at(rackB, pageB)}`, ...(quad && rackL !== 'loudness' ? [`l=${at(rackL, pageL)}`] : [])] : [];
     const view = [at(mode, page), ...slots].join('+');
     const rest = was.split('+')[0] === view.split('+')[0] ? open.filter(Boolean) : [];
-    const want = `#${view}${skin || rest.length ? `/${skin}` : ''}${rest.map((r) => `/${r}`).join('')}`;
+    const compact = !skin && rest.length && (mode === 'sports' || mode === 'places');
+    const want = compact ? `#${view}${rest.map((r) => `/${r}`).join('')}` : `#${view}${skin || rest.length ? `/${skin}` : ''}${rest.map((r) => `/${r}`).join('')}`;
     if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
     bFromAddress = false;
     window.dispatchEvent(new Event('xtm-address'));
@@ -1726,7 +1730,11 @@ export function initLowerUnitSwitcher(): void {
   // a view closed (user, 2026-12-09: "the schematic view needs a close and should close on esc key"): its rack shows
   // what it had before
   // the placement picked in another window (one copy, the statebase): the map shown here follows
+  // …but a map named in the address (#places/Arctic-Moose, a link) is the one shown: the copy the statebase sends back
+  // while it loads is the older one, and the address's is said to it again
+  const linked = PLACE_VIEWS.includes(fromHash()) ? fromHash() : null, loadedAt = performance.now();
   onState((k) => k === PLACE_KEY, () => {
+    if (linked && performance.now() - loadedAt < 10000 && placeNow() !== linked) { try { localStorage.setItem(PLACE_KEY, linked); } catch {} return; }
     const v = placeNow();
     placementPicked();
     if (PLACE_VIEWS.includes(rackA) && rackA !== v) setMode(v, 0, false);

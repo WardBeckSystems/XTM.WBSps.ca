@@ -5,8 +5,8 @@
  * (COMS.WBSps.ca), drawn on the floor as small desk boxes.
  *
  *   a turret   on its talent's mark when the placement gives one (Placements.WBSps.ca, a patch row's box "M7886 n"),
- *              else at the production desk. Its lamp is its M755 tally: green while its mic is on, yellow while it
- *              talks back, white while off; the box glows while its mix carries sound.
+ *              else at the production desk. Its lamp is its M755 tally: red while its mic is on, yellow while it
+ *              talks back, green while off; the box glows while its mix carries sound.
  *   a panel    at the production desk, beside the turrets left over; its lamp green while its own voice (PNL n on
  *              the matrix) is there.
  *
@@ -35,7 +35,8 @@ import { shows } from './layers';
 import type { GearStore } from './editor';
 
 const LIVE_DB = -50;
-const TALLY = { mic: '#22c55e', talkback: '#facc15', off: '#f5f5f0' };
+/** the M755's colours: RED while the mic is on (on air), yellow talking back, green off (user, 2026-12-12) */
+const TALLY = { mic: '#ef4444', talkback: '#facc15', off: '#22c55e' };
 
 export type GearKind = 'STN' | 'PNL' | 'HS' | 'PRESS';
 interface Gear { kind: GearKind; n: number; X: number; Z: number; name: string }
