@@ -246,3 +246,14 @@
   background: var(--m498-trim) left top / 4px 100% no-repeat, var(--m498-trim) right top / 4px 100% no-repeat,
     var(--wbs-plate, linear-gradient(90deg, #383e44 0%, #2c3136 6%, #25292e 94%, #1d2024 100%)); }
 .routing-unit .dv-rack { gap: 0 !important; margin: 0 !important; padding: 0 !important; }
+/* RAV2SAP's modules (user, 2026-12-12): RAVENNA's green plate (#7e9314) and its RAV-2-SAP mark in RAVENNA's lettering
+   (heavy sans, its brown #653918), linking to ravenna-network.com/downloads/rav-2-sap; the strips stay the card */
+.dv-m498.dv-rav, .routing-unit .dv-m498.dv-rav {
+  --wbs-plate: linear-gradient(90deg, #8aa21c 0%, #7e9314 6%, #7a8f12 94%, #6b7e0e 100%);
+  --wbs-ink: #1f2a04;
+}
+.dv-rav .dv-m498-top > .dv-rav-mark {
+  justify-self: end; color: #653918; text-decoration: none; white-space: nowrap;
+  font: 900 0.74rem/1 'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.02em; text-transform: uppercase;
+}
+.dv-rav .dv-m498-top > .dv-rav-mark:hover { text-decoration: underline; }

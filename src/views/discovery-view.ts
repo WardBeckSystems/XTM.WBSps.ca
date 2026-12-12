@@ -25,12 +25,18 @@
  */
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
+
+/** RAV2SAP's modules refer to RAVENNA's own RAV-2-SAP (user, 2026-12-12), in RAVENNA's green with its lettering: the
+ *  mark opens ALC NetworX's RAVENNA-2-SAP Converter guide v1.3 (public/docs, unaltered: its licence lets it be copied and
+ *  passed on free with its notice intact), from https://www.ravenna-network.com/downloads/rav-2-sap/ */
+const RAV2SAP_URL = `${import.meta.env.BASE_URL}docs/RAVENNA-2-SAP-Guide-v1.3.pdf`;
 import { shownEvery } from '../modules/visible-loop';
 import { openDotMenu } from './xtm/lib/dot-select';
 import { Is04View } from '../../NMOS-IS-04.WBSps.ca/web';
 import { Is05View } from '../../NMOS-IS-05.WBSps.ca/web';
 import { Is07View } from '../../NMOS-IS-07.WBSps.ca/web';
 import { Is12View } from '../../NMOS-IS-12.WBSps.ca/web';
+import { EmberView } from '../../Ember-Plus.WBSps.ca/web';
 import { SnmpView } from '../../SNMP.WBSps.ca/web';
 
 const DAEMON = 'http://localhost:8467';
@@ -111,8 +117,8 @@ export class DiscoveryView {
           <section class="dv-rack" aria-label="This TAP's streams and tone generators, announced" id="dvMine"></section>
           <section class="dv-rack" aria-label="Found streams announced again (wrapped)" id="dvWrapped"></section>
           <!-- the wrap tools: AUTO and a stream pasted by hand, a module of their own -->
-          <section class="dv-m498 dv-m498-tools" id="dvTools" aria-label="Wrap">
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">WRAP</div>
+          <section class="dv-m498 dv-m498-tools dv-rav" id="dvTools" aria-label="Wrap">
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">RAV-2-SAP</a></div><div class="wbs-mod-does">WRAP</div>
             <div class="dv-auto" role="group" aria-label="Automatic translation">
               <span class="dv-auto-tag">AUTO</span>
               <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
@@ -130,8 +136,8 @@ export class DiscoveryView {
             </div>
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
-          <section class="dv-m498 dv-sdp-col" id="dvSdpColB" aria-label="The announced flow's SDP" hidden>
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">SDP</div>
+          <section class="dv-m498 dv-sdp-col dv-rav" id="dvSdpColB" aria-label="The announced flow's SDP" hidden>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">RAV-2-SAP</a></div><div class="wbs-mod-does">SDP</div>
             <div class="dv-head" data-sdp-head></div>
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
@@ -144,6 +150,8 @@ export class DiscoveryView {
           <section class="dv-rack" id="dvIs07" aria-label="NMOS IS-07 tallies"></section>
           <!-- NMOS IS-12: a tab of its own (NMOS-IS-12.WBSps.ca/web: every module an IS-12 device, and a controller) -->
           <div class="dv-rack is12-bay" id="dvIs12" aria-label="NMOS IS-12"></div>
+          <!-- EMBER+: a tab of its own (Ember-Plus.WBSps.ca/web: the WBS Ember tree, an Ember+ viewer and tester) -->
+          <div class="dv-rack em-bay" id="dvEmber" aria-label="EMBER+"></div>
           <!-- SNMP: a tab of its own (SNMP.WBSps.ca/web: the MIBs received, a module each, and the TAP's agent; an
                install option of the TAP) -->
           <div class="dv-rack snmp-bay" id="dvSnmp" aria-label="SNMP"></div>
@@ -174,6 +182,7 @@ export class DiscoveryView {
     new Is05View(this.el.querySelector<HTMLElement>('#dvIs05')!).build();
     new Is07View(this.el.querySelector<HTMLElement>('#dvIs07')!).build();
     new Is12View(this.el.querySelector<HTMLElement>('#dvIs12')!).build();
+    new EmberView(this.el.querySelector<HTMLElement>('#dvEmber')!).build();
     new SnmpView(this.el.querySelector<HTMLElement>('#dvSnmp')!).build();
     return this;
   }
@@ -335,11 +344,12 @@ export class DiscoveryView {
     });
     const sel = (r: string) => (this.open === r ? ' dv-open' : '');
     // An M498 per 8 flows (a designation strip beside 8 square lit keys); more flows, more modules
-    const m498 = (label: string, rows: string[], empty = '', first = '') => {
+    // rav: a module of the RAV2SAP tab (RAVENNA's green, its RAV-2-SAP mark linking to RAVENNA's page)
+    const m498 = (label: string, rows: string[], empty = '', first = '', rav = false) => {
       const chunks: string[][] = [];
       for (let i = 0; i < Math.max(1, rows.length); i += 8) chunks.push(rows.slice(i, i + 8));
-      return chunks.map((c, i) => `<div class="dv-m498"${i ? '' : first}>
-        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M498</span></div><div class="wbs-mod-does">${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
+      return chunks.map((c, i) => `<div class="dv-m498${rav ? ' dv-rav' : ''}"${i ? '' : first}>
+        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i>${rav ? `<a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">RAV-2-SAP</a>` : '<span>M498</span>'}</div><div class="wbs-mod-does">${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
         <div class="dv-m498-body">${c.length ? c.join('') : `<div class="dv-empty">${empty}</div>`}</div>
         <i class="dv-screw dv-screw-bottom"></i>
       </div>`).join('');
@@ -400,8 +410,8 @@ export class DiscoveryView {
     // the RAV2SAP tab starts here (rack-ratio.ts: data-rack-break="page", named by data-rack-group)
     const tab = ' data-rack-break="page" data-rack-group="RAV2SAP"';
     this.el.querySelector('#dvMine')!.innerHTML = FAMILIES.filter(([f]) => fam.has(f))
-      .map(([f], i) => m498(TONES.has(f) ? `TONES · ${f}` : f, fam.get(f)!.map(mineHtml), '', i ? '' : tab)).join('')
-      || m498('CREATED', [], 'Nothing sending', tab);
+      .map(([f], i) => m498(TONES.has(f) ? `TONES · ${f}` : f, fam.get(f)!.map(mineHtml), '', i ? '' : tab, true)).join('')
+      || m498('CREATED', [], 'Nothing sending', tab, true);
 
     const wrapped: any[] = d.wrapped ?? [];
     this.el.querySelector('#dvWrapped')!.innerHTML = m498('WRAPPED', wrapped.map((w) => {
@@ -417,7 +427,7 @@ export class DiscoveryView {
         <span class="dv-keys">${key('sap', 'SAP')}${key('ravenna', 'RAV')}${key('nmos', 'NMOS')}<button type="button" class="dv-x" data-rm="${esc(w.id)}" aria-label="Remove ${esc(w.name)}">×</button></span>
         ${misc(w, undefined, (w.double ? `<b class="dv-sub dv-dup">${esc(w.double)}</b>` : '') + (w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : ''))}
       </span>${KEY}</div>`;
-    }));
+    }), '', '', true);
 
     // The open row's SDP
     const [col, id] = this.open.split(/\|(.*)/s);
