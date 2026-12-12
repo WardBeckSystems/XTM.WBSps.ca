@@ -213,6 +213,13 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
 };
 
 const MODES = Object.keys(STAGES) as LowerUnitMode[];
+/** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
+const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
+  : /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(h) ? 'wbs-ca'
+  : /(^|\.)wbsps\.ca$/i.test(h) ? ''
+  : /(^|\.)(ward-beck|wardbeck)\.[a-z]+$/i.test(h) ? 'wbs-dark'
+  : /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(h) ? 'mccurdy-light'
+  : /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(h) ? 'mccurdy-dark' : '')(location.hostname);
 
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup); a TURRET is an
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
@@ -736,6 +743,28 @@ export function initLowerUnitSwitcher(): void {
     setSlot(seg, row, v);
   };
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
+  // a tab's address is its name (user, 2026-12-12: "discovery 11 should be ST2138 in the URL"): the first group on it,
+  // its standards body dropped, a number joined on (SMPTE ST 2138 → ST2138, NMOS IS-12 → IS-12, NTP 2 → NTP2); a tab
+  // with no name of its own keeps its number (#routing-2)
+  const tabSlug = (name: string) => (name.split(' · ')[0] ?? '').trim().replace(/^(SMPTE|NMOS)\s+/i, '').replace(/\s+(?=\d)/g, '')
+    .replace(/\s+/g, '-').replace(/[^A-Za-z0-9.-]/g, '');
+  const tabKey = (v: string, p: number) => menu?.querySelector<HTMLElement>(`[data-view="${v}"][data-page="${p}"]`) ?? null;
+  const tabId = (v: LowerUnitMode, p: number): string => {
+    const name = tabKey(v, p)?.querySelector('.footer-view-name')?.textContent ?? '';
+    const base = menu?.querySelector(`[data-view="${v}"]:not([data-page]) .footer-view-name`)?.textContent ?? v;
+    const slug = tabSlug(name);
+    return slug && !/^\d/.test(slug) && slug.toUpperCase() !== tabSlug(`${base} ${p + 1}`).toUpperCase() ? slug : String(p + 1);
+  };
+  /** an address's tab (a number, or a name as tabId writes it): its page, or null while the view's tabs are not laid out */
+  const tabPage = (v: string, id: string): number | null => {
+    if (!id) return 0;
+    if (/^\d+$/.test(id)) return Math.max(0, +id - 1);
+    const k = [...(menu?.querySelectorAll<HTMLElement>(`[data-view="${v}"][data-page]`) ?? [])]
+      .find((x) => tabSlug(x.querySelector('.footer-view-name')?.textContent ?? '').toUpperCase() === id.toUpperCase());
+    return k ? pageOf(k) : null;
+  };
+  /** tabs the address names that have no key yet (the view lays its tabs out once shown): found in rack-pages */
+  const tabPending: Partial<Record<'main' | 'a' | 'b' | 'l', [string, string]>> = {};
   // FADER ROUTE and FADERS stacked: the channel banks as keys on the bar, beside the view's name (user, 2026-12-10: "when
   // this pair of modules are stacked, the footer should show the channel banks 1-8 as buttons"), the bank on screen lit
   const banksEl = document.createElement('div');
@@ -1101,9 +1130,11 @@ export function initLowerUnitSwitcher(): void {
     const [was, hSkin = '', ...open] = location.hash.slice(1).split('/');
     let skin = hSkin;
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}
+    // the skin the site already wears is not said again (user, 2026-12-12: "I'm already on .ca so that is redundant")
+    if (skin === HOST_SKIN) skin = '';
     // …and, over two racks, what each shows (user, 2026-12-08: "this URL does not describe this view or bring me back
     // to it"): #loudness+b=data-3/wbs-ca; a= the first rack when the view asked is not it, l= the quadrants' top right
-    const at = (v: LowerUnitMode, p: number) => `${v}${p ? `-${p + 1}` : ''}`;
+    const at = (v: LowerUnitMode, p: number) => `${v}${p ? `-${tabId(v, p)}` : ''}`;
     const slots = two ? [...(rackA !== mode ? [`a=${at(rackA, pageA)}`] : []), `b=${at(rackB, pageB)}`, ...(quad && rackL !== 'loudness' ? [`l=${at(rackL, pageL)}`] : [])] : [];
     const view = [at(mode, page), ...slots].join('+');
     const rest = was.split('+')[0] === view.split('+')[0] ? open.filter(Boolean) : [];
@@ -1375,6 +1406,7 @@ export function initLowerUnitSwitcher(): void {
     e.stopPropagation();
     const v = btn.dataset.view as LowerUnitMode;
     const m = e as MouseEvent;
+    for (const k of Object.keys(tabPending)) delete tabPending[k as keyof typeof tabPending]; // a key pressed: the address's wait is over
     // Ctrl (⌘) + click: the rack pops out into its own window (user, 2026-12-04: "holding ctrl and clicking … should
     // open the rack into another window … like a pop out"); one window a rack, a second click brings it forward
     if (m.ctrlKey || m.metaKey) { popOut(v, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
@@ -1531,6 +1563,18 @@ export function initLowerUnitSwitcher(): void {
       const k = [...menu!.querySelectorAll<HTMLElement>(`[data-view="${mode}"][data-page]`)].find((x) => x.querySelector('.footer-view-name')?.textContent === shownAs);
       if (k) wantPage = pageOf(k);
     }
+    // a tab the address named before its key was made: now it is
+    let slotMoved = false;
+    for (const slot of ['main', 'a', 'b', 'l'] as const) {
+      const [v, id] = tabPending[slot] ?? [];
+      if (v !== mode) continue;
+      const tp = tabPage(mode, id!);
+      if (tp === null) continue;
+      delete tabPending[slot];
+      if (slot === 'main') wantPage = tp;
+      else { slotMoved = true; if (slot === 'a') pageA = tp; else if (slot === 'b') pageB = tp; else pageL = tp; }
+    }
+    if (slotMoved && mode !== currentMode) { setMode(currentMode, currentPage, false); if (bar) fitSoon(); return; }
     const p = Math.min(wantPage, pages - 1);
     // told while its own first tab is being set (the rack fitted on its show): the tabs' new keys made unlit, and the
     // view not set a second time inside the first (#66: the loudness and every rack measured again in that frame)
@@ -1563,12 +1607,21 @@ export function initLowerUnitSwitcher(): void {
     localStorage.removeItem('xtm.lower_unit');
   } catch {}
   const head = () => location.hash.slice(1).split('/')[0].split('+');
-  const hashPage = () => { const m = /-(\d+)$/.exec(head()[0]); return m ? Math.max(0, +m[1] - 1) : 0; };
+  /** a view's tab in the address (view-3, view-ST2138): its page; a name not laid out yet waits in tabPending */
+  const addrTab = (slot: 'main' | 'a' | 'b' | 'l', s: string): [string, number] => {
+    const i = s.indexOf('-'), v = i < 0 ? s : s.slice(0, i), id = i < 0 ? '' : s.slice(i + 1);
+    const p = tabPage(v, id);
+    if (p === null) tabPending[slot] = [v, id]; else delete tabPending[slot];
+    return [v, p ?? 0];
+  };
+  const hashPage = () => addrTab('main', head()[0])[1];
   /** the racks the address names besides the view (a= b= l=, written by setMode): set before the view opens */
   const hashSlots = (): boolean => {
     let changed = false;
     for (const kv of head().slice(1)) {
-      const [k, v = ''] = kv.split('='), m = /^(.*?)(?:-(\d+))?$/.exec(v)!, view = m[1] as LowerUnitMode, p = m[2] ? Math.max(0, +m[2] - 1) : 0;
+      const [k, v = ''] = kv.split('=');
+      if (k !== 'a' && k !== 'b' && k !== 'l') continue;
+      const [vw, p] = addrTab(k, v), view = vw as LowerUnitMode;
       if (!MODES.includes(view) || view === 'settings') continue;
       if (k === 'a' && (rackA !== view || pageA !== p)) { rackA = view; pageA = p; changed = true; }
       if (k === 'b' && (rackB !== view || pageB !== p)) { rackB = view; pageB = p; changed = bFromAddress = true; try { localStorage.setItem(QUAD_B_KEY, view); } catch {} }
@@ -1577,7 +1630,7 @@ export function initLowerUnitSwitcher(): void {
     return changed;
   };
   const fromHash = (): LowerUnitMode => {
-    let h = head()[0].replace(/-\d+$/, '') as LowerUnitMode;
+    let h = head()[0].split('-')[0] as LowerUnitMode;
     if ((h as string) === 'hardware') h = 'routing'; // old links: the hardware grid lives in routing now
     if ((h as string) === 'phase') h = 'reftones'; // old links: the phase meter is in the Ref Tones rack now
     if ((h as string) === 'bluetooth') h = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
