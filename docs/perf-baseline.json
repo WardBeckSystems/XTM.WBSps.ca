@@ -3,9 +3,9 @@
  "address": "#fadersroute+b=openfield",
  "size": "1600x1000",
  "tolerance": 0.1,
- "domElements": 24907,
- "longTasksMs": 3079,
+ "domElements": 24898,
+ "longTasksMs": 1587,
  "build": "26.12.13-5",
  "measured": "2026-12-13",
- "why": "First baseline (#99): build 26.12.13-5 launch with the lazy mount (#39), Tap blocked."
+ "why": "Measured on the CI runner (run 49115016372, build 26.12.13-5): the first baseline held this loaded machine's long tasks (3,079 ms), twice the runner's (#99)."
 }
