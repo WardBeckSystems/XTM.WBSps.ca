@@ -135,8 +135,10 @@ function rxParts(f: InsertFace): { receiver: string; screw: string } {
   const key = m?.key ?? '';
   const keyLost = key && !racks.flows.some((x) => x.id === key) ? `<option value="${esc(key)}" selected>${esc(m?.key_label || key)}</option>` : '';
   const { attr: keyAttr, opts: keyOpts } = flowOptions('ir-key', () => false, key, { ...kHz, prefix: 'KEY ' }, own);
+  // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM#133).
+  const keyDoes = f.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears';
   const keyPick = keyed
-    ? `<select class="ir-rx-pick ir-key-pick"${keyAttr} data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: what opens the gate`)}" title="KEY: what opens the gate"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
+    ? `<select class="ir-rx-pick ir-key-pick"${keyAttr} data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: ${keyDoes}`)}" title="${esc(`KEY: ${keyDoes}`)}"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
     : '';
   const said = m?.error || (m ? `${m.source_label || m.source || 'receiving'}${m.out_label ? ` → ${m.out_label}` : ''}` : racks.online ? 'receiving nothing' : 'needs the Ward-Beck Audio Tap');
   const screw = `<button type="button" class="ir-rx-screw${m ? ' ir-rx-live' : ''}${m?.error ? ' ir-rx-err' : ''}" data-ir-rx-screw="${f.id}" aria-expanded="${rxOpen.has(f.id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${f.id} receiver: ${said}`)}"></button>`;
