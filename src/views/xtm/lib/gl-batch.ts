@@ -170,10 +170,15 @@ export class GlBatch {
   private id = 0;
   /** True while the context is lost. Why: the GPU process can restart; nothing is drawn until the context comes back. */
   lost = false;
+  /**
+   * Called with true when the context is lost and with false when it is back (after init).
+   * Why: a face can draw with a 2D canvas of its own meanwhile, so it does not stop (GPU audit 3.5, XTM#114).
+   */
+  onLost: ((lost: boolean) => void) | null = null;
 
   private constructor(readonly cv: HTMLCanvasElement, private gl: WebGL2RenderingContext) {
-    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(); });
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.onLost?.(true); });
+    cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(); this.onLost?.(false); });
     this.init();
   }
 
