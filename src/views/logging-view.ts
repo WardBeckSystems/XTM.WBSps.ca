@@ -1,18 +1,32 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Logging tab: telemetry export (moved here from Settings) and the TAP's own log, live
- * (GET /api/log?since=), with the diagnostics bundle a tester can send.
+ * The Logging tab. It holds these modules:
+ * - CONSOLE MEMORY (the .WBS export and import),
+ * - DATA EXPORT (the telemetry export, moved here from Settings),
+ * - TAP LOG: the live log of the TAP (GET /api/log?since=) and the diagnostics bundle that a tester can send.
+ *
+ * Why a separate file: the tab has one job, to show the logs. app.ts uses it.
  */
 import { shownEvery } from '../modules/visible-loop';
 
+/** The address of the TAP. */
 const DAEMON = 'http://localhost:8467';
+/** The poll interval of the log, in ms. */
 const POLL_MS = 2000;
+/** The maximum number of log lines that the view keeps. Why: a long session must not fill the memory. */
 const KEEP = 1500;
 
+/** Escapes text for HTML. Why: log lines go into innerHTML. */
 const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/**
+ * The view of the Logging tab.
+ *
+ * Why: a tester must see the TAP log and send it when something is wrong.
+ */
 export class LoggingView {
+  /** The sequence number of the last line received. Why: the poll asks only for newer lines. */
   private seq = 0;
   private lines: string[] = [];
   private unwatch: (() => void) | null = null;
@@ -20,8 +34,10 @@ export class LoggingView {
   private filter = '';
   private problemsOnly = false;
 
+  /** Keeps the host element. Why: build() draws into it later. */
   constructor(private el: HTMLElement) {}
 
+  /** Draws the tab, moves the export controls into it and starts the poll. Why: app.ts calls it once. */
   build(): this {
     this.el.innerHTML = `
       <div class="wbs-bay lg-bay lg-logging" aria-label="Logging">
@@ -63,22 +79,24 @@ export class LoggingView {
       const done = (ok: boolean) => { copy.textContent = ok ? 'copied' : 'copy failed'; setTimeout(() => { copy.textContent = 'copy'; }, 1500); };
       navigator.clipboard?.writeText(text).then(() => done(true), () => done(this.copyFallback(text))) ?? done(this.copyFallback(text));
     });
-    // polled only while on screen (lazy fast load: nothing at the start)
+    // Poll only while the tab is on screen (lazy fast load: no poll at the start).
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     return this;
   }
 
+  /** Stops the poll. Why: the view must not load the TAP after it closes. */
   destroy(): void {
     this.unwatch?.();
     this.unwatch = null;
   }
 
+  /** Gets the new log lines from the TAP. Why: the log is live. */
   private async poll(): Promise<void> {
     try {
       const r = await fetch(`${DAEMON}/api/log?since=${this.seq}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(String(r.status));
       const d = await r.json();
-      if (typeof d.seq === 'number' && d.seq < this.seq) this.lines = []; // the TAP restarted
+      if (typeof d.seq === 'number' && d.seq < this.seq) this.lines = []; // The TAP started again.
       this.seq = d.seq ?? this.seq;
       const fresh: string[] = d.lines ?? [];
       if (fresh.length || this.online !== true) {
@@ -93,6 +111,7 @@ export class LoggingView {
     }
   }
 
+  /** Shows the TAP chip and the log file name, or "offline". Why: the user must see if the log is live. */
   private setStatus(file?: string): void {
     const s = this.el.querySelector('#lgStatus');
     if (!s) return;
@@ -101,13 +120,13 @@ export class LoggingView {
       : `<span class="pg-chip pg-chip-err"><i></i>TAP</span><span class="pg-iface">offline: no log to show</span>`;
   }
 
-  /** The raw lines that pass the filter and "warnings only". */
+  /** Gives the raw lines that pass the filter and "warnings only". Why: draw() and copy use the same lines. */
   private shown(): string[] {
     const lvl = (l: string) => (l.includes(' ERROR [') ? 'err' : l.includes(' WARN  [') ? 'warn' : 'info');
     return this.lines.filter((l) => (!this.problemsOnly || lvl(l) !== 'info') && (!this.filter || l.toLowerCase().includes(this.filter)));
   }
 
-  /** Clipboard API refused (not a secure context): a hidden textarea and execCommand. */
+  /** Copies text with a hidden textarea and execCommand. Why: the Clipboard API refuses outside a secure context. */
   private copyFallback(text: string): boolean {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -120,17 +139,18 @@ export class LoggingView {
     return ok;
   }
 
+  /** Draws the shown lines and keeps the scroll at the end. Why: the poll and the filters call it. */
   private draw(grew = false): void {
     const box = this.el.querySelector('#lgLog') as HTMLElement | null;
     if (!box) return;
-    // A selection in progress is not wiped by the next poll: new lines wait until it is cleared.
+    // Do not remove a selection that the user makes. New lines wait until the selection is clear.
     const sel = window.getSelection();
     if (grew && sel && !sel.isCollapsed && sel.anchorNode && box.contains(sel.anchorNode)) return;
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
     const lvl = (l: string) => (l.includes(' ERROR [') ? 'err' : l.includes(' WARN  [') ? 'warn' : 'info');
     const rows = this.shown();
     box.innerHTML = rows.map((l) => {
-      // "2026-11-24T13:15:37.664Z INFO  [start] text" → time · area · text
+      // Split "2026-11-24T13:15:37.664Z INFO  [start] text" into time, area and text.
       const m = /^(\S+)\s+(\w+)\s+\[([^\]]*)\]\s?(.*)$/.exec(l);
       if (!m) return `<div class="lg-line">${esc(l)}</div>`;
       const t = new Date(m[1]);

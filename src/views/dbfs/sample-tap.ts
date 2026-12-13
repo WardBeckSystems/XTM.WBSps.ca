@@ -1,10 +1,17 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* Raw-sample tap for the SAMPLES time scale: two AnalyserNodes hung off the engine's
- * high-pass node (post trim + HPF, the same point the meters read). Created lazily the
- * first time SAMPLES is shown and re-attached if the audio context changes. */
+/**
+ * The raw-sample tap for the SAMPLES time scale. It is two AnalyserNodes on the engine's high-pass node.
+ *
+ * Why a separate file: the scope reads raw samples, and the meters do not. This file keeps that audio graph in
+ * one place. The tap reads after the trim and the HPF, at the same point as the meters. The tap is made the first
+ * time SAMPLES shows. It connects again when the audio context changes.
+ * Users: meter-ring.ts and Loudness.WBSps.ca/web/dbfs/sample-scope.ts.
+ */
 
+/** The number of samples that each read gives, for each channel. Why: the scope sizes its trace to this number. */
 export const TAP_SIZE = 2048;
 
+/** The analyser nodes and buffers of the tap. Why: the tap keeps them to connect again only when the graph changes. */
 interface Tap {
   ctx: AudioContext;
   src: AudioNode;
@@ -14,9 +21,15 @@ interface Tap {
   bufR: Float32Array;
 }
 
+/** The current tap, or null before the first read. */
 let tap: Tap | null = null;
 
-/** Latest TAP_SIZE samples per channel, or null when no audio graph is running. */
+/**
+ * Gives the latest TAP_SIZE samples of each channel, or null when no audio graph runs.
+ *
+ * Why: the SAMPLES time scale draws the waveform. The function makes the tap on the first call and makes it again
+ * when the audio context or the source node changes.
+ */
 export function readSampleTap(engine: any): { l: Float32Array; r: Float32Array; rate: number } | null {
   const ctx: AudioContext | null = engine?.ctx || null;
   const src: AudioNode | null = engine?.hpfNode || null;

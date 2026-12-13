@@ -1,18 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * WBS XTM Pure Precision Visualizer & SVG Renderer
- * High-performance 60+ FPS architecture with GPU-accelerated needle transforms
- * and direct DOM element updates (zero full-DOM teardown on animation frames).
- * Meters:
- *   - Meter 0: Channel A VU (Warm Amber dial)
- *   - Meter 1: Channel A Black PPM (European Black dial with Luminous Yellow needle)
- *   - Meter 2: Channel B VU (Warm Amber dial)
- *   - Meter 3: Channel B Black PPM (European Black dial with Luminous Yellow needle)
- *   - Center Console: Green WBS highlight frame, VFD display, 8-LED Phase bar,
- *     and interactive buttons.
+ * The XTM meter view: it builds the SVG face and updates it at each frame.
  *
- * The SVG and per-frame work live in ./xtm/ (layout, lib, faces, skins, meter,
- * shell, runtime); this class owns the DOM caches and change-detection state.
+ * Why a separate file: this class keeps the DOM caches and the change-detection state of the face. The SVG and the
+ * work of each frame are in ./xtm/ (layout, lib, faces, skins, meter, shell, runtime). app.ts uses this class.
+ * The needles move by transforms on the GPU. The class changes only the elements that changed, and it does not
+ * draw the full DOM again at each frame. This keeps the face at 60 FPS or more.
+ *
+ * The meters:
+ * - Meter 0: channel A VU (warm amber dial).
+ * - Meter 1: channel A black PPM (European black dial with a luminous yellow needle).
+ * - Meter 2: channel B VU (warm amber dial).
+ * - Meter 3: channel B black PPM (European black dial with a luminous yellow needle).
+ * - The centre console: the green WBS frame, the VFD, the 8-LED phase bar and the keys.
  */
 
 import type { MeterFrameTelemetry, MeterStyle } from '../types/telemetry';
@@ -43,18 +43,24 @@ import type { ButtonElementBundle } from './xtm/runtime/buttons';
 import { queryButtonEls, paintButtons } from './xtm/runtime/buttons';
 import { attachPointerEvents } from './xtm/runtime/pointer';
 
+/** The WBS logo path, re-exported. Why: older callers import it from this file. */
 export { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 export type { ButtonElementBundle } from './xtm/runtime/buttons';
 
+/**
+ * The XTM meter face.
+ *
+ * Why: the XTM tab shows the four meters and the centre console. app.ts builds it and calls render() at each frame.
+ */
 export class XtmView {
   container: HTMLElement | null;
   isBuilt: boolean = false;
   private _eventsAttached: boolean = false;
 
-  // Button tracking
+  // The key that the user holds down.
   heldButton: string | null = null;
 
-  // Responsive canvas geometry, meter windows, pivots and centre console (see xtm/layout)
+  // The geometry of the face: the canvas, the meter windows, the pivots and the centre console (see xtm/layout).
   readonly VW: number = L.VW;
   readonly VH: number = L.VH;
   readonly MW: number = L.MW;
@@ -71,18 +77,18 @@ export class XtmView {
 
   currentMeterStyle: MeterStyle = 'pimson';
 
-  /** PPM ballistics standard chosen in Settings; selects the PPM face in WBS mode. */
+  /** The PPM ballistics standard from Settings. Why: it selects the PPM face in WBS mode. */
   ppmStandard: string = 'type2';
 
-  // Signal presence tracking for 10-second loss of signal warning
+  // The signal presence, for the 10 s loss-of-signal warning.
   lastAudioTime: number = performance.now();
   hasSignalLost: boolean = false;
   lastSignalLostState: boolean = false;
 
-  // DOM Element Caches for zero-allocation 60 FPS updates
+  // The DOM element caches. Why: the 60 FPS updates must not search the DOM or allocate.
   needleEls: (SVGElement | null)[] = [null, null, null, null];
-  phaseLedEls: (SVGElement | null)[] = [];      // WBS round lamps
-  phaseLedRectEls: (SVGElement | null)[] = [];  // McCurdy rectangular segments
+  phaseLedEls: (SVGElement | null)[] = [];      // The WBS round lamps.
+  phaseLedRectEls: (SVGElement | null)[] = [];  // The McCurdy rectangular segments.
   vfdEl: SVGElement | null = null;
   modeTitleEl: SVGElement | null = null;
   btnEls: Record<string, ButtonElementBundle> = {};
@@ -97,14 +103,14 @@ export class XtmView {
   drPointerEl: SVGElement | null = null;
   drRotorEl: SVGElement | null = null;
 
-  // VU Meter Overload Glass Shatter State
+  // The state of the VU glass shatter on overload.
   isGlassShattered: boolean = false;
   vuRedStartTime: number = 0;
   vuCleanStartTime: number = 0;
   isHealing: boolean = false;
   lastSensKey: string = '';
 
-  // Change detection caches
+  // The change-detection caches. Why: the face changes an element only when its value changes.
   lastAngles: [number, number, number, number] = [-999, -999, -999, -999];
   lastPhaseLed: number = -999;
   lastDisplayText: string = '';
@@ -118,43 +124,57 @@ export class XtmView {
   lastAutoRangeTime: number = 0;
   lastDrKnobDb: number = -999;
 
-  /* 2-digit red 7-segment RANGE readout for McCurdy mode */
+  /* The 2-digit red 7-segment RANGE readout of the McCurdy mode. */
   readonly MC_WIN = MC_WIN;
   lastMcDigits: string = '';
 
-  // Callbacks
+  // The callbacks of the keys.
   onButtonPressed: ((name: string) => void) | null = null;
   onButtonReleased: ((name: string) => void) | null = null;
 
+  /** Keeps the container. Why: build() draws the face into it later. */
   constructor(containerEl: HTMLElement | null) {
     this.container = containerEl;
   }
 
-  /* ---------------- Rendering helpers (delegates to xtm/) ---------------- */
+  /* ---------------- The rendering helpers (they call the functions in xtm/) ---------------- */
+  /** Gives the path of the centre plate. Why: callers of the class use these helpers; the work is in xtm/. */
   getCenterPlatePath(): string { return getCenterPlatePath(); }
+  /** Gives the VU scale fraction of a dB value. */
   vuFrac(db: number): number { return scale.vuFrac(db); }
+  /** Gives the VU needle angle of a scale fraction. */
   vuAngle(p: number, isFisam = false): number { return scale.vuAngle(p, isFisam); }
+  /** Gives the PPM scale fraction of a dB value. */
   ppmFrac(db: number | null): number { return scale.ppmFrac(db); }
+  /** Gives the PPM needle angle of a scale fraction. */
   ppmAngle(q: number, isFisam = false): number { return scale.ppmAngle(q, isFisam); }
 
+  /** Gives the SVG of a dot-matrix text. */
   renderDotMatrix(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
     return renderDotMatrix(text, x, y, pitch, onColor, offColor);
   }
 
+  /** Gives the SVG of the PPM face of the current standard. */
   renderAltPpmFace(P: PolarFn, arc: ArcFn, ink: string, isFisam: boolean): string {
     return renderAltPpmFace(altPpmFace(this.ppmStandard), P, arc, ink, isFisam);
   }
 
+  /** Gives the SVG of one meter shell, with the current PPM standard. */
   renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' | 'ppm', isPowered: boolean, dialLamp: string, isBlackPpm = false, meterStyle = 'pimson', dialBg = 'auto'): string {
     return renderMeterShell(id, cx, cy, kind, isPowered, dialLamp, isBlackPpm, meterStyle, this.ppmStandard, dialBg);
   }
 
+  /** Gives the SVG of the McCurdy panel. */
   renderMcCurdyPanel(): string { return renderMcCurdyPanel(); }
+  /** Gives the SVG of the McCurdy centre. */
   renderMcCurdyCenter(): string { return renderMcCurdyCenter(); }
+  /** Gives the SVG of a 7-segment text in the McCurdy window. */
   renderSevenSeg(text: string): string { return renderSevenSeg(text, this.MC_WIN); }
+  /** Gives the text of the McCurdy RANGE readout. */
   mcRangeText(model: XtmModel): string { return mcRangeText(model); }
 
-  /* ---------------- Build Complete Base SVG Shell ---------------- */
+  /* ---------------- The base SVG shell ---------------- */
+  /** Gives the SVG of the full face for the model. Why: build() and render() put it into the container. */
   buildShell(model: XtmModel): string {
     this.currentMeterStyle = model?.meterStyle || 'pimson';
     return buildShellSvg({
@@ -168,7 +188,8 @@ export class XtmView {
     });
   }
 
-  /* ---------------- Explicit Shell Build Method ---------------- */
+  /* ---------------- Build ---------------- */
+  /** Draws the face and resets the caches. Why: a theme or style change needs a new face. */
   build(model: XtmModel): void {
     if (!this.container) return;
 
@@ -182,7 +203,8 @@ export class XtmView {
     this.isBuilt = true;
   }
 
-  /* ---------------- Fast Direct DOM Binding ---------------- */
+  /* ---------------- The DOM caches ---------------- */
+  /** Finds the elements that the frames change and keeps them. Why: the frames must not search the DOM. */
   initDom(): void {
     if (!this.container) return;
     for (let i = 0; i < 4; i++) {
@@ -224,45 +246,51 @@ export class XtmView {
     this.attachEvents();
   }
 
-  /* ---------------- Event Delegation Attached Once ---------------- */
+  /* ---------------- The events ---------------- */
+  /** Connects the pointer events one time. Why: the face is built again often, and the events must not double. */
   attachEvents(): void {
     if (this._eventsAttached || !this.container) return;
     this._eventsAttached = true;
     attachPointerEvents(this.container, this);
   }
 
-  /* ---------------- Priority 1: Needle Processing ---------------- */
+  /* ---------------- Priority 1: the needles ---------------- */
+  /** Moves the four needles and the PHASE needles. Why: the needles are the first job of each frame. */
   updateNeedles(levels: MeterFrameTelemetry, on: boolean = true, isFisam?: boolean): void {
     if (!this.container || !this.isBuilt) return;
     const fisam = isFisam !== undefined ? isFisam : (this.currentMeterStyle === 'fisam' || this.currentMeterStyle === 'sifam');
     applyNeedleAngles(needleAngles(levels, on, fisam), this.lastAngles, this.needleEls, this.needleGains);
-    // PHASE needles: looked up again whenever the meters were rebuilt
+    // Find the PHASE needles again when the meters were built again.
     if (!this.phaseEls[0]?.isConnected) {
       this.phaseEls = [0, 2].map((i) => this.container!.querySelector<SVGElement>(`#xtm_phase_needle_${i}`));
       this.lastPhase = [999, 999];
     }
     applyPhaseNeedles(levels, on, fisam, this.phaseEls, this.lastPhase, this.needleGains);
   }
-  /** each meter's angle gain (data-gain), read when the meters are built */
+  /** The angle gain (data-gain) of each meter. Why: initDom() reads it when the meters are built. */
   needleGains: number[] = [1, 1, 1, 1];
   phaseEls: (SVGElement | null)[] = [null, null];
+  /** The PHASE (COS φ) meter of the MXL centre unit. */
   cosPhi = new MxlPhaseNeedle();
+  /** The Lissajous meter of the MXL centre unit. */
   lissajous = new MxlLissajous();
+  /** The 5.1 strip in the POD-22, or null when the POD-22 is not there. */
   surround: Surround51 | null = null;
   lastPhase: number[] = [999, 999];
 
-  /* ---------------- Priority 2: Secondary Visual Elements ---------------- */
+  /* ---------------- Priority 2: the other elements ---------------- */
+  /** Updates all the elements of the face other than the needles. Why: render() calls it after the needles. */
   renderSecondary(model: XtmModel, levels: MeterFrameTelemetry): void {
     if (!this.container) return;
-    // drawn again whenever the face drawn is not the model's (a theme change that slipped past isBuilt: the MXL logo
-    // left round meters in MXL, user 2026-12-06)
+    // Draw the face again when it is not the face of the model. A theme change can miss isBuilt: the MXL logo left
+    // round meters in MXL (user, 2026-12-06).
     if (!this.isBuilt || (model.meterStyle && this.currentMeterStyle !== model.meterStyle)) {
       this.build(model);
     }
 
     const on = model.power;
 
-    // 2. Phase Correlation LEDs (McCurdy mode: all-red rectangular segments in one window)
+    // 2. The phase correlation LEDs (McCurdy mode: all-red rectangular segments in one window).
     const led = on ? levels.phaseLed : -1;
     const mc = document.body.classList.contains('theme-mccurdy') || document.body.classList.contains('theme-mccurdy-dark');
     const ledKey = phaseLedKey(led, mc);
@@ -270,17 +298,17 @@ export class XtmView {
       this.lastPhaseLed = ledKey;
       paintPhaseLeds(mc ? this.phaseLedRectEls : this.phaseLedEls, led, on, mc);
     }
-    // MXL: the PHASE (COS φ) and Lissajous meters in the centre unit (only built in MXL)
+    // MXL: the PHASE (COS φ) and Lissajous meters in the centre unit (only built in MXL).
     if (this.currentMeterStyle === 'mxl_square') {
       this.cosPhi.update(this.container, levels.phaseCorrelation, levels.phaseSide ?? 1, on && levels.hasAudio);
       this.lissajous.update(this.container, levels.lissajous, on && levels.hasAudio);
     }
 
-    // 2b. The 5.1 strip: the TAP's six meter-tap channels, else the stereo source on L / R
-    if (!this.surround?.connected) { const w = document.getElementById('pod22Wrap'); this.surround = w ? new Surround51(w) : null; } // in the POD-22
+    // 2b. The 5.1 strip: the six meter-tap channels of the TAP. If not, the stereo source on L / R.
+    if (!this.surround?.connected) { const w = document.getElementById('pod22Wrap'); this.surround = w ? new Surround51(w) : null; } // It is in the POD-22.
     this.surround?.render(model, channels51(levels.dbfs[0], levels.dbfs[1]), on);
 
-    // 3. Signal Presence Tracking & 10s Loss of Signal Warning
+    // 3. The signal presence and the 10 s loss-of-signal warning.
     const now = performance.now();
     if (hasSignal(levels)) {
       this.lastAudioTime = now;
@@ -289,7 +317,7 @@ export class XtmView {
       this.hasSignalLost = true;
     }
 
-    // VFD Dot-Matrix Display: Alternating telemetry or 10s Loss of Signal warning
+    // The VFD dot-matrix display: the telemetry in turn, or the 10 s loss-of-signal warning.
     const vfd = vfdFrame(model, levels, now, this.hasSignalLost);
     if ((vfd.txt !== this.lastDisplayText || this.hasSignalLost !== this.lastSignalLostState) && this.vfdEl) {
       this.lastDisplayText = vfd.txt;
@@ -297,46 +325,46 @@ export class XtmView {
       this.vfdEl.innerHTML = renderVfd(vfd);
     }
 
-    // McCurdy RANGE readout (only visible in McCurdy mode, kept current in both)
+    // The McCurdy RANGE readout. It shows only in McCurdy mode, but it stays current in both modes.
     const mcTxt = mcRangeText(model);
     if (mcTxt !== this.lastMcDigits && this.container) {
       const g = this.container.querySelector<SVGElement>('#xmc_digits');
       if (g) { g.innerHTML = renderMcRangeDigits(mcTxt); this.lastMcDigits = mcTxt; }
     }
 
-    // 4. Status Title
+    // 4. The status title.
     const title = modeTitle(model, this.hasSignalLost);
     if (title !== this.lastModeTitle && this.modeTitleEl) {
       this.lastModeTitle = title;
       this.modeTitleEl.textContent = title;
     }
 
-    // 5. Button Press Visual Feedback
+    // 5. Show the key that the user holds down.
     if (this.heldButton !== this.lastHeldButton) {
       this.lastHeldButton = this.heldButton;
       paintButtons(this.btnEls, this.heldButton);
     }
 
-    // 6. Selector Switch Interlocking Snap-Up State (WBS Wink Switches & McCurdy Side Switches)
+    // 6. The interlocked input selector keys (the WBS wink switches and the McCurdy side switches).
     const activeInput = on ? model.getSelectedInput() : 0;
     if (activeInput !== this.lastActiveInput) {
       this.lastActiveInput = activeInput;
       for (let i = 1; i <= 4; i++) {
-        // WBS Wink Switches across the bottom
+        // The WBS wink switches across the bottom.
         const wEl = this.winkEls[i];
         if (wEl) {
           const isOpen = (i === activeInput);
           wEl.classList.toggle('wink-open', isOpen);
           wEl.setAttribute('aria-pressed', isOpen ? 'true' : 'false');
         }
-        // McCurdy 4 switches across the side
+        // The 4 McCurdy switches on the side.
         const mEl = this.mcInputEls[i];
         if (mEl) {
           const isLatched = (i === activeInput);
           mEl.classList.toggle('mc-btn-latched', isLatched);
           mEl.setAttribute('aria-pressed', isLatched ? 'true' : 'false');
         }
-        // McCurdy .com: the patched jack
+        // McCurdy .com: the patched jack.
         const jEl = this.mcJackEls[i];
         if (jEl) {
           jEl.classList.toggle('mc-jack-active', i === activeInput);
@@ -345,8 +373,8 @@ export class XtmView {
       }
     }
 
-    // 7. VU Meter Glass Shatter & Sensitivity Reset Handling
-    // Resets whenever sensitivity changes (range, level, input, attenuator step)
+    // 7. The VU glass shatter and its reset.
+    // A change of sensitivity (range, level, input, attenuator step) resets it.
     const sensKey = `${model.mode}_${model.a.lvl}_${model.d.lvl}_${activeInput}_${model.mcAttenuatorStep}_${model.mcRangeMode}`;
     if (this.lastSensKey !== sensKey) {
       this.lastSensKey = sensKey;
@@ -359,8 +387,8 @@ export class XtmView {
       this.vuCleanStartTime = 0;
     }
 
-    // Glass Cracking Overload Detection: sustained extreme volume overload for 20 seconds
-    // Volume threshold increased: requires sustained pinning in the red (+3 VU / +8 dB PPM / 0 dBFS clip)
+    // The glass cracks after 20 s of continuous large overload.
+    // The overload is a needle held in the red: +3 VU, +8 dB PPM or a 0 dBFS clip.
     const pastZeroPeak = on && levels.hasAudio && (
       (levels.vuDb && (levels.vuDb[0] >= 3.0 || levels.vuDb[1] >= 3.0)) ||
       (levels.vu && (levels.vu[0] >= 1.0 || levels.vu[1] >= 1.0)) ||
@@ -380,16 +408,16 @@ export class XtmView {
       }
     } else {
       this.vuRedStartTime = 0;
-      // Procedural Self-Healing: when out of overload, the glass fractures heal and dissolve away
+      // Self-healing: after the overload stops, the cracks heal and fade.
       if (this.isGlassShattered) {
         if (this.vuCleanStartTime === 0) {
           this.vuCleanStartTime = now;
         } else if (!this.isHealing && (now - this.vuCleanStartTime >= 2000)) {
-          // Out of overload for 2.0s -> start smooth self-healing fade
+          // After 2.0 s without overload, start the self-healing fade.
           this.isHealing = true;
           this.updateShatterState(false, false);
         } else if (this.isHealing && (now - this.vuCleanStartTime >= 3900)) {
-          // Self-healing complete: hide overlay and reset state
+          // The self-healing is complete. Hide the overlay and reset the state.
           this.isGlassShattered = false;
           this.isHealing = false;
           this.vuCleanStartTime = 0;
@@ -398,21 +426,21 @@ export class XtmView {
       }
     }
 
-    // 8. McCurdy Range Selector Switch & 31-Step Attenuator Sync
+    // 8. The McCurdy range selector switch and the 31-step attenuator.
     const mcMode = model.mcRangeMode || 'outer';
     const mcStep = model.mcAttenuatorStep ?? 15;
     if (mcMode !== this.lastMcRangeMode || mcStep !== this.lastMcAttenuatorStep) {
       this.lastMcRangeMode = mcMode;
       this.lastMcAttenuatorStep = mcStep;
 
-      // Update bat-handle switch stick (-24° Outer, 0° CAL, +24° Inner)
+      // Turn the bat-handle switch (-24° Outer, 0° CAL, +24° Inner).
       const stick = this.container?.querySelector<SVGElement>('#mc_toggle_stick_rotor');
       if (stick) {
         const deg = mcMode === 'outer' ? -24 : (mcMode === 'inner' ? 24 : 0);
         stick.setAttribute('transform', `rotate(${deg})`);
       }
 
-      // Update silkscreen toggle labels
+      // Colour the silkscreen labels of the switch.
       const lblOuter = this.container?.querySelector<SVGElement>('#mc_toggle_lbl_outer');
       const subOuter = this.container?.querySelector<SVGElement>('#mc_toggle_sub_outer');
       const lblCal = this.container?.querySelector<SVGElement>('#mc_toggle_lbl_cal');
@@ -435,7 +463,7 @@ export class XtmView {
         subInner.setAttribute('fill-opacity', isInner ? '1' : '0.5');
       }
 
-      // Highlight active scale ring on main attenuator dial
+      // Highlight the active scale ring on the main attenuator dial.
       const scaleOuter = this.container?.querySelector<SVGElement>('#mc_scale_outer_group');
       const scaleInner = this.container?.querySelector<SVGElement>('#mc_scale_inner_group');
       if (scaleOuter) {
@@ -447,7 +475,7 @@ export class XtmView {
         scaleInner.style.opacity = isInner ? '1' : '0.35';
       }
 
-      // Update main attenuator knob rotor pointer position
+      // Turn the pointer of the main attenuator knob.
       const rotor = this.container?.querySelector<SVGElement>('#mccurdy_vintage_knob_rotor');
       if (rotor) {
         const cx = rotor.getAttribute('data-cx') || '1600';
@@ -457,7 +485,7 @@ export class XtmView {
       }
     }
 
-    // 9. Locked Expanded Meters State
+    // 9. The locked expanded meters.
     if (this.lastLockedExpanded !== model.isLockedExpanded) {
       this.lastLockedExpanded = model.isLockedExpanded;
       if (this.panelEl) {
@@ -468,7 +496,7 @@ export class XtmView {
       }
     }
 
-    // 10. Auto-Range Indicator Badge & Continuous Auto-Range Adaptation
+    // 10. The auto-range badge and the continuous auto-range.
     if (this.lastAutoRangeState !== model.autoRange) {
       this.lastAutoRangeState = model.autoRange;
       if (this.drAutoBadgeEl) {
@@ -483,7 +511,7 @@ export class XtmView {
       }
     }
 
-    // 11. Vintage Ward-Beck DR Vernier Knob Pointer & Rotor Rotation (-50 to +30 dB)
+    // 11. Turn the pointer and the rotor of the Ward-Beck DR vernier knob (-50 to +30 dB).
     const currentSensDb = model.mode === 'A' ? model.lvlDb(model.a.lvl) : (model.mode === 'D' ? model.lvlDb(model.d.lvl) : model.getMcCurdySensitivityDb());
     if (this.lastDrKnobDb !== currentSensDb) {
       this.lastDrKnobDb = currentSensDb;
@@ -497,7 +525,8 @@ export class XtmView {
     }
   }
 
-  /* ---------------- Auto-Range Sensitivity Processor ---------------- */
+  /* ---------------- Auto-range ---------------- */
+  /** Moves the sensitivity 1 or 2 dB toward a good level. Why: AUTO RANGE keeps the needles on the scale. */
   private processAutoRange(model: XtmModel, levels: MeterFrameTelemetry): void {
     if (!model.power || !levels.hasAudio) return;
     const maxVu = Math.max(levels.vuDb[0], levels.vuDb[1]);
@@ -510,21 +539,22 @@ export class XtmView {
       currentDb = model.getMcCurdySensitivityDb();
     }
 
-    // Auto-range rule (ceiling +30 dB, floor -50 dB):
-    // If signal pins VU meter (> +0.5 VU) or peak/PPM is hot, increase reference level (less gain, up to +30 dB)
+    // The auto-range rule (ceiling +30 dB, floor -50 dB):
+    // If the signal is above +0.5 VU or the peak/PPM is hot, increase the reference level (less gain, max. +30 dB).
     if ((maxVu > 0.5 || isPeakHot) && currentDb < 30) {
       const step = (maxVu > 2.0 || isPeakHot) ? 2 : 1;
       const targetDb = Math.min(30, currentDb + step);
       model.setSensitivityDb(targetDb);
     } else if (maxVu < -6.0 && maxVu > -40.0 && currentDb > -50) {
-      // If signal is low (< -6 VU but not silence), decrease reference level (more gain)
+      // If the signal is low (below -6 VU but not silence), decrease the reference level (more gain).
       const step = maxVu < -12.0 ? 2 : 1;
       const targetDb = Math.max(-50, currentDb - step);
       model.setSensitivityDb(targetDb);
     }
   }
 
-  /* ---------------- VU Meter Shattered Glass Fracture Control ---------------- */
+  /* ---------------- The VU glass shatter ---------------- */
+  /** Draws new random cracks on the two VU meters and shows them. Why: 20 s of overload cracks the glass. */
   private triggerRandomShatter(): void {
     const vus = [0, 2];
     for (const id of vus) {
@@ -534,13 +564,14 @@ export class XtmView {
         const cy = parseFloat(el.getAttribute('data-cy') || '210');
         updateRandomShatter(el, cx, cy, id);
         el.style.display = 'inline';
-        // Trigger opacity fade-in
+        // Start the opacity fade-in.
         void el.getBoundingClientRect();
         el.style.opacity = '1';
       }
     }
   }
 
+  /** Shows, fades or hides the cracks. Why: the shatter, the self-healing and the reset use it. */
   private updateShatterState(shattered: boolean, immediate: boolean = false): void {
     for (const el of this.vuShatterEls) {
       if (el) {
@@ -551,14 +582,15 @@ export class XtmView {
           el.style.display = 'none';
           el.style.opacity = '0';
         } else {
-          // Self-healing fade
+          // The self-healing fade.
           el.style.opacity = '0';
         }
       }
     }
   }
 
-  /* ---------------- Unified 60 FPS Direct Update Engine ---------------- */
+  /* ---------------- The frame update ---------------- */
+  /** Updates the face for one frame: the needles first, then the other elements. Why: app.ts calls it at each frame. */
   render(model: XtmModel, levels: MeterFrameTelemetry): void {
     if (!this.container) return;
 
@@ -568,11 +600,11 @@ export class XtmView {
       this.isBuilt = true;
     }
 
-    // 1. NEEDLES PROCESSED FIRST
+    // 1. The needles first.
     const isFisam = model ? (model.meterStyle === 'fisam' || model.meterStyle === 'sifam') : false;
     this.updateNeedles(levels, model ? model.power : true, isFisam);
 
-    // 2. SECONDARY PROCESSING AFTER
+    // 2. The other elements after.
     this.renderSecondary(model, levels);
   }
 }

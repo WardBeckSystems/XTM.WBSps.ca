@@ -1,8 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The CARTS rack under TONES (user, 2026-12-06: "I would like a rack under tones that plays these carts"): the cart
- * LIBRARY manager (two wide, Cart-Library.WBSps.ca) and eight PL400 cart players (PL400.WBSps.ca), ten modules.
- * The TAP plays them (Cart-Library.WBSps.ca/rust, /api/carts); without it the rack is drawn, nothing lit.
+ * The CARTS rack under TONES. It holds ten module widths:
+ * - the cart LIBRARY manager (two wide, Cart-Library.WBSps.ca),
+ * - eight PL400 cart players (PL400.WBSps.ca).
+ *
+ * Why: the user asked for it (user, 2026-12-06: "I would like a rack under tones that plays these carts").
+ * Why a separate file: this file joins two module repos into one rack. app.ts uses it.
+ * The TAP plays the carts (Cart-Library.WBSps.ca/rust, /api/carts). Without the TAP, the rack shows but no lamp is lit.
  */
 
 import { patchRack } from '../modules/rack-patch';
@@ -12,10 +16,18 @@ import { libraryHtml, paintLibrary, libraryClick } from '../../Cart-Library.WBSp
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './xtm/lib/dot-select';
 import { shownFrames } from '../modules/visible-loop';
 
+/**
+ * The view of the CARTS rack: it draws the modules and sends the clicks to the TAP.
+ *
+ * Why: the TONES tab shows this rack.
+ */
 export class CartsView {
+  /** The cart state stamp of the last paint. Why: paint() skips the work when the state did not change. */
   private stamp = -1;
+  /** Keeps the host element. Why: build() draws into it later. */
   constructor(private el: HTMLElement) {}
 
+  /** Draws the rack, connects the events and starts the paint loop. Why: app.ts calls it once. */
   build(): this {
     carts.onChange(() => this.render());
     carts.watch(this.el);
@@ -28,13 +40,15 @@ export class CartsView {
     return this;
   }
 
+  /** Draws the modules again from the state. Why: the cart state calls it at each change. */
   private render(): void {
     this.stamp = -1;
-    // only the modules that changed are drawn again (src/modules/rack-patch.ts)
+    // Draw again only the modules that changed (src/modules/rack-patch.ts).
     patchRack(this.el, `<div class="wbs-bay carts-bay">${libraryHtml()}${Array.from({ length: MODS }, (_, m) => pl400Html(m)).join('')}</div>`);
     this.paint();
   }
 
+  /** Paints the lamps and screens of each module. Why: the frame loop calls it while the rack is on screen. */
   private paint(): void {
     if (carts.stamp === this.stamp) return;
     this.stamp = carts.stamp;
@@ -42,6 +56,7 @@ export class CartsView {
     for (let m = 0; m < MODS; m++) paintPl400(this.el, m);
   }
 
+  /** Handles a click: a cart pick, PLAY, LOOP or a screw. Why: each click becomes one command to the TAP. */
   private click(e: Event): void {
     if (libraryClick(e, () => this.render())) return;
     const t = e.target as HTMLElement;

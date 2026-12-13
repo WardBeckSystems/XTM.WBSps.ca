@@ -1,20 +1,24 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Live signal-flow graph of the layered Linux audio pipeline (data tab).
+ * The live signal-flow graph of the layered Linux audio pipeline, on the data tab.
  *
  *   1 ALSA HARDWARE → 2 PIPEWIRE GRAPH → 3 MXL SHARED MEMORY → 4 NETWORK AoIP
  *                                                        └── PTP clock band ──┘
  *
- * Fed by the Ward-Beck Audio Tap: /api/pipeline (layers 1–3) and
- * /api/aoip (layer 4 + the "multicast" block: SAP sessions, PTP clocks, SIP).
- * PTP is read passively by the daemon from the apk-ptp MQTT topic.
- * Nothing is synthesized: an empty lane means the daemon reported nothing.
+ * Why a separate file: the graph has its own poll, its own model and its own SVG. data-stream-view.ts uses it.
  *
- * Every card is a test point: clicking it opens a chooser of the receivers that can take it.
- * METER clips the daemon's test point onto it (POST /api/testpoint), which holds that point
- * in a 10 s ring buffer and meters it in the Scanalyzer eye. NETWORK RX / MOIP RX point a
- * router receiver at it (POST /api/receiver {slot, kind, ref, label}); AoIP and MXL audio
- * cards only. The holder is lit; pressing it again lifts it ({stop: true}).
+ * The Ward-Beck Audio Tap gives the data:
+ * - /api/pipeline: layers 1–3.
+ * - /api/aoip: layer 4 and the "multicast" block (SAP sessions, PTP clocks, SIP).
+ * The TAP reads PTP passively from the apk-ptp MQTT topic.
+ * The graph makes up no data. An empty lane means that the TAP reported nothing.
+ *
+ * Each card is a test point. A click on a card opens a chooser of the receivers that can take it.
+ * - METER clips the test point of the TAP onto the card (POST /api/testpoint). The TAP holds that point in a 10 s
+ *   ring buffer, and the Scanalyzer eye meters it.
+ * - NETWORK RX / MOIP RX point a router receiver at the card (POST /api/receiver {slot, kind, ref, label}). Only AoIP
+ *   and MXL audio cards have them.
+ * The holder is lit. A second press lifts it ({stop: true}).
  */
 
 import { PER_RACK } from '../app/rack-ratio';
@@ -22,58 +26,87 @@ import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { shownEvery } from '../modules/visible-loop';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 
+/** The address of the TAP. */
 const DAEMON = 'http://localhost:8467';
+/** The poll interval of the graph, in ms. */
 const POLL_MS = 4000;
 
-// The Rack's module ratio (user, 2026-12-03): each lane is a module, 1.6 × 5.25 (3U), drawn at
-// MOD_W × MOD_H svg units = px at zoom 1; a lane whose cards need another column is one module wider.
-// The svg is zoomed with the rest of The Rack (--rack-z).
+// The module ratio of The Rack (user, 2026-12-03): each lane is a module, 1.6 × 5.25 (3U). It is drawn at
+// MOD_W × MOD_H svg units (px at zoom 1). A lane with cards for another column is one module wider.
+// The svg zooms with the rest of The Rack (--rack-z).
+/** The width of one module, in svg units. */
 const MOD_W = 175;
-const MOD_H = MOD_W * 5.25 / 1.6; // 574.2
-const PAD = 10;          // card inset from the module edge
-const W = 4 * MOD_W;     // four lanes, one module each
-const LANE_W = MOD_W - 2 * PAD; // card width
-const COL_GAP = 2 * PAD; // between the columns of one lane module: one column per module width
+/** The height of one module, in svg units (574.2). */
+const MOD_H = MOD_W * 5.25 / 1.6;
+/** The inset of a card from the module edge. */
+const PAD = 10;
+/** The width of four lanes, one module each. */
+const W = 4 * MOD_W;
+/** The width of a card. */
+const LANE_W = MOD_W - 2 * PAD;
+/** The gap between the columns of one lane. There is one column for each module width. */
+const COL_GAP = 2 * PAD;
+/** The height of a card. */
 const NODE_H = 21;
+/** The gap between two cards. */
 const NODE_GAP = 4;
-const FOOT = 40;         // module foot: what the module does, over its thumb screw (M460 face)
-const TOP = 32;          // first node y (under the top row: brand · thumb screw · model)
-const GROUP_GAP = 6;     // between groups of similar names
+/** The height of the module foot: what the module does, above its thumb screw (M460 face). */
+const FOOT = 40;
+/** The y of the first card, under the top row (brand · thumb screw · model). */
+const TOP = 32;
+/** The gap between groups of similar names. */
+const GROUP_GAP = 6;
 
+/** The kind of a card. Why: the kind sets its colour class (pg-<kind>). */
 type Kind = 'hw' | 'pw' | 'mxl' | 'dante' | 'ravenna' | 'sap' | 'nmos' | 'sip' | 'moip' | 'hub';
 
+/** One card of the graph. Why: build() makes the cards, and draw() places and draws them. */
 interface GNode {
   id: string;
   lane: number;
   label: string;
   sub?: string;
-  /** a second line that says nothing next to its neighbours: shown only on the clicked card */
+  /** A second line that is the same as on the cards next to it. It shows only on the clicked card. */
   detail?: string;
   kind: Kind;
-  live?: boolean;        // heard on the wire / actually running
-  writing?: boolean;     // MXL flow: its write head moved since the last poll (green)
+  /** Heard on the wire, or running. */
+  live?: boolean;
+  /** An MXL flow whose write head moved since the last poll (green). */
+  writing?: boolean;
   title?: string;
   hub?: boolean;
+  /** The test point of the card. */
   tap?: { kind: 'hw' | 'pw' | 'mxl' | 'aoip'; ref: string };
-  pick?: { inst: string; flow: string };   // locally discovered node/flow: shown in the ring buffer
-  gone?: boolean;        // seen earlier, not reported now: inactive placeholder
-  badges?: string[];     // how it was heard (SAP, SIP), drawn on the node instead of a global chip
-  domain?: string;       // MXL lane: the domain a flow / app belongs to (one hub per domain)
+  /** A node or flow found by local discovery. A click shows it in the ring buffer. */
+  pick?: { inst: string; flow: string };
+  /** Seen before but not reported now: an inactive placeholder. */
+  gone?: boolean;
+  /** How the TAP heard it (SAP, SIP). It shows on the card, not as a global chip. */
+  badges?: string[];
+  /** MXL lane: the domain of a flow or app (one hub for each domain). */
+  domain?: string;
 }
 
+/** One line between two cards. `clock` marks a PTP clock line. */
 interface GEdge { from: string; to: string; clock?: boolean }
 
+/** The state of a listener (SAP, SIP) in the /api/aoip answer. */
 interface Listener { listening?: boolean; error?: string | null; packets?: number }
 
+/** Escapes text for HTML. Why: names come from the network and go into innerHTML. */
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Cuts a text to n characters with an ellipsis. */
 const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
-// mDNS / DNS-SD names arrive with decimal escapes (Desk\032preMO = "Desk preMO").
+/** Decodes the decimal escapes of mDNS / DNS-SD names (Desk\032preMO = "Desk preMO"). */
 const dnsName = (s: string) => s.replace(/\\(\d{3})/g, (_, d) => String.fromCharCode(+d));
-// Shorten an SVG <text> with an ellipsis until it is no wider than maxW (user units).
-// Character-count trunc() guesses; this measures, so badges and tags never collide.
+/**
+ * Shortens an SVG <text> with an ellipsis until it is not wider than maxW (user units).
+ *
+ * Why: trunc() counts characters and only guesses. This function measures, so that badges and tags do not touch.
+ */
 function fitText(t: SVGTextContentElement | null, maxW: number): void {
   if (!t || maxW <= 0) return;
-  // cut in the language shown (MXL logo), not cut in English and then translated (Біт Budd…)
+  // Cut the text in the language shown (MXL logo). Do not cut it in English and then translate it (Біт Budd…).
   if (!t.classList.contains('notranslate')) { t.textContent = rosetta(t.textContent ?? ''); t.classList.add('notranslate'); }
   const full = t.textContent ?? '';
   if (t.getComputedTextLength() <= maxW) return;
@@ -86,6 +119,7 @@ function fitText(t: SVGTextContentElement | null, maxW: number): void {
   t.textContent = full.slice(0, lo).trimEnd() + '…';
 }
 
+/** Gets JSON from the TAP with a 2.5 s time-out. Gives null on an error. */
 async function getJson(path: string): Promise<any | null> {
   try {
     const ctl = new AbortController();
@@ -98,6 +132,11 @@ async function getJson(path: string): Promise<any | null> {
   }
 }
 
+/**
+ * The pipeline graph on the data tab.
+ *
+ * Why: the user must see where the audio goes, from the hardware to the network, and clip a test point onto it.
+ */
 export class PipelineGraph {
   private unwatch: (() => void) | null = null;
   private polling = false;
@@ -105,27 +144,33 @@ export class PipelineGraph {
   private aoip: any = null;
   private online = false;
   private testPoint: any = null;
-  /** /api/receiver: the router's receivers (network, MoIP) and the point each one is pointed at. */
+  /** The /api/receiver answer: the receivers of the router (network, MoIP) and the point of each one. */
   private receivers: Record<string, any> = {};
+  /** The cards that a click can use, by id. */
   private taps = new Map<string, GNode>();
+  /** The keys of the prompts that the user closed with "Not now". */
   private fixDismissed = new Set<string>();
   private fixEl: HTMLElement | null = null;
   private fixTimer: number | null = null;
   private local: XmxlInstance[] = [];
-  /** Every node seen this session, by id: dropouts stay as inactive placeholders. */
+  /** Each node seen in this session, by id. Why: a node that drops out stays as an inactive placeholder. */
   private seenNodes = new Map<string, GNode>();
-  /** Last write_seq per MXL flow: a flow whose sequence moves is being written. */
+  /** The last write_seq of each MXL flow. Why: a flow whose sequence moves is being written. */
   private mxlSeq = new Map<string, number>();
+  /** The flow shown in the ring buffer. */
   private picked = '';
-  /** The clicked card: brought to the front, highlighted, its details shown. */
+  /** The clicked card. It comes to the front, highlighted, with its details. */
   private focused = '';
-  /** The card whose receiver chooser is open ('' = closed). */
+  /** The card with the open receiver chooser ('' = closed). */
   private chooser = '';
   private onPick?:(instId: string, flowId: string) => void;
 
-  /** HTML docked in a lane's free space under its cards: lane 0 (ALSA) holds the telemetry
-   *  cards, lane 1 (PipeWire) the INPUT 1-4 rings. */
+  /**
+   * The HTML put in the free space of a lane. Lane 0 (ALSA) holds the telemetry cards. Lane 1 (PipeWire) holds the
+   * INPUT 1-4 rings.
+   */
   private docks: { el: HTMLElement; lane: number }[] = [];
+  /** Puts an element into the free space of a lane. Why: data-stream-view.ts docks its cards into the graph. */
   setDock(el: HTMLElement | null, lane = 0): void {
     if (!el) return;
     this.docks = this.docks.filter((d) => d.lane !== lane);
@@ -133,17 +178,19 @@ export class PipelineGraph {
     el.classList.add('pg-dock', `pg-dock-${lane}`);
   }
 
+  /** Connects the click and language events. Why: `onTap` tells the caller when a test point is clipped. */
   constructor(private el: HTMLElement, private onTap?: (active: boolean) => void) {
-    onLanguage(() => this.draw()); // node names are cut after translating: drawn again in the new language
-    // One delegated listener: cards are re-rendered on every poll (the second tab's part too, page2Draw)
+    onLanguage(() => this.draw()); // The names are cut after the translation, so draw again in the new language.
+    // Use one delegated listener, because each poll draws the cards again (also the part on the second tab, page2Draw).
     this.el.addEventListener('click', this.onClick);
     this.wireDoc();
   }
 
-  /** where the drawing is cut for the second tab (svg units), and that tab's piece while there is one */
+  /** The x where the drawing is cut for the second tab (svg units). */
   private splitX = 0;
+  /** The part of the drawing on the second tab, while there is one. */
   private page2: HTMLElement | null = null;
-  /** The columns past the first rack, a piece of their own on the next tab: the same drawing from splitX on. */
+  /** Draws the columns after the first rack on the next tab: the same drawing from splitX. Why: a rack holds max. 10 modules. */
   private page2Draw(cols: number, WT: number, H: number, body: string): void {
     const first = this.el.closest<HTMLElement>('.rc-pipeline-col');
     if (cols <= 0 || !first) { this.page2?.remove(); this.page2 = null; return; }
@@ -160,6 +207,7 @@ export class PipelineGraph {
     this.page2.innerHTML = `<div class="rc-pipeline-graph"><svg class="pg-svg" viewBox="${this.splitX} 0 ${w} ${H}" width="${w}" height="${H}" style="width:${w}px;height:${H}px" role="img" aria-label="Audio pipeline signal flow, continued: MXL shared memory and network AoIP">${body.replace(/url\(#/g, 'url(#p2').replace(/href="#/g, 'href="#p2')}</svg></div>`;
   }
 
+  /** Handles a click: a fix key, a receiver key, a card. Why: one listener serves both tabs. */
   private onClick = (e: MouseEvent): void => {
     {
       if ((e.target as Element).closest?.('[data-fix-open]')) {
@@ -181,7 +229,7 @@ export class PipelineGraph {
       }
       const g = (e.target as Element).closest?.('[data-tap]');
       const node = g ? this.taps.get(g.getAttribute('data-tap') || '') : undefined;
-      // A tappable card toggles its chooser; anywhere else closes it.
+      // A card with a test point opens or closes its chooser. A click in other places closes it.
       const was = this.chooser;
       this.chooser = node?.tap && this.chooser !== node.id ? node.id : '';
       if (card || was !== this.chooser) this.draw();
@@ -189,31 +237,33 @@ export class PipelineGraph {
     }
   };
 
+  /** Closes the chooser on Escape or on a click outside. Why: the chooser is a pop-over. */
   private wireDoc(): void {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.chooser) { this.chooser = ''; this.draw(); }
     });
-    // composedPath, not contains(): by now the clicked card has been re-rendered out of the DOM.
+    // Use composedPath, not contains(). The clicked card can be out of the DOM because it was drawn again.
     document.addEventListener('click', (e) => {
       if (this.chooser && !e.composedPath().includes(this.el) && !(this.page2 && e.composedPath().includes(this.page2))) { this.chooser = ''; this.draw(); }
     });
   }
 
-  /** Router receivers that can take this card: AoIP and MXL audio points, never a receiver's own output. */
+  /** Gives the router receivers that can take this card: AoIP and MXL audio points, never the output of a receiver. */
   private rxSlots(n: GNode): string[] {
     if (!n.tap || (n.tap.kind !== 'aoip' && n.tap.kind !== 'mxl')) return [];
     const own = new Set(Object.values(this.receivers).flatMap((r: any) => [r?.flow_id, r?.fold_flow_id]).filter(Boolean));
     if (n.tap.kind === 'mxl' && own.has(n.tap.ref)) return [];
-    // the RX-8's eight (rx1-rx8) are picked on the RX-8, not here
+    // The eight lines of the RX-8 (rx1-rx8) are picked on the RX-8, not here.
     return Object.keys(this.receivers).filter((k) => !/^rx\d$/.test(k));
   }
 
+  /** Tells if a receiver slot holds the point of this card. */
   private holds(slot: string, n: GNode): boolean {
     const r = this.receivers[slot];
     return !!(n.tap && r?.active && r.point && r.point.kind === n.tap.kind && r.point.ref === n.tap.ref);
   }
 
-  /** A chooser button: 'meter' clips the test point; a receiver slot is pointed here, or lifted if it already is. */
+  /** Does a chooser key: 'meter' clips the test point. A receiver slot points here, or lifts when it already points here. */
   private async route(n: GNode, slot: string): Promise<void> {
     if (slot === 'meter') return this.clip(n);
     if (!this.rxSlots(n).includes(slot)) return;
@@ -224,11 +274,11 @@ export class PipelineGraph {
       });
       const d = res.ok ? await res.json() : null;
       if (d && typeof d === 'object' && !d.error) this.receivers = d;
-    } catch { /* the next poll shows the truth */ }
+    } catch { /* The next poll shows the true state. */ }
     this.draw();
   }
 
-  /** Pop-over beside the open card: cap-coloured push-buttons, the current holder lit. */
+  /** Makes the pop-over beside the open card: push-buttons with coloured caps. The current holder is lit. */
   private chooserEl(n: GNode): HTMLElement {
     const el = document.createElement('div');
     el.className = 'pg-chooser';
@@ -241,7 +291,7 @@ export class PipelineGraph {
     return el;
   }
 
-  /** Locally discovered XMXL nodes and flows (xmxl-discovery): drawn as signals in the MXL / AoIP lanes. */
+  /** Sets the XMXL nodes and flows found by local discovery (xmxl-discovery). Why: they show in the MXL and AoIP lanes. */
   setLocal(instances: XmxlInstance[], pickedFlow: string, onPick: (instId: string, flowId: string) => void): void {
     this.local = instances;
     this.picked = pickedFlow;
@@ -249,7 +299,7 @@ export class PipelineGraph {
     this.draw();
   }
 
-  /** Clip the test point onto a card, or lift it if that card is already clipped. */
+  /** Clips the test point onto a card, or lifts it when that card is clipped. Why: METER on the chooser. */
   private async clip(n: GNode): Promise<void> {
     const lift = this.isClipped(n);
     const body = lift ? { stop: true } : { kind: n.tap!.kind, ref: n.tap!.ref, label: n.label };
@@ -267,15 +317,17 @@ export class PipelineGraph {
   }
 
   // ───────────────────────── runtime prompt ─────────────────────────
-  // When the daemon finds something only the user can do (e.g. open the firewall), it
-  // returns point.fix = {title, why, options:[{label, note, command}]}. Ask for it right
-  // then: a prompt with the command(s) to paste into a terminal. The probe keeps
-  // listening, so the prompt closes by itself once the point starts metering.
+  // The TAP can find a step that only the user can do (for example, open the firewall). Then it
+  // gives point.fix = {title, why, options:[{label, note, command}]}. The view asks at that time:
+  // a prompt shows the commands to paste into a terminal. The probe continues to listen, so the
+  // prompt closes when the point starts to meter.
 
+  /** Gives the key of a fix: its title and commands. Why: a dismissed fix must not open again. */
   private fixKey(fix: any): string {
     return `${fix.title}|${(fix.options ?? []).map((o: any) => o.command).join('|')}`;
   }
 
+  /** Opens, keeps or closes the fix prompt from the test point state. Why: draw() calls it after each poll. */
   private syncFixPrompt(): void {
     const fix = this.testPoint?.fix;
     if (!fix || this.fixDismissed.has(this.fixKey(fix))) {
@@ -320,7 +372,7 @@ export class PipelineGraph {
     document.body.appendChild(el);
     this.fixEl = el;
     (el.querySelector('[data-fix-copy]') as HTMLElement | null)?.focus();
-    // Poll quickly while the user is in the terminal, so the prompt reacts as soon as audio flows.
+    // Poll fast while the user is in the terminal, so that the prompt closes when the audio comes.
     const poll = async () => {
       const t = await getJson('/api/testpoint');
       this.testPoint = t?.point ?? null;
@@ -330,6 +382,7 @@ export class PipelineGraph {
     this.fixTimer = window.setTimeout(poll, 1000);
   }
 
+  /** Selects the command text and shows Ctrl+C. Why: the Clipboard API can refuse. */
   private selectCode(btn: HTMLElement): void {
     const code = btn.parentElement?.querySelector('code');
     if (!code) return;
@@ -341,6 +394,7 @@ export class PipelineGraph {
     btn.textContent = 'Ctrl+C';
   }
 
+  /** Closes the prompt. With `success`, it shows "Receiving" for 1.4 s first. */
   private closeFixPrompt(success: string): void {
     if (this.fixTimer !== null) clearTimeout(this.fixTimer);
     this.fixTimer = null;
@@ -356,7 +410,7 @@ export class PipelineGraph {
     }
   }
 
-  /** Router receivers (network, MoIP) pointed at this card's point. */
+  /** Gives the router receivers (network, MoIP) that point at the point of this card. */
   private routedBy(n: GNode): string[] {
     if (!n.tap) return [];
     return Object.entries(this.receivers)
@@ -364,14 +418,16 @@ export class PipelineGraph {
       .map(([name, r]) => (r.ams81 ? `${name} ${r.ams81}` : name));
   }
 
+  /** Tells if the test point is on this card. */
   private isClipped(n: GNode): boolean {
     const tp = this.testPoint;
     return !!(tp && n.tap && tp.kind === n.tap.kind && tp.ref === n.tap.ref);
   }
 
+  /** Draws the graph and starts the poll. Why: data-stream-view.ts calls it when the data tab opens. */
   start(): void {
     this.draw();
-    // polled only while on screen (no timer at all off it)
+    // Poll only while the graph is on screen (no timer when it is off screen).
     const tick = async () => {
       if (this.polling) return;
       this.polling = true;
@@ -389,6 +445,7 @@ export class PipelineGraph {
     this.unwatch = shownEvery(this.el, POLL_MS, () => void tick());
   }
 
+  /** Stops the poll. */
   stop(): void {
     this.unwatch?.();
     this.unwatch = null;
@@ -396,6 +453,7 @@ export class PipelineGraph {
 
   // ───────────────────────── model ─────────────────────────
 
+  /** Makes the cards and the lines from the TAP state and the local discovery. Why: draw() places what this gives. */
   private build(): { nodes: GNode[]; edges: GEdge[]; mc: any } {
     const nodes: GNode[] = [];
     const edges: GEdge[] = [];
@@ -406,7 +464,7 @@ export class PipelineGraph {
     const aoip = this.aoip ?? layers.layer4_network_aoip?.telemetry ?? {};
     const mc = aoip.multicast ?? null;
 
-    // 1 · ALSA: one node per card (devices of the same card collapse).
+    // 1 · ALSA: one node for each card. The devices of one card go into one node.
     const cards = new Map<string, string[]>();
     for (const line of (alsa.cards ?? []) as string[]) {
       const m = /^card (\d+): (\S+) \[([^\]]+)\], device (\d+): (.*)$/.exec(line);
@@ -419,7 +477,7 @@ export class PipelineGraph {
       nodes.push({ id: `hw_${name}`, lane: 0, kind: 'hw', label: name, sub: `${devs.length} PCM device${devs.length === 1 ? '' : 's'}`, title: devs.join('\n'), live: true, tap: idx ? { kind: 'hw', ref: idx } : undefined });
     });
 
-    // 2 · PipeWire: graph hub, then streams.
+    // 2 · PipeWire: the graph hub, then the streams.
     const rate = pw.graph_sample_rate, q = pw.graph_quantum;
     nodes.push({
       id: 'pw', lane: 1, kind: 'hub', hub: true, live: pw.status === 'running',
@@ -430,9 +488,9 @@ export class PipelineGraph {
       nodes.push({ id: `pws_${String(s).replace(/^\d+\.\s*/, '')}`, lane: 1, kind: 'pw', label: String(s).replace(/^\d+\.\s*/, ''), sub: 'stream', live: true, tap: oid ? { kind: 'pw', ref: oid } : undefined });
     }
 
-    // 3 · MXL: domain hub, then flows.
+    // 3 · MXL: the domain hub, then the flows.
     const flows: any[] = mxl.flows ?? [];
-    // The TAP's domain: from its pipeline report, else from discovery of :8467, else a placeholder.
+    // The domain of the TAP: from its pipeline report. If not, from the discovery of :8467. If not, a placeholder.
     const tapDomain = mxl.domain_id && mxl.domain_id !== 'none' ? mxl.domain_id
       : this.local.find((i) => i.port === 8467 && i.type === 'wbs-router')?.domainId || 'MXL domain';
     const domainLabel = new Map<string, string>([[tapDomain, tapDomain]]);
@@ -456,7 +514,7 @@ export class PipelineGraph {
 
     const seenFlowIds = new Set<string>(flows.map((f) => f.flow_id));
 
-    // 4 · AoIP: what multicast actually heard first, then mDNS/NMOS announcements.
+    // 4 · AoIP: first what the multicast listener heard, then the mDNS/NMOS announcements.
     const heardIps = new Set<string>();
     for (const s of mc?.sap?.sessions ?? []) {
       heardIps.add(s.origin_ip);
@@ -468,7 +526,7 @@ export class PipelineGraph {
       });
     }
     for (const c of mc?.ptp?.clocks ?? []) heardIps.add(c.source_ip);
-    // RAVENNA / NMOS / Dante cards tap their SAP-announced stream (by name, else the device's first one).
+    // The RAVENNA / NMOS / Dante cards tap their SAP-announced stream (by name; if not, the first stream of the device).
     const sapNames = new Set<string>((mc?.sap?.sessions ?? []).map((s: any) => s.session_name));
     for (const d of aoip.dante?.devices ?? [])
       nodes.push({ id: `dante_${d.ip}_${d.name}`, lane: 3, kind: 'dante', live: heardIps.has(d.ip), label: d.name, sub: `Dante · ${d.ip}`, title: `${d.manufacturer ?? ''} ${d.engine ?? ''} ${d.version ?? ''}`, tap: { kind: 'aoip', ref: d.ip } });
@@ -479,9 +537,9 @@ export class PipelineGraph {
     for (const m of mc?.sip?.messages ?? [])
       nodes.push({ id: `sip_${m.method}_${m.from}`, lane: 3, kind: 'sip', live: true, label: `${m.method} ${m.from}`, sub: `${m.source_ip} · ×${m.count}`, title: m.user_agent, badges: ['SIP'] });
 
-    // Every flow in every domain under /dev/shm/mxl (nested ones too), each with how long ago it
-    // started, listed once under its home domain (the Tap marks copies elsewhere `home: false`).
-    // Clicking an audio flow points the test point at it.
+    // Each flow in each domain under /dev/shm/mxl (nested domains too), with its age.
+    // Each flow shows one time, under its home domain (the Tap marks the copies `home: false`).
+    // A click on an audio flow points the test point at it.
     const age = (sec: number) => sec < 90 ? `${Math.round(sec)}s` : sec < 5400 ? `${Math.round(sec / 60)}m`
       : sec < 172800 ? `${Math.round(sec / 3600)}h` : `${Math.round(sec / 86400)}d`;
     for (const [dlbl, dom] of Object.entries<any>(mxl.domains ?? {})) {
@@ -505,8 +563,8 @@ export class PipelineGraph {
       }
     }
 
-    // Locally discovered nodes the daemon did not already report: MXL apps + their flows in lane 3,
-    // network gateways in lane 4. Clicking one shows that flow in the ring buffer below.
+    // Add the nodes from local discovery that the TAP did not report: MXL apps and their flows in lane 3,
+    // network gateways in lane 4. A click on one shows that flow in the ring buffer below.
     const base = (s: string) => s.replace(/\s*\(.*$/, '').trim().toLowerCase();
     const seen = new Set(nodes.map((n) => base(n.label)));
     const heardSap = (mc?.sap?.sessions ?? []).length > 0;
@@ -523,7 +581,7 @@ export class PipelineGraph {
         nodes.push({ id: `loc_${inst.id}`, lane: 3, kind: nk, live: inst.status === 'online', label: name, sub: `${inst.flows.length} flow${inst.flows.length === 1 ? '' : 's'} · ${inst.latencyMs} ms`, pick: first ? { inst: inst.id, flow: first } : undefined });
         continue;
       }
-      // One domain, one group: CBC apps name it by id ('exercise-4') or by UUID + label.
+      // One domain, one group. CBC apps name the domain by id ('exercise-4') or by UUID + label.
       const dom = inst.port === 8467 && !inst.domainId ? tapDomain : inst.domainLabel || inst.domainId || 'local';
       if (!domainLabel.has(dom)) domainLabel.set(dom, inst.domainLabel || dom);
       if (inst.port !== 8467)
@@ -534,7 +592,7 @@ export class PipelineGraph {
         const label = short(f.label || f.flowId).replace(/\s*\(.*\)$/, '');
         if (seen.has(base(label))) continue;
         seen.add(base(label));
-        // Green: a writer holds it (MXL lock), or its write head moved since the last poll
+        // Green: a writer holds it (MXL lock), or its write head moved since the last poll.
         let writing = f.active === true;
         if (!writing && f.writeSeq) {
           const prev = this.mxlSeq.get(f.flowId);
@@ -545,15 +603,15 @@ export class PipelineGraph {
       }
     }
 
-    // A node that drops out stays as an inactive placeholder (pg-gone) instead of vanishing,
-    // and each lane reads alphabetically (hubs first) so nothing jumps around.
+    // A node that drops out stays as an inactive placeholder (pg-gone).
+    // Each lane is in alphabetical order (hubs first), so that nothing moves.
     const now = new Set<string>();
     for (const n of nodes) {
       if (now.has(n.id)) continue;
       now.add(n.id);
       this.seenNodes.set(n.id, n);
     }
-    // Same thing under another name (local discovery vs the daemon): not a placeholder.
+    // The same item under another name (local discovery or the TAP) is not a placeholder.
     const flowOf = (n: GNode) => n.pick?.flow ?? (n.tap?.kind === 'mxl' ? n.tap.ref : /^(?:fl|locf)_(.+)$/.exec(n.id)?.[1]);
     const alias = new Set<string>();
     for (const n of nodes) {
@@ -564,13 +622,13 @@ export class PipelineGraph {
     for (const [id, n] of this.seenNodes) {
       if (now.has(id) || n.hub) continue;
       const f = flowOf(n);
-      const sapDup = heardSap && n.kind === 'sap' && id.startsWith('loc_'); // AES67 node shown as its SAP sessions
+      const sapDup = heardSap && n.kind === 'sap' && id.startsWith('loc_'); // The AES67 node shows as its SAP sessions.
       if (sapDup || alias.has('l:' + base(short(n.label))) || (f && alias.has('f:' + f))) { this.seenNodes.delete(id); continue; }
       nodes.push({ ...n, live: false, gone: true, tap: undefined, pick: undefined, title: `${n.title ? n.title + '\n' : ''}Not seen now: kept as a placeholder` });
     }
     const uniq = new Map(nodes.map((n) => [n.id, n] as const));
     nodes.length = 0;
-    // MXL lane: one hub per domain with its flows and apps under it (the TAP's domain first).
+    // MXL lane: one hub for each domain, with its flows and apps under it (the domain of the TAP first).
     const mxlNodes = [...uniq.values()].filter((n) => n.lane === 2);
     for (const d of new Set(mxlNodes.map((n) => n.domain ?? tapDomain))) {
       if (mxlNodes.some((n) => n.hub && (n.domain ?? tapDomain) === d)) continue;
@@ -580,15 +638,15 @@ export class PipelineGraph {
         label: domainLabel.get(d) ?? d, sub: `${kids.length} flow${kids.length === 1 ? '' : 's'} / app${kids.length === 1 ? '' : 's'}`, title: `MXL domain ${d}`,
       });
     }
-    // Similar names sit together: grouped by their first word (COMS …, FADERS …, LTC …, M470F …; user, 2026-12-11)
+    // Put similar names together: group them by their first word (COMS …, FADERS …, LTC …, M470F …; user, 2026-12-11).
     const group = (n: GNode) => (n.label.match(/[a-z0-9]+/i)?.[0] ?? '').toUpperCase();
     const domRank = (n: GNode) => (n.lane !== 2 ? '' : (n.domain ?? tapDomain) === tapDomain ? '0' : '1' + (domainLabel.get(n.domain!) ?? n.domain));
     nodes.push(...[...uniq.values()].sort((a, b) =>
       a.lane - b.lane || domRank(a).localeCompare(domRank(b)) || Number(!!b.hub) - Number(!!a.hub)
       || group(a).localeCompare(group(b)) || a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' })));
 
-    // A second line only when it tells this card apart: one most of its column shares (every flow
-    // "2ch · 48k", every PipeWire node "stream") says nothing, so it moves to the tooltip.
+    // Show a second line only when it makes this card different. A line that most cards of the column have
+    // (each flow "2ch · 48k", each PipeWire node "stream") tells nothing, so it moves to the tooltip.
     for (const lane of [0, 1, 2, 3]) {
       const inLane = nodes.filter((n) => n.lane === lane && !n.hub && n.sub);
       const count = new Map<string, number>();
@@ -601,7 +659,7 @@ export class PipelineGraph {
       }
     }
 
-    // Edges: every card feeds the graph; graph feeds MXL; MXL bridges to the network.
+    // The lines: each card feeds the graph, the graph feeds MXL, and MXL connects to the network.
     for (const n of nodes) {
       if (n.lane === 0) edges.push({ from: n.id, to: 'pw' });
       if (n.lane === 1 && !n.hub) edges.push({ from: 'pw', to: n.id });
@@ -614,6 +672,7 @@ export class PipelineGraph {
 
   // ───────────────────────── view ─────────────────────────
 
+  /** Gives the HTML of the test point chip, its reason and its Fix key. */
   private tpChip(): string {
     const tp = this.testPoint;
     if (!tp) return '';
@@ -626,11 +685,12 @@ export class PipelineGraph {
       + (tp.fix ? `<button type="button" class="pg-fix-open" data-fix-open>Fix…</button>` : '');
   }
 
+  /** Places and draws the modules, cards, lines, docks and chooser. Why: each poll and each click call it. */
   private draw(): void {
     const { nodes, edges, mc } = this.build();
 
-    // Lay out each lane top-down, every node shown; a small gap opens between groups of
-    // similar names (first four letters) and between domains.
+    // Put each lane from top to bottom and show each node. A small gap opens between groups of
+    // similar names and between domains.
     const pos = new Map<string, { x: number; y: number }>();
     const shown: GNode[] = [];
     const extra: { lane: number; n: number; y: number }[] = [];
@@ -638,20 +698,20 @@ export class PipelineGraph {
     const groupOf = (n: GNode) => `${n.domain ?? ''}|${n.hub ? '' : firstWord(n.label)}`;
     let bottom = TOP;
     const laneBottom = [TOP, TOP, TOP, TOP];
-    // Docked cards sit at the top of their lane; the lane's own cards follow below them.
-    // the drawn svg's own width (phone width scrolls a wider svg inside the console)
-    // One svg unit = one px at The Rack's zoom
+    // The docked cards are at the top of their lane. The cards of the lane come below them.
+    // On a phone, a wider svg scrolls inside the console.
+    // One svg unit = one px at the zoom of The Rack.
     const scale = parseFloat(getComputedStyle(this.el).getPropertyValue('--rack-z')) || 1;
     const dockTop = [TOP, TOP, TOP, TOP];
     const laneStart = [TOP, TOP, TOP, TOP];
     for (const d of this.docks) laneStart[d.lane] = TOP + (d.el.offsetHeight || 330) / scale + 8;
-    // Modules keep their tops and bottoms on screen: a lane with more cards than its module holds
+    // The tops and bottoms of the modules stay on screen. A lane with more cards than its module holds
     // grows sideways into another column (another module width).
     const limit = MOD_H - 6 - FOOT;
     const laneCols = [1, 1, 1, 1];
     const place: { lane: number; c: number; y: number }[] = [];
-    // each MXL domain a module of its own (user, 2026-12-11: "the mxl domains should be a module"): its card at the
-    // top, what it holds under it, its flows in the MXL modules after it
+    // Each MXL domain is a module of its own (user, 2026-12-11: "the mxl domains should be a module"). Its card is at
+    // the top, with what it holds under it. Its flows are in the MXL modules after it.
     const domCols = new Map<number, GNode>();
     for (let lane = 0; lane < 4; lane++) {
       let y = laneStart[lane], c = 0, prev: string | null = null, afterDom = false;
@@ -664,17 +724,17 @@ export class PipelineGraph {
           domCols.set(c, n);
         } else if (afterDom) { c++; y = TOP; }
         else if (prev !== null && g !== prev) y += GROUP_GAP;
-        // a group kept together (user, 2026-12-11: "the groups of things should be together"): one that fits in a
-        // module but not in what is left of this one starts the next
+        // Keep a group together (user, 2026-12-11: "the groups of things should be together"). A group that fits in a
+        // module, but not in the space left in this one, starts the next module.
         if (!n.hub && g !== prev && y > TOP) {
           const size = inLane.filter((m) => !m.hub && groupOf(m) === g).length, need = size * (NODE_H + NODE_GAP) - NODE_GAP;
           if (y + need > limit && TOP + need <= limit) { c++; y = TOP; }
         }
         afterDom = lane === 2 && !!n.hub;
         prev = g;
-        if (y + NODE_H > limit && y > laneStart[lane]) { c++; y = TOP; } // next column of this module
+        if (y + NODE_H > limit && y > laneStart[lane]) { c++; y = TOP; } // The next column of this module.
         place.push({ lane, c, y });
-        pos.set(n.id, { x: c, y }); // x set below, once the lanes are placed
+        pos.set(n.id, { x: c, y }); // x is set below, after the lanes are placed.
         shown.push(n);
         y += NODE_H + NODE_GAP;
         bottom = Math.max(bottom, y);
@@ -683,26 +743,26 @@ export class PipelineGraph {
       laneBottom[lane] = y;
     }
     for (const d of this.docks) bottom = Math.max(bottom, laneStart[d.lane]);
-    // Lane modules side by side, each as wide as its columns
+    // Put the lane modules side by side, each as wide as its columns.
     const laneW = laneCols.map((c) => c * MOD_W);
-    const LX: number[] = []; // first card x of each lane (its module starts PAD to the left)
+    const LX: number[] = []; // The x of the first card of each lane (its module starts PAD to the left).
     laneW.forEach((w, i) => LX.push(i ? LX[i - 1] + laneW[i - 1] : PAD));
     const WT = laneW.reduce((a, b) => a + b, 0);
-    // over a rack's ten modules (the MXL SHARED MEMORY lane alone runs to many): a rack's worth on the first tab, the rest
-    // on a second (user, 2026-12-09: "this should be two pages for the MXL shared memory"): the same drawing, cut at the
-    // module edge, the second part a piece of its own that starts a tab (rack-ratio.ts data-rack-break="page")
+    // More than the ten modules of a rack (the MXL SHARED MEMORY lane alone can have many): one rack goes on the first
+    // tab and the rest on a second tab (user, 2026-12-09: "this should be two pages for the MXL shared memory").
+    // The drawing is cut at a module edge. The second part starts a tab (rack-ratio.ts data-rack-break="page").
     const cols = laneCols.reduce((a, b) => a + b, 0), split = Math.min(cols, PER_RACK);
     this.splitX = split * MOD_W;
     this.el.closest<HTMLElement>('.rc-pipeline-col')?.setAttribute('data-rack-units', String(split));
     shown.forEach((n, i) => { const p = pos.get(n.id)!; p.x = LX[place[i].lane] + place[i].c * (LANE_W + COL_GAP); });
-    const H = MOD_H; // PTP clocks live in the Timing tab
+    const H = MOD_H; // The PTP clocks are in the Timing tab.
 
-    // Network nodes hang off the MXL hub.
+    // The network nodes connect to the MXL hub.
     const netLinks = shown.filter((n) => n.lane === 3).map((n) => ({ from: 'mxl', to: n.id, live: n.live }));
 
     const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
       const x1 = a.x + LANE_W, y1 = a.y + NODE_H / 2, x2 = b.x, y2 = b.y + NODE_H / 2;
-      if (x2 <= x1) { // same lane: hub → child, drawn down the left gutter
+      if (x2 <= x1) { // The same lane: hub → child, drawn down the left gutter.
         const gx = a.x - 2;
         return `M ${a.x + 10} ${a.y + NODE_H} C ${gx} ${a.y + NODE_H + 8}, ${gx} ${y2}, ${b.x} ${y2}`;
       }
@@ -747,14 +807,14 @@ export class PipelineGraph {
     const more = extra.map((e) => `<text class="pg-more" x="${LX[e.lane] + 8}" y="${e.y + 10}">+${e.n} more</text>`).join('');
 
 
-    // Each column of cards is a module on the console, faced like an M460 (user, 2026-12-03: a lane two
-    // columns wide is "two modules"): anodized panel, silver trims down both edges, a thumb screw centred
-    // at each end, the brand top left (theme: WBS, MXL, none for McCurdy), the model top right and what
-    // the module does at its foot.
+    // Each column of cards is a module on the console, with an M460 face (user, 2026-12-03: a lane two
+    // columns wide is "two modules"): an anodized panel, silver trims on both edges, a thumb screw at the
+    // centre of each end, the brand top left (theme: WBS, MXL, none for McCurdy), the model top right and
+    // what the module does at its foot.
     const laneDoes = ['ALSA HARDWARE', 'PIPEWIRE GRAPH', 'MXL SHARED MEMORY', 'NETWORK AoIP'];
     const laneModel = ['ALSA', 'PW', 'MXL', 'AoIP'];
     const screw = (x: number, y: number) => `<use href="#pgScrew" x="${x}" y="${y}"/>`;
-    // a domain module: what the domain holds, under its card
+    // A domain module: what the domain holds, under its card.
     const domFace = (x: number, y0: number, d: GNode) => {
       const kids = nodes.filter((n) => n.lane === 2 && !n.hub && (n.domain ?? '') === (d.domain ?? ''));
       const rows = [['FLOWS', kids.filter((k) => !k.id.startsWith('loc_')).length], ['WRITING', kids.filter((k) => k.writing).length],
@@ -810,7 +870,7 @@ export class PipelineGraph {
     `;
     this.page2Draw(cols - split, WT, H, `${defs.replace(/id="/g, 'id="p2')}${heads}${edgeSvg}${nodeSvg}${more}`);
     const svg = this.el.querySelector('.pg-svg') as SVGSVGElement | null;
-    // Measured fit: label clears the badge, sub line clears the METER / ROUTED tags, all inside the card.
+    // Measure and fit: the label does not touch the badge, the sub line does not touch the METER / ROUTED tags, all in the card.
     svg?.querySelectorAll<SVGTextElement>('.pg-head').forEach((t) => fitText(t, MOD_W - 2 * PAD));
     svg?.querySelectorAll<SVGGElement>('.pg-node').forEach((g) => {
       const left = (e: Element | null, dflt: number) => (e ? (e as SVGTextElement).getBBox().x : dflt);
@@ -832,7 +892,7 @@ export class PipelineGraph {
         this.el.appendChild(d.el);
       }
     }
-    // The receiver chooser hangs under its card (closes if the card stops being tappable).
+    // The receiver chooser is under its card. It closes when the card has no test point.
     const open = this.taps.get(this.chooser), at = pos.get(this.chooser);
     if (!open?.tap || !at || !svg) this.chooser = '';
     else {
@@ -841,7 +901,7 @@ export class PipelineGraph {
       this.el.style.position = 'relative';
       const c = this.chooserEl(open);
       const on2 = !!this.page2 && at.x >= this.splitX;
-      // Left lanes open rightwards from the card's left edge; the network lane leftwards from its right edge.
+      // The left lanes open to the right from the left edge of the card. The network lane opens to the left from its right edge.
       const right = open.lane === 3;
       Object.assign(c.style, {
         left: `${(at.x - (on2 ? this.splitX : 0) + (right ? LANE_W : 0)) * k}px`, top: `${top0 + (at.y + NODE_H + 2) * k}px`,

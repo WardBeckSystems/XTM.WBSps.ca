@@ -1,0 +1,101 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The list of the SCHEMATIC sheets: each sheet, its URL on the TAP and the function that draws it.
+ *
+ * Why a separate file: the sheet list is data, and the view (schematic-view.ts) is the desk and the editor. A new
+ * rack gets its sheet here, without a change to the view. schematic-view.ts uses it. The drawing functions are in
+ * schematic-sheets.ts.
+ */
+
+import { mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, type Drawn } from './schematic-sheets';
+import { catalogue, current, patchOf } from '../modules/venue/pick';
+
+/** A JSON answer of the TAP. */
+export type Json = Record<string, any>;
+/** One sheet: its key, its name, its URL on the TAP and how it is drawn. `always`: draw it from its defaults when the TAP has no answer. */
+export interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; always?: boolean }
+/** The placement maps: the key and the sheet name. */
+const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
+  ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
+  ['pingpong', 'PING PONG'], ['hockey', 'HOCKEY'], ['boxing', 'BOXING'], ['swimming', 'SWIMMING'], ['places', 'PLACES'], ['sports', 'SPORTS']];
+/** Gives the picked placement map (lower-unit-switcher.ts PLACE_KEY), or the STAGE. */
+const placeNow = (): [string, string] => {
+  let k = '';
+  try { k = localStorage.getItem('xtm.placement.v1') || ''; } catch { /* A private window has no localStorage. */ }
+  return PLACES.find(([v]) => v === k) ?? PLACES[0];
+};
+/**
+ * Gives a mixer sheet as wide as its strips need (150 each), beside its masters. A full insert rack is wider than 2560.
+ *
+ * Why: the user asked for wide sheets (user, 2026-12-10: "spread this out", "i love the ultra wide pages").
+ */
+const wide = (m: Parameters<typeof mixer>[0]) => {
+  const busCtl = m.buses.reduce((k, b) => Math.max(k, b.ctls.length), 0);
+  return mixer(m, Math.max(2560, 230 + m.strips.length * 150 + (m.buses.length ? 320 + busCtl * 96 : 0)));
+};
+/** The sheets of the racks, each from its own URL on the TAP. */
+export const RACKS: SheetDef[] = [
+  { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => wide(fadersMixer(d)) },
+  { key: 'summing', name: 'SUMMING', api: '/api/faders', draw: (d) => wide(summingMixer(d)) },
+  { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => wide(premixMixer(d)) },
+  { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => wide(podsMixer(d)) },
+  { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => wide(a566Mixer(d)) },
+  { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
+  { key: 'coms-stations', name: 'STATIONS', api: '/api/coms', draw: (d) => intercomStations(d) },
+  // The processing racks and the recorder (user, 2026-12-09: "there are no pages in the schematic of the dynamics and
+  // filters and reverb", "the recorder is not on the schematic").
+  { key: 'filters', name: 'FILTERS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('FILTERS', 'FILTERS', d)) },
+  { key: 'dynamics', name: 'DYNAMICS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('DYNAMICS', 'DYNAMICS', d)) },
+  { key: 'echo', name: 'ECHO', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('ECHO', 'ECHO · CROSSTALK', d)) },
+  { key: 'reverb', name: 'REVERB', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('REVERB', 'REVERB · DELAY · DEFECTS', d)) },
+  { key: 'recorder', name: 'RECORDER', api: '/api/sprockets', always: true, draw: (d) => wide(recorderMixer(d)) },
+  // One placement sheet, for the picked map (user, 2026-12-09: "one schematic", "the selected venue gets draw[n]").
+  {
+    key: 'placement', always: true,
+    get name() { return placeNow()[1]; },
+    get api() { return `/api/${placeNow()[0]}`; },
+    draw: (d) => {
+      const [k, n] = placeNow();
+      // After the positions: the talkers through their announcer turrets, and the athletes (Placements.WBSps.ca).
+      const f = k === 'sports' || k === 'places' ? current(k, catalogue(k)) : null;
+      const pat = f ? f.patch ?? [] : patchOf('venue', k);
+      const m = placeMixer(n, `/api/${k}`, d);
+      // The size of the field: the time from each position to the centre point on the plan.
+      if (m.map && f) m.map.half = f.half;
+      // The patch table: each channel and its patch point. The positions: their flow from the network into POS n.
+      // The talent: their turret, then the console. The athletes: direct to the console.
+      const pos = new Map((m.map?.pos ?? []).map((p) => [p.n, p]));
+      const flowOf = new Map(m.strips.map((st, i) => [i + 1, st.flow ?? '']));
+      const chans: { ch: number; name: string; mic: string; at?: string; box?: string; to?: string }[] = pat.length ? pat : (m.map?.pos ?? []).map((p) => ({ ch: p.n, name: p.name, mic: '' }));
+      const patch = chans.map((r) => {
+        const p = r.ch <= 16 ? pos.get(r.ch) : undefined;
+        if (r.ch <= 16) return { ch: r.ch, name: p?.tape ? p.name : r.name, tape: p?.tape, mic: r.mic, source: flowOf.get(r.ch) || '—', point: `POS ${r.ch}` };
+        return { ch: r.ch, name: r.name, mic: r.mic, source: r.at ?? '—', point: r.box ? `${r.box} → ${r.to ?? 'CONSOLE'}` : r.to ?? 'CONSOLE' };
+      });
+      return mixer({ ...m, talk: pat.filter((p) => p.box || p.ch > 16), patch });
+    },
+  },
+];
+/**
+ * The sheet that opens from the view of a rack: the view → the key of its sheet. All other views open the signal flow.
+ *
+ * Why: the user asked for it (user, 2026-12-09: "if I am in a rack and press the schematic button the schematics of it
+ * should open up").
+ */
+export const SHEET_OF: Record<string, string> = {
+  faders: 'faders', fadersroute: 'faders', summing: 'summing', premix: 'premix', p160: 'pods', a566: 'a566',
+  coms: 'coms', ifb: 'coms', filters: 'filters', compressor: 'dynamics', echo: 'echo', reverb: 'reverb', sprockets: 'recorder',
+  routing: 'routing', monitoring: 'outputs', distribution: 'outputs',
+  stage: 'placement', sports: 'placement', places: 'placement', arena: 'placement', stadium: 'placement', studio: 'placement',
+  gathering: 'placement', audience: 'placement', concerthall: 'placement', openfield: 'placement', bobsleigh: 'placement',
+  tennis: 'placement', pingpong: 'placement', hockey: 'placement', boxing: 'placement', swimming: 'placement',
+};
+/**
+ * All the sheets, in order: the placement first (user, 2026-12-09: "the placement should be page 1"), then the signal
+ * flow, the outputs, the routing, the racks, the I/O lists and the logic.
+ */
+export const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement'),
+  // The last pages: each input and output, patched or not, and its patch path. Then the logic (user, 2026-12-11).
+  { key: 'inputlist', name: 'INPUT LIST' }, { key: 'outputlist', name: 'OUTPUT LIST' }, { key: 'logic', name: 'LOGIC' }];
+/** The index of the signal flow sheet. Why: this view draws it, not one URL. */
+export const FLOW_I = SHEETS.findIndex((x) => x.key === 'flow');

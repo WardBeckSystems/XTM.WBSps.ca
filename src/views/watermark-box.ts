@@ -1,21 +1,34 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * NIELSEN box on the data tab: what the watermark decoder listens to. Any flow the Tap carries
- * (Nielsen's licensed PCM decoder, when installed) or an HLS stream (Nielsen ID3 tags); each
- * watch with its state and count, ✕ to end it. What is found shows on the loudness scope.
+ * The NIELSEN box on the data tab. It sets what the watermark decoder listens to.
+ *
+ * Why a separate file: the box has its own controls and its own feed (app/watermark-feed.ts).
+ * data-stream-view.ts uses it.
+ * - A flow of the Tap goes to Nielsen's licensed PCM decoder, when the decoder is installed.
+ * - An HLS stream gives Nielsen ID3 tags.
+ * - Each watch shows its state and its count. ✕ ends the watch.
+ * The loudness scope shows each code that the decoder finds.
  */
 
 import { watermarkFeed } from '../app/watermark-feed';
 
+/** Escapes text for HTML. Why: flow names and URLs go into innerHTML. */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-/** The lamp stays lit this long after the last detection. */
+/** The time that the lamp stays lit after the last detection, in ms. Why: one code every few seconds must keep the lamp lit. */
 const LIVE_MS = 15000;
 
+/**
+ * The NIELSEN WATERMARK box: the decoder state, the WATCH controls and the list of watches.
+ *
+ * Why: the user starts and stops the watermark watches from the data tab.
+ */
 export class WatermarkBox {
   private el: HTMLElement;
   private flows: () => { flow_id: string; label: string }[];
+  /** The JSON of the last drawn watch list. Why: render() draws the list again only when it changes. */
   private key = '';
 
+  /** Draws the box, connects the controls and starts the feed. Why: `flows` gives the current flows for the list. */
   constructor(el: HTMLElement, flows: () => { flow_id: string; label: string }[]) {
     this.el = el;
     this.flows = flows;
@@ -57,6 +70,7 @@ export class WatermarkBox {
     this.render();
   }
 
+  /** Draws the lamp, the decoder line, the flow list and the watches. Why: the feed calls it at each change. */
   render(): void {
     const $ = (id: string) => this.el.querySelector('#' + id) as HTMLElement;
     const f = watermarkFeed;

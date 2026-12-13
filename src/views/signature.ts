@@ -1,7 +1,10 @@
 /**
- * Tony Kuzub's signature, the hand on every drawing's ENGINEERED BY (user, 2026-12-08). Strokes in its own 825 × 600
- * box (ink spans x 135…680, y 92…530); signature() scales and centres it, drawn in the sheet's ink.
+ * Tony Kuzub's signature. It goes into the ENGINEERED BY box of each drawing (user, 2026-12-08).
+ *
+ * Why a separate file: the stroke data is long, and only the title block needs it. schematic-view.ts uses it.
+ * The strokes are in their own 825 × 600 box. The ink spans x 135…680 and y 92…530.
  */
+/** The SVG paths of the signature. Why: the drawing draws the hand as vector strokes, not as a picture. */
 const STROKES = [
   'M 200,174 C 165,188 142,208 146,213 C 154,221 215,204 285,172 C 345,144 415,112 436,108',
   'M 328,167 C 325,185 304,225 272,276 C 238,330 202,388 184,421',
@@ -12,7 +15,11 @@ const STROKES = [
   'M 244,342 C 245,355 241,384 245,393 C 249,401 267,388 282,369 C 292,356 297,348 296,356 C 295,367 293,380 299,383 C 306,386 324,366 336,353 C 344,344 352,337 354,341 C 357,347 340,367 342,374 C 344,380 364,376 368,386 C 373,399 351,439 321,476 C 295,508 273,522 270,516 C 266,508 293,473 336,437 C 375,404 416,374 434,358 C 441,352 443,352 439,359 C 433,370 426,386 430,391 C 434,395 451,382 465,367 C 472,359 476,357 473,365 C 469,375 466,387 471,390 C 477,393 498,376 522,346 C 553,307 586,253 593,234 C 596,227 591,231 582,243 C 562,271 523,337 517,366 C 513,382 522,385 533,372 C 544,360 552,343 555,337 C 557,333 556,341 566,344 C 578,348 604,346 619,344',
 ];
 
-/** The signature centred on (cx, cy), `h` tall. */
+/**
+ * Gives the signature as an SVG group, centred on (cx, cy) and `h` tall, in the ink of the sheet.
+ *
+ * Why: the title block of each schematic sheet shows the engineer's signature.
+ */
 export function signature(cx: number, cy: number, h: number): string {
   const k = h / 438, tx = cx - 407.5 * k, ty = cy - 311 * k;
   return `<g class="sc-sig" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})">`

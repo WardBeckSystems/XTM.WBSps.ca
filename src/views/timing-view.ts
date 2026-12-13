@@ -1,36 +1,61 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Timing tab: PTP grandmasters and every clock the TAP daemon hears (its built-in
- * apk-ptp sniffer, or apk-ptp over MQTT), from GET /api/aoip/multicast. Grandmasters lead as
- * chips, one per network/domain; the clock table follows. Theme colours are the
- * pipeline graph's --pg-* tokens (the container carries .rc-pipeline-graph).
+ * The Timing tab: the NTP and PTP clocks that the TAP hears.
  *
- * Always shown (user, 2026-12-07: "this clock selector should go"): NTP (status and config,
- * GET /api/ntp) and PTP events (what changed: leaders, clocks heard / gone, contested). A PTP-RX module per clock
- * heard (with its PTP − NTP at its foot: the leader's time against this host's NTP clock, plotted) and
- * an NTP-RX module for what NTP receives (user, 2026-12-07: "PTP-RX modules … one per clock", "one
- * for NTP-RX module as well"). No PTP on the wire is silence: no fault colour, no empty headings, no plot.
+ * Why: the user asked for one module for each clock (user, 2026-12-07: "PTP-RX modules … one per clock", "one for
+ * NTP-RX module as well") and for no clock selector (user, 2026-12-07: "this clock selector should go").
+ * Why a separate file: the tab has its own poll and its own modules. app.ts uses it. timing-plots.ts draws the
+ * offset plots.
+ *
+ * - PTP: the TAP hears PTP grandmasters and clocks with its built-in apk-ptp sniffer, or apk-ptp over MQTT
+ *   (GET /api/aoip/multicast). There is one PTP-RX module for each clock heard. Its PTP − NTP shows at its foot:
+ *   the time of the leader against the NTP clock of this host, plotted.
+ * - NTP: the status and configuration (GET /api/ntp). There is one NTP-RX module for each server and one CHANGEOVER.
+ * - EVENTS: what changed in PTP (leaders, clocks heard or gone, contested).
+ * No PTP on the wire is silence: no fault colour, no empty headings, no plot.
+ * The theme colours are the --pg-* tokens of the pipeline graph.
  */
 
 import { shownEvery } from '../modules/visible-loop';
 import { dotName } from './xtm/lib/dot-name';
+import { fmtNs, plot, histogram } from './timing-plots';
 
-/* The NTP / PTP modules' readings on red dot matrix, their names in the panel's silkscreen (user, 2026-12-08: "all the
-   values should be red Dot matrix and the label should be silkscreen coloured on the panel"); a longer one scrolls. */
-// eight letters a screen, the dots larger (user, 2026-12-09: "larger dots"); a longer value scrolls all the time ("scroll long names")
+/*
+ * The NTP and PTP modules show their values on red dot matrix and their names in the silkscreen colour of the panel
+ * (user, 2026-12-08: "all the values should be red Dot matrix and the label should be silkscreen coloured on the panel").
+ * A longer value scrolls.
+ */
+/**
+ * The number of letters on one value screen.
+ *
+ * Why: eight letters give larger dots (user, 2026-12-09: "larger dots"). A longer value scrolls all the time
+ * ("scroll long names").
+ */
 const VAL_COLS = 8;
-// the dot font has no em dash: nothing known shows as a short dash
+/** Gives a value on a red dot-matrix screen. Why: the dot font has no em dash, so an unknown value shows as a short dash. */
 const dm = (v: unknown, cols = VAL_COLS) => dotName(String(v ?? '-').replace(/[—–]/g, '-').replace(/µ/g, 'u'), cols, 'tm-dm');
 
-/** NTP modules: two modules wide, fifteen letters a screen, a whole IPv4 address at the same dots (user, 2026-12-09:
- *  "fit a full IP address without shrinking") */
+/**
+ * The number of letters on one NTP screen: a full IPv4 address.
+ *
+ * Why: the user asked for a full IP address (user, 2026-12-09: "fit a full IP address without shrinking").
+ */
 const IP_COLS = 15;
-// one module wide again, the dots smaller (user, 2026-12-09: "go back to the smaller dots... 1 module wide"): fifteen
-// letters across one module, a whole IPv4 at half the dots
+/**
+ * The width attribute of the NTP modules: empty, so one module wide.
+ *
+ * Why: the user asked for one module again with smaller dots (user, 2026-12-09: "go back to the smaller dots...
+ * 1 module wide"). Fifteen letters fit across one module, so a full IPv4 address shows at half the dots.
+ */
 const NTP_W = '';
-/** a reading in the row's own unit, the unit on the silkscreen not the screen (user, 2026-12-09: "put the units of
- *  measure (ms) in the silkscreen not on the dot matrix"): "+847us" → "+0.847" under OFFSET ms */
+/** The value of each unit in seconds (ppm = 1). Why: inUnit converts a reading into the unit of its row. */
 const SCALE: Record<string, number> = { ns: 1e-9, us: 1e-6, 'µs': 1e-6, ms: 1e-3, s: 1, ppm: 1 };
+/**
+ * Gives a reading in the unit of its row, without the unit. For example, "+847us" gives "+0.847" under OFFSET ms.
+ *
+ * Why: the unit goes on the silkscreen, not on the screen (user, 2026-12-09: "put the units of measure (ms) in the
+ * silkscreen not on the dot matrix").
+ */
 const inUnit = (v: unknown, unit: 'ms' | 's' | 'ppm'): string => {
   const m = /^\s*([+\-−]?)\s*([\d.]+)\s*(ns|us|µs|ms|s|ppm)?\s*$/.exec(String(v ?? ''));
   if (!m) return v == null || v === '' ? '-' : String(v);
@@ -39,62 +64,71 @@ const inUnit = (v: unknown, unit: 'ms' | 's' | 'ppm'): string => {
   return `${m[1] === '−' ? '-' : m[1]}${x.toFixed(d)}`;
 };
 
-/** a row's name with its unit lower case on the silkscreen (OFFSET ms) */
+/** Gives the name of a row with its unit in lower case on the silkscreen (OFFSET ms). Why: see inUnit. */
 const label = (k: string) => esc(k).replace(/ (ms|s|ppm)$/, ' <i class="tm-unit">$1</i>');
 
-/** where the PTP page starts (rack-ratio.ts: a page of its own, named PTP in the TIMING drop-up) */
+/** The attributes that start the PTP page. Why: rack-ratio.ts makes PTP a page of its own, named PTP in the TIMING drop-up. */
 const PTP_ATTRS = { 'data-rack-break': 'page', 'data-rack-group': 'ptp', 'data-rack-group-name': 'PTP' };
+/** The PTP_ATTRS as HTML attribute text. */
 const PTP_PAGE = Object.entries(PTP_ATTRS).map(([k, v]) => `${k}="${v}"`).join(' ');
 
+/** The address of the TAP. */
 const DAEMON = 'http://localhost:8467';
+/** The poll interval of the PTP state, in ms. */
 const POLL_MS = 2000;
+/** The poll interval of the NTP state, in ms. Why: NTP changes slowly. */
 const NTP_POLL_MS = 10000;
-/** PTP − NTP history per leader: 300 polls × 2 s = 10 minutes. */
+/** The length of the PTP − NTP history of each leader: 300 polls × 2 s = 10 min. */
 const OFFSET_KEEP = 300;
-const CLOCK_ID = /[0-9A-F]{2}(?:-[0-9A-F]{2}){7}/i; // a PTP clock identity inside an event's text
+/** Finds a PTP clock identity in the text of an event. Why: the event gets the shade of its clock. */
+const CLOCK_ID = /[0-9A-F]{2}(?:-[0-9A-F]{2}){7}/i;
+/** The download page of the TAP. Why: the status line links to it when the TAP is offline or old. */
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
+/** Escapes text for HTML. Why: clock and server names come from the network and go into innerHTML. */
 const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** PTPv1 has subdomain names, not numbers: _DFLT is domain 0, _ALT1..3 are 1..3. */
+/** The domain number of each PTPv1 subdomain name: _DFLT is domain 0, _ALT1..3 are 1..3. Why: PTPv1 has names, not numbers. */
 const V1_DOMAIN: Record<string, number> = { _DFLT: 0, _ALT1: 1, _ALT2: 2, _ALT3: 3 };
+/** Gives the domain number of a clock (PTPv1 or PTPv2). */
 const domainNo = (c: any) => (c.version === 1 ? V1_DOMAIN[c.domain] ?? c.domain : c.domain);
+/** Gives "PTPv2 domain 0" for a clock. */
 const ptpName = (c: any) => `${c.version === 1 ? 'PTPv1' : 'PTPv2'} domain ${domainNo(c)}`;
-/** The network port (NIC) a clock was heard on. */
+/** Gives the network port (NIC) on which the TAP heard a clock. */
 const portOf = (c: any) => c.interface || '';
 
-/** Nanoseconds as the shortest readable unit, signed. */
-const fmtNs = (ns: number) => {
-  const a = Math.abs(ns), sg = ns < 0 ? '−' : '+';
-  if (a < 1e3) return `${sg}${a.toFixed(0)} ns`;
-  if (a < 1e6) return `${sg}${(a / 1e3).toFixed(2)} µs`;
-  if (a < 1e9) return `${sg}${(a / 1e6).toFixed(3)} ms`;
-  return `${sg}${(a / 1e9).toFixed(3)} s`;
-};
+/** Gives the local time (24 h) of a Unix time in s. */
 const hms = (t: number) => new Date(t * 1000).toLocaleTimeString([], { hour12: false });
 
+/**
+ * The view of the Timing tab.
+ *
+ * Why: the user must see which clocks the machine and the network use.
+ */
 export class TimingView {
   private unwatch: (() => void) | null = null;
   private online = false;
   private ptp: any = null;
-  /** Grandmasters and clocks seen this session: a dropout stays as an inactive placeholder. */
+  /** The grandmasters and clocks seen in this session. Why: a clock that drops out stays as an inactive module. */
   private seenClocks = new Map<string, any>();
-  /** Runtime prompt (pg-fix styles) when the sniffer needs something only the user can grant. */
+  /** The runtime prompt (pg-fix styles). Why: the sniffer can need a permission that only the user can give. */
   private fixEl: HTMLElement | null = null;
+  /** The keys of the prompts that the user closed with "Not now". */
   private fixDismissed = new Set<string>();
   private opts = { ntp: true, events: true };
   private ntp: any = null;
   private ntpAt = 0;
-  /** PTP − NTP samples per leader key, oldest first. */
+  /** The PTP − NTP samples of each leader key, oldest first. */
   private offsets = new Map<string, { t: number; v: number }[]>();
 
-  /** Each PTP clock's own hue, kept for the session: its chip, row, plot and events share it. */
+  /** The hue of each PTP clock, kept for the session. Why: its module, plot and events use the same hue. */
   private hues = new Map<string, number>();
 
+  /** Keeps the host element. Why: build() draws into it later. */
   constructor(private el: HTMLElement) {}
 
-  /** style attribute giving a clock its shade (golden-angle hues: neighbours never look alike). */
+  /** Gives the style attribute with the shade of a clock. Why: golden-angle hues make neighbours look different. */
   private shade(identity: unknown): string {
     const id = String(identity ?? '').toUpperCase();
     if (!id) return '';
@@ -103,11 +137,12 @@ export class TimingView {
     return ` style="--tm-hue:${h}"`;
   }
 
-  /** Give every clock heard a shade, in identity order the first time they are seen together. */
+  /** Gives a shade to each clock heard, in identity order. Why: the clocks seen together first get stable shades. */
   private learnShades(ids: unknown[]): void {
     [...new Set(ids.map((i) => String(i ?? '').toUpperCase()).filter(Boolean))].sort().forEach((i) => this.shade(i));
   }
 
+  /** Draws the bay, connects the fix keys and starts the poll. Why: app.ts calls it once. */
   build(): this {
     const mod = (cls: string, does: string, body: string) =>
       `<section class="wbs-mod tm-mod ${cls}"${cls === 'tm-mod-events' ? ` ${PTP_PAGE}` : ''}><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
@@ -127,30 +162,33 @@ export class TimingView {
       if (t.closest('[data-fix-open]')) this.syncFix(true);
       if (t.closest('[data-ntp-fix]') && this.ntp?.fix) this.showFix(this.ntp.fix, 'ntp', this.ntp.nrc ? 'This closes by itself once timesyncd polls every 45 s.' : 'This closes by itself once the clock takes its time from the NRC.');
     });
-    // polled only while on screen (lazy fast load: nothing at the start)
+    // Poll only while the tab is on screen (lazy fast load: no poll at the start).
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     return this;
   }
 
+  /** Stops the poll and closes the prompt. Why: the view must not load the TAP after it closes. */
   destroy(): void {
     this.unwatch?.();
     this.unwatch = null;
     this.closeFix();
   }
 
+  /** Gives the key of a fix: its title and commands. Why: a dismissed fix must not open again. */
   private fixKey(fix: any): string {
     return `${fix.title}|${(fix.options ?? []).map((o: any) => o.command).join('|')}`;
   }
 
+  /** Closes the prompt. */
   private closeFix(): void {
     this.fixEl?.remove();
     this.fixEl = null;
   }
 
-  /** PTP: ask once per fix; it closes by itself when the daemon stops reporting it. */
+  /** Opens or closes the PTP prompt. It asks once for each fix. It closes when the TAP stops reporting the fix. */
   private syncFix(force = false): void {
     if (this.fixEl?.dataset.src === 'ntp') {
-      if (!this.ntp?.fix) this.closeFix(); // NRC now in use
+      if (!this.ntp?.fix) this.closeFix(); // The NRC is now in use.
       return;
     }
     const fix = this.online ? this.ptp?.fix : null;
@@ -159,6 +197,7 @@ export class TimingView {
     this.showFix(fix, 'ptp', 'This closes by itself once the TAP can hear the clocks.');
   }
 
+  /** Shows a prompt with the commands of a fix. Why: a sudo fix is asked for at runtime, in the app (UI runtime prompts). */
   private showFix(fix: any, src: 'ptp' | 'ntp', closes: string): void {
     const key = this.fixKey(fix);
     this.closeFix();
@@ -200,6 +239,7 @@ export class TimingView {
     this.fixEl = el;
   }
 
+  /** Gets the PTP state (and the NTP state each 10 s) and draws the tab. Why: the modules are live. */
   private async poll(): Promise<void> {
     try {
       const r = await fetch(`${DAEMON}/api/aoip/multicast`, { cache: 'no-store' });
@@ -224,12 +264,12 @@ export class TimingView {
     if (this.el.offsetParent) this.syncFix();
   }
 
-  /** A clock's key: the same clock on another port or domain is another PTP-RX. */
+  /** Gives the key of a clock. Why: the same clock on another port or domain is another PTP-RX. */
   private static clockKey(c: any): string {
     return `${portOf(c)} · ${c.network} · ${ptpName(c)} · ${c.clock_identity}`;
   }
 
-  /** Sample every clock's PTP − NTP (only one sending timed Syncs, a leader, has one), shown or not. */
+  /** Records the PTP − NTP of each clock that has one, shown or not. Only a leader (it sends timed Syncs) has one. */
   private recordOffsets(): void {
     const t = Date.now() / 1000;
     for (const c of this.ptp?.clocks ?? []) {
@@ -243,8 +283,11 @@ export class TimingView {
     }
   }
 
-  /** A PTP-RX's PTP − NTP (user, 2026-12-08: "can I get this histogram per PTP rx"): the latest value, its spread,
-   *  the line of the last 10 minutes and the histogram, at the foot of the clock's own module. */
+  /**
+   * Gives the PTP − NTP foot of a PTP-RX: the latest value, its spread, the line of the last 10 min and the histogram.
+   *
+   * Why: the user asked for it on each module (user, 2026-12-08: "can I get this histogram per PTP rx").
+   */
   private offsetHtml(c: any, i: number): string {
     const h = this.offsets.get(TimingView.clockKey(c));
     if (c.gone || !h || h.length < 2) return '';
@@ -257,79 +300,7 @@ export class TimingView {
           </div>`;
   }
 
-  /**
-   * The offsets as a histogram (user, 2026-12-05): 0 in the middle, negative left, positive right. The span is the
-   * 1-2-5 step that holds 95 % of the samples either side; the rest pile into the end bins. A leader off the PTP
-   * timescale (an arbitrary epoch) is shown about its own mean.
-   */
-  private histogram(cv: HTMLCanvasElement | null, h: { t: number; v: number }[], aboutMean: boolean): void {
-    if (!cv) return;
-    const dpr = devicePixelRatio;
-    const w = (cv.width = Math.max(120, Math.round(cv.clientWidth * dpr)));
-    const ht = (cv.height = Math.round(64 * dpr));
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
-    const css = getComputedStyle(cv);
-    const bar = css.getPropertyValue('--tm-c').trim() || css.getPropertyValue('--pg-clock').trim() || '#b45309';
-    const grid = css.getPropertyValue('--pg-lane-line').trim() || '#8c897b';
-    const ink = css.getPropertyValue('--pg-sub').trim() || '#8c897b';
-    const mean = aboutMean ? h.reduce((a, p) => a + p.v, 0) / h.length : 0;
-    const vs = h.map((p) => p.v - mean);
-    const mags = vs.map(Math.abs).sort((a, b) => a - b);
-    const p95 = mags[Math.min(mags.length - 1, Math.floor(mags.length * 0.95))] || 1;
-    let span = 1;
-    while (span < p95) span *= span.toString()[0] === '2' ? 2.5 : 2; // 1, 2, 5, 10, 20, 50 … ns
-    const BINS = 21; // odd: 0 has the middle bin
-    const n = new Array<number>(BINS).fill(0);
-    for (const v of vs) n[Math.max(0, Math.min(BINS - 1, Math.round((v / span) * ((BINS - 1) / 2)) + (BINS - 1) / 2))]++;
-    const top = Math.max(...n);
-    const lab = 11 * dpr, base = ht - lab - 2 * dpr, bw = w / BINS;
-    ctx.clearRect(0, 0, w, ht);
-    ctx.fillStyle = bar;
-    n.forEach((c, i) => {
-      if (!c) return;
-      const bh = Math.max(dpr, (c / top) * (base - 2 * dpr));
-      ctx.fillRect(i * bw + dpr, base - bh, bw - 2 * dpr, bh);
-    });
-    ctx.strokeStyle = grid; ctx.lineWidth = dpr;
-    ctx.beginPath(); ctx.moveTo(0, base + 0.5); ctx.lineTo(w, base + 0.5); ctx.stroke();
-    ctx.setLineDash([3 * dpr, 3 * dpr]);
-    ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, base); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = ink; ctx.font = `${9 * dpr}px monospace`; ctx.textBaseline = 'bottom';
-    const end = (v: number) => fmtNs(v).replace(/(\.\d*?)0+ /, '$1 ').replace('. ', ' '); // −200 ms, not −200.000 ms
-    ctx.textAlign = 'left'; ctx.fillText(end(-span), 0, ht);
-    ctx.textAlign = 'center'; ctx.fillText(aboutMean ? 'mean' : '0', w / 2, ht);
-    ctx.textAlign = 'right'; ctx.fillText(end(span), w, ht);
-  }
-
-  private plot(cv: HTMLCanvasElement | null, h: { t: number; v: number }[]): void {
-    if (!cv) return;
-    const w = (cv.width = Math.max(120, Math.round(cv.clientWidth * devicePixelRatio)));
-    const ht = (cv.height = Math.round(54 * devicePixelRatio));
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
-    const css = getComputedStyle(cv);
-    const line = css.getPropertyValue('--tm-c').trim() || css.getPropertyValue('--pg-clock').trim() || '#b45309';
-    const grid = css.getPropertyValue('--pg-lane-line').trim() || '#8c897b';
-    let lo = Math.min(...h.map((p) => p.v)), hi = Math.max(...h.map((p) => p.v));
-    if (hi - lo < 1) { lo -= 1; hi += 1; }
-    const pad = (hi - lo) * 0.1;
-    lo -= pad; hi += pad;
-    const t0 = h[0].t, t1 = Math.max(h[h.length - 1].t, t0 + 1);
-    const x = (t: number) => ((t - t0) / (t1 - t0)) * (w - 2) + 1;
-    const y = (v: number) => ht - 2 - ((v - lo) / (hi - lo)) * (ht - 4);
-    ctx.clearRect(0, 0, w, ht);
-    if (lo < 0 && hi > 0) {
-      ctx.strokeStyle = grid; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(0, y(0)); ctx.lineTo(w, y(0)); ctx.stroke(); ctx.setLineDash([]);
-    }
-    ctx.strokeStyle = line; ctx.lineWidth = 1.5 * devicePixelRatio;
-    ctx.beginPath();
-    h.forEach((p, i) => (i ? ctx.lineTo(x(p.t), y(p.v)) : ctx.moveTo(x(p.t), y(p.v))));
-    ctx.stroke();
-  }
-
-  /** What changed, newest first. Silent until something happens. */
+  /** Draws the PTP events, newest first. Why: the user must see what changed. It shows nothing until an event comes. */
   private drawEvents(): void {
     const host = this.el.querySelector('#tmEvents') as HTMLElement | null;
     if (!host) return;
@@ -342,9 +313,12 @@ export class TimingView {
       </div>`;
   }
 
-  /** NTP: how this machine keeps time, and the configuration behind it. */
-  /** The NTP servers in the order the clock changes over to them: its own (system, link, runtime; chrony's sources),
-   *  then the fallbacks. Each once. */
+  /**
+   * Gives the NTP servers in the order that the clock changes over to them, each one time.
+   *
+   * Why: the CHANGEOVER and the NTP-RX modules show this order. The own servers come first (system, link, runtime;
+   * the sources of chrony). The fallbacks come last.
+   */
   private static ntpServers(n: any): { name: string; role: string }[] {
     const sv = n?.servers ?? {}, out: { name: string; role: string }[] = [];
     const add = (list: unknown, role: (i: number) => string) =>
@@ -354,14 +328,21 @@ export class TimingView {
     return out;
   }
 
-  /** The server the clock is on: by the name it asked for (TAP status.server_name), else none known. */
+  /** Gives the server that the clock uses, by the name that it asked for (TAP status.server_name), or an empty string. */
   private static ntpInUse(n: any): string {
     return String(n?.status?.server_name ?? '');
   }
 
-  /** The CHANGEOVER (user, 2026-12-08: "there should be a changeover module"): every server in the order the clock
-   *  falls back through, the one it is on lit (if it glows it goes); SYNC and NRC; then how it is set (poll min /
-   *  max, root distance max, zone, the files) and its fix as a key. What a server answers is on its own NTP-RX. */
+  /**
+   * Draws the CHANGEOVER module and the NTP-RX modules.
+   *
+   * Why: the user asked for it (user, 2026-12-08: "there should be a changeover module").
+   * - Each server, in the order of the fallback. The server in use is lit ("if it glows it goes").
+   * - The SYNC and NRC lamps.
+   * - The settings: poll min / max, root distance max, zone, the files.
+   * - The fix as a key.
+   * What a server answers is on its own NTP-RX.
+   */
   private drawNtp(): void {
     const host = this.el.querySelector('#tmNtp') as HTMLElement | null;
     if (!host) return;
@@ -392,8 +373,12 @@ export class TimingView {
       </section>`;
   }
 
-  /** An NTP-RX module per server (user, 2026-12-08: "each NTP server should be a module"): IN USE lit on the one
-   *  the clock is on, with what came back from it; the others stand by (the clock asks one server at a time). */
+  /**
+   * Draws one NTP-RX module for each server. IN USE is lit on the server that the clock uses, with its answer.
+   * The other servers stand by, because the clock asks one server at a time.
+   *
+   * Why: the user asked for it (user, 2026-12-08: "each NTP server should be a module").
+   */
   private drawNtpRx(n: any): void {
     const host = this.el.querySelector('#tmNtpRx') as HTMLElement | null;
     if (!host) return;
@@ -403,13 +388,13 @@ export class TimingView {
     const using = TimingView.ntpInUse(n);
     const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${label(k)}</span>${dm(v, IP_COLS)}</div>`;
     const ms = (v: unknown) => inUnit(v, 'ms');
-    // a server standing by: what it answered the TAP's own query (cold standby; user, 2026-12-09: "this should capture
-    // the values here anyway so there is still a cold standby", "it should get it"); a TAP without probes: standby
+    // A server on standby shows its answer to the own query of the TAP (cold standby; user, 2026-12-09: "this should
+    // capture the values here anyway so there is still a cold standby", "it should get it"). A TAP without probes shows standby.
     const standby = (p: any) => !p ? row('state', 'standby')
       : p.state !== 'standby' ? `${row('state', p.state)}${p.address ? row('address', p.address) : ''}`
       : `${row('state', 'standby')}${row('address', p.address)}${row('stratum', p.stratum)}${row('offset ms', ms(p.offset))}${row('delay ms', ms(p.delay))}${row('root dist. ms', ms(p.root_distance))}${row('leap', p.leap)}${row('ref id', p.refid)}${row('received', p.t ? hms(p.t) : '—')}`;
     let servers = TimingView.ntpServers(n);
-    // a clock on a server not in its lists (or a TAP without server_name): that server, as it reports it
+    // When the clock uses a server that is not in its lists (or the TAP has no server_name), add that server as reported.
     if (!servers.some((x) => x.name === using) && (using || st.server)) servers = [{ name: using || st.server, role: 'IN USE' }, ...servers];
     const inUse = (x: { name: string }) => x.name === (using || st.server);
     host.innerHTML = servers.map((x) => {
@@ -432,12 +417,13 @@ export class TimingView {
     }).join('');
   }
 
+  /** Draws the PTP status and the PTP-RX modules. Why: the poll calls it. */
   private draw(): void {
     const statusEl = this.el.querySelector('#tmStatus');
     if (!statusEl) return;
     const p = this.ptp || {};
     const abc = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-    // Keep everything ever heard; what is not reported now is drawn as gone. Alphabetical, so rows never jump.
+    // Keep each clock that the TAP heard. A clock that is not reported now shows as gone. Sort by name, so that rows do not move.
     const keep = (seen: Map<string, any>, list: any[], key: (c: any) => string) => {
       const now = new Set<string>();
       for (const c of list) { const k = key(c); now.add(k); seen.set(k, c); }
@@ -451,7 +437,7 @@ export class TimingView {
     const quiet = this.online && p.listening && !clocks.length;
     const state = !this.online ? 'err' : p.listening ? (quiet ? 'off' : 'on') : 'err';
     const src = p.mode === 'passive' ? `MQTT · ${p.source || 'apk-ptp'}` : p.mode === 'apk-ptp' ? 'apk-ptp' : '224.0.1.129';
-    // Offline, or an older TAP still waiting on the APK MQTT broker: point at the download.
+    // When the TAP is offline, or an older TAP waits for the APK MQTT broker, show the download link.
     const getTap = !this.online || p.mode === 'passive';
     const status = !this.online
       ? 'TAP offline'
@@ -463,14 +449,18 @@ export class TimingView {
     this.drawRx(sorted);
   }
 
-  /** A PTP-RX module per clock heard (user, 2026-12-07: "PTP-RX modules … one per clock"): its shade down the side,
-   *  GM lit while it leads, HEARD while it is heard; what it says about itself under them. */
+  /**
+   * Draws one PTP-RX module for each clock heard: its shade on the side, GM lit while it leads, HEARD lit while the
+   * TAP hears it, and what the clock says about itself.
+   *
+   * Why: the user asked for it (user, 2026-12-07: "PTP-RX modules … one per clock").
+   */
   private drawRx(clocks: any[]): void {
     const host = this.el.querySelector('#tmRx') as HTMLElement | null;
     if (!host) return;
     const row = (k: string, v: unknown, _mono = false) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
-    // PTP on its own page (user, 2026-12-09: "the PTP and NTP need to be separate pages"): the first PTP-RX starts it,
-    // or EVENTS with no clock heard
+    // PTP is on its own page (user, 2026-12-09: "the PTP and NTP need to be separate pages"). The first PTP-RX starts
+    // the page. With no clock heard, EVENTS starts it.
     const ev = this.el.querySelector<HTMLElement>('.tm-mod-events');
     for (const [k, v] of Object.entries(PTP_ATTRS)) { if (clocks.length) ev?.removeAttribute(k); else ev?.setAttribute(k, v); }
     host.innerHTML = clocks.map((c, i) => {
@@ -497,8 +487,8 @@ export class TimingView {
     clocks.forEach((c, i) => {
       const h = this.offsets.get(TimingView.clockKey(c));
       if (!h || h.length < 2) return;
-      this.plot(host.querySelector(`[data-off-plot="${i}"]`), h);
-      this.histogram(host.querySelector(`[data-off-hist="${i}"]`), h, c.ptp_offset?.ptp_timescale === false);
+      plot(host.querySelector(`[data-off-plot="${i}"]`), h);
+      histogram(host.querySelector(`[data-off-hist="${i}"]`), h, c.ptp_offset?.ptp_timescale === false);
     });
   }
 }

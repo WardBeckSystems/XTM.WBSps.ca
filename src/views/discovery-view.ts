@@ -1,34 +1,42 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Discovery: the TAP's flow discovery engine (GET / POST /api/discovery), on two tabs (user, 2026-12-08: "the RAV2SAP
- * here should be a whole page that announces the streams it has created and the tone generators … also the conversion
- * of making announcements of things it found").
+ * The Discovery view: the face of the flow discovery engine of the TAP (GET / POST /api/discovery).
  *
- *   DISCOVERY  what it found: WILD, and the clicked flow's SDP.
- *   RAV2SAP    what it announces: the streams it made (CREATED families), its tone generators (TONES families), the
- *              found streams it re-announces (WRAPPED) and the WRAP module (AUTO, paste, import / export); SAP and
- *              RAV lamps lit while on the wire, and the clicked flow's SDP.
+ * Why: the user asked for it (user, 2026-12-08: "the RAV2SAP here should be a whole page that announces the streams it
+ * has created and the tone generators … also the conversion of making announcements of things it found").
+ * Why a separate file: this file holds the Discovery and RAV2SAP tabs and hosts the NMOS, EMBER+, SNMP, ST 2138 and
+ * MIDI tabs. app.ts uses it.
  *
+ * The view has two tabs of its own:
+ * - DISCOVERY: what the TAP found (WILD), and the SDP of the clicked flow.
+ * - RAV2SAP: what the TAP announces. This is the streams that it made (CREATED families), its tone generators (TONES
+ *   families), the found streams that it announces again (WRAPPED) and the WRAP module (AUTO, paste, import / export).
+ *   The SAP and RAV lamps are lit while the flow is on the wire. The tab also shows the SDP of the clicked flow.
  *
- *   In the wild  every stream and device heard: SAP, RAVENNA (SDP by RTSP), NMOS, Dante.
- *                → wraps a stream (re-announces it on the other side, like RAVENNA-2-SAP).
- *                W = waiting out the SAP time-out, A = announced by this TAP.
- *   Mine         this TAP's transmitters (native and ipMXL-67-30-gst): lit while sending.
- *   Wrapped      pseudo devices: SAP, RAV and NMOS keys glow while announced (NMOS: the TAP's
- *                read-only IS-04 node on :9012); a pasted SDP or an
- *                rtsp:// URL makes a new one. AUTO keys translate everything (RAV→SAP, SAP→RAV,
- *                new → both). Import / export .r2s lists.
+ * The racks:
+ * - WILD: each stream and device that the TAP hears: SAP, RAVENNA (SDP by RTSP), NMOS, Dante.
+ *   → wraps a stream (it announces the stream on the other side, as RAVENNA-2-SAP does).
+ *   W = the TAP waits for the SAP time-out. A = this TAP announces it.
+ * - MINE: the transmitters of this TAP (native and ipMXL-67-30-gst). A row is lit while it sends.
+ * - WRAPPED: pseudo devices. The SAP, RAV and NMOS keys glow while the TAP announces them (NMOS: the read-only IS-04
+ *   node of the TAP on :9012). A pasted SDP or an rtsp:// URL makes a new one. The AUTO keys translate all streams
+ *   (RAV→SAP, SAP→RAV, new → both). Import and export use .r2s lists.
  *
- * Clicking a row shows its SDP. RX on a WILD row (product audit 2026-12-10: a found stream into a receiver in two
- * clicks) lists the router's RX 1 … 16 lines; the one picked receives the stream (the router's RX-8, by its announced
- * name when the receivers' pickers list it, else by its SDP). Theme colours are the pipeline graph's --pg-* tokens.
+ * A click on a row shows its SDP. RX on a WILD row lists the RX 1 … 16 lines of the router (product audit 2026-12-10:
+ * a found stream into a receiver in two clicks). The picked line receives the stream (the RX-8 of the router). It uses
+ * the announced name when the receiver pickers list it. If not, it uses the SDP.
+ * The theme colours are the --pg-* tokens of the pipeline graph.
  */
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 
-/** RAV2SAP's modules refer to RAVENNA's own RAV-2-SAP (user, 2026-12-12), in RAVENNA's green with its lettering: the
- *  mark opens ALC NetworX's RAVENNA-2-SAP Converter guide v1.3 (public/docs, unaltered: its licence lets it be copied and
- *  passed on free with its notice intact), from https://www.ravenna-network.com/downloads/rav-2-sap/ */
+/**
+ * The URL of the RAVENNA-2-SAP Converter guide v1.3 of ALC NetworX (in public/docs, not changed).
+ *
+ * Why: the RAV2SAP modules refer to the RAV-2-SAP of RAVENNA, in the RAVENNA green with its lettering (user,
+ * 2026-12-12). The mark opens this guide. Its licence lets us copy it and give it free with its notice.
+ * The source is https://www.ravenna-network.com/downloads/rav-2-sap/
+ */
 const RAV2SAP_URL = `${import.meta.env.BASE_URL}docs/RAVENNA-2-SAP-Guide-v1.3.pdf`;
 import { shownEvery } from '../modules/visible-loop';
 import { openDotMenu } from './xtm/lib/dot-select';
@@ -42,23 +50,33 @@ import { SnmpView } from '../../SNMP.WBSps.ca/web';
 import { MidiView } from '../../MIDI.WBSps.ca/web';
 import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
 
+/** The address of the TAP. */
 const DAEMON = 'http://localhost:8467';
 
-/** The router's receivers, as the RX key on a WILD row needs them (WebRouter rxLineList / receiveFound). */
+/**
+ * The receivers of the router, as the RX key on a WILD row needs them (WebRouter rxLineList / receiveFound).
+ *
+ * Why: the view must not import the router. The router puts this object on window.xtmWebRouter.
+ */
 interface RxLines {
   rxLineList(): { n: number; name: string; busy: boolean; ref: string }[];
   receiveFound(n: number, name: string, sdp: string): string | null;
 }
+/** Gives the router's receivers, or null when the router is not loaded. */
 const rxHost = (): RxLines | null => (window as unknown as { xtmWebRouter?: RxLines | null }).xtmWebRouter ?? null;
+/** The poll interval of /api/discovery, in ms. */
 const POLL_MS = 2000;
+/** The download page of the TAP. Why: the view shows this link when the TAP does not answer. */
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
+/** Escapes text for HTML. Why: names and SDPs come from the network and go into innerHTML. */
 const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** The short pill text of each protocol. */
 const PILL: Record<string, string> = { sap: 'SAP', ravenna: 'RAV', nmos: 'NMOS', dante: 'DANTE' };
 
-/** "8 ch 48k · 1 ms" from a row's facts (blank parts left out). */
+/** Gives "8 ch 48k · 1 ms" from the facts of a row. It leaves out the empty parts. Why: each label shows the format. */
 const fmt = (r: any) => {
   const k = r.sample_rate ? `${+(r.sample_rate / 1000).toFixed(2)}k` : '';
   const ch = r.channels ? `${r.channels} ch` : '';
@@ -66,39 +84,58 @@ const fmt = (r: any) => {
   return [[ch, k].filter(Boolean).join(' '), pt].filter(Boolean).join(' · ');
 };
 /**
- * Label colours, so groups read at a glance: the background by the name's first 10 letters (one family of
- * streams, one colour), the left edge by channel count, the right edge by sample rate, the top edge by
- * multicast group, the bottom edge by packet rate (ptime).
+ * Gives a hue (0…359) from a text.
+ *
+ * Why: the label colours show the groups at a glance:
+ * - the background: the first 10 letters of the name (one family of streams, one colour),
+ * - the left edge: the channel count,
+ * - the right edge: the sample rate,
+ * - the top edge: the multicast group,
+ * - the bottom edge: the packet rate (ptime).
  */
 const hueOf = (t: string) => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+/** The fixed hue of each usual channel count. */
 const CH_HUE: Record<number, number> = { 1: 0, 2: 210, 4: 130, 8: 35, 16: 280, 32: 175, 64: 320 };
+/** The fixed hue of each usual ptime, in ms. */
 const PT_HUE: Record<number, number> = { 0.125: 0, 0.25: 90, 0.333: 150, 1: 200, 4: 300 };
+/** The fixed hue of each usual sample rate, in Hz. */
 const RATE_HUE: Record<number, number> = { 44100: 50, 48000: 200, 88200: 100, 96000: 340, 192000: 260 };
+/** Gives the style attribute with the label colours of a row. Why: see hueOf. */
 const tint = (r: any) => {
   const name = String(r.name ?? '').replace(/^\W+/, '').slice(0, 10).toLowerCase();
   const ch = CH_HUE[+r.channels] ?? (r.channels ? hueOf(String(r.channels)) : null);
   const rate = RATE_HUE[+r.sample_rate] ?? (r.sample_rate ? hueOf(String(r.sample_rate)) : null);
-  // the multicast group (its first three octets) and the packet rate (ptime)
+  // Use the multicast group (its first three octets) and the packet rate (ptime).
   const grp = r.multicast_ip ? String(r.multicast_ip).split('.').slice(0, 3).join('.') : '';
   const pt = r.ptime ? PT_HUE[+r.ptime] ?? hueOf(String(r.ptime)) : null;
   return ` style="--dv-name-hue:${hueOf(name)}${ch !== null ? `;--dv-ch-hue:${ch}` : ''}${rate !== null ? `;--dv-rate-hue:${rate}` : ''}${grp ? `;--dv-grp-hue:${hueOf(grp)}` : ''}${pt !== null ? `;--dv-pt-hue:${pt}` : ''}"`;
 };
+/** Gives "ip:port" of a row, or an empty string. Why: the SDP column shows it for a MINE row. */
 const addr = (r: any) => (r.multicast_ip ? `${r.multicast_ip}${r.port ? `:${r.port}` : ''}` : '');
-/** A label's small line under the bold name: the format, then any note. No address or port (user: "we dont need IP"). */
+/** Gives the small line of a label under the bold name: the format, then a note. Why: the user does not want the address or port (user: "we dont need IP"). */
 const misc = (r: any, _ip?: unknown, note = '') =>
   [fmt(r)].filter(Boolean).map((t) => `<span class="dv-sub">${esc(String(t))}</span>`).join('') + note;
 
+/**
+ * The view of the Discovery tabs.
+ *
+ * Why: the user must see, wrap and announce the flows on the network.
+ */
 export class DiscoveryView {
   private unwatch: (() => void) | null = null;
   private d: any = null;
   private online: boolean | null = null;
-  /** The row whose SDP is open ("wild|key", "mine|key", "wrapped|id"). */
+  /** The row with the open SDP ("wild|key", "mine|key", "wrapped|id"). */
   private open = '';
+  /** The key of the last drawn state. Why: render() skips the work when nothing changed. */
   private key = '';
 
+  /** Keeps the host element. Why: build() draws into it later. */
   constructor(private el: HTMLElement) {}
+  /** Sets the module height to the bay. Why: build() makes it, and render() calls it after each draw. */
   private fitModules: () => void = () => {};
 
+  /** Draws the tabs, connects the events, starts the poll and builds the NMOS and other tabs. Why: app.ts calls it once. */
   build(): this {
     this.el.innerHTML = `
       <div class="routing-console-rack"><div class="rc-pipeline-graph dv-discovery">
@@ -170,7 +207,7 @@ export class DiscoveryView {
       </div></div>`;
     this.el.addEventListener('click', (e) => this.click(e));
     if (!this.hoverOn) { this.hoverOn = true; registerApiHover((el) => this.apiOf(el)); }
-    // The modules take the bay's visible height (their tops and bottoms stay on screen)
+    // The modules take the visible height of the bay. Their tops and bottoms stay on screen.
     const cols = this.el.querySelector<HTMLElement>('.dv-cols')!;
     const fit = () => {
       if (!this.el.offsetParent) return;
@@ -186,7 +223,7 @@ export class DiscoveryView {
       if (f) this.post({ import: await f.text() });
       (e.target as HTMLInputElement).value = '';
     });
-    // polled only while on screen (lazy fast load: nothing at the start)
+    // Poll only while the view is on screen (lazy fast load: no poll at the start).
     this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
     new Is04View(this.el.querySelector<HTMLElement>('#dvIs04')!).build();
     new Is05View(this.el.querySelector<HTMLElement>('#dvIs05')!).build();
@@ -200,9 +237,10 @@ export class DiscoveryView {
     return this;
   }
 
+  /** True after the API hover is registered. Why: build() must register it only once. */
   private hoverOn = false;
 
-  /** What a Discovery control is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+  /** Gives the Audio Tap API of a Discovery control. Why: a resting pointer opens a card with it (src/app/api-hover.ts). */
   private apiOf(el: Element): ApiTarget | null {
     const h = el as HTMLElement, d = h.dataset;
     const ours = d.auto || d.wrap || d.ann || d.rm || d.act || d.row || h.id === 'dvAddText';
@@ -250,11 +288,13 @@ export class DiscoveryView {
     return null;
   }
 
+  /** Stops the poll. Why: the view must not load the TAP after it closes. */
   destroy(): void {
     this.unwatch?.();
     this.unwatch = null;
   }
 
+  /** Gets the discovery state from the TAP. Why: the racks are live. */
   private poll(): void {
     fetch(`${DAEMON}/api/discovery`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -262,6 +302,7 @@ export class DiscoveryView {
       .catch(() => { this.online = false; this.d = null; this.render(); });
   }
 
+  /** Sends a change to the TAP and draws the answer. Why: each key and the WRAP module change the state. */
   private post(body: unknown): void {
     fetch(`${DAEMON}/api/discovery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then((r) => r.json())
@@ -274,22 +315,24 @@ export class DiscoveryView {
       .catch((err) => this.status(String(err), true));
   }
 
+  /** Writes the status line. Why: the user must see the counts and the errors. */
   private status(msg: string, bad = false): void {
     const s = this.el.querySelector<HTMLElement>('#dvStatus');
     if (s) { s.textContent = msg; s.classList.toggle('dv-bad', bad); }
   }
 
+  /** Handles a click on a key or a row. Why: each click becomes one command or opens one SDP. */
   private click(e: Event): void {
     const t = e.target as HTMLElement;
-    // RX on a WILD row: the router's lines in the red list (click 1), the line picked receives the stream (click 2);
-    // taken, the key names its line (RX n, lit); not (no router, nothing to receive by), it stays unlit
+    // RX on a WILD row: click 1 shows the router lines in the red list. Click 2 picks the line that receives the stream.
+    // When a line takes it, the key shows that line (RX n, lit). With no router or no SDP, the key stays unlit.
     const rx = t.closest<HTMLElement>('[data-rx-to]');
     if (rx) {
       const w = (this.d?.wild ?? []).find((x: any) => x.key === rx.dataset.rxTo);
       const host = rxHost();
       if (!w || !host) return;
       const on = host.rxLineList().find((l) => l.ref && (l.ref === w.name || l.ref === w.sdp));
-      // grouped: a plain list of the sixteen lines (not the stream manager's families)
+      // Show a plain list of the sixteen lines in two groups (not the families of the stream manager).
       openDotMenu(rx, host.rxLineList().map((l) => ({ value: String(l.n), group: l.n < 8 ? 'RX 1 – 8' : 'RX 9 – 16', label: `RX ${l.n + 1}${l.busy ? ` ${l.name}` : ''}`, title: l.busy ? `RX ${l.n + 1} receives ${l.name}: picked, it takes this one instead` : `RX ${l.n + 1}: free` })),
         on ? String(on.n) : '', (v) => { host.receiveFound(+v, String(w.name ?? ''), String(w.sdp ?? '')); this.key = ''; this.render(); }, rx, `Receive ${w.name} on`);
       return;
@@ -331,6 +374,7 @@ export class DiscoveryView {
     if (row) { this.open = this.open === row.dataset.row ? '' : row.dataset.row!; this.key = ''; this.render(); }
   }
 
+  /** Draws the racks, the SDP columns and the events from the state. Why: the poll and each post call it. */
   private render(): void {
     if (this.online === false) {
       this.status('');
@@ -356,10 +400,10 @@ export class DiscoveryView {
       b.setAttribute('aria-pressed', String(on));
     });
     const sel = (r: string) => (this.open === r ? ' dv-open' : '');
-    // A module per 8 flows (a designation strip beside 8 square lit keys); more flows, more modules
-    // rav: a module of the RAV2SAP tab (RAVENNA's green, its RAV-2-SAP mark linking to RAVENNA's page)
-    // the model number top right (user, 2026-12-12: "these should be called SAP modules and MDS modules not M498"):
-    // what this TAP announces reads SAP, what it found (WILD) reads MDS
+    // One module holds 8 flows (a designation strip beside 8 square lit keys). More flows make more modules.
+    // rav: a module of the RAV2SAP tab (RAVENNA green, with the RAV-2-SAP mark that links to the RAVENNA guide).
+    // The model number is top right (user, 2026-12-12: "these should be called SAP modules and MDS modules not M498").
+    // What this TAP announces shows SAP. What it found (WILD) shows MDS.
     const m498 = (label: string, rows: string[], empty = '', first = '', rav = false, model = 'SAP') => {
       const chunks: string[][] = [];
       for (let i = 0; i < Math.max(1, rows.length); i += 8) chunks.push(rows.slice(i, i + 8));
@@ -370,10 +414,10 @@ export class DiscoveryView {
       </div>`).join('');
     };
     const KEY = '<span class="dv-sq" aria-hidden="true"></span>';
-    // RX: the router's lines, the one receiving this stream named on the key
+    // RX: the router lines. The key shows the line that receives this stream.
     const rxl = rxHost()?.rxLineList() ?? [];
     const rxKey = (w: any) => {
-      if (!rxl.length || !String(w.sdp ?? '').trim().startsWith('v=')) return ''; // nothing to receive it by
+      if (!rxl.length || !String(w.sdp ?? '').trim().startsWith('v=')) return ''; // There is no router or no SDP to receive it with.
       const on = rxl.find((l) => l.ref && (l.ref === w.name || l.ref === w.sdp));
       return `<button type="button" class="dv-go dv-rx${on ? ' dv-on' : ''}" data-rx-to="${esc(w.key)}" aria-haspopup="listbox" aria-label="Receive ${esc(w.name)} on a receiver line" title="${on ? `RX ${on.n + 1} receives it` : 'Receive it on a receiver line (RX 1 … 16)'}">${on ? `RX ${on.n + 1}` : 'RX'}</button>`;
     };
@@ -381,7 +425,7 @@ export class DiscoveryView {
     this.el.querySelector('#dvWild')!.innerHTML = m498('WILD', wild.map((w) => {
       const r = `wild|${w.key}`;
       const st = w.state ? `<span class="dv-state dv-state-${w.state}" title="${w.state === 'W' ? 'Waiting out the SAP time-out' : 'Announced by this TAP'}">${w.state}</span>` : '';
-      // → only for a stream the other side lacks (never a double)
+      // Show → only for a stream that the other side does not have (never a double).
       const go = w.translatable ? `<button type="button" class="dv-go" data-wrap="${esc(w.key)}" title="Wrap: announce it on ${w.protocol === 'sap' ? 'RAVENNA' : 'SAP'}">→</button>` : '';
       return `<div class="dv-row${sel(r)}${w.multicast_ip ? ' dv-live' : ''}" data-row="${esc(r)}"><span class="dv-strip"${tint(w)}>
         <span class="dv-pill dv-pill-${w.protocol}">${PILL[w.protocol] ?? w.protocol}</span>
@@ -390,10 +434,10 @@ export class DiscoveryView {
       </span>${KEY}</div>`;
     }), d.listening ? 'Listening…' : '', '', false, 'MDS');
 
-    // Sending first (lit), then the rest in group order
+    // Put the transmitters that send first (lit). Then put the others in group order.
     const mine: any[] = [...(d.mine ?? [])].sort((a: any, b: any) => Number(!!b.running) - Number(!!a.running));
-    // Grouped by family, a module (or two) each (user, 2026-12-04: "too much to discover … need more groups"): one row
-    // per name, its GStreamer twin and its doubles folded into it (GST lit when the twin sends, ×n for doubles)
+    // Group by family, with one or two modules for each family (user, 2026-12-04: "too much to discover … need more groups").
+    // There is one row for each name. Its GStreamer twin and its doubles go into that row (GST lit when the twin sends, ×n for doubles).
     const base = (m: any) => String(m.name).replace(/\s*\(gst\)$/, '');
     const rowsOf = new Map<string, any[]>();
     for (const m of mine) { const k = base(m); rowsOf.set(k, [...(rowsOf.get(k) ?? []), m]); }
@@ -403,7 +447,7 @@ export class DiscoveryView {
       const n = all.length - gst.length;
       const on = all.some((x) => x.running);
       const r = `mine|${m.key}`;
-      // announced while it sends: SAP and RAV lit (the TAP announces its own; nothing to press)
+      // The TAP announces its own flows while they send. SAP and RAV are lamps, not keys.
       const lamp = (side: string, label: string) => {
         const lit = all.some((x) => x[side]);
         return `<span class="dv-key dv-lamp${lit ? ' dv-on' : ''}" title="${lit ? `On ${label}` : `Not on ${label}: not sending`}">${label}</span>`;
@@ -414,7 +458,7 @@ export class DiscoveryView {
         ${misc(m, undefined, m.error ? `<b class="dv-sub dv-err">${esc(m.error)}</b>` : '')}
       </span>${KEY}</div>`;
     };
-    // the streams it made first, then its tone generators (TONES: what the generators send)
+    // Put the streams that the TAP made first. Then put its tone generators (TONES: what the generators send).
     const FAMILIES: [string, RegExp][] = [
       ['MASTER BUS', /^Master Bus/i], ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['CREATED', /^(?!Bit Spitter|ABB-1|ABP-1|Batch\b|POD-33|LTC\b)/i],
       ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1)/i], ['BATCH', /^Batch\b/i], ['POD-33', /^POD-33/i], ['LTC', /^LTC\b/i],
@@ -422,7 +466,7 @@ export class DiscoveryView {
     const TONES = new Set(['BIT SPITTERS', 'BATCH', 'POD-33', 'LTC']);
     const fam = new Map<string, [string, any[]][]>();
     for (const e of rowsOf) { const f = FAMILIES.find(([, re]) => re.test(e[0]))![0]; fam.set(f, [...(fam.get(f) ?? []), e]); }
-    // the RAV2SAP tab starts here (rack-ratio.ts: data-rack-break="page", named by data-rack-group)
+    // The RAV2SAP tab starts here (rack-ratio.ts: data-rack-break="page", named by data-rack-group).
     const tab = ' data-rack-break="page" data-rack-group="RAV2SAP"';
     this.el.querySelector('#dvMine')!.innerHTML = FAMILIES.filter(([f]) => fam.has(f))
       .map(([f], i) => m498(TONES.has(f) ? `TONES · ${f}` : f, fam.get(f)!.map(mineHtml), '', i ? '' : tab, true)).join('')
@@ -431,7 +475,7 @@ export class DiscoveryView {
     const wrapped: any[] = d.wrapped ?? [];
     this.el.querySelector('#dvWrapped')!.innerHTML = m498('WRAPPED', wrapped.map((w) => {
       const r = `wrapped|${w.id}`;
-      // Lit = on the wire; dashed = wanted but held back (a double)
+      // Lit = on the wire. Dashed = wanted but held back (a double).
       const key = (side: string, label: string) => {
         const live = side === 'sap' ? w.on_sap : side === 'ravenna' ? w.on_ravenna : w.on_nmos;
         const held = w[side] && !live;
@@ -444,12 +488,12 @@ export class DiscoveryView {
       </span>${KEY}</div>`;
     }), '', '', true);
 
-    // The open row's SDP
+    // Show the SDP of the open row.
     const [col, id] = this.open.split(/\|(.*)/s);
     const row = col === 'wild' ? wild.find((w) => w.key === id) : col === 'wrapped' ? wrapped.find((w) => w.id === id) : null;
     const mineRow = col === 'mine' ? mine.find((m) => m.key === id) : null;
     const text = row?.sdp ?? (mineRow ? `${mineRow.name}: ${addr(mineRow)} · ${fmt(mineRow)} · ${mineRow.engine} · flow ${mineRow.source_flow}` : '');
-    // the found flow's on the DISCOVERY tab, an announced one's on RAV2SAP
+    // The SDP of a found flow goes on the DISCOVERY tab. The SDP of an announced flow goes on RAV2SAP.
     (['A', 'B'] as const).forEach((k) => {
       const c = this.el.querySelector<HTMLElement>(`#dvSdpCol${k}`)!;
       const mine = (col === 'wild') === (k === 'A');

@@ -1,14 +1,26 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* The VU meter's own 10-second ring, kept in the browser: min/max bins of the audio the
- * meters read (post trim + HPF, via the sample tap), shaped like a /api/mxl/rings flow so the
- * Scanalyzer eye draws it with or without the Tap running. The write head is the audio
- * clock (AudioContext.currentTime); the meter read head trails it by the output latency. */
+/**
+ * The 10 s ring of the VU meter, kept in the browser. It holds min/max bins of the audio that the meters read.
+ *
+ * Why a separate file: the Scanalyzer eye must draw the meter audio with or without the Tap. This file gives the
+ * audio in the shape of a /api/mxl/rings flow. data-stream-view.ts uses it.
+ * - The audio comes after the trim and the HPF (the sample tap, or the metered blocks).
+ * - The write head is the audio clock (AudioContext.currentTime).
+ * - The meter read head is behind the write head by the output latency.
+ */
 
 import { readSampleTap } from './dbfs/sample-tap';
 
+/** The length of the ring, in s. */
 const RING_S = 10;
+/** The number of min/max bins in the ring. Why: the eye draws one bin for each degree. */
 const BINS = 360;
 
+/**
+ * The browser ring of the VU meter audio.
+ *
+ * Why: the eye reads rings in the /api/mxl/rings shape. This class gives the VU meter audio in that shape.
+ */
 export class MeterRing {
   private max: Float32Array[] = [new Float32Array(BINS), new Float32Array(BINS)];
   private min: Float32Array[] = [new Float32Array(BINS), new Float32Array(BINS)];
@@ -16,8 +28,12 @@ export class MeterRing {
   private ctx: AudioContext | null = null;
   private flow: any = null;
 
-  /** The blocks the meters measure (XtmAudioEngine.blockTaps), written in as they come (user, 2026-12-05: "why doesnt
-   *  the eye display it … but the sphere does": the sample tap needs a running AudioContext, the blocks do not) */
+  /**
+   * Writes the blocks that the meters measure (XtmAudioEngine.blockTaps) into the ring as they come.
+   *
+   * Why: the sample tap needs a running AudioContext, and the blocks do not (user, 2026-12-05: "why doesnt the eye
+   * display it … but the sphere does").
+   */
   private pos = 0;
   private rate = 0;
   private pushedAt = 0;
@@ -35,9 +51,13 @@ export class MeterRing {
     this.pushedAt = performance.now();
   };
 
-  /** Fold the samples written since the last call into the ring; null when no audio graph runs. */
+  /**
+   * Adds the new samples into the ring and gives the ring as a flow. Gives null when no audio graph runs.
+   *
+   * Why: the eye calls it each frame. The metered blocks have priority while they come (less than 1 s old).
+   */
   update(engine: any, label: string): any | null {
-    // the metered blocks, while they come
+    // Use the metered blocks while they come.
     if (this.pushedAt && performance.now() - this.pushedAt < 1000) {
       const len = RING_S * this.rate, head = this.pos % len;
       this.ctx = null;
@@ -57,14 +77,14 @@ export class MeterRing {
     const perBin = len / BINS;
     const now = Math.floor(ctx.currentTime * sr);
     const n = tap.l.length;
-    // Only the newest samples are new; a long gap (tab hidden) starts the ring over.
+    // Only the newest samples are new. A long gap (for example, a hidden tab) starts the ring again.
     let fresh = this.lastFrame < 0 ? n : now - this.lastFrame;
     if (fresh > len) { this.clear(); fresh = n; }
     fresh = Math.min(fresh, n);
     for (let i = n - fresh; i < n; i++) {
       const pos = (((now - (n - 1 - i)) % len) + len) % len;
       const b = Math.floor(pos / perBin);
-      // Entering a bin's first frame wipes what the last lap left there
+      // The first frame of a bin clears the values of the last lap.
       if (pos % perBin < 1) { this.max[0][b] = this.max[1][b] = this.min[0][b] = this.min[1][b] = 0; }
       const l = tap.l[i], r = tap.r[i];
       if (l > this.max[0][b]) this.max[0][b] = l; else if (l < this.min[0][b]) this.min[0][b] = l;
@@ -83,12 +103,13 @@ export class MeterRing {
       buffer_length: len,
       write_head: head,
       meter_head: (head - lag + len) % len,
-      packet_frames: 128, // Web Audio render quantum
+      packet_frames: 128, // The Web Audio render quantum.
       channels: [0, 1].map((c) => ({ max: this.max[c], min: this.min[c] })),
     };
     return this.flow;
   }
 
+  /** Sets all bins to 0. Why: a new rate or a new audio context makes the old bins wrong. */
   private clear(): void {
     for (const a of [...this.max, ...this.min]) a.fill(0);
   }

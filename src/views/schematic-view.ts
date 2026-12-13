@@ -1,30 +1,37 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * SCHEMATIC (DOCUMENTATION drop-up): the signal flow drawn as a hand-drawn Ward-Beck schematic on 1970s copy paper (user,
- * 2026-12-08: "a schematic editor of the flow. Think hand drawn schematic … all the devices as sources, their IPs … lines
- * and boxes showing signal flow … the Ward-Beck schematics and title block … paper colour and make the ink like a 1970
- * copy paper"; "All VU meters", "selectors", "knobs to manipulate should be drawn").
+ * The SCHEMATIC view (DOCUMENTATION drop-up): the signal flow as a hand-drawn Ward-Beck schematic on 1970s copy paper.
  *
- * Left to right, as the drawings run:
- *   SOURCES (every device heard, by IP: its streams out, multicast group : port, channels)
- *   → the AoIP NETWORK rail → the TAP (the flows it wraps and re-announces) and the router's network / MoIP receivers
- *   → ROUTER INPUTS CH 1 … 8 (sound card, browser tab, POD-33 REF 1 … 4, Bit Buddy, Network)
- *   → per router output: its SELECTOR (contacts = the inputs, the wiper on what is routed), its LEVEL pot where it has a
- *     knob, its VU meter, and where it goes (XTM-4 INPUT n, sound card, AES67 multicast).
- * Live from the TAP (/api/discovery, /api/aoip, /api/pipeline) and the router, polled only while on screen.
+ * Why: the user asked for it (user, 2026-12-08: "a schematic editor of the flow. Think hand drawn schematic … all the
+ * devices as sources, their IPs … lines and boxes showing signal flow … the Ward-Beck schematics and title block … paper
+ * colour and make the ink like a 1970 copy paper"; "All VU meters", "selectors", "knobs to manipulate should be drawn").
+ * Why a separate file: this file holds the view, the SIGNAL FLOW and OUTPUTS sheets and the editor. The sheet list is
+ * in schematic-sheet-list.ts and the other sheets are in schematic-sheets.ts. app.ts uses this file.
  *
- * The editor: drag any block (its wires follow; kept in this browser), the wheel zooms, dragging the paper pans,
- * double-click the paper to fit; click a title block field to write it.
+ * The SIGNAL FLOW goes from left to right, as on the drawings:
+ * - SOURCES: each device heard, by IP: its streams out, multicast group : port, channels.
+ * - The AoIP NETWORK rail, the TAP (the flows that it wraps and announces again) and the network / MoIP receivers of
+ *   the router.
+ * - ROUTER INPUTS CH 1 … 8 (sound card, browser tab, POD-33 REF 1 … 4, Bit Buddy, Network).
+ * - For each router output (OUTPUTS sheet): its SELECTOR (contacts = the inputs, the wiper on what is routed), its
+ *   LEVEL pot when it has a knob, its VU meter, and its destination (XTM-4 INPUT n, sound card, AES67 multicast).
+ * The data comes live from the TAP (/api/discovery, /api/aoip, /api/pipeline) and the router. The poll runs only
+ * while the view is on screen.
  *
- * More sheets after it (schematic-sheets.ts; user, 2026-12-08: "a page two that explains all the routing for the mixer
- * racks", "each rack should get a … page", "the intercome needs a page as well"): SHEET 2 MIXER ROUTING, then one sheet
- * a rack (FADERS, PRE-MIX, AUTOFADER, A566, INTERCOM, STAGE, every place and sport), every control drawn as a dotted
- * external control off the URL. The sheet strip along the foot turns them (kept in this browser, xtm.schematic.sheet);
- * only the sheet on the paper is polled.
+ * The editor:
+ * - Drag a block to move it. Its wires follow. The position is kept in this browser.
+ * - The wheel zooms. A drag on the paper pans. A double-click on the paper fits the sheet.
+ * - Click a field of the title block to write it.
  *
- * The desk: every sheet lies in its own place (COLS a row); zoomed out, the others are drawn round it (polled only
- * then), the wheel into one turns to it, a click on one goes onto it. DOWNLOAD SCHEMATIC AS PDF writes the whole set,
- * fresh from the TAP, one sheet a page (pdf-pages.ts).
+ * More sheets come after it (schematic-sheets.ts; user, 2026-12-08: "a page two that explains all the routing for the
+ * mixer racks", "each rack should get a … page", "the intercome needs a page as well"): MIXER ROUTING, then one sheet
+ * for each rack (FADERS, PRE-MIX, AUTOFADER, A566, INTERCOM, STAGE, each place and sport). Each control is drawn as a
+ * dotted external control from its URL. The sheet strip along the foot turns the sheets (kept in this browser,
+ * xtm.schematic.sheet). Only the sheet on the paper is polled.
+ *
+ * The desk: each sheet has its own place (COLS in a row). When zoomed out, the other sheets show around it (and are
+ * polled only then). The wheel into a sheet turns to it. A click on a sheet goes onto it.
+ * DOWNLOAD SCHEMATIC AS PDF writes the full set, fresh from the TAP, one sheet on each page (pdf-pages.ts).
  */
 
 import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
@@ -32,125 +39,75 @@ import { shownEvery, isShown } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { vectorPdfOf } from './pdf-pages';
-import { vuFace, mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, routing, rackIO, inputList, outputList, logicSheet, type Drawn, type RouterIO, type LogicCard } from './schematic-sheets';
+import { vuFace, routing, rackIO, inputList, outputList, logicSheet, type Drawn, type RouterIO, type LogicCard } from './schematic-sheets';
+import { RACKS, SHEET_OF, SHEETS, FLOW_I, type Json } from './schematic-sheet-list';
 import { CORE, describe } from '../modules/logic/core';
-import { catalogue, current, patchOf } from '../modules/venue/pick';
 
+/** The address of the TAP. */
 const DAEMON = 'http://localhost:8467';
+/** The localStorage key of the block positions. */
 const POS_KEY = 'xtm.schematic.pos';
-/** The drawing number K44-YYYYMM-DD-nnn (user, 2026-12-08): K44, the year and month, the day it was drawn, the sheet. */
+/** Gives the drawing number K44-YYYYMM-DD-nnn (user, 2026-12-08): K44, the year and month, the day of the drawing, the sheet. */
 function dwgNo(sheet: number, d = new Date()): string {
   const p = (v: number, k = 2) => String(v).padStart(k, '0');
   return `K44-${d.getFullYear()}${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(sheet, 3)}`;
 }
+/** The localStorage key of the title block fields. */
 const TB_KEY = 'xtm.schematic.title';
+/** The localStorage key of the sheet on the paper. */
 const SHEET_KEY = 'xtm.schematic.sheet';
-/** the desk: every sheet in its own place, COLS a row (user, 2026-12-08: "in the really zoomed out view all the pages
- *  should be there so we can zoom into it"); the screen shows VW × VH of it at zoom 1 */
+/**
+ * The desk: each sheet in its own place, COLS in a row. PX × PY is the place of one sheet. The screen shows VW × VH
+ * of the desk at zoom 1.
+ *
+ * Why: the user asked for it (user, 2026-12-08: "in the really zoomed out view all the pages should be there so we can
+ * zoom into it").
+ */
 const COLS = 6, PX = 2900, PY = 2600, VW = 2600, VH = 1500;
-/** zoomed out past this, the other sheets are drawn (and polled) around the one on the paper */
+/** The zoom below which the other sheets show (and are polled) around the sheet on the paper. */
 const OVERVIEW = 0.75;
+/** Gives the desk position of sheet i. */
 const slot = (i: number): [number, number] => [(i % COLS) * PX, Math.floor(i / COLS) * PY];
 
-/** the sheets: the signal flow, the mixer routing, then one a rack (its URL on the TAP, how it is drawn) */
-type Json = Record<string, any>;
-interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; /** drawn from its defaults when the TAP has no answer */ always?: boolean }
-const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
-  ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
-  ['pingpong', 'PING PONG'], ['hockey', 'HOCKEY'], ['boxing', 'BOXING'], ['swimming', 'SWIMMING'], ['places', 'PLACES'], ['sports', 'SPORTS']];
-/** the placement map picked (lower-unit-switcher.ts PLACE_KEY), else the STAGE */
-const placeNow = (): [string, string] => {
-  let k = '';
-  try { k = localStorage.getItem('xtm.placement.v1') || ''; } catch { /* private window */ }
-  return PLACES.find(([v]) => v === k) ?? PLACES[0];
-};
-/** a sheet as wide as its strips need (a full insert rack runs past 2560) */
-/** a mixer sheet as wide as its strips need, 150 each, beside its masters (user, 2026-12-10: "spread this out", "i love
- *  the ultra wide pages") */
-const wide = (m: Parameters<typeof mixer>[0]) => {
-  const busCtl = m.buses.reduce((k, b) => Math.max(k, b.ctls.length), 0);
-  return mixer(m, Math.max(2560, 230 + m.strips.length * 150 + (m.buses.length ? 320 + busCtl * 96 : 0)));
-};
-const RACKS: SheetDef[] = [
-  { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => wide(fadersMixer(d)) },
-  { key: 'summing', name: 'SUMMING', api: '/api/faders', draw: (d) => wide(summingMixer(d)) },
-  { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => wide(premixMixer(d)) },
-  { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => wide(podsMixer(d)) },
-  { key: 'a566', name: 'A566', api: '/api/a566', draw: (d) => wide(a566Mixer(d)) },
-  { key: 'coms', name: 'INTERCOM', api: '/api/coms', draw: (d) => intercom(d) },
-  { key: 'coms-stations', name: 'STATIONS', api: '/api/coms', draw: (d) => intercomStations(d) },
-  // the processing racks and the recorder (user, 2026-12-09: "there are no pages in the schematic of the dynamics and
-  // filters and reverb", "the recorder is not on the schematic")
-  { key: 'filters', name: 'FILTERS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('FILTERS', 'FILTERS', d)) },
-  { key: 'dynamics', name: 'DYNAMICS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('DYNAMICS', 'DYNAMICS', d)) },
-  { key: 'echo', name: 'ECHO', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('ECHO', 'ECHO · CROSSTALK', d)) },
-  { key: 'reverb', name: 'REVERB', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('REVERB', 'REVERB · DELAY · DEFECTS', d)) },
-  { key: 'recorder', name: 'RECORDER', api: '/api/sprockets', always: true, draw: (d) => wide(recorderMixer(d)) },
-  // one placement sheet, the map picked (user, 2026-12-09: "one schematic", "the selected venue gets draw[n]")
-  {
-    key: 'placement', always: true,
-    get name() { return placeNow()[1]; },
-    get api() { return `/api/${placeNow()[0]}`; },
-    draw: (d) => {
-      const [k, n] = placeNow();
-      // past the positions: the talkers through their announcer turrets, the athletes (Placements.WBSps.ca)
-      const f = k === 'sports' || k === 'places' ? current(k, catalogue(k)) : null;
-      const pat = f ? f.patch ?? [] : patchOf('venue', k);
-      const m = placeMixer(n, `/api/${k}`, d);
-      // the field's size: each position's time to the centre point on the plan
-      if (m.map && f) m.map.half = f.half;
-      // the patch table: every channel and where it patches (the positions: their flow off the network into POS n;
-      // the talent: their turret, then the console; the athletes: straight to the console)
-      const pos = new Map((m.map?.pos ?? []).map((p) => [p.n, p]));
-      const flowOf = new Map(m.strips.map((st, i) => [i + 1, st.flow ?? '']));
-      const chans: { ch: number; name: string; mic: string; at?: string; box?: string; to?: string }[] = pat.length ? pat : (m.map?.pos ?? []).map((p) => ({ ch: p.n, name: p.name, mic: '' }));
-      const patch = chans.map((r) => {
-        const p = r.ch <= 16 ? pos.get(r.ch) : undefined;
-        if (r.ch <= 16) return { ch: r.ch, name: p?.tape ? p.name : r.name, tape: p?.tape, mic: r.mic, source: flowOf.get(r.ch) || '—', point: `POS ${r.ch}` };
-        return { ch: r.ch, name: r.name, mic: r.mic, source: r.at ?? '—', point: r.box ? `${r.box} → ${r.to ?? 'CONSOLE'}` : r.to ?? 'CONSOLE' };
-      });
-      return mixer({ ...m, talk: pat.filter((p) => p.box || p.ch > 16), patch });
-    },
-  },
-];
-/** The sheet a rack's view opens at (user, 2026-12-09: "if I am in a rack and press the schematic button the schematics
- *  of it should open up"): the view → its sheet's key; any other view, the signal flow. */
-const SHEET_OF: Record<string, string> = {
-  faders: 'faders', fadersroute: 'faders', summing: 'summing', premix: 'premix', p160: 'pods', a566: 'a566',
-  coms: 'coms', ifb: 'coms', filters: 'filters', compressor: 'dynamics', echo: 'echo', reverb: 'reverb', sprockets: 'recorder',
-  routing: 'routing', monitoring: 'outputs', distribution: 'outputs',
-  stage: 'placement', sports: 'placement', places: 'placement', arena: 'placement', stadium: 'placement', studio: 'placement',
-  gathering: 'placement', audience: 'placement', concerthall: 'placement', openfield: 'placement', bobsleigh: 'placement',
-  tennis: 'placement', pingpong: 'placement', hockey: 'placement', boxing: 'placement', swimming: 'placement',
-};
-// the placement sheet first (user, 2026-12-09: "the placement should be page 1"), then the signal flow, the routing, the racks
-const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement'),
-  // the last pages: every input and output, patched or not, and its patch path; then the logic (user, 2026-12-11)
-  { key: 'inputlist', name: 'INPUT LIST' }, { key: 'outputlist', name: 'OUTPUT LIST' }, { key: 'logic', name: 'LOGIC' }];
-/** the signal flow sheet: drawn here, not from one URL */
-const FLOW_I = SHEETS.findIndex((x) => x.key === 'flow');
-
-/** what the router tells the schematic */
+/** What the router tells the schematic. Why: app.ts gives the router to the view with this shape. */
 export interface SchematicRouter { matrix: boolean[][]; inAlias?: string[]; speakerLevel?: number; pod33Outputs?: { levelDb: number }[] }
 
+/** The side of a pin on a block. */
 type Side = 'l' | 'r';
+/** A pin on a block: its side, its y in the block and its labels. */
 interface Pin { id: string; side: Side; y: number; label?: string; sub?: string }
+/** A block on the signal flow sheet. `draw` gives its SVG. */
 interface Block { id: string; x: number; y: number; w: number; h: number; draw: (b: Block) => string; pins: Pin[] }
-interface Wire { a: [string, string]; b: [string, string] | 'rail'; arrow?: boolean; label?: string; /** its vertical run this far left of the target, so runs side by side don't overlap */ jog?: number }
+/** A wire from a pin to a pin or to the rail. `jog`: the vertical run is this far left of the target, so that runs side by side do not overlap. */
+interface Wire { a: [string, string]; b: [string, string] | 'rail'; arrow?: boolean; label?: string; jog?: number }
 
+/** Escapes text for SVG. Why: names come from the network. */
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Decodes the decimal escapes of mDNS names. */
 const dns = (s: string) => s.replace(/\\(\d{3})/g, (_, d) => String.fromCharCode(+d));
+/** Gives an escaped, upper-case name. Why: the drawings letter in capitals. */
 const up = (s: unknown) => esc(dns(String(s ?? '')).toUpperCase());
+/** Cuts a text to n characters with an ellipsis. */
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+/** Gives an SVG ink line. */
 const L = (x1: number, y1: number, x2: number, y2: number, cls = 'sc-ink') => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${cls}"/>`;
+/** Gives an SVG text. */
 const T = (x: number, y: number, s: string, cls = '', anchor = 'start') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="sc-t ${cls}" text-anchor="${anchor}">${s}</text>`;
-/** the year as the archive writes it: YYYY|n (n = YYYY - 1967) */
+/** Gives the year as the archive writes it: YYYY|n (n = YYYY - 1967). */
 const yearMark = (d = new Date()) => `${d.getFullYear()}|${d.getFullYear() - 1967}`;
 
+/** A WILD row of /api/discovery. */
 interface Wild { protocol: string; name: string; origin_ip: string; multicast_ip: string | null; port: number | null; channels: number | null; sample_rate: number | null; encoding: string | null; translated: string | null }
+/** A WRAPPED row of /api/discovery. */
 interface Wrapped { id: string; name: string; from: string; multicast_ip: string; port: number; channels: number; on_sap?: boolean; on_ravenna?: boolean; on_nmos?: boolean }
+/** A MINE row of /api/discovery. */
 interface Mine { key: string; name: string; running: boolean; multicast_ip: string; port: number; channels: number }
 
+/**
+ * The SCHEMATIC view: the desk of sheets and the editor.
+ *
+ * Why: the user must see and print the signal flow and each rack as Ward-Beck drawings.
+ */
 export class SchematicView {
   private svg!: SVGSVGElement;
   private sheet!: SVGGElement;
@@ -166,22 +123,25 @@ export class SchematicView {
   private W = 2300;
   private H = 1500;
   private key = '';
-  /** the sheet on the paper (0 = the signal flow) and what was drawn on it */
+  /** The index of the sheet on the paper. */
   private ix = 0;
+  /** What was drawn on the sheet on the paper. */
   private drawn: Drawn | null = null;
-  /** every sheet as last drawn (no pen filter), for the desk around the one on the paper */
+  /** Each sheet as last drawn (no pen filter). Why: the desk shows them around the sheet on the paper. */
   private cache = new Map<number, { W: number; H: number; svg: string }>();
   private others!: SVGGElement;
   private othersAt = 0;
-  /** fit the sheet once it is drawn (turned to from the strip or the desk) */
+  /** Fit the sheet after it is drawn (turned to from the strip or the desk). */
   private look = false;
 
+  /** Keeps the host element and the router. Why: build() draws into the element, and the sheets read the router. */
   constructor(private el: HTMLElement, private router?: SchematicRouter | null) {}
 
+  /** Draws the desk, connects the keys, the editor and the events, and starts the poll. Why: app.ts calls it once. */
   build(): this {
-    try { this.pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}'); } catch { /* private window */ }
-    try { this.title = JSON.parse(localStorage.getItem(TB_KEY) || '{}'); } catch { /* private window */ }
-    try { this.ix = Math.max(0, Math.min(SHEETS.length - 1, +(localStorage.getItem(SHEET_KEY) || 0) || 0)); } catch { /* private window */ }
+    try { this.pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}'); } catch { /* A private window has no localStorage. */ }
+    try { this.title = JSON.parse(localStorage.getItem(TB_KEY) || '{}'); } catch { /* A private window has no localStorage. */ }
+    try { this.ix = Math.max(0, Math.min(SHEETS.length - 1, +(localStorage.getItem(SHEET_KEY) || 0) || 0)); } catch { /* A private window has no localStorage. */ }
     this.el.classList.add('sc-unit');
     this.el.innerHTML = `<div class="sc-desk"><svg class="sc-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Signal flow schematic">
       <defs>
@@ -205,8 +165,8 @@ export class SchematicView {
       <g class="sc-view"><g class="sc-others"></g><g class="sc-sheet"></g></g></svg></div>
       <button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>
       <button type="button" class="sc-close" title="Close (Esc)" aria-label="Close the schematic">✕</button>`;
-    // CLOSE, and Esc (user, 2026-12-09: "the schematic view needs a close and should close on esc key"): the rack
-    // shows what it had before
+    // CLOSE, and Esc (user, 2026-12-09: "the schematic view needs a close and should close on esc key"). The rack
+    // shows what it showed before.
     const close = () => (window as unknown as { xtmCloseView?: (v: string) => void }).xtmCloseView?.('schematic');
     this.el.querySelector('.sc-close')!.addEventListener('click', close);
     document.addEventListener('keydown', (e) => {
@@ -222,47 +182,48 @@ export class SchematicView {
     pdf.addEventListener('click', () => {
       if (pdf.disabled) return;
       pdf.disabled = true; const was = pdf.textContent;
-      // the window shuts at once, the set drawn and saved behind it (user, 2026-12-09: "if I download the schematics,
-      // it should close the window and process the request")
+      // Close the window at once. Draw and save the set behind it (user, 2026-12-09: "if I download the schematics,
+      // it should close the window and process the request").
       close();
       void this.downloadPdf((n, of) => { pdf.textContent = `DRAWING SHEET ${n} / ${of}`; })
         .catch((e) => console.warn('[schematic] PDF', e))
         .finally(() => { pdf.disabled = false; pdf.textContent = was; });
     });
     this.wire();
-    // opened from a rack: that rack's sheet (lower-unit-switcher.ts dispatches xtm-schematic-for with the view it left)
+    // Opened from a rack: show the sheet of that rack (lower-unit-switcher.ts sends xtm-schematic-for with the view that it left).
     window.addEventListener('xtm-schematic-for', (e) => {
       const ix = SHEETS.findIndex((d) => d.key === (SHEET_OF[(e as CustomEvent<string>).detail] ?? 'flow'));
       if (ix >= 0 && ix !== this.ix) this.turn(ix, true);
     });
     shownEvery(this.el, 5000, () => { void this.poll(); });
-    // full window over the console, down to the footer (its height: --sc-foot)
+    // The view covers the console down to the footer (its height: --sc-foot).
     const foot = () => {
       const d = document.querySelector('#auxDrawer .drawer-toggle') ?? document.getElementById('auxDrawer');
       if (d) this.el.style.setProperty('--sc-foot', `${Math.max(0, innerHeight - d.getBoundingClientRect().top).toFixed(0)}px`);
     };
     foot();
     shownEvery(this.el, 1000, foot);
-    // only while it shows (hidden it measured the footer on every view switch's resize, XTM#66); shownEvery runs foot on show
+    // Only while it shows. When hidden, it measured the footer on each resize of a view switch (XTM#66). shownEvery runs foot on show.
     window.addEventListener('resize', () => { if (isShown(this.el)) { foot(); this.fit(); } else this.fitted = false; });
     return this;
   }
 
   // ───────────────────────── data ─────────────────────────
 
+  /** Gets JSON from the TAP with a 3 s time-out. Gives null on an error. */
   private async get(p: string): Promise<Json | null> {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3000);
     try { const r = await fetch(`${DAEMON}${p}`, { signal: ctl.signal, cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } finally { clearTimeout(t); }
   }
 
-  /** sheet i (after the first) from its own URL (the routing sheet: every rack's) */
+  /** Draws sheet i (not the signal flow) from its own URL. The routing and list sheets read the URLs of all racks. */
   private async fetchSheet(i: number): Promise<Drawn> {
     const sh = SHEETS[i];
     if (sh.key === 'outputs') { if (i === this.ix) this.online = true; return this.outputsSheet(); }
     if (sh.key === 'inputlist' || sh.key === 'outputlist') {
       const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
       if (i === this.ix) this.online = all.some(Boolean);
-      // one rack per URL (SUMMING and STATIONS share their rack's: their I/O is listed once, under it)
+      // One rack for each URL. SUMMING and STATIONS use the URL of their rack, so their I/O is listed one time, under it.
       const racks = RACKS.filter((r) => r.key !== 'summing' && r.key !== 'coms-stations').map((r) => rackIO(r.key, r.name, r.api!, all[RACKS.indexOf(r)], true));
       return (sh.key === 'inputlist' ? inputList : outputList)(racks, this.routerIO());
     }
@@ -270,8 +231,8 @@ export class SchematicView {
       const d = await this.get('/api/logic');
       if (i === this.ix) this.online = !!d;
       let mine: Json[] = [];
-      try { mine = JSON.parse(localStorage.getItem('xtm.logic.programs') || '[]'); } catch { /* private window */ }
-      // the TAP's programs win (their mode is the TAP's); one only this browser has is listed too
+      try { mine = JSON.parse(localStorage.getItem('xtm.logic.programs') || '[]'); } catch { /* A private window has no localStorage. */ }
+      // The programs of the TAP have priority (their mode is the mode of the TAP). A program that only this browser has is also listed.
       const theirs: Json[] = d?.programs ?? [];
       const progs = [...theirs, ...mine.filter((p) => !theirs.some((t) => t.id === p.id))];
       const user: LogicCard[] = progs.map((p) => ({ name: String(p.name ?? p.id).toUpperCase(), sub: `MODE ${String(p.mode ?? 'off').toUpperCase()} · LOGIC TAB · POST /api/logic`, stacks: describe(p.ws) }));
@@ -288,7 +249,7 @@ export class SchematicView {
     return d || sh.always ? sh.draw!(d as Json) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
   }
 
-  /** a sheet after the first: only its own URL */
+  /** Polls the sheet on the paper (not the signal flow) and draws it when it changed. */
   private async pollSheet(): Promise<void> {
     const drawn = await this.fetchSheet(this.ix);
     const key = JSON.stringify([this.ix, drawn.body]);
@@ -300,14 +261,14 @@ export class SchematicView {
     if (!this.fitted || this.look) { this.fit(); this.fitted = true; this.look = false; }
   }
 
-  /** turn to sheet i: it stays in its place on the desk; `look` moves the view onto it */
+  /** Turns to sheet i. It stays in its place on the desk. `look` moves the view onto it. */
   private turn(i: number, look = false): void {
     this.ix = (i + SHEETS.length) % SHEETS.length;
-    try { localStorage.setItem(SHEET_KEY, String(this.ix)); } catch { /* private window */ }
+    try { localStorage.setItem(SHEET_KEY, String(this.ix)); } catch { /* A private window has no localStorage. */ }
     this.key = ''; this.drawn = null;
     const c = this.cache.get(this.ix), [sx, sy] = slot(this.ix);
     if (c) { this.W = c.W; this.H = c.H; }
-    // as last seen until it is fetched
+    // Show it as last seen until the fetch is done.
     this.sheet.setAttribute('transform', `translate(${sx} ${sy})`);
     this.sheet.innerHTML = c?.svg ?? '';
     this.drawOthers();
@@ -316,6 +277,7 @@ export class SchematicView {
     void this.poll();
   }
 
+  /** Polls the sheet on the paper (and the desk when zoomed out). Why: the sheets are live. */
   private async poll(): Promise<void> {
     if (this.view.k < OVERVIEW) void this.pollOthers();
     if (this.ix !== FLOW_I) return this.pollSheet();
@@ -329,7 +291,7 @@ export class SchematicView {
     if (!this.fitted || this.look) { this.fit(); this.fitted = true; this.look = false; }
   }
 
-  /** the other sheets, while the desk shows them (at most every 5 s) */
+  /** Polls the other sheets while the desk shows them (max. one time in 5 s). */
   private async pollOthers(force = false): Promise<void> {
     if (!force && Date.now() - this.othersAt < 4500) return;
     this.othersAt = Date.now();
@@ -339,7 +301,7 @@ export class SchematicView {
     this.drawOthers();
   }
 
-  /** sheet i drawn with this view's state swapped in (sheet 0: laid out from the last flow data) */
+  /** Runs fn with the state of sheet i in the view, then puts the state back. The signal flow uses the last flow data. */
   private as<R>(i: number, drawn: Drawn | null, fn: () => R): R {
     const keep = { ix: this.ix, drawn: this.drawn, W: this.W, H: this.H, blocks: this.blocks, wires: this.wires, railX: this.railX };
     try {
@@ -349,7 +311,7 @@ export class SchematicView {
     } finally { Object.assign(this, keep); }
   }
 
-  /** the desk around the sheet on the paper (only zoomed out) */
+  /** Draws the desk around the sheet on the paper (only when zoomed out). */
   private drawOthers(): void {
     if (this.view.k >= OVERVIEW) { if (this.others.firstChild) this.others.innerHTML = ''; return; }
     this.others.innerHTML = SHEETS.map((sh, i) => {
@@ -361,6 +323,7 @@ export class SchematicView {
     }).join('');
   }
 
+  /** Gets the data of the signal flow sheet from the TAP. */
   private async fetchFlow(): Promise<void> {
     const get = (p: string) => this.get(p);
     const [disc, aoip, pipe] = await Promise.all([get('/api/discovery'), get('/api/aoip'), get('/api/pipeline')]);
@@ -381,6 +344,7 @@ export class SchematicView {
 
   // ───────────────────────── layout ─────────────────────────
 
+  /** Places the blocks and wires of the signal flow sheet. A block that the user moved keeps its position. */
   private layout(): void {
     const B: Block[] = [], Wr: Wire[] = [];
     const d = this.data;
@@ -392,7 +356,7 @@ export class SchematicView {
       return b;
     };
 
-    // ── SOURCES: every device heard, by its IP ──
+    // ── SOURCES: each device heard, by its IP ──
     const devs = new Map<string, { names: Set<string>; protos: Set<string>; streams: Wild[]; extra?: string }>();
     const dev = (ip: string) => { let v = devs.get(ip); if (!v) devs.set(ip, (v = { names: new Set(), protos: new Set(), streams: [] })); return v; };
     for (const w of d.wild) {
@@ -424,7 +388,7 @@ export class SchematicView {
     }
     const srcBottom = Math.max(y, 700);
 
-    // ── the TAP: what it wraps, re-announced ──
+    // ── The TAP: what it wraps and announces again ──
     const railX = 470;
     this.railX = this.pos.rail?.[0] ?? railX;
     const tapX = 560, tapW = 360;
@@ -434,19 +398,19 @@ export class SchematicView {
     add('tap', tapX, 110, tapW, tapH, tapPins, (b) => this.boxSvg(b, ['WARD-BECK AUDIO TAP', 'DISCOVERY · WRAPPED FLOWS'], `${d.tapHost ? `${d.tapHost.toUpperCase()}  ` : ''}IP ${d.tapIp || '—'}`, this.online ? `MXL ${d.mxl.toUpperCase()}` : 'TAP NOT ANSWERING'));
     tapPins.forEach((p) => Wr.push({ a: ['tap', p.id], b: 'rail', arrow: true }));
 
-    // ── the router's sources ──
+    // ── The sources of the router ──
     const rIn = INPUTS.map((c, i) => ({ id: `ch${i}`, side: 'r' as Side, y: 70 + i * 34, label: `${c.tag}  ${cut((this.router?.inAlias?.[i] || c.name).toUpperCase(), 20)}` }));
     const rInL = INPUTS.map((_, i) => ({ id: `in${i}`, side: 'l' as Side, y: 70 + i * 34 }));
     const ry = 130 + tapH + 60;
     add('rin', 1040, ry, 250, 70 + INPUTS.length * 34, [...rIn, ...rInL], (b) => {
-      // the inputs joined on BUS A, which runs on to every output's selector
+      // The inputs join on BUS A, which goes on to the selector of each output.
       const bx = b.x + b.w + 14, y0 = b.y + 70, y1 = b.y + 70 + (INPUTS.length - 1) * 34, ym = Math.round((y0 + y1) / 2);
       return this.boxSvg(b, ['ROUTER INPUTS'], `CH 1 … ${INPUTS.length}`, '')
         + `<line x1="${bx}" y1="${y0}" x2="${bx}" y2="${y1}" class="sc-ink sc-railline"/>`
         + `<line x1="${bx}" y1="${ym}" x2="${bx + 70}" y2="${ym}" class="sc-ink" marker-end="url(#sc-arrow)"/>`
         + T(bx + 8, ym - 8, 'BUS A', 'sc-pin') + T(bx + 8, ym + 16, 'TO SW1 … SW22', 'sc-pinsub');
     });
-    // what feeds each input
+    // What feeds each input.
     const cardY = ry;
     const cards = d.cards.map((c) => c.replace(/^card (\d+): [^[]*\[([^\]]*)\], device (\d+): ([^[]*)\[?([^\]]*)\]?/, (_, n, card, dv, name, label) => `${n}.${dv} ${card} ${label || name}`.trim()));
     add('alsa', 640, cardY, 300, 70 + Math.max(1, Math.min(cards.length, 10)) * 18, [{ id: 'o', side: 'r', y: 44, label: '' }], (b) => this.boxSvg(b, ['ALSA HARDWARE'], `${cards.length} PCM DEVICES`, '', cards.slice(0, 10).map((c) => cut(c.toUpperCase(), 40))));
@@ -463,18 +427,19 @@ export class SchematicView {
     Wr.push({ a: ['netrx', 'o'], b: ['rin', 'in7'], arrow: true }, { a: ['netrx', 'o2'], b: ['rin', 'in8'], arrow: true });
 
     Wr.forEach((w) => { if (Array.isArray(w.b) && w.b[0] === 'rin') w.jog = 24 + (8 - +w.b[1].slice(2)) * 9; });
-    // the outputs (SELECTOR → LEVEL → VU → where it goes) are a sheet of their own (user, 2026-12-09: "this should be on
-    // its own page"): outputsSheet()
+    // The outputs (SELECTOR → LEVEL → VU → destination) are a sheet of their own (user, 2026-12-09: "this should be on
+    // its own page"): outputsSheet().
     this.H = Math.max(srcBottom, genY + 560) + 260;
     this.W = 2560;
     this.blocks = B;
     this.wires = Wr;
   }
+  /** The x of the AoIP NETWORK rail. The user can drag it. */
   private railX = 470;
 
   // ───────────────────────── drawing ─────────────────────────
 
-  /** A box: its title lines, the IP and what it speaks, any listed lines, and its pins with their labels outside. */
+  /** Gives the SVG of a box: its title lines, the IP and the protocols, the listed lines, and its pins with their labels outside. */
   private boxSvg(b: Block, title: string[], ip: string, proto: string, lines: string[] = []): string {
     let s = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" class="sc-box"/>`;
     title.forEach((t, i) => { s += T(b.x + b.w / 2, b.y + 22 + i * 17, esc(t), i ? 'sc-sub' : 'sc-title', 'middle'); });
@@ -492,8 +457,10 @@ export class SchematicView {
   }
 
   /**
-   * The POD-33 as Ward-Beck drew an oscillator (user, 2026-12-08, the M452 OSC MODULE drawing): the module a box, its
-   * name underlined in it; each output a line out through its pad (a resistor, its level under it) to a C terminal.
+   * Gives the POD-33 as Ward-Beck drew an oscillator (user, 2026-12-08, the M452 OSC MODULE drawing).
+   *
+   * Why: the drawings use the Ward-Beck symbols. The module is a box with its name underlined in it. Each output is a
+   * line through its pad (a resistor, with its level under it) to a C terminal.
    */
   private podSvg(b: Block): string {
     const mx = b.x + 16, mw = 104, my = b.y + 34, mh = b.h - 48;
@@ -506,15 +473,14 @@ export class SchematicView {
       const rx = x0 + 44;
       s += L(x0, cy, rx, cy) + `<path d="M${rx} ${cy} l4 -5 l6 10 l6 -10 l6 10 l6 -10 l4 5" class="sc-ink"/>` + L(rx + 32, cy, tx - 12, cy);
       if (typeof lv[i] === 'number') s += T(rx + 16, cy + 15, `(${lv[i]} dB)`, 'sc-ref', 'middle');
-      // the C terminal: an open triangle pointing back at the module
+      // The C terminal: an open triangle that points back at the module.
       s += `<path d="M${tx} ${cy - 6} L${tx - 12} ${cy} L${tx} ${cy + 6} Z" class="sc-arrowhead"/>` + L(tx, cy, b.x + b.w + 14, cy);
       s += T(tx - 6, cy - 9, `C${i + 1}`, 'sc-ref', 'middle') + T(x0 + 6, cy - 4, `REF ${i + 1}`, 'sc-ref');
     });
     return s;
   }
 
-  /** The OUTPUTS sheet: the AoIP network down the left, every router output off it, three columns of eight */
-  /** the router as the I/O lists see it: its inputs (by the names given them), its outputs and the flows they make */
+  /** Gives the router as the I/O lists see it: its inputs (by their given names), its outputs and their flows. */
   private routerIO(): RouterIO | null {
     const r = this.router;
     if (!r) return null;
@@ -526,6 +492,7 @@ export class SchematicView {
     };
   }
 
+  /** Draws the OUTPUTS sheet: the AoIP network on the left, each router output from it, in three columns. */
   private outputsSheet(): Drawn {
     const m = this.router?.matrix ?? [];
     const railX = 130, colX = [300, 1040, 1780], rowH = 112, perCol = Math.ceil(OUTPUTS.length / 3), oy = 150;
@@ -539,9 +506,9 @@ export class SchematicView {
       const col = Math.floor(c / perCol), row = c % perCol;
       const b: Block = { id: `out:${c}`, x: colX[col]!, y: oy + row * rowH, w: 400, h: 80, pins: [], draw: () => '' };
       const on = INPUTS.map((_, r) => !!m[r]?.[c]);
-      const pot = c === 4 || c === 5; // the sound card outs have their knob (MON LEVEL)
+      const pot = c === 4 || c === 5; // The sound card outputs have a knob (MON LEVEL).
       const cy = b.y + 40;
-      // off its column's bus (each a branch of the network along the top), never across another column
+      // From the bus of its column (each bus is a branch of the network along the top), never across another column.
       const bx = col === 0 ? railX : b.x - 70;
       body += `<path d="M${bx} ${cy} H${b.x - 14}" class="sc-ink"/><circle cx="${bx}" cy="${cy}" r="3" class="sc-dot"/>`;
       body += this.stripSvg(b, o, on, pot ? (this.router?.speakerLevel ?? 0.7) : null, c);
@@ -554,14 +521,16 @@ export class SchematicView {
   }
 
   /**
-   * One router output: the SELECTOR (an M498 8 × 1; contacts 1 … 8 = ROUTER INPUTS CH 1 … 8, the wiper on each one
-   * routed), its LEVEL pot where it has a knob, its VU meter, and the arrow to where it goes.
+   * Gives one router output: the SELECTOR (an M498 8 × 1; contacts 1 … 8 = ROUTER INPUTS CH 1 … 8, the wiper on each
+   * routed contact), its LEVEL pot when it has a knob, its VU meter, and the arrow to its destination.
+   *
+   * Why: the user asked for the VU meters, selectors and knobs on the schematic (user, 2026-12-08).
    */
   private stripSvg(b: Block, o: { tag: string; name: string; sub?: string }, on: boolean[], level: number | null, c: number): string {
     const x = b.x, cy = b.y + 40;
     let s = `<line x1="${x - 14}" y1="${cy}" x2="${x}" y2="${cy}" class="sc-ink"/>`;
-    // the selector as Ward-Beck drew the M498 8 × 1 (user, 2026-12-08, the 8 x 1 LINE SELECTORS drawing): a dashed
-    // box, the inputs into its left edge each on a contact (filled where it is routed), the output from its right
+    // The selector as Ward-Beck drew the M498 8 × 1 (user, 2026-12-08, the 8 x 1 LINE SELECTORS drawing): a dashed
+    // box, each input into its left edge on a contact (filled when routed), the output from its right edge.
     const sx = x + 46, n = INPUTS.length, bh = 64, by = cy - bh / 2, bw = 52;
     const com: [number, number] = [sx + bw, cy];
     s += `<rect x="${sx}" y="${by}" width="${bw}" height="${bh}" class="sc-box sc-anc"/>`;
@@ -577,23 +546,23 @@ export class SchematicView {
     s += `<line x1="${x}" y1="${cy}" x2="${sx - 18}" y2="${cy}" class="sc-ink sc-bus"/>` + T(x + 8, cy - 6, 'A', 'sc-ref', 'middle');
     s += T(sx + bw / 2, by + bh + 12, `SW${c + 1}`, 'sc-ref', 'middle');
     let ex = com[0] + 4;
-    // the knob: a pot, its wiper arrow where it is set
+    // The knob: a pot, with its wiper arrow at its setting.
     if (level !== null) {
       const px = ex + 30;
       s += `<line x1="${com[0]}" y1="${cy}" x2="${px}" y2="${cy}" class="sc-ink"/>`;
       s += `<path d="M${px} ${cy} l4 -6 l6 12 l6 -12 l6 12 l6 -12 l6 12 l4 -6" class="sc-ink"/>`;
-      // the M475 monitor module it is (user, 2026-12-08, the MONITORING drawing): a box round its level
+      // It is the M475 monitor module (user, 2026-12-08, the MONITORING drawing): a box around its level.
       s += `<rect x="${px - 10}" y="${cy - 30}" width="58" height="46" class="sc-box"/>` + T(px + 19, cy - 34, 'M475 MONITOR', 'sc-micro sc-bold sc-under', 'middle');
       const wx = px + 2 + level * 34;
       s += `<line x1="${wx}" y1="${cy - 22}" x2="${wx}" y2="${cy - 8}" class="sc-ink" marker-end="url(#sc-arrow)"/>` + T(px + 19, cy + 28, `LEVEL ${Math.round(level * 100)}%`, 'sc-ref', 'middle');
       ex = px + 38;
     }
-    // the VU meter, bridged across the line
+    // The VU meter, bridged across the line.
     const vx = ex + 44;
     s += `<line x1="${level !== null ? ex : com[0]}" y1="${cy}" x2="${b.x + b.w - 40}" y2="${cy}" class="sc-ink"/>`;
     s += `<circle cx="${vx}" cy="${cy}" r="2.4" class="sc-dot"/><line x1="${vx}" y1="${cy}" x2="${vx}" y2="${cy + 16}" class="sc-ink"/>`;
     s += vuFace(vx, cy + 32);
-    // where it goes
+    // The destination.
     s += `<line x1="${b.x + b.w - 40}" y1="${cy}" x2="${b.x + b.w}" y2="${cy}" class="sc-ink" marker-end="url(#sc-arrow)"/>`;
     s += T(b.x + b.w - 40, cy - 10, up(o.tag), 'sc-pin', 'end');
     s += T(b.x + b.w - 40, cy + 16, up(cut(o.name, 22)), 'sc-pinsub', 'end');
@@ -602,12 +571,16 @@ export class SchematicView {
     return s;
   }
 
-  /** The Ward-Beck title block, boxed into the sheet's bottom-right corner as on the 1985 sheets: the WBS logo and name,
-   *  ENGINEERED BY with Tony Kuzub's signature (signature.ts) beside the title, then the drawing number, the date and the issue. */
+  /**
+   * Gives the Ward-Beck title block, in the bottom-right corner of the sheet as on the 1985 sheets.
+   *
+   * Why: the drawings copy the Ward-Beck sheets. The block holds the WBS logo and name, ENGINEERED BY with the signature
+   * of Tony Kuzub (signature.ts) beside the title, the drawing number, the date and the issue.
+   */
   private titleBlock(): string {
     const w = 600, h = 196, x = this.W - 24 - w, y = this.H - 24 - h;
     const r1 = y + 50, r2 = y + 146, cx = x + 170, tx = (cx + x + w) / 2;
-    // the first sheet's fields are the user's to write; the others carry their rack's name and their number
+    // The user writes the fields of the signal flow sheet. The other sheets show the name of their rack and their number.
     const n = this.ix + 1, first = this.ix === FLOW_I, no = dwgNo(n);
     const f = (k: string, d: string) => esc(first ? (this.title[k] ?? d) : d);
     const L = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="sc-ink sc-border"/>`;
@@ -627,7 +600,7 @@ export class SchematicView {
       + `</g>`;
   }
 
-  /** the sheet strip along the foot: every sheet, the one on the paper inked in; click to turn */
+  /** Gives the sheet strip along the foot: each sheet, the sheet on the paper inked in. A click turns to a sheet. */
   private sheetStrip(): string {
     const x0 = 60, y = this.H - 92, gap = 4;
     const w = Math.min(130, (this.W - 720 - x0) / SHEETS.length - gap);
@@ -640,10 +613,11 @@ export class SchematicView {
     return s;
   }
 
+  /** Gives the NOTES of the sheet. */
   private notes(): string {
     const x = this.W - 640, y = this.H - 330;
     if (this.ix !== FLOW_I) {
-      // the sheet's own notes, wrapped to the title block's width
+      // The notes of the sheet, wrapped to the width of the title block.
       const lines = (this.drawn?.notes ?? []).flatMap((n, i) => {
         const words = `${i + 1}.  ${n}`.split(' '), out: string[] = [];
         let l = '';
@@ -661,18 +635,20 @@ export class SchematicView {
       + T(x, y + 102, '4.  DRAWN LIVE FROM THE TAP; BLOCKS MAY BE MOVED BY HAND.', 'sc-note');
   }
 
+  /** Gives the end point and side of a pin, or null. */
   private pinAt(id: string, pin: string): [number, number, Side] | null {
     const b = this.blocks.find((v) => v.id === id); const p = b?.pins.find((v) => v.id === pin);
     if (!b || !p) return null;
     return [b.x + (p.side === 'r' ? b.w + 14 : -14), b.y + p.y, p.side];
   }
 
+  /** Gives the SVG of a wire. */
   private wireSvg(w: Wire): string {
     const a = this.pinAt(w.a[0], w.a[1]);
     if (!a) return '';
     const [ax, ay] = a;
     if (w.b === 'rail') {
-      // straight across to the rail, a dot where it joins
+      // Go straight across to the rail, with a dot at the joint.
       return `<path d="M${ax} ${ay} H${this.railX}" class="sc-ink"${w.arrow ? ' marker-start="url(#sc-arrow)"' : ''}/><circle cx="${this.railX}" cy="${ay}" r="3" class="sc-dot"/>`;
     }
     const b = this.pinAt(w.b[0], w.b[1]);
@@ -682,16 +658,19 @@ export class SchematicView {
     return `<path d="M${ax} ${ay} H${mx} V${by} H${bx}" class="sc-ink"${w.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`;
   }
 
-  /** the sheet on the paper, in its place on the desk */
+  /** Draws the sheet on the paper, in its place on the desk. */
   private render(): void {
     const [x, y] = slot(this.ix);
     this.sheet.setAttribute('transform', `translate(${x} ${y})`);
     this.sheet.innerHTML = this.inner(true);
   }
 
-  /** the sheet as svg: `pen` = the hand-drawn, copied look (the filters); off for the desk around it */
-  /** `clean`: the download's (user, 2026-12-09: "the downloaded PDFs should be clean not stylized"): white paper,
-   *  black ink, straight lines, no grain or age */
+  /**
+   * Gives the sheet as SVG.
+   * - `pen`: the hand-drawn, copied look (the filters). It is off for the desk around the sheet.
+   * - `clean`: the look of the download: white paper, black ink, straight lines, no grain or age (user, 2026-12-09:
+   *   "the downloaded PDFs should be clean not stylized").
+   */
   private inner(pen: boolean, clean = false): string {
     const ink = clean ? '<g class="sc-inkl sc-clean">' : `<g class="sc-inkl"${pen ? ' filter="url(#sc-hand)"' : ''}>`;
     if (this.ix !== FLOW_I) {
@@ -712,15 +691,19 @@ export class SchematicView {
       + `</g>`;
   }
 
-  /** the copy paper: the stock, its grain (`pen` only), its age */
+  /** Gives the copy paper: the stock, its grain (`pen` only) and its age. */
   private paper(pen = true, clean = false): string {
     if (clean) return `<rect width="${this.W}" height="${this.H}" fill="#fff"/>`;
     return `<rect class="sc-paper" width="${this.W}" height="${this.H}"/>`
       + (pen ? `<rect width="${this.W}" height="${this.H}" filter="url(#sc-paper)"/>` : '') + `<rect width="${this.W}" height="${this.H}" fill="url(#sc-age)"/>`;
   }
 
-  /** every sheet, fresh from the TAP, as one PDF (user, 2026-12-08: "Download schematic as PDF … downloads the
-   *  schematics as a set"): each drawn clean (white, black ink, no pen or paper), as vectors */
+  /**
+   * Downloads each sheet, fresh from the TAP, as one PDF. Each sheet is clean (white, black ink, no pen or paper) and
+   * in vectors.
+   *
+   * Why: the user asked for it (user, 2026-12-08: "Download schematic as PDF … downloads the schematics as a set").
+   */
   private async downloadPdf(step: (n: number, of: number) => void): Promise<void> {
     const css = [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } })
       .map((r) => r.cssText).filter((t) => /\.sc-/.test(t) && !/#schematicStage|\.sc-(desk|svg|input|pdf|unit)\b/.test(t)).join('\n')
@@ -744,7 +727,7 @@ export class SchematicView {
 
   // ───────────────────────── the editor ─────────────────────────
 
-  /** the sheet on the paper, filling the screen */
+  /** Fits the sheet on the paper to the screen. */
   private fit(): void {
     const r = this.svg.getBoundingClientRect();
     if (!r.width) return;
@@ -752,25 +735,26 @@ export class SchematicView {
     this.view = { x: (VW - this.W * k) / 2 - sx * k, y: (VH - this.H * k) / 2 - sy * k, k };
     this.apply();
   }
+  /** Applies the view transform. Why: each zoom and pan calls it. */
   private apply(): void {
     this.el.querySelector<SVGGElement>('.sc-view')!.setAttribute('transform', `translate(${this.view.x} ${this.view.y}) scale(${this.view.k})`);
-    // the desk shows (and polls) the other sheets only zoomed out
+    // The desk shows (and polls) the other sheets only when zoomed out.
     const out = this.view.k < OVERVIEW;
     if (out !== !!this.others.firstChild) { this.drawOthers(); if (out) void this.pollOthers(); }
   }
-  /** the pointer on the sheet on the paper (its own units) */
+  /** Gives the pointer position on the sheet on the paper (in its own units). */
   private ptSheet(e: PointerEvent | WheelEvent): [number, number] {
     const [x, y] = this.pt(e), [sx, sy] = slot(this.ix);
     return [x - sx, y - sy];
   }
-  /** the sheet under the desk point (x, y), if any */
+  /** Gives the index of the sheet under the desk point (x, y), or -1. */
   private sheetAt(x: number, y: number): number {
     return SHEETS.findIndex((_, i) => {
       const [sx, sy] = slot(i), c = i === this.ix ? { W: this.W, H: this.H } : this.cache.get(i) ?? { W: 2560, H: 1400 };
       return x >= sx && x <= sx + c.W && y >= sy && y <= sy + c.H;
     });
   }
-  /** the pointer in sheet units */
+  /** Gives the pointer position in desk units. */
   private pt(e: PointerEvent | WheelEvent): [number, number] {
     const m = this.svg.getScreenCTM();
     if (!m) return [0, 0];
@@ -778,12 +762,13 @@ export class SchematicView {
     return [(p.x - this.view.x) / this.view.k, (p.y - this.view.y) / this.view.k];
   }
 
+  /** Connects the editor: drag, pan, pinch, wheel zoom, double-click fit, sheet clicks and title block fields. */
   private wire(): void {
     let drag: { id: string; dx: number; dy: number } | null = null;
     let pan: { x: number; y: number; vx: number; vy: number } | null = null;
     let moved = 0;
-    // fingers (touch audit, 2026-12-12): two = pinch to zoom about their middle and slide with it; the click test by
-    // distance from the press (a finger's movementX is not to be trusted)
+    // Fingers (touch audit, 2026-12-12): two fingers pinch to zoom about their middle and slide with it. The click
+    // test uses the distance from the press, because the movementX of a finger is not reliable.
     const fingers = new Map<number, [number, number]>();
     let pinch: { d: number; px: number; py: number; k: number } | null = null;
     let from: [number, number] = [0, 0];
@@ -803,7 +788,7 @@ export class SchematicView {
         if (fingers.size >= 2) {
           drag = null; pan = null; moved = 99;
           const { d, mid } = two();
-          // the sheet point under the fingers' middle stays under it
+          // The sheet point under the middle of the fingers stays under it.
           pinch = { d, px: (mid[0] - this.view.x) / this.view.k, py: (mid[1] - this.view.y) / this.view.k, k: this.view.k };
           this.svg.setPointerCapture(e.pointerId);
           return;
@@ -854,8 +839,8 @@ export class SchematicView {
     });
     const end = (e: PointerEvent) => {
       fingers.delete(e.pointerId);
-      if (pinch) { if (fingers.size < 2) pinch = null; return; } // the finger left behind does nothing until lifted
-      if (drag) { try { localStorage.setItem(POS_KEY, JSON.stringify(this.pos)); } catch { /* private window */ } }
+      if (pinch) { if (fingers.size < 2) pinch = null; return; } // The finger that stays does nothing until it lifts.
+      if (drag) { try { localStorage.setItem(POS_KEY, JSON.stringify(this.pos)); } catch { /* A private window has no localStorage. */ } }
       drag = null; pan = null;
     };
     this.svg.addEventListener('pointerup', end);
@@ -865,7 +850,7 @@ export class SchematicView {
       const [x, y] = this.pt(e);
       const k = Math.max(0.1, Math.min(6, this.view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
       this.view.x += (this.view.k - k) * x; this.view.y += (this.view.k - k) * y; this.view.k = k;
-      // zooming into another sheet on the desk turns to it, where it lies
+      // A zoom into another sheet on the desk turns to it, in its place.
       if (e.deltaY < 0) { const j = this.sheetAt(x, y); if (j >= 0 && j !== this.ix) this.turn(j); }
       this.apply();
     }, { passive: false });
@@ -873,12 +858,12 @@ export class SchematicView {
       if ((e.target as Element).closest('[data-block], .sc-edit, [data-sheet], [data-goto]')) return;
       this.fit();
     });
-    // the title block: click a field to write it
+    // The title block: click a field to write it.
     this.svg.addEventListener('click', (e) => {
       if (moved > 6) return;
       const tab = (e.target as Element).closest<SVGGElement>('[data-sheet]');
       if (tab) { this.turn(+tab.dataset.sheet!, true); return; }
-      // a sheet on the desk: onto it
+      // A sheet on the desk: go onto it.
       const other = (e.target as Element).closest<SVGGElement>('[data-goto]');
       if (other) { this.turn(+other.dataset.goto!, true); return; }
       const t = (e.target as Element).closest<SVGTextElement>('.sc-edit');
@@ -892,7 +877,7 @@ export class SchematicView {
       this.el.appendChild(inp);
       inp.focus(); inp.select();
       const done = (keep: boolean) => {
-        if (keep) { this.title[k] = inp.value.toUpperCase(); try { localStorage.setItem(TB_KEY, JSON.stringify(this.title)); } catch { /* private window */ } }
+        if (keep) { this.title[k] = inp.value.toUpperCase(); try { localStorage.setItem(TB_KEY, JSON.stringify(this.title)); } catch { /* A private window has no localStorage. */ } }
         inp.remove(); this.render();
       };
       inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') done(true); if (ev.key === 'Escape') done(false); });
