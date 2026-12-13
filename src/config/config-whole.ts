@@ -40,6 +40,23 @@ const GROUPS: [string, RegExp][] = [
 const SKIP = (k: string) => k === CONSENT_KEY || k === CONFIG_STORAGE_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(k);
 /** The max. length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
 const BIG = 512 * 1024;
+/**
+ * The page keys that are only a copy of a TAP file, by the TAP file that holds the master.
+ *
+ * Why: the TAP holds the LOGIC programs (logic.json); the page keeps a copy with each mode OFF (logic/engine.ts).
+ * Both copies in the file made it 367 KB bigger (issue #89). The file keeps the TAP's copy only.
+ */
+const TAP_OWNED: Record<string, string> = { 'xtm.logic.programs': 'logic.json' };
+
+/**
+ * Gives true when the page key is a copy of a file that the TAP section holds.
+ *
+ * Why: the export leaves such a key out, and the import does not write it; the page gets it from the TAP.
+ */
+export function tapHolds(key: string, tap: WholeTap | null | undefined): boolean {
+  const file = TAP_OWNED[key];
+  return !!file && !!tap?.files && file in tap.files;
+}
 
 /** The page's settings, by group name. Why: the shape of the file's browser section. */
 export interface WholeBrowser { [group: string]: Record<string, unknown> }
@@ -68,13 +85,16 @@ function readAll(): Map<string, string> {
 
 /**
  * Gives each setting that the page keeps, by group, sorted by key. A JSON value goes in as JSON, not as a string.
+ * A key that is only a copy of a file in `tap` stays out. When the TAP is off (`tap` null), the copy goes in,
+ * because it is then the only copy.
  *
  * Why: the export writes the browser section from it. JSON values as JSON keep the file easy to read.
  */
-export function browserSettings(): WholeBrowser {
+export function browserSettings(tap?: WholeTap | null): WholeBrowser {
   const groups: WholeBrowser = {};
   for (const [g] of GROUPS) groups[g] = {};
   for (const [k, v] of [...readAll()].sort(([a], [b]) => a.localeCompare(b))) {
+    if (tapHolds(k, tap)) continue;
     const g = GROUPS.find(([, re]) => re.test(k))![0];
     let val: unknown = v;
     try { val = JSON.parse(v); } catch { /* a plain string */ }
@@ -96,12 +116,24 @@ export async function tapSettings(): Promise<WholeTap | null> {
   }
 }
 
-/** Writes the page's settings back with `set`, and gives their count. Strings stay strings. Why: the import restores the browser section. */
-export function restoreBrowser(b: WholeBrowser | undefined, set: (k: string, v: string) => void): number {
+/**
+ * Writes the page's settings back with `set`, and gives their count. Strings stay strings. When `tap` holds the
+ * master of a page key, the key is not written, and `remove` removes the old copy of this browser.
+ *
+ * Why: the import restores the browser section. The page gets a TAP-owned key from the TAP after the restart; an
+ * old copy in this browser would send its programs back to the TAP (logic/engine.ts).
+ */
+export function restoreBrowser(
+  b: WholeBrowser | undefined,
+  set: (k: string, v: string) => void,
+  tap?: WholeTap | null,
+  remove?: (k: string) => void,
+): number {
   let n = 0;
+  for (const k of Object.keys(TAP_OWNED)) if (tapHolds(k, tap)) remove?.(k);
   for (const group of Object.values(b ?? {})) {
     for (const [k, v] of Object.entries(group ?? {})) {
-      if (SKIP(k)) continue;
+      if (SKIP(k) || tapHolds(k, tap)) continue;
       set(k, typeof v === 'string' ? v : JSON.stringify(v));
       n++;
     }

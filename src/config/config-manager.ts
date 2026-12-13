@@ -116,8 +116,8 @@ export class ConfigManager {
   ): Promise<void> {
     this.saveConfig(model, audio, podView, dbfsView);
     const cfg = this.buildConfig(model, audio, podView, dbfsView);
-    cfg.browser = browserSettings();
     cfg.tap = await tapSettings();
+    cfg.browser = browserSettings(cfg.tap);
     downloadWbsText(configToWbsJson(cfg), customFilename);
   }
 
@@ -128,8 +128,9 @@ export class ConfigManager {
    * worked), and `reload` = true when the file held more than the meter's sections. The caller then reloads the page.
    */
   public async applyWhole(cfg: WbsConsoleConfig): Promise<{ error: string; reload: boolean }> {
-    const n = restoreBrowser(cfg.browser, (k, v) => this.storageSet(k, v));
+    // The TAP first: the page drops its copy of a TAP-owned key only when the TAP took the file.
     const error = cfg.tap ? await restoreTap(cfg.tap) : '';
+    const n = restoreBrowser(cfg.browser, (k, v) => this.storageSet(k, v), error ? null : cfg.tap, (k) => this.storageRemove(k));
     return { error, reload: n > 0 || !!cfg.tap };
   }
 
