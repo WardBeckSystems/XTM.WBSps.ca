@@ -78,7 +78,7 @@
     linear-gradient(180deg, #2c3038 0%, #1e2229 calc(50% - 0.6px), #0a0c0f calc(50% - 0.6px) calc(50% + 0.6px), #2c3038 calc(50% + 0.6px), #1e2229 75%, #14171d 100%);
   border: 1px solid #383d47; border-top-color: #646b77; border-bottom-color: #1c2026; border-radius: 2px;
   box-shadow: 0 0 0 1px #0c0e11, 0 2px 0 #060709;
-  transition: background 0.16s ease, box-shadow 0.12s ease, transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.16s ease;
 }
 .wbs-key:hover:not(.active):not([aria-pressed="true"]) { color: #cbd5e1; transform: translateY(0.5px); }
 .wbs-key:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 1px; }
@@ -255,7 +255,7 @@
 .rc-brands .wbs-key:not(.active) { opacity: 0.55; }
 
 /* a group whose function is switched off (POD-33 LEVEL Off): greyed out, still settable for when it comes back */
-.wbs-mod-grp.wbs-dim { opacity: 0.32; filter: grayscale(1); transition: opacity 0.15s ease, filter 0.15s ease; }
+.wbs-mod-grp.wbs-dim { opacity: 0.32; filter: grayscale(1); transition: opacity 0.15s ease; }
 .wbs-mod-grp.wbs-dim .wbs-sel.active::after, .wbs-mod-grp.wbs-dim .wbs-key.active { box-shadow: none; } /* nothing glows that isn't playing */
 /* a rack module the TAP is not running (user, 2026-12-04: "should always show up in colour and drawn … just with a
    note"): full colour, nothing glows */

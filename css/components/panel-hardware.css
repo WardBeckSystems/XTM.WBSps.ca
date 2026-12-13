@@ -28,7 +28,6 @@
 /* 3D Meter Bezel Trimmer Screw Hover Styling */
 .trim-screw {
   cursor: pointer;
-  transition: filter 0.15s ease;
 }
 .trim-screw:hover {
   filter: brightness(1.2);
@@ -47,7 +46,7 @@
 }
 
 .wink-switch .wink-button-cap {
-  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.12s ease;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1);
   transform-box: fill-box;
 }
 

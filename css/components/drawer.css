@@ -21,7 +21,7 @@
   font-weight: 700;
   color: var(--ink-primary);
   list-style: none;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .drawer-toggle-left {
@@ -57,7 +57,7 @@
   gap: 6px;
   font: inherit;
   opacity: 0.35;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 /* The current view's name is part of the button: one target for icon + label */
 .btn-settings-cog .drawer-gear-label { pointer-events: none; color: #94a3b8; }
@@ -157,61 +157,33 @@
 /* -------------------------------------------------------------
    Update Pulse: When a new version is available, Settings pulses orange
    ------------------------------------------------------------- */
+/* The glows are drawn one time (filter, text-shadow, the ring layer); the pulses animate only opacity and transform,
+   which the compositor runs without a paint (#74) */
 @keyframes pulseOrangeCog {
-  0% {
-    color: #f97316;
-    filter: drop-shadow(0 0 3px rgba(249, 115, 22, 0.7));
+  0%, 100% {
     opacity: 0.85;
     transform: scale(1);
   }
   50% {
-    color: #ff8c38;
-    filter: drop-shadow(0 0 10px #f97316) drop-shadow(0 0 20px rgba(234, 88, 12, 0.9));
     opacity: 1;
     transform: scale(1.22) rotate(30deg);
-  }
-  100% {
-    color: #f97316;
-    filter: drop-shadow(0 0 3px rgba(249, 115, 22, 0.7));
-    opacity: 0.85;
-    transform: scale(1);
   }
 }
 
 @keyframes pulseOrangeLabel {
-  0% {
-    color: #f97316;
-    text-shadow: 0 0 3px rgba(249, 115, 22, 0.6);
-    opacity: 0.85;
-  }
-  50% {
-    color: #ff9d47;
-    text-shadow: 0 0 10px rgba(249, 115, 22, 0.95), 0 0 18px rgba(234, 88, 12, 0.8);
-    opacity: 1;
-  }
-  100% {
-    color: #f97316;
-    text-shadow: 0 0 3px rgba(249, 115, 22, 0.6);
-    opacity: 0.85;
-  }
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
 }
 
 @keyframes pulseOrangeBadge {
-  0% {
-    background-color: #f97316;
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.8);
-    transform: scale(1);
-  }
-  70% {
-    background-color: #ea580c;
-    box-shadow: 0 0 0 8px rgba(249, 115, 22, 0);
-    transform: scale(1.2);
-  }
-  100% {
-    background-color: #f97316;
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
-    transform: scale(1);
-  }
+  0%, 100% { transform: scale(1); }
+  70% { transform: scale(1.2); }
+}
+
+/* the badge's ring: an orange disc behind the dot that grows to 3x and fades out */
+@keyframes pulseOrangeRing {
+  0% { opacity: 0.8; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(3); }
 }
 
 .btn-settings-cog.has-update,
@@ -219,6 +191,7 @@ body.has-new-version .btn-settings-cog,
 .drawer-toggle-left.has-update .btn-settings-cog {
   opacity: 1 !important;
   color: #f97316 !important;
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.85));
   animation: pulseOrangeCog 1.6s infinite ease-in-out !important;
 }
 
@@ -227,6 +200,7 @@ body.has-new-version .drawer-gear-label,
 .drawer-toggle-left.has-update .drawer-gear-label {
   color: #f97316 !important;
   font-weight: 800 !important;
+  text-shadow: 0 0 6px rgba(249, 115, 22, 0.8);
   animation: pulseOrangeLabel 1.6s infinite ease-in-out !important;
 }
 
@@ -239,6 +213,16 @@ body.has-new-version .drawer-gear-label,
   margin-left: 6px;
   animation: pulseOrangeBadge 1.6s infinite ease-in-out;
   vertical-align: middle;
+  position: relative;
+}
+.settings-update-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #f97316;
+  pointer-events: none;
+  animation: pulseOrangeRing 1.6s infinite ease-out;
 }
 
 .update-available-banner {
@@ -265,7 +249,7 @@ body.has-new-version .drawer-gear-label,
   font-weight: 800;
   cursor: pointer;
   margin-left: 10px;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 .update-available-banner button:hover {
   background: #fff7ed;

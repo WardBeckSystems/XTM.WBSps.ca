@@ -399,7 +399,7 @@
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .rc-power-btn:hover { background: #1c3d61; color: #fff; }
@@ -449,7 +449,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  transition: all 0.1s ease;
+  transition: color 0.1s ease, border-color 0.1s ease, opacity 0.1s ease, transform 0.1s ease;
 }
 
 .rc-btn-sel:hover { background: #183859; color: #fff; }
@@ -569,7 +569,7 @@
   font-family: monospace;
   color: #94a3b8;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -657,16 +657,26 @@
   color: #22c55e;
 }
 
+/* The green badge glows: the glow is drawn one time on a layer, and only its opacity pulses (#74) */
 .rc-badge-pulse-green {
+  position: relative;
   background: #064e3b;
   border-color: #22c55e;
   color: #86efac;
+}
+.rc-badge-pulse-green::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 12px #22c55e;
+  pointer-events: none;
   animation: rcGlowGreen 1.5s infinite alternate;
 }
 
 @keyframes rcGlowGreen {
-  from { box-shadow: 0 0 4px #22c55e; }
-  to { box-shadow: 0 0 12px #22c55e; }
+  from { opacity: 0.33; }
+  to { opacity: 1; }
 }
 
 /* Ward-Beck Vintage Miniature Theme Meters (M405 Classic Ivory Face) */
@@ -1041,7 +1051,7 @@
   font-weight: 700;
   color: #94a3b8;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .rc-cbc-btn:hover {
@@ -1252,11 +1262,13 @@
 :is(#dataStage, #pipelineStage) .rc-pipeline-graph { padding: 4px; }
 
 /* Generator panel opened from its MXL flow card (MXL transmitters tab) */
+/* The orange ring is drawn one time on a layer over the panel, and only its opacity fades (#74) */
 @keyframes gen-flash {
-  0%, 60% { box-shadow: 0 0 0 2px #ff7700, 0 0 14px rgba(255, 119, 0, 0.55); }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
 }
-.gen-flash { animation: gen-flash 1.6s ease-out; }
+.gen-flash { position: relative; }
+.gen-flash::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px #ff7700, 0 0 14px rgba(255, 119, 0, 0.55); pointer-events: none; opacity: 0; animation: gen-flash 1.6s ease-out; }
 
 /* POD-33: the four rear AES outputs, a row each (frequency · level · channel / phase) */
 .rc-pod-outs { width: 100%; border-collapse: collapse; margin-top: 10px; }

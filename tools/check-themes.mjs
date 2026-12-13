@@ -14,6 +14,10 @@
  *    footer). A child argument (:has(> x)) is fine: it is checked again only when a child changes. Use a class that
  *    the JS sets in its place. The ones in HAS_BIG_LEFT are known (#45, left open) and allowed until they go.
  *
+ * And the animation audit (#74): an animation that runs all the time must not paint every frame.
+ *  - no @keyframes may animate box-shadow, background, filter, text-shadow or a colour: draw the glow one time (on a
+ *    ::after) and animate its opacity or transform, which the compositor runs without a paint.
+ *
  * Run: node tools/check-themes.mjs   (exit 1 with a list when a rule is out of place)
  */
 import fs from 'node:fs';
@@ -54,6 +58,9 @@ const HAS_BIG_LEFT = new Set([
   'Faders.WBSps.ca/web/faders.css  html:has(#fadersStage:not([style*="display: none"])):has(#fadersRouteStage:not([style*="display: none"])) .mf-turn:not(.mf-eq)',
 ]);
 
+/** Properties a @keyframes may not animate (#74). Why: each frame of them is a paint of the element (and its glow). */
+const PAINT_PROPS = /^(box-shadow|text-shadow|filter|-webkit-filter|backdrop-filter|background(-color|-image|-position)?|color|border(-[a-z]+)?-color|outline-color|fill|stroke)$/;
+
 const files = [];
 const walk = (f) => {
   const s = fs.readFileSync(f, 'utf8');
@@ -73,13 +80,21 @@ for (const t of Object.keys(THEMES)) {
 const sheets = [...files, ...Object.keys(THEMES).map((t) => path.join(themeDir, t)).filter((f) => fs.existsSync(f))];
 
 let hasCount = 0;
+let keyframeCount = 0;
 for (const f of sheets) {
   const rel = path.relative(root, f);
   const own = path.dirname(f) === themeDir ? THEMES[path.basename(f)] : null;
   if (path.dirname(f) === themeDir && !own) { bad.push(`${rel}: not one of the themes (${Object.keys(THEMES).join(', ')})`); continue; }
   const src = fs.readFileSync(f, 'utf8');
   hasCount += src.replace(/\/\*[\s\S]*?\*\//g, '').split(':has(').length - 1;
-  postcss.parse(src).walkRules((r) => {
+  const ast = postcss.parse(src);
+  ast.walkAtRules(/keyframes$/i, (a) => {
+    keyframeCount++;
+    const props = new Set();
+    a.walkDecls((d) => { if (PAINT_PROPS.test(d.prop)) props.add(d.prop); });
+    if (props.size) bad.push(`${rel}:${a.source.start.line}  @keyframes ${a.params}\n    animates ${[...props].join(', ')} (#74): draw it one time on a ::after and animate its opacity / transform`);
+  });
+  ast.walkRules((r) => {
     if (r.parent.type === 'atrule' && /keyframes/i.test(r.parent.name)) return;
     for (const sel of r.selectors) {
       const at = `${rel}:${r.source.start.line}  ${sel}`;
@@ -95,7 +110,7 @@ for (const f of sheets) {
 if (hasCount > HAS_MAX) bad.push(`${hasCount} :has( in the app's CSS, more than ${HAS_MAX} (#45): use a class that the JS sets, or raise HAS_MAX in review`);
 
 if (bad.length) {
-  console.error(`✘ themes not separate, or :has() over budget: ${bad.length} rule(s)\n` + bad.join('\n'));
+  console.error(`✘ themes not separate, :has() over budget, or a painting animation: ${bad.length} rule(s)\n` + bad.join('\n'));
   process.exit(1);
 }
-console.log(`✔ themes separate: ${Object.keys(THEMES).length} theme files, loaded one at a time, no theme class anywhere else (${sheets.length} stylesheets); ${hasCount} :has( (max ${HAS_MAX}), none new on a big subtree`);
+console.log(`✔ themes separate: ${Object.keys(THEMES).length} theme files, loaded one at a time, no theme class anywhere else (${sheets.length} stylesheets); ${hasCount} :has( (max ${HAS_MAX}), none new on a big subtree; ${keyframeCount} @keyframes, none painting`);

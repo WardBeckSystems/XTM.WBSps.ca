@@ -64,7 +64,7 @@
   border: 1px solid var(--pg-lane-line); border-radius: 4px; margin: 0 0 3px; padding: 4px 6px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.06)), var(--pg-node, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 1px rgba(0, 0, 0, 0.25);
-  transition: transform 0.08s ease, box-shadow 0.12s ease;
+  transition: transform 0.08s ease;
 }
 .dv-list .dv-row:nth-child(odd) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.06)), var(--pg-node, transparent); }
 .dv-list .dv-row:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 0 1px var(--pg-flow); }
@@ -120,7 +120,7 @@
   height: 100%; max-height: 46px; aspect-ratio: 1; align-self: center; box-sizing: border-box; border-radius: 3px;
   background: linear-gradient(180deg, #3a3f45, #23272b); border: 1px solid #0c0e10;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.5);
-  transition: background 0.12s ease, box-shadow 0.12s ease, transform 0.06s ease;
+  transition: transform 0.06s ease;
 }
 .dv-m498 .dv-row:active .dv-sq { transform: translateY(1px); }
 .dv-m498 .dv-row.dv-live .dv-sq { background: radial-gradient(circle at 40% 35%, #e6ffb8, #8fe33a 55%, #4c8f13); box-shadow: 0 0 10px rgba(157, 255, 58, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
