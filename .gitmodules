@@ -202,3 +202,6 @@
 [submodule "Signal-Presence.WBSps.ca"]
 	path = Signal-Presence.WBSps.ca
 	url = https://github.com/WardBeckSystems/Signal-Presence.WBSps.ca.git
+[submodule "Variable-Filter.WBSps.ca"]
+	path = Variable-Filter.WBSps.ca
+	url = https://github.com/WardBeckSystems/Variable-Filter.WBSps.ca.git
