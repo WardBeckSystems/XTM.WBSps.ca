@@ -61,7 +61,7 @@ import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
 import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
 import { SchematicView } from './views/schematic-view';
-import { MonitorView, bindSoftStart } from '../Monitor.WBSps.ca/web';
+import { MonitorView, bindSoftStart, hpStatus } from '../Monitor.WBSps.ca/web';
 import { FiltersView } from '../Filters.WBSps.ca/web';
 import { CompressorView } from '../Compressor.WBSps.ca/web';
 import { EchoView } from '../Echo.WBSps.ca/web';
@@ -255,9 +255,10 @@ export async function initApp(): Promise<void> {
       };
       const readHp = () => {
         if (!(webRouter as unknown as { daemonOnline?: boolean }).daemonOnline) return;
-        fetch(HP, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+        // One request with the M475As and the bank (hpStatus shares it for 0.8 s)
+        hpStatus(tapBase().replace(/\/$/, '')).then((d) => {
           if (typeof d?.level === 'number' && Date.now() - hpTurned >= 1500) { hpLevel = d.level; knobListeners.forEach((cb) => cb()); }
-        }).catch(() => {});
+        });
       };
       shownEvery(stageEl, 3000, () => { if (document.hasFocus()) readHp(); });
       window.addEventListener('focus', () => readHp());
