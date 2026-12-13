@@ -347,6 +347,14 @@ export class InsertRack {
   /** True when a change came while the rack was hidden. */
   private owed = false;
   /** Draws the rack, or the deep view of the open module. Why: each change of the racks or the settings calls it. */
+  /**
+   * Draws the rack again now (when it shows; else when it next shows).
+   *
+   * Why: a rack whose faces show what another view owns (a turret's tape fed down its mic chain, COMS) redraws when
+   * that changes.
+   */
+  redraw(): void { if (isShown(this.seen)) this.render(); else this.owed = true; }
+
   private render(): void {
     if (this.dragging) return; // The knob that turns keeps its element.
     // A value that the user types keeps its field.
