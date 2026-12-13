@@ -205,9 +205,57 @@
         return append.call(head, node);
       };
     };
+    /** Boot of the build (#45): writes the critical sheet (the meter bridge, the footer, the drawer: render-blocking),
+        then the main sheet and the tail, loading but off (media "not all": they do not block the first paint).
+        When both are in, one task turns them on and the critical sheet off (the main sheet holds all its rules, so
+        nothing changes on screen), removes html.xtm-css-wait (the stages show) and resolves window.xtmCssReady
+        (src/app/lazy-mount.ts builds a view only then: its fits measure the styled rack). A sheet that fails also
+        ends the wait: the page shows what it has rather than nothing.
+        Why: the main sheet was 278 kB of render-blocking CSS, most of it for views not on screen (#45). The order
+        stays that of css/xtm.css: main, the views' CSS (xtmCssBeforeTail), tail, theme. */
+    window.xtmCssSplit = function () {
+      var html = document.documentElement;
+      html.classList.add('xtm-css-wait');
+      window.xtmCssIn = false;
+      var done;
+      window.xtmCssReady = new Promise(function (r) { done = r; });
+      document.write('<link rel="stylesheet" id="xtmCssCritical" href="' + window.XTM_CRITICAL_CSS + '">');
+      var left = 2;
+      var links = [['xtmCssMain', window.XTM_MAIN_CSS], ['xtmCssTail', window.XTM_TAIL_CSS]].map(function (p) {
+        // a preload at high priority: a stylesheet whose media does not match is fetched last otherwise
+        var pre = document.createElement('link');
+        pre.rel = 'preload';
+        pre.as = 'style';
+        pre.href = p[1];
+        pre.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(pre);
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.id = p[0];
+        l.media = 'not all';
+        l.href = p[1];
+        l.onload = l.onerror = function () { l.onload = l.onerror = null; if (--left === 0) on(); };
+        document.head.appendChild(l);
+        return l;
+      });
+      function on() {
+        links.forEach(function (l) { l.media = 'all'; });
+        var c = document.getElementById('xtmCssCritical');
+        if (c) c.media = 'not all';
+        html.classList.remove('xtm-css-wait');
+        window.xtmCssIn = true;
+        done();
+      }
+      window.xtmCssBeforeTail();
+    };
     window.xtmThemeCss = function (mode, boot) {
       var map = window.XTM_THEME_CSS;
       if (!map) return;
+      // the build's critical sheet (#45): the first paint waits only for it and the theme; the main sheet and the tail
+      // load beside it, off, and come on together when both are in (xtmCssSplit)
+      if (boot && window.XTM_CRITICAL_CSS && window.XTM_MAIN_CSS && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
+        window.xtmCssSplit();
+      }
       // the tail of the app's CSS, before the theme, while the page parses (the first paint waits for it) (#45)
       if (boot && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
         document.write('<link rel="stylesheet" id="xtmCssTail" href="' + window.XTM_TAIL_CSS + '">');
@@ -1219,7 +1267,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-30</span>
+            <span class="build-stamp">v26.12.13-31</span>
           </div>
         </div>
       </div>
