@@ -15,6 +15,9 @@
  * - Views poll only while on screen (src/modules/visible-loop.ts). A want that nobody asked for in 5 s leaves the
  *   flow, so the flow holds only what shows.
  * - An older TAP without the flow gets one request for each GET, as before.
+ * - An answer over 256 kB comes as its head alone (too_big). The page then asks for it the plain way, one time for
+ *   each change, when its view next asks (XTM #42).
+ * - A GET that the flow does not answer in FLOW_WAIT_MS asks the plain way, one at a time (plainQueued).
  *
  * Used by: src/core/local-network.ts (the fetch hook). WebRouter/src/web-router.ts imports onTapLink through
  * local-network.ts.
@@ -52,11 +55,15 @@ const FLOW_WAIT_MS = 2500;
 type Waiter = { resolve: (r: Response) => void; reject: (e: unknown) => void };
 /** One answer from the flow: status, content type, body. Why: the page makes a Response from it for each GET. */
 type Answer = { s: number; t: string; b: string };
+/** A target whose answer is too big for the flow: the count of its changes, and its plain answer for that count. */
+type Big = { n: number; a?: Answer };
 /** One flow for each TAP. One stream carries all that the views want. A GET only adds its target to the wants. */
 type Flow = {
   id: string;
   es: EventSource | null;
   open: boolean;
+  /** The targets whose latest answer was too big for the flow (the TAP sent its head alone). */
+  big: Map<string, Big>;
   /** The latest answer for each target (path + query). */
   latest: Map<string, Answer>;
   /** For each target: the time of its last ask, the gap between its asks, and its latest gap (the pace the TAP sends it at). */
@@ -174,6 +181,7 @@ function sendWants(native: typeof fetch, origin: string, f: Flow): void {
   f.sentPace = paces;
   for (const [t, p] of paces) if (f.paceSeen.get(t)?.pace === p) f.paceSeen.delete(t);
   for (const t of f.latest.keys()) if (!paces.has(t)) f.latest.delete(t);
+  for (const t of f.big.keys()) if (!paces.has(t)) f.big.delete(t);
   const body = JSON.stringify({ id: f.id, n: ++f.seq, want, every });
   native(`${origin}/api/stream/want`, { method: 'POST', body }).catch(() => { f.sent = ''; f.sentPace = new Map(); });
 }
@@ -195,7 +203,7 @@ function sendSoon(native: typeof fetch, origin: string, f: Flow): void {
 function flowFor(native: typeof fetch, Native: typeof EventSource, origin: string): Flow {
   let f = flows.get(origin);
   if (f) return f;
-  const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), asked: new Map(), seq: 0, waiting: new Map(), sent: '', sentPace: new Map(), paceSeen: new Map(), sentAt: 0, soon: 0, timer: 0 };
+  const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), big: new Map(), asked: new Map(), seq: 0, waiting: new Map(), sent: '', sentPace: new Map(), paceSeen: new Map(), sentAt: 0, soon: 0, timer: 0 };
   f = g;
   flows.set(origin, g);
   // raw=1: the TAP sends each answer's head {p, s, t} on the first line, and the body after it as it is.
@@ -204,14 +212,22 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
   g.es = es;
   es.onopen = () => { g.open = true; g.sent = ''; g.sentPace = new Map(); sendWants(native, origin, g); link(true); };
   es.onmessage = (e) => {
-    let a: Answer & { p: string };
+    let a: Answer & { p: string; too_big?: boolean };
     const data = String(e.data), nl = data.indexOf('\n');
     try { a = nl < 0 ? JSON.parse(data) : { ...JSON.parse(data.slice(0, nl)), b: data.slice(nl + 1) }; } catch { return; }
     // A target that left the page's list but not yet the TAP's list keeps its answer: it can come back.
     if (!g.asked.has(a.p) && !g.sentPace.has(a.p)) return;
-    g.latest.set(a.p, a);
     const ws = g.waiting.get(a.p);
     g.waiting.delete(a.p);
+    if (a.too_big) {
+      // Too big for the flow: the answer changed. The waiting callers (and the next ask) get it the plain way.
+      g.latest.delete(a.p);
+      g.big.set(a.p, { n: (g.big.get(a.p)?.n ?? 0) + 1 });
+      ws?.forEach((w) => bigAnswer(native, origin, g, a.p).then(w.resolve, w.reject));
+      return;
+    }
+    g.big.delete(a.p);
+    g.latest.set(a.p, a);
     ws?.forEach((w) => w.resolve(answer(a)));
   };
   es.onerror = () => {
@@ -223,7 +239,7 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
     clearTimeout(g.soon);
     flows.delete(origin);
     if (!g.open) noFlow.set(origin, Date.now() + NO_FLOW_RETRY_MS);
-    for (const [t, ws] of g.waiting) ws.forEach((w) => plainOnce(native, origin + t).then(w.resolve, w.reject));
+    for (const [t, ws] of g.waiting) ws.forEach((w) => plainQueued(native, origin + t).then(w.resolve, w.reject));
     g.waiting.clear();
   };
   g.timer = window.setInterval(() => sendWants(native, origin, g), 1000);
@@ -249,6 +265,45 @@ function plainOnce(native: typeof fetch, href: string): Promise<Response> {
   return p.then(answer);
 }
 /**
+ * Gives the answer of a target too big for the flow: its plain answer for the latest change, asked one time.
+ *
+ * Why: the flow sends a big answer's head alone (FLOW_MAX_BYTES in the TAP's stream.rs). The plain way brings it
+ * only when a view asks, and only one time for each change, not ten times a second into every flow (XTM #42).
+ */
+function bigAnswer(native: typeof fetch, origin: string, f: Flow, t: string): Promise<Response> {
+  const b = f.big.get(t);
+  if (b?.a) return Promise.resolve(answer(b.a));
+  const n = b?.n ?? 0;
+  return plainOnce(native, origin + t).then(async (r) => {
+    const a: Answer = { s: r.status, b: await r.clone().text(), t: r.headers.get('Content-Type') ?? '' };
+    const now = f.big.get(t);
+    if (now && now.n === n) now.a = a;
+    return r;
+  });
+}
+
+/** The plain asks that wait for their turn (one at a time for each TAP origin). */
+const plainLine = new Map<string, Promise<unknown>>();
+/**
+ * Asks the plain way after the plain asks before it to the same TAP: one at a time. When its turn comes, `early`
+ * can give an answer that came meanwhile, and `still` false asks nothing.
+ *
+ * Why: when the flow was slow, every waiter fell back at the same moment, and a dozen big answers came at once on the
+ * browser's six connections (XTM #42).
+ */
+function plainQueued(native: typeof fetch, href: string, still: () => boolean = () => true, early?: () => Response | null): Promise<Response> {
+  const origin = new URL(href).origin;
+  const turn = (plainLine.get(origin) ?? Promise.resolve()).then(() => {
+    const e = early?.();
+    if (e) return e;
+    if (!still()) throw new DOMException('Aborted', 'AbortError');
+    return plainOnce(native, href);
+  });
+  plainLine.set(origin, turn.catch(() => undefined));
+  return turn;
+}
+
+/**
  * Answers a GET to the TAP from the flow: with the latest answer, or with the first answer when it comes.
  *
  * Why: the fetch hook in local-network.ts calls it for each plain GET. After FLOW_WAIT_MS without an answer, it asks
@@ -273,11 +328,12 @@ export function fromFlow(native: typeof fetch, Native: typeof EventSource, url: 
       if (k === t || f.waiting.get(k)?.length) continue;
       const u = new URL(k, origin);
       if (u.pathname !== url.pathname || !u.searchParams.has('since') || !(Number(u.searchParams.get('since')) < since)) continue;
-      f.asked.delete(k); f.latest.delete(k);
+      f.asked.delete(k); f.latest.delete(k); f.big.delete(k);
     }
   }
   const a = f.latest.get(t);
   if (a) return Promise.resolve(answer(a));
+  if (f.big.has(t)) return bigAnswer(native, origin, f, t);
   return new Promise((resolve, reject) => {
     const w: Waiter = { resolve, reject };
     // The caller's own time-out stops the wait. The want stays, and its answer is kept for the next ask.
@@ -291,7 +347,10 @@ export function fromFlow(native: typeof fetch, Native: typeof EventSource, url: 
       const ws = f.waiting.get(t);
       if (!ws?.includes(w)) return;
       f.waiting.set(t, ws.filter((x) => x !== w));
-      plainOnce(native, url.href).then(resolve, reject);
+      // In line behind the other plain asks. When its turn comes, an answer that the flow brought meanwhile wins,
+      // and a caller that gave up (abort) asks nothing.
+      const early = () => { const l = f.latest.get(t); return l ? answer(l) : null; };
+      plainQueued(native, url.href, () => !signal?.aborted, early).then(resolve, reject);
     }, FLOW_WAIT_MS);
   });
 }

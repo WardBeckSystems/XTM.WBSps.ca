@@ -7,8 +7,8 @@
  *      best (its module's words and its own: "M470F fader CH 3" + "3 level" → FADERS 3 · LEVEL; every number in the
  *      label must be there), with its value, range, POST + body, read-back, and its path (IS-07 / IS-12 / /api/params)
  *   2. no parameter fits: the module's card (GET /api/params?module=…: everything it can be told)
- *   3. a view with no Tap module: a lamp or key is still an IS-07 tally of the page (GET /api/is07); anything else
- *      lives in the page (LOCAL)
+ *   3. a view with no Tap module: the control lives in the page (LOCAL). The page posts no tallies (XTM #42); the
+ *      IS-07 tallies are the Tap's own parameters
  *
  * Lazy: a module's list is read when the pointer first rests on one of its controls (at most every 2 s), so by the
  * time the card opens (api-hover's API_MS) it is there.
@@ -31,7 +31,6 @@ const VIEW_MODULES: Record<string, string[]> = {
 const CONTROL = 'button, input, select, textarea, [role="slider"], [role="switch"], [role="checkbox"], [role="radio"], [aria-pressed]';
 /** no card: Settings is controls of the page itself, LOGIC and the IS-07 face have their own */
 const OUT = '#settingsStage, #logicStage, [data-is07-skip], .api-hover';
-const LAMP = /(^|[-_])(lamp|led|led-dot)$/;
 
 const words = (s: string): string[] =>
   s.toUpperCase().replace(/[·:,()/\-–—_]+/g, ' ').split(/\s+/).filter(Boolean).map((w) => (w.length > 3 && w.endsWith('S') ? w.slice(0, -1) : w));
@@ -99,8 +98,6 @@ registerApiFallback((el) => {
     return { module: m.toUpperCase(), does: `${list.length} parameters on the Tap, each an IS-07 tally and an IS-12 object`, control, value: valueOf(el),
       method: 'GET', path: `/api/params?module=${m}`, read: `/api/params?module=${m} (POST /api/params {"path", "value"} sets one)` };
   }
-  // no Tap module behind this view: a lamp or a key is still a tally of the page
-  const lamp = el.matches('[aria-pressed], [role="switch"], [role="checkbox"]') || [...el.classList].some((c) => LAMP.test(c));
-  if (lamp) return { module: view.toUpperCase(), does: 'A key of this page: an IS-07 tally while the page shows it', control, value: valueOf(el), method: 'GET', path: '/api/is07', read: '/api/is07 → tallies (its path: view/module/name)' };
+  // no Tap module behind this view: the control lives in the page alone
   return { module: view.toUpperCase(), control, value: valueOf(el), method: 'LOCAL', path: 'this page (no Tap module behind this view)' };
 });
