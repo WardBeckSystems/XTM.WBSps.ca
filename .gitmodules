@@ -187,3 +187,6 @@
 [submodule "Echo.WBSps.ca"]
 	path = Echo.WBSps.ca
 	url = https://github.com/WardBeckSystems/Echo.WBSps.ca.git
+[submodule "MXL-Explorer.WBSps.ca"]
+	path = MXL-Explorer.WBSps.ca
+	url = https://github.com/WardBeckSystems/MXL-Explorer.WBSps.ca.git
