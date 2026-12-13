@@ -32,7 +32,11 @@ const remember = (key: string, size: number) => {
 };
 
 /** One piece being fitted: its text, the space it has, its measuring copy, and the search for the size. */
-interface Fit { el: HTMLElement; text: HTMLElement; key: string; W: number; H: number; lo: number; hi: number; m: HTMLElement; lh: number; }
+interface Fit {
+  el: HTMLElement; text: HTMLElement; key: string; W: number; H: number; lo: number; hi: number; m: HTMLElement; lh: number;
+  /** The height of the ink of one line, in em (the CSS property --mtape-ink), or 0 when the line box holds the ink. */
+  ink: number;
+}
 
 /**
  * Gives the box, off the page, where the copies of the letters are measured: fixed, hidden, `contain: strict`.
@@ -87,7 +91,7 @@ function fitTapes(els: HTMLElement[]): void {
     if (fitKey.get(el) === key) { done(el); continue; }
     const known = sizeOf.get(key);
     if (known !== undefined) { fitKey.set(el, key); apply(el, text, known); continue; }
-    fits.push({ el, text, key, W, H, lo: 4, hi: 4, m: text, lh: 0 });
+    fits.push({ el, text, key, W, H, lo: 4, hi: 4, m: text, lh: 0, ink: 0 });
   }
   if (!fits.length) return;
   // Does each piece have its own height? Without the text, it keeps it. A piece that gets its size from its text has
@@ -102,19 +106,26 @@ function fitTapes(els: HTMLElement[]): void {
     return true;
   });
   if (!fits.length) return;
-  // The copies: the letters with the font, spacing and case of the tape, as wide as the piece, in the box off the
-  // page. The line height is kept as a ratio of the size.
+  // The copies: the letters (the spans of masking-tape.ts letters()) with the font, spacing and case of the tape, as
+  // wide as the piece, in the box off the page. The line height is kept as a ratio of the size.
   // Read the style of every tape first, then make the copies: a copy put in the page between two reads makes the
   // next getComputedStyle compute the styles again (#40).
   const css = fits.map((f) => {
     const cs = getComputedStyle(f.text), fs = parseFloat(cs.fontSize) || 16, lh = parseFloat(cs.lineHeight);
     f.lh = Number.isFinite(lh) ? lh / fs : 0;
+    // MYDO's drawn letters are taller than their line box (masking-tape.css --mtape-ink). Why: fitted to the line box
+    // only, the tops and bottoms of the letters were cut off on a thin tape (the router's POD02 tapes).
+    f.ink = parseFloat(cs.getPropertyValue('--mtape-ink')) || 0;
     return `position:absolute;left:0;top:0;display:block;box-sizing:content-box;max-width:${f.W}px;font-family:${cs.fontFamily};font-weight:${cs.fontWeight};font-style:${cs.fontStyle};font-stretch:${cs.fontStretch};letter-spacing:${cs.letterSpacing};word-spacing:${cs.wordSpacing};text-transform:${cs.textTransform};padding:${cs.padding};line-height:${f.lh ? f.lh : 'normal'};white-space:normal;overflow-wrap:normal;word-break:normal;overflow:visible`;
   });
   const mb = measureBox();
   fits.forEach((f, i) => {
     const m = document.createElement('div');
-    m.textContent = f.text.textContent;
+    // The copy has the same letters as the tape: its spans and MYDO glyphs, not only its text (user, 2026-12-13: "the
+    // label should not be so random in height"). Why: each MYDO glyph letter has a right margin of 0.07em. A copy of
+    // the text only was narrower than the tape, so the fitted size was too large. The last letter then went onto a
+    // second line, and the first line went up out of the top of the tape.
+    m.innerHTML = f.text.innerHTML;
     m.style.cssText = css[i]!;
     mb.appendChild(m);
     f.m = m;
@@ -126,7 +137,9 @@ function fitTapes(els: HTMLElement[]): void {
     return list.map((f) => {
       const s = size(f), lh = f.lh ? f.lh * s : (parseFloat(getComputedStyle(f.m).lineHeight) || s * 1.1);
       const sh = f.m.scrollHeight;
-      return f.m.scrollWidth <= f.W + 0.5 && sh <= f.H + 0.5 && sh <= lh * 2 + 1;
+      // The ink of the lines: the line boxes, with the last line as tall as its letters when they are taller.
+      const inkH = f.ink ? sh - lh + Math.max(lh, f.ink * s) : sh;
+      return f.m.scrollWidth <= f.W + 0.5 && inkH <= f.H + 0.5 && sh <= lh * 2 + 1;
     });
   };
   // The smallest size first: a piece where even that does not fit keeps it.

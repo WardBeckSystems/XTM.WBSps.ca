@@ -146,7 +146,8 @@
    tube pressed up out of the vinyl: a white rim, a crown only a little whiter than the tape, a light top left, a
    shadow under. Other styles never show the glyphs (two classes: a meter's `… svg { display: block }` outranked one and
    the hidden glyphs stood each letter on its own line, cutting a router tape to "M…", XTM#57). */
-.mtape .mtape-dyg { display: none; }
+/* The measuring copies of tape-fit.ts are in .mtape-measure, not in a .mtape: they hide the glyphs the same way. */
+:is(.mtape, .mtape-measure) .mtape-dyg { display: none; }
 @scope ([data-tape-style="mydo"]) to ([data-tape-style]) {
   :scope .mtape {
     --dy-rim: #fbfaf6;
@@ -154,17 +155,28 @@
     --dy-shade: rgba(0, 0, 0, 0.6);
     --dy-hi: rgba(255, 255, 255, 0.95);
   }
+  /* --mtape-ink: the height of a line of drawn letters, in em, for tape-fit.ts: the glyph 1.05em, x 1.06 (scaleY of
+     .mtape-text), + 2 x 0.02em of jitter. Why: these letters are taller than the 1.1em line box; fitted to the line box,
+     their tops and bottoms were cut on a thin tape. */
+  :scope .mtape-text { --mtape-ink: 1.16; }
   :scope .mtape-ch.mtape-dy { color: transparent; text-shadow: none; margin-right: 0.07em; }
+  /* each drawn letter a box as tall as the line, its glyph on the middle of the line (user, 2026-12-13: "the label
+     should not be so random in height"). Why: centred on the letter's own inline box, a glyph moved up or down by
+     1-2 px with the size, because the browser rounds the font's ascent and descent to whole pixels. An inline-block
+     can wrap between letters, so the letters of a word stay together (.mtape-w, masking-tape.ts letters()). */
+  :scope .mtape-w { white-space: nowrap; }
+  :scope .mtape-ch.mtape-dy { display: inline-block; vertical-align: top; height: 1lh; }
   :scope .mtape-dy .mtape-dyg {
     display: block; position: absolute; pointer-events: none; overflow: visible;
     left: -0.06em; width: 0.735em; top: 50%; height: 1.05em; transform: translateY(-50%);
   }
   /* the wheel's jitter a third of the type's on a drawn letter (taller than the type's caps, the full jitter read as
-     letters of two sizes) */
-  :scope .mtape-ch.mtape-dy:nth-child(3n + 1) { top: -0.015em; }
-  :scope .mtape-ch.mtape-dy:nth-child(4n + 2) { top: 0.017em; opacity: 1; }
-  :scope .mtape-ch.mtape-dy:nth-child(5n) { top: -0.024em; }
-  :scope .mtape-ch.mtape-dy:nth-child(7n + 3) { top: 0.024em; opacity: 1; }
+     letters of two sizes); max. 0.02em, approx. 2 % of the 1.05em glyph; counted in each word (user, 2026-12-13: "the label should not be so
+     random in height") */
+  :scope .mtape-ch.mtape-dy:nth-child(3n + 1) { top: -0.012em; }
+  :scope .mtape-ch.mtape-dy:nth-child(4n + 2) { top: 0.014em; opacity: 1; }
+  :scope .mtape-ch.mtape-dy:nth-child(5n) { top: -0.02em; }
+  :scope .mtape-ch.mtape-dy:nth-child(7n + 3) { top: 0.02em; opacity: 1; }
   /* black vinyl on a dark face (user, 2026-12-10: "cant see it in the dark"): a thin light rim round the piece */
   :scope .mtape:not([data-tc]) { outline: 1px solid rgba(255, 255, 255, 0.28); outline-offset: -1px; }
 }

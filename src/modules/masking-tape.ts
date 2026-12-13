@@ -126,18 +126,20 @@ const colourName = (hex: string | undefined): string => {
 };
 
 /**
- * Gives the letters, one span for each letter.
+ * Gives the letters, one span for each letter, the letters of each word in one span (.mtape-w).
  *
  * Why: the MYDO wheel puts each letter a little off the line (masking-tape.css nth-child) and draws it as an embossed
- * SVG (dymo-glyphs.ts). The text stays below the SVG, hidden, so that the user can read it and copy it.
+ * SVG (dymo-glyphs.ts). The text stays below the SVG, hidden, so that the user can read it and copy it. In MYDO each
+ * letter is a box as tall as the line, so that its glyph is on the middle of the line; the word span keeps those boxes
+ * on one line (user, 2026-12-13: "the label should not be so random in height").
  */
 const letters = (t: string): string => {
   ensureDymoSprite();
-  return [...t].map((c) => {
-    if (c === ' ') return ' ';
+  const ch = (c: string) => {
     const g = dymoId(c);
     return g ? `<span class="mtape-ch mtape-dy">${esc(c)}<svg class="mtape-dyg" viewBox="${DYMO_VIEW}" aria-hidden="true"><use href="#${g}"/></svg></span>` : `<span class="mtape-ch">${esc(c)}</span>`;
-  }).join('');
+  };
+  return t.split(' ').map((w) => (w ? `<span class="mtape-w">${[...w].map(ch).join('')}</span>` : '')).join(' ');
 };
 
 /**
