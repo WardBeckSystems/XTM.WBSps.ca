@@ -481,6 +481,8 @@ The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs
    - **Intercom keys** (`.coms-key`): a paddle in a dark well, wider at its lip, its lamp lens across the top (the
      user's P.F.L. / TONE TO GROUPS photo); the dark keys maroon with a cream lens, the white keys grey-beige with a
      green lens; pushed, the paddle drops and the lens lights.
+     Ward-Beck.ca has the same paddles in its own white (the white keys) and grey (the dark keys), the lens the
+     intercom's red lamp (css/themes/wbs-ca.css; user, 2026-12-13: "WBS.ca needs the panels as well … White and grey").
    - **Fader caps:** black anodised aluminium, no grime, whatever the tape; the batch changes from strip to strip, six
      shades black to brown (`--uk-anod`).
    - Never the name or mark of a third-party console maker on a face: only their materials and forms.
