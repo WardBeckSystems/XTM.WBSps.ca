@@ -35,7 +35,9 @@ export function buildShellSvg(o: ShellOptions): string {
   const mxl = document.body.classList.contains('theme-mxl');
   // British Ward Beck: VU VU PPM PPM across the desk (user, 2026-12-13: "in the BWB mode the meters should sit like this",
   // "VU VU PPM PPM"): meter 1 (PPM A) and meter 2 (VU B) trade places, by the same wrapper group as MXL's move.
-  const ukShift = document.body.classList.contains('theme-wbs-uk') ? [0, MX[2]! - MX[1]!, MX[1]! - MX[2]!, 0] : null;
+  // The four stand with the same 50 between each and at the ends, the centre unit (580) between the pairs (user,
+  // 2026-12-13: "the meters all 4 should be centered equal space between them"): centres 340, 970, 2230, 2860.
+  const ukShift = document.body.classList.contains('theme-wbs-uk') ? [340 - MX[0]!, 2230 - MX[1]!, 970 - MX[2]!, 2860 - MX[3]!] : null;
   /** Gives one meter shell (VU or PPM), in the shift group when the theme moves the meters (MXL, British Ward Beck). */
   const meter = (id: number, fallbackX: number, kind: 'vu' | 'ppm') => {
     const lamp = kind === 'ppm' ? ppmLamp : o.dialLamp;

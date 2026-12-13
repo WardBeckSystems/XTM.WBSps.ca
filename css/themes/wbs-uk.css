@@ -1246,7 +1246,7 @@ body.theme-wbs-uk .rc-tone-cal-row .ctrl-select {
 /* ═════ from css/components/monitor-knob.css ═════ */
 /* Ward-Beck.ca: Bakelite like the DR knob, on brushed aluminium, right of INPUT SELECTOR */
 body.theme-wbs-uk .xtm-monitor-knob {
-  transform: translate(1810px, 369px) scale(0.9);
+  transform: translate(1352px, 300px) scale(1.15);
   --mk-ink: #2a2b2a;
   --mk-track: #a39f90;
   --mk-arc: #c2410c;
@@ -1262,7 +1262,7 @@ body.theme-wbs-uk .xtm-monitor-knob {
   --mk-focus: #c2410c;
 }
 body.theme-wbs-uk .xtm-monitor-knob.xtm-hp-knob {
-  transform: translate(1390px, 369px) scale(0.9);
+  transform: translate(1352px, 150px) scale(1.15);
 }
 
 /* ═════ from css/components/timing.css ═════ */
@@ -1471,3 +1471,24 @@ body.theme-wbs-uk .wbs-mod:nth-child(6n+3) .pgf { --uk-anod: #18191c; }
 body.theme-wbs-uk .wbs-mod:nth-child(6n+4) .pgf { --uk-anod: #33251b; }
 body.theme-wbs-uk .wbs-mod:nth-child(6n+5) .pgf { --uk-anod: #221c19; }
 body.theme-wbs-uk .wbs-mod:nth-child(6n+6) .pgf { --uk-anod: #2b2220; }
+
+/* ═════ the centre unit ═════ */
+/* The centre between the meter pairs (build-shell.ts ukShift: 1310 … 1890): the MONITOR and HP knobs down the left,
+   the attenuator left of centre, the INPUT keys down the right (user, 2026-12-13: "the knob should not be centered it
+   should be to the left. and the inputs to the right", "and the monitor and the hp with the knobs on the left"). Its
+   scale is dots, as the knobs of the racks (user: "the knob should be dots not lines"): each tick a round dot at its
+   outer end (stroke-dasharray 0 100; the offset is the tick's length, 15 major, 11 minor). */
+body.theme-wbs-uk #mccurdy-vintage-knob-assembly {
+  transform: translate(1580px, 200px) scale(0.86) translate(-1600px, -186px);
+}
+body.theme-wbs-uk #mc-knob-scales line {
+  stroke-dasharray: 0 100;
+  stroke-linecap: round;
+  stroke-opacity: 1;
+}
+body.theme-wbs-uk #mc-knob-scales line[stroke-width="2.2"] { stroke-width: 6; stroke-dashoffset: -15; }
+body.theme-wbs-uk #mc-knob-scales line[stroke-width="1.3"] { stroke-width: 3.6; stroke-dashoffset: -11; }
+body.theme-wbs-uk #mc_input_btn_1 { transform: translate(1840px, 80px) scale(1.45); }
+body.theme-wbs-uk #mc_input_btn_2 { transform: translate(1840px, 160px) scale(1.45); }
+body.theme-wbs-uk #mc_input_btn_3 { transform: translate(1840px, 240px) scale(1.45); }
+body.theme-wbs-uk #mc_input_btn_4 { transform: translate(1840px, 320px) scale(1.45); }
