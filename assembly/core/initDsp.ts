@@ -6,6 +6,7 @@ import { VU_DEFAULT_F0, VU_DEFAULT_ZETA } from "../../VU.WBSps.ca/assembly/const
 import { updatePpmDecay } from "../../PPM.WBSps.ca/assembly/updatePpmDecay";
 import { setPhaseSmoothing } from "../../Phase.WBSps.ca/assembly/setPhaseSmoothing";
 import { initBs1770Filters } from "../../Loudness.WBSps.ca/assembly/kweighting/initBs1770Filters";
+import { resetTruePeak } from "./truePeak";
 
 /**
  * Initialize DSP filters and ballistics for a specific sample rate and reference alignment
@@ -27,4 +28,7 @@ export function initDsp(sr: f64, refLevelDb: f64, peakTrim: f64): void {
 
   // Initialize BS.1770-4 filters for sample rate
   initBs1770Filters(sampleRate);
+
+  // Clear the true peak interpolator (issue #116)
+  resetTruePeak();
 }

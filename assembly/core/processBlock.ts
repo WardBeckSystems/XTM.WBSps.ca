@@ -3,6 +3,7 @@ import { MAX_BUFFER_SIZE } from "./constants";
 import { inputBufferL, inputBufferR, outputTelemetry } from "./buffers";
 import { sampleRate, calGain } from "./state";
 import { peakToDbfs } from "./peakToDbfs";
+import { truePeakL, truePeakR } from "./truePeak";
 import { vu_p_L, vu_p_R } from "../../VU.WBSps.ca/assembly/state";
 import { processVuSample } from "../../VU.WBSps.ca/assembly/processVuSample";
 import { kShelfL } from "../../Loudness.WBSps.ca/assembly/kweighting/kShelfL";
@@ -22,7 +23,8 @@ import { updatePhaseCorrelation } from "../../Phase.WBSps.ca/assembly/updatePhas
 
 /**
  * High-speed DSP processing block executed over linear WASM memory.
- * Computes calibrated VU, PPM, True Peak, Sum/Diff, Phase & BS.1770 LUFS.
+ * Computes calibrated VU, PPM, sample peak, true peak (BS.1770-4 Annex 2, 4x oversampled: truePeak.ts),
+ * Sum/Diff, Phase & BS.1770 LUFS.
  */
 export function processBlock(len: i32): void {
   if (len <= 0) return;
@@ -33,6 +35,8 @@ export function processBlock(len: i32): void {
   let maxB: f32 = 0.0;
   let maxSum: f32 = 0.0;
   let maxDiff: f32 = 0.0;
+  let maxTpA: f64 = 0.0;
+  let maxTpB: f64 = 0.0;
 
   let sumSqK_L: f64 = 0.0;
   let sumSqK_R: f64 = 0.0;
@@ -62,6 +66,12 @@ export function processBlock(len: i32): void {
     if (absB > maxB) maxB = absB;
     if (absSum > maxSum) maxSum = absSum;
     if (absDiff > maxDiff) maxDiff = absDiff;
+
+    // True peak (dBTP): the raw sample, 4x oversampled (issue #116)
+    const tpA: f64 = truePeakL(<f64>rawInL);
+    const tpB: f64 = truePeakR(<f64>rawInR);
+    if (tpA > maxTpA) maxTpA = tpA;
+    if (tpB > maxTpB) maxTpB = tpB;
 
     // 2. K-Weighting Stage 1: High Shelf
     const y1L: f64 = kShelfL(<f64>rawInL);
@@ -110,7 +120,7 @@ export function processBlock(len: i32): void {
   const lufsML: f64 = powerToLufs(msM_L);
   const lufsMR: f64 = powerToLufs(msM_R);
 
-  // Write out 20 telemetry floats directly into WASM output array
+  // Write out 22 telemetry floats directly into WASM output array
   unchecked(outputTelemetry[0] = <f32>vu_p_L);
   unchecked(outputTelemetry[1] = <f32>vu_p_R);
   unchecked(outputTelemetry[2] = <f32>ppmDbA);
@@ -131,4 +141,6 @@ export function processBlock(len: i32): void {
   unchecked(outputTelemetry[17] = <f32>lufsMR);
   unchecked(outputTelemetry[18] = <f32>blockTotalZ);
   unchecked(outputTelemetry[19] = 0.0);
+  unchecked(outputTelemetry[20] = <f32>peakToDbfs(<f32>maxTpA));
+  unchecked(outputTelemetry[21] = <f32>peakToDbfs(<f32>maxTpB));
 }

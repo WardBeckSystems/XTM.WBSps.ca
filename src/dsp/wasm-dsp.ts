@@ -25,6 +25,9 @@ export interface WasmDspResult {
   dbfsB: number;
   dbfsSum: number;
   dbfsDiff: number;
+  /** True peak in dBTP, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
+  tpA: number;
+  tpB: number;
   lufsM: number;
   lufsS: number;
   lufsML: number;
@@ -167,7 +170,7 @@ export class WasmDspEngine {
    * Processes one block (max. 4096 samples of each channel) and writes the values into `result`. Gives false when
    * the WASM is not ready.
    *
-   * Why: the engine calls it for each block. It copies the samples into WASM memory and reads 20 output floats back.
+   * Why: the engine calls it for each block. It copies the samples into WASM memory and reads 22 output floats back.
    */
   public process(inputL: Float32Array, inputR: Float32Array, result: WasmDspResult): boolean {
     if (!this.ready || !this.memory || !this.processBlockFn) return false;
@@ -185,8 +188,8 @@ export class WasmDspEngine {
     // Run the DSP on the block.
     this.processBlockFn(len);
 
-    // Read the 20 output floats.
-    const wasmOut = new Float32Array(memBuffer, this.outputOffset, 20);
+    // Read the 22 output floats.
+    const wasmOut = new Float32Array(memBuffer, this.outputOffset, 22);
 
     result.vuL = wasmOut[0] ?? 0;
     result.vuR = wasmOut[1] ?? 0;
@@ -207,6 +210,8 @@ export class WasmDspEngine {
     result.lufsML = wasmOut[16] ?? -70;
     result.lufsMR = wasmOut[17] ?? -70;
     result.blockEnergy = wasmOut[18] ?? 0;
+    result.tpA = wasmOut[20] ?? -120;
+    result.tpB = wasmOut[21] ?? -120;
 
     return true;
   }

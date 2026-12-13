@@ -20,6 +20,8 @@ export interface MeterFrameTelemetry {
   readonly vuDb: readonly [left: number, right: number];
   readonly ppmDb: readonly [left: number, right: number];
   readonly dbfs: readonly [chA: number, chB: number, sum: number, diff: number];
+  /** True peak in dBTP, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). Absent from older frames. */
+  readonly tp?: readonly [left: number, right: number];
   /** Loudness in LUFS: momentary, short-term, integrated, loudness range, and momentary L and R. */
   readonly lufs: {
     readonly m: number;

@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The JavaScript meter path: VU, PPM, dBFS peak, RMS, K-weighted loudness and phase correlation for each block.
+ * The JavaScript meter path: VU, PPM, dBFS peak, true peak (dBTP), RMS, K-weighted loudness and phase correlation for each block.
  *
  * Why: the engine uses it when the WASM DSP is not ready. A separate file, because wasm-levels.ts is the other path.
  *
@@ -15,6 +15,7 @@ import { kHighPassStep, kShelfStep } from '../../../Loudness.WBSps.ca/web/dsp/k-
 import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalGain } from './reference';
 import { rmsDbOf } from './block-rms';
+import { truePeakStep } from './true-peak';
 
 /** Gives a peak magnitude in dBFS (-120 at silence). */
 const peakDbfs = (m: number): number => m > 1e-6 ? 20 * Math.log10(m) : -120;
@@ -33,6 +34,8 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
   let hasSignal = false;
   let peakA = false, peakB = false;
   let maxA = 0, maxB = 0, maxSum = 0, maxDiff = 0;
+  let maxTpA = 0, maxTpB = 0;
+  const tpA = engine.tpState[0], tpB = engine.tpState[1];
   let sumSqK_L = 0, sumSqK_R = 0;
   let sumSqRaw_L = 0, sumSqRaw_R = 0;
 
@@ -57,6 +60,11 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
     if (rawB > maxB) maxB = rawB;
     if (rawSum > maxSum) maxSum = rawSum;
     if (rawDiff > maxDiff) maxDiff = rawDiff;
+    // The true peak, 4x oversampled (BS.1770-4 Annex 2, issue #116).
+    const tA = truePeakStep(tpA, inputL[i]);
+    const tB = truePeakStep(tpB, inputR[i]);
+    if (tA > maxTpA) maxTpA = tA;
+    if (tB > maxTpB) maxTpB = tB;
 
     sumSqRaw_L += inputL[i] * inputL[i];
     sumSqRaw_R += inputR[i] * inputR[i];
@@ -112,6 +120,7 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
     vuDb: [vuDbOf(vuA.p), vuDbOf(vuB.p)],
     ppmDb: [ppmDbA, ppmDbB],
     dbfs: [peakDbfs(maxA), peakDbfs(maxB), peakDbfs(maxSum), peakDbfs(maxDiff)],
+    tp: [peakDbfs(maxTpA), peakDbfs(maxTpB)],
     lufs: {
       m: lufsM,
       s: lufsS,

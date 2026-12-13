@@ -49,6 +49,7 @@ import * as reference from './engine/reference';
 import { resetLoudness } from '../../Loudness.WBSps.ca/web/dsp/loudness';
 import { processWasmBlock } from './engine/wasm-levels';
 import { processJsBlock } from './engine/js-levels';
+import { createTruePeakState, type TruePeakState } from './engine/true-peak';
 
 export type {
   VuCoeffConfig,
@@ -131,6 +132,8 @@ export class XtmAudioEngine {
 
   // The loudness state (ITU-R BS.1770 / EBU R128).
   lufsState: LufsState = createLufsState();
+  // The true peak interpolators of the JS path (BS.1770-4 Annex 2, issue #116).
+  tpState: [TruePeakState, TruePeakState] = [createTruePeakState(), createTruePeakState()];
   // The meter values now. The views read them in each animation frame.
   currentLevels: CurrentLevelsState = createCurrentLevels();
 

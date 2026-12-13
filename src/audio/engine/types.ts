@@ -90,6 +90,8 @@ export interface CurrentLevelsState {
   vuDb: [number, number];
   ppmDb: [number, number];
   dbfs: [number, number, number, number];
+  /** True peak in dBTP, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
+  tp: [number, number];
   lufs: {
     m: number;
     s: number;
@@ -171,6 +173,7 @@ export function createCurrentLevels(): CurrentLevelsState {
     vuDb: [-Infinity, -Infinity],
     ppmDb: [-Infinity, -Infinity],
     dbfs: [-60, -60, -60, -60],
+    tp: [-60, -60],
     lufs: {
       m: -60,
       s: -60,
@@ -201,6 +204,8 @@ export function createWasmResult(): WasmDspResult {
     dbfsB: -120,
     dbfsSum: -120,
     dbfsDiff: -120,
+    tpA: -120,
+    tpB: -120,
     lufsM: -70,
     lufsS: -70,
     lufsML: -70,

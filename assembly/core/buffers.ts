@@ -6,5 +6,5 @@ import { MAX_BUFFER_SIZE } from "./constants";
 export const inputBufferL: StaticArray<f32> = new StaticArray<f32>(MAX_BUFFER_SIZE);
 export const inputBufferR: StaticArray<f32> = new StaticArray<f32>(MAX_BUFFER_SIZE);
 
-// Pre-allocated output telemetry buffer (20 floats)
-export const outputTelemetry: StaticArray<f32> = new StaticArray<f32>(20);
+// Pre-allocated output telemetry buffer (22 floats: [20] [21] = true peak dBTP L, R)
+export const outputTelemetry: StaticArray<f32> = new StaticArray<f32>(22);

@@ -39,6 +39,8 @@ export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, i
   lv.dbfs[1] = r.dbfsB;
   lv.dbfs[2] = r.dbfsSum;
   lv.dbfs[3] = r.dbfsDiff;
+  lv.tp[0] = r.tpA;
+  lv.tp[1] = r.tpB;
   // The WASM DSP gives no RMS: the raw RMS of the block, the same as the JS path (issue #77).
   lv.rmsDb[0] = blockRmsDb(inputL);
   lv.rmsDb[1] = blockRmsDb(inputR);

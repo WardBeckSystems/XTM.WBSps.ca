@@ -58,7 +58,7 @@ export interface WbsConsoleConfig {
   };
   pod22: {
     extendedLed22Range: boolean;
-    scaleMode: 'log' | 'vu' | 'peak';
+    scaleMode: 'log' | 'vu' | 'peak' | 'tp';
     decayType: string;
     peakHold: boolean;
   };
