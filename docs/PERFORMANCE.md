@@ -38,6 +38,12 @@ node tools/perf-launch.mjs --budget-file loose.json           # change some budg
 
 - It prints the budget lines, the long tasks, the style, layout and script time, and the top self-time functions in `src/`.
 - `deploy.py` runs the `launch` scenario on `dist/` and warns over budget. It does not stop the deploy (`--no-perf` skips it).
+- CI runs the `launch` scenario against `docs/perf-baseline.json` (#99): the element count and the long-task total
+  may grow at most 10 % over the committed baseline, or CI fails and prints both numbers (now and baseline). The best
+  of three launches counts (long tasks are noisy on a shared runner). The budgets above stay targets; the baseline is
+  the ratchet. To raise it, the change that needs it commits a new baseline with the reason in its `why` line:
+  `node tools/perf-launch.mjs --dir /tmp/build --write-baseline docs/perf-baseline.json --why "..."` (the tool
+  writes nothing without `--why`). Lower it the same way when a perf issue makes the launch smaller.
 - Only `clicks` clicks keys: the footer drop-up keys and the side panels' group keys, which change the view only. It
   never clicks a key named ENGAGE, POWER, START or ON. The page's capture (microphone, a shared tab) is refused, as
   a user who says no: a capture picker in a headless page holds every input after it.

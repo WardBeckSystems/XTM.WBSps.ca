@@ -45,9 +45,24 @@ jobs:
       - name: Languages
         run: node Rosetta.WBSps.ca/tools/check-rosetta.mjs
       - name: Build
+        id: build
         run: npx vite build --outDir /tmp/build --emptyOutDir
       - name: Module tests (links + headless view + golden snapshots of the faces)
         run: node tools/module-test.mjs --all --no-rust --no-api --golden --build /tmp/build --scratch /tmp/module-test
+      # The launch ratchet (#99, agreed suggestion S9): the launch's element count and long-task total against the
+      # baseline committed in docs/perf-baseline.json; fail over +10 %, both numbers printed. It runs when the build
+      # did, even after a module test fails, so each check says its own result. Long tasks are noisy on a shared
+      # runner: the best of three launches counts (a real regression is over in all three; the element count is the same each time).
+      # Raise the baseline only with a reason: node tools/perf-launch.mjs --dir BUILD --write-baseline docs/perf-baseline.json --why "..."
+      - name: Launch perf against the baseline (Tap blocked)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          for try in 1 2 3; do
+            node tools/perf-launch.mjs --dir /tmp/build --baseline docs/perf-baseline.json --top 5 && exit 0
+            code=$?; [ "$code" -ne 1 ] && exit "$code"
+            echo "launch $try of 3 over the baseline"
+          done
+          exit 1
       - name: Screenshots
         if: failure()
         uses: actions/upload-artifact@v4
