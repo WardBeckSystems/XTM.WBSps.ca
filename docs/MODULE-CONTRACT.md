@@ -157,6 +157,35 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
    dot alarms showing (`setDotAlarm`). An alarm on a module raises its rack's light, so a fault on a face must be a dot
    alarm, not a colour alone.
 
+## Where a job runs
+
+A module's work runs where its deadline allows (GPU Offload Audit, 2026-12-13 (2026|59); measures and reasons:
+[Ward-Beck-Audio-Tap `docs/GPU.md`](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/docs/GPU.md) §5–6).
+On this machine the GPU's p99 is 1–20 ms (mix 256², 1 ms block: 13.06 / 6.76 / 15.17 ms with no Tap / Tap `one` /
+Tap `racks`), so **no GPU path is in any 1 ms job**. The GPU draws the faces now (WebGL, which must keep a 2D canvas fallback);
+in the Tap it may later analyse many flows, always with the CPU path kept and used when `Gpu::new()` gives none.
+
+| Module or job | Deadline | Runs on |
+|---|---|---|
+| Router (ROUTER racks, RTR) | 1 ms, each block | CPU |
+| COMS (INTERCOM: M451, M494 lines, IFB, MATRIX) | 1 ms, each block | CPU |
+| MICROCOM | 1 ms, each block | CPU |
+| Faders (AUTOFADER P160, M470F strips, A566 automixer) | 1 ms, each block | CPU |
+| STAGE | 1 ms, each block | CPU |
+| Inserts (FILTERS, COMPRESSOR, ECHO CTC-1 and every other insert rack) | 1 ms, each block | CPU |
+| M466S noise reduction | 5.3 ms hop (5–21 ms late by design) | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
+| AEC-1 echo canceller | 5.3 ms hop | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
+| SCANALYZERS (Song Glide CM-1…4 and the rest of the rack) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
+| CM-8…13 visualizers (2D / 3D / 4D / 5D / EXAMINER / SPHERE) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
+| BPM (`/api/bpm`, 5 s tempo) | 20–100 ms frames; a late frame is dropped | GPU allowed, with the CPU fallback |
+| Watermark detection | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
+| MXL-Explorer meters (loudness, peak) | 100 ms block, 200 ms bars | CPU; GPU allowed from about 1000 channels, with the CPU fallback |
+| Self-Test, file analysis | none (offline) | GPU allowed (5–20× the CPU's FFT throughput), with the CPU fallback |
+| Drawing the faces (browser) | one display frame | GPU allowed (WebGL), with a 2D canvas fallback |
+
+A new module takes the row of its deadline. No real-time path waits on the GPU: the desktop, the browser and video
+share it, and a stall stops a result for 10–1000 ms.
+
 ## The Module page
 
 Every module's model number (`.wbs-mod-top > span:last-child`) **held** (0.6 s) opens its Module page
