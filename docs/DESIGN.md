@@ -472,6 +472,11 @@ rack (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns g
    POD-22 bars (a bar per channel, in pairs, mono and stereo too, no VU) and its yellow name; the details (TX, SDP, ID,
    the standards) pop out from its meter. No audio eye on any transmitter, nothing drawn for one.
 6. **Every key says its API call.** Rest the pointer on a key, knob or cell for the Tap call it makes.
+7. **Rewindle: Ctrl+Z undoes.** The Tap keeps 5 minutes or 1,000 parameter changes (who, old, new, when;
+   docs/LOGIC.md §5). Ctrl+Z undoes this window's last change, Ctrl+Shift+Z (or Ctrl+Y) takes the undo back. A text
+   field keeps its own undo. No new page and no second readout: the control moves back, and the API card of a
+   parameter lists its last three changes (`src/app/rewindle.ts`). The keys send ARM: the operator's own key press
+   arms an on-air parameter, as when she moves it; a script must send ARM itself.
 
 ## 6. Performance
 

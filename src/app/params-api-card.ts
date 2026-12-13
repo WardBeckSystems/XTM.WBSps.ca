@@ -10,12 +10,16 @@
  *   3. a view with no Tap module: the control lives in the page (LOCAL). The page posts no tallies (XTM #42); the
  *      IS-07 tallies are the Tap's own parameters
  *
+ * A parameter that can be set also shows its last changes (REWINDLE, rewindle.ts): who, old → new, when.
+ *
  * Lazy: a module's list is read when the pointer first rests on one of its controls (at most every 2 s), so by the
  * time the card opens (api-hover's API_MS) it is there.
  */
 
 import { registerApiFallback, type ApiTarget } from './api-hover';
 import { bodyOf, knownParams, rangeOf, readParams, shown, type Param } from './params';
+// REWINDLE: the X-WBS-Client header, Ctrl+Z, and the last changes on the card.
+import { changeLine, recentOf } from './rewindle';
 
 /** XTM view (its `…Stage` id less "Stage") → the Tap modules (plugin names) whose parameters it shows */
 const VIEW_MODULES: Record<string, string[]> = {
@@ -73,6 +77,7 @@ function paramCard(p: Param): ApiTarget {
     module: p.module.toUpperCase(), control: p.label, value: shown(p), range: rangeOf(p) + (p.on_air ? ' · ON AIR: can take signal off air' : ''),
     method: 'POST', path: p.set?.path ?? '/api/params', body: p.set ? bodyOf(p, now) : { path: p.path, value: now },
     read: p.get ? `${p.get.path} → ${p.get.pointer}` : undefined, param: p.path,
+    history: p.set && p.kind !== 'action' ? recentOf(p.path).map((c) => changeLine(c, p.kind === 'number' ? p.unit : '')) : undefined,
   };
 }
 

@@ -60,6 +60,8 @@ export interface ApiTarget {
   js?: string;
   /** Its parameter in the Tap's registry ("faders/3/level"). It is also an IS-07 tally and an IS-12 object of that path. */
   param?: string;
+  /** The last changes of the parameter (REWINDLE, rewindle.ts), newest first: "-12 → -6 dB  14:02:11  xtm#3f2c". */
+  history?: string[];
 }
 
 /** Gives the ApiTarget of an element, or null when the element is not one of its controls. */
@@ -357,6 +359,7 @@ function show(at: Element, t: ApiTarget): void {
     ${t.body ? `<pre class="api-hover-json">${esc(JSON.stringify(t.body, null, 1))}</pre>` : ''}
     ${t.read ? `<div class="api-hover-read">read back: GET ${esc(t.read)}</div>` : ''}
     ${t.param ? `<div class="api-hover-read">parameter ${esc(t.param)}: IS-07 tally, IS-12 object, POST /api/params {"path", "value"}</div>` : ''}
+    ${t.history?.length ? `<div class="api-hover-read">last changes (Ctrl+Z undoes yours):</div>${t.history.map((h) => `<div class="api-hover-range">${esc(h)}</div>`).join('')}` : ''}
     ${t.js ? `<div class="api-hover-read">in the browser's console:</div><pre class="api-hover-json">${esc(t.js)}</pre>` : ''}
     ${c ? `<button type="button" class="api-hover-copy" title="${esc(c)}">COPY CURL</button>`
       : t.js ? `<button type="button" class="api-hover-copy" title="${esc(t.js)}">COPY JS</button>` : ''}`;

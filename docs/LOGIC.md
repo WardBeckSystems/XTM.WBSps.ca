@@ -171,6 +171,24 @@ pub struct Param {
   LOCAL); LOGIC's PARAMETERS lists the registry module by module (an older Tap without it: raw GET values, as before).
 - Still to do: the scraper's lamps under `xtm/…`, changes on the meter/event stream instead of `?since` polling.
 
+**REWINDLE: the change log and UNDO (2026-12-12, built; product review S16, #63).**
+- The registry writes each value change into one log (`plugin/src/rewindle.rs`): `{rev, path, label, old, new, at,
+  who}`. The log keeps 5 minutes or 1,000 changes, whichever is less.
+- Not logged: the first read of a value, and parameters with no `set` (meters, read-only values) or of kind action.
+  They cannot be undone.
+- Changes to one path by one client within 1 s are one entry (a fader drag is one line).
+- Who: the XTM sends `X-WBS-Client` (its window name, `xtm#3f2c`) with each POST, else the Tap takes the peer address.
+  A change with no POST before it is `tap`; LOGIC's own sets are `logic`; an undo is `undo` with `undoes` and `by`.
+- The statebase (`Statebase.WBSps.ca`, `want`) writes its key changes into the same log as `state/<key>`. A renamed
+  tape or a moved placement is undoable too.
+- Routes (`plugin/src/undo.rs`): `GET /api/params/history[?since=rev][&path=p]` (newest last);
+  `POST /api/params/undo {rev}` (that change), `{n: 1}` (this client's last change), `{redo: true}` (this client's last
+  undo back). Add `"arm": true` for an `on_air` parameter.
+- An undo is refused (409) when the value changed again after that change (the answer names the newer change), when
+  it was undone already, and for an `on_air` parameter without ARM.
+- Limit: the registry sees changes by polling (250 ms / 2 s). Two quick changes can log as one, and `who` is a best
+  guess for a change with no POST.
+
 ---
 
 ## 6. IS-07 and IS-12: in and out
