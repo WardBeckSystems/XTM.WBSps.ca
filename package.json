@@ -17,7 +17,8 @@
     "test:ntp": "node tools/check-ntp-receipts.mjs",
     "test:tap-base": "node tools/check-tap-base.mjs",
     "test:pipeline-domains": "node tools/check-pipeline-domains.mjs",
-    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains"
+    "test:xmxl-aoip": "node tools/check-xmxl-aoip.mjs",
+    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

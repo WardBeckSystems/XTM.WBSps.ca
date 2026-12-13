@@ -7,15 +7,16 @@
  *
  * The ports:
  * - 8467: the Ward-Beck Audio Tap and its MXL engine (/api/mxl);
- * - 9600: the CBC/Radio-Canada MXL Test Generator (/domains);
+ * - 9600: the CBC/Radio-Canada MXL Test Generator (/domains, then /pipeline/status for its flows);
  * - 9601: the CBC/Radio-Canada MXL WebRTC Receiver (/openapi.json);
- * - 9602: the CBC/Radio-Canada MXL Clip / File Player (/openapi.json);
+ * - 9602: the CBC/Radio-Canada MXL Clip / File Player (/openapi.json, then /pipeline/status for its flow);
  * - 9699: the CBC/Radio-Canada MXL Domain Info GUI (/openapi.json).
  *
  * Used by: xmxl-discovery.ts. fetchWithTimeout is also used by xmxl-nmos.ts, xmxl-aoip.ts and xmxl-live.ts.
  */
 
 import type { XmxlFlowInfo, XmxlInstance } from './xmxl-types';
+import { generatorFlows, playerFlows } from './xmxl-cbc-flows';
 import { tapBase, tapBases, TAP_PORT } from '../../../core/tap-base';
 
 /** One port to probe. Why: CANDIDATE_TARGETS lists them. */
@@ -69,6 +70,19 @@ export async function fetchWithTimeout(url: string, options: RequestInit = {}, t
   } catch (err) {
     clearTimeout(timer);
     throw err;
+  }
+}
+/**
+ * Gives a CBC container's /pipeline/status answer, or an empty object when it does not answer.
+ *
+ * Why: the generator and the player name their flows (UUIDs) and formats only in /pipeline/status (issue #96).
+ */
+async function pipelineStatus(baseUrl: string): Promise<any> {
+  try {
+    const res = await fetchWithTimeout(`${baseUrl}/pipeline/status`, { method: 'GET' }, 450);
+    return res.ok ? await res.json() : {};
+  } catch {
+    return {};
   }
 }
 /**
@@ -159,18 +173,8 @@ export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | n
         if (Array.isArray(data.domains) && data.domains.length > 0) {
           instance.domainId = data.domains[0].id || 'exercise-4';
           instance.domainLabel = data.domains[0].label || data.domains[0].description;
-          instance.flows = [
-            {
-              flowId: 'mxl-test-sine',
-              label: 'MXL 48kHz Calibrated Generator',
-              mediaType: 'audio/float32',
-              sampleRate: 48000,
-              channelCount: 2,
-              bufferLength: 480000,
-              quantum: 256,
-            },
-          ];
         }
+        instance.flows = generatorFlows(await pipelineStatus(baseUrl));
       } else if (target.port === 9601) {
         instance.name = 'CBC/Radio-Canada MXL Receiver Demo';
         instance.domainId = 'exercise-4';
@@ -179,17 +183,7 @@ export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | n
         instance.name = 'CBC/Radio-Canada MXL File / Clip Player';
         instance.domainId = 'exercise-4';
         if (data?.info?.title) instance.name = data.info.title;
-        instance.flows = [
-          {
-            flowId: 'mxl-clip-audio',
-            label: 'MXL High-Def Media Clip Playback',
-            mediaType: 'audio/float32',
-            sampleRate: 48000,
-            channelCount: 2,
-            bufferLength: 480000,
-            quantum: 256,
-          },
-        ];
+        instance.flows = playerFlows(await pipelineStatus(baseUrl));
       } else if (target.port === 9699) {
         instance.name = 'CBC/Radio-Canada MXL Domain Info GUI';
         instance.domainId = 'exercise-4';
