@@ -20,6 +20,8 @@ export class ClockModalController {
   private digitalReadoutEl: HTMLElement | null = null;
   private animFrameId: number | null = null;
   private isOpen: boolean = false;
+  /** The overlay that has this controller's listeners. Why: init() runs at start and at each open; bind once (#94). */
+  private boundOverlayEl: HTMLElement | null = null;
 
   private options: ClockOptions = {
     theme: 'wbs-dark',
@@ -50,7 +52,11 @@ export class ClockModalController {
     return theme;
   }
 
-  /** Makes the window's HTML once (#clockModalOverlay), and connects its keys. Why: open() and initTimeModule() call it. */
+  /**
+   * Makes the window's HTML once (#clockModalOverlay), and connects its keys once for each overlay.
+   *
+   * Why: open() and initTimeModule() call it. A second set of listeners made SWEEP toggle twice (no change, #94).
+   */
   public init(): void {
     let overlay = document.getElementById('clockModalOverlay') as HTMLElement | null;
     if (!overlay) {
@@ -115,6 +121,9 @@ export class ClockModalController {
   /** Connects the backdrop, close, full-screen, mode, window and theme keys of the window. Why: the window's controls. */
   private bindEvents(): void {
     if (!this.overlayEl) return;
+    // The keys of this overlay have their listeners already: do not add a second set (#94).
+    if (this.boundOverlayEl === this.overlayEl) return;
+    this.boundOverlayEl = this.overlayEl;
 
     // A click on the backdrop closes the window.
     this.overlayEl.addEventListener('click', (e) => {
