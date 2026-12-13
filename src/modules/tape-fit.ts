@@ -14,17 +14,61 @@
 
 /** The last fit of each piece: its text, size and style. Why: a piece that did not change is not measured again. */
 const fitKey = new WeakMap<HTMLElement, string>();
+/**
+ * The fitted size for each `text|W|H|style`: the font size in px, or 0 for a piece that takes its height from its
+ * text (nothing to fill). Max. CACHE_MAX entries, the oldest go first.
+ *
+ * Why: the views draw their tapes again with innerHTML, so the same tape is a new element each time. Keyed by what
+ * it says and the box it has, a drawn-again tape gets its size with no measure at all (XTM #84, step 1).
+ */
+const sizeOf = new Map<string, number>();
+/** The max. number of sizes kept. */
+const CACHE_MAX = 2000;
+/** Keeps `size` for `key`, and drops the oldest when the cache is full. */
+const remember = (key: string, size: number) => {
+  sizeOf.delete(key);
+  sizeOf.set(key, size);
+  if (sizeOf.size > CACHE_MAX) sizeOf.delete(sizeOf.keys().next().value!);
+};
 
-/** One piece being fitted: its text, the space it has, and the search for the size. */
-interface Fit { el: HTMLElement; text: HTMLElement; was: string; key: string; W: number; H: number; lo: number; hi: number; }
+/** One piece being fitted: its text, the space it has, its measuring copy, and the search for the size. */
+interface Fit { el: HTMLElement; text: HTMLElement; key: string; W: number; H: number; lo: number; hi: number; m: HTMLElement; lh: number; }
+
+/**
+ * Gives the box, off the page, where the copies of the letters are measured: fixed, hidden, `contain: strict`.
+ *
+ * Why: a measure in it lays out only the copies, not the page (XTM #84, step 3). Before, each step of the search
+ * laid out the whole document (approx. 50 ms on a full XTM, 12 steps a flush: 0.6 s tasks).
+ */
+let box: HTMLElement | null = null;
+const measureBox = (): HTMLElement => {
+  if (box?.isConnected) return box;
+  box = document.createElement('div');
+  box.className = 'mtape-measure';
+  box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:fixed;left:-20000px;top:0;width:4000px;height:4000px;visibility:hidden;pointer-events:none;contain:strict;overflow:hidden';
+  document.body.appendChild(box);
+  return box;
+};
+
+/** Sets the size of a fitted piece: a size a little below the largest that fits, words whole. */
+const apply = (el: HTMLElement, text: HTMLElement, size: number) => {
+  // Keep the words whole, as measured (user, 2026-12-12: "PANTR / Y"). Use a size a little below the largest that
+  // fits, so that the layout of the tape (its tilt, the spacing of its letters) never pushes a word onto its own line.
+  if (size > 0) {
+    text.style.overflowWrap = 'normal'; text.style.wordBreak = 'normal';
+    text.style.fontSize = `${Math.floor(size * 0.97 * 10) / 10}px`;
+  }
+  el.classList.remove('mtape-fitting');
+};
 
 /**
  * Sets the font size of the text of every piece in the list to the largest size that fits.
  *
- * Why all pieces at once: each measure forces the browser to lay out the page. Measured one piece at a time (about
- * 12 measures a piece), a page of tapes cost seconds of layout and froze the clicks (INP 8 s, 2026-12-12). Here every
- * step first writes to all pieces and then reads all of them, so the page is laid out about 12 times in all, however
- * many tapes there are.
+ * Why this way: each measure on the page forces the browser to lay out the page. Here the page is read once (the
+ * boxes), and once more to find the pieces that take their height from their text; the search runs on copies in a
+ * box off the page (measureBox), and the sizes are written at the end. A piece seen before with the same words and
+ * box takes its size from the cache.
  */
 function fitTapes(els: HTMLElement[]): void {
   const style = document.documentElement.dataset.tapeStyle ?? '';
@@ -41,30 +85,48 @@ function fitTapes(els: HTMLElement[]): void {
     if (W < 4 || H < 4) continue;
     const key = `${text.textContent}|${W.toFixed(1)}|${H.toFixed(1)}|${style}`;
     if (fitKey.get(el) === key) { done(el); continue; }
-    fits.push({ el, text, was: text.style.cssText, key, W, H, lo: 4, hi: 4 });
+    const known = sizeOf.get(key);
+    if (known !== undefined) { fitKey.set(el, key); apply(el, text, known); continue; }
+    fits.push({ el, text, key, W, H, lo: 4, hi: 4, m: text, lh: 0 });
   }
   if (!fits.length) return;
   // Does each piece have its own height? Without the text, it keeps it. A piece that gets its size from its text has
   // nothing to fill. Write (hide all), read (all), write (show all).
+  const was = fits.map((f) => f.text.style.display);
   for (const f of fits) f.text.style.display = 'none';
   const bare = fits.map((f) => { const cs = getComputedStyle(f.el); return f.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); });
-  fits.forEach((f, i) => { f.text.style.cssText = f.was; if (bare[i] < f.H * 0.6) { fitKey.set(f.el, f.key); done(f.el); } else { f.H = bare[i]; f.hi = Math.max(5, f.H); } });
-  fits = fits.filter((f) => fitKey.get(f.el) !== f.key);
+  fits.forEach((f, i) => { f.text.style.display = was[i]!; });
+  fits = fits.filter((f, i) => {
+    if (bare[i]! < f.H * 0.6) { fitKey.set(f.el, f.key); remember(f.key, 0); done(f.el); return false; }
+    f.H = bare[i]!; f.hi = Math.max(5, f.H);
+    return true;
+  });
   if (!fits.length) return;
+  // The copies: the letters with the font, spacing and case of the tape, as wide as the piece, in the box off the
+  // page. The line height is kept as a ratio of the size.
+  const mb = measureBox();
+  for (const f of fits) {
+    const cs = getComputedStyle(f.text), fs = parseFloat(cs.fontSize) || 16, lh = parseFloat(cs.lineHeight);
+    f.lh = Number.isFinite(lh) ? lh / fs : 0;
+    const m = document.createElement('div');
+    m.textContent = f.text.textContent;
+    m.style.cssText = `position:absolute;left:0;top:0;display:block;box-sizing:content-box;max-width:${f.W}px;font-family:${cs.fontFamily};font-weight:${cs.fontWeight};font-style:${cs.fontStyle};font-stretch:${cs.fontStretch};letter-spacing:${cs.letterSpacing};word-spacing:${cs.wordSpacing};text-transform:${cs.textTransform};padding:${cs.padding};line-height:${f.lh ? f.lh : 'normal'};white-space:normal;overflow-wrap:normal;word-break:normal;overflow:visible`;
+    mb.appendChild(m);
+    f.m = m;
+  }
   // Find the largest size whose layout fits: words whole, two lines maximum (the clamp of the tape). Each step writes
-  // a size to every piece still searching, then reads them all.
-  for (const f of fits) f.text.style.cssText = `${f.was};-webkit-line-clamp:unset;line-clamp:none;overflow-wrap:normal;word-break:normal;overflow:visible;max-width:${f.W}px;display:block`;
+  // a size to every copy still searching, then reads them all.
   const measure = (list: Fit[], size: (f: Fit) => number): boolean[] => {
-    list.forEach((f) => { f.text.style.fontSize = `${size(f)}px`; });
+    list.forEach((f) => { f.m.style.fontSize = `${size(f)}px`; });
     return list.map((f) => {
-      const s = size(f);
-      const lh = parseFloat(getComputedStyle(f.text).lineHeight) || s * 1.1;
-      const sh = f.text.scrollHeight;
-      return f.text.scrollWidth <= f.W + 0.5 && sh <= f.H + 0.5 && sh <= lh * 2 + 1;
+      const s = size(f), lh = f.lh ? f.lh * s : (parseFloat(getComputedStyle(f.m).lineHeight) || s * 1.1);
+      const sh = f.m.scrollHeight;
+      return f.m.scrollWidth <= f.W + 0.5 && sh <= f.H + 0.5 && sh <= lh * 2 + 1;
     });
   };
   // The smallest size first: a piece where even that does not fit keeps it.
-  let open = fits.filter((_, i) => measure(fits, (f) => f.lo)[i]);
+  const ok0 = measure(fits, (f) => f.lo);
+  let open = fits.filter((_, i) => ok0[i]);
   for (let i = 0; i < 9 && open.length; i++) {
     open = open.filter((f) => f.hi - f.lo > 0.4);
     if (!open.length) break;
@@ -72,15 +134,12 @@ function fitTapes(els: HTMLElement[]): void {
     const ok = measure(open, mid);
     open.forEach((f, j) => { const m = mid(f); if (ok[j]) f.lo = m; else f.hi = m; });
   }
-  // Write: the sizes. Keep the words whole, as measured (user, 2026-12-12: "PANTR / Y"). Use a size a little below the
-  // largest that fits, so that the layout of the tape (its tilt, the spacing of its letters) never pushes a word onto
-  // its own line.
+  // Write: the sizes, and drop the copies.
   for (const f of fits) {
-    f.text.style.cssText = f.was;
-    f.text.style.overflowWrap = 'normal'; f.text.style.wordBreak = 'normal';
-    f.text.style.fontSize = `${Math.floor(f.lo * 0.97 * 10) / 10}px`;
+    f.m.remove();
     fitKey.set(f.el, f.key);
-    done(f.el);
+    remember(f.key, f.lo);
+    apply(f.el, f.text, f.lo);
   }
 }
 
@@ -94,8 +153,19 @@ export function initTapeFit(): void {
   if (typeof document === 'undefined' || typeof ResizeObserver === 'undefined') return;
   const pending = new Set<HTMLElement>();
   let raf = 0;
+  // Lazy off screen (XTM #84, step 2): only the tapes on screen (or near it) are fitted. A tape in a hidden view waits
+  // until it shows.
+  const shown = new WeakSet<HTMLElement>();
+  const waiting = new WeakSet<HTMLElement>();
   const flush = () => { raf = 0; const all = [...pending]; pending.clear(); fitTapes(all); };
-  const queue = (t: HTMLElement) => { pending.add(t); if (!raf) raf = requestAnimationFrame(flush); };
+  const queue = (t: HTMLElement) => {
+    if (typeof IntersectionObserver !== 'undefined' && !shown.has(t)) { waiting.add(t); return; }
+    pending.add(t); if (!raf) raf = requestAnimationFrame(flush);
+  };
+  const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((es) => es.forEach((e) => {
+    const t = e.target as HTMLElement;
+    if (e.isIntersecting) { shown.add(t); if (waiting.has(t)) { waiting.delete(t); queue(t); } } else shown.delete(t);
+  }), { rootMargin: '200px' });
   const ro = new ResizeObserver((es) => es.forEach((e) => queue(e.target as HTMLElement)));
   const seen = new WeakSet<HTMLElement>();
   const take = (root: ParentNode) => {
@@ -103,7 +173,7 @@ export function initTapeFit(): void {
     root.querySelectorAll?.<HTMLElement>('.mtape').forEach((t) => list.push(t));
     // The letters of a new piece stay hidden until the fit is done (user, 2026-12-12: "these get drawn twice small
     // THEN expanded", "just wait until everything is drawn... then overlay the expanded").
-    for (const t of list) { if (!seen.has(t)) { seen.add(t); ro.observe(t); if (!fitKey.has(t)) { t.classList.add('mtape-fitting'); setTimeout(() => t.classList.remove('mtape-fitting'), 1500); } } queue(t); }
+    for (const t of list) { if (!seen.has(t)) { seen.add(t); ro.observe(t); io?.observe(t); if (!fitKey.has(t)) { t.classList.add('mtape-fitting'); setTimeout(() => t.classList.remove('mtape-fitting'), 1500); } } queue(t); }
   };
   const start = () => {
     take(document.body);
@@ -118,7 +188,8 @@ export function initTapeFit(): void {
       }
     }).observe(document.body, { childList: true, subtree: true });
     // A different tape style, or the marker font arrives: fit all tapes again.
-    const all = () => document.querySelectorAll<HTMLElement>('.mtape').forEach((t) => { fitKey.delete(t); queue(t); });
+    // The cached sizes go too: they were measured with the old style or font.
+    const all = () => { sizeOf.clear(); document.querySelectorAll<HTMLElement>('.mtape').forEach((t) => { fitKey.delete(t); queue(t); }); };
     new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tape-style'] });
     document.fonts?.ready.then(all).catch(() => {});
   };
