@@ -10,6 +10,7 @@
 
 import { isShown } from '../modules/visible-loop';
 import { tapAt } from '../core/tap-base';
+import { lsGet, lsSet } from './lamp-mode';
 
 /** The current reading: its time (Tap ms), the BPM, the confidence and the time of the last beat (Tap ms). */
 export interface BpmNow { at_ms: number; bpm: number; confidence: number; beat_ms: number }
@@ -33,7 +34,7 @@ const STORE = 'xtm.bpm.flow';
 class BpmFeed {
   port = 8467;
   /** The selected flow ('' = none). */
-  flow = localStorage.getItem(STORE) ?? '';
+  flow = lsGet(STORE) ?? '';
   status = '';
   now: BpmNow | null = null;
   online = false;
@@ -99,7 +100,7 @@ class BpmFeed {
     const old = this.flow;
     if (old === flow) return;
     this.flow = flow;
-    localStorage.setItem(STORE, flow);
+    lsSet(STORE, flow);
     this.history = [];
     this.since = 0;
     this.now = null;
