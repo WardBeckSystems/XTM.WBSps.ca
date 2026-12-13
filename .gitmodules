@@ -208,3 +208,6 @@
 [submodule "Fade-Generator.WBSps.ca"]
 	path = Fade-Generator.WBSps.ca
 	url = https://github.com/WardBeckSystems/Fade-Generator.WBSps.ca
+[submodule "Ambient-Compensator.WBSps.ca"]
+	path = Ambient-Compensator.WBSps.ca
+	url = https://github.com/WardBeckSystems/Ambient-Compensator.WBSps.ca.git
