@@ -21,8 +21,9 @@
   padding: 0; overflow: hidden; position: relative;
   background: var(--wbs-bay-bg, #15171a);
 }
-/* a stage holding a bay never scrolls: the bay fits it */
-.routing-unit:has(> .wbs-bay), .routing-unit:has(> * > .wbs-bay) { overflow: hidden !important; padding: 0 !important; }
+/* a stage holding a bay never scrolls: the bay fits it (rack-has-bay: set by src/app/rack-ratio.ts markBay, in place
+   of a :has() on the stage that was checked again at each change in it, XTM.WBSps.ca#45) */
+.routing-unit.rack-has-bay { overflow: hidden !important; padding: 0 !important; }
 .routing-unit > .wbs-bay, .routing-unit > * > .wbs-bay { height: 100%; }
 /* a stage over two racks with a bay for each tab (APK: SPROCKETS over MAG WRITER, src/app/rack-ratio.ts): a rack's height each */
 .routing-unit.rack-span-bays > .wbs-bay, .routing-unit.rack-span-bays > * > .wbs-bay { height: calc(100% / var(--rack-span, 2)); }
@@ -126,10 +127,10 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 .wbs-bay .wbs-contents { display: contents; }
 /* the module's name as its power key (lit = on) */
 .wbs-key.wbs-key-power { flex: none; height: calc(var(--wbs-row, 22px) + 2px); font-size: 0.7rem; letter-spacing: 0.1em; }
-/* stages holding a bay deeper in the old rack wrappers: the wrappers only pass the height through */
-.routing-unit:has(.wbs-bay) { overflow: hidden !important; padding: 0 !important; }
-.routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay) { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
-.routing-unit:has(.wbs-bay) .routing-aux-panels > .wbs-bay { flex: 1 1 auto; height: auto; }
+/* stages holding a bay deeper in the old rack wrappers: the wrappers only pass the height through (rack-bay-wrap: a
+   wrapper that holds a bay, set by src/app/rack-ratio.ts markBay, #45) */
+.routing-unit.rack-has-bay :is(.routing-console-rack, .routing-aux-panels).rack-bay-wrap { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
+.routing-unit.rack-has-bay .routing-aux-panels > .wbs-bay { flex: 1 1 auto; height: auto; }
 /* The Rack: nothing above or below the modules (an emptied panel grid, a column list's top margin) */
 /* :has(> *), not :has(*): a :has() with a child argument is checked again only when a child is added or removed,
    not on each change deeper in the panel (#45) */

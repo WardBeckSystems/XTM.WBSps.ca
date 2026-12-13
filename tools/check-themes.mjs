@@ -39,24 +39,18 @@ const THEMES = {
 };
 
 /**
- * The most :has( allowed in all the app's CSS (#45: 55 at the finding, 52 now). Why: a new :has() is seen in review.
- * 55 until the XTM's Generators.WBSps.ca pointer includes the removal of its three dead #reftonesStage:has(.wbs-rack)
- * rules; then 52, and take those three out of HAS_BIG_LEFT.
+ * The most :has( allowed in all the app's CSS (#45: 55 at the finding, 44 now). Why: a new :has() is seen in review.
+ * Lower it when you take one out.
  */
-const HAS_MAX = 55;
+const HAS_MAX = 44;
 /** A compound selector that is a big subtree. Why: a :has() with a descendant argument there restyles a big part of the page. */
 const BIG = /(^|[\s>+~,(])(html|body|footer|\.routing-unit|\.wbs-bay|\.wbs-rack|\.routing-console-rack|#[A-Za-z0-9]+Stage)(?=[.#[:]|$)[^\s>+~,]*:has\(\s*(?!>)/;
-/** The :has() on big subtrees that are known and left (#45). Why: the check fails on a new one, not on these. */
-const HAS_BIG_LEFT = new Set([
-  'css/components/wbs-modules.css  .routing-unit:has(.wbs-bay)',
-  'css/components/wbs-modules.css  .routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay)',
-  'css/components/wbs-modules.css  .routing-unit:has(.wbs-bay) .routing-aux-panels > .wbs-bay',
-  // dead (no .wbs-rack in any view), removed in Generators.WBSps.ca; here until the XTM's pointer moves
-  'Generators.WBSps.ca/web/generators-bitset.css  #reftonesStage:has(.wbs-rack):not([style*="display: none"])',
-  'Generators.WBSps.ca/web/generators-bitset.css  #reftonesStage:has(.wbs-rack) > .routing-console-rack',
-  'Generators.WBSps.ca/web/generators-bitset.css  #reftonesStage:has(.wbs-rack) .routing-aux-panels',
-  'Faders.WBSps.ca/web/faders.css  html:has(#fadersStage:not([style*="display: none"])):has(#fadersRouteStage:not([style*="display: none"])) .mf-turn:not(.mf-eq)',
-]);
+/**
+ * The :has() on big subtrees that are known and left (#45). Why: the check fails on a new one, not on these.
+ * Empty since #45: the stage's bay is the class rack-has-bay (src/app/rack-ratio.ts markBay), the FADERS + FADER ROUTE
+ * pair html.xtm-faders-both (lower-unit-switcher.ts), and the dead Generators rules are gone.
+ */
+const HAS_BIG_LEFT = new Set([]);
 
 /** Properties a @keyframes may not animate (#74). Why: each frame of them is a paint of the element (and its glow). */
 const PAINT_PROPS = /^(box-shadow|text-shadow|filter|-webkit-filter|backdrop-filter|background(-color|-image|-position)?|color|border(-[a-z]+)?-color|outline-color|fill|stroke)$/;

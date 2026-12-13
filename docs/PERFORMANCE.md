@@ -74,10 +74,11 @@ the background, off, so a switch applies at once. Render-blocking CSS at `#fader
 The rest is the views' CSS (all module repos' `web/*.css` in `css/xtm.css`): it moves with each view when a view's
 code loads on its first show (the views are built lazily, but their code and CSS are still in the launch bundle).
 
-`:has()` audit (#45): 55 → 52. `tools/check-themes.mjs` fails over `HAS_MAX` and on a new `:has()` with a descendant
+`:has()` audit (#45): 55 → 44. `tools/check-themes.mjs` fails over `HAS_MAX` and on a new `:has()` with a descendant
 argument on a big subtree (html, body, a stage, `.routing-unit`, a bay, a rack, the footer); `:has(> x)` is fine.
-Left: `.routing-unit:has(.wbs-bay)` (3 rules, `wbs-modules.css`) and the FADERS + FADER ROUTE `html:has(...)`
-(`faders.css`), listed in `HAS_BIG_LEFT` until a class set by the JS takes their place.
+None is left on a big subtree (`HAS_BIG_LEFT` is empty, 26.12.13): a stage that holds a bay has the class
+`rack-has-bay`, and each old rack wrapper that holds one `rack-bay-wrap` (`src/app/rack-ratio.ts` `markBay`, from the
+stage's mutation watch); the FADERS + FADER ROUTE pair is `html.xtm-faders-both` (#76).
 
 Click to paint (#75, 26.12.13): a click lights its key at once and the switch runs after that paint
 (`src/app/after-paint.ts` `afterPaint`: a task queued from the next frame, so it runs after the frame is on screen).

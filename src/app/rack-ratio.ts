@@ -538,6 +538,20 @@ export function showRackPage(stage: HTMLElement, page: number): void {
 }
 
 /**
+ * Sets the class rack-has-bay on a stage when it holds a .wbs-bay at any depth, and takes it off when not.
+ *
+ * Why: css/components/wbs-modules.css used `.routing-unit:has(.wbs-bay)` for this. A :has() with a descendant
+ * argument on a stage is checked again at each change anywhere in the stage, and the stages hold most of the page
+ * (XTM.WBSps.ca#45). The stage's mutation watch (initRackRatio) already sees each bay that comes or goes.
+ */
+function markBay(stage: HTMLElement): void {
+  const mark = (el: Element, cls: string, on: boolean) => { if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on); };
+  mark(stage, 'rack-has-bay', !!stage.querySelector('.wbs-bay'));
+  // The old rack wrappers that hold a bay pass the height through (rack-bay-wrap, wbs-modules.css).
+  stage.querySelectorAll('.routing-console-rack, .routing-aux-panels').forEach((w) => mark(w, 'rack-bay-wrap', !!w.querySelector('.wbs-bay')));
+}
+
+/**
  * Starts the fit of all the stages (.meter-unit.routing-unit): at once, at each resize, at each change of their
  * pieces, at each theme change, and when the router changes its columns.
  *
@@ -576,8 +590,13 @@ export function initRackRatio(): void {
       && (n.matches(PIECE) || (!n.closest('.wbs-mod, .dv-m498') && !!n.querySelector(PIECE)));
     // Before the paint: a rack that is built again never shows the modules of its next tab.
     // (#86: after the next layout, with the other stages, not in the microtask: still before the paint.)
-    new MutationObserver((ms) => { if (ms.some((m) => m.type === 'childList' && Array.from(m.addedNodes).concat(Array.from(m.removedNodes)).some(real))) { changed(s); fitSoon(s); } })
-      .observe(s, { childList: true, subtree: true });
+    // The swapped pieces (quiet) can hold a bay: they do not cause a fit, but the bay mark is read again.
+    new MutationObserver((ms) => {
+      const nodes = ms.flatMap((m) => m.type === 'childList' ? [...m.addedNodes, ...m.removedNodes] : []);
+      if (nodes.some((n) => quiet.has(n) || real(n))) markBay(s);
+      if (nodes.some(real)) { changed(s); fitSoon(s); }
+    }).observe(s, { childList: true, subtree: true });
+    markBay(s);
     fit(s);
   });
   // A theme can show or hide a module (the PHASE module of the .ca themes). Fit each stage again on a change of the
