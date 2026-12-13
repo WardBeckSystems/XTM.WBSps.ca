@@ -237,6 +237,20 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
  */
 const mountView = (m: LowerUnitMode): void => STAGES[m].ids.forEach((id) => mountNow(document.getElementById(id)));
 
+/**
+ * Puts the class xtm-faders-both on <html> while the faders and their routing both show (APK, quadrants), and takes it
+ * off when not. Faders.WBSps.ca/web/faders.css hides the ROUTE / FADER page key with it.
+ *
+ * Why: that rule was html:has(#fadersStage:not([style*=…])):has(#fadersRouteStage…), which made Chrome check the whole
+ * document again on each change of a style attribute anywhere (a meter bar, a fader) (#76). The class changes only here.
+ */
+function markBothFaders(): void {
+  const showing = (id: string) => { const el = document.getElementById(id); return !!el && el.style.display !== 'none'; };
+  const both = showing('fadersStage') && showing('fadersRouteStage');
+  const de = document.documentElement;
+  if (de.classList.contains('xtm-faders-both') !== both) de.classList.toggle('xtm-faders-both', both);
+}
+
 /** Hidden views: no footer key, no FIND entry, never picked to fill a quadrant; only their address opens them.
  *  m4000: the IMS LANTIME M4000 time code rack (user, 2026-12-12: "a new HIDDEN ... Time code rack"), in a private repo
  *  (IMS-M4000.WBSps.ca, git-ignored here): a build without the clone has no such view and #m4000 opens the default. */
@@ -1294,6 +1308,7 @@ export function initLowerUnitSwitcher(): void {
         else if (l) showRackPage(el, pageL);
       }
     }
+    markBothFaders();
 
     // Routing and generators drive audio: make sure the context is running (only after the user has clicked or
     // pressed a key on the page: before that Chrome refuses and says so in the console).

@@ -40,6 +40,8 @@ jobs:
         run: npm run check:themes
       - name: Layout reads (#40; a warning for now, the self-test and the read/write queues must pass)
         run: node tools/check-layout-reads.mjs --self-test --all && node tools/check-frame-batch.mjs
+      - name: Page-wide :has() rules (#76)
+        run: node tools/check-page-has.mjs --self-test
       - name: Languages
         run: node Rosetta.WBSps.ca/tools/check-rosetta.mjs
       - name: Build
