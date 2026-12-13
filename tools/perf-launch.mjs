@@ -52,7 +52,12 @@
  *   (#76: the style recalc time of the page when nothing is clicked, for each minute, measured over `--idle` seconds
  *   after the switches; with the Tap blocked no poll answers, so use --tap-port for the real idle), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live, --live-read or --tap-port),
  *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
- *   'tab' switch: a change of address is not input, so its shifts count, #73).
+ *   'tab' switch: a change of address is not input, so its shifts count, #73),
+ *   idleFrameMs 8 (#105, agreed suggestion S11: a frame with no change, measured with the Tap blocked, 5 s after
+ *   launch, every scenario; the median of 15 frames, each from its start (the requestAnimationFrame time) to the end
+ *   of its drawing (a task queued from the frame). Why from the frame's start and not from a task: the time to the
+ *   next frame holds up to 16.7 ms of waiting for the screen, so an empty page would pass and fail by chance. It is
+ *   what every click and every needle waits behind. Not measured with --live, --live-read or --tap-port).
  *
  * Baseline (#99, agreed suggestion S9; the CI ratchet): `--baseline FILE` compares this launch with the numbers
  * committed in FILE (docs/perf-baseline.json): the element count (`domElements`) and the total of the long tasks
@@ -90,7 +95,7 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, switchStyleMaxMs: 50, idleStyleMsPerMin: 2000, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05 };
+const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, switchStyleMaxMs: 50, idleStyleMsPerMin: 2000, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05, idleFrameMs: 8 };
 
 const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement|clicks] [--dir BUILD] [--hash '#view'] [options]
   --scenario S     launch (default), tab, switches, fader, placement or clicks
@@ -277,6 +282,21 @@ if (liveRead) {
 await send('Page.enable');
 await send('Performance.enable');
 
+/** The page's age at which the idle frame is measured (#105). Why: S11 names one time, 5 s after launch. */
+const IDLE_FRAME_AT_MS = 5000;
+/**
+ * Measures 15 frames with no change in a row: each from its start (the requestAnimationFrame time) to a task queued
+ * from it (the frame is drawn then). Gives the median, the max, the list and, for the older number, the time to the next
+ * frame from a task (the way `timeIt` measures, waiting for the screen included).
+ * Why: #105: a frame that costs 20 ms with nothing changing is what each click and each needle waits behind.
+ */
+async function idleFrames() {
+  const l = await evalPage(`(async()=>{const d=[];for(let i=0;i<15;i++)d.push(await new Promise(f=>requestAnimationFrame(ts=>{const c=new MessageChannel();c.port1.onmessage=()=>f(Math.round((performance.now()-ts)*10)/10);c.port2.postMessage(0)})));return d})()`);
+  const next = await evalPage(`(async()=>{const t0=performance.now();await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
+  const s = [...l].sort((a, b) => a - b);
+  return { idleFrames: l, idleFrameMs: s[Math.floor(s.length / 2)], idleFrameMaxMs: s[s.length - 1], idleFrameNextMs: next };
+}
+
 // The observers start before the first script of the page, so that no long task or layout shift is missed.
 // The page captures nothing: the first click starts the page's audio, which asks for the microphone, then for a tab to
 // share (getDisplayMedia); that picker in a headless page holds every input after it ('clicks'). Both are refused here,
@@ -294,7 +314,16 @@ await send('Profiler.setSamplingInterval', { interval: 500 });
 await send('Profiler.start');
 await sleep(300);
 await send('Page.navigate', { url: `http://127.0.0.1:${sp}/index.html${o.hash}` });
-await sleep(Number(o.wait));
+const navigatedAt = Date.now();
+/** The age of the page in ms (from the navigation). Why: the idle frame is measured at one age, 5 s (#105). */
+const pageAge = () => Date.now() - navigatedAt;
+const r = {};
+// #105 (S11, Kathy's amendment): the conditions are fixed or the number argues with itself: the Tap blocked, 5 s after launch.
+if (!o.live && !liveRead && tapPort === null) {
+  await sleep(Math.max(0, IDLE_FRAME_AT_MS - pageAge()));
+  Object.assign(r, await idleFrames());
+}
+await sleep(Math.max(0, Number(o.wait) - pageAge()));
 
 /** Counts the long tasks after a time (ms on the page clock). Why: each scenario has its own window. */
 const longTasks = (from = 0) => evalPage(`(()=>{const l=__perf.lt.filter(x=>x[0]>=${from});return {count:l.length,totalMs:Math.round(l.reduce((a,b)=>a+b[1],0)),maxMs:Math.round(Math.max(0,...l.map(x=>x[1])))}})()`);
@@ -319,7 +348,7 @@ const madeRead = async () => {
 };
 const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
-const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() };
+Object.assign(r, { scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
 const launch = await evalPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
@@ -342,7 +371,7 @@ const settle = async () => {
     await sleep(500);
   }
   // The time to the next frame with no change: when it is long, the page is busy by itself and the scenario's time includes that.
-  r.idleFrameMs = await timeIt('()=>{}');
+  r.settledFrameMs = await timeIt('()=>{}');
 };
 if (o.scenario === 'tab') {
   await settle();
@@ -593,7 +622,7 @@ function mapOf(file) {
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
   ['firstFrameMs', r.firstFrameMs], ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
-  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['switchStyleMaxMs', r.switchTrace?.styleMaxMs], ['idleStyleMsPerMin', r.idleStyleMsPerMin], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls],
+  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['switchStyleMaxMs', r.switchTrace?.styleMaxMs], ['idleStyleMsPerMin', r.idleStyleMsPerMin], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls], ['idleFrameMs', r.idleFrameMs],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
@@ -611,7 +640,8 @@ if (liveRead) {
 }
 const made = [['the fader release', r.faderReleaseMade, r.faderReleaseParsed], ['the same place picked again', r.placementSameMade, r.placementSameParsed], [`${o.idle} s idle with the Tap polled`, r.idleMade, r.idleParsed]].filter(([, v]) => typeof v === 'number');
 if (made.length) console.log(`  elements made (HTML parsed): ${made.map(([k, v, p]) => `${v} (${p}) in ${k}`).join('; ')}${r.madeWhere?.length ? `\n    where: ${r.madeWhere.join('; ')}` : ''}`);
-if (r.idleFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.idleFrameMs} ms`);
+if (r.idleFrames) console.log(`  a frame with no change, 5 s after launch: median ${r.idleFrameMs} ms, max ${r.idleFrameMaxMs} ms (${r.idleFrames.join(', ')}); to the next frame from a task ${r.idleFrameNextMs} ms`);
+if (r.settledFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.settledFrameMs} ms (to the next frame from a task)`);
 if (r.faderReleaseWorkMs !== undefined) console.log(`  script + style + layout: ${r.faderReleaseWorkMs} ms in the release, ${r.idleFrameWorkMs} ms in a frame with no change`);
 console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);
 if (r.shifts.length) console.log(`  layout shifts ≥ 0.01: ${r.shifts.map((s) => `${s.value} at ${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
