@@ -148,6 +148,14 @@ still built in one task after the paint (lazy mount): a click in that task waits
   written, its elements stay. Classes, styles and attributes that other code set (rack-*, a paint's `lit`, the fit)
   stay. Only an element that comes or goes, a new tag, or a changed `<select>` swaps the module. The INTERCOM (COMS)
   redraws with `patchRack` too. Test: `node tools/check-patch-in-place.mjs`.
+- `patchRack` with the same HTML it drew last, into the same elements, does nothing: no parse, no compare (#43).
+  Most TAP polls and a fader release give the same HTML again.
+- A view keeps a list of things it shows only while an answer is fresh by counting failed polls, not by the age of
+  the last answer: a hidden view stops its polls, and an age then rebuilds it twice (the transmitter cards and their
+  AES67 TX keys, `data-stream-view.ts aes67Down`, #43).
+- Measure a change against a Tap with `perf-launch.mjs --tap-port N` (a dry-run Tap on a spare port, its own state
+  in a scratch folder; the command is in the tool's comment), never `--live` from a script. It counts the elements
+  made in the release, a second pick of the same place and the idle window (`elements made`, with where).
 - A `resize` listener does nothing for the view switch's dispatched event (`isTrusted` false) if a ResizeObserver
   already watches its box, and nothing at all while its view is hidden.
 

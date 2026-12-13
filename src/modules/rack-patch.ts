@@ -20,6 +20,24 @@ import { updateInPlace } from './patch-in-place';
 
 /** The HTML that each module was drawn from. Why: patchRack compares it with the new HTML. */
 const drawnFrom = new WeakMap<Element, string>();
+/**
+ * The last HTML drawn into each host, with the elements it then held (the bay and its children, or the host's children).
+ * Why (#43): most TAP polls and a fader release give the same HTML again. Before, each call parsed the whole rack and
+ * wrote each module out again to compare (approx. 15-30 ms for FADERS, 48 modules); now the same HTML into the same
+ * elements does nothing.
+ */
+const lastDrawn = new WeakMap<HTMLElement, { html: string; els: Element[] }>();
+/** Gives the elements of a host that patchRack draws: its children and, for one bay, the bay's children. */
+const drawnEls = (host: HTMLElement): Element[] => {
+  const b = host.childElementCount === 1 && host.firstElementChild!.matches('.wbs-bay') ? host.firstElementChild! : null;
+  return b ? [b, ...Array.from(b.children)] : Array.from(host.children);
+};
+/** True when the host holds the same elements, in the same order, as when `els` was taken. */
+const sameEls = (host: HTMLElement, els: Element[]): boolean => {
+  const now = drawnEls(host);
+  return now.length === els.length && now.every((e, i) => e === els[i]);
+};
+
 /** Matches the children that are not modules (blanks and spares). Why: patchRack does not compare them. */
 const SKIP = (c: Element) => c.classList.contains('rack-blank') || c.hasAttribute('data-rack-spare');
 
@@ -32,6 +50,15 @@ const attrs = (e: Element) => Array.from(e.attributes).map((a) => `${a.name}=${a
  * Why: the racks call it at each TAP poll in place of innerHTML (#66).
  */
 export function patchRack(host: HTMLElement, html: string): boolean {
+  const last = lastDrawn.get(host);
+  if (last && last.html === html && sameEls(host, last.els)) return false;
+  const drew = patchRackNow(host, html);
+  lastDrawn.set(host, { html, els: drawnEls(host) });
+  return drew;
+}
+
+/** Draws `html` into `host` (patchRack without its same-HTML check). */
+function patchRackNow(host: HTMLElement, html: string): boolean {
   const t = document.createElement('template');
   t.innerHTML = html;
   const nuRoots = Array.from(t.content.children);

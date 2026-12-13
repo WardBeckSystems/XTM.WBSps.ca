@@ -8,6 +8,7 @@
  *   input      a changed value attribute also sets the input's value
  *   shape      an element that comes or goes, a <select> that changes, or live children that differ: returns false
  *   mutations  a change of values only makes no childList record of elements (bay-fit.ts does not fit again)
+ *   same rack  patchRack with the HTML it drew last does nothing; a change, or a module that other code took out, draws
  *
  * Why: before #43, a rack replaced a whole module for each lit key. This file proves that the update writes only
  * values and keeps the elements. Runs patch-in-place.ts in jsdom.
@@ -84,6 +85,33 @@ const B = '<section class="wbs-mod mf" data-mf-mod="3" style="--pos:0.7"><button
 {
   const live = mount(A);
   check(updateInPlace(live, parse(A), parse(A)) && live.outerHTML === A, 'same: the same drawing changed the module');
+}
+
+// same rack: patchRack (rack-patch.ts) skips the HTML that it drew last into the same elements
+{
+  // rack-ratio.ts (the fit) is a page module: its swapPiece is replaced by a plain replaceWith here.
+  const stub = { name: 'stub-rack-ratio', resolveId: (id) => (id.endsWith('/rack-ratio') ? '\0rack-ratio' : null),
+    load: (id) => (id === '\0rack-ratio' ? 'export const swapPiece = (o, n) => o.replaceWith(n);' : null) };
+  const rp = await build({ input: 'src/modules/rack-patch.ts', plugins: [stub], write: false, output: { format: 'esm' }, logLevel: 'silent' });
+  const { patchRack } = await import(`data:text/javascript;base64,${Buffer.from(rp.output[0].code).toString('base64')}`);
+  const host = document.createElement('div'); document.body.replaceChildren(host);
+  const rack = (a, b) => `<div class="wbs-bay">${a}${b}</div>`;
+  check(patchRack(host, rack(A, A)), 'same rack: the first drawing drew nothing');
+  const first = host.querySelector('section');
+  const recs = [];
+  const mo = new MutationObserver((r) => recs.push(...r)); mo.observe(host, { childList: true, subtree: true, attributes: true, characterData: true });
+  const mk = document.createElement.bind(document);
+  let parsed = 0;
+  document.createElement = (tag, ...r) => { if (tag === 'template') parsed++; return mk(tag, ...r); };
+  check(!patchRack(host, rack(A, A)), 'same rack: the same HTML drew again');
+  document.createElement = mk;
+  check(parsed === 0, `same rack: the same HTML was parsed again (${parsed} template(s))`);
+  recs.push(...mo.takeRecords());
+  check(!recs.length, `same rack: the same HTML made ${recs.length} change(s)`);
+  check(patchRack(host, rack(A, B)) && host.querySelector('section') === first, 'same rack: a changed module was not drawn, or the other was replaced');
+  host.querySelector('.wbs-bay').lastElementChild.replaceWith(document.createElement('section')); // other code took a module out
+  check(patchRack(host, rack(A, B)) && host.querySelectorAll('.mf-name')[1]?.textContent === 'GTR', 'same rack: a module taken out by other code was not drawn again');
+  mo.disconnect();
 }
 
 console.log(bad ? `${bad} fault(s)` : 'patch-in-place: values written in place, elements kept, shape changes refused');
