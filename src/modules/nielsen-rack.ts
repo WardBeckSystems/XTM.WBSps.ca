@@ -6,14 +6,16 @@
  * channel rack of Nielsen decoders. they each need a square VU meter").
  *
  * Each decoder, from top to foot:
- * - INPUT: a red screen. Click it to pick an MXL flow.
+ * - INPUT: a red screen. Click it to pick any audio of the system: the list of every other source picker
+ *   (nielsen-sources.ts; user, 2026-12-13: "i should be able to route any audio into a neilsen").
  * - The square VU of the input. It shows the peak from the TAP (data-stream-view flowLevels), never the audio.
  * - CODE: the last code that the decoder found. It is green while it is fresh.
  * - FOUND: how many codes it found.
  * - The state of the decoder: the watch status of the TAP. It is a yellow alarm while the licensed PCM decoder is
  *   not installed.
  *
- * TAP: apps/watermark, /api/watermark {flow} / {stop} (watermark-feed.ts). This browser keeps the inputs.
+ * TAP: apps/watermark, /api/watermark {flow} / {stop} (watermark-feed.ts). This browser keeps the inputs. A decoder
+ * runs in the TAP only while it has an input (NONE stops its watch).
  * Used by: src/app.ts.
  */
 
@@ -22,7 +24,8 @@ import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
 import { dotName } from '../views/xtm/lib/dot-name';
 import { openDotMenu, type DotChoice } from '../views/xtm/lib/dot-select';
 import { watermarkFeed } from '../app/watermark-feed';
-import { tapBase } from '../core/tap-base';
+import { fetchSources, sourceChoices, sourceName } from './nielsen-sources';
+import type { RackFlow } from '../audio/engine/racks';
 
 /** The number of decoders in the rack. */
 const DECODERS = 8;
@@ -42,7 +45,8 @@ export interface FlowLevels { flowLevels(id: string): { peak: number[] } | null 
 /** The NIELSEN rack: it draws the decoders and sends the picks to the TAP. Why: src/app.ts makes one for the rack. */
 export class NielsenRack {
   private inputs = load();
-  private flows: { id: string; label: string }[] = [];
+  /** The sources as the TAP last gave them (GET /api/racks/flows). */
+  private flows: RackFlow[] = [];
   private shape = '';
 
   constructor(private el: HTMLElement, private levels: FlowLevels | null) {}
@@ -62,21 +66,25 @@ export class NielsenRack {
       const s = (e.target as HTMLElement).closest<HTMLElement>('[data-nl-in]');
       if (!s) return;
       const k = +s.dataset.nlIn!;
-      const choices: DotChoice[] = [{ value: '', label: 'NONE' }, ...this.flows.map((f) => ({ value: f.id, label: f.label, group: 'MXL', title: f.id }))];
-      openDotMenu(s, choices, this.inputs[k] ?? '', (v) => void this.pick(k, v));
+      // Built only now, when the list opens (lazy, #38): the STREAM MANAGER of every flow picker.
+      const choices: DotChoice[] = sourceChoices(this.flows);
+      openDotMenu(s, choices, this.inputs[k] ?? '', (v) => void this.pick(k, v), undefined, `ND-${k + 1} input`);
     });
     this.render();
     return this;
   }
 
-  /** Gets the flows that a decoder can take (the MXL domain of the TAP). Why: the INPUT menu lists them. */
+  /** Gets the sources that a decoder can take: any audio of the TAP (nielsen-sources.ts). Why: the INPUT list shows them. */
   private async list(): Promise<void> {
-    try {
-      const d = await (await fetch(`${tapBase()}/api/mxl`, { cache: 'no-store' })).json();
-      this.flows = (d.flows ?? []).map((f: { flow_id: string; label?: string }) => ({ id: f.flow_id, label: (f.label || f.flow_id).toUpperCase().slice(0, 16) }));
-      // A TAP that restarts forgets the watches. Ask again for each input that this browser keeps.
-      for (const id of this.inputs) if (id && !watermarkFeed.watches.some((w) => w.id === `flow:${id}`)) void watermarkFeed.watch({ flow: id });
-    } catch { /* no TAP */ }
+    const flows = await fetchSources();
+    if (!flows) return; // no TAP
+    const names = (fs: RackFlow[]) => fs.map((f) => f.id + f.label).join();
+    const renamed = names(flows) !== names(this.flows);
+    this.flows = flows;
+    // A TAP that restarts forgets the watches, and a source that was gone (an ingest, a receiver) can come back. Ask
+    // again for each input that this browser keeps.
+    for (const id of new Set(this.inputs)) if (id && !watermarkFeed.watches.some((w) => w.id === `flow:${id}`)) void watermarkFeed.watch({ flow: id });
+    if (renamed) this.render();
   }
 
   /** Sets the input of decoder `k` and tells the TAP. Why: the user picks an input on the INPUT screen. */
@@ -97,7 +105,7 @@ export class NielsenRack {
       const id = this.inputs[k] ?? '', w = id ? watermarkFeed.watches.find((x) => x.id === `flow:${id}`) : undefined;
       const last = id ? [...watermarkFeed.found].reverse().find((d) => d.watch === `flow:${id}`) : undefined;
       const fresh = !!last && now - last.at_ms < FRESH_MS;
-      const name = id ? (this.flows.find((f) => f.id === id)?.label ?? id.toUpperCase()) : 'NONE';
+      const name = id ? sourceName(this.flows, id) : 'NONE';
       const state = !online ? 'NO TAP' : !id ? 'IDLE' : dec && !dec.pcm ? 'NO DECODER' : (w?.status ?? 'STARTING').toUpperCase();
       const title = dec && !dec.pcm ? `the licensed PCM decoder is not installed (${dec.why ?? ''}): ${(dec.search ?? []).join(' or ')}` : w?.status ?? '';
       return `<section class="wbs-mod nl-mod${online ? '' : ' ir-idle'}" data-nl="${k}" aria-label="${esc(`NIELSEN DECODER ${k + 1}`)}">

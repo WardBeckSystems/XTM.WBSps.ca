@@ -18,6 +18,7 @@
 import { inserts } from './inserts';
 import { ShownTimer } from '../../modules/visible-loop';
 import { tapBase } from '../../core/tap-base';
+import { namedFlows } from './flow-names';
 
 /** The local TAP's address. */
 const DAEMON = tapBase();
@@ -55,17 +56,8 @@ class Racks {
   mods: Record<string, RackModule> = {};
   /** The flows as the TAP gives them. */
   private raw: RackFlow[] = [];
-  /**
-   * Gives each MXL flow. The router's outputs get the name of their POD-22 and of what is routed into them.
-   *
-   * Why: the user asked for them in the list (user, 2026-12-09: "the outputs of these POD 22 should show up in the
-   * list", "since they are a decision they generate something").
-   */
-  get flows(): RackFlow[] {
-    const wr = (window as unknown as { xtmWebRouter?: { routerOutLabel?: (n: number) => string } }).xtmWebRouter;
-    if (!wr?.routerOutLabel) return this.raw;
-    return this.raw.map((f) => { const r = /^wbs-router-out-(\d+)$/.exec(f.id); return r ? { ...f, label: wr.routerOutLabel!(+r[1]) } : f; });
-  }
+  /** Gives each MXL flow with its known name (namedFlows). Why: the faces' pickers list them. */
+  get flows(): RackFlow[] { return namedFlows(this.raw); }
   /** True when the TAP answered the last poll. */
   online = false;
   /** The count of the TAP's answers. A view draws its meters again only when this changed. */
