@@ -57,6 +57,7 @@ import { initGestureHints } from './app/gesture-hints';
 import { initModulePage } from './modules/module-page';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initNoSound } from './app/no-sound';
+import { initSiteUpdate } from './app/site-update';
 import { watchBays } from './modules/wbs-module';
 import { TimingView } from './views/timing-view';
 import { DiscoveryView } from './views/discovery-view';
@@ -471,6 +472,7 @@ export async function initApp(): Promise<void> {
   initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();
   initNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
+  initSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initMetersPreview();
 
