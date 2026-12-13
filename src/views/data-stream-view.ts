@@ -41,7 +41,7 @@ import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
 import { ScanalyzerEye } from './scanalyzer-eye';
-import { type MeterArt } from '../../WebRouter/src';
+import { type MeterArt, Tx8 } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
@@ -91,6 +91,8 @@ export class DataStreamView {
   /** The VU meter of the console (set by the host). Why: the phase meters use its art. */
   meterArt: (() => MeterArt | null) | null = null;
   ringsHost: HTMLElement | null = null;
+  /** The TX-8 modules (WebRouter/src/tx8.ts): a box-less holder put first in the transmitters' bay after each redraw of it. */
+  private tx8Set: HTMLElement | null = null;
 
   /** Finds an element in the data tab, then in the MXL ring card that moved into the Transmitters tab. */
   private $(sel: string): HTMLElement | null {
@@ -122,6 +124,16 @@ export class DataStreamView {
     const ringsHost = document.getElementById('mxlRingsStage');
     const buffer = this.container.querySelector('.rc-data-buffer');
     if (ringsHost && buffer) { ringsHost.appendChild(buffer); this.ringsHost = ringsHost; }
+    // The TX-8s first in the transmitters' rack (XTM.WBSps.ca#49): each transmitter's on / off key and lamp. The holder
+    // has no box (display: contents), so its modules are pieces of the bay; the poll runs while the bay shows.
+    const txBay = this.$('#rcFlowRings');
+    if (txBay && !this.tx8Set) {
+      this.tx8Set = document.createElement('div');
+      this.tx8Set.className = 'wr-tx8-set';
+      this.tx8Set.style.display = 'contents';
+      txBay.prepend(this.tx8Set);
+      new Tx8(this.tx8Set, { shownBy: txBay });
+    }
     this.cacheNeedles();
     const wm = this.container.querySelector('#rcWatermarkBox') as HTMLElement | null;
     if (wm) new WatermarkBox(wm, () => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
@@ -829,6 +841,7 @@ export class DataStreamView {
           }
           return out.join('');
         })();
+      if (this.tx8Set) grid.prepend(this.tx8Set); // The TX-8s stay first (the innerHTML above took them out).
       grid.querySelectorAll<HTMLElement>('[data-tx-group]').forEach((el) => {
         const g = el.dataset.txGroup!;
         setDotName(el, (TX_GROUPS[g] ?? g).toUpperCase(), 8, 'yellow');
