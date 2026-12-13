@@ -86,8 +86,15 @@ theme as `assets/theme-<mode>-<hash>.css` and puts a script at the end of `<head
 their addresses. `index.html` `xtmBootSkin` picks the theme and `xtmThemeCss` writes its `<link>` before the first
 paint; `applyMode` turns the new theme on and the old one off (`media="not all"`). After load the other five load in
 the background, off, so a switch applies at once. Render-blocking CSS at `#fadersroute+b=openfield`: 510 → 408 kB.
-The rest is the views' CSS (all module repos' `web/*.css` in `css/xtm.css`): it moves with each view when a view's
-code loads on its first show (#100: the views' JS now loads with each view; their CSS is still in `css/xtm.css`).
+A view's CSS with its view (#45, 26.12.13): 28 module repos' `web/*.css` (COMS, A566, STAGE, the NMOS / Ember+ / SNMP
+/ MIDI tabs, SPROCKETS, …) are not in `css/xtm.css` now. `tools/view-css-plugin.mjs` (`VIEW_CSS`) puts the CSS import
+on the code of its repo's `web/` folder, so Vite loads it with that view's chunk (#100), before the chunk's code runs.
+The build fails when such a CSS lands in a chunk that loads at launch. The cascade stays as it was: `css/xtm.css`, the
+views' CSS, `css/xtm-tail.css` (popout … a11y, the old end of `css/xtm.css`), the theme. Vite appends a chunk's
+`<link>` to `<head>`; `index.html` `xtmCssBeforeTail` puts it before the tail instead. Render-blocking CSS at launch:
+409 → 340 kB (`main-*.css` 387 → 276 kB, tail 41 kB, theme 20-44 kB). Still over the 150 kB budget: what is left is
+the CSS of code that runs at launch (WebRouter 86 kB raw, routing-console, wbs-modules, the footer, Loudness, LTC,
+Monitor, Generators, the venue) and FADERS (its `mf-…` classes are also on the A566, STAGE and NIELSEN racks).
 
 `:has()` audit (#45): 55 → 44. `tools/check-themes.mjs` fails over `HAS_MAX` and on a new `:has()` with a descendant
 argument on a big subtree (html, body, a stage, `.routing-unit`, a bay, a rack, the footer); `:has(> x)` is fine.

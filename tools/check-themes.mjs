@@ -5,11 +5,13 @@
  *
  *  - no stylesheet outside css/themes/ may name a theme class (.theme-…);
  *  - every selector in css/themes/<theme>.css names its own theme's class, and no other theme's;
- *  - css/xtm.css does not import a theme (#45): the page loads only the theme it shows (index.html xtmThemeCss,
- *    tools/theme-css-plugin.mjs), and each theme of the plugin has its file here.
+ *  - css/xtm.css and css/xtm-tail.css do not import a theme (#45): the page loads only the theme it shows
+ *    (index.html xtmThemeCss, tools/theme-css-plugin.mjs), and each theme of the plugin has its file here.
+ *  - The checks cover css/xtm.css, css/xtm-tail.css, the views' CSS (tools/view-css-plugin.mjs VIEW_CSS: each loads
+ *    with its view, #45) and the themes.
  *
  * And the :has() audit (#45): each :has() makes the style calculation of the 100k-element page dearer.
- *  - no more than HAS_MAX :has( in css/xtm.css and the themes (lower HAS_MAX when you take one out);
+ *  - no more than HAS_MAX :has( in all of those (lower HAS_MAX when you take one out);
  *  - no :has() with a descendant argument on a big subtree (html, body, a stage, .routing-unit, a bay, a rack, the
  *    footer). A child argument (:has(> x)) is fine: it is checked again only when a child changes. Use a class that
  *    the JS sets in its place. The ones in HAS_BIG_LEFT are known (#45, left open) and allowed until they go.
@@ -23,7 +25,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { THEMES as MODES } from './theme-css-plugin.mjs';
+import { THEMES as MODES, TAIL } from './theme-css-plugin.mjs';
+import { VIEW_CSS } from './view-css-plugin.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const postcss = createRequire(path.join(root, 'package.json'))('postcss');
@@ -62,10 +65,12 @@ const walk = (f) => {
   files.push(f);
 };
 walk(path.join(root, 'css/xtm.css'));
+walk(path.join(root, TAIL));
+for (const v of VIEW_CSS) walk(path.join(root, v.css));
 
 const themeDir = path.join(root, 'css/themes');
 const bad = [];
-for (const f of files) if (path.dirname(f) === themeDir) bad.push(`${path.relative(root, f)}: imported by css/xtm.css (#45: a theme is loaded only when it shows, index.html xtmThemeCss)`);
+for (const f of files) if (path.dirname(f) === themeDir) bad.push(`${path.relative(root, f)}: imported by css/xtm.css or css/xtm-tail.css (#45: a theme is loaded only when it shows, index.html xtmThemeCss)`);
 for (const [mode, t] of Object.entries(MODES)) if (!THEMES[t]) bad.push(`tools/theme-css-plugin.mjs: ${mode} → css/themes/${t}, not one of the themes here`);
 for (const t of Object.keys(THEMES)) {
   if (!fs.existsSync(path.join(themeDir, t))) bad.push(`css/themes/${t}: missing`);

@@ -1,0 +1,17 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The tail of the app's CSS (#45): the parts that come after the views' CSS and before the theme.
+   Why a separate sheet: a view's CSS now loads with the view's code (tools/view-css-plugin.mjs), as a <link> that
+   index.html puts before this sheet (xtmCssBeforeTail). These parts were last in css/xtm.css, after every module's
+   CSS, and must stay after them, so a rule of equal weight here still wins (the narrow sizes, the APK layout, a11y).
+   index.html writes it while <head> parses, so the first paint waits for it (tools/theme-css-plugin.mjs builds it). */
+@import "./components/popout.css";
+@import "./components/quad.css";
+@import "./components/rack-pan.css";
+@import "./components/tiny.css";
+@import "./components/small.css";
+@import "./components/insert-rack.css";
+@import "./components/m460-console.css";
+@import "./components/ui-scale.css";
+@import "./components/logic.css";
+@import "./components/apk-layout.css";
+@import "./components/a11y.css";

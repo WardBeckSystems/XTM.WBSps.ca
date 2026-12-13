@@ -122,8 +122,10 @@
   </script>
   <!-- The theme's stylesheet (#45): css/xtm.css carries no theme; the page loads only the theme it shows. The build
        (tools/theme-css-plugin.mjs) puts a script at the end of <head>, after the main stylesheet, that sets
-       window.XTM_THEME_CSS (the file of each theme) and calls xtmThemeCss(xtmBootSkin(), true). applyMode calls
-       xtmThemeCss on each theme change. -->
+       window.XTM_THEME_CSS (the file of each theme) and window.XTM_TAIL_CSS (css/xtm-tail.css), and calls
+       xtmThemeCss(xtmBootSkin(), true). applyMode calls xtmThemeCss on each theme change.
+       The cascade, first to last: css/xtm.css, the views' CSS (each with its view, tools/view-css-plugin.mjs),
+       css/xtm-tail.css, the theme. -->
   <script>
     /** The skin a link asks for: ?mode=, ?console=, ?theme=, #skin or #view/skin, else null. #mxl alone is the
         transmitters view, not the MXL skin. Why: xtmBootSkin and the boot code at the end of <body> (it keeps a
@@ -172,9 +174,33 @@
         stylesheet (the themes stay last in the cascade). After load, the other five load in the background, off.
         Why: one theme is on at a time, so the other five cost nothing on the critical path (#45), and a theme switch
         later finds its stylesheet loaded: no frame shows the page without its theme. */
+    /** Puts each stylesheet that Vite adds later (a view's CSS, with its code: tools/view-css-plugin.mjs) before
+        css/xtm-tail.css, not at the end of <head>. Only a <link rel="stylesheet"> with no id (the build) and a
+        <style data-vite-dev-id> (the dev server) move; the theme's <link>s (id xtmTheme-…) and any other element
+        are added as before.
+        Why: Vite adds a chunk's CSS with document.head.appendChild, so it would come after the tail and the theme.
+        In css/xtm.css these parts were before them, and a theme or tail rule of the same weight must still win (#45). */
+    window.xtmCssBeforeTail = function () {
+      var head = document.head;
+      if (head.xtmBeforeTail) return;
+      head.xtmBeforeTail = true;
+      var append = head.appendChild;
+      head.appendChild = function (node) {
+        var tail = document.getElementById('xtmCssTail');
+        var view = node && ((node.tagName === 'LINK' && node.rel === 'stylesheet' && !node.id) ||
+          (node.tagName === 'STYLE' && node.hasAttribute('data-vite-dev-id')));
+        if (view && tail && tail.parentNode === head) return head.insertBefore(node, tail);
+        return append.call(head, node);
+      };
+    };
     window.xtmThemeCss = function (mode, boot) {
       var map = window.XTM_THEME_CSS;
       if (!map) return;
+      // the tail of the app's CSS, before the theme, while the page parses (the first paint waits for it) (#45)
+      if (boot && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
+        document.write('<link rel="stylesheet" id="xtmCssTail" href="' + window.XTM_TAIL_CSS + '">');
+        window.xtmCssBeforeTail();
+      }
       // applyMode's rule: a mode it does not know is Ward-Beck.com
       var want = map[mode] ? mode : 'wbs-dark';
       Object.keys(map).forEach(function (k) {

@@ -44,56 +44,18 @@
 @import "../Monitor.WBSps.ca/web/monitor.css";
 @import "./components/masking-tape.css";
 @import "components/pg-fader.css";
-@import "../P160.WBSps.ca/web/p160.css";
 @import "../LTC.WBSps.ca/web/ltc.css";
-@import "../Timer.WBSps.ca/web/timer.css";
 @import "../LTC.WBSps.ca/web/skotel.css";
-@import "../PreMix.WBSps.ca/web/premix.css";
-@import "../PL400.WBSps.ca/web/pl400.css";
-@import "../Cart-Library.WBSps.ca/web/library.css";
-@import "../PLACE.STAGE.WBSps.ca/web/stage.css";
 @import "../src/modules/venue/venue.css";
 @import "../Faders.WBSps.ca/web/faders.css";
 @import "../Channels.WBSps.ca/web/channels.css";
-@import "../A566.WBSps.ca/web/a566.css";
 @import "../Loudness.WBSps.ca/web/dbfs-modules.css";
-@import "../COMS.WBSps.ca/web/coms.css";
-@import "../Distribution.WBSps.ca/web/distribution.css";
-@import "../CLD.WBSps.ca/web/cld.css";
-@import "../ANC.WBSps.ca/web/anc.css";
-@import "../NDI.WBSps.ca/web/ndi.css";
-@import "../MXL-Explorer.WBSps.ca/web/mxl-explorer.css";
-@import "../Browser.WBSps.ca/web/browser.css";
-@import "../Stream-Deck.WBSps.ca/web/streamdeck.css";
-@import "../RPC.WBSps.ca/web/rpc.css";
 @import "../Computer.WBSps.ca/web/computer.css";
-@import "../Statebase.WBSps.ca/web/statebase.css";
-@import "../NMOS-IS-04.WBSps.ca/web/is04.css";
-@import "../NMOS-IS-12.WBSps.ca/web/is12.css";
-@import "../NMOS-BCP-008.WBSps.ca/web/bcp008.css";
-@import "../NMOS-IS-07.WBSps.ca/web/is07.css";
-@import "../Ember-Plus.WBSps.ca/web/ember.css";
-@import "../SNMP.WBSps.ca/web/snmp.css";
-/* MIDI: a tab of CONTROL (MIDI.WBSps.ca: the TAP's MIDI layer and the MIDI ANALYZER) */
-@import "../MIDI.WBSps.ca/web/midi.css";
-/* SMPTE ST 2138: a tab of the Discovery bay (SMPTE-ST2138.WBSps.ca) */
-@import "../SMPTE-ST2138.WBSps.ca/web/st2138.css";
-@import "../Reverb.WBSps.ca/web/reverb.css";
 @import "../Echo.WBSps.ca/web/echo.css";
-@import "../Sprockets.WBSps.ca/web/sprockets.css";
-@import "../Scanalyzers.WBSps.ca/web/scanalyzers.css";
 @import "../Visualizers.WBSps.ca/web/visualizers.css";
-@import "./components/popout.css";
-@import "./components/quad.css";
-@import "./components/rack-pan.css";
-@import "./components/tiny.css";
-@import "./components/small.css";
-@import "./components/insert-rack.css";
-@import "./components/m460-console.css";
-@import "./components/ui-scale.css";
-@import "./components/logic.css";
-@import "./components/apk-layout.css";
-@import "./components/a11y.css";
+/* The views' own CSS is not imported here (#45): a module repo's web/*.css whose code loads only with its view
+   (#100, import()) comes with that code (tools/view-css-plugin.mjs VIEW_CSS), after this sheet and before the tail.
+   The tail (popout ... a11y) is its own sheet, css/xtm-tail.css, after the views' CSS: it was after them here. */
 /* The themes, one file each (user, 2026-12-03: a theme's rules live only in its own file), are not imported here (#45):
    the page loads only the theme it shows, as its own stylesheet after this one (index.html xtmThemeCss,
    tools/theme-css-plugin.mjs). They stay last in the cascade. */

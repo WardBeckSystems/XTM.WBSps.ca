@@ -17,6 +17,8 @@
  * Used by: controls.html (its only script).
  */
 import '../../css/xtm.css';
+// the tail of the app's CSS, after css/xtm.css and before the themes, as in the app (#45, index.html xtmCssBeforeTail)
+import '../../css/xtm-tail.css';
 // the six themes: the app loads only the one it shows (#45, index.html xtmThemeCss); this page switches between all six
 import '../../css/themes/wbs-ca.css';
 import '../../css/themes/wbs-com.css';
