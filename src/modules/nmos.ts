@@ -7,7 +7,7 @@
  * modules show the same TOOLKIT key. A module does not import another module (docs/DOCUMENTATION.md §4). Each face
  * imports the parts from this file. Only this file knows where the IS-04 repository is.
  *
- * Used by: NMOS-IS-05.WBSps.ca, NMOS-IS-07.WBSps.ca and NMOS-IS-12.WBSps.ca (web/index.ts).
+ * Used by: NMOS-IS-05.WBSps.ca, NMOS-IS-07.WBSps.ca, NMOS-IS-12.WBSps.ca and NMOS-BCP-008.WBSps.ca (web/index.ts).
  */
 
 export { esc, nmosModule, nmosRow, nmosFields, setFoot } from '../../NMOS-IS-04.WBSps.ca/web/nmos-module';
