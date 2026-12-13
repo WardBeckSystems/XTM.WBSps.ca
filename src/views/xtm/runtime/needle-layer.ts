@@ -20,12 +20,18 @@
  * the MXL square movements and the dual-meter mode keep the SVG needles (runtime/needles.ts writes either).
  * Used by: views/xtm-view.ts.
  */
-import { VW, VH, MX, MH, MYc } from '../layout/wbs-layout';
+import { VW, VH, MX, MW, MH, MYc } from '../layout/wbs-layout';
 
 /** The opening of the bezel of meter centre cx, per theme done: [x, y, w, h] in panel units. */
 const WINDOW: Record<string, (cx: number) => [number, number, number, number]> = {
   // Ward-Beck.ca: the window of the half-thickness Bakelite bezel (meter/chamber.ts bezelRim, .bezel-wbs).
   'theme-wbs-ca': (cx) => [cx - 288, MYc - MH / 2, 576, 211],
+  // Ward-Beck.com: the thin modern rim (.modern-bezel): the whole window of the meter (its clip, meter-shell.ts xmcN).
+  'theme-wbs-dark': (cx) => [cx - MW / 2, MYc - MH / 2, MW, MH],
+  // McCurdyRadio.com: the same thin modern rim.
+  'theme-mccurdy': (cx) => [cx - MW / 2, MYc - MH / 2, MW, MH],
+  // McCurdyRadio.ca: the window of the full-thickness Bakelite bezel (chamber.ts bezelRim, .bezel-mc).
+  'theme-mccurdy-dark': (cx) => [cx - 274, MYc - MH / 2, 548, 212],
 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
