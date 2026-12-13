@@ -259,6 +259,18 @@ const longTasks = (from = 0) => evalPage(`(()=>{const l=__perf.lt.filter(x=>x[0]
  * Times a change in the page: from the start of FN to the frame after it is drawn.
  * Why: a release or a pick is fast only when its work and its next frame are done; the sync part alone hides a rebuild in the frame.
  */
+/**
+ * Counts the elements the page makes (added with their children) from now until `madeRead()`.
+ * Why: #43 asks that a fader release and a Tap poll with no change re-create no elements; an update in place adds none.
+ */
+const madeStart = () => evalPage(`(()=>{__perf.made=0;__perf.where={};__perf.mo?.disconnect();__perf.mo=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){const k=(m.target.id||m.target.className?.baseVal||m.target.className||m.target.nodeName)+' > '+n.nodeName.toLowerCase()+(n.classList?.[0]?'.'+n.classList[0]:'');__perf.where[k]=(__perf.where[k]||0)+1;__perf.made+=1+n.getElementsByTagName('*').length}});
+  __perf.mo.observe(document,{childList:true,subtree:true});return true})()`);
+/** Stops the count of `madeStart` and gives it. */
+const madeRead = async () => {
+  const m = await evalPage(`(()=>{__perf.mo?.disconnect();__perf.mo=null;return {made:__perf.made,where:Object.entries(__perf.where).sort((a,b)=>b[1]-a[1]).slice(0,5)}})()`);
+  (r.madeWhere ??= []).push(...m.where.map(([k, n]) => `${n}× ${k}`));
+  return m.made;
+};
 const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
 const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() };
@@ -333,8 +345,19 @@ if (o.scenario === 'tab') {
     f.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));for(let i=0;i<5;i++)f.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
   await sleep(500);
   // The release alone is timed: the pointer up and the change that a range input sends when it is let go.
+  // The work of the browser (script + style + layout) in the release, and in a frame with no change just before it:
+  // on a busy machine the time to the next frame swings with other work; the difference of the two is the release's own.
+  const work = async () => { const m = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); return ((m.ScriptDuration ?? 0) + (m.RecalcStyleDuration ?? 0) + (m.LayoutDuration ?? 0)) * 1000; };
+  let w0 = await work();
+  await timeIt('()=>{}');
+  r.idleFrameWorkMs = Math.round((await work()) - w0);
+  await madeStart();
+  w0 = await work();
   r.faderReleaseMs = moved ? await timeIt(`()=>{const f=__perf.f;f.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}`) : null;
+  r.faderReleaseWorkMs = Math.round((await work()) - w0);
   if (r.faderReleaseMs === null) r.note = 'no fader level on #faders';
+  await sleep(500);
+  r.faderReleaseMade = await madeRead();
 } else if (o.scenario === 'placement') {
   await evalPage(`location.hash='#places'`);
   await sleep(1000);
@@ -346,6 +369,11 @@ if (o.scenario === 'tab') {
   if (r.placementMs === null) r.note = 'no place to pick (no [data-pick] keys)';
   await sleep(1000);
   r.placementLongTasks = await longTasks(from);
+  // The second pick of the same place changes nothing: it must make no element (#43: no change, no rebuild).
+  await madeStart();
+  await evalPage(`dispatchEvent(new CustomEvent('xtm-pick',{detail:{view:'places',field:localStorage.getItem('xtm.places.pick')||''}}))`);
+  await sleep(1000);
+  r.placementSameMade = await madeRead();
 } else if (o.scenario === 'clicks') {
   await settle();
   r.clicks = await clickKeys(Number(o.clicks));
@@ -356,7 +384,9 @@ if (o.scenario === 'tab') {
 // 4. The idle Tap traffic (only when the page can reach the Tap).
 if (tapReach) {
   counting = true;
+  await madeStart();
   await sleep(Number(o.idle) * 1000);
+  r.idleMade = await madeRead();
   counting = false;
   r.flowKBps = +(tapBytes.flow / 1024 / Number(o.idle)).toFixed(2);
   r.tapKBps = +(tapBytes.all / 1024 / Number(o.idle)).toFixed(2);
@@ -508,7 +538,10 @@ console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  
 for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
 if (tapReach) console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
 else console.log(`  Tap requests blocked: ${r.blockedTapRequests}`);
+const made = [['the fader release', r.faderReleaseMade], ['the same place picked again', r.placementSameMade], [`${o.idle} s idle with the Tap polled`, r.idleMade]].filter(([, v]) => typeof v === 'number');
+if (made.length) console.log(`  elements made: ${made.map(([k, v]) => `${v} in ${k}`).join('; ')}${r.madeWhere?.length ? `\n    where: ${r.madeWhere.join('; ')}` : ''}`);
 if (r.idleFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.idleFrameMs} ms`);
+if (r.faderReleaseWorkMs !== undefined) console.log(`  script + style + layout: ${r.faderReleaseWorkMs} ms in the release, ${r.idleFrameWorkMs} ms in a frame with no change`);
 console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);
 if (r.shifts.length) console.log(`  layout shifts ≥ 0.01: ${r.shifts.map((s) => `${s.value} at ${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
 if (r.tabShifts?.length) console.log(`  layout shifts ≥ 0.01 after the switch: ${r.tabShifts.map((s) => `${s.value} at +${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
