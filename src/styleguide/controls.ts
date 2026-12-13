@@ -17,6 +17,13 @@
  * Used by: controls.html (its only script).
  */
 import '../../css/xtm.css';
+// the six themes: the app loads only the one it shows (#45, index.html xtmThemeCss); this page switches between all six
+import '../../css/themes/wbs-ca.css';
+import '../../css/themes/wbs-com.css';
+import '../../css/themes/mxl.css';
+import '../../css/themes/apk.css';
+import '../../css/themes/mccurdy-ca.css';
+import '../../css/themes/mccurdy-com.css';
 import { key, group, module, SPACER, esc } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
 import { stepHtml, paintStep, type StepOpt } from '../views/xtm/lib/dot-step';

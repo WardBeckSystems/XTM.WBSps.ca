@@ -4,13 +4,22 @@
  * every rule for a theme lives in css/themes/<theme>.css, and nowhere else.
  *
  *  - no stylesheet outside css/themes/ may name a theme class (.theme-…);
- *  - every selector in css/themes/<theme>.css names its own theme's class, and no other theme's.
+ *  - every selector in css/themes/<theme>.css names its own theme's class, and no other theme's;
+ *  - css/xtm.css does not import a theme (#45): the page loads only the theme it shows (index.html xtmThemeCss,
+ *    tools/theme-css-plugin.mjs), and each theme of the plugin has its file here.
+ *
+ * And the :has() audit (#45): each :has() makes the style calculation of the 100k-element page dearer.
+ *  - no more than HAS_MAX :has( in css/xtm.css and the themes (lower HAS_MAX when you take one out);
+ *  - no :has() with a descendant argument on a big subtree (html, body, a stage, .routing-unit, a bay, a rack, the
+ *    footer). A child argument (:has(> x)) is fine: it is checked again only when a child changes. Use a class that
+ *    the JS sets in its place. The ones in HAS_BIG_LEFT are known (#45, left open) and allowed until they go.
  *
  * Run: node tools/check-themes.mjs   (exit 1 with a list when a rule is out of place)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { THEMES as MODES } from './theme-css-plugin.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const postcss = createRequire(path.join(root, 'package.json'))('postcss');
@@ -25,6 +34,26 @@ const THEMES = {
   'mccurdy-com.css': ['theme-mccurdy', 'theme-mccurdy-light'],
 };
 
+/**
+ * The most :has( allowed in all the app's CSS (#45: 55 at the finding, 52 now). Why: a new :has() is seen in review.
+ * 55 until the XTM's Generators.WBSps.ca pointer includes the removal of its three dead #reftonesStage:has(.wbs-rack)
+ * rules; then 52, and take those three out of HAS_BIG_LEFT.
+ */
+const HAS_MAX = 55;
+/** A compound selector that is a big subtree. Why: a :has() with a descendant argument there restyles a big part of the page. */
+const BIG = /(^|[\s>+~,(])(html|body|footer|\.routing-unit|\.wbs-bay|\.wbs-rack|\.routing-console-rack|#[A-Za-z0-9]+Stage)(?=[.#[:]|$)[^\s>+~,]*:has\(\s*(?!>)/;
+/** The :has() on big subtrees that are known and left (#45). Why: the check fails on a new one, not on these. */
+const HAS_BIG_LEFT = new Set([
+  'css/components/wbs-modules.css  .routing-unit:has(.wbs-bay)',
+  'css/components/wbs-modules.css  .routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay)',
+  'css/components/wbs-modules.css  .routing-unit:has(.wbs-bay) .routing-aux-panels > .wbs-bay',
+  // dead (no .wbs-rack in any view), removed in Generators.WBSps.ca; here until the XTM's pointer moves
+  'Generators.WBSps.ca/web/generators-bitset.css  #reftonesStage:has(.wbs-rack):not([style*="display: none"])',
+  'Generators.WBSps.ca/web/generators-bitset.css  #reftonesStage:has(.wbs-rack) > .routing-console-rack',
+  'Generators.WBSps.ca/web/generators-bitset.css  #reftonesStage:has(.wbs-rack) .routing-aux-panels',
+  'Faders.WBSps.ca/web/faders.css  html:has(#fadersStage:not([style*="display: none"])):has(#fadersRouteStage:not([style*="display: none"])) .mf-turn:not(.mf-eq)',
+]);
+
 const files = [];
 const walk = (f) => {
   const s = fs.readFileSync(f, 'utf8');
@@ -35,15 +64,27 @@ walk(path.join(root, 'css/xtm.css'));
 
 const themeDir = path.join(root, 'css/themes');
 const bad = [];
-for (const f of files) {
+for (const f of files) if (path.dirname(f) === themeDir) bad.push(`${path.relative(root, f)}: imported by css/xtm.css (#45: a theme is loaded only when it shows, index.html xtmThemeCss)`);
+for (const [mode, t] of Object.entries(MODES)) if (!THEMES[t]) bad.push(`tools/theme-css-plugin.mjs: ${mode} → css/themes/${t}, not one of the themes here`);
+for (const t of Object.keys(THEMES)) {
+  if (!fs.existsSync(path.join(themeDir, t))) bad.push(`css/themes/${t}: missing`);
+  else if (!Object.values(MODES).includes(t)) bad.push(`css/themes/${t}: no mode loads it (tools/theme-css-plugin.mjs THEMES)`);
+}
+const sheets = [...files, ...Object.keys(THEMES).map((t) => path.join(themeDir, t)).filter((f) => fs.existsSync(f))];
+
+let hasCount = 0;
+for (const f of sheets) {
   const rel = path.relative(root, f);
   const own = path.dirname(f) === themeDir ? THEMES[path.basename(f)] : null;
   if (path.dirname(f) === themeDir && !own) { bad.push(`${rel}: not one of the themes (${Object.keys(THEMES).join(', ')})`); continue; }
-  postcss.parse(fs.readFileSync(f, 'utf8')).walkRules((r) => {
+  const src = fs.readFileSync(f, 'utf8');
+  hasCount += src.replace(/\/\*[\s\S]*?\*\//g, '').split(':has(').length - 1;
+  postcss.parse(src).walkRules((r) => {
     if (r.parent.type === 'atrule' && /keyframes/i.test(r.parent.name)) return;
     for (const sel of r.selectors) {
-      const used = [...new Set([...sel.matchAll(/\.(theme-[a-z-]+)/g)].map((m) => m[1]))];
       const at = `${rel}:${r.source.start.line}  ${sel}`;
+      if (BIG.test(sel) && !HAS_BIG_LEFT.has(`${rel}  ${sel}`)) bad.push(`${at}\n    :has() with a descendant argument on a big subtree (#45): use a class that the JS sets, or :has(> …)`);
+      const used = [...new Set([...sel.matchAll(/\.(theme-[a-z-]+)/g)].map((m) => m[1]))];
       if (!own) { if (used.length) bad.push(`${at}\n    names ${used.join(', ')} outside css/themes/`); continue; }
       if (!used.some((c) => own.includes(c))) bad.push(`${at}\n    does not name its theme (${own.join(' / ')})`);
       const other = used.filter((c) => !own.includes(c));
@@ -51,10 +92,10 @@ for (const f of files) {
     }
   });
 }
-for (const t of Object.keys(THEMES)) if (!files.includes(path.join(themeDir, t))) bad.push(`css/themes/${t}: not imported by css/xtm.css`);
+if (hasCount > HAS_MAX) bad.push(`${hasCount} :has( in the app's CSS, more than ${HAS_MAX} (#45): use a class that the JS sets, or raise HAS_MAX in review`);
 
 if (bad.length) {
-  console.error(`✘ themes not separate: ${bad.length} rule(s)\n` + bad.join('\n'));
+  console.error(`✘ themes not separate, or :has() over budget: ${bad.length} rule(s)\n` + bad.join('\n'));
   process.exit(1);
 }
-console.log(`✔ themes separate: ${Object.keys(THEMES).length} theme files, no theme class anywhere else (${files.length} stylesheets)`);
+console.log(`✔ themes separate: ${Object.keys(THEMES).length} theme files, loaded one at a time, no theme class anywhere else (${sheets.length} stylesheets); ${hasCount} :has( (max ${HAS_MAX}), none new on a big subtree`);

@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { themeCss } from './tools/theme-css-plugin.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -30,7 +31,8 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(APP_VERSION),
     __BUILD_STAMP__: JSON.stringify(APP_VERSION)
   },
-  plugins: [versionFile()],
+  // each theme its own stylesheet, loaded when it shows (#45: tools/theme-css-plugin.mjs)
+  plugins: [versionFile(), themeCss(__dirname)],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

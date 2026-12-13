@@ -44,6 +44,19 @@ another path. Built at launch: the meters, the POD-22, the data tab, the router 
 generators and NIELSEN. Launch DOM at `#fadersroute+b=openfield`: 90.5k → 23.5k elements. What is left over 15k: the
 FADER ROUTE on screen (9.2k) and the router's hidden crosspoint table (`routingStage`, 4.5k, `WebRouter.mount()`).
 
+Themes on demand (#45, 26.12.12): `css/xtm.css` does not import the six themes. `tools/theme-css-plugin.mjs` writes each
+theme as `assets/theme-<mode>-<hash>.css` and puts a script at the end of `<head>` (after the main stylesheet) with
+their addresses. `index.html` `xtmBootSkin` picks the theme and `xtmThemeCss` writes its `<link>` before the first
+paint; `applyMode` turns the new theme on and the old one off (`media="not all"`). After load the other five load in
+the background, off, so a switch applies at once. Render-blocking CSS at `#fadersroute+b=openfield`: 510 → 408 kB.
+The rest is the views' CSS (all module repos' `web/*.css` in `css/xtm.css`): it moves with each view when a view's
+code loads on its first show (the views are built lazily, but their code and CSS are still in the launch bundle).
+
+`:has()` audit (#45): 55 → 52. `tools/check-themes.mjs` fails over `HAS_MAX` and on a new `:has()` with a descendant
+argument on a big subtree (html, body, a stage, `.routing-unit`, a bay, a rack, the footer); `:has(> x)` is fine.
+Left: `.routing-unit:has(.wbs-bay)` (3 rules, `wbs-modules.css`) and the FADERS + FADER ROUTE `html:has(...)`
+(`faders.css`), listed in `HAS_BIG_LEFT` until a class set by the JS takes their place.
+
 ## Rules for new code
 
 - A view builds when it is first shown, never at launch; off screen it does no work (`visible-loop.ts`).
@@ -61,6 +74,8 @@ FADER ROUTE on screen (9.2k) and the router's hidden crosspoint table (`routingS
 - Ids repeat across copies of a module: look them up once inside its container (`querySelectorAll` into a Map), never
   `container.querySelector('#id')` per element (it walks the whole page when the id is not unique).
 - One tooltip per meter, not a `<title>` per segment.
+- No `:has()` with a descendant argument on a big subtree: a class that the JS sets, or `:has(> x)` (`check-themes.mjs`).
+- A theme's rules only in `css/themes/<theme>.css`, never imported by `css/xtm.css`: the page loads one theme.
 - A clicked side or footer key is applied once a frame (`pickSoon`): fast clicks coalesce, never queue.
 - A frame of a `ShownFrames` loop over 50 ms is warned once in the console (`visible-loop.ts`).
 - A rack redraws with `patchRack(host, html)` (`src/modules/rack-patch.ts`), not `innerHTML`: only the modules whose

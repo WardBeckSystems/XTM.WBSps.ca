@@ -126,7 +126,9 @@
 .routing-unit:has(.wbs-bay) :is(.routing-console-rack, .routing-aux-panels):has(.wbs-bay) { height: 100%; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; display: flex; flex-direction: column; }
 .routing-unit:has(.wbs-bay) .routing-aux-panels > .wbs-bay { flex: 1 1 auto; height: auto; }
 /* The Rack: nothing above or below the modules (an emptied panel grid, a column list's top margin) */
-.routing-unit .routing-aux-panels:not(:has(*)) { display: none; }
+/* :has(> *), not :has(*): a :has() with a child argument is checked again only when a child is added or removed,
+   not on each change deeper in the panel (#45) */
+.routing-unit .routing-aux-panels:not(:has(> *)) { display: none; }
 .routing-unit .dv-cols.wbs-bay { margin-top: 0; }
 
 /* radar screen: a square cut-out with radiused corners (a CRT), the scope recessed behind it; always 1:1 */

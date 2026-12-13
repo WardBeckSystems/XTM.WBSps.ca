@@ -239,6 +239,8 @@ export class ClockModalController {
       document.body.classList.toggle('theme-wbs-ca', isWbsCa);
       document.body.classList.toggle('theme-wbs-dark', isWbsDark);
       document.body.classList.toggle('theme-mxl', isMxl);
+      // and its stylesheet (#45: index.html xtmThemeCss; absent on a page without it)
+      (window as any).xtmThemeCss?.(isMcLight ? 'mccurdy-light' : isMcDark ? 'mccurdy-dark' : isWbsCa ? 'wbs-ca' : isMxl ? 'mxl' : 'wbs-dark');
     }
 
     // Set the theme class of the window.
