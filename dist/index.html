@@ -305,7 +305,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-Vffh0ma3.js"></script>
+  <script type="module" crossorigin src="./assets/main-B3LKAyFu.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-Du_Xa4Sl.js">
@@ -451,6 +451,8 @@
       <div class="meter-unit routing-unit" id="sprocketsStage" data-rack-page-names="SPROCKETS|MAG WRITER" style="display: none;"></div>
         <!-- SCANALYZERS' two racks are MUSIC (chords, notes, rhythm, guitar) and SPECTRUM (spectrum, waterfall, assay) (user, 2026-12-05) -->
         <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
+        <!-- PRESENCE (Signal-Presence.WBSps.ca): eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally -->
+        <div class="meter-unit routing-unit" id="presenceStage" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
@@ -711,6 +713,10 @@
           <button type="button" class="footer-view-btn" id="btnViewNielsen" data-view="nielsen" role="menuitemradio" aria-checked="false" title="NIELSEN: eight watermark decoders, each an input, its square VU and the codes it finds">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">NIELSEN</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPresence" data-view="presence" role="menuitemradio" aria-checked="false" title="PRESENCE: eight M458S Signal Presence Indicators: a flow silent for HOLD lights its lamp red, raises DEAD AIR and sets its IS-07 tally">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PRESENCE</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewBrowser" data-view="browser" role="menuitemradio" aria-checked="false" title="BROWSER: this browser's own audio. WBR: a shared tab or window into the TAP (wbs-flow-browser-tab). WBM: this browser's microphone into the TAP (wbs-flow-browser-mic) and any flow of the TAP on its headphones">
             <span class="footer-view-led"></span>
@@ -1280,7 +1286,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-34</span>
+            <span class="build-stamp">v26.12.13-35</span>
           </div>
         </div>
       </div>
