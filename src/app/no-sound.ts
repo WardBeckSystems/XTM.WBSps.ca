@@ -1,30 +1,50 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * NO SOUND (user, 2026-12-06: "i had no audio and doing this cleaned it up … maybe this should be a no sound???").
+ * The NO SOUND prompt.
  *
- * The TAP's /api/sound says whether it can reach the sound server (PipeWire's PulseAudio takes 64 clients; other
- * TAPs left running fill them and the TAP is turned away). When it can't, or the server is nearly full, this asks
- * for the fix as the Timing tab does (pg-fix): why, the exact commands (now: stop the other TAPs, grant the PTP
- * capabilities again if they were lost, restart the TAP; for good: 256 clients), Copy, and it closes by itself
- * once the sound is back. Asked every five seconds while the page shows; a TAP without /api/sound is left alone.
+ * Why: the user asked for it (user, 2026-12-06: "i had no audio and doing this cleaned it up … maybe this should be
+ * a no sound???").
+ * - The TAP's /api/sound tells if the TAP can connect to the sound server. PipeWire's PulseAudio accepts 64 clients.
+ *   Old TAPs that still run can use all of them, and then the server refuses the TAP.
+ * - When the TAP cannot connect, or the server is almost full, this file shows the fix as the Timing tab does
+ *   (pg-fix): the reason, the commands and a Copy key.
+ * - The commands: now, stop the other TAPs, give the PTP capabilities again if they are lost, and restart the TAP.
+ *   For all time: 256 clients.
+ * - The prompt closes by itself when the sound comes back.
+ * - The file asks each 5 s while the page is visible. A TAP without /api/sound gets no prompt.
+ *
+ * Used by: src/app.ts.
  */
 
+/** The address of the TAP. Why: /api/sound is on the local TAP. */
 const DAEMON = 'http://localhost:8467';
+/** The time between two checks, in ms. */
 const EVERY_MS = 5000;
 
+/** The fix that /api/sound sends: a title, the reason and the command options. Why: the prompt shows this shape. */
 interface Fix { title: string; why: string; options?: { label: string; note?: string; command: string }[] }
 
+/** Escapes text for HTML. Why: the fix text goes into innerHTML. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Gives an identity for a fix. Why: the same fix shows once, and a dismissed fix does not show again. */
 const keyOf = (f: Fix) => `${f.title}|${(f.options ?? []).map((o) => o.command).join('|')}`;
 
+/** The prompt on the page, or null. */
 let el: HTMLElement | null = null;
+/** The fixes that the user closed with "Not now". */
 const dismissed = new Set<string>();
 
+/** Removes the prompt. Why: the sound is back, or the user closed it. */
 function close(): void {
   el?.remove();
   el = null;
 }
 
+/**
+ * Shows the prompt for `fix`, with a Copy key for each command. It does nothing when the same fix shows or was dismissed.
+ *
+ * Why: the user needs the exact commands to get the sound back.
+ */
 function show(fix: Fix): void {
   const key = keyOf(fix);
   if (el?.dataset.key === key || dismissed.has(key)) return;
@@ -61,19 +81,20 @@ function show(fix: Fix): void {
   document.body.appendChild(el);
 }
 
+/** Reads /api/sound once and shows or closes the prompt. Why: the timer and the visibility change call it. */
 async function check(): Promise<void> {
   if (document.hidden) return;
   try {
     const r = await fetch(`${DAEMON}/api/sound`, { cache: 'no-store' });
-    if (!r.ok) return; // an older TAP: nothing to say
+    if (!r.ok) return; // An older TAP: no prompt.
     const s = await r.json();
     if (s?.fix) show(s.fix as Fix); else close();
   } catch {
-    // no TAP: the views say so themselves
+    // No TAP: the views show that themselves.
   }
 }
 
-/** Start asking (once, at start-up). */
+/** Starts the checks: now, each 5 s, and when the page becomes visible. Why: src/app.ts calls it once at start-up. */
 export function initNoSound(): void {
   void check();
   window.setInterval(() => void check(), EVERY_MS);

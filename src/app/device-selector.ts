@@ -1,5 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Audio engine status badge, input-device list scanning and the device selector. */
+/**
+ * The input-device selector of the settings drawer: the source badge, the scan of the device list and the
+ * connection of the selected device (sound card, Linux host, XMXL flow, NMOS node).
+ *
+ * Why it is a separate file: the device list and its selection share one state (the Linux host, the stream). The
+ * microphone watchdog is in mic-watchdog.ts. Used by: src/app.ts.
+ */
 
 import type { AppContext } from './app-context';
 import type { DrawerControls } from './dom-refs';
@@ -11,12 +17,16 @@ import {
   connectXmxlStream,
   type XmxlInstance,
 } from '../audio/engine/sources/xmxl-discovery';
+import { micWatchdog } from './mic-watchdog';
 
+/** True when the last probe found the Linux host (the TAP on port 8467). */
 let linuxHostAvailable = false;
+/** The SSE stream of the Linux host, or null. */
 let linuxHostSse: EventSource | null = null;
+/** The function that stops the XMXL level stream, or null. */
 let xmxlDisconnect: (() => void) | null = null;
 
-/** Probes local Linux host daemon (WARD BECK TAP) on port 8467 */
+/** Looks for the local Linux host (the WARD BECK TAP) on port 8467. Why: the device list shows it only when it is there. */
 export async function probeLinuxHost(): Promise<boolean> {
   try {
     const instances = await scanXmxlInstances();
@@ -29,57 +39,13 @@ export async function probeLinuxHost(): Promise<boolean> {
   }
 }
 
-/**
- * The microphone watchdog: a device the browser refused is asked for again on the next click or key (the prompt needs
- * a gesture), and is put back the moment the permission turns to granted (the padlock, or that prompt). One device
- * watched at a time; picking another input by hand ends it.
- */
-let watched: { id: string; done: () => void } | null = null;
-function micWatchdog(id: string, select: HTMLSelectElement): void {
-  watched?.done();
-  let status: PermissionStatus | null = null;
-  const back = () => {
-    if (watched?.id !== id) return;
-    watched.done();
-    select.value = id;
-    select.dispatchEvent(new Event('change'));
-  };
-  const ask = async () => {
-    if (watched?.id !== id) return;
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      s.getTracks().forEach((t) => t.stop());
-      back();
-    } catch { /* still refused: the permission watch carries on */ }
-  };
-  const onPick = () => { if (select.value !== id && select.value !== '__WBS_LINUX_HOST__') watched?.done(); };
-  watched = {
-    id,
-    done: () => {
-      if (status) status.onchange = null;
-      removeEventListener('pointerdown', ask, true);
-      removeEventListener('keydown', ask, true);
-      select.removeEventListener('change', onPick);
-      watched = null;
-    },
-  };
-  addEventListener('pointerdown', ask, { capture: true, once: true });
-  addEventListener('keydown', ask, { capture: true, once: true });
-  select.addEventListener('change', onPick);
-  navigator.permissions?.query({ name: 'microphone' as PermissionName }).then((st) => {
-    if (watched?.id !== id) return;
-    status = st;
-    st.onchange = () => { if (st.state === 'granted') back(); };
-  }).catch(() => { /* no Permissions API: the next gesture asks */ });
-}
-
-/** Checks whether an audio device represents an OS loopback or monitor sink */
+/** Tells if a device label is an OS loopback or a monitor sink. Why: these devices meter the system audio with no banner. */
 export function isLoopbackDevice(label: string): boolean {
   if (!label) return false;
   return /monitor|loopback|stereo mix|what u hear|blackhole|soundflower|cable output|virtual audio|stream monitor|pipewire.*sink/i.test(label);
 }
 
-/** Appends detected XMXL and NMOS instances into the device selector select element */
+/** Adds the XMXL and NMOS instances (and their flows) to the device select. Why: the user can meter a flow or a node. */
 function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string | null): void {
   const instances = getActiveXmxlInstances();
   if (!instances.length) return;
@@ -114,7 +80,11 @@ function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string |
   }
 }
 
-/** Status badge and device-list callbacks from the audio engine. */
+/**
+ * Sets the audio engine's callbacks: the source badge (onStatusChange) and the device list (onDevicesChange).
+ *
+ * Why: the engine tells the page when the source or the device list changes.
+ */
 export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls): void {
   const { audio } = ctx;
   const { drawerSourceBadge, selectDevice } = refs;
@@ -181,7 +151,7 @@ export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls): void 
   };
 }
 
-/** Initial device scan plus re-scan on hardware change and Linux Host probing. */
+/** Fills the device list now and at each hardware change, with the Linux host probe. Why: the list must show all inputs. */
 export async function initDeviceScan(ctx: AppContext, refs: DrawerControls): Promise<void> {
   const { audio } = ctx;
   const { selectDevice } = refs;
@@ -235,13 +205,18 @@ export async function initDeviceScan(ctx: AppContext, refs: DrawerControls): Pro
   }
 }
 
-/** Picking a device forces Analog mode and connects that soundcard or Linux Host bridge. */
+/**
+ * Connects the device select, the system-audio mode select and the OS-audio bridge key. A selected device sets
+ * Analog mode and connects the sound card, the Linux host bridge, an XMXL flow or an NMOS node.
+ *
+ * Why: this is how the meter gets its input from a device.
+ */
 export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
   const { model, audio } = ctx;
   const { selectDevice, drawerSourceBadge, btnBridgeOsAudio, selectSysAudioMode } = refs;
 
   if (selectSysAudioMode) {
-    // Auto / OS Audio by default (user, 2026-12-06: "default"): banner-free, no tab to share
+    // Default: Auto / OS audio (user, 2026-12-06: "default"). It has no banner and no tab to share.
     const saved = localStorage.getItem('xtm.sysaudio.surface') || 'loopback';
     selectSysAudioMode.value = saved;
     selectSysAudioMode.addEventListener('change', (e: any) => {
@@ -264,7 +239,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
         selectDevice.value = loopback.deviceId;
         selectDevice.dispatchEvent(new Event('change'));
       } else {
-        // Open the in-app OS audio bridge styleguide
+        // Open the OS audio bridge guide in the page.
         const modal = document.getElementById('guideModal');
         const iframe = document.getElementById('guideModalIframe') as HTMLIFrameElement;
         const title = document.getElementById('guideModalTitleText');
@@ -279,7 +254,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
 
   if (!selectDevice) return;
 
-  // Clicking an MXL flow (Data Stream view) puts that flow on the meters.
+  // A click on an MXL flow (the Data Stream view) puts that flow on the meters.
   window.addEventListener('xtm:meter-flow', (e: Event) => {
     const { port, flowId } = (e as CustomEvent).detail || {};
     if (!port || !flowId) return;
@@ -300,10 +275,10 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
   selectDevice.addEventListener('change', async (ev: Event) => {
     const selectedId = selectDevice.value || null;
     sync.isAudioStarted = true;
-    // Picked by hand from the device list (not by INPUT 1-4, which sets it in code): no input button is selected.
+    // A manual selection from the device list (not by INPUT 1-4, which sets it in code): no INPUT key is selected.
     if (ev.isTrusted) model.clearInput();
 
-    // Disconnect any active Linux Host SSE stream
+    // Stop the Linux host SSE stream and the XMXL stream.
     if (linuxHostSse) {
       linuxHostSse.close();
       linuxHostSse = null;
@@ -333,7 +308,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       sync.lastModeKey = 'A:' + selectedId;
       model.flash('NMOS IS-04');
 
-      // Connect to telemetry stream from host daemon if online
+      // Connect to the level stream of the host daemon, if it is online.
       const routerInst = allInsts.find((i) => i.port === 8467);
       if (routerInst) {
         xmxlDisconnect = connectXmxlStream(routerInst, (d: any) => {
@@ -427,8 +402,8 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
           audio.currentLevels.hasAudio = true;
         }
       };
-      // The host carries real audio: stream the flow's samples into the engine so the
-      // XTM-4, POD-22, loudness, phase and scope all take it as their source.
+      // The host has the real audio. Send the flow's samples into the engine, so that the XTM-4, POD-22, loudness,
+      // phase and scope all use it as their source.
       if (port === 8467) {
         audio.connectMxlFlow(instance.baseUrl, flowTag || 'wbs-flow-master-stereo', flowInfo?.label || flowTag || 'Master Bus');
         return;
@@ -461,9 +436,9 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       audio.setReferenceLevel(model.getActiveReferenceLevel(), (model.mode as string) === 'D');
     } catch (err: any) {
       const isNotFound = err?.name === 'NotFoundError' || err?.message?.includes('not found') || err?.message?.includes('detected');
-      // refused: never a dead input. The Linux Host carries the audio meanwhile (no browser permission), and the
-      // watchdog brings the picked device back the moment the browser allows it (user, 2026-12-06: "dont fail",
-      // "watchdog this", "if there.... watch it")
+      // Refused: the input must not go dead. The Linux host sends the audio in the meantime (it needs no browser
+      // permission). The watchdog selects the device again when the browser allows it (user, 2026-12-06: "dont fail",
+      // "watchdog this", "if there.... watch it").
       if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
         micWatchdog(selectedId ?? '', selectDevice);
         if (linuxHostAvailable || await probeLinuxHost()) {
@@ -485,7 +460,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
           : 'Device Error: ' + (err?.message || 'Cannot access device');
         drawerSourceBadge.style.color = isNotFound ? '#38bdf8' : '#ff4d4f';
       }
-      // Fallback to internal test tone
+      // Fall back to the internal test tone.
       audio.setToneCalibration(-18);
       audio.startTestGenerator('sine1k');
     }

@@ -1,6 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Record builders for per-second telemetry and transient log events. */
+/**
+ * The records of the telemetry log and of the transient log.
+ *
+ * Why it is a separate file: it makes plain records from the levels, with no state. telemetry-log.ts keeps the
+ * logs. Used by: telemetry-log.ts.
+ */
 
+/**
+ * Gives one telemetry record (the time, the levels in dBFS, LUFS, LRA and phase) as text with fixed decimals.
+ *
+ * Why: the CSV export writes these records. Missing values become -60.00 dBFS / LUFS, 0.00 LU and 1.000.
+ */
 export function buildTelemetryEntry(levels: any): any {
   const dbfs = levels.dbfs || [-60, -60, -60, -60];
   const lufs = levels.lufs || {};
@@ -18,6 +28,11 @@ export function buildTelemetryEntry(levels: any): any {
   };
 }
 
+/**
+ * Gives one transient record: the time, the levels in dBFS, the jumps in dB and the momentary LUFS.
+ *
+ * Why: the transient log records each sharp jump or high peak for the transient CSV.
+ */
 export function buildTransientEntry(
   levels: any,
   curA: number,

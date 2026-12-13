@@ -1,9 +1,19 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Storage / cookie consent banner and status text. */
+/**
+ * The storage consent banner and its status text in the settings drawer.
+ *
+ * Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
+ */
 
 import { configManager } from '../config/config-manager';
 import { type AppContext, saveAppConfig } from './app-context';
 
+/**
+ * Connects the ALLOW, SESSION ONLY and RESET keys to the configuration manager and shows the state.
+ *
+ * Why: the page keeps settings in the browser's storage only when the user allows it. The banner shows until the
+ * user selects one.
+ */
 export function initConsentBanner(ctx: AppContext): void {
   const consentBanner = document.getElementById('wbsConsentBanner');
   const btnConsentAllow = document.getElementById('btnConsentAllow');

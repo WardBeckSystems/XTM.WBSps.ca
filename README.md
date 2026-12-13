@@ -164,32 +164,72 @@ $$r = \frac{\sum (L \cdot R)}{\sqrt{\sum L^2 \cdot \sum R^2} + \epsilon}$$
 
 ---
 
-## 5. Directory Structure
+## 5. Files
 
-```
-XTM.WBSps.ca/
-├── index.html            # the page
-├── src/
-│   ├── main.ts, app.ts   # start-up and wiring
-│   ├── app/              # layout (rack-ratio, quadrants, monitor seam, footer drop-ups), settings, telemetry
-│   ├── audio/            # Web Audio engine: ballistics, loudness, phase, inserts, sources
-│   ├── views/            # POD-22, loudness scope, data eye, discovery, timing, logging
-│   │   └── xtm/          # the XTM-4: faces, meters (MXL housings), shell, dot-matrix screens, runtime
-│   ├── modules/          # the WBS module renderer, insert racks, deep settings, the visible-only loop
-│   └── models/           # the XTM-4 firmware state and EEPROM
-├── css/
-│   ├── components/       # theme-free parts (wbs-modules.css, insert-rack.css, dot-name.css, quad.css …)
-│   └── themes/           # one file per theme
-├── assembly/             # AssemblyScript meter engine core (WebAssembly); each meter in its own repo: VU.WBSps.ca, PPM.WBSps.ca, Loudness.WBSps.ca, Phase.WBSps.ca
-├── docs/                 # DESIGN, MODULE-CONTRACT, METERS, CTRL-CLICK
-├── Generators.WBSps.ca/ WebRouter/ Monitor.WBSps.ca/ Filters.WBSps.ca/ Compressor.WBSps.ca/
-│   COMS.WBSps.ca/ P160.WBSps.ca/ Distribution.WBSps.ca/ Scanalyzers.WBSps.ca/ Sprockets.WBSps.ca/
-│   Visualizers.WBSps.ca/
-│                         # submodules: one public repo per rack
-├── tools/check-themes.mjs  # theme isolation check, run before every build
-├── server.py, run.sh     # local server
-└── deploy.py             # bump, build, upload
-```
+Each top folder and file has one job. The rules for the code are in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+The tests are in [TEST.md](TEST.md).
+
+| Folder or file | Its job |
+|---|---|
+| `index.html` | The page: the meter bridge, The Rack, the footer, the settings drawer and the GUIDES side bar. |
+| `src/main.ts`, `src/app.ts` | The start-up: `main.ts` loads the page, `app.ts` makes the views and starts each feature of `src/app/`. |
+| `src/app/` | The page shell: the fit of The Rack (`rack-ratio.ts`, `rack-blanks.ts`), the view switcher (`lower-unit-switcher.ts`), the API hover (`api-hover.ts`), the input keys, the settings drawer, the telemetry and the CSV export. See the table below. |
+| `src/audio/` | The Web Audio engine: ballistics, loudness, phase, inserts and sources (sound card, tab, MXL flow). |
+| `src/config/` | The saved configuration: storage, consent and the `.WBS` file of the whole console. |
+| `src/core/` | Small shared parts: names for form fields, the hook of calls to the local Tap, one stream for all Tap requests (`tap-flow.ts`). |
+| `src/dsp/` | The loader of the WebAssembly meter DSP (`meter-dsp.wasm`). |
+| `src/meters/` | Shell re-exports of the shared meters (for example the micro POD-22), so that module faces do not import a meter repository. |
+| `src/models/` | The XTM-4 firmware state and its EEPROM copy. |
+| `src/modules/` | The shell library of the WBS modules: the module renderer, insert racks, deep settings, the visible-only loop. |
+| `src/state/` | The shell's door to the STATEBASE client (names and selections kept in the Tap). |
+| `src/styleguide/` | The control library (`controls.html`). |
+| `src/time/` | The clock and NTP time. |
+| `src/types/` | Global types. |
+| `src/views/` | The views: POD-22, loudness scope, data eye, discovery, timing, logging, and `xtm/` (the XTM-4 faces, meters, dot-matrix screens). |
+| `css/` | `components/` (parts with no theme) and `themes/` (one file for each theme). |
+| `assembly/` | The AssemblyScript meter engine (WebAssembly). |
+| `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
+| `docs/` | DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, CTRL-CLICK, PERFORMANCE. |
+| `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
+| `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or rack (see `.gitmodules`). |
+| `server.py`, `run.sh` | The local server. |
+| `deploy.py`, `deploy.sh` | Increment the version, build and upload. |
+| `dist/` | The build output. |
+
+The files of `src/app/`:
+
+| File | Its job |
+|---|---|
+| `api-hover.ts` | The API hover card of each control (shell library for the module faces). |
+| `app-context.ts` | The context (model, audio engine, views) that each feature file gets. |
+| `audio-sync.ts`, `audio-sync-core.ts` | The sync of the MODE / SOURCE selection to the audio engine, and its routing rules. |
+| `bpm-feed.ts` | The tempo feed from the Tap (`/api/bpm`). |
+| `consent-banner.ts` | The storage consent banner. |
+| `csv-export.ts`, `csv-format.ts`, `download-csv.ts` | The CSV export keys, the CSV text and the browser download. |
+| `device-selector.ts`, `mic-watchdog.ts` | The input-device list and its selection; the watch of a refused microphone. |
+| `dom-refs.ts` | The drawer controls that more than one file uses. |
+| `filter-term.ts`, `input-monitor.ts`, `vfd-metric.ts`, `pod22-options.ts` | Groups of drawer controls. |
+| `frame-loop.ts` | The frame loop that draws all the meters. |
+| `gesture-hints.ts` | The hints of the hidden gestures, and their keyboard keys. |
+| `input-assign.ts`, `input-picker.ts` | The INPUT 1-4 assignments and their playback; the picker list. |
+| `keyboard-shortcuts.ts` | The keyboard shortcuts of the meter. |
+| `lamp-memory.ts`, `lamp-mode.ts` | The lamp and dial-background controls; the lamp rules of each theme. |
+| `lower-unit-switcher.ts` | The view switcher of The Rack (the footer drop-ups and tabs). |
+| `meters-preview.ts` | The live preview in the "Display for Meters" card. |
+| `model-bindings.ts` | The connections of the model to the engine, the drawer and the front-panel keys. |
+| `monitor-seam.ts` | The edges between monitors in a window on more than one monitor. |
+| `no-sound.ts` | The NO SOUND prompt (`/api/sound`). |
+| `params.ts`, `params-api-card.ts` | The client of the Tap's parameter registry (`/api/params`), and the API card from it. |
+| `pwa-install.ts`, `service-worker.ts`, `update-check.ts` | The install banner, the service worker and the update notice. |
+| `rack-pan.ts` | The grab and pan of a rack that is larger than the screen. |
+| `rack-ratio.ts`, `rack-blanks.ts` | The fit of The Rack; its blank panels. |
+| `settings-drawer.ts` | The start-up hook of the settings drawer (empty). |
+| `telemetry-log.ts`, `telemetry-entry.ts` | The telemetry and transient logs; their records. |
+| `testimonials.ts` | The testimonials card of the GUIDES side bar. |
+| `ui-scale.ts` | The scale of the page chrome (`--ui-z`). |
+| `watermark-feed.ts` | The Nielsen watermark feed from the Tap (`/api/watermark`). |
+| `wbs-profile.ts` | The saved configuration and the `.WBS` file. |
+| `xtm-face-api.ts` | The API cards of the XTM-4 style logo and the McCurdy range switch. |
 
 ---
 

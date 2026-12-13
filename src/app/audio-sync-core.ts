@@ -1,16 +1,26 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Audio hardware routing core: handles device enumeration, analog/digital/generator
- * fallback routing, and drawer status updates.
+ * The audio routing of the meter's own input: the sound card (A), the computer output or the 1 kHz tone (D), and
+ * the POD-33 tone (S). It also sets the source text of the drawer.
+ *
+ * Why it is a separate file: it holds the routing rules with no state of its own, so that audio-sync.ts stays short.
+ * Used by: audio-sync.ts.
  */
 
 import type { DrawerControls } from './dom-refs';
 
+/** The last mode key that was routed, and whether the audio started. Why: the same mode is not routed two times. */
 export interface AudioRoutingState {
   lastModeKey: string | null;
   isAudioStarted: boolean;
 }
 
+/**
+ * Connects the audio engine to the source of mode `m`. On an error, it falls back to the internal 1 kHz tone.
+ *
+ * Why: the meters must always show a signal. It does nothing before the audio is ready, in SET mode, or when the
+ * mode did not change.
+ */
 export async function syncAudioCore(
   audio: any,
   m: any,
@@ -27,7 +37,7 @@ export async function syncAudioCore(
   state.isAudioStarted = true;
 
   if (m.mode === 'A') {
-    // ANALOG MODE: Soundcard Mic / Line In / Loopback
+    // ANALOG MODE: sound card mic, line in or loopback.
     let devices: MediaDeviceInfo[] = [];
     try {
       devices = await audio.getAudioInputDevices();
@@ -35,7 +45,7 @@ export async function syncAudioCore(
       devices = [];
     }
 
-    // If system has no audio input devices detected, gracefully run internal reference tone without console error spam
+    // When the system has no audio input device, play the internal reference tone. Do not write errors to the console.
     if (!devices || devices.length === 0) {
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = 'Source: Calibrated Internal Tone (No Audio Input Devices Detected)';
@@ -48,7 +58,7 @@ export async function syncAudioCore(
 
     let targetId = selectDevice ? selectDevice.value : null;
 
-    // MXL flows / NMOS nodes are metered by the device selector, not a soundcard
+    // The device selector meters MXL flows and NMOS nodes. They are not sound cards.
     if (targetId && (targetId.startsWith('__XMXL_') || targetId.startsWith('__NMOS_'))) return;
 
     if (targetId === '__WBS_LINUX_HOST__') {
@@ -59,14 +69,14 @@ export async function syncAudioCore(
       return;
     }
 
-    // Ensure naming based on A0/A1 only if user hasn't explicitly chosen a device or targetId is empty
+    // Select by name (A0 = mic, A1 = line) only when the user did not select a device.
     const micDevices = devices.filter((d: MediaDeviceInfo) => d.label.toLowerCase().includes('mic'));
     const lineDevices = devices.filter((d: MediaDeviceInfo) => d.label.toLowerCase().includes('line'));
 
     if (!targetId) {
-      if (m.a.src === 1) { // Line / Input 2
+      if (m.a.src === 1) { // Line, input 2.
         targetId = (lineDevices.length > 0 ? lineDevices[0].deviceId : (devices.length > 1 ? devices[1].deviceId : devices[0].deviceId));
-      } else { // Mic / Input 1
+      } else { // Mic, input 1.
         targetId = (micDevices.length > 0 ? micDevices[0].deviceId : devices[0].deviceId);
       }
       if (selectDevice) selectDevice.value = targetId || '';
@@ -96,20 +106,20 @@ export async function syncAudioCore(
             : 'Source Error: ' + (err?.message || 'Failed to open soundcard');
         drawerSourceBadge.style.color = isNotFound ? '#38bdf8' : '#ff4d4f';
       }
-      // Fall back gracefully to internal calibrated test tone so meters and visualizers remain active
+      // Fall back to the internal calibrated test tone, so that the meters and visualizers stay active.
       audio.setToneCalibration(-18);
       audio.startTestGenerator('sine1k');
     }
   } else if (m.mode === 'D') {
-    // DIGITAL MODE: D1 = Computer Audio Output, D0 = Digital 1 kHz Tone
+    // DIGITAL MODE: D1 = the computer audio output, D0 = the digital 1 kHz tone.
     if (m.d.src === 1) {
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = 'Source: Computer Audio Output';
       }
-      const sysMode = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || 'loopback'; // Auto / OS Audio by default
+      const sysMode = (typeof localStorage !== 'undefined' && localStorage.getItem('xtm.sysaudio.surface')) || 'loopback'; // Default: Auto / OS audio.
       let connected = audio.sourceType === 'system' && !!audio.stream && audio.stream.active;
 
-      // Auto / OS loopback: try native OS audio bridge first if explicitly configured
+      // Auto or OS loopback: try the OS audio bridge first.
       if (!connected && (sysMode === 'loopback' || sysMode === 'auto')) {
         try {
           const devices = await audio.getAudioInputDevices();
@@ -126,12 +136,12 @@ export async function syncAudioCore(
         } catch (_) {}
       }
 
-      // Fall back to getDisplayMedia
+      // Fall back to getDisplayMedia.
       if (!connected) {
         const surface = (sysMode === 'monitor') ? 'monitor' : 'browser';
         const ok = await audio.connectSystemAudio(surface);
         if (!ok) {
-          // Gracefully fallback to Reference Tone generator if user cancels or permission denied
+          // The user cancelled, or the permission was refused: fall back to the reference tone.
           m.d.src = 0;
           if (drawerSourceBadge) {
             const cal = m.toneCalLevels[m.toneCalIdx];
@@ -151,7 +161,7 @@ export async function syncAudioCore(
       audio.startTestGenerator('sine1k');
     }
   } else if (m.mode === 'S') {
-    // TEST GEN = the POD-33 (through the router, so the TAP's tone and the meters follow)
+    // TEST GEN = the POD-33. It goes through the router, so that the TAP's tone and the meters follow.
     const wr = (window as any).xtmWebRouter;
     if (drawerSourceBadge) drawerSourceBadge.textContent = 'Source: POD-33 Tone';
     if (wr) wr.selectInput(2 + (wr.pod33Out ?? 0));

@@ -1,14 +1,23 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The XTM-4 face's keys the centre console's card (src/views/xtm/shell/center-console.ts) does not speak for: the
- * dial's style logo and the McCurdy range switch. Both are the meter's, in this page (src/app/api-hover.ts).
+ * The API hover cards of two XTM-4 face controls: the style logo of the dial and the McCurdy range switch.
+ *
+ * Why it is a separate file: the card of the centre console (src/views/xtm/shell/center-console.ts) does not
+ * include these two controls. Both are controls of the meter in this page, not of the Tap (api-hover.ts).
+ * This file also loads params-api-card.ts. Used by: src/app.ts.
  */
 
 import { registerApiHover } from './api-hover';
-// every other rack's controls: their card from the Tap's parameter registry (where no rack's own resolver answers)
+// The cards of all other racks' controls come from the Tap's parameter registry, where no rack has its own resolver.
 import './params-api-card';
 import type { XtmModel } from '../models/xtm-model';
 
+/**
+ * Registers the hover resolver for the STYLE logo (CYCLE_STYLE) and the McCurdy range keys (MC_*).
+ *
+ * Why: each control shows an API card on hover. These two controls are local to the page, so the card gives
+ * method LOCAL and the JavaScript call.
+ */
 export function registerXtmFaceApi(model: XtmModel): void {
   const module = 'XTM-4 Meter';
   const does = 'The Ward-Beck XTM: a 4-input program meter in this page';

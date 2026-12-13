@@ -1,8 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Per-second telemetry log and fast-transient event log, recorded from the frame loop. */
+/**
+ * The per-second telemetry log and the fast-transient log. The frame loop records them.
+ *
+ * Why it is a separate file: it holds the state of the two logs (the lists, their limits, the last levels).
+ * telemetry-entry.ts makes the records. Used by: csv-export.ts, frame-loop.ts.
+ */
 
 import { buildTelemetryEntry, buildTransientEntry } from './telemetry-entry';
 
+/** The two logs and their record functions. Why: the frame loop writes them and the CSV export reads them. */
 export interface TelemetryRecorder {
   telemetryLog: any[];
   transientLog: any[];
@@ -12,9 +18,16 @@ export interface TelemetryRecorder {
 
 export { buildTelemetryEntry, buildTransientEntry } from './telemetry-entry';
 
+/**
+ * Makes the two empty logs and their record functions.
+ *
+ * Why: csv-export.ts makes one recorder at start-up.
+ * - recordTelemetry adds max. one record each 1 s and keeps max. 7200 records (2 h).
+ * - recordTransientEvent adds a record for a jump of 3.5 dB or more, or a peak of −9 dBFS or more. It keeps max. 5000.
+ */
 export function createTelemetryRecorder(): TelemetryRecorder {
   const telemetryLog: any[] = [];
-  const maxTelemetryEntries = 7200; // 2 hours of 1-second records
+  const maxTelemetryEntries = 7200; // 2 h of records at 1 s
   let lastLogSec = 0;
 
   function recordTelemetry(levels: any, now: number) {
@@ -24,7 +37,7 @@ export function createTelemetryRecorder(): TelemetryRecorder {
     if (telemetryLog.length > maxTelemetryEntries) telemetryLog.shift();
   }
 
-  // Super High Transient Event Logger
+  // The transient log.
   const transientLog: any[] = [];
   const maxTransientEntries = 5000;
   let prevDbfsA = -60, prevDbfsB = -60;
@@ -41,7 +54,7 @@ export function createTelemetryRecorder(): TelemetryRecorder {
     prevDbfsA = curA;
     prevDbfsB = curB;
 
-    // Fast transient trigger: sharp transient spike (delta >= 3.5 dB), high peak (>= -9 dBFS), or clipping
+    // Record a sharp jump (3.5 dB or more) or a high peak (−9 dBFS or more, clipping included).
     if (deltaA >= 3.5 || deltaB >= 3.5 || curA >= -9.0 || curB >= -9.0) {
       transientLog.push(buildTransientEntry(levels, curA, curB, curSum, curDiff, deltaA, deltaB));
       if (transientLog.length > maxTransientEntries) transientLog.shift();

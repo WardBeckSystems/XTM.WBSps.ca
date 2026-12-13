@@ -1,10 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Manifest update check: triggers orange pulse on Settings when a new version is available. */
+/**
+ * The update check: it compares version.json with the build stamp, and shows the update notice.
+ *
+ * Why it is a separate file: the service worker (service-worker.ts) and the timer here both show the same notice.
+ * Used by: src/app.ts, service-worker.ts.
+ */
 
+/** True after the notice shows. Why: the notice shows one time only. */
 let updateNotified = false;
 
 /**
- * Triggers the orange pulse animation on Settings and adds an in-drawer update banner.
+ * Shows the update notice: the orange pulse on Settings, a dot, an update banner in the drawer and the build stamp.
+ *
+ * Why: the user must know that a new version is ready, and load it with one click.
  */
 export function notifyUpdateAvailable(newVersion?: string): void {
   if (updateNotified) return;
@@ -37,7 +45,7 @@ export function notifyUpdateAvailable(newVersion?: string): void {
     toggleLeft.classList.add('has-update');
   }
 
-  // Prepend an update banner inside the Settings drawer if present
+  // Put an update banner at the top of the Settings drawer, if the drawer is there.
   const drawerGrid = document.querySelector('.drawer-grid');
   if (drawerGrid && !document.getElementById('updateAvailableBanner')) {
     const banner = document.createElement('div');
@@ -53,7 +61,7 @@ export function notifyUpdateAvailable(newVersion?: string): void {
     });
   }
 
-  // Update footer build-stamp if present
+  // Change the build stamp of the footer, if it is there.
   const stamp = document.querySelector('.build-stamp');
   if (stamp) {
     stamp.innerHTML = `<span style="color:#f97316;cursor:pointer;font-weight:bold" title="Click to reload with new version">Update: ${verLabel || 'Available'} ⟳</span>`;
@@ -61,8 +69,13 @@ export function notifyUpdateAvailable(newVersion?: string): void {
   }
 }
 
+/**
+ * Starts the check: after 3 s, each 60 s, and when the tab becomes visible. It also shows the current version.
+ *
+ * Why: src/app.ts calls it once. window.testUpdatePulse(ver) shows the notice for a test.
+ */
 export function initUpdateCheck(): void {
-  // Expose global test trigger so user/dev can verify the orange pulse at any time
+  // A global test function: it shows the orange pulse at any time.
   (window as any).testUpdatePulse = (ver = '1.0.99') => notifyUpdateAvailable(ver);
 
   async function checkForUpdates() {
@@ -74,11 +87,11 @@ export function initUpdateCheck(): void {
         notifyUpdateAvailable(version);
       }
     } catch (_) {
-      // Offline or network error
+      // Offline, or a network error.
     }
   }
 
-  // Check 3 seconds after launch, every 60 seconds, and when tab regains focus
+  // Check 3 s after the start, each 60 s, and when the tab becomes visible.
   setTimeout(checkForUpdates, 3000);
   setInterval(checkForUpdates, 60000);
   document.addEventListener('visibilitychange', () => {
@@ -87,7 +100,7 @@ export function initUpdateCheck(): void {
     }
   });
 
-  // Display active version stamp in drawer footer
+  // Show the current version in the footer of the drawer.
   const stamp = document.querySelector('.build-stamp');
   if (stamp) {
     const curVer = __BUILD_STAMP__.startsWith('v') ? __BUILD_STAMP__ : `v${__BUILD_STAMP__}`;

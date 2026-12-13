@@ -1,6 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Settings-drawer controls shared by several feature modules. */
+/**
+ * The settings-drawer controls that more than one feature file uses.
+ *
+ * Why it is a separate file: src/app.ts finds these elements once and gives them to each feature file. Used by:
+ * src/app.ts, audio-sync*.ts, device-selector.ts, filter-term.ts, input-monitor.ts, lamp-memory.ts, model-bindings.ts,
+ * pod22-options.ts, wbs-profile.ts and the settings files of the VU and PPM module repositories.
+ */
 
+/** The drawer controls, by name. Each one is null when index.html does not have it. Why: the feature files share one lookup. */
 export interface DrawerControls {
   drawerSourceBadge: HTMLElement | null;
   selectDevice: HTMLSelectElement | null;
@@ -25,6 +32,7 @@ export interface DrawerControls {
   selectPpmBallistics: HTMLSelectElement | null;
 }
 
+/** Finds the drawer controls by their ids in index.html. Why: src/app.ts calls it once at start-up. */
 export function queryDrawerControls(): DrawerControls {
   return {
     drawerSourceBadge: document.getElementById('drawerSourceBadge'),

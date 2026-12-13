@@ -1,5 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Model ↔ engine/drawer bindings: initial sync, model.onChange, front-panel buttons, audio unlock. */
+/**
+ * The connections between the XTM model and the audio engine, the drawer and the front panel: the first sync,
+ * model.onChange, the front-panel keys, the INPUT picker and the audio unlock.
+ *
+ * Why it is a separate file: all of these connect the model to the rest of the page, and src/app.ts starts them in
+ * one place. Used by: src/app.ts.
+ */
 
 import { nextRack } from './lower-unit-switcher';
 import { type AppContext, saveAppConfig } from './app-context';
@@ -9,7 +15,7 @@ import { getMeterKey } from '../../VU.WBSps.ca/web/settings/meter-style';
 import { nextMxlVariant, nextMxlSweep, nextMxlCosScale } from '../views/xtm/meter/mxl-variants';
 import { assignInput, inputAssignment, openInputPicker, selectAssignedInput } from './input-assign';
 
-/** Push the model's current reference level, HPF and VU style to the audio engine. */
+/** Sends the model's reference level, HPF and VU style to the audio engine. Why: the engine starts with the saved settings. */
 export function applyInitialAudioState(ctx: AppContext): void {
   const { model, audio } = ctx;
   audio.setReferenceLevel(model.getActiveReferenceLevel(), model.mode === 'D');
@@ -17,6 +23,12 @@ export function applyInitialAudioState(ctx: AppContext): void {
   audio.setVuStyle(model.meterStyle);
 }
 
+/**
+ * Sets model.onChange: at each model change, it updates the audio engine and the drawer controls, syncs the
+ * audio and saves the configuration.
+ *
+ * Why: the model is the single source of the meter settings. The engine and the drawer follow it.
+ */
 export function bindModelChange(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
   const { model, audio } = ctx;
   const { chkHpf, chkTerm, selectLampColor, selectDialBg, selectPpmLampColor, selectPpmDialBg, selectMeterStyle } = refs;
@@ -39,18 +51,23 @@ export function bindModelChange(ctx: AppContext, refs: DrawerControls, sync: Aud
   };
 }
 
-/** Front panel interactive buttons. */
+/**
+ * Sets view.onButtonPressed: the action of each front-panel key (MODE, SOURCE, UP, DOWN, INPUT 1-4, the style
+ * logo, the MXL captions and the McCurdy range keys). It also connects the INPUT picker.
+ *
+ * Why: the views send key names only. This function gives each name its action.
+ */
 export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
   const { model, view, audio } = ctx;
   bindInputPicker(ctx, sync);
   view.onButtonPressed = async (btnName) => {
     if (btnName === 'MODE' || btnName === 'RACKS') {
-      // MODE (the vintage face: its AC lamp) steps the racks below the meters (user, 2026-12-06: "mode should change
-      // the racks"); the meter's own mode follows the INPUT picked (input-assign.ts)
+      // MODE (on the vintage face: its AC lamp) steps the racks below the meters (user, 2026-12-06: "mode should change
+      // the racks"). The meter's own mode follows the selected INPUT (input-assign.ts).
       nextRack(1);
     } else if (btnName === 'SOURCE') {
-      // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's MTR 1-4),
-      // skipping any the router left empty, exactly as pressing that INPUT button
+      // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's MTR 1-4). It skips the empty
+      // inputs, and does the same as a press of that INPUT key.
       const cur = model.power ? model.getSelectedInput() : 0;
       for (let k = 1; k <= 4; k++) {
         const n = ((cur + k - 1) % 4) + 1;
@@ -65,23 +82,23 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
     } else if (btnName === 'SENS_ZERO') {
       model.sensitivityToZero();
     } else if (btnName.startsWith('NEW_INPUT_')) {
-      // Ctrl-click on the button that holds the tab: share another tab (straight from the click)
+      // Ctrl-click on the key that has the tab: share another tab (directly from the click).
       const n = parseInt(btnName.replace('NEW_INPUT_', ''), 10);
       if (inputAssignment(n) === 'tab') audio.connectSystemAudio('browser', true);
       selectAssignedInput(ctx, sync, n);
     } else if (btnName.startsWith('INPUT_')) {
       const inputNum = parseInt(btnName.replace('INPUT_', ''), 10);
       if (inputNum >= 1 && inputNum <= 4) {
-        if (Date.now() < pickerOpenedAt + 600) return; // the hold that opened the picker
+        if (Date.now() < pickerOpenedAt + 600) return; // This is the hold that opened the picker.
         window.audioReady = true;
         if (window.audioContext && window.audioContext.state === 'suspended') {
           window.audioContext.resume().catch(() => {});
         }
-        // Each button plays whatever input is assigned to it (hold / right-click to choose)
+        // Each key plays its assigned input (hold or right-click to select it).
         selectAssignedInput(ctx, sync, inputNum);
       }
     } else if (btnName === 'MXL_SWEEP' || btnName === 'MXL_COS' || btnName === 'MXL_PPM') {
-      // MXL scale options, a click on a meter's caption (meter/mxl-variants.ts)
+      // The MXL scale options: a click on a meter's caption (meter/mxl-variants.ts).
       if (btnName === 'MXL_PPM') {
         const sel = document.getElementById('selectPpmBallistics') as HTMLSelectElement | null;
         if (sel && sel.options.length) {
@@ -94,11 +111,11 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
       model.notify();
       return;
     } else if (btnName === 'CYCLE_STYLE') {
-      // Revert locked expanded meters when user changes meter sets
+      // A change of the meter set ends the locked expanded meters.
       if (model.isLockedExpanded) {
         model.isLockedExpanded = false;
       }
-      // MXL: the logo steps every MXL meter through its seven housings (meter/mxl-variants.ts)
+      // MXL: the logo steps each MXL meter through its housings (meter/mxl-variants.ts).
       if (document.body.classList.contains('theme-mxl')) {
         nextMxlVariant();
         ctx.view.isBuilt = false;
@@ -131,7 +148,11 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
   view.onButtonReleased = () => {};
 }
 
-/** One-click anywhere (outside the drawer) to initialise audio if not yet running. */
+/**
+ * Starts the audio on the first click outside the drawer, if it is not on.
+ *
+ * Why: the browser starts an AudioContext only after a user gesture.
+ */
 export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
   const { model } = ctx;
   document.addEventListener('pointerdown', async (e: any) => {
@@ -148,9 +169,10 @@ export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
   }, { once: true, passive: true });
 }
 
+/** The time (ms) when the INPUT picker opened. Why: the release of that hold must not also select the input. */
 let pickerOpenedAt = 0;
 
-/** Hold (450 ms) or right-click an INPUT 1-4 button: choose which input it plays. */
+/** Opens the INPUT picker on a hold (450 ms) or a right-click of an INPUT 1-4 key. Why: the user selects what the key plays. */
 function bindInputPicker(ctx: AppContext, sync: AudioSync): void {
   const { model, view } = ctx;
   const btnOf = (t: EventTarget | null) => (t as Element | null)?.closest?.('[data-btn^="INPUT_"]') as Element | null;
@@ -160,7 +182,7 @@ function bindInputPicker(ctx: AppContext, sync: AudioSync): void {
     pickerOpenedAt = Date.now();
     openInputPicker(n, x, y, (id) => {
       assignInput(n, id);
-      view.isBuilt = false; // captions are drawn into the panel art
+      view.isBuilt = false; // The captions are drawn into the panel art.
       selectAssignedInput(ctx, sync, n);
     });
   };

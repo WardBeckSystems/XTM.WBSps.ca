@@ -1,107 +1,138 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The module sells itself (user, 2026-12-04: "when a user hovers too much over a fader or control … the device or
+ * The API hover: a card that shows how to operate a control through the Audio Tap.
+ *
+ * Why: the user asked for it (user, 2026-12-04: "when a user hovers too much over a fader or control … the device or
  * module starts selling itself and the API capabilities it has, the values etc"; "the nerd information on how to
- * control it"). Rest the pointer on a control for a moment and a card opens beside it: the module, the control,
- * its value and range, and the call that sets it on the Audio Tap (the endpoint, the JSON, a curl line to copy),
- * with the GET that reads it back.
+ * control it"). Keep the pointer on a control for a short time, and a card opens next to it. The card shows the
+ * module, the control, its value and range, the call that sets it on the Audio Tap (the endpoint, the JSON, a curl
+ * line to copy), and the GET that reads it back.
  *
- * Each rack says what its controls are with registerApiHover(resolver); the first resolver to answer wins. Where no
- * rack's resolver answers, the fallbacks do (registerApiFallback): params-api-card.ts gives every control in every
- * rack a card from the Tap's parameter registry (/api/params), so every rack has one.
+ * Why it is a separate file: it is a shell library (docs/DOCUMENTATION.md §4). The module faces import it. The lens,
+ * the text and the card are the steps of one hover and share one state (hide() clears all of them), so they stay in
+ * one file. Used by: most module faces (`web/index.ts`), the XTM racks, xtm-face-api.ts and params-api-card.ts.
  *
- * The hover in steps (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
+ * Resolvers:
+ * - Each rack tells what its controls are with registerApiHover(resolver). The first resolver that answers is used.
+ * - When no rack's resolver answers, the fallbacks answer (registerApiFallback). params-api-card.ts gives each control
+ *   of each rack a card from the Tap's parameter registry (/api/params). Thus each rack has a card.
+ *
+ * The steps of a hover (user, 2026-12-06: "first is hover... glows... then it should get larger for the user so they can
  * read it better... a zoom in, then after the alt text, then below all that the API call out window"):
- *   1. at once        the control glows (the theme's legend colour)
- *   2. ZOOM_MS        (any target smaller than a twentieth of the window: keys, knobs, meters, screens) a lens 5 × over it and the controls around it (user: "I LOVE the zoom … extended to all the
- *                     buttons around it … like 3 X the size"), nothing under it moves. Live (user: "when mouse over the
- *                     animation should scale up as well"): canvases, needles, lamps and words follow the real ones every
- *                     frame. Too big for 5 × whole (a meter: user, "hover over should 10X these") it is a loupe: 10 ×
- *                     what is under the pointer, following it
- *   3. TEXT_MS        (after the zoom has been read) its alt text (its title / aria-label), big, in a card under it; the browser's own tooltip held back
- *   4. API_MS         the API call-out joins the card, below the text (when a rack says what the control is), the card
- *                     moved so its COPY CURL key is under the pointer: click and it is copied; off the key, the card goes
- * Any control with a title or a rack's resolver takes part; a whole module (bigger than a control) only glows and talks.
+ * 1. At once: the control glows (the legend colour of the theme).
+ * 2. After ZOOM_MS: a lens shows the control and the controls around it at 5 × (user: "I LOVE the zoom … extended to
+ *    all the buttons around it … like 3 X the size"). This is for targets smaller than 1/20 of the window: keys, knobs,
+ *    meters, screens. Nothing under it moves. The lens is live (user: "when mouse over the animation should scale up as
+ *    well"): canvases, needles, lamps and words follow the real ones in each frame. A target too big for 5 × (a meter:
+ *    user, "hover over should 10X these") gets a loupe: 10 × the area under the pointer, which follows the pointer.
+ * 3. After TEXT_MS: the alt text (title or aria-label), in large text, in a card under the control. The browser's own
+ *    tooltip does not show.
+ * 4. After API_MS: the API call-out comes below the text (when a rack tells what the control is). The card moves so
+ *    that its COPY CURL key is under the pointer. A click copies the line. When the pointer leaves the key, the card closes.
+ *
+ * Each control with a title or a rack's resolver gets these steps. A whole module (larger than a control) only glows
+ * and shows its text.
  */
 
+/** What a resolver tells about a control. Why: the card shows these fields. */
 export interface ApiTarget {
-  /** the module: "POD16 AutoFader", "M462A Equalizer" … */
+  /** The module: "POD16 AutoFader", "M462A Equalizer" … */
   module: string;
-  /** a line on what the module does (optional) */
+  /** One line about what the module does (optional). */
   does?: string;
-  /** the control: "FADE TIME", "INPUT 2" … */
+  /** The control: "FADE TIME", "INPUT 2" … */
   control: string;
-  /** the value now, as shown */
+  /** The value now, as the face shows it. */
   value: string;
-  /** what it can be: "0.01 … 2 s", "log | cross | v" … */
+  /** The range: "0.01 … 2 s", "log | cross | v" … */
   range?: string;
-  /** the call that sets it; LOCAL: the control lives in this page (the browser's own audio), no TAP call sets it */
+  /** The call that sets it. LOCAL: the control is in this page (the browser's own audio), and no TAP call sets it. */
   method: 'POST' | 'GET' | 'LOCAL';
   path: string;
   body?: Record<string, unknown>;
-  /** where to read it back: GET path, then the field */
+  /** Where to read it back: the GET path, then the field. */
   read?: string;
-  /** a control in the page: the call that does what it does, typed in the browser's console (window.xtmWebRouter,
-   *  window.xtmCtx) */
+  /**
+   * For a control in the page: the call that does the same, to type in the browser's console (window.xtmWebRouter,
+   * window.xtmCtx).
+   */
   js?: string;
-  /** its parameter in the Tap's registry ("faders/3/level"): also an IS-07 tally and an IS-12 object of that path */
+  /** Its parameter in the Tap's registry ("faders/3/level"). It is also an IS-07 tally and an IS-12 object of that path. */
   param?: string;
 }
 
+/** Gives the ApiTarget of an element, or null when the element is not one of its controls. */
 export type ApiResolver = (el: Element) => ApiTarget | null;
 
+/** The address of the Tap in the curl lines. */
 const DAEMON = 'http://localhost:8467';
-/** the steps: grow, its alt text, the API call-out (ms after the pointer arrives) */
+/** The times of the steps (zoom, alt text, API call-out), in ms after the pointer comes. */
 const ZOOM_MS = 600, TEXT_MS = 3000, API_MS = 4500;
-/** the magnifier (step 2) is off unless SETTINGS turns it on (user, 2026-12-08: "shut off the magnifier", "should be
- *  a setting to re enable"): Display for Meters → Magnifier, kept in localStorage */
+/**
+ * The localStorage key of the magnifier (step 2). The magnifier is off until SETTINGS turns it on (Display for
+ * Meters → Magnifier). Why: user, 2026-12-08: "shut off the magnifier", "should be a setting to re enable".
+ */
 const LENS_KEY = 'xtm.hoverLens';
+/** True when the magnifier is on. */
 let lensOn = (() => { try { return localStorage.getItem(LENS_KEY) === '1'; } catch { return false; } })();
+/** Connects the #chkHoverLens check box to lensOn, one time. Why: the drawer can be in the page later than this file. */
 function wireLensSetting(): void {
   const chk = document.getElementById('chkHoverLens') as HTMLInputElement | null;
   if (!chk || chk.dataset.wired) return;
   chk.dataset.wired = '1';
   chk.checked = lensOn;
-  chk.addEventListener('change', () => { lensOn = chk.checked; try { localStorage.setItem(LENS_KEY, lensOn ? '1' : '0'); } catch { /* private window */ } });
+  chk.addEventListener('change', () => { lensOn = chk.checked; try { localStorage.setItem(LENS_KEY, lensOn ? '1' : '0'); } catch { /* A private window. */ } });
 }
 
+/** The resolvers of the racks. */
 const resolvers: ApiResolver[] = [];
-/** asked only when no rack's resolver answers anywhere up the tree */
+/** The fallbacks. They answer only when no rack's resolver answers for the element or any of its parents. */
 const fallbacks: ApiResolver[] = [];
+/** True after install(). */
 let installed = false;
 let timer = 0;
+/** The timers of the steps. */
 const timers: number[] = [];
-/** the control in its steps, and its title held back from the browser's own tooltip */
+/** The control in its steps, and its title, removed so that the browser does not show its own tooltip. */
 let lit: HTMLElement | null = null;
 let heldTitle: string | null = null;
-/** the titles of the ones around it held back too (a module's own title is a browser tooltip over the lens) */
+/** The titles of its parents, also removed. Why: a module's own title shows as a browser tooltip over the lens. */
 const heldUp: [Element, string][] = [];
+/** The lens element, or null. */
 let lens: HTMLElement | null = null;
-/** the lens: how much it magnifies, how big it is */
-// 5 × (user, 2026-12-06: "larger": the zoom, not the lens)
+/** The lens: its magnification and its size in px. */
+// 5 × (user, 2026-12-06: "larger": the zoom, not the lens).
 const LENS_X = 5, LENS_PX = 420;
-/** the loupe over a big target (a meter's face) */
+/** The loupe over a big target (the face of a meter): its magnification and its size in px. */
 const LOUPE_X = 10, LOUPE_PX = 520;
-/** where the pointer is; the lens's live copy (pairs of real and copied), the loupe's pointer-follow */
+/** The pointer position, the frame request of the live lens, and the function that moves the loupe with the pointer. */
 let px = 0, py = 0, live = 0;
 let follow: ((x: number, y: number) => void) | null = null;
+/** The card element, or null. */
 let card: HTMLElement | null = null;
+/** The element in its steps now, or null. */
 let over: Element | null = null;
 
+/** Escapes text for HTML. Why: titles and values go into innerHTML. */
 const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** Adds a rack's resolver and installs the listeners. Why: each rack tells the card what its controls are. */
 export function registerApiHover(r: ApiResolver): void {
   resolvers.push(r);
   install();
 }
 
-/** A resolver of the last resort: asked only after every rack's resolver said no, all the way up. */
+/**
+ * Adds a fallback resolver. It answers only when no rack's resolver answers for the element or any parent.
+ * Why: params-api-card.ts gives a card to each control that has no rack resolver.
+ */
 export function registerApiFallback(r: ApiResolver): void {
   fallbacks.push(r);
   install();
 }
 
+/** Gives the first answer for `el` or its parents: first the rack resolvers, then the fallbacks. */
 function resolve(el: Element): { at: Element; t: ApiTarget } | null {
   for (const list of [resolvers, fallbacks]) {
     for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
@@ -114,6 +145,7 @@ function resolve(el: Element): { at: Element; t: ApiTarget } | null {
   return null;
 }
 
+/** Gives the curl line of a target ('' for LOCAL). Why: the COPY CURL key copies it. */
 function curl(t: ApiTarget): string {
   if (t.method === 'LOCAL') return '';
   return t.method === 'GET'
@@ -121,6 +153,7 @@ function curl(t: ApiTarget): string {
     : `curl -X POST ${DAEMON}${t.path} -H 'Content-Type: application/json' -d '${JSON.stringify(t.body ?? {})}'`;
 }
 
+/** Removes the card and the lens, stops the timers and puts back the removed titles. Why: each step ends here. */
 function hide(): void {
   clearTimeout(timer);
   timers.splice(0).forEach(clearTimeout);
@@ -140,49 +173,51 @@ function hide(): void {
   heldTitle = null;
 }
 
-/** the words a control carries: its title, else its aria-label */
+/** Gives the text of a control: its title, else its aria-label. */
 const altOf = (el: Element) => (el.getAttribute('title') || el.getAttribute('aria-label') || '').trim();
 
-/**
- * The lens: a still copy of the control and the ones around it, LENS_X times, centred on it, over the page (no
- * pointer: the hand stays on the real control, and moving to the next one moves the lens). The copy keeps its place
- * in the page's structure (its ancestors copied shallow, display: contents) so every theme rule still reaches it;
- * canvases are painted over from the real ones.
- */
-/** big targets that are meters (the meter bridge): the loupe over them, though too big for the lens */
+/** The big targets that are meters (the meter bridge). They get the loupe, though they are too big for the lens. */
 const METERS = '.xtm-master-panel, [data-hv-loupe]';
 
+/**
+ * Shows the lens: a copy of the control and the controls around it, at LENS_X, with the control at its centre, over
+ * the page.
+ *
+ * Why: step 2 of the hover. The lens takes no pointer events: the pointer stays on the real control, and a move to
+ * the next control moves the lens. The copy keeps its place in the page structure (its ancestors copied shallow, with
+ * display: contents), so that all the theme rules still apply. The canvases are painted from the real ones.
+ */
 function showLens(at: HTMLElement): void {
   const r = at.getBoundingClientRect();
-  // big enough for the whole control three times (a meter is wider than a key), never past the window
+  // Large enough for the whole control at 3 × (a meter is wider than a key), but never larger than the window.
   const whole = Math.min(Math.max(LENS_PX, Math.max(r.width, r.height) * LENS_X * 1.3), 900, innerWidth - 8, innerHeight - 8);
-  // LENS_X when it fits whole; too big for that (a meter's face), the loupe: LOUPE_X over the pointer
+  // LENS_X when the whole control fits. When it is too big (the face of a meter), use the loupe: LOUPE_X at the pointer.
   const loupe = at.matches(METERS) || (whole * 0.85) / Math.max(1, r.width, r.height) < LENS_X;
   const box = loupe ? Math.min(LOUPE_PX, innerWidth - 8, innerHeight - 8) : whole;
   const X = loupe ? LOUPE_X : LENS_X, need = box / X;
   const inside = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const cx = loupe ? inside(px, r.left, r.right) : r.left + r.width / 2, cy = loupe ? inside(py, r.top, r.bottom) : r.top + r.height / 2;
-  // the smallest ancestor that holds the neighbourhood the lens shows
+  // Find the smallest ancestor that holds the area that the lens shows.
   let src: Element = at;
   while (src.parentElement && src.parentElement !== document.body) {
     const q = src.getBoundingClientRect();
     if (q.width >= need * 1.5 && q.height >= need * 1.5) break;
     src = src.parentElement;
   }
-  // an HTML box to copy (an SVG has no layout size of its own)
+  // Copy an HTML box. An SVG element has no layout size of its own.
   while (!(src instanceof HTMLElement) && src.parentElement) src = src.parentElement;
   if (!(src instanceof HTMLElement)) return;
   const q = src.getBoundingClientRect();
   at.setAttribute('data-hv-at', '');
   const copy = src.cloneNode(true) as HTMLElement;
   at.removeAttribute('data-hv-at');
-  // what the page hides stays hidden in the copy: a rule by id (APK.audio's #pod22Wrap { display: none }, the XTM-4
-  // meters drawn unseen in #visualizerStage, opacity 0) no longer reaches it once its ids go (user, 2026-12-06: "i see
-  // some xtm 4 and pod 22")
+  // What the page hides stays hidden in the copy. A rule by id (APK.audio's #pod22Wrap { display: none }, the XTM-4
+  // meters drawn hidden in #visualizerStage with opacity 0) does not apply when the ids are removed (user, 2026-12-06:
+  // "i see some xtm 4 and pod 22").
   const hide = (real: Element, twin: Element) => {
     const cs = getComputedStyle(real);
     if (cs.display === 'none') { (twin as HTMLElement).style.setProperty('display', 'none', 'important'); return; }
-    // unseen but in place (opacity 0 keeps its room, so the copy keeps it too)
+    // Hidden but in place: opacity 0 keeps its space, so the copy keeps it too.
     if (cs.opacity === '0') { (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important'); return; }
     if (cs.visibility === 'hidden') (twin as HTMLElement).style.setProperty('visibility', 'hidden', 'important');
     for (let i = 0; i < real.children.length; i++) if (twin.children[i]) hide(real.children[i], twin.children[i]);
@@ -194,10 +229,10 @@ function showLens(at: HTMLElement): void {
     const f = fakes[i];
     if (!f) return;
     if (f.width !== c.width || f.height !== c.height) { f.width = c.width; f.height = c.height; }
-    try { const g = f.getContext('2d'); g?.clearRect(0, 0, f.width, f.height); g?.drawImage(c, 0, 0); } catch { /* tainted */ }
+    try { const g = f.getContext('2d'); g?.clearRect(0, 0, f.width, f.height); g?.drawImage(c, 0, 0); } catch { /* A tainted canvas. */ }
   });
   paint();
-  // the rest kept live: what the page moves (a needle's transform, a lamp's class, a screen's words) the copy moves
+  // Keep the rest live: when the page changes a needle's transform, a lamp's class or a screen's words, the copy follows.
   const hidden = new Set<Element>();
   copy.querySelectorAll('[style*="important"]').forEach((e) => hidden.add(e));
   const realAll = [src, ...src.querySelectorAll('*')], twinAll = [copy, ...copy.querySelectorAll('*')];
@@ -217,11 +252,11 @@ function showLens(at: HTMLElement): void {
   const tick = () => { if (!lens) return; paint(); if (++frame % 2 === 0) sync(); live = requestAnimationFrame(tick); };
   cancelAnimationFrame(live);
   live = requestAnimationFrame(tick);
-  // the rack may be drawn smaller than its layout (rack-ratio zoom): the copy at layout size, that ratio folded in
+  // The rack can be drawn smaller than its layout (the rack-ratio zoom). Copy at layout size and include that ratio.
   const k = q.width / Math.max(1, src.offsetWidth), Z = X * k;
   Object.assign(copy.style, { position: 'absolute', margin: '0', width: `${src.offsetWidth}px`, height: `${src.offsetHeight}px`,
     transform: `scale(${Z})`, scale: 'none', zoom: '1' });
-  // the copy's ancestors, shallow, so the theme's selectors match
+  // Copy the ancestors (shallow), so that the theme's selectors match.
   let inner: HTMLElement = copy;
   for (let a = src.parentElement; a && a !== document.body; a = a.parentElement) {
     const s = a.cloneNode(false) as HTMLElement;
@@ -234,7 +269,7 @@ function showLens(at: HTMLElement): void {
   lens.className = 'hv-lens';
   const left = Math.min(Math.max(4, cx - box / 2), innerWidth - box - 4), top = Math.min(Math.max(4, cy - box / 2), innerHeight - box - 4);
   Object.assign(lens.style, { left: `${left}px`, top: `${top}px`, width: `${box}px`, height: `${box}px` });
-  // the control's point in the copy (layout px) sits where the control is, then the lens centres it
+  // Put the control's point in the copy (layout px) where the control is. Then the lens centres it.
   const ox = (cx - q.left) / k, oy = (cy - q.top) / k;
   copy.style.transformOrigin = `${ox}px ${oy}px`;
   copy.style.left = `${cx - left - ox}px`;
@@ -243,16 +278,16 @@ function showLens(at: HTMLElement): void {
 
   lens.appendChild(inner);
   document.body.appendChild(lens);
-  // measured, not reckoned (racks are zoomed and transformed on the way down): the copied control to the middle
+  // Measure, do not calculate: the racks are zoomed and transformed. Move the copied control to the middle.
   const twin = copy.matches('[data-hv-at]') ? copy : copy.querySelector('[data-hv-at]');
   let me = twin?.getBoundingClientRect();
-  // exactly X times what is on screen
+  // Make it exactly X times the size on the screen.
   if (me && me.width > 0 && Math.abs(me.width / r.width - X) / X > 0.05) {
     copy.style.transform = `scale(${(Z * X * r.width) / me.width})`;
     me = twin!.getBoundingClientRect();
   }
   if (!me) return;
-  // the point looked at (the control's middle; the loupe: under the pointer) to the lens's middle
+  // Move the point of interest (the middle of the control; for the loupe, the pointer) to the middle of the lens.
   const aim = (x: number, y: number) => {
     const m = twin!.getBoundingClientRect(), k2 = m.width / Math.max(1, r.width);
     const dx = left + box / 2 - (m.left + (x - r.left) * k2), dy = top + box / 2 - (m.top + (y - r.top) * k2);
@@ -263,11 +298,14 @@ function showLens(at: HTMLElement): void {
   if (loupe) follow = (x, y) => aim(inside(x, r.left, r.right), inside(y, r.top, r.bottom));
 }
 
-/** The card under the control: its alt text big (step 3), the API call-out below it (step 4). */
+/**
+ * Moves the card next to the lens, or under the control when there is no lens.
+ * Why: the card must never cover the lens or the control. It stays in the window.
+ */
 function place(at: Element): void {
   if (!card) return;
   const r = at.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
-  // beside the lens when it shows (the lens is the context, the card never covers it), else under the control
+  // Next to the lens when it shows (the card never covers the lens). Else under the control.
   const l = lens?.getBoundingClientRect();
   if (l) {
     const x = l.right + 10 + w <= innerWidth - 4 ? l.right + 10 : Math.max(4, l.left - w - 10);
@@ -281,6 +319,7 @@ function place(at: Element): void {
   card.style.left = `${x}px`;
   card.style.top = `${y}px`;
 }
+/** Adds the alt text in large text to the top of the card (step 3). Why: the user reads what the control is. */
 function showText(at: Element, text: string): void {
   if (!text) return;
   if (!card) {
@@ -294,6 +333,7 @@ function showText(at: Element, text: string): void {
   place(at);
 }
 
+/** Adds the API call-out to the card (step 4) and moves the COPY key under the pointer. Why: the user copies the call. */
 function show(at: Element, t: ApiTarget): void {
   if (!card) {
     card = document.createElement('div');
@@ -324,9 +364,9 @@ function show(at: Element, t: ApiTarget): void {
   });
   card.addEventListener('pointerleave', (e) => { if (!at.contains(e.relatedTarget as Node)) { over = null; hide(); } });
   place(at);
-  // the copy key comes up under the hand (user, 2026-12-09: "the mouse should be always on the copy curl button …
-  // click and you have it, move and the window goes away"): the card moved so the key's middle is the pointer, and
-  // off the key it is gone
+  // The copy key comes under the pointer (user, 2026-12-09: "the mouse should be always on the copy curl button …
+  // click and you have it, move and the window goes away"). Move the card so that the middle of the key is at the
+  // pointer. When the pointer leaves the key, the card closes.
   const key = api.querySelector<HTMLElement>('.api-hover-copy');
   if (key) {
     const k = key.getBoundingClientRect();
@@ -337,7 +377,7 @@ function show(at: Element, t: ApiTarget): void {
   }
 }
 
-/** What the pointer is over that takes the steps: a rack's control (its resolver), else the nearest element with words. */
+/** Gives the element under the pointer that gets the steps: a rack's control (with api: true), else the nearest element with a text. */
 function target(el: Element): { at: Element; api: boolean } | null {
   const hit = resolve(el);
   if (hit) return { at: hit.at, api: true };
@@ -345,6 +385,7 @@ function target(el: Element): { at: Element; api: boolean } | null {
   return t && t !== document.body && !t.closest('.api-hover') ? { at: t, api: false } : null;
 }
 
+/** Installs the document listeners one time. Why: the first register call starts the hover. */
 function install(): void {
   if (installed) return;
   installed = true;
@@ -360,11 +401,11 @@ function install(): void {
     if (!hit) return;
     const at = hit.at as HTMLElement;
     const r = at.getBoundingClientRect();
-    // a control, not a whole module: it grows; anything over a fifth of the window only glows and talks
-    // anything a hand rests on that is smaller than a twentieth of the window: a key, a knob, a meter, a screen
+    // A control, not a whole module, gets the lens. A control is smaller than 1/20 of the window: a key, a knob, a
+    // meter, a screen. A larger element only glows and shows its text.
     const small = r.width * r.height < (innerWidth * innerHeight) / 20 && r.height > 0 && r.width < innerWidth / 4;
     const text = altOf(at);
-    // 1. it glows; its title held back so the browser's own tooltip never covers the steps
+    // 1. The control glows. Remove its title, so that the browser's own tooltip does not cover the steps.
     lit = at;
     at.classList.add('hv-glow');
     if (at.hasAttribute('title')) { heldTitle = at.getAttribute('title'); at.removeAttribute('title'); }
@@ -373,11 +414,11 @@ function install(): void {
       if (t !== null) { heldUp.push([a, t]); a.removeAttribute('title'); }
     }
     const still = () => over === at && at.isConnected;
-    // 2. the lens: it and the controls around it, three times
+    // 2. The lens: the control and the controls around it.
     if (lensOn && (small || at.matches(METERS))) timers.push(window.setTimeout(() => { if (still()) showLens(at); }, ZOOM_MS));
-    // 3. its alt text, big, under it
+    // 3. The alt text, in large text, under the control.
     timers.push(window.setTimeout(() => { if (still()) showText(at, text); }, TEXT_MS));
-    // 4. the API call-out below the text, read now so the value is the value then
+    // 4. The API call-out under the text. Resolve it at that time, so that the value is current.
     if (hit.api) timers.push(window.setTimeout(() => {
       if (!still()) return;
       const now = resolve(at);
@@ -389,7 +430,7 @@ function install(): void {
     const to = e.relatedTarget as Node | null;
     if (over && !over.contains(to) && !card?.contains(to)) { over = null; hide(); }
   });
-  // a hand on the control means work, not reading
+  // A press on the control means work, not reading. Close the card.
   document.addEventListener('pointerdown', (e) => { if (!card?.contains(e.target as Node)) { over = null; hide(); } }, true);
   document.addEventListener('wheel', () => hide(), { passive: true, capture: true });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });

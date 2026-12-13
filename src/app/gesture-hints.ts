@@ -1,16 +1,25 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Every hidden gesture says itself (product review 2.7, #34): a hold, a right-click, a double-click, a Ctrl or Shift
- * click, a wheel, a drag, a key. The list below is the one place they are written; a pointer over (or focus on) a
- * thing that has one adds its line to the tooltip and to the screen reader's description, once, when it is wanted
- * (nothing is walked or watched: the module repos keep drawing their own titles).
+ * The hints of the hidden gestures: a hold, a right-click, a double-click, a Ctrl or Shift click, a wheel, a drag, a key.
  *
- * The keyboard route: Enter or Space on a model number that holds (`data-hold`, tabbable) is the hold, so the deep
- * settings open (and close) with the keyboard alone; the Menu key (or Shift+F10) is a right-click, so an INPUT key's
- * picker opens from the keyboard too.
+ * Why: each hidden gesture must tell the user about itself (product review 2.7, #34).
+ * - The HINTS list below is the only place that has these lines.
+ * - When the pointer goes over an element with a gesture (or the element gets the focus), this file adds the line
+ *   to its tooltip and to its screen-reader description, one time.
+ * - This file does not walk or watch the DOM. The module repositories keep their own titles.
+ *
+ * The keyboard:
+ * - Enter or Space on a model number that holds (`data-hold`, tabbable) is the hold. Thus the deep settings open and
+ *   close with the keyboard only.
+ * - The Menu key (or Shift+F10) is a right-click. Thus the picker of an INPUT key opens from the keyboard.
+ *
+ * Used by: src/app.ts.
  */
 
-/** [what, its line]: the first that matches wins ('' = nothing to say); a line already in a tooltip is not added */
+/**
+ * The list of [selector, hint line]. The first selector that matches is used ('' = no hint).
+ * Why: one list keeps all the hints the same. A line that is already in a tooltip is not added again.
+ */
 const HINTS: [string, string | ((el: Element) => string)][] = [
   ['[data-hold]', 'ENTER: AS A HOLD'],
   ['.wbs-mod-top > span:last-child', 'HOLD: THE BACK END'],
@@ -21,7 +30,7 @@ const HINTS: [string, string | ((el: Element) => string)][] = [
   ['[data-xp]', 'DOUBLE-CLICK: 0 dB · WHEEL: LEVEL'],
   ['input[data-mf], input[data-am], input[data-mix], input[data-pod-fader-in]', 'DOUBLE-CLICK: RESET'],
   ['[data-film-play]', 'DOUBLE-CLICK: BACK TO THE START'],
-  ['.fv-find > .fv-group-btn', ''], // FIND: a box, no gesture
+  ['.fv-find > .fv-group-btn', ''], // FIND is a text box, with no gesture.
   ['.fv-group > .fv-group-btn', 'AGAIN: ITS LIST · AGAIN: THE NEXT · SHIFT+CLICK: RIGHT RACK'],
   ['.footer-view-btn', 'SHIFT+CLICK: RIGHT RACK · CTRL+CLICK: OWN WINDOW'],
   ['.ir-rx-screw, .pl-screw, .rc-arp-screw, .viz-cfg-screw, .vn-demo', 'CLICK THE SCREW: OPEN'],
@@ -31,8 +40,10 @@ const HINTS: [string, string | ((el: Element) => string)][] = [
   ['#btnTimelineNowTime', 'KEY T: CLOCK'],
   ['.rack-pannable :is(.wbs-mod-top, .rack-blank, .dv-m498-top)', 'DRAG: PAN THE RACK'],
 ];
+/** All the selectors in one. Why: one closest() call tells if an element can have a hint. */
 const ALL = HINTS.map(([s]) => s).join(', ');
 
+/** Gives the element that matches and its hint line, or null. Why: say() needs the element that gets the line. */
 function hintOf(el: Element): [Element, string] | null {
   for (const [sel, h] of HINTS) {
     const at = el.closest(sel);
@@ -41,7 +52,11 @@ function hintOf(el: Element): [Element, string] | null {
   return null;
 }
 
-/** add the line to the tooltip (the nearest one shown, if it has none of its own) and the description */
+/**
+ * Adds the hint line to the tooltip and to aria-description of the element under `t`.
+ * Why: the user sees the gesture on hover, and a screen reader says it. An element with no title gets the title of
+ * the nearest parent, plus the line.
+ */
 function say(t: EventTarget | null): void {
   const el = t instanceof Element ? t : null;
   if (!el?.closest(ALL)) return;
@@ -53,13 +68,18 @@ function say(t: EventTarget | null): void {
   if (at.getAttribute('aria-description') !== line) at.setAttribute('aria-description', line);
 }
 
+/**
+ * Starts the hover, focus and keyboard listeners.
+ *
+ * Why: src/app.ts calls it once at start-up.
+ */
 export function initGestureHints(): void {
-  // first (capture), so the hover card (api-hover.ts) reads the tooltip with the line in it
+  // Capture: this runs first, so that the hover card (api-hover.ts) reads the tooltip with the line in it.
   document.addEventListener('pointerover', (e) => say(e.target), { passive: true, capture: true });
   document.addEventListener('focusin', (e) => say(e.target));
-  // Enter / Space on a model number that holds: the hold, from the keyboard
+  // Enter or Space on a model number that holds: the hold, from the keyboard.
   document.addEventListener('keydown', (e) => {
-    // the Menu key or Shift+F10 on something with a right-click of its own: that right-click
+    // The Menu key or Shift+F10 on an element with its own right-click: send that right-click.
     if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
       const el = (e.target as Element | null)?.closest?.('[data-btn^="INPUT_"]');
       if (!el) return;
@@ -75,7 +95,7 @@ export function initGestureHints(): void {
     const r = el.getBoundingClientRect();
     const at = { bubbles: true, cancelable: true, composed: true, button: 0, buttons: 1, pointerId: 1, isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
     el.dispatchEvent(new PointerEvent('pointerdown', at));
-    // the hold's own timer opens it; let go after it has, and the keyboard goes on to the panel's CLOSE
+    // The hold's own timer opens the panel. Release after that time, and move the focus to the panel's CLOSE key.
     window.setTimeout(() => {
       if (el.isConnected) el.dispatchEvent(new PointerEvent('pointerup', { ...at, buttons: 0 }));
       document.querySelector<HTMLElement>('[data-deep-close]')?.focus();

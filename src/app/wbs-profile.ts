@@ -1,12 +1,17 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Saved configuration restore, .WBS profile export/import and auto-save on drawer controls. */
+/**
+ * The saved configuration: the restore at start-up, the .WBS file export and import, and the automatic save.
+ *
+ * Why it is a separate file: all the configuration files of the drawer are one job. The configuration manager
+ * (src/config/config-manager.ts) does the work. Used by: src/app.ts.
+ */
 
 import { configManager } from '../config/config-manager';
 import { type AppContext, saveAppConfig } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
 
-/** Load the saved configuration profile, if present. */
+/** Loads the saved configuration, if there is one. Why: src/app.ts restores the user's settings at start-up. */
 export function restoreSavedConfig(ctx: AppContext): void {
   const { model, audio, podView, dbfsView } = ctx;
   if (dbfsView) {
@@ -14,10 +19,16 @@ export function restoreSavedConfig(ctx: AppContext): void {
   }
 }
 
+/**
+ * Connects the .WBS export and import keys.
+ *
+ * Why: the user saves the whole console in a .WBS file and loads it again (on this or another machine). An import
+ * applies the meter, then the whole console, then loads the page again.
+ */
 export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
   const { model, audio, podView, dbfsView } = ctx;
 
-  // Export .WBS Profile (JSON)
+  // Export a .WBS file (JSON).
   const btnExportWbs = document.getElementById('btnExportWbs');
   if (btnExportWbs && dbfsView) {
     btnExportWbs.addEventListener('click', async () => {
@@ -26,7 +37,7 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
     });
   }
 
-  // Import .WBS Profile (JSON, or older YAML)
+  // Import a .WBS file (JSON, or the older YAML).
   const btnImportWbs = document.getElementById('btnImportWbs');
   const inputImportWbs = document.getElementById('inputImportWbs') as HTMLInputElement | null;
   if (btnImportWbs && inputImportWbs && dbfsView) {
@@ -42,7 +53,7 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
         const cfg = configManager.parseWbs(text);
         configManager.applyConfig(cfg, model, audio, podView, dbfsView);
         await sync.syncAudioWithHardwareMode(model);
-        // the whole console: racks, routes, selectors, tape … then the page again, once the TAP is back up
+        // Apply the whole console: racks, routes, selectors, tape … Then load the page again when the TAP is up again.
         const { error, reload } = await configManager.applyWhole(cfg);
         if (error) alert('.WBS import: ' + error);
         if (reload) setTimeout(() => location.reload(), cfg.tap ? 4000 : 300);
@@ -57,7 +68,7 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
   }
 }
 
-/** Auto-save on all setting controls. */
+/** Saves the configuration at each change of the drawer controls. Why: the user does not have to save by hand. */
 export function initAutoSave(ctx: AppContext, refs: DrawerControls): void {
   const autoSave = () => saveAppConfig(ctx);
   const selectPeakSens = document.getElementById('selectPeakSens');

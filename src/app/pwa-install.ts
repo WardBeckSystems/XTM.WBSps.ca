@@ -1,6 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** PWA "Install Page as App" banner (beforeinstallprompt, iOS Add-to-Home-Screen steps). */
+/**
+ * The PWA "Install Page as App" banner: the browser's install prompt, or the iOS Add to Home Screen steps.
+ *
+ * Why it is a separate file: the install banner is one job, and src/app.ts starts it. Used by: src/app.ts.
+ */
 
+/**
+ * Shows the banner when the browser offers an install (or on iOS), and connects its install and dismiss keys.
+ *
+ * Why: the user can install the XTM as an app. An installed (standalone) page shows no banner.
+ */
 export function initPwaInstall(): void {
   const pwaBanner = document.getElementById('pwaInstallBanner');
   const btnPwaInstall = document.getElementById('btnPwaInstall');
@@ -20,9 +29,8 @@ export function initPwaInstall(): void {
     pwaBanner.style.display = 'block';
   });
 
-  // Android/desktop Chrome: the banner appears only once the browser fires
-  // beforeinstallprompt (above), so "Install App" always installs automatically.
-  // iOS Safari has no install API, so it gets the Add-to-Home-Screen steps instead.
+  // Android and desktop Chrome: the banner shows only after the browser sends beforeinstallprompt (above).
+  // Thus "Install App" always installs. iOS Safari has no install API, so it shows the Add to Home Screen steps.
   if (isMobile && isIos) {
     if (pwaSubText) {
       pwaSubText.innerHTML = 'Tap the Share icon <strong>[⎋]</strong> in Safari and choose <strong>Add to Home Screen</strong>';
@@ -50,7 +58,7 @@ export function initPwaInstall(): void {
         }
         deferredInstallPrompt = null;
       } else {
-        pwaBanner.style.display = 'none'; // no install offer available (already installed / unsupported)
+        pwaBanner.style.display = 'none'; // No install offer: the app is installed, or the browser cannot install.
       }
     });
   }
