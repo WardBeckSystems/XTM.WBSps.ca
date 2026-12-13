@@ -275,6 +275,16 @@
 }
 .footer-view-menu.inline .fv-group.open > .fv-group-list { display: flex; }
 .footer-view-menu.inline .fv-group-list .footer-view-btn { justify-content: flex-start; width: 100%; }
+/* numbered racks (lower-unit-switcher.ts fv-num; user, 2026-12-13: "make thes enumerated racks not just huge ones"):
+   FILTERS [1] [2] [3] on one line, each number a small key; the rack's own line is [1] */
+.fv-group-list.fv-rows { flex-direction: row; flex-wrap: wrap; }
+.fv-group-list.fv-rows > * { flex: 1 0 100%; min-width: 0; }
+.fv-group-list.fv-rows > .fv-has-nums { flex: 1 1 0; }
+.fv-group-list.fv-rows > .footer-view-btn.fv-num { flex: none; width: auto; min-width: 24px; padding-left: 6px; padding-right: 6px; justify-content: center; }
+.fv-group-list .fv-num > :is(.footer-view-led, .footer-view-name) { display: none; }
+.fv-group-list .fv-num::before { content: attr(data-num); font-weight: 800; }
+.fv-group-list .fv-has-nums::after { content: '1'; margin-left: auto; padding-left: 8px; font-weight: 800; opacity: 0.55; }
+.fv-group-list .fv-has-nums.active::after { opacity: 1; }
 /* in the cog's drop-up the key is the list's heading */
 .footer-view-menu:not(.inline) .fv-group-btn { pointer-events: none; opacity: 0.7; }
 .footer-view-menu:not(.inline) .fv-group > .fv-group-btn { background: none !important; box-shadow: none !important; border-color: transparent !important; }

@@ -1745,10 +1745,12 @@ export function initLowerUnitSwitcher(): void {
     // number, and the view goes with it, not to whatever took its number
     const shownAs = mode === currentMode ? menu!.querySelector(`[data-view="${mode}"][data-page].active .footer-view-name`)?.textContent ?? '' : '';
     menu!.querySelectorAll(`[data-view="${mode}"][data-page]`).forEach((b) => b.remove());
+    base.classList.remove('fv-has-nums');
     let after = base;
     for (let p = 1; p < pages; p++) {
       const b = base.cloneNode(true) as HTMLElement;
       b.removeAttribute('id');
+      b.classList.remove('fv-has-nums');
       b.dataset.page = String(p);
       const name = b.querySelector('.footer-view-name');
       // a stage may name its tabs (data-rack-page-names="SPROCKETS|MAG WRITER"), else "routing 2" …
@@ -1786,6 +1788,12 @@ export function initLowerUnitSwitcher(): void {
       // the INTERCOM's tab of M7887 line modules (the M7888 super panel took their place): MODULAR PANEL (user,
       // 2026-12-13: "put the M7887 as a side thing called Modular panel")
       if (name && on('[data-coms^="M494."]:not(.coms-wide)').length) name.textContent = 'MODULAR PANEL';
+      // a rack that is only numbered (FILTERS 2, COMPRESSOR 3): a small number key on its rack's line, the line itself
+      // rack 1 (user, 2026-12-13: "make thes enumerated racks not just huge ones": FILTERS [1][2][3]). A named tab keeps
+      // its own line. The key keeps its full name in the page (the APK side panels and the address read it).
+      const numbered = mode !== 'data' && !named && !carried;
+      b.classList.toggle('fv-num', numbered);
+      if (numbered) { b.dataset.num = String(p + 1); b.title = name?.textContent ?? ''; base.classList.add('fv-has-nums'); base.parentElement?.classList.add('fv-rows'); }
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
       after = b;
     }
