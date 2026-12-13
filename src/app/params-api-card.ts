@@ -22,7 +22,7 @@ const VIEW_MODULES: Record<string, string[]> = {
   faders: ['faders'], fadersRoute: ['faders'], summing: ['faders'], consoleeq: ['racks'], summingfx: ['racks'],
   coms: ['coms'], ifb: ['coms'],
   monitor: ['headphones', 'bluetooth'],
-  p160: ['pods'], a566: ['a566'], premix: ['premix'], carts: ['carts'], distribution: ['dist'], cld: ['cld'], anc: ['anc'], ndi: ['ndi'], streamdeck: ['streamdeck'],
+  p160: ['pods'], a566: ['a566'], premix: ['premix'], carts: ['carts'], distribution: ['dist'], cld: ['cld'], anc: ['anc'], ndi: ['ndi'], streamdeck: ['streamdeck'], rpc: ['rpc'],
   stage: ['stage'], sprockets: ['sprockets'], ltc: ['ltc'], timing: ['ltc'], timer: ['timer'],
   filters: ['racks'], compressor: ['racks'], echo: ['racks'], reverb: ['racks'],
   router: ['router'], routing: ['router'], receivers: ['receivers'], mxl: ['mxl'],

@@ -101,6 +101,7 @@ import { AncView } from '../ANC.WBSps.ca/web';
 import { NdiView } from '../NDI.WBSps.ca/web';
 import { BrowserView } from '../Browser.WBSps.ca/web';
 import { StreamDeckView } from '../Stream-Deck.WBSps.ca/web';
+import { RpcView } from '../RPC.WBSps.ca/web';
 import { SprocketsView } from '../Sprockets.WBSps.ca/web';
 import { ScanalyzersView } from '../Scanalyzers.WBSps.ca/web';
 import { registerXtmFaceApi } from './app/xtm-face-api';
@@ -350,6 +351,8 @@ export async function initApp(): Promise<void> {
   if (browserStageEl) new BrowserView(browserStageEl, audio).build();
   const streamdeckStageEl = document.getElementById('streamdeckStage');
   if (streamdeckStageEl) new StreamDeckView(streamdeckStageEl).build();
+  const rpcStageEl = document.getElementById('rpcStage');
+  if (rpcStageEl) new RpcView(rpcStageEl).build();
   const sprocketsStageEl = document.getElementById('sprocketsStage');
   if (sprocketsStageEl) new SprocketsView(sprocketsStageEl).build();
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');
