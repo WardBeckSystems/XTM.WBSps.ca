@@ -1486,9 +1486,35 @@ body.theme-wbs-uk #mc-knob-scales line {
   stroke-linecap: round;
   stroke-opacity: 1;
 }
-body.theme-wbs-uk #mc-knob-scales line[stroke-width="2.2"] { stroke-width: 6; stroke-dashoffset: -15; }
-body.theme-wbs-uk #mc-knob-scales line[stroke-width="1.3"] { stroke-width: 3.6; stroke-dashoffset: -11; }
+/* like the STUDIO LOUDSPEAKER pot (user, 2026-12-13: "this is what it should look like"): one ring of equal cream dots,
+   the numbers outside them, no inner scale; a dark fluted knob, a grey cap, a dull brass skirt */
+body.theme-wbs-uk #mc-knob-scales line { stroke: #efe6cc; stroke-width: 7; }
+body.theme-wbs-uk #mc-knob-scales line[stroke-width="2.2"] { stroke-dashoffset: -15; }
+body.theme-wbs-uk #mc-knob-scales line[stroke-width="1.3"] { stroke-dashoffset: -11; }
+body.theme-wbs-uk #mc_scale_inner_group { display: none; }
+body.theme-wbs-uk #mc_scale_outer_group text { fill: #efe6cc; font-weight: 600; }
+body.theme-wbs-uk #mccurdy-vintage-knob-assembly > circle:nth-of-type(1) { fill: #8b7a57; stroke: #3b3324; }
+body.theme-wbs-uk #mccurdy-vintage-knob-assembly > circle:nth-of-type(2) { stroke: #a8966c; }
+body.theme-wbs-uk #mccurdy_vintage_knob_rotor > path:first-of-type { fill: #1c1b1a; stroke: #050505; }
+body.theme-wbs-uk #mccurdy_vintage_knob_rotor > g { stroke: #3a3936; }
+body.theme-wbs-uk #mccurdy_vintage_knob_rotor > circle:nth-of-type(1) { stroke: #4a4842; }
+body.theme-wbs-uk #mccurdy_vintage_knob_rotor > path:nth-of-type(2) { stroke: #9c978b; stroke-opacity: 0.5; }
+body.theme-wbs-uk #mccurdy_vintage_knob_rotor > circle:nth-of-type(2) { fill: #77736b; stroke: #3d3b37; }
+body.theme-wbs-uk #mccurdy_vintage_knob_rotor > line { stroke: #efe6cc; }
 body.theme-wbs-uk #mc_input_btn_1 { transform: translate(1840px, 80px) scale(1.45); }
 body.theme-wbs-uk #mc_input_btn_2 { transform: translate(1840px, 160px) scale(1.45); }
 body.theme-wbs-uk #mc_input_btn_3 { transform: translate(1840px, 240px) scale(1.45); }
 body.theme-wbs-uk #mc_input_btn_4 { transform: translate(1840px, 320px) scale(1.45); }
+
+/* ═════ MONITORING: the M475A two modules wide, the worn STUDIO LOUDSPEAKER knob ═════ */
+/* (user, 2026-12-13: "in the BWB monitor section instead of being 1 RU it should be 2 modules wide", "instead of the
+   spinny spinny knob... I want this knob wear out pattern", "more dirt and grime and realism"): Monitor.WBSps.ca
+   wheel.ts wornArt in place of the LED ring and the knurled wheel; the knob turns with the wheel. */
+body.theme-wbs-uk .wr-hp-mod { --rack-units: 2; }
+body.theme-wbs-uk .wr-hp-mod .wr-hp-wheel { width: min(190px, 90%); border-radius: 0; }
+body.theme-wbs-uk .wr-hp-wheel-art > .wr-hp-leds,
+body.theme-wbs-uk .wr-hp-wheel-art > circle,
+body.theme-wbs-uk .wr-hp-wheel-art > .wr-hp-rotor { display: none; }
+body.theme-wbs-uk .wr-hp-wheel-art .wr-hp-worn { display: inline; }
+/* two wide: the INPUT list in two columns, each row its one-wide size, so the knob fits under them */
+body.theme-wbs-uk .wr-hp-mod .wr-hp-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; }
