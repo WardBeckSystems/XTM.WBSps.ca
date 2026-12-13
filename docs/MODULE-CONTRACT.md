@@ -31,6 +31,36 @@ Golden files (XTM #24): a change to the sound or the face is meant to show as a 
 - The face: `test/golden/<view>.json`, the model, the key count, the lit keys and the dot-matrix text of each module of
   each listed view, with the Tap blocked in the page. CI runs `module-test.mjs --golden`; `--bless` writes them again.
 
+### Typed API: one state schema from Rust to the face (XTM #22)
+
+A module's `/api/<module>` reply and POST body are typed once, in its Rust crate; the face never writes its own
+interfaces for them. Why: a field renamed in Rust then fails the type check at every place the face reads it, not at
+run time on a console. Done so far: Faders and COMS (the pattern), PreMix, CLD, Timer, A566. A new or changed module
+follows the same five steps:
+
+1. `rust/src/types.rs`: `#[derive(Serialize, JsonSchema)]` structs for the GET reply, keys exactly as sent. A key
+   sent only sometimes is `Option<T>` with `#[serde(skip_serializing_if = "Option::is_none")]` (optional in the
+   schema); a key always sent, sometimes null, is Timer's `OrNull<T>` (required, `T | null`). Doc comments become the
+   TypeScript JSDoc. `status()` builds these structs and `serde_json::to_value`s them; no `json!` for the reply.
+2. `rust/src/body.rs`: the POST body as `#[derive(Deserialize, JsonSchema)]` types and a `parse()` that is as loose
+   as `post()` was (truthy switches, clamped numbers, the same error texts) and reads the whole body before anything
+   changes. `post()` applies only what `parse()` returns.
+3. `rust/src/api_tests.rs`: `same_json_as_before` (the typed reply gives the old JSON text, a default and a changed
+   state), `typed_bodies_parse_back`, and the drift tests `schema_is_current` / `post_schema_is_current`, which
+   compare `schemars::schema_for!` with the committed `rust/schema/<name>.schema.json` and
+   `<name>-post.schema.json` (`option_add_null_type = false` for the body: a key not sent is no change). After a meant
+   change: `WBS_SCHEMA_BLESS=1 cargo test -p <crate> schema_is_current` (the filter matches both), commit the schemas.
+   Tap CI (`cargo test`) goes red when a struct changes and its schema is not committed.
+4. Add the repo and its two schema files to `SCHEMAS` in `tools/gen-types.mjs`, run `node tools/gen-types.mjs`: it
+   writes `<Repo>/web/api-types.ts` (GENERATED, committed). The converter is in the tool (no npm package) and stops
+   on any JSON Schema shape it does not know, so nothing is quietly typed `unknown`.
+5. The face drops its hand-written interfaces and re-exports the generated ones under the old names (other XTM files
+   keep compiling); `set()` takes the typed POST body. XTM CI runs `node tools/gen-types.mjs --check` before
+   `npx tsc --noEmit`: the committed TypeScript must match the committed schemas, and the faces must type-check.
+
+The rename test proves it: rename one Rust field (Faders `sens_db`), and the crate's tests fail until re-blessed;
+after `gen-types`, `tsc` fails at each face line that reads the old name. Put it back.
+
 The VST3 / CLAP plugins of the FILTERS and COMPRESSOR modules (M404, M462, M462A, M462B, M402B, M464, M406B, M466,
 M467) wear the face drawn here (user, 2026-12-11: "the VST plugins do not look anything like the website"): after a
 change to one of their `InsertFace.panel`s, run `node tools/plugin-faces.mjs` to write its `face.json` into the module
