@@ -41,6 +41,7 @@ import { servedByTap, tapBase } from '../core/tap-base';
 const RAV2SAP_URL = `${import.meta.env.BASE_URL}docs/RAVENNA-2-SAP-Guide-v1.3.pdf`;
 import { isShown, putVar, shownEvery } from '../modules/visible-loop';
 import { openDotMenu } from './xtm/lib/dot-select';
+import { keyRefused, paintRefused, refusedOf } from './xtm/lib/refused-key';
 import { Is04View } from '../../NMOS-IS-04.WBSps.ca/web';
 import { Is05View } from '../../NMOS-IS-05.WBSps.ca/web';
 import { Is07View } from '../../NMOS-IS-07.WBSps.ca/web';
@@ -308,11 +309,25 @@ export class DiscoveryView {
       .catch(() => { this.online = false; this.d = null; this.render(); });
   }
 
-  /** Sends a change to the TAP and draws the answer. Why: each key and the WRAP module change the state. */
-  private post(body: unknown): void {
+  /**
+   * Sends a change to the TAP and draws the answer.
+   *
+   * - `key`: the selector of the key that sent it. When TEST MODE is off, the Tap refuses a new wrap or a side switched
+   *   on with 409, and that key shows the yellow dot alarm (Tap #10).
+   *
+   * Why: each key and the WRAP module change the state.
+   */
+  private post(body: unknown, key?: string): void {
     fetch(`${DAEMON}/api/discovery`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then((r) => r.json())
-      .then((d) => {
+      .then(async (r) => [r.status, await r.json()] as const)
+      .then(([code, d]) => {
+        const why = refusedOf(code, d);
+        if (why) {
+          // The key says it (less is more): no second line in the status.
+          if (key) keyRefused(this.el, key, why);
+          else this.status(`Refused: ${why}`, true);
+          return;
+        }
         if (d?.error) { this.status(d.error, true); return; }
         this.d = d;
         this.key = '';
@@ -346,12 +361,12 @@ export class DiscoveryView {
     const auto = t.closest<HTMLElement>('[data-auto]');
     if (auto && this.d) { const k = auto.dataset.auto!; this.post({ auto: { [k]: !this.d.auto?.[k] } }); return; }
     const wrap = t.closest<HTMLElement>('[data-wrap]');
-    if (wrap) { this.post({ wrap: { from: wrap.dataset.wrap } }); return; }
+    if (wrap) { this.post({ wrap: { from: wrap.dataset.wrap } }, `[data-wrap="${CSS.escape(wrap.dataset.wrap!)}"]`); return; }
     const ann = t.closest<HTMLElement>('[data-ann]');
     if (ann) {
       const [id, side] = ann.dataset.ann!.split('|');
       const w = (this.d?.wrapped ?? []).find((x: any) => x.id === id);
-      if (w) this.post({ id, [side]: !w[side] });
+      if (w) this.post({ id, [side]: !w[side] }, `[data-ann="${CSS.escape(ann.dataset.ann!)}"]`);
       return;
     }
     const rm = t.closest<HTMLElement>('[data-rm]');
@@ -361,7 +376,7 @@ export class DiscoveryView {
       const box = this.el.querySelector<HTMLTextAreaElement>('#dvAddText')!;
       const v = box.value.trim();
       if (!v) return;
-      this.post({ wrap: v.startsWith('rtsp://') ? { rtsp: v } : { sdp: v } });
+      this.post({ wrap: v.startsWith('rtsp://') ? { rtsp: v } : { sdp: v } }, '[data-act="add"]');
       box.value = '';
       return;
     }
@@ -394,7 +409,7 @@ export class DiscoveryView {
     const d = this.d;
     if (!d) return;
     const key = JSON.stringify([d.wild?.map((w: any) => [w.key, w.state, w.multicast_ip, w.channels, w.error]), d.mine?.map((m: any) => [m.key, m.running, m.name]),
-      d.wrapped?.map((w: any) => [w.id, w.name, w.sap, w.ravenna, w.nmos, w.on_sap, w.on_ravenna, w.on_nmos, w.double, w.error]), d.auto, d.events?.length, this.open]);
+      d.wrapped?.map((w: any) => [w.id, w.name, w.sap, w.ravenna, w.nmos, w.on_sap, w.on_ravenna, w.on_nmos, w.double, w.error]), d.auto, d.events?.length, this.open, d.refused]);
     if (key === this.key) return;
     this.key = key;
     const wild: any[] = d.wild ?? [];
@@ -517,5 +532,7 @@ export class DiscoveryView {
     const ev: any[] = d.events ?? [];
     this.el.querySelector('#dvEvents')!.innerHTML = ev.slice(-30).reverse().map((e) =>
       `<div class="dv-ev"><span class="dv-ev-t">${new Date(e.t * 1000).toLocaleTimeString([], { hour12: false })}</span>${esc(e.msg)}</div>`).join('');
+    // TEST MODE (Tap #10): the refused keys keep their yellow alarm until the Tap refuses nothing.
+    paintRefused(this.el, d.refused ?? null);
   }
 }

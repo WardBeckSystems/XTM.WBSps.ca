@@ -25,6 +25,9 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    it once per alarm (its text a `role="alert"` node, never re-inserted while it blinks).
    A module whose Tap is away says **NO TAP** on its name screen (the M475A in yellow, the Bluetooth radio in blue; the
    sentence only as a tooltip; XTM#54); an alarm still wins over it.
+   A key that the Tap refuses (409 `{"refused"}`, for example TEST MODE off) carries the alarm on the key itself:
+   **TEST MODE** over the key until the Tap refuses nothing (`keyRefused` / `paintRefused`,
+   `src/views/xtm/lib/refused-key.ts`; Ward-Beck-Audio-Tap #10).
 5. **No needless content.** No headers, subtitles, status lines or details text. A control that lived in a header
    moves onto a module.
 

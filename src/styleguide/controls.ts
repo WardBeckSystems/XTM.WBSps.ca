@@ -26,6 +26,7 @@ import '../../css/themes/mccurdy-ca.css';
 import '../../css/themes/mccurdy-com.css';
 import { key, group, module, SPACER, esc } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
+import { keyRefused } from '../views/xtm/lib/refused-key';
 import { stepHtml, paintStep, type StepOpt } from '../views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../views/xtm/lib/dot-keyboard';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
@@ -165,6 +166,11 @@ const GROUPS: [string, Row[]][] = [
       css: 'css/components/dot-name.css (.dm-name)', builder: 'dotName() / setDotName() src/views/xtm/lib/dot-name.ts', states: 'red · green · blue · yellow (user label); 1 or 2 rows' },
     { name: 'Dot alarm', demo: (cell) => { cell.innerHTML = '<div class="cl-alarm"></div>'; setDotAlarm(cell.firstElementChild, 'NO TAP', 8); },
       css: 'dot-name.css (.dm-alarm)', builder: 'setDotAlarm() / clearDotAlarm() dot-name.ts', states: 'yellow, blinking; message as tooltip' },
+    { name: 'Refused key', demo: (cell) => {
+        cell.innerHTML = '<div class="cl-row"><button type="button" class="wbs-key" data-cl-refused>TX</button><button type="button" class="wbs-key">PLAY</button></div>';
+        keyRefused(cell, '[data-cl-refused]', 'TEST MODE off');
+      },
+      css: 'dot-name.css (.dm-key-alarm)', builder: 'keyRefused() / paintRefused() src/views/xtm/lib/refused-key.ts', states: 'TEST MODE over a key the Tap refused (409); goes when refused is null' },
     { name: 'Setting ring (BACK / NEXT)', demo: (cell) => {
         cell.innerHTML = plate(stepHtml('SCALE', 'cl'), 150);
         const grp = cell.querySelector('.dm-step') ?? cell.firstElementChild!;

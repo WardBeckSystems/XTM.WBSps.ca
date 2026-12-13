@@ -132,3 +132,10 @@ select.dm-hidden-select { display: none !important; }
 .dm-alarm .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes dm-blink { 50% { opacity: 0.12; } }
 @media (prefers-reduced-motion: reduce) { .dm-alarm .dm-alarm-line svg { animation: none; } }
+
+/* A key that the Tap refused (refused-key.ts, Tap #10): the alarm covers the key, its two lines fit the key's height.
+   Clicks go through to the key. */
+.dm-key-refused { position: relative; }
+.dm-key-alarm.dm-alarm { position: absolute; inset: 0; z-index: 2; padding: 1px 2px; gap: 1px; align-items: center; justify-content: center; pointer-events: none; }
+.dm-key-alarm.dm-alarm .dm-alarm-line { width: auto; max-width: 100%; height: calc(50% - 0.5px); }
+.dm-key-alarm.dm-alarm .dm-alarm-line svg { display: block; }
