@@ -42,8 +42,8 @@ jobs:
         run: node Rosetta.WBSps.ca/tools/check-rosetta.mjs
       - name: Build
         run: npx vite build --outDir /tmp/build --emptyOutDir
-      - name: Module tests (links + headless view)
-        run: node tools/module-test.mjs --all --no-rust --no-api --build /tmp/build --scratch /tmp/module-test
+      - name: Module tests (links + headless view + golden snapshots of the faces)
+        run: node tools/module-test.mjs --all --no-rust --no-api --golden --build /tmp/build --scratch /tmp/module-test
       - name: Screenshots
         if: failure()
         uses: actions/upload-artifact@v4

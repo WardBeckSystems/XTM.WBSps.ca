@@ -24,6 +24,13 @@ Every module repo carries its test (user, 2026-12-09: "a test procedure for the 
 checks: views and their modules, the Rust crates, GET-only API keys) and `.github/workflows/links.yml` (its Markdown
 links, weekly). Run `node tools/module-test.mjs <Repo>|--all`; the browser part blocks every write to the Tap.
 
+Golden files (XTM #24): a change to the sound or the face is meant to show as a named difference.
+- The sound: a Rust engine keeps `tests/golden.rs` and `tests/golden/<case>.json` (the Tap crate `wbs-golden`: an
+  impulse and a 1 kHz staircase in, the first samples, the third-octave bands, the energy and the step levels
+  compared). `WBS_GOLDEN_BLESS=1 cargo test -p <crate> --test golden` writes them again after a meant change.
+- The face: `test/golden/<view>.json`, the model, the key count, the lit keys and the dot-matrix text of each module of
+  each listed view, with the Tap blocked in the page. CI runs `module-test.mjs --golden`; `--bless` writes them again.
+
 The VST3 / CLAP plugins of the FILTERS and COMPRESSOR modules (M404, M462, M462A, M462B, M402B, M464, M406B, M466,
 M467) wear the face drawn here (user, 2026-12-11: "the VST plugins do not look anything like the website"): after a
 change to one of their `InsertFace.panel`s, run `node tools/plugin-faces.mjs` to write its `face.json` into the module

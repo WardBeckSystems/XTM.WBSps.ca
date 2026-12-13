@@ -72,6 +72,7 @@ the code.
 | `README.md` | What the module is, where it shows in the XTM, each control on its face, its API (`GET`/`POST` paths and fields), its files, its licence |
 | `TEST.md` | The automated test command, what it checks, a short procedure for a test by hand, and a "Last test by hand" line (date, what was checked, result) |
 | `test/module-test.json` | The view, the selectors, the crates and the API keys that `tools/module-test.mjs` checks |
+| `test/golden/<view>.json` | The snapshot of each view's modules that `tools/module-test.mjs --golden` compares (`--bless` writes it) |
 | `LICENSE`, `NOTICE` | Apache 2.0, © 2016 Tony Kuzub, contributor and maintainer |
 
 The README has a **Files** table: each source file and its one job.
