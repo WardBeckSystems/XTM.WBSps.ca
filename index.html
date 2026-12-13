@@ -323,6 +323,8 @@
       <div class="meter-unit routing-unit" id="ndiStage" style="display: none;"></div>
       <!-- MXL DOMAIN EXPLORER (MXL-Explorer.WBSps.ca): each MXL domain, its flows, their state and loudness -->
       <div class="meter-unit routing-unit" id="mxlexplorerStage" style="display: none;"></div>
+      <!-- SIGNAL MAP (src/views/graph-view.ts): every flow and what feeds it, from GET /api/graph -->
+      <div class="meter-unit routing-unit" id="signalmapStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="webrtcStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
       <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
@@ -464,6 +466,10 @@
           <button type="button" class="footer-view-btn" id="btnViewMxlExplorer" data-view="mxlexplorer" role="menuitemradio" aria-checked="false" title="MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MXL EXPLORER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSignalMap" data-view="signalmap" role="menuitemradio" aria-checked="false" title="SIGNAL MAP: every flow of the Tap and what feeds it, from the origins (left) to the outputs (right); lit = level; a fault shows once, at its root">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SIGNAL MAP</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewWebRtc" data-view="webrtc" role="menuitemradio" aria-checked="false" title="WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-&lt;peer&gt;, the intercom's backup leg) and out to WHEP players">
             <span class="footer-view-led"></span>
