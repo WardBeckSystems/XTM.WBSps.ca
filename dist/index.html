@@ -305,16 +305,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-CkyzMNP_.js"></script>
+  <script type="module" crossorigin src="./assets/main-CkY-BSSv.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-Du_Xa4Sl.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-ofBe_7if.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-B7oXho0T.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-CiIYDyIM.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-BhX0gHkZ.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-5A01EDwL.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-B-nq0ekU.css">
-  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-4UTecw57.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-3lVMUs7k.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-t2wrS6Wz.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-i6UDRR0L.css";xtmThemeCss(xtmBootSkin(),true);</script>
-</head>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-4UTecw57.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-3lVMUs7k.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-t2wrS6Wz.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-i6UDRR0L.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-xYL9pvvP.css";window.XTM_MAIN_CSS="./assets/main-BQMhlhyd.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
     <button id="btnStartAudio" style="background:#22c55e; color:black; font-weight:bold; padding:20px 40px; border-radius:8px; border:none; font-size:20px; cursor:pointer;">START METERS</button>
@@ -469,6 +468,8 @@
       <!-- the IFBs, a rack of their own beside the monitors (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors") -->
       <div class="meter-unit routing-unit" id="ifbStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="loudspeakersStage" style="display: none;"></div>
+      <!-- CROSSOVER (Crossover.WBSps.ca): an M404F FIR Filter (FIR-Filter.WBSps.ca), then three M418 Crossovers, each way its own flow -->
+      <div class="meter-unit routing-unit" id="crossoverStage" style="display: none;"></div>
 
       <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
       <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS|RX 1-8|RX 9-16" style="display: none;"></div>
@@ -526,6 +527,10 @@
           <button type="button" class="footer-view-btn" id="btnViewLoudspeakers" data-view="loudspeakers" role="menuitemradio" aria-checked="false" title="LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LOUDSPEAKERS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCrossover" data-view="crossover" role="menuitemradio" aria-checked="false" title="CROSSOVER: an M404F FIR Filter for the room, then M418 Crossovers: one feed split into 2 … 6 ways (LR / BW, 12 … 96 dB/oct, each way's gain, polarity and delay), each way its own flow wbs-xov-n-way">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CROSSOVER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye)">
             <span class="footer-view-led"></span>
@@ -1311,7 +1316,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-56</span>
+            <span class="build-stamp">v26.12.13-57</span>
           </div>
         </div>
       </div>
