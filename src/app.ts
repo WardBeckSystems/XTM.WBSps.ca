@@ -380,7 +380,16 @@ export async function initApp(): Promise<void> {
   // the IFBs (headphone interrupts), a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself
   // separate from the Monitors"; were the Monitoring rack's second tab); COMS runs them
   const loudspeakersEl = document.getElementById('loudspeakersStage');
-  mountLazy(loudspeakersEl, () => import('../PLACE.STAGE.WBSps.ca/web/loudspeakers'), (m, el) => new m.LoudspeakersView(el).build());
+  // the PA zones, then the GEQ rack (M402G, Graphic-EQ.WBSps.ca, #126) in the same unit: each its own part
+  mountLazy(loudspeakersEl, () => Promise.all([import('../PLACE.STAGE.WBSps.ca/web/loudspeakers'), import('../Graphic-EQ.WBSps.ca/web')]), ([m, g], el) => {
+    const [zones, geq] = [document.createElement('div'), document.createElement('div')];
+    zones.style.display = geq.style.display = 'contents';
+    el.append(zones, geq);
+    new m.LoudspeakersView(zones).build();
+    new g.GeqRackView(geq).build();
+  });
+  const crossoverStageEl = document.getElementById('crossoverStage');
+  mountLazy(crossoverStageEl, () => import('../Crossover.WBSps.ca/web'), (m, el) => new m.CrossoverView(el).build());
   const ifbStageEl = document.getElementById('ifbStage');
   mountLazy(ifbStageEl, () => import('../COMS.WBSps.ca/web'), (m, el) => {
     el.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';

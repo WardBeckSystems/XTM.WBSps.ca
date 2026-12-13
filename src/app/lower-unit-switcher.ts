@@ -6,6 +6,7 @@
  * - monitoring: the M475As (Cue/HP, one per hardware output) and the Bluetooth modules (Monitor.WBSps.ca)
  * - ifb:        the eight IFBs (COMS), a rack of their own
  * - loudspeakers: LOUDSPEAKERS, the place's PA zones, an M495 each (PLACE.STAGE.WBSps.ca web/loudspeakers.ts)
+ * - crossover:  CROSSOVER: an M404F FIR Filter, then three M418 Crossovers, each way its own flow (Crossover.WBSps.ca, FIR-Filter.WBSps.ca)
  * - data:       Scanalyzer Audio Eye
  * - pipeline:   DMF (MOIP), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
@@ -175,13 +176,14 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'fades' | 'trim' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'fades' | 'trim' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   monitoring: { ids: ['monitorStage'], display: 'block' },
   ifb: { ids: ['ifbStage'], display: 'block' },
   loudspeakers: { ids: ['loudspeakersStage'], display: 'block' },
+  crossover: { ids: ['crossoverStage'], display: 'block' },
   data: { ids: ['dataStage'], display: 'block' },
   pipeline: { ids: ['pipelineStage'], display: 'block' },
   filters: { ids: ['filtersStage'], display: 'block' },
@@ -340,7 +342,7 @@ const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', PAGING: 'paging', M718P: 'paging', 'PAGING ROUTER': 'paging', 'UP/DOWN TIMER': 'timer', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
-  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', TRIM: 'trim', M425: 'trim', LEVEL: 'level', M466P: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', FADES: 'fades', FADE: 'fades', M807: 'fades', 'LONG DELAY': 'longdelay', M423: 'longdelay', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
+  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', TRIM: 'trim', M425: 'trim', CROSSOVER: 'crossover', M418: 'crossover', 'FIR FILTER': 'crossover', M404F: 'crossover', M402G: 'loudspeakers', 'GRAPHIC EQUALIZER': 'loudspeakers', M462P: 'filters', 'PARAMETRIC EQUALIZER': 'filters', LEVEL: 'level', M466P: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', FADES: 'fades', FADE: 'fades', M807: 'fades', 'LONG DELAY': 'longdelay', M423: 'longdelay', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -417,7 +419,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the REVERB rack: springs, plates, the DLY-1K delays, the RMA-404, the SONIC distortion
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the IFBs a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
-  ['MONITORING', ['monitoring', 'ifb', 'loudspeakers']],
+  ['MONITORING', ['monitoring', 'ifb', 'loudspeakers', 'crossover']],
   // the second row
   ['INTERCOM', ['coms']],
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)

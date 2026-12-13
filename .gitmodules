@@ -232,3 +232,12 @@
 [submodule "Leveler.WBSps.ca"]
 	path = Leveler.WBSps.ca
 	url = https://github.com/WardBeckSystems/Leveler.WBSps.ca.git
+[submodule "Graphic-EQ.WBSps.ca"]
+	path = Graphic-EQ.WBSps.ca
+	url = https://github.com/WardBeckSystems/Graphic-EQ.WBSps.ca.git
+[submodule "Crossover.WBSps.ca"]
+	path = Crossover.WBSps.ca
+	url = https://github.com/WardBeckSystems/Crossover.WBSps.ca.git
+[submodule "FIR-Filter.WBSps.ca"]
+	path = FIR-Filter.WBSps.ca
+	url = https://github.com/WardBeckSystems/FIR-Filter.WBSps.ca.git
