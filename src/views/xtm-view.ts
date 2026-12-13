@@ -32,6 +32,7 @@ import { renderMcCurdyCenter } from './xtm/skins/mccurdy/center';
 import { mcRangeText, renderMcRangeDigits } from './xtm/skins/mccurdy/range';
 import { buildShellSvg } from './xtm/shell/build-shell';
 import { needleAngles, applyNeedleAngles, applyPhaseNeedles } from './xtm/runtime/needles';
+import { NeedleLayer } from './xtm/runtime/needle-layer';
 import { phaseLedKey, paintPhaseLeds } from '../../Phase.WBSps.ca/web/runtime/phase-leds';
 import { MxlPhaseNeedle } from '../../Phase.WBSps.ca/web/mxl-phase';
 import { MxlLissajous } from '../../Phase.WBSps.ca/web/mxl-lissajous';
@@ -243,7 +244,25 @@ export class XtmView {
     this.drPointerEl = this.container.querySelector<SVGElement>('#wbs_vintage_knob_pointer');
     this.drRotorEl = this.container.querySelector<SVGElement>('#wbs_vintage_knob_rotor');
 
+    this.relayer();
     this.attachEvents();
+  }
+
+  /** The needles as layers over the dial (runtime/needle-layer.ts, #112). */
+  layers = new NeedleLayer();
+  /**
+   * Builds the needle layers again (or takes them away) and points the needle and crack caches at what is shown.
+   * Why: after each build, and when the dual-meter mode (which moves the meter groups) is switched.
+   */
+  relayer(): void {
+    if (!this.container) return;
+    const c = this.container;
+    this.layers.build(c, this.panelEl as SVGSVGElement | null);
+    for (let i = 0; i < 4; i++) this.needleEls[i] = this.layers.needles[i] ?? c.querySelector<SVGElement>(`#xtm_needle_${i}`);
+    this.phaseEls = [0, 2].map((i) => this.layers.phase[i] ?? c.querySelector<SVGElement>(`#xtm_phase_needle_${i}`));
+    for (const i of [0, 2]) this.vuShatterEls[i] = this.layers.shatter[i] ?? c.querySelector<SVGElement>(`#vu_shatter_${i}`);
+    this.lastAngles.fill(999);
+    this.lastPhase = [999, 999];
   }
 
   /* ---------------- The events ---------------- */
@@ -490,6 +509,7 @@ export class XtmView {
       this.lastLockedExpanded = model.isLockedExpanded;
       if (this.panelEl) {
         this.panelEl.classList.toggle('xtm-expanded-meters', model.isLockedExpanded);
+        this.relayer(); // the dual-meter mode moves the meter groups: SVG needles there
       }
       if (this.lockedBadgeEl) {
         this.lockedBadgeEl.style.opacity = model.isLockedExpanded ? '1' : '0';

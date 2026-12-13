@@ -9,6 +9,8 @@
  * keeps it the same. Needles, lamps, dial faces and scales change with the settings, with no more drawing work.
  */
 
+import { setNeedleMirror } from '../views/xtm/runtime/needle-layer';
+
 /** The sub tabs of the card. */
 type Tab = 'vu' | 'ppm' | 'bar';
 
@@ -108,6 +110,10 @@ export function initMetersPreview(): void {
   // The meter geometry changes with the style, the skin and the window size. Frame the preview again.
   card.addEventListener('change', () => requestAnimationFrame(draw));
   window.addEventListener('resize', () => requestAnimationFrame(draw));
+
+  // The console's needles are layers over the panel (#112); the panel's own SVG needles, which the <use> copies show,
+  // are turned too only while this preview is on screen.
+  new IntersectionObserver((es) => setNeedleMirror(es.some((e) => e.isIntersecting))).observe(box);
 
   let saved: Tab = 'vu';
   try { const v = localStorage.getItem(TAB_KEY); if (v === 'vu' || v === 'ppm' || v === 'bar') saved = v; } catch {}

@@ -9,6 +9,18 @@
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 import { MX, PY } from '../layout/wbs-layout';
 import { vuAngle, ppmAngle, restAngle, vuFrac } from '../lib/scale-math';
+import { isLayerNeedle, mirrorOf } from './needle-layer';
+
+/**
+ * Turns one needle: a needle layer by CSS rotate (the compositor turns it, needle-layer.ts), an SVG needle group by
+ * its transform attribute about the pivot (mx, PY). Why: the themes not yet on layers keep the SVG needles.
+ */
+function turn(el: SVGElement, ang: number, mx: number): void {
+  if (isLayerNeedle(el)) {
+    el.style.transform = `rotate(${ang.toFixed(2)}deg)`;
+    mirrorOf(el)?.setAttribute('transform', `rotate(${ang.toFixed(2)} ${mx} ${PY})`);
+  } else el.setAttribute('transform', `rotate(${ang.toFixed(2)} ${mx} ${PY})`);
+}
 
 /** Gives the target angles of meters 0..3 (VU A, PPM A, VU B, PPM B); the rest angle when off. Why: the view calls it at each frame. */
 export function needleAngles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean): [number, number, number, number] {
@@ -55,7 +67,8 @@ export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisa
     const ang = (p > 0.01 ? vuAngle(vuFrac(20 * Math.log10(p)), fisam) : restAngle(fisam)) * (gains[id] ?? 1);
     if (Math.abs(ang - (last[k] ?? 999)) < 0.01) return;
     last[k] = ang;
-    els[k]?.setAttribute('transform', `rotate(${ang.toFixed(2)} ${MX[id] ?? 0} ${PY})`);
+    const el = els[k];
+    if (el) turn(el, ang, MX[id] ?? 0);
   });
 }
 
@@ -72,9 +85,7 @@ export function applyNeedleAngles(angles: readonly number[], lastAngles: number[
       lastAngles[i] = ang;
       const el = needleEls[i];
       const mx = MX[i] ?? 0;
-      if (el) {
-        el.setAttribute('transform', `rotate(${ang.toFixed(2)} ${mx} ${PY})`);
-      }
+      if (el) turn(el, ang, mx);
     }
   }
 }

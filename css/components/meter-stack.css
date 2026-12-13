@@ -151,3 +151,14 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
   overflow: hidden !important;
   box-shadow: none !important; outline: none !important;
 }
+
+/* The needles of the console meters as layers over the dial (src/views/xtm/runtime/needle-layer.ts, #112): each needle
+   its own small SVG turned by the compositor, the glass and bezel above it in a second SVG; the panel's own needle and
+   glass are hidden only in the live panel (copies made from it keep them), and stay hit-tested. */
+#visualizerStage.xtm-layered { position: relative; }
+.xtm-ndl-layer, .xtm-ndl-top { position: absolute; pointer-events: none; }
+.xtm-ndl-clip { position: absolute; overflow: hidden; }
+.xtm-ndl { position: absolute; overflow: visible; will-change: transform; }
+.xtm-ndl-top .xt-chin { pointer-events: auto; }
+.xtm-layered > #xtm_master_panel .xtm-ndl-src { visibility: hidden; }
+.xtm-layered > #xtm_master_panel .xtm-ovl-src { opacity: 0 !important; }
