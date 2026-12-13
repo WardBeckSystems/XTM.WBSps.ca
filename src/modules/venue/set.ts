@@ -163,6 +163,12 @@ export class PlaceSet {
    */
   private size: [number, number] = [0, 0];
   private colours: { sig: string; c: Colours } | null = null;
+  /**
+   * The floor as last drawn, and its key (XTM#97). Why: the floor (grass, field, rings, trees, the listener, FRONT) is
+   * the same in each frame until the size, the dpr, the theme, the camera or the place changes, and it took more time
+   * than all else on the set. Each frame copies it, then draws the speakers, the zones and the columns over it.
+   */
+  private floor: { key: string; draw: Place['drawFloor']; cv: HTMLCanvasElement } | null = null;
 
   constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private props: PlaceProps, private onPick: (n: number) => void) {
     this.g = cv.getContext('2d')!;
@@ -264,15 +270,36 @@ export class PlaceSet {
     if (this.colours?.sig !== sig) this.colours = { sig, c: this.readColours() };
     const c = this.colours.c;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = c.screen; g.fillRect(0, 0, W, H);
     this.fit(W, H);
-    const poly = (pts: V3[], fill: string | CanvasGradient, stroke?: string) => {
-      g.beginPath(); pts.forEach((p, i) => { const [x, y] = this.P(p); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath();
-      g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = dpr; g.stroke(); }
-    };
     const font = (px: number, wgt = 800) => `${wgt} ${Math.max(9 * dpr, px).toFixed(0)}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
-    const d: Draw = { g, P: this.P, ppm: this.ppm, poly, font, dpr, c, eye: this.eye };
-    this.place.drawFloor(d);
+    /** Gives the painter tools on a context (the set, or the canvas of the floor). */
+    const tools = (x: CanvasRenderingContext2D): Draw => ({
+      g: x, P: this.P, ppm: this.ppm, font, dpr, c, eye: this.eye,
+      poly: (pts, fill, stroke) => {
+        x.beginPath(); pts.forEach((p, i) => { const [sx, sy] = this.P(p); if (i) x.lineTo(sx, sy); else x.moveTo(sx, sy); }); x.closePath();
+        x.fillStyle = fill; x.fill(); if (stroke) { x.strokeStyle = stroke; x.lineWidth = dpr; x.stroke(); }
+      },
+    });
+    const d = tools(g);
+    // The floor: drawn again only when its key changes. While the camera moves (a drag or two fingers), the key changes
+    // in each frame, so the floor is then drawn on the set directly and the copy is let go.
+    if (this.look || this.pinch) {
+      this.floor = null;
+      g.fillStyle = c.screen; g.fillRect(0, 0, W, H);
+      this.place.drawFloor(d);
+    } else {
+      const key = `${W}|${H}|${dpr}|${this.colours.sig}|${this.k}|${this.ox}|${this.oy}|${this.yaw}|${this.pitch}|${this.dist}|${this.px}|${this.pz}`;
+      if (this.floor?.key !== key || this.floor.draw !== this.place.drawFloor) {
+        const fc = this.floor?.cv ?? document.createElement('canvas');
+        fc.width = W; fc.height = H; // Also clears it.
+        const fg = fc.getContext('2d')!;
+        fg.fillStyle = c.screen; fg.fillRect(0, 0, W, H);
+        this.place.drawFloor(tools(fg));
+        this.floor = { key, draw: this.place.drawFloor, cv: fc };
+      }
+      g.save(); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.shadowBlur = 0;
+      g.drawImage(this.floor.cv, 0, 0); g.restore();
+    }
 
     // The speakers of the format, lit by their channel of the mix.
     const mm = this.c.s.master;
