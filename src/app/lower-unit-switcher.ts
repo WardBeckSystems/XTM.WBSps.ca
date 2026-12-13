@@ -47,6 +47,8 @@
  * - ndi:        the NDI rack: four NDI audio transmitters (MXL flow out) and four receivers (into the MXL pool) (NDI.WBSps.ca)
  * - mxlexplorer: MXL DOMAIN EXPLORER: each MXL domain on the Tap's machine, its flows, their state and loudness
  *               (MXL-Explorer.WBSps.ca)
+ * - webrtc:     the WEB RTC rack: one module for each WebRTC session (WHIP peers into wbs-webrtc-<peer>, WHEP players),
+ *               the COMS backup leg (WebRTC.WBSps.ca, XTM #91); only in a build that has the clone
  * - cld:        the CLD rack: the Crazy Long Delay, outputs 15, 30, 60, 120 minutes late (CLD.WBSps.ca)
  * - carts:      the CARTS rack: the cart LIBRARY and eight PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter
@@ -162,7 +164,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'webrtc' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -207,6 +209,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   anc: { ids: ['ancStage'], display: 'block' },
   ndi: { ids: ['ndiStage'], display: 'block' },
   mxlexplorer: { ids: ['mxlexplorerStage'], display: 'block' },
+  webrtc: { ids: ['webrtcStage'], display: 'block' },
   streamdeck: { ids: ['streamdeckStage'], display: 'block' },
   rpc: { ids: ['rpcStage'], display: 'block' },
   statebase: { ids: ['statebaseStage'], display: 'block' },
@@ -256,7 +259,9 @@ function markBothFaders(): void {
  *  m4000: the IMS LANTIME M4000 time code rack (user, 2026-12-12: "a new HIDDEN ... Time code rack"), in a private repo
  *  (IMS-M4000.WBSps.ca, git-ignored here): a build without the clone has no such view and #m4000 opens the default. */
 const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../IMS-M4000.WBSps.ca/web/index.ts')).length ? ['m4000'] : [];
-const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => m !== 'm4000' || HIDDEN.includes(m));
+/** WEB RTC (XTM #91) is in the build only when its module repo is (WebRTC.WBSps.ca); without it, no key and no view. */
+const HAS_WEBRTC = Object.keys(import.meta.glob('../../WebRTC.WBSps.ca/web/index.ts')).length > 0;
+const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => (m !== 'm4000' || HIDDEN.includes(m)) && (m !== 'webrtc' || HAS_WEBRTC));
 /** the views a quadrant may be filled with (never a hidden one) */
 const FILLABLE = MODES.filter((m) => !HIDDEN.includes(m));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
@@ -271,7 +276,7 @@ const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'UP/DOWN TIMER': 'timer', UDT: 'timer', FILTERS: 'filters',
-  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
+  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -360,8 +365,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the recorder's two tabs, SPROCKETS and MAG WRITER
   ['CAPTURE', ['sprockets']],
   // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK")
-  // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer")
-  ['MOIP', ['pipeline', 'discovery', 'anc', 'ndi', 'mxlexplorer']],
+  // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); WEB RTC after it (XTM #91)
+  ['MOIP', ['pipeline', 'discovery', 'anc', 'ndi', 'mxlexplorer', 'webrtc']],
   // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
   // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
   ['NMOS', []],
@@ -434,7 +439,9 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     const list = g.querySelector('.fv-group-list')!;
     for (const v of views) {
       const b = menu.querySelector(`[data-view="${v}"]:not([data-page])`);
-      if (b) list.appendChild(b);
+      // a view this build does not have (WEB RTC without its clone): its key goes
+      if (b && !MODES.includes(v)) b.remove();
+      else if (b) list.appendChild(b);
     }
     // DOCUMENTATION opposite SETTINGS, on the drop-up's last line, not among the pages (user, 2026-12-10)
     const settings = name === 'DOCUMENTATION' ? menu.querySelector<HTMLElement>('[data-view="settings"]') : null;

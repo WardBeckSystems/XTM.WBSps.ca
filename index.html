@@ -297,6 +297,7 @@
       <div class="meter-unit routing-unit" id="ndiStage" style="display: none;"></div>
       <!-- MXL DOMAIN EXPLORER (MXL-Explorer.WBSps.ca): each MXL domain, its flows, their state and loudness -->
       <div class="meter-unit routing-unit" id="mxlexplorerStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="webrtcStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
       <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
       <div class="meter-unit routing-unit" id="rpcStage" style="display: none;"></div>
@@ -437,6 +438,10 @@
           <button type="button" class="footer-view-btn" id="btnViewMxlExplorer" data-view="mxlexplorer" role="menuitemradio" aria-checked="false" title="MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MXL EXPLORER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewWebRtc" data-view="webrtc" role="menuitemradio" aria-checked="false" title="WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-&lt;peer&gt;, the intercom's backup leg) and out to WHEP players">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">WEB RTC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewStreamDeck" data-view="streamdeck" role="menuitemradio" aria-checked="false" title="STREAM DECK: pages of keys and knobs bound to any control, on screen and pushed to an Elgato Stream Deck + XL">
             <span class="footer-view-led"></span>

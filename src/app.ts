@@ -356,6 +356,9 @@ export async function initApp(): Promise<void> {
   mountLater(ndiStageEl, (el) => new NdiView(el).build());
   const mxlexplorerStageEl = document.getElementById('mxlexplorerStage');
   mountLater(mxlexplorerStageEl, (el) => new MxlExplorerView(el).build());
+  // WEB RTC (MOIP, XTM #91): from the WebRTC.WBSps.ca clone when this build has it (the switcher drops its key if not)
+  const webrtc = Object.values(import.meta.glob<{ WebRtcView: new (el: HTMLElement) => { build(): unknown } }>('../WebRTC.WBSps.ca/web/index.ts'))[0];
+  if (webrtc) mountLater(document.getElementById('webrtcStage'), (el) => void webrtc().then((m) => new m.WebRtcView(el).build()));
   // BROWSER, first in INPUTS: the shared tab (the router's CH 2 is the same one) and this browser's microphone and headphones
   const browserStageEl = document.getElementById('browserStage');
   mountLater(browserStageEl, (el) => new BrowserView(el, audio).build());
