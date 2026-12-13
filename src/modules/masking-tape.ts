@@ -180,10 +180,11 @@ const INK_VIEW = 'viewBox="0 0 100 30" preserveAspectRatio="none"';
  *
  * Why: each rack that shows labels draws them with this function.
  */
-export function maskingTape(store: TapeStore | null, id: string, fallback: string, o: { cls?: string; attrs?: string; seed?: string } = {}): string {
+export function maskingTape(store: TapeStore | null, id: string, fallback: string, o: { cls?: string; attrs?: string; seed?: string; col?: string } = {}): string {
   // A blank piece shows dashes (user, 2026-12-10: "if the label is blank of the masking tape is blank put ------").
   const text = (id && store?.text[id]) || fallback || '------';
-  const col = id ? store?.col[id] : undefined;
+  // `o.col`: the colour of a tape that this one inherits (a turret's tape carried down its rack), unless it has its own.
+  const col = (id ? store?.col[id] : undefined) || o.col;
   const ink = id ? store?.ink[id] : undefined;
   const style = `${tornStyle(o.seed ?? (id || fallback))}${col ? `;--tape:${col}` : ''}`;
   const own = id && store?.text[id] ? ' mtape-own' : '';
