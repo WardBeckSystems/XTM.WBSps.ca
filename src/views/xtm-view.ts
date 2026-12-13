@@ -557,6 +557,7 @@ export class XtmView {
   /** Draws new random cracks on the two VU meters and shows them. Why: 20 s of overload cracks the glass. */
   private triggerRandomShatter(): void {
     const vus = [0, 2];
+    // layout-ok: the read starts the CSS fade-in; two meters, one time per shatter
     for (const id of vus) {
       const el = this.vuShatterEls[id];
       if (el) {

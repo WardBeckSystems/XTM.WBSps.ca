@@ -64,6 +64,7 @@ import { SPORTS } from '../../PLACE.SPORTS.WBSps.ca/web';
 import { PLACES } from '../../PLACE.PLACES.WBSps.ca/web';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
 import { BANK, BANKS, bankLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
+import { measure, mutate } from './frame-batch';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -572,6 +573,7 @@ function sizeKeys(groups: HTMLElement[], on = true, namesOnly = false): void {
   // too long: smaller in proportion; the letter spacing does not shrink with it, so a step smaller (all the keys at
   // once, a layout a step) until the whole name shows
   let tight = m.map((x, i) => ({ i, px: x.over > 0 && x.nw ? x.px * (x.nw - x.over - 1) / x.nw : 0 })).filter((x) => x.px);
+  // layout-ok: each step writes all the keys, then reads them all: one layout a step, max. 12 steps
   for (let step = 0; step < 12 && tight.length; step++) {
     tight.forEach((x) => { names[x.i].style.fontSize = `${x.px.toFixed(2)}px`; });
     tight = tight.filter((x) => names[x.i].scrollWidth > names[x.i].clientWidth && (x.px -= 0.25) >= 6);
@@ -1463,34 +1465,45 @@ export function initLowerUnitSwitcher(): void {
    * racks", "per page... per monitor"); the rack gives up the panel's width (css/components/quad.css), the panel sits
    * in it, as tall as its rack.
    */
-  const quadRo = new ResizeObserver(() => placeQuadSides());
+  const quadRo = new ResizeObserver(() => readQuadSides()?.());
   let quadSeen: Element[] = [];
-  function placeQuadSides(): void {
+  /**
+   * Reads the boxes of the racks and gives the write that places the side panels, or null when no panel shows.
+   *
+   * Why: the read and the write are apart, so that a caller can run the read in the read phase of a frame and the
+   * write in its write phase (frame-batch.ts, #40). The ResizeObserver runs both at once: its layout is fresh.
+   */
+  function readQuadSides(): (() => void) | null {
     const stack = document.querySelector<HTMLElement>('.meter-stack');
     const one = document.documentElement.classList.contains('xtm-side1');
-    if (!stack || !(one || document.documentElement.classList.contains('xtm-quad'))) return;
+    if (!stack || !(one || document.documentElement.classList.contains('xtm-quad'))) return null;
     const box = stack.getBoundingClientRect();
     const racks = one ? { a: stack.querySelector<HTMLElement>(':scope > .side-a'), b: null, l: null }
       : { a: stack.querySelector<HTMLElement>(':scope > .quad-a'), b: stack.querySelector<HTMLElement>(':scope > .quad-b'), l: stack.querySelector<HTMLElement>(':scope > .quad-l') };
-    const now = [stack, racks.a, racks.b, racks.l].filter(Boolean) as Element[];
-    if (now.some((e, i) => e !== quadSeen[i]) || now.length !== quadSeen.length) {
-      quadRo.disconnect(); now.forEach((e) => quadRo.observe(e)); quadSeen = now;
-    }
-    for (const el of sides) {
-      if (el.dataset.seg !== '0') continue;
+    // Read every rack's box first, then write the panels: a write between two reads lays out the page again (#40).
+    const sl = stack.scrollLeft, st = stack.scrollTop;
+    const place = sides.filter((el) => el.dataset.seg === '0').map((el) => {
       const r = racks[el.dataset.row as Row];
-      el.hidden = !r;
-      if (!r) continue;
-      const rr = r.getBoundingClientRect();
-      el.style.left = `${rr.right - box.left + stack.scrollLeft}px`;
-      el.style.top = `${rr.top - box.top + stack.scrollTop}px`;
-      el.style.height = `${rr.height}px`;
-    }
+      return { el, rr: r ? r.getBoundingClientRect() : null };
+    });
+    const now = [stack, racks.a, racks.b, racks.l].filter(Boolean) as Element[];
+    return () => {
+      if (now.some((e, i) => e !== quadSeen[i]) || now.length !== quadSeen.length) {
+        quadRo.disconnect(); now.forEach((e) => quadRo.observe(e)); quadSeen = now;
+      }
+      for (const { el, rr } of place) {
+        el.hidden = !rr;
+        if (!rr) continue;
+        el.style.left = `${rr.right - box.left + sl}px`;
+        el.style.top = `${rr.top - box.top + st}px`;
+        el.style.height = `${rr.height}px`;
+      }
+    };
   }
   /** each panel names its row's view and lights its group */
   const paintSides = () => {
     if (!menu) return;
-    if (document.documentElement.classList.contains('xtm-quad') || document.documentElement.classList.contains('xtm-side1')) requestAnimationFrame(placeQuadSides);
+    if (document.documentElement.classList.contains('xtm-quad') || document.documentElement.classList.contains('xtm-side1')) measure(() => { const place = readQuadSides(); if (place) mutate(place); });
     sides.forEach((el) => {
       if (el.hidden) return;
       // one rack under the meters: the view showing there (the loudness too), not the last rack picked

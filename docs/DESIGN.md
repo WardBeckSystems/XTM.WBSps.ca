@@ -502,6 +502,10 @@ The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs
 **Be lazy.** Nothing runs for what is not on screen; nothing is redrawn that has not changed
 (`src/modules/visible-loop.ts`, the needles' skip on an unchanged angle, analysis in a worker for SCANALYZERS, one analysis for all six VISUALIZERS in the data tab).
 
+**Read, then write.** A fit reads every size first and writes every style after it: one layout a frame
+(`src/app/frame-batch.ts` `measure` / `mutate`). `tools/check-layout-reads.mjs` finds a loop that alternates (#40);
+docs/PERFORMANCE.md "Rules for new code" has the rest.
+
 **Five minutes, never more.** No analyzer holds a history older than 5 minutes: the loudness scope's capture
 (`dbfs/capture-steps.ts`, 10 s … 5 min), SCANALYZERS (purged by the wall clock, on screen or off, `scan.ts`).
 

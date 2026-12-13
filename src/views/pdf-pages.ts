@@ -36,6 +36,7 @@ export async function vectorPdfOf(sheets: { svg: string; w: number; h: number }[
       host.innerHTML = svg;
       const el = host.querySelector('svg')!;
       // Write the look of the classes onto the elements. Then remove the styles.
+      // layout-ok: off the page, one time for each PDF; a child reads the font that its parent got just before
       el.querySelectorAll<SVGElement>('*').forEach((e) => {
         if (e.closest('defs, style')) return;
         const cs = getComputedStyle(e);

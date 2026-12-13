@@ -13,7 +13,7 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 3 | [#38 receiver pickers](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/38) | 44,249 `<option>`s (34 % of the DOM) | one option until opened |
 | 4 | [#42 TAP flow](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/42) | 15 MB/min, 5 MB `is07?since=0` answers, 15,653 tallies | < 20 kB/s idle; tallies from the TAP's own state |
 | 5 | [#43 full rebuilds](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/43) | 570 ms per placement change | release < 16 ms, placement < 100 ms |
-| 6 | [#40 layout thrashing](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/40) | > 1 s reflow in `size`, 2 s in footer fit | read all, then write; one fit a frame |
+| 6 | [#40 layout thrashing](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/40) | done 26.12.12: > 1 s reflow in `size`, 2 s in footer fit; 0 loops that alternate (`check-layout-reads.mjs`); the fitters in #84-#87 | read all, then write; one fit a frame (`frame-batch.ts`) |
 | 7 | [#41 layout shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/41) | CLS 0.127 on `#dbfsStage` | CLS < 0.05 |
 | 8 | [#45 render-blocking CSS](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/45) | 473 kB, every theme, 51 `:has()` | < 150 kB critical CSS |
 | — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
@@ -70,7 +70,9 @@ Left: `.routing-unit:has(.wbs-bay)` (3 rules, `wbs-modules.css`) and the FADERS 
 - A view builds when it is first shown, never at launch; off screen it does no work (`visible-loop.ts`).
 - No poll at build time: `shownEvery` / `ShownTimer` already run at once when the view shows.
 - Read layout (`clientWidth`, `getBoundingClientRect`, `offsetWidth`, `scrollWidth`) for every element first, then write;
-  never alternate in a loop.
+  never alternate in a loop. A fitter that runs outside a ResizeObserver queues its reads with `measure()` and its
+  writes with `mutate()` (`src/app/frame-batch.ts`): one layout a frame. `tools/check-layout-reads.mjs` (CI, a warning
+  now) finds a loop that reads layout and writes styles; a correct one carries `layout-ok: <reason>`.
 - Redraw by updating in place (`putText`, `putVar`, `classList.toggle`); rebuild HTML only when the shape changes.
 - A list of choices is filled when it is opened, not carried by every closed picker.
 - What the TAP knows, the TAP sends: small answers, only when changed, only while wanted.

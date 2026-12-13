@@ -104,16 +104,21 @@ function fitTapes(els: HTMLElement[]): void {
   if (!fits.length) return;
   // The copies: the letters with the font, spacing and case of the tape, as wide as the piece, in the box off the
   // page. The line height is kept as a ratio of the size.
-  const mb = measureBox();
-  for (const f of fits) {
+  // Read the style of every tape first, then make the copies: a copy put in the page between two reads makes the
+  // next getComputedStyle compute the styles again (#40).
+  const css = fits.map((f) => {
     const cs = getComputedStyle(f.text), fs = parseFloat(cs.fontSize) || 16, lh = parseFloat(cs.lineHeight);
     f.lh = Number.isFinite(lh) ? lh / fs : 0;
+    return `position:absolute;left:0;top:0;display:block;box-sizing:content-box;max-width:${f.W}px;font-family:${cs.fontFamily};font-weight:${cs.fontWeight};font-style:${cs.fontStyle};font-stretch:${cs.fontStretch};letter-spacing:${cs.letterSpacing};word-spacing:${cs.wordSpacing};text-transform:${cs.textTransform};padding:${cs.padding};line-height:${f.lh ? f.lh : 'normal'};white-space:normal;overflow-wrap:normal;word-break:normal;overflow:visible`;
+  });
+  const mb = measureBox();
+  fits.forEach((f, i) => {
     const m = document.createElement('div');
     m.textContent = f.text.textContent;
-    m.style.cssText = `position:absolute;left:0;top:0;display:block;box-sizing:content-box;max-width:${f.W}px;font-family:${cs.fontFamily};font-weight:${cs.fontWeight};font-style:${cs.fontStyle};font-stretch:${cs.fontStretch};letter-spacing:${cs.letterSpacing};word-spacing:${cs.wordSpacing};text-transform:${cs.textTransform};padding:${cs.padding};line-height:${f.lh ? f.lh : 'normal'};white-space:normal;overflow-wrap:normal;word-break:normal;overflow:visible`;
+    m.style.cssText = css[i]!;
     mb.appendChild(m);
     f.m = m;
-  }
+  });
   // Find the largest size whose layout fits: words whole, two lines maximum (the clamp of the tape). Each step writes
   // a size to every copy still searching, then reads them all.
   const measure = (list: Fit[], size: (f: Fit) => number): boolean[] => {

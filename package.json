@@ -28,7 +28,10 @@
     "test:copy-flash": "node tools/check-copy-flash.mjs",
     "test:tap-page": "node tools/check-tap-page.mjs",
     "test:rack-report": "node tools/check-rack-report.mjs",
-    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup && npm run test:meter-worklet && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page && npm run test:rack-report"
+    "test:version-match": "node tools/check-version-match.mjs",
+    "test:layout-reads": "node tools/check-layout-reads.mjs --self-test --all",
+    "test:frame-batch": "node tools/check-frame-batch.mjs",
+    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup && npm run test:meter-worklet && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page && npm run test:rack-report && npm run test:version-match && npm run test:layout-reads && npm run test:frame-batch"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
