@@ -12,9 +12,10 @@
  * `npx tsc --noEmit` fails wherever a face reads the old name. CI runs this tool before tsc.
  *
  * The converter knows the subset of JSON Schema (draft 7) that schemars 0.8 writes: objects with properties and
- * required, maps (additionalProperties), arrays, string enums, "type": [T, "null"] (Option), $ref to #/definitions and
- * allOf with one $ref. Anything else is an error, so a new shape is not typed as `unknown` without notice. No npm
- * package: the XTM keeps its dependencies few.
+ * required, maps (additionalProperties), arrays, string enums, "type": [T, "null"] (Option), $ref to #/definitions,
+ * allOf with one $ref, and anyOf / oneOf (a union). Anything else is an error, so a new shape is not typed as
+ * `unknown` without notice. A type in both schemas of a repo (one Rust type used by the reply and the body) is
+ * declared once. No npm package: the XTM keeps its dependencies few.
  *
  * Usage: node tools/gen-types.mjs           write the files
  *        node tools/gen-types.mjs --check   exit 1 when a file is not current (writes nothing)
@@ -26,11 +27,15 @@ import { fileURLToPath } from 'node:url';
 /** The XTM root. Why: the module repos are submodules at the root. */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The modules that have a typed API: repo → schema files (rust/schema/): the GET reply, then the POST body. Why: the
- *  first step of #22 is these two. */
+/** The modules that have a typed API: repo → schema files (rust/schema/): the GET reply, then the POST body. Why: #22
+ *  types one module at a time; a module joins here when its crate has types.rs, body.rs and the two schemas. */
 const SCHEMAS = {
   'Faders.WBSps.ca': ['faders.schema.json', 'faders-post.schema.json'],
   'COMS.WBSps.ca': ['coms.schema.json', 'coms-post.schema.json'],
+  'PreMix.WBSps.ca': ['premix.schema.json', 'premix-post.schema.json'],
+  'CLD.WBSps.ca': ['cld.schema.json', 'cld-post.schema.json'],
+  'Timer.WBSps.ca': ['timer.schema.json', 'timer-post.schema.json'],
+  'A566.WBSps.ca': ['a566.schema.json', 'a566-post.schema.json'],
 };
 
 /** The copyright line of every generated file. Why: each source file carries it (tools/stamp-copyright.mjs). */
@@ -63,7 +68,9 @@ function tsType(s, where) {
     if (s.allOf.length !== 1) throw new Error(`${where}: allOf with ${s.allOf.length} parts`);
     return tsType(s.allOf[0], where);
   }
-  if (s.anyOf) return s.anyOf.map((x, i) => tsType(x, `${where}|${i}`)).join(' | ');
+  // anyOf: an untagged enum. oneOf: an enum whose variants have doc comments (schemars writes one string enum each).
+  const union = s.anyOf ?? s.oneOf;
+  if (union) return union.map((x, i) => tsType(x, `${where}|${i}`)).join(' | ');
   if (s.enum) return s.enum.map((v) => JSON.stringify(v)).join(' | ');
   const types = Array.isArray(s.type) ? s.type : [s.type];
   return types.map((t) => one(s, t, where)).join(' | ');
@@ -131,14 +138,19 @@ function generate(repo, files) {
     ' * The types of the Tap API of this module, from its Rust structs (rust/src/types.rs). After a change there:',
     ` * \`WBS_SCHEMA_BLESS=1 cargo test schema_is_current\` in the Tap, then \`node tools/gen-types.mjs\` in the XTM.`,
     ' */', ''];
-  const seen = new Set();
+  const seen = new Map();
   for (const f of files) {
     const s = JSON.parse(readFileSync(join(ROOT, repo, 'rust/schema', f), 'utf8'));
     if (!s.title) throw new Error(`${repo}/${f}: the root schema has no title`);
     const all = [[s.title, s], ...Object.entries(s.definitions ?? {})];
     for (const [name, def] of all) {
-      if (seen.has(name)) throw new Error(`${repo}: two schema types are named ${name}`);
-      seen.add(name);
+      // The same Rust type in the reply and the body: declared once. Two different types of one name: an error.
+      const text = JSON.stringify(def);
+      if (seen.has(name)) {
+        if (seen.get(name) === text) continue;
+        throw new Error(`${repo}: two schema types are named ${name}`);
+      }
+      seen.set(name, text);
       out.push(declare(name, def));
     }
   }
