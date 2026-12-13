@@ -40,7 +40,6 @@ installFormNames();
 import { MC_PHASE_WINDOW } from '../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, mixStrip } from '../../WebRouter/src/ams81';
-import { gooseneckSvg, paintNeck } from '../../Faders.WBSps.ca/web/gooseneck';
 
 /** The six themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
 const THEMES: [string, string, string[]][] = [
@@ -208,8 +207,6 @@ const GROUPS: [string, Row[]][] = [
       css: 'css/components/masking-tape.css (.mtape)', builder: 'maskingTape() / editTape() src/modules/masking-tape.ts', states: '8 tape colours · editing · pencil' },
     { name: 'Speaker grille', demo: `<div class="coms-stn"><div class="coms-grille" style="width:90px;height:50px"></div></div>`,
       css: 'coms.css (.coms-grille)', builder: 'COMS.WBSps.ca/web/index.ts', states: '—' },
-    { name: 'Gooseneck mic', demo: (cell) => { cell.innerHTML = `<div class="cl-goose">${gooseneckSvg(99, undefined)}</div>`; paintNeck(cell, 99); },
-      css: 'faders.css (.mic-gooseneck)', builder: 'gooseneckSvg() Faders.WBSps.ca/web/gooseneck.ts', states: 'drag · sag' },
   ]],
 ];
 
@@ -265,7 +262,6 @@ const PAGE_CSS = `
   .cl-ams { height: 260px; width: 80px; display: flex; }
   .cl-pod { width: 60px; height: 200px; }
   .cl-sqvu { width: 140px; height: 140px; }
-  .cl-goose { width: 120px; height: 120px; color: var(--ink-primary, #ddd); }
   .cl-alarm { width: 160px; }
   .cl-kbd { all: unset; cursor: pointer; display: block; width: 160px; }
   .cl-screw { display: block; width: 14px; height: 14px; background: var(--wbs-screw) center / contain no-repeat; border: 0; }
