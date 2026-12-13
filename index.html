@@ -467,8 +467,6 @@
       <div class="meter-unit routing-unit" id="loudspeakersStage" style="display: none;"></div>
       <!-- CROSSOVER (Crossover.WBSps.ca): an M404F FIR Filter (FIR-Filter.WBSps.ca), then three M418 Crossovers, each way its own flow -->
       <div class="meter-unit routing-unit" id="crossoverStage" style="display: none;"></div>
-      <!-- CROSSOVER (Crossover.WBSps.ca): an M404F FIR Filter (FIR-Filter.WBSps.ca), then three M418 Crossovers, each way its own flow -->
-      <div class="meter-unit routing-unit" id="crossoverStage" style="display: none;"></div>
 
       <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
       <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS|RX 1-8|RX 9-16" style="display: none;"></div>
@@ -526,10 +524,6 @@
           <button type="button" class="footer-view-btn" id="btnViewLoudspeakers" data-view="loudspeakers" role="menuitemradio" aria-checked="false" title="LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LOUDSPEAKERS</span>
-          </button>
-          <button type="button" class="footer-view-btn" id="btnViewCrossover" data-view="crossover" role="menuitemradio" aria-checked="false" title="CROSSOVER: an M404F FIR Filter for the room, then M418 Crossovers: one feed split into 2 … 6 ways (LR / BW, 12 … 96 dB/oct, each way's gain, polarity and delay), each way its own flow wbs-xov-n-way">
-            <span class="footer-view-led"></span>
-            <span class="footer-view-name">CROSSOVER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewCrossover" data-view="crossover" role="menuitemradio" aria-checked="false" title="CROSSOVER: an M404F FIR Filter for the room, then M418 Crossovers: one feed split into 2 … 6 ways (LR / BW, 12 … 96 dB/oct, each way's gain, polarity and delay), each way its own flow wbs-xov-n-way">
             <span class="footer-view-led"></span>
@@ -1327,7 +1321,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-60</span>
+            <span class="build-stamp">v26.12.13-61</span>
           </div>
         </div>
       </div>
