@@ -221,7 +221,8 @@ function showPrompt(state: string): void {
     if (t.closest('[data-lna-ask]')) {
       cool.clear();
       held = false;
-      void fetch(`${tapBase()}/api/status`, { cache: 'no-store' }).then(() => location.reload(), () => {
+      // /api/version: the smallest answer of the TAP (not /api/status, about 800 kB; XTM#42).
+      void fetch(`${tapBase()}/api/version`, { cache: 'no-store' }).then(() => location.reload(), () => {
         const b = t.closest<HTMLButtonElement>('[data-lna-ask]');
         held = true;
         if (b) b.textContent = 'Still blocked: use Site settings below';

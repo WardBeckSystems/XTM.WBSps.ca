@@ -173,6 +173,8 @@ const ws = new WebSocket(target.webSocketDebuggerUrl);
 let id = 0;
 const pending = new Map();
 const tapBytes = { flow: 0, all: 0 };
+/** The idle Tap bytes of each path (no query), for the top list. Why: the total alone does not name the big target (#42). */
+const tapByPath = new Map();
 const reqUrl = new Map();
 let blocked = 0;
 let counting = false;
@@ -192,7 +194,13 @@ ws.onmessage = (e) => {
   else if (m.method === 'Tracing.tracingComplete') traceDone?.();
   else if (m.method === 'Network.dataReceived' && counting) {
     const u = reqUrl.get(m.params.requestId) ?? '';
-    if (/:8467\//.test(u) || (tapPort !== null && u.includes(`:${tapPort}/`))) { tapBytes.all += m.params.encodedDataLength || m.params.dataLength; if (u.includes('/api/stream/flow')) tapBytes.flow += m.params.encodedDataLength || m.params.dataLength; }
+    if (/:8467\//.test(u) || (tapPort !== null && u.includes(`:${tapPort}/`))) {
+      const n = m.params.encodedDataLength || m.params.dataLength;
+      tapBytes.all += n;
+      if (u.includes('/api/stream/flow')) tapBytes.flow += n;
+      const path = new URL(u).pathname;
+      tapByPath.set(path, (tapByPath.get(path) ?? 0) + n);
+    }
   } else if (m.method === 'Network.loadingFailed' && m.params.blockedReason) blocked++;
   else if (m.method === 'Fetch.requestPaused') {
     // A request to a loopback address on another port than this server fails; all other requests go on.
@@ -390,6 +398,7 @@ if (tapReach) {
   counting = false;
   r.flowKBps = +(tapBytes.flow / 1024 / Number(o.idle)).toFixed(2);
   r.tapKBps = +(tapBytes.all / 1024 / Number(o.idle)).toFixed(2);
+  r.tapKBpsByPath = Object.fromEntries([...tapByPath].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([p, n]) => [p, +(n / 1024 / Number(o.idle)).toFixed(2)]));
 } else r.blockedTapRequests = blocked;
 
 const metrics = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
@@ -536,7 +545,10 @@ r.budget = checks;
 
 console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
 for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
-if (tapReach) console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
+if (tapReach) {
+  console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
+  console.log(`    busiest: ${Object.entries(r.tapKBpsByPath).map(([p, k]) => `${p} ${k}`).join(' · ') || 'none'}`);
+}
 else console.log(`  Tap requests blocked: ${r.blockedTapRequests}`);
 const made = [['the fader release', r.faderReleaseMade], ['the same place picked again', r.placementSameMade], [`${o.idle} s idle with the Tap polled`, r.idleMade]].filter(([, v]) => typeof v === 'number');
 if (made.length) console.log(`  elements made: ${made.map(([k, v]) => `${v} in ${k}`).join('; ')}${r.madeWhere?.length ? `\n    where: ${r.madeWhere.join('; ')}` : ''}`);

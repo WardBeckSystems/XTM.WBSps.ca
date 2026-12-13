@@ -86,7 +86,19 @@ export class DataStreamView {
   private flowStamp = '';
   // The AES67 transmitter of each MXL flow (GET/POST /api/aes67 on the TAP).
   aes67: Record<string, any> = {};
+  /**
+   * The keys of each transmitter that the cards, lamps and titles read (`?fields=`; the SDP is asked alone on a copy).
+   *
+   * Why: the whole answer is about 330 kB, 70 % of it the SDPs and paths, and the cards ask each second (XTM#42).
+   */
+  static readonly AES67_FIELDS = 'flow_id,name,label,running,error,multicast_ip,port,ttl,source_ip,encoding,sample_rate,channels,ptime_ms,payload_type,packets,underruns,rate_ppm,engine,mirror_of';
   aes67At = 0;
+  /**
+   * The AES67 polls in a row with no answer. Why (#43): the TX keys went away when the last answer was 3 s old, so a
+   * hidden view (its polls stop) or a slow answer on a busy machine built all transmitter cards again twice (keys off,
+   * then on). Now only three failed polls take them away, as NO TAP (ringsDown).
+   */
+  aes67Down = 0;
   /** The flows on the ring cards, including the idle Tap placeholder. */
   private flowCards: any[] = [];
   /** The VU meter of the console (set by the host). Why: the phase meters use its art. */
@@ -581,10 +593,10 @@ export class DataStreamView {
     };
     const aes = () => {
       if (!this.container || !this.container.isConnected) return;
-      fetch(`${tapAt(this.selectedPort)}/api/aes67`)
+      fetch(`${tapAt(this.selectedPort)}/api/aes67?fields=${DataStreamView.AES67_FIELDS}`)
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => { if (d && Array.isArray(d.transmitters)) this.setAes67(d); })
-        .catch(() => {});
+        .then((d) => { if (d && Array.isArray(d.transmitters)) { this.aes67Down = 0; this.setAes67(d); } else this.aes67Down++; })
+        .catch(() => { this.aes67Down++; });
     };
     this.ringTimers = [new ShownTimer(100, poll), new ShownTimer(5000, info), new ShownTimer(1000, aes)];
     for (const h of [this.container, this.ringsHost, ...this.eyeHosts]) if (h) this.ringTimers.forEach((t) => t.watch(h));
@@ -630,9 +642,9 @@ export class DataStreamView {
     });
   }
 
-  /** Gives the AES67 transmitter of a flow, if the TAP has one (old after 3 s). */
+  /** Gives the AES67 transmitter of a flow, if the TAP has one (gone after three AES67 polls with no answer). */
   private aes67For(flowId: string): any | null {
-    return performance.now() - this.aes67At < 3000 ? this.aes67[flowId] ?? null : null;
+    return this.aes67Down < 3 ? this.aes67[flowId] ?? null : null;
   }
 
   /** Starts or stops the AES67 transmitter of the flow (multicast RTP + SAP on the network). Why: the TX key. */
@@ -644,7 +656,7 @@ export class DataStreamView {
     fetch(`${tapAt(this.selectedPort)}/api/aes67`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ flow_id: id, enabled: !t.running }),
+      body: JSON.stringify({ flow_id: id, enabled: !t.running, fields: DataStreamView.AES67_FIELDS }),
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d && Array.isArray(d.transmitters)) this.setAes67(d); })
@@ -688,12 +700,23 @@ export class DataStreamView {
       path: DataStreamView.GEN_PANELS[id] ? 'click opens its generator' : 'click shows the flow in the Scanalyzer eye', read: '/api/mxl/rings → flows[]' };
   }
 
-  /** Copies the AES67 SDP of the flow. Why: the SDP key. */
+  /**
+   * Copies the AES67 SDP of the flow, asked of the TAP for this one transmitter (`?fields=sdp&flow=`).
+   *
+   * Why: the SDP key. The poll leaves the SDPs out (XTM#42); a TAP that sends them anyway (an older one) is read as is.
+   */
   private copyAes67Sdp(btn: HTMLElement): void {
-    const t = this.aes67For(btn.dataset.aes67Sdp || '');
-    if (!t?.sdp) return;
+    const id = btn.dataset.aes67Sdp || '';
+    if (!this.aes67For(id)) return;
     const done = (ok: boolean) => { btn.textContent = ok ? '✓' : '✕'; setTimeout(() => { btn.textContent = 'SDP'; }, 1500); };
-    navigator.clipboard?.writeText(t.sdp).then(() => done(true), () => done(false)) ?? done(false);
+    fetch(`${tapAt(this.selectedPort)}/api/aes67?fields=sdp&flow=${encodeURIComponent(id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const sdp = (d?.transmitters ?? []).find((x: any) => x.flow_id === id)?.sdp;
+        if (!sdp) return done(false);
+        navigator.clipboard?.writeText(sdp).then(() => done(true), () => done(false)) ?? done(false);
+      })
+      .catch(() => done(false));
   }
 
   /** Tells if the last rings answer is less than 2 s old. */
@@ -732,7 +755,7 @@ export class DataStreamView {
     // made and sorted again in each frame). Hidden and nothing new: no work. The cards are still made while hidden
     // when an answer comes, because the tabs pair with the groups that they write (lower-unit-switcher.ts).
     const fresh = this.ringsFresh();
-    const stamp = `${fresh ? this.mxlRingsAt : 0}|${this.aes67At}|${performance.now() - this.aes67At < 3000}|${this.ringsDown >= 3}`;
+    const stamp = `${fresh ? this.mxlRingsAt : 0}|${this.aes67At}|${this.aes67Down >= 3}|${this.ringsDown >= 3}`;
     const shown = isShown(grid);
     if (stamp === this.flowStamp) {
       if (shown) this.paintFlowRings(grid, this.flowCards);

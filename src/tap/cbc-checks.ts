@@ -49,7 +49,9 @@ function checkFace(c: Check): string {
 export function checkResults(status: any, multicast: any, mxl: any): Record<CheckName, Result> {
   const bad = (why: string): Result => ({ state: 'bad', screen: why, long: why });
   const r = {} as Record<CheckName, Result>;
-  r.tap = status ? { state: 'ok', screen: `${(status.sources ?? []).length} SOURCES`, long: `Source ${status.selected_source || 'online'}, ${(status.sources ?? []).length} sources` }
+  // source_count: a TAP of XTM#42 or later (asked with ?fields=); an older TAP sends the whole list.
+  const sources = typeof status?.source_count === 'number' ? status.source_count : (status?.sources ?? []).length;
+  r.tap = status ? { state: 'ok', screen: `${sources} SOURCES`, long: `Source ${status.selected_source || 'online'}, ${sources} sources` }
     : bad('NO ANSWER');
   if (multicast) {
     const sap = multicast.sap ?? {}, ptp = multicast.ptp ?? {}, sip = multicast.sip ?? {};
@@ -108,10 +110,10 @@ export class CbcChecks {
     }));
   }
 
-  /** Reads the three GETs and draws each check. Why: the poll. */
+  /** Reads the three GETs and draws each check. Of /api/status only the two keys that checkResults reads (the whole is megabytes, XTM#42). Why: the poll. */
   private async probe(): Promise<void> {
     const got = (p: string) => tapCall(p).catch(() => null);
-    const [status, multicast, mxl] = await Promise.all([got('/api/status'), got('/api/aoip/multicast'), got('/api/mxl')]);
+    const [status, multicast, mxl] = await Promise.all([got('/api/status?fields=source_count,selected_source'), got('/api/aoip/multicast'), got('/api/mxl')]);
     const res = checkResults(status, multicast, mxl);
     for (const c of CHECKS) {
       const f = this.faces.get(c.name)!, r = res[c.name];

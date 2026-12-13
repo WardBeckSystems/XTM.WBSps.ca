@@ -102,6 +102,8 @@ test('checks: OK, QUIET and FAULT from the answers', async () => {
   const r = checkResults(answers['/api/status'], answers['/api/aoip/multicast'], { domains: { a: {}, b: {} }, flows: [1] });
   assert.equal(r.tap.state, 'ok');
   assert.equal(r.tap.screen, '3 SOURCES');
+  // A TAP of XTM#42 answers ?fields=source_count,selected_source: the count without the list.
+  assert.equal(checkResults({ selected_source: 'tab', source_count: 7116 }, null, null).tap.screen, '7116 SOURCES');
   assert.equal(r.sap.state, 'ok');
   assert.equal(r.ptp.state, 'warn');
   assert.equal(r.sip.state, 'bad');
