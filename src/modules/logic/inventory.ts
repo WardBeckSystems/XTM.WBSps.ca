@@ -19,8 +19,10 @@
  * index.ts, blocks.ts, examples.ts and engine.ts (DAEMON).
  */
 
-/** The address of the TAP. A test can point LOGIC at a different TAP (localStorage xtm.logic.tap). */
-export const DAEMON = (() => { try { return localStorage.getItem('xtm.logic.tap') || 'http://localhost:8467'; } catch { return 'http://localhost:8467'; } })();
+import { tapBase } from '../../core/tap-base';
+
+/** The address of the TAP (tap-base.ts: a test can point LOGIC at a different TAP with localStorage xtm.tap or xtm.logic.tap). */
+export const DAEMON = tapBase();
 
 import type { Param } from '../../app/params';
 
@@ -70,23 +72,14 @@ async function getJson(path: string): Promise<any> {
   return r.json();
 }
 
-/**
- * Reads the tallies (deltas after the first read) and the WILD senders. The TAP answers at most 500 tallies at a time;
- * while it says `more`, this asks again from the revision it gave (max. 100 pages).
- *
- * Why: the palette and the running programs need them. The whole list in one answer was 2-5 MB (XTM #42).
- */
+/** Reads the tallies (deltas after the first read) and the WILD senders. Why: the palette and the running programs need them. */
 export async function readTallies(): Promise<void> {
   try {
+    const d = await getJson(`/api/is07${inventory.rev ? `?since=${inventory.rev}` : ''}`);
     const before = inventory.tallies.size;
-    let d: any;
-    for (let pages = 0; pages < 100; pages++) {
-      d = await getJson(`/api/is07${inventory.rev ? `?since=${inventory.rev}` : ''}`);
-      const list: Tally[] = Array.isArray(d.tallies) ? d.tallies : Object.values(d.tallies ?? {});
-      for (const t of list) if (t?.path) inventory.tallies.set(t.path, t);
-      inventory.rev = Number(d.rev) || inventory.rev;
-      if (!d.more) break;
-    }
+    const list: Tally[] = Array.isArray(d.tallies) ? d.tallies : Object.values(d.tallies ?? {});
+    for (const t of list) if (t?.path) inventory.tallies.set(t.path, t);
+    inventory.rev = Number(d.rev) || inventory.rev;
     const wild: WildSender[] = (Array.isArray(d.wild) ? d.wild : []).map((w: any) => ({
       id: String(w.source_id ?? w.id ?? w.href ?? ''), label: String(w.label ?? w.source_id ?? w.id ?? ''), value: w.value ?? w.state ?? null,
     })).filter((w: WildSender) => w.id);
@@ -128,28 +121,15 @@ export async function readIs12Device(href: string): Promise<Is12Object[]> {
   } catch { return inventory.is12Objects.get(href) ?? []; }
 }
 
-/**
- * Reads the parameter registry: all one time, in pages of 500 (`&limit=500&from=i`, while the TAP says `more`), then
- * only what changed (?since=rev, the revision of the first page). With an older TAP (404), it stays null.
- *
- * Why: the LOGIC palette needs every parameter; the whole list in one answer is 2.5 MB (XTM #42). An older TAP
- * ignores limit and sends all at once, with no `more`.
- */
+/** Reads the parameter registry: all one time, then only what changed (?since=rev). With an older TAP (404), it stays null. */
 export async function readRegistry(): Promise<void> {
   try {
+    const d = await getJson(`/api/params${inventory.registryRev ? `?since=${inventory.registryRev}` : ''}`);
     const reg = inventory.registry ?? new Map<string, Param>();
     const before = reg.size;
-    const since = inventory.registryRev;
-    let rev = 0, from = 0;
-    for (let pages = 0; pages < 100; pages++) {
-      const d = await getJson(since ? `/api/params?since=${since}` : `/api/params?limit=500&from=${from}`);
-      for (const p of (d.params ?? []) as Param[]) if (p?.path) reg.set(p.path, p);
-      if (!pages) rev = Number(d.rev) || 0;
-      if (since || typeof d.more !== 'number') break;
-      from = d.more;
-    }
+    for (const p of (d.params ?? []) as Param[]) if (p?.path) reg.set(p.path, p);
     inventory.registry = reg;
-    inventory.registryRev = rev || inventory.registryRev;
+    inventory.registryRev = Number(d.rev) || inventory.registryRev;
     if (reg.size !== before) inventory.shape++;
     tell();
   } catch { /* No registry (an older TAP) or no TAP: keep it as it was. */ }

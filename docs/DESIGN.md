@@ -8,6 +8,8 @@ How the XTM looks and behaves, and why. Each rule came from a correction while t
 The XTM is a Ward-Beck console you can open in a browser: an XTM-4 meter bridge and a POD-22 on top, and below them
 **The Rack**, a frame of 3U Ward-Beck modules. Everything is a module with its real model number, lettered and lit
 the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhost:8467`); the XTM is its face.
+The Tap address comes only from `tapBase()` (`src/core/tap-base.ts`): the page's own origin when a Tap served it,
+else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other literal Tap address (#47).
 
 ## 1. Show, don't tell
 

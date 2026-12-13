@@ -1,0 +1,98 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The address of the Ward-Beck Audio Tap. All of the XTM and its module repos get the Tap address from this file.
+ *
+ * Why: the Tap serves the XTM at / on :8467 (Tap installs 1). A page that came from a Tap must call its own origin.
+ * Then the page makes no request to a different origin, and Chrome asks for no Local Network Access (issue #47).
+ * A page from the public site (ward-beck.ca) or from vite (localhost:5173) calls http://localhost:8467, as before.
+ *
+ * Rules:
+ * - Served by a Tap = the page's own port is 8467 or a panel socket (Tap host/src/panels.rs PANEL_SOCKETS:
+ *   M7880 line n on 7880+n, M7886 announcer n on 7890+n, n = 1 … 8). Each of these serves /api/… of the Tap.
+ * - Served by a Tap: the Tap address is the page's own origin (also for a Tap bound to a LAN address, WBS_BIND).
+ * - Else: localStorage `xtm.tap` (a test can point the XTM at a different Tap), then the old keys
+ *   `xtm.params.tap` and `xtm.logic.tap`, else http://localhost:8467.
+ * - The address is found one time, when the file loads.
+ *
+ * Used by: every file that calls the Tap (src/ and the module repos, as `../../src/core/tap-base`).
+ * tools/modular-check.mjs fails on a new literal Tap address outside this file.
+ */
+
+/** The port of the Tap. */
+export const TAP_PORT = 8467;
+/** The address of the Tap when the page did not come from a Tap. */
+const LOCAL_TAP = `http://localhost:${TAP_PORT}`;
+
+/**
+ * Tells if `port` is a port that the Tap serves the XTM on: 8467, 7881 … 7888 or 7891 … 7898.
+ *
+ * Why: the panel sockets serve the full XTM and the Tap API. A page on one of them is served by a Tap.
+ */
+export function isTapPort(port: number): boolean {
+  if (port === TAP_PORT) return true;
+  const n = port % 10;
+  return n >= 1 && n <= 8 && (port - n === 7880 || port - n === 7890);
+}
+
+/**
+ * Finds if this page came from a Tap. Computed one time.
+ *
+ * Why: tapBase() and the Local Network Access prompt need it. Outside a browser (a test in Node), the answer is no.
+ */
+const SERVED_BY_TAP: boolean = (() => {
+  try {
+    if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return false;
+    const port = Number(location.port || (location.protocol === 'https:' ? 443 : 80));
+    return isTapPort(port);
+  } catch { return false; }
+})();
+
+/** The Tap address. Computed one time (see the rules at the top). */
+const BASE: string = (() => {
+  if (SERVED_BY_TAP) return location.origin;
+  try {
+    const set = localStorage.getItem('xtm.tap') || localStorage.getItem('xtm.params.tap') || localStorage.getItem('xtm.logic.tap');
+    if (set) return set.replace(/\/$/, '');
+  } catch { /* no localStorage (a test, or blocked storage) */ }
+  return LOCAL_TAP;
+})();
+
+/**
+ * Tells if this page came from a Tap (its port is 8467 or a panel socket).
+ *
+ * Why: such a page needs no Local Network Access, and has no use for a "download the Tap" link.
+ */
+export function servedByTap(): boolean {
+  return SERVED_BY_TAP;
+}
+
+/**
+ * Gives the address of the Tap, without a slash at the end: the page's own origin when a Tap served it, else
+ * http://localhost:8467 (or the localStorage `xtm.tap` override).
+ *
+ * Why: one place for the Tap address, so that a page from a Tap calls only its own origin.
+ */
+export function tapBase(): string {
+  return BASE;
+}
+
+/**
+ * Gives the addresses to probe for the Tap: tapBase() alone, or, on a page that no Tap served and with no override,
+ * the Tap on both names (http://127.0.0.1:8467, then http://localhost:8467).
+ *
+ * Why: Chrome's Local Network Access treats the two names apart, so the discovery probes both from a public page. A
+ * page that a Tap served must probe only its own origin.
+ */
+export function tapBases(): string[] {
+  return BASE === LOCAL_TAP ? [`http://127.0.0.1:${TAP_PORT}`, LOCAL_TAP] : [BASE];
+}
+
+/**
+ * Gives the address of a Tap on `port` on this machine. With no port, or with the Tap's own port, it is tapBase().
+ *
+ * Why: some views can watch a second Tap (an xMXL instance on another port). The main Tap must still come from
+ * tapBase(), so that a page from a Tap stays on its own origin.
+ */
+export function tapAt(port?: number): string {
+  return !port || port === TAP_PORT ? BASE : `http://localhost:${port}`;
+}

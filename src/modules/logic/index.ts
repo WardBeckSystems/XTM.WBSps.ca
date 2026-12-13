@@ -138,6 +138,8 @@ export class LogicView {
     const host = this.el.querySelector<HTMLElement>('.lg-canvas')!;
     this.ws = Blockly.inject(host, {
       toolbox: toolbox(), renderer: 'zelos', theme: logicTheme(this.el),
+      // Blockly's art from this site, not from static.blockly.com: a page from a Tap calls only its own origin (#47).
+      media: `${import.meta.env.BASE_URL}blockly-media/`,
       trashcan: true, sounds: false, move: { scrollbars: true, drag: true, wheel: true },
       zoom: { controls: true, wheel: false, startScale: 0.75, maxScale: 2, minScale: 0.3, scaleSpeed: 1.15 },
       grid: { spacing: 24, length: 2, colour: '#5a606a', snap: true },

@@ -1,0 +1,67 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * Tests src/core/tap-base.ts: a page that a Tap served calls only its own origin (issue #47).
+ *
+ * Why: the XTM served from 127.0.0.1:8467 (or a panel socket) must make no request to a different origin. A page from
+ * the public site or from vite must still reach http://localhost:8467, and a test override must still work.
+ *
+ * How: tap-base.ts finds the address one time, when it loads. Each case sets `location` and `localStorage`, then loads
+ * a new copy of the file (a different query string makes a new module).
+ *
+ * Usage: node tools/check-tap-base.mjs (Node 22.6+ strips the TypeScript types).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+let copy = 0;
+/**
+ * Loads a new copy of tap-base.ts as a page at `href`, with the localStorage `store`.
+ *
+ * Why: the file reads the page address only when it loads.
+ */
+async function load(href, store = {}) {
+  globalThis.location = new URL(href);
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null };
+  return import(`../src/core/tap-base.ts?case=${++copy}`);
+}
+
+test('served by the Tap on :8467: own origin', async () => {
+  const t = await load('http://127.0.0.1:8467/#data');
+  assert.equal(t.servedByTap(), true);
+  assert.equal(t.tapBase(), 'http://127.0.0.1:8467');
+  assert.deepEqual(t.tapBases(), ['http://127.0.0.1:8467']);
+  assert.equal(t.tapAt(8467), 'http://127.0.0.1:8467');
+  assert.equal(t.tapAt(), 'http://127.0.0.1:8467');
+});
+
+test('served by the Tap as localhost or a LAN address: own origin, override ignored', async () => {
+  assert.equal((await load('http://localhost:8467/')).tapBase(), 'http://localhost:8467');
+  const lan = await load('http://192.168.1.20:8467/', { 'xtm.tap': 'http://localhost:9999' });
+  assert.equal(lan.tapBase(), 'http://192.168.1.20:8467');
+});
+
+test('panel sockets 7881-7888 and 7891-7898 are the Tap, others are not', async () => {
+  const t = await load('http://127.0.0.1:7883/');
+  assert.equal(t.servedByTap(), true);
+  assert.equal(t.tapBase(), 'http://127.0.0.1:7883');
+  for (const p of [7881, 7888, 7891, 7898, 8467]) assert.equal(t.isTapPort(p), true, String(p));
+  for (const p of [7880, 7889, 7890, 7899, 5173, 443, 80]) assert.equal(t.isTapPort(p), false, String(p));
+});
+
+test('public site and vite: http://localhost:8467', async () => {
+  for (const href of ['https://ward-beck.ca/', 'http://localhost:5173/']) {
+    const t = await load(href);
+    assert.equal(t.servedByTap(), false, href);
+    assert.equal(t.tapBase(), 'http://localhost:8467', href);
+    assert.deepEqual(t.tapBases(), ['http://127.0.0.1:8467', 'http://localhost:8467'], href);
+    assert.equal(t.tapAt(9600), 'http://localhost:9600', href);
+  }
+});
+
+test('localStorage override: xtm.tap, then the old keys', async () => {
+  assert.equal((await load('https://ward-beck.ca/', { 'xtm.tap': 'http://localhost:9467/' })).tapBase(), 'http://localhost:9467');
+  assert.equal((await load('https://ward-beck.ca/', { 'xtm.params.tap': 'http://localhost:9468' })).tapBase(), 'http://localhost:9468');
+  const old = await load('https://ward-beck.ca/', { 'xtm.logic.tap': 'http://localhost:9469' });
+  assert.equal(old.tapBase(), 'http://localhost:9469');
+  assert.deepEqual(old.tapBases(), ['http://localhost:9469']);
+});
