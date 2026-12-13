@@ -434,8 +434,6 @@
       <div class="meter-unit routing-unit" id="consoleEqStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="summingFxStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
-      <!-- MATRIX (Matrix-Mixer.WBSps.ca): the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus and press feeds (#131) -->
-      <div class="meter-unit routing-unit" id="matrixStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
@@ -692,10 +690,6 @@
           <button type="button" class="footer-view-btn" id="btnViewA566" data-view="a566" role="menuitemradio" aria-checked="false" title="A566: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto A566 MIX">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">A566</span>
-          </button>
-          <button type="button" class="footer-view-btn" id="btnViewMatrix" data-view="matrix" role="menuitemradio" aria-checked="false" title="MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds">
-            <span class="footer-view-led"></span>
-            <span class="footer-view-name">MATRIX</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewLtc" data-view="ltc" role="menuitemradio" aria-checked="false" title="LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter">
             <span class="footer-view-led"></span>
@@ -1309,7 +1303,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-55</span>
+            <span class="build-stamp">v26.12.13-56</span>
           </div>
         </div>
       </div>
