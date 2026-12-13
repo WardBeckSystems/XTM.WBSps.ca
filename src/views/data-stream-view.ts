@@ -40,6 +40,7 @@ import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
+import { flashCopyResult } from './copy-flash';
 import { ScanalyzerEye } from './scanalyzer-eye';
 import { type MeterArt, Tx8 } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
@@ -1000,12 +1001,12 @@ export class DataStreamView {
     ].join('\n');
   }
 
-  /** Copies the MXL flow ID. Why: the ID key. */
+  /** Copies the MXL flow ID, shows a tick or a cross for 1.5 s, then puts back the drawn label. Why: the ID key. */
   private copyConnectionInfo(btn: HTMLElement): void {
     const f = this.flowCards.find((x: any) => x.flow_id === btn.dataset.flowCopy);
     if (!f) return;
     const text = f.flow_id;
-    const done = (ok: boolean) => { btn.textContent = ok ? '✓' : '✕'; setTimeout(() => { btn.textContent = 'MXL ID'; }, 1500); };
+    const done = (ok: boolean) => flashCopyResult(btn, ok);
     navigator.clipboard?.writeText(text).then(() => done(true), () => done(false)) ?? done(false);
   }
 
