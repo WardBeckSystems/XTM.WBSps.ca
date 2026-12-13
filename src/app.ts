@@ -299,6 +299,8 @@ export async function initApp(): Promise<void> {
     ['swimmingStage', () => import('../PLACE.SWIMMING.WBSps.ca/web').then((m) => m.SwimmingView)],
     ['sportsStage', () => import('../PLACE.SPORTS.WBSps.ca/web').then((m) => m.SportsView)],
     ['placesStage', () => import('../PLACE.PLACES.WBSps.ca/web').then((m) => m.PlacesView)],
+    // the M718P Paging Router (#122)
+    ['pagingStage', () => import('../Paging-Router.WBSps.ca/web').then((m) => m.PagingView)],
   ];
   for (const [id, load] of placeViews) mountLazy(document.getElementById(id), load, (V, el) => new V(el).build());
   const fadersStageEl = document.getElementById('fadersStage');
@@ -324,8 +326,6 @@ export async function initApp(): Promise<void> {
   mountLazy(summingFxEl, () => import('../Faders.WBSps.ca/web/console-inserts'), (m, el) => new m.SummingFxView(el).build());
   const a566StageEl = document.getElementById('a566Stage');
   mountLazy(a566StageEl, () => import('../A566.WBSps.ca/web'), (m, el) => new m.A566View(el).build());
-  // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)
-  mountLazy(document.getElementById('matrixStage'), () => import('../Matrix-Mixer.WBSps.ca/web'), (m, el) => new m.MatrixView(el).build());
   const schematicStageEl = document.getElementById('schematicStage');
   mountLazy(schematicStageEl, () => import('./views/schematic-view'), (m, el) => new m.SchematicView(el, webRouter).build());
   const ltcStageEl = document.getElementById('ltcStage');
