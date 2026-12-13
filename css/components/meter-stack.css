@@ -136,3 +136,18 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
   font: 700 15px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #2b2a3c); background: var(--wbs-plate, #ebe4cf);
   border: 1.5px solid currentColor; border-radius: 3px; cursor: pointer; }
 #settingsStage > .settings-close:hover { filter: brightness(1.15); }
+
+/* A built view that does not show (lower-unit-switcher.ts showStage). Why (#76): display: none throws away the style
+   of every element in the view, and the frame that shows it again styles them all (the router: 4,389 elements, up to
+   90 ms). content-visibility: hidden keeps that style and the layout, and draws nothing inside. The view leaves the
+   flow at 0 × 0, so it takes no room and no grid cell. Only properties that do not inherit change here, so no element
+   inside is styled again when the view comes back. */
+.xtm-parked {
+  content-visibility: hidden !important;
+  position: absolute !important;
+  width: 0 !important; min-width: 0 !important; max-width: 0 !important;
+  height: 0 !important; min-height: 0 !important; max-height: 0 !important;
+  padding: 0 !important; border: 0 !important; margin: 0 !important;
+  overflow: hidden !important;
+  box-shadow: none !important; outline: none !important;
+}

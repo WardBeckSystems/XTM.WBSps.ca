@@ -60,7 +60,7 @@
 import { placementPicked } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
-import { mountNow, warm } from './lazy-mount';
+import { isPending, mountNow, warm } from './lazy-mount';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
@@ -268,10 +268,32 @@ const warmOnIntent = (): void => {
  * document again on each change of a style attribute anywhere (a meter bar, a fader) (#76). The class changes only here.
  */
 function markBothFaders(): void {
-  const showing = (id: string) => { const el = document.getElementById(id); return !!el && el.style.display !== 'none'; };
+  const showing = (id: string) => { const el = document.getElementById(id); return !!el && el.style.display !== 'none' && !el.classList.contains('xtm-parked'); };
   const both = showing('fadersStage') && showing('fadersRouteStage');
   const de = document.documentElement;
   if (de.classList.contains('xtm-faders-both') !== both) de.classList.toggle('xtm-faders-both', both);
+}
+
+/**
+ * Shows a stage, or hides it. A stage that is built is parked when it hides (the class xtm-parked,
+ * css/components/meter-stack.css: content-visibility: hidden, out of the flow, 0 × 0); a stage not built yet gets
+ * display: none (its first show builds it, lazy-mount.ts).
+ *
+ * Why (#76): display: none throws away the computed style of each element of the stage. The first frame after the
+ * stage shows again styles all of them against the whole sheet: in quadrants the router (4,389 elements) took 38 to
+ * 90 ms each time it came back as rack B. content-visibility: hidden keeps the style and the layout of the stage, so
+ * that frame styles only what changed while it was hidden. The stage's own display stays, so no class or inherited
+ * value changes on the way in or out.
+ */
+function showStage(el: HTMLElement, shown: boolean, display: string): void {
+  if (shown) {
+    if (el.classList.contains('xtm-parked')) el.classList.remove('xtm-parked');
+    el.style.display = display;
+  } else if (isPending(el) || el.style.display === 'none') {
+    el.style.display = 'none'; // never built, or hidden before it was ever shown here: nothing to keep
+  } else if (!el.classList.contains('xtm-parked')) {
+    el.classList.add('xtm-parked');
+  }
 }
 
 /** Hidden views: no footer key, no FIND entry, never picked to fill a quadrant; only their address opens them.
@@ -1355,7 +1377,7 @@ export function initLowerUnitSwitcher(): void {
         el.style.gridArea = on >= 0 ? `${xr}${on + 1}` : '';
         el.classList.toggle('apk-x-b', xr === 'b');
         el.classList.toggle('apk-x-a', xr === 'a'); // its top rack: modules on the band (css/components/apk-layout.css)
-        if (on >= 0) { mountNow(el); delete el.dataset.rackSlot; el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
+        if (on >= 0) { mountNow(el); delete el.dataset.rackSlot; el.classList.remove('quad-a', 'quad-b', 'quad-all'); showStage(el, true, STAGES[m].display); showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
         const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB && !(spanned && m === rackA);
         el.classList.toggle('apk-span', !!(spanned && m === rackA));
         if (spanned && m === rackA) el.dataset.rackSpan = '2'; else delete el.dataset.rackSpan;
@@ -1367,7 +1389,7 @@ export function initLowerUnitSwitcher(): void {
         el.classList.toggle('quad-l', l);
         const shown = a || b || l;
         if (shown) mountNow(el); // built before its first frame (lazy-mount.ts)
-        el.style.display = shown ? STAGES[m].display : 'none';
+        showStage(el, shown, STAGES[m].display);
         // the slot of the rack on screen (A, B in quadrants): the rack report of the TAP counts only in it (#87)
         const slot = a ? 'A' : b ? 'B' : '';
         if (!slot) delete el.dataset.rackSlot; else if (el.dataset.rackSlot !== slot) el.dataset.rackSlot = slot;

@@ -317,7 +317,7 @@ async function idleFrames() {
 // The page captures nothing: the first click starts the page's audio, which asks for the microphone, then for a tab to
 // share (getDisplayMedia); that picker in a headless page holds every input after it ('clicks'). Both are refused here,
 // as a user who says no: the page then plays its internal tone.
-await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__perf={lt:[],ls:[],ev:[]};addEventListener('hashchange',()=>performance.mark('xtm-switch'));try{
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__perf={lt:[],ls:[],ev:[]};addEventListener('hashchange',()=>performance.mark('xtm-switch',{detail:location.hash}));try{
 new PerformanceObserver(l=>l.getEntries().forEach(e=>__perf.lt.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true});
 new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)__perf.ls.push([e.startTime,e.value,(e.sources||[]).map(s=>s.node&&(s.node.id||s.node.nodeName)).filter(Boolean).join(',')])})).observe({type:'layout-shift',buffered:true});
 }catch(e){}try{
@@ -585,12 +585,17 @@ function switchTrace(evs) {
   const inside = lays.filter((f) => handlers.some((h) => h.tid === f.tid && f.ts >= h.ts && f.ts < h.ts + h.dur));
   const ms = (us) => Math.round(us / 100) / 10;
   // #76: every style recalc in the trace (forced or in the frame), the longest and the count over 50 ms.
-  const styles = spans.filter((x) => x.name === 'UpdateLayoutTree').map((x) => x.dur);
+  const styleSpans = spans.filter((x) => x.name === 'UpdateLayoutTree');
+  const styles = styleSpans.map((x) => x.dur);
+  // the five longest, with the elements they styled and the switch they followed: a recalc of the whole page (a class
+  // on <html>/<body> that many rules test) shows as the page's element count, a first show as the stage's own count
+  const viewAt = (ts) => { let v = '?'; for (const m of marks) if (m.ts <= ts) v = m.args?.data?.detail ?? m.args?.detail ?? v; return String(v).replace(/^"|"$/g, ''); };
+  const styleTop = [...styleSpans].sort((a, b) => b.dur - a.dur).slice(0, 5).map((x) => ({ ms: ms(x.dur), elements: x.args?.elementCount ?? x.args?.data?.elementCount ?? null, after: viewAt(x.ts) }));
   const hs = handlers.map((h) => ms(h.dur)).sort((a, b) => a - b);
   return {
     handlers: hs.length, handlerMedianMs: hs[Math.floor(hs.length / 2)] ?? null, handlerMaxMs: hs.at(-1) ?? null,
     forcedInside: inside.length, forcedInsideMs: ms(inside.reduce((a, f) => a + f.dur, 0)), forcedInsideMaxMs: ms(Math.max(0, ...inside.map((f) => f.dur))),
-    styleRecalcs: styles.length, styleMaxMs: ms(Math.max(0, ...styles)), styleOver50: styles.filter((d) => d > 50000).length,
+    styleRecalcs: styles.length, styleMaxMs: ms(Math.max(0, ...styles)), styleOver50: styles.filter((d) => d > 50000).length, styleTop,
   };
 }
 
@@ -680,6 +685,7 @@ if (r.switchTimes) {
   const t = r.switchTrace;
   console.log(`  trace: ${t.handlers} switch handlers, median ${t.handlerMedianMs} ms, max ${t.handlerMaxMs} ms; forced recalcs/layouts inside them ${t.forcedInside} (${t.forcedInsideMs} ms, max ${t.forcedInsideMaxMs} ms)`);
   console.log(`  style recalcs in the traced switches: ${t.styleRecalcs}, max ${t.styleMaxMs} ms, ${t.styleOver50} over 50 ms`);
+  if (t.styleTop?.length) console.log(`  longest style recalcs: ${t.styleTop.map((x) => `${x.ms} ms ${x.elements ?? '?'} elements after ${x.after}`).join('; ')}`);
 }
 if (r.idleStyleMsPerMin !== undefined) console.log(`  idle (${o.idle} s, nothing clicked), for each minute: ${r.idleStyleRecalcsPerMin} style recalcs ${r.idleStyleMsPerMin} ms, layout ${r.idleLayoutMsPerMin} ms`);
 if (r.clicks) {
