@@ -15,6 +15,8 @@ import { setDotName, setDotAlarm } from './xtm/lib/dot-name';
 
 /** The widths of the HUD screens, in characters: a value, and the detail under it. */
 const HUD_VAL = 13, HUD_SUB = 20;
+/** The HUD readings of the eye change at most this often, in ms (#76). Why: a dot screen drawn at each frame is a style recalc at each frame. */
+const HUD_MS = 250;
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
 import { TX_NAMES_KEY, TX_GROUPS_KEY, TX_GROUPS, TX_NAMES, txGroup } from './tx-names';
 
@@ -390,6 +392,13 @@ export class DataStreamView {
     // Lazy: draw it only while the eye is on screen.
     if (this.eyeCanvas && isShown(this.eyeCanvas)) {
       this.drawScanalyzerEye(this.eyeCanvas, eyeFlow, isMcDark, isMcLight, isWbsCa, false);
+    }
+    // The HUD readings: at most every HUD_MS (#76). Why: the clock and the heads change at each frame, and each new
+    // text draws its dot screen again (a new <svg> of 16 × 35 dots, then a style recalc of the page) 60 times a second;
+    // no one reads a number that fast.
+    const now = performance.now();
+    if (this.eyeCanvas && isShown(this.eyeCanvas) && now - this.hudAt >= HUD_MS) {
+      this.hudAt = now;
 
       // A reading on its screen: the value large (green = live, red = a number), with its detail small and red under it.
       const hud = (id: string, t: string, colour: 'green' | 'red' = 'red') =>
@@ -1095,6 +1104,8 @@ export class DataStreamView {
 
   /** The flow line drawn in the hub of the big eye. */
   private eyeLabel = '';
+  /** The time of the last HUD draw (performance.now()). Why: render() draws the HUD at most every HUD_MS (#76). */
+  private hudAt = -Infinity;
 
   /** The eye drawer of this view (scanalyzer-eye.ts). */
   private eye = new ScanalyzerEye(this.RING_CAPACITY);

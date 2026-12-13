@@ -47,7 +47,10 @@
  *   #101: the needles move before the device scan answers), domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
  *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
- *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live, --live-read or --tap-port),
+ *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), switchStyleMaxMs 50
+ *   (#76: the longest style recalc of any kind in the traced switches, forced or in the frame), idleStyleMsPerMin 2000
+ *   (#76: the style recalc time of the page when nothing is clicked, for each minute, measured over `--idle` seconds
+ *   after the switches; with the Tap blocked no poll answers, so use --tap-port for the real idle), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live, --live-read or --tap-port),
  *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
  *   'tab' switch: a change of address is not input, so its shifts count, #73).
  *
@@ -87,7 +90,7 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05 };
+const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, switchStyleMaxMs: 50, idleStyleMsPerMin: 2000, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05 };
 
 const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement|clicks] [--dir BUILD] [--hash '#view'] [options]
   --scenario S     launch (default), tab, switches, fader, placement or clicks
@@ -98,7 +101,8 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --clicks N       'clicks': the number of key clicks (default 16)
   --size WxH       window size in CSS pixels (default 1600x1000)
   --wait MS        wait after load before the numbers are read (default 9000)
-  --idle S         seconds of idle traffic for the flow rate, with --live, --live-read or --tap-port (default 10)
+  --idle S         seconds of idle traffic for the flow rate (--live, --live-read, --tap-port) and of the idle
+                   style recalc time ('switches') (default 10)
   --live           let the page talk to the Audio Tap on :8467 (default: every request to it is blocked)
   --live-read      let the page's GETs and streams reach the live Tap; fail and list every POST (and other non-GET)
   --tap-port N     send the page's :8467 requests to a dry-run Tap on port N (other loopback ports stay blocked)
@@ -423,11 +427,23 @@ if (o.scenario === 'tab') {
   Object.assign(r, await inp());
 }
 
-// 4. The idle Tap traffic (only when the page can reach the Tap).
-if (tapReach) {
-  counting = true;
-  await madeStart();
+// 4. The idle window: the Tap traffic (only when the page can reach the Tap) and the style recalcs ('switches', #76).
+/** The browser's counters now (DevTools Performance.getMetrics). Why: the idle style time is the difference of two reads. */
+const metricsNow = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+if (tapReach || o.scenario === 'switches') {
+  counting = tapReach;
+  if (tapReach) await madeStart();
+  const i0 = await metricsNow();
   await sleep(Number(o.idle) * 1000);
+  const i1 = await metricsNow(), perMin = 60 / Number(o.idle);
+  // Why: #76 asks for under 2 s of style recalc a minute when nothing is clicked (the meters, the polls and the fits).
+  if (o.scenario === 'switches') {
+    r.idleStyleMsPerMin = Math.round(((i1.RecalcStyleDuration ?? 0) - (i0.RecalcStyleDuration ?? 0)) * 1000 * perMin);
+    r.idleStyleRecalcsPerMin = Math.round(((i1.RecalcStyleCount ?? 0) - (i0.RecalcStyleCount ?? 0)) * perMin);
+    r.idleLayoutMsPerMin = Math.round(((i1.LayoutDuration ?? 0) - (i0.LayoutDuration ?? 0)) * 1000 * perMin);
+  }
+}
+if (tapReach) {
   ({ made: r.idleMade, parsed: r.idleParsed } = await madeRead());
   counting = false;
   r.flowKBps = +(tapBytes.flow / 1024 / Number(o.idle)).toFixed(2);
@@ -516,10 +532,13 @@ function switchTrace(evs) {
   const lays = spans.filter((x) => x.name === 'Layout' || x.name === 'UpdateLayoutTree');
   const inside = lays.filter((f) => handlers.some((h) => h.tid === f.tid && f.ts >= h.ts && f.ts < h.ts + h.dur));
   const ms = (us) => Math.round(us / 100) / 10;
+  // #76: every style recalc in the trace (forced or in the frame), the longest and the count over 50 ms.
+  const styles = spans.filter((x) => x.name === 'UpdateLayoutTree').map((x) => x.dur);
   const hs = handlers.map((h) => ms(h.dur)).sort((a, b) => a - b);
   return {
     handlers: hs.length, handlerMedianMs: hs[Math.floor(hs.length / 2)] ?? null, handlerMaxMs: hs.at(-1) ?? null,
     forcedInside: inside.length, forcedInsideMs: ms(inside.reduce((a, f) => a + f.dur, 0)), forcedInsideMaxMs: ms(Math.max(0, ...inside.map((f) => f.dur))),
+    styleRecalcs: styles.length, styleMaxMs: ms(Math.max(0, ...styles)), styleOver50: styles.filter((d) => d > 50000).length,
   };
 }
 
@@ -574,7 +593,7 @@ function mapOf(file) {
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
   ['firstFrameMs', r.firstFrameMs], ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
-  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls],
+  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['switchStyleMaxMs', r.switchTrace?.styleMaxMs], ['idleStyleMsPerMin', r.idleStyleMsPerMin], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
@@ -605,7 +624,9 @@ if (r.switchTimes) {
   console.log(`  each switch (mean, all the page's work then): ${w.layouts} layouts ${w.layoutMs} ms, ${w.styleRecalcs} style recalcs ${w.styleMs} ms, script ${w.scriptMs} ms`);
   const t = r.switchTrace;
   console.log(`  trace: ${t.handlers} switch handlers, median ${t.handlerMedianMs} ms, max ${t.handlerMaxMs} ms; forced recalcs/layouts inside them ${t.forcedInside} (${t.forcedInsideMs} ms, max ${t.forcedInsideMaxMs} ms)`);
+  console.log(`  style recalcs in the traced switches: ${t.styleRecalcs}, max ${t.styleMaxMs} ms, ${t.styleOver50} over 50 ms`);
 }
+if (r.idleStyleMsPerMin !== undefined) console.log(`  idle (${o.idle} s, nothing clicked), for each minute: ${r.idleStyleRecalcsPerMin} style recalcs ${r.idleStyleMsPerMin} ms, layout ${r.idleLayoutMsPerMin} ms`);
 if (r.clicks) {
   console.log(`  clicks: ${r.clicks.length} (${[...new Set(r.clicks)].join(', ')}); ${r.interactions} timed over 16 ms; ${r.views.length} views shown after them`);
   if (r.inpSplit) console.log(`  INP ${r.inpMs} ms (median ${r.inpMedianMs} ms; in click order ${r.inpAll.join(', ')}); the slowest (${r.inpSplit.event}): input delay ${r.inpSplit.inputDelayMs} ms, handler ${r.inpSplit.handlerMs} ms, presentation ${r.inpSplit.presentationMs} ms`);
