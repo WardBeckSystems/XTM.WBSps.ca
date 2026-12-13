@@ -4,3 +4,5 @@
 .nl-vu { width: 92%; aspect-ratio: 364 / 256; }
 .nl-vu svg { width: 100%; height: 100%; display: block; }
 .nl-code, .nl-state { width: 92%; }
+/* The three screens are as wide as the VU window (user, 2026-12-13: "always sticky east west"): the screen fills its
+   92 % box by the shared rule in css/components/dot-name.css (:where(.wbs-mod) .dm-name). */

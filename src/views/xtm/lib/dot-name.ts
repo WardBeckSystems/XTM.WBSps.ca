@@ -4,6 +4,9 @@
  * selected"): the 5 × 7 font of the XTM in red, `cols` characters wide. A longer name shows its start. It scrolls
  * when its strip is selected (css/components/dot-name.css: .selected / [data-on="1"] around it).
  * The file also holds the colours of the dot screens and the yellow fault alarm.
+ * On a module face (.wbs-mod) a screen reaches from the west edge of its row to the east edge, and its cells grow
+ * with it (user, 2026-12-13: "always sticky east west"). One CSS rule does it: css/components/dot-name.css
+ * `:where(.wbs-mod) .dm-name`. Do not cap the width of a screen in a module.
  *
  * Why: the names on all modules must look the same and cost little to draw. This file is the one way to put a
  * name or a fault on a dot screen.
@@ -110,7 +113,43 @@ export function fitDots(text: string, cols: number): string {
 }
 
 /**
+ * The unlit cells east of the text cells, as one pattern for each unlit colour (user, 2026-12-13: "always sticky east
+ * west"). A screen that is wider than its cells (a fixed height, a wide row) shows unlit dots of the same size up to its
+ * east edge, not a dark band. One <rect> for each screen paints them; the dots are a <pattern> in one hidden <svg>
+ * (#dm-defs) in the page.
+ *
+ * Why: the dots of the cells keep their size, and the window is full of dots side to side, as on the COMS faces.
+ * A <pattern> costs one element, not 35 dots for each extra cell.
+ */
+const tails = new Map<string, string>();
+/** Gives the id of the pattern of unlit cells in colour `off`, and makes it the first time. Why: east() fills with it. */
+function tailPattern(off: string): string {
+  // A page that replaced its body (a pop-out page) lost #dm-defs: the pattern is made again.
+  let id = tails.get(off);
+  if (id && (typeof document === 'undefined' || document.getElementById(id))) return id;
+  if (!id) { id = `dm-tail-${tails.size}`; tails.set(off, id); }
+  if (typeof document === 'undefined') return id;
+  let defs: Element | null = document.getElementById('dm-defs');
+  if (!defs) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'dm-defs';
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+    (document.body ?? document.documentElement).appendChild(svg);
+    defs = svg;
+  }
+  // one cell: 5 × 7 dots, the cell pitch PITCH wide and 9.1 tall, from x −0.8 (the left edge of the view box)
+  defs.insertAdjacentHTML('beforeend', `<pattern id="${id}" patternUnits="userSpaceOnUse" x="-0.8" y="-0.8" width="${PITCH}" height="9.1">`
+    + `<g transform="translate(0.8 0.8)">${renderDotMatrix(' ', 0, 0, 1, off, off, DM_TALL, DM_R)}</g></pattern>`);
+  return id;
+}
+/** Gives the rect of unlit cells east of `cols` cells. Why: the view box ends there; a wider screen shows this rect. */
+const east = (cols: number, off: string): string =>
+  `<rect class="dm-east" x="${(cols * PITCH - 0.4).toFixed(1)}" y="-0.8" width="4000" height="9.1" fill="url(#${tailPattern(off)})"/>`;
+
+/**
  * Gives the inside of a screen: an SVG `cols` characters wide. A longer name scrolls in it.
+ * East of the cells, unlit cells fill a screen that is wider than its cells (east()).
  * Why: dotName, setDotName and setDotAlarm draw their rows with it.
  */
 export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'red', align: DotAlign = 'left'): string {
@@ -123,24 +162,26 @@ export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'r
   // taller, the dots smaller and spaced (DM_TALL, DM_R): 7 rows at 1.25 make 9.1 (user, 2026-12-12)
   const vb = `-0.8 -0.8 ${w.toFixed(1)} 9.1`;
   if (t.length <= cols) {
-    return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? t.padStart(cols) : t.padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}</svg>`;
+    return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? t.padStart(cols) : t.padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(cols, off)}</svg>`;
   }
   // The unlit dots stay (the screen). The lit dots move: name, gap, name again, so the loop has no jump.
   const run = t + ' '.repeat(GAP) + t;
   const shift = (t.length + GAP) * PITCH;
   const dur = (t.length + GAP) * 0.28;
   return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">`
-    + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off, DM_TALL, DM_R)
+    + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off, DM_TALL, DM_R) + east(cols, off)
     // The phase comes from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"). A screen that is
     // drawn again (at the next poll of a view) continues from where it was. It does not start again.
-    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DM_TALL, DM_R)}</g></svg>`;
+    // The inner <svg> clips the run to the `cols` cells: a wider screen does not show the name twice east of them.
+    + `<svg x="-0.8" y="-0.8" width="${w.toFixed(1)}" height="9.1" viewBox="-0.8 -0.8 ${w.toFixed(1)} 9.1" overflow="hidden">`
+    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DM_TALL, DM_R)}</g></svg></svg>`;
 }
 
 /** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII art (the ART of the ADG-40, ANC.WBSps.ca). */
 export function dotRow(text: string, cols = 16, colour: DotColour = 'red'): string {
   const [on, off] = INK[colour];
   const w = cols * PITCH - 1.2 + 1.6;
-  return `<span class="dm-name" style="--dm-cols:${cols}" data-dm="${esc(text)}"><span class="dm-sr">${esc(text)}</span><svg viewBox="-0.8 -0.8 ${w.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, cols).padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}</svg></span>`;
+  return `<span class="dm-name" style="--dm-cols:${cols}" data-dm="${esc(text)}"><span class="dm-sr">${esc(text)}</span><svg viewBox="-0.8 -0.8 ${w.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, cols).padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}${east(cols, off)}</svg></span>`;
 }
 
 /** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */
