@@ -14,7 +14,8 @@
     "build:dsp": "sh tools/build-web-dsp.sh",
     "test:modular": "node tools/modular-check.mjs",
     "test:wbs-whole": "node tools/check-wbs-whole.mjs",
-    "test": "npm run test:modular && npm run test:wbs-whole"
+    "test:ntp": "node tools/check-ntp-receipts.mjs",
+    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
