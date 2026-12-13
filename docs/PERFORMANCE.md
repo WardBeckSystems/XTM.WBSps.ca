@@ -19,6 +19,7 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 9 | [#75 INP after clicks](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/75) | done 26.12.13: INP 302 ms (user), 584-888 ms (`clicks` scenario), ~98 % presentation delay | INP < 200 ms: 72-120 ms |
 | 10 | [#73 fader rack shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/73) | done 26.12.13: the 0.52 was not on launch; launch CLS 0.003-0.006, after a switch to CONSOLE 0-0.0003 (1920 x 1080, Tap blocked and live); the big shifts come after a click (not counted) | CLS < 0.05 on launch and after a switch (`tabCls`) |
 | 11 | [#101 needles before the scan](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/101) | done 26.12.13: the frame loop waited for the device scan; `firstFrameMs` 1,680-3,953 → 538-1,147 ms (Tap blocked, loaded machine) | `firstFrameMs` < 1,500 ms: the loop starts before `initDeviceScan` and draws the needles at rest until the scan answers |
+| 12 | [#76 style recalc](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/76) | trace 2026-12-11: 8,765 recalcs, 47.6 s in 81.5 s, most forced, 3-30 ms on 212k elements | `switches`: no recalc over 50 ms (`switchStyleMaxMs`), idle < 2 s of recalc a minute (`idleStyleMsPerMin`, use `--tap-port` for real polls) |
 | — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
 
 ## Measure: `tools/perf-launch.mjs`
@@ -67,9 +68,17 @@ The `switches` scenario measures it: the switch's own task 60 → 7 ms (median),
 
 Lazy mount (#39, 26.12.12): `src/app/lazy-mount.ts`. `src/app.ts` keeps each view's build (`mountLater`); the switcher
 builds a view just before its first show (`mountNow` in `setMode`), an IntersectionObserver builds it when it shows by
-another path. Built at launch: the meters, the POD-22, the data tab, the router (routing and receivers), the
-generators and NIELSEN. Launch DOM at `#fadersroute+b=openfield`: 90.5k → 23.5k elements. What is left over 15k: the
-FADER ROUTE on screen (9.2k) and the router's hidden crosspoint table (`routingStage`, 4.5k, `WebRouter.mount()`).
+another path. Built at launch: the meters, the POD-22 and the data tab. Launch DOM at `#fadersroute+b=openfield`:
+90.5k → 23.5k elements (26.12.12) → 8.1k (26.12.13, Tap blocked; 8.2k-10.5k with a dry-run Tap):
+- The router: `WebRouter.start()` at launch (its state, the TAP watch: the knobs, receivers and POD-33 use them);
+  `WebRouter.mount()` (the grid, 4.5k) on the ROUTING's first show. RECEIVERS, NIELSEN and the generators (GENERATORS,
+  REF TONES, ARPEGGIO: one build for the three) are built on first show too.
+- FADERS / FADER ROUTE: a bank not shown yet is its modules' empty panels (`shellOf` in `Faders.WBSps.ca/web/index.ts`,
+  the same tag, so the same place and tab); the paint loop builds a bank when its panels lose `.rack-spill`. One bank
+  of 8 strips shows at a time: 10.2k → 1.8k elements.
+- The settings drawer's device select (`src/app/device-selector.ts`) holds only the selected flow until it is opened
+  or a list reads it (`fullDeviceList`): with the Tap, the network's NMOS flows were 7,114 hidden `<option>`s.
+The long tasks at launch (the 400 ms budget) are the fits now (#40), not the builds.
 
 Themes on demand (#45, 26.12.12): `css/xtm.css` does not import the six themes. `tools/theme-css-plugin.mjs` writes each
 theme as `assets/theme-<mode>-<hash>.css` and puts a script at the end of `<head>` (after the main stylesheet) with

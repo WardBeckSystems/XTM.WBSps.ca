@@ -148,7 +148,8 @@ export async function initApp(): Promise<void> {
     });
   }
   const nielsenEl = document.getElementById('nielsenStage');
-  if (nielsenEl) { if (dataView) dataView.watchEyes(nielsenEl); new NielsenRack(nielsenEl, dataView).build(); }
+  if (nielsenEl && dataView) dataView.watchEyes(nielsenEl);
+  mountLater(nielsenEl, (el) => new NielsenRack(el, dataView).build());
   const routerStageEl = document.getElementById('routerStage');
   // The XTM's own VU meter (meter 0) in miniature: every router strip and transmitter card shows it
   // The square MXL meter (theme MXL) is read at the time of use: copies made once still follow a theme change
@@ -197,8 +198,11 @@ export async function initApp(): Promise<void> {
           dataView?.setFlow(flow);
           (window as any).setLowerUnitMode?.('mxl');
           requestAnimationFrame(() => document.querySelector(`#mxlStage [data-flow-ring="${CSS.escape(flow)}"]`)?.scrollIntoView({ block: 'nearest' }));
-        } }).mount()
+        } }).start()
     : null;
+  // the router's state and its TAP watch now (the knobs, the receivers and the POD-33 use them); its grid (4,500
+  // elements) the first time the ROUTER shows (#39)
+  if (webRouter) mountLater(routerStageEl?.closest<HTMLElement>('#routingStage') ?? routerStageEl, () => webRouter.mount());
   // Speakers fader on the router strip and Settings → Monitor Volume are one control.
   const monSlider = document.getElementById('monitorVolSlider') as HTMLInputElement | null;
   const monVal = document.getElementById('monitorVolVal');
@@ -279,13 +283,21 @@ export async function initApp(): Promise<void> {
     const arpeggioStageEl = document.getElementById('arpeggioStage');
     if (dataView && arpeggioStageEl) dataView.watchEyes(arpeggioStageEl);
     if (dataView) dataView.watchEyes(generatorsStageEl); // the spitters' meters
-    new GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
-      // the ABS-1s' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
-      dataView ? (host, id) => { const rack = new Pod22Rack8(host, 8, true); return () => rack.render(dataView.flowLevels(id)); } : undefined,
-      document.getElementById('reftonesStage'), arpeggioStageEl, (host, n) => webRouter.refToneMeter(host, n)).build();
+    const reftonesStageEl = document.getElementById('reftonesStage');
+    // One build fills three tabs (GENERATORS, REF TONES, ARPEGGIO): it runs the first time any of them shows (#39)
+    let built = false;
+    const buildGenerators = () => {
+      if (built) return;
+      built = true;
+      new GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
+        // the ABS-1s' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
+        dataView ? (host, id) => { const rack = new Pod22Rack8(host, 8, true); return () => rack.render(dataView.flowLevels(id)); } : undefined,
+        reftonesStageEl, arpeggioStageEl, (host, n) => webRouter.refToneMeter(host, n)).build();
+    };
+    for (const el of [generatorsStageEl, reftonesStageEl, arpeggioStageEl]) mountLater(el, buildGenerators);
   }
   // every view below the meters is built the first time it shows, not now (#39, src/app/lazy-mount.ts): the meters,
-  // the POD-22, the data tab, the router and the generators stay built at launch (the others feed from them)
+  // the POD-22, the data tab and the router's state (not its grid) stay built at launch (the others feed from them)
   const timingStageEl = document.getElementById('timingStage');
   mountLater(timingStageEl, (el) => new TimingView(el).build());
   const discoveryStageEl = document.getElementById('discoveryStage');
@@ -394,7 +406,8 @@ export async function initApp(): Promise<void> {
   const receiversStageEl = document.getElementById('receiversStage');
   if (webRouter && receiversStageEl) {
     if (dataView) dataView.watchEyes(receiversStageEl);
-    webRouter.mountReceivers(receiversStageEl, dataView ? (cv, id) => dataView.drawEyeFor(cv, id) : undefined,
+    // built the first time the RECEIVERS show (#39); its page keys come from data-rack-page-names in index.html
+    mountLater(receiversStageEl, () => webRouter.mountReceivers(receiversStageEl, dataView ? (cv, id) => dataView.drawEyeFor(cv, id) : undefined,
       dataView ? (host, id) => {
         // the receivers' own bars in pairs, the scale both sides (meters-in-pairs); the AMS-81's one a fader
         const pairs = host.classList.contains('wr-rxl-meters');
@@ -402,7 +415,7 @@ export async function initApp(): Promise<void> {
         // the bars fill their slots, as the transmitters' do (the POD-22 draws at its own aspect); pairs keep theirs
         if (pairs) return () => rack.render(dataView.flowLevels(id));
         return () => { rack.render(dataView.flowLevels(id)); host.querySelectorAll('svg:not([preserveAspectRatio])').forEach((v) => v.setAttribute('preserveAspectRatio', 'none')); };
-      } : undefined);
+      } : undefined));
   }
   (window as any).xtmWebRouter = webRouter;
   // The XTM-4's TEST GEN is the POD-33 (the output being played): SOURCE = frequency, ▲/▼ = level

@@ -14,6 +14,7 @@
 
 import type { AppContext } from './app-context';
 import type { AudioSync } from './audio-sync';
+import { fullDeviceList } from './device-selector';
 
 export { openInputPicker } from './input-picker';
 
@@ -90,6 +91,7 @@ function groupOf(value: string): string {
 
 /** Gives all the inputs that a key can play, in list order (by group). Why: the picker shows this list. */
 export function inputChoices(): InputChoice[] {
+  fullDeviceList(); // the hidden select holds only the selected flow until a list asks for all (#39)
   const sel = document.getElementById('selectDevice') as HTMLSelectElement | null;
   const devs: InputChoice[] = [];
   const seen = new Set<string>();
@@ -187,6 +189,7 @@ export function selectAssignedInput(ctx: AppContext, sync: AudioSync, n: number)
     webRouter?.markInput(0); // The router's Soundcard In row is this input. It also comes on there.
   } else if (id.startsWith('dev:')) {
     webRouter?.markInput(0);
+    fullDeviceList(); // the key's flow may not be drawn in the hidden select (#39)
     const sel = document.getElementById('selectDevice') as HTMLSelectElement | null;
     const value = id.slice(4);
     if (sel && Array.from(sel.options).some((o) => o.value === value)) {

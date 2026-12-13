@@ -46,8 +46,14 @@ export function isLoopbackDevice(label: string): boolean {
   return /monitor|loopback|stereo mix|what u hear|blackhole|soundflower|cable output|virtual audio|stream monitor|pipewire.*sink/i.test(label);
 }
 
-/** Adds the XMXL and NMOS instances (and their flows) to the device select. Why: the user can meter a flow or a node. */
-function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string | null): void {
+/**
+ * Adds the XMXL and NMOS instances (and their flows) to the device select. Why: the user can meter a flow or a node.
+ *
+ * `all` false: only the option of the current value. Why: a network can have thousands of NMOS flows (7,114 options
+ * on 2026-12-13), and the select is in the hidden settings drawer: the whole list is drawn only when it is asked for
+ * (fullDeviceList, XTM.WBSps.ca#39 and #38).
+ */
+function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string | null, all: boolean): void {
   const instances = getActiveXmxlInstances();
   if (!instances.length) return;
 
@@ -55,8 +61,10 @@ function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string |
     const isNmos = inst.type === 'nmos-node' || inst.domainId === 'nmos-is04';
     if (inst.flows && inst.flows.length > 0) {
       for (const flow of inst.flows) {
+        const value = isNmos ? `__NMOS_${inst.id}_${flow.flowId}__` : `__XMXL_${inst.port}_${flow.flowId}__`;
+        if (!all && value !== currentVal) continue;
         const opt = document.createElement('option');
-        opt.value = isNmos ? `__NMOS_${inst.id}_${flow.flowId}__` : `__XMXL_${inst.port}_${flow.flowId}__`;
+        opt.value = value;
         if (isNmos) {
           opt.textContent = `📡 [NMOS IS-04] ${flow.label} (${inst.name})`;
           opt.style.color = '#38bdf8';
@@ -70,8 +78,10 @@ function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string |
         selectDevice.appendChild(opt);
       }
     } else {
+      const value = isNmos ? `__NMOS_${inst.id}__` : `__XMXL_${inst.port}__`;
+      if (!all && value !== currentVal) continue;
       const opt = document.createElement('option');
-      opt.value = isNmos ? `__NMOS_${inst.id}__` : `__XMXL_${inst.port}__`;
+      opt.value = value;
       opt.textContent = isNmos ? `📡 [NMOS IS-04] ${inst.name}` : `📡 [XMXL ${inst.port}] ${inst.name}`;
       opt.style.color = '#38bdf8';
       opt.style.fontWeight = 'bold';
@@ -79,6 +89,75 @@ function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string |
       selectDevice.appendChild(opt);
     }
   }
+}
+
+/** The last device list (the sound cards), kept for fullDeviceList. */
+let lastDevices: MediaDeviceInfo[] = [];
+
+/**
+ * Draws the device select: the default input, the Linux host, the XMXL / NMOS flows and the sound cards. The flows
+ * are all drawn only while the select has the focus or when `all` is true; else only the selected one.
+ *
+ * Why: one place for the list, which onDevicesChange, the device scan and fullDeviceList draw.
+ */
+function paintDevices(selectDevice: HTMLSelectElement, devices: MediaDeviceInfo[], currentVal: string | null, all = false): void {
+  lastDevices = devices;
+  if (!lazyHooked.has(selectDevice)) {
+    lazyHooked.add(selectDevice);
+    // Opened by the mouse, the finger or the keyboard: the whole list first.
+    for (const ev of ['pointerdown', 'focus', 'keydown'] as const) selectDevice.addEventListener(ev, () => fullDeviceList(), { passive: true });
+  }
+  selectDevice.innerHTML = '<option value="">Default Soundcard Input</option>';
+
+  if (linuxHostAvailable) {
+    const hostOpt = document.createElement('option');
+    hostOpt.value = '__WBS_LINUX_HOST__';
+    hostOpt.textContent = '🐧 [Linux Host Active] PipeWire & MXL Shm Bridge (Banner-Free)';
+    hostOpt.style.color = '#38bdf8';
+    hostOpt.style.fontWeight = 'bold';
+    if (currentVal === '__WBS_LINUX_HOST__') hostOpt.selected = true;
+    selectDevice.appendChild(hostOpt);
+  }
+
+  appendXmxlOptions(selectDevice, currentVal, all || document.activeElement === selectDevice);
+  drawnAll = all || document.activeElement === selectDevice;
+
+  devices.forEach((d, i) => {
+    const opt = document.createElement('option');
+    opt.value = d.deviceId;
+    const isWbs = /wbs_meter_tap|wbs_input_bus|wbs_test_point|wbs/i.test(d.label || '');
+    const isLoop = isLoopbackDevice(d.label);
+    if (isWbs) {
+      opt.textContent = `🎛️ [WBS Router Active] ${d.label || `WBS Bus ${i + 1}`}`;
+      opt.style.color = '#86efac';
+      opt.style.fontWeight = 'bold';
+    } else if (isLoop) {
+      opt.textContent = `🎧 [OS Loopback · Banner-Free] ${d.label || `Device ${i + 1}`}`;
+      opt.style.color = '#38bdf8';
+    } else {
+      opt.textContent = d.label || `Audio Interface ${i + 1}`;
+    }
+    if (d.deviceId === currentVal) opt.selected = true;
+    selectDevice.appendChild(opt);
+  });
+}
+
+/** The selects that open the whole list on focus. */
+const lazyHooked = new WeakSet<HTMLSelectElement>();
+/** True when the last paint drew every flow. */
+let drawnAll = false;
+
+/**
+ * Draws every flow into the device select now, if it has only the selected one. The next scan draws it short again,
+ * unless the select has the focus.
+ *
+ * Why: the select is also the list of the INPUT picker (input-assign.ts inputChoices) and of the INPUT keys. They
+ * call this before they read its options, so they see every flow.
+ */
+export function fullDeviceList(): void {
+  const sel = document.getElementById('selectDevice') as HTMLSelectElement | null;
+  if (!sel || drawnAll) return;
+  paintDevices(sel, lastDevices, sel.value, true);
 }
 
 /**
@@ -116,39 +195,7 @@ export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls): void 
 
   audio.onDevicesChange = (devices, activeId) => {
     if (!selectDevice) return;
-    const currentVal = activeId || selectDevice.value;
-    selectDevice.innerHTML = '<option value="">Default Soundcard Input</option>';
-
-    if (linuxHostAvailable) {
-      const hostOpt = document.createElement('option');
-      hostOpt.value = '__WBS_LINUX_HOST__';
-      hostOpt.textContent = '🐧 [Linux Host Active] PipeWire & MXL Shm Bridge (Banner-Free)';
-      hostOpt.style.color = '#38bdf8';
-      hostOpt.style.fontWeight = 'bold';
-      if (currentVal === '__WBS_LINUX_HOST__') hostOpt.selected = true;
-      selectDevice.appendChild(hostOpt);
-    }
-
-    appendXmxlOptions(selectDevice, currentVal);
-
-    devices.forEach((d, i) => {
-      const opt = document.createElement('option');
-      opt.value = d.deviceId;
-      const isWbs = /wbs_meter_tap|wbs_input_bus|wbs_test_point|wbs/i.test(d.label || '');
-      const isLoop = isLoopbackDevice(d.label);
-      if (isWbs) {
-        opt.textContent = `🎛️ [WBS Router Active] ${d.label || `WBS Bus ${i + 1}`}`;
-        opt.style.color = '#86efac';
-        opt.style.fontWeight = 'bold';
-      } else if (isLoop) {
-        opt.textContent = `🎧 [OS Loopback · Banner-Free] ${d.label || `Device ${i + 1}`}`;
-        opt.style.color = '#38bdf8';
-      } else {
-        opt.textContent = d.label || `Audio Interface ${i + 1}`;
-      }
-      if (d.deviceId === currentVal) opt.selected = true;
-      selectDevice.appendChild(opt);
-    });
+    paintDevices(selectDevice, devices, activeId || selectDevice.value);
   };
 }
 
@@ -163,38 +210,7 @@ export async function initDeviceScan(ctx: AppContext, refs: DrawerControls): Pro
     await probeLinuxHost();
     const devices = await audio.getAudioInputDevices();
 
-    selectDevice.innerHTML = '<option value="">Default Soundcard Input</option>';
-
-    if (linuxHostAvailable) {
-      const hostOpt = document.createElement('option');
-      hostOpt.value = '__WBS_LINUX_HOST__';
-      hostOpt.textContent = '🐧 [Linux Host Active] PipeWire & MXL Shm Bridge (Banner-Free)';
-      hostOpt.style.color = '#38bdf8';
-      hostOpt.style.fontWeight = 'bold';
-      if (currentVal === '__WBS_LINUX_HOST__') hostOpt.selected = true;
-      selectDevice.appendChild(hostOpt);
-    }
-
-    appendXmxlOptions(selectDevice, currentVal);
-
-    devices.forEach((d, i) => {
-      const opt = document.createElement('option');
-      opt.value = d.deviceId;
-      const isWbs = /wbs_meter_tap|wbs_input_bus|wbs_test_point|wbs/i.test(d.label || '');
-      const isLoop = isLoopbackDevice(d.label);
-      if (isWbs) {
-        opt.textContent = `🎛️ [WBS Router Active] ${d.label || `WBS Bus ${i + 1}`}`;
-        opt.style.color = '#86efac';
-        opt.style.fontWeight = 'bold';
-      } else if (isLoop) {
-        opt.textContent = `🎧 [OS Loopback · Banner-Free] ${d.label || `Device ${i + 1}`}`;
-        opt.style.color = '#38bdf8';
-      } else {
-        opt.textContent = d.label || `Audio Interface ${i + 1}`;
-      }
-      if (d.deviceId === currentVal) opt.selected = true;
-      selectDevice.appendChild(opt);
-    });
+    paintDevices(selectDevice, devices, currentVal);
   }
 
   try {
