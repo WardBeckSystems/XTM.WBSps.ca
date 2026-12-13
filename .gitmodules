@@ -223,3 +223,6 @@
 [submodule "Codec-Link.WBSps.ca"]
 	path = Codec-Link.WBSps.ca
 	url = https://github.com/WardBeckSystems/Codec-Link.WBSps.ca.git
+[submodule "Matrix-Mixer.WBSps.ca"]
+	path = Matrix-Mixer.WBSps.ca
+	url = https://github.com/WardBeckSystems/Matrix-Mixer.WBSps.ca
