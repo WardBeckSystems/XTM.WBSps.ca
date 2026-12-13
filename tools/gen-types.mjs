@@ -3,9 +3,10 @@
 /**
  * gen-types.mjs: makes the TypeScript types of a module's Tap API from the JSON Schema of its Rust crate (#22).
  *
- * Each module repo in SCHEMAS has rust/schema/<name>.schema.json. Its test `schema_is_current` (cargo test in the Tap)
- * writes that file from the Rust structs of the GET reply (types.rs, serde + schemars). This tool writes
- * <repo>/web/api-types.ts from it. The face imports its types from there.
+ * Each module repo in SCHEMAS has rust/schema/<name>.schema.json and <name>-post.schema.json. Its tests
+ * `schema_is_current` and `post_schema_is_current` (cargo test in the Tap) write them from the Rust structs of the GET
+ * reply (types.rs) and of the POST body (body.rs), with serde + schemars. This tool writes <repo>/web/api-types.ts from
+ * them. The face imports its types from there.
  *
  * Why: one typed state for the faces and the crates. A Rust field renamed changes the schema, then this file, then
  * `npx tsc --noEmit` fails wherever a face reads the old name. CI runs this tool before tsc.
@@ -25,10 +26,11 @@ import { fileURLToPath } from 'node:url';
 /** The XTM root. Why: the module repos are submodules at the root. */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The modules that have a typed API: repo → schema files (rust/schema/). Why: the first step of #22 is these two. */
+/** The modules that have a typed API: repo → schema files (rust/schema/): the GET reply, then the POST body. Why: the
+ *  first step of #22 is these two. */
 const SCHEMAS = {
-  'Faders.WBSps.ca': ['faders.schema.json'],
-  'COMS.WBSps.ca': ['coms.schema.json'],
+  'Faders.WBSps.ca': ['faders.schema.json', 'faders-post.schema.json'],
+  'COMS.WBSps.ca': ['coms.schema.json', 'coms-post.schema.json'],
 };
 
 /** The copyright line of every generated file. Why: each source file carries it (tools/stamp-copyright.mjs). */
