@@ -1,27 +1,44 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The small square VU (user, 2026-12-07: "on the M406M, I would like a different VU meter … Small square", "it should be
- * 1.25" wide if the module is 1.6"): a black case, the dial lit as the vertical VU's and the console's meters above
- * (2026-12-07: "the background can be same as the above and the vertical": their card, lamp and glow) under an acrylic hood, the VU scale −20 … +3 with its
- * red overload arc and the 0 … 100 % modulation dots under it, the needle on a pivot well at the foot. Drawn 400 × 400;
- * the needle turns about (200, 252), −45° at −20 VU to +45° at +3, each mark where the dial prints it.
- * A panel item (insert-rack.ts PanelVu square) draws it; moveDial swings its needle with the vane's ballistics.
+ * The small square VU meter: its SVG drawing and the movement of its needle.
+ *
+ * Why: the user asked for it (user, 2026-12-07: "on the M406M, I would like a different VU meter … Small square", "it
+ * should be 1.25" wide if the module is 1.6"). The dial has the same light as the vertical VU and the console meters
+ * above it (2026-12-07: "the background can be same as the above and the vertical": their card, lamp and glow).
+ *
+ * The drawing:
+ * - A black case and an acrylic hood.
+ * - The VU scale −20 … +3, with a red overload arc.
+ * - The modulation dots 0 … 100 % below the scale.
+ * - The needle on a pivot near the foot.
+ * The drawing is 400 × 400. The needle turns about (200, 252), from −45° at −20 VU to +45° at +3 VU. Each mark is
+ * where the dial prints it.
+ *
+ * Why a separate file: many faces show this meter. A panel item (insert-rack.ts PanelVu square) draws it. moveDial
+ * moves its needle with the same ballistics as the vane meter.
+ * Used by: insert-rack.ts, nielsen-rack.ts, src/styleguide/controls.ts, and the faces of Browser, Faders, PLACE.STAGE
+ * and Sprockets.
  */
 
-/** VU → the needle's angle, the dial's own marks */
+/** The marks of the dial: [VU, angle in degrees]. Why: dialAngle interpolates between these marks. */
 const MARKS: [number, number][] = [[-20, -45], [-10, -34], [-7, -25], [-5, -16.5], [-3, -6.5], [-2, 0.5], [-1, 8.5], [0, 18], [1, 26.5], [2, 36], [3, 45]];
+/** Gives the angle of the needle, in degrees, for a VU value. Why: moveDial and other meter faces aim the needle with it. */
 export function dialAngle(vu: number): number {
-  if (vu <= MARKS[0][0]) return -48; // pinned a hair under −20 at rest
+  if (vu <= MARKS[0][0]) return -48; // At rest, the needle is a little below −20.
   for (let i = 1; i < MARKS.length; i++) {
     const [v0, a0] = MARKS[i - 1], [v1, a1] = MARKS[i];
     if (vu <= v1) return a0 + ((vu - v0) / (v1 - v0)) * (a1 - a0);
   }
-  return Math.min(50, 45 + (vu - 3) * 2); // into the stop past +3
+  return Math.min(50, 45 + (vu - 3) * 2); // Above +3, the needle goes on to the stop.
 }
 
-/** the needle's swing: where it is and how fast it moves, per meter (the same spring and damping as the vane) */
+/** The state of each needle: angle, speed and time. Why: the needle uses the same spring and damping as the vane meter. */
 const swings = new WeakMap<Element, { a: number; v: number; t: number }>();
-/** Moves a square VU's needle a frame on; true while it still moves (at rest, nothing is written) */
+/**
+ * Moves the needle of a square VU by one frame. Returns true while the needle moves.
+ *
+ * Why: the meter faces call it in their paint loop. When the needle is at rest, it writes nothing to the DOM.
+ */
 export function moveDial(needle: Element, vu: number): boolean {
   const now = performance.now(), st = swings.get(needle) ?? { a: -48, v: 0, t: now };
   const dt = Math.min(0.05, (now - st.t) / 1000), to = dialAngle(vu);
@@ -34,8 +51,13 @@ export function moveDial(needle: Element, vu: number): boolean {
   return Math.abs(to - st.a) > 0.01 || Math.abs(st.v) > 0.01;
 }
 
+/** The outline of the dial window. Why: the clip path and the frame of the window use the same path. */
 const WINDOW = 'M40 24L360 24L362 215Q362 250 328 250L72 250Q38 250 38 215Z';
-/** one gradient set for every square VU, once in the document (installKnobDefs): a gradient in a hidden svg paints nothing */
+/**
+ * The gradients of all square VUs. Put them in the document one time (installKnobDefs).
+ *
+ * Why: a gradient in a hidden svg paints nothing, so the defs must be in the document.
+ */
 export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sqvu-defs"><defs>
 <linearGradient id="sqvu-top" x2="0" y2="1"><stop offset="0" stop-color="#3e3324" stop-opacity=".58"/><stop offset=".12" stop-color="#3e3324" stop-opacity=".16"/><stop offset=".22" stop-color="#3e3324" stop-opacity="0"/></linearGradient>
 <linearGradient id="sqvu-side"><stop offset="0" stop-color="#3e3324" stop-opacity=".34"/><stop offset=".05" stop-color="#3e3324" stop-opacity="0"/><stop offset=".95" stop-color="#3e3324" stop-opacity="0"/><stop offset="1" stop-color="#3e3324" stop-opacity=".34"/></linearGradient>
@@ -48,8 +70,11 @@ export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" ar
 <clipPath id="sqvu-window"><path d="${WINDOW}"/></clipPath>
 </defs></svg>`;
 
+/** The colours of the print on the dial. */
 const INK = '#262421', RED = '#d92929';
+/** Gives one tick mark of the scale. Why: SCALE has many ticks with the same form. */
 const tick = (x1: number, y1: number, x2: number, y2: number, w: number, c = INK) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+/** The scale: the arc, the red overload arc, the ticks and the modulation dots. */
 const SCALE = `<line x1="89.7" y1="141.7" x2="80.5" y2="132.5" stroke="${INK}" stroke-width="3.6"/>`
   + `<path d="M89.7 141.7A156 156 0 0 1 248.2 103.6" fill="none" stroke="${INK}" stroke-width="4.2"/>`
   + `<path d="M248.2 103.6A156 156 0 0 1 310.3 141.7" fill="none" stroke="${RED}" stroke-width="11"/>`
@@ -60,25 +85,42 @@ const SCALE = `<line x1="89.7" y1="141.7" x2="80.5" y2="132.5" stroke="${INK}" s
   + tick(291.7, 125.8, 299.9, 114.5, 3.2, RED) + tick(310.3, 141.7, 320.2, 131.8, 3.4, RED)
   + [[101.1, 158.6], [110.2, 149.2], [120.4, 141], [131.8, 133.9], [144.3, 128.1], [163.2, 121.1], [182.9, 117.1], [202.8, 116], [222.7, 117.9], [241.6, 122.5]]
     .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${INK}"/>`).join('');
+/** Gives one text item on the dial, turned by `rot` degrees. Why: LETTERS has many numbers on the arc. */
 const t = (x: number, y: number, s: string, rot = 0, c = INK) => `<text x="${x}" y="${y}" fill="${c}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${s}</text>`;
+/** The text of the dial: "VU", the VU numbers and the modulation numbers. */
 const LETTERS = `<g font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="14.5" text-anchor="middle">${t(93, 75, 'VU', -29)}${t(315, 84, 'VU', 31, RED)}</g>`
   + `<g font-family="'Trebuchet MS', 'Gill Sans', sans-serif" font-weight="600" font-size="25" text-anchor="middle">`
   + t(68, 122, '-20', -45) + t(95, 98, '-10', -34) + t(120, 84, '-7', -25) + t(147, 75, '-5', -16.5) + t(178, 69, '-3', -6.5) + t(201, 68, '-2')
   + t(225, 70, '-1', 8.5) + t(253, 77, '0', 18) + t(279, 88, '+1', 26.5, RED) + t(307, 105, '+2', 36, RED) + t(331, 125, '+3', 45, RED) + `</g>`
   + `<g font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="13" text-anchor="middle" fill="${INK}">`
   + t(113, 170, '0', -43) + t(124, 160, '20', -37) + t(143, 147, '40', -27) + t(170, 136, '60', -15) + t(203, 132, '80') + t(236, 137, '100', 15) + `</g>`;
+/** Gives one screw of the dial with its slot. Why: the dial has two screws with different slots. */
 const screw = (x: number, slot: string) => `<g transform="translate(${x} 250)"><circle r="10" fill="url(#sqvu-screw)" stroke="#4a4031" stroke-width="1.2"/><line ${slot} stroke="#4a4031" stroke-width="2.2"/></g>`;
 
-/** The square VU's needle at rest: `cls` its class (turned by moveDial or setAttribute), `fill` its colour, `len` its reach up from the pivot */
+/**
+ * Gives the needle of the square VU, at rest.
+ * - `cls`: its class. moveDial or setAttribute turns it.
+ * - `fill`: its colour.
+ * - `len`: its length up from the pivot.
+ *
+ * Why: some faces show two needles on one dial, so the needle is a separate part.
+ */
 export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, id = ''): string =>
   `<g${id ? ` id="${id}"` : ''} class="${cls}" transform="rotate(-48 200 252)" filter="url(#sqvu-shadow)"><rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}" fill="${fill}"/></g>`;
 
-/** The square VU's drawing; its needle (.ir-vusq-needle) turned by moveDial, or `needles` (sqvuNeedle) in its place */
-/** `short`: the variant with the bezel under the window cut in half, its top flush (user, 2026-12-09: "the bezel at the
- *  bottom cut the bezel in half as a variant of the meter"; the POD02) — viewBox 400 × 300 from y 17 */
-/** `'crop'`: just the window in a thin rim (user, 2026-12-09: "can we crop these an redice the padding"; the MP8) */
+/**
+ * Gives the SVG drawing of the square VU. moveDial turns its needle (.ir-vusq-needle). `needles` (sqvuNeedle) can
+ * replace the needle.
+ *
+ * `short`:
+ * - `true`: the bezel below the window is cut in half, and its top is flush (user, 2026-12-09: "the bezel at the
+ *   bottom cut the bezel in half as a variant of the meter"; the POD02). The viewBox is 400 × 300 from y 17.
+ * - `'crop'`: only the window in a thin rim (user, 2026-12-09: "can we crop these an redice the padding"; the MP8).
+ *
+ * Why: each face that shows a square VU draws it with this function.
+ */
 export const squareVuSvg = (needles = sqvuNeedle(), short: boolean | 'crop' = false): string => `<svg viewBox="${short === 'crop' ? '18 16 364 256' : short ? '0 17 400 300' : '0 0 400 400'}" aria-hidden="true">`
-  + `<path d="${short === 'crop' ? 'M38 18L362 18Q380 18 380 36L380 254Q380 270 364 270L36 270Q20 270 20 254L20 36Q20 18 38 18Z' : short ? 'M38 18L362 18Q380 18 380 36L381 298Q381 316 363 316L37 316Q19 316 19 298L20 36Q20 18 38 18Z' : 'M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z'}" fill="url(#sqvu-case)" stroke="#000" stroke-opacity=".45" stroke-width="2"/>` // the case: the theme's plate showing through, its edges shaded (user, 2026-12-08: "the bg of the square should match the theme")
+  + `<path d="${short === 'crop' ? 'M38 18L362 18Q380 18 380 36L380 254Q380 270 364 270L36 270Q20 270 20 254L20 36Q20 18 38 18Z' : short ? 'M38 18L362 18Q380 18 380 36L381 298Q381 316 363 316L37 316Q19 316 19 298L20 36Q20 18 38 18Z' : 'M38 18L362 18Q380 18 380 36L382 364Q382 382 364 382L36 382Q18 382 18 364L20 36Q20 18 38 18Z'}" fill="url(#sqvu-case)" stroke="#000" stroke-opacity=".45" stroke-width="2"/>` // The case: the plate of the theme shows through, and the edges have shade (user, 2026-12-08: "the bg of the square should match the theme").
   + `<path d="M38 19.5L362 19.5" stroke="#48484e" stroke-width="1.5" stroke-linecap="round"/>`
   + `<g clip-path="url(#sqvu-window)">`
   + `<rect class="ir-vu-card" x="30" y="20" width="340" height="235" fill="url(#ir-vu-card)"/><rect class="ir-vu-lamp" x="30" y="20" width="340" height="235" fill="url(#ir-vu-lamp-bot)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-top)"/><rect x="30" y="20" width="340" height="235" fill="url(#sqvu-side)"/>`

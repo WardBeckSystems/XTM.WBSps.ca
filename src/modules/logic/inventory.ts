@@ -1,32 +1,43 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * LOGIC's inventory (docs/LOGIC.md §4.2, §12): everything a block can be made from, read from the TAP and the browser.
+ * The inventory of LOGIC (docs/LOGIC.md §4.2, §12): all things that a block can use, read from the TAP and the browser.
  *
- *   tallies   every IS-07 tally the TAP holds (GET /api/is07): the console's lamps and keys, the TAP's SIG, LOGIC's own
- *   wild      every IS-07 sender heard on the network, with its state (the same GET, `wild`)
- *   is12      every IS-12 device: this TAP's own modules (`transmit.devices`, each /api path a block) and every control
- *             heard (`receive.endpoints`); a device opened (GET /api/is12?open=href) gives its objects and properties
- *   registry  the TAP's parameter registry (GET /api/params?since=rev, docs/LOGIC.md §5): every parameter its modules
- *             declare, with label, kind, range, GET + pointer, POST + body; PARAMETERS is made from it
- *   params    (an older TAP, no registry) any value of the TAP's API: every number, true / false and word in a GET
- *             answer, with its JSON pointer (read when its path is opened in the palette)
- *   (MIDI ports: the TAP's, engine.ts)
+ *   tallies   Each IS-07 tally that the TAP holds (GET /api/is07): the lamps and keys of the console, the SIG of the
+ *             TAP, the tallies of LOGIC.
+ *   wild      Each IS-07 sender heard on the network, with its state (the same GET, `wild`).
+ *   is12      Each IS-12 device: the modules of this TAP (`transmit.devices`, each /api path a block) and each control
+ *             heard (`receive.endpoints`). An open device (GET /api/is12?open=href) gives its objects and properties.
+ *   registry  The parameter registry of the TAP (GET /api/params?since=rev, docs/LOGIC.md §5): each parameter that its
+ *             modules declare, with label, kind, range, GET + pointer, POST + body. PARAMETERS is made from it.
+ *   params    (An older TAP, no registry.) Any value of the API of the TAP: each number, true / false and word in a GET
+ *             answer, with its JSON pointer (read when the user opens its path in the palette).
+ *   (The MIDI ports come from the TAP, engine.ts.)
  *
- * Lazy: read only while LOGIC shows or a program runs (the caller asks); tallies as deltas (?since=rev).
+ * Lazy: the caller reads only while LOGIC shows or a program runs. The tallies come as deltas (?since=rev).
+ *
+ * Why a separate file: this is the data of the palette; blocks.ts builds the palette and index.ts polls. Used by:
+ * index.ts, blocks.ts, examples.ts and engine.ts (DAEMON).
  */
 
-/** The TAP (a test may point LOGIC at another one: localStorage xtm.logic.tap) */
+/** The address of the TAP. A test can point LOGIC at a different TAP (localStorage xtm.logic.tap). */
 export const DAEMON = (() => { try { return localStorage.getItem('xtm.logic.tap') || 'http://localhost:8467'; } catch { return 'http://localhost:8467'; } })();
 
 import type { Param } from '../../app/params';
 
+/** One IS-07 tally of the TAP. */
 export interface Tally { path: string; label: string; group: string; value: unknown; type?: string; from?: string }
+/** One block (an /api path) of an IS-12 device of this TAP. */
 export interface Is12Block { module: string; href: string; path: string; get: boolean; post: boolean }
+/** One IS-12 control endpoint heard on the network. */
 export interface Is12Endpoint { href: string; label: string; node?: string; mine?: boolean }
+/** One property of an IS-12 object. */
 export interface Is12Prop { id: { level: number; index: number }; name: string; typeName: string; readOnly: boolean; value: unknown }
+/** One object of an open IS-12 device. */
 export interface Is12Object { oid: number; role: string; className: string; path: string[]; props: Is12Prop[] }
+/** One IS-07 sender heard on the network. */
 export interface WildSender { id: string; label: string; value: unknown }
 
+/** The inventory. Why: the palette and the examples read it. */
 export const inventory = {
   online: false,
   rev: 0,
@@ -34,29 +45,32 @@ export const inventory = {
   wild: [] as WildSender[],
   is12Blocks: [] as Is12Block[],
   is12Endpoints: [] as Is12Endpoint[],
-  /** href → its objects, as the TAP's controller last read them */
+  /** href → its objects, as the controller of the TAP last read them. */
   is12Objects: new Map<string, Is12Object[]>(),
-  /** the TAP's parameter registry: path → parameter (null: this TAP has none, the palette falls back to `params`) */
+  /** The parameter registry of the TAP: path → parameter (null: this TAP has none, and the palette uses `params`). */
   registry: null as Map<string, Param> | null,
   registryRev: 0,
-  /** GET path → its values: [JSON pointer, value] */
+  /** GET path → its values: [JSON pointer, value]. */
   params: new Map<string, [string, unknown][]>(),
-  /** bumped on every change of the lists (not of values): the palette is rebuilt when it moves */
+  /** It increases at each change of the lists (not of the values). The palette is built again when it changes. */
   shape: 0,
 };
 
+/** The listeners for a change. */
 const listeners = new Set<() => void>();
-/** told after every read that changed a value */
+/** Listens for each read that changed a value. Returns an unsubscribe. */
 export const onInventory = (fn: () => void): (() => void) => { listeners.add(fn); return () => listeners.delete(fn); };
+/** Calls the listeners. */
 const tell = () => listeners.forEach((f) => f());
 
+/** Gets JSON from the TAP. It throws on an HTTP error. */
 async function getJson(path: string): Promise<any> {
   const r = await fetch(`${DAEMON}${path}`, { cache: 'no-store' });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r.json();
 }
 
-/** The tallies (deltas after the first read) and the WILD senders. */
+/** Reads the tallies (deltas after the first read) and the WILD senders. Why: the palette and the running programs need them. */
 export async function readTallies(): Promise<void> {
   try {
     const d = await getJson(`/api/is07${inventory.rev ? `?since=${inventory.rev}` : ''}`);
@@ -77,7 +91,7 @@ export async function readTallies(): Promise<void> {
   tell();
 }
 
-/** The IS-12 devices: this TAP's own modules and every control heard. */
+/** Reads the IS-12 devices: the modules of this TAP and each control heard. */
 export async function readIs12(): Promise<void> {
   try {
     const d = await getJson('/api/is12');
@@ -87,11 +101,11 @@ export async function readIs12(): Promise<void> {
     if (blocks.length !== inventory.is12Blocks.length || eps.length !== inventory.is12Endpoints.length) inventory.shape++;
     inventory.is12Blocks = blocks;
     inventory.is12Endpoints = eps;
-  } catch { /* no TAP: kept as it was */ }
+  } catch { /* No TAP: keep it as it was. */ }
   tell();
 }
 
-/** One IS-12 device opened by the TAP's controller: its objects and their properties (kept open while asked for). */
+/** Reads one IS-12 device that the controller of the TAP opens: its objects and their properties. The device stays open while LOGIC asks for it. */
 export async function readIs12Device(href: string): Promise<Is12Object[]> {
   try {
     const d = await getJson(`/api/is12?open=${encodeURIComponent(href)}`);
@@ -105,7 +119,7 @@ export async function readIs12Device(href: string): Promise<Is12Object[]> {
   } catch { return inventory.is12Objects.get(href) ?? []; }
 }
 
-/** The parameter registry: everything once, then only what changed (?since=rev). An older TAP (404): stays null. */
+/** Reads the parameter registry: all one time, then only what changed (?since=rev). With an older TAP (404), it stays null. */
 export async function readRegistry(): Promise<void> {
   try {
     const d = await getJson(`/api/params${inventory.registryRev ? `?since=${inventory.registryRev}` : ''}`);
@@ -116,17 +130,17 @@ export async function readRegistry(): Promise<void> {
     inventory.registryRev = Number(d.rev) || inventory.registryRev;
     if (reg.size !== before) inventory.shape++;
     tell();
-  } catch { /* no registry (an older TAP) or no TAP: kept as it was */ }
+  } catch { /* No registry (an older TAP) or no TAP: keep it as it was. */ }
 }
 
-/** The registry's modules, in the order the TAP declares them: [module, its parameters]. */
+/** Gives the modules of the registry, in the order that the TAP declares them: [module, its parameters]. Why: the PARAMETERS palette has one category for each module. */
 export function registryModules(): [string, Param[]][] {
   const g = new Map<string, Param[]>();
   for (const p of inventory.registry?.values() ?? []) (g.get(p.module) ?? g.set(p.module, []).get(p.module)!).push(p);
   return [...g.entries()];
 }
 
-/** Every number, true / false and short word in a GET answer of the TAP's API, with its JSON pointer (at most 400). */
+/** Reads each number, true / false and short word in a GET answer of the API of the TAP, with its JSON pointer (max. 400). Why: an older TAP has no registry. */
 export async function readParams(path: string): Promise<[string, unknown][]> {
   try {
     const d = await getJson(path);
@@ -145,7 +159,7 @@ export async function readParams(path: string): Promise<[string, unknown][]> {
   } catch { return inventory.params.get(path) ?? []; }
 }
 
-/** The tally groups, biggest first: [group, paths]. */
+/** Gives the tally groups, the largest first: [group, paths]. Why: the palette and the examples list the tallies by group. */
 export function tallyGroups(): [string, string[]][] {
   const g = new Map<string, string[]>();
   for (const p of inventory.tallies.keys()) {
@@ -155,10 +169,10 @@ export function tallyGroups(): [string, string[]][] {
   return [...g.entries()].sort((a, b) => b[1].length - a[1].length);
 }
 
-/** A tally's value as a truth (booleans as they are, numbers ≠ 0, strings not empty). */
+/** Gives the value of a tally as true or false (booleans as they are, numbers ≠ 0, strings not empty and not "false"). */
 export const truth = (v: unknown): boolean => (typeof v === 'boolean' ? v : typeof v === 'number' ? v !== 0 : typeof v === 'string' ? v !== '' && v !== 'false' : !!v);
 
-/** `faders/*\/CH ON` → every path that matches (one * = one path part, ** = any). */
+/** Gives each tally path that matches a pattern such as `faders/*\/CH ON` (* = one part of the path, ** = any parts). */
 export function matchPaths(pattern: string): string[] {
   if (!pattern.includes('*')) return inventory.tallies.has(pattern) ? [pattern] : [];
   const re = new RegExp(`^${pattern.split('/').map((p) => (p === '**' ? '.*' : p.split('*').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*'))).join('/')}$`);

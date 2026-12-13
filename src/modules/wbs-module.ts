@@ -1,77 +1,94 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The WBS module contract: every XTM sub tab is a bay of modules, and nothing else.
- * This is the typed reference renderer; the markup it writes is the contract (docs/MODULE-CONTRACT.md),
- * so a repo that cannot import this (Generators, WebRouter) writes the same markup by hand.
- * The look lives in one place: css/components/wbs-modules.css.
+ * The WBS module contract: each XTM sub tab is a bay of modules, and nothing else.
+ *
+ * This file is the typed reference renderer. The markup that it writes is the contract (docs/MODULE-CONTRACT.md).
+ * A repository that cannot import this file (Generators, WebRouter) writes the same markup by hand. The look is in
+ * one place only: css/components/wbs-modules.css.
  *
  *   bay([module({ model: 'MXL67-1', meter, label: 'Repeater', groups: [...] }), SPACER, ...])
+ *
+ * Why a separate file: all views and module faces draw modules with the same markup. bay-fit.ts fits the bays; this
+ * file re-exports fitBays and watchBays from it, so the old imports stay correct.
+ * Used by: src/app.ts, src/views/data-stream-view.ts, src/styleguide/controls.ts, logic/index.ts, and the faces of
+ * Channels, Computer and Visualizers.
  */
 
+export { fitBays, watchBays } from './bay-fit';
+
+/** The attributes of an element: true writes the name only; false and undefined write nothing. */
 type Attrs = Record<string, string | number | boolean | undefined>;
 
-/** A latching push button: lit (green) while latched. */
+/** A latching push button. It is lit (green) while it is latched. Why: key() draws it. */
 export interface WbsKey {
   label: string;
   title?: string;
   on?: boolean;
-  /** extra classes (e.g. the view's own hook class) */
+  /** More classes, for example the hook class of the view. */
   cls?: string;
-  /** data-* and aria-* the view listens for */
+  /** The data-* and aria-* attributes that the view listens for. */
   attrs?: Attrs;
 }
 
-/** A group under a small engraved legend: a gang of keys, or (strip) one scribble strip with a line per
- *  choice and the column of latching keys beside it (M457 / M451). */
+/**
+ * A group below a small engraved legend: a set of keys, or (strip) one scribble strip with one line for each choice
+ * and the column of latching keys next to it (M457 / M451). Why: group() draws it.
+ */
 export interface WbsGroup {
   title?: string;
-  /** keys across (default 3; a strip is always one column) */
+  /** The number of keys across (default 3). A strip is always one column. */
   cols?: number;
-  /** one scribble strip, a line per key (the label on the strip, not on the cap) */
+  /** One scribble strip, one line for each key. The label is on the strip, not on the cap. */
   strip?: boolean;
   keys: WbsKey[];
 }
 
-/** One module: top (brand · screw · model number), the meter, a designation label, keys, and at the foot what
- *  the module does, over its screw (user, 2026-12-03). */
+/**
+ * One module: the top (brand · screw · model number), the meter, a designation label, the keys, and at the foot the
+ * text that tells what the module does, over its screw (user, 2026-12-03). Why: module() draws it.
+ */
 export interface WbsModule {
-  /** the model number, top right */
+  /** The model number, at the top right. */
   model: string;
-  /** what the module does, at its foot */
+  /** What the module does, at its foot. */
   does?: string;
-  /** left of the top screw: the theme's (--mod-brand: WBS, MXL, none for McCurdy), whatever this says */
+  /** The brand, left of the top screw. The theme sets the brand that shows (--mod-brand: WBS, MXL, none for McCurdy), whatever this says. */
   brand?: string;
-  /** the meter markup: drawn at the top, the module's width less 10 % */
+  /** The markup of the meter. It is at the top, 10 % less wide than the module. */
   meter?: string;
-  /** the designation strip (white card, black lettering) */
+  /** The designation strip (a white card, black letters). */
   label?: string;
-  /** anything the view draws itself, between the label and the keys */
+  /** The markup that the view draws itself, between the label and the keys. */
   body?: string;
   groups?: WbsGroup[];
   cls?: string;
   attrs?: Attrs;
-  /** module width in px (narrow by default, M451 / M475) */
+  /** The width of the module in px. The default is narrow (M451 / M475). */
   width?: number;
 }
 
-/** The narrow blank module between sections. */
+/** The narrow blank module between sections. Why: views put it between groups of modules. */
 export const SPACER = '<i class="wbs-spacer" aria-hidden="true"></i>';
 
+/** Escapes text for HTML. Why: labels and titles go into the markup; views import it too. */
 export const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** Gives the HTML of the attributes. */
 const attrs = (a?: Attrs): string =>
   a ? Object.entries(a).filter(([, v]) => v !== undefined && v !== false).map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join('') : '';
 
+/** Gives the HTML of one latching key. Why: group() and views draw keys with it. */
 export function key(k: WbsKey): string {
   return `<button type="button" class="wbs-key${k.on ? ' active' : ''}${k.cls ? ` ${k.cls}` : ''}"${k.title ? ` title="${esc(k.title)}"` : ''} aria-pressed="${!!k.on}"${attrs(k.attrs)}>${esc(k.label)}</button>`;
 }
 
-/** A line of a scribble strip: the words on the strip, its latching key beside it. */
+/** Gives the HTML of one line of a scribble strip: the words on the strip and its latching key next to it. Why: group() draws strips with it. */
 export function sel(k: WbsKey): string {
   return `<button type="button" class="wbs-sel${k.on ? ' active' : ''}${k.cls ? ` ${k.cls}` : ''}"${k.title ? ` title="${esc(k.title)}"` : ''} aria-pressed="${!!k.on}"${attrs(k.attrs)}><span>${esc(k.label)}</span></button>`;
 }
 
+/** Gives the HTML of one group of keys or one scribble strip. Why: module() draws its groups with it. */
 export function group(g: WbsGroup): string {
   const body = g.strip
     ? `<div class="wbs-sels">${g.keys.map(sel).join('')}</div>`
@@ -79,6 +96,7 @@ export function group(g: WbsGroup): string {
   return `<div class="wbs-mod-grp"${g.title ? ` data-title="${esc(g.title)}"` : ''}>${body}</div>`;
 }
 
+/** Gives the HTML of one module. Why: this is the reference markup of the module contract. */
 export function module(m: WbsModule): string {
   return `<section class="wbs-mod${m.cls ? ` ${m.cls}` : ''}"${m.width ? ` style="--wbs-mod-w:${m.width}px;--wbs-mod-max:${m.width}px"` : ''}${attrs(m.attrs)}>
     <div class="wbs-mod-top"><span>${esc(m.brand ?? 'WBS')}</span><i class="wbs-screw"></i><span>${esc(m.model)}</span></div>
@@ -90,64 +108,7 @@ export function module(m: WbsModule): string {
   </section>`;
 }
 
-/** The bay: extrusions top and bottom, modules side by side, no gaps, never a scroll bar. */
+/** Gives the HTML of a bay: extrusions at the top and bottom, modules side by side, no gaps, never a scroll bar. Why: each sub tab is one bay. */
 export function bay(parts: string[], a?: Attrs): string {
   return `<div class="wbs-bay"${attrs(a)}>${parts.join('')}</div>`;
-}
-
-/* ───── Fit: one row pitch for the whole bay ─────
- * Every choice line and key row sits on --wbs-row (css/skins/data-themes.css). When a bay is too short for
- * its modules (a module's content spills past its foot), the pitch shrinks for that whole bay, a pixel at a
- * time down to MIN_ROW, never for one group; when there is room again it goes back to the theme's pitch.
- * One watcher for the document, so Generators and WebRouter bays (which cannot import this) are fitted too. */
-const MIN_ROW = 15;
-const MODULES = '.wbs-mod, .dv-m498';
-
-/** The element whose --wbs-row a module follows: its bay, else the box holding it. */
-const holder = (m: Element): HTMLElement | null => (m.closest('.wbs-bay') ?? m.parentElement) as HTMLElement | null;
-
-const spills = (mods: HTMLElement[]): boolean => mods.some((m) => m.scrollHeight > m.clientHeight + 1);
-
-/** Fit every visible bay under `root` to the common pitch (or less, if it must). */
-export function fitBays(root: ParentNode = document): void {
-  const byHolder = new Map<HTMLElement, HTMLElement[]>();
-  root.querySelectorAll<HTMLElement>(MODULES).forEach((m) => {
-    // hidden tab; a module still under its loading mask (rack-ratio.ts) is fitted once it is uncovered
-    if (m.classList.contains('rack-mask') || !m.getClientRects().length) return;
-    const h = holder(m);
-    if (!h) return;
-    (byHolder.get(h) ?? byHolder.set(h, []).get(h)!).push(m);
-  });
-  // every bay read first (one layout): only a bay that spills, or that was shrunk and may grow back, is worked on
-  // (#66, a trace 2026-12-11: each bay was written then read in turn, a layout of the page per bay)
-  const todo = [...byHolder].filter(([h, mods]) => h.style.getPropertyValue('--wbs-row') || spills(mods));
-  todo.forEach(([h, mods]) => {
-    const was = h.style.getPropertyValue('--wbs-row');
-    h.style.removeProperty('--wbs-row');
-    const full = parseFloat(getComputedStyle(h).getPropertyValue('--wbs-row')) || 22;
-    let row = full;
-    while (row > MIN_ROW && spills(mods)) h.style.setProperty('--wbs-row', `${--row}px`);
-    if (!spills(mods) && row === full && was) h.style.removeProperty('--wbs-row');
-  });
-}
-
-let watching = false;
-/** Keep every bay fitted: on resize, on a tab switch, and when a view redraws its modules. */
-export function watchBays(): void {
-  if (watching) return;
-  watching = true;
-  let raf = 0;
-  const refit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => fitBays()); };
-  window.addEventListener('resize', refit);
-  // a rack's modules uncovered (rack-ratio.ts liftMasks): fitted now
-  document.addEventListener('rack-revealed', refit, true);
-  new ResizeObserver(refit).observe(document.body);
-  // views redraw their modules (lists growing, a tab's size changing): elements added or removed inside a
-  // bay only, so ticking readouts (text) and our own style writes never wake it
-  // (a screen redrawing its dots, a picker's screen put up, a module uncovered: not a change of the bay's rows)
-  const inBay = (n: Node) => !!(n as Element).closest?.('.wbs-bay, .wbs-mod, .dv-m498') && !(n as Element).closest('.dm-name, svg');
-  const isEl = (l: NodeList) => Array.prototype.some.call(l, (n: Node) => n.nodeType === 1);
-  new MutationObserver((recs) => { if (recs.some((r) => inBay(r.target) && (isEl(r.addedNodes) || isEl(r.removedNodes)))) refit(); })
-    .observe(document.body, { childList: true, subtree: true });
-  refit();
 }

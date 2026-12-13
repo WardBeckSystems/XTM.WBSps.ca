@@ -1,26 +1,31 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * LOGIC (docs/LOGIC.md; user, 2026-12-10: "a logic section that allows the user to see the logic of the commands and
- * the api and manipulate it … a SCRATCH canvas just like the kids use in science class … logic modules for basic
+ * The LOGIC view (docs/LOGIC.md).
+ *
+ * Why: the user asked for it (user, 2026-12-10: "a logic section that allows the user to see the logic of the commands
+ * and the api and manipulate it … a SCRATCH canvas just like the kids use in science class … logic modules for basic
  * things like flipping, looping … handle any IS-07 and IS-12 parameter … midi receptions and midi creation for any
  * parameter").
  *
- * One bay of WBS modules (user, 2026-12-12: "this needs to be in modules"): the M5200 COMPUTER (user, 2026-12-12:
- * "these LOGIC programs should be called M5200 computer and they should be a listing of dot matrix and the scroll wheel
- * from the monitor should shuffle the list … pages of 5 at a time to select": five red dot-matrix lines, the open one
- * green, a green ring ARMED, a yellow one SIMULATE; the M475A's wheel turns the pages, its LED ring where in the list
- * the page is), CONTROL (NEW,
- * NAME, GENERATE, DELETE; MODE OFF / SIMULATE / ARMED; PANIC; MIDI LEARN and OUT), BLOCKS (the Blockly canvas, Scratch
- * look, its palette on its left) as wide as the bay allows, and LOG: what fired, what was written, what would have been.
+ * The view is one bay of WBS modules (user, 2026-12-12: "this needs to be in modules"):
+ * - M5200 COMPUTER (user, 2026-12-12: "these LOGIC programs should be called M5200 computer and they should be a
+ *   listing of dot matrix and the scroll wheel from the monitor should shuffle the list … pages of 5 at a time to
+ *   select"): five red dot-matrix lines, the open program green, a green ring for ARMED, a yellow ring for SIMULATE.
+ *   The wheel of the M475A turns the pages. Its LED ring shows where the page is in the list.
+ * - CONTROL: NEW, NAME, GENERATE, DELETE; MODE OFF / SIMULATE / ARMED; PANIC; MIDI LEARN and OUT.
+ * - BLOCKS: the Blockly canvas (Scratch look, its palette on the left), as wide as the bay permits.
+ * - LOG: what fired, what was written, and what would have been written.
  *
- *   NEW         an empty program
- *   GENERATE    the example programs, made from the tallies the TAP holds now (examples.ts)
- *   MIDI OUT    a program sending a MIDI note for every tally of the group picked
- *   MIDI LEARN  the next MIDI message from any input lands on the canvas as a `when MIDI` block
+ *   NEW         An empty program.
+ *   GENERATE    The example programs, made from the tallies that the TAP holds now (examples.ts).
+ *   MIDI OUT    A program that sends a MIDI note for each tally of the picked group.
+ *   MIDI LEARN  The next MIDI message from any input comes onto the canvas as a `when MIDI` block.
  *
- * The programs run in the TAP (apps/logic): this view edits them and shows what they do (engine.ts).
- * Lazy: Blockly is built the first time LOGIC shows; the inventory and the engine's log are read only while it shows.
- * Never scraped as tallies itself ([data-is07-skip]).
+ * The programs run in the TAP (apps/logic). This view edits them and shows what they do (engine.ts).
+ * Lazy: Blockly is built the first time LOGIC shows. The inventory and the log of the engine are read only while it
+ * shows. The view itself is never scraped as tallies ([data-is07-skip]).
+ *
+ * Used by: src/app.ts (a dynamic import when LOGIC first opens).
  */
 
 import * as Blockly from 'blockly/core';
@@ -33,17 +38,23 @@ import { examples, learnedBlock, midiForGroup } from './examples';
 import { dotNameSvg, fitDots } from '../../views/xtm/lib/dot-name';
 import { wheelArt } from '../../../Monitor.WBSps.ca/web';
 
+/** Escapes text for HTML. */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** The number of log lines that show. */
 const LOG_ROWS = 60;
-/** The M5200 COMPUTER: five programs a page, eight letters a screen (a user label's eight) */
+/** The M5200 COMPUTER: five programs on each page, eight letters on each screen (the eight of a user label). */
 const PAGE = 5, COLS = 8;
-/** The wheel: a page a detent, ten detents a turn (36°), a mouse wheel notch a detent */
+/** The wheel: one page for each detent, ten detents in a turn (36°), one mouse-wheel notch = one detent. */
 const DETENT = 36;
+/** The number of LEDs in the ring of the wheel. */
 const LEDS = 25;
+/** Gives the text of a dot-matrix screen: one line, upper case. */
 const dmText = (l: string) => l.replace(/\s+/g, ' ').trim().toUpperCase();
+/** Gives a program screen: a red and a green dot-matrix copy (CSS shows one of them), and the text for screen readers. */
 const screen = (t: string) => `<span class="dm-name" style="--dm-cols:${COLS}"><span class="dm-sr">${esc(t)}</span>${
   dotNameSvg(fitDots(dmText(t), COLS), COLS, 'red').replace('<svg ', '<svg class="dm-r" ')}${dotNameSvg(fitDots(dmText(t), COLS), COLS, 'green').replace('<svg ', '<svg class="dm-g" ')}</span>`;
 
+/** The LOGIC view. Why: src/app.ts makes one when LOGIC first opens. */
 export class LogicView {
   private ws: Blockly.WorkspaceSvg | null = null;
   private current: Program | null = null;
@@ -53,16 +64,18 @@ export class LogicView {
   private palette = { group: null as string | null, is12: null as string | null, api: null as string | null };
   private learnedRev = 0;
   private progsHtml = '';
-  /** the M5200's page of five, and its wheel's angle (degrees, endless) */
+  /** The page of five on the M5200, and the angle of its wheel (degrees, endless). */
   private page = 0;
   private spin = 0;
 
   constructor(private el: HTMLElement) {}
 
+  /** Draws the bay and starts the listeners. Blockly waits until the view shows. */
   build(): this {
     this.el.setAttribute('data-is07-skip', '');
-    // in modules (user, 2026-12-12: "this needs to be in modules"): PROGRAMS (a strip line each, its key latched while it
-    // is open; a green ring ARMED, a yellow one SIMULATE), CONTROL, the BLOCKS canvas and the LOG, side by side in a bay
+    // In modules (user, 2026-12-12: "this needs to be in modules"): PROGRAMS (one strip line each, its key latched while
+    // it is open; a green ring for ARMED, a yellow ring for SIMULATE), CONTROL, the BLOCKS canvas and the LOG, side by
+    // side in a bay.
     const ctl = module({ model: 'LOGIC', does: 'CONTROL', cls: 'lg-ctl', attrs: { 'aria-label': 'LOGIC programs' }, groups: [
       { title: 'PROGRAM', cols: 2, keys: [
         { label: 'NEW', title: 'A new, empty program', attrs: { 'data-lg': 'new' } },
@@ -82,7 +95,7 @@ export class LogicView {
       module({ model: 'M5200', does: 'COMPUTER', cls: 'lg-progmod', body: `<div class="wbs-mod-grp"><div class="wbs-sels wbs-sels-dm lg-progs" role="tablist" aria-label="Programs"></div></div>
         <div class="lg-wheel" role="slider" tabindex="0" aria-label="Programs: a page of five a detent" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">${wheelArt('lgWheel')}</div>` }),
       ctl,
-      // ten modules to the rack: BLOCKS takes what the M5200, CONTROL and LOG (2) leave
+      // Ten modules in the rack: BLOCKS takes the space that the M5200, CONTROL and LOG (2) leave.
       module({ model: 'LOGIC', does: 'BLOCKS', cls: 'lg-blocks', attrs: { 'data-rack-units': '6', style: '--rack-units:6' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
       module({ model: 'LOGIC', does: 'LOG', cls: 'lg-side', attrs: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class="lg-status" role="status" aria-live="polite"></div><ol class="lg-log" aria-label="What fired and what was written"></ol>' }),
     ]).replace('<div class="wbs-bay"', '<div class="wbs-bay lg-bay"');
@@ -97,7 +110,8 @@ export class LogicView {
     onShown(this.el, (shown) => (shown ? this.show() : this.hide()));
     onEngine(() => {
       if (!this.ws) return;
-      // the open one dropped (the blank this page made, once the TAP's programs came): the first of them instead
+      // The open program is gone (the blank program that this page made, after the programs of the TAP came). Open the
+      // first program in its place.
       if (this.current && !programs.includes(this.current) && programs.length) { this.open(programs[0]); return; }
       this.paintLog(); this.takeLearned();
     });
@@ -106,6 +120,7 @@ export class LogicView {
     return this;
   }
 
+  /** Starts the polls and makes Blockly the first time. Why: LOGIC came on screen. */
   private show(): void {
     if (!this.ws) this.inject();
     let n = 0;
@@ -114,8 +129,10 @@ export class LogicView {
     this.poll = window.setInterval(read, 500);
     requestAnimationFrame(() => this.ws && Blockly.svgResize(this.ws));
   }
+  /** Stops the polls. Why: LOGIC went off screen. */
   private hide(): void { clearInterval(this.poll); this.poll = 0; }
 
+  /** Makes the Blockly workspace and opens the first program. */
   private inject(): void {
     defineBlocks();
     const host = this.el.querySelector<HTMLElement>('.lg-canvas')!;
@@ -135,7 +152,7 @@ export class LogicView {
     this.open(programs[0]);
   }
 
-  /** The generated categories, again when the inventory's shape moved (a group, a device, a MIDI port). */
+  /** Registers the generated categories again when the shape of the inventory changed (a group, a device, a MIDI port). */
   private regenerate(): void {
     if (!this.ws || this.shape === inventory.shape) return;
     this.shape = inventory.shape;
@@ -144,8 +161,10 @@ export class LogicView {
     sel.innerHTML = `<option value="">group…</option>${tallyGroups().map(([g, p]) => `<option value="${esc(g)}">${esc(g.toUpperCase())} (${Math.min(128, p.length)})</option>`).join('')}`;
   }
 
-  /** An IS-12 device: asked for once a second (the TAP's controller connects, walks it, then keeps it open while asked)
-   *  until its objects come, at most 15 s; the palette redrawn when they do. */
+  /**
+   * Asks for an IS-12 device one time each second until its objects come, for max. 15 s. The controller of the TAP
+   * connects, reads the device, then keeps it open while LOGIC asks. The palette draws again when the objects come.
+   */
   private openIs12(href: string, tries = 15): void {
     void readIs12Device(href).then((objs) => {
       if (this.palette.is12 !== href) return;
@@ -154,21 +173,22 @@ export class LogicView {
     });
   }
 
+  /** Opens a program on the canvas. */
   private open(p: Program): void {
     if (!this.ws) return;
     this.current = p;
     const at = programs.indexOf(p);
     if (at >= 0) this.page = Math.floor(at / PAGE);
     this.loading = true;
-    // a program of hundreds of blocks (MIDI for a group: 128 hats) is drawn in one go: each label measured once, not
-    // once per block (Blockly's text-width cache), and the canvas sized once at the end (#69, a trace 2026-12-11: one
-    // 8.7 s task, 2 575 forced layouts)
+    // Draw a program of hundreds of blocks (MIDI for a group: 128 hats) in one step. Measure each label one time, not
+    // one time for each block (the text-width cache of Blockly). Size the canvas one time at the end (#69, a trace
+    // 2026-12-11: one task of 8.7 s, 2 575 forced layouts).
     Blockly.utils.dom.startTextWidthCache();
     this.ws.setResizesEnabled(false);
     try {
       this.ws.clear();
       if (p.ws) Blockly.serialization.workspaces.load(p.ws, this.ws);
-      // drawn now, while the widths are cached (Blockly draws on the next frame otherwise)
+      // Draw now, while the widths are in the cache (if not, Blockly draws on the next frame).
       Blockly.renderManagement.triggerQueuedRenders(this.ws);
     } catch (e) { console.warn('LOGIC: program not loaded', e); } finally {
       this.ws.setResizesEnabled(true);
@@ -179,12 +199,14 @@ export class LogicView {
     this.paintLog();
   }
 
+  /** Adds a program and opens it. */
   private add(p: Program): void {
     addProgram(p);
     if (this.ws) this.open(p);
     else this.paintBar();
   }
 
+  /** Handles a click on the keys of the bay. */
   private onBar(e: Event): void {
     const k = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (k?.closest('.lg-canvas')) return;
@@ -211,9 +233,10 @@ export class LogicView {
     }
   }
 
+  /** Draws the program lines of the M5200, the wheel and the MODE keys. */
   private paintBar(): void {
     const box = this.el.querySelector('.lg-progs')!;
-    // five lines a page; the last page filled out with dark screens, so the module never changes height
+    // Five lines on each page. Fill the last page with dark screens, so the module never changes height.
     const pages = Math.max(1, Math.ceil(programs.length / PAGE));
     this.page = Math.min(Math.max(0, this.page), pages - 1);
     const lines = programs.slice(this.page * PAGE, this.page * PAGE + PAGE).map((p) => {
@@ -231,7 +254,7 @@ export class LogicView {
     this.paintStatus();
   }
 
-  /** MIDI LEARN: the TAP heard the next message; its block lands on the canvas. */
+  /** MIDI LEARN: when the TAP heard the next message, puts its block on the canvas. */
   private takeLearned(): void {
     const k = this.el.querySelector<HTMLElement>('[data-lg="learn"]');
     if (k) { k.setAttribute('aria-pressed', String(tap.learning)); k.textContent = tap.learning ? 'MOVE…' : 'LEARN'; }
@@ -244,7 +267,7 @@ export class LogicView {
     b.select();
   }
 
-  /** The wheel's rotor where the hand left it; its LED ring lit up to the page shown (all lit: the last page). */
+  /** Draws the rotor of the wheel where the hand left it, and lights its LED ring up to the page that shows (all lit: the last page). */
   private paintWheel(pages = Math.max(1, Math.ceil(programs.length / PAGE))): void {
     const w = this.el.querySelector<HTMLElement>('.lg-wheel');
     if (!w) return;
@@ -256,7 +279,7 @@ export class LogicView {
     w.setAttribute('aria-valuetext', `page ${this.page + 1} of ${pages}: programs ${this.page * PAGE + 1} to ${Math.min(programs.length, this.page * PAGE + PAGE)} of ${programs.length}`);
   }
 
-  /** A page on (+1) or back (-1); the wheel stops at the ends of the list */
+  /** Goes one page on (+1) or back (-1). The wheel stops at the ends of the list. */
   private turn(dir: number): void {
     const pages = Math.max(1, Math.ceil(programs.length / PAGE));
     const to = Math.min(Math.max(0, this.page + dir), pages - 1);
@@ -265,7 +288,7 @@ export class LogicView {
     this.paintBar();
   }
 
-  /** The M475A's wheel on the M5200: dragged round (a page a 36° detent), a mouse wheel's notch, or the arrow keys. */
+  /** Wires the wheel of the M475A on the M5200: a drag around it (one page for each 36° detent), a mouse-wheel notch, or the arrow keys. */
   private wheel(w: HTMLElement): void {
     let notch = 0;
     w.addEventListener('wheel', (e) => {
@@ -302,6 +325,7 @@ export class LogicView {
     });
   }
 
+  /** Writes the status line and registers the palette again when necessary. */
   private paintStatus(): void {
     this.regenerate();
     const s = this.el.querySelector('.lg-status');
@@ -314,6 +338,7 @@ export class LogicView {
         : `${inventory.tallies.size} TALLIES · ${inventory.wild.length} IS-07 IN · ${inventory.is12Endpoints.length} IS-12 · ${tap.midiIn.length}/${tap.midiOut.length} MIDI IN/OUT · ${on} RUNNING IN THE TAP`;
   }
 
+  /** Draws the log. */
   private paintLog(): void {
     const ol = this.el.querySelector('.lg-log');
     if (!ol) return;
@@ -321,7 +346,9 @@ export class LogicView {
     this.paintBar();
   }
 
+  /** The timers of the blocks that glow. */
   private glowing = new Map<string, number>();
+  /** Makes a block glow for 350 ms when it fires. Why: the user sees what the program does. */
   private glow(pid: string, bid: string): void {
     if (!this.ws || this.current?.id !== pid || !this.poll) return;
     const b = this.ws.getBlockById(bid) as Blockly.BlockSvg | null;

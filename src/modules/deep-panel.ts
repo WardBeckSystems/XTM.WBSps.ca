@@ -1,43 +1,53 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A module's deep settings (user, 2026-12-04: "PRESSING and HOLDING the MODEL NUMBER should open up the deep deep
+ * The deep settings of an insert module.
+ *
+ * Why: the user asked for it (user, 2026-12-04: "PRESSING and HOLDING the MODEL NUMBER should open up the deep deep
  * settings of the eq filter and compressor and pre amp with gain and overdrive … an over the rack … the module goes
  * to rack position 1, then the extended panel gets the rest of the screen").
  *
- *   IN / OUT   the preamp every module has around it, on its VU modules (user, 2026-12-06: "the gain should be on the
- *              VU module", "two drives, input drive and output drive", "the drive and out on the output module"):
- *              IN = its VU, GAIN, DRIVE IN (a soft clip) before the module; OUT = its VU, DRIVE OUT, OUTPUT after it
- *              (Ward-Beck-Plugin-Core inserts `Pre`; pre_gain_db, pre_drive, out_drive, out_db).
- *   the curve  measured, not drawn from a formula: the module's own DSP on a private copy (inserts.response /
- *              .transfer), its frequency response (FILTERS) or its in → out levels (DYNAMICS).
- *   SETTINGS   every control the module has, its exact value typed in.
+ *   IN / OUT   The preamp around each module, on its VU modules (user, 2026-12-06: "the gain should be on the VU
+ *              module", "two drives, input drive and output drive", "the drive and out on the output module").
+ *              IN = its VU, GAIN and DRIVE IN (a soft clip), before the module. OUT = its VU, DRIVE OUT and OUTPUT,
+ *              after the module (Ward-Beck-Plugin-Core inserts `Pre`; pre_gain_db, pre_drive, out_drive, out_db).
+ *   the curve  A measurement, not a formula. The DSP of the module runs on a private copy (inserts.response /
+ *              .transfer). It shows the frequency response (FILTERS) or the in → out levels (DYNAMICS).
+ *   SETTINGS   Each control of the module, with its exact value. The user can type the value.
  *
- * Laid out as modules (user: "this is 2 modules", "one module", "a VU module should always be added", "a vertical meter
- * for input and output … left and right most"): the module, then IN (a VU + GAIN + DRIVE, 1), the curve (4), SETTINGS (3, 1.5× its old 2: user,
- * 2026-12-05), OUT (a VU + DRIVE + OUTPUT, 1): a whole rack of ten (src/app/rack-ratio.ts). Each is a circuit board (user: "the compressor insides are
- * like a PCB … each these will have a shade of green"): solder-mask green, a shade of its own per model (--pcb).
- * Hold the model number again, press CLOSE or Escape: back to the rack.
+ * The layout is in modules (user: "this is 2 modules", "one module", "a VU module should always be added", "a
+ * vertical meter for input and output … left and right most"):
+ * the module, then IN (a VU + GAIN + DRIVE, 1 unit), the curve (4), SETTINGS (3, 1.5× its old 2: user, 2026-12-05),
+ * OUT (a VU + DRIVE + OUTPUT, 1). Together they fill a rack of ten (src/app/rack-ratio.ts).
+ * Each part is a circuit board (user: "the compressor insides are like a PCB … each these will have a shade of
+ * green"): solder-mask green, with a different shade for each model (--pcb).
+ * To go back to the rack: hold the model number again, push CLOSE, or push Escape.
+ *
+ * Why a separate file: insert-rack.ts draws the rack; this file draws the deep view only.
+ * Used by: insert-rack.ts, module-page.ts (pcbOf) and Faders.WBSps.ca/web/mic-panel.ts.
  */
 import { inserts, modelOf } from '../audio/engine/inserts';
 import { racks } from '../audio/engine/racks';
-import type { Ctl, InsertFace, KnobCtl, PanelItem, Setting } from './insert-rack';
+import type { Ctl, InsertFace, KnobCtl, PanelItem, Setting } from './insert-face';
 import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 
+/** Escapes text for HTML. Why: names and values go into the markup. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** The preamp's knobs: IN's (before the module) then OUT's (after it). */
+/** The knobs of the preamp IN (before the module). */
 const IN_CTLS: KnobCtl[] = [
   { kind: 'knob', key: 'pre_gain_db', label: 'GAIN', min: -20, max: 40, step: 0.5, unit: 'dB', cap: 'red', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}` },
   { kind: 'knob', key: 'pre_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (v) => `${Math.round(v)}%` },
 ];
+/** The knobs of the preamp OUT (after the module). */
 const OUT_CTLS: KnobCtl[] = [
   { kind: 'knob', key: 'out_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (v) => `${Math.round(v)}%` },
   { kind: 'knob', key: 'out_db', label: 'OUTPUT', min: -20, max: 20, step: 0.5, unit: 'dB', cap: 'white', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}` },
 ];
+/** All knobs of the preamp. Why: the SETTINGS list leaves them out, and insert-rack.ts reads them. */
 export const PRE_CTLS: KnobCtl[] = [...IN_CTLS, ...OUT_CTLS];
 
-/** Every control of a face, by its key (panel knobs and keys, or its groups). */
+/** Gives each control of a face, by its key (the knobs and keys of the panel, or its groups). Why: a SETTINGS row shows the range and label of its control. */
 function controls(f: InsertFace): Map<string, { label: string; c?: Ctl; values?: string[] }> {
   const m = new Map<string, { label: string; c?: Ctl; values?: string[] }>();
   for (const i of f.panel?.items ?? [] as PanelItem[]) {
@@ -48,32 +58,36 @@ function controls(f: InsertFace): Map<string, { label: string; c?: Ctl; values?:
   return m;
 }
 
-/** A setting's name from its key, as the panels engrave them: lf_gain_db → LF GAIN dB, comp_rls_s → COMP RLS s. */
+/** Gives the name of a setting from its key, as the panels engrave it: lf_gain_db → LF GAIN dB, comp_rls_s → COMP RLS s. */
 const nameOf = (key: string) => key.split('_').map((w) => ({ hz: 'Hz', db: 'dB', q: 'Q', s: 's' }[w] ?? w.toUpperCase())).join(' ');
 
-/** The model's own shade of PCB green: hue 125 … 165, a darker or lighter board. */
+/** Gives the shade of PCB green of a model: hue 125 … 165, a darker or lighter board. Why: each model has its own shade, always the same. */
 export function pcbOf(model: string): string {
   let h = 0;
   for (const c of model) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return `hsl(${125 + (h % 41)} ${48 + ((h >> 6) % 22)}% ${17 + ((h >> 11) % 9)}%)`;
 }
 
-/**
- * A value on a dot-matrix screen (user, 2026-12-05: "use the dot matrix here with red"; then "if the number is
- * editable it should be GREEN"): green while it can be set, red when the module is not live. The field lies over
- * the screen, unseen until it is being typed in (or its list opened), so a click on the screen sets the value.
- */
+/** The width of a value screen, in characters. */
 const SCREEN_COLS = 6;
+/**
+ * Gives a value on a dot-matrix screen. It is green when the user can set it, and red when the module is not live.
+ * The input field is on top of the screen. It does not show until the user types (or opens its list), so a click on
+ * the screen sets the value.
+ *
+ * Why: the user asked for it (user, 2026-12-05: "use the dot matrix here with red"; then "if the number is editable
+ * it should be GREEN").
+ */
 const screen = (text: string, field: string, editable: boolean) => {
   const t = text.toUpperCase();
   const [on, off] = editable ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
-  // right-aligned like a figure; a longer word keeps the scrolling screen
+  // Align to the right, as a number. A longer word uses the scrolling screen.
   const svg = t.length > SCREEN_COLS ? dotNameSvg(t, SCREEN_COLS, editable ? 'green' : 'red')
     : `<svg viewBox="-0.8 -0.8 ${(SCREEN_COLS * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${renderDotMatrix(t.padStart(SCREEN_COLS), 0, 0, 1, on, off)}</svg>`;
   return `<span class="ir-deep-scr${editable ? ' ir-deep-edit' : ''}"><span class="dm-name" style="--dm-cols:${SCREEN_COLS}" title="${esc(text)}">${svg}</span>${field}</span>`;
 };
 
-/** One setting as a row: its name, its exact value (typed), its range. */
+/** Gives one setting as a table row: its name, its exact value (the user can type it) and its range. */
 function row(id: string, key: string, v: Setting | undefined, info: { label: string; c?: Ctl; values?: string[] } | undefined, live: boolean): string {
   const name = esc(nameOf(key));
   const dis = live ? '' : ' disabled';
@@ -97,7 +111,12 @@ function row(id: string, key: string, v: Setting | undefined, info: { label: str
   return `<tr title="${esc(`${info?.label ?? key} (${key})`)}"><th scope="row">${name}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${input}</td></tr>`;
 }
 
-/** The deep view of face `f`: its modules after it. `knob` draws a knob as the rack does, `vu` the vane VU. */
+/**
+ * Gives the deep view of face `f`: the modules that come after it. `knob` draws a knob as the rack does. `vu` draws
+ * the vane VU.
+ *
+ * Why: insert-rack.ts calls it when the user holds the model number of a module.
+ */
 export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string, vu: () => string, rx = ''): string {
   const id = f.id, model = modelOf(id);
   const info = inserts.modules.find((x) => x.id === model);
@@ -123,7 +142,10 @@ export function deepHtml(f: InsertFace, knob: (c: KnobCtl, v: number) => string,
     + meter('out');
 }
 
-/** Response: 20 Hz … 20 kHz across (log), ±24 dB up; transfer: −60 … 0 dBFS in across and out up. */
+/**
+ * The axes of the curve. Response: 20 Hz … 20 kHz across (log), ±24 dB up. Transfer: −60 … 0 dBFS, in across and
+ * out up.
+ */
 const FREQS = Array.from({ length: 160 }, (_, i) => 20 * 1000 ** (i / 159));
 const LEVELS = Array.from({ length: 21 }, (_, i) => -60 + i * 3);
 const fx = (f: number) => (Math.log10(f / 20) / 3) * 600;
@@ -131,6 +153,7 @@ const ry = (db: number) => 150 - (db / 24) * 140;
 const lx = (db: number) => ((db + 60) / 60) * 600;
 const ly = (db: number) => 300 - ((db + 60) / 60) * 300;
 
+/** Gives the grid of the curve: transfer (DYNAMICS) or response. */
 function grid(dyn: boolean): string {
   if (dyn) {
     const t = [-60, -48, -36, -24, -12, 0];
@@ -143,8 +166,13 @@ function grid(dyn: boolean): string {
     + `${d.map((v) => `<line x1="0" y1="${ry(v)}" x2="600" y2="${ry(v)}"${v === 0 ? ' class="ir-deep-unity"' : ''}/><text x="3" y="${ry(v) - 3}">${v > 0 ? '+' : ''}${v}</text>`).join('')}</g>`;
 }
 
-/** Measure and draw the curve (the latest settings win; one measurement at a time). */
+/** True while a measurement runs; `again` is the next measurement that waits. */
 let busy = false, again: (() => void) | null = null;
+/**
+ * Measures and draws the curve. Only one measurement runs at a time. The latest settings win.
+ *
+ * Why: insert-rack.ts calls it at each change of a setting. A measurement takes time, so changes must not queue up.
+ */
 export function paintCurve(el: HTMLElement, id: string): void {
   const svg = el.querySelector<SVGSVGElement>('[data-deep-curve]');
   if (!svg) return;
@@ -166,7 +194,11 @@ export function paintCurve(el: HTMLElement, id: string): void {
   if (busy) again = () => void go(); else void go();
 }
 
-/** A typed value back to the module: what it is, as the DSP wants it. */
+/**
+ * Changes a typed value into the value that the DSP wants: [module id, key, value]. Returns null when it is not a value.
+ *
+ * Why: insert-rack.ts sends the value of a SETTINGS row to the module with it.
+ */
 export function deepValue(t: HTMLInputElement | HTMLSelectElement | HTMLButtonElement): [string, string, Setting] | null {
   const id = t.dataset.deepMod, key = t.dataset.deepKey, kind = t.dataset.deepKind;
   if (!id || !key) return null;

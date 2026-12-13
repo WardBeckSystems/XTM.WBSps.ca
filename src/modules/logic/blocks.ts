@@ -1,20 +1,27 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * LOGIC's blocks (docs/LOGIC.md §4): the Scratch-look set (Blockly, `zelos` renderer) and the palette.
+ * The LOGIC blocks (docs/LOGIC.md §4) in Blockly: the set with the Scratch look (`zelos` renderer), the theme and the
+ * palette.
  *
- *   EVENTS   hats: when a tally turns on / off / changes, every n ms, when MIDI comes in, when an outside IS-07 source
- *            says, when an IS-12 property changes, when the program starts
- *   LOGIC    flip (not), and / or (Blockly's), xor, compare, a tally's value, any of / all of, just turned on / off,
- *            held for n ms
- *   CONTROL  if / else, repeat n, repeat until (Blockly's), wait n ms, flip / latch my tally
- *   NUMBERS  numbers and sums (Blockly's), scale, MIDI value
- *   OUT      set my tally (a new IS-07 source on the TAP's node), POST to the TAP's API, IS-12 set, send MIDI, show, log
+ *   EVENTS   Hats: when a tally turns on / off / changes, each n ms, when MIDI comes in, when an outside IS-07 source
+ *            changes, when an IS-12 property changes, when the program starts.
+ *   LOGIC    flip (not), and / or (from Blockly), xor, compare, the value of a tally, any of / all of, just turned
+ *            on / off, held for n ms.
+ *   CONTROL  if / else, repeat n, repeat until (from Blockly), wait n ms, flip / latch my tally.
+ *   NUMBERS  numbers and sums (from Blockly), scale, MIDI value.
+ *   OUT      set my tally (a new IS-07 source on the node of the TAP), POST to the API of the TAP, IS-12 set, send
+ *            MIDI, show, log.
  *
- * Generated (the palette's lower half, rebuilt when the inventory's shape moves): one category per tally group (every
- * tally as a ready block), the WILD IS-07 senders and TALLY IN, every IS-12 device (this TAP's /api paths, and each
- * device opened: its properties), PARAMETERS (the TAP's parameter registry, /api/params: each module's parameters by
- * name, each with its trigger, value, MIDI out and MIDI in pair; an older TAP: any value of its API by JSON pointer),
- * and the TAP's MIDI ports.
+ * The lower half of the palette is generated, and is built again when the shape of the inventory changes:
+ * - one category for each tally group (each tally as a ready block),
+ * - the WILD IS-07 senders and TALLY IN,
+ * - each IS-12 device (the /api paths of this TAP, and the properties of each open device),
+ * - PARAMETERS (the parameter registry of the TAP, /api/params): the parameters of each module by name, each with
+ *   its trigger, value, MIDI out and MIDI in pair. With an older TAP: any value of its API by JSON pointer.
+ * - the MIDI ports of the TAP.
+ *
+ * Why a separate file: only this file and index.ts load Blockly, and index.ts loads only when LOGIC opens.
+ * Used by: index.ts.
  */
 
 import * as Blockly from 'blockly/core';
@@ -27,29 +34,30 @@ import { defs } from './defs';
 
 Blockly.setLocale(En as unknown as { [key: string]: string });
 
-/** The category hues (Scratch's convention: events yellow, control orange, logic green, numbers blue, out pink). */
+/** The colours of the categories (the Scratch convention: events yellow, control orange, logic green, numbers blue, out pink). */
 export const HUE = { events: '#d9a400', logic: '#3f9b4a', control: '#d9781a', numbers: '#3a78c2', out: '#c4407a', tally: '#7a5bd1', is07: '#1f8f8a', is12: '#4f6b8a', midi: '#9a4fb0' };
 
 
+/** True after the blocks are defined. */
 let defined = false;
-/** The blocks, once. Event blocks keep no previous connection: Scratch's hat. */
+/** Defines the blocks in Blockly, one time. Event blocks have no previous connection: the Scratch hat. Why: index.ts calls it before it makes the workspace. */
 export function defineBlocks(): void {
   if (defined) return;
   defined = true;
   Blockly.common.defineBlocksWithJsonArray(defs);
 }
 
-/** #rrggbb darker by k (0…1: 0 black, 1 the same) */
+/** Makes #rrggbb darker by k (0…1: 0 = black, 1 = the same). */
 function shade(hex: string, k: number): string {
   const n = parseInt(hex.slice(1), 16);
   const c = [n >> 16, (n >> 8) & 255, n & 255].map((x) => Math.round(x * k).toString(16).padStart(2, '0'));
   return `#${c.join('')}`;
 }
 
-/** The theme: Scratch hues, the console's own plate and ink for the workspace. */
+/** Gives the Blockly theme: the Scratch colours for the blocks, and the plate and ink of the console theme for the workspace. Why: the LOGIC view follows the theme. */
 export function logicTheme(host: HTMLElement): Blockly.Theme {
   const css = getComputedStyle(host);
-  // a token may be a gradient or a picture (the plates): its first colour, as #rrggbb (Blockly takes nothing else)
+  // A token can be a gradient or a picture (the plates). Use its first colour, as #rrggbb (Blockly accepts only this).
   const v = (n: string, d: string) => css.getPropertyValue(n).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/i)?.[0] ?? d;
   const style = (c: string, hat = false) => ({ colourPrimary: c, colourSecondary: c, colourTertiary: shade(c, 0.6), ...(hat ? { hat: 'cap' } : {}) });
   return Blockly.Theme.defineTheme(`wbs-logic-${Math.random().toString(36).slice(2, 7)}`, {
@@ -78,11 +86,14 @@ export function logicTheme(host: HTMLElement): Blockly.Theme {
   });
 }
 
+/** Gives a palette block with its fields and inputs. */
 const b = (type: string, fields: Record<string, unknown> = {}, inputs?: Record<string, unknown>) => ({ kind: 'block', type, fields, ...(inputs ? { inputs } : {}) });
+/** A true shadow input. */
 const TRUE = { V: { shadow: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } } };
+/** Gives a number shadow input. */
 const num = (n: number) => ({ shadow: { type: 'math_number', fields: { NUM: n } } });
 
-/** The palette: the hand-made set, then the generated categories (filled when opened, from the inventory). */
+/** Gives the palette: the fixed categories, then the generated categories (filled from the inventory when they open). Why: index.ts gives it to the workspace. */
 export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
   return {
     kind: 'categoryToolbox',
@@ -109,13 +120,19 @@ export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
   } as Blockly.utils.toolbox.ToolboxDefinition;
 }
 
-// the flyout's items (blocks, labels, buttons) as Blockly's JSON
+/** The items of a flyout (blocks, labels, buttons) as Blockly JSON. */
 type Flyout = any[];
+/** Gives a label item. */
 const label = (text: string) => ({ kind: 'label', text });
-/** How many of one group a flyout lists before it says "…and n more" (a flyout of 2,660 blocks is no use to anyone). */
+/** The number of tallies of one group that a flyout lists before it says "…and n more". Why: a flyout of 2,660 blocks is not usable. */
 const PER_GROUP = 60;
 
-/** The generated categories. `group` = the tally group TALLIES shows (null: the list of groups). */
+/**
+ * Registers the generated categories and their buttons on the workspace. `state.group`: the tally group that
+ * TALLIES shows (null: the list of groups). `state.is12` and `state.api`: the open device and the open path.
+ *
+ * Why: index.ts calls it again when the shape of the inventory changes, so the palette shows the live inventory.
+ */
 export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: string | null; is12: string | null; api: string | null }, openIs12: (href: string) => void, openApi: (path: string) => void): void {
   ws.registerToolboxCategoryCallback('WBS_TALLIES', () => {
     const out: Flyout = [];
@@ -152,7 +169,7 @@ export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: stri
         if (o.role === 'root' || /Manager$/.test(o.className)) continue;
         out.push(label(`${o.role} (${o.className}, object ${o.oid})`));
         for (const p of o.props) {
-          if (p.id.level === 1) continue; // NcObject's own (classId, oid, owner…)
+          if (p.id.level === 1) continue; // The properties of NcObject itself (classId, oid, owner…).
           out.push(b('wbs_when_is12', { HREF: href, OID: o.oid, PROP: p.name }), b('wbs_is12_value', { HREF: href, OID: o.oid, PROP: p.name }));
           if (!p.readOnly) out.push(b('wbs_is12_set', { HREF: href, OID: o.oid, LEVEL: p.id.level, INDEX: p.id.index }, { V: num(0) }));
         }
@@ -181,7 +198,7 @@ export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: stri
   });
   ws.registerToolboxCategoryCallback('WBS_PARAMS', () => {
     const out: Flyout = [];
-    // the registry (docs/LOGIC.md §5): every parameter by its name, its read and its write from the module itself
+    // The registry (docs/LOGIC.md §5): each parameter by its name, with its read and its write from the module itself.
     const mods = registryModules();
     if (mods.length) {
       const pick = state.api?.startsWith('mod:') ? state.api.slice(4) : null;

@@ -1,24 +1,33 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * One set of inputs for every placement map (user, 2026-12-09: "and this only one set of inputs"): POSITION 1 … 16's
- * sources are the same on the STAGE, the ARENA, TENNIS, every sport and place; the map picked only says where they
- * stand. Kept in this browser; a map shown takes them (its TAP mix told of any it had otherwise).
+ * One set of inputs for all placement maps. The sources of POSITION 1 … 16 are the same on the STAGE, the ARENA,
+ * TENNIS, and each sport and place. The picked map tells only where they stand. This browser keeps them. A map that
+ * shows takes them (and tells its TAP mix when the mix has different sources).
+ *
+ * Why: the user asked for it (user, 2026-12-09: "and this only one set of inputs").
+ * Why a separate file: the client of each place and the pickers share the set. Used by: client.ts, pick.ts and
+ * PLACE.STAGE.WBSps.ca/web/stage.ts.
  */
 
+/** The localStorage key of the shared set. */
 const KEY = 'xtm.placement.inputs';
 
 /**
- * A map with its own sources (a patch row's `src`; TEST METERS: every position one voice of the arpeggiator, user
- * 2026-12-10: "the channels all subscribe to the arpegiator"): while it shows, its mix (`place`, the client's key)
- * takes those, and a pick there is kept for that map alone (xtm.placement.inputs.<map>), not the shared set.
+ * The maps with their own sources (the `src` of a patch row; TEST METERS: each position is one voice of the
+ * arpeggiator, user 2026-12-10: "the channels all subscribe to the arpegiator"). While such a map shows, its mix
+ * (`place`, the key of the client) takes these sources. A pick there is kept for that map only
+ * (xtm.placement.inputs.<map>), not in the shared set.
  */
 const own = new Map<string, { store: string; src: Record<string, string> }>();
+/** Sets (or with null, clears) the own sources of the mix `place` on map `map`. Why: the client calls it when a map with own sources shows. */
 export function ownInputs(place: string, map: string, src: Record<number, string> | null): void {
   if (!src) { own.delete(place); return; }
   own.set(place, { store: `${KEY}.${map}`, src: Object.fromEntries(Object.entries(src).map(([k, v]) => [k, v])) });
 }
 
+/** Gives the localStorage key for the mix `place`: its own, or the shared set. */
 const storeOf = (place?: string) => (place && own.get(place)?.store) || KEY;
+/** Reads the sources for the mix `place`: its own sources, then the picks. */
 const read = (place?: string): Record<string, string> => {
   let kept: Record<string, string> = {};
   try { kept = JSON.parse(localStorage.getItem(storeOf(place)) || '{}'); } catch {}
@@ -26,10 +35,10 @@ const read = (place?: string): Record<string, string> => {
   return o ? { ...o.src, ...kept } : kept;
 };
 
-/** position n's source ('' none), undefined when never picked */
+/** Gives the source of position n ('' = none). Undefined when it was never picked. */
 export const inputOf = (n: number, place?: string): string | undefined => read(place)[n];
 
-/** position n's source picked, on every map (a map with its own sources: on that map) */
+/** Picks the source of position n for all maps (for a map with own sources: for that map only). Why: the input pickers call it. */
 export function setInput(n: number, flow: string, place?: string): void {
   const o = place ? own.get(place) : undefined;
   let all: Record<string, string> = {};
@@ -39,8 +48,11 @@ export function setInput(n: number, flow: string, place?: string): void {
 }
 
 /**
- * The TAP's positions brought to the one set: each whose source is not the shared one is set (here, at once) and
- * sent. `sent` keeps what was asked of this mix, so a TAP that will not take a source is not asked every poll.
+ * Makes the positions of the TAP agree with the one set. Each position whose source is not the shared source is set
+ * here at once and sent. `sent` keeps what was asked of this mix, so a TAP that does not take a source is not asked at
+ * each poll.
+ *
+ * Why: the client calls it after each poll.
  */
 export function shareInputs(positions: { n: number; flow: string }[], sent: Map<number, string>, send: (n: number, flow: string) => void, place?: string): void {
   const all = read(place);

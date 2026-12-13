@@ -1,30 +1,35 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The intercom in the place (user, 2026-12-12: "i would like to see the intercom panels and turrets in the
- * visualizer"): the eight M7886 announcer turrets (STN n) and the eight M7880 line panels (PNL n) of the INTERCOM tab
- * (COMS.WBSps.ca), drawn on the floor as small desk boxes.
+ * The intercom in the place: the eight M7886 announcer turrets (STN n) and the eight M7880 line panels (PNL n) of the
+ * INTERCOM tab (COMS.WBSps.ca), drawn on the floor as small desk boxes.
  *
- *   a turret   on its talent's mark when the placement gives one (Placements.WBSps.ca, a patch row's box "M7886 n"),
- *              else at the production desk. Its lamp is its M755 tally: red while its mic is on, yellow while it
- *              talks back, green while off; the box glows while its mix carries sound.
- *   a panel    at the production desk, beside the turrets left over; its lamp green while its own voice (PNL n on
- *              the matrix) is there.
+ * Why: the user asked for it (user, 2026-12-12: "i would like to see the intercom panels and turrets in the
+ * visualizer").
  *
- * The production desk is a row across the near edge of the place (the camera's side). Polls /api/coms only while the
- * set is on screen (coms.watch).
+ *   a turret   On the mark of its talent when the placement gives one (Placements.WBSps.ca, the box "M7886 n" of a
+ *              patch row), else at the production desk. Its lamp is its M755 tally: red while its mic is on, yellow
+ *              while it talks back, green while off. The box glows while its mix has sound.
+ *   a panel    At the production desk, next to the other turrets. Its lamp is green while its own voice (PNL n on the
+ *              matrix) is there.
  *
- * At every sport (user, 2026-12-12: "at all sports one on the near side 1 on the far side, one in the home one in the
- * away team and then referee box as well"): M7880 1-5 stand there, NEAR SIDE, FAR SIDE, HOME bench, AWAY bench, REF
- * BOX. At the Olympic fields ("headsets placed all over with panels all over") M7880 6-8 stand at the far corners and
- * the far end, and eight headsets (beltpacks, HS 1-8) round the field of play.
+ * The production desk is a row across the near edge of the place (the side of the camera). The intercom polls
+ * /api/coms only while the set is on screen (coms.watch).
  *
- * Every announcer turret has its headset on it ("the announcers should always have a headset with them").
+ * At each sport (user, 2026-12-12: "at all sports one on the near side 1 on the far side, one in the home one in the
+ * away team and then referee box as well"), M7880 1-5 stand at NEAR SIDE, FAR SIDE, HOME bench, AWAY bench and REF
+ * BOX. At the Olympic fields ("headsets placed all over with panels all over"), M7880 6-8 stand at the far corners and
+ * the far end, and eight headsets (beltpacks, HS 1-8) stand around the field of play.
+ *
+ * Each announcer turret has its headset on it ("the announcers should always have a headset with them").
  *
  * The PRESS FEED (user, 2026-12-12: "every places should have the ability to have a press feed", "this is a default
- * output all the time", "all venues have one... where it is is another story"): the mult box of the place's mix, an
- * output, drawn with the OUTPUTS at the near corner of every place, lit by what the place's mix carries.
+ * output all the time", "all venues have one... where it is is another story"): the mult box of the mix of the place.
+ * It is an output, drawn with the OUTPUTS at the near corner of each place. The sound of the mix lights it.
  *
- * Each is drawn under its layer's key (layers.ts) and named, or given a headset, by the channel editor (editor.ts).
+ * Each item shows under the key of its layer (layers.ts). The channel editor (editor.ts) names it or gives it a headset.
+ *
+ * Why a separate file: the set draws the positions; this file draws the intercom gear. Used by: set.ts, view.ts and
+ * props.ts.
  */
 
 import type { Draw, Place, V3 } from './set';
@@ -34,26 +39,32 @@ import { coms, LINES } from '../../../COMS.WBSps.ca/web/coms';
 import { shows } from './layers';
 import type { GearStore } from './editor';
 
+/** The level in dBFS above which a box glows. */
 const LIVE_DB = -50;
-/** the M755's colours: RED while the mic is on (on air), yellow talking back, green off (user, 2026-12-12) */
+/** The colours of the M755: RED while the mic is on (on air), yellow while it talks back, green when off (user, 2026-12-12). */
 const TALLY = { mic: '#ef4444', talkback: '#facc15', off: '#22c55e' };
 
+/** The kinds of gear: turret, panel, headset, press feed. */
 export type GearKind = 'STN' | 'PNL' | 'HS' | 'PRESS';
+/** One item of gear and where it stands (metres). */
 interface Gear { kind: GearKind; n: number; X: number; Z: number; name: string }
-/** a gear's id in the GearStore and the editor: STN3, PNL1, HS4, PRESS */
+/** Gives the id of an item of gear in the GearStore and the editor: STN3, PNL1, HS4, PRESS. */
 export const gearId = (g: { kind: GearKind; n: number }) => (g.kind === 'PRESS' ? 'PRESS' : `${g.kind}${g.n}`);
-/** the gear's model and what it is, for the editor's title */
+/** Gives the model and the kind of an item of gear, for the title of the editor. */
 export const gearTitle = (g: { kind: GearKind; n: number }) => ({ STN: `M7886 ${g.n} ANNOUNCER TURRET`, PNL: `M7880 ${g.n} LINE PANEL`, HS: `HEADSET ${g.n} (BELTPACK)`, PRESS: 'PRESS FEED (MULT BOX)' })[g.kind];
 
-/** the places that are a sport, and of them the Olympic fields (every SPORTS field, the sports' own racks) */
+/** The places that are a sport, and (OLYMPIC) the Olympic fields among them (each SPORTS field, the racks of the sports). */
 const SPORTS = new Set(['stadium', 'arena', 'hockey', 'tennis', 'pingpong', 'boxing', 'swimming', 'bobsleigh', 'sports']);
 const OLYMPIC = new Set(['hockey', 'tennis', 'pingpong', 'boxing', 'swimming', 'bobsleigh', 'sports']);
-/** the five intercom panels of every sport, on the pan (x, y; y = 1 the far side) */
+/** The five intercom panels of each sport, on the pan (x, y; y = 1 is the far side). */
 const SPORT_PANELS: [number, number, string][] = [[0, -0.96, 'NEAR SID'], [0, 0.96, 'FAR SIDE'], [-0.55, -0.82, 'HOME'], [0.55, -0.82, 'AWAY'], [-0.96, -0.2, 'REF BOX']];
+/** The three more panels of the Olympic fields. */
 const OLYMPIC_PANELS: [number, number, string][] = [[-0.7, 0.7, 'FAR L'], [0.7, 0.7, 'FAR R'], [0.96, -0.2, 'FAR END']];
 
-/** the INTERCOM's own names of its turrets and panels (COMS.WBSps.ca: typed on their screens, `xtm.coms.names`,
- *  STN<n> / PNL<n>), read again at most once a second */
+/**
+ * The names that the INTERCOM gives its turrets and panels (COMS.WBSps.ca: typed on their screens, `xtm.coms.names`,
+ * STN<n> / PNL<n>). They are read again max. one time each second.
+ */
 let comsNames: Record<string, string> = {}, namesAt = 0;
 const comsName = (k: string): string => {
   const now = performance.now();
@@ -63,20 +74,22 @@ const comsName = (k: string): string => {
   }
   return comsNames[k] ?? '';
 };
-/** what stands over a turret or panel (user, 2026-12-12: "these should show up as announcer and the name of the
- *  panel"): ANNOUNCER and the turret's name, the panel's own name; their numbers only while unnamed */
+/**
+ * Gives the label above a turret or panel: ANNOUNCER and the name of the turret, or the name of the panel. The number
+ * shows only when there is no name (user, 2026-12-12: "these should show up as announcer and the name of the panel").
+ */
 const gearLabel = (o: { kind: GearKind; n: number }): string => {
   if (o.kind === 'STN') { const nm = comsName(`STN${o.n}`); return nm ? `ANNOUNCER ${nm}` : `ANNOUNCER ${o.n}`; }
   if (o.kind === 'PNL') return comsName(`PNL${o.n}`) || `PANEL ${o.n}`;
   return 'PRESS FEED';
 };
 
-/** a gear's name: the user's (the editor), else its own */
+/** Gives the name of an item of gear: the name from the user (the editor), else its own. */
 const nameOf = (o: Gear, own?: GearStore) => own?.of(gearId(o)).name || o.name;
-/** what the editor and the hand find: a gear on the screen */
+/** An item of gear on the screen. Why: the editor and the pointer find gear with it. */
 export interface GearHit { kind: GearKind; n: number; x: number; y: number; r: number; name: string }
 
-/** the turrets on their talent's marks in this place: n → [pan x, pan y, the talent] */
+/** Gives the turrets on the marks of their talent in this place: n → [pan x, pan y, the talent]. */
 function marks(place: Place): Map<number, [number, number, string]> {
   const [rack, key] = place.store ? place.store.split('.') : ['venue', place.key];
   const out = new Map<number, [number, number, string]>();
@@ -87,22 +100,23 @@ function marks(place: Place): Map<number, [number, number, string]> {
   return out;
 }
 
+/** The gear of each place, calculated one time. */
 const cache = new WeakMap<Place, Gear[]>();
-/** where each turret and panel stands in the place (metres) */
+/** Gives where each turret, panel, headset and the press feed stand in the place (metres). */
 function gearOf(place: Place): Gear[] {
   const was = cache.get(place);
   if (was) return was;
   const m = marks(place), gear: Gear[] = [];
   const at = (x: number, y: number) => place.toWorld(...place.clamp(x, y));
   for (const [n, [x, y, name]] of m) { const [X, Z] = place.toWorld(x, y); gear.push({ kind: 'STN', n, X, Z, name }); }
-  // a sport's panels where the game needs them; the Olympic fields' headsets all round
+  // The panels of a sport where the game needs them. The headsets of the Olympic fields all around.
   const placed = SPORTS.has(place.key) ? [...SPORT_PANELS, ...(OLYMPIC.has(place.key) ? OLYMPIC_PANELS : [])] : [];
   placed.forEach(([x, y, name], i) => { const [X, Z] = at(x, y); gear.push({ kind: 'PNL', n: i + 1, X, Z, name }); });
   if (OLYMPIC.has(place.key)) for (let i = 0; i < 8; i++) {
     const a = ((i + 0.5) / 8) * Math.PI * 2, [X, Z] = at(Math.sin(a) * 0.78, Math.cos(a) * 0.78);
     gear.push({ kind: 'HS', n: i + 1, X, Z, name: `HS ${i + 1}` });
   }
-  // the desk: the rest in one row across the near edge of what shows
+  // The desk: the other gear in one row across the near edge of what shows.
   const desk: Gear[] = [
     ...LINES.filter((n) => !m.has(n)).map((n) => ({ kind: 'STN' as const, n, X: 0, Z: 0, name: `STN ${n}` })),
     ...LINES.filter((n) => n > placed.length).map((n) => ({ kind: 'PNL' as const, n, X: 0, Z: 0, name: `PNL ${n}` })),
@@ -112,13 +126,13 @@ function gearOf(place: Place): Gear[] {
   const span = (x1 - x0) * 0.7, step = span / Math.max(1, desk.length - 1);
   desk.forEach((g, i) => { g.X = (x0 + x1) / 2 - span / 2 + i * step; g.Z = z0 + (z1 - z0) * 0.04; });
   gear.push(...desk);
-  // the press feed: an output every place has, at its near left corner (where it really is: the editor's story)
+  // The press feed: an output that each place has, at its near left corner (its real location is for the editor).
   gear.push({ kind: 'PRESS', n: 0, X: x0 + (x1 - x0) * 0.06, Z: z0 + (z1 - z0) * 0.04, name: 'PRESS' });
   cache.set(place, gear);
   return gear;
 }
 
-/** a headset on the screen: the band, two cups and the boom, `s` pixels across, its middle at (x, y) */
+/** Draws a headset on the screen: the band, two cups and the boom, `s` pixels across, its middle at (x, y). */
 export function headsetIcon(g: CanvasRenderingContext2D, x: number, y: number, s: number, ink: string, lamp?: string): void {
   g.save();
   g.lineCap = 'round'; g.strokeStyle = ink; g.lineWidth = Math.max(1, s * 0.12);
@@ -131,18 +145,23 @@ export function headsetIcon(g: CanvasRenderingContext2D, x: number, y: number, s
   g.restore();
 }
 
-/** Paint the turrets, panels, headsets and the press feed, each under its layer's key; `depth` is a point's distance
- *  from the camera (far ones first), `press` the level of the place's mix (dBFS). Returns where each landed. */
+/**
+ * Draws the turrets, panels, headsets and the press feed, each under the key of its layer. `depth` gives the distance
+ * of a point from the camera (far items first). `press` is the level of the mix of the place (dBFS). Returns where
+ * each item is on the screen.
+ *
+ * Why: the set calls it each frame after the floor.
+ */
 export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, own?: GearStore, press = -120): GearHit[] {
   const s = coms.s, on = coms.online, { g, dpr, c } = d, hits: GearHit[] = [];
   const show = (k: GearKind) => (k === 'STN' ? shows('tur') : k === 'PRESS' ? shows('out') : shows('ic'));
   const gear = gearOf(place).filter((o) => show(o.kind)).map((o) => ({ o, z: depth([o.X, 0, o.Z]) })).sort((a, b) => b.z - a.z);
-  // a unit as big as the place's own columns, so a stadium's still shows
+  // A unit as big as the columns of the place, so that the gear in a stadium still shows.
   const w = place.r * 1.5, dz = w * 0.7;
   for (const { o } of gear) {
     const y0 = place.ground?.(o.X, o.Z) ?? 0, name = nameOf(o, own);
     if (o.kind === 'HS') {
-      // a headset where its wearer stands: head high, a dashed line down to the floor
+      // A headset where its wearer stands: at head height, with a dashed line down to the floor.
       const [fx, fy] = d.P([o.X, y0, o.Z]), [hx, hy] = d.P([o.X, y0 + 1.6, o.Z]), m = d.ppm([o.X, y0 + 1.6, o.Z]);
       const sz = Math.max(10 * dpr, w * m * 0.9);
       g.save(); g.strokeStyle = c.off; g.lineWidth = dpr; g.setLineDash([3 * dpr, 3 * dpr]); g.beginPath(); g.moveTo(fx, fy); g.lineTo(hx, hy + sz * 0.5); g.stroke(); g.restore();
@@ -165,12 +184,12 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
       lamp = on && lv > LIVE_DB ? TALLY.mic : c.off;
       glow = on && lv > LIVE_DB ? Math.min(1, (lv - LIVE_DB) / 50) : 0;
     }
-    // the turret sloped toward its talent (a low box, a taller back), the panel upright, the mult box wide and low
+    // The turret slopes toward its talent (a low box, a taller back). The panel is upright. The mult box is wide and low.
     const bw = o.kind === 'PRESS' ? w * 2 : w, h = o.kind === 'STN' ? w * 0.35 : o.kind === 'PRESS' ? w * 0.5 : w * 0.8;
     g.shadowColor = c.live; g.shadowBlur = glow * 16 * dpr;
     box(d, o.X, o.Z, bw, dz, y0, h, '#24272b', c.spk, glow > 0 ? c.live : c.off);
     g.shadowBlur = 0;
-    // the lamp on its front (the mult box: a row of its outputs), the name above
+    // The lamp on its front (on the mult box: a row of its outputs), and the name above.
     const [lx, ly] = d.P([o.X, y0 + h * 0.6, o.Z - dz / 2]), m = d.ppm([o.X, y0 + h, o.Z]);
     const jacks = o.kind === 'PRESS' ? [-0.6, -0.3, 0, 0.3, 0.6].map((k) => d.P([o.X + k * bw * 0.5, y0 + h * 0.5, o.Z - dz / 2])) : [[lx, ly] as [number, number]];
     for (const [jx, jy] of jacks) {
@@ -178,7 +197,7 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
       g.fillStyle = lamp; g.fill(); g.strokeStyle = '#000'; g.lineWidth = dpr * 0.6; g.stroke();
     }
     const [tx, ty] = d.P([o.X, y0 + h, o.Z]);
-    // every turret's announcer has a headset: it lies on the turret
+    // The announcer of each turret has a headset. It lies on the turret.
     if (o.kind === 'STN') headsetIcon(g, tx, ty - w * m * 0.25, Math.max(9 * dpr, w * m * 0.7), c.ink, lamp);
     g.fillStyle = c.ink; g.font = d.font(Math.min(13 * dpr, w * m * 0.45)); g.textAlign = 'center'; g.textBaseline = 'bottom';
     const top = o.kind === 'STN' ? ty - w * m * 0.65 : ty;
@@ -190,5 +209,5 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
   return hits;
 }
 
-/** poll the intercom while the canvas shows */
+/** Polls the intercom while the canvas shows. Why: the lamps follow the intercom. */
 export function watchComsGear(el: Element): void { coms.watch(el); }

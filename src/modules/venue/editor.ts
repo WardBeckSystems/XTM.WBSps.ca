@@ -1,53 +1,63 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The channel editor (user, 2026-12-12: "double clicking anything should bring up a channel editor that allows renaming
- * and microphone and thing choosing"): a double-click on anything on the M456's set opens it.
+ * The channel editor. A double-click on an item on the set of the M456 opens it.
  *
- *   a position   its NAME (8 letters, the yellow one on the M456B), its MIC (maker, model, pattern: the M470R's, the same
- *                channel on the faders, Microphones.Like.audio) and WHAT stands there (props.ts)
- *   a turret     its NAME (the talent) and the HEADSET its announcer wears (the catalogue's headsets first)
- *   a panel, a headset, a speaker   its NAME, and for a headset its MIC
+ * Why: the user asked for it (user, 2026-12-12: "double clicking anything should bring up a channel editor that allows
+ * renaming and microphone and thing choosing").
  *
- * The intercom's and the outputs' names and mics are kept in this browser per place (GearStore), the positions' where
- * they always were (PlaceNames, PlaceProps, the faders' mics).
+ *   a position   Its NAME (8 letters, the yellow name on the M456B), its MIC (maker, model, pattern: the mic of the
+ *                M470R, the same channel on the faders, Microphones.Like.audio) and WHAT stands there (props.ts).
+ *   a turret     Its NAME (the talent) and the HEADSET of its announcer (the headsets of the catalogue first).
+ *   a panel, a headset, a speaker   Its NAME, and for a headset its MIC.
+ *
+ * This browser keeps the names and mics of the intercom and the outputs for each place (GearStore). The positions
+ * keep theirs where they always were (PlaceNames, PlaceProps, the mics of the faders).
+ *
+ * Why a separate file: the set, the intercom gear and the view all open the same editor. Used by: view.ts, set.ts and
+ * coms-gear.ts.
  */
 
 import { loadMics, micCatalogue, chosenOf, setMic, patName, type Chosen } from '../../../Faders.WBSps.ca/web/mic-panel';
 import { PROPS, type Prop } from './props';
 import { esc } from './faces';
 
-/** a gear's own (a turret, a panel, a headset, a speaker): what the user named it and the mic it carries */
+/** The own values of an item of gear (a turret, a panel, a headset, a speaker): the name from the user and its mic. */
 export interface GearOwn { name?: string; mic?: Chosen }
 
+/** The own values of the gear of one place, kept in this browser. Why: the intercom and the outputs have no store in the TAP. */
 export class GearStore {
   readonly all: Record<string, GearOwn>;
   constructor(private key: string) {
     this.all = (() => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; } })();
   }
+  /** Gives the own values of an item. */
   of(id: string): GearOwn { return this.all[id] ?? {}; }
+  /** Sets the own values of an item and keeps them. An empty value removes the item. */
   set(id: string, v: GearOwn): void {
     if (!v.name && !v.mic) delete this.all[id]; else this.all[id] = v;
     try { localStorage.setItem(this.key, JSON.stringify(this.all)); } catch {}
   }
 }
 
-/** what is edited: its title, and what it has */
+/** The item that the editor edits: its title and its values, and the function that saves them. */
 export interface EditTarget {
   title: string;
   name: string;
-  /** the name it has when none is given */
+  /** The name when the user gives none. */
   dflt: string;
-  /** a mic to choose (null: it has none, a speaker or a panel) */
+  /** The mic to choose. Undefined: the item has no mic (a speaker or a panel). Null: no mic is chosen. */
   mic: Chosen | null | undefined;
-  /** headsets first in the MAKER / MODEL lists */
+  /** Puts the headsets first in the MAKER / MODEL lists. */
   headset?: boolean;
-  /** what stands there (a position) */
+  /** What stands there (a position only). */
   what?: Prop;
   save: (v: { name: string; mic: Chosen | null; what?: Prop }) => void;
 }
 
+/** The open editor, or null. */
 let open: HTMLElement | null = null;
 
+/** Opens the editor for an item. Why: a double-click on the set calls it. */
 export function openEditor(t: EditTarget): void {
   open?.remove();
   const el = document.createElement('div');
@@ -108,6 +118,7 @@ export function openEditor(t: EditTarget): void {
   if (hasMic) loadMics(() => { if (open === el) { const n = keepName(); draw(); el.querySelector<HTMLInputElement>('[data-ed="name"]')!.value = n; } });
 }
 
-/** a position's editor: its name, the fader channel's mic, what stands there */
+/** Gives the mic of the fader channel of a position. Why: the editor of a position shows the same mic as the faders. */
 export const chosenMic = chosenOf;
+/** Sets the mic of the fader channel of a position. */
 export const saveMic = setMic;

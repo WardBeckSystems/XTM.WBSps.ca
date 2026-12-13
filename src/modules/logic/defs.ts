@@ -1,9 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * LOGIC's blocks as JSON (Blockly's defineBlocksWithJsonArray shape), without Blockly itself: blocks.ts defines them,
- * the schematic's LOGIC sheet reads their words (message0) to write each program out (core.ts describe()).
+ * The LOGIC blocks as JSON (in the shape of defineBlocksWithJsonArray of Blockly), without Blockly itself.
+ *
+ * Why a separate file: two parts use these definitions. blocks.ts gives them to Blockly. The LOGIC sheet of the
+ * schematic reads their words (message0) to write each program (describe.ts), and it must not load Blockly.
  */
 
+/** The block definitions. Why: blocks.ts and describe.ts read them. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const defs: any[] = [
   // ── EVENTS (hats: the theme gives them the Scratch cap) ──

@@ -1,39 +1,51 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The SPORTS (the footer's SPORTS drop-up; user, 2026-12-08: "I would like a bob slaigh run", "I would like tennis",
- * "I would like ping pong", "a gaggle of sports venues"): BOBSLEIGH, TENNIS, PING PONG, HOCKEY, BOXING, SWIMMING, each
- * its own repo PLACE.<NAME>.WBSps.ca drawing its floor. What they share is here: every one is panned as the ARENA round
- * its listener (the angle is the direction, the distance how much only there), heard late by how far away a position
- * stands across the venue's own size (343 m/s, shown while it is moved), the outdoor ones quieter by distance, the
- * indoor ones in their room. The TAP's half of it: PLACE.STAGE.WBSps.ca/rust/venues pan.rs Sport (the same sizes).
+ * The shared parts of the SPORTS (the SPORTS drop-up of the footer): BOBSLEIGH, TENNIS, PING PONG, HOCKEY, BOXING,
+ * SWIMMING. Each sport is its own repository PLACE.<NAME>.WBSps.ca that draws its floor.
+ *
+ * Why: the user asked for them (user, 2026-12-08: "I would like a bob slaigh run", "I would like tennis", "I would like
+ * ping pong", "a gaggle of sports venues"). All sports share this:
+ * - The pan is as in the ARENA, around the listener. The angle is the direction. The distance changes only the delay
+ *   and the level.
+ * - A position is late by its distance across the real size of the venue (343 m/s, shown while it moves).
+ * - The outdoor sports are quieter with distance. The indoor sports are in their room.
+ * The TAP does the other half: PLACE.STAGE.WBSps.ca/rust/venues pan.rs Sport (with the same sizes).
+ *
+ * Why a separate file: the sport repositories import the shared drawing and pan from here. Used by: pick.ts and the
+ * faces of PLACE.BOBSLEIGH, BOXING, HOCKEY, PINGPONG, SWIMMING and TENNIS.
  */
 
 import type { Place, V3, Draw } from './set';
 import type { Format } from './client';
 
+/** The speed of sound, in m/s. */
 export const SOUND = 343;
+/** The speakers of each format: [name, azimuth in degrees, channel]. */
 export const AZ: Record<Format, [string, number, number][]> = {
   '2.0': [['L', -90, 0], ['R', 90, 1]],
   '4.0': [['L', -45, 0], ['R', 45, 1], ['Ls', -135, 2], ['Rs', 135, 3]],
   '5.1': [['L', -30, 0], ['R', 30, 1], ['C', 0, 2], ['Ls', -110, 4], ['Rs', 110, 5]],
 };
 
-/** A sport's floor in drawing metres: half across (A), half into the screen (B), its centre (ZC); the real venue
- *  (the TAP's Sport: half across and into it, metres) and the distance its level is measured at (0: never quieter). */
+/**
+ * The floor of a sport in drawing metres: half across (A), half into the screen (B), its centre (ZC). `real`: the real
+ * venue (the Sport of the TAP: half across and half into it, in metres). `near`: the distance of the level reference
+ * (0: never quieter).
+ */
 export interface Size { A: number; B: number; ZC: number; real: [number, number]; near?: number }
 
-/** the pan's (x, y) on a sport's floor */
+/** Gives the point of the pan (x, y) on the floor of a sport. */
 export const at = (s: Size, x: number, y: number): V3 => [x * s.A, 0, s.ZC + y * s.B];
-/** an oval k of the floor's size at height y */
+/** Gives an oval of k times the size of the floor, at height y. */
 export const oval = (s: Size, k: number, y: number, n = 90): V3[] => Array.from({ length: n }, (_, i) => {
   const a = (i / n) * Math.PI * 2;
   return [Math.sin(a) * s.A * k, y, s.ZC + Math.cos(a) * s.B * k];
 });
-/** a rectangle on the floor (or at height y), centred at (X, Z), w across, d into the screen */
+/** Gives a rectangle on the floor (or at height y), centred at (X, Z), w across, d into the screen. */
 export const rect = (X: number, Z: number, w: number, d: number, y = 0): V3[] =>
   [[X - w / 2, y, Z - d / 2], [X + w / 2, y, Z - d / 2], [X + w / 2, y, Z + d / 2], [X - w / 2, y, Z + d / 2]];
 
-/** a line through points on the floor */
+/** Draws a line through points on the floor. Why: the sports draw their marks with it. */
 export function line(d: Draw, pts: V3[], colour: string, width = 1, close = false): void {
   const { g, P, dpr } = d;
   g.strokeStyle = colour; g.lineWidth = width * dpr;
@@ -43,11 +55,11 @@ export function line(d: Draw, pts: V3[], colour: string, width = 1, close = fals
   g.stroke();
 }
 
-/** a ring on the floor, radius r metres round (X, Z) */
+/** Gives a ring on the floor, radius r metres, around (X, Z). */
 export const circle = (X: number, Z: number, r: number, y = 0, n = 40): V3[] =>
   Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [X + Math.sin(a) * r, y, Z + Math.cos(a) * r]; });
 
-/** the listener (the head, its nose to FRONT) at (X, Z), and FRONT written at frontZ */
+/** Draws the listener (the head, its nose to FRONT) at (X, Z), and writes FRONT at frontZ. */
 export function listener(d: Draw, X: number, Z: number, frontZ: number, y = 0): void {
   const { g, P, c, font, ppm } = d;
   const [hx, hy] = P([X, y, Z]), m = ppm(Z), hr = 0.45 * m;
@@ -58,17 +70,17 @@ export function listener(d: Draw, X: number, Z: number, frontZ: number, y = 0): 
   g.font = font(0.7 * ppm(frontZ)); g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('FRONT', fx, fy);
 }
 
-/** tiers of seats round the floor, k0 out to k1 of its size, rising (the far side drawn first: top tier down) */
+/** Draws tiers of seats around the floor, from k0 to k1 of its size, going up (the top tier first, so the far side is behind). */
 export function stands(d: Draw, s: Size, k0: number, k1: number, tiers: number, rise: number): void {
   for (let i = tiers; i >= 1; i--) d.poly(oval(s, k0 + ((k1 - k0) * i) / tiers, rise * i), i % 2 ? d.c.seat : d.c.edge);
 }
 
-/** how far away (m), how late (ms), how much quieter (dB) a position is: the TAP's delay_s and distance_gain */
+/** The distance (m), the delay (ms) and the loss (dB) of a position: the same as delay_s and distance_gain in the TAP. */
 const metres = (s: Size, x: number, y: number) => { const r = Math.hypot(x, y), k = r > 1 ? 1 / r : 1; return Math.hypot(x * k * s.real[0], y * k * s.real[1]); };
 export const lateMs = (s: Size, x: number, y: number) => (metres(s, x, y) / SOUND) * 1000;
 export const downDb = (s: Size, x: number, y: number) => (s.near ? 20 * Math.log10(Math.max(metres(s, x, y), s.near) / s.near) : 0);
 
-/** A sport's Place: the ARENA's round pan over its oval floor, its speakers round the edge at `spk` of its size. */
+/** Gives the Place of a sport: the round pan of the ARENA over its oval floor, with its speakers around the edge at `spk` of its size. Why: each sport repository makes its Place with it. */
 export function sport(s: Size, p: Pick<Place, 'key' | 'name' | 'camY' | 'z0' | 'hmax' | 'r' | 'fit' | 'home' | 'drawFloor'> & Partial<Place>, spk = 1.15, spkY = 3): Place {
   return {
     format0: '5.1',
@@ -81,7 +93,7 @@ export function sport(s: Size, p: Pick<Place, 'key' | 'name' | 'camY' | 'z0' | '
   };
 }
 
-/** tiers of seats round a rectangular floor (the court, the pool), k0 out to k1 of its size, rising */
+/** Draws tiers of seats around a rectangular floor (the court, the pool), from k0 to k1 of its size, going up. */
 export function boxStands(d: Draw, s: Size, k0: number, k1: number, tiers: number, rise: number): void {
   for (let i = tiers; i >= 1; i--) {
     const k = k0 + ((k1 - k0) * i) / tiers;
@@ -89,7 +101,7 @@ export function boxStands(d: Draw, s: Size, k0: number, k1: number, tiers: numbe
   }
 }
 
-/** smooth points through marks (Catmull-Rom), `per` a span */
+/** Gives smooth points through marks (Catmull-Rom), `per` points for each span. Why: the bobsleigh run is a smooth curve. */
 export function smooth(pts: V3[], per = 10): V3[] {
   const out: V3[] = [];
   for (let i = 0; i < pts.length - 1; i++) {

@@ -1,12 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A place's rack, ten modules (the STAGE's, PLACE.STAGE.WBSps.ca/web/faces.ts, with one master):
+ * The faces of the rack of a place: ten modules (as on the STAGE, PLACE.STAGE.WBSps.ca/web/faces.ts, with one master).
  *
- *   M456   the place, eight wide: the set (set.ts) fills the face, its name at the foot
- *   M456B  POSITION  the one picked: its yellow name, a red input selector, a red WHAT (what stands there, props.ts),
- *                    BACK / NEXT, LEVEL, a signal lamp, ON
- *   M477   RETURN    FORMAT 2.0 / 4.0 / 5.1, its VU, RETURN LEVEL; the place's mix, wbs-<place>-mix: the return from the PA (user, 2026-12-10: "this really isnt a master level... its actually a return... from the pa system", "the console creates the master"); ids and
- *                    API keys stay MASTER / mlv
+ *   M456   The place, eight units wide. The set (set.ts) fills the face, and its name is at the foot.
+ *   M456B  POSITION: the picked position. Its yellow name, a red input selector, a red WHAT (what stands there,
+ *          props.ts), BACK / NEXT, LEVEL, a signal lamp, ON.
+ *   M477   RETURN: FORMAT 2.0 / 4.0 / 5.1, its VU, RETURN LEVEL. The mix of the place, wbs-<place>-mix: the return from
+ *          the PA (user, 2026-12-10: "this really isnt a master level... its actually a return... from the pa system",
+ *          "the console creates the master"). The ids and the API keys stay MASTER / mlv.
+ *
+ * Why a separate file: view.ts controls the rack; this file only draws the faces. Used by: view.ts, editor.ts and
+ * the faces of PLACE.STAGE.
  */
 
 import { demoScrew } from './meter-column';
@@ -19,33 +23,43 @@ import { PROPS } from './props';
 import { layersHtml } from './layers';
 import type { Place } from './set';
 
+/** The width of one module panel in mm. */
 export const STRIP = 40.64;
+/** Escapes text for HTML. Why: names and flow labels go into the markup; editor.ts uses it too. */
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** Gives the LEVEL knob of a position. */
 export const levelKnob = (): PanelKnob => ({
   kind: 'knob', key: 'lv', label: 'LEVEL (how tall it stands)', at: [STRIP / 2, 66], d: 14, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: fmtDb,
 });
+/** Gives the RETURN LEVEL knob of the M477. */
 export const masterKnob = (): PanelKnob => ({
   kind: 'knob', key: 'mlv', label: 'RETURN LEVEL', at: [STRIP / 2, 30], d: 12, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
   scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: fmtDb,
 });
 
-/** PAN / PUSH / PICK (was PULL: user, 2026-12-10 "pan push and PICK not pull"), the M470F's three (user, 2026-12-09: "this needs the pan push pull controls"): the position's x,
- *  its depth (closer … away) and its height, each −1 … +1, the knob centred at 0 */
+/**
+ * Gives one of PAN / PUSH / PICK, the three knobs of the M470F (user, 2026-12-09: "this needs the pan push pull
+ * controls"; PICK was PULL: user, 2026-12-10 "pan push and PICK not pull"). They set the x, the depth (closer … away)
+ * and the height of the position, each −1 … +1, with the knob centred at 0.
+ */
 const three = (key: 'pan' | 'push' | 'pull', x: number, label: string): PanelKnob => ({
   kind: 'knob', key, label, at: [x, 41], d: 7, min: -1, max: 1, step: 0.02, unit: '', scale: [], fmt: (v: number) => v.toFixed(2),
 });
+/** The PAN / PUSH / PICK knobs of the position panel. */
 export const PPP = {
   pan: three('pan', STRIP / 2 - 12, 'PAN: left … right'),
   push: three('push', STRIP / 2, 'PUSH: closer … away'),
   pull: three('pull', STRIP / 2 + 12, 'PICK: up off the floor (left) … down (right)'),
 };
-/** a position's PUSH from its depth y (the place's [far, near]), and back (the M470F's pushOf / depthOf) */
+/** Gives the PUSH of a position from its depth y (the [far, near] of the place). yOfPush is the inverse (as pushOf / depthOf on the M470F). */
 export const pushOfY = (y: number, [far, near]: [number, number]) => Math.max(-1, Math.min(1, 1 - (2 * (y - far)) / (near - far)));
 export const yOfPush = (v: number, [far, near]: [number, number]) => far + ((1 - v) / 2) * (near - far);
 
+/** The centre of the panel. */
 const cx = STRIP / 2;
+/** The panel of the M456B POSITION. */
 const positionPanel: Panel = {
   w: STRIP, top: 128, bottom: 8, items: [
     { kind: 'html', key: 'name', at: [cx, 121], w: 34 },
@@ -64,7 +78,9 @@ const positionPanel: Panel = {
   ],
 };
 
+/** The size of the VU on this panel. */
 const [VW, VH] = vuSize(STRIP);
+/** The panel of the M477 RETURN. */
 const masterPanel: Panel = {
   w: STRIP, top: 128, bottom: 8, items: [
     { kind: 'vu', at: [cx - 7, 118 - VH / 2], w: VW, h: VH, meter: 'out' },
@@ -76,25 +92,27 @@ const masterPanel: Panel = {
   ],
 };
 
-/** A red input selector: any MXL flow but a place's own mix. */
+/** Gives a red input selector: any MXL flow except the mix of a place. */
 function pick(c: PlaceClient, n: number, cur: string, label: string): string {
   const { attr, opts } = flowOptions('venue', (f) => OWN_MIXES.test(f.id), cur);
   const lost = cur && !racks.flows.some((f) => f.id === cur) ? `<option value="${esc(cur)}" selected>${esc(label || cur)}</option>` : '';
   return `<select class="ir-rx-pick"${attr} data-vn-input="${n}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`POSITION ${n} source`)}"${c.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${c.online ? `POS ${n} —` : 'no TAP'}</option>${lost}${opts}</select>`;
 }
 
+/** Gives the M456 module with the canvas of the set. Why: view.ts draws it first in the rack. */
 export const setHtml = (pl: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${pl.key}" data-rack-units="8" aria-label="M456 ${pl.name}" title="${esc(title)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456</span></div>
     <div class="vn-screen"><canvas></canvas></div>
     ${layersHtml()}<div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
   </section>`;
 
-/** A red WHAT selector: what stands at the position, drawn on its mark. */
+/** Gives a red WHAT selector: what stands at the position, drawn on its mark. */
 const what = (props: PlaceProps, n: number): string => {
   const cur = props.of(n);
   return `<select class="ir-rx-pick" data-vn-what="${n}" data-dm-cols="8" aria-label="${esc(`POSITION ${n}: what stands there`)}">${PROPS.map((p) => `<option value="${p}"${p === cur ? ' selected' : ''}>${p}</option>`).join('')}</select>`;
 };
 
+/** Gives the M456B POSITION module for position n. Why: view.ts draws it for the picked position. */
 export function positionHtml(c: PlaceClient, props: PlaceProps, n: number, depth: [number, number] = [1, -1]): string {
   const p = c.pos(n);
   const s = { lv: p.level_db, on: p.on, prev: false, next: false, pan: p.x, push: pushOfY(p.y, depth), pull: -(p.z ?? 0) };
@@ -111,6 +129,7 @@ export function positionHtml(c: PlaceClient, props: PlaceProps, n: number, depth
     </section></div>`;
 }
 
+/** Gives the M477 RETURN module. Why: view.ts draws it at the end of the rack. */
 export function masterHtml(c: PlaceClient, pl: Place): string {
   const x = c.s.master;
   const s = { fmt: Math.max(0, FORMATS.indexOf(x.format)), mlv: x.master_db };

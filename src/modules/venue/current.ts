@@ -1,60 +1,76 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The placement on the map now, for the rest of the console (user, 2026-12-09: "these channels should reflect the
- * placement names", "and the levels", "so i think we need to make 16 mono channels and routers"): FADERS channel n is
- * position n, its tape the position's name, its fader the position's level (both ways).
+ * The placement on the map now, for the rest of the console. FADERS channel n is position n: its tape is the name of
+ * the position, and its fader is the level of the position (in both directions).
  *
- * Every place (the STAGE, each venue, SPORTS and PLACES' picked field) says itself here as it is built, under its
- * view's id; the one on the map is the PLACEMENT key's (lower-unit-switcher.ts, localStorage xtm.placement.v1).
+ * Why: the user asked for it (user, 2026-12-09: "these channels should reflect the placement names", "and the levels",
+ * "so i think we need to make 16 mono channels and routers").
+ *
+ * Each place (the STAGE, each venue, the picked field of SPORTS and PLACES) registers itself here when it is built,
+ * with the id of its view. The place on the map is the one of the PLACEMENT key (lower-unit-switcher.ts, localStorage
+ * xtm.placement.v1).
+ *
+ * Why a separate file: FADERS and the places meet here without importing each other. Used by: view.ts,
+ * intercom-show.ts, src/app/lower-unit-switcher.ts, and the faces of Faders and PLACE.STAGE.
  */
 
+/** What a place gives to the console. Why: FADERS reads and sets the names, levels and positions through it. */
 export interface PlaceLink {
-  /** position n's name, eight letters (the user's, the field's, else POS n) */
+  /** The name of position n, eight letters (the name of the user, of the field, else POS n). */
   name(n: number): string;
-  /** position n's level, dB (−60 off … +10), and setting it */
+  /** The level of position n in dB (−60 off … +10), and its setter. */
   level(n: number): number;
   setLevel(n: number, db: number): void;
-  /** position n on the floor, x −1 left … +1 right, y its depth (the place's own range), and moving it */
+  /** Position n on the floor: x −1 left … +1 right, y its depth (the range of the place), and its setter. */
   xy(n: number): [number, number];
   setXY(n: number, x: number, y: number): void;
-  /** the depth's range: [far, near] */
+  /** The range of the depth: [far, near]. */
   depth: [number, number];
-  /** PICK: position n's height, −1 pulled down … +1 pulled up, and setting it (a place that has heights: the STAGE) */
+  /** PICK: the height of position n, −1 pulled down … +1 pulled up, and its setter (only a place with heights: the STAGE). */
   z?(n: number): number;
   setZ?(n: number, z: number): void;
-  /** the TAP answering for it (else its values are this window's own, not shared: the faders keep theirs) */
+  /** True while the TAP answers for it. If not, its values are of this window only, and the faders keep their own. */
   online(): boolean;
-  /** its mix (the M473 sub-group's input) */
+  /** Its mix (the input of the M473 sub-group). */
   mix: string;
-  /** keep polling while `el` shows; returns a stop */
+  /** Polls while `el` shows. Returns a stop. */
   watch(el: Element): () => void;
   onChange(cb: () => void): void;
 }
 
+/** The localStorage key of the place on the map. */
 const PLACE_KEY = 'xtm.placement.v1';
+/** The places, by the id of their view. */
 const places = new Map<string, PlaceLink>();
+/** The listeners for a change of the placement. */
 const subs = new Set<() => void>();
 
+/** Registers a place under the id of its view. Why: each place calls it when it is built. */
 export function sayPlace(id: string, p: PlaceLink): void {
   places.set(id, p);
   p.onChange(() => { if (placement() === p) subs.forEach((cb) => cb()); });
   subs.forEach((cb) => cb());
 }
 
-/** the placement on the map now (the STAGE before one was picked) */
+/** Gives the placement on the map now (the STAGE before the user picks one). */
 export function placement(): PlaceLink | null {
   let id = 'stage';
-  try { id = localStorage.getItem(PLACE_KEY) || id; } catch { /* none */ }
+  try { id = localStorage.getItem(PLACE_KEY) || id; } catch { /* None. */ }
   return places.get(id) ?? places.get('stage') ?? null;
 }
 
-/** the placement whose values come from the TAP, so every window shows the same (user, 2026-12-09: "say i have two
- *  windows... and one local core... they should be mirrored no?"): without it the faders show the TAP's own */
+/**
+ * Gives the placement when its values come from the TAP, else null. Without it, the faders show the values of the TAP.
+ *
+ * Why: each window must show the same values (user, 2026-12-09: "say i have two windows... and one local core... they
+ * should be mirrored no?").
+ */
 export function placementLive(): PlaceLink | null {
   const p = placement();
   return p?.online() ? p : null;
 }
 
-/** a word from the placement, or another placement picked (placementPicked) */
+/** Listens for a change of the placement, or for a pick of a different placement (placementPicked). */
 export function onPlacement(cb: () => void): void { subs.add(cb); }
+/** Tells the listeners that the user picked a different placement. Why: the PLACEMENT key calls it. */
 export function placementPicked(): void { subs.forEach((cb) => cb()); }

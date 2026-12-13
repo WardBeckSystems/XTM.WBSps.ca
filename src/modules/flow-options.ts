@@ -1,22 +1,34 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The red flow pickers' options (insert racks, the console's channels and SUB GROUPs, INTERCOM receivers, a place's
- * positions): the TAP's MXL flows less the picker's own, built once per list and shared by every picker of `key`
- * (src/views/xtm/lib/lazy-options.ts, #65). A picker holds its picked flow alone until it opens.
+ * The options of the red flow pickers: the MXL flows of the TAP, without the picker's own flow.
+ *
+ * Why a separate file: many racks pick flows (insert racks, the console's channels and SUB GROUPs, INTERCOM
+ * receivers, the positions of a place). This file builds each list one time. All pickers with the same `key`
+ * share it (src/views/xtm/lib/lazy-options.ts, #65). A picker holds only its picked flow until it opens.
+ *
+ * Used by: src/modules/insert-rack.ts, src/modules/venue/faces.ts, and the faces of A566, Faders, COMS, P160,
+ * PLACE.STAGE and PreMix.
  */
 import { racks, type RackFlow } from '../audio/engine/racks';
 import { sharedOptions } from '../views/xtm/lib/lazy-options';
 
+/** Escapes text for HTML. Why: flow names come from the network and go into the option HTML. */
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** How a picker shows each flow. Why: some pickers need their own tooltip or a prefix on each label. */
 export interface FlowPickLook {
-  /** the option's tooltip (default: domain · channels ch) */
+  /** Gives the tooltip of the option. The default is "domain · channels ch". */
   title?: (f: RackFlow) => string;
-  /** before the label (the gate's KEY picker: "KEY ") */
+  /** Text in front of the label. Example: the KEY picker of the gate uses "KEY ". */
   prefix?: string;
 }
 
-/** `{ attr, opts }` for a picker of the TAP's flows less `skip`, `cur` picked (see sharedOptions). */
+/**
+ * Gives `{ attr, opts }` for a picker of the flows of the TAP. It removes the flows that `skip` matches and marks `cur`
+ * as picked (see sharedOptions).
+ *
+ * Why: each rack face calls it to draw its flow pickers. The list is built again only when the flows change.
+ */
 export function flowOptions(key: string, skip: (f: RackFlow) => boolean, cur: string | undefined, look: FlowPickLook = {}, not = ''): { attr: string; opts: string } {
   const all = racks.flows;
   const title = look.title ?? ((f: RackFlow) => `${f.domain} · ${f.channels} ch`);

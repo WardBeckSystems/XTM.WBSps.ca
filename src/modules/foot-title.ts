@@ -1,23 +1,36 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * What a module does, at its foot on the screw's line (user, 2026-12-06: "this title should try to be 1 line bottom
- * right. if 2 split it left right. center on the 1/4 and 3/4 spacing"): one line centred on the module's 3/4 when
- * it fits the right half; else split at the word nearest its middle, the first half centred on the 1/4, the rest on
- * the 3/4, the screw between them (css/components/wbs-modules.css .wbs-mod-does).
+ * Lays out the foot title of each module: the text that tells what the module does, on the line of the foot screw.
+ *
+ * Why: the user asked for this layout (user, 2026-12-06: "this title should try to be 1 line bottom right. if 2 split
+ * it left right. center on the 1/4 and 3/4 spacing"). When the title fits the right half, it is one line, centred
+ * on the 3/4 of the module. When it does not fit, the code splits it at the word nearest its middle. The first half
+ * is centred on the 1/4 and the second half on the 3/4. The screw is between them
+ * (css/components/wbs-modules.css .wbs-mod-does).
+ *
+ * Why a separate file: all racks use the same layout after they fit.
+ * Used by: src/app/rack-ratio.ts and Browser.WBSps.ca/web/index.ts.
  */
 
 import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
 
+/** Escapes text for HTML. Why: the title text goes back into innerHTML. */
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** Lay out every foot title under `root` (after a layout: it measures). Write all, read all, write all: one layout
- *  for every title of the rack, not one each (#67, a trace 2026-12-11: ~380 ms a view switch) */
+/**
+ * Lays out each foot title under `root`. Call it after a layout, because it measures the titles.
+ *
+ * Why: a rack shows many titles. The function writes all, then reads all, then writes all. This gives one layout
+ * for all titles of the rack, not one layout for each title (#67, a trace 2026-12-11: approx. 380 ms for each
+ * change of view).
+ */
 export function layoutFootTitles(root: ParentNode = document): void {
-  // hidden ones are left as they are (laid out again when their rack is fitted on show)
-  // and masked ones too (rack-ratio.ts liftMasks: measuring inside a mask would lay its whole module out)
+  // Do not change hidden titles. Their rack lays them out again when it fits on show.
+  // Do not change masked titles (rack-ratio.ts liftMasks). A measurement in a mask lays out the whole module.
   const els = Array.from(root.querySelectorAll<HTMLElement>('.wbs-mod-does')).filter((el) => !el.closest('.rack-mask') && el.offsetWidth > 0);
-  // 1. each back to its one line (the text as last written: a module that rewrites its title writes plain text again;
-  //    in English: the page may show it translated, Rosetta.WBSps.ca/web/rosetta.ts, the spans translated as they go in)
+  // 1. Set each title back to one line. Use the text as it was last written. A module that writes its title again
+  //    writes plain text. Keep the English text: the page can show a translation (Rosetta.WBSps.ca/web/rosetta.ts),
+  //    and the spans get the translation when they go in.
   const plain = els.map((el) => {
     const t = el.classList.contains('does-split') && el.dataset.does ? el.dataset.does : englishText(el).trim();
     el.dataset.does = t;
@@ -27,10 +40,11 @@ export function layoutFootTitles(root: ParentNode = document): void {
     el.classList.remove('does-split');
     if (el.innerHTML !== esc(plain[i])) el.textContent = plain[i];
   });
-  // 2. which run over
+  // 2. Find the titles that are too long for one line.
   const over = els.map((el) => el.scrollWidth > el.clientWidth + 0.5);
-  // 3. those split: " / " is the split itself (COMP / LIMITER → COMP | LIMITER, the screw for the slash), else at the
-  //    word nearest its middle; one long word keeps the right half, cut short
+  // 3. Split these titles. A " / " is the split point (COMP / LIMITER → COMP | LIMITER; the screw replaces the
+  //    slash). If there is no slash, split at the word nearest the middle. One long word stays in the right half,
+  //    cut short.
   els.forEach((el, i) => {
     if (!over[i]) return;
     const t = plain[i];

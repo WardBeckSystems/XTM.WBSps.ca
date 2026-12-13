@@ -1,36 +1,45 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Programs generated from the inventory (docs/LOGIC.md §10): made from the tallies the TAP holds right now, so each
- * names real lamps. All start OFF.
+ * Example programs, made from the inventory (docs/LOGIC.md §10). They use the tallies that the TAP holds now, so each
+ * example names real lamps. All examples start OFF.
  *
- *   ON AIR       any channel ON in the console → my tally ON AIR (an IS-07 source others can follow)
- *   <flow> LOST  a flow's SIG off for 2 s → my tally <flow> LOST + a line on the screen; back → cleared
- *   BLINK        every 500 ms → flip my tally BLINK (the loop and the flip)
- *   COUNT IN     when started → repeat 4: flip PULSE, wait 250 ms
- *   MIDI TALK    MIDI note 60 → flip my tally TALK → the note's LED follows (MIDI in and MIDI out)
- *   MIDI <group> every tally of a group → a MIDI note out (note n = the group's n-th tally), on and off
+ *   ON AIR       A channel ON in the console → my tally ON AIR (an IS-07 source that others can follow).
+ *   <flow> LOST  The SIG of a flow is off for 2 s → my tally <flow> LOST + a line on the screen. SIG back → cleared.
+ *   BLINK        Each 500 ms → flip my tally BLINK (the loop and the flip).
+ *   COUNT IN     When started → repeat 4: flip PULSE, wait 250 ms.
+ *   MIDI TALK    MIDI note 60 → flip my tally TALK → the LED of the note follows (MIDI in and MIDI out).
+ *   MIDI <group> Each tally of a group → a MIDI note out (note n = tally n of the group), on and off.
+ *
+ * Why a separate file: the examples are data for new users, not the editor. Used by: index.ts.
  */
 
 import { inventory, tallyGroups } from './inventory';
 import type { Program } from './engine';
 
+/** The counter for the ids. */
 let n = 0;
+/** Gives a new unique id. */
 const id = () => `g${Date.now().toString(36)}${(n++).toString(36)}`;
+/** A block or a part of the workspace JSON of Blockly. */
 type B = Record<string, any>;
+/** Gives a block with its fields, its plugged inputs and its next block. */
 const blk = (type: string, fields: B = {}, inputs: B = {}, next?: B): B => ({
   type, id: id(), fields,
   ...(Object.keys(inputs).length ? { inputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, { block: v }])) } : {}),
   ...(next ? { next: { block: next } } : {}),
 });
+/** Links blocks into one stack. */
 const chain = (...bs: B[]): B => { for (let i = bs.length - 2; i >= 0; i--) bs[i].next = { block: bs[i + 1] }; return bs[0]; };
+/** Puts a top stack at (x, y). */
 const top = (b: B, x: number, y: number) => ({ ...b, x, y });
+/** Small block makers: true / false, a number, a workspace, an if-else and a program. */
 const bool = (v: boolean) => blk('logic_boolean', { BOOL: v ? 'TRUE' : 'FALSE' });
 const num = (v: number) => blk('math_number', { NUM: v });
 const ws = (...tops: B[]) => ({ blocks: { languageVersion: 0, blocks: tops } });
 const ifElse = (cond: B, yes: B, no: B): B => ({ ...blk('controls_if', {}, { IF0: cond, DO0: yes, ELSE: no }), extraState: { hasElse: true } });
 const prog = (name: string, w: B): Program => ({ id: id(), name, mode: 'off', ws: w });
 
-/** The channel-on keys to watch: the console's CH ON (or any ON) as a pattern. */
+/** Gives the channel-on keys to watch: the CH ON of the console (or any ON), as a pattern. Why: the ON AIR example needs a real path. */
 function onAirPattern(): string {
   const paths = [...inventory.tallies.keys()];
   for (const want of [/^faders\/[^/]+\/CH ON$/, /^a566\/[^/]+\/CH ON$/, /\/CH ON$/, /\/ON$/]) {
@@ -40,6 +49,7 @@ function onAirPattern(): string {
   return 'faders/*/CH ON';
 }
 
+/** Gives the example programs. Why: index.ts adds them when the user asks for examples. */
 export function examples(): Program[] {
   const out: Program[] = [];
   const air = onAirPattern();
@@ -75,7 +85,7 @@ export function examples(): Program[] {
   return out;
 }
 
-/** MIDI out for every tally of a group: tally n (in path order, up to 128) → note n, 127 on / 0 off, channel 1. */
+/** Gives a program that sends MIDI for each tally of a group: tally n (in path order, max. 128) → note n, 127 on / 0 off, channel 1. Why: index.ts offers it for each group. */
 export function midiForGroup(group: string): Program {
   const paths = [...inventory.tallies.keys()].filter((p) => p.startsWith(`${group}/`)).sort().slice(0, 128);
   const tops = paths.map((p, i) => {
@@ -86,7 +96,7 @@ export function midiForGroup(group: string): Program {
   return prog(`MIDI ${group.toUpperCase()}`, ws(...tops));
 }
 
-/** A MIDI-learned control, as a ready pair: MIDI in → a POST, and a hat to start from. */
+/** Gives a hat for a control that MIDI LEARN heard: when that MIDI comes in, show its scaled value. Why: the user starts a program from it. */
 export function learnedBlock(port: string, kind: 'cc' | 'note', num: number, ch: number): B {
   return blk('wbs_when_midi', { KIND: kind, NUM: num, CH: ch, PORT: port || '*' }, {},
     blk('wbs_show', {}, { V: blk('wbs_scale', { A: 0, B: 127, C: 0, D: 100 }, { X: blk('wbs_midi_value') }) }));

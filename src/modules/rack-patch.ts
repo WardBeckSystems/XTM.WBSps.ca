@@ -1,26 +1,39 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A rack redrawn module by module (user, 2026-12-11: "the racks render MANY MANY MANY of the same elements … render
- * one, copy it paste it"): `patchRack(host, html)` parses the rack's new HTML once and swaps in only the modules whose
- * HTML changed since they were drawn; the rest keep their elements (and their layout). A swapped module takes the old
- * one's place in the fitted rack (rack-ratio.ts swapPiece), so the rack is not fitted again. A rack whose shape changed
- * (another bay, more or fewer modules) is drawn whole, as before.
+ * Draws a rack again, module by module.
  *
- * #66 (a trace 2026-12-11): each TAP poll rebuilt a whole rack (innerHTML) and fitted it again, ~0.3 s a poll.
+ * `patchRack(host, html)` parses the new HTML of the rack one time. It replaces only the modules whose HTML changed
+ * since they were drawn. The other modules keep their elements and their layout. A new module takes the place of the
+ * old module in the fitted rack (rack-ratio.ts swapPiece), so the rack does not fit again. When the shape of the rack
+ * changes (a different bay, more or fewer modules), the function draws the whole rack, as before.
+ *
+ * Why: the user asked for it (user, 2026-12-11: "the racks render MANY MANY MANY of the same elements … render one,
+ * copy it paste it"). Before, each TAP poll built the whole rack again (innerHTML) and fitted it again: approx. 0.3 s
+ * for each poll (#66, a trace 2026-12-11).
+ *
+ * Why a separate file: many racks use it. Used by: insert-rack.ts, src/views/carts-view.ts, and the faces of A566,
+ * Distribution, LTC, P160, Faders and PreMix.
  */
 import { swapPiece } from '../app/rack-ratio';
 
-/** the HTML each module was drawn from */
+/** The HTML that each module was drawn from. Why: patchRack compares it with the new HTML. */
 const drawnFrom = new WeakMap<Element, string>();
+/** Matches the children that are not modules (blanks and spares). Why: patchRack does not compare them. */
 const SKIP = (c: Element) => c.classList.contains('rack-blank') || c.hasAttribute('data-rack-spare');
 
+/** Gives the attributes of an element as one sorted string. Why: patchRack compares the bays with it. */
 const attrs = (e: Element) => Array.from(e.attributes).map((a) => `${a.name}=${a.value}`).sort().join(' ');
 
-/** Draw `html` into `host`, swapping only what changed. Returns true when anything was drawn. */
+/**
+ * Draws `html` into `host` and replaces only the modules that changed. Returns true when it drew something.
+ *
+ * Why: the racks call it at each TAP poll in place of innerHTML (#66).
+ */
 export function patchRack(host: HTMLElement, html: string): boolean {
   const t = document.createElement('template');
   t.innerHTML = html;
   const nuRoots = Array.from(t.content.children);
-  // one bay: its modules patched in place; else the host's own children
+  // One bay: patch its modules in place. If not, patch the children of the host.
   const oldBay = host.firstElementChild;
   let oldHost: Element = host, nuKids = nuRoots;
   if (nuRoots.length === 1 && nuRoots[0].matches('.wbs-bay') && oldBay?.matches('.wbs-bay') && host.childElementCount === 1) {
@@ -34,8 +47,9 @@ export function patchRack(host: HTMLElement, html: string): boolean {
     const o = oldKids[i], h = n.outerHTML;
     const was = drawnFrom.get(o);
     if (was === h) return;
-    // only the module's own classes changed (ir-idle as its source comes or goes: every module of a rack at once when
-    // the TAP first answers): its classes set, its inside kept (#66: a whole rack rebuilt in a view's first second)
+    // Only the classes of the module changed. Example: ir-idle comes or goes with its source, for all modules of a
+    // rack when the TAP first answers. Set the classes and keep the inside (#66: before, the whole rack was built
+    // again in the first second of a view).
     if (was !== undefined && o.tagName === n.tagName && rootClassOnly(was, h)) {
       const keep = Array.from(o.classList).filter((c) => c.startsWith('rack-'));
       o.className = n.className;
@@ -44,10 +58,10 @@ export function patchRack(host: HTMLElement, html: string): boolean {
       any = true;
       return;
     }
-    // only its pickers' lists changed (the flows' names and titles as the TAP answers): those <select>s set in place,
-    // their dot screens kept (dot-select.ts follows their value), the module not swapped (#66: every module of FADERS
-    // swapped as its lists filled in, the longest frame left in opening it)
-    // (its own classes with them, as above)
+    // Only the lists of its pickers changed (the names and titles of the flows, as the TAP answers). Set these
+    // <select>s in place and keep their dot screens (dot-select.ts follows their value). Do not replace the module
+    // (#66: before, each module of FADERS was replaced as its lists filled, and this was the longest frame when
+    // FADERS opened). Set the classes of the module too, as above.
     if (was !== undefined && o.tagName === n.tagName && patchSelects(o, n, was.replace(CLASS1, '$1'), h.replace(CLASS1, '$1'))) {
       if (o.className !== n.className) {
         const keep = Array.from(o.classList).filter((c) => c.startsWith('rack-'));
@@ -66,8 +80,13 @@ export function patchRack(host: HTMLElement, html: string): boolean {
   return any;
 }
 
+/** Matches each <select> element in module HTML. */
 const SELECT = /<select\b[^>]*>[\s\S]*?<\/select>/g;
-/** `was` and `h` the same but inside their <select>s: each changed one set in place in `live` (from `nu`'s) */
+/**
+ * Sets the changed <select>s of `live` from `nu`. Returns false when `was` and `h` differ outside their <select>s.
+ *
+ * Why: the flow lists fill in as the TAP answers. A change of only the lists does not replace the module.
+ */
 function patchSelects(live: Element, nu: Element, was: string, h: string): boolean {
   const a = was.match(SELECT), b = h.match(SELECT);
   if (!a || !b || a.length !== b.length || was.replace(SELECT, '<select>') !== h.replace(SELECT, '<select>')) return false;
@@ -76,7 +95,7 @@ function patchSelects(live: Element, nu: Element, was: string, h: string): boole
   b.forEach((sel, i) => {
     if (sel === a[i]) return;
     const l = ls[i]!, m = ns[i]!;
-    const up = l.dataset.dmUp; // upgraded to a dot screen (dot-select.ts): stays so
+    const up = l.dataset.dmUp; // A dot screen replaced this <select> (dot-select.ts). Keep it so.
     for (const at of Array.from(l.attributes)) if (!m.hasAttribute(at.name) && at.name !== 'data-dm-up') l.removeAttribute(at.name);
     for (const at of Array.from(m.attributes)) if (l.getAttribute(at.name) !== at.value) l.setAttribute(at.name, at.value);
     if (up) { l.dataset.dmUp = up; l.classList.add('dm-hidden-select'); }
@@ -86,20 +105,26 @@ function patchSelects(live: Element, nu: Element, was: string, h: string): boole
   return true;
 }
 
-/** two drawings of a module the same but for the class of its outermost element */
+/** Matches the class attribute of the outermost element. */
 const CLASS1 = /^(<[a-z][\w-]*\s[^>]*?)class="[^"]*"/i;
+/** Returns true when two drawings of a module differ only in the class of the outermost element. Why: patchRack then sets only the classes. */
 function rootClassOnly(a: string, b: string): boolean {
   if (a.length > b.length + 200 || b.length > a.length + 200) return false;
   const x = a.replace(CLASS1, '$1'), y = b.replace(CLASS1, '$1');
   return x === y && x !== a;
 }
 
-/** the bay's own attributes the same but for what the fit wrote on it (rack-ratio.ts: rack-spill, style) */
+/**
+ * Returns true when two bays differ only in what the fit wrote (rack-ratio.ts: the rack-* classes and style).
+ *
+ * Why: the fit changes the live bay. This change alone does not make patchRack draw the whole rack.
+ */
 function sameButFit(a: Element, b: Element): boolean {
   const strip = (e: Element) => Array.from(e.attributes).filter((x) => x.name !== 'style').map((x) => x.name === 'class' ? `class=${x.value.split(/\s+/).filter((c) => !c.startsWith('rack-')).sort().join(' ')}` : `${x.name}=${x.value}`).sort().join(' ');
   return strip(a) === strip(b);
 }
 
+/** Draws the whole rack and records the HTML of each module. Why: patchRack uses it when the shape changes. */
 function whole(host: HTMLElement, t: HTMLTemplateElement): boolean {
   const kids = Array.from(t.content.children);
   const bay = kids.length === 1 && kids[0].matches('.wbs-bay') ? Array.from(kids[0].children) : kids;

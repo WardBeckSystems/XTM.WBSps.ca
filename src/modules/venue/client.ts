@@ -1,10 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A place's client (ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL, OPEN FIELD; the TAP's PLACE.STAGE.WBSps.ca/rust/venues, /api/<place>): sixteen positions, each a receiver;
- * where it stands its pan, how tall its level (−60 off … +10 dB); one M477 MASTER, 2.0 / 4.0 / 5.1.
+ * The client of a place (ARENA, STADIUM, STUDIO, GATHERING, STUDIO AUDIENCE, CONCERT HALL, OPEN FIELD; in the TAP:
+ * PLACE.STAGE.WBSps.ca/rust/venues, /api/<place>). A place has sixteen positions, each one a receiver. Where a
+ * position stands is its pan. How tall it stands is its level (−60 off … +10 dB). It has one M477 MASTER, 2.0 / 4.0 / 5.1.
  *
- * Polled ten times a second while the place shows; a change is shown at once and sent, the next poll has the TAP's
- * word. Without the TAP the place still stands (dim); its positions still move and stand, here only.
+ * The client polls ten times each second while the place shows. A change shows at once and goes to the TAP. The next
+ * poll gives the value of the TAP. Without the TAP, the place still shows (dim). Its positions still move, but only here.
+ *
+ * Why a separate file: this is the state and the API of a place; the faces and the set draw it. Used by: view.ts,
+ * set.ts, faces.ts, sport.ts and the faces of the PLACE repositories.
  */
 
 import { ShownTimer } from '../visible-loop';
@@ -13,31 +17,42 @@ import { inputOf, setInput, shareInputs } from './inputs';
 import { onState } from '../../state/statebase';
 import { refill } from '../masking-tape';
 
+/** The address of the TAP. */
 const DAEMON = 'http://localhost:8467';
 
+/** One position, as the TAP gives it. */
 export interface Pos { n: number; flow: string; label: string; x: number; y: number; /** PICK: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
+/** The output format of a place. */
 export type Format = '2.0' | '4.0' | '5.1';
+/** The M477 MASTER (RETURN) of a place, as the TAP gives it. */
 export interface Master { format: Format; master_db: number; channels: number; out_flow: string; out_label: string; out_dbfs: number[] }
-/** a PA zone, as the floor shows it (the TAP's zones.rs; its M495 in LOUDSPEAKERS) */
+/** One PA zone, as the floor shows it (zones.rs in the TAP; its M495 in LOUDSPEAKERS). */
 export interface ZoneDot { n: number; name: string; x: number; y: number; mute: boolean; talk: boolean; keyed?: boolean; out_dbfs: number[] }
+/** The state of a place, as GET /api/<place> gives it. */
 export interface PlaceState { positions: Pos[]; master: Master; error: string; zones?: ZoneDot[] }
 
+/** The number of positions of a place. */
 export const POSITIONS = 16;
+/** The range of a position level in dB. */
 export const LEVEL: [number, number] = [-60, 10];
+/** The formats, in the order of the FORMAT keys. */
 export const FORMATS: Format[] = ['2.0', '4.0', '5.1'];
-/** every place's own mix (and the STAGE's): a position may not take them */
+/** Matches the mix of each place (and of the STAGE). Why: a position must not take a mix as its source. */
 export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering|audience|concerthall|openfield|bobsleigh|tennis|pingpong|hockey|boxing|swimming|sports|places)-mix$|^wbs-stage-mix/;
 
+/** The client of one place. Why: each place view makes one with the key of its API. */
 export class PlaceClient {
   s: PlaceState;
   online = false;
+  /** It increases at each change. The frame loops draw only when it changes. */
   stamp = 0;
+  /** The position that the user holds now (0: none). The poll does not move it. */
   held = 0;
   private listeners = new Set<() => void>();
   private shape = '';
   private timer = new ShownTimer(100, () => void this.poll());
   private busy = false;
-  /** the shared inputs asked of this mix (inputs.ts) */
+  /** The shared inputs that this client asked of its mix (inputs.ts). */
   private sent = new Map<number, string>();
 
   constructor(readonly key: string, private home: (k: number) => [number, number], format0: Format) {
@@ -48,12 +63,18 @@ export class PlaceClient {
     };
   }
 
+  /** Gives position k+1 at its home, with the shared input. */
   private fresh(k: number): Pos { const [x, y] = this.home(k); return { n: k + 1, flow: inputOf(k + 1, this.key) ?? '', label: '', x, y, level_db: 0, on: true, dbfs: [], delay_ms: 0 }; }
+  /** Listens for a change of the shape (flows, labels, ON, format, error). */
   onChange(cb: () => void): void { this.listeners.add(cb); }
+  /** Calls the listeners. */
   private emit(): void { this.listeners.forEach((cb) => cb()); }
+  /** Polls while `el` shows. Returns a stop. */
   watch(el: Element): () => void { return this.timer.watch(el); }
+  /** Gives position n. */
   pos(n: number): Pos { return this.s.positions[n - 1] ?? this.fresh(n - 1); }
 
+  /** Reads the place from the TAP one time. */
   private async poll(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
@@ -76,7 +97,7 @@ export class PlaceClient {
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
-  /** shown at once; without the TAP the place keeps it here (the TAP's word wins when it comes back) */
+  /** Sets values of position n. They show at once. Without the TAP, the place keeps them here (the value of the TAP wins when it comes back). */
   setPos(n: number, body: Partial<Pos>): void {
     if (body.flow !== undefined) setInput(n, body.flow, this.key);
     Object.assign(this.s.positions[n - 1], body);
@@ -84,6 +105,7 @@ export class PlaceClient {
     if (this.online) this.send({ n, ...body });
   }
 
+  /** Sets the format or the return level of the mix. Only with the TAP. */
   setMix(body: { format?: Format; master_db?: number }): void {
     if (!this.online) return;
     Object.assign(this.s.master, body);
@@ -92,39 +114,47 @@ export class PlaceClient {
     if (body.format) { this.shape = ''; this.emit(); }
   }
 
+  /** Sends one POST to the API of the place. */
   private send(body: Record<string, unknown>): void {
     void fetch(`${DAEMON}/api/${this.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
   }
 }
 
-/** What stands at each position (props.ts): the user's pick, else the place's own; kept in this browser, per place. */
+/** What stands at each position (props.ts): the pick of the user, else the default of the place. This browser keeps it for each place. */
 export class PlaceProps {
   readonly props: Record<string, Prop>;
   constructor(private storeKey: string, private dflt: (n: number) => Prop) {
     this.props = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
   }
+  /** Gives what stands at position n. */
   of(n: number): Prop { const p = this.props[n]; return p && PROPS.includes(p) ? p : this.dflt(n); }
+  /** Sets what stands at position n and keeps it. */
   set(n: number, v: Prop): void {
     this.props[n] = v;
     try { localStorage.setItem(this.storeKey, JSON.stringify(this.props)); } catch {}
   }
 }
 
-/** The positions' names: the user's, on yellow, eight letters (dot keyboard); kept in this browser, per place. */
+/** The names of the positions from the user, on yellow, eight letters (dot keyboard). This browser keeps them for each place, and the statebase shares them. */
 export class PlaceNames {
   readonly names: Record<string, string>;
-  /** who (a picked field's own names for its marks: SERVER, REF …) */
+  /** `who`: the names of the marks of a picked field (SERVER, REF …). */
   constructor(private storeKey: string, private who?: (n: number) => string) {
     this.names = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
     onState((k) => k === storeKey, () => refill(this.names, storeKey));
   }
+  /** Gives the name of a position: the name from the user, from the field, from the TAP, else POS n. */
   of(p: Pos): string { return (this.names[p.n] || this.who?.(p.n) || p.label || `POS ${p.n}`).toUpperCase().slice(0, 8); }
+  /** Sets the name of position n and keeps it. An empty name removes it. */
   set(n: number, v: string): void {
     if (v) this.names[n] = v; else delete this.names[n];
     try { localStorage.setItem(this.storeKey, JSON.stringify(this.names)); } catch {}
   }
 }
 
+/** Gives the height 0 … 1 of a position for its level in dB. */
 export const tall = (db: number): number => Math.max(0, Math.min(1, (db - LEVEL[0]) / (LEVEL[1] - LEVEL[0])));
+/** Gives the level in dB for a height 0 … 1, in steps of 0.5 dB. */
 export const dbOf = (t: number): number => Math.round((LEVEL[0] + Math.max(0, Math.min(1, t)) * (LEVEL[1] - LEVEL[0])) * 2) / 2;
+/** Gives a level as text: OFF, or +n.n dB. */
 export const fmtDb = (v: number): string => (v <= LEVEL[0] ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`);

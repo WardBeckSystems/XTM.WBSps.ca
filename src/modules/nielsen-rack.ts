@@ -1,12 +1,20 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * NIELSEN (ANALYZERS drop-up): a rack of eight watermark decoders (user, 2026-12-10: "there needs to be a rack called
- * NIELSEN.... this is just an 8 channel rack of Nielsen decoders. they each need a square VU meter").
+ * The NIELSEN rack (ANALYZERS drop-up): eight watermark decoders.
  *
- * Each decoder, top to foot: its input (a red screen, click to pick any MXL flow), the square VU of that input (the
- * TAP's peak, data-stream-view flowLevels: never the audio itself), the last code it found (green while fresh), how
- * many, and the decoder's state (the TAP's watch status; a yellow alarm while the licensed PCM decoder is not
- * installed). TAP: apps/watermark, /api/watermark {flow} / {stop} (watermark-feed.ts); the inputs kept in this browser.
+ * Why: the user asked for it (user, 2026-12-10: "there needs to be a rack called NIELSEN.... this is just an 8
+ * channel rack of Nielsen decoders. they each need a square VU meter").
+ *
+ * Each decoder, from top to foot:
+ * - INPUT: a red screen. Click it to pick an MXL flow.
+ * - The square VU of the input. It shows the peak from the TAP (data-stream-view flowLevels), never the audio.
+ * - CODE: the last code that the decoder found. It is green while it is fresh.
+ * - FOUND: how many codes it found.
+ * - The state of the decoder: the watch status of the TAP. It is a yellow alarm while the licensed PCM decoder is
+ *   not installed.
+ *
+ * TAP: apps/watermark, /api/watermark {flow} / {stop} (watermark-feed.ts). This browser keeps the inputs.
+ * Used by: src/app.ts.
  */
 
 import { shownEvery } from './visible-loop';
@@ -15,16 +23,22 @@ import { dotName } from '../views/xtm/lib/dot-name';
 import { openDotMenu, type DotChoice } from '../views/xtm/lib/dot-select';
 import { watermarkFeed } from '../app/watermark-feed';
 
+/** The number of decoders in the rack. */
 const DECODERS = 8;
+/** The localStorage key of the picked inputs. */
 const KEY = 'xtm.nielsen.inputs';
-/** a code is fresh this long after it was found */
+/** The time, in ms, that a code stays fresh (green) after the decoder finds it. */
 const FRESH_MS = 30_000;
 
+/** Escapes text for HTML. Why: flow names and codes go into innerHTML. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Reads the picked inputs from localStorage. Why: the inputs stay after a reload. */
 const load = (): string[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 
+/** The source of the levels of each flow. Why: the rack shows levels but does not read the audio itself. */
 export interface FlowLevels { flowLevels(id: string): { peak: number[] } | null }
 
+/** The NIELSEN rack: it draws the decoders and sends the picks to the TAP. Why: src/app.ts makes one for the rack. */
 export class NielsenRack {
   private inputs = load();
   private flows: { id: string; label: string }[] = [];
@@ -32,6 +46,11 @@ export class NielsenRack {
 
   constructor(private el: HTMLElement, private levels: FlowLevels | null) {}
 
+  /**
+   * Draws the rack and starts its loops: the flow list each 5 s and the needles each 50 ms, only while it shows.
+   *
+   * Why: src/app.ts calls it one time when it makes the rack.
+   */
   build(): this {
     if (!document.getElementById('sqvu-defs')) document.body.insertAdjacentHTML('beforeend', SQVU_DEFS);
     watermarkFeed.start(this.el);
@@ -49,16 +68,17 @@ export class NielsenRack {
     return this;
   }
 
-  /** the flows a decoder may take (the TAP's MXL domain) */
+  /** Gets the flows that a decoder can take (the MXL domain of the TAP). Why: the INPUT menu lists them. */
   private async list(): Promise<void> {
     try {
       const d = await (await fetch('http://localhost:8467/api/mxl', { cache: 'no-store' })).json();
       this.flows = (d.flows ?? []).map((f: { flow_id: string; label?: string }) => ({ id: f.flow_id, label: (f.label || f.flow_id).toUpperCase().slice(0, 16) }));
-      // what this browser asked for and the TAP has forgotten (restarted): asked again
+      // A TAP that restarts forgets the watches. Ask again for each input that this browser keeps.
       for (const id of this.inputs) if (id && !watermarkFeed.watches.some((w) => w.id === `flow:${id}`)) void watermarkFeed.watch({ flow: id });
     } catch { /* no TAP */ }
   }
 
+  /** Sets the input of decoder `k` and tells the TAP. Why: the user picks an input on the INPUT screen. */
   private async pick(k: number, id: string): Promise<void> {
     const old = this.inputs[k];
     this.inputs[k] = id;
@@ -68,6 +88,7 @@ export class NielsenRack {
     this.render();
   }
 
+  /** Draws all decoders. It writes the DOM only when the HTML changes. Why: the feed calls it at each change. */
   private render(): void {
     const dec = watermarkFeed.decoder, online = watermarkFeed.online;
     const now = Date.now() + watermarkFeed.skewMs;
@@ -95,6 +116,7 @@ export class NielsenRack {
     if (html !== this.shape) { this.shape = html; this.el.innerHTML = html; }
   }
 
+  /** Moves each needle to the peak of its input. Why: the needles move at 50 ms, between the renders. */
   private paint(): void {
     this.el.querySelectorAll<HTMLElement>('[data-nl-vu]').forEach((v) => {
       const id = this.inputs[+v.dataset.nlVu!], n = v.querySelector('.ir-vusq-needle');

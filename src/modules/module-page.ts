@@ -1,48 +1,65 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Module page (user, 2026-12-10: "Any and all modules should have a click and hold Module page that shows the back
- * end of the module", "each and every named module linked to the module and the series it came from if it came from a
- * console, a set of links of the module console on the wbsps.ca sites").
+ * The Module page: the back end of a module and its links to the archive.
  *
- * Hold any module's model number (top right, .wbs-mod-top's last span) and the module turns round: its back end, the
- * card edge with every contact (what each pin carries, from the module repo's RTO.json), its rails and straps, a photo
- * of its back where the archive has one; beside it, its page and repo on the archive site, the console series it came
- * from and every console it is found in. A model number with a hold of its own (`data-hold`: the insert racks' deep
- * settings, the mic panel …) keeps it; their panels carry a BACK END key ([data-module-page]) instead.
+ * Why: the user asked for it (user, 2026-12-10: "Any and all modules should have a click and hold Module page that
+ * shows the back end of the module", "each and every named module linked to the module and the series it came from
+ * if it came from a console, a set of links of the module console on the wbsps.ca sites").
  *
- * The data is public/module-lineage.json (WBSps.ca tools/module_lineage.py), fetched the first time a page opens.
- * Hold again, CLOSE or Escape: back.
+ * Hold the model number of a module (top right, the last span of .wbs-mod-top) and the page opens. It shows:
+ * - the card edge with each contact (the signal of each pin, from RTO.json of the module repository),
+ * - the power rails and the straps,
+ * - a photo of the back, when the archive has one,
+ * - next to it: the page and the repository on the archive site, the console series of the module, and each console
+ *   that has the module.
+ * A model number that has its own hold (`data-hold`: the deep settings of the insert racks, the mic panel …) keeps
+ * its hold. These panels have a BACK END key ([data-module-page]) in its place.
+ *
+ * The data is public/module-lineage.json (WBSps.ca tools/module_lineage.py). The page gets it the first time it opens.
+ * To go back: hold again, push CLOSE, or push Escape.
+ *
+ * Why a separate file: the page works for all modules, through one listener on the document.
+ * Used by: src/app.ts (initModulePage).
  */
 import { pcbOf } from './deep-panel';
 
+/** The back end of a module, from module-lineage.json. */
 interface Back {
   connector?: string; contacts?: string; type?: string; series?: string; verified?: unknown; variant_of?: string | null;
   power: { rail: string; volts: number; max_a: number; supply: string; ground: string }[];
   straps: { function: string; from: string; to: string }[];
   pins: { pin: string; signal: string; kind: string; polarity: string | null }[];
 }
+/** One module in module-lineage.json. `consoles`, `mentions` and `series` are indexes into Lineage.consoles. */
 interface Mod { function: string; category?: string; site?: string; github?: string; back?: Back; photo?: string; consoles: number[]; mentions: number[]; series: number[]; is_console?: boolean }
+/** One console, series or intercom in module-lineage.json. */
 interface Console { name: string; kind: 'series' | 'console' | 'intercom'; year: number | null; site: string; github: string; series?: number[] }
+/** The contents of module-lineage.json. */
 interface Lineage { site: string; consoles: Console[]; modules: Record<string, Mod> }
 
+/** The hold time in ms that opens the page. */
 const HOLD_MS = 600;
+/** The selector of the model number on a module. */
 const MODEL = '.wbs-mod-top > span:last-child';
+/** Escapes text for HTML. Why: the archive data goes into innerHTML. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** The request for module-lineage.json, made one time. */
 let data: Promise<Lineage | null> | null = null;
+/** Gets module-lineage.json the first time and gives the same result after. Why: each page uses the same data, so one request is enough. */
 const lineage = () => (data ??= fetch(`${import.meta.env.BASE_URL}module-lineage.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
-/** The archive's entry for a face's model number: as written, then without its last letters (M466S → M466). */
+/** Finds the archive entry for a model number: first as written, then without its last letters (M466S → M466). Why: some faces are variants of an archive module. */
 function find(l: Lineage, model: string): [string, Mod] | null {
   const m = model.toUpperCase().replace(/\s+/g, '').match(/[A-Z]*\d+[A-Z0-9]*/)?.[0] ?? '';
   for (let k = m; k && /\d/.test(k); k = k.slice(0, -1)) if (l.modules[k]) return [k, l.modules[k]];
   return null;
 }
 
-/** what each kind of contact is called and its colour on the finger */
+/** The label of each kind of contact. The CSS gives each kind its colour on the finger. */
 const KIND: Record<string, string> = { in: 'IN', out: 'OUT', power: 'PWR', ground: 'GND', strap: 'STRAP', logic: 'LOGIC', lamp: 'LAMP', control: 'CTL', control_in: 'CTL', control_out: 'CTL', nc: '' };
 
-/** the card edge: one gold finger per contact, top to bottom, its signal beside it */
+/** Gives the card edge: one gold finger for each contact, from top to bottom, with its signal next to it. */
 function edge(b: Back): string {
   const n = parseInt(b.contacts ?? '', 10) || Math.max(0, ...b.pins.map((p) => parseInt(p.pin, 10) || 0));
   const at = new Map<string, Back['pins']>();
@@ -57,18 +74,20 @@ function edge(b: Back): string {
   return `<ol class="mp-edge">${rows}</ol>`;
 }
 
+/** Gives one link to a console, with its repository and the number of times the console names the module. */
 function consoleLink(c: Console, n?: number): string {
   const name = c.year && !c.name.startsWith(String(c.year)) ? `${c.year} · ${c.name}` : c.name;
   return `<li><a href="${esc(c.site)}" target="_blank" rel="noopener">${esc(name)}</a>${c.github ? ` <a class="mp-gh" href="${esc(c.github)}" target="_blank" rel="noopener" title="its repo on GitHub">REPO</a>` : ''}${n && n > 1 ? `<small title="named ${n} times there">×${n}</small>` : ''}</li>`;
 }
 
+/** Gives the HTML of the page for a model number. `l` is null while the archive loads or when it cannot load. */
 function pageHtml(model: string, l: Lineage | null): string {
   const hit = l && find(l, model);
   const [code, m] = hit ?? [model, null];
   const b = m?.back;
   const cs = l?.consoles ?? [];
   const series = (m?.series ?? []).map((i) => cs[i]!);
-  // the consoles it is in, less the series already above
+  // The consoles that have the module, without the series that the page shows above.
   const jobs = (m?.consoles ?? []).map((i, j) => [cs[i]!, m!.mentions[j]!] as const).filter(([c]) => c.kind !== 'series');
   const board = `<section class="mp-board" style="--pcb:${pcbOf(code)}">
       <div class="mp-board-top"><span>${esc(b?.connector ?? 'BACK')}</span><span>${esc(b?.contacts ?? '')}</span></div>
@@ -91,10 +110,14 @@ function pageHtml(model: string, l: Lineage | null): string {
     </div></div>`;
 }
 
+/** The open page, or null. */
 let open: HTMLElement | null = null;
+/** The model number of the open page. */
 let openModel = '';
+/** The element that gets the focus again when the page closes. */
 let back: HTMLElement | null = null;
 
+/** Closes the page and gives the focus back. Why: CLOSE, Escape and a second hold call it. */
 export function closeModulePage(): void {
   open?.remove();
   open = null;
@@ -103,7 +126,11 @@ export function closeModulePage(): void {
   back = null;
 }
 
-/** The page for a model number; again for the same one: closed. */
+/**
+ * Opens the page for a model number. A second call for the same model number closes it.
+ *
+ * Why: the hold and the BACK END keys ([data-module-page]) call it.
+ */
 export async function openModulePage(model: string, from?: HTMLElement | null): Promise<void> {
   if (open && openModel === model) return closeModulePage();
   closeModulePage();
@@ -120,7 +147,12 @@ export async function openModulePage(model: string, from?: HTMLElement | null): 
   el.querySelector<HTMLElement>('[data-mp-close]')?.focus();
 }
 
-/** Hold any model number without a hold of its own; [data-module-page] keys; Escape. */
+/**
+ * Starts the listeners: a hold on each model number that does not have its own hold, the [data-module-page] keys,
+ * and Escape.
+ *
+ * Why: src/app.ts calls it one time. Then each module has a Module page without code of its own.
+ */
 export function initModulePage(): void {
   let timer = 0;
   document.addEventListener('pointerdown', (e) => {
@@ -137,13 +169,13 @@ export function initModulePage(): void {
     document.addEventListener('pointermove', move, { passive: true });
     timer = window.setTimeout(() => {
       stop();
-      // the click that follows the hold is not a click on the module
+      // Stop the click that comes after the hold. It is not a click on the module.
       document.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
       void openModulePage(text, model);
     }, HOLD_MS);
     for (const ev of ['pointerup', 'pointercancel'] as const) document.addEventListener(ev, stop, { once: true });
   }, true);
-  // a finger held on a model number or a momentary key is the hold, not the browser's menu (touch audit, 2026-12-12)
+  // A finger held on a model number or a momentary key is the hold. Do not open the menu of the browser (touch audit, 2026-12-12).
   document.addEventListener('contextmenu', (e) => {
     const t = e.target as HTMLElement;
     if (t.closest?.(`${MODEL}, [data-hold], button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk]`)) e.preventDefault();
