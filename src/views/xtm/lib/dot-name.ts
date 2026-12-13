@@ -162,11 +162,14 @@ export function twoLines(text: string, cols: number): [string, string] {
 /**
  * Puts a name on a screen that exists. It draws again only when the name, colour, rows or alignment changed.
  * With `rows` 2, the name is on two lines; the second line scrolls when it is still too long (user, 2026-12-05: "two rows").
+ * With `split` 'chars', the two lines are the first 2 × cols characters cut straight (no word wrap; user, 2026-12-12:
+ * "first 8 chars across 2 rows of 4").
  * Why: views call it at each poll; most polls change nothing.
  */
-export function setDotName(el: Element | null, text: string, cols = 16, colour: DotColour = 'red', rows: 1 | 2 = 1, align: DotAlign = 'left'): void {
-  if (!el || ((el as HTMLElement).dataset.dm === text && ((el as HTMLElement).dataset.dmInk ?? 'red') === colour && +((el as HTMLElement).dataset.dmRows ?? 1) === rows && ((el as HTMLElement).dataset.dmAlign ?? 'left') === align)) return;
+export function setDotName(el: Element | null, text: string, cols = 16, colour: DotColour = 'red', rows: 1 | 2 = 1, align: DotAlign = 'left', split: 'words' | 'chars' = 'words'): void {
+  if (!el || ((el as HTMLElement).dataset.dm === text && ((el as HTMLElement).dataset.dmInk ?? 'red') === colour && +((el as HTMLElement).dataset.dmRows ?? 1) === rows && ((el as HTMLElement).dataset.dmAlign ?? 'left') === align && ((el as HTMLElement).dataset.dmSplit ?? 'words') === split)) return;
   const h = el as HTMLElement;
+  h.dataset.dmSplit = split;
   h.dataset.dmAlign = align;
   h.dataset.dm = text;
   h.dataset.dmInk = colour;
@@ -175,7 +178,9 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
     h.title = text;
     h.classList.add('dm-name', 'dm-rows2');
     h.style.setProperty('--dm-cols', String(cols));
-    putDots(h, `2|${cols}|${colour}|${align}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>` + twoLines(text, cols).map((t) => `<span class="dm-line">${dotNameSvg(t, cols, colour, align)}</span>`).join(''));
+    const t = text.replace(/\s+/g, ' ').trim();
+    const lines: [string, string] = split === 'chars' ? [t.slice(0, cols), t.slice(cols, 2 * cols)] : twoLines(text, cols);
+    putDots(h, `2|${cols}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>` + lines.map((t) => `<span class="dm-line">${dotNameSvg(t, cols, colour, align)}</span>`).join(''));
     return;
   }
   h.classList.remove('dm-rows2');

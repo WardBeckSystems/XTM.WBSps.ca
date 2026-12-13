@@ -153,6 +153,8 @@ const inDrawer = (s: HTMLSelectElement): boolean => !!s.closest('.drawer-card');
 const rowsOf = (s: HTMLSelectElement): 1 | 2 => (s.dataset.dmRows === '2' || (!s.dataset.dmRows && inDrawer(s)) ? 2 : 1);
 /** Gives the screen width of a picker in characters: data-dm-cols, else 12 in Settings, else 16. */
 const colsOf = (s: HTMLSelectElement): number => +(s.dataset.dmCols ?? 0) || (inDrawer(s) ? 12 : COLS);
+/** Gives how a two-row picker cuts its text: data-dm-split="chars" cuts straight (the M470R's 2 × 4), else at words. */
+const splitOf = (s: HTMLSelectElement): 'words' | 'chars' => (s.dataset.dmSplit === 'chars' ? 'chars' : 'words');
 
 /** Hides a <select> and puts a red screen after it. Why: each picker in SCOPE becomes a red screen one time. */
 function upgrade(sel: HTMLSelectElement): void {
@@ -171,7 +173,7 @@ function upgrade(sel: HTMLSelectElement): void {
   screen.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); if (dotMenuOpenFrom(screen)) close(); else open(sel, screen); });
   screen.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') go(e); });
   sel.after(screen);
-  setDotName(screen, label(sel), colsOf(sel), 'red', rowsOf(sel));
+  setDotName(screen, label(sel), colsOf(sel), 'red', rowsOf(sel), 'left', splitOf(sel));
 }
 
 /** Shows the value of its <select> on each red screen. Why: the views set .value without an event. */
@@ -180,7 +182,7 @@ function sync(): void {
   document.querySelectorAll<HTMLSelectElement>('select[data-dm-up]').forEach((s) => {
     const screen = s.nextElementSibling as HTMLElement | null;
     if (!screen?.classList.contains('dm-select')) return;
-    setDotName(screen, label(s), colsOf(s), 'red', rowsOf(s));
+    setDotName(screen, label(s), colsOf(s), 'red', rowsOf(s), 'left', splitOf(s));
     screen.classList.toggle('dm-disabled', s.disabled);
     // Write only on a change: compare with the text to write, not with the title of the select.
     const title = `${label(s)} · ${s.title}`;
