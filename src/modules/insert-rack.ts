@@ -278,6 +278,8 @@ export class InsertRack {
     void inserts.whenReady().then(() => this.render()); // The defaults of the panels.
     this.fromAddress();
     this.render();
+    // The pair tape's crease follows the seam when the rack's size changes (seamTapes).
+    new ResizeObserver(() => seamTapes(this.el)).observe(this.el);
     window.addEventListener('hashchange', () => this.fromAddress());
     window.addEventListener('xtm-address', () => this.fromAddress());
     this.el.addEventListener('click', (e) => this.click(e));
@@ -369,6 +371,7 @@ export class InsertRack {
       const faces = this.faces.map((x) => faceHtml(x) + (x.after?.() ?? '')).join('');
       // Draw again only the modules that changed (rack-patch.ts).
       patchRack(this.el, this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`);
+      seamTapes(this.el);
       refocus();
       return;
     }
@@ -590,3 +593,20 @@ export class InsertRack {
   }
 }
 
+/**
+ * Puts the crease of each pair tape (a meter module's tape over the module it follows) on the seam of the two modules.
+ *
+ * Why: the tape sits in the panel's text box, narrower than the module, so CSS alone centres it on that box's edge, not
+ * on the module's edge (user, 2026-12-13: "this masking tape line should be AT the border of the two modules"). Sets
+ * --ir-seam-dx on the tape: how far the box's left edge is in from the module's (insert-rack.css reads it).
+ */
+function seamTapes(root: HTMLElement): void {
+  for (const t of root.querySelectorAll<HTMLElement>('.ir-mod[data-ir-follows] .ir-tape-4')) {
+    const box = t.parentElement;
+    const mod = t.closest<HTMLElement>('.ir-mod');
+    if (!box || !mod || !box.offsetWidth) continue;
+    const b = box.getBoundingClientRect();
+    const scale = b.width / box.offsetWidth || 1; // a rack drawn scaled: back to CSS px of the tape
+    t.style.setProperty('--ir-seam-dx', `${((b.left - mod.getBoundingClientRect().left) / scale).toFixed(2)}px`);
+  }
+}
