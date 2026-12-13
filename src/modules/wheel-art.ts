@@ -1,0 +1,12 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The shell's door to the M475A wheel drawing (Monitor.WBSps.ca/web/headphones-module.ts, `wheelArt`).
+ *
+ * Why: other module faces draw the same wheel (the STREAM DECK PAGES wheel and its knobs). A module does not import
+ * another module (docs/DOCUMENTATION.md §4). Each face imports the wheel from this file. Only this file knows where
+ * the Monitor repository is.
+ *
+ * Used by: Stream-Deck.WBSps.ca/web/index.ts.
+ */
+
+export { wheelArt } from '../../Monitor.WBSps.ca/web';
