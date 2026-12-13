@@ -244,3 +244,9 @@
 [submodule "Pitch-Shifter.WBSps.ca"]
 	path = Pitch-Shifter.WBSps.ca
 	url = https://github.com/WardBeckSystems/Pitch-Shifter.WBSps.ca.git
+[submodule "RTA.WBSps.ca"]
+	path = RTA.WBSps.ca
+	url = https://github.com/WardBeckSystems/RTA.WBSps.ca.git
+[submodule "Transfer-Function.WBSps.ca"]
+	path = Transfer-Function.WBSps.ca
+	url = https://github.com/WardBeckSystems/Transfer-Function.WBSps.ca.git

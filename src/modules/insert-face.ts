@@ -56,6 +56,11 @@ export interface InsertFace {
   units?: number;
   /** The module has a KEY input (the M467): a second receiver, the flow that opens it (default: itself). */
   keyed?: boolean;
+  /**
+   * What the KEY does, for its picker's title (default: the M467's "what opens the gate", else "what its detector
+   * hears"). Why: the CM-15's KEY is its REFERENCE (DSP audit 2026-12-13, XTM#137).
+   */
+  keyDoes?: string;
   /** The panel of the module (the front panel from its repository). It replaces `groups` / `lamps` / `inKey`. */
   panel?: Panel;
   /**
@@ -77,6 +82,12 @@ export interface InsertFace {
    * its meters, each frame the lamps are lit. Why: a value that only the DSP knows (the M401F's last howl in Hz).
    */
   screens?: (meters: Record<string, unknown> | null) => Record<string, string>;
+  /**
+   * Draws the face's live graphics (the bars of the CM-14, the curves of the CM-15) into `mod`, the module's element,
+   * from its meters (null: no Tap or no flow), each frame the meters change. Why: a reading that is a picture, not a
+   * lamp or a line of dots (DSP audit 2026-12-13, XTM#136 / #137).
+   */
+  draw?: (mod: HTMLElement, meters: Record<string, unknown> | null) => void;
   /**
    * The store of the masking tapes of the face (html parts drawn with maskingTape). A click on a tape opens its editor
    * (user, 2026-12-10: tapes on the EQs of the console, of the sub-groups and of each M466M). `tapeMax`: the maximum

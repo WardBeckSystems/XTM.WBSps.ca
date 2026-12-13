@@ -67,6 +67,8 @@ export const VIEW_CSS = [
   { css: 'Reverb.WBSps.ca/web/reverb.css', dir: 'Reverb.WBSps.ca/web' },
   { css: 'Sprockets.WBSps.ca/web/sprockets.css', dir: 'Sprockets.WBSps.ca/web' },
   { css: 'Scanalyzers.WBSps.ca/web/scanalyzers.css', dir: 'Scanalyzers.WBSps.ca/web' },
+  { css: 'RTA.WBSps.ca/web/rta.css', dir: 'RTA.WBSps.ca/web' },
+  { css: 'Transfer-Function.WBSps.ca/web/tf.css', dir: 'Transfer-Function.WBSps.ca/web' },
 ];
 
 /** The code files the CSS import is put on. Why: not the CSS itself, a worker or a ?url / ?raw import. */

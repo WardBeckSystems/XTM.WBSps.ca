@@ -136,7 +136,7 @@ function rxParts(f: InsertFace): { receiver: string; screw: string } {
   const keyLost = key && !racks.flows.some((x) => x.id === key) ? `<option value="${esc(key)}" selected>${esc(m?.key_label || key)}</option>` : '';
   const { attr: keyAttr, opts: keyOpts } = flowOptions('ir-key', () => false, key, { ...kHz, prefix: 'KEY ' }, own);
   // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM#133).
-  const keyDoes = f.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears';
+  const keyDoes = f.keyDoes ?? (f.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears');
   const keyPick = keyed
     ? `<select class="ir-rx-pick ir-key-pick"${keyAttr} data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: ${keyDoes}`)}" title="${esc(`KEY: ${keyDoes}`)}"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
     : '';
@@ -570,6 +570,9 @@ export class InsertRack {
           b.classList.toggle('over', db > -3);
         });
       });
+      // A face that draws its readings (the CM-14's bars, the CM-15's curves) draws them from its meters.
+      const drawn = this.faces.find((x) => x.id === id && x.draw);
+      if (drawn && !mf) drawn.draw!(m, (racks.meters(id) as Record<string, unknown> | null) ?? null);
       const lamps = m.querySelectorAll<HTMLElement>('[data-ir-lamp]');
       const vus = m.querySelectorAll<HTMLElement>('[data-ir-vu]');
       if (!lamps.length && !vus.length) return;

@@ -125,7 +125,10 @@
   background: #15171a; border: 1px solid #000; border-radius: 3px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
 }
 .ir-slot.ir-rx-open > .ir-rx { display: flex; }
-.routing-unit .wbs-bay > .ir-slot.ir-slot {
+/* an insert rack in a host's bay (InsertHost): its holder .ir-host has no box, its slots sized as the bay's own (the
+   SCANALYZERS' rack 3, src/views/scanalyzers-view.ts) */
+.ir-host { display: contents; }
+.routing-unit .wbs-bay > .ir-slot.ir-slot, .routing-unit .wbs-bay > .ir-host > .ir-slot.ir-slot {
   flex: none !important; zoom: var(--rack-z, 1); width: calc(175px * var(--rack-units, 1)); min-width: calc(175px * var(--rack-units, 1)); /* a wide insert (M462P) is whole modules */ height: calc(var(--ir-hat) + 574.2px) !important; box-sizing: border-box;
 }
 .routing-unit .ir-slot > .wbs-mod.wbs-mod { zoom: 1; flex: none !important; height: 574.2px !important; min-height: 0 !important; }

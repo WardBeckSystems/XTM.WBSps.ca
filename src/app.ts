@@ -375,7 +375,7 @@ export async function initApp(): Promise<void> {
   const sprocketsStageEl = document.getElementById('sprocketsStage');
   mountLazy(sprocketsStageEl, () => import('../Sprockets.WBSps.ca/web'), (m, el) => new m.SprocketsView(el).build());
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');
-  mountLazy(scanalyzersStageEl, () => import('../Scanalyzers.WBSps.ca/web'), (m, el) => new m.ScanalyzersView(el).build());
+  mountLazy(scanalyzersStageEl, () => import('./views/scanalyzers-view'), (m, el) => new m.ScanalyzersRackView(el).build());
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
   // the IFBs (headphone interrupts), a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself
   // separate from the Monitors"; were the Monitoring rack's second tab); COMS runs them
