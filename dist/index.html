@@ -120,6 +120,96 @@
       if (fav) fav.href = icon;
     })();
   </script>
+  <!-- The theme's stylesheet (#45): css/xtm.css carries no theme; the page loads only the theme it shows. The build
+       (tools/theme-css-plugin.mjs) puts a script at the end of <head>, after the main stylesheet, that sets
+       window.XTM_THEME_CSS (the file of each theme) and calls xtmThemeCss(xtmBootSkin(), true). applyMode calls
+       xtmThemeCss on each theme change. -->
+  <script>
+    /** The skin a link asks for: ?mode=, ?console=, ?theme=, #skin or #view/skin, else null. #mxl alone is the
+        transmitters view, not the MXL skin. Why: xtmBootSkin and the boot code at the end of <body> (it keeps a
+        link's skin for the next visit) read the same answer. */
+    window.xtmLinkSkin = function () {
+      var SKINS = ['mccurdy-light', 'mccurdy-dark', 'wbs-ca', 'wbs-dark', 'mxl', 'apk'];
+      var params = new URLSearchParams(location.search);
+      var hashHead = location.hash.slice(1).split("/")[0];
+      var urlMode = params.get("mode") || params.get("console") || params.get("theme") || (hashHead === "mxl" ? "" : hashHead);
+      // the address the views write (#data/mxl) carries the skin after the view (user, 2026-12-06: "mxl theme not applying")
+      return SKINS.indexOf(urlMode) >= 0 ? urlMode : (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk)\b/) || [])[1] || null;
+    };
+    /** The skin the page opens in. Domain self-awareness:
+          a link's skin wins; a language path (/fr-CA) is MXL (the Rosetta Stone speaks only in MXL);
+          wbsps.ca opens in the viewer's last skin; mediaexchangelayer.com is MXL (user, 2026-12-05);
+          ward-beck.ca / wardbeck.ca the vintage M600 aluminium; ward-beck.com / wardbeck.com / wbsps.ca the modern dark;
+          mccurdyradio.com / mccurdy.com the ATS-100 cream; mccurdyradio.ca / mccurdy.ca the McCurdy dark;
+          anywhere else (localhost) the viewer's remembered skin, else Ward-Beck.ca.
+        Why: the head must know it before the first paint (its stylesheet), and the boot code at the end of <body>
+        applies the same one (applyMode(xtmBootSkin())). */
+    window.xtmBootSkin = function () {
+      var host = location.hostname;
+      var params = new URLSearchParams(location.search);
+      var hashHead = location.hash.slice(1).split("/")[0];
+      var urlMode = params.get("mode") || params.get("console") || params.get("theme") || (hashHead === "mxl" ? "" : hashHead);
+      var linkSkin = xtmLinkSkin();
+      var saved = null;
+      try { saved = localStorage.getItem("xtm.mode"); } catch (e) {}
+      if (linkSkin) return linkSkin;
+      if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
+      if (/(^|\.)wbsps\.ca$/i.test(host) && ['mccurdy-light', 'mccurdy-dark', 'wbs-ca', 'wbs-dark', 'mxl', 'apk'].indexOf(saved) >= 0) return saved;
+      if (/(^|\.)mediaexchangelayer\.com$/i.test(host)) return 'mxl';
+      if (/(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host)) return 'wbs-ca';
+      if (/(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host)) return 'wbs-dark';
+      if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host) || urlMode === "mccurdy-com") return 'mccurdy-light';
+      if (/(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host) || urlMode === "mccurdy-ca") return 'mccurdy-dark';
+      try {
+        return saved || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
+      } catch (e) {
+        return "wbs-ca";
+      }
+    };
+    /** Turns on the stylesheet of the theme of mode and turns the others off (media "not all": kept, not applied).
+        At boot it writes the <link> into <head> while the page parses, so the first paint waits for it, as it waited
+        for the themes when they were in css/xtm.css. Later a new <link> goes at the end of <head>, after the main
+        stylesheet (the themes stay last in the cascade). After load, the other five load in the background, off.
+        Why: one theme is on at a time, so the other five cost nothing on the critical path (#45), and a theme switch
+        later finds its stylesheet loaded: no frame shows the page without its theme. */
+    window.xtmThemeCss = function (mode, boot) {
+      var map = window.XTM_THEME_CSS;
+      if (!map) return;
+      // applyMode's rule: a mode it does not know is Ward-Beck.com
+      var want = map[mode] ? mode : 'wbs-dark';
+      Object.keys(map).forEach(function (k) {
+        var l = document.getElementById('xtmTheme-' + k);
+        if (k !== want) { if (l && l.media !== 'not all') l.media = 'not all'; return; }
+        if (!l && boot && document.readyState === 'loading') {
+          document.write('<link rel="stylesheet" id="xtmTheme-' + k + '" href="' + map[k] + '">');
+          return;
+        }
+        if (!l) {
+          l = document.createElement('link');
+          l.rel = 'stylesheet';
+          l.id = 'xtmTheme-' + k;
+          l.href = map[k];
+          document.head.appendChild(l);
+        }
+        if (l.media !== 'all') l.media = 'all';
+      });
+      if (!boot) return;
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          Object.keys(map).forEach(function (k) {
+            if (document.getElementById('xtmTheme-' + k)) return;
+            var l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.id = 'xtmTheme-' + k;
+            l.media = 'not all';
+            l.setAttribute('fetchpriority', 'low');
+            l.href = map[k];
+            document.head.appendChild(l);
+          });
+        }, 4000);
+      });
+    };
+  </script>
   <meta name="description" content="Precision broadcast mastering visualizers: Ward-Beck Systems Precision Mastering Visualizers and Loudness Metering.">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" >
   <link rel="apple-touch-icon" href="icon-192.png" >
@@ -129,10 +219,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-CN6Ki-Ic.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/api-hover-Cih4Is4o.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-DFYBM_ha.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-BLymaoX6.css">
+  <script type="module" crossorigin src="./assets/main-C3HjqgEc.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/api-hover-B9dH_Ov6.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-Dzoc1Zam.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-CUD7QzG2.css">
+  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-upno-zEY.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-JrUhOIhB.css","apk":"./assets/theme-apk-NUqUMak-.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-OQ3GfBWM.css"};xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -900,8 +991,8 @@
           <div class="drawer-row">
             <label for="selectPodDecay">Bargraph Ballistics / Decay</label>
             <select id="selectPodDecay" class="ctrl-select">
-              <option value="type2" selected>PPM Type II (BBC BS 4297) · -24 dB / 2.8s (Default)</option>
-              <option value="type1">PPM Type I (DIN 45406) · -20 dB / 1.5s</option>
+              <option value="type2" selected>POD-22 Type 2 (BS0 off) · -24 dB / 3.0s (Default)</option>
+              <option value="type1">POD-22 Type 1 (BS0 on) · -24 dB / 1.5s</option>
               <option value="vu">VU Dynamic Smooth · 300ms Integration</option>
               <option value="instant">Instant Peak · Fast Decay (45 dB/s)</option>
             </select>
@@ -1070,7 +1161,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.12-14</span>
+            <span class="build-stamp">v26.12.13</span>
           </div>
         </div>
       </div>
@@ -1247,6 +1338,8 @@
     document.body.classList.toggle("theme-wbs-dark", isWbsDark);
     document.body.classList.toggle("theme-mxl", isMxl);
     document.body.classList.toggle("theme-apk", isApk);
+    // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : "wbs-dark");
 
     var favHref = "favicon-wbs-dark.svg";
     if (isMcLight) {
@@ -1448,10 +1541,22 @@
     } catch (e) {}
   }
 
-  // Ensure initial rotation is set once DOM is loaded or re-rendered
+  // The first rotation only draws the knobs. It must not set the model: the model keeps the sensitivity, and the
+  // view turns both knobs from it. Before #77 this set the McCurdy attenuator at load on every theme (step 15 in
+  // the outer range = -20 dB), when the model was ready within 120 ms. The meters then read +24 dB hot and the VU
+  // needles stayed at the pin stop (4.21 VU).
   setTimeout(function() {
-    updateVintageKnob(vintageKnobAngle);
-    updateMcCurdyKnob(mcKnobAngle);
+    if (window.xtmModel) return;
+    var ptr = document.getElementById("wbs_vintage_knob_pointer");
+    var rotor = document.getElementById("wbs_vintage_knob_rotor");
+    if (ptr) ptr.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    if (rotor) rotor.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    var mcRotor = document.getElementById("mccurdy_vintage_knob_rotor");
+    if (mcRotor) {
+      var cx = mcRotor.getAttribute("data-cx") || "1600";
+      var cy = mcRotor.getAttribute("data-cy") || "162";
+      mcRotor.setAttribute("transform", "translate(" + cx + ", " + cy + ") rotate(" + mcKnobAngle.toFixed(1) + ")");
+    }
   }, 120);
 
   // Mouse grabbing / dragging slowly
@@ -1570,70 +1675,14 @@
 
 <div id="mccurdyLogo" style="display:none;"></div>
 <script>
-  // Domain self-awareness:
-  // mccurdyradio.com / mccurdy.com -> McCurdy light mode (ATS-100 cream faceplate)
-  // mccurdyradio.ca / mccurdy.ca -> McCurdy dark studio mode (Neutral dark broadcast charcoal, no blue)
-  // ward-beck.ca / wardbeck.ca -> Ward-Beck M600 brushed aluminum mode
-  // ward-beck.com / wardbeck.com / wbsps.ca -> Ward-Beck modern dark mode
-  // URL parameters (?mode=... or #mode) take precedence for testing / deep-linking
-  // anywhere else (e.g. localhost) -> viewer's remembered preference
-  var host = location.hostname;
-  var params = new URLSearchParams(location.search);
-  // #mxl alone is the transmitters view (product review 2.5): the MXL skin is ?mode=mxl or #<view>/mxl
-  var hashHead = location.hash.slice(1).split("/")[0];
-  var urlMode = params.get("mode") || params.get("console") || params.get("theme") || (hashHead === "mxl" ? "" : hashHead);
-
-  var onMcCurdyCom = /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host) || urlMode === "mccurdy-light" || urlMode === "mccurdy-com";
-  var onMcCurdyCa = /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host) || urlMode === "mccurdy-dark" || urlMode === "mccurdy-ca";
-  var onWardBeckCa = /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host) || urlMode === "wbs-ca";
-  // mediaexchangelayer.com -> the MXL view (user, 2026-12-05)
-  var onMxlHost = /(^|\.)mediaexchangelayer\.com$/i.test(host);
-  var onWardBeckHost = /(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host);
-
-  // the skin a link carries: ?mode=…, #mxl, or the address the views write (#data/mxl). It was read as the whole
-  // hash, so "#data/mxl" never matched and every reload fell back to the host's skin (user, 2026-12-06: "mccurdy
-  // theme is not applying", "mxl theme not applying")
-  var SKINS = ['mccurdy-light', 'mccurdy-dark', 'wbs-ca', 'wbs-dark', 'mxl', 'apk'];
-  var linkSkin = SKINS.indexOf(urlMode) >= 0 ? urlMode : (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk)\b/) || [])[1];
-  var savedSkin = null;
-  try { savedSkin = localStorage.getItem("xtm.mode"); } catch (e) {}
+  // The skin the page opens in: <head> xtmBootSkin (a link's skin, a language path, the address's brand, else this
+  // browser's last one). The head turned on its stylesheet before the first paint (#45).
+  var linkSkin = xtmLinkSkin();
+  // a link's skin is kept for the next visit
+  if (linkSkin) { try { localStorage.setItem("xtm.mode", linkSkin); } catch (e) {} }
   // APK.audio's layout as this browser left it, or a link in its orange
   try { document.documentElement.classList.toggle("xtm-apk-layout", linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
-  // wbsps.ca is the house's own address: it opens in the viewer's last skin (the brand domains keep theirs)
-  var onWbsPs = /(^|\.)wbsps\.ca$/i.test(host);
-  // a language in the address (/fr-CA, Rosetta.WBSps.ca/web/locales.ts): the Rosetta Stone speaks only in MXL, so MXL it is
-  var pathLang = /\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname);
-  if (linkSkin) {
-    try { localStorage.setItem("xtm.mode", linkSkin); } catch (e) {}
-    applyMode(linkSkin);
-  } else if (pathLang) {
-    applyMode('mxl');
-  } else if (onWbsPs && SKINS.indexOf(savedSkin) >= 0) {
-    applyMode(savedSkin);
-  } else if (onMxlHost) {
-    applyMode('mxl');
-  } else if (onWardBeckCa) {
-    applyMode('wbs-ca');
-  } else if (onWardBeckHost) {
-    applyMode('wbs-dark');
-  } else if (onMcCurdyCom) {
-    applyMode('mccurdy-light');
-  } else if (onMcCurdyCa) {
-    applyMode('mccurdy-dark');
-  } else {
-    try {
-      // A link's skin (#view/skin) wins over the one this browser last used
-      var fromLink = (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk)\b/) || [])[1];
-      if (fromLink) localStorage.setItem("xtm.mode", fromLink);
-      var saved = fromLink || localStorage.getItem("xtm.mode");
-      if (!saved) {
-        saved = localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca";
-      }
-      applyMode(saved || "wbs-ca");
-    } catch (e) {
-      applyMode("wbs-ca");
-    }
-  }
+  applyMode(xtmBootSkin());
 </script>
 <!-- In-App Interactive Styleguide Modal -->
 <div id="guideModal" class="guide-modal-overlay">
