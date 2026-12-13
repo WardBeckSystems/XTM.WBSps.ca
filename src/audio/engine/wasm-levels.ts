@@ -10,7 +10,7 @@
 
 import type { XtmAudioEngine } from '../audio-engine';
 import { vuDbOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
-import { phaseLedLinear, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
+import { phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
 import {
   LUFS_ABSOLUTE_GATE_Z,
   accumulateIntegrated,
@@ -47,7 +47,7 @@ export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, i
   lv.peak[0] = r.peakA;
   lv.peak[1] = r.peakB;
 
-  lv.phaseLed = phaseLedLinear(r.phaseCorr, r.hasAudio);
+  lv.phaseLed = phaseLedOf(r.phaseCorr, r.hasAudio);
   lv.phaseSide = phaseSideBlock(engine.phaseState, inputL, inputR, engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000));
   lv.lissajous = lissajousBlock(engine.phaseState, inputL, inputR);
 
