@@ -62,6 +62,24 @@
  *   next frame holds up to 16.7 ms of waiting for the screen, so an empty page would pass and fail by chance. It is
  *   what every click and every needle waits behind. Not measured with --live, --live-read or --tap-port).
  *
+ * Drawing (GPU audit 1.2, XTM #109; 1.4, Tap #33):
+ *  - Chrome draws in software by default (`--disable-gpu`: software raster, SwiftShader WebGL), as CI does, and every
+ *    budget and baseline so far is software. `--gpu` draws the way the user's Chrome does: ANGLE on the desktop GL
+ *    (`--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist --enable-gpu-rasterization`); on Linux with the NVIDIA
+ *    driver Chrome gets `__EGL_VENDOR_LIBRARY_FILENAMES=.../10_nvidia.json` (without it gl-egl picks the AMD iGPU).
+ *    The report header prints the WebGL renderer (UNMASKED_RENDERER_WEBGL), read on about:blank before the page loads.
+ *  - `--core on|off`: the page's own DSP core, `wbs-web-dsp.wasm` (inserts) and `meter-dsp.wasm` (meters). on: both
+ *    load and autoplay is allowed (muted), so the audio engine may start without a click; off: both .wasm requests
+ *    fail. Without --core the page loads as before (WASM allowed, no autoplay).
+ *  - `--draw S`: after the scenario, S seconds of drawing with nothing clicked: frames a second (requestAnimationFrame),
+ *    the main thread's task time a frame, the long tasks, and (Linux, /proc) the CPU % of Chrome's renderer and GPU
+ *    process and their CPU ms a frame.
+ *  - `--matrix`: runs this tool once per cell, GPU / software × Tap read only (--live-read) / blocked × core on / off,
+ *    `--repeat` times (default 3), with `--draw` (default 8 s), and writes one Markdown table: each cell the median of
+ *    the runs with min–max. `--before DIR` adds a second build: each cell then runs before and after back to back
+ *    (interleaved), so a load change on the machine hits both. `--out FILE` writes the table (it is printed too).
+ *    The cells run in rotation (cell by cell, then the next round), each in its own Chrome. Run it with nice -n 19.
+ *
  * Baseline (#99, agreed suggestion S9; the CI ratchet): `--baseline FILE` compares this launch with the numbers
  * committed in FILE (docs/perf-baseline.json): the element count (`domElements`) and the total of the long tasks
  * (`longTasksMs`). It prints both numbers (now and baseline) and exits 1 when one is more than the baseline's
@@ -85,6 +103,8 @@
  *     node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json
  *     node tools/perf-launch.mjs --dir /tmp/build --baseline docs/perf-baseline.json         # the CI ratchet
  *     node tools/perf-launch.mjs --dir /tmp/build --write-baseline docs/perf-baseline.json --why "COMS built at launch (#nn)"
+ *     node tools/perf-launch.mjs --gpu --scenario launch                # drawn on the GPU; prints the GL renderer
+ *     nice -n 19 node tools/perf-launch.mjs --matrix --dir /tmp/after --before /tmp/base --hash '#data' --out /tmp/matrix.md
  *
  * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
  */
@@ -120,7 +140,14 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --baseline F     'launch': compare domElements and longTasksMs with the baseline JSON F; exit 1 over its tolerance
   --write-baseline F  'launch': write this run's numbers to F as the new baseline (needs --why)
   --why TEXT       the line that says why the baseline changes (stored in the file)
-  --keep           keep the scratch build (its folder is printed)`;
+  --keep           keep the scratch build (its folder is printed)
+  --gpu            draw on the GPU (ANGLE GL; NVIDIA EGL on Linux); default: software (--disable-gpu), as CI
+  --core on|off    the page's DSP core (wbs-web-dsp.wasm, meter-dsp.wasm): on = loaded + autoplay (muted), off = blocked
+  --draw S         after the scenario, S seconds of drawing: fps, main ms a frame, renderer / GPU process CPU
+  --matrix         run every cell GPU/software x Tap read only/blocked x core on/off, --repeat times; one Markdown table
+  --repeat N       --matrix: runs of each cell (default 3); the table gives the median and min-max
+  --before DIR     --matrix: a second build, run back to back with --dir in each cell (before / after)
+  --out FILE       --matrix: write the Markdown table to FILE`;
 
 const { values: o } = parseArgs({
   options: {
@@ -128,12 +155,30 @@ const { values: o } = parseArgs({
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
     idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'live-read': { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
     json: { type: 'string' }, baseline: { type: 'string' }, 'write-baseline': { type: 'string' }, why: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    gpu: { type: 'boolean' }, core: { type: 'string' }, draw: { type: 'string' }, matrix: { type: 'boolean' }, repeat: { type: 'string', default: '3' }, before: { type: 'string' }, out: { type: 'string' },
   },
 });
 if (o.help) { console.log(HELP); process.exit(0); }
 if (!['launch', 'tab', 'switches', 'fader', 'placement', 'clicks'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
 if ((o.baseline || o['write-baseline']) && o.scenario !== 'launch') { console.error('--baseline and --write-baseline are for the launch scenario'); process.exit(2); }
 if (o['write-baseline'] && !o.why?.trim()) { console.error('--write-baseline needs --why "the reason the baseline changes" (#99)'); process.exit(2); }
+if (o.core !== undefined && !['on', 'off'].includes(o.core)) { console.error('--core takes on or off'); process.exit(2); }
+if (o.matrix && (o.gpu || o.core || o.live || o['live-read'] || o['tap-port'] || o.baseline || o['write-baseline'])) { console.error('--matrix sets --gpu, --core and the Tap mode itself: not with --gpu, --core, --live, --live-read, --tap-port or a baseline'); process.exit(2); }
+if (!o.matrix && (o.before || o.out)) { console.error('--before and --out are for --matrix'); process.exit(2); }
+/** The draw window in seconds (0: none). Why: the matrix compares drawing, so it measures one by default (8 s). */
+const drawSecs = Number(o.draw ?? (o.matrix ? 8 : 0));
+if (!Number.isFinite(drawSecs) || drawSecs < 0) { console.error('--draw takes seconds'); process.exit(2); }
+/**
+ * The Chrome flags of the drawing mode. Why (GPU audit 1.2): --disable-gpu measures software raster only; the user's
+ * Chrome draws with the GPU (ANGLE on the desktop GL). The software mode stays the default, as CI has no GPU.
+ */
+const GPU_ARGS = ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'];
+const NVIDIA_EGL = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json';
+/** Chrome's environment: with --gpu on Linux with the NVIDIA driver, its EGL vendor file (else gl-egl takes the iGPU). */
+const chromeEnv = o.gpu && process.platform === 'linux' && existsSync(NVIDIA_EGL) && existsSync('/proc/driver/nvidia')
+  ? { ...process.env, __EGL_VENDOR_LIBRARY_FILENAMES: NVIDIA_EGL } : process.env;
+/** The DSP core's WASM files (GPU audit 1.4, "core"). Why: --core off fails them, so the page runs without its DSP. */
+const CORE_WASM = /(meter-dsp|wbs-web-dsp)[^/]*\.wasm$/;
 
 const tapPort = o['tap-port'] ? Number(o['tap-port']) : null;
 if (tapPort !== null && (!Number.isInteger(tapPort) || tapPort < 1 || tapPort > 65535 || tapPort === 8467 || o.live)) {
@@ -175,6 +220,7 @@ if (!dir) {
   if (b.status !== 0) { console.error(`build failed:\n${b.stderr}\n${b.stdout}`); await done(2); }
 }
 if (!existsSync(join(dir, 'index.html'))) { console.error(`no index.html in ${dir}`); await done(2); }
+if (o.matrix) await done(await runMatrix());
 /**
  * The raw size of the launch JS in kB (1024 bytes): the entry chunk (the module script of index.html, main-*.js) and
  * the chunks that index.html preloads with it (<link rel="modulepreload">), which launch loads too.
@@ -196,8 +242,8 @@ const [w, h] = o.size.split('x').map(Number);
 procs.push(spawn('python3', ['-m', 'http.server', String(sp), '--bind', '127.0.0.1', '--directory', dir], { stdio: 'ignore' }));
 const profile = mkdtempSync(join(tmpdir(), 'xtm-perf-profile-'));
 temps.push(profile);
-const chromeArgs = ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, `--window-size=${w},${h}`];
-procs.push(spawn(chromeBin, [...chromeArgs, 'about:blank'], { stdio: 'ignore' }));
+const chromeArgs = ['--headless=new', ...(o.gpu ? GPU_ARGS : ['--disable-gpu']), ...(o.core === 'on' ? ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] : []), '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, `--window-size=${w},${h}`];
+procs.push(spawn(chromeBin, [...chromeArgs, 'about:blank'], { stdio: 'ignore', env: chromeEnv }));
 
 let target;
 for (let i = 0; i < 50 && !target; i++) {
@@ -222,6 +268,8 @@ const writesBlocked = new Map();
 /** The methods that --live-read lets through. Why: they only read (OPTIONS is the CORS question before a request). */
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 let counting = false;
+/** --core off: the WASM paths that were failed. Why: the report says the core was really kept out. */
+const coreBlocked = new Set();
 /** The events of the trace of the 'switches' scenario, and the end of that trace. */
 const traceEvents = [];
 let traceDone = null;
@@ -249,6 +297,13 @@ ws.onmessage = (e) => {
   else if (m.method === 'Fetch.requestPaused') {
     // A request to a loopback address on another port than this server fails; all other requests go on.
     const u = new URL(m.params.request.url);
+    // --core off: the DSP core's WASM fails, in every Tap mode (before the read/write rule: it is a GET of this server).
+    if (o.core === 'off' && CORE_WASM.test(u.pathname)) {
+      coreBlocked.add(u.pathname);
+      void send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+      return;
+    }
+    if (o.live) { void send('Fetch.continueRequest', { requestId: m.params.requestId }).catch(() => {}); return; }
     // --live-read: a read goes on to its address (the live Tap too); anything else fails, to every address, and is listed.
     if (liveRead) {
       const method = m.params.request.method;
@@ -280,6 +335,13 @@ const evalPage = async (expression) => {
   return r.result.value;
 };
 
+/**
+ * The WebGL renderer of this Chrome (UNMASKED_RENDERER_WEBGL), read on about:blank before the page loads; the context is
+ * dropped at once. Why (GPU audit 1.2): a number is meaningful only with the drawing that made it, GPU or SwiftShader.
+ */
+const glRenderer = await evalPage(`(()=>{try{const c=document.createElement('canvas').getContext('webgl');if(!c)return 'no WebGL';
+  const x=c.getExtension('WEBGL_debug_renderer_info');const v=x?c.getParameter(x.UNMASKED_RENDERER_WEBGL):c.getParameter(c.RENDERER);
+  c.getExtension('WEBGL_lose_context')?.loseContext();return v}catch(e){return 'WebGL error: '+e}})()`).catch((e) => `unknown (${e.message})`);
 await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
 await send('Network.enable');
 if (liveRead) {
@@ -294,6 +356,9 @@ if (liveRead) {
   // The URL patterns block the Tap's ports (WebSockets too) and the other loopback names; Fetch blocks every other port on 127.0.0.1.
   await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*://0.0.0.0*', '*:8467*', '*:9013*', '*:9014*', '*:9015*'] });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+} else if (o.core === 'off') {
+  // --live with --core off: Fetch sees only the .wasm requests, to fail the core's.
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*.wasm*' }] });
 }
 await send('Page.enable');
 await send('Performance.enable');
@@ -364,7 +429,7 @@ const madeRead = async () => {
 };
 const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
-Object.assign(r, { mainJsKB, entryJsKB, preloadChunks: preloads.length, scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
+Object.assign(r, { mainJsKB, entryJsKB, preloadChunks: preloads.length, scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, gpu: Boolean(o.gpu), glRenderer, core: o.core ?? null, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
 const launch = await evalPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
@@ -479,9 +544,53 @@ if (o.scenario === 'tab') {
   Object.assign(r, await inp());
 }
 
+/**
+ * The CPU seconds of this Chrome's processes by type (browser, renderer, gpu-process, utility, …), from /proc.
+ * Why: with the GPU the drawing moves from the renderer to the GPU process; the page's own numbers do not see that.
+ * Null off Linux.
+ */
+function chromeCpu() {
+  if (process.platform !== 'linux') return null;
+  let pids = [];
+  try { pids = execFileSync('pgrep', ['-f', profile]).toString().trim().split('\n'); } catch { return null; }
+  const out = {};
+  for (const pid of pids) {
+    try {
+      const type = (readFileSync(`/proc/${pid}/cmdline`, 'utf8').match(/--type=([\w-]+)/) ?? [, 'browser'])[1];
+      const st = readFileSync(`/proc/${pid}/stat`, 'utf8').split(') ')[1].split(' ');
+      out[type] = (out[type] ?? 0) + (Number(st[11]) + Number(st[12])) / 100; // utime + stime, USER_HZ 100
+    } catch { /* gone */ }
+  }
+  return out;
+}
+
+/**
+ * Measures S seconds of drawing: the frames (requestAnimationFrame callbacks, a second), the frame gaps (p50 / p95),
+ * the main thread's task time a frame (DevTools TaskDuration), the long tasks, and Chrome's CPU by process.
+ * Why (GPU audit 1.4): the matrix compares GPU and software drawing; a launch number does not show the steady cost.
+ */
+async function drawWindow(secs) {
+  const m0 = await metricsNow(), c0 = chromeCpu(), t0 = Date.now(), from = await pageNow();
+  const gaps = await evalPage(`new Promise(f=>{const g=[];let last=0;const end=performance.now()+${secs * 1000};
+    const k=t=>{if(last)g.push(t-last);last=t;if(t<end)requestAnimationFrame(k);else f(g)};requestAnimationFrame(k)})`);
+  const m1 = await metricsNow(), c1 = chromeCpu(), wall = (Date.now() - t0) / 1000;
+  const frames = gaps.length, s = [...gaps].sort((a, b) => a - b), q = (p) => (s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))] * 10) / 10 : null);
+  const cpu = c0 && c1 ? Object.fromEntries(Object.keys(c1).map((k) => [k, Math.round(((c1[k] ?? 0) - (c0[k] ?? 0)) / wall * 100)])) : null;
+  const lt = await longTasks(from);
+  return {
+    secs, fps: +(frames / wall).toFixed(1), gapP50Ms: q(0.5), gapP95Ms: q(0.95),
+    mainMsPerFrame: frames ? Math.round(((m1.TaskDuration ?? 0) - (m0.TaskDuration ?? 0)) * 1000 / frames * 10) / 10 : null,
+    longTasks: lt.count, longTasksMs: lt.totalMs, cpuPct: cpu,
+    rendererPct: cpu?.renderer ?? null, gpuProcessPct: cpu ? (cpu['gpu-process'] ?? 0) : null,
+    cpuMsPerFrame: cpu && frames ? Math.round(((cpu.renderer ?? 0) + (cpu['gpu-process'] ?? 0)) * 10 * wall / frames * 10) / 10 : null,
+  };
+}
+
 // 4. The idle window: the Tap traffic (only when the page can reach the Tap) and the style recalcs ('switches', #76).
 /** The browser's counters now (DevTools Performance.getMetrics). Why: the idle style time is the difference of two reads. */
 const metricsNow = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+// The draw window (--draw, GPU audit 1.4): the page drawing with nothing clicked, before the idle window.
+if (drawSecs > 0) r.draw = await drawWindow(drawSecs);
 if (tapReach || o.scenario === 'switches') {
   counting = tapReach;
   if (tapReach) await madeStart();
@@ -655,7 +764,13 @@ const checks = [
 r.budget = checks;
 
 console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : liveRead ? 'LIVE, read only' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
+console.log(`  drawing: ${o.gpu ? 'GPU (--gpu)' : 'software (--disable-gpu)'}, renderer ${glRenderer}${o.core ? `; core ${o.core}${o.core === 'off' ? ` (${coreBlocked.size ? [...coreBlocked].join(', ') : 'no core WASM was asked for'} failed)` : ''}` : ''}`);
 for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
+if (r.draw) {
+  const d = r.draw;
+  console.log(`  draw ${d.secs} s: ${d.fps} fps (gap p50 ${d.gapP50Ms} / p95 ${d.gapP95Ms} ms), main ${d.mainMsPerFrame} ms a frame, long tasks ${d.longTasks} (${d.longTasksMs} ms)` +
+    (d.cpuPct ? `; CPU % ${Object.entries(d.cpuPct).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ')}; renderer + GPU process ${d.cpuMsPerFrame} ms a frame` : ''));
+}
 if (tapReach) {
   console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
   console.log(`    busiest: ${Object.entries(r.tapKBpsByPath).map(([p, k]) => `${p} ${k}`).join(' · ') || 'none'}`);
@@ -708,6 +823,81 @@ if (o.baseline) {
 if (o['write-baseline']) writeBaseline(o['write-baseline']);
 ws.close();
 await done(code);
+
+/**
+ * --matrix: runs this tool once per cell (GPU / software × Tap read only / blocked × core on / off; × before / after
+ * with --before), --repeat rounds in rotation, and gives one Markdown table: each number the median of the runs with
+ * min–max. Gives the exit code (0; 2 when no run of a cell gave numbers).
+ * Why (GPU audit 1.4, Tap #33): the matrix of 2026-12-13 ran from scratch scripts that a reboot clears; one run per
+ * cell on a loaded machine was noise. Rotation puts every cell, and before next to after, under the same load.
+ */
+async function runMatrix() {
+  const builds = o.before ? [['before', resolve(o.before)], ['after', dir]] : [[null, dir]];
+  for (const [, d] of builds) if (!existsSync(join(d, 'index.html'))) { console.error(`no index.html in ${d}`); return 2; }
+  const cells = [];
+  for (const gpu of [true, false]) for (const tap of ['read', 'blocked']) for (const core of ['on', 'off']) cells.push({ gpu, tap, core });
+  const rounds = Math.max(1, Number(o.repeat) || 3);
+  const out = mkdtempSync(join(tmpdir(), 'xtm-perf-matrix-'));
+  temps.push(out);
+  const self = new URL(import.meta.url).pathname;
+  const pass = ['--scenario', o.scenario, '--hash', o.hash, '--to', o.to, '--size', o.size, '--wait', o.wait, '--idle', o.idle, '--rounds', o.rounds, '--clicks', o.clicks, '--draw', String(drawSecs), ...(o['budget-file'] ? ['--budget-file', o['budget-file']] : [])];
+  const results = new Map(); // key → [run json]
+  const key = (c, b) => `${b ?? ''}|${c.gpu}|${c.tap}|${c.core}`;
+  const load = () => { try { return readFileSync('/proc/loadavg', 'utf8').split(' ')[0]; } catch { return '?'; } };
+  const loads = [load()];
+  const total = rounds * cells.length * builds.length;
+  const started = new Date();
+  let n = 0;
+  console.log(`matrix: ${cells.length} cells × ${builds.length} build(s) × ${rounds} rounds = ${total} runs (${o.scenario} ${o.hash}, draw ${drawSecs} s)`);
+  for (let i = 1; i <= rounds; i++) {
+    for (const c of cells) {
+      for (const [b, d] of builds) {
+        const f = join(out, `${++n}.json`);
+        const args = [self, ...pass, '--dir', d, '--core', c.core, '--json', f, ...(c.gpu ? ['--gpu'] : []), ...(c.tap === 'read' ? ['--live-read'] : [])];
+        const run = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: Number(o.wait) + (drawSecs + Number(o.idle) + 120) * 1000, killSignal: 'SIGINT' });
+        let j = null;
+        try { j = JSON.parse(readFileSync(f, 'utf8')); } catch { /* the run failed */ }
+        if (j) { if (!results.has(key(c, b))) results.set(key(c, b), []); results.get(key(c, b)).push(j); }
+        loads.push(load());
+        console.log(`  ${String(n).padStart(3)}/${total} round ${i} ${c.gpu ? 'GPU' : 'software'} ${c.tap} core ${c.core}${b ? ` ${b}` : ''}: ${j?.draw ? `${j.draw.fps} fps, ${j.draw.cpuMsPerFrame ?? '?'} ms CPU a frame` : `FAILED (exit ${run.status}${run.signal ? ` ${run.signal}` : ''}) ${(run.stderr || '').trim().split('\n').at(-1) ?? ''}`}  load ${loads.at(-1)}`);
+      }
+    }
+  }
+  /** The median (min–max) of one number over a cell's runs. Why: one run on a loaded machine is noise (S11). */
+  const mm = (runs, fn) => {
+    const xs = runs.map(fn).filter((x) => typeof x === 'number').sort((a, b) => a - b);
+    if (!xs.length) return '–';
+    const r1 = (x) => Math.round(x * 10) / 10;
+    const med = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
+    return `${r1(med)} (${r1(xs[0])}–${r1(xs.at(-1))})`;
+  };
+  const renderers = new Map();
+  for (const runs of results.values()) for (const j of runs) renderers.set(j.gpu ? 'GPU' : 'software', j.glRenderer);
+  const versions = [...new Set([...results.values()].flat().map((j) => j.version).filter(Boolean))];
+  const lines = [];
+  lines.push(`### XTM page matrix: ${o.scenario} \`${o.hash}\`, ${o.size}, draw ${drawSecs} s after ${o.wait} ms`);
+  lines.push('');
+  lines.push(`${started.toISOString().slice(0, 16).replace('T', ' ')} UTC; ${rounds} runs a cell in rotation${o.before ? ', before and after back to back' : ''}; load ${Math.min(...loads.map(Number).filter(Number.isFinite))}–${Math.max(...loads.map(Number).filter(Number.isFinite))} on ${(() => { try { return execFileSync('nproc').toString().trim(); } catch { return '?'; } })()} threads; build ${versions.join(', ') || '?'}${o.before ? ` (before ${builds[0][1]}, after ${builds[1][1]})` : ''}.`);
+  lines.push(`GPU: ${renderers.get('GPU') ?? '?'}. Software: ${renderers.get('software') ?? '?'}.`);
+  lines.push('Each number: the median of the runs (min–max). Tap "read only" = `--live-read` (GETs and streams, every POST failed); "blocked" = no request reaches a Tap. Core = `wbs-web-dsp.wasm` + `meter-dsp.wasm`: on with autoplay (muted), off failed.');
+  lines.push('');
+  lines.push(`| ${o.before ? 'build | ' : ''}Chrome | Tap | core | runs | fps | frame gap p95 ms | main ms a frame | long tasks ms | renderer % | GPU process % | CPU ms a frame |`);
+  lines.push(`|${o.before ? '---|' : ''}---|---|---|---|---|---|---|---|---|---|---|`);
+  let empty = 0;
+  for (const c of cells) {
+    for (const [b] of builds) {
+      const runs = results.get(key(c, b)) ?? [];
+      if (!runs.length) empty++;
+      const dr = (fn) => mm(runs, (j) => (j.draw ? fn(j.draw) : undefined));
+      lines.push(`| ${b ? `${b} | ` : ''}${c.gpu ? 'GPU' : 'software'} | ${c.tap === 'read' ? 'live, read only' : 'blocked'} | ${c.core} | ${runs.length}/${rounds} | ${dr((x) => x.fps)} | ${dr((x) => x.gapP95Ms)} | ${dr((x) => x.mainMsPerFrame)} | ${dr((x) => x.longTasksMs)} | ${dr((x) => x.rendererPct)} | ${dr((x) => x.gpuProcessPct)} | ${dr((x) => x.cpuMsPerFrame)} |`);
+    }
+  }
+  const md = lines.join('\n') + '\n';
+  console.log(`\n${md}`);
+  if (o.out) { writeFileSync(o.out, md); console.log(`table written: ${o.out}`); }
+  if (o.json) writeFileSync(o.json, JSON.stringify(Object.fromEntries(results), null, 1) + '\n');
+  return empty ? 2 : 0;
+}
 
 /** The numbers that a baseline holds. Why: the same two keys are written and compared (#99). */
 function baselineNumbers() { return { domElements: r.domElements, longTasksMs: r.longTasks.totalMs }; }

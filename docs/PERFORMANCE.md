@@ -40,6 +40,7 @@ node tools/perf-launch.mjs --budget-file loose.json           # change some budg
 ```
 
 - It prints the budget lines, the long tasks, the style, layout and script time, and the top self-time functions in `src/`.
+- Two drawing modes (GPU audit 1.2, #109): by default Chrome draws in software (`--disable-gpu`, SwiftShader WebGL), as CI does, and every budget and baseline is software; `--gpu` draws the way the user's Chrome does (ANGLE GL on the GPU; on Linux with NVIDIA, Chrome gets the NVIDIA EGL vendor file). The header prints the WebGL renderer, so a number always says which. `--matrix` (GPU audit 1.4) runs GPU / software × Tap read only / blocked × core on / off, `--repeat 3` in rotation (`--before DIR` for before / after back to back), and writes one Markdown table of medians with min–max (`--out FILE`).
 - `deploy.py` runs the `launch` scenario on `dist/` and warns over budget. It does not stop the deploy (`--no-perf` skips it).
 - CI runs the `launch` scenario against `docs/perf-baseline.json` (#99): the element count and the long-task total
   may grow at most 10 % over the committed baseline, or CI fails and prints both numbers (now and baseline). The best
