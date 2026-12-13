@@ -11,7 +11,9 @@
     "dev": "vite",
     "preview": "vite preview",
     "deploy": "./deploy.sh",
-    "build:dsp": "sh tools/build-web-dsp.sh"
+    "build:dsp": "sh tools/build-web-dsp.sh",
+    "test:modular": "node tools/modular-check.mjs",
+    "test": "npm run test:modular"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
