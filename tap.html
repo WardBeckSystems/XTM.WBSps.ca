@@ -2,7 +2,8 @@
 <!-- Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). -->
 <!-- The Tap page's own rack (Ward-Beck-Audio-Tap docs/INSTALL-PROFILES.md § 3, XTM.WBSps.ca#48): one stage, the
      wbs-ca theme, no footer, no meter bridge. src/tap/main.ts builds the racks. vite.tap.config.ts makes it one file
-     (dist-tap/tap.html) that the Tap serves at /tap. -->
+     (dist-tap/tap.html) that the Tap serves at /tap. data-wbs-tap-rack is the marker that the Tap's self-test and
+     release smoke run look for (Ward-Beck-Audio-Tap#14): keep it. -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -11,7 +12,7 @@
   <link rel="icon" href="data:,">
 </head>
 <body class="theme-wbs-ca tap-page">
-  <main class="meter-unit routing-unit tap-stage" id="tapStage" aria-label="The TAP's rack"></main>
+  <main class="meter-unit routing-unit tap-stage" id="tapStage" aria-label="The TAP's rack" data-wbs-tap-rack></main>
   <nav class="tap-keys" id="tapKeys" aria-label="Racks"></nav>
   <script type="module" src="/src/tap/main.ts"></script>
 </body>
