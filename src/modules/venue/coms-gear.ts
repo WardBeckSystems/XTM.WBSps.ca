@@ -52,6 +52,25 @@ const OLYMPIC = new Set(['hockey', 'tennis', 'pingpong', 'boxing', 'swimming', '
 const SPORT_PANELS: [number, number, string][] = [[0, -0.96, 'NEAR SID'], [0, 0.96, 'FAR SIDE'], [-0.55, -0.82, 'HOME'], [0.55, -0.82, 'AWAY'], [-0.96, -0.2, 'REF BOX']];
 const OLYMPIC_PANELS: [number, number, string][] = [[-0.7, 0.7, 'FAR L'], [0.7, 0.7, 'FAR R'], [0.96, -0.2, 'FAR END']];
 
+/** the INTERCOM's own names of its turrets and panels (COMS.WBSps.ca: typed on their screens, `xtm.coms.names`,
+ *  STN<n> / PNL<n>), read again at most once a second */
+let comsNames: Record<string, string> = {}, namesAt = 0;
+const comsName = (k: string): string => {
+  const now = performance.now();
+  if (now - namesAt > 1000) {
+    namesAt = now;
+    try { comsNames = JSON.parse(localStorage.getItem('xtm.coms.names') ?? '{}') ?? {}; } catch { comsNames = {}; }
+  }
+  return comsNames[k] ?? '';
+};
+/** what stands over a turret or panel (user, 2026-12-12: "these should show up as announcer and the name of the
+ *  panel"): ANNOUNCER and the turret's name, the panel's own name; their numbers only while unnamed */
+const gearLabel = (o: { kind: GearKind; n: number }): string => {
+  if (o.kind === 'STN') { const nm = comsName(`STN${o.n}`); return nm ? `ANNOUNCER ${nm}` : `ANNOUNCER ${o.n}`; }
+  if (o.kind === 'PNL') return comsName(`PNL${o.n}`) || `PANEL ${o.n}`;
+  return 'PRESS FEED';
+};
+
 /** a gear's name: the user's (the editor), else its own */
 const nameOf = (o: Gear, own?: GearStore) => own?.of(gearId(o)).name || o.name;
 /** what the editor and the hand find: a gear on the screen */
@@ -163,7 +182,7 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
     if (o.kind === 'STN') headsetIcon(g, tx, ty - w * m * 0.25, Math.max(9 * dpr, w * m * 0.7), c.ink, lamp);
     g.fillStyle = c.ink; g.font = d.font(Math.min(13 * dpr, w * m * 0.45)); g.textAlign = 'center'; g.textBaseline = 'bottom';
     const top = o.kind === 'STN' ? ty - w * m * 0.65 : ty;
-    g.fillText(o.kind === 'STN' ? `M7886 ${o.n}` : o.kind === 'PNL' ? `M7880 ${o.n}` : 'PRESS FEED', tx, top - 2 * dpr);
+    g.fillText(gearLabel(o), tx, top - 2 * dpr);
     const own0 = o.kind === 'STN' ? `STN ${o.n}` : o.kind === 'PNL' ? `PNL ${o.n}` : 'PRESS';
     if (name !== own0) { g.textBaseline = 'top'; g.fillText(name, lx, ly + w * m * 0.2); }
     hits.push({ kind: o.kind, n: o.n, x: tx, y: ty, r: Math.max(12 * dpr, bw * m * 0.7), name });
