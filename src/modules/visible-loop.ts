@@ -18,6 +18,8 @@
  * the feeds, the insert racks and almost all module faces (web/).
  */
 
+import { inputPending } from '../app/after-paint';
+
 /** A callback for a change of show state. */
 type Fn = (shown: boolean) => void;
 /** The state of one watched element: on screen (seen), on screen and tab showing (on), and its callbacks. */
@@ -127,11 +129,17 @@ abstract class WhileShown {
   protected abstract stop(): void;
 }
 
-/** Runs setInterval(fn, ms) while one or more watched elements show. fn runs at once when one comes on screen. Why: the polls of the racks and views. */
+/**
+ * Runs setInterval(fn, ms) while one or more watched elements show. fn runs at once when one comes on screen. A tick
+ * when a click or a key waits for the page is skipped (#75: a poll in the frame of a click delays its paint); the
+ * next tick comes `ms` later. Why: the polls of the racks and views.
+ */
 export class ShownTimer extends WhileShown {
   private t = 0;
   constructor(private ms: number, private fn: () => void) { super(); }
-  protected start(): void { this.fn(); this.t = window.setInterval(this.fn, this.ms); }
+  /** One tick of the interval. Why: it runs fn only when no click or key waits (#75). */
+  private tick = (): void => { if (!inputPending()) this.fn(); };
+  protected start(): void { this.fn(); this.t = window.setInterval(this.tick, this.ms); }
   protected stop(): void { window.clearInterval(this.t); this.t = 0; }
 }
 

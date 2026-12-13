@@ -16,6 +16,7 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 6 | [#40 layout thrashing](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/40) | done 26.12.12: > 1 s reflow in `size`, 2 s in footer fit; 0 loops that alternate (`check-layout-reads.mjs`); the fitters in #84-#87 | read all, then write; one fit a frame (`frame-batch.ts`) |
 | 7 | [#41 layout shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/41) | CLS 0.127 on `#dbfsStage` | CLS < 0.05 |
 | 8 | [#45 render-blocking CSS](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/45) | 473 kB, every theme, 51 `:has()` | < 150 kB critical CSS |
+| 9 | [#75 INP after clicks](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/75) | done 26.12.13: INP 302 ms (user), 584-888 ms (`clicks` scenario), ~98 % presentation delay | INP < 200 ms: 72-120 ms |
 | — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
 
 ## Measure: `tools/perf-launch.mjs`
@@ -28,12 +29,16 @@ node tools/perf-launch.mjs                                    # launch, #fadersr
 node tools/perf-launch.mjs --dir /tmp/build --scenario tab --to '#coms'
 node tools/perf-launch.mjs --dir /tmp/build --scenario switches --hash '#coms' --to '#routing,#discovery,#filters,#monitoring,#data'
 node tools/perf-launch.mjs --dir /tmp/build --scenario fader  # also: placement; --live lets the Tap through
+node tools/perf-launch.mjs --dir /tmp/build --scenario clicks --size 1920x1080 --clicks 16   # INP of real clicks
 node tools/perf-launch.mjs --budget-file loose.json           # change some budgets (JSON keys as in --help)
 ```
 
 - It prints the budget lines, the long tasks, the style, layout and script time, and the top self-time functions in `src/`.
 - `deploy.py` runs the `launch` scenario on `dist/` and warns over budget. It does not stop the deploy (`--no-perf` skips it).
-- No scenario clicks a key. `placement` sends an `xtm-pick` event: with `--live` that changes the Tap's place.
+- Only `clicks` clicks keys: the footer drop-up keys and the side panels' group keys, which change the view only. It
+  never clicks a key named ENGAGE, POWER, START or ON. The page's capture (microphone, a shared tab) is refused, as
+  a user who says no: a capture picker in a headless page holds every input after it.
+- `placement` sends an `xtm-pick` event: with `--live` that changes the Tap's place.
 
 Already done (26.12.10-16 … -19): page-side IS-07 tally scan off; no build-time polls in ten views; footer key sizes
 measured once and fitted once a frame; APK side keys read-then-write; strip meters sized read-then-write; faders
@@ -65,6 +70,14 @@ argument on a big subtree (html, body, a stage, `.routing-unit`, a bay, a rack, 
 Left: `.routing-unit:has(.wbs-bay)` (3 rules, `wbs-modules.css`) and the FADERS + FADER ROUTE `html:has(...)`
 (`faders.css`), listed in `HAS_BIG_LEFT` until a class set by the JS takes their place.
 
+Click to paint (#75, 26.12.13): a click lights its key at once and the switch runs after that paint
+(`src/app/after-paint.ts` `afterPaint`: a task queued from the next frame, so it runs after the frame is on screen).
+The footer keys, the group keys, the bank keys and the side panels' keys do this (`lower-unit-switcher.ts`
+`switchSoon` / `pickSoon`: the last click of a kind before the paint wins). A `ShownTimer` poll skips a tick while a
+click or a key waits (`inputPending`, Chrome's `isInputPending`). The `clicks` scenario, 16 clicks, 3 runs at
+1920 x 1080: INP 720-888 → 80-112 ms; at 1400 x 900 on `#coms`: 584-712 → 72-120 ms. The first show of a view is
+still built in one task after the paint (lazy mount): a click in that task waits for it (#43, #46).
+
 ## Rules for new code
 
 - A view builds when it is first shown, never at launch; off screen it does no work (`visible-loop.ts`).
@@ -73,6 +86,8 @@ Left: `.routing-unit:has(.wbs-bay)` (3 rules, `wbs-modules.css`) and the FADERS 
   never alternate in a loop. A fitter that runs outside a ResizeObserver queues its reads with `measure()` and its
   writes with `mutate()` (`src/app/frame-batch.ts`): one layout a frame. `tools/check-layout-reads.mjs` (CI, a warning
   now) finds a loop that reads layout and writes styles; a correct one carries `layout-ok: <reason>`.
+- A click handler changes its own key (lit) and gives the rest to `afterPaint()` (`src/app/after-paint.ts`): never
+  a rack switch, a re-render or a Tap request in the click's task or in its requestAnimationFrame (#75).
 - Redraw by updating in place (`putText`, `putVar`, `classList.toggle`); rebuild HTML only when the shape changes.
 - A list of choices is filled when it is opened, not carried by every closed picker.
 - What the TAP knows, the TAP sends: small answers, only when changed, only while wanted.

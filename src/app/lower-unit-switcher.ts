@@ -65,6 +65,7 @@ import { PLACES } from '../../PLACE.PLACES.WBSps.ca/web';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
 import { BANK, BANKS, bankLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
 import { measure, mutate } from './frame-batch';
+import { afterPaint } from './after-paint';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -846,7 +847,10 @@ export function initLowerUnitSwitcher(): void {
     const k = (e.target as Element).closest<HTMLElement>('[data-bank]');
     if (!k) return;
     e.preventDefault(); e.stopPropagation();
-    bankTo(+k.dataset.bank!);
+    // the bank key lit at once, the banking after that paint (#75)
+    banksEl.querySelectorAll<HTMLElement>('[data-bank]').forEach((x) => { const on = x === k; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); x.querySelector('.footer-view-led')?.classList.toggle('lit-green', on); });
+    const b = +k.dataset.bank!;
+    switchSoon('bank', () => bankTo(b));
   });
   function paintBanks(show: boolean): void {
     const was = banksEl.hidden;
@@ -899,7 +903,7 @@ export function initLowerUnitSwitcher(): void {
   };
   menu?.querySelectorAll<HTMLElement>('[data-nmos]').forEach((b) => b.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
-    tabWanted = b.dataset.nmos!; openGroup(null); setMode('discovery', 0);
+    tabWanted = b.dataset.nmos!; openGroup(null); switchSoon('view', () => setMode('discovery', 0));
   }));
   groups.forEach((g) => g.querySelector('.fv-group-btn')?.addEventListener('click', (e) => {
     e.preventDefault();
@@ -907,10 +911,10 @@ export function initLowerUnitSwitcher(): void {
     const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
     // (and PANELS: its tab of M7880 line panels)
-    if (!keys.length && (g.dataset.group === 'TURRETS' || g.dataset.group === 'PANELS')) { tabWanted = g.dataset.group; setMode('coms', 0); return; }
+    if (!keys.length && (g.dataset.group === 'TURRETS' || g.dataset.group === 'PANELS')) { tabWanted = g.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
     // NMOS before the DISCOVERY bay was laid out: open it, at its first NMOS tab once it has them (rack-pages)
     // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
-    if (!keys.length && DV_TAB_GROUPS.has(g.dataset.group ?? '')) { tabWanted = g.dataset.group!; setMode('discovery', 0); return; }
+    if (!keys.length && DV_TAB_GROUPS.has(g.dataset.group ?? '')) { tabWanted = g.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
     if (g.dataset.group === 'PLACEMENT') {
@@ -923,7 +927,7 @@ export function initLowerUnitSwitcher(): void {
       const at = all.findIndex((k) => (k.dataset.pickView ? k.dataset.pickView === showing && k.dataset.pick === picked(showing) : k.dataset.view === showing && pageOf(k) === (b ? pageB : currentPage)));
       const next = all.length ? all[at < 0 ? all.findIndex((k) => k.dataset.view === placeNow() || k.dataset.pickView === placeNow()) : (at + 1) % all.length] : undefined;
       if (next && at >= 0 || next && PLACE_VIEWS.includes(showing)) next.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b }));
-      else if (b) putB(PLACE_VIEWS.includes(rackB) ? placeNext(rackB) : placeNow(), 0); else setMode(placeNow(), 0);
+      else if (b) { const v = PLACE_VIEWS.includes(rackB) ? placeNext(rackB) : placeNow(); switchSoon('view', () => putB(v, 0)); } else { const v = placeNow(); switchSoon('view', () => setMode(v, 0)); }
       groups.forEach((x) => { x.classList.remove('open'); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', 'false'); });
       return;
     }
@@ -956,7 +960,8 @@ export function initLowerUnitSwitcher(): void {
     // this group's view showing: its list opens (a group of one view has nothing to step to)
     if (!open) { if (keys.length > 1) openGroup(g); return; }
     keys[(keys.indexOf(on) + 1) % keys.length]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b }));
-    groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); });
+    // the list stays open: after the switch, which shuts the lists (the switch runs after the click's paint, #75)
+    switchSoon('then', () => groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); }));
   }));
   document.addEventListener('click', (e) => { if (!groups.some((g) => g.contains(e.target as Node))) groups.forEach((g) => g.classList.remove('open')); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') groups.forEach((g) => g.classList.remove('open')); });
@@ -1130,6 +1135,42 @@ export function initLowerUnitSwitcher(): void {
   };
   // a page that goes (a refresh, a closed tab) keeps the last view in its address
   window.addEventListener('pagehide', writeAddress);
+  /** the switches that clicks asked for, by kind ('view', 'bank', 'then'), run after the click's paint (switchSoon) */
+  const due = new Map<string, () => void>();
+  let dueCancel: (() => void) | null = null;
+  /** Runs the switches that clicks asked for, in the order asked. Why: see switchSoon. */
+  const flushSwitch = () => {
+    dueCancel?.(); dueCancel = null;
+    const jobs = [...due.values()];
+    due.clear();
+    for (const job of jobs) job();
+  };
+  /**
+   * Runs a click's switch after the click's key is painted lit.
+   * Why: #75: INP 302 ms, 289 ms of it presentation delay: the rack switch ran in the click's frame.
+   * A later click of the same kind before that paint replaces it (the last wins); 'then' jobs (a list kept open
+   * after the switch) run after the switch.
+   */
+  const switchSoon = (kind: string, go: () => void) => {
+    if (kind === 'then') { if (!dueCancel) { go(); return; } const was = due.get('then'); due.delete('then'); due.set('then', was ? () => { was(); go(); } : go); }
+    else { due.delete(kind); due.set(kind, go); const then = due.get('then'); if (then) { due.delete('then'); due.set('then', then); } }
+    dueCancel ??= afterPaint(flushSwitch);
+  };
+  /**
+   * Lights a footer key at once, as setMode will light it: the key and its LED, the others of its rack off.
+   * Why: #75: the lit key is what the click paints first; setMode after the paint lights all keys again.
+   */
+  const lightNow = (btn: HTMLElement, b: boolean) => {
+    const cls = b ? 'active-b' : 'active';
+    for (const k of document.querySelectorAll<HTMLElement>(`#footerViewMenu [data-view].${cls}`)) {
+      if (k === btn) continue;
+      k.classList.remove(cls);
+      if (!b) { k.setAttribute('aria-checked', 'false'); k.querySelector('.footer-view-led')?.classList.remove('lit-green'); }
+    }
+    btn.classList.add(cls);
+    if (!b) { btn.setAttribute('aria-checked', 'true'); btn.querySelector('.footer-view-led')?.classList.add('lit-green'); }
+    btn.closest('.fv-group')?.classList.add(b ? 'on-b' : 'on');
+  };
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
     settingMode++;
     try { setModeIn(mode, page, asked); } finally { settingMode--; }
@@ -1383,12 +1424,13 @@ export function initLowerUnitSwitcher(): void {
    * per panel, the last pick wins; a group key pushed again cycles on from the pick still to come.
    */
   let pend: { seg: number; row: Row; v: LowerUnitMode; p: number; go: () => void } | null = null;
-  let pendRaf = 0;
-  const flushPick = () => { cancelAnimationFrame(pendRaf); pendRaf = 0; const x = pend; pend = null; if (x) alone(x.go); };
+  let pendCancel: (() => void) | null = null;
+  const flushPick = () => { pendCancel?.(); pendCancel = null; const x = pend; pend = null; if (x) alone(x.go); };
+  // after the frame that paints the pushed key (#75: in a requestAnimationFrame the switch held that paint back)
   const pickSoon = (seg: number, row: Row, v: LowerUnitMode, p: number, go: () => void) => {
     if (pend && (pend.seg !== seg || pend.row !== row)) flushPick();
     pend = { seg, row, v, p, go };
-    pendRaf ||= requestAnimationFrame(flushPick);
+    pendCancel ??= afterPaint(flushPick);
   };
   // one rack on screen: what it shows now (rackA keeps its last view under the LOUDNESS, a stale place to cycle on from)
   const slotNow = (seg: number, row: Row): [LowerUnitMode, number] => (pend && pend.seg === seg && pend.row === row ? [pend.v, pend.p]
@@ -1412,6 +1454,8 @@ export function initLowerUnitSwitcher(): void {
         el.querySelectorAll('.apk-side-group.open').forEach((g) => g.classList.remove('open'));
         const v = item.dataset.view as LowerUnitMode, p = +(item.dataset.page || 0);
         if (elsewhere(seg, row).has(v)) return; // on another rack: that rack's, not this menu's
+        // the item lit at once (#75); the panel is painted again after the switch
+        item.closest('.apk-side-list')?.querySelectorAll<HTMLElement>('.apk-side-item').forEach((b) => { const on = b === item; b.classList.toggle('on', on); b.querySelector('.footer-view-led')?.classList.toggle('lit-green', on); });
         pickSoon(seg, row, v, p, () => { if (row === 'l') putL(v, p); else if (seg) { place(seg, row, [v, p]); leadIf(v, p); setMode(currentMode, currentPage, false); } else if (row === 'a') setMode(v, p); else putB(v, p); });
         return;
       }
@@ -1547,8 +1591,11 @@ export function initLowerUnitSwitcher(): void {
     // open the rack into another window … like a pop out"); one window a rack, a second click brings it forward
     if (m.ctrlKey || m.metaKey) { popOut(v, pageOf(btn), btn.querySelector('.footer-view-name')?.textContent ?? ''); return; }
     // quadrants: Shift + click puts the view in the right-hand rack
-    if (m.shiftKey && twoRacks() && v !== 'loudness') { putB(v, pageOf(btn)); return; }
-    setMode(v, pageOf(btn));
+    // the key lit at once, the switch after that paint (#75)
+    if (m.shiftKey && twoRacks() && v !== 'loudness') { lightNow(btn, true); const p = pageOf(btn); switchSoon('view', () => putB(v, p)); return; }
+    lightNow(btn, false);
+    const p = pageOf(btn);
+    switchSoon('view', () => setMode(v, p));
   };
   menu?.addEventListener('click', viewClick);
 

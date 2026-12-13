@@ -15,13 +15,17 @@
  *  - Prints the top self-time functions, mapped through the source map to `src/` file and line.
  *  - Exits 1 when a number is over budget, 0 when all are in budget, 2 on a usage or start error.
  *
- * Scenarios (no scenario clicks a key; none touches ENGAGE, POWER or START):
+ * Scenarios (only 'clicks' clicks keys, and only the keys that change the view; none touches ENGAGE, POWER or START):
  *  - launch     load the address and wait.
  *  - tab        after launch, change the address to another view (`--to`) and time the switch.
  *  - switches   after launch, open each view of `--to` (a comma list) once, then go round them `--rounds` times and
  *               time each switch again: the median and the max (#86: a view that was shown before switches in under 50 ms).
  *  - fader      after launch, open #faders, move one fader level to its own value (no change) and time the release.
  *  - placement  after launch, open #places and pick another place with the `xtm-pick` event; time the rebuild.
+ *  - clicks     after launch, click the footer's drop-up keys and the side panels' group keys (real mouse clicks through
+ *               DevTools, `--clicks` of them), and read the browser's Event Timing entries: the INP (the slowest click
+ *               to its next paint) and its split: input delay, handler, presentation (#75). These keys only change
+ *               the view; the scenario never clicks a key whose name says ENGAGE, POWER, START or ON.
  *  With the Tap blocked (the default) `fader` and `placement` time only the page. With `--live` the page also
  *  talks to the Tap: the placement pick then changes the Tap's place. Use `--live` only when that is safe.
  *
@@ -29,7 +33,8 @@
  *   domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
  *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
- *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live).
+ *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live),
+ *   inpMs 200 (the slowest click to its next paint, 'clicks').
  *
  * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle
  * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE when given
@@ -40,6 +45,7 @@
  *     node tools/perf-launch.mjs                                   # launch, #fadersroute+b=openfield, own build
  *     node tools/perf-launch.mjs --dir dist --scenario tab --to '#coms'
  *     node tools/perf-launch.mjs --dir dist --scenario switches --to '#routing,#discovery,#filters' --rounds 4
+ *     node tools/perf-launch.mjs --dir dist --scenario clicks --size 1920x1080 --clicks 16
  *     node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json
  *
  * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
@@ -54,14 +60,15 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20 };
+const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200 };
 
-const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement] [--dir BUILD] [--hash '#view'] [options]
-  --scenario S     launch (default), tab, switches, fader or placement
+const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement|clicks] [--dir BUILD] [--hash '#view'] [options]
+  --scenario S     launch (default), tab, switches, fader, placement or clicks
   --dir BUILD      measure this built folder (default: build the XTM into a scratch folder with source maps)
   --hash ADDR      the address to load (default '#fadersroute+b=openfield')
   --to ADDR        the view that 'tab' switches to (default '#coms'); for 'switches' a comma list
   --rounds N       'switches': the times round the views of --to after the first visit (default 3)
+  --clicks N       'clicks': the number of key clicks (default 16)
   --size WxH       window size in CSS pixels (default 1600x1000)
   --wait MS        wait after load before the numbers are read (default 9000)
   --idle S         seconds of idle traffic for the flow rate, with --live (default 10)
@@ -75,12 +82,12 @@ const { values: o } = parseArgs({
   options: {
     scenario: { type: 'string', default: 'launch' }, dir: { type: 'string' }, hash: { type: 'string', default: '#fadersroute+b=openfield' },
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
-    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, live: { type: 'boolean' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
+    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
     json: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   },
 });
 if (o.help) { console.log(HELP); process.exit(0); }
-if (!['launch', 'tab', 'switches', 'fader', 'placement'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
+if (!['launch', 'tab', 'switches', 'fader', 'placement', 'clicks'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
 
 const budget = { ...BUDGET, ...(o['budget-file'] ? JSON.parse(readFileSync(o['budget-file'], 'utf8')) : {}) };
 const port = () => 20000 + Math.floor(Math.random() * 20000);
@@ -186,10 +193,18 @@ if (!o.live) {
 }
 await send('Page.enable');
 await send('Performance.enable');
+
 // The observers start before the first script of the page, so that no long task or layout shift is missed.
-await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__perf={lt:[],ls:[]};addEventListener('hashchange',()=>performance.mark('xtm-switch'));try{
+// The page captures nothing: the first click starts the page's audio, which asks for the microphone, then for a tab to
+// share (getDisplayMedia); that picker in a headless page holds every input after it ('clicks'). Both are refused here,
+// as a user who says no: the page then plays its internal tone.
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__perf={lt:[],ls:[],ev:[]};addEventListener('hashchange',()=>performance.mark('xtm-switch'));try{
 new PerformanceObserver(l=>l.getEntries().forEach(e=>__perf.lt.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true});
 new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)__perf.ls.push([e.startTime,e.value,(e.sources||[]).map(s=>s.node&&(s.node.id||s.node.nodeName)).filter(Boolean).join(',')])})).observe({type:'layout-shift',buffered:true});
+}catch(e){}try{
+const no=()=>Promise.reject(new DOMException('the perf measure captures nothing','NotAllowedError'));navigator.mediaDevices.getUserMedia=no;navigator.mediaDevices.getDisplayMedia=no;
+}catch(e){}try{
+new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(e.interactionId)__perf.ev.push([e.interactionId,e.name,e.startTime,e.processingStart,e.processingEnd,e.duration])})).observe({type:'event',durationThreshold:16,buffered:true});
 }catch(e){}` });
 await send('Profiler.enable');
 await send('Profiler.setSamplingInterval', { interval: 500 });
@@ -216,7 +231,7 @@ const launch = await evalPage(`(()=>{
     criticalCssKB:Math.round(css.reduce((a,e)=>a+(e.decodedBodySize||e.encodedBodySize||0),0)/1024)}})()`);
 Object.assign(r, launch, { longTasks: await longTasks(0) });
 
-// 3. The scenario after launch. Each one changes the address or sends an event; none clicks a key.
+// 3. The scenario after launch. Each one changes the address or sends an event; 'clicks' clicks view keys only.
 const pageNow = () => evalPage('performance.now()');
 /**
  * Waits until the page had no long task for 1 s (at most 15 s).
@@ -287,6 +302,11 @@ if (o.scenario === 'tab') {
   if (r.placementMs === null) r.note = 'no place to pick (no [data-pick] keys)';
   await sleep(1000);
   r.placementLongTasks = await longTasks(from);
+} else if (o.scenario === 'clicks') {
+  await settle();
+  r.clicks = await clickKeys(Number(o.clicks));
+  await sleep(1500);
+  Object.assign(r, await inp());
 }
 
 // 4. The idle Tap traffic (only when the page can reach the Tap).
@@ -304,6 +324,55 @@ r.layoutMs = Math.round((metrics.LayoutDuration ?? 0) * 1000);
 r.scriptMs = Math.round((metrics.ScriptDuration ?? 0) * 1000);
 const { profile: cpu } = await send('Profiler.stop');
 r.top = topSelf(cpu, Number(o.top));
+
+/**
+ * Clicks up to N keys that only change the view: each footer drop-up key, then each side panel group key, round again
+ * until N clicks. A click is a real mouse press and release (DevTools Input), so the browser times it (Event Timing).
+ * Why: #75: INP 302 ms on the user's clicks; the address scenarios do not go through a click handler or its paint.
+ * A key whose name says ENGAGE, POWER, START or ON is never clicked (they switch audio on: never in a headless page).
+ */
+async function clickKeys(n) {
+  const done = [];
+  r.views = new Set();
+  for (let i = 0; done.length < n && i < n * 2; i++) {
+    const at = await evalPage(`(()=>{const ks=[...document.querySelectorAll('.fv-group:not(.fv-find) > .fv-group-btn, .apk-side:not([hidden]) .apk-side-key')]
+      .filter(k=>k.getClientRects().length&&!/\\b(ENGAGE|POWER|START|ON)\\b/i.test(k.textContent||''));
+      if(!ks.length)return null;const k=ks[${i}%ks.length],b=k.getBoundingClientRect();
+      if(b.width<2||b.height<2||b.bottom<0||b.top>innerHeight)return null;
+      return {x:b.left+b.width/2,y:b.top+b.height/2,name:(k.textContent||'').trim().replace(/\\s+/g,' ').slice(0,30)}})()`);
+    if (!at) continue;
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y });
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'left', buttons: 1, clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'left', buttons: 0, clickCount: 1 });
+    done.push(at.name);
+    await sleep(700);
+    // the view the click left (the address is written when the page is idle): clicks that show nothing time nothing
+    r.views.add(await evalPage('location.hash.split("/")[0]'));
+  }
+  r.views = [...r.views];
+  return done;
+}
+
+/**
+ * Reads the Event Timing entries of the clicks: per interaction the longest entry, the INP (the slowest; with under
+ * 50 clicks the INP is the slowest one), the median, and the split of the slowest: input delay (to the handler),
+ * handler (processing), presentation (from the handler's end to the paint).
+ * Why: #75: the user's INP was mostly presentation delay (289 of 302 ms): work after the handler, before the paint.
+ */
+async function inp() {
+  const ev = await evalPage('__perf.ev');
+  const by = new Map();
+  for (const [iid, name, st, ps, pe, dur] of ev) if (!by.has(iid) || by.get(iid).dur < dur) by.set(iid, { name, st, ps, pe, dur });
+  const all = [...by.values()].sort((a, b) => a.dur - b.dur);
+  const w = all.at(-1);
+  const ms = (x) => Math.round(x * 10) / 10;
+  return {
+    // no click over 16 ms: under the threshold, so 0 here (null when no key was clicked)
+    interactions: all.length, inpMs: w ? w.dur : (r.clicks?.length ? 0 : null), inpMedianMs: all.length ? all[Math.floor(all.length / 2)].dur : null,
+    inpSplit: w ? { event: w.name, inputDelayMs: ms(w.ps - w.st), handlerMs: ms(w.pe - w.ps), presentationMs: ms(w.st + w.dur - w.pe) } : null,
+    inpAll: [...all].sort((a, b) => a.st - b.st).map((x) => x.dur), // in the order of the clicks
+  };
+}
 
 /**
  * Reads the trace of the switches: the task of each switch (the 'hashchange' task, marked by the page at its start,
@@ -387,7 +456,7 @@ function mapOf(file) {
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
   ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
-  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps],
+  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
@@ -406,6 +475,10 @@ if (r.switchTimes) {
   console.log(`  each switch (mean, all the page's work then): ${w.layouts} layouts ${w.layoutMs} ms, ${w.styleRecalcs} style recalcs ${w.styleMs} ms, script ${w.scriptMs} ms`);
   const t = r.switchTrace;
   console.log(`  trace: ${t.handlers} switch handlers, median ${t.handlerMedianMs} ms, max ${t.handlerMaxMs} ms; forced recalcs/layouts inside them ${t.forcedInside} (${t.forcedInsideMs} ms, max ${t.forcedInsideMaxMs} ms)`);
+}
+if (r.clicks) {
+  console.log(`  clicks: ${r.clicks.length} (${[...new Set(r.clicks)].join(', ')}); ${r.interactions} timed over 16 ms; ${r.views.length} views shown after them`);
+  if (r.inpSplit) console.log(`  INP ${r.inpMs} ms (median ${r.inpMedianMs} ms; in click order ${r.inpAll.join(', ')}); the slowest (${r.inpSplit.event}): input delay ${r.inpSplit.inputDelayMs} ms, handler ${r.inpSplit.handlerMs} ms, presentation ${r.inpSplit.presentationMs} ms`);
 }
 if (r.note) console.log(`  note: ${r.note}`);
 console.log('  top self time:');
