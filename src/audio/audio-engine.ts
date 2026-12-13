@@ -114,7 +114,7 @@ export class XtmAudioEngine {
 
   // The PPM physics (IEC 60268-10 Type IIb Nordic / BBC).
   ppmAttack: number = 0.005; // 5 ms attack (calculateCoefficients computes it again)
-  ppmType: 1 | 2 = 2; // 1 = DIN 45406 Type I, 2 = BBC BS 4297 Type II
+  ppmType: 1 | 2 | 3 | 4 = 2; // 1 = DIN 45406 Type I, 2 = BBC BS 4297 Type II, 3 = Nordic N9, 4 = fast peak
   ppmBallisticPreset: string = 'type2';
   ppmDecayDbPerSec: number = 24 / 2.8; // 24 dB in 2.8 s
   peakSensTrim: number = 0.0; // dB; 0 = the nominal reference alignment
