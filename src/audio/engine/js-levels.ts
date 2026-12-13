@@ -14,11 +14,10 @@ import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissaj
 import { kHighPassStep, kShelfStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
 import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalGain } from './reference';
+import { rmsDbOf } from './block-rms';
 
 /** Gives a peak magnitude in dBFS (-120 at silence). */
 const peakDbfs = (m: number): number => m > 1e-6 ? 20 * Math.log10(m) : -120;
-/** Gives the RMS of a block in dB (min. -60). */
-const rmsDbOf = (sumSq: number, len: number): number => sumSq > 0 ? Math.max(-60, 10 * Math.log10(sumSq / len)) : -60;
 
 /** Meters one block and replaces engine.currentLevels with the result. Why: the fallback when the WASM DSP is not ready. */
 export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inputR: Float32Array): void {

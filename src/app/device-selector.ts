@@ -314,7 +314,8 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       if (routerInst) {
         xmxlDisconnect = connectXmxlStream(routerInst, (d: any) => {
           setTapChannels(d.channels_db);
-          if (audio.currentLevels) {
+          // One writer at a time: while an MXL feed meters, the engine writes the levels, not this stream (#77).
+          if (audio.currentLevels && !audio.mxlFeed) {
             const vuL = typeof d.left_vu === 'number' ? d.left_vu : -2;
             const vuR = typeof d.right_vu === 'number' ? d.right_vu : -2;
             const dbL = typeof d.left_db === 'number' ? d.left_db : -20;
@@ -380,7 +381,8 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
 
       const applyLevels = (d: any) => {
         setTapChannels(d.channels_db);
-        if (audio.currentLevels) {
+        // One writer at a time: while an MXL feed meters, the engine writes the levels, not this stream (#77).
+        if (audio.currentLevels && !audio.mxlFeed) {
           const vuL = typeof d.left_vu === 'number' ? d.left_vu : -42;
           const vuR = typeof d.right_vu === 'number' ? d.right_vu : -42;
           const dbL = typeof d.left_db === 'number' ? d.left_db : -60;

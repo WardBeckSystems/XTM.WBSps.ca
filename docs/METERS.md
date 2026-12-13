@@ -20,6 +20,12 @@ The XTM's needles, bars and dials, and the rules they are built by. Read this be
 7. **N channels.** Every metering point shows as many bars as its source has (1 … 64; 5.1 is the everyday case);
    only the edges (sound cards, the two-needle VUs) stay stereo, with the channel bars beside them.
 8. **Lazy.** Nothing is drawn for a meter that is not on screen; a needle is written only when its angle moved.
+9. **One writer of the levels.** `engine.currentLevels` has one writer at a time. While an MXL feed meters
+   (`engine.mxlFeed`), only the engine's block processor writes it (`wasm-levels.ts` or `js-levels.ts`); the TAP's
+   level stream (`device-selector.ts`) writes it only when no feed meters. The two paths give the same values,
+   RMS included (`block-rms.ts`), and the ballistics and the loudness use the rate of the samples they get
+   (`meterRate`: the feed's rate during a feed, else the context's rate). The page load never sets the
+   sensitivity: the model keeps it, and the knobs only draw it. Test: `tools/check-meter-rms.mjs`.
 
 ## Where things are
 

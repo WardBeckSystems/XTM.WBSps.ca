@@ -13,7 +13,7 @@
 import type { XtmAudioEngine } from '../audio-engine';
 import { METER_BLOCK_FRAMES, WORKLET_PROCESSOR_NAME } from './worklet-source';
 import { syncMeterPause, wireMeterPort } from './meter-port';
-import { initWorklet } from './context';
+import { initWorklet, tuneMeterRate } from './context';
 import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
 import { clearLufsAccumulators } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { createCurrentLevels } from './types';
@@ -157,6 +157,7 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
     engine.mxlFeed.stop();
     engine.mxlFeed = null;
     syncMeterPause(engine); // the graph's own input goes to the meters again
+    if (engine.ctx && engine.ctx.sampleRate !== engine.mxlRate) tuneMeterRate(engine); // back to the context's rate (#77)
   }
   if (engine.sweepTimer) {
     clearInterval(engine.sweepTimer);

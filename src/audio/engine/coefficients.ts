@@ -14,10 +14,21 @@ import { computePhaseAlpha } from '../../../Phase.WBSps.ca/web/dsp/phase-correla
 import { computeKWeightingCoefficients } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
 import { computeLufsTimeConstants } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 
-/** Computes the coefficients for the sample rate of the engine's context. It does nothing without a context. */
+/**
+ * Gives the rate of the samples the meters get: the MXL feed's rate while a feed meters, else the context's rate
+ * (null without a context).
+ *
+ * Why: an MXL feed does not go through the context, so its rate can be another (issue #77).
+ */
+export function meterRate(engine: XtmAudioEngine): number | null {
+  if (engine.mxlFeed) return engine.mxlRate;
+  return engine.ctx ? engine.ctx.sampleRate : null;
+}
+
+/** Computes the coefficients for the rate of the metered samples (meterRate). It does nothing when there is no rate. */
 export function calculateCoefficients(engine: XtmAudioEngine): void {
-  if (!engine.ctx) return;
-  const fs = engine.ctx.sampleRate;
+  const fs = meterRate(engine);
+  if (!fs) return;
   computeVuCoefficients(engine, fs);
   computeDefaultPpmCoefficients(engine, fs);
   computePhaseAlpha(engine, fs);

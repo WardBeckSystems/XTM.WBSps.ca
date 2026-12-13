@@ -10,6 +10,7 @@
 
 import type { XtmAudioEngine } from '../audio-engine';
 import { vuDbOf } from '../../../VU.WBSps.ca/web/ballistics/vu';
+import { blockRmsDb } from './block-rms';
 import { phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
 import {
   LUFS_ABSOLUTE_GATE_Z,
@@ -38,6 +39,9 @@ export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, i
   lv.dbfs[1] = r.dbfsB;
   lv.dbfs[2] = r.dbfsSum;
   lv.dbfs[3] = r.dbfsDiff;
+  // The WASM DSP gives no RMS: the raw RMS of the block, the same as the JS path (issue #77).
+  lv.rmsDb[0] = blockRmsDb(inputL);
+  lv.rmsDb[1] = blockRmsDb(inputR);
   lv.lufs.m = r.lufsM;
   lv.lufs.s = r.lufsS;
   lv.lufs.mL = r.lufsML;

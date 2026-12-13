@@ -13,6 +13,7 @@ import { inserts } from '../inserts';
 import { setFeedChannels, peakDb, fold51 } from '../surround';
 import type { XtmAudioEngine } from '../../audio-engine';
 import { syncMeterPause } from '../meter-port';
+import { tuneMeterRate } from '../context';
 
 /** The block size in frames. Why: the time constants of the loudness and the ballistics expect this size. */
 const BLOCK = 1024;
@@ -69,7 +70,10 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       const next = Number(res.headers.get('X-Cursor'));
       const nch = Math.max(1, Number(res.headers.get('X-Channels')) || 2);
       rate = Number(res.headers.get('X-Sample-Rate')) || rate;
-      engine.mxlRate = rate;
+      if (rate !== engine.mxlRate) {
+        engine.mxlRate = rate;
+        tuneMeterRate(engine); // the ballistics and the loudness follow the flow's rate (#77)
+      }
       const frames = Number(res.headers.get('X-Frames')) || 0;
       if (Number.isFinite(next)) cursor = next;
       if (frames > 0) {
@@ -101,6 +105,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
     },
   };
   syncMeterPause(engine); // the worklet posts nothing while the flow feeds the meters (XTM#80)
+  tuneMeterRate(engine); // the coefficients for the flow's rate, also while the context is suspended (#77)
   engine.sourceType = 'mxl';
   engine.activeDeviceId = null;
   if (engine.onStatusChange) engine.onStatusChange({ type: 'mxl', label: label || flowId, flowId });

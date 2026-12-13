@@ -1461,10 +1461,22 @@
     } catch (e) {}
   }
 
-  // Ensure initial rotation is set once DOM is loaded or re-rendered
+  // The first rotation only draws the knobs. It must not set the model: the model keeps the sensitivity, and the
+  // view turns both knobs from it. Before #77 this set the McCurdy attenuator at load on every theme (step 15 in
+  // the outer range = -20 dB), when the model was ready within 120 ms. The meters then read +24 dB hot and the VU
+  // needles stayed at the pin stop (4.21 VU).
   setTimeout(function() {
-    updateVintageKnob(vintageKnobAngle);
-    updateMcCurdyKnob(mcKnobAngle);
+    if (window.xtmModel) return;
+    var ptr = document.getElementById("wbs_vintage_knob_pointer");
+    var rotor = document.getElementById("wbs_vintage_knob_rotor");
+    if (ptr) ptr.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    if (rotor) rotor.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    var mcRotor = document.getElementById("mccurdy_vintage_knob_rotor");
+    if (mcRotor) {
+      var cx = mcRotor.getAttribute("data-cx") || "1600";
+      var cy = mcRotor.getAttribute("data-cy") || "162";
+      mcRotor.setAttribute("transform", "translate(" + cx + ", " + cy + ") rotate(" + mcKnobAngle.toFixed(1) + ")");
+    }
   }, 120);
 
   // Mouse grabbing / dragging slowly
