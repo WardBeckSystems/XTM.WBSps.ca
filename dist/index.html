@@ -205,9 +205,57 @@
         return append.call(head, node);
       };
     };
+    /** Boot of the build (#45): writes the critical sheet (the meter bridge, the footer, the drawer: render-blocking),
+        then the main sheet and the tail, loading but off (media "not all": they do not block the first paint).
+        When both are in, one task turns them on and the critical sheet off (the main sheet holds all its rules, so
+        nothing changes on screen), removes html.xtm-css-wait (the stages show) and resolves window.xtmCssReady
+        (src/app/lazy-mount.ts builds a view only then: its fits measure the styled rack). A sheet that fails also
+        ends the wait: the page shows what it has rather than nothing.
+        Why: the main sheet was 278 kB of render-blocking CSS, most of it for views not on screen (#45). The order
+        stays that of css/xtm.css: main, the views' CSS (xtmCssBeforeTail), tail, theme. */
+    window.xtmCssSplit = function () {
+      var html = document.documentElement;
+      html.classList.add('xtm-css-wait');
+      window.xtmCssIn = false;
+      var done;
+      window.xtmCssReady = new Promise(function (r) { done = r; });
+      document.write('<link rel="stylesheet" id="xtmCssCritical" href="' + window.XTM_CRITICAL_CSS + '">');
+      var left = 2;
+      var links = [['xtmCssMain', window.XTM_MAIN_CSS], ['xtmCssTail', window.XTM_TAIL_CSS]].map(function (p) {
+        // a preload at high priority: a stylesheet whose media does not match is fetched last otherwise
+        var pre = document.createElement('link');
+        pre.rel = 'preload';
+        pre.as = 'style';
+        pre.href = p[1];
+        pre.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(pre);
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.id = p[0];
+        l.media = 'not all';
+        l.href = p[1];
+        l.onload = l.onerror = function () { l.onload = l.onerror = null; if (--left === 0) on(); };
+        document.head.appendChild(l);
+        return l;
+      });
+      function on() {
+        links.forEach(function (l) { l.media = 'all'; });
+        var c = document.getElementById('xtmCssCritical');
+        if (c) c.media = 'not all';
+        html.classList.remove('xtm-css-wait');
+        window.xtmCssIn = true;
+        done();
+      }
+      window.xtmCssBeforeTail();
+    };
     window.xtmThemeCss = function (mode, boot) {
       var map = window.XTM_THEME_CSS;
       if (!map) return;
+      // the build's critical sheet (#45): the first paint waits only for it and the theme; the main sheet and the tail
+      // load beside it, off, and come on together when both are in (xtmCssSplit)
+      if (boot && window.XTM_CRITICAL_CSS && window.XTM_MAIN_CSS && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
+        window.xtmCssSplit();
+      }
       // the tail of the app's CSS, before the theme, while the page parses (the first paint waits for it) (#45)
       if (boot && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
         document.write('<link rel="stylesheet" id="xtmCssTail" href="' + window.XTM_TAIL_CSS + '">');
@@ -257,14 +305,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-Cp4OKZ_e.js"></script>
+  <script type="module" crossorigin src="./assets/main-CYtRCIb5.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-Du_Xa4Sl.js">
   <link rel="modulepreload" crossorigin href="./assets/pg-fader-Ggak8OmE.js">
   <link rel="modulepreload" crossorigin href="./assets/ams81-D6aL8oRu.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-5A01EDwL.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-gPza0YNI.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-BQ0zb8ml.css">
   <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-Bx-ewXpi.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-VeNNUqSC.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-OQ3GfBWM.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-hx1x0E0w.css";xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
@@ -354,6 +402,8 @@
       <div class="meter-unit routing-unit" id="filtersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
+      <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
+      <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
       <!-- CLD (CLD.WBSps.ca): the Crazy Long Delay, one input, outputs 15, 30, 60, 120 minutes late -->
       <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
@@ -522,6 +572,10 @@
           <button type="button" class="footer-view-btn" id="btnViewEcho" data-view="echo" role="menuitemradio" aria-checked="false" title="ECHO: AEC-1 echo cancellers (a microphone in, its KEY the far end) and CTC-1 crosstalk cancellers (speakers played as headphones), as inserts on any flow">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ECHO</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTrim" data-view="trim" role="menuitemradio" aria-checked="false" title="TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TRIM</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>
@@ -1227,7 +1281,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-31</span>
+            <span class="build-stamp">v26.12.13-32</span>
           </div>
         </div>
       </div>
