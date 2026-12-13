@@ -5,12 +5,13 @@
  * 2026-12-13, 2026|59; user, 2026-12-13: "each deserves its own repo"; the LEVEL rack is only where they stand):
  *
  *   rack 1   ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca, XTM#118): look-ahead, on the true peak
+ *   rack 2   ten M406L Levelers (Leveler.WBSps.ca, XTM#119): slow AGC to a loudness target, held in pauses
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * LEVEL rack holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
  *
- * The yellow labels of the faces are kept in one tape store (`xtm.level`, in the statebase). A click on one opens the
- * dot keyboard (8 letters).
+ * The yellow labels of the faces are kept in one tape store (`xtm.level`, in the statebase). A face marks its label
+ * with data-level-label="<id>" (the rack's contract); a click on one opens the dot keyboard (8 letters).
  *
  * Used by: src/app.ts (levelStage).
  */
@@ -20,6 +21,7 @@ import { tapeStore } from '../modules/masking-tape';
 import { setDotName } from './xtm/lib/dot-name';
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
 import { m466p } from '../../Peak-Limiter.WBSps.ca/web/M466P';
+import { m406l } from '../../Leveler.WBSps.ca/web/M406L';
 
 /** The yellow labels of the LEVEL rack. Why: one store, the same in every window (the statebase). */
 const LABELS = tapeStore('xtm.level');
@@ -30,7 +32,10 @@ const at = (model: string, n: number) => (n === 1 ? model : `${model}.${n}`);
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /** All the faces of the LEVEL rack, in rack order. Why: exported for any view that shows them elsewhere. */
-export const LEVEL_FACES: InsertFace[] = [...TEN.map((n) => m466p(at('M466P', n), LABELS, n === 1))];
+export const LEVEL_FACES: InsertFace[] = [
+  ...TEN.map((n) => m466p(at('M466P', n), LABELS)),
+  ...TEN.map((n) => m406l(at('M406L', n), LABELS, n === 1)),
+];
 
 /** The LEVEL view. Why: src/app.ts builds each footer view through one class with `build()`. */
 export class LevelView {
@@ -39,10 +44,10 @@ export class LevelView {
     new InsertRack(this.el, LEVEL_FACES, 'LVL').build();
     // The yellow labels: a click opens the dot keyboard. Captured first: the rack's own click handler does not know them.
     this.el.addEventListener('click', (e) => {
-      const lab = (e.target as HTMLElement).closest<HTMLElement>('[data-pl-label]');
+      const lab = (e.target as HTMLElement).closest<HTMLElement>('[data-level-label]');
       if (!lab) return;
       e.stopPropagation();
-      const id = lab.dataset.plLabel!;
+      const id = lab.dataset.levelLabel!;
       openDotKeyboard({
         title: id, value: LABELS.text[id] ?? '', max: 8,
         done: (name) => {

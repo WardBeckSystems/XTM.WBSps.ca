@@ -229,3 +229,6 @@
 [submodule "Paging-Router.WBSps.ca"]
 	path = Paging-Router.WBSps.ca
 	url = https://github.com/WardBeckSystems/Paging-Router.WBSps.ca.git
+[submodule "Leveler.WBSps.ca"]
+	path = Leveler.WBSps.ca
+	url = https://github.com/WardBeckSystems/Leveler.WBSps.ca.git
