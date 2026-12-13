@@ -19,7 +19,7 @@ This standard applies to every Ward-Beck repository: the XTM, the Tap, Plugin-Co
 | Lists | One item = one fact, in a list | Facts in a long paragraph |
 
 Keep these as they are: code, paths, API paths, crate and file names, model numbers, product names, the user's words
-in quotation marks (with their date).
+in quotation marks (with their date). A quotation keeps the user's spelling, typos included.
 
 ## 2. Every function has a WHY
 
@@ -53,7 +53,14 @@ TypeScript:
  */
 ```
 
-A file starts with a module comment: what the file holds, why it is a separate file, and which files use it.
+**Short form.** A constant, a trait-impl method or a small item can use one line: `/// What. Why: …`.
+
+**Fields.** A struct field or an interface member gets a comment only when its meaning, unit or limit is not clear
+from its name and type. Fields that mirror a C or wire structure need no comment.
+
+A file starts with a module comment: what the file holds, why it is a separate file, and which files use it. The
+crate root (`lib.rs`) and the face's entry (`web/index.ts`) give the user request instead of "why it is a separate
+file".
 
 Inline comments explain a decision that the code cannot show (a limit, an order, a workaround). They do not repeat
 the code.
@@ -63,7 +70,7 @@ the code.
 | File | Contents |
 |---|---|
 | `README.md` | What the module is, where it shows in the XTM, each control on its face, its API (`GET`/`POST` paths and fields), its files, its licence |
-| `TEST.md` | The automated test command, what it checks, and a short procedure for a test by hand |
+| `TEST.md` | The automated test command, what it checks, a short procedure for a test by hand, and a "Last test by hand" line (date, what was checked, result) |
 | `test/module-test.json` | The view, the selectors, the crates and the API keys that `tools/module-test.mjs` checks |
 | `LICENSE`, `NOTICE` | Apache 2.0, © 2016 Tony Kuzub, contributor and maintainer |
 
@@ -72,12 +79,14 @@ The README has a **Files** table: each source file and its one job.
 ## 4. Modularity
 
 1. **A repository stands alone.** A module's face (`web/`) and plugin (`rust/`) import only the shell:
-   - TypeScript: the XTM `src/` libraries (`src/modules/*`, `src/views/xtm/lib/*`, `src/app/api-hover`).
+   - TypeScript: the XTM `src/` libraries (`src/modules/*`, `src/views/xtm/lib/*`, `src/app/api-hover`, and
+     `src/meters/*`, the shell's re-exports of the shared meters).
      A face does not import another module's `web/`.
    - Rust: `wbs-plugin`, `utils/*` (`wbs-mxl`, `wbs-rackio`, `wbs-common`, `wbs-log` …) and the module's own
      library crates. A plugin does not depend on another plugin.
    - Shared code goes into a shell library, not into a module that another module then imports.
-2. **One job in each file.** A file that does two jobs is split into two files. Each file has a small public API
+2. **One job in each file.** Split by job, not by type: a file that does two jobs is split into two files; one
+   job with several small types stays one file. Each file has a small public API
    (only what other files use is `pub` / `export`). A file over approx. 600 lines is a sign that it does too much.
 3. **Tests enforce it.**
    - Rust: `host/tests/modular.rs` (no plugin depends on another plugin).
@@ -85,6 +94,10 @@ The README has a **Files** table: each source file and its one job.
    - An exception is a written list in the test, with the reason.
 
 ## 5. How to apply it to a repository
+
+Do not change behaviour. A rename, a move or a split keeps the public API. A defect found during the edit goes into
+an issue in the repository, not into the same commit.
+
 
 1. Read the whole repository first.
 2. Rewrite every comment in STE. Keep the facts and the user quotations. Add the WHY to each function.
