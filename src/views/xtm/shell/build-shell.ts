@@ -33,12 +33,16 @@ export function buildShellSvg(o: ShellOptions): string {
   // MXL: no channel frames. The meters stand evenly on each side of the centre unit (skins/wbs/frames.ts). A wrapper group
   // holds the move, so the meter keeps its own coordinates (the needles around MX, the copies of meter 0 in meterArt).
   const mxl = document.body.classList.contains('theme-mxl');
-  /** Gives one meter shell (VU or PPM), in the MXL shift group when the theme is MXL. */
+  // British Ward Beck: VU VU PPM PPM across the desk (user, 2026-12-13: "in the BWB mode the meters should sit like this",
+  // "VU VU PPM PPM"): meter 1 (PPM A) and meter 2 (VU B) trade places, by the same wrapper group as MXL's move.
+  const ukShift = document.body.classList.contains('theme-wbs-uk') ? [0, MX[2]! - MX[1]!, MX[1]! - MX[2]!, 0] : null;
+  /** Gives one meter shell (VU or PPM), in the shift group when the theme moves the meters (MXL, British Ward Beck). */
   const meter = (id: number, fallbackX: number, kind: 'vu' | 'ppm') => {
     const lamp = kind === 'ppm' ? ppmLamp : o.dialLamp;
     const bg = kind === 'ppm' ? ppmDialBg : dialBg;
     const m = renderMeterShell(id, MX[id] ?? fallbackX, MYc, kind, on, lamp, kind === 'ppm', o.meterStyle, o.ppmStandard, bg);
-    return mxl ? `<g class="xtm-mxl-shift" transform="translate(${MXL_SHIFT[id] ?? 0} 0)">${m}</g>` : m;
+    const dx = mxl ? MXL_SHIFT[id] ?? 0 : ukShift ? ukShift[id] ?? 0 : null;
+    return dx === null ? m : `<g class="xtm-mxl-shift" transform="translate(${dx} 0)">${m}</g>`;
   };
 
   return `<svg class="xtm-master-panel" id="xtm_master_panel" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Ward-Beck Systems XTM Master Visualizer" style="width:100%;display:block;border-radius:0">
