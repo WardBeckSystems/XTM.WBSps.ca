@@ -1331,8 +1331,10 @@ body.theme-wbs-uk .meter-unit.routing-unit {
 }
 body.theme-wbs-uk .wbs-mod > .wbs-mod-grp + .wbs-mod-grp { border-top: 1px solid rgba(126, 139, 150, 0.75); padding-top: 4px; }
 /* the dotted scale: each tick drawn as one round dot at its inner end */
-body.theme-wbs-uk .ir-knob .ir-ticks :is(line, path) { stroke-dasharray: 0 100; stroke-width: 1.7; stroke-linecap: round; }
-body.theme-wbs-uk .ir-pknob .ir-ticks :is(line, path) { stroke-dasharray: 0 100; stroke-width: 0.75; stroke-linecap: round; }
+body.theme-wbs-uk .ir-knob .ir-ticks :is(line, path) { stroke: #fff; stroke-dasharray: 0 100; stroke-dashoffset: -2.4; stroke-width: 2.4; stroke-linecap: round; }
+body.theme-wbs-uk .ir-pknob .ir-ticks :is(line, path) { stroke: #fff; stroke-dasharray: 0 100; stroke-dashoffset: -0.8; stroke-width: 1.05; stroke-linecap: round; }
+/* the brand top left of every module face: BWB (user, 2026-12-13: "the WBS in british ward beck mode should be BWB") */
+body.theme-wbs-uk { --mod-brand: 'BWB'; }
 
 /* The keys (the user's STUDIO PLAYBACK photo, 2026-12-13): tall ivory caps #d8d2c2 with red numerals, a shaded
    right flank and foot so they stand off the panel. Latched: the cap sits down and its window on top lights, in
