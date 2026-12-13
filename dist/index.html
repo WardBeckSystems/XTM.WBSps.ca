@@ -122,8 +122,10 @@
   </script>
   <!-- The theme's stylesheet (#45): css/xtm.css carries no theme; the page loads only the theme it shows. The build
        (tools/theme-css-plugin.mjs) puts a script at the end of <head>, after the main stylesheet, that sets
-       window.XTM_THEME_CSS (the file of each theme) and calls xtmThemeCss(xtmBootSkin(), true). applyMode calls
-       xtmThemeCss on each theme change. -->
+       window.XTM_THEME_CSS (the file of each theme) and window.XTM_TAIL_CSS (css/xtm-tail.css), and calls
+       xtmThemeCss(xtmBootSkin(), true). applyMode calls xtmThemeCss on each theme change.
+       The cascade, first to last: css/xtm.css, the views' CSS (each with its view, tools/view-css-plugin.mjs),
+       css/xtm-tail.css, the theme. -->
   <script>
     /** The skin a link asks for: ?mode=, ?console=, ?theme=, #skin or #view/skin, else null. #mxl alone is the
         transmitters view, not the MXL skin. Why: xtmBootSkin and the boot code at the end of <body> (it keeps a
@@ -172,9 +174,33 @@
         stylesheet (the themes stay last in the cascade). After load, the other five load in the background, off.
         Why: one theme is on at a time, so the other five cost nothing on the critical path (#45), and a theme switch
         later finds its stylesheet loaded: no frame shows the page without its theme. */
+    /** Puts each stylesheet that Vite adds later (a view's CSS, with its code: tools/view-css-plugin.mjs) before
+        css/xtm-tail.css, not at the end of <head>. Only a <link rel="stylesheet"> with no id (the build) and a
+        <style data-vite-dev-id> (the dev server) move; the theme's <link>s (id xtmTheme-…) and any other element
+        are added as before.
+        Why: Vite adds a chunk's CSS with document.head.appendChild, so it would come after the tail and the theme.
+        In css/xtm.css these parts were before them, and a theme or tail rule of the same weight must still win (#45). */
+    window.xtmCssBeforeTail = function () {
+      var head = document.head;
+      if (head.xtmBeforeTail) return;
+      head.xtmBeforeTail = true;
+      var append = head.appendChild;
+      head.appendChild = function (node) {
+        var tail = document.getElementById('xtmCssTail');
+        var view = node && ((node.tagName === 'LINK' && node.rel === 'stylesheet' && !node.id) ||
+          (node.tagName === 'STYLE' && node.hasAttribute('data-vite-dev-id')));
+        if (view && tail && tail.parentNode === head) return head.insertBefore(node, tail);
+        return append.call(head, node);
+      };
+    };
     window.xtmThemeCss = function (mode, boot) {
       var map = window.XTM_THEME_CSS;
       if (!map) return;
+      // the tail of the app's CSS, before the theme, while the page parses (the first paint waits for it) (#45)
+      if (boot && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
+        document.write('<link rel="stylesheet" id="xtmCssTail" href="' + window.XTM_TAIL_CSS + '">');
+        window.xtmCssBeforeTail();
+      }
       // applyMode's rule: a mode it does not know is Ward-Beck.com
       var want = map[mode] ? mode : 'wbs-dark';
       Object.keys(map).forEach(function (k) {
@@ -219,15 +245,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-7w16wkk3.js"></script>
+  <script type="module" crossorigin src="./assets/main-fryYFS9J.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-EdC1gGBD.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-CA_GtW56.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-BCKedfn0.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-BtCnt51X.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-5NMXCfCC.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-5A01EDwL.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-zFyAoPsw.css">
-  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-upno-zEY.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-OQ3GfBWM.css"};xtmThemeCss(xtmBootSkin(),true);</script>
+  <link rel="stylesheet" crossorigin href="./assets/main-D3pPYknm.css">
+  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-upno-zEY.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-OQ3GfBWM.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-PcaKup77.css";xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -305,6 +331,8 @@
       <div class="meter-unit routing-unit" id="ndiStage" style="display: none;"></div>
       <!-- MXL DOMAIN EXPLORER (MXL-Explorer.WBSps.ca): each MXL domain, its flows, their state and loudness -->
       <div class="meter-unit routing-unit" id="mxlexplorerStage" style="display: none;"></div>
+      <!-- SIGNAL MAP (src/views/graph-view.ts): every flow and what feeds it, from GET /api/graph -->
+      <div class="meter-unit routing-unit" id="signalmapStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="webrtcStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
       <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
@@ -446,6 +474,10 @@
           <button type="button" class="footer-view-btn" id="btnViewMxlExplorer" data-view="mxlexplorer" role="menuitemradio" aria-checked="false" title="MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MXL EXPLORER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSignalMap" data-view="signalmap" role="menuitemradio" aria-checked="false" title="SIGNAL MAP: every flow of the Tap and what feeds it, from the origins (left) to the outputs (right); lit = level; a fault shows once, at its root">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SIGNAL MAP</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewWebRtc" data-view="webrtc" role="menuitemradio" aria-checked="false" title="WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-&lt;peer&gt;, the intercom's backup leg) and out to WHEP players">
             <span class="footer-view-led"></span>
@@ -1170,7 +1202,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-6</span>
+            <span class="build-stamp">v26.12.13-7</span>
           </div>
         </div>
       </div>
