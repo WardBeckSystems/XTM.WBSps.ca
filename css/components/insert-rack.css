@@ -10,6 +10,8 @@
 /* The knob is the plugins' (Ward-Beck-Plugin-Core panel Face::knob): the skirt and caps are the parts' own
    colours in every theme, only the scale's ticks take the theme's ink. Gradients: KNOB_DEFS in insert-rack.ts. */
 .ir-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* The British knob each knob carries (src/modules/insert-panel.ts ukKnob): only css/themes/wbs-uk.css shows it. */
+.ir-uk { display: none; }
 .ir-knob .ir-ticks :is(line, path) { fill: none; stroke: var(--wbs-ink, #d5dbe0); stroke-width: 0.9; stroke-linecap: round; }
 .ir-knob .ir-shadow { fill: rgba(0, 0, 0, 0.28); }
 .ir-knob .ir-skirt { stroke: #090a0b; stroke-width: 1.1; }

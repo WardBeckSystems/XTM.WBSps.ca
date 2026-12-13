@@ -34,6 +34,7 @@ export const THEMES = {
   'wbs-dark': 'wbs-com.css',
   mxl: 'mxl.css',
   apk: 'apk.css',
+  'wbs-uk': 'wbs-uk.css',
   'mccurdy-dark': 'mccurdy-ca.css',
   'mccurdy-light': 'mccurdy-com.css',
 };

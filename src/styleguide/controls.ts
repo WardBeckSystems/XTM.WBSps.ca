@@ -26,6 +26,7 @@ import '../../css/themes/mxl.css';
 import '../../css/themes/apk.css';
 import '../../css/themes/mccurdy-ca.css';
 import '../../css/themes/mccurdy-com.css';
+import '../../css/themes/wbs-uk.css';
 import { key, group, module, SPACER, esc } from '../modules/wbs-module';
 import { dotName, setDotAlarm } from '../views/xtm/lib/dot-name';
 import { keyRefused } from '../views/xtm/lib/refused-key';
@@ -59,6 +60,7 @@ const THEMES: [string, string, string[]][] = [
   ['apk', 'APK.audio', ['theme-apk']],
   ['mccurdy-dark', 'McCurdyRadio.ca', ['theme-mccurdy-dark']],
   ['mccurdy-light', 'McCurdyRadio.com', ['theme-mccurdy']],
+  ['wbs-uk', 'British Ward Beck', ['theme-wbs-uk']],
 ];
 /** All the theme classes. Why: a theme change removes each of them first. */
 const ALL_THEME_CLASSES = THEMES.flatMap(([, , c]) => c);

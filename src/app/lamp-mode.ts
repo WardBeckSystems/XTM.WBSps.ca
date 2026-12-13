@@ -18,12 +18,13 @@ export function getLampKey(): string {
   if (document.body.classList.contains('theme-mccurdy-dark')) return 'xtm.lamp.v2.mccurdyDark';
   if (document.body.classList.contains('theme-mccurdy')) return 'xtm.lamp.v2.mccurdyLight';
   if (document.body.classList.contains('theme-wbs-ca')) return 'xtm.lamp.v2.wbsca';
+  if (document.body.classList.contains('theme-wbs-uk')) return 'xtm.lamp.v2.wbsuk';
   return 'xtm.lamp.v2.wbsdark';
 }
 
 /** Gives the default VU dial lamp of the current theme. Why: a theme with no saved lamp uses this one. */
 export function getDefaultLampForMode(): string {
-  if (document.body.classList.contains('theme-wbs-ca')) return 'amber_bottom';
+  if (document.body.classList.contains('theme-wbs-ca') || document.body.classList.contains('theme-wbs-uk')) return 'amber_bottom';
   if (document.body.classList.contains('theme-mccurdy')) return 'unlit';
   return 'amber';
 }
@@ -49,6 +50,7 @@ export function getPpmLampKey(): string {
   if (document.body.classList.contains('theme-mccurdy-dark')) return 'xtm.ppmLamp.v2.mccurdyDark';
   if (document.body.classList.contains('theme-mccurdy')) return 'xtm.ppmLamp.v2.mccurdyLight';
   if (document.body.classList.contains('theme-wbs-ca')) return 'xtm.ppmLamp.v2.wbsca';
+  if (document.body.classList.contains('theme-wbs-uk')) return 'xtm.ppmLamp.v2.wbsuk';
   return 'xtm.ppmLamp.v2.wbsdark';
 }
 
@@ -68,6 +70,7 @@ export function updateConsoleBg(selectConsoleBg?: HTMLSelectElement | null): voi
   if (!selectConsoleBg) return;
   if (document.body.classList.contains('theme-mxl')) selectConsoleBg.value = 'mxl';
   else if (document.body.classList.contains('theme-apk')) selectConsoleBg.value = 'apk';
+  else if (document.body.classList.contains('theme-wbs-uk')) selectConsoleBg.value = 'wbs-uk';
   else if (document.body.classList.contains('theme-wbs-ca')) selectConsoleBg.value = 'wbs-ca';
   else if (document.body.classList.contains('theme-mccurdy-dark')) selectConsoleBg.value = 'mccurdy-dark';
   else if (document.body.classList.contains('theme-mccurdy')) selectConsoleBg.value = 'mccurdy-light';

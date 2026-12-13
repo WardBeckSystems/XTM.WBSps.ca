@@ -1334,7 +1334,7 @@ export function initLowerUnitSwitcher(): void {
     // …and what is open in it (#filters/mxl/m462: that module's deep settings), kept while the view stays
     const [was, hSkin0 = '', ...open0] = hashNow().slice(1).split('/');
     // a SPORTS / PLACES field right after the view (#sports/Biathlon: pick.ts) is not a skin
-    const notSkin = !!hSkin0 && !['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk'].includes(hSkin0);
+    const notSkin = !!hSkin0 && !['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk', 'wbs-uk'].includes(hSkin0);
     const hSkin = notSkin ? '' : hSkin0, open = notSkin ? [hSkin0, ...open0] : open0;
     let skin = hSkin;
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}

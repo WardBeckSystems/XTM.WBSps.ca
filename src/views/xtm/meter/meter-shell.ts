@@ -40,7 +40,7 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
 
   const P = makePolar(px, py);
   const arc = makeArc(P);
-  const isWbsCa = typeof document !== 'undefined' && document.body?.classList.contains('theme-wbs-ca');
+  const isWbsCa = typeof document !== 'undefined' && (document.body?.classList.contains('theme-wbs-ca') || document.body?.classList.contains('theme-wbs-uk'));
   const activeLamp = (isWbsCa && dialLamp === 'amber') ? 'amber_bottom' : dialLamp;
   const { fill: fillGrad, ink } = dialPalette(isPpm, isPowered, activeLamp, dialBg);
   const ctx: FaceCtx = { P, arc, ink, isFisam, isSifam: isFisam, x0, y0 };

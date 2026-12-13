@@ -34,6 +34,8 @@ interface Win { x: number; y: number; w: number; h: number; r: number; round: bo
 const WINDOW: Record<string, (cx: number) => [number, number, number, number] | null> = {
   // Ward-Beck.ca: the window of the half-thickness Bakelite bezel (meter/chamber.ts bezelRim, .bezel-wbs).
   'theme-wbs-ca': (cx) => [cx - 288, MYc - MH / 2, 576, 211],
+  // British Ward Beck: the same Bakelite bezel (css/themes/wbs-uk.css is a copy of Ward-Beck.ca).
+  'theme-wbs-uk': (cx) => [cx - 288, MYc - MH / 2, 576, 211],
   // Ward-Beck.com: the thin modern rim (.modern-bezel): the whole window of the meter (its clip, meter-shell.ts xmcN).
   'theme-wbs-dark': (cx) => [cx - MW / 2, MYc - MH / 2, MW, MH],
   // McCurdyRadio.com: the same thin modern rim.

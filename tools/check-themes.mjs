@@ -37,15 +37,17 @@ const THEMES = {
   'wbs-com.css': ['theme-wbs-dark'],
   'mxl.css': ['theme-mxl'],
   'apk.css': ['theme-apk'],
+  'wbs-uk.css': ['theme-wbs-uk'],
   'mccurdy-ca.css': ['theme-mccurdy-dark'],
   'mccurdy-com.css': ['theme-mccurdy', 'theme-mccurdy-light'],
 };
 
 /**
  * The most :has( allowed in all the app's CSS (#45: 55 at the finding, 44 now). Why: a new :has() is seen in review.
- * Lower it when you take one out.
+ * Lower it when you take one out. 45 since British Ward Beck (2026-12-13): its file's html:has(> body.theme-wbs-uk),
+ * a child argument, and only one theme loads at a time.
  */
-const HAS_MAX = 44;
+const HAS_MAX = 45;
 /** A compound selector that is a big subtree. Why: a :has() with a descendant argument there restyles a big part of the page. */
 const BIG = /(^|[\s>+~,(])(html|body|footer|\.routing-unit|\.wbs-bay|\.wbs-rack|\.routing-console-rack|#[A-Za-z0-9]+Stage)(?=[.#[:]|$)[^\s>+~,]*:has\(\s*(?!>)/;
 /**

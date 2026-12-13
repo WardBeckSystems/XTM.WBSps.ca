@@ -109,7 +109,8 @@ export function knobSvg(t: number, c: KnobLook, positions?: number): string {
     + `<circle class="ir-skirt" cx="20" cy="20" r="15.4" fill="url(#ir-skirt)"/><g class="ir-flutes">${flutes}</g>`
     + `<circle class="ir-inner" cx="20" cy="20" r="12.1"/>`
     + `<circle class="ir-cap" cx="20" cy="20" r="10.6" fill="url(#ir-cap-${cap})"/>`
-    + `<g class="ir-ptr ir-ptr-${cap}">${line(a, 2.5, 10.6)}</g></svg>`;
+    + `<g class="ir-ptr ir-ptr-${cap}">${line(a, 2.5, 10.6)}</g>`
+    + `${ukKnob(cap, positions !== undefined, 16, `transform="translate(20 20) rotate(${((a * 180) / Math.PI).toFixed(1)})"`)}</svg>`;
 }
 
 /**
@@ -233,6 +234,62 @@ const CAPS: Record<Cap, [string, string, string]> = {
   black: ['#4d525a', '#22252a', '#101215'],
   white: ['#ffffff', '#dce0e4', '#9da3a9'],
 };
+/**
+ * The British-Ward-Beck knobs (css/themes/wbs-uk.css; user, 2026-12-13: the Neve/Marconi fluted knob "with the taper"
+ * on a clear skirt, and the winged pointer knob on a clear skirt for the switches). Drawn at a fluted radius of 80
+ * (the user's gemini-svg 4: tapered, no inner rim); the clear skirt reaches 112. Every knob carries one of them in a `.ir-uk` group,
+ * hidden in the other themes (css/components/insert-rack.css). Its colours are custom properties (--uk-wall,
+ * --uk-crown, --uk-cap) the theme file sets per cap, because a theme class does not reach into a <use> copy.
+ */
+const UK_FLUTE = 'M0-80Q7.4-80 14.2-71.2Q22.9-77.6 30.6-73.9Q37.4-70.7 40.5-59.8Q50.9-62.4 56.6-56.6Q61.9-51.3 59.8-40.5Q70.7-38.5 73.9-30.6Q76.8-23.7 70.4-14.2Q80-8.4 80 0Q80 7.4 71.2 14.2Q77.6 22.9 73.9 30.6Q70.7 37.4 59.8 40.5Q62.4 50.9 56.6 56.6Q51.3 61.9 40.5 59.8Q38.5 70.7 30.6 73.9Q23.7 76.8 14.2 70.4Q8.4 80 0 80Q-7.4 80-14.2 71.2Q-22.9 77.6-30.6 73.9Q-37.4 70.7-40.5 59.8Q-50.9 62.4-56.6 56.6Q-61.9 51.3-59.8 40.5Q-70.7 38.5-73.9 30.6Q-76.8 23.7-70.4 14.2Q-80 8.4-80 0Q-80-7.4-71.2-14.2Q-77.6-22.9-73.9-30.6Q-70.7-37.4-59.8-40.5Q-62.4-50.9-56.6-56.6Q-51.3-61.9-40.5-59.8Q-38.5-70.7-30.6-73.9Q-23.7-76.8-14.2-70.4Q-8.4-80 0-80Z';
+/** The outer radius of the British knob art (its clear skirt). Why: each knob scales it to its own size. */
+const UK_R = 112;
+/** The colours of the British knobs: [wall], [crown], [cap], each [light, body, dark] (gemini-svg 2 and 3, the photos). */
+const UK_COLOURS: Record<string, [string, string, string][]> = {
+  maroon: [['#752b36', '#4f1a22', '#290a0f'], ['#8c3b47', '#692630', '#42141b'], ['#873844', '#692933', '#471820']],
+  black: [['#363942', '#1a1c21', '#090a0d'], ['#474c57', '#292c33', '#14161a'], ['#464c58', '#2e323b', '#1c1e24']],
+  blue: [['#3b6491', '#244263', '#112236'], ['#4d79ab', '#325782', '#1e3857'], ['#4772a1', '#335882', '#1f3a59']],
+  navy: [['#28305e', '#171c3f', '#0a0d22'], ['#36407a', '#232a58', '#121634'], ['#333d75', '#242b57', '#151a3a']],
+  sky: [['#3a8fd6', '#2068b0', '#0f3d6e'], ['#5fb0f2', '#3a8fe0', '#1f62a8'], ['#5aa8ee', '#3d8fdc', '#2470b8']],
+  grey: [['#7c828f', '#585d69', '#30333b'], ['#969ca8', '#737885', '#4e525c'], ['#8f94a1', '#727785', '#4f535e']],
+};
+const UK_DEFS = Object.entries(UK_COLOURS).map(([n, [w, c, k]]) =>
+  `<linearGradient id="ir-uk-wall-${n}" x1="0.15" y1="0.1" x2="0.85" y2="0.9"><stop offset="0" stop-color="${w[0]}"/><stop offset="0.45" stop-color="${w[1]}"/><stop offset="1" stop-color="${w[2]}"/></linearGradient>`
+  + `<radialGradient id="ir-uk-crown-${n}" cx="0.38" cy="0.34" r="0.68"><stop offset="0" stop-color="${c[0]}"/><stop offset="0.55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`
+  + `<radialGradient id="ir-uk-cap-${n}" cx="0.4" cy="0.35" r="0.65"><stop offset="0" stop-color="${k[0]}"/><stop offset="0.6" stop-color="${k[1]}"/><stop offset="1" stop-color="${k[2]}"/></radialGradient>`).join('')
+  + `<radialGradient id="ir-uk-skirt" cx="0.46" cy="0.44" r="0.54"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset="0.72" stop-color="#e2e8f0" stop-opacity="0.45"/><stop offset="0.88" stop-color="#cbd5e1" stop-opacity="0.72"/><stop offset="0.96" stop-color="#94a3b8" stop-opacity="0.82"/><stop offset="1" stop-color="#475569" stop-opacity="0.9"/></radialGradient>`
+  + `<linearGradient id="ir-uk-bevel" x1="0.15" y1="0.15" x2="0.85" y2="0.85"><stop offset="0" stop-color="#fff" stop-opacity="0.48"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.75" stop-color="#000" stop-opacity="0.1"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></linearGradient>`
+  + `<linearGradient id="ir-uk-groove" x1="0.15" y1="0.15" x2="0.85" y2="0.85"><stop offset="0" stop-color="#090a0d" stop-opacity="0.72"/><stop offset="0.5" stop-color="#111317" stop-opacity="0.35"/><stop offset="1" stop-color="#6b7280" stop-opacity="0.35"/></linearGradient>`
+  + `<radialGradient id="ir-uk-ao" cx="0.5" cy="0.5" r="0.5"><stop offset="0.76" stop-color="#050608" stop-opacity="0.6"/><stop offset="0.88" stop-color="#181a20" stop-opacity="0.15"/><stop offset="0.96" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#0d0f12" stop-opacity="0.5"/></radialGradient>`
+  + `<path id="ir-uk-flute" d="${UK_FLUTE}"/>`
+  // The clear skirt, and the shadow of the knob on it.
+  + `<g id="ir-uk-base"><circle r="${UK_R}" fill="url(#ir-uk-skirt)" stroke="#7c8796" stroke-width="1.6"/><circle r="${UK_R - 4.5}" fill="none" stroke="url(#ir-uk-bevel)" stroke-width="2"/><circle cy="4" r="91" fill="#090d16" fill-opacity="0.36"/></g>`
+  // The tapered fluted knob (gemini-svg 4): the flank wider than the crown, no inner rim, the white line down a flute.
+  + `<g id="ir-uk-taper"><use href="#ir-uk-base"/>`
+  + `<use href="#ir-uk-flute" transform="scale(1.15)" style="fill: var(--uk-wall, url(#ir-uk-wall-black))" stroke="#090a0d" stroke-width="1.3" stroke-linejoin="round"/>`
+  + `<use href="#ir-uk-flute" transform="scale(0.96)" style="fill: var(--uk-crown, url(#ir-uk-crown-black))" stroke="#0d0f12" stroke-width="1.4" stroke-linejoin="round"/>`
+  + `<use href="#ir-uk-flute" transform="scale(1.15)" fill="url(#ir-uk-ao)"/>`
+  + `<use href="#ir-uk-flute" transform="scale(1.075)" fill="none" stroke="url(#ir-uk-bevel)" stroke-width="1" stroke-opacity="0.4"/>`
+  + `<use href="#ir-uk-flute" transform="scale(0.945)" fill="none" stroke="url(#ir-uk-bevel)" stroke-width="1.8"/>`
+  + `<path d="M-42-36A56 56 0 0 1 36-42" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.24"/>`
+  + `<path d="M-2.3-91.5L2.3-91.5L2.1-44L-2.1-44Z" fill="#f8fafc" stroke="#0f172a" stroke-width="0.35" stroke-opacity="0.4"/></g>`
+  // The winged pointer knob (the photos of 2026-12-13): a round body with a tab each side, the white line on the reading tab.
+  + `<g id="ir-uk-wing"><use href="#ir-uk-base"/>`
+  + `<g style="fill: var(--uk-wall, url(#ir-uk-wall-black))" stroke="#090a0d" stroke-width="1.3"><rect x="-15" y="-96" width="30" height="192" rx="5"/><circle r="66"/></g>`
+  + `<g style="fill: var(--uk-crown, url(#ir-uk-crown-black))" stroke="#0d0f12" stroke-width="1"><rect x="-12" y="-93" width="24" height="186" rx="4"/><circle r="62"/></g>`
+  + `<rect x="-12" y="-93" width="24" height="186" rx="4" fill="none" stroke="url(#ir-uk-bevel)" stroke-width="1.4"/>`
+  + `<circle r="54.5" fill="none" stroke="url(#ir-uk-groove)" stroke-width="2.8"/><circle r="53" style="fill: var(--uk-cap, url(#ir-uk-cap-black))" stroke="#14161b" stroke-width="1.2"/>`
+  + `<circle r="51.5" fill="none" stroke="#fff" stroke-width="0.9" stroke-opacity="0.18"/>`
+  + `<path d="M-2.4-92L2.4-92L2.2-60L-2.2-60Z" fill="#f8fafc" stroke="#0f172a" stroke-width="0.4" stroke-opacity="0.4"/></g>`;
+/**
+ * Gives the British knob of cap colour `cap` (`wing`: the winged pointer) in a `.ir-uk` group that turns with `turn`
+ * (a transform attribute, or a class that turns it) and scales the art to outer radius `r`.
+ *
+ * Why: knobSvg, elmaKnobSvg and panelKnobSvg each carry it; css/themes/wbs-uk.css shows it and hides the rest.
+ */
+const ukKnob = (cap: string, wing: boolean, r: number, turn: string, cls = '') =>
+  `<g class="ir-uk${cls}" ${turn}><use href="#ir-uk-${wing ? 'wing' : 'taper'}" class="ir-uk-${cap}" transform="scale(${(r / UK_R).toFixed(4)})"/></g>`;
+
 /** Gives one radial gradient, lit from (fx, fy). */
 const grad = (id: string, [hi, body, edge]: [string, string, string], body_at: number, fx: number, fy: number) =>
   `<radialGradient id="${id}" cx="0.5" cy="0.5" r="0.5" fx="${fx}" fy="${fy}"><stop offset="0" stop-color="${hi}"/><stop offset="${body_at}" stop-color="${body}"/><stop offset="1" stop-color="${edge}"/></radialGradient>`;
@@ -256,6 +313,7 @@ const KNOB_DEFS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true">
   + `<linearGradient id="ir-fl-left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#474a4e"/><stop offset="1" stop-color="#282a2d"/></linearGradient>`
   + `<linearGradient id="ir-fl-right" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35373a"/><stop offset="1" stop-color="#18191b"/></linearGradient>`
   + VU_DEFS
+  + UK_DEFS
   + `</defs></svg>`;
 
 /** Gives the HTML of one group control (knob, steps, key or choice) with its value. Why: the faces without a panel and the deep view draw their controls with it. */
@@ -319,7 +377,7 @@ export function elmaKnobSvg(cap: Cap = 'black'): string {
   return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
     + `<g class="ir-turn"><path class="ir-skirt" d="${ribbedEdge(10.4)}" fill="url(#ir-skirt)"/></g>`
     + `<circle class="ir-inner" r="8.3"/><circle class="ir-cap" r="7" fill="url(#ir-cap-${cap})"/>`
-    + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7"/></g></svg>`;
+    + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7"/></g>${ukKnob(cap, false, 10.8, '', ' ir-turn')}</svg>`;
 }
 /**
  * Gives the SVG of a knob on a panel, in mm, from the 400-series style guide (user, 2026-12-07; the winged and
@@ -377,7 +435,8 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
     body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/><g class="ir-rot" ${rot}><path class="ir-skirt" d="${ribbedEdge(r, Math.max(18, Math.round(r * 5)))}" fill="url(#ir-skirt)"/></g>`
       + `<circle class="ir-inner" r="${f(0.8)}"/><circle class="ir-cap" r="${f(0.68)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.66)}"/>${ptr(0.66)}`;
   }
-  return `<svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${k.small ? ' ir-scale-small' : ''}">${legends}</g>${body}</svg>`;
+  const uk = ukKnob(cap, !!k.wing, k.onRing ? r * 1.25 : r, rot, ' ir-rot');
+  return `<svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${k.small ? ' ir-scale-small' : ''}">${legends}</g>${body}${uk}</svg>`;
 }
 
 /** The state of each vane: its position and speed (the spring and damping of the movement). */

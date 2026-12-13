@@ -26,7 +26,7 @@ export interface DialPalette { fill: string; ink: string }
 export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string, dialBg = 'auto'): DialPalette {
   let fill = '#171512';
   let ink = '#141008';
-  const isWbsCa = typeof document !== 'undefined' && document.body?.classList.contains('theme-wbs-ca');
+  const isWbsCa = typeof document !== 'undefined' && (document.body?.classList.contains('theme-wbs-ca') || document.body?.classList.contains('theme-wbs-uk'));
   const isMcCurdyDark = typeof document !== 'undefined' && document.body?.classList.contains('theme-mccurdy-dark');
   const activeLamp = (isWbsCa && dialLamp === 'amber') ? 'amber_bottom' : dialLamp;
   if (isPpm) {

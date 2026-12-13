@@ -35,7 +35,7 @@ const DAEMON = tapBase();
 
 
 /** The skins that can be in the address before the field. */
-const SKINS = ['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk'];
+const SKINS = ['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk', 'wbs-uk'];
 /** Gives a name in lower case with only letters and digits. */
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** Gives the view of the first part of the address (without +… and -n). */

@@ -370,7 +370,7 @@ export class DataStreamView {
     // Find the active theme for the colours.
     const isMcDark = document.body.classList.contains('theme-mccurdy-dark');
     const isMcLight = document.body.classList.contains('theme-mccurdy') || document.body.classList.contains('theme-mccurdy-light');
-    const isWbsCa = document.body.classList.contains('theme-wbs-ca');
+    const isWbsCa = (document.body.classList.contains('theme-wbs-ca') || document.body.classList.contains('theme-wbs-uk'));
 
     let ringColor0 = '#38bdf8';
     let ringColor1 = '#f97316';
@@ -533,7 +533,7 @@ export class DataStreamView {
       f = this.meterRing.update(this.ctx?.audio, 'VU meter') ?? f;
     if (f && chans > 0 && (f.channel_count ?? 0) > chans) f = { ...f, channel_count: chans, channels: (f.channels ?? []).slice(0, chans) };
     const b = document.body.classList;
-    this.drawScanalyzerEye(canvas, f ?? null, b.contains('theme-mccurdy-dark'), b.contains('theme-mccurdy') || b.contains('theme-mccurdy-light'), b.contains('theme-wbs-ca'), true, '');
+    this.drawScanalyzerEye(canvas, f ?? null, b.contains('theme-mccurdy-dark'), b.contains('theme-mccurdy') || b.contains('theme-mccurdy-light'), (b.contains('theme-wbs-ca') || b.contains('theme-wbs-uk')), true, '');
   }
 
   /** Gives the peak / RMS (dBFS) of each channel of a flow from the rings poll, or null when the TAP is silent or the flow is idle. */
