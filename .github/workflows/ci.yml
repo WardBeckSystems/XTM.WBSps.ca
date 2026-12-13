@@ -32,6 +32,8 @@ jobs:
             curl -fsSL "https://raw.githubusercontent.com/WardBeckSystems/WBSps.ca/main/tools/$f" -o "../tools/$f"
           done
       - run: npm ci
+      - name: API types from the Rust schemas (#22; each module's web/api-types.ts is its rust/schema/*.json now)
+        run: node tools/gen-types.mjs --check
       - name: Types
         run: npx tsc --noEmit
       - name: Themes

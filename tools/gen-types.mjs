@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * gen-types.mjs: makes the TypeScript types of a module's Tap API from the JSON Schema of its Rust crate (#22).
+ *
+ * Each module repo in SCHEMAS has rust/schema/<name>.schema.json. Its test `schema_is_current` (cargo test in the Tap)
+ * writes that file from the Rust structs of the GET reply (types.rs, serde + schemars). This tool writes
+ * <repo>/web/api-types.ts from it. The face imports its types from there.
+ *
+ * Why: one typed state for the faces and the crates. A Rust field renamed changes the schema, then this file, then
+ * `npx tsc --noEmit` fails wherever a face reads the old name. CI runs this tool before tsc.
+ *
+ * The converter knows the subset of JSON Schema (draft 7) that schemars 0.8 writes: objects with properties and
+ * required, maps (additionalProperties), arrays, string enums, "type": [T, "null"] (Option), $ref to #/definitions and
+ * allOf with one $ref. Anything else is an error, so a new shape is not typed as `unknown` without notice. No npm
+ * package: the XTM keeps its dependencies few.
+ *
+ * Usage: node tools/gen-types.mjs           write the files
+ *        node tools/gen-types.mjs --check   exit 1 when a file is not current (writes nothing)
+ */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** The XTM root. Why: the module repos are submodules at the root. */
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** The modules that have a typed API: repo → schema files (rust/schema/). Why: the first step of #22 is these two. */
+const SCHEMAS = {
+  'Faders.WBSps.ca': ['faders.schema.json'],
+  'COMS.WBSps.ca': ['coms.schema.json'],
+};
+
+/** The copyright line of every generated file. Why: each source file carries it (tools/stamp-copyright.mjs). */
+const COPYRIGHT = '/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */';
+
+/**
+ * Gives a JSDoc comment for a description, at an indent ('' when there is none).
+ *
+ * Why: the doc comments of the Rust fields go on to the TypeScript types, so the face sees them on hover.
+ */
+function doc(text, indent) {
+  if (!text) return '';
+  const lines = text.replace(/\*\//g, '* /').split('\n');
+  if (lines.length === 1) return `${indent}/** ${lines[0]} */\n`;
+  return `${indent}/**\n${lines.map((l) => `${indent} *${l ? ` ${l}` : ''}`).join('\n')}\n${indent} */\n`;
+}
+
+/**
+ * Gives the TypeScript type of one schema node.
+ *
+ * Why: each property, item and map value is a schema node. `where` names the node in an error.
+ */
+function tsType(s, where) {
+  if (s.$ref) {
+    const m = /^#\/definitions\/(\w+)$/.exec(s.$ref);
+    if (!m) throw new Error(`${where}: $ref ${s.$ref} is not #/definitions/<Name>`);
+    return m[1];
+  }
+  if (s.allOf) {
+    if (s.allOf.length !== 1) throw new Error(`${where}: allOf with ${s.allOf.length} parts`);
+    return tsType(s.allOf[0], where);
+  }
+  if (s.anyOf) return s.anyOf.map((x, i) => tsType(x, `${where}|${i}`)).join(' | ');
+  if (s.enum) return s.enum.map((v) => JSON.stringify(v)).join(' | ');
+  const types = Array.isArray(s.type) ? s.type : [s.type];
+  return types.map((t) => one(s, t, where)).join(' | ');
+}
+
+/**
+ * Gives the TypeScript type of a schema node for one of its JSON types.
+ *
+ * Why: an Option is "type": [T, "null"]; each part becomes one member of a union.
+ */
+function one(s, t, where) {
+  switch (t) {
+    case 'string': return 'string';
+    case 'integer': case 'number': return 'number';
+    case 'boolean': return 'boolean';
+    case 'null': return 'null';
+    case 'array': {
+      if (!s.items || Array.isArray(s.items)) throw new Error(`${where}: an array needs one "items" schema`);
+      const item = tsType(s.items, `${where}[]`);
+      return /[|&]/.test(item) ? `(${item})[]` : `${item}[]`;
+    }
+    case 'object':
+      if (s.properties) return body(s, where, '');
+      if (s.additionalProperties && typeof s.additionalProperties === 'object') return `Record<string, ${tsType(s.additionalProperties, `${where}{}`)}>`;
+      throw new Error(`${where}: an object without properties or additionalProperties`);
+    default: throw new Error(`${where}: type ${JSON.stringify(t)} is not known`);
+  }
+}
+
+/**
+ * Gives the body `{ … }` of an object type: each property with its comment, optional when it is not required.
+ *
+ * Why: the interfaces and inline objects share it.
+ */
+function body(s, where, indent) {
+  const req = new Set(s.required ?? []);
+  const inner = `${indent}  `;
+  const props = Object.entries(s.properties ?? {}).map(([k, v]) => {
+    const key = /^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k);
+    return `${doc(v.description, inner)}${inner}${key}${req.has(k) ? '' : '?'}: ${tsType(v, `${where}.${k}`)};`;
+  });
+  return `{\n${props.join('\n')}\n${indent}}`;
+}
+
+/**
+ * Gives one named type: an interface for an object with properties, else a type alias.
+ *
+ * Why: the root and each definition of the schema become one exported type.
+ */
+function declare(name, s) {
+  const head = doc(s.description, '');
+  if (s.type === 'object' && s.properties) return `${head}export interface ${name} ${body(s, name, '')}\n`;
+  return `${head}export type ${name} = ${tsType(s, name)};\n`;
+}
+
+/**
+ * Gives the text of web/api-types.ts for the schema files of one repo.
+ *
+ * Why: one generated file in each repo; the face imports from it.
+ */
+function generate(repo, files) {
+  const out = [COPYRIGHT, '/**',
+    ` * GENERATED by XTM tools/gen-types.mjs from ${files.map((f) => `rust/schema/${f}`).join(', ')}: do not edit.`,
+    ' *',
+    ' * The types of the Tap API of this module, from its Rust structs (rust/src/types.rs). After a change there:',
+    ` * \`WBS_SCHEMA_BLESS=1 cargo test schema_is_current\` in the Tap, then \`node tools/gen-types.mjs\` in the XTM.`,
+    ' */', ''];
+  const seen = new Set();
+  for (const f of files) {
+    const s = JSON.parse(readFileSync(join(ROOT, repo, 'rust/schema', f), 'utf8'));
+    if (!s.title) throw new Error(`${repo}/${f}: the root schema has no title`);
+    const all = [[s.title, s], ...Object.entries(s.definitions ?? {})];
+    for (const [name, def] of all) {
+      if (seen.has(name)) throw new Error(`${repo}: two schema types are named ${name}`);
+      seen.add(name);
+      out.push(declare(name, def));
+    }
+  }
+  return out.join('\n');
+}
+
+const check = process.argv.includes('--check');
+let stale = 0;
+for (const [repo, files] of Object.entries(SCHEMAS)) {
+  // A submodule pointer from before its schema (the face then has no api-types.ts to read): nothing to make yet.
+  if (!files.every((f) => existsSync(join(ROOT, repo, 'rust/schema', f)))) {
+    console.log(`skip ${repo}: no rust/schema/${files.join(', ')} at this commit`);
+    continue;
+  }
+  const dest = join(ROOT, repo, 'web/api-types.ts');
+  const text = generate(repo, files);
+  const old = existsSync(dest) ? readFileSync(dest, 'utf8') : '';
+  if (old === text) continue;
+  if (check) {
+    console.log(`STALE ${repo}/web/api-types.ts: run node tools/gen-types.mjs`);
+    stale++;
+  } else {
+    writeFileSync(dest, text);
+    console.log(`wrote ${repo}/web/api-types.ts`);
+  }
+}
+process.exit(stale ? 1 : 0);
