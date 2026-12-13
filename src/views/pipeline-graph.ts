@@ -46,10 +46,10 @@ const W = 4 * MOD_W;
 const LANE_W = MOD_W - 2 * PAD;
 /** The gap between the columns of one lane. There is one column for each module width. */
 const COL_GAP = 2 * PAD;
-/** The height of a card. */
-const NODE_H = 21;
+/** The height of a card (32: room for the larger lettering; user, 2026-12-12: "this should be much larger font on the pills"). */
+const NODE_H = 32;
 /** The gap between two cards. */
-const NODE_GAP = 4;
+const NODE_GAP = 5;
 /** The height of the module foot: what the module does, above its thumb screw (M460 face). */
 const FOOT = 40;
 /** The y of the first card, under the top row (brand · thumb screw · model). */
@@ -796,15 +796,15 @@ export class PipelineGraph {
         <g class="pg-node pg-${n.kind}${n.live ? ' pg-on' : ''}${n.writing ? ' pg-writing' : ''}${n.hub ? ' pg-hub' : ''}${n.gone ? ' pg-gone' : ''}${n.tap ? ' pg-tappable' : ''}${n.pick ? ' pg-pickable' : ''}${clipped ? ' pg-tp' : ''}${routed.length ? ' pg-routed' : ''}${picked ? ' pg-pick' : ''}${focus ? ' pg-focus' : ''}" data-node="${esc(n.id)}"${tapAttr} transform="translate(${p.x} ${p.y})">
           <title>${esc(dnsName(n.label))}${n.sub ?? n.detail ? ` — ${esc(n.sub ?? n.detail!)}` : ''}${n.title ? `\n${esc(n.title)}` : ''}${tapHint}</title>
           <rect width="${LANE_W}" height="${NODE_H}" rx="4"/>
-          <circle class="pg-dot" cx="8" cy="${NODE_H / 2}" r="2.6"/>
-          <text class="pg-label notranslate" x="15" y="9">${esc(trunc(rosetta(dnsName(n.label)), n.badges?.length ? 34 : 40))}</text>
-          ${n.badges?.length ? `<text class="pg-badge" x="${LANE_W - 5}" y="9" text-anchor="end">${esc(n.badges.join(' '))}</text>` : ''}
-          ${line2 ? `<text class="pg-sub notranslate" x="15" y="17.5">${esc(trunc(rosetta(line2), tags.length ? 50 - 10 * tags.length : 50))}</text>` : ''}
-          ${tags.length ? `<text x="${LANE_W - 5}" y="17.5" text-anchor="end">${tags.map((t) => `<tspan class="${t.includes('METER') ? 'pg-tp-tag' : 'pg-rt-tag'}" dx="3">${t}</tspan>`).join('')}</text>` : ''}
+          <circle class="pg-dot" cx="8" cy="${NODE_H / 2}" r="3.4"/>
+          <text class="pg-label notranslate" x="15" y="14">${esc(trunc(rosetta(dnsName(n.label)), n.badges?.length ? 34 : 40))}</text>
+          ${n.badges?.length ? `<text class="pg-badge" x="${LANE_W - 5}" y="14" text-anchor="end">${esc(n.badges.join(' '))}</text>` : ''}
+          ${line2 ? `<text class="pg-sub notranslate" x="15" y="26">${esc(trunc(rosetta(line2), tags.length ? 50 - 10 * tags.length : 50))}</text>` : ''}
+          ${tags.length ? `<text x="${LANE_W - 5}" y="26" text-anchor="end">${tags.map((t) => `<tspan class="${t.includes('METER') ? 'pg-tp-tag' : 'pg-rt-tag'}" dx="3">${t}</tspan>`).join('')}</text>` : ''}
         </g>`;
     }).join('');
 
-    const more = extra.map((e) => `<text class="pg-more" x="${LX[e.lane] + 8}" y="${e.y + 10}">+${e.n} more</text>`).join('');
+    const more = extra.map((e) => `<text class="pg-more" x="${LX[e.lane] + 8}" y="${e.y + 14}">+${e.n} more</text>`).join('');
 
 
     // Each column of cards is a module on the console, with an M460 face (user, 2026-12-03: a lane two
@@ -819,7 +819,7 @@ export class PipelineGraph {
       const kids = nodes.filter((n) => n.lane === 2 && !n.hub && (n.domain ?? '') === (d.domain ?? ''));
       const rows = [['FLOWS', kids.filter((k) => !k.id.startsWith('loc_')).length], ['WRITING', kids.filter((k) => k.writing).length],
         ['APPS', kids.filter((k) => k.id.startsWith('loc_')).length], ['GONE', kids.filter((k) => k.gone).length]] as const;
-      return rows.map(([k, v], i) => `<text class="pg-sub" x="${x + 15}" y="${y0 + 14 + i * 12}">${k}</text><text class="pg-label" x="${x + LANE_W - 5}" y="${y0 + 14 + i * 12}" text-anchor="end">${v}</text>`).join('');
+      return rows.map(([k, v], i) => `<text class="pg-sub" x="${x + 15}" y="${y0 + 18 + i * 16}">${k}</text><text class="pg-label" x="${x + LANE_W - 5}" y="${y0 + 18 + i * 16}" text-anchor="end">${v}</text>`).join('');
     };
     const heads = laneDoes.map((does, i) => Array.from({ length: laneCols[i] }, (_, c) => {
       const x = LX[i] - PAD + c * MOD_W, w = MOD_W, h = H;
