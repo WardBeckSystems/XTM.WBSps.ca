@@ -6,6 +6,7 @@
  * Why a separate file: it is a layout of text on a canvas, not part of the camera or the hand of the set.
  * Used by: set.ts.
  */
+import { measure, textPic } from './glow-pics';
 
 /** The name of a column to write: its usual location (centred, its foot at y) and the top of the column that it names. */
 export interface Label { s: string; x: number; y: number; ax: number; ay: number; font: string; fill: string; first: boolean }
@@ -30,10 +31,9 @@ export function labelsOut(g: CanvasRenderingContext2D, ls: Label[], dpr: number,
   const hit = (b: [number, number, number, number]) => b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H || boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   // The picked name first, then the nearest (the last drawn: the far columns are drawn first).
   const order = [...ls].reverse().sort((a, b) => Number(b.first) - Number(a.first));
-  g.textAlign = 'center'; g.textBaseline = 'bottom';
   for (const l of order) {
-    g.font = l.font;
-    const w = g.measureText(l.s).width + 4 * dpr, h = parseFloat(/(\d+(?:\.\d+)?)px/.exec(l.font)?.[1] ?? '12') * 1.1;
+    // Measured off the page and written as a picture (#106): a font set or a text on the set's canvas restyles the page.
+    const w = (measure(l.s, l.font, 'bottom')?.width ?? l.s.length * 8 * dpr) + 4 * dpr, h = parseFloat(/(\d+(?:\.\d+)?)px/.exec(l.font)?.[1] ?? '12') * 1.1;
     const at = (x: number, y: number): [number, number, number, number] => [x - w / 2, y - h, x + w / 2, y];
     let x = l.x, y = l.y, moved = false;
     if (hit(at(x, y))) {
@@ -61,7 +61,6 @@ export function labelsOut(g: CanvasRenderingContext2D, ls: Label[], dpr: number,
       // A dark plate under the name, so that you can read it over the floor.
       g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(x - w / 2, y - h, w, h);
     }
-    g.fillStyle = l.fill; g.font = l.font;
-    g.fillText(l.s, x, y);
+    textPic(g, l.s, x, y, l.font, l.fill, 'bottom');
   }
 }

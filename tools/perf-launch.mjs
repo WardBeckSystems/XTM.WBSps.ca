@@ -147,6 +147,9 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --before-draw JS an expression run in the page after the scenario, 1.5 s before the draw window (e.g. turn the
                    venue DEMO on, or hide one canvas to measure the page without it); its value is printed
   --draw-profile   the top self time list covers only the draw window (not the launch)
+  --forced-trace   trace the whole run with JS stacks (not with 'switches'): every forced style recalc / layout by the
+                   JS line that forced it (source-mapped), with its count, count a second and time; for the whole run
+                   and for the draw window alone (#106)
   --matrix         run every cell GPU/software x Tap read only/blocked x core on/off, --repeat times; one Markdown table
   --repeat N       --matrix: runs of each cell (default 3); the table gives the median and min-max
   --before DIR     --matrix: a second build, run back to back with --dir in each cell (before / after)
@@ -158,7 +161,7 @@ const { values: o } = parseArgs({
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
     idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'live-read': { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
     json: { type: 'string' }, baseline: { type: 'string' }, 'write-baseline': { type: 'string' }, why: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
-    gpu: { type: 'boolean' }, core: { type: 'string' }, draw: { type: 'string' }, matrix: { type: 'boolean' }, repeat: { type: 'string', default: '3' }, before: { type: 'string' }, out: { type: 'string' }, 'before-draw': { type: 'string' }, 'draw-profile': { type: 'boolean' },
+    gpu: { type: 'boolean' }, core: { type: 'string' }, draw: { type: 'string' }, matrix: { type: 'boolean' }, repeat: { type: 'string', default: '3' }, before: { type: 'string' }, out: { type: 'string' }, 'before-draw': { type: 'string' }, 'draw-profile': { type: 'boolean' }, 'forced-trace': { type: 'boolean' },
   },
 });
 if (o.help) { console.log(HELP); process.exit(0); }
@@ -167,6 +170,7 @@ if ((o.baseline || o['write-baseline']) && o.scenario !== 'launch') { console.er
 if (o['write-baseline'] && !o.why?.trim()) { console.error('--write-baseline needs --why "the reason the baseline changes" (#99)'); process.exit(2); }
 if (o.core !== undefined && !['on', 'off'].includes(o.core)) { console.error('--core takes on or off'); process.exit(2); }
 if (o.matrix && (o.gpu || o.core || o.live || o['live-read'] || o['tap-port'] || o.baseline || o['write-baseline'])) { console.error('--matrix sets --gpu, --core and the Tap mode itself: not with --gpu, --core, --live, --live-read, --tap-port or a baseline'); process.exit(2); }
+if (o['forced-trace'] && o.scenario === 'switches') { console.error('--forced-trace is not for the switches scenario (it traces the switches itself)'); process.exit(2); }
 if (!o.matrix && (o.before || o.out)) { console.error('--before and --out are for --matrix'); process.exit(2); }
 /** The draw window in seconds (0: none). Why: the matrix compares drawing, so it measures one by default (8 s). */
 const drawSecs = Number(o.draw ?? (o.matrix ? 8 : 0));
@@ -397,6 +401,10 @@ await send('Profiler.enable');
 await send('Profiler.setSamplingInterval', { interval: 500 });
 await send('Profiler.start');
 await sleep(300);
+// --forced-trace (XTM #106): the trace runs from the navigation to the end of the draw window.
+const FORCED_CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'blink.user_timing'];
+if (o['forced-trace']) await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: FORCED_CATS } });
+const forcedFrom = Date.now();
 await send('Page.navigate', { url: `http://127.0.0.1:${sp}/index.html${o.hash}` });
 const navigatedAt = Date.now();
 /** The age of the page in ms (from the navigation). Why: the idle frame is measured at one age, 5 s (#105). */
@@ -597,7 +605,20 @@ const metricsNow = async () => Object.fromEntries((await send('Performance.getMe
 if (o['before-draw']) { r.beforeDraw = await evalPage(o['before-draw']); await sleep(1500); }
 // --draw-profile (XTM #115): the steady cost of a view is in its frames; the launch would fill the top list.
 if (o['draw-profile'] && drawSecs > 0) { await send('Profiler.stop'); await send('Profiler.start'); }
-if (drawSecs > 0) r.draw = await drawWindow(drawSecs);
+if (drawSecs > 0) {
+  if (o['forced-trace']) await evalPage(`performance.mark('xtm-draw-start')`);
+  r.draw = await drawWindow(drawSecs);
+  if (o['forced-trace']) await evalPage(`performance.mark('xtm-draw-end')`);
+}
+if (o['forced-trace']) {
+  const traced = new Promise((f) => { traceDone = f; });
+  await send('Tracing.end');
+  await traced;
+  const mk = (n) => traceEvents.find((e) => e.name === n)?.ts;
+  const d0 = mk('xtm-draw-start'), d1 = mk('xtm-draw-end');
+  r.forced = forcedByCaller(traceEvents, (Date.now() - forcedFrom) / 1000);
+  if (d0 && d1) r.drawForced = forcedByCaller(traceEvents, (d1 - d0) / 1e6, d0, d1);
+}
 if (tapReach || o.scenario === 'switches') {
   counting = tapReach;
   if (tapReach) await madeStart();
@@ -716,6 +737,37 @@ function switchTrace(evs) {
 }
 
 /**
+ * Lists the forced style recalcs and layouts of a trace by the JS line that forced them (the first frame of the
+ * stack, source-mapped), with the count a second and the time, the most first.
+ * Why: #106: a canvas font set or fillText on a canvas in the page makes Chrome resolve the canvas's style; when a
+ * frame has written a class, that is a style recalc of the page before the text. Only the stack names the line.
+ */
+function forcedByCaller(evs, secs, from = -Infinity, to = Infinity) {
+  const by = new Map();
+  let all = 0, allUs = 0;
+  for (const e of evs) {
+    if (e.ph !== 'X' || (e.name !== 'UpdateLayoutTree' && e.name !== 'Layout') || e.ts < from || e.ts > to) continue;
+    const st = e.args?.beginData?.stackTrace ?? e.args?.data?.stackTrace;
+    if (!st?.length) continue;
+    // Trace frames count lines and columns from 1; mapped() takes the DevTools protocol's count from 0.
+    const place = (f) => `${mapped({ url: f.url, lineNumber: (f.lineNumber ?? 1) - 1, columnNumber: (f.columnNumber ?? 1) - 1 })}${f.functionName ? ` (${f.functionName})` : ''}`;
+    // The Rosetta canvas wrapper (fillText / measureText in the language shown) is the first frame of every text call:
+    // name the line that called it.
+    const places = st.slice(0, 4).map(place);
+    const i = places.findIndex((x) => !x.includes('rosetta.ts'));
+    const at = i > 0 ? `${places[i]} via rosetta` : places[Math.max(0, i)];
+    const k = `${e.name === 'Layout' ? 'layout' : 'style'} ${at}`;
+    const b = by.get(k) ?? { at: k, n: 0, us: 0 };
+    b.n++; b.us += e.dur ?? 0; by.set(k, b); all++; allUs += e.dur ?? 0;
+  }
+  const r1 = (x) => Math.round(x * 10) / 10;
+  return {
+    count: all, perSec: r1(all / secs), ms: r1(allUs / 1000),
+    top: [...by.values()].sort((a, b) => b.n - a.n).slice(0, 12).map((b) => ({ at: b.at, n: b.n, perSec: r1(b.n / secs), ms: r1(b.us / 1000) })),
+  };
+}
+
+/**
  * Sums the self time of each function in a CPU profile and maps the top ones through the source map.
  * Why: a long task is fixed in src/, not in the bundle; the minified name and column say nothing alone.
  */
@@ -813,6 +865,12 @@ if (r.idleStyleMsPerMin !== undefined) console.log(`  idle (${o.idle} s, nothing
 if (r.clicks) {
   console.log(`  clicks: ${r.clicks.length} (${[...new Set(r.clicks)].join(', ')}); ${r.interactions} timed over 16 ms; ${r.views.length} views shown after them`);
   if (r.inpSplit) console.log(`  INP ${r.inpMs} ms (median ${r.inpMedianMs} ms; in click order ${r.inpAll.join(', ')}); the slowest (${r.inpSplit.event}): input delay ${r.inpSplit.inputDelayMs} ms, handler ${r.inpSplit.handlerMs} ms, presentation ${r.inpSplit.presentationMs} ms`);
+}
+for (const [k, what] of [['forced', 'the whole run'], ['drawForced', 'the draw window']]) {
+  const f = r[k];
+  if (!f) continue;
+  console.log(`  forced recalcs/layouts in ${what}: ${f.count} (${f.perSec}/s, ${f.ms} ms)`);
+  for (const t of f.top) console.log(`    ${String(t.n).padStart(6)} (${t.perSec}/s, ${t.ms} ms)  ${t.at}`);
 }
 if (r.beforeDraw !== undefined) console.log(`  before the draw window: ${JSON.stringify(r.beforeDraw)}`);
 if (r.note) console.log(`  note: ${r.note}`);

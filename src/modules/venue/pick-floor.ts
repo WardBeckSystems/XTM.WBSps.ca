@@ -11,6 +11,7 @@
 import type { Place, Draw, V3, Colours } from './set';
 import { sport, line, listener, smooth, stands, boxStands, type Size } from './sport';
 import type { Field, Paint, Shape, XZ } from './pick-field';
+import { textPic } from './glow-pics';
 
 /** The size of the drawing: each field fits a floor of approx. this many metres across. */
 const SPAN = 12;
@@ -153,8 +154,8 @@ function shape(d: Draw, s: Shape, S: Size, W: (x: number, z: number, y?: number)
       break;
     case 'text': {
       const [px, py] = d.P(W(s.at[0], s.at[1], y));
-      d.g.fillStyle = paint(c, s.fill ?? '@ink'); d.g.font = d.font(Math.min(22 * d.dpr, s.size * k * d.ppm(W(s.at[0], s.at[1])))); d.g.textAlign = 'center'; d.g.textBaseline = 'middle';
-      d.g.fillText(s.s, px, py);
+      // A picture (#106): while the camera moves the floor is drawn on the set's canvas, where a text restyles the page.
+      textPic(d.g, s.s, px, py, d.font(Math.min(22 * d.dpr, s.size * k * d.ppm(W(s.at[0], s.at[1])))), paint(c, s.fill ?? '@ink'), 'middle');
       break;
     }
   }

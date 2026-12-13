@@ -13,7 +13,7 @@
  * to half a pixel), so a picture serves every frame until the shape changes. A picture is an ImageBitmap (of an
  * OffscreenCanvas): the GPU keeps it as a texture (a small canvas was copied again in each frame: measured).
  *
- * Used by: set.ts, coms-gear.ts, meter-column.ts, PLACE.STAGE.WBSps.ca/web/set.ts.
+ * Used by: set.ts, set-labels.ts, sport.ts, pick-floor.ts, coms-gear.ts, meter-column.ts, PLACE.STAGE.WBSps.ca/web/set.ts.
  */
 
 /** A 2D context of a picture: of an OffscreenCanvas, or of a canvas where there is none. */
@@ -83,31 +83,50 @@ export function glowBox(g: CanvasRenderingContext2D, x: number, y: number, w: nu
   g.strokeRect(x, y, w, h);
 }
 
+/** The context that measures text: of a canvas outside the page, made on first use. */
+let ruler: Ctx | null = null;
+/**
+ * Measures `s` in `font` (centred, on `baseline`), on a canvas that is not in the page.
+ *
+ * Why (XTM.WBSps.ca#106): a font set, a measureText or a fillText on a canvas in the page makes Chrome resolve that
+ * canvas's style first, and when the frame has written a class, that is a style recalc of the whole page (measured:
+ * 23 ms each with 20k elements). A canvas outside the page (an OffscreenCanvas, or one not added) has no page style.
+ */
+export function measure(s: string, font: string, baseline: CanvasTextBaseline = 'alphabetic'): TextMetrics | null {
+  ruler ??= surface(1, 1)[1];
+  if (!ruler) return null;
+  if (ruler.font !== font) ruler.font = font;
+  ruler.textAlign = 'center'; ruler.textBaseline = baseline;
+  return ruler.measureText(s);
+}
+
 /** A label picture: the canvas, and where its anchor (the x, y of fillText) is in it. */
 interface TextPic { cv: CanvasImageSource; ax: number; ay: number }
 /** The label pictures by key, the last used last. */
 const texts = new Map<string, TextPic>();
 
 /**
- * Writes `s` as fillText would (font, colour, centred, baseline), from a picture made the first time.
+ * Writes `s` as fillText would (font, colour, centred, baseline; a glow of its colour when `blur`), from a picture made the first time.
  *
  * Why: the names over the speakers, the zones and the intercom gear are the same in each frame; a picture is copied by
  * the GPU, where fillText lays out the text again. The picture sits on a whole pixel, so the text stays sharp.
  */
-export function textPic(g: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, fill: string, baseline: CanvasTextBaseline): void {
+export function textPic(g: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, fill: string, baseline: CanvasTextBaseline, blur = 0): void {
   if (!s) return;
-  const key = `${font}|${fill}|${baseline}|${s}`;
+  const key = `${font}|${fill}|${baseline}|${blur}|${s}`;
   let t = texts.get(key);
   if (t) { texts.delete(key); texts.set(key, t); }
   else {
-    // Measured on the set's own context (its font is set here and set again by each caller before it writes).
-    g.font = font; g.textAlign = 'center'; g.textBaseline = baseline;
-    const m = g.measureText(s), pad = 2;
+    // Measured and written off the page (#106): nothing here touches the set's own context but the copy.
+    // A glow (`blur`, the shadowBlur of the old code, in its own colour) reaches about 1.5 blur past the letters.
+    const m = measure(s, font, baseline), pad = 2 + Math.ceil(blur * 1.5);
+    if (!m) { g.font = font; g.textAlign = 'center'; g.textBaseline = baseline; g.fillStyle = fill; g.fillText(s, x, y); return; }
     const l = Math.ceil(m.actualBoundingBoxLeft) + pad, r = Math.ceil(m.actualBoundingBoxRight) + pad;
     const up = Math.ceil(m.actualBoundingBoxAscent) + pad, dn = Math.ceil(m.actualBoundingBoxDescent) + pad;
     const [cv, q] = surface(Math.max(1, l + r), Math.max(1, up + dn));
-    if (!q) { g.fillStyle = fill; g.fillText(s, x, y); return; }
+    if (!q) { g.font = font; g.textAlign = 'center'; g.textBaseline = baseline; g.fillStyle = fill; g.fillText(s, x, y); return; }
     q.font = font; q.textAlign = 'center'; q.textBaseline = baseline; q.fillStyle = fill;
+    if (blur > 0) { q.shadowColor = fill; q.shadowBlur = blur; }
     q.fillText(s, l, up);
     t = { cv: frozen(cv), ax: l, ay: up };
     texts.set(key, t);

@@ -381,7 +381,7 @@ export class PlaceSet {
     if (this.drag?.moved) {
       const h = this.hits.find((x) => x.n === this.drag!.n), p = this.c.pos(this.drag.n);
       const say = this.drag.mode === 'lift' ? fmtDb(p.level_db) : this.place.moving?.(p) ?? '';
-      if (h && say) { g.fillStyle = c.pick; g.font = font(h.rx * 0.8); g.textBaseline = 'top'; g.fillText(say, h.bx, h.by + h.ry + 3 * dpr); }
+      if (h && say) textPic(g, say, h.bx, h.by + h.ry + 3 * dpr, font(h.rx * 0.8), c.pick, 'top');
     }
     this.place.drawOver?.(d, W, H);
   }

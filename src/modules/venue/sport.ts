@@ -17,6 +17,7 @@
 
 import type { Place, V3, Draw } from './set';
 import type { Format } from './client';
+import { textPic } from './glow-pics';
 
 /** The speed of sound, in m/s. */
 export const SOUND = 343;
@@ -67,7 +68,8 @@ export function listener(d: Draw, X: number, Z: number, frontZ: number, y = 0): 
   const [nx, ny] = P([X, y, Z + 0.8]);
   g.beginPath(); g.moveTo(nx, ny); g.lineTo(hx - hr * 0.5, hy - hr * 0.1); g.lineTo(hx + hr * 0.5, hy - hr * 0.1); g.closePath(); g.fill();
   const [fx, fy] = P([0, 0.4, frontZ]);
-  g.font = font(0.7 * ppm(frontZ)); g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('FRONT', fx, fy);
+  // A picture (#106): while the camera moves the floor is drawn on the set's canvas, where a text restyles the page.
+  textPic(g, 'FRONT', fx, fy, font(0.7 * ppm(frontZ)), c.ink, 'bottom');
 }
 
 /** Draws tiers of seats around the floor, from k0 to k1 of its size, going up (the top tier first, so the far side is behind). */
