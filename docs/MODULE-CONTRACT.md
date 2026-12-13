@@ -40,6 +40,33 @@ draws it with egui.
 The Tap page (`tap.html`, `src/tap/`; XTM.WBSps.ca#48) wears the same markup: its TAP and CBC racks are WBS modules
 and nothing else, built into one file (`npm run build:tap`). See `DESIGN.md` § The Tap page rack.
 
+### The Tap page
+
+The Tap serves this page at `/tap` (and at `/` when it has no site; Ward-Beck-Audio-Tap `docs/INSTALL-PROFILES.md`).
+A face does not say by itself that it is on the Tap page: `src/tap/main.ts` alone picks the faces and mounts each one
+in its slot, so the list is in one place.
+
+| Slot | Face | Home | Reads |
+|---|---|---|---|
+| `rx8` | RX-8 receivers | `WebRouter/src/rx8.ts` (through `src/tap/rx8-host.ts`) | `/api/receiver…` |
+| `tx8` | TX-8 transmitters (one bank, the first eight) | `WebRouter/src/tx8.ts` | `/api/aes67` |
+| — | ABS-16 Bit Spitter SET | `Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts` | `/api/bitspitters`, `/api/bitspitter/…` |
+| — | ARP (arpeggio) | `Generators.WBSps.ca/web/views/arpeggio-panel.ts` | `/api/arpeggio` |
+| `sound` | Sound server | `WebRouter/src/sound-face.ts` | `/api/sound` |
+| `profile` | Profile (a key per profile, POST on a push) | `WebRouter/src/profile-face.ts` | `/api/profile` |
+| `checks`, `cbc` | CBC checks and the four CBC faces | `src/tap/cbc-checks.ts`, `src/tap/cbc-apps.ts` | `/api/cbc/…` |
+
+A face that goes on this page must also:
+
+- Ask the Tap only through `tapBase()` (`src/core/tap-base.ts`): the page's own origin, nothing else.
+- Need no CSS but the theme (`css/themes/wbs-ca.css`) and the module CSS that `src/tap/main.ts` imports; never
+  `css/xtm.css`. Its own CSS file is imported there too.
+- Read the Tap only while it shows (lazy off screen), and POST only on a click.
+- Leave the model slot empty until the owner gives the model number.
+
+`node tools/check-tap-page.mjs` builds the one file and fails when the TAP or CBC rack misses a face, the file grows
+past 1.5 MB, or the page asks another origin. The Tap's self-test checks the embedded page for `data-wbs-tap-rack`.
+
 ## Markup
 
 ```html
