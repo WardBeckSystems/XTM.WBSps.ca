@@ -27,6 +27,8 @@ export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): vo
   let lastTime = performance.now();
   const fpsEl = document.getElementById('fpsDisplay');
   let first = true;
+  /** The glow class on the viewport now ('' = none). Why: the class is written only when it changes. */
+  let glow = '';
 
   function frame(now: number) {
     // Why: tools/perf-launch.mjs reads this mark as firstFrameMs, the time until the needles first move (#101).
@@ -66,17 +68,9 @@ export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): vo
     // More than −24 LUFS: green. −18 LUFS or more: orange. −12 LUFS or more: red.
     if (viewportEl) {
       const curLufs = (levels && levels.lufs && typeof levels.lufs.m === 'number') ? levels.lufs.m : -60;
-      if (isFinite(curLufs) && curLufs > -24) {
-        if (curLufs >= -12) {
-          viewportEl.className = 'console-viewport lufs-glow-red';
-        } else if (curLufs >= -18) {
-          viewportEl.className = 'console-viewport lufs-glow-orange';
-        } else {
-          viewportEl.className = 'console-viewport lufs-glow-green';
-        }
-      } else {
-        viewportEl.className = 'console-viewport';
-      }
+      const want = !isFinite(curLufs) || curLufs <= -24 ? '' : curLufs >= -12 ? 'lufs-glow-red' : curLufs >= -18 ? 'lufs-glow-orange' : 'lufs-glow-green';
+      if (want !== glow) setGlow(viewportEl, glow, want);
+      glow = want;
     }
 
     // =========================================================================
@@ -94,4 +88,21 @@ export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): vo
   }
 
   requestAnimationFrame(frame);
+}
+
+/**
+ * Changes the LUFS glow class of the viewport, and makes the glow layers the first time (Loudness.WBSps.ca/web/lufs-glow.css).
+ *
+ * Why: the user asked to move drawing to the GPU (user, 2026-12-13: "I would like to offload some of the website
+ * rendering to the gpu"). The glow was the viewport's own background and box-shadow, with a 0.25 s transition. Each
+ * change painted the whole page again in each frame of the transition. Now each colour is a layer of its own, painted
+ * one time, and a change only fades the layers' opacity: the compositor (GPU) does it, and nothing is painted again.
+ * The layers are made at the first glow, so a quiet page has none.
+ */
+function setGlow(el: Element, from: string, to: string): void {
+  if (to && !el.querySelector(':scope > .lufs-glow')) {
+    el.insertAdjacentHTML('afterbegin', '<div class="lufs-glow" aria-hidden="true"><i class="lufs-glow-g"></i><i class="lufs-glow-o"></i><i class="lufs-glow-r"></i></div>');
+  }
+  if (from) el.classList.remove(from);
+  if (to) el.classList.add(to);
 }
