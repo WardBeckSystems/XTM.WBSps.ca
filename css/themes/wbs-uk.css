@@ -1316,12 +1316,24 @@ body.theme-wbs-uk use[href="#ir-uk-wing"].ir-uk-yellow { --uk-wall: url(#ir-uk-w
 body.theme-wbs-uk .ir-knob:hover .ir-uk { filter: brightness(1.12); }
 
 /* ═════ British-Ward-Beck: the desk ═════ */
-/* The modules of every rack are the British blue-grey (the Neve/Marconi desks), with white silkscreen. */
+/* The dark navy desk (the user's palette, 2026-12-13): faceplate navy #232931 anodised aluminium, seams #12161b
+   with a #3a434f catch edge, silkscreen white #e8ecf0, ivory key caps #d8d2c2, brass #b89646, cue red #9e2422.
+   A lit key stays the house green (if it glows, it goes). */
 body.theme-wbs-uk {
-  --rack-grey: linear-gradient(90deg, #6f8191 0%, #627485 6%, #5a6b7b 94%, #4a5866 100%);
-  --rack-grey-v: linear-gradient(180deg, #6f8191 0%, #627485 6%, #5a6b7b 94%, #4a5866 100%);
+  --rack-grey: linear-gradient(90deg, #3a434f 0%, #2a313a 4%, #232931 12%, #232931 90%, #1b2027 97%, #12161b 100%);
+  --rack-grey-v: linear-gradient(180deg, #3a434f 0%, #2a313a 4%, #232931 12%, #232931 90%, #1b2027 97%, #12161b 100%);
 }
 body.theme-wbs-uk .meter-unit.routing-unit {
-  --wbs-ink: #f4f6f8;
-  --wbs-edge: #2f3a44;
+  --wbs-ink: #e8ecf0;
+  --wbs-legend: #e8ecf0;
+  --wbs-edge: #12161b;
 }
+body.theme-wbs-uk .wbs-key:not(.active):not([aria-pressed="true"]) {
+  color: #2a2b2a;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.1) 25%, transparent 60%, rgba(0, 0, 0, 0.16)),
+    linear-gradient(180deg, #e6e1d3 0%, #d8d2c2 60%, #bdb6a4 100%);
+  border-color: #9d9786; border-top-color: #f1ede2; border-bottom-color: #7d7869;
+  box-shadow: 0 0 0 1px #12161b, 0 2px 0 #0a0c0f;
+}
+body.theme-wbs-uk .wbs-key:hover:not(.active):not([aria-pressed="true"]) { color: #000; }
