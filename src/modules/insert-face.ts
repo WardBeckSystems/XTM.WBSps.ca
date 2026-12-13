@@ -67,6 +67,11 @@ export interface InsertFace {
    */
   html?: (s: Record<string, Setting>) => Record<string, string>;
   /**
+   * Gives the text of the face's live dot-matrix screens (elements with data-ir-screen = key, data-ir-cols = cells) from
+   * its meters, each frame the lamps are lit. Why: a value that only the DSP knows (the M401F's last howl in Hz).
+   */
+  screens?: (meters: Record<string, unknown> | null) => Record<string, string>;
+  /**
    * The store of the masking tapes of the face (html parts drawn with maskingTape). A click on a tape opens its editor
    * (user, 2026-12-10: tapes on the EQs of the console, of the sub-groups and of each M466M). `tapeMax`: the maximum
    * number of letters.

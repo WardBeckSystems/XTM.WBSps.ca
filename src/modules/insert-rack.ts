@@ -33,6 +33,7 @@ import { isShown, onShown, shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
 import { editTape } from './masking-tape';
+import { setDotName } from '../views/xtm/lib/dot-name';
 import type { Ctl, InsertFace, PanelKnob, PanelVu, Setting } from './insert-face';
 import { esc, fmtOf, toT, fromT, knobSvg, vuSvg, ctlHtml, oneStep, panelAngle, moveVane, panelHtml, installKnobDefs } from './insert-panel';
 
@@ -583,6 +584,11 @@ export class InsertRack {
           l.classList.toggle('ir-pulse', pulse);
         }
       });
+      const face = mf ?? this.faces.find((x) => x.id === id);
+      if (face?.screens) {
+        const t = face.screens((meters as Record<string, unknown> | null) ?? null);
+        m.querySelectorAll<HTMLElement>('[data-ir-screen]').forEach((e) => setDotName(e, t[e.dataset.irScreen!] ?? '', +(e.dataset.irCols ?? 8)));
+      }
       vus.forEach((v) => {
         const db = typeof meters?.[v.dataset.irVu!] === 'number' ? (meters[v.dataset.irVu!] as number) : -30;
         const dial = v.querySelector('.ir-vusq-needle');

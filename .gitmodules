@@ -193,3 +193,6 @@
 [submodule "WebRTC.WBSps.ca"]
 	path = WebRTC.WBSps.ca
 	url = https://github.com/WardBeckSystems/WebRTC.WBSps.ca.git
+[submodule "Feedback-Suppressor.WBSps.ca"]
+	path = Feedback-Suppressor.WBSps.ca
+	url = https://github.com/WardBeckSystems/Feedback-Suppressor.WBSps.ca.git
