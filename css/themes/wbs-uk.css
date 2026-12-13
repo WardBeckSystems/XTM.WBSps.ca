@@ -17,14 +17,16 @@ body.theme-wbs-uk {
 html:has(> body.theme-wbs-uk) {
   background-color: #111316;
 }
+/* The meters and the face are McCurdyRadio.ca's (user, 2026-12-13: "i would like the Mccurdy meters", "so the old
+   mccurdy.ca ones", "and no logo in them"): the Bakelite bezels, the McCurdy.ca face and centre, not Ward-Beck.ca's. */
 body.theme-wbs-uk .wbs-ca-only {
-  display: inline;
+  display: none !important;
 }
 body.theme-wbs-uk .vintage-bezel-3d.bezel-wbs {
-  display: inline !important;
+  display: none !important;
 }
 body.theme-wbs-uk .vintage-bezel-3d.bezel-mc {
-  display: none !important;
+  display: inline !important;
 }
 body.theme-wbs-uk .modern-bezel {
   display: none !important;
@@ -49,22 +51,62 @@ body.theme-wbs-uk .wbs-dark-canvas {
   display: none !important;
 }
 body.theme-wbs-uk .mc-only {
+  display: inline;
+}
+body.theme-wbs-uk .mc-ca-only {
+  display: inline !important;
+}
+body.theme-wbs-uk .mc-com-only,
+body.theme-wbs-uk #xtm_phase_row_assembly .mc-only,
+body.theme-wbs-uk .mc-phase-seg,
+body.theme-wbs-uk .wbs-only {
   display: none !important;
 }
 /* Ward-Beck.ca: warm creme/champagne anodized backgrounds for POD-22 and dBFS graph */
+/* The meter bridge is the dark navy desk, white silkscreen (user, 2026-12-13: "in BWB mode this should be the dark
+   navy blue"): the XTM face, the POD-22 and the dBFS graph sit on the navy slate of the modules. */
 body.theme-wbs-uk .meter-stack {
-  background-color: #dedcd4;
+  background-color: #1b242c;
 }
 body.theme-wbs-uk .p22-bg {
-  fill: #dedcd4;
+  fill: #1b242c;
 }
 body.theme-wbs-uk .p22-legend {
-  fill: #2a2b2a;
+  fill: #e8ecf0;
 }
 body.theme-wbs-uk .meter-unit.dbfs-unit {
-  --dbfs-bg: #dedcd4;
-  background: #dedcd4;
-  border-top: 1px solid #8c897b;
+  --dbfs-bg: #1b242c;
+  background: #1b242c;
+  border-top: 1px solid #12161b;
+}
+body.theme-wbs-uk .mc-panel-bg {
+  fill: #222d37 !important;
+  stroke: #12161b !important;
+}
+body.theme-wbs-uk .mc-only text {
+  fill: #e8ecf0;
+}
+body.theme-wbs-uk .mc-only line {
+  stroke: #5d646b;
+}
+body.theme-wbs-uk .mc-top-rim {
+  fill: #2b3640 !important;
+}
+body.theme-wbs-uk .mc-top-vents {
+  fill: #12161b !important;
+}
+/* no logo on the meters' dials; the XTM dial's logo spot stays a key (a click picks the next meter style) */
+body.theme-wbs-uk .dial-logo-interactive {
+  opacity: 0;
+}
+body.theme-wbs-uk .ir-vu-logo-wbs,
+body.theme-wbs-uk .ir-vu-logo-mc {
+  display: none;
+}
+body.theme-wbs-uk {
+  --vu-logo-wbs: none;
+  --vu-logo-mc: none;
+  --vu-mc-ca: none;
 }
 body.theme-wbs-uk .scope-toolbar {
   background: #dedcd4;
