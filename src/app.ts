@@ -321,6 +321,8 @@ export async function initApp(): Promise<void> {
   mountLazy(schematicStageEl, () => import('./views/schematic-view'), (m, el) => new m.SchematicView(el, webRouter).build());
   const ltcStageEl = document.getElementById('ltcStage');
   mountLazy(ltcStageEl, () => import('../LTC.WBSps.ca/web'), (m, el) => new m.LtcView(el).build());
+  const presenceStageEl = document.getElementById('presenceStage');
+  mountLazy(presenceStageEl, () => import('../Signal-Presence.WBSps.ca/web'), (m, el) => new m.PresenceView(el).build());
   const timerStageEl = document.getElementById('timerStage');
   mountLazy(timerStageEl, () => import('../Timer.WBSps.ca/web'), (m, el) => new m.TimerView(el).build());
   // the hidden IMS LANTIME M4000 rack (#m4000): from the private IMS-M4000.WBSps.ca clone when this build has it

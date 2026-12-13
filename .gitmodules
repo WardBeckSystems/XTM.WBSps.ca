@@ -199,3 +199,6 @@
 [submodule "Trim.WBSps.ca"]
 	path = Trim.WBSps.ca
 	url = https://github.com/WardBeckSystems/Trim.WBSps.ca
+[submodule "Signal-Presence.WBSps.ca"]
+	path = Signal-Presence.WBSps.ca
+	url = https://github.com/WardBeckSystems/Signal-Presence.WBSps.ca.git
