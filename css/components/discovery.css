@@ -257,3 +257,6 @@
   font: 900 0.74rem/1 'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.02em; text-transform: uppercase;
 }
 .dv-rav .dv-m498-top > .dv-rav-mark:hover { text-decoration: underline; }
+/* a found stream's SDP as a .sdp file (VLC, ffplay): a small key beside the SDP's name */
+.dv-sdp-file { margin-left: 8px; padding: 0 5px; border: 1px solid currentColor; border-radius: 2px; color: inherit; font-weight: 800; text-decoration: none; text-transform: none; }
+.dv-sdp-file:hover { color: var(--pg-flow); }

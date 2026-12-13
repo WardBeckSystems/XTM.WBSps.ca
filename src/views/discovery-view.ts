@@ -498,7 +498,11 @@ export class DiscoveryView {
       const c = this.el.querySelector<HTMLElement>(`#dvSdpCol${k}`)!;
       const mine = (col === 'wild') === (k === 'A');
       c.hidden = !text || !mine;
-      c.querySelector('[data-sdp-head]')!.textContent = `SDP · ${row?.name ?? mineRow?.name ?? ''}`;
+      // a found stream's SDP as a file from the TAP (GET /api/discovery/sdp/<tag>.sdp): open it in VLC / ffplay
+      // (user, 2026-12-12: "the SDP writer for VLC is great"); the TAP also keeps every heard SAP session in its sdp/ folder
+      const url = col === 'wild' && (row as any)?.sdp_url ? `${DAEMON}${(row as any).sdp_url}` : '';
+      c.querySelector('[data-sdp-head]')!.innerHTML = `SDP · ${esc(String(row?.name ?? mineRow?.name ?? ''))}`
+        + (url ? ` <a class="dv-sdp-file" href="${esc(url)}" download title="This SDP as a .sdp file: open it in VLC (Media ▸ Open File) or ffplay to listen">.sdp</a>` : '');
       c.querySelector('[data-sdp]')!.textContent = text && mine ? String(text).replace(/\r/g, '') : '';
     });
 
