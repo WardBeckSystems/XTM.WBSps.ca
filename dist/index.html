@@ -11,8 +11,20 @@
        Tap (localhost) from a page that is not a secure context, and no permission can allow it (2026-12-12: 524
        "Blocked" from http://ward-beck.ca, which the host serves without a redirect). The Tap's own page
        (localhost, LAN addresses, .local) stays on http. -->
+  <!-- Link tracking is shaken off before anything reads the address (user, 2026-12-13): a shared link arrives as
+       /?fbclid=…#fadersroute/wbs-ca; the click ids and campaign tags (fbclid, gclid, utm_*, mc_eid, …) leave the
+       address bar and history, so a copied link is clean. The page's own parameters (theme, panel, popout, gl…) stay. -->
   <script>
-    if (location.protocol === 'http:' && !/^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/i.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search), gone = false;
+        Array.from(q.keys()).forEach(function (k) {
+          if (/^(utm_\w+|fbclid|gclid|gclsrc|gbraid|wbraid|dclid|msclkid|twclid|ttclid|li_fat_id|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsCtaTracking|mkt_tok|yclid|_ga|_gl|ref_src|s_cid|oly_anon_id|oly_enc_id|vero_id|wickedid|rb_clickid|srsltid|epik|sc_cid|ScCid|irclickid)$/i.test(k)) { q.delete(k); gone = true; }
+        });
+        if (gone) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
+      } catch (e) { /* file: or an old browser: leave the address */ }
+    })();
+    if (location.protocol === 'http:' &&!/^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/i.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);
   </script>
   <!-- SESSION ONLY keeps nothing (audit 2.8, #35): the page and its module repos write settings straight to
        localStorage; with SESSION ONLY chosen every one of them lands in sessionStorage instead, so nothing is left after
@@ -245,7 +257,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-D3vD9NVJ.js"></script>
+  <script type="module" crossorigin src="./assets/main-CwBSefx5.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-EdC1gGBD.js">
@@ -1202,7 +1214,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-9</span>
+            <span class="build-stamp">v26.12.13-10</span>
           </div>
         </div>
       </div>
