@@ -18,6 +18,7 @@ import type { Panel, PanelKnob } from '../insert-rack';
 import { panelHtml, vuSize } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
 import { flowOptions } from '../flow-options';
+import { sharedOptions } from '../../views/xtm/lib/lazy-options';
 import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient, type PlaceProps } from './client';
 import { PROPS } from './props';
 import { layersHtml } from './layers';
@@ -106,10 +107,13 @@ export const setHtml = (pl: Place, title: string): string => `<section class="wb
     ${layersHtml()}<div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
   </section>`;
 
-/** Gives a red WHAT selector: what stands at the position, drawn on its mark. */
+/**
+ * Gives a red WHAT selector: what stands at the position, drawn on its mark.
+ * Why: the list of PROPS is shared (lazy-options.ts, #38). A closed picker holds only its picked thing, not ~60 options.
+ */
 const what = (props: PlaceProps, n: number): string => {
-  const cur = props.of(n);
-  return `<select class="ir-rx-pick" data-vn-what="${n}" data-dm-cols="8" aria-label="${esc(`POSITION ${n}: what stands there`)}">${PROPS.map((p) => `<option value="${p}"${p === cur ? ' selected' : ''}>${p}</option>`).join('')}</select>`;
+  const { attr, opts } = sharedOptions('vn-what', () => PROPS.map((p) => ({ value: p, html: `<option value="${p}">${p}</option>` })), 'props', props.of(n));
+  return `<select class="ir-rx-pick" data-vn-what="${n}" data-dm-cols="8"${attr} aria-label="${esc(`POSITION ${n}: what stands there`)}">${opts}</select>`;
 };
 
 /** Gives the M456B POSITION module for position n. Why: view.ts draws it for the picked position. */

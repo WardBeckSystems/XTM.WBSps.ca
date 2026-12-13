@@ -25,7 +25,8 @@
  *
  * Budgets (exit 1 over; change them with --budget-file FILE, a JSON object with some of these keys):
  *   domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
- *   not compressed), tabMs 100, faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live).
+ *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
+ *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live).
  *
  * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle
  * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE when given
@@ -49,7 +50,7 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { domElements: 15000, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, faderReleaseMs: 16, placementMs: 100, flowKBps: 20 };
+const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, faderReleaseMs: 16, placementMs: 100, flowKBps: 20 };
 
 const HELP = `usage: perf-launch.mjs [--scenario launch|tab|fader|placement] [--dir BUILD] [--hash '#view'] [options]
   --scenario S     launch (default), tab, fader or placement
@@ -199,6 +200,7 @@ const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), versio
 const launch = await evalPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
+    pickerOptions:Math.max(0,...[...document.querySelectorAll('select.ir-rx-pick')].map(s=>s.children.length)),
     cls:+__perf.ls.reduce((a,b)=>a+b[1],0).toFixed(4),
     shifts:__perf.ls.filter(x=>x[1]>=0.01).map(x=>({at:Math.round(x[0]),value:+x[1].toFixed(4),nodes:x[2]})),
     criticalCssKB:Math.round(css.reduce((a,e)=>a+(e.decodedBodySize||e.encodedBodySize||0),0)/1024)}})()`);
@@ -315,7 +317,7 @@ function mapOf(file) {
 
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
-  ['domElements', r.domElements], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
+  ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
   ['tabMs', r.tabMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
