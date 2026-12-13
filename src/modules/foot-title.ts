@@ -38,6 +38,7 @@ export function layoutFootTitles(root: ParentNode = document): void {
   });
   els.forEach((el, i) => {
     el.classList.remove('does-split');
+    el.style.fontSize = '';
     if (el.innerHTML !== esc(plain[i])) el.textContent = plain[i];
   });
   // 2. Find the titles that are too long for one line.
@@ -63,5 +64,19 @@ export function layoutFootTitles(root: ParentNode = document): void {
     }
     el.classList.add('does-split');
     el.innerHTML = `<span class="does-l">${esc(l)}</span><span class="does-r">${esc(r)}</span>`;
+  });
+  // 4. A title still too long (a half with one long word: FEEDBACK | SUPPRESSOR, AMBIENT | COMPENSATOR on a module one
+  //    unit wide; or one long word alone) takes smaller letters until it fits, down to 70 %; nothing is cut short
+  //    then. Read all, then write all (one layout). Why: the M401F and M417 titles were cut ("SUPPRESS…",
+  //    "COMPENS…"), and the shared layout must not change a title that fits.
+  const parts = els.map((el, i) => (over[i] ? (el.classList.contains('does-split') ? Array.from(el.children) as HTMLElement[] : [el]) : []));
+  const fit = parts.map((ps) => ps.reduce((m, p) => {
+    const cs = getComputedStyle(p), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const room = p.clientWidth - pad, need = p.scrollWidth - pad;
+    return need > room + 0.5 && need > 0 ? Math.min(m, room / need) : m;
+  }, 1));
+  const px = els.map((el, i) => (fit[i] < 1 ? parseFloat(getComputedStyle(el).fontSize) : 0));
+  els.forEach((el, i) => {
+    if (fit[i] < 1) el.style.fontSize = `${(px[i] * Math.max(0.7, fit[i] * 0.98)).toFixed(2)}px`;
   });
 }
