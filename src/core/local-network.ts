@@ -60,6 +60,31 @@ export function installLocalNetworkFetch(): void {
   // https page to http://localhost must give the loopback address space. Else Chrome blocks it as mixed content.
   const native: typeof fetch = (input, init) => raw(input, { ...init, targetAddressSpace: 'loopback' } as RequestInit);
   const NativeES = window.EventSource;
+  // An http:// public page is not a secure context: Chrome blocks each local network request from it, and no
+  // permission can allow it (2026-12-12, 524 "Blocked" from http://ward-beck.ca). index.html moves such a page to
+  // https; if it stays on http, hold every request to this machine.
+  if (publicPage && !window.isSecureContext) held = true;
+  // The flow's own calls (the want POSTs, the plain asks when the flow fails) obey the hold and the cool-down too.
+  // Why: before, they went straight to the network; a blocked want was sent again each second (2026-12-12, 524
+  // "Blocked", most of them "want"). No probe lock here: the probe GET itself needs its want to go out.
+  const gated: typeof fetch = async (input, init) => {
+    const key = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.href).host;
+    if (held) throw new TypeError(`Failed to fetch (${key}: local network access not granted)`);
+    const c = cool.get(key);
+    if (c && Date.now() < c.until) throw new TypeError(`Failed to fetch (${key} cooling down)`);
+    try {
+      const res = await native(input, init);
+      cool.delete(key);
+      return res;
+    } catch (err) {
+      if ((err as any)?.name !== 'AbortError') {
+        const ms = Math.min(COOL_MAX_MS, c ? c.ms * 2 : COOL_MIN_MS);
+        cool.set(key, { until: Date.now() + ms, ms });
+        if (publicPage) void checkPermission();
+      }
+      throw err;
+    }
+  };
   // When the tab comes back online or into view, try again at once: clear the cool-downs, and try the flow again.
   const hunt = () => { if (navigator.onLine && document.visibilityState === 'visible') { cool.clear(); noFlow.clear(); } };
   addEventListener('online', hunt);
@@ -84,7 +109,7 @@ export function installLocalNetworkFetch(): void {
       && !flowless(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream')
       && !/\/(pcm|slice)$/.test(url.pathname);
     try {
-      const res = plain ? await fromFlow(native, NativeES, url, init?.signal) : await native(input, init);
+      const res = plain ? await fromFlow(gated, NativeES, url, init?.signal) : await native(input, init);
       cool.delete(key);
       return res;
     } catch (err) {
