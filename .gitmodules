@@ -211,3 +211,6 @@
 [submodule "Ambient-Compensator.WBSps.ca"]
 	path = Ambient-Compensator.WBSps.ca
 	url = https://github.com/WardBeckSystems/Ambient-Compensator.WBSps.ca.git
+[submodule "Long-Delay.WBSps.ca"]
+	path = Long-Delay.WBSps.ca
+	url = https://github.com/WardBeckSystems/Long-Delay.WBSps.ca
