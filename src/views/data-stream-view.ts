@@ -47,6 +47,7 @@ import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
+import { tapAt } from '../core/tap-base';
 import { isShown, onShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
 
 /**
@@ -79,6 +80,8 @@ export class DataStreamView {
   unsubscribeXmxl?: () => void;
   graph: PipelineGraph | null = null;
   flowRingsKey = '';
+  /** The answers that the transmitter cards were last made from (rings time, AES67 time, old or not). Why: make the cards again only when it changes (#88). */
+  private flowStamp = '';
   // The AES67 transmitter of each MXL flow (GET/POST /api/aes67 on the TAP).
   aes67: Record<string, any> = {};
   aes67At = 0;
@@ -505,7 +508,7 @@ export class DataStreamView {
   }
 
   /**
-   * The poll timers: the rings (10 a second), the AES67 senders (each second) and the flow definitions (each 5 s).
+   * The poll timers: the rings (10 a second while an eye shows, 4 a second for the transmitter bars alone), the AES67 senders (each second) and the flow definitions (each 5 s).
    *
    * Why: lazy. They poll only while a ring shows (the data or transmitters tab, or an eye host). If not, they load the
    * TAP for nothing, and from a public page each poll is a Local Network Access request.
@@ -513,8 +516,8 @@ export class DataStreamView {
   private ringTimers: ShownTimer[] = [];
   /** Gives the flows whose rings an eye on screen draws: the lit input, and the test point while it is clipped in. */
   private eyeWants(): string[] {
-    const shown = [this.container, ...this.eyeHosts].some((h) => !!h?.isConnected && h.querySelector('canvas')?.checkVisibility?.() !== false
-      && !!h.querySelector('canvas'));
+    // isShown: the state that the IntersectionObserver keeps (#88: checkVisibility made a style recalc in each poll).
+    const shown = [this.container, ...this.eyeHosts].some((h) => !!h?.isConnected && isShown(h.querySelector('canvas')));
     if (!shown) return [];
     const lit = this.model?.power ? this.model.getSelectedInput() : 0;
     const id = lit ? inputFlowId(inputAssignment(lit)) : null;
@@ -528,15 +531,20 @@ export class DataStreamView {
     // sometimes connects"). Requests each 100 ms wait behind the six browser connections to the TAP and come back late,
     // and a late answer looks like no TAP.
     let asking = false;
+    let askedAt = -Infinity;
     const poll = () => {
       if (!this.container || !this.container.isConnected || asking) return;
+      // 10 a second only while an eye draws the 360 steps. The transmitter bars alone: 4 a second (#88).
+      const wants = this.eyeWants();
+      if (!wants.length && performance.now() - askedAt < 240) return;
+      askedAt = performance.now();
       asking = true;
       const port = this.selectedPort || 8467;
       // Lazy flow (user, 2026-12-07: "lazy load... = lazy flow", "the request for the flow has to be made", "flow grows
       // dynamically as load shows"). Ask for the 360 steps only for the rings that an eye on screen draws (the lit
       // input, the test point). For each other flow, ask only for its heads and peak / RMS (the transmitter bars). An
       // eye that comes on screen makes the request wider. An eye that goes off makes it narrower.
-      fetch(`http://localhost:${port}/api/mxl/rings?bins=360&full=${encodeURIComponent(this.eyeWants().join(','))}`)
+      fetch(`${tapAt(port)}/api/mxl/rings?bins=360&full=${encodeURIComponent(wants.join(','))}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (d && Array.isArray(d.flows)) {
@@ -551,14 +559,14 @@ export class DataStreamView {
     // The flow definitions change rarely: domain, SHM paths, quantum (for the connection info).
     const info = () => {
       if (!this.container || !this.container.isConnected) return;
-      fetch(`http://localhost:${this.selectedPort || 8467}/api/mxl`)
+      fetch(`${tapAt(this.selectedPort)}/api/mxl`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d) this.mxlInfo = d; })
         .catch(() => {});
     };
     const aes = () => {
       if (!this.container || !this.container.isConnected) return;
-      fetch(`http://localhost:${this.selectedPort || 8467}/api/aes67`)
+      fetch(`${tapAt(this.selectedPort)}/api/aes67`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d && Array.isArray(d.transmitters)) this.setAes67(d); })
         .catch(() => {});
@@ -618,7 +626,7 @@ export class DataStreamView {
     const t = this.aes67For(id);
     if (!t) return;
     btn.disabled = true;
-    fetch(`http://localhost:${this.selectedPort || 8467}/api/aes67`, {
+    fetch(`${tapAt(this.selectedPort)}/api/aes67`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ flow_id: id, enabled: !t.running }),
@@ -705,7 +713,18 @@ export class DataStreamView {
   private renderFlowRings(colors: string[], isMcDark: boolean, isMcLight: boolean, isWbsCa: boolean): void {
     const grid = this.$('#rcFlowRings') as HTMLElement | null;
     if (!grid) return;
-    const live: any[] = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows : [];
+    // The cards change only with a new rings or AES67 answer, or when one of them goes old (#88: before, the list was
+    // made and sorted again in each frame). Hidden and nothing new: no work. The cards are still made while hidden
+    // when an answer comes, because the tabs pair with the groups that they write (lower-unit-switcher.ts).
+    const fresh = this.ringsFresh();
+    const stamp = `${fresh ? this.mxlRingsAt : 0}|${this.aes67At}|${performance.now() - this.aes67At < 3000}|${this.ringsDown >= 3}`;
+    const shown = isShown(grid);
+    if (stamp === this.flowStamp) {
+      if (shown) this.paintFlowRings(grid, this.flowCards);
+      return;
+    }
+    this.flowStamp = stamp;
+    const live: any[] = fresh && this.mxlRings ? this.mxlRings.flows : [];
     // The transmitters of the router, in its order (MXL67-1 … 6), each with its AES67 sender.
     // A transmitter that the TAP has not made yet keeps its place as an idle card.
     const TX: [string, string][] = [
@@ -722,8 +741,11 @@ export class DataStreamView {
     const fixed = new Set(TX.map(([id]) => id));
     const gensAll = live.filter((f) => !fixed.has(f.flow_id) && (f.kind === 'generator' || f.kind === 'program'));
     // Keep a group together, so that its numbers are in sequence (groups in the order that they first come).
-    const order = [...new Set(gensAll.map((f) => txGroup(f.flow_id, f.label)))];
-    const gens = gensAll.sort((a, b) => order.indexOf(txGroup(a.flow_id, a.label)) - order.indexOf(txGroup(b.flow_id, b.label))).map((f) => f.flow_id);
+    // The group of each flow one time, and the place of each group in a Map (#88: not indexOf in the comparator).
+    const groupOf = new Map<any, string>(gensAll.map((f) => [f, txGroup(f.flow_id, f.label)]));
+    const order = new Map<string, number>();
+    for (const g of groupOf.values()) if (!order.has(g)) order.set(g, order.size);
+    const gens = gensAll.sort((a, b) => order.get(groupOf.get(a)!)! - order.get(groupOf.get(b)!)!).map((f) => f.flow_id);
     const racks = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES].filter((m) => !m.follows).map((m) => m.id); // Meter modules have no DSP and no flow.
     // Find each flow by id one time in each frame, not again for each transmitter (2026-12-10: per frame).
     const byId = new Map<string, any>(live.map((f) => [f.flow_id, f]));
@@ -868,7 +890,11 @@ export class DataStreamView {
       setDotAlarm(grid.querySelector('.rc-no-tap'), 'NO TAP: start the Ward-Beck Audio Tap (port 8467)', 8);
     }
     // Lazy: draw the meters and names of the cards only while the transmitters are on screen.
-    if (!isShown(grid)) return;
+    if (shown) this.paintFlowRings(grid, flows);
+  }
+
+  /** Draws the names, bars, brand lamps and AES67 strips of the transmitter cards. Why: each frame while they show; the cards themselves change only with a new answer. */
+  private paintFlowRings(grid: HTMLElement, flows: any[]): void {
     const eyeId = this.getEyeFlow()?.flow_id;
     flows.forEach((f, i) => {
       // The name of the transmitter is what feeds it (the router names it; the SDP carries it).
@@ -944,7 +970,7 @@ export class DataStreamView {
     const def = this.mxlInfo?.flows?.find((d: any) => d.flow_id === f.flow_id) ?? {};
     const shm = def.shm_path || `${base}/${domain}/${f.flow_id}`;
     const sr = f.sample_rate || 48000, len = f.buffer_length || this.RING_CAPACITY, q = def.quantum || this.QUANTUM;
-    const http = `http://localhost:${this.selectedPort || 8467}/api/mxl/flow/${f.flow_id}`;
+    const http = `${tapAt(this.selectedPort)}/api/mxl/flow/${f.flow_id}`;
     return [
       `MXL flow     ${f.label}`,
       `Flow ID      ${f.flow_id}`,
