@@ -10,6 +10,8 @@
  *  - Builds the XTM into a scratch folder with source maps (`XTM_SOURCEMAP=1 vite build`), or uses `--dir`.
  *  - Serves the build on a random port. Starts its own Chrome on a random DevTools port with a fresh profile.
  *  - Blocks every request to the Audio Tap (`:8467` and all loopback addresses) by default. `--live` lets them through.
+ *    `--live-read` lets the GETs and the streams (EventSource) through and fails every other request (POST, PUT, …),
+ *    so the page reads the live Tap and changes nothing in it; it prints each request it failed (#103).
  *  - Records a CPU profile, the long tasks, the layout shifts (CLS), the element count, the render-blocking CSS,
  *    the style and layout time, and the bytes from the Tap (`/api/stream/flow` and all).
  *  - Prints the top self-time functions, mapped through the source map to `src/` file and line.
@@ -28,6 +30,12 @@
  *               the view; the scenario never clicks a key whose name says ENGAGE, POWER, START or ON.
  *  With the Tap blocked (the default) `fader` and `placement` time only the page. With `--live` the page also
  *  talks to the Tap: the placement pick then changes the Tap's place. Use `--live` only when that is safe.
+ *  `--live-read` (#103) measures the real launch with the live Tap's answers and changes nothing in it: the GETs, HEADs
+ *  and EventSource streams go through; every other request of the page, to any address, fails and is listed by method and
+ *  path (the page POSTs its state in its first seconds: /api/sports, /api/places, /api/ltc with "power": true). A
+ *  WebSocket is blocked too (DevTools Fetch does not see its messages, and /api/ingest sends audio into the Tap).
+ *  The Tap logs every POST with its origin (`journalctl --user -u ward-beck-audio-tap | grep 'POST .* 127.0.0.1:<port>'`):
+ *  after a --live-read run it shows none from the page's address. Here `fader` and `placement` time only the page.
  *  `--tap-port N` sends the page's Tap requests (:8467) to a second Tap on port N instead (#43): a dry-run Tap beside
  *  the live one, so `fader` and `placement` time the page with real answers and the live Tap is not touched.
  *  Start that Tap with its own state (all in a scratch folder):
@@ -39,7 +47,7 @@
  *   #101: the needles move before the device scan answers), domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
  *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
- *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live),
+ *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live, --live-read or --tap-port),
  *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
  *   'tab' switch: a change of address is not input, so its shifts count, #73).
  *
@@ -62,6 +70,7 @@
  *     node tools/perf-launch.mjs --dir dist --scenario tab --to '#coms'
  *     node tools/perf-launch.mjs --dir dist --scenario switches --to '#routing,#discovery,#filters' --rounds 4
  *     node tools/perf-launch.mjs --dir dist --scenario clicks --size 1920x1080 --clicks 16
+ *     node tools/perf-launch.mjs --dir dist --live-read                 # the real launch, live Tap answers, no POST
  *     node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json
  *     node tools/perf-launch.mjs --dir /tmp/build --baseline docs/perf-baseline.json         # the CI ratchet
  *     node tools/perf-launch.mjs --dir /tmp/build --write-baseline docs/perf-baseline.json --why "COMS built at launch (#nn)"
@@ -89,8 +98,9 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --clicks N       'clicks': the number of key clicks (default 16)
   --size WxH       window size in CSS pixels (default 1600x1000)
   --wait MS        wait after load before the numbers are read (default 9000)
-  --idle S         seconds of idle traffic for the flow rate, with --live (default 10)
+  --idle S         seconds of idle traffic for the flow rate, with --live, --live-read or --tap-port (default 10)
   --live           let the page talk to the Audio Tap on :8467 (default: every request to it is blocked)
+  --live-read      let the page's GETs and streams reach the live Tap; fail and list every POST (and other non-GET)
   --tap-port N     send the page's :8467 requests to a dry-run Tap on port N (other loopback ports stay blocked)
   --budget-file F  JSON object with budget keys to change: ${Object.keys(BUDGET).join(', ')}
   --top N          print the N functions with most self time (default 15)
@@ -104,7 +114,7 @@ const { values: o } = parseArgs({
   options: {
     scenario: { type: 'string', default: 'launch' }, dir: { type: 'string' }, hash: { type: 'string', default: '#fadersroute+b=openfield' },
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
-    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
+    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'live-read': { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
     json: { type: 'string' }, baseline: { type: 'string' }, 'write-baseline': { type: 'string' }, why: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -117,8 +127,10 @@ const tapPort = o['tap-port'] ? Number(o['tap-port']) : null;
 if (tapPort !== null && (!Number.isInteger(tapPort) || tapPort < 1 || tapPort > 65535 || tapPort === 8467 || o.live)) {
   console.error('--tap-port takes a port other than 8467, and not with --live'); process.exit(2);
 }
-/** True when the page can reach a Tap (the live one or a dry-run one). Why: the idle traffic is counted only then. */
-const tapReach = Boolean(o.live) || tapPort !== null;
+const liveRead = Boolean(o['live-read']);
+if (liveRead && (o.live || tapPort !== null)) { console.error('--live-read is a mode of its own: not with --live or --tap-port'); process.exit(2); }
+/** True when the page can reach a Tap (the live one, read only, or a dry-run one). Why: the idle traffic is counted only then. */
+const tapReach = Boolean(o.live) || liveRead || tapPort !== null;
 const budget = { ...BUDGET, ...(o['budget-file'] ? JSON.parse(readFileSync(o['budget-file'], 'utf8')) : {}) };
 const port = () => 20000 + Math.floor(Math.random() * 20000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -177,6 +189,13 @@ const tapBytes = { flow: 0, all: 0 };
 const tapByPath = new Map();
 const reqUrl = new Map();
 let blocked = 0;
+/**
+ * --live-read: each request that was failed because it is not a read, as "METHOD host:port/path" → count.
+ * Why: Adam's amendment to S7: a block that is silent hides what the page tried to change; the list says it.
+ */
+const writesBlocked = new Map();
+/** The methods that --live-read lets through. Why: they only read (OPTIONS is the CORS question before a request). */
+const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 let counting = false;
 /** The events of the trace of the 'switches' scenario, and the end of that trace. */
 const traceEvents = [];
@@ -205,6 +224,14 @@ ws.onmessage = (e) => {
   else if (m.method === 'Fetch.requestPaused') {
     // A request to a loopback address on another port than this server fails; all other requests go on.
     const u = new URL(m.params.request.url);
+    // --live-read: a read goes on to its address (the live Tap too); anything else fails, to every address, and is listed.
+    if (liveRead) {
+      const method = m.params.request.method;
+      const read = READS.has(method);
+      if (!read) { const k = `${method} ${u.host}${u.pathname}`; writesBlocked.set(k, (writesBlocked.get(k) ?? 0) + 1); }
+      void send(read ? 'Fetch.continueRequest' : 'Fetch.failRequest', read ? { requestId: m.params.requestId } : { requestId: m.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+      return;
+    }
     const tap = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\]|0\.0\.0\.0)$/.test(u.hostname) && u.port !== String(sp);
     // --tap-port: a request for the Tap goes to the dry-run Tap; the page still thinks it talks to :8467.
     if (tap && tapPort !== null && u.port === '8467') {
@@ -230,7 +257,11 @@ const evalPage = async (expression) => {
 
 await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
 await send('Network.enable');
-if (tapPort !== null) {
+if (liveRead) {
+  // Fetch sees every HTTP request (fetch, XHR, EventSource, beacons) with its method; a WebSocket is blocked by URL.
+  await send('Network.setBlockedURLs', { urls: ['ws://*', 'wss://*'] });
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+} else if (tapPort !== null) {
   // Fetch moves the HTTP requests (fetch, EventSource) to the dry-run Tap; a WebSocket is not seen by Fetch, so it is blocked.
   await send('Network.setBlockedURLs', { urls: ['ws://*', 'wss://*'] });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
@@ -271,17 +302,20 @@ const longTasks = (from = 0) => evalPage(`(()=>{const l=__perf.lt.filter(x=>x[0]
  * Counts the elements the page makes (added with their children) from now until `madeRead()`.
  * Why: #43 asks that a fader release and a Tap poll with no change re-create no elements; an update in place adds none.
  */
-const madeStart = () => evalPage(`(()=>{__perf.made=0;__perf.where={};__perf.mo?.disconnect();__perf.mo=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){const k=(m.target.id||m.target.className?.baseVal||m.target.className||m.target.nodeName)+' > '+n.nodeName.toLowerCase()+(n.classList?.[0]?'.'+n.classList[0]:'');__perf.where[k]=(__perf.where[k]||0)+1;__perf.made+=1+n.getElementsByTagName('*').length}});
+const madeStart = () => evalPage(`(()=>{__perf.made=0;__perf.parsed=0;if(!__perf.mk){const mk=__perf.mk=document.createElement.bind(document);document.createElement=(t,...a)=>{if(__perf.mo&&String(t).toLowerCase()==='template')__perf.parsed++;return mk(t,...a)}}__perf.where={};__perf.mo?.disconnect();__perf.mo=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){const k=(m.target.id||m.target.className?.baseVal||m.target.className||m.target.nodeName)+' > '+n.nodeName.toLowerCase()+(n.classList?.[0]?'.'+n.classList[0]:'');__perf.where[k]=(__perf.where[k]||0)+1;__perf.made+=1+n.getElementsByTagName('*').length}});
   __perf.mo.observe(document,{childList:true,subtree:true});return true})()`);
-/** Stops the count of `madeStart` and gives it. */
+/**
+ * Stops the count of `madeStart` and gives it: the elements made, and the HTML parsed (each <template>: a patchRack
+ * that parses the rack). Why the second: a count that a busy machine does not change, as the times do.
+ */
 const madeRead = async () => {
-  const m = await evalPage(`(()=>{__perf.mo?.disconnect();__perf.mo=null;return {made:__perf.made,where:Object.entries(__perf.where).sort((a,b)=>b[1]-a[1]).slice(0,5)}})()`);
+  const m = await evalPage(`(()=>{__perf.mo?.disconnect();__perf.mo=null;return {made:__perf.made,parsed:__perf.parsed,where:Object.entries(__perf.where).sort((a,b)=>b[1]-a[1]).slice(0,5)}})()`);
   (r.madeWhere ??= []).push(...m.where.map(([k, n]) => `${n}× ${k}`));
-  return m.made;
+  return m;
 };
 const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
-const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() };
+const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() };
 const launch = await evalPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
@@ -365,7 +399,7 @@ if (o.scenario === 'tab') {
   r.faderReleaseWorkMs = Math.round((await work()) - w0);
   if (r.faderReleaseMs === null) r.note = 'no fader level on #faders';
   await sleep(500);
-  r.faderReleaseMade = await madeRead();
+  ({ made: r.faderReleaseMade, parsed: r.faderReleaseParsed } = await madeRead());
 } else if (o.scenario === 'placement') {
   await evalPage(`location.hash='#places'`);
   await sleep(1000);
@@ -381,7 +415,7 @@ if (o.scenario === 'tab') {
   await madeStart();
   await evalPage(`dispatchEvent(new CustomEvent('xtm-pick',{detail:{view:'places',field:localStorage.getItem('xtm.places.pick')||''}}))`);
   await sleep(1000);
-  r.placementSameMade = await madeRead();
+  ({ made: r.placementSameMade, parsed: r.placementSameParsed } = await madeRead());
 } else if (o.scenario === 'clicks') {
   await settle();
   r.clicks = await clickKeys(Number(o.clicks));
@@ -394,12 +428,13 @@ if (tapReach) {
   counting = true;
   await madeStart();
   await sleep(Number(o.idle) * 1000);
-  r.idleMade = await madeRead();
+  ({ made: r.idleMade, parsed: r.idleParsed } = await madeRead());
   counting = false;
   r.flowKBps = +(tapBytes.flow / 1024 / Number(o.idle)).toFixed(2);
   r.tapKBps = +(tapBytes.all / 1024 / Number(o.idle)).toFixed(2);
   r.tapKBpsByPath = Object.fromEntries([...tapByPath].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([p, n]) => [p, +(n / 1024 / Number(o.idle)).toFixed(2)]));
 } else r.blockedTapRequests = blocked;
+if (liveRead) r.writesBlocked = Object.fromEntries([...writesBlocked].sort((a, b) => b[1] - a[1]));
 
 const metrics = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
 r.styleMs = Math.round((metrics.RecalcStyleDuration ?? 0) * 1000);
@@ -543,15 +578,20 @@ const checks = [
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
-console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
+console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : liveRead ? 'LIVE, read only' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
 for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
 if (tapReach) {
   console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
   console.log(`    busiest: ${Object.entries(r.tapKBpsByPath).map(([p, k]) => `${p} ${k}`).join(' · ') || 'none'}`);
 }
 else console.log(`  Tap requests blocked: ${r.blockedTapRequests}`);
-const made = [['the fader release', r.faderReleaseMade], ['the same place picked again', r.placementSameMade], [`${o.idle} s idle with the Tap polled`, r.idleMade]].filter(([, v]) => typeof v === 'number');
-if (made.length) console.log(`  elements made: ${made.map(([k, v]) => `${v} in ${k}`).join('; ')}${r.madeWhere?.length ? `\n    where: ${r.madeWhere.join('; ')}` : ''}`);
+if (liveRead) {
+  const w = Object.entries(r.writesBlocked);
+  console.log(`  writes blocked (live read): ${w.reduce((a, [, n]) => a + n, 0)} requests, the Tap got none of them${w.length ? '' : ' (the page sent none)'}`);
+  for (const [k, n] of w) console.log(`    ${String(n).padStart(4)}× ${k}`);
+}
+const made = [['the fader release', r.faderReleaseMade, r.faderReleaseParsed], ['the same place picked again', r.placementSameMade, r.placementSameParsed], [`${o.idle} s idle with the Tap polled`, r.idleMade, r.idleParsed]].filter(([, v]) => typeof v === 'number');
+if (made.length) console.log(`  elements made (HTML parsed): ${made.map(([k, v, p]) => `${v} (${p}) in ${k}`).join('; ')}${r.madeWhere?.length ? `\n    where: ${r.madeWhere.join('; ')}` : ''}`);
 if (r.idleFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.idleFrameMs} ms`);
 if (r.faderReleaseWorkMs !== undefined) console.log(`  script + style + layout: ${r.faderReleaseWorkMs} ms in the release, ${r.idleFrameWorkMs} ms in a frame with no change`);
 console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);

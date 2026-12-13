@@ -32,6 +32,7 @@ node tools/perf-launch.mjs --dir /tmp/build --scenario tab --to '#coms'
 node tools/perf-launch.mjs --dir /tmp/build --scenario tab --hash '#coms' --to '#fadersroute'   # tabCls: shifts after the switch
 node tools/perf-launch.mjs --dir /tmp/build --scenario switches --hash '#coms' --to '#routing,#discovery,#filters,#monitoring,#data'
 node tools/perf-launch.mjs --dir /tmp/build --scenario fader  # also: placement; --live lets the Tap through
+node tools/perf-launch.mjs --dir /tmp/build --live-read       # the real launch: live Tap GETs + streams, every POST failed and listed
 node tools/perf-launch.mjs --dir /tmp/build --scenario clicks --size 1920x1080 --clicks 16   # INP of real clicks
 node tools/perf-launch.mjs --budget-file loose.json           # change some budgets (JSON keys as in --help)
 ```
@@ -48,6 +49,10 @@ node tools/perf-launch.mjs --budget-file loose.json           # change some budg
   never clicks a key named ENGAGE, POWER, START or ON. The page's capture (microphone, a shared tab) is refused, as
   a user who says no: a capture picker in a headless page holds every input after it.
 - `placement` sends an `xtm-pick` event: with `--live` that changes the Tap's place.
+- `--live-read` (#103) is the safe way to measure the real launch with the live Tap's answers and `flowKBps`: the
+  GETs and the EventSource streams go through, every other request (POST, PUT, …, to any address) fails and is
+  printed by method and path, and WebSockets are blocked. The Tap logs every POST with its origin; after a run it
+  shows only GETs (and the browser's CORS OPTIONS questions) from the page's address. Use it instead of `--live`.
 
 Already done (26.12.10-16 … -19): page-side IS-07 tally scan off; no build-time polls in ten views; footer key sizes
 measured once and fitted once a frame; APK side keys read-then-write; strip meters sized read-then-write; faders
