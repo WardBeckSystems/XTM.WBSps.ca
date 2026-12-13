@@ -326,6 +326,8 @@ export async function initApp(): Promise<void> {
   mountLazy(summingFxEl, () => import('../Faders.WBSps.ca/web/console-inserts'), (m, el) => new m.SummingFxView(el).build());
   const a566StageEl = document.getElementById('a566Stage');
   mountLazy(a566StageEl, () => import('../A566.WBSps.ca/web'), (m, el) => new m.A566View(el).build());
+  // MATRIX (MIXERS, XTM #131): the M826 Matrix Mixer, 16 flows in × 16 out (Matrix-Mixer.WBSps.ca)
+  mountLazy(document.getElementById('matrixStage'), () => import('../Matrix-Mixer.WBSps.ca/web'), (m, el) => new m.MatrixView(el).build());
   const schematicStageEl = document.getElementById('schematicStage');
   mountLazy(schematicStageEl, () => import('./views/schematic-view'), (m, el) => new m.SchematicView(el, webRouter).build());
   const ltcStageEl = document.getElementById('ltcStage');
