@@ -10,6 +10,7 @@
 
 import type { XmxlInstance } from './xmxl-types';
 import { fetchWithTimeout } from './xmxl-probe';
+import { PAGE_ID } from '../../../core/page-id';
 
 /** Closes the meter connection that is open now (stream and its visibility listener). Why: only one is open at a time. */
 let activeClose: (() => void) | null = null;
@@ -56,7 +57,8 @@ export function connectXmxlStream(instance: XmxlInstance, onUpdate: (data: any) 
   const open = (): void => {
     if (sse || closed) return;
     try {
-      const es = new EventSource(`${instance.baseUrl}/api/stream/meters`);
+      // page=: the Tap counts this stream as part of this tab on the CM444 COMPUTER (page-id.ts, #102).
+      const es = new EventSource(`${instance.baseUrl}/api/stream/meters?page=${PAGE_ID}`);
       sse = es;
       es.onmessage = (ev) => {
         try {

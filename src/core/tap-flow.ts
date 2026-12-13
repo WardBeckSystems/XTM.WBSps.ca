@@ -22,6 +22,7 @@
  * Used by: src/core/local-network.ts (the fetch hook). WebRouter/src/web-router.ts imports onTapLink through
  * local-network.ts.
  */
+import { PAGE_ID } from './page-id';
 
 /**
  * A want leaves the flow when nobody asked for it in three of its own gaps (min. 5 s).
@@ -206,9 +207,10 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
   const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), big: new Map(), asked: new Map(), seq: 0, waiting: new Map(), sent: '', sentPace: new Map(), paceSeen: new Map(), sentAt: 0, soon: 0, timer: 0 };
   f = g;
   flows.set(origin, g);
+  // page=: the Tap lists this tab on the CM444 COMPUTER as one page (page-id.ts, #102).
   // raw=1: the TAP sends each answer's head {p, s, t} on the first line, and the body after it as it is.
   // This file parses only the head. The view that reads the body parses it. An older TAP sends {p, s, t, b} on one line.
-  const es = new Native(`${origin}/api/stream/flow?id=${g.id}&raw=1`);
+  const es = new Native(`${origin}/api/stream/flow?id=${g.id}&raw=1&page=${PAGE_ID}`);
   g.es = es;
   es.onopen = () => { g.open = true; g.sent = ''; g.sentPace = new Map(); sendWants(native, origin, g); link(true); };
   es.onmessage = (e) => {
