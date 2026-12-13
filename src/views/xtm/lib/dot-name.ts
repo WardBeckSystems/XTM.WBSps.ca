@@ -191,6 +191,14 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
 }
 
 /**
+ * Tells the page that a screen got a fault or lost it: the event 'dm-alarm' on window, with the screen as its detail.
+ *
+ * Why: the rack report of the TAP (NMOS-BCP-008.WBSps.ca/web/rack-report.ts) sends the alarms on screen when they
+ * change, and does not look for them at each tick (#87).
+ */
+const alarmChanged = (el: HTMLElement): void => { window.dispatchEvent(new CustomEvent('dm-alarm', { detail: el })); };
+
+/**
  * Shows a fault on a screen: two lines of big, bright, blinking yellow (user, 2026-12-04: "TWO LINES OF BIG BRIGHT
  * YELLOW BLINKING I NEED HELP" … "PUT IT IN THE DOT MATRIX").
  * - The head of the fault (before its ':') shows in capitals, its words on two lines of `cols`.
@@ -218,6 +226,7 @@ export function setDotAlarm(el: Element | null, message: string, cols = 10): voi
   h.classList.add('dm-alarm');
   h.style.setProperty('--dm-cols', String(cols));
   h.innerHTML = `<span class="dm-sr" role="alert">${esc(message)}</span>` + lines.map((t) => `<span class="dm-alarm-line">${dotNameSvg(t.slice(0, cols), cols, 'yellow')}</span>`).join('');
+  alarmChanged(h);
 }
 
 /** Removes the fault from a screen and empties it. Why: the next setDotName draws the name again. */
@@ -228,4 +237,5 @@ export function clearDotAlarm(el: Element | null): void {
   h.classList.remove('dm-alarm');
   h.removeAttribute('title');
   h.textContent = '';
+  alarmChanged(h);
 }

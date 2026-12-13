@@ -27,7 +27,8 @@
     "test:storage-guard": "node tools/check-storage-guard.mjs",
     "test:copy-flash": "node tools/check-copy-flash.mjs",
     "test:tap-page": "node tools/check-tap-page.mjs",
-    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup && npm run test:meter-worklet && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page"
+    "test:rack-report": "node tools/check-rack-report.mjs",
+    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup && npm run test:meter-worklet && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page && npm run test:rack-report"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

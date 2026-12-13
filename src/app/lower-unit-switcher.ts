@@ -1271,7 +1271,7 @@ export function initLowerUnitSwitcher(): void {
         el.style.gridArea = on >= 0 ? `${xr}${on + 1}` : '';
         el.classList.toggle('apk-x-b', xr === 'b');
         el.classList.toggle('apk-x-a', xr === 'a'); // its top rack: modules on the band (css/components/apk-layout.css)
-        if (on >= 0) { mountNow(el); el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
+        if (on >= 0) { mountNow(el); delete el.dataset.rackSlot; el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
         const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB && !(spanned && m === rackA);
         el.classList.toggle('apk-span', !!(spanned && m === rackA));
         if (spanned && m === rackA) el.dataset.rackSpan = '2'; else delete el.dataset.rackSpan;
@@ -1284,6 +1284,9 @@ export function initLowerUnitSwitcher(): void {
         const shown = a || b || l;
         if (shown) mountNow(el); // built before its first frame (lazy-mount.ts)
         el.style.display = shown ? STAGES[m].display : 'none';
+        // the slot of the rack on screen (A, B in quadrants): the rack report of the TAP counts only in it (#87)
+        const slot = a ? 'A' : b ? 'B' : '';
+        if (!slot) delete el.dataset.rackSlot; else if (el.dataset.rackSlot !== slot) el.dataset.rackSlot = slot;
         if (a) showRackPage(el, two && !allOver ? pageA : page);
         else if (b) showRackPage(el, pageB);
         else if (l) showRackPage(el, pageL);
