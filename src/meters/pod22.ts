@@ -6,7 +6,8 @@
  * (docs/DOCUMENTATION.md §4). The shell owns the shared meters, and each face imports them from this file.
  * Only this file knows where the POD-22 repository is.
  *
- * Used by: NDI.WBSps.ca/web/index.ts. Other faces that import pod22-micro directly move to this file.
+ * Used by: NDI.WBSps.ca/web/index.ts, Faders.WBSps.ca/web/strip-meter.ts. Other faces that import pod22-micro
+ * directly move to this file.
  */
 
 export { Pod22Rack8, Pod22Micro, pairFrame, type ChannelLevels } from '../../POD22.WBSps.ca/web/pod22-micro';
