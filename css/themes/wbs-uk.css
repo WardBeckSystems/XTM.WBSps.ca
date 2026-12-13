@@ -1,8 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* British-Ward-Beck: every rule of this theme, and only this theme (user, 2026-12-13: "a new theme called
    British-Ward-Beck"). It starts as a copy of Ward-Beck.ca (the vintage family: VU needles, aluminium meters) and
-   wears the British desk: blue-grey panels, white silkscreen, Neve/Marconi fluted knobs in maroon, black, blue and
-   grey on clear skirts, winged pointer knobs for the switches. Each selector carries .theme-wbs-uk; no other file
+   wears the British desk: navy slate panels with aluminium rails, white silkscreen and dot scales, brand BWB,
+   tapered fluted knobs in maroon, black, blue and grey on clear skirts, winged pointer knobs for the switches, ivory
+   keys with red numerals, paddle toggles, intercom paddles in wells, black-brown anodised fader caps. The rules:
+   docs/DESIGN.md § 4.9. Each selector carries .theme-wbs-uk; no other file
    may name a theme class (tools/check-themes.mjs). Edit this theme here and nowhere else. */
 
 /* ═════ from css/skins/wbs-ca.css ═════ */

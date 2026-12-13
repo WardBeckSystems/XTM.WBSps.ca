@@ -11,7 +11,7 @@
  * - where the control lives (stylesheet, builder);
  * - its states.
  *
- * The theme keys put the page in one of the six themes, as the app's setMode does (index.html applyMode).
+ * The theme keys put the page in one of the seven themes, as the app's setMode does (index.html applyMode).
  * When you add a control to the XTM, add its row here (docs/DESIGN.md).
  *
  * Used by: controls.html (its only script).
@@ -19,7 +19,7 @@
 import '../../css/xtm.css';
 // the tail of the app's CSS, after css/xtm.css and before the themes, as in the app (#45, index.html xtmCssBeforeTail)
 import '../../css/xtm-tail.css';
-// the six themes: the app loads only the one it shows (#45, index.html xtmThemeCss); this page switches between all six
+// the seven themes: the app loads only the one it shows (#45, index.html xtmThemeCss); this page switches between all seven
 import '../../css/themes/wbs-ca.css';
 import '../../css/themes/wbs-com.css';
 import '../../css/themes/mxl.css';
@@ -52,7 +52,7 @@ import { MC_PHASE_WINDOW } from '../../Phase.WBSps.ca/web/skins/mccurdy/phase-wi
 import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, mixStrip } from '../../WebRouter/src/ams81';
 
-/** The six themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
+/** The seven themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
 const THEMES: [string, string, string[]][] = [
   ['wbs-ca', 'Ward-Beck.ca', ['theme-wbs-ca']],
   ['wbs-dark', 'Ward-Beck.com', ['theme-wbs-dark']],

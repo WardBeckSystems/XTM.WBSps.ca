@@ -82,7 +82,7 @@ another path. Built at launch: the meters, the POD-22 and the data tab. Launch D
   or a list reads it (`fullDeviceList`): with the Tap, the network's NMOS flows were 7,114 hidden `<option>`s.
 The long tasks at launch (the 400 ms budget) are the fits now (#40), not the builds.
 
-Themes on demand (#45, 26.12.12): `css/xtm.css` does not import the six themes. `tools/theme-css-plugin.mjs` writes each
+Themes on demand (#45, 26.12.12): `css/xtm.css` does not import the seven themes. `tools/theme-css-plugin.mjs` writes each
 theme as `assets/theme-<mode>-<hash>.css` and puts a script at the end of `<head>` (after the main stylesheet) with
 their addresses. `index.html` `xtmBootSkin` picks the theme and `xtmThemeCss` writes its `<link>` before the first
 paint; `applyMode` turns the new theme on and the old one off (`media="not all"`). After load the other five load in

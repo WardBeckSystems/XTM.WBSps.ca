@@ -34,7 +34,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
 ## 2. Modules
 
 1. **Only modules.** Every view below the POD-22 is a bay of Ward-Beck modules and nothing else (`MODULE-CONTRACT.md`).
-2. **Lettering.** Brand top left by theme (WBS, MXL, nothing on McCurdy), the real model number top right (never an
+2. **Lettering.** Brand top left by theme (WBS, MXL, BWB on British Ward Beck, nothing on McCurdy), the real model number top right (never an
    invented one: none known, none shown), what it does at the foot, on the screw's line: one line centred on the 3/4; too long, split either side of the screw on the 1/4 and 3/4 (" / " is the split; src/modules/foot-title.ts, 2026-12-06). Readouts are dot matrix, their names silk-screened in legend ink (the data tab's HUD).
 3. **Hardware.** Mini black Robertson cheese-head screws in an aluminium-edged hole (`--wbs-screw`); never Phillips
    or slotted. Ward-Beck is Canadian.
@@ -213,6 +213,8 @@ transmitters tab only.
 
 The inputs carry the resistor colour code ("brown red orange yellow green blue violet grey"): CH 1 brown … CH 8 grey
 (WebRouter/src/kit.ts IN_COLOURS), the stripe on the input's screen, its wires and the key lit for it in every module.
+Each input's red picker is two rows of ten, larger dots (user, 2026-12-13: "too small make it two rows"; m498.ts
+`data-dm-rows="2" data-dm-cols="10"`).
 
 RTR 1-12 are the router's own outputs ("more outputs"; 11, 12 since 2026-12-08): the TAP's apps/router (/api/router),
 each an MXL flow wbs-router-out-n and an AES67 transmitter (.191 … .202, group ROUTER on the transmitters page). A
@@ -433,13 +435,13 @@ The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs
 
 ## 4. Themes
 
-1. **Six themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
-   APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`). A theme rule lives only in its file, so one theme
+1. **Seven themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),
+   APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`), British Ward Beck (`wbs-uk`). A theme rule lives only in its file, so one theme
    can change without touching another; no `body:not(...)`, no multi-theme `:is()`. `node tools/check-themes.mjs`
    enforces it before every build.
 2. **Every view follows the theme.** No hex colours in view code; use the theme's tokens (canvas code reads them with
    `getComputedStyle`). Each theme is a material: Ward-Beck.ca aluminium and M460 grey, Ward-Beck.com black, MXL
-   blue, McCurdy paper and studio blue.
+   blue, McCurdy paper and studio blue, British Ward Beck navy slate and anodised aluminium.
 3. **The theme picks the meters** and wins over a saved face (MXL always wears its own).
 4. **The theme survives a reload.** The address carries it (`#data/mxl`), and it wins over the host's own skin. On
    wbsps.ca with no theme in the address, the viewer's last theme (`xtm.mode`) opens; the brand domains
@@ -448,7 +450,7 @@ The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs
    sweep and COS φ range too). The logos never cycle meter styles (2026-12-06).
 6. **The control library** (styleguide.html § 06, `controls.html`, `src/styleguide/controls.ts`): every control
    element by name, a live demo drawn by the app's own CSS and builders, its stylesheet and builder, its states; a
-   theme picker puts it in any of the six. A new control gets its row there (2026-12-07).
+   theme picker puts it in any of the seven. A new control gets its row there (2026-12-07).
 7. **APK.audio** (the orange O, right of WBSps.ca in the footer): orange #f4902c (R244 G144 B44) on the Ward-Beck.com
    black, its modules the M460 grey with aluminium trim between them and orange silkscreen; the PHASE meter bare (no housing or bezel), its scale and needle white on the module face; two racks, one over the other, and nothing else: no XTM meters, no POD-22, no loudness. A tab key fills
    the top rack, Shift + click the bottom one, as in quadrants (2026-12-06).
@@ -459,6 +461,29 @@ The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs
 8. **Each theme its own speaker grille** (`--spk-grille…` in its file; the M7886 turrets' `.coms-grille`, the router's
    `.wr-speaker-deco`): Ward-Beck.ca a black perforated plate, small round holes (40 % of the pitch) staggered at 60°,
    softly rounded and set into the panel, in the module unit `--u` (user photo, 2026-12-12); Ward-Beck.com the AMS8-1A hex mesh.
+9. **British Ward Beck** (`wbs-uk`, `.theme-wbs-uk`, `css/themes/wbs-uk.css`; user, 2026-12-13): the British desk.
+   The last footer logo (a maroon fluted knob, "British Ward Beck") and Settings → Theme; `#<view>/wbs-uk`. It began
+   as a copy of Ward-Beck.ca and is the vintage family in code (the M405 VU, the .ca bezels and lamps: lamp-mode.ts,
+   meter-style.ts, dial-palette.ts, meter-shell.ts, needle-layer.ts, the loudness palette).
+   - **Panel:** navy slate #1b242c → #222d37 → #172028, an aluminium rail down each side of every module
+     (#5d646b / #8b9299 / #4e545a), a thin rule (#7e8b96 at 75 %) between a module's groups, silkscreen white #e8ecf0,
+     brand **BWB** top left (`--mod-brand`).
+   - **Knobs:** every knob carries the British knob, hidden in the other themes (`.ir-uk`, `src/modules/insert-panel.ts`
+     `ukKnob`, one `<use>` of a symbol in KNOB_DEFS): the tapered Neve/Marconi fluted knob on a clear skirt, no inner rim,
+     a white line down a flute (the user's gemini-svg 4); the steps and winged knobs are the winged pointer knob on a
+     clear skirt. Colours by cap, set in the theme as `--uk-wall / --uk-crown / --uk-cap`: black stays black, red and
+     amber maroon, green slate blue, yellow and white grey; the winged knobs green → navy, yellow → sky blue.
+   - **Scales:** solid white dots, one at the outer end of each tick (`stroke-dasharray: 0 100`).
+   - **Keys:** tall ivory caps #d8d2c2 with red numerals, a shaded flank and foot (the user's STUDIO PLAYBACK photo);
+     latched, the cap sits down and a green window lights on top (if it glows, it goes).
+   - **Push buttons:** white = square ivory caps, black = charcoal #181b20; red = an ivory paddle toggle with a lamp
+     window, dark when off, lit red when on.
+   - **Intercom keys** (`.coms-key`): a paddle in a dark well, wider at its lip, its lamp lens across the top (the
+     user's P.F.L. / TONE TO GROUPS photo); the dark keys maroon with a cream lens, the white keys grey-beige with a
+     green lens; pushed, the paddle drops and the lens lights.
+   - **Fader caps:** black anodised aluminium, no grime, whatever the tape; the batch changes from strip to strip, six
+     shades black to brown (`--uk-anod`).
+   - Never the name or mark of a third-party console maker on a face: only their materials and forms.
 
 ## 5. Signals
 
@@ -625,7 +650,9 @@ and a piece of masking tape is always on the case's black under the window ("the
 masking-tape.ts chinHtml `always`), its MTR / RTR tag written on until a hand writes a name (product audit 2026-12-10:
 unnamed outputs had to be hovered; written empty, the tag comes back). The tape shows the whole tag, never cut to
 "M…": one line, the lettering sized to the tape (`cqi`), MTR 1 … RTR 12 whole at 1920 and 1280 (product review S4,
-XTM#57). The foot's tag row stays hidden (2026-12-09). Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
+XTM#57). The foot's tag row stays hidden (2026-12-09). OFF sits on the meter, left of the tape (user, 2026-12-13:
+"move the off to the left of the screen and shuffle all buttons downward"; output-module.ts outputCell), so the
+input keys take the foot it left. Its VU is the short variant (square-vu.ts squareVuSvg `short`: the
 bezel under the window halved, the case flush at the top of its box; "cut the bezel in half as a variant of the meter").
 
 ### The lettering fills the tape (2026-12-12)

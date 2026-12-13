@@ -2,7 +2,7 @@
 /**
  * A Vite plugin: each theme is its own stylesheet, and the page loads only the theme it shows (#45).
  *
- * Why: before, css/xtm.css imported all six themes (189 kB) into the one render-blocking stylesheet, and only one
+ * Why: before, css/xtm.css imported all seven themes (189 kB) into the one render-blocking stylesheet, and only one
  * theme is on at a time. Now the first paint waits only for the stylesheet of the theme it shows (20 to 44 kB).
  *
  * What it does:
@@ -14,10 +14,10 @@
  *    tail's <link> and the theme's <link> before the first paint.
  *  - In dev the addresses are the source files (/css/themes/<theme>.css, /css/xtm-tail.css).
  *
- * Only a page that has xtmThemeCss in it gets the script (index.html). controls.html imports the tail and the six
+ * Only a page that has xtmThemeCss in it gets the script (index.html). controls.html imports the tail and the seven
  * themes itself.
  *
- * Reads:   css/themes/*.css (the six themes of THEMES), css/xtm-tail.css and its @imports
+ * Reads:   css/themes/*.css (the seven themes of THEMES), css/xtm-tail.css and its @imports
  * Writes:  assets/theme-<mode>-<hash>.css and assets/xtm-tail-<hash>.css in the build; the script in index.html
  * Needs:   lightningcss (Vite's CSS minifier, in node_modules)
  * Related: index.html (xtmBootSkin, xtmThemeCss, xtmCssBeforeTail, applyMode), tools/view-css-plugin.mjs,
