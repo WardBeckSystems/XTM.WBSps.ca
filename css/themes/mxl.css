@@ -723,7 +723,7 @@ body.theme-mxl.theme-mxl.theme-mxl.theme-mxl {
 body.theme-mxl .coms-mod .coms-screen:not(.coms-yellow) { background: #02060d; }
 body.theme-mxl .coms-mod .coms-screen:not(.coms-yellow) svg { filter: drop-shadow(0 0 1px rgba(58, 168, 255, 0.6)); }
 body.theme-mxl .coms-mod .coms-screen .dm-dots[fill="#ff3b2f"] { fill: #3aa8ff; stroke: #3aa8ff; }
-body.theme-mxl .coms-mod .coms-screen .dm-dots[fill="#2a0907"] { fill: #06182b; stroke: #06182b; }
+body.theme-mxl .coms-mod .coms-screen .dm-dots[fill="#1b1a1a"] { fill: #06182b; stroke: #06182b; }
 body.theme-mxl .coms-mod .coms-test svg { filter: brightness(1.2) drop-shadow(0 0 1.4px rgba(58, 168, 255, 0.95)); }
 body.theme-mxl .coms-mod :is(.coms-order, .coms-name, .coms-test, .coms-pick):is(:hover, :focus-visible) { outline-color: rgba(58, 168, 255, 0.55); }
 body.theme-mxl .coms-mod .coms-yellow.coms-name:is(:hover, :focus-visible) { outline-color: rgba(255, 210, 31, 0.55); }

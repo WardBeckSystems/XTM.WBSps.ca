@@ -17,11 +17,19 @@ import { rosettaDots, onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosett
  * a tab, 2026-12-05). The path keeps fill="<colour>", so the [fill="…"] selectors of the themes still match it (they
  * set stroke and stroke-width).
  */
-export function renderDotMatrix(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
+export function renderDotMatrix(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   // The group keeps the English text and the position, so that a language change draws it again at the same place (below).
-  const at = JSON.stringify([text, x, y, pitch, onColor, offColor]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  return `<g class="dm-text" data-dm="${at}">${dotsOf(text, x, y, pitch, onColor, offColor)}</g>`;
+  const at = JSON.stringify([text, x, y, pitch, onColor, offColor, tall, rf]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return `<g class="dm-text" data-dm="${at}">${dotsOf(text, x, y, pitch, onColor, offColor, tall, rf)}</g>`;
 }
+
+/**
+ * The cheat of the small screens (user, 2026-12-12: "cheat them a bit taller and spaced out so we see the dots"): rows
+ * 1.25 pitches apart, dots of radius 0.3 pitch (not 0.38), so a shrunk screen still shows dots with dark between them.
+ * A screen drawn with them is 9.1 tall (not 7.6) for its 7 rows. Why: dot-name.ts and the COMS faces draw with them.
+ */
+export const DM_TALL = 1.25;
+export const DM_R = 0.3;
 
 /**
  * The cache of drawn lines of dots. The key is the text as it shows (after the language), so a language change
@@ -30,18 +38,18 @@ export function renderDotMatrix(text: string, x: number, y: number, pitch: numbe
  */
 const dotsDrawn = new Map<string, string>();
 /** Gives the dots of a line from the cache, or draws them. Why: the cache holds max. approx. 4000 lines, then clears. */
-function dotsOf(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
-  const key = `${rosettaDots(text)}|${text.length}|${x}|${y}|${pitch}|${onColor}|${offColor}`;
+function dotsOf(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
+  const key = `${rosettaDots(text)}|${text.length}|${x}|${y}|${pitch}|${onColor}|${offColor}|${tall}|${rf}`;
   let s = dotsDrawn.get(key);
   if (s === undefined) {
     if (dotsDrawn.size > 4000) dotsDrawn.clear();
-    s = drawDots(text, x, y, pitch, onColor, offColor);
+    s = drawDots(text, x, y, pitch, onColor, offColor, tall, rf);
     dotsDrawn.set(key, s);
   }
   return s;
 }
 /** Draws the dots of a line: one path for each colour. Why: dotsOf calls it when the cache does not have the line. */
-function drawDots(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
+function drawDots(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string, tall = 1, rf = 0.38): string {
   const d: Record<string, string> = {};
   // The language that shows (MXL logo): a translation that is longer than the cells of the screen shows in full. Its
   // dots are smaller, so it fills the same width, centred on the line. The text is never cut.
@@ -49,7 +57,7 @@ function drawDots(text: string, x: number, y: number, pitch: number, onColor: st
   text = rosettaDots(text);
   if (cells && text.length > cells) {
     const p2 = (pitch * cells) / text.length;
-    y += ((pitch - p2) * 7) / 2;
+    y += ((pitch - p2) * 7 * tall) / 2;
     pitch = p2;
   }
   for (let ci = 0; ci < text.length; ci++) {
@@ -60,11 +68,11 @@ function drawDots(text: string, x: number, y: number, pitch: number, onColor: st
       const rowBits = g[row] ?? 0;
       for (let col = 0; col < 5; col++) {
         const c = (rowBits >> (4 - col)) & 1 ? onColor : offColor;
-        d[c] = (d[c] ?? '') + `M${(cx + col * pitch).toFixed(1)} ${(y + row * pitch).toFixed(1)}h0`;
+        d[c] = (d[c] ?? '') + `M${(cx + col * pitch).toFixed(1)} ${(y + row * pitch * tall).toFixed(2)}h0`;
       }
     }
   }
-  return dotPaths(d, pitch * 0.38);
+  return dotPaths(d, pitch * rf);
 }
 
 /**
@@ -81,8 +89,8 @@ export function dotPaths(d: Record<string, string>, r: number): string {
 onLanguage(() => {
   document.querySelectorAll<SVGGElement>('g.dm-text[data-dm]').forEach((g) => {
     try {
-      const [t, x, y, p, on, off] = JSON.parse(g.dataset.dm!) as [string, number, number, number, string, string];
-      g.innerHTML = dotsOf(t, x, y, p, on, off);
+      const [t, x, y, p, on, off, tall, rf] = JSON.parse(g.dataset.dm!) as [string, number, number, number, string, string, number?, number?];
+      g.innerHTML = dotsOf(t, x, y, p, on, off, tall ?? 1, rf ?? 0.38);
     } catch { /* not one of ours */ }
   });
 });

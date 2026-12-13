@@ -512,10 +512,10 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark {
    Ward-Beck.com's screens light green: every red dot-matrix screen (dot-name.ts DM_RED: the router's input names, the
    pickers, the rings, the keyboard), its list and its hover ring. Yellow (a user's label), blue and black stay. */
 body.theme-wbs-dark .dm-dots[fill="#ff3b2f"] { fill: #39ff6e; stroke: #39ff6e; }
-body.theme-wbs-dark .dm-dots[fill="rgba(255, 59, 47, 0.08)"] { fill: rgba(57, 255, 110, 0.08); stroke: rgba(57, 255, 110, 0.08); }
+body.theme-wbs-dark .dm-dots[fill="rgba(255, 255, 255, 0.055)"] { fill: rgba(57, 255, 110, 0.08); stroke: rgba(57, 255, 110, 0.08); }
 /* the intercom's key strips too, lit and unlit (user, 2026-12-12: "when the DOTS are green the bg should be green not
    red faint green not off red"): COMS screen() draws its off dots #2a0907 on a #0d0302 window */
-body.theme-wbs-dark .dm-dots[fill="#2a0907"] { fill: #082a12; stroke: #082a12; }
+body.theme-wbs-dark .dm-dots[fill="#1b1a1a"] { fill: #082a12; stroke: #082a12; }
 body.theme-wbs-dark .coms-mod .coms-screen:not(.coms-yellow) { background: #020d05; }
 body.theme-wbs-dark .coms-mod .coms-screen:not(.coms-yellow) svg { filter: drop-shadow(0 0 1px rgba(57, 255, 110, 0.6)); }
 body.theme-wbs-dark .coms-mod .coms-pick.coms-screen:is(:hover, :focus-visible) { outline-color: rgba(57, 255, 110, 0.55); }

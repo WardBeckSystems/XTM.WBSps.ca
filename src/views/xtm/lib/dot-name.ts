@@ -10,7 +10,7 @@
  * Used by: most module faces (through src/views/xtm/lib/dot-name), dot-step.ts, dot-select.ts, dot-keyboard.ts,
  * styleguide/controls.ts and many views in src.
  */
-import { renderDotMatrix } from './dot-matrix';
+import { renderDotMatrix, DM_TALL, DM_R } from './dot-matrix';
 import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
 
 /**
@@ -40,8 +40,9 @@ function putDots(h: HTMLElement, key: string, html: () => string): void {
 
 /** Red, lit dots: the default colour of a name. */
 export const DM_RED = '#ff3b2f';
-/** Red, unlit dots. */
-export const DM_RED_OFF = 'rgba(255, 59, 47, 0.08)';
+/** Red, unlit dots: neutral, not red (user, 2026-12-12: "remove the red bg from the red dots"), so a small screen is
+ *  black with red dots, not a red haze. */
+export const DM_RED_OFF = 'rgba(255, 255, 255, 0.055)';
 /** Green: a screen with a live setting (user, 2026-12-04: "it should go from red to green"; if it glows it goes). */
 export const DM_GREEN = '#39ff6e';
 /** Green, unlit dots. */
@@ -119,26 +120,27 @@ export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'r
   const cols = screenCols;
   const fit = 'xMinYMid meet';
   const w = cols * PITCH - 1.2 + 1.6;
-  const vb = `-0.8 -0.8 ${w.toFixed(1)} 7.6`;
+  // taller, the dots smaller and spaced (DM_TALL, DM_R): 7 rows at 1.25 make 9.1 (user, 2026-12-12)
+  const vb = `-0.8 -0.8 ${w.toFixed(1)} 9.1`;
   if (t.length <= cols) {
-    return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? t.padStart(cols) : t.padEnd(cols), 0, 0, 1, on, off)}</svg>`;
+    return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? t.padStart(cols) : t.padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}</svg>`;
   }
   // The unlit dots stay (the screen). The lit dots move: name, gap, name again, so the loop has no jump.
   const run = t + ' '.repeat(GAP) + t;
   const shift = (t.length + GAP) * PITCH;
   const dur = (t.length + GAP) * 0.28;
   return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">`
-    + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off)
+    + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off, DM_TALL, DM_R)
     // The phase comes from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"). A screen that is
     // drawn again (at the next poll of a view) continues from where it was. It does not start again.
-    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent')}</g></svg>`;
+    + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DM_TALL, DM_R)}</g></svg>`;
 }
 
 /** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII art (the ART of the ADG-40, ANC.WBSps.ca). */
 export function dotRow(text: string, cols = 16, colour: DotColour = 'red'): string {
   const [on, off] = INK[colour];
   const w = cols * PITCH - 1.2 + 1.6;
-  return `<span class="dm-name" style="--dm-cols:${cols}" data-dm="${esc(text)}"><span class="dm-sr">${esc(text)}</span><svg viewBox="-0.8 -0.8 ${w.toFixed(1)} 7.6" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, cols).padEnd(cols), 0, 0, 1, on, off)}</svg></span>`;
+  return `<span class="dm-name" style="--dm-cols:${cols}" data-dm="${esc(text)}"><span class="dm-sr">${esc(text)}</span><svg viewBox="-0.8 -0.8 ${w.toFixed(1)} 9.1" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, cols).padEnd(cols), 0, 0, 1, on, off, DM_TALL, DM_R)}</svg></span>`;
 }
 
 /** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */

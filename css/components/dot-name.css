@@ -4,14 +4,14 @@
 .dm-name {
   /* never too small to read (user, 2026-12-05: "cant read this dot matrix it should never be this small"): at
      least 10 px a character where there is room, so a letter stands about 12 px tall */
-  display: block; width: 100%; max-width: max(calc(var(--dm-cols, 16) * 0.62em), calc(var(--dm-cols, 16) * 10px)); aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 7.6;
-  padding: 2px 3px; box-sizing: content-box; border-radius: 2px; background: #0a0606; overflow: hidden;
+  display: block; width: 100%; max-width: max(calc(var(--dm-cols, 16) * 0.62em), calc(var(--dm-cols, 16) * 10px)); aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 9.1;
+  padding: 2px 3px; box-sizing: content-box; border-radius: 2px; background: #060606; overflow: hidden;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55);
   font-size: 11px; line-height: 0; text-decoration: none !important; cursor: inherit;
 }
 .dm-name svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 /* two lines (setDotName rows 2): the screen twice as tall, a line under the other */
-.dm-name.dm-rows2 { aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 16.2; display: flex; flex-direction: column; justify-content: space-between; }
+.dm-name.dm-rows2 { aspect-ratio: calc(var(--dm-cols, 16) * 6.2 + 0.4) / 19.2; display: flex; flex-direction: column; justify-content: space-between; }
 .dm-name.dm-rows2 .dm-line { display: block; flex: 1 1 0; min-height: 0; }
 .dm-name .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dm-name .dm-run { transform: translateX(0); }
@@ -120,7 +120,7 @@ select.dm-hidden-select { display: none !important; }
 /* A fault on a screen (dot-name.ts setDotAlarm): two lines of big bright yellow, blinking */
 .dm-alarm { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 4px 5px; box-sizing: border-box; border-radius: 2px; background: #0a0806;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0 10px rgba(255, 210, 31, 0.25); line-height: 0; }
-.dm-alarm .dm-alarm-line { display: block; width: 100%; aspect-ratio: calc(var(--dm-cols, 10) * 6.2 + 0.4) / 7.6; }
+.dm-alarm .dm-alarm-line { display: block; width: 100%; aspect-ratio: calc(var(--dm-cols, 10) * 6.2 + 0.4) / 9.1; }
 .dm-alarm .dm-alarm-line svg { display: block; width: 100%; height: 100%; animation: dm-blink 1s steps(1, end) infinite; }
 .dm-alarm .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes dm-blink { 50% { opacity: 0.12; } }
