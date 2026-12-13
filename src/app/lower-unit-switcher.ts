@@ -58,6 +58,7 @@
 import { placementPicked } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
+import { mountNow } from './lazy-mount';
 import { pickList } from '../modules/venue/pick';
 import { SPORTS } from '../../PLACE.SPORTS.WBSps.ca/web';
 import { PLACES } from '../../PLACE.PLACES.WBSps.ca/web';
@@ -227,6 +228,13 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // Settings is a page like the others: the drawer is its body, open only while it is the view
   settings: { ids: ['settingsStage'], display: 'block' },
 };
+
+/**
+ * Builds the stages of a view that src/app.ts kept for their first show (lazy-mount.ts, #39). Does nothing for a built view.
+ *
+ * Why: a view must exist before it shows and before setMode sends it an event (the SCHEMATIC's 'xtm-schematic-for').
+ */
+const mountView = (m: LowerUnitMode): void => STAGES[m].ids.forEach((id) => mountNow(document.getElementById(id)));
 
 /** Hidden views: no footer key, no FIND entry, never picked to fill a quadrant; only their address opens them.
  *  m4000: the IMS LANTIME M4000 time code rack (user, 2026-12-12: "a new HIDDEN ... Time code rack"), in a private repo
@@ -1084,6 +1092,7 @@ export function initLowerUnitSwitcher(): void {
   const setModeIn = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') preSettings = [currentMode, currentPage];
     // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
+    mountView(mode);
     if (mode === 'schematic' && currentMode !== 'schematic') window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
     if (PLACE_VIEWS.includes(mode)) { try { localStorage.setItem(PLACE_KEY, mode); } catch {} placementPicked(); }
     if (asked) wantPage = page;
@@ -1231,7 +1240,7 @@ export function initLowerUnitSwitcher(): void {
         el.style.gridArea = on >= 0 ? `${xr}${on + 1}` : '';
         el.classList.toggle('apk-x-b', xr === 'b');
         el.classList.toggle('apk-x-a', xr === 'a'); // its top rack: modules on the band (css/components/apk-layout.css)
-        if (on >= 0) { el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
+        if (on >= 0) { mountNow(el); el.classList.remove('quad-a', 'quad-b', 'quad-all'); el.style.display = STAGES[m].display; showRackPage(el, extra[on]![xr as 'a' | 'b'][1]); continue; }
         const a = two ? (allOver ? m === mode : m === rackA) : m === mode, b = two && !allOver && m === rackB && !(spanned && m === rackA);
         el.classList.toggle('apk-span', !!(spanned && m === rackA));
         if (spanned && m === rackA) el.dataset.rackSpan = '2'; else delete el.dataset.rackSpan;
@@ -1242,6 +1251,7 @@ export function initLowerUnitSwitcher(): void {
         const l = quad && !allOver && !a && !b && m === rackL;
         el.classList.toggle('quad-l', l);
         const shown = a || b || l;
+        if (shown) mountNow(el); // built before its first frame (lazy-mount.ts)
         el.style.display = shown ? STAGES[m].display : 'none';
         if (a) showRackPage(el, two && !allOver ? pageA : page);
         else if (b) showRackPage(el, pageB);
@@ -1284,7 +1294,7 @@ export function initLowerUnitSwitcher(): void {
     // loaded the other is also loaded", "then let go", "free to choose"): the transmitters' source, the faders' routing
     const src = !apkTheme() || sideAlone || (v === rackB && p === pageB) ? null : v === 'mxl' ? txSource(p) : PARTNER[v] ?? null;
     if (src && src !== v) { rackB = v; pageB = p; try { localStorage.setItem(QUAD_B_KEY, v); } catch {} setMode(src, 0); return; }
-    if (v === 'schematic' && rackB !== 'schematic') window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: rackB }));
+    if (v === 'schematic' && rackB !== 'schematic') { mountView(v); window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: rackB })); }
     if (v !== rackB) wasB = [rackB, pageB];
     rackB = v; pageB = p;
     if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }

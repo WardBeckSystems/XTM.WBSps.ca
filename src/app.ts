@@ -112,6 +112,7 @@ import { startFrameLoop } from './app/frame-loop';
 import { initIntercomShows } from './modules/venue/intercom-show';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initUiScale } from './app/ui-scale';
+import { mountLater } from './app/lazy-mount';
 
 export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
@@ -279,35 +280,37 @@ export async function initApp(): Promise<void> {
       dataView ? (host, id) => { const rack = new Pod22Rack8(host, 8, true); return () => rack.render(dataView.flowLevels(id)); } : undefined,
       document.getElementById('reftonesStage'), arpeggioStageEl, (host, n) => webRouter.refToneMeter(host, n)).build();
   }
+  // every view below the meters is built the first time it shows, not now (#39, src/app/lazy-mount.ts): the meters,
+  // the POD-22, the data tab, the router and the generators stay built at launch (the others feed from them)
   const timingStageEl = document.getElementById('timingStage');
-  if (timingStageEl) new TimingView(timingStageEl).build();
+  mountLater(timingStageEl, (el) => new TimingView(el).build());
   const discoveryStageEl = document.getElementById('discoveryStage');
-  if (discoveryStageEl) new DiscoveryView(discoveryStageEl).build();
+  mountLater(discoveryStageEl, (el) => new DiscoveryView(el).build());
   // FILTERS and COMPRESSOR: module inserts on the router's inputs; the chain of the input playing runs
   const filtersStageEl = document.getElementById('filtersStage');
-  if (filtersStageEl) new FiltersView(filtersStageEl).build();
+  mountLater(filtersStageEl, (el) => new FiltersView(el).build());
   const compressorStageEl = document.getElementById('compressorStage');
-  if (compressorStageEl) new CompressorView(compressorStageEl).build();
+  mountLater(compressorStageEl, (el) => new CompressorView(el).build());
   const echoStageEl = document.getElementById('echoStage');
-  if (echoStageEl) new EchoView(echoStageEl).build();
+  mountLater(echoStageEl, (el) => new EchoView(el).build());
   const reverbStageEl = document.getElementById('reverbStage');
-  if (reverbStageEl) new ReverbView(reverbStageEl).build();
+  mountLater(reverbStageEl, (el) => new ReverbView(el).build());
   const p160StageEl = document.getElementById('p160Stage');
-  if (p160StageEl) new P160View(p160StageEl).build();
+  mountLater(p160StageEl, (el) => new P160View(el).build());
   const premixStageEl = document.getElementById('premixStage');
-  if (premixStageEl) new PreMixView(premixStageEl).build();
+  mountLater(premixStageEl, (el) => new PreMixView(el).build());
   const stageStageEl = document.getElementById('stageStage');
-  if (stageStageEl) new StageView(stageStageEl).build();
+  mountLater(stageStageEl, (el) => new StageView(el).build());
   for (const [id, View] of [['arenaStage', ArenaView], ['stadiumStage', StadiumView], ['studioStage', StudioView], ['gatheringStage', GatheringView], ['audienceStage', StudioAudienceView], ['concerthallStage', ConcertHallView], ['openfieldStage', OpenFieldView], ['bobsleighStage', BobsleighView], ['tennisStage', TennisView], ['pingpongStage', PingPongView], ['hockeyStage', HockeyView], ['boxingStage', BoxingView], ['swimmingStage', SwimmingView], ['sportsStage', SportsView], ['placesStage', PlacesView]] as const) {
     const el = document.getElementById(id);
-    if (el) new View(el).build();
+    mountLater(el, (e) => new View(e).build());
   }
   const fadersStageEl = document.getElementById('fadersStage');
-  if (fadersStageEl) new FadersView(fadersStageEl).build();
+  mountLater(fadersStageEl, (el) => new FadersView(el).build());
   const fadersRouteStageEl = document.getElementById('fadersRouteStage');
-  if (fadersRouteStageEl) new FadersView(fadersRouteStageEl, true).build();
+  mountLater(fadersRouteStageEl, (el) => new FadersView(el, true).build());
   const statebaseStageEl = document.getElementById('statebaseStage');
-  if (statebaseStageEl) new StatebaseView(statebaseStageEl).build();
+  mountLater(statebaseStageEl, (el) => new StatebaseView(el).build());
   // LOGIC (docs/LOGIC.md): Blockly is big, so it is loaded the first time LOGIC shows
   const logicStageEl = document.getElementById('logicStage');
   if (logicStageEl) {
@@ -318,65 +321,63 @@ export async function initApp(): Promise<void> {
     });
   }
   const summingStageEl = document.getElementById('summingStage');
-  if (summingStageEl) new SummingView(summingStageEl).build();
+  mountLater(summingStageEl, (el) => new SummingView(el).build());
   const consoleEqEl = document.getElementById('consoleEqStage');
-  if (consoleEqEl) new ConsoleEqView(consoleEqEl).build();
+  mountLater(consoleEqEl, (el) => new ConsoleEqView(el).build());
   const summingFxEl = document.getElementById('summingFxStage');
-  if (summingFxEl) new SummingFxView(summingFxEl).build();
+  mountLater(summingFxEl, (el) => new SummingFxView(el).build());
   const a566StageEl = document.getElementById('a566Stage');
-  if (a566StageEl) new A566View(a566StageEl).build();
+  mountLater(a566StageEl, (el) => new A566View(el).build());
   const schematicStageEl = document.getElementById('schematicStage');
-  if (schematicStageEl) new SchematicView(schematicStageEl, webRouter).build();
+  mountLater(schematicStageEl, (el) => new SchematicView(el, webRouter).build());
   const ltcStageEl = document.getElementById('ltcStage');
-  if (ltcStageEl) new LtcView(ltcStageEl).build();
+  mountLater(ltcStageEl, (el) => new LtcView(el).build());
   const timerStageEl = document.getElementById('timerStage');
-  if (timerStageEl) new TimerView(timerStageEl).build();
+  mountLater(timerStageEl, (el) => new TimerView(el).build());
   // the hidden IMS LANTIME M4000 rack (#m4000): from the private IMS-M4000.WBSps.ca clone when this build has it
   const m4000StageEl = document.getElementById('m4000Stage');
   const m4000 = Object.values(import.meta.glob<{ ImsView: new (el: HTMLElement) => { build(): unknown } }>('../IMS-M4000.WBSps.ca/web/index.ts'))[0];
-  if (m4000StageEl && m4000) void m4000().then((m) => new m.ImsView(m4000StageEl).build());
+  if (m4000) mountLater(m4000StageEl, (el) => void m4000().then((m) => new m.ImsView(el).build()));
   const cartsStageEl = document.getElementById('cartsStage');
-  if (cartsStageEl) new CartsView(cartsStageEl).build();
+  mountLater(cartsStageEl, (el) => new CartsView(el).build());
   const comsStageEl = document.getElementById('comsStage');
-  if (comsStageEl) new ComsView(comsStageEl).build();
+  mountLater(comsStageEl, (el) => new ComsView(el).build());
   const distributionStageEl = document.getElementById('distributionStage');
-  if (distributionStageEl) new DistributionView(distributionStageEl).build();
+  mountLater(distributionStageEl, (el) => new DistributionView(el).build());
   const cldStageEl = document.getElementById('cldStage');
-  if (cldStageEl) new CldView(cldStageEl).build();
+  mountLater(cldStageEl, (el) => new CldView(el).build());
   const ancStageEl = document.getElementById('ancStage');
-  if (ancStageEl) new AncView(ancStageEl).build();
+  mountLater(ancStageEl, (el) => new AncView(el).build());
   const ndiStageEl = document.getElementById('ndiStage');
-  if (ndiStageEl) new NdiView(ndiStageEl).build();
+  mountLater(ndiStageEl, (el) => new NdiView(el).build());
   const mxlexplorerStageEl = document.getElementById('mxlexplorerStage');
-  if (mxlexplorerStageEl) new MxlExplorerView(mxlexplorerStageEl).build();
+  mountLater(mxlexplorerStageEl, (el) => new MxlExplorerView(el).build());
   // BROWSER, first in INPUTS: the shared tab (the router's CH 2 is the same one) and this browser's microphone and headphones
   const browserStageEl = document.getElementById('browserStage');
-  if (browserStageEl) new BrowserView(browserStageEl, audio).build();
+  mountLater(browserStageEl, (el) => new BrowserView(el, audio).build());
   const streamdeckStageEl = document.getElementById('streamdeckStage');
-  if (streamdeckStageEl) new StreamDeckView(streamdeckStageEl).build();
+  mountLater(streamdeckStageEl, (el) => new StreamDeckView(el).build());
   const rpcStageEl = document.getElementById('rpcStage');
-  if (rpcStageEl) new RpcView(rpcStageEl).build();
+  mountLater(rpcStageEl, (el) => new RpcView(el).build());
   const sprocketsStageEl = document.getElementById('sprocketsStage');
-  if (sprocketsStageEl) new SprocketsView(sprocketsStageEl).build();
+  mountLater(sprocketsStageEl, (el) => new SprocketsView(el).build());
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');
-  if (scanalyzersStageEl) new ScanalyzersView(scanalyzersStageEl).build();
+  mountLater(scanalyzersStageEl, (el) => new ScanalyzersView(el).build());
   setInterval(() => inserts.setRow(model.power ? routerRowsOfButtons()[model.getSelectedInput() - 1] ?? -1 : -1), 200);
   // the IFBs (headphone interrupts), a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself
   // separate from the Monitors"; were the Monitoring rack's second tab); COMS runs them
   const loudspeakersEl = document.getElementById('loudspeakersStage');
-  if (loudspeakersEl) new LoudspeakersView(loudspeakersEl).build();
+  mountLater(loudspeakersEl, (el) => new LoudspeakersView(el).build());
   const ifbStageEl = document.getElementById('ifbStage');
-  if (ifbStageEl) {
-    ifbStageEl.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';
-    new ComsView(ifbStageEl.querySelector<HTMLElement>('.coms-ifbs')!, { part: 'ifb' }).build();
-  }
+  mountLater(ifbStageEl, (el) => {
+    el.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';
+    new ComsView(el.querySelector<HTMLElement>('.coms-ifbs')!, { part: 'ifb' }).build();
+  });
   const monitorStageEl = document.getElementById('monitorStage');
-  if (monitorStageEl) {
-    new MonitorView(monitorStageEl, { links: webRouter?.monitorLinks() }).build();
-  }
+  mountLater(monitorStageEl, (el) => new MonitorView(el, { links: webRouter?.monitorLinks() }).build());
   bindSoftStart(document.getElementById('chkSoftStart') as HTMLInputElement | null);
   const loggingStageEl = document.getElementById('loggingStage');
-  if (loggingStageEl) new LoggingView(loggingStageEl).build();
+  mountLater(loggingStageEl, (el) => new LoggingView(el).build());
   const ctx: AppContext = { model, audio, view, podView, dbfsView, dataView, webRouter };
   if (dataView) dataView.build(ctx);
   (window as any).xtmModel = model;

@@ -42,7 +42,7 @@ Lazy mount (#39, 26.12.12): `src/app/lazy-mount.ts`. `src/app.ts` keeps each vie
 builds a view just before its first show (`mountNow` in `setMode`), an IntersectionObserver builds it when it shows by
 another path. Built at launch: the meters, the POD-22, the data tab, the router (routing and receivers), the
 generators and NIELSEN. Launch DOM at `#fadersroute+b=openfield`: 90.5k → 23.5k elements. What is left over 15k: the
-router's hidden crosspoint table (`routingStage` + `routerStage`, approx. 9k), built by `WebRouter.mount()`.
+FADER ROUTE on screen (9.2k) and the router's hidden crosspoint table (`routingStage`, 4.5k, `WebRouter.mount()`).
 
 ## Rules for new code
 

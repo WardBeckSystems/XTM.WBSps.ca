@@ -48,6 +48,7 @@ import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
 import { tapAt } from '../core/tap-base';
+import { whenMounted } from '../app/lazy-mount';
 import { isShown, onShown, putAttr, putText, ShownTimer } from '../modules/visible-loop';
 
 /**
@@ -223,13 +224,14 @@ export class DataStreamView {
     }
     const boxes = [...(this.container?.querySelectorAll('.rc-pipeline-telemetry-row > .rc-telemetry-box:not(.wm-box)') ?? [])];
     const wm = this.container?.querySelector('#rcWatermarkBox') ?? null;
+    // A view built on its first show (src/app/lazy-mount.ts, #39): the bay is looked for after that build.
     const later = (sel: string, put: (bay: Element) => void) => {
       let tries = 0;
       const find = () => {
         const bay = document.querySelector(sel);
         if (bay) put(bay); else if (++tries < 300) requestAnimationFrame(find);
       };
-      find();
+      whenMounted(document.querySelector(sel.split(' ')[0]!), find);
     };
     // Three modules wide, with its meter at the centre of the face (css/components/wbs-modules.css).
     if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => bay.append(spacer(), phaseMod!));
