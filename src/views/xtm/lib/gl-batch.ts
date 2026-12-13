@@ -159,6 +159,9 @@ export function hardwareGl(): boolean {
   return hardware;
 }
 
+/** The wait of an `{ async: true }` GlBatch before its first question to the GPU process (see GlBatch.pending). */
+const ASYNC_FIRST_ASK_MS = 600;
+
 /** The WebGL2 renderer of one canvas. */
 export class GlBatch {
   private prog: WebGLProgram | null = null;
@@ -175,8 +178,17 @@ export class GlBatch {
    * Why: a face can draw with a 2D canvas of its own meanwhile, so it does not stop (GPU audit 3.5, XTM#114).
    */
   onLost: ((lost: boolean) => void) | null = null;
+  /**
+   * The program while the GPU still makes the context and links it (`{ async: true }`, KHR_parallel_shader_compile), and
+   * the time before which it is not asked. Why: a new context's first answer from the GPU process waits for the
+   * context to be made: measured 2026-12-13 (GTX 1060, ANGLE GL), approx. 200 ms of the main thread at launch, in the
+   * link status read (or in the first COMPLETION_STATUS_KHR read, the next frame). Asked ASYNC_FIRST_ASK_MS later, the
+   * first read took 3 ms. XTM.WBSps.ca#113.
+   */
+  private pending: WebGLProgram | null = null;
+  private askAfter = 0;
 
-  private constructor(readonly cv: HTMLCanvasElement, private gl: WebGL2RenderingContext) {
+  private constructor(readonly cv: HTMLCanvasElement, private gl: WebGL2RenderingContext, private async = false) {
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.onLost?.(true); });
     cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(); this.onLost?.(false); });
     this.init();
@@ -186,14 +198,17 @@ export class GlBatch {
    * Gives the renderer of a canvas, or null when WebGL2 is not available, only in software, or `?gl=0` is in the address.
    *
    * Why: the face then keeps its 2D drawing. `?gl=0` lets a test compare the two on one machine.
+   * `{ async: true }`: the context is made and the program linked in the background; begin() gives false for the first
+   * ASYNC_FIRST_ASK_MS and until the link is done, and the face draws in 2D meanwhile. A failed link then leaves begin()
+   * false for good.
    */
-  static on(cv: HTMLCanvasElement): GlBatch | null {
+  static on(cv: HTMLCanvasElement, opts: { async?: boolean } = {}): GlBatch | null {
     try {
       if (new URLSearchParams(location.search).get('gl') === '0' || !hardwareGl()) return null;
       const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, stencil: true, depth: false, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
       if (!gl) return null;
-      const r = new GlBatch(cv, gl);
-      return r.prog ? r : null;
+      const r = new GlBatch(cv, gl, !!opts.async);
+      return r.prog || r.pending ? r : null;
     } catch { return null; }
   }
 
@@ -206,6 +221,19 @@ export class GlBatch {
     gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
     gl.bindAttribLocation(p, 0, 'p');
     gl.linkProgram(p);
+    this.prog = null;
+    if (this.async && gl.getExtension('KHR_parallel_shader_compile')) {
+      this.pending = p;
+      this.askAfter = performance.now() + ASYNC_FIRST_ASK_MS;
+      gl.flush(); // Sends the work now, so that the GPU process makes the context while the face draws in 2D.
+      return;
+    }
+    this.use(p);
+  }
+
+  /** Takes a linked program into use: its uniforms, the buffer and the vertex array. Why: init, or begin once an async link is done. */
+  private use(p: WebGLProgram): void {
+    const gl = this.gl;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.prog = null; return; }
     this.prog = p;
     this.uSize = gl.getUniformLocation(p, 'size');
@@ -226,6 +254,13 @@ export class GlBatch {
    * Gives false when nothing can be drawn (no size, or the context is lost).
    */
   begin(w: number, h: number): boolean {
+    if (this.pending && !this.lost) {
+      // COMPLETION_STATUS_KHR (0x91B1) does not wait for the link, but a first read waits for the context (see pending).
+      if (performance.now() < this.askAfter || !this.gl.getProgramParameter(this.pending, 0x91B1)) return false;
+      const p = this.pending;
+      this.pending = null;
+      this.use(p);
+    }
     if (this.lost || !this.prog || !w || !h) return false;
     const gl = this.gl, cv = this.cv;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
