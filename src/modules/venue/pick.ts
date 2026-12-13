@@ -24,6 +24,7 @@ import { placeOf } from './pick-floor';
 import type { Catalogue, Field } from './pick-field';
 import { tapBase } from '../../core/tap-base';
 import { pickKey } from './pick-list';
+import { onState } from '../../state/statebase';
 
 export { catalogue, showOf, patchOf, type Shape, type Field, type Catalogue, type PatchRow } from './pick-field';
 export { placeOf } from './pick-floor';
@@ -107,6 +108,15 @@ export class PickView {
     // A link that the user pastes or types (#sports/Biathlon), and the view that shows again: the address names the field.
     window.addEventListener('hashchange', () => { const f = fieldFromHash(this.key, this.cat); if (f) this.pick(f.key); });
     window.addEventListener('xtm-address', () => { if (this.field) sayField(this.key, this.field); });
+    // The field picked in another window (one copy, the statebase): this rack follows. A field named in the address
+    // stays for the first 10 s (the copy the statebase sends back while it loads is the older one); it is said again.
+    const linked = fieldFromHash(this.key, this.cat)?.key ?? null, loadedAt = performance.now();
+    onState((k) => k === pickKey(this.key), () => {
+      let k = '';
+      try { k = localStorage.getItem(pickKey(this.key)) || ''; } catch { /* A private window. */ }
+      if (linked && performance.now() - loadedAt < 10000 && k !== linked) { try { localStorage.setItem(pickKey(this.key), linked); } catch { /* None. */ } return; }
+      if (k) this.pick(k);
+    });
     return this;
   }
 

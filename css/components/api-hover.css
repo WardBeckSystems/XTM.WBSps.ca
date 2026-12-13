@@ -53,3 +53,7 @@
 .quotes-card .quote-nav { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; font: 700 0.65rem ui-monospace, monospace; opacity: 0.8; }
 .quotes-card .quote-btn { background: none; border: 1px solid currentColor; color: inherit; border-radius: 2px; width: 24px; height: 24px; cursor: pointer; line-height: 1; }
 .quotes-card .quote-nav[hidden] { display: none; }
+/* A dot screen does not glow under the pointer: its brightness never changes (user, 2026-12-13: "the mouse over
+   brightness is crazy there should be no bightness change on these.... bright all the time"). Its own thin outline
+   (dot-name.css :hover) still says it can be clicked. */
+.hv-glow:is(.dm-name, .dm-select, .dm-step-scr, .coms-screen, .wr-rx8-alias):not(.coms-live) { outline: none !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.55) !important; }

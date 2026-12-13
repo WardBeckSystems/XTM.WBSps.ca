@@ -72,16 +72,23 @@ function drawDots(text: string, x: number, y: number, pitch: number, onColor: st
       }
     }
   }
-  return dotPaths(d, pitch * rf);
+  return dotPaths(d, pitch * rf, onColor);
 }
 
 /**
- * Gives one path for each colour, with dots of radius r (zero-length strokes with round caps). Transparent dots are
- * not drawn. Why: drawDots makes one element for each colour, not one for each dot.
+ * How much larger a lit dot is than an unlit one. Why: small spaced dots read dim; a lit LED is bright at all times,
+ * not only under the pointer (user, 2026-12-13: "there should be no bightness change on these.... bright all the
+ * time", "wider full brightness"). The unlit dots keep their size (dot-screens-small, 2026-12-12).
  */
-export function dotPaths(d: Record<string, string>, r: number): string {
+export const DM_LIT = 1.35;
+
+/**
+ * Gives one path for each colour, with dots of radius r (zero-length strokes with round caps). Transparent dots are
+ * not drawn; the dots in colour `lit` are DM_LIT times larger. Why: drawDots makes one element for each colour, not one for each dot.
+ */
+export function dotPaths(d: Record<string, string>, r: number, lit?: string): string {
   let s = '';
-  for (const c in d) if (c !== 'transparent' && c !== 'none') s += `<path class="dm-dots" fill="${c}" stroke="${c}" stroke-width="${(2 * r).toFixed(2)}" stroke-linecap="round" d="${d[c]}"/>`;
+  for (const c in d) if (c !== 'transparent' && c !== 'none') s += `<path class="dm-dots${c === lit ? ' dm-lit' : ''}" fill="${c}" stroke="${c}" stroke-width="${(2 * r * (c === lit ? DM_LIT : 1)).toFixed(2)}" stroke-linecap="round" d="${d[c]}"/>`;
   return s;
 }
 

@@ -52,11 +52,31 @@ export function sayPlace(id: string, p: PlaceLink): void {
   subs.forEach((cb) => cb());
 }
 
-/** Gives the placement on the map now (the STAGE before the user picks one). */
+/** Builds the view of a place that has not registered yet; false if `id` is no place. Set by lower-unit-switcher.ts. */
+let build: ((id: string) => boolean) | null = null;
+/** The places asked to build and when, so each is asked once; null is given for 5 s at most while one builds. */
+const asked = new Map<string, number>();
+
+/**
+ * Sets how a place not built yet is built (its view, hidden). Why: a place registers only when its view is built, so a
+ * window that never showed the picked place sent its faders to the STAGE (user, 2026-12-13: "when I adjust this here...
+ * on the left the stage does not move the placement", "the place is the place this core is working on").
+ */
+export function onPlaceNeeded(f: (id: string) => boolean): void { build = f; }
+
+/**
+ * Gives the placement on the map now (the STAGE before the user picks one). While the picked place is being built it
+ * gives null (the faders show the TAP's own values), never the STAGE in its place.
+ */
 export function placement(): PlaceLink | null {
   let id = 'stage';
   try { id = localStorage.getItem(PLACE_KEY) || id; } catch { /* None. */ }
-  return places.get(id) ?? places.get('stage') ?? null;
+  const p = places.get(id);
+  if (p) return p;
+  const t = asked.get(id);
+  if (t === undefined && build?.(id)) { asked.set(id, performance.now()); return null; }
+  if (t !== undefined && performance.now() - t < 5000) return null;
+  return places.get('stage') ?? null;
 }
 
 /**

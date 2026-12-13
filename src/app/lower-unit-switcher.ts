@@ -59,7 +59,7 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
-import { placementPicked } from '../modules/venue/current';
+import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
 import { isPending, mountNow, warm } from './lazy-mount';
@@ -1966,6 +1966,8 @@ export function initLowerUnitSwitcher(): void {
   // the placement picked in another window (one copy, the statebase): the map shown here follows
   // …but a map named in the address (#places/Arctic-Moose, a link) is the one shown: the copy the statebase sends back
   // while it loads is the older one, and the address's is said to it again
+  // the picked place is built (hidden) in every window, so the faders here move the place the core is on, not the STAGE
+  onPlaceNeeded((id) => { if (!PLACE_VIEWS.includes(id as LowerUnitMode)) return false; mountView(id as LowerUnitMode); return true; });
   const linked = PLACE_VIEWS.includes(fromHash()) ? fromHash() : null, loadedAt = performance.now();
   onState((k) => k === PLACE_KEY, () => {
     if (linked && performance.now() - loadedAt < 10000 && placeNow() !== linked) { try { localStorage.setItem(PLACE_KEY, linked); } catch {} return; }

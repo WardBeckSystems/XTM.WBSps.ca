@@ -1467,8 +1467,10 @@ body.theme-wbs-uk .coms-mod .coms-key.active .coms-led { top: 22%; }
 
 /* ═════ British-Ward-Beck: cream fader caps, clean ═════ */
 /* User, 2026-12-13: the cream ribbed caps of Ward-Beck.ca with the dust taken off, on every fader whatever its tape
-   (replaces the black-brown anodised caps of earlier that day). */
-body.theme-wbs-uk .pgf { --cap-fill: #ddd2b4; --cap-grime: none; }
+   (replaces the black-brown anodised caps of earlier that day). A coloured tape colours its cap, as in every theme
+   (user, 2026-12-13: "check the fader colour synch": MIC L green and MIC R red on APK, all cream here); only the
+   masking tape (no colour) gets the clean cream. */
+body.theme-wbs-uk .pgf:is(:not([data-cap]), [data-cap="masking"]) { --cap-fill: #ddd2b4; --cap-grime: none; }
 
 /* ═════ the centre unit ═════ */
 /* The centre between the meter pairs (build-shell.ts ukShift: 1310 … 1890): the MONITOR and HP knobs down the left,
