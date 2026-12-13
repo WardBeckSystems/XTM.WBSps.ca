@@ -77,6 +77,7 @@
 /* SMPTE ST 2138: a tab of the Discovery bay (SMPTE-ST2138.WBSps.ca) */
 @import "../SMPTE-ST2138.WBSps.ca/web/st2138.css";
 @import "../Reverb.WBSps.ca/web/reverb.css";
+@import "../Echo.WBSps.ca/web/echo.css";
 @import "../Sprockets.WBSps.ca/web/sprockets.css";
 @import "../Scanalyzers.WBSps.ca/web/scanalyzers.css";
 @import "../Visualizers.WBSps.ca/web/visualizers.css";

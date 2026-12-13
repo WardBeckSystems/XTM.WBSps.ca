@@ -83,6 +83,7 @@ const RACKS: SheetDef[] = [
   // filters and reverb", "the recorder is not on the schematic")
   { key: 'filters', name: 'FILTERS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('FILTERS', 'FILTERS', d)) },
   { key: 'dynamics', name: 'DYNAMICS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('DYNAMICS', 'DYNAMICS', d)) },
+  { key: 'echo', name: 'ECHO', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('ECHO', 'ECHO · CROSSTALK', d)) },
   { key: 'reverb', name: 'REVERB', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('REVERB', 'REVERB · DELAY · DEFECTS', d)) },
   { key: 'recorder', name: 'RECORDER', api: '/api/sprockets', always: true, draw: (d) => wide(recorderMixer(d)) },
   // one placement sheet, the map picked (user, 2026-12-09: "one schematic", "the selected venue gets draw[n]")
@@ -116,7 +117,7 @@ const RACKS: SheetDef[] = [
  *  of it should open up"): the view → its sheet's key; any other view, the signal flow. */
 const SHEET_OF: Record<string, string> = {
   faders: 'faders', fadersroute: 'faders', summing: 'summing', premix: 'premix', p160: 'pods', a566: 'a566',
-  coms: 'coms', ifb: 'coms', filters: 'filters', compressor: 'dynamics', reverb: 'reverb', sprockets: 'recorder',
+  coms: 'coms', ifb: 'coms', filters: 'filters', compressor: 'dynamics', echo: 'echo', reverb: 'reverb', sprockets: 'recorder',
   routing: 'routing', monitoring: 'outputs', distribution: 'outputs',
   stage: 'placement', sports: 'placement', places: 'placement', arena: 'placement', stadium: 'placement', studio: 'placement',
   gathering: 'placement', audience: 'placement', concerthall: 'placement', openfield: 'placement', bobsleigh: 'placement',

@@ -72,6 +72,7 @@ import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
 import { type MeterArt } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
+import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
@@ -718,7 +719,7 @@ export class DataStreamView {
     // a group together, so a group's numbers run on (groups in the order they first come)
     const order = [...new Set(gensAll.map((f) => txGroup(f.flow_id, f.label)))];
     const gens = gensAll.sort((a, b) => order.indexOf(txGroup(a.flow_id, a.label)) - order.indexOf(txGroup(b.flow_id, b.label))).map((f) => f.flow_id);
-    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES].filter((m) => !m.follows).map((m) => m.id); // meter modules have no DSP, no flow
+    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES].filter((m) => !m.follows).map((m) => m.id); // meter modules have no DSP, no flow
     // each flow looked up by id once a frame, not searched for again per transmitter (2026-12-10: per frame)
     const byId = new Map<string, any>(live.map((f) => [f.flow_id, f]));
     const extra: [string, string][] = [
