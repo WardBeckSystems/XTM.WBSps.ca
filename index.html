@@ -394,6 +394,8 @@
       <div class="meter-unit routing-unit" id="filtersStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
+      <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
+      <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
       <!-- CLD (CLD.WBSps.ca): the Crazy Long Delay, one input, outputs 15, 30, 60, 120 minutes late -->
       <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
@@ -562,6 +564,10 @@
           <button type="button" class="footer-view-btn" id="btnViewEcho" data-view="echo" role="menuitemradio" aria-checked="false" title="ECHO: AEC-1 echo cancellers (a microphone in, its KEY the far end) and CTC-1 crosstalk cancellers (speakers played as headphones), as inserts on any flow">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ECHO</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTrim" data-view="trim" role="menuitemradio" aria-checked="false" title="TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TRIM</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>

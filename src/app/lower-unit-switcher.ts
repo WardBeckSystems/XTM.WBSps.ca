@@ -10,6 +10,7 @@
  * - pipeline:   DMF (MOIP), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
+ * - trim:       the TRIM rack: ten M425 Trim Modules, gain / MUTE / polarity per channel (Trim.WBSps.ca)
  * - echo:       the ECHO rack: AEC-1 echo cancellers (KEY = the far end), CTC-1 crosstalk cancellers (Echo.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - premix:     the PRE-MIX rack: two M457 4×2 pre-mixers and the M457A master (PreMix.WBSps.ca)
@@ -165,7 +166,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'trim' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -177,6 +178,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   filters: { ids: ['filtersStage'], display: 'block' },
   compressor: { ids: ['compressorStage'], display: 'block' },
   echo: { ids: ['echoStage'], display: 'block' },
+  trim: { ids: ['trimStage'], display: 'block' },
   p160: { ids: ['p160Stage'], display: 'block' },
   premix: { ids: ['premixStage'], display: 'block' },
   stage: { ids: ['stageStage'], display: 'block' },
@@ -320,7 +322,7 @@ const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'UP/DOWN TIMER': 'timer', UDT: 'timer', FILTERS: 'filters',
-  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
+  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', TRIM: 'trim', M425: 'trim', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -391,7 +393,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['SUMMING', ['summing', 'summingfx']],
   // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
-  ['PROCESSING', ['filters', 'compressor', 'echo']],
+  ['PROCESSING', ['filters', 'compressor', 'echo', 'trim']],
   // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'premix', 'a566']],
   // the REVERB rack: springs, plates, the DLY-1K delays, the RMA-404, the SONIC distortion

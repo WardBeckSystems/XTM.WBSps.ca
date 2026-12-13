@@ -264,6 +264,8 @@ export async function initApp(): Promise<void> {
   mountLazy(compressorStageEl, () => import('../Compressor.WBSps.ca/web'), (m, el) => new m.CompressorView(el).build());
   const echoStageEl = document.getElementById('echoStage');
   mountLazy(echoStageEl, () => import('../Echo.WBSps.ca/web'), (m, el) => new m.EchoView(el).build());
+  const trimStageEl = document.getElementById('trimStage');
+  mountLazy(trimStageEl, () => import('../Trim.WBSps.ca/web'), (m, el) => new m.TrimView(el).build());
   const reverbStageEl = document.getElementById('reverbStage');
   mountLazy(reverbStageEl, () => import('../Reverb.WBSps.ca/web'), (m, el) => new m.ReverbView(el).build());
   const p160StageEl = document.getElementById('p160Stage');

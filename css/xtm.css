@@ -53,6 +53,7 @@
 @import "../Loudness.WBSps.ca/web/dbfs-modules.css";
 @import "../Computer.WBSps.ca/web/computer.css";
 @import "../Echo.WBSps.ca/web/echo.css";
+@import "../Trim.WBSps.ca/web/trim.css";
 @import "../Visualizers.WBSps.ca/web/visualizers.css";
 /* The views' own CSS is not imported here (#45): a module repo's web/*.css whose code loads only with its view
    (#100, import()) comes with that code (tools/view-css-plugin.mjs VIEW_CSS), after this sheet and before the tail.
