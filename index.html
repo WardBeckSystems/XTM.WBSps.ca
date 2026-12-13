@@ -399,6 +399,8 @@
       <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
       <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
+      <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
+      <div class="meter-unit routing-unit" id="longdelayStage" style="display: none;"></div>
       <!-- CLD (CLD.WBSps.ca): the Crazy Long Delay, one input, outputs 15, 30, 60, 120 minutes late -->
       <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
       <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
@@ -441,7 +443,7 @@
       <!-- LOGIC: the block canvas over the tallies, the API, IS-07, IS-12 and MIDI (src/modules/logic, docs/LOGIC.md) -->
       <div class="meter-unit routing-unit" id="logicStage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
-      <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|MATRIX" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|SUPER PANEL 2|MATRIX" style="display: none;"></div>
       <!-- DISTRIBUTION (Distribution.WBSps.ca): DAs, one stream in, eight outputs announced under new SDPs -->
       <div class="meter-unit routing-unit" id="distributionStage" style="display: none;"></div>
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
@@ -562,6 +564,10 @@
           <button type="button" class="footer-view-btn" id="btnViewReverb" data-view="reverb" role="menuitemradio" aria-checked="false" title="REVERB: RBX30 stereo springs, REMT plates, DLY-1K delays, the RMA-404 defects, as inserts on any router input">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">reverb</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLongDelay" data-view="longdelay" role="menuitemradio" aria-checked="false" title="LONG DELAY: M423 Long Delays, up to four taps of 0 … 60 s read between the samples, the distance at a temperature, DUMP for a call-in show">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LONG DELAY</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewCld" data-view="cld" role="menuitemradio" aria-checked="false" title="CLD: the Crazy Long Delay: one input, four outputs 15, 30, 60 and 120 minutes late, with an ENABLE">
             <span class="footer-view-led"></span>
@@ -1291,7 +1297,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-38</span>
+            <span class="build-stamp">v26.12.13-39</span>
           </div>
         </div>
       </div>

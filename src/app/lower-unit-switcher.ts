@@ -12,6 +12,7 @@
  * - compressor: the COMPRESSOR rack: M466, M467 on any router input (Compressor.WBSps.ca)
  * - trim:       the TRIM rack: ten M425 Trim Modules, gain / MUTE / polarity per channel (Trim.WBSps.ca)
  * - echo:       the ECHO rack: AEC-1 echo cancellers (KEY = the far end), CTC-1 crosstalk cancellers (Echo.WBSps.ca)
+ * - longdelay:  the LONG DELAY rack: ten M423 Long Delays, four fractional taps up to 60 s, DUMP (Long-Delay.WBSps.ca)
  * - fades:      the FADES rack: ten M807 Fade Generators, timed fades on any flow (Fade-Generator.WBSps.ca)
  * - p160:       the P160 rack: POD16 stereo audio faders, each with its fader (P160.WBSps.ca)
  * - premix:     the PRE-MIX rack: two M457 4×2 pre-mixers and the M457A master (PreMix.WBSps.ca)
@@ -54,6 +55,8 @@
  *               dot alarm (src/views/graph-view.ts, GET /api/graph, XTM #107)
  * - webrtc:     the WEB RTC rack: one module for each WebRTC session (WHIP peers into wbs-webrtc-<peer>, WHEP players),
  *               the COMS backup leg (WebRTC.WBSps.ca, XTM #91); only in a build that has the clone
+ * - codec:      the CODEC rack: ten M429 Codec Link modules, MP3 / AAC / Opus to and from one far address over RTP
+ *               or HTTP into wbs-codec-rx-<n> (Codec-Link.WBSps.ca, XTM #123); only in a build that has the clone
  * - cld:        the CLD rack: the Crazy Long Delay, outputs 15, 30, 60, 120 minutes late (CLD.WBSps.ca)
  * - carts:      the CARTS rack: the cart LIBRARY and eight PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca)
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter
@@ -168,7 +171,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'fades' | 'trim' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'fades' | 'trim' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -211,12 +214,14 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   m4000: { ids: ['m4000Stage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
   reverb: { ids: ['reverbStage'], display: 'block' },
+  longdelay: { ids: ['longdelayStage'], display: 'block' },
   cld: { ids: ['cldStage'], display: 'block' },
   anc: { ids: ['ancStage'], display: 'block' },
   ndi: { ids: ['ndiStage'], display: 'block' },
   mxlexplorer: { ids: ['mxlexplorerStage'], display: 'block' },
   signalmap: { ids: ['signalmapStage'], display: 'block' },
   webrtc: { ids: ['webrtcStage'], display: 'block' },
+  codec: { ids: ['codecStage'], display: 'block' },
   streamdeck: { ids: ['streamdeckStage'], display: 'block' },
   rpc: { ids: ['rpcStage'], display: 'block' },
   statebase: { ids: ['statebaseStage'], display: 'block' },
@@ -311,7 +316,9 @@ function showStage(el: HTMLElement, shown: boolean, display: string): void {
 const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../IMS-M4000.WBSps.ca/web/index.ts')).length ? ['m4000'] : [];
 /** WEB RTC (XTM #91) is in the build only when its module repo is (WebRTC.WBSps.ca); without it, no key and no view. */
 const HAS_WEBRTC = Object.keys(import.meta.glob('../../WebRTC.WBSps.ca/web/index.ts')).length > 0;
-const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => (m !== 'm4000' || HIDDEN.includes(m)) && (m !== 'webrtc' || HAS_WEBRTC));
+/** CODEC (M429, XTM #123) is in the build only when its module repo is (Codec-Link.WBSps.ca). */
+const HAS_CODEC = Object.keys(import.meta.glob('../../Codec-Link.WBSps.ca/web/index.ts')).length > 0;
+const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => (m !== 'm4000' || HIDDEN.includes(m)) && (m !== 'webrtc' || HAS_WEBRTC) && (m !== 'codec' || HAS_CODEC));
 /** the views a quadrant may be filled with (never a hidden one) */
 const FILLABLE = MODES.filter((m) => !HIDDEN.includes(m));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
@@ -326,7 +333,7 @@ const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
   ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', 'UP/DOWN TIMER': 'timer', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
-  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', TRIM: 'trim', M425: 'trim', FADES: 'fades', FADE: 'fades', M807: 'fades', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
+  DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', TRIM: 'trim', M425: 'trim', FADES: 'fades', FADE: 'fades', M807: 'fades', 'LONG DELAY': 'longdelay', M423: 'longdelay', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', 'RMA-404': 'reverb', SONIC: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
 const PARTNER: Partial<Record<LowerUnitMode, LowerUnitMode>> = { faders: 'fadersroute', fadersroute: 'faders' };
@@ -401,7 +408,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'fades', 'premix', 'a566']],
   // the REVERB rack: springs, plates, the DLY-1K delays, the RMA-404, the SONIC distortion
-  ['EFFECTS', ['reverb', 'cld']],
+  ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the IFBs a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
   ['MONITORING', ['monitoring', 'ifb', 'loudspeakers']],
   // the second row
@@ -417,7 +424,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK")
   // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); SIGNAL MAP after it (XTM #107);
   // WEB RTC last (XTM #91)
-  ['MOIP', ['pipeline', 'discovery', 'anc', 'ndi', 'mxlexplorer', 'signalmap', 'webrtc']],
+  ['MOIP', ['pipeline', 'discovery', 'anc', 'ndi', 'mxlexplorer', 'signalmap', 'webrtc', 'codec']],
   // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
   // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
   ['NMOS', []],
@@ -1798,7 +1805,8 @@ export function initLowerUnitSwitcher(): void {
       // a rack that is only numbered (FILTERS 2, COMPRESSOR 3): a small number key on its rack's line, the line itself
       // rack 1 (user, 2026-12-13: "make thes enumerated racks not just huge ones": FILTERS [1][2][3]). A named tab keeps
       // its own line. The key keeps its full name in the page (the APK side panels and the address read it).
-      const numbered = mode !== 'data' && !named && !carried;
+      // (a tab renamed above, MODULAR PANEL or SUPER PANEL 2, keeps its line)
+      const numbered = mode !== 'data' && !named && !carried && name?.textContent === `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
       b.classList.toggle('fv-num', numbered);
       if (numbered) { b.dataset.num = String(p + 1); b.title = name?.textContent ?? ''; base.classList.add('fv-has-nums'); base.parentElement?.classList.add('fv-rows'); }
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
