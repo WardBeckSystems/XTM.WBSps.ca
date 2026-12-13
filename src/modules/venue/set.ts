@@ -32,6 +32,7 @@ import { shows } from './layers';
 import type { GearStore } from './editor';
 import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 import { labelsOut, type Label } from './set-labels';
+import { glowBox, textPic } from './glow-pics';
 
 /** A point in metres: [X across, Y up, Z ahead]. */
 export type V3 = [number, number, number];
@@ -297,7 +298,7 @@ export class PlaceSet {
         this.place.drawFloor(tools(fg));
         this.floor = { key, draw: this.place.drawFloor, cv: fc };
       }
-      g.save(); g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.shadowBlur = 0;
+      g.save(); g.globalAlpha = 1; g.globalCompositeOperation = 'copy';
       g.drawImage(this.floor.cv, 0, 0); g.restore();
     }
 
@@ -308,13 +309,10 @@ export class PlaceSet {
     for (const [name, X, Y, Z, ch] of spk) {
       const m = this.ppm([X, Y, Z]), [px, py] = this.P([X, Y, Z]), bw = 0.7 * m, bh = 1.0 * m;
       const lvl = demoOn() ? demoOutDb(ch) : this.c.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
-      g.fillStyle = c.spk; g.strokeStyle = glow > 0 ? c.live : c.off; g.lineWidth = 1.5 * dpr;
-      g.shadowColor = c.live; g.shadowBlur = glow * 18 * dpr;
-      g.fillRect(px - bw / 2, py - bh / 2, bw, bh); g.strokeRect(px - bw / 2, py - bh / 2, bw, bh);
-      g.shadowBlur = 0;
+      // Its glow is a picture (glow-pics.ts, #115), not a shadowBlur in each frame.
+      glowBox(g, px - bw / 2, py - bh / 2, bw, bh, glow * 18 * dpr, c.live, c.spk, glow > 0 ? c.live : c.off, 1.5 * dpr);
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.3, 0, Math.PI * 2); g.stroke();
-      g.fillStyle = c.ink; g.font = font(bw * 0.42); g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.fillText(this.gearOwn?.of(`SPK ${name}`).name || name, px, py - bh / 2 - 2 * dpr);
+      textPic(g, this.gearOwn?.of(`SPK ${name}`).name || name, px, py - bh / 2 - 2 * dpr, font(bw * 0.42), c.ink, 'bottom');
       this.spkHits.push({ name, x: px, y: py, r: Math.max(bw, bh) * 0.7 });
     }
 
@@ -329,11 +327,9 @@ export class PlaceSet {
       const edge = z.mute ? '#ef4444' : z.talk || z.keyed ? c.pick : glow > 0 ? c.live : c.off;
       g.strokeStyle = c.off; g.lineWidth = dpr; g.setLineDash([3 * dpr, 3 * dpr]);
       g.beginPath(); g.moveTo(fx, fy); g.lineTo(px, py + bh / 2); g.stroke(); g.setLineDash([]);
-      g.fillStyle = c.spk; g.strokeStyle = edge; g.lineWidth = 1.5 * dpr; g.shadowColor = edge; g.shadowBlur = glow * 16 * dpr;
-      g.fillRect(px - bw / 2, py - bh / 2, bw, bh); g.strokeRect(px - bw / 2, py - bh / 2, bw, bh); g.shadowBlur = 0;
+      glowBox(g, px - bw / 2, py - bh / 2, bw, bh, glow * 16 * dpr, edge, c.spk, edge, 1.5 * dpr);
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.28, 0, Math.PI * 2); g.stroke();
-      g.fillStyle = c.ink; g.font = font(Math.min(14 * dpr, bw * 0.4)); g.textAlign = 'center'; g.textBaseline = 'top';
-      g.fillText(z.name, px, py + bh / 2 + 3 * dpr);
+      textPic(g, z.name, px, py + bh / 2 + 3 * dpr, font(Math.min(14 * dpr, bw * 0.4)), c.ink, 'top');
     }
 
     // The turrets and panels of the intercom (coms-gear.ts).

@@ -14,6 +14,7 @@
  */
 
 import { segColor } from '../../../POD22.WBSps.ca/web/pod22/colors';
+import { glowPic, reach, type Ctx } from './glow-pics';
 
 /** The sixteen segments of the AMS-81, bottom first: [label, lit from (VU dB, 0 VU = −18 dBFS), POD-22 segment p (its colour)]. */
 const SEGS: [string, number, number][] = [
@@ -63,6 +64,11 @@ const rgba = (hex: string, a: number): string => {
   return m ? `rgba(${parseInt(m[1]!, 16)},${parseInt(m[2]!, 16)},${parseInt(m[3]!, 16)},${a})` : hex;
 };
 
+/** Makes the path of one ring: from its foot (x0, y0) to its top (x1, y1), r across and e deep. */
+function ringPath(g: Ctx, x0: number, y0: number, x1: number, y1: number, r: number, e: number): void {
+  g.beginPath(); g.moveTo(x0 - r, y0); g.lineTo(x1 - r, y1); g.ellipse(x1, y1, r, e, 0, Math.PI, 0, true); g.lineTo(x0 + r, y0); g.ellipse(x0, y0, r, e, 0, 0, Math.PI); g.closePath();
+}
+
 /**
  * Draws a column as the AMS-81: sixteen rings that float up its height. Each ring is lit in its colour when the level
  * (or the peak) reaches it. The top is a cap to lift it by.
@@ -79,20 +85,37 @@ export function drawColumn(a: ColumnAt): void {
     const x0 = bx + (tx - bx) * f0, y0 = by + (ty - by) * f0, x1 = bx + (tx - bx) * f1, y1 = by + (ty - by) * f1;
     // A little narrower up the column, so it looks like a stack of rings.
     const r = rx * (1 - 0.18 * f0), e = ry * (1 - 0.18 * f0);
-    const shape = () => { g.beginPath(); g.moveTo(x0 - r, y0); g.lineTo(x1 - r, y1); g.ellipse(x1, y1, r, e, 0, Math.PI, 0, true); g.lineTo(x0 + r, y0); g.ellipse(x0, y0, r, e, 0, 0, Math.PI); g.closePath(); };
+    // Each ring is a picture (glow-pics.ts, #115): made one time for its shape, its colour and lit or not, and copied
+    // in each frame. A lit ring holds its glow (the old shadowBlur of 14 px), its colour and its shading; an unlit ring
+    // its faint fill and its rim. Its shape is kept to half a pixel, and the picture sits on a whole pixel.
+    const h2 = (v: number) => Math.round(v * 2) / 2;
+    const ax = Math.floor(x0), ay = Math.floor(y0), fx = h2(x0 - ax), fy = h2(y0 - ay);
+    const R = Math.max(0.5, h2(r)), E = Math.max(0.5, h2(e)), DX = h2(x1 - x0), DY = h2(y1 - y0);
+    const mx = Math.floor(Math.min(0, DX) - R + fx), my = Math.floor(Math.min(0, DY) - E + fy);
+    const W = Math.ceil(Math.max(0, DX) + R + fx) - mx + 1, H = Math.ceil(Math.max(0, DY) + E + fy) - my + 1;
+    const ox = fx - mx, oy = fy - my, shape = (q: Ctx) => ringPath(q, ox, oy, ox + DX, oy + DY, R, E);
+    let pic: CanvasImageSource, pad: number;
     if (lit) {
-      const col = segColor(p, 40);
-      g.save(); g.shadowColor = col; g.shadowBlur = 14 * dpr;
-      shape(); g.fillStyle = col; g.fill();
-      g.restore();
-      const side = g.createLinearGradient(x0 - r, 0, x0 + r, 0);
-      side.addColorStop(0, 'rgba(0,0,0,0.35)'); side.addColorStop(0.35, 'rgba(255,255,255,0.28)'); side.addColorStop(1, 'rgba(0,0,0,0.45)');
-      shape(); g.fillStyle = side; g.fill();
+      const col = segColor(p, 40), b = Math.round(14 * dpr);
+      pad = reach(b);
+      pic = glowPic(`ring|${R}|${E}|${DX}|${DY}|${fx}|${fy}|${b}|${col}`, W, H, pad, col, b, (q) => {
+        shape(q); q.fillStyle = col; q.fill();
+        q.shadowBlur = 0; q.shadowColor = 'transparent';
+        const side = q.createLinearGradient(ox - R, 0, ox + R, 0);
+        side.addColorStop(0, 'rgba(0,0,0,0.35)'); side.addColorStop(0.35, 'rgba(255,255,255,0.28)'); side.addColorStop(1, 'rgba(0,0,0,0.45)');
+        shape(q); q.fillStyle = side; q.fill();
+      });
     } else {
       // In the colour of the console (user, 2026-12-10: "the piller of grey should be coloured to the console").
-      shape(); g.fillStyle = a.tint ? rgba(a.tint, a.dim ? 0.14 : 0.3) : a.dim ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)'; g.fill();
-      g.strokeStyle = a.tint ?? a.off; g.globalAlpha = a.dim ? 0.3 : a.tint ? 0.75 : 0.5; g.lineWidth = 0.8 * dpr; g.stroke(); g.globalAlpha = 1;
+      const fillC = a.tint ? rgba(a.tint, a.dim ? 0.14 : 0.3) : a.dim ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)';
+      const rim = a.tint ?? a.off, alpha = a.dim ? 0.3 : a.tint ? 0.75 : 0.5, lw = 0.8 * dpr;
+      pad = Math.ceil(lw) + 1;
+      pic = glowPic(`ring0|${R}|${E}|${DX}|${DY}|${fx}|${fy}|${fillC}|${rim}|${alpha}|${lw}`, W, H, pad, 'transparent', 0, (q) => {
+        shape(q); q.fillStyle = fillC; q.fill();
+        q.strokeStyle = rim; q.globalAlpha = alpha; q.lineWidth = lw; q.stroke();
+      });
     }
+    g.drawImage(pic, ax + mx - pad, ay + my - pad);
   }
   // The cap: where the user lifts the column.
   g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2);

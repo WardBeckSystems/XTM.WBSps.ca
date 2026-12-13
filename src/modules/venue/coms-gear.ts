@@ -34,6 +34,7 @@
 
 import type { Draw, Place, V3 } from './set';
 import { box } from './props';
+import { glowPic, reach, textPic } from './glow-pics';
 import { patchOf } from './pick';
 import { coms, LINES } from '../../../COMS.WBSps.ca/web/coms';
 import { shows } from './layers';
@@ -146,6 +147,33 @@ export function headsetIcon(g: CanvasRenderingContext2D, x: number, y: number, s
 }
 
 /**
+ * Draws a box of gear (props.ts box) with a glow of `blur` pixels in `glow`, as the old shadowBlur did: the box and its
+ * shadow from a picture (glow-pics.ts), made one time for its shape on the screen, then its edges again where they are.
+ *
+ * Why: GPU audit 3.8 (#115): a shadowBlur ran a blur for each lit box in each frame.
+ */
+function glowGearBox(d: Draw, X: number, Z: number, w: number, dz: number, y0: number, h: number, top: string, side: string, edge: string, blur: number, glow: string): void {
+  const b = Math.round(blur);
+  if (b < 1) { box(d, X, Z, w, dz, y0, h, top, side, edge); return; }
+  const xs = [X - w / 2, X + w / 2], zs = [Z - dz / 2, Z + dz / 2], ys = [y0, y0 + h];
+  const pts = xs.flatMap((x) => ys.flatMap((y) => zs.map((z) => d.P([x, y, z]).map(Math.round))));
+  const ax = Math.min(...pts.map((p) => p[0]!)), ay = Math.min(...pts.map((p) => p[1]!));
+  const W = Math.max(...pts.map((p) => p[0]!)) - ax, H = Math.max(...pts.map((p) => p[1]!)) - ay;
+  const e = d.eye, seen = [e[2] > zs[1]!, e[2] < zs[0]!, e[0] < xs[0]!, e[0] > xs[1]!, e[1] > ys[1]!].map(Number).join('');
+  const key = `gear|${b}|${glow}|${top}|${side}|${edge}|${d.dpr}|${seen}|${pts.map((p) => `${p[0]! - ax},${p[1]! - ay}`).join(';')}`;
+  const pad = reach(b) + 2;
+  const pic = glowPic(key, W, H, pad, glow, b, (q) => {
+    const P = (v: V3): [number, number] => { const [x, y] = d.P(v); return [Math.round(x) - ax, Math.round(y) - ay]; };
+    box({ ...d, g: q as CanvasRenderingContext2D, P, poly: (ps, fill, stroke) => {
+      q.beginPath(); ps.forEach((p, i) => { const [sx, sy] = P(p); if (i) q.lineTo(sx, sy); else q.moveTo(sx, sy); }); q.closePath();
+      q.fillStyle = fill; q.fill(); if (stroke) { q.strokeStyle = stroke; q.lineWidth = d.dpr; q.stroke(); }
+    } }, X, Z, w, dz, y0, h, top, side, edge);
+  });
+  d.g.drawImage(pic, ax - pad, ay - pad);
+  box(d, X, Z, w, dz, y0, h, 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', edge);
+}
+
+/**
  * Draws the turrets, panels, headsets and the press feed, each under the key of its layer. `depth` gives the distance
  * of a point from the camera (far items first). `press` is the level of the mix of the place (dBFS). Returns where
  * each item is on the screen.
@@ -166,8 +194,7 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
       const sz = Math.max(10 * dpr, w * m * 0.9);
       g.save(); g.strokeStyle = c.off; g.lineWidth = dpr; g.setLineDash([3 * dpr, 3 * dpr]); g.beginPath(); g.moveTo(fx, fy); g.lineTo(hx, hy + sz * 0.5); g.stroke(); g.restore();
       headsetIcon(g, hx, hy, sz, on ? c.ink : c.off, on ? TALLY.off : c.off);
-      g.fillStyle = c.ink; g.font = d.font(Math.min(12 * dpr, sz * 0.6)); g.textAlign = 'center'; g.textBaseline = 'bottom';
-      g.fillText(name, hx, hy - sz * 0.5);
+      textPic(g, name, hx, hy - sz * 0.5, d.font(Math.min(12 * dpr, sz * 0.6)), c.ink, 'bottom');
       hits.push({ kind: o.kind, n: o.n, x: hx, y: hy, r: sz * 0.7, name });
       continue;
     }
@@ -186,9 +213,7 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
     }
     // The turret slopes toward its talent (a low box, a taller back). The panel is upright. The mult box is wide and low.
     const bw = o.kind === 'PRESS' ? w * 2 : w, h = o.kind === 'STN' ? w * 0.35 : o.kind === 'PRESS' ? w * 0.5 : w * 0.8;
-    g.shadowColor = c.live; g.shadowBlur = glow * 16 * dpr;
-    box(d, o.X, o.Z, bw, dz, y0, h, '#24272b', c.spk, glow > 0 ? c.live : c.off);
-    g.shadowBlur = 0;
+    glowGearBox(d, o.X, o.Z, bw, dz, y0, h, '#24272b', c.spk, glow > 0 ? c.live : c.off, glow * 16 * dpr, c.live);
     // The lamp on its front (on the mult box: a row of its outputs), and the name above.
     const [lx, ly] = d.P([o.X, y0 + h * 0.6, o.Z - dz / 2]), m = d.ppm([o.X, y0 + h, o.Z]);
     const jacks = o.kind === 'PRESS' ? [-0.6, -0.3, 0, 0.3, 0.6].map((k) => d.P([o.X + k * bw * 0.5, y0 + h * 0.5, o.Z - dz / 2])) : [[lx, ly] as [number, number]];
@@ -199,11 +224,10 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
     const [tx, ty] = d.P([o.X, y0 + h, o.Z]);
     // The announcer of each turret has a headset. It lies on the turret.
     if (o.kind === 'STN') headsetIcon(g, tx, ty - w * m * 0.25, Math.max(9 * dpr, w * m * 0.7), c.ink, lamp);
-    g.fillStyle = c.ink; g.font = d.font(Math.min(13 * dpr, w * m * 0.45)); g.textAlign = 'center'; g.textBaseline = 'bottom';
-    const top = o.kind === 'STN' ? ty - w * m * 0.65 : ty;
-    g.fillText(gearLabel(o), tx, top - 2 * dpr);
+    const lf = d.font(Math.min(13 * dpr, w * m * 0.45)), top = o.kind === 'STN' ? ty - w * m * 0.65 : ty;
+    textPic(g, gearLabel(o), tx, top - 2 * dpr, lf, c.ink, 'bottom');
     const own0 = o.kind === 'STN' ? `STN ${o.n}` : o.kind === 'PNL' ? `PNL ${o.n}` : 'PRESS';
-    if (name !== own0) { g.textBaseline = 'top'; g.fillText(name, lx, ly + w * m * 0.2); }
+    if (name !== own0) textPic(g, name, lx, ly + w * m * 0.2, lf, c.ink, 'top');
     hits.push({ kind: o.kind, n: o.n, x: tx, y: ty, r: Math.max(12 * dpr, bw * m * 0.7), name });
   }
   return hits;
