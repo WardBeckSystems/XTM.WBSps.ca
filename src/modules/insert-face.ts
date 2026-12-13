@@ -120,6 +120,12 @@ export interface PanelKnob extends KnobCtl {
   scaleR?: number;
   /** The legends are one size smaller (the frequency sub-legends). */
   small?: boolean;
+  /**
+   * A fader in place of a knob: its travel in mm, bottom (min) to top (max); `d` is its cap's width. Dragged up and
+   * down as a knob is. Why: a graphic equaliser's bands are faders (the M402G, DSP audit 2026-12-13 issue #126:
+   * "sliders").
+   */
+  fader?: number;
 }
 /** A push key: a latching flag, or (with `value`) one key of an interlocked set over a number (COMP TIE on the M467). */
 export interface PanelPush {

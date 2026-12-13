@@ -391,7 +391,33 @@ export function elmaKnobSvg(cap: Cap = 'black'): string {
  *
  * Why: panelHtml draws each panel knob with it.
  */
+/**
+ * Gives the transform of the moving part of panel knob `k` at place `t` (0 … 1): a knob turns on its arc, a fader's cap
+ * slides along its travel. Why: insert-rack.ts moves it while it is dragged; one rule for both.
+ */
+export const knobXf = (t: number, k: PanelKnob) => (k.fader ? `translate(0 ${((0.5 - t) * k.fader).toFixed(2)})` : `rotate(${panelAngle(t, k).toFixed(1)})`);
+
+/** Gives the margin each side of a fader's cap, mm: room for its scale, or a hair. Why: a row of 31 faders is tight. */
+export const faderSide = (k: PanelKnob) => (k.scale.length ? 6 : 0.3);
+
+/** Draws a fader: its slot, the scale's ticks and legends on the left, the cap (class ir-rot, moved by knobXf). */
+function faderSvg(k: PanelKnob, t: number): string {
+  // the margin each side: room for the scale on the left (kept on the right too, so the slot is at the centre)
+  const L = k.fader!, w = k.d, h = w * 0.62, half = L / 2 + h / 2 + 0.6, side = faderSide(k);
+  const y = (v: number) => ((0.5 - toT(k, v)) * L).toFixed(2);
+  const n = k.ticks ?? 11;
+  const ticks = n > 1 ? `<path d="${Array.from({ length: n }, (_, i) => { const yy = ((0.5 - i / (n - 1)) * L).toFixed(2); return `M${(-w / 2 - 1.4).toFixed(2)} ${yy}h0.9`; }).join('')}"/>` : '';
+  const legends = k.scale.map(([v, s]) => `<text x="${(-w / 2 - 2.6).toFixed(2)}" y="${y(v)}" text-anchor="end">${esc(minus(s))}</text>`).join('');
+  const cap = k.cap ?? 'black';
+  return `<svg viewBox="${(-w / 2 - side).toFixed(2)} ${(-half).toFixed(2)} ${(w + 2 * side).toFixed(2)} ${(2 * half).toFixed(2)}" aria-hidden="true">`
+    + `<g class="ir-ticks">${ticks}</g><g class="ir-scale ir-scale-small">${legends}</g>`
+    + `<rect class="ir-fader-slot" x="-0.45" y="${(-L / 2).toFixed(2)}" width="0.9" height="${L.toFixed(2)}" rx="0.45"/>`
+    + `<g class="ir-rot" transform="${knobXf(t, k)}"><rect class="ir-fader-cap" x="${(-w / 2).toFixed(2)}" y="${(-h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="0.5" fill="url(#ir-cap-${cap})"/>`
+    + `<line class="ir-fader-line" x1="${(-w / 2 + 0.4).toFixed(2)}" y1="0" x2="${(w / 2 - 0.4).toFixed(2)}" y2="0"/></g></svg>`;
+}
+
 function panelKnobSvg(k: PanelKnob, t: number): string {
+  if (k.fader) return faderSvg(k, t);
   const r = k.d / 2, R = knobReach(k), lr = k.scaleR ?? r + 3.5;
   const at = (a: number, rr: number) => { const b = (a * Math.PI) / 180; return [rr * Math.sin(b), -rr * Math.cos(b)].map((n) => n.toFixed(2)); };
   const n = k.ticks ?? 11;
@@ -482,7 +508,9 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
       case 'knob': {
         const v = i.values ? Math.max(0, i.values.indexOf(String(s[i.key]))) : typeof s[i.key] === 'number' ? (s[i.key] as number) : i.min;
         const size = mm(2 * knobReach(i));
-        return `<div class="ir-p ir-knob ir-pknob${i.onRing ? ' ir-on-ring' : ''}" ${data(i.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${esc(i.label)}" aria-valuemin="${i.min}" aria-valuemax="${i.max}" aria-valuenow="${v}" title="${esc(`${i.label} ${fmtOf(i)(v)}`)}" style="${pos(i.at)};width:${size};height:${size}">${panelKnobSvg(i, toT(i, v))}</div>`;
+        // a fader: as wide as its cap and scale, as tall as its travel and cap
+        const wh = i.fader ? `width:${mm(i.d + 2 * faderSide(i))};height:${mm(i.fader + i.d * 0.62 + 1.2)}` : `width:${size};height:${size}`;
+        return `<div class="ir-p ir-knob ir-pknob${i.onRing ? ' ir-on-ring' : ''}${i.fader ? ' ir-pfader' : ''}" ${data(i.key)} data-ir-kind="knob" tabindex="0" role="slider" aria-label="${esc(i.label)}" aria-valuemin="${i.min}" aria-valuemax="${i.max}" aria-valuenow="${v}" title="${esc(`${i.label} ${fmtOf(i)(v)}`)}" style="${pos(i.at)};${wh}">${panelKnobSvg(i, toT(i, v))}</div>`;
       }
       case 'push': {
         const on = i.value === undefined ? !!s[i.key] : s[i.key] === i.value;

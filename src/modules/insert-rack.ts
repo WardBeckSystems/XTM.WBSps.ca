@@ -35,7 +35,7 @@ import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
 import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import type { Ctl, InsertFace, PanelKnob, PanelVu, Setting } from './insert-face';
-import { esc, fmtOf, toT, fromT, knobSvg, vuSvg, ctlHtml, oneStep, panelAngle, moveVane, panelHtml, installKnobDefs } from './insert-panel';
+import { esc, fmtOf, toT, fromT, knobSvg, vuSvg, ctlHtml, oneStep, knobXf, moveVane, panelHtml, installKnobDefs } from './insert-panel';
 
 export type { Setting, Cap, KnobCtl, StepsCtl, KeyCtl, ChoiceCtl, Ctl, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
 export { vuSize, fitVus, toT, fromT, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefs } from './insert-panel';
@@ -473,7 +473,7 @@ export class InsertRack {
     // A panel knob turns on its own arc (the knobs of the M402B are switches whose group control is a steps).
     const pk = knob.classList.contains('ir-pknob') ? this.faces.find((f) => f.id === id)?.panel?.items.find((i): i is PanelKnob => i.kind === 'knob' && i.key === key) : undefined;
     if (rot.length && pk) {
-      rot.forEach((g) => g.setAttribute('transform', `rotate(${panelAngle(t, pk).toFixed(1)})`));
+      rot.forEach((g) => g.setAttribute('transform', knobXf(t, pk)));
       knob.title = `${pk.label} ${fmtOf(pk)(v)}`;
     } else {
       knob.querySelector('svg')!.outerHTML = knobSvg(t, c, c.kind === 'steps' ? c.legends.length : undefined);
