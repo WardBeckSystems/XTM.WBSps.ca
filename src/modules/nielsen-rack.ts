@@ -22,6 +22,7 @@ import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
 import { dotName } from '../views/xtm/lib/dot-name';
 import { openDotMenu, type DotChoice } from '../views/xtm/lib/dot-select';
 import { watermarkFeed } from '../app/watermark-feed';
+import { tapBase } from '../core/tap-base';
 
 /** The number of decoders in the rack. */
 const DECODERS = 8;
@@ -71,7 +72,7 @@ export class NielsenRack {
   /** Gets the flows that a decoder can take (the MXL domain of the TAP). Why: the INPUT menu lists them. */
   private async list(): Promise<void> {
     try {
-      const d = await (await fetch('http://localhost:8467/api/mxl', { cache: 'no-store' })).json();
+      const d = await (await fetch(`${tapBase()}/api/mxl`, { cache: 'no-store' })).json();
       this.flows = (d.flows ?? []).map((f: { flow_id: string; label?: string }) => ({ id: f.flow_id, label: (f.label || f.flow_id).toUpperCase().slice(0, 16) }));
       // A TAP that restarts forgets the watches. Ask again for each input that this browser keeps.
       for (const id of this.inputs) if (id && !watermarkFeed.watches.some((w) => w.id === `flow:${id}`)) void watermarkFeed.watch({ flow: id });

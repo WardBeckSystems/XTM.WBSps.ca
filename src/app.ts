@@ -113,6 +113,7 @@ import { initIntercomShows } from './modules/venue/intercom-show';
 import { startXmxlDiscoveryLoop, onXmxlInstancesChanged, watchXmxl } from './audio/engine/sources/xmxl-discovery';
 import { initUiScale } from './app/ui-scale';
 import { mountLater } from './app/lazy-mount';
+import { tapBase } from './core/tap-base';
 
 export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
@@ -211,7 +212,7 @@ export async function initApp(): Promise<void> {
     // XTM-4 MONITOR knob: the system volume, as the keyboard's volume keys move it (the TAP
     // reads and sets it: GET / POST /api/system_volume). It follows the keys too.
     if (stageEl) {
-      const TAP = 'http://localhost:8467/api/system_volume';
+      const TAP = `${tapBase()}/api/system_volume`;
       let sysVol = 0.7, sending = 0, pendingVol: number | null = null;
       const knobListeners: (() => void)[] = [];
       const send = () => {

@@ -17,7 +17,8 @@
  */
 
 /** The address of the TAP. Why: /api/sound is on the local TAP. */
-const DAEMON = 'http://localhost:8467';
+import { tapBase } from '../core/tap-base';
+const DAEMON = tapBase();
 /** The time between two checks, in ms. */
 const EVERY_MS = 5000;
 

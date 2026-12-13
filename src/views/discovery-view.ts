@@ -29,6 +29,7 @@
  */
 
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
+import { servedByTap, tapBase } from '../core/tap-base';
 
 /**
  * The URL of the RAVENNA-2-SAP Converter guide v1.3 of ALC NetworX (in public/docs, not changed).
@@ -51,7 +52,7 @@ import { MidiView } from '../../MIDI.WBSps.ca/web';
 import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /**
  * The receivers of the router, as the RX key on a WILD row needs them (WebRouter rxLineList / receiveFound).
@@ -379,7 +380,8 @@ export class DiscoveryView {
     if (this.online === false) {
       this.status('');
       const s = this.el.querySelector<HTMLElement>('#dvStatus');
-      if (s) s.innerHTML = `The TAP is not running on this machine. <a href="${TAP_DOWNLOAD}" target="_blank" rel="noopener">Get the Ward-Beck Audio Tap</a>`;
+      // A page that a Tap served has the Tap: offline means stopped, so no download link (#47).
+      if (s) s.innerHTML = servedByTap() ? 'The TAP is not answering.' : `The TAP is not running on this machine. <a href="${TAP_DOWNLOAD}" target="_blank" rel="noopener">Get the Ward-Beck Audio Tap</a>`;
       for (const id of ['dvWild', 'dvMine', 'dvWrapped', 'dvEvents']) this.el.querySelector(`#${id}`)!.innerHTML = '';
       this.el.querySelectorAll<HTMLElement>('.dv-sdp-col').forEach((c) => { c.hidden = true; });
       return;

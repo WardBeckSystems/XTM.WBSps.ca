@@ -16,9 +16,10 @@ import { PROPS, type Prop } from './props';
 import { inputOf, setInput, shareInputs } from './inputs';
 import { onState } from '../../state/statebase';
 import { refill } from '../masking-tape';
+import { tapBase } from '../../core/tap-base';
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** One position, as the TAP gives it. */
 export interface Pos { n: number; flow: string; label: string; x: number; y: number; /** PICK: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }

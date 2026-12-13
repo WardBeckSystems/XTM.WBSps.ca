@@ -11,6 +11,7 @@
 
 import type { XmxlInstance } from './xmxl-types';
 import { fetchWithTimeout } from './xmxl-probe';
+import { tapBases } from '../../../core/tap-base';
 
 /**
  * Gives the AoIP nodes that the TAP found (port 8467, /api/aoip). Gives none when the TAP does not answer.
@@ -19,10 +20,9 @@ import { fetchWithTimeout } from './xmxl-probe';
  * MoipBuddy entry are fixed in this code; only the device, stream and session names come from the TAP.
  */
 export async function probeAoipFromHost(): Promise<XmxlInstance[]> {
-  const hosts = ['127.0.0.1', 'localhost'];
-  for (const host of hosts) {
+  for (const base of tapBases()) {
     try {
-      const res = await fetchWithTimeout(`http://${host}:8467/api/aoip`, { method: 'GET' }, 700);
+      const res = await fetchWithTimeout(`${base}/api/aoip`, { method: 'GET' }, 700);
       if (!res.ok) continue;
       const data = await res.json();
       const instances: XmxlInstance[] = [];

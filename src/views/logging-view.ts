@@ -8,9 +8,10 @@
  * Why a separate file: the tab has one job, to show the logs. app.ts uses it.
  */
 import { shownEvery } from '../modules/visible-loop';
+import { tapBase } from '../core/tap-base';
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 /** The poll interval of the log, in ms. */
 const POLL_MS = 2000;
 /** The maximum number of log lines that the view keeps. Why: a long session must not fill the memory. */

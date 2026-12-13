@@ -25,9 +25,10 @@ import { PER_RACK } from '../app/rack-ratio';
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { shownEvery } from '../modules/visible-loop';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { servedByTap, tapBase } from '../core/tap-base';
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 /** The poll interval of the graph, in ms. */
 const POLL_MS = 4000;
 
@@ -859,7 +860,7 @@ export class PipelineGraph {
 
     this.el.innerHTML = `
       <div class="pg-status">
-        ${this.online ? '' : `<span class="pg-iface">TAP offline: <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest" target="_blank" rel="noopener">download the Ward-Beck Audio Tap</a> (Linux, Windows, macOS) and run its installer</span>`}
+        ${this.online ? '' : servedByTap() ? '<span class="pg-iface">TAP offline</span>' : `<span class="pg-iface">TAP offline: <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest" target="_blank" rel="noopener">download the Ward-Beck Audio Tap</a> (Linux, Windows, macOS) and run its installer</span>`}
         ${this.tpChip()}
       </div>
       <svg class="pg-svg" viewBox="0 0 ${this.splitX} ${H}" width="${this.splitX}" height="${H}" style="width:${this.splitX}px;height:${H}px" role="img" aria-label="Audio pipeline signal flow: ALSA to PipeWire to MXL to network AoIP">

@@ -22,11 +22,14 @@
  * - When Chrome gives the permission as denied or not answered, the page tells the user once a session. The prompt
  *   has a key that asks Chrome from the user's own click (Chrome asks only on a user action). The prompt also shows
  *   the way through Site settings.
+ * - A page that a Tap served (tap-base.ts servedByTap) calls only its own origin. It needs no Local Network Access, so
+ *   it never checks the permission and never shows the prompt (#47).
  *
  * Used by: src/main.ts (installLocalNetworkFetch). WebRouter/src/web-router.ts imports onTapLink from here.
  */
 
 import { onTapLink, noFlow, flowless, fromFlow } from './tap-flow';
+import { servedByTap, tapBase } from './tap-base';
 
 export { onTapLink };
 
@@ -63,7 +66,7 @@ export function installLocalNetworkFetch(): void {
   // An http:// public page is not a secure context: Chrome blocks each local network request from it, and no
   // permission can allow it (2026-12-12, 524 "Blocked" from http://ward-beck.ca). index.html moves such a page to
   // https; if it stays on http, hold every request to this machine.
-  if (publicPage && !window.isSecureContext) held = true;
+  if (publicPage && !window.isSecureContext && !servedByTap()) held = true;
   // The flow's own calls (the want POSTs, the plain asks when the flow fails) obey the hold and the cool-down too.
   // Why: before, they went straight to the network; a blocked want was sent again each second (2026-12-12, 524
   // "Blocked", most of them "want"). No probe lock here: the probe GET itself needs its want to go out.
@@ -161,7 +164,8 @@ let checking = false;
  * 'local-network'. The check tries each name.
  */
 async function checkPermission(): Promise<void> {
-  if (checking || held || !navigator.permissions?.query) return;
+  // A page from a Tap calls its own origin: no Local Network Access, so no hold and no prompt (#47).
+  if (servedByTap() || checking || held || !navigator.permissions?.query) return;
   checking = true;
   try {
     for (const name of ['loopback-network', 'local-network', 'local-network-access']) {
@@ -217,7 +221,7 @@ function showPrompt(state: string): void {
     if (t.closest('[data-lna-ask]')) {
       cool.clear();
       held = false;
-      void fetch('http://localhost:8467/api/status', { cache: 'no-store' }).then(() => location.reload(), () => {
+      void fetch(`${tapBase()}/api/status`, { cache: 'no-store' }).then(() => location.reload(), () => {
         const b = t.closest<HTMLButtonElement>('[data-lna-ask]');
         held = true;
         if (b) b.textContent = 'Still blocked: use Site settings below';

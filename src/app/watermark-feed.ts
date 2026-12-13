@@ -11,6 +11,7 @@
  */
 
 import { isShown } from '../modules/visible-loop';
+import { tapAt } from '../core/tap-base';
 
 /** One detection, as the Tap sends it. `at_ms` is on the Tap clock. */
 export interface WatermarkDetection {
@@ -69,7 +70,7 @@ class WatermarkFeed {
 
   /** Gives the URL of /api/watermark with `path`. */
   private url(path = ''): string {
-    return `http://localhost:${this.port}/api/watermark${path}`;
+    return `${tapAt(this.port)}/api/watermark${path}`;
   }
 
   /**

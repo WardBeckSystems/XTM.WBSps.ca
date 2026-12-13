@@ -42,9 +42,10 @@ import { vectorPdfOf } from './pdf-pages';
 import { vuFace, routing, rackIO, inputList, outputList, logicSheet, type Drawn, type RouterIO, type LogicCard } from './schematic-sheets';
 import { RACKS, SHEET_OF, SHEETS, FLOW_I, type Json } from './schematic-sheet-list';
 import { CORE, describe } from '../modules/logic/core';
+import { tapBase } from '../core/tap-base';
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 /** The localStorage key of the block positions. */
 const POS_KEY = 'xtm.schematic.pos';
 /** Gives the drawing number K44-YYYYMM-DD-nnn (user, 2026-12-08): K44, the year and month, the day of the drawing, the sheet. */

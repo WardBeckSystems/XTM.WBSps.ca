@@ -23,9 +23,10 @@
  */
 
 import { CONSENT_KEY, CONFIG_STORAGE_KEY } from './config-types';
+import { tapBase } from '../core/tap-base';
 
 /** The local TAP's address. Why: the TAP's saved state comes from, and goes back to, its /api/settings. */
-const TAP = 'http://localhost:8467';
+const TAP = tapBase();
 
 /** The group names in the file, in order, and the keys that each group takes. The first match wins. Why: the file must read by job, not as one long list. */
 const GROUPS: [string, RegExp][] = [

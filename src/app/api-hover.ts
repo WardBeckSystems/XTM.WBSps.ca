@@ -35,6 +35,7 @@
  */
 
 /** What a resolver tells about a control. Why: the card shows these fields. */
+import { tapBase } from '../core/tap-base';
 export interface ApiTarget {
   /** The module: "POD16 AutoFader", "M462A Equalizer" … */
   module: string;
@@ -65,7 +66,7 @@ export interface ApiTarget {
 export type ApiResolver = (el: Element) => ApiTarget | null;
 
 /** The address of the Tap in the curl lines. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 /** The times of the steps (zoom, alt text, API call-out), in ms after the pointer comes. */
 const ZOOM_MS = 600, TEXT_MS = 3000, API_MS = 4500;
 /**

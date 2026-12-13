@@ -22,12 +22,13 @@ import { ownInputs } from './inputs';
 import { PlaceView } from './view';
 import { placeOf } from './pick-floor';
 import type { Catalogue, Field } from './pick-field';
+import { tapBase } from '../../core/tap-base';
 
 export { catalogue, showOf, patchOf, type Shape, type Field, type Catalogue, type PatchRow } from './pick-field';
 export { placeOf } from './pick-floor';
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** Gives the localStorage key of the picked field of a view. */
 const pickKey = (view: string) => `xtm.${view}.pick`;

@@ -17,6 +17,8 @@
  * they did before the registry.
  */
 
+import { tapBase } from '../core/tap-base';
+
 /** One parameter of the registry, as /api/params sends it. Why: the API card and the LOGIC palette read this shape. */
 export interface Param {
   path: string;
@@ -35,8 +37,8 @@ export interface Param {
   rev: number;
 }
 
-/** The address of the TAP. Why: a test can set another TAP with localStorage xtm.params.tap. */
-const DEFAULT = (() => { try { return localStorage.getItem('xtm.params.tap') || 'http://localhost:8467'; } catch { return 'http://localhost:8467'; } })();
+/** The address of the TAP (tap-base.ts: a test can set another TAP with localStorage xtm.tap or xtm.params.tap). */
+const DEFAULT = tapBase();
 /** The time that a list stays fresh, in ms. Why: hovers do not send a request each time. */
 const FRESH_MS = 2000;
 

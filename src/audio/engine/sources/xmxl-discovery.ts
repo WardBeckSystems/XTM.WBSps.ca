@@ -23,6 +23,7 @@ import type { XmxlInstance } from './xmxl-types';
 import { CANDIDATE_TARGETS, cbcUp, probeTarget } from './xmxl-probe';
 import { NMOS_TARGETS, probeNmosFromHost, probeDirectNmos } from './xmxl-nmos';
 import { probeAoipFromHost } from './xmxl-aoip';
+import { servedByTap } from '../../../core/tap-base';
 
 export type { XmxlFlowInfo, XmxlInstance } from './xmxl-types';
 export { fetchMxlWaveform, connectXmxlStream } from './xmxl-live';
@@ -112,8 +113,8 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
     ]);
     // The direct probe of the hardware node is plain http on the LAN. An https page (ward-beck.ca) can never load it
     // (mixed content). So, try it only from an http page, and only when the local daemon (localhost is exempt)
-    // found nothing.
-    const canProbeLan = typeof location === 'undefined' || location.protocol !== 'https:';
+    // found nothing. A page that a Tap served asks only the Tap (its own origin, #47).
+    const canProbeLan = (typeof location === 'undefined' || location.protocol !== 'https:') && !servedByTap();
     const directNmos = hostNmos.length === 0 && canProbeLan ? await probeDirectNmos(NMOS_TARGETS[0]) : null;
 
     const validInstances = probeResults.filter((r): r is XmxlInstance => r !== null);

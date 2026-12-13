@@ -9,6 +9,10 @@
  * Why: a module repository must stand alone. It can import the shell (the XTM's src/), but not another module.
  * When a module imports another module, the two cannot be built, tested or removed alone.
  *
+ * It also finds each literal Tap address (http://localhost:8467, http://127.0.0.1:8467) in code outside
+ * src/core/tap-base.ts, and exits with 1 for each one. Why: a page that a Tap served must call only its own origin, so
+ * every call takes the address from tapBase() (issue #47). Comment lines do not count.
+ *
  * Usage: node tools/modular-check.mjs [--list]    (--list: print the allowed exceptions too)
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -73,4 +77,20 @@ for (const e of found) {
   if (!ok || list) console.log(`${ok ? 'allowed' : 'NOT ALLOWED'}  ${key}  (${e.file}: ${e.spec})${ok ? `  — ${ALLOWED.get(key)}` : ''}`);
 }
 console.log(`${mods.length} module repositories, ${found.length} imports between modules, ${bad} not allowed`);
-process.exit(bad ? 1 : 0);
+
+/** A literal Tap address in code. */
+const TAP_LITERAL = /https?:\/\/(localhost|127\.0\.0\.1):8467\b/;
+/** The one file that may hold the Tap address. */
+const TAP_BASE = join('src', 'core', 'tap-base.ts');
+let literals = 0;
+for (const f of [...tsFiles(join(ROOT, 'src')), ...mods.flatMap((m) => tsFiles(join(ROOT, m)))]) {
+  if (relative(ROOT, f) === TAP_BASE) continue;
+  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    const t = line.trim();
+    if (t.startsWith('*') || t.startsWith('//') || t.startsWith('/*') || !TAP_LITERAL.test(line)) return;
+    literals++;
+    console.log(`TAP ADDRESS  ${relative(ROOT, f)}:${i + 1}: use tapBase() from src/core/tap-base.ts`);
+  });
+}
+console.log(`${literals} literal Tap addresses outside src/core/tap-base.ts`);
+process.exit(bad || literals ? 1 : 0);

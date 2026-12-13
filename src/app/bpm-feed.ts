@@ -9,6 +9,7 @@
  */
 
 import { isShown } from '../modules/visible-loop';
+import { tapAt } from '../core/tap-base';
 
 /** The current reading: its time (Tap ms), the BPM, the confidence and the time of the last beat (Tap ms). */
 export interface BpmNow { at_ms: number; bpm: number; confidence: number; beat_ms: number }
@@ -47,7 +48,7 @@ class BpmFeed {
 
   /** Gives the URL of /api/bpm with the query `q`. */
   private url(q = ''): string {
-    return `http://localhost:${this.port}/api/bpm${q}`;
+    return `${tapAt(this.port)}/api/bpm${q}`;
   }
 
   /**

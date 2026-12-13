@@ -16,6 +16,7 @@
  */
 
 import type { XmxlFlowInfo, XmxlInstance } from './xmxl-types';
+import { tapBase, tapBases, TAP_PORT } from '../../../core/tap-base';
 
 /** One port to probe. Why: CANDIDATE_TARGETS lists them. */
 interface ProbeTarget {
@@ -38,7 +39,7 @@ export const CANDIDATE_TARGETS: ProbeTarget[] = [
 /** Gives the CBC containers that the TAP sees up (its /api/cbc/status). None when the TAP is not there. Why: a CBC port is probed only while its container is up. */
 export async function cbcUp(): Promise<Set<string>> {
   try {
-    const res = await fetchWithTimeout('http://127.0.0.1:8467/api/cbc/status', {}, 800);
+    const res = await fetchWithTimeout(`${tapBase()}/api/cbc/status`, {}, 800);
     const st = res.ok ? await res.json() : {};
     return new Set(Object.entries(st.services ?? {}).filter(([, v]: [string, any]) => v?.up).map(([k]) => k));
   } catch {
@@ -76,11 +77,11 @@ export async function fetchWithTimeout(url: string, options: RequestInit = {}, t
  * Why: each port has its own API, so the instance's name and flows come from the port's own answer.
  */
 export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | null> {
-  // Probe the TAP on both names (Local Network Access treats them apart). Probe a container that the TAP saw up on 127.0.0.1 only.
-  const hosts = target.cbc ? ['127.0.0.1'] : ['127.0.0.1', 'localhost'];
-  for (const host of hosts) {
+  // Probe the TAP on both names (Local Network Access treats them apart), or on the page's own origin when a Tap
+  // served the page (tap-base.ts). Probe a container that the TAP saw up on 127.0.0.1 only.
+  const bases = target.port === TAP_PORT ? tapBases() : [`http://127.0.0.1:${target.port}`];
+  for (const baseUrl of bases) {
     const t0 = performance.now();
-    const baseUrl = `http://${host}:${target.port}`;
     const url = `${baseUrl}${target.path}`;
 
     try {

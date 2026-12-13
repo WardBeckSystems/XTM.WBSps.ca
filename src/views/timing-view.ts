@@ -19,6 +19,7 @@
 import { shownEvery } from '../modules/visible-loop';
 import { dotName } from './xtm/lib/dot-name';
 import { fmtNs, plot, histogram } from './timing-plots';
+import { servedByTap, tapBase } from '../core/tap-base';
 
 /*
  * The NTP and PTP modules show their values on red dot matrix and their names in the silkscreen colour of the panel
@@ -73,7 +74,7 @@ const PTP_ATTRS = { 'data-rack-break': 'page', 'data-rack-group': 'ptp', 'data-r
 const PTP_PAGE = Object.entries(PTP_ATTRS).map(([k, v]) => `${k}="${v}"`).join(' ');
 
 /** The address of the TAP. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 /** The poll interval of the PTP state, in ms. */
 const POLL_MS = 2000;
 /** The poll interval of the NTP state, in ms. Why: NTP changes slowly. */
@@ -437,8 +438,9 @@ export class TimingView {
     const quiet = this.online && p.listening && !clocks.length;
     const state = !this.online ? 'err' : p.listening ? (quiet ? 'off' : 'on') : 'err';
     const src = p.mode === 'passive' ? `MQTT · ${p.source || 'apk-ptp'}` : p.mode === 'apk-ptp' ? 'apk-ptp' : '224.0.1.129';
-    // When the TAP is offline, or an older TAP waits for the APK MQTT broker, show the download link.
-    const getTap = !this.online || p.mode === 'passive';
+    // When the TAP is offline, or an older TAP waits for the APK MQTT broker, show the download link. Not on a page
+    // that a Tap served: the Tap is there, so offline means stopped, not missing (#47).
+    const getTap = !servedByTap() && (!this.online || p.mode === 'passive');
     const status = !this.online
       ? 'TAP offline'
       : p.listening ? (quiet ? '' : `${src} · ${clocks.length} clock${clocks.length === 1 ? '' : 's'}${p.error ? ` · ${p.error}` : ''}`) : (p.error || 'PTP listener not running');

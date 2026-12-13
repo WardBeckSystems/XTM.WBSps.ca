@@ -17,9 +17,10 @@
 
 import { inserts } from './inserts';
 import { ShownTimer } from '../../modules/visible-loop';
+import { tapBase } from '../../core/tap-base';
 
 /** The local TAP's address. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** One MXL flow that a rack module can receive. */
 export interface RackFlow { id: string; label: string; channels: number; rate: number; domain: string }

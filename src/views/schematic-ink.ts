@@ -7,6 +7,7 @@
  */
 
 /** Escapes text for SVG. */
+import { tapBase } from '../core/tap-base';
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 /** Cuts a text to n characters with an ellipsis. */
 export const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -23,6 +24,6 @@ export const peak = (v: unknown): number => (Array.isArray(v) ? (v.length ? Math
 /** Gives the place of v between lo and hi, 0 … 1. Why: a knob wiper is drawn at this fraction. */
 export const frac = (v: number, lo: number, hi: number) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
 /** The address of the TAP. Why: the EXTERNAL CONTROL bus writes the full URL. */
-export const DAEMON_URL = 'http://localhost:8467';
+export const DAEMON_URL = tapBase();
 /** A JSON status of a rack. */
 export type J = Record<string, any>;

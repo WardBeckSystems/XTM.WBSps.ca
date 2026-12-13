@@ -18,6 +18,7 @@ import {
   type XmxlInstance,
 } from '../audio/engine/sources/xmxl-discovery';
 import { micWatchdog } from './mic-watchdog';
+import { tapAt } from '../core/tap-base';
 
 /** True when the last probe found the Linux host (the TAP on port 8467). */
 let linuxHostAvailable = false;
@@ -370,7 +371,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
         name: `XMXL Port ${port}`,
         type: 'wbs-router',
         port,
-        baseUrl: `http://127.0.0.1:${port}`,
+        baseUrl: tapAt(port),
         flows: [],
         status: 'online',
         latencyMs: 1,

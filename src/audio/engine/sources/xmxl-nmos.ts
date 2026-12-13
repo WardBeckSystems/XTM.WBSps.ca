@@ -10,6 +10,7 @@
 
 import type { XmxlFlowInfo, XmxlInstance } from './xmxl-types';
 import { fetchWithTimeout } from './xmxl-probe';
+import { tapBases } from '../../../core/tap-base';
 
 /** One NMOS node to probe directly. */
 interface NmosProbeTarget {
@@ -25,10 +26,9 @@ export const NMOS_TARGETS: NmosProbeTarget[] = [
 ];
 /** Gives the NMOS nodes that the TAP found (port 8467, /api/nmos), with their flows. Why: the TAP sees the network; a public page cannot. */
 export async function probeNmosFromHost(): Promise<XmxlInstance[]> {
-  const hosts = ['127.0.0.1', 'localhost'];
-  for (const host of hosts) {
+  for (const base of tapBases()) {
     try {
-      const res = await fetchWithTimeout(`http://${host}:8467/api/nmos`, { method: 'GET' }, 600);
+      const res = await fetchWithTimeout(`${base}/api/nmos`, { method: 'GET' }, 600);
       if (!res.ok) continue;
       const data = await res.json();
       if (!data.nodes || !Array.isArray(data.nodes) || data.nodes.length === 0) continue;
