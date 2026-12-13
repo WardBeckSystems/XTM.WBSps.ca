@@ -88,6 +88,11 @@ FADER ROUTE on screen (9.2k) and the router's hidden crosspoint table (`routingS
 - The end of a reveal fits again only if a module came out another width (a hidden tab's 0 × 0 is not a size).
 - A module that changed only inside its `<select>`s (the flow lists filling in) has those set in place
   (`rack-patch.ts patchSelects`), its dot screens kept.
+- A module whose values changed (a key lit, a level, a label text, a style property) is updated in place
+  (`patch-in-place.ts updateInPlace`, #43): only the changed attributes, classes, style properties and texts are
+  written, its elements stay. Classes, styles and attributes that other code set (rack-*, a paint's `lit`, the fit)
+  stay. Only an element that comes or goes, a new tag, or a changed `<select>` swaps the module. The INTERCOM (COMS)
+  redraws with `patchRack` too. Test: `node tools/check-patch-in-place.mjs`.
 - A `resize` listener does nothing for the view switch's dispatched event (`isTrusted` false) if a ResizeObserver
   already watches its box, and nothing at all while its view is hidden.
 

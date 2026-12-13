@@ -2,8 +2,9 @@
 /**
  * Draws a rack again, module by module.
  *
- * `patchRack(host, html)` parses the new HTML of the rack one time. It replaces only the modules whose HTML changed
- * since they were drawn. The other modules keep their elements and their layout. A new module takes the place of the
+ * `patchRack(host, html)` parses the new HTML of the rack one time. It changes only the modules whose HTML changed
+ * since they were drawn. The other modules keep their elements and their layout. A module whose values changed (a
+ * key lit, a level, a label) is updated in place (patch-in-place.ts, #43): it keeps its elements. A new module takes the place of the
  * old module in the fitted rack (rack-ratio.ts swapPiece), so the rack does not fit again. When the shape of the rack
  * changes (a different bay, more or fewer modules), the function draws the whole rack, as before.
  *
@@ -12,9 +13,10 @@
  * for each poll (#66, a trace 2026-12-11).
  *
  * Why a separate file: many racks use it. Used by: insert-rack.ts, src/views/carts-view.ts, and the faces of A566,
- * Distribution, LTC, P160, Faders and PreMix.
+ * COMS, Distribution, LTC, P160, Faders and PreMix.
  */
 import { swapPiece } from '../app/rack-ratio';
+import { updateInPlace } from './patch-in-place';
 
 /** The HTML that each module was drawn from. Why: patchRack compares it with the new HTML. */
 const drawnFrom = new WeakMap<Element, string>();
@@ -72,6 +74,12 @@ export function patchRack(host: HTMLElement, html: string): boolean {
       any = true;
       return;
     }
+    // Only values changed (a key lit, a level, a label): write them into the live module and keep its elements (#43).
+    if (was !== undefined && updateInPlace(o, parseOne(was), n)) {
+      drawnFrom.set(o, h);
+      any = true;
+      return;
+    }
     drawnFrom.set(n, h);
     if (o.tagName !== n.tagName) { o.replaceWith(n); any = true; return; }
     swapPiece(o, n);
@@ -79,6 +87,19 @@ export function patchRack(host: HTMLElement, html: string): boolean {
   });
   return any;
 }
+
+/** Parses the HTML of one module. Why: updateInPlace compares the old drawing with the new one. */
+function parseOne(h: string): Element {
+  const t = document.createElement('template');
+  t.innerHTML = h;
+  return t.content.firstElementChild ?? t.content.appendChild(document.createElement('div'));
+}
+
+/**
+ * Records that `el` was drawn from `html`. Why: a view that puts its own element in the place of a stand-in (the COMS
+ * turret chains) marks it with the stand-in's HTML, so that patchRack keeps it.
+ */
+export function markDrawn(el: Element, html: string): void { drawnFrom.set(el, html); }
 
 /** Matches each <select> element in module HTML. */
 const SELECT = /<select\b[^>]*>[\s\S]*?<\/select>/g;
