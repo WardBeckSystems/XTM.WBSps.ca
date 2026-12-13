@@ -193,45 +193,45 @@
 [submodule "WebRTC.WBSps.ca"]
 	path = WebRTC.WBSps.ca
 	url = https://github.com/WardBeckSystems/WebRTC.WBSps.ca.git
-[submodule "Feedback-Suppressor.WBSps.ca"]
-	path = Feedback-Suppressor.WBSps.ca
-	url = https://github.com/WardBeckSystems/Feedback-Suppressor.WBSps.ca.git
-[submodule "Trim.WBSps.ca"]
-	path = Trim.WBSps.ca
-	url = https://github.com/WardBeckSystems/Trim.WBSps.ca
-[submodule "Signal-Presence.WBSps.ca"]
-	path = Signal-Presence.WBSps.ca
-	url = https://github.com/WardBeckSystems/Signal-Presence.WBSps.ca.git
 [submodule "Variable-Filter.WBSps.ca"]
 	path = Variable-Filter.WBSps.ca
 	url = https://github.com/WardBeckSystems/Variable-Filter.WBSps.ca.git
+[submodule "Trim.WBSps.ca"]
+	path = Trim.WBSps.ca
+	url = https://github.com/WardBeckSystems/Trim.WBSps.ca
+[submodule "Feedback-Suppressor.WBSps.ca"]
+	path = Feedback-Suppressor.WBSps.ca
+	url = https://github.com/WardBeckSystems/Feedback-Suppressor.WBSps.ca.git
+[submodule "Signal-Presence.WBSps.ca"]
+	path = Signal-Presence.WBSps.ca
+	url = https://github.com/WardBeckSystems/Signal-Presence.WBSps.ca.git
 [submodule "Fade-Generator.WBSps.ca"]
 	path = Fade-Generator.WBSps.ca
 	url = https://github.com/WardBeckSystems/Fade-Generator.WBSps.ca
-[submodule "Ambient-Compensator.WBSps.ca"]
-	path = Ambient-Compensator.WBSps.ca
-	url = https://github.com/WardBeckSystems/Ambient-Compensator.WBSps.ca.git
-[submodule "Long-Delay.WBSps.ca"]
-	path = Long-Delay.WBSps.ca
-	url = https://github.com/WardBeckSystems/Long-Delay.WBSps.ca
-[submodule "Peak-Limiter.WBSps.ca"]
-	path = Peak-Limiter.WBSps.ca
-	url = https://github.com/WardBeckSystems/Peak-Limiter.WBSps.ca.git
 [submodule "Parametric-EQ.WBSps.ca"]
 	path = Parametric-EQ.WBSps.ca
 	url = https://github.com/WardBeckSystems/Parametric-EQ.WBSps.ca.git
+[submodule "Long-Delay.WBSps.ca"]
+	path = Long-Delay.WBSps.ca
+	url = https://github.com/WardBeckSystems/Long-Delay.WBSps.ca
+[submodule "Ambient-Compensator.WBSps.ca"]
+	path = Ambient-Compensator.WBSps.ca
+	url = https://github.com/WardBeckSystems/Ambient-Compensator.WBSps.ca.git
+[submodule "Peak-Limiter.WBSps.ca"]
+	path = Peak-Limiter.WBSps.ca
+	url = https://github.com/WardBeckSystems/Peak-Limiter.WBSps.ca.git
 [submodule "Codec-Link.WBSps.ca"]
 	path = Codec-Link.WBSps.ca
 	url = https://github.com/WardBeckSystems/Codec-Link.WBSps.ca.git
+[submodule "Leveler.WBSps.ca"]
+	path = Leveler.WBSps.ca
+	url = https://github.com/WardBeckSystems/Leveler.WBSps.ca.git
 [submodule "Matrix-Mixer.WBSps.ca"]
 	path = Matrix-Mixer.WBSps.ca
 	url = https://github.com/WardBeckSystems/Matrix-Mixer.WBSps.ca
 [submodule "Paging-Router.WBSps.ca"]
 	path = Paging-Router.WBSps.ca
 	url = https://github.com/WardBeckSystems/Paging-Router.WBSps.ca.git
-[submodule "Leveler.WBSps.ca"]
-	path = Leveler.WBSps.ca
-	url = https://github.com/WardBeckSystems/Leveler.WBSps.ca.git
 [submodule "Graphic-EQ.WBSps.ca"]
 	path = Graphic-EQ.WBSps.ca
 	url = https://github.com/WardBeckSystems/Graphic-EQ.WBSps.ca.git
@@ -241,3 +241,6 @@
 [submodule "FIR-Filter.WBSps.ca"]
 	path = FIR-Filter.WBSps.ca
 	url = https://github.com/WardBeckSystems/FIR-Filter.WBSps.ca.git
+[submodule "Pitch-Shifter.WBSps.ca"]
+	path = Pitch-Shifter.WBSps.ca
+	url = https://github.com/WardBeckSystems/Pitch-Shifter.WBSps.ca.git

@@ -1,0 +1,40 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The REVERB rack (EFFECTS ▸ REVERB): rack 1 is Reverb.WBSps.ca's (two RBX30 springs, two REMT plates, two DLY-1K
+ * delays, two RMA-404, two SONIC); rack 2 holds ten M426 Pitch Shifters (Pitch-Shifter.WBSps.ca, DSP audit
+ * 2026-12-13 item 2.12, XTM#135: "EFFECTS, REVERB rack 2"). Every module of both racks has its masking tape (user,
+ * 2026-12-10: "masking tape on each of these"), in the one store of the REVERB rack.
+ *
+ * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
+ * REVERB view holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
+ *
+ * Used by: src/app.ts (reverbStage).
+ */
+
+import { InsertRack, type InsertFace } from '../modules/insert-rack';
+import { editTape } from '../modules/masking-tape';
+import { REVERB_FACES, REVERB_TAPES, taped } from '../../Reverb.WBSps.ca/web';
+import { m426 } from '../../Pitch-Shifter.WBSps.ca/web/M426';
+
+/** Gives the id of copy `k` of model `m` (M426, M426.2 …). */
+const nth = (m: string, k: number) => (k === 1 ? m : `${m}.${k}`);
+
+/** Rack 2: ten M426 Pitch Shifters. */
+const RACK2: InsertFace[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => taped(m426(nth('M426', k), k === 1)));
+
+/** All the faces of the REVERB view, in rack order. */
+export const REVERB_VIEW_FACES: InsertFace[] = [...REVERB_FACES, ...RACK2];
+
+/** The REVERB view. Why: src/app.ts builds each footer view through one class with `build()`. */
+export class ReverbRackView {
+  constructor(private el: HTMLElement) {}
+  /** Draws the racks and opens the tape editor on a click on a tape. Why: the tapes are not controls of InsertRack. */
+  build(): this {
+    new InsertRack(this.el, REVERB_VIEW_FACES, 'FX').build();
+    this.el.addEventListener('click', (e) => {
+      const tp = (e.target as HTMLElement).closest<HTMLElement>('.fx-tape[data-mtape]');
+      if (tp) { e.stopPropagation(); editTape(tp, REVERB_TAPES, () => {}, 12); }
+    }, true);
+    return this;
+  }
+}
