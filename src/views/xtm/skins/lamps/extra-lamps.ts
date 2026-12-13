@@ -1,7 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Extra VU dial lamps and dial background gradients. */
+/**
+ * The other VU dial lamps (green glow, dark night, unlit) and the gradients of the dial backgrounds.
+ *
+ * Why: these lamps and gradients are not in a colour family of their own. They are together in one file.
+ * Used by: skins/lamps/index.ts.
+ */
 import type { LampVariant } from './lamp-types';
 
+/** The green glow lamp. Why: dialLamp "green_glow". */
 export const GREEN_GLOW_LAMP: LampVariant = {
   id: 'green_glow',
   gradientId: 'xgreen_glow',
@@ -17,6 +23,7 @@ export const GREEN_GLOW_LAMP: LampVariant = {
         </radialGradient>`
 };
 
+/** The dark night lamp (a dark face, no bloom). Why: dialLamp "dark_night". */
 export const DARK_NIGHT_LAMP: LampVariant = {
   id: 'dark_night',
   gradientId: 'xdark_night',
@@ -29,6 +36,7 @@ export const DARK_NIGHT_LAMP: LampVariant = {
         </radialGradient>`
 };
 
+/** The unlit face (paper colour, no bloom). Why: dialLamp "unlit". */
 export const UNLIT_LAMP: LampVariant = {
   id: 'unlit',
   gradientId: 'xunlit',
@@ -41,7 +49,7 @@ export const UNLIT_LAMP: LampVariant = {
         </radialGradient>`
 };
 
-/** Dual bottom lamps (left and right) for authentic vintage broadcast meter illumination */
+/** Two lamps at the bottom (left and right), as in vintage broadcast meters. Why: the shell <defs> holds them for the faces. */
 export const DUAL_BOTTOM_LAMP_GRADIENTS = `
   <radialGradient id="xamber_lamp_left" cx="28%" cy="100%" r="85%">
     <stop offset="0%" stop-color="#fff8db" stop-opacity="0.75"/>
@@ -59,7 +67,7 @@ export const DUAL_BOTTOM_LAMP_GRADIENTS = `
   </radialGradient>
 `;
 
-/** Dial face plate background gradients (Buff, Champagne, Slate) */
+/** The gradients of the dial face plate (Buff, Champagne, Slate). Why: the shell <defs> holds them for the faces. */
 export const DIAL_BG_GRADIENTS = `
   <radialGradient id="xdial_buff" cx="50%" cy="42%" r="65%">
     <stop offset="0%" stop-color="#fff8e7"/>

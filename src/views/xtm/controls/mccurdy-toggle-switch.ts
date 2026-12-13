@@ -1,22 +1,27 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * McCurdy Radio Vintage Chrome Bat-Handle Toggle Stick Switch:
- * - Chrome hex nut, circular bushing, and chamfer ring.
- * - Solid chrome tapered bat-handle lever stick with tip highlight.
- * - Positional silkscreen labels (e.g. MTR / CAL / MON or IN / OUT).
- * - Sourced from McCurdy SA14023 Extended Range Meter specifications.
+ * The McCurdy Radio vintage chrome bat-handle toggle switch:
+ * - A chrome hex nut, a round bushing and a chamfer ring.
+ * - A tapered chrome bat handle with a highlight at the tip.
+ * - Silkscreen labels for the positions (for example MTR / CAL / MON or IN / OUT).
+ * The drawing follows the McCurdy SA14023 Extended Range Meter.
+ *
+ * Why: the dual-channel centre and the style guide show the same switch.
+ * Used by: controls/mccurdy-dual-channel-center.ts, controls/index.ts, styleguide/controls.ts.
  */
 
+/** The options of the toggle switch (all optional). Why: the callers change only the position, the labels or the colour. */
 export interface McCurdyToggleOptions {
   cx?: number;
   cy?: number;
-  angleDeg?: number;      // -24° = UP/LEFT (MTR), 0° = CENTER (CAL), +24° = DOWN/RIGHT (MON)
+  angleDeg?: number;      // -24° = up/left (MTR), 0° = centre (CAL), +24° = down/right (MON)
   topLabel?: string;
   midLabel?: string;
   botLabel?: string;
   color?: string;
 }
 
+/** Gives the SVG of the toggle switch. Why: angleDeg shows the position of the switch. */
 export function renderMcCurdyToggleSwitch(options: McCurdyToggleOptions = {}): string {
   const {
     cx = 0,

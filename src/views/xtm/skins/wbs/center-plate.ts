@@ -1,7 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** WBS skin: stencil path for the signature solid green centre plate (scalloped cut-outs). */
+/**
+ * The WBS skin: the path of the solid green centre plate, with cut-outs for the VFD and the buttons.
+ *
+ * Why: the green plate is a mark of the WBS skin. The cut-outs follow wbs-layout.ts, so the plate fits the VFD and
+ * the buttons.
+ * Used by: views/xtm/shell/center-console.ts, views/xtm-view.ts.
+ */
 import { DISP, BX, BY, BW, BH } from '../../layout/wbs-layout';
 
+/** Gives the path of the plate with its cut-outs (fill-rule evenodd). Why: renderCenterPlate and the view use it. */
 export function getCenterPlatePath(): string {
   const outer = [
     'M 1845 82',
@@ -28,7 +35,7 @@ export function getCenterPlatePath(): string {
   return `${outer} ${vfd} ${btns}`;
 }
 
-/** The plate itself */
+/** Gives the SVG of the green plate (class wbs-only). Why: the centre console draws it below the VFD and the buttons. */
 export function renderCenterPlate(): string {
   return `<path class="wbs-only" d="${getCenterPlatePath()}" fill="#15803d" fill-rule="evenodd"/>`;
 }

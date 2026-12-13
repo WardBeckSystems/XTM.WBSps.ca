@@ -1,11 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * McCurdy ATS-100 faceplate (light mode), shown only when <body class="theme-mccurdy">.
- * Meters, LEDs, VFD and ballistics are untouched; this only swaps the panel around them.
+ * The McCurdy ATS-100 faceplate (light mode). It shows only when <body class="theme-mccurdy">.
+ * The meters, the LEDs, the VFD and the ballistics do not change; this file changes only the panel around them.
+ *
+ * Why: the McCurdy theme needs its own faceplate below the same meters.
+ * Used by: views/xtm/shell/build-shell.ts, views/xtm-view.ts.
  */
 import { VW, VH, MW, MH, MX, MYc } from '../../layout/wbs-layout';
 import { MC_BEZEL, MC_LEGENDS } from '../../layout/mccurdy-layout';
 
+/** The gradients and the shadow filter of the panel. */
 const PANEL_DEFS = `<defs>
         <linearGradient id="mc_panel" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#e5e1d5"/><stop offset="50%" stop-color="#dedad0"/><stop offset="100%" stop-color="#d2cec2"/>
@@ -28,7 +32,7 @@ const PANEL_DEFS = `<defs>
         </filter>
       </defs>`;
 
-/** Black stepped bezel behind one meter window (ATS-100 console mode only) */
+/** Gives the black stepped bezel behind one meter window (only in the ATS-100 console mode). */
 function bezel(cx: number, i: number): string {
   const { bx, by } = MC_BEZEL;
   const x0 = cx - MW / 2 - bx, y0 = MYc - MH / 2 - by;
@@ -43,7 +47,7 @@ function bezel(cx: number, i: number): string {
       </g>`;
 }
 
-/** INPUT 1 / INPUT 2 legend with hairlines between each meter pair (ATS-100 Cream Console only) */
+/** Gives the INPUT 1 or INPUT 2 legend with its hairlines, below a meter pair (only on the ATS-100 cream console). */
 function legend(cx: number, label: string, x0: number | null): string {
   const ly = VH - 26;
   return `<g class="mc-com-only">
@@ -53,6 +57,7 @@ function legend(cx: number, label: string, x0: number | null): string {
     </g>`;
 }
 
+/** Gives the SVG of the McCurdy faceplate (class mc-only). Why: build-shell.ts draws it below the meters. */
 export function renderMcCurdyPanel(): string {
   const W = VW, H = VH;
   let s = `<g class="mc-only">

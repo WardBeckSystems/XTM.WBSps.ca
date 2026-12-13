@@ -1,22 +1,35 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** 5x7 dot-matrix SVG renderer (VFD display). */
+/**
+ * Draws text as a 5 × 7 dot matrix in SVG (the VFD and the red, green and yellow dot screens).
+ *
+ * Why: all dot screens of the XTM and the module faces use one drawing, one cache and one language change.
+ * Used by: views/xtm-view.ts, views/xtm/runtime/vfd.ts, views/xtm/lib/dot-name.ts, dot-keyboard.ts, dot-step.ts,
+ * modules/deep-panel.ts, styleguide/controls.ts, and the faces of COMS, Sprockets and Scanalyzers.
+ */
 import { dotGlyph } from './font-5x7';
 import { rosettaDots, onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
 
 /**
- * The dots of one colour are one <path> (each dot a zero-length round-capped stroke), not a <circle> each: a screen of
- * eight characters was 280 elements, and the console's screens came to 250 000 (1.5 GB a tab, 2026-12-05). The path
- * keeps fill="<colour>" so the themes' [fill="…"] selectors still match it (they set stroke and stroke-width).
+ * Gives the SVG of a line of text in dots at x, y with the dot pitch.
+ *
+ * Why: the dots of one colour are one <path> (each dot is a zero-length stroke with round caps), not one <circle> for
+ * each dot. A screen of eight characters was 280 elements, and the screens of the console came to 250 000 (1.5 GB for
+ * a tab, 2026-12-05). The path keeps fill="<colour>", so the [fill="…"] selectors of the themes still match it (they
+ * set stroke and stroke-width).
  */
 export function renderDotMatrix(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
-  // in a group that keeps its English and its place, so a language change draws it again where it is (below)
+  // The group keeps the English text and the position, so that a language change draws it again at the same place (below).
   const at = JSON.stringify([text, x, y, pitch, onColor, offColor]).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   return `<g class="dm-text" data-dm="${at}">${dotsOf(text, x, y, pitch, onColor, offColor)}</g>`;
 }
 
-/** each line of dots drawn once (#66: a TAP poll drew the same screens' dots as text again, hundreds a poll); keyed by
- *  the text as shown (after the language), so a language change draws anew */
+/**
+ * The cache of drawn lines of dots. The key is the text as it shows (after the language), so a language change
+ * draws again.
+ * Why: #66, each TAP poll drew the dots of the same screens again, hundreds for each poll.
+ */
 const dotsDrawn = new Map<string, string>();
+/** Gives the dots of a line from the cache, or draws them. Why: the cache holds max. approx. 4000 lines, then clears. */
 function dotsOf(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
   const key = `${rosettaDots(text)}|${text.length}|${x}|${y}|${pitch}|${onColor}|${offColor}`;
   let s = dotsDrawn.get(key);
@@ -27,10 +40,11 @@ function dotsOf(text: string, x: number, y: number, pitch: number, onColor: stri
   }
   return s;
 }
+/** Draws the dots of a line: one path for each colour. Why: dotsOf calls it when the cache does not have the line. */
 function drawDots(text: string, x: number, y: number, pitch: number, onColor: string, offColor: string): string {
   const d: Record<string, string> = {};
-  // the language shown (MXL logo): a translation longer than the screen's cells is drawn whole, its dots smaller so
-  // it fills the same width, centred on the line (never cut short)
+  // The language that shows (MXL logo): a translation that is longer than the cells of the screen shows in full. Its
+  // dots are smaller, so it fills the same width, centred on the line. The text is never cut.
   const cells = text.length;
   text = rosettaDots(text);
   if (cells && text.length > cells) {
@@ -53,14 +67,17 @@ function drawDots(text: string, x: number, y: number, pitch: number, onColor: st
   return dotPaths(d, pitch * 0.38);
 }
 
-/** One path per colour, dots of radius r (zero-length strokes with round caps); transparent dots are left out */
+/**
+ * Gives one path for each colour, with dots of radius r (zero-length strokes with round caps). Transparent dots are
+ * not drawn. Why: drawDots makes one element for each colour, not one for each dot.
+ */
 export function dotPaths(d: Record<string, string>, r: number): string {
   let s = '';
   for (const c in d) if (c !== 'transparent' && c !== 'none') s += `<path class="dm-dots" fill="${c}" stroke="${c}" stroke-width="${(2 * r).toFixed(2)}" stroke-linecap="round" d="${d[c]}"/>`;
   return s;
 }
 
-/** The language changed (Rosetta.WBSps.ca/web/rosetta.ts): every screen on the page drawn again in it, in place. */
+// When the language changes (Rosetta.WBSps.ca/web/rosetta.ts), draw each screen on the page again in it, at its place.
 onLanguage(() => {
   document.querySelectorAll<SVGGElement>('g.dm-text[data-dm]').forEach((g) => {
     try {

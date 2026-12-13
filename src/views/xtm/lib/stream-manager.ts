@@ -1,22 +1,27 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * STREAM MANAGER: the red list of a long flow pick (user, 2026-12-06: "group all things that are 4-6 chars the same
+ * The STREAM MANAGER: the red list of a long pick of flows (user, 2026-12-06: "group all things that are 4-6 chars the same
  * … all things that are separated by a . … if it is decorated with an EQ or a compressor or filter that should be
  * decorated as an output … then search, just start typing and it filters").
  *
- * - a family: flows whose names start with the same 4-6 characters, under one heading (their common words); a
- *   heading folds its family away and back
- * - an output: "<source>.<DECORATION>" (EQUALIZED, FILTERED, COMPRESSED, GATED …) sits under its source, indented,
- *   named only by what was done to it
- * - search: typing anywhere in the open list filters it; every word typed must be in the name
+ * - A family: the flows whose names start with the same 4 to 6 characters, under one heading (their common words).
+ *   A click on a heading folds its family and opens it again.
+ * - An output: "<source>.<DECORATION>" (EQUALIZED, FILTERED, COMPRESSED, GATED …) shows below its source, indented.
+ *   Its name is only the process that made it.
+ * - Search: type anywhere in the open list to filter it. Each word that you type must be in the name.
+ *
+ * Why: a flat list of hundreds of flows is too long to read. This file is separate from dot-select.ts because only
+ * long lists of flows use it.
+ * Used by: views/xtm/lib/dot-select.ts.
  */
 import type { DotChoice } from './dot-select';
 
-/** a list this long (and not grouped by its view) opens as the STREAM MANAGER */
+/** A list of this length or more (and not grouped by its view) opens as the STREAM MANAGER. */
 export const STREAM_MANAGER_MIN = 10;
 
+/** The channel count at the end of a label: " (n)". */
 const CH = /\s*\(([^()]*)\)\s*$/;
-/** "name.DECORATION (n)" → the source's name and the decoration ("" if none) */
+/** Splits "name.DECORATION (n)" into the name of the source, the decoration ("" if none) and the channel count. */
 function split(label: string): { base: string; deco: string; ch: string } {
   const m = label.match(CH);
   const ch = m ? m[1] : '';
@@ -25,7 +30,7 @@ function split(label: string): { base: string; deco: string; ch: string } {
   return d ? { base: d[1], deco: d[2].slice(1).replace(/\./g, ' → '), ch } : { base: name, deco: '', ch };
 }
 
-/** the words two names share at their start (the family's heading) */
+/** Gives the words at the start that all names share (the heading of the family). */
 function common(names: string[]): string {
   const w = names.map((n) => n.split(/\s+/));
   const out: string[] = [];
@@ -37,12 +42,13 @@ function common(names: string[]): string {
   return out.join(' ');
 }
 
-/** what made an output (a rack module's id: wbs-rack-m466.2 → M466.2), else the flow id's tail */
+/** Gives what made an output (the id of a rack module: wbs-rack-m466.2 → M466.2), else the end of the flow id. */
 const who = (v: string): string => (v.match(/^wbs-rack-(.+)$/)?.[1] ?? v.replace(/^wbs-(flow|rack)-/, '')).toUpperCase();
 
+/** A source in the list, with its decorated outputs. */
 interface Row { c: DotChoice; outs: { c: DotChoice; deco: string }[] }
 
-/** the choices as families of sources, each with its decorated outputs */
+/** Gives the choices as families of sources, each source with its decorated outputs. Why: the list draws from it. */
 export function streamFamilies(choices: DotChoice[]): { head: string; rows: Row[] }[] {
   const rows: Row[] = [];
   const bySource = new Map<string, Row>();
@@ -60,7 +66,7 @@ export function streamFamilies(choices: DotChoice[]): { head: string; rows: Row[
     if (src) src.outs.push({ c: o.c, deco: o.deco });
     else rows.push({ c: o.c, outs: [] });
   }
-  // families: the first 6 characters; a family of one joins another with the same first 4
+  // Families: the first 6 characters. A family of one joins another family with the same first 4 characters.
   const key = (r: Row, n: number) => (r.c.value ? split(r.c.label).base.toUpperCase().slice(0, n) : '');
   const fam = new Map<string, Row[]>();
   for (const r of rows) fam.set(key(r, 6), [...(fam.get(key(r, 6)) ?? []), r]);
@@ -69,13 +75,13 @@ export function streamFamilies(choices: DotChoice[]): { head: string; rows: Row[
     const to = [...fam.keys()].find((o) => o !== k && o && o.slice(0, 4) === k.slice(0, 4) && fam.get(o)!.length);
     if (to) { fam.get(to)!.push(...rs); fam.delete(k); }
   }
-  // within a family in reading order: A before B, 2 before 10
+  // In a family, use the reading order: A before B, 2 before 10.
   const byLabel = (a: Row, b: Row) => a.c.label.localeCompare(b.c.label, undefined, { numeric: true });
   for (const rs of fam.values()) rs.sort(byLabel);
   return [...fam.entries()].map(([k, rs]) => ({ head: k && rs.length > 1 ? common(rs.map((r) => split(r.c.label).base)) || k : '', rows: rs }));
 }
 
-/** Fill `m` (the open .dm-menu) with the STREAM MANAGER. */
+/** Fills `m` (the open .dm-menu) with the STREAM MANAGER. Why: dot-select.ts calls it for a long list of flows. */
 export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void): void {
   m.classList.add('sm-menu');
   const top = document.createElement('div');
@@ -130,7 +136,7 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
       for (const { r, outs } of rows) {
         const lead = f.head && /\s/.test(r.c.label.charAt(f.head.length)) && r.c.label.toUpperCase().startsWith(f.head.toUpperCase()) ? r.c.label.slice(f.head.length).trim() : '';
         const text = lead || r.c.label;
-        // two flows of one name: told apart by their ids
+        // Two flows with the same name: show their ids to tell them apart.
         const twin = r.c.value && f.rows.some((x) => x !== r && x.c.label === r.c.label);
         list.appendChild(opt(r.c, twin ? `${text} · ${who(r.c.value)}` : text, f.head ? 'sm-in' : ''));
         shown++;
@@ -148,7 +154,7 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
     if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector<HTMLButtonElement>('.dm-opt')?.focus(); }
     if (e.key === 'Enter') { const only = list.querySelectorAll<HTMLButtonElement>('.dm-opt:not(:disabled)'); if (only.length) only[0].click(); }
   });
-  // keys in the list: arrows walk it; a letter goes to the search
+  // Keys in the list: the arrows move through it. A letter goes to the search.
   m.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (t === find) return;

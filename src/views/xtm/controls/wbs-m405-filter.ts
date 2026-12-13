@@ -1,11 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Ward-Beck Systems M405 Secondary Hardware Controls:
- * - IN / OUT toggle bat switch & FILTER designation.
- * - AC Pilot Indicator Lamp Assembly with jeweled lens and warm glow.
- * - Slotted panel mounting screws.
+ * The small controls of the Ward-Beck Systems M405:
+ * - The IN / OUT toggle switch and the FILTER label.
+ * - The AC pilot lamp with its jewel lens and warm glow.
+ * - The slotted screws of the panel.
+ *
+ * Why: the M405 panel has these parts beside its main knob. The knob is in wbs-m405-knob.ts.
+ * Used by: controls/index.ts, styleguide/controls.ts.
  */
 
+/** Gives the SVG of the FILTER IN / OUT toggle switch. Why: isIn sets the position of the bat handle. */
 export function renderWbsM405FilterToggle(cx: number, cy: number, isIn = true): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
   const batAngle = isIn ? -28 : 28;
@@ -27,6 +31,7 @@ export function renderWbsM405FilterToggle(cx: number, cy: number, isIn = true): 
     </g>`;
 }
 
+/** Gives the SVG of the AC pilot lamp. Why: isPowered selects the lit lens or the clear lens. */
 export function renderWbsM405AcPilot(cx: number, cy: number, isPowered = true): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
   return `
@@ -45,6 +50,7 @@ export function renderWbsM405AcPilot(cx: number, cy: number, isPowered = true): 
     </g>`;
 }
 
+/** Gives the SVG of one slotted panel screw, turned by angleDeg. Why: the panel corners show screws. */
 export function renderWbsSlottedScrew(cx: number, cy: number, angleDeg = 15): string {
   return `
     <g transform="translate(${cx}, ${cy}) rotate(${angleDeg})">

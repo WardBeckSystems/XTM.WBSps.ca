@@ -1,41 +1,53 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Rack's pickers as red dot-matrix screens (user, 2026-12-04: "dot matrix with right click assignment
- * capabilities"): every <select> on a module shows what it is set to on a 16-character screen (dot-name.ts);
- * a click or a right click on the screen opens the list to assign it. The <select> stays, hidden, and keeps
- * its value and its change events, so the views' own code is untouched.
+ * The pickers of the Rack as red dot-matrix screens (user, 2026-12-04: "dot matrix with right click assignment
+ * capabilities"). Each <select> on a module shows its setting on a 16-character screen (dot-name.ts). A click or a
+ * right click on the screen opens the list to assign it. The <select> stays, hidden, and keeps its value and its
+ * change events. Thus the code of the views does not change.
+ *
+ * Why: the red screens replace the native pickers on all modules. This file also gives openDotMenu, the red list
+ * that faces open from their own screens.
+ * Used by: app.ts (initDotSelects), dot-step.ts, stream-manager.ts (type), many views in src and many module faces.
  */
 import { setDotName } from './dot-name';
 import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
 import { fillOptions, ensureOption, initLazyOptions } from './lazy-options';
 
+/** The width of a picker screen, in characters. */
 const COLS = 16;
+/** The <select> elements that become red screens. */
 const SCOPE = '.routing-unit select';
+/** The open list, its owner and its anchor (one list at a time). */
 let menu: HTMLDivElement | null = null;
 let ownerEl: Element | null = null;
 let menuAnchor: Element | null = null;
 
+/** Gives the text of the picked option, or '-'. */
 const label = (s: HTMLSelectElement) => {
   const o = s.selectedOptions[0];
   return (o?.textContent ?? '').replace(/\s+/g, ' ').trim() || '-';
 };
 
+/** Closes the open list. Why: a pick, Escape, a click elsewhere, a scroll or a resize ends the list. */
 function close(): void {
   if (!menu) return;
   menu.remove();
   menu = null;
-  // the view may redraw again (it held its elements while the list was open)
+  // The view can draw again now (it kept its elements while the list was open).
   ownerEl?.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
   ownerEl = null;
   menuAnchor = null;
 }
 
-/** One choice of a red list: a heading (group) starts a group. */
+/** One choice of a red list. A new `group` value starts a group with a heading. */
 export interface DotChoice { value: string; label: string; group?: string; disabled?: boolean; title?: string }
 
 /**
- * The red list under `anchor`: pick one and `pick` gets its value. `owner` (a <select>, or any element) is told
- * focusin / focusout so a view holds its redraws while the list is open.
+ * Opens the red list below `anchor`. A pick sends its value to `pick`. `owner` (a <select>, or any element) gets
+ * focusin and focusout, so a view stops its redraws while the list is open.
+ *
+ * Why: the pickers and the screens of the module faces need the same list. A long list without groups opens as
+ * the STREAM MANAGER.
  */
 export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: string, pick: (v: string) => void, owner?: Element, label = 'assign'): void {
   close();
@@ -45,7 +57,7 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   m.className = 'dm-menu';
   m.setAttribute('role', 'listbox');
   m.setAttribute('aria-label', label);
-  // a long list the view did not group: the STREAM MANAGER (families, outputs under their source, type to find)
+  // A long list without groups from the view: the STREAM MANAGER (families, outputs below their source, type to find).
   const sm = choices.length >= STREAM_MANAGER_MIN && !choices.some((c) => c.group);
   if (sm) buildStreamManager(m, choices, current, (v) => { close(); pick(v); });
   let group: string | undefined;
@@ -67,7 +79,7 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
     m.appendChild(b);
   }
   document.body.appendChild(m);
-  // under the anchor, kept on the window
+  // Put the list below the anchor, in the window.
   const r = anchor.getBoundingClientRect();
   const mw = Math.max(r.width, m.offsetWidth), mh = m.offsetHeight;
   const x = Math.min(Math.max(4, r.left), innerWidth - mw - 4);
@@ -76,7 +88,7 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   menu = m;
   menuAnchor = anchor;
   if (sm) {
-    // held at its opening size while the search narrows it; the search has the keys, the pick is in view
+    // Keep the size at the opening while the search makes the list shorter. The search gets the keys; the pick shows.
     Object.assign(m.style, { height: `${m.offsetHeight}px`, width: `${m.offsetWidth}px` });
     m.querySelector<HTMLInputElement>('.sm-find')?.focus();
     m.querySelector<HTMLElement>('.dm-on')?.scrollIntoView({ block: 'center' });
@@ -85,12 +97,13 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   (m.querySelector<HTMLButtonElement>('.dm-on') ?? m.querySelector<HTMLButtonElement>('.dm-opt'))?.focus();
 }
 
-/** Whether the list is open from `anchor` (a second click on it closes it). */
+/** Tells if the list is open from `anchor`. Why: a second click on the anchor closes the list. */
 export const dotMenuOpenFrom = (anchor: Element) => !!menu && menuAnchor === anchor;
 export { close as closeDotMenu };
 
+/** Gives the options of a <select> as choices, with their groups. Why: the red list draws them. */
 function choicesOf(sel: HTMLSelectElement): DotChoice[] {
-  // a picker of a shared list holds its picked choice alone until now (lazy-options.ts)
+  // A picker of a shared list holds only its picked choice until now (lazy-options.ts).
   fillOptions(sel);
   const choices: DotChoice[] = [];
   for (const c of Array.from(sel.children)) {
@@ -101,9 +114,9 @@ function choicesOf(sel: HTMLSelectElement): DotChoice[] {
   return choices;
 }
 
-/** Set `sel` to `v` as a pick from its list would (input + change), its screen written again. */
+/** Sets `sel` to `v` as a pick from its list does (input + change events) and writes its screen again. Why: the view code listens to those events. */
 function setSel(sel: HTMLSelectElement, v: string): void {
-  // a redraw while the list was open may have taken the <select>: then nothing to set
+  // A redraw while the list was open can remove the <select>. Then there is nothing to set.
   if (sel.isConnected && sel.value !== v) {
     ensureOption(sel, v);
     sel.value = v;
@@ -113,8 +126,10 @@ function setSel(sel: HTMLSelectElement, v: string): void {
   sync();
 }
 
-/** The screen pressed again while its list shows: the next choice taken, round (user, 2026-12-10: "pushing the button
- *  over and over should cycle the list choices"), the list staying open on it. */
+/**
+ * Takes the next choice (after the last comes the first) when the user presses the screen again while its list is
+ * open. The list stays open. Why: user, 2026-12-10: "pushing the button over and over should cycle the list choices".
+ */
 function step(sel: HTMLSelectElement, screen: HTMLElement): void {
   const ok = choicesOf(sel).filter((c) => !c.disabled);
   if (!ok.length) return;
@@ -123,6 +138,7 @@ function step(sel: HTMLSelectElement, screen: HTMLElement): void {
   open(sel, screen);
 }
 
+/** Opens the red list of a <select> below its screen. Why: a click, Enter, Space or ↓ on the screen. */
 function open(sel: HTMLSelectElement, screen: HTMLElement): void {
   if (sel.disabled) return;
   const choices = choicesOf(sel);
@@ -131,13 +147,14 @@ function open(sel: HTMLSelectElement, screen: HTMLElement): void {
   }, sel, sel.getAttribute('aria-label') || 'assign');
 }
 
-/** in the Settings drawer: larger dots (user, 2026-12-11: "larger dots"): fewer characters a line, two lines */
+/** Tells if the picker is in the Settings drawer. There the dots are larger (user, 2026-12-11: "larger dots"): fewer characters on a line, two lines. */
 const inDrawer = (s: HTMLSelectElement): boolean => !!s.closest('.drawer-card');
-/** a <select data-dm-rows="2"> shows its value on two lines; so does every Settings picker */
+/** Gives the rows of a picker: 2 for <select data-dm-rows="2"> and for each Settings picker, else 1. */
 const rowsOf = (s: HTMLSelectElement): 1 | 2 => (s.dataset.dmRows === '2' || (!s.dataset.dmRows && inDrawer(s)) ? 2 : 1);
-/** a picker's own screen width in characters (data-dm-cols), else 12 in Settings, else 16 */
+/** Gives the screen width of a picker in characters: data-dm-cols, else 12 in Settings, else 16. */
 const colsOf = (s: HTMLSelectElement): number => +(s.dataset.dmCols ?? 0) || (inDrawer(s) ? 12 : COLS);
 
+/** Hides a <select> and puts a red screen after it. Why: each picker in SCOPE becomes a red screen one time. */
 function upgrade(sel: HTMLSelectElement): void {
   if (sel.dataset.dmUp) return;
   sel.dataset.dmUp = '1';
@@ -150,32 +167,36 @@ function upgrade(sel: HTMLSelectElement): void {
   screen.setAttribute('aria-label', sel.getAttribute('aria-label') || 'assign');
   const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); if (dotMenuOpenFrom(screen)) step(sel, screen); else open(sel, screen); };
   screen.addEventListener('click', go);
-  // a right click still opens or closes the list
+  // A right click also opens or closes the list.
   screen.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); if (dotMenuOpenFrom(screen)) close(); else open(sel, screen); });
   screen.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') go(e); });
   sel.after(screen);
   setDotName(screen, label(sel), colsOf(sel), 'red', rowsOf(sel));
 }
 
-/** Every upgraded screen shows its <select>'s value (the views set .value without an event). */
+/** Shows the value of its <select> on each red screen. Why: the views set .value without an event. */
 function sync(): void {
-  if (document.hidden) return; // lazy: nothing while the browser tab is hidden
+  if (document.hidden) return; // Lazy: do nothing while the browser tab is hidden.
   document.querySelectorAll<HTMLSelectElement>('select[data-dm-up]').forEach((s) => {
     const screen = s.nextElementSibling as HTMLElement | null;
     if (!screen?.classList.contains('dm-select')) return;
     setDotName(screen, label(s), colsOf(s), 'red', rowsOf(s));
     screen.classList.toggle('dm-disabled', s.disabled);
-    // (written only on a change: compared with what it would write, not with the select's own title)
+    // Write only on a change: compare with the text to write, not with the title of the select.
     const title = `${label(s)} · ${s.title}`;
     if (s.title && screen.title !== title) screen.title = title;
   });
 }
 
+/**
+ * Starts the red pickers: it upgrades each <select> in SCOPE now and when it comes, and syncs the screens each 300 ms.
+ * Why: app.ts calls it one time at the start. The listeners close the list on Escape, a click elsewhere, a scroll or a resize.
+ */
 export function initDotSelects(): void {
   initLazyOptions();
   const scan = (root: ParentNode) => root.querySelectorAll<HTMLSelectElement>(SCOPE).forEach(upgrade);
   scan(document);
-  // modules mount late and redraw: upgrade a new <select> before the browser paints it
+  // Modules mount late and draw again: upgrade a new <select> before the browser paints it.
   new MutationObserver((ms) => {
     for (const m of ms) for (const n of Array.from(m.addedNodes)) {
       if (!(n instanceof Element)) continue;
@@ -185,7 +206,7 @@ export function initDotSelects(): void {
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('change', (e) => { if ((e.target as Element)?.matches?.('select[data-dm-up]')) sync(); });
   setInterval(sync, 300);
-  // a press on the list's own screen is not "away" (it steps the list on)
+  // A press on the own screen of the list is not "elsewhere" (it takes the next choice).
   document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target as Node) && !menuAnchor?.contains(e.target as Node)) close(); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   addEventListener('resize', close);

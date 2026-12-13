@@ -1,12 +1,19 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * WBS skin: MODE / SOURCE / DOWN / UP rectangular pushbutton switches with white
- * labels above, and their pressed / released paint.
+ * The WBS skin: the rectangular MODE / SOURCE / DOWN / UP push buttons with white labels above them, and their
+ * pressed and released colours.
+ *
+ * Why: the skin owns the look of the buttons; runtime/buttons.ts only changes their colours.
+ * Used by: views/xtm/shell/center-console.ts, views/xtm/runtime/buttons.ts, views/xtm-view.ts.
  */
 import { BX, BY, BW, BH } from '../../layout/wbs-layout';
 
-/** place: a transform per key (the MXL unit stands them in a column), else the row as drawn; big: larger labels (the MXL
- *  column draws the keys at half size: user, 2026-12-10: "larger font") */
+/**
+ * Gives the SVG of the buttons.
+ * - place: a transform for each key (the MXL unit puts them in a column), else the row as drawn.
+ * - big: larger labels (the MXL column draws the keys at half size: user, 2026-12-10: "larger font").
+ * Why: the centre console and the MXL unit draw the same buttons.
+ */
 export function renderButtons(place?: (b: string, i: number) => string, big = false): string {
   return Object.keys(BX).map((b, i) => {
     const x = BX[b] ?? 1385;
@@ -30,7 +37,7 @@ export function renderButtons(place?: (b: string, i: number) => string, big = fa
   }).join('');
 }
 
-/** Fill / stroke for a button in the held or released state */
+/** The fill and stroke colours of a button, held (down) or released (up). Why: runtime/buttons.ts paints with them. */
 export const BUTTON_PAINT = {
   down: { top: '#15803d', topStroke: '#86efac', bot: '#0e2e18', border: '#86efac', lbl: '#ffffff' },
   up:   { top: '#2d3748', topStroke: '#374151', bot: '#11151c', border: '#1f2937', lbl: '#ffffff' }

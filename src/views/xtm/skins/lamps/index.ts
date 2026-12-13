@@ -1,8 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * VU dial lamp registry (dialLamp): amber, amber_bottom, tungsten, golden,
- * parchment, white, warm_white, green_glow, dark_night, unlit.
- * Gradient defs are emitted once in the shell <defs>; faces reference them by id.
+ * The registry of the VU dial lamps (dialLamp): amber, amber_bottom, tungsten, golden, parchment, white,
+ * warm_white, green_glow, dark_night, unlit.
+ *
+ * Why: the faces find a lamp by its dialLamp value, and the shell needs all gradients. The shell <defs> holds each
+ * gradient one time. The faces refer to a gradient by its id.
+ * Used by: views/xtm/shell/defs.ts, views/xtm-view.ts, views/xtm/skins/dial-palette.ts, views/xtm/meter/meter-shell.ts,
+ * views/xtm/meter/mxl-square.ts.
  */
 import type { LampVariant } from './lamp-types';
 import { AMBER_LAMP, AMBER_BOTTOM_LAMP } from './amber';
@@ -33,7 +37,7 @@ export {
   DIAL_BG_GRADIENTS
 };
 
-/** Warm incandescent filament halo drawn behind non-white VU scales (top/center) */
+/** The warm halo of a filament lamp behind a VU scale that is not white (top and centre). Why: the bloom ellipse fills with it. */
 export const INCAND_BLOOM_GRADIENT = `<radialGradient id="xincand_bloom" cx="50%" cy="35%" r="60%">
           <stop offset="0%" stop-color="#fff8db" stop-opacity="0.55"/>
           <stop offset="35%" stop-color="#fed766" stop-opacity="0.32"/>
@@ -41,7 +45,7 @@ export const INCAND_BLOOM_GRADIENT = `<radialGradient id="xincand_bloom" cx="50%
           <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
         </radialGradient>`;
 
-/** Lamp registry map */
+/** The lamps by dialLamp value. */
 const ALL_LAMPS: Record<string, LampVariant> = {
   amber: AMBER_LAMP,
   amber_bottom: AMBER_BOTTOM_LAMP,
@@ -55,24 +59,22 @@ const ALL_LAMPS: Record<string, LampVariant> = {
   unlit: UNLIT_LAMP
 };
 
-/** Lamp for a dialLamp value (unknown values fill with amber) */
+/** Gives the lamp for a dialLamp value (amber for an unknown value). Why: the config can hold an old or wrong value. */
 export function lampVariant(dialLamp: string): LampVariant {
   return ALL_LAMPS[dialLamp] ?? AMBER_LAMP;
 }
 
-/** Powered VU face fill for the lamp colour */
+/** Gives the fill of a powered VU face for the lamp colour. Why: the faces fill the dial with the lamp gradient. */
 export function lampFill(dialLamp: string): string {
   return `url(#${lampVariant(dialLamp).gradientId})`;
 }
 
-/**
- * Whether the lamp gets the incandescent bloom ellipse.
- */
+/** Tells if the lamp gets the bloom ellipse of a filament lamp. Why: cool lamps (white) have no bloom. */
 export function lampHasBloom(dialLamp: string): boolean {
   return lampVariant(dialLamp).bloom;
 }
 
-/** Bloom position: 'top' or 'bottom' */
+/** Gives the bloom position, 'top' or 'bottom'. Why: a lamp lit from the bottom puts its bloom at the bottom. */
 export function lampBloomPos(dialLamp: string): 'top' | 'bottom' {
   return lampVariant(dialLamp).bloomPos ?? 'top';
 }

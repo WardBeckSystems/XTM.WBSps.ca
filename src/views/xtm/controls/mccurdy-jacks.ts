@@ -1,13 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * McCurdy Radio Hardware Jack Panel & Model Markings:
- * - 600 ohm, 10K, 20K impedance silkscreen markings.
- * - Broadcast standard 1/4" phone jacks (INPUT, MON. OUTPUT).
- * - SA14023 model designation.
+ * The McCurdy Radio jack panel and its markings:
+ * - The impedance silkscreen markings: 600 Ω, 10K, 20K.
+ * - The broadcast 1/4" phone jacks (INPUT, MON. OUTPUT).
+ *
+ * Why: the McCurdy skin shows this panel. The panel is one drawing, separate from the knobs and switches.
+ * Used by: controls/index.ts.
  */
 
 import { renderJackSocket } from './jack-socket';
 
+/** Gives the SVG of the jack panel, centred on cx, cy. Why: the McCurdy panel draws it beside the meters. */
 export function renderMcCurdyJacks(cx = 120, cy = 200, color = '#edeae0'): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
 

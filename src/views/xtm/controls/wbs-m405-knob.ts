@@ -1,13 +1,17 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Ward-Beck Systems M405 Skirted Fluted Rotary Attenuator Knob & Dial:
- * - Vintage black Bakelite skirted flange (r=71).
- * - 14-flute scalloped barrel body (r=44).
- * - Glossy cap disc with high-visibility pointer line and index triangle.
- * - Precision RANGE scale (- 0 +, 10..50 left, 10..30 right, with 2,4,6,8 subdivisions)
- *   matching Ward-Beck M405 console engineering schematics.
+ * The Ward-Beck Systems M405 rotary attenuator knob and its dial:
+ * - A vintage black Bakelite skirt (r = 71).
+ * - A barrel with 14 flutes (r = 44).
+ * - A glossy cap with a white pointer line and an index triangle.
+ * - The RANGE scale (- 0 +, 10 to 50 at the left, 10 to 30 at the right, dots at 2, 4, 6, 8), as on the
+ *   engineering drawings of the Ward-Beck M405 console.
+ *
+ * Why: the M405 panel and the style guide show this knob. The small controls of the M405 are in wbs-m405-filter.ts.
+ * Used by: controls/index.ts, styleguide/controls.ts.
  */
 
+/** Gives the SVG of the RANGE scale around the knob at cx, cy. Why: the scale is fixed; the knob turns above it. */
 export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
   let s = `<g class="wbs-m405-scale" ${font} fill="${color}" stroke="${color}">
@@ -21,7 +25,7 @@ export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): s
         <line x1="0" y1="-68" x2="0" y2="-86" stroke-width="1.8" />
       </g>`;
 
-  // Left Major Ticks & Labels (-10 to -50)
+  // The major ticks and labels at the left (-10 to -50).
   const leftAngles = [
     { deg: -36, label: '10' },
     { deg: -72, label: '20' },
@@ -38,7 +42,7 @@ export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): s
       </g>`;
   });
 
-  // Right Major Ticks & Labels (+10 to +30)
+  // The major ticks and labels at the right (+10 to +30).
   const rightAngles = [
     { deg: 36, label: '10' },
     { deg: 72, label: '20' },
@@ -53,7 +57,7 @@ export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): s
       </g>`;
   });
 
-  // Subdivision Dots (2, 4, 6, 8)
+  // The dots of the subdivisions (2, 4, 6, 8).
   for (let d = -172.8; d <= 108; d += 7.2) {
     if (Math.abs(d % 36) > 2) {
       s += `
@@ -70,6 +74,7 @@ export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): s
   return s;
 }
 
+/** Gives the SVG of the M405 knob, turned by angleDeg. Why: the rotor turns; the skirt and the index arrow stay fixed. */
 export function renderWbsM405Knob(cx: number, cy: number, angleDeg = 0): string {
   return `
     <g class="wbs-m405-knob-assembly" filter="url(#knobDropShadow)">

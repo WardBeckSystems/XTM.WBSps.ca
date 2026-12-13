@@ -1,12 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Interactive Controls & Hardware Panels Registry:
- * - Ward-Beck Systems M405 Rotaries & Filters
- * - McCurdy Extended Range Attenuator, Range Switch & Dual-Knob Assembly
- * - McCurdy Chrome Bat-Handle Toggle Stick Switch
- * - McCurdy Dual-Channel Center Section (Knob + Stick below Knob + Range Switch)
- * - 1/4" Patch Bay Jacks & Hardware Markings
- * - MONITOR level knob (shown while the Audio Tap is online)
+ * The index of the controls and hardware panels of the XTM shell:
+ * - The Ward-Beck Systems M405 rotary knobs and filters.
+ * - The McCurdy extended-range attenuator, range switch and dual-knob assembly.
+ * - The McCurdy chrome bat-handle toggle switch.
+ * - The McCurdy dual-channel centre section (knob, toggle below the knob, range switch).
+ * - The 1/4" patch-bay jacks and the hardware markings.
+ * - The MONITOR level knob (it shows while the Audio Tap is online).
+ *
+ * Why: the shell imports all controls from one path. Each control has its own file.
  */
 
 export * from './wbs-m405-knob';

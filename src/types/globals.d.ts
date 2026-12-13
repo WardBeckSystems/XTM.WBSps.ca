@@ -1,20 +1,26 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Ambient globals the app reads/writes on `window` (type information only). */
+/**
+ * The ambient globals that the app reads and writes on `window`, and the constants that Vite injects.
+ * This file holds types only.
+ *
+ * Why: TypeScript must know these names. Each file that uses them gets the types from this one place.
+ */
 
 export {};
 
 declare global {
-  /** Application semver version, injected by vite.config.ts from package.json. */
+  /** The semver version of the application. vite.config.ts injects it from package.json. */
   const __APP_VERSION__: string;
-  /** Build / version stamp, injected by vite.config.ts. */
+  /** The build stamp (version and build number). vite.config.ts injects it. */
   const __BUILD_STAMP__: string;
 
+  /** The app's additions to `window`. Why: these values go between the page bootstrap and the modules. */
   interface Window {
-    /** Set once the first user gesture has unlocked audio playback. */
+    /** True after the first user gesture unlocks audio playback. */
     audioReady?: boolean;
-    /** Shared AudioContext, when one has been published globally. */
+    /** The shared AudioContext, when a module publishes one. */
     audioContext?: AudioContext;
-    /** Application entry point exposed for the page bootstrap. */
+    /** The entry point of the application, for the page bootstrap. main.ts sets it. */
     initApp?: () => Promise<void>;
   }
 }

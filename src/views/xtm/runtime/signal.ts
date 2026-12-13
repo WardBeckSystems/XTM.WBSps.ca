@@ -1,10 +1,21 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Signal presence test for the 10-second loss of signal warning. */
+/**
+ * The test for signal presence, for the LOSS OF SIGNAL warning after 10 s.
+ *
+ * Why: the XTM view shows a warning when no signal comes for 10 s. The test is a small pure function, so it is
+ * separate from the view.
+ * Used by: views/xtm-view.ts.
+ */
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 
-/** Hold-off before the LOSS OF SIGNAL warning */
+/** The time without signal before the LOSS OF SIGNAL warning, in ms. Why: a short pause in the audio must not start the warning. */
 export const SIGNAL_LOSS_MS = 10000;
 
+/**
+ * Tells if a meter frame has a signal: hasAudio, or a PPM, dBFS or VU level above its floor (-55 dB, -58 dBFS, -55 dB).
+ *
+ * Why: the view starts the 10 s timer when this test gives false.
+ */
 export function hasSignal(levels: MeterFrameTelemetry): boolean {
   return !!(levels && (
     levels.hasAudio ||

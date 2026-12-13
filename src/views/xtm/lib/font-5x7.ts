@@ -1,28 +1,35 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The 5 × 7 dot-matrix font: Latin, digits, signs, pictographs and the Ukrainian capitals.
+ *
+ * Why: all red, green and yellow dot-matrix screens draw text with this one font. The other scripts are in
+ * Rosetta.WBSps.ca/web/font-5x7-world.ts.
+ * Used by: views/xtm/lib/dot-matrix.ts, views/xtm/lib/dot-keyboard.ts, and the COMS face.
+ */
 import { FONT_5X7_WORLD, DOT_SAME_WORLD } from '../../../../Rosetta.WBSps.ca/web/font-5x7-world';
-/** 5x7 dot-matrix font glyphs: 7 rows, 5 bits per row (MSB = left column) */
+/** The glyphs: 7 rows, 5 bits in each row (MSB = left column). Why: the dot screens draw each character from its glyph. */
 export const FONT_5X7: Record<string, readonly number[]> = {
-  // specials and pictographs, for names (user, 2026-12-04: "a few special characters … an extension that has emojis")
+  // Special characters and pictographs, for names (user, 2026-12-04: "a few special characters … an extension that has emojis")
   '!': [4,4,4,4,4,0,4], '?': [14,17,1,2,4,0,4], '#': [10,10,31,10,31,10,10], '&': [12,18,20,8,21,18,13],
   '(': [2,4,8,8,8,4,2], ')': [8,4,2,2,2,4,8], "'": [12,4,8,0,0,0,0], '*': [0,4,21,14,21,4,0], '=': [0,0,31,0,31,0,0],
   '_': [0,0,0,0,0,0,31], '<': [2,4,8,16,8,4,2], '>': [8,4,2,1,2,4,8], '@': [14,17,1,13,21,21,14], ',': [0,0,0,0,12,4,8],
   '♥': [0,10,31,31,14,4,0], '★': [4,4,31,14,10,17,0], '♪': [4,6,5,4,12,28,24], '☺': [0,10,10,0,17,14,0],
   '✓': [0,1,1,2,18,12,4], '✕': [0,17,10,4,10,17,0], '→': [0,4,2,31,2,4,0], '←': [0,4,8,31,8,4,0],
   '↑': [4,14,21,4,4,4,4], '↓': [4,4,4,4,21,14,4], '●': [0,14,31,31,31,14,0], '☎': [31,17,4,14,31,31,0], '⚠': [4,4,10,10,21,17,31],
-  // broadcast pictographs (user, 2026-12-05: "more mono emojis... think audio broadcast camera mic speaker tally
+  // Broadcast pictographs (user, 2026-12-05: "more mono emojis... think audio broadcast camera mic speaker tally
   // lighting", "one symbol for LX", "MIC"): MIC, CAM, LX (a lamp), SPEAKER, TALLY, HEADPHONES, ON AIR (a tower),
   // AUDIO (a wave), FADER, MONITOR
   '⚲': [14,31,31,14,4,4,14], '◙': [12,31,27,17,27,31,0], '☼': [14,17,17,10,14,14,4], '◄': [2,6,30,31,30,6,2],
   '◎': [0,14,17,21,17,14,0], 'Ω': [14,17,17,17,27,27,0], 'Ψ': [21,21,14,4,4,10,17], '∿': [0,8,20,21,5,2,0],
   '╪': [4,4,31,31,4,4,4], '▣': [31,17,17,17,31,4,14],
-  // people, places and things (user, 2026-12-05: "talent", "person", "place", "thing", "DANGER", "cool dot matrix
+  // People, places and things (user, 2026-12-05: "talent", "person", "place", "thing", "DANGER", "cool dot matrix
   // emojis"): PERSON, TALENT (arms up), PLACE (a pin), THING (a box), DANGER (a skull), HIGH VOLTAGE, CLOCK, ALERT
   // (a bell), LOCK, HOME
   '♙': [14,14,4,31,4,10,17], '♔': [14,14,21,14,4,10,17], '⌖': [14,17,21,17,10,4,0], '◫': [31,21,31,21,21,31,0],
   '☠': [14,31,21,31,14,10,0], '⚡': [3,6,12,31,6,12,24], '◷': [14,17,21,23,17,14,0], '⍾': [4,14,14,14,31,0,4],
   '⚿': [14,17,17,31,27,31,0], '⌂': [4,14,31,17,21,21,31],
   ' ': [0,0,0,0,0,0,0], '-': [0,0,0,31,0,0,0], '/': [0,1,2,4,8,16,0], '.': [0,0,0,0,0,12,12],
-  // the bar of the year (YYYY|n, n = YYYY - 1967: the archive's year form)
+  // The bar of the year (YYYY|n, n = YYYY - 1967: the year form of the archive)
   '|': [4,4,4,4,4,4,4],
   ':': [0,12,12,0,12,12,0], ';': [0,12,12,0,12,4,8], '+': [0,4,4,31,4,4,0], '%': [24,25,2,4,8,19,3],
   '0': [14,17,19,21,25,17,14], '1': [4,12,4,4,4,4,14], '2': [14,17,1,2,4,8,31],
@@ -41,7 +48,7 @@ export const FONT_5X7: Record<string, readonly number[]> = {
   n: [0,0,22,25,17,17,17], o: [0,0,14,17,17,17,14], p: [0,0,30,17,30,16,16], r: [0,0,22,25,16,16,16],
   s: [0,0,14,16,14,1,30], t: [8,8,28,8,8,9,6], u: [0,0,17,17,17,19,13], v: [0,0,17,17,17,10,4],
   w: [0,0,17,17,21,21,10], x: [0,0,17,10,4,10,17], y: [0,0,17,17,15,1,14], z: [0,0,31,2,4,8,31],
-  // Ukrainian capitals (the Rosetta Stone, Rosetta.WBSps.ca/web/rosetta.ts); А В Е І К М Н О Р С Т Х are the Latin ones (DOT_SAME)
+  // The Ukrainian capitals (the Rosetta Stone, Rosetta.WBSps.ca/web/rosetta.ts). А В Е І К М Н О Р С Т Х use the Latin glyphs (DOT_SAME).
   'Б': [31,16,16,30,17,17,30], 'Г': [31,16,16,16,16,16,16], 'Ґ': [1,31,16,16,16,16,16], 'Д': [6,10,10,10,10,31,17],
   'Є': [14,17,16,28,16,17,14], 'Ж': [21,21,21,14,21,21,21], 'З': [14,17,1,6,1,17,14], 'И': [17,17,19,21,25,17,17],
   'Ї': [10,0,14,4,4,4,14], 'Й': [10,4,17,19,21,25,17], 'Л': [7,9,9,9,9,9,17], 'П': [31,17,17,17,17,17,17],
@@ -49,20 +56,24 @@ export const FONT_5X7: Record<string, readonly number[]> = {
   'Ш': [21,21,21,21,21,21,31], 'Щ': [21,21,21,21,21,31,1], 'Ь': [16,16,16,30,17,17,30], 'Ю': [18,21,21,29,21,21,18],
   'Я': [15,17,17,15,5,9,17]
 };
-/** Cyrillic capitals drawn as the Latin letter they look like */
+/** The Cyrillic capitals that use the glyph of the same Latin letter. Why: the font holds each shape one time. */
 export const DOT_SAME: Record<string, string> = { 'А': 'A', 'В': 'B', 'Е': 'E', 'І': 'I', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X' };
-/** A character the font has: itself, its Latin look-alike, or the letter without its accent (É → E, Ü → U; ß → S).
- *  The other scripts of the Rosetta Stone (Greek, Armenian, Georgian, Hebrew, Arabic, Tifinagh …) are Rosetta.WBSps.ca/web/font-5x7-world.ts. */
+/**
+ * Gives a character that the font has: the character, its Latin look-alike, or the letter without its accent
+ * (É → E, Ü → U; ß → S). The other scripts of the Rosetta Stone (Greek, Armenian, Georgian, Hebrew, Arabic,
+ * Tifinagh …) are in Rosetta.WBSps.ca/web/font-5x7-world.ts.
+ * Why: a name in any language must show on a dot screen.
+ */
 export const dotChar = (c: string): string => {
   if (FONT_5X7[c] || FONT_5X7_WORLD[c]) return c;
   const same = DOT_SAME[c] ?? DOT_SAME_WORLD[c];
   if (same) return same;
   if (c === 'ß') return 'S';
   if (c === '’') return "'";
-  const base = c.normalize('NFD').replace(/\p{M}/gu, '').charAt(0) || c; // Ά → Α, Ё → Е: look again
+  const base = c.normalize('NFD').replace(/\p{M}/gu, '').charAt(0) || c; // Ά → Α, Ё → Е: look up again
   return base !== c ? dotChar(base) : c;
 };
-/** The glyph a character is drawn with (a blank when the font has nothing like it). */
+/** Gives the glyph for a character (a blank when the font has no similar glyph). Why: the dot screens draw it. */
 export const dotGlyph = (c: string): readonly number[] => {
   const d = dotChar(c);
   return FONT_5X7[d] ?? FONT_5X7_WORLD[d] ?? FONT_5X7[' ']!;

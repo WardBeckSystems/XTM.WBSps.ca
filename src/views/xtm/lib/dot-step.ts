@@ -1,35 +1,37 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A setting as a red dot-matrix screen with BACK and NEXT (user, 2026-12-04: "this list to become a display red
+ * A setting as a red dot-matrix screen with BACK and NEXT keys (user, 2026-12-04: "this list to become a display red
  * that says what type of setting it currently is … a double row for some like the wave forms … a NEXT and BACK
  * and a loop of settings … state machines").
  *
- * Each group is a ring of states: NEXT goes to the one after, BACK to the one before, the last wraps to the first.
- * The screen says the state on two rows (what it is, then what kind: SWEEP / 20-20K, PINK / NOISE); a click on
- * the screen opens the whole list to jump straight to one.
+ * Why: a long list of keys takes too much space on a module. A ring of states on one screen takes two rows.
+ * - Each group is a ring of states. NEXT goes to the next state, BACK to the state before. After the last state
+ *   comes the first.
+ * - The screen shows the state on two rows (what it is, then its kind: SWEEP / 20-20K, PINK / NOISE).
+ * - A click on the screen opens the whole list. The user can then go directly to one state.
+ * - The keys hold the state that they go to, in the own data attributes of the panel (`attrs(value)`). Each paint
+ *   sets them. Thus the click handling and the API card of a panel work on them as on the old list keys.
  *
- * Used by the spitters (Generators: SOURCE, LINE FAULT) and the M475As (Monitor: INPUT); the look is
- * css/components/dot-name.css (.dm-step).
- *
- * The keys carry the state they go to in the panel's own data attributes (`attrs(value)`), set on every paint,
- * so a panel's click handling and its API card work on them as on the old list keys.
+ * Used by: the spitters (Generators: SOURCE, LINE FAULT), the M475As (Monitor: INPUT), the Faders mic panel and
+ * styleguide/controls.ts. The look is in css/components/dot-name.css (.dm-step).
  */
 import { renderDotMatrix } from './dot-matrix';
 import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF } from './dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './dot-select';
 
-/** One state: its value, its name in the list, its two screen rows, what it does. */
+/** One state: its value, its name in the list, what it does (title), its two screen rows. Why: the ring and the list use it. */
 export type StepOpt = readonly [value: string, label: string, title?: string, screen?: readonly [string, string?]];
 
-/** The ring: the state `dir` steps on from `cur` (a state not on the ring: the first). */
+/** Gives the state one step in direction `dir` from `cur` (the first state when `cur` is not on the ring). Why: BACK and NEXT. */
 export function ringStep(opts: readonly StepOpt[], cur: string, dir: 1 | -1): string {
   const i = opts.findIndex(([v]) => v === cur);
   const n = opts.length;
   return opts[i < 0 ? 0 : (i + dir + n) % n]![0];
 }
 
+/** The screen: 8 characters, the dot pitch, the Y of the second row. */
 const COLS = 8, PITCH = 6.2, ROW = 9;
-/** A label packed into two rows of eight, whole words where they fit ("POD-33 REF 1" → POD-33 / REF 1). */
+/** Puts a label on two rows of eight, whole words where they fit ("POD-33 REF 1" → POD-33 / REF 1). Why: a state without screen rows. */
 function pack(label: string): [string, string] {
   const words = label.replace(/\s+/g, ' ').trim().split(' ');
   let a = '', i = 0;
@@ -37,13 +39,15 @@ function pack(label: string): [string, string] {
   if (!a) return [label.slice(0, COLS), label.slice(COLS)];
   return [a, words.slice(i).join(' ')];
 }
+/** Gives the two rows of a state, in capitals, max. 8 characters each. */
 const rows = (o: StepOpt | undefined): [string, string] => {
   const [a, b] = o?.[3] ?? pack(o?.[1] ?? '-');
   return [a.toUpperCase().slice(0, COLS), (b ?? '').toUpperCase().slice(0, COLS)];
 };
+/** Centres a text in 8 cells. */
 const centre = (t: string) => t.padStart(Math.floor((COLS + t.length) / 2)).padEnd(COLS);
 
-/** The screen's inside: two rows of eight. */
+/** Gives the inside of the screen: two rows of eight, green when `lit`, else red. */
 function screenSvg(o: StepOpt | undefined, lit = false): string {
   const [a, b] = rows(o);
   const [on, off] = lit ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
@@ -52,7 +56,7 @@ function screenSvg(o: StepOpt | undefined, lit = false): string {
     + renderDotMatrix(centre(a), 0, 0, 1, on, off) + renderDotMatrix(centre(b), 0, ROW, 1, on, off) + '</svg>';
 }
 
-/** A group: its title, the screen, BACK and NEXT. `id` names it inside its panel (data-step). */
+/** Gives the HTML of a group: its title, the screen, BACK and NEXT. `id` names it in its panel (data-step). Why: the panel draws the group one time; paintStep fills it. */
 export function stepHtml(title: string, id: string, aria = title): string {
   return `<div class="wbs-mod-grp dm-step" data-title="${title}" data-step="${id}" role="group" aria-label="${aria}">`
     + `<span class="dm-step-scr" role="button" tabindex="0" aria-haspopup="listbox" aria-label="${aria}: the list"></span>`
@@ -60,9 +64,11 @@ export function stepHtml(title: string, id: string, aria = title): string {
 }
 
 /**
- * Show the state `cur` of the group `grp`, and point its keys at the states either side. `attrs(v)` are the
- * data attributes a key needs to go to `v` (the panel's own, e.g. { 'bsset-val': v }). `lit`: the setting is live
- * (something routed, not OFF): the screen goes green.
+ * Shows the state `cur` of the group `grp`, and points its keys at the states on each side.
+ * - attrs(v): the data attributes that a key needs to go to `v` (those of the panel, for example { 'bsset-val': v }).
+ * - lit: the setting is live (a signal is routed, not OFF). The screen is then green.
+ *
+ * Why: the panel calls it at each paint. The screen draws again only when the state or `lit` changes.
  */
 export function paintStep(grp: Element, opts: readonly StepOpt[], cur: string, attrs: (v: string) => Record<string, string>, lit = false): void {
   const o = opts.find(([v]) => v === cur);
@@ -82,9 +88,11 @@ export function paintStep(grp: Element, opts: readonly StepOpt[], cur: string, a
 }
 
 /**
- * A click on a screen (call from the panel's click listener, before its own handling): opens the list; a pick
- * goes through the NEXT key (pointed at the pick), so the panel's own handling makes the change. True if it was
- * a screen.
+ * Handles a click on a screen: it opens the list. Call it from the click listener of the panel, before its own
+ * handling. Gives true when the click was on a screen.
+ *
+ * Why: a pick goes through the NEXT key (pointed at the pick). Thus the own click handling of the panel makes the
+ * change, and the panel needs no second path.
  */
 export function stepScreenClick(e: Event, optsOf: (grp: HTMLElement) => readonly StepOpt[] | undefined, attrs: (grp: HTMLElement, v: string) => Record<string, string>): boolean {
   const scr = (e.target as Element).closest<HTMLElement>('.dm-step-scr');

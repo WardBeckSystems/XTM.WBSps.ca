@@ -1,24 +1,27 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Procedural Randomized VU Meter Glass Shatter Engine:
- * Generates organic, non-repeating spiderweb glass fracture patterns with sharp
- * radial impact fissures, jagged concentric polygon rings, micro-branches, and
- * specular glass glints. Supports dynamic random re-generation and smooth self-healing.
+ * The broken glass of a VU meter, made at random: a spider-web fracture pattern that is different each time, with
+ * radial cracks from the impact, jagged concentric rings, small branches and glints on the glass. The view can make
+ * a new pattern and lets the glass heal (fade out) smoothly.
+ *
+ * Why: the broken glass is an effect of the VU meter, separate from its dial. The view shows it on meters 0 and 2.
+ * Used by: views/xtm/meter/meter-shell.ts, views/xtm-view.ts.
  */
 
+/** Gives the inside of the overlay: a new random fracture pattern around an impact near cx, cy. */
 export function generateShatterInner(cx: number, cy: number, id: number): string {
-  // Impact epicenter: randomized in the +1 to +3 VU needle pinning zone
+  // The impact point: at random in the zone where the needle pins at +1 to +3 VU.
   const ox = cx + 55 + (Math.random() * 60);
   const oy = cy - 45 + (Math.random() * 45);
 
-  const numRays = 9 + Math.floor(Math.random() * 4); // 9 to 12 radial fissures
+  const numRays = 9 + Math.floor(Math.random() * 4); // 9 to 12 radial cracks
   const baseStep = (Math.PI * 2) / numRays;
 
   interface Pt { x: number; y: number }
   const rays: Pt[][] = [];
   const rings = [22, 58, 112, 175, 245];
 
-  // 1. Generate randomized radial rays with jagged intermediate vertices
+  // 1. Make random radial rays with jagged points between their ends.
   for (let r = 0; r < numRays; r++) {
     const angle = (r * baseStep) + ((Math.random() - 0.5) * baseStep * 0.55);
     const rayPts: Pt[] = [{ x: ox, y: oy }];
@@ -34,7 +37,7 @@ export function generateShatterInner(cx: number, cy: number, id: number): string
         y: Math.round(oy + Math.sin(jAng) * curR)
       });
     }
-    // Terminal tip
+    // The end point.
     const endR = maxR + Math.random() * 30;
     const endAng = angle + ((Math.random() - 0.5) * 0.35);
     rayPts.push({
@@ -44,7 +47,7 @@ export function generateShatterInner(cx: number, cy: number, id: number): string
     rays.push(rayPts);
   }
 
-  // 2. Generate radial SVG path data
+  // 2. Make the SVG path data of the rays.
   let radialPathD = '';
   for (const ray of rays) {
     radialPathD += `M ${ray[0].x} ${ray[0].y} `;
@@ -53,7 +56,7 @@ export function generateShatterInner(cx: number, cy: number, id: number): string
     }
   }
 
-  // 3. Generate jagged concentric polygon fracture rings
+  // 3. Make the jagged concentric fracture rings.
   let ringPathD = '';
   for (let ringIdx = 1; ringIdx < rings.length; ringIdx++) {
     let started = false;
@@ -70,7 +73,7 @@ export function generateShatterInner(cx: number, cy: number, id: number): string
     ringPathD += 'Z ';
   }
 
-  // 4. Generate random micro-fissure shoots branching off rays
+  // 4. Make random small cracks that branch off the rays.
   let microPathD = '';
   const numShoots = 12 + Math.floor(Math.random() * 8);
   for (let s = 0; s < numShoots; s++) {
@@ -84,7 +87,7 @@ export function generateShatterInner(cx: number, cy: number, id: number): string
     microPathD += `M ${origin.x} ${origin.y} L ${mx} ${my} `;
   }
 
-  // 5. Specular shard highlight polygons
+  // 5. Make the glint polygons of the shards.
   let shardsD = '';
   const numShards = 3 + Math.floor(Math.random() * 3);
   for (let sh = 0; sh < numShards; sh++) {
@@ -137,6 +140,7 @@ export function generateShatterInner(cx: number, cy: number, id: number): string
   `;
 }
 
+/** Gives the hidden overlay group of meter `id`, clipped to its glass. Why: the view shows it when the glass breaks. */
 export function renderGlassShatter(cx: number, cy: number, id: number): string {
   return `
     <!-- VU Meter Shattered Glass Fracture Overlay with Smooth Self-Healing Support (Clipped strictly to glass pane) -->
@@ -146,6 +150,7 @@ export function renderGlassShatter(cx: number, cy: number, id: number): string {
   `;
 }
 
+/** Puts a new random pattern into the overlay `el`. Why: each break looks different. */
 export function updateRandomShatter(el: SVGElement, cx: number, cy: number, id: number): void {
   el.innerHTML = generateShatterInner(cx, cy, id);
 }

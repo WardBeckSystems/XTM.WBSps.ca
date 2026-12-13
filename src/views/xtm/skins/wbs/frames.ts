@@ -1,12 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * WBS skin: canvas background and signature channel frames:
- * - Modern dark canvas and signature green frames for Ward-Beck.com.
- * - Broadcast petrol / slate-blue baked enamel chassis (#436478 to #2c4454) for Ward-Beck.ca,
- *   with top/bottom ventilation strips and 19" EIA rack flanges.
+ * The WBS skin: the canvas background and the channel frames.
+ * - Ward-Beck.com: a dark canvas and green channel frames.
+ * - Ward-Beck.ca: an anodized aluminium chassis (M600) with top and bottom rail lips.
+ * - MXL: no channel frames; MXL_SHIFT moves the meters.
+ *
+ * Why: the background and the frames are the skin, not the meters. This file holds them for the shell.
+ * Used by: views/xtm/shell/build-shell.ts, views/xtm/shell/defs.ts.
  */
 import { VW, VH } from '../../layout/wbs-layout';
 
+/** The gradient of the green panel. Why: the shell <defs> holds it for the green parts of the WBS skin. */
 export const GREEN_PANEL_GRADIENT = `<linearGradient id="xgreen_panel" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#22c55e"/>
           <stop offset="25%" stop-color="#16a34a"/>
@@ -14,6 +18,7 @@ export const GREEN_PANEL_GRADIENT = `<linearGradient id="xgreen_panel" x1="0" y1
           <stop offset="100%" stop-color="#166534"/>
         </linearGradient>`;
 
+/** Gives the SVG of the canvas: the dark canvas (.com) and the aluminium chassis (.ca). Why: CSS shows one of them for each theme. */
 export function renderWbsCanvas(): string {
   return `
     <!-- Modern Dark Canvas (Ward-Beck.com) -->
@@ -36,19 +41,24 @@ export function renderWbsCanvas(): string {
     </g>`;
 }
 
+/** The green frame and the LEFT label around meters 0 and 1. Why: the WBS skin groups each channel in a frame. */
 export const CHANNEL_A_FRAME = `<path d="M 630 414 H 49 A 14 14 0 0 1 35 400 V 30 A 14 14 0 0 1 49 16 H 1326 A 14 14 0 0 1 1340 30 V 400 A 14 14 0 0 1 1326 414 H 745"
             fill="none" stroke="#22c55e" stroke-width="2.5" opacity="0.85" class="wbs-only wbs-frame-green"/>
       <text class="wbs-only wbs-frame-green" x="687.5" y="414" dominant-baseline="central" font-size="18" font-weight="900" fill="#22c55e" text-anchor="middle" letter-spacing="3" font-family="'Arial Narrow', Arial, sans-serif">LEFT</text>`;
 
+/** The green frame and the RIGHT label around meters 2 and 3. */
 export const CHANNEL_B_FRAME = `<path d="M 2455 414 H 1874 A 14 14 0 0 1 1860 400 V 30 A 14 14 0 0 1 1874 16 H 3151 A 14 14 0 0 1 3165 30 V 400 A 14 14 0 0 1 3151 414 H 2570"
             fill="none" stroke="#22c55e" stroke-width="2.5" opacity="0.85" class="wbs-only wbs-frame-green"/>
       <text class="wbs-only wbs-frame-green" x="2512.5" y="414" dominant-baseline="central" font-size="18" font-weight="900" fill="#22c55e" text-anchor="middle" letter-spacing="3" font-family="'Arial Narrow', Arial, sans-serif">RIGHT</text>`;
 
 /**
- * MXL: no channel frames (user, 2026-12-05: "lose the border around the meter"); the meters, the unit's full height
- * (meter/mxl-square.ts MXL_FULL), stand flush, no gap (user, 2026-12-05: "close the gap"): each pair against the
- * other and against the centre unit's plate (x 982 … 2218, shell/center-console.ts): centres 388, 784 | 2416, 2812.
+ * The X shift of each meter in the MXL theme.
+ * - MXL has no channel frames (user, 2026-12-05: "lose the border around the meter").
+ * - The meters have the full height of the unit (meter/mxl-square.ts MXL_FULL) and stand with no gap (user,
+ *   2026-12-05: "close the gap"): each meter of a pair against the other, and against the plate of the centre unit
+ *   (x 982 … 2218, shell/center-console.ts). The centres are 388, 784 | 2416, 2812.
+ * Why: build-shell.ts moves each meter by this value in the MXL theme.
  */
-// each pair then steps 34 units (≈ 20 px on a 1900 px window) out from the centre unit (user, 2026-12-05: "some space
-// between the Left PPM and the RIGHT VU and the center sections just 20 pixels of buffer")
+// Each pair then moves 34 units (≈ 20 px in a 1900 px window) away from the centre unit (user, 2026-12-05: "some space
+// between the Left PPM and the RIGHT VU and the center sections just 20 pixels of buffer").
 export const MXL_SHIFT: readonly number[] = [15 - 34, -218 - 34, 218 + 34, -15 + 34];

@@ -1,5 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Shared <defs> block of the XTM shell: dial lamps, bloom, PPM face, chamber, plate, glows. */
+/**
+ * The shared <defs> block of the XTM shell: the dial lamps, the bloom, the PPM face, the chamber, the plate and the glows.
+ *
+ * Why: the SVG holds each gradient and filter one time; the faces refer to them by id. This file collects them from
+ * the skins and the meter files.
+ * Used by: views/xtm/shell/build-shell.ts.
+ */
 import {
   AMBER_LAMP,
   AMBER_BOTTOM_LAMP,
@@ -21,6 +27,7 @@ import { CHAMBER_GRADIENTS } from '../meter/chamber';
 import { GREEN_PANEL_GRADIENT } from '../skins/wbs/frames';
 import { WBS_VINTAGE_DEFS } from '../skins/wbs/vintage-defs';
 
+/** The glow filters (xglow, xledglow). Why: the LEDs and the lit parts glow. */
 const GLOW_FILTERS = `<filter id="xglow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="3.5" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -30,6 +37,7 @@ const GLOW_FILTERS = `<filter id="xglow" x="-50%" y="-50%" width="200%" height="
           <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>`;
 
+/** The whole <defs> block. Why: build-shell.ts puts it at the start of the SVG. */
 export const SHELL_DEFS = `<defs>
         ${AMBER_LAMP.gradient}
         ${AMBER_BOTTOM_LAMP.gradient}

@@ -1,7 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** White VU dial lamp (cool, no incandescent bloom). */
+/**
+ * The white VU dial lamps: cool white (no bloom) and warm studio white.
+ *
+ * Why: each lamp colour family has its own file, so that a new colour is one new file.
+ * Used by: skins/lamps/index.ts.
+ */
 import type { LampVariant } from './lamp-types';
 
+/** The cool white lamp (no bloom). Why: dialLamp "white". */
 export const WHITE_LAMP: LampVariant = {
   id: 'white',
   gradientId: 'xwhite',
@@ -15,7 +21,7 @@ export const WHITE_LAMP: LampVariant = {
         </radialGradient>`
 };
 
-/** Warm studio white halogen lamp (3200K) */
+/** The warm studio white halogen lamp (3200 K). Why: dialLamp "warm_white". */
 export const WARM_WHITE_LAMP: LampVariant = {
   id: 'warm_white',
   gradientId: 'xwarm_white',

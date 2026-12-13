@@ -1,5 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Complete base SVG shell for the XTM-4 front panel (both skins, all four meters). */
+/**
+ * Builds the base SVG of the XTM-4 front panel (both skins, all four meters).
+ *
+ * Why: the view builds the whole panel again when the power, the lamp or the style changes. This file puts the
+ * parts (defs, canvas, frames, meters, centre console) in their order.
+ * Used by: views/xtm-view.ts.
+ */
 import { VW, VH, MX, MYc } from '../layout/wbs-layout';
 import { SHELL_DEFS } from './defs';
 import { renderCenterConsole } from './center-console';
@@ -7,6 +13,7 @@ import { renderMeterShell } from '../meter/meter-shell';
 import { renderMcCurdyPanel } from '../skins/mccurdy/panel';
 import { renderWbsCanvas, CHANNEL_A_FRAME, CHANNEL_B_FRAME, MXL_SHIFT } from '../skins/wbs/frames';
 
+/** The settings of the model that change the shell. Why: the view gives them from the model. */
 export interface ShellOptions {
   power: boolean;
   dialLamp: string;
@@ -17,14 +24,16 @@ export interface ShellOptions {
   ppmStandard: string;
 }
 
+/** Gives the SVG of the whole panel. Why: the view puts it into its container. */
 export function buildShellSvg(o: ShellOptions): string {
   const on = o.power;
   const dialBg = o.dialBg || 'auto';
   const ppmLamp = o.ppmLamp || 'unlit';
   const ppmDialBg = o.ppmDialBg || 'auto';
-  // MXL: no channel frames; the meters sit evenly either side of the centre unit (skins/wbs/frames.ts). A wrapper carries the move, so
-  // the meter keeps its own coordinates (needles about MX, meterArt's copies of meter 0)
+  // MXL: no channel frames. The meters stand evenly on each side of the centre unit (skins/wbs/frames.ts). A wrapper group
+  // holds the move, so the meter keeps its own coordinates (the needles around MX, the copies of meter 0 in meterArt).
   const mxl = document.body.classList.contains('theme-mxl');
+  /** Gives one meter shell (VU or PPM), in the MXL shift group when the theme is MXL. */
   const meter = (id: number, fallbackX: number, kind: 'vu' | 'ppm') => {
     const lamp = kind === 'ppm' ? ppmLamp : o.dialLamp;
     const bg = kind === 'ppm' ? ppmDialBg : dialBg;

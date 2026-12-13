@@ -1,6 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** 1/4" Phone Jack Bushing & Bezel SVG renderer. */
+/**
+ * Draws one 1/4" phone jack (bushing and bezel) in SVG.
+ *
+ * Why: the McCurdy jack panel and the style guide draw the same jack. This file holds the one drawing.
+ * Used by: controls/mccurdy-jacks.ts, styleguide/controls.ts.
+ */
 
+/** Gives the SVG of one jack at jx, jy with its label at the left. Why: each jack of the panel uses it. */
 export function renderJackSocket(
   jx: number,
   jy: number,

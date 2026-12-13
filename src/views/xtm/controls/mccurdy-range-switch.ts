@@ -1,11 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * McCurdy Radio 2-Position Range Switch Selector (Model 023 / SA14023):
- * - Small fluted light-grey skirt & yellow cap (r=43 / 24).
- * - Toggles between -35 deg (-50 TO +10) and +35 deg (-30 TO +30).
- * - Silkscreened routing lines and index ticks connecting switch detents to dual scales.
+ * The McCurdy Radio 2-position range switch (Model 023 / SA14023):
+ * - A small light-grey skirt and a yellow cap.
+ * - Two positions: -35° (-50 TO +10) and +35° (-30 TO +30).
+ * - Silkscreen lines connect the detents of the switch to the two scales.
+ *
+ * Why: the dual-knob section, the dual-channel centre and the style guide show the same switch.
+ * Used by: controls/mccurdy-dual-knobs.ts, controls/mccurdy-dual-channel-center.ts, controls/index.ts,
+ * styleguide/controls.ts.
  */
 
+/** Gives the SVG of the range switch at cx, cy. Why: isHighRange selects the position and lights its label. */
 export function renderMcCurdyRangeSwitch(cx: number, cy: number, isHighRange = false, color = '#edeae0'): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
   const angleDeg = isHighRange ? 35 : -35;

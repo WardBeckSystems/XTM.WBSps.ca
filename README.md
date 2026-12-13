@@ -184,7 +184,7 @@ The tests are in [TEST.md](TEST.md).
 | `src/state/` | The shell's door to the STATEBASE client (names and selections kept in the Tap). |
 | `src/styleguide/` | The control library (`controls.html`). |
 | `src/time/` | The clock and NTP time. |
-| `src/types/` | Global types. |
+| `src/types/` | The global types (`globals.d.ts`) and the telemetry types of the meters (`telemetry.ts`). |
 | `src/views/` | The views: POD-22, loudness scope, data eye, discovery, timing, logging, and `xtm/` (the XTM-4 faces, meters, dot-matrix screens). |
 | `css/` | `components/` (parts with no theme) and `themes/` (one file for each theme). |
 | `assembly/` | The AssemblyScript meter engine (WebAssembly). |
@@ -230,6 +230,19 @@ The files of `src/app/`:
 | `watermark-feed.ts` | The Nielsen watermark feed from the Tap (`/api/watermark`). |
 | `wbs-profile.ts` | The saved configuration and the `.WBS` file. |
 | `xtm-face-api.ts` | The API cards of the XTM-4 style logo and the McCurdy range switch. |
+
+The folders of `src/views/xtm/` (the XTM-4 panel). Each file starts with a comment that gives its job and its users.
+
+| Folder | Its job |
+|---|---|
+| `lib/` | The shell library for the module faces: the dot-matrix screens (`dot-matrix.ts`, `font-5x7.ts`, `dot-name.ts`, `dot-select.ts`, `stream-manager.ts`, `lazy-options.ts`, `dot-keyboard.ts`, `dot-step.ts`), the dial helpers (`svg.ts`, `needle.ts`, `scale-math.ts`), `seven-seg.ts` and `wbs-logo.ts`. |
+| `layout/` | The positions of the panel: `wbs-layout.ts` (all skins) and `mccurdy-layout.ts`. |
+| `shell/` | The SVG of the panel: `build-shell.ts` (the order of the parts), `defs.ts` (the shared `<defs>`), `center-console.ts` (the centre console) and `console-api.ts` (the API card of its keys). |
+| `meter/` | One meter movement: `meter-shell.ts`, `chamber.ts` (recess and bezel), `shatter.ts` (broken glass), `meter-chin.ts` (masking tape), and the MXL panel meter (`mxl-square.ts`, `mxl-variants.ts`). |
+| `faces/` | `face-types.ts`: the types of the VU and PPM faces in their repositories. |
+| `runtime/` | The work at each frame: `needles.ts`, `vfd.ts`, `buttons.ts`, `signal.ts`, and the pointer input (`pointer.ts`). |
+| `skins/` | The look of each theme: `lamps/` (the dial lamps), `dial-palette.ts`, `wbs/` (Ward-Beck.com and .ca) and `mccurdy/` (McCurdyRadio.com and .ca). |
+| `controls/` | The knobs, switches and jacks of the panels, and the MONITOR / HP knob (`monitor-knob.ts`). |
 
 ---
 

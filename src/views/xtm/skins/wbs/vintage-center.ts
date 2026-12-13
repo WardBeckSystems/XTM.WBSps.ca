@@ -1,13 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Ward-Beck Systems Vintage Centre Console (Ward-Beck.ca):
- * - Upper: Centered DR Differential Decade / Vernier Dial Scale with fluted Bakelite instrument knob.
- * - Upper Right Margin: AC jeweled pilot indicator lamp assembly with chrome collar and warm incandescent filament glow.
- * - Lower Across Bottom: 4-gang interlocking Wink Switch Selector cluster (Input 1 2 3 4, snaps up when another is pushed).
+ * The vintage centre console of Ward-Beck Systems (Ward-Beck.ca):
+ * - Top: the DR differential decade / vernier dial scale in the centre, with a fluted Bakelite knob.
+ *   A click on DR toggles the auto-range.
+ * - Top right: the AC pilot lamp with a jewel lens, a chrome collar and a warm filament glow.
+ * - Bottom: the 4-gang interlocked wink-switch selector (INPUT 1 2 3 4; a button comes up when another is pushed).
+ *
+ * Why: the Ward-Beck.ca theme has its own centre. CSS shows it only in that theme (wbs-ca-only).
+ * Used by: views/xtm/shell/center-console.ts, styleguide/controls.ts.
  */
 
 import { inputCaption } from '../../../../app/input-assign';
 
+/** Gives the SVG of the vintage centre. isPowered lights the pilot lamp. Why: center-console.ts draws it for the .ca theme. */
 export function renderVintageWbsCenter(isPowered = true): string {
   return `<g class="wbs-ca-only" id="vintage-wbs-center">
     <!-- 1. Centered DR Vernier Dial Scale + Fluted Instrument Knob (Centered at x=1600, y=184 (5 px lower, user 2026-12-05), Scale=1.32 - 20% Larger) -->
@@ -182,15 +187,16 @@ export function renderVintageWbsCenter(isPowered = true): string {
   </g>`;
 }
 
+/** Gives the SVG of the 4 wink switches (INPUT 1 to 4) with their captions. Why: the vintage centre and the style guide show it. */
 export function renderWinkSwitchCluster(isPowered = true): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
-  // Captions show the input assigned to each button (hold / right-click a button to choose)
+  // The captions show the input assigned to each button (hold or right-click a button to choose).
   const switches = [1, 2, 3, 4].map((num) => ({ num, sub: inputCaption(num) }));
 
   const y = 362;
   const bw = 78;
-  const bh = 38; // Shorter buttons per specification
-  const totalW = bw * 4; // 312px wide, centered at 1600
+  const bh = 38; // Short buttons, as specified.
+  const totalW = bw * 4; // 312 px wide, centred at 1600.
   const startX = 1600 - totalW / 2; // 1444
 
   let out = `
@@ -207,7 +213,7 @@ export function renderWinkSwitchCluster(isPowered = true): string {
   `;
 
   switches.forEach((sw, idx) => {
-    // Buttons butted up against one another: gap = 0
+    // The buttons touch: no gap.
     const x = startX + idx * bw;
     const i = sw.num;
     const midY = y + bh / 2;

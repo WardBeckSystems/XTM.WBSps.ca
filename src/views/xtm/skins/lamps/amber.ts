@@ -1,7 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Amber VU dial lamp (default; also the fallback for unknown dialLamp values). */
+/**
+ * The amber VU dial lamps: lit from the top (the default) and lit from the bottom.
+ *
+ * Why: amber is the default lamp and the fallback for an unknown dialLamp value. Each lamp colour has its own
+ * file, so that a new colour is one new file.
+ * Used by: skins/lamps/index.ts.
+ */
 import type { LampVariant } from './lamp-types';
 
+/** The amber lamp, lit from the top. Why: the default dialLamp and the fallback for unknown values. */
 export const AMBER_LAMP: LampVariant = {
   id: 'amber',
   gradientId: 'xamber',
@@ -17,7 +24,7 @@ export const AMBER_LAMP: LampVariant = {
         </radialGradient>`
 };
 
-/** Amber VU dial lamp cast from below the bezel rim (uniform dual-lamp bottom illumination) */
+/** The amber lamp, lit from below the bezel rim (two lamps at the bottom, even light). Why: dialLamp "amber_bottom". */
 export const AMBER_BOTTOM_LAMP: LampVariant = {
   id: 'amber_bottom',
   gradientId: 'xamber_bottom',

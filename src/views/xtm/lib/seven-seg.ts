@@ -1,33 +1,45 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** 2-digit 7-segment SVG renderer (McCurdy RANGE readout). */
+/**
+ * Draws a red 2-digit 7-segment display in SVG (the McCurdy RANGE readout).
+ *
+ * Why: the McCurdy skin shows its range on two red digits. The drawing is the same in the view, the skin and the
+ * style guide.
+ * Used by: views/xtm-view.ts, views/xtm/skins/mccurdy/range.ts, styleguide/controls.ts.
+ */
 
+/** The box of the display, in SVG user units. */
 export interface SegWindow { x: number; y: number; w: number; h: number }
 
+/** The lit segments (a to g) of each character. '-1', '┫' and '=' are the "-1" in one digit. */
 const SEG: Record<string, string> = {
   '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd',
   '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': '',
   '-1': 'bcg', '┫': 'bcg', '=': 'bcg'
 };
 
-/** Parse a string into 2 display characters, supporting stemmed -1 for negative teens (-10 to -19). */
+/**
+ * Gives the 2 characters of the display for a text. For -10 to -19, the first digit is "-1" in one cell.
+ * Why: two cells must show values from -19 to 99.
+ */
 export function parseTwoDigits(text: string): [string, string] {
   const trimmed = text.trim();
-  // Negative teen (-10 to -19): first digit is stemmed 1 ('bcg'), second digit is units
+  // -10 to -19: the first digit is "-1" ('bcg'); the second digit is the units.
   const teenMatch = trimmed.match(/^-1(\d)$/);
   if (teenMatch) {
     return ['-1', teenMatch[1]!];
   }
-  // Single-digit negative (-1 to -9): first digit is '-', second digit is units
+  // -1 to -9: the first digit is '-'; the second digit is the units.
   const singleNegMatch = trimmed.match(/^-(\d)$/);
   if (singleNegMatch) {
     return ['-', singleNegMatch[1]!];
   }
-  // Standard two characters
+  // All other text: the last two characters, padded at the left.
   const s = text.padStart(2);
   const len = s.length;
   return [s[len - 2]!, s[len - 1]!];
 }
 
+/** Gives the SVG of the 2 digits, centred in the box W. Why: off segments show dim red, as on the real display. */
 export function renderSevenSeg(text: string, W: SegWindow): string {
   const dw = 34, dh = 48, t = 6, gap = 14;
   const x0 = W.x + (W.w - (2 * dw + gap)) / 2, y0 = W.y + (W.h - dh) / 2;

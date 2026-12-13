@@ -1,8 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Static meter dial movement shell: clipped face plate, lamp bloom, VU or PPM
- * engraving, skin logos, rotating needle group (id xtm_needle_N), chamber recess
- * shadows and molded bezel rim.
+ * The static shell of a meter dial movement: the clipped face plate, the lamp bloom, the VU or PPM engraving, the
+ * skin logos, the turning needle group (id xtm_needle_N), the recess shadows of the chamber and the molded bezel rim.
+ *
+ * Why: each of the 4 meters of the panel is one movement. This file puts the parts of one movement together; the
+ * faces come from the VU and PPM repositories. The masking tape is in meter-chin.ts.
+ * Used by: views/xtm/shell/build-shell.ts, views/xtm-view.ts.
  */
 import { MW, MH, PY, R } from '../layout/wbs-layout';
 import { makePolar, makeArc } from '../lib/svg';
@@ -16,28 +19,18 @@ import { lampHasBloom, lampBloomPos } from '../skins/lamps/index';
 import { renderWbsFaceLogo } from '../skins/wbs/face-logo';
 import { renderMcCurdyVuBadge } from '../../../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import { chamberShadows, bezelRim } from './chamber';
-import { chinClick, chinHtml, tapeStore } from '../../../modules/masking-tape';
-
-/** The tapes on the main meters' black (user, 2026-12-08: "If the user clicks here they can Add a piece of Masking
- *  tape to the meter"): the Ward-Beck.ca bezel's skirt, left of the zero screw; a click on the bare black puts one on. */
-const meterTapes = tapeStore('xtm.meters');
-let chinsWired = false;
-function meterChin(id: number, cx: number): string {
-  if (!chinsWired && typeof document !== 'undefined') {
-    chinsWired = true;
-    document.addEventListener('click', (e) => {
-      if ((e.target as Element).closest?.('[data-chin]')?.getAttribute('data-chin')?.startsWith('meter')) chinClick(e, meterTapes);
-    }, true);
-  }
-  // the skirt: seam y 292 … foot 386, the screw at (cx, 339) r 14 (chamber.ts bezel-wbs)
-  return `<g class="xt-chin"><foreignObject x="${cx - 292}" y="300" width="262" height="78">${chinHtml(meterTapes, `meter${id}`, '', 'xt-chinbox')}</foreignObject></g>`;
-}
+import { meterChin } from './meter-chin';
 import { renderGlassShatter } from './shatter';
 import { renderMxlSquareMeter } from './mxl-square';
 
+/**
+ * Gives the SVG of meter `id` at cx, cy: a VU or PPM movement with its lamp, scale, logos, needle and bezel.
+ * The style 'mxl_square' gives the MXL panel meter in place of it.
+ * Why: build-shell.ts calls it for each of the 4 meters.
+ */
 export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' | 'ppm', isPowered: boolean,
                                  dialLamp: string, isBlackPpm: boolean, meterStyle: string, ppmStandard: string, dialBg = 'auto'): string {
-  // MXL square panel meter: corner pivot, 90 deg sweep, MXL blue face (its own housing, no lamps)
+  // The MXL square panel meter: corner pivot, 90° sweep, MXL blue face (its own housing, no lamps).
   if (meterStyle === 'mxl_square') return renderMxlSquareMeter(id, cx, cy, kind, isPowered, isBlackPpm, ppmStandard);
   const x0 = cx - MW / 2, y0 = cy - MH / 2;
   const px = cx, py = PY;
@@ -51,8 +44,8 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
   const activeLamp = (isWbsCa && dialLamp === 'amber') ? 'amber_bottom' : dialLamp;
   const { fill: fillGrad, ink } = dialPalette(isPpm, isPowered, activeLamp, dialBg);
   const ctx: FaceCtx = { P, arc, ink, isFisam, isSifam: isFisam, x0, y0 };
-  // The panel kit's vertical VUs wear this face (user, 2026-12-07: "the vertical meter … should match the creme"):
-  // its fill and whether a lamp glows, for insert-rack.ts's card (css/components/insert-rack.css)
+  // The vertical VUs of the panel kit use this face (user, 2026-12-07: "the vertical meter … should match the creme"):
+  // its fill, and if a lamp glows, for the card of insert-rack.ts (css/components/insert-rack.css).
   if (!isPpm && typeof document !== 'undefined') {
     const r = document.documentElement.style;
     r.setProperty('--ir-vu-face', fillGrad);
@@ -67,11 +60,11 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
       <!-- Base Dial Plate Background with Rich Radiance Gradient -->
       <rect class="xt-face xt-lamp-${activeLamp}" x="${x0}" y="${y0}" width="${MW}" height="${MH}" rx="5" fill="${fillGrad}"/>`;
 
-  // Warm incandescent filament halo glow behind dial scales (dual bottom lamps for Ward-Beck.ca or top filament bloom)
+  // The warm filament glow behind the dial scales (two bottom lamps for Ward-Beck.ca, else a bloom at the top).
   if (isPowered && lampHasBloom(activeLamp)) {
     const isBottom = lampBloomPos(activeLamp) === 'bottom' || isWbsCa;
     if (isBottom) {
-      // Dual bottom lamps: full-width rects with left & right radial lamp gradients (smooth & seamless)
+      // Two bottom lamps: full-width rects with the left and right radial lamp gradients (smooth, no seam).
       s += `<rect class="xt-bloom xt-lamp-left" x="${x0}" y="${y0}" width="${MW}" height="${MH}" fill="url(#xamber_lamp_left)" pointer-events="none"/>`;
       s += `<rect class="xt-bloom xt-lamp-right" x="${x0}" y="${y0}" width="${MW}" height="${MH}" fill="url(#xamber_lamp_right)" pointer-events="none"/>`;
     } else {
@@ -83,7 +76,7 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
     }
   }
 
-  // The printed scale in its own group: a copy of this meter can print another (the Phase tab's -1 … +1)
+  // The printed scale is in its own group: a copy of this meter can print another scale (the -1 … +1 of the Phase tab).
   s += `<g class="xt-scale" data-ink="${ink}">`;
   if (kind === 'vu') {
     s += style.renderScale ? style.renderScale(ctx) : renderVuScale(ctx);
@@ -93,8 +86,8 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
   }
   s += `</g>`;
 
-  // Lower half of the face: Brand logos ALWAYS correspond to the active page theme!
-  // Clicking either logo cycles the meter styles. Ctrl+Alt+Click toggles Dual Meter only mode.
+  // The lower half of the face: the brand logo is always that of the active page theme.
+  // A click on a logo selects the next meter style. Ctrl+Alt+click toggles the dual-meter mode.
   s += `<g class="wbs-only xtm-btn dial-logo-interactive" data-btn="CYCLE_STYLE" style="cursor: pointer;">
           <title>Click to cycle meter styles (Ward-Beck) | Ctrl+Alt+Click for Dual Meter mode</title>
           ${renderWbsFaceLogo(cx, cy, ink)}
@@ -104,11 +97,11 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
           ${renderMcCurdyVuBadge(cx, cy, ink, isPpm)}
         </g>`;
 
-  // Hardware-accelerated rotating needle assembly
+  // The turning needle group (the runtime sets its transform).
   const needle = isPpm ? style.ppmNeedle(px, py, R) : style.vuNeedle(px, py, R);
   s += renderNeedleGroup(id, restAngle(isFisam), px, py, needle);
-  // Green needle on the VU meters (every VU face has the 0-100% modulation scale): short, its tip at
-  // those numbers; this channel as a percentage of the stronger one (runtime/needles.ts)
+  // The green needle on the VU meters (each VU face has the 0-100 % modulation scale): short, its tip at those
+  // numbers. It shows this channel as a percentage of the stronger channel (runtime/needles.ts).
   if (kind === 'vu' && !isBlackPpm) {
     s += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${restAngle(isFisam)} ${px} ${py})" pointer-events="none">
         <title>This channel as a percentage of the stronger one (the stronger reads 100)</title>
@@ -118,7 +111,7 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
 
   s += chamberShadows(x0, y0);
 
-  // VU Meter Shattered Glass Fracture Overlay (for VU meters 0 and 2)
+  // The broken-glass overlay of the VU meters (meters 0 and 2).
   if (kind === 'vu' && !isBlackPpm) {
     s += renderGlassShatter(cx, cy, id);
   }

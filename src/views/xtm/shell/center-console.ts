@@ -1,5 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Centre console: phase LED row, green plate / McCurdy centre, VFD window and buttons. */
+/**
+ * Draws the centre console: the phase LED row, the green plate or the McCurdy centre, the VFD window, the buttons,
+ * the knobs, and in the MXL theme the plate with PHASE, the Lissajous meter and the Audio Eye.
+ *
+ * Why: the centre console is the part between the two meter pairs. It is the same for all skins; CSS shows the
+ * parts of each skin. The API card of its keys is in console-api.ts.
+ * Used by: views/xtm/shell/build-shell.ts.
+ */
 import { DISP, BX, BW } from '../layout/wbs-layout';
 import { MC_PHASE_WINDOW } from '../../../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { renderMcCurdyCenter } from '../skins/mccurdy/center';
@@ -10,92 +17,40 @@ import { renderVintageWbsCenter } from '../skins/wbs/vintage-center';
 import { renderMonitorKnob, HP_KNOB } from '../controls/monitor-knob';
 import { renderMxlPhaseMeter } from '../../../../Phase.WBSps.ca/web/mxl-phase';
 import { renderMxlLissajous } from '../../../../Phase.WBSps.ca/web/mxl-lissajous';
-import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
-import type { XtmModel } from '../../../models/xtm-model';
-import type { WebRouter } from '../../../../WebRouter/src';
+import { registerApiHover } from '../../../app/api-hover';
+import { consoleApi } from './console-api';
 
-/**
- * The console's keys and knobs for the card a resting pointer opens (src/app/api-hover.ts). They are the
- * meter's own (LOCAL: the page's audio and display), but for ▲/▼ on the POD-33 while its tone plays, which
- * the TAP's /api/test_tone follows. The MONITOR and HP knobs speak for themselves (controls/monitor-knob.ts).
- */
+/** True after the first draw registered consoleApi with the API card. */
 let hovering = false;
-const dB = (v: number) => `${v > 0 ? '+' : ''}${v} dB`;
-const isMc = () => document.body.classList.contains('theme-mccurdy') || document.body.classList.contains('theme-mccurdy-dark');
-
-function consoleApi(el: Element): ApiTarget | null {
-  if (!el.closest('#xtm_center_console')) return null;
-  const knob = el.matches('#instrument-knob, #mccurdy-vintage-knob-assembly');
-  const btn = knob ? null : el.matches('[data-btn]') ? el.getAttribute('data-btn') : null;
-  if (!knob && !btn) return null;
-  const m = (window as unknown as { xtmCtx?: { model?: XtmModel } }).xtmCtx?.model;
-  const router = (window as unknown as { xtmWebRouter?: WebRouter | null }).xtmWebRouter;
-  const module = 'XTM-4 meter';
-  const does = 'The meter\'s front panel: mode, input, reference sensitivity';
-  // what the key does, from the console: the front panel's own handler (src/app/model-bindings.ts)
-  const press = knob ? 'UP' : btn;
-  const local = (control: string, value: string, range: string, path: string): ApiTarget =>
-    ({ module, does, control, value, range, method: 'LOCAL', path, js: `xtmCtx.view.onButtonPressed('${press}')` });
-  if (!m) return null;
-  const on = m.power;
-
-  // ▲ / ▼ and the sensitivity knobs: the reference level, or the POD-33's level in POD-33 mode
-  const step = (dir: 1 | -1, control: string, extra = ''): ApiTarget => {
-    if (isMc() && m.mode !== 'S') {
-      return local(control, dB(m.getMcCurdySensitivityDb()), `RANGE ${m.mcRangeMode}: the 31-step attenuator, 2 dB a step${extra}`, 'the meter\'s sensitivity');
-    }
-    if (m.mode === 'S' && router) {
-      const c = router.pod33Config;
-      const levelDb = Math.max(-40, Math.min(0, Math.round(c.levelDb) + dir));
-      const range = `level_db: -40 … 0 dBFS, 1 dB a step${extra}`;
-      if (router.pod33Engaged) {
-        return { module: 'POD-33 tone generator', does: 'The XTM-4\'s TEST GEN: the POD-33 output being played (▲/▼ = level)', control, value: `${c.levelDb} dBFS`, range,
-          method: 'POST', path: '/api/test_tone',
-          body: { freq: c.freq, freq_r: c.freqR ?? null, level_db: levelDb, channel: c.channelMode, beep_hz: c.beep ?? 0, beep_left: !!c.beepLeft, pps: c.pps ?? 0, restart: true },
-          read: '/api/test_tone → level_db' };
-      }
-      return local(control, `${c.levelDb} dBFS`, range, 'the POD-33\'s level (sent to the TAP\'s /api/test_tone while its tone plays)');
-    }
-    const lvl = m.mode === 'D' ? m.d.lvl : m.a.lvl;
-    return local(control, dB(m.lvlDb(lvl)), `-60 … +30 dB, 1 dB a step${extra}`, `the ${m.mode === 'D' ? 'SYST OUT' : 'CARD IN'} reference sensitivity`);
-  };
-
-  if (knob) return step(1, 'SENSITIVITY', '; drag or scroll to turn, Ctrl-click: 0 dB');
-  if (btn === 'UP') return step(1, '▲ UP', '; held: repeats');
-  if (btn === 'DOWN') return step(-1, '▼ DOWN', '; held: repeats');
-  if (btn === 'MODE' || btn === 'RACKS') return local(btn === 'MODE' ? 'MODE' : 'AC', 'the next rack', 'the footer\'s views in order, round to the first', 'steps the racks below the meters');
-  if (btn === 'SOURCE') {
-    const n = on ? m.getSelectedInput() : 0;
-    return local('SOURCE', n ? `INPUT ${n}` : 'none', 'INPUT 1 → 2 → 3 → 4, the empty ones skipped', 'steps the INPUT keys (the router\'s MTR 1-4)');
-  }
-  if (btn === 'TOGGLE_AUTORANGE') return local('AUTO', m.autoRange ? 'on' : 'off', 'on | off', 'auto-ranging of the meter\'s sensitivity');
-  const n = /^INPUT_(\d)$/.exec(btn ?? '')?.[1];
-  if (n) {
-    return local(el.getAttribute('aria-label') ?? `INPUT ${n}`, el.getAttribute('aria-pressed') === 'true' ? 'on' : 'off',
-      'one at a time; hold or right-click: choose; Ctrl-click: a new pick', `plays what the router routes to MTR ${n}`);
-  }
-  return null;
-}
 
 /**
- * MXL: a wider plain blue plate (user, 2026-12-05: "the left and right can compress together. and lisajouse goes
- * center square 2RU tall"). The Lissajous meter (meter/mxl-lissajous.ts) stands in the middle, the unit's full
- * height; PHASE, the COS φ meter (meter/mxl-phase.ts), as big beside it on the left (user, 2026-12-05: "phase the
- * same height and width as the others"). Right of it the VFD at 0.68 over the Audio Eye; MONITOR and HP stand
- * in the black margin left of the meters (css/themes/mxl.css), the keys in a column in the margin right of them at
- * 0.55 (user, 2026-12-05: "the buttons should be vertical now"; 2026-12-10: the margins). The meters only exist in MXL; the meter pairs pull in to meet the plate (MXL_SHIFT).
+ * The transform of the VFD in the MXL theme.
+ * - MXL has a wider plain blue plate (user, 2026-12-05: "the left and right can compress together. and lisajouse goes
+ *   center square 2RU tall").
+ * - The Lissajous meter (Phase.WBSps.ca/web/mxl-lissajous.ts) stands in the middle, with the full height of the unit.
+ * - PHASE, the COS φ meter (Phase.WBSps.ca/web/mxl-phase.ts), has the same size, at its left (user, 2026-12-05:
+ *   "phase the same height and width as the others").
+ * - At its right, the VFD at 0.68 is above the Audio Eye.
+ * - MONITOR and HP stand in the black margin at the left of the meters (css/themes/mxl.css). The keys are in a column
+ *   at 0.55 in the margin at the right (user, 2026-12-05: "the buttons should be vertical now"; 2026-12-10: the margins).
+ * - These meters exist only in MXL. The meter pairs move in to meet the plate (MXL_SHIFT).
  */
 // 2026-12-10 (user: "the black areas left [and] right of the xtm: knobs on left, buttons on right, eye larger"): the
-// keys and knobs leave the plate for the black margins either side of the meters (x 0 … 156 and 3044 … 3200, the
-// meters at MXL_SHIFT); the VFD tops the plate's right part and the eye fills the rest below it
+// keys and knobs move from the plate to the black margins on each side of the meters (x 0 … 156 and 3044 … 3200, the
+// meters at MXL_SHIFT). The VFD is at the top of the right part of the plate; the eye fills the rest below it.
 const MXL_VFD = 'translate(2008 47) scale(0.68) translate(-1600 -129)';
-/** the keys' column: each key (its label's top at y 192, the key's foot at 359) set at MXL_KEY_Y[i] */
+/** The column of keys in MXL: each key (the top of its label at y 192, its foot at 359) goes to MXL_KEY_Y[i]. */
 const MXL_KEY_X = 3122, MXL_KEY_S = 0.55, MXL_KEY_Y = [16, 114, 212, 310];
+/** Gives the transform of key b (index i) in the MXL column. */
 const mxlKey = (b: string, i: number) =>
   `translate(${MXL_KEY_X} ${MXL_KEY_Y[i]}) scale(${MXL_KEY_S}) translate(${-((BX[b] ?? 1385) + BW / 2)} -192)`;
-/** the plate: x 982 … 2218, the Lissajous square (1402 … 1798) in its middle */
+/** The MXL plate: x 982 … 2218, with the Lissajous square (1402 … 1798) in its middle. */
 const MXL_PLATE = 'M 994 4 H 2206 A 12 12 0 0 1 2218 16 V 404 A 12 12 0 0 1 2206 416 H 994 A 12 12 0 0 1 982 404 V 16 A 12 12 0 0 1 994 4 Z';
 
+/**
+ * Gives the SVG of the centre console. The first call registers the API card of its keys.
+ * Why: build-shell.ts draws it between the two meter pairs.
+ */
 export function renderCenterConsole(on: boolean): string {
   if (!hovering) { hovering = true; registerApiHover(consoleApi); }
   const mxl = document.body.classList.contains('theme-mxl');

@@ -1,28 +1,34 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * MONITOR level knob: a small knurled rotary pot beside the INPUT SELECTOR.
- * - Drives the system volume, as the keyboard's volume keys do (through the TAP), and
- *   follows them.
- * - Only on the panel while the Ward-Beck Audio Tap (localhost:8467) is online.
- * - Drag up / down or scroll to turn, double-click for the default, arrow keys when focused.
- * - Colours come from the --mk-* tokens in css/components/monitor-knob.css (one set per theme);
- *   its position per theme is set there too.
+ * The MONITOR level knob: a small knurled rotary pot beside the INPUT SELECTOR. The HP knob uses the same code.
+ * - The knob sets the system volume through the TAP, as the volume keys of the keyboard do. It also follows them.
+ * - The knob shows on the panel only while the Ward-Beck Audio Tap (localhost:8467) is online.
+ * - Drag up or down, or scroll, to turn it. Double-click for the default. Use the arrow keys when it has the focus.
+ * - The colours come from the --mk-* tokens in css/components/monitor-knob.css (one set for each theme).
+ *   That file also sets the position of the knob for each theme.
+ *
+ * Why: the operator must set the monitor level from the panel. The drawing, the input and the API card of
+ * the knob are one control, so they are in one file.
+ * Used by: app.ts, views/xtm/shell/center-console.ts, views/xtm/controls/index.ts, styleguide/controls.ts.
  */
 
 import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
 
-/** Pointer sweep: 0 at -135°, full at +135° (7 o'clock to 5 o'clock). */
+/** The sweep of the pointer: 0 at -135°, full at +135° (7 o'clock to 5 o'clock). */
 const SWEEP = 135;
+/** The radius of the level arc around the knob. */
 const ARC_R = 22;
 
+/** Gives the angle of the pointer for a level 0..1. Why: the drawing and the input use the same scale. */
 const angleOf = (level: number): number => -SWEEP + 2 * SWEEP * Math.max(0, Math.min(1, level));
 
+/** Gives x, y at radius r and angle deg (clockwise from 12 o'clock). Why: the arc and the ticks need points. */
 const polar = (r: number, deg: number): [number, number] => {
   const a = ((deg - 90) * Math.PI) / 180;
   return [r * Math.cos(a), r * Math.sin(a)];
 };
 
-/** Arc path at radius r from angle a0 to a1 (degrees, clockwise from 12 o'clock). */
+/** Gives the arc path at radius r from angle a0 to a1 (degrees, clockwise from 12 o'clock). Why: the track and the level arc. */
 function arcPath(r: number, a0: number, a1: number): string {
   if (a1 - a0 < 0.5) return '';
   const [x0, y0] = polar(r, a0);
@@ -31,7 +37,7 @@ function arcPath(r: number, a0: number, a1: number): string {
   return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
 
-/** Knurled barrel outline (count ribs). */
+/** Gives the outline of a knurled barrel with `count` ribs. Why: the knob body is knurled. */
 function knurlPath(r: number, depth: number, count: number): string {
   const n = count * 12;
   let d = '';
@@ -43,21 +49,25 @@ function knurlPath(r: number, depth: number, count: number): string {
   return d + 'Z';
 }
 
-/** What a knob is on the Audio Tap, for the card a resting pointer opens (src/app/api-hover.ts). */
+/**
+ * The API of a knob on the Audio Tap. Why: the API card shows it when the pointer rests on the knob
+ * (src/app/api-hover.ts).
+ */
 export interface KnobApi {
   module: string;
   does: string;
   path: string;
-  /** the exact JSON that sets the knob to `level` (0..1) */
+  /** Gives the exact JSON that sets the knob to `level` (0..1). */
   body(level: number): Record<string, unknown>;
-  /** the value as the knob shows it */
+  /** Gives the value as the knob shows it. */
   value(level: number): string;
   range: string;
   read: string;
 }
 
-/** A knob's identity: the MONITOR knob, or the HP knob opposite it (headphones on Cue/HP). */
+/** The identity of a knob: the MONITOR knob, or the HP knob opposite it (headphones on Cue/HP). Why: one code draws both. */
 export interface KnobId { id: string; label: string; cls?: string; api?: KnobApi }
+/** The MONITOR knob: the system volume (POST /api/system_volume). Why: the default knob of the panel. */
 export const MONITOR_KNOB: KnobId = {
   id: 'xtm_monitor_knob', label: 'MONITOR', api: {
     module: 'XTM-4 MONITOR',
@@ -66,6 +76,7 @@ export const MONITOR_KNOB: KnobId = {
     range: 'percent: 0 … 100; double-click: 70', read: '/api/system_volume → percent (and muted)',
   },
 };
+/** The HP knob: the level of the M475A headphone feed of the TAP (POST /api/headphones). Why: headphones on Cue/HP. */
 export const HP_KNOB: KnobId = {
   id: 'xtm_hp_knob', label: 'HP', cls: 'xtm-hp-knob', api: {
     module: 'XTM-4 HP',
@@ -75,8 +86,9 @@ export const HP_KNOB: KnobId = {
   },
 };
 
-/** Every bound knob, for the one API card resolver */
+/** Each bound knob. Why: one API card resolver serves all knobs. */
 const hovered: { k: KnobId; host: MonitorKnobHost; container: HTMLElement }[] = [];
+/** Adds a knob to the API card. Why: the first knob registers the one resolver; the next knobs only join the list. */
 function hoverKnob(k: KnobId, host: MonitorKnobHost, container: HTMLElement): void {
   if (!k.api) return;
   if (!hovered.length) {
@@ -93,7 +105,7 @@ function hoverKnob(k: KnobId, host: MonitorKnobHost, container: HTMLElement): vo
   hovered.push({ k, host, container });
 }
 
-/** SVG for the knob (hidden until the TAP is online). */
+/** Gives the SVG of the knob. Why: the shell draws it; CSS hides it until the TAP is online (class is-online). */
 export function renderMonitorKnob(k: KnobId = MONITOR_KNOB): string {
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((p) => {
     const a = angleOf(p);
@@ -132,25 +144,30 @@ export function renderMonitorKnob(k: KnobId = MONITOR_KNOB): string {
     </g>`;
 }
 
+/** The owner of the level that a knob turns. Why: the knob code does not know the API; the caller gives the level. */
 export interface MonitorKnobHost {
-  /** Current speaker level 0..1 */
+  /** Gives the current speaker level, 0..1. */
   level(): number;
-  /** Turn the speaker level (0..1) */
+  /** Sets the speaker level, 0..1. */
   setLevel(v: number): void;
-  /** Ward-Beck Audio Tap reachable */
+  /** Tells if the Ward-Beck Audio Tap is reachable. */
   online(): boolean;
-  /** Level used by double-click / Home-reset */
+  /** The level for a double-click, Enter or Space. */
   defaultLevel: number;
-  /** Subscribe to level / TAP changes */
+  /** Calls cb when the level or the TAP state changes. */
   subscribe?(cb: () => void): void;
 }
 
+/** Limits v to 0..1. */
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+/** Limits v to 0..1 and rounds it to 0.01. Why: the TAP takes whole percents, and equal values skip a repaint. */
 const snap = (v: number): number => Math.round(clamp01(v) * 100) / 100;
 
 /**
- * Wire the knob inside the XTM stage. Events are delegated on the container, so the
- * knob keeps working after the view rebuilds its SVG; sync() repaints whatever copy is live.
+ * Connects the knob in the XTM stage to its host: drag, wheel, double-click, keys and the API card.
+ *
+ * Why: the view builds its SVG again at each change. The events go to the container, so the knob continues to
+ * work after a rebuild. sync() paints the copy of the knob that is live now.
  */
 export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k: KnobId = MONITOR_KNOB): { sync(): void } {
   let shownLevel = -1;
@@ -199,7 +216,7 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k
     if (!el || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
-    // Ctrl-click (⌘ on macOS): straight to 0 (see docs/CTRL-CLICK.md)
+    // Ctrl-click (⌘ on macOS) sets 0 (see docs/CTRL-CLICK.md).
     if (e.ctrlKey || e.metaKey) { turnTo(0); sync(); return; }
     (el as SVGElement).focus({ preventScroll: true });
     drag = { y: e.clientY, v: snap(host.level()), id: e.pointerId };
@@ -209,7 +226,7 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k
 
   container.addEventListener('pointermove', (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
-    // 200 px for the full sweep; Shift for fine trim
+    // 200 px for the full sweep. Shift gives a fine trim.
     const perPx = e.shiftKey ? 0.001 : 0.005;
     turnTo(drag.v + (drag.y - e.clientY) * perPx);
   });
@@ -251,7 +268,7 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k
     else if (e.key === 'End') next = 1;
     else if (e.key === 'Enter' || e.key === ' ') next = host.defaultLevel;
     if (next === null) return;
-    // keep the panel's global ▲/▼ shortcuts off while the knob has focus
+    // Stop the global ▲/▼ shortcuts of the panel while the knob has the focus.
     e.preventDefault();
     e.stopPropagation();
     turnTo(next);
@@ -259,7 +276,7 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k
 
   hoverKnob(k, host, container);
   host.subscribe?.(sync);
-  // The router has no event for every TAP flip and the view may rebuild its SVG: a cheap poll catches both
+  // The router has no event for each change of the TAP, and the view can build its SVG again. A poll each 1 s finds both.
   setInterval(sync, 1000);
   sync();
   return { sync };

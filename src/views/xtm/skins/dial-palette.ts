@@ -1,8 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Dial face fill + ink colour per meter kind and power state. */
+/**
+ * The fill and the ink colour of a dial face, for each meter kind and power state.
+ *
+ * Why: the fill depends on the kind (VU or PPM), the power, the lamp, the dial background and the theme. One function
+ * holds the rules, so that all faces agree.
+ * Used by: views/xtm/meter/meter-shell.ts, views/xtm/shell/defs.ts.
+ */
 import { lampFill } from './lamps/index';
 
-/** European black PPM dial gradient */
+/** The gradient of the European black PPM dial. Why: the default PPM face. */
 export const BLACK_PPM_GRADIENT = `<radialGradient id="xblackppm" cx="50%" cy="38%" r="72%">
           <stop offset="0%" stop-color="#262c36"/>
           <stop offset="35%" stop-color="#181c22"/>
@@ -10,8 +16,13 @@ export const BLACK_PPM_GRADIENT = `<radialGradient id="xblackppm" cx="50%" cy="3
           <stop offset="100%" stop-color="#050608"/>
         </radialGradient>`;
 
+/** The fill and the ink of a dial face. */
 export interface DialPalette { fill: string; ink: string }
 
+/**
+ * Gives the fill and the ink of a dial face. In the Ward-Beck.ca theme, the amber lamp becomes amber_bottom.
+ * Why: the meter shell paints each face with it.
+ */
 export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string, dialBg = 'auto'): DialPalette {
   let fill = '#171512';
   let ink = '#141008';

@@ -1,7 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Meter chamber: recess shadow gradients, recess shadow overlay and molded bezel rim. */
+/**
+ * The meter chamber: the gradients of the recess shadows, the recess shadow overlay and the molded bezel rim.
+ *
+ * Why: each meter window sits in a recess behind glass and a bezel. The skins share these parts; CSS shows the
+ * bezel of each theme.
+ * Used by: views/xtm/meter/meter-shell.ts, views/xtm/shell/defs.ts.
+ */
 import { MW, MH } from '../layout/wbs-layout';
 
+/** The gradients and filters of the chamber and the bezels. Why: the shell <defs> holds them one time. */
 export const CHAMBER_GRADIENTS = `<linearGradient id="xch_top" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#000000" stop-opacity="0.68"/>
           <stop offset="45%" stop-color="#000000" stop-opacity="0.22"/>
@@ -172,7 +179,7 @@ export const CHAMBER_GRADIENTS = `<linearGradient id="xch_top" x1="0" y1="0" x2=
           <stop offset="100%" stop-color="#0b0c0d"/>
         </radialGradient>`;
 
-/** Chamber recess shadows; also closes the clip group opened by the face. */
+/** Gives the recess shadows and the glass sheen of a window. It also closes the clip group that the face opened. Why: meter-shell.ts draws them above the needle. */
 export function chamberShadows(x0: number, y0: number): string {
   return `
       <!-- Recessed Chamber Inner Glass Shadows (Standard Modern XTM Lighting) -->
@@ -186,24 +193,25 @@ export function chamberShadows(x0: number, y0: number): string {
     </g>`;
 }
 
-/** 
- * Bezel assembly:
- * - Sleek modern hairline rim for Ward-Beck.com (.modern-bezel)
- * - 3D molded Bakelite bezel for McCurdyRadio.ca (.bezel-mc, full thickness)
- * - 3D molded Bakelite bezel for Ward-Beck.ca (.bezel-wbs, 1/2 thickness of McCurdy)
- * Outer frame cutout has fill-rule="evenodd" so the meter aperture is 100% open and dials remain visible.
- * Half-moon needle hub cowl removed per specification.
+/**
+ * Gives the bezel of a meter window:
+ * - Ward-Beck.com: a thin modern rim (.modern-bezel).
+ * - McCurdyRadio.ca: a molded Bakelite bezel (.bezel-mc, full thickness).
+ * - Ward-Beck.ca: a molded Bakelite bezel (.bezel-wbs, half the thickness of the McCurdy bezel).
+ * The cut-out of the outer frame has fill-rule="evenodd", so the window is fully open and the dial shows.
+ * There is no half-moon cowl over the needle hub (as specified).
+ * Why: meter-shell.ts draws it as the top layer of each meter.
  */
 export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2): string {
-  // 1. McCurdyRadio.ca: Authentic Broadcast Console Bakelite Bezel (Broadcasting Aspect Ratio, matching uploaded_media_0 & PE1000-A)
+  // 1. McCurdyRadio.ca: the Bakelite bezel of a broadcast console (broadcast aspect ratio, as in uploaded_media_0 and PE1000-A).
   const bw_mc = 608;
-  const bh_mc = 360; // ends at y=407
-  const bx_mc = cx - 304; // 14px overlap outside MW=580 aperture (zero yellow ears)
+  const bh_mc = 360; // Ends at y = 407.
+  const bx_mc = cx - 304; // 14 px outside the MW = 580 window on each side (no yellow ears show).
   const by_mc = 47;
   const br_mc = 14;
 
   const ww = 548;
-  const wh = 212; // ends at y=277
+  const wh = 212; // Ends at y = 277.
   const wx = cx - 274;
   const wy = 65;
   const wr = 10;
@@ -212,20 +220,20 @@ export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2): stri
   const seamY_mc = 294;
   const screwY_mc = 345;
 
-  // Outer housing rectangle with window cutout (evenodd rule leaves dial open)
+  // The outer housing rectangle with the window cut-out (the evenodd rule keeps the dial open).
   const housingPathMc = `M ${bx_mc + br_mc} ${by_mc} h ${bw_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 ${br_mc} ${br_mc} v ${bh_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 -${br_mc} ${br_mc} h -${bw_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 -${br_mc} -${br_mc} v -${bh_mc - 2 * br_mc} a ${br_mc} ${br_mc} 0 0 1 ${br_mc} -${br_mc} Z M ${wx + wr} ${wy} h ${ww - 2 * wr} a ${wr} ${wr} 0 0 1 ${wr} ${wr} v ${wh - 2 * wr} a ${wr} ${wr} 0 0 1 -${wr} ${wr} h -${ww - 2 * wr} a ${wr} ${wr} 0 0 1 -${wr} -${wr} v -${wh - 2 * wr} a ${wr} ${wr} 0 0 1 ${wr} -${wr} Z`;
 
-  // 2. Ward-Beck.ca: 1/2 Border & Taller Lower Skirt Bezel (Proportional vintage lower bezel bar)
+  // 2. Ward-Beck.ca: a border of half the thickness and a taller lower skirt (a vintage lower bezel bar).
   const bw_wbs = 612;
   const bx_wbs = cx - 306;
   const by_wbs = 48;
-  const bh_wbs = 338;      // ends at y=386, giving a tall, proportional 110px lower bezel bar
+  const bh_wbs = 338;      // Ends at y = 386: a lower bezel bar of 110 px.
   const br_wbs = 10;
 
-  const ww_wbs = 576;      // thin 18px side border
+  const ww_wbs = 576;      // A thin side border of 18 px.
   const wx_wbs = cx - 288;
-  const wy_wbs = 65;       // aligns with y0=65 meter face to eliminate exposed plate edge
-  const wh_wbs = 211;      // ends at y=276
+  const wy_wbs = 65;       // Aligned with the meter face at y0 = 65, so no plate edge shows.
+  const wh_wbs = 211;      // Ends at y = 276.
   const wr_wbs = 7;
   const winBot_wbs = wy_wbs + wh_wbs; // 276
 

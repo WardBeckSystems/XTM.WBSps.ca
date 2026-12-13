@@ -1,10 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Per-frame needle rotation: direct transform writes, skipped when the angle has not moved. */
+/**
+ * Turns the needles at each frame. It writes the transform directly and skips a needle when its angle did not move.
+ *
+ * Why: the view runs at the frame rate. A write only on a change keeps the cost low. The PHASE needles of the VU
+ * meters are also here, because they are needles of the same meters.
+ * Used by: views/xtm-view.ts.
+ */
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 import { MX, PY } from '../layout/wbs-layout';
 import { vuAngle, ppmAngle, restAngle, vuFrac } from '../lib/scale-math';
 
-/** Target angles for meters 0..3 (VU A, PPM A, VU B, PPM B) */
+/** Gives the target angles of meters 0..3 (VU A, PPM A, VU B, PPM B); the rest angle when off. Why: the view calls it at each frame. */
 export function needleAngles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean): [number, number, number, number] {
   const vu = levels?.vu ?? [0, 0];
   const ppm = levels?.ppm ?? [-0.12, -0.12];
@@ -19,8 +25,9 @@ export function needleAngles(levels: MeterFrameTelemetry, on: boolean, fisam: bo
 }
 
 /**
- * PHASE needle position, 0..1 of the VU scale: 1 in phase (correlation +1), 0.5 out of phase (-1),
- * in between by the correlation (uncorrelated 0.75), 0 with nothing.
+ * Gives the position of the PHASE needle, 0..1 of the VU scale: 1 = in phase (correlation +1), 0.5 = out of phase
+ * (-1), between them by the correlation (0.75 = no correlation), 0 = no audio.
+ * Why: the VU meter shows the phase on its own scale.
  */
 export function phasePosition(corr: number, hasAudio: boolean): number {
   if (!hasAudio || !isFinite(corr)) return 0;
@@ -28,9 +35,10 @@ export function phasePosition(corr: number, hasAudio: boolean): number {
 }
 
 /**
- * The green needles on the two VU meters (meters 0 = A, 2 = B): each channel as a percentage of the
- * stronger one. The stronger always reads 100%, the other its share (half the level = 50%); equal
- * channels both read 100; nothing, both rest.
+ * Gives the positions of the green needles on the two VU meters (meter 0 = A, meter 2 = B): each channel as a
+ * percentage of the stronger channel. The stronger channel always shows 100 %, the other its part (half the level =
+ * 50 %). Equal channels both show 100 %. With no audio, both are at rest.
+ * Why: the green needles compare the two channels.
  */
 export function relativePositions(vuA: number, vuB: number, hasAudio: boolean): [number, number] {
   const a = Math.max(0, vuA || 0), b = Math.max(0, vuB || 0), top = Math.max(a, b);
@@ -38,11 +46,12 @@ export function relativePositions(vuA: number, vuB: number, hasAudio: boolean): 
   return [a / top, b / top];
 }
 
+/** Turns the two green needles (meters 0 and 2) when their angle changes. Why: the view calls it at each frame. */
 export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean, els: (SVGElement | null)[], last: number[], gains: readonly number[] = []): void {
   const rel = on ? relativePositions(levels?.vu?.[0] ?? 0, levels?.vu?.[1] ?? 0, !!levels?.hasAudio) : [0, 0];
   [0, 2].forEach((id, k) => {
     const p = rel[k]!;
-    // on the face's percentage scale: 100% = 0 VU, p% = 20·log10(p) VU
+    // On the percentage scale of the face: 100 % = 0 VU, p % = 20·log10(p) VU.
     const ang = (p > 0.01 ? vuAngle(vuFrac(20 * Math.log10(p)), fisam) : restAngle(fisam)) * (gains[id] ?? 1);
     if (Math.abs(ang - (last[k] ?? 999)) < 0.01) return;
     last[k] = ang;
@@ -51,8 +60,9 @@ export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisa
 }
 
 /**
- * Write changed angles to the needle groups; updates lastAngles in place. A meter's gain (its group's data-gain:
- * the MXL round and DIN housings sweep wider than the +-45 deg law) multiplies its angle.
+ * Writes the changed angles to the needle groups and updates lastAngles. The gain of a meter (data-gain of its group)
+ * multiplies its angle.
+ * Why: the MXL round and DIN housings move wider than the ±45° law.
  */
 export function applyNeedleAngles(angles: readonly number[], lastAngles: number[], needleEls: (SVGElement | null)[], gains: readonly number[] = []): void {
   for (let i = 0; i < 4; i++) {

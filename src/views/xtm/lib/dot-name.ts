@@ -1,19 +1,27 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * A name on a little red dot-matrix screen (user, 2026-12-04: "red DOT MATRIX … 16 chars … scrolling once
- * selected"): the XTM's 5×7 font in red, `cols` characters wide. A longer name shows its start and scrolls
- * through once its strip is selected (css/components/dot-name.css: .selected / [data-on="1"] around it).
+ * A name on a small red dot-matrix screen (user, 2026-12-04: "red DOT MATRIX … 16 chars … scrolling once
+ * selected"): the 5 × 7 font of the XTM in red, `cols` characters wide. A longer name shows its start. It scrolls
+ * when its strip is selected (css/components/dot-name.css: .selected / [data-on="1"] around it).
+ * The file also holds the colours of the dot screens and the yellow fault alarm.
+ *
+ * Why: the names on all modules must look the same and cost little to draw. This file is the one way to put a
+ * name or a fault on a dot screen.
+ * Used by: most module faces (through src/views/xtm/lib/dot-name), dot-step.ts, dot-select.ts, dot-keyboard.ts,
+ * styleguide/controls.ts and many views in src.
  */
 import { renderDotMatrix } from './dot-matrix';
 import { onLanguage } from '../../../../Rosetta.WBSps.ca/web/rosetta';
 
 /**
- * A screen's dots drawn once and copied (user, 2026-12-11: "render one, copy it paste it"): the same name on the same
- * screen is parsed once into a template and cloned for every picker that shows it (#65 #66: a TAP poll redrew hundreds
- * of pickers' screens, each its dots built as text and parsed again). Emptied when the language changes.
+ * The cache of drawn screens (user, 2026-12-11: "render one, copy it paste it"). The same name on the same screen is
+ * parsed one time into a template. Each picker that shows it gets a clone. The cache clears when the language changes.
+ *
+ * Why: #65 #66, a TAP poll drew the screens of hundreds of pickers again; each built its dots as text and parsed them again.
  */
 const drawn = new Map<string, HTMLTemplateElement>();
 onLanguage(() => drawn.clear());
+/** Puts the dots for `key` into `h`, from the cache or from html(). Why: the cache holds max. approx. 2000 screens, then clears. */
 function putDots(h: HTMLElement, key: string, html: () => string): void {
   let t = drawn.get(key);
   if (!t) {
@@ -23,50 +31,69 @@ function putDots(h: HTMLElement, key: string, html: () => string): void {
     drawn.set(key, t);
   }
   h.replaceChildren(t.content.cloneNode(true));
-  // a running name carries on from the wall clock (dotNameSvg), not from when it was first drawn
+  // A scrolling name continues from the wall clock (dotNameSvg), not from the time of its first draw.
   h.querySelectorAll<SVGGElement>('.dm-run').forEach((g) => {
     const dur = parseFloat(g.style.getPropertyValue('--dm-dur')) || 0;
     if (dur) g.style.setProperty('--dm-delay', `${(-((Date.now() / 1000) % dur)).toFixed(2)}s`);
   });
 }
 
+/** Red, lit dots: the default colour of a name. */
 export const DM_RED = '#ff3b2f';
+/** Red, unlit dots. */
 export const DM_RED_OFF = 'rgba(255, 59, 47, 0.08)';
-/** green: a screen whose setting is live (user, 2026-12-04: "it should go from red to green"; if it glows it goes) */
+/** Green: a screen with a live setting (user, 2026-12-04: "it should go from red to green"; if it glows it goes). */
 export const DM_GREEN = '#39ff6e';
+/** Green, unlit dots. */
 export const DM_GREEN_OFF = 'rgba(57, 255, 110, 0.08)';
-/** blue: the Bluetooth screens (user, 2026-12-04: "these should be blue dot matrix") */
+/** Blue: the Bluetooth screens (user, 2026-12-04: "these should be blue dot matrix"). */
 export const DM_BLUE = '#3aa8ff';
+/** Blue, unlit dots. */
 export const DM_BLUE_OFF = 'rgba(58, 168, 255, 0.09)';
-/** yellow: a user's label (user, 2026-12-05: "IF IT's YELLOW dot matrix it is a user label"), and blinking, two big
- *  lines of it, a fault that needs help (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING") */
+/**
+ * Yellow: a label of the user (user, 2026-12-05: "IF IT's YELLOW dot matrix it is a user label"). Two big blinking
+ * lines of yellow are a fault that needs help (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW BLINKING").
+ */
 export const DM_YELLOW = '#ffd21f';
+/** Yellow, unlit dots. */
 export const DM_YELLOW_OFF = 'rgba(255, 210, 31, 0.09)';
-/** black: dark dots on a lit glass, an LCD (user, 2026-12-12: the M4000's display "a blue screen like robins egg blue
- *  with black dotted text") */
+/**
+ * Black: dark dots on lit glass, as on an LCD (user, 2026-12-12: the display of the M4000 is "a blue screen like
+ * robins egg blue with black dotted text").
+ */
 export const DM_BLACK = '#0b1418';
+/** Black, unlit dots. */
 export const DM_BLACK_OFF = 'rgba(11, 20, 24, 0.07)';
+/** The width of one character cell, in dots (5 dots + 1.2 gap). */
 const PITCH = 6.2;
-const GAP = 3; // blank characters between the end of a scrolling name and its start again
+const GAP = 3; // the blank characters between the end of a scrolling name and its start again
 
+/** Escapes text for HTML. Why: names come from the user and the network. */
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** The screen's inside: an SVG `cols` characters wide, the name scrolling in it when it is longer. */
+/** The colour of a dot screen. Why: each colour has a meaning (red = name, green = live, yellow = user label or fault). */
 export type DotColour = 'red' | 'green' | 'blue' | 'yellow' | 'black';
-/** where a short name sits on its screen: from the left, or against the right (the second of a pair) */
+/** Where a short name is on its screen: from the left, or at the right (the second screen of a pair). */
 export type DotAlign = 'left' | 'right';
+/** The lit and unlit dot colours of each DotColour. */
 const INK: Record<DotColour, [string, string]> = { red: [DM_RED, DM_RED_OFF], green: [DM_GREEN, DM_GREEN_OFF], blue: [DM_BLUE, DM_BLUE_OFF], yellow: [DM_YELLOW, DM_YELLOW_OFF], black: [DM_BLACK, DM_BLACK_OFF] };
 
-/** Dot matrix is a fixed width, always (user, 2026-12-06: "the dot matrix is a fixed width always"; it replaces the
- *  2026-12-05 "cheat this to fit" squeeze): every character the same cell everywhere, never narrowed. A name longer than
- *  its screen shows its start and scrolls (when selected); a key label is shortened to fit instead (fitDots). */
+/**
+ * The short forms of key labels. The dot matrix always has a fixed width (user, 2026-12-06: "the dot matrix is a
+ * fixed width always"; this replaces the squeeze of 2026-12-05, "cheat this to fit"). Each character has the same
+ * cell everywhere and is never narrower. A name that is longer than its screen shows its start and scrolls (when
+ * selected). A key label gets a shorter form instead (fitDots).
+ */
 const ABBR: [RegExp, string][] = [
   [/^PROFESSIONAL$/, 'PRO'], [/^CONSUMER$/, 'CONSMR'], [/^NON-AUDIO$/, 'NONAUD'], [/^SAME AS A$/, 'SAME A'],
   [/^PHASE ?180$/, 'PH 180'], [/^INVALID$/, 'INVAL'], [/^(\d+(?:\.\d+)?) KHZ$/, '$1K'], [/^(\d+) HZ$/, '$1HZ'],
 ];
 
-/** `text` in at most `cols` dot-matrix cells, never squeezed: a known short form, else spaces, then inner vowels,
- *  dropped, else cut. */
+/**
+ * Gives `text` in max. `cols` dot-matrix cells, never squeezed. It tries a known short form, then removes the
+ * spaces, then the inner vowels, then cuts the text.
+ * Why: a key label must fit its key and stay readable.
+ */
 export function fitDots(text: string, cols: number): string {
   let t = text.replace(/\s+/g, ' ').trim();
   if (t.length <= cols) return t;
@@ -81,10 +108,14 @@ export function fitDots(text: string, cols: number): string {
   return t.slice(0, cols);
 }
 
+/**
+ * Gives the inside of a screen: an SVG `cols` characters wide. A longer name scrolls in it.
+ * Why: dotName, setDotName and setDotAlarm draw their rows with it.
+ */
 export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'red', align: DotAlign = 'left'): string {
   const [on, off] = INK[colour];
   const t = text.replace(/\s+/g, ' ').trim();
-  // the screen keeps its size (--dm-cols) and its cells: never more letters than it has (fixed width, always)
+  // The screen keeps its size (--dm-cols) and its cells: never more letters than cells (always a fixed width).
   const cols = screenCols;
   const fit = 'xMinYMid meet';
   const w = cols * PITCH - 1.2 + 1.6;
@@ -92,31 +123,33 @@ export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'r
   if (t.length <= cols) {
     return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">${renderDotMatrix(align === 'right' ? t.padStart(cols) : t.padEnd(cols), 0, 0, 1, on, off)}</svg>`;
   }
-  // the off dots stay put (the screen), the lit ones run: name, gap, name again, so the loop is seamless
+  // The unlit dots stay (the screen). The lit dots move: name, gap, name again, so the loop has no jump.
   const run = t + ' '.repeat(GAP) + t;
   const shift = (t.length + GAP) * PITCH;
   const dur = (t.length + GAP) * 0.28;
   return `<svg viewBox="${vb}" preserveAspectRatio="${fit}" aria-hidden="true">`
     + renderDotMatrix(' '.repeat(cols), 0, 0, 1, on, off)
-    // its phase from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"): a screen drawn again (a
-    // view's next poll) carries on where it was instead of starting over
+    // The phase comes from the wall clock (user, 2026-12-09: "continuous scrolling not restarting"). A screen that is
+    // drawn again (at the next poll of a view) continues from where it was. It does not start again.
     + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent')}</g></svg>`;
 }
 
-/** One row exactly as given, every space kept and nothing scrolled: ASCII art (the ADG-40's ART, ANC.WBSps.ca) */
+/** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII art (the ART of the ADG-40, ANC.WBSps.ca). */
 export function dotRow(text: string, cols = 16, colour: DotColour = 'red'): string {
   const [on, off] = INK[colour];
   const w = cols * PITCH - 1.2 + 1.6;
   return `<span class="dm-name" style="--dm-cols:${cols}" data-dm="${esc(text)}"><span class="dm-sr">${esc(text)}</span><svg viewBox="-0.8 -0.8 ${w.toFixed(1)} 7.6" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${renderDotMatrix(text.slice(0, cols).padEnd(cols), 0, 0, 1, on, off)}</svg></span>`;
 }
 
-/** A dot-matrix name as an element: the text stays readable to screen readers and as the tooltip. */
+/** Gives a dot-matrix name as an element. Why: the text stays readable for screen readers and as the tooltip. */
 export function dotName(text: string, cols = 16, cls = '', colour: DotColour = 'red'): string {
   return `<span class="dm-name${cls ? ` ${cls}` : ''}" style="--dm-cols:${cols}" data-dm="${esc(text)}" title="${esc(text)}"><span class="dm-sr">${esc(text)}</span>${dotNameSvg(text, cols, colour)}</span>`;
 }
 
-/** Put a name on an existing screen, redrawing only when it changed. */
-/** `text` in two lines of `cols`: whole words where they fit, a long word broken; the second line keeps the rest. */
+/**
+ * Gives `text` on two lines of `cols`: whole words where they fit, else a long word is broken. The second line
+ * keeps the rest. Why: two-row screens (setDotName with rows 2, the NDI faces).
+ */
 export function twoLines(text: string, cols: number): [string, string] {
   const t = text.replace(/\s+/g, ' ').trim();
   if (t.length <= cols) return [t, ''];
@@ -124,7 +157,11 @@ export function twoLines(text: string, cols: number): [string, string] {
   return cut > 0 ? [t.slice(0, cut), t.slice(cut + 1)] : [t.slice(0, cols), t.slice(cols)];
 }
 
-/** `rows` 2: the name in two lines, the second scrolling when it is still longer (user, 2026-12-05: "two rows") */
+/**
+ * Puts a name on a screen that exists. It draws again only when the name, colour, rows or alignment changed.
+ * With `rows` 2, the name is on two lines; the second line scrolls when it is still too long (user, 2026-12-05: "two rows").
+ * Why: views call it at each poll; most polls change nothing.
+ */
 export function setDotName(el: Element | null, text: string, cols = 16, colour: DotColour = 'red', rows: 1 | 2 = 1, align: DotAlign = 'left'): void {
   if (!el || ((el as HTMLElement).dataset.dm === text && ((el as HTMLElement).dataset.dmInk ?? 'red') === colour && +((el as HTMLElement).dataset.dmRows ?? 1) === rows && ((el as HTMLElement).dataset.dmAlign ?? 'left') === align)) return;
   const h = el as HTMLElement;
@@ -147,11 +184,16 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
 }
 
 /**
- * A fault on a screen: two lines of big bright yellow, blinking (user, 2026-12-04: "TWO LINES OF BIG BRIGHT YELLOW
- * BLINKING I NEED HELP" … "PUT IT IN THE DOT MATRIX"). The fault's head (before its ':') in capitals, words filled
- * into two lines of `cols`; the whole message is the tooltip. Redrawn only when it changed (the blink runs on).
- * Its text is a `role="alert"` node, inserted once per alarm (the blink is CSS, nothing re-inserts it), so a screen
- * reader announces each fault once and never while it blinks (product review S9, XTM#53); a new message is a new one.
+ * Shows a fault on a screen: two lines of big, bright, blinking yellow (user, 2026-12-04: "TWO LINES OF BIG BRIGHT
+ * YELLOW BLINKING I NEED HELP" … "PUT IT IN THE DOT MATRIX").
+ * - The head of the fault (before its ':') shows in capitals, its words on two lines of `cols`.
+ * - The whole message is the tooltip.
+ * - It draws again only when the message changes, so the blink continues.
+ * - The text is a `role="alert"` node. It goes in one time for each alarm (CSS makes the blink; no code inserts it
+ *   again). Thus a screen reader reads each fault one time and not during the blink (product review S9, XTM#53).
+ *   A new message is a new alert.
+ *
+ * Why: a fault must be clear to see and to hear on the module where it occurs.
  */
 export function setDotAlarm(el: Element | null, message: string, cols = 10): void {
   if (!el || (el as HTMLElement).dataset.dmAlarm === message) return;
@@ -171,7 +213,7 @@ export function setDotAlarm(el: Element | null, message: string, cols = 10): voi
   h.innerHTML = `<span class="dm-sr" role="alert">${esc(message)}</span>` + lines.map((t) => `<span class="dm-alarm-line">${dotNameSvg(t.slice(0, cols), cols, 'yellow')}</span>`).join('');
 }
 
-/** The screen back to plain text after a fault. */
+/** Removes the fault from a screen and empties it. Why: the next setDotName draws the name again. */
 export function clearDotAlarm(el: Element | null): void {
   const h = el as HTMLElement | null;
   if (!h?.dataset.dmAlarm) return;

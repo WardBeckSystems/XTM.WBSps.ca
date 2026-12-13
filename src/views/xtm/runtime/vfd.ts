@@ -1,22 +1,29 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * VFD dot-matrix display: 8-character text for the current state (flash message,
- * setup text, loss-of-signal warning, or the loudness / WardBeck / Systems cycle, MEDIA / EXCHANGE / LAYER in the MXL theme)
- * and its dot-matrix markup centred in the window.
+ * The VFD dot-matrix display: the 8-character text for the current state, and its dot-matrix markup centred in the
+ * window. The states are: a flash message, the setup text, the loss-of-signal warning, or the cycle of the loudness
+ * and the brand words (WardBeck / Systems, or MEDIA / EXCHANGE / LAYER in the MXL theme).
+ * The file also gives the status title of the mode.
+ *
+ * Why: the view asks at each frame what the VFD shows. The rules of the text are in one file.
+ * Used by: views/xtm-view.ts.
  */
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 import type { XtmModel } from '../../../models/xtm-model';
 import { DISP, VFD_PITCH } from '../layout/wbs-layout';
 import { renderDotMatrix } from '../lib/dot-matrix';
 
+/** One frame of the VFD: the 8 characters and the lit and unlit dot colours. */
 export interface VfdFrame { txt: string; on: string; off: string }
 
+/** The green VFD colours. */
 const VFD_ON = '#c8f53c';
 const VFD_OFF = 'rgba(150,200,60,.06)';
+/** The amber colours of the warning. */
 const WARN_ON = '#fbbf24';
 const WARN_OFF = 'rgba(251,191,36,.08)';
 
-/** Loudness reading for the configured VFD metric */
+/** Gives the loudness value for the VFD metric of the model (LUFS I, S, M or LRA), max. 8 characters. */
 function loudnessText(model: XtmModel, levels: MeterFrameTelemetry): string {
   const metric = model.vfdMetric || 'lufs';
   let val = -60;
@@ -48,6 +55,7 @@ function loudnessText(model: XtmModel, levels: MeterFrameTelemetry): string {
   return '-INF ' + suffix;
 }
 
+/** Gives the VFD frame for the model, the levels and the time. Why: the view calls it at each frame. */
 export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: number, signalLost: boolean): VfdFrame {
   const on = model.power;
   if (!on) return { txt: '        ', on: VFD_ON, off: VFD_OFF };
@@ -57,7 +65,7 @@ export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: numb
     const warnPhase = Math.floor((now % 1600) / 800);
     return { txt: warnPhase === 0 ? 'LOSS OF ' : ' SIGNAL ', on: WARN_ON, off: WARN_OFF };
   }
-  // the brand words after the reading: WardBeck Systems, or in the MXL theme the MEDIA EXCHANGE LAYER (user, 2026-12-10)
+  // The brand words after the value: WardBeck Systems, or MEDIA EXCHANGE LAYER in the MXL theme (user, 2026-12-10).
   const words = typeof document !== 'undefined' && document.body?.classList.contains('theme-mxl')
     ? [' MEDIA  ', 'EXCHANGE', ' LAYER  '] : ['WardBeck', 'Systems '];
   const phaseMs = now % (4000 + words.length * 1000);
@@ -65,7 +73,7 @@ export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: numb
   return { txt, on: VFD_ON, off: VFD_OFF };
 }
 
-/** Dot-matrix markup for the text, centred in the VFD window */
+/** Gives the dot-matrix markup of the frame, centred in the VFD window. Why: the view writes it when the text changes. */
 export function renderVfd(f: VfdFrame): string {
   const p = VFD_PITCH;
   const w8 = (8 * 6.2 - 1.2) * p;
@@ -74,7 +82,7 @@ export function renderVfd(f: VfdFrame): string {
   return renderDotMatrix(f.txt, dx, dy, p, f.on, f.off);
 }
 
-/** Status title for the current mode (#xtm_mode_title) */
+/** Gives the status title of the current mode (#xtm_mode_title). Why: the view shows it above the panel. */
 export function modeTitle(model: XtmModel, signalLost: boolean): string {
   if (signalLost) return '⚠ LOSS OF SIGNAL (NO AUDIO DETECTED)';
   if (model) {

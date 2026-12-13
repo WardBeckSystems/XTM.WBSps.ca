@@ -1,7 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Warm incandescent tungsten & vintage golden honey VU dial lamps. */
+/**
+ * The warm filament lamps: tungsten and vintage golden honey.
+ *
+ * Why: each lamp colour family has its own file, so that a new colour is one new file.
+ * Used by: skins/lamps/index.ts.
+ */
 import type { LampVariant } from './lamp-types';
 
+/** The tungsten lamp. Why: dialLamp "tungsten". */
 export const TUNGSTEN_LAMP: LampVariant = {
   id: 'tungsten',
   gradientId: 'xtungsten',
@@ -17,6 +23,7 @@ export const TUNGSTEN_LAMP: LampVariant = {
         </radialGradient>`
 };
 
+/** The golden honey lamp. Why: dialLamp "golden". */
 export const GOLDEN_LAMP: LampVariant = {
   id: 'golden',
   gradientId: 'xgolden',

@@ -1,22 +1,24 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * McCurdy Centre Console Sections:
- * 1. McCurdyRadio.com (ATS-100 Cream Console):
- *    - Authentic red 2-digit LED RANGE window (xmc_digits)
- *    - UP / DOWN arrows
- *    - Blue INPUT box with four phone jacks, one per input (INPUT_1 … INPUT_4)
- * 2. McCurdyRadio.ca (Studio Broadcast All-Blue Panel):
- *    - 31-step dual-concentric attenuator knob matching McCurdy SA14023 Model 023
- *      with outer scale (-50 to +10, yellow -20 at 9 o'clock), inner scale (-30 to +30),
- *      radial ticks, silver skirt with black pointer, 14 scalloped barrel flutes, and gold center cap
- *    - Bat-handle toggle switch (MTR / CAL / MON)
- *    - Push-button input selectors 1, 2, 3, 4 below
- *    - Model SA14023 silkscreen marking
- *    - NO red digital RANGE digits (reserved strictly for .com ATS-100 look)
+ * The centre console sections of the McCurdy themes:
+ * 1. McCurdyRadio.com (the ATS-100 cream console):
+ *    - The red 2-digit LED RANGE window (xmc_digits).
+ *    - The UP / DOWN arrows.
+ *    - The blue INPUT box with four phone jacks, one for each input (INPUT_1 … INPUT_4).
+ * 2. McCurdyRadio.ca (the all-blue studio panel):
+ *    - The 31-step attenuator knob with two concentric scales, as on the McCurdy SA14023 Model 023: the outer scale
+ *      -50 to +10 (-20 at 9 o'clock), the inner scale -30 to +30, radial ticks, a silver skirt with a black pointer,
+ *      a barrel with 14 flutes and a gold rim with a yellow cap.
+ *    - The push-button input selectors 1, 2, 3, 4 below the knob.
+ *    - No red RANGE digits (only the .com ATS-100 has them).
+ *
+ * Why: each McCurdy theme has its own centre. CSS shows one of the two (mc-com-only, mc-ca-only).
+ * Used by: views/xtm/shell/center-console.ts, views/xtm-view.ts.
  */
 import { inputCaption } from '../../../../app/input-assign';
 import { MC_WIN } from '../../layout/mccurdy-layout';
 
+/** Gives the outline of a fluted barrel (count flutes of fluteDepth on radius baseR), centred on 0, 0. */
 function buildFlutedPath(baseR: number, fluteDepth: number, count: number): string {
   const samples = count * 16;
   let d = '';
@@ -30,7 +32,7 @@ function buildFlutedPath(baseR: number, fluteDepth: number, count: number): stri
   return d + ' Z';
 }
 
-/** 1. McCurdyRadio.com (ATS-100 Cream Console - Reverted to authentic style before) */
+/** Gives the SVG of the McCurdyRadio.com centre (the ATS-100 cream console). Why: the theme-mccurdy centre. */
 export function renderMcCurdyComCenter(): string {
   const font = `font-family="Helvetica, Arial, sans-serif" font-weight="700"`;
   const W = MC_WIN;
@@ -70,25 +72,25 @@ export function renderMcCurdyComCenter(): string {
     </g>`;
 }
 
-/** 2. McCurdyRadio.ca (Studio Broadcast All-Blue Panel with Centered Attenuator & Input Selectors Below) */
+/** Gives the SVG of the McCurdyRadio.ca centre (the all-blue panel, the attenuator in the centre, the input selectors below). Why: the McCurdy .ca theme. */
 export function renderMcCurdyCaCenter(): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
 
-  // Centered horizontally in center bay (x: 1350 to 1850 -> center 1600)
-  // Scaled 30% larger, positioned with ky = 186 to leave clean clearance for input buttons below (by = 374)
+  // Centred horizontally in the centre bay (x 1350 to 1850, centre 1600).
+  // 30 % larger. ky = 186 leaves space for the input buttons below (by = 374).
   const kx = 1600, ky = 186;
 
   let scaleTicks = '';
   let scaleInnerNums = '';
   let scaleOuterNums = '';
 
-  // 31 steps spanning 270° clockwise from 135° (4:30) to 405° = 45° (1:30)
-  // Step 0:  135° (4:30)  -> Outer: -50, Inner: -30
-  // Step 5:  180° (6:00)  -> Outer: -40, Inner: -20
-  // Step 15: 270° (9:00)  -> Outer: -20, Inner: 0 (Horizontal Left)
-  // Step 25: 360° (12:00) -> Outer: 0,   Inner: +20 (Center Top)
-  // Step 30: 405° (1:30)  -> Outer: +10, Inner: +30
-  // All radii scaled 30% larger (1.30x)
+  // 31 steps in 270°, clockwise from 135° (4:30) to 405° = 45° (1:30).
+  // Step 0:  135° (4:30)  -> outer -50, inner -30
+  // Step 5:  180° (6:00)  -> outer -40, inner -20
+  // Step 15: 270° (9:00)  -> outer -20, inner 0 (horizontal, left)
+  // Step 25: 360° (12:00) -> outer 0,   inner +20 (centre, top)
+  // Step 30: 405° (1:30)  -> outer +10, inner +30
+  // All radii are 30 % larger (× 1.30).
   const rOuterNum = 164;
   const rTickOut = 150;
   const rTickInMajor = 135;
@@ -110,7 +112,7 @@ export function renderMcCurdyCaCenter(): string {
     const isMajor = (i % 5 === 0);
     const rIn = isMajor ? rTickInMajor : rTickInMinor;
 
-    // Radial Ticks (pointing from center outward directly on chassis panel)
+    // The radial ticks (from the centre outward, on the panel).
     const x1 = (kx + rIn * sin).toFixed(1);
     const y1 = (ky - rIn * cos).toFixed(1);
     const x2 = (kx + rTickOut * sin).toFixed(1);
@@ -118,18 +120,18 @@ export function renderMcCurdyCaCenter(): string {
 
     scaleTicks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="${isMajor ? '2.2' : '1.3'}" stroke-opacity="${isMajor ? '0.95' : '0.8'}"/>`;
 
-    // Inner Scale Numbers (r=120)
+    // The numbers of the inner scale (r = 120).
     const inX = (kx + rInnerNum * sin).toFixed(1);
     const inY = (ky - rInnerNum * cos + 3.5).toFixed(1);
     scaleInnerNums += `<text x="${inX}" y="${inY}" font-size="${Math.abs(inVal) >= 10 ? '10' : '11'}" font-weight="700" fill="#cbd5e1" text-anchor="middle">${inStr}</text>`;
 
-    // Outer Scale Numbers (r=164)
+    // The numbers of the outer scale (r = 164).
     const outX = (kx + rOuterNum * sin).toFixed(1);
     const outY = (ky - rOuterNum * cos + 4.0).toFixed(1);
     scaleOuterNums += `<text x="${outX}" y="${outY}" font-size="${Math.abs(outVal) >= 10 ? '11' : '12'}" font-weight="800" fill="#f8fafc" text-anchor="middle">${outStr}</text>`;
   }
 
-  // 14 Flute barrel (scaled 30%: baseRadius=63.7, fluteDepth=3.38, count=14)
+  // The barrel with 14 flutes (30 % larger: baseRadius = 63.7, fluteDepth = 3.38, count = 14).
   const fluteD = buildFlutedPath(63.7, 3.38, 14);
   let grooves = '';
   for (let g = 0; g < 14; g++) {
@@ -222,6 +224,7 @@ export function renderMcCurdyCaCenter(): string {
     </g>`;
 }
 
+/** Gives both McCurdy centres. Why: the centre console draws both; CSS shows the one of the theme. */
 export function renderMcCurdyCenter(): string {
   return renderMcCurdyComCenter() + renderMcCurdyCaCenter();
 }

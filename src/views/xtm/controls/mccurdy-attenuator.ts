@@ -1,13 +1,21 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * McCurdy Radio Extended Range 31-Step Dual-Scale Attenuator (Model 023 / SA14023):
- * - Light-grey / warm ivory circular skirt base (r=95).
- * - 14-flute scalloped grip barrel (baseRadius=65.5, fluteDepth=2.6, 14 flutes) with molded groove lines.
- * - Cadmium yellow bezel ring with specular highlight & textured yellow cap disc.
- * - Solid black index pointer on skirt + hollow black pointer triangle on yellow cap.
- * - Dual-concentric 31-step scale ring (-50 to +10 inner, -30 to +30 outer).
+ * The McCurdy Radio extended-range 31-step attenuator with two scales (Model 023 / SA14023):
+ * - A light-grey skirt (r = 60).
+ * - A barrel with 14 flutes and molded grooves.
+ * - A cadmium-yellow bezel ring with a highlight, and a yellow cap.
+ * - A black index pointer on the skirt and a hollow black triangle on the cap.
+ * - A ring of two concentric 31-step scales (-30 to +30 inner, -50 to +10 outer).
+ *
+ * Why: the dual-knob section, the dual-channel centre and the style guide show the same knob.
+ * Used by: controls/mccurdy-dual-knobs.ts, controls/mccurdy-dual-channel-center.ts, controls/index.ts,
+ * styleguide/controls.ts.
  */
 
+/**
+ * Gives the SVG path of a fluted knob outline: a circle of baseRadius with fluteCount waves of fluteDepth.
+ * Why: the barrel of the attenuator has flutes. The path is centred on 0, 0.
+ */
 export function buildFlutedKnobPath(baseRadius: number, fluteDepth: number, fluteCount: number): string {
   const samples = fluteCount * 16;
   let d = '';
@@ -21,12 +29,16 @@ export function buildFlutedKnobPath(baseRadius: number, fluteDepth: number, flut
   return d + ' Z';
 }
 
+/**
+ * Gives the SVG of the two concentric scales around the attenuator.
+ * Why: the active range ('low' = outer scale, 'high' = inner scale) shows bright; the other scale shows dim.
+ */
 export function renderMcCurdyDualScale(cx: number, cy: number, activeRange: 'low' | 'high' = 'low', color = '#edeae0'): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
   let s = `<g class="mccurdy-dual-scale" ${font} font-weight="700">`;
 
-  // 31 detents: 337.5° total span = 11.25° per step (from -258.75° to +78.75°)
-  // Click 15 = -90° (9 o'clock)
+  // 31 detents in 337.5° = 11.25° for each step (from -258.75° to +78.75°).
+  // Click 15 = -90° (9 o'clock).
   for (let i = 0; i <= 30; i++) {
     const deg = -258.75 + i * 11.25;
     const rad = ((deg - 90) * Math.PI) / 180;
@@ -36,7 +48,7 @@ export function renderMcCurdyDualScale(cx: number, cy: number, activeRange: 'low
     const lowStr = (lowVal > 0 ? '+' : '') + lowVal;
     const highStr = (highVal > 0 ? '+' : '') + highVal;
 
-    // Tick lines
+    // The tick lines.
     const x1 = cx + 62 * Math.cos(rad);
     const y1 = cy + 62 * Math.sin(rad);
     const x2 = cx + 69.5 * Math.cos(rad);
@@ -44,13 +56,13 @@ export function renderMcCurdyDualScale(cx: number, cy: number, activeRange: 'low
 
     s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${i % 5 === 0 ? '1.8' : '1.1'}" />`;
 
-    // Inner Scale Numbers (r=79.5)
+    // The numbers of the inner scale (r = 79.5).
     const inX = cx + 79.5 * Math.cos(rad);
     const inY = cy + 79.5 * Math.sin(rad);
     const inOpacity = activeRange === 'high' ? '1' : '0.45';
     s += `<text x="${inX.toFixed(1)}" y="${(inY + 3.5).toFixed(1)}" font-size="${Math.abs(highVal) >= 10 ? '9.5' : '10.5'}" fill="${color}" fill-opacity="${inOpacity}" text-anchor="middle">${highStr}</text>`;
 
-    // Outer Scale Numbers (r=96.5)
+    // The numbers of the outer scale (r = 96.5).
     const outX = cx + 96.5 * Math.cos(rad);
     const outY = cy + 96.5 * Math.sin(rad);
     const outOpacity = activeRange === 'low' ? '1' : '0.45';
@@ -61,10 +73,11 @@ export function renderMcCurdyDualScale(cx: number, cy: number, activeRange: 'low
   return s;
 }
 
+/** Gives the SVG of the attenuator knob, turned by angleDeg. Why: the knob shows the step of the attenuator. */
 export function renderMcCurdyAttenuatorKnob(cx: number, cy: number, angleDeg = -90): string {
   const flutePath = buildFlutedKnobPath(41.5, 2.0, 14);
 
-  // 14 molded radial groove lines on barrel flutes
+  // 14 molded radial grooves on the flutes of the barrel.
   let grooves = '';
   for (let i = 0; i < 14; i++) {
     const angle = (i * 360) / 14 + 360 / 28;

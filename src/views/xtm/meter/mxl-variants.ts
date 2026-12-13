@@ -1,35 +1,41 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The MXL theme's seven panel-meter housings, stepped by a click on any MXL logo (user, 2026-12-04, from a
- * contact sheet of COS φ panel meters): three round-bezel meters, two DIN squares with the pivot in the middle,
- * two quadrants with the pivot in a corner. Each carries its sweep: the ±45 deg law of every scale and needle
- * is widened by sweep / 90 (round and DIN about 240 deg, quadrants 90 deg turned onto the corner).
+ * The panel-meter housings of the MXL theme. A click on an MXL logo selects the next one (user, 2026-12-04, from a
+ * contact sheet of COS φ panel meters): round-bezel meters, DIN squares with the pivot in the middle, and quadrants
+ * with the pivot in a corner. Each housing has its sweep: the ±45° law of each scale and needle is made wider by
+ * sweep / 90 (round and DIN approx. 240°, quadrants 90° turned onto the corner).
  *
- * All the MXL meters (the four VU / PPM meters and the COS φ phase meter in the centre unit) wear the same one.
+ * All MXL meters (the four VU / PPM meters and the COS φ phase meter in the centre unit) use the same housing.
  *
- * More of them (user, 2026-12-04: "many square alternates … round with left bend right bend … some scale
- * options"): the quadrants mirrored (pivot bottom left, the sweep bending right), round dials with a quadrant
- * sweep bending left or right, and more sizes. The scales step on their own (a click on a meter's caption):
+ * More housings (user, 2026-12-04: "many square alternates … round with left bend right bend … some scale
+ * options"): mirrored quadrants (pivot at the bottom left, the sweep bends right), round dials with a quadrant
+ * sweep that bends left or right, and more sizes. The scales change separately (a click on the caption of a meter):
  * the sweep of the centred meters, the PPM standard, and the COS φ range.
+ *
+ * Why: the housing and the scale options are settings of the browser. The MXL meters, the Phase faces and the model
+ * bindings read them from one file.
+ * Used by: views/xtm/meter/mxl-square.ts, app/model-bindings.ts, and the faces of Phase (mxl-phase.ts, mxl-lissajous.ts).
  */
 
-/** bend: a round dial with a quadrant's corner pivot and 90 deg sweep */
+/** The kind of housing. 'bend' is a round dial with the corner pivot and the 90° sweep of a quadrant. */
 export type MxlHousing = 'round' | 'din' | 'quad' | 'bend';
 
+/** One housing on the contact sheet. */
 export interface MxlVariant {
-  /** the type on the contact sheet */
+  /** The type on the contact sheet. */
   name: string;
   housing: MxlHousing;
-  /** of the full housing (396 console units, MXL_FULL, for the VU / PPM meters) */
+  /** The size as a part of the full housing (396 console units, MXL_FULL, for the VU / PPM meters). */
   size: number;
-  /** total sweep, degrees */
+  /** The total sweep, in degrees. */
   sweep: number;
-  /** quadrants: a raised cover plate over the pivot (else a flush zero screw) */
+  /** Quadrants: a raised cover plate over the pivot (else a flush zero screw). */
   cover?: boolean;
-  /** quadrant and bend: the pivot bottom left, the sweep bending right (else bottom right, bending left) */
+  /** Quadrant and bend: the pivot at the bottom left, the sweep bends right (else bottom right, bends left). */
   right?: boolean;
 }
 
+/** All housings, in the order of the clicks. */
 export const MXL_VARIANTS: readonly MxlVariant[] = [
   { name: 'L120', housing: 'round', size: 1.0, sweep: 240 },
   { name: 'L96', housing: 'round', size: 0.9, sweep: 240 },
@@ -49,10 +55,12 @@ export const MXL_VARIANTS: readonly MxlVariant[] = [
   { name: 'F72B-R', housing: 'quad', size: 1.0, sweep: 90, cover: true, right: true }
 ];
 
+/** The localStorage key of the housing. */
 const KEY = 'xtm.mxl.meter.v2';
-/** F72B, the covered quadrant: the MXL meter until the first click */
+/** F72B, the covered quadrant: the MXL meter until the first click. */
 const DEFAULT = MXL_VARIANTS.findIndex((v) => v.name === 'F72B');
 
+/** Gives the index of the housing that the browser keeps (the default when none or invalid). */
 export function mxlVariantIndex(): number {
   try {
     const n = Number(localStorage.getItem(KEY));
@@ -60,34 +68,43 @@ export function mxlVariantIndex(): number {
   } catch { return DEFAULT; }
 }
 
+/** Gives the current housing. Why: the MXL meters draw with it. */
 export function mxlVariant(): MxlVariant {
   return MXL_VARIANTS[mxlVariantIndex()]!;
 }
 
-/** The next housing (wraps); kept per browser */
+/** Selects and gives the next housing (after the last comes the first). The browser keeps it. Why: a click on an MXL logo. */
 export function nextMxlVariant(): MxlVariant {
   const n = (mxlVariantIndex() + 1) % MXL_VARIANTS.length;
   try { localStorage.setItem(KEY, String(n)); } catch { /* storage blocked */ }
   return MXL_VARIANTS[n]!;
 }
 
-/** Needle and engraving angles: the ±45 deg law times this (a centred meter's sweep as its scale option sets) */
+/**
+ * Gives the gain of the needle and engraving angles: the ±45° law times this value. For a centred meter (round,
+ * DIN), the sweep option sets it when not 0. Why: the needles and the scales use the same gain.
+ */
 export function mxlGain(v: MxlVariant): number {
   const s = mxlSweep();
   return (v.housing === 'round' || v.housing === 'din') && s ? s / 90 : v.sweep / 90;
 }
 
-/* ---- the scale options, stepped by a click on a meter's caption ---- */
+/* ---- The scale options. A click on the caption of a meter selects the next option. ---- */
+/** Reads a localStorage key (null when the storage is blocked). */
 const ls = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
+/** Writes a localStorage key (nothing when the storage is blocked). */
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
-/** The centred meters' sweep (round and DIN): 0 = the housing's own (240 / 232 deg) */
+/** The sweep options of the centred meters (round and DIN). 0 = the sweep of the housing (240° / 232°). */
 export const MXL_SWEEPS = [0, 90, 120, 270] as const;
+/** The localStorage key of the sweep. */
 const SWEEP_KEY = 'xtm.mxl.sweep.v1';
+/** Gives the sweep option that the browser keeps (0 when none). */
 export function mxlSweep(): number {
   const n = Number(ls(SWEEP_KEY));
   return (MXL_SWEEPS as readonly number[]).includes(n) ? n : 0;
 }
+/** Selects and gives the next sweep option. Why: a click on the caption of a centred meter. */
 export function nextMxlSweep(): number {
   const i = (MXL_SWEEPS as readonly number[]).indexOf(mxlSweep());
   const n = MXL_SWEEPS[(i + 1) % MXL_SWEEPS.length]!;
@@ -95,10 +112,13 @@ export function nextMxlSweep(): number {
   return n;
 }
 
-/** The COS φ range: full (−1 … 1 … −1, the stereo correlation) or the sheet's power factor (.5 LEAD … 1 … .5 LAG) */
+/** The COS φ range: full (−1 … 1 … −1, the stereo correlation) or the power factor of the sheet (.5 LEAD … 1 … .5 LAG). */
 export type MxlCosScale = 'full' | 'pf';
+/** The localStorage key of the COS φ range. */
 const COS_KEY = 'xtm.mxl.cos.v1';
+/** Gives the COS φ range that the browser keeps. Why: the COS φ meter draws its scale with it. */
 export function mxlCosScale(): MxlCosScale { return ls(COS_KEY) === 'pf' ? 'pf' : 'full'; }
+/** Selects and gives the other COS φ range. Why: a click on the caption of the COS φ meter. */
 export function nextMxlCosScale(): MxlCosScale {
   const n: MxlCosScale = mxlCosScale() === 'pf' ? 'full' : 'pf';
   lsSet(COS_KEY, n);

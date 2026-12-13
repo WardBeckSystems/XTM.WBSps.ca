@@ -1,27 +1,32 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * McCurdy Dual-Channel 19" 2U Center Console Section:
- * Sourced from wbs_mccurdy_dual_channel_19_2u_metering_panel.html:
- * - Folded sheet metal hairline bezel frame.
- * - 31-step dual-concentric attenuator knob with all physical details (14 flutes, grooves, yellow cap, hollow triangle pointer).
- * - Chrome bat-handle toggle switch / stick positioned directly BELOW the knob.
- * - 2-position Range switch cluster (-50 TO +10 and -30 TO +30) with guidance routing lines.
- * - Blue 1 INPUT 2 dual phone jack block.
+ * The centre section of the McCurdy dual-channel 19" 2U panel.
+ * The source is wbs_mccurdy_dual_channel_19_2u_metering_panel.html:
+ * - A thin frame of folded sheet metal.
+ * - The 31-step attenuator knob with two concentric scales (14 flutes, grooves, yellow cap, hollow triangle pointer).
+ * - The chrome bat-handle toggle switch at the upper right.
+ * - The 2-position range switch (-50 TO +10 and -30 TO +30) below the knob, with its guide lines.
+ * - The blue "1 INPUT 2" block of two phone jacks. The jacks are the MODE and SOURCE buttons.
+ *
+ * Why: the McCurdy centre console shows these parts as one panel. This file puts the parts together.
+ * Used by: controls/index.ts.
  */
 
 import { renderMcCurdyDualScale, renderMcCurdyAttenuatorKnob } from './mccurdy-attenuator';
 import { renderMcCurdyRangeSwitch } from './mccurdy-range-switch';
 import { renderMcCurdyToggleSwitch } from './mccurdy-toggle-switch';
 
+/** The options of the dual-channel centre (all optional). Why: the callers change only some positions or states. */
 export interface DualChannelCenterOptions {
   cx?: number;
   cy?: number;
-  stepIndex?: number;      // 0..30 (default 15 = 0 dB / -20 dB reference)
-  isHighRange?: boolean;   // false = -50 to +10 (Outer), true = -30 to +30 (Inner)
+  stepIndex?: number;      // 0..30 (default 15 = the 0 dB / -20 dB reference)
+  isHighRange?: boolean;   // false = -50 to +10 (outer scale), true = -30 to +30 (inner scale)
   toggleAngle?: number;    // -24° = MTR, 0° = CAL, +24° = MON
   color?: string;
 }
 
+/** Gives the SVG of the dual-channel centre section. Why: the McCurdy skin shows it between the two meter pairs. */
 export function renderMcCurdyDualChannelCenter(options: DualChannelCenterOptions = {}): string {
   const {
     cx = 760,
@@ -32,19 +37,19 @@ export function renderMcCurdyDualChannelCenter(options: DualChannelCenterOptions
     color = '#edeae0'
   } = options;
 
-  // Left Column (Upper): 31-step detailed attenuator knob
+  // Left column, top: the 31-step attenuator knob.
   const knobCx = cx - 74;
   const knobCy = cy - 36;
 
-  // Left Column (Lower): 2-Position Range Switch directly BELOW the big knob
+  // Left column, bottom: the 2-position range switch, below the big knob.
   const rangeCx = knobCx;
   const rangeCy = knobCy + 130;
 
-  // Right Column (Upper): Chrome bat-handle toggle switch
+  // Right column, top: the chrome bat-handle toggle switch.
   const stickCx = cx + 88;
   const stickCy = cy - 36;
 
-  // Attenuator rotor angle
+  // The angle of the attenuator rotor.
   const angleDeg = -258.75 + stepIndex * 11.25;
 
   return `

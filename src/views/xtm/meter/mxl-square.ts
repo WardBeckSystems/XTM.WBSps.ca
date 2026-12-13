@@ -1,18 +1,22 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * MXL meter (meterStyle 'mxl_square', the MediaExchangeLayer.com theme's movement), in one of seven housings
- * (mxl-variants.ts; a click on the MXL logo steps them). The quadrants (F96A, F72B): a square
- * panel meter, MXL blue face with white lettering, its pivot in the bottom-right corner under a raised
- * cover plate with the zero screw, and a 90 deg sweep from horizontal (rest) to vertical (full scale).
+ * The MXL meter (meterStyle 'mxl_square', the movement of the MediaExchangeLayer.com theme), in one of the housings
+ * of mxl-variants.ts (a click on the MXL logo selects the next one). The quadrants (F96A, F72B) are a square panel
+ * meter: an MXL blue face with white lettering, the pivot in the bottom-right corner below a raised cover plate with
+ * the zero screw, and a 90° sweep from horizontal (rest) to vertical (full scale).
  *
- * The same movement and the same law as the centred +-45 deg meters, turned 45 deg (user, 2026-12-04:
- * "same ballistics just rotated 45 degrees"). runtime/needles.ts still writes rotate(angle MX PY) to
- * the needle group; the group around it carries that pivot onto the corner and turns it by TURN.
- * The engravings (VU scale, every PPM standard) are the shared ones, printed about the corner pivot
- * with the same turn, upright, and scaled into the face by K.
+ * - The movement and the law are those of the centred ±45° meters, turned by 45° (user, 2026-12-04:
+ *   "same ballistics just rotated 45 degrees").
+ * - runtime/needles.ts still writes rotate(angle MX PY) to the needle group. The group around it moves that pivot
+ *   onto the corner and turns it by TURN.
+ * - The engravings (the VU scale, each PPM standard) are the shared ones. They are printed around the corner pivot
+ *   with the same turn, upright, and scaled into the face by K.
+ * - The housing is drawn in the units of a 920-unit square panel meter (bezel 50, mask 48, face 724) and scaled by G
+ *   into the console.
  *
- * The housing is drawn in the units of a 920-unit square panel meter (bezel 50, mask 48, face 724)
- * and scaled by G into the console.
+ * Why: the MXL theme uses panel meters in place of the dial movements. The housing parts are exported, so that
+ * the COS φ and Lissajous meters of the Phase repository use the same housing.
+ * Used by: views/xtm/meter/meter-shell.ts, app.ts, and the faces of Phase (mxl-phase.ts, mxl-lissajous.ts).
  */
 import { R, PY } from '../layout/wbs-layout';
 import { makePolar } from '../lib/svg';
@@ -24,74 +28,85 @@ import type { FaceCtx } from '../faces/face-types';
 import { renderVuScale } from '../../../../VU.WBSps.ca/web/faces/vu-scale';
 import { renderPpmFace } from '../../../../PPM.WBSps.ca/web/faces/index';
 
-/** The +-45 deg law turned so rest lies horizontal (left) and full scale vertical (the quadrants) */
+/** The turn of the ±45° law, so that rest is horizontal (left) and full scale is vertical (the quadrants). */
 export const TURN = -45;
-/** Console units per housing unit at full size: the 920-unit quadrant housing is 396 wide, the unit's full height
- *  (user, 2026-12-05: "make the meters a bit bigger", from 368) */
+/** The side of the housing drawing, in housing units. */
 const SIDE = 920;
+/**
+ * The console units for each housing unit at full size: the 920-unit quadrant housing is 396 wide, the full height
+ * of the unit (user, 2026-12-05: "make the meters a bit bigger", from 368).
+ */
 const G = 0.43;
-/** A full-size housing's side, console units: VU, PPM, PHASE and LISSAJOUS all wear it */
+/** The side of a full-size housing, in console units. VU, PPM, PHASE and LISSAJOUS all use it. */
 export const MXL_FULL = SIDE * G;
-/** The quadrants' engraving (scale radius R) scaled to fit the face about the corner pivot */
+/** The scale of the quadrant engraving (scale radius R), so that it fits the face around the corner pivot. */
 const K = 0.7;
-/** Housing units: face window and the pivot under the cover plate */
+/** In housing units: the face window, and the pivot below the cover plate. */
 const FACE = { x: 118, y: 115, w: 724, h: 730 };
 const PIVOT = { x: 715, y: 735 };
+/** The ink of the lettering. */
 const WHITE = '#ffffff';
-/** Round and DIN: the scale radius as a share of the housing side (the contact sheet's 75 / 210) */
+/** Round and DIN: the scale radius as a part of the housing side (75 / 210 on the contact sheet). */
 const CENTRE_SCALE = 0.3;
-/** DIN: the face as wide as the quadrants' window, inside the same bezel and sloped blue frame (user, 2026-12-05:
- *  "the vu and ppm have an inner frame missing in the phase and lissajous") */
+/**
+ * DIN: the face is as wide as the quadrant window, in the same bezel and sloped blue frame (user, 2026-12-05:
+ * "the vu and ppm have an inner frame missing in the phase and lissajous").
+ */
 const DIN_FACE = 724;
-/** Bend: the pivot's offset right (or left) and down from the dial's centre, as a share of the housing side */
+/** Bend: the offset of the pivot to the right (or left) and down from the centre of the dial, as a part of the housing side. */
 const BEND = 0.24;
 
-/** The middle of the glass (a round dial's centre; not the pivot on a bend) */
+/** Gives the middle of the glass (the centre of a round dial; not the pivot of a bend). Why: the clip and the Phase faces centre on it. */
 export function faceCentre(g: MxlSquareGeom): [number, number] {
   const [fx, fy, fw, fh] = g.face;
   return [fx + fw / 2, fy + fh / 2];
 }
 
-/** The caption is a key: VU steps the centred meters' sweep, PPM the PPM standard, PHASE (COS φ) its range;
- *  the others (LISSAJOUS) are plain lettering */
+/**
+ * Gives the button name of a caption, or null. The caption is a key: VU selects the next sweep of the centred meters,
+ * PPM the next PPM standard, PHASE (COS φ) the next range. The others (LISSAJOUS) are plain lettering.
+ * Why: the view handles the click by the button name.
+ */
 export function captionKey(caption: string): string | null {
   return caption === 'PPM' ? 'MXL_PPM' : caption === 'VU' ? 'MXL_SWEEP' : caption === 'PHASE' ? 'MXL_COS' : null;
 }
+/** The tooltip of each caption key. */
 const CAPTION_TITLE: Record<string, string> = {
   MXL_SWEEP: 'Click: the next sweep of the round and DIN meters (their own, 90, 120, 270 deg)',
   MXL_PPM: 'Click: the next PPM standard and its scale',
   MXL_COS: 'Click: COS φ over −1 … 1 … −1, or .5 LEAD … 1 … .5 LAG'
 };
-/** A caption that steps its meter's scale */
+/** Gives a caption. When it is a key, a click on it selects the next scale option of its meter. */
 function captionText(x: number, y: number, size: number, caption: string, anchor: string, extra = ''): string {
   const key = captionKey(caption);
   if (!key) return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${WHITE}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}>${caption}</text>`;
   return `<text class="xtm-btn mxl-caption" data-btn="${key}" style="cursor: pointer;" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${WHITE}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}><title>${CAPTION_TITLE[key]}</title>${caption}</text>`;
 }
 
+/** The geometry of one MXL meter in its housing. Why: the meter, the Phase faces and app.ts place their parts with it. */
 export interface MxlSquareGeom {
-  /** housing top-left and side, console units */
+  /** The top-left corner and the side of the housing, in console units. */
   ox: number;
   oy: number;
   side: number;
-  /** needle pivot, console units */
+  /** The needle pivot, in console units. */
   pivot: [number, number];
-  /** the glass window: x y w h r (a round window: its bounding square, r = w / 2) */
+  /** The glass window: x y w h r (a round window: its bounding square, r = w / 2). */
   face: [number, number, number, number, number];
-  /** engraving scale about the pivot */
+  /** The scale of the engraving around the pivot. */
   k: number;
-  /** the movement's turn and its gain on the +-45 deg law */
+  /** The turn of the movement and its gain on the ±45° law. */
   turn: number;
   gain: number;
   variant: MxlVariant;
 }
 
-/** Where the MXL meter centred on (cx, cy) puts its housing, face and pivot, in the housing now worn */
+/** Gives where the MXL meter centred on (cx, cy) puts its housing, face and pivot, in the current housing. */
 export function mxlSquareGeom(cx: number, cy: number, v: MxlVariant = mxlVariant(), full = SIDE * G): MxlSquareGeom {
   const side = full * v.size;
   const ox = cx - side / 2, oy = cy - side / 2;
   const gain = mxlGain(v);
-  // the corner movements turn the law onto the corner: bending left from bottom right, or right from bottom left
+  // The corner movements turn the law onto the corner: it bends left from the bottom right, or right from the bottom left.
   const turn = v.right ? -TURN : TURN;
   if (v.housing === 'quad') {
     const g = (side / SIDE);
@@ -100,18 +115,18 @@ export function mxlSquareGeom(cx: number, cy: number, v: MxlVariant = mxlVariant
     return { ox, oy, side, pivot: d(v.right ? 960 - PIVOT.x : PIVOT.x, PIVOT.y), face: [fx, fy, FACE.w * g, FACE.h * g, 6 * g], k: (K * side) / (SIDE * G), turn, gain, variant: v };
   }
   if (v.housing === 'bend') {
-    // a round dial, its pivot low in one side of it and the scale a quarter round over it
+    // A round dial, with its pivot low on one side and the scale a quarter circle above it.
     const w = side * 0.79;
     const face: [number, number, number, number, number] = [cx - w / 2, cy - w / 2, w, w, w / 2];
     return { ox, oy, side, pivot: [cx + (v.right ? -1 : 1) * BEND * side, cy + BEND * side], face, k: (0.4 * side) / R, turn, gain, variant: v };
   }
-  // round: a dial 0.79 of the side in a black square bezel; DIN: a square face 0.873 of it; the pivot in the middle
+  // Round: a dial of 0.79 of the side in a black square bezel. DIN: a square face of 0.787 of it. The pivot is in the middle.
   const w = side * (v.housing === 'round' ? 0.79 : DIN_FACE / SIDE);
   const face: [number, number, number, number, number] = [cx - w / 2, cy - w / 2, w, w, v.housing === 'round' ? w / 2 : 2];
   return { ox, oy, side, pivot: [cx, cy], face, k: (CENTRE_SCALE * side) / R, turn: 0, gain, variant: v };
 }
 
-/** Flat pointer pointing up from (px, py): a broad body, a short step, a fine tip on the tick ends */
+/** Gives a flat pointer up from (px, py): a broad body, a short step, a fine tip on the tick ends. */
 function squareNeedle(px: number, py: number, len: number, fill: string, line: string): NeedleParts {
   const tip = len * 0.13, step = len * 0.03;
   const yb = py - (len - tip - step), ys = py - (len - tip), yt = py - len;
@@ -124,15 +139,17 @@ function squareNeedle(px: number, py: number, len: number, fill: string, line: s
   };
 }
 
-/** The MXL blue face's gradient stops; the PPM wears a darker navy than the VU and COS φ */
+/** Gives the gradient stops of the MXL blue face. The PPM has a darker navy than the VU and COS φ. */
 function faceStops(isPowered: boolean, caption: string): string[] {
-  // the PPM darker still (user, 2026-12-05: "ppm can be darker")
+  // The PPM is darker (user, 2026-12-05: "ppm can be darker").
   if (caption === 'PPM') return isPowered ? ['#0f265a', '#0a1b44', '#061230'] : ['#0b1d46', '#081638', '#050e26'];
   return isPowered ? ['#2654b4', '#1b3f95', '#142f72'] : ['#1d418f', '#163479', '#10275a'];
 }
 
-/** The black sloped bezel and the blue sloped frame (mask) inside it round a face window from 118 to 842 across and
- *  top to bot down, with their gradients, in 920-unit housing units (the quadrants; the DIN square too) */
+/**
+ * Gives the black sloped bezel and the blue sloped frame (mask) in it, around a face window from 118 to 842 across
+ * and from top to bot down, with their gradients, in 920-unit housing units (the quadrants and the DIN square).
+ */
 function bezelAndFrame(id: number, top: number, bot: number): string {
   return `<defs>
         <linearGradient id="mxsq_bt${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#383c42"/><stop offset="1" stop-color="#17191c"/></linearGradient>
@@ -157,7 +174,7 @@ function bezelAndFrame(id: number, top: number, bot: number): string {
       <polygon points="70,890 118,${bot} 842,${bot} 890,890" fill="url(#mxsq_mb${id})"/>`;
 }
 
-/** Bezel, sloped mask and the MXL blue face, in housing units */
+/** Gives the bezel, the sloped mask and the MXL blue face of a quadrant, in housing units. Why: the layer below the scale. */
 export function housingBack(id: number, isPowered: boolean, caption: string, right = false): string {
   const face = faceStops(isPowered, caption);
   return `
@@ -184,7 +201,10 @@ export function housingBack(id: number, isPowered: boolean, caption: string, rig
       </g>`;
 }
 
-/** The quadrant's raised cover plate over the pivot with its zero screw (F72B), or a flush zero screw on the pivot (F96A); then the glass, in housing units */
+/**
+ * Gives the raised cover plate of a quadrant over the pivot with its zero screw (F72B), or a flush zero screw on the
+ * pivot (F96A), then the glass, in housing units. Why: the layer above the needle.
+ */
 export function housingFront(id: number, cover: boolean, right = false): string {
   const plate = cover ? `<g${right ? ' transform="translate(960 0) scale(-1 1)"' : ''}>
       <path d="M605,845 V730 Q605,672 663,672 H732 V642 H842 V845 Z" fill="url(#mxsq_plate${id})" stroke="#0c1f4d" stroke-width="1.5"/>
@@ -203,9 +223,9 @@ export function housingFront(id: number, cover: boolean, right = false): string 
 }
 
 /**
- * Round and DIN housings (the contact sheet's L120 / L96 / L80 and F96 / F72), in console units: a black
- * square bezel (round: corner screws and a dark ring round the dial), the MXL blue face, the caption and
- * the MXL logo under the pivot where the sweep leaves room.
+ * Gives the back of a round, bend or DIN housing (L120 / L96 / L80 and F96 / F72 on the contact sheet), in console
+ * units: a black square bezel (round: corner screws and a dark ring around the dial), the MXL blue face, the caption
+ * and the MXL logo below the pivot where the sweep leaves space. Why: the layer below the scale.
  */
 export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boolean, caption: string, logo: boolean): string {
   const { ox, oy, side: s } = g;
@@ -235,12 +255,12 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
   } else {
     h += `<rect class="mxl-sq-face" x="${fx}" y="${fy}" width="${fw}" height="${fw}" fill="url(#mxsq_face${id})" stroke="#0a1a44" stroke-width="${1.2 * u}"/>`;
   }
-  // under the pivot: the caption, then the logo (the sweep's open bottom); a bend: the caption in the far top
-  // corner of the dial, the logo under the pivot's rest line
+  // Below the pivot: the caption, then the logo (in the open bottom of the sweep). A bend: the caption in the far top
+  // corner of the dial, the logo below the rest line of the pivot.
   const side = g.variant.right ? 1 : -1;
   const lw = 34 * u, lh = 13 * u;
   const logoTop = py + (round ? 52 : 58) * u;
-  // no logo (the LISSAJOUS): its caption down at the height of the PHASE's MXL logo (user, 2026-12-05)
+  // No logo (the LISSAJOUS): its caption is lower, at the height of the MXL logo of PHASE (user, 2026-12-05).
   h += bend ? captionText(cx + side * 0.16 * s, cy - 0.1 * s, 15 * u, caption, 'middle')
     : logo ? captionText(px, py + 44 * u, 15 * u, caption, 'middle')
     : captionText(px, logoTop + lh / 2, 15 * u, caption, 'middle', ' dominant-baseline="central"');
@@ -255,7 +275,7 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
   return h;
 }
 
-/** The pivot's zero screw and the glass, over the needle (round and DIN); screw false: the glass only (no movement) */
+/** Gives the zero screw of the pivot and the glass, above the needle (round, bend and DIN). screw false: the glass only (no movement). */
 export function centreHousingFront(id: number, g: MxlSquareGeom, screw = true): string {
   const [cx, cy] = g.pivot;
   const [mx, my] = faceCentre(g);
@@ -272,12 +292,15 @@ export function centreHousingFront(id: number, g: MxlSquareGeom, screw = true): 
       ${glass}`;
 }
 
-/** The quadrant housing's 920-unit drawing placed onto the console */
+/** Gives the transform that puts the 920-unit drawing of a quadrant housing onto the console. */
 export function mxlHousingTransform(g: MxlSquareGeom): string {
   return `translate(${g.ox.toFixed(1)} ${g.oy.toFixed(1)}) scale(${(g.side / SIDE).toFixed(4)}) translate(-20 -20)`;
 }
 
-/** Angles of the +-45 deg law widened by the gain and turned: the engraving's polar, and arcs past 180 deg */
+/**
+ * Gives the polar and arc helpers of an engraving: the angles of the ±45° law, made wider by the gain and turned.
+ * The arcs can go past 180°. Why: the shared scales draw with P and arc; this makes them draw a wide sweep.
+ */
 export function widePolar(px: number, py: number, turn: number, gain: number): { P: PolarFn; arc: ArcFn } {
   const base = makePolar(px, py, turn);
   const P: PolarFn = (a, r) => base(a * gain, r);
@@ -289,7 +312,10 @@ export function widePolar(px: number, py: number, turn: number, gain: number): {
   return { P, arc };
 }
 
-/** The whole MXL meter in the housing now worn: same ids and classes as the round-window shell (xtm_needle_N, xt-scale) */
+/**
+ * Gives the whole MXL meter in the current housing, with the same ids and classes as the round-window shell
+ * (xtm_needle_N, xt-scale). Why: meter-shell.ts calls it for meterStyle 'mxl_square'; the runtime needs no change.
+ */
 export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: 'vu' | 'ppm', isPowered: boolean,
                                      isBlackPpm: boolean, ppmStandard: string): string {
   const g = mxlSquareGeom(cx, cy);
@@ -302,8 +328,8 @@ export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: '
   const quad = v.housing === 'quad';
   const housing = mxlHousingTransform(g);
   const engraving = `translate(${qx.toFixed(1)} ${qy.toFixed(1)}) scale(${g.k.toFixed(4)}) translate(${(-qx).toFixed(1)} ${(-qy).toFixed(1)})`;
-  // the needle's own frame: its runtime pivot (cx, PY) onto the meter's pivot, scaled with the engraving, turned;
-  // the runtime multiplies its angle by data-gain (runtime/needles.ts)
+  // The own frame of the needle: its runtime pivot (cx, PY) goes onto the pivot of the meter, scaled with the
+  // engraving, and turned. The runtime multiplies its angle by data-gain (runtime/needles.ts).
   const movement = `translate(${qx.toFixed(1)} ${qy.toFixed(1)}) scale(${g.k.toFixed(4)}) rotate(${g.turn}) translate(${-cx} ${-PY})`;
   const rest = restAngle(false) * g.gain;
   const [mx, my] = faceCentre(g);
@@ -322,7 +348,7 @@ export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: '
   const needle = isPpm ? squareNeedle(cx, PY, R + 22, '#ffd600', '#fffbe6') : squareNeedle(cx, PY, R + 22, '#f4f7ff', '#9fb6e6');
   s += `<g clip-path="url(#xmc${id})" pointer-events="none"><g transform="${movement}">
       <g id="xtm_needle_${id}" transform="rotate(${rest} ${cx} ${PY})">${needle.shadow}${needle.body}</g>`;
-  // Green needle on the VU meters: this channel as a percentage of the stronger one (runtime/needles.ts)
+  // The green needle on the VU meters: this channel as a percentage of the stronger channel (runtime/needles.ts).
   if (kind === 'vu' && !isBlackPpm) {
     s += `<g id="xtm_phase_needle_${id}" class="xtm-phase-needle" transform="rotate(${rest} ${cx} ${PY})">
         <title>This channel as a percentage of the stronger one (the stronger reads 100)</title>

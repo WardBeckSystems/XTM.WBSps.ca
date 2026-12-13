@@ -1,9 +1,20 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** McCurdy RANGE readout: 2-character text for the model and its 7-segment markup. */
+/**
+ * The McCurdy RANGE readout: the 2-character text for the model, and its 7-segment markup.
+ *
+ * Why: the McCurdy skin shows the sensitivity or the level on two red digits. The value depends on the mode and the
+ * skin, so the rule has its own file.
+ * Used by: views/xtm-view.ts.
+ */
 import type { XtmModel } from '../../../../models/xtm-model';
 import { MC_WIN } from '../../layout/mccurdy-layout';
 import { renderSevenSeg } from '../../lib/seven-seg';
 
+/**
+ * Gives the 2 characters of the RANGE window: blank when off, "--" when no value, "-1" to "-19" for negative values,
+ * else 00 to 99. In the McCurdy themes (not in mode S) it shows the sensitivity; else the level of the mode.
+ * Why: the view writes the digits at each change of the model.
+ */
 export function mcRangeText(model: XtmModel): string {
   if (!model.power) return '  ';
   let v: number | null = null;
@@ -23,7 +34,7 @@ export function mcRangeText(model: XtmModel): string {
   return String(a).padStart(2, '0');
 }
 
-/** RANGE window digits (2-digit red 7-segment) */
+/** Gives the digits of the RANGE window (2 red 7-segment digits). Why: the view draws them in MC_WIN. */
 export function renderMcRangeDigits(text: string): string {
   return renderSevenSeg(text, MC_WIN);
 }
