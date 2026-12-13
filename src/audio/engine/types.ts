@@ -71,7 +71,16 @@ export interface LufsState {
   meanSquareS_R: number;
   sumEnergy: number;
   blockCount: number;
+  /** The short-term values for the LRA (LUFS), oldest first: one each 100 ms, max. 5 min (EBU Tech 3342). */
   shortTermHist: number[];
+  /** The same values, sorted from low to high. Why: the LRA percentiles need no full sort (XTM#80). */
+  shortTermSorted: number[];
+  /** The sum of the mean-square energies of shortTermHist. Why: the relative gate (−20 LU) of the LRA. */
+  shortTermSumZ: number;
+  /** The audio time (s) since the last short-term value. Why: a value goes into the history each 100 ms, not each block. */
+  shortTermAge: number;
+  /** The loudness range (LU) from the last value in the history. */
+  lra: number;
 }
 
 /** The meter values now, for the views. Why: the views read one object in each frame. */
@@ -146,7 +155,11 @@ export function createLufsState(): LufsState {
     meanSquareS_R: 0,
     sumEnergy: 0,
     blockCount: 0,
-    shortTermHist: []
+    shortTermHist: [],
+    shortTermSorted: [],
+    shortTermSumZ: 0,
+    shortTermAge: 0,
+    lra: 0
   };
 }
 

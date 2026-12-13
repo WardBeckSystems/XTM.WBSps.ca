@@ -12,6 +12,7 @@
 import { inserts } from '../inserts';
 import { setFeedChannels, peakDb, fold51 } from '../surround';
 import type { XtmAudioEngine } from '../../audio-engine';
+import { syncMeterPause } from '../meter-port';
 
 /** The block size in frames. Why: the time constants of the loudness and the ballistics expect this size. */
 const BLOCK = 1024;
@@ -99,6 +100,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       window.clearInterval(timer);
     },
   };
+  syncMeterPause(engine); // the worklet posts nothing while the flow feeds the meters (XTM#80)
   engine.sourceType = 'mxl';
   engine.activeDeviceId = null;
   if (engine.onStatusChange) engine.onStatusChange({ type: 'mxl', label: label || flowId, flowId });

@@ -11,7 +11,8 @@
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
-import { WORKLET_PROCESSOR_NAME } from './worklet-source';
+import { METER_BLOCK_FRAMES, WORKLET_PROCESSOR_NAME } from './worklet-source';
+import { syncMeterPause, wireMeterPort } from './meter-port';
 import { initWorklet } from './context';
 import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
 import { clearLufsAccumulators } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
@@ -30,14 +31,10 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
     if (engine.ctx !== ctx || engine.processorNode || !engine.hpfNode) return;
     if (engine.workletLoaded && typeof AudioWorkletNode !== 'undefined') {
       try {
-        const node = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME);
-        node.port.onmessage = (e) => {
-          // While an MXL flow feeds the meters, ignore the graph's own (silent) input.
-          if (e.data && e.data.ch0 && e.data.ch1 && !engine.mxlFeed) {
-            engine.processAudioBlockBuffers(e.data.ch0, e.data.ch1);
-          }
-        };
+        // Blocks of 1024 frames (about 47 messages each second at 48 kHz), not each render quantum (XTM#80).
+        const node = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME, { processorOptions: { bufSize: METER_BLOCK_FRAMES } });
         engine.processorNode = node;
+        wireMeterPort(engine, node);
       } catch (_) {
         engine.processorNode = null;
       }
@@ -159,6 +156,7 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
   if (engine.mxlFeed) {
     engine.mxlFeed.stop();
     engine.mxlFeed = null;
+    syncMeterPause(engine); // the graph's own input goes to the meters again
   }
   if (engine.sweepTimer) {
     clearInterval(engine.sweepTimer);

@@ -12,7 +12,7 @@ import { VU_K_AVG, vuDbOf, vuStep } from '../../../VU.WBSps.ca/web/ballistics/vu
 import { ppmDbToFrac, ppmEnvToDb, ppmStep } from '../../../PPM.WBSps.ca/web/ballistics/ppm';
 import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissajousBlock } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
 import { kHighPassStep, kShelfStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
-import { integrateMomentaryShort, integratedLufs, loudnessRange, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
+import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalGain } from './reference';
 
 /** Gives a peak magnitude in dBFS (-120 at silence). */
@@ -102,8 +102,9 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
   const lufsML = toLufs(st.meanSquareM_L);
   const lufsMR = toLufs(st.meanSquareM_R);
 
-  pushShortTerm(st, lufsS);
-  const lra = loudnessRange(st);
+  // A value goes in each 100 ms of audio, and the LRA is calculated only then (XTM#80).
+  pushShortTerm(st, lufsS, len / (engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000)));
+  const lra = st.lra;
 
   // Write the meter values.
   engine.currentLevels = {

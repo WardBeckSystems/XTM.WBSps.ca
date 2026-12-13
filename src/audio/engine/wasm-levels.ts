@@ -15,7 +15,6 @@ import {
   LUFS_ABSOLUTE_GATE_Z,
   accumulateIntegrated,
   integratedLufs,
-  loudnessRange,
   pushShortTerm
 } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 
@@ -62,8 +61,10 @@ export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, i
   lv.lufs.i = integratedLufs(engine.lufsState);
 
   // Keep the short-term history for the LRA (loudness range).
-  pushShortTerm(engine.lufsState, r.lufsS);
-  lv.lufs.lra = loudnessRange(engine.lufsState);
+  // A value goes in each 100 ms of audio, and the LRA is calculated only then (XTM#80).
+  const rate = engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000);
+  pushShortTerm(engine.lufsState, r.lufsS, inputL.length / rate);
+  lv.lufs.lra = engine.lufsState.lra;
 
   return true;
 }

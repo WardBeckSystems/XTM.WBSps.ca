@@ -19,8 +19,9 @@
     "test:pipeline-domains": "node tools/check-pipeline-domains.mjs",
     "test:xmxl-aoip": "node tools/check-xmxl-aoip.mjs",
     "test:patch-in-place": "node tools/check-patch-in-place.mjs",
+    "test:meter-worklet": "node tools/check-meter-worklet.mjs",
     "test:clock-popup": "node tools/check-clock-popup.mjs",
-    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup"
+    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup && npm run test:meter-worklet"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
