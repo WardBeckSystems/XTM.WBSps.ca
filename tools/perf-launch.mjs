@@ -144,6 +144,9 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --gpu            draw on the GPU (ANGLE GL; NVIDIA EGL on Linux); default: software (--disable-gpu), as CI
   --core on|off    the page's DSP core (wbs-web-dsp.wasm, meter-dsp.wasm): on = loaded + autoplay (muted), off = blocked
   --draw S         after the scenario, S seconds of drawing: fps, main ms a frame, renderer / GPU process CPU
+  --before-draw JS an expression run in the page after the scenario, 1.5 s before the draw window (e.g. turn the
+                   venue DEMO on, or hide one canvas to measure the page without it); its value is printed
+  --draw-profile   the top self time list covers only the draw window (not the launch)
   --matrix         run every cell GPU/software x Tap read only/blocked x core on/off, --repeat times; one Markdown table
   --repeat N       --matrix: runs of each cell (default 3); the table gives the median and min-max
   --before DIR     --matrix: a second build, run back to back with --dir in each cell (before / after)
@@ -155,7 +158,7 @@ const { values: o } = parseArgs({
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
     idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'live-read': { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
     json: { type: 'string' }, baseline: { type: 'string' }, 'write-baseline': { type: 'string' }, why: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
-    gpu: { type: 'boolean' }, core: { type: 'string' }, draw: { type: 'string' }, matrix: { type: 'boolean' }, repeat: { type: 'string', default: '3' }, before: { type: 'string' }, out: { type: 'string' },
+    gpu: { type: 'boolean' }, core: { type: 'string' }, draw: { type: 'string' }, matrix: { type: 'boolean' }, repeat: { type: 'string', default: '3' }, before: { type: 'string' }, out: { type: 'string' }, 'before-draw': { type: 'string' }, 'draw-profile': { type: 'boolean' },
   },
 });
 if (o.help) { console.log(HELP); process.exit(0); }
@@ -590,6 +593,10 @@ async function drawWindow(secs) {
 /** The browser's counters now (DevTools Performance.getMetrics). Why: the idle style time is the difference of two reads. */
 const metricsNow = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
 // The draw window (--draw, GPU audit 1.4): the page drawing with nothing clicked, before the idle window.
+// --before-draw (XTM #115): a state the draw window needs (DEMO on, one canvas hidden), set in the page and given time to show.
+if (o['before-draw']) { r.beforeDraw = await evalPage(o['before-draw']); await sleep(1500); }
+// --draw-profile (XTM #115): the steady cost of a view is in its frames; the launch would fill the top list.
+if (o['draw-profile'] && drawSecs > 0) { await send('Profiler.stop'); await send('Profiler.start'); }
 if (drawSecs > 0) r.draw = await drawWindow(drawSecs);
 if (tapReach || o.scenario === 'switches') {
   counting = tapReach;
@@ -807,8 +814,9 @@ if (r.clicks) {
   console.log(`  clicks: ${r.clicks.length} (${[...new Set(r.clicks)].join(', ')}); ${r.interactions} timed over 16 ms; ${r.views.length} views shown after them`);
   if (r.inpSplit) console.log(`  INP ${r.inpMs} ms (median ${r.inpMedianMs} ms; in click order ${r.inpAll.join(', ')}); the slowest (${r.inpSplit.event}): input delay ${r.inpSplit.inputDelayMs} ms, handler ${r.inpSplit.handlerMs} ms, presentation ${r.inpSplit.presentationMs} ms`);
 }
+if (r.beforeDraw !== undefined) console.log(`  before the draw window: ${JSON.stringify(r.beforeDraw)}`);
 if (r.note) console.log(`  note: ${r.note}`);
-console.log('  top self time:');
+console.log(`  top self time${o['draw-profile'] && drawSecs > 0 ? ' (the draw window only)' : ''}:`);
 for (const t of r.top) console.log(`    ${String(t.ms).padStart(8)} ms  ${t.fn}  ${t.at}`);
 if (o.keep && !o.dir) console.log(`  build kept: ${dir}`);
 if (o.json) writeFileSync(o.json, JSON.stringify(r, null, 1) + '\n');
@@ -840,7 +848,7 @@ async function runMatrix() {
   const out = mkdtempSync(join(tmpdir(), 'xtm-perf-matrix-'));
   temps.push(out);
   const self = new URL(import.meta.url).pathname;
-  const pass = ['--scenario', o.scenario, '--hash', o.hash, '--to', o.to, '--size', o.size, '--wait', o.wait, '--idle', o.idle, '--rounds', o.rounds, '--clicks', o.clicks, '--draw', String(drawSecs), ...(o['budget-file'] ? ['--budget-file', o['budget-file']] : [])];
+  const pass = ['--scenario', o.scenario, '--hash', o.hash, '--to', o.to, '--size', o.size, '--wait', o.wait, '--idle', o.idle, '--rounds', o.rounds, '--clicks', o.clicks, '--draw', String(drawSecs), ...(o['before-draw'] ? ['--before-draw', o['before-draw']] : []), ...(o['draw-profile'] ? ['--draw-profile'] : []), ...(o['budget-file'] ? ['--budget-file', o['budget-file']] : [])];
   const results = new Map(); // key → [run json]
   const key = (c, b) => `${b ?? ''}|${c.gpu}|${c.tap}|${c.core}`;
   const load = () => { try { return readFileSync('/proc/loadavg', 'utf8').split(' ')[0]; } catch { return '?'; } };

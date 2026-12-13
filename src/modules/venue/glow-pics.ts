@@ -23,15 +23,15 @@ export type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
  * Gives a w × h surface to draw a picture on, and its context.
  * Why: an OffscreenCanvas becomes an ImageBitmap (frozen), which the GPU keeps as one texture and only copies.
  */
-function surface(w: number, h: number): [OffscreenCanvas | HTMLCanvasElement, Ctx | null] {
+export function surface(w: number, h: number): [OffscreenCanvas | HTMLCanvasElement, Ctx | null] {
   if (typeof OffscreenCanvas !== 'undefined') { const cv = new OffscreenCanvas(w, h); return [cv, cv.getContext('2d')]; }
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   return [cv, cv.getContext('2d')];
 }
 /** Gives the finished picture: an ImageBitmap of an OffscreenCanvas, else the canvas itself. */
-const frozen = (cv: OffscreenCanvas | HTMLCanvasElement): CanvasImageSource => ('transferToImageBitmap' in cv ? cv.transferToImageBitmap() : cv);
+export const frozen = (cv: OffscreenCanvas | HTMLCanvasElement): CanvasImageSource => ('transferToImageBitmap' in cv ? cv.transferToImageBitmap() : cv);
 /** Takes a picture out of its map and frees its memory. */
-function drop<T>(m: Map<string, T>, key: string): void {
+export function drop<T>(m: Map<string, T>, key: string): void {
   const v = m.get(key) as unknown;
   m.delete(key);
   const bm = (v as { cv?: unknown })?.cv ?? v;

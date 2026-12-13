@@ -14,7 +14,7 @@
  */
 
 import { segColor } from '../../../POD22.WBSps.ca/web/pod22/colors';
-import { glowPic, reach, type Ctx } from './glow-pics';
+import { glowPic, reach, surface, frozen, drop, type Ctx } from './glow-pics';
 
 /** The sixteen segments of the AMS-81, bottom first: [label, lit from (VU dB, 0 VU = −18 dBFS), POD-22 segment p (its colour)]. */
 const SEGS: [string, number, number][] = [
@@ -70,17 +70,16 @@ function ringPath(g: Ctx, x0: number, y0: number, x1: number, y1: number, r: num
 }
 
 /**
- * Draws a column as the AMS-81: sixteen rings that float up its height. Each ring is lit in its colour when the level
- * (or the peak) reaches it. The top is a cap to lift it by.
- *
- * Why: the set of each place draws its positions with it.
+ * Gives the picture of each ring of a column and where it goes (whole pixels), lit as `mask` says (bit i: ring i).
+ * Why: drawColumn makes the column's picture from them.
  */
-export function drawColumn(a: ColumnAt): void {
-  const { g, dpr, bx, by, tx, ty, rx, ry } = a, n = SEGS.length;
+function ringPics(a: ColumnAt, mask: number): { pic: CanvasImageSource; x: number; y: number; w: number; h: number }[] {
+  const { dpr, bx, by, tx, ty, rx, ry } = a, n = SEGS.length;
   const slot = 1 / n, fill = 0.62;
+  const out: { pic: CanvasImageSource; x: number; y: number; w: number; h: number }[] = [];
   for (let i = 0; i < n; i++) {
-    const [, from, p] = SEGS[i]!;
-    const lit = a.vu >= from || (a.pk >= from && a.pk < (SEGS[i + 1]?.[1] ?? 99));
+    const p = SEGS[i]![2];
+    const lit = (mask & (1 << i)) !== 0;
     const f0 = i * slot + slot * (1 - fill) / 2, f1 = f0 + slot * fill;
     const x0 = bx + (tx - bx) * f0, y0 = by + (ty - by) * f0, x1 = bx + (tx - bx) * f1, y1 = by + (ty - by) * f1;
     // A little narrower up the column, so it looks like a stack of rings.
@@ -115,8 +114,61 @@ export function drawColumn(a: ColumnAt): void {
         q.strokeStyle = rim; q.globalAlpha = alpha; q.lineWidth = lw; q.stroke();
       });
     }
-    g.drawImage(pic, ax + mx - pad, ay + my - pad);
+    out.push({ pic, x: ax + mx - pad, y: ay + my - pad, w: (pic as { width: number }).width, h: (pic as { height: number }).height });
   }
+  return out;
+}
+
+/**
+ * Gives the lit rings of a column at VU level `vu` with the held peak `pk`: bit i is ring i (bottom first).
+ * Why: drawColumn keys its picture with it, and a set that skips a frame with no change compares it (#115).
+ */
+export function litMask(vu: number, pk: number): number {
+  let lit = 0;
+  for (let i = 0; i < SEGS.length; i++) {
+    const from = SEGS[i]![1];
+    if (vu >= from || (pk >= from && pk < (SEGS[i + 1]?.[1] ?? 99))) lit |= 1 << i;
+  }
+  return lit;
+}
+
+/** A column's rings as one picture, and where its top left goes. */
+interface ColumnPic { cv: CanvasImageSource; x: number; y: number }
+/** The column pictures by key (shape, place, lit rings, colours), the last used last. */
+const columns = new Map<string, ColumnPic>();
+/** The most column pictures kept (about 20 kB each). Why: 16 columns × the lit patterns a DEMO shows most often. */
+const MAX_COLUMNS = 600;
+
+/**
+ * Draws a column as the AMS-81: sixteen rings that float up its height. Each ring is lit in its colour when the level
+ * (or the peak) reaches it. The top is a cap to lift it by.
+ *
+ * Why: the set of each place draws its positions with it. The sixteen rings are one picture for each pattern of lit
+ * rings at one place (XTM.WBSps.ca#115, GPU audit 3.8): a frame copies 16 pictures for 16 columns, not 256 rings, and a
+ * column is made again only when its lit rings, its place or its colours change.
+ */
+export function drawColumn(a: ColumnAt): void {
+  const { g, dpr, bx, by, tx, ty, rx, ry } = a;
+  const lit = litMask(a.vu, a.pk);
+  const key = `${bx}|${by}|${tx}|${ty}|${rx}|${ry}|${dpr}|${lit}|${a.off}|${a.tint ?? ''}|${a.dim ? 1 : 0}`;
+  let col = columns.get(key);
+  if (col) { columns.delete(key); columns.set(key, col); }
+  else {
+    const rings = ringPics(a, lit);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const r of rings) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
+    const [cv, q] = surface(Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+    // No 2D context for the picture: the rings are drawn on the set one by one, as before.
+    if (!q) { for (const r of rings) g.drawImage(r.pic, r.x, r.y); }
+    else {
+      // The rings go on whole pixels, so the picture is the same as the rings drawn on the set one by one.
+      for (const r of rings) q.drawImage(r.pic, r.x - x0, r.y - y0);
+      col = { cv: frozen(cv), x: x0, y: y0 };
+      columns.set(key, col);
+      if (columns.size > MAX_COLUMNS) drop(columns, columns.keys().next().value!);
+    }
+  }
+  if (col) g.drawImage(col.cv, col.x, col.y);
   // The cap: where the user lifts the column.
   g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2);
   g.fillStyle = 'rgba(0,0,0,0.35)'; g.fill(); g.strokeStyle = a.cap; g.lineWidth = 1.2 * dpr; g.stroke();
