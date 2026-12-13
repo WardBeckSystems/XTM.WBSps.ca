@@ -205,3 +205,6 @@
 [submodule "Variable-Filter.WBSps.ca"]
 	path = Variable-Filter.WBSps.ca
 	url = https://github.com/WardBeckSystems/Variable-Filter.WBSps.ca.git
+[submodule "Fade-Generator.WBSps.ca"]
+	path = Fade-Generator.WBSps.ca
+	url = https://github.com/WardBeckSystems/Fade-Generator.WBSps.ca

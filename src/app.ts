@@ -270,6 +270,8 @@ export async function initApp(): Promise<void> {
   mountLazy(reverbStageEl, () => import('../Reverb.WBSps.ca/web'), (m, el) => new m.ReverbView(el).build());
   const p160StageEl = document.getElementById('p160Stage');
   mountLazy(p160StageEl, () => import('../P160.WBSps.ca/web'), (m, el) => new m.P160View(el).build());
+  const fadesStageEl = document.getElementById('fadesStage');
+  mountLazy(fadesStageEl, () => import('../Fade-Generator.WBSps.ca/web'), (m, el) => new m.FadesView(el).build());
   const premixStageEl = document.getElementById('premixStage');
   mountLazy(premixStageEl, () => import('../PreMix.WBSps.ca/web'), (m, el) => new m.PreMixView(el).build());
   const stageStageEl = document.getElementById('stageStage');
