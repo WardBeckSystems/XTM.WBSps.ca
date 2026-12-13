@@ -123,7 +123,7 @@
 }
 .ir-slot.ir-rx-open > .ir-rx { display: flex; }
 .routing-unit .wbs-bay > .ir-slot.ir-slot {
-  flex: none !important; zoom: var(--rack-z, 1); width: 175px; min-width: 175px; height: calc(var(--ir-hat) + 574.2px) !important; box-sizing: border-box;
+  flex: none !important; zoom: var(--rack-z, 1); width: calc(175px * var(--rack-units, 1)); min-width: calc(175px * var(--rack-units, 1)); /* a wide insert (M462P) is whole modules */ height: calc(var(--ir-hat) + 574.2px) !important; box-sizing: border-box;
 }
 .routing-unit .ir-slot > .wbs-mod.wbs-mod { zoom: 1; flex: none !important; height: 574.2px !important; min-height: 0 !important; }
 .ir-rx-pick {
