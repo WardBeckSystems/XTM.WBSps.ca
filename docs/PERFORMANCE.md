@@ -17,6 +17,7 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 7 | [#41 layout shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/41) | CLS 0.127 on `#dbfsStage` | CLS < 0.05 |
 | 8 | [#45 render-blocking CSS](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/45) | 473 kB, every theme, 51 `:has()` | < 150 kB critical CSS |
 | 9 | [#75 INP after clicks](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/75) | done 26.12.13: INP 302 ms (user), 584-888 ms (`clicks` scenario), ~98 % presentation delay | INP < 200 ms: 72-120 ms |
+| 10 | [#73 fader rack shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/73) | done 26.12.13: the 0.52 was not on launch; launch CLS 0.003-0.006, after a switch to CONSOLE 0-0.0003 (1920 x 1080, Tap blocked and live); the big shifts come after a click (not counted) | CLS < 0.05 on launch and after a switch (`tabCls`) |
 | — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
 
 ## Measure: `tools/perf-launch.mjs`
@@ -27,6 +28,7 @@ Tap, and exits 1 over budget.
 ```sh
 node tools/perf-launch.mjs                                    # launch, #fadersroute+b=openfield
 node tools/perf-launch.mjs --dir /tmp/build --scenario tab --to '#coms'
+node tools/perf-launch.mjs --dir /tmp/build --scenario tab --hash '#coms' --to '#fadersroute'   # tabCls: shifts after the switch
 node tools/perf-launch.mjs --dir /tmp/build --scenario switches --hash '#coms' --to '#routing,#discovery,#filters,#monitoring,#data'
 node tools/perf-launch.mjs --dir /tmp/build --scenario fader  # also: placement; --live lets the Tap through
 node tools/perf-launch.mjs --dir /tmp/build --scenario clicks --size 1920x1080 --clicks 16   # INP of real clicks

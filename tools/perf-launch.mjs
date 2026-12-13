@@ -34,7 +34,8 @@
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
  *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
  *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live),
- *   inpMs 200 (the slowest click to its next paint, 'clicks').
+ *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
+ *   'tab' switch: a change of address is not input, so its shifts count, #73).
  *
  * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle
  * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE when given
@@ -60,7 +61,7 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200 };
+const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05 };
 
 const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement|clicks] [--dir BUILD] [--hash '#view'] [options]
   --scenario S     launch (default), tab, switches, fader, placement or clicks
@@ -251,6 +252,9 @@ if (o.scenario === 'tab') {
   r.tabMs = await timeIt(`()=>{location.hash=${JSON.stringify(o.to)}}`);
   await sleep(2000);
   r.tabLongTasks = await longTasks(from);
+  // #73: the shifts after the switch (the rack of the new view filling in), with the nodes that moved.
+  Object.assign(r, await evalPage(`(()=>{const l=__perf.ls.filter(x=>x[0]>=${from});
+    return {tabCls:+l.reduce((a,b)=>a+b[1],0).toFixed(4),tabShifts:l.filter(x=>x[1]>=0.01).map(x=>({at:Math.round(x[0]-${from}),value:+x[1].toFixed(4),nodes:x[2]}))}})()`));
   r.to = o.to;
 } else if (o.scenario === 'switches') {
   // The first visit of each view builds it (lazy mount) and fits its racks the first time: not timed.
@@ -456,7 +460,7 @@ function mapOf(file) {
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
   ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
-  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs],
+  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
@@ -467,6 +471,7 @@ else console.log(`  Tap requests blocked: ${r.blockedTapRequests}`);
 if (r.idleFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.idleFrameMs} ms`);
 console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);
 if (r.shifts.length) console.log(`  layout shifts ≥ 0.01: ${r.shifts.map((s) => `${s.value} at ${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
+if (r.tabShifts?.length) console.log(`  layout shifts ≥ 0.01 after the switch: ${r.tabShifts.map((s) => `${s.value} at +${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
 const after = r.tabLongTasks ?? r.placementLongTasks;
 if (after) console.log(`  long tasks after the ${r.scenario === 'tab' ? 'switch' : 'pick'}: ${after.count}, ${after.totalMs} ms (max ${after.maxMs} ms)`);
 if (r.switchTimes) {
