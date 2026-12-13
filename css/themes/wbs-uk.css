@@ -1453,6 +1453,11 @@ body.theme-wbs-uk .coms-mod .ir-push.coms-key::before {
 }
 body.theme-wbs-uk .coms-mod .ir-push.coms-key.active { transform: translate(-50%, -50%); filter: none; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(58, 67, 79, 0.6); }
 body.theme-wbs-uk .coms-mod .ir-push.coms-key.active::before { top: 16%; bottom: 8%; filter: brightness(0.85); }
+/* the M7888's wide TALK / LISTEN keys: the paddle alone, no well round it (user, 2026-12-13: "no border around the keys") */
+body.theme-wbs-uk .coms-mod .ir-push.coms-key.ir-push-wide,
+body.theme-wbs-uk .coms-mod .ir-push.coms-key.ir-push-wide.active { border: 0; background: none; box-shadow: none; }
+body.theme-wbs-uk .coms-mod .ir-push.coms-key.ir-push-wide::before { left: 2%; right: 2%; top: 0; bottom: 6%; clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%); }
+body.theme-wbs-uk .coms-mod .ir-push.coms-key.ir-push-wide.active::before { top: 10%; bottom: 0; }
 body.theme-wbs-uk .coms-mod .coms-key .coms-led {
   top: 10%; width: 54%; height: 16%; border-radius: 1px; background: var(--p-lens); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45); filter: brightness(0.7);
   transition: top 0.08s ease;

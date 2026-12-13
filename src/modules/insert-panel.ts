@@ -489,7 +489,7 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
         const kind = i.value === undefined ? 'data-ir-kind="key"' : `data-ir-kind="radio" data-ir-val="${i.value}"`;
         const lamp = i.lamp !== undefined ? ` data-ir-lamp="${esc(i.lamp)}" data-ir-when=""` : '';
         const legend = i.legend ? `<span class="ir-push-legend" style="font-size:${mm(i.d * 0.24)}">${i.legend.map(esc).join('<br>')}</span>` : '';
-        return `<button type="button" class="ir-p ir-push ir-push-${i.colour}${i.square ? ' ir-push-sq' : ''}${on ? ' active' : ''}" ${data(i.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${esc(i.label)}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.d)};height:${mm(i.d)}">${legend}</button>`;
+        return `<button type="button" class="ir-p ir-push ir-push-${i.colour}${i.square ? ' ir-push-sq' : ''}${i.w ? ' ir-push-wide' : ''}${on ? ' active' : ''}" ${data(i.key)} ${kind}${lamp} aria-pressed="${on}" aria-label="${esc(i.label)}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.w ?? i.d)};height:${mm(i.d)}">${legend}</button>`;
       }
       case 'led':
         return `<span class="ir-p ir-led ir-led-${i.colour}${i.square ? ' ir-led-sq' : ''}" data-ir-lamp="${esc(i.meter ?? '')}" data-ir-when="${esc((i.when ?? []).join(','))}" title="${esc(i.label)}" style="${pos(i.at)};width:${mm(i.size ?? 4.6)};height:${mm(i.size ?? 4.6)}"></span>`;
