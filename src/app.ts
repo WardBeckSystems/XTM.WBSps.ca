@@ -259,7 +259,7 @@ export async function initApp(): Promise<void> {
   mountLazy(discoveryStageEl, () => import('./views/discovery-view'), (m, el) => new m.DiscoveryView(el).build());
   // FILTERS and COMPRESSOR: module inserts on the router's inputs; the chain of the input playing runs
   const filtersStageEl = document.getElementById('filtersStage');
-  mountLazy(filtersStageEl, () => import('../Filters.WBSps.ca/web'), (m, el) => new m.FiltersView(el).build());
+  mountLazy(filtersStageEl, () => import('./views/filters-view'), (m, el) => new m.FiltersView(el).build());
   const compressorStageEl = document.getElementById('compressorStage');
   mountLazy(compressorStageEl, () => import('../Compressor.WBSps.ca/web'), (m, el) => new m.CompressorView(el).build());
   const echoStageEl = document.getElementById('echoStage');
@@ -389,7 +389,7 @@ export async function initApp(): Promise<void> {
     new g.GeqRackView(geq).build();
   });
   const crossoverStageEl = document.getElementById('crossoverStage');
-  mountLazy(crossoverStageEl, () => import('../Crossover.WBSps.ca/web'), (m, el) => new m.CrossoverView(el).build());
+  mountLazy(crossoverStageEl, () => import('./views/crossover-view'), (m, el) => new m.CrossoverView(el).build());
   const ifbStageEl = document.getElementById('ifbStage');
   mountLazy(ifbStageEl, () => import('../COMS.WBSps.ca/web'), (m, el) => {
     el.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';

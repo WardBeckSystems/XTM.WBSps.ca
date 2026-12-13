@@ -55,8 +55,10 @@
 @import "../Computer.WBSps.ca/web/computer.css";
 @import "../Echo.WBSps.ca/web/echo.css";
 @import "../Trim.WBSps.ca/web/trim.css";
+@import "./components/eq-curve.css";
 @import "../Parametric-EQ.WBSps.ca/web/peq.css";
 @import "../FIR-Filter.WBSps.ca/web/fir.css";
+@import "../Crossover.WBSps.ca/web/crossover.css";
 @import "../Long-Delay.WBSps.ca/web/long-delay.css";
 @import "../Visualizers.WBSps.ca/web/visualizers.css";
 /* The views' own CSS is not imported here (#45): a module repo's web/*.css whose code loads only with its view

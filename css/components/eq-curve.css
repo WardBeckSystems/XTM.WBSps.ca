@@ -1,0 +1,11 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The equaliser curve of src/modules/eq-curve.ts (M462P, M402G; the M418's ways): white ink on clear glass
+   (screens-clear-glass). In the shell: several modules draw it and no module imports another (2026-12-13). */
+.peq-curve { width: 100%; aspect-ratio: 200 / 64; border-radius: 3px; overflow: hidden;
+  background: color-mix(in srgb, var(--wbs-ink, #e8ecf2) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wbs-ink, #e8ecf2) 22%, transparent); }
+.eqc { display: block; width: 100%; height: 100%; }
+.eqc-grid { stroke: color-mix(in srgb, var(--wbs-ink, #e8ecf2) 18%, transparent); stroke-width: 0.5; }
+.eqc-zero { stroke: color-mix(in srgb, var(--wbs-ink, #e8ecf2) 40%, transparent); stroke-width: 0.6; stroke-dasharray: 2 2; }
+.eqc-line { fill: none; stroke: var(--wbs-ink, #e8ecf2); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.eqc-sel { fill: var(--wbs-legend, #ea580c); }
