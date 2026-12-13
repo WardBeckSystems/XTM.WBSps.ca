@@ -35,6 +35,14 @@
   flex: 0 0 auto;
 }
 
+/* The meter bridge and the POD-22 keep their drawn size before the script draws them (#41: the loudness below them
+   moved down 215 px at launch, CLS 0.13). Their SVGs are 100% wide at a fixed viewBox in every theme: the bridge
+   3200 × 430 (src/views/xtm/layout/wbs-layout.ts VW, VH), the POD-22 3200 × 192 (POD22.WBSps.ca/web/pod22/positions.ts).
+   Only while empty: the drawing then gives the height itself. Quadrants, small and tiny size the box width (or set
+   a height), so the same rule holds there; APK takes the bridge out of the flow and hides the POD-22. */
+#visualizerStage:empty { aspect-ratio: 3200 / 430; }
+#pod22Stage:empty { aspect-ratio: 3200 / 192; }
+
 .meter-unit.pod22-wrap {
   position: relative;
   width: 100%;
