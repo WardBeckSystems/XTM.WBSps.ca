@@ -305,15 +305,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-BC7hBca1.js"></script>
+  <script type="module" crossorigin src="./assets/main-BHF66WZa.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-Du_Xa4Sl.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-Bb97gycb.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-YXlPawsR.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-Caj3sZSE.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-06UqWq3R.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-5A01EDwL.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-BYFfpkH8.css">
-  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-Bx-ewXpi.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-VeNNUqSC.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-OQ3GfBWM.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-XV3uDHSJ.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  <link rel="stylesheet" crossorigin href="./assets/main-B-nq0ekU.css">
+  <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-4UTecw57.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-3lVMUs7k.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-OQ3GfBWM.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-i6UDRR0L.css";xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -406,7 +406,7 @@
       <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
       <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
       <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
-      <!-- LEVEL (src/views/level-view.ts): ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca), look-ahead on the true peak, inserts on any flow -->
+      <!-- LEVEL (src/views/level-view.ts): ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca), look-ahead on the true peak; ten M406L Levelers (Leveler.WBSps.ca), slow AGC to a loudness target; inserts on any flow -->
       <div class="meter-unit routing-unit" id="levelStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
       <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
@@ -591,7 +591,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ECHO</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466P Peak Limiter Modules, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
+          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466P Peak Limiter Modules, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LEVEL</span>
           </button>
@@ -1311,7 +1311,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-44</span>
+            <span class="build-stamp">v26.12.13-51</span>
           </div>
         </div>
       </div>

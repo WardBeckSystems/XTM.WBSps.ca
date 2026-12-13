@@ -398,7 +398,7 @@
       <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
       <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
       <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
-      <!-- LEVEL (src/views/level-view.ts): ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca), look-ahead on the true peak, inserts on any flow -->
+      <!-- LEVEL (src/views/level-view.ts): ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca), look-ahead on the true peak; ten M406L Levelers (Leveler.WBSps.ca), slow AGC to a loudness target; inserts on any flow -->
       <div class="meter-unit routing-unit" id="levelStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
       <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
@@ -424,6 +424,8 @@
       <div class="meter-unit routing-unit" id="pingpongStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="sportsStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="placesStage" style="display: none;"></div>
+      <!-- PAGING (Paging-Router.WBSps.ca): the M718P Paging Router, page stations to the PA zones (#122) -->
+      <div class="meter-unit routing-unit" id="pagingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="hockeyStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="boxingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="swimmingStage" style="display: none;"></div>
@@ -583,7 +585,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ECHO</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466P Peak Limiter Modules, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
+          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466P Peak Limiter Modules, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LEVEL</span>
           </button>
@@ -666,6 +668,10 @@
           <button type="button" class="footer-view-btn" id="btnViewPlaces" data-view="places" role="menuitemradio" aria-checked="false" title="PLACES: everywhere else microphones are, picked from the columns; the angle is where it is heard from, how tall how loud">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">PLACES</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPaging" data-view="paging" role="menuitemradio" aria-checked="false" title="PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by priority (1 = life safety), a queue, a chime and stored messages">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PAGING</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
             <span class="footer-view-led"></span>
@@ -1303,7 +1309,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-44</span>
+            <span class="build-stamp">v26.12.13-51</span>
           </div>
         </div>
       </div>
