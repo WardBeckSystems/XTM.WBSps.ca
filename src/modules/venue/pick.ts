@@ -14,7 +14,7 @@
  * goes to the TAP, and the TAP keeps where the marks of each field moved. tools/check-places.mjs checks the files.
  *
  * pick-field.ts holds the data and pick-floor.ts the drawing of the floor; this file re-exports them. This file holds
- * the address, the rack (PickView) and the drop-up (pickList). Used by: src/app/lower-unit-switcher.ts,
+ * the address and the rack (PickView); pick-list.ts holds the drop-up (pickList). Used by: src/app/lower-unit-switcher.ts,
  * intercom-show.ts, coms-gear.ts, src/views/schematic-sheet-list.ts, PLACE.SPORTS and PLACE.PLACES.
  */
 
@@ -23,15 +23,16 @@ import { PlaceView } from './view';
 import { placeOf } from './pick-floor';
 import type { Catalogue, Field } from './pick-field';
 import { tapBase } from '../../core/tap-base';
+import { pickKey } from './pick-list';
 
 export { catalogue, showOf, patchOf, type Shape, type Field, type Catalogue, type PatchRow } from './pick-field';
 export { placeOf } from './pick-floor';
+// the drop-up (pick-list.ts): it needs only the light list of the fields, so it can load at launch alone (#100)
+export { pickList } from './pick-list';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
 
-/** Gives the localStorage key of the picked field of a view. */
-const pickKey = (view: string) => `xtm.${view}.pick`;
 
 /** The skins that can be in the address before the field. */
 const SKINS = ['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk'];
@@ -127,61 +128,3 @@ export class PickView {
   }
 }
 
-/**
- * Fills the drop-up of the footer for a picked place, with its fields in columns. One click picks the field and opens
- * the rack. `base` is the key of the view (kept but hidden: the key of the group goes to it and shows the name of the
- * field). `more` are keys of other views to put in a column (TENNIS in OUTDOOR …).
- *
- * Why: the user asked for it (user, 2026-12-09: "very very fast to choose from").
- */
-export function pickList(list: HTMLElement, view: 'sports' | 'places', cat: Catalogue, more: [HTMLElement, string][] = []): void {
-  const base = list.querySelector<HTMLElement>(`[data-view="${view}"]:not([data-page])`);
-  const cols = document.createElement('div');
-  cols.className = 'fv-cols';
-  const colOf = new Map<string, HTMLElement>();
-  // First the columns of other views that the catalogue does not have (the VENUES of PLACEMENT: the STAGE, ARENA …).
-  const lead = [...new Set(more.map(([, c]) => c))].filter((c) => !cat.columns.includes(c));
-  for (const name of [...lead, ...cat.columns]) {
-    const col = document.createElement('div');
-    col.className = 'fv-col';
-    col.innerHTML = `<div class="fv-col-head">${name}</div>`;
-    colOf.set(name, col);
-    cols.append(col);
-  }
-  for (const [b, col] of more) colOf.get(col)?.append(b);
-  for (const f of cat.fields) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'footer-view-btn fv-pick';
-    b.dataset.pickView = view;
-    b.dataset.pick = f.key;
-    b.title = `${f.name}: ${f.what}`;
-    b.innerHTML = `<span class="footer-view-led"></span><span class="footer-view-name">${f.name}</span>`;
-    colOf.get(f.col)?.append(b);
-  }
-  // An empty column does not show (user, 2026-12-09: "empty pages are bad pages").
-  colOf.forEach((col) => { if (col.children.length < 2) col.remove(); });
-  list.append(cols);
-  list.classList.add('fv-has-cols');
-  if (base) { base.classList.add('fv-pick-base'); list.prepend(base); }
-  const name = base?.querySelector('.footer-view-name');
-  const light = () => {
-    const now = current(view, cat);
-    if (name) name.textContent = now.name;
-    const on = !!base?.classList.contains('active');
-    cols.querySelectorAll<HTMLElement>('.fv-pick').forEach((b) => b.classList.toggle('on', on && b.dataset.pick === now.key));
-  };
-  light();
-  if (base) new MutationObserver(light).observe(base, { attributes: true, attributeFilter: ['class'] });
-  cols.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('.fv-pick');
-    if (!b) return;
-    e.preventDefault();
-    try { localStorage.setItem(pickKey(view), b.dataset.pick!); } catch {}
-    window.dispatchEvent(new CustomEvent('xtm-pick', { detail: { view, field: b.dataset.pick } }));
-    light();
-    // The rack opens (the click of the menu on the key of the view: Shift for the right-hand rack, Ctrl to pop it out).
-    base?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (e as MouseEvent).shiftKey, ctrlKey: (e as MouseEvent).ctrlKey, metaKey: (e as MouseEvent).metaKey }));
-    b.closest('.fv-group')?.classList.remove('open');
-  });
-}

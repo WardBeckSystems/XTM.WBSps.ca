@@ -52,7 +52,10 @@
  *   (#76: the style recalc time of the page when nothing is clicked, for each minute, measured over `--idle` seconds
  *   after the switches; with the Tap blocked no poll answers, so use --tap-port for the real idle), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live, --live-read or --tap-port),
  *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
- *   'tab' switch: a change of address is not input, so its shifts count, #73),
+ *   'tab' switch: a change of address is not input, so its shifts count, #73), mainJsKB 1200 (#100: the raw size of the
+ *   launch JS: the main-*.js that index.html loads and the chunks it preloads with it; every scenario), tabBuiltMs 300 (#100: 'tab', from the change of
+ *   address to the end of the last view build that it started, its code loaded with import(): the 'xtm-mounted' mark
+ *   of src/app/lazy-mount.ts),
  *   idleFrameMs 8 (#105, agreed suggestion S11: a frame with no change, measured with the Tap blocked, 5 s after
  *   launch, every scenario; the median of 15 frames, each from its start (the requestAnimationFrame time) to the end
  *   of its drawing (a task queued from the frame). Why from the frame's start and not from a task: the time to the
@@ -86,7 +89,7 @@
  * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
  */
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
@@ -95,7 +98,7 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, switchStyleMaxMs: 50, idleStyleMsPerMin: 2000, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05, idleFrameMs: 8 };
+const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, tabBuiltMs: 300, mainJsKB: 1200, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, switchStyleMaxMs: 50, idleStyleMsPerMin: 2000, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05, idleFrameMs: 8 };
 
 const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement|clicks] [--dir BUILD] [--hash '#view'] [options]
   --scenario S     launch (default), tab, switches, fader, placement or clicks
@@ -172,6 +175,19 @@ if (!dir) {
   if (b.status !== 0) { console.error(`build failed:\n${b.stderr}\n${b.stdout}`); await done(2); }
 }
 if (!existsSync(join(dir, 'index.html'))) { console.error(`no index.html in ${dir}`); await done(2); }
+/**
+ * The raw size of the launch JS in kB (1024 bytes): the entry chunk (the module script of index.html, main-*.js) and
+ * the chunks that index.html preloads with it (<link rel="modulepreload">), which launch loads too.
+ * Why: #100 (Kathy's amendment): bytes are the cheapest number to measure and the easiest to lose again. A view class
+ * imported at the top of src/app.ts puts its code back into the launch JS; the budget shows it. The preloads count:
+ * the bundler can move launch code from main-*.js into a shared chunk, and launch still loads it.
+ */
+const html = readFileSync(join(dir, 'index.html'), 'utf8');
+const fileKB = (src) => { const f = join(dir, src.replace(/^\.?\//, '')); return existsSync(f) ? statSync(f).size / 1024 : 0; };
+const entrySrc = html.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1];
+const preloads = [...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+const entryJsKB = entrySrc ? Math.round(fileKB(entrySrc)) : null;
+const mainJsKB = entrySrc ? Math.round(fileKB(entrySrc) + preloads.reduce((a, p) => a + fileKB(p), 0)) : null;
 
 // 2. Serve it and start Chrome. Blocked mode: every loopback request that is not for this server (the Tap on :8467,
 // NMOS :9013/:9014, ST 2138 :9015, …) is blocked, so the measure cannot reach the live Tap.
@@ -348,7 +364,7 @@ const madeRead = async () => {
 };
 const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
-Object.assign(r, { scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
+Object.assign(r, { mainJsKB, entryJsKB, preloadChunks: preloads.length, scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
 const launch = await evalPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
@@ -378,6 +394,13 @@ if (o.scenario === 'tab') {
   const from = await pageNow();
   r.tabMs = await timeIt(`()=>{location.hash=${JSON.stringify(o.to)}}`);
   await sleep(2000);
+  // #100: a view's code loads on its first show; the build ends after the first frame. The last 'xtm-mounted' mark
+  // after the switch is the end of the last build that the switch started. None: no view was built (built already).
+  r.tabBuiltMs = await evalPage(`(()=>{const m=performance.getEntriesByName('xtm-mounted','mark').filter(e=>e.startTime>=${from});
+    return m.length?Math.round(Math.max(...m.map(e=>e.startTime))-${from}):undefined})()`);
+  // the code chunks that the switch fetched: their count, size and the end of the last one (the rest of tabBuiltMs is the build)
+  r.tabChunks = await evalPage(`(()=>{const l=performance.getEntriesByType('resource').filter(e=>e.startTime>=${from}&&/\\.js(\\?|$)/.test(e.name));
+    return {count:l.length,kB:Math.round(l.reduce((a,e)=>a+(e.decodedBodySize||0),0)/1024),loadedMs:l.length?Math.round(Math.max(...l.map(e=>e.responseEnd))-${from}):0}})()`);
   r.tabLongTasks = await longTasks(from);
   // #73: the shifts after the switch (the rack of the new view filling in), with the nodes that moved.
   Object.assign(r, await evalPage(`(()=>{const l=__perf.ls.filter(x=>x[0]>=${from});
@@ -622,7 +645,7 @@ function mapOf(file) {
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
   ['firstFrameMs', r.firstFrameMs], ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
-  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['switchStyleMaxMs', r.switchTrace?.styleMaxMs], ['idleStyleMsPerMin', r.idleStyleMsPerMin], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls], ['idleFrameMs', r.idleFrameMs],
+  ['mainJsKB', r.mainJsKB], ['tabMs', r.tabMs], ['tabBuiltMs', r.tabBuiltMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['switchStyleMaxMs', r.switchTrace?.styleMaxMs], ['idleStyleMsPerMin', r.idleStyleMsPerMin], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls], ['idleFrameMs', r.idleFrameMs],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
@@ -646,6 +669,8 @@ if (r.faderReleaseWorkMs !== undefined) console.log(`  script + style + layout: 
 console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);
 if (r.shifts.length) console.log(`  layout shifts ≥ 0.01: ${r.shifts.map((s) => `${s.value} at ${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
 if (r.tabShifts?.length) console.log(`  layout shifts ≥ 0.01 after the switch: ${r.tabShifts.map((s) => `${s.value} at +${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
+if (r.mainJsKB !== null) console.log(`  launch JS: main-*.js ${r.entryJsKB} kB + ${r.preloadChunks} preloaded chunks = ${r.mainJsKB} kB (raw)`);
+if (r.tabChunks) console.log(`  code fetched by the switch: ${r.tabChunks.count} chunks, ${r.tabChunks.kB} kB, all in at +${r.tabChunks.loadedMs} ms`);
 const after = r.tabLongTasks ?? r.placementLongTasks;
 if (after) console.log(`  long tasks after the ${r.scenario === 'tab' ? 'switch' : 'pick'}: ${after.count}, ${after.totalMs} ms (max ${after.maxMs} ms)`);
 if (r.switchTimes) {

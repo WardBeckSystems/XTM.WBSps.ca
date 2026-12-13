@@ -60,10 +60,9 @@
 import { placementPicked } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
-import { mountNow } from './lazy-mount';
-import { pickList } from '../modules/venue/pick';
-import { SPORTS } from '../../PLACE.SPORTS.WBSps.ca/web';
-import { PLACES } from '../../PLACE.PLACES.WBSps.ca/web';
+import { mountNow, warm } from './lazy-mount';
+// the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
+import { pickList, listing } from '../modules/venue/pick-list';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
 import { BANK, BANKS, bankLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
 import { measure, mutate } from './frame-batch';
@@ -240,6 +239,26 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
  * Why: a view must exist before it shows and before setMode sends it an event (the SCHEMATIC's 'xtm-schematic-for').
  */
 const mountView = (m: LowerUnitMode): void => STAGES[m].ids.forEach((id) => mountNow(document.getElementById(id)));
+
+/**
+ * Starts the code load of the views of each view key that the pointer goes over or the keyboard focuses (lazy-mount.ts
+ * warm). It builds nothing.
+ *
+ * Why: #100: a view's code loads with its first show. The pointer is on a key some 100 ms before the click; the code is
+ * fetched then, so that the first show waits only for the build. One listener on the document serves every menu
+ * (footer drop-ups, APK side panels, the rack keys); a key already warmed costs one Set look-up.
+ */
+const warmOnIntent = (): void => {
+  const done = new Set<string>();
+  const onKey = (e: Event) => {
+    const v = (e.target as Element | null)?.closest?.<HTMLElement>('[data-view]')?.dataset.view;
+    if (!v || done.has(v)) return;
+    done.add(v);
+    STAGES[v as LowerUnitMode]?.ids.forEach((id) => warm(document.getElementById(id)));
+  };
+  document.addEventListener('pointerover', onKey, { passive: true });
+  document.addEventListener('focusin', onKey);
+};
 
 /**
  * Puts the class xtm-faders-both on <html> while the faders and their routing both show (APK, quadrants), and takes it
@@ -456,8 +475,8 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
     // the placement maps' list in columns (pick.ts): the venues, the places, then the sports
     if (name === 'PLACEMENT') {
       const at = (v: string) => list.querySelector<HTMLElement>(`[data-view="${v}"]`);
-      pickList(list as HTMLElement, 'places', PLACES, VENUES.map((v) => [at(v)!, 'VENUES'] as [HTMLElement, string]).filter(([b]) => b));
-      pickList(list as HTMLElement, 'sports', SPORTS, SPORT_COLS.map(([v, c]) => [at(v)!, c] as [HTMLElement, string]).filter(([b]) => b));
+      pickList(list as HTMLElement, 'places', listing('places'), VENUES.map((v) => [at(v)!, 'VENUES'] as [HTMLElement, string]).filter(([b]) => b));
+      pickList(list as HTMLElement, 'sports', listing('sports'), SPORT_COLS.map(([v, c]) => [at(v)!, c] as [HTMLElement, string]).filter(([b]) => b));
     }
     return g;
   });
@@ -757,6 +776,7 @@ let stepRack: (dir: 1 | -1) => void = () => {};
 export const nextRack = (dir: 1 | -1 = 1): void => stepRack(dir);
 
 export function initLowerUnitSwitcher(): void {
+  warmOnIntent(); // a view's code fetched when the pointer is on its key (#100)
   const menu = document.getElementById('footerViewMenu');
   const trigger = document.getElementById('btnOpenSettings');
   const currentName = document.getElementById('footerViewCurrentName');

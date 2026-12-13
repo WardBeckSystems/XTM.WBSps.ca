@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { themeCss } from './tools/theme-css-plugin.mjs';
+import { placementListing } from './tools/placement-listing-plugin.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -32,7 +33,8 @@ export default defineConfig({
     __BUILD_STAMP__: JSON.stringify(APP_VERSION)
   },
   // each theme its own stylesheet, loaded when it shows (#45: tools/theme-css-plugin.mjs)
-  plugins: [versionFile(), themeCss(__dirname)],
+  // the PLACEMENT drop-up's light list of the places, without their patch lists (#100: tools/placement-listing-plugin.mjs)
+  plugins: [versionFile(), themeCss(__dirname), placementListing(__dirname)],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

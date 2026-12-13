@@ -13,8 +13,7 @@
  */
 
 import { onPlacement } from './current';
-import { catalogue, current } from './pick';
-import { showVenue } from '../../../COMS.WBSps.ca/web/mc3';
+import { listing, pickedKey } from './pick-list';
 
 /** The localStorage key of the place on the map. */
 const PLACE_KEY = 'xtm.placement.v1';
@@ -25,11 +24,14 @@ const LOADED_KEY = 'xtm.intercom.show';
 function placeNow(): [string, string] {
   let view = 'stage';
   try { view = localStorage.getItem(PLACE_KEY) || view; } catch { /* A private window. */ }
-  if (view === 'sports' || view === 'places') return [view, current(view, catalogue(view)).key];
+  if (view === 'sports' || view === 'places') return [view, pickedKey(view, listing(view))];
   return ['venue', view];
 }
 
-/** Brings up the show of the place on the map when it changed. */
+/**
+ * Brings up the show of the place on the map when it changed.
+ * Why the import() (#100): the MICROCOM code loads only when a show must come up, not at launch.
+ */
 function check(): void {
   const [rack, key] = placeNow();
   const id = `${rack}.${key}`;
@@ -37,7 +39,7 @@ function check(): void {
   try { was = localStorage.getItem(LOADED_KEY) || ''; } catch { /* None. */ }
   if (was === id) return;
   try { localStorage.setItem(LOADED_KEY, id); } catch { /* A private window. */ }
-  console.info(`[intercom] ${showVenue(rack, key)}`);
+  void import('../../../COMS.WBSps.ca/web/mc3').then((m) => console.info(`[intercom] ${m.showVenue(rack, key)}`));
 }
 
 /** Starts to follow the place on the map. Why: src/app.ts calls it one time at start. */

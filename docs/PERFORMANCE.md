@@ -87,7 +87,7 @@ their addresses. `index.html` `xtmBootSkin` picks the theme and `xtmThemeCss` wr
 paint; `applyMode` turns the new theme on and the old one off (`media="not all"`). After load the other five load in
 the background, off, so a switch applies at once. Render-blocking CSS at `#fadersroute+b=openfield`: 510 → 408 kB.
 The rest is the views' CSS (all module repos' `web/*.css` in `css/xtm.css`): it moves with each view when a view's
-code loads on its first show (the views are built lazily, but their code and CSS are still in the launch bundle).
+code loads on its first show (#100: the views' JS now loads with each view; their CSS is still in `css/xtm.css`).
 
 `:has()` audit (#45): 55 → 44. `tools/check-themes.mjs` fails over `HAS_MAX` and on a new `:has()` with a descendant
 argument on a big subtree (html, body, a stage, `.routing-unit`, a bay, a rack, the footer); `:has(> x)` is fine.
@@ -103,9 +103,26 @@ click or a key waits (`inputPending`, Chrome's `isInputPending`). The `clicks` s
 1920 x 1080: INP 720-888 → 80-112 ms; at 1400 x 900 on `#coms`: 584-712 → 72-120 ms. The first show of a view is
 still built in one task after the paint (lazy mount): a click in that task waits for it (#43, #46).
 
+A view's code with its view (#100, 26.12.13): each lazily built view is kept with `mountLazy(el, () => import(…), make)`
+(`src/app/lazy-mount.ts`), so its code is a chunk of its own, fetched on its first show. `src/app.ts` imports no view
+class at the top. The pointer on a view key fetches that view's chunk (`lazy-mount.ts warm`, `lower-unit-switcher.ts
+warmOnIntent`), so a click waits only for the build. A build that loads its code ends after its first frame:
+`stage-mounted` and `whenMounted` wait for that end, and `performance.mark('xtm-mounted')` marks it. The PLACEMENT
+drop-up reads `virtual:placement-listing` (`tools/placement-listing-plugin.mjs`: key, name, column and title of each
+field, made at build time), not the placement files (1 MB of patch lists); the full files load with the SPORTS and
+PLACES racks, and the MICROCOM code with a show (`intercom-show.ts`). Launch JS (main-*.js and the chunks it preloads,
+raw): 3,228 → 1,068 kB (main-*.js 2,948 → 816 kB). `perf-launch --scenario tab --to '#coms'` at a load average of 51-71:
+`tabMs` 2,030-5,676 → 15-287 ms; the COMS build ends (`tabBuiltMs`) at 739-2,719 ms, of which the chunk fetch
+(45 kB) is 137-568 ms; the rest is the COMS build itself (18.5k elements). Still in the launch JS, because launch uses
+them: the FILTER / ECHO / COMPRESSOR faces (the data tab's insert meters), the generators (the audio engine), the router.
+
 ## Rules for new code
 
 - A view builds when it is first shown, never at launch; off screen it does no work (`visible-loop.ts`).
+- A view's code loads with its first show: keep it with `mountLazy(el, () => import('…'), (m, el) => …)` in
+  `src/app.ts`, never a view class imported at the top (#100). Launch code imports a view's data or helper from its
+  own file, not from the module's `web/index.ts` (that pulls the whole view into the launch JS). `perf-launch` checks
+  `mainJsKB` (1,200 kB: main-*.js and its preloaded chunks) in every scenario.
 - No poll at build time: `shownEvery` / `ShownTimer` already run at once when the view shows.
 - Read layout (`clientWidth`, `getBoundingClientRect`, `offsetWidth`, `scrollWidth`) for every element first, then write;
   never alternate in a loop. A fitter that runs outside a ResizeObserver queues its reads with `measure()` and its
