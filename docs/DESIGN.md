@@ -389,6 +389,15 @@ rack pop-out of its view with only that module, as big as the window allows (a r
 M494 has POP OUT under its bottom screw, in its drawer (2026-12-06: "each intercom needs a POP OUT", "for each user to
 have their own URL for their panel", "it should be the module id", "click the screw to 'Get to the bottom of that'").
 
+### DMF: every MXL domain on the first rack (product review 2.6 S8, XTM#60)
+
+- Each MXL domain is a module: its MXL DOMAIN card at the top, what it holds under it.
+- The DOMAIN modules come first in the MXL SHARED MEMORY lane, side by side (the TAP's domain first, then the others by
+  name). The flows come after them, in domain order (src/views/pipeline-domains.ts `domainCardsFirst`).
+- DMF 1 keeps ten modules (`PER_RACK`). When ALSA, PIPEWIRE and the DOMAIN modules fill it, the flows start on DMF 2.
+- A group of similar names that starts in the tenth module after other cards, and does not fit there, starts DMF 2.
+- More domains than the free modules of DMF 1: each extra DOMAIN module stays before its own flows (the old order).
+
 ### Every intercom panel its own endpoint
 
 (user, 2026-12-09: "the intercom matrix should be much larger", "the announcer turrets and the panels and the intercoms

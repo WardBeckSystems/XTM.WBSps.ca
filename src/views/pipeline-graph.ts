@@ -22,6 +22,7 @@
  */
 
 import { PER_RACK } from '../app/rack-ratio';
+import { domainCardsFirst, startsNextRack } from './pipeline-domains';
 import type { XmxlInstance } from '../audio/engine/sources/xmxl-discovery';
 import { shownEvery } from '../modules/visible-loop';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
@@ -712,11 +713,15 @@ export class PipelineGraph {
     const laneCols = [1, 1, 1, 1];
     const place: { lane: number; c: number; y: number }[] = [];
     // Each MXL domain is a module of its own (user, 2026-12-11: "the mxl domains should be a module"). Its card is at
-    // the top, with what it holds under it. Its flows are in the MXL modules after it.
+    // the top, with what it holds under it. The domain modules are side by side, and the flows come after them.
     const domCols = new Map<number, GNode>();
     for (let lane = 0; lane < 4; lane++) {
       let y = laneStart[lane], c = 0, prev: string | null = null, afterDom = false;
-      const inLane = nodes.filter((n) => n.lane === lane);
+      // The modules of the lanes before this one: the first module of this lane in the whole drawing.
+      const off = laneCols.slice(0, lane).reduce((a, b) => a + b, 0);
+      // Every MXL DOMAIN card on DMF 1, in the modules that lanes 1-2 leave free (issue #60). The flows come after them.
+      const inLane = lane === 2 ? domainCardsFirst(nodes.filter((n) => n.lane === 2), PER_RACK - off)
+        : nodes.filter((n) => n.lane === lane);
       for (const n of inLane) {
         const g = groupOf(n);
         if (lane === 2 && n.hub) {
@@ -729,7 +734,7 @@ export class PipelineGraph {
         // module, but not in the space left in this one, starts the next module.
         if (!n.hub && g !== prev && y > TOP) {
           const size = inLane.filter((m) => !m.hub && groupOf(m) === g).length, need = size * (NODE_H + NODE_GAP) - NODE_GAP;
-          if (y + need > limit && TOP + need <= limit) { c++; y = TOP; }
+          if ((y + need > limit && TOP + need <= limit) || startsNextRack(off + c, PER_RACK, y, TOP, need, limit)) { c++; y = TOP; }
         }
         afterDom = lane === 2 && !!n.hub;
         prev = g;
@@ -761,14 +766,19 @@ export class PipelineGraph {
     // The network nodes connect to the MXL hub.
     const netLinks = shown.filter((n) => n.lane === 3).map((n) => ({ from: 'mxl', to: n.id, live: n.live }));
 
+    // The x of each DOMAIN card.
+    const domX = [...domCols.keys()].map((c) => LX[2] + c * (LANE_W + COL_GAP));
     const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
       const x1 = a.x + LANE_W, y1 = a.y + NODE_H / 2, x2 = b.x, y2 = b.y + NODE_H / 2;
       if (x2 <= x1) { // The same lane: hub → child, drawn down the left gutter.
         const gx = a.x - 2;
         return `M ${a.x + 10} ${a.y + NODE_H} C ${gx} ${a.y + NODE_H + 8}, ${gx} ${y2}, ${b.x} ${y2}`;
       }
-      const mx = (x1 + x2) / 2;
-      return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+      // A line from a DOMAIN card runs straight, behind the next DOMAIN cards, and bends after the last one (issue #60).
+      // Why: a bend across a DOMAIN module hides its counts.
+      const hubX = domX.filter((x) => x === a.x).length ? Math.max(...domX.filter((x) => x < x2)) : a.x;
+      const sx = hubX > a.x ? hubX + LANE_W : x1, mx = (sx + x2) / 2;
+      return `M ${x1} ${y1}${sx > x1 ? ` H ${sx}` : ''} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
     };
 
     const edgeSvg = [...edges, ...netLinks].map((e) => {
@@ -834,9 +844,11 @@ export class PipelineGraph {
       <text class="pg-brand pg-brand-wbs" x="${x + 10}" y="18">WBS</text><text class="pg-brand pg-brand-mxl" x="${x + 10}" y="18">MXL</text>
       <text class="pg-brand pg-model" x="${x + w - 10}" y="18" text-anchor="end">${laneModel[i]}</text>
       <text class="pg-head" x="${x + w / 2}" y="${H - 32}" text-anchor="middle">${foot}</text>
-      ${dom ? domFace(x + PAD, pos.get(dom.id)!.y + NODE_H + 6, dom) : ''}
       ${screw(x + w / 2, H - 15)}`;
     }).join('')).join('');
+    // The counts of each domain are drawn over the lines: the lines from a DOMAIN card to its flows cross the next
+    // DOMAIN modules (issue #60), and the counts must stay easy to read.
+    const faces = [...domCols].map(([c, d]) => domFace(LX[2] + c * MOD_W, pos.get(d.id)!.y + NODE_H + 6, d)).join('');
     const defs = `<defs>
       <linearGradient id="pgPanel" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stop-color="#383e44"/><stop offset="0.06" stop-color="#2c3136"/>
@@ -864,12 +876,12 @@ export class PipelineGraph {
         ${this.tpChip()}
       </div>
       <svg class="pg-svg" viewBox="0 0 ${this.splitX} ${H}" width="${this.splitX}" height="${H}" style="width:${this.splitX}px;height:${H}px" role="img" aria-label="Audio pipeline signal flow: ALSA to PipeWire to MXL to network AoIP">
-        ${defs}${heads}${edgeSvg}${nodeSvg}${more}
+        ${defs}${heads}${edgeSvg}${faces}${nodeSvg}${more}
         ${this.online ? empty(0, 'no ALSA cards reported') : ''}
       </svg>
       ${[mc?.sap, mc?.sip].some((l) => l?.error) ? `<div class="pg-errors">${[['SAP', mc.sap], ['SIP', mc.sip]].filter(([, l]) => l?.error).map(([n, l]) => `<div><b>${n}</b> ${esc(l.error)}</div>`).join('')}</div>` : ''}
     `;
-    this.page2Draw(cols - split, WT, H, `${defs.replace(/id="/g, 'id="p2')}${heads}${edgeSvg}${nodeSvg}${more}`);
+    this.page2Draw(cols - split, WT, H, `${defs.replace(/id="/g, 'id="p2')}${heads}${edgeSvg}${faces}${nodeSvg}${more}`);
     const svg = this.el.querySelector('.pg-svg') as SVGSVGElement | null;
     // Measure and fit: the label does not touch the badge, the sub line does not touch the METER / ROUTED tags, all in the card.
     svg?.querySelectorAll<SVGTextElement>('.pg-head').forEach((t) => fitText(t, MOD_W - 2 * PAD));
