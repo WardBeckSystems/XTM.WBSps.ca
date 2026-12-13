@@ -97,6 +97,20 @@ views' CSS, `css/xtm-tail.css` (popout … a11y, the old end of `css/xtm.css`), 
 the CSS of code that runs at launch (WebRouter 86 kB raw, routing-console, wbs-modules, the footer, Loudness, LTC,
 Monitor, Generators, the venue) and FADERS (its `mf-…` classes are also on the A566, STAGE and NIELSEN racks).
 
+The critical sheet (#45, 26.12.13): the first paint waits only for `assets/xtm-critical-<hash>.css` (about 56 kB) and
+the theme. It holds the rules of what is outside the stages (the meter bridge, the loudness view, the footer, the
+drawer, the side bar, the banners), in the cascade order of `css/xtm.css` + `css/xtm-tail.css`. Which rules is found
+in headless Chrome by `tools/critical-css.mjs` (every theme, three window sizes, before and after the code runs, every
+view, the popped-out panels; a rule is critical when its selector, states off, matches an element outside
+`CRITICAL_STAGES`) and kept in `css/critical.json`; the build (`tools/theme-css-plugin.mjs`) takes those rules from the
+CSS of today, so a changed rule is never stale. The main sheet and the tail load beside it without blocking
+(`index.html` `xtmCssSplit`: `media="not all"` + a high-priority preload); when both are in, one task turns them on
+and the critical sheet off, removes `html.xtm-css-wait` (the stages are hidden until then) and resolves
+`window.xtmCssReady`. `src/app/lazy-mount.ts` builds a view only after it, so its fits never measure an unstyled rack.
+Run `node tools/critical-css.mjs` after a change to the bridge, the footer, the drawer or a theme's layout
+(`--check` exits 1 when a rule is missing; a missing rule shows only until the main sheet is in). `XTM_CRITICAL=0`
+builds without the critical sheet, for a before/after compare.
+
 `:has()` audit (#45): 55 → 44. `tools/check-themes.mjs` fails over `HAS_MAX` and on a new `:has()` with a descendant
 argument on a big subtree (html, body, a stage, `.routing-unit`, a bay, a rack, the footer); `:has(> x)` is fine.
 None is left on a big subtree (`HAS_BIG_LEFT` is empty, 26.12.13): a stage that holds a bay has the class
@@ -151,6 +165,8 @@ them: the FILTER / ECHO / COMPRESSOR faces (the data tab's insert meters), the g
 - One tooltip per meter, not a `<title>` per segment.
 - No `:has()` with a descendant argument on a big subtree: a class that the JS sets, or `:has(> x)` (`check-themes.mjs`).
 - A theme's rules only in `css/themes/<theme>.css`, never imported by `css/xtm.css`: the page loads one theme.
+- A new rule for the meter bridge, the footer or the drawer: rerun `node tools/critical-css.mjs` (the first paint
+  waits only for the critical sheet, #45).
 - A clicked side or footer key is applied once a frame (`pickSoon`): fast clicks coalesce, never queue.
 - A frame of a `ShownFrames` loop over 50 ms is warned once in the console (`visible-loop.ts`).
 - A rack redraws with `patchRack(host, html)` (`src/modules/rack-patch.ts`), not `innerHTML`: only the modules whose

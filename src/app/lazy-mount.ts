@@ -57,6 +57,7 @@ export function mountLater(el: HTMLElement | null, build: Build, load?: () => Pr
  *
  * Why: the switcher builds a stage before it shows it, so that no frame shows an empty rack. A view whose code is
  * loaded with import() (#100) shows its rack when the code is in (a local fetch from the Tap or the site).
+ * Before the app's main stylesheet is in (#45, cssWait), every build waits for it in the same way.
  */
 export function mountNow(el: Element | null): void {
   const job = el ? pending.get(el) : undefined;
@@ -70,7 +71,8 @@ export function mountNow(el: Element | null): void {
   };
   let out: unknown;
   try {
-    out = job.build();
+    const css = cssWait();
+    out = css ? css.then(() => job.build()) : job.build();
   } catch (e) {
     end();
     throw e;
@@ -79,6 +81,18 @@ export function mountNow(el: Element | null): void {
     loading.add(el);
     out.catch((e) => console.error(`XTM: the view of #${el.id} did not load`, e)).finally(end);
   } else end();
+}
+
+/**
+ * The wait for the app's main stylesheet, or null when it is in (or the page has no critical sheet: the dev server,
+ * controls.html). index.html xtmCssSplit sets window.xtmCssIn and window.xtmCssReady.
+ * Why: the first paint waits only for the critical sheet (#45), which does not style the stages. A view built
+ * before the main sheet is in would measure an unstyled rack (rack-ratio.ts fits) and show half styled. Its build
+ * waits, as a build that loads its code does: 'stage-mounted' and whenMounted wait for its end.
+ */
+function cssWait(): Promise<unknown> | null {
+  const w = window as unknown as { xtmCssIn?: boolean; xtmCssReady?: Promise<unknown> };
+  return w.xtmCssIn === false && w.xtmCssReady ? w.xtmCssReady : null;
 }
 
 /**
