@@ -305,7 +305,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-B0MnSx36.js"></script>
+  <script type="module" crossorigin src="./assets/main-D5OnJ8Uz.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-Du_Xa4Sl.js">
@@ -393,6 +393,8 @@
       <!-- SIGNAL MAP (src/views/graph-view.ts): every flow and what feeds it, from GET /api/graph -->
       <div class="meter-unit routing-unit" id="signalmapStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="webrtcStage" style="display: none;"></div>
+      <!-- CODEC (Codec-Link.WBSps.ca): ten M429 Codec Link modules, MP3 / AAC / Opus over RTP or HTTP (XTM #123) -->
+      <div class="meter-unit routing-unit" id="codecStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
       <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
       <div class="meter-unit routing-unit" id="rpcStage" style="display: none;"></div>
@@ -446,7 +448,7 @@
       <!-- LOGIC: the block canvas over the tallies, the API, IS-07, IS-12 and MIDI (src/modules/logic, docs/LOGIC.md) -->
       <div class="meter-unit routing-unit" id="logicStage" style="display: none;"></div>
       <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
-      <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|MATRIX" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|SUPER PANEL 2|MATRIX" style="display: none;"></div>
       <!-- DISTRIBUTION (Distribution.WBSps.ca): DAs, one stream in, eight outputs announced under new SDPs -->
       <div class="meter-unit routing-unit" id="distributionStage" style="display: none;"></div>
       <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
@@ -547,6 +549,10 @@
           <button type="button" class="footer-view-btn" id="btnViewWebRtc" data-view="webrtc" role="menuitemradio" aria-checked="false" title="WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-&lt;peer&gt;, the intercom's backup leg) and out to WHEP players">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">WEB RTC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCodec" data-view="codec" role="menuitemradio" aria-checked="false" title="CODEC: ten M429 Codec Link modules: MP3, AAC or Opus to and from one far address over RTP or HTTP (a remote commentary, a return feed, a web stream)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CODEC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewStreamDeck" data-view="streamdeck" role="menuitemradio" aria-checked="false" title="STREAM DECK: pages of keys and knobs bound to any control, on screen and pushed to an Elgato Stream Deck + XL">
             <span class="footer-view-led"></span>
@@ -1292,7 +1298,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-38</span>
+            <span class="build-stamp">v26.12.13-39</span>
           </div>
         </div>
       </div>
