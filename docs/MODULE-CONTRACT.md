@@ -30,6 +30,9 @@ change to one of their `InsertFace.panel`s, run `node tools/plugin-faces.mjs` to
 repo's `SOFTWARE/plugin` (`--check`: tell which are stale), and commit it there; Ward-Beck-Plugin-Core's `wbs-panel`
 draws it with egui.
 
+The Tap page (`tap.html`, `src/tap/`; XTM.WBSps.ca#48) wears the same markup: its TAP and CBC racks are WBS modules
+and nothing else, built into one file (`npm run build:tap`). See `DESIGN.md` § The Tap page rack.
+
 ## Markup
 
 ```html

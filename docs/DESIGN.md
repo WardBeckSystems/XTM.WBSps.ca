@@ -409,6 +409,25 @@ STN n). Panel keys act on their own kind (M7887 → other LINEs, M7880 → other
 MATRIX. LINE and PNL each have a CUE input (`cue<n>`, `pnlcue<n>`). The MATRIX is 32 × 41: two modules five wide, a whole
 rack (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns grouped), ← PANELS on the second half.
 
+### The Tap page rack (XTM.WBSps.ca#48, 2026-12-12)
+
+The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs/INSTALL-PROFILES.md` § 3):
+`tap.html` → `src/tap/main.ts`, one stage, the wbs-ca theme, no footer, no meter bridge.
+
+- **TAP rack:** RX-8, TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
+  blanks to ten. The SET's pair modules and the arpeggio's channels and TRACKS stay in the XTM (GENERATORS, ARPEGGIO).
+- **CBC rack:** the owner folded the Tap's /CBC page into this page (2026-12-11). The five live checks (TAP API, SAP,
+  PTP, SIP, MXL: OK / QUIET lamps, a fault as the dot alarm, LOG / API / SETUP keys, RESTART, FIX) and the four red
+  CBC faces (TEST GENERATOR, FILE PLAYER, WEBRTC RECEIVER, MXL INFO, screens in Radio-Canada blue). SETUP, LOG and FIX
+  open on a sheet over the rack, not under it. The Tap's `/CBC` goes to `tap.html#cbc` (Ward-Beck-Audio-Tap#14).
+- The racks fit the height (`src/app/rack-ratio.ts`): ten across, two rows of five on a phone. When both racks do not
+  fit the window, each has its tab, and the keys TAP / CBC under the rack change it.
+- Every face reads the Tap only while it shows (lazy off screen). A page that the Tap served calls only its own origin.
+- The model slots of the new faces are empty: the owner gives the model numbers.
+- One file: `npm run build:tap` (`vite.tap.config.ts`) gives `dist-tap/tap.html`, its JS, CSS and fonts inlined, under
+  1.5 MB, with no request to another origin. It imports only the theme and the module CSS, never `css/xtm.css`.
+  `node tools/check-tap-page.mjs` tests the size, the racks and the requests.
+
 ## 4. Themes
 
 1. **Six themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),

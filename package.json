@@ -7,6 +7,7 @@
   "scripts": {
     "build:wasm": "asc assembly/index.ts --config asconfig.json && node tools/stamp-copyright.mjs",
     "check:themes": "node tools/check-themes.mjs",
+    "build:tap": "vite build --config vite.tap.config.ts",
     "build": "node tools/check-themes.mjs && node Rosetta.WBSps.ca/tools/check-rosetta.mjs && npm run build:wasm && vite build",
     "dev": "vite",
     "preview": "vite preview",
@@ -25,7 +26,8 @@
     "test:bay-fit": "node tools/check-bay-fit.mjs",
     "test:storage-guard": "node tools/check-storage-guard.mjs",
     "test:copy-flash": "node tools/check-copy-flash.mjs",
-    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup && npm run test:meter-worklet && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash"
+    "test:tap-page": "node tools/check-tap-page.mjs",
+    "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:clock-popup && npm run test:meter-worklet && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

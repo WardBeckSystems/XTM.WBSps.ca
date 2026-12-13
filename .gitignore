@@ -4,3 +4,5 @@ __pycache__/
 *.env
 # private module repo (the hidden #m4000 rack): its own clone, never a submodule (public CI cannot fetch it)
 IMS-M4000.WBSps.ca/
+# the Tap page's single-file build (npm run build:tap): the Tap's release embeds it, it is not kept here
+dist-tap/

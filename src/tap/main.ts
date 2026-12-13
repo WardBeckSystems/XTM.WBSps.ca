@@ -1,0 +1,83 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The Vite entry of the Tap page (tap.html): the TAP's rack and the CBC rack, in the wbs-ca theme.
+ *
+ * Why: Ward-Beck-Audio-Tap docs/INSTALL-PROFILES.md § 3 (Tap installs item 15, XTM.WBSps.ca#48): the Tap's own page
+ * is built here, where the faces and the theme live, as one rack of ten with the real faces. The owner folded the
+ * Tap's /CBC test-set page into it as a second rack (2026-12-11).
+ * - The TAP rack: RX-8, TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
+ *   blanks to ten. The SET's pair modules and the arpeggio's rolls stay in the XTM (GENERATORS, ARPEGGIO).
+ * - The CBC rack: the five live checks and the four applications of the CBC test set.
+ * - Each rack fits the height (src/app/rack-ratio.ts): a rack of ten, or two rows of five on a narrow window.
+ * - Each face reads the Tap only while it shows (lazy off screen).
+ * - It imports only the theme and the module CSS, not css/xtm.css, so that the single file stays small
+ *   (vite.tap.config.ts).
+ * Used by: tap.html.
+ */
+import '../../css/base/tokens.css';
+import '../../css/base/reset.css';
+import '../../css/components/panel-hardware.css';
+import '../../css/components/wbs-modules.css';
+import '../../css/components/dot-name.css';
+import '../../WebRouter/src/web-router.css';
+import '../../Generators.WBSps.ca/web/generators-bitset.css';
+import '../../Generators.WBSps.ca/web/arpeggio.css';
+import '../../css/themes/wbs-ca.css';
+import './tap.css';
+import { installLocalNetworkFetch } from '../core/local-network';
+import { initRackRatio } from '../app/rack-ratio';
+import { tx8Module, Tx8 } from '../../WebRouter/src/tx8';
+import { SoundFace } from '../../WebRouter/src/sound-face';
+import { ProfileFace } from '../../WebRouter/src/profile-face';
+import { BitSpitterSetPanel } from '../../Generators.WBSps.ca/web/views/bit-spitter-set-panel';
+import { ArpeggioPanel } from '../../Generators.WBSps.ca/web/views/arpeggio-panel';
+import { mountRx8 } from './rx8-host';
+import { CbcChecks } from './cbc-checks';
+import { CbcApps } from './cbc-apps';
+import { initRackKeys } from './pages';
+
+/**
+ * Builds the two racks into the stage, mounts the faces and starts the fit and the rack keys.
+ *
+ * Why: the page runs it once, when the document is ready.
+ */
+function boot(): void {
+  installLocalNetworkFetch();
+  const stage = document.getElementById('tapStage')!;
+  const set = new BitSpitterSetPanel(), arp = new ArpeggioPanel();
+  stage.innerHTML = `
+    <div class="wbs-bay tap-bay" data-tap-rack="tap" aria-label="The TAP">
+      <div class="wbs-contents" data-slot="rx8"></div>
+      <div class="wbs-contents" data-slot="tx8">${tx8Module(0)}</div>
+      ${set.html()}
+      ${arp.html()}
+      <div class="wbs-contents" data-slot="sound"></div>
+      <div class="wbs-contents" data-slot="profile"></div>
+    </div>
+    <div class="wbs-bay tap-bay" data-tap-rack="cbc" data-rack-break="page" aria-label="CBC test set">
+      <div class="wbs-contents" data-slot="checks"></div>
+      <div class="wbs-contents" data-slot="cbc"></div>
+    </div>`;
+  const slot = (k: string) => stage.querySelector<HTMLElement>(`[data-slot="${k}"]`)!;
+  const tapBay = stage.querySelector<HTMLElement>('[data-tap-rack="tap"]')!, cbcBay = stage.querySelector<HTMLElement>('[data-tap-rack="cbc"]')!;
+  mountRx8(slot('rx8'));
+  // One TX-8 (the first eight transmitters). It is not a group here: the page names its tabs (pages.ts).
+  const tx = slot('tx8').querySelector<HTMLElement>('[data-tx8-bank="0"]')!;
+  tx.removeAttribute('data-rack-group');
+  tx.removeAttribute('data-rack-group-name');
+  new Tx8(slot('tx8'), { banks: 1, shownBy: tx });
+  set.bind(tapBay);
+  arp.bind(tapBay);
+  new SoundFace(slot('sound'));
+  new ProfileFace(slot('profile'));
+  new CbcChecks(slot('checks'));
+  new CbcApps(slot('cbc'));
+  initRackRatio();
+  initRackKeys(stage, document.getElementById('tapKeys')!, [
+    { bay: tapBay, name: 'TAP', hash: 'tap' },
+    { bay: cbcBay, name: 'CBC', hash: 'cbc' },
+  ]);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+else boot();
