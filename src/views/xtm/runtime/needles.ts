@@ -9,17 +9,15 @@
 import type { MeterFrameTelemetry } from '../../../types/telemetry';
 import { MX, PY } from '../layout/wbs-layout';
 import { vuAngle, ppmAngle, restAngle, vuFrac } from '../lib/scale-math';
-import { isLayerNeedle, mirrorOf } from './needle-layer';
+import { isLayerNeedle, turnLayer } from './needle-layer';
 
 /**
  * Turns one needle: a needle layer by CSS rotate (the compositor turns it, needle-layer.ts), an SVG needle group by
  * its transform attribute about the pivot (mx, PY). Why: the themes not yet on layers keep the SVG needles.
  */
-function turn(el: SVGElement, ang: number, mx: number): void {
-  if (isLayerNeedle(el)) {
-    el.style.transform = `rotate(${ang.toFixed(2)}deg)`;
-    mirrorOf(el)?.setAttribute('transform', `rotate(${ang.toFixed(2)} ${mx} ${PY})`);
-  } else el.setAttribute('transform', `rotate(${ang.toFixed(2)} ${mx} ${PY})`);
+function turn(el: SVGElement | HTMLElement, ang: number, mx: number): void {
+  if (isLayerNeedle(el)) turnLayer(el, ang, PY);
+  else el.setAttribute('transform', `rotate(${ang.toFixed(2)} ${mx} ${PY})`);
 }
 
 /** Gives the target angles of meters 0..3 (VU A, PPM A, VU B, PPM B); the rest angle when off. Why: the view calls it at each frame. */
@@ -59,7 +57,7 @@ export function relativePositions(vuA: number, vuB: number, hasAudio: boolean): 
 }
 
 /** Turns the two green needles (meters 0 and 2) when their angle changes. Why: the view calls it at each frame. */
-export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean, els: (SVGElement | null)[], last: number[], gains: readonly number[] = []): void {
+export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisam: boolean, els: (SVGElement | HTMLElement | null)[], last: number[], gains: readonly number[] = []): void {
   const rel = on ? relativePositions(levels?.vu?.[0] ?? 0, levels?.vu?.[1] ?? 0, !!levels?.hasAudio) : [0, 0];
   [0, 2].forEach((id, k) => {
     const p = rel[k]!;
@@ -77,7 +75,7 @@ export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisa
  * multiplies its angle.
  * Why: the MXL round and DIN housings move wider than the ±45° law.
  */
-export function applyNeedleAngles(angles: readonly number[], lastAngles: number[], needleEls: (SVGElement | null)[], gains: readonly number[] = []): void {
+export function applyNeedleAngles(angles: readonly number[], lastAngles: number[], needleEls: (SVGElement | HTMLElement | null)[], gains: readonly number[] = []): void {
   for (let i = 0; i < 4; i++) {
     const ang = angles[i]! * (gains[i] ?? 1);
     const lastAng = lastAngles[i]!;

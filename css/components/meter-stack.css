@@ -158,7 +158,9 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
 #visualizerStage.xtm-layered { position: relative; }
 .xtm-ndl-layer, .xtm-ndl-top { position: absolute; pointer-events: none; }
 .xtm-ndl-clip { position: absolute; overflow: hidden; }
-.xtm-ndl { position: absolute; overflow: visible; will-change: transform; }
+.xtm-ndl { position: absolute; will-change: transform; }
+.xtm-ndl > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .xtm-ndl-top .xt-chin { pointer-events: auto; }
 .xtm-layered > #xtm_master_panel .xtm-ndl-src { visibility: hidden; }
 .xtm-layered > #xtm_master_panel .xtm-ovl-src { opacity: 0 !important; }
+.xtm-layered > #xtm_master_panel .xtm-ovl-off { visibility: hidden !important; }

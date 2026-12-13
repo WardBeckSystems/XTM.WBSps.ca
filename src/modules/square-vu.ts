@@ -66,7 +66,6 @@ export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" ar
 <linearGradient id="sqvu-case"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".04" stop-color="#000" stop-opacity="0"/><stop offset=".96" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
 <radialGradient id="sqvu-hub" cx="42%" cy="38%" r="58%"><stop offset="0" stop-color="#e4e4e4"/><stop offset=".45" stop-color="#9e9e9e"/><stop offset=".8" stop-color="#4e4e4e"/><stop offset="1" stop-color="#242424"/></radialGradient>
 <radialGradient id="sqvu-screw" cx="40%" cy="35%" r="60%"><stop offset="0" stop-color="#e8dcc4"/><stop offset=".65" stop-color="#9c8e74"/><stop offset="1" stop-color="#52493a"/></radialGradient>
-<filter id="sqvu-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2.5" dy="3.5" stdDeviation="2.2" flood-color="#3a2e1f" flood-opacity=".32"/></filter>
 <clipPath id="sqvu-window"><path d="${WINDOW}"/></clipPath>
 </defs></svg>`;
 
@@ -105,8 +104,15 @@ const screw = (x: number, slot: string) => `<g transform="translate(${x} 250)"><
  *
  * Why: some faces show two needles on one dial, so the needle is a separate part.
  */
-export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, id = ''): string =>
-  `<g${id ? ` id="${id}"` : ''} class="${cls}" transform="rotate(-48 200 252)" filter="url(#sqvu-shadow)"><rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}" fill="${fill}"/></g>`;
+export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, id = ''): string => {
+  const body = `<rect x="195.5" y="218" width="9" height="14" rx="1.5"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}"/>`;
+  // The drop shadow is the needle's own static art (XTM.WBSps.ca#112): the shape again, moved as the old feDropShadow
+  // (dx 2.5, dy 3.5), soft-edged by two wide faint strokes, so turning the needle blurs nothing at each frame.
+  const shadow = `<g transform="translate(2.5 3.5)" fill="#3a2e1f" stroke="#3a2e1f" stroke-linejoin="round" pointer-events="none">`
+    + `<g fill-opacity="0" stroke-opacity=".05" stroke-width="9">${body}</g><g fill-opacity="0" stroke-opacity=".07" stroke-width="5">${body}</g>`
+    + `<g fill-opacity=".12" stroke-opacity=".08" stroke-width="2">${body}</g></g>`;
+  return `<g${id ? ` id="${id}"` : ''} class="${cls}" transform="rotate(-48 200 252)">${shadow}<rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}" fill="${fill}"/></g>`;
+};
 
 /**
  * Gives the SVG drawing of the square VU. moveDial turns its needle (.ir-vusq-needle). `needles` (sqvuNeedle) can

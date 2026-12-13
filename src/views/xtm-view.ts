@@ -87,7 +87,7 @@ export class XtmView {
   lastSignalLostState: boolean = false;
 
   // The DOM element caches. Why: the 60 FPS updates must not search the DOM or allocate.
-  needleEls: (SVGElement | null)[] = [null, null, null, null];
+  needleEls: (SVGElement | HTMLElement | null)[] = [null, null, null, null];
   phaseLedEls: (SVGElement | null)[] = [];      // The WBS round lamps.
   phaseLedRectEls: (SVGElement | null)[] = [];  // The McCurdy rectangular segments.
   vfdEl: SVGElement | null = null;
@@ -288,7 +288,7 @@ export class XtmView {
   }
   /** The angle gain (data-gain) of each meter. Why: initDom() reads it when the meters are built. */
   needleGains: number[] = [1, 1, 1, 1];
-  phaseEls: (SVGElement | null)[] = [null, null];
+  phaseEls: (SVGElement | HTMLElement | null)[] = [null, null];
   /** The PHASE (COS φ) meter of the MXL centre unit. */
   cosPhi = new MxlPhaseNeedle();
   /** The Lissajous meter of the MXL centre unit. */
