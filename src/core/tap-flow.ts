@@ -8,10 +8,11 @@
  *
  * How it works:
  * - A plain GET to the TAP is not sent. Its target joins the page's wants.
- * - The page sends the want list with POST /api/stream/want, only when the list changes.
+ * - The page sends the want list with POST /api/stream/want, only when the list changes. New targets wait 50 ms, so a
+ *   view switch that adds 30 targets sends one POST. Small pace changes and drops wait (#78).
  * - One stream (/api/stream/flow) brings the answers. The TAP sends each answer only when it changed.
  * - The GET gets the latest answer.
- * - Views poll only while on screen (src/modules/visible-loop.ts). A want that nobody asked for in 3 s leaves the
+ * - Views poll only while on screen (src/modules/visible-loop.ts). A want that nobody asked for in 5 s leaves the
  *   flow, so the flow holds only what shows.
  * - An older TAP without the flow gets one request for each GET, as before.
  *
@@ -20,11 +21,31 @@
  */
 
 /**
- * A want leaves the flow when nobody asked for it in three of its own gaps (min. 3 s).
+ * A want leaves the flow when nobody asked for it in three of its own gaps (min. 5 s).
  *
- * Why: its view went off screen or closed. A slow poll (each 5 s) keeps its place, so the list does not change each time.
+ * Why: its view went off screen or closed. A slow poll (each 5 s) keeps its place, so the list does not change each
+ * time. 3 s was too short: targets left and came back, and each time the list was sent again (#78, 74 POSTs in 68 s).
  */
-const WANT_IDLE_MS = 3000;
+const WANT_IDLE_MS = 5000;
+/** The time that new targets wait before the list goes. Why: a view switch adds its targets one by one; one POST carries them all (#78). */
+const COALESCE_MS = 50;
+/** A smaller pace change is sent only when the new pace held this long. Why: a pace that flaps between two steps must not send the list each time (#78). */
+const PACE_HOLD_MS = 5000;
+/**
+ * A list without new targets (pace changes, drops) goes max. one time in this time after the last POST. A new target
+ * takes the waiting changes with it.
+ *
+ * Why: at launch the main thread is busy, so the gaps of the views jump, and each jump changed a pace (#78: a POST
+ * each second in a headless launch).
+ */
+const MINOR_HOLD_MS = 5000;
+/**
+ * A list that only drops targets goes max. one time in this time after the last POST.
+ *
+ * Why: a drop alone is not urgent, but the TAP keeps making the answers of each target in the list, so a drop must
+ * reach it in the end. Max. one POST in each 10 s when the page is idle (#78).
+ */
+const DROP_HOLD_MS = 10000;
 /** The time to wait for the flow to bring an answer. After it, the page asks the plain way. Why: a slow flow must not stop a view. */
 const FLOW_WAIT_MS = 2500;
 /** A caller that waits for the first answer of a target. Why: the first GET of a target has no answer yet. */
@@ -44,6 +65,14 @@ type Flow = {
   seq: number;
   waiting: Map<string, Waiter[]>;
   sent: string;
+  /** The pace sent for each target in the last list (0: no pace). Why: a pace change is measured from it, and a target not in it is new. */
+  sentPace: Map<string, number>;
+  /** For each target, a smaller pace change that waits, and when it was first seen. Why: it goes after PACE_HOLD_MS. */
+  paceSeen: Map<string, { pace: number; at: number }>;
+  /** The time of the last want POST. Why: a list without new targets waits MINOR_HOLD_MS or DROP_HOLD_MS from it. */
+  sentAt: number;
+  /** The 50 ms timer of new targets (0: none). Why: one POST for a burst of new targets. */
+  soon: number;
   timer: number;
 };
 /** The open flow of each TAP origin. Why: all GETs to one TAP share one stream. */
@@ -84,23 +113,79 @@ function answer(a: Answer): Response {
 const PACE_STEPS_MS = [100, 250, 500, 1000, 1500, 2000, 3000, 5000, 10000];
 /** Rounds a gap down to a step of PACE_STEPS_MS (0 below 100 ms). Why: it gives the pace in the want list. */
 const paceOf = (gap: number) => PACE_STEPS_MS.reduce((p, s) => (gap >= s ? s : p), 0);
+/** The number of steps between two paces (0 counts as the step below 100 ms). Why: a change of 2 or more steps goes at once. */
+const stepsApart = (a: number, b: number) => Math.abs(PACE_STEPS_MS.indexOf(a) - PACE_STEPS_MS.indexOf(b));
+
+/**
+ * Notes the pace of one ask of target `t`: when it differs from the sent pace, the time since it first differed in the
+ * same way. Each ask that goes back to the sent pace starts it again.
+ *
+ * Why: paceToSend lets a small change go only when every ask held it for PACE_HOLD_MS. The 1 s timer alone would miss
+ * the asks between its ticks.
+ */
+function notePace(f: Flow, t: string, pace: number, now: number): void {
+  const seen = f.paceSeen.get(t);
+  if (f.sentPace.get(t) === pace) f.paceSeen.delete(t);
+  else if (!seen || seen.pace !== pace) f.paceSeen.set(t, { pace, at: now });
+}
+/**
+ * Gives the pace to send for target `t`: the new pace when it is 2 or more steps from the sent pace, or when it held
+ * for PACE_HOLD_MS (notePace). Else the sent pace.
+ *
+ * Why: the gap between a view's asks jitters, so its pace flapped between two steps (e.g. 1000 and 1500 ms), and each
+ * flap sent the list again (#78).
+ */
+function paceToSend(f: Flow, t: string, pace: number, now: number): number {
+  const sent = f.sentPace.get(t);
+  if (sent === undefined || sent === pace || stepsApart(sent, pace) >= 2) return pace;
+  const seen = f.paceSeen.get(t);
+  return seen?.pace === pace && now - seen.at >= PACE_HOLD_MS ? pace : sent;
+}
 
 /**
  * Sends the want list to the TAP, only when it changed: a view came, went or changed its pace.
+ *
+ * - A new target goes in COALESCE_MS (sendSoon), with the other new targets of that time.
+ * - A pace change goes when paceToSend lets it, max. one time each MINOR_HOLD_MS.
+ * - A change of drops alone goes max. one time each DROP_HOLD_MS.
  *
  * Why: a POST for each GET is the chatter that the flow removes. It also removes the wants that are idle.
  */
 function sendWants(native: typeof fetch, origin: string, f: Flow): void {
   const now = Date.now();
-  for (const [t, a] of f.asked) if (now - a.at > Math.max(WANT_IDLE_MS, 3 * a.gap)) { f.asked.delete(t); f.latest.delete(t); }
+  for (const [t, a] of f.asked) {
+    if (now - a.at <= Math.max(WANT_IDLE_MS, 3 * a.gap)) continue;
+    // The answer stays until the drop is sent: the TAP still sends the target, and only when it changes.
+    f.asked.delete(t); f.paceSeen.delete(t);
+  }
   const want = [...f.asked.keys()].sort();
   const every: Record<string, number> = {};
-  for (const t of want) { const p = f.asked.get(t)!.pace; if (p) every[t] = p; }
+  const paces = new Map<string, number>();
+  for (const t of want) { const p = paceToSend(f, t, f.asked.get(t)!.pace, now); paces.set(t, p); if (p) every[t] = p; }
   const key = want.map((t) => `${t} ${every[t] ?? 0}`).join('\n');
   if (!f.open || key === f.sent) return;
+  // No new target: the change waits, so an idle page sends max. one list each 10 s.
+  if (f.sent && want.every((t) => f.sentPace.has(t))) {
+    const dropsOnly = want.every((t) => f.sentPace.get(t) === paces.get(t));
+    if (now - f.sentAt < (dropsOnly ? DROP_HOLD_MS : MINOR_HOLD_MS)) return;
+  }
   f.sent = key;
+  f.sentAt = now;
+  f.sentPace = paces;
+  for (const [t, p] of paces) if (f.paceSeen.get(t)?.pace === p) f.paceSeen.delete(t);
+  for (const t of f.latest.keys()) if (!paces.has(t)) f.latest.delete(t);
   const body = JSON.stringify({ id: f.id, n: ++f.seq, want, every });
-  native(`${origin}/api/stream/want`, { method: 'POST', body }).catch(() => { f.sent = ''; });
+  native(`${origin}/api/stream/want`, { method: 'POST', body }).catch(() => { f.sent = ''; f.sentPace = new Map(); });
+}
+/**
+ * Sends the want list in COALESCE_MS, once for all the new targets in that time.
+ *
+ * Why: a view switch adds its targets one by one. Without the wait, each target was its own POST (#78: 12 and 20
+ * POSTs in 0.2 s).
+ */
+function sendSoon(native: typeof fetch, origin: string, f: Flow): void {
+  if (f.soon) return;
+  f.soon = window.setTimeout(() => { f.soon = 0; sendWants(native, origin, f); }, COALESCE_MS);
 }
 /**
  * Gives the flow of a TAP origin. Opens the flow (an EventSource) when there is none.
@@ -110,19 +195,20 @@ function sendWants(native: typeof fetch, origin: string, f: Flow): void {
 function flowFor(native: typeof fetch, Native: typeof EventSource, origin: string): Flow {
   let f = flows.get(origin);
   if (f) return f;
-  const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), asked: new Map(), seq: 0, waiting: new Map(), sent: '', timer: 0 };
+  const g: Flow = { id: Math.random().toString(36).slice(2, 12), es: null, open: false, latest: new Map(), asked: new Map(), seq: 0, waiting: new Map(), sent: '', sentPace: new Map(), paceSeen: new Map(), sentAt: 0, soon: 0, timer: 0 };
   f = g;
   flows.set(origin, g);
   // raw=1: the TAP sends each answer's head {p, s, t} on the first line, and the body after it as it is.
   // This file parses only the head. The view that reads the body parses it. An older TAP sends {p, s, t, b} on one line.
   const es = new Native(`${origin}/api/stream/flow?id=${g.id}&raw=1`);
   g.es = es;
-  es.onopen = () => { g.open = true; g.sent = ''; sendWants(native, origin, g); link(true); };
+  es.onopen = () => { g.open = true; g.sent = ''; g.sentPace = new Map(); sendWants(native, origin, g); link(true); };
   es.onmessage = (e) => {
     let a: Answer & { p: string };
     const data = String(e.data), nl = data.indexOf('\n');
     try { a = nl < 0 ? JSON.parse(data) : { ...JSON.parse(data.slice(0, nl)), b: data.slice(nl + 1) }; } catch { return; }
-    if (!g.asked.has(a.p)) return;
+    // A target that left the page's list but not yet the TAP's list keeps its answer: it can come back.
+    if (!g.asked.has(a.p) && !g.sentPace.has(a.p)) return;
     g.latest.set(a.p, a);
     const ws = g.waiting.get(a.p);
     g.waiting.delete(a.p);
@@ -134,6 +220,7 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
     es.close();
     if (g.open) link(false);
     clearInterval(g.timer);
+    clearTimeout(g.soon);
     flows.delete(origin);
     if (!g.open) noFlow.set(origin, Date.now() + NO_FLOW_RETRY_MS);
     for (const [t, ws] of g.waiting) ws.forEach((w) => plainOnce(native, origin + t).then(w.resolve, w.reject));
@@ -175,7 +262,9 @@ export function fromFlow(native: typeof fetch, Native: typeof EventSource, url: 
   const last = prev?.at ?? lastAsk.get(origin + t);
   if (last) gaps.set(origin + t, Math.max(gaps.get(origin + t) ?? 0, Math.min(60000, now - last)));
   lastAsk.set(origin + t, now);
-  f.asked.set(t, { at: now, gap: gaps.get(origin + t) ?? 0, pace: last ? paceOf(now - last) : 0 });
+  const pace = last ? paceOf(now - last) : 0;
+  f.asked.set(t, { at: now, gap: gaps.get(origin + t) ?? 0, pace });
+  notePace(f, t, pace, now);
   // A newer cursor (?since=N) removes the older cursors of its path that nobody waits on. The view moved on.
   // An old since=0 is sent again whole at each change, and it is the heaviest answer of the TAP (/api/is07, 3.4 MB).
   const since = Number(url.searchParams.get('since'));
@@ -197,7 +286,7 @@ export function fromFlow(native: typeof fetch, Native: typeof EventSource, url: 
       reject(new DOMException('Aborted', 'AbortError'));
     }, { once: true });
     f.waiting.set(t, [...(f.waiting.get(t) ?? []), w]);
-    if (isNew) sendWants(native, origin, f);
+    if (isNew) sendSoon(native, origin, f);
     setTimeout(() => {
       const ws = f.waiting.get(t);
       if (!ws?.includes(w)) return;
