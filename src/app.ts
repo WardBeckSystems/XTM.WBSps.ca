@@ -355,6 +355,9 @@ export async function initApp(): Promise<void> {
   // WEB RTC (MOIP, XTM #91): from the WebRTC.WBSps.ca clone when this build has it (the switcher drops its key if not)
   const webrtc = Object.values(import.meta.glob<{ WebRtcView: new (el: HTMLElement) => { build(): unknown } }>('../WebRTC.WBSps.ca/web/index.ts'))[0];
   if (webrtc) mountLazy(document.getElementById('webrtcStage'), webrtc, (m, el) => new m.WebRtcView(el).build());
+  // CODEC (MOIP, XTM #123): ten M429 Codec Link modules, from the Codec-Link.WBSps.ca clone when this build has it
+  const codecLink = Object.values(import.meta.glob<{ CodecView: new (el: HTMLElement) => { build(): unknown } }>('../Codec-Link.WBSps.ca/web/index.ts'))[0];
+  if (codecLink) mountLazy(document.getElementById('codecStage'), codecLink, (m, el) => new m.CodecView(el).build());
   // a turret page (:789n) or a line page (:788n) sends its microphone as the WebRTC backup leg of its PCM (XTM #91 step 5)
   const backupLeg = Object.values(import.meta.glob<{ openBackupLeg: (panel: string) => () => void }>('../WebRTC.WBSps.ca/web/backup-leg.ts'))[0];
   if (backupLeg && PANEL) void backupLeg().then((m) => m.openBackupLeg(PANEL));
