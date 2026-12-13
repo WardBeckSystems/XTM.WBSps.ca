@@ -1783,6 +1783,9 @@ export function initLowerUnitSwitcher(): void {
         if (stub) stub.replaceWith(b); else list?.append(b);
         continue;
       }
+      // the INTERCOM's tab of M7887 line modules (the M7888 super panel took their place): MODULAR PANEL (user,
+      // 2026-12-13: "put the M7887 as a side thing called Modular panel")
+      if (name && on('[data-coms^="M494."]:not(.coms-wide)').length) name.textContent = 'MODULAR PANEL';
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
       after = b;
     }
