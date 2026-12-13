@@ -8,10 +8,14 @@
  * Why: the red screens replace the native pickers on all modules. This file also gives openDotMenu, the red list
  * that faces open from their own screens.
  * Used by: app.ts (initDotSelects), dot-step.ts, stream-manager.ts (type), many views in src and many module faces.
+ *
+ * Lazy (#81): only the screens on screen are drawn again. A trace showed the old 300 ms poll over every picker of
+ * the page (hundreds, almost all in hidden views) at 6-8 ms each time.
  */
 import { setDotName } from './dot-name';
 import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
 import { fillOptions, ensureOption, initLazyOptions } from './lazy-options';
+import { onShown } from '../../../modules/visible-loop';
 
 /** The width of a picker screen, in characters. */
 const COLS = 16;
@@ -21,6 +25,14 @@ const SCOPE = '.routing-unit select';
 let menu: HTMLDivElement | null = null;
 let ownerEl: Element | null = null;
 let menuAnchor: Element | null = null;
+/** The pickers whose red screens are on screen now (#81). The 300 ms poll walks only these. */
+const shown = new Set<HTMLSelectElement>();
+/** The unwatch of each screen. Why: a screen that leaves the page stops being watched. */
+const unwatch = new WeakMap<Element, () => void>();
+/** The poll that follows the views that set .value without an event. It runs only while `shown` holds a picker. */
+let poll = 0;
+/** The time between two polls, in ms. */
+const POLL_MS = 300;
 
 /** Gives the text of the picked option, or '-'. */
 const label = (s: HTMLSelectElement) => {
@@ -123,7 +135,19 @@ function setSel(sel: HTMLSelectElement, v: string): void {
     sel.dispatchEvent(new Event('input', { bubbles: true }));
     sel.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  sync();
+  draw(sel);
+}
+
+/**
+ * Sets the value of an upgraded <select> and writes its red screen again at once. It sends no event (as `.value =`).
+ *
+ * Why: a view that sets the value of a picker calls this. The screen then follows at once, without the poll (#81).
+ * A view that still writes `.value =` gets its screen written by the poll while the screen is on screen, or when it
+ * comes on screen.
+ */
+export function setSelect(sel: HTMLSelectElement, v: string): void {
+  if (sel.value !== v) { ensureOption(sel, v); sel.value = v; }
+  draw(sel);
 }
 
 /**
@@ -174,24 +198,50 @@ function upgrade(sel: HTMLSelectElement): void {
   screen.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') go(e); });
   sel.after(screen);
   setDotName(screen, label(sel), colsOf(sel), 'red', rowsOf(sel), 'left', splitOf(sel));
+  unwatch.set(screen, onShown(screen, (on) => showChange(sel, on)));
 }
 
-/** Shows the value of its <select> on each red screen. Why: the views set .value without an event. */
+/** Adds a picker to `shown` or removes it, and starts or stops the poll. Why: no poll runs while no picker shows (#81). */
+function showChange(sel: HTMLSelectElement, on: boolean): void {
+  if (on) {
+    shown.add(sel);
+    // The view can have set the value while the screen was hidden.
+    draw(sel);
+    if (!poll) poll = window.setInterval(sync, POLL_MS);
+  } else {
+    shown.delete(sel);
+    if (!shown.size && poll) { window.clearInterval(poll); poll = 0; }
+  }
+}
+
+/** Writes the value of one <select> on its red screen. Why: a pick, a change event, setSelect and the poll use it. */
+function draw(s: HTMLSelectElement): void {
+  const screen = s.nextElementSibling as HTMLElement | null;
+  if (!screen?.classList.contains('dm-select')) return;
+  const text = label(s);
+  // setDotName does nothing when the text and the size are the same.
+  setDotName(screen, text, colsOf(s), 'red', rowsOf(s), 'left', splitOf(s));
+  screen.classList.toggle('dm-disabled', s.disabled);
+  // Write only on a change: compare with the text to write, not with the title of the select.
+  const title = `${text} · ${s.title}`;
+  if (s.title && screen.title !== title) screen.title = title;
+}
+
+/** Shows the value of its <select> on each red screen that is on screen. Why: some views set .value without an event. */
 function sync(): void {
-  if (document.hidden) return; // Lazy: do nothing while the browser tab is hidden.
-  document.querySelectorAll<HTMLSelectElement>('select[data-dm-up]').forEach((s) => {
-    const screen = s.nextElementSibling as HTMLElement | null;
-    if (!screen?.classList.contains('dm-select')) return;
-    setDotName(screen, label(s), colsOf(s), 'red', rowsOf(s), 'left', splitOf(s));
-    screen.classList.toggle('dm-disabled', s.disabled);
-    // Write only on a change: compare with the text to write, not with the title of the select.
-    const title = `${label(s)} · ${s.title}`;
-    if (s.title && screen.title !== title) screen.title = title;
-  });
+  shown.forEach(draw);
+}
+
+/** Stops watching the red screens in a removed node. Why: the views draw their pickers again, and the old screens must not stay in memory (#81). */
+function forget(n: Element): void {
+  if (n.isConnected) return; // Moved, not removed.
+  const one = (screen: Element) => { unwatch.get(screen)?.(); unwatch.delete(screen); };
+  if (n.classList.contains('dm-select')) one(n);
+  else if (n.firstElementChild) n.querySelectorAll('.dm-select').forEach(one);
 }
 
 /**
- * Starts the red pickers: it upgrades each <select> in SCOPE now and when it comes, and syncs the screens each 300 ms.
+ * Starts the red pickers: it upgrades each <select> in SCOPE now and when it comes. The screens on screen sync each 300 ms.
  * Why: app.ts calls it one time at the start. The listeners close the list on Escape, a click elsewhere, a scroll or a resize.
  */
 export function initDotSelects(): void {
@@ -200,14 +250,16 @@ export function initDotSelects(): void {
   scan(document);
   // Modules mount late and draw again: upgrade a new <select> before the browser paints it.
   new MutationObserver((ms) => {
-    for (const m of ms) for (const n of Array.from(m.addedNodes)) {
-      if (!(n instanceof Element)) continue;
-      if (n.matches(SCOPE)) upgrade(n as HTMLSelectElement);
-      else if (n.querySelector('select')) scan(n);
+    for (const m of ms) {
+      for (const n of Array.from(m.removedNodes)) if (n instanceof Element) forget(n);
+      for (const n of Array.from(m.addedNodes)) {
+        if (!(n instanceof Element)) continue;
+        if (n.matches(SCOPE)) upgrade(n as HTMLSelectElement);
+        else if (n.querySelector('select')) scan(n);
+      }
     }
   }).observe(document.body, { childList: true, subtree: true });
-  document.addEventListener('change', (e) => { if ((e.target as Element)?.matches?.('select[data-dm-up]')) sync(); });
-  setInterval(sync, 300);
+  document.addEventListener('change', (e) => { const t = e.target as Element; if (t?.matches?.('select[data-dm-up]')) draw(t as HTMLSelectElement); });
   // A press on the own screen of the list is not "elsewhere" (it takes the next choice).
   document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target as Node) && !menuAnchor?.contains(e.target as Node)) close(); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
