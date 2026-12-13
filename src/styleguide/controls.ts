@@ -1,13 +1,20 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The control library (controls.html, shown in styleguide.html § 06): every control element of the XTM, one row
- * each: its name, a live demo drawn by the app's own CSS and builders, and where it lives (stylesheet, builder).
- * The theme picker puts the page in any of the six themes, as the app's setMode does (index.html applyMode).
+ * The control library (controls.html, shown in styleguide.html § 06): one row for each control of the XTM.
  *
- * user, 2026-12-07: "in the style guide, I would like a name and a demo and a library of all the control elements
- * in a table of the theme".
+ * Why: the user asked for it (user, 2026-12-07: "in the style guide, I would like a name and a demo and a library of
+ * all the control elements in a table of the theme"). This file is the entry of controls.html.
  *
- * A control added to the XTM gets its row here (docs/DESIGN.md).
+ * Each row shows:
+ * - the name of the control;
+ * - a live demo, drawn by the app's own CSS and builders;
+ * - where the control lives (stylesheet, builder);
+ * - its states.
+ *
+ * The theme keys put the page in one of the six themes, as the app's setMode does (index.html applyMode).
+ * When you add a control to the XTM, add its row here (docs/DESIGN.md).
+ *
+ * Used by: controls.html (its only script).
  */
 import '../../css/xtm.css';
 import { key, group, module, SPACER, esc } from '../modules/wbs-module';
@@ -35,7 +42,7 @@ import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, mixStrip } from '../../WebRouter/src/ams81';
 import { gooseneckSvg, paintNeck } from '../../Faders.WBSps.ca/web/gooseneck';
 
-/** the six themes, as index.html applyMode puts them on the body */
+/** The six themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
 const THEMES: [string, string, string[]][] = [
   ['wbs-ca', 'Ward-Beck.ca', ['theme-wbs-ca']],
   ['wbs-dark', 'Ward-Beck.com', ['theme-wbs-dark']],
@@ -44,23 +51,27 @@ const THEMES: [string, string, string[]][] = [
   ['mccurdy-dark', 'McCurdyRadio.ca', ['theme-mccurdy-dark']],
   ['mccurdy-light', 'McCurdyRadio.com', ['theme-mccurdy']],
 ];
+/** All the theme classes. Why: a theme change removes each of them first. */
 const ALL_THEME_CLASSES = THEMES.flatMap(([, , c]) => c);
 
+/** One row of the library. Why: the table draws each control from one of these. */
 interface Row {
   name: string;
-  /** markup, or a function that fills the cell (live parts) */
+  /** The markup, or a function that fills the cell (for live parts). */
   demo: string | ((cell: HTMLElement) => void);
   css: string;
   builder: string;
   states: string;
 }
 
-/** SVG drawn in the app's own coordinates: fitted to its drawing once it is on the page */
+/** Wraps SVG that is drawn in the app's own coordinates. refit() fits it to its drawing when it is on the page. Why: the parts are not drawn at 0,0. */
 const fit = (inner: string, h = 90) => `<svg class="cl-fit" style="height:${h}px" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
-/** a bit of module face behind a part, so the theme's plate shows */
+/** Puts a piece of module face behind a part. Why: the theme's plate must show behind the control. */
 const plate = (inner: string, w = 0) => `<div class="wbs-mod cl-plate"${w ? ` style="--wbs-mod-w:${w}px;--wbs-mod-max:${w}px"` : ''}>${inner}</div>`;
+/** The options of the setting-ring demo. */
 const stepOpts: StepOpt[] = [['vu', 'VU'], ['ppm', 'PPM'], ['din', 'DIN']];
 
+/** The groups of the library and their rows. Why: the table shows the controls by kind. */
 const GROUPS: [string, Row[]][] = [
   ['Keys, buttons and switches', [
     { name: 'Latching key', demo: plate(`<div class="wbs-keys" style="--wbs-keys:3">${key({ label: 'PFL' })}${key({ label: 'ON', on: true })}${key({ label: 'CUT' })}</div>`, 150),
@@ -168,7 +179,7 @@ const GROUPS: [string, Row[]][] = [
     { name: 'Micro POD-22 bars', demo: (cell) => {
         cell.innerHTML = '<div class="cl-pod"></div>';
         const p = new Pod22Micro(cell.firstElementChild as HTMLElement, ['L', 'R']);
-        // a slow programme swell, only while the row is on screen (lazy off screen)
+        // Show a slow programme swell, only while the row is on screen (lazy off screen).
         let on = false;
         const tick = (t: number) => {
           if (!on) return;
@@ -202,7 +213,7 @@ const GROUPS: [string, Row[]][] = [
   ]],
 ];
 
-/** Drawn only in the app, live (canvas, per-frame paint): named here so the library is whole. */
+/** The controls that only the app draws live (canvas, paint in each frame): name, builder. Why: the library must name each control. */
 const LIVE_ONLY: [string, string][] = [
   ['Big POD-22 strip', 'Pod22View POD22.WBSps.ca/web/pod22-view.ts'],
   ['5.1 surround pods', 'Surround51 POD22.WBSps.ca/web/surround-pods.ts'],
@@ -223,6 +234,7 @@ const LIVE_ONLY: [string, string][] = [
   ['LUFS ambient glow', '.lufs-glow-* Loudness.WBSps.ca/web/lufs-glow.css'],
 ];
 
+/** The CSS of the library page itself. Why: the app's CSS has no styles for the table. */
 const PAGE_CSS = `
   html, body { height: auto !important; min-height: 100%; overflow: auto !important; }
   body { margin: 0; padding: 16px; background: var(--bg-deep, #111316); color: var(--ink-primary, #e6eaee); font: 13px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; }
@@ -261,7 +273,7 @@ const PAGE_CSS = `
   .cl-note { color: #cbd5e1; opacity: .8; margin-top: 10px; font-size: 12px; }
 `;
 
-/** SVG drawn in the app's coordinates: framed on its own drawing (again after a theme change: a theme may redraw) */
+/** Sets the viewBox of each fitted SVG to its drawing. Why: the parts are in the app's coordinates. A theme can draw them again, so a theme change calls it again. */
 function refit(root: ParentNode): void {
   root.querySelectorAll<SVGSVGElement>('svg.cl-fit').forEach((s) => {
     try {
@@ -273,6 +285,7 @@ function refit(root: ParentNode): void {
   });
 }
 
+/** Puts the page in theme `mode`, marks its key and writes ?theme= into the URL. Why: the user compares the controls in each theme. */
 function applyTheme(mode: string): void {
   document.body.classList.remove(...ALL_THEME_CLASSES);
   const t = THEMES.find(([m]) => m === mode) ?? THEMES[0]!;
@@ -282,6 +295,7 @@ function applyTheme(mode: string): void {
   refit(document);
 }
 
+/** Draws the table, fills the live demos and starts the theme keys. Why: the page has only an empty #cl-root. */
 function build(): void {
   const style = document.createElement('style');
   style.textContent = PAGE_CSS;
@@ -310,7 +324,7 @@ function build(): void {
   let mode = new URLSearchParams(location.search).get('theme');
   if (!mode) try { mode = localStorage.getItem('xtm.mode'); } catch { /* private */ }
   applyTheme(mode || 'wbs-ca');
-  // inside styleguide.html § 06: tell the frame how tall the library is
+  // In styleguide.html § 06, tell the frame the height of the library.
   if (parent !== window) {
     const say = () => parent.postMessage({ clHeight: document.documentElement.scrollHeight }, '*');
     new ResizeObserver(say).observe(document.body);

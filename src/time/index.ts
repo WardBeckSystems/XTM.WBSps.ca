@@ -1,8 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * TIME Module - Precision Master Broadcast Studio Clock
- * Exports public API for clock modal, live time tracking,
- * and meter-style analog & digital clock rendering.
+ * The public API of the TIME module: the studio clock window, the live time, the NTP check and the clock drawing.
+ *
+ * Why: callers import the TIME module from one path ('./time'). Each file of the folder has one job.
+ *
+ * Used by: src/app.ts (initTimeModule).
  */
 
 export * from './types';

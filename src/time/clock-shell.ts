@@ -1,21 +1,24 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Clock Shell: Photorealistic broadcast meter-style dial face.
- * Connected at the stylesheet to the active meter skin (WBS Vintage,
- * WBS Modern, McCurdy Dark, McCurdy Light).
- * No redundant middle box; clean meter scale with solid yellow fill
- * warning/cue band and NRC Canada official broadcast alignment.
+ * Draws the dial of the studio clock as a meter face: the defs, the bezel, the scale and the numerals.
+ *
+ * Why: the clock must look like a broadcast meter. The stylesheet connects the dial to the active meter skin (WBS
+ * Vintage, WBS Modern, McCurdy Dark, McCurdy Light). The dial has no middle box. The scale has a solid yellow
+ * warning/cue band from 10 to 12 o'clock. A separate file, because the dial is drawn once and the hands turn.
+ *
+ * Used by: clock-renderer.ts.
  */
 
 import type { ClockTheme } from './types';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 
-/** Outer edge of the WBS badge, filled behind the logo. */
+/** The outer edge of the WBS badge. Why: it is filled behind the logo, so that the logo shows on each dial colour. */
 const WBS_BADGE_OUTLINE = 'M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z';
 
-export const WARN_YELLOW = '#facc15'; // Solid yellow warning/cue marker fill
+/** The solid yellow of the warning/cue band. */
+export const WARN_YELLOW = '#facc15';
 
-/** Build SVG path for an annular sector with SOLID fill (no transparency) */
+/** Gives the SVG path of a ring sector from `startDeg` to `endDeg` (0° = 12 o'clock). Why: the solid yellow band. */
 function makeAnnularBand(rInner: number, rOuter: number, startDeg: number, endDeg: number): string {
   const toRad = (deg: number) => (deg - 90) * (Math.PI / 180);
   const a1 = toRad(startDeg);
@@ -37,6 +40,7 @@ function makeAnnularBand(rInner: number, rOuter: number, startDeg: number, endDe
          `A ${rOuter} ${rOuter} 0 0 0 ${x1Out.toFixed(2)} ${y1Out.toFixed(2)} Z`;
 }
 
+/** Gives the SVG defs (gradients and filters) of the dial and the hands. Why: the dial, the bezel and the hub fill from them. */
 export function renderClockDefs(): string {
   return `<defs>
     <!-- Outer Molded Meter Bezel Gradient -->
@@ -127,15 +131,16 @@ export function renderClockDefs(): string {
   </defs>`;
 }
 
+/** Gives the SVG of the dial for `theme`: bezel, yellow band, 60 ticks, 12-hour and 24-hour numerals, logo. Why: the clock draws it once. */
 export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
   const rArc = 168;
   const rBandOuter = 188;
 
-  // Solid yellow warning band: 10 o'clock to 12 o'clock (-60 deg to 0 deg / 300 to 360 deg)
-  // "no black in here solid yellow fill"
+  // The solid yellow warning band: 10 o'clock to 12 o'clock (-60° to 0° / 300° to 360°).
+  // The user's words: "no black in here solid yellow fill".
   const yellowBandSvg = makeAnnularBand(rArc, rBandOuter, -60, 0);
 
-  // Generate 60 ticks around the chapter ring
+  // Make 60 ticks around the ring.
   let ticksSvg = '';
   for (let i = 0; i < 60; i++) {
     const deg = i * 6;
@@ -145,7 +150,7 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
     const inYellowBand = (i >= 50 && i <= 59) || i === 0;
 
     if (inYellowBand) {
-      // Solid black ticks inside the solid yellow band per meter photo
+      // Solid black ticks in the yellow band, as on the photo of the meter.
       const tickInner = rArc;
       const tickOuter = isMajor ? rBandOuter - 2 : rArc + 12;
       const x1 = Math.cos(angleRad) * tickInner;
@@ -155,7 +160,7 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
       const strokeW = isMajor ? 3.8 : 2.2;
       ticksSvg += `<line class="clock-tick clock-tick-warn" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#111317" stroke-width="${strokeW}" stroke-linecap="butt"/>`;
     } else {
-      // Standard ticks (styled via stylesheet)
+      // Standard ticks. The stylesheet sets their colour.
       const tickInner = isQuarter ? rArc + 2 : rArc + 2;
       const tickOuter = isQuarter ? rArc + 24 : (isMajor ? rArc + 20 : rArc + 12);
       const x1 = Math.cos(angleRad) * tickInner;
@@ -167,7 +172,7 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
     }
   }
 
-  // 12-Hour Numerals
+  // The 12-hour numerals.
   const numerals = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
   let numsSvg = '';
   for (let i = 0; i < 12; i++) {
@@ -181,10 +186,10 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
     numsSvg += `<text class="${cls}" x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="800" text-anchor="middle">${numerals[i]}</text>`;
   }
 
-  // Meter Reference Markers (0 and +4 above 10 and 12, matching user meter photo!)
+  // The meter reference marks: 0 above 10 and +4 above 12, as on the user's photo of the meter.
   const toRad = (d: number) => (d - 90) * (Math.PI / 180);
-  const a0 = toRad(-60); // 10 o'clock position (0 VU marker)
-  const a4 = toRad(0);   // 12 o'clock position (+4 VU marker)
+  const a0 = toRad(-60); // 10 o'clock (the 0 VU mark)
+  const a4 = toRad(0);   // 12 o'clock (the +4 VU mark)
   const [x0Marker, y0Marker] = [Math.cos(a0) * 198, Math.sin(a0) * 198 + 4];
   const [x4Marker, y4Marker] = [Math.cos(a4) * 198, Math.sin(a4) * 198 + 4];
   const meterScaleMarkers = `
@@ -192,7 +197,7 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
     <text class="clock-num-warn" x="${x4Marker.toFixed(1)}" y="${y4Marker.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="900" text-anchor="middle">+4</text>
   `;
 
-  // Inner 24-Hour Military/Broadcast Scale (13 to 24)
+  // The inner 24-hour scale (13 to 24).
   const num24s = ['24', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
   let nums24Svg = '';
   for (let i = 0; i < 12; i++) {

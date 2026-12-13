@@ -1,13 +1,24 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The .WBS profile file: JSON (user, 2026-12-12: "json it is"). YAML put every number on its own indented line —
- * a whole-console file was 5.1 MB of YAML for 1.8 MB of data. Objects are indented so the file reads; anything short
- * (up to LINE characters), any list of plain values, and anything deeper than DEPTH stays on one line. Older YAML .WBS files still import.
+ * Writes, downloads and reads the .WBS profile file.
+ *
+ * Why: the .WBS file is JSON (user, 2026-12-12: "json it is"). YAML put each number on its own indented line, and a
+ * whole-console file was 5.1 MB of YAML for 1.8 MB of data. A separate file, because it holds the file format only.
+ *
+ * The format:
+ * - Objects are indented, so that a person can read the file.
+ * - A short value (max. LINE characters) stays on one line.
+ * - A list of plain values stays on one line.
+ * - A value deeper than DEPTH stays on one line.
+ * - Older YAML .WBS files still import.
+ *
+ * Used by: src/config/config-manager.ts.
  */
 
 import * as yaml from 'js-yaml';
 import type { WbsConsoleConfig } from './config-types';
 
+/** The lines at the top of each file. Why: a person who opens the file sees what it holds and which page reads it. */
 const ABOUT = [
   'WARD-BECK SYSTEMS - CONSOLE PROFILE (.WBS): THE WHOLE CONSOLE',
   'console / ballistics / pod22 / scope: the XTM-4 meter and POD-22',
@@ -16,15 +27,21 @@ const ABOUT = [
   'Compatible with: https://xtm.wbsps.ca/',
 ];
 
-/** Values this short (as compact JSON) stay on one line. */
+/** The max. length of a value (as compact JSON) that stays on one line. Why: short objects read better on one line. */
 const LINE = 200;
-/** Deeper than this, everything stays on one line (LOGIC's Blockly chains nest dozens deep). */
+/** The max. depth with indents. Below it, all stays on one line. Why: LOGIC's Blockly chains nest dozens deep. */
 const DEPTH = 5;
 
+/** True for a plain value (not an object, not a list). Why: plain values never need their own lines. */
 const flat = (v: unknown): boolean => v === null || typeof v !== 'object';
-/** A list kept on one line: plain values, or lists of plain values. */
+/** True for a list that stays on one line: plain values, or lists of plain values. Why: number lists (levels, pairs) stay short. */
 const inline = (a: unknown[]): boolean => a.every(v => flat(v) || (Array.isArray(v) && v.every(flat)));
 
+/**
+ * Writes `v` as JSON with the indent `pad`, by the format rules above.
+ *
+ * Why: JSON.stringify gives one line or one value on each line. The file needs a mix of the two.
+ */
 function write(v: unknown, pad: string): string {
   if (v === undefined || typeof v === 'function') return 'null';
   if (flat(v) || (v as { toJSON?: unknown }).toJSON) return JSON.stringify(v) ?? 'null';
@@ -38,10 +55,16 @@ function write(v: unknown, pad: string): string {
   return '{\n' + entries.map(([k, x]) => inner + JSON.stringify(k) + ': ' + write(x, inner)).join(',\n') + '\n' + pad + '}';
 }
 
+/** Gives the text of a .WBS file for `config`, with the ABOUT lines first. Why: the export and the save write this text. */
 export function configToWbsJson(config: WbsConsoleConfig): string {
   return write({ about: ABOUT, ...config }, '') + '\n';
 }
 
+/**
+ * Downloads `content` as a .WBS file (default name WBS-Console-Config-<date>.WBS).
+ *
+ * Why: the browser has no file system. A temporary link starts the download, and it is removed after 150 ms.
+ */
 export function downloadWbsText(content: string, customFilename?: string): void {
   const dateStr = new Date().toISOString().slice(0, 10);
   const filename = customFilename || `WBS-Console-Config-${dateStr}.WBS`;
@@ -59,7 +82,11 @@ export function downloadWbsText(content: string, customFilename?: string): void 
   }, 150);
 }
 
-/** A .WBS file: JSON, or the older YAML. */
+/**
+ * Reads the text of a .WBS file (JSON, or the older YAML) into a profile. Throws when the text is not a profile.
+ *
+ * Why: the import must accept old and new files, and must stop a file that has no meter sections.
+ */
 export function parseWbsText(text: string): WbsConsoleConfig {
   const t = text.replace(/^﻿/, '').trimStart();
   const loaded: unknown = t.startsWith('{') ? JSON.parse(t) : yaml.load(t);

@@ -1,13 +1,19 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Clock Popup Modal: Manages modal lifecycle, 60 FPS animation loop,
- * theme switching, sweep/tick mode, and dedicated popout window.
+ * The window of the studio clock in the page: open and close, the loop of 60 FPS, the theme, sweep or tick, and the
+ * separate browser window.
+ *
+ * Why: the user opens the clock from the footer time and the dBFS scope. A separate file, because it holds the
+ * window's life and events. The drawing is in clock-renderer.ts.
+ *
+ * Used by: time-module.ts.
  */
 
 import type { ClockOptions, ClockTheme, SweepMode } from './types';
 import { renderCompleteClockSvg, computeClockTime, updateClockHandsDom } from './clock-renderer';
 import { renderClockWindowHtml } from './clock-window-template';
 
+/** The clock window in the page. Why: one object keeps the window, its options and its animation frame. */
 export class ClockModalController {
   private overlayEl: HTMLElement | null = null;
   private clockStageEl: HTMLElement | null = null;
@@ -23,10 +29,12 @@ export class ClockModalController {
     use24Hour: true
   };
 
+  /** Takes the theme from the page. Why: the clock opens in the theme of the XTM. */
   constructor() {
     this.detectAppTheme();
   }
 
+  /** Gives the clock theme that matches the page's body classes, and keeps it. Why: the clock follows the XTM theme. */
   public detectAppTheme(): ClockTheme {
     const body = document.body;
     let theme: ClockTheme = 'wbs-dark';
@@ -42,6 +50,7 @@ export class ClockModalController {
     return theme;
   }
 
+  /** Makes the window's HTML once (#clockModalOverlay), and connects its keys. Why: open() and initTimeModule() call it. */
   public init(): void {
     let overlay = document.getElementById('clockModalOverlay') as HTMLElement | null;
     if (!overlay) {
@@ -103,10 +112,11 @@ export class ClockModalController {
     this.bindEvents();
   }
 
+  /** Connects the backdrop, close, full-screen, mode, window and theme keys of the window. Why: the window's controls. */
   private bindEvents(): void {
     if (!this.overlayEl) return;
 
-    // Close on overlay backdrop click
+    // A click on the backdrop closes the window.
     this.overlayEl.addEventListener('click', (e) => {
       if (e.target === this.overlayEl) {
         this.close();
@@ -121,7 +131,7 @@ export class ClockModalController {
       });
     }
 
-    // Fullscreen toggle button
+    // The full-screen key.
     const fsBtn = this.overlayEl.querySelector('#btnClockFullscreen');
     if (fsBtn) {
       fsBtn.addEventListener('click', (e) => {
@@ -130,7 +140,7 @@ export class ClockModalController {
       });
     }
 
-    // Sweep / Tick mode toggle button
+    // The SWEEP / QUARTZ key (smooth sweep or one tick each second).
     const modeBtn = this.overlayEl.querySelector('#btnClockMode');
     if (modeBtn) {
       modeBtn.addEventListener('click', (e) => {
@@ -140,7 +150,7 @@ export class ClockModalController {
       });
     }
 
-    // Standalone Popout Window button
+    // The key that opens the clock in its own browser window.
     const winBtn = this.overlayEl.querySelector('#btnClockWindow');
     if (winBtn) {
       winBtn.addEventListener('click', (e) => {
@@ -149,7 +159,7 @@ export class ClockModalController {
       });
     }
 
-    // Theme switcher pill buttons
+    // The theme keys.
     const pillButtons = this.overlayEl.querySelectorAll('.clock-pill-btn');
     pillButtons.forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -163,6 +173,7 @@ export class ClockModalController {
     });
   }
 
+  /** Shows the window in the page's theme and starts the loop. Why: the clicks and the key T open the clock. */
   public open(): void {
     if (this.isOpen) return;
     this.detectAppTheme();
@@ -178,6 +189,7 @@ export class ClockModalController {
     }
   }
 
+  /** Hides the window and stops the loop. Why: a hidden clock must not use the CPU. */
   public close(): void {
     if (!this.isOpen) return;
     this.stopLoop();
@@ -187,15 +199,17 @@ export class ClockModalController {
     this.isOpen = false;
   }
 
+  /** Opens or closes the window. Why: the key T. */
   public toggle(): void {
     if (this.isOpen) this.close();
     else this.open();
   }
 
+  /** Sets the clock theme and the page's theme (through window.setMode, else the body classes). Why: the theme keys of the clock change the whole XTM. */
   public setTheme(theme: ClockTheme): void {
     this.options.theme = theme;
 
-    // 1. Sync global mode if function available
+    // Set the page's theme with window.setMode, when the page has it.
     if (typeof (window as any).setMode === 'function') {
       try {
         (window as any).setMode(theme);
@@ -203,7 +217,7 @@ export class ClockModalController {
         console.warn('setMode failed:', err);
       }
     } else {
-      // Direct class toggle on document.body
+      // Else, set the theme classes on document.body.
       const isMcLight = theme === 'mccurdy-light';
       const isMcDark = theme === 'mccurdy-dark';
       const isWbsCa = theme === 'wbs-ca';
@@ -218,7 +232,7 @@ export class ClockModalController {
       document.body.classList.toggle('theme-mxl', isMxl);
     }
 
-    // 2. Set overlay theme class directly
+    // Set the theme class of the window.
     if (this.overlayEl) {
       this.overlayEl.className = `clock-modal-overlay theme-${theme}`;
     }
@@ -227,6 +241,7 @@ export class ClockModalController {
     this.updateThemePillActive();
   }
 
+  /** Sets the next theme. Why: a click on the brand badge on the dial steps the theme, as the meter's logo does. */
   public cycleTheme(): void {
     const themes: ClockTheme[] = ['wbs-ca', 'wbs-dark', 'mxl', 'mccurdy-dark', 'mccurdy-light'];
     const curIdx = themes.indexOf(this.options.theme);
@@ -234,6 +249,7 @@ export class ClockModalController {
     this.setTheme(themes[nextIdx]);
   }
 
+  /** Marks the theme key of the theme now. Why: the user sees the active theme. */
   private updateThemePillActive(): void {
     if (!this.overlayEl) return;
     const pillButtons = this.overlayEl.querySelectorAll('.clock-pill-btn');
@@ -243,11 +259,12 @@ export class ClockModalController {
     });
   }
 
+  /** Draws the clock SVG again and connects the brand badges. Why: a theme change draws a new dial. */
   private rebuildClockView(): void {
     if (!this.clockStageEl) return;
     this.clockStageEl.innerHTML = renderCompleteClockSvg(this.options);
 
-    // Clicking any brand badge on dial cycles theme (just like meter face logo!)
+    // A click on a brand badge on the dial steps the theme, as the meter face's logo does.
     const badges = this.clockStageEl.querySelectorAll('.clock-brand');
     badges.forEach(b => {
       b.addEventListener('click', (e) => {
@@ -257,6 +274,7 @@ export class ClockModalController {
     });
   }
 
+  /** Starts the loop that turns the hands and writes the local time, UTC and date in each frame. Why: the clock runs while it shows. */
   private startLoop(): void {
     const tick = () => {
       if (!this.isOpen) return;
@@ -281,6 +299,7 @@ export class ClockModalController {
     this.animFrameId = requestAnimationFrame(tick);
   }
 
+  /** Stops the loop. Why: close() and a new start stop the old frame. */
   private stopLoop(): void {
     if (this.animFrameId !== null) {
       cancelAnimationFrame(this.animFrameId);
@@ -288,6 +307,7 @@ export class ClockModalController {
     }
   }
 
+  /** Puts the window in full screen, or leaves full screen. Why: a studio clock on its own screen. */
   public toggleFullscreen(): void {
     if (!document.fullscreenElement) {
       if (this.overlayEl?.requestFullscreen) {
@@ -300,6 +320,11 @@ export class ClockModalController {
     }
   }
 
+  /**
+   * Opens the clock in its own browser window (max. 1920 × 1080, centred). It does nothing when a pop-up blocker stops it.
+   *
+   * Why: the user can put the clock on a second monitor.
+   */
   public openDedicatedWindow(): void {
     const title = 'Master Studio Clock - Ward-Beck Systems';
     const w = Math.min(1920, window.screen.availWidth || 1400);
@@ -316,4 +341,5 @@ export class ClockModalController {
   }
 }
 
+/** The one clock window of the page. Why: time-module.ts and window.xtmClock use it. */
 export const clockModalController = new ClockModalController();

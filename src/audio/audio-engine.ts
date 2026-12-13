@@ -1,11 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * WBS XTM Precision Audio & Ballistics Engine
- * Handles sound card inputs, system output capture, test generator,
- * high-pass filtering, electromechanical VU ballistics, PPM peak dynamics,
- * and stereo phase cross-correlation.
+ * The XTM's audio and ballistics engine: one object that holds the state of the meter's audio path.
  *
- * The engine owns all state; the work is delegated to the modules under ./engine/.
+ * Why: the meters, the router and the profile need one place for the audio state. This file holds the state and the
+ * public methods. The work is in the files under ./engine/ and in the meter repos (VU, PPM, Loudness, Generators).
+ *
+ * The engine does these jobs (each in its own file):
+ * - the sources: sound card, system audio (a shared tab), an MXL flow, the test generators;
+ * - the signal chain: input trim, high-pass filter, monitor, cue;
+ * - the meters: VU ballistics, PPM, phase correlation, loudness (WASM, else JavaScript).
+ *
+ * Used by: src/app.ts and many views (the exported `audio`), src/config/*, and the meter repos' DSP files.
  */
 
 import { WasmDspEngine, type WasmDspResult } from '../dsp/wasm-dsp';
@@ -37,7 +42,7 @@ import { testGen, pod33Gen, configureGenerators, type Pod33Config, type BitBuddy
 import { resumeAudio } from './engine/autoplay';
 import * as graph from './engine/graph';
 
-// The generators (Generators submodule) feed XTM's summing bus and follow its autoplay rules.
+// The generators (the Generators submodule) feed the XTM's summing bus and obey its autoplay rules.
 configureGenerators({ ensureAudioGraph: graph.ensureAudioGraph, resumeAudio });
 import * as chain from './engine/signal-chain';
 import * as reference from './engine/reference';
@@ -55,87 +60,93 @@ export type {
   CurrentLevelsState
 } from './engine/types';
 
+/**
+ * The audio engine. Its fields are the state; its methods call the files under ./engine/.
+ *
+ * Why: the engine files take the engine as their first argument, so that all of them share one state.
+ */
 export class XtmAudioEngine {
   ctx: AudioContext | null = null;
   sourceNode: MediaStreamAudioSourceNode | AudioNode | null = null;
   stream: MediaStream | null = null;
   /**
-   * Captured streams kept alive while another source plays, keyed 'system' or 'mic:<deviceId>'.
-   * Switching back reuses them, so the browser does not ask for the tab or microphone again.
+   * The captured streams that stay open while another source plays. The key is 'system' or 'mic:<deviceId>'.
+   * A switch back uses them again, so that the browser does not ask for the tab or microphone again.
    */
   parkedStreams: Map<string, MediaStream> = new Map();
   isSystemAudio: boolean = false;
   activeDeviceId: string | null = null;
-  sourceType: SourceType = 'none'; // 'mic', 'system', 'test'
+  sourceType: SourceType = 'none'; // 'mic', 'system', 'test' …
 
-  // Gain & Filtering
+  // Gain and filter.
   inputGainNode: GainNode | null = null;
-  /** The sources' stereo entry into the 5.1 bus (inputGainNode); a multichannel source plugs into the bus itself. */
+  /** The stereo entry of the sources into the 5.1 bus (inputGainNode). A multichannel source connects to the bus itself. */
   stereoInNode: GainNode | null = null;
-  inputTrimDb: number = 0; // -24 to +24 dB
+  inputTrimDb: number = 0; // -24 dB to +24 dB
   hpfNode: BiquadFilterNode | null = null;
   hpfEnabled: boolean = false;
 
-  // Monitor / Listen Through
+  // Monitor (listen through).
   monitorGainNode: GainNode | null = null;
-  monitorEnabled: boolean = false; // speakers muted until the router unmutes them
+  monitorEnabled: boolean = false; // the speakers stay muted until the router unmutes them
   monitorVolume: number = 0.8;
-  /** Cue / HP: a second output, played into the TAP's HW 2 bus (setCue) */
+  /** Cue / HP: a second output, which plays into the TAP's HW 2 bus (setCue). */
   cueGainNode: GainNode | null = null;
   cueEl: HTMLAudioElement | null = null;
 
-  // Splitter & Analyser / Processor
+  // Splitter and processor.
   splitterNode: ChannelSplitterNode | null = null;
   processorNode: AudioWorkletNode | ScriptProcessorNode | null = null;
 
-  // Test Generator
+  // Test generator.
   testOsc: OscillatorNode | AudioBufferSourceNode | null = null;
   testGain: GainNode | null = null;
   testType: string = 'none'; // 'sine1k', 'sine400', 'pink', 'sweep'
-  toneCalDb: number = -18;   // Default: -18 dBFS (0 VU Reference Alignment)
+  toneCalDb: number = -18;   // default: -18 dBFS (the 0 VU reference alignment)
   sweepTimer: any = null;
 
-  // Physics parameters for VU (ANSI C16.5-1942 electromechanical 2nd-order ODE)
-  // 300ms attack / 300ms release, 1.0-1.5% overshoot
+  // The VU physics (ANSI C16.5-1942: an electromechanical 2nd-order ODE).
+  // 300 ms attack / 300 ms release, 1.0 % to 1.5 % overshoot.
   vuStyle: 'pimson' | 'pimsom' | 'simpson' | 'fisam' | 'sifam' = 'pimson';
   vuBallisticPreset: string = 'standard_vu';
   vuCoeffs: Record<string, VuCoeffConfig> = createVuCoeffs();
   vuState: [VuStateChannel, VuStateChannel] = createVuState();
 
-  // Physics parameters for PPM (IEC 60268-10 Type IIb Nordic / BBC)
-  ppmAttack: number = 0.005; // 5ms attack (recomputed by calculateCoefficients)
+  // The PPM physics (IEC 60268-10 Type IIb Nordic / BBC).
+  ppmAttack: number = 0.005; // 5 ms attack (calculateCoefficients computes it again)
   ppmType: 1 | 2 = 2; // 1 = DIN 45406 Type I, 2 = BBC BS 4297 Type II
   ppmBallisticPreset: string = 'type2';
-  ppmDecayDbPerSec: number = 24 / 2.8; // 24 dB in 2.8s
-  peakSensTrim: number = 0.0; // Calibrated 0 dB nominal reference alignment
+  ppmDecayDbPerSec: number = 24 / 2.8; // 24 dB in 2.8 s
+  peakSensTrim: number = 0.0; // dB; 0 = the nominal reference alignment
   ppmState: [PpmStateChannel, PpmStateChannel] = createPpmState();
 
-  // Phase Correlation state (Pearson normalized, 300ms integration)
+  // The phase correlation (Pearson, normalized, 300 ms integration).
   phaseAlpha: number = 0.001;
   phaseState: PhaseCorrelationState = createPhaseState();
 
-  // Reference Calibration Level
-  refLevelDb: number = 4; // +4 dBu default
+  // The reference level of the calibration.
+  refLevelDb: number = 4; // default +4 dBu
   isRefDigital: boolean = false;
   domain: 'analog' | 'digital' = 'analog'; // 'analog' (+4 dBu = 0 VU) or 'digital' (-20 dBFS = 0 VU)
 
-  // ITU-R BS.1770 / EBU R128 Loudness State
+  // The loudness state (ITU-R BS.1770 / EBU R128).
   lufsState: LufsState = createLufsState();
-  // Current Metering Output (queried by visualizer on animation frame)
+  // The meter values now. The views read them in each animation frame.
   currentLevels: CurrentLevelsState = createCurrentLevels();
 
-  // Listeners for device changes & status
+  // The listeners of status and device changes.
   onStatusChange: ((status: any) => void) | null = null;
-  /** Live MXL flow feeding the meters (set by connectMxlFlow). */
+  /** The live MXL flow that feeds the meters (connectMxlFlow sets it). */
   mxlFeed: MxlFlowFeed | null = null;
-  /** the MXL flow's sample rate (X-Sample-Rate) while one feeds the meters */
+  /** The MXL flow's sample rate (X-Sample-Rate), while a flow feeds the meters. */
   mxlRate = 48000;
-  /** listeners to every metered block (L, R, sample rate) */
+  /** The listeners of each metered block (L, R, sample rate). */
   readonly blockTaps = new Set<(l: Float32Array, r: Float32Array, rate: number) => void>();
-  /** What the shared browser tab / window / screen is (set by connectSystemAudio). */
+  /** The shared browser tab, window or screen (connectSystemAudio sets it). */
   tabInfo: import('../../WebRouter/src').BrowserTabInfo | null = null;
   onDevicesChange: ((devices: MediaDeviceInfo[], activeId?: string | null) => void) | null = null;
 
+  // The coefficients that calculateCoefficients() computes: VU biquad, PPM, K-weighting shelf and high-pass, LUFS.
   workletLoaded: boolean = false;
   vuB0: number = 0;
   vuB1: number = 0;
@@ -160,146 +171,157 @@ export class XtmAudioEngine {
   lufsAlphaM: number = 0;
   lufsAlphaS: number = 0;
 
+  // The WASM DSP and its result object (one object, used again for each block).
   wasmDsp: WasmDspEngine = new WasmDspEngine();
   wasmResult: WasmDspResult = createWasmResult();
 
-  // --- Context / coefficients -------------------------------------------
+  // --- Context and coefficients ---
 
-  /** Initializes or resumes the AudioContext (re-applies ref level + digital flag to WASM). */
+  /** Makes or resumes the AudioContext, and sets the reference level and the digital flag in the WASM again. Why: each source needs a running context. */
   ensureContext(): Promise<AudioContext> { return context.ensureContext(this); }
 
-  /** Loads the AudioWorklet module for modern, low-latency audio-thread metering */
+  /** Loads the AudioWorklet module for metering on the audio thread. Why: low latency, and the main thread stays free. */
   initWorklet(): Promise<void> { return context.initWorklet(this); }
 
-  /** Calculates ballistic biquad coefficients for the VU movement (and PPM / phase / K / LUFS) */
+  /** Computes the coefficients of the VU movement, the PPM, the phase, the K-weighting and the LUFS. Why: they change with the sample rate and the presets. */
   calculateCoefficients(): void { calculateCoefficients(this); }
 
-  // --- VU ballistics ----------------------------------------------------
+  // --- VU ballistics ---
 
-  /** Set VU Movement Style: 'pimson' (classic amber 300ms) or 'fisam' (crisp 200ms) */
+  /** Sets the VU movement: 'pimson' (classic amber, 300 ms) or 'fisam' (fast, 200 ms). Why: each meter face has its movement. */
   setVuStyle(style: string): void { vu.setVuStyle(this, style as any); }
 
-  /** Set VU Ballistics Preset (sourced from LikeDotAudio / APK.softapp.TEST.AUDIO.VuAnalog) */
+  /** Sets the VU ballistics preset (from LikeDotAudio / APK.softapp.TEST.AUDIO.VuAnalog). Why: the user selects it in the drawer. */
   setVuBallisticPreset(presetKey: string): void { vu.setVuBallisticPreset(this, presetKey); }
 
+  /** Gives the VU reading in dB of the needle position `p`. Why: the views label the needle. */
   vuDbOf(p: number): number { return vu.vuDbOf(p); }
 
-  // --- Sources ------------------------------------------------------------
+  // --- Sources ---
 
-  /** Query available audio input hardware devices */
+  /** Gives the audio input devices. Why: the device list shows them. */
   getAudioInputDevices(): Promise<MediaDeviceInfo[]> { return soundcard.getAudioInputDevices(); }
 
-  /** Connect to a Sound Card Input / Microphone / Loopback Interface */
+  /** Connects a sound card input, a microphone or a loopback device as the source. Why: the user selects a device. */
   connectSoundCard(deviceId: string | null = null): Promise<boolean> {
     return soundcard.connectSoundCard(this, deviceId);
   }
 
-  /** Connect to System Audio Output ("Listen to whatever is playing") via getDisplayMedia */
+  /** Connects the audio of a shared tab, window or screen (getDisplayMedia) as the source. Why: the user meters what plays. */
   connectSystemAudio(preferredSurface: 'monitor' | 'browser' | 'window' = 'browser', forcePrompt = false): Promise<boolean> { return connectSystemAudio(this, preferredSurface, forcePrompt); }
-  /** Stop sharing the tab (the BROWSER rack's STOP key): its tracks end, playing or parked. */
+  /** Stops the shared tab: its tracks end, if they play or are parked. Why: the STOP key of the BROWSER rack. */
   stopTabShare(): void { stopSystemAudio(this); }
 
-  /** An MXL flow on the host (:8467) as the meter source: XTM-4, POD-22, loudness and scope all follow it */
+  /** Connects an MXL flow on the host (:8467) as the meter source. The XTM-4, the POD-22, the loudness and the scope follow it. Why: the router's MTR feeds. */
   connectMxlFlow(baseUrl: string, flowId: string, label?: string): Promise<boolean> { return connectMxlFlow(this, baseUrl, flowId, label); }
 
-  /** Built-in Signal Generator for testing and calibration */
+  /** Starts the built-in test generator. Why: tests and calibration. */
   startTestGenerator(type = 'sine1k'): void { testGen.startTestGenerator(this, type); }
 
-  /** WBS POD-33 Digital Audio Reference & Precision Tone Generator */
+  /** Starts the WBS POD-33 tone generator. Why: the POD-33 is the reference tone of TEST GEN. */
   startPod33Generator(config?: Pod33Config): void { pod33Gen.startPod33Generator(this, config); }
+  /** Stops the POD-33. */
   stopPod33Generator(): void { pod33Gen.stopPod33Generator(this); }
 
-  /** WBS ABB-1 Audio Bit Buddy / ABS-1 Bit Spitter Generator */
+  /** Starts the WBS ABB-1 Audio Bit Buddy / ABS-1 Bit Spitter generator. Why: the generator racks. */
   startBitBuddyGenerator(config?: BitBuddyConfig): void { pod33Gen.startBitBuddyGenerator(this, config); }
+  /** Stops the Bit Buddy / Bit Spitter. */
   stopBitBuddyGenerator(): void { pod33Gen.stopBitBuddyGenerator(this); }
 
-  /** Set 1 kHz Test Tone Calibration Level (-24, -20, -18, -14, -12, -6, 0 dBFS) */
+  /** Sets the level of the 1 kHz calibration tone (-24, -20, -18, -14, -12, -6, 0 dBFS). Why: the reference of the line-up. */
   setToneCalibration(calDb: number): void { testGen.setToneCalibration(this, calDb); }
 
-  // --- Graph --------------------------------------------------------------
+  // --- Graph ---
 
-  /** Wires the Web Audio processing graph */
+  /** Connects a source into the Web Audio graph. Why: each source connector calls it. */
   setupAudioGraph(sourceObj: any, isDirectNode: boolean = false): void {
     graph.setupAudioGraph(this, sourceObj, isDirectNode);
   }
 
-  /** Stop current audio stream or test generator */
+  /** Stops the source now (stream or generator). Why: a new source replaces the old one. */
   stopCurrentSource(): void { graph.stopCurrentSource(this); }
 
-  // --- Metering -----------------------------------------------------------
+  // --- Metering ---
 
-  /** Process a live block of audio samples from ScriptProcessor */
+  /** Meters one block from a ScriptProcessor. Why: the fallback when the AudioWorklet does not load. */
   processAudioBlock(e: AudioProcessingEvent): void {
     const inputL = e.inputBuffer.getChannelData(0);
     const inputR = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : inputL;
     this.processAudioBlockBuffers(inputL, inputR);
   }
 
-  /** Real-time audio integration & ITU-R BS.1770 / IEC 60268 ballistics engine */
+  /** Meters one block (ITU-R BS.1770 loudness, IEC 60268 ballistics): the block taps first, then WASM, else JavaScript. Why: each source feeds its blocks here. */
   processAudioBlockBuffers(inputL: Float32Array, inputR: Float32Array): void {
-    // whoever listens to what is metered (the SCANALYZERS rack): same samples, before the ballistics
+    // The listeners of the metered samples (the SCANALYZERS rack) get the same samples, before the ballistics.
     if (this.blockTaps.size) {
       const rate = this.mxlFeed ? this.mxlRate : (this.ctx?.sampleRate ?? 48000);
       this.blockTaps.forEach((fn) => fn(inputL, inputR, rate));
     }
-    // WebAssembly SIMD/C-speed acceleration path, JS fallback otherwise
+    // Use the WebAssembly DSP. When it is not ready, use the JavaScript DSP.
     if (processWasmBlock(this, inputL, inputR)) return;
     processJsBlock(this, inputL, inputR);
   }
 
+  /** Gives the meter values now. Why: the views read them in each frame. */
   getLevels() {
     return this.currentLevels;
   }
 
-  // --- Signal chain -------------------------------------------------------
+  // --- Signal chain ---
 
-  /** Set High-Pass sub-audible filter (HPO = out, HPI = in) */
+  /** Sets the sub-audible high-pass filter (HPO = out, HPI = in). Why: the HP key of the meter. */
   setHighPass(enabled: boolean): void { chain.setHighPass(this, enabled); }
 
+  /** Applies hpfEnabled to the filter node. Why: the graph is made again after a source change. */
   updateHpfState(): void { chain.updateHpfState(this); }
 
-  /** Input Gain Trim (-24 to +24 dB) */
+  /** Sets the input trim (-24 dB to +24 dB). Why: the trim in the drawer. */
   setInputTrim(db: number): void { chain.setInputTrim(this, db); }
 
+  /** Applies the input trim to the gain node. Why: the graph is made again after a source change. */
   updateInputGain(): void { chain.updateInputGain(this); }
 
-  /** Monitor / Listen Through toggle & volume */
+  /** Sets the monitor (listen through) on or off, and its volume. Why: the router mutes and unmutes the speakers. */
   setMonitor(enabled: boolean, volume: number | null = null): void { chain.setMonitor(this, enabled, volume); }
 
+  /** Sets the monitor volume. Why: the volume knob and a profile. */
   setMonitorVolume(val: number): void { chain.setMonitorVolume(this, val); }
 
-  /** Cue / HP on or off: the routed input plays into the TAP's HW 2 (Cue/HP) bus. */
+  /** Sets Cue / HP on or off. On = the routed input plays into the TAP's HW 2 (Cue/HP) bus. Why: the cue key. */
   setCue(enabled: boolean): Promise<boolean> { return chain.setCue(this, enabled); }
 
-  /** The shared tab's stream, playing or parked (null when nothing is shared). */
+  /** Gives the stream of the shared tab, if it plays or is parked (null when nothing is shared). Why: the BROWSER rack sends it on. */
   tabStream(): MediaStream | null {
     const s = this.sourceType === 'system' && this.stream ? this.stream : this.parkedStreams.get('system') ?? null;
     return s && s.getAudioTracks().some((t) => t.readyState === 'live') ? s : null;
   }
 
-  /** Monitor into the TAP's HW 1 bus (true) or the default output (false). */
+  /** Sends the monitor into the TAP's HW 1 bus (true) or to the default output (false). Why: the monitor can play through the TAP. */
   setMonitorSink(toTap: boolean): Promise<boolean> { return chain.setMonitorSink(this, toTap); }
 
+  /** Applies the monitor state to the gain node. Why: the graph is made again after a source change. */
   updateMonitorState(): void { chain.updateMonitorState(this); }
 
-  // --- Reference / PPM / loudness -----------------------------------------
+  // --- Reference, PPM and loudness ---
 
-  /** Set calibration reference level in dBu (+4 dBu default, -60 to +30), or dBFS when isDigital */
+  /** Sets the reference level in dBu (default +4 dBu, -60 to +30), or in dBFS when `isDigital`. Why: 0 VU follows the reference. */
   setReferenceLevel(levelDb: number, isDigital: boolean = false): void {
     reference.setReferenceLevel(this, levelDb, isDigital);
   }
 
+  /** Sets the PPM's peak sensitivity trim (dB). Why: the trim in the drawer. */
   setPeakSensTrim(db: number): void { reference.setPeakSensTrim(this, db); }
 
   /**
-   * Set PPM Ballistics:
-   * 1: DIN 45406, 2: BBC BS 4297 / IEC 60268-10, 3: Nordic N9, 4: Fast Digital Quasi-Peak
+   * Sets the PPM ballistics: 1 = DIN 45406, 2 = BBC BS 4297 / IEC 60268-10, 3 = Nordic N9, 4 = fast digital quasi-peak.
+   *
+   * Why: the user selects the PPM type in the drawer.
    */
   setPpmType(type: PpmTypeInput): void { ppm.setPpmType(this, type); }
 
-  /** Reset BS.1770 integrated loudness and LRA accumulators */
+  /** Resets the BS.1770 integrated loudness and the LRA. Why: the user starts a new loudness measurement. */
   resetLoudness(): void { resetLoudness(this); }
 }
 
-// Global singleton instance
+/** The one audio engine of the page. Why: all views and the router share one audio state. */
 export const audio = new XtmAudioEngine();

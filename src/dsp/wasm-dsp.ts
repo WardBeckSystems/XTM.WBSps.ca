@@ -1,9 +1,19 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Ward-Beck Systems XTM-4 — WebAssembly DSP Interface
- * High-speed WASM audio processing bridge with zero GC allocation.
+ * Loads the XTM-4 meter DSP (meter-dsp.wasm) and calls it for each audio block.
+ *
+ * Why: the meter's ballistics (VU, PPM, dBFS, LUFS, phase) run faster in WebAssembly than in JavaScript, and the
+ * calls make no garbage. A separate file, because it is the only file that knows the WASM exports and memory layout.
+ * When the WASM does not load, the engine uses the JavaScript DSP.
+ *
+ * Used by: src/audio/audio-engine.ts; src/audio/engine/types.ts imports WasmDspResult.
  */
 
+/**
+ * The values of one processed block. Levels are in dB (dBFS, dBu, LUFS) unless the name says otherwise.
+ *
+ * Why: the caller gives one object and process() fills it, so that each block makes no new object.
+ */
 export interface WasmDspResult {
   vuL: number;
   vuR: number;
@@ -26,15 +36,18 @@ export interface WasmDspResult {
   peakB: boolean;
 }
 
+/** The interface to the WASM meter DSP. Why: the audio engine calls the DSP through it and does not touch WASM memory. */
 export class WasmDspEngine {
   private instance: WebAssembly.Instance | null = null;
   private memory: WebAssembly.Memory | null = null;
   private isLoaded: boolean = false;
 
+  /** The byte offsets in WASM memory of the left input, the right input and the output values. */
   private inputLOffset: number = 0;
   private inputROffset: number = 0;
   private outputOffset: number = 0;
 
+  /** The WASM exports. Each is null until load() works. */
   private initDspFn: ((sr: number, refLevelDb: number, peakTrim: number) => void) | null = null;
   private setRefLevelFn: ((refLevelDb: number, isDigital: number) => void) | null = null;
   private setCalGainFn: ((gain: number) => void) | null = null;
@@ -44,6 +57,12 @@ export class WasmDspEngine {
   private resetLoudnessFn: (() => void) | null = null;
   private processBlockFn: ((len: number) => void) | null = null;
 
+  /**
+   * Fetches and instantiates the WASM file (`wasmUrl`, else /meter-dsp.wasm), and reads its exports.
+   * Gives false when it fails.
+   *
+   * Why: the engine must know if it can use the WASM DSP or must use the JavaScript DSP.
+   */
   public async load(wasmUrl: string = './meter-dsp.wasm'): Promise<boolean> {
     try {
       let response: Response;
@@ -90,69 +109,83 @@ export class WasmDspEngine {
     }
   }
 
+  /** True after load() worked. Why: the engine selects the WASM or the JavaScript DSP with it. */
   public get ready(): boolean {
     return this.isLoaded && this.instance !== null;
   }
 
+  /** Sets the sample rate, the reference level (dB) and the peak trim (dB) in the DSP. Why: the DSP needs them before the first block. */
   public init(sampleRate: number, refLevelDb: number, peakTrim: number): void {
     if (this.initDspFn) {
       this.initDspFn(sampleRate, refLevelDb, peakTrim);
     }
   }
 
+  /** Sets the reference level (dB), analog or digital. Why: the user changes the meter's reference. */
   public setRefLevel(refLevelDb: number, isDigital: boolean = false): void {
     if (this.setRefLevelFn) {
       this.setRefLevelFn(refLevelDb, isDigital ? 1 : 0);
     }
   }
 
+  /** Sets the calibration gain (linear). Why: the input trim and the tone calibration change the level into the DSP. */
   public setCalGain(gain: number): void {
     if (this.setCalGainFn) {
       this.setCalGainFn(gain);
     }
   }
 
+  /** Sets the PPM's peak sensitivity trim (dB). Why: the user changes it in the drawer. */
   public setPeakTrim(trimDb: number): void {
     if (this.setPeakTrimFn) {
       this.setPeakTrimFn(trimDb);
     }
   }
 
+  /** Sets the PPM type by its number in the DSP. Why: the user selects the PPM ballistics. */
   public setPpmType(type: number): void {
     if (this.setPpmTypeFn) {
       this.setPpmTypeFn(type);
     }
   }
 
+  /** Sets the VU needle's natural frequency `f0` (Hz) and damping `zeta`. Why: the user selects the VU ballistics. */
   public setVuBallistics(f0: number, zeta: number): void {
     if (this.setVuBallisticsFn) {
       this.setVuBallisticsFn(f0, zeta);
     }
   }
 
+  /** Starts the loudness measurement again. Why: the user resets the integrated loudness. */
   public resetLoudness(): void {
     if (this.resetLoudnessFn) {
       this.resetLoudnessFn();
     }
   }
 
+  /**
+   * Processes one block (max. 4096 samples of each channel) and writes the values into `result`. Gives false when
+   * the WASM is not ready.
+   *
+   * Why: the engine calls it for each block. It copies the samples into WASM memory and reads 20 output floats back.
+   */
   public process(inputL: Float32Array, inputR: Float32Array, result: WasmDspResult): boolean {
     if (!this.ready || !this.memory || !this.processBlockFn) return false;
 
     const len = Math.min(inputL.length, 4096);
     const memBuffer = this.memory.buffer;
 
-    // Direct memory copy into WASM linear memory
+    // Copy the samples into the WASM linear memory.
     const wasmInL = new Float32Array(memBuffer, this.inputLOffset, len);
     const wasmInR = new Float32Array(memBuffer, this.inputROffset, len);
 
     wasmInL.set(inputL.subarray(0, len));
     wasmInR.set(inputR.subarray(0, len));
 
-    // Execute compiled machine code loop
+    // Run the DSP on the block.
     this.processBlockFn(len);
 
-    // Read back 20 output floats
+    // Read the 20 output floats.
     const wasmOut = new Float32Array(memBuffer, this.outputOffset, 20);
 
     result.vuL = wasmOut[0] ?? 0;

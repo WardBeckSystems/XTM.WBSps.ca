@@ -1,19 +1,25 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Clock Hands: Exact electromechanical VU meter needle geometry
- * for Hour, Minute, and Second hands, styled after the Ward-Beck Systems
- * VU meter movement (tapered shaft swelling into teardrop bulb, knife-edge tip,
- * center specular spine, rear counterweight, and concentric pivot hub).
+ * Draws the hour, minute and second hands of the studio clock as meter needles.
+ *
+ * Why: the clock must look like a Ward-Beck Systems VU meter. The hour and minute hands use the VU needle shape:
+ * a thin shaft into a teardrop bulb, a knife-edge tip, a centre highlight, a rear counterweight and a pivot hub.
+ * The second hand is a yellow PPM wand. A separate file, because the hands turn in each frame and the dial does not.
+ *
+ * Used by: clock-renderer.ts.
  */
 
 import type { ClockTheme } from './types';
 
-const VU_ORANGE = '#f4902c'; // Authentic Ward-Beck R244 G144 B44 VU needle orange
-const PPM_YELLOW = '#facc15'; // Authentic yellow PPM indicator wand
+/** The orange of the Ward-Beck VU needle (R244 G144 B44). */
+const VU_ORANGE = '#f4902c';
+/** The yellow of the PPM wand (the second hand). */
+const PPM_YELLOW = '#facc15';
 
 /**
- * Builds the authentic VU meter needle path (M405 / Pimson movement)
- * for a needle of given tip length L (tip at y = -L, pivot at y = 0).
+ * Gives the SVG of a VU needle (the M405 / Pimson movement) with its shadow. The tip is at y = -L, the pivot at y = 0.
+ *
+ * Why: the hour and minute hands use the same needle shape in two sizes (`bulbScale`).
  */
 function renderVuNeedleGeometry(L: number, bulbScale = 1.0, color = VU_ORANGE): { body: string; shadow: string } {
   const tipY = -L;
@@ -30,7 +36,7 @@ function renderVuNeedleGeometry(L: number, bulbScale = 1.0, color = VU_ORANGE): 
   const wMid = 3.6 * bulbScale;
   const wShaft = 1.2;
 
-  // Exact VU needle silhouette from wbsOrangeVuNeedle
+  // The VU needle outline, from wbsOrangeVuNeedle.
   const pathD = `
     M 0 ${tipY}
     L 0.6 ${b1}
@@ -77,11 +83,12 @@ function renderVuNeedleGeometry(L: number, bulbScale = 1.0, color = VU_ORANGE): 
   return { body, shadow };
 }
 
+/** Gives the SVG of the three hands and the centre hub, each at 0°. Why: clock-renderer.ts turns the groups #clockHourHand, #clockMinuteHand and #clockSecondHand. */
 export function renderClockHands(theme: ClockTheme): string {
-  // Hour hand: L = 110, slightly wider VU teardrop bulb
+  // The hour hand: L = 110, with a slightly wider bulb.
   const hourHand = renderVuNeedleGeometry(110, 1.15, VU_ORANGE);
 
-  // Minute hand: L = 168, reaching precisely to the meter scale arc
+  // The minute hand: L = 168, to the arc of the scale.
   const minHand = renderVuNeedleGeometry(168, 1.0, VU_ORANGE);
 
   return `

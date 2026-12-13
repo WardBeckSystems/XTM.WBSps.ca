@@ -1,31 +1,41 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The FILTERS and DYNAMICS racks, run by the Ward-Beck Audio Tap (apps/inserts racks.rs, /api/racks): every
- * module an MXL receiver → its DSP → an MXL transmitter, 1 … 64 channels, its output named after its source
- * (<source>.Filtered / .Equalized / .Compressed / .Gated). The faces (src/modules/insert-rack.ts) draw from here.
+ * The state of the insert racks (FILTERS, DYNAMICS …) that the Ward-Beck Audio Tap runs (apps/inserts racks.rs,
+ * /api/racks), and the calls that change them.
  *
- * Polled while a rack is on screen: the modules' state each second, their meters and peaks ten times a second.
- * A change from here is shown at once and sent; the next poll has the TAP's word on it.
+ * Why: the faces (src/modules/insert-rack.ts and the module repos) draw from one shared state, and only one poll
+ * goes to the TAP. A separate file, because the TAP's rack state is one job; the model of each module is in inserts.ts.
+ *
+ * Each module is an MXL receiver → its DSP → an MXL transmitter, with 1 … 64 channels. Its output has the name of
+ * its source (<source>.Filtered / .Equalized / .Compressed / .Gated).
+ *
+ * The poll runs only while a rack is on screen: the meters and peaks ten times a second, the flow list each 5 s.
+ * A change from a face shows at once and goes to the TAP. The next poll gives the TAP's state.
+ *
+ * Used by: src/modules/* (insert-rack, flow-options, deep-panel, venue) and many module repos' faces.
  */
 
 import { inserts } from './inserts';
 import { ShownTimer } from '../../modules/visible-loop';
 
+/** The local TAP's address. */
 const DAEMON = 'http://localhost:8467';
 
+/** One MXL flow that a rack module can receive. */
 export interface RackFlow { id: string; label: string; channels: number; rate: number; domain: string }
+/** One rack module as the TAP gives it: its source, key, settings, meters and output flow. */
 export interface RackModule {
   id: string;
   module: string;
   on: boolean;
   source: string;
   source_label: string;
-  /** a keyed module (the M467): its KEY flow, "" = itself */
+  /** A keyed module (the M467): its KEY flow. "" = itself. */
   keyed?: boolean;
   key?: string;
   key_label?: string;
   key_dbfs?: number[];
-  /** the KEY level, dB (−20 … +20): the module's, not its DSP's */
+  /** The KEY level, dB (−20 … +20). It belongs to the module, not to its DSP. */
   key_db?: number;
   channels: number;
   rate: number;
@@ -38,35 +48,47 @@ export interface RackModule {
   error: string;
 }
 
+/** The shared rack state and its poll. Why: all faces read one copy, and one poll goes to the TAP. */
 class Racks {
-  /** rack id → its module, as the TAP last said */
+  /** The modules by rack id, as the TAP last gave them. */
   mods: Record<string, RackModule> = {};
+  /** The flows as the TAP gives them. */
   private raw: RackFlow[] = [];
-  /** every MXL flow; the router's outputs named by their POD02 and what is routed into them (user, 2026-12-09: "the
-   *  outputs of these POD 22 should show up in the list", "since they are a decision they generate something") */
+  /**
+   * Gives each MXL flow. The router's outputs get the name of their POD-22 and of what is routed into them.
+   *
+   * Why: the user asked for them in the list (user, 2026-12-09: "the outputs of these POD 22 should show up in the
+   * list", "since they are a decision they generate something").
+   */
   get flows(): RackFlow[] {
     const wr = (window as unknown as { xtmWebRouter?: { routerOutLabel?: (n: number) => string } }).xtmWebRouter;
     if (!wr?.routerOutLabel) return this.raw;
     return this.raw.map((f) => { const r = /^wbs-router-out-(\d+)$/.exec(f.id); return r ? { ...f, label: wr.routerOutLabel!(+r[1]) } : f; });
   }
-  /** the TAP answered the last poll */
+  /** True when the TAP answered the last poll. */
   online = false;
-  /** counts the TAP's answers (a view draws its meters again only when this moved) */
+  /** The count of the TAP's answers. A view draws its meters again only when this changed. */
   stamp = 0;
   private listeners = new Set<() => void>();
+  /** The last state without the meters. Why: the faces draw again only when it changes. */
   private shape = '';
-  /** ten times a second while a rack watching shows (lazy: nothing while none does); the flows each tenth */
+  /** The poll: ten times a second while a watching rack shows (lazy: nothing while none shows). Each tenth poll is full. */
   private n = 0;
   private timer = new ShownTimer(100, () => void this.poll(this.n++ % 10 === 0));
+  /** The time of the last flow list. */
   private flowsAt = 0;
 
+  /** Calls `cb` after each change that is not only meters. Gives the function that stops the calls. Why: the faces draw again. */
   onChange(cb: () => void): () => void { this.listeners.add(cb); return () => this.listeners.delete(cb); }
+  /** Calls each listener. */
   private emit(): void { this.listeners.forEach((cb) => cb()); }
 
-  /** Poll while el (a rack's view) is on screen; every rack watching counts. */
+  /** Polls while `el` (a rack's view) is on screen. Each watching rack counts. Why: lazy off screen. */
   watch(el: Element): () => void { return this.timer.watch(el); }
 
+  /** True while a poll runs. Why: polls do not overlap. */
   private busy = false;
+  /** Gets the modules (and each 5 s the flows), and tells the listeners when more than the meters changed. Why: the faces show the TAP's state. */
   private async poll(full: boolean): Promise<void> {
     if (this.busy) return;
     this.busy = true;
@@ -89,30 +111,32 @@ class Racks {
     } finally {
       this.busy = false;
     }
-    // redraw only when something besides the meters changed (a knob being turned keeps its element)
+    // Draw again only when more than the meters changed. A knob that the user turns keeps its element.
     const shape = JSON.stringify(Object.values(this.mods).map((m) => [m.id, m.on, m.source, m.source_label, m.key, m.key_label, m.key_db, m.channels, m.out_label, m.error, m.settings]))
       + this.raw.map((f) => f.id + f.channels).join();
     if (full && shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
-  /** The module receiving a flow (null: none, or no TAP). */
+  /** Gives the module when it receives a flow (null: no flow, or no TAP). Why: an idle face shows no meters. */
   live(id: string): RackModule | null {
     const m = this.mods[id];
     return m && m.source ? m : null;
   }
 
-  /** Its settings, or the panel's defaults while it receives nothing. */
+  /** Gives the module's settings, or the panel's defaults while the TAP does not know it. Why: a face always has values to draw. */
   settingsOf(id: string): Record<string, number | boolean | string> {
     const m = this.mods[id];
     if (!m) return inserts.defaultsOf(id);
-    // a keyed module's KEY level sits beside its settings on the panel
+    // The KEY level of a keyed module shows beside its settings on the panel.
     return m.keyed ? { ...m.settings, key_db: m.key_db ?? 0 } : m.settings;
   }
 
+  /** Gives the module's meters, or null when it receives nothing. Why: the faces draw their meters. */
   meters(id: string): Record<string, number | boolean> | null {
     return this.live(id)?.meters ?? null;
   }
 
+  /** Sends a change with POST /api/racks, keeps the answer and polls again. Why: the TAP's answer is the new state. */
   private send(id: string, body: Record<string, unknown>): void {
     void fetch(`${DAEMON}/api/racks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...body }) })
       .then(async (r) => { if (r.ok) { this.mods[id] = await r.json(); this.stamp++; } })
@@ -120,27 +144,28 @@ class Racks {
       .finally(() => { this.shape = ''; void this.poll(true); });
   }
 
-  /** Receive `flow` (empty: stop). */
+  /** Makes the module receive `flow` (empty: stop). Why: the face's source list. */
   receive(id: string, flow: string): void {
     this.send(id, { source: flow });
   }
 
-  /** Key it from `flow` (empty: itself, the default). */
+  /** Keys the module from `flow` (empty: itself, the default). Why: the KEY list of a keyed module. */
   key(id: string, flow: string): void {
     this.send(id, { key: flow });
   }
 
-  /** Change some of its controls (shown at once). Null, or why not. */
+  /** Changes some controls of the module, and shows them at once. Gives null, or the reason it did not. Why: the face's knobs and keys. */
   set(id: string, changes: Record<string, number | boolean | string>): string | null {
     const m = this.mods[id];
     if (!m) return 'no TAP';
-    // the KEY level is the module's own (POST {id, key_db}), the rest its DSP's settings
+    // The KEY level belongs to the module (POST {id, key_db}). The rest are the settings of its DSP.
     const { key_db, ...rest } = changes;
     if (key_db !== undefined) { m.key_db = +key_db; this.send(id, { key_db }); }
     if (Object.keys(rest).length) { Object.assign(m.settings, rest); this.send(id, { settings: rest }); }
-    this.stamp++; // shown at once
+    this.stamp++; // show the change at once
     return null;
   }
 }
 
+/** The one rack state of the page. Why: the faces share one state and one poll. */
 export const racks = new Racks();

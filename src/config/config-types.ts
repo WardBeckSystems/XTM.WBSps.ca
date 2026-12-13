@@ -1,16 +1,33 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Configuration profile types and storage keys. */
+/**
+ * The types of a configuration profile (.WBS) and the storage keys of the profile and the consent.
+ *
+ * Why: the profile code, the consent code and the whole-console code share these. A separate file, so that each
+ * of them can import the types without the code.
+ *
+ * Used by: the other files in src/config/.
+ */
 
 import type { VisualizerMode, MeterStyle } from '../types/telemetry';
 
+/** The user's storage consent. 'prompt' = not asked yet. Why: it decides where settings go. */
 export type StorageConsentState = 'allowed' | 'session_only' | 'prompt';
 
+/** The localStorage key of the consent. Why: the consent itself must live in localStorage to last. */
 export const CONSENT_KEY = 'wbs_storage_consent';
+/** The storage key of the saved profile. Why: the page restores the meter from it at start. */
 export const CONFIG_STORAGE_KEY = 'wbs_console_config_profile';
 
+/**
+ * One configuration profile: the XTM-4 meter's sections, and optionally the whole console.
+ *
+ * Why: it is the shape of a .WBS file and of the saved profile. The sections console, ballistics, pod22 and scope
+ * hold the meter. The fields browser and tap hold the rest of the console (config-whole.ts).
+ */
 export interface WbsConsoleConfig {
-  /** the page's own settings by group, and the TAP's saved state (config-whole.ts) */
+  /** The page's own settings, by group (config-whole.ts). */
   browser?: import('./config-whole').WholeBrowser;
+  /** The TAP's saved state, or null when the TAP is off (config-whole.ts). */
   tap?: import('./config-whole').WholeTap | null;
   version: string;
   timestamp: string;

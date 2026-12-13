@@ -1,13 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Ward-Beck Systems Console Configuration & Memory Manager
- * Handles:
- * 1. Storage / Cookie Consent (GDPR / Persistent memory permission)
- * 2. Complete hardware & visualizer state persistence across sessions
- * 3. Human-readable JSON Profile Export & Import with .WBS file extension (older YAML files still import)
+ * The configuration manager: one object for the storage consent, the stored settings and the .WBS profile.
  *
- * Facade over the focused modules in this folder (types, consent, storage,
- * build, file, apply, DOM sync); the public API is unchanged.
+ * Why: the rest of the page needs one entry point for these jobs. This file only connects the files in this folder
+ * (types, consent, storage, build, file, apply, DOM sync, whole). It keeps the public API of the older single file.
+ *
+ * It does these jobs:
+ * - It keeps the storage consent (permission to keep settings after the session).
+ * - It saves the meter's state and restores it in the next session.
+ * - It exports and imports the .WBS profile (JSON; older YAML files still import).
+ *
+ * Used by: src/app/app-context.ts, src/app/wbs-profile.ts, src/app/consent-banner.ts.
  */
 
 import type { XtmModel } from '../models/xtm-model';
@@ -31,9 +34,11 @@ import { browserSettings, tapSettings, restoreBrowser, restoreTap } from './conf
 export type { StorageConsentState, WbsConsoleConfig } from './config-types';
 export { CONSENT_KEY, CONFIG_STORAGE_KEY } from './config-types';
 
+/** The configuration manager. Why: one object holds the consent rule for each read and write of a setting. */
 export class ConfigManager {
   private static instance: ConfigManager;
 
+  /** Gives the one instance. Why: all callers must share the same consent state. */
   public static getInstance(): ConfigManager {
     if (!ConfigManager.instance) {
       ConfigManager.instance = new ConfigManager();
@@ -41,37 +46,42 @@ export class ConfigManager {
     return ConfigManager.instance;
   }
 
-  /* ---------------- Storage Consent Management ---------------- */
+  /** Gives the stored consent. Why: the banner and the storage calls need it. */
   public getConsent(): StorageConsentState {
     return readConsent();
   }
 
+  /** Stores the user's consent answer. Why: the banner calls it when the user answers. */
   public setConsent(consent: 'allowed' | 'session_only'): void {
     writeConsent(consent);
   }
 
+  /** Removes the consent answer, so that the banner asks again. Why: the user can change the answer. */
   public resetConsent(): void {
     clearConsent();
   }
 
+  /** True when the user allowed storage after the session. Why: it selects localStorage or sessionStorage. */
   public hasPersistentConsent(): boolean {
     return this.getConsent() === 'allowed';
   }
 
-  /* ---------------- Storage Abstraction (localStorage vs sessionStorage) ---------------- */
+  /** Reads a setting from the store that the consent allows. Why: callers do not need to know the consent. */
   public storageGet(key: string): string | null {
     return storageGetWith(() => this.hasPersistentConsent(), key);
   }
 
+  /** Writes a setting into the store that the consent allows. Why: without consent, nothing stays after the session. */
   public storageSet(key: string, value: string): void {
     storageSetWith(() => this.hasPersistentConsent(), key, value);
   }
 
+  /** Removes a setting from both stores. Why: a reset must remove each copy. */
   public storageRemove(key: string): void {
     storageRemoveBoth(key);
   }
 
-  /* ---------------- Build Complete Snapshot ---------------- */
+  /** Builds the meter's profile from the live state. Why: the save and the export start from it. */
   public buildConfig(
     model: XtmModel,
     audio: XtmAudioEngine,
@@ -81,7 +91,7 @@ export class ConfigManager {
     return buildFullConfig(model, audio, podView, dbfsView);
   }
 
-  /* ---------------- Export (.WBS, JSON) ---------------- */
+  /** Gives the meter's profile as .WBS text. Why: a caller can show or copy the text without a download. */
   public exportToJson(
     model: XtmModel,
     audio: XtmAudioEngine,
@@ -91,7 +101,12 @@ export class ConfigManager {
     return configToWbsJson(this.buildConfig(model, audio, podView, dbfsView));
   }
 
-  /** The whole console: the meter's sections, every page setting and the TAP's saved state. */
+  /**
+   * Saves the profile, then downloads the whole console as a .WBS file: the meter's sections, each page setting and
+   * the TAP's saved state.
+   *
+   * Why: the user asked for the whole console in one file (see config-whole.ts).
+   */
   public async downloadWbsFile(
     model: XtmModel,
     audio: XtmAudioEngine,
@@ -106,19 +121,28 @@ export class ConfigManager {
     downloadWbsText(configToWbsJson(cfg), customFilename);
   }
 
-  /** The rest of a whole-console file: the page's settings, then the TAP's (it restarts to load them). Returns
-   *  what went wrong, or '' — and whether there was anything beyond the meter's sections (the page then reloads). */
+  /**
+   * Restores the rest of a whole-console file: the page's settings, then the TAP's files (the TAP restarts to load them).
+   *
+   * Why: the import of a whole-console file must restore more than the meter. It gives the error text ('' when it
+   * worked), and `reload` = true when the file held more than the meter's sections. The caller then reloads the page.
+   */
   public async applyWhole(cfg: WbsConsoleConfig): Promise<{ error: string; reload: boolean }> {
     const n = restoreBrowser(cfg.browser, (k, v) => this.storageSet(k, v));
     const error = cfg.tap ? await restoreTap(cfg.tap) : '';
     return { error, reload: n > 0 || !!cfg.tap };
   }
 
-  /* ---------------- Import (.WBS: JSON, or older YAML) ---------------- */
+  /** Reads .WBS text (JSON, or older YAML) into a profile. Throws when the text is not a profile. Why: the import starts from it. */
   public parseWbs(text: string): WbsConsoleConfig {
     return parseWbsText(text);
   }
 
+  /**
+   * Applies a profile to the live state, sets the drawer, saves the profile and shows CONFIGOK on the VFD for 1600 ms.
+   *
+   * Why: the import and the restore at start use it. The VFD message tells the user that the profile loaded.
+   */
   public applyConfig(
     cfg: WbsConsoleConfig,
     model: XtmModel,
@@ -126,35 +150,35 @@ export class ConfigManager {
     podView: Pod22View,
     dbfsView: DbfsView
   ): void {
-    // 1-4. Console, ballistics, POD-22 and scope sections
+    // Apply the console, ballistics, POD-22 and scope sections.
     applyConsoleSection(cfg, model);
     applyBallisticsSection(cfg, audio);
     applyPod22Section(cfg, podView);
     applyScopeSection(cfg, dbfsView);
 
-    // 5. Synchronize DOM Controls
+    // Set the drawer's inputs.
     this.syncDrawerDom(cfg);
 
-    // 6. Update view trace toggles & redraw dirty graph
+    // Set the trace keys of the scope and draw the graph again.
     if (typeof (dbfsView as any)._updateTraceToggles === 'function') {
       (dbfsView as any)._updateTraceToggles();
     }
     dbfsView.graphDirty = true;
 
-    // 7. Save to active storage
+    // Save the profile in the store that the consent allows.
     this.saveConfig(model, audio, podView, dbfsView);
 
-    // 8. Visual Confirmation: Flash 'CONFIGOK' on XTM VFD screen
+    // Show 'CONFIGOK' on the XTM VFD.
     model.flash('CONFIGOK', 1600);
     model.notify();
   }
 
-  /* ---------------- Sync HTML Form Inputs in Auxiliary Drawer ---------------- */
+  /** Sets the drawer's inputs from a profile. Why: the drawer must show the loaded values. */
   public syncDrawerDom(cfg: WbsConsoleConfig): void {
     syncDrawerDomFromConfig(cfg);
   }
 
-  /* ---------------- Persistent Save & Load ---------------- */
+  /** Saves the meter's profile in the store that the consent allows. Errors are ignored. Why: the next session restores it. */
   public saveConfig(
     model: XtmModel,
     audio: XtmAudioEngine,
@@ -168,6 +192,7 @@ export class ConfigManager {
     } catch (_) {}
   }
 
+  /** Restores the saved profile, if there is one. Gives true when it applied one. Why: the page starts as the user left it. */
   public loadSavedConfig(
     model: XtmModel,
     audio: XtmAudioEngine,
@@ -186,4 +211,5 @@ export class ConfigManager {
   }
 }
 
+/** The shared configuration manager. Why: the importers use this one object. */
 export const configManager = ConfigManager.getInstance();

@@ -1,15 +1,23 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Shared engine state shapes and their initial-value factories.
+ * The shapes of the engine's state, and the functions that make their start values.
+ *
+ * Why: the engine, the engine files and the meter repos' DSP files share these shapes. A separate file, so that each
+ * can import the types without the engine.
+ *
+ * Used by: src/audio/audio-engine.ts, wasm-levels.ts, js-levels.ts, and the DSP files of the VU, PPM, Phase and
+ * Loudness repos (through audio-engine.ts).
  */
 
 import type { WasmDspResult } from '../../dsp/wasm-dsp';
 
+/** The VU movement: natural frequency `f0` (Hz) and damping `zeta`. */
 export interface VuCoeffConfig {
   f0: number;
   zeta: number;
 }
 
+/** The state of one VU channel: the biquad's last inputs and outputs, and the needle position `p`. */
 export interface VuStateChannel {
   x1: number;
   x2: number;
@@ -18,31 +26,34 @@ export interface VuStateChannel {
   p: number;
 }
 
+/** The state of one PPM channel: the envelope, the needle position `q` and its speed `qv`. */
 export interface PpmStateChannel {
   env: number;
   q: number;
   qv: number;
 }
 
-/** The Lissajous trace's points a block */
+/** The count of points of the Lissajous trace in each block. Why: the trace's buffer has a fixed size. */
 export const LISSAJOUS_POINTS = 256;
 
+/** The state of the phase correlation: the smoothed sums, the correlation, the LED, LEAD / LAG and the Lissajous trace. */
 export interface PhaseCorrelationState {
   sL2: number;
   sR2: number;
   sLR: number;
   correlation: number;
   led: number;
-  /** LEAD / LAG (phase-correlation.ts phaseSideBlock): smoothed L·dR, L², dR², the last R, the side */
+  /** LEAD / LAG (phase-correlation.ts phaseSideBlock): the smoothed L·dR, L², dR², the last R, and the side. */
   sLdR: number;
   sLL: number;
   sdR2: number;
   prevR: number;
   side: number;
-  /** the Lissajous trace (phase-correlation.ts lissajousBlock): the last block's L, R pairs, interleaved */
+  /** The Lissajous trace (phase-correlation.ts lissajousBlock): the L, R pairs of the last block, interleaved. */
   xy: Float32Array;
 }
 
+/** The last two inputs and outputs of a biquad filter. */
 export interface BiquadState {
   x1: number;
   x2: number;
@@ -50,6 +61,7 @@ export interface BiquadState {
   y2: number;
 }
 
+/** The loudness state: the two K-weighting stages of each channel, the mean squares (M, S), the gated energy and the short-term history. */
 export interface LufsState {
   stage1: [BiquadState, BiquadState];
   stage2: [BiquadState, BiquadState];
@@ -62,6 +74,7 @@ export interface LufsState {
   shortTermHist: number[];
 }
 
+/** The meter values now, for the views. Why: the views read one object in each frame. */
 export interface CurrentLevelsState {
   vu: [number, number];
   ppm: [number, number];
@@ -79,17 +92,18 @@ export interface CurrentLevelsState {
   rmsDb: [number, number];
   phaseCorrelation: number;
   phaseLed: number;
-  /** +1 LAG (R behind L), -1 LEAD */
+  /** +1 = LAG (R behind L), -1 = LEAD. */
   phaseSide: number;
-  /** the Lissajous trace: L, R pairs of the last block, interleaved */
+  /** The Lissajous trace: the L, R pairs of the last block, interleaved. */
   lissajous?: Float32Array;
   peak: [boolean, boolean];
   hasAudio: boolean;
 }
 
+/** The kind of the source now. */
 export type SourceType = 'none' | 'mic' | 'system' | 'test' | 'mxl';
 
-/** Default VU movement coefficients (ANSI C16.5-1942 electromechanical 2nd-order ODE). */
+/** Gives the default VU movements by name (ANSI C16.5-1942: an electromechanical 2nd-order ODE). Why: each meter face has its movement. */
 export function createVuCoeffs(): Record<string, VuCoeffConfig> {
   return {
     pimson: { f0: 2.16, zeta: 0.815 },
@@ -100,13 +114,15 @@ export function createVuCoeffs(): Record<string, VuCoeffConfig> {
   };
 }
 
+/** Gives the start state of the two VU channels. */
 export function createVuState(): [VuStateChannel, VuStateChannel] {
   return [
-    { x1: 0, x2: 0, y1: 0, y2: 0, p: 0 }, // Ch A (Left)
-    { x1: 0, x2: 0, y1: 0, y2: 0, p: 0 }  // Ch B (Right)
+    { x1: 0, x2: 0, y1: 0, y2: 0, p: 0 }, // channel A (left)
+    { x1: 0, x2: 0, y1: 0, y2: 0, p: 0 }  // channel B (right)
   ];
 }
 
+/** Gives the start state of the two PPM channels (needle at -0.12, below the scale). */
 export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
   return [
     { env: 0, q: -0.12, qv: 0 },
@@ -114,10 +130,12 @@ export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
   ];
 }
 
+/** Gives the start state of the phase correlation (+1, LAG, an empty trace). */
 export function createPhaseState(): PhaseCorrelationState {
   return { sL2: 0, sR2: 0, sLR: 0, correlation: 1.0, led: 7, sLdR: 0, sLL: 0, sdR2: 0, prevR: 0, side: 1, xy: new Float32Array(2 * LISSAJOUS_POINTS) };
 }
 
+/** Gives the start state of the loudness (all zero). */
 export function createLufsState(): LufsState {
   return {
     stage1: [{ x1: 0, x2: 0, y1: 0, y2: 0 }, { x1: 0, x2: 0, y1: 0, y2: 0 }],
@@ -132,11 +150,11 @@ export function createLufsState(): LufsState {
   };
 }
 
-/** Silent metering output (queried by visualizer on animation frame). */
+/** Gives the meter values of silence. Why: the views read them before the first block. */
 export function createCurrentLevels(): CurrentLevelsState {
   return {
-    vu: [0, 0],       // Deflection fraction: 0.708 = 0 VU, 1.0 = +3 VU
-    ppm: [-0.12, -0.12], // Normalized scale: 0 = -12 dB, 1.0 = +12 dB
+    vu: [0, 0],       // the deflection: 0.708 = 0 VU, 1.0 = +3 VU
+    ppm: [-0.12, -0.12], // the normalized scale: 0 = -12 dB, 1.0 = +12 dB
     vuDb: [-Infinity, -Infinity],
     ppmDb: [-Infinity, -Infinity],
     dbfs: [-60, -60, -60, -60],
@@ -157,6 +175,7 @@ export function createCurrentLevels(): CurrentLevelsState {
   };
 }
 
+/** Gives the WASM result of silence. Why: the engine fills this one object again for each block. */
 export function createWasmResult(): WasmDspResult {
   return {
     vuL: 0,

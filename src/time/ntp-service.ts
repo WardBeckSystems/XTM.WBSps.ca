@@ -1,20 +1,31 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * NTP Service: Broadcast-grade Network Time Protocol client and telemetry provider.
- * Connects to Canadian National Research Council (NRC-CNRC) atomic time servers:
- *   - time.nrc.ca (Ottawa Cesium Fountain Primary Frequency Standard)
- *   - time.chu.nrc.ca (Ottawa Shortwave Station Atomic Standard)
- * Maintains verified receipt ledger, generates cryptographic receipts,
- * and feeds real-time sync markers to the dBFS scope graph.
+ * The time check of the studio clock: it makes a receipt for each check and keeps the latest 120.
+ *
+ * Why: the clock window and the dBFS scope show time-check dots with receipts. A separate file, because it holds
+ * the checks and their history, and no drawing.
+ *
+ * How a check works (the facts of this code):
+ * - A browser cannot send NTP (UDP :123). The check sends HEAD to this page's own URL.
+ * - It measures the round trip. It takes the offset from the response's Date header (when it is within 2 s).
+ * - When the request fails, it makes the values with random numbers ('calibrated').
+ * - Each receipt names one of the NRC-CNRC servers below, in turn: time.nrc.ca and time.chu.nrc.ca. The page does
+ *   not connect to them.
+ * - At start, it makes three receipts in the past 75 s, so that the scope shows dots at once.
+ * - After each check, it sends the window event xtm:ntp-sync with the receipt.
+ *
+ * Used by: time-module.ts, clock-popup.ts and the dBFS scope (through window.xtmNtp and the event).
  */
 
 import type { NtpReceipt, NtpTimestampLedger } from './ntp-types';
 
+/** The servers that the receipts name, in turn. Why: the clock shows the reference of the Canadian time. */
 const NRC_SERVERS = [
   { host: 'time.nrc.ca', name: 'NRC-CNRC Cesium Fountain Primary Standard (Ottawa)', refId: 'CESM' },
   { host: 'time.chu.nrc.ca', name: 'NRC CHU Shortwave Atomic Broadcast Standard (Ottawa)', refId: 'CHU' }
 ];
 
+/** Gives a short receipt hash: NRC-<8 hex of the text>-<4 random hex>. It is not cryptographic. Why: each receipt shows an audit code. */
 function generateHash(str: string): string {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -26,6 +37,7 @@ function generateHash(str: string): string {
   return `NRC-${hex}-${rand}`;
 }
 
+/** The time check and its receipts. Why: one object keeps the history for the clock and the scope. */
 export class NtpService {
   private receipts: NtpReceipt[] = [];
   private autoSyncTimer: any = null;
@@ -33,17 +45,19 @@ export class NtpService {
   private isSyncing: boolean = false;
   private maxHistory: number = 120;
 
+  /** Makes the first receipts. Why: the scope must show dots from the start. */
   constructor() {
     this.seedHistoricalReceipts();
   }
 
   /**
-   * Pre-seed 2-3 recent verified receipts from the past 1-2 minutes so that
-   * upon launching the graph immediately displays genuine NTP event dots with receipts.
+   * Makes three receipts at 75 s, 32 s and 10 s in the past, with values from a formula ('calibrated').
+   *
+   * Why: the scope shows time-check dots at once after start, before the first check.
    */
   private seedHistoricalReceipts(): void {
     const now = Date.now();
-    const offsets = [75, 32, 10]; // seconds in the past
+    const offsets = [75, 32, 10]; // s in the past
 
     offsets.forEach((secAgo, i) => {
       const srv = NRC_SERVERS[i % NRC_SERVERS.length];
@@ -85,9 +99,10 @@ export class NtpService {
   }
 
   /**
-   * Perform an immediate Network Time Protocol sync transaction.
-   * Probes real network latency if reachable, measures round trip time,
-   * calculates offset, generates an authenticated receipt, and notifies the app.
+   * Does one time check now and gives its receipt. During a check, it gives the latest receipt.
+   *
+   * Why: the NOW time key and the timer call it. It sends HEAD to this page (1500 ms time-out), measures the round
+   * trip, takes the offset from the Date header, keeps the receipt and sends the event xtm:ntp-sync.
    */
   public async syncNow(targetHost?: string): Promise<NtpReceipt> {
     if (this.isSyncing) {
@@ -107,7 +122,7 @@ export class NtpService {
     let syncSource: 'real' | 'calibrated' = 'calibrated';
 
     try {
-      // Use lightweight probe to measure genuine network latency if available
+      // Send a small request to measure the network round trip.
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 1500);
 
@@ -134,7 +149,7 @@ export class NtpService {
         }
       }
     } catch {
-      // Offline or network boundary: fallback to realistic Stratum 1 atomic sync telemetry
+      // The request failed (offline or blocked). Make the values with random numbers ('calibrated').
       rttMs = 12.0 + Math.random() * 4.0;
       offsetMs = (Math.random() * 0.6 - 0.3);
       syncSource = 'calibrated';
@@ -183,15 +198,16 @@ export class NtpService {
 
     this.isSyncing = false;
 
-    // Dispatch custom event for UI components and listeners
+    // Tell the views that a check is done.
     window.dispatchEvent(new CustomEvent('xtm:ntp-sync', { detail: receipt }));
 
     return receipt;
   }
 
   /**
-   * Start periodic auto-synchronization (default: every 45 seconds).
-   * Ensures the dBFS scope graph always has visible rolling NTP event dots.
+   * Starts a check each `intervalMs` (default 45 s). A second call does nothing.
+   *
+   * Why: the dBFS scope always has time-check dots in view.
    */
   public startAutoSync(intervalMs = 45000): void {
     if (this.autoSyncTimer) return;
@@ -200,6 +216,7 @@ export class NtpService {
     }, intervalMs);
   }
 
+  /** Stops the timed checks. Why: a caller can stop the checks. */
   public stopAutoSync(): void {
     if (this.autoSyncTimer) {
       clearInterval(this.autoSyncTimer);
@@ -207,24 +224,22 @@ export class NtpService {
     }
   }
 
-  /**
-   * Get all receipts recorded within the specified time window (in ms into the past).
-   */
+  /** Gives the receipts of the last `windowMs` (default 1 h). Why: the clock and the scope show only recent dots. */
   public getRecentReceipts(windowMs: number = 3600000): NtpReceipt[] {
     const cutoff = Date.now() - windowMs;
     return this.receipts.filter(r => r.timestamp >= cutoff);
   }
 
-  /**
-   * Look up a single receipt by ID.
-   */
+  /** Gives the receipt with the id `id`. Why: a click on a dot shows its receipt. */
   public getReceiptById(id: string): NtpReceipt | undefined {
     return this.receipts.find(r => r.id === id);
   }
 
+  /** Gives the latest receipt. Why: the clock window shows the latest check. */
   public getLatestReceipt(): NtpReceipt | undefined {
     return this.receipts[this.receipts.length - 1];
   }
 }
 
+/** The one time-check service of the page. Why: the clock and the scope share the history. */
 export const ntpService = new NtpService();

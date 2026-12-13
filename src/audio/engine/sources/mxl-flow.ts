@@ -1,27 +1,38 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * MXL flow as a real meter source: pulls the flow's samples from the host
- * (/api/mxl/flow/<id>/pcm) and runs them through the same block processor as a
- * soundcard, so the XTM-4 needles, POD-22, loudness (LUFS), phase and the dBFS scope
- * all follow the flow, not just a pair of level numbers.
+ * An MXL flow as a meter source: it gets the flow's samples from the host (/api/mxl/flow/<id>/pcm) and sends them
+ * through the same block processor as a sound card.
+ *
+ * Why: the XTM-4 needles, the POD-22, the loudness (LUFS), the phase and the dBFS scope all follow the flow, not only
+ * two level numbers. A separate file, because each source has its own file.
+ *
+ * Used by: src/audio/audio-engine.ts (connectMxlFlow).
  */
 
 import { inserts } from '../inserts';
 import { setFeedChannels, peakDb, fold51 } from '../surround';
 import type { XtmAudioEngine } from '../../audio-engine';
 
-const BLOCK = 1024; // same block size the loudness / ballistics time constants assume
+/** The block size in frames. Why: the time constants of the loudness and the ballistics expect this size. */
+const BLOCK = 1024;
+/** The time between two reads of the flow (ms). */
 const POLL_MS = 40;
 
+/** The MXL feed that plays: its host, its flow and the function that stops it. */
 export interface MxlFlowFeed {
   baseUrl: string;
   flowId: string;
   stop(): void;
 }
 
+/**
+ * Makes the MXL flow `flowId` on `baseUrl` the meter source: it stops the source now and reads the flow each 40 ms.
+ *
+ * Why: the router's MTR feeds and the flow lists put a flow on the meters. A 5.1 flow folds to stereo for the needles.
+ */
 export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, flowId: string, label?: string): Promise<boolean> {
   await engine.ensureContext();
-  engine.stopCurrentSource(); // one source at a time: this also ends any previous feed
+  engine.stopCurrentSource(); // one source at a time: this also stops an earlier feed
 
   let stopped = false;
   let busy = false;
@@ -31,12 +42,13 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
   let pendR = new Float32Array(0);
   const url = `${baseUrl.replace(/\/$/, '')}/api/mxl/flow/${encodeURIComponent(flowId)}/pcm`;
 
+  // Adds samples to the pending samples, and processes each full block.
   const push = (l: Float32Array, r: Float32Array) => {
     const nl = new Float32Array(pendL.length + l.length); nl.set(pendL); nl.set(l, pendL.length);
     const nr = new Float32Array(pendR.length + r.length); nr.set(pendR); nr.set(r, pendR.length);
     let o = 0;
     while (nl.length - o >= BLOCK) {
-      // the FILTERS / COMPRESSOR modules on this input (an MXL feed reaches the meters without the graph)
+      // Run the FILTERS / COMPRESSOR modules of this input. An MXL feed reaches the meters without the graph.
       inserts.processBlock(nl.subarray(o, o + BLOCK), nr.subarray(o, o + BLOCK), rate);
       engine.processAudioBlockBuffers(nl.subarray(o, o + BLOCK), nr.subarray(o, o + BLOCK));
       o += BLOCK;
@@ -45,6 +57,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
     pendR = nr.slice(o);
   };
 
+  // Reads the new samples since the cursor (max. 9600 frames).
   const tick = async () => {
     if (stopped || busy) return;
     busy = true;
@@ -61,7 +74,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       if (frames > 0) {
         const all = new Float32Array(await res.arrayBuffer());
         const ch = (c: number) => all.subarray(c * frames, (c + 1) * frames);
-        // every channel to the 5.1 strip; a 5.1 flow folds to stereo for the needles (ITU), others give L / R
+        // Each channel goes to the 5.1 strip. A 5.1 flow folds to stereo for the needles (ITU). Other flows give L / R.
         setFeedChannels(Array.from({ length: Math.min(nch, 6) }, (_, c) => peakDb(ch(c))));
         let l: Float32Array = ch(0);
         let r: Float32Array = nch > 1 ? ch(1) : l;
@@ -69,7 +82,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
         if (!stopped) push(l, r);
       }
     } catch (_) {
-      // host not reachable: keep trying, meters fall back to silence
+      // The host is not reachable. Try again at the next tick. The meters show silence.
     } finally {
       busy = false;
     }

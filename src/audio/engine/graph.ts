@@ -1,8 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Web Audio processing graph: wiring source -> trim -> HPF -> monitor / meter
- * processor, and tearing down the active source. Supports multi-source summing
- * for concurrent POD-33 Tone & ABS-1 Bit Spitter flows.
+ * The Web Audio graph of the meter: source → trim → (inserts) → HPF → monitor / cue / meter processor, and the stop
+ * of the active source.
+ *
+ * Why: each source connects into one graph that stays. More than one source can sum on the bus at once (for
+ * example, the POD-33 tone and the ABS-1 Bit Spitter flows). A separate file, because the graph is one job of the
+ * engine.
+ *
+ * Used by: src/audio/audio-engine.ts (and through it, the Generators repo), the source files in sources/.
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
@@ -15,9 +20,10 @@ import { tapChannels } from './surround';
 import { inserts } from './inserts';
 
 /**
- * The meters' processor: the AudioWorklet. Its module loads even while the context waits for a
- * click (addModule does not need a running context), so the deprecated ScriptProcessor is made
- * only when the worklet cannot load at all.
+ * Connects the meters' processor after the HPF: the AudioWorklet, else a ScriptProcessor.
+ *
+ * Why: the meters need each block. The worklet's module loads also while the context waits for a click (addModule
+ * does not need a running context). So, the deprecated ScriptProcessor is made only when the worklet cannot load.
  */
 function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: AudioNode): void {
   const attach = () => {
@@ -26,7 +32,7 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
       try {
         const node = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME);
         node.port.onmessage = (e) => {
-          // While an MXL flow feeds the meters, the graph's own (silent) input is ignored
+          // While an MXL flow feeds the meters, ignore the graph's own (silent) input.
           if (e.data && e.data.ch0 && e.data.ch1 && !engine.mxlFeed) {
             engine.processAudioBlockBuffers(e.data.ch0, e.data.ch1);
           }
@@ -37,7 +43,7 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
       }
     }
     if (!engine.processorNode) {
-      // Legacy fallback: no AudioWorklet in this browser
+      // The old fallback: this browser has no AudioWorklet.
       const proc = ctx.createScriptProcessor(1024, 2, 2);
       proc.onaudioprocess = (e) => { if (!engine.mxlFeed) engine.processAudioBlock(e); };
       engine.processorNode = proc;
@@ -50,56 +56,58 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
 }
 
 /**
- * Ensures the Web Audio processing graph (input bus, HPF, monitor, metering)
- * is initialized once and stays connected for multi-source summing.
+ * Makes the graph once (input bus, HPF, monitor, cue, meters, 5.1 meters, inserts) and gives the stereo entry of the
+ * sources. Gives null without a context.
+ *
+ * Why: the graph stays connected, so that more than one source can sum on the bus.
  */
 export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
   const ctx = engine.ctx;
   if (!ctx) return null;
 
   if (!engine.inputGainNode) {
-    // Input Trim Gain / Master Summing Bus
+    // The input trim and the summing bus.
     engine.inputGainNode = ctx.createGain();
-    // 5.1 (user, 2026-12-03: every routing, metering and monitoring point thinks 5.1): 'speakers' lays a stereo
-    // source on L / R, a 5.1 one on all six; the system output and the stereo meters fold it down (ITU) at the edge.
+    // 5.1 (user, 2026-12-03: every routing, metering and monitoring point thinks 5.1). 'speakers' puts a stereo
+    // source on L / R, and a 5.1 source on all six. The system output and the stereo meters fold it down (ITU) at the end.
     engine.inputGainNode.channelCount = 6;
     engine.inputGainNode.channelCountMode = 'explicit';
     engine.inputGainNode.channelInterpretation = 'speakers';
     updateInputGain(engine);
 
-    // High Pass Filter (Sub-Audible Rumble Rejection at 18 Hz or 80 Hz)
+    // The high-pass filter (sub-audible rumble cut: 80 Hz when in, 5 Hz when out).
     engine.hpfNode = ctx.createBiquadFilter();
     engine.hpfNode.type = 'highpass';
     engine.hpfNode.frequency.setValueAtTime(HPF_ON_HZ, ctx.currentTime);
     engine.hpfNode.Q.setValueAtTime(0.707, ctx.currentTime);
     updateHpfState(engine);
 
-    // Listen-Through / Monitor Output
+    // The monitor (listen-through) output.
     engine.monitorGainNode = ctx.createGain();
     updateMonitorState(engine);
     engine.monitorGainNode.connect(ctx.destination);
 
-    // Channel Splitter (Left = Ch A, Right = Ch B)
+    // The channel splitter (left = channel A, right = channel B).
     engine.splitterNode = ctx.createChannelSplitter(2);
 
     engine.inputGainNode.connect(engine.hpfNode);
     engine.hpfNode.connect(engine.monitorGainNode);
-    // Cue / HP: silent until the router puts the input on Cue (signal-chain setCue)
+    // Cue / HP: silent until the router puts the input on Cue (setCue).
     engine.cueGainNode = ctx.createGain();
     engine.cueGainNode.gain.value = 0;
     engine.hpfNode.connect(engine.cueGainNode);
 
-    // The meters' processor runs into a silent sink (a processor only runs when it reaches the destination).
+    // The meters' processor goes into a silent sink. A processor runs only when it reaches the destination.
     const silentGain = ctx.createGain();
     silentGain.gain.value = 0.0;
     silentGain.connect(ctx.destination);
     attachMeterProcessor(engine, ctx, silentGain);
-    // A meter per channel for the 5.1 strip (L R C LFE Ls Rs), after the HPF: what is heard
+    // One meter for each channel of the 5.1 strip (L R C LFE Ls Rs), after the HPF: what is heard.
     tapChannels(ctx, engine.hpfNode, () => !engine.mxlFeed);
-    // The FILTERS and COMPRESSOR racks' modules: between the trim and the HPF (heard, metered, on Cue)
+    // The modules of the FILTERS and COMPRESSOR racks go between the trim and the HPF (heard, metered, on Cue).
     void inserts.attach(ctx, engine.inputGainNode, engine.hpfNode, () => !!engine.mxlFeed);
-    // Where the sources plug in: stereo, so a mono source (a tone, a mic) is L + R as ever, not the centre the
-    // 5.1 rules would give it (and 0 VU stays 0 VU on the stereo needles); stereo lands on the bus's L / R.
+    // The entry of the sources is stereo. So, a mono source (a tone, a mic) goes on L + R as before, not on the
+    // centre that the 5.1 rules give it, and 0 VU stays 0 VU on the stereo needles. Stereo goes on the bus's L / R.
     engine.stereoInNode = ctx.createGain();
     engine.stereoInNode.channelCount = 2;
     engine.stereoInNode.channelCountMode = 'explicit';
@@ -111,7 +119,10 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
 }
 
 /**
- * Wires the Web Audio processing graph
+ * Connects a source into the graph, in place of the old source node. `sourceObj` is a MediaStream, or a node when
+ * `isDirectNode` is true.
+ *
+ * Why: each source connector calls it.
  */
 export function setupAudioGraph(engine: XtmAudioEngine, sourceObj: any, isDirectNode: boolean = false): void {
   const ctx = engine.ctx;
@@ -138,11 +149,13 @@ export function setupAudioGraph(engine: XtmAudioEngine, sourceObj: any, isDirect
 }
 
 /**
- * Stop current audio stream or test generator
+ * Stops the source now: the MXL feed, the generators and the stream. A live tab share or microphone stays open (parked).
+ *
+ * Why: a new source replaces the old one. The integrated loudness and the LRA start again.
  */
 export function stopCurrentSource(engine: XtmAudioEngine): void {
-  // The shared tab stays a live source while its share lasts (parked below); it is marked
-  // gone only when its track ends or it is really stopped.
+  // The shared tab stays a live source while its share lasts (parked below). It is marked as gone only when its
+  // track ends or the user stops it.
   if (engine.mxlFeed) {
     engine.mxlFeed.stop();
     engine.mxlFeed = null;
@@ -167,8 +180,8 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
     (engine as any).bitBuddyNode = null;
   }
   if (engine.stream) {
-    // A tab share or microphone stays open (parked): switching back must not prompt again.
-    // It ends only when the user stops sharing, or when a new capture of the same kind replaces it.
+    // A tab share or a microphone stays open (parked), so that a switch back does not ask again.
+    // It ends only when the user stops the share, or when a new capture of the same kind replaces it.
     const key = engine.sourceType === 'system' ? 'system'
       : engine.sourceType === 'mic' ? ((engine.stream as any).__wbsMicKey || `mic:${engine.activeDeviceId || 'default'}`) : null;
     const live = engine.stream.getAudioTracks().some(t => t.readyState === 'live');
@@ -186,16 +199,16 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
     try { engine.sourceNode.disconnect(); } catch (_) {}
     engine.sourceNode = null;
   }
-  // The metering processor is part of the permanent graph (ensureAudioGraph builds it once,
-  // keyed on the input bus), so it stays connected: tearing it down here left every later
-  // source unmetered and froze the XTM-4, POD-22 and loudness on the old source.
+  // The meter processor is part of the graph that stays (ensureAudioGraph makes it once, with the input bus).
+  // Keep it connected. When this function removed it, no later source was metered, and the XTM-4, the POD-22
+  // and the loudness stayed on the old source.
   engine.sourceType = 'none';
   engine.isSystemAudio = false;
-  // New source, new programme: integrated loudness / LRA start over
+  // A new source is a new programme: the integrated loudness and the LRA start again.
   engine.resetLoudness();
 }
 
-/** A parked capture stream that is still live, or null (dead ones are dropped). */
+/** Takes a parked capture stream when it is still live, else gives null (and stops a dead one). Why: a switch back uses the open stream. */
 export function takeParked(engine: XtmAudioEngine, key: string): MediaStream | null {
   const s = engine.parkedStreams.get(key);
   if (!s) return null;

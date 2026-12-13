@@ -1,7 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Sound card input / microphone / loopback interface source (getUserMedia),
- * with progressive constraint fallbacks for Linux loopback devices.
+ * A sound card input, a microphone or a loopback device as the meter source (getUserMedia).
+ *
+ * Why: the user meters a device on this computer. Linux loopback devices often refuse strict constraints, so the
+ * file tries a list of constraints, from strict to relaxed. A separate file, because each source has its own file.
+ *
+ * Used by: src/audio/audio-engine.ts (getAudioInputDevices, connectSoundCard).
  */
 
 import type { XtmAudioEngine } from '../../audio-engine';
@@ -9,16 +13,20 @@ import { onNextGesture, resumeAudio } from '../autoplay';
 import { takeParked } from '../graph';
 
 /**
- * Microphone permission was refused: stop asking (every knob turn re-syncs the source)
- * until the user interacts with the page again or flips the site permission.
+ * True after the user refused the microphone, until the user's next gesture.
+ *
+ * Why: it was made to stop the questions, because each knob turn syncs the source again. No code reads it now: the
+ * user asked for a new question each time an input is selected (user, 2026-12-06: "it should ask again").
  */
 let micBlocked = false;
 
+/** True when `err` is a refusal of the permission. Why: a refusal does not change with other constraints. */
 function isPermissionDenied(err: unknown): boolean {
   const n = (err as any)?.name;
   return n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError';
 }
 
+/** Gives the state of the microphone permission, or 'unknown' when the browser cannot tell. Why: a denied site gets no prompt. */
 async function micPermissionState(): Promise<PermissionState | 'unknown'> {
   try {
     const st = await navigator.permissions.query({ name: 'microphone' as PermissionName });
@@ -28,21 +36,21 @@ async function micPermissionState(): Promise<PermissionState | 'unknown'> {
   }
 }
 
+/** Sets micBlocked until the user's next gesture. */
 function blockMic(): void {
   if (micBlocked) return;
   micBlocked = true;
   onNextGesture(() => { micBlocked = false; });
 }
 
+/** Gives the error that tells the user how to allow the microphone. Why: the status shows the way to fix it. */
 function deniedError(): DOMException {
   return new DOMException(
     'Microphone blocked for this site: allow it from the padlock in the address bar (Site settings → Microphone → Allow)',
     'NotAllowedError');
 }
 
-/**
- * Query available audio input hardware devices
- */
+/** Gives the audio input devices (empty on an error). Why: the device list shows them. */
 export async function getAudioInputDevices(): Promise<MediaDeviceInfo[]> {
   try {
     const devices = await navigator.mediaDevices.enumerateDevices();
@@ -53,34 +61,36 @@ export async function getAudioInputDevices(): Promise<MediaDeviceInfo[]> {
   }
 }
 
+/** The constraints of raw audio: no echo cancellation, no noise suppression, no AGC. Why: a meter must see the signal as it is. */
 const RAW_AUDIO = {
   echoCancellation: false,
   noiseSuppression: false,
   autoGainControl: false,
-  // as little capture buffering as the browser allows
+  // as little capture buffer as the browser allows
   latency: { ideal: 0 }
 } as MediaTrackConstraints;
 
 /**
- * Linux loopbacks (PulseAudio Loopback / Monitor of Sink, PipeWire, ALSA snd-aloop)
- * often fail if exact constraints or channelCount: 2 are required.
- * Progressively fall back from strict high-fidelity stereo to relaxed constraints.
+ * Gives the list of getUserMedia constraints to try, from strict raw stereo to relaxed.
+ *
+ * Why: Linux loopback devices (PulseAudio Loopback / Monitor of Sink, PipeWire, ALSA snd-aloop) often fail when exact
+ * constraints or channelCount: 2 are required.
  */
 export function buildSoundCardConstraints(deviceId: string | null): MediaStreamConstraints[] {
   const constraintList: MediaStreamConstraints[] = [];
 
   if (deviceId) {
-    // 1. Exact device with ideal stereo and raw un-processed audio
+    // 1. The exact device, ideal stereo, raw audio.
     constraintList.push({ audio: { deviceId: { exact: deviceId }, ...RAW_AUDIO, channelCount: { ideal: 2 } } });
-    // 2. Ideal deviceId with raw audio
+    // 2. The ideal deviceId, raw audio.
     constraintList.push({ audio: { deviceId: { ideal: deviceId }, ...RAW_AUDIO } });
-    // 3. Exact deviceId basic
+    // 3. The exact deviceId only.
     constraintList.push({ audio: { deviceId: { exact: deviceId } } });
-    // 4. Plain deviceId
+    // 4. The plain deviceId.
     constraintList.push({ audio: { deviceId: deviceId } });
   }
 
-  // Generic device fallbacks
+  // Then any device.
   constraintList.push({ audio: { ...RAW_AUDIO, channelCount: { ideal: 2 } } });
   constraintList.push({ audio: { ...RAW_AUDIO } });
   constraintList.push({ audio: true });
@@ -88,20 +98,23 @@ export function buildSoundCardConstraints(deviceId: string | null): MediaStreamC
 }
 
 /**
- * Connect to a Sound Card Input / Microphone / Loopback Interface
+ * Makes a sound card input, a microphone or a loopback device the source. Gives true when it worked; throws when no
+ * device is found or the permission is denied.
+ *
+ * Why: the user selects a device. The same input that plays is kept, and a parked input is used again.
  */
 export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string | null = null): Promise<boolean> {
   await engine.ensureContext();
-  // Same input already playing: nothing to do (and no new getUserMedia)
+  // The same input plays already: do nothing (and no new getUserMedia).
   if (engine.sourceType === 'mic' && engine.stream?.getAudioTracks().some(t => t.readyState === 'live')
       && (!deviceId || deviceId === engine.activeDeviceId)) return true;
   engine.stopCurrentSource();
 
-  // The same input was opened earlier and parked: reuse it, no permission round-trip
+  // The same input was opened before and parked: use it again, without a new permission question.
   const parked = takeParked(engine, `mic:${deviceId || 'default'}`);
   if (parked) return attachMic(engine, parked, deviceId);
 
-  // If no input devices exist on the system, fail early cleanly without repeated candidate logs
+  // When the system has no input device, stop now, without a log for each constraint.
   try {
     const available = await getAudioInputDevices();
     if (available.length === 0) {
@@ -113,8 +126,8 @@ export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string 
     if ((checkErr as any)?.name === 'NotFoundError') throw checkErr;
   }
 
-  // Blocked for the site: no prompt can come (the device selector's watchdog waits for it to be allowed). A refusal
-  // earlier this session is no reason not to ask again when an input is picked (user, 2026-12-06: "it should ask again")
+  // Blocked for the site: no prompt can come (the device selector's watchdog waits until it is allowed). A refusal
+  // earlier in this session does not stop a new question when an input is selected (user, 2026-12-06: "it should ask again").
   const perm = await micPermissionState();
   if (perm === 'denied') {
     const err = deniedError();
@@ -135,7 +148,7 @@ export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string 
       }
     } catch (err) {
       lastErr = err;
-      if (isPermissionDenied(err)) break; // a refusal won't change with other constraints
+      if (isPermissionDenied(err)) break; // a refusal does not change with other constraints
       console.warn('getUserMedia candidate constraint failed:', c, err);
     }
   }
@@ -162,10 +175,10 @@ export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string 
   return attachMic(engine, stream, deviceId);
 }
 
-/** Make an opened input (new or parked) the playing source. */
+/** Makes an open input (new or parked) the source that plays, and tells the device and status listeners. */
 async function attachMic(engine: XtmAudioEngine, stream: MediaStream, deviceId: string | null): Promise<boolean> {
   try {
-    (stream as any).__wbsMicKey = `mic:${deviceId || 'default'}`; // parked under the key it was asked for
+    (stream as any).__wbsMicKey = `mic:${deviceId || 'default'}`; // it parks under the key it was asked for
     engine.stream = stream;
     const track = stream.getAudioTracks()[0];
     if (track) track.enabled = true;
@@ -177,7 +190,7 @@ async function attachMic(engine: XtmAudioEngine, stream: MediaStream, deviceId: 
 
     resumeAudio(engine.ctx);
 
-    // Notify device changes with updated permission labels
+    // Tell the device listener. After the permission, the devices have labels.
     const devices = await engine.getAudioInputDevices();
     if (engine.onDevicesChange) engine.onDevicesChange(devices, engine.activeDeviceId);
     const label = track?.label || 'Soundcard Input';

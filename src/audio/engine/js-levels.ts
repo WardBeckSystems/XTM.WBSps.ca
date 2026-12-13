@@ -1,7 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * JavaScript fallback metering path (used when the WASM DSP is unavailable):
- * VU, PPM, dBFS peak, RMS, K-weighted loudness and phase correlation per block.
+ * The JavaScript meter path: VU, PPM, dBFS peak, RMS, K-weighted loudness and phase correlation for each block.
+ *
+ * Why: the engine uses it when the WASM DSP is not ready. A separate file, because wasm-levels.ts is the other path.
+ *
+ * Used by: src/audio/audio-engine.ts (processAudioBlockBuffers).
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
@@ -12,9 +15,12 @@ import { kHighPassStep, kShelfStep } from '../../../Loudness.WBSps.ca/web/dsp/k-
 import { integrateMomentaryShort, integratedLufs, loudnessRange, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalGain } from './reference';
 
+/** Gives a peak magnitude in dBFS (-120 at silence). */
 const peakDbfs = (m: number): number => m > 1e-6 ? 20 * Math.log10(m) : -120;
+/** Gives the RMS of a block in dB (min. -60). */
 const rmsDbOf = (sumSq: number, len: number): number => sumSq > 0 ? Math.max(-60, 10 * Math.log10(sumSq / len)) : -60;
 
+/** Meters one block and replaces engine.currentLevels with the result. Why: the fallback when the WASM DSP is not ready. */
 export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inputR: Float32Array): void {
   const len = inputL.length;
   const calGain = referenceCalGain(engine);
@@ -31,7 +37,7 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
   let sumSqK_L = 0, sumSqK_R = 0;
   let sumSqRaw_L = 0, sumSqRaw_R = 0;
 
-  // Ballistics integration loops: VU COMPUTED FIRST FOR IMMEDIATE RESPONSE
+  // One loop over the samples. The VU comes first in each step, for the fastest response.
   for (let i = 0; i < len; i++) {
     const sA = inputL[i] * calGain;
     const sB = inputR[i] * calGain;
@@ -39,15 +45,15 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
     const rA = Math.abs(sA);
     const rB = Math.abs(sB);
 
-    // 1. VU BALLISTICS (CALCULATED FIRST BEFORE ALL OTHER MATH)
+    // 1. The VU ballistics, before all other math.
     vuStep(engine, vuA, rA * kAvg);
     vuStep(engine, vuB, rB * kAvg);
 
-    // Peak detection & signal presence (True L+R mathematical sum, can peak up to +6.02 dBFS)
+    // The peaks and the signal presence. The true L+R sum can peak at +6.02 dBFS.
     const rawA = Math.abs(inputL[i]);
     const rawB = Math.abs(inputR[i]);
-    const rawSum = Math.abs(inputL[i] + inputR[i]); // True L + R Sum (reaches +6.02 dBFS for 0 dBFS in-phase mono)
-    const rawDiff = Math.abs(inputL[i] - inputR[i]); // True L + (-R) difference / side
+    const rawSum = Math.abs(inputL[i] + inputR[i]); // the true L + R sum (+6.02 dBFS for 0 dBFS in-phase mono)
+    const rawDiff = Math.abs(inputL[i] - inputR[i]); // the true L + (-R) difference (side)
     if (rawA > maxA) maxA = rawA;
     if (rawB > maxB) maxB = rawB;
     if (rawSum > maxSum) maxSum = rawSum;
@@ -58,25 +64,25 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
 
     if (rA > 0.0001 || rB > 0.0001) hasSignal = true;
 
-    // K-weighting: shelf then RLB high pass
+    // The K-weighting: the shelf, then the RLB high-pass.
     const y2L = kHighPassStep(engine, s2L, kShelfStep(engine, s1L, inputL[i]));
     const y2R = kHighPassStep(engine, s2R, kShelfStep(engine, s1R, inputR[i]));
     sumSqK_L += y2L * y2L;
     sumSqK_R += y2R * y2R;
 
-    // 2. PPM Peak Ballistics (IEC 60268-10 Quasi-Peak)
+    // 2. The PPM ballistics (IEC 60268-10 quasi-peak).
     ppmStep(engine, ppmA, rA);
     ppmStep(engine, ppmB, rB);
 
-    // Check Peak Overload (+10 dB above reference)
+    // The peak overload (a calibrated sample at 1.0 or more).
     if (rA >= 1.0) peakA = true;
     if (rB >= 1.0) peakB = true;
 
-    // 3. Stereo Phase Correlation (Pearson product-moment)
+    // 3. The stereo phase correlation (Pearson product-moment).
     phaseAccumulate(engine.phaseState, engine.phaseAlpha, sA, sB);
   }
 
-  // Convert PPM envelopes to dB and fraction (-12 to +12 scale)
+  // Change the PPM envelopes to dB and to the fraction of the -12 to +12 scale.
   const trim = engine.peakSensTrim || 0;
   const ppmDbA = ppmEnvToDb(ppmA.env, trim);
   const ppmDbB = ppmEnvToDb(ppmB.env, trim);
@@ -86,7 +92,7 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
   const pLed = phaseLedOf(corr, hasSignal);
   engine.phaseState.led = pLed;
 
-  // ITU-R BS.1770 / EBU R128 Loudness Integration
+  // The loudness integration (ITU-R BS.1770 / EBU R128).
   const st = engine.lufsState;
   integrateMomentaryShort(engine, sumSqK_L / len, sumSqK_R / len, hasSignal, len);
 
@@ -99,7 +105,7 @@ export function processJsBlock(engine: XtmAudioEngine, inputL: Float32Array, inp
   pushShortTerm(st, lufsS);
   const lra = loudnessRange(st);
 
-  // Update published levels
+  // Write the meter values.
   engine.currentLevels = {
     vu: [vuA.p, vuB.p],
     ppm: [ppmDbToFrac(ppmDbA), ppmDbToFrac(ppmDbB)],

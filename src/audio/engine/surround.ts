@@ -1,33 +1,47 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The console's 5.1 meter point (user, 2026-12-03: "each and all routing, metering and monitoring points need to
- * think 5.1"; the main meters get an extra 5.1 strip beside the VU pair). The Audio Tap's meter tap is 5.1 and
- * sends its six channels with the meter stream (channels_db); a stereo source lays on L / R, C … Rs silent.
+ * The console's 5.1 meter point: the levels of the six channels L, R, C, LFE, Ls, Rs.
+ *
+ * Why: the user asked for 5.1 at each point (user, 2026-12-03: "each and all routing, metering and monitoring points
+ * need to think 5.1"). The main meters have a 5.1 strip beside the VU pair. A separate file, because the 5.1 levels
+ * come from three sources and none of them is the stereo engine.
+ *
+ * The sources, in this order:
+ * - the Audio Tap's meter tap (5.1): it sends six channels with the meter stream (channels_db);
+ * - the MXL flow that the console plays;
+ * - the console's own 5.1 bus (Web Audio).
+ * A stereo source goes on L / R. C … Rs are silent.
+ *
+ * Used by: graph.ts, sources/mxl-flow.ts, and the views that draw the 5.1 strip.
  */
 
+/** The names of the six channels, in order. */
 export const NAMES_51 = ['L', 'R', 'C', 'LFE', 'Ls', 'Rs'] as const;
 
+/** The TAP's six levels and the time they came. */
 let ext: { db: number[]; at: number } | null = null;
 
-/** Six channel levels (dBFS) from the TAP's meter stream. */
+/** Keeps the six channel levels (dBFS) from the TAP's meter stream. Why: the TAP's levels win while they come. */
 export function setTapChannels(db: unknown): void {
   if (Array.isArray(db) && db.length) ext = { db: db.map((v) => (typeof v === 'number' ? v : -120)), at: performance.now() };
 }
 
+/** The MXL feed's levels and the time they came. */
 let feed: { db: number[]; at: number } | null = null;
 
-/** An MXL feed's channels (dBFS peak per block), while the console plays a flow directly. */
+/** Keeps the MXL feed's channel levels (dBFS peak of each block), while the console plays a flow directly. */
 export function setFeedChannels(db: number[]): void {
   feed = { db, at: performance.now() };
 }
 
+/** Gives the peak of a block in dBFS (-120 at silence). Why: the MXL feed measures each channel with it. */
 export function peakDb(x: Float32Array): number {
   let p = 0;
   for (const v of x) p = Math.max(p, Math.abs(v));
   return p > 0 ? 20 * Math.log10(p) : -120;
 }
 
-/** ITU-R BS.775 fold-down of 5.1 to stereo (LFE dropped): L + 0.707 C + 0.707 Ls, likewise R. */
+/** Folds 5.1 down to stereo (ITU-R BS.775, without the LFE): L + 0.707 C + 0.707 Ls, and the same for R. Why: the stereo meters of a 5.1 source. */
 export function fold51(l: Float32Array, r: Float32Array, c: Float32Array, ls: Float32Array, rs: Float32Array): [Float32Array, Float32Array] {
   const k = Math.SQRT1_2, n = l.length;
   const ol = new Float32Array(n), or = new Float32Array(n);
@@ -38,9 +52,10 @@ export function fold51(l: Float32Array, r: Float32Array, c: Float32Array, ls: Fl
   return [ol, or];
 }
 
+/** The analysers of the console's own 5.1 bus, their buffer, and the test if the bus carries the source. */
 let local: { an: AnalyserNode[]; buf: Float32Array<ArrayBuffer>; live: () => boolean } | null = null;
 
-/** The console's own bus (Web Audio, 5.1): a meter per channel. `live()`: the bus carries the source (no MXL feed). */
+/** Puts one analyser on each channel of the console's own 5.1 bus (Web Audio). `live()` is true when the bus carries the source (no MXL feed). Why: the third source of the 5.1 levels. */
 export function tapChannels(ctx: BaseAudioContext, from: AudioNode, live: () => boolean): void {
   const split = ctx.createChannelSplitter(6);
   from.connect(split);
@@ -53,7 +68,7 @@ export function tapChannels(ctx: BaseAudioContext, from: AudioNode, live: () => 
   local = { an, buf: new Float32Array(1024), live };
 }
 
-/** Peak dBFS of each channel of the bus now. */
+/** Gives the peak dBFS of each channel of the bus now, or null when the bus does not carry the source. */
 function localDb(): number[] | null {
   if (!local || !local.live()) return null;
   return local.an.map((a) => {
@@ -65,7 +80,9 @@ function localDb(): number[] | null {
 }
 
 /**
- * The six channels now: the TAP's while it sends them (a second), else the MXL flow the console plays, else the
+ * Gives the six channel levels now (dBFS).
+ *
+ * Why: the 5.1 strip shows them. The order: the TAP's levels (if less than 1 s old), else the MXL flow's, else the
  * console's own 5.1 bus, else the stereo levels on L / R.
  */
 export function channels51(dbfsL: number, dbfsR: number): number[] {

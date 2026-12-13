@@ -1,11 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Standalone dedicated window HTML template for the Master Studio Clock.
- * Connected at the stylesheet to the active meter skins (Ward-Beck & McCurdy).
+ * The HTML of the studio clock in its own browser window: its styles, the clock SVG and a small script that turns
+ * the hands.
+ *
+ * Why: the separate window has no access to the app's CSS and modules, so the page writes the whole document into
+ * it. The styles follow the meter skins (Ward-Beck and McCurdy). A separate file, because the template is long and
+ * has no other job.
+ *
+ * Used by: clock-popup.ts (openDedicatedWindow).
  */
 
 import type { ClockTheme } from './types';
 
+/** Gives the whole HTML document of the clock window, with `clockSvg`, the sweep mode and the theme. Why: openDedicatedWindow() writes it into the new window. */
 export function renderClockWindowHtml(
   title: string,
   clockSvg: string,

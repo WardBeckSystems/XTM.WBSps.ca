@@ -1,5 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Builds a complete configuration snapshot from the live model, engine and views. */
+/**
+ * Builds a configuration profile from the live model, the audio engine and the views.
+ *
+ * Why: the export and the save need the current state as a profile. A separate file, because reading the state is
+ * one job and writing it back (config-apply.ts) is another.
+ *
+ * Used by: src/config/config-manager.ts.
+ */
 
 import type { XtmModel } from '../models/xtm-model';
 import type { XtmAudioEngine } from '../audio/audio-engine';
@@ -7,6 +14,7 @@ import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
 import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
 import type { WbsConsoleConfig } from './config-types';
 
+/** Gives the console section (power, mode, inputs, filter, tone level) from the model. Why: the meter's front panel goes into the profile. */
 export function buildConsoleSection(model: XtmModel): WbsConsoleConfig['console'] {
   const calLevel = model.toneCalLevels[model.toneCalIdx] ?? 0;
   return {
@@ -24,6 +32,7 @@ export function buildConsoleSection(model: XtmModel): WbsConsoleConfig['console'
   };
 }
 
+/** Gives the ballistics section (reference level, trims, presets, monitor) from the engine. Why: these live in the audio engine, not in the model. */
 export function buildBallisticsSection(audio: XtmAudioEngine): WbsConsoleConfig['ballistics'] {
   return {
     vuReferenceLevelDbu: audio.refLevelDb,
@@ -38,6 +47,7 @@ export function buildBallisticsSection(audio: XtmAudioEngine): WbsConsoleConfig[
   };
 }
 
+/** Gives the POD-22 section from the POD-22 view. Why: the POD-22 keeps its range, scale and decay in its view. */
 export function buildPod22Section(podView: Pod22View): WbsConsoleConfig['pod22'] {
   return {
     extendedLed22Range: podView.extendedLed22,
@@ -47,6 +57,7 @@ export function buildPod22Section(podView: Pod22View): WbsConsoleConfig['pod22']
   };
 }
 
+/** Gives the scope section (time mode, capture, traces, display) from the dBFS view. Why: the scope keeps its settings in its view. */
 export function buildScopeSection(dbfsView: DbfsView): WbsConsoleConfig['scope'] {
   return {
     timeMode: dbfsView.timeMode,
@@ -74,6 +85,7 @@ export function buildScopeSection(dbfsView: DbfsView): WbsConsoleConfig['scope']
   };
 }
 
+/** Gives the whole meter profile, with version, time and name. Why: one call builds the profile for the save and the export. */
 export function buildFullConfig(
   model: XtmModel,
   audio: XtmAudioEngine,

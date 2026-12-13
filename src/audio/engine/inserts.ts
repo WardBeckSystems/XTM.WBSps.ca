@@ -1,25 +1,37 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Module inserts on the router's inputs (the FILTERS and COMPRESSOR racks): the Ward-Beck module DSPs, Rust
- * compiled to WebAssembly (Ward-Beck-Plugin-Core web-dsp → public/wbs-web-dsp.wasm), the same code as the
- * VST3 / CLAP plugins and the Audio Tap's inserts.
+ * The module inserts on the router's inputs (the FILTERS and COMPRESSOR racks), and a bench that measures a module.
  *
- * Each router input row (0 … 8) has its own chain; the chain of the input that is playing runs:
- *   - in the Web Audio graph (an AudioWorklet between the input trim and the HPF: heard, metered, on Cue)
- *   - over the blocks of an MXL feed (Network, MoIP, the TAP's own flows), which reach the meters without
- *     the graph: the same WebAssembly, on this thread.
+ * Why: the Ward-Beck module DSPs run in the browser as Rust compiled to WebAssembly (Ward-Beck-Plugin-Core web-dsp
+ * → public/wbs-web-dsp.wasm). It is the same code as the VST3 / CLAP plugins and the Audio Tap's inserts. A separate
+ * file, because it is the only file that talks to that WASM. The bench is here too, because it uses the same WASM
+ * module and its command format.
  *
- * The racks place modules (`place`): a module on a row, switched in or out, with its settings. Chains are
- * built from the places in rack order (FILTERS before DYNAMICS) and kept in localStorage.
+ * Each router input row (0 … 8) has its own chain. The chain of the input that plays runs:
+ * - in the Web Audio graph (an AudioWorklet between the input trim and the HPF: heard, metered, on Cue);
+ * - on the blocks of an MXL feed (Network, MoIP, the TAP's own flows). These reach the meters without the graph,
+ *   so the same WebAssembly runs on this thread.
+ *
+ * The racks place modules (`place`): a module on a row, in or out, with its settings. The chains are made from the
+ * places in rack order (FILTERS before DYNAMICS). The bench (response, transfer) measures a module's curves for the
+ * deep panel on a private copy that nobody hears.
+ *
+ * Used by: src/app.ts, src/modules/insert-rack.ts, src/modules/deep-panel.ts, racks.ts, graph.ts, sources/mxl-flow.ts.
  */
 
+/** One module that the WASM has: id, name, year and rack category. */
 export interface ModuleInfo { id: string; name: string; year: number; category: 'FILTERS' | 'DYNAMICS' | 'REVERB' }
+/** Where a module is: its router row, in or out, and its settings. */
 export interface Place { row: number; on: boolean; settings: Record<string, number | boolean | string> }
 
+/** The old localStorage key of the places. The constructor removes it. */
 const KEY = 'xtm.inserts';
+/** The URL of the module DSPs' WASM. */
 const WASM_URL = './wbs-web-dsp.wasm';
+/** The URL of the AudioWorklet that runs the chains on the audio thread. */
 const WORKLET_URL = './wbs-inserts-processor.js';
 
+/** The exports of the module DSPs' WASM: memory, a command channel (JSON in, JSON out), the I/O buffer and the block process. */
 type Exports = {
   memory: WebAssembly.Memory;
   wbs_alloc(n: number): number;
@@ -29,15 +41,17 @@ type Exports = {
   wbs_process(slot: number, frames: number, rate: number): number;
 };
 
-/** A module's model from its rack id: a rack can hold several of one module (M466, M466.2 … M466.4). */
+/** Gives a module's model from its rack id. Why: a rack can hold several of one module (M466, M466.2 … M466.4). */
 export const modelOf = (id: string): string => id.split('.')[0];
+/** Gives the copy number of a rack id (M466 = 1, M466.2 = 2). Why: copies of one model sort in order. */
 const copyOf = (id: string): number => +(id.split('.')[1] ?? 1);
 
+/** The inserts: the module list, the places, and the chains on this thread and on the audio thread. */
 export class Inserts {
   modules: ModuleInfo[] = [];
-  /** module id → where it is */
+  /** Where each module is, by module id. */
   places: Record<string, Place> = {};
-  /** the router row playing (-1: none) */
+  /** The router row that plays (-1: none). */
   row = -1;
   private mod: WebAssembly.Module | null = null;
   private x: Exports | null = null;
@@ -46,20 +60,22 @@ export class Inserts {
   private listeners = new Set<() => void>();
   private ready: Promise<boolean>;
 
+  /** Removes the old saved chains and starts to load the WASM. */
   constructor() {
-    // the racks' modules are MXL receivers run by the TAP now (racks.ts, user 2026-12-03: "the chain 1-9 replaced
-    // with a receiver"): chains on the router's inputs saved by the old INPUT keys are dropped, so nothing plays unseen
+    // The racks' modules are now MXL receivers that the TAP runs (racks.ts; user, 2026-12-03: "the chain 1-9 replaced
+    // with a receiver"). Remove the chains that the old INPUT keys saved, so that nothing plays that the user cannot see.
     try { localStorage.removeItem(KEY); } catch { /* private window */ }
     this.ready = this.load();
   }
 
+  /** Loads the WASM, reads its module list and makes the chains. Gives false when it fails. Why: the inserts need the DSP. */
   private async load(): Promise<boolean> {
     try {
       const res = await fetch(WASM_URL);
       this.mod = await WebAssembly.compile(await res.arrayBuffer());
       this.x = (await WebAssembly.instantiate(this.mod, {})).exports as unknown as Exports;
       this.modules = ((this.local({ status: true }) as { modules: ModuleInfo[] }).modules) ?? [];
-      // the saved places, dropping modules this build does not have
+      // Keep the saved places, but remove the modules that this build does not have.
       for (const id of Object.keys(this.places)) if (!this.modules.some((m) => m.id === modelOf(id))) delete this.places[id];
       this.rebuild();
       this.emit();
@@ -70,18 +86,21 @@ export class Inserts {
     }
   }
 
+  /** Gives a promise of the load result. Why: callers wait for the DSP. */
   whenReady(): Promise<boolean> { return this.ready; }
 
+  /** Calls `cb` after each change. Gives the function that stops the calls. Why: the faces draw again. */
   onChange(cb: () => void): () => void { this.listeners.add(cb); return () => this.listeners.delete(cb); }
+  /** Calls each listener. */
   private emit(): void { this.listeners.forEach((cb) => cb()); }
 
-  /** One command to this thread's copy (its reply) and to the audio thread's. */
+  /** Sends one command to the copy on this thread (gives its reply) and to the copy on the audio thread. Why: the two copies must agree. */
   private cmd(c: unknown): any {
     this.node?.port.postMessage({ cmd: JSON.stringify(c) });
     return this.local(c);
   }
 
-  /** A question for this thread's copy only (status, meters, defaults). */
+  /** Asks the copy on this thread only (status, meters, defaults). Gives null before the WASM loads. */
   private local(c: unknown): any {
     const text = JSON.stringify(c);
     if (!this.x) return null;
@@ -92,14 +111,14 @@ export class Inserts {
     return JSON.parse(new TextDecoder().decode(new Uint8Array(this.x.memory.buffer, this.x.wbs_reply(), n)));
   }
 
-  /** The modules on `row`, in rack order (FILTERS first, then DYNAMICS; within a rack, the rack's order). */
+  /** Gives the modules on `row` in rack order (FILTERS first, then DYNAMICS; in a rack, the rack's order). Why: the chain runs in this order. */
   chainOf(row: number): string[] {
     const order = this.modules.map((m) => m.id);
     return Object.keys(this.places).filter((id) => this.places[id].row === row)
       .sort((a, b) => order.indexOf(modelOf(a)) - order.indexOf(modelOf(b)) || copyOf(a) - copyOf(b));
   }
 
-  /** Every chain from the places (a new chain starts its DSP afresh: only on a change of row). */
+  /** Makes each chain from the places, and keeps the settings that the DSP accepted. A new chain starts its DSP again, so call it only when a row changes. */
   private rebuild(): void {
     const chains: Record<string, unknown[]> = {};
     for (let r = 0; r < 9; r++) {
@@ -107,7 +126,7 @@ export class Inserts {
       if (ids.length) chains[String(r)] = ids.map((id) => ({ module: modelOf(id), on: this.places[id].on, settings: this.places[id].settings }));
     }
     this.cmd({ load: chains });
-    // what the DSP made of the saved settings (ranges checked there)
+    // Read what the DSP made of the saved settings (the DSP checks the ranges).
     const st = this.local({ status: true });
     for (const [slot, list] of Object.entries<any[]>(st?.slots ?? {})) {
       const ids = this.chainOf(+slot);
@@ -116,11 +135,12 @@ export class Inserts {
     this.save();
   }
 
+  /** Saves the places in localStorage. */
   private save(): void {
     try { localStorage.setItem(KEY, JSON.stringify(this.places)); } catch { /* private window */ }
   }
 
-  /** Puts module `id` on router row `row` (-1: out of every chain). */
+  /** Puts module `id` on router row `row` (-1: out of each chain). Why: the rack's row keys. */
   place(id: string, row: number): void {
     const p = this.places[id];
     if (row < 0) { if (p) { delete this.places[id]; this.rebuild(); this.emit(); } return; }
@@ -129,23 +149,25 @@ export class Inserts {
     this.emit();
   }
 
+  /** The defaults of each model, after the DSP gave them. */
   private defaultCache: Record<string, Place['settings']> = {};
-  /** The panel's defaults of module `id` (what a fresh one is set to). */
+  /** Gives the panel's defaults of module `id` (the settings of a new module). Why: a face has values before the module plays. */
   defaultsOf(id: string): Place['settings'] {
-    // kept only once the DSP has answered (asked before it has loaded: none yet, asked again next time)
+    // Keep them only after the DSP answered. Before it loads, there are none, and the next call asks again.
     const m = modelOf(id);
     const d = this.defaultCache[m] ?? this.local({ defaults: m });
     if (d) this.defaultCache[m] = d;
     return d ?? {};
   }
 
+  /** Gives the slot (row) and the index in the chain of module `id`, or null when it is not placed. */
   private index(id: string): { slot: string; index: number } | null {
     const p = this.places[id];
     if (!p) return null;
     return { slot: String(p.row), index: this.chainOf(p.row).indexOf(id) };
   }
 
-  /** Switch module `id` in or out. */
+  /** Switches module `id` in or out. Why: the IN key of a module. */
   setOn(id: string, on: boolean): void {
     const at = this.index(id);
     if (!at) return;
@@ -155,7 +177,7 @@ export class Inserts {
     this.emit();
   }
 
-  /** Change some of module `id`'s controls. Returns an error in words, or null. */
+  /** Changes some controls of module `id`. Gives an error in words, or null. Why: the module's knobs and keys. */
   set(id: string, changes: Place['settings']): string | null {
     const at = this.index(id);
     if (!at) return 'not in a chain';
@@ -167,14 +189,16 @@ export class Inserts {
     return null;
   }
 
-  /** A private copy of the module DSPs, never heard: the deep panel measures a module's curves on it. */
+  /** A private copy of the module DSPs that nobody hears. The deep panel measures a module's curves on it. */
   private bench: Exports | null = null;
+  /** Gives the bench copy, and makes it the first time. Gives null when the WASM did not load. */
   private async benchX(): Promise<Exports | null> {
     if (this.bench) return this.bench;
     if (!(await this.ready) || !this.mod) return null;
     this.bench = (await WebAssembly.instantiate(this.mod, {})).exports as unknown as Exports;
     return this.bench;
   }
+  /** Sends one command to the bench copy and gives its reply. */
   private benchCmd(x: Exports, c: unknown): any {
     const b = new TextEncoder().encode(JSON.stringify(c));
     const p = x.wbs_alloc(b.length);
@@ -182,11 +206,11 @@ export class Inserts {
     const n = x.wbs_command(p, b.length);
     return JSON.parse(new TextDecoder().decode(new Uint8Array(x.memory.buffer, x.wbs_reply(), n)));
   }
-  /** `model` set to `settings`, fresh, on the bench; then `feed` gets each block's input to fill and its output. */
+  /** Loads a new `model` with `settings` on the bench and runs `blocks` blocks. `feed` fills each block's input (k ≥ 0) and reads its output (k < 0). Gives false on an error. */
   private async run(model: string, settings: Place['settings'], blocks: number, feed: (io: Float32Array, block: number) => void): Promise<boolean> {
     const x = await this.benchX();
     if (!x) return false;
-    // the KEY level is the rack's, not the module's
+    // The KEY level belongs to the rack, not to the module.
     const { key_db: _k, ...own } = settings as Record<string, unknown>;
     const r = this.benchCmd(x, { load: { 8: [{ module: model, on: true, settings: own }] } });
     if (r?.error) return false;
@@ -199,7 +223,7 @@ export class Inserts {
     return true;
   }
 
-  /** Frequency response (dB) of `model` at `settings`, at each of `freqs` Hz: a small impulse through it. */
+  /** Gives the frequency response (dB) of `model` at `settings`, at each of `freqs` Hz, from a small impulse. Why: the deep panel draws the curve. */
   async response(model: string, settings: Place['settings'], freqs: number[]): Promise<number[] | null> {
     const N = 64 * 128, A = 1e-3, out = new Float32Array(N);
     const ok = await this.run(model, settings, N / 128, (io, k) => {
@@ -215,8 +239,12 @@ export class Inserts {
     });
   }
 
-  /** In → out level (dBFS, a 1 kHz tone) of `model` at `settings`, at each of `levels` dBFS: each held until the
-   *  slowest release has settled (0.4 s, plus three of the longest RLS), so the curve is the module's steady state. */
+  /**
+   * Gives the in → out level (dBFS, a 1 kHz tone) of `model` at `settings`, at each of `levels` dBFS.
+   *
+   * Why: the deep panel draws the transfer curve. Each level runs until the slowest release settles (0.4 s, plus
+   * three times the longest RLS), so that the curve is the module's steady state.
+   */
   async transfer(model: string, settings: Place['settings'], levels: number[]): Promise<number[] | null> {
     const out: number[] = [];
     const rls = Object.entries(settings).filter(([k, v]) => /rls_s$/.test(k) && typeof v === 'number').map(([, v]) => v as number);
@@ -234,7 +262,7 @@ export class Inserts {
     return out;
   }
 
-  /** Module `id`'s meters (M466 gain reduction, M467 gate), from whichever path is running it. */
+  /** Gives the meters of module `id` (M466 gain reduction, M467 gate), from the path that runs it. Why: the faces draw them. */
   meters(id: string): Record<string, number | boolean> | null {
     const at = this.index(id);
     if (!at) return null;
@@ -242,9 +270,10 @@ export class Inserts {
     return (src?.[at.slot]?.[at.index] as Record<string, number | boolean>) ?? null;
   }
 
+  /** True when the graph's chain is the one that plays (no MXL feed). attach() sets it. */
   private graphLive = () => true;
 
-  /** The playing router row (the app follows the meters' INPUT). */
+  /** Sets the router row that plays. Why: the app follows the meters' INPUT. */
   setRow(row: number): void {
     if (row === this.row) return;
     this.row = row;
@@ -253,8 +282,10 @@ export class Inserts {
   }
 
   /**
-   * Into the Web Audio graph: `from` → inserts → `to` instead of `from` → `to`. `mxlFeeding()` says when an
-   * MXL feed owns the meters (the graph's input is silent then, and this thread processes the blocks).
+   * Puts the inserts into the Web Audio graph: `from` → inserts → `to`, in place of `from` → `to`.
+   *
+   * Why: the chain is heard, metered and on Cue. `mxlFeeding()` is true when an MXL feed has the meters. The graph's
+   * input is then silent, and this thread processes the blocks.
    */
   async attach(ctx: AudioContext, from: AudioNode, to: AudioNode, mxlFeeding: () => boolean): Promise<void> {
     if (!(await this.ready) || !this.mod || this.node || !ctx.audioWorklet) return;
@@ -278,7 +309,7 @@ export class Inserts {
     }
   }
 
-  /** An MXL feed's block (L, R, any length), processed in place by the playing row's chain. */
+  /** Processes an MXL feed's block (L, R, any length) in place with the chain of the row that plays. Why: an MXL feed does not go through the graph. */
   processBlock(l: Float32Array, r: Float32Array, rate: number): void {
     const x = this.x;
     if (!x || this.row < 0) return;
@@ -294,5 +325,5 @@ export class Inserts {
   }
 }
 
-/** The one set of inserts the console has. */
+/** The one set of inserts of the console. */
 export const inserts = new Inserts();

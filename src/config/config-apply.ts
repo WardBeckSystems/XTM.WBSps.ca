@@ -1,5 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Applies each section of a configuration profile to the model, engine and views. */
+/**
+ * Applies each section of a configuration profile to the model, the audio engine and the views.
+ *
+ * Why: an import and a restore must set the live state from a profile. A separate file, because it is the reverse
+ * job of config-build.ts.
+ *
+ * Used by: src/config/config-manager.ts.
+ */
 
 import type { XtmModel } from '../models/xtm-model';
 import type { XtmAudioEngine } from '../audio/audio-engine';
@@ -7,7 +14,7 @@ import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
 import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
 import type { WbsConsoleConfig } from './config-types';
 
-/** 1. Console & Firmware Model Settings */
+/** Applies the console section to the model. A value that is not in `cfg` stays. Why: a profile can hold only some values. */
 export function applyConsoleSection(cfg: WbsConsoleConfig, model: XtmModel): void {
   if (cfg.console) {
     if (typeof cfg.console.power === 'boolean') model.power = cfg.console.power;
@@ -37,7 +44,7 @@ export function applyConsoleSection(cfg: WbsConsoleConfig, model: XtmModel): voi
   }
 }
 
-/** 2. Audio Engine & Ballistics Trims */
+/** Applies the ballistics section to the engine and sets the drawer's selects to match. Why: these values live in the engine. */
 export function applyBallisticsSection(cfg: WbsConsoleConfig, audio: XtmAudioEngine): void {
   if (cfg.ballistics) {
     if (typeof cfg.ballistics.vuReferenceLevelDbu === 'number') {
@@ -62,13 +69,13 @@ export function applyBallisticsSection(cfg: WbsConsoleConfig, audio: XtmAudioEng
       audio.setInputTrim(cfg.ballistics.inputGainTrimDb);
     }
     if (cfg.ballistics.monitorAudio) {
-      // Volume only: the speakers always load muted, whatever the saved config says
+      // Set the volume only. The speakers always load muted, whatever the saved profile says.
       audio.setMonitorVolume(cfg.ballistics.monitorAudio.volume ?? 0.5);
     }
   }
 }
 
-/** 3. POD-22 Dual Optical Bar */
+/** Applies the POD-22 section to the POD-22 view and its drawer inputs. Why: the POD-22 keeps these values in its view. */
 export function applyPod22Section(cfg: WbsConsoleConfig, podView: Pod22View): void {
   if (cfg.pod22) {
     if (typeof cfg.pod22.extendedLed22Range === 'boolean') {
@@ -90,7 +97,7 @@ export function applyPod22Section(cfg: WbsConsoleConfig, podView: Pod22View): vo
   }
 }
 
-/** 4. dBFS & Loudness Scope Settings */
+/** Applies the scope section to the dBFS and loudness scope. Why: the scope keeps these values in its view. */
 export function applyScopeSection(cfg: WbsConsoleConfig, dbfsView: DbfsView): void {
   if (cfg.scope) {
     if (cfg.scope.timeMode) {

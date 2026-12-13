@@ -1,8 +1,20 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** Synchronises the HTML form inputs in the auxiliary drawer with a configuration profile. */
+/**
+ * Sets the inputs of the settings drawer from a configuration profile.
+ *
+ * Why: after a profile loads, the drawer's checkboxes and sliders must show the loaded values. A separate file,
+ * because this file knows the drawer's element ids and the other config files do not.
+ *
+ * Used by: src/config/config-manager.ts.
+ */
 
 import type { WbsConsoleConfig } from './config-types';
 
+/**
+ * Sets each drawer input that has a value in `cfg`. An input without a value in `cfg` keeps its value.
+ *
+ * Why: the drawer must agree with the model after an import or a restore.
+ */
 export function syncDrawerDomFromConfig(cfg: WbsConsoleConfig): void {
   const setChecked = (id: string, val: boolean | undefined) => {
     if (val === undefined) return;
@@ -16,7 +28,7 @@ export function syncDrawerDomFromConfig(cfg: WbsConsoleConfig): void {
     if (el) el.value = String(val);
   };
 
-  // Scope Traces
+  // The traces of the scope.
   if (cfg.scope?.traces) {
     setChecked('chkShowChA', cfg.scope.traces.channelA);
     setChecked('chkShowChB', cfg.scope.traces.channelB);
@@ -27,7 +39,7 @@ export function syncDrawerDomFromConfig(cfg: WbsConsoleConfig): void {
     setChecked('chkShowLufsI', cfg.scope.traces.integratedLufs);
   }
 
-  // Scope Display
+  // The display options of the scope.
   if (cfg.scope?.display) {
     setChecked('chk0DbfsLine', cfg.scope.display.show0DbfsCeilingLine);
     setChecked('chkFadeEnabled', cfg.scope.display.enableWaveformFade);
@@ -37,7 +49,7 @@ export function syncDrawerDomFromConfig(cfg: WbsConsoleConfig): void {
     setChecked('chkDockHud', cfg.scope.display.hudDocked);
   }
 
-  // Ballistics Trims
+  // The trims of the ballistics.
   if (cfg.ballistics) {
     setValue('inputGainTrimSlider', cfg.ballistics.inputGainTrimDb);
     const inputGainVal = document.getElementById('inputGainTrimVal');
@@ -59,7 +71,7 @@ export function syncDrawerDomFromConfig(cfg: WbsConsoleConfig): void {
     }
   }
 
-  // POD-22
+  // The POD-22.
   if (cfg.pod22) {
     setChecked('chkExtendedLed22', cfg.pod22.extendedLed22Range);
   }
