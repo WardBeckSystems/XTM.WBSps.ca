@@ -47,7 +47,7 @@ import { startTapVersionCheck } from './core/tap-version';
 import { registerServiceWorker } from './app/service-worker';
 import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
-import { initLowerUnitSwitcher } from './app/lower-unit-switcher';
+import { initLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
 import { initGestureHints } from './app/gesture-hints';
@@ -344,6 +344,9 @@ export async function initApp(): Promise<void> {
   // WEB RTC (MOIP, XTM #91): from the WebRTC.WBSps.ca clone when this build has it (the switcher drops its key if not)
   const webrtc = Object.values(import.meta.glob<{ WebRtcView: new (el: HTMLElement) => { build(): unknown } }>('../WebRTC.WBSps.ca/web/index.ts'))[0];
   if (webrtc) mountLazy(document.getElementById('webrtcStage'), webrtc, (m, el) => new m.WebRtcView(el).build());
+  // a turret page (:789n) or a line page (:788n) sends its microphone as the WebRTC backup leg of its PCM (XTM #91 step 5)
+  const backupLeg = Object.values(import.meta.glob<{ openBackupLeg: (panel: string) => () => void }>('../WebRTC.WBSps.ca/web/backup-leg.ts'))[0];
+  if (backupLeg && PANEL) void backupLeg().then((m) => m.openBackupLeg(PANEL));
   // BROWSER, first in INPUTS: the shared tab (the router's CH 2 is the same one) and this browser's microphone and headphones
   const browserStageEl = document.getElementById('browserStage');
   mountLazy(browserStageEl, () => import('../Browser.WBSps.ca/web'), (m, el) => new m.BrowserView(el, audio).build());
