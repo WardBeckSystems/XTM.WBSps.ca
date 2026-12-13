@@ -1,0 +1,77 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* SETTINGS as racks of modules, one setting a module (src/app/settings-modules.ts; user, 2026-12-13: "each setting is
+   a module"). The face, trims, screws and lettering are every module's (wbs-modules.css); the theme dresses them.
+   Here only the inside: a choice screen with BACK / NEXT, a latching key, a knob with its scale and value screen,
+   the action keys. */
+
+/* the old form controls the faces stand for: kept (ids, values, events), never shown */
+#settingsStage .set-hidden { display: none !important; }
+
+.set-mod .set-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 22px 2px 0; }
+
+/* a choice: the red two-row screen across the module, BACK / NEXT under it */
+.set-mod .dm-step { gap: 6px; }
+.set-mod .dm-step .dm-step-scr { max-width: none; }
+.set-mod .dm-step .dm-step-keys { max-width: none; }
+.set-mod .dm-step .wbs-key { height: 24px; }
+.set-mod .set-off { opacity: 0.45; pointer-events: none; }
+/* a setting that does nothing in the present mode (LOG WARP off the log time scales) */
+.set-mod.set-dim .set-body { opacity: 0.4; }
+
+/* on / off: a big latching key, lit (green) while on */
+.set-mod .wbs-key.set-latch { height: 52px; white-space: normal; line-height: 1.15; text-align: center; font-size: 0.62rem; padding: 0 6px; }
+
+/* a range: a knob with its scale, the value on a red screen under it */
+.set-mod .set-knob { align-self: center; width: 104px; height: 104px; padding: 0; }
+.set-mod .set-knob svg { width: 100% !important; height: 100% !important; }
+.set-mod .set-scale { display: flex; justify-content: space-between; margin: -14px 6px 0; font: 800 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, #e6eaee); }
+.set-mod .set-read { align-self: center; }
+.set-mod .set-mirror { cursor: default; }
+.set-mod .set-mirror.set-upd { cursor: pointer; }
+
+/* action keys (downloads, OPEN, CLEAR, BRIDGE): a column, or --set-cols across */
+.set-mod .set-keys { display: grid; grid-template-columns: repeat(var(--set-cols, 1), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; border: 0; }
+.set-mod .set-keys .wbs-key { height: 28px; text-decoration: none; font-size: 0.58rem; letter-spacing: 0.06em; border-radius: 2px; margin: 0; width: auto; }
+.set-mod .set-keys.set-big .wbs-key { height: 52px; }
+/* the time scale: its icon keys, 2 × 2, the curve drawn on the cap (more icons, less text) */
+.set-mod .set-ico .wbs-key { height: 40px; padding: 0; }
+.set-mod .set-ico .wbs-key svg { display: block; width: 70% !important; height: 70% !important; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.set-mod .set-ico .wbs-key svg circle { fill: currentColor; }
+
+/* small engraved links (ALL RELEASES, UNINSTALL …) */
+.set-mod .set-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font: 800 0.5rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.05em; }
+.set-mod .set-links b { flex: 0 0 100%; text-align: center; color: var(--wbs-legend, #ea580c); }
+.set-mod .set-links a { color: var(--wbs-ink, #e6eaee); text-decoration: underline; text-underline-offset: 2px; opacity: 0.85; }
+
+/* what the input is (the code writes it and its colour) and the speed warning: small type on the face */
+.set-mod .set-note { font: 700 0.55rem/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }
+.set-mod .set-warn { color: #facc15; }
+
+/* the tape styles: a column of three keys, each with its sample */
+.set-mod .set-tape { display: flex; flex-direction: column; gap: 8px; }
+.set-mod .set-tape .wbs-key { display: flex; flex-direction: column; align-items: center; gap: 3px; height: auto; padding: 6px 4px 4px; width: 100%; box-sizing: border-box; white-space: normal; }
+.set-mod .set-tape .tape-eg { width: 100%; }
+.set-mod .set-tape .tape-eg svg { width: 100%; height: 100%; }
+
+/* the meter preview (2 wide), its VU / PPM / BAR keys under it */
+.set-mod .meters-preview { height: 150px; margin: 0; flex: none; }
+.set-mod .meters-preview[data-tab="bar"] { height: 80px; }
+.set-mod .meters-subtabs { border: 0; margin: 0; }
+.set-mod .meters-subtabs .wbs-key { border-bottom-width: 1px; }
+
+/* FIND: the search over views and settings, the close (lower-unit-switcher.ts makeFind) */
+.set-mod .set-find-home { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1 1 auto; }
+.set-mod .set-find-home .settings-find { order: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 1 auto; color: var(--wbs-ink, #e6eaee); }
+.set-mod .set-find-home .fv-find-box { width: 100%; box-sizing: border-box; font-size: 12px; border-radius: 2px; background: #060606; color: #ff3b2f; caret-color: #ff3b2f; border: 1px solid #000; text-transform: uppercase; }
+.set-mod .set-find-home .fv-find-box::placeholder { color: rgba(255, 59, 47, 0.45); text-transform: none; }
+.set-mod .set-find-home .fv-find-hits { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; scrollbar-width: thin; }
+.set-mod .set-find-home .fv-find-hit { width: 100%; font-size: 10px; }
+.set-mod .set-find-home .settings-close { order: 0; align-self: stretch; height: 28px; position: static; cursor: pointer; font: 900 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em;
+  color: #a3aebd; background: linear-gradient(180deg, #2c3038, #14171d); border: 1px solid #383d47; border-top-color: #646b77; border-radius: 2px; box-shadow: 0 0 0 1px #0c0e11, 0 2px 0 #060709; }
+.set-mod .set-find-home .settings-close::after { content: ' CLOSE'; }
+
+/* a setting found by the search: a short flash round its module */
+.set-mod::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px #ffd21f; opacity: 0; }
+.set-mod.set-found::after { animation: set-found 1.5s ease-out; }
+@keyframes set-found { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .set-mod.set-found::after { animation: none; opacity: 1; } }

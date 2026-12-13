@@ -72,7 +72,8 @@ function bargraph(): SVGSVGElement | null {
  * Why: the user sees the meter that a setting changes, next to the setting. src/app.ts calls it once.
  */
 export function initMetersPreview(): void {
-  const card = document.querySelector('.meters-card');
+  // the settings page: its modules hold the sub tabs and every meter setting (settings-modules.ts); the old card before
+  const card = document.getElementById('settingsStage') ?? document.querySelector('.meters-card');
   const box = document.getElementById('metersPreview');
   if (!card || !box) return;
   const tabs = Array.from(card.querySelectorAll<HTMLButtonElement>('[data-mtab]'));

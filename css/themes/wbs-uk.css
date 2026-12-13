@@ -919,29 +919,6 @@ body.theme-wbs-uk .meters-subtab.active {
   color: #c2410c;
   border-color: #9e9a89;
 }
-/* Source buttons carry inline navy/green/indigo plates; on aluminium they become
-   cream keys with a coloured anodized edge (same order: blue, green, indigo). */
-body.theme-wbs-uk #btnBridgeOsAudio,
-body.theme-wbs-uk #btnDownloadRouter,
-body.theme-wbs-uk #btnOpenMxlTab {
-  background: #edeae0 !important;
-  color: #2a2b2a !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-body.theme-wbs-uk #btnBridgeOsAudio {
-  border-color: #0e7490 !important;
-}
-body.theme-wbs-uk #btnDownloadRouter {
-  border-color: #15803d !important;
-}
-body.theme-wbs-uk #btnOpenMxlTab {
-  border-color: #4338ca !important;
-}
-body.theme-wbs-uk #btnBridgeOsAudio:hover,
-body.theme-wbs-uk #btnDownloadRouter:hover,
-body.theme-wbs-uk #btnOpenMxlTab:hover {
-  color: #c2410c !important;
-}
 /* Slider readouts: engraved orange instead of pale amber */
 body.theme-wbs-uk #inputGainVal,
 body.theme-wbs-uk #monitorVolVal {

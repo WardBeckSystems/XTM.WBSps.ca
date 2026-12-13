@@ -563,7 +563,11 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
     // (an NMOS key is a copy of DISCOVERY's: not its tooltip)
     const words = [name, group, k.dataset.nmos ? '' : k.title, k.dataset.view ?? '', k.dataset.nmos ?? ''];
     return { k, name, group, words: words.map((w) => w.toLowerCase()), folded: words.map(fold) };
-  });
+  }).concat([...document.querySelectorAll<HTMLElement>('#settingsStage .set-mod[data-find]')].map((k) => {
+    // each setting by its name and words (src/app/settings-modules.ts: a hit opens its tab and flashes its module)
+    const words = [k.dataset.find!, 'settings', k.dataset.findMore ?? ''];
+    return { k, name: k.dataset.find!, group: 'SETTINGS', words: words.map((w) => w.toLowerCase()), folded: words.map(fold) };
+  }));
   const show = () => {
     const q = box.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     hits.innerHTML = '';
@@ -1142,7 +1146,8 @@ export function initLowerUnitSwitcher(): void {
   if (settingsStage) {
     const x = Object.assign(document.createElement('button'), { type: 'button', className: 'settings-close', title: 'Close (Esc)', textContent: '✕' });
     x.setAttribute('aria-label', 'Close the settings');
-    settingsStage.prepend(x);
+    // in the FIND module of the settings racks when there is one (src/app/settings-modules.ts), else atop the page
+    (settingsStage.querySelector<HTMLElement>('.set-find-home') ?? settingsStage).prepend(x);
     // FIND at the head of the page, always, whatever the footer's rows (product review S6, XTM#55: on two rows the
     // bar hides its FIND, the owner's rule): the same search over the same keys, a hit opens its view
     if (menu) {
