@@ -17,7 +17,7 @@
  * Ten modules make a rack. More modules go to another tab (PER_RACK, below).
  */
 import { layoutFootTitles } from '../modules/foot-title';
-import { blanks, type Piece } from './rack-blanks';
+import { blanksAll, type BlankJob, type Piece } from './rack-blanks';
 
 /** The width / height ratio of a module. */
 const RATIO = 1.6 / 5.25;
@@ -247,6 +247,8 @@ function liftMasks(stage: HTMLElement): void {
  * The change count of the pieces of each stage. It goes up when a piece is added, removed or resized.
  */
 const pieceRev = new WeakMap<HTMLElement, number>();
+/** Gives the outer bays of a stage (a bay in a bay is a part of its piece). */
+const baysOf = (stage: HTMLElement) => Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
 /** The signature of the last fit of each stage. */
 const fitSig = new WeakMap<HTMLElement, string>();
 /** Increments the change count of a stage. */
@@ -306,7 +308,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     }
     return;
   }
-  const bays = Array.from(stage.querySelectorAll(BAYS)).filter((b) => !b.parentElement?.closest(BAYS));
+  const bays = baysOf(stage);
   // The pieces of the last fit, when nothing changed that can change them (another tab, the partner rack, a new size of
   // the stage only). Else measure again what an earlier tab hid.
   const key = atomKey(stage);
@@ -452,7 +454,17 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   stage.classList.toggle('rack-span-bays', span > 1 && lit > 1);
   stage.style.setProperty('--rack-span', String(span));
   const bayRows = onPage.map((ps) => (span > 1 && lit > 1 ? rows * Math.max(1, new Set(ps.map((p) => pageOf.get(p))).size) : rows * span));
-  blanks(bays, onPage, Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), bayRows, stage.dataset.rackAlign);
+  const job: BlankJob = { bays, pieces: onPage, cap: Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rowsOf: bayRows, align: stage.dataset.rackAlign };
+  // In a flush of many stages, the blanks of all the stages are put in together, then the rest of each fit (see batch).
+  if (batch) batch.push({ stage, job, tail: () => fitTail(stage, bays, pages) });
+  else { blanksAll([job]); fitTail(stage, bays, pages); }
+}
+
+/**
+ * The end of a fit, after its blanks: the size watch, the foot titles, the reveal and the 'rack-pages' event.
+ * Why: a separate function, so that flushDue can run it after the blanks of all the stages (see batch).
+ */
+function fitTail(stage: HTMLElement, bays: Element[], pages: number): void {
   // A piece that draws late (the lanes of the data tab) fits the rack again when its size is stable.
   bays.forEach((b) => Array.from(b.children).forEach((c) => { if (!c.classList.contains('rack-blank')) pieceSizes.observe(c); }));
   // The foot titles of the modules on the line of the screw, after this layout is drawn (src/modules/foot-title.ts).
@@ -469,6 +481,35 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     stage.dataset.rackPages = String(pages);
     stage.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages, shown: onShow.has(stage) } }));
   }
+}
+
+/**
+ * While flushDue fits many stages: the blanks and the end of each fit, done after all the fits. Else null.
+ *
+ * Why: XTM.WBSps.ca#46 (perf-launch, 2026-12-13): each fit read styles and sizes after the fit before it wrote. Each
+ * stage then cost one forced style recalc and layout of the whole page for its pieces (atoms) and one for its blanks:
+ * 1.1-2.0 s at launch, the largest cost left. Now flushDue reads the pieces of all the stages first (primeAtoms), the
+ * fits only write, and the blanks of all of them read in one layout (rack-blanks.ts blanksAll).
+ */
+let batch: { stage: HTMLElement; job: BlankJob; tail: () => void }[] | null = null;
+
+/**
+ * Reads the pieces of each stage that a fit will measure again, all together: first all the writes (each piece shows
+ * again, as fit does before atoms), then all the reads (one style recalc). The fits then find them in the cache.
+ * Why: see batch.
+ */
+function primeAtoms(ss: HTMLElement[], sizes: (readonly [number, number])[]): void {
+  const todo: { bays: Element[]; key: string; stage: HTMLElement }[] = [];
+  ss.forEach((stage, i) => {
+    const [W, H] = sizes[i];
+    if (!W || !H) return; // Hidden: fit measures nothing.
+    if (stage.classList.contains('rack-fitted') && fitSig.get(stage) === sigOf(stage, W, H)) return; // Shown as fitted.
+    const bays = baysOf(stage), key = atomKey(stage);
+    if (bays.every((b) => cachedAtoms(b, key))) return;
+    todo.push({ bays, key, stage });
+  });
+  todo.forEach(({ stage }) => stage.querySelectorAll('.rack-spill').forEach((e) => e.classList.remove('rack-spill')));
+  todo.forEach(({ bays, key }) => bays.forEach((b) => keepAtoms(b, key, atoms(b))));
 }
 
 /** The stages to fit after the next layout (fitSoon). */
@@ -516,7 +557,16 @@ function flushDue(): void {
       const ss = [...due];
       due.clear();
       const sizes = ss.map((s) => [s.clientWidth, s.clientHeight] as const);
-      ss.forEach((s, i) => { fit(s, false, sizes[i]); onShow.delete(s); });
+      primeAtoms(ss, sizes);
+      const jobs: NonNullable<typeof batch> = [];
+      batch = jobs;
+      try { ss.forEach((s, i) => fit(s, false, sizes[i])); } finally { batch = null; }
+      // A stage fitted two times in the flush (its partner rack fitted it again) gets the blanks of its last fit only:
+      // one after the other, the second call took out the blanks of the first; together both would be put in.
+      const lastJob = new Map(jobs.map((j) => [j.stage, j.job]));
+      blanksAll([...lastJob.values()]);
+      jobs.forEach((j) => j.tail());
+      ss.forEach((s) => onShow.delete(s));
     }
   } finally {
     flushing = false;
@@ -597,8 +647,10 @@ export function initRackRatio(): void {
       if (nodes.some(real)) { changed(s); fitSoon(s); }
     }).observe(s, { childList: true, subtree: true });
     markBay(s);
-    fit(s);
+    due.add(s);
   });
+  // All the stages at once, in one flush (#46: one read of all their pieces and blanks, not one forced layout each).
+  flushDue();
   // A theme can show or hide a module (the PHASE module of the .ca themes). Fit each stage again on a change of the
   // theme only (not of each class of the page).
   const themeOf = () => Array.from(document.body.classList).filter((c) => c.startsWith('theme-')).sort().join(' ');
