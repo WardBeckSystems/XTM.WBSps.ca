@@ -46,6 +46,7 @@ import { initConsentBanner } from './app/consent-banner';
 import { restoreSavedConfig, initWbsProfileFiles, initAutoSave } from './app/wbs-profile';
 import { initKeyboardShortcuts } from './app/keyboard-shortcuts';
 import { initUpdateCheck } from './app/update-check';
+import { startTapVersionCheck } from './core/tap-version';
 import { registerServiceWorker } from './app/service-worker';
 import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
@@ -458,6 +459,7 @@ export async function initApp(): Promise<void> {
 
   initKeyboardShortcuts(ctx, sync);
   initUpdateCheck();
+  startTapVersionCheck(); // this XTM against the build the Tap serves: reload a stale copy, or VERSION (Tap#4)
   registerServiceWorker();
   initPwaInstall();
   initTimeModule(ctx);
