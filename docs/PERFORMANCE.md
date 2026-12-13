@@ -8,7 +8,7 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 
 | # | issue | measured | target |
 |---|---|---|---|
-| 1 | [#44 perf budget tool](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/44) | nothing repeatable | `tools/perf-launch.mjs`, run before each deploy |
+| 1 | [#44 perf budget tool](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/44) | done 26.12.12: launch 89.7 k elements, 9-12 s long tasks, 510 kB blocking CSS | `tools/perf-launch.mjs`, run before each deploy |
 | 2 | [#39 lazy mount](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/39) | every view built at launch (COMS 26k elements hidden) | launch DOM < 15k, main thread < 400 ms |
 | 3 | [#38 receiver pickers](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/38) | 44,249 `<option>`s (34 % of the DOM) | one option until opened |
 | 4 | [#42 TAP flow](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/42) | 15 MB/min, 5 MB `is07?since=0` answers, 15,653 tallies | < 20 kB/s idle; tallies from the TAP's own state |
@@ -18,9 +18,31 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 8 | [#45 render-blocking CSS](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/45) | 473 kB, every theme, 51 `:has()` | < 150 kB critical CSS |
 | — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
 
+## Measure: `tools/perf-launch.mjs`
+
+Use the tool as the test of each perf issue. It builds a scratch copy with source maps, blocks every request to the
+Tap, and exits 1 over budget.
+
+```sh
+node tools/perf-launch.mjs                                    # launch, #fadersroute+b=openfield
+node tools/perf-launch.mjs --dir /tmp/build --scenario tab --to '#coms'
+node tools/perf-launch.mjs --dir /tmp/build --scenario fader  # also: placement; --live lets the Tap through
+node tools/perf-launch.mjs --budget-file loose.json           # change some budgets (JSON keys as in --help)
+```
+
+- It prints the budget lines, the long tasks, the style, layout and script time, and the top self-time functions in `src/`.
+- `deploy.py` runs the `launch` scenario on `dist/` and warns over budget. It does not stop the deploy (`--no-perf` skips it).
+- No scenario clicks a key. `placement` sends an `xtm-pick` event: with `--live` that changes the Tap's place.
+
 Already done (26.12.10-16 … -19): page-side IS-07 tally scan off; no build-time polls in ten views; footer key sizes
 measured once and fitted once a frame; APK side keys read-then-write; strip meters sized read-then-write; faders
 rebuilt once a frame, only for their own statebase keys, and not on every release.
+
+Lazy mount (#39, 26.12.12): `src/app/lazy-mount.ts`. `src/app.ts` keeps each view's build (`mountLater`); the switcher
+builds a view just before its first show (`mountNow` in `setMode`), an IntersectionObserver builds it when it shows by
+another path. Built at launch: the meters, the POD-22, the data tab, the router (routing and receivers), the
+generators and NIELSEN. Launch DOM at `#fadersroute+b=openfield`: 90.5k → 23.5k elements. What is left over 15k: the
+router's hidden crosspoint table (`routingStage` + `routerStage`, approx. 9k), built by `WebRouter.mount()`.
 
 ## Rules for new code
 

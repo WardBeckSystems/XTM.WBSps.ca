@@ -1,0 +1,340 @@
+#!/usr/bin/env node
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The perf budget of the XTM (#44, agreed suggestion S13): measure one scenario in headless Chrome and fail over budget.
+ *
+ * Why: before this tool, the user found each slow load, reflow or layout shift by hand in DevTools. This tool gives
+ * the same numbers each time, so a regression (a new view, a new picker, a scan) shows before a deploy.
+ *
+ * What it does:
+ *  - Builds the XTM into a scratch folder with source maps (`XTM_SOURCEMAP=1 vite build`), or uses `--dir`.
+ *  - Serves the build on a random port. Starts its own Chrome on a random DevTools port with a fresh profile.
+ *  - Blocks every request to the Audio Tap (`:8467` and all loopback addresses) by default. `--live` lets them through.
+ *  - Records a CPU profile, the long tasks, the layout shifts (CLS), the element count, the render-blocking CSS,
+ *    the style and layout time, and the bytes from the Tap (`/api/stream/flow` and all).
+ *  - Prints the top self-time functions, mapped through the source map to `src/` file and line.
+ *  - Exits 1 when a number is over budget, 0 when all are in budget, 2 on a usage or start error.
+ *
+ * Scenarios (no scenario clicks a key; none touches ENGAGE, POWER or START):
+ *  - launch     load the address and wait.
+ *  - tab        after launch, change the address to another view (`--to`) and time the switch.
+ *  - fader      after launch, open #faders, move one fader level to its own value (no change) and time the release.
+ *  - placement  after launch, open #places and pick another place with the `xtm-pick` event; time the rebuild.
+ *  With the Tap blocked (the default) `fader` and `placement` time only the page. With `--live` the page also
+ *  talks to the Tap: the placement pick then changes the Tap's place. Use `--live` only when that is safe.
+ *
+ * Budgets (exit 1 over; change them with --budget-file FILE, a JSON object with some of these keys):
+ *   domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
+ *   not compressed), tabMs 100, faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live).
+ *
+ * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle
+ * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE when given
+ * Needs:   Node 22+, google-chrome or chromium (or CHROME=/path), python3 (serves the build)
+ *
+ * Usage:
+ *     node tools/perf-launch.mjs --help
+ *     node tools/perf-launch.mjs                                   # launch, #fadersroute+b=openfield, own build
+ *     node tools/perf-launch.mjs --dir dist --scenario tab --to '#coms'
+ *     node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json
+ *
+ * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
+ */
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve, dirname } from 'node:path';
+import { parseArgs } from 'node:util';
+
+const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+
+/** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
+const BUDGET = { domElements: 15000, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, faderReleaseMs: 16, placementMs: 100, flowKBps: 20 };
+
+const HELP = `usage: perf-launch.mjs [--scenario launch|tab|fader|placement] [--dir BUILD] [--hash '#view'] [options]
+  --scenario S     launch (default), tab, fader or placement
+  --dir BUILD      measure this built folder (default: build the XTM into a scratch folder with source maps)
+  --hash ADDR      the address to load (default '#fadersroute+b=openfield')
+  --to ADDR        the view that 'tab' switches to (default '#coms')
+  --size WxH       window size in CSS pixels (default 1600x1000)
+  --wait MS        wait after load before the numbers are read (default 9000)
+  --idle S         seconds of idle traffic for the flow rate, with --live (default 10)
+  --live           let the page talk to the Audio Tap on :8467 (default: every request to it is blocked)
+  --budget-file F  JSON object with budget keys to change: ${Object.keys(BUDGET).join(', ')}
+  --top N          print the N functions with most self time (default 15)
+  --json FILE      also write all numbers as JSON
+  --keep           keep the scratch build (its folder is printed)`;
+
+const { values: o } = parseArgs({
+  options: {
+    scenario: { type: 'string', default: 'launch' }, dir: { type: 'string' }, hash: { type: 'string', default: '#fadersroute+b=openfield' },
+    to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
+    idle: { type: 'string', default: '10' }, live: { type: 'boolean' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
+    json: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+  },
+});
+if (o.help) { console.log(HELP); process.exit(0); }
+if (!['launch', 'tab', 'fader', 'placement'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
+
+const budget = { ...BUDGET, ...(o['budget-file'] ? JSON.parse(readFileSync(o['budget-file'], 'utf8')) : {}) };
+const port = () => 20000 + Math.floor(Math.random() * 20000);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const chromeBin = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser', 'google-chrome-stable']
+  .find((b) => { try { execFileSync('which', [b], { stdio: 'ignore' }); return true; } catch { return false; } });
+if (!chromeBin) { console.error('no Chrome found (set CHROME=/path/to/chrome)'); process.exit(2); }
+
+const procs = [];
+const temps = [];
+/**
+ * Stops Chrome and the server, then removes the profile and the scratch build.
+ * Why: other sessions run Chrome and servers on this machine; this tool leaves nothing running and no files behind.
+ */
+const cleanup = async () => {
+  for (const p of procs) { try { p.kill('SIGTERM'); } catch { /* gone */ } }
+  await Promise.all(procs.map((p) => (p.exitCode !== null || p.signalCode ? null : new Promise((r) => { p.once('exit', r); setTimeout(r, 3000); }))));
+  for (const t of temps) { try { rmSync(t, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* the OS clears it */ } }
+};
+/** Cleans up and exits with the code. Why: every exit path must stop Chrome and the server. */
+const done = async (code) => { await cleanup(); process.exit(code); };
+process.on('SIGINT', () => done(130));
+
+// 1. The build: a scratch folder with source maps, so that the top functions map back to src/.
+let dir = o.dir ? resolve(o.dir) : null;
+if (!dir) {
+  dir = mkdtempSync(join(tmpdir(), 'xtm-perf-build-'));
+  if (!o.keep) temps.push(dir);
+  console.log(`building into ${dir} …`);
+  const b = spawnSync('npx', ['vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'], { cwd: ROOT, env: { ...process.env, XTM_SOURCEMAP: '1' }, encoding: 'utf8' });
+  if (b.status !== 0) { console.error(`build failed:\n${b.stderr}\n${b.stdout}`); await done(2); }
+}
+if (!existsSync(join(dir, 'index.html'))) { console.error(`no index.html in ${dir}`); await done(2); }
+
+// 2. Serve it and start Chrome. Blocked mode: every loopback request that is not for this server (the Tap on :8467,
+// NMOS :9013/:9014, ST 2138 :9015, …) is blocked, so the measure cannot reach the live Tap.
+const sp = port(), dp = port();
+const [w, h] = o.size.split('x').map(Number);
+procs.push(spawn('python3', ['-m', 'http.server', String(sp), '--bind', '127.0.0.1', '--directory', dir], { stdio: 'ignore' }));
+const profile = mkdtempSync(join(tmpdir(), 'xtm-perf-profile-'));
+temps.push(profile);
+const chromeArgs = ['--headless=new', '--disable-gpu', '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, `--window-size=${w},${h}`];
+procs.push(spawn(chromeBin, [...chromeArgs, 'about:blank'], { stdio: 'ignore' }));
+
+let target;
+for (let i = 0; i < 50 && !target; i++) {
+  await sleep(200);
+  try { target = (await (await fetch(`http://127.0.0.1:${dp}/json`)).json()).find((t) => t.type === 'page'); } catch { /* starting */ }
+}
+if (!target) { console.error('Chrome did not start'); await done(2); }
+
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+let id = 0;
+const pending = new Map();
+const tapBytes = { flow: 0, all: 0 };
+const reqUrl = new Map();
+let blocked = 0;
+let counting = false;
+/** Sends one DevTools command and waits for its answer. Why: every step of the measure is a DevTools command. */
+const send = (method, params = {}) => new Promise((res, rej) => {
+  const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params }));
+});
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); return; }
+  // The Tap traffic: the bytes of each answer from :8467, counted only in the idle window.
+  if (m.method === 'Network.requestWillBeSent') reqUrl.set(m.params.requestId, m.params.request.url);
+  else if (m.method === 'Network.dataReceived' && counting) {
+    const u = reqUrl.get(m.params.requestId) ?? '';
+    if (/:8467\//.test(u)) { tapBytes.all += m.params.encodedDataLength || m.params.dataLength; if (u.includes('/api/stream/flow')) tapBytes.flow += m.params.encodedDataLength || m.params.dataLength; }
+  } else if (m.method === 'Network.loadingFailed' && m.params.blockedReason) blocked++;
+  else if (m.method === 'Fetch.requestPaused') {
+    // A request to a loopback address on another port than this server fails; all other requests go on.
+    const u = new URL(m.params.request.url);
+    const tap = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\]|0\.0\.0\.0)$/.test(u.hostname) && u.port !== String(sp);
+    if (tap) blocked++;
+    void send(tap ? 'Fetch.failRequest' : 'Fetch.continueRequest', tap ? { requestId: m.params.requestId, errorReason: 'BlockedByClient' } : { requestId: m.params.requestId }).catch(() => {});
+  }
+};
+await new Promise((r) => { ws.onopen = r; });
+
+/**
+ * Runs an expression in the page and gives its value.
+ * Why: the counts (elements, long tasks, layout shifts, CSS) are read in the page itself.
+ */
+const evalPage = async (expression) => {
+  const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
+  return r.result.value;
+};
+
+await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+await send('Network.enable');
+if (!o.live) {
+  // The URL patterns block the Tap's ports (WebSockets too) and the other loopback names; Fetch blocks every other port on 127.0.0.1.
+  await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*://0.0.0.0*', '*:8467*', '*:9013*', '*:9014*', '*:9015*'] });
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+}
+await send('Page.enable');
+await send('Performance.enable');
+// The observers start before the first script of the page, so that no long task or layout shift is missed.
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__perf={lt:[],ls:[]};try{
+new PerformanceObserver(l=>l.getEntries().forEach(e=>__perf.lt.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true});
+new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)__perf.ls.push([e.startTime,e.value,(e.sources||[]).map(s=>s.node&&(s.node.id||s.node.nodeName)).filter(Boolean).join(',')])})).observe({type:'layout-shift',buffered:true});
+}catch(e){}` });
+await send('Profiler.enable');
+await send('Profiler.setSamplingInterval', { interval: 500 });
+await send('Profiler.start');
+await sleep(300);
+await send('Page.navigate', { url: `http://127.0.0.1:${sp}/index.html${o.hash}` });
+await sleep(Number(o.wait));
+
+/** Counts the long tasks after a time (ms on the page clock). Why: each scenario has its own window. */
+const longTasks = (from = 0) => evalPage(`(()=>{const l=__perf.lt.filter(x=>x[0]>=${from});return {count:l.length,totalMs:Math.round(l.reduce((a,b)=>a+b[1],0)),maxMs:Math.round(Math.max(0,...l.map(x=>x[1])))}})()`);
+/**
+ * Times a change in the page: from the start of FN to the frame after it is drawn.
+ * Why: a release or a pick is fast only when its work and its next frame are done; the sync part alone hides a rebuild in the frame.
+ */
+const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
+
+const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() };
+const launch = await evalPage(`(()=>{
+  const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
+  return {domElements:document.getElementsByTagName('*').length,
+    cls:+__perf.ls.reduce((a,b)=>a+b[1],0).toFixed(4),
+    shifts:__perf.ls.filter(x=>x[1]>=0.01).map(x=>({at:Math.round(x[0]),value:+x[1].toFixed(4),nodes:x[2]})),
+    criticalCssKB:Math.round(css.reduce((a,e)=>a+(e.decodedBodySize||e.encodedBodySize||0),0)/1024)}})()`);
+Object.assign(r, launch, { longTasks: await longTasks(0) });
+
+// 3. The scenario after launch. Each one changes the address or sends an event; none clicks a key.
+const pageNow = () => evalPage('performance.now()');
+/**
+ * Waits until the page had no long task for 1 s (at most 15 s).
+ * Why: a view that just opened still fits its racks; a time taken then measures that work, not the change.
+ */
+const settle = async () => {
+  for (let i = 0; i < 30; i++) {
+    if (await evalPage(`(()=>{const n=performance.now();return n>1000&&!__perf.lt.some(x=>x[0]+x[1]>n-1000)})()`)) break;
+    await sleep(500);
+  }
+  // The time to the next frame with no change: when it is long, the page is busy by itself and the scenario's time includes that.
+  r.idleFrameMs = await timeIt('()=>{}');
+};
+if (o.scenario === 'tab') {
+  await settle();
+  const from = await pageNow();
+  r.tabMs = await timeIt(`()=>{location.hash=${JSON.stringify(o.to)}}`);
+  await sleep(2000);
+  r.tabLongTasks = await longTasks(from);
+  r.to = o.to;
+} else if (o.scenario === 'fader') {
+  await evalPage(`location.hash='#faders'`);
+  await sleep(1000);
+  await settle();
+  // The move: the level is set to its own value, so the page does the work of a move and the level stays the same.
+  const moved = await evalPage(`(()=>{const f=[...document.querySelectorAll('#fadersStage input[data-mf="lvl"]')].find(x=>x.offsetParent);if(!f)return false;__perf.f=f;
+    f.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));for(let i=0;i<5;i++)f.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
+  await sleep(500);
+  // The release alone is timed: the pointer up and the change that a range input sends when it is let go.
+  r.faderReleaseMs = moved ? await timeIt(`()=>{const f=__perf.f;f.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}`) : null;
+  if (r.faderReleaseMs === null) r.note = 'no fader level on #faders';
+} else if (o.scenario === 'placement') {
+  await evalPage(`location.hash='#places'`);
+  await sleep(1000);
+  await settle();
+  const from = await pageNow();
+  r.placementMs = await timeIt(`()=>{const ks=[...new Set([...document.querySelectorAll('[data-pick]')].map(b=>b.dataset.pick))];const now=localStorage.getItem('xtm.places.pick')||ks[0];
+    const k=ks.find(x=>x!==now);if(!k)return false;
+    dispatchEvent(new CustomEvent('xtm-pick',{detail:{view:'places',field:k}}))}`);
+  if (r.placementMs === null) r.note = 'no place to pick (no [data-pick] keys)';
+  await sleep(1000);
+  r.placementLongTasks = await longTasks(from);
+}
+
+// 4. The idle Tap traffic (only when the page can reach the Tap).
+if (o.live) {
+  counting = true;
+  await sleep(Number(o.idle) * 1000);
+  counting = false;
+  r.flowKBps = +(tapBytes.flow / 1024 / Number(o.idle)).toFixed(2);
+  r.tapKBps = +(tapBytes.all / 1024 / Number(o.idle)).toFixed(2);
+} else r.blockedTapRequests = blocked;
+
+const metrics = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+r.styleMs = Math.round((metrics.RecalcStyleDuration ?? 0) * 1000);
+r.layoutMs = Math.round((metrics.LayoutDuration ?? 0) * 1000);
+r.scriptMs = Math.round((metrics.ScriptDuration ?? 0) * 1000);
+const { profile: cpu } = await send('Profiler.stop');
+r.top = topSelf(cpu, Number(o.top));
+
+/**
+ * Sums the self time of each function in a CPU profile and maps the top ones through the source map.
+ * Why: a long task is fixed in src/, not in the bundle; the minified name and column say nothing alone.
+ */
+function topSelf(prof, n) {
+  const byNode = new Map(prof.nodes.map((x) => [x.id, x]));
+  const self = new Map();
+  prof.samples.forEach((s, i) => self.set(s, (self.get(s) ?? 0) + (prof.timeDeltas[i] ?? 0)));
+  const byFn = new Map();
+  for (const [nid, us] of self) {
+    const cf = byNode.get(nid)?.callFrame;
+    if (!cf) continue;
+    const key = `${cf.functionName}|${cf.url}|${cf.lineNumber}|${cf.columnNumber}`;
+    byFn.set(key, { cf, us: (byFn.get(key)?.us ?? 0) + us });
+  }
+  return [...byFn.values()].sort((a, b) => b.us - a.us).slice(0, n)
+    .map(({ cf, us }) => ({ ms: Math.round(us / 100) / 10, fn: cf.functionName || '(anonymous)', at: mapped(cf) }));
+}
+
+/**
+ * Gives the src/ place of a bundle place, or the bundle place when there is no map.
+ * Why: the scratch build has source maps; a deploy build (dist/) has none, and its names stay minified.
+ */
+function mapped(cf) {
+  if (!cf.url) return '(native)';
+  let path;
+  try { path = new URL(cf.url).pathname; } catch { return cf.url; }
+  const file = join(dir, decodeURIComponent(path));
+  const base = `${path.split('/').pop()}:${cf.lineNumber + 1}:${cf.columnNumber + 1}`;
+  const map = mapOf(`${file}.map`);
+  if (!map) return base;
+  const p = map.originalPositionFor({ line: cf.lineNumber + 1, column: cf.columnNumber });
+  return p.source ? `${resolve(dirname(file), p.source).replace(`${ROOT}/`, '')}:${p.line}${p.name ? ` ${p.name}` : ''}` : base;
+}
+
+/** Loads a source map once (source-map-js, which postcss brings). Why: the profile names the same bundle many times. */
+function mapOf(file) {
+  mapOf.cache ??= new Map();
+  if (!mapOf.cache.has(file)) {
+    let c = null;
+    try {
+      if (existsSync(file)) { const { SourceMapConsumer } = createRequire(join(ROOT, 'package.json'))('source-map-js'); c = new SourceMapConsumer(JSON.parse(readFileSync(file, 'utf8'))); }
+    } catch { /* no map reader: keep the bundle places */ }
+    mapOf.cache.set(file, c);
+  }
+  return mapOf.cache.get(file);
+}
+
+// 5. The budget: each number that applies to this run, against its limit.
+const checks = [
+  ['domElements', r.domElements], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
+  ['tabMs', r.tabMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps],
+].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
+r.budget = checks;
+
+console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : 'blocked'})`);
+for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
+if (o.live) console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
+else console.log(`  Tap requests blocked: ${r.blockedTapRequests}`);
+if (r.idleFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.idleFrameMs} ms`);
+console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);
+if (r.shifts.length) console.log(`  layout shifts ≥ 0.01: ${r.shifts.map((s) => `${s.value} at ${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
+const after = r.tabLongTasks ?? r.placementLongTasks;
+if (after) console.log(`  long tasks after the ${r.scenario === 'tab' ? 'switch' : 'pick'}: ${after.count}, ${after.totalMs} ms (max ${after.maxMs} ms)`);
+if (r.note) console.log(`  note: ${r.note}`);
+console.log('  top self time:');
+for (const t of r.top) console.log(`    ${String(t.ms).padStart(8)} ms  ${t.fn}  ${t.at}`);
+if (o.keep && !o.dir) console.log(`  build kept: ${dir}`);
+if (o.json) writeFileSync(o.json, JSON.stringify(r, null, 1) + '\n');
+const over = checks.filter((c) => c.over);
+console.log(over.length ? `✘ over budget: ${over.map((c) => c.key).join(', ')}` : '✔ in budget');
+ws.close();
+await done(over.length ? 1 : 0);

@@ -249,6 +249,26 @@ def update_index_html_version(repo_dir: Path, version: str):
     except Exception:
         pass
 
+def perf_check(dist: Path):
+    """Runs the launch perf budget (tools/perf-launch.mjs, #44) on dist/ and prints the result.
+
+    Why: a regression in load speed must show before the upload. The check warns and does not stop the
+    deploy: the budgets are targets that the open perf issues work towards (docs/PERFORMANCE.md).
+    """
+    print("\nPerf budget: tools/perf-launch.mjs --scenario launch on dist/ (Tap blocked)...")
+    try:
+        res = subprocess.run(["node", str(HERE / "tools" / "perf-launch.mjs"), "--dir", str(dist), "--top", "5"],
+                             cwd=str(HERE), capture_output=True, text=True, timeout=180)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"  ⚠ Perf budget not measured: {e}")
+        return
+    print(res.stdout.rstrip())
+    if res.returncode == 1:
+        print("  ⚠ WARNING: over the perf budget (see above). The deploy continues.")
+    elif res.returncode != 0:
+        print(f"  ⚠ Perf budget not measured (exit {res.returncode}): {res.stderr.strip()[:300]}")
+
+
 def main():
     creds = load_env_credentials()
 
@@ -270,6 +290,8 @@ def main():
                         help="if FTPS fails, fall back to PLAIN FTP (password sent unencrypted; prints a warning)")
     parser.add_argument("--dry-run", action="store_true",
                         help="Bump version and build dist/ without connecting to FTP")
+    parser.add_argument("--no-perf", action="store_true",
+                        help="Skip the perf budget check (tools/perf-launch.mjs) of dist/")
 
     args = parser.parse_args()
 
@@ -313,6 +335,9 @@ def main():
                 shutil.copy(src_item, dist_assets_dir / item)
     else:
         print("  ⚠ Warning: 'assets' folder not found, skipping asset copy.")
+
+    if not args.no_perf:
+        perf_check(HERE / "dist")
 
     if args.dry_run:
         print("\n✔ [DRY RUN] Build verified. Skipping FTP upload and remote verification.")
