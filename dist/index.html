@@ -219,10 +219,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-DCdpOw1B.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/api-hover-B9dH_Ov6.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-C7TlRUBm.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-DY0nF4KB.css">
+  <script type="module" crossorigin src="./assets/main-7w16wkk3.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
+  <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-name-EdC1gGBD.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-CA_GtW56.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-BCKedfn0.js">
+  <link rel="modulepreload" crossorigin href="./assets/kit-5A01EDwL.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-zFyAoPsw.css">
   <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-upno-zEY.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-OQ3GfBWM.css"};xtmThemeCss(xtmBootSkin(),true);</script>
 </head>
 <body class="">
@@ -301,6 +305,7 @@
       <div class="meter-unit routing-unit" id="ndiStage" style="display: none;"></div>
       <!-- MXL DOMAIN EXPLORER (MXL-Explorer.WBSps.ca): each MXL domain, its flows, their state and loudness -->
       <div class="meter-unit routing-unit" id="mxlexplorerStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="webrtcStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
       <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
       <div class="meter-unit routing-unit" id="rpcStage" style="display: none;"></div>
@@ -441,6 +446,10 @@
           <button type="button" class="footer-view-btn" id="btnViewMxlExplorer" data-view="mxlexplorer" role="menuitemradio" aria-checked="false" title="MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MXL EXPLORER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewWebRtc" data-view="webrtc" role="menuitemradio" aria-checked="false" title="WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-&lt;peer&gt;, the intercom's backup leg) and out to WHEP players">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">WEB RTC</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewStreamDeck" data-view="streamdeck" role="menuitemradio" aria-checked="false" title="STREAM DECK: pages of keys and knobs bound to any control, on screen and pushed to an Elgato Stream Deck + XL">
             <span class="footer-view-led"></span>
@@ -756,7 +765,7 @@
           </div>
           <div class="drawer-row tap-uninstall" style="margin:-6px 0 10px;gap:8px;font-size:11px;opacity:.7;">
             <span>uninstall</span>
-            <a href="https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/linux/uninstall.sh" target="_blank" rel="noopener" style="color:inherit" title="Linux: ward-beck-audio-tab-uninstall (or: curl -fsSL https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/linux/uninstall.sh | bash)">Linux</a>
+            <a href="https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/linux/uninstall.sh" target="_blank" rel="noopener" style="color:inherit" title="Linux: ward-beck-audio-tap-uninstall (or: curl -fsSL https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/linux/uninstall.sh | bash)">Linux</a>
             <a href="https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/macos/uninstall.sh" target="_blank" rel="noopener" style="color:inherit" title="macOS: bash &quot;~/Library/Application Support/Ward-Beck/Audio Tap/uninstall.sh&quot; (or: curl -fsSL https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/macos/uninstall.sh | bash)">macOS</a>
             <a href="https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/windows/uninstall.ps1" target="_blank" rel="noopener" style="color:inherit" title="Windows: PowerShell: &amp; &quot;$env:LOCALAPPDATA\Ward-Beck\Audio Tap\uninstall.ps1&quot; (or: irm https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/windows/uninstall.ps1 | iex)">Windows</a>
           </div>
@@ -1161,7 +1170,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-5</span>
+            <span class="build-stamp">v26.12.13-6</span>
           </div>
         </div>
       </div>
