@@ -7,6 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter</title>
   <link rel="icon" type="image/svg+xml" href="favicon-wbs-dark.svg" id="appFavicon" vite-ignore>
+  <!-- A public page on http:// moves to https:// before anything loads. Why: Chrome blocks every request to the Audio
+       Tap (localhost) from a page that is not a secure context, and no permission can allow it (2026-12-12: 524
+       "Blocked" from http://ward-beck.ca, which the host serves without a redirect). The Tap's own page
+       (localhost, LAN addresses, .local) stays on http. -->
+  <script>
+    if (location.protocol === 'http:' && !/^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/i.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+  </script>
   <!-- SESSION ONLY keeps nothing (audit 2.8, #35): the page and its module repos write settings straight to
        localStorage; with SESSION ONLY chosen every one of them lands in sessionStorage instead, so nothing is left after
        a restart. First of all scripts, before any setting is read. Kept as they are: the consent choice and LOGIC's
@@ -1060,7 +1067,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.12-5</span>
+            <span class="build-stamp">v26.12.12-6</span>
           </div>
         </div>
       </div>
