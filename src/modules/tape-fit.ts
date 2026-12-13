@@ -11,6 +11,7 @@
  * Why a separate file: this is a layout watcher for the whole page, not the drawing of a tape. masking-tape.ts calls
  * initTapeFit one time when it loads.
  */
+import { measure, mutate } from '../app/frame-batch';
 
 /** The last fit of each piece: its text, size and style. Why: a piece that did not change is not measured again. */
 const fitKey = new WeakMap<HTMLElement, string>();
@@ -67,45 +68,92 @@ const apply = (el: HTMLElement, text: HTMLElement, size: number) => {
 };
 
 /**
- * Sets the font size of the text of every piece in the list to the largest size that fits.
+ * The content box (without padding) of each piece, as the ResizeObserver last gave it.
  *
- * Why this way: each measure on the page forces the browser to lay out the page. Here the page is read once (the
- * boxes), and once more to find the pieces that take their height from their text; the search runs on copies in a
- * box off the page (measureBox), and the sizes are written at the end. A piece seen before with the same words and
- * box takes its size from the cache.
+ * Why: the ResizeObserver gives the box after the browser's own layout, at no cost. Before, each flush read
+ * getComputedStyle + clientWidth/Height of every queued piece; the first of these reads laid out the whole page when
+ * another script had just changed it (XTM #84: `fitTapes` self approx. 0.8 s in a switch to #coms). The box is also
+ * exact: clientWidth is rounded to a whole px, so a narrow tape (COMS "1 2 3", 35.1 px) was fitted to 35.6 px.
  */
-function fitTapes(els: HTMLElement[]): void {
+const boxOf = new WeakMap<HTMLElement, { W: number; H: number }>();
+/**
+ * For each piece tested: true when it keeps its height without its text, false when its height comes from its text
+ * (nothing to fill).
+ *
+ * Why: the test hides the text and lays out the page, and then the page is laid out again for the next read (in the
+ * profile of a switch to #coms, most of the time of the fit). How a piece gets its height (its CSS) does not change
+ * when its words or its size change, so each piece is tested one time. At the test, the fit uses the height without
+ * the text (text that is too large can make the piece taller); after it, the ResizeObserver gives the height of the
+ * fitted piece. A new tape style can change the CSS: then all are tested again.
+ */
+let ownHeight = new WeakMap<HTMLElement, boolean>();
+/** The max. time of the measure of one frame, in ms. Why: a long flush is a long task (XTM #84, step 4). */
+const FRAME_MS = 8;
+/** The number of pieces measured in lockstep before the time is examined again. */
+const CHUNK = 16;
+
+/**
+ * Sets the font size of the text of every piece in the list to the largest size that fits. Gives back the pieces
+ * that it did not do in FRAME_MS: the caller does them in the next frame.
+ *
+ * Why this way: each measure on the page forces the browser to lay out the page. Here the boxes come from the
+ * ResizeObserver (no read), the page is read only for the pieces not in the cache (one time for each piece its
+ * height without its text, and the style of its letters), the search runs on copies in a box off the page
+ * (measureBox), and the sizes are written in the write phase of frame-batch.ts. A piece seen before with the same words and box takes its size from the cache.
+ */
+function fitTapes(els: HTMLElement[]): HTMLElement[] {
+  const t0 = performance.now();
   const style = document.documentElement.dataset.tapeStyle ?? '';
-  const done = (el: HTMLElement) => el.classList.remove('mtape-fitting');
-  // Read: the space of each piece.
-  let fits: Fit[] = [];
+  const done = (el: HTMLElement) => mutate(() => el.classList.remove('mtape-fitting'));
+  // The pieces from the cache: no read of the page.
+  const miss: Fit[] = [];
   for (const el of els) {
     if (!el.isConnected) continue;
     const text = el.querySelector<HTMLElement>(':scope > .mtape-text');
     if (!text || el.querySelector('.mtape-in')) { done(el); continue; }
-    const cs = getComputedStyle(el);
-    const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    if (W < 4 || H < 4) continue;
-    const key = `${text.textContent}|${W.toFixed(1)}|${H.toFixed(1)}|${style}`;
+    // No box yet: the ResizeObserver gives it after the next layout, and queues the piece again.
+    const b = boxOf.get(el);
+    if (!b || b.W < 4 || b.H < 4) continue;
+    const key = `${text.textContent}|${b.W.toFixed(1)}|${b.H.toFixed(1)}|${style}`;
     if (fitKey.get(el) === key) { done(el); continue; }
     const known = sizeOf.get(key);
-    if (known !== undefined) { fitKey.set(el, key); apply(el, text, known); continue; }
-    fits.push({ el, text, key, W, H, lo: 4, hi: 4, m: text, lh: 0, ink: 0 });
+    if (known !== undefined) { fitKey.set(el, key); mutate(() => apply(el, text, known)); continue; }
+    miss.push({ el, text, key, W: b.W, H: b.H, lo: 4, hi: 4, m: text, lh: 0, ink: 0 });
   }
-  if (!fits.length) return;
-  // Does each piece have its own height? Without the text, it keeps it. A piece that gets its size from its text has
-  // nothing to fill. Write (hide all), read (all), write (show all).
-  const was = fits.map((f) => f.text.style.display);
-  for (const f of fits) f.text.style.display = 'none';
-  const bare = fits.map((f) => { const cs = getComputedStyle(f.el); return f.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); });
-  fits.forEach((f, i) => { f.text.style.display = was[i]!; });
-  fits = fits.filter((f, i) => {
-    if (bare[i]! < f.H * 0.6) { fitKey.set(f.el, f.key); remember(f.key, 0); done(f.el); return false; }
-    f.H = bare[i]!; f.hi = Math.max(5, f.H);
-    return true;
+  // Does each new piece have its own height? Without the text, it keeps it. A piece that gets its size from its text
+  // has nothing to fill. Write (hide all), read (all: one layout), write (show all).
+  const test = miss.filter((f) => !ownHeight.has(f.el));
+  if (test.length) {
+    const was = test.map((f) => f.text.style.display);
+    for (const f of test) f.text.style.display = 'none';
+    const bare = test.map((f) => { const cs = getComputedStyle(f.el); return f.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); });
+    test.forEach((f, i) => {
+      f.text.style.display = was[i]!;
+      ownHeight.set(f.el, bare[i]! >= f.H * 0.6);
+      if (ownHeight.get(f.el)) f.H = bare[i]!;
+    });
+  }
+  const fits = miss.filter((f) => {
+    if (ownHeight.get(f.el)) { f.hi = Math.max(5, f.H); return true; }
+    fitKey.set(f.el, f.key); remember(f.key, 0); done(f.el);
+    return false;
   });
-  if (!fits.length) return;
+  // The pieces to measure, CHUNK at a time, until the time of the frame is used.
+  let i = 0;
+  while (i < fits.length && (i === 0 || performance.now() - t0 < FRAME_MS)) {
+    measureAll(fits.slice(i, i + CHUNK));
+    i += CHUNK;
+  }
+  return fits.slice(i).map((f) => f.el);
+}
+
+/**
+ * Finds the size of each piece of the list (pieces not in the cache, with their own height) and queues the writes.
+ *
+ * Why a separate function: fitTapes calls it for each chunk, so that it can stop when the time of the frame is used.
+ */
+function measureAll(list: Fit[]): void {
+  const fits = list;
   // The copies: the letters (the spans of masking-tape.ts letters()) with the font, spacing and case of the tape, as
   // wide as the piece, in the box off the page. The line height is kept as a ratio of the size.
   // Read the style of every tape first, then make the copies: a copy put in the page between two reads makes the
@@ -132,7 +180,7 @@ function fitTapes(els: HTMLElement[]): void {
   });
   // Find the largest size whose layout fits: words whole, two lines maximum (the clamp of the tape). Each step writes
   // a size to every copy still searching, then reads them all.
-  const measure = (list: Fit[], size: (f: Fit) => number): boolean[] => {
+  const tryAt = (list: Fit[], size: (f: Fit) => number): boolean[] => {
     list.forEach((f) => { f.m.style.fontSize = `${size(f)}px`; });
     return list.map((f) => {
       const s = size(f), lh = f.lh ? f.lh * s : (parseFloat(getComputedStyle(f.m).lineHeight) || s * 1.1);
@@ -143,21 +191,22 @@ function fitTapes(els: HTMLElement[]): void {
     });
   };
   // The smallest size first: a piece where even that does not fit keeps it.
-  const ok0 = measure(fits, (f) => f.lo);
+  const ok0 = tryAt(fits, (f) => f.lo);
   let open = fits.filter((_, i) => ok0[i]);
   for (let i = 0; i < 9 && open.length; i++) {
     open = open.filter((f) => f.hi - f.lo > 0.4);
     if (!open.length) break;
     const mid = (f: Fit) => (f.lo + f.hi) / 2;
-    const ok = measure(open, mid);
+    const ok = tryAt(open, mid);
     open.forEach((f, j) => { const m = mid(f); if (ok[j]) f.lo = m; else f.hi = m; });
   }
-  // Write: the sizes, and drop the copies.
+  // Drop the copies (in the box off the page: no layout of the page), and queue the sizes for the write phase.
   for (const f of fits) {
     f.m.remove();
     fitKey.set(f.el, f.key);
     remember(f.key, f.lo);
-    apply(f.el, f.text, f.lo);
+    const { el, text, lo } = f;
+    mutate(() => apply(el, text, lo));
   }
 }
 
@@ -170,21 +219,33 @@ function fitTapes(els: HTMLElement[]): void {
 export function initTapeFit(): void {
   if (typeof document === 'undefined' || typeof ResizeObserver === 'undefined') return;
   const pending = new Set<HTMLElement>();
-  let raf = 0;
+  /** True while a flush is queued. */
+  let asked = false;
   // Lazy off screen (XTM #84, step 2): only the tapes on screen (or near it) are fitted. A tape in a hidden view waits
   // until it shows.
   const shown = new WeakSet<HTMLElement>();
   const waiting = new WeakSet<HTMLElement>();
-  const flush = () => { raf = 0; const all = [...pending]; pending.clear(); fitTapes(all); };
+  // The fit runs in the read phase of frame-batch.ts, with the reads of the other fitters: one layout for all. The
+  // pieces it did not do in its time go to the next frame (a read queued in the read phase would run in this frame).
+  const flush = () => {
+    asked = false;
+    const rest = fitTapes([...pending]);
+    pending.clear();
+    if (rest.length) { rest.forEach((t) => pending.add(t)); asked = true; requestAnimationFrame(() => measure(flush)); }
+  };
   const queue = (t: HTMLElement) => {
     if (typeof IntersectionObserver !== 'undefined' && !shown.has(t)) { waiting.add(t); return; }
-    pending.add(t); if (!raf) raf = requestAnimationFrame(flush);
+    pending.add(t); if (!asked) { asked = true; measure(flush); }
   };
   const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((es) => es.forEach((e) => {
     const t = e.target as HTMLElement;
     if (e.isIntersecting) { shown.add(t); if (waiting.has(t)) { waiting.delete(t); queue(t); } } else shown.delete(t);
   }), { rootMargin: '200px' });
-  const ro = new ResizeObserver((es) => es.forEach((e) => queue(e.target as HTMLElement)));
+  const ro = new ResizeObserver((es) => es.forEach((e) => {
+    const t = e.target as HTMLElement;
+    boxOf.set(t, { W: e.contentRect.width, H: e.contentRect.height });
+    queue(t);
+  }));
   const seen = new WeakSet<HTMLElement>();
   const take = (root: ParentNode) => {
     const list = root instanceof HTMLElement && root.matches('.mtape') ? [root] : [];
@@ -207,7 +268,7 @@ export function initTapeFit(): void {
     }).observe(document.body, { childList: true, subtree: true });
     // A different tape style, or the marker font arrives: fit all tapes again.
     // The cached sizes go too: they were measured with the old style or font.
-    const all = () => { sizeOf.clear(); document.querySelectorAll<HTMLElement>('.mtape').forEach((t) => { fitKey.delete(t); queue(t); }); };
+    const all = () => { sizeOf.clear(); ownHeight = new WeakMap(); document.querySelectorAll<HTMLElement>('.mtape').forEach((t) => { fitKey.delete(t); queue(t); }); };
     new MutationObserver(all).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tape-style'] });
     document.fonts?.ready.then(all).catch(() => {});
   };
