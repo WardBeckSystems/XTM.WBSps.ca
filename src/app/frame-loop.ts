@@ -15,6 +15,10 @@ import type { TelemetryRecorder } from './telemetry-log';
  * 3. Records the telemetry, sets the LUFS glow of the viewport and shows the FPS.
  *
  * Why: the needles come first, so that the other work cannot delay them.
+ *
+ * It is started before the device scan (src/app.ts). Until the scan answers and the audio gives levels, it draws
+ * the needles at rest (the fallback levels below). Why: a needle that does not move looks broken (#101).
+ * Do not make it wait for the scan again.
  */
 export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): void {
   const { model, audio, view, podView, dbfsView, dataView, webRouter } = ctx;
@@ -22,8 +26,11 @@ export function startFrameLoop(ctx: AppContext, recorder: TelemetryRecorder): vo
   let frameCount = 0;
   let lastTime = performance.now();
   const fpsEl = document.getElementById('fpsDisplay');
+  let first = true;
 
   function frame(now: number) {
+    // Why: tools/perf-launch.mjs reads this mark as firstFrameMs, the time until the needles first move (#101).
+    if (first) { first = false; performance.mark('xtm-first-frame'); }
     // =========================================================================
     // STEP 1: GET THE LEVELS AND MOVE THE NEEDLES FIRST (TOP PRIORITY)
     // =========================================================================

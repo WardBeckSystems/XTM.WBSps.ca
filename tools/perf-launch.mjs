@@ -28,17 +28,32 @@
  *               the view; the scenario never clicks a key whose name says ENGAGE, POWER, START or ON.
  *  With the Tap blocked (the default) `fader` and `placement` time only the page. With `--live` the page also
  *  talks to the Tap: the placement pick then changes the Tap's place. Use `--live` only when that is safe.
+ *  `--tap-port N` sends the page's Tap requests (:8467) to a second Tap on port N instead (#43): a dry-run Tap beside
+ *  the live one, so `fader` and `placement` time the page with real answers and the live Tap is not touched.
+ *  Start that Tap with its own state (all in a scratch folder):
+ *     WBS_PORT=18467 WBS_DRY_RUN=1 WBS_SHM_BASE=$T/mxl WBS_CONFIG=$T/tap.json WBS_LOG_FILE=$T/tap.log WBS_SDP_DIR= \
+ *     WBS_PANEL_PORTS=0 WBS_NMOS_PORT=19012 WBS_NO_BROWSER=1 target/release/ward-beck-audio-tab --no-browser --site off
  *
  * Budgets (exit 1 over; change them with --budget-file FILE, a JSON object with some of these keys):
- *   domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
+ *   firstFrameMs 1500 (launch: the 'xtm-first-frame' mark of the first frame-loop tick, from the start of the page;
+ *   #101: the needles move before the device scan answers), domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
  *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
  *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live),
  *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
  *   'tab' switch: a change of address is not input, so its shifts count, #73).
  *
- * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle
- * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE when given
+ * Baseline (#99, agreed suggestion S9; the CI ratchet): `--baseline FILE` compares this launch with the numbers
+ * committed in FILE (docs/perf-baseline.json): the element count (`domElements`) and the total of the long tasks
+ * (`longTasksMs`). It prints both numbers (now and baseline) and exits 1 when one is more than the baseline's
+ * `tolerance` (0.10 = 10 %) over. With --baseline, only this comparison sets the exit code; the budgets above are
+ * printed for information. Why: the budgets were always red, so a 3x regression (24k → 74k elements) looked like every
+ * other run; a baseline is red only when this change made the launch worse.
+ * `--write-baseline FILE --why "TEXT"` writes FILE from this run. A baseline is raised only with a line that says why
+ * (Kathy's amendment): without --why the tool writes nothing. Commit FILE with the change that needs it.
+ *
+ * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle; --baseline FILE
+ * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE; --write-baseline FILE
  * Needs:   Node 22+, google-chrome or chromium (or CHROME=/path), python3 (serves the build)
  *
  * Usage:
@@ -48,6 +63,8 @@
  *     node tools/perf-launch.mjs --dir dist --scenario switches --to '#routing,#discovery,#filters' --rounds 4
  *     node tools/perf-launch.mjs --dir dist --scenario clicks --size 1920x1080 --clicks 16
  *     node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json
+ *     node tools/perf-launch.mjs --dir /tmp/build --baseline docs/perf-baseline.json         # the CI ratchet
+ *     node tools/perf-launch.mjs --dir /tmp/build --write-baseline docs/perf-baseline.json --why "COMS built at launch (#nn)"
  *
  * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
  */
@@ -61,7 +78,7 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05 };
+const BUDGET = { firstFrameMs: 1500, domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20, inpMs: 200, tabCls: 0.05 };
 
 const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement|clicks] [--dir BUILD] [--hash '#view'] [options]
   --scenario S     launch (default), tab, switches, fader, placement or clicks
@@ -74,22 +91,34 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --wait MS        wait after load before the numbers are read (default 9000)
   --idle S         seconds of idle traffic for the flow rate, with --live (default 10)
   --live           let the page talk to the Audio Tap on :8467 (default: every request to it is blocked)
+  --tap-port N     send the page's :8467 requests to a dry-run Tap on port N (other loopback ports stay blocked)
   --budget-file F  JSON object with budget keys to change: ${Object.keys(BUDGET).join(', ')}
   --top N          print the N functions with most self time (default 15)
   --json FILE      also write all numbers as JSON
+  --baseline F     'launch': compare domElements and longTasksMs with the baseline JSON F; exit 1 over its tolerance
+  --write-baseline F  'launch': write this run's numbers to F as the new baseline (needs --why)
+  --why TEXT       the line that says why the baseline changes (stored in the file)
   --keep           keep the scratch build (its folder is printed)`;
 
 const { values: o } = parseArgs({
   options: {
     scenario: { type: 'string', default: 'launch' }, dir: { type: 'string' }, hash: { type: 'string', default: '#fadersroute+b=openfield' },
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
-    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
-    json: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
+    json: { type: 'string' }, baseline: { type: 'string' }, 'write-baseline': { type: 'string' }, why: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   },
 });
 if (o.help) { console.log(HELP); process.exit(0); }
 if (!['launch', 'tab', 'switches', 'fader', 'placement', 'clicks'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
+if ((o.baseline || o['write-baseline']) && o.scenario !== 'launch') { console.error('--baseline and --write-baseline are for the launch scenario'); process.exit(2); }
+if (o['write-baseline'] && !o.why?.trim()) { console.error('--write-baseline needs --why "the reason the baseline changes" (#99)'); process.exit(2); }
 
+const tapPort = o['tap-port'] ? Number(o['tap-port']) : null;
+if (tapPort !== null && (!Number.isInteger(tapPort) || tapPort < 1 || tapPort > 65535 || tapPort === 8467 || o.live)) {
+  console.error('--tap-port takes a port other than 8467, and not with --live'); process.exit(2);
+}
+/** True when the page can reach a Tap (the live one or a dry-run one). Why: the idle traffic is counted only then. */
+const tapReach = Boolean(o.live) || tapPort !== null;
 const budget = { ...BUDGET, ...(o['budget-file'] ? JSON.parse(readFileSync(o['budget-file'], 'utf8')) : {}) };
 const port = () => 20000 + Math.floor(Math.random() * 20000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -163,12 +192,18 @@ ws.onmessage = (e) => {
   else if (m.method === 'Tracing.tracingComplete') traceDone?.();
   else if (m.method === 'Network.dataReceived' && counting) {
     const u = reqUrl.get(m.params.requestId) ?? '';
-    if (/:8467\//.test(u)) { tapBytes.all += m.params.encodedDataLength || m.params.dataLength; if (u.includes('/api/stream/flow')) tapBytes.flow += m.params.encodedDataLength || m.params.dataLength; }
+    if (/:8467\//.test(u) || (tapPort !== null && u.includes(`:${tapPort}/`))) { tapBytes.all += m.params.encodedDataLength || m.params.dataLength; if (u.includes('/api/stream/flow')) tapBytes.flow += m.params.encodedDataLength || m.params.dataLength; }
   } else if (m.method === 'Network.loadingFailed' && m.params.blockedReason) blocked++;
   else if (m.method === 'Fetch.requestPaused') {
     // A request to a loopback address on another port than this server fails; all other requests go on.
     const u = new URL(m.params.request.url);
     const tap = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\]|0\.0\.0\.0)$/.test(u.hostname) && u.port !== String(sp);
+    // --tap-port: a request for the Tap goes to the dry-run Tap; the page still thinks it talks to :8467.
+    if (tap && tapPort !== null && u.port === '8467') {
+      u.hostname = '127.0.0.1'; u.port = String(tapPort);
+      void send('Fetch.continueRequest', { requestId: m.params.requestId, url: u.href }).catch(() => {});
+      return;
+    }
     if (tap) blocked++;
     void send(tap ? 'Fetch.failRequest' : 'Fetch.continueRequest', tap ? { requestId: m.params.requestId, errorReason: 'BlockedByClient' } : { requestId: m.params.requestId }).catch(() => {});
   }
@@ -187,7 +222,11 @@ const evalPage = async (expression) => {
 
 await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
 await send('Network.enable');
-if (!o.live) {
+if (tapPort !== null) {
+  // Fetch moves the HTTP requests (fetch, EventSource) to the dry-run Tap; a WebSocket is not seen by Fetch, so it is blocked.
+  await send('Network.setBlockedURLs', { urls: ['ws://*', 'wss://*'] });
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+} else if (!o.live) {
   // The URL patterns block the Tap's ports (WebSockets too) and the other loopback names; Fetch blocks every other port on 127.0.0.1.
   await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*://0.0.0.0*', '*:8467*', '*:9013*', '*:9014*', '*:9015*'] });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
@@ -222,14 +261,15 @@ const longTasks = (from = 0) => evalPage(`(()=>{const l=__perf.lt.filter(x=>x[0]
  */
 const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
-const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() };
+const r = { scenario: o.scenario, address: o.hash, live: Boolean(o.live), tapPort, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() };
 const launch = await evalPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
     pickerOptions:Math.max(0,...[...document.querySelectorAll('select.ir-rx-pick')].map(s=>s.children.length)),
     cls:+__perf.ls.reduce((a,b)=>a+b[1],0).toFixed(4),
     shifts:__perf.ls.filter(x=>x[1]>=0.01).map(x=>({at:Math.round(x[0]),value:+x[1].toFixed(4),nodes:x[2]})),
-    criticalCssKB:Math.round(css.reduce((a,e)=>a+(e.decodedBodySize||e.encodedBodySize||0),0)/1024)}})()`);
+    criticalCssKB:Math.round(css.reduce((a,e)=>a+(e.decodedBodySize||e.encodedBodySize||0),0)/1024),
+    firstFrameMs:(m=>m?Math.round(m.startTime):null)(performance.getEntriesByName('xtm-first-frame','mark')[0])}})()`);
 Object.assign(r, launch, { longTasks: await longTasks(0) });
 
 // 3. The scenario after launch. Each one changes the address or sends an event; 'clicks' clicks view keys only.
@@ -314,7 +354,7 @@ if (o.scenario === 'tab') {
 }
 
 // 4. The idle Tap traffic (only when the page can reach the Tap).
-if (o.live) {
+if (tapReach) {
   counting = true;
   await sleep(Number(o.idle) * 1000);
   counting = false;
@@ -459,14 +499,14 @@ function mapOf(file) {
 
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
-  ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
+  ['firstFrameMs', r.firstFrameMs], ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
   ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
-console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : 'blocked'})`);
+console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
 for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
-if (o.live) console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
+if (tapReach) console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
 else console.log(`  Tap requests blocked: ${r.blockedTapRequests}`);
 if (r.idleFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.idleFrameMs} ms`);
 console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);
@@ -492,5 +532,52 @@ if (o.keep && !o.dir) console.log(`  build kept: ${dir}`);
 if (o.json) writeFileSync(o.json, JSON.stringify(r, null, 1) + '\n');
 const over = checks.filter((c) => c.over);
 console.log(over.length ? `✘ over budget: ${over.map((c) => c.key).join(', ')}` : '✔ in budget');
+let code = over.length ? 1 : 0;
+if (o.baseline) {
+  const worse = compareBaseline(JSON.parse(readFileSync(o.baseline, 'utf8')));
+  if (worse === null) await done(2);
+  code = worse.length ? 1 : 0;
+}
+if (o['write-baseline']) writeBaseline(o['write-baseline']);
 ws.close();
-await done(over.length ? 1 : 0);
+await done(code);
+
+/** The numbers that a baseline holds. Why: the same two keys are written and compared (#99). */
+function baselineNumbers() { return { domElements: r.domElements, longTasksMs: r.longTasks.totalMs }; }
+
+/**
+ * Compares this launch with a committed baseline: each number against the baseline plus its tolerance.
+ * Why: #99: a change that builds every view at launch again must fail CI and say both numbers, now and baseline.
+ * Gives the keys over the limit, or null when the baseline cannot be compared (no why, another address or size).
+ */
+function compareBaseline(b) {
+  if (!b.why?.trim()) { console.error(`✘ ${o.baseline}: no "why" line; a baseline is changed only with a reason`); return null; }
+  if ((b.address ?? o.hash) !== o.hash || (b.size ?? o.size) !== o.size) {
+    console.error(`✘ ${o.baseline} was measured at ${b.address} ${b.size}, this run at ${o.hash} ${o.size}: run with --hash '${b.address}' --size ${b.size}`);
+    return null;
+  }
+  const tol = typeof b.tolerance === 'number' ? b.tolerance : 0.10;
+  const now = baselineNumbers();
+  console.log(`baseline ${o.baseline} (build ${b.build ?? '?'}; why: ${b.why})`);
+  const worse = [];
+  for (const k of Object.keys(now)) {
+    if (typeof b[k] !== 'number') continue;
+    const limit = Math.round(b[k] * (1 + tol));
+    const bad = now[k] > limit;
+    if (bad) worse.push(k);
+    const pct = b[k] ? `${now[k] >= b[k] ? '+' : ''}${Math.round((now[k] / b[k] - 1) * 100)} %` : '';
+    console.log(`  ${bad ? '✘' : '✔'} ${k.padEnd(15)} now ${String(now[k]).padStart(7)}  baseline ${String(b[k]).padStart(7)}  ${pct.padStart(7)}  limit ${limit} (+${Math.round(tol * 100)} %)`);
+  }
+  console.log(worse.length ? `✘ over the baseline: ${worse.join(', ')}. Fix the launch, or raise the baseline with a reason:\n  node tools/perf-launch.mjs --dir BUILD --write-baseline ${o.baseline} --why "…"` : '✔ within the baseline');
+  return worse;
+}
+
+/**
+ * Writes this run as the new baseline, with the reason.
+ * Why: Kathy's amendment to S9: the baseline is honest only when moving it is a decision with a line that says why.
+ */
+function writeBaseline(file) {
+  const b = { scenario: 'launch', address: o.hash, size: o.size, tolerance: 0.10, ...baselineNumbers(), build: r.version, measured: new Date().toISOString().slice(0, 10), why: o.why.trim() };
+  writeFileSync(file, JSON.stringify(b, null, 1) + '\n');
+  console.log(`baseline written: ${file} (domElements ${b.domElements}, longTasksMs ${b.longTasksMs})`);
+}

@@ -18,6 +18,7 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 8 | [#45 render-blocking CSS](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/45) | 473 kB, every theme, 51 `:has()` | < 150 kB critical CSS |
 | 9 | [#75 INP after clicks](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/75) | done 26.12.13: INP 302 ms (user), 584-888 ms (`clicks` scenario), ~98 % presentation delay | INP < 200 ms: 72-120 ms |
 | 10 | [#73 fader rack shift](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/73) | done 26.12.13: the 0.52 was not on launch; launch CLS 0.003-0.006, after a switch to CONSOLE 0-0.0003 (1920 x 1080, Tap blocked and live); the big shifts come after a click (not counted) | CLS < 0.05 on launch and after a switch (`tabCls`) |
+| 11 | [#101 needles before the scan](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/101) | done 26.12.13: the frame loop waited for the device scan; `firstFrameMs` 1,680-3,953 → 538-1,147 ms (Tap blocked, loaded machine) | `firstFrameMs` < 1,500 ms: the loop starts before `initDeviceScan` and draws the needles at rest until the scan answers |
 | — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
 
 ## Measure: `tools/perf-launch.mjs`
