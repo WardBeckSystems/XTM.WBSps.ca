@@ -961,13 +961,15 @@ export function initLowerUnitSwitcher(): void {
   groups.forEach((g) => g.querySelector('.fv-group-btn')?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list [data-view]'));
+    // (CONTROL's copies of the NMOS tabs, [data-nmos], are in its turn too: user, 2026-12-13: "when toggling this list it
+    // skips all the nmos")
+    const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos])'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
     // (and PANELS: its tab of M7880 line panels)
     if (!keys.length && (g.dataset.group === 'TURRETS' || g.dataset.group === 'PANELS')) { tabWanted = g.dataset.group; switchSoon('view', () => setMode('coms', 0)); return; }
     // NMOS before the DISCOVERY bay was laid out: open it, at its first NMOS tab once it has them (rack-pages)
     // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
-    if (!keys.length && DV_TAB_GROUPS.has(g.dataset.group ?? '')) { tabWanted = g.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
+    if (!keys.some((k) => k.dataset.view) && DV_TAB_GROUPS.has(g.dataset.group ?? '')) { tabWanted = g.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
     if (g.dataset.group === 'PLACEMENT') {
@@ -1006,7 +1008,7 @@ export function initLowerUnitSwitcher(): void {
       return;
     }
     const b = (e as MouseEvent).shiftKey && twoRacks();
-    const on = g.querySelector<HTMLElement>(b ? '.footer-view-btn.active-b[data-view]' : '.footer-view-btn.active[data-view]');
+    const on = g.querySelector<HTMLElement>(b ? '.footer-view-btn.active-b[data-view]' : '.footer-view-btn.active[data-view], .fv-group-list .active[data-nmos]');
     const open = g.classList.contains('open');
     // another group's view showing: back to this group's last, the list shut
     if (!on) { (lastKey(g, keys) ?? keys[0]!).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: b })); return; }
