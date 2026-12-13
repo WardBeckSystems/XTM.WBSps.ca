@@ -398,6 +398,8 @@
       <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
       <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
       <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
+      <!-- LEVEL (src/views/level-view.ts): ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca), look-ahead on the true peak, inserts on any flow -->
+      <div class="meter-unit routing-unit" id="levelStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
       <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
       <div class="meter-unit routing-unit" id="longdelayStage" style="display: none;"></div>
@@ -580,6 +582,10 @@
           <button type="button" class="footer-view-btn" id="btnViewEcho" data-view="echo" role="menuitemradio" aria-checked="false" title="ECHO: AEC-1 echo cancellers (a microphone in, its KEY the far end) and CTC-1 crosstalk cancellers (speakers played as headphones), as inserts on any flow">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ECHO</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466P Peak Limiter Modules, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LEVEL</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewTrim" data-view="trim" role="menuitemradio" aria-checked="false" title="TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow">
             <span class="footer-view-led"></span>
