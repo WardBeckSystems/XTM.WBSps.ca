@@ -11,8 +11,8 @@
 import type { XmxlInstance } from './xmxl-types';
 import { fetchWithTimeout } from './xmxl-probe';
 
-/** The meter stream that is open now. Why: only one stream is open at a time. */
-let activeEventSource: EventSource | null = null;
+/** Closes the meter connection that is open now (stream and its visibility listener). Why: only one is open at a time. */
+let activeClose: (() => void) | null = null;
 
 /** Gets the 720-bin radar waveform of a flow from a TAP instance (port 8467 only). Gives null on an error. Why: the data tab's radar. */
 export async function fetchMxlWaveform(instance: XmxlInstance, flowId?: string): Promise<any | null> {
@@ -31,44 +31,71 @@ export async function fetchMxlWaveform(instance: XmxlInstance, flowId?: string):
  * Opens the meter stream (SSE, 60 FPS) of a TAP instance and calls `onUpdate` with each message. Closes the stream
  * that was open. Gives the function that closes it.
  *
- * Why: the data tab shows the instance's live meters.
+ * While the browser tab is hidden the stream is closed; when the tab shows again it opens again with the same
+ * callback.
+ *
+ * Why: the data tab shows the instance's live meters. Why close when hidden: the Tap calls demand::want() on each
+ * meter frame (host/src/stream.rs), so a forgotten background tab kept the whole Tap awake while the page's own
+ * loops were already stopped (src/modules/visible-loop.ts). Same rule: off screen, no work (XTM #104).
  */
 export function connectXmxlStream(instance: XmxlInstance, onUpdate: (data: any) => void): () => void {
-  if (activeEventSource) {
-    activeEventSource.close();
-    activeEventSource = null;
-  }
+  if (activeClose) activeClose();
 
   if (instance.port !== 8467) {
     return () => {};
   }
 
-  try {
-    const sse = new EventSource(`${instance.baseUrl}/api/stream/meters`);
-    activeEventSource = sse;
+  /** The stream of this connection, or null while the tab is hidden. */
+  let sse: EventSource | null = null;
+  /** True after the caller closed this connection. Why: a late visibilitychange must not open it again. */
+  let closed = false;
+  // The browser opens a lost stream again each approx. 3 s. Log once for each outage, not for each retry.
+  let down = false;
 
-    sse.onmessage = (ev) => {
-      try {
-        const d = JSON.parse(ev.data);
-        onUpdate(d);
-      } catch (_) {}
-    };
+  /** Opens the stream. Why: called at the start and each time the tab shows again. */
+  const open = (): void => {
+    if (sse || closed) return;
+    try {
+      const es = new EventSource(`${instance.baseUrl}/api/stream/meters`);
+      sse = es;
+      es.onmessage = (ev) => {
+        try {
+          onUpdate(JSON.parse(ev.data));
+        } catch (_) {}
+      };
+      es.onopen = () => { if (down) console.info('XMXL SSE stream back'); down = false; };
+      es.onerror = () => {
+        if (down) return;
+        down = true;
+        console.warn(`XMXL SSE stream lost (${instance.baseUrl}): the Audio Tap is not answering; retrying quietly`);
+      };
+    } catch (err) {
+      console.warn('Could not initialize XMXL SSE stream:', err);
+    }
+  };
 
-    // The browser opens a lost stream again each approx. 3 s. Log once for each outage, not for each retry.
-    let down = false;
-    sse.onopen = () => { if (down) console.info('XMXL SSE stream back'); down = false; };
-    sse.onerror = () => {
-      if (down) return;
-      down = true;
-      console.warn(`XMXL SSE stream lost (${instance.baseUrl}): the Audio Tap is not answering; retrying quietly`);
-    };
+  /** Closes the stream (the connection stays, so it can open again). */
+  const shut = (): void => {
+    if (!sse) return;
+    sse.close();
+    sse = null;
+  };
 
-    return () => {
-      sse.close();
-      if (activeEventSource === sse) activeEventSource = null;
-    };
-  } catch (err) {
-    console.warn('Could not initialize XMXL SSE stream:', err);
-    return () => {};
-  }
+  /** Closes on hide, opens on show. */
+  const onVisibility = (): void => {
+    if (document.hidden) shut();
+    else open();
+  };
+
+  if (!document.hidden) open();
+  document.addEventListener('visibilitychange', onVisibility);
+
+  const close = (): void => {
+    closed = true;
+    document.removeEventListener('visibilitychange', onVisibility);
+    shut();
+    if (activeClose === close) activeClose = null;
+  };
+  activeClose = close;
+  return close;
 }
