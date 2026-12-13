@@ -57,3 +57,30 @@ test('one alarm for the root fault, with the count of the others and of the flow
   const t = alarmText([{ id: 'mix', why: 'stalled: the flow is not written', below: ['zone', 'out-a'] }, { id: 'out-b', why: 'x' }], nodes);
   assert.equal(t, 'FAULT MIX (+1 MORE): stalled: the flow is not written; 2 below it');
 });
+
+test('a turret is one bunch: its flows fold into turret:<n>, the edges in and out meet it', async () => {
+  const { turretGroups } = await import('../src/views/graph-layout.ts');
+  const n = [
+    { id: 'origin:prog', kind: 'origin' },
+    { id: 'wbs-coms-stnin1', peak_db: -120, idle: true },
+    { id: 'wbs-rack-m462b-41', peak_db: -30 },
+    { id: 'wbs-rack-m466-41', peak_db: -20 },
+    { id: 'wbs-rack-m467-41', peak_db: -25 },
+    { id: 'wbs-coms-mic1', peak_db: -22 },
+    { id: 'wbs-coms-stn1', peak_db: -5 },
+    { id: 'matrix' },
+  ];
+  const e = [
+    { from: 'wbs-coms-stnin1', to: 'wbs-rack-m462b-41' }, { from: 'wbs-rack-m462b-41', to: 'wbs-rack-m466-41' },
+    { from: 'wbs-rack-m466-41', to: 'wbs-rack-m467-41' }, { from: 'wbs-rack-m466-41', to: 'wbs-coms-mic1' },
+    { from: 'wbs-coms-mic1', to: 'matrix' }, { from: 'origin:prog', to: 'wbs-coms-stn1' }, { from: 'matrix', to: 'wbs-coms-stn1' },
+  ];
+  const g = turretGroups(n, e);
+  assert.deepEqual(g.nodes.map((q) => q.id), ['origin:prog', 'matrix', 'turret:1']);
+  const t = g.nodes.find((q) => q.id === 'turret:1');
+  assert.equal(t.members.length, 6);
+  assert.equal(t.peak_db, -5, 'the loudest of its flows');
+  assert.deepEqual(g.edges, [{ from: 'turret:1', to: 'matrix' }, { from: 'origin:prog', to: 'turret:1' }, { from: 'matrix', to: 'turret:1' }]);
+  const p = place(g.nodes, g.edges, 4);
+  assert.ok(p.every((q) => q.row + (q.node.span ?? 1) <= 4), 'a group stays inside its column');
+});

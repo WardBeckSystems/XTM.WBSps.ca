@@ -104,6 +104,11 @@ export function intercom(d: J, W = 2560): Drawn {
   ] };
 }
 
+/** The name given to turret n on the INTERCOM (xtm.coms.names STN<n>, e.g. TERRY), or ''. Why: the bunch carries it. */
+function turretName(n: number): string {
+  try { return String(JSON.parse(localStorage.getItem('xtm.coms.names') ?? '{}')?.[`STN${n}`] ?? '').trim(); } catch { return ''; }
+}
+
 /**
  * Draws the stations and IFBs of the intercom and the keys of the M451, as strips from the same URL bus.
  *
@@ -111,14 +116,22 @@ export function intercom(d: J, W = 2560): Drawn {
  */
 export function intercomStations(d: J, W = 2560): Drawn {
   const strips: Strip[] = [
-    ...(d.stn ?? []).map((t: J) => ({ title: `M7886 ${t.n}`, label: `TURRET · STN ${t.n}`, flow: t.rx ?? '', body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
-      ctls: [sw('mic', t.mic), sw('talkback', t.talkback), pot('spk_db', t.spk_db), pot('hs_l_db', t.hs_l_db), pot('hs_r_db', t.hs_r_db)] })),
+    // Each turret is one bunch (user, 2026-12-13: "the turret signal path to appear on the screen as one group"): its
+    // strip carries its whole rack row in order: M7886 keys, M755 TALLY, the M467 GATE, M462B EQ and M466 COMP inserts
+    // (chain, chain_live), the M466M METER, then its speaker and headset levels; a dashed box around it.
+    ...(d.stn ?? []).map((t: J) => ({ title: `M7886 ${t.n}`, label: turretName(t.n) || `TURRET · STN ${t.n}`, tape: !!turretName(t.n), flow: t.rx ?? '', body: `{stn: {n: ${t.n}}}`, out: t.flow, dbfs: t.dbfs,
+      group: `TURRET ${t.n}${turretName(t.n) ? ` · ${turretName(t.n)}` : ''}`,
+      ctls: [sw('mic', t.mic), sw('talkback', t.talkback), sel('M755', t.mic ? 'RED' : t.talkback ? 'YELLOW' : 'GREEN'),
+        ...((t.chain ?? []) as string[]).map((mod) => sw(`${/^M467/.test(mod) ? 'gate' : /^M462/.test(mod) ? 'eq' : 'comp'} ${mod}`, t.chain_live)),
+        { kind: 'meter' as const, key: 'M466M', value: 'M466M' },
+        pot('spk_db', t.spk_db), pot('hs_l_db', t.hs_l_db), pot('hs_r_db', t.hs_r_db)] })),
     ...(d.ifb ?? []).map((f: J) => ({ title: `IFB ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs, ret: f.ret || `TALENT ${f.n} TALKBACK`,
       ctls: [sel('order', (f.order ?? []).filter(Boolean)[0] ?? '—'), pot('depth_db', f.depth_db, -40, 0), val('live', String(f.live ?? '—')), sw('keyed', f.keyed)] })),
     { title: 'M451', label: 'TALKBACK KEYS', body: '{op_talk…}', ctls: [sw('op_talk', d.op_talk), sw('prod_talk', d.prod_talk), sw('slate', d.slate), pot('threshold_db', d.threshold_db, -40, 0), pot('level_db', d.level_db, -20, 10), val('gr', db(d.gr_db))] },
   ];
   const m = mixer({ api: '/api/coms', head: 'INTERCOM · STATIONS · IFB · TALKBACK KEYS', strips, buses: [] }, W);
   return { ...m, notes: [
+    'EACH DASHED BOX IS ONE TURRET: M7886 KEYS · M755 TALLY (GREEN OFF, RED MIC, YELLOW TALKBACK) · M467 GATE · M462B EQ · M466 COMP · M466M METER.',
     'M7886 n IS ANNOUNCER TURRET STN n, ITS OWN ROW AND COLUMN ON THE MATRIX: MIC ON / TALKBACK OPEN ITS MIC (ALSO OUT ALONE ON wbs-coms-mic n); SPEAKER AND HEADSET SIDES OF ITS OWN MIX AT THEIR LEVELS.',
     'EACH IFB: THE FIRST OPEN INPUT OF ITS ORDER IS HEARD OVER THE PROGRAM, WHICH DROPS BY depth_db WHILE IT TALKS.',
     'EACH IFB HAS A RETURN: THE TALENT\'S TALKBACK, BACK UP BESIDE ITS OUTPUT (RECEIVER RET 1 … 8).',

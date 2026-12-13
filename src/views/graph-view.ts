@@ -19,12 +19,16 @@
  *   height and grows sideways (the bay scrolls left-right).
  * - The poll runs only while the view shows (shownEvery), one request at a time.
  * - The colours are the theme's pipeline tokens (--pg-*), read at each draw.
+ * - A turret (M7886 Announcer 1-8) is one bunch, not seven flows (user, 2026-12-13): a box with its name (and the
+ *   yellow label given on the COMS rack, xtm.coms.names STN<n>), its mic path in signal order as module chips
+ *   (M7886 › M467 › M462B › M466 › MIC, three to a row), each lamp lit by its flow, and its returns (RX, SPKR). graph-layout.ts
+ *   turretGroups folds them; the edges in and out meet the box.
  * - graph-layout.ts gives the columns and the alarm text (no DOM: tools/check-graph-layout.mjs tests it).
  */
 import { tapBase } from '../core/tap-base';
 import { shownEvery, putText, drawWhenShown } from '../modules/visible-loop';
 import { setDotAlarm, clearDotAlarm } from './xtm/lib/dot-name';
-import { SILENT_DB, place, alarmText, type MapNode, type MapReply, type Placed } from './graph-layout';
+import { SILENT_DB, place, alarmText, turretGroups, turretFlows, TURRET_CHIPS, type MapNode, type MapReply, type Placed } from './graph-layout';
 
 /** The poll interval of the map, in ms. Why: a map of some hundred flows costs the Tap one read of all rings. */
 const POLL_MS = 3000;
@@ -38,6 +42,11 @@ const NAME_CHARS = 24;
 const ALARM_COLS = 18;
 /** True when the node has level. Why: its lamp and the edges out of it are lit. */
 const live = (n: MapNode): boolean => !n.idle && n.kind !== 'origin' && (n.peak_db ?? -120) > SILENT_DB;
+
+/** The yellow labels of the COMS rack (TERRY on Announcer 1), by STN<n>. Why: the bunch carries the name the operator gave. */
+function turretNames(): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem('xtm.coms.names') ?? '{}') ?? {}; } catch { return {}; }
+}
 
 /**
  * The view of SIGNAL MAP: it polls the map while it shows and draws it on one canvas.
@@ -102,7 +111,8 @@ export class GraphView {
     putText(this.el.querySelector('[data-sm-status]')!, `${m.flows ?? m.nodes.length} FLOWS · ${m.origins ?? 0} ORIGINS · ${faults.length} FAULT${faults.length === 1 ? '' : 'S'}`);
     const h = Math.max(ROW_H * 4, this.wrap.clientHeight - 4);
     const rows = Math.floor((h - ROW_H) / ROW_H);
-    this.placed = place(m.nodes, m.edges, rows);
+    const shown = turretGroups(m.nodes, m.edges);
+    this.placed = place(shown.nodes, shown.edges, rows);
     const cols = Math.max(1, ...this.placed.map((p) => p.col + 1));
     const w = cols * COL_W;
     const dpr = window.devicePixelRatio || 1;
@@ -129,7 +139,7 @@ export class GraphView {
       g.strokeStyle = lit ? flow : edge;
       g.globalAlpha = lit ? 0.9 : 0.5;
       g.beginPath();
-      for (const e of m.edges) {
+      for (const e of shown.edges) {
         const a = at.get(e.from), b = at.get(e.to);
         if (!a || !b || live(a.node) !== lit) continue;
         const [x1, y1] = xy(a), [x2, y2] = xy(b);
@@ -142,8 +152,10 @@ export class GraphView {
     g.globalAlpha = 1;
     g.font = `600 ${ROW_H - 4}px ui-monospace, monospace`;
     g.textBaseline = 'middle';
+    const names = turretNames();
     for (const p of this.placed) {
       const n = p.node, [x, y] = xy(p);
+      if (n.kind === 'group') { this.drawTurret(g, n, x, y, names, { ink, sub, edge, flow, fault }); continue; }
       const root = !!n.fault && !n.folded_into;
       g.globalAlpha = n.folded_into ? 0.45 : 1;
       g.fillStyle = root ? fault : live(n) ? flow : edge;
@@ -157,11 +169,57 @@ export class GraphView {
     g.globalAlpha = 1;
   }
 
+  /**
+   * Draws one turret bunch: a box over its rows; the name (and the operator's label); the mic path as chips, three
+   * to a row, each with its lamp; the returns. Why: a turret is one strip in the rack, so it is one thing on the map.
+   */
+  private drawTurret(g: CanvasRenderingContext2D, n: MapNode, x: number, y: number, names: Record<string, string>,
+    c: { ink: string; sub: string; edge: string; flow: string; fault: string }): void {
+    const span = n.span ?? 1, bw = COL_W - 26;
+    const root = !!n.fault && !n.folded_into;
+    g.globalAlpha = n.folded_into ? 0.45 : 1;
+    g.strokeStyle = root ? c.fault : live(n) ? c.flow : c.edge;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.roundRect(x - 6, y - ROW_H / 2 + 1, bw, span * ROW_H - 2, 4);
+    g.stroke();
+    // the name row: the group's lamp, ANNOUNCER n and the operator's label
+    g.fillStyle = root ? c.fault : live(n) ? c.flow : c.edge;
+    g.beginPath(); g.arc(x, y, 3.5, 0, Math.PI * 2); g.fill();
+    const label = names[`STN${n.slot}`];
+    const name = `${n.label}${label ? ` · ${label.toUpperCase()}` : ''}`;
+    g.font = `600 ${ROW_H - 4}px ui-monospace, monospace`;
+    g.fillStyle = root ? c.fault : c.ink;
+    g.fillText(name.length > NAME_CHARS ? `${name.slice(0, NAME_CHARS - 1)}…` : name, x + 8, y);
+    // the mic path (row 2) and the returns (row 3): a lamp and a short name each
+    const by = new Map((n.members ?? []).map((mm) => [mm.id, mm]));
+    const flows = turretFlows(n.slot ?? 0);
+    g.font = `600 ${ROW_H - 6}px ui-monospace, monospace`;
+    const path = flows.filter((f) => f.path && by.has(f.id)), back = flows.filter((f) => !f.path && by.has(f.id));
+    const lines: { row: typeof path; onPath: boolean }[] = [];
+    for (let i = 0; i < path.length; i += TURRET_CHIPS) lines.push({ row: path.slice(i, i + TURRET_CHIPS), onPath: true });
+    lines.push({ row: back, onPath: false });
+    const cw = (bw - 4) / TURRET_CHIPS;
+    for (const [r, { row, onPath }] of lines.entries()) {
+      const ry = y + (r + 1) * ROW_H, first = onPath ? r * TURRET_CHIPS : -1;
+      row.forEach((f, i) => {
+        const mm = by.get(f.id)!, cx = x - 2 + i * cw;
+        const bad = !!mm.fault && !mm.folded_into;
+        g.fillStyle = bad ? c.fault : live(mm) ? c.flow : c.edge;
+        g.beginPath(); g.arc(cx + 2, ry, 2.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = bad ? c.fault : live(mm) ? c.ink : c.sub;
+        g.fillText(f.short, cx + 7, ry);
+        if (onPath && first + i < path.length - 1) { g.fillStyle = c.sub; g.fillText('›', cx + cw - 7, ry); }
+      });
+    }
+    g.globalAlpha = 1;
+  }
+
   /** Tells, in the canvas's title, what the node under the pointer is. Why: a name in a column is cut; the hover gives it whole. */
   private hover(e: MouseEvent): void {
     const r = this.canvas.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
-    const p = this.placed.find((q) => x >= q.col * COL_W && x < (q.col + 1) * COL_W - 20 && Math.abs(y - (q.row * ROW_H + ROW_H)) < ROW_H / 2);
+    const p = this.placed.find((q) => x >= q.col * COL_W && x < (q.col + 1) * COL_W - 20 && y >= q.row * ROW_H + ROW_H / 2 && y < (q.row + (q.node.span ?? 1)) * ROW_H + ROW_H / 2);
     if (!p) { this.canvas.removeAttribute('title'); return; }
     const n = p.node;
     const level = n.kind === 'origin' ? 'origin' : n.idle ? `idle${n.idle_by ? ` (by its ${n.idle_by})` : ''}` : `${(n.peak_db ?? -120).toFixed(1)} dBFS`;
@@ -169,6 +227,10 @@ export class GraphView {
     if (n.fault) lines.push(`fault: ${n.fault}`);
     if (n.folded_into) lines.push(`folded into ${n.folded_into}`);
     for (const s of n.steps ?? []) lines.push(`· ${s.what}`);
+    for (const mm of n.members ?? []) {
+      lines.push(`${mm.label ?? mm.id}: ${mm.idle ? 'idle' : `${(mm.peak_db ?? -120).toFixed(1)} dBFS`}${mm.fault ? `, fault: ${mm.fault}` : ''}`);
+      for (const s of mm.steps ?? []) lines.push(`  · ${s.what}`);
+    }
     this.canvas.title = lines.join('\n');
   }
 }

@@ -59,6 +59,12 @@ export interface Strip {
   /** A return that comes back beside its output (for an IFB: the talkback of the talent; user, 2026-12-08: "Each IFB needs a return"). */
   ret?: string;
   dbfs?: number;
+  /**
+   * The strip is one unit of several modules (a turret: M7886 + M755 + M467 + M462B + M466 + M466M): a dashed box
+   * around the whole strip, with this name at its foot (user, 2026-12-13: "the turret signal path to appear on the
+   * screen as one group").
+   */
+  group?: string;
 }
 /** A summing bus across the foot, and its master. */
 export interface Bus { name: string; flow?: string; also?: string; body?: string; ctls: Ctl[]; dbfs?: number }
@@ -90,7 +96,9 @@ export interface Drawn { W: number; H: number; body: string; notes: string[] }
 function ctlV(c: Ctl, x: number, y: number, cx: number): string {
   let s = '';
   let ax = x + 14, ay = y; // The actuator: where the dotted link ends.
-  const ins = c.kind === 'sw' && /^(filt|comp)\b/.test(c.key);
+  const ins = c.kind === 'sw' && /^(filt|comp|gate|eq)\b/.test(c.key);
+  const insKind = /^(\w+)/.exec(c.key)?.[1] ?? '';
+  const INS: Record<string, string> = { filt: 'FILTER', comp: 'COMP', gate: 'GATE', eq: 'EQ' };
   if (c.kind === 'pot' && c.key === 'level_db') {
     // The fader as Ward-Beck drew it (user, 2026-12-08, the CHAN FADER symbol): a box, FADER across its head, the
     // slant of the attenuator through it, and its arrow at its setting.
@@ -102,9 +110,9 @@ function ctlV(c: Ctl, x: number, y: number, cx: number): string {
   } else if (ins) {
     // An ancillary (user, 2026-12-08, the ANCILLARIES drawing): the insert module in a dashed box, the line out to it
     // and back. When bypassed (FALSE), the line goes straight past it.
-    const name = c.key.replace(/^(filt|comp)\s*/, '') || (c.key.startsWith('filt') ? 'FILTER' : 'COMP');
+    const name = c.key.replace(/^(filt|comp|gate|eq)\s*/, '') || INS[insKind]!;
     s += `<rect x="${x + 4}" y="${y - 13}" width="40" height="26" class="sc-box sc-anc"/>` + T(x + 24, y - 2, esc(cut(name.toUpperCase(), 8)), 'sc-tiny sc-bold', 'middle')
-      + T(x + 24, y + 8, c.key.startsWith('filt') ? 'FILTER' : 'COMP', 'sc-tiny', 'middle');
+      + T(x + 24, y + 8, INS[insKind]!, 'sc-tiny', 'middle');
     if (c.on) s += L(x, y - 18, x, y - 7) + L(x, y - 7, x + 4, y - 7, 'sc-ink', ' marker-end="url(#sc-arrow)"') + L(x + 4, y + 7, x, y + 7) + L(x, y + 7, x, y + 18);
     else s += L(x, y - 18, x, y + 18) + `<circle cx="${x}" cy="${y - 7}" r="1.8" class="sc-contact"/><circle cx="${x}" cy="${y + 7}" r="1.8" class="sc-contact"/>`;
     ax = x + 44; ay = y;
@@ -136,9 +144,12 @@ function ctlV(c: Ctl, x: number, y: number, cx: number): string {
   }
   // The dotted external control link, the key and its value.
   s += L(cx, ay, ax + 2, ay, 'sc-api') + dot(cx, ay, 1.8);
-  const lx = c.kind === 'pot' && c.key === 'level_db' ? x - 23 : x - 10;
-  if (c.kind === 'meter') { s += T(x + 40, y + 4, esc(c.value), 'sc-micro'); return s; }
-  s += T(lx, y - 3, esc(c.key), 'sc-key', 'end');
+  // Keys and values on the left of the line, clear of the symbol (a selector box is 44 wide); the right side is the
+  // dotted control's.
+  const lx = c.kind === 'pot' && c.key === 'level_db' ? x - 23 : c.kind === 'sel' ? x - 25 : x - 10;
+  if (c.kind === 'meter') { s += T(lx, y + 4, esc(c.value), 'sc-micro', 'end'); return s; }
+  // An ancillary's module is in its box: beside it only its kind (gate, eq, comp, filt), not the module again.
+  s += T(lx, y - 3, esc(ins ? insKind : c.key), 'sc-key', 'end');
   if (c.kind !== 'sel' || c.value.length > 7) s += T(lx, y + 9, esc(cut(c.value, 14)), 'sc-val', 'end');
   return s;
 }
@@ -282,6 +293,12 @@ export function mixer(m: Mixer, W = 2560): Drawn {
         s += `<circle cx="${rx}" cy="${yEnd + 98}" r="2.4" class="sc-contact"/>` + L(rx, yEnd + 96, rx, yEnd + 4, 'sc-ink', ' marker-end="url(#sc-arrow)"') + dot(rx, yEnd, 2) + L(x, yEnd, rx, yEnd);
         s += T(rx + 4, yEnd + 140, 'RETURN', 'sc-tiny sc-bold') + T(rx + 4, yEnd + 151, esc(st.ret), 'sc-micro');
       }
+    }
+    if (st.group) {
+      // The unit around the whole strip: from above its name box down past its output (turret: one bunch).
+      const gx = x - sw * 0.47, gw = sw * 0.94, gy = topY - 20, gb = (st.out && !st.assign?.length ? yEnd + 134 : yEnd + 30);
+      s += `<rect x="${gx.toFixed(1)}" y="${gy}" width="${gw.toFixed(1)}" height="${(gb - gy).toFixed(1)}" rx="6" class="sc-group"/>`;
+      s += T(x, gb + 14, esc(cut(st.group.toUpperCase(), Math.round(gw / 6.2))), 'sc-pinsub sc-bold', 'middle');
     }
   });
   // The buses across the foot, each to its master.
