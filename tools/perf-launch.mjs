@@ -18,6 +18,8 @@
  * Scenarios (no scenario clicks a key; none touches ENGAGE, POWER or START):
  *  - launch     load the address and wait.
  *  - tab        after launch, change the address to another view (`--to`) and time the switch.
+ *  - switches   after launch, open each view of `--to` (a comma list) once, then go round them `--rounds` times and
+ *               time each switch again: the median and the max (#86: a view that was shown before switches in under 50 ms).
  *  - fader      after launch, open #faders, move one fader level to its own value (no change) and time the release.
  *  - placement  after launch, open #places and pick another place with the `xtm-pick` event; time the rebuild.
  *  With the Tap blocked (the default) `fader` and `placement` time only the page. With `--live` the page also
@@ -26,7 +28,8 @@
  * Budgets (exit 1 over; change them with --budget-file FILE, a JSON object with some of these keys):
  *   domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
- *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live).
+ *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
+ *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live).
  *
  * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle
  * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE when given
@@ -36,6 +39,7 @@
  *     node tools/perf-launch.mjs --help
  *     node tools/perf-launch.mjs                                   # launch, #fadersroute+b=openfield, own build
  *     node tools/perf-launch.mjs --dir dist --scenario tab --to '#coms'
+ *     node tools/perf-launch.mjs --dir dist --scenario switches --to '#routing,#discovery,#filters' --rounds 4
  *     node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json
  *
  * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
@@ -50,13 +54,14 @@ import { parseArgs } from 'node:util';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /** The agreed budgets (#44, docs/PERFORMANCE.md). Why: one place for the numbers that a --budget-file can change. */
-const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, faderReleaseMs: 16, placementMs: 100, flowKBps: 20 };
+const BUDGET = { domElements: 15000, pickerOptions: 3, longTasksMs: 400, cls: 0.05, criticalCssKB: 150, tabMs: 100, switchMs: 50, switchTaskMs: 50, switchForcedMaxMs: 5, faderReleaseMs: 16, placementMs: 100, flowKBps: 20 };
 
-const HELP = `usage: perf-launch.mjs [--scenario launch|tab|fader|placement] [--dir BUILD] [--hash '#view'] [options]
-  --scenario S     launch (default), tab, fader or placement
+const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|placement] [--dir BUILD] [--hash '#view'] [options]
+  --scenario S     launch (default), tab, switches, fader or placement
   --dir BUILD      measure this built folder (default: build the XTM into a scratch folder with source maps)
   --hash ADDR      the address to load (default '#fadersroute+b=openfield')
-  --to ADDR        the view that 'tab' switches to (default '#coms')
+  --to ADDR        the view that 'tab' switches to (default '#coms'); for 'switches' a comma list
+  --rounds N       'switches': the times round the views of --to after the first visit (default 3)
   --size WxH       window size in CSS pixels (default 1600x1000)
   --wait MS        wait after load before the numbers are read (default 9000)
   --idle S         seconds of idle traffic for the flow rate, with --live (default 10)
@@ -70,12 +75,12 @@ const { values: o } = parseArgs({
   options: {
     scenario: { type: 'string', default: 'launch' }, dir: { type: 'string' }, hash: { type: 'string', default: '#fadersroute+b=openfield' },
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
-    idle: { type: 'string', default: '10' }, live: { type: 'boolean' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
+    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, live: { type: 'boolean' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
     json: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   },
 });
 if (o.help) { console.log(HELP); process.exit(0); }
-if (!['launch', 'tab', 'fader', 'placement'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
+if (!['launch', 'tab', 'switches', 'fader', 'placement'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
 
 const budget = { ...BUDGET, ...(o['budget-file'] ? JSON.parse(readFileSync(o['budget-file'], 'utf8')) : {}) };
 const port = () => 20000 + Math.floor(Math.random() * 20000);
@@ -134,6 +139,9 @@ const tapBytes = { flow: 0, all: 0 };
 const reqUrl = new Map();
 let blocked = 0;
 let counting = false;
+/** The events of the trace of the 'switches' scenario, and the end of that trace. */
+const traceEvents = [];
+let traceDone = null;
 /** Sends one DevTools command and waits for its answer. Why: every step of the measure is a DevTools command. */
 const send = (method, params = {}) => new Promise((res, rej) => {
   const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params }));
@@ -143,6 +151,8 @@ ws.onmessage = (e) => {
   if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); return; }
   // The Tap traffic: the bytes of each answer from :8467, counted only in the idle window.
   if (m.method === 'Network.requestWillBeSent') reqUrl.set(m.params.requestId, m.params.request.url);
+  else if (m.method === 'Tracing.dataCollected') traceEvents.push(...m.params.value);
+  else if (m.method === 'Tracing.tracingComplete') traceDone?.();
   else if (m.method === 'Network.dataReceived' && counting) {
     const u = reqUrl.get(m.params.requestId) ?? '';
     if (/:8467\//.test(u)) { tapBytes.all += m.params.encodedDataLength || m.params.dataLength; if (u.includes('/api/stream/flow')) tapBytes.flow += m.params.encodedDataLength || m.params.dataLength; }
@@ -177,7 +187,7 @@ if (!o.live) {
 await send('Page.enable');
 await send('Performance.enable');
 // The observers start before the first script of the page, so that no long task or layout shift is missed.
-await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__perf={lt:[],ls:[]};try{
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__perf={lt:[],ls:[]};addEventListener('hashchange',()=>performance.mark('xtm-switch'));try{
 new PerformanceObserver(l=>l.getEntries().forEach(e=>__perf.lt.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true});
 new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)__perf.ls.push([e.startTime,e.value,(e.sources||[]).map(s=>s.node&&(s.node.id||s.node.nodeName)).filter(Boolean).join(',')])})).observe({type:'layout-shift',buffered:true});
 }catch(e){}` });
@@ -227,6 +237,34 @@ if (o.scenario === 'tab') {
   await sleep(2000);
   r.tabLongTasks = await longTasks(from);
   r.to = o.to;
+} else if (o.scenario === 'switches') {
+  // The first visit of each view builds it (lazy mount) and fits its racks the first time: not timed.
+  const views = o.to.split(',').map((x) => x.trim()).filter(Boolean);
+  for (const v of views) { await evalPage(`location.hash=${JSON.stringify(v)}`); await sleep(1500); }
+  await settle();
+  // The work of the browser in the timed switches, for each switch: less noisy than the time on a busy machine.
+  const perf = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+  const m0 = await perf();
+  await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink.user_timing'] } });
+  const times = [];
+  for (let k = 0; k < Number(o.rounds); k++) {
+    for (const v of views) {
+      times.push(await timeIt(`()=>{location.hash=${JSON.stringify(v)}}`));
+      await sleep(400);
+    }
+  }
+  const traced = new Promise((f) => { traceDone = f; });
+  await send('Tracing.end');
+  await traced;
+  r.switchTrace = switchTrace(traceEvents);
+  const m1 = await perf(), n = times.length || 1;
+  const each = (k, ms) => Math.round(((m1[k] ?? 0) - (m0[k] ?? 0)) * (ms ? 1000 : 1) / n * 10) / 10;
+  r.switchWork = { layouts: each('LayoutCount'), styleRecalcs: each('RecalcStyleCount'), layoutMs: each('LayoutDuration', true), styleMs: each('RecalcStyleDuration', true), scriptMs: each('ScriptDuration', true) };
+  const sorted = [...times].sort((a, b) => a - b);
+  r.switchMs = sorted[Math.floor(sorted.length / 2)] ?? null;
+  r.switchMaxMs = sorted.at(-1) ?? null;
+  r.switchTimes = times;
+  r.to = o.to;
 } else if (o.scenario === 'fader') {
   await evalPage(`location.hash='#faders'`);
   await sleep(1000);
@@ -266,6 +304,37 @@ r.layoutMs = Math.round((metrics.LayoutDuration ?? 0) * 1000);
 r.scriptMs = Math.round((metrics.ScriptDuration ?? 0) * 1000);
 const { profile: cpu } = await send('Profiler.stop');
 r.top = topSelf(cpu, Number(o.top));
+
+/**
+ * Reads the trace of the switches: the task of each switch (the 'hashchange' task, marked by the page at its start,
+ * without the frame after it), and the style recalcs and layouts inside those tasks. A layout inside a task of script
+ * is a forced one: the browser's own layout is in the frame.
+ * Why: #86: "no forced layout over 5 ms inside the switch". On a busy machine, the trace says what the switch did;
+ * the time to the next frame says also what the machine did.
+ */
+function switchTrace(evs) {
+  // Complete events (X) have their length; B/E pairs are joined per thread.
+  const spans = [], open = new Map();
+  for (const e of evs) {
+    if (e.ph === 'X') spans.push({ name: e.name, tid: e.tid, ts: e.ts, dur: e.dur ?? 0, args: e.args });
+    else if (e.ph === 'B') open.set(`${e.tid}|${e.name}`, e);
+    else if (e.ph === 'E') {
+      const b = open.get(`${e.tid}|${e.name}`);
+      if (b) { open.delete(`${e.tid}|${e.name}`); spans.push({ name: e.name, tid: e.tid, ts: b.ts, dur: e.ts - b.ts, args: { ...b.args, ...e.args } }); }
+    }
+  }
+  const marks = evs.filter((e) => e.name === 'xtm-switch');
+  const tasks = spans.filter((x) => x.name === 'RunTask');
+  const handlers = marks.map((m) => tasks.filter((t) => t.tid === m.tid && m.ts >= t.ts && m.ts <= t.ts + t.dur).sort((a, b) => a.dur - b.dur)[0]).filter(Boolean);
+  const lays = spans.filter((x) => x.name === 'Layout' || x.name === 'UpdateLayoutTree');
+  const inside = lays.filter((f) => handlers.some((h) => h.tid === f.tid && f.ts >= h.ts && f.ts < h.ts + h.dur));
+  const ms = (us) => Math.round(us / 100) / 10;
+  const hs = handlers.map((h) => ms(h.dur)).sort((a, b) => a - b);
+  return {
+    handlers: hs.length, handlerMedianMs: hs[Math.floor(hs.length / 2)] ?? null, handlerMaxMs: hs.at(-1) ?? null,
+    forcedInside: inside.length, forcedInsideMs: ms(inside.reduce((a, f) => a + f.dur, 0)), forcedInsideMaxMs: ms(Math.max(0, ...inside.map((f) => f.dur))),
+  };
+}
 
 /**
  * Sums the self time of each function in a CPU profile and maps the top ones through the source map.
@@ -318,7 +387,7 @@ function mapOf(file) {
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
   ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
-  ['tabMs', r.tabMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps],
+  ['tabMs', r.tabMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps],
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
@@ -331,6 +400,13 @@ console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  st
 if (r.shifts.length) console.log(`  layout shifts ≥ 0.01: ${r.shifts.map((s) => `${s.value} at ${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
 const after = r.tabLongTasks ?? r.placementLongTasks;
 if (after) console.log(`  long tasks after the ${r.scenario === 'tab' ? 'switch' : 'pick'}: ${after.count}, ${after.totalMs} ms (max ${after.maxMs} ms)`);
+if (r.switchTimes) {
+  console.log(`  switches: median ${r.switchMs} ms, max ${r.switchMaxMs} ms (${r.switchTimes.join(', ')})`);
+  const w = r.switchWork;
+  console.log(`  each switch (mean, all the page's work then): ${w.layouts} layouts ${w.layoutMs} ms, ${w.styleRecalcs} style recalcs ${w.styleMs} ms, script ${w.scriptMs} ms`);
+  const t = r.switchTrace;
+  console.log(`  trace: ${t.handlers} switch handlers, median ${t.handlerMedianMs} ms, max ${t.handlerMaxMs} ms; forced recalcs/layouts inside them ${t.forcedInside} (${t.forcedInsideMs} ms, max ${t.forcedInsideMaxMs} ms)`);
+}
 if (r.note) console.log(`  note: ${r.note}`);
 console.log('  top self time:');
 for (const t of r.top) console.log(`    ${String(t.ms).padStart(8)} ms  ${t.fn}  ${t.at}`);

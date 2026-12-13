@@ -39,7 +39,7 @@ import { servedByTap, tapBase } from '../core/tap-base';
  * The source is https://www.ravenna-network.com/downloads/rav-2-sap/
  */
 const RAV2SAP_URL = `${import.meta.env.BASE_URL}docs/RAVENNA-2-SAP-Guide-v1.3.pdf`;
-import { shownEvery } from '../modules/visible-loop';
+import { isShown, putVar, shownEvery } from '../modules/visible-loop';
 import { openDotMenu } from './xtm/lib/dot-select';
 import { Is04View } from '../../NMOS-IS-04.WBSps.ca/web';
 import { Is05View } from '../../NMOS-IS-05.WBSps.ca/web';
@@ -209,16 +209,21 @@ export class DiscoveryView {
     this.el.addEventListener('click', (e) => this.click(e));
     if (!this.hoverOn) { this.hoverOn = true; registerApiHover((el) => this.apiOf(el)); }
     // The modules take the visible height of the bay. Their tops and bottoms stay on screen.
+    // #86 (a trace 2026-12-12): this fit read sizes inside each view switch (the window 'resize' that the switch sends,
+    // and a watch of the style of the view), 21 forced style recalcs, 0.4 s. Now it reads only after a layout: in the
+    // ResizeObserver (it reports the view when it shows and when its size changes), or one frame after a draw.
     const cols = this.el.querySelector<HTMLElement>('.dv-cols')!;
-    const fit = () => {
-      if (!this.el.offsetParent) return;
-      const room = this.el.clientHeight - (cols.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop) - 14;
-      cols.style.setProperty('--dv-h', `${Math.max(260, room)}px`);
+    /** Sets the height of the columns from the height of the view. Why: called only where the layout is done. */
+    const measure = () => {
+      const h = this.el.clientHeight;
+      if (!h) return;
+      const room = h - (cols.getBoundingClientRect().top - this.el.getBoundingClientRect().top + this.el.scrollTop) - 14;
+      putVar(cols, '--dv-h', `${Math.max(260, room)}px`);
     };
-    this.fitModules = fit;
-    new ResizeObserver(fit).observe(this.el);
-    window.addEventListener('resize', fit);
-    new MutationObserver(fit).observe(this.el, { attributes: true, attributeFilter: ['style'] });
+    let raf = 0;
+    // After a draw: one frame later, and only when the view shows (isShown reads no layout).
+    this.fitModules = () => { if (!raf && isShown(this.el)) raf = requestAnimationFrame(() => { raf = 0; measure(); }); };
+    new ResizeObserver(measure).observe(this.el);
     this.el.querySelector<HTMLInputElement>('#dvFile')!.addEventListener('change', async (e) => {
       const f = (e.target as HTMLInputElement).files?.[0];
       if (f) this.post({ import: await f.text() });

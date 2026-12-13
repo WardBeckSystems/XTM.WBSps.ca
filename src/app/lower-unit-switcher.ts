@@ -949,7 +949,8 @@ export function initLowerUnitSwitcher(): void {
   const isOpen = () => !!menu?.classList.contains('open');
   const setOpen = (open: boolean) => {
     // a page above the footer bar (footer-bar.css)
-    const footTop = document.getElementById('drawerToggleLeft')?.parentElement?.getBoundingClientRect().top;
+    // (read only to open: each switch closes the menu, and a read there was a forced layout in each switch, #86)
+    const footTop = open ? document.getElementById('drawerToggleLeft')?.parentElement?.getBoundingClientRect().top : undefined;
     if (open && footTop) menu?.style.setProperty('--fv-page-bottom', `${Math.max(0, window.innerHeight - footTop)}px`);
     menu?.classList.toggle('open', open);
     // four columns; five when four stand more than half the room above the bar (user, 2026-12-10: "should be 4
@@ -1081,8 +1082,38 @@ export function initLowerUnitSwitcher(): void {
   /** the console being banked (a CHANNELS module, a bank key): its racks stay as they are, no partner opened under the
    *  one on top (the CONSOLE EQ under the FADER ROUTE keeps its place) */
   let banking = false;
-  /** setMode running (its rack's fit can tell of new tabs: rack-pages, below) */
+  /** setMode running (a fit inside it can tell of new tabs: rack-pages, below; the show's own fit says shown) */
   let settingMode = 0;
+  /** the address setMode wants, not written yet (writeAddress) */
+  let addrDue: string | null = null;
+  let addrTimer = 0;
+  /** the browser has requestIdleCallback (Safari before 18 has not: a 250 ms timer then) */
+  const idle = typeof requestIdleCallback === 'function';
+  /** the address as the switcher has it: the one still to be written, else the browser's */
+  const hashNow = () => addrDue ?? location.hash;
+  /**
+   * Writes the address that the switches of a burst asked for, one time, when the page is idle (at most 250 ms after),
+   * and then tells the modules that read it (xtm-address).
+   *
+   * Why: #86 (a trace 2026-12-12): history.replaceState in each switch was 781 ms of self time in 68 s, a same-document
+   * navigation each time. The last address of a burst is the only one that a refresh or a link needs.
+   */
+  const writeAddress = () => {
+    if (addrTimer) { if (idle) cancelIdleCallback(addrTimer); else clearTimeout(addrTimer); addrTimer = 0; }
+    if (addrDue === null) return;
+    const want = addrDue;
+    addrDue = null;
+    if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+    window.dispatchEvent(new Event('xtm-address'));
+  };
+  /** Keeps the address to write and asks for one idle write. Why: see writeAddress. */
+  const addressSoon = (want: string) => {
+    addrDue = want;
+    if (addrTimer) return;
+    addrTimer = idle ? requestIdleCallback(writeAddress, { timeout: 250 }) : window.setTimeout(writeAddress, 250);
+  };
+  // a page that goes (a refresh, a closed tab) keeps the last view in its address
+  window.addEventListener('pagehide', writeAddress);
   const setMode = (mode: LowerUnitMode, page = 0, asked = true) => {
     settingMode++;
     try { setModeIn(mode, page, asked); } finally { settingMode--; }
@@ -1104,7 +1135,7 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-apk', apk);
     // the loudness a rack like the others when asked for (user, 2026-12-06: "loudness should display in APK mode"); an
     // address naming no view opens the racks as they were
-    if (apk && mode === 'loudness' && !location.hash.slice(1).split('/')[0].split('+')[0]) { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
+    if (apk && mode === 'loudness' && !hashNow().slice(1).split('/')[0].split('+')[0]) { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
     const tiny = !apk && tinyFits();
     document.documentElement.classList.toggle('xtm-tiny', tiny);
     const small = !apk && smallFits();
@@ -1191,7 +1222,7 @@ export function initLowerUnitSwitcher(): void {
     // Each view has its own address (#routing, #receivers …): a refresh or a shared link opens it
     // …followed by the skin (#routing/wbs-ca), so the link reproduces the console
     // …and what is open in it (#filters/mxl/m462: that module's deep settings), kept while the view stays
-    const [was, hSkin0 = '', ...open0] = location.hash.slice(1).split('/');
+    const [was, hSkin0 = '', ...open0] = hashNow().slice(1).split('/');
     // a SPORTS / PLACES field right after the view (#sports/Biathlon: pick.ts) is not a skin
     const notSkin = !!hSkin0 && !['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk'].includes(hSkin0);
     const hSkin = notSkin ? '' : hSkin0, open = notSkin ? [hSkin0, ...open0] : open0;
@@ -1207,9 +1238,9 @@ export function initLowerUnitSwitcher(): void {
     const rest = was.split('+')[0] === view.split('+')[0] ? open.filter(Boolean) : [];
     const compact = !skin && rest.length && (mode === 'sports' || mode === 'places');
     const want = compact ? `#${view}${rest.map((r) => `/${r}`).join('')}` : `#${view}${skin || rest.length ? `/${skin}` : ''}${rest.map((r) => `/${r}`).join('')}`;
-    if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+    // …written once a burst of switches is over, when the page is idle (#86); xtm-address is sent then
+    addressSoon(want);
     bFromAddress = false;
-    window.dispatchEvent(new Event('xtm-address'));
     // the groups' keys: lit with the view they hold (blue: the right-hand rack in quadrants), closed again
     for (const g of groups) {
       const on = g.querySelector<HTMLElement>('.footer-view-btn.active[data-view]');
@@ -1652,8 +1683,10 @@ export function initLowerUnitSwitcher(): void {
     if (slotMoved && mode !== currentMode) { setMode(currentMode, currentPage, false); if (bar) fitSoon(); return; }
     const p = Math.min(wantPage, pages - 1);
     // told while its own first tab is being set (the rack fitted on its show): the tabs' new keys made unlit, and the
-    // view not set a second time inside the first (#66: the loudness and every rack measured again in that frame)
-    if (mode === currentMode && settingMode && p === 0 && currentPage === 0 && rackB !== mode) {
+    // view not set a second time inside the first (#66: the loudness and every rack measured again in that frame);
+    // the show's fit runs after the layout now, out of setMode (#86): its event says shown
+    const onItsShow = settingMode > 0 || (e as CustomEvent).detail.shown === true;
+    if (mode === currentMode && onItsShow && p === 0 && currentPage === 0 && rackB !== mode) {
       menu!.querySelectorAll<HTMLElement>(`[data-view="${mode}"][data-page]`).forEach((b) => {
         b.classList.remove('active', 'active-b');
         b.setAttribute('aria-checked', 'false');
@@ -1713,7 +1746,8 @@ export function initLowerUnitSwitcher(): void {
   };
   hashSlots();
   setMode(fromHash(), hashPage());
-  window.addEventListener('hashchange', () => { const moved = hashSlots(), m = fromHash(), p = hashPage(); if (moved || m !== currentMode || p !== currentPage) setMode(m, p); });
+  // an address typed or followed wins over one not written yet (writeAddress)
+  window.addEventListener('hashchange', () => { addrDue = null; const moved = hashSlots(), m = fromHash(), p = hashPage(); if (moved || m !== currentMode || p !== currentPage) setMode(m, p); });
 
   if (bar) {
     let raf = 0;
@@ -1722,8 +1756,8 @@ export function initLowerUnitSwitcher(): void {
     // flipped it back and forth for ever (user, 2026-12-04: "the bottom bar is just jiggling all over")
     let w = -1;
     const onWidth = () => { const now = Math.round(bar.clientWidth); if (now !== w) { w = barW = now; refit(); } };
+    // (the ResizeObserver only, after the layout: the window 'resize' that each switch sends forced a layout here, #86)
     new ResizeObserver(onWidth).observe(bar);
-    window.addEventListener('resize', onWidth);
     document.fonts?.ready.then(() => { barSig = ''; refit(); }).catch(() => {});
     // a theme changes the keys' lettering, not the bar's width: fit them again
     const theme = () => [...document.body.classList].filter((c) => c.startsWith('theme-')).join(' ');

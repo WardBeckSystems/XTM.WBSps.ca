@@ -26,6 +26,7 @@ Tap, and exits 1 over budget.
 ```sh
 node tools/perf-launch.mjs                                    # launch, #fadersroute+b=openfield
 node tools/perf-launch.mjs --dir /tmp/build --scenario tab --to '#coms'
+node tools/perf-launch.mjs --dir /tmp/build --scenario switches --hash '#coms' --to '#routing,#discovery,#filters,#monitoring,#data'
 node tools/perf-launch.mjs --dir /tmp/build --scenario fader  # also: placement; --live lets the Tap through
 node tools/perf-launch.mjs --budget-file loose.json           # change some budgets (JSON keys as in --help)
 ```
@@ -37,6 +38,13 @@ node tools/perf-launch.mjs --budget-file loose.json           # change some budg
 Already done (26.12.10-16 … -19): page-side IS-07 tally scan off; no build-time polls in ten views; footer key sizes
 measured once and fitted once a frame; APK side keys read-then-write; strip meters sized read-then-write; faders
 rebuilt once a frame, only for their own statebase keys, and not on every release.
+
+View switch (#86, 26.12.12): the switch only writes. The racks are fitted after the browser's layout and before the
+paint (`rack-ratio.ts` `fitSoon`: the stages' ResizeObserver, all sizes read first, then the fits). `atoms()` keeps the
+pieces of each bay while nothing that can change them changes. DISCOVERY sets its column height only in its
+ResizeObserver or one frame after a draw. The address is written once a burst of switches, when the page is idle.
+The `switches` scenario measures it: the switch's own task 60 → 7 ms (median), forced style recalcs and layouts in it
+200 → 0-2 (max under 1 ms); to the next frame 81-94 → 49-71 ms on a loaded machine (the frame lays out the new view).
 
 Lazy mount (#39, 26.12.12): `src/app/lazy-mount.ts`. `src/app.ts` keeps each view's build (`mountLater`); the switcher
 builds a view just before its first show (`mountNow` in `setMode`), an IntersectionObserver builds it when it shows by
