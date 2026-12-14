@@ -11,7 +11,8 @@
  *   (GET /api/aoip/multicast). There is one PTP-RX module for each clock heard. Its PTP − NTP shows at its foot:
  *   the time of the leader against the NTP clock of this host, plotted.
  * - NTP: the status and configuration (GET /api/ntp). There is one NTP-RX module for each server and one CHANGEOVER.
- * - EVENTS: what changed in PTP (leaders, clocks heard or gone, contested).
+ * - What changed in PTP (leaders, clocks heard or gone, contested) goes into the log of the TAP, read in LOGGING
+ *   (user, 2026-12-13: the EVENTS module retired, its heard / gone lines to the log).
  * No PTP on the wire is silence: no fault colour, no empty headings, no plot.
  * The theme colours are the --pg-* tokens of the pipeline graph.
  */
@@ -35,6 +36,20 @@ import { servedByTap, tapBase } from '../core/tap-base';
 const VAL_COLS = 8;
 /** Gives a value on a red dot-matrix screen. Why: the dot font has no em dash, so an unknown value shows as a short dash. */
 const dm = (v: unknown, cols = VAL_COLS) => dotName(String(v ?? '-').replace(/[—–]/g, '-').replace(/µ/g, 'u'), cols, 'tm-dm');
+
+/**
+ * Gives a server name or address on two screens of eight, as the PTP-RX shows its clock identity: cut after the last
+ * dot that keeps the first screen full ("132.246." / "11.231"). A second part longer than eight scrolls.
+ *
+ * Why: the user asked for the NTP-RX readouts as the PTP-RX's (user, 2026-12-13: "taller brighter!", "like this").
+ */
+const dm2 = (v: unknown): string => {
+  const t = String(v ?? '-');
+  if (t.length <= VAL_COLS) return dm(t);
+  const cut = t.lastIndexOf('.', VAL_COLS - 1) + 1;
+  const at = cut > 0 ? cut : VAL_COLS;
+  return `${dm(t.slice(0, at))}${dm(t.slice(at))}`;
+};
 
 /**
  * The number of letters on one NTP screen: a full IPv4 address.
@@ -81,8 +96,6 @@ const POLL_MS = 2000;
 const NTP_POLL_MS = 10000;
 /** The length of the PTP − NTP history of each leader: 300 polls × 2 s = 10 min. */
 const OFFSET_KEEP = 300;
-/** Finds a PTP clock identity in the text of an event. Why: the event gets the shade of its clock. */
-const CLOCK_ID = /[0-9A-F]{2}(?:-[0-9A-F]{2}){7}/i;
 /** The download page of the TAP. Why: the status line links to it when the TAP is offline or old. */
 const TAP_DOWNLOAD = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
@@ -117,46 +130,27 @@ export class TimingView {
   private fixEl: HTMLElement | null = null;
   /** The keys of the prompts that the user closed with "Not now". */
   private fixDismissed = new Set<string>();
-  private opts = { ntp: true, events: true };
+  private opts = { ntp: true };
   private ntp: any = null;
   private ntpAt = 0;
   /** The PTP − NTP samples of each leader key, oldest first. */
   private offsets = new Map<string, { t: number; v: number }[]>();
 
-  /** The hue of each PTP clock, kept for the session. Why: its module, plot and events use the same hue. */
-  private hues = new Map<string, number>();
-
   /** Keeps the host element. Why: build() draws into it later. */
   constructor(private el: HTMLElement) {}
 
-  /** Gives the style attribute with the shade of a clock. Why: golden-angle hues make neighbours look different. */
-  private shade(identity: unknown): string {
-    const id = String(identity ?? '').toUpperCase();
-    if (!id) return '';
-    let h = this.hues.get(id);
-    if (h === undefined) { h = Math.round((this.hues.size * 137.508 + 18) % 360); this.hues.set(id, h); }
-    return ` style="--tm-hue:${h}"`;
-  }
-
-  /** Gives a shade to each clock heard, in identity order. Why: the clocks seen together first get stable shades. */
-  private learnShades(ids: unknown[]): void {
-    [...new Set(ids.map((i) => String(i ?? '').toUpperCase()).filter(Boolean))].sort().forEach((i) => this.shade(i));
-  }
-
   /** Draws the bay, connects the fix keys and starts the poll. Why: app.ts calls it once. */
   build(): this {
-    const mod = (cls: string, does: string, body: string) =>
-      `<section class="wbs-mod tm-mod ${cls}"${cls === 'tm-mod-events' ? ` ${PTP_PAGE}` : ''}><div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">${does}</div>${body}</section>`;
     this.el.innerHTML = `
       <div class="wbs-bay tm-timing">
         <!-- Only modules (docs/MODULE-CONTRACT.md): an NTP-RX per server and the NTP CHANGEOVER, then a rack of their own (user, 2026-12-08: "split ptp and
-             NTP into 2 racks"): a PTP-RX per clock (its PTP − NTP at its foot) and the event log.
+             NTP into 2 racks"): a PTP-RX per clock (its PTP − NTP at its foot), then the CLOCK (data-stream-view.ts).
+             No EVENTS module: what changed in PTP is in the TAP's log, in LOGGING (user, 2026-12-13).
              No PTP table: every clock is its PTP-RX (user, 2026-12-07: "seems to all be there in the PTP-RX") -->
         <span id="tmStatus" hidden></span>
         <div class="tm-rx-set" id="tmNtpRx"></div>
         <div class="tm-rx-set" id="tmNtp"></div>
         <div class="tm-rx-set" id="tmRx"></div>
-        ${mod('tm-mod-events', 'EVENTS', '<div id="tmEvents"></div>')}
       </div>`;
     this.el.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
@@ -260,7 +254,6 @@ export class TimingView {
     }
     this.recordOffsets();
     this.draw();
-    this.drawEvents();
     this.drawNtp();
     if (this.el.offsetParent) this.syncFix();
   }
@@ -299,19 +292,6 @@ export class TimingView {
             <canvas class="tm-off-plot" data-off-plot="${i}" height="54"></canvas>
             <canvas class="tm-off-hist" data-off-hist="${i}" height="64" title="How often each offset came up (the last 10 minutes): 0 in the middle, − left, + right${o.ptp_timescale === false ? '\nThis clock is not on the PTP timescale: offsets about its own mean' : ''}"></canvas>
           </div>`;
-  }
-
-  /** Draws the PTP events, newest first. Why: the user must see what changed. It shows nothing until an event comes. */
-  private drawEvents(): void {
-    const host = this.el.querySelector('#tmEvents') as HTMLElement | null;
-    if (!host) return;
-    const ev: any[] = this.ptp?.events ?? [];
-    if (!this.opts.events || !ev.length) { host.innerHTML = ''; return; }
-    host.innerHTML = `
-      <div class="tm-head">PTP EVENTS</div>
-      <div class="tm-events">${ev.slice(-60).reverse().map((e) => `
-        <div class="tm-ev tm-ev-${esc(e.kind)} tm-shade"${this.shade(e.identity ?? CLOCK_ID.exec(String(e.text ?? ''))?.[0])}><span class="tm-ev-t">${hms(e.t)}</span><b>${esc(e.kind)}</b> ${esc(e.text)}</div>`).join('')}
-      </div>`;
   }
 
   /**
@@ -387,7 +367,9 @@ export class TimingView {
     const st = n.status ?? {};
     const last = (n.receipts ?? [])[0] ?? {};
     const using = TimingView.ntpInUse(n);
-    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${label(k)}</span>${dm(v, IP_COLS)}</div>`;
+    // The readouts of the PTP-RX: eight big letters a screen, a longer one scrolls (user, 2026-12-13: "taller
+    // brighter!", "like this", the PTP-RX). The server's name above them takes two screens (dm2).
+    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${label(k)}</span>${dm(v)}</div>`;
     const ms = (v: unknown) => inUnit(v, 'ms');
     // A server on standby shows its answer to the own query of the TAP (cold standby; user, 2026-12-09: "this should
     // capture the values here anyway so there is still a cold standby", "it should get it"). A TAP without probes shows standby.
@@ -407,7 +389,7 @@ export class TimingView {
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp tm-rx-heard${on && n.synchronized ? ' on' : ''}"><i></i>IN USE</span>
           </div>
-          <div class="tm-rx-id">${dm(x.name, IP_COLS)}</div>
+          <div class="tm-rx-id">${dm2(x.name)}</div>
           ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server) : ''}${row('stratum', st.stratum ?? last.stratum)}${row('offset ms', ms(st.offset ?? last.offset))}${row('delay ms', ms(st.delay ?? last.delay))}
           ${row('jitter ms', ms(st.jitter ?? last.jitter))}${row('poll s', inUnit(st.poll_interval ?? last.poll, 's'))}${row('root dist. ms', ms(st.root_distance))}
           ${row('frequency ppm', inUnit(st.frequency, 'ppm'))}${row('leap', st.leap)}
@@ -432,7 +414,6 @@ export class TimingView {
     };
     const clockKey = TimingView.clockKey;
     const clocks: any[] = keep(this.seenClocks, p.clocks ?? [], clockKey);
-    this.learnShades(clocks.map((c) => c.clock_identity));
 
     // No PTP on the wire is silence, not a fault: a grey chip and nothing below it.
     const quiet = this.online && p.listening && !clocks.length;
@@ -452,7 +433,7 @@ export class TimingView {
   }
 
   /**
-   * Draws one PTP-RX module for each clock heard: its shade on the side, GM lit while it leads, HEARD lit while the
+   * Draws one PTP-RX module for each clock heard: GM lit while it leads, HEARD lit while the
    * TAP hears it, and what the clock says about itself.
    *
    * Why: the user asked for it (user, 2026-12-07: "PTP-RX modules … one per clock").
@@ -462,14 +443,14 @@ export class TimingView {
     if (!host) return;
     const row = (k: string, v: unknown, _mono = false) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
     // PTP is on its own page (user, 2026-12-09: "the PTP and NTP need to be separate pages"). The first PTP-RX starts
-    // the page. With no clock heard, EVENTS starts it.
-    const ev = this.el.querySelector<HTMLElement>('.tm-mod-events');
+    // the page. With no clock heard, the CLOCK starts it.
+    const ev = this.el.querySelector<HTMLElement>('.tm-clock-mod');
     for (const [k, v] of Object.entries(PTP_ATTRS)) { if (clocks.length) ev?.removeAttribute(k); else ev?.setAttribute(k, v); }
     host.innerHTML = clocks.map((c, i) => {
       const id = String(c.clock_identity ?? '');
       const heard = !c.gone && c.online !== false;
       return `
-      <section class="wbs-mod tm-rx tm-shade${heard ? '' : ' tm-gone'}"${i ? '' : ` ${PTP_PAGE}`}${this.shade(id)} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
+      <section class="wbs-mod tm-rx${heard ? '' : ' tm-gone'}"${i ? '' : ` ${PTP_PAGE}`} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP-RX</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">

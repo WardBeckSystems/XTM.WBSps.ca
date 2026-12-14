@@ -17,13 +17,6 @@
 .tm-off-plot { width: 100%; height: 54px; display: block; }
 /* the offsets' histogram under each leader's row: 0 in the middle, − left, + right */
 .tm-off-hist { grid-column: 1 / -1; width: 100%; height: 64px; display: block; }
-/* Events: newest first */
-.tm-events { max-height: 180px; overflow-y: auto; font-weight: 500; }
-.tm-ev { padding: 2px 0; border-bottom: 1px solid var(--pg-lane-line); }
-.tm-ev b { display: inline-block; min-width: 64px; color: var(--pg-flow); }
-.tm-ev-t { color: var(--pg-sub); margin-right: 8px; }
-.tm-ev-contested b, .tm-ev-gone b { color: #ef4444; }
-.tm-ev-leader b, .tm-ev-settled b { color: var(--pg-clock); }
 /* NTP status and config */
 .tm-kv { display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 600; }
 .tm-kv span { color: var(--pg-sub); font-weight: 500; margin-right: 4px; }
@@ -39,12 +32,6 @@
   .tm-split { grid-template-columns: minmax(0, 1fr); }
   .tm-left { border-right: 0; padding-right: 0; }
 }
-/* Every PTP clock has its own shade: its chip, table row, PTP − NTP plot and events all wear it */
-.tm-timing { --tm-shade-l: 66%; }
-.tm-shade { --tm-c: hsl(var(--tm-hue, 30) 72% var(--tm-shade-l)); }
-.tm-table tr.tm-shade td:first-child { box-shadow: inset 4px 0 0 var(--tm-c); }
-.tm-table tr.tm-shade td:nth-child(2) { color: var(--tm-c); font-weight: 700; }
-.tm-ev.tm-shade { color: var(--tm-c); box-shadow: inset 3px 0 0 var(--tm-c); padding-left: 6px; }
 /* NTP log: one row per answer the clock took, newest first */
 /* Logging tab (logging-view.ts): export controls, then the TAP log */
 .lg-logging { font: 600 0.62rem/1.3 monospace; color: var(--pg-text); }
@@ -76,15 +63,16 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .lg-bay .lg-mod-log .lg-t { color: var(--wbs-strip-sub, #444); }
 .lg-bay .rc-moved-mod { --wbs-mod-w: 250px; --wbs-mod-max: 280px; }
 
-/* The Rack: PTP four modules wide, NTP and EVENTS two, the TIMING keys and PTP − NTP one: a rack of ten
-   (user, 2026-12-03 / 2026-12-04: "too small", "events should be one more module wide") */
-.routing-unit .tm-timing .tm-mod-events { --rack-units: 2; }
+/* The CLOCK two modules wide, its readouts two rows of 24 letters, so the whole text shows (user, 2026-12-13: two
+   modules wide, larger readouts; data-stream-view.ts clockDots). The EVENTS module is retired: PTP's heard / gone
+   lines are in the TAP's log (LOGGING). */
+.routing-unit .tm-timing .tm-clock-mod { --rack-units: 2; }
+.tm-timing .tm-clock-mod .rc-telemetry-item strong.dm-name { box-sizing: border-box; width: 100%; padding: 3px 4px; }
 /* PTP's clocks read at the module's size: bigger type, the whole table without a scroll bar */
 /* PTP − NTP is one module wide: each leader's name, value, plot and histogram stacked */
-/* PTP-RX (one per clock) and NTP-RX: a narrow module, the clock's shade down its left, GM / HEARD (SYNC / NRC) lamps,
+/* PTP-RX (one per clock) and NTP-RX: a narrow module, GM / HEARD (SYNC / NRC) lamps,
    its identity, then what it says about itself a line each */
 .tm-rx { position: relative; }
-.tm-rx.tm-shade::before { content: ''; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px; background: var(--tm-c); }
 .tm-rx.tm-gone { opacity: 0.55; }
 .tm-rx-face { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow: hidden; padding: 6px 8px 4px 10px; font: 600 0.62rem/1.25 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
 .tm-rx-lamps { display: flex; justify-content: space-around; margin-bottom: 4px; }
@@ -105,7 +93,7 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 .tm-rx-row .tm-dm.dm-name { width: 100%; max-width: none; }
 .tm-co-row { grid-template-columns: 10px 1fr; row-gap: 2px; }
 .tm-co-row .tm-dm.dm-name { grid-column: 1 / -1; width: 100%; max-width: none; }
-/* the screens east-west sticky (user, 2026-12-11): from the shade strip to the right trim, the module's whole width */
+/* the screens east-west sticky (user, 2026-12-11): from the left trim to the right trim, the module's whole width */
 .tm-rx-face :is(.tm-rx-row, .tm-rx-id, .tm-co-row) .tm-dm.dm-name { box-sizing: border-box; width: calc(100% + 10px); margin: 0 -4px 0 -6px; }
 
 /* the NTP CHANGEOVER: a lamp, the role and the server a line, lit on the server in use; its fix a key at the foot */
@@ -119,7 +107,8 @@ button.lg-btn { background: transparent; font: inherit; cursor: pointer; }
 /* an NTP server standing by: dimmer than the one in use */
 .tm-rx.tm-standby .tm-rx-face { opacity: 0.6; }
 
-/* a PTP-RX's PTP − NTP at its foot: the value, its spread, the line and the histogram in the clock's shade */
+/* a PTP-RX's PTP − NTP at its foot: the value, its spread, the line and the histogram in the theme's clock colour
+   (no colour for each clock: user, 2026-12-13: "remove the colours") */
 .tm-rx-off { margin-top: auto; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .tm-rx-off-val { display: flex; flex-direction: column; gap: 2px; }
 .tm-rx-off-val .tm-dm.dm-name { width: 100%; max-width: none; }

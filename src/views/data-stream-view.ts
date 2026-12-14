@@ -62,6 +62,18 @@ import { isShown, onShown, putAttr, putText, ShownTimer } from '../modules/visib
  *
  * Why: the user must see the MXL rings, the pipeline and the transmitters of the TAP, live.
  */
+/**
+ * Puts a reading of the CLOCK module on its screen: two rows of 24 big letters, cut at the spaces, a path after its
+ * last folder ("/dev/shm/mxl/" over "domain-wbs-dmf-01").
+ *
+ * Why: the readings were cut off at 16 small letters (user, 2026-12-13: CLOCK two modules wide, readouts larger, the
+ * full text).
+ */
+function clockDots(el: Element | null, text: string): void {
+  const t = text.includes(' ') ? text : text.replace(/^(.*\/)(.+)$/, '$1 $2');
+  setDotName(el, t, 24, 'red', 2);
+}
+
 export class DataStreamView {
   container: HTMLElement | null;
   ctx: AppContext | null = null;
@@ -222,7 +234,7 @@ export class DataStreamView {
    */
   private placeModules(): void {
     // The clock and ring values go on red dot-matrix screens, as on each module (user, 2026-12-04: "should be dot matrix").
-    document.querySelectorAll('.rc-telemetry-box:not(.wm-box) .rc-telemetry-item strong').forEach((el) => setDotName(el, el.textContent ?? ''));
+    document.querySelectorAll('.rc-telemetry-box:not(.wm-box) .rc-telemetry-item strong').forEach((el) => clockDots(el, el.textContent ?? ''));
     const mod = (model: string, ...kids: (Element | null)[]) => {
       const m = document.createElement('section');
       m.className = 'wbs-mod rc-moved-mod';
@@ -275,7 +287,10 @@ export class DataStreamView {
     // The visualizers of the Scanalyzer, live, after the eye (user, 2026-12-05: "this should be in the data tab").
     const eyeCol = this.container?.querySelector('.rc-eye-col');
     if (eyeCol) mountVisualizers(eyeCol);
-    later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), mod('CLOCK', ...boxes)));
+    const clockMod = mod('CLOCK', ...boxes);
+    clockMod.classList.add('tm-clock-mod');
+    clockMod.dataset.rackUnits = '2'; // two modules wide (user, 2026-12-13); css/components/timing.css
+    later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), clockMod));
     // The tempo of a flow, in the Logging rack (user, 2026-12-04).
     const bpm = new BpmModule(() => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
     const bpmMod = mod('BPM', bpm.el);
@@ -621,8 +636,8 @@ export class DataStreamView {
     // The PTP leader that the AES67 SDPs name. Without PTP, the streams use the (NTP) clock of this machine.
     const cm = document.getElementById('rcClockMaster'); // It is a module in the Receivers bay now.
     const l = d.ptp_leader;
-    const text = l ? `PTP domain ${l.domain} · GM ${l.identity}` : 'system clock (NTP)';
-    setDotName(cm, text);
+    const text = l ? `PTP domain ${l.domain} GM ${l.identity}` : 'system clock (NTP)';
+    clockDots(cm, text);
   }
 
   /** Gives the output flow of a rack module (as insert-rack.ts and racks.rs of the TAP name it). */

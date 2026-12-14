@@ -1242,10 +1242,6 @@ body.theme-wbs-uk .xtm-monitor-knob.xtm-hp-knob {
   transform: translate(1352px, 150px) scale(1.15);
 }
 
-/* ═════ from css/components/timing.css ═════ */
-body.theme-wbs-uk .tm-timing {
-  --tm-shade-l: 34%;
-}
 /* the PHASE module after the data tab's NETWORK AoIP (this face has no phase meter of its own) */
 body.theme-wbs-uk .wbs-mod.rc-phase-rx { display: flex; }
 
