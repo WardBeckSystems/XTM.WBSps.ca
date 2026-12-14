@@ -900,6 +900,8 @@ export function initLowerUnitSwitcher(): void {
     setSlot(seg, row, v);
   };
   const pageOf = (b: HTMLElement) => +(b.dataset.page || 0);
+  /** the SETTINGS tab last shown: the gear opens it there */
+  let setTab = 0;
   // a tab's address is its name (user, 2026-12-12: "discovery 11 should be ST2138 in the URL"): the first group on it,
   // its standards body dropped, a number joined on (SMPTE ST 2138 → ST2138, NMOS IS-12 → IS-12, NTP 2 → NTP2); a tab
   // with no name of its own keeps its number (#routing-2)
@@ -1159,7 +1161,19 @@ export function initLowerUnitSwitcher(): void {
   trigger?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (isInline()) setMode(currentMode === 'settings' ? 'loudness' : 'settings');
+    // SETTINGS is racks of tabs (CONSOLE, TAP, METERS, MEMORY: src/app/settings-modules.ts): the gear opens it at the
+    // tab last shown; pushed again, the next tab, round, as a group's key steps its views (user, 2026-12-13: only one
+    // page could be reached). ✕ CLOSE or Esc goes back. Its tabs show on the bar while it shows (footer-bar.css).
+    // (a bar of drop-ups: the drop-up stays open on the next tab, its tabs listed to pick any)
+    const tabs = Array.from(menu?.querySelectorAll<HTMLElement>('[data-view="settings"]') ?? []);
+    if (currentMode === 'settings') {
+      if (tabs.length > 1) {
+        const at = tabs.findIndex((k) => pageOf(k) === currentPage);
+        setTab = pageOf(tabs[(at + 1) % tabs.length]!);
+        setMode('settings', setTab);
+      }
+      if (!isInline()) requestAnimationFrame(() => setOpen(true));
+    } else if (isInline()) setMode('settings', setTab < tabs.length ? setTab : 0);
     else setOpen(!isOpen());
   });
   // Settings is its own page: its cards leave the footer drawer for The Rack, so only
@@ -1288,6 +1302,7 @@ export function initLowerUnitSwitcher(): void {
   };
   const setModeIn = (mode: LowerUnitMode, page = 0, asked = true) => {
     if (mode === 'settings' && currentMode !== 'settings') preSettings = [currentMode, currentPage];
+    if (mode === 'settings') setTab = page;
     // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
     mountView(mode);
     if (mode === 'schematic' && currentMode !== 'schematic' && !keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));

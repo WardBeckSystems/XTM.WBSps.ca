@@ -224,6 +224,8 @@
 .drawer-toggle-left.views-inline { gap: 6px; }
 .footer-view-menu.inline .footer-view-sep,
 .footer-view-menu.inline .footer-view-settings { display: none; }
+/* SETTINGS showing: its tabs on the bar (CONSOLE … MEMORY), to pick any; the gear steps them (lower-unit-switcher.ts) */
+body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display: inline-flex; }
 .drawer-toggle-left.views-inline { flex-wrap: nowrap; }
 .drawer-toggle-left.views-inline .drawer-gear-label { display: none; }
 .drawer-toggle-left.views-inline .btn-settings-cog.settings-on { color: #ff7700; opacity: 1; }
