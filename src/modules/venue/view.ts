@@ -22,7 +22,7 @@ import { setHtml, positionHtml, masterHtml, levelKnob, masterKnob, PPP, pushOfY,
 import { PlaceSet, type Place } from './set';
 import { sayPlace, placementPicked } from './current';
 import { onState } from '../../state/statebase';
-import { toggle, type Layer } from './layers';
+import { toggle, setBank, type Layer } from './layers';
 import { GearStore, openEditor, chosenMic, saveMic } from './editor';
 import { gearId, gearTitle } from './coms-gear';
 import type { EditHit } from './set';
@@ -130,6 +130,8 @@ export class PlaceView {
     const t = e.target as HTMLElement;
     const ly = t.closest<HTMLElement>('[data-vn-layer]');
     if (ly) { toggle(ly.dataset.vnLayer as Layer); return; }
+    const bk = t.closest<HTMLElement>('[data-vn-bank]');
+    if (bk) { setBank(+bk.dataset.vnBank!); return; }
     const nm = t.closest<HTMLElement>('[data-vn-name]');
     if (nm) {
       const n = +nm.dataset.vnName!;

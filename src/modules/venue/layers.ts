@@ -43,3 +43,34 @@ export function toggle(l: Layer): void {
 /** Gives the four layer keys. Why: the M456 face puts them in its foot. */
 export const layersHtml = (): string => `<div class="vn-layers" role="group" aria-label="What the place shows">${LAYERS.map(([k, n, t]) =>
   `<button type="button" class="vn-layer${shows(k) ? ' lit' : ''}" data-vn-layer="${k}" aria-pressed="${shows(k)}" title="${n}: ${t}. Lit while shown"><i></i><b>${n}</b></button>`).join('')}</div>`;
+
+/**
+ * The channel banks of the set: the console's 128 channels, 24 at a time (user, 2026-12-14: "at the bottom channels in
+ * banks of 24 so 24 at a time can be isolated. 128 is a little much", "the placement now displays channels 1-24 … but we
+ * need 25-48 and so on"). One bank shows at a time: 1-24 is the place's positions and CH 17-24; the other banks are
+ * the console channels that have a source, at their spot in the patch list or in rows on the floor.
+ */
+export const BANK = 24;
+/** The console's width (Faders.WBSps.ca CHANNELS). */
+const WIDTH = 128;
+/** The number of banks: 1-24 … 121-128. */
+export const BANKS = Math.ceil(WIDTH / BANK);
+/** The first and last channel of bank b (0-based). */
+export const bankRange = (b: number): [number, number] => [b * BANK + 1, Math.min(WIDTH, (b + 1) * BANK)];
+/** The localStorage key of the shown bank. */
+const BANK_KEY = 'xtm.place.bank';
+let bank = (() => { const v = +(localStorage.getItem(BANK_KEY) ?? 0); return Number.isInteger(v) && v >= 0 && v < BANKS ? v : 0; })();
+/** The shown bank (0-based). Why: the set draws only its channels. */
+export const bankOf = (): number => bank;
+/** Shows bank b, keeps it, and lights its key (one at a time). Why: a click on a bank key. */
+export function setBank(b: number): void {
+  if (!(b >= 0 && b < BANKS)) return;
+  bank = b;
+  try { localStorage.setItem(BANK_KEY, String(b)); } catch {}
+  document.querySelectorAll<HTMLElement>('[data-vn-bank]').forEach((k) => { const on = +k.dataset.vnBank! === b; k.classList.toggle('lit', on); k.setAttribute('aria-pressed', String(on)); });
+}
+/** Gives the bank keys. Why: the M456 face puts them in its foot, right of the layers. */
+export const banksHtml = (): string => `<div class="vn-banks" role="group" aria-label="Which channels the place shows">${Array.from({ length: BANKS }, (_, b) => {
+  const [a, z] = bankRange(b);
+  return `<button type="button" class="vn-layer vn-bank${b === bank ? ' lit' : ''}" data-vn-bank="${b}" aria-pressed="${b === bank}" title="CHANNELS ${a}-${z}: show these ${z - a + 1} channels on the set. Lit while shown"><i></i><b>${a}-${z}</b></button>`;
+}).join('')}</div>`;

@@ -45,6 +45,7 @@ export function placeOf(key: 'sports' | 'places', f: Field): Place {
     fit: [W(cap(x0, f.half[0]), 0), W(cap(x1, f.half[0]), 0), [0, Math.min(tall, 8), S.ZC + cap(z1, f.half[1]) * k], W(0, cap(z0, f.half[1]))],
     home: (n) => { const m = f.home[n % 16]; return m ? [m[0], m[1]] : [0, 0]; },
     who: (n) => f.home[(n - 1) % 16]?.[2] ?? '',
+    spot: (n) => { const r = f.patch?.find((p) => p.ch === n); return r ? [r.x, r.y] : null; },
     drawFloor: (d) => { for (const s of f.floor) shape(d, s, S, W, k); listener(d, 0, S.ZC, S.ZC + S.B * 1.06); },
   });
 }

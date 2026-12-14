@@ -21,7 +21,7 @@ import { flowOptions } from '../flow-options';
 import { sharedOptions } from '../../views/xtm/lib/lazy-options';
 import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient, type PlaceProps } from './client';
 import { PROPS } from './props';
-import { layersHtml } from './layers';
+import { layersHtml, banksHtml } from './layers';
 import type { Place } from './set';
 
 /** The width of one module panel in mm. */
@@ -104,7 +104,7 @@ function pick(c: PlaceClient, n: number, cur: string, label: string): string {
 export const setHtml = (pl: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${pl.key}" data-rack-units="8" aria-label="M456 ${pl.name}" title="${esc(title)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456</span></div>
     <div class="vn-screen"><canvas></canvas></div>
-    ${layersHtml()}<div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
+    ${layersHtml()}${banksHtml()}<div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
   </section>`;
 
 /**

@@ -25,10 +25,11 @@
  */
 
 import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
-import { tall, dbOf, fmtDb, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
+import { tall, dbOf, fmtDb, LEVEL, POSITIONS, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
 import { drawProp, type Prop } from './props';
 import { drawComsGear, watchComsGear, type GearHit } from './coms-gear';
-import { shows } from './layers';
+import { shows, bankOf, bankRange } from './layers';
+import { faders } from '../../../Faders.WBSps.ca/web/faders';
 import type { GearStore } from './editor';
 import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 import { labelsOut, type Label } from './set-labels';
@@ -98,6 +99,8 @@ export interface Place {
   r: number;
   /** The points that must show (fitted to the screen). */
   fit: V3[];
+  /** Where console channel n stands in the patch list of the place (pan x, y), or null. Why: the channel banks. */
+  spot?: (n: number) => [number, number] | null;
   /** The home mark of position k+1, as the pan (x, y). */
   home: (k: number) => [number, number];
   /** Keeps a pan (x, y) on the floor. */
@@ -337,7 +340,7 @@ export class PlaceSet {
 
     // The positions, far to near, so that the near positions are in front.
     const R = this.place.r, HMAX = this.place.hmax;
-    const order = (shows('ch') ? [...this.c.s.positions] : []).map((p) => ({ p, w: this.place.toWorld(p.x, p.y) }))
+    const order = (shows('ch') ? this.banked() : []).map((p) => ({ p, w: this.place.toWorld(p.x, p.y) }))
       .map((o) => ({ ...o, z: this.cam([o.w[0], 0, o.w[1]])[2] })).sort((a, b) => b.z - a.z);
     this.hits = [];
     const labels: Label[] = [];
@@ -352,7 +355,7 @@ export class PlaceSet {
       // The depth of the ring on the screen: a radius in the forward direction of the camera, along the floor.
       const fl = Math.hypot(this.fw[0], this.fw[2]) || 1, far = this.P([X + (R * this.fw[0]) / fl, y0, Z + (R * this.fw[2]) / fl]);
       const rx = R * m * slim, ry = Math.max(rx * 0.08, Math.min(rx, Math.hypot(far[0] - bx, far[1] - by) * slim));
-      this.hits.push({ n: p.n, bx, by, tx, ty, rx, ry, ppm: m });
+      if (p.n <= POSITIONS) this.hits.push({ n: p.n, bx, by, tx, ty, rx, ry, ppm: m }); // a console channel stands, it is not dragged
       // DEMO (demo.ts): a pretended event on each position.
       const demo = demoOn(), has = !!p.flow || demo, sig = demo ? demoDb(p.n) : peak(p.dbfs);
       const live = (demo || (this.c.online && !!p.flow)) && p.on && sig > LIVE_DB && p.level_db > -60;
@@ -374,7 +377,7 @@ export class PlaceSet {
       }
       drawProp(d, what, X, y0, Z);
       // Its name above it, laid out after all columns are drawn (labelsOut).
-      labels.push({ s: has ? this.names.of(p) : String(p.n), x: tx, y: (hgt > 0 ? ty - ry : by - ry) - 3 * dpr, ax: tx, ay: hgt > 0 ? ty - ry : by - ry,
+      labels.push({ s: p.n > POSITIONS ? (faderTapes.text[p.n] || p.label || `CH ${p.n}`).toUpperCase().slice(0, 8) : has ? this.names.of(p) : String(p.n), x: tx, y: (hgt > 0 ? ty - ry : by - ry) - 3 * dpr, ax: tx, ay: hgt > 0 ? ty - ry : by - ry,
         font: font(R * m * 0.85), fill: p.n === this.picked ? c.pick : has ? c.ink : c.off, first: p.n === this.picked });
     }
     labelsOut(g, labels, dpr, W, H);
@@ -384,6 +387,27 @@ export class PlaceSet {
       if (h && say) textPic(g, say, h.bx, h.by + h.ry + 3 * dpr, font(h.rx * 0.8), c.pick, 'top');
     }
     this.place.drawOver?.(d, W, H);
+  }
+
+  /** The fader poll is on (the first time a bank needs the console's channels). */
+  private watching = false;
+  /**
+   * Gives what the set shows of the shown bank (layers.ts): bank 1-24 the place's positions and CH 17-24, each other
+   * bank its console channels. A console channel shows while it has a source, at its spot in the place's patch list,
+   * else in rows across the floor; it stands as tall as its fader (0 dB as tall as a position at 0 dB).
+   */
+  private banked(): Pos[] {
+    const b = bankOf(), [a, z] = bankRange(b);
+    if (!this.watching) { this.watching = true; faders.watch(this.cv); }
+    const out: Pos[] = b === 0 ? [...this.c.s.positions] : [];
+    for (let n = Math.max(a, POSITIONS + 1); n <= z; n++) {
+      const f = faders.ch(n);
+      if (!f.flow) continue;
+      const i = n - a, at = this.place.spot?.(n) ?? [-0.84 + (i % 8) * 0.24, -0.3 + Math.floor(i / 8) * 0.3];
+      const [x, y] = this.place.clamp(at[0], at[1]);
+      out.push({ n, flow: f.flow, label: f.label, x, y, z: 0, level_db: Math.max(LEVEL[0], f.level_db), on: f.on, dbfs: f.dbfs, delay_ms: 0 });
+    }
+    return out;
   }
 
   /** Gives the canvas pixel of a pointer event. */
