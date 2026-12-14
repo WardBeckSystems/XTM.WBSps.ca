@@ -15,7 +15,7 @@ import type { FaceCtx } from '../faces/face-types';
 import { vuFaceStyle, renderVuScale } from '../../../../VU.WBSps.ca/web/faces/index';
 import { renderPpmFace } from '../../../../PPM.WBSps.ca/web/faces/index';
 import { dialPalette } from '../skins/dial-palette';
-import { lampHasBloom, lampBloomPos } from '../skins/lamps/index';
+import { lampHasBloom, lampBloomPos, lampFill } from '../skins/lamps/index';
 import { renderWbsFaceLogo } from '../skins/wbs/face-logo';
 import { renderMcCurdyVuBadge } from '../../../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
 import { chamberShadows, bezelRim } from './chamber';
@@ -35,7 +35,13 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
   if (meterStyle === 'mxl_square') {
     const bg = dialBg || 'auto';
     const blue = bg === 'mxl_blue' || (bg === 'auto' && dialLamp === 'mxl_blue');
-    const look = blue ? null : { ...dialPalette(kind === 'ppm' || isBlackPpm, isPowered, dialLamp, bg), bloom: isPowered && lampHasBloom(dialLamp) };
+    const isPpm = kind === 'ppm' || isBlackPpm;
+    // A lit PPM wears its lamp as the face, as the VU does (unlit: the black PPM). A filament lamp glows only over a
+    // light face: over a dark one it is a brown haze (user, 2026-12-13: "what the heck is this shading????").
+    const pal = isPpm && isPowered && bg === 'auto' && dialLamp !== 'unlit'
+      ? { fill: lampFill(dialLamp), ink: dialLamp === 'dark_night' ? '#f8fafc' : '#141008' }
+      : dialPalette(isPpm, isPowered, dialLamp, bg);
+    const look = blue ? null : { ...pal, bloom: isPowered && lampHasBloom(dialLamp) && pal.ink !== '#f8fafc' };
     return renderMxlSquareMeter(id, cx, cy, kind, isPowered, isBlackPpm, ppmStandard, look);
   }
   const x0 = cx - MW / 2, y0 = cy - MH / 2;
