@@ -305,16 +305,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-9jkZXrR7.js"></script>
+  <script type="module" crossorigin src="./assets/main-zf_bl5q_.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-nCv7Uwhn.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-OLhMfsz3.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-DRFXLb5w.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-DH3Qwf4g.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-BqZcNvtr.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-Uh_fKB_g.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-BBgLePgM.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C_DYieiB.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-Vywhh40Z.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-DsMhd69-.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-HqUR8Dsx.css","mccurdy-dark":"./assets/theme-mccurdy-dark-HlfXHS6S.css","mccurdy-light":"./assets/theme-mccurdy-light-zneiU3GF.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-CjltJusU.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-Vywhh40Z.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-DsMhd69-.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-HqUR8Dsx.css","mccurdy-dark":"./assets/theme-mccurdy-dark-HlfXHS6S.css","mccurdy-light":"./assets/theme-mccurdy-light-zneiU3GF.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-AhLwyyUE.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-Df1zAvil.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -1361,7 +1361,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.14-3</span>
+            <span class="build-stamp">v26.12.14-4</span>
           </div>
         </div>
       </div>
@@ -1645,9 +1645,26 @@
     try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (e) {}
     var b = document.getElementById("btnApk");
     if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
+    // the switcher lays the racks out again (lower-unit-switcher.ts: leaving APK.audio gives the meters + LOUDNESS)
+    window.dispatchEvent(new Event("xtm-apk-layout"));
   }
+  // APK.audio four racks high in the same space (user, 2026-12-14: "pushing the apk audio button turns it into a double
+  // rack, ctrl clicking it should make it a quad rack. in the same space"); kept per browser
+  function setApkQuad(on) {
+    document.documentElement.classList.toggle("xtm-apk-quad", on);
+    try { localStorage.setItem("xtm.apk.quad", on ? "1" : "0"); } catch (e) {}
+  }
+  try { if (localStorage.getItem("xtm.apk.quad") === "1") document.documentElement.classList.add("xtm-apk-quad"); } catch (e) {}
 
   function switchOrCycleTab(targetMode, ev) {
+    if (targetMode === "apk" && ev && (ev.ctrlKey || ev.metaKey)) {
+      // CTRL + APK.audio: four racks (again: back to two)
+      var four = !(isApkLayout() && document.documentElement.classList.contains("xtm-apk-quad"));
+      setApkQuad(four);
+      if (!isApkLayout()) setMode("apk");
+      setApkLayout(true);
+      return;
+    }
     if (ev && (ev.ctrlKey || ev.metaKey)) { cycleBackdrop(); return; }
     // A plain click is the whole house look again: the background follows the skin
     applyBackdrop(null);
@@ -1658,6 +1675,8 @@
       var cur = "apk";
       try { cur = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
       var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(cur) + 1) % APK_RACKS.length] : "apk";
+      // a plain push is the two racks (CTRL + push: four)
+      if (!isApkLayout()) setApkQuad(false);
       setApkLayout(true);
       setMode(next);
       if (typeof window.resetModeMeter === "function") window.resetModeMeter();
