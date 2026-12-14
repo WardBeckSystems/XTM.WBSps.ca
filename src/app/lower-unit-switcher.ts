@@ -436,7 +436,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK")
   // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); SIGNAL MAP after it (XTM #107);
   // WEB RTC last (XTM #91)
-  ['MOIP', ['pipeline', 'discovery', 'anc', 'ndi', 'mxlexplorer', 'signalmap', 'webrtc', 'codec']],
+  ['MOIP', ['discovery', 'anc', 'ndi', 'signalmap', 'webrtc', 'codec']],
+  // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
+  ['MXL', ['mxlexplorer', 'pipeline']],
   // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
   // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
   ['NMOS', []],
