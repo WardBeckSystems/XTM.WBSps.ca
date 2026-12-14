@@ -305,16 +305,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-CRlVAAHy.js"></script>
+  <script type="module" crossorigin src="./assets/main-J55RVYen.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-nCv7Uwhn.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-Cy8NoLb2.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-BTnrRlhc.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-CwfOwVXG.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-Cgh4Ws2R.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-0_IiRJQu.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-Bb7apAYY.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C_DYieiB.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-gG_VzWQX.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-q0bNplKg.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-zneiU3GF.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-CRunsJLO.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-gG_VzWQX.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-DsMhd69-.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-q0bNplKg.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-zneiU3GF.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-CRunsJLO.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -1056,6 +1056,7 @@
               <option value="green_glow">Vintage Radio Soft Green Phosphor</option>
               <option value="dark_night">Dark / Night Dial (High Contrast)</option>
               <option value="unlit">Passive Studio Daylight (Unlit Dial)</option>
+              <option value="mxl_blue">MXL Blue Face</option>
             </select>
           </div>
           <div class="drawer-row">
@@ -1068,6 +1069,7 @@
               <option value="slate_neutral">Studio Slate Neutral Gray</option>
               <option value="dark_night">Dark High-Contrast Night Dial</option>
               <option value="pure_white">Bright Studio Technical White</option>
+              <option value="mxl_blue">MXL Blue Face</option>
             </select>
           </div>
           </div>
@@ -1087,12 +1089,14 @@
               <option value="white">Crisp Studio White (Daylight 5000K)</option>
               <option value="warm_white">Warm Studio White (3200K Halogen)</option>
               <option value="green_glow">Vintage Radio Soft Green Phosphor</option>
+              <option value="mxl_blue">MXL Blue Face</option>
             </select>
           </div>
           <div class="drawer-row">
             <label for="selectPpmDialBackground">PPM Meter Dial Face</label>
             <select id="selectPpmDialBackground" class="ctrl-select">
               <option value="auto" selected>Automatic (Classic Broadcast Black PPM)</option>
+              <option value="mxl_blue">MXL Blue Face</option>
               <option value="dark_night">Dark High-Contrast Night Dial</option>
               <option value="classic_buff">Classic Analog Buff / Warm Cream</option>
               <option value="parchment">Aged Vintage Parchment Paper</option>
@@ -1140,6 +1144,14 @@
               <option value="type1">POD-22 Type 1 (BS0 on) · -24 dB / 1.5s</option>
               <option value="vu">VU Dynamic Smooth · 300ms Integration</option>
               <option value="instant">Instant Peak · Fast Decay (45 dB/s)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPodColors">Bargraph Colours</label>
+            <select id="selectPodColors" class="ctrl-select">
+              <option value="auto" selected>Matched to the Theme</option>
+              <option value="classic">Broadcast Green</option>
+              <option value="mxl_blue">MXL Blue</option>
             </select>
           </div>
           <div class="drawer-row">
@@ -1306,7 +1318,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-110</span>
+            <span class="build-stamp">v26.12.13-112</span>
           </div>
         </div>
       </div>

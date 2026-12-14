@@ -29,7 +29,9 @@ self.addEventListener('install', (event) => {
         const page = await c.match(new URL('./', self.registration.scope).href);
         if (page) {
           const html = await page.clone().text();
-          const assets = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((m) => m[1]);
+          // a src= or href=, or a quoted address in an inline script: the main sheet, the tail, the critical sheet
+          // and the themes are written by index.html xtmThemeCss from window.XTM_* (#45)
+          const assets = [...html.matchAll(/"(\.\/assets\/[^"]+)"/g)].map((m) => m[1]);
           await Promise.all(assets.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
         }
       })
@@ -75,7 +77,7 @@ async function revalidatePage(req) {
   const storedText = stored ? await stored.text() : null;
   if (freshText === storedText) return; // unchanged
 
-  const assets = [...freshText.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((m) => new URL(m[1], key).href);
+  const assets = [...freshText.matchAll(/"(\.\/assets\/[^"]+)"/g)].map((m) => new URL(m[1], key).href);
   await Promise.all(assets.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
   for (const u of ['./meter-dsp.js', './meter-dsp.wasm', './meter-processor.js', './manifest.json']) {
     await cache.add(new Request(new URL(u, key).href, { cache: 'reload' })).catch(() => {});
