@@ -328,6 +328,7 @@
    ".footer-view-menu.inline.wrap>.fv-row-break",
    ".footer-view-menu.inline.wrap .fv-group-now,.footer-view-menu.inline.wrap>.fv-find",
    ".footer-view-menu.inline.wrap .fv-group>.fv-group-btn",
+   ".footer-view-menu.inline.wrap.tight .fv-group>.fv-group-btn",
    ".fv-foot",
    ".fv-group-label",
    ".footer-view-menu.inline .fv-group-label",
