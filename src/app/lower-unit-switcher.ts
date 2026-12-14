@@ -79,7 +79,8 @@ import { isPending, mountNow, warm } from './lazy-mount';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
-import { BANK, BANKS, bankLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
+import { BANK, BANKS, bankLabel, bankKeyLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
+import { openDotMenu } from '../views/xtm/lib/dot-select';
 import { measure, mutate } from './frame-batch';
 import { afterPaint } from './after-paint';
 
@@ -937,28 +938,42 @@ export function initLowerUnitSwitcher(): void {
   banksEl.hidden = true;
   banksEl.setAttribute('role', 'group');
   banksEl.setAttribute('aria-label', 'Console channel banks');
-  banksEl.innerHTML = Array.from({ length: BANKS }, (_, b) =>
-    `<button type="button" class="footer-view-btn footer-bank-key" data-bank="${b}" title="CHANNELS ${bankLabel(b)}: both console racks to this bank" aria-pressed="false"><span class="footer-view-led"></span><span>${bankLabel(b)}</span></button>`).join('');
+  // 16 banks since the console is 128 wide (#146): BACK · the bank(s) on screen · NEXT, a click on the bank gives the
+  // list of all of them (setting-rings), not 16 keys on the bar
+  banksEl.innerHTML = '<button type="button" class="footer-view-btn footer-bank-key" data-bank-step="-1" title="BACK: the bank before">BACK</button>'
+    + '<button type="button" class="footer-view-btn footer-bank-key active" data-bank-pick aria-haspopup="listbox" title="CHANNELS: the bank on screen; click for the list"><span class="footer-view-led lit-green"></span><span class="footer-bank-on">1-8</span></button>'
+    + '<button type="button" class="footer-view-btn footer-bank-key" data-bank-step="1" title="NEXT: the bank after">NEXT</button>';
   trigger?.after(banksEl);
+  /** the banks lit on the bar: every bank on the console's tab (a tall rack may hold two) */
+  let litBanks: number[] = [0];
+  const showLit = (lit: number[]) => {
+    litBanks = lit.length ? lit : [0];
+    const t = litBanks.map(bankKeyLabel).join(' · ');
+    const on = banksEl.querySelector<HTMLElement>('.footer-bank-on');
+    if (on && on.textContent !== t) on.textContent = t;
+  };
+  const goBank = (b: number) => {
+    showLit([b]); // the bank lit at once, the banking after that paint (#75)
+    switchSoon('bank', () => bankTo(b));
+  };
   banksEl.addEventListener('click', (e) => {
-    const k = (e.target as Element).closest<HTMLElement>('[data-bank]');
+    const k = (e.target as Element).closest<HTMLElement>('[data-bank-step], [data-bank-pick]');
     if (!k) return;
     e.preventDefault(); e.stopPropagation();
-    // the bank key lit at once, the banking after that paint (#75)
-    banksEl.querySelectorAll<HTMLElement>('[data-bank]').forEach((x) => { const on = x === k; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); x.querySelector('.footer-view-led')?.classList.toggle('lit-green', on); });
-    const b = +k.dataset.bank!;
-    switchSoon('bank', () => bankTo(b));
+    if (k.dataset.bankStep) {
+      const dir = +k.dataset.bankStep;
+      const from = dir > 0 ? litBanks[litBanks.length - 1]! : litBanks[0]!;
+      goBank((from + dir + BANKS) % BANKS);
+      return;
+    }
+    openDotMenu(k, Array.from({ length: BANKS }, (_, b) => ({ value: String(b), label: bankKeyLabel(b), title: `CHANNELS ${bankLabel(b)}: both console racks to this bank` })),
+      String(litBanks[0]), (v) => goBank(+v), banksEl, 'Console channel banks');
   });
+  window.addEventListener('xtm-bank-names', () => showLit(litBanks)); // a bank renamed on an M470B
   function paintBanks(show: boolean): void {
     const was = banksEl.hidden;
     banksEl.hidden = !show;
-    banksEl.querySelectorAll<HTMLElement>('[data-bank]').forEach((k) => {
-      // lit: every bank on the console's tab (a tall rack may hold two)
-      const on = show ? bankPage(rackA, +k.dataset.bank!) === pageA : +k.dataset.bank! === consoleBank;
-      k.classList.toggle('active', on);
-      k.setAttribute('aria-pressed', String(on));
-      k.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
-    });
+    showLit(show ? Array.from({ length: BANKS }, (_, b) => b).filter((b) => bankPage(rackA, b) === pageA) : [consoleBank]);
     if (was !== banksEl.hidden && bar) fitSoon(); // the bar's row changed width
   }
   const groups = menu ? groupMenu(menu) : [];
