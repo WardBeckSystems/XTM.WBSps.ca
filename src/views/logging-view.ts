@@ -1,8 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The Logging tab. It holds these modules:
- * - CONSOLE MEMORY (the .WBS export and import),
- * - DATA EXPORT (the telemetry export, moved here from Settings),
  * - TAP LOG: the live log of the TAP (GET /api/log?since=) and the diagnostics bundle that a tester can send.
  *
  * Why a separate file: the tab has one job, to show the logs. app.ts uses it.
@@ -42,17 +40,8 @@ export class LoggingView {
   build(): this {
     this.el.innerHTML = `
       <div class="wbs-bay lg-bay lg-logging" aria-label="Logging">
-        <!-- the console's memory, .WBS export / import, a module of its own (user, 2026-12-09: "this should be a logging
-             module"; was a Settings card) -->
-        <section class="wbs-mod lg-mod-profile">
-          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>.WBS</span></div><div class="wbs-mod-does">CONSOLE MEMORY</div>
-          <div class="lg-profile-face" id="lgProfile"></div>
-        </section>
-        <section class="wbs-mod lg-mod-export">
-          <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">DATA EXPORT</div>
-          <div class="lg-export" id="lgExport"></div>
-        </section>
-        <i class="wbs-spacer" aria-hidden="true"></i>
+        <!-- the console's memory and the data export are SETTINGS ▸ MEMORY now (user, 2026-12-13: "many settings were
+             lost"; src/app/settings-modules.ts) -->
         <section class="wbs-mod lg-mod-log" data-rack-units="3" style="--rack-units:3">
         <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">TAP LOG</div>
         <div class="lg-tap-head">
@@ -67,11 +56,6 @@ export class LoggingView {
         <div class="lg-log" id="lgLog" role="log" aria-live="off"></div>
         </section>
       </div>`;
-    // The export controls keep their ids and handlers (csv-export.ts): they are moved, not copied.
-    const prof = this.el.querySelector('#lgProfile')!;
-    document.querySelectorAll('[data-logging-profile]').forEach((n) => { if (!n.classList.contains('drawer-section-sub')) prof.appendChild(n); else n.remove(); });
-    const exp = this.el.querySelector('#lgExport')!;
-    document.querySelectorAll('[data-logging-move]').forEach((n) => { if (!n.classList.contains('drawer-section-sub')) exp.appendChild(n); else n.remove(); });
     this.el.querySelector('#lgFilter')!.addEventListener('input', (e) => { this.filter = (e.target as HTMLInputElement).value.toLowerCase(); this.draw(); });
     this.el.querySelector('#lgProblems')!.addEventListener('change', (e) => { this.problemsOnly = (e.target as HTMLInputElement).checked; this.draw(); });
     const copy = this.el.querySelector('#lgCopy') as HTMLButtonElement;

@@ -75,3 +75,13 @@
 .set-mod.set-found::after { animation: set-found 1.5s ease-out; }
 @keyframes set-found { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .set-mod.set-found::after { animation: none; opacity: 1; } }
+
+/* a short choice as a list: every option a red two-row screen with its key, the pick green (settings-modules.ts list) */
+.set-mod .set-list { grid-auto-rows: 34px; }
+.set-mod .set-list::before { display: none; }
+.set-mod .set-list .wbs-sel > .dm-name.dm-rows2 { height: 28px; aspect-ratio: auto; padding: 2px 3px; }
+.set-mod .set-list .dm-line svg { width: 100%; height: 100%; display: block; }
+/* what an on / off key does, engraved under it */
+.set-mod .set-says { margin: 0; font: 700 0.55rem/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.02em; text-align: center; color: var(--wbs-ink, #e6eaee); opacity: 0.8; }
+/* fat dots, as the ring screens (dot-name.css .dm-step): a small line still reads */
+.set-mod .set-list .dm-dots { stroke-width: 1px; }

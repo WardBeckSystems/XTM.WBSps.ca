@@ -15,24 +15,24 @@
  * without events) while the page shows.
  *
  * The modules stand in racks by the old card, each a rack tab (index.html #settingsStage data-rack-page-names):
- * AUDIO · TAP · METERS · PPM · BAR · CHART. Top left the theme's brand, top right the setting's short name, the foot
+ * AUDIO · TAP · METERS · PPM · BAR · CHART · MEMORY. Top left the theme's brand, top right the setting's short name, the foot
  * what it acts on (module-face-lettering). The first module, FIND, holds the search over views and settings and the
  * close (lower-unit-switcher.ts puts them in .set-find-home); a hit on a setting opens its tab and flashes its module.
  *
- * The console memory (.WBS) and the data export are not here: the LOGGING tab takes them (logging-view.ts, user
- * 2026-12-09: "this should be a logging module"); they wait hidden in this page until it does.
+ * The console memory (.WBS, the storage permission) and the data export are the MEMORY rack (user, 2026-12-13: "many
+ * settings were lost"; they had moved to LOGGING, which opened them only once it was built).
  *
  * Why a separate file: one job, the faces. Used by: settings-drawer.ts (start-up).
  */
 import { esc } from '../modules/wbs-module';
 import { knobSvg } from '../modules/insert-panel';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../views/xtm/lib/dot-step';
-import { setDotName } from '../views/xtm/lib/dot-name';
+import { setDotName, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
-const PAGES = ['AUDIO', 'TAP', 'METERS', 'PPM · BAR', 'CHART'] as const;
+const PAGES = ['AUDIO', 'TAP', 'METERS', 'PPM · BAR', 'CHART', 'MEMORY'] as const;
 type Page = typeof PAGES[number];
 
 /** The two screen rows of a choice, by value, where the option's own words do not pack into 2 × 8. */
@@ -100,6 +100,68 @@ const optText = (o: HTMLOptionElement) => (o.textContent ?? '').replace(/\s+/g, 
 /** The words of an option for the screen: before its "(" or "·" detail. */
 const short = (t: string) => t.split(/\s[(·]/)[0]!.trim();
 
+/** The most choices a module shows as a list (each a two-row screen); a longer or changing list is a ring. */
+const LIST_MAX = 10;
+/** Sets a <select> as a pick from its list does (input + change). Why: the code listens to those events. */
+function pickSel(sel: HTMLSelectElement, v: string): void {
+  if (sel.value === v) return;
+  ensureOption(sel, v);
+  sel.value = v;
+  sel.dispatchEvent(new Event('input', { bubbles: true }));
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+  syncAll();
+}
+/** The two screen rows of an option: its own (ROWS), else its words packed into two rows of eight. */
+function rowsOf(o: HTMLOptionElement, rows: Rows): [string, string] {
+  const r = rows[o.value];
+  if (r) return [r[0], r[1] ?? ''];
+  const w = short(optText(o)).toUpperCase().split(' ');
+  let a = '';
+  while (w.length && (a ? `${a} ${w[0]}` : w[0]!).length <= 8) a = a ? `${a} ${w.shift()}` : w.shift()!;
+  return a ? [a, w.join(' ')] : [w.join(' ').slice(0, 8), w.join(' ').slice(8)];
+}
+/** Two rows of eight, red and green both drawn (CSS shows the green one on the picked line). */
+const lineSvg = (a: string, b: string) => [a, b].map((t) => `<span class="dm-line">${dotNameSvg(t.slice(0, 8), 8, 'red').replace('<svg ', '<svg class="dm-r" ')}${dotNameSvg(t.slice(0, 8), 8, 'green').replace('<svg ', '<svg class="dm-g" ')}</span>`).join('');
+
+/**
+ * A short choice as a list: every option a red two-row screen with its latching key; the picked line green.
+ * Why: the whole setting at a glance on the face; a press on a line picks it (the <select> gets input + change).
+ */
+function list(body: HTMLElement, sel: HTMLSelectElement, rows: Rows, aria: string): boolean {
+  const g = document.createElement('div');
+  g.className = 'wbs-mod-grp';
+  const box = document.createElement('div');
+  box.className = 'wbs-sels wbs-sels-dm set-list';
+  box.setAttribute('role', 'radiogroup');
+  box.setAttribute('aria-label', aria);
+  g.append(box, sel);
+  body.append(g);
+  let sig = '';
+  const build = () => {
+    const opts = Array.from(sel.options);
+    const now = opts.map((o) => `${o.value}=${optText(o)}`).join('|');
+    if (now === sig) return;
+    sig = now;
+    box.innerHTML = opts.map((o) => {
+      const [a, b] = rowsOf(o, rows);
+      return `<button type="button" class="wbs-sel" role="radio" data-set-val="${esc(o.value)}" title="${esc(optText(o))}"${o.disabled ? ' disabled' : ''}><span class="dm-name dm-rows2" style="--dm-cols:8"><span class="dm-sr">${esc(optText(o))}</span>${lineSvg(a, b)}</span></button>`;
+    }).join('');
+  };
+  box.addEventListener('click', (e) => {
+    const k = (e.target as Element).closest<HTMLElement>('[data-set-val]');
+    if (k && !sel.disabled) pickSel(sel, k.dataset.setVal!);
+  });
+  paints.push(() => {
+    build();
+    box.querySelectorAll<HTMLElement>('[data-set-val]').forEach((k) => {
+      const on = k.dataset.setVal === sel.value;
+      if (k.classList.contains('active') !== on) { k.classList.toggle('active', on); k.setAttribute('aria-checked', String(on)); }
+    });
+    g.classList.toggle('set-off', sel.disabled);
+  });
+  return true;
+}
+
 /**
  * A choice: the <select> hidden behind a red two-row screen with BACK / NEXT; a click on the screen opens the list.
  * Why: the setting-rings rule (dot-step.ts). The <select> keeps its value and its events; dot-select leaves it alone.
@@ -109,11 +171,15 @@ function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string):
   sel.dataset.dmUp = '1'; // not a dot-select screen: this face draws its own
   sel.classList.add('dm-hidden-select');
   sel.closest('.drawer-row')?.querySelector('.dm-select')?.remove();
+  const rows = ROWS[sel.id] ?? {};
+  // a short fixed list shows every choice at once: a red two-row screen a line, its key the selector, the pick green
+  // (the setting-rings exception, user 2026-12-05: "dot matrix list like the ifb"; 2026-12-13: "many settings were
+  // lost": a ring showed one choice on an empty face)
+  if (sel.id !== 'selectDevice' && sel.options.length <= LIST_MAX) return list(body, sel, rows, aria);
   body.insertAdjacentHTML('beforeend', stepHtml('', sel.id, aria));
   const grp = body.lastElementChild as HTMLElement;
   grp.removeAttribute('data-title');
   grp.append(sel);
-  const rows = ROWS[sel.id] ?? {};
   const opts = (): StepOpt[] => {
     fillOptions(sel);
     return Array.from(sel.options).filter((o) => !o.disabled).map((o) => {
@@ -121,14 +187,7 @@ function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string):
       return [o.value, t, undefined, r ?? [short(t)]] as StepOpt;
     });
   };
-  const set = (v: string) => {
-    if (sel.value === v) return;
-    ensureOption(sel, v);
-    sel.value = v;
-    sel.dispatchEvent(new Event('input', { bubbles: true }));
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-    syncAll();
-  };
+  const set = (v: string) => pickSel(sel, v);
   grp.addEventListener('click', (e) => {
     if (stepScreenClick(e, () => opts(), (_g, v) => ({ 'set-val': v }))) return;
     const k = (e.target as Element).closest<HTMLElement>('[data-step-dir]');
@@ -148,7 +207,7 @@ function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string):
  * On / off: the checkbox hidden behind a latching key, lit while on.
  * Why: a click on the key is a click on the checkbox (its change event, its storage), so nothing that reads it changes.
  */
-function toggle(body: HTMLElement, chk: HTMLInputElement | null, legend: string, title: string): boolean {
+function toggle(body: HTMLElement, chk: HTMLInputElement | null, legend: string, title: string, says?: string): boolean {
   if (!chk) return false;
   const k = document.createElement('button');
   k.type = 'button';
@@ -160,6 +219,9 @@ function toggle(body: HTMLElement, chk: HTMLInputElement | null, legend: string,
   hold.className = 'set-hidden';
   hold.append(chk.closest('label') ?? chk);
   body.append(k, hold);
+  // what it does, engraved under the key (the old row's words; the key says only its name)
+  const cap = says ?? title.replace(/^[^:]*:\s*/, '');
+  if (cap && cap.toUpperCase() !== legend) body.insertAdjacentHTML('beforeend', `<p class="set-says">${esc(cap)}</p>`);
   paints.push(() => {
     const on = chk.checked;
     if (k.classList.contains('active') !== on) { k.classList.toggle('active', on); k.setAttribute('aria-pressed', String(on)); }
@@ -287,7 +349,7 @@ function links(body: HTMLElement, head: string, list: (HTMLAnchorElement | null)
 }
 
 /** The red screen that mirrors a text the code writes (the version stamp). */
-function mirror(body: HTMLElement, src: HTMLElement | null, cols: number): void {
+function mirror(body: HTMLElement, src: HTMLElement | null, cols: number, say?: (t: string) => string): void {
   if (!src) return;
   const scr = document.createElement('span');
   scr.className = 'dm-name set-read set-mirror';
@@ -300,7 +362,7 @@ function mirror(body: HTMLElement, src: HTMLElement | null, cols: number): void 
   paints.push(() => {
     const t = (src.textContent ?? '').replace(/[⟳⚡]/g, '').trim();
     const upd = /update/i.test(t);
-    setDotName(scr, upd ? 'UPDATE' : t.toUpperCase(), cols, upd ? 'yellow' : 'red');
+    setDotName(scr, upd ? 'UPDATE' : (say ? say(t) : t).toUpperCase(), cols, upd ? 'yellow' : 'red', say ? 2 : 1);
     scr.title = upd ? `${t}: click to reload` : t;
     scr.classList.toggle('set-upd', upd);
   });
@@ -428,9 +490,27 @@ function defs(): Def[] {
     } },
     { name: 'PHASE', foot: 'CHART', find: 'scope phase plot across time', page: 'CHART', fill: (b) => toggle(b, $('chkPhasePlot'), 'PHASE PLOT', 'Scope phase plot: phase across time') },
     { name: '0 DBFS', foot: 'CHART', find: '0 dbfs red ceiling line', page: 'CHART', fill: (b) => toggle(b, $('chk0DbfsLine'), 'CEILING', '0 dBFS red ceiling line') },
-    { name: 'HOVER HUD', foot: 'CHART', find: 'hover telemetry hud floating', page: 'CHART', fill: (b) => toggle(b, $('chkHoverTelemetry'), 'FLOATING', 'Hover telemetry HUD') },
-    { name: 'DOCK HUD', foot: 'CHART', find: 'pin dock hud pinned in scope', page: 'CHART', fill: (b) => toggle(b, $('chkDockHud'), 'PINNED', 'Pin / dock the HUD in the scope') },
+    { name: 'HOVER HUD', foot: 'CHART', find: 'hover telemetry hud floating', page: 'CHART', fill: (b) => toggle(b, $('chkHoverTelemetry'), 'FLOATING', 'Hover telemetry HUD: a floating readout follows the pointer over the chart') },
+    { name: 'DOCK HUD', foot: 'CHART', find: 'pin dock hud pinned in scope', page: 'CHART', fill: (b) => toggle(b, $('chkDockHud'), 'PINNED', 'Dock HUD: the readout pinned inside the scope') },
     { name: 'CURSOR', foot: 'CHART', find: 'cursor trace line crosshair readout', page: 'CHART', fill: (b) => toggle(b, $('chkCursorTrace'), 'CROSSHAIR', 'Cursor trace line: crosshair readout') },
+    // ── MEMORY: the console's memory and the telemetry export (user, 2026-12-13: on the settings racks, not only in LOGGING) ──
+    { name: '.WBS', foot: 'CONSOLE MEMORY', find: 'console profile memory wbs yaml export import save load', page: 'MEMORY', fill: (b) => {
+      const ok = keys(b, [[$('btnExportWbs'), 'EXPORT'], [$('btnImportWbs'), 'IMPORT']], 1, 'set-big');
+      const f = $('inputImportWbs');
+      if (f) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(f); b.append(h); }
+      b.insertAdjacentHTML('beforeend', '<p class="set-says">the whole console, every page and the Tap\'s settings, in one .WBS file</p>');
+      return ok;
+    } },
+    { name: 'MEMORY', foot: 'STORAGE', find: 'memory storage permission consent local storage change', page: 'MEMORY', fill: (b) => {
+      mirror(b, $('consentStatusText'), 8, (t) => (/allow/i.test(t) ? 'ALLOWED' : /session/i.test(t) ? 'SESSION ONLY' : /prompt/i.test(t) ? 'ASKING' : t));
+      return keys(b, [[$('btnResetConsent'), 'CHANGE']]);
+    } },
+    { name: 'CSV', foot: 'DATA EXPORT', find: 'telemetry data export csv test super transient log', page: 'MEMORY', fill: (b) => {
+      const ok = keys(b, [[$('btnExportCsvTest'), 'EXPORT CSV'], [$('btnExportTransientLog'), 'TRANSIENT LOG']]);
+      b.insertAdjacentHTML('beforeend', '<p class="set-says">the telemetry as CSV · the super transient log</p>');
+      return ok;
+    } },
+    { name: 'HOURLY LOG', foot: 'DATA EXPORT', find: 'hourly telemetry log auto export', page: 'MEMORY', fill: (b) => toggle(b, $('chkAutoExportHourly'), 'HOURLY', 'Hourly telemetry log: auto-export every hour') },
   ];
 }
 
@@ -485,11 +565,7 @@ export function initSettingsModules(): void {
     // the Tap's own faces (sound server, Profile) stand after TEST MODE, as the modules they are
     if (d.name === 'TEST MODE') document.querySelectorAll<HTMLElement>('.tap-faces > .wbs-mod').forEach((f) => { f.dataset.setPage = 'TAP'; bay.append(f); });
   }
-  // the console memory and the data export wait here, hidden, for the LOGGING tab (logging-view.ts takes them)
-  const wait = document.createElement('div');
-  wait.className = 'set-hidden set-logging';
-  wait.append(...Array.from(grid.querySelectorAll('[data-logging-profile], [data-logging-move]')));
-  stage.append(bay, wait);
+  stage.append(bay);
   grid.remove();
   // a search hit on a setting: the switcher clicks its module (a synthetic click, never the user's own)
   bay.addEventListener('click', (e) => {
