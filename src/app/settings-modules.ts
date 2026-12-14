@@ -56,6 +56,8 @@ const DIAL: Rows = {
   auto: ['AUTO', 'MATCHED'], classic_buff: ['BUFF', 'CREAM'], parchment: ['AGED', 'PARCHMNT'], champagne: ['CHAMPGNE', 'METALLIC'],
   slate_neutral: ['SLATE', 'GREY'], dark_night: ['NIGHT', 'DIAL'], pure_white: ['WHITE', 'TECH'], mxl_blue: ['MXL', 'BLUE'],
 };
+const NEEDLE_TYPE: Rows = { auto: ['AUTO', 'MOVEMENT'], lance: ['LANCE', 'TEARDROP'], knife: ['KNIFE', 'EDGE'], blade: ['BLADE', 'FLAT'] };
+const NEEDLE_COLOR: Rows = { auto: ['AUTO', 'MOVEMENT'], black: ['BLACK'], white: ['WHITE'], orange: ['ORANGE'], red: ['RED'] };
 const ROWS: Record<string, Rows> = {
   selectSysAudioMode: { browser: ['TAB', 'AUDIO'], loopback: ['OS AUDIO', 'BRIDGE'], monitor: ['SCREEN', 'AUDIO'] },
   selectConsoleBackground: {
@@ -74,6 +76,8 @@ const ROWS: Record<string, Rows> = {
   selectPpmBallistics: { type2: ['SCALE 2', 'REF -8'], scale3: ['SCALE 3', 'CLEAN'], type1: ['TYPE I', 'DIN'], nordic: ['NORDIC', 'N9'], fast_peak: ['FAST', 'Q-PEAK'] },
   selectPeakSens: { '-6': ['-6 DB', 'LOW'], '-3': ['-3 DB', 'LEAD'], '0': ['0 DB', 'CAL'], '3': ['+3 DB', 'HIGH'] },
   selectPodScale: { log: ['LOG', 'R128'], vu: ['VU', 'SCALE'], peak: ['PEAK', 'DBFS'], tp: ['TRUE PK', 'DBTP'] },
+  selectVuNeedleType: NEEDLE_TYPE, selectPpmNeedleType: NEEDLE_TYPE,
+  selectVuNeedleColor: NEEDLE_COLOR, selectPpmNeedleColor: NEEDLE_COLOR,
   selectPodColors: { auto: ['AUTO', 'THEME'], classic: ['BROADCST', 'GREEN'], mxl_blue: ['MXL', 'BLUE'] },
   selectPodDecay: { type2: ['TYPE 2', '3.0 S'], type1: ['TYPE 1', '1.5 S'], vu: ['VU', '300 MS'], instant: ['INSTANT', '45 DB/S'] },
   selectVfdMetric: { lufs: ['LUFS', 'INTEG'], lus: ['LU S', '3 S'], lum: ['LU M', '400 MS'], lui: ['LU I', 'TARGET'], lra: ['LRA', 'RANGE'] },
@@ -518,21 +522,25 @@ function defs(): Def[] {
     // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
     // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter
     // sample"). The old PREVIEW and its VU / PPM / BAR keys are hidden (kept for their ids). ──
-    { name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp mxl blue colour dial face background green needle relative', page: 'METERS', fill: (b) => {
+    { name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background green needle relative', page: 'METERS', fill: (b) => {
       meterHead(b, 'vu');
       const ok = col(b, 'MOVEMENT', (c) => choice(c, $('selectMeterStyle'), 'VU meter movement', true));
       col(b, 'BALLISTICS', (c) => choice(c, $('selectVuBallistics'), 'VU ballistics', true));
       col(b, 'LAMP', (c) => choice(c, $('selectLampColor'), 'VU meter lighting', true));
       col(b, 'DIAL', (c) => choice(c, $('selectDialBackground'), 'VU meter dial face', true));
-      col(b, 'NEEDLE', (c) => toggle(c, $('chkRelNeedle'), 'GREEN NEEDLE', 'Green needle: each channel as a % of the stronger'));
+      col(b, 'NEEDLE', (c) => choice(c, $('selectVuNeedleType'), 'VU needle type', true));
+      col(b, 'COLOUR', (c) => choice(c, $('selectVuNeedleColor'), 'VU needle colour', true));
+      col(b, 'RELATIVE', (c) => toggle(c, $('chkRelNeedle'), 'GREEN NEEDLE', 'Green needle: each channel as a % of the stronger'));
       return ok;
     } },
-    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 2, find: 'ppm meter preview lighting lamp mxl blue dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
+    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 2, find: 'ppm meter preview lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
       meterHead(b, 'ppm');
       const ok = col(b, 'LAMP', (c) => choice(c, $('selectPpmLampColor'), 'PPM meter lighting', true));
       col(b, 'DIAL', (c) => choice(c, $('selectPpmDialBackground'), 'PPM meter dial face', true));
       col(b, 'SCALE', (c) => choice(c, $('selectPpmBallistics'), 'PPM ballistics standard / scale', true));
       col(b, 'PEAK TRIM', (c) => choice(c, $('selectPeakSens'), 'Peak sensitivity trim', true));
+      col(b, 'NEEDLE', (c) => choice(c, $('selectPpmNeedleType'), 'PPM needle type', true));
+      col(b, 'COLOUR', (c) => choice(c, $('selectPpmNeedleColor'), 'PPM needle colour', true));
       return ok;
     } },
     { name: 'BAR', foot: 'BARGRAPH · POD-22', units: 2, find: 'bargraph pod-22 preview colours colors mxl blue green scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
@@ -693,13 +701,19 @@ function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
   // the dock switch stays (its config and its sync read it); the HUD's own dock key sets it
   const dock = $('chkDockHud');
   if (dock) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(dock.closest('label') ?? dock); cb.append(h); }
-  bay.append(close, ...mods);
+  bay.append(close);
+  // The modules stand in METERS; the open panel borrows them and gives them back where they stood.
+  const marks = mods.map(() => document.createComment('loudness setting'));
+  const borrow = (open: boolean) => mods.forEach((m, i) => {
+    if (open) { m.replaceWith(marks[i]!); bay.append(m); } else if (marks[i]!.parentNode) marks[i]!.replaceWith(m);
+  });
   st.append(bay);
   if (getComputedStyle(st).position === 'static') st.style.position = 'relative';
   const keysOf = () => document.querySelectorAll<HTMLElement>(LZ_HOLD);
   keysOf().forEach((k) => { if (!k.dataset.view) { k.classList.add('set-hold'); k.title = 'Hold for the LOUDNESS settings'; } });
   const set = (open: boolean) => {
     if (open) showMode('loudness');
+    if (open === bay.hidden) borrow(open);
     bay.hidden = !open;
     keysOf().forEach((k) => k.classList.toggle('set-held', open));
     if (open) syncAll();
@@ -745,8 +759,15 @@ export function initSettingsModules(): void {
   const away: Record<'INPUTS' | 'LOUDNESS', HTMLElement[]> = { INPUTS: [], LOUDNESS: [] };
   let page: Page | '' = '';
   const put = (m: HTMLElement, pg: Page) => {
+    // The chart's settings stand in METERS, their own rack (user, 2026-12-13: "the loudness meter over time settings
+    // should be here as well"); holding LOUDNESS borrows them into its panel (homeLoudness).
+    if (pg === 'LOUDNESS') {
+      away.LOUDNESS.push(m);
+      if (away.LOUDNESS.length === 1) { m.dataset.rackBreak = 'rack'; m.dataset.rackGroup = 'METERS'; m.dataset.rackGroupName = 'METERS'; }
+      pg = 'METERS';
+    }
     m.dataset.setPage = pg;
-    if (pg === 'INPUTS' || pg === 'LOUDNESS') { m.dataset.findIn = pg; away[pg].push(m); return; }
+    if (pg === 'INPUTS') { m.dataset.findIn = pg; away[pg].push(m); return; }
     // each card its own rack, named: a tab holds as many whole racks as fit one above the other (rack-ratio.ts groups)
     if (pg !== page) { m.dataset.rackBreak = 'rack'; m.dataset.rackGroup = pg; m.dataset.rackGroupName = pg; page = pg; }
     bay.append(m);

@@ -25,6 +25,7 @@ import { restAngle } from '../lib/scale-math';
 import type { PolarFn, ArcFn } from '../lib/svg';
 import { mxlVariant, mxlGain, type MxlVariant } from './mxl-variants';
 import type { FaceCtx } from '../faces/face-types';
+import { pickNeedle, squareNeedle } from './needle-pick';
 import { renderVuScale } from '../../../../VU.WBSps.ca/web/faces/vu-scale';
 import { renderPpmFace } from '../../../../PPM.WBSps.ca/web/faces/index';
 
@@ -126,17 +127,39 @@ export function mxlSquareGeom(cx: number, cy: number, v: MxlVariant = mxlVariant
   return { ox, oy, side, pivot: [cx, cy], face, k: (CENTRE_SCALE * side) / R, turn: 0, gain, variant: v };
 }
 
-/** Gives a flat pointer up from (px, py): a broad body, a short step, a fine tip on the tick ends. */
-function squareNeedle(px: number, py: number, len: number, fill: string, line: string): NeedleParts {
-  const tip = len * 0.13, step = len * 0.03;
-  const yb = py - (len - tip - step), ys = py - (len - tip), yt = py - len;
-  const pts = (dx: number) =>
-    `${px - 4.6 + dx},${py} ${px + 4.6 + dx},${py} ${px + 3.8 + dx},${yb} ${px + 1.5 + dx},${ys} ${px + 1.1 + dx},${yt} ${px - 1.1 + dx},${yt} ${px - 1.5 + dx},${ys} ${px - 3.8 + dx},${yb}`;
-  return {
-    shadow: `<polygon points="${pts(3)}" transform="translate(0 4)" fill="rgba(0,0,0,0.38)"/>`,
-    body: `<polygon points="${pts(0)}" fill="${fill}"/>
-          <line x1="${px}" y1="${py}" x2="${px}" y2="${ys}" stroke="${line}" stroke-width="1.2"/>`
-  };
+/**
+ * The trim of the housing (the sloped mask, the cover plate, the zero screw's ring, the face's edge) in the theme:
+ * MXL blue in the MXL theme, black in a dark theme, white in a light one (user, 2026-12-13: "the blue bezel should
+ * follow the theme... I would go with black for dark and white for others"). Each MXL blue of the trim maps to its
+ * shade; the face (faceStops) is the lamp's and stays.
+ */
+const TRIM: Record<'dark' | 'light', Record<string, string>> = {
+  dark: {
+    '#091538': '#0b0c0e', '#11265f': '#1d1f23', '#0a173c': '#0d0e10', '#12285f': '#1f2125', '#18347a': '#24272c', '#22428f': '#2e3137',
+    '#1a377e': '#25282d', '#244594': '#30333a', '#13306f': '#16181b', '#24479a': '#34373d', '#1a3a84': '#26292e', '#122c68': '#1a1c20',
+    '#0c1f4d': '#08090a', '#16316f': '#1a1c1f', '#0a1a44': '#060708',
+  },
+  light: {
+    '#091538': '#b9bab5', '#11265f': '#d6d7d2', '#0a173c': '#bdbeb9', '#12285f': '#d9dad5', '#18347a': '#e6e7e2', '#22428f': '#f3f3ef',
+    '#1a377e': '#e8e9e4', '#244594': '#f6f6f2', '#13306f': '#dcdcd7', '#24479a': '#fafaf7', '#1a3a84': '#ecece7', '#122c68': '#d8d8d3',
+    '#0c1f4d': '#8f908b', '#16316f': '#e2e2dd', '#0a1a44': '#7d7e79',
+    // the black bezel around the mask, white too (user, 2026-12-13: "there also seems to be a black mask there as well")
+    '#181a1d': '#d4d5d0', '#383c42': '#f4f4f0', '#17191c': '#c6c7c2', '#141619': '#bfc0bb', '#2a2d32': '#e0e1dc',
+    '#2c3035': '#eaeae6', '#16181b': '#c9cac5', '#2f3338': '#e4e5e0', '#454a52': '#a9aaa5', '#1c1d1f': '#d4d5d0',
+    '#0e0e10': '#9d9e99', '#2c2d30': '#c3c4bf',
+  },
+};
+/** Gives the trim of the theme: null in MXL (its blue), else dark or light. */
+function trimOf(): Record<string, string> | null {
+  const c = typeof document !== 'undefined' ? document.body?.classList : undefined;
+  if (!c || c.contains('theme-mxl')) return null;
+  const light = c.contains('theme-wbs-ca') || c.contains('theme-wbs-uk') || (c.contains('theme-mccurdy') && !c.contains('theme-mccurdy-dark'));
+  return TRIM[light ? 'light' : 'dark'];
+}
+/** Puts the theme's trim on a drawing of the housing. */
+function trimmed(svg: string): string {
+  const t = trimOf();
+  return t ? svg.replace(/#[0-9a-f]{6}\b/gi, (m) => t[m.toLowerCase()] ?? m) : svg;
 }
 
 /**
@@ -196,12 +219,6 @@ export function housingBack(id: number, isPowered: boolean, caption: string, rig
       <path d="M118,115 H842 V136 H138 V845 H118 Z" fill="#000" opacity="0.16"/>
       <path d="M118,115 H842 V124 H126 V845 H118 Z" fill="#000" opacity="0.22"/>
       ${captionText(right ? 784 : 176, 290, 68, caption, right ? 'end' : 'start', ' letter-spacing="1"', ink)}
-      <g transform="translate(${right ? 698 : 152} 795)" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
-        <path d="M4,22 V10 A6,6 0 0 1 16,10 V22"/><rect x="7.5" y="13" width="5" height="9" stroke-width="1.4"/>
-        <g transform="translate(30 0)"><path d="M2,8 Q8,15 2,22"/><path d="M22,8 Q16,15 22,22"/><circle cx="12" cy="15" r="6.5"/></g>
-        <path d="M62,15 Q66,9 70,15 T78,15" stroke-width="2"/>
-        <g transform="translate(92 0)"><line x1="2" y1="22" x2="18" y2="22" stroke-width="2"/><line x1="10" y1="6" x2="10" y2="22" stroke-width="2"/></g>
-      </g>
       <g class="xtm-btn dial-logo-interactive" data-btn="CYCLE_STYLE" style="cursor: pointer;" transform="translate(${right ? 381 : 497} 791)">
         <title>Click to cycle meter styles | Ctrl+Alt+Click for Dual Meter mode</title>
         <rect x="0" y="0" width="82" height="31" rx="3" fill="${WHITE}"/>
@@ -360,7 +377,7 @@ export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: '
   s += isPpm ? renderPpmFace(ctx, ppmStandard, isBlackPpm) : renderVuScale(ctx);
   s += `</g>`;
 
-  const needle = isPpm ? squareNeedle(cx, PY, R + 22, '#ffd600', '#fffbe6') : squareNeedle(cx, PY, R + 22, '#f4f7ff', '#9fb6e6');
+  const needle = pickNeedle(isPpm, cx, PY, R, isPpm ? squareNeedle(cx, PY, R + 22, '#ffd600', '#fffbe6') : squareNeedle(cx, PY, R + 22, '#f4f7ff', '#9fb6e6'));
   s += `<g clip-path="url(#xmc${id})" pointer-events="none"><g transform="${movement}">
       <g id="xtm_needle_${id}" transform="rotate(${rest} ${cx} ${PY})">${needle.shadow}${needle.body}</g>`;
   // The green needle on the VU meters: this channel as a percentage of the stronger channel (runtime/needles.ts).
@@ -374,5 +391,5 @@ export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: '
 
   s += quad ? `<g transform="${housing}" pointer-events="none">${housingFront(id, !!v.cover, !!v.right)}</g>` : `<g pointer-events="none">${centreHousingFront(id, g)}</g>`;
   s += `</g>`;
-  return s;
+  return trimmed(s);
 }

@@ -36,6 +36,7 @@ import { bindAudioCallbacks, initDeviceScan, initDeviceSelector } from './app/de
 import { initInputMonitor } from './app/input-monitor';
 import { initMeterStyle, applyModeMeter } from '../VU.WBSps.ca/web/settings/meter-style';
 import { initLampMemory } from './app/lamp-memory';
+import { initNeedleOptions } from './app/needle-options';
 import { initFilterTerm } from './app/filter-term';
 import { initPpmStandard } from '../PPM.WBSps.ca/web/settings/ppm-standard';
 import { initScopeOptions } from '../Loudness.WBSps.ca/web/settings/scope-options';
@@ -461,6 +462,7 @@ export async function initApp(): Promise<void> {
   initInputMonitor(ctx, refs);
   initMeterStyle(ctx, refs);
   initLampMemory(ctx, refs);
+  initNeedleOptions(ctx);
   initFilterTerm(ctx, refs);
   initPodScaleAndHold(ctx, refs);
   initPpmStandard(ctx, refs);

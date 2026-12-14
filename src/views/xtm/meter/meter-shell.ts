@@ -22,6 +22,7 @@ import { chamberShadows, bezelRim } from './chamber';
 import { meterChin } from './meter-chin';
 import { renderGlassShatter } from './shatter';
 import { renderMxlSquareMeter } from './mxl-square';
+import { pickNeedle } from './needle-pick';
 
 /**
  * Gives the SVG of meter `id` at cx, cy: a VU or PPM movement with its lamp, scale, logos, needle and bezel.
@@ -110,7 +111,7 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
         </g>`;
 
   // The turning needle group (the runtime sets its transform).
-  const needle = isPpm ? style.ppmNeedle(px, py, R) : style.vuNeedle(px, py, R);
+  const needle = pickNeedle(isPpm, px, py, R, isPpm ? style.ppmNeedle(px, py, R) : style.vuNeedle(px, py, R));
   s += renderNeedleGroup(id, restAngle(isFisam), px, py, needle);
   // The green needle on the VU meters (each VU face has the 0-100 % modulation scale): short, its tip at those
   // numbers. It shows this channel as a percentage of the stronger channel (runtime/needles.ts).
