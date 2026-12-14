@@ -23,10 +23,22 @@ import { inputPending } from '../app/after-paint';
 /** A callback for a change of show state. */
 type Fn = (shown: boolean) => void;
 /** The state of one watched element: on screen (seen), on screen and tab showing (on), and its callbacks. */
-interface Watch { seen: boolean; on: boolean; fns: Set<Fn> }
+interface Watch { seen: boolean; on: boolean; fns: Set<Fn>; box: Element }
 
 /** All watched elements. */
 const watched = new Map<Element, Watch>();
+/** The watches of each observed box (a box serves itself and its display: contents wrappers). */
+const byBox = new Map<Element, Set<Watch>>();
+/**
+ * Gives the element to observe for `el`: itself, or for a wrapper styled display: contents (inline), the nearest
+ * parent with a box. Why: an element with no box never intersects, so its timers never ran (the LOUDSPEAKERS zones and
+ * GEQ rack are such wrappers in one stage, XTM.WBSps.ca#139). The inline style only: no style recalc is forced.
+ */
+const boxOf = (el: Element): Element => {
+  let b = el;
+  while (b.parentElement && (b as HTMLElement).style?.display === 'contents') b = b.parentElement;
+  return b;
+};
 /** True while the browser tab shows. */
 let page = typeof document === 'undefined' ? true : !document.hidden;
 
@@ -45,10 +57,10 @@ const observer = (): IntersectionObserver => {
   if (io) return io;
   io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      const w = watched.get(e.target);
-      if (!w) continue;
-      w.seen = e.isIntersecting;
-      settle(w);
+      for (const w of byBox.get(e.target) ?? []) {
+        w.seen = e.isIntersecting;
+        settle(w);
+      }
     }
   });
   document.addEventListener('visibilitychange', () => {
@@ -80,9 +92,11 @@ export function drawWhenShown(el: Element, fn: () => void): () => void {
 export function onShown(el: Element, fn: Fn): () => void {
   let w = watched.get(el);
   if (!w) {
-    w = { seen: false, on: false, fns: new Set() };
+    w = { seen: false, on: false, fns: new Set(), box: boxOf(el) };
     watched.set(el, w);
-    observer().observe(el);
+    const set = byBox.get(w.box);
+    if (set) { set.add(w); w.seen = [...set].some((o) => o.seen); settle(w); }
+    else { byBox.set(w.box, new Set([w])); observer().observe(w.box); }
   }
   w.fns.add(fn);
   if (w.on) fn(true);
@@ -90,7 +104,12 @@ export function onShown(el: Element, fn: Fn): () => void {
   return () => {
     if (!me.fns.delete(fn)) return;
     if (me.on) fn(false);
-    if (!me.fns.size) { watched.delete(el); io?.unobserve(el); }
+    if (!me.fns.size) {
+      watched.delete(el);
+      const set = byBox.get(me.box);
+      set?.delete(me);
+      if (set && !set.size) { byBox.delete(me.box); io?.unobserve(me.box); }
+    }
   };
 }
 
