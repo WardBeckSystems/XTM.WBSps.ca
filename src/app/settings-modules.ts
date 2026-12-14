@@ -802,7 +802,10 @@ export function initSettingsModules(): void {
     if (pg !== page) { m.dataset.rackBreak = 'rack'; m.dataset.rackGroup = pg; m.dataset.rackGroupName = pg; page = pg; }
     bay.append(m);
   };
-  for (const d of defs()) {
+  // the modules by tab, each tab's in their own order: a CONSOLE module written after the meters (MEMORY) still stands
+  // in the CONSOLE rack, so a tab name comes once (issue #148: CONSOLE | METERS | METERS | CONSOLE)
+  const order = (d: Def) => { const i = PAGES.indexOf((d.page === 'LOUDNESS' ? 'METERS' : d.page) as typeof PAGES[number]); return i < 0 ? PAGES.length : i; };
+  for (const d of defs().map((d, i) => [d, i] as const).sort(([a, i], [b, j]) => order(a) - order(b) || i - j).map(([d]) => d)) {
     const [m, body] = shell(d);
     if (d.fill(body, m) === false) continue;
     if (d.name !== 'FIND') {

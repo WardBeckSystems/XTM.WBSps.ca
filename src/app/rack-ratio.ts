@@ -405,7 +405,17 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     // RECEIVERS 1-2 · 3-4 …, the number keys (data-rack-page-nums) the ranges (user, 2026-12-13: "receivers 1-8 and 9-16")
     const prefix = stage.dataset.rackGroupRange;
     const range = (x: string[]) => (x.length > 1 ? `${x[0]}-${x[x.length - 1]}` : x[0] ?? '');
-    const n = prefix ? names.map((x) => `${prefix} ${range(x)}`).join('|') : names.map((x) => x.join(' · ')).join('|');
+    // A name once a tab (two groups of one name on a tab: METERS · METERS), and a tab whose name an earlier tab has is
+    // numbered (SETTINGS' chart rack run over: METERS, METERS 2; as a named tab run over, RAV2SAP 2; issue #148)
+    const seen = new Map<string, number>();
+    const own = (x: string[]) => {
+      const t = [...new Set(x)].join(' · ');
+      if (!t) return t;
+      const k = (seen.get(t) ?? 0) + 1;
+      seen.set(t, k);
+      return k > 1 ? `${t} ${k}` : t;
+    };
+    const n = prefix ? names.map((x) => `${prefix} ${range(x)}`).join('|') : names.map(own).join('|');
     if (prefix) stage.dataset.rackPageNums = names.map(range).join('|');
     if (stage.dataset.rackPageNames !== n) { stage.dataset.rackPageNames = n; stage.dataset.rackPages = ''; }
     stage.dataset.rackPageGroups = keys.join('|');
