@@ -78,6 +78,12 @@ select.dm-hidden-select { display: none !important; }
 .dm-step .dm-step-scr.dm-lit:hover, .dm-step .dm-step-scr.dm-lit:focus-visible { outline-color: rgba(57, 255, 110, 0.55); }
 .dm-step .dm-step-scr .dm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dm-step .dm-step-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: 8em; }
+/* Sticky east west for the ring screens too (user, 2026-12-13/14; Signal-Presence#1, the M458S): on a module face the
+   ring screen and its BACK / NEXT keys reach across the row like the label screens (.dm-name above). Why: one rule for
+   every module (M458S, Generators bit sets, Cinema, MIDI, SETTINGS, M470R mic rings), not a max-width:none in each.
+   :where() keeps the weight of the 8em rule above, so this rule wins by coming after it, and a module rule that wants a
+   narrower ring still wins. Off a module face (drawers, menus) the ring keeps its 8em. */
+:where(.wbs-mod) .dm-step .dm-step-scr, :where(.wbs-mod) .dm-step .dm-step-keys { max-width: none; }
 
 /* Naming a screen (src/views/xtm/lib/dot-keyboard.ts): the red screen as it is typed, a QWERTY of square white keys */
 .dm-kbd-back { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
