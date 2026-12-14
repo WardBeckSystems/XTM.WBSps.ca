@@ -103,41 +103,117 @@ def ensure_remote_dir(ftp, remote_path):
                 except Exception:
                     raise e
 
-def upload_tree(ftp, local_dir, remote_base):
-    """Recursively upload all files from local_dir to remote_base."""
-    uploaded_files = []
-    total_bytes = 0
+# Root files that point at (or decide when to fetch) the hashed bundles. They go up LAST, in this
+# order, so a visitor never gets a new index.html / version.json / service worker that names assets
+# not yet on the server (#147). version.json is the very last: the page's update check reads it.
+LAST_FILES = ('sw.js', 'manifest.json', 'controls.html', 'index.html', 'version.json')
 
+# Socket timeouts (seconds): control/small files, and files over BIG_FILE_BYTES.
+FTP_TIMEOUT = 15
+BIG_FILE_BYTES = 250 * 1024
+BIG_FILE_TIMEOUT = 120
+STOR_ATTEMPTS = 3
+
+
+def collect_upload_files(local_dir):
+    """List (rel_dir, filename, local_path) to upload, in upload order.
+
+    Same ignore rules as always (IGNORE_ITEMS, dotfiles skipped except .htaccess). Everything keeps
+    the os.walk / sorted order except the root-level LAST_FILES, which are moved to the end in
+    LAST_FILES order.
+    """
+    entries = []
     for root, dirs, files in os.walk(local_dir):
         # Filter out ignored directories
-        dirs[:] = [d for d in dirs if d not in IGNORE_ITEMS and not d.startswith('.')]
-
+        dirs[:] = sorted(d for d in dirs if d not in IGNORE_ITEMS and not d.startswith('.'))
         rel_dir = os.path.relpath(root, local_dir).replace('\\', '/')
-        if rel_dir == '.':
-            target_remote = remote_base
-        else:
-            target_remote = f"{remote_base.rstrip('/')}/{rel_dir}"
-
-        ensure_remote_dir(ftp, target_remote)
-
         for fn in sorted(files):
             if fn in IGNORE_ITEMS or fn.startswith('.'):
                 if fn != '.htaccess':
                     continue
+            entries.append((rel_dir, fn, os.path.join(root, fn)))
 
-            local_path = os.path.join(root, fn)
-            file_size = os.path.getsize(local_path)
-            rel_file = os.path.relpath(local_path, local_dir).replace('\\', '/')
+    def last_rank(item):
+        rel_dir, fn, _ = item
+        if rel_dir == '.' and fn in LAST_FILES:
+            return 1 + LAST_FILES.index(fn)
+        return 0
 
-            print(f"  ▲ Uploading {rel_file} ({file_size:,} bytes)...", end="", flush=True)
+    # sorted() is stable: rank-0 files keep their walk order.
+    return sorted(entries, key=last_rank)
+
+
+def _cwd_path(ftp, remote_dir):
+    """cwd to an existing remote_dir (absolute)."""
+    ftp.cwd('/')
+    for part in [p for p in remote_dir.strip('/').split('/') if p]:
+        ftp.cwd(part)
+
+
+def _stor_with_retry(ftp, reconnect, remote_dir, fn, local_path):
+    """STOR one file, up to STOR_ATTEMPTS tries. Returns the (possibly new) ftp connection.
+
+    On a timeout, TLS error, temporary FTP error (4xx) or socket error the connection is dropped,
+    reconnect() opens and logs in a fresh one (same FTPS / plain mode as the first), and the file
+    is sent again from the start. Permanent errors (5xx) are raised at once.
+    """
+    size = os.path.getsize(local_path)
+    timeout = BIG_FILE_TIMEOUT if size > BIG_FILE_BYTES else FTP_TIMEOUT
+    broken = False
+    for attempt in range(1, STOR_ATTEMPTS + 1):
+        try:
+            if broken:
+                ftp = reconnect()
+                _cwd_path(ftp, remote_dir)
+                broken = False
+            if ftp.sock is not None:
+                ftp.sock.settimeout(timeout)
+            ftp.timeout = timeout  # storbinary's data socket uses ftp.timeout
             with open(local_path, 'rb') as f:
                 ftp.storbinary(f"STOR {fn}", f)
-            print(" [OK]")
+            return ftp
+        except (ftplib.error_temp, ssl.SSLError, TimeoutError, OSError, EOFError) as e:
+            if attempt == STOR_ATTEMPTS or reconnect is None:
+                raise
+            print(f" [retry {attempt}/{STOR_ATTEMPTS - 1}: {e}]", end="", flush=True)
+            try:
+                ftp.close()
+            except Exception:
+                pass
+            broken = True
+            time.sleep(2 * attempt)
+    return ftp
 
-            uploaded_files.append(rel_file)
-            total_bytes += file_size
 
-    return uploaded_files, total_bytes
+def upload_tree(ftp, local_dir, remote_base, reconnect=None):
+    """Upload every file from local_dir to remote_base: assets first, root entry files last.
+
+    Returns (uploaded_files, total_bytes, ftp) — ftp may be a new connection after a retry.
+
+    It never deletes anything on the server, on purpose: old hashed assets stay so a page left open
+    on the previous version can still load its lazy chunks.
+    """
+    uploaded_files = []
+    total_bytes = 0
+    current_remote = None
+
+    for rel_dir, fn, local_path in collect_upload_files(local_dir):
+        target_remote = remote_base if rel_dir == '.' else f"{remote_base.rstrip('/')}/{rel_dir}"
+        if target_remote != current_remote:
+            ensure_remote_dir(ftp, target_remote)
+            current_remote = target_remote
+
+        file_size = os.path.getsize(local_path)
+        rel_file = fn if rel_dir == '.' else f"{rel_dir}/{fn}"
+
+        print(f"  ▲ Uploading {rel_file} ({file_size:,} bytes)...", end="", flush=True)
+        ftp = _stor_with_retry(ftp, reconnect, target_remote, fn, local_path)
+        print(" [OK]")
+
+        uploaded_files.append(rel_file)
+        total_bytes += file_size
+
+    return uploaded_files, total_bytes, ftp
 
 def verify_site(url, expected_str="Ward-Beck Systems"):
     """Verify that the site responds over HTTPS."""
@@ -269,6 +345,31 @@ def perf_check(dist: Path):
         print(f"  ⚠ Perf budget not measured (exit {res.returncode}): {res.stderr.strip()[:300]}")
 
 
+def connect(host, port, user, password, plain=False, quiet=False):
+    """Open and log in an FTP session: FTPS with a TLS data channel (prot_p), or plain FTP when
+    plain=True (only ever after --insecure-ftp). Used by main() and by the upload retry path."""
+    ftp = ftplib.FTP() if plain else ftplib.FTP_TLS()
+    try:
+        ftp.connect(host, port, timeout=FTP_TIMEOUT)
+        banner = ftp.getwelcome()
+        if not quiet:
+            print(f"Connected: {banner.splitlines()[0] if banner else 'OK'}")
+            print(f"Authenticating as {user}{' (in the clear)' if plain else ''}...")
+        ftp.login(user, password)
+        if not plain:
+            ftp.prot_p()
+        if not quiet:
+            print("Authentication successful (unencrypted)." if plain
+                  else "FTPS authentication successful (TLS data channel secured)!")
+        return ftp
+    except Exception:
+        try:
+            ftp.close()
+        except Exception:
+            pass
+        raise
+
+
 def main():
     creds = load_env_credentials()
 
@@ -351,35 +452,23 @@ def main():
         sys.exit(1)
 
     print(f"\nConnecting to {args.host}:{args.port} via FTPS (TLS)...")
+    plain = False
     try:
-        ftp = ftplib.FTP_TLS()
-        ftp.connect(args.host, args.port, timeout=15)
-        banner = ftp.getwelcome()
-        print(f"Connected: {banner.splitlines()[0] if banner else 'OK'}")
-
-        print(f"Authenticating as {args.user}...")
-        ftp.login(args.user, args.password)
-        ftp.prot_p()
-        print("FTPS authentication successful (TLS data channel secured)!")
+        ftp = connect(args.host, args.port, args.user, args.password)
     except Exception as e_tls:
         # No silent fallback: plain FTP sends the password in the clear. Only --insecure-ftp allows it.
-        try:
-            ftp.close()
-        except Exception:
-            pass
         if not args.insecure_ftp:
             print(f"❌ FTPS failed: {e_tls}\n   Nothing uploaded; the password was not sent. "
                   "(--insecure-ftp would send it unencrypted.)", file=sys.stderr)
             sys.exit(2)
         print(f"⚠ WARNING: FTPS failed ({e_tls}). --insecure-ftp: connecting via PLAIN FTP — "
               "the password and every file travel UNENCRYPTED.", file=sys.stderr)
-        ftp = ftplib.FTP()
-        ftp.connect(args.host, args.port, timeout=15)
-        banner = ftp.getwelcome()
-        print(f"Connected: {banner.splitlines()[0] if banner else 'OK'}")
-        print(f"Authenticating as {args.user} (in the clear)...")
-        ftp.login(args.user, args.password)
-        print("Authentication successful (unencrypted).")
+        plain = True
+        ftp = connect(args.host, args.port, args.user, args.password, plain=True)
+
+    def reconnect():
+        # Same mode as the first connection: FTPS + prot_p, or plain only if --insecure-ftp chose it.
+        return connect(args.host, args.port, args.user, args.password, plain=plain, quiet=True)
 
     try:
 
@@ -405,7 +494,8 @@ def main():
 
         # Deploy files into target
         print(f"\nDeploying hosted application files from '{upload_source}' to '{remote_target}'...")
-        files_uploaded, bytes_uploaded = upload_tree(ftp, upload_source, remote_target)
+        files_uploaded, bytes_uploaded, ftp = upload_tree(ftp, upload_source, remote_target,
+                                                          reconnect=reconnect)
         print(f"✔ Completed '{remote_target}': {len(files_uploaded)} files ({bytes_uploaded:,} bytes)")
 
         # wbsps.ca itself serves XTM/ through the account root's .htaccess (wbsps-root.htaccess)
