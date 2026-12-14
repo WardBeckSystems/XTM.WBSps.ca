@@ -453,30 +453,34 @@ function defs(): Def[] {
   return [
     // ── CONSOLE ── what people say first (user, 2026-12-13: "the testimonials become the first module"; testimonials.ts fills it)
     { name: 'QUOTES', foot: 'WHAT PEOPLE SAY', units: 2, find: 'testimonials what people say quotes comments', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-quote-home"></div>'; } },
-    { name: 'FIND', foot: 'SETTINGS', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-find-home"></div>'; } },
-    // the look (user, 2026-12-13: "one module for the theme", then "one module wide, with a red select button"): the
-    // theme on a ring, SELECT applies it; the tape and the magnifier beside it, one wide each
-    { name: 'THEME', foot: 'LOOK AND FEEL', find: 'theme console look style skin', page: 'CONSOLE', fill: (b) => choice(b, $('selectConsoleBackground'), 'Theme', true, true) },
-    { name: 'TAPE', foot: 'LABELS', find: 'tape style masking labels handwritten', page: 'CONSOLE', fill: (b) => {
-      const k = $('tapeStyleKeys');
-      if (!k) return false;
-      bare(k);
-      k.classList.remove('scope-tabs-group', 'tape-style-keys');
-      k.classList.add('set-tape');
-      k.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((t) => { t.classList.remove('scope-tab-btn'); t.classList.add('wbs-key'); });
-      b.append(k);
-      return true;
-    } },
-    { name: 'MAGNIFIER', foot: 'HOVER', find: 'magnifier hover lens zoom', page: 'CONSOLE', fill: (b) => toggle(b, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters') },
-    // the line's three switches on one module (user, 2026-12-13: "one module of buttons"): the input's rumble cut and
-    // load, the outputs' soft start; each still found by its own name
-    { name: 'LINE', foot: 'HPF · LOAD · SOFT START', find: 'line input output hardware', page: 'CONSOLE',
-      also: [['HPF', 'high-pass filter 80 hz rumble'], ['600 OHM', 'termination load 600 low-z bridging'], ['SOFT START', 'monitor overload protection soft start fade up limiter']],
-      fill: (b) => {
-        const h = toggle(b, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut');
-        const t = toggle(b, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)');
-        const s0 = toggle(b, $('chkSoftStart'), 'SOFT START', $('chkSoftStart')?.closest('label')?.title || 'Every M475A feed fades up from -40 dB over 3 s when it starts');
-        return h || t || s0;
+    // the look, the labels, the magnifier and the line, one module 2 wide, a column each (user, 2026-12-13: "make this
+    // one modules"; before: "one module for the theme … with a red select button", the line "one module of buttons").
+    // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Esc closes.
+    { name: 'CONSOLE', foot: 'LOOK · LABELS · HOVER · LINE', units: 2, find: 'theme console look style skin tape style masking labels handwritten magnifier hover lens zoom line input output hardware', page: 'CONSOLE',
+      also: [['THEME', 'theme console look style skin'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom'], ['LINE', 'line input output hardware'],
+        ['HPF', 'high-pass filter 80 hz rumble'], ['600 OHM', 'termination load 600 low-z bridging'], ['SOFT START', 'monitor overload protection soft start fade up limiter']],
+      fill: (b, m) => {
+        m.classList.add('set-meter');
+        return [
+          col(b, 'THEME', (c) => choice(c, $('selectConsoleBackground'), 'Theme', true, true)),
+          col(b, 'TAPE', (c) => {
+            const k = $('tapeStyleKeys');
+            if (!k) return false;
+            bare(k);
+            k.classList.remove('scope-tabs-group', 'tape-style-keys');
+            k.classList.add('set-tape');
+            k.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((t) => { t.classList.remove('scope-tab-btn'); t.classList.add('wbs-key'); });
+            c.append(k);
+            return true;
+          }),
+          col(b, 'MAGNIFIER', (c) => toggle(c, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters')),
+          col(b, 'LINE', (c) => {
+            const h = toggle(c, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut');
+            const t = toggle(c, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)');
+            const s0 = toggle(c, $('chkSoftStart'), 'SOFT START', 'Soft start: every feed fades up over 3 s');
+            return h || t || s0;
+          }),
+        ].some(Boolean);
       } },
     // ── INPUTS ▸ BROWSER, beside the WEB BROWSER RECEIVER (user, 2026-12-13): the page's own audio source and how it hears the system ──
     { name: 'INPUT', foot: 'AUDIO DEVICE', find: 'audio input device soundcard source', page: 'INPUTS', fill: (b) => {

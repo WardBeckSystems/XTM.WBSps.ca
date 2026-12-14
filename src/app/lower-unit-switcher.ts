@@ -1190,11 +1190,13 @@ export function initLowerUnitSwitcher(): void {
   if (settingsStage) {
     const x = Object.assign(document.createElement('button'), { type: 'button', className: 'settings-close', title: 'Close (Esc)', textContent: '✕' });
     x.setAttribute('aria-label', 'Close the settings');
-    // in the FIND module of the settings racks when there is one (src/app/settings-modules.ts), else atop the page
-    (settingsStage.querySelector<HTMLElement>('.set-find-home') ?? settingsStage).prepend(x);
+    // in the FIND module of the settings racks when there is one; none now (user, 2026-12-13, on FIND: "this is not
+    // needed"): then no key and no search here, Esc and the gear still close
+    const findHome = settingsStage.querySelector<HTMLElement>('.set-find-home');
+    if (findHome) findHome.prepend(x);
     // FIND at the head of the page, always, whatever the footer's rows (product review S6, XTM#55: on two rows the
     // bar hides its FIND, the owner's rule): the same search over the same keys, a hit opens its view
-    if (menu) {
+    if (menu && findHome) {
       const sf = makeFind(menu, () => {});
       sf.className = 'settings-find';
       x.after(sf);
