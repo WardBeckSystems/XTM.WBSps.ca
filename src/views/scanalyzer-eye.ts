@@ -188,6 +188,10 @@ export class ScanalyzerEye {
       const base = rOuter - (c + 0.5) * bandH;
       const reach = bandH * 0.5;
       ctx.strokeStyle = chCols[c % chCols.length];
+      // Solid (user, 2026-12-13: "the eye should be solid"): each bin's tick is as wide as its share of the circle,
+      // so the ticks touch and the band reads as one filled envelope, not a ring of dots.
+      ctx.lineCap = 'butt';
+      ctx.lineWidth = Math.max(compact ? 1 : 1.3, ((Math.PI * 2 * base) / bins) * 1.15);
       // The audio fades with age behind the write head and is gone FADE_S after it was written,
       // so the ring is empty when the write head comes back around.
       const paths: Path2D[] = Array.from({ length: FADE_STEPS }, () => new Path2D());
