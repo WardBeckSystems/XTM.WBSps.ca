@@ -427,9 +427,10 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['PANELS', []],
   // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
   // LTC first (user, 2026-12-09: "LTC should be first in the timing list")
-  ['TIMING', ['ltc', 'timer', 'timing', 'statebase']],
+  ['TIMING', ['ltc', 'timer', 'timing']],
   // the recorder's two tabs, SPROCKETS and MAG WRITER
-  ['CAPTURE', ['sprockets']],
+  // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
+  ['CAPTURE', ['sprockets', 'statebase', 'logging']],
   // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK")
   // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); SIGNAL MAP after it (XTM #107);
   // WEB RTC last (XTM #91)
@@ -445,7 +446,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
-  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'presence', 'logging']],
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'presence']],
   // LOGIC: the block canvas over the commands and the API (docs/LOGIC.md)
   ['LOGIC', ['logic']],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since
