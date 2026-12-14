@@ -230,6 +230,7 @@ const CAPS: Record<Cap, [string, string, string]> = {
   green: ['#34d07d', '#169853', '#0b5c31'],
   yellow: ['#ffea4d', '#e5b800', '#9c7a00'],
   amber: ['#ffbf5a', '#e88a00', '#9c5a00'],
+  orange: ['#ff9a52', '#f26a12', '#a33d00'],
   red: ['#ff664d', '#d93218', '#871908'],
   black: ['#4d525a', '#22252a', '#101215'],
   white: ['#ffffff', '#dce0e4', '#9da3a9'],
