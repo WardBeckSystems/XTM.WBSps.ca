@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-places.mjs: checks the placements, a file each (Placements.WBSps.ca/placements/*.json, their order and
+ * check-places.mjs: checks the placements, a file each (Placements.WBSps.ca/Places/<KEY>/*.json, their order and
  * columns in its index.json; drawn by src/modules/venue/pick.ts, mixed by the TAP's /api/sports, /api/places).
  *
  *   every field   a unique key (a-z 0-9), a name of 12 letters or fewer, a column the catalogue has, what it is,
@@ -15,7 +15,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 
 const DIR = 'Placements.WBSps.ca', INDEX = JSON.parse(readFileSync(`${DIR}/index.json`, 'utf8'));
-const all = readdirSync(`${DIR}/placements`).filter((f) => f.endsWith('.json')).map((f) => ({ f, d: JSON.parse(readFileSync(`${DIR}/placements/${f}`, 'utf8')) }));
+// a folder per placement: Places/<KEY>/<rack>.<key>.json (the PLACE.* folders beside them are the place repos)
+const all = readdirSync(`${DIR}/Places`).filter((k) => !k.startsWith('PLACE.')).flatMap((k) => readdirSync(`${DIR}/Places/${k}`).filter((f) => /^(venue|sports|places)\..*\.json$/.test(f)).map((f) => ({ f, d: JSON.parse(readFileSync(`${DIR}/Places/${k}/${f}`, 'utf8')) })));
 const MICS = new Set(['Shotgun', 'Ambience condenser', 'Radio lavalier', 'Boundary', 'MEMS capsule', 'Desk dynamic', 'Line in (DI)', 'Line in (radio / comms)', 'Small-diaphragm condenser', 'Measurement condenser', 'Vocal dynamic', 'Large-diaphragm condenser', 'Hydrophone', 'Instrument dynamic', 'Parabolic dish', 'Infrasound sensor', 'Commentary headset', 'Handheld reporter', 'Gooseneck condenser']);
 // past the sixteen positions: the talent (ANNOUNCER BOOTH, FIELD LEVEL) and the athletes (FIELD OF PLAY), all to the console
 const AT = new Set(['ANNOUNCER BOOTH', 'FIELD LEVEL', 'FIELD OF PLAY']);

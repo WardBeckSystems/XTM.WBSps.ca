@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The data of the picked places: the shapes of a floor, a field, its patch list, and the catalogue of each rack that
- * is read from the placement files (Placements.WBSps.ca/placements/*.json, index.json, shows/*.json).
+ * is read from the placement files (Placements.WBSps.ca/Places/<KEY>/*.json, index.json, shows/*.json).
  *
  * Why: the user asked for it (user, 2026-12-09: "each of these placements is a JSON file", "in their own repository",
  * "a single file that explains the mic types and the channel names like a patch list").
@@ -72,7 +72,7 @@ export interface Field {
 /** The catalogue of one rack: its drop-up columns and its fields. */
 export interface Catalogue { columns: string[]; fields: Field[] }
 
-/** One row of the patch list in a placement file (Placements.WBSps.ca placements/<rack>.<key>.json). */
+/** One row of the patch list in a placement file (Placements.WBSps.ca Places/<KEY>/<rack>.<key>.json). */
 export interface PatchRow {
   ch: number; name: string; mic: string; pattern: string; x: number; y: number;
   /** Its own source on this map (a flow, or `flow#n` for channel n), not the shared set (inputs.ts). */
@@ -85,7 +85,7 @@ export interface PatchRow {
 /** One placement file: a field with its rack and its patch list. */
 type PlacementFile = Omit<Field, 'home' | 'patch'> & { rack: string; patch: PatchRow[] };
 /** All placement files, read at build time. */
-const FILES = import.meta.glob<PlacementFile>('../../../Placements.WBSps.ca/placements/*.json', { eager: true, import: 'default' });
+const FILES = import.meta.glob<PlacementFile>('../../../Placements.WBSps.ca/Places/*/{venue,sports,places}.*.json', { eager: true, import: 'default' });
 /** Gives the catalogue of a rack from the placement files, in the order of index.json. Why: the drop-up and the rack list the fields from it. */
 export function catalogue(rack: 'sports' | 'places'): Catalogue {
   const ix = (INDEX as unknown as Record<string, { columns: string[]; order: string[] }>)[rack]!;

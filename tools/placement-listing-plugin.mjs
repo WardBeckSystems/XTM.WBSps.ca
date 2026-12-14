@@ -8,12 +8,12 @@
  * This module is built from the files at build time and holds only the four values.
  *
  * What it does:
- *  - Reads Placements.WBSps.ca/index.json (the columns and the order of each rack) and placements/<rack>.<key>.json.
+ *  - Reads Placements.WBSps.ca/index.json (the columns and the order of each rack) and Places/<KEY>/<rack>.<key>.json.
  *  - Gives `export default { sports: { columns, fields }, places: { columns, fields } }`, each field
  *    `{ key, name, col, what }`, in the order of index.json.
  *  - Watches the files it read, so the dev server makes the list again when a placement file changes.
  *
- * Reads:   Placements.WBSps.ca/index.json, Placements.WBSps.ca/placements/{sports,places}.*.json
+ * Reads:   Placements.WBSps.ca/index.json, Placements.WBSps.ca/Places/<KEY>/{sports,places}.*.json
  * Writes:  nothing (the module is in the bundle)
  * Related: src/modules/venue/pick-list.ts (the reader), src/modules/venue/pick-field.ts (the full fields, lazy),
  *          src/virtual-placement-listing.d.ts (its type)
@@ -41,9 +41,9 @@ export function placementListing(root) {
       const out = {};
       for (const rack of ['sports', 'places']) {
         const byKey = new Map();
-        for (const name of readdirSync(join(dir, 'placements'))) {
+        for (const name of readdirSync(join(dir, 'Places')).filter((k) => !k.startsWith('PLACE.')).flatMap((k) => readdirSync(join(dir, 'Places', k)))) {
           if (!name.startsWith(`${rack}.`) || !name.endsWith('.json')) continue;
-          const file = join(dir, 'placements', name);
+          const file = join(dir, 'Places', name.split('.')[1].toUpperCase(), name);
           this.addWatchFile(file);
           const f = JSON.parse(readFileSync(file, 'utf8'));
           if (f.rack === rack) byKey.set(f.key, { key: f.key, name: f.name, col: f.col, what: f.what });
