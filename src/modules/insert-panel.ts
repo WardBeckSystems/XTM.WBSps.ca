@@ -372,6 +372,22 @@ const knobReach = (k: PanelKnob) => Math.max(k.d / 2 + 5.2, (k.scaleR ?? 0) + 2.
  * Why: the user asked for the ribbed Elma knob (user, 2026-12-08: "should be the ribbed elma", "like this but
  * smaller"). elmaKnobSvg and the panel knobs use it.
  */
+/**
+ * Gives the two wings of the Elma wing knob on the pointer's axis, for a barrel of radius `r` (the Elma classic collet
+ * wing knob: a square tab each side, the white line running out onto the reading wing). The centre is 0 0; they turn
+ * with the knob (put them in its turning group).
+ *
+ * Why: every gain turns on this knob (user, 2026-12-14: "anytime a gain is used in the WBS .... it shall be an elma
+ * with a double wing", "they have this very clear wing", "to turn something up and down MUSUT be that style").
+ */
+export function elmaWings(r: number): string {
+  const w = r * 0.5, o = r * 1.34;
+  const tab = (dir: 1 | -1) => `<rect class="ir-elma-wing" x="${(-w / 2).toFixed(2)}" y="${(dir < 0 ? -o : r * 0.6).toFixed(2)}" width="${w.toFixed(2)}" height="${(o - r * 0.6).toFixed(2)}" rx="${(w * 0.18).toFixed(2)}" fill="url(#ir-skirt)" stroke="#8a8f96" stroke-width="${(r * 0.05).toFixed(2)}"/>`;
+  return `${tab(-1)}${tab(1)}<line class="ir-elma-wing-line" x1="0" y1="${(-o + r * 0.06).toFixed(2)}" x2="0" y2="${(-r * 0.86).toFixed(2)}" stroke="#f4f4ef" stroke-width="${(r * 0.09).toFixed(2)}" stroke-linecap="round"/>`;
+}
+/** Tells if panel knob `k` turns a gain (a level up and down): dB, or a gain / level / volume key. */
+const isGain = (k: PanelKnob) => k.unit === 'dB' || /gain|level|vol/i.test(k.key);
+
 /** The barrel Elma on every plain, ribbed and fluted knob (false: each knob as its face asks). */
 const BARREL_ALL = true;
 /** The faces that keep their own knobs (user, 2026-12-14: "excep the M402 406", "and 401"): M401…, M402…, M406…. */
@@ -394,13 +410,13 @@ export function ribbedEdge(r: number, n = 24, depth = 0.06): string {
  *
  * Why: the strips of other faces (WebRouter and others) show the same knob as the insert racks.
  */
-export function elmaKnobSvg(cap: Cap = 'black'): string {
+export function elmaKnobSvg(cap: Cap = 'black', wings = false): string {
   if (BARREL_ALL) {
     // the barrel Elma at radius 10.4 (drawn at 50: ribs to 50, barrel 47, cap 39)
     const u = (n: number) => ((n * 10.4) / 50).toFixed(2);
     const ribs = Array.from({ length: 7 }, (_, i) => `<rect x="${u(-5)}" y="${u(-50)}" width="${u(10)}" height="${u(100)}" rx="${u(4)}" transform="rotate(${(i * 25.7).toFixed(1)})"/>`).join('');
-    return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
-      + `<g class="ir-turn"><g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${u(0.8)}"><circle r="${u(47)}"/>${ribs}</g></g>`
+    return `<svg viewBox="${wings ? '-13.2 -13.2 26.4 26.4' : '-12 -12 24 24'}" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
+      + `<g class="ir-turn">${wings ? elmaWings(+u(47)) : ''}<g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${u(0.8)}"><circle r="${u(47)}"/>${ribs}</g></g>`
       + `<circle class="ir-inner" r="${u(41.5)}"/><circle class="ir-cap" r="${u(39)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${u(38)}"/>`
       + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7.6"/></g>${ukKnob(cap, false, 10.8, '', ' ir-turn')}</svg>`;
   }
@@ -480,7 +496,7 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
     const u = (n: number) => ((n * r) / 50).toFixed(2);
     const ribs = Array.from({ length: 7 }, (_, i) => `<rect x="${u(-5)}" y="${u(-50)}" width="${u(10)}" height="${u(100)}" rx="${u(4)}" transform="rotate(${(i * 25.7).toFixed(1)})"/>`).join('');
     body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/>`
-      + `<g class="ir-rot" ${rot}><g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${u(0.8)}"><circle r="${u(47)}"/>${ribs}</g></g>`
+      + `<g class="ir-rot" ${rot}>${all && isGain(k) ? elmaWings(+u(47)) : ''}<g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${u(0.8)}"><circle r="${u(47)}"/>${ribs}</g></g>`
       + `<circle class="ir-inner" r="${u(41.5)}"/><circle class="ir-cap" r="${u(39)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${u(38)}"/>${ptr(0.78)}`;
   } else if (k.onRing) {
     body = `<circle class="ir-cap ir-grip" r="${f(1)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.96)}"/>${ptr(0.9)}`;
