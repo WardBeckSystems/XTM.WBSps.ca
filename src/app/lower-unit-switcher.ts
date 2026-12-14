@@ -1884,7 +1884,11 @@ export function initLowerUnitSwitcher(): void {
         b.dataset.num = nums?.[p] || String(p + 1); b.title = name?.textContent ?? '';
         base.classList.add('fv-has-nums'); base.parentElement?.classList.add('fv-rows');
       }
-      if (mode === 'data') base.parentElement!.append(b); else after.after(b);
+      // DATA 2 goes after the rest of ANALYZERS but before PRESENCE, which is last (user, 2026-12-13: "presence should be last")
+      if (mode === 'data') {
+        const last = base.parentElement!.querySelector(':scope > [data-view="presence"]');
+        if (last) last.before(b); else base.parentElement!.append(b);
+      } else after.after(b);
       after = b;
     }
     // CONSOLE: each bank's routing then its faders (ROUTE 1, FADERS 1, ROUTE 2, FADERS 2 …), SUMMING after
