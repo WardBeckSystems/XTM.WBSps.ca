@@ -380,8 +380,9 @@ export async function initApp(): Promise<void> {
   });
   const crossoverStageEl = document.getElementById('crossoverStage');
   mountLazy(crossoverStageEl, () => import('./views/crossover-view'), (m, el) => new m.CrossoverView(el).build());
-  // CINEMA (MONITORING, XTM #144): the M419 Cinema Processor, Lt / Rt to 5.1, B-chain, pink noise (Cinema-Processor.WBSps.ca)
-  mountLazy(document.getElementById('cinemaStage'), () => import('../Cinema-Processor.WBSps.ca/web'), (m, el) => new m.CinemaView(el).build());
+  // CINEMA (MONITORING, XTM #144): the M419 Cinema Processor, Lt / Rt to 5.1 … 7.2.4, per-output delay and level, pink
+  // noise (Cinema-Processor.WBSps.ca), and the M419B B-Chain EQs (B-Chain-EQ.WBSps.ca), put together by the shell
+  mountLazy(document.getElementById('cinemaStage'), () => import('./views/cinema-view'), (m, el) => m.mountCinema(el));
   const ifbStageEl = document.getElementById('ifbStage');
   mountLazy(ifbStageEl, () => import('../COMS.WBSps.ca/web'), (m, el) => {
     el.innerHTML = '<div class="wbs-bay coms-ifb-bay"><div class="coms-ifbs" style="display: contents"></div></div>';

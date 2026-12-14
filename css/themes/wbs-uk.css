@@ -1324,6 +1324,8 @@ body.theme-wbs-uk .sg-auxes .mf-aux { grid-template-rows: 14px 14px; } body.them
    yellow, as the photos. */
 body.theme-wbs-uk .ir-uk { display: inline; }
 body.theme-wbs-uk svg > :is(.ir-shadow, .ir-skirt, .ir-flutes, .ir-inner, .ir-cap, .ir-ptr, .ir-hilite, .ir-fl-shadow, .ir-rot, .ir-turn, .ir-wing, .ir-barrel):not(.ir-uk) { display: none; }
+/* a panel fader has no British knob: its cap (the .ir-rot group) stays (the M402G's and the M419B's faders, 2026-12-13) */
+body.theme-wbs-uk .ir-pfader svg > .ir-rot:not(.ir-uk) { display: inline; }
 body.theme-wbs-uk .ir-uk-black { --uk-wall: url(#ir-uk-wall-black); --uk-crown: url(#ir-uk-crown-black); --uk-cap: url(#ir-uk-cap-black); }
 body.theme-wbs-uk :is(.ir-uk-red, .ir-uk-amber) { --uk-wall: url(#ir-uk-wall-maroon); --uk-crown: url(#ir-uk-crown-maroon); --uk-cap: url(#ir-uk-cap-maroon); }
 body.theme-wbs-uk .ir-uk-green { --uk-wall: url(#ir-uk-wall-blue); --uk-crown: url(#ir-uk-crown-blue); --uk-cap: url(#ir-uk-cap-blue); }

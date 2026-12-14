@@ -268,3 +268,6 @@
 [submodule "Channel-Shuffler.WBSps.ca"]
 	path = Channel-Shuffler.WBSps.ca
 	url = https://github.com/WardBeckSystems/Channel-Shuffler.WBSps.ca.git
+[submodule "B-Chain-EQ.WBSps.ca"]
+	path = B-Chain-EQ.WBSps.ca
+	url = https://github.com/WardBeckSystems/B-Chain-EQ.WBSps.ca.git
