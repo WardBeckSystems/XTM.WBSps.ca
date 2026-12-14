@@ -15,7 +15,7 @@
  * Used by: the spitters (Generators: SOURCE, LINE FAULT), the M475As (Monitor: INPUT), the Faders mic panel and
  * styleguide/controls.ts. The look is in css/components/dot-name.css (.dm-step).
  */
-import { renderDotMatrix } from './dot-matrix';
+import { renderDotMatrix, DM_TALL, DM_R } from './dot-matrix';
 import { DM_GREEN, DM_GREEN_OFF, DM_RED, DM_RED_OFF } from './dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from './dot-select';
 
@@ -29,8 +29,13 @@ export function ringStep(opts: readonly StepOpt[], cur: string, dir: 1 | -1): st
   return opts[i < 0 ? 0 : (i + dir + n) % n]![0];
 }
 
-/** The screen: 8 characters, the dot pitch, the Y of the second row. */
-const COLS = 8, PITCH = 6.2, ROW = 9;
+/**
+ * The screen: 8 characters, the dot pitch, the Y of the second row. The rows are drawn DM_TALL apart with DM_R dots
+ * (the small-screen cheat of dot-matrix.ts): every dot screen as tall as the yellow label screens (user, 2026-12-13:
+ * "make all the dot matrix this tall", "8 wide all over"). SCR_H: the height of the viewBox (two rows and the margins).
+ */
+const COLS = 8, PITCH = 6.2, ROW = 11;
+export const SCR_H = ROW + 6 * DM_TALL + 1.6;
 /** Puts a label on two rows of eight, whole words where they fit ("POD-33 REF 1" → POD-33 / REF 1). Why: a state without screen rows. */
 function pack(label: string): [string, string] {
   const words = label.replace(/\s+/g, ' ').trim().split(' ');
@@ -52,8 +57,8 @@ function screenSvg(o: StepOpt | undefined, lit = false): string {
   const [a, b] = rows(o);
   const [on, off] = lit ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
   const w = COLS * PITCH - 1.2 + 1.6;
-  return `<svg viewBox="-0.8 -0.8 ${w.toFixed(1)} ${(ROW + 7.6).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
-    + renderDotMatrix(centre(a), 0, 0, 1, on, off) + renderDotMatrix(centre(b), 0, ROW, 1, on, off) + '</svg>';
+  return `<svg viewBox="-0.8 -0.8 ${w.toFixed(1)} ${SCR_H.toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
+    + renderDotMatrix(centre(a), 0, 0, 1, on, off, DM_TALL, DM_R) + renderDotMatrix(centre(b), 0, ROW, 1, on, off, DM_TALL, DM_R) + '</svg>';
 }
 
 /** Gives the HTML of a group: its title, the screen, BACK and NEXT. `id` names it in its panel (data-step). Why: the panel draws the group one time; paintStep fills it. */

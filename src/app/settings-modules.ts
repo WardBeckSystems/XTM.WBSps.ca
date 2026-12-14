@@ -15,8 +15,8 @@
  * without events) while the page shows.
  *
  * The modules stand in racks, each a rack tab (index.html #settingsStage data-rack-page-names): CONSOLE (QUOTES, FIND,
- * THEME, the monitor's protection) · TAP (the Audio Tap and the plug-ins, twins) · METERS (PREVIEW, then one module per
- * meter type: VU, PPM, BAR) · MEMORY. Some live in their own view (user, 2026-12-13): INPUT and SYS AUDIO on INPUTS ▸
+ * THEME, the monitor's protection) · TAP (the Audio Tap and the plug-ins, twins) · METERS (one module per meter type,
+ * 2 wide, its own sample on top: VU, PPM, BAR) · MEMORY. Some live in their own view (user, 2026-12-13): INPUT and SYS AUDIO on INPUTS ▸
  * BROWSER; the chart's settings in LOUDNESS's panel (hold LOUDNESS). The input trim, listen and monitor level are gone
  * (trim 0 dB, listen off; the router's Speakers fader is the monitor level). Top left the theme's brand, top right the setting's short name, the foot
  * what it acts on (module-face-lettering). The first module, FIND, holds the search over views and settings and the
@@ -33,6 +33,7 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../views/xtm
 import { setDotName, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
+import { meterSample, type Tab as MeterTab } from './meters-preview';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
 const PAGES = ['CONSOLE', 'TAP', 'METERS', 'MEMORY'] as const;
@@ -431,6 +432,18 @@ function downloads(b: HTMLElement, line: string, dls: HTMLAnchorElement[], own: 
 const row = (el: Element | null | undefined) => el?.closest('.drawer-row') ?? null;
 
 /** The modules, in rack order. Each `fill` moves its controls in; false leaves the module out (its control is gone). */
+/**
+ * Puts a meter module's live sample on top of its face, its settings in two columns under it. The first module to
+ * come hides the old preview and its VU / PPM / BAR keys (kept for their ids and meters-preview.ts).
+ */
+function meterHead(b: HTMLElement, tab: MeterTab): void {
+  b.closest('.set-mod')?.classList.add('set-meter');
+  for (const old of [$('metersPreview'), document.querySelector<HTMLElement>('.meters-subtabs')]) if (old && !old.closest('.set-hidden')) {
+    const h = document.createElement('span'); h.className = 'set-hidden'; old.replaceWith(h); h.append(old);
+  }
+  b.append(meterSample(tab));
+}
+
 function defs(): Def[] {
   const tapRow = row($('btnDownloadRouter'));
   const tapDl = tapRow?.nextElementSibling;
@@ -487,39 +500,33 @@ function defs(): Def[] {
       () => links(b, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS')) },
     { name: 'TEST MODE', foot: 'TEST TX', find: 'test mode transmitters tones', page: 'TAP', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
     { name: 'VERSION', foot: 'XTM', find: 'version build update', page: 'TAP', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
-    // ── METERS: the preview, then one module per meter type, each with every setting of its type (user, 2026-12-13) ──
-    { name: 'PREVIEW', foot: 'VU · PPM · BAR', units: 2, find: 'meter preview analog vu ppm bargraph', page: 'METERS', fill: (b) => {
-      const p = $('metersPreview'), tabs = document.querySelector<HTMLElement>('.meters-subtabs');
-      if (!p) return false;
-      b.append(p);
-      if (tabs) {
-        tabs.classList.add('set-keys');
-        tabs.style.setProperty('--set-cols', '3');
-        tabs.querySelectorAll<HTMLElement>('[data-mtab]').forEach((t) => { t.classList.remove('meters-subtab'); t.classList.add('wbs-key'); t.textContent = t.dataset.mtab === 'bar' ? 'BAR' : t.dataset.mtab!.toUpperCase(); });
-        b.append(tabs);
-      }
-      return true;
-    } },
-    { name: 'VU', foot: 'ANALOG VU', units: 5, find: 'analog vu meter movement style ballistics lighting lamp colour dial face background green needle relative', page: 'METERS', fill: (b) => {
-      const ok = col(b, 'MOVEMENT', (c) => choice(c, $('selectMeterStyle'), 'VU meter movement'));
-      col(b, 'BALLISTICS', (c) => choice(c, $('selectVuBallistics'), 'VU ballistics'));
-      col(b, 'LAMP', (c) => choice(c, $('selectLampColor'), 'VU meter lighting'));
-      col(b, 'DIAL', (c) => choice(c, $('selectDialBackground'), 'VU meter dial face'));
+    // ── METERS: one module per meter type, 2 wide, its own live sample on top and every setting of its type a red
+    // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
+    // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter
+    // sample"). The old PREVIEW and its VU / PPM / BAR keys are hidden (kept for their ids). ──
+    { name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp colour dial face background green needle relative', page: 'METERS', fill: (b) => {
+      meterHead(b, 'vu');
+      const ok = col(b, 'MOVEMENT', (c) => choice(c, $('selectMeterStyle'), 'VU meter movement', true));
+      col(b, 'BALLISTICS', (c) => choice(c, $('selectVuBallistics'), 'VU ballistics', true));
+      col(b, 'LAMP', (c) => choice(c, $('selectLampColor'), 'VU meter lighting', true));
+      col(b, 'DIAL', (c) => choice(c, $('selectDialBackground'), 'VU meter dial face', true));
       col(b, 'NEEDLE', (c) => toggle(c, $('chkRelNeedle'), 'GREEN NEEDLE', 'Green needle: each channel as a % of the stronger'));
       return ok;
     } },
-    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 4, find: 'ppm meter lighting lamp dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
-      const ok = col(b, 'LAMP', (c) => choice(c, $('selectPpmLampColor'), 'PPM meter lighting'));
-      col(b, 'DIAL', (c) => choice(c, $('selectPpmDialBackground'), 'PPM meter dial face'));
-      col(b, 'SCALE', (c) => choice(c, $('selectPpmBallistics'), 'PPM ballistics standard / scale'));
-      col(b, 'PEAK TRIM', (c) => choice(c, $('selectPeakSens'), 'Peak sensitivity trim'));
+    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 2, find: 'ppm meter preview lighting lamp dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
+      meterHead(b, 'ppm');
+      const ok = col(b, 'LAMP', (c) => choice(c, $('selectPpmLampColor'), 'PPM meter lighting', true));
+      col(b, 'DIAL', (c) => choice(c, $('selectPpmDialBackground'), 'PPM meter dial face', true));
+      col(b, 'SCALE', (c) => choice(c, $('selectPpmBallistics'), 'PPM ballistics standard / scale', true));
+      col(b, 'PEAK TRIM', (c) => choice(c, $('selectPeakSens'), 'Peak sensitivity trim', true));
       return ok;
     } },
-    { name: 'BAR', foot: 'BARGRAPH · POD-22', units: 4, find: 'bargraph pod-22 scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
+    { name: 'BAR', foot: 'BARGRAPH · POD-22', units: 2, find: 'bargraph pod-22 preview scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
       m.title = 'MODE on the POD-22 cycles Analog / Digital / Test; SOURCE toggles the input source';
-      const ok = col(b, 'SCALE', (c) => choice(c, $('selectPodScale'), 'Bargraph scale mode'));
-      col(b, 'DECAY', (c) => choice(c, $('selectPodDecay'), 'Bargraph ballistics / decay'));
-      col(b, 'LED METRIC', (c) => choice(c, $('selectVfdMetric'), 'LED display metric'));
+      meterHead(b, 'bar');
+      const ok = col(b, 'SCALE', (c) => choice(c, $('selectPodScale'), 'Bargraph scale mode', true));
+      col(b, 'DECAY', (c) => choice(c, $('selectPodDecay'), 'Bargraph ballistics / decay', true));
+      col(b, 'LED METRIC', (c) => choice(c, $('selectVfdMetric'), 'LED display metric', true));
       col(b, 'LED 22 · HOLD', (c) => {
         const a = toggle(c, $('chkExtendedLed22'), '-100 … +22', 'Extended LED 22: -100 dBFS to +22 dB');
         const h = toggle(c, $('chkPodHold'), 'HOLD 1.5 S', 'Peak hold dot (1.5 s hold)');

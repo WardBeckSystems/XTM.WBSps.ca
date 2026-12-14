@@ -12,7 +12,7 @@
 import { setNeedleMirror } from '../views/xtm/runtime/needle-layer';
 
 /** The sub tabs of the card. */
-type Tab = 'vu' | 'ppm' | 'bar';
+export type Tab = 'vu' | 'ppm' | 'bar';
 
 /** The SVG namespace. */
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -66,6 +66,39 @@ function bargraph(): SVGSVGElement | null {
   return out;
 }
 
+/** The samples on screen. Why: the panel's own SVG needles turn while any sample shows (#112), whichever it is. */
+const shown = new Set<Element>();
+const seen = new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) shown.add(e.target); else shown.delete(e.target);
+  setNeedleMirror(shown.size > 0);
+});
+/** Turns the panel's needles while `el` is on screen. */
+function watchShown(el: Element): void { seen.observe(el); }
+
+/**
+ * Gives a live sample of one meter type: the VU pair, the PPM pair or the POD-22 bar, drawn again when a setting
+ * changes (any change event in the page) or the window is resized.
+ *
+ * Why: each meter's settings module shows its own meter (user, 2026-12-13: "each 2 wide needs their respective VU
+ * meter sample"); stepping a setting changes the sample.
+ */
+export function meterSample(tab: Tab): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'meters-preview meter-sample';
+  box.dataset.tab = tab;
+  box.setAttribute('aria-hidden', 'true');
+  const draw = () => {
+    const el = tab === 'bar' ? bargraph() : meterPair(tab);
+    if (el) box.replaceChildren(el);
+    else { box.replaceChildren(); setTimeout(draw, 500); } // the meters are not built yet
+  };
+  document.addEventListener('change', () => requestAnimationFrame(draw));
+  window.addEventListener('resize', () => requestAnimationFrame(draw));
+  watchShown(box);
+  requestAnimationFrame(draw);
+  return box;
+}
+
 /**
  * Connects the sub tabs (click and arrow keys) and draws the preview of the selected one.
  *
@@ -114,7 +147,7 @@ export function initMetersPreview(): void {
 
   // The console's needles are layers over the panel (#112); the panel's own SVG needles, which the <use> copies show,
   // are turned too only while this preview is on screen.
-  new IntersectionObserver((es) => setNeedleMirror(es.some((e) => e.isIntersecting))).observe(box);
+  watchShown(box);
 
   let saved: Tab = 'vu';
   try { const v = localStorage.getItem(TAB_KEY); if (v === 'vu' || v === 'ppm' || v === 'bar') saved = v; } catch {}
