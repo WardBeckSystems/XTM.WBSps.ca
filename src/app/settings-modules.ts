@@ -87,7 +87,7 @@ const syncAll = () => paints.forEach((p) => p());
 const bare = <T extends HTMLElement>(el: T): T => { el.removeAttribute('style'); return el; };
 
 /** One module to build: its short name (top right), what it acts on (foot), the words a search finds it by, its tab. */
-interface Def { name: string; foot?: string; find?: string; units?: number; page: Page; fill: (body: HTMLElement, mod: HTMLElement) => boolean | void }
+interface Def { name: string; foot?: string; find?: string; units?: number; page: Page; also?: [name: string, find: string][]; fill: (body: HTMLElement, mod: HTMLElement) => boolean | void }
 
 /**
  * Gives a module's shell: top (brand · screw · name), the body, the foot over the screw.
@@ -173,7 +173,7 @@ function list(body: HTMLElement, sel: HTMLSelectElement, rows: Rows, aria: strin
  * A choice: the <select> hidden behind a red two-row screen with BACK / NEXT; a click on the screen opens the list.
  * Why: the setting-rings rule (dot-step.ts). The <select> keeps its value and its events; dot-select leaves it alone.
  */
-function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string): boolean {
+function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string, ring = false, confirm = false): boolean {
   if (!sel) return false;
   sel.dataset.dmUp = '1'; // not a dot-select screen: this face draws its own
   sel.classList.add('dm-hidden-select');
@@ -182,7 +182,7 @@ function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string):
   // a short fixed list shows every choice at once: a red two-row screen a line, its key the selector, the pick green
   // (the setting-rings exception, user 2026-12-05: "dot matrix list like the ifb"; 2026-12-13: "many settings were
   // lost": a ring showed one choice on an empty face)
-  if (sel.id !== 'selectDevice' && sel.options.length <= LIST_MAX) return list(body, sel, rows, aria);
+  if (!ring && !confirm && sel.id !== 'selectDevice' && sel.options.length <= LIST_MAX) return list(body, sel, rows, aria);
   body.insertAdjacentHTML('beforeend', stepHtml('', sel.id, aria));
   const grp = body.lastElementChild as HTMLElement;
   grp.removeAttribute('data-title');
@@ -194,7 +194,18 @@ function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string):
       return [o.value, t, undefined, r ?? [short(t)]] as StepOpt;
     });
   };
-  const set = (v: string) => pickSel(sel, v);
+  // confirm: BACK / NEXT and the list only show a choice; the red SELECT key applies it (the theme: user, 2026-12-13,
+  // "a red select button"); a choice not yet applied keeps SELECT lit
+  let pend: string | null = null;
+  const go = confirm ? document.createElement('button') : null;
+  if (go) {
+    go.type = 'button';
+    go.className = 'wbs-key set-select';
+    go.textContent = 'SELECT';
+    go.addEventListener('click', () => { if (pend !== null) { const v = pend; pend = null; pickSel(sel, v); } syncAll(); });
+    grp.append(go);
+  }
+  const set = (v: string) => { if (confirm) { pend = v === sel.value ? null : v; syncAll(); } else pickSel(sel, v); };
   grp.addEventListener('click', (e) => {
     if (stepScreenClick(e, () => opts(), (_g, v) => ({ 'set-val': v }))) return;
     const k = (e.target as Element).closest<HTMLElement>('[data-step-dir]');
@@ -204,7 +215,13 @@ function choice(body: HTMLElement, sel: HTMLSelectElement | null, aria: string):
     if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).classList.contains('dm-step-scr')) { e.preventDefault(); (e.target as HTMLElement).click(); }
   });
   paints.push(() => {
-    paintStep(grp, opts(), sel.value, (v) => ({ 'set-val': v }));
+    if (pend === sel.value) pend = null;
+    paintStep(grp, opts(), pend ?? sel.value, (v) => ({ 'set-val': v }));
+    if (go) {
+      const armed = pend !== null;
+      if (go.classList.contains('active') !== armed) go.classList.toggle('active', armed);
+      go.title = armed ? `SELECT: apply ${optText(Array.from(sel.options).find((o) => o.value === pend) ?? sel.options[0]!)}` : 'SELECT: the one shown is in use';
+    }
     grp.classList.toggle('set-off', sel.disabled);
   });
   return true;
@@ -425,25 +442,30 @@ function defs(): Def[] {
     // ── CONSOLE ── what people say first (user, 2026-12-13: "the testimonials become the first module"; testimonials.ts fills it)
     { name: 'QUOTES', foot: 'WHAT PEOPLE SAY', units: 2, find: 'testimonials what people say quotes comments', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-quote-home"></div>'; } },
     { name: 'FIND', foot: 'SETTINGS', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-find-home"></div>'; } },
-    // one module for the look (user, 2026-12-13: "one module for the theme"): every theme listed, the tape, the magnifier
-    { name: 'THEME', foot: 'LOOK AND FEEL', units: 2, find: 'theme console look style tape masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE', fill: (b) => {
-      const ok = col(b, 'THEME', (c) => choice(c, $('selectConsoleBackground'), 'Theme'));
-      col(b, 'TAPE', (c) => {
-        const k = $('tapeStyleKeys');
-        if (!k) return false;
-        bare(k);
-        k.classList.remove('scope-tabs-group', 'tape-style-keys');
-        k.classList.add('set-tape');
-        k.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((t) => { t.classList.remove('scope-tab-btn'); t.classList.add('wbs-key'); });
-        c.append(k);
-        return true;
-      });
-      col(b, 'MAGNIFIER', (c) => toggle(c, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters'));
-      return ok;
+    // the look (user, 2026-12-13: "one module for the theme", then "one module wide, with a red select button"): the
+    // theme on a ring, SELECT applies it; the tape and the magnifier beside it, one wide each
+    { name: 'THEME', foot: 'LOOK AND FEEL', find: 'theme console look style skin', page: 'CONSOLE', fill: (b) => choice(b, $('selectConsoleBackground'), 'Theme', true, true) },
+    { name: 'TAPE', foot: 'LABELS', find: 'tape style masking labels handwritten', page: 'CONSOLE', fill: (b) => {
+      const k = $('tapeStyleKeys');
+      if (!k) return false;
+      bare(k);
+      k.classList.remove('scope-tabs-group', 'tape-style-keys');
+      k.classList.add('set-tape');
+      k.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((t) => { t.classList.remove('scope-tab-btn'); t.classList.add('wbs-key'); });
+      b.append(k);
+      return true;
     } },
-    { name: 'SOFT START', foot: 'OVERLOAD', find: 'monitor overload protection soft start fade up limiter', page: 'CONSOLE', fill: (b) => toggle(b, $('chkSoftStart'), 'SOFT START', $('chkSoftStart')?.closest('label')?.title || 'Every M475A feed fades up from -40 dB over 3 s when it starts') },
-    { name: 'HPF', foot: 'RUMBLE CUT', find: 'high-pass filter 80 hz rumble', page: 'CONSOLE', fill: (b) => toggle(b, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut') },
-    { name: '600 OHM', foot: 'TERMINATION', find: 'termination load 600 low-z bridging', page: 'CONSOLE', fill: (b) => toggle(b, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)') },
+    { name: 'MAGNIFIER', foot: 'HOVER', find: 'magnifier hover lens zoom', page: 'CONSOLE', fill: (b) => toggle(b, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters') },
+    // the line's three switches on one module (user, 2026-12-13: "one module of buttons"): the input's rumble cut and
+    // load, the outputs' soft start; each still found by its own name
+    { name: 'LINE', foot: 'HPF · LOAD · SOFT START', find: 'line input output hardware', page: 'CONSOLE',
+      also: [['HPF', 'high-pass filter 80 hz rumble'], ['600 OHM', 'termination load 600 low-z bridging'], ['SOFT START', 'monitor overload protection soft start fade up limiter']],
+      fill: (b) => {
+        const h = toggle(b, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut');
+        const t = toggle(b, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)');
+        const s0 = toggle(b, $('chkSoftStart'), 'SOFT START', $('chkSoftStart')?.closest('label')?.title || 'Every M475A feed fades up from -40 dB over 3 s when it starts');
+        return h || t || s0;
+      } },
     // ── INPUTS ▸ BROWSER, beside the WEB BROWSER RECEIVER (user, 2026-12-13): the page's own audio source and how it hears the system ──
     { name: 'INPUT', foot: 'AUDIO DEVICE', find: 'audio input device soundcard source', page: 'INPUTS', fill: (b) => {
       const ok = choice(b, $('selectDevice'), 'Audio input device');
@@ -717,6 +739,15 @@ export function initSettingsModules(): void {
       m.dataset.find = d.name;
       m.dataset.findMore = d.find ?? '';
       if (!m.title) m.title = d.find ? `${d.name}: ${d.find}` : d.name;
+      // the settings it holds, each found by its own name (a hit opens the module)
+      for (const [n, f] of d.also ?? []) {
+        const a = document.createElement('span');
+        a.className = 'set-find-alias set-hidden';
+        a.dataset.find = n;
+        a.dataset.findMore = f;
+        a.title = `${n}: ${f}`;
+        m.append(a);
+      }
     }
     put(m, d.page);
     // the Tap's own faces (sound server, Profile) stand after TEST MODE, as the modules they are
@@ -730,7 +761,7 @@ export function initSettingsModules(): void {
     // a search hit on a setting: the switcher clicks its module (a synthetic click, never the user's own)
     h.addEventListener('click', (e) => {
       const m = e.target as HTMLElement;
-      if (!e.isTrusted && m.matches?.('.set-mod[data-find]')) go(m);
+      if (!e.isTrusted && m.matches?.('.set-mod[data-find], .set-find-alias')) go(m.closest<HTMLElement>('.set-mod')!);
     });
     // paint the faces now, after each change, and while one shows (a saved config sets controls without events)
     h.addEventListener('change', () => requestAnimationFrame(syncAll));

@@ -113,3 +113,6 @@
 .set-mod .set-close { height: 40px; }
 /* the scope's model name: hold it for the settings (its frame lets the pointer through; this name takes it) */
 #dbfsStage .wbs-mod-top > .set-hold { pointer-events: auto; cursor: pointer; touch-action: none; user-select: none; }
+/* the red SELECT key under a confirm ring (THEME): lit while the screen shows a choice not yet applied */
+.set-mod .wbs-key.set-select { height: 34px; margin-top: 4px; color: #fff; background: linear-gradient(180deg, #c62828, #7f1010); border: 1px solid #4a0707; border-top-color: #e57373; font-weight: 900; letter-spacing: 0.1em; }
+.set-mod .wbs-key.set-select.active { background: linear-gradient(180deg, #ff4d3d, #c41a10); box-shadow: 0 0 10px rgba(255, 70, 50, 0.7); }

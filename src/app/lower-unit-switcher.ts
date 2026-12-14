@@ -575,7 +575,7 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
     // (an NMOS key is a copy of DISCOVERY's: not its tooltip)
     const words = [name, group, k.dataset.nmos ? '' : k.title, k.dataset.view ?? '', k.dataset.nmos ?? ''];
     return { k, name, group, words: words.map((w) => w.toLowerCase()), folded: words.map(fold) };
-  }).concat([...document.querySelectorAll<HTMLElement>('.set-mod[data-find]')].map((k) => {
+  }).concat([...document.querySelectorAll<HTMLElement>('.set-mod[data-find], .set-find-alias[data-find]')].map((k) => {
     // each setting by its name and words (src/app/settings-modules.ts: a hit opens its tab, INPUTS or the LOUDNESS
     // panel, and flashes its module)
     const words = [k.dataset.find!, 'settings', k.dataset.findMore ?? '', k.dataset.findIn ?? ''];
