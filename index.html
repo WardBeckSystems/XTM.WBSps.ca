@@ -467,8 +467,8 @@
       <div class="meter-unit routing-unit" id="crossoverStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="cinemaStage" style="display: none;"></div>
 
-      <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
-      <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS|RX 1-8|RX 9-16" style="display: none;"></div>
+      <!-- Receivers: two racks, RX-1 … RX-8 and RX-9 … RX-16, the AES67 / RAVENNA / SAP streams the TAP receives (AMS: router CH 8) -->
+      <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS 1-8|RECEIVERS 9-16" data-rack-page-nums="1-8|9-16" style="display: none;"></div>
       <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
       <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
 
@@ -764,7 +764,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">discovery</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers: the RX-8, eight AES67 / RAVENNA / SAP streams the TAP receives; one plays on router CH 8">
+          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers 1-8 and 9-16 (RX-1 … RX-16, the RX-8 lines): each picks an AES67 / RAVENNA / SAP stream the TAP receives and names it; AMS puts one on router CH 8">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
           </button>
@@ -1312,7 +1312,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-75</span>
+            <span class="build-stamp">v26.12.13-76</span>
           </div>
         </div>
       </div>
