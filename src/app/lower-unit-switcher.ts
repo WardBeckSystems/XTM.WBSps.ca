@@ -1598,7 +1598,10 @@ export function initLowerUnitSwitcher(): void {
     if (!stack) return;
     while (sides.length < starts.length * 2) { const k = sides.length >> 1; makeSide('a', k); makeSide('b', k); }
     requestAnimationFrame(fitSideKeys);
-    sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length; });
+    // a panel placed by the quadrants or the one rack (readQuadSides: left / top / height of its rack) is a grid cell
+    // here: those places off (a bug report, 2026-12-13: "the top rack's controller sometimes doesn't show up"; from
+    // quadrants into APK.audio the panels kept their absolute left and sat off the screen)
+    sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length; el.style.left = el.style.top = el.style.height = ''; });
     if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = ''; return; }
     const W = stack.clientWidth || window.innerWidth;
     const side = 'var(--apk-side-w, 96px)';
@@ -1636,6 +1639,8 @@ export function initLowerUnitSwitcher(): void {
     });
     const now = [stack, racks.a, racks.b, racks.l].filter(Boolean) as Element[];
     return () => {
+      // the layout changed between the read and this write (into APK.audio): the panels are grid cells there
+      if (!document.documentElement.classList.contains(one ? 'xtm-side1' : 'xtm-quad')) return;
       if (now.some((e, i) => e !== quadSeen[i]) || now.length !== quadSeen.length) {
         quadRo.disconnect(); now.forEach((e) => quadRo.observe(e)); quadSeen = now;
       }
