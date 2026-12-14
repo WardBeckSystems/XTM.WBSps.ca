@@ -372,6 +372,13 @@ const knobReach = (k: PanelKnob) => Math.max(k.d / 2 + 5.2, (k.scaleR ?? 0) + 2.
  * Why: the user asked for the ribbed Elma knob (user, 2026-12-08: "should be the ribbed elma", "like this but
  * smaller"). elmaKnobSvg and the panel knobs use it.
  */
+/** The barrel Elma on every plain, ribbed and fluted knob (false: each knob as its face asks). */
+const BARREL_ALL = true;
+/** The faces that keep their own knobs (user, 2026-12-14: "excep the M402 406", "and 401"): M401…, M402…, M406…. */
+const OWN_KNOBS = /^M40[126]/;
+/** The face panelHtml draws now keeps its own knobs. Why: panelKnobSvg does not know its face. */
+let ownKnobs = false;
+
 export function ribbedEdge(r: number, n = 24, depth = 0.06): string {
   const pt = (rr: number, a: number) => `${(rr * Math.sin(a)).toFixed(3)} ${(-rr * Math.cos(a)).toFixed(3)}`;
   let d = '';
@@ -388,6 +395,15 @@ export function ribbedEdge(r: number, n = 24, depth = 0.06): string {
  * Why: the strips of other faces (WebRouter and others) show the same knob as the insert racks.
  */
 export function elmaKnobSvg(cap: Cap = 'black'): string {
+  if (BARREL_ALL) {
+    // the barrel Elma at radius 10.4 (drawn at 50: ribs to 50, barrel 47, cap 39)
+    const u = (n: number) => ((n * 10.4) / 50).toFixed(2);
+    const ribs = Array.from({ length: 7 }, (_, i) => `<rect x="${u(-5)}" y="${u(-50)}" width="${u(10)}" height="${u(100)}" rx="${u(4)}" transform="rotate(${(i * 25.7).toFixed(1)})"/>`).join('');
+    return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
+      + `<g class="ir-turn"><g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${u(0.8)}"><circle r="${u(47)}"/>${ribs}</g></g>`
+      + `<circle class="ir-inner" r="${u(41.5)}"/><circle class="ir-cap" r="${u(39)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${u(38)}"/>`
+      + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7.6"/></g>${ukKnob(cap, false, 10.8, '', ' ir-turn')}</svg>`;
+  }
   return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
     + `<g class="ir-turn"><path class="ir-skirt" d="${ribbedEdge(10.4)}" fill="url(#ir-skirt)"/></g>`
     + `<circle class="ir-inner" r="8.3"/><circle class="ir-cap" r="7" fill="url(#ir-cap-${cap})"/>`
@@ -444,7 +460,11 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
   const f = (n: number) => (n * r).toFixed(2);
   const ptr = (len: number) => `<g class="ir-rot ir-ptr ir-ptr-${cap}" ${rot}><line x1="0" y1="0" x2="0" y2="${f(-len)}"/></g>`;
   let body: string;
-  if (k.flute) {
+  // One knob across all the Ward-Beck faces: the barrel Elma (user, 2026-12-14: "this style of knob across all the
+  // Ward-Beck", on the M464V's FREQ; "these have the wrong ribs. elma"). The fluted and plain ribbed knobs became it;
+  // the winged switch knobs and the small knobs on a ring stay what they are.
+  const all = BARREL_ALL && !ownKnobs;
+  if (k.flute && !all) {
     // The knob from the user is drawn at radius 41. Scale it to this radius.
     const u = (n: number) => ((n * r) / 41).toFixed(2);
     const ribs = `<path fill="none" d="${Array.from({ length: 24 }, (_, i) => { const a = (i * Math.PI) / 12, sx = Math.sin(a), cy = -Math.cos(a); return `M${u(40.5 * sx)} ${u(40.5 * cy)}L${u(33 * sx)} ${u(33 * cy)}`; }).join('')}"/>`;
@@ -455,7 +475,7 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
       + `<path d="M0 ${u(-32.5)} A${u(32.5)} ${u(32.5)} 0 0 0 0 ${u(32.5)} Z" fill="url(#ir-fl-left)"/><path d="M0 ${u(-32.5)} A${u(32.5)} ${u(32.5)} 0 0 1 0 ${u(32.5)} Z" fill="url(#ir-fl-right)"/>`
       + `<line x1="0" y1="${u(-32.5)}" x2="0" y2="${u(32.5)}" stroke="#5b5e63" stroke-width="${u(1.2)}"/>`
       + `<circle class="ir-fl-dot" cy="${u(-16.5)}" r="${u(5.8)}" fill="#f2f3ef" stroke="#18191b" stroke-width="${u(0.6)}"/></g>`;
-  } else if (k.barrel) {
+  } else if (k.barrel || (all && !k.onRing && !k.wing)) {
     // The DR knob is drawn at radius 50 (ribs 10 wide to 50, barrel 47, cap 41). Scale it to this radius.
     const u = (n: number) => ((n * r) / 50).toFixed(2);
     const ribs = Array.from({ length: 7 }, (_, i) => `<rect x="${u(-5)}" y="${u(-50)}" width="${u(10)}" height="${u(100)}" rx="${u(4)}" transform="rotate(${(i * 25.7).toFixed(1)})"/>`).join('');
@@ -507,6 +527,7 @@ export const FACE_BUMP = (2 * 25.4) / 72;
  * Why: the faces with a panel (the 400-series and others) show the real front panel of the module.
  */
 export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string, Setting>, html?: Record<string, string>): string {
+  ownKnobs = OWN_KNOBS.test(f.id);
   const span = p.top - p.bottom;
   const pos = ([x, y]: At) => `left:${((x / p.w) * 100).toFixed(2)}%;top:${(((p.top - y) / span) * 100).toFixed(2)}%`;
   const mm = (n: number) => `calc(var(--u) * ${n})`;

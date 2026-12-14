@@ -1306,3 +1306,6 @@ body.theme-wbs-ca .coms-mod .coms-key:is(.active, .coms-key-lit) .coms-led {
   background: radial-gradient(ellipse at 50% 40%, #ffd2c8 0%, #ff2d16 50%, #8d1204 100%); box-shadow: 0 0 5px 1px rgba(255, 45, 22, 0.8);
 }
 body.theme-wbs-ca .coms-mod .coms-key.active .coms-led { top: 22%; }
+
+/* M470F: SOLO stands over the strip's VU (user, 2026-12-13: "the solo button goes above the VU meter") */
+body.theme-wbs-ca .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: calc(var(--strip-vu-h, 222px) + 6px); width: var(--strip-vu-w, 61px); display: flex; justify-content: center; }

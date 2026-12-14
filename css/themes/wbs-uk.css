@@ -1493,3 +1493,6 @@ body.theme-wbs-uk .wr-hp-wheel-art > .wr-hp-rotor { display: none; }
 body.theme-wbs-uk .wr-hp-wheel-art .wr-hp-worn { display: inline; }
 /* two wide: the INPUT list in two columns, each row its one-wide size, so the knob fits under them */
 body.theme-wbs-uk .wr-hp-mod .wr-hp-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; }
+
+/* M470F: SOLO stands over the strip's VU (user, 2026-12-13: "the solo button goes above the VU meter") */
+body.theme-wbs-uk .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: calc(var(--strip-vu-h, 222px) + 6px); width: var(--strip-vu-w, 61px); display: flex; justify-content: center; }

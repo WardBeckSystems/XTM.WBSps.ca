@@ -876,3 +876,6 @@ body.theme-mccurdy-dark .strip-vu { display: block; }
 body.theme-mccurdy-dark .wbs-mod { --strip-vu-room: max(0px, calc(100% - 100px)); } /* the fader and its scale in the 100 px left of the VU */
 body.theme-mccurdy-dark .sg-page { gap: 2px; } /* the M473's rows closer, so its VU stands clear of AUX 1 */
 body.theme-mccurdy-dark .sg-auxes .mf-aux { grid-template-rows: 14px 14px; } body.theme-mccurdy-dark .sg-auxes .mf-aux .mf-key { height: 14px; }
+
+/* M470F: SOLO stands over the strip's VU (user, 2026-12-13: "the solo button goes above the VU meter") */
+body.theme-mccurdy-dark .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: calc(var(--strip-vu-h, 222px) + 6px); width: var(--strip-vu-w, 61px); display: flex; justify-content: center; }
