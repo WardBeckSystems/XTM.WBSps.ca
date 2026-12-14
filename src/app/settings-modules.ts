@@ -14,7 +14,7 @@
  * so the code that listens is the same code. A sync paints the faces from the controls (a saved config sets them
  * without events) while the page shows.
  *
- * The modules stand in racks, each a rack tab (index.html #settingsStage data-rack-page-names): CONSOLE (QUOTES, FIND,
+ * The modules stand in racks, each a rack tab (index.html #settingsStage data-rack-page-names; since 2026-12-14 CONSOLE also holds TAP and MEMORY): CONSOLE (QUOTES, FIND,
  * THEME, the monitor's protection) · TAP (the Audio Tap and the plug-ins, twins) · METERS (one module per meter type,
  * 2 wide, its own sample on top: VU, PPM, BAR) · MEMORY. Some live in their own view (user, 2026-12-13): INPUT and SYS AUDIO on INPUTS ▸
  * BROWSER; the chart's settings in LOUDNESS's panel (hold LOUDNESS). The input trim, listen and monitor level are gone
@@ -38,7 +38,8 @@ import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
-const PAGES = ['CONSOLE', 'TAP', 'METERS', 'MEMORY'] as const;
+// CONSOLE holds the TAP and MEMORY modules too: one full rack, no empty space (user, 2026-12-14: "empty space...")
+const PAGES = ['CONSOLE', 'METERS'] as const;
 /**
  * Where a module stands: a SETTINGS tab, or the view it belongs to (user, 2026-12-13): INPUT and SYS AUDIO on INPUTS ▸
  * BROWSER beside the WEB BROWSER RECEIVER; the chart's settings in LOUDNESS's own panel (hold the LOUDNESS key).
@@ -498,7 +499,7 @@ function defs(): Def[] {
     // ── TAP: one DOWNLOADS module (the Audio Tap, then the plug-ins) and one TAP module (the sound server, then the
     // install profile) (user, 2026-12-13: "the downloads should be one module", "and the tap should be another with
     // server and profile") ──
-    { name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'TAP',
+    { name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
       also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
       fill: (b) => {
         const tap = downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
@@ -510,7 +511,7 @@ function defs(): Def[] {
       } },
     // the Tap's own faces (WebRouter: sound server, Profile) inside one module: their row moves whole, so the faces
     // still find their screens and keys in it (tap-faces.ts)
-    { name: 'TAP', foot: 'AUDIO TAP', find: 'audio tap sound server clients connected profile listen local full lab install', page: 'TAP',
+    { name: 'TAP', foot: 'AUDIO TAP', find: 'audio tap sound server clients connected profile listen local full lab install', page: 'CONSOLE',
       also: [['SOUND SERVER', 'sound server clients connected near limit other taps'], ['PROFILE', 'install profile listen local full lab']],
       fill: (b) => {
         const r = document.querySelector<HTMLElement>('.tap-faces');
@@ -520,8 +521,8 @@ function defs(): Def[] {
         b.append(r);
         return true;
       } },
-    { name: 'TEST MODE', foot: 'TEST TX', find: 'test mode transmitters tones', page: 'TAP', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
-    { name: 'VERSION', foot: 'XTM', find: 'version build update', page: 'TAP', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
+    { name: 'TEST MODE', foot: 'TEST TX', find: 'test mode transmitters tones', page: 'CONSOLE', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
+    { name: 'VERSION', foot: 'XTM', find: 'version build update', page: 'CONSOLE', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
     // ── METERS: one module per meter type, 2 wide, its own live sample on top and every setting of its type a red
     // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
     // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter
@@ -617,16 +618,26 @@ function defs(): Def[] {
     // ── MEMORY: the console's memory and the telemetry export (user, 2026-12-13: on the settings racks, not only in LOGGING) ──
     // One module (user, 2026-12-13, on the four: "this can be one module"): the storage permission on top, then the
     // whole console as a .WBS file, then the telemetry export; the old names still find it.
-    { name: 'MEMORY', foot: 'CONSOLE MEMORY', find: 'memory storage permission consent local storage change console profile wbs yaml export import save load', page: 'MEMORY',
+    // two modules wide, a column a section with white silk between them, smaller keys (user, 2026-12-14: "make this 2
+    // modules with white silkscreen between the sections and smaller buttons")
+    { name: 'MEMORY', foot: 'CONSOLE MEMORY', units: 2, find: 'memory storage permission consent local storage change console profile wbs yaml export import save load', page: 'CONSOLE',
       also: [['.WBS', 'console profile memory wbs yaml export import save load'], ['CSV', 'telemetry data export csv test super transient log'], ['HOURLY LOG', 'hourly telemetry log auto export']],
-      fill: (b) => {
-        mirror(b, $('consentStatusText'), 8, (t) => (/allow/i.test(t) ? 'ALLOWED' : /session/i.test(t) ? 'SESSION ONLY' : /prompt/i.test(t) ? 'ASKING' : t));
-        const ok = keys(b, [[$('btnResetConsent'), 'CHANGE']]);
-        keys(b, [[$('btnExportWbs'), 'EXPORT .WBS'], [$('btnImportWbs'), 'IMPORT .WBS']]);
-        const f = $('inputImportWbs');
-        if (f) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(f); b.append(h); }
-        keys(b, [[$('btnExportCsvTest'), 'EXPORT CSV'], [$('btnExportTransientLog'), 'TRANSIENT LOG']]);
-        toggle(b, $('chkAutoExportHourly'), 'HOURLY', 'Hourly telemetry log: auto-export every hour');
+      fill: (b, m) => {
+        m.classList.add('set-silk');
+        let ok = false;
+        col(b, 'STORAGE', (c) => {
+          mirror(c, $('consentStatusText'), 8, (t) => (/allow/i.test(t) ? 'ALLOWED' : /session/i.test(t) ? 'SESSION ONLY' : /prompt/i.test(t) ? 'ASKING' : t));
+          ok = keys(c, [[$('btnResetConsent'), 'CHANGE']]);
+        });
+        col(b, '.WBS', (c) => {
+          keys(c, [[$('btnExportWbs'), 'EXPORT'], [$('btnImportWbs'), 'IMPORT']]);
+          const f = $('inputImportWbs');
+          if (f) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(f); c.append(h); }
+        });
+        col(b, 'TELEMETRY', (c) => {
+          keys(c, [[$('btnExportCsvTest'), 'EXPORT CSV'], [$('btnExportTransientLog'), 'TRANSIENT LOG']]);
+          toggle(c, $('chkAutoExportHourly'), 'HOURLY', 'auto-export every hour');
+        });
         return ok;
       } },
   ];

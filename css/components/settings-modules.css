@@ -11,8 +11,6 @@
 
 /* a choice: the red two-row screen across the module, BACK / NEXT under it */
 .set-mod .dm-step { gap: 6px; }
-.set-mod .dm-step .dm-step-scr { max-width: none; }
-.set-mod .dm-step .dm-step-keys { max-width: none; }
 .set-mod .dm-step .wbs-key { height: 24px; }
 .set-mod .set-off { opacity: 0.45; pointer-events: none; }
 /* a setting that does nothing in the present mode (LOG WARP off the log time scales) */
@@ -130,3 +128,9 @@
 /* LOUDNESS (the chart's settings, 2 wide): three a row, the knobs and the warp list need the height */
 .set-mod.set-meter.set-lz .set-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .set-mod.set-lz .set-col.set-keys .set-says { display: none; }
+/* MEMORY (2 wide): white silk lines between its sections, smaller keys (settings-modules.ts set-silk) */
+.set-mod.set-silk .set-cols { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; }
+.set-mod.set-silk .set-col { padding: 8px 0; }
+.set-mod.set-silk .set-col + .set-col { border-top: 1.5px solid var(--wbs-silk, #f4f4ef); }
+.set-mod.set-silk .set-keys { --set-cols: 2; }
+.set-mod.set-silk .wbs-key { min-height: 26px; height: 26px; padding: 0 4px; font-size: 0.55rem; }
