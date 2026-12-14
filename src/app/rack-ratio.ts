@@ -395,7 +395,12 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
       names[pg].push(p.el.getAttribute('data-rack-group-name') || p.el.getAttribute('data-rack-group')!);
       keys[pg] ||= p.el.getAttribute('data-rack-group')!;
     }
-    const n = names.map((x) => x.join(' · ')).join('|');
+    // A stage that numbers its tabs by range (data-rack-group-range="RECEIVERS"): each tab its first and last number,
+    // RECEIVERS 1-2 · 3-4 …, the number keys (data-rack-page-nums) the ranges (user, 2026-12-13: "receivers 1-8 and 9-16")
+    const prefix = stage.dataset.rackGroupRange;
+    const range = (x: string[]) => (x.length > 1 ? `${x[0]}-${x[x.length - 1]}` : x[0] ?? '');
+    const n = prefix ? names.map((x) => `${prefix} ${range(x)}`).join('|') : names.map((x) => x.join(' · ')).join('|');
+    if (prefix) stage.dataset.rackPageNums = names.map(range).join('|');
     if (stage.dataset.rackPageNames !== n) { stage.dataset.rackPageNames = n; stage.dataset.rackPages = ''; }
     stage.dataset.rackPageGroups = keys.join('|');
   }

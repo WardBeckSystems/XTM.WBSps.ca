@@ -45,7 +45,7 @@
  *               BROWSER MICROPHONE + HEADPHONE MONITOR (this browser's mic in, any flow out to its headphones) (Browser.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
- * - receivers:  RECEIVERS, the RX-8's eight lines of AES67 / RAVENNA / SAP streams the TAP receives (router CH 8)
+ * - receivers:  RECEIVERS, RX-1 … RX-16 each with its AMS-81 (2-mix), tabs by range (RECEIVERS 1-2 …); CH 8 key: router CH 8
  * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
  * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards) and the phase meter
  * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
@@ -1777,6 +1777,13 @@ export function initLowerUnitSwitcher(): void {
     const shownAs = mode === currentMode ? menu!.querySelector(`[data-view="${mode}"][data-page].active .footer-view-name`)?.textContent ?? '' : '';
     menu!.querySelectorAll(`[data-view="${mode}"][data-page]`).forEach((b) => b.remove());
     base.classList.remove('fv-has-nums');
+    // a stage that numbers its tabs by range names its first one too while it has more (RECEIVERS 1-2, then 3-4 … on
+    // the bar, the side panels and the drop-up); one tab: the view's own name again
+    const baseName = base.querySelector('.footer-view-name');
+    if (stage.dataset.rackPageNums && baseName) {
+      base.dataset.name0 ??= baseName.textContent ?? '';
+      baseName.textContent = pages > 1 ? stage.dataset.rackPageNames?.split('|')[0] || base.dataset.name0 : base.dataset.name0;
+    }
     let after = base;
     for (let p = 1; p < pages; p++) {
       const b = base.cloneNode(true) as HTMLElement;
@@ -1823,9 +1830,15 @@ export function initLowerUnitSwitcher(): void {
       // rack 1 (user, 2026-12-13: "make thes enumerated racks not just huge ones": FILTERS [1][2][3]). A named tab keeps
       // its own line. The key keeps its full name in the page (the APK side panels and the address read it).
       // (a tab renamed above, MODULAR PANEL or SUPER PANEL 2, keeps its line)
-      const numbered = mode !== 'data' && !named && !carried && name?.textContent === `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`;
+      // A stage may number its tabs itself (data-rack-page-nums, rack-ratio.ts data-rack-group-range): RECEIVERS 1-2 [3-4]
+      // [5-6] …, each key still named in full (user, 2026-12-13: "change receivers into receivers 1-8 and 9-16").
+      const nums = stage.dataset.rackPageNums?.split('|');
+      const numbered = mode !== 'data' && (!!nums?.[p] || (!named && !carried && name?.textContent === `${base.querySelector('.footer-view-name')?.textContent ?? mode} ${p + 1}`));
       b.classList.toggle('fv-num', numbered);
-      if (numbered) { b.dataset.num = String(p + 1); b.title = name?.textContent ?? ''; base.classList.add('fv-has-nums'); base.parentElement?.classList.add('fv-rows'); }
+      if (numbered) {
+        b.dataset.num = nums?.[p] || String(p + 1); b.title = name?.textContent ?? '';
+        base.classList.add('fv-has-nums'); base.parentElement?.classList.add('fv-rows');
+      }
       if (mode === 'data') base.parentElement!.append(b); else after.after(b);
       after = b;
     }
