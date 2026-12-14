@@ -305,15 +305,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-5fW4gN4q.js"></script>
+  <script type="module" crossorigin src="./assets/main-CJ3R0BJs.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-Du_Xa4Sl.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-71LtCbVJ.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-ZIw-cR_Q.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-DUZ--SsN.js">
+  <link rel="modulepreload" crossorigin href="./assets/kit-H2kX0rd5.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-CKYrw9IA.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-4UTecw57.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-3lVMUs7k.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-t2wrS6Wz.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-CVYKP0Ar.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-4UTecw57.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-3lVMUs7k.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-t2wrS6Wz.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-C8pCy-RB.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -475,8 +474,8 @@
       <div class="meter-unit routing-unit" id="crossoverStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="cinemaStage" style="display: none;"></div>
 
-      <!-- Receivers: the RX-8's AES67 / RAVENNA / SAP streams the TAP receives (router CH 8) -->
-      <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS|RX 1-8|RX 9-16" style="display: none;"></div>
+      <!-- Receivers: two racks, RX-1 … RX-8 and RX-9 … RX-16, the AES67 / RAVENNA / SAP streams the TAP receives (AMS: router CH 8) -->
+      <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS 1-8|RECEIVERS 9-16" data-rack-page-nums="1-8|9-16" style="display: none;"></div>
       <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
       <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
 
@@ -772,7 +771,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">discovery</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers: the RX-8, eight AES67 / RAVENNA / SAP streams the TAP receives; one plays on router CH 8">
+          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers 1-8 and 9-16 (RX-1 … RX-16, the RX-8 lines): each picks an AES67 / RAVENNA / SAP stream the TAP receives and names it; AMS puts one on router CH 8">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
           </button>
@@ -1320,7 +1319,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-76</span>
+            <span class="build-stamp">v26.12.13-77</span>
           </div>
         </div>
       </div>
