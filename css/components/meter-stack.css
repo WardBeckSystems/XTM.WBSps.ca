@@ -127,9 +127,28 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
 /* The 5.1 strip in the POD-22, right of its PK LEDs (src/views/surround-pods.ts): three micro POD-22s as the
    AMS-81's, L / R, C / LFE, Ls / Rs, as tall as the POD-22, spread over the space to the right edge (user, 2026-12-04:
    "spread this wider … use the space") */
-.pod22-wrap > .p22-51 { position: absolute; top: 6%; bottom: 6%; right: 1.5%; display: flex; justify-content: space-evenly; gap: 3px; line-height: 0; pointer-events: auto; }
+.pod22-wrap > .p22-51 { position: absolute; top: 6%; bottom: 6%; right: calc(1.5% + var(--cup-w)); display: flex; justify-content: space-evenly; gap: 3px; line-height: 0; pointer-events: auto; }
 .p22-51 .p22m-pair { height: 100%; }
 .p22-51 .p22m-pair svg { height: 100%; width: auto; }
+/* The preservation society's coffee cup at the right of the 5.1 strip (src/views/donate-cup.ts; user, 2026-12-14: "beside
+   the vertical vu meters … the coffee cup from the preservation society", "that jiggles"): the WBSps.ca site's cup and
+   shake; its card offers HARDWARE, SOFTWARE, DOCUMENTATION and PAYPAL. */
+.pod22-wrap { --cup-w: clamp(30px, 3.4%, 64px); }
+.pod22-wrap > .wbs-cup { position: absolute; top: 50%; right: 0.6%; width: var(--cup-w); aspect-ratio: 1; margin-top: calc(var(--cup-w) / -2);
+  padding: 3px; box-sizing: border-box; line-height: 0; cursor: pointer; pointer-events: auto; z-index: 2;
+  background: #fbfaf4ee; border: 1px solid #cfcabc; border-radius: 50%; box-shadow: 0 2px 6px #0004; transition: transform .15s; }
+.pod22-wrap > .wbs-cup svg { width: 100%; height: 100%; }
+.pod22-wrap > .wbs-cup:hover { transform: scale(1.08); }
+.pod22-wrap > .wbs-cup.shake { animation: wbs-cup-shake .8s ease-in-out; }
+@keyframes wbs-cup-shake { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(12deg); }
+  45% { transform: rotate(-9deg); } 60% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } }
+.wbs-cup-card { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; width: 240px;
+  background: var(--wbs-plate, #ebe4cf); color: var(--wbs-ink, #2b2a3c); border: 1.5px solid var(--wbs-edge, currentColor); border-radius: 4px;
+  box-shadow: 0 6px 18px #0006; font: 700 12px/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.wbs-cup-card .wbs-cup-title { font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }
+.wbs-cup-card a { display: block; min-height: 24px; line-height: 24px; padding: 0 8px; color: inherit; text-decoration: none; letter-spacing: .1em;
+  border: 1.5px solid currentColor; border-radius: 3px; }
+.wbs-cup-card a:hover { filter: brightness(1.2); background: #0001; }
 /* Settings' close, top right (user, 2026-12-09: "settings needs a close or esc in top right corner") */
 #settingsStage { position: relative; }
 #settingsStage > .settings-close { position: absolute; top: 8px; right: 10px; z-index: 5; width: 30px; height: 28px; padding: 0;

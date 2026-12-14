@@ -37,6 +37,7 @@ import { phaseLedKey, paintPhaseLeds } from '../../Phase.WBSps.ca/web/runtime/ph
 import { MxlPhaseNeedle } from '../../Phase.WBSps.ca/web/mxl-phase';
 import { MxlLissajous } from '../../Phase.WBSps.ca/web/mxl-lissajous';
 import { Surround51 } from '../../POD22.WBSps.ca/web/surround-pods';
+import { donateCup } from './donate-cup';
 import { channels51 } from '../audio/engine/surround';
 import { hasSignal, SIGNAL_LOSS_MS } from './xtm/runtime/signal';
 import { vfdFrame, renderVfd, modeTitle } from './xtm/runtime/vfd';
@@ -295,6 +296,8 @@ export class XtmView {
   lissajous = new MxlLissajous();
   /** The 5.1 strip in the POD-22, or null when the POD-22 is not there. */
   surround: Surround51 | null = null;
+  /** The preservation society's coffee cup, right of the 5.1 strip (donate-cup.ts). */
+  cup: HTMLElement | null = null;
   lastPhase: number[] = [999, 999];
 
   /* ---------------- Priority 2: the other elements ---------------- */
@@ -325,6 +328,7 @@ export class XtmView {
 
     // 2b. The 5.1 strip: the six meter-tap channels of the TAP. If not, the stereo source on L / R.
     if (!this.surround?.connected) { const w = document.getElementById('pod22Wrap'); this.surround = w ? new Surround51(w) : null; } // It is in the POD-22.
+    if (!this.cup?.isConnected) { const w = document.getElementById('pod22Wrap'); this.cup = w ? donateCup(w) : null; } // and the cup at its right
     this.surround?.render(model, channels51(levels.dbfs[0], levels.dbfs[1]), on);
 
     // 3. The signal presence and the 10 s loss-of-signal warning.

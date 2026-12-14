@@ -23,6 +23,9 @@ html.xtm-quad #pod22Wrap > #pod22Stage { flex: 0 0 auto; }
 /* the 5.1 strip (the AMS-81's meters) below the POD-22, not beside it, in what is left of the row (user, 2026-12-05:
    "the ams should go below them"); surround-pods.ts sets its left for the full-width bridge */
 html.xtm-quad #pod22Wrap > .p22-51 { position: static; left: auto !important; flex: 1 1 0; min-height: 0; padding: 4px 2% 6px; justify-content: space-evenly; }
+html.xtm-quad #pod22Wrap > .p22-51 { padding-right: calc(2% + var(--cup-w)); } /* room for the coffee cup at its right (donate-cup.ts) */
+html.xtm-quad #pod22Wrap > .p22-51 .p22m-pair { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+html.xtm-quad #pod22Wrap > .p22-51 .p22m-pair svg { max-width: 100%; } /* three pairs fit the width left of the cup */
 /* the loudness fills what the meters make of the top rows; its own drawing never sets their height (--quad-top: the meters at --quad-mw) */
 html.xtm-quad #dbfsStage { grid-area: loud; min-height: 0; height: var(--quad-top, auto); border-top: none; border-left: 1px solid #161c28; }
 html.xtm-quad .meter-stack > .quad-a { grid-area: a; min-height: 0; }
