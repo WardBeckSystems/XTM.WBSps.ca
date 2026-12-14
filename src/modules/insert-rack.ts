@@ -35,6 +35,7 @@ import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
 import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import type { Ctl, InsertFace, PanelKnob, PanelVu, Setting } from './insert-face';
+import { knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
 import { esc, fmtOf, toT, fromT, knobSvg, vuSvg, ctlHtml, oneStep, knobXf, moveVane, panelHtml, installKnobDefs } from './insert-panel';
 
 export type { Setting, Cap, KnobCtl, StepsCtl, KeyCtl, ChoiceCtl, Ctl, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
@@ -495,41 +496,38 @@ export class InsertRack {
 
   /** True while the user drags a knob. */
   private dragging = false;
-  /** Turns a knob while the user drags it up or down. */
+  /**
+   * Turns a knob by the drag law (knob-drag.ts): up / down, 200 px for the sweep, a step for each 24 px of a stepped
+   * knob, Shift / Ctrl / a second finger 4× finer, a tap changes nothing.
+   */
   private drag(e: PointerEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
     if (!knob || !this.settingsOf(knob.dataset.irMod!)) return;
     const c = this.ctl(knob.dataset.irMod!, knob.dataset.irKey!);
     const p = this.settingsOf(knob.dataset.irMod!);
     if (!c || !p) return;
-    e.preventDefault();
-    knob.setPointerCapture(e.pointerId);
-    this.dragging = true;
-    const y0 = e.clientY;
     const words = c.kind === 'knob' ? (c as PanelKnob).values : undefined;
     const cur = words ? Math.max(0, words.indexOf(String(p[c.key]))) : (p[c.key] as number);
-    const start = c.kind === 'knob' ? toT(c, cur) : cur;
-    const move = (m: PointerEvent) => {
-      const dy = y0 - m.clientY;
-      this.turn(knob, c.kind === 'steps' ? dy / 14 : dy / 160, start);
-    };
-    const up = () => {
-      knob.removeEventListener('pointermove', move);
-      this.dragging = false;
-      this.render();
-    };
-    knob.addEventListener('pointermove', move);
-    knob.addEventListener('pointerup', up, { once: true });
-    knob.addEventListener('pointercancel', up, { once: true });
+    const end = () => { this.dragging = false; this.render(); };
+    this.dragging = true;
+    if (c.kind === 'steps') { knobDrag(e, knob, { steps: c.legends.length, from: cur, to: (i) => this.turn(knob, i, 0), end }); return; }
+    if (c.kind !== 'knob') { this.dragging = false; return; }
+    const n = knobPositions(c);
+    if (n) knobDrag(e, knob, { steps: n, from: Math.round(toT(c, cur) * (n - 1)), to: (i) => this.turn(knob, i / (n - 1), 0), end });
+    else knobDrag(e, knob, { from: toT(c, cur), to: (t) => this.turn(knob, t, 0), end });
   }
 
-  /** Turns a knob by one step for each wheel notch. */
+  /** Turns a knob by the wheel: one notch is 1 % of the travel (at least its own step), or one step of a stepped knob. */
   private wheel(e: WheelEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob');
     if (!knob || !this.settingsOf(knob.dataset.irMod!)) return;
     e.preventDefault();
     const c = this.ctl(knob.dataset.irMod!, knob.dataset.irKey!);
-    this.turn(knob, (e.deltaY < 0 ? 1 : -1) * (c?.kind === 'steps' ? 1 : Math.max(0.02, oneStep(c))));
+    const n = c?.kind === 'knob' ? knobPositions(c) : undefined;
+    if (c?.kind === 'steps') { const d = wheelNotches(e); if (d) this.turn(knob, d); return; }
+    if (n) { const d = wheelNotches(e); if (d) this.turn(knob, d / (n - 1)); return; }
+    const d = wheelTurn(e, oneStep(c));
+    if (d) this.turn(knob, d);
   }
 
   /** Turns a knob with the arrow keys. */

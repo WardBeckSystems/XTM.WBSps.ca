@@ -4,11 +4,13 @@
  * - A press on each .xtm-btn (the WBS buttons and the McCurdy jacks).
  * - Auto-repeat while UP or DOWN is held.
  * - The release on pointerup or pointercancel of the window.
- * - Drag and wheel on the knobs send UP and DOWN.
+ * - Drag and wheel on the knobs send UP and DOWN, by the drag law (src/modules/knob-drag.ts).
  *
  * Why: the view builds its SVG again often. The listeners are on the container, so they stay after a rebuild.
  * Used by: views/xtm-view.ts.
  */
+
+import { knobDrag, wheelNotches } from '../../../modules/knob-drag';
 
 /** The view state that the handlers read and write (read at each event). */
 export interface ButtonHost {
@@ -26,8 +28,6 @@ const REPEAT_INTERVAL_MS = 90;
 export function attachPointerEvents(container: HTMLElement, host: ButtonHost): void {
   let repeatTimer: any = null;
   let repeatInterval: any = null;
-  let isDraggingKnob = false;
-  let dragStartY = 0;
 
   /** Stops the auto-repeat. */
   const stopRepeat = () => {
@@ -46,10 +46,10 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
       host.onButtonPressed?.('SENS_ZERO');
       return;
     }
-    if (knob) {
-      isDraggingKnob = true;
-      dragStartY = e.clientY;
-      try { (knob as any).setPointerCapture?.(e.pointerId); } catch (_) {}
+    // The drag law (src/modules/knob-drag.ts): a step (UP / DOWN) for each 24 px up / down, 4× finer with Shift / a
+    // second finger; a tap does not step.
+    if (knob && e.button <= 0) {
+      knobDrag(e, knob, { steps: Infinity, from: 0, to: (_i, d) => { for (let n = Math.abs(d); n > 0; n--) host.onButtonPressed?.(d > 0 ? 'UP' : 'DOWN'); } });
     }
 
     const btn = target?.closest('.xtm-btn');
@@ -95,37 +95,19 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
     }
   });
 
-  container.addEventListener('pointermove', (e: PointerEvent) => {
-    if (isDraggingKnob && host.onButtonPressed) {
-      const dy = dragStartY - e.clientY;
-      if (Math.abs(dy) >= 14) {
-        if (dy > 0) {
-          host.onButtonPressed('UP');
-        } else {
-          host.onButtonPressed('DOWN');
-        }
-        dragStartY = e.clientY;
-      }
-    }
-  });
-
-  // The mouse wheel turns the attenuator knobs.
+  // The mouse wheel turns the attenuator knobs: one step (UP / DOWN) for each notch.
   container.addEventListener('wheel', (e: WheelEvent) => {
     const target = e.target as Element | null;
     const knob = target?.closest('#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob');
     if (knob && host.onButtonPressed) {
       e.preventDefault();
-      if (e.deltaY < 0) {
-        host.onButtonPressed('UP');
-      } else if (e.deltaY > 0) {
-        host.onButtonPressed('DOWN');
-      }
+      const d = wheelNotches(e);
+      for (let n = Math.abs(d); n > 0; n--) host.onButtonPressed(d > 0 ? 'UP' : 'DOWN');
     }
   }, { passive: false });
 
   /** Ends a drag and releases the held button. */
   const handleRelease = (): void => {
-    isDraggingKnob = false;
     const wasHeld = host.heldButton;
     stopRepeat();
     if (host.heldButton) {

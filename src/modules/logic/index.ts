@@ -37,6 +37,7 @@ import { addProgram, deleteProgram, edited, learnMidi, log, onEngine, onFire, pa
 import { examples, learnedBlock, midiForGroup } from './examples';
 import { dotNameSvg, fitDots } from '../../views/xtm/lib/dot-name';
 import { wheelArt } from '../../../Monitor.WBSps.ca/web';
+import { knobDrag } from '../knob-drag';
 
 /** Escapes text for HTML. */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -290,7 +291,7 @@ export class LogicView {
     this.paintBar();
   }
 
-  /** Wires the wheel of the M475A on the M5200: a drag around it (one page for each 36° detent), a mouse-wheel notch, or the arrow keys. */
+  /** Wires the wheel of the M475A on the M5200: a drag up / down (one page for each detent, the drag law), a mouse-wheel notch, or the arrow keys. */
   private wheel(w: HTMLElement): void {
     let notch = 0;
     w.addEventListener('wheel', (e) => {
@@ -302,21 +303,16 @@ export class LogicView {
       }
       this.paintWheel();
     }, { passive: false });
-    let last: number | null = null, acc = 0;
-    const angle = (e: PointerEvent) => { const r = w.getBoundingClientRect(); return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI; };
-    w.addEventListener('pointerdown', (e) => { last = angle(e); acc = 0; w.setPointerCapture(e.pointerId); w.classList.add('is-turning'); });
-    w.addEventListener('pointermove', (e) => {
-      if (last === null) return;
-      const a = angle(e);
-      let d = a - last;
-      if (d > 180) d -= 360; else if (d < -180) d += 360;
-      last = a; this.spin += d; acc += d;
-      while (Math.abs(acc) >= DETENT) { const s = Math.sign(acc); acc -= s * DETENT; this.turn(s); }
-      this.paintWheel();
+    // The drag law (src/modules/knob-drag.ts): a detent for each 24 px up (clockwise: the next page) or down.
+    w.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      w.classList.add('is-turning');
+      knobDrag(e, w, {
+        steps: Infinity, from: 0,
+        to: (_i, d) => { this.spin += d * DETENT; this.turn(d); this.paintWheel(); },
+        end: () => w.classList.remove('is-turning'),
+      });
     });
-    const end = () => { last = null; w.classList.remove('is-turning'); };
-    w.addEventListener('pointerup', end);
-    w.addEventListener('pointercancel', end);
     w.addEventListener('keydown', (e) => {
       const d = ({ ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1, Home: -1e6, End: 1e6 } as Record<string, number>)[e.key];
       if (!d) return;

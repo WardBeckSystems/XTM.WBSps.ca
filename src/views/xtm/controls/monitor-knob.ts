@@ -13,6 +13,7 @@
  */
 
 import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
+import { knobDrag, wheelTurn } from '../../../modules/knob-drag';
 
 /** The sweep of the pointer: 0 at -135°, full at +135° (7 o'clock to 5 o'clock). */
 const SWEEP = 135;
@@ -211,41 +212,29 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k
     if (el) { shownLevel = lvl; paint(el, lvl); }
   };
 
+  // The drag law (src/modules/knob-drag.ts): up / down, 200 px for the sweep, Shift / Ctrl / a second finger 4× finer.
   container.addEventListener('pointerdown', (e: PointerEvent) => {
     const el = knobOf(e.target);
     if (!el || e.button !== 0) return;
-    e.preventDefault();
     e.stopPropagation();
     // Ctrl-click (⌘ on macOS) sets 0 (see docs/CTRL-CLICK.md).
-    if (e.ctrlKey || e.metaKey) { turnTo(0); sync(); return; }
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); turnTo(0); sync(); return; }
     (el as SVGElement).focus({ preventScroll: true });
     drag = { y: e.clientY, v: snap(host.level()), id: e.pointerId };
     el.classList.add('is-turning');
-    try { (el as SVGElement).setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+    knobDrag(e, el, {
+      from: drag.v,
+      to: (t) => turnTo(t),
+      end: () => { drag = null; container.querySelector(`#${k.id}`)?.classList.remove('is-turning'); sync(); },
+    });
   });
-
-  container.addEventListener('pointermove', (e: PointerEvent) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    // 200 px for the full sweep. Shift gives a fine trim.
-    const perPx = e.shiftKey ? 0.001 : 0.005;
-    turnTo(drag.v + (drag.y - e.clientY) * perPx);
-  });
-
-  const endDrag = (e: PointerEvent): void => {
-    if (!drag || e.pointerId !== drag.id) return;
-    drag = null;
-    container.querySelector(`#${k.id}`)?.classList.remove('is-turning');
-    sync();
-  };
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
 
   container.addEventListener('wheel', (e: WheelEvent) => {
     if (!knobOf(e.target)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (e.deltaY === 0) return;
-    turnTo(host.level() + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 0.01 : 0.02));
+    const d = wheelTurn(e);
+    if (d) turnTo(host.level() + d);
   }, { passive: false });
 
   container.addEventListener('dblclick', (e: MouseEvent) => {

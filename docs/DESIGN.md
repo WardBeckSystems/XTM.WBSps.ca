@@ -71,6 +71,29 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    sub-legends a size down (`small`). The M402B's dial (B 402-04-005): gain 0 at the bottom, "+ 0 −", boost up the left
    to 10 at −30°, cut up the right to 15 at +30° (`arc`), the frequencies small round the bottom arc, the band's name
    over the top.
+10. **Knobs: one drag law** (user, 2026-12-13, with a picture of the DR knob: every knob poor on a touch screen and
+   too quick with the mouse; drag up and down with a finger, more movement for a change). Every knob turns through
+   `src/modules/knob-drag.ts` (`knobDrag`, `knobDragT`, `wheelNotches` / `wheelTurn` / `wheelT`, `installKnobLaw`);
+   no rack keeps its own copy. It changes only how the hand maps to the value, never the value or what is stored.
+   - **Vertical drag**, mouse, pen and finger alike: up turns clockwise, down anticlockwise; sideways is ignored.
+   - **200 px for the whole sweep** (it was 160 px in the racks, 14 px a step on the DR, 3 px a dB on the browser
+     monitor). A **stepped knob** (a selector like the DR, a word knob, any linear knob of 12 positions or fewer, an
+     endless encoder) moves **one step for each 24 px**, counted from where it last stepped, so a hand resting on the
+     edge never chatters.
+   - **Fine:** Shift or Ctrl held, or a second finger resting anywhere: 4× finer (800 px a sweep, 96 px a step).
+     CTRL + click on the press is still the reset (`ctrl-reset.ts`); Ctrl pressed during a drag is fine.
+   - **No jump:** a press turns nothing until it has moved 4 px up or down, and the turn counts from there. A tap
+     changes nothing; nothing jumps to the finger. A drag is not a click (the click after it is eaten).
+   - **Wheel:** one notch is 1 % of the range (at least the knob's own step; a quarter with Shift / Ctrl), or one
+     step of a stepped knob. A touch pad's small deltas add up to notches.
+   - **Touch:** `touch-action: none` on the knobs only (the page still scrolls elsewhere), pointer capture,
+     `pointercancel` ends the drag like `pointerup`. A **double tap** is the knob's double-click: its reset to its
+     default where it has one.
+   - **Keys** stay each knob's own (the arrows a step).
+   - **Elma knobs** (AMS-81, M470F pans and sends, A566, matrix, cinema processor, loudspeakers) are an invisible
+     range over the art: `installKnobLaw` drives them by the law (no native sideways slide, no jump to the finger)
+     and gives them the wheel. The endless wheels (headphone level, M475A and deck pages, deck knobs) take the same
+     up / down drag.
 
 ## 3. The Rack
 

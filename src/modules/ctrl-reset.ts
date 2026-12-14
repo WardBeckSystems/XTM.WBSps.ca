@@ -13,6 +13,8 @@
  * Used by: index.html (installCtrlReset, with the other page-wide hooks).
  */
 
+import { installKnobLaw } from './knob-drag';
+
 /** What counts as a knob: the panel knobs, the Elma / pan knobs, the monitor knob and any slider. */
 const KNOB = '.ir-knob, .wr-pan, [data-bw-level], .xtm-monitor-knob, input[type="range"]';
 
@@ -29,6 +31,7 @@ const knobAt = (t: EventTarget | null): HTMLElement | null => {
  * Why: index.html calls it once, before the racks start.
  */
 export function installCtrlReset(): void {
+  installKnobLaw(); // the other page-wide knob hook: touch-action, Elma ranges, double tap (knob-drag.ts)
   if (typeof window === 'undefined' || (window as any).__wbsCtrlReset) return;
   (window as any).__wbsCtrlReset = true;
   /** True from the press until its click: that click is eaten. */

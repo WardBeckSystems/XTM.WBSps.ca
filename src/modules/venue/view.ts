@@ -11,6 +11,7 @@
 
 import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
+import { knobDragT, wheelT } from '../knob-drag';
 import { shownFrames, isShown, onShown } from '../visible-loop';
 import { setDotName } from '../../views/xtm/lib/dot-name';
 import { openDotKeyboard, type DotKeyboard } from '../../views/xtm/lib/dot-keyboard';
@@ -178,31 +179,25 @@ export class PlaceView {
     knob.title = `${k.k.label} ${k.k.fmt!(v)}`;
   }
 
-  /** Turns a knob with a vertical drag. */
+  /** Turns a knob by the drag law (knob-drag.ts). */
   private drag(e: PointerEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob[data-ir-mod]');
     if (!knob || !this.c.online) return;
     const k = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!k) return;
-    e.preventDefault();
-    knob.setPointerCapture(e.pointerId);
     this.dragging = true;
-    const y0 = e.clientY, start = toT(k.k, k.now);
-    const move = (m: PointerEvent) => this.turn(knob, start + (y0 - m.clientY) / 160);
-    const up = () => { knob.removeEventListener('pointermove', move); this.dragging = false; this.render(); };
-    knob.addEventListener('pointermove', move);
-    knob.addEventListener('pointerup', up, { once: true });
-    knob.addEventListener('pointercancel', up, { once: true });
+    knobDragT(e, knob, k.k, toT(k.k, k.now), (t) => this.turn(knob, t), () => { this.dragging = false; this.render(); });
   }
 
-  /** Turns a knob with the mouse wheel. */
+  /** Turns a knob with the mouse wheel: 1 % a notch, or a step. */
   private wheel(e: WheelEvent): void {
     const knob = (e.target as HTMLElement).closest<HTMLElement>('.ir-knob[data-ir-mod]');
     if (!knob || !this.c.online) return;
     const k = this.knobOf(knob.dataset.irMod!, knob.dataset.irKey!);
     if (!k) return;
     e.preventDefault();
-    this.turn(knob, toT(k.k, k.now) + (e.deltaY < 0 ? 0.02 : -0.02));
+    const d = wheelT(e, k.k);
+    if (d) this.turn(knob, toT(k.k, k.now) + d);
   }
 
   /** Draws one frame: the set, the lamp, the knobs and the VU. */

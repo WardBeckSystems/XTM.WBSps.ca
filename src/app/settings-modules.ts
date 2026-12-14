@@ -29,6 +29,7 @@
  */
 import { esc } from '../modules/wbs-module';
 import { knobSvg } from '../modules/insert-panel';
+import { knobDrag, knobPositions, wheelNotches, wheelTurn } from '../modules/knob-drag';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../views/xtm/lib/dot-step';
 import { setDotName, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
@@ -255,9 +256,6 @@ function toggle(body: HTMLElement, chk: HTMLInputElement | null, legend: string,
   return true;
 }
 
-/** The travel of a knob from the bottom of its drag, in px for the whole scale. Why: a finger or a mouse, one feel. */
-const DRAG_PX = 160;
-
 /**
  * A range: the <input type=range> hidden behind a knob with its scale; the value the code writes (its own span) on a
  * red screen below. A drag up turns it up (touch too), the wheel and the arrows a step; input while it turns, change
@@ -308,29 +306,24 @@ function knob(body: HTMLElement, range: HTMLInputElement | null, read: HTMLEleme
     if (done) range.dispatchEvent(new Event('change', { bubbles: true }));
     draw();
   };
+  // The drag law (knob-drag.ts): up / down, 200 px for the sweep (a step each 24 px when it has 12 or fewer), fine
+  // with Shift / Ctrl / a second finger; input while it turns, change when it is let go.
   k.addEventListener('pointerdown', (e) => {
     if (range.disabled || e.button > 0) return;
-    e.preventDefault();
     e.stopPropagation();
-    const y0 = e.clientY, t0 = tOf(num(range.value, 0)), pid = e.pointerId;
-    const { min, max } = lim();
-    // on the window, so a finger or a mouse that leaves the knob keeps turning it (touch-screen-controls)
-    const move = (m: PointerEvent) => { if (m.pointerId === pid) put(min + Math.min(1, Math.max(0, t0 + (y0 - m.clientY) / DRAG_PX)) * (max - min)); };
-    const up = (m: PointerEvent) => {
-      if (m.pointerId !== pid) return;
-      removeEventListener('pointermove', move, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true);
-      put(num(range.value, 0), true);
-    };
-    addEventListener('pointermove', move, true);
-    addEventListener('pointerup', up, true);
-    addEventListener('pointercancel', up, true);
-    try { k.setPointerCapture(pid); } catch { /* the window listeners carry the drag */ }
+    const { min, max, step } = lim();
+    const n = knobPositions({ min, max, step });
     k.focus({ preventScroll: true });
+    const end = () => put(num(range.value, 0), true);
+    if (n) knobDrag(e, k, { steps: n, from: Math.round((num(range.value, 0) - min) / step), to: (i) => put(min + i * step), end });
+    else knobDrag(e, k, { from: tOf(num(range.value, 0)), to: (t) => put(min + t * (max - min)), end });
   });
   k.addEventListener('wheel', (e) => {
     if (range.disabled) return;
     e.preventDefault();
-    put(num(range.value, 0) + (e.deltaY < 0 ? 1 : -1) * lim().step, true);
+    const { min, max, step } = lim();
+    const d = knobPositions({ min, max, step }) ? wheelNotches(e) * step : wheelTurn(e, max > min ? step / (max - min) : 0) * (max - min);
+    if (d) put(num(range.value, 0) + d, true);
   }, { passive: false });
   k.addEventListener('keydown', (e) => {
     const { min, max, step } = lim();
