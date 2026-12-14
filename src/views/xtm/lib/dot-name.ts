@@ -220,7 +220,10 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
     h.classList.add('dm-name', 'dm-rows2');
     h.style.setProperty('--dm-cols', String(cols));
     const t = text.replace(/\s+/g, ' ').trim();
-    const lines: [string, string] = split === 'chars' ? [t.slice(0, cols), t.slice(cols, 2 * cols)] : twoLines(text, cols);
+    // 'chars' cuts straight only where no space can take the break: a line breaks at a space when the text has one
+    // that fits (user, 2026-12-13: "CH 25" read "CH 2" / "5"; it should read "CH" / "25")
+    const w = twoLines(t, cols);
+    const lines: [string, string] = split === 'chars' && (w[0].length > cols || w[1].length > cols) ? [t.slice(0, cols).trim(), t.slice(cols).trim().slice(0, cols)] : w;
     putDots(h, `2|${cols}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>` + lines.map((t) => `<span class="dm-line">${dotNameSvg(t, cols, colour, align)}</span>`).join(''));
     return;
   }
