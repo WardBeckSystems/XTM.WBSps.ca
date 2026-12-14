@@ -414,7 +414,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   ['SUMMING', ['summing', 'summingfx']],
   // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
-  ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places', 'paging']],
+  ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
   ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],
   // the stand-alone mixers (the AUTOFADER, PRE-MIX, the A566 automixer)
   ['MIXERS', ['p160', 'premix', 'a566', 'matrix']],
@@ -433,6 +433,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the recorder's two tabs, SPROCKETS and MAG WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   ['CAPTURE', ['sprockets', 'statebase', 'logging']],
+  // PAGING and the cart wall beside CAPTURE, a group of their own (user, 2026-12-13: "paging and the cart wall should be
+  // beside the capture with a group called playout")
+  ['PLAYOUT', ['paging', 'carts']],
   // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK")
   // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); SIGNAL MAP after it (XTM #107);
   // WEB RTC last (XTM #91)
@@ -447,7 +450,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // and the STREAM DECK rack (user, 2026-12-12: "under control, I would like a new rack called STREAM DECK"), and RPC
   // (user, 2026-12-12: "a control rack created called RPC … the remote procedure calls for all of the IS-12 parameters")
   ['CONTROL', ['streamdeck', 'rpc']],
-  ['TONES', ['reftones', 'generators', 'arpeggio', 'carts']],
+  ['TONES', ['reftones', 'generators', 'arpeggio']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
   ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'presence']],
