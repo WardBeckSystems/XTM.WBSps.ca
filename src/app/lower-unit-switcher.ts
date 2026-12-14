@@ -31,6 +31,7 @@
  * - faders:     the FADERS rack: ten M470F faders, FADER and ROUTE pages (Faders.WBSps.ca)
  * - summing:    the SUMMING rack: eight M473 sub-groups, any width in, onto the masters and auxes (Faders.WBSps.ca)
  * - consoleeq:  the channels' EQ racks, M462B / M462A / M462 by bank of eight (Faders.WBSps.ca console-inserts.ts)
+ * - gca:        GCA 1-8, the M470G GCA masters over the strips' faders (Faders.WBSps.ca gca.ts)
  * - summingfx:  the sub-groups' M462B EQ and M466 compressor + M466M meter (Faders.WBSps.ca console-inserts.ts)
  * - a566:       the A566 rack: the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 (A566.WBSps.ca)
  * - matrix:     the MATRIX rack: the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus (Matrix-Mixer.WBSps.ca, #131)
@@ -177,7 +178,7 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -218,6 +219,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   summing: { ids: ['summingStage'], display: 'block' },
   consoleeq: { ids: ['consoleEqStage'], display: 'block' },
   summingfx: { ids: ['summingFxStage'], display: 'block' },
+  gca: { ids: ['gcaStage'], display: 'block' },
   a566: { ids: ['a566Stage'], display: 'block' },
   matrix: { ids: ['matrixStage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
@@ -412,7 +414,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
   ['CONSOLE', ['fadersroute', 'consoleeq', 'faders']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
-  ['SUMMING', ['summing', 'summingfx']],
+  // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
+  ['SUMMING', ['summing', 'summingfx', 'gca']],
   // one placement map at a time: the venues, the sports, the places (pick.ts columns, the M456's top screw)
   ['PLACEMENT', [...VENUES, ...SPORT_VIEWS, 'sports', 'places']],
   ['PROCESSING', ['filters', 'compressor', 'echo', 'level', 'trim', 'shuffler']],

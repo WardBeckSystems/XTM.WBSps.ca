@@ -313,6 +313,7 @@ export async function initApp(): Promise<void> {
   mountLazy(summingStageEl, () => import('../Faders.WBSps.ca/web/summing'), (m, el) => new m.SummingView(el).build());
   const consoleEqEl = document.getElementById('consoleEqStage');
   mountLazy(consoleEqEl, () => import('../Faders.WBSps.ca/web/console-inserts'), (m, el) => new m.ConsoleEqView(el).build());
+  mountLazy(document.getElementById('gcaStage'), () => import('../Faders.WBSps.ca/web/gca'), (m, el) => new m.GcaView(el).build());
   const summingFxEl = document.getElementById('summingFxStage');
   mountLazy(summingFxEl, () => import('../Faders.WBSps.ca/web/console-inserts'), (m, el) => new m.SummingFxView(el).build());
   const a566StageEl = document.getElementById('a566Stage');
