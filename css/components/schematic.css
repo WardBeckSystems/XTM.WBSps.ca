@@ -7,6 +7,10 @@
    on the console", "full screen"): the whole window over the meters and racks, the footer still showing (its keys turn
    away; --sc-foot = its height, schematic-view.ts), the console dim under the paper */
 html body #schematicStage { position: fixed !important; inset: 0 0 var(--sc-foot, 56px) 0 !important; width: auto !important; max-width: none !important; height: auto !important; margin: 0 !important; z-index: 60; background: rgba(12, 11, 10, 0.55); }
+/* the whole sheet in the window (user, 2026-12-13: "the documentation page opens full screen, so the whole page
+   shows"): the desk's height, not the meters' `.meter-unit svg { height: auto }` (that made it 1500/2600 of the width,
+   taller than the window on a wide screen, the sheet's foot under the footer) */
+#schematicStage .sc-svg { width: 100%; height: 100%; }
 #schematicStage .sc-svg { filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); }
 .sc-desk { position: absolute; inset: 0; }
 .sc-svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }

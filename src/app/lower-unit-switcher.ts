@@ -457,6 +457,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // moved to ANALYZERS); last, at the very bottom of the side menus and the end of the footer (user, 2026-12-11)
   ['DOCUMENTATION', ['schematic']],
 ];
+/** DOCUMENTATION's key opened the schematic: it opens at the sheet last shown, not at the leaving rack's sheet (user,
+ *  2026-12-13: "each push of the documentation button goes to the next page"); setMode / putB use it up */
+let keepSheet = false;
 /** the DISCOVERY bay's tabs that live in a drop-up of their own, not MOIP: group → its tabs (the keys shown before the
  *  bay is laid out) */
 const DV_TAB_GROUPS = new Map<string, string[]>([
@@ -1004,6 +1007,17 @@ export function initLowerUnitSwitcher(): void {
     // (and CONTROL: its EMBER+, SNMP, SMPTE ST 2138 tabs)
     if (!keys.some((k) => k.dataset.view) && DV_TAB_GROUPS.has(g.dataset.group ?? '')) { tabWanted = g.dataset.group!; switchSoon('view', () => setMode('discovery', 0)); return; }
     if (!keys.length) { openGroup(g); return; } // PANELS: windows, not views: the key opens its list
+    // DOCUMENTATION: the schematic's sheets are its pages. Pushed while it shows: the next sheet, round; from another
+    // view: the schematic at the sheet last shown (user, 2026-12-13: "each push of the DOCUMENTATION button goes to the
+    // next page"). Before the APK pair: the schematic is a window over both racks, not a rack's view.
+    if (g.dataset.group === 'DOCUMENTATION') {
+      openGroup(null);
+      // (either rack may hold it: it is a window over both; the rack's mode, not the stage's style, which follows a frame later)
+      if (currentMode === 'schematic' || (twoRacks() && rackB === 'schematic')) { window.dispatchEvent(new CustomEvent('xtm-schematic-next')); return; }
+      keepSheet = true;
+      keys[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (e as MouseEvent).shiftKey && twoRacks() }));
+      return;
+    }
     // PLACEMENT: one map at a time, the one last shown (its list is the M456's top screw: placeList)
     if (g.dataset.group === 'PLACEMENT') {
       const b = (e as MouseEvent).shiftKey && twoRacks();
@@ -1276,7 +1290,8 @@ export function initLowerUnitSwitcher(): void {
     if (mode === 'settings' && currentMode !== 'settings') preSettings = [currentMode, currentPage];
     // SCHEMATIC pressed in a rack: the sheet of what that rack showed (schematic-view.ts SHEET_OF)
     mountView(mode);
-    if (mode === 'schematic' && currentMode !== 'schematic') window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
+    if (mode === 'schematic' && currentMode !== 'schematic' && !keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: currentMode }));
+    if (mode === 'schematic') keepSheet = false;
     if (PLACE_VIEWS.includes(mode)) { try { localStorage.setItem(PLACE_KEY, mode); } catch {} placementPicked(); }
     if (asked) wantPage = page;
     currentMode = mode;
@@ -1481,7 +1496,8 @@ export function initLowerUnitSwitcher(): void {
     // loaded the other is also loaded", "then let go", "free to choose"): the transmitters' source, the faders' routing
     const src = !apkTheme() || sideAlone || (v === rackB && p === pageB) ? null : v === 'mxl' ? txSource(p) : PARTNER[v] ?? null;
     if (src && src !== v) { rackB = v; pageB = p; try { localStorage.setItem(QUAD_B_KEY, v); } catch {} setMode(src, 0); return; }
-    if (v === 'schematic' && rackB !== 'schematic') { mountView(v); window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: rackB })); }
+    if (v === 'schematic' && rackB !== 'schematic') { mountView(v); if (!keepSheet) window.dispatchEvent(new CustomEvent('xtm-schematic-for', { detail: rackB })); }
+    if (v === 'schematic') keepSheet = false;
     if (v !== rackB) wasB = [rackB, pageB];
     rackB = v; pageB = p;
     if (rackA === rackB && pageA === pageB) { rackA = currentMode === v ? 'routing' : rackA; }

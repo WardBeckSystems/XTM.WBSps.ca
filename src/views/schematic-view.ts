@@ -196,6 +196,9 @@ export class SchematicView {
       const ix = SHEETS.findIndex((d) => d.key === (SHEET_OF[(e as CustomEvent<string>).detail] ?? 'flow'));
       if (ix >= 0 && ix !== this.ix) this.turn(ix, true);
     });
+    // DOCUMENTATION pushed while the schematic shows: the next sheet, round (lower-unit-switcher.ts; user, 2026-12-13:
+    // "each push of the DOCUMENTATION button goes to the next page")
+    window.addEventListener('xtm-schematic-next', () => this.turn(this.ix + 1, true));
     shownEvery(this.el, 5000, () => { void this.poll(); });
     // The view covers the console down to the footer (its height: --sc-foot).
     const foot = () => {
@@ -732,8 +735,12 @@ export class SchematicView {
   private fit(): void {
     const r = this.svg.getBoundingClientRect();
     if (!r.width) return;
-    const [sx, sy] = slot(this.ix), k = Math.min(VW / this.W, VH / this.H);
-    this.view = { x: (VW - this.W * k) / 2 - sx * k, y: (VH - this.H * k) / 2 - sy * k, k };
+    // The window's shape, not a fixed 2600 × 1500: the sheet as big as the window allows, the whole page showing
+    // (user, 2026-12-13: "the documentation page opens full screen, so the whole page shows")
+    const vh = VW * r.height / r.width;
+    this.svg.setAttribute('viewBox', `0 0 ${VW} ${vh.toFixed(1)}`);
+    const [sx, sy] = slot(this.ix), k = Math.min(VW / this.W, vh / this.H) * 0.95; // (a margin: CLOSE and the PDF key above the sheet's border)
+    this.view = { x: (VW - this.W * k) / 2 - sx * k, y: (vh - this.H * k) / 2 - sy * k, k };
     this.apply();
   }
   /** Applies the view transform. Why: each zoom and pan calls it. */
