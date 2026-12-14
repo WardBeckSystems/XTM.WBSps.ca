@@ -305,15 +305,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-BG4C9eIw.js"></script>
+  <script type="module" crossorigin src="./assets/main-C6BHziI5.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-Du_Xa4Sl.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-71LtCbVJ.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-ZIw-cR_Q.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-C4zUr0cD.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-zdgXLBn2.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-5y6VADOP.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-Cl_adNA7.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-4UTecw57.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-3lVMUs7k.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-t2wrS6Wz.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-C8pCy-RB.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-4UTecw57.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-KFxd0PwZ.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-3lVMUs7k.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-t2wrS6Wz.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-wVpxCRbA.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -406,6 +406,8 @@
       <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
       <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
       <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
+      <!-- SHUFFLER (Channel-Shuffler.WBSps.ca): five M468S Channel Shufflers, each output any of the flow's channels on a crosspoint matrix -->
+      <div class="meter-unit routing-unit" id="shufflerStage" style="display: none;"></div>
       <!-- LEVEL (src/views/level-view.ts): ten M466L Limiters in TRUE PEAK (Compressor.WBSps.ca), look-ahead on the true peak; ten M406L Levelers (Leveler.WBSps.ca), slow AGC to a loudness target; inserts on any flow -->
       <div class="meter-unit routing-unit" id="levelStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
@@ -475,8 +477,8 @@
       <div class="meter-unit routing-unit" id="crossoverStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="cinemaStage" style="display: none;"></div>
 
-      <!-- Receivers: two racks, RX-1 … RX-8 and RX-9 … RX-16, the AES67 / RAVENNA / SAP streams the TAP receives (AMS: router CH 8) -->
-      <div class="meter-unit routing-unit" id="receiversStage" data-rack-page-names="RECEIVERS 1-8|RECEIVERS 9-16" data-rack-page-nums="1-8|9-16" style="display: none;"></div>
+      <!-- Receivers: RX-1 … RX-16, each its AMS-81 (2-mix flow wbs-rx<n>-ams81), two to a rack; tabs named by range (rack-ratio.ts) -->
+      <div class="meter-unit routing-unit" id="receiversStage" data-rack-group-range="RECEIVERS" style="display: none;"></div>
       <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
       <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
 
@@ -611,6 +613,10 @@
           <button type="button" class="footer-view-btn" id="btnViewTrim" data-view="trim" role="menuitemradio" aria-checked="false" title="TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TRIM</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewShuffler" data-view="shuffler" role="menuitemradio" aria-checked="false" title="SHUFFLER: M468S Channel Shufflers, each output of a flow (1 … 16 channels) any of its inputs on a crosspoint matrix: 1:1, one to many, swaps, silence, sums; presets THRU, SWAP L/R, MONO, L>BOTH, R>BOTH, FILM>SMPTE, SMPTE>FILM">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SHUFFLER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
             <span class="footer-view-led"></span>
@@ -772,7 +778,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">discovery</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers 1-8 and 9-16 (RX-1 … RX-16, the RX-8 lines): each picks an AES67 / RAVENNA / SAP stream the TAP receives and names it; AMS puts one on router CH 8">
+          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="Receivers RX-1 … RX-16 (the RX-8 lines): each picks an AES67 / RAVENNA / SAP stream the TAP receives, names it and mixes it to a stereo 2-mix on its own AMS-81; CH 8 puts one on router CH 8">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">receivers</span>
           </button>
@@ -1320,7 +1326,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-78</span>
+            <span class="build-stamp">v26.12.13-79</span>
           </div>
         </div>
       </div>
