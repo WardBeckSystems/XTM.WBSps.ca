@@ -34,7 +34,7 @@
  * DOWNLOAD SCHEMATIC AS PDF writes the full set, fresh from the TAP, one sheet on each page (pdf-pages.ts).
  */
 
-import { INPUTS, OUTPUTS } from '../../WebRouter/src/kit';
+import { INPUTS, OUTPUTS, RACK_COLS, OUT_SPEAKERS, OUT_CUE } from '../../WebRouter/src/kit';
 import { shownEvery, isShown } from '../modules/visible-loop';
 import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
@@ -406,13 +406,14 @@ export class SchematicView {
     const rIn = INPUTS.map((c, i) => ({ id: `ch${i}`, side: 'r' as Side, y: 70 + i * 34, label: `${c.tag}  ${cut((this.router?.inAlias?.[i] || c.name).toUpperCase(), 20)}` }));
     const rInL = INPUTS.map((_, i) => ({ id: `in${i}`, side: 'l' as Side, y: 70 + i * 34 }));
     const ry = 130 + tapH + 60;
+    const busY = 70 + Math.round(((INPUTS.length - 1) * 34) / 2);
     add('rin', 1040, ry, 250, 70 + INPUTS.length * 34, [...rIn, ...rInL], (b) => {
-      // The inputs join on BUS A, which goes on to the selector of each output.
-      const bx = b.x + b.w + 14, y0 = b.y + 70, y1 = b.y + 70 + (INPUTS.length - 1) * 34, ym = Math.round((y0 + y1) / 2);
+      // The inputs join on BUS A, which goes on to the selector of each output module (the two router racks).
+      const bx = b.x + b.w + 14, y0 = b.y + 70, y1 = b.y + 70 + (INPUTS.length - 1) * 34;
       return this.boxSvg(b, ['ROUTER INPUTS'], `CH 1 … ${INPUTS.length}`, '')
         + `<line x1="${bx}" y1="${y0}" x2="${bx}" y2="${y1}" class="sc-ink sc-railline"/>`
-        + `<line x1="${bx}" y1="${ym}" x2="${bx + 70}" y2="${ym}" class="sc-ink" marker-end="url(#sc-arrow)"/>`
-        + T(bx + 8, ym - 8, 'BUS A', 'sc-pin') + T(bx + 8, ym + 16, 'TO SW1 … SW22', 'sc-pinsub');
+        + `<line x1="${bx}" y1="${b.y + busY}" x2="${bx + 30}" y2="${b.y + busY}" class="sc-ink sc-railline"/>`
+        + T(bx + 8, b.y + busY - 8, 'BUS A', 'sc-pin');
     });
     // What feeds each input.
     const cardY = ry;
@@ -431,9 +432,39 @@ export class SchematicView {
     Wr.push({ a: ['netrx', 'o'], b: ['rin', 'in7'], arrow: true }, { a: ['netrx', 'o2'], b: ['rin', 'in8'], arrow: true });
 
     Wr.forEach((w) => { if (Array.isArray(w.b) && w.b[0] === 'rin') w.jog = 24 + (8 - +w.b[1].slice(2)) * 9; });
-    // The outputs (SELECTOR → LEVEL → VU → destination) are a sheet of their own (user, 2026-12-09: "this should be on
-    // its own page"): outputsSheet().
-    this.H = Math.max(srcBottom, genY + 560) + 260;
+
+    // ── The router's two racks, the meters' 4 × 1, the monitors (user, 2026-12-13, the SIGNAL FLOW sheet "is missing
+    // parts": "the two routers", "the 4×1 selector that feeds the main XTM metering") ──
+    // Each rack an M498 (BUS A) and eight one-output modules, each an 8 × 1 selector (kit.ts RACK_COLS): rack 1 MTR 1-4 +
+    // RTR 1-4, rack 2 RTR 5-12. The contacts and the IN n are this page's router, live.
+    const rowH = 34, rackH = 70 + 8 * rowH, rackX = 1440, rackW = 380;
+    const rackPins = (cols: number[]): Pin[] => [{ id: 'a', side: 'l', y: 44 }, ...cols.map((c, i) => ({ id: `c${c}`, side: 'r' as Side, y: 70 + i * rowH }))];
+    RACK_COLS.forEach((cols, k) => {
+      add(`rack${k + 1}`, rackX, 110 + k * (rackH + 40), rackW, rackH, rackPins(cols), (b) => this.rackSvg(b, cols, k + 1));
+      Wr.push({ a: ['rin', 'bus'], b: [`rack${k + 1}`, 'a'], arrow: true, jog: 40 });
+    });
+    B.find((v) => v.id === 'rin')!.pins.push({ id: 'bus', side: 'r', y: busY });
+    // INPUT 1-4 of the meter = MTR 1-4 (xtm-inputs-from-router): the 4 × 1 under the DR picks one for the meters.
+    const sel = this.meterInput();
+    const selY = 110 + 70 - 30;
+    add('sel4', 1920, selY, 200, 4 * rowH + 70, [0, 1, 2, 3].map((i) => ({ id: `i${i}`, side: 'l' as Side, y: 30 + i * rowH })).concat([{ id: 'o', side: 'r', y: 30 + Math.round(1.5 * rowH) }]), (b) => this.sel4Svg(b, sel));
+    [0, 1, 2, 3].forEach((i) => Wr.push({ a: ['rack1', `c${RACK_COLS[0]![i]}`], b: ['sel4', `i${i}`], arrow: true, jog: 30 + (3 - i) * 8 }));
+    add('meters', 2200, selY + 20, 290, 110, [{ id: 'i', side: 'l', y: 61 }], (b) => this.boxSvg(b, ['XTM-4 METERS', 'THE FACE · THE METER BRIDGE'], '', '', ['VU · PPM · BAR, AS THE THEME', 'LOUDNESS · PHASE OF THE SAME INPUT']));
+    Wr.push({ a: ['sel4', 'o'], b: ['meters', 'i'], arrow: true });
+    // The monitors: HW 1 SPEAKERS and HW 2 CUE / HP, each chosen on its M475A, to the sound card.
+    const m = this.router?.matrix ?? [];
+    const pick = (c: number) => { const r = INPUTS.findIndex((_, i) => m[i]?.[c]); return r < 0 ? 'NONE' : `IN ${r + 1}  ${cut((this.router?.inAlias?.[r] || INPUTS[r]!.name).toUpperCase(), 18)}`; };
+    const monY = 110 + 2 * (rackH + 40);
+    add('mon', rackX, monY, rackW, 130, [{ id: 'a', side: 'l', y: 44 }, { id: 'o', side: 'r', y: 70 }], (b) => this.boxSvg(b, ['M475A MONITORS', 'EACH ITS OWN 8 × 1 (THE KNOBS)'], '', '', [`HW 1  SPEAKERS  ◄ ${pick(OUT_SPEAKERS)}`, `HW 2  CUE / HP  ◄ ${pick(OUT_CUE)}`]));
+    Wr.push({ a: ['rin', 'bus'], b: ['mon', 'a'], arrow: true, jog: 40 });
+    add('card', 1920, monY + 40, 200, 64, [{ id: 'i', side: 'l', y: 30 }], (b) => this.boxSvg(b, ['SOUND CARD OUT'], 'ALSA', ''));
+    Wr.push({ a: ['mon', 'o'], b: ['card', 'i'], arrow: true });
+    // On the next sheets: the RTR flows go out as AES67 to the mixers; the outputs sheet has every output.
+    const at2 = (k: string) => SHEETS.findIndex((d) => d.key === k) + 1;
+    add('next', 1920, 110 + rackH + 40 + 20, 300, 150, [], (b) => this.boxSvg(b, ['ON THE NEXT SHEETS'], '', '', [
+      `OUTPUTS: EVERY OUTPUT  SHEET ${at2('outputs')}`, `MIXER ROUTING  SHEET ${at2('routing')}`, `FADERS  SHEET ${at2('faders')}`, `SUMMING  SHEET ${at2('summing')}`]));
+
+    this.H = Math.max(srcBottom, genY + 560, monY + 130 + 120) + 260;
     this.W = 2560;
     this.blocks = B;
     this.wires = Wr;
@@ -481,6 +512,53 @@ export class SchematicView {
       s += `<path d="M${tx} ${cy - 6} L${tx - 12} ${cy} L${tx} ${cy + 6} Z" class="sc-arrowhead"/>` + L(tx, cy, b.x + b.w + 14, cy);
       s += T(tx - 6, cy - 9, `C${i + 1}`, 'sc-ref', 'middle') + T(x0 + 6, cy - 4, `REF ${i + 1}`, 'sc-ref');
     });
+    return s;
+  }
+
+  /** The XTM-4 INPUT (1-4) the meters read, as the panel saved it (wbs_xtm4_eeprom), else 1. */
+  private meterInput(): number {
+    try { const n = +(JSON.parse(localStorage.getItem('wbs_xtm4_eeprom') || '{}').selectedInput ?? 1); return n >= 1 && n <= 4 ? n : 1; } catch { return 1; }
+  }
+
+  /**
+   * Gives one router rack: BUS A into the M498, then its eight one-output modules, each an 8 × 1 (contacts 1 … 8 = CH
+   * 1 … 8, the routed one filled), its tag, the input it takes and where it goes.
+   *
+   * Why: the router is two racks of eight (router-parts-rtr; user, 2026-12-13: "the two routers").
+   */
+  private rackSvg(b: Block, cols: number[], k: number): string {
+    const m = this.router?.matrix ?? [];
+    let s = this.boxSvg(b, [`ROUTER · RACK ${k}`, `M498 + 8 ONE-OUTPUT MODULES`], '', '');
+    s += T(b.x + 8, b.y + 48, 'BUS A', 'sc-ref');
+    cols.forEach((c, i) => {
+      const o = OUTPUTS[c]!, cy = b.y + 70 + i * 34, r = INPUTS.findIndex((_, j) => m[j]?.[c]);
+      s += T(b.x + 10, cy + 4, up(o.tag), 'sc-pin');
+      // the module's 8 × 1: eight contacts on a dotted bus, the routed one filled
+      for (let j = 0; j < INPUTS.length; j++) s += `<circle cx="${b.x + 70 + j * 9}" cy="${cy}" r="2.4" class="sc-contact${j === r ? ' sc-on' : ''}"/>`;
+      s += T(b.x + 146, cy + 4, r < 0 ? 'NONE' : `IN ${r + 1} ${cut((this.router?.inAlias?.[r] || INPUTS[r]!.name).toUpperCase(), 14)}`, 'sc-pinsub');
+      const to = /^MTR (\d)/.exec(o.tag)?.[1] ? `INPUT ${o.tag.slice(4)}` : `AES67 ${/AES67 (\.\d+)/.exec(o.sub ?? '')?.[1] ?? ''}`;
+      s += T(b.x + b.w - 8, cy + 4, to, 'sc-pinsub', 'end');
+    });
+    return s;
+  }
+
+  /**
+   * Gives the meters' INPUT SELECTOR, a 4 × 1 under the DR: INPUT 1 … 4 (= MTR 1 … 4) on contacts, the wiper on the
+   * one the meters read.
+   *
+   * Why: the user asked for "the 4×1 selector that feeds the main XTM metering" (2026-12-13).
+   */
+  private sel4Svg(b: Block, on: number): string {
+    let s = `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" class="sc-box sc-anc"/>`;
+    const cx = b.x + 40, ox = b.x + b.w - 30, oy = b.y + b.pins.find((p) => p.id === 'o')!.y;
+    for (const p of b.pins) {
+      const px = p.side === 'r' ? b.x + b.w : b.x, py = b.y + p.y;
+      s += L(px, py, px + (p.side === 'r' ? 14 : -14), py);
+      if (p.side === 'l') s += L(b.x, py, cx - 3, py) + `<circle cx="${cx}" cy="${py}" r="3" class="sc-contact${+p.id.slice(1) + 1 === on ? ' sc-on' : ''}"/>` + T(b.x + 6, py - 5, `IN ${+p.id.slice(1) + 1}`, 'sc-ref');
+    }
+    const wy = b.y + 30 + (on - 1) * 34;
+    s += `<circle cx="${ox}" cy="${oy}" r="3" class="sc-dot"/>` + L(ox, oy, cx + 4, wy, 'sc-ink sc-wiper') + L(ox, oy, b.x + b.w, oy);
+    s += T(b.x + b.w / 2, b.y + b.h - 26, 'INPUT SELECTOR', 'sc-sub sc-bold sc-under', 'middle') + T(b.x + b.w / 2, b.y + b.h - 10, '4 × 1 · UNDER THE DR', 'sc-ref', 'middle');
     return s;
   }
 
@@ -686,7 +764,7 @@ export class SchematicView {
     const r0 = Math.min(100, ...ys) - 20, r1 = Math.max(400, ...ys) + 40;
     return this.paper(pen, clean) + ink
       + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
-      + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1420, 74, 'OUTPUTS: THE NEXT SHEET', 'sc-head')
+      + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1440, 74, 'ROUTER RACKS', 'sc-head') + T(1920, 74, 'METERS · MONITORS', 'sc-head')
       + `<g class="sc-rail" data-block="rail"><line x1="${this.railX}" y1="${r0}" x2="${this.railX}" y2="${r1}" class="sc-ink sc-railline"/>`
       + T(this.railX, r0 - 10, 'AoIP NETWORK', 'sc-sub', 'middle') + `</g>`
       + this.wires.map((w) => this.wireSvg(w)).join('')
