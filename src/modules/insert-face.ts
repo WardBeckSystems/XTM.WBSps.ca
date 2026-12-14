@@ -54,6 +54,12 @@ export interface InsertFace {
    * be 2–4 units").
    */
   units?: number;
+  /**
+   * The settings a new copy starts with, sent with its first source (the DSP's defaults otherwise). Why: the LEVEL
+   * rack's M466Ls start in TRUE PEAK, as the M466Ps they replace (2026-12-13), while an M466L elsewhere starts as it
+   * always did.
+   */
+  init?: Record<string, Setting>;
   /** The module has a KEY input (the M467): a second receiver, the flow that opens it (default: itself). */
   keyed?: boolean;
   /**

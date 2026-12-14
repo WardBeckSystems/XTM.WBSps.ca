@@ -4,7 +4,9 @@
  * output, a venue's PA zone flow, a transmitter's source), each from its own repository (DSP Modules Audit
  * 2026-12-13, 2026|59; user, 2026-12-13: "each deserves its own repo"; the LEVEL rack is only where they stand):
  *
- *   rack 1   ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca, XTM#118): look-ahead, on the true peak
+ *   rack 1   ten M466L Limiters (Compressor.WBSps.ca) in TRUE PEAK, M466L.11 … M466L.20: look-ahead, on the true peak
+ *            (XTM#118; the M466P Peak Limiter that stood here was retired into the M466L, user, 2026-12-13: "this
+ *            limiter should be retired and consolidated with the M466L")
  *   rack 2   ten M406L Levelers (Leveler.WBSps.ca, XTM#119): slow AGC to a loudness target, held in pauses
  *   rack 3   five M467E Expanders (Expander.WBSps.ca, XTM#138): room noise down between words, RATIO 1:1.5 … 1:4,
  *            and five M466R RMS Limiters (RMS-Limiter.WBSps.ca, XTM#139): the slow, thermal limit for loudspeakers
@@ -22,7 +24,7 @@ import { InsertRack, type InsertFace } from '../modules/insert-rack';
 import { tapeStore } from '../modules/masking-tape';
 import { setDotName } from './xtm/lib/dot-name';
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
-import { m466p } from '../../Peak-Limiter.WBSps.ca/web/M466P';
+import { M466L } from '../../Compressor.WBSps.ca/web/M466parts';
 import { m406l } from '../../Leveler.WBSps.ca/web/M406L';
 import { m467e } from '../../Expander.WBSps.ca/web/M467E';
 import { m466r } from '../../RMS-Limiter.WBSps.ca/web/M466R';
@@ -30,7 +32,7 @@ import { m466r } from '../../RMS-Limiter.WBSps.ca/web/M466R';
 /** The yellow labels of the LEVEL rack. Why: one store, the same in every window (the statebase). */
 const LABELS = tapeStore('xtm.level');
 
-/** Gives the id of copy `n` of `model` (M466P, M466P.2 …). Why: the rack's ids are the model, then .2, .3 … */
+/** Gives the id of copy `n` of `model` (M406L, M406L.2 …). Why: the rack's ids are the model, then .2, .3 … */
 const at = (model: string, n: number) => (n === 1 ? model : `${model}.${n}`);
 /** The ten copies of a rack. */
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -39,7 +41,9 @@ const FIVE = [1, 2, 3, 4, 5];
 
 /** All the faces of the LEVEL rack, in rack order. Why: exported for any view that shows them elsewhere. */
 export const LEVEL_FACES: InsertFace[] = [
-  ...TEN.map((n) => m466p(at('M466P', n), LABELS)),
+  // M466L.11 … .20 (the COMPRESSOR rack's are M466L … M466L.3), starting in TRUE PEAK (InsertFace.init); no KEY
+  // picker: TRUE PEAK hears its own programme
+  ...TEN.map((n): InsertFace => ({ ...M466L, id: `M466L.${10 + n}`, init: { tp: true }, keyed: false })),
   ...TEN.map((n) => m406l(at('M406L', n), LABELS, n === 1)),
   ...FIVE.map((n) => m467e(at('M467E', n), LABELS, n === 1)),
   ...FIVE.map((n) => m466r(at('M466R', n), LABELS)),

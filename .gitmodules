@@ -217,9 +217,6 @@
 [submodule "Ambient-Compensator.WBSps.ca"]
 	path = Ambient-Compensator.WBSps.ca
 	url = https://github.com/WardBeckSystems/Ambient-Compensator.WBSps.ca.git
-[submodule "Peak-Limiter.WBSps.ca"]
-	path = Peak-Limiter.WBSps.ca
-	url = https://github.com/WardBeckSystems/Peak-Limiter.WBSps.ca.git
 [submodule "Codec-Link.WBSps.ca"]
 	path = Codec-Link.WBSps.ca
 	url = https://github.com/WardBeckSystems/Codec-Link.WBSps.ca.git

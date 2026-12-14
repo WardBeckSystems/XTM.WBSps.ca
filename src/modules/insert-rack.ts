@@ -154,7 +154,7 @@ function rxParts(f: InsertFace): { receiver: string; screw: string } {
 function faceHtml(f: InsertFace): string {
   if (f.follows) return meterFaceHtml(f);
   const m = racks.live(f.id);
-  const s = racks.settingsOf(f.id); // When it receives nothing: the defaults of the panel.
+  const s = racks.settingsOf(f.id, f.init); // When it receives nothing: the defaults of the panel (and its face's init).
   const info = inserts.modules.find((x) => x.id === modelOf(f.id));
   const row = m ? 0 : -1;
   const { receiver, screw } = rxParts(f);
@@ -290,7 +290,7 @@ export class InsertRack {
     this.el.addEventListener('click', (e) => this.click(e));
     this.el.addEventListener('change', (e) => {
       const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-rx]');
-      if (t) racks.receive(t.dataset.irRx!, t.value);
+      if (t) racks.receive(t.dataset.irRx!, t.value, this.faces.find((x) => x.id === t.dataset.irRx)?.init);
       const k = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-key-rx]');
       if (k) racks.key(k.dataset.irKeyRx!, k.value);
     });

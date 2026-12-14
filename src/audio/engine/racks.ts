@@ -117,9 +117,9 @@ class Racks {
   }
 
   /** Gives the module's settings, or the panel's defaults while the TAP does not know it. Why: a face always has values to draw. */
-  settingsOf(id: string): Record<string, number | boolean | string> {
+  settingsOf(id: string, init?: Record<string, number | boolean | string>): Record<string, number | boolean | string> {
     const m = this.mods[id];
-    if (!m) return inserts.defaultsOf(id);
+    if (!m) return init ? { ...inserts.defaultsOf(id), ...init } : inserts.defaultsOf(id);
     // The KEY level of a keyed module shows beside its settings on the panel.
     return m.keyed ? { ...m.settings, key_db: m.key_db ?? 0 } : m.settings;
   }
@@ -137,9 +137,12 @@ class Racks {
       .finally(() => { this.shape = ''; void this.poll(true); });
   }
 
-  /** Makes the module receive `flow` (empty: stop). Why: the face's source list. */
-  receive(id: string, flow: string): void {
-    this.send(id, { source: flow });
+  /**
+   * Makes the module receive `flow` (empty: stop). `init`: the settings a module the TAP does not know yet starts with
+   * (InsertFace.init). Why: the face's source list.
+   */
+  receive(id: string, flow: string, init?: Record<string, number | boolean | string>): void {
+    this.send(id, !this.mods[id] && init ? { settings: init, source: flow } : { source: flow });
   }
 
   /** Keys the module from `flow` (empty: itself, the default). Why: the KEY list of a keyed module. */

@@ -398,7 +398,7 @@
       <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
       <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
       <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
-      <!-- LEVEL (src/views/level-view.ts): ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca), look-ahead on the true peak; ten M406L Levelers (Leveler.WBSps.ca), slow AGC to a loudness target; inserts on any flow -->
+      <!-- LEVEL (src/views/level-view.ts): ten M466L Limiters in TRUE PEAK (Compressor.WBSps.ca), look-ahead on the true peak; ten M406L Levelers (Leveler.WBSps.ca), slow AGC to a loudness target; inserts on any flow -->
       <div class="meter-unit routing-unit" id="levelStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
       <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
@@ -593,7 +593,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">ECHO</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466P Peak Limiter Modules, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
+          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466L Limiters in TRUE PEAK, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LEVEL</span>
           </button>
