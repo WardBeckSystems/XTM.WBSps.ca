@@ -290,23 +290,36 @@ const UK_DEFS = Object.entries(UK_COLOURS).map(([n, [w, c, k]]) =>
 const ukKnob = (cap: string, wing: boolean, r: number, turn: string, cls = '') =>
   `<g class="ir-uk${cls}" ${turn}><use href="#ir-uk-${wing ? 'wing' : 'taper'}" class="ir-uk-${cap}" transform="scale(${(r / UK_R).toFixed(4)})"/></g>`;
 
-/** Gives one radial gradient, lit from (fx, fy). */
-const grad = (id: string, [hi, body, edge]: [string, string, string], body_at: number, fx: number, fy: number) =>
-  `<radialGradient id="${id}" cx="0.5" cy="0.5" r="0.5" fx="${fx}" fy="${fy}"><stop offset="0" stop-color="${hi}"/><stop offset="${body_at}" stop-color="${body}"/><stop offset="1" stop-color="${edge}"/></radialGradient>`;
+/** Mixes hex colour `c` toward `to` by `k` (0 … 1). Why: `grad` lifts the highlight and sinks the edge in the cap's own hue. */
+const mixHex = (c: string, to: number, k: number) =>
+  `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('')}`;
+/**
+ * Gives one radial gradient for a knob part, lit from above: its rings are centred near the top of the disc, so the
+ * shade falls from a lifted highlight at the top through the body to a sunk edge at the bottom.
+ *
+ * Why: the user, 2026-12-13 (the big black FREQ knob under the hover lens): its shading "should show more colour as
+ * it tapers from top to bottom", a lit three-dimensional cap, not a flat black disc. Each cap keeps its own colours
+ * ([highlight, body, edge]); only the fall of the light is stronger, so a yellow cap stays yellow.
+ */
+const grad = (id: string, [hi, body, edge]: [string, string, string], body_at: number) =>
+  `<radialGradient id="${id}" cx="0.42" cy="0.06" r="0.98" fx="0.42" fy="0.06">`
+  + `<stop offset="0" stop-color="${mixHex(hi, 255, 0.22)}"/><stop offset="0.2" stop-color="${hi}"/>`
+  + `<stop offset="${body_at}" stop-color="${body}"/><stop offset="0.86" stop-color="${edge}"/>`
+  + `<stop offset="1" stop-color="${mixHex(edge, 0, 0.55)}"/></radialGradient>`;
 /** The gradients of the knobs and the VU. Why: installKnobDefs puts them in the document one time. */
 const KNOB_DEFS = `<svg class="ir-defs" width="0" height="0" aria-hidden="true"><defs>`
   // The moulded Bakelite of the style guide (2026-12-07): skirt #3c4047 → #1d1f23 → #0b0c0e, lit from the top left.
-  + grad('ir-skirt', ['#3c4047', '#1d1f23', '#0b0c0e'], 0.65, 0.4, 0.35)
+  + grad('ir-skirt', ['#3c4047', '#1d1f23', '#0b0c0e'], 0.52)
   + `<linearGradient id="ir-wing" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#15171a"/><stop offset="0.35" stop-color="#3a3d43"/><stop offset="1" stop-color="#0e0f12"/></linearGradient>`
   // The light grey Elma knob of the McCurdy themes, as the chrome of their DR knob (css/themes/mccurdy-*.css use these).
-  + grad('ir-skirt-grey', ['#f1f5f9', '#b6bec8', '#6b7684'], 0.7, 0.4, 0.35)
-  + grad('ir-cap-grey', ['#ffffff', '#cbd5e1', '#8b95a3'], 0.65, 0.35, 0.3)
+  + grad('ir-skirt-grey', ['#f1f5f9', '#b6bec8', '#6b7684'], 0.52)
+  + grad('ir-cap-grey', ['#ffffff', '#cbd5e1', '#8b95a3'], 0.52)
   // The caps of the MXL theme (css/themes/mxl.css uses these; user, 2026-12-10: low ice blue as the VU, mid a darker
   // blue, then orange, the high end purple).
-  + grad('ir-cap-ice', ['#e6f6ff', '#8fd3ff', '#3f8fc4'], 0.65, 0.35, 0.3)
-  + grad('ir-cap-blue', ['#7fa6ff', '#2752c9', '#122a72'], 0.65, 0.35, 0.3)
-  + grad('ir-cap-purple', ['#d6a6ff', '#8a3fd9', '#4a1785'], 0.65, 0.35, 0.3)
-  + (Object.keys(CAPS) as Cap[]).map((k) => grad(`ir-cap-${k}`, CAPS[k], 0.65, 0.35, 0.3)).join('')
+  + grad('ir-cap-ice', ['#e6f6ff', '#8fd3ff', '#3f8fc4'], 0.52)
+  + grad('ir-cap-blue', ['#7fa6ff', '#2752c9', '#122a72'], 0.52)
+  + grad('ir-cap-purple', ['#d6a6ff', '#8a3fd9', '#4a1785'], 0.52)
+  + (Object.keys(CAPS) as Cap[]).map((k) => grad(`ir-cap-${k}`, CAPS[k], 0.52)).join('')
   // The barrel, cap rim and flutes of the two-flute knob (wbs-2flute-knob of the user, 2026-12-09).
   + `<linearGradient id="ir-fl-barrel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3d40"/><stop offset="0.5" stop-color="#1e1f21"/><stop offset="1" stop-color="#0e0f10"/></linearGradient>`
   + `<linearGradient id="ir-fl-rim" x1="0.2" y1="0.15" x2="0.85" y2="0.85"><stop offset="0" stop-color="#4e5155"/><stop offset="0.5" stop-color="#27292c"/><stop offset="1" stop-color="#121315"/></linearGradient>`
