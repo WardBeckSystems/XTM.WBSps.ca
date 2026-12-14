@@ -1,6 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The testimonials card at the bottom of the GUIDES side bar.
+ * The testimonials: the first module of SETTINGS, QUOTES (settings-modules.ts makes its face; user, 2026-12-13: "the
+ * testimonials become the first module"). It was a card at the foot of the GUIDES side bar, which no longer has it.
  *
  * Why: the user asked for it (user, 2026-12-06: "a comments testimonial screen... like quotes. the list should be
  * json"; "maybe a module ... or in the setting"). The card is not in SETTINGS, because SETTINGS holds controls only
@@ -24,21 +25,23 @@ const esc = (v: unknown): string =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /**
- * Adds the card to #xtmSidebarBody, loads testimonials.json and starts the turn timer.
+ * Fills the QUOTES module (#settingsStage .set-quote-home), loads testimonials.json and starts the turn timer.
  *
- * Why: src/app.ts calls it once. The card removes itself when the list is empty or cannot load.
+ * Why: src/app.ts calls it once, after the settings racks are built. The module removes itself when the list is empty
+ * or cannot load.
  */
 export function initTestimonials(): void {
-  const guides = document.getElementById('xtmSidebarBody');
-  if (!guides || document.getElementById('quotesCard')) return;
+  const home = document.querySelector<HTMLElement>('#settingsStage .set-quote-home');
+  if (!home || document.getElementById('quotesCard')) return;
   const card = document.createElement('div');
-  card.className = 'drawer-card quotes-card';
+  card.className = 'quotes-card set-quotes';
   card.id = 'quotesCard';
   // A quote stays in its own words. The Rosetta Stone does not translate .notranslate.
-  card.innerHTML = `<h4>What people say</h4><figure class="quote-fig" aria-live="polite"></figure>
-    <div class="quote-nav" hidden><button type="button" class="quote-btn" data-q="-1" aria-label="Previous quote">‹</button>
-    <span class="quote-count"></span><button type="button" class="quote-btn" data-q="1" aria-label="Next quote">›</button></div>`;
-  guides.append(card);
+  card.innerHTML = `<figure class="quote-fig" aria-live="polite"></figure>
+    <div class="quote-nav" hidden><button type="button" class="wbs-key quote-btn" data-q="-1" aria-label="Previous quote">‹</button>
+    <span class="quote-count"></span><button type="button" class="wbs-key quote-btn" data-q="1" aria-label="Next quote">›</button></div>`;
+  home.append(card);
+  const gone = () => (home.closest('.set-mod') ?? card).remove();
   const fig = card.querySelector<HTMLElement>('.quote-fig')!, nav = card.querySelector<HTMLElement>('.quote-nav')!;
   let list: Quote[] = [], i = 0, timer = 0;
   const show = () => {
@@ -63,9 +66,9 @@ export function initTestimonials(): void {
   new IntersectionObserver(([en]) => { seen = !!en?.isIntersecting; restart(); }).observe(card);
   void fetch('./testimonials.json', { cache: 'no-cache' }).then((r) => r.json()).then((d: { testimonials?: Quote[] }) => {
     list = (d.testimonials ?? []).filter((q) => q?.quote && q?.by);
-    if (!list.length) { card.remove(); return; }
+    if (!list.length) { gone(); return; }
     nav.hidden = list.length < 2;
     show();
     restart();
-  }).catch(() => card.remove());
+  }).catch(gone);
 }

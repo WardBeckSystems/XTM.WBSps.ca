@@ -14,8 +14,11 @@
  * so the code that listens is the same code. A sync paints the faces from the controls (a saved config sets them
  * without events) while the page shows.
  *
- * The modules stand in racks by the old card, each a rack tab (index.html #settingsStage data-rack-page-names):
- * AUDIO · TAP · METERS · PPM · BAR · CHART · MEMORY. Top left the theme's brand, top right the setting's short name, the foot
+ * The modules stand in racks, each a rack tab (index.html #settingsStage data-rack-page-names): CONSOLE (QUOTES, FIND,
+ * THEME, the monitor's protection) · TAP (the Audio Tap and the plug-ins, twins) · METERS (PREVIEW, then one module per
+ * meter type: VU, PPM, BAR) · MEMORY. Some live in their own view (user, 2026-12-13): INPUT and SYS AUDIO on INPUTS ▸
+ * BROWSER; the chart's settings in LOUDNESS's panel (hold LOUDNESS). The input trim, listen and monitor level are gone
+ * (trim 0 dB, listen off; the router's Speakers fader is the monitor level). Top left the theme's brand, top right the setting's short name, the foot
  * what it acts on (module-face-lettering). The first module, FIND, holds the search over views and settings and the
  * close (lower-unit-switcher.ts puts them in .set-find-home); a hit on a setting opens its tab and flashes its module.
  *
@@ -32,8 +35,12 @@ import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
-const PAGES = ['AUDIO', 'TAP', 'METERS', 'PPM · BAR', 'CHART', 'MEMORY'] as const;
-type Page = typeof PAGES[number];
+const PAGES = ['CONSOLE', 'TAP', 'METERS', 'MEMORY'] as const;
+/**
+ * Where a module stands: a SETTINGS tab, or the view it belongs to (user, 2026-12-13): INPUT and SYS AUDIO on INPUTS ▸
+ * BROWSER beside the WEB BROWSER RECEIVER; the chart's settings in LOUDNESS's own panel (hold the LOUDNESS key).
+ */
+type Page = typeof PAGES[number] | 'INPUTS' | 'LOUDNESS';
 
 /** The two screen rows of a choice, by value, where the option's own words do not pack into 2 × 8. */
 type Rows = Record<string, readonly [string, string?]>;
@@ -368,6 +375,41 @@ function mirror(body: HTMLElement, src: HTMLElement | null, cols: number, say?: 
   });
 }
 
+/**
+ * A column of a wide module, its name engraved over it. Why: one module per meter type (user, 2026-12-13: "a separate
+ * module for configuring each meter type"): its settings side by side on one face, each column one setting.
+ */
+function col(body: HTMLElement, title: string, fill: (c: HTMLElement) => boolean | void): boolean {
+  let row = body.querySelector<HTMLElement>(':scope > .set-cols');
+  if (!row) { row = document.createElement('div'); row.className = 'set-cols'; body.append(row); }
+  const c = document.createElement('div');
+  c.className = 'wbs-mod-grp set-col';
+  c.dataset.title = title;
+  row.append(c);
+  if (fill(c) === false) { c.remove(); return false; }
+  return true;
+}
+
+/** This computer's system, as the download keys name it. Why: its key is lit ("if it glows it goes"). */
+const MY_OS = /Win/i.test(navigator.userAgent) ? 'WINDOWS' : /Mac|iPhone|iPad/i.test(navigator.userAgent) ? 'MACOS' : 'LINUX';
+
+/**
+ * A download module's face: its line on a red screen, the three system keys (this computer's lit), its own keys, the
+ * small links. Why: the Audio Tap and the plug-ins are twins (user, 2026-12-13: "a module of their own").
+ */
+function downloads(b: HTMLElement, line: string, dls: HTMLAnchorElement[], own: [HTMLElement | null, string][], ...lks: (() => void)[]): boolean {
+  const scr = document.createElement('span');
+  scr.className = 'dm-name set-read set-line';
+  setDotName(scr, line, Math.max(8, line.length), 'red');
+  b.append(scr);
+  const os = (a: HTMLAnchorElement) => (/linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
+  const ok = keys(b, dls.map((a) => [a, os(a)] as [HTMLElement, string]));
+  dls.forEach((a) => { const me = os(a) === MY_OS; a.classList.toggle('active', me); if (me) a.title = `${a.title || os(a)} (this computer)`; });
+  keys(b, own);
+  lks.forEach((l) => l());
+  return ok;
+}
+
 /** The rows of a card (the anchors of the links that belong to a heading). */
 const row = (el: Element | null | undefined) => el?.closest('.drawer-row') ?? null;
 
@@ -380,50 +422,50 @@ function defs(): Def[] {
   const dl = (r: Element | null | undefined) => Array.from(r?.querySelectorAll<HTMLAnchorElement>('a.tap-dl') ?? []);
   const os = (a: HTMLAnchorElement) => (/linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
   return [
-    // ── AUDIO ──
-    { name: 'FIND', foot: 'SETTINGS', page: 'AUDIO', fill: (b) => { b.innerHTML = '<div class="set-find-home"></div>'; } },
-    { name: 'INPUT', foot: 'AUDIO DEVICE', find: 'audio input device soundcard source', page: 'AUDIO', fill: (b) => {
+    // ── CONSOLE ── what people say first (user, 2026-12-13: "the testimonials become the first module"; testimonials.ts fills it)
+    { name: 'QUOTES', foot: 'WHAT PEOPLE SAY', units: 2, find: 'testimonials what people say quotes comments', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-quote-home"></div>'; } },
+    { name: 'FIND', foot: 'SETTINGS', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-find-home"></div>'; } },
+    // one module for the look (user, 2026-12-13: "one module for the theme"): every theme listed, the tape, the magnifier
+    { name: 'THEME', foot: 'LOOK AND FEEL', units: 2, find: 'theme console look style tape masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE', fill: (b) => {
+      const ok = col(b, 'THEME', (c) => choice(c, $('selectConsoleBackground'), 'Theme'));
+      col(b, 'TAPE', (c) => {
+        const k = $('tapeStyleKeys');
+        if (!k) return false;
+        bare(k);
+        k.classList.remove('scope-tabs-group', 'tape-style-keys');
+        k.classList.add('set-tape');
+        k.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((t) => { t.classList.remove('scope-tab-btn'); t.classList.add('wbs-key'); });
+        c.append(k);
+        return true;
+      });
+      col(b, 'MAGNIFIER', (c) => toggle(c, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters'));
+      return ok;
+    } },
+    { name: 'SOFT START', foot: 'OVERLOAD', find: 'monitor overload protection soft start fade up limiter', page: 'CONSOLE', fill: (b) => toggle(b, $('chkSoftStart'), 'SOFT START', $('chkSoftStart')?.closest('label')?.title || 'Every M475A feed fades up from -40 dB over 3 s when it starts') },
+    { name: 'HPF', foot: 'RUMBLE CUT', find: 'high-pass filter 80 hz rumble', page: 'CONSOLE', fill: (b) => toggle(b, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut') },
+    { name: '600 OHM', foot: 'TERMINATION', find: 'termination load 600 low-z bridging', page: 'CONSOLE', fill: (b) => toggle(b, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)') },
+    // ── INPUTS ▸ BROWSER, beside the WEB BROWSER RECEIVER (user, 2026-12-13): the page's own audio source and how it hears the system ──
+    { name: 'INPUT', foot: 'AUDIO DEVICE', find: 'audio input device soundcard source', page: 'INPUTS', fill: (b) => {
       const ok = choice(b, $('selectDevice'), 'Audio input device');
       const badge = $('drawerSourceBadge');
       if (badge) { badge.className = 'set-note'; b.append(badge); }
       return ok;
     } },
-    { name: 'SYS AUDIO', foot: 'SYSTEM AUDIO', find: 'system audio mode bridge os loopback banner', page: 'AUDIO', fill: (b) => {
+    { name: 'SYS AUDIO', foot: 'SYSTEM AUDIO', find: 'system audio mode bridge os loopback banner tab screen', page: 'INPUTS', fill: (b) => {
       const ok = choice(b, $('selectSysAudioMode'), 'System audio mode');
       const br = $('btnBridgeOsAudio');
       if (br) { br.title = 'Bridge the OS system audio (banner-free)'; keys(b, [[br, 'BRIDGE']]); }
       return ok;
     } },
-    { name: 'SOFT START', foot: 'OVERLOAD', find: 'monitor overload protection soft start fade up limiter', page: 'AUDIO', fill: (b) => toggle(b, $('chkSoftStart'), 'SOFT START', $('chkSoftStart')?.closest('label')?.title || 'Every M475A feed fades up from -40 dB over 3 s when it starts') },
-    { name: 'HPF', foot: 'RUMBLE CUT', find: 'high-pass filter 80 hz rumble', page: 'AUDIO', fill: (b) => toggle(b, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut') },
-    { name: '600 OHM', foot: 'TERMINATION', find: 'termination load 600 low-z bridging', page: 'AUDIO', fill: (b) => toggle(b, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)') },
-    // ── TAP ──
-    { name: 'TAP', foot: 'AUDIO TAP', find: 'ward-beck audio tap download install uninstall linux macos windows releases', page: 'TAP', fill: (b) => {
-      const ok = keys(b, dl(tapDl).map((a) => [a, os(a)] as [HTMLElement, string]));
-      links(b, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES');
-      links(b, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os);
-      return ok;
-    } },
-    { name: 'PLUG-INS', foot: 'VST3 · CLAP · AAX', find: 'plug-ins plugins vst3 clap aax download', page: 'TAP', fill: (b) => {
-      const ok = keys(b, dl(plugDl).map((a) => [a, os(a)] as [HTMLElement, string]));
-      links(b, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS');
-      return ok;
-    } },
-    { name: 'TAP PAGE', foot: ':8467', find: 'open ward beck tap page mxl ring buffer', page: 'TAP', fill: (b) => keys(b, [[$('btnOpenMxlTab'), 'OPEN']]) },
+    // ── TAP: the Audio Tap and the plug-ins, twins (user, 2026-12-13: each "a module of their own") ──
+    { name: 'TAP', foot: 'WARD-BECK AUDIO TAP', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467', page: 'TAP', fill: (b) => downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
+      () => links(b, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES'),
+      () => links(b, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os)) },
+    { name: 'PLUG-INS', foot: 'WARD-BECK PLUG-INS', find: 'plug-ins plugins vst3 clap aax download', page: 'TAP', fill: (b) => downloads(b, 'VST3 CLAP AAX', dl(plugDl), [],
+      () => links(b, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS')) },
     { name: 'TEST MODE', foot: 'TEST TX', find: 'test mode transmitters tones', page: 'TAP', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
     { name: 'VERSION', foot: 'XTM', find: 'version build update', page: 'TAP', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
-    // ── METERS ──
-    { name: 'THEME', foot: 'CONSOLE', find: 'theme console look style', page: 'METERS', fill: (b) => choice(b, $('selectConsoleBackground'), 'Theme') },
-    { name: 'TAPE', foot: 'LABELS', find: 'tape style masking labels handwritten', page: 'METERS', fill: (b) => {
-      const k = $('tapeStyleKeys');
-      if (!k) return false;
-      bare(k);
-      k.classList.remove('scope-tabs-group', 'tape-style-keys');
-      k.classList.add('set-tape');
-      k.querySelectorAll<HTMLElement>('[data-tape-key]').forEach((t) => { t.classList.remove('scope-tab-btn'); t.classList.add('wbs-key'); });
-      b.append(k);
-      return true;
-    } },
+    // ── METERS: the preview, then one module per meter type, each with every setting of its type (user, 2026-12-13) ──
     { name: 'PREVIEW', foot: 'VU · PPM · BAR', units: 2, find: 'meter preview analog vu ppm bargraph', page: 'METERS', fill: (b) => {
       const p = $('metersPreview'), tabs = document.querySelector<HTMLElement>('.meters-subtabs');
       if (!p) return false;
@@ -436,24 +478,36 @@ function defs(): Def[] {
       }
       return true;
     } },
-    { name: 'VU MOVE', foot: 'VU METER', find: 'vu meter movement style', page: 'METERS', fill: (b) => choice(b, $('selectMeterStyle'), 'VU meter movement') },
-    { name: 'VU BALLIST', foot: 'VU METER', find: 'vu ballistics standard', page: 'METERS', fill: (b) => choice(b, $('selectVuBallistics'), 'VU ballistics') },
-    { name: 'VU LAMP', foot: 'VU METER', find: 'vu meter lighting lamp colour', page: 'METERS', fill: (b) => choice(b, $('selectLampColor'), 'VU meter lighting') },
-    { name: 'VU DIAL', foot: 'VU METER', find: 'vu meter dial face background', page: 'METERS', fill: (b) => choice(b, $('selectDialBackground'), 'VU meter dial face') },
-    { name: 'REL NEEDLE', foot: 'VU METER', find: 'green needle relative percent stronger', page: 'METERS', fill: (b) => toggle(b, $('chkRelNeedle'), 'GREEN NEEDLE', 'Green needle: each channel as a % of the stronger') },
-    { name: 'MAGNIFIER', foot: 'HOVER', find: 'magnifier hover lens zoom', page: 'METERS', fill: (b) => toggle(b, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters') },
-    // ── PPM · BAR ──
-    { name: 'PPM LAMP', foot: 'PPM METER', find: 'ppm meter lighting lamp', page: 'PPM · BAR', fill: (b) => choice(b, $('selectPpmLampColor'), 'PPM meter lighting') },
-    { name: 'PPM DIAL', foot: 'PPM METER', find: 'ppm dial face background', page: 'PPM · BAR', fill: (b) => choice(b, $('selectPpmDialBackground'), 'PPM meter dial face') },
-    { name: 'PPM SCALE', foot: 'PPM METER', find: 'ppm ballistics standard scale', page: 'PPM · BAR', fill: (b) => choice(b, $('selectPpmBallistics'), 'PPM ballistics standard / scale') },
-    { name: 'PEAK TRIM', foot: 'PPM METER', find: 'peak sensitivity trim', page: 'PPM · BAR', fill: (b) => choice(b, $('selectPeakSens'), 'Peak sensitivity trim') },
-    { name: 'BAR SCALE', foot: 'POD-22', find: 'bargraph scale mode pod-22', page: 'PPM · BAR', fill: (b, m) => { m.title = 'MODE on the POD-22 cycles Analog / Digital / Test; SOURCE toggles the input source'; return choice(b, $('selectPodScale'), 'Bargraph scale mode'); } },
-    { name: 'BAR DECAY', foot: 'POD-22', find: 'bargraph ballistics decay', page: 'PPM · BAR', fill: (b) => choice(b, $('selectPodDecay'), 'Bargraph ballistics / decay') },
-    { name: 'LED METRIC', foot: 'POD-22', find: 'led display metric lufs loudness', page: 'PPM · BAR', fill: (b) => choice(b, $('selectVfdMetric'), 'LED display metric') },
-    { name: 'LED 22', foot: 'POD-22', find: 'extended led 22 range -100 dbfs', page: 'PPM · BAR', fill: (b) => toggle(b, $('chkExtendedLed22'), '-100 … +22', 'Extended LED 22: -100 dBFS to +22 dB') },
-    { name: 'PEAK HOLD', foot: 'POD-22', find: 'peak hold dot', page: 'PPM · BAR', fill: (b) => toggle(b, $('chkPodHold'), 'HOLD 1.5 S', 'Peak hold dot (1.5 s hold)') },
-    // ── CHART ──
-    { name: 'TIME SCALE', foot: 'CHART', find: 'time scale log linear samples super transient', page: 'CHART', fill: (b) => {
+    { name: 'VU', foot: 'ANALOG VU', units: 5, find: 'analog vu meter movement style ballistics lighting lamp colour dial face background green needle relative', page: 'METERS', fill: (b) => {
+      const ok = col(b, 'MOVEMENT', (c) => choice(c, $('selectMeterStyle'), 'VU meter movement'));
+      col(b, 'BALLISTICS', (c) => choice(c, $('selectVuBallistics'), 'VU ballistics'));
+      col(b, 'LAMP', (c) => choice(c, $('selectLampColor'), 'VU meter lighting'));
+      col(b, 'DIAL', (c) => choice(c, $('selectDialBackground'), 'VU meter dial face'));
+      col(b, 'NEEDLE', (c) => toggle(c, $('chkRelNeedle'), 'GREEN NEEDLE', 'Green needle: each channel as a % of the stronger'));
+      return ok;
+    } },
+    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 4, find: 'ppm meter lighting lamp dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
+      const ok = col(b, 'LAMP', (c) => choice(c, $('selectPpmLampColor'), 'PPM meter lighting'));
+      col(b, 'DIAL', (c) => choice(c, $('selectPpmDialBackground'), 'PPM meter dial face'));
+      col(b, 'SCALE', (c) => choice(c, $('selectPpmBallistics'), 'PPM ballistics standard / scale'));
+      col(b, 'PEAK TRIM', (c) => choice(c, $('selectPeakSens'), 'Peak sensitivity trim'));
+      return ok;
+    } },
+    { name: 'BAR', foot: 'BARGRAPH · POD-22', units: 4, find: 'bargraph pod-22 scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
+      m.title = 'MODE on the POD-22 cycles Analog / Digital / Test; SOURCE toggles the input source';
+      const ok = col(b, 'SCALE', (c) => choice(c, $('selectPodScale'), 'Bargraph scale mode'));
+      col(b, 'DECAY', (c) => choice(c, $('selectPodDecay'), 'Bargraph ballistics / decay'));
+      col(b, 'LED METRIC', (c) => choice(c, $('selectVfdMetric'), 'LED display metric'));
+      col(b, 'LED 22 · HOLD', (c) => {
+        const a = toggle(c, $('chkExtendedLed22'), '-100 … +22', 'Extended LED 22: -100 dBFS to +22 dB');
+        const h = toggle(c, $('chkPodHold'), 'HOLD 1.5 S', 'Peak hold dot (1.5 s hold)');
+        return a || h;
+      });
+      return ok;
+    } },
+    // ── LOUDNESS: the chart's settings in LOUDNESS's own panel (user, 2026-12-13: "push and hold LOUDNESS"); the HUD
+    // keeps its own dock key (DOCK HUD is not here again) ──
+    { name: 'TIME SCALE', foot: 'CHART', find: 'time scale log linear samples super transient', page: 'LOUDNESS', fill: (b) => {
       const g = $('btnScopeLog')?.parentElement;
       if (!g) return false;
       g.className = 'wbs-mod-grp set-keys set-ico';
@@ -462,34 +516,33 @@ function defs(): Def[] {
       b.append(g);
       return true;
     } },
-    { name: 'LOG WARP', foot: 'CHART', find: 'logarithmic warp beta', page: 'CHART', fill: (b, m) => {
+    { name: 'LOG WARP', foot: 'CHART', find: 'logarithmic warp beta', page: 'LOUDNESS', fill: (b, m) => {
       const r = $('scopeLogOptionsRow');
       const ok = choice(b, $('selectScopeLogWarp'), 'Logarithmic warp');
       // the old row stays, empty and hidden: the time scale still shows it or not, and the module follows (dimmed)
       if (r) { r.replaceChildren(); r.classList.add('set-hidden'); b.append(r); paints.push(() => m.classList.toggle('set-dim', r.style.display === 'none')); }
       return ok;
     } },
-    { name: 'LENGTH', foot: 'CAPTURE', find: 'capture length clear ring buffer', page: 'CHART', fill: (b) => {
+    { name: 'LENGTH', foot: 'CAPTURE', find: 'capture length clear ring buffer', page: 'LOUDNESS', fill: (b) => {
       const ok = knob(b, $('scopeLengthSlider'), $('scopeLengthVal'), ['1 S', 'MAX']);
       keys(b, [[$('btnScopeClear'), 'CLEAR']]);
       return ok;
     } },
-    { name: 'SPEED', foot: 'CAPTURE', find: 'capture speed fps frame rate', page: 'CHART', fill: (b) => {
+    { name: 'SPEED', foot: 'CAPTURE', find: 'capture speed fps frame rate', page: 'LOUDNESS', fill: (b) => {
       const ok = knob(b, $('scopeSpeedSlider'), $('scopeSpeedVal'), ['SLOW', 'FAST']);
       const w = $('scopeSpeedWarning');
       if (w) { w.removeAttribute('style'); w.style.display = 'none'; w.className = 'set-note set-warn'; b.append(w); }
       return ok;
     } },
-    { name: 'FADE', foot: 'WAVEFORM', find: 'waveform fade distance visibility', page: 'CHART', fill: (b) => {
+    { name: 'FADE', foot: 'WAVEFORM', find: 'waveform fade distance visibility', page: 'LOUDNESS', fill: (b) => {
       const ok = toggle(b, $<HTMLInputElement>('chkEnableFade'), 'FADE', 'Waveform fade (on: the older waveform fades)');
       knob(b, $('hfFadeSlider'), $('hfFadeVal'), ['10%', 'FULL']);
       return ok;
     } },
-    { name: 'PHASE', foot: 'CHART', find: 'scope phase plot across time', page: 'CHART', fill: (b) => toggle(b, $('chkPhasePlot'), 'PHASE PLOT', 'Scope phase plot: phase across time') },
-    { name: '0 DBFS', foot: 'CHART', find: '0 dbfs red ceiling line', page: 'CHART', fill: (b) => toggle(b, $('chk0DbfsLine'), 'CEILING', '0 dBFS red ceiling line') },
-    { name: 'HOVER HUD', foot: 'CHART', find: 'hover telemetry hud floating', page: 'CHART', fill: (b) => toggle(b, $('chkHoverTelemetry'), 'FLOATING', 'Hover telemetry HUD: a floating readout follows the pointer over the chart') },
-    { name: 'DOCK HUD', foot: 'CHART', find: 'pin dock hud pinned in scope', page: 'CHART', fill: (b) => toggle(b, $('chkDockHud'), 'PINNED', 'Dock HUD: the readout pinned inside the scope') },
-    { name: 'CURSOR', foot: 'CHART', find: 'cursor trace line crosshair readout', page: 'CHART', fill: (b) => toggle(b, $('chkCursorTrace'), 'CROSSHAIR', 'Cursor trace line: crosshair readout') },
+    { name: 'PHASE', foot: 'CHART', find: 'scope phase plot across time', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkPhasePlot'), 'PHASE PLOT', 'Scope phase plot: phase across time') },
+    { name: '0 DBFS', foot: 'CHART', find: '0 dbfs red ceiling line', page: 'LOUDNESS', fill: (b) => toggle(b, $('chk0DbfsLine'), 'CEILING', '0 dBFS red ceiling line') },
+    { name: 'HOVER HUD', foot: 'CHART', find: 'hover telemetry hud floating', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkHoverTelemetry'), 'FLOATING', 'Hover telemetry HUD: a floating readout follows the pointer over the chart') },
+    { name: 'CURSOR', foot: 'CHART', find: 'cursor trace line crosshair readout', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkCursorTrace'), 'CROSSHAIR', 'Cursor trace line: crosshair readout') },
     // ── MEMORY: the console's memory and the telemetry export (user, 2026-12-13: on the settings racks, not only in LOGGING) ──
     { name: '.WBS', foot: 'CONSOLE MEMORY', find: 'console profile memory wbs yaml export import save load', page: 'MEMORY', fill: (b) => {
       const ok = keys(b, [[$('btnExportWbs'), 'EXPORT'], [$('btnImportWbs'), 'IMPORT']], 1, 'set-big');
@@ -511,15 +564,8 @@ function defs(): Def[] {
   ];
 }
 
-/**
- * Opens the settings tab of a module and flashes it. Why: a search hit on a setting (lower-unit-switcher.ts makeFind
- * clicks the module it found; only that synthetic click comes here).
- */
-function go(m: HTMLElement): void {
-  // the tab the rack put it on (rack-ratio.ts data-rack-page), else its card's, one rack a tab, before a first fit
-  const p = m.dataset.rackPage !== undefined ? +m.dataset.rackPage : PAGES.indexOf(m.dataset.setPage as Page);
-  const key = document.querySelector<HTMLElement>(p > 0 ? `[data-view="settings"][data-page="${p}"]` : '[data-view="settings"]:not([data-page])');
-  key?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+/** Flashes a found module. */
+function flash(m: HTMLElement): void {
   requestAnimationFrame(() => {
     m.classList.remove('set-found');
     void m.offsetWidth;
@@ -528,8 +574,120 @@ function go(m: HTMLElement): void {
   });
 }
 
+/** Shows a view by its mode (lower-unit-switcher.ts). */
+const showMode = (mode: string) => (window as unknown as { setLowerUnitMode?: (m: string) => void }).setLowerUnitMode?.(mode);
+
+/** Opens and closes LOUDNESS's own settings panel (set in homeLoudness). */
+let loudnessPanel: ((open: boolean) => void) | null = null;
+
 /**
- * Builds the settings racks out of the drawer's cards, once, into #settingsStage.
+ * Opens the place of a module and flashes it: its settings tab, INPUTS ▸ BROWSER, or LOUDNESS's panel.
+ * Why: a search hit on a setting (lower-unit-switcher.ts makeFind clicks the module it found; only that synthetic
+ * click comes here).
+ */
+function go(m: HTMLElement): void {
+  const pg = m.dataset.setPage as Page;
+  if (pg === 'INPUTS') { showMode('browser'); flash(m); return; }
+  if (pg === 'LOUDNESS') { loudnessPanel?.(true); flash(m); return; }
+  // the tab the rack put it on (rack-ratio.ts data-rack-page), else its card's, one rack a tab, before a first fit
+  const p = m.dataset.rackPage !== undefined ? +m.dataset.rackPage : PAGES.indexOf(pg as typeof PAGES[number]);
+  const key = document.querySelector<HTMLElement>(p > 0 ? `[data-view="settings"][data-page="${p}"]` : '[data-view="settings"]:not([data-page])');
+  key?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  flash(m);
+}
+
+/**
+ * Puts INPUT and SYS AUDIO in the BROWSER rack (INPUTS), after the WEB BROWSER RECEIVER, and keeps them there.
+ * Why: the rack draws its bay again (Browser.WBSps.ca/web/index.ts render sets its innerHTML); these two are this
+ * file's, so a watch puts them back after each draw (and in a bay of their own before the rack's first build).
+ */
+function homeInputs(mods: HTMLElement[]): HTMLElement | null {
+  const st = $('browserStage');
+  if (!st || !mods.length) return null;
+  const place = () => {
+    const bay = st.querySelector<HTMLElement>('.bw-bay');
+    if (!bay) {
+      let own = st.querySelector<HTMLElement>(':scope > .set-in-bay');
+      if (!own) { own = document.createElement('div'); own.className = 'wbs-bay set-in-bay'; st.append(own); }
+      if (mods.some((x) => x.parentElement !== own)) own.append(...mods);
+      return;
+    }
+    const rx = bay.querySelector<HTMLElement>('.bw-rx');
+    if (mods[0]!.parentElement !== bay || (rx && mods[0]!.previousElementSibling !== rx)) { if (rx) rx.after(...mods); else bay.prepend(...mods); }
+    st.querySelector(':scope > .set-in-bay')?.remove();
+  };
+  place();
+  new MutationObserver(place).observe(st, { childList: true });
+  return st;
+}
+
+/** How long LOUDNESS is held for its panel, in ms (the deep settings' hold, deep-panel.ts). */
+const HOLD_MS = 600;
+/** What opens it when held: the scope's model name top right (the deep settings' way) and the LOUDNESS view keys. */
+const LZ_HOLD = '[data-view="loudness"], #dbfsStage .dbfs-frame-graph > .wbs-mod-top > span:last-child';
+
+/**
+ * LOUDNESS's own settings: the chart's modules on a bay over the scope, opened by holding LOUDNESS (0.6 s): the name
+ * top right of the scope's module, or a LOUDNESS key;
+ * CLOSE, Escape, holding again or another view closes it.
+ * Why: user, 2026-12-13: "the CHART settings belong in the LOUDNESS module's own settings, shown when you push and hold
+ * LOUDNESS". The HUD's own keys (the traces, its dock) stay on the HUD: nothing twice.
+ */
+function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
+  const st = $('dbfsStage');
+  if (!st || !mods.length) return null;
+  const bay = document.createElement('div');
+  bay.className = 'wbs-bay set-lz-bay';
+  bay.setAttribute('role', 'dialog');
+  bay.setAttribute('aria-label', 'LOUDNESS settings');
+  bay.hidden = true;
+  const [close, cb] = shell({ name: 'LOUDNESS', foot: 'SETTINGS', page: 'LOUDNESS', fill: () => {} });
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'wbs-key set-key set-close';
+  x.textContent = '✕ CLOSE';
+  x.title = 'Close the LOUDNESS settings (Escape)';
+  cb.append(x);
+  cb.insertAdjacentHTML('beforeend', '<p class="set-says">hold LOUDNESS to open and close</p>');
+  // the dock switch stays (its config and its sync read it); the HUD's own dock key sets it
+  const dock = $('chkDockHud');
+  if (dock) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(dock.closest('label') ?? dock); cb.append(h); }
+  bay.append(close, ...mods);
+  st.append(bay);
+  if (getComputedStyle(st).position === 'static') st.style.position = 'relative';
+  const keysOf = () => document.querySelectorAll<HTMLElement>(LZ_HOLD);
+  keysOf().forEach((k) => { if (!k.dataset.view) { k.classList.add('set-hold'); k.title = 'Hold for the LOUDNESS settings'; } });
+  const set = (open: boolean) => {
+    if (open) showMode('loudness');
+    bay.hidden = !open;
+    keysOf().forEach((k) => k.classList.toggle('set-held', open));
+    if (open) syncAll();
+  };
+  loudnessPanel = set;
+  x.addEventListener('click', () => set(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bay.hidden) set(false); });
+  onShown(st, (on) => { if (!on && !bay.hidden) set(false); });
+  // the hold: on any LOUDNESS key (the bar, its drop-up); the click that ends a hold does nothing more
+  let timer = 0, held = false;
+  document.addEventListener('pointerdown', (e) => {
+    const k = (e.target as Element).closest?.(LZ_HOLD);
+    if (!k || e.button > 0) return;
+    held = false;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { held = true; set(!!bay.hidden); }, HOLD_MS);
+  }, true);
+  const stop = () => clearTimeout(timer);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => document.addEventListener(t, stop, true));
+  document.addEventListener('click', (e) => {
+    if (held && (e.target as Element).closest?.(LZ_HOLD)) { held = false; e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener('contextmenu', (e) => { if ((e.target as Element).closest?.(LZ_HOLD)) e.preventDefault(); }, true);
+  return bay;
+}
+
+/**
+ * Builds the settings racks out of the drawer's cards, once, into #settingsStage (and the modules that live in their
+ * own view: INPUTS ▸ BROWSER, LOUDNESS's panel).
  * Why: settings-drawer.ts calls it at start-up, after the TEST MODE key and the Tap faces are in the drawer and before
  * the switcher puts FIND and the close in the FIND module.
  */
@@ -543,9 +701,11 @@ export function initSettingsModules(): void {
   const bay = document.createElement('div');
   bay.className = 'wbs-bay set-bay';
   bay.setAttribute('aria-label', 'Settings');
+  const away: Record<'INPUTS' | 'LOUDNESS', HTMLElement[]> = { INPUTS: [], LOUDNESS: [] };
   let page: Page | '' = '';
   const put = (m: HTMLElement, pg: Page) => {
     m.dataset.setPage = pg;
+    if (pg === 'INPUTS' || pg === 'LOUDNESS') { m.dataset.findIn = pg; away[pg].push(m); return; }
     // each card its own rack, named: a tab holds as many whole racks as fit one above the other (rack-ratio.ts groups)
     if (pg !== page) { m.dataset.rackBreak = 'rack'; m.dataset.rackGroup = pg; m.dataset.rackGroupName = pg; page = pg; }
     bay.append(m);
@@ -564,17 +724,24 @@ export function initSettingsModules(): void {
   }
   stage.append(bay);
   grid.remove();
-  // a search hit on a setting: the switcher clicks its module (a synthetic click, never the user's own)
-  bay.addEventListener('click', (e) => {
-    const m = e.target as HTMLElement;
-    if (!e.isTrusted && m.matches?.('.set-mod[data-find]')) go(m);
-  });
-  // paint the faces now, after each change in the page, and while the page shows (a saved config sets controls without events)
-  bay.addEventListener('change', () => requestAnimationFrame(syncAll));
-  bay.addEventListener('input', () => requestAnimationFrame(syncAll));
-  let poll = 0;
-  onShown(bay, (on) => {
-    if (on) { syncAll(); poll ||= window.setInterval(syncAll, 500); } else if (poll) { clearInterval(poll); poll = 0; }
-  });
+  const homes = [bay, homeInputs(away.INPUTS), homeLoudness(away.LOUDNESS)].filter((h): h is HTMLElement => !!h);
+  let poll = 0, shown = 0;
+  for (const h of homes) {
+    // a search hit on a setting: the switcher clicks its module (a synthetic click, never the user's own)
+    h.addEventListener('click', (e) => {
+      const m = e.target as HTMLElement;
+      if (!e.isTrusted && m.matches?.('.set-mod[data-find]')) go(m);
+    });
+    // paint the faces now, after each change, and while one shows (a saved config sets controls without events)
+    h.addEventListener('change', () => requestAnimationFrame(syncAll));
+    h.addEventListener('input', () => requestAnimationFrame(syncAll));
+    let on = false;
+    onShown(h, (now) => {
+      if (now === on) return;
+      on = now;
+      shown += now ? 1 : -1;
+      if (shown > 0) { syncAll(); poll ||= window.setInterval(syncAll, 500); } else if (poll) { clearInterval(poll); poll = 0; }
+    });
+  }
   requestAnimationFrame(syncAll);
 }

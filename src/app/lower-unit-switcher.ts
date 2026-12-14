@@ -575,10 +575,11 @@ function makeFind(menu: HTMLElement, onEmptyEscape: () => void): HTMLElement {
     // (an NMOS key is a copy of DISCOVERY's: not its tooltip)
     const words = [name, group, k.dataset.nmos ? '' : k.title, k.dataset.view ?? '', k.dataset.nmos ?? ''];
     return { k, name, group, words: words.map((w) => w.toLowerCase()), folded: words.map(fold) };
-  }).concat([...document.querySelectorAll<HTMLElement>('#settingsStage .set-mod[data-find]')].map((k) => {
-    // each setting by its name and words (src/app/settings-modules.ts: a hit opens its tab and flashes its module)
-    const words = [k.dataset.find!, 'settings', k.dataset.findMore ?? ''];
-    return { k, name: k.dataset.find!, group: 'SETTINGS', words: words.map((w) => w.toLowerCase()), folded: words.map(fold) };
+  }).concat([...document.querySelectorAll<HTMLElement>('.set-mod[data-find]')].map((k) => {
+    // each setting by its name and words (src/app/settings-modules.ts: a hit opens its tab, INPUTS or the LOUDNESS
+    // panel, and flashes its module)
+    const words = [k.dataset.find!, 'settings', k.dataset.findMore ?? '', k.dataset.findIn ?? ''];
+    return { k, name: k.dataset.find!, group: k.dataset.findIn ?? 'SETTINGS', words: words.map((w) => w.toLowerCase()), folded: words.map(fold) };
   }));
   const show = () => {
     const q = box.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
