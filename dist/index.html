@@ -305,16 +305,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-D7Efmjwq.js"></script>
+  <script type="module" crossorigin src="./assets/main-BLyx8qdh.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-nCv7Uwhn.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-CC1VDktE.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-g0360CB_.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-DJ_puoo-.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-DHU0WBBz.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-DT3oAB2A.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-D7wm7R6S.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C_DYieiB.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-gG_VzWQX.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-DsMhd69-.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-q0bNplKg.css","mccurdy-dark":"./assets/theme-mccurdy-dark-l4i4xMzU.css","mccurdy-light":"./assets/theme-mccurdy-light-zneiU3GF.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-CsOJL2eB.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-Vywhh40Z.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-DsMhd69-.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-HqUR8Dsx.css","mccurdy-dark":"./assets/theme-mccurdy-dark-HlfXHS6S.css","mccurdy-light":"./assets/theme-mccurdy-light-zneiU3GF.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-z0tTDoLm.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-53yp2LhS.css";window.XTM_MAIN_CSS="./assets/main-CjltJusU.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -444,6 +444,7 @@
       <div class="meter-unit routing-unit" id="summingStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="consoleEqStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="summingFxStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="gcaStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
       <!-- MATRIX (Matrix-Mixer.WBSps.ca): the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus and press feeds (#131) -->
       <div class="meter-unit routing-unit" id="matrixStage" style="display: none;"></div>
@@ -714,6 +715,10 @@
           <button type="button" class="footer-view-btn" id="btnViewSummingFx" data-view="summingfx" role="menuitemradio" aria-checked="false" title="SUMMING EQ · COMP: each sub-group's M462B equaliser, then its M466 compressor with its M466M meter">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">EQ · COMP</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewGca" data-view="gca" role="menuitemradio" aria-checked="false" title="GCA: GCA 1-8, the M470G masters; each strip's GCA key puts it on one, and the GCA fader rides every strip on it">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">GCA</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewA566" data-view="a566" role="menuitemradio" aria-checked="false" title="A566: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto A566 MIX">
             <span class="footer-view-led"></span>
@@ -1356,7 +1361,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.13-115</span>
+            <span class="build-stamp">v26.12.14-2</span>
           </div>
         </div>
       </div>
