@@ -391,7 +391,7 @@ const isGain = (k: PanelKnob) => k.unit === 'dB' || /gain|level|vol/i.test(k.key
 /** The barrel Elma on every plain, ribbed and fluted knob (false: each knob as its face asks). */
 const BARREL_ALL = true;
 /** The faces that keep their own knobs (user, 2026-12-14: "excep the M402 406", "and 401"): M401…, M402…, M406…. */
-const OWN_KNOBS = /^M40[126]/;
+const OWN_KNOBS = /^M40[1246]/;
 /** The face panelHtml draws now keeps its own knobs. Why: panelKnobSvg does not know its face. */
 let ownKnobs = false;
 

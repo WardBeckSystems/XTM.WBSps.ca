@@ -1338,7 +1338,10 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }
     const two = quad || apk; // two racks: A and B
-    const starts = apk ? monitorStarts() : [0];
+    // APK.audio four racks high (html.xtm-apk-quad, CTRL + its logo): the first monitor's second pair under its first
+    const apkQuad = apk && document.documentElement.classList.contains('xtm-apk-quad');
+    const mon = apk ? monitorStarts() : [0];
+    const starts = apkQuad ? [0, 0] : mon; // (four racks: on the first monitor's width, one set of side panels a pair)
     segs = starts.length;
     fillSegments(segs);
     apkGrid(starts);
@@ -1647,7 +1650,15 @@ export function initLowerUnitSwitcher(): void {
     // here: those places off (a bug report, 2026-12-13: "the top rack's controller sometimes doesn't show up"; from
     // quadrants into APK.audio the panels kept their absolute left and sat off the screen)
     sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length; el.style.left = el.style.top = el.style.height = ''; });
+    stack.style.gridTemplateRows = '';
     if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = ''; return; }
+    // four racks high in the same space (two starts at 0: APK.audio quad): a, b, then a1, b1 under them
+    if (starts.length === 2 && starts[1] === 0) {
+      stack.style.gridTemplateColumns = 'minmax(0, 1fr) var(--apk-side-w, 96px)';
+      stack.style.gridTemplateRows = 'repeat(4, minmax(0, 1fr))';
+      stack.style.gridTemplateAreas = '"a sa" "b sb" "a1 sa1" "b1 sb1"';
+      return;
+    }
     const W = stack.clientWidth || window.innerWidth;
     const side = 'var(--apk-side-w, 96px)';
     stack.style.gridTemplateColumns = starts.map((x, i) => `calc(${(starts[i + 1] ?? W) - x}px - ${side}) ${side}`).join(' ');
@@ -2021,6 +2032,16 @@ export function initLowerUnitSwitcher(): void {
     refit();
   }
 
+  // APK.audio switched on or off, or to four racks (index.html setApkLayout): lay the racks out again; leaving it, the
+  // meters with the LOUDNESS (user, 2026-12-14: "in apk mode, clicking wbs logos and mccurdy should go back to the
+  // meters with the loudness view")
+  let wasApk = apkTheme();
+  window.addEventListener('xtm-apk-layout', () => {
+    const now = apkTheme();
+    if (wasApk && !now) setMode('loudness', 0);
+    else setMode(currentMode, currentPage);
+    wasApk = now;
+  });
   // the quadrants come and go with the window's size and the monitors it is on
   let quadRaf = 0;
   watchMonitorSeam(() => setMode(currentMode, currentPage));

@@ -91,3 +91,6 @@ html.xtm-apk .apk-span .wr-part-1:not(.rack-spill) ~ .wr-part-2:not(.rack-spill)
 /* the top rack's modules stand on the band (user, 2026-12-07: "the space between the middle metal and the track should
    not be there"): what its half leaves over goes above them, at the top of the screen, never between the racks */
 html.xtm-apk .meter-stack > :is(.quad-a:not(.apk-span), .apk-x-a) :is(.wbs-bay, .wr-grid-card, .rc-top-monitoring-deck) { align-content: flex-end; align-items: flex-end; }
+/* APK.audio four racks high (html.xtm-apk-quad, lower-unit-switcher.ts apkGrid): the band over the third and fourth too */
+html.xtm-apk.xtm-apk-quad .meter-stack > :is(.apk-x-a, .apk-x-b) { min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
+html.xtm-apk.xtm-apk-quad .apk-side[data-seg="1"] { border-top: var(--apk-band-h) solid transparent; }
