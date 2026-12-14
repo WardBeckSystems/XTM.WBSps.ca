@@ -1496,3 +1496,6 @@ body.theme-wbs-uk .wr-hp-mod .wr-hp-inputs { display: grid; grid-template-column
 
 /* M470F: SOLO stands over the strip's VU (user, 2026-12-13: "the solo button goes above the VU meter") */
 body.theme-wbs-uk .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: calc(var(--strip-vu-h, 222px) + 6px); width: var(--strip-vu-w, 61px); display: flex; justify-content: center; }
+
+/* M458S (Signal-Presence.WBSps.ca web/signal-presence.css): British Ward Beck rules a line between groups: the line stays, the caption right under it */
+body.theme-wbs-uk .sp-mod.wbs-mod > .wbs-mod-grp + .wbs-mod-grp { padding-top: 0; }
