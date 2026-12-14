@@ -65,9 +65,8 @@ export function applyBallisticsSection(cfg: WbsConsoleConfig, audio: XtmAudioEng
       const sel = document.getElementById('selectPpmBallistics') as HTMLSelectElement | null;
       if (sel) sel.value = cfg.ballistics.ppmBallisticPreset;
     }
-    if (typeof cfg.ballistics.inputGainTrimDb === 'number') {
-      audio.setInputTrim(cfg.ballistics.inputGainTrimDb);
-    }
+    // The input trim stays 0 dB: it has no control on the page any more (SETTINGS, user 2026-12-13), so a saved trim
+    // would be one the user could not see or undo.
     if (cfg.ballistics.monitorAudio) {
       // Set the volume only. The speakers always load muted, whatever the saved profile says.
       audio.setMonitorVolume(cfg.ballistics.monitorAudio.volume ?? 0.5);

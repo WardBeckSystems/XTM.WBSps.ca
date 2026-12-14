@@ -156,18 +156,8 @@ export async function initApp(): Promise<void> {
   // the router's state and its TAP watch now (the knobs, the receivers and the POD-33 use them); its grid (4,500
   // elements) the first time the ROUTER shows (#39)
   if (webRouter) mountLater(routerStageEl?.closest<HTMLElement>('#routingStage') ?? routerStageEl, () => webRouter.mount());
-  // Speakers fader on the router strip and Settings → Monitor Volume are one control.
-  const monSlider = document.getElementById('monitorVolSlider') as HTMLInputElement | null;
-  const monVal = document.getElementById('monitorVolVal');
-  if (webRouter && monSlider) {
-    webRouter.setSpeakerLevel(parseFloat(monSlider.value));
-    // after the Settings handler, so the -20 dB dim stays applied
-    monSlider.addEventListener('input', () => queueMicrotask(() => webRouter.setSpeakerLevel(parseFloat(monSlider.value))));
-    webRouter.onChange((r) => {
-      if (document.activeElement === monSlider) return;
-      monSlider.value = String(r.speakerLevel);
-      if (monVal) monVal.textContent = Math.round(r.speakerLevel * 100) + '%';
-    });
+  // The Speakers fader on the router strip is the monitor level (SETTINGS' MON LEVEL is gone, user 2026-12-13).
+  if (webRouter) {
     // XTM-4 MONITOR knob: the system volume, as the keyboard's volume keys move it (the TAP
     // reads and sets it: GET / POST /api/system_volume). It follows the keys too.
     if (stageEl) {

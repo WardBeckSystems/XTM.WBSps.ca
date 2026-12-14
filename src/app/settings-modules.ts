@@ -394,9 +394,6 @@ function defs(): Def[] {
       if (br) { br.title = 'Bridge the OS system audio (banner-free)'; keys(b, [[br, 'BRIDGE']]); }
       return ok;
     } },
-    { name: 'TRIM', foot: 'INPUT LEVEL', find: 'input sensitivity trim gain', page: 'AUDIO', fill: (b) => knob(b, $('inputGainSlider'), $('inputGainVal'), ['-24', '+24']) },
-    { name: 'LISTEN', foot: 'MONITOR', find: 'listen through monitor audible output', page: 'AUDIO', fill: (b) => toggle(b, $('chkMonitor'), 'LISTEN', 'Listen through: the input audible on this computer') },
-    { name: 'MON LEVEL', foot: 'MONITOR', find: 'monitor volume level', page: 'AUDIO', fill: (b) => knob(b, $('monitorVolSlider'), $('monitorVolVal'), ['0', '100']) },
     { name: 'SOFT START', foot: 'OVERLOAD', find: 'monitor overload protection soft start fade up limiter', page: 'AUDIO', fill: (b) => toggle(b, $('chkSoftStart'), 'SOFT START', $('chkSoftStart')?.closest('label')?.title || 'Every M475A feed fades up from -40 dB over 3 s when it starts') },
     { name: 'HPF', foot: 'RUMBLE CUT', find: 'high-pass filter 80 hz rumble', page: 'AUDIO', fill: (b) => toggle(b, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut') },
     { name: '600 OHM', foot: 'TERMINATION', find: 'termination load 600 low-z bridging', page: 'AUDIO', fill: (b) => toggle(b, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)') },
