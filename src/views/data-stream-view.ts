@@ -48,6 +48,7 @@ import { type MeterArt, Tx8 } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
 import { TRIM_FACES } from '../../Trim.WBSps.ca/web';
+import { SHUFFLER_FACES } from '../../Channel-Shuffler.WBSps.ca/web';
 import { LONG_DELAY_FACES } from '../../Long-Delay.WBSps.ca/web';
 import { COMPRESSOR_FACES } from '../../Compressor.WBSps.ca/web';
 import { module as wbsModule } from '../modules/wbs-module';
@@ -795,7 +796,7 @@ export class DataStreamView {
     const order = new Map<string, number>();
     for (const g of groupOf.values()) if (!order.has(g)) order.set(g, order.size);
     const gens = gensAll.sort((a, b) => order.get(groupOf.get(a)!)! - order.get(groupOf.get(b)!)!).map((f) => f.flow_id);
-    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES, ...TRIM_FACES, ...LONG_DELAY_FACES].filter((m) => !m.follows).map((m) => m.id); // Meter modules have no DSP and no flow.
+    const racks = [...FILTER_FACES, ...COMPRESSOR_FACES, ...ECHO_FACES, ...TRIM_FACES, ...SHUFFLER_FACES, ...LONG_DELAY_FACES].filter((m) => !m.follows).map((m) => m.id); // Meter modules have no DSP and no flow.
     // Find each flow by id one time in each frame, not again for each transmitter (2026-12-10: per frame).
     const byId = new Map<string, any>(live.map((f) => [f.flow_id, f]));
     const extra: [string, string][] = [

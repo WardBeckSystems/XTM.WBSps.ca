@@ -55,6 +55,7 @@
 @import "../Computer.WBSps.ca/web/computer.css";
 @import "../Echo.WBSps.ca/web/echo.css";
 @import "../Trim.WBSps.ca/web/trim.css";
+@import "../Channel-Shuffler.WBSps.ca/web/shuffler.css";
 @import "./components/eq-curve.css";
 @import "../Parametric-EQ.WBSps.ca/web/peq.css";
 @import "../FIR-Filter.WBSps.ca/web/fir.css";
