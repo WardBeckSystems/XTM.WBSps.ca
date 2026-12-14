@@ -69,7 +69,7 @@
  *          with --bless also each repo's test/golden/<view>.json
  * Status:  active
  * Rerun:   safe: read-only for the repos (but --bless); the scratch build is replaced each run (unless --build DIR)
- * Needs:   Node 22+, python3, git, cargo (rust), Chrome or Chromium (browser), npx vite (the XTM's devDependencies)
+ * Needs:   Node 22+, python3, git, cargo (rust), Chrome or Chromium (browser), vite (the XTM's devDependencies, run by this node)
  *
  * Usage:
  *     node tools/module-test.mjs --help
@@ -153,7 +153,8 @@ function main() {
 
   if (wantBrowser && !build) {
     build = join(scratch, 'build');
-    const cmd = ['npx', 'vite', 'build', '--outDir', build, '--emptyOutDir'];
+    // the XTM's own vite, run by this node (no npx, no node on PATH needed: #148)
+    const cmd = [process.execPath, join(XTM, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--outDir', build, '--emptyOutDir'];
     if (dry) console.log(`would run (in ${XTM}): ${cmd.join(' ')}`);
     else {
       mkdirSync(scratch, { recursive: true });
@@ -279,7 +280,7 @@ function dataChecks(spec, XTM, dry) {
   for (const c of list) {
     const [bin, ...args] = c.split(/\s+/);
     if (bin !== 'node') { bad.push(`${c}: only node scripts`); continue; }
-    const p = spawnSync('node', args, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
+    const p = spawnSync(process.execPath, args, { cwd: XTM, encoding: 'utf8', timeout: 5 * 60_000 });
     if (p.status !== 0) bad.push(`${c}: exit ${p.status}: ${`${p.stdout}${p.stderr}`.trim().split('\n').slice(-3).join(' | ')}`);
   }
   return bad.length ? fail(`${bad.length} of ${list.length} failed`, { detail: bad }) : pass(`${list.length} ran`);
@@ -293,7 +294,7 @@ function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golde
   const shot = join(scratch, 'shots', `${repo}.png`);
   // --golden: the Tap blocked from the first request, so the state is the same on every machine (CI has no Tap)
   const block = golden ? ['--block', '*://localhost:8467/*', '--block', '*://127.0.0.1:8467/*'] : [];
-  const cmd = ['node', join(SITE, 'tools/screenshot.mjs'), '#data', '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden), '--out', shot];
+  const cmd = [process.execPath, join(SITE, 'tools/screenshot.mjs'), '#data', '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden), '--out', shot];
   if (dry) return skip(`would open ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
   mkdirSync(dirname(shot), { recursive: true });
   const p = spawnSync(cmd[0], cmd.slice(1), { encoding: 'utf8', timeout: 5 * 60_000 + plan.length * 10_000 });
