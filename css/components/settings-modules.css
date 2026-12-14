@@ -117,3 +117,13 @@
 /* the red SELECT key under a confirm ring (THEME): lit while the screen shows a choice not yet applied */
 .set-mod .wbs-key.set-select { height: 34px; margin-top: 4px; color: #fff; background: linear-gradient(180deg, #c62828, #7f1010); border: 1px solid #4a0707; border-top-color: #e57373; font-weight: 900; letter-spacing: 0.1em; }
 .set-mod .wbs-key.set-select.active { background: linear-gradient(180deg, #ff4d3d, #c41a10); box-shadow: 0 0 10px rgba(255, 70, 50, 0.7); }
+
+/* TAP: the sound-server and Profile faces inside one module (user, 2026-12-13: "the tap should be another with server
+   and profile"): their row stacks them, each keeps its screen, lamps and keys; their own panel, screws and brand go,
+   their foot words stay as the section names */
+.set-mod .set-tapfaces { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+/* not a rack module of its own: no second zoom, the module's width (the Rack's .routing-unit .wbs-mod rule sizes it) */
+.routing-unit .set-mod .set-tapfaces > .wbs-mod { zoom: 1; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; flex: none !important; }
+.set-mod .set-tapfaces > .wbs-mod::before, .set-mod .set-tapfaces > .wbs-mod::after { content: none; }
+.set-mod .set-tapfaces .wbs-mod-top { display: none; }
+.set-mod .set-tapfaces .wbs-mod-does { position: static; order: -1; margin: 0; padding: 0 6px; text-align: left; }

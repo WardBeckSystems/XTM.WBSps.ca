@@ -22,8 +22,9 @@
  * what it acts on (module-face-lettering). The first module, FIND, holds the search over views and settings and the
  * close (lower-unit-switcher.ts puts them in .set-find-home); a hit on a setting opens its tab and flashes its module.
  *
- * The console memory (.WBS, the storage permission) and the data export are the MEMORY rack (user, 2026-12-13: "many
- * settings were lost"; they had moved to LOGGING, which opened them only once it was built).
+ * The console memory (the storage permission, .WBS) and the data export are one MEMORY module in the MEMORY rack (user,
+ * 2026-12-13: "many settings were lost"; they had moved to LOGGING, which opened them only once it was built; then
+ * "this can be one module").
  *
  * Why a separate file: one job, the faces. Used by: settings-drawer.ts (start-up).
  */
@@ -485,12 +486,31 @@ function defs(): Def[] {
       if (br) { br.title = 'Bridge the OS system audio (banner-free)'; keys(b, [[br, 'BRIDGE']]); }
       return ok;
     } },
-    // ── TAP: the Audio Tap and the plug-ins, twins (user, 2026-12-13: each "a module of their own") ──
-    { name: 'TAP', foot: 'WARD-BECK AUDIO TAP', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467', page: 'TAP', fill: (b) => downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
-      () => links(b, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES'),
-      () => links(b, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os)) },
-    { name: 'PLUG-INS', foot: 'WARD-BECK PLUG-INS', find: 'plug-ins plugins vst3 clap aax download', page: 'TAP', fill: (b) => downloads(b, 'VST3 CLAP AAX', dl(plugDl), [],
-      () => links(b, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS')) },
+    // ── TAP: one DOWNLOADS module (the Audio Tap, then the plug-ins) and one TAP module (the sound server, then the
+    // install profile) (user, 2026-12-13: "the downloads should be one module", "and the tap should be another with
+    // server and profile") ──
+    { name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'TAP',
+      also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
+      fill: (b) => {
+        const tap = downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
+          () => links(b, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES'),
+          () => links(b, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os));
+        const plug = downloads(b, 'VST3 CLAP AAX', dl(plugDl), [],
+          () => links(b, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS'));
+        return tap || plug;
+      } },
+    // the Tap's own faces (WebRouter: sound server, Profile) inside one module: their row moves whole, so the faces
+    // still find their screens and keys in it (tap-faces.ts)
+    { name: 'TAP', foot: 'AUDIO TAP', find: 'audio tap sound server clients connected profile listen local full lab install', page: 'TAP',
+      also: [['SOUND SERVER', 'sound server clients connected near limit other taps'], ['PROFILE', 'install profile listen local full lab']],
+      fill: (b) => {
+        const r = document.querySelector<HTMLElement>('.tap-faces');
+        if (!r) return false;
+        r.classList.add('set-tapfaces');
+        r.removeAttribute('style');
+        b.append(r);
+        return true;
+      } },
     { name: 'TEST MODE', foot: 'TEST TX', find: 'test mode transmitters tones', page: 'TAP', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
     { name: 'VERSION', foot: 'XTM', find: 'version build update', page: 'TAP', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
     // ── METERS: one module per meter type, 2 wide, its own live sample on top and every setting of its type a red
@@ -566,23 +586,20 @@ function defs(): Def[] {
     { name: 'HOVER HUD', foot: 'CHART', find: 'hover telemetry hud floating', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkHoverTelemetry'), 'FLOATING', 'Hover telemetry HUD: a floating readout follows the pointer over the chart') },
     { name: 'CURSOR', foot: 'CHART', find: 'cursor trace line crosshair readout', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkCursorTrace'), 'CROSSHAIR', 'Cursor trace line: crosshair readout') },
     // ── MEMORY: the console's memory and the telemetry export (user, 2026-12-13: on the settings racks, not only in LOGGING) ──
-    { name: '.WBS', foot: 'CONSOLE MEMORY', find: 'console profile memory wbs yaml export import save load', page: 'MEMORY', fill: (b) => {
-      const ok = keys(b, [[$('btnExportWbs'), 'EXPORT'], [$('btnImportWbs'), 'IMPORT']], 1, 'set-big');
-      const f = $('inputImportWbs');
-      if (f) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(f); b.append(h); }
-      b.insertAdjacentHTML('beforeend', '<p class="set-says">the whole console, every page and the Tap\'s settings, in one .WBS file</p>');
-      return ok;
-    } },
-    { name: 'MEMORY', foot: 'STORAGE', find: 'memory storage permission consent local storage change', page: 'MEMORY', fill: (b) => {
-      mirror(b, $('consentStatusText'), 8, (t) => (/allow/i.test(t) ? 'ALLOWED' : /session/i.test(t) ? 'SESSION ONLY' : /prompt/i.test(t) ? 'ASKING' : t));
-      return keys(b, [[$('btnResetConsent'), 'CHANGE']]);
-    } },
-    { name: 'CSV', foot: 'DATA EXPORT', find: 'telemetry data export csv test super transient log', page: 'MEMORY', fill: (b) => {
-      const ok = keys(b, [[$('btnExportCsvTest'), 'EXPORT CSV'], [$('btnExportTransientLog'), 'TRANSIENT LOG']]);
-      b.insertAdjacentHTML('beforeend', '<p class="set-says">the telemetry as CSV · the super transient log</p>');
-      return ok;
-    } },
-    { name: 'HOURLY LOG', foot: 'DATA EXPORT', find: 'hourly telemetry log auto export', page: 'MEMORY', fill: (b) => toggle(b, $('chkAutoExportHourly'), 'HOURLY', 'Hourly telemetry log: auto-export every hour') },
+    // One module (user, 2026-12-13, on the four: "this can be one module"): the storage permission on top, then the
+    // whole console as a .WBS file, then the telemetry export; the old names still find it.
+    { name: 'MEMORY', foot: 'CONSOLE MEMORY', find: 'memory storage permission consent local storage change console profile wbs yaml export import save load', page: 'MEMORY',
+      also: [['.WBS', 'console profile memory wbs yaml export import save load'], ['CSV', 'telemetry data export csv test super transient log'], ['HOURLY LOG', 'hourly telemetry log auto export']],
+      fill: (b) => {
+        mirror(b, $('consentStatusText'), 8, (t) => (/allow/i.test(t) ? 'ALLOWED' : /session/i.test(t) ? 'SESSION ONLY' : /prompt/i.test(t) ? 'ASKING' : t));
+        const ok = keys(b, [[$('btnResetConsent'), 'CHANGE']]);
+        keys(b, [[$('btnExportWbs'), 'EXPORT .WBS'], [$('btnImportWbs'), 'IMPORT .WBS']]);
+        const f = $('inputImportWbs');
+        if (f) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(f); b.append(h); }
+        keys(b, [[$('btnExportCsvTest'), 'EXPORT CSV'], [$('btnExportTransientLog'), 'TRANSIENT LOG']]);
+        toggle(b, $('chkAutoExportHourly'), 'HOURLY', 'Hourly telemetry log: auto-export every hour');
+        return ok;
+      } },
   ];
 }
 
@@ -750,8 +767,6 @@ export function initSettingsModules(): void {
       }
     }
     put(m, d.page);
-    // the Tap's own faces (sound server, Profile) stand after TEST MODE, as the modules they are
-    if (d.name === 'TEST MODE') document.querySelectorAll<HTMLElement>('.tap-faces > .wbs-mod').forEach((f) => { f.dataset.setPage = 'TAP'; bay.append(f); });
   }
   stage.append(bay);
   grid.remove();
