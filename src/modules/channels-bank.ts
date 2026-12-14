@@ -9,4 +9,4 @@
  * Used by: Faders.WBSps.ca/web/index.ts, Faders.WBSps.ca/web/console-inserts.ts.
  */
 
-export { channelsHtml, channelsClick, consoleViews, bankOf, BANK } from '../../Channels.WBSps.ca/web/channels';
+export { channelsHtml, channelsClick, consoleViews, bankOf, BANK, banksPerRow, GAP_HTML } from '../../Channels.WBSps.ca/web/channels';

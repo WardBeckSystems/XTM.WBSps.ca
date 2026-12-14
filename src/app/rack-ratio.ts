@@ -345,6 +345,12 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // modules, not blanks: as many as fit across. Only what the full bank cannot hold goes to another tab
   // (user, 2026-12-04: "the bottom half of the screen should be modules in the whole bank … it could be everything at once").
   lay.n = Math.max(lay.n, Math.floor(W / (REF_W * z) + 0.01));
+  // The modules across a rack, for a view that lays its pieces out by it (the CONSOLE's banks per rack, user,
+  // 2026-12-14: "if there are this many module spaces... fill it with the others"): 'rack-across' when it changes.
+  if (stage.dataset.rackAcross !== String(lay.n)) {
+    stage.dataset.rackAcross = String(lay.n);
+    stage.dispatchEvent(new CustomEvent('rack-across', { bubbles: true, detail: { n: lay.n } }));
+  }
   // Put each piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves). A tab holds `rows`.
   const pieces = fresh ? bays.map(atoms) : kept as Piece[][];
   if (fresh) bays.forEach((b, i) => keepAtoms(b, key, pieces[i]));

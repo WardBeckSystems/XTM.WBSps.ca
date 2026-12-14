@@ -358,7 +358,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
    keep their 1.6 × 3U face, only the last blank grows. */
 .routing-unit .wbs-bay::before, .routing-unit .wbs-bay::after { display: none !important; }
 .routing-unit :is(.wbs-bay, #routerStage .wr-grid-card, .rc-top-monitoring-deck) { justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: var(--wbs-plate-v, linear-gradient(90deg, #383e44 0%, #2c3136 20%, #25292e 80%, #1d2024 100%)) !important; }
-.rack-blank .wbs-mod-top { margin-top: 0; }
+:is(.rack-blank, .rack-gap) .wbs-mod-top { margin-top: 0; }
 /* blanks stay at the ends, whatever order a bay gives its modules */
 .rack-blank-l { order: -100 !important; }
 .rack-blank-r { order: 100 !important; }
@@ -383,7 +383,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
    The brand is the theme's, whatever the markup's first span says. */
 :is(.wbs-mod-top, .dv-m498-top) > span:first-child { font-size: 0; }
 :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: var(--mod-brand, 'WBS'); font-size: 0.62rem; }
-.rack-blank :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: none; }
+:is(.rack-blank, .rack-gap) :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before { content: none; }
 .wbs-mod-does {
   /* on the screw's line (src/modules/foot-title.ts): one line centred on the 3/4 (the right half), or split
      either side of the screw, centred on the 1/4 and the 3/4 (.does-split) */

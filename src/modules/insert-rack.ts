@@ -226,7 +226,7 @@ export class InsertRack {
   private drawn: Element | null = null;
   private moving = false;
   /** `code`: the short name of the rack in the ID of each module (EQ, DYN, FX). */
-  constructor(private el: HTMLElement, private faces: InsertFace[], code = '', private host?: InsertHost) { numberRacks(faces, code, host?.rack, host?.places); }
+  constructor(private el: HTMLElement, private faces: InsertFace[], private code = '', private host?: InsertHost) { numberRacks(faces, code, host?.rack, host?.places); }
   /** The element that the lazy loops watch: the element of the rack, or of the host. */
   private get seen(): HTMLElement { return this.host?.seen ?? this.el; }
   /** Opens the deep settings of `id` (null: closes them). It tells the host first. */
@@ -362,6 +362,8 @@ export class InsertRack {
    * that changes.
    */
   redraw(): void { if (isShown(this.seen)) this.render(); else this.owed = true; }
+  /** Gives the rack other faces (the same modules laid out again: the CONSOLE EQ's banks a row) and draws it again. */
+  setFaces(faces: InsertFace[]): void { this.faces = faces; numberRacks(faces, this.code, this.host?.rack, this.host?.places); this.redraw(); }
 
   private render(): void {
     if (this.dragging) return; // The knob that turns keeps its element.

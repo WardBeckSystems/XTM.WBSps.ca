@@ -357,6 +357,9 @@ const CONSOLE_PAIR: readonly LowerUnitMode[] = ['fadersroute', 'faders'];
 /** every CONSOLE view of a bank of eight, each with its CHANNELS module (Channels.WBSps.ca): the pair and the CONSOLE EQ
  *  (user, 2026-12-12: "the channel and eq selectors with the EQ as well"); a bank picked on any moves the others */
 const CONSOLE_BANKED: readonly LowerUnitMode[] = [...CONSOLE_PAIR, 'consoleeq'];
+/** A console strip's order, top to bottom, for racks stacked one over the other (user, 2026-12-14: "EQ, compression,
+ *  routing, then faders") */
+const STRIP_ORDER: readonly LowerUnitMode[] = ['consoleeq', 'compressor', 'fadersroute', 'faders'];
 /** channels to a bank (Channels.WBSps.ca/web/channels.ts BANK) */
 const BANK_W = BANK;
 const consoleStage = (v: LowerUnitMode) => document.getElementById(STAGES[v].ids[0]!);
@@ -501,10 +504,36 @@ function fitSideKeys(): void {
   if (sig === sideSig) return;
   sideSig = sig;
   keys.forEach(({ name }) => { name.style.fontSize = ''; name.style.letterSpacing = ''; });
+  fitSideRows();
   const tight = keys.filter(({ k }) => k.offsetWidth && k.scrollWidth > k.clientWidth);
   tight.forEach(({ name }) => { name.style.letterSpacing = '0'; });
   const m = tight.map(({ k, name }) => ({ name, over: k.scrollWidth - k.clientWidth, w: name.offsetWidth, px: parseFloat(getComputedStyle(name).fontSize) }));
   m.forEach(({ name, over, w, px }) => { if (over > 0 && w) name.style.fontSize = `${Math.max(7, px * (w - over) / w).toFixed(2)}px`; });
+}
+
+/**
+ * A side panel shorter than its keys (quadrants, three or four racks high: user, 2026-12-14: "in a quad these get too
+ * small to see all the options"): its rows closer first, then two columns of keys, every panel then a little wider
+ * (--apk-side-w) so the names stay readable. Never a key cut off or scrolled away.
+ */
+let rowsSig = '';
+function fitSideRows(): void {
+  const panels = [...document.querySelectorAll<HTMLElement>('.apk-side')];
+  const root = document.documentElement;
+  // the same panels at the same heights: nothing measured (a quadrant's panels are placed after each fit of its rack)
+  const sig = [root.className, root.lang, innerWidth, innerHeight, ...panels.map((p) => `${p.hidden ? '-' : p.style.height}`)].join('|');
+  if (sig === rowsSig) return;
+  rowsSig = sig;
+  panels.forEach((p) => p.classList.remove('apk-side-dense', 'apk-side-cols', 'apk-side-tight'));
+  root.style.removeProperty('--apk-side-w');
+  const over = (p: HTMLElement) => !p.hidden && p.clientHeight > 0 && p.scrollHeight > p.clientHeight + 1;
+  const dense = panels.filter(over);
+  dense.forEach((p) => p.classList.add('apk-side-dense'));
+  const cols = dense.filter(over);
+  if (!cols.length) return;
+  root.style.setProperty('--apk-side-w', '172px');
+  cols.forEach((p) => p.classList.add('apk-side-cols'));
+  cols.filter(over).forEach((p) => p.classList.add('apk-side-tight')); // the last step: the rows as close as they go
 }
 
 /** A group's key: its name, and under it, small, the view open in it (the key keeps its name: product review 2.3) */
@@ -1353,13 +1382,16 @@ export function initLowerUnitSwitcher(): void {
     document.documentElement.classList.toggle('xtm-quad', quad);
     if (quad) { initQuadSash(); quadColumns(); }
     const two = quad || apk; // two racks: A and B
-    // APK.audio four racks high (html.xtm-apk-quad, CTRL + its logo): the first monitor's second pair under its first
+    // APK.audio four racks high (html.xtm-apk-quad, CTRL + its logo): the first monitor's second pair under its first;
+    // three racks high (html.xtm-apk-three, CTRL + its logo, user 2026-12-14: "first 3 racks; then three racks with the
+    // XTM meter and the POD-22 shown; then quad"): that pair's top rack only, and the meters over them (xtm-apk-meters)
     const apkQuad = apk && document.documentElement.classList.contains('xtm-apk-quad');
+    const three = apk && !apkQuad && document.documentElement.classList.contains('xtm-apk-three');
     const mon = apk ? monitorStarts() : [0];
-    const starts = apkQuad ? [0, 0] : mon; // (four racks: on the first monitor's width, one set of side panels a pair)
+    const starts = apkQuad || three ? [0, 0] : mon; // (on the first monitor's width, one set of side panels a pair)
     segs = starts.length;
     fillSegments(segs);
-    apkGrid(starts);
+    apkGrid(starts, three, three && document.documentElement.classList.contains('xtm-apk-meters'));
     const picked = (mode !== 'loudness' || apk) && (mode !== rackA || page !== pageA);
     // Settings is over every rack (user, 2026-12-06: "settings should always be over all racks"): it never becomes rack
     // A or B, so leaving it gives back the racks as they were
@@ -1394,6 +1426,20 @@ export function initLowerUnitSwitcher(): void {
         const free = [...FILL.flat(), ...FILLABLE].find((m) => m !== 'loudness' && m !== 'settings' && !used.has(m));
         if (free) x[r] = [free, 0];
       }
+    }
+    // the CONSOLE stacked as a console's strip runs, top to bottom (user, 2026-12-14: "EQ, compression, routing, then
+    // faders"): wherever two or more of these are on racks one over the other, they stand in that order
+    if (apk && !allOver) {
+      const cols: [number, 'a' | 'b'][][] = apkQuad || three
+        ? [[[0, 'a'], [0, 'b'], [1, 'a'], ...(three ? [] : [[1, 'b']] as [number, 'a' | 'b'][])]]
+        : Array.from({ length: segs }, (_, k) => [[k, 'a'], [k, 'b']] as [number, 'a' | 'b'][]);
+      for (const col of cols) {
+        const at = col.filter(([k, r]) => STRIP_ORDER.includes(slotOf(k, r)[0]));
+        if (at.length < 2) continue;
+        const vs = at.map(([k, r]) => slotOf(k, r)).sort((x, y) => STRIP_ORDER.indexOf(x[0]) - STRIP_ORDER.indexOf(y[0]));
+        at.forEach(([k, r], i) => setSlot(k, r, vs[i]!));
+      }
+      if (mode !== rackA && mode !== 'loudness' && STRIP_ORDER.includes(mode)) { mode = rackA; page = pageA; currentMode = mode; currentPage = page; }
     }
     // the CONSOLE's bank: the one just picked (a rack, a CHANNELS module, a bank key), else the console view asked for;
     // every rack showing FADER ROUTE or FADERS shows it, so the routing always stands over its own faders
@@ -1474,7 +1520,8 @@ export function initLowerUnitSwitcher(): void {
         if (!el) continue;
         // quadrants: loudness always, rack A on the left, rack B on the right
         // a monitor after the first: its pair in its own grid areas (a1 / b1 …)
-        const on = allOver ? -1 : extra.findIndex((x) => x.a[0] === m || x.b[0] === m);
+        // (three racks high: the second pair's bottom rack is not on screen)
+        const on = allOver ? -1 : extra.findIndex((x, i) => x.a[0] === m || (x.b[0] === m && !(three && i === 0)));
         const xr = on >= 0 ? (extra[on]!.a[0] === m ? 'a' : 'b') : '';
         el.style.gridArea = on >= 0 ? `${xr}${on + 1}` : '';
         el.classList.toggle('apk-x-b', xr === 'b');
@@ -1656,22 +1703,24 @@ export function initLowerUnitSwitcher(): void {
   };
   makeSide('a', 0); makeSide('b', 0); makeSide('l', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(() => { sideSig = ''; fitSideKeys(); }).catch(() => {});
   /** APK.audio's grid: per monitor a rack column and its side panels, each column from that monitor's left edge */
-  function apkGrid(starts: number[]): void {
+  function apkGrid(starts: number[], three = false, meters = false): void {
     const stack = document.querySelector<HTMLElement>('.meter-stack');
     if (!stack) return;
     while (sides.length < starts.length * 2) { const k = sides.length >> 1; makeSide('a', k); makeSide('b', k); }
+    document.documentElement.classList.toggle('xtm-apk-meters-on', meters);
     requestAnimationFrame(fitSideKeys);
     // a panel placed by the quadrants or the one rack (readQuadSides: left / top / height of its rack) is a grid cell
     // here: those places off (a bug report, 2026-12-13: "the top rack's controller sometimes doesn't show up"; from
     // quadrants into APK.audio the panels kept their absolute left and sat off the screen)
-    sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length; el.style.left = el.style.top = el.style.height = ''; });
+    sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length || (three && el.dataset.seg === '1' && el.dataset.row === 'b'); el.style.left = el.style.top = el.style.height = ''; });
     stack.style.gridTemplateRows = '';
     if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = ''; return; }
     // four racks high in the same space (two starts at 0: APK.audio quad): a, b, then a1, b1 under them
     if (starts.length === 2 && starts[1] === 0) {
       stack.style.gridTemplateColumns = 'minmax(0, 1fr) var(--apk-side-w, 96px)';
-      stack.style.gridTemplateRows = 'repeat(4, minmax(0, 1fr))';
-      stack.style.gridTemplateAreas = '"a sa" "b sb" "a1 sa1" "b1 sb1"';
+      // three racks: a, b, a1; with the meters: the XTM meter bridge and the POD-22 over them (css/components/apk-layout.css)
+      stack.style.gridTemplateRows = meters ? 'auto auto repeat(3, minmax(0, 1fr))' : `repeat(${three ? 3 : 4}, minmax(0, 1fr))`;
+      stack.style.gridTemplateAreas = (meters ? '"vis vis" "pod pod" ' : '') + (three ? '"a sa" "b sb" "a1 sa1"' : '"a sa" "b sb" "a1 sa1" "b1 sb1"');
       return;
     }
     const W = stack.clientWidth || window.innerWidth;
@@ -1722,6 +1771,7 @@ export function initLowerUnitSwitcher(): void {
         el.style.top = `${rr.top - box.top + st}px`;
         el.style.height = `${rr.height}px`;
       }
+      fitSideRows(); // a short quadrant: its keys closer, or in two columns
     };
   }
   /** each panel names its row's view and lights its group */
@@ -1787,6 +1837,12 @@ export function initLowerUnitSwitcher(): void {
     if (twoRacks()) {
       for (let k = 0; k < segs; k++) for (const r of ['a', 'b'] as const) {
         if (slotOf(k, r)[0] !== from) continue;
+        // the view asked for already on another rack: the two racks trade places (user, 2026-12-14: "pushing the fader
+        // button where the eqs are should swap it around"), so a view never shows twice
+        for (let k2 = 0; k2 < segs; k2++) for (const r2 of ['a', 'b'] as const) {
+          if ((k2 !== k || r2 !== r) && slotOf(k2, r2)[0] === to) setSlot(k2, r2, [from as LowerUnitMode, slotOf(k, r)[1]]);
+        }
+        if (rackL === to && document.documentElement.classList.contains('xtm-quad')) setL(from as LowerUnitMode, slotOf(k, r)[1]);
         if (k === 0 && r === 'a') setMode(to as LowerUnitMode, page);
         else { setSlot(k, r, [to as LowerUnitMode, page]); setMode(currentMode, currentPage, false); }
         return;

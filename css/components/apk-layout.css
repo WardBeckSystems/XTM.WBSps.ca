@@ -94,3 +94,31 @@ html.xtm-apk .meter-stack > :is(.quad-a:not(.apk-span), .apk-x-a) :is(.wbs-bay, 
 /* APK.audio four racks high (html.xtm-apk-quad, lower-unit-switcher.ts apkGrid): the band over the third and fourth too */
 html.xtm-apk.xtm-apk-quad .meter-stack > :is(.apk-x-a, .apk-x-b) { min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
 html.xtm-apk.xtm-apk-quad .apk-side[data-seg="1"] { border-top: var(--apk-band-h) solid transparent; }
+/* APK.audio three racks high (html.xtm-apk-three, lower-unit-switcher.ts apkGrid, CTRL + its logo): the band over the
+   third rack too */
+html.xtm-apk.xtm-apk-three .meter-stack > .apk-x-a { min-height: 0; border-top: var(--apk-band-h) solid; border-image: var(--apk-band); }
+html.xtm-apk.xtm-apk-three .apk-side[data-seg="1"] { border-top: var(--apk-band-h) solid transparent; }
+/* …and with the XTM meter bridge and the POD-22 over them (html.xtm-apk-meters-on, user 2026-12-14: "then three racks
+   with the XTM meter and the POD-22 shown"): drawn as in the other layouts, no taller than about a third of the window,
+   centred; the metal bands move down two rows with the racks */
+html.xtm-apk.xtm-apk-meters-on #visualizerStage {
+  position: static !important; width: min(100%, calc(24vh * 3200 / 430)); opacity: 1; z-index: auto; pointer-events: auto;
+  grid-area: vis; justify-self: center;
+}
+html.xtm-apk.xtm-apk-meters-on #pod22Wrap { display: block !important; grid-area: pod; width: min(100%, calc(24vh * 3200 / 430)); justify-self: center; }
+html.xtm-apk.xtm-apk-meters-on .meter-stack::before { grid-row: 3; }
+html.xtm-apk.xtm-apk-meters-on .meter-stack::after { grid-row: 4; }
+/* a side panel shorter than its keys (lower-unit-switcher.ts fitSideRows): the rows closer, then two columns of keys
+   in a wider panel (user, 2026-12-14: "in a quad these get too small to see all the options") */
+html:is(.xtm-apk, .xtm-quad) .apk-side.apk-side-dense { gap: 0; padding-top: 3px; padding-bottom: 3px; }
+.apk-side.apk-side-dense .apk-side-key { padding-top: 3px; padding-bottom: 3px; }
+.apk-side.apk-side-dense .apk-side-now { padding-top: 3px; padding-bottom: 3px; margin-bottom: 2px; }
+html:is(.xtm-apk, .xtm-quad) .apk-side.apk-side-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; column-gap: 2px; }
+.apk-side.apk-side-cols .apk-side-now { grid-column: 1 / -1; }
+.apk-side.apk-side-cols .apk-side-key { gap: 4px; padding-left: 3px; padding-right: 3px; }
+/* (the panel's rows never squeezed: the view's name keeps its height) */
+html:is(.xtm-apk, .xtm-quad) .apk-side > * { flex-shrink: 0; }
+.apk-side.apk-side-cols .apk-side-key { padding-top: 2px; padding-bottom: 2px; }
+html:is(.xtm-apk, .xtm-quad) .apk-side.apk-side-cols { grid-auto-rows: max-content; }
+.apk-side.apk-side-tight .apk-side-key { padding-top: 0; padding-bottom: 0; line-height: 1.25; }
+.apk-side.apk-side-tight .apk-side-now { padding-top: 1px; padding-bottom: 1px; margin-bottom: 1px; }

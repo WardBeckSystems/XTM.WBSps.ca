@@ -1352,7 +1352,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.14-6</span>
+            <span class="build-stamp">v26.12.14-7</span>
           </div>
         </div>
       </div>
@@ -1655,19 +1655,30 @@
     // the switcher lays the racks out again (lower-unit-switcher.ts: leaving APK.audio gives the meters + LOUDNESS)
     window.dispatchEvent(new Event("xtm-apk-layout"));
   }
-  // APK.audio four racks high in the same space (user, 2026-12-14: "pushing the apk audio button turns it into a double
-  // rack, ctrl clicking it should make it a quad rack. in the same space"); kept per browser
-  function setApkQuad(on) {
-    document.documentElement.classList.toggle("xtm-apk-quad", on);
-    try { localStorage.setItem("xtm.apk.quad", on ? "1" : "0"); } catch (e) {}
+  // APK.audio's racks in the same space (user, 2026-12-14: "pushing the apk audio button turns it into a double rack,
+  // ctrl clicking it should make it a quad rack"; then: "ctrl clicking should cycle: first 3 racks; then three racks
+  // with the XTM meter and the POD-22 shown; then quad"): 2 · 3 · 3 + meters · 4, round; kept per browser
+  var APK_RACK_SETS = ["2", "3", "3m", "4"];
+  function apkRacks() {
+    var c = document.documentElement.classList;
+    return c.contains("xtm-apk-quad") ? "4" : c.contains("xtm-apk-meters") ? "3m" : c.contains("xtm-apk-three") ? "3" : "2";
   }
-  try { if (localStorage.getItem("xtm.apk.quad") === "1") document.documentElement.classList.add("xtm-apk-quad"); } catch (e) {}
+  function setApkRacks(n) {
+    var c = document.documentElement.classList;
+    c.toggle("xtm-apk-quad", n === "4");
+    c.toggle("xtm-apk-three", n === "3" || n === "3m");
+    c.toggle("xtm-apk-meters", n === "3m");
+    try { localStorage.setItem("xtm.apk.racks", n); localStorage.removeItem("xtm.apk.quad"); } catch (e) {}
+  }
+  try {
+    var apkSet = localStorage.getItem("xtm.apk.racks") || (localStorage.getItem("xtm.apk.quad") === "1" ? "4" : "2");
+    if (APK_RACK_SETS.indexOf(apkSet) > 0) setApkRacks(apkSet);
+  } catch (e) {}
 
   function switchOrCycleTab(targetMode, ev) {
     if (targetMode === "apk" && ev && (ev.ctrlKey || ev.metaKey)) {
-      // CTRL + APK.audio: four racks (again: back to two)
-      var four = !(isApkLayout() && document.documentElement.classList.contains("xtm-apk-quad"));
-      setApkQuad(four);
+      // CTRL + APK.audio: the next set of racks (from outside APK.audio: three)
+      setApkRacks(isApkLayout() ? APK_RACK_SETS[(APK_RACK_SETS.indexOf(apkRacks()) + 1) % APK_RACK_SETS.length] : "3");
       if (!isApkLayout()) setMode("apk");
       setApkLayout(true);
       return;
@@ -1683,7 +1694,7 @@
       try { cur = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
       var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(cur) + 1) % APK_RACKS.length] : "apk";
       // a plain push is the two racks (CTRL + push: four)
-      if (!isApkLayout()) setApkQuad(false);
+      if (!isApkLayout()) setApkRacks("2");
       setApkLayout(true);
       setMode(next);
       if (typeof window.resetModeMeter === "function") window.resetModeMeter();
