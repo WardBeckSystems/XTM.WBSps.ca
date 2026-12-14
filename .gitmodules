@@ -205,9 +205,6 @@
 [submodule "Signal-Presence.WBSps.ca"]
 	path = Signal-Presence.WBSps.ca
 	url = https://github.com/WardBeckSystems/Signal-Presence.WBSps.ca.git
-[submodule "Fade-Generator.WBSps.ca"]
-	path = Fade-Generator.WBSps.ca
-	url = https://github.com/WardBeckSystems/Fade-Generator.WBSps.ca
 [submodule "Parametric-EQ.WBSps.ca"]
 	path = Parametric-EQ.WBSps.ca
 	url = https://github.com/WardBeckSystems/Parametric-EQ.WBSps.ca.git
