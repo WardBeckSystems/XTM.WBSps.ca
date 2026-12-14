@@ -281,15 +281,22 @@ const UK_DEFS = Object.entries(UK_COLOURS).map(([n, [w, c, k]]) =>
   + `<rect x="-12" y="-93" width="24" height="186" rx="4" fill="none" stroke="url(#ir-uk-bevel)" stroke-width="1.4"/>`
   + `<circle r="54.5" fill="none" stroke="url(#ir-uk-groove)" stroke-width="2.8"/><circle r="53" style="fill: var(--uk-cap, url(#ir-uk-cap-black))" stroke="#14161b" stroke-width="1.2"/>`
   + `<circle r="51.5" fill="none" stroke="#fff" stroke-width="0.9" stroke-opacity="0.18"/>`
-  + `<path d="M-2.4-92L2.4-92L2.2-60L-2.2-60Z" fill="#f8fafc" stroke="#0f172a" stroke-width="0.4" stroke-opacity="0.4"/></g>`;
+  + `<path d="M-2.4-92L2.4-92L2.2-60L-2.2-60Z" fill="#f8fafc" stroke="#0f172a" stroke-width="0.4" stroke-opacity="0.4"/></g>`
+  // The double-wing gain / pan knob (user, 2026-12-14: "same rules for winged knobs apply for the bwb mode"): broad
+  // square wings out to the clear skirt's edge, lit edges so they read on the navy, the white line onto the top wing.
+  + `<g id="ir-uk-gain"><use href="#ir-uk-base"/>`
+  + `<g style="fill: var(--uk-wall, url(#ir-uk-wall-black))" stroke="#aab4c0" stroke-width="3"><rect x="-27" y="-110" width="54" height="220" rx="7"/><circle r="66"/></g>`
+  + `<g style="fill: var(--uk-crown, url(#ir-uk-crown-black))" stroke="#0d0f12" stroke-width="1"><rect x="-22" y="-105" width="44" height="210" rx="5"/><circle r="62"/></g>`
+  + `<circle r="54.5" fill="none" stroke="url(#ir-uk-groove)" stroke-width="2.8"/><circle r="53" style="fill: var(--uk-cap, url(#ir-uk-cap-black))" stroke="#14161b" stroke-width="1.2"/>`
+  + `<path d="M-3.5-104L3.5-104L3-58L-3-58Z" fill="#f8fafc"/></g>`;
 /**
  * Gives the British knob of cap colour `cap` (`wing`: the winged pointer) in a `.ir-uk` group that turns with `turn`
  * (a transform attribute, or a class that turns it) and scales the art to outer radius `r`.
  *
  * Why: knobSvg, elmaKnobSvg and panelKnobSvg each carry it; css/themes/wbs-uk.css shows it and hides the rest.
  */
-const ukKnob = (cap: string, wing: boolean, r: number, turn: string, cls = '') =>
-  `<g class="ir-uk${cls}" ${turn}><use href="#ir-uk-${wing ? 'wing' : 'taper'}" class="ir-uk-${cap}" transform="scale(${(r / UK_R).toFixed(4)})"/></g>`;
+const ukKnob = (cap: string, wing: boolean | 'gain', r: number, turn: string, cls = '') =>
+  `<g class="ir-uk${cls}" ${turn}><use href="#ir-uk-${wing === 'gain' ? 'gain' : wing ? 'wing' : 'taper'}" class="ir-uk-${cap}" transform="scale(${(r / UK_R).toFixed(4)})"/></g>`;
 
 /** Mixes hex colour `c` toward `to` by `k` (0 … 1). Why: `grad` lifts the highlight and sinks the edge in the cap's own hue. */
 const mixHex = (c: string, to: number, k: number) =>
@@ -419,7 +426,7 @@ export function elmaKnobSvg(cap: Cap = 'black', wings = false): string {
     return `<svg viewBox="${wings ? '-13.2 -13.2 26.4 26.4' : '-12 -12 24 24'}" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
       + `<g class="ir-turn">${wings ? elmaWings(+u(47)) : ''}<g class="ir-barrel" fill="url(#ir-skirt)" stroke="#0b0c0d" stroke-width="${u(0.8)}"><circle r="${u(47)}"/>${ribs}</g></g>`
       + `<circle class="ir-inner" r="${u(41.5)}"/><circle class="ir-cap" r="${u(39)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${u(38)}"/>`
-      + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7.6"/></g>${ukKnob(cap, false, 10.8, '', ' ir-turn')}</svg>`;
+      + `<g class="ir-turn ir-ptr ir-ptr-${cap}"><line x1="0" y1="-1.6" x2="0" y2="-7.6"/></g>${ukKnob(cap, wings ? 'gain' : false, 10.8, '', ' ir-turn')}</svg>`;
   }
   return `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle class="ir-shadow" cx="0.4" cy="0.9" r="10.6"/>`
     + `<g class="ir-turn"><path class="ir-skirt" d="${ribbedEdge(10.4)}" fill="url(#ir-skirt)"/></g>`
@@ -512,7 +519,9 @@ function panelKnobSvg(k: PanelKnob, t: number): string {
     body = `<circle class="ir-shadow" cx="0.35" cy="0.8" r="${(r + 0.3).toFixed(2)}"/><g class="ir-rot" ${rot}><path class="ir-skirt" d="${ribbedEdge(r, Math.max(18, Math.round(r * 5)))}" fill="url(#ir-skirt)"/></g>`
       + `<circle class="ir-inner" r="${f(0.8)}"/><circle class="ir-cap" r="${f(0.68)}" fill="url(#ir-cap-${cap})"/><circle class="ir-hilite" r="${f(0.66)}"/>${ptr(0.66)}`;
   }
-  const uk = ukKnob(cap, !!k.wing, k.onRing ? r * 1.25 : r, rot, ' ir-rot');
+  // British-Ward-Beck: the same rule, a gain or a pan on the winged pointer knob (user, 2026-12-14: "same rules for
+  // winged knobs apply for the bwb mode")
+  const uk = ukKnob(cap, all && isGain(k) ? 'gain' : !!k.wing, k.onRing ? r * 1.25 : r, rot, ' ir-rot');
   return `<svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${k.small ? ' ir-scale-small' : ''}">${legends}</g>${body}${uk}</svg>`;
 }
 
