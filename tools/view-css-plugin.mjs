@@ -41,6 +41,8 @@ export const VIEW_CSS = [
   { css: 'Signal-Presence.WBSps.ca/web/signal-presence.css', dir: 'Signal-Presence.WBSps.ca/web' },
   { css: 'Peak-Limiter.WBSps.ca/web/peak-limiter.css', dir: 'Peak-Limiter.WBSps.ca/web' },
   { css: 'Leveler.WBSps.ca/web/leveler.css', dir: 'Leveler.WBSps.ca/web' },
+  { css: 'Expander.WBSps.ca/web/expander.css', dir: 'Expander.WBSps.ca/web' },
+  { css: 'RMS-Limiter.WBSps.ca/web/rms-limiter.css', dir: 'RMS-Limiter.WBSps.ca/web' },
   { css: 'PreMix.WBSps.ca/web/premix.css', dir: 'PreMix.WBSps.ca/web' },
   { css: 'PL400.WBSps.ca/web/pl400.css', dir: 'PL400.WBSps.ca/web' },
   { css: 'Cart-Library.WBSps.ca/web/library.css', dir: 'Cart-Library.WBSps.ca/web' },

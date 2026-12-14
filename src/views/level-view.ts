@@ -6,6 +6,8 @@
  *
  *   rack 1   ten M466P Peak Limiter Modules (Peak-Limiter.WBSps.ca, XTM#118): look-ahead, on the true peak
  *   rack 2   ten M406L Levelers (Leveler.WBSps.ca, XTM#119): slow AGC to a loudness target, held in pauses
+ *   rack 3   five M467E Expanders (Expander.WBSps.ca, XTM#138): room noise down between words, RATIO 1:1.5 … 1:4,
+ *            and five M466R RMS Limiters (RMS-Limiter.WBSps.ca, XTM#139): the slow, thermal limit for loudspeakers
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * LEVEL rack holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
@@ -22,6 +24,8 @@ import { setDotName } from './xtm/lib/dot-name';
 import { openDotKeyboard } from './xtm/lib/dot-keyboard';
 import { m466p } from '../../Peak-Limiter.WBSps.ca/web/M466P';
 import { m406l } from '../../Leveler.WBSps.ca/web/M406L';
+import { m467e } from '../../Expander.WBSps.ca/web/M467E';
+import { m466r } from '../../RMS-Limiter.WBSps.ca/web/M466R';
 
 /** The yellow labels of the LEVEL rack. Why: one store, the same in every window (the statebase). */
 const LABELS = tapeStore('xtm.level');
@@ -30,11 +34,15 @@ const LABELS = tapeStore('xtm.level');
 const at = (model: string, n: number) => (n === 1 ? model : `${model}.${n}`);
 /** The ten copies of a rack. */
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Five copies: half a rack. */
+const FIVE = [1, 2, 3, 4, 5];
 
 /** All the faces of the LEVEL rack, in rack order. Why: exported for any view that shows them elsewhere. */
 export const LEVEL_FACES: InsertFace[] = [
   ...TEN.map((n) => m466p(at('M466P', n), LABELS)),
   ...TEN.map((n) => m406l(at('M406L', n), LABELS, n === 1)),
+  ...FIVE.map((n) => m467e(at('M467E', n), LABELS, n === 1)),
+  ...FIVE.map((n) => m466r(at('M466R', n), LABELS)),
 ];
 
 /** The LEVEL view. Why: src/app.ts builds each footer view through one class with `build()`. */
