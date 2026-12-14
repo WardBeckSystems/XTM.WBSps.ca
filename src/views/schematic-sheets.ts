@@ -27,6 +27,8 @@
  * - INTERCOM (schematic-intercom.ts): the crosspoint matrix. Sources go across and destinations go down, with a
  *   switch at each crosspoint (closed when routed, with its level). The receivers go into the rows and the
  *   destinations go out to their flows. The stations and the IFBs are strips. Each one is a dotted external control.
+ * - SIGNAL MAP (schematic-signal-map.ts): every flow of the Tap and what feeds it, origins left, outputs right, the
+ *   root faults marked (GET /api/graph). MOIP → SIGNAL MAP shows this sheet too.
  * - INPUT LIST, OUTPUT LIST and LOGIC (schematic-lists.ts).
  */
 
@@ -36,3 +38,4 @@ export { fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, insertsMi
 export { intercom, intercomStations } from './schematic-intercom';
 export { posTaped, rackIO, routing, type RackIO } from './schematic-routing';
 export { inputList, outputList, logicSheet, type RouterIO, type LogicCard } from './schematic-lists';
+export { signalMap } from './schematic-signal-map';

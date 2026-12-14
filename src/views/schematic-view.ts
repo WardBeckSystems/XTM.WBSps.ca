@@ -32,6 +32,10 @@
  * The desk: each sheet has its own place (COLS in a row). When zoomed out, the other sheets show around it (and are
  * polled only then). The wheel into a sheet turns to it. A click on a sheet goes onto it.
  * DOWNLOAD SCHEMATIC AS PDF writes the full set, fresh from the TAP, one sheet on each page (pdf-pages.ts).
+ *
+ * Pinned (SchematicPin): another view shows the desk on one sheet only, with the same pan, zoom, double-click fit and
+ * PDF, but no strip, no other sheets and no turning. MOIP → SIGNAL MAP (graph-view.ts) is the SIGNAL MAP sheet pinned
+ * (user, 2026-12-13: "should be a full page experience like the schematics").
  */
 
 import { INPUTS, OUTPUTS, RACK_COLS, OUT_SPEAKERS, OUT_CUE } from '../../WebRouter/src/kit';
@@ -69,6 +73,15 @@ const COLS = 6, PX = 2900, PY = 2600, VW = 2600, VH = 1500;
 const OVERVIEW = 0.75;
 /** Gives the desk position of sheet i. */
 const slot = (i: number): [number, number] => [(i % COLS) * PX, Math.floor(i / COLS) * PY];
+
+/**
+ * A desk pinned to one sheet: the key of the sheet, the view that shows it (CLOSE and Esc close that view), and who
+ * hears each answer of the sheet's URL.
+ *
+ * Why: a view that is one sheet (MOIP → SIGNAL MAP) shows it on the desk, and reads the same answer for its own alarm
+ * (one poll, not two).
+ */
+export interface SchematicPin { sheet: string; view: string; onData?: (d: Json | null) => void }
 
 /** What the router tells the schematic. Why: app.ts gives the router to the view with this shape. */
 export interface SchematicRouter { matrix: boolean[][]; inAlias?: string[]; speakerLevel?: number; pod33Outputs?: { levelDb: number }[] }
@@ -136,13 +149,14 @@ export class SchematicView {
   private look = false;
 
   /** Keeps the host element and the router. Why: build() draws into the element, and the sheets read the router. */
-  constructor(private el: HTMLElement, private router?: SchematicRouter | null) {}
+  constructor(private el: HTMLElement, private router?: SchematicRouter | null, private pin?: SchematicPin) {}
 
   /** Draws the desk, connects the keys, the editor and the events, and starts the poll. Why: app.ts calls it once. */
   build(): this {
     try { this.pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}'); } catch { /* A private window has no localStorage. */ }
     try { this.title = JSON.parse(localStorage.getItem(TB_KEY) || '{}'); } catch { /* A private window has no localStorage. */ }
-    try { this.ix = Math.max(0, Math.min(SHEETS.length - 1, +(localStorage.getItem(SHEET_KEY) || 0) || 0)); } catch { /* A private window has no localStorage. */ }
+    if (this.pin) this.ix = Math.max(0, SHEETS.findIndex((d) => d.key === this.pin!.sheet));
+    else try { this.ix = Math.max(0, Math.min(SHEETS.length - 1, +(localStorage.getItem(SHEET_KEY) || 0) || 0)); } catch { /* A private window has no localStorage. */ }
     this.el.classList.add('sc-unit');
     this.el.innerHTML = `<div class="sc-desk"><svg class="sc-svg" xmlns="http://www.w3.org/2000/svg" aria-label="Signal flow schematic">
       <defs>
@@ -164,14 +178,16 @@ export class SchematicView {
         <marker id="sc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1.5 L9.5 5 L0 8.5" class="sc-arrowhead"/></marker>
       </defs>
       <g class="sc-view"><g class="sc-others"></g><g class="sc-sheet"></g></g></svg></div>
-      <button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>
-      <button type="button" class="sc-close" title="Close (Esc)" aria-label="Close the schematic">✕</button>`;
+      ${this.pin ? `<button type="button" class="sc-pdf" title="This sheet, one PDF">DOWNLOAD ${esc(SHEETS[this.ix].name)} AS PDF</button>`
+        : '<button type="button" class="sc-pdf" title="Every sheet, one PDF">DOWNLOAD SCHEMATIC AS PDF</button>'}
+      <button type="button" class="sc-close" title="Close (Esc)" aria-label="Close">✕</button>`;
     // CLOSE, and Esc (user, 2026-12-09: "the schematic view needs a close and should close on esc key"). The rack
     // shows what it showed before.
-    const close = () => (window as unknown as { xtmCloseView?: (v: string) => void }).xtmCloseView?.('schematic');
+    const close = () => (window as unknown as { xtmCloseView?: (v: string) => void }).xtmCloseView?.(this.pin?.view ?? 'schematic');
     this.el.querySelector('.sc-close')!.addEventListener('click', close);
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || this.el.offsetParent === null || e.defaultPrevented) return;
+      // isShown, not offsetParent: the desk is position: fixed, and a fixed element has no offsetParent.
+      if (e.key !== 'Escape' || !isShown(this.el) || e.defaultPrevented) return;
       if ((e.target as HTMLElement).closest?.('input, textarea, select')) return;
       close();
     });
@@ -192,13 +208,14 @@ export class SchematicView {
     });
     this.wire();
     // Opened from a rack: show the sheet of that rack (lower-unit-switcher.ts sends xtm-schematic-for with the view that it left).
-    window.addEventListener('xtm-schematic-for', (e) => {
+    // A pinned desk does not hear these: its sheet never turns.
+    if (!this.pin) window.addEventListener('xtm-schematic-for', (e) => {
       const ix = SHEETS.findIndex((d) => d.key === (SHEET_OF[(e as CustomEvent<string>).detail] ?? 'flow'));
       if (ix >= 0 && ix !== this.ix) this.turn(ix, true);
     });
     // DOCUMENTATION pushed while the schematic shows: the next sheet, round (lower-unit-switcher.ts; user, 2026-12-13:
     // "each push of the DOCUMENTATION button goes to the next page")
-    window.addEventListener('xtm-schematic-next', () => this.turn(this.ix + 1, true));
+    if (!this.pin) window.addEventListener('xtm-schematic-next', () => this.turn(this.ix + 1, true));
     shownEvery(this.el, 5000, () => { void this.poll(); });
     // The view covers the console down to the footer (its height: --sc-foot).
     const foot = () => {
@@ -249,7 +266,7 @@ export class SchematicView {
       return routing(RACKS.map((r, k) => rackIO(r.key, r.name, r.api!, all[k])).filter((r) => r.ins.length || r.outs.length));
     }
     const d = await this.get(sh.api!);
-    if (i === this.ix) this.online = !!d;
+    if (i === this.ix) { this.online = !!d; this.pin?.onData?.(d); }
     return d || sh.always ? sh.draw!(d as Json) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
   }
 
@@ -267,6 +284,7 @@ export class SchematicView {
 
   /** Turns to sheet i. It stays in its place on the desk. `look` moves the view onto it. */
   private turn(i: number, look = false): void {
+    if (this.pin) return;
     this.ix = (i + SHEETS.length) % SHEETS.length;
     try { localStorage.setItem(SHEET_KEY, String(this.ix)); } catch { /* A private window has no localStorage. */ }
     this.key = ''; this.drawn = null;
@@ -283,7 +301,7 @@ export class SchematicView {
 
   /** Polls the sheet on the paper (and the desk when zoomed out). Why: the sheets are live. */
   private async poll(): Promise<void> {
-    if (this.view.k < OVERVIEW) void this.pollOthers();
+    if (!this.pin && this.view.k < OVERVIEW) void this.pollOthers();
     if (this.ix !== FLOW_I) return this.pollSheet();
     await this.fetchFlow();
     const r = this.router;
@@ -675,15 +693,16 @@ export class SchematicView {
       + T(x + 85, r1 + 15, 'ENGINEERED BY', 'sc-ref', 'middle') + signature(x + 85, r1 + 58, 80)
       + T(tx, r1 + 28, f('model', 'XTM'), 'sc-tb-t sc-edit" data-tb="model', 'middle')
       + T(tx, r1 + 54, f('title', first ? 'SIGNAL FLOW' : SHEETS[this.ix].name), 'sc-tb-t sc-edit" data-tb="title', 'middle')
-      + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : SHEETS[this.ix].key === 'routing' ? 'MIXER ROUTING' : SHEETS[this.ix].key === 'outputs' ? 'SELECTORS · LEVELS' : 'MIXER · EXTERNAL CONTROL'), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
+      + T(tx, r1 + 80, f('kind', first ? 'SCHEMATIC' : SHEETS[this.ix].kind ?? (SHEETS[this.ix].key === 'routing' ? 'MIXER ROUTING' : SHEETS[this.ix].key === 'outputs' ? 'SELECTORS · LEVELS' : 'MIXER · EXTERNAL CONTROL')), 'sc-tb-t sc-edit" data-tb="kind', 'middle')
       + T(x + 16, r2 + 33, f('dwg', no), 'sc-tb-no sc-edit" data-tb="dwg', 'start')
       + T((x + 290 + x + w - 110) / 2, r2 + 30, `DATE ${yearMark()}`, 'sc-ref', 'middle')
       + T(x + w - 55, r2 + 33, `ISS.${f('iss', '1')}`, 'sc-tb-no sc-edit" data-tb="iss', 'middle')
       + `</g>`;
   }
 
-  /** Gives the sheet strip along the foot: each sheet, the sheet on the paper inked in. A click turns to a sheet. */
+  /** Gives the sheet strip along the foot: each sheet, the sheet on the paper inked in. A click turns to a sheet. A pinned desk has none. */
   private sheetStrip(): string {
+    if (this.pin) return '';
     const x0 = 60, y = this.H - 92, gap = 4;
     const w = Math.min(130, (this.W - 720 - x0) / SHEETS.length - gap);
     let s = T(x0, y - 10, 'SHEETS', 'sc-ref');
@@ -788,18 +807,20 @@ export class SchematicView {
    */
   private async downloadPdf(step: (n: number, of: number) => void): Promise<void> {
     const css = [...document.styleSheets].flatMap((sh) => { try { return [...sh.cssRules]; } catch { return []; } })
-      .map((r) => r.cssText).filter((t) => /\.sc-/.test(t) && !/#schematicStage|\.sc-(desk|svg|input|pdf|unit)\b/.test(t)).join('\n')
-      + '\n.sc-clean { --ink: #000; } .sc-clean .sc-contact:not(.sc-on), .sc-clean .sc-paper { fill: #fff; }';
+      .map((r) => r.cssText).filter((t) => /\.sc-/.test(t) && !/#schematicStage|#signalmapStage|\.sc-(desk|svg|input|pdf|unit)\b/.test(t)).join('\n')
+      + '\n.sc-clean { --ink: #000; } .sc-clean .sc-contact:not(.sc-on), .sc-clean .sc-paper, .sc-clean .sc-node { fill: #fff; }';
     const defs = this.svg.querySelector('defs')!.outerHTML;
-    await this.fetchFlow();
+    if (!this.pin) await this.fetchFlow();
     const sheets: { svg: string; w: number; h: number }[] = [];
-    for (let i = 0; i < SHEETS.length; i++) {
-      step(i + 1, SHEETS.length);
+    // Pinned: its one sheet. Else the full set.
+    const set = this.pin ? [this.ix] : SHEETS.map((_, i) => i);
+    for (const [n, i] of set.entries()) {
+      step(n + 1, set.length);
       const drawn = i === FLOW_I ? null : await this.fetchSheet(i);
       const { W, H, svg } = this.as(i, drawn, () => ({ W: this.W, H: this.H, svg: this.inner(false, true) }));
       sheets.push({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style>${defs}${svg}</svg>`, w: W, h: H });
     }
-    const d = new Date(), name = `${dwgNo(1, d).replace(/-001$/, '')} XTM SCHEMATIC SET.pdf`;
+    const d = new Date(), name = this.pin ? `${dwgNo(this.ix + 1, d)} XTM ${SHEETS[this.ix].name}.pdf` : `${dwgNo(1, d).replace(/-001$/, '')} XTM SCHEMATIC SET.pdf`;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(await vectorPdfOf(sheets, `XTM schematic set ${dwgNo(1, d)}`, step));
     a.download = name;
@@ -825,7 +846,7 @@ export class SchematicView {
   private apply(): void {
     this.el.querySelector<SVGGElement>('.sc-view')!.setAttribute('transform', `translate(${this.view.x} ${this.view.y}) scale(${this.view.k})`);
     // The desk shows (and polls) the other sheets only when zoomed out.
-    const out = this.view.k < OVERVIEW;
+    const out = !this.pin && this.view.k < OVERVIEW;
     if (out !== !!this.others.firstChild) { this.drawOthers(); if (out) void this.pollOthers(); }
   }
   /** Gives the pointer position on the sheet on the paper (in its own units). */

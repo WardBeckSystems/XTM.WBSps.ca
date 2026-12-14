@@ -84,3 +84,12 @@ test('a turret is one bunch: its flows fold into turret:<n>, the edges in and ou
   const p = place(g.nodes, g.edges, 4);
   assert.ok(p.every((q) => q.row + (q.node.span ?? 1) <= 4), 'a group stays inside its column');
 });
+
+test('live: level on a flow, never on an origin or an idle flow, not under the silent limit', async () => {
+  const { live } = await import('../src/views/graph-layout.ts');
+  assert.equal(live({ id: 'a', peak_db: -18 }), true);
+  assert.equal(live({ id: 'b', peak_db: -18, idle: true }), false, 'idle carries nothing by design');
+  assert.equal(live({ id: 'origin:x', kind: 'origin', peak_db: 0 }), false);
+  assert.equal(live({ id: 'c', peak_db: -120 }), false);
+  assert.equal(live({ id: 'd' }), false);
+});

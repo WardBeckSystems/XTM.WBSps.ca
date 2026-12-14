@@ -91,3 +91,7 @@ html body #schematicStage { position: fixed !important; inset: 0 0 var(--sc-foot
    pen"): a thin quick hand, not the drafting capitals. Reenie Beanie (SIL OFL 1.1, css/fonts/ReenieBeanie-OFL.txt). */
 @font-face { font-family: 'WBS Ballpoint'; src: url('../fonts/ReenieBeanie.woff2') format('woff2'); font-display: swap; }
 .sc-pen { fill: #c8232c; font-family: 'WBS Ballpoint', 'Bradley Hand', 'Segoe Print', cursive; font-weight: 400; letter-spacing: 0.03em; font-size: 1.2em; }
+/* the SIGNAL MAP sheet (schematic-signal-map.ts): a flow's box is opaque (the wires pass under it); a flow with level,
+   and the wire out of it, in heavy ink */
+.sc-node { fill: #ebe4cf; }
+.sc-ink.sc-live, .sc-box.sc-live { stroke-width: 2.8; }

@@ -7,13 +7,23 @@
  * schematic-sheets.ts.
  */
 
-import { mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, type Drawn } from './schematic-sheets';
+import { mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, signalMap, type Drawn } from './schematic-sheets';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
 
 /** A JSON answer of the TAP. */
 export type Json = Record<string, any>;
-/** One sheet: its key, its name, its URL on the TAP and how it is drawn. `always`: draw it from its defaults when the TAP has no answer. */
-export interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; always?: boolean }
+/**
+ * One sheet: its key, its name, its URL on the TAP and how it is drawn. `always`: draw it from its defaults when the
+ * TAP has no answer. `kind`: the third line of the title block (else the view's own: MIXER · EXTERNAL CONTROL …).
+ */
+export interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; always?: boolean; kind?: string }
+/**
+ * The SIGNAL MAP sheet: every flow of the Tap and what feeds it (schematic-signal-map.ts).
+ *
+ * Why: the user asked for it (user, 2026-12-13: "this signal map should be in the documentation AND should be a full
+ * page experience like the schematics"). MOIP → SIGNAL MAP (graph-view.ts) shows the desk pinned to this sheet.
+ */
+export const SIGNAL_MAP: SheetDef = { key: 'signalmap', name: 'SIGNAL MAP', api: '/api/graph', kind: 'EVERY FLOW · ORIGIN TO OUTPUT', draw: (d) => signalMap(d) };
 /** The placement maps: the key and the sheet name. */
 const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
   ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
@@ -85,16 +95,17 @@ export const RACKS: SheetDef[] = [
 export const SHEET_OF: Record<string, string> = {
   faders: 'faders', fadersroute: 'faders', summing: 'summing', premix: 'premix', p160: 'pods', a566: 'a566',
   coms: 'coms', ifb: 'coms', filters: 'filters', compressor: 'dynamics', echo: 'echo', reverb: 'reverb', sprockets: 'recorder',
-  routing: 'routing', monitoring: 'outputs', distribution: 'outputs',
+  routing: 'routing', monitoring: 'outputs', distribution: 'outputs', signalmap: 'signalmap',
   stage: 'placement', sports: 'placement', places: 'placement', arena: 'placement', stadium: 'placement', studio: 'placement',
   gathering: 'placement', audience: 'placement', concerthall: 'placement', openfield: 'placement', bobsleigh: 'placement',
   tennis: 'placement', pingpong: 'placement', hockey: 'placement', boxing: 'placement', swimming: 'placement',
 };
 /**
  * All the sheets, in order: the placement first (user, 2026-12-09: "the placement should be page 1"), then the signal
- * flow, the outputs, the routing, the racks, the I/O lists and the logic.
+ * flow, the signal map (every flow, after the drawing of the main path), the outputs, the routing, the racks, the I/O
+ * lists and the logic.
  */
-export const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement'),
+export const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, SIGNAL_MAP, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement'),
   // The last pages: each input and output, patched or not, and its patch path. Then the logic (user, 2026-12-11).
   { key: 'inputlist', name: 'INPUT LIST' }, { key: 'outputlist', name: 'OUTPUT LIST' }, { key: 'logic', name: 'LOGIC' }];
 /** The index of the signal flow sheet. Why: this view draws it, not one URL. */

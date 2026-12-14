@@ -1,10 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The layout of SIGNAL MAP (graph-view.ts): the reply of GET /api/graph, the column and row of each node, and the
- * text of the fault alarm.
+ * The layout of SIGNAL MAP: the reply of GET /api/graph, the column and row of each node, and the text of the fault
+ * alarm.
  *
  * Why a separate file: the layout is pure (no DOM, no fetch), so tools/check-graph-layout.mjs tests it in Node. The
- * view draws what it gives.
+ * SIGNAL MAP sheet (schematic-signal-map.ts) draws what it gives; the view (graph-view.ts) shows that sheet and the
+ * alarm.
  */
 
 /** Under this level (dBFS) a flow is silent. Why: the same limit as the Tap's fault folding (faults.rs SILENT_DB). */
@@ -162,6 +163,13 @@ export function turretGroups(nodes: MapNode[], edges: MapEdge[]): { nodes: MapNo
   }
   return { nodes: [...nodes.filter((n) => !owner.has(n.id)), ...groups], edges: out };
 }
+
+/**
+ * True when the node has level: not idle, not an origin, and over SILENT_DB.
+ *
+ * Why: its lamp and the wires out of it are lit (the SIGNAL MAP sheet inks them heavier). Pure (the tests call it).
+ */
+export const live = (n: MapNode): boolean => !n.idle && n.kind !== 'origin' && (n.peak_db ?? -120) > SILENT_DB;
 
 /** Gives the alarm text of the root faults: the first root's name and why, and the count of the others. */
 export function alarmText(faults: MapFault[], nodes: MapNode[]): string {
