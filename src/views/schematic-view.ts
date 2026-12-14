@@ -13,6 +13,8 @@
  * - The AoIP NETWORK rail, the TAP (the flows that it wraps and announces again) and the network / MoIP receivers of
  *   the router.
  * - ROUTER INPUTS CH 1 … 8 (sound card, browser tab, POD-33 REF 1 … 4, Bit Buddy, Network).
+ * - The M419 Cinema Processor's 7.2.4 (13 channels): its wire goes AROUND the RX LINES block (each line's AMS-81 takes
+ *   8), whole, to its own AES67 transmitter (the owner's decision on XTM #148, 2026-12-14).
  * - For each router output (OUTPUTS sheet): its SELECTOR (contacts = the inputs, the wiper on what is routed), its
  *   LEVEL pot when it has a knob, its VU meter, and its destination (XTM-4 INPUT n, sound card, AES67 multicast).
  * The data comes live from the TAP (/api/discovery, /api/aoip, /api/pipeline) and the router. The poll runs only
@@ -92,8 +94,12 @@ type Side = 'l' | 'r';
 interface Pin { id: string; side: Side; y: number; label?: string; sub?: string }
 /** A block on the signal flow sheet. `draw` gives its SVG. */
 interface Block { id: string; x: number; y: number; w: number; h: number; draw: (b: Block) => string; pins: Pin[] }
-/** A wire from a pin to a pin or to the rail. `jog`: the vertical run is this far left of the target, so that runs side by side do not overlap. */
-interface Wire { a: [string, string]; b: [string, string] | 'rail'; arrow?: boolean; label?: string; jog?: number }
+/**
+ * A wire from a pin to a pin or to the rail. `jog`: the vertical run is this far left of the target, so that runs side
+ * by side do not overlap. `around`: the id of a block the wire goes round (under it), with `label` written on the
+ * detour (the M419's 7.2.4 round the RX lines, XTM #148).
+ */
+interface Wire { a: [string, string]; b: [string, string] | 'rail'; arrow?: boolean; label?: string; jog?: number; around?: string }
 
 /** Escapes text for SVG. Why: names come from the network. */
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -451,6 +457,7 @@ export class SchematicView {
 
     Wr.forEach((w) => { if (Array.isArray(w.b) && w.b[0] === 'rin') w.jog = 24 + (8 - +w.b[1].slice(2)) * 9; });
 
+
     // ── The router's two racks, the meters' 4 × 1, the monitors (user, 2026-12-13, the SIGNAL FLOW sheet "is missing
     // parts": "the two routers", "the 4×1 selector that feeds the main XTM metering") ──
     // Each rack an M498 (BUS A) and eight one-output modules, each an 8 × 1 selector (kit.ts RACK_COLS): rack 1 MTR 1-4 +
@@ -477,12 +484,29 @@ export class SchematicView {
     Wr.push({ a: ['rin', 'bus'], b: ['mon', 'a'], arrow: true, jog: 40 });
     add('card', 1920, monY + 40, 200, 64, [{ id: 'i', side: 'l', y: 30 }], (b) => this.boxSvg(b, ['SOUND CARD OUT'], 'ALSA', ''));
     Wr.push({ a: ['mon', 'o'], b: ['card', 'i'], arrow: true });
+    // ── The M419 Cinema Processor's 7.2.4: AROUND the RX lines (the owner's decision on XTM #148, 2026-12-14: "draw it
+    // accordingly"). An RX line's AMS-81 takes 8 channels, the 7.2.4 has 13 (the heights and LFE2 would drop), so the
+    // flow passes under the RX LINES block, whole, to its own AES67 transmitter (wbs-aes67 on_demand). The Tap's
+    // receivers refuse it (wbs-receivers AROUND_RX), the RX pickers do not list it (WebRouter AROUND_RX). ──
+    const cinY = genY + 560;
+    add('cinema', 640, cinY, 300, 150, [{ id: 'i', side: 'l', y: 40 }, { id: 'o', side: 'r', y: 125, label: 'wbs-cinema-out', sub: '13 CH  7.2.4' }], (b) =>
+      this.boxSvg(b, ['M419 CINEMA PROCESSOR', 'MONITORING ▸ CINEMA'], '/api/cinema', '', ['L R C LFE1 LSS RSS LRS RRS', 'LTF RTF LTR RTR LFE2', 'METERED ON ITS OWN BARS']));
+    Wr.push({ a: ['cinema', 'i'], b: 'rail', arrow: true });
+    // The RX lines take from the network or an MXL flow (no rail wire: it would cross the M419).
+    const rxlY = cinY + 65;
+    add('rxl', 1040, rxlY, 250, 120, [], (b) =>
+      this.boxSvg(b, ['RX LINES', 'RX 1 … 16 · EACH ITS AMS-81'], '8 CH IN → L / R', '', ['IN: AES67 · MXL FLOWS', 'OUT: wbs-rx<n>-ams81']));
+    // The 7.2.4 OUT level with the detour under the RX lines, below the monitors.
+    const cinOutY = Math.max(monY + 150, rxlY + 120 + 26 - 40);
+    add('cinout', 1920, cinOutY, 300, 150, [{ id: 'i', side: 'l', y: 40 }], (b) =>
+      this.boxSvg(b, ['7.2.4 OUT', 'WHOLE · 13 CHANNELS'], 'AES67 · 125 µs', 'ON DEMAND', ['ITS OWN AES67 TRANSMITTER', 'DISTRIBUTION DA → 8 SDPs', 'ANY READER OF THE MXL FLOW']));
+    Wr.push({ a: ['cinema', 'o'], b: ['cinout', 'i'], arrow: true, around: 'rxl', label: '7.2.4 · 13 CH · AROUND THE RX LINES (AN AMS-81 TAKES 8)' });
     // On the next sheets: the RTR flows go out as AES67 to the mixers; the outputs sheet has every output.
     const at2 = (k: string) => SHEETS.findIndex((d) => d.key === k) + 1;
     add('next', 1920, 110 + rackH + 40 + 20, 300, 150, [], (b) => this.boxSvg(b, ['ON THE NEXT SHEETS'], '', '', [
       `OUTPUTS: EVERY OUTPUT  SHEET ${at2('outputs')}`, `MIXER ROUTING  SHEET ${at2('routing')}`, `FADERS  SHEET ${at2('faders')}`, `SUMMING  SHEET ${at2('summing')}`]));
 
-    this.H = Math.max(srcBottom, genY + 560, monY + 130 + 120) + 260;
+    this.H = Math.max(srcBottom, cinY + 150 + 80, cinOutY + 150 + 120, monY + 130 + 120) + 260;
     this.W = 2560;
     this.blocks = B;
     this.wires = Wr;
@@ -755,6 +779,13 @@ export class SchematicView {
     const b = this.pinAt(w.b[0], w.b[1]);
     if (!b) return '';
     const [bx, by] = b;
+    const v = w.around ? this.blocks.find((k) => k.id === w.around) : undefined;
+    if (v) {
+      // Round the block: along to its left, down under it, across, then up / down into the target.
+      const g = 26, lx = v.x - g - 14, rx = v.x + v.w + g, uy = v.y + v.h + g;
+      return `<path d="M${ax} ${ay} H${lx} V${uy} H${rx} V${by} H${bx}" class="sc-ink sc-live"${w.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`
+        + (w.label ? T(v.x + v.w / 2, uy + 16, esc(w.label), 'sc-ref', 'middle') : '');
+    }
     const mx = w.jog !== undefined ? bx - w.jog : Math.round((ax + bx) / 2);
     return `<path d="M${ax} ${ay} H${mx} V${by} H${bx}" class="sc-ink"${w.arrow ? ' marker-end="url(#sc-arrow)"' : ''}/>`;
   }

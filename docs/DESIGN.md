@@ -641,7 +641,10 @@ Ward-Beck schematic on 1970s copy paper in every theme: warm stock, blue-black t
 that wanders (svg filters). Left to right: SOURCES (every device heard, by IP, its streams group:port and channels) →
 the AoIP NETWORK rail → the TAP (wrapped flows) and its receivers → ROUTER INPUTS CH 1 … 9 on BUS A → per output a
 SELECTOR (contacts 1 … 9, the wiper on each routed input), a LEVEL pot where it has a knob, its VU meter, and where it
-goes. NOTES and the 1985 title block (WBS logo, WARD-BECK SYSTEMS, title lines, B drawing no., ISS., DATE YYYY|n).
+goes. The M419 Cinema Processor's 7.2.4 (`wbs-cinema-out`, 13 channels) is drawn going AROUND the RX LINES block, under
+it, whole to its 7.2.4 OUT (its own AES67 transmitter, a DA, any MXL reader): an RX line's AMS-81 takes 8 channels, so
+the owner decided the flow goes around them, not through a 13-channel AMS-81 (XTM #148, 2026-12-14, "draw it
+accordingly"); the Tap's receivers refuse it and the RX pickers do not list it. NOTES and the 1985 title block (WBS logo, WARD-BECK SYSTEMS, title lines, B drawing no., ISS., DATE YYYY|n).
 Live from /api/discovery, /api/aoip, /api/pipeline and the router, polled only on screen. Drag a block (kept in
 `xtm.schematic.pos`), wheel zooms, drag the paper pans, double-click fits, click a title-block field to write it.
 
