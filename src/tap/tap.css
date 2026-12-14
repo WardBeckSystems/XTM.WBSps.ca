@@ -15,9 +15,8 @@ body.tap-page { display: flex; flex-direction: column; }
 .tap-keys[hidden] { display: none; }
 .tap-keys .tap-key { min-width: 88px; height: 24px; font-size: 0.7rem; }
 
-/* What the Tap page leaves to the XTM: the router's CH key of the RX-8 (no router here), the SET's pair modules
-   (GENERATORS), the SET's meter, and the arpeggio's channel and TRACKS modules (ARPEGGIO). */
-.tap-stage .wr-rx8-ch { display: none; }
+/* What the Tap page leaves to the XTM: the SET's pair modules (GENERATORS), the SET's meter, and the arpeggio's
+   channel and TRACKS modules (ARPEGGIO). */
 .tap-stage .rc-bsset-body { display: none; }
 /* The SET's meter has no feed on the Tap page (the XTM's meters are not here): the keys take its place. */
 .tap-stage .rc-bsset-panel .bs-set-meter { display: none; }

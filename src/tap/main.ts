@@ -5,8 +5,8 @@
  * Why: Ward-Beck-Audio-Tap docs/INSTALL-PROFILES.md § 3 (Tap installs item 15, XTM.WBSps.ca#48): the Tap's own page
  * is built here, where the faces and the theme live, as one rack of ten with the real faces. The owner folded the
  * Tap's /CBC test-set page into it as a second rack (2026-12-11).
- * - The TAP rack: RX-8, TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
- *   blanks to ten. The SET's pair modules and the arpeggio's rolls stay in the XTM (GENERATORS, ARPEGGIO).
+ * - The TAP rack: TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then blanks
+ *   to ten. No RX-8: the console's receivers tab dropped it (WebRouter 4ee66a7, XTM.WBSps.ca#148). The SET's pair modules and the arpeggio's rolls stay in the XTM (GENERATORS, ARPEGGIO).
  * - The CBC rack: the five live checks and the four applications of the CBC test set.
  * - Each rack fits the height (src/app/rack-ratio.ts): a rack of ten, or two rows of five on a narrow window.
  * - Each face reads the Tap only while it shows (lazy off screen).
@@ -31,7 +31,6 @@ import { SoundFace } from '../../WebRouter/src/sound-face';
 import { ProfileFace } from '../../WebRouter/src/profile-face';
 import { BitSpitterSetPanel } from '../../Generators.WBSps.ca/web/views/bit-spitter-set-panel';
 import { ArpeggioPanel } from '../../Generators.WBSps.ca/web/views/arpeggio-panel';
-import { mountRx8 } from './rx8-host';
 import { CbcChecks } from './cbc-checks';
 import { CbcApps } from './cbc-apps';
 import { initRackKeys } from './pages';
@@ -47,7 +46,6 @@ function boot(): void {
   const set = new BitSpitterSetPanel(), arp = new ArpeggioPanel();
   stage.innerHTML = `
     <div class="wbs-bay tap-bay" data-tap-rack="tap" aria-label="The TAP">
-      <div class="wbs-contents" data-slot="rx8"></div>
       <div class="wbs-contents" data-slot="tx8">${tx8Module(0)}</div>
       ${set.html()}
       ${arp.html()}
@@ -60,7 +58,6 @@ function boot(): void {
     </div>`;
   const slot = (k: string) => stage.querySelector<HTMLElement>(`[data-slot="${k}"]`)!;
   const tapBay = stage.querySelector<HTMLElement>('[data-tap-rack="tap"]')!, cbcBay = stage.querySelector<HTMLElement>('[data-tap-rack="cbc"]')!;
-  mountRx8(slot('rx8'));
   // One TX-8 (the first eight transmitters). It is not a group here: the page names its tabs (pages.ts).
   const tx = slot('tx8').querySelector<HTMLElement>('[data-tx8-bank="0"]')!;
   tx.removeAttribute('data-rack-group');

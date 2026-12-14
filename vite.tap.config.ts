@@ -69,9 +69,9 @@ export default defineConfig({
     modulePreload: false,
     rollupOptions: {
       input: { tap: resolve(__dirname, 'tap.html') },
-      // The RX-8's picker reaches src/audio/engine/inserts.ts (through WebRouter receiver.ts → ams81.ts →
-      // src/modules/insert-rack.ts). That file loads the module DSP (wbs-web-dsp.wasm) when it is imported. The Tap
-      // page plays no audio, so the audio engine counts as free of side effects here and drops out when unused.
+      // A face that reaches src/audio/engine/inserts.ts (as the RX-8's picker did, through WebRouter receiver.ts →
+      // ams81.ts → src/modules/insert-rack.ts) would load the module DSP (wbs-web-dsp.wasm) when it is imported. The
+      // Tap page plays no audio, so the audio engine counts as free of side effects here and drops out when unused.
       treeshake: { moduleSideEffects: (id: string) => !/[\\/]src[\\/]audio[\\/]/.test(id) },
       output: { codeSplitting: false, postBanner: BANNER },
     },

@@ -369,13 +369,14 @@ export class TimingView {
     const using = TimingView.ntpInUse(n);
     // The readouts of the PTP-RX: eight big letters a screen, a longer one scrolls (user, 2026-12-13: "taller
     // brighter!", "like this", the PTP-RX). The server's name above them takes two screens (dm2).
-    const row = (k: string, v: unknown) => `<div class="tm-rx-row"><span>${label(k)}</span>${dm(v)}</div>`;
+    // drop: the order a row gives way in when the module is too short for all of them (fitRows; 1 goes first)
+    const row = (k: string, v: unknown, drop = 0) => `<div class="tm-rx-row"${drop ? ` data-drop="${drop}"` : ''}><span>${label(k)}</span>${dm(v)}</div>`;
     const ms = (v: unknown) => inUnit(v, 'ms');
     // A server on standby shows its answer to the own query of the TAP (cold standby; user, 2026-12-09: "this should
     // capture the values here anyway so there is still a cold standby", "it should get it"). A TAP without probes shows standby.
     const standby = (p: any) => !p ? row('state', 'standby')
       : p.state !== 'standby' ? `${row('state', p.state)}${p.address ? row('address', p.address) : ''}`
-      : `${row('state', 'standby')}${row('address', p.address)}${row('stratum', p.stratum)}${row('offset ms', ms(p.offset))}${row('delay ms', ms(p.delay))}${row('root dist. ms', ms(p.root_distance))}${row('leap', p.leap)}${row('ref id', p.refid)}${row('received', p.t ? hms(p.t) : '—')}`;
+      : `${row('state', 'standby')}${row('address', p.address)}${row('stratum', p.stratum, 3)}${row('offset ms', ms(p.offset))}${row('delay ms', ms(p.delay), 4)}${row('root dist. ms', ms(p.root_distance), 1)}${row('leap', p.leap)}${row('ref id', p.refid, 2)}${row('received', p.t ? hms(p.t) : '—')}`;
     let servers = TimingView.ntpServers(n);
     // When the clock uses a server that is not in its lists (or the TAP has no server_name), add that server as reported.
     if (!servers.some((x) => x.name === using) && (using || st.server)) servers = [{ name: using || st.server, role: 'IN USE' }, ...servers];
@@ -390,14 +391,41 @@ export class TimingView {
             <span class="tm-rx-lamp tm-rx-heard${on && n.synchronized ? ' on' : ''}"><i></i>IN USE</span>
           </div>
           <div class="tm-rx-id">${dm2(x.name)}</div>
-          ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server) : ''}${row('stratum', st.stratum ?? last.stratum)}${row('offset ms', ms(st.offset ?? last.offset))}${row('delay ms', ms(st.delay ?? last.delay))}
-          ${row('jitter ms', ms(st.jitter ?? last.jitter))}${row('poll s', inUnit(st.poll_interval ?? last.poll, 's'))}${row('root dist. ms', ms(st.root_distance))}
-          ${row('frequency ppm', inUnit(st.frequency, 'ppm'))}${row('leap', st.leap)}
+          ${on ? `${(st.server ?? last.server) !== x.name ? row('address', st.server ?? last.server, 6) : ''}${row('stratum', st.stratum ?? last.stratum, 5)}${row('offset ms', ms(st.offset ?? last.offset))}${row('delay ms', ms(st.delay ?? last.delay), 4)}
+          ${row('jitter ms', ms(st.jitter ?? last.jitter), 3)}${row('poll s', inUnit(st.poll_interval ?? last.poll, 's'), 2)}${row('root dist. ms', ms(st.root_distance), 1)}
+          ${row('frequency ppm', inUnit(st.frequency, 'ppm'), 1)}${row('leap', st.leap)}
           ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}` : standby(n.probes?.[x.name])}
         </div>
         <div class="wbs-mod-does">${esc(x.role)}</div>
       </section>`;
     }).join('');
+    this.fitRows(host);
+  }
+
+  /**
+   * Hides the readout rows that give way first (data-drop 1, then 2 …) until each NTP-RX / PTP-RX face fits its
+   * module, and shows them again when the rack is taller; LEAP and RECEIVED (SEEN, HEALTH and PTP − NTP on a PTP-RX)
+   * never give way.
+   *
+   * Why: the in-use NTP-RX has up to eleven big readouts and its LEAP and RECEIVED fell off the foot at rack height
+   * (issue #148; modules fit the height). A face out of sight (no height) is left as it is until it shows.
+   */
+  private fitRows(host: HTMLElement): void {
+    this.rowsFit ??= new ResizeObserver((es) => es.forEach((e) => TimingView.fitFace(e.target as HTMLElement)));
+    host.querySelectorAll<HTMLElement>('.tm-rx-face').forEach((f) => { this.rowsFit!.observe(f); TimingView.fitFace(f); });
+  }
+
+  private rowsFit?: ResizeObserver;
+
+  /** fitRows for one face. Why: the ResizeObserver calls it again when the rack's height changes. */
+  private static fitFace(face: HTMLElement): void {
+    if (!face.isConnected || !face.clientHeight) return;
+    const rows = [...face.querySelectorAll<HTMLElement>('[data-drop]')].sort((a, b) => +a.dataset.drop! - +b.dataset.drop!);
+    rows.forEach((r) => { r.hidden = false; });
+    for (const r of rows) {
+      if (face.scrollHeight <= face.clientHeight + 1) break;
+      r.hidden = true;
+    }
   }
 
   /** Draws the PTP status and the PTP-RX modules. Why: the poll calls it. */
@@ -441,7 +469,7 @@ export class TimingView {
   private drawRx(clocks: any[]): void {
     const host = this.el.querySelector('#tmRx') as HTMLElement | null;
     if (!host) return;
-    const row = (k: string, v: unknown, _mono = false) => `<div class="tm-rx-row"><span>${k}</span>${dm(v)}</div>`;
+    const row = (k: string, v: unknown, drop = 0) => `<div class="tm-rx-row"${drop ? ` data-drop="${drop}"` : ''}><span>${k}</span>${dm(v)}</div>`;
     // PTP is on its own page (user, 2026-12-09: "the PTP and NTP need to be separate pages"). The first PTP-RX starts
     // the page. With no clock heard, the CLOCK starts it.
     const ev = this.el.querySelector<HTMLElement>('.tm-clock-mod');
@@ -458,9 +486,9 @@ export class TimingView {
             <span class="tm-rx-lamp tm-rx-heard${heard ? ' on' : ''}"><i></i>HEARD</span>
           </div>
           <div class="tm-rx-id">${dm(id.slice(0, 11), 11)}${dm(id.slice(12), 11)}</div>
-          ${row('vendor', c.vendor || '—')}${row('PTP', ptpName(c))}${row('network', c.network)}${row('port', portOf(c) || '—', true)}
-          ${row('P1 / P2', `${c.priority1 ?? '—'} / ${c.priority2 ?? '—'}`)}${row('class', c.clock_class ?? '—')}${row('accuracy', c.clock_accuracy || '—')}
-          ${row('source', c.time_source || '—')}${row('health', c.sync_health || '—')}
+          ${row('vendor', c.vendor || '—', 7)}${row('PTP', ptpName(c))}${row('network', c.network, 5)}${row('port', portOf(c) || '—', 6)}
+          ${row('P1 / P2', `${c.priority1 ?? '—'} / ${c.priority2 ?? '—'}`, 3)}${row('class', c.clock_class ?? '—', 4)}${row('accuracy', c.clock_accuracy || '—', 1)}
+          ${row('source', c.time_source || '—', 2)}${row('health', c.sync_health || '—')}
           ${row('seen', c.gone ? 'gone' : c.last_seen_text || (c.age_s != null ? `${Math.round(c.age_s)} s ago` : '—'))}
           ${this.offsetHtml(c, i)}
         </div>
@@ -473,5 +501,6 @@ export class TimingView {
       plot(host.querySelector(`[data-off-plot="${i}"]`), h);
       histogram(host.querySelector(`[data-off-hist="${i}"]`), h, c.ptp_offset?.ptp_timescale === false);
     });
+    this.fitRows(host);
   }
 }
