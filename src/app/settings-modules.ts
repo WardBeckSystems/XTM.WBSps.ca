@@ -557,44 +557,59 @@ function defs(): Def[] {
       });
       return ok;
     } },
-    // ── LOUDNESS: the chart's settings in LOUDNESS's own panel (user, 2026-12-13: "push and hold LOUDNESS"); the HUD
-    // keeps its own dock key (DOCK HUD is not here again) ──
-    { name: 'TIME SCALE', foot: 'CHART', find: 'time scale log linear samples super transient', page: 'LOUDNESS', fill: (b) => {
-      const g = $('btnScopeLog')?.parentElement;
-      if (!g) return false;
-      g.className = 'wbs-mod-grp set-keys set-ico';
-      g.style.setProperty('--set-cols', '2');
-      g.querySelectorAll<HTMLElement>('button').forEach((k) => { k.classList.remove('scope-tab-btn', 'scope-tab-icon'); k.classList.add('wbs-key'); });
-      b.append(g);
-      return true;
-    } },
-    { name: 'LOG WARP', foot: 'CHART', find: 'logarithmic warp beta', page: 'LOUDNESS', fill: (b, m) => {
-      const r = $('scopeLogOptionsRow');
-      const ok = choice(b, $('selectScopeLogWarp'), 'Logarithmic warp');
-      // the old row stays, empty and hidden: the time scale still shows it or not, and the module follows (dimmed)
-      if (r) { r.replaceChildren(); r.classList.add('set-hidden'); b.append(r); paints.push(() => m.classList.toggle('set-dim', r.style.display === 'none')); }
-      return ok;
-    } },
-    { name: 'LENGTH', foot: 'CAPTURE', find: 'capture length clear ring buffer', page: 'LOUDNESS', fill: (b) => {
-      const ok = knob(b, $('scopeLengthSlider'), $('scopeLengthVal'), ['1 S', 'MAX']);
-      keys(b, [[$('btnScopeClear'), 'CLEAR']]);
-      return ok;
-    } },
-    { name: 'SPEED', foot: 'CAPTURE', find: 'capture speed fps frame rate', page: 'LOUDNESS', fill: (b) => {
-      const ok = knob(b, $('scopeSpeedSlider'), $('scopeSpeedVal'), ['SLOW', 'FAST']);
-      const w = $('scopeSpeedWarning');
-      if (w) { w.removeAttribute('style'); w.style.display = 'none'; w.className = 'set-note set-warn'; b.append(w); }
-      return ok;
-    } },
-    { name: 'FADE', foot: 'WAVEFORM', find: 'waveform fade distance visibility', page: 'LOUDNESS', fill: (b) => {
-      const ok = toggle(b, $<HTMLInputElement>('chkEnableFade'), 'FADE', 'Waveform fade (on: the older waveform fades)');
-      knob(b, $('hfFadeSlider'), $('hfFadeVal'), ['10%', 'FULL']);
-      return ok;
-    } },
-    { name: 'PHASE', foot: 'CHART', find: 'scope phase plot across time', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkPhasePlot'), 'PHASE PLOT', 'Scope phase plot: phase across time') },
-    { name: '0 DBFS', foot: 'CHART', find: '0 dbfs red ceiling line', page: 'LOUDNESS', fill: (b) => toggle(b, $('chk0DbfsLine'), 'CEILING', '0 dBFS red ceiling line') },
-    { name: 'HOVER HUD', foot: 'CHART', find: 'hover telemetry hud floating', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkHoverTelemetry'), 'FLOATING', 'Hover telemetry HUD: a floating readout follows the pointer over the chart') },
-    { name: 'CURSOR', foot: 'CHART', find: 'cursor trace line crosshair readout', page: 'LOUDNESS', fill: (b) => toggle(b, $('chkCursorTrace'), 'CROSSHAIR', 'Cursor trace line: crosshair readout') },
+    // ── LOUDNESS: the chart's settings as one module 2 wide, a column a setting, as VU / PPM / BAR (user, 2026-12-13: "this
+    // should be 2 modules wide on the other meter page"). It stands in METERS; holding LOUDNESS borrows it ("push and
+    // hold LOUDNESS"). The HUD keeps its own dock key (DOCK HUD is not here again). ──
+    ((): Def => {
+      const parts: [string, string, (b: HTMLElement) => boolean | void][] = [
+        ['TIME SCALE', 'time scale log linear samples super transient', (b) => {
+          const g = $('btnScopeLog')?.parentElement;
+          if (!g) return false;
+          g.className = 'wbs-mod-grp set-keys set-ico';
+          g.style.setProperty('--set-cols', '2');
+          g.querySelectorAll<HTMLElement>('button').forEach((k) => { k.classList.remove('scope-tab-btn', 'scope-tab-icon'); k.classList.add('wbs-key'); });
+          b.append(g);
+          return true;
+        }],
+        ['LOG WARP', 'logarithmic warp beta', (b) => {
+          const r = $('scopeLogOptionsRow');
+          const ok = choice(b, $('selectScopeLogWarp'), 'Logarithmic warp');
+          // the old row stays, empty and hidden: the time scale still shows it or not, and the module follows (dimmed)
+          if (r) { r.replaceChildren(); r.classList.add('set-hidden'); b.append(r); paints.push(() => b.classList.toggle('set-dim', r.style.display === 'none')); }
+          return ok;
+        }],
+        ['LENGTH', 'capture length clear ring buffer', (b) => {
+          const ok = knob(b, $('scopeLengthSlider'), $('scopeLengthVal'), ['1 S', 'MAX']);
+          keys(b, [[$('btnScopeClear'), 'CLEAR']]);
+          return ok;
+        }],
+        ['SPEED', 'capture speed fps frame rate', (b) => {
+          const ok = knob(b, $('scopeSpeedSlider'), $('scopeSpeedVal'), ['SLOW', 'FAST']);
+          const w = $('scopeSpeedWarning');
+          if (w) { w.removeAttribute('style'); w.style.display = 'none'; w.className = 'set-note set-warn'; b.append(w); }
+          return ok;
+        }],
+        ['FADE', 'waveform fade distance visibility', (b) => {
+          const ok = toggle(b, $<HTMLInputElement>('chkEnableFade'), 'FADE', 'Waveform fade: the older waveform fades');
+          knob(b, $('hfFadeSlider'), $('hfFadeVal'), ['10%', 'FULL']);
+          return ok;
+        }],
+        // the chart's four switches, one column (user, 2026-12-13: the module 2 wide)
+        ['CHART', 'scope phase plot across time 0 dbfs red ceiling line hover telemetry hud floating cursor trace line crosshair readout', (b) => {
+          b.classList.add('set-keys');
+          return [toggle(b, $('chkPhasePlot'), 'PHASE PLOT', 'Scope phase plot: phase across time'),
+            toggle(b, $('chk0DbfsLine'), 'CEILING', '0 dBFS red ceiling line'),
+            toggle(b, $('chkHoverTelemetry'), 'FLOATING', 'Hover telemetry HUD: a floating readout follows the pointer over the chart'),
+            toggle(b, $('chkCursorTrace'), 'CROSSHAIR', 'Cursor trace line: crosshair readout')].some(Boolean);
+        }],
+      ];
+      return {
+        name: 'LOUDNESS', foot: 'LOUDNESS OVER TIME', units: 2, page: 'LOUDNESS', find: 'loudness chart over time scope ' + parts.map(([, f]) => f).join(' '),
+        also: [...parts.map(([n, f]): [string, string] => [n, f]), ['PHASE', 'scope phase plot'], ['0 DBFS', '0 dbfs red ceiling line'], ['HOVER HUD', 'hover telemetry hud floating'], ['CURSOR', 'cursor trace line crosshair']],
+        // two settings a row, as the other meter modules (.set-meter)
+        fill: (b, m) => { m.classList.add('set-meter', 'set-lz'); return parts.map(([n, , f]) => col(b, n, f)).some(Boolean); },
+      };
+    })(),
     // ── MEMORY: the console's memory and the telemetry export (user, 2026-12-13: on the settings racks, not only in LOGGING) ──
     // One module (user, 2026-12-13, on the four: "this can be one module"): the storage permission on top, then the
     // whole console as a .WBS file, then the telemetry export; the old names still find it.

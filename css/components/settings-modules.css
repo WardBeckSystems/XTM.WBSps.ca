@@ -127,3 +127,6 @@
 .set-mod .set-tapfaces > .wbs-mod::before, .set-mod .set-tapfaces > .wbs-mod::after { content: none; }
 .set-mod .set-tapfaces .wbs-mod-top { display: none; }
 .set-mod .set-tapfaces .wbs-mod-does { position: static; order: -1; margin: 0; padding: 0 6px; text-align: left; }
+/* LOUDNESS (the chart's settings, 2 wide): three a row, the knobs and the warp list need the height */
+.set-mod.set-meter.set-lz .set-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.set-mod.set-lz .set-col.set-keys .set-says { display: none; }
