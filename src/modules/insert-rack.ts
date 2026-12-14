@@ -448,6 +448,15 @@ export class InsertRack {
       const now = performance.now(), last = taps.get(id) ?? 0, dt = Math.round(now - last);
       taps.set(id, now);
       if (dt >= +(t.dataset.irMin ?? 1) && dt <= +(t.dataset.irMax ?? 1000)) racks.set(id, { [key]: dt });
+    } else if (t.dataset.irKind === 'bpm') {
+      // BPM: the tempo of the BPM module (Tap /api/bpm, LOGGING ▸ BPM), rounded, in the range of the setting
+      // (M465E Multi-tap Echo, XTM.WBSps.ca#140: "tempo from the BPM module"). Loaded on the first push only.
+      const lo = +(t.dataset.irMin ?? 1), hi = +(t.dataset.irMax ?? 999);
+      void import('../app/bpm-feed').then(async ({ bpmFeed }) => {
+        if (!bpmFeed.now) await bpmFeed.poll();
+        const b = bpmFeed.now?.bpm;
+        if (b && Number.isFinite(b)) { racks.set(id, { [key]: Math.max(lo, Math.min(hi, Math.round(b))) }); this.render(); }
+      });
     } else if (t.dataset.irKind === 'choice') racks.set(id, { [key]: t.dataset.irVal! });
     else if (t.dataset.irKind === 'radio') racks.set(id, { [key]: +t.dataset.irVal! });
     else racks.set(id, { [key]: !m.settings[key] });

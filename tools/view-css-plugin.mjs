@@ -68,6 +68,7 @@ export const VIEW_CSS = [
   { css: 'MIDI.WBSps.ca/web/midi.css', dir: 'MIDI.WBSps.ca/web' },
   { css: 'SMPTE-ST2138.WBSps.ca/web/st2138.css', dir: 'SMPTE-ST2138.WBSps.ca/web' },
   { css: 'Reverb.WBSps.ca/web/reverb.css', dir: 'Reverb.WBSps.ca/web' },
+  { css: 'Multi-Tap-Echo.WBSps.ca/web/multi-tap-echo.css', dir: 'Multi-Tap-Echo.WBSps.ca/web' },
   { css: 'Sprockets.WBSps.ca/web/sprockets.css', dir: 'Sprockets.WBSps.ca/web' },
   { css: 'Scanalyzers.WBSps.ca/web/scanalyzers.css', dir: 'Scanalyzers.WBSps.ca/web' },
   { css: 'RTA.WBSps.ca/web/rta.css', dir: 'RTA.WBSps.ca/web' },

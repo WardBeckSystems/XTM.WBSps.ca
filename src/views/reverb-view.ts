@@ -3,7 +3,9 @@
  * The REVERB rack (EFFECTS ▸ REVERB): rack 1 is Reverb.WBSps.ca's (two RBX30 springs, two REMT plates, two DLY-1K
  * delays, two RMA-404, two SONIC); rack 2 holds ten M426 Pitch Shifters (Pitch-Shifter.WBSps.ca, DSP audit
  * 2026-12-13 item 2.12, XTM#135: "EFFECTS, REVERB rack 2"). Every module of both racks has its masking tape (user,
- * 2026-12-10: "masking tape on each of these"), in the one store of the REVERB rack.
+ * 2026-12-10: "masking tape on each of these"), in the one store of the REVERB rack. Rack 3 (DSP audit items
+ * 3.3 - 3.5): two M465E Multi-tap Echoes (Multi-Tap-Echo.WBSps.ca, two units each, XTM#140), three M427 Flangers
+ * (Flanger.WBSps.ca, XTM#142) and three M428 Frequency Shifters (Frequency-Shifter.WBSps.ca, XTM#141): ten units.
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * REVERB view holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
@@ -15,6 +17,9 @@ import { InsertRack, type InsertFace } from '../modules/insert-rack';
 import { editTape } from '../modules/masking-tape';
 import { REVERB_FACES, REVERB_TAPES, taped } from '../../Reverb.WBSps.ca/web';
 import { m426 } from '../../Pitch-Shifter.WBSps.ca/web/M426';
+import { m465e } from '../../Multi-Tap-Echo.WBSps.ca/web/M465E';
+import { m427 } from '../../Flanger.WBSps.ca/web/M427';
+import { m428 } from '../../Frequency-Shifter.WBSps.ca/web/M428';
 
 /** Gives the id of copy `k` of model `m` (M426, M426.2 …). */
 const nth = (m: string, k: number) => (k === 1 ? m : `${m}.${k}`);
@@ -22,8 +27,15 @@ const nth = (m: string, k: number) => (k === 1 ? m : `${m}.${k}`);
 /** Rack 2: ten M426 Pitch Shifters. */
 const RACK2: InsertFace[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => taped(m426(nth('M426', k), k === 1)));
 
+/** Rack 3: two M465E (two units each), three M427, three M428: ten units. */
+const RACK3: InsertFace[] = [
+  ...[1, 2].map((k) => taped(m465e(nth('M465E', k), k === 1))),
+  ...[1, 2, 3].map((k) => taped(m427(nth('M427', k)))),
+  ...[1, 2, 3].map((k) => taped(m428(nth('M428', k)))),
+];
+
 /** All the faces of the REVERB view, in rack order. */
-export const REVERB_VIEW_FACES: InsertFace[] = [...REVERB_FACES, ...RACK2];
+export const REVERB_VIEW_FACES: InsertFace[] = [...REVERB_FACES, ...RACK2, ...RACK3];
 
 /** The REVERB view. Why: src/app.ts builds each footer view through one class with `build()`. */
 export class ReverbRackView {
