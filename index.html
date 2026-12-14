@@ -1454,6 +1454,20 @@
   </div>
 
   <!-- Application Scripts (Vite + TypeScript + WebAssembly Entrypoint) -->
+  <script>
+    // A page left open across a deploy asks for a code file the deploy replaced (user, 2026-12-13: FADER ROUTE did not
+    // open, "web-….js" failed to fetch): load the new build once instead of a view that never opens. Once a minute at
+    // most, so a file really missing cannot loop.
+    window.addEventListener('vite:preloadError', function (e) {
+      try {
+        var last = +(sessionStorage.getItem('xtm.reloadedForBuild') || 0);
+        if (Date.now() - last < 60000) return;
+        sessionStorage.setItem('xtm.reloadedForBuild', String(Date.now()));
+      } catch (x) {}
+      e.preventDefault();
+      location.reload();
+    });
+  </script>
   <script type="module">
     import { installLocalNetworkFetch } from '/src/core/local-network.ts';
     import { installFormNames } from '/src/core/form-names.ts';
