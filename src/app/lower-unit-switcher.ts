@@ -1197,6 +1197,8 @@ export function initLowerUnitSwitcher(): void {
   /** the address setMode wants, not written yet (writeAddress) */
   let addrDue: string | null = null;
   let addrTimer = 0;
+  /** the browser's address when the burst's write was asked for (writeAddress) */
+  let addrFrom = '';
   /** the browser has requestIdleCallback (Safari before 18 has not: a 250 ms timer then) */
   const idle = typeof requestIdleCallback === 'function';
   /** the address as the switcher has it: the one still to be written, else the browser's */
@@ -1213,6 +1215,9 @@ export function initLowerUnitSwitcher(): void {
     if (addrDue === null) return;
     const want = addrDue;
     addrDue = null;
+    // an address typed or followed since the burst began wins: its hashchange, still queued, opens it (#…/apk typed
+    // while INTERCOM was building went back to INTERCOM, 2026-12-13)
+    if (location.hash !== addrFrom) return;
     if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
     window.dispatchEvent(new Event('xtm-address'));
   };
@@ -1220,6 +1225,7 @@ export function initLowerUnitSwitcher(): void {
   const addressSoon = (want: string) => {
     addrDue = want;
     if (addrTimer) return;
+    addrFrom = location.hash;
     addrTimer = idle ? requestIdleCallback(writeAddress, { timeout: 250 }) : window.setTimeout(writeAddress, 250);
   };
   // a page that goes (a refresh, a closed tab) keeps the last view in its address
@@ -1944,7 +1950,16 @@ export function initLowerUnitSwitcher(): void {
   hashSlots();
   setMode(fromHash(), hashPage());
   // an address typed or followed wins over one not written yet (writeAddress)
-  window.addEventListener('hashchange', () => { addrDue = null; const moved = hashSlots(), m = fromHash(), p = hashPage(); if (moved || m !== currentMode || p !== currentPage) setMode(m, p); });
+  window.addEventListener('hashchange', () => {
+    addrDue = null;
+    let moved = hashSlots();
+    const m = fromHash(), p = hashPage();
+    // APK.audio, an address naming no bottom rack (#faders/apk): its partner under it, as a fresh load opens it, also when
+    // the view is already up top (coordinator, 2026-12-13: "should switch both racks just as a fresh load does")
+    const pv = apkTheme() && !head().slice(1).some((kv) => kv.startsWith('b=')) ? (m === 'mxl' ? txSource(p) : PARTNER[m] ?? null) : null;
+    if (pv && pv !== m && (rackB !== pv || pageB !== 0)) { rackB = pv; pageB = 0; bFromAddress = moved = true; }
+    if (moved || m !== currentMode || p !== currentPage) setMode(m, p);
+  });
 
   if (bar) {
     let raf = 0;
