@@ -40,21 +40,6 @@
 [submodule "Cart-Library.WBSps.ca"]
 	path = Cart-Library.WBSps.ca
 	url = https://github.com/WardBeckSystems/Cart-Library.WBSps.ca.git
-[submodule "PLACE.ARENA.WBSps.ca"]
-	path = PLACE.ARENA.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.ARENA.WBSps.ca.git
-[submodule "PLACE.STADIUM.WBSps.ca"]
-	path = PLACE.STADIUM.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.STADIUM.WBSps.ca.git
-[submodule "PLACE.STUDIO.WBSps.ca"]
-	path = PLACE.STUDIO.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.STUDIO.WBSps.ca.git
-[submodule "PLACE.GATHERING.WBSps.ca"]
-	path = PLACE.GATHERING.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.GATHERING.WBSps.ca.git
-[submodule "PLACE.STUDIOAUDIENCE.WBSps.ca"]
-	path = PLACE.STUDIOAUDIENCE.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.STUDIOAUDIENCE.WBSps.ca.git
 [submodule "Rosetta.WBSps.ca"]
 	path = Rosetta.WBSps.ca
 	url = https://github.com/WardBeckSystems/Rosetta.WBSps.ca.git
@@ -67,9 +52,6 @@
 [submodule "LTC.WBSps.ca"]
 	path = LTC.WBSps.ca
 	url = https://github.com/WardBeckSystems/LTC.WBSps.ca.git
-[submodule "PLACE.STAGE.WBSps.ca"]
-	path = PLACE.STAGE.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.STAGE.WBSps.ca.git
 [submodule "VU.WBSps.ca"]
 	path = VU.WBSps.ca
 	url = https://github.com/WardBeckSystems/VU.WBSps.ca.git
@@ -88,36 +70,6 @@
 [submodule "POD22.WBSps.ca"]
 	path = POD22.WBSps.ca
 	url = https://github.com/WardBeckSystems/POD22.WBSps.ca.git
-[submodule "PLACE.CONCERTHALL.WBSps.ca"]
-	path = PLACE.CONCERTHALL.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.CONCERTHALL.WBSps.ca.git
-[submodule "PLACE.OPENFIELD.WBSps.ca"]
-	path = PLACE.OPENFIELD.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.OPENFIELD.WBSps.ca.git
-[submodule "PLACE.BOBSLEIGH.WBSps.ca"]
-	path = PLACE.BOBSLEIGH.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.BOBSLEIGH.WBSps.ca.git
-[submodule "PLACE.TENNIS.WBSps.ca"]
-	path = PLACE.TENNIS.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.TENNIS.WBSps.ca.git
-[submodule "PLACE.PINGPONG.WBSps.ca"]
-	path = PLACE.PINGPONG.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.PINGPONG.WBSps.ca.git
-[submodule "PLACE.HOCKEY.WBSps.ca"]
-	path = PLACE.HOCKEY.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.HOCKEY.WBSps.ca.git
-[submodule "PLACE.BOXING.WBSps.ca"]
-	path = PLACE.BOXING.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.BOXING.WBSps.ca.git
-[submodule "PLACE.SWIMMING.WBSps.ca"]
-	path = PLACE.SWIMMING.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.SWIMMING.WBSps.ca.git
-[submodule "PLACE.SPORTS.WBSps.ca"]
-	path = PLACE.SPORTS.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.SPORTS.WBSps.ca.git
-[submodule "PLACE.PLACES.WBSps.ca"]
-	path = PLACE.PLACES.WBSps.ca
-	url = https://github.com/WardBeckSystems/PLACE.PLACES.WBSps.ca.git
 [submodule "Statebase.WBSps.ca"]
 	path = Statebase.WBSps.ca
 	url = https://github.com/WardBeckSystems/Statebase.WBSps.ca.git

@@ -132,13 +132,16 @@ function main() {
   const XTM = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const SITE = resolve(XTM, '..');
   const TAP = join(SITE, 'Ward-Beck-Audio-Tap');
-  const all = git(XTM, 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((l) => l.split(' ')[1]);
+  const paths = (dir) => git(join(XTM, dir), 'config', '-f', '.gitmodules', '--get-regexp', 'path').trim().split('\n').map((l) => join(dir, l.split(' ')[1]));
+  // the place repos live in Placements.WBSps.ca/Places (user, 2026-12-14): its submodules count as module repos too
+  const all = [...paths('.'), ...paths('Placements.WBSps.ca')];
+  const base = (r) => r.split('/').pop();
   let repos;
   if (o.all) repos = all;
   else {
     // a private module's own clone (git-ignored, not a submodule: IMS-M4000.WBSps.ca) counts when it has its test
     const own = (p) => { const d = p.replace(/\/$/, ''); return existsSync(join(XTM, d, 'test', 'module-test.json')) ? d : undefined; };
-    repos = positionals.map((p) => all.find((r) => r === p.replace(/\/$/, '')) ?? all.find((r) => r.toLowerCase() === `${p}.wbsps.ca`.toLowerCase()) ?? all.find((r) => r.toLowerCase().startsWith(p.toLowerCase())) ?? own(p));
+    repos = positionals.map((p) => all.find((r) => r === p.replace(/\/$/, '') || base(r) === p.replace(/\/$/, '')) ?? all.find((r) => base(r).toLowerCase() === `${p}.wbsps.ca`.toLowerCase()) ?? all.find((r) => base(r).toLowerCase().startsWith(p.toLowerCase())) ?? own(p));
     const bad = positionals.filter((p, i) => !repos[i]);
     if (!positionals.length || bad.length) { console.error(bad.length ? `not a module repo: ${bad.join(', ')}` : HELP); return 2; }
   }
@@ -258,7 +261,7 @@ function linkCheck(dir, SITE, spec, external, scratch, dry) {
 /** rust: cargo test of the repo's crate(s) in the Tap's checkout */
 function rustTest(repo, spec, TAP, dry) {
   const r = spec?.rust;
-  if (!r) return skip(existsSync(join(TAP, 'modules', repo)) ? 'rust not listed in module-test.json' : 'no rust/');
+  if (!r) return skip(existsSync(join(TAP, 'modules', repo.split('/').pop())) ? 'rust not listed in module-test.json' : 'no rust/');
   const args = r.manifest ? ['test', '-q', '--manifest-path', join(TAP, r.manifest)] : ['test', '-q', ...r.crates.flatMap((c) => ['-p', c])];
   if (dry) return skip(`would run (in ${TAP}): cargo ${args.join(' ')}`);
   if (!existsSync(TAP)) return fail(`no Tap checkout at ${TAP}`);

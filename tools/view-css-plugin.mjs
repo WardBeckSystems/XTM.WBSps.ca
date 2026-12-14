@@ -46,7 +46,7 @@ export const VIEW_CSS = [
   { css: 'PL400.WBSps.ca/web/pl400.css', dir: 'PL400.WBSps.ca/web' },
   { css: 'Cart-Library.WBSps.ca/web/library.css', dir: 'Cart-Library.WBSps.ca/web' },
   { css: 'Loop-Player.WBSps.ca/web/pl800.css', dir: 'Loop-Player.WBSps.ca/web' },
-  { css: 'PLACE.STAGE.WBSps.ca/web/stage.css', dir: 'PLACE.STAGE.WBSps.ca/web' },
+  { css: 'Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/stage.css', dir: 'Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web' },
   { css: 'A566.WBSps.ca/web/a566.css', dir: 'A566.WBSps.ca/web' },
   { css: 'COMS.WBSps.ca/web/coms.css', dir: 'COMS.WBSps.ca/web' },
   { css: 'Distribution.WBSps.ca/web/distribution.css', dir: 'Distribution.WBSps.ca/web' },

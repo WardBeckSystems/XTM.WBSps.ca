@@ -271,25 +271,25 @@ export async function initApp(): Promise<void> {
   const premixStageEl = document.getElementById('premixStage');
   mountLazy(premixStageEl, () => import('../PreMix.WBSps.ca/web'), (m, el) => new m.PreMixView(el).build());
   const stageStageEl = document.getElementById('stageStage');
-  mountLazy(stageStageEl, () => import('../PLACE.STAGE.WBSps.ca/web'), (m, el) => new m.StageView(el).build());
+  mountLazy(stageStageEl, () => import('../Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web'), (m, el) => new m.StageView(el).build());
   // the places (PLACE.<NAME>.WBSps.ca): each view's code with its first show (#100); a literal import() each, so vite
   // makes one chunk per place
   const placeViews: [string, () => Promise<new (el: HTMLElement) => { build(): unknown }>][] = [
-    ['arenaStage', () => import('../PLACE.ARENA.WBSps.ca/web').then((m) => m.ArenaView)],
-    ['stadiumStage', () => import('../PLACE.STADIUM.WBSps.ca/web').then((m) => m.StadiumView)],
-    ['studioStage', () => import('../PLACE.STUDIO.WBSps.ca/web').then((m) => m.StudioView)],
-    ['gatheringStage', () => import('../PLACE.GATHERING.WBSps.ca/web').then((m) => m.GatheringView)],
-    ['audienceStage', () => import('../PLACE.STUDIOAUDIENCE.WBSps.ca/web').then((m) => m.StudioAudienceView)],
-    ['concerthallStage', () => import('../PLACE.CONCERTHALL.WBSps.ca/web').then((m) => m.ConcertHallView)],
-    ['openfieldStage', () => import('../PLACE.OPENFIELD.WBSps.ca/web').then((m) => m.OpenFieldView)],
-    ['bobsleighStage', () => import('../PLACE.BOBSLEIGH.WBSps.ca/web').then((m) => m.BobsleighView)],
-    ['tennisStage', () => import('../PLACE.TENNIS.WBSps.ca/web').then((m) => m.TennisView)],
-    ['pingpongStage', () => import('../PLACE.PINGPONG.WBSps.ca/web').then((m) => m.PingPongView)],
-    ['hockeyStage', () => import('../PLACE.HOCKEY.WBSps.ca/web').then((m) => m.HockeyView)],
-    ['boxingStage', () => import('../PLACE.BOXING.WBSps.ca/web').then((m) => m.BoxingView)],
-    ['swimmingStage', () => import('../PLACE.SWIMMING.WBSps.ca/web').then((m) => m.SwimmingView)],
-    ['sportsStage', () => import('../PLACE.SPORTS.WBSps.ca/web').then((m) => m.SportsView)],
-    ['placesStage', () => import('../PLACE.PLACES.WBSps.ca/web').then((m) => m.PlacesView)],
+    ['arenaStage', () => import('../Placements.WBSps.ca/Places/PLACE.ARENA.WBSps.ca/web').then((m) => m.ArenaView)],
+    ['stadiumStage', () => import('../Placements.WBSps.ca/Places/PLACE.STADIUM.WBSps.ca/web').then((m) => m.StadiumView)],
+    ['studioStage', () => import('../Placements.WBSps.ca/Places/PLACE.STUDIO.WBSps.ca/web').then((m) => m.StudioView)],
+    ['gatheringStage', () => import('../Placements.WBSps.ca/Places/PLACE.GATHERING.WBSps.ca/web').then((m) => m.GatheringView)],
+    ['audienceStage', () => import('../Placements.WBSps.ca/Places/PLACE.STUDIOAUDIENCE.WBSps.ca/web').then((m) => m.StudioAudienceView)],
+    ['concerthallStage', () => import('../Placements.WBSps.ca/Places/PLACE.CONCERTHALL.WBSps.ca/web').then((m) => m.ConcertHallView)],
+    ['openfieldStage', () => import('../Placements.WBSps.ca/Places/PLACE.OPENFIELD.WBSps.ca/web').then((m) => m.OpenFieldView)],
+    ['bobsleighStage', () => import('../Placements.WBSps.ca/Places/PLACE.BOBSLEIGH.WBSps.ca/web').then((m) => m.BobsleighView)],
+    ['tennisStage', () => import('../Placements.WBSps.ca/Places/PLACE.TENNIS.WBSps.ca/web').then((m) => m.TennisView)],
+    ['pingpongStage', () => import('../Placements.WBSps.ca/Places/PLACE.PINGPONG.WBSps.ca/web').then((m) => m.PingPongView)],
+    ['hockeyStage', () => import('../Placements.WBSps.ca/Places/PLACE.HOCKEY.WBSps.ca/web').then((m) => m.HockeyView)],
+    ['boxingStage', () => import('../Placements.WBSps.ca/Places/PLACE.BOXING.WBSps.ca/web').then((m) => m.BoxingView)],
+    ['swimmingStage', () => import('../Placements.WBSps.ca/Places/PLACE.SWIMMING.WBSps.ca/web').then((m) => m.SwimmingView)],
+    ['sportsStage', () => import('../Placements.WBSps.ca/Places/PLACE.SPORTS.WBSps.ca/web').then((m) => m.SportsView)],
+    ['placesStage', () => import('../Placements.WBSps.ca/Places/PLACE.PLACES.WBSps.ca/web').then((m) => m.PlacesView)],
     // the M718P Paging Router (#122)
     ['pagingStage', () => import('../Paging-Router.WBSps.ca/web').then((m) => m.PagingView)],
   ];
@@ -373,7 +373,7 @@ export async function initApp(): Promise<void> {
   // separate from the Monitors"; were the Monitoring rack's second tab); COMS runs them
   const loudspeakersEl = document.getElementById('loudspeakersStage');
   // the PA zones, then the GEQ rack (M402G, Graphic-EQ.WBSps.ca, #126) in the same unit: each its own part
-  mountLazy(loudspeakersEl, () => Promise.all([import('../PLACE.STAGE.WBSps.ca/web/loudspeakers'), import('../Graphic-EQ.WBSps.ca/web')]), ([m, g], el) => {
+  mountLazy(loudspeakersEl, () => Promise.all([import('../Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers'), import('../Graphic-EQ.WBSps.ca/web')]), ([m, g], el) => {
     const [zones, geq] = [document.createElement('div'), document.createElement('div')];
     zones.style.display = geq.style.display = 'contents';
     el.append(zones, geq);
