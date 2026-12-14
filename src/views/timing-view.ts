@@ -167,6 +167,9 @@ export class TimingView {
     this.unwatch?.();
     this.unwatch = null;
     this.closeFix();
+    this.rowsFit?.disconnect();
+    this.rowsFit = undefined;
+    this.fitFaces.clear();
   }
 
   /** Gives the key of a fix: its title and commands. Why: a dismissed fix must not open again. */
@@ -412,10 +415,13 @@ export class TimingView {
    */
   private fitRows(host: HTMLElement): void {
     this.rowsFit ??= new ResizeObserver((es) => es.forEach((e) => TimingView.fitFace(e.target as HTMLElement)));
-    host.querySelectorAll<HTMLElement>('.tm-rx-face').forEach((f) => { this.rowsFit!.observe(f); TimingView.fitFace(f); });
+    // every poll redraws the faces: let go of the ones it replaced (an observer holds its targets, so they would pile up)
+    this.fitFaces.forEach((f) => { if (!f.isConnected) { this.rowsFit!.unobserve(f); this.fitFaces.delete(f); } });
+    host.querySelectorAll<HTMLElement>('.tm-rx-face').forEach((f) => { this.rowsFit!.observe(f); this.fitFaces.add(f); TimingView.fitFace(f); });
   }
 
   private rowsFit?: ResizeObserver;
+  private readonly fitFaces = new Set<HTMLElement>();
 
   /** fitRows for one face. Why: the ResizeObserver calls it again when the rack's height changes. */
   private static fitFace(face: HTMLElement): void {
