@@ -386,7 +386,8 @@ export function elmaWings(r: number): string {
   return `${tab(-1)}${tab(1)}<line class="ir-elma-wing-line" x1="0" y1="${(-o + r * 0.06).toFixed(2)}" x2="0" y2="${(-r * 0.86).toFixed(2)}" stroke="#f4f4ef" stroke-width="${(r * 0.09).toFixed(2)}" stroke-linecap="round"/>`;
 }
 /** Tells if panel knob `k` turns a gain (a level up and down): dB, or a gain / level / volume key. */
-const isGain = (k: PanelKnob) => k.unit === 'dB' || /gain|level|vol/i.test(k.key);
+// gains and pans turn on the Elma double wing (user, 2026-12-14: "the wingged knob shall also be used on anything PAN related")
+const isGain = (k: PanelKnob) => k.unit === 'dB' || /gain|level|vol|pan|bal/i.test(k.key);
 
 /** The barrel Elma on every plain, ribbed and fluted knob (false: each knob as its face asks). */
 const BARREL_ALL = true;
