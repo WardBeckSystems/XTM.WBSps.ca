@@ -81,3 +81,22 @@ export function initRelNeedle(): void {
     try { localStorage.setItem('xtm_rel_needle', String(chk.checked)); } catch (_) {}
   });
 }
+
+/**
+ * Connects the BAR setting COLOURS (auto · classic · mxl_blue) and keeps it in localStorage: body data-bar-colors, which
+ * POD22.WBSps.ca web/pod22/colors.ts and css/themes/mxl.css read. The POD-22 views build again on their next frame.
+ *
+ * Why: the MXL blue is a setting of the VU, the PPM and the bargraph (user, 2026-12-13).
+ */
+export function initPodColors(): void {
+  const sel = document.getElementById('selectPodColors') as HTMLSelectElement | null;
+  let v = 'auto';
+  try { v = localStorage.getItem('xtm.pod.colors') || 'auto'; } catch (_) {}
+  document.body.dataset.barColors = v;
+  if (!sel) return;
+  sel.value = v;
+  sel.addEventListener('change', () => {
+    document.body.dataset.barColors = sel.value;
+    try { localStorage.setItem('xtm.pod.colors', sel.value); } catch (_) {}
+  });
+}

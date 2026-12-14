@@ -666,10 +666,11 @@ body.theme-mxl .xtm-monitor-knob { transform: translate(78px, 112px) scale(1.6);
 body.theme-mxl .xtm-monitor-knob.xtm-hp-knob { transform: translate(78px, 292px) scale(1.6); }
 
 /* POD-22 in MXL blue (user, 2026-12-10): the range headers' green lines blue as the segments (POD22.WBSps.ca
-   web/pod22/colors.ts turns the green LEDs blue and the yellow ±1 VU purple; amber, orange and red stay) */
-body.theme-mxl :is(.pod-section-silence, .pod-section-vu, .pod-section-peak) [stroke="#22c55e"] { stroke: #3b82f6; }
-body.theme-mxl :is(.pod-section-silence, .pod-section-vu, .pod-section-peak) [stroke="#10b981"] { stroke: #38bdf8; }
-body.theme-mxl :is(.pod-section-silence, .pod-section-vu, .pod-section-peak) [fill="#10b981"] { fill: #38bdf8; }
+   web/pod22/colors.ts turns the green LEDs blue and the yellow ±1 VU purple; amber, orange and red stay).
+   The BAR setting COLOURS (data-bar-colors) picks them in any theme: auto follows the theme. */
+body:is(.theme-mxl:not([data-bar-colors="classic"]), [data-bar-colors="mxl_blue"]) :is(.pod-section-silence, .pod-section-vu, .pod-section-peak) [stroke="#22c55e"] { stroke: #3b82f6; }
+body:is(.theme-mxl:not([data-bar-colors="classic"]), [data-bar-colors="mxl_blue"]) :is(.pod-section-silence, .pod-section-vu, .pod-section-peak) [stroke="#10b981"] { stroke: #38bdf8; }
+body:is(.theme-mxl:not([data-bar-colors="classic"]), [data-bar-colors="mxl_blue"]) :is(.pod-section-silence, .pod-section-vu, .pod-section-peak) [fill="#10b981"] { fill: #38bdf8; }
 
 /* The insert racks' white push caps dark blue (user, 2026-12-10: "dark blue caps"); the pressed one lit blue */
 body.theme-mxl .ir-push-white { background: radial-gradient(circle at 35% 30%, #4a6fc4 0%, #1a3474 60%, #0a1638 100%); }

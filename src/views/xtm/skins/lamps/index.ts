@@ -13,6 +13,7 @@ import { AMBER_LAMP, AMBER_BOTTOM_LAMP } from './amber';
 import { WHITE_LAMP, WARM_WHITE_LAMP } from './white';
 import { PARCHMENT_LAMP } from './parchment';
 import { TUNGSTEN_LAMP, GOLDEN_LAMP } from './tungsten';
+import { MXL_BLUE_LAMP, isMxlBlue } from './mxl-blue';
 import {
   GREEN_GLOW_LAMP,
   DARK_NIGHT_LAMP,
@@ -30,6 +31,8 @@ export {
   PARCHMENT_LAMP,
   TUNGSTEN_LAMP,
   GOLDEN_LAMP,
+  MXL_BLUE_LAMP,
+  isMxlBlue,
   GREEN_GLOW_LAMP,
   DARK_NIGHT_LAMP,
   UNLIT_LAMP,
@@ -56,7 +59,8 @@ const ALL_LAMPS: Record<string, LampVariant> = {
   warm_white: WARM_WHITE_LAMP,
   green_glow: GREEN_GLOW_LAMP,
   dark_night: DARK_NIGHT_LAMP,
-  unlit: UNLIT_LAMP
+  unlit: UNLIT_LAMP,
+  mxl_blue: MXL_BLUE_LAMP
 };
 
 /** Gives the lamp for a dialLamp value (amber for an unknown value). Why: the config can hold an old or wrong value. */

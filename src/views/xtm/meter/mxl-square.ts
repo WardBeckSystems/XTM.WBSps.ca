@@ -77,10 +77,10 @@ const CAPTION_TITLE: Record<string, string> = {
   MXL_COS: 'Click: COS φ over −1 … 1 … −1, or .5 LEAD … 1 … .5 LAG'
 };
 /** Gives a caption. When it is a key, a click on it selects the next scale option of its meter. */
-function captionText(x: number, y: number, size: number, caption: string, anchor: string, extra = ''): string {
+function captionText(x: number, y: number, size: number, caption: string, anchor: string, extra = '', ink = WHITE): string {
   const key = captionKey(caption);
-  if (!key) return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${WHITE}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}>${caption}</text>`;
-  return `<text class="xtm-btn mxl-caption" data-btn="${key}" style="cursor: pointer;" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${WHITE}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}><title>${CAPTION_TITLE[key]}</title>${caption}</text>`;
+  if (!key) return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${ink}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}>${caption}</text>`;
+  return `<text class="xtm-btn mxl-caption" data-btn="${key}" style="cursor: pointer;" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="800" text-anchor="${anchor}" fill="${ink}" font-family="'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif"${extra}><title>${CAPTION_TITLE[key]}</title>${caption}</text>`;
 }
 
 /** The geometry of one MXL meter in its housing. Why: the meter, the Phase faces and app.ts place their parts with it. */
@@ -139,6 +139,13 @@ function squareNeedle(px: number, py: number, len: number, fill: string, line: s
   };
 }
 
+/**
+ * The face of an MXL meter when it is not the MXL blue: the fill and the ink of the picked lamp or dial
+ * (dial-palette.ts), and whether a filament lamp glows over it. Null: the MXL blue face.
+ * Why: the MXL blue is a setting like any lamp (user, 2026-12-13: "this is not golden honey").
+ */
+export interface FaceLook { fill: string; ink: string; bloom: boolean }
+
 /** Gives the gradient stops of the MXL blue face. The PPM has a darker navy than the VU and COS φ. */
 function faceStops(isPowered: boolean, caption: string): string[] {
   // The PPM is darker (user, 2026-12-05: "ppm can be darker").
@@ -175,8 +182,9 @@ function bezelAndFrame(id: number, top: number, bot: number): string {
 }
 
 /** Gives the bezel, the sloped mask and the MXL blue face of a quadrant, in housing units. Why: the layer below the scale. */
-export function housingBack(id: number, isPowered: boolean, caption: string, right = false): string {
+export function housingBack(id: number, isPowered: boolean, caption: string, right = false, look: FaceLook | null = null): string {
   const face = faceStops(isPowered, caption);
+  const ink = look?.ink ?? WHITE;
   return `
       <defs>
         <radialGradient id="mxsq_face${id}" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="${face[0]}"/><stop offset="0.75" stop-color="${face[1]}"/><stop offset="1" stop-color="${face[2]}"/></radialGradient>
@@ -184,11 +192,11 @@ export function housingBack(id: number, isPowered: boolean, caption: string, rig
         <linearGradient id="mxsq_glass${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.2"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/><stop offset="0.85" stop-color="#fff" stop-opacity="0.03"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/></linearGradient>
       </defs>
       ${bezelAndFrame(id, 115, 845)}
-      <rect class="mxl-sq-face" x="118" y="115" width="724" height="730" rx="6" fill="url(#mxsq_face${id})"/>
+      <rect class="mxl-sq-face" x="118" y="115" width="724" height="730" rx="6" fill="${look?.fill ?? `url(#mxsq_face${id})`}"/>
       <path d="M118,115 H842 V136 H138 V845 H118 Z" fill="#000" opacity="0.16"/>
       <path d="M118,115 H842 V124 H126 V845 H118 Z" fill="#000" opacity="0.22"/>
-      ${captionText(right ? 784 : 176, 290, 68, caption, right ? 'end' : 'start', ' letter-spacing="1"')}
-      <g transform="translate(${right ? 698 : 152} 795)" stroke="${WHITE}" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+      ${captionText(right ? 784 : 176, 290, 68, caption, right ? 'end' : 'start', ' letter-spacing="1"', ink)}
+      <g transform="translate(${right ? 698 : 152} 795)" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
         <path d="M4,22 V10 A6,6 0 0 1 16,10 V22"/><rect x="7.5" y="13" width="5" height="9" stroke-width="1.4"/>
         <g transform="translate(30 0)"><path d="M2,8 Q8,15 2,22"/><path d="M22,8 Q16,15 22,22"/><circle cx="12" cy="15" r="6.5"/></g>
         <path d="M62,15 Q66,9 70,15 T78,15" stroke-width="2"/>
@@ -227,7 +235,9 @@ export function housingFront(id: number, cover: boolean, right = false): string 
  * units: a black square bezel (round: corner screws and a dark ring around the dial), the MXL blue face, the caption
  * and the MXL logo below the pivot where the sweep leaves space. Why: the layer below the scale.
  */
-export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boolean, caption: string, logo: boolean): string {
+export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boolean, caption: string, logo: boolean, look: FaceLook | null = null): string {
+  const ink = look?.ink ?? WHITE;
+  const faceFill = look?.fill ?? `url(#mxsq_face${id})`;
   const { ox, oy, side: s } = g;
   const [fx, fy, fw] = g.face;
   const [px, py] = g.pivot;
@@ -251,9 +261,9 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
         <line x1="${x - 3 * u}" y1="${y}" x2="${x + 3 * u}" y2="${y}" stroke="#666" stroke-width="${u}"/>`;
     }
     h += `<circle cx="${cx}" cy="${cy}" r="${fw / 2 + 5 * u}" fill="#2c2d30"/>
-      <circle class="mxl-sq-face" cx="${cx}" cy="${cy}" r="${fw / 2}" fill="url(#mxsq_face${id})" stroke="#0a1a44" stroke-width="${1.2 * u}"/>`;
+      <circle class="mxl-sq-face" cx="${cx}" cy="${cy}" r="${fw / 2}" fill="${faceFill}" stroke="#0a1a44" stroke-width="${1.2 * u}"/>`;
   } else {
-    h += `<rect class="mxl-sq-face" x="${fx}" y="${fy}" width="${fw}" height="${fw}" fill="url(#mxsq_face${id})" stroke="#0a1a44" stroke-width="${1.2 * u}"/>`;
+    h += `<rect class="mxl-sq-face" x="${fx}" y="${fy}" width="${fw}" height="${fw}" fill="${faceFill}" stroke="#0a1a44" stroke-width="${1.2 * u}"/>`;
   }
   // Below the pivot: the caption, then the logo (in the open bottom of the sweep). A bend: the caption in the far top
   // corner of the dial, the logo below the rest line of the pivot.
@@ -261,9 +271,9 @@ export function centreHousingBack(id: number, g: MxlSquareGeom, isPowered: boole
   const lw = 34 * u, lh = 13 * u;
   const logoTop = py + (round ? 52 : 58) * u;
   // No logo (the LISSAJOUS): its caption is lower, at the height of the MXL logo of PHASE (user, 2026-12-05).
-  h += bend ? captionText(cx + side * 0.16 * s, cy - 0.1 * s, 15 * u, caption, 'middle')
-    : logo ? captionText(px, py + 44 * u, 15 * u, caption, 'middle')
-    : captionText(px, logoTop + lh / 2, 15 * u, caption, 'middle', ' dominant-baseline="central"');
+  h += bend ? captionText(cx + side * 0.16 * s, cy - 0.1 * s, 15 * u, caption, 'middle', '', ink)
+    : logo ? captionText(px, py + 44 * u, 15 * u, caption, 'middle', '', ink)
+    : captionText(px, logoTop + lh / 2, 15 * u, caption, 'middle', ' dominant-baseline="central"', ink);
   if (logo) {
     const [lx, ly] = bend ? [cx - side * 0.02 * s - lw / 2, py + 0.035 * s] : [px - lw / 2, logoTop];
     h += `<g class="xtm-btn dial-logo-interactive" data-btn="CYCLE_STYLE" style="cursor: pointer;" transform="translate(${lx} ${ly})">
@@ -317,14 +327,15 @@ export function widePolar(px: number, py: number, turn: number, gain: number): {
  * (xtm_needle_N, xt-scale). Why: meter-shell.ts calls it for meterStyle 'mxl_square'; the runtime needs no change.
  */
 export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: 'vu' | 'ppm', isPowered: boolean,
-                                     isBlackPpm: boolean, ppmStandard: string): string {
+                                     isBlackPpm: boolean, ppmStandard: string, look: FaceLook | null = null): string {
+  const ink = look?.ink ?? WHITE;
   const g = mxlSquareGeom(cx, cy);
   const v = g.variant;
   const [qx, qy] = g.pivot;
   const [fx, fy, fw, fh, fr] = g.face;
   const isPpm = kind === 'ppm' || isBlackPpm;
   const { P, arc } = widePolar(qx, qy, g.turn, g.gain);
-  const ctx: FaceCtx = { P, arc, ink: WHITE, isFisam: false, isSifam: false, x0: fx, y0: fy };
+  const ctx: FaceCtx = { P, arc, ink, isFisam: false, isSifam: false, x0: fx, y0: fy };
   const quad = v.housing === 'quad';
   const housing = mxlHousingTransform(g);
   const engraving = `translate(${qx.toFixed(1)} ${qy.toFixed(1)}) scale(${g.k.toFixed(4)}) translate(${(-qx).toFixed(1)} ${(-qy).toFixed(1)})`;
@@ -339,9 +350,13 @@ export function renderMxlSquareMeter(id: number, cx: number, cy: number, kind: '
 
   let s = `<g id="xtm_meter_group_${id}" class="xtm-meter-group xtm-meter-${id} meter-style-mxl_square mxl-${v.name}" data-turn="${g.turn}" data-gain="${g.gain}">
     <clipPath id="xmc${id}">${clip}</clipPath>
-    ${quad ? `<g transform="${housing}">${housingBack(id, isPowered, caption, !!v.right)}</g>` : centreHousingBack(id, g, isPowered, caption, true)}`;
+    ${quad ? `<g transform="${housing}">${housingBack(id, isPowered, caption, !!v.right, look)}</g>` : centreHousingBack(id, g, isPowered, caption, true, look)}`;
+  // A filament lamp glows over the face, as on the round movements (meter-shell.ts).
+  if (look?.bloom) {
+    s += `<g clip-path="url(#xmc${id})" pointer-events="none"><ellipse class="xt-bloom" cx="${mx.toFixed(1)}" cy="${(fy + fh * 0.35).toFixed(1)}" rx="${(fw * 0.46).toFixed(1)}" ry="${(fh * 0.32).toFixed(1)}" fill="url(#xincand_bloom)"/></g>`;
+  }
 
-  s += `<g class="xt-scale" data-ink="${WHITE}" transform="${engraving}">`;
+  s += `<g class="xt-scale" data-ink="${ink}" transform="${engraving}">`;
   s += isPpm ? renderPpmFace(ctx, ppmStandard, isBlackPpm) : renderVuScale(ctx);
   s += `</g>`;
 

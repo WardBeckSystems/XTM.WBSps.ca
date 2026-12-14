@@ -14,6 +14,7 @@ import {
   PARCHMENT_LAMP,
   TUNGSTEN_LAMP,
   GOLDEN_LAMP,
+  MXL_BLUE_LAMP,
   GREEN_GLOW_LAMP,
   DARK_NIGHT_LAMP,
   UNLIT_LAMP,
@@ -43,6 +44,7 @@ export const SHELL_DEFS = `<defs>
         ${AMBER_BOTTOM_LAMP.gradient}
         ${TUNGSTEN_LAMP.gradient}
         ${GOLDEN_LAMP.gradient}
+        ${MXL_BLUE_LAMP.gradient}
         ${WHITE_LAMP.gradient}
         ${WARM_WHITE_LAMP.gradient}
         ${PARCHMENT_LAMP.gradient}

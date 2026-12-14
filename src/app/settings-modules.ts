@@ -50,11 +50,11 @@ type Rows = Record<string, readonly [string, string?]>;
 const LAMP: Rows = {
   amber: ['AMBER', 'TOP'], amber_bottom: ['AMBER', 'BOTTOM'], tungsten: ['TUNGSTEN', '2700K'], golden: ['GOLDEN', 'HONEY'],
   parchment: ['AGED', 'PARCHMNT'], white: ['WHITE', '5000K'], warm_white: ['WARM WHT', '3200K'], green_glow: ['GREEN', 'PHOSPHOR'],
-  dark_night: ['NIGHT', 'DIAL'], unlit: ['UNLIT', 'DAYLIGHT'],
+  dark_night: ['NIGHT', 'DIAL'], unlit: ['UNLIT', 'DAYLIGHT'], mxl_blue: ['MXL', 'BLUE'],
 };
 const DIAL: Rows = {
   auto: ['AUTO', 'MATCHED'], classic_buff: ['BUFF', 'CREAM'], parchment: ['AGED', 'PARCHMNT'], champagne: ['CHAMPGNE', 'METALLIC'],
-  slate_neutral: ['SLATE', 'GREY'], dark_night: ['NIGHT', 'DIAL'], pure_white: ['WHITE', 'TECH'],
+  slate_neutral: ['SLATE', 'GREY'], dark_night: ['NIGHT', 'DIAL'], pure_white: ['WHITE', 'TECH'], mxl_blue: ['MXL', 'BLUE'],
 };
 const ROWS: Record<string, Rows> = {
   selectSysAudioMode: { browser: ['TAB', 'AUDIO'], loopback: ['OS AUDIO', 'BRIDGE'], monitor: ['SCREEN', 'AUDIO'] },
@@ -74,6 +74,7 @@ const ROWS: Record<string, Rows> = {
   selectPpmBallistics: { type2: ['SCALE 2', 'REF -8'], scale3: ['SCALE 3', 'CLEAN'], type1: ['TYPE I', 'DIN'], nordic: ['NORDIC', 'N9'], fast_peak: ['FAST', 'Q-PEAK'] },
   selectPeakSens: { '-6': ['-6 DB', 'LOW'], '-3': ['-3 DB', 'LEAD'], '0': ['0 DB', 'CAL'], '3': ['+3 DB', 'HIGH'] },
   selectPodScale: { log: ['LOG', 'R128'], vu: ['VU', 'SCALE'], peak: ['PEAK', 'DBFS'], tp: ['TRUE PK', 'DBTP'] },
+  selectPodColors: { auto: ['AUTO', 'THEME'], classic: ['BROADCST', 'GREEN'], mxl_blue: ['MXL', 'BLUE'] },
   selectPodDecay: { type2: ['TYPE 2', '3.0 S'], type1: ['TYPE 1', '1.5 S'], vu: ['VU', '300 MS'], instant: ['INSTANT', '45 DB/S'] },
   selectVfdMetric: { lufs: ['LUFS', 'INTEG'], lus: ['LU S', '3 S'], lum: ['LU M', '400 MS'], lui: ['LU I', 'TARGET'], lra: ['LRA', 'RANGE'] },
   selectScopeLogWarp: { '15': ['STANDARD', 'BETA 15'], '30': ['HIGH', 'BETA 30'], '60': ['SUPER', 'BETA 60'], '120': ['ULTRA', 'BETA 120'], '8': ['GENTLE', 'BETA 8'] },
@@ -517,7 +518,7 @@ function defs(): Def[] {
     // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
     // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter
     // sample"). The old PREVIEW and its VU / PPM / BAR keys are hidden (kept for their ids). ──
-    { name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp colour dial face background green needle relative', page: 'METERS', fill: (b) => {
+    { name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp mxl blue colour dial face background green needle relative', page: 'METERS', fill: (b) => {
       meterHead(b, 'vu');
       const ok = col(b, 'MOVEMENT', (c) => choice(c, $('selectMeterStyle'), 'VU meter movement', true));
       col(b, 'BALLISTICS', (c) => choice(c, $('selectVuBallistics'), 'VU ballistics', true));
@@ -526,7 +527,7 @@ function defs(): Def[] {
       col(b, 'NEEDLE', (c) => toggle(c, $('chkRelNeedle'), 'GREEN NEEDLE', 'Green needle: each channel as a % of the stronger'));
       return ok;
     } },
-    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 2, find: 'ppm meter preview lighting lamp dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
+    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 2, find: 'ppm meter preview lighting lamp mxl blue dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
       meterHead(b, 'ppm');
       const ok = col(b, 'LAMP', (c) => choice(c, $('selectPpmLampColor'), 'PPM meter lighting', true));
       col(b, 'DIAL', (c) => choice(c, $('selectPpmDialBackground'), 'PPM meter dial face', true));
@@ -534,11 +535,12 @@ function defs(): Def[] {
       col(b, 'PEAK TRIM', (c) => choice(c, $('selectPeakSens'), 'Peak sensitivity trim', true));
       return ok;
     } },
-    { name: 'BAR', foot: 'BARGRAPH · POD-22', units: 2, find: 'bargraph pod-22 preview scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
+    { name: 'BAR', foot: 'BARGRAPH · POD-22', units: 2, find: 'bargraph pod-22 preview colours colors mxl blue green scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
       m.title = 'MODE on the POD-22 cycles Analog / Digital / Test; SOURCE toggles the input source';
       meterHead(b, 'bar');
       const ok = col(b, 'SCALE', (c) => choice(c, $('selectPodScale'), 'Bargraph scale mode', true));
       col(b, 'DECAY', (c) => choice(c, $('selectPodDecay'), 'Bargraph ballistics / decay', true));
+      col(b, 'COLOURS', (c) => choice(c, $('selectPodColors'), 'Bargraph colours', true));
       col(b, 'LED METRIC', (c) => choice(c, $('selectVfdMetric'), 'LED display metric', true));
       col(b, 'LED 22 · HOLD', (c) => {
         const a = toggle(c, $('chkExtendedLed22'), '-100 … +22', 'Extended LED 22: -100 dBFS to +22 dB');

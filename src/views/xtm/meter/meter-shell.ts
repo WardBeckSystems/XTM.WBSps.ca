@@ -31,7 +31,13 @@ import { renderMxlSquareMeter } from './mxl-square';
 export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' | 'ppm', isPowered: boolean,
                                  dialLamp: string, isBlackPpm: boolean, meterStyle: string, ppmStandard: string, dialBg = 'auto'): string {
   // The MXL square panel meter: corner pivot, 90° sweep, MXL blue face (its own housing, no lamps).
-  if (meterStyle === 'mxl_square') return renderMxlSquareMeter(id, cx, cy, kind, isPowered, isBlackPpm, ppmStandard);
+  // Its face is the picked dial, else the picked lamp; MXL BLUE (the MXL theme's default) is its own blue.
+  if (meterStyle === 'mxl_square') {
+    const bg = dialBg || 'auto';
+    const blue = bg === 'mxl_blue' || (bg === 'auto' && dialLamp === 'mxl_blue');
+    const look = blue ? null : { ...dialPalette(kind === 'ppm' || isBlackPpm, isPowered, dialLamp, bg), bloom: isPowered && lampHasBloom(dialLamp) };
+    return renderMxlSquareMeter(id, cx, cy, kind, isPowered, isBlackPpm, ppmStandard, look);
+  }
   const x0 = cx - MW / 2, y0 = cy - MH / 2;
   const px = cx, py = PY;
   const style = vuFaceStyle(meterStyle);

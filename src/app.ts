@@ -27,7 +27,7 @@ import { initSettingsDrawer } from './app/settings-drawer';
 import { initTestimonials } from './app/testimonials';
 import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
 import { initVfdMetric } from './app/vfd-metric';
-import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initRelNeedle } from './app/pod22-options';
+import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initPodColors, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
 import { bindRouterMeterInputs, huntInput, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
 import { createAudioSync } from './app/audio-sync';
@@ -465,6 +465,7 @@ export async function initApp(): Promise<void> {
   initPodScaleAndHold(ctx, refs);
   initPpmStandard(ctx, refs);
   initPodDecay(ctx, refs);
+  initPodColors();
   initScopeOptions(ctx);
 
   initConsentBanner(ctx);

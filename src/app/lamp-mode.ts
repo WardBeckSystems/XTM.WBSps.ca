@@ -15,6 +15,7 @@ export const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v
 
 /** Gives the storage key of the VU dial lamp for the current theme. Why: each theme keeps its own lamp. */
 export function getLampKey(): string {
+  if (document.body.classList.contains('theme-mxl')) return 'xtm.lamp.v2.mxl';
   if (document.body.classList.contains('theme-mccurdy-dark')) return 'xtm.lamp.v2.mccurdyDark';
   if (document.body.classList.contains('theme-mccurdy')) return 'xtm.lamp.v2.mccurdyLight';
   if (document.body.classList.contains('theme-wbs-ca')) return 'xtm.lamp.v2.wbsca';
@@ -24,6 +25,8 @@ export function getLampKey(): string {
 
 /** Gives the default VU dial lamp of the current theme. Why: a theme with no saved lamp uses this one. */
 export function getDefaultLampForMode(): string {
+  // MXL: the MXL blue face, a lamp like any other (user, 2026-12-13: "the MXL blue should be a vu and PPM and Bar graph setting").
+  if (document.body.classList.contains('theme-mxl')) return 'mxl_blue';
   if (document.body.classList.contains('theme-wbs-ca') || document.body.classList.contains('theme-wbs-uk')) return 'amber_bottom';
   if (document.body.classList.contains('theme-mccurdy')) return 'unlit';
   return 'amber';
@@ -47,6 +50,7 @@ export function applyModeLamp(ctx: AppContext, selectLampColor?: HTMLSelectEleme
 
 /** Gives the storage key of the PPM dial lamp for the current theme. Why: each theme keeps its own lamp. */
 export function getPpmLampKey(): string {
+  if (document.body.classList.contains('theme-mxl')) return 'xtm.ppmLamp.v2.mxl';
   if (document.body.classList.contains('theme-mccurdy-dark')) return 'xtm.ppmLamp.v2.mccurdyDark';
   if (document.body.classList.contains('theme-mccurdy')) return 'xtm.ppmLamp.v2.mccurdyLight';
   if (document.body.classList.contains('theme-wbs-ca')) return 'xtm.ppmLamp.v2.wbsca';
@@ -57,7 +61,7 @@ export function getPpmLampKey(): string {
 /** Sets model.ppmLamp from storage (default 'unlit') and the PPM lamp select. Why: the same as applyModeLamp, for the PPM. */
 export function applyModePpmLamp(ctx: AppContext, selectPpmLampColor?: HTMLSelectElement | null): void {
   const { model, view } = ctx;
-  const lamp = lsGet(getPpmLampKey()) || 'unlit';
+  const lamp = lsGet(getPpmLampKey()) || (document.body.classList.contains('theme-mxl') ? 'mxl_blue' : 'unlit');
   if (lamp !== model.ppmLamp) {
     model.ppmLamp = lamp;
     view.isBuilt = false;

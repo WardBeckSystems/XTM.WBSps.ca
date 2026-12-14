@@ -34,8 +34,8 @@ export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string
       fill = '#0a0b0d';
       ink = '#475569';
     } else if (dialBg && dialBg !== 'auto') {
-      if (dialBg === 'dark_night') {
-        fill = 'url(#xdark_night)';
+      if (dialBg === 'dark_night' || dialBg === 'mxl_blue') {
+        fill = dialBg === 'mxl_blue' ? 'url(#xmxl_blue)' : 'url(#xdark_night)';
         ink = '#f8fafc';
       } else if (dialBg === 'classic_buff') {
         fill = 'url(#xdial_buff)';
@@ -62,8 +62,8 @@ export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string
     }
   } else if (isPowered) {
     if (dialBg && dialBg !== 'auto') {
-      if (dialBg === 'dark_night') {
-        fill = 'url(#xdark_night)';
+      if (dialBg === 'dark_night' || dialBg === 'mxl_blue') {
+        fill = dialBg === 'mxl_blue' ? 'url(#xmxl_blue)' : 'url(#xdark_night)';
         ink = '#f8fafc';
       } else if (dialBg === 'classic_buff') {
         fill = 'url(#xdial_buff)';
@@ -78,14 +78,14 @@ export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string
         fill = 'url(#xwhite)';
       } else {
         fill = lampFill(activeLamp);
-        if (activeLamp === 'dark_night') ink = '#f8fafc';
+        if (activeLamp === 'dark_night' || activeLamp === 'mxl_blue') ink = '#f8fafc';
       }
     } else if (isMcCurdyDark) {
       fill = 'url(#xmccurdy_vintage_dial)';
       ink = '#2d2924';
     } else {
       fill = lampFill(activeLamp);
-      if (activeLamp === 'dark_night') ink = '#f8fafc';
+      if (activeLamp === 'dark_night' || activeLamp === 'mxl_blue') ink = '#f8fafc';
     }
   } else {
     if (isMcCurdyDark) {
