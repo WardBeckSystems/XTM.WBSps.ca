@@ -383,6 +383,8 @@
       <div class="meter-unit routing-unit" id="ndiStage" style="display: none;"></div>
       <!-- MXL DOMAIN EXPLORER (MXL-Explorer.WBSps.ca): each MXL domain, its flows, their state and loudness -->
       <div class="meter-unit routing-unit" id="mxlexplorerStage" style="display: none;"></div>
+      <!-- NMOS EXPLORER (NMOS-Explorer.WBSps.ca): each NMOS node, its resources and the picked one -->
+      <div class="meter-unit routing-unit" id="nmosexplorerStage" style="display: none;"></div>
       <!-- SIGNAL MAP (src/views/graph-view.ts): every flow and what feeds it, from GET /api/graph -->
       <div class="meter-unit routing-unit" id="signalmapStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="webrtcStage" style="display: none;"></div>
@@ -554,6 +556,10 @@
           <button type="button" class="footer-view-btn" id="btnViewMxlExplorer" data-view="mxlexplorer" role="menuitemradio" aria-checked="false" title="MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">MXL EXPLORER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewNmosExplorer" data-view="nmosexplorer" role="menuitemradio" aria-checked="false" title="NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, senders and receivers, and the picked one's fields, peaks and loudness">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NMOS EXPLORER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewSignalMap" data-view="signalmap" role="menuitemradio" aria-checked="false" title="SIGNAL MAP: every flow of the Tap and what feeds it, from the origins (left) to the outputs (right); lit = level; a fault shows once, at its root">
             <span class="footer-view-led"></span>
@@ -1292,6 +1298,13 @@
             <label class="chk-label">
               <input type="checkbox" id="chk0DbfsLine" checked>
               <span>0 dBFS Ceiling</span>
+            </label>
+          </div>
+          <div class="drawer-row" title="What is said, in words over the trace: the ACC-40 (MOIP, ANC) writes it while its CAPTION key is on">
+            <label for="chkCaptions">Closed Captions (ANC)</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkCaptions" checked>
+              <span>Words Over Time</span>
             </label>
           </div>
           <div class="drawer-row">

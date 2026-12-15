@@ -347,6 +347,8 @@ export async function initApp(): Promise<void> {
   mountLazy(ndiStageEl, () => import('../NDI.WBSps.ca/web'), (m, el) => new m.NdiView(el).build());
   const mxlexplorerStageEl = document.getElementById('mxlexplorerStage');
   mountLazy(mxlexplorerStageEl, () => import('../MXL-Explorer.WBSps.ca/web'), (m, el) => new m.MxlExplorerView(el).build());
+  const nmosexplorerStageEl = document.getElementById('nmosexplorerStage');
+  mountLazy(nmosexplorerStageEl, () => import('../NMOS-Explorer.WBSps.ca/web'), (m, el) => new m.NmosExplorerView(el).build());
   // SIGNAL MAP (MOIP, XTM #107): the map of /api/graph
   mountLazy(document.getElementById('signalmapStage'), () => import('./views/graph-view'), (m, el) => new m.GraphView(el).build());
   // WEB RTC (MOIP, XTM #91): from the WebRTC.WBSps.ca clone when this build has it (the switcher drops its key if not)

@@ -34,6 +34,7 @@ const SCHEMAS = {
   'COMS.WBSps.ca': ['coms.schema.json', 'coms-post.schema.json'],
   'PreMix.WBSps.ca': ['premix.schema.json', 'premix-post.schema.json'],
   'CLD.WBSps.ca': ['cld.schema.json', 'cld-post.schema.json'],
+  'ANC.WBSps.ca': ['captions.schema.json', 'captions-post.schema.json'],
   'Timer.WBSps.ca': ['timer.schema.json', 'timer-post.schema.json'],
   'A566.WBSps.ca': ['a566.schema.json', 'a566-post.schema.json'],
 };

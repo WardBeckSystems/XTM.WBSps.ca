@@ -223,3 +223,6 @@
 [submodule "B-Chain-EQ.WBSps.ca"]
 	path = B-Chain-EQ.WBSps.ca
 	url = https://github.com/WardBeckSystems/B-Chain-EQ.WBSps.ca.git
+[submodule "NMOS-Explorer.WBSps.ca"]
+	path = NMOS-Explorer.WBSps.ca
+	url = https://github.com/WardBeckSystems/NMOS-Explorer.WBSps.ca.git

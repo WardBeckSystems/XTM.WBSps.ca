@@ -78,8 +78,8 @@ test('racks: the page builds both racks; every request goes to its own origin, a
   const models = (rack) => [...w.document.querySelectorAll(`[data-tap-rack="${rack}"] .wbs-mod:not(.rack-blank)`)]
     .filter((m) => m.style.display !== 'none' && !m.matches('.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-bsset-body *'))
     .map((m) => m.querySelector('.wbs-mod-does')?.textContent.trim() || m.querySelector('.wbs-mod-top > span:last-child')?.textContent.trim());
-  assert.deepEqual(models('tap'), ['RX-8', 'AES67 TX', 'SET', 'ARP', 'SOUND SERVER', 'PROFILE']);
-  assert.ok(w.document.querySelector('[data-tap-rack="tap"] .wr-rx8'), 'the RX-8 is first');
+  assert.deepEqual(models('tap'), ['AES67 TX', 'SET', 'ARP', 'SOUND SERVER', 'PROFILE']);
+  assert.equal(w.document.querySelector('[data-tap-rack="tap"] .wr-rx8'), null, 'the Tap page has no RX-8 (XTM #148)');
   assert.deepEqual(models('cbc'), ['TAP API', 'SAP', 'PTP', 'SIP', 'MXL', 'TEST GENERATOR', 'FILE PLAYER', 'WEBRTC RECEIVER', 'MXL INFO']);
   assert.ok(calls.length > 5, `the faces read the Tap (${calls.length} requests)`);
   assert.deepEqual([...new Set(calls.map((c) => c[1]))], [TAP], 'a request to another origin');
