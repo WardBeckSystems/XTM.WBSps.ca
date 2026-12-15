@@ -16,11 +16,13 @@
 }
 
 /* still, when asked: every animation and transition (29 keyframes) runs to its end at once; what blinks to warn
-   stays lit, what moves to show a level still moves (those are drawn, not animated) */
+   stays lit, what moves to show a level still moves (those are drawn, not animated).
+   The transitions are 0 s, not 0.01 ms: `transition` is `all` by default, so any time above 0 gives every element a
+   transition, and code that writes a size and reads it at once (fitSideKeys, bay-fit.ts) reads the old one (#150) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
-    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+    transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important;
   }
   /* a long name on a dot-matrix screen stays at its start (its whole name is in the tooltip) */
   .dm-name .dm-run { animation: none !important; }

@@ -11,8 +11,7 @@
  *    look, at 1600 × 1000. No request leaves this server (the page's Content-Security-Policy and the DevTools block list):
  *    the Audio Tap on :8467 is never reached, read or written. It clicks nothing.
  *  - In each look it loads each view by its address (#view/look), a fresh page each time, and waits until the layout rests: the code and the
- *    fonts loaded, the page idle, the stage shown, and every control in one place for 300 ms,
- *    then the bays fitted once more and at rest again. There is no fixed wait.
+ *    fonts loaded, the page idle, the stage shown, and every control in one place for 500 ms. There is no fixed wait.
  *  - Then it runs the CHECKS (below) that ask for that view and look. Each measures in the page and judges afterwards.
  *  - A finding that tools/check-looks.allow.json names (with its reason) is allowed. Any other finding fails the test.
  *
@@ -22,6 +21,8 @@
  * its count among those of the same name.
  *
  * The check 'warning': LOSS OF SIGNAL on the loudness scope is at least 4.5 : 1 in every look (#155, tools/check-looks-warning.mjs).
+ *
+ * The check 'refit': the side menus fit again, and nothing moves. Run it with --reduced-motion too.
  *
  * To add a check: put an object in CHECKS (a check in its own file can be imported and added there):
  *   { id, looks, views,   which to open: each a list of names, or 'all'
@@ -45,6 +46,7 @@
  *     node tools/check-looks.mjs --dir /tmp/build                             # all views, all checks
  *     node tools/check-looks.mjs --dir /tmp/build --views faders,coms --looks wbs-uk
  *     node tools/check-looks.mjs --dir /tmp/build --check controls --json /tmp/looks.json
+ *     node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion   # as a person who asks for less motion
  *
  * Exit: 0 all in place, 1 a finding that is not allowed (or a view that failed), 2 a usage or start error.
  * Related: tools/check-themes.mjs (the CSS rules of the looks), tools/module-test.mjs, tools/theme-css-plugin.mjs
@@ -66,15 +68,9 @@ export const REFERENCE = 'wbs-ca';
 export const LOOKS = Object.keys(THEMES);
 /** How far a control may be from its place in wbs-ca, px. Why 4: the audit's line; lettering differs by a px or two. */
 const TOLERANCE = 4;
-/**
- * Makes each bay fit its rows again (src/modules/bay-fit.ts: an element added in a bay does that).
- * Why: a bay fits at its last change, and on a busy computer that can be before its modules have their end height; its
- * key rows then stay 15 px in place of 18, in any look. The test compares looks, not load times.
- */
-const REFIT = `document.querySelectorAll('.wbs-bay').forEach(b=>{const e=document.createElement('i');b.append(e);e.remove()})`;
 const SIZE = { width: 1600, height: 1000 };
 /** The layout rests when no control moved for REST_MS and REST_LOOKS looks at it; a view that does not in SETTLE_MAX fails. */
-const REST_MS = 300, REST_LOOKS = 5, SETTLE_MAX = 30000;
+const REST_MS = 500, REST_LOOKS = 5, SETTLE_MAX = 30000;
 
 /** The views with a stage, read from the switcher's STAGES. m4000: in a private repo, not in every build. */
 export const VIEWS = (() => {
@@ -89,6 +85,8 @@ export const VIEWS = (() => {
 const LOOKS_PAGE = `window.LOOKS_PAGE??={
   shown(e){const r=e.getBoundingClientRect();return r.width>=2&&r.height>=2&&e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})?r:null},
   controls(){
+    // at rest: an animation with an end is put at its end (the coffee cup shakes by itself each 7 s)
+    for(const a of document.getAnimations())if(Number.isFinite(a.effect?.getComputedTiming().endTime))try{a.finish()}catch{}
     const one=s=>(s||'').replace(/\\s+/g,' ').trim().replace(/\\d+/g,'#').slice(0,60),seen={},out=[];
     for(const e of document.querySelectorAll('button,select,input,textarea,a[href],[role=button],[role=slider],[role=switch],[tabindex="0"]')){
       const mod=e.closest('.wbs-mod'),at=e.closest('[id$=Stage]');
@@ -130,8 +128,27 @@ const controls = {
   },
 };
 
+/**
+ * The side menus fit their names again and again, and nothing moves.
+ * Why: with reduced motion each second fit read the old sizes and left MONITORING over its key's edge (#150: a 0.01 ms
+ * transition on every element, css/components/a11y.css). A new class on <html> and a resize make fitSideKeys fit again.
+ */
+const refit = {
+  id: 'refit', looks: [REFERENCE], views: ['timing'],
+  measure: `(async()=>{
+    const at=()=>new Map(LOOKS_PAGE.controls().map(([k,...r])=>[k,r])),first=at(),moved={};
+    for(let i=0;i<3;i++){
+      document.documentElement.classList.toggle('looks-refit-'+i);dispatchEvent(new Event('resize'));
+      await new Promise(r=>setTimeout(r,300));
+      for(const [k,r] of at()){const a=first.get(k),d=a?Math.max(...r.map((v,n)=>Math.abs(v-a[n]))):0;if(d>1)moved[k]=Math.max(moved[k]||0,d)}
+    }
+    return moved})()`,
+  judge: (at, { looks, views }) => looks.flatMap((look) => views.flatMap((view) => Object.entries(at(look, view) ?? {})
+    .map(([control, px]) => ({ look, view, control, what: 'refit', px, text: `moved ${px} px when the menus fitted again` })))),
+};
+
 /** The checks that run. Add yours here. */
-export const CHECKS = [controls, warning];
+export const CHECKS = [controls, warning, refit];
 
 const names = (want, all) => (want === 'all' ? all : want);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -186,7 +203,7 @@ async function startChrome() {
 }
 
 /** One look in its own profile: open(view) shows a view and waits until it rests; run(expression) reads the page. */
-async function openLook(chrome, base, look) {
+async function openLook(chrome, base, look, reducedMotion) {
   const { browserContextId } = await chrome.send('Target.createBrowserContext');
   const { targetId } = await chrome.send('Target.createTarget', { url: 'about:blank', browserContextId, ...SIZE });
   const { sessionId } = await chrome.send('Target.attachToTarget', { targetId, flatten: true });
@@ -203,7 +220,7 @@ async function openLook(chrome, base, look) {
   await send('Network.setBypassServiceWorker', { bypass: true });
   await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*:8467*', '*:9013*', '*:9014*', '*:9015*', '*:9016*'] });
   await send('Emulation.setDeviceMetricsOverride', { ...SIZE, screenWidth: SIZE.width, screenHeight: SIZE.height, deviceScaleFactor: 1, mobile: false });
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{const no=()=>Promise.reject(new DOMException('the looks test captures nothing','NotAllowedError'));navigator.mediaDevices.getUserMedia=no;navigator.mediaDevices.getDisplayMedia=no}catch{}` });
   const run = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
@@ -217,7 +234,7 @@ async function openLook(chrome, base, look) {
     await send('Page.navigate', { url: 'about:blank' });
     await send('Page.navigate', { url: `${base}${hash}` });
     const t0 = Date.now();
-    let last = '', since = t0, same = 0, fitted = false;
+    let last = '', since = t0, same = 0;
     for (;;) {
       // (each look at the layout waits for an idle page, after every idle task queued before it: racks are built in those)
       const now = await run(`(async()=>{await new Promise(r=>requestIdleCallback(r,{timeout:200}));${LOOKS_PAGE}
@@ -225,10 +242,7 @@ async function openLook(chrome, base, look) {
         if(document.readyState!=='complete'||document.fonts.status!=='loaded'||!s||!s.childElementCount||!LOOKS_PAGE.shown(s))return '';
         return JSON.stringify(LOOKS_PAGE.controls())})()`).catch(() => '');
       if (!now || now !== last || loading.size) { last = now; since = Date.now(); same = 0; }
-      else if (++same >= REST_LOOKS && Date.now() - since >= REST_MS) {
-        if (fitted) break;
-        fitted = true; last = ''; await run(REFIT);
-      }
+      else if (++same >= REST_LOOKS && Date.now() - since >= REST_MS) break;
       if (Date.now() - t0 > SETTLE_MAX) throw new Error(!now ? 'the stage did not show' : `the layout did not rest in ${SETTLE_MAX / 1000} s${loading.size ? ` (still loading ${[...loading.values()].slice(0, 3).join(', ')})` : ''}`);
       await sleep(50);
     }
@@ -248,10 +262,10 @@ const wholeLook = (allow, check, look) => allow.some((a) => has(a.check, check) 
 
 async function main() {
   const { values: o } = parseArgs({ options: {
-    dir: { type: 'string' }, views: { type: 'string' }, looks: { type: 'string' }, check: { type: 'string' }, jobs: { type: 'string', default: '3' }, json: { type: 'string' }, shots: { type: 'string' }, verbose: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+    dir: { type: 'string' }, views: { type: 'string' }, looks: { type: 'string' }, check: { type: 'string' }, jobs: { type: 'string', default: '3' }, json: { type: 'string' }, shots: { type: 'string' }, 'reduced-motion': { type: 'boolean' }, verbose: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   } });
   if (o.help || !o.dir) {
-    console.log('usage: node tools/check-looks.mjs --dir BUILD [--views a,b] [--looks a,b] [--check id,…] [--jobs 3] [--json FILE] [--shots DIR] [--verbose]');
+    console.log('usage: node tools/check-looks.mjs --dir BUILD [--views a,b] [--looks a,b] [--check id,…] [--jobs 3] [--json FILE] [--shots DIR] [--reduced-motion] [--verbose]');
     return o.help ? 0 : 2;
   }
   const dir = resolve(o.dir);
@@ -284,7 +298,7 @@ async function main() {
       for (let look; (look = todo.shift());) {
         const mine = checks.filter((c) => c.looks.includes(look));
         const views = askedViews.filter((v) => mine.some((c) => c.views.includes(v)));
-        const page = await openLook(chrome, base, look), from = Date.now();
+        const page = await openLook(chrome, base, look, o['reduced-motion']), from = Date.now();
         for (const view of views) {
           try {
             const ms = await page.open(view);
