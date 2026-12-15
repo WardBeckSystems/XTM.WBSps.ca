@@ -7,7 +7,7 @@ html.xtm-skinny #dbfsStage { flex-direction: column;
 html.xtm-skinny #dbfsStage > .dbfs-vu-mod { flex: none; width: 100%; height: var(--sk-h); aspect-ratio: auto; box-sizing: border-box;
   flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 4px 6px; }
 html.xtm-skinny #dbfsStage > .dbfs-vu-mod > :is(.wbs-mod-top, .wbs-mod-does) { display: none; }
-html.xtm-skinny #dbfsStage > .dbfs-vu-mod { --wbs-screw: linear-gradient(transparent 0 100%); } /* its foot screw: no foot here */
+html.xtm-skinny #dbfsStage > .dbfs-vu-mod { --wbs-screw: linear-gradient(transparent 0 100%) !important; --wbs-screw-b: linear-gradient(transparent 0 100%) !important; } /* its foot screw: no foot here */
 html.xtm-skinny .dbfs-frame-graph > .dbfs-foot > span { display: none; } /* the clock key sits there */
 html.xtm-skinny #dbfsStage > .dbfs-vu-mod > .ir-panel-grp { flex: none; width: auto; height: calc(100% - 18px); aspect-ratio: 1 / 1.45; margin: 0; padding: 0; }
 html.xtm-skinny #dbfsStage > .dbfs-inner { flex: 1 1 0 !important; min-height: 0; height: auto !important; }
