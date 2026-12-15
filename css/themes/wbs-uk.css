@@ -551,9 +551,8 @@ body.theme-wbs-uk .meter-unit.routing-unit {
 }
 
 /* ═════ from css/components/footer-bar.css ═════ */
-body.theme-wbs-uk .footer-view-btn {
-  color: #475569;
-}
+/* the footer names, engraved: they read down to the aluminium's dark lower edge (XTM#154) */
+body.theme-wbs-uk .drawer-toggle { --fv-ink: #37424f; --fv-ink-hover: #111827; }
 body.theme-wbs-uk .footer-view-btn.active {
   background: #111417;
   border-color: #ff7700;

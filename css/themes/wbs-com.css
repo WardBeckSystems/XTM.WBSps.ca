@@ -542,3 +542,6 @@ html body.theme-wbs-dark .routing-unit .wr-grid .wr-matrix-btn.connected.connect
 /* the modules' silkscreen white, as the theme's ink (user, 2026-12-12: "all silkscreen is white", "match the theme"):
    the group titles over each screen (NAME, INPUT, TAKEN BY, SOURCE, OUT …) were the orange legend */
 body.theme-wbs-dark { --wbs-legend: var(--wbs-ink, #e6eaee); }
+
+/* the footer names, light on the dark bar (XTM#154) */
+body.theme-wbs-dark .drawer-toggle { --fv-ink: #a8b3c4; --fv-ink-hover: #f1f5f9; }

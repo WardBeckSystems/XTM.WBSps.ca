@@ -139,10 +139,14 @@
 .btn-settings-cog.menu-open { color: #ff7700; }
 .btn-settings-cog.menu-open svg { transform: rotate(45deg); transition: transform 0.15s ease; }
 
+/* The names' ink (XTM#154: at least 4.5 : 1 on what is behind them, in every look). On the bar the theme gives it
+   (--fv-ink, --fv-ink-hover on .drawer-toggle, css/themes/*.css); the lists and the cog's page are the same cream plate
+   in every theme, so their ink is set here. */
+.footer-view-menu:not(.inline), .fv-group-list { --fv-ink: #475569; --fv-ink-hover: #1e293b; }
 .footer-view-btn {
   background: transparent;
   border: 1px solid transparent;
-  color: #475569;
+  color: var(--fv-ink, #475569);
   font-family: inherit;
   font-size: 11px;
   font-weight: 800;
@@ -160,7 +164,7 @@
 }
 
 .footer-view-btn:hover {
-  color: #1e293b;
+  color: var(--fv-ink-hover, #1e293b);
 }
 
 .footer-view-btn.active {
@@ -300,6 +304,8 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 /* in the cog's drop-up the key is the list's heading */
 .footer-view-menu:not(.inline) .fv-group-btn { pointer-events: none; opacity: 0.7; }
 .footer-view-menu:not(.inline) .fv-group > .fv-group-btn { background: none !important; box-shadow: none !important; border-color: transparent !important; }
+/* the open view's group there: no dark pill behind it, so a burnt orange that reads on the cream (XTM#154) */
+.footer-view-menu:not(.inline) .fv-group.on > .fv-group-btn { color: #8a2f0c; }
 /* the footer's second row starts at INTERCOM (lower-unit-switcher.ts ROW2), only when the keys wrap */
 .fv-row-break { display: none; }
 .footer-view-menu.inline.wrap > .fv-row-break { display: block; flex-basis: 100%; height: 0; }

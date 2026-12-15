@@ -475,7 +475,7 @@ body.theme-mccurdy-dark .btn-settings-cog:hover {
   color: #7ac0f5;
 }
 body.theme-mccurdy-dark .drawer-gear-label {
-  color: #94a3b8;
+  color: var(--fv-ink);
 }
 body.theme-mccurdy-dark .wbs-bottom-logo {
   color: #f8fafc !important;
@@ -597,6 +597,8 @@ html:root body.theme-mccurdy-dark :is(#dataStage, #pipelineStage) .routing-conso
 }
 
 /* ═════ from css/components/footer-bar.css ═════ */
+/* the footer names, light on the dark bar (XTM#154) */
+body.theme-mccurdy-dark .drawer-toggle { --fv-ink: #afbfd0; --fv-ink-hover: var(--ink-primary); }
 body.theme-mccurdy-dark .wbs-ca-text,
 body.theme-mccurdy-dark .wbs-com-text,
 body.theme-mccurdy-dark .mc-ca-text,

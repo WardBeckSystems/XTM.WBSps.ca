@@ -157,6 +157,8 @@ body.theme-mxl .drawer-toggle {
   box-shadow: 0 -1px 12px rgba(79, 227, 255, 0.12);
   color: #eaf3ff;
 }
+/* the footer names, light on the dark bar (XTM#154) */
+body.theme-mxl .drawer-toggle { --fv-ink: var(--ink-secondary); --fv-ink-hover: var(--mxl-cyan); }
 body.theme-mxl .drawer-toggle:hover {
   background: linear-gradient(180deg, #0e2150 0%, #071430 100%);
   border-top-color: var(--mxl-cyan);
