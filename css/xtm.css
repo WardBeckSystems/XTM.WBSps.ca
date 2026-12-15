@@ -52,6 +52,7 @@
 @import "../Faders.WBSps.ca/web/faders.css";
 @import "../Channels.WBSps.ca/web/channels.css";
 @import "../Loudness.WBSps.ca/web/dbfs-modules.css";
+@import "./layout/skinny.css";
 @import "../Computer.WBSps.ca/web/computer.css";
 @import "../Echo.WBSps.ca/web/echo.css";
 @import "../Trim.WBSps.ca/web/trim.css";

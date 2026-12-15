@@ -456,6 +456,11 @@ The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs
   1.5 MB, with no request to another origin. It imports only the theme and the module CSS, never `css/xtm.css`.
   `node tools/check-tap-page.mjs` tests the size, the racks and the requests.
 
+**The skinny window** (user, 2026-12-14): at most 700 px wide and 3:2 tall or more, the loudness view stands in three
+rows (`html.xtm-skinny`, `src/app/skinny.ts`, `css/layout/skinny.css`): the meters and the POD-22; the vertical VUs hard
+left, the POD-22's 1-2 LED pair beside them and the coffee cup; the scope over the rest. No aluminium on any module.
+APK.audio keeps its own racks.
+
 ## 4. Themes
 
 1. **Seven themes, one file each** in `css/themes/`: Ward-Beck.ca (`wbs-ca`), Ward-Beck.com (`wbs-com`), MXL (`mxl`),

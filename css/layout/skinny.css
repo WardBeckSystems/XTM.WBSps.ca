@@ -1,0 +1,21 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The skinny window (html.xtm-skinny, src/app/skinny.ts): three rows, no aluminium (user, 2026-12-14) */
+html.xtm-skinny .meter-stack :is(.wbs-mod, .dbfs-frame, .wbs-spacer) { --wbs-ext-trim: linear-gradient(transparent 0 100%); --wbs-trim: linear-gradient(transparent 0 100%); }
+html.xtm-skinny #dbfsStage { flex-direction: column;
+  /* as tall as the two VUs, the LED pair and the cup are wide together */
+  --sk-h: min(40vh, calc((100vw - var(--apk-side-w, 96px) - 56px) / 1.32)); }
+html.xtm-skinny #dbfsStage > .dbfs-vu-mod { flex: none; width: 100%; height: var(--sk-h); aspect-ratio: auto; box-sizing: border-box;
+  flex-direction: row; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 4px 6px; }
+html.xtm-skinny #dbfsStage > .dbfs-vu-mod > :is(.wbs-mod-top, .wbs-mod-does) { display: none; }
+html.xtm-skinny #dbfsStage > .dbfs-vu-mod { --wbs-screw: linear-gradient(transparent 0 100%); } /* its foot screw: no foot here */
+html.xtm-skinny .dbfs-frame-graph > .dbfs-foot > span { display: none; } /* the clock key sits there */
+html.xtm-skinny #dbfsStage > .dbfs-vu-mod > .ir-panel-grp { flex: none; width: auto; height: calc(100% - 18px); aspect-ratio: 1 / 1.45; margin: 0; padding: 0; }
+html.xtm-skinny #dbfsStage > .dbfs-inner { flex: 1 1 0 !important; min-height: 0; height: auto !important; }
+html.xtm-skinny .dbfs-frame > :is(.wbs-mod-top, .dbfs-foot) { margin: 0; }
+.sk-leds { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; line-height: 0; }
+.sk-leds > .p22m-pair { flex: 1 1 0; min-width: 0; height: 100%; display: flex; justify-content: center; }
+.sk-leds > .p22m-pair > svg { width: 100%; height: 100%; }
+.sk-leds > .wbs-cup { flex: none; align-self: flex-end; width: 34px; aspect-ratio: 1; padding: 3px; box-sizing: border-box; line-height: 0; cursor: pointer;
+  background: #fbfaf4ee; border: 1px solid #cfcabc; border-radius: 50%; box-shadow: 0 2px 6px #0004; }
+.sk-leds > .wbs-cup svg { width: 100%; height: 100%; }
+.sk-leds > .wbs-cup.shake { animation: wbs-cup-shake .8s ease-in-out; }

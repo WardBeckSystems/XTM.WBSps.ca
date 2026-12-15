@@ -49,6 +49,7 @@ import { registerServiceWorker } from './app/service-worker';
 import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
+import { initSkinny } from './app/skinny';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
 import { initGestureHints } from './app/gesture-hints';
@@ -484,6 +485,7 @@ export async function initApp(): Promise<void> {
   initPwaInstall();
   initTimeModule(ctx);
   initLowerUnitSwitcher();
+  initSkinny(); // the three rows of a tall, narrow window
   initRackRatio();
   initRackPan();
   initIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
