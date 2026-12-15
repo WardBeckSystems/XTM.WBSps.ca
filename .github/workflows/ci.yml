@@ -49,6 +49,10 @@ jobs:
         run: npx vite build --outDir /tmp/build --emptyOutDir
       - name: Module tests (links + headless view + golden snapshots of the faces)
         run: node tools/module-test.mjs --all --no-rust --no-api --golden --build /tmp/build --scratch /tmp/module-test
+      # A look changes colours and lettering, never where a control is (#150). What may differ, and why: tools/check-looks.allow.json
+      - name: Looks (every rack control in the same place in every look, Tap blocked)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node tools/check-looks.mjs --dir /tmp/build
       # The launch ratchet (#99, agreed suggestion S9): the launch's element count and long-task total against the
       # baseline committed in docs/perf-baseline.json; fail over +10 %, both numbers printed. It runs when the build
       # did, even after a module test fails, so each check says its own result. Long tasks are noisy on a shared

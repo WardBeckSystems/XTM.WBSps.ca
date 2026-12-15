@@ -11,6 +11,7 @@ npm run check:themes                       # the themes
 node Rosetta.WBSps.ca/tools/check-rosetta.mjs   # the languages
 npx vite build --outDir /tmp/build --emptyOutDir
 node tools/module-test.mjs --all --no-rust --no-api --build /tmp/build --scratch /tmp/module-test
+node tools/check-looks.mjs --dir /tmp/build   # the looks
 ```
 
 The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same checks on each push to `main`, except
@@ -24,6 +25,7 @@ The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same chec
 | `check-rosetta.mjs` | The languages of the Rosetta Stone. |
 | `vite build` | The page builds. |
 | `tools/module-test.mjs --all` | For each module repository: its links, and its view in a headless browser (from its `test/module-test.json`). With the Tap, without `--no-rust --no-api`, it also runs the crates' `cargo test` and reads the API keys. |
+| `tools/check-looks.mjs` | In a headless browser with no Tap: each control of each view is in the same place in each look as in wbs-ca (moved or resized at most 4 px). `tools/check-looks.allow.json` lists the meant differences, each with its reason. |
 
 ## Test by hand
 

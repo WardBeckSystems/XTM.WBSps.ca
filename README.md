@@ -191,7 +191,7 @@ The tests are in [TEST.md](TEST.md).
 | `assembly/` | The AssemblyScript meter engine (WebAssembly). |
 | `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
 | `docs/` | DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, CTRL-CLICK, PERFORMANCE. |
-| `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
+| `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
 | `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or rack (see `.gitmodules`). |
 | `server.py`, `run.sh` | The local server. |
 | `deploy.py`, `deploy.sh` | Increment the version, build, test the modules' faces (golden snapshots) and upload. |
