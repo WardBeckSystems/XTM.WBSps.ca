@@ -9,17 +9,20 @@
  *            (clones: ../WBSps.ca/Github.WardBeckSystems/MODULES/<CAT>/MODULES.<CAT>.<ID>-…, or --modules DIR)
  *   --check  writes nothing: exit 1 if a face.json differs from the face the XTM draws (run before a release)
  *   --out D  writes D/<ID>.json instead (to look at them)
+ *   --core   writes only the faces of the newer modules (CORE_FACES: the M466 parts, M466S and the repo modules, whose
+ *            DSP is in Ward-Beck-Plugin-Core inserts) to ../Ward-Beck-Plugin-Core/modules/faces/<ID>.json, for the
+ *            wbs-modules plugin bundle (user, 2026-12-14: "all the new compressor and filters as well" as VSTs)
  *
  * The faces' functions (a knob's `fmt`) are left out: the plugin prints its own parameter's value.
  *
- * Usage: node tools/plugin-faces.mjs [--check] [--modules DIR] [--out DIR]
+ * Usage: node tools/plugin-faces.mjs [--check] [--core] [--modules DIR] [--out DIR]
  */
 import { createServer } from 'vite';
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-const { values: o } = parseArgs({ options: { check: { type: 'boolean' }, modules: { type: 'string' }, out: { type: 'string' } } });
+const { values: o } = parseArgs({ options: { check: { type: 'boolean' }, core: { type: 'boolean' }, modules: { type: 'string' }, out: { type: 'string' } } });
 const MODULES = resolve(o.modules ?? '../WBSps.ca/Github.WardBeckSystems/MODULES');
 
 /** the faces the plugins draw: id → the face's file (its export is named by the id) */
@@ -28,6 +31,19 @@ const FACES = {
   M462B: 'Filters.WBSps.ca/web/M462B.ts', M402B: 'Filters.WBSps.ca/web/M402B.ts', M464: 'Filters.WBSps.ca/web/M464.ts',
   M406B: 'Compressor.WBSps.ca/web/M406B.ts', M466: 'Compressor.WBSps.ca/web/M466.ts', M467: 'Compressor.WBSps.ca/web/M467.ts',
 };
+
+/** the newer modules' faces: id → [file, export]; an export in lower case is a factory called with (id, labels) */
+const CORE_FACES = {
+  M466C: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466C'], M466L: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466L'],
+  M466D: ['Compressor.WBSps.ca/web/M466parts.ts', 'M466D'], M466S: ['Filters.WBSps.ca/web/M466S.ts', 'M466S'],
+  M464V: ['Variable-Filter.WBSps.ca/web/M464V.ts', 'm464v'], M462P: ['Parametric-EQ.WBSps.ca/web/M462P.ts', 'm462p'],
+  M402G: ['Graphic-EQ.WBSps.ca/web/M402G.ts', 'm402g'], M404F: ['FIR-Filter.WBSps.ca/web/M404F.ts', 'm404f'],
+  M467E: ['Expander.WBSps.ca/web/M467E.ts', 'm467e'], M466R: ['RMS-Limiter.WBSps.ca/web/M466R.ts', 'm466r'],
+  M406L: ['Leveler.WBSps.ca/web/M406L.ts', 'm406l'],
+};
+const CORE_DIR = resolve('../Ward-Beck-Plugin-Core/modules/faces');
+/** a tape store that holds nothing (the factories that name their tapes take one) */
+const NO_TAPES = { get: () => '', set: () => {}, all: () => ({}) };
 
 /** the module's clone (MODULES/<CAT>/MODULES.<CAT>.<ID>-…), if it has a plugin crate */
 function cloneOf(id) {
@@ -48,7 +64,7 @@ const server = await createServer({
 });
 let bad = 0;
 try {
-  for (const [id, file] of Object.entries(FACES)) {
+  for (const [id, file] of o.core ? [] : Object.entries(FACES)) {
     const face = (await server.ssrLoadModule(`/${file}`))[id];
     if (!face?.panel) { console.log(`${id}: no panel in ${file}`); bad++; continue; }
     const json = `${JSON.stringify({ id, model: face.model ?? id, brand: 'WBS', label: face.label, source: `XTM.WBSps.ca/${file}`, panel: face.panel }, null, 1)}\n`;
@@ -65,6 +81,27 @@ try {
     if (o.check) { console.log(`${id}: ${path} differs from the XTM's face`); bad++; continue; }
     writeFileSync(path, json);
     console.log(`${id}: wrote ${path}`);
+  }
+  if (o.core) {
+    // the repo modules' faces reach the dot screens, which read the page's address and storage: give them empty ones
+    const { JSDOM } = await import('jsdom');
+    const { window } = new JSDOM('<!DOCTYPE html><html><body></body></html>', { url: 'http://localhost/', pretendToBeVisual: true });
+    for (const k of ['window', 'document', 'location', 'localStorage', 'sessionStorage', 'navigator', 'MutationObserver', 'HTMLElement', 'Element', 'Node', 'CustomEvent', 'Event', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'ResizeObserver']) {
+      if (!(k in globalThis) || k === 'navigator') { try { Object.defineProperty(globalThis, k, { value: window[k] ?? (k === 'ResizeObserver' ? class { observe() {} unobserve() {} disconnect() {} } : k === 'matchMedia' ? () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) : undefined), configurable: true, writable: true }); } catch { /* read-only */ } }
+    }
+    mkdirSync(CORE_DIR, { recursive: true });
+    for (const [id, [file, name]] of Object.entries(CORE_FACES)) {
+      const mod = await server.ssrLoadModule(`/${file}`);
+      const face = typeof mod[name] === 'function' ? mod[name](id, NO_TAPES) : mod[name];
+      if (!face?.panel) { console.log(`${id}: no panel in ${file}`); bad++; continue; }
+      const json = `${JSON.stringify({ id, model: face.model ?? id, brand: 'WBS', label: face.label, units: face.units ?? 1, source: `XTM.WBSps.ca/${file}`, panel: face.panel }, null, 1)}\n`;
+      const path = join(CORE_DIR, `${id}.json`);
+      const was = existsSync(path) ? readFileSync(path, 'utf8') : '';
+      if (was === json) continue;
+      if (o.check) { console.log(`${id}: ${path} differs from the XTM's face`); bad++; continue; }
+      writeFileSync(path, json);
+      console.log(`${id}: wrote ${path}`);
+    }
   }
 } finally {
   await server.close();
