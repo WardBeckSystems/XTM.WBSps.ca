@@ -1,0 +1,325 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The POOL MANAGER: the window a long pick of streams opens in (user, 2026-12-14: "When a stream is to be selected or
+ * assigned, I would like a window to pop up called the Pool manager.... a venn diagram of all the groups and the routes
+ * and how they interact with one another. selecting a spot give the details about it and a select button"; "if a flow
+ * comes from a flow it should be circled together").
+ *
+ * - The Venn: two routes, ON THE CONSOLE (a fader channel plays it, /api/faders) and INTO A RACK (a rack module takes it
+ *   in or keys on it, /api/racks); their lens is BOTH; below them THE POOL, the flows nothing routes yet.
+ * - In each region the flows stand in their group (the STREAM MANAGER's families), one colour a group. A group with
+ *   flows in more than one region is joined by a dashed line: where the groups and the routes meet.
+ * - A flow made from a flow (a rack's output from its source, "<source>.COMPRESSED" under "<source>") is circled
+ *   together with it, the source the larger dot.
+ * - A click on a spot gives its details and SELECT; a double-click selects. The list at the side is the whole STREAM
+ *   MANAGER (type to find): a row shows its spot, the find dims the spots that do not match.
+ * - Wheel zooms about the pointer, a drag moves the canvas.
+ *
+ * Why a window: the red list was too small to show everything. Used by: dot-select.ts (a long list of flows).
+ */
+import type { DotChoice } from './dot-select';
+import { buildStreamManager, streamFamilies } from './stream-manager';
+import { tapBase } from '../../../core/tap-base';
+
+const NS = 'http://www.w3.org/2000/svg';
+/** The radius of a flow's dot and of a derived flow's dot, in canvas units. */
+const DOT = 7, DOT_OUT = 5;
+
+/** Where the routes take each flow. Why: the Venn places each flow by the routes it is on. */
+interface Routes { console: Map<string, number[]>; racks: Map<string, string[]>; made: Map<string, { from: string; by: string }> }
+
+/** Reads the console channels and the racks from the TAP. Why: the routes are the TAP's, not the view's. */
+async function routes(): Promise<Routes> {
+  const r: Routes = { console: new Map(), racks: new Map(), made: new Map() };
+  const base = tapBase();
+  const get = async (p: string) => { try { return await (await fetch(`${base}${p}`, { cache: 'no-store' })).json(); } catch { return null; } };
+  const [f, k] = await Promise.all([get('/api/faders'), get('/api/racks')]);
+  for (const c of (f?.channels ?? []) as { ch: number; flow?: string }[]) {
+    if (c.flow) r.console.set(c.flow, [...(r.console.get(c.flow) ?? []), c.ch]);
+  }
+  for (const x of Object.values((k?.racks ?? {}) as Record<string, { id: string; source?: string; key?: string; out_flow?: string }>)) {
+    for (const s of [x.source, x.key]) if (s) r.racks.set(s, [...(r.racks.get(s) ?? []), x.id]);
+    if (x.out_flow && x.source) r.made.set(x.out_flow, { from: x.source, by: x.id });
+  }
+  return r;
+}
+
+type Region = 'console' | 'both' | 'racks' | 'pool';
+const REGION_NAME: Record<Region, string> = { console: 'ON THE CONSOLE', both: 'ON THE CONSOLE AND INTO A RACK', racks: 'INTO A RACK', pool: 'THE POOL: NOT ROUTED' };
+
+/** One flow on the canvas. */
+interface Spot { c: DotChoice; fam: string; parent?: string; by?: string; kids: string[]; x: number; y: number; r: number }
+/** A source and every flow made from it: circled together. */
+interface Lineage { root: string; members: string[]; region: Region; fam: string; x: number; y: number; r: number }
+/** The flows of one group in one region. */
+interface Bubble { fam: string; region: Region; lines: Lineage[]; x: number; y: number; r: number }
+
+/** Places circles `items` (largest first) on a spiral from (cx, cy) where `inside` allows and none overlap. Returns false when one did not fit. */
+function pack<T extends { x: number; y: number; r: number }>(items: T[], cx: number, cy: number, inside: (x: number, y: number, r: number) => boolean, pad = 4, reach = 4000): boolean {
+  const placed: T[] = [];
+  for (const it of [...items].sort((a, b) => b.r - a.r)) {
+    let ok = false;
+    for (let t = 0; t < 6000; t++) {
+      const a = t * 0.35, d = 1.6 * a * Math.max(2, it.r / 4) / Math.PI;
+      if (d > reach) break;
+      const x = cx + d * Math.cos(a), y = cy + d * Math.sin(a);
+      if (!inside(x, y, it.r)) continue;
+      if (placed.some((p) => Math.hypot(p.x - x, p.y - y) < p.r + it.r + pad)) continue;
+      it.x = x; it.y = y; ok = true;
+      break;
+    }
+    if (!ok) return false;
+    placed.push(it);
+  }
+  return true;
+}
+
+/** Gives the circle around circles `cs` (from their centre of mass, then grown to hold them all). */
+function enclose(cs: { x: number; y: number; r: number }[], pad: number): { x: number; y: number; r: number } {
+  const x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = cs.reduce((s, c) => s + c.y, 0) / cs.length;
+  return { x, y, r: Math.max(...cs.map((c) => Math.hypot(c.x - x, c.y - y) + c.r)) + pad };
+}
+
+/** The colour of group number `i`. */
+const hue = (i: number) => `hsl(${(i * 137.5) % 360} 70% 58%)`;
+
+/** Makes an SVG element. */
+function el<K extends keyof SVGElementTagNameMap>(tag: K, a: Record<string, string | number>, parent?: Element): SVGElementTagNameMap[K] {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
+  parent?.appendChild(e);
+  return e;
+}
+
+/** Fills `win` with the POOL MANAGER. `choose` takes the flow picked with SELECT; `done` closes the window. */
+export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void, done: () => void): void {
+  win.className = 'pool-win';
+  win.setAttribute('role', 'dialog');
+  win.setAttribute('aria-label', 'Pool manager');
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-count"></span><span class="pool-hint">click a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+    <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
+  win.querySelector('.pool-x')!.addEventListener('click', done);
+  const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
+  const detail = win.querySelector<HTMLElement>('.pool-detail')!;
+  const count = win.querySelector<HTMLElement>('.pool-count')!;
+
+  // the groups: the STREAM MANAGER's families (a family of one is "OTHER")
+  const famOf = new Map<string, string>();
+  const parentOf = new Map<string, string>();
+  for (const f of streamFamilies(choices)) {
+    for (const row of f.rows) {
+      if (!row.c.value) continue;
+      famOf.set(row.c.value, f.head || 'OTHER');
+      for (const o of row.outs) { famOf.set(o.c.value, f.head || 'OTHER'); parentOf.set(o.c.value, row.c.value); }
+    }
+  }
+  const byValue = new Map(choices.filter((c) => c.value).map((c) => [c.value, c]));
+  let r: Routes = { console: new Map(), racks: new Map(), made: new Map() };
+  let selected = byValue.has(current) ? current : '';
+  let svg: SVGSVGElement | null = null;
+  let spots = new Map<string, Spot>();
+  let view = { x: 0, y: 0, w: 1000, h: 800 };
+
+  const regionOf = (v: string): Region => {
+    const c = r.console.has(v), k = r.racks.has(v);
+    return c && k ? 'both' : c ? 'console' : k ? 'racks' : 'pool';
+  };
+
+  const layout = () => {
+    // spots and their lineage (a rack's output from its source wins over the name)
+    spots = new Map();
+    for (const c of byValue.values()) spots.set(c.value, { c, fam: famOf.get(c.value) ?? 'OTHER', kids: [], x: 0, y: 0, r: DOT });
+    for (const s of spots.values()) {
+      const m = r.made.get(s.c.value);
+      const p = m && spots.has(m.from) ? m.from : parentOf.get(s.c.value);
+      if (p && p !== s.c.value && spots.has(p)) { s.parent = p; s.by = m?.by; s.r = DOT_OUT; }
+    }
+    const rootOf = (v: string): string => { const seen = new Set<string>(); let x = v; while (spots.get(x)?.parent && !seen.has(x)) { seen.add(x); x = spots.get(x)!.parent!; } return x; };
+    for (const s of spots.values()) if (s.parent) spots.get(s.parent)!.kids.push(s.c.value);
+    const lines = new Map<string, Lineage>();
+    for (const v of spots.keys()) {
+      const root = rootOf(v);
+      const l = lines.get(root) ?? { root, members: [], region: 'pool' as Region, fam: spots.get(root)!.fam, x: 0, y: 0, r: 0 };
+      l.members.push(v);
+      lines.set(root, l);
+    }
+    // a lineage stands where its members are routed: on the console if one is, into a rack if one is
+    for (const l of lines.values()) {
+      const rs = new Set(l.members.map(regionOf));
+      l.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : 'pool';
+      // the source in the middle, what is made from it around it
+      const [root, ...rest] = l.members.sort((a, b) => (a === l.root ? -1 : b === l.root ? 1 : 0));
+      const rs0 = spots.get(root)!;
+      rs0.x = 0; rs0.y = 0;
+      rest.forEach((v, i) => { const a = (i / Math.max(1, rest.length)) * Math.PI * 2 - Math.PI / 2, d = DOT + DOT_OUT + 6 + Math.floor(i / 10) * 12; const s = spots.get(v)!; s.x = d * Math.cos(a); s.y = d * Math.sin(a); });
+      l.r = rest.length ? Math.max(...l.members.map((v) => Math.hypot(spots.get(v)!.x, spots.get(v)!.y) + spots.get(v)!.r)) + 5 : DOT + 3;
+    }
+    // the bubbles: a group in a region
+    const bubbles = new Map<string, Bubble>();
+    for (const l of lines.values()) {
+      const k = `${l.region}|${l.fam}`;
+      const b = bubbles.get(k) ?? { fam: l.fam, region: l.region, lines: [], x: 0, y: 0, r: 0 };
+      b.lines.push(l);
+      bubbles.set(k, b);
+    }
+    for (const b of bubbles.values()) {
+      pack(b.lines, 0, 0, () => true, 3);
+      const e = enclose(b.lines, 10);
+      for (const l of b.lines) { l.x -= e.x; l.y -= e.y; }
+      b.r = Math.max(e.r, 26);
+    }
+    // the Venn: two circles big enough for their bubbles
+    const routed = [...bubbles.values()].filter((b) => b.region !== 'pool');
+    const area = routed.reduce((s, b) => s + Math.PI * (b.r + 6) ** 2, 0);
+    let R = Math.max(200, Math.sqrt((area * 1.9) / Math.PI) / 1.3);
+    const cy = R + 70;
+    let venn: number[] | null = null;
+    for (let tries = 0; tries < 12; tries++) {
+      const d = R * 0.62, cx1 = R + 40, cx2 = cx1 + 2 * d;
+      const in1 = (x: number, y: number, q: number) => Math.hypot(x - cx1, y - cy) <= R - q - 6;
+      const in2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) <= R - q - 6;
+      const out1 = (x: number, y: number, q: number) => Math.hypot(x - cx1, y - cy) >= R + q + 6;
+      const out2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) >= R + q + 6;
+      const zone: Record<Exclude<Region, 'pool'>, [number, (x: number, y: number, q: number) => boolean]> = {
+        console: [cx1 - d * 0.6, (x, y, q) => in1(x, y, q) && out2(x, y, q)],
+        both: [(cx1 + cx2) / 2, (x, y, q) => in1(x, y, q) && in2(x, y, q)],
+        racks: [cx2 + d * 0.6, (x, y, q) => in2(x, y, q) && out1(x, y, q)],
+      };
+      const ok = (Object.keys(zone) as (keyof typeof zone)[]).every((z) => pack(routed.filter((b) => b.region === z), zone[z][0], cy, zone[z][1], 6, R * 2));
+      if (ok) { venn = [cx1, cx2, cy, R]; break; }
+      R *= 1.18;
+    }
+    const [cx1, cx2, , RR] = venn ?? [R + 40, R + 40 + 1.24 * R, cy, R];
+    // the pool: shelves under the Venn, as wide as it
+    const W = Math.max(cx2 + RR + 40, 900);
+    let x = 40, y = cy + RR + 120, shelf = 0;
+    const pool = [...bubbles.values()].filter((b) => b.region === 'pool').sort((a, b) => b.r - a.r);
+    for (const b of pool) {
+      if (x + 2 * b.r > W - 20) { x = 40; y += shelf + 14; shelf = 0; }
+      b.x = x + b.r; b.y = y + b.r; x += 2 * b.r + 14; shelf = Math.max(shelf, 2 * b.r);
+    }
+    const H = pool.length ? y + shelf + 40 : cy + RR + 60;
+    return { bubbles: [...bubbles.values()], venn: [cx1, cx2, cy, RR], W, H, poolTop: cy + RR + 60 };
+  };
+
+  const fams = [...new Set([...famOf.values()])].sort();
+  const colour = (f: string) => hue(Math.max(0, fams.indexOf(f)));
+
+  const draw = () => {
+    const L = layout();
+    const [cx1, cx2, cy, R] = L.venn;
+    canvas.replaceChildren();
+    svg = el('svg', { class: 'pool-svg', viewBox: `0 0 ${L.W} ${L.H}`, 'aria-label': 'Pool: groups and routes' }, canvas) as SVGSVGElement;
+    view = { x: 0, y: 0, w: L.W, h: L.H };
+    // the routes
+    el('circle', { cx: cx1, cy, r: R, class: 'pool-route pool-route-c' }, svg);
+    el('circle', { cx: cx2, cy, r: R, class: 'pool-route pool-route-r' }, svg);
+    el('text', { x: cx1 - R * 0.35, y: cy - R - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.console} (${r.console.size})`;
+    el('text', { x: cx2 + R * 0.35, y: cy - R - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.racks} (${r.racks.size})`;
+    el('text', { x: (cx1 + cx2) / 2, y: cy - R * 0.82, class: 'pool-region pool-lens' }, svg).textContent = 'BOTH';
+    el('line', { x1: 20, x2: L.W - 20, y1: L.poolTop, y2: L.poolTop, class: 'pool-rule' }, svg);
+    el('text', { x: 40, y: L.poolTop + 22, class: 'pool-region pool-left' }, svg).textContent = REGION_NAME.pool;
+    // the same group in two regions: joined
+    const byFam = new Map<string, Bubble[]>();
+    for (const b of L.bubbles) byFam.set(b.fam, [...(byFam.get(b.fam) ?? []), b]);
+    for (const [f, bs] of byFam) for (let i = 1; i < bs.length; i++) el('line', { x1: bs[0].x, y1: bs[0].y, x2: bs[i].x, y2: bs[i].y, class: 'pool-join', stroke: colour(f) }, svg);
+    // the groups, their lineages, their flows
+    for (const b of L.bubbles) {
+      const g = el('g', { transform: `translate(${b.x} ${b.y})`, class: 'pool-fam' }, svg);
+      el('circle', { r: b.r, fill: colour(b.fam), class: 'pool-bubble', stroke: colour(b.fam) }, g);
+      el('text', { y: -b.r - 4, class: 'pool-fam-name', fill: colour(b.fam) }, g).textContent = `${b.fam} (${b.lines.reduce((n, l) => n + l.members.length, 0)})`;
+      for (const l of b.lines) {
+        const lg = el('g', { transform: `translate(${l.x} ${l.y})` }, g);
+        if (l.members.length > 1) el('circle', { r: l.r, class: 'pool-lineage' }, lg);
+        for (const v of l.members) {
+          const s = spots.get(v)!;
+          if (s.parent && spots.get(s.parent)) { const p = spots.get(s.parent)!; el('line', { x1: p.x, y1: p.y, x2: s.x, y2: s.y, class: 'pool-made' }, lg); }
+        }
+        for (const v of l.members) {
+          const s = spots.get(v)!;
+          const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
+          el('title', {}, dot).textContent = s.c.label;
+          const t = el('text', { x: s.x, y: s.y + s.r + 7, class: 'pool-dot-name' }, lg);
+          t.textContent = s.c.label.length > 22 ? `${s.c.label.slice(0, 21)}…` : s.c.label;
+        }
+      }
+    }
+    count.textContent = `${spots.size} streams · ${fams.length} groups · ${r.console.size} on the console · ${r.racks.size} into racks`;
+    dim();
+  };
+
+  // details and SELECT
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const link = (v: string) => `<button type="button" class="pool-link" data-go="${esc(v)}">${esc(byValue.get(v)?.label ?? v)}</button>`;
+  const show = (v: string) => {
+    selected = v;
+    svg?.querySelectorAll('.pool-sel').forEach((e) => e.classList.remove('pool-sel'));
+    svg?.querySelector(`[data-v="${CSS.escape(v)}"]`)?.classList.add('pool-sel');
+    const s = spots.get(v), c = byValue.get(v);
+    if (!s || !c) { detail.innerHTML = '<p class="pool-none">click a spot</p>'; return; }
+    const ch = c.label.match(/\(([^()]*)\)\s*$/)?.[1];
+    const made = r.made.get(v);
+    const rows: [string, string][] = [
+      ['GROUP', esc(s.fam)],
+      ['ROUTE', esc(REGION_NAME[regionOf(v)])],
+      ...(ch ? [['CHANNELS', esc(ch)] as [string, string]] : []),
+      ...(s.parent ? [['MADE FROM', `${link(s.parent)}${made ? ` by ${esc(made.by)}` : ''}`] as [string, string]] : []),
+      ...(s.kids.length ? [['MADE INTO', s.kids.map(link).join('')] as [string, string]] : []),
+      ...(r.console.has(v) ? [['CONSOLE', esc(r.console.get(v)!.map((n) => `CH ${n}`).join(' · '))] as [string, string]] : []),
+      ...(r.racks.has(v) ? [['RACKS', esc(r.racks.get(v)!.join(' · '))] as [string, string]] : []),
+      ['ID', `<code>${esc(v)}</code>`],
+    ];
+    detail.innerHTML = `<h3>${esc(c.label)}</h3>${c.title ? `<p class="pool-title">${esc(c.title)}</p>` : ''}<dl>${rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
+      <button type="button" class="pool-select"${c.disabled ? ' disabled' : ''}>${v === current ? 'SELECTED' : 'SELECT'}</button>`;
+    detail.querySelector('.pool-select')?.addEventListener('click', () => choose(v));
+    detail.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go!); centre(b.dataset.go!); }));
+  };
+  const centre = (v: string) => {
+    const d = svg?.querySelector<SVGGraphicsElement>(`[data-v="${CSS.escape(v)}"]`);
+    if (!d || !svg) return;
+    const b = d.getBoundingClientRect(), s = svg.getBoundingClientRect();
+    const px = view.x + ((b.left + b.width / 2 - s.left) / s.width) * view.w, py = view.y + ((b.top + b.height / 2 - s.top) / s.height) * view.h;
+    const w = Math.min(view.w, 700), h = (w * view.h) / view.w;
+    setView({ x: px - w / 2, y: py - h / 2, w, h });
+  };
+  const setView = (v: typeof view) => { view = v; svg?.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); };
+
+  // the whole list at the side: a row shows its spot
+  const side = win.querySelector<HTMLElement>('.pool-sm')!;
+  buildStreamManager(side, choices, current, (v) => { show(v); centre(v); });
+  const find = side.querySelector<HTMLInputElement>('.sm-find');
+  const dim = () => {
+    const words = (find?.value ?? '').toUpperCase().split(/\s+/).filter(Boolean);
+    svg?.querySelectorAll<SVGElement>('.pool-dot').forEach((d) => {
+      const lab = byValue.get(d.dataset.v!)?.label.toUpperCase() ?? '';
+      d.classList.toggle('pool-dim', !!words.length && !words.every((w) => lab.includes(w)));
+    });
+  };
+  find?.addEventListener('input', dim);
+
+  // the canvas: click, double-click, zoom, drag
+  canvas.addEventListener('click', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v) show(v); });
+  canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !byValue.get(v)?.disabled) choose(v); });
+  canvas.addEventListener('keydown', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && e.key === 'Enter') show(v); });
+  canvas.addEventListener('wheel', (e) => {
+    if (!svg) return;
+    e.preventDefault();
+    const s = svg.getBoundingClientRect();
+    const k = Math.exp(e.deltaY * 0.0015);
+    const px = view.x + ((e.clientX - s.left) / s.width) * view.w, py = view.y + ((e.clientY - s.top) / s.height) * view.h;
+    const w = Math.max(120, view.w * k), h = (w * view.h) / view.w;
+    setView({ x: px - ((px - view.x) * w) / view.w, y: py - ((py - view.y) * h) / view.h, w, h });
+  }, { passive: false });
+  let drag: { x: number; y: number; v: typeof view } | null = null;
+  canvas.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.pool-dot')) return; drag = { x: e.clientX, y: e.clientY, v: view }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag || !svg) return;
+    const s = svg.getBoundingClientRect();
+    setView({ ...drag.v, x: drag.v.x - ((e.clientX - drag.x) / s.width) * drag.v.w, y: drag.v.y - ((e.clientY - drag.y) / s.height) * drag.v.h });
+  });
+  canvas.addEventListener('pointerup', () => { drag = null; });
+
+  draw();
+  show(selected);
+  void routes().then((x) => { r = x; draw(); show(selected); });
+}

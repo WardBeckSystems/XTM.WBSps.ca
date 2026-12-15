@@ -148,3 +148,46 @@ select.dm-hidden-select { display: none !important; }
 .dm-key-alarm.dm-alarm { position: absolute; inset: 0; z-index: 2; padding: 1px 2px; gap: 1px; align-items: center; justify-content: center; pointer-events: none; }
 .dm-key-alarm.dm-alarm .dm-alarm-line { width: auto; max-width: 100%; height: calc(50% - 0.5px); }
 .dm-key-alarm.dm-alarm .dm-alarm-line svg { display: block; }
+/* The POOL MANAGER (pool-manager.ts): the window a long pick of streams opens in; the Venn of the routes on the left,
+   the details and the STREAM MANAGER list on the right. Dark glass with the red screen's ink, groups in their colours. */
+.pool-win { position: fixed; z-index: 10000; inset: 4vh 3vw; display: flex; flex-direction: column; border-radius: 6px; background: #0b0909; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 59, 47, 0.4); color: #ff3b2f; font: 600 11px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.04em; }
+.pool-head { display: flex; align-items: baseline; gap: 14px; padding: 8px 12px; border-bottom: 1px solid rgba(255, 59, 47, 0.3); }
+.pool-head b { font-size: 13px; letter-spacing: 0.14em; }
+.pool-count { color: rgba(255, 59, 47, 0.75); }
+.pool-hint { flex: 1; color: rgba(255, 59, 47, 0.45); font-size: 10px; text-align: right; }
+.pool-x { all: unset; cursor: pointer; padding: 0 6px; font-size: 14px; }
+.pool-x:hover, .pool-x:focus-visible { color: #fff; }
+.pool-body { flex: 1; min-height: 0; display: flex; }
+.pool-canvas { flex: 1; min-width: 0; position: relative; cursor: grab; touch-action: none; }
+.pool-canvas:active { cursor: grabbing; }
+.pool-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pool-route { fill: rgba(255, 59, 47, 0.04); stroke: rgba(255, 59, 47, 0.55); stroke-width: 2; }
+.pool-route-r { fill: rgba(80, 160, 255, 0.04); stroke: rgba(80, 160, 255, 0.6); }
+.pool-region { fill: rgba(255, 255, 255, 0.75); font-size: 16px; font-weight: 800; letter-spacing: 0.12em; text-anchor: middle; }
+.pool-region.pool-lens { fill: rgba(255, 255, 255, 0.5); font-size: 12px; }
+.pool-region.pool-left { text-anchor: start; }
+.pool-rule { stroke: rgba(255, 255, 255, 0.15); stroke-dasharray: 6 6; }
+.pool-bubble { fill-opacity: 0.08; stroke-opacity: 0.7; stroke-width: 1.5; }
+.pool-fam-name { font-size: 9px; font-weight: 800; text-anchor: middle; }
+.pool-join { stroke-width: 1.5; stroke-dasharray: 3 5; stroke-opacity: 0.55; }
+.pool-lineage { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; stroke-dasharray: 2 2; }
+.pool-made { stroke: rgba(255, 255, 255, 0.35); stroke-width: 0.8; }
+.pool-dot { stroke: #000; stroke-width: 1; cursor: pointer; }
+.pool-dot:hover, .pool-dot:focus-visible { stroke: #fff; stroke-width: 2; outline: none; }
+.pool-dot.pool-current { stroke: #fff; stroke-width: 2.5; }
+.pool-dot.pool-sel { stroke: #ffd400; stroke-width: 3; }
+.pool-dot.pool-dim { opacity: 0.12; }
+.pool-dot-name { fill: rgba(255, 255, 255, 0.6); font-size: 4.5px; text-anchor: middle; pointer-events: none; }
+.pool-side { width: min(380px, 34vw); display: flex; flex-direction: column; border-left: 1px solid rgba(255, 59, 47, 0.3); min-height: 0; }
+.pool-detail { flex: none; max-height: 45%; overflow-y: auto; padding: 10px 12px; border-bottom: 1px solid rgba(255, 59, 47, 0.3); }
+.pool-detail h3 { margin: 0 0 4px; font-size: 13px; color: #fff; text-transform: uppercase; }
+.pool-detail .pool-title { margin: 0 0 6px; color: rgba(255, 59, 47, 0.7); }
+.pool-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 6px 0 10px; }
+.pool-detail dt { color: rgba(255, 59, 47, 0.6); font-size: 9px; padding-top: 2px; }
+.pool-detail dd { margin: 0; color: #ffd0cc; overflow-wrap: anywhere; text-transform: uppercase; }
+.pool-detail code { text-transform: none; color: rgba(255, 208, 204, 0.7); }
+.pool-link { all: unset; display: block; cursor: pointer; color: #ff8a80; text-decoration: underline; }
+.pool-select { all: unset; box-sizing: border-box; width: 100%; padding: 8px; text-align: center; border-radius: 3px; cursor: pointer; background: linear-gradient(#20c060, #0d8a3e); color: #04140a; font-weight: 900; letter-spacing: 0.16em; }
+.pool-select:disabled { opacity: 0.4; cursor: default; }
+.pool-none { color: rgba(255, 59, 47, 0.5); }
+.dm-menu.pool-sm { position: static; flex: 1; min-height: 0; max-height: none; box-shadow: none; border-radius: 0; min-width: 0; }

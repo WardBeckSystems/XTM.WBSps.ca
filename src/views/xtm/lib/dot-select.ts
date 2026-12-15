@@ -13,7 +13,8 @@
  * the page (hundreds, almost all in hidden views) at 6-8 ms each time.
  */
 import { setDotName } from './dot-name';
-import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
+import { STREAM_MANAGER_MIN } from './stream-manager';
+import { buildPoolManager } from './pool-manager';
 import { fillOptions, ensureOption, initLazyOptions } from './lazy-options';
 import { onShown } from '../../../modules/visible-loop';
 
@@ -71,9 +72,17 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   m.setAttribute('aria-label', label);
   // A long list without groups from the view: the STREAM MANAGER (families, outputs below their source, type to find).
   const sm = choices.length >= STREAM_MANAGER_MIN && !choices.some((c) => c.group);
-  if (sm) buildStreamManager(m, choices, current, (v) => { close(); pick(v); });
+  // A long list of flows: the POOL MANAGER window (user, 2026-12-14), with the STREAM MANAGER list at its side.
+  if (sm) {
+    buildPoolManager(m, choices, current, (v) => { close(); pick(v); }, close);
+    document.body.appendChild(m);
+    menu = m;
+    menuAnchor = anchor;
+    m.querySelector<HTMLInputElement>('.sm-find')?.focus();
+    return;
+  }
   let group: string | undefined;
-  if (!sm) for (const c of choices) {
+  for (const c of choices) {
     if (c.group !== group) {
       group = c.group;
       if (group) { const h = document.createElement('b'); h.textContent = group; m.appendChild(h); }
@@ -99,13 +108,6 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   Object.assign(m.style, { left: `${x}px`, top: `${y}px`, minWidth: `${r.width}px` });
   menu = m;
   menuAnchor = anchor;
-  if (sm) {
-    // Keep the size at the opening while the search makes the list shorter. The search gets the keys; the pick shows.
-    Object.assign(m.style, { height: `${m.offsetHeight}px`, width: `${m.offsetWidth}px` });
-    m.querySelector<HTMLInputElement>('.sm-find')?.focus();
-    m.querySelector<HTMLElement>('.dm-on')?.scrollIntoView({ block: 'center' });
-    return;
-  }
   (m.querySelector<HTMLButtonElement>('.dm-on') ?? m.querySelector<HTMLButtonElement>('.dm-opt'))?.focus();
 }
 
