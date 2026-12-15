@@ -183,7 +183,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button></span><span class="pool-count"></span><span class="pool-hint">click a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">click a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
@@ -527,5 +527,19 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
 
   draw();
   show(selected);
+  // the dead transmitters (BCP-008): a red light with their names (user, 2026-12-14: "the bcp-008 should trigger a
+  // dead event... and then flag it with a red light"); a click puts it out
+  const deadEl = win.querySelector<HTMLElement>('.pool-dead')!;
+  const api = `${tapBase()}/api/bcp008`;
+  void fetch(`${api}/dead`, { cache: 'no-store' }).then((x) => x.json()).then((d: { dead?: { id: string; label: string; at: number }[] }) => {
+    const dead = d.dead ?? [];
+    if (!dead.length) return;
+    const names = dead.map((x) => `${x.label} · ${new Date(x.at * 1000).toLocaleTimeString()}`).join('\n');
+    deadEl.innerHTML = `<button type="button" title="${esc(`${names}\nClick: RESET`)}"><i></i>${dead.length} DEAD: ${esc(dead[0]!.label)}${dead.length > 1 ? ' …' : ''}</button>`;
+    deadEl.firstElementChild!.addEventListener('click', () => {
+      void Promise.all(dead.map((x) => fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reset: `tx:${x.id}` }) })))
+        .then(() => deadEl.replaceChildren()).catch(() => {});
+    });
+  }).catch(() => { /* a Tap without BCP-008 */ });
   void routes().then((x) => { r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); show(selected); });
 }
