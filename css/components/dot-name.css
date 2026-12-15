@@ -205,8 +205,10 @@ select.dm-hidden-select { display: none !important; }
 .pool-dot.pool-barred { opacity: 0.35; }
 .pool-bar { stroke: #ff3b2f; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
 .pool-why { color: #ffd23f; }
-.pool-kind { fill: rgba(255, 255, 255, 0.035); stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.5; pointer-events: none; }
+.pool-kind { fill: rgba(255, 255, 255, 0.035); stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.5; cursor: zoom-in; }
 .pool-kind-name { fill: #fff; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-anchor: middle; }
 .pool-dead button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; font-size: 12px; text-transform: uppercase; }
 .pool-dead button:focus-visible { outline: 1px solid #fff; }
 .pool-dead i { width: 11px; height: 11px; border-radius: 50%; background: #ff2a1f; box-shadow: 0 0 8px #ff2a1f; }
+.pool-bubble, .pool-fam-name { cursor: zoom-in; }
+.pool-bubble.pool-open { cursor: zoom-out; fill-opacity: 0.14; }

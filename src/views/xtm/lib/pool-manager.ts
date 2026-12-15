@@ -149,6 +149,7 @@ const KINDS: [string, RegExp][] = [
   ['NETWORK + INPUTS', /^wbs-(rx|network|ndi|tap-card|flow-browser|flow-master|in-|bt)/],
   ['ROUTER', /^wbs-router/],
   ['PLACES', /^wbs-[a-z]+-(mix|zone)(-|$)/],
+  ['PLUGINS + MXL', /^[0-9a-f]{8}-[0-9a-f]{4}-/], // REAPER's tracks (MXL Bridge) and other MXL programs: their ids are UUIDs
 ];
 /** Gives the flow id in a picker's value. Why: the router writes a flow as "mxl:<id>" and "rxs:mxl:<id>". */
 const idOf = (v: string): string => v.replace(/^rxs:/, '').replace(/^mxl:/, '');
@@ -183,7 +184,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">click a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">click a circle: spread it out · a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
@@ -228,6 +229,25 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     for (const v of l.members) for (const ch of r.console.get(v) ?? []) { const t = r.tapes.get(ch); if (t) return t; }
     const ch = l.members.flatMap((v) => r.console.get(v) ?? [])[0];
     return ch ? `CH ${ch}` : 'NO TAPE';
+  };
+  /** The group that a click spread out ('' none). */
+  let opened = '';
+  const bubbleKey = (b: { region: Region; fam: string }) => `${b.region}|${b.fam}`;
+  /**
+   * Places the flows of one group in rows, by name, each with room for its whole name.
+   * Why: user, 2026-12-14: "clicking a circle should spread the group out" (the names lay over each other).
+   */
+  const spread = (ls: Lineage[]) => {
+    const wide = (l: Lineage) => Math.max(2 * l.r, ...l.members.map((v) => shortName(spots.get(v)!).length * 3.2)) + 10;
+    const w = Math.max(...ls.map(wide)), h = Math.max(...ls.map((l) => 2 * l.r)) + 16;
+    const sorted = [...ls].sort((a, b) => spots.get(a.root)!.c.label.localeCompare(spots.get(b.root)!.c.label, undefined, { numeric: true }));
+    const cols = Math.max(1, Math.round(Math.sqrt((sorted.length * h) / w)));
+    const rows = Math.ceil(sorted.length / cols);
+    sorted.forEach((l, i) => {
+      const row = Math.floor(i / cols), inRow = row === rows - 1 ? sorted.length - row * cols : cols;
+      l.x = ((i % cols) - (inRow - 1) / 2) * w;
+      l.y = (row - (rows - 1) / 2) * h;
+    });
   };
   const layout = () => {
     // spots and their lineage (a rack's output from its source wins over the name)
@@ -293,7 +313,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       bubbles.set(k, b);
     }
     for (const b of bubbles.values()) {
-      pack(b.lines, 0, 0, () => true, 3);
+      if (bubbleKey(b) === opened) spread(b.lines);
+      else pack(b.lines, 0, 0, () => true, 3);
       const e = enclose(b.lines, 10);
       for (const l of b.lines) { l.x -= e.x; l.y -= e.y; }
       b.r = Math.max(e.r, 26);
@@ -350,7 +371,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
    * inside... filter that out"): the group's words off the front, the channel count off the end; a flow made from
    * another shows only what was done to it (".GATED.EQUALIZED" → "GATED › EQUALIZED").
    */
-  const bare = (l: string) => l.replace(/\s*\([^()]*\)\s*$/, '').trim();
+  // (the router's pickers add the writer's age and id to a name: "MASTER · 6m · mxl:…"; the details keep them)
+  const bare = (l: string) => l.replace(/ · \d+[smhd]( · .*)?$/, '').replace(/\s*\([^()]*\)\s*$/, '').trim();
   const chOf = (l: string) => l.match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
   const shortName = (s: Spot): string => {
     let n = bare(s.c.label);
@@ -382,7 +404,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     el('text', { x: 40, y: L.poolTop + 22, class: 'pool-region pool-left' }, svg).textContent = REGION_NAME.pool;
     // the kinds: similar groups in one circle
     for (const k of L.kinds) {
-      el('circle', { cx: k.x, cy: k.y, r: k.r, class: 'pool-kind' }, svg);
+      el('circle', { cx: k.x, cy: k.y, r: k.r, class: 'pool-kind', 'data-kind': k.name }, svg);
       el('text', { x: k.x, y: k.y - k.r - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
     }
     // the same group in two regions: joined
@@ -392,7 +414,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // the groups, their lineages, their flows
     for (const b of L.bubbles) {
       const g = el('g', { transform: `translate(${b.x} ${b.y})`, class: 'pool-fam' }, svg);
-      el('circle', { r: b.r, fill: colour(b.fam), class: 'pool-bubble', stroke: colour(b.fam) }, g);
+      el('circle', { r: b.r, fill: colour(b.fam), class: `pool-bubble${bubbleKey(b) === opened ? ' pool-open' : ''}`, stroke: colour(b.fam), 'data-group': bubbleKey(b) }, g);
       el('text', { y: -b.r - 4, class: 'pool-fam-name', fill: colour(b.fam) }, g).textContent = `${b.fam} (${b.lines.reduce((n, l) => n + l.members.length, 0)})`;
       for (const l of b.lines) {
         const lg = el('g', { transform: `translate(${l.x} ${l.y})` }, g);
@@ -409,7 +431,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
           if (barred.has(v)) el('line', { x1: s.x - s.r - 1.5, y1: s.y + s.r + 1.5, x2: s.x + s.r + 1.5, y2: s.y - s.r - 1.5, class: 'pool-bar' }, lg);
           const t = el('text', { x: s.x, y: s.y + s.r + 7, class: 'pool-dot-name' }, lg);
           const name = shortName(s);
-          t.textContent = name.length > 22 ? `${name.slice(0, 21)}…` : name;
+          t.textContent = name.length > 22 && bubbleKey(b) !== opened ? `${name.slice(0, 21)}…` : name;
         }
       }
     }
@@ -500,11 +522,38 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   // the canvas: click, double-click, zoom, drag
   win.querySelectorAll<HTMLButtonElement>('.pool-views [data-view]').forEach((b) => b.addEventListener('click', () => {
     by = b.dataset.view as typeof by;
+    opened = '';
     win.querySelectorAll('.pool-views [data-view]').forEach((x) => x.classList.toggle('on', x === b));
     draw();
     show(selected);
   }));
-  canvas.addEventListener('click', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v) show(v); });
+  /** Shows the circle `c` as large as the window takes. */
+  const zoomTo = (c: Element | null | undefined) => {
+    if (!c || !svg) return;
+    const b = c.getBoundingClientRect(), s = svg.getBoundingClientRect(), m = (svg.getScreenCTM() as DOMMatrix).inverse();
+    const at = new DOMPoint(b.left + b.width / 2, b.top + b.height / 2).matrixTransform(m);
+    const size = b.width * m.a * 1.14, k = s.width / s.height;
+    const w = k > 1 ? size * k : size, h = w / k;
+    setView({ x: at.x - w / 2, y: at.y - h / 2, w, h });
+  };
+  /** Spreads the group `key` out and shows it; the open one closes. */
+  const openGroup = (key: string) => {
+    opened = opened === key ? '' : key;
+    draw();
+    show(selected);
+    if (opened) zoomTo(svg?.querySelector('.pool-open'));
+  };
+  let moved = false;
+  canvas.addEventListener('click', (e) => {
+    const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v;
+    if (v) { show(v); return; }
+    if (moved) return; // the end of a drag
+    // The drag holds the pointer, so the click names the canvas: look at what is under it.
+    const at = document.elementFromPoint(e.clientX, e.clientY);
+    const group = at?.closest<SVGElement>('.pool-fam')?.querySelector<SVGElement>('[data-group]')?.dataset.group;
+    if (group) openGroup(group);
+    else if (at?.matches('.pool-kind')) zoomTo(at);
+  });
   canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !blocked(v)) choose(v); });
   canvas.addEventListener('keydown', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && e.key === 'Enter') show(v); });
   canvas.addEventListener('wheel', (e) => {
@@ -517,9 +566,11 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     setView({ x: px - ((px - view.x) * w) / view.w, y: py - ((py - view.y) * h) / view.h, w, h });
   }, { passive: false });
   let drag: { x: number; y: number; v: typeof view } | null = null;
-  canvas.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.pool-dot')) return; drag = { x: e.clientX, y: e.clientY, v: view }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.pool-dot')) return; moved = false; drag = { x: e.clientX, y: e.clientY, v: view }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
     if (!drag || !svg) return;
+    if (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; // a click, not yet a drag
+    moved = true;
     const s = svg.getBoundingClientRect();
     setView({ ...drag.v, x: drag.v.x - ((e.clientX - drag.x) / s.width) * drag.v.w, y: drag.v.y - ((e.clientY - drag.y) / s.height) * drag.v.h });
   });
