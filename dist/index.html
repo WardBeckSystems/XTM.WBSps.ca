@@ -26,6 +26,47 @@
     })();
     if (location.protocol === 'http:' &&!/^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/i.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);
   </script>
+  <!-- The looks by name (#153; the one table: docs/DESIGN.md §4). Each look has one address name (#faders/wbs-dark). The
+       name of its file in css/themes/ is accepted too (wbs-com, mccurdy-ca, mccurdy-com) and the address is rewritten to
+       the one name before anything else reads it, so every reader below and in src/ meets one name. The same list is in
+       src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
+  <script>
+    (function () {
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk'];
+      var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
+      var PARAMS = ['mode', 'console', 'theme'];
+      /** The address name of a look, from that name or its file's name; null when it names no look. */
+      window.xtmLookOf = function (name) {
+        if (Object.prototype.hasOwnProperty.call(LOOK_ALIASES, name)) return LOOK_ALIASES[name];
+        return LOOKS.indexOf(name) >= 0 ? name : null;
+      };
+      /** The look a link asks for: ?mode=, ?console=, ?theme=, #look or #view/look, else null. #mxl alone is the
+          transmitters view, not the MXL look. Why: xtmBootSkin and the boot code at the end of <body> (it keeps a
+          link's look for the next visit) read the same answer. */
+      window.xtmLinkSkin = function () {
+        var q = new URLSearchParams(location.search), parts = location.hash.slice(1).split('/');
+        var asked = q.get('mode') || q.get('console') || q.get('theme') || (parts[0] === 'mxl' ? '' : parts[0]);
+        var look = window.xtmLookOf(asked);
+        // the address the views write (#data/mxl) carries the look after the view (user, 2026-12-06: "mxl theme not applying")
+        for (var i = 1; !look && i < parts.length; i++) look = window.xtmLookOf(parts[i].split(/[^\w-]/)[0]);
+        return look;
+      };
+      /** Writes the one address name in place of a file's name, in the # and in ?mode= ?console= ?theme=. */
+      function oneName() {
+        try {
+          var hash = '#' + location.hash.slice(1).split('/').map(function (s) { return window.xtmLookOf(s) || s; }).join('/');
+          var q = new URLSearchParams(location.search), search = location.search;
+          PARAMS.forEach(function (k) {
+            var look = window.xtmLookOf(q.get(k));
+            if (look && look !== q.get(k)) { q.set(k, look); search = '?' + q.toString(); }
+          });
+          if (search !== location.search || (location.hash && hash !== location.hash)) history.replaceState(history.state, '', location.pathname + search + (location.hash ? hash : ''));
+        } catch (e) { /* file: or an old browser: xtmLinkSkin still knows the name */ }
+      }
+      oneName();
+      window.addEventListener('hashchange', oneName); // the first listener: the views' own come after it
+    })();
+  </script>
   <!-- SESSION ONLY keeps nothing (audit 2.8, #35): the page and its module repos write settings straight to
        localStorage; with SESSION ONLY chosen every one of them lands in sessionStorage instead, so nothing is left after
        a restart. First of all scripts, before any setting is read. Kept as they are: the consent choice and LOGIC's
@@ -79,8 +120,9 @@
     // a link to another view (#coms-ANNOUNCER2) never shows the loudness meter first (user, 2026-12-12: "i see the
     // loudness meter first"): the default stage stays hidden until the switcher shows the view asked for
     (function() {
-      var v = ((location.hash.slice(1).split('/')[0] || '').split('+')[0] || '').split('-')[0];
-      if (v && v !== 'loudness' && !/^(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|apk|wbs-uk)$/.test(v)) {
+      var head = location.hash.slice(1).split('/')[0], v = head.split('+')[0].split('-')[0];
+      // (a look alone, #wbs-dark, is the loudness view in that look; #mxl is the transmitters view)
+      if (v && v !== 'loudness' && (head === 'mxl' || !xtmLookOf(head))) {
         document.documentElement.classList.add('xtm-boot-view');
         var st = document.createElement('style');
         st.textContent = 'html.xtm-boot-view #dbfsStage{display:none!important}';
@@ -90,10 +132,9 @@
     })();
     (function() {
       var host = location.hostname;
-      var params = new URLSearchParams(location.search);
-      var m = params.get('mode') || params.get('console') || params.get('theme') || (location.hash.match(/(?:^#(?!mxl\b)|\/)(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk|wbs-uk)\b/) || [])[1] || location.hash.replace('#', ''); // #mxl alone is the transmitters view, not the MXL skin
-      var isMcLight = m === 'mccurdy-light' || m === 'mccurdy-com' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
-      var isMcDark = m === 'mccurdy-dark' || m === 'mccurdy-ca' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
+      var m = xtmLinkSkin();
+      var isMcLight = m === 'mccurdy-light' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
+      var isMcDark = m === 'mccurdy-dark' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
       var isWbsPs = m === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
 
@@ -139,17 +180,6 @@
        The cascade, first to last: css/xtm.css, the views' CSS (each with its view, tools/view-css-plugin.mjs),
        css/xtm-tail.css, the theme. -->
   <script>
-    /** The skin a link asks for: ?mode=, ?console=, ?theme=, #skin or #view/skin, else null. #mxl alone is the
-        transmitters view, not the MXL skin. Why: xtmBootSkin and the boot code at the end of <body> (it keeps a
-        link's skin for the next visit) read the same answer. */
-    window.xtmLinkSkin = function () {
-      var SKINS = ['mccurdy-light', 'mccurdy-dark', 'wbs-ca', 'wbs-dark', 'mxl', 'apk', 'wbs-uk'];
-      var params = new URLSearchParams(location.search);
-      var hashHead = location.hash.slice(1).split("/")[0];
-      var urlMode = params.get("mode") || params.get("console") || params.get("theme") || (hashHead === "mxl" ? "" : hashHead);
-      // the address the views write (#data/mxl) carries the skin after the view (user, 2026-12-06: "mxl theme not applying")
-      return SKINS.indexOf(urlMode) >= 0 ? urlMode : (location.hash.match(/\/(wbs-ca|wbs-dark|mccurdy-dark|mccurdy-light|mxl|apk|wbs-uk)\b/) || [])[1] || null;
-    };
     /** The skin the page opens in. Domain self-awareness:
           a link's skin wins; a language path (/fr-CA) is MXL (the Rosetta Stone speaks only in MXL);
           wbsps.ca opens in the viewer's last skin; mediaexchangelayer.com is MXL (user, 2026-12-05);
@@ -160,20 +190,17 @@
         applies the same one (applyMode(xtmBootSkin())). */
     window.xtmBootSkin = function () {
       var host = location.hostname;
-      var params = new URLSearchParams(location.search);
-      var hashHead = location.hash.slice(1).split("/")[0];
-      var urlMode = params.get("mode") || params.get("console") || params.get("theme") || (hashHead === "mxl" ? "" : hashHead);
       var linkSkin = xtmLinkSkin();
       var saved = null;
       try { saved = localStorage.getItem("xtm.mode"); } catch (e) {}
       if (linkSkin) return linkSkin;
       if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
-      if (/(^|\.)wbsps\.ca$/i.test(host) && ['mccurdy-light', 'mccurdy-dark', 'wbs-ca', 'wbs-dark', 'mxl', 'apk', 'wbs-uk'].indexOf(saved) >= 0) return saved;
+      if (/(^|\.)wbsps\.ca$/i.test(host) && xtmLookOf(saved)) return xtmLookOf(saved);
       if (/(^|\.)mediaexchangelayer\.com$/i.test(host)) return 'mxl';
       if (/(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host)) return 'wbs-ca';
       if (/(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host)) return 'wbs-dark';
-      if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host) || urlMode === "mccurdy-com") return 'mccurdy-light';
-      if (/(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host) || urlMode === "mccurdy-ca") return 'mccurdy-dark';
+      if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host)) return 'mccurdy-light';
+      if (/(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host)) return 'mccurdy-dark';
       try {
         return saved || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
       } catch (e) {
@@ -305,17 +332,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-DwrBlydQ.js"></script>
+  <script type="module" crossorigin src="./assets/main-BJNLK1iC.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
+  <link rel="modulepreload" crossorigin href="./assets/knob-drag-Atos-2Sg.js">
+  <link rel="modulepreload" crossorigin href="./assets/statebase-CaQvOWNM.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-name-B35oEeNX.js">
-  <link rel="modulepreload" crossorigin href="./assets/pg-fader-DlW1X_Q6.js">
-  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-ClEQf0St.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-BerjXixk.js">
+  <link rel="modulepreload" crossorigin href="./assets/lazy-options-Bnfe5AYM.js">
+  <link rel="modulepreload" crossorigin href="./assets/visible-loop-DzxmXXIc.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-CoYWOunf.js">
+  <link rel="modulepreload" crossorigin href="./assets/looks-BvZKCmjc.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-Cp6_6yXF.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-C-rSMGAb.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C_DYieiB.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-  <link rel="modulepreload" crossorigin href="./assets/faders-CYJaRYVP.js">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-Vywhh40Z.css","wbs-dark":"./assets/theme-wbs-dark-JBC-7mX7.css","mxl":"./assets/theme-mxl-DsMhd69-.css","apk":"./assets/theme-apk-NUqUMak-.css","wbs-uk":"./assets/theme-wbs-uk-ohPgDcOr.css","mccurdy-dark":"./assets/theme-mccurdy-dark-HlfXHS6S.css","mccurdy-light":"./assets/theme-mccurdy-light-zneiU3GF.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Bg1jFy8Y.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-qVQtimv3.css";window.XTM_MAIN_CSS="./assets/main-DzMOkhJO.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  <link rel="modulepreload" crossorigin href="./assets/faders-f13ZMTlJ.js">
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-phwakwGU.css","wbs-dark":"./assets/theme-wbs-dark-259LiV2r.css","mxl":"./assets/theme-mxl-sa59oa00.css","apk":"./assets/theme-apk-8aEA7qMy.css","wbs-uk":"./assets/theme-wbs-uk-tWS8r9U6.css","mccurdy-dark":"./assets/theme-mccurdy-dark-HGjtM1gy.css","mccurdy-light":"./assets/theme-mccurdy-light-Tb8vjHgL.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-FM3KLkpY.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-rJLojYkL.css";window.XTM_MAIN_CSS="./assets/main-1VivPjHf.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -1375,7 +1407,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.14-27</span>
+            <span class="build-stamp">v26.12.15</span>
           </div>
         </div>
       </div>
@@ -1508,9 +1540,8 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
       })();
     </script>
-  </main>
 
-  <!-- Cookie / Local Storage Consent Banner -->
+  <!-- Cookie / Local Storage Consent Banner. In <main>, as the footer is, so that an open drop-up stands over it (#152) -->
   <div id="wbsConsentBanner" class="wbs-consent-banner" style="display:none;">
     <div class="consent-content">
       <div class="consent-icon">
@@ -1530,6 +1561,7 @@
       <button type="button" id="btnConsentSession" class="btn-consent-session">SESSION ONLY</button>
     </div>
   </div>
+  </main>
 
   <!-- Application Scripts (Vite + TypeScript + WebAssembly Entrypoint) -->
   <script>
