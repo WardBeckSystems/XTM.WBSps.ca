@@ -9,6 +9,7 @@
 
 import { nextRack } from './lower-unit-switcher';
 import { type AppContext, saveAppConfig } from './app-context';
+import { onConsentBanner } from './consent-banner';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
 import { getMeterKey } from '../../VU.WBSps.ca/web/settings/meter-style';
@@ -152,10 +153,13 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
  * Starts the audio on the first click outside the drawer, if it is not on.
  *
  * Why: the browser starts an AudioContext only after a user gesture.
+ * A press on the memory question does not count: the next press starts the audio (#152, consent-banner.ts).
  */
 export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
   const { model } = ctx;
-  document.addEventListener('pointerdown', async (e: any) => {
+  const unlock = async (e: any) => {
+    if (onConsentBanner(e)) return;
+    document.removeEventListener('pointerdown', unlock);
     if (!sync.isAudioStarted && !e.target.closest('.aux-drawer, #settingsStage')) {
       window.audioReady = true;
       if (window.audioContext && window.audioContext.state === "suspended") {
@@ -166,7 +170,8 @@ export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
         await sync.syncAudioWithHardwareMode(model);
       }
     }
-  }, { once: true, passive: true });
+  };
+  document.addEventListener('pointerdown', unlock, { passive: true });
 }
 
 /** The time (ms) when the INPUT picker opened. Why: the release of that hold must not also select the input. */

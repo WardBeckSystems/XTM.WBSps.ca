@@ -4,7 +4,8 @@
    ------------------------------------------------------------- */
 .wbs-consent-banner {
   position: fixed;
-  bottom: 24px;
+  /* above the footer, so that it covers no footer key; --foot-h is the footer's height (src/app/consent-banner.ts, #152) */
+  bottom: calc(var(--foot-h, 0px) + 8px);
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 48px);
@@ -20,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  z-index: 1000;
+  z-index: 999; /* under an open drop-up of the footer (1000): its keys stay free */
   animation: slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -114,7 +115,6 @@
   .wbs-consent-banner {
     flex-direction: column;
     align-items: stretch;
-    bottom: 12px;
     padding: 12px 14px;
   }
   .consent-buttons {

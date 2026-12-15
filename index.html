@@ -1525,9 +1525,8 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
       })();
     </script>
-  </main>
 
-  <!-- Cookie / Local Storage Consent Banner -->
+  <!-- Cookie / Local Storage Consent Banner. In <main>, as the footer is, so that an open drop-up stands over it (#152) -->
   <div id="wbsConsentBanner" class="wbs-consent-banner" style="display:none;">
     <div class="consent-content">
       <div class="consent-icon">
@@ -1547,6 +1546,7 @@
       <button type="button" id="btnConsentSession" class="btn-consent-session">SESSION ONLY</button>
     </div>
   </div>
+  </main>
 
   <!-- Application Scripts (Vite + TypeScript + WebAssembly Entrypoint) -->
   <script>

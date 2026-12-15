@@ -13,6 +13,7 @@
  */
 
 import type { AppContext } from './app-context';
+import { onConsentBanner } from './consent-banner';
 import type { AudioSync } from './audio-sync';
 import { fullDeviceList } from './device-selector';
 
@@ -256,7 +257,8 @@ function reaches(ctx: AppContext, id: string): boolean {
 export function huntInput(ctx: AppContext, sync: AudioSync): void {
   let tapWas = false, triedAt = 0, armed = false;
   const live = () => navigator.onLine && document.visibilityState === 'visible' && ctx.model.power && ctx.model.selectedInput > 0;
-  const onGesture = () => {
+  const onGesture = (e: Event) => {
+    if (onConsentBanner(e)) return; // The answer to the memory question first (#152).
     armed = false;
     removeEventListener('pointerdown', onGesture, true);
     removeEventListener('keydown', onGesture, true);
