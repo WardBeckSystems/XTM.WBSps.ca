@@ -23,6 +23,7 @@ import { PlaceView } from './view';
 import { placeOf } from './pick-floor';
 import type { Catalogue, Field } from './pick-field';
 import { tapBase } from '../../core/tap-base';
+import { lookOf } from '../../core/looks';
 import { pickKey } from './pick-list';
 import { onState } from '../../state/statebase';
 
@@ -35,8 +36,6 @@ export { pickList } from './pick-list';
 const DAEMON = tapBase();
 
 
-/** The skins that can be in the address before the field. */
-const SKINS = ['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk', 'wbs-uk'];
 /** Gives a name in lower case with only letters and digits. */
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 /** Gives the view of the first part of the address (without +… and -n). */
@@ -60,7 +59,7 @@ export function fieldFromHash(view: string, cat: Catalogue): Field | null {
   let segs: string[];
   try { segs = decodeURIComponent(location.hash.slice(1)).split('/'); } catch { return null; }
   if (viewOf(segs[0] ?? '') !== view) return null;
-  const want = segs.slice(1).find((x) => x && !SKINS.includes(x));
+  const want = segs.slice(1).find((x) => x && !lookOf(x));
   if (!want) return null;
   const n = norm(want);
   const exact = cat.fields.find((f) => norm(f.key) === n || norm(f.name) === n);
@@ -74,7 +73,7 @@ const slugOf = (f: Field) => f.name.toLowerCase().replace(/(^|[\s-])([a-z])/g, (
 function sayField(view: string, f: Field): void {
   const segs = location.hash.slice(1).split('/');
   if (viewOf(segs[0] ?? '') !== view) return;
-  const skin = SKINS.includes(segs[1] ?? '') ? segs[1] : '';
+  const skin = lookOf(segs[1]) ?? '';
   const want = `#${segs[0]}${skin ? `/${skin}` : ''}/${slugOf(f)}`;
   if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
 }

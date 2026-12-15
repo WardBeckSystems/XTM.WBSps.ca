@@ -467,6 +467,25 @@ APK.audio keeps its own racks.
    APK.audio (`apk`), McCurdyRadio.ca (`mccurdy-ca`), McCurdyRadio.com (`mccurdy-com`), British Ward Beck (`wbs-uk`). A theme rule lives only in its file, so one theme
    can change without touching another; no `body:not(...)`, no multi-theme `:is()`. `node tools/check-themes.mjs`
    enforces it before every build.
+
+   **The names of each look** (#153, 2026-12-14). The address name is the one that the address shows, `applyMode` takes
+   and `xtm.mode` keeps. A link may use the file's name too: the page opens the same look and writes the address name
+   back (`#faders/wbs-com` → `#faders/wbs-dark`), also in `?theme=`, `?mode=`, `?console=` and in `controls.html`.
+
+   | Look (label) | Address name | Also accepted | File in `css/themes/` | Class on `<body>` |
+   |---|---|---|---|---|
+   | Ward-Beck.ca | `wbs-ca` | | `wbs-ca.css` | `theme-wbs-ca` |
+   | Ward-Beck.com | `wbs-dark` | `wbs-com` | `wbs-com.css` | `theme-wbs-dark` |
+   | MXL | `mxl` | | `mxl.css` | `theme-mxl` |
+   | APK.audio | `apk` | | `apk.css` | `theme-apk` |
+   | McCurdyRadio.ca | `mccurdy-dark` | `mccurdy-ca` | `mccurdy-ca.css` | `theme-mccurdy-dark` |
+   | McCurdyRadio.com | `mccurdy-light` | `mccurdy-com` | `mccurdy-com.css` | `theme-mccurdy` (the clock window: `theme-mccurdy-light`) |
+   | British Ward Beck | `wbs-uk` | | `wbs-uk.css` | `theme-wbs-uk` |
+
+   `#mxl` alone is the transmitters view, not the look. A look the site already wears is left out of its address
+   (`#faders` on Ward-Beck.com). A name that is no look is dropped from the address, and the page opens in the look it
+   has without one. The list is in the head of `index.html` (before any other reader) and in `src/core/looks.ts`;
+   `node tools/check-themes.mjs` fails when they, or the files, differ.
 2. **Every view follows the theme.** No hex colours in view code; use the theme's tokens (canvas code reads them with
    `getComputedStyle`). Each theme is a material: Ward-Beck.ca aluminium and M460 grey, Ward-Beck.com black, MXL
    blue, McCurdy paper and studio blue, British Ward Beck navy slate and anodised aluminium.

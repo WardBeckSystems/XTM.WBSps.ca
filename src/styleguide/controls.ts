@@ -49,6 +49,7 @@ import { renderPhaseLedRow } from '../../Phase.WBSps.ca/web/skins/wbs/phase-leds
 import { installFormNames } from '../core/form-names';
 installFormNames();
 import { MC_PHASE_WINDOW } from '../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
+import { lookOf } from '../core/looks';
 import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { ELMA_KNOB, mixStrip } from '../../WebRouter/src/ams81';
 
@@ -336,7 +337,7 @@ function build(): void {
   });
   let mode = new URLSearchParams(location.search).get('theme');
   if (!mode) try { mode = localStorage.getItem('xtm.mode'); } catch { /* private */ }
-  applyTheme(mode || 'wbs-ca');
+  applyTheme(lookOf(mode) ?? 'wbs-ca'); // ?theme=wbs-com too: the file's name (#153)
   // In styleguide.html § 06, tell the frame the height of the library.
   if (parent !== window) {
     const say = () => parent.postMessage({ clHeight: document.documentElement.scrollHeight }, '*');

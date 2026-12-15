@@ -5,6 +5,8 @@
  *
  *  - no stylesheet outside css/themes/ may name a theme class (.theme-…);
  *  - every selector in css/themes/<theme>.css names its own theme's class, and no other theme's;
+ *  - each look has one address name, and its theme file's name opens it too (#153): the lists of index.html and
+ *    src/core/looks.ts are those of tools/theme-css-plugin.mjs THEMES;
  *  - css/xtm.css and css/xtm-tail.css do not import a theme (#45): the page loads only the theme it shows
  *    (index.html xtmThemeCss, tools/theme-css-plugin.mjs), and each theme of the plugin has its file here.
  *  - The checks cover css/xtm.css, css/xtm-tail.css, the views' CSS (tools/view-css-plugin.mjs VIEW_CSS: each loads
@@ -77,6 +79,18 @@ for (const [mode, t] of Object.entries(MODES)) if (!THEMES[t]) bad.push(`tools/t
 for (const t of Object.keys(THEMES)) {
   if (!fs.existsSync(path.join(themeDir, t))) bad.push(`css/themes/${t}: missing`);
   else if (!Object.values(MODES).includes(t)) bad.push(`css/themes/${t}: no mode loads it (tools/theme-css-plugin.mjs THEMES)`);
+}
+// the looks' names (#153): the address name → its file's name is the alias where the two differ
+const looksWant = Object.keys(MODES).sort().join(' ');
+const aliasWant = Object.entries(MODES).map(([mode, t]) => [t.replace('.css', ''), mode]).filter(([f, m]) => f !== m).map((x) => x.join('=')).sort().join(' ');
+for (const f of ['index.html', 'src/core/looks.ts']) {
+  const src = fs.readFileSync(path.join(root, f), 'utf8');
+  const names = (s = '') => [...s.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+  const looks = names(src.match(/\bLOOKS = \[([^\]]*)\]/)?.[1]).sort().join(' ');
+  const pairs = names(src.match(/\bLOOK_ALIASES\b[^=]*= \{([^}]*)\}/)?.[1]);
+  const alias = pairs.flatMap((n, i) => (i % 2 ? [] : [`${n}=${pairs[i + 1]}`])).sort().join(' ');
+  if (looks !== looksWant) bad.push(`${f}: LOOKS is "${looks}", the themes are "${looksWant}" (#153)`);
+  if (alias !== aliasWant) bad.push(`${f}: LOOK_ALIASES is "${alias}", the theme files give "${aliasWant}" (#153)`);
 }
 const sheets = [...files, ...Object.keys(THEMES).map((t) => path.join(themeDir, t)).filter((f) => fs.existsSync(f))];
 

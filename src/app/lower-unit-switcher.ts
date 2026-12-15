@@ -73,6 +73,7 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
+import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
 import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
@@ -1479,10 +1480,12 @@ export function initLowerUnitSwitcher(): void {
     // Each view has its own address (#routing, #receivers …): a refresh or a shared link opens it
     // …followed by the skin (#routing/wbs-ca), so the link reproduces the console
     // …and what is open in it (#filters/mxl/m462: that module's deep settings), kept while the view stays
-    const [was, hSkin0 = '', ...open0] = hashNow().slice(1).split('/');
-    // a SPORTS / PLACES field right after the view (#sports/Biathlon: pick.ts) is not a skin
-    const notSkin = !!hSkin0 && !['wbs-ca', 'wbs-dark', 'mccurdy-dark', 'mccurdy-light', 'mxl', 'apk', 'wbs-uk'].includes(hSkin0);
-    const hSkin = notSkin ? '' : hSkin0, open = notSkin ? [hSkin0, ...open0] : open0;
+    const [was, ...parts] = hashNow().slice(1).split('/');
+    const hSkin = parts.map(lookOf).find(Boolean) ?? '';
+    // right after the view, in the look's place: a SPORTS / PLACES field (#sports/Biathlon: pick.ts) or a module
+    // (#filters/m462) is what is open; any other name is a look that does not exist, and goes (#153)
+    const opens = (s: string) => mode === 'sports' || mode === 'places' || /^[a-z]+-?\d[\w.-]*$/i.test(s) || /^(sonic|remt)$/i.test(s);
+    const open = parts.filter((s, i) => s && !lookOf(s) && (i > 0 || opens(s)));
     let skin = hSkin;
     try { skin = skin || localStorage.getItem('xtm.mode') || ''; } catch {}
     // the skin the site already wears is not said again (user, 2026-12-12: "I'm already on .ca so that is redundant")
@@ -1492,7 +1495,7 @@ export function initLowerUnitSwitcher(): void {
     const at = (v: LowerUnitMode, p: number) => `${v}${p ? `-${tabId(v, p)}` : ''}`;
     const slots = two ? [...(rackA !== mode ? [`a=${at(rackA, pageA)}`] : []), `b=${at(rackB, pageB)}`, ...(quad && rackL !== 'loudness' ? [`l=${at(rackL, pageL)}`] : [])] : [];
     const view = [at(mode, page), ...slots].join('+');
-    const rest = was.split('+')[0] === view.split('+')[0] ? open.filter(Boolean) : [];
+    const rest = was.split('+')[0] === view.split('+')[0] ? open : [];
     const compact = !skin && rest.length && (mode === 'sports' || mode === 'places');
     const want = compact ? `#${view}${rest.map((r) => `/${r}`).join('')}` : `#${view}${skin || rest.length ? `/${skin}` : ''}${rest.map((r) => `/${r}`).join('')}`;
     // …written once a burst of switches is over, when the page is idle (#86); xtm-address is sent then
