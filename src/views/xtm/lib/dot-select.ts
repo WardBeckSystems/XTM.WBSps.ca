@@ -13,8 +13,8 @@
  * the page (hundreds, almost all in hidden views) at 6-8 ms each time.
  */
 import { setDotName } from './dot-name';
-import { STREAM_MANAGER_MIN } from './stream-manager';
-import { buildPoolManager } from './pool-manager';
+import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
+import { buildPoolManager, isFlowList } from './pool-manager';
 import { fillOptions, ensureOption, initLazyOptions } from './lazy-options';
 import { onShown } from '../../../modules/visible-loop';
 
@@ -71,9 +71,10 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   m.setAttribute('role', 'listbox');
   m.setAttribute('aria-label', label);
   // A long list without groups from the view: the STREAM MANAGER (families, outputs below their source, type to find).
-  const sm = choices.length >= STREAM_MANAGER_MIN; // grouped lists too (user, 2026-12-14: "these should use the pool manager as well")
+  const sm = choices.length >= STREAM_MANAGER_MIN && !choices.some((c) => c.group);
   // A long list of flows: the POOL MANAGER window (user, 2026-12-14), with the STREAM MANAGER list at its side.
-  if (sm) {
+  // Grouped lists of flows too (the RX-8: "these should use the pool manager as well"); not carts, keys or places.
+  if (choices.length >= STREAM_MANAGER_MIN && isFlowList(choices)) {
     const own = owner instanceof HTMLElement ? owner : anchor;
     const dest = { ch: own.dataset.mfCh ? +own.dataset.mfCh : undefined, group: own.dataset.sgGroup ? +own.dataset.sgGroup : undefined };
     buildPoolManager(m, choices, current, (v) => { close(); pick(v); }, close, dest);
@@ -83,8 +84,9 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
     m.querySelector<HTMLInputElement>('.sm-find')?.focus();
     return;
   }
+  if (sm) buildStreamManager(m, choices, current, (v) => { close(); pick(v); });
   let group: string | undefined;
-  for (const c of choices) {
+  if (!sm) for (const c of choices) {
     if (c.group !== group) {
       group = c.group;
       if (group) { const h = document.createElement('b'); h.textContent = group; m.appendChild(h); }
@@ -110,6 +112,13 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   Object.assign(m.style, { left: `${x}px`, top: `${y}px`, minWidth: `${r.width}px` });
   menu = m;
   menuAnchor = anchor;
+  if (sm) {
+    // Keep the size at the opening while the search makes the list shorter. The search gets the keys; the pick shows.
+    Object.assign(m.style, { height: `${m.offsetHeight}px`, width: `${m.offsetWidth}px` });
+    m.querySelector<HTMLInputElement>('.sm-find')?.focus();
+    m.querySelector<HTMLElement>('.dm-on')?.scrollIntoView({ block: 'center' });
+    return;
+  }
   (m.querySelector<HTMLButtonElement>('.dm-on') ?? m.querySelector<HTMLButtonElement>('.dm-opt'))?.focus();
 }
 

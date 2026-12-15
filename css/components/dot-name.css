@@ -205,3 +205,5 @@ select.dm-hidden-select { display: none !important; }
 .pool-dot.pool-barred { opacity: 0.35; }
 .pool-bar { stroke: #ff3b2f; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
 .pool-why { color: #ffd23f; }
+.pool-kind { fill: rgba(255, 255, 255, 0.035); stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.5; pointer-events: none; }
+.pool-kind-name { fill: #fff; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-anchor: middle; }

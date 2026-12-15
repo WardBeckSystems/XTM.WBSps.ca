@@ -104,6 +104,9 @@ interface Lineage { root: string; members: string[]; region: Region; fam: string
 /** The flows of one group in one region. */
 interface Bubble { fam: string; region: Region; lines: Lineage[]; x: number; y: number; r: number }
 
+/** The groups of one kind, in one circle of the pool. */
+interface Kind { name: string; bs: Bubble[]; x: number; y: number; r: number }
+
 /** Places circles `items` (largest first) on a spiral from (cx, cy) where `inside` allows and none overlap. Returns false when one did not fit. */
 function pack<T extends { x: number; y: number; r: number }>(items: T[], cx: number, cy: number, inside: (x: number, y: number, r: number) => boolean, pad = 4, reach = 4000): boolean {
   const placed: T[] = [];
@@ -129,6 +132,40 @@ function enclose(cs: { x: number; y: number; r: number }[], pad: number): { x: n
   const x = cs.reduce((s, c) => s + c.x, 0) / cs.length, y = cs.reduce((s, c) => s + c.y, 0) / cs.length;
   return { x, y, r: Math.max(...cs.map((c) => Math.hypot(c.x - x, c.y - y) + c.r)) + pad };
 }
+
+/**
+ * The kinds of flow, by what makes them (the start of the id): similar groups stand together in one bigger circle.
+ *
+ * Why: user, 2026-12-14: "these larger groups can be groups... some are intercoms... some are filters... the venns
+ * dont need to be perfect, similarities". The first match wins.
+ */
+const KINDS: [string, RegExp][] = [
+  ['INTERCOM', /^wbs-(coms|matrix|paging)-/],
+  ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
+  ['CONSOLE', /^wbs-(faders|premix|a\d|pod-pod)/],
+  ['TIMING', /^wbs-ltc/],
+  ['PLAYBACK', /^wbs-(carts|loops|cld|sprockets|cinema)/],
+  ['TONES + TESTS', /^wbs-flow-(ref-tone|bit-spitter|8ch)/],
+  ['NETWORK + INPUTS', /^wbs-(rx|network|ndi|tap-card|flow-browser|flow-master|in-|bt)/],
+  ['ROUTER', /^wbs-router/],
+  ['PLACES', /^wbs-[a-z]+-(mix|zone)(-|$)/],
+];
+/** Gives the flow id in a picker's value. Why: the router writes a flow as "mxl:<id>" and "rxs:mxl:<id>". */
+const idOf = (v: string): string => v.replace(/^rxs:/, '').replace(/^mxl:/, '');
+/** Tells if a list is a list of flows (three or more). Why: long lists of carts, keys or controls are not streams. */
+export const isFlowList = (choices: DotChoice[]): boolean =>
+  choices.filter((c) => /^wbs-|^[0-9a-f]{8}-[0-9a-f]{4}-/.test(idOf(c.value)) || /^(rxs:|mxl:)/.test(c.value)).length >= 3;
+
+/** Writes the flow ids of `r` as the values of this picker. Why: the spots are found by value. */
+function asValues(r: Routes, values: Iterable<string>): Routes {
+  const val = new Map([...values].map((v) => [idOf(v), v]));
+  const to = (id: string) => val.get(id) ?? id;
+  const keys = <T>(m: Map<string, T>) => new Map([...m].map(([k, x]) => [to(k), x]));
+  return { ...r, console: keys(r.console), racks: keys(r.racks), made: new Map([...r.made].map(([k, x]) => [to(k), { ...x, from: to(x.from) }])) };
+}
+
+/** Gives the kind of a flow (else its list's own group, else OTHERS). */
+const kindOf = (c: DotChoice): string => KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
 
 /** The colour of group number `i`. */
 const hue = (i: number) => `hsl(${(i * 137.5) % 360} 70% 58%)`;
@@ -242,7 +279,11 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // the group of each lineage, by the view (user, 2026-12-14: "there should be a few views in the vens... by name,
     // by rack, by masking tape"): NAME its family; RACK the racks its generations went through (M467 › M462B › M466);
     // MASKING TAPE the tape of a console channel that plays one of it
-    for (const l of lines.values()) l.fam = groupOf(l);
+    for (const l of lines.values()) {
+      l.fam = groupOf(l);
+      // nothing to say by rack / by tape: its kind, not one circle of everything
+      if (l.fam === 'NOT PROCESSED' || l.fam === 'NO TAPE') l.fam = kindOf(spots.get(l.root)!.c);
+    }
     // the bubbles: a group in a region
     const bubbles = new Map<string, Bubble>();
     for (const l of lines.values()) {
@@ -282,13 +323,26 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // the pool: shelves under the Venn, as wide as it
     const W = Math.max(cx2 + RR + 40, 900);
     let x = 40, y = cy + RR + 120, shelf = 0;
-    const pool = [...bubbles.values()].filter((b) => b.region === 'pool').sort((a, b) => b.r - a.r);
+    const pool = [...bubbles.values()].filter((b) => b.region === 'pool');
+    // by name: the groups of a kind packed in one circle; by rack / by tape a bubble is a kind already
+    const byKind = new Map<string, Bubble[]>();
     for (const b of pool) {
-      if (x + 2 * b.r > W - 20) { x = 40; y += shelf + 14; shelf = 0; }
-      b.x = x + b.r; b.y = y + b.r; x += 2 * b.r + 14; shelf = Math.max(shelf, 2 * b.r);
+      const k = by === 'name' ? kindOf(spots.get(b.lines[0].root)!.c) : b.fam;
+      byKind.set(k, [...(byKind.get(k) ?? []), b]);
+    }
+    const kinds: Kind[] = [...byKind].map(([name, bs]) => {
+      pack(bs, 0, 0, () => true, 16);
+      const e = enclose(bs, bs.length > 1 ? 18 : 0);
+      for (const b of bs) { b.x -= e.x; b.y -= e.y; }
+      return { name, bs, x: 0, y: 0, r: e.r };
+    }).sort((a, b) => b.r - a.r);
+    for (const k of kinds) {
+      if (x > 40 && x + 2 * k.r > W - 20) { x = 40; y += shelf + 44; shelf = 0; }
+      k.x = x + k.r; k.y = y + k.r; x += 2 * k.r + 24; shelf = Math.max(shelf, 2 * k.r);
+      for (const b of k.bs) { b.x += k.x; b.y += k.y; }
     }
     const H = pool.length ? y + shelf + 40 : cy + RR + 60;
-    return { bubbles: [...bubbles.values()], venn: [cx1, cx2, cy, RR], W, H, poolTop: cy + RR + 60 };
+    return { bubbles: [...bubbles.values()], kinds: kinds.filter((k) => by === 'name' && (k.bs.length > 1)), venn: [cx1, cx2, cy, RR], W, H, poolTop: cy + RR + 60 };
   };
 
   /**
@@ -326,6 +380,11 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     el('text', { x: (cx1 + cx2) / 2, y: cy - R * 0.82, class: 'pool-region pool-lens' }, svg).textContent = 'BOTH';
     el('line', { x1: 20, x2: L.W - 20, y1: L.poolTop, y2: L.poolTop, class: 'pool-rule' }, svg);
     el('text', { x: 40, y: L.poolTop + 22, class: 'pool-region pool-left' }, svg).textContent = REGION_NAME.pool;
+    // the kinds: similar groups in one circle
+    for (const k of L.kinds) {
+      el('circle', { cx: k.x, cy: k.y, r: k.r, class: 'pool-kind' }, svg);
+      el('text', { x: k.x, y: k.y - k.r - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
+    }
     // the same group in two regions: joined
     const byFam = new Map<string, Bubble[]>();
     for (const b of L.bubbles) byFam.set(b.fam, [...(byFam.get(b.fam) ?? []), b]);
@@ -372,6 +431,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     const rows: [string, string][] = [
       ...(barred.has(v) ? [['BARRED', `<span class="pool-why">FEEDBACK: ${esc(barred.get(v)!)}</span>`] as [string, string]] : []),
       ['PATH', pathHtml(v)],
+      ['KIND', esc(kindOf(c))],
       ['GROUP', esc(s.fam)],
       ...(by !== 'name' ? [[by === 'rack' ? 'RACKS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
       ['ROUTE', esc(REGION_NAME[regionOf(v)])],
@@ -467,5 +527,5 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
 
   draw();
   show(selected);
-  void routes().then((x) => { r = x; barred = feedbackSet(r, dest); draw(); show(selected); });
+  void routes().then((x) => { r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); show(selected); });
 }
