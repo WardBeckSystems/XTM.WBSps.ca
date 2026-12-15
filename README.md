@@ -86,7 +86,8 @@ python3 server.py
 ```
 
 For development, `npm run dev` (Vite); `npm run build` checks the themes, builds the WebAssembly and bundles to
-`dist/`; `python3 deploy.py` bumps the version, builds and uploads.
+`dist/`; `python3 deploy.py` bumps the version, builds, tests every module's face against its golden snapshot
+(a face that differs stops the deploy; `--golden-ok "why"` passes a change made on purpose) and uploads.
 
 The server binds to `http://localhost:8080` and opens your default web browser automatically. Running over `http://localhost` ensures full access to audio devices and system audio capture without browser permission restrictions.
 
@@ -193,7 +194,7 @@ The tests are in [TEST.md](TEST.md).
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
 | `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or rack (see `.gitmodules`). |
 | `server.py`, `run.sh` | The local server. |
-| `deploy.py`, `deploy.sh` | Increment the version, build and upload. |
+| `deploy.py`, `deploy.sh` | Increment the version, build, test the modules' faces (golden snapshots) and upload. |
 | `dist/` | The build output. |
 
 The files of `src/app/`:

@@ -6,12 +6,17 @@ Ward-Beck Systems XTM-4 — FTP Deployment Script
 Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
 - Automatically loads credentials from docker/.env or local environment.
 - Recursively creates remote directories and uploads HTML, JS, CSS, SVG, PNG, and .htaccess.
+- Builds into a scratch folder and tests every module's face there against its stored golden snapshot
+  (tools/module-test.mjs --golden) before anything is uploaded. A face that differs stops the deploy, with the
+  module's name; dist/ and the version stay as they were.
 - Verifies remote deployment over HTTPS.
 
 Usage:
   python3 deploy.py                      # Deploy to remote server
   python3 deploy.py --remote-dir /       # Deploy to root
   python3 deploy.py --remote-dir /XTM    # Deploy to /XTM subfolder
+  python3 deploy.py --dry-run --no-bump  # build and test the modules only, upload nothing
+  python3 deploy.py --golden-ok "why"    # the faces changed on purpose: deploy, the reason goes in the commit message
   python3 deploy.py --help
 """
 
@@ -26,6 +31,8 @@ import json
 import re
 import subprocess
 import shutil
+import signal
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -325,6 +332,57 @@ def update_index_html_version(repo_dir: Path, version: str):
     except Exception:
         pass
 
+def read_build_stamp(repo_dir: Path) -> str | None:
+    """The version shown in index.html's build-stamp span, or None."""
+    try:
+        m = re.search(r'<span class="build-stamp"[^>]*>([^<]*)</span>', (repo_dir / 'index.html').read_text(encoding='utf-8'))
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def golden_gate(build: Path, scratch: Path, golden_ok: str | None) -> str:
+    """Tests every module on this build (links, headless view, golden snapshot) and stops the deploy on a FAIL.
+
+    Why: 17 builds of one day went out with 34 modules' tests red, seen only by CI afterwards (XTM#149).
+    --golden-ok passes faces that differ from their stored snapshot (a change on purpose). It does not pass
+    a broken link, a view that does not show or a script error: those are faults, not a new look.
+    Returns the lines for the build's commit message ('' when every face is as stored).
+    """
+    verdict = scratch / "verdict.json"
+    print("\nModule tests: every face on this build against its golden snapshot (Tap blocked)...", flush=True)
+    res = subprocess.run(["node", str(HERE / "tools" / "module-test.mjs"), "--all", "--no-rust", "--no-api", "--golden",
+                          "--jobs", "4", "--build", str(build), "--scratch", str(scratch), "--json", str(verdict)],
+                         cwd=str(HERE), capture_output=True, text=True)
+    (scratch / "module-test.log").write_text(f"{res.stdout}\n{res.stderr}", encoding="utf-8")
+    try:
+        result = json.loads(verdict.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        sys.exit(f"❌ Stopped: the module tests gave no verdict (exit {res.returncode}): {res.stderr.strip()[-500:]}")
+    failed = result["failed"]
+    if res.returncode == 0 and not failed:
+        print(f"✔ Module tests: {result['repos']} modules pass.")
+        return ""
+    for f in failed:
+        print(f"  ✘ {f['repo']} {f['part']}: {f['why']}")
+        for d in f["detail"][:3]:
+            print(f"      {d[:300]}")
+    faces = list(dict.fromkeys(f["repo"].split("/")[-1] for f in failed if f["part"] == "golden"))
+    faults = list(dict.fromkeys(f["repo"].split("/")[-1] for f in failed if f["part"] != "golden"))
+    if faults or not failed or not golden_ok:
+        print(f"  Log and screenshots: {scratch}")
+    if faults or not failed:
+        sys.exit(f"❌ Stopped, nothing uploaded: the module tests fail: {', '.join(faults) or f'exit {res.returncode}'}"
+                 + (f"; the face differs from its golden snapshot: {', '.join(faces)}" if faces else "")
+                 + ("\n   --golden-ok passes only the faces that differ, not the failed tests." if golden_ok else ""))
+    if not golden_ok:
+        sys.exit(f"❌ Stopped, nothing uploaded: the face differs from its golden snapshot: {', '.join(faces)}\n"
+                 "   Changed on purpose? Store the new face (node tools/module-test.mjs <Repo> --no-rust --no-api --bless)"
+                 ' and commit it in the module\'s repo, or deploy with --golden-ok "why".')
+    print(f"⚠ Golden differences accepted (--golden-ok): {golden_ok}")
+    return f"Golden differences accepted: {golden_ok}\nModules: {', '.join(faces)}\n"
+
+
 def perf_check(dist: Path):
     """Runs the launch perf budget (tools/perf-launch.mjs, #44) on dist/ and prints the result.
 
@@ -394,7 +452,40 @@ def main():
     parser.add_argument("--no-perf", action="store_true",
                         help="Skip the perf budget check (tools/perf-launch.mjs) of dist/")
 
+    parser.add_argument("--golden-ok", metavar="WHY", default=None,
+                        help="Deploy although faces differ from their golden snapshots; WHY goes in the build's commit message")
+    parser.add_argument("--message-file", type=Path, default=None,
+                        help="Write the extra lines for the build's commit message here (the --golden-ok reason)")
+
     args = parser.parse_args()
+    if args.golden_ok is not None and not args.golden_ok.strip():
+        parser.error("--golden-ok wants the reason")
+
+    # `timeout` and a closed terminal end the deploy through the same clean-up as Ctrl-C
+    def stop(n, _frame):
+        # `timeout` signals twice (the process, then its group): the second must not break off the clean-up
+        for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            signal.signal(sig, signal.SIG_IGN)
+        sys.exit(128 + n)
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, stop)
+
+    before = (get_current_version(HERE), read_build_stamp(HERE))
+    live = [False]   # True from the first upload on: the server may then hold files of the new version
+    try:
+        deploy(args, live)
+    finally:
+        sys.stdout.flush()
+        # stopped before the upload (build, module tests, FTP login): the version goes back, so no number is lost
+        if not live[0] and get_current_version(HERE) != before[0]:
+            bump_version(HERE, set_version=before[0])
+            if before[1]:
+                update_index_html_version(HERE, before[1])
+            print(f"Version back to v{before[0]}; dist/ not changed.", file=sys.stderr)
+
+
+def deploy(args, live):
+    """Bump, build, test, upload, verify. Sets live[0] when the new version counts (upload started, or a dry run passed)."""
 
     # 1. Version Increment Step
     if args.no_bump:
@@ -416,18 +507,19 @@ def main():
     print(f" Local Source  : {HERE}")
     print("-" * 68)
 
-    # 2. Build TypeScript & WebAssembly before deployment
+    # 2. Build TypeScript & WebAssembly before deployment, in a scratch folder: dist/ takes it when the tests pass
+    scratch = Path(tempfile.mkdtemp(prefix="xtm-deploy-"))   # kept when the deploy stops: the log and the screenshots
+    stage = scratch / "dist"
     print(f"\nExecuting TypeScript + WebAssembly build (npm run build) for v{active_version}...")
-    res = subprocess.run(["npm", "run", "build"], cwd=str(HERE), capture_output=True, text=True)
+    res = subprocess.run(["npm", "run", "build", "--", "--outDir", str(stage), "--emptyOutDir"], cwd=str(HERE), capture_output=True, text=True)
     if res.returncode != 0:
         print(f"Build failed:\n{res.stderr}\n{res.stdout}", file=sys.stderr)
         sys.exit(1)
-    print(f"✔ Build successful: dist/ ready for deployment (v{active_version}).")
+    print(f"✔ Build successful: ready for the module tests (v{active_version}).")
 
-
-    print("Copying assets to dist/assets...")
+    print("Copying assets to the build's assets/...")
     assets_dir = HERE / "assets"
-    dist_assets_dir = HERE / "dist" / "assets"
+    dist_assets_dir = stage / "assets"
     if assets_dir.is_dir():
         dist_assets_dir.mkdir(parents=True, exist_ok=True)
         for item in os.listdir(assets_dir):
@@ -438,9 +530,21 @@ def main():
         print("  ⚠ Warning: 'assets' folder not found, skipping asset copy.")
 
     if not args.no_perf:
-        perf_check(HERE / "dist")
+        perf_check(stage)
+
+    message = golden_gate(stage, scratch, args.golden_ok)
+    if args.message_file:
+        args.message_file.write_text(message, encoding="utf-8")
+
+    def take_build():
+        """The tested build becomes dist/, and the new version counts from here on."""
+        live[0] = True
+        shutil.rmtree(HERE / "dist", ignore_errors=True)
+        shutil.copytree(stage, HERE / "dist")
+        shutil.rmtree(scratch, ignore_errors=True)
 
     if args.dry_run:
+        take_build()
         print("\n✔ [DRY RUN] Build verified. Skipping FTP upload and remote verification.")
         print(f" Active version in package.json and dist/version.json: v{active_version}")
         return
@@ -489,6 +593,7 @@ def main():
                 remote_target = '/'
                 print("Auto-detected target folder: '/' (already inside XTM)")
 
+        take_build()
         dist_dir = HERE / "dist"
         upload_source = str(dist_dir) if dist_dir.is_dir() else str(HERE)
 

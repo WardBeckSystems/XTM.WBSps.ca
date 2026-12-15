@@ -46,6 +46,8 @@
  *     "api":    [{ "path": "/api/pods", "keys": ["pods"] }],
  *     "links":  { "ignore": ["regex of a URL not to check"] } }
  *   view      a footer key (src/app/lower-unit-switcher.ts STAGES); stage = its element id (default from STAGES)
+ *   tab       the view's second, third … tab (2, 3 …: a rack behind the first, LEVEL 3): its key is clicked after the
+ *             view's own; the modules named in `models` must then show, not only exist; its golden is <view>-<tab>.json
  *   minModules  at least this many .wbs-mod (not rack blanks) showing in the stage
  *   models    each shown as a module's model number (.wbs-mod-top, right)
  *   selectors at least N matches inside the stage; page: anywhere on the page
@@ -58,7 +60,8 @@
  *             checked before the presses (an alarm a press leaves would cover it)
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
- *             not aria-pressed; `lit`: still lit after the click (.connected or aria-pressed="true": a lit router
+ *             not aria-pressed; `live`: the key is only enabled by a Tap's answer (a TX-8 transmitter), so it is not
+ *             pressed with --golden (the Tap blocked from the start), a warning instead; `lit`: still lit after the click (.connected or aria-pressed="true": a lit router
  *             crosspoint pressed again stays, XTM#51; Tap up, writes answered in the page); `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
  *             exactly one [role="alert"] node in that module reading this text, inserted once (still once 3 s later,
  *             while the polls keep failing and the alarm blinks: announced once per alarm)
@@ -80,6 +83,7 @@
  *     node tools/module-test.mjs --all --build /tmp/b         # reuse a build already made in /tmp/b
  *     node tools/module-test.mjs --all --dry-run              # what would run
  *     node tools/module-test.mjs --all --no-rust --no-api --golden   # the faces against their stored snapshots
+ *     node tools/module-test.mjs --all --no-rust --no-api --golden --jobs 4   # the same, four pages at once
  *     node tools/module-test.mjs Filters --no-rust --no-api --bless  # write Filters' snapshots again (a meant change)
  *
  * Tutorial:
@@ -93,7 +97,7 @@
  * Related: ../tools/qc_links.py, ../tools/screenshot.mjs, tools/check-places.mjs, tools/check-themes.mjs,
  *          docs/MODULE-CONTRACT.md, each repo's TEST.md and .github/workflows/links.yml
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -114,21 +118,26 @@ const HELP = `usage: node tools/module-test.mjs <Repo>... | --all [options]
   --size WxH      headless window (default 1900x1050)
   --golden        snapshot each view's modules (the Tap blocked in the page) and compare with test/golden/<view>.json
   --bless         as --golden, but write the snapshots into each repo's test/golden/ (a meant change of a face)
+  --jobs N        this many repos' headless pages at once (default 1; the deploy gate uses 4); with more than
+                  one, a repo that fails is tested again alone and that result counts
+  --json FILE     also write the verdict here: { repos, failed: [{ repo, part, why, detail }] }
   --dry-run       print what would run, run nothing
   -h, --help      this help`;
 
-function main() {
+async function main() {
   const { values: o, positionals } = parseArgs({
     allowPositionals: true,
     options: {
       all: { type: 'boolean' }, 'no-links': { type: 'boolean' }, 'no-rust': { type: 'boolean' }, 'no-checks': { type: 'boolean' },
       'no-browser': { type: 'boolean' }, 'no-api': { type: 'boolean' }, external: { type: 'boolean' },
       scratch: { type: 'string' }, build: { type: 'string' }, size: { type: 'string', default: '1900x1050' },
-      golden: { type: 'boolean' }, bless: { type: 'boolean' },
+      golden: { type: 'boolean' }, bless: { type: 'boolean' }, jobs: { type: 'string', default: '1' }, json: { type: 'string' },
       'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
     },
   });
   if (o.help) { console.log(HELP); return 0; }
+  const jobs = Number(o.jobs);
+  if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs wants a whole number, 1 or more'); return 2; }
   const XTM = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const SITE = resolve(XTM, '..');
   const TAP = join(SITE, 'Ward-Beck-Audio-Tap');
@@ -149,7 +158,6 @@ function main() {
   const dry = o['dry-run'];
   const golden = o.golden || o.bless;
   const stages = readStages(join(XTM, 'src/app/lower-unit-switcher.ts'));
-  const results = [];
   const tapUp = !o['no-api'] && !dry && tapAnswers();
   let build = o.build ? resolve(o.build) : null;
   const wantBrowser = !o['no-browser'] && repos.some((r) => readSpec(join(XTM, r)).spec?.views?.length);
@@ -168,36 +176,54 @@ function main() {
     }
   }
 
-  for (const repo of repos) {
+  const testRepo = async (repo) => {
     const dir = join(XTM, repo);
     const { spec, error } = readSpec(dir);
     const row = { repo, links: null, rust: null, checks: null, browser: null, api: null, golden: null, notes: [] };
     if (error) row.notes.push(error);
-    console.log(`\n== ${repo}`);
     row.links = o['no-links'] ? skip('--no-links') : linkCheck(dir, SITE, spec, o.external, scratch, dry);
     row.rust = o['no-rust'] ? skip('--no-rust') : rustTest(repo, spec, TAP, dry);
     row.checks = o['no-checks'] ? skip('--no-checks') : dataChecks(spec, XTM, dry);
     row.browser = o['no-browser'] ? skip('--no-browser')
       : !spec?.views?.length ? skip('no views listed')
         : !build ? fail('no XTM build')
-          : browserTest(repo, spec.views, stages, build, scratch, SITE, o.size, dry, golden);
+          : await browserTest(repo, spec.views, stages, build, scratch, SITE, o.size, dry, golden);
     row.golden = !golden ? skip('no --golden') : row.browser.snaps?.length ? goldenCheck(dir, row.browser.snaps, o.bless)
       : skip(row.browser.s === 'SKIP' ? row.browser.why : row.browser.snaps ? 'no view snapshot ("golden": false)' : 'no snapshot (see browser)');
     row.api = o['no-api'] ? skip('--no-api') : !spec?.api?.length ? skip('no endpoints listed')
       : dry ? skip(`would GET ${spec.api.map((a) => a.path).join(' ')}`) : !tapUp ? skip('Tap not answering on :8467') : apiTest(spec.api);
-    for (const k of ['links', 'rust', 'checks', 'browser', 'api', 'golden']) console.log(`   ${k.padEnd(8)} ${row[k].s}${row[k].why ? `  ${row[k].why}` : ''}`);
-    results.push(row);
+    console.log([`\n== ${repo}`, ...PARTS.map((k) => `   ${k.padEnd(8)} ${row[k].s}${row[k].why ? `  ${row[k].why}` : ''}`)].join('\n'));
+    return row;
+  };
+  // --jobs repos at a time (only the headless pages overlap); the results keep the order of `repos`
+  const results = new Array(repos.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(jobs, repos.length) }, async () => {
+    while (next < repos.length) { const i = next++; results[i] = await testRepo(repos[i]); }
+  }));
+  // side by side on a loaded machine a page can load too late for its test: a repo that failed runs again, alone
+  if (jobs > 1) {
+    for (let i = 0; i < repos.length; i++) {
+      if (!PARTS.some((k) => results[i][k].s === 'FAIL')) continue;
+      console.log(`\n${repos[i]} failed: again, alone`);
+      results[i] = await testRepo(repos[i]);
+    }
   }
 
   // the summary table
   const W = Math.max(...results.map((r) => r.repo.length), 4);
-  const cols = ['links', 'rust', 'checks', 'browser', 'api', 'golden'];
+  const cols = PARTS;
   console.log(`\n${'repo'.padEnd(W)}  ${cols.map((c) => c.padEnd(7)).join(' ')}`);
   for (const r of results) console.log(`${r.repo.padEnd(W)}  ${cols.map((c) => r[c].s.padEnd(7)).join(' ')}`);
   const failed = results.filter((r) => cols.some((c) => r[c].s === 'FAIL'));
   if (failed.length) {
     console.log('\nfailures:');
     for (const r of failed) for (const c of cols) if (r[c].s === 'FAIL') console.log(`  ${r.repo} ${c}: ${r[c].why}${r[c].detail ? `\n    ${r[c].detail.join('\n    ')}` : ''}`);
+  }
+  if (o.json) {
+    const list = failed.flatMap((r) => cols.filter((c) => r[c].s === 'FAIL').map((c) => ({ repo: r.repo, part: c, why: r[c].why, detail: r[c].detail ?? [] })));
+    mkdirSync(dirname(resolve(o.json)), { recursive: true });
+    writeFileSync(resolve(o.json), `${JSON.stringify({ repos: results.length, failed: list }, null, 2)}\n`);
   }
   const warned = results.filter((r) => cols.some((c) => r[c].warn?.length) || r.notes.length);
   if (warned.length) {
@@ -211,9 +237,19 @@ function main() {
   return failed.length ? 1 : 0;
 }
 
+const PARTS = ['links', 'rust', 'checks', 'browser', 'api', 'golden'];
 const pass = (why = '', extra = {}) => ({ s: 'PASS', why, ...extra });
 const fail = (why, extra = {}) => ({ s: 'FAIL', why, ...extra });
 const skip = (why) => ({ s: 'SKIP', why });
+/** spawnSync's { status, stdout, stderr }, without holding up the other pages (--jobs) */
+const run = ([bin, ...args], timeout) => new Promise((done) => {
+  const p = spawn(bin, args, { timeout, stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '', stderr = '';
+  p.stdout.setEncoding('utf8').on('data', (d) => { stdout += d; });
+  p.stderr.setEncoding('utf8').on('data', (d) => { stderr += d; });
+  p.on('error', (e) => done({ status: null, stdout, stderr: String(e.message) }));
+  p.on('close', (status) => done({ status, stdout, stderr }));
+});
 function git(cwd, ...args) { return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 }); }
 
 function readSpec(dir) {
@@ -290,7 +326,7 @@ function dataChecks(spec, XTM, dry) {
 }
 
 /** browser: one headless page; each view's footer key clicked and its stage asserted, in the page */
-function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golden) {
+async function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golden) {
   const unknown = views.filter((v) => !v.stage && !stages[v.view]).map((v) => v.view);
   if (unknown.length) return fail(`views not in STAGES: ${unknown.join(', ')}`);
   const plan = views.map((v) => ({ ...v, stage: v.stage ?? stages[v.view] }));
@@ -300,7 +336,10 @@ function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golde
   const cmd = [process.execPath, join(SITE, 'tools/screenshot.mjs'), '#data', '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden), '--out', shot];
   if (dry) return skip(`would open ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
   mkdirSync(dirname(shot), { recursive: true });
-  const p = spawnSync(cmd[0], cmd.slice(1), { encoding: 'utf8', timeout: 5 * 60_000 + plan.length * 10_000 });
+  const timeout = 5 * 60_000 + plan.length * 10_000;
+  let p = await run(cmd, timeout);
+  // a cold or busy machine can take longer than screenshot.mjs waits for Chrome: nothing was tested yet, so once more
+  if (/Chrome did not start/.test(p.stderr)) p = await run(cmd, timeout);
   const line = (p.stdout ?? '').split('\n').find((l) => l.startsWith('eval: '));
   if (!line) return fail(`headless page gave no verdict (exit ${p.status}): ${(p.stderr ?? '').trim().split('\n').pop()}`);
   let v;
@@ -309,7 +348,7 @@ function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golde
   if (!v?.views) return fail(`page: ${JSON.stringify(v).slice(0, 300)}`);
   const bad = v.views.flatMap((x) => x.fails.map((f) => `${x.view}: ${f}`));
   bad.push(...v.errors.map((e) => `script error: ${e}`));
-  const warn = [...v.logged.map((e) => `console.error: ${e}`), ...(v.blocked ?? []).map((b) => `the page tried a write, not sent: ${b}`)];
+  const warn = [...v.logged.map((e) => `console.error: ${e}`), ...(v.blocked ?? []).map((b) => `the page tried a write, not sent: ${b}`), ...(v.skipped ?? [])];
   const what = v.views.map((x) => `${x.view} ${x.n} modules`).join(', ');
   const snaps = golden ? v.views.filter((x) => x.snap) : undefined;
   return bad.length ? fail(`${bad.length} problem(s); ${what}; shot ${shot}`, { detail: bad, warn, snaps }) : pass(`${what}; shot ${shot}`, { warn, snaps });
@@ -362,7 +401,7 @@ function pageScript(plan, golden = false) {
   const plan = ${JSON.stringify(plan)};
   const golden = ${golden ? 'true' : 'false'};
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const errors = [], logged = [], blocked = [];
+  const errors = [], logged = [], blocked = [], skipped = [];
   // never a write from this page (house rule): every POST / PUT / DELETE answered here with {} and not sent; the
   // statebase's pipe stopped, so a pick in another window (or this one) never moves the shared state or this page
   const ok = () => Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -406,10 +445,18 @@ function pageScript(plan, golden = false) {
       await sleep(2500);
     }
     const st = document.getElementById(p.stage);
+    if (p.tab && shows(st)) {
+      const tabSel = '[data-view="' + p.view + '"][data-page="' + (p.tab - 1) + '"]';
+      for (let t = 0; t < 16 && !document.querySelector(tabSel); t++) await sleep(500); // the tabs follow the rack's width
+      const tab = document.querySelector(tabSel);
+      if (!tab) { views.push({ view: p.view, n: 0, fails: ['no key for tab ' + p.tab] }); continue; }
+      tab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await sleep(2500);
+    }
     if (!shows(st)) { views.push({ view: p.view, n: 0, fails: ['stage #' + p.stage + ' not showing'] }); continue; }
     const mods = [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].filter(shows);
     if (p.minModules && mods.length < p.minModules) fails.push(mods.length + ' modules showing, want ' + p.minModules);
-    const have = new Set([...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].map(model));
+    const have = new Set((p.tab ? mods : [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')]).map(model));
     for (const m of p.models || []) if (!have.has(m)) fails.push('model ' + m + ' not shown (have ' + [...have].filter(Boolean).join(' ') + ')');
     for (const [sel, n] of Object.entries(p.selectors || {})) { const c = st.querySelectorAll(sel).length; if (c < n) fails.push(sel + ': ' + c + ', want ' + n); }
     for (const [sel, n] of Object.entries(p.page || {})) { const c = document.querySelectorAll(sel).length; if (c < n) fails.push('page ' + sel + ': ' + c + ', want ' + n); }
@@ -457,6 +504,7 @@ function pageScript(plan, golden = false) {
       tapDown = false;
     }
     for (const k of p.press || []) {
+      if (k.live && golden) { skipped.push(p.view + ': ' + k.click + ' not pressed (it wants a Tap, blocked by --golden)'); continue; }
       const key = st.querySelector(k.click);
       if (!key) { fails.push('press: no ' + k.click); continue; }
       tapDown = !!k.tapDown;
@@ -485,9 +533,9 @@ function pageScript(plan, golden = false) {
       }
       tapDown = false;
     }
-    views.push({ view: p.view, n: mods.length, fails, snap });
+    views.push({ view: p.tab ? p.view + '-' + p.tab : p.view, n: mods.length, fails, snap });
   }
-  return JSON.stringify({ views, errors, logged: [...new Set(logged)].slice(0, 8), blocked: [...new Set(blocked)].slice(0, 8) });
+  return JSON.stringify({ views, errors, logged: [...new Set(logged)].slice(0, 8), blocked: [...new Set(blocked)].slice(0, 8), skipped });
 })()`;
 }
 
@@ -524,4 +572,4 @@ function apiTest(list) {
   return bad.length ? fail(`${bad.length} of ${list.length} endpoints`, { detail: bad }) : pass(`${list.length} endpoints`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main();
