@@ -26,20 +26,22 @@ const NS = 'http://www.w3.org/2000/svg';
 const DOT = 7, DOT_OUT = 5;
 
 /** Where the routes take each flow. Why: the Venn places each flow by the routes it is on. */
-interface Routes { console: Map<string, number[]>; racks: Map<string, string[]>; made: Map<string, { from: string; by: string }> }
+interface Routes { console: Map<string, number[]>; racks: Map<string, string[]>; tapes: Map<number, string>; made: Map<string, { from: string; by: string; fromLabel: string }> }
 
 /** Reads the console channels and the racks from the TAP. Why: the routes are the TAP's, not the view's. */
 async function routes(): Promise<Routes> {
-  const r: Routes = { console: new Map(), racks: new Map(), made: new Map() };
+  const r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map() };
   const base = tapBase();
   const get = async (p: string) => { try { return await (await fetch(`${base}${p}`, { cache: 'no-store' })).json(); } catch { return null; } };
-  const [f, k] = await Promise.all([get('/api/faders'), get('/api/racks')]);
+  const [f, k, sb] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase')]);
+  // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
+  for (const [ch, name] of Object.entries((sb?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) r.tapes.set(+ch, String(name).trim().toUpperCase());
   for (const c of (f?.channels ?? []) as { ch: number; flow?: string }[]) {
     if (c.flow) r.console.set(c.flow, [...(r.console.get(c.flow) ?? []), c.ch]);
   }
-  for (const x of Object.values((k?.racks ?? {}) as Record<string, { id: string; source?: string; key?: string; out_flow?: string }>)) {
+  for (const x of Object.values((k?.racks ?? {}) as Record<string, { id: string; source?: string; source_label?: string; key?: string; out_flow?: string }>)) {
     for (const s of [x.source, x.key]) if (s) r.racks.set(s, [...(r.racks.get(s) ?? []), x.id]);
-    if (x.out_flow && x.source) r.made.set(x.out_flow, { from: x.source, by: x.id });
+    if (x.out_flow && x.source) r.made.set(x.out_flow, { from: x.source, by: x.id, fromLabel: x.source_label ?? x.source });
   }
   return r;
 }
@@ -96,7 +98,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-count"></span><span class="pool-hint">click a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button></span><span class="pool-count"></span><span class="pool-hint">click a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
@@ -114,7 +116,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     }
   }
   const byValue = new Map(choices.filter((c) => c.value).map((c) => [c.value, c]));
-  let r: Routes = { console: new Map(), racks: new Map(), made: new Map() };
+  let r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map() };
   let selected = byValue.has(current) ? current : '';
   let svg: SVGSVGElement | null = null;
   let spots = new Map<string, Spot>();
@@ -125,13 +127,38 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     return c && k ? 'both' : c ? 'console' : k ? 'racks' : 'pool';
   };
 
+  let by: 'name' | 'rack' | 'tape' = 'name';
+  const groupOf = (l: Lineage): string => {
+    if (by === 'name') return spots.get(l.root)!.fam;
+    if (by === 'rack') {
+      const gen = (v: string) => { let d = 0; for (let x = v; spots.get(x)?.parent && d < 20; x = spots.get(x)!.parent!) d++; return d; };
+      const chain = [...l.members].sort((a, b) => gen(a) - gen(b));
+      const racks = [...new Set(chain.map((v) => r.made.get(v)?.by.split('.')[0]).filter(Boolean))];
+      return racks.length ? racks.join(' › ') : 'NOT PROCESSED';
+    }
+    for (const v of l.members) for (const ch of r.console.get(v) ?? []) { const t = r.tapes.get(ch); if (t) return t; }
+    const ch = l.members.flatMap((v) => r.console.get(v) ?? [])[0];
+    return ch ? `CH ${ch}` : 'NO TAPE';
+  };
   const layout = () => {
     // spots and their lineage (a rack's output from its source wins over the name)
     spots = new Map();
+    const nameIdx = new Map<string, string>();
+    for (const c of byValue.values()) nameIdx.set(`${bare(c.label).toUpperCase()}|${chOf(c.label)}`, c.value);
+    const byName = (label: string): string | undefined => {
+      let n = bare(label);
+      for (let i = n.lastIndexOf('.'); i > 0; i = n.lastIndexOf('.')) {
+        n = n.slice(0, i);
+        const v = nameIdx.get(`${n.toUpperCase()}|${chOf(label)}`) ?? [...nameIdx.entries()].find(([k]) => k.startsWith(`${n.toUpperCase()}|`))?.[1];
+        if (v) return v;
+      }
+      return undefined;
+    };
     for (const c of byValue.values()) spots.set(c.value, { c, fam: famOf.get(c.value) ?? 'OTHER', kids: [], x: 0, y: 0, r: DOT });
     for (const s of spots.values()) {
       const m = r.made.get(s.c.value);
-      const p = m && spots.has(m.from) ? m.from : parentOf.get(s.c.value);
+      // signal.gen1.gen2.gen3 (user, 2026-12-14): the parent is the longest name before a dot that is a flow here
+      const p = m && spots.has(m.from) ? m.from : byName(s.c.label) ?? parentOf.get(s.c.value);
       if (p && p !== s.c.value && spots.has(p)) { s.parent = p; s.by = m?.by; s.r = DOT_OUT; }
     }
     const rootOf = (v: string): string => { const seen = new Set<string>(); let x = v; while (spots.get(x)?.parent && !seen.has(x)) { seen.add(x); x = spots.get(x)!.parent!; } return x; };
@@ -147,13 +174,23 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     for (const l of lines.values()) {
       const rs = new Set(l.members.map(regionOf));
       l.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : 'pool';
-      // the source in the middle, what is made from it around it
-      const [root, ...rest] = l.members.sort((a, b) => (a === l.root ? -1 : b === l.root ? 1 : 0));
-      const rs0 = spots.get(root)!;
-      rs0.x = 0; rs0.y = 0;
-      rest.forEach((v, i) => { const a = (i / Math.max(1, rest.length)) * Math.PI * 2 - Math.PI / 2, d = DOT + DOT_OUT + 6 + Math.floor(i / 10) * 12; const s = spots.get(v)!; s.x = d * Math.cos(a); s.y = d * Math.sin(a); });
-      l.r = rest.length ? Math.max(...l.members.map((v) => Math.hypot(spots.get(v)!.x, spots.get(v)!.y) + spots.get(v)!.r)) + 5 : DOT + 3;
+      // the generations down the page (signal.gen1.gen2 …): the signal on top, each generation a row below, a
+      // generation's flows side by side under their parent
+      const depth = (v: string) => { let d = 0, x = v; while (spots.get(x)?.parent && d < 20) { x = spots.get(x)!.parent!; d++; } return d; };
+      const rows = new Map<number, string[]>();
+      for (const v of l.members) rows.set(depth(v), [...(rows.get(depth(v)) ?? []), v]);
+      const STEP_Y = 22, STEP_X = 26;
+      const deepest = Math.max(...rows.keys());
+      for (const [d, vs] of rows) {
+        vs.sort((a, b) => (spots.get(a)!.parent ?? '').localeCompare(spots.get(b)!.parent ?? '') || a.localeCompare(b));
+        vs.forEach((v, i) => { const sp = spots.get(v)!; sp.x = (i - (vs.length - 1) / 2) * STEP_X; sp.y = (d - deepest / 2) * STEP_Y; });
+      }
+      l.r = l.members.length > 1 ? Math.max(...l.members.map((v) => Math.hypot(spots.get(v)!.x, spots.get(v)!.y) + spots.get(v)!.r)) + 9 : DOT + 3;
     }
+    // the group of each lineage, by the view (user, 2026-12-14: "there should be a few views in the vens... by name,
+    // by rack, by masking tape"): NAME its family; RACK the racks its generations went through (M467 › M462B › M466);
+    // MASKING TAPE the tape of a console channel that plays one of it
+    for (const l of lines.values()) l.fam = groupOf(l);
     // the bubbles: a group in a region
     const bubbles = new Map<string, Bubble>();
     for (const l of lines.values()) {
@@ -202,11 +239,29 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     return { bubbles: [...bubbles.values()], venn: [cx1, cx2, cy, RR], W, H, poolTop: cy + RR + 60 };
   };
 
-  const fams = [...new Set([...famOf.values()])].sort();
+  /**
+   * Gives a spot's name without what its circles already say (user, 2026-12-14: "the name of the group is in every name
+   * inside... filter that out"): the group's words off the front, the channel count off the end; a flow made from
+   * another shows only what was done to it (".GATED.EQUALIZED" → "GATED › EQUALIZED").
+   */
+  const bare = (l: string) => l.replace(/\s*\([^()]*\)\s*$/, '').trim();
+  const chOf = (l: string) => l.match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
+  const shortName = (s: Spot): string => {
+    let n = bare(s.c.label);
+    const par = s.parent ? spots.get(s.parent) : undefined;
+    if (par) {
+      const pb = bare(par.c.label);
+      if (n.toUpperCase().startsWith(pb.toUpperCase()) && n.length > pb.length) return n.slice(pb.length).replace(/^\./, '').replace(/\./g, ' › ').toUpperCase();
+    }
+    if (s.fam !== 'OTHER' && n.toUpperCase().startsWith(s.fam.toUpperCase())) n = n.slice(s.fam.length).trim();
+    return (n || bare(s.c.label)).replace(/\./g, ' › ').toUpperCase();
+  };
+  let fams: string[] = [];
   const colour = (f: string) => hue(Math.max(0, fams.indexOf(f)));
 
   const draw = () => {
     const L = layout();
+    fams = [...new Set(L.bubbles.map((b) => b.fam))].sort();
     const [cx1, cx2, cy, R] = L.venn;
     canvas.replaceChildren();
     svg = el('svg', { class: 'pool-svg', viewBox: `0 0 ${L.W} ${L.H}`, 'aria-label': 'Pool: groups and routes' }, canvas) as SVGSVGElement;
@@ -240,7 +295,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
           const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
           el('title', {}, dot).textContent = s.c.label;
           const t = el('text', { x: s.x, y: s.y + s.r + 7, class: 'pool-dot-name' }, lg);
-          t.textContent = s.c.label.length > 22 ? `${s.c.label.slice(0, 21)}…` : s.c.label;
+          const name = shortName(s);
+          t.textContent = name.length > 22 ? `${name.slice(0, 21)}…` : name;
         }
       }
     }
@@ -260,10 +316,11 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     const ch = c.label.match(/\(([^()]*)\)\s*$/)?.[1];
     const made = r.made.get(v);
     const rows: [string, string][] = [
+      ['PATH', pathHtml(v)],
       ['GROUP', esc(s.fam)],
+      ...(by !== 'name' ? [[by === 'rack' ? 'RACKS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
       ['ROUTE', esc(REGION_NAME[regionOf(v)])],
       ...(ch ? [['CHANNELS', esc(ch)] as [string, string]] : []),
-      ...(s.parent ? [['MADE FROM', `${link(s.parent)}${made ? ` by ${esc(made.by)}` : ''}`] as [string, string]] : []),
       ...(s.kids.length ? [['MADE INTO', s.kids.map(link).join('')] as [string, string]] : []),
       ...(r.console.has(v) ? [['CONSOLE', esc(r.console.get(v)!.map((n) => `CH ${n}`).join(' · '))] as [string, string]] : []),
       ...(r.racks.has(v) ? [['RACKS', esc(r.racks.get(v)!.join(' · '))] as [string, string]] : []),
@@ -273,6 +330,34 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       <button type="button" class="pool-select"${c.disabled ? ' disabled' : ''}>${v === current ? 'SELECTED' : 'SELECT'}</button>`;
     detail.querySelector('.pool-select')?.addEventListener('click', () => choose(v));
     detail.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go!); centre(b.dataset.go!); }));
+  };
+  /**
+   * Gives the path to flow `v`: where it came from, then each generation (signal.gen1.gen2 …), each with the rack module
+   * that made it, the earlier steps clickable (user, 2026-12-14: "this should show the path and where it came from as
+   * well"). A source that is not in this pick (a console send) is named from the rack.
+   */
+  const groupOfSpot = (v: string): string => {
+    let root = v;
+    for (let n = 0; spots.get(root)?.parent && n < 20; n++) root = spots.get(root)!.parent!;
+    const members = [...spots.values()].filter((x) => { let y = x.c.value; for (let n = 0; spots.get(y)?.parent && n < 20; n++) y = spots.get(y)!.parent!; return y === root; }).map((x) => x.c.value);
+    return groupOf({ root, members, region: 'pool', fam: '', x: 0, y: 0, r: 0 });
+  };
+  const pathHtml = (v: string): string => {
+    const chain: string[] = [];
+    for (let x: string | undefined = v, n = 0; x && n < 20; x = spots.get(x)?.parent, n++) chain.unshift(x);
+    const steps: string[] = [];
+    const first = r.made.get(chain[0]);
+    if (first && !spots.has(first.from)) steps.push(`<span class="pool-step pool-origin">${esc(bare(first.fromLabel))}</span>`);
+    chain.forEach((x, i) => {
+      const by = r.made.get(x)?.by;
+      const full = bare(byValue.get(x)?.label ?? x);
+      const origin = first && !spots.has(first.from) ? bare(first.fromLabel) : '';
+      const name = i > 0 ? shortName(spots.get(x)!)
+        : origin && full.toUpperCase().startsWith(`${origin.toUpperCase()}.`) ? full.slice(origin.length + 1).replace(/\./g, ' › ') : full;
+      const inner = `${esc(name)}${by ? ` <i>${esc(by)}</i>` : ''}`;
+      steps.push(x === v ? `<span class="pool-step pool-here">${inner}</span>` : `<button type="button" class="pool-step pool-link" data-go="${esc(x)}">${inner}</button>`);
+    });
+    return `<div class="pool-path">${steps.join('<b>↓</b>')}</div>`;
   };
   const centre = (v: string) => {
     const d = svg?.querySelector<SVGGraphicsElement>(`[data-v="${CSS.escape(v)}"]`);
@@ -298,6 +383,12 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   find?.addEventListener('input', dim);
 
   // the canvas: click, double-click, zoom, drag
+  win.querySelectorAll<HTMLButtonElement>('.pool-views [data-view]').forEach((b) => b.addEventListener('click', () => {
+    by = b.dataset.view as typeof by;
+    win.querySelectorAll('.pool-views [data-view]').forEach((x) => x.classList.toggle('on', x === b));
+    draw();
+    show(selected);
+  }));
   canvas.addEventListener('click', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v) show(v); });
   canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !byValue.get(v)?.disabled) choose(v); });
   canvas.addEventListener('keydown', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && e.key === 'Enter') show(v); });
