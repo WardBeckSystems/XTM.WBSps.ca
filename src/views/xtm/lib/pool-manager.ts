@@ -26,16 +26,18 @@ const NS = 'http://www.w3.org/2000/svg';
 const DOT = 7, DOT_OUT = 5;
 
 /** Where the routes take each flow. Why: the Venn places each flow by the routes it is on. */
-interface Routes { console: Map<string, number[]>; racks: Map<string, string[]>; tapes: Map<number, string>; made: Map<string, { from: string; by: string; fromLabel: string }> }
+interface Routes { console: Map<string, number[]>; racks: Map<string, string[]>; tapes: Map<number, string>; faders?: FadersState; rackList: { id: string; source?: string; key?: string; out_flow?: string }[]; made: Map<string, { from: string; by: string; fromLabel: string }> }
 
 /** Reads the console channels and the racks from the TAP. Why: the routes are the TAP's, not the view's. */
 async function routes(): Promise<Routes> {
-  const r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map() };
+  const r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
   const base = tapBase();
   const get = async (p: string) => { try { return await (await fetch(`${base}${p}`, { cache: 'no-store' })).json(); } catch { return null; } };
   const [f, k, sb] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase')]);
   // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
   for (const [ch, name] of Object.entries((sb?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) r.tapes.set(+ch, String(name).trim().toUpperCase());
+  r.faders = f ?? undefined;
+  r.rackList = Object.values((k?.racks ?? {}) as Record<string, { id: string; source?: string; key?: string; out_flow?: string }>);
   for (const c of (f?.channels ?? []) as { ch: number; flow?: string }[]) {
     if (c.flow) r.console.set(c.flow, [...(r.console.get(c.flow) ?? []), c.ch]);
   }
@@ -44,6 +46,52 @@ async function routes(): Promise<Routes> {
     if (x.out_flow && x.source) r.made.set(x.out_flow, { from: x.source, by: x.id, fromLabel: x.source_label ?? x.source });
   }
   return r;
+}
+
+/** What /api/faders says, as far as feedback needs it. */
+interface FadersState {
+  channels?: { ch: number; m1?: boolean; m2?: boolean; subs?: boolean[]; aux?: { level_db: number; on?: boolean }[] }[];
+  groups?: { group: number; m1?: boolean; m2?: boolean; aux?: { level_db: number; on?: boolean }[] }[];
+}
+/** Where the picked flow goes: a console channel, a SUB GROUP, or somewhere else. */
+export interface PoolDest { ch?: number; group?: number }
+
+/**
+ * Gives the flows that `dest` feeds, so picking one of them there would feed back (user, 2026-12-14: "the console
+ * should be able to see any output - only condition no feedback possibilities ... display them, but display them as
+ * barred, based on how things are routed"): its own sends (INSERT, FILTER, COMPRESSOR), the SUB GROUPs it is
+ * assigned to, MASTER when M1 / M2, the AUX buses it sends to, each of those groups' own, then everything a rack makes
+ * from any of them, again and again.
+ */
+function feedbackSet(r: Routes, dest: PoolDest): Map<string, string> {
+  const out = new Map<string, string>(); // flow → why
+  const f = r.faders;
+  if (!f || (dest.ch == null && dest.group == null)) return out;
+  const add = (id: string, why: string) => { if (!out.has(id)) out.set(id, why); };
+  const sends = (aux: { level_db: number; on?: boolean }[] | undefined, who: string) => (aux ?? []).forEach((a, i) => {
+    if (a.on !== false && a.level_db > -59) { add('wbs-faders-aux', `${who} sends to AUX ${i + 1}`); add(`wbs-faders-a${i + 1}`, `${who} sends to AUX ${i + 1}`); }
+  });
+  const group = (n: number, who: string) => {
+    const g = f.groups?.find((x) => x.group === n);
+    for (const id of [`wbs-faders-s${n}`, `wbs-faders-gfilt-${n}`, `wbs-faders-gcomp-${n}`, `wbs-faders-gins-${n}`]) add(id, `${who} feeds SUB ${n}`);
+    add('wbs-faders-sub', `${who} feeds SUB ${n}`);
+    if (g?.m1 || g?.m2) add('wbs-faders-master', `${who} feeds SUB ${n}, SUB ${n} feeds MASTER`);
+    sends(g?.aux, `SUB ${n}`);
+  };
+  if (dest.ch != null) {
+    const c = f.channels?.find((x) => x.ch === dest.ch);
+    const who = `CH ${dest.ch}`;
+    for (const id of [`wbs-faders-ins-${dest.ch}`, `wbs-faders-filt-${dest.ch}`, `wbs-faders-comp-${dest.ch}`]) add(id, `${who}'s own send`);
+    if (c?.m1 || c?.m2) add('wbs-faders-master', `${who} feeds MASTER`);
+    (c?.subs ?? []).forEach((on, i) => { if (on) group(i + 1, who); });
+    sends(c?.aux, who);
+  } else if (dest.group != null) group(dest.group, `SUB ${dest.group}`);
+  // what the racks make from them
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const x of r.rackList) if (x.out_flow && x.source && out.has(x.source) && !out.has(x.out_flow)) { out.set(x.out_flow, `${out.get(x.source)}, made by ${x.id}`); grew = true; }
+  }
+  return out;
 }
 
 type Region = 'console' | 'both' | 'racks' | 'pool';
@@ -94,7 +142,7 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, a: Record<string, stri
 }
 
 /** Fills `win` with the POOL MANAGER. `choose` takes the flow picked with SELECT; `done` closes the window. */
-export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void, done: () => void): void {
+export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void, done: () => void, dest: PoolDest = {}): void {
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
@@ -115,9 +163,13 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       for (const o of row.outs) { famOf.set(o.c.value, f.head || 'OTHER'); parentOf.set(o.c.value, row.c.value); }
     }
   }
+  // a list with its own groups (REF, RECEIVERS, AES67 / SAP …): a flow with no name family takes its group
+  for (const c of choices) if (c.value && c.group && (famOf.get(c.value) ?? 'OTHER') === 'OTHER') famOf.set(c.value, c.group.toUpperCase());
   const byValue = new Map(choices.filter((c) => c.value).map((c) => [c.value, c]));
-  let r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map() };
+  let r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
   let selected = byValue.has(current) ? current : '';
+  let barred = new Map<string, string>();
+  const blocked = (v: string) => barred.has(v) || !!byValue.get(v)?.disabled;
   let svg: SVGSVGElement | null = null;
   let spots = new Map<string, Spot>();
   let view = { x: 0, y: 0, w: 1000, h: 800 };
@@ -292,8 +344,10 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         }
         for (const v of l.members) {
           const s = spots.get(v)!;
-          const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
-          el('title', {}, dot).textContent = s.c.label;
+          const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
+          el('title', {}, dot).textContent = barred.has(v) ? `${s.c.label} — BARRED: ${barred.get(v)}` : s.c.label;
+          // barred: a bar across it (it would feed back)
+          if (barred.has(v)) el('line', { x1: s.x - s.r - 1.5, y1: s.y + s.r + 1.5, x2: s.x + s.r + 1.5, y2: s.y - s.r - 1.5, class: 'pool-bar' }, lg);
           const t = el('text', { x: s.x, y: s.y + s.r + 7, class: 'pool-dot-name' }, lg);
           const name = shortName(s);
           t.textContent = name.length > 22 ? `${name.slice(0, 21)}…` : name;
@@ -316,6 +370,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     const ch = c.label.match(/\(([^()]*)\)\s*$/)?.[1];
     const made = r.made.get(v);
     const rows: [string, string][] = [
+      ...(barred.has(v) ? [['BARRED', `<span class="pool-why">FEEDBACK: ${esc(barred.get(v)!)}</span>`] as [string, string]] : []),
       ['PATH', pathHtml(v)],
       ['GROUP', esc(s.fam)],
       ...(by !== 'name' ? [[by === 'rack' ? 'RACKS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
@@ -327,7 +382,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       ['ID', `<code>${esc(v)}</code>`],
     ];
     detail.innerHTML = `<h3>${esc(c.label)}</h3>${c.title ? `<p class="pool-title">${esc(c.title)}</p>` : ''}<dl>${rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
-      <button type="button" class="pool-select"${c.disabled ? ' disabled' : ''}>${v === current ? 'SELECTED' : 'SELECT'}</button>`;
+      <button type="button" class="pool-select"${blocked(v) ? ' disabled' : ''}>${v === current ? 'SELECTED' : barred.has(v) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button>`;
     detail.querySelector('.pool-select')?.addEventListener('click', () => choose(v));
     detail.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go!); centre(b.dataset.go!); }));
   };
@@ -390,7 +445,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     show(selected);
   }));
   canvas.addEventListener('click', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v) show(v); });
-  canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !byValue.get(v)?.disabled) choose(v); });
+  canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !blocked(v)) choose(v); });
   canvas.addEventListener('keydown', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && e.key === 'Enter') show(v); });
   canvas.addEventListener('wheel', (e) => {
     if (!svg) return;
@@ -412,5 +467,5 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
 
   draw();
   show(selected);
-  void routes().then((x) => { r = x; draw(); show(selected); });
+  void routes().then((x) => { r = x; barred = feedbackSet(r, dest); draw(); show(selected); });
 }

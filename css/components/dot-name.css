@@ -202,3 +202,6 @@ select.dm-hidden-select { display: none !important; }
 .pool-views button.on { background: #ff3b2f; color: #0b0909; }
 .pool-views button:hover, .pool-views button:focus-visible { border-color: #ff3b2f; color: #fff; }
 .pool-views button.on:hover { color: #0b0909; }
+.pool-dot.pool-barred { opacity: 0.35; }
+.pool-bar { stroke: #ff3b2f; stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.pool-why { color: #ffd23f; }

@@ -71,10 +71,12 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   m.setAttribute('role', 'listbox');
   m.setAttribute('aria-label', label);
   // A long list without groups from the view: the STREAM MANAGER (families, outputs below their source, type to find).
-  const sm = choices.length >= STREAM_MANAGER_MIN && !choices.some((c) => c.group);
+  const sm = choices.length >= STREAM_MANAGER_MIN; // grouped lists too (user, 2026-12-14: "these should use the pool manager as well")
   // A long list of flows: the POOL MANAGER window (user, 2026-12-14), with the STREAM MANAGER list at its side.
   if (sm) {
-    buildPoolManager(m, choices, current, (v) => { close(); pick(v); }, close);
+    const own = owner instanceof HTMLElement ? owner : anchor;
+    const dest = { ch: own.dataset.mfCh ? +own.dataset.mfCh : undefined, group: own.dataset.sgGroup ? +own.dataset.sgGroup : undefined };
+    buildPoolManager(m, choices, current, (v) => { close(); pick(v); }, close, dest);
     document.body.appendChild(m);
     menu = m;
     menuAnchor = anchor;
