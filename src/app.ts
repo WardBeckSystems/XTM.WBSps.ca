@@ -53,6 +53,7 @@ import { initSkinny } from './app/skinny';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
 import { initGestureHints } from './app/gesture-hints';
+import { initNoTapLinks } from './app/no-tap';
 import { initModulePage } from './modules/module-page';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initNoSound } from './app/no-sound';
@@ -430,6 +431,7 @@ export async function initApp(): Promise<void> {
   (window as any).xtmCtx = ctx;
 
   initSettingsDrawer();
+  initNoTapLinks(); // each NO TAP screen opens SETTINGS at DOWNLOADS (#151)
   initTestimonials();
   initRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
 

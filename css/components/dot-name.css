@@ -35,6 +35,11 @@ select.dm-hidden-select { display: none !important; }
 /* Settings: 12 characters on two lines, as wide as the row allows: dots about half as big again (user, 2026-12-11) */
 .drawer-card .dm-select { max-width: 180px; min-width: 150px; }
 .dm-select.dm-disabled { cursor: default; opacity: 0.6; outline: none; }
+/* A screen that says NO TAP opens SETTINGS at DOWNLOADS (src/app/no-tap.ts, #151): the same at rest, the hand and the ring of a link */
+[data-no-tap], .dm-select.dm-disabled[data-no-tap] { cursor: pointer; touch-action: manipulation; }
+/* a face with no Tap can turn the presses off (the M475A, Monitor.WBSps.ca/web/monitor.css): not this one */
+[data-no-tap] { pointer-events: auto !important; }
+.dm-select.dm-disabled[data-no-tap]:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 1px; }
 .dm-menu {
   position: fixed; z-index: 10000; max-height: min(60vh, 420px); overflow-y: auto; display: flex; flex-direction: column;
   padding: 3px; border-radius: 3px; background: #0a0606; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 59, 47, 0.35);

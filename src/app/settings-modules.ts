@@ -408,8 +408,18 @@ function col(body: HTMLElement, title: string, fill: (c: HTMLElement) => boolean
   return true;
 }
 
-/** This computer's system, as the download keys name it. Why: its key is lit ("if it glows it goes"). */
-const MY_OS = /Win/i.test(navigator.userAgent) ? 'WINDOWS' : /Mac|iPhone|iPad/i.test(navigator.userAgent) ? 'MACOS' : 'LINUX';
+/**
+ * Gives this computer's system, as the download keys name it, or '' when the Tap has no build for it: a phone, a tablet
+ * (an iPad says Macintosh, but it has a touch screen), ChromeOS or an unknown system.
+ * Why: its key is lit ("if it glows it goes"); with '' no key is lit.
+ */
+export function mySystem(): '' | 'LINUX' | 'MACOS' | 'WINDOWS' {
+  const ua = navigator.userAgent;
+  if (/Android|iPhone|iPad|iPod|CrOS|Mobile/i.test(ua)) return '';
+  if (/Windows/i.test(ua)) return 'WINDOWS';
+  if (/Macintosh/i.test(ua)) return navigator.maxTouchPoints > 1 ? '' : 'MACOS';
+  return /Linux/i.test(ua) ? 'LINUX' : '';
+}
 
 /**
  * A download module's face: its line on a red screen, the three system keys (this computer's lit), its own keys, the
@@ -422,7 +432,7 @@ function downloads(b: HTMLElement, line: string, dls: HTMLAnchorElement[], own: 
   b.append(scr);
   const os = (a: HTMLAnchorElement) => (/linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
   const ok = keys(b, dls.map((a) => [a, os(a)] as [HTMLElement, string]));
-  dls.forEach((a) => { const me = os(a) === MY_OS; a.classList.toggle('active', me); if (me) a.title = `${a.title || os(a)} (this computer)`; });
+  dls.forEach((a) => { const me = os(a) === mySystem(); a.classList.toggle('active', me); if (me) a.title = `${a.title || os(a)} (this computer)`; });
   keys(b, own);
   lks.forEach((l) => l());
   return ok;
@@ -673,6 +683,29 @@ function go(m: HTMLElement): void {
   const key = document.querySelector<HTMLElement>(p > 0 ? `[data-view="settings"][data-page="${p}"]` : '[data-view="settings"]:not([data-page])');
   key?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   flash(m);
+}
+
+/**
+ * Opens SETTINGS at DOWNLOADS and puts the focus on the key of this computer's system (on the module when no key is lit).
+ * Why: a press on a screen that says NO TAP comes here (no-tap.ts, #151).
+ */
+export function showDownloads(): void {
+  const m = document.querySelector<HTMLElement>('.set-mod[data-find="DOWNLOADS"]');
+  if (!m) return;
+  let page = m.dataset.rackPage ?? '0', tries = 40;
+  go(m);
+  // The racks fit before they show (max. 2 s here): the focus waits for it. The first fit of a small window can put the
+  // module on a later tab: then that tab opens.
+  const look = () => {
+    const key = m.querySelector<HTMLElement>('.set-keys .wbs-key.active') ?? m;
+    if (key === m) m.tabIndex = -1;
+    const now = m.dataset.rackPage ?? '0';
+    if (now !== page) { page = now; go(m); }
+    key.focus({ preventScroll: true });
+    if (document.activeElement === key) key.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    else if (tries--) setTimeout(look, 50);
+  };
+  requestAnimationFrame(look);
 }
 
 /**

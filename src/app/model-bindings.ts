@@ -10,6 +10,7 @@
 import { nextRack } from './lower-unit-switcher';
 import { type AppContext, saveAppConfig } from './app-context';
 import { onConsentBanner } from './consent-banner';
+import { onTapDownload } from './no-tap';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
 import { getMeterKey } from '../../VU.WBSps.ca/web/settings/meter-style';
@@ -154,11 +155,12 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
  *
  * Why: the browser starts an AudioContext only after a user gesture.
  * A press on the memory question does not count: the next press starts the audio (#152, consent-banner.ts).
+ * A press on a NO TAP screen does not count too (#151, no-tap.ts).
  */
 export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
   const { model } = ctx;
   const unlock = async (e: any) => {
-    if (onConsentBanner(e)) return;
+    if (onConsentBanner(e) || onTapDownload(e)) return;
     document.removeEventListener('pointerdown', unlock);
     if (!sync.isAudioStarted && !e.target.closest('.aux-drawer, #settingsStage')) {
       window.audioReady = true;

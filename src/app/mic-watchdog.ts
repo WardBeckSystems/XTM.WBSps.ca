@@ -5,6 +5,7 @@
  * Why it is a separate file: it is one job with its own state (the device under watch). device-selector.ts starts it
  * when the browser refuses a device. Used by: device-selector.ts.
  */
+import { onTapDownload } from './no-tap';
 
 /** The device under watch and the function that ends the watch, or null. */
 let watched: { id: string; done: () => void } | null = null;
@@ -24,8 +25,10 @@ export function micWatchdog(id: string, select: HTMLSelectElement): void {
     select.value = id;
     select.dispatchEvent(new Event('change'));
   };
-  const ask = async () => {
-    if (watched?.id !== id) return;
+  const ask = async (e: Event) => {
+    if (watched?.id !== id || onTapDownload(e)) return; // The way to the download first (#151).
+    removeEventListener('pointerdown', ask, true);
+    removeEventListener('keydown', ask, true);
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
       s.getTracks().forEach((t) => t.stop());
@@ -43,8 +46,8 @@ export function micWatchdog(id: string, select: HTMLSelectElement): void {
       watched = null;
     },
   };
-  addEventListener('pointerdown', ask, { capture: true, once: true });
-  addEventListener('keydown', ask, { capture: true, once: true });
+  addEventListener('pointerdown', ask, true);
+  addEventListener('keydown', ask, true);
   select.addEventListener('change', onPick);
   navigator.permissions?.query({ name: 'microphone' as PermissionName }).then((st) => {
     if (watched?.id !== id) return;

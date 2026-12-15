@@ -14,6 +14,7 @@
 
 import type { AppContext } from './app-context';
 import { onConsentBanner } from './consent-banner';
+import { onTapDownload } from './no-tap';
 import type { AudioSync } from './audio-sync';
 import { fullDeviceList } from './device-selector';
 
@@ -258,7 +259,8 @@ export function huntInput(ctx: AppContext, sync: AudioSync): void {
   let tapWas = false, triedAt = 0, armed = false;
   const live = () => navigator.onLine && document.visibilityState === 'visible' && ctx.model.power && ctx.model.selectedInput > 0;
   const onGesture = (e: Event) => {
-    if (onConsentBanner(e)) return; // The answer to the memory question first (#152).
+    // The answer to the memory question first (#152), and the way to the download (#151).
+    if (onConsentBanner(e) || onTapDownload(e)) return;
     armed = false;
     removeEventListener('pointerdown', onGesture, true);
     removeEventListener('keydown', onGesture, true);

@@ -25,6 +25,9 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    it once per alarm (its text a `role="alert"` node, never re-inserted while it blinks).
    A module whose Tap is away says **NO TAP** on its name screen (the M475A in yellow, the Bluetooth radio in blue; the
    sentence only as a tooltip; XTM#54); an alarm still wins over it.
+   A press on any screen that says NO TAP opens SETTINGS at DOWNLOADS, with the key of this computer's system lit (no
+   key on a phone or an unknown system); it looks the same at rest. `src/app/no-tap.ts` finds these screens in every
+   view, so a module only writes NO TAP and never its own link (#151).
    A key that the Tap refuses (409 `{"refused"}`, for example TEST MODE off) carries the alarm on the key itself:
    **TEST MODE** over the key until the Tap refuses nothing (`keyRefused` / `paintRefused`,
    `src/views/xtm/lib/refused-key.ts`; Ward-Beck-Audio-Tap #10).
