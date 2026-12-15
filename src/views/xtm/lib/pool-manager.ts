@@ -13,13 +13,15 @@
  *   together with it, the source the larger dot.
  * - A click on a spot gives its details and SELECT; a double-click selects. The list at the side is the whole STREAM
  *   MANAGER (type to find): a row shows its spot, the find dims the spots that do not match.
+ * - Several at once: tick boxes in the list, Ctrl+click on a spot, or ADD in the details. Then the window asks: insert
+ *   them as NEW CHANNELS (the free channels of the console), or in a CASCADE (from the place that was clicked, down).
  * - RECENTLY TOUCHED and RECENTLY DISCOVERED: no circles; the flows in rows, newest to oldest, under how long ago.
  * - Wheel zooms about the pointer, a drag moves the canvas.
  *
  * Why a window: the red list was too small to show everything. Used by: dot-select.ts (a long list of flows).
  */
 import type { DotChoice } from './dot-select';
-import { buildStreamManager, streamFamilies } from './stream-manager';
+import { buildStreamManager, streamFamilies, type Ticks } from './stream-manager';
 import { tapBase } from '../../../core/tap-base';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -55,7 +57,11 @@ interface FadersState {
   groups?: { group: number; m1?: boolean; m2?: boolean; aux?: { level_db: number; on?: boolean }[] }[];
 }
 /** Where the picked flow goes: a console channel, a SUB GROUP, or somewhere else. */
-export interface PoolDest { ch?: number; group?: number }
+export interface PoolDest { ch?: number; group?: number; cascade?: Cascade }
+/** The places from the clicked one down, for a picker that is not a console channel or a SUB GROUP (RX 1, RX 2 …). */
+export interface Cascade { names: string[]; set(vs: string[]): Promise<void> }
+/** The number of console channels and SUB GROUPS. */
+const CHANNELS = 128, GROUPS = 8;
 
 /**
  * Gives the flows that `dest` feeds, so picking one of them there would feed back (user, 2026-12-14: "the console
@@ -235,8 +241,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
-    <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+    <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-ask" hidden></div><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
   const detail = win.querySelector<HTMLElement>('.pool-detail')!;
@@ -256,6 +262,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   for (const c of choices) if (c.value && c.group && (famOf.get(c.value) ?? 'OTHER') === 'OTHER') famOf.set(c.value, c.group.toUpperCase());
   const byValue = new Map(choices.filter((c) => c.value).map((c) => [c.value, c]));
   let r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
+  let markList = (): void => {};
   let selected = byValue.has(current) ? current : '';
   let barred = new Map<string, string>();
   const blocked = (v: string) => barred.has(v) || !!byValue.get(v)?.disabled;
@@ -466,7 +473,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       y += 30;
       cs.forEach((c, i) => {
         const v = c.value, x = X0 + CW / 2 + (i % COLS) * CW, cy = y + Math.floor(i / COLS) * CH;
-        const dot = el('circle', { cx: x, cy, r: DOT, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}`, fill: colour(kindOf(c)), 'data-v': v, tabindex: 0 }, svg!);
+        const dot = el('circle', { cx: x, cy, r: DOT, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(kindOf(c)), 'data-v': v, tabindex: 0 }, svg!);
         el('title', {}, dot).textContent = barred.has(v) ? `${c.label} — BARRED: ${barred.get(v)}` : c.label;
         if (barred.has(v)) el('line', { x1: x - DOT - 1.5, y1: cy + DOT + 1.5, x2: x + DOT + 1.5, y2: cy - DOT - 1.5, class: 'pool-bar' }, svg!);
         const name = bare(c.label).toUpperCase();
@@ -521,7 +528,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         }
         for (const v of l.members) {
           const s = spots.get(v)!;
-          const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
+          const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
           el('title', {}, dot).textContent = barred.has(v) ? `${s.c.label} — BARRED: ${barred.get(v)}` : s.c.label;
           // barred: a bar across it (it would feed back)
           if (barred.has(v)) el('line', { x1: s.x - s.r - 1.5, y1: s.y + s.r + 1.5, x2: s.x + s.r + 1.5, y2: s.y - s.r - 1.5, class: 'pool-bar' }, lg);
@@ -533,6 +540,95 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     }
     count.textContent = `${spots.size} streams · ${fams.length} groups · ${r.console.size} on the console · ${r.racks.size} into racks`;
     dim();
+  };
+
+  // several at once
+  let full: Routes | null = null; // the routes by flow id, as the TAP says them
+  const picked: string[] = [];
+  /** Adds or removes flows, in the order they were ticked. */
+  const setPicked = (vs: string[], on: boolean) => {
+    for (const v of vs) {
+      const i = picked.indexOf(v);
+      if (on && i < 0 && byValue.has(v) && !byValue.get(v)!.disabled) picked.push(v);
+      else if (!on && i >= 0) picked.splice(i, 1);
+    }
+    markPicked();
+  };
+  const ticks: Ticks = { has: (v) => picked.includes(v), set: setPicked };
+  const markPicked = () => {
+    svg?.querySelectorAll<SVGElement>('.pool-dot').forEach((d) => d.classList.toggle('pool-picked', picked.includes(d.dataset.v!)));
+    markList();
+    ask();
+  };
+  /** One flow and the place it goes to. `bar`: why it cannot go there. `was`: what it replaces. */
+  interface Put { v: string; to: string; n: number; bar?: string; was?: string }
+  /** Tells if a value is a flow the console can play. Why: the router also lists AES67 sessions, which are not flows yet. */
+  const isFlow = (v: string) => /^wbs-|^[0-9a-f]{8}-[0-9a-f]{4}-/.test(idOf(v));
+  const putOn = (vs: string[], what: 'ch' | 'group', ns: number[]): Put[] => vs.slice(0, ns.length).map((v, i) => {
+    const n = ns[i]!, id = idOf(v);
+    const was = what === 'ch' ? [...(full?.console ?? [])].find(([, c]) => c.includes(n))?.[0] : undefined;
+    const bar = !isFlow(v) ? 'not a stream of the console' : full ? feedbackSet(full, { [what]: n }).get(id) : undefined;
+    return { v, n, to: `${what === 'ch' ? 'CH' : 'SUB'} ${n}`, bar, was: was && was !== id ? [...byValue.values()].find((c) => idOf(c.value) === was)?.label ?? was : undefined };
+  });
+  /** The free channels for `k` flows: the first run of `k` beside each other, else the first free ones. */
+  const freeFor = (k: number): number[] => {
+    const used = new Set([...(full?.console.values() ?? [])].flat());
+    const free = Array.from({ length: CHANNELS }, (_, i) => i + 1).filter((n) => !used.has(n));
+    const at = free.findIndex((n, i) => free[i + k - 1] === n + k - 1);
+    return at >= 0 ? free.slice(at, at + k) : free.slice(0, k);
+  };
+  const down = (from: number, max: number) => Array.from({ length: Math.max(0, max - from + 1) }, (_, i) => from + i);
+  /** Says the places of `ps` in short: "CH 7-12". */
+  const span = (ps: Put[]) => {
+    if (!ps.length) return 'NO ROOM';
+    const run = ps.every((p, i) => p.n === ps[0]!.n + i), kind = ps[0]!.to.replace(/ \d+$/, '');
+    return ps.length === 1 ? ps[0]!.to : run ? `${kind} ${ps[0]!.n}-${ps[ps.length - 1]!.n}` : `${kind} ${ps.map((p) => p.n).join(', ')}`;
+  };
+  /**
+   * Puts the flows on their channels (or SUB GROUPS), one after the other, then closes the window.
+   * A channel comes in OFF (user, 2026-12-10: "i like when a new source is being routed it shuts the channel off").
+   */
+  const assign = async (ps: Put[], what: 'ch' | 'group') => {
+    const now = Math.round(Date.now() / 1000), times = readTimes(TOUCHED_KEY);
+    const failed: string[] = [];
+    for (const p of ps.filter((x) => !x.bar)) {
+      const body = what === 'ch' ? { ch: p.n, flow: idOf(p.v), on: false } : { group: p.n, flow: idOf(p.v) };
+      try {
+        const a = await fetch(`${tapBase()}/api/faders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!a.ok) throw new Error(String(a.status));
+        times[idOf(p.v)] = now;
+      } catch { failed.push(p.to); }
+    }
+    writeTimes(TOUCHED_KEY, times);
+    if (!failed.length) { done(); return; }
+    askEl.insertAdjacentHTML('beforeend', `<p class="pool-why">THE TAP DID NOT TAKE: ${esc(failed.join(', '))}</p>`);
+  };
+  const askEl = win.querySelector<HTMLElement>('.pool-ask')!;
+  /** Asks where the ticked flows go: user, 2026-12-14: "the system should ask if you would like to insert the selected as
+   *  new channels", "or assign them in a cascade". */
+  const ask = () => {
+    askEl.hidden = !picked.length;
+    if (!picked.length) { askEl.replaceChildren(); return; }
+    const flows = picked.filter(isFlow), k = picked.length;
+    const fresh = full ? putOn(flows, 'ch', freeFor(flows.length)) : [];
+    const what = dest.group != null ? 'group' : 'ch';
+    const own = dest.ch != null || dest.group != null;
+    const fall: Put[] = own ? (full ? putOn(picked, what, dest.ch != null ? down(dest.ch, CHANNELS) : down(dest.group!, GROUPS)) : [])
+      : picked.slice(0, dest.cascade?.names.length ?? 0).map((v, i) => ({ v, n: +(dest.cascade!.names[i]!.match(/\d+$/)?.[0] ?? i + 1), to: dest.cascade!.names[i]! }));
+    const note = (ps: Put[], of: number) => {
+      const bars = ps.filter((p) => p.bar).length, was = ps.filter((p) => p.was && !p.bar).length;
+      return [was ? `REPLACES ${was}` : '', bars ? `${bars} BARRED` : '', ps.length < of ? `${of - ps.length} LEFT OUT` : ''].filter(Boolean).join(' · ');
+    };
+    const tip = (ps: Put[]) => ps.map((p) => `${p.to} ◀ ${byValue.get(p.v)!.label}${p.bar ? ` — BARRED: ${p.bar}` : p.was ? ` (replaces ${p.was})` : ''}`).join('\n');
+    const key = (cls: string, head: string, ps: Put[], of: number) => `<button type="button" class="pool-put ${cls}" title="${esc(tip(ps))}"${ps.some((p) => !p.bar) ? '' : ' disabled'}><b>${head}</b><span>${esc(span(ps))}</span><i>${esc(note(ps, of))}</i></button>`;
+    askEl.innerHTML = `<h3>INSERT ${k} STREAM${k > 1 ? 'S' : ''} AS NEW CHANNELS?</h3>
+      <ol>${picked.map((v) => `<li><span>${esc(bare(byValue.get(v)!.label))}</span><button type="button" class="pool-x" data-drop="${esc(v)}" aria-label="take ${esc(byValue.get(v)!.label)} out">✕</button></li>`).join('')}</ol>
+      <div class="pool-puts">${key('pool-new', 'NEW CHANNELS', fresh, k)}${own || dest.cascade ? key('pool-fall', 'CASCADE', fall, k) : ''}<button type="button" class="pool-put pool-clear"><b>CLEAR</b></button></div>
+      <p class="pool-title">${what === 'ch' ? 'THE CHANNELS COME IN OFF' : 'NEW CHANNELS COME IN OFF'}</p>`;
+    askEl.querySelector('.pool-new')!.addEventListener('click', () => void assign(fresh, 'ch'));
+    askEl.querySelector('.pool-fall')?.addEventListener('click', () => { if (own) void assign(fall, what); else { done(); void dest.cascade!.set(fall.map((p) => p.v)); } });
+    askEl.querySelector('.pool-clear')!.addEventListener('click', () => setPicked([...picked], false));
+    askEl.querySelectorAll<HTMLElement>('[data-drop]').forEach((b) => b.addEventListener('click', () => setPicked([b.dataset.drop!], false)));
   };
 
   // details and SELECT
@@ -562,7 +658,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       ['ID', `<code>${esc(v)}</code>`],
     ];
     detail.innerHTML = `<h3>${esc(c.label)}</h3>${c.title ? `<p class="pool-title">${esc(c.title)}</p>` : ''}<dl>${rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
-      <button type="button" class="pool-select"${blocked(v) ? ' disabled' : ''}>${v === current ? 'SELECTED' : barred.has(v) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button>`;
+      <button type="button" class="pool-select"${blocked(v) ? ' disabled' : ''}>${v === current ? 'SELECTED' : barred.has(v) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${c.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
+    detail.querySelector('.pool-add')?.addEventListener('click', () => setPicked([v], !picked.includes(v)));
     detail.querySelector('.pool-select')?.addEventListener('click', () => choose(v));
     detail.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go!); centre(b.dataset.go!); }));
   };
@@ -606,7 +703,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
 
   // the whole list at the side: a row shows its spot
   const side = win.querySelector<HTMLElement>('.pool-sm')!;
-  buildStreamManager(side, choices, current, (v) => { show(v); centre(v); });
+  markList = buildStreamManager(side, choices, current, (v) => { show(v); centre(v); }, ticks);
   const find = side.querySelector<HTMLInputElement>('.sm-find');
   const dim = () => {
     const words = (find?.value ?? '').toUpperCase().split(/\s+/).filter(Boolean);
@@ -644,7 +741,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   let moved = false;
   canvas.addEventListener('click', (e) => {
     const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v;
-    if (v) { show(v); return; }
+    if (v) { if (e.ctrlKey || e.metaKey || e.shiftKey) setPicked([v], !picked.includes(v)); show(v); return; }
     if (moved) return; // the end of a drag
     // The drag holds the pointer, so the click names the canvas: look at what is under it.
     const at = document.elementFromPoint(e.clientX, e.clientY);
@@ -652,7 +749,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     if (group) openGroup(group);
     else if (at?.matches('.pool-kind')) zoomTo(at);
   });
-  canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !blocked(v)) choose(v); });
+  canvas.addEventListener('dblclick', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && !blocked(v) && !picked.length) choose(v); });
   canvas.addEventListener('keydown', (e) => { const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v; if (v && e.key === 'Enter') show(v); });
   canvas.addEventListener('wheel', (e) => {
     if (!svg) return;
@@ -691,5 +788,5 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     });
   }).catch(() => { /* a Tap without BCP-008 */ });
   void discover([...byValue.keys()].map(idOf)).then((t) => { seen = t; if (by === 'seen') draw(); show(selected); });
-  void routes().then((x) => { r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); show(selected); });
+  void routes().then((x) => { full = x; r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); show(selected); markPicked(); });
 }

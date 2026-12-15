@@ -14,7 +14,7 @@
  */
 import { setDotName } from './dot-name';
 import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
-import { buildPoolManager, isFlowList } from './pool-manager';
+import { buildPoolManager, isFlowList, type Cascade } from './pool-manager';
 import { fillOptions, ensureOption, initLazyOptions } from './lazy-options';
 import { onShown } from '../../../modules/visible-loop';
 
@@ -76,7 +76,7 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   // Grouped lists of flows too (the RX-8: "these should use the pool manager as well"); not carts, keys or places.
   if (choices.length >= STREAM_MANAGER_MIN && isFlowList(choices)) {
     const own = owner instanceof HTMLElement ? owner : anchor;
-    const dest = { ch: own.dataset.mfCh ? +own.dataset.mfCh : undefined, group: own.dataset.sgGroup ? +own.dataset.sgGroup : undefined };
+    const dest = { ch: own.dataset.mfCh ? +own.dataset.mfCh : undefined, group: own.dataset.sgGroup ? +own.dataset.sgGroup : undefined, cascade: cascadeOf(own) };
     buildPoolManager(m, choices, current, (v) => { close(); pick(v); }, close, dest);
     document.body.appendChild(m);
     menu = m;
@@ -137,6 +137,39 @@ function choicesOf(sel: HTMLSelectElement): DotChoice[] {
     else if (c instanceof HTMLOptionElement) add(c);
   }
   return choices;
+}
+
+/** The pickers that stand in a numbered row: the lines of the RX-8, and the inputs of the router. */
+const ROWS: [string, string, string][] = [['rx8Pick', 'data-rx8-pick', 'RX'], ['inPick', 'data-in-pick', 'INPUT']];
+/**
+ * Gives the pickers from `own` down its row, for a cascade (several streams, one a receiver), or undefined.
+ * Why: user, 2026-12-14: "or assign them in a cascade". The view can draw its pickers again after each pick, so each
+ * one is looked up at its turn.
+ */
+function cascadeOf(own: HTMLElement): Cascade | undefined {
+  const row = ROWS.find(([k]) => own.dataset[k] !== undefined);
+  if (!row) return undefined;
+  const home = own.closest('.routing-unit') ?? document;
+  const at = (n: number) => [...home.querySelectorAll<HTMLSelectElement>(`select[${row[1]}="${n}"]`)].find((s) => !s.disabled);
+  const from = +own.dataset[row[0]]!;
+  const ns: number[] = [];
+  for (let n = from; at(n); n++) ns.push(n);
+  return {
+    names: ns.map((n) => `${row[2]} ${n + 1}`),
+    set: async (vs) => {
+      for (const [i, v] of vs.entries()) {
+        const s = at(ns[i]!);
+        if (s) {
+          fillOptions(s);
+          // an input of the router writes a stream "rxs:<ref>", its RECEIVERS row and the RX-8 write "<ref>"
+          const ref = v.replace(/^rxs:/, '');
+          const val = [v, ref, `rxs:${ref}`].find((x) => [...s.options].some((o) => o.value === x));
+          if (val) setSel(s, val);
+        }
+        await new Promise((r) => setTimeout(r, 120));
+      }
+    },
+  };
 }
 
 /** Sets `sel` to `v` as a pick from its list does (input + change events) and writes its screen again. Why: the view code listens to those events. */

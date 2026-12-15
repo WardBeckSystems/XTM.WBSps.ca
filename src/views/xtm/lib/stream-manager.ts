@@ -81,8 +81,11 @@ export function streamFamilies(choices: DotChoice[]): { head: string; rows: Row[
   return [...fam.entries()].map(([k, rs]) => ({ head: k && rs.length > 1 ? common(rs.map((r) => split(r.c.label).base)) || k : '', rows: rs }));
 }
 
+/** The flows ticked for several at once: which are ticked, and the change of some. Why: the POOL MANAGER holds them. */
+export interface Ticks { has(v: string): boolean; set(vs: string[], on: boolean): void }
+
 /** Fills `m` (the open .dm-menu) with the STREAM MANAGER. Why: dot-select.ts calls it for a long list of flows. */
-export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void): void {
+export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void, ticks?: Ticks): () => void {
   m.classList.add('sm-menu');
   const top = document.createElement('div');
   top.className = 'sm-top';
@@ -110,9 +113,46 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
     b.disabled = !!c.disabled;
     b.textContent = text;
     b.title = [c.label, c.title].filter(Boolean).join(' · ');
-    b.addEventListener('click', () => choose(c.value));
-    return b;
+    b.addEventListener('click', (e) => {
+      if (ticks && c.value && !c.disabled && (e.ctrlKey || e.metaKey)) { ticks.set([c.value], !ticks.has(c.value)); last = c.value; return; }
+      if (ticks && c.value && !c.disabled && e.shiftKey) { range(c.value); return; }
+      choose(c.value);
+    });
+    if (!ticks) return b;
+    const row = document.createElement('div');
+    row.className = 'sm-row';
+    row.append(tick(c.value && !c.disabled ? [c.value] : [], c.label), b);
+    return row;
   };
+  // Several at once (user, 2026-12-14: "a user should be able to select multiple"): a tick box on each row and on each
+  // family; Ctrl+click on a name ticks it, Shift+click ticks all from the last one to it.
+  let last = '';
+  const tick = (vs: string[], name: string) => {
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'sm-tick';
+    t.dataset.tick = JSON.stringify(vs);
+    t.disabled = !vs.length;
+    t.setAttribute('role', 'checkbox');
+    t.setAttribute('aria-label', `tick ${name}`);
+    t.addEventListener('click', (e) => {
+      if (e.shiftKey && vs.length === 1) { range(vs[0]!); return; }
+      ticks!.set(vs, !vs.every((v) => ticks!.has(v)));
+      last = vs[vs.length - 1]!;
+    });
+    return t;
+  };
+  const range = (to: string) => {
+    const all = [...list.querySelectorAll<HTMLElement>('.sm-row .sm-tick:not(:disabled)')].map((t) => (JSON.parse(t.dataset.tick!) as string[])[0]!);
+    const a = all.indexOf(last), b = all.indexOf(to);
+    ticks!.set(a < 0 ? [to] : all.slice(Math.min(a, b), Math.max(a, b) + 1), true);
+    last = to;
+  };
+  /** Shows which rows are ticked. */
+  const mark = () => list.querySelectorAll<HTMLElement>('.sm-tick').forEach((t) => {
+    const vs = JSON.parse(t.dataset.tick!) as string[], n = vs.filter((v) => ticks!.has(v)).length;
+    t.setAttribute('aria-checked', !n ? 'false' : n === vs.length ? 'true' : 'mixed');
+  });
   const fams = streamFamilies(choices);
   const draw = () => {
     const words = find.value.toUpperCase().split(/\s+/).filter(Boolean);
@@ -130,7 +170,12 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
         h.className = 'sm-fam';
         h.textContent = `${fold ? '▸' : '▾'} ${f.head} (${rows.reduce((n, x) => n + 1 + x.outs.length, 0)})`;
         h.addEventListener('click', () => { folded.has(f.head) ? folded.delete(f.head) : folded.add(f.head); draw(); });
-        list.appendChild(h);
+        if (ticks) {
+          const row = document.createElement('div');
+          row.className = 'sm-famrow';
+          row.append(tick(rows.map((x) => x.r.c).filter((c) => c.value && !c.disabled && (!words.length || hit(c))).map((c) => c.value), `all of ${f.head}`), h);
+          list.appendChild(row);
+        } else list.appendChild(h);
       }
       if (fold) continue;
       for (const { r, outs } of rows) {
@@ -147,6 +192,7 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
       }
     }
     if (!shown) { const n = document.createElement('i'); n.className = 'sm-none'; n.textContent = 'nothing called that'; list.appendChild(n); }
+    if (ticks) mark();
   };
   draw();
   find.addEventListener('input', draw);
@@ -175,4 +221,5 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
       draw();
     }
   });
+  return () => { if (ticks) mark(); };
 }
