@@ -27,17 +27,20 @@ import type { Drawn } from './schematic-mixer';
 import { depths, place, turretGroups, turretFlows, live, TURRET_CHIPS, type MapNode, type MapReply } from './graph-layout';
 
 /** The row height of the map, in sheet units. Why: one box with its name, and a gap for the wires between rows. */
-const ROW = 24;
-/** The width of one column: the box and the gutter where the wires turn. */
-const COL = 360;
+const ROW = 44;
+/** The height of a box: the rest of a row is the channel the long wires run along (user, 2026-12-14: "this is so
+ *  congested it should be setup more spread out. make it a huge canvas if needed"). */
+const BOX_H = 28;
+/** The width of one column: the box and the gutter where the wires turn, each source in its own lane. */
+const COL = 640;
 /** The width of a box. */
-const BOX = 292;
+const BOX = 340;
 /** Characters of a name in a box. Why: the name stays inside its box; the hover gives it whole. */
-const NAME = 34;
+const NAME = 38;
 /** The left edge and the top of the map. Why: the sheet's head above it, the column heads under the head. */
 const X0 = 90, Y0 = 170;
-/** The height of the sheet. Why: about 65 rows a column; the map grows sideways, not down. */
-const H = 1900;
+/** The height of the sheet. Why: about 50 rows a column; the map grows sideways, not down (the PDF page grows with it). */
+const H = 2600;
 /** The column on the right for the ROOT FAULTS, the notes and the title block. */
 const SIDE = 700;
 
@@ -86,9 +89,24 @@ export function signalMap(d: Partial<MapReply> | null): Drawn {
   const rows = Math.floor((H - 150 - Y0) / ROW);
   const placed = place(shown.nodes, shown.edges, rows);
   const cols = Math.max(1, ...placed.map((p) => p.col + 1));
-  const W = Math.max(2560, X0 + cols * COL + SIDE);
   const at = new Map(placed.map((p) => [p.node.id, p]));
-  const cx = (col: number) => X0 + col * COL, cy = (row: number) => Y0 + row * ROW;
+  // Each gutter (the space left of column g) gives every source that turns in it a lane of its own: a wire to the next
+  // column turns in that column's gutter; a longer one drops in the gutter after its box and turns again in the
+  // target's. A gutter is as wide as its lanes need (LANE apart), at least COL − BOX.
+  const gutters = new Map<number, Map<string, number>>();
+  const use = (g: number, id: string, row: number) => { const m = gutters.get(g) ?? gutters.set(g, new Map()).get(g)!; if (!m.has(id)) m.set(id, row); };
+  for (const e of shown.edges) {
+    const a = at.get(e.from), b = at.get(e.to);
+    if (!a || !b || b.col <= a.col) continue;
+    use(a.col + 1, e.from, a.row);
+    if (b.col > a.col + 1) use(b.col, e.from, a.row + a.col * 1000);
+  }
+  const LANE = 12, GAP0 = COL - BOX;
+  const gutterW = (g: number) => Math.max(GAP0, 100 + (gutters.get(g)?.size ?? 0) * LANE);
+  const colX: number[] = [X0];
+  for (let c = 1; c <= cols; c++) colX[c] = colX[c - 1]! + BOX + gutterW(c);
+  const W = Math.max(2560, colX[cols - 1]! + BOX + 120 + SIDE);
+  const cx = (col: number) => colX[col] ?? X0 + col * COL, cy = (row: number) => Y0 + row * ROW;
   // The number of each root fault, by the flow it is on (a turret: the numbers of its flows).
   const faultNo = new Map(faults.map((f, i) => [f.id, i + 1]));
   const marks = (n: MapNode) => [n.id, ...(n.members ?? []).map((m) => m.id)].map((id) => faultNo.get(id)).filter((k): k is number => !!k);
@@ -106,30 +124,46 @@ export function signalMap(d: Partial<MapReply> | null): Drawn {
     if (i) s += L(x - 34, Y0 - 52, x - 34, H - 150, 'sc-ink sc-bus sc-faint');
   });
 
-  // The wires first (the boxes are opaque over them): out of the right of a box, along, down its target's gutter, in.
-  // A lit wire (its flow has level) is in heavy ink.
+  // The wires first (the boxes are opaque over them), each source in its own lane of a gutter, in the order of the
+  // sources' rows, so wires side by side never merge. A wire to the next column: out of the box, along to its lane,
+  // down, in. A longer one drops in its own gutter to the channel under its row (between the boxes), runs along it to
+  // the target's gutter, then down its lane there. A lit wire (its flow has level) is in heavy ink.
+  const laneX = new Map<string, number>();
+  for (const [g, m] of gutters) {
+    const ids = [...m.entries()].sort((p, q) => p[1] - q[1]).map(([id]) => id);
+    const left = cx(g - 1) + BOX + 70, right = cx(g) - 26, step = Math.min(LANE + 2, (right - left) / Math.max(1, ids.length));
+    // the lanes from the right edge of the gutter leftwards: the top source turns nearest its target
+    ids.forEach((id, i) => laneX.set(`${g}|${id}`, right - i * step));
+  }
   for (const lit of [false, true]) {
     for (const e of shown.edges) {
       const a = at.get(e.from), b = at.get(e.to);
       if (!a || !b || live(a.node) !== lit) continue;
       const ax = cx(a.col) + BOX, ay = cy(a.row), bx = cx(b.col) - 3, by = cy(b.row);
-      // Each source turns in its own lane of the gutter, so that runs side by side do not merge.
-      let h = 0;
-      for (const c of e.from) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      const mx = Math.max(ax + 8, cx(b.col) - 14 - (h % 7) * 5);
-      s += `<path d="M${ax} ${ay} H${mx} V${by} H${bx}" class="sc-ink ${lit ? 'sc-live' : 'sc-wire2 sc-faint'}" marker-end="url(#sc-arrow)"/>`;
+      let d: string;
+      if (b.col === a.col + 1) {
+        d = `M${ax} ${ay} H${laneX.get(`${b.col}|${e.from}`)} V${by} H${bx}`;
+      } else if (b.col > a.col + 1) {
+        const ch = ay + ROW / 2 + ((a.col % 3) - 1) * 4;
+        d = `M${ax} ${ay} H${laneX.get(`${a.col + 1}|${e.from}`)} V${ch} H${laneX.get(`${b.col}|${e.from}`)} V${by} H${bx}`;
+      } else {
+        // a loop back: under the boxes' row, back to the target's gutter
+        const ch = ay + ROW / 2;
+        d = `M${ax} ${ay} H${ax + 20} V${ch} H${cx(b.col) - 30} V${by} H${bx}`;
+      }
+      s += `<path d="${d}" class="sc-ink ${lit ? 'sc-live' : 'sc-wire2 sc-faint'}" marker-end="url(#sc-arrow)"/>`;
     }
   }
 
   // The boxes.
   const names = turretNames();
   for (const p of placed) {
-    const n = p.node, x = cx(p.col), y = cy(p.row), bh = ROW - 6, on = live(n), k = marks(n);
+    const n = p.node, x = cx(p.col), y = cy(p.row), bh = BOX_H, on = live(n), k = marks(n);
     const cls = `sc-box sc-node${on ? ' sc-live' : ''}${n.idle ? ' sc-anc' : ''}`;
     let g = '';
     if (n.kind === 'group') {
       const span = n.span ?? 1, label = names[`STN${n.slot}`];
-      g += `<rect x="${x}" y="${y - bh / 2}" width="${BOX}" height="${span * ROW - 6}" rx="3" class="${cls}"/>`
+      g += `<rect x="${x}" y="${y - bh / 2}" width="${BOX}" height="${(span - 1) * ROW + BOX_H}" rx="3" class="${cls}"/>`
         + lamp(x + 10, y, on) + T(x + 20, y + 4, esc(cut(`${n.label}${label ? ` · ${label.toUpperCase()}` : ''}`, NAME)), 'sc-line sc-bold');
       // The mic path (in signal order, TURRET_CHIPS to a row) and the returns: a lamp and a short name each.
       const by = new Map((n.members ?? []).map((m) => [m.id, m])), flows = turretFlows(n.slot ?? 0).filter((f) => by.has(f.id));

@@ -19,12 +19,22 @@ const INK = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linec
  *
  * Why: the user asked for clean PDFs (user, 2026-12-09: "the downloaded PDFs should be clean not stylized", "clean
  * vector with clean graphics"). Lines stay lines and text stays text. Each page is landscape 17 × 11 in. Each sheet
- * is centred and as large as the page allows. The function loads jsPDF and svg2pdf.js only when it runs.
+ * is centred and as large as the page allows. A sheet too big to read on 17 × 11 (the SIGNAL MAP) gets a page of its
+ * own size instead, at KMIN points a unit, up to the PDF's 200 in (user, 2026-12-14: "make it a huge canvas if
+ * needed"). The function loads jsPDF and svg2pdf.js only when it runs.
  */
 export async function vectorPdfOf(sheets: { svg: string; w: number; h: number }[], title = '', step?: (n: number, of: number) => void): Promise<Blob> {
   const [{ jsPDF }, { svg2pdf }] = await Promise.all([import('jspdf'), import('svg2pdf.js')]);
-  const PW = 1224, PH = 792, M = 18;
-  const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [PW, PH], compress: true });
+  const PW = 1224, PH = 792, M = 18, KMIN = 0.5, PMAX = 14400;
+  /** The page of a sheet: 17 × 11 in, or bigger for a sheet that would print smaller than KMIN there. */
+  const pageOf = (w: number, h: number): [number, number, number] => {
+    const k = Math.min((PW - 2 * M) / w, (PH - 2 * M) / h);
+    if (k >= KMIN) return [PW, PH, k];
+    const kk = Math.min(KMIN, (PMAX - 2 * M) / w, (PMAX - 2 * M) / h);
+    return [Math.max(PW, w * kk + 2 * M), Math.max(PH, h * kk + 2 * M), kk];
+  };
+  const first = sheets[0] ? pageOf(sheets[0].w, sheets[0].h) : [PW, PH, 1];
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [first[0], first[1]], compress: true });
   pdf.setProperties({ title, creator: 'XTM · Ward-Beck Systems' });
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-100000px;top:0;width:0;height:0;overflow:hidden';
@@ -49,9 +59,9 @@ export async function vectorPdfOf(sheets: { svg: string; w: number; h: number }[
       // The built-in fonts of the PDF are WinAnsi. Replace the few signs that they do not have with letters that they have.
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) n.nodeValue = n.nodeValue!.replace(/[−–]/g, '-').replace(/→/g, '->').replace(/←/g, '<-').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[✕✗]/g, 'x').replace(/√/g, 'sqrt');
-      if (i) pdf.addPage([PW, PH], 'landscape');
-      const k = Math.min((PW - 2 * M) / w, (PH - 2 * M) / h);
-      await svg2pdf(el, pdf, { x: (PW - w * k) / 2, y: (PH - h * k) / 2, width: w * k, height: h * k });
+      const [pw, ph, k] = pageOf(w, h);
+      if (i) pdf.addPage([pw, ph], pw >= ph ? 'landscape' : 'portrait');
+      await svg2pdf(el, pdf, { x: (pw - w * k) / 2, y: (ph - h * k) / 2, width: w * k, height: h * k });
     }
   } finally { host.remove(); }
   return pdf.output('blob');
