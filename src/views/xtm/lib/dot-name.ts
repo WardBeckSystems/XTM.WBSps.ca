@@ -224,7 +224,12 @@ export function setDotName(el: Element | null, text: string, cols = 16, colour: 
     // that fits (user, 2026-12-13: "CH 25" read "CH 2" / "5"; it should read "CH" / "25")
     const w = twoLines(t, cols);
     const lines: [string, string] = split === 'chars' && (w[0].length > cols || w[1].length > cols) ? [t.slice(0, cols).trim(), t.slice(cols).trim().slice(0, cols)] : w;
-    putDots(h, `2|${cols}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>` + lines.map((t) => `<span class="dm-line">${dotNameSvg(t, cols, colour, align)}</span>`).join(''));
+    // a channel number ("CH 65", "ST 9"): CH on the left of the first line, the number on the right of the second
+    // (user, 2026-12-14: "CH / ## so the number are aligned right and the CH left")
+    const ch = /^(CH|ST|SUB)\s+(\d+)(?:\s*[—–-])?$/i.exec(t);
+    const aligns: [DotAlign, DotAlign] = ch && ch[2].length <= cols ? ['left', 'right'] : [align, align];
+    if (ch && ch[2].length <= cols) { lines[0] = ch[1]; lines[1] = ch[2]; }
+    putDots(h, `2|${cols}|${colour}|${align}|${split}|${text}`, () => `<span class="dm-sr">${esc(text)}</span>` + lines.map((t, i) => `<span class="dm-line">${dotNameSvg(t, cols, colour, aligns[i])}</span>`).join(''));
     return;
   }
   h.classList.remove('dm-rows2');
