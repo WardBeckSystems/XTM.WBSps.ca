@@ -78,6 +78,7 @@ body.theme-wbs-uk .p22-legend {
 }
 body.theme-wbs-uk .meter-unit.dbfs-unit {
   --dbfs-bg: #1b242c;
+  --dbfs-warn: #b00000; /* LOSS OF SIGNAL: alarm red; the scope paints the cream plate (--wbs-plate) over --dbfs-bg, and yellow cannot be read on it (#155) */
   background: #1b242c;
   border-top: 1px solid #12161b;
 }

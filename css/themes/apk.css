@@ -14,6 +14,11 @@ body.theme-apk.theme-apk.theme-apk .wbs-modern-only {
   display: inline;
 }
 
+/* ═════ the loudness scope ═════ */
+body.theme-apk .meter-unit.dbfs-unit {
+  --dbfs-warn: #fbbf24; /* LOSS OF SIGNAL (#155) */
+}
+
 /* ═════ from css/components/routing-console.css ═════ */
 /* Ward-Beck Systems Modern Dark */
 body.theme-apk .rc-studio-dial-face {

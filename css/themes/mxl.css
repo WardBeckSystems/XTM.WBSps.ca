@@ -214,6 +214,7 @@ body.theme-mxl .p22-legend {
 }
 body.theme-mxl .meter-unit.dbfs-unit {
   --dbfs-bg: #142f72;
+  --dbfs-warn: #fbbf24; /* LOSS OF SIGNAL (#155) */
   background: #050d22;
   border-top: 1px solid var(--mxl-line);
 }

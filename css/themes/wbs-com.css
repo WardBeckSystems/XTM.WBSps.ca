@@ -13,6 +13,11 @@ body.theme-wbs-dark.theme-wbs-dark.theme-wbs-dark .wbs-modern-only {
   display: inline;
 }
 
+/* ═════ the loudness scope ═════ */
+body.theme-wbs-dark .meter-unit.dbfs-unit {
+  --dbfs-warn: #fbbf24; /* LOSS OF SIGNAL (#155) */
+}
+
 /* ═════ from css/components/routing-console.css ═════ */
 /* Ward-Beck Systems Modern Dark */
 body.theme-wbs-dark .rc-studio-dial-face {

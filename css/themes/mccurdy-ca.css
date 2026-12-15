@@ -521,6 +521,7 @@ body.theme-mccurdy-dark .p22-legend {
 }
 body.theme-mccurdy-dark .meter-unit.dbfs-unit {
   --dbfs-bg: #16222c;
+  --dbfs-warn: #fbbf24; /* LOSS OF SIGNAL (#155) */
   background: #16222c;
   border-top: 1px solid #384e61;
 }

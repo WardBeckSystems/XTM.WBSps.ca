@@ -61,6 +61,7 @@ body.theme-wbs-ca .p22-legend {
 }
 body.theme-wbs-ca .meter-unit.dbfs-unit {
   --dbfs-bg: #dedcd4;
+  --dbfs-warn: #b00000; /* LOSS OF SIGNAL: alarm red, yellow cannot be read on the cream (#155) */
   background: #dedcd4;
   border-top: 1px solid #8c897b;
 }

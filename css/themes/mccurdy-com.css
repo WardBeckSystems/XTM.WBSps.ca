@@ -435,6 +435,7 @@ body.theme-mccurdy .p22-legend {
 }
 body.theme-mccurdy .meter-unit.dbfs-unit {
   --dbfs-bg: #e5e1d5;
+  --dbfs-warn: #b00000; /* LOSS OF SIGNAL: alarm red, yellow cannot be read on the cream (#155) */
   background: #e5e1d5;
   border-top-color: #b5b1a6;
 }
