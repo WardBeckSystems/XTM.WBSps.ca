@@ -13,6 +13,7 @@
  *   together with it, the source the larger dot.
  * - A click on a spot gives its details and SELECT; a double-click selects. The list at the side is the whole STREAM
  *   MANAGER (type to find): a row shows its spot, the find dims the spots that do not match.
+ * - RECENTLY TOUCHED and RECENTLY DISCOVERED: no circles; the flows in rows, newest to oldest, under how long ago.
  * - Wheel zooms about the pointer, a drag moves the canvas.
  *
  * Why a window: the red list was too small to show everything. Used by: dot-select.ts (a long list of flows).
@@ -168,6 +169,54 @@ function asValues(r: Routes, values: Iterable<string>): Routes {
 /** Gives the kind of a flow (else its list's own group, else OTHERS). */
 const kindOf = (c: DotChoice): string => KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
 
+/** Where the times are kept, shared by every window through the STATEBASE: {flow id: unix seconds}. */
+const SEEN_KEY = 'xtm.pool.seen', TOUCHED_KEY = 'xtm.pool.touched';
+/** The most flows a time log keeps (the newest stay). */
+const TIMES_MAX = 1500;
+type Times = Record<string, number>;
+/** Reads a time log. */
+const readTimes = (k: string): Times => { try { return (JSON.parse(localStorage.getItem(k) ?? '{}') as Times) ?? {}; } catch { return {}; } };
+/** Writes a time log. */
+const writeTimes = (k: string, t: Times): void => {
+  const rows = Object.entries(t);
+  if (rows.length > TIMES_MAX) t = Object.fromEntries(rows.sort((a, b) => b[1] - a[1]).slice(0, TIMES_MAX));
+  try { localStorage.setItem(k, JSON.stringify(t)); } catch { /* a private window */ }
+};
+/**
+ * Notes when each flow of this pick was discovered, and gives the log.
+ *
+ * - A flow of the TAP itself starts again at each restart of the TAP: the first time it was seen counts.
+ * - A flow of another program (REAPER, the domains outside the TAP's own) counts from when its writer started.
+ * - At the very first look, the TAP's own flows get 0 (there before the log began): a restart is not a discovery.
+ */
+async function discover(ids: string[]): Promise<Times> {
+  const seen = readTimes(SEEN_KEY), first = !Object.keys(seen).length, now = Math.round(Date.now() / 1000);
+  let d: { domain_id?: string; domains?: Record<string, { flows?: { flow_id?: string; started_at?: number }[] }> } = {};
+  try { d = await (await fetch(`${tapBase()}/api/mxl`, { cache: 'no-store' })).json(); } catch { return seen; }
+  const other = new Map<string, number>();
+  for (const [k, dom] of Object.entries(d.domains ?? {})) {
+    if (k === d.domain_id) continue;
+    for (const f of dom.flows ?? []) if (f.flow_id && f.started_at) other.set(f.flow_id, Math.min(now, Math.round(f.started_at)));
+  }
+  let changed = false;
+  for (const id of ids) {
+    const t = other.get(id) ?? seen[id] ?? (first ? 0 : now);
+    if (seen[id] !== t) { seen[id] = t; changed = true; }
+  }
+  if (changed) writeTimes(SEEN_KEY, seen);
+  return seen;
+}
+/** The headings of a time view: the age (seconds) each one reaches to. */
+const AGES: [string, number][] = [['LAST 5 MINUTES', 300], ['LAST HOUR', 3600], ['LAST 24 HOURS', 86400], ['LAST 7 DAYS', 604800], ['OLDER', Infinity]];
+/** Gives a time as a reader says it: "4 MIN AGO", the time of day, then the date. */
+const sayTime = (t: number): string => {
+  const age = Date.now() / 1000 - t, d = new Date(t * 1000);
+  if (age < 60) return 'JUST NOW';
+  if (age < 3600) return `${Math.floor(age / 60)} MIN AGO`;
+  const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return age < 43200 ? hm : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' }).toUpperCase()} ${hm}`;
+};
+
 /** The colour of group number `i`. */
 const hue = (i: number) => `hsl(${(i * 137.5) % 360} 70% 58%)`;
 
@@ -180,11 +229,13 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, a: Record<string, stri
 }
 
 /** Fills `win` with the POOL MANAGER. `choose` takes the flow picked with SELECT; `done` closes the window. */
-export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void, done: () => void, dest: PoolDest = {}): void {
+export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current: string, take: (v: string) => void, done: () => void, dest: PoolDest = {}): void {
+  // a flow picked here is touched now (RECENTLY TOUCHED)
+  const choose = (v: string) => { if (v) writeTimes(TOUCHED_KEY, { ...readTimes(TOUCHED_KEY), [idOf(v)]: Math.round(Date.now() / 1000) }); take(v); };
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">click a circle: spread it out · a spot: its details · double-click or SELECT: take it · wheel: zoom · drag: move</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
@@ -217,9 +268,11 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     return c && k ? 'both' : c ? 'console' : k ? 'racks' : 'pool';
   };
 
-  let by: 'name' | 'rack' | 'tape' = 'name';
+  let by: 'name' | 'rack' | 'tape' | 'touched' | 'seen' = 'name';
+  const timed = () => by === 'touched' || by === 'seen';
+  let seen = readTimes(SEEN_KEY);
   const groupOf = (l: Lineage): string => {
-    if (by === 'name') return spots.get(l.root)!.fam;
+    if (by === 'name' || timed()) return spots.get(l.root)!.fam;
     if (by === 'rack') {
       const gen = (v: string) => { let d = 0; for (let x = v; spots.get(x)?.parent && d < 20; x = spots.get(x)!.parent!) d++; return d; };
       const chain = [...l.members].sort((a, b) => gen(a) - gen(b));
@@ -387,8 +440,51 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   let fams: string[] = [];
   const colour = (f: string) => hue(Math.max(0, fams.indexOf(f)));
 
+  /**
+   * Draws the flows in rows, newest to oldest, by when they were touched or discovered, one colour a kind.
+   * Why: user, 2026-12-14: "by recently touched... by recently discovered, newest to oldest".
+   */
+  const drawTime = () => {
+    const COLS = 8, CW = 150, CH = 44, X0 = 40;
+    const times = by === 'touched' ? readTimes(TOUCHED_KEY) : seen;
+    const at = (c: DotChoice) => times[idOf(c.value)] ?? 0;
+    const rows = [...byValue.values()].sort((a, b) => at(b) - at(a) || a.label.localeCompare(b.label, undefined, { numeric: true }));
+    const now = Date.now() / 1000;
+    const none = by === 'touched' ? 'NOT TOUCHED YET' : 'THERE SINCE THE FIRST LOOK';
+    const parts = new Map<string, DotChoice[]>();
+    for (const c of rows) {
+      const k = at(c) ? AGES.find(([, s]) => now - at(c) <= s)![0] : none;
+      parts.set(k, [...(parts.get(k) ?? []), c]);
+    }
+    fams = [...new Set(rows.map(kindOf))].sort();
+    canvas.replaceChildren();
+    svg = el('svg', { class: 'pool-svg pool-time', 'aria-label': `Pool: ${by === 'touched' ? 'recently touched' : 'recently discovered'}, newest to oldest` }, canvas) as SVGSVGElement;
+    let y = 34;
+    for (const [head, cs] of parts) {
+      el('text', { x: X0, y, class: 'pool-region pool-left' }, svg).textContent = `${head} (${cs.length})`;
+      el('line', { x1: X0, x2: X0 + COLS * CW, y1: y + 7, y2: y + 7, class: 'pool-rule' }, svg);
+      y += 30;
+      cs.forEach((c, i) => {
+        const v = c.value, x = X0 + CW / 2 + (i % COLS) * CW, cy = y + Math.floor(i / COLS) * CH;
+        const dot = el('circle', { cx: x, cy, r: DOT, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}`, fill: colour(kindOf(c)), 'data-v': v, tabindex: 0 }, svg!);
+        el('title', {}, dot).textContent = barred.has(v) ? `${c.label} — BARRED: ${barred.get(v)}` : c.label;
+        if (barred.has(v)) el('line', { x1: x - DOT - 1.5, y1: cy + DOT + 1.5, x2: x + DOT + 1.5, y2: cy - DOT - 1.5, class: 'pool-bar' }, svg!);
+        const name = bare(c.label).toUpperCase();
+        el('text', { x, y: cy + 16, class: 'pool-dot-name' }, svg!).textContent = name.length > 29 ? `${name.slice(0, 28)}…` : name;
+        if (at(c)) el('text', { x, y: cy + 25, class: 'pool-dot-name pool-when' }, svg!).textContent = sayTime(at(c));
+      });
+      y += Math.ceil(cs.length / COLS) * CH + 24;
+    }
+    // the newest rows fill the window; the older ones are a drag down
+    const s = canvas.getBoundingClientRect(), w = COLS * CW + 2 * X0;
+    setView({ x: 0, y: 0, w, h: s.width ? (w * s.height) / s.width : w * 0.66 });
+    count.textContent = `${rows.length} streams · newest to oldest`;
+    dim();
+  };
+
   const draw = () => {
     const L = layout();
+    if (timed()) { drawTime(); return; }
     fams = [...new Set(L.bubbles.map((b) => b.fam))].sort();
     const [cx1, cx2, cy, R] = L.venn;
     canvas.replaceChildren();
@@ -455,12 +551,14 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       ['PATH', pathHtml(v)],
       ['KIND', esc(kindOf(c))],
       ['GROUP', esc(s.fam)],
-      ...(by !== 'name' ? [[by === 'rack' ? 'RACKS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
+      ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'RACKS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
       ['ROUTE', esc(REGION_NAME[regionOf(v)])],
       ...(ch ? [['CHANNELS', esc(ch)] as [string, string]] : []),
       ...(s.kids.length ? [['MADE INTO', s.kids.map(link).join('')] as [string, string]] : []),
       ...(r.console.has(v) ? [['CONSOLE', esc(r.console.get(v)!.map((n) => `CH ${n}`).join(' · '))] as [string, string]] : []),
       ...(r.racks.has(v) ? [['RACKS', esc(r.racks.get(v)!.join(' · '))] as [string, string]] : []),
+      ...(seen[idOf(v)] ? [['DISCOVERED', esc(sayTime(seen[idOf(v)]!))] as [string, string]] : []),
+      ...(readTimes(TOUCHED_KEY)[idOf(v)] ? [['TOUCHED', esc(sayTime(readTimes(TOUCHED_KEY)[idOf(v)]!))] as [string, string]] : []),
       ['ID', `<code>${esc(v)}</code>`],
     ];
     detail.innerHTML = `<h3>${esc(c.label)}</h3>${c.title ? `<p class="pool-title">${esc(c.title)}</p>` : ''}<dl>${rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
@@ -592,5 +690,6 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         .then(() => deadEl.replaceChildren()).catch(() => {});
     });
   }).catch(() => { /* a Tap without BCP-008 */ });
+  void discover([...byValue.keys()].map(idOf)).then((t) => { seen = t; if (by === 'seen') draw(); show(selected); });
   void routes().then((x) => { r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); show(selected); });
 }

@@ -212,3 +212,5 @@ select.dm-hidden-select { display: none !important; }
 .pool-dead i { width: 11px; height: 11px; border-radius: 50%; background: #ff2a1f; box-shadow: 0 0 8px #ff2a1f; }
 .pool-bubble, .pool-fam-name { cursor: zoom-in; }
 .pool-bubble.pool-open { cursor: zoom-out; fill-opacity: 0.14; }
+.pool-time .pool-dot-name { font-size: 7.5px; }
+.pool-time .pool-when { font-size: 6.5px; fill: rgba(255, 255, 255, 0.4); }
