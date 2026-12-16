@@ -29,13 +29,13 @@ The CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same chec
 
 ## Test by hand
 
-1. Run `npm run dev` and open the page. Make sure that the meter bridge and The Rack show, with no error in the console.
-2. Open each footer drop-up. Make sure that each rack fits the window: ten modules across, with whole blank panels
+1. Run `npm run dev` and open the page. Make sure that the meter bridge and The Bucket show, with no error in the console.
+2. Open each footer drop-up. Make sure that each bucket fits the window: ten modules across, with whole blank panels
    and no half modules.
-3. Make the window narrow and high. Make sure that a rack of ten shows as two rows of five.
-4. Keep the pointer on a rack key. Make sure that the key glows, the text card comes, and then the API card with a
+3. Make the window narrow and high. Make sure that a bucket of ten shows as two rows of five.
+4. Keep the pointer on a bucket key. Make sure that the key glows, the text card comes, and then the API card with a
    COPY CURL key under the pointer.
 5. Hold INPUT 1 (or right-click it). Make sure that the picker shows. Select an input and make sure that the needles move.
-6. Turn off the Tap. Make sure that the racks show NO TAP and that the page shows no NO SOUND prompt.
+6. Turn off the Tap. Make sure that the buckets show NO TAP and that the page shows no NO SOUND prompt.
 
 Last test by hand: not recorded yet.

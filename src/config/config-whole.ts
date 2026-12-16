@@ -154,6 +154,6 @@ export async function restoreTap(t: WholeTap | undefined): Promise<string> {
     const d = await r.json().catch(() => ({}));
     return r.ok && !d.error ? '' : String(d.error || r.status);
   } catch {
-    return 'the TAP is not running: its routes, racks and modules were not restored';
+    return 'the TAP is not running: its routes, buckets and modules were not restored';
   }
 }

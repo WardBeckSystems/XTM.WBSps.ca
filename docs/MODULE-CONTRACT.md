@@ -7,7 +7,7 @@ repos that cannot import it (Generators, WebRouter, the Tap's web pages) write t
 
 ## A module's repo: face and plugin together
 
-A rack with an engine in the Audio Tap is one public repo, `<Name>.WBSps.ca`, holding both halves (user, 2026-12-07:
+A bucket with an engine in the Audio Tap is one public repo, `<Name>.WBSps.ca`, holding both halves (user, 2026-12-07:
 "the gui and the rust go together hand in hand"): `web/` is its face, mounted here as `<Name>.WBSps.ca/`; `rust/` is
 its Tap plugin (one crate, or `rust/<crate>/` for more than one), mounted in the Tap as `modules/<Name>.WBSps.ca/`
 and built in the Tap's workspace against its `plugin/` contract. Change both in the one repo, then move both
@@ -67,8 +67,8 @@ change to one of their `InsertFace.panel`s, run `node tools/plugin-faces.mjs` to
 repo's `SOFTWARE/plugin` (`--check`: tell which are stale), and commit it there; Ward-Beck-Plugin-Core's `wbs-panel`
 draws it with egui.
 
-The Tap page (`tap.html`, `src/tap/`; XTM.WBSps.ca#48) wears the same markup: its TAP and CBC racks are WBS modules
-and nothing else, built into one file (`npm run build:tap`). See `DESIGN.md` § The Tap page rack.
+The Tap page (`tap.html`, `src/tap/`; XTM.WBSps.ca#48) wears the same markup: its TAP and CBC buckets are WBS modules
+and nothing else, built into one file (`npm run build:tap`). See `DESIGN.md` § The Tap page bucket.
 
 ### The Tap page
 
@@ -94,7 +94,7 @@ A face that goes on this page must also:
 - Read the Tap only while it shows (lazy off screen), and POST only on a click.
 - Leave the model slot empty until the owner gives the model number.
 
-`node tools/check-tap-page.mjs` builds the one file and fails when the TAP or CBC rack misses a face, the file grows
+`node tools/check-tap-page.mjs` builds the one file and fails when the TAP or CBC bucket misses a face, the file grows
 past 1.5 MB, or the page asks another origin. The Tap's self-test checks the embedded page for `data-wbs-tap-rack`.
 
 ## Markup
@@ -130,12 +130,12 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
    cannot hold spills to another tab (`receivers 2`), never to a scroll bar.
 4. **One width, one ratio.** Every module is a 3U panel, 1.6 wide × 5.25 tall, drawn at 175 × 574.2 px and zoomed
    together (`src/app/rack-ratio.ts`). A wide module is a whole number of widths (`--rack-units` /
-   `data-rack-units`), only where the content needs it. Ten modules make a rack; it splits only at its centre.
+   `data-rack-units`), only where the content needs it. Ten modules make a bucket; it splits only at its centre.
 5. **The meter at the top**, the module's width less 10 %.
 6. **Latching push buttons** (`wbs-key`, drawn as wink switches) for every choice; lit (`active`) = latched. Short
    labels; the long name goes in the title.
 7. **Make the most of the space**: no empty module face; shrink or spread the modules instead.
-8. **Theme tokens**: the rack wears the console's materials in every theme — extrusions `--wbs-rail-hi/mid/lo/line`,
+8. **Theme tokens**: the bucket wears the console's materials in every theme — extrusions `--wbs-rail-hi/mid/lo/line`,
    the empty bay `--wbs-bay-bg`, the face `--wbs-plate` (`--wbs-plate-v` on spacers), lettering `--wbs-ink`, legends
    `--wbs-legend` (css/themes/<theme>.css). No hex colours in a view's module styles.
 9. **One row pitch, one strip per group.** Every choice line and key row sits on `--wbs-row` (22 px,
@@ -156,7 +156,7 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
 13. **Settings in the bottom screw**: a screen module's key groups (the data tab's CM-8 … CM-13: SHOW / HEAT / EXAG /
    SPEED, ACROSS / UP / DEPTH) are put away and the screen fills the face; the screw under the module's name is a
    button (`.viz-cfg-screw`, Visualizers.WBSps.ca/web/index.ts) that brings them out and puts them away, lit while
-   they are out (user, 2026-12-06: "all this shows up when you press the bottom screw"). The racks hide their
+   they are out (user, 2026-12-06: "all this shows up when you press the bottom screw"). The buckets hide their
    RECEIVER the same way (`rxScrew`).
 14. **Every lamp and key is an IS-07 tally** (NMOS-IS-07.WBSps.ca/web/tally.ts; user, 2026-12-09: "all channel on
    lights … and selection switches to become IS-07 tally events"). So the reporter sees them: a lamp carries a
@@ -182,9 +182,9 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
 17. **Everything has a BCP-008 traffic light** (NMOS-BCP-008.WBSps.ca; user, 2026-12-12: "generate a statuse for each
    reciver each transmitter", "and each module", "also what rack is on screen"). The Tap's GENERATOR gives every router
    destination, MXL flow and Tap module a status monitor, served as IS-12 objects. A module's health comes from its
-   `Plugin::devices()`: what each device that is on `writes` and `reads`, so list them truthfully. The rack on screen is
+   `Plugin::devices()`: what each device that is on `writes` and `reads`, so list them truthfully. The bucket on screen is
    told by `startRackReport()` (`web/rack-report.ts`): the footer key lit, the modules showing (`.wbs-mod-does`), and the
-   dot alarms showing (`setDotAlarm`). An alarm on a module raises its rack's light, so a fault on a face must be a dot
+   dot alarms showing (`setDotAlarm`). An alarm on a module raises its bucket's light, so a fault on a face must be a dot
    alarm, not a colour alone.
 
 ## Where a job runs
@@ -197,15 +197,15 @@ in the Tap it may later analyse many flows, always with the CPU path kept and us
 
 | Module or job | Deadline | Runs on |
 |---|---|---|
-| Router (ROUTER racks, RTR) | 1 ms, each block | CPU |
+| Router (ROUTER buckets, RTR) | 1 ms, each block | CPU |
 | COMS (INTERCOM: M451, M494 lines, IFB, MATRIX) | 1 ms, each block | CPU |
 | MICROCOM | 1 ms, each block | CPU |
 | Faders (AUTOFADER P160, M470F strips, A566 automixer) | 1 ms, each block | CPU |
 | STAGE | 1 ms, each block | CPU |
-| Inserts (FILTERS, COMPRESSOR, ECHO CTC-1 and every other insert rack) | 1 ms, each block | CPU |
+| Inserts (FILTERS, COMPRESSOR, ECHO CTC-1 and every other insert bucket) | 1 ms, each block | CPU |
 | M466S noise reduction | 5.3 ms hop (5–21 ms late by design) | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
 | AEC-1 echo canceller | 5.3 ms hop | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
-| SCANALYZERS (Song Glide CM-1…4 and the rest of the rack) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
+| SCANALYZERS (Song Glide CM-1…4 and the rest of the bucket) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
 | CM-8…13 visualizers (2D / 3D / 4D / 5D / EXAMINER / SPHERE) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
 | BPM (`/api/bpm`, 5 s tempo) | 20–100 ms frames; a late frame is dropped | GPU allowed, with the CPU fallback |
 | Watermark detection | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |

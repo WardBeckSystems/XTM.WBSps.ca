@@ -28,7 +28,7 @@ function ioTable(title: string, rows: IoRow[], notes: string[]): Drawn {
   const perBand = 110, rh = 16, hh = 22, bandW = 1180, gap = 60, x0 = 90, y0 = 130;
   const bands = Math.max(1, Math.ceil(rows.length / perBand));
   const W = Math.max(2560, x0 * 2 + bands * bandW + (bands - 1) * gap);
-  const cols: [string, number, boolean][] = [['RACK', 0.13, false], ['NAME', 0.17, false], ['PATCHED', 0.07, false], ['FLOW', 0.25, true], ['PATCH PATH', 0.38, false]];
+  const cols: [string, number, boolean][] = [['BUCKET', 0.13, false], ['NAME', 0.17, false], ['PATCHED', 0.07, false], ['FLOW', 0.25, true], ['PATCH PATH', 0.38, false]];
   let s = T(x0, 74, `${title} · ${rows.length} · ${rows.filter((r) => r.patched).length} PATCHED`, 'sc-head');
   for (let b = 0; b < bands; b++) {
     const part = rows.slice(b * perBand, (b + 1) * perBand), x = x0 + b * (bandW + gap), h = hh + part.length * rh;
@@ -68,9 +68,9 @@ export function inputList(racks: RackIO[], router: RouterIO | null): Drawn {
       path: i.flow ? `${mk.get(i.flow) ?? 'AoIP NETWORK'} → ${r.name} ${i.name}` : '' });
   }
   return ioTable('INPUT LIST', rows, [
-    'EVERY INPUT OF THE ROUTER AND OF EVERY RACK, PATCHED OR NOT, IN RACK ORDER.',
+    'EVERY INPUT OF THE ROUTER AND OF EVERY BUCKET, PATCHED OR NOT, IN BUCKET ORDER.',
     'PATCHED = A FLOW IS RECEIVED THERE (ROUTER: ROUTED TO AN OUTPUT). PATCH PATH = WHERE THE SIGNAL COMES FROM → WHERE IT LANDS.',
-    'A FLOW NO RACK OR ROUTER MAKES COMES OFF THE AoIP NETWORK. DRAWN LIVE FROM THE TAP.',
+    'A FLOW NO BUCKET OR ROUTER MAKES COMES OFF THE AoIP NETWORK. DRAWN LIVE FROM THE TAP.',
   ]);
 }
 
@@ -89,7 +89,7 @@ export function outputList(racks: RackIO[], router: RouterIO | null): Drawn {
       path: o.flow ? `${r.name} ${o.name} → ${to.length ? to.join(', ') : 'AoIP NETWORK'}` : '' });
   }
   return ioTable('OUTPUT LIST', rows, [
-    'EVERY OUTPUT OF THE ROUTER AND OF EVERY RACK, IN RACK ORDER.',
+    'EVERY OUTPUT OF THE ROUTER AND OF EVERY BUCKET, IN BUCKET ORDER.',
     'PATCHED = SOMETHING HERE TAKES IT (ROUTER: AN INPUT ROUTED TO IT). PATCH PATH = WHERE IT COMES FROM → WHERE IT GOES.',
     'EVERY FLOW IS ALSO ON THE AoIP NETWORK FOR ANY RECEIVER. DRAWN LIVE FROM THE TAP.',
   ]);

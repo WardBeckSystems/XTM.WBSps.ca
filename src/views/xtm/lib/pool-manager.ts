@@ -102,7 +102,7 @@ function feedbackSet(r: Routes, dest: PoolDest): Map<string, string> {
 }
 
 type Region = 'console' | 'both' | 'racks' | 'pool';
-const REGION_NAME: Record<Region, string> = { console: 'ON THE CONSOLE', both: 'ON THE CONSOLE AND INTO A RACK', racks: 'INTO A RACK', pool: 'THE POOL: NOT ROUTED' };
+const REGION_NAME: Record<Region, string> = { console: 'ON THE CONSOLE', both: 'ON THE CONSOLE AND INTO A BUCKET', racks: 'INTO A BUCKET', pool: 'THE POOL: NOT ROUTED' };
 
 /** One flow on the canvas. */
 interface Spot { c: DotChoice; fam: string; parent?: string; by?: string; kids: string[]; x: number; y: number; r: number }
@@ -241,7 +241,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY RACK</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-ask" hidden></div><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
@@ -538,7 +538,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         }
       }
     }
-    count.textContent = `${spots.size} streams · ${fams.length} groups · ${r.console.size} on the console · ${r.racks.size} into racks`;
+    count.textContent = `${spots.size} streams · ${fams.length} groups · ${r.console.size} on the console · ${r.racks.size} into buckets`;
     dim();
   };
 
@@ -647,12 +647,12 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       ['PATH', pathHtml(v)],
       ['KIND', esc(kindOf(c))],
       ['GROUP', esc(s.fam)],
-      ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'RACKS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
+      ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'BUCKETS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
       ['ROUTE', esc(REGION_NAME[regionOf(v)])],
       ...(ch ? [['CHANNELS', esc(ch)] as [string, string]] : []),
       ...(s.kids.length ? [['MADE INTO', s.kids.map(link).join('')] as [string, string]] : []),
       ...(r.console.has(v) ? [['CONSOLE', esc(r.console.get(v)!.map((n) => `CH ${n}`).join(' · '))] as [string, string]] : []),
-      ...(r.racks.has(v) ? [['RACKS', esc(r.racks.get(v)!.join(' · '))] as [string, string]] : []),
+      ...(r.racks.has(v) ? [['BUCKETS', esc(r.racks.get(v)!.join(' · '))] as [string, string]] : []),
       ...(seen[idOf(v)] ? [['DISCOVERED', esc(sayTime(seen[idOf(v)]!))] as [string, string]] : []),
       ...(readTimes(TOUCHED_KEY)[idOf(v)] ? [['TOUCHED', esc(sayTime(readTimes(TOUCHED_KEY)[idOf(v)]!))] as [string, string]] : []),
       ['ID', `<code>${esc(v)}</code>`],

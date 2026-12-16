@@ -882,7 +882,7 @@ function initQuadSash(): void {
     });
   };
   make('w', 'Drag: meters ↔ loudness · double-click: automatic');
-  make('h', 'Drag: meters and loudness ↕ racks · double-click: automatic');
+  make('h', 'Drag: meters and loudness ↕ buckets · double-click: automatic');
 }
 
 /** The bridge's height for its width (the XTM and the POD-22 scale with their width), once they are drawn */
@@ -1022,7 +1022,7 @@ export function initLowerUnitSwitcher(): void {
       goBank((from + dir + BANKS) % BANKS);
       return;
     }
-    openDotMenu(k, Array.from({ length: BANKS }, (_, b) => ({ value: String(b), label: bankKeyLabel(b), title: `CHANNELS ${bankLabel(b)}: both console racks to this bank` })),
+    openDotMenu(k, Array.from({ length: BANKS }, (_, b) => ({ value: String(b), label: bankKeyLabel(b), title: `CHANNELS ${bankLabel(b)}: both console buckets to this bank` })),
       String(litBanks[0]), (v) => goBank(+v), banksEl, 'Console channel banks');
   });
   window.addEventListener('xtm-bank-names', () => showLit(litBanks)); // a bank renamed on an M470B

@@ -109,8 +109,8 @@ export function routing(racks: RackIO[], W = 2560): Drawn {
   }
   const H = Math.max(1300, ...place.map((p) => p.y + p.h)) + 300;
   const railR = W - 110;
-  let s = apiBus(railL + 60, W - 70, apiY, '/api/<rack>', 'EACH RACK ITS OWN URL (DOTTED): GET = ITS STATUS, POST = ITS CONTROLS (SEE ITS SHEET)');
-  s += T(railL, 74, 'MIXER ROUTING · WHICH RACK FEEDS WHICH, BY FLOW', 'sc-head');
+  let s = apiBus(railL + 60, W - 70, apiY, '/api/<rack>', 'EACH BUCKET ITS OWN URL (DOTTED): GET = ITS STATUS, POST = ITS CONTROLS (SEE ITS SHEET)');
+  s += T(railL, 74, 'MIXER ROUTING · WHICH BUCKET FEEDS WHICH, BY FLOW', 'sc-head');
   s += L(railL, top - 30, railL, H - 330, 'sc-ink sc-railline') + T(railL, top - 40, 'AoIP NETWORK IN', 'sc-sub', 'middle');
   s += L(railR, top - 30, railR, H - 330, 'sc-ink sc-railline') + T(railR, top - 40, 'TO AoIP · MXL', 'sc-sub', 'middle');
   // The external control: a dotted drop down each column and a dotted link into each rack.
@@ -162,9 +162,9 @@ export function routing(racks: RackIO[], W = 2560): Drawn {
     });
   }
   return { W, H, body: s, notes: [
-    'EACH BLOCK IS A RACK; LEFT ITS INPUTS (THE FLOWS IT RECEIVES), RIGHT ITS OUTPUTS (THE FLOWS IT TRANSMITS).',
-    'A WIRE BETWEEN TWO RACKS: ONE MAKES THE FLOW THE OTHER TAKES. THE REST COME FROM / GO TO THE AoIP NETWORK.',
-    'THE SHEETS THAT FOLLOW DRAW EACH RACK INSIDE: ITS STRIPS, CONTROLS, BUSES AND MASTERS.',
+    'EACH BLOCK IS A BUCKET; LEFT ITS INPUTS (THE FLOWS IT RECEIVES), RIGHT ITS OUTPUTS (THE FLOWS IT TRANSMITS).',
+    'A WIRE BETWEEN TWO BUCKETS: ONE MAKES THE FLOW THE OTHER TAKES. THE REST COME FROM / GO TO THE AoIP NETWORK.',
+    'THE SHEETS THAT FOLLOW DRAW EACH BUCKET INSIDE: ITS STRIPS, CONTROLS, BUSES AND MASTERS.',
     'A PLACE\'S INPUTS ARE ITS POSITIONS, EACH WITH ITS VU (ITS TOWER); AN OPEN TERMINAL = NOT PATCHED.',
   ] };
 }

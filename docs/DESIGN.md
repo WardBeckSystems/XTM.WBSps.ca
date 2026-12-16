@@ -6,7 +6,7 @@ How the XTM looks and behaves, and why. Each rule came from a correction while t
 ## The idea
 
 The XTM is a Ward-Beck console you can open in a browser: an XTM-4 meter bridge and a POD-22 on top, and below them
-**The Rack**, a frame of 3U Ward-Beck modules. Everything is a module with its real model number, lettered and lit
+**The Bucket**, a frame of 3U Ward-Beck modules. Everything is a module with its real model number, lettered and lit
 the way the hardware was. The work is done by the Ward-Beck Audio Tap (`localhost:8467`); the XTM is its face.
 The Tap address comes only from `tapBase()` (`src/core/tap-base.ts`): the page's own origin when a Tap served it,
 else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other literal Tap address (#47).
@@ -57,9 +57,9 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    (css/themes/mxl.css, "INTERCOM in blue").
 6. **Meters at the top**, the module's width less 10 %. Never a new meter face (`METERS.md`).
 7. **Hold the model number** of a FILTERS or COMPRESSOR module to see inside it: the module moves to the first place
-   and the rest of the rack becomes its deep settings, modules of PCB green: IN VU · PREAMP · its measured curve (3)
+   and the rest of the bucket becomes its deep settings, modules of PCB green: IN VU · PREAMP · its measured curve (3)
    · SETTINGS (3) · OUT VU. The curve is measured on the module's own DSP, not drawn from a formula.
-8. **Without the Tap** a rack is still drawn in colour, nothing lit, with a note that it needs the Ward-Beck Audio
+8. **Without the Tap** a bucket is still drawn in colour, nothing lit, with a note that it needs the Ward-Beck Audio
    Tap; never greyed out. **Always hunting** (user, 2026-12-10): while the tab is online and in view the lit input is
    applied again the moment the Tap answers; with no Tap the first click or key asks for a tab to share
    (`huntInput`, `src/app/input-assign.ts`). Every Tap request says `targetAddressSpace: 'loopback'` (Chrome's Local
@@ -77,9 +77,9 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
 10. **Knobs: one drag law** (user, 2026-12-13, with a picture of the DR knob: every knob poor on a touch screen and
    too quick with the mouse; drag up and down with a finger, more movement for a change). Every knob turns through
    `src/modules/knob-drag.ts` (`knobDrag`, `knobDragT`, `wheelNotches` / `wheelTurn` / `wheelT`, `installKnobLaw`);
-   no rack keeps its own copy. It changes only how the hand maps to the value, never the value or what is stored.
+   no bucket keeps its own copy. It changes only how the hand maps to the value, never the value or what is stored.
    - **Vertical drag**, mouse, pen and finger alike: up turns clockwise, down anticlockwise; sideways is ignored.
-   - **200 px for the whole sweep** (it was 160 px in the racks, 14 px a step on the DR, 3 px a dB on the browser
+   - **200 px for the whole sweep** (it was 160 px in the buckets, 14 px a step on the DR, 3 px a dB on the browser
      monitor). A **stepped knob** (a selector like the DR, a word knob, any linear knob of 12 positions or fewer, an
      endless encoder) moves **one step for each 24 px**, counted from where it last stepped, so a hand resting on the
      edge never chatters.
@@ -98,39 +98,40 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
      and gives them the wheel. The endless wheels (headphone level, M475A and deck pages, deck knobs) take the same
      up / down drag.
 
-## 3. The Rack
+## 3. The Bucket
 
 1. **Everything is a ratio.** A module is a 3U panel, 1.6 wide × 5.25 tall, all one width; a wide module is a whole
    number of widths (`--rack-units`). Drawn at 175 × 574.2 px and zoomed together (`src/app/rack-ratio.ts`).
-2. **Ten to a rack.** A rack is ten modules wide; fill a short rack with copies or natural additions. Except
-   COMPRESSOR and FILTERS: two racks of eight each (user, 2026-12-06), four of the same pair a rack (COMPRESSOR
-   M466 + M467 ×4, twice; FILTERS M464 + M462 ×4, then M404 + M462A ×4), the second rack starting on
+2. **Ten to a bucket.** (The word is BUCKET, never bucket: "consoles are not made of racks... they are made of buckets", user, 2026-12-16.
+   Code names, API paths and saved keys keep `rack`.) A bucket is ten modules wide; fill a short bucket with copies or natural additions. Except
+   COMPRESSOR and FILTERS: two buckets of eight each (user, 2026-12-06), four of the same pair a bucket (COMPRESSOR
+   M466 + M467 ×4, twice; FILTERS M464 + M462 ×4, then M404 + M462A ×4), the second bucket starting on
    `data-rack-break="rack"` (InsertFace.rackBreak; blanks fill the row before it, so on screen it starts a row too).
-   COMPRESSOR racks: four M466 + M467 pairs then two M406B Compressor/Limiter (de-ess) each, ten wide (2026-12-06).
-   COMPRESSOR racks: rack 1 four M466 + M466M meter, rack 2 four M466 + M467 gate, each ending M406B + M406M meter (2026-12-06). A meter module (InsertFace.follows) has no DSP: it reads the module beside it, its keys kept in the browser.
-   FILTERS rack 2 ends with two M462B (ten); rack 3 is M404 + M402B ×4 (the M402B Effects Equalizer, 2026-12-06). Blank panels are blank modules with their own screws.
-   Every rack is left anchored: the modules from its left edge, whole blank modules after them on the right, what
+   COMPRESSOR buckets: four M466 + M467 pairs then two M406B Compressor/Limiter (de-ess) each, ten wide (2026-12-06).
+   COMPRESSOR buckets: bucket 1 four M466 + M466M meter, bucket 2 four M466 + M467 gate, each ending M406B + M406M meter (2026-12-06). A meter module (InsertFace.follows) has no DSP: it reads the module beside it, its keys kept in the browser.
+   FILTERS bucket 2 ends with two M462B (ten); bucket 3 is M404 + M402B ×4 (the M402B Effects Equalizer, 2026-12-06). Blank panels are blank modules with their own screws.
+   Every bucket is left anchored: the modules from its left edge, whole blank modules after them on the right, what
    is under a module's width plain panel at the right end; a full row gets no blank. Monitoring too (its old sticky east,
-   `data-rack-align="east"`, is still in `rack-ratio.ts` but no rack wears it).
-3. **Split only at the centre.** A narrow window (a phone) shows a rack as two rows of five, never 6 + 4.
+   `data-rack-align="east"`, is still in `rack-ratio.ts` but no bucket wears it).
+3. **Split only at the centre.** A narrow window (a phone) shows a bucket as two rows of five, never 6 + 4.
 4. **Fill the bank.** Ten is a minimum, not a cap: a short bank holds as many modules as fit across. Only what the
    whole bank cannot hold spills to another tab (`receivers 2`, `#receivers-2`).
 5. **No rails, no padding, no gaps, never a scroll bar.** Modules stand flush against the POD-22 and the footer,
-   their tops and bottoms always in view; a 2 px line in the footer's colour marks the top of The Rack.
+   their tops and bottoms always in view; a 2 px line in the footer's colour marks the top of The Bucket.
 6. **The window decides the layout, by geometry, not breakpoints.**
    - Quadrants: 2400 px wide and up, or 1600 wide and so short the meters would take half the height: meters |
-     loudness on top, two racks below (click a tab: the left rack; Shift + click: the right one). In the meters'
+     loudness on top, two buckets below (click a tab: the left bucket; Shift + click: the right one). In the meters'
      column the POD-22 sits right under the meters and the 5.1 strip below the POD-22, never beside it. The two
-     racks wear one module height and meet flush at the split.
-   - Over two monitors: split at the seam; meters and racks never straddle it (`src/app/monitor-seam.ts`).
+     buckets wear one module height and meet flush at the split.
+   - Over two monitors: split at the seam; meters and buckets never straddle it (`src/app/monitor-seam.ts`).
    - Small (a phone, a tablet: touch with a short side under 1100 px; or any window under 600 px tall): the meter
      bridge and the POD-22 across the top (upright and sideways), the loudness scope below and the footer bar (logos,
-     cog, tabs) always at the foot (`css/components/small.css`). A rack picked in the footer takes the loudness's
+     cog, tabs) always at the foot (`css/components/small.css`). A bucket picked in the footer takes the loudness's
      place (`html.xtm-small-rack`): upright it fills what is left under the POD-22; sideways the meters scroll away
-     and the rack has the whole height, its modules' tops and bottoms whole.
+     and the bucket has the whole height, its modules' tops and bottoms whole.
    - Under 420 px tall: the meter bridge alone, as tall as the window.
-   - Ctrl / ⌘ + click a footer tab: that rack alone in its own window.
-   - A rack wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
+   - Ctrl / ⌘ + click a footer tab: that bucket alone in its own window.
+   - A bucket wider or taller than the screen: a drag on the aluminium (a module's top strip, trims and foot, a blank)
      pans it under the hand (`src/app/rack-pan.ts`); keys, knobs, screens and screws keep their clicks.
 7. **The footer** holds the views in its drop-ups (`src/app/lower-unit-switcher.ts` `GROUPS` is the one list; the order
    is in the footer note further down: INPUTS · OUTPUTS · CONSOLE · PLACEMENT · PROCESSING · MIXERS · EFFECTS · MONITORING,
@@ -139,13 +140,13 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    under the name (none when it says the same). The first press after another group returns to the view last open in
    this one (kept per browser, `xtm.group.last.v1`); a press while that view shows opens the group's list; only a press
    while the list shows steps on to the next view or tab, round. So ANALYZERS → INPUTS → INPUTS ends on `#routing`, the
-   key still INPUTS. (APK.audio's two racks keep their pairs: each press routes the next pair.)
+   key still INPUTS. (APK.audio's two buckets keep their pairs: each press routes the next pair.)
    **FIND** (product review 2.4): the last key on the bar (across the top of the cog's page), a box over every view's
    name, its group, its tooltip and the model numbers the tooltip names; each hit says its group, a click or Enter opens
    it. A view's tooltip names the standards and models in it, so FIND finds them ("AES67": receivers, transmitters,
    distribution, Discovery, DMF). FIND is also at the head of the Settings page (the cog), always, whatever the
    footer's rows (on two rows the bar hides its own): the same search (`makeFind`), focused when the page opens, Esc
-   clears it, Esc again leaves the box, a third closes Settings (product review S6, XTM#55). **GUIDES**, the right-edge side bar, shows only on the SETTINGS page (user, 2026-12-10: never over the racks); its first card is MANUAL, the Tap's manual on GitHub Pages (`wardbecksystems.github.io/Ward-Beck-Audio-Tap/manual/kit.html`, the kit page first) in a new tab (product review S2, XTM#61); Settings is
+   clears it, Esc again leaves the box, a third closes Settings (product review S6, XTM#55). **GUIDES**, the right-edge side bar, shows only on the SETTINGS page (user, 2026-12-10: never over the buckets); its first card is MANUAL, the Tap's manual on GitHub Pages (`wardbecksystems.github.io/Ward-Beck-Audio-Tap/manual/kit.html`, the kit page first) in a new tab (product review S2, XTM#61); Settings is
    controls only.
    **One name per concept** (product review 2.5), on faces, tooltips, the Tap's manual and here; ids and addresses
    stay as they were:
@@ -158,11 +159,11 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    | the intercom | INTERCOM | `coms` | |
    | the AutoFaders | AUTOFADER | `p160` | TURRET (a TURRET is an M7886 announcer turret, in INTERCOM) |
    **Hidden views** (2026-12-12): no footer key, no FIND entry, never picked to fill a quadrant; only the address opens
-   one (lower-unit-switcher.ts `HIDDEN`). `#m4000`: the IMS LANTIME M4000 time code rack, from the PRIVATE
+   one (lower-unit-switcher.ts `HIDDEN`). `#m4000`: the IMS LANTIME M4000 time code bucket, from the PRIVATE
    IMS-M4000.WBSps.ca, a git-ignored clone at the XTM root (never a submodule: public CI cannot fetch it), found with
    `import.meta.glob`, so a build without the clone has no such view; deploy.py's build (FTPS) carries it.
    `#meinberg2` (2026-12-16, the same repo): CELL-GNSS 300 and SYS-CLK 100, the phone's GNSS time, its 1PPS and the
-   comparison with NTP; the MEINBERG badge of each rack opens the other.
+   comparison with NTP; the MEINBERG badge of each bucket opens the other.
    **TIMER** (TIMING, 2026-12-12; Timer.WBSps.ca): the UP/DOWN TIMER after the SPOG dual timer, two modules two wide,
    UDT-A and UDT-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
    UP / DN, the rate and what the last key did, never the count twice) over a 4 × 5 keypad of the INTERCOM modules' black
@@ -174,7 +175,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    synchronized), COMPUTER TIME (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its
    own mono 48 kHz transmitter from the TAP (LTC.WBSps.ca/rust, groups .161 … .181), running while its RUN key (a square lamp
    key like the M490's CH ON) is lit. The timecodes in three colours of dot matrix (UTC green, COMPUTER TIME blue,
-   OFFSET yellow), shown only while the generator runs; TC100 UTC always runs (its RUN lit and locked) and TC-R reads it when nothing else is picked; first in the rack the MXL clock (TAI at 100 fps, the 48 kHz sample index, LEAP 37 s): everything recorded carries TC UTC 100 from it (SPROCKETS files named and foldered on the local clock), the other generators are for convenience; models TCG24 … TCG100 and TCGMXL (TAI always runs too), feet SMPTE LTC | GEN <rate>; the PRE-MIX rack in MIX: two M457 4×2 pre-mixers (four modules wide: a red input selector, SENSITIVITY, MIXER LEVEL, signal lamp, A / B per input) and the M457A master, their summing point (MIX / EXT, a red EXTERNAL selector, MASTER LEVEL, VU), Tap PreMix.WBSps.ca/rust; the vertical VU one size on every module, the M466M / M467's (vuSize, fitVus for wide modules); every footer logo push a full reset to that theme as it starts (its stored meter, MXL's housing / sweep / COS φ forgotten); the transmitters by group (a group starts its module, its name yellow and the user's, each transmitter's yellow name the user's and where it comes from in silkscreen under it); legends white silkscreen (the theme's ink). **TC-R** beside them (2026-12-06), the reader: a red receiver pick (the
+   OFFSET yellow), shown only while the generator runs; TC100 UTC always runs (its RUN lit and locked) and TC-R reads it when nothing else is picked; first in the bucket the MXL clock (TAI at 100 fps, the 48 kHz sample index, LEAP 37 s): everything recorded carries TC UTC 100 from it (SPROCKETS files named and foldered on the local clock), the other generators are for convenience; models TCG24 … TCG100 and TCGMXL (TAI always runs too), feet SMPTE LTC | GEN <rate>; the PRE-MIX bucket in MIX: two M457 4×2 pre-mixers (four modules wide: a red input selector, SENSITIVITY, MIXER LEVEL, signal lamp, A / B per input) and the M457A master, their summing point (MIX / EXT, a red EXTERNAL selector, MASTER LEVEL, VU), Tap PreMix.WBSps.ca/rust; the vertical VU one size on every module, the M466M / M467's (vuSize, fitVus for wide modules); every footer logo push a full reset to that theme as it starts (its stored meter, MXL's housing / sweep / COS φ forgotten); the transmitters by group (a group starts its module, its name yellow and the user's, each transmitter's yellow name the user's and where it comes from in silkscreen under it); legends white silkscreen (the theme's ink). **TC-R** beside them (2026-12-06), the reader: a red receiver pick (the
    started LTC first, then every flow), what it reads on green dot matrix with LOCK / DF / CF / PAR lamps, the rate and
    user bits, and the 80 bits of each word as a 16 × 5 dot grid (sync word amber); the TAP decodes (reader.rs). Its raw AUDIO (scope + level) only in the circuit weeds: hold TC-R to show it, hold again to hide it. Its POP OUT
    key opens `/tcr`: what it reads alone, one dot-matrix screen as wide as the window (SVG, scales to a wall),
@@ -191,19 +192,19 @@ left and right over a yellow lamp; M1 and M2 red. Then SENS (the input trim, ±2
 the AUX sends two by two (AUX 4 · 3 over AUX 2 · 1), each as the M520's, an ON key over a PRE / PST key left of its knob.
 Both modules carry the insert enables FLT and COMP over the name: hard-wired over MXL, SENS → FILTER (CH 1-8 M404 …
 M404.8, ST 9 / 10 M464, M464.2) → COMPRESSOR (CH 1-8 M466 … M466.8, ST 9 / 10 M406B, M406B.2) → fader (faders.ts filtId / compId).
-Hold the M470R's model number (0.6 s): the M470R goes to rack position 1 and the rest of the rack is its microphone
+Hold the M470R's model number (0.6 s): the M470R goes to bucket position 1 and the rest of the bucket is its microphone
 (Faders.WBSps.ca/web/mic-panel.ts, 2026-12-06), PCB green as a module's deep settings: MIC (5 units, the mic in
 silk screen with its polar pattern over it) and SET (4: MAKER · MODEL rings with BACK / NEXT, a click on the screen lists
 them all; TYPE and PATTERN screens, PATTERN a ring when the mic has more than one, cardioid first). The catalogue is the
 Microphones.Like.audio submodule (LikeDotAudio, 1,962 mics, 205 makers): `node tools/build-mics.mjs` → public/microphones.json,
 fetched when a mic panel first opens; its drawings/ (body + pattern SVGs, render.js) draw the picture. A channel's mic is
-kept in the browser (xtm.faders.mics). Address #faders/<skin>/m470r.<n>; CLOSE, Escape or holding again: back to the rack.
+kept in the browser (xtm.faders.mics). Address #faders/<skin>/m470r.<n>; CLOSE, Escape or holding again: back to the bucket.
 A gooseneck mic (body gooseneck: podium, lectern, talkback) is live (gooseneck.ts): a chain of segments on a desk
 flange that sags slowly under its own weight (about 80 s from standing to the desk), the pattern riding the capsule;
 drag it and the neck bends after the hand (FABRIK, a coil's tightest bend per joint), let go and it sags again.
-Each M470F has a yellow name screen over its foot keys (dot keyboard, localStorage xtm.faders.names). With two racks showing (APK.audio, quadrants), ROUTE opens the FADER ROUTE rack (all ten on their ROUTE page, column
-for column) in the other rack: up top when the faders are at the bottom, and the other way round; FADER there puts that
-rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
+Each M470F has a yellow name screen over its foot keys (dot keyboard, localStorage xtm.faders.names). With two buckets showing (APK.audio, quadrants), ROUTE opens the FADER ROUTE bucket (all ten on their ROUTE page, column
+for column) in the other bucket: up top when the faders are at the bottom, and the other way round; FADER there puts that
+bucket back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
 **The fader cap** (user, 2026-12-16): one drawing for every P&G fader (M470F, SUMMING, GCA, AUTOFADER, AMS-81),
 `PG_CAP` in `src/modules/pg-fader.ts`, its colours in `css/components/pg-fader.css`; never a second cap drawn elsewhere.
@@ -233,26 +234,26 @@ module plate; no aluminium trim on these modules. In the APK layout the console 
 copies keep each theme's look; only the APK theme makes them bare and white. The
 edgewise VU's dial logo follows the theme (WBS, McCurdy badge, MXL). In APK the meters' black ink is white.
 
-### Transmitters by group, packed into the rack
+### Transmitters by group, packed into the bucket
 
 The transmitters (MXL67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE, CARTS,
-FADERS …). The next group fills the empty space the one before it leaves (2026-12-06), so a rack is never a group and
+FADERS …). The next group fills the empty space the one before it leaves (2026-12-06), so a bucket is never a group and
 blanks; a group starts a new tab only when the rest of the tab can't hold it whole (rack-ratio.ts data-rack-group).
-Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-page-names). With two racks showing, a
-transmitters page brings what feeds its first group into the other rack: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
-generators, FILTERS / DYNAMICS their racks, PRE-MIX, STAGE, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
+Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-page-names). With two buckets showing, a
+transmitters page brings what feeds its first group into the other bucket: ROUTER the router, TONES the tones, SPITTERS and TEST the generators, LTC the LTC
+generators, FILTERS / DYNAMICS their buckets, PRE-MIX, STAGE, FADERS, TURRET, SPROCKET theirs (TX_SOURCE, lower-unit-switcher.ts).
 
-### ROUTER: two racks, eight inputs, sixteen outputs
+### ROUTER: two buckets, eight inputs, sixteen outputs
 
-The router is two racks (2026-12-08: "this should also be 8 inputs … route those 8 to the top meters in one rack and
+The router is two buckets (2026-12-08: "this should also be 8 inputs … route those 8 to the top meters in one rack and
 then another set of top meters in the second rack", "16 buttons so 8 and 8", "X 2", "but with 8 inputs total", "and
-then each module chooses one of those 8"). Each rack's inputs are the RX-8 + MP8 (was M498; two modules, the RX-8's screens and the MP8's meters: the eight inputs' screens down the RX-8; the MP8's VUs in a zigzag from
+then each module chooses one of those 8"). Each bucket's inputs are the RX-8 + MP8 (was M498; two modules, the RX-8's screens and the MP8's meters: the eight inputs' screens down the RX-8; the MP8's VUs in a zigzag from
 under the head's screw to over the foot's, overlapping, as big as half the module's width, each input's yellow alias on its
 VU's bezel, "larger and overlapping", "the Dot Matrix that is yellow should be on top of the meter bezel"; 2026-12-08: "spaced out", "larger meters", "8 meters using the space")
 and eight output modules (POD02), one output each: its meter on top, under it a key per input, one lit (an output takes
 one input; the lit key again clears it, and Ctrl+Z (⌘Z) while the router or the monitors show puts back the last route a
-hand changed, one step: product audit 2026-12-10). Rack 1: MTR 1-4 and RTR 1-4; rack 2 (its own tab, ROUTING 2; in APK.audio
-the rack under, SELF_PAIR): RTR 5-12. Rack 2's RX-8 + MP8 are a mirror of the first: the same eight inputs, picked and named
+hand changed, one step: product audit 2026-12-10). Bucket 1: MTR 1-4 and RTR 1-4; bucket 2 (its own tab, ROUTING 2; in APK.audio
+the bucket under, SELF_PAIR): RTR 5-12. Bucket 2's RX-8 + MP8 are a mirror of the first: the same eight inputs, picked and named
 on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (MXL67-1 … 6: the
 repeater, the tones, the Bit Spitter, the loop outs) are not in the grid: they send their own source, shown in the
 transmitters tab only.
@@ -267,13 +268,13 @@ each an MXL flow wbs-router-out-n and an AES67 transmitter (.191 … .202, group
 crosspoint on one patches the input's flow in sample for sample at its own TAI index ("as close to 0 latency … the in
 to the out"): 0 samples late, about 1 ms in wall time. The tab (CH 2) has no TAP flow, so it cannot go to an RTR.
 
-### Pairs in APK.audio's two racks
+### Pairs in APK.audio's two buckets
 
-In the APK layout only, a view picked in one rack that has a partner loads the partner in the other rack, once, then
-lets it go: the other rack stays free to change. Partners: a transmitters page and what feeds it (TX_SOURCE), FADERS
+In the APK layout only, a view picked in one bucket that has a partner loads the partner in the other bucket, once, then
+lets it go: the other bucket stays free to change. Partners: a transmitters page and what feeds it (TX_SOURCE), FADERS
 and FADER ROUTE (PARTNER, lower-unit-switcher.ts).
 
-The two racks, one over the other, wear one module size, the smaller of the two fits (rack-ratio.ts quadPartner, as
+The two buckets, one over the other, wear one module size, the smaller of the two fits (rack-ratio.ts quadPartner, as
 in quadrants), so their columns line up (user, 2026-12-06: "spacing is not proper").
 
 ### PRE-MIX as modules
@@ -298,7 +299,7 @@ master touched last (its name lit), each lit by its channel. The pan keeps the p
 
 TONES → CARTS (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing files", "a
 rack under tones that plays these carts", "a library module manager … handles the save and the playlists all in the
-dot matrix style"; each its own folder and repo). One rack of ten: the cart LIBRARY two wide (Cart-Library.WBSps.ca:
+dot matrix style"; each its own folder and repo). One bucket of ten: the cart LIBRARY two wide (Cart-Library.WBSps.ca:
 PLAYLIST screen with BACK / NEXT / SAVE (lit while not kept) / SAVE AS (dot keyboard) / DELETE (press twice), the
 LIBRARY folder's files and the playlist's TRACKS as red line lists, picked line green) and eight PL400s
 (PL400.WBSps.ca). A PL400 is four carts: a red two-row selector screen (click: pick a library file for that place;
@@ -308,10 +309,10 @@ stop; lit while playing, blinking in its last 10 %) and LOOP beside it. The play
 (Cart-Library.WBSps.ca/rust, /api/carts: library ~/Music/Carts or WBS_CARTS_DIR, playlists in carts.json); each PL400 one stereo
 transmitter, wbs-carts-pl400-<n> (group CARTS).
 
-### APK: no glass, a band between the racks
+### APK: no glass, a band between the buckets
 
 In APK every needle meter is as the PHASE meter: scale and needle on the module face, no bezel, glass or lit card
-(.xt-glass, .ir-vu-glass in css/themes/apk.css). The two racks are parted by the rack's orange extrusion (--apk-band,
+(.xt-glass, .ir-vu-glass in css/themes/apk.css). The two buckets are parted by the bucket's orange extrusion (--apk-band,
 css/components/apk-layout.css), also between the two tabs of one view over both (SPROCKETS over MAG WRITER: the
 CAPTURE key loads both, SELF_PAIR). Module-face lettering is 2 pt larger everywhere (FACE_BUMP, + 2pt in the CSS).
 
@@ -347,7 +348,7 @@ PLACE.STAGE, ARENA, STADIUM, STUDIO, GATHERING, STUDIOAUDIENCE, CONCERTHALL, OPE
 
 Like the STAGE, three more places (user, 2026-12-06: "like stage I would like arena", "and stadium", "and studio"), each
 its own folder and repo (PLACE.ARENA / STADIUM / STUDIO.WBSps.ca: the place's geometry and floor) over one venue kit
-(src/modules/venue: client, set, faces, view) and one TAP crate (PLACE.STAGE.WBSps.ca/rust/venues, /api/arena | stadium | studio). Each rack
+(src/modules/venue: client, set, faces, view) and one TAP crate (PLACE.STAGE.WBSps.ca/rust/venues, /api/arena | stadium | studio). Each bucket
 is ten: the place eight wide (M456), the POSITION picked (M456B), one MASTER (M477, 2.0 / 4.0 / 5.1, wbs-<place>-mix).
 How tall a position stands is how loud, always; the floor is the place's own. ARENA: in the round, the listener on the
 centre spot facing FRONT: the angle is the direction all round the speakers, the distance from the centre how much it
@@ -406,7 +407,7 @@ big (UTC first, then COMPUTER TIME, then OFFSET, in that generator's colour); un
 (and OFFSET's zone pick).
 
 Pre-drawn (user, 2026-12-06: "maybe pre render these as it loads"): every frame label of a TCG's rate (and the dark
-one) is drawn once when the rack is made; a frame only shows another. TC-R runs its timecode on between the TAP's reads
+one) is drawn once when the bucket is made; a frame only shows another. TC-R runs its timecode on between the TAP's reads
 ("predict the loop": a read more than two frames off re-anchors it) and its illustrations (BITS, the scope) change once
 a second ("10 of the same is fine … display less"); the bits are four paths, not 80 dots.
 
@@ -423,9 +424,9 @@ user bits as SMPTE ST 309 (BGF2 set), at TIME they are empty. Its own look, not 
 the Skotel style guide heads LTC.WBSps.ca/web/skotel.css (palette tokens --sk-*, type, parts, N / P variants), the
 wordmark traced from the panel photo (SKOTEL.ts MARK).
 
-### MODE steps the racks
+### MODE steps the buckets
 
-The meter's MODE key (and the vintage face's AC lamp, and the M key) steps the racks below the meters through the
+The meter's MODE key (and the vintage face's AC lamp, and the M key) steps the buckets below the meters through the
 footer's views in order (user, 2026-12-06: "mode should change the racks"). SOURCE steps INPUT 1 → 2 → 3 → 4 (the
 router's MTR 1-4, the empty ones skipped; the S key too). The meter's own mode follows the input picked.
 
@@ -436,11 +437,11 @@ row. While it is out the console covers that line with MOVED and its address (a 
 lone window reports on BroadcastChannel xtm-panels every 2 s and when it closes.
 
 A module can stand alone at its own address, its module id: `ward-beck.ca/M494.3` (or `?panel=M494.3`) is the
-rack pop-out of its view with only that module, as big as the window allows (a rack of one). Each intercom line's
+bucket pop-out of its view with only that module, as big as the window allows (a bucket of one). Each intercom line's
 M494 has POP OUT under its bottom screw, in its drawer (2026-12-06: "each intercom needs a POP OUT", "for each user to
 have their own URL for their panel", "it should be the module id", "click the screw to 'Get to the bottom of that'").
 
-### DMF: every MXL domain on the first rack (product review 2.6 S8, XTM#60)
+### DMF: every MXL domain on the first bucket (product review 2.6 S8, XTM#60)
 
 - Each MXL domain is a module: its MXL DOMAIN card at the top, what it holds under it.
 - The DOMAIN modules come first in the MXL SHARED MEMORY lane, side by side (the TAP's domain first, then the others by
@@ -452,37 +453,37 @@ have their own URL for their panel", "it should be the module id", "click the sc
 ### Every intercom panel its own endpoint
 
 (user, 2026-12-09: "the intercom matrix should be much larger", "the announcer turrets and the panels and the intercoms
-are all different panels", "8 announce turrets, then 8 panels then 8 module panels".) LINE n = the M7887 (COMS rack; its own model no., not the console's M494, 2026-12-10; still addressed …/M494.n),
+are all different panels", "8 announce turrets, then 8 panels then 8 module panels".) LINE n = the M7887 (COMS bucket; its own model no., not the console's M494, 2026-12-10; still addressed …/M494.n),
 PNL n = the M7880 (PANELS tabs; still addressed …/M494.n, its keys `M7880.n`), STN n = the M7886 turret (TURRETS tabs).
 Each has its own receiver (`line<n>` / `pnl<n>` / `stn<n>`, picked at its RX lamp), its own MATRIX row and column, its own
 transmit (`wbs-coms-line<n>`, `wbs-coms-pnl<n>`, the turret's 3-ch `wbs-coms-stn<n>`) and its own name (LINE n / PNL n /
 STN n). Panel keys act on their own kind (M7887 → other LINEs, M7880 → other PNLs); cross-kind routes are made on the
 MATRIX. LINE and PNL each have a CUE input (`cue<n>`, `pnlcue<n>`). The MATRIX is 32 × 41: two modules five wide, a whole
-rack (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns grouped), ← PANELS on the second half.
+bucket (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns grouped), ← PANELS on the second half.
 
-### The Tap page rack (XTM.WBSps.ca#48, 2026-12-12)
+### The Tap page bucket (XTM.WBSps.ca#48, 2026-12-12)
 
 The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs/INSTALL-PROFILES.md` § 3):
 `tap.html` → `src/tap/main.ts`, one stage, the wbs-ca theme, no footer, no meter bridge.
 
-- **TAP rack:** RX-8, TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
+- **TAP bucket:** RX-8, TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
   blanks to ten. The SET's pair modules and the arpeggio's channels and TRACKS stay in the XTM (GENERATORS, ARPEGGIO).
-- **CBC rack:** the owner folded the Tap's /CBC page into this page (2026-12-11). The five live checks (TAP API, SAP,
+- **CBC bucket:** the owner folded the Tap's /CBC page into this page (2026-12-11). The five live checks (TAP API, SAP,
   PTP, SIP, MXL: OK / QUIET lamps, a fault as the dot alarm, LOG / API / SETUP keys, RESTART, FIX) and the four red
   CBC faces (TEST GENERATOR, FILE PLAYER, WEBRTC RECEIVER, MXL INFO, screens in Radio-Canada blue). SETUP, LOG and FIX
-  open on a sheet over the rack, not under it. The Tap's `/CBC` goes to `tap.html#cbc` (Ward-Beck-Audio-Tap#14).
-- The racks fit the height (`src/app/rack-ratio.ts`): ten across, two rows of five on a phone. When both racks do not
-  fit the window, each has its tab, and the keys TAP / CBC under the rack change it.
+  open on a sheet over the bucket, not under it. The Tap's `/CBC` goes to `tap.html#cbc` (Ward-Beck-Audio-Tap#14).
+- The buckets fit the height (`src/app/rack-ratio.ts`): ten across, two rows of five on a phone. When both buckets do not
+  fit the window, each has its tab, and the keys TAP / CBC under the bucket change it.
 - Every face reads the Tap only while it shows (lazy off screen). A page that the Tap served calls only its own origin.
 - The model slots of the new faces are empty: the owner gives the model numbers.
 - One file: `npm run build:tap` (`vite.tap.config.ts`) gives `dist-tap/tap.html`, its JS, CSS and fonts inlined, under
   1.5 MB, with no request to another origin. It imports only the theme and the module CSS, never `css/xtm.css`.
-  `node tools/check-tap-page.mjs` tests the size, the racks and the requests.
+  `node tools/check-tap-page.mjs` tests the size, the buckets and the requests.
 
 **The skinny window** (user, 2026-12-14): at most 700 px wide and 3:2 tall or more, the loudness view stands in three
 rows (`html.xtm-skinny`, `src/app/skinny.ts`, `css/layout/skinny.css`): the meters and the POD-22; the vertical VUs hard
 left, the POD-22's 1-2 LED pair beside them and the coffee cup; the scope over the rest. No aluminium on any module.
-APK.audio keeps its own racks.
+APK.audio keeps its own buckets.
 
 ## 4. Themes
 
@@ -522,12 +523,12 @@ APK.audio keeps its own racks.
    element by name, a live demo drawn by the app's own CSS and builders, its stylesheet and builder, its states; a
    theme picker puts it in any of the seven. A new control gets its row there (2026-12-07).
 7. **APK.audio** (the orange O, right of WBSps.ca in the footer): orange #f4902c (R244 G144 B44) on the Ward-Beck.com
-   black, its modules the M460 grey with aluminium trim between them and orange silkscreen; the PHASE meter bare (no housing or bezel), its scale and needle white on the module face; two racks, one over the other, and nothing else: no XTM meters, no POD-22, no loudness. A tab key fills
-   the top rack, Shift + click the bottom one, as in quadrants (2026-12-06).
+   black, its modules the M460 grey with aluminium trim between them and orange silkscreen; the PHASE meter bare (no housing or bezel), its scale and needle white on the module face; two buckets, one over the other, and nothing else: no XTM meters, no POD-22, no loudness. A tab key fills
+   the top bucket, Shift + click the bottom one, as in quadrants (2026-12-06).
    The layout is its own switch (`html.xtm-apk-layout`, kept per browser): the first APK.audio push opens it in
-   orange; each push after rotates the racks' theme: orange, Ward-Beck.ca, Ward-Beck.com, MXL,
-   McCurdyRadio.ca, McCurdyRadio.com. Any other logo leaves it. A panel at the right end of each rack row names the
-   view on that row and carries the footer's groups: the first push on a group shows its first rack, each push after the next; the list drops out to the left, a pick goes on that row.
+   orange; each push after rotates the buckets' theme: orange, Ward-Beck.ca, Ward-Beck.com, MXL,
+   McCurdyRadio.ca, McCurdyRadio.com. Any other logo leaves it. A panel at the right end of each bucket row names the
+   view on that row and carries the footer's groups: the first push on a group shows its first bucket, each push after the next; the list drops out to the left, a pick goes on that row.
 8. **Each theme its own speaker grille** (`--spk-grille…` in its file; the M7886 turrets' `.coms-grille`, the router's
    `.wr-speaker-deco`): Ward-Beck.ca a black perforated plate, small round holes (40 % of the pitch) staggered at 60°,
    softly rounded and set into the panel, in the module unit `--u` (user photo, 2026-12-12); Ward-Beck.com the AMS8-1A hex mesh.
@@ -568,7 +569,7 @@ APK.audio keeps its own racks.
    picked is received on the Tap's rx1 – rx8, folded to stereo by its own AMS-81 in the background and sent on as its
    own stereo transmitter (.23 – .30: s= the alias, i= what it carries); clearing a picker stops all three. The alias
    is the receiver's name everywhere: the router, the transmitter, the AMS-81. The tab has one AMS-81 only, CH 8's
-   (Network), and its four fader modules, in the first rack. Then two racks of receivers (2026-12-08: "I would like 2
+   (Network), and its four fader modules, in the first bucket. Then two buckets of receivers (2026-12-08: "I would like 2
    racks of recievers", "16... so 8 and 8", "they should have red drop down selectors, then a vu meter set then a AMS
    button"): RX 1 – RX 8 and RX 9 – RX 16, a module each, top to bottom the red picker (lines 1 – 8 the RX-8's own),
    the stream's micro POD-22 bars in pairs and the AMS key, lit while its line is on CH 8 (the AMS-81 and its faders;
@@ -670,11 +671,11 @@ before (pipeline-graph `fitText`, `trunc(rosetta(…))`).
 
 - Side-panel group keys (APK / quadrants) are 85 px; a longer name (PROCESSORS, other languages) is set smaller to fit by `fitSideKeys` in lower-unit-switcher.ts, never cut or spilled (2026-12-07).
 
-## The address names every rack (2026-12-08)
+## The address names every bucket (2026-12-08)
 
-`#<view>[-n][+a=<view>[-n]][+b=<view>[-n]][+l=<view>[-n]]/<skin>/<open>`: over two racks (quadrants, APK.audio) the
-address carries what each rack shows, so a refresh or a shared link brings the same console back
-(`src/app/lower-unit-switcher.ts`). `a=` only when the first rack is not the view asked for, `l=` only when the
+`#<view>[-n][+a=<view>[-n]][+b=<view>[-n]][+l=<view>[-n]]/<skin>/<open>`: over two buckets (quadrants, APK.audio) the
+address carries what each bucket shows, so a refresh or a shared link brings the same console back
+(`src/app/lower-unit-switcher.ts`). `a=` only when the first bucket is not the view asked for, `l=` only when the
 quadrants' top right is not LOUDNESS. A `b=` from the address is kept on the way in (a paired view does not replace it).
 
 ## SCHEMATIC (2026-12-08)
@@ -699,19 +700,19 @@ SHEETS (user, 2026-12-08: "a page two that explains all the routing for the mixe
 lines … like an external control", "all level values … knobs, values etc"): the schematic is a set of numbered sheets
 (`src/views/schematic-sheets.ts`), SHEET n / N in the title block, drawing no. K44-YYYYMM-DD-00n (the day drawn, the sheet), a desk of every sheet when zoomed out (wheel into one to turn to it), DOWNLOAD SCHEMATIC AS PDF = the whole set, a sheet strip along the foot to
 turn them (`xtm.schematic.sheet`); only the sheet on the paper is polled. 1 SIGNAL FLOW (above). 2 MIXER ROUTING: every
-mixer rack a block, its input flows left, its output flows right, a wire where one rack makes the flow another takes
-(columns by that depth), the rest off / to the AoIP NETWORK. 3 … one rack a sheet (FADERS, PRE-MIX, AUTOFADER, A566,
+mixer bucket a block, its input flows left, its output flows right, a wire where one bucket makes the flow another takes
+(columns by that depth), the rest off / to the AoIP NETWORK. 3 … one bucket a sheet (FADERS, PRE-MIX, AUTOFADER, A566,
 INTERCOM, STAGE, every place and sport), drawn from its own /api/<rack> as a console: strips dropped from the AoIP rail,
 every control in the signal line (knob = a pot, its wiper where set; key = a switch open / closed; selector = its value
 in a box; read-backs = a value off the line), the buses across the foot with an assign switch at each crossing, the
 masters to the right to a VU and the output flow. EXTERNAL CONTROL is drawn dotted: the URL bus across the top (GET =
 status, POST = set), each strip's dotted drop with its POST body, a dotted link to the actuator of every control, its JSON
 key and present value beside it. INTERCOM: the crosspoint matrix (sources × destinations, a switch at each, its level),
-the stations, IFBs and keys as strips. A rack the running TAP does not have says so in the notes.
+the stations, IFBs and keys as strips. A bucket the running TAP does not have says so in the notes.
 
 Each strip's head is a square box, paper-filled (2026-12-10: "this gets cluttered … put the text in a square box", "and
 the source there as well"): its title, its label, its source flow; the wire from the rail stops at its top. What the user
-wrote themselves (a rack's masking tape `<prefix>.tapes`, a position's name `xtm.<place>.names`) is written in red BIC
+wrote themselves (a bucket's masking tape `<prefix>.tapes`, a position's name `xtm.<place>.names`) is written in red BIC
 ballpoint (`.sc-pen`, Reenie Beanie, SIL OFL, `css/fonts/`) on the strip, the plan, the isometric and the patch list;
 everything else stays in the drafting capitals. The PLACEMENT sheet carries a PATCH LIST right of the isometric ("a
 table of all the channels and their patch point"): CH · NAME · MIC · SOURCE · PATCH POINT, the positions to POS n off
@@ -732,15 +733,15 @@ bezel under the window halved, the case flush at the top of its box; "cut the be
 ### The lettering fills the tape (2026-12-12)
 
 "This should consume the masking tape no matter the size", "biggest possible": masking-tape.ts `initTapeFit` sets
-every tape's text at the largest size its piece holds, one line or two, words whole, whatever size the rack made the
+every tape's text at the largest size its piece holds, one line or two, words whole, whatever size the bucket made the
 piece; again when the piece changes size, the tape style changes or the fonts arrive. A piece whose height comes from
-its own text (nothing to fill) keeps its rack's size.
+its own text (nothing to fill) keeps its bucket's size.
 
 ### TAPE STYLE (2026-12-10)
 
 Every label on a module is drawn by masking-tape.ts `maskingTape()`; one setting picks what tape it is, the same in
 every theme (Settings → Display for Meters → Tape Style, three latching keys; `xtm.tapeSkin`, so it rides in the
-whole-console .WBS under `look`). It is `<html data-tape-style>` and masking-tape.css alone: no rack draws its tapes
+whole-console .WBS under `look`). It is `<html data-tape-style>` and masking-tape.css alone: no bucket draws its tapes
 differently.
 - **HANDWRITTEN** (default): torn masking tape, marker lettering, a slight tilt.
 - **MYDO**: 1960s embossed plastic label tape. Glossy vinyl (the tape colours become black, red, green, blue, gold,
@@ -783,25 +784,25 @@ channel n is the placement's position n: its tape the position's name, its fader
 wrote on keeps their writing. MIX → SUMMING: eight M473 sub-groups ("this is a sub group module summing point",
 "busses can be however big into a sub group", "it can route to the masters and auxes"). M473 n is wired straight from the console's SUB n inside the TAP's mix,
 never out to the network and back ("the M473 should be getting their inputs from the console busses", "as direct as
-possible"); its selector adds any flow of any width beside it (never the rack's own outputs), a bar
+possible"); its selector adds any flow of any width beside it (never the bucket's own outputs), a bar
 per channel, folded to stereo onto M1 / M2 (4.0 and 5.1 by the ITU fold), the four AUX as the M470R's, the P&G fader,
 ON. Sub-group 1 starts on the placement's mix. TAP: Faders.WBSps.ca/rust, /api/faders {group}.
-The schematic has a CLOSE (✕, top left) and closes on Esc: its rack shows what it had before (user, 2026-12-09).
+The schematic has a CLOSE (✕, top left) and closes on Esc: its bucket shows what it had before (user, 2026-12-09).
 The MP8 VUs stand in one straight column beside their screens, with no name box on the meter (user, 2026-12-09: "make this a single row", "delete the overly on the meter").
 A lit router crosspoint pressed again does nothing; each output's OFF key, under its last crosspoint, empties it (never lit, dim while the output is empty; Ctrl+Z brings the route back; product review S10, XTM#51).
 FALL BACK WHEN SILENT: a light grey key to the right of every crosspoint picks an output's second input; the output's own input silent (below −60 dBFS) 3 s and the fall-back sounding, it takes the fall-back (the key glows), and goes back once its own input sounds 1 s (user, 2026-12-09). Judged in this page while the router shows.
-MIX is broken in two (user, 2026-12-09: "i want to break Mix into Console and then Mixers"): CONSOLE = FADER ROUTE, EQ, FADERS (24 channels, three racks of eight; each channel's EQ between router and fader: M462B CH 1-8, M462A 9-16, M462 17-24, ids <model>.11 … .18; 2026-12-10); SUMMING its own group (M473 ×8, then each sub-group's M462B.31-38 EQ and M466.31-38 compressor + M466M meter); MIXERS = AUTOFADER, PRE-MIX, A566 ("the A566 autofader and premix should end up there", "in the mixers").
+MIX is broken in two (user, 2026-12-09: "i want to break Mix into Console and then Mixers"): CONSOLE = FADER ROUTE, EQ, FADERS (24 channels, three buckets of eight; each channel's EQ between router and fader: M462B CH 1-8, M462A 9-16, M462 17-24, ids <model>.11 … .18; 2026-12-10); SUMMING its own group (M473 ×8, then each sub-group's M462B.31-38 EQ and M466.31-38 compressor + M466M meter); MIXERS = AUTOFADER, PRE-MIX, A566 ("the A566 autofader and premix should end up there", "in the mixers").
 M401: the small square VU (its output, 0 VU = −20 dBFS) between ADAPT and HUM. MP8: each cable in the input's colour, the VUs cropped to their window (squareVuSvg crop) and as tall as the spacing (user, 2026-12-09).
-APK.audio: a side panel key changes its own rack only, never opening a partner in the other (user, 2026-12-09). The M470 tapes are larger.
+APK.audio: a side panel key changes its own bucket only, never opening a partner in the other (user, 2026-12-09). The M470 tapes are larger.
 
-One rack under the meters (not quadrants, not APK, not Settings or LOUDNESS): the same side panel at the rack's right end, the rack giving up its width (html.xtm-side1, .side-a; lower-unit-switcher.ts placeQuadSides; css/components/quad.css). User, 2026-12-10: "when like this, the side right menu should show up", "it should be the same flow as everything else".
+One bucket under the meters (not quadrants, not APK, not Settings or LOUDNESS): the same side panel at the bucket's right end, the bucket giving up its width (html.xtm-side1, .side-a; lower-unit-switcher.ts placeQuadSides; css/components/quad.css). User, 2026-12-10: "when like this, the side right menu should show up", "it should be the same flow as everything else".
 M401: no INS key, the module always in; HUM and the VU moved down (user, 2026-12-09). M7886 turrets: the WBS logo in the badge, not lettering ("these need logos").
 CONSOLE in APK: ROUTE 1 over FADERS 1, then ROUTE 2 over FADERS 2, then SUMMING (the tabs interleaved; the routing given as many banks as its faders); with both showing the ROUTE / FADER page keys hide (user, 2026-12-09).
-CONSOLE banks always paired (user, 2026-12-10: "these should always be the right pairs"): wherever FADER ROUTE and FADERS both show (two racks in any theme, quadrants, APK, extra monitors), they show the same bank of eight; a bank picked on either (footer key, Shift + click, side panel, address) moves the other (lower-unit-switcher.ts consoleBank / bankLead; bank ↔ tab read from each module's data-rack-page). Stacked, the footer bar shows the banks as keys 1-8 · 9-16 · 17-24 beside the view's name, the bank(s) on screen lit. Each FADERS bank ends with a CHANNELS module (M470B, Channels.WBSps.ca submodule): the same three latching keys, lit = its own bank; pressing one banks every console rack ('xtm-console-bank'). The CONSOLE EQ rack banks with them (CONSOLE_BANKED) and carries the same CHANNELS module after each bank's eight EQs (user, 2026-12-12: "the channel and eq selectors with the EQ as well"), as the FADER ROUTE rack does: banks, then ROUTE · EQ · FADER with its own view lit (channels.ts consoleViews / channelsClick, one code for both). Banking never opens a partner rack underneath (the EQ under the FADER ROUTE stays).
+CONSOLE banks always paired (user, 2026-12-10: "these should always be the right pairs"): wherever FADER ROUTE and FADERS both show (two buckets in any theme, quadrants, APK, extra monitors), they show the same bank of eight; a bank picked on either (footer key, Shift + click, side panel, address) moves the other (lower-unit-switcher.ts consoleBank / bankLead; bank ↔ tab read from each module's data-rack-page). Stacked, the footer bar shows the banks as keys 1-8 · 9-16 · 17-24 beside the view's name, the bank(s) on screen lit. Each FADERS bank ends with a CHANNELS module (M470B, Channels.WBSps.ca submodule): the same three latching keys, lit = its own bank; pressing one banks every console bucket ('xtm-console-bank'). The CONSOLE EQ bucket banks with them (CONSOLE_BANKED) and carries the same CHANNELS module after each bank's eight EQs (user, 2026-12-12: "the channel and eq selectors with the EQ as well"), as the FADER ROUTE bucket does: banks, then ROUTE · EQ · FADER with its own view lit (channels.ts consoleViews / channelsClick, one code for both). Banking never opens a partner bucket underneath (the EQ under the FADER ROUTE stays).
 
-CONSOLE racks as wide as they are (user, 2026-12-14: "if there are this many module spaces... fill it with the others", "the grouping modules should follow with a space between"): rack-ratio.ts sends 'rack-across' with the modules across a rack; FADERS, FADER ROUTE and the CONSOLE EQ then hold banksPerRow(across) = ⌊(across − 2) / 8⌋ banks a row (Channels.WBSps.ca channels.ts): the strips of those banks, one blank plate (GAP_HTML, .rack-gap, not a rack-ratio blank), then ONE CHANNELS module for the row, its screen and BACK / NEXT stepping by rows (1-24 · 25-48 …). A rack of ten: 8 strips · blank · M470B. A view key (ROUTE · EQ · FADER) whose view already shows on another rack trades the two racks (xtm-rack-swap), so a view never shows twice. Racks one over the other (APK.audio's two, three or four) stand in a console strip's order, top to bottom: CONSOLE EQ › COMPRESSOR › FADER ROUTE › FADERS (lower-unit-switcher.ts STRIP_ORDER; user, 2026-12-14: "EQ, compression, routing, then faders").
+CONSOLE buckets as wide as they are (user, 2026-12-14: "if there are this many module spaces... fill it with the others", "the grouping modules should follow with a space between"): rack-ratio.ts sends 'rack-across' with the modules across a bucket; FADERS, FADER ROUTE and the CONSOLE EQ then hold banksPerRow(across) = ⌊(across − 2) / 8⌋ banks a row (Channels.WBSps.ca channels.ts): the strips of those banks, one blank plate (GAP_HTML, .rack-gap, not a rack-ratio blank), then ONE CHANNELS module for the row, its screen and BACK / NEXT stepping by rows (1-24 · 25-48 …). A bucket of ten: 8 strips · blank · M470B. A view key (ROUTE · EQ · FADER) whose view already shows on another bucket trades the two buckets (xtm-rack-swap), so a view never shows twice. Buckets one over the other (APK.audio's two, three or four) stand in a console strip's order, top to bottom: CONSOLE EQ › COMPRESSOR › FADER ROUTE › FADERS (lower-unit-switcher.ts STRIP_ORDER; user, 2026-12-14: "EQ, compression, routing, then faders").
 
-APK.audio's racks (index.html setApkRacks, user 2026-12-14): a push of its logo = two racks; CTRL + push steps 2 → 3 → 3 with the XTM meter bridge and the POD-22 over them → 4 → 2 (html.xtm-apk-three / xtm-apk-meters / xtm-apk-quad, localStorage xtm.apk.racks). A side panel shorter than its keys (quadrants, three or four high) closes its rows, then shows two columns in a wider panel (--apk-side-w 172 px), then the closest rows (fitSideRows); no key is ever cut off.
+APK.audio's buckets (index.html setApkRacks, user 2026-12-14): a push of its logo = two buckets; CTRL + push steps 2 → 3 → 3 with the XTM meter bridge and the POD-22 over them → 4 → 2 (html.xtm-apk-three / xtm-apk-meters / xtm-apk-quad, localStorage xtm.apk.racks). A side panel shorter than its keys (quadrants, three or four high) closes its rows, then shows two columns in a wider panel (--apk-side-w 172 px), then the closest rows (fitSideRows); no key is ever cut off.
 M470F: three knobs, PAN (left … right), PUSH (depth, far … near), LIFT (the height of the sound); PAN and PUSH are the placement position n's x and depth, both ways; LIFT kept by the TAP for an immersive mix (user, 2026-12-09).
 SUMMING ends with the M479 (AUX SUMMING): AUX 4 … 1, each ON, its level and meter, after the sum (user, 2026-12-09: "aux 1234 need an M479 aux summing module"). Two windows on one TAP mirror each other: every fader, knob and key is drawn from the TAP each frame; the placement's names / levels / positions are used only while its TAP answers ("say i have two windows... and one local core... they should be mirrored no?").
 M470F: SOLO beside CH ON, the tape at the foot under the page key, the fader larger (cap 56 px) (user, 2026-12-09).
@@ -817,15 +818,15 @@ browser's own; when it comes, the TAP's copy wins. M470F knobs: PAN, PUSH (close
 STATE-A-BASE (SCIENCE): the statebase as its own module repo, Statebase.WBSps.ca (rust/ the TAP plugin, web/ the client and this face): REV, KEYS, and the pipe of changes growing, newest on top (user, 2026-12-09: "i would like a modules that just handles the state the pipe growing thing... this is the statebase").
 M470F PAN · PUSH · PICK = the placement position x · depth · height (z) both ways; on the 3D STAGE Shift-drag / Shift-wheel pulls a column up or down (user, 2026-12-09: "moving in the 3d space should change the PPP of the m470"). A566: CH ON + AUTO the M470 red round lamps (AUTO its own legend art), channel names on masking tape (xtm.a566.tapes, statebase).
 
-### REVERB rack (PROCESSORS)
+### REVERB bucket (PROCESSORS)
 
-Reverb.WBSps.ca, one rack of ten inserts on the router's inputs, the DSP in Ward-Beck-Plugin-Core inserts (reverb.rs,
+Reverb.WBSps.ca, one bucket of ten inserts on the router's inputs, the DSP in Ward-Beck-Plugin-Core inserts (reverb.rs,
 delay.rs, rma404.rs) for the browser and the TAP alike (user, 2026-12-09: "a new rack of Processors"): 3 RBX30 stereo
 spring remotes (DECAY LEFT / RIGHT 2 … 4.5 s Elma knobs, the red lamp between = IN, MIX), 3 REMT plates (LONG 4.5 s /
 SHORT 1.8 s keys with lamps), 2 DLY-1K delays (1 … 1000 ms: four red dot-matrix digits each with ▲ / ▼, TIME knob, TAP =
 the time between two presses), 2 RMA-404 defective modules (a key + lamp each: NOISE, BUZZ, HUM, FLUTTER, CROSSTALK;
-60 / 50 Hz; FAULT lamp). InsertFace.html + the rack's "step" / "tap" kinds serve the DLY-1K.
-COMPRESSOR rack 3 (user, 2026-12-09: "explode the M466 into some sub modules", "the DSP is the same as the M466 just
+60 / 50 Hz; FAULT lamp). InsertFace.html + the bucket's "step" / "tap" kinds serve the DLY-1K.
+COMPRESSOR bucket 3 (user, 2026-12-09: "explode the M466 into some sub modules", "the DSP is the same as the M466 just
 split UI"): 4 M466C (compressor + MAKEUP), 3 M466L (limiter, VU, MAKEUP), 3 M466D (de-esser: DS-NG, THLD, RANGE, RLS).
 REMT: a vertical VU shows the damping, the damper travelling ~3 s between LONG and SHORT, the decay following it.
 M466C: a vertical VU with the GR / VU key (out: −GR, in: the output); M466D knobs red; RBX30 DECAY knobs the McCurdy DR knob's size (user, 2026-12-09).
@@ -834,28 +835,28 @@ M466C / M466L / M466D laid out as the M467: the VU top left, its keys and SENS /
 PULL on every placement (venues, SPORTS, STAGE): the mic and its tower lifted off the floor or sunk, a dashed plumb line to the mark; the M470F PULL knob left of centre up, past half way down (user, 2026-12-09).
 M466C/L/D: SENS (top) and MAKEUP (under the key / lamps) right of the VU on every one; below, two rows of two (SLOPE · RLS, RANGE · RLS side by side).
 MP8 VUs: the cropped face fills its box (364:256), as tall as the row spacing, centred on the module (user, 2026-12-09: "bigger meters").
-MP8: the fan runs from under the head to the foot screw (the last VU kisses it). Rack blanks: the last blank of every row grows by the part-module left over, one rack or stacked racks alike (rack-ratio.ts .rack-blank-end; user, 2026-12-09).
+MP8: the fan runs from under the head to the foot screw (the last VU kisses it). Bucket blanks: the last blank of every row grows by the part-module left over, one bucket or stacked buckets alike (rack-ratio.ts .rack-blank-end; user, 2026-12-09).
 Footer: the logos never squeeze (flex-shrink 0); the fit measures the first logo, so a key is never under a logo; too many keys wrap or go to the cog drop-up (user, 2026-12-09).
 NTP-RX + NTP CHANGEOVER: two modules wide, 15-letter screens (a whole IPv4 at the same dots); units on the silkscreen (OFFSET ms, POLL s, FREQUENCY ppm), the screen just the number in that unit (user, 2026-12-09).
-Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE (FADER ROUTE, EQ, FADERS) · SUMMING (M473s, EQ · COMP; user, 2026-12-10: "the summing to be its own group") · PLACEMENT · PROCESSING · MIXERS · EFFECTS (reverb + delay) · MONITORING (monitors, IFB: a rack each); row 2 INTERCOM · TURRETS · PANELS · TIMING (LTC, timing, STATE-A-BASE) · CAPTURE · MOIP · NMOS (the DISCOVERY bay's IS-12 and IS-07 tabs, always there) · TONES · ANALYZERS (loudness, data, Scanalyzers, logging) · LOGIC · DOCUMENTATION (schematic; last, the very bottom of the side menus, user 2026-12-11), then FIND. Keys at most 108 px, longer names set smaller; each keeps its group's name, the open view on a second line (item 7).
+Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE (FADER ROUTE, EQ, FADERS) · SUMMING (M473s, EQ · COMP; user, 2026-12-10: "the summing to be its own group") · PLACEMENT · PROCESSING · MIXERS · EFFECTS (reverb + delay) · MONITORING (monitors, IFB: a bucket each); row 2 INTERCOM · TURRETS · PANELS · TIMING (LTC, timing, STATE-A-BASE) · CAPTURE · MOIP · NMOS (the DISCOVERY bay's IS-12 and IS-07 tabs, always there) · TONES · ANALYZERS (loudness, data, Scanalyzers, logging) · LOGIC · DOCUMENTATION (schematic; last, the very bottom of the side menus, user 2026-12-11), then FIND. Keys at most 108 px, longer names set smaller; each keeps its group's name, the open view on a second line (item 7).
 TIMING: NTP and PTP on separate pages (NTP, NTP 2, PTP); the router outputs' MTR/RTR foot tags hidden.
 MONITORING: page 1 the M475As + Bluetooth, page 2 (IFB) the eight IFBs (user, 2026-12-09); rack-ratio.ts: a display: contents wrapper with data-rack-break hands it to its first piece.
 LOGGING: CONSOLE MEMORY (.WBS) module first: EXPORT / IMPORT keys and the memory permission (user, 2026-12-09; was a Settings card).
 NTP-RX / CHANGEOVER back to one module wide: 15-letter screens at the smaller dots, a whole IPv4 on one line (user, 2026-12-09).
-Rack blanks always one module wide; the part-module a row leaves is a narrow filler panel (trims + plate, no screw) after them (rack-ratio.ts .rack-filler). PLACEMENT key pressed while a map shows: the next space round (user, 2026-12-09).
+Bucket blanks always one module wide; the part-module a row leaves is a narrow filler panel (trims + plate, no screw) after them (rack-ratio.ts .rack-filler). PLACEMENT key pressed while a map shows: the next space round (user, 2026-12-09).
 M411: foot reads RECORDER; no little meters by the screws. RAV2SAP / DISCOVERY M498s: 4 px trims, square, no edge line, so they meet like every module (user, 2026-12-09).
 SKOTEL TCG-80: a real TAP generator (wbs-ltc-skotel, 30 / 29.97 DF, RUN / HOLD, POWER) the face drives; TC-R lists it under LTC (started) while on. Its logo turns the face to the theme and back to Skotel cream (user, 2026-12-09).
-SCHEMATIC: PLACEMENT is sheet 1; FILTERS, DYNAMICS, REVERB (insert racks, /api/racks) and RECORDER (/api/sprockets) sheets added (user, 2026-12-09).
-MP8: with room to spare each VU sits beside its own crosspoint row; a short desktop window (xtm-small) shows no rack, only meters + loudness (user, 2026-12-09).
+SCHEMATIC: PLACEMENT is sheet 1; FILTERS, DYNAMICS, REVERB (insert buckets, /api/racks) and RECORDER (/api/sprockets) sheets added (user, 2026-12-09).
+MP8: with room to spare each VU sits beside its own crosspoint row; a short desktop window (xtm-small) shows no bucket, only meters + loudness (user, 2026-12-09).
 M466C/L/D: knobs, scales and the GR/VU key 1:1 at the M466 places (+5 mm across); the LIM knobs lower, at the COMP row (user, 2026-12-09).
-M466P Peak Limiter retired 2026-12-13|59, consolidated into the M466L (user, 2026-12-13: "this limiter should be retired and consolidated with the M466L"): the M466L has TRUE PEAK (white TP key + lamp; out by default): CEILING dBTP, AHEAD ms (the latency), DRIVE, RLS ms, LINK in its free places; LEVEL rack 1 = ten M466L.11 … .20 starting in TRUE PEAK (InsertFace.init: settings a new copy starts with), no KEY picker there.
+M466P Peak Limiter retired 2026-12-13|59, consolidated into the M466L (user, 2026-12-13: "this limiter should be retired and consolidated with the M466L"): the M466L has TRUE PEAK (white TP key + lamp; out by default): CEILING dBTP, AHEAD ms (the latency), DRIVE, RLS ms, LINK in its free places; LEVEL bucket 1 = ten M466L.11 … .20 starting in TRUE PEAK (InsertFace.init: settings a new copy starts with), no KEY picker there.
 M406B VU/GR key moved to the M406M (its own local key, the M466 white key style) (user, 2026-12-09).
 RAV2SAP (user, 2026-12-12): its modules (CREATED / TONES families, WRAPPED, WRAP, its SDP) on RAVENNA's green plate (#7e9314); the top-right mark RAV-2-SAP in RAVENNA's lettering (heavy sans, brown #653918) opens ALC NetworX's RAVENNA-2-SAP Converter guide v1.3 (public/docs, unaltered; its licence allows free redistribution with the notice), from ravenna-network.com/downloads/rav-2-sap.
 SNMP (user, 2026-12-12): a tab of the DISCOVERY bay under MOIP (SNMP.WBSps.ca/web, SnmpView): the AGENT module (TRANSMIT, TREE = what the Tap's agent sends, MIB = WBS-TAP-MIB, and a link / name / password to add a MIB), then one 2-wide module per MIB added, named after its sysName: link, security, objects, RETRANSMIT (lit while its tree is in the agent), WALK, ×, and the whole tree on the strip card, 400 rows a page. An install option of the Tap: not installed, the AGENT module says NOT INSTALLED.
 M406M redrawn from the module on the bench (user, 2026-12-12): vertical VU in a black bezel, yellow square CP ON lamp key (PanelPush square/legend/lamp; in = GR, out = output; lit at 1 dB GR), VU CAL and GR SCALE trims. A meter module's knobs are local too (settingsOf/write).
 Placements: every placement one JSON file in Placements.WBSps.ca (submodule), its patch list (ch, name, mic, pattern, x, y) then its floor; pick.ts catalogue() reads them; tools/check-places.mjs checks them. Settings: close (✕, Esc) top right back to what showed before (user, 2026-12-09).
-SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts/src/sonic.rs): one knob MAGIC, two in the EFFECTS rack (SONIC, SONIC.2) (user, 2026-12-09).
-POD-33A ASCENDING / POD-33D DESCENDING (user, 2026-12-16: "the two beside the phase meter can be the place for the diagonal generators"; "each … a part of a shepard tone"; "go up and down accordingly"): TONES rack, after PHASE, kept together (data-rack-group). Eight bars over half the face (the diagonal, measured by the TAP), SPEED in seconds for one octave (orange, a time knob), LEVEL (red, OFF stops it, as the REF modules).
+SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts/src/sonic.rs): one knob MAGIC, two in the EFFECTS bucket (SONIC, SONIC.2) (user, 2026-12-09).
+POD-33A ASCENDING / POD-33D DESCENDING (user, 2026-12-16: "the two beside the phase meter can be the place for the diagonal generators"; "each … a part of a shepard tone"; "go up and down accordingly"): TONES bucket, after PHASE, kept together (data-rack-group). Eight bars over half the face (the diagonal, measured by the TAP), SPEED in seconds for one octave (orange, a time knob), LEVEL (red, OFF stops it, as the REF modules).
 POD-33 REF 1-4 independent (user, 2026-12-09): each on/off by itself (pod33On, kept in the browser, all start on), its own TAP flow wbs-flow-ref-tone / -2 / -3 / -4 (/api/test_tone {ref, restart, listen}), only the REF picked as the input is listened to (input bus); picking another input never stops them.
 - **Talent through turrets** (2026-12-09): any talent that talks has its own M7886 announcer turret, THEN the console. Every sports placement carries an ANNOUNCER BOOTH (host, commentator; a spotter for winter sports), FIELD LEVEL reporters (courtside indoors) and a channel for each athlete. The data is in Placements.WBSps.ca; the placement schematic sheet draws the chain.
 - **PDF download** (2026-12-09): the schematic set downloads as a clean vector PDF (white paper, black ink, Helvetica/Courier text, no pen, grain or age) via jsPDF + svg2pdf.js (src/views/pdf-pages.ts).
@@ -872,7 +873,7 @@ never scraped as tallies (`data-is07-skip`).
 ### Settings that fit, SESSION ONLY, gestures and reach (product review 2.7 / 2.8, 2026-12-10)
 
 - **Settings over the quadrants:** in the quadrant layout Settings covers the whole window above the footer (meters,
-  loudness and both racks; `css/components/quad.css` `.quad-all`), in the console's own colour; at 1920 × 1080 every
+  loudness and both buckets; `css/components/quad.css` `.quad-all`), in the console's own colour; at 1920 × 1080 every
   card shows without scrolling (PPM Ballistics Standard / Scale at y 348 of 1020).
 - **Settings is controls only:** the testimonials card left it for the foot of the GUIDES side bar
   (`src/app/testimonials.ts`). A **Theme** row heads Display for Meters (the six themes, short names), the same as a
@@ -887,7 +888,7 @@ never scraped as tallies (`data-is07-skip`).
   A new gesture gets its line there.
 - **Keyboard alone:** a model number that holds (`data-hold`, tabbable: the FILTERS / DYNAMICS / REVERB modules, M470R,
   TC-R) opens with Enter or Space as with the hold, and the keyboard lands on the panel's CLOSE; an INPUT key's picker
-  opens with the Menu key or Shift+F10. A rack's redraw keeps the keyboard's place.
+  opens with the Menu key or Shift+F10. A bucket's redraw keeps the keyboard's place.
 - **Reach and sight:** a ring (`--focus-ring`) on everything the keyboard reaches, the masking tape, monitor knob,
   routing console's selects and `.wbs-key` included (`css/components/a11y.css`); unlit key legends `#a3aebd` (7:1 on
   the cap, 4.6:1 at its lightest); chrome keys drawn under 24 px get a clear 24 px pad; `prefers-reduced-motion` stops
@@ -898,7 +899,7 @@ never scraped as tallies (`data-is07-skip`).
 User: "this list of places should each be an intercom show … the intercom simulator that is there to connect to the
 microcom should have shows … each show should be one of these places. when a place is changed, the show should be
 loaded up". Each placement carries its show (Placements.WBSps.ca `intercom`, written by `tools/intercom-shows.mjs`;
-the sports with racks of their own in `shows/`): the production's name, 24 key panels and 8 talent on IFB (mnemonic +
+the sports with buckets of their own in `shows/`): the production's name, 24 key panels and 8 talent on IFB (mnemonic +
 role), and who each panel's talk-listen keys reach. The place changing (PLACEMENT key, a SPORTS / PLACES pick, another
 window) loads it into the MICROCOM production on screen, through the engine the screen uses (Tap, else this browser):
 `src/modules/venue/intercom-show.ts` → `COMS.WBSps.ca/web/mc3.ts loadIntercomShow`. A panel's keys stay in its own key
@@ -911,9 +912,9 @@ after 75 % of the turn. The eight-channel eye of the S482 (`src/views/quad-eye.t
 (1/2 red, 3/4 green, 5/6 blue, 7/8 orange, as on a pool's pace clock: `--eye-hand1…4`), 15 s a quadrant, the odd channels in the inner lane and the even ones in the outer lane; a trail is
 gone after 20 %. `src/views/eye-history.ts` keeps the 15 s of each flow. Test: `npm run test:eyes`.
 
-## A module or a rack in a window of its own (2026-12-16)
+## A module or a bucket in a window of its own (2026-12-16)
 
 Hold the maker name of a module (WBS, MXL, MR, top left): the coffee cup shakes for a contribution, and THIS MODULE or
-THE RACK opens in a window that can have any size (`src/app/module-pop.ts`). The card asks; it never locks. The address
-(`?popout&in=<stage>&only=<first>-<last>`) names the places in the rack (`rack-ratio.ts` ONLY). The model number at the
+THE BUCKET opens in a window that can have any size (`src/app/module-pop.ts`). The card asks; it never locks. The address
+(`?popout&in=<stage>&only=<first>-<last>`) names the places in the bucket (`rack-ratio.ts` ONLY). The model number at the
 other end of the strip keeps its own hold. The LOUDNESS chart's settings show only in its panel: touch LOUDNESS.
