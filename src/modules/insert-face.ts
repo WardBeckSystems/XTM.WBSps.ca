@@ -132,6 +132,8 @@ export interface PanelKnob extends KnobCtl {
    * have the saucer and the arrow head of the DR knob.
    */
   barrel?: boolean;
+  /** The Elma double wing on a knob that is not a gain (the M466's DS-NG; user, 2026-12-16: "the DSNG should be elma"). */
+  elma?: true;
   /** The small knob on a winged ring, at the same `at`: only its cap, with the collar of the ring around it. */
   onRing?: boolean;
   /** The radius of the legends in mm (default: skirt + 3.5). The scale of an `onRing` knob is outside its ring. */

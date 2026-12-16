@@ -23,6 +23,30 @@ import { meterChin } from './meter-chin';
 import { renderGlassShatter } from './shatter';
 import { renderMxlSquareMeter } from './mxl-square';
 import { pickNeedle } from './needle-pick';
+import { SHELL_DEFS } from '../shell/defs';
+
+/**
+ * Gives a fill that a vertical VU can use: for a gradient, a copy of it in a drawing of its own (#ir-face-defs).
+ *
+ * Why: the gradient is in the drawing of the big meters. A window with only a module or a rack hides that drawing, and
+ * a gradient in a hidden drawing paints nothing: the card of each vertical VU was dark (user, 2026-12-16: "the meter
+ * looks weird").
+ */
+function ownFace(fill: string): string {
+  const id = /^url\(#(.+)\)$/.exec(fill)?.[1];
+  const g = id && new RegExp(`<(linear|radial)Gradient id="${id}"[\\s\\S]*?</\\1Gradient>`).exec(SHELL_DEFS)?.[0];
+  if (!g) return fill;
+  let svg = document.getElementById('ir-face-defs');
+  if (!svg) {
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg') as unknown as HTMLElement;
+    svg.id = 'ir-face-defs';
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+    document.body.append(svg);
+  }
+  if (!document.getElementById(`ir-face-${id}`)) svg.insertAdjacentHTML('beforeend', g.replace(`id="${id}"`, `id="ir-face-${id}"`));
+  return `url(#ir-face-${id})`;
+}
 
 /**
  * Gives the SVG of meter `id` at cx, cy: a VU or PPM movement with its lamp, scale, logos, needle and bezel.
@@ -61,7 +85,7 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
   // its fill, and if a lamp glows, for the card of insert-rack.ts (css/components/insert-rack.css).
   if (!isPpm && typeof document !== 'undefined') {
     const r = document.documentElement.style;
-    r.setProperty('--ir-vu-face', fillGrad);
+    r.setProperty('--ir-vu-face', ownFace(fillGrad));
     r.setProperty('--ir-vu-lamp', isPowered && lampHasBloom(activeLamp) ? '1' : '0');
   }
 
