@@ -556,6 +556,14 @@ APK.audio keeps its own buckets.
      intercom's red lamp (css/themes/wbs-ca.css; user, 2026-12-13: "WBS.ca needs the panels as well … White and grey").
    - **Fader caps:** the cream cap, clean, also where there is no tape; a coloured tape colours its cap, as in every theme.
    - Never the name or mark of a third-party console maker on a face: only their materials and forms.
+10. **The LED push button** (Ward-Beck.com's push button; `.wr-ams-btn`, WebRouter/src/web-router.css; user, 2026-12-16:
+   "they are never rectangular, only square"): the AMS-81's key, as on the S482.
+   - **Always square:** a 33 px black bezel and its cap. A wide cell gets space beside the key, never a wider key.
+   - **One LED window** (12 × 7 px) in the middle of the cap. Nothing else is on the cap: the legend is above the key.
+   - **Two caps:** charcoal grey #3a3d41 with a red LED for a choice (1/2 … 7/8, Lo/Ro); yellow #e9d21c with a white LED
+     for a preset (A – D).
+   - **The LED is the state:** lit and glowing = on, a dull window = off. The cap does not change its colour.
+   - Controls → "LED push button" in the style guide shows it live.
 
 ## 5. Signals
 
