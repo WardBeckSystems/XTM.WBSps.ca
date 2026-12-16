@@ -1968,7 +1968,7 @@ export function initLowerUnitSwitcher(): void {
       // DATA 2 last in ANALYZERS, after MUSIC and SPECTRUM (user, 2026-12-05: "Data 2 should be the last in the analyzers")
       // an INTERCOM tab of announcer turrets: in TURRETS, named by the announcers on it
       // a tab of M7880 line panels: in PANELS, named by the lines on it
-      const on = (sel: string) => (mode === 'coms' ? [...stage.querySelectorAll<HTMLElement>(`[data-rack-page="${p}"] ${sel}`)].map((m) => m.dataset.coms!.replace(/^[^.]*\./, '')) : []);
+      const on = (sel: string) => (mode === 'coms' ? [...stage.querySelectorAll<HTMLElement>(`[data-rack-page="${p}"] ${sel}`)].map((m) => (m.dataset.coms ?? '').replace(/^[^.]*\./, '')) : []);
       const stn = on('[data-coms^="M7886."]'), lns = on('.coms-wide[data-coms^="M494."]');
       const [group, ids, word] = stn.length ? ['TURRETS', stn, 'ANNOUNCER'] : lns.length ? ['PANELS', lns, 'LINE'] : ['', [], ''];
       if (group) {
@@ -1992,6 +1992,11 @@ export function initLowerUnitSwitcher(): void {
       // the INTERCOM's tab of M7887 line modules (the M7888 super panel took their place): MODULAR PANEL (user,
       // 2026-12-13: "put the M7887 as a side thing called Modular panel")
       if (name && on('[data-coms^="M494."]:not(.coms-wide)').length) name.textContent = 'MODULAR PANEL';
+      // the C303 captioners of the panels and of the lines (a turret's own is in its announcer's bucket)
+      if (name && !stn.length) {
+        if (on('[data-c303^="pnl"]').length) name.textContent = 'CC PANELS';
+        else if (on('[data-c303^="line"]').length) name.textContent = 'CC LINES';
+      }
       // a rack that is only numbered (FILTERS 2, COMPRESSOR 3): a small number key on its rack's line, the line itself
       // rack 1 (user, 2026-12-13: "make thes enumerated racks not just huge ones": FILTERS [1][2][3]). A named tab keeps
       // its own line. The key keeps its full name in the page (the APK side panels and the address read it).

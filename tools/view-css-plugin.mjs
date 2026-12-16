@@ -49,6 +49,7 @@ export const VIEW_CSS = [
   { css: 'Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/stage.css', dir: 'Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web' },
   { css: 'A566.WBSps.ca/web/a566.css', dir: 'A566.WBSps.ca/web' },
   { css: 'COMS.WBSps.ca/web/coms.css', dir: 'COMS.WBSps.ca/web' },
+  { css: 'Captioner.WBSps.ca/web/captioner.css', dir: 'Captioner.WBSps.ca/web' },
   { css: 'Distribution.WBSps.ca/web/distribution.css', dir: 'Distribution.WBSps.ca/web' },
   { css: 'CLD.WBSps.ca/web/cld.css', dir: 'CLD.WBSps.ca/web' },
   { css: 'ANC.WBSps.ca/web/anc.css', dir: 'ANC.WBSps.ca/web', skip: ['captions.ts'] },

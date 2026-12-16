@@ -229,3 +229,6 @@
 [submodule "Touch-Panel-Builder.WBSps.ca"]
 	path = Touch-Panel-Builder.WBSps.ca
 	url = https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca.git
+[submodule "Captioner.WBSps.ca"]
+	path = Captioner.WBSps.ca
+	url = https://github.com/WardBeckSystems/Captioner.WBSps.ca.git
