@@ -72,13 +72,13 @@ const SIZE = { width: 1600, height: 1000 };
 /** The layout rests when no control moved for REST_MS and REST_LOOKS looks at it; a view that does not in SETTLE_MAX fails. */
 const REST_MS = 500, REST_LOOKS = 5, SETTLE_MAX = 30000;
 
-/** The views with a stage, read from the switcher's STAGES. m4000: in a private repo, not in every build. */
+/** The views with a stage, read from the switcher's STAGES. m4000, meinberg2: in a private repo, not in every build. */
 export const VIEWS = (() => {
   const src = readFileSync(join(ROOT, 'src/app/lower-unit-switcher.ts'), 'utf8');
   const block = src.match(/const STAGES[^=]*= \{([\s\S]*?)\n\};/)?.[1] ?? '';
   const l = [...block.matchAll(/^\s+(\w+): \{ ids: \['(\w+)'/gm)].map((m) => [m[1], m[2]]);
   if (!l.length) throw new Error('no STAGES in src/app/lower-unit-switcher.ts');
-  return Object.fromEntries(l.filter(([v]) => v !== 'm4000'));
+  return Object.fromEntries(l.filter(([v]) => v !== 'm4000' && v !== 'meinberg2'));
 })();
 
 /** What a check's `measure` may call in the page. */

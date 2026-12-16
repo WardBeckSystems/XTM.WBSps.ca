@@ -161,6 +161,8 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    one (lower-unit-switcher.ts `HIDDEN`). `#m4000`: the IMS LANTIME M4000 time code rack, from the PRIVATE
    IMS-M4000.WBSps.ca, a git-ignored clone at the XTM root (never a submodule: public CI cannot fetch it), found with
    `import.meta.glob`, so a build without the clone has no such view; deploy.py's build (FTPS) carries it.
+   `#meinberg2` (2026-12-16, the same repo): CELL-GNSS 300 and SYS-CLK 100, the phone's GNSS time, its 1PPS and the
+   comparison with NTP; the MEINBERG badge of each rack opens the other.
    **TIMER** (TIMING, 2026-12-12; Timer.WBSps.ca): the UP/DOWN TIMER after the SPOG dual timer, two modules two wide,
    UDT-A and UDT-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
    UP / DN, the rate and what the last key did, never the count twice) over a 4 × 5 keypad of the INTERCOM modules' black

@@ -199,7 +199,7 @@ export function popOutRack(stage: HTMLElement, only: [number, number, number] | 
   win?.addEventListener('load', () => { win.document.title = `${name || mode.toUpperCase()} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'schematic' | 'statebase' | 'logic' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -246,6 +246,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   ltc: { ids: ['ltcStage'], display: 'block' },
   timer: { ids: ['timerStage'], display: 'block' },
   m4000: { ids: ['m4000Stage'], display: 'block' },
+  meinberg2: { ids: ['meinberg2Stage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
   reverb: { ids: ['reverbStage'], display: 'block' },
   longdelay: { ids: ['longdelayStage'], display: 'block' },
@@ -347,13 +348,14 @@ function showStage(el: HTMLElement, shown: boolean, display: string): void {
 
 /** Hidden views: no footer key, no FIND entry, never picked to fill a quadrant; only their address opens them.
  *  m4000: the IMS LANTIME M4000 time code rack (user, 2026-12-12: "a new HIDDEN ... Time code rack"), in a private repo
- *  (IMS-M4000.WBSps.ca, git-ignored here): a build without the clone has no such view and #m4000 opens the default. */
-const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../IMS-M4000.WBSps.ca/web/index.ts')).length ? ['m4000'] : [];
+ *  (IMS-M4000.WBSps.ca, git-ignored here): a build without the clone has no such view and #m4000 opens the default.
+ *  meinberg2: the phone's GNSS, its 1PPS and the comparison with NTP (user, 2026-12-16), in the same repo. */
+const HIDDEN: readonly LowerUnitMode[] = Object.keys(import.meta.glob('../../IMS-M4000.WBSps.ca/web/index.ts')).length ? ['m4000', 'meinberg2'] : [];
 /** WEB RTC (XTM #91) is in the build only when its module repo is (WebRTC.WBSps.ca); without it, no key and no view. */
 const HAS_WEBRTC = Object.keys(import.meta.glob('../../WebRTC.WBSps.ca/web/index.ts')).length > 0;
 /** CODEC (M429, XTM #123) is in the build only when its module repo is (Codec-Link.WBSps.ca). */
 const HAS_CODEC = Object.keys(import.meta.glob('../../Codec-Link.WBSps.ca/web/index.ts')).length > 0;
-const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => (m !== 'm4000' || HIDDEN.includes(m)) && (m !== 'webrtc' || HAS_WEBRTC) && (m !== 'codec' || HAS_CODEC));
+const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => ((m !== 'm4000' && m !== 'meinberg2') || HIDDEN.includes(m)) && (m !== 'webrtc' || HAS_WEBRTC) && (m !== 'codec' || HAS_CODEC));
 /** the views a quadrant may be filled with (never a hidden one) */
 const FILLABLE = MODES.filter((m) => !HIDDEN.includes(m));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
