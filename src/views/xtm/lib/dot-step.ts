@@ -36,6 +36,8 @@ export function ringStep(opts: readonly StepOpt[], cur: string, dir: 1 | -1): st
  */
 const COLS = 8, PITCH = 6.2, ROW = 11;
 export const SCR_H = ROW + 6 * DM_TALL + 1.6;
+/** The height of the viewBox of a screen of one row (.dm-step-one; css/components/dot-name.css has the same ratio). */
+const ONE_H = 6 * DM_TALL + 1.6;
 /** Puts a label on two rows of eight, whole words where they fit ("POD-33 REF 1" → POD-33 / REF 1). Why: a state without screen rows. */
 function pack(label: string): [string, string] {
   const words = label.replace(/\s+/g, ' ').trim().split(' ');
@@ -52,18 +54,18 @@ const rows = (o: StepOpt | undefined): [string, string] => {
 /** Centres a text in 8 cells. */
 const centre = (t: string) => t.padStart(Math.floor((COLS + t.length) / 2)).padEnd(COLS);
 
-/** Gives the inside of the screen: two rows of eight, green when `lit`, else red. */
-function screenSvg(o: StepOpt | undefined, lit = false): string {
+/** Gives the inside of the screen: two rows of eight (one when `one`), green when `lit`, else red. */
+function screenSvg(o: StepOpt | undefined, lit = false, one = false): string {
   const [a, b] = rows(o);
   const [on, off] = lit ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
   const w = COLS * PITCH - 1.2 + 1.6;
-  return `<svg viewBox="-0.8 -0.8 ${w.toFixed(1)} ${SCR_H.toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
-    + renderDotMatrix(centre(a), 0, 0, 1, on, off, DM_TALL, DM_R) + renderDotMatrix(centre(b), 0, ROW, 1, on, off, DM_TALL, DM_R) + '</svg>';
+  return `<svg viewBox="-0.8 -0.8 ${w.toFixed(1)} ${(one ? ONE_H : SCR_H).toFixed(1)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
+    + renderDotMatrix(centre(a), 0, 0, 1, on, off, DM_TALL, DM_R) + (one ? '' : renderDotMatrix(centre(b), 0, ROW, 1, on, off, DM_TALL, DM_R)) + '</svg>';
 }
 
-/** Gives the HTML of a group: its title, the screen, BACK and NEXT. `id` names it in its panel (data-step). Why: the panel draws the group one time; paintStep fills it. */
-export function stepHtml(title: string, id: string, aria = title): string {
-  return `<div class="wbs-mod-grp dm-step" data-title="${title}" data-step="${id}" role="group" aria-label="${aria}">`
+/** Gives the HTML of a group: its title, the screen, BACK and NEXT. `id` names it in its panel (data-step). `one`: a screen of one row of 8 characters, for short states. Why: the panel draws the group one time; paintStep fills it. */
+export function stepHtml(title: string, id: string, aria = title, one = false): string {
+  return `<div class="wbs-mod-grp dm-step${one ? ' dm-step-one' : ''}" data-title="${title}" data-step="${id}" role="group" aria-label="${aria}">`
     + `<span class="dm-step-scr" role="button" tabindex="0" aria-haspopup="listbox" aria-label="${aria}: the list"></span>`
     + `<div class="dm-step-keys"><button type="button" class="wbs-key" data-step-dir="-1">BACK</button><button type="button" class="wbs-key" data-step-dir="1">NEXT</button></div></div>`;
 }
@@ -82,7 +84,7 @@ export function paintStep(grp: Element, opts: readonly StepOpt[], cur: string, a
     scr.dataset.dm = cur;
     scr.classList.toggle('dm-lit', lit);
     scr.title = o ? `${o[1]}${o[2] ? ` · ${o[2]}` : ''}` : '';
-    scr.innerHTML = `<span class="dm-sr">${o?.[1] ?? ''}</span>${screenSvg(o, lit)}`;
+    scr.innerHTML = `<span class="dm-sr">${o?.[1] ?? ''}</span>${screenSvg(o, lit, grp.classList.contains('dm-step-one'))}`;
   }
   grp.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((k) => {
     const to = ringStep(opts, cur, +k.dataset.stepDir! as 1 | -1);

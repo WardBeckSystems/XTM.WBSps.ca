@@ -784,7 +784,7 @@ body.theme-mccurdy .rc-tone-cal-row .ctrl-select {
 /* ═════ from css/components/monitor-knob.css ═════ */
 /* McCurdy .com (cream paper): black knob, red index like the RANGE LEDs, right of the INPUT box */
 body.theme-mccurdy .xtm-monitor-knob {
-  transform: translate(1808px, 330px) scale(0.95);
+  transform: translate(1803px, 205px) scale(1.5);
   --mk-ink: #181b1e;
   --mk-track: #b8b2a2;
   --mk-arc: #dc2626;
@@ -800,11 +800,11 @@ body.theme-mccurdy .xtm-monitor-knob {
   --mk-focus: #dc2626;
 }
 body.theme-mccurdy .xtm-monitor-knob.xtm-hp-knob {
-  transform: translate(1392px, 330px) scale(0.95);
+  transform: translate(1397px, 205px) scale(1.5);
 }
 
 
-/* Module face lettering (user, 2026-12-03): nothing top left on a McCurdy module */
+/* Module face lettering (user, 2026-12-16): the maker top left, MR */
 :is(body.theme-mccurdy, body.theme-mccurdy-light) { --mod-brand: 'MR'; }
 :is(body.theme-mccurdy, body.theme-mccurdy-light) .pg-svg .pg-brand-wbs { display: none; }
 

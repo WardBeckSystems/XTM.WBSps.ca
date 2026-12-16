@@ -1172,9 +1172,9 @@ body.theme-wbs-ca .rc-tone-cal-row .ctrl-select {
 }
 
 /* ═════ from css/components/monitor-knob.css ═════ */
-/* Ward-Beck.ca: Bakelite like the DR knob, on brushed aluminium, right of INPUT SELECTOR */
+/* Ward-Beck.ca: Bakelite like the DR knob, on brushed aluminium, each side of the DR knob, above INPUT SELECTOR (user, 2026-12-16: "the knobs here should move upward and be larger") */
 body.theme-wbs-ca .xtm-monitor-knob {
-  transform: translate(1810px, 369px) scale(0.9);
+  transform: translate(1833px, 270px) scale(1.5);
   --mk-ink: #2a2b2a;
   --mk-track: #a39f90;
   --mk-arc: #c2410c;
@@ -1190,7 +1190,7 @@ body.theme-wbs-ca .xtm-monitor-knob {
   --mk-focus: #c2410c;
 }
 body.theme-wbs-ca .xtm-monitor-knob.xtm-hp-knob {
-  transform: translate(1390px, 369px) scale(0.9);
+  transform: translate(1367px, 270px) scale(1.5);
 }
 
 /* the PHASE module after the data tab's NETWORK AoIP (this face has no phase meter of its own) */

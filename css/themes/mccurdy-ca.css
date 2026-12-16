@@ -790,7 +790,7 @@ body.theme-mccurdy-dark .rc-tone-cal-row .ctrl-select {
 /* ═════ from css/components/monitor-knob.css ═════ */
 /* McCurdy .ca (dark blue panel): chrome skirt, gold cap like the attenuator, right of the 1-4 buttons */
 body.theme-mccurdy-dark .xtm-monitor-knob {
-  transform: translate(1790px, 376px) scale(0.8);
+  transform: translate(1823px, 290px) scale(1.4);
   --mk-ink: #e2e8f0;
   --mk-track: rgba(255, 255, 255, 0.22);
   --mk-arc: #fbbf24;
@@ -806,12 +806,12 @@ body.theme-mccurdy-dark .xtm-monitor-knob {
   --mk-focus: #fbbf24;
 }
 body.theme-mccurdy-dark .xtm-monitor-knob.xtm-hp-knob {
-  transform: translate(1410px, 376px) scale(0.8);
+  transform: translate(1377px, 290px) scale(1.4);
 }
 /* the PHASE module after the data tab's NETWORK AoIP (this face has no phase meter of its own) */
 body.theme-mccurdy-dark .wbs-mod.rc-phase-rx { display: flex; }
 
-/* Module face lettering (user, 2026-12-03): nothing top left on a McCurdy module */
+/* Module face lettering (user, 2026-12-16): the maker top left, MR */
 body.theme-mccurdy-dark { --mod-brand: 'MR'; }
 body.theme-mccurdy-dark .pg-svg .pg-brand-wbs { display: none; }
 
