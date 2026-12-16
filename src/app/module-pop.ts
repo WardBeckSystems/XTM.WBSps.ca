@@ -38,7 +38,7 @@ function ask(brand: HTMLElement): void {
   card.innerHTML = `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
     <div class="pop-ways">${donateWays()}</div>
     <div class="wbs-cup-title">POP OUT</div>
-    <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE RACK', 'The rack in a window of its own, any size')}</div>`;
+    <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>`;
   card.querySelector('[data-pop="module"]')?.setAttribute('aria-label', `Pop out ${model}`);
   document.body.append(card);
   const r = brand.getBoundingClientRect();

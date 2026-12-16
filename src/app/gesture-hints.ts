@@ -23,7 +23,7 @@
 const HINTS: [string, string | ((el: Element) => string)][] = [
   ['[data-hold]', 'ENTER: AS A HOLD'],
   ['.wbs-mod-top > span:last-child', 'HOLD: THE BACK END'],
-  [':is(.wbs-mod-top, .dv-m498-top) > span:first-child', 'HOLD: POP OUT THE MODULE OR ITS RACK'],
+  [':is(.wbs-mod-top, .dv-m498-top) > span:first-child', 'HOLD: POP OUT THE MODULE OR ITS BUCKET'],
   ['[data-btn^="INPUT_"]', 'HOLD, RIGHT-CLICK or MENU KEY: CHOOSE ITS INPUT'],
   ['#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob', 'DRAG or WHEEL: TURN · CTRL+CLICK: 0'],
   ['.xtm-monitor-knob', 'DRAG UP / DOWN, WHEEL or ARROWS: TURN · SHIFT: FINE · DOUBLE-CLICK: AS IT STARTS'],
@@ -33,14 +33,14 @@ const HINTS: [string, string | ((el: Element) => string)][] = [
   ['input[data-mf], input[data-am], input[data-mix], input[data-pod-fader-in]', 'DOUBLE-CLICK: RESET'],
   ['[data-film-play]', 'DOUBLE-CLICK: BACK TO THE START'],
   ['.fv-find > .fv-group-btn', ''], // FIND is a text box, with no gesture.
-  ['.fv-group > .fv-group-btn', 'AGAIN: ITS LIST · AGAIN: THE NEXT · SHIFT+CLICK: RIGHT RACK'],
-  ['.footer-view-btn', 'SHIFT+CLICK: RIGHT RACK · CTRL+CLICK: OWN WINDOW'],
+  ['.fv-group > .fv-group-btn', 'AGAIN: ITS LIST · AGAIN: THE NEXT · SHIFT+CLICK: RIGHT BUCKET'],
+  ['.footer-view-btn', 'SHIFT+CLICK: RIGHT BUCKET · CTRL+CLICK: OWN WINDOW'],
   ['.ir-rx-screw, .pl-screw, .rc-arp-screw, .viz-cfg-screw, .vn-demo', 'CLICK THE SCREW: OPEN'],
-  ['#btnApk', 'AGAIN: NEXT RACK COLOURS'],
+  ['#btnApk', 'AGAIN: NEXT BUCKET COLOURS'],
   ['#btnMxl', 'AGAIN: NEXT LANGUAGE · CTRL+CLICK: BACKGROUND ONLY'],
   ['.footer-style-btn:not(.wbsps-btn)', 'AGAIN: NEXT METER SCALE · CTRL+CLICK: BACKGROUND ONLY'],
   ['#btnTimelineNowTime', 'KEY T: CLOCK'],
-  ['.rack-pannable :is(.wbs-mod-top, .rack-blank, .dv-m498-top)', 'DRAG: PAN THE RACK'],
+  ['.rack-pannable :is(.wbs-mod-top, .rack-blank, .dv-m498-top)', 'DRAG: PAN THE BUCKET'],
 ];
 /** All the selectors in one. Why: one closest() call tells if an element can have a hint. */
 const ALL = HINTS.map(([s]) => s).join(', ');

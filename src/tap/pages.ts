@@ -29,7 +29,7 @@ export function initRackKeys(stage: HTMLElement, nav: HTMLElement, racks: Rack[]
     const pages = Math.max(1, +(stage.dataset.rackPages || 1));
     nav.hidden = pages < 2;
     document.body.classList.toggle('tap-has-keys', pages > 1);
-    const names = Array.from({ length: pages }, (_, p) => racks.filter((r) => pageOf(r.bay) === p).map((r) => r.name).join(' · ') || `RACK ${p + 1}`);
+    const names = Array.from({ length: pages }, (_, p) => racks.filter((r) => pageOf(r.bay) === p).map((r) => r.name).join(' · ') || `BUCKET ${p + 1}`);
     const html = names.map((n, p) => `<button type="button" class="wbs-key tap-key" data-tap-page="${p}" aria-pressed="${p === current()}">${n}</button>`).join('');
     if (nav.innerHTML !== html) nav.innerHTML = html;
     nav.querySelectorAll<HTMLButtonElement>('[data-tap-page]').forEach((b) => b.classList.toggle('active', +b.dataset.tapPage! === current()));

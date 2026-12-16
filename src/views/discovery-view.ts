@@ -290,7 +290,7 @@ export class DiscoveryView {
       const r = (list ?? []).find((x: any) => (col === 'wrapped' ? x.id : x.key) === key);
       const live = col === 'wild' ? !!r?.multicast_ip : col === 'mine' ? !!r?.running : !!(r?.on_sap || r?.on_ravenna || r?.on_nmos);
       return { module, does, control: r?.name ?? key, value: [live ? 'live' : 'quiet', fmt(r ?? {})].filter(Boolean).join(' · '), method: 'LOCAL',
-        path: 'click shows its SDP beside the racks', read: `/api/discovery → ${col}[].${col === 'mine' ? 'running' : 'sdp'}` };
+        path: 'click shows its SDP beside the buckets', read: `/api/discovery → ${col}[].${col === 'mine' ? 'running' : 'sdp'}` };
     }
     return null;
   }

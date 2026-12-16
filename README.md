@@ -1,4 +1,4 @@
-# Ward-Beck Systems XTM-4 & POD-22 — Standalone Broadcast Metering Rack
+# Ward-Beck Systems XTM-4 & POD-22 — Standalone Broadcast Metering Bucket
 
 [![CI](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml/badge.svg)](https://github.com/WardBeckSystems/XTM.WBSps.ca/actions/workflows/ci.yml)
 
@@ -31,7 +31,7 @@ Most browser audio meters draw a generic needle or bargraph. Here, both the phys
 
 - **Era-specific movements and faceplates.** Switches between distinct hardware movements: the Ward-Beck M405 (S4 vintage dial), McCurdy SA14023 (red 0–100 % modulation scale), Simpson 42V400C (Ampex teardrop) and Sifam Director 14 (AL29 tapered wand). The MXL theme wears its own panel meters in sixteen housings (round, bent, DIN and quadrant), with a PHASE (COS φ) meter and a Lissajous phase meter in the centre. Alongside them, authentic chassis finishes (vintage champagne anodized, McCurdy studio slate, ATS-100 cream enamel) and filament / halogen backlight colour temperatures.
 - **True IEC and ANSI ballistics curves.** Models mechanical overshoot and asymmetric decay curves rather than simple RMS smoothing: ANSI C16.5-1942 300 ms VU with 1–1.5 % overshoot, BBC BS 4297 PPM Type II, DIN 45406 Type I, Nordic N9, and the Ward-Beck M433 / M434 scales.
-- **Built-in industrial design styleguides.** Interactive vector blueprints and hardware styleguides (XTM-4, the M600 modular rack grid, the DR fluted Bakelite vernier attenuator physics, and the faceted 6-point McCurdy cartouche) document the industrial design rules behind the instruments.
+- **Built-in industrial design styleguides.** Interactive vector blueprints and hardware styleguides (XTM-4, the M600 modular bucket grid, the DR fluted Bakelite vernier attenuator physics, and the faceted 6-point McCurdy cartouche) document the industrial design rules behind the instruments.
 
 ### 2. Broadcast-grade DSP and loudness telemetry in a zero-install PWA
 - **Simultaneous analog and digital compliance.** An ITU-R BS.1770-4 / EBU R128 K-weighted loudness engine (Momentary, Short-Term and Integrated LUFS, LRA, and L+R / L−R phase telemetry) runs directly alongside the vintage VU / PPM needles and a POD-22 extended mastering bargraph (−100 dBFS to +22 dB).
@@ -45,10 +45,10 @@ Rather than letting the Ward-Beck Systems and McCurdy Radio Industries legacies 
 
 ## The console
 
-Under the meter bridge and the POD-22 is **The Rack**: frames of ten 3U Ward-Beck modules, one rack per view. The
+Under the meter bridge and the POD-22 is **The Bucket**: frames of ten 3U Ward-Beck modules, one bucket per view. The
 views sit in four drop-ups in the footer. The work is done by the
 [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) (`localhost:8467`); without it the
-racks are drawn but nothing is lit.
+buckets are drawn but nothing is lit.
 
 | Group | Views (repo, where it has its own) |
 |---|---|
@@ -59,7 +59,7 @@ racks are drawn but nothing is lit.
 
 Each folder above is its own public repo, a submodule here. How it is built:
 
-- [docs/DESIGN.md](docs/DESIGN.md): the design rules and why (show don't tell, if it glows it goes, racks of ten,
+- [docs/DESIGN.md](docs/DESIGN.md): the design rules and why (show don't tell, if it glows it goes, buckets of ten,
   themes, N channels, be lazy).
 - [docs/MODULE-CONTRACT.md](docs/MODULE-CONTRACT.md): the markup every module is made of.
 - [docs/METERS.md](docs/METERS.md): how the meters are built (ballistics, faces, the sixteen MXL housings, the micro
@@ -136,7 +136,7 @@ The visualizer renders the authentic CorelDRAW silkscreen artwork and PIC16F874 
   - In SETUP mode: toggles between `HP` and `TERM` configuration menus.
 - **`DOWN` / `UP` (Keys `D` / `U`):** Steps the calibration reference level down or up in $1\text{ dB}$ increments (from $-60\text{ dBu}$ to $+30\text{ dBu}$). In SETUP mode, switches HP filter out/in or termination HZ/LZ.
 - **Power (Key `P` or Space):** Switches mains power on/off. When powered off, needles fall to rest, display and lamps extinguish.
-- **Flip View (Key `R`):** Flips between the Front Panel rack view and Rear Panel connector layout (rear XLRs, BNCs, and IEC inlet).
+- **Flip View (Key `R`):** Flips between the Front Panel bucket view and Rear Panel connector layout (rear XLRs, BNCs, and IEC inlet).
 
 ---
 
@@ -172,16 +172,16 @@ The tests are in [TEST.md](TEST.md).
 
 | Folder or file | Its job |
 |---|---|
-| `index.html` | The page: the meter bridge, The Rack, the footer, the settings drawer and the GUIDES side bar. |
+| `index.html` | The page: the meter bridge, The Bucket, the footer, the settings drawer and the GUIDES side bar. |
 | `src/main.ts`, `src/app.ts` | The start-up: `main.ts` loads the page, `app.ts` makes the views and starts each feature of `src/app/`. |
-| `src/app/` | The page shell: the fit of The Rack (`rack-ratio.ts`, `rack-blanks.ts`), the view switcher (`lower-unit-switcher.ts`), the API hover (`api-hover.ts`), the input keys, the settings drawer, the telemetry and the CSV export. See the table below. |
+| `src/app/` | The page shell: the fit of The Bucket (`rack-ratio.ts`, `rack-blanks.ts`), the view switcher (`lower-unit-switcher.ts`), the API hover (`api-hover.ts`), the input keys, the settings drawer, the telemetry and the CSV export. See the table below. |
 | `src/audio/` | The Web Audio engine: ballistics, loudness, phase, inserts and sources (sound card, tab, MXL flow). |
 | `src/config/` | The saved configuration: storage, consent and the `.WBS` file of the whole console. |
 | `src/core/` | Small shared parts: names for form fields, the hook of calls to the local Tap, one stream for all Tap requests (`tap-flow.ts`). |
 | `src/dsp/` | The loader of the WebAssembly meter DSP (`meter-dsp.wasm`). |
 | `src/meters/` | Shell re-exports of the shared meters (for example the micro POD-22), so that module faces do not import a meter repository. |
 | `src/models/` | The XTM-4 firmware state and its EEPROM copy. |
-| `src/modules/` | The shell library of the WBS modules: the module renderer, insert racks, deep settings, the visible-only loop. |
+| `src/modules/` | The shell library of the WBS modules: the module renderer, insert buckets, deep settings, the visible-only loop. |
 | `src/state/` | The shell's door to the STATEBASE client (names and selections kept in the Tap). |
 | `src/styleguide/` | The control library (`controls.html`). |
 | `src/time/` | The clock and NTP time. |
@@ -192,7 +192,7 @@ The tests are in [TEST.md](TEST.md).
 | `public/` | Static files served beside `index.html`: icons, the WebAssembly builds, guides, `testimonials.json`, `microphones.json`. |
 | `docs/` | DESIGN, DOCUMENTATION, LOGIC, METERS, MODULE-CONTRACT, CTRL-CLICK, PERFORMANCE. |
 | `tools/` | Checks and builds: `modular-check.mjs` (no module imports another module), `module-test.mjs` (the test of each module repository), `check-themes.mjs`, `check-looks.mjs` (each control in the same place in each look), `check-places.mjs`, `plugin-faces.mjs`, `build-mics.mjs`, `build-web-dsp.sh`, `stamp-copyright.mjs`, `bridge-audio.sh`. |
-| `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or rack (see `.gitmodules`). |
+| `<Name>.WBSps.ca/`, `WebRouter/`, `Microphones.Like.audio/` | Submodules: one public repository for each module or bucket (see `.gitmodules`). |
 | `server.py`, `run.sh` | The local server. |
 | `deploy.py`, `deploy.sh` | Increment the version, build, test the modules' faces (golden snapshots) and upload. |
 | `dist/` | The build output. |
@@ -215,15 +215,15 @@ The files of `src/app/`:
 | `input-assign.ts`, `input-picker.ts` | The INPUT 1-4 assignments and their playback; the picker list. |
 | `keyboard-shortcuts.ts` | The keyboard shortcuts of the meter. |
 | `lamp-memory.ts`, `lamp-mode.ts` | The lamp and dial-background controls; the lamp rules of each theme. |
-| `lower-unit-switcher.ts` | The view switcher of The Rack (the footer drop-ups and tabs). |
+| `lower-unit-switcher.ts` | The view switcher of The Bucket (the footer drop-ups and tabs). |
 | `meters-preview.ts` | The live preview in the "Display for Meters" card. |
 | `model-bindings.ts` | The connections of the model to the engine, the drawer and the front-panel keys. |
 | `monitor-seam.ts` | The edges between monitors in a window on more than one monitor. |
 | `no-sound.ts` | The NO SOUND prompt (`/api/sound`). |
 | `params.ts`, `params-api-card.ts` | The client of the Tap's parameter registry (`/api/params`), and the API card from it. |
 | `pwa-install.ts`, `service-worker.ts`, `update-check.ts` | The install banner, the service worker and the update notice. |
-| `rack-pan.ts` | The grab and pan of a rack that is larger than the screen. |
-| `rack-ratio.ts`, `rack-blanks.ts` | The fit of The Rack; its blank panels. |
+| `rack-pan.ts` | The grab and pan of a bucket that is larger than the screen. |
+| `rack-ratio.ts`, `rack-blanks.ts` | The fit of The Bucket; its blank panels. |
 | `settings-drawer.ts` | The start-up hook of the settings drawer (empty). |
 | `telemetry-log.ts`, `telemetry-entry.ts` | The telemetry and transient logs; their records. |
 | `testimonials.ts` | The testimonials card of the GUIDES side bar. |

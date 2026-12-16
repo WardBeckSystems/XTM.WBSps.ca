@@ -109,9 +109,9 @@ and McCurdy.ca (`--strip-meter: vu` in their theme files) show one vertical VU a
 (0 VU = −18 dBFS), the fader in the 100 px left of it; every other theme shows the AMS-81's bars, one per channel.
 Only the one shown is driven.
 
-## Housings in The Rack
+## Housings in The Bucket
 
-Rack modules carry a meter at the top, the module's width less 10 % (`docs/MODULE-CONTRACT.md`). The deep settings
+Bucket modules carry a meter at the top, the module's width less 10 % (`docs/MODULE-CONTRACT.md`). The deep settings
 of a FILTERS or COMPRESSOR module put an IN VU and an OUT VU, each a module of its own, at either end of the panel;
 they are the console's VU in miniature like every other.
 

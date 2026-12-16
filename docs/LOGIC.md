@@ -39,7 +39,7 @@ stays ARMED across a restart.
 | **IS-07 tallies** | `NMOS-IS-07.WBSps.ca/web/tally.ts` (XTM), `…/rust/src/lib.rs` (Tap, `/api/is07`, node :9013) | Every lamp and latching key as a path → value. **6,173 live tallies** in 45 groups today, all boolean; 6,014 reported by the XTM, 159 by the Tap (`tap/sig/<flow>`: signal present). Sent as IS-07 events over WebSocket and MQTT. TALLY IN subscribes to one outside IS-07 source; WILD lists every IS-07 sender heard. |
 | **IS-12 devices** | `NMOS-IS-12.WBSps.ca/rust/src/{model,server,controller}.rs` (`/api/is12`, node :9014) | One IS-12 device per Tap module (**39 today**), one `WbsApiEndpoint` worker per `/api` path (**78 blocks**: 37 get+post, 23 get-only, 18 post-only). Controller side: walks any IS-12 device heard, reads, subscribes, sets, invokes. Writes gated by CONTROL (off by default). |
 | **The API card** | `src/app/api-hover.ts` (`ApiTarget`, `registerApiHover`, 17 resolvers) | Per control: module, control, value, range, `POST path` + body, the GET that reads it back. This is already "the logic of the command", one control at a time. |
-| **MIDI layer** | `MIDI.WBSps.ca` (Tap plugin `wbs-midi`, `/api/midi`, `/api/midi/analyzer`; face in CONTROL ▸ MIDI) | MIDI in the Tap (2026-12-12): WBS CC map and Mackie HUI, **for the FADERS rack** (24 channels × 11 controls, a bank of 16 or 8 at a time), its own ports `WBS XTM MIDI`, no echo back to the sender; the MIDI ANALYZER keeps five minutes of every message on every port. |
+| **MIDI layer** | `MIDI.WBSps.ca` (Tap plugin `wbs-midi`, `/api/midi`, `/api/midi/analyzer`; face in CONTROL ▸ MIDI) | MIDI in the Tap (2026-12-12): WBS CC map and Mackie HUI, **for the FADERS bucket** (24 channels × 11 controls, a bank of 16 or 8 at a time), its own ports `WBS XTM MIDI`, no echo back to the sender; the MIDI ANALYZER keeps five minutes of every message on every port. |
 | **Statebase** | `Statebase.WBSps.ca`, `src/state/statebase.ts` (`/api/statebase`) | Names and picks held once in the Tap, `?since=rev` deltas. |
 | **Signal paths** | Tap `plugin/src/path.rs` (`Hop`, `a=x-wbs-control`) | Every flow's chain of processes, each with the API path that controls it. |
 
@@ -47,7 +47,7 @@ stays ARMED across a restart.
 
 1. **One parameter registry.** The three lists above describe the same controls three ways: tallies are scraped from
    the DOM and are booleans only; IS-12 exposes whole `/api` paths, not their fields; the API card knows fields but
-   only for the 17 racks that register a resolver, and only while the control is on screen.
+   only for the 17 buckets that register a resolver, and only while the control is on screen.
 2. **Clean names.** Scraped tally paths carry CSS and truncation noise: `router/Crosspoint matrix rack 1/RECT 10`,
    `coms/INTERCOM crosspoints, th/1 KHZ TO AUX 1`, `discovery/ABB-1 Audio Bit Buddy &/RAV`,
    `ifb/IFB 1 Headphone Interrup/OPEN0`. A tally only exists after its view has been drawn once.
@@ -174,14 +174,14 @@ pub struct Param {
   values itself with no page open (every 2 s; every 250 ms while an IS-07 / IS-12 listener or `/api/params` looks;
   at once after a POST to a path that sets one). `GET /api/params?since=rev[&module=…]`, `POST /api/params {path, value}`.
 - Declared: faders (~530), coms (~2,700: every MATRIX crosspoint), headphones (Cue/HP), pods, a566, premix, stage,
-  dist, sprockets, carts, ltc: about 4,000. Not yet: router (POST takes whole input lists), racks (modules made on
+  dist, sprockets, carts, ltc: about 4,000. Not yet: router (POST takes whole input lists), buckets (modules made on
   demand), microcom (session based), the hardware-output M475As (they come and go with the sound cards).
 - IS-07: every parameter a tally from "tap" at its path (`faders/3/level`, a `number` with `/type` min, max, step,
   unit `dB`; enums `string/enum/<name>` with their values), there with no page open. IS-12: one `WbsBoolParameter` /
   `WbsNumberParameter` / `WbsStringParameter` / `WbsActionParameter` object per parameter in its module's device,
   role = the path with `-`, Set on `value` (or Fire) under CONTROL, notifications on change.
-- XTM: the API card falls back to the registry (`src/app/params-api-card.ts`) wherever no rack's resolver answers, so
-  every rack has a card (the parameter that fits the control, else the module's list, else the page's IS-07 tally or
+- XTM: the API card falls back to the registry (`src/app/params-api-card.ts`) wherever no bucket's resolver answers, so
+  every bucket has a card (the parameter that fits the control, else the module's list, else the page's IS-07 tally or
   LOCAL); LOGIC's PARAMETERS lists the registry module by module (an older Tap without it: raw GET values, as before).
 - Still to do: the scraper's lamps under `xtm/…`, changes on the meter/event stream instead of `?since` polling.
 
@@ -257,11 +257,11 @@ pub struct Param {
 
 - **Repo:** `Logic.WBSps.ca`, module repo = face + plugin: `web/` (canvas, block definitions, generators) and
   `rust/` (`apps/logic`: registry consumer, event bus, interpreter). Tap `modules/Logic.WBSps.ca`, XTM submodule.
-- **Rack:** each program is a module in a LOGIC rack: its name on the yellow dot matrix, ARM key, a FIRED lamp, a
+- **Bucket:** each program is a module in a LOGIC bucket: its name on the yellow dot matrix, ARM key, a FIRED lamp, a
   SIMULATE key. Holding the model number opens its canvas (the deep-settings gesture, with a visible "HOLD: EDIT"
-  hint). Racks of ten; an empty slot is a NEW key.
-- **Canvas:** opens over the racks like SCHEMATIC does, full width, theme colours, CLOSE and Escape to leave.
-- **Built (user, 2026-12-12: "this needs to be in modules"):** the LOGIC tab is one rack of ten WBS modules: the M5200
+  hint). Buckets of ten; an empty slot is a NEW key.
+- **Canvas:** opens over the buckets like SCHEMATIC does, full width, theme colours, CLOSE and Escape to leave.
+- **Built (user, 2026-12-12: "this needs to be in modules"):** the LOGIC tab is one bucket of ten WBS modules: the M5200
   COMPUTER (user, 2026-12-12: "these LOGIC programs should be called M5200 computer … a listing of dot matrix and the
   scroll wheel from the monitor should shuffle the list … pages of 5 at a time to select": five red dot-matrix lines of
   eight letters, the open one green, ARMED a green ring, SIMULATE a yellow one; the M475A's wheel under them turns a

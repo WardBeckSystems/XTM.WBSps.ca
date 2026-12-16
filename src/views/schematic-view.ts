@@ -273,7 +273,7 @@ export class SchematicView {
     }
     const d = await this.get(sh.api!);
     if (i === this.ix) { this.online = !!d; this.pin?.onData?.(d); }
-    return d || sh.always ? sh.draw!(d as Json) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS RACK (REBUILD IT).`] };
+    return d || sh.always ? sh.draw!(d as Json) : { W: 2560, H: 1400, body: '', notes: [`${sh.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS BUCKET (REBUILD IT).`] };
   }
 
   /** Polls the sheet on the paper (not the signal flow) and draws it when it changed. */
@@ -570,7 +570,7 @@ export class SchematicView {
    */
   private rackSvg(b: Block, cols: number[], k: number): string {
     const m = this.router?.matrix ?? [];
-    let s = this.boxSvg(b, [`ROUTER · RACK ${k}`, `M498 + 8 ONE-OUTPUT MODULES`], '', '');
+    let s = this.boxSvg(b, [`ROUTER · BUCKET ${k}`, `M498 + 8 ONE-OUTPUT MODULES`], '', '');
     s += T(b.x + 8, b.y + 48, 'BUS A', 'sc-ref');
     cols.forEach((c, i) => {
       const o = OUTPUTS[c]!, cy = b.y + 70 + i * 34, r = INPUTS.findIndex((_, j) => m[j]?.[c]);
@@ -814,7 +814,7 @@ export class SchematicView {
     const r0 = Math.min(100, ...ys) - 20, r1 = Math.max(400, ...ys) + 40;
     return this.paper(pen, clean) + ink
       + `<rect x="24" y="24" width="${this.W - 48}" height="${this.H - 48}" class="sc-ink sc-border"/>`
-      + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1440, 74, 'ROUTER RACKS', 'sc-head') + T(1920, 74, 'METERS · MONITORS', 'sc-head')
+      + T(60, 74, 'SOURCES', 'sc-head') + T(560, 74, 'NETWORK · TAP', 'sc-head') + T(1040, 74, 'ROUTER', 'sc-head') + T(1440, 74, 'ROUTER BUCKETS', 'sc-head') + T(1920, 74, 'METERS · MONITORS', 'sc-head')
       + `<g class="sc-rail" data-block="rail"><line x1="${this.railX}" y1="${r0}" x2="${this.railX}" y2="${r1}" class="sc-ink sc-railline"/>`
       + T(this.railX, r0 - 10, 'AoIP NETWORK', 'sc-sub', 'middle') + `</g>`
       + this.wires.map((w) => this.wireSvg(w)).join('')
