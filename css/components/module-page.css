@@ -57,3 +57,5 @@
 .pop-card .pop-ways a { min-height: 30px; line-height: 30px; text-align: center; padding: 0 4px; letter-spacing: 0.04em; }
 .pop-card .pop-keys .wbs-key { min-height: 44px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .pop-cup { animation: none; } }
+/* the cup is what it asks for: first, the full width */
+.pop-ways a[data-way="BUY A MUG"] { order: -1; grid-column: 1 / -1; }

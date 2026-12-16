@@ -33,7 +33,7 @@ export const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" s
   '<path d="M14 12c-2-2 2-3 0-6M19 12c-2-2 2-3 0-6M24 12c-2-2 2-3 0-6" stroke-width="1.6"/></g></svg>';
 
 /** The links of the four ways. Why: this card and the card of a held maker name (src/app/module-pop.ts) show them. */
-export const donateWays = (): string => WAYS.map(([name, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
+export const donateWays = (): string => WAYS.map(([name, href]) => `<a href="${href}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
 
 const TITLE = 'Make a donation to the WBSps preservation society';
 

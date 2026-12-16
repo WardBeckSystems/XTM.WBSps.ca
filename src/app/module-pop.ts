@@ -35,7 +35,7 @@ function ask(brand: HTMLElement): void {
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-label', 'Buy a coffee and pop out');
   const key = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" title="${title}">${name}</button>`;
-  card.innerHTML = `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">BUY THE PRESERVATION SOCIETY A COFFEE?</div></div>
+  card.innerHTML = `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
     <div class="pop-ways">${donateWays()}</div>
     <div class="wbs-cup-title">POP OUT</div>
     <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE RACK', 'The rack in a window of its own, any size')}</div>`;
