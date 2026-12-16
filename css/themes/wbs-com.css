@@ -531,6 +531,7 @@ body.theme-wbs-dark .dm-menu :is(.dm-opt, .sm-fam:hover, .sm-fam:focus-visible) 
 body.theme-wbs-dark .dm-menu :is(.dm-opt:hover, .dm-opt:focus-visible) { background: rgba(57, 255, 110, 0.16); }
 body.theme-wbs-dark .dm-menu .dm-opt.dm-on { background: rgba(57, 255, 110, 0.28); color: #d2ffdc; }
 body.theme-wbs-dark .dm-menu .sm-top { border-bottom-color: rgba(57, 255, 110, 0.3); }
+body.theme-wbs-dark .sm-cols { --sm-ink: #39ff6e; }
 body.theme-wbs-dark .dm-menu .sm-find { background: rgba(57, 255, 110, 0.1); color: #39ff6e; caret-color: #39ff6e; }
 body.theme-wbs-dark .dm-menu .sm-find::placeholder { color: rgba(57, 255, 110, 0.4); }
 /* and the router's live strips glow green, not orange (if it glows it goes) */

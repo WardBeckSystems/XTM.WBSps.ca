@@ -242,7 +242,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
   win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
-    <div class="pool-body"><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-ask" hidden></div><div class="pool-detail"></div><div class="dm-menu sm-menu pool-sm"></div></aside></div>`;
+    <div class="pool-body"><div class="dm-menu sm-menu pool-sm"></div><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-ask" hidden></div><div class="pool-detail"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
   const detail = win.querySelector<HTMLElement>('.pool-detail')!;
@@ -703,7 +703,16 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
 
   // the whole list at the side: a row shows its spot
   const side = win.querySelector<HTMLElement>('.pool-sm')!;
-  markList = buildStreamManager(side, choices, current, (v) => { show(v); centre(v); }, ticks);
+  // Two columns at the left: the groups of the view (BY NAME, BY BUCKET, BY MASKING TAPE), then the streams of the one
+  // that is picked; its circle on the map opens with it (user, 2026-12-16: "the list should be on the left").
+  const streams = buildStreamManager(side, choices, current, (v) => { if (v) { show(v); centre(v); } else choose(v); }, ticks, {
+    groupOf: (v) => (by === 'rack' || by === 'tape' ? groupOfSpot(v) : undefined),
+    picked: (h) => {
+      const c = h ? [...(svg?.querySelectorAll<SVGElement>('[data-group]') ?? [])].find((x) => x.dataset.group!.endsWith(`|${h}`)) : undefined;
+      if (c ? c.dataset.group !== opened : opened) openGroup(c?.dataset.group ?? opened, false);
+    },
+  });
+  markList = streams.mark;
   const find = side.querySelector<HTMLInputElement>('.sm-find');
   const dim = () => {
     const words = (find?.value ?? '').toUpperCase().split(/\s+/).filter(Boolean);
@@ -720,6 +729,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     opened = '';
     win.querySelectorAll('.pool-views [data-view]').forEach((x) => x.classList.toggle('on', x === b));
     draw();
+    streams.redraw();
     show(selected);
   }));
   /** Shows the circle `c` as large as the window takes. */
@@ -732,11 +742,12 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     setView({ x: at.x - w / 2, y: at.y - h / 2, w, h });
   };
   /** Spreads the group `key` out and shows it; the open one closes. */
-  const openGroup = (key: string) => {
+  const openGroup = (key: string, list = true) => {
     opened = opened === key ? '' : key;
     draw();
     show(selected);
     if (opened) zoomTo(svg?.querySelector('.pool-open'));
+    if (list) streams.open(opened.slice(opened.indexOf('|') + 1));
   };
   let moved = false;
   canvas.addEventListener('click', (e) => {
@@ -788,5 +799,5 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     });
   }).catch(() => { /* a Tap without BCP-008 */ });
   void discover([...byValue.keys()].map(idOf)).then((t) => { seen = t; if (by === 'seen') draw(); show(selected); });
-  void routes().then((x) => { full = x; r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); show(selected); markPicked(); });
+  void routes().then((x) => { full = x; r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); streams.redraw(); show(selected); markPicked(); });
 }

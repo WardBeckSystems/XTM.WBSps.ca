@@ -835,6 +835,8 @@ body.theme-mccurdy .dm-menu .dm-opt.dm-on { background: #161512; color: #f8f7f2;
 body.theme-mccurdy .dm-menu :is(.sm-title, .sm-fam, .sm-find, .sm-none) { color: #161512; }
 body.theme-mccurdy .dm-menu .sm-find { background: rgba(40, 36, 30, 0.08); caret-color: #161512; }
 body.theme-mccurdy .dm-menu .sm-top { border-color: rgba(40, 36, 30, 0.3); }
+body.theme-mccurdy .sm-cols { --sm-ink: #161512; }
+body.theme-mccurdy .sm-group.sm-open { color: #f8f7f2; }
 
 /* VISUALIZERS (Visualizers.WBSps.ca): the screens wear this theme's meter face, like SCANALYZERS' */
 body.theme-mccurdy .viz-mod {

@@ -9,6 +9,9 @@
  * - An output: "<source>.<DECORATION>" (EQUALIZED, FILTERED, COMPRESSED, GATED …) shows below its source, indented.
  *   Its name is only the process that made it.
  * - Search: type anywhere in the open list to filter it. Each word that you type must be in the name.
+ * - Two columns in the POOL MANAGER (user, 2026-12-16: "the groups should be a column, then when a group is selected a
+ *   second column displays the things in the groups"): the groups, then the streams of the one that is picked. While a
+ *   search runs, the second column has each stream that matches, and a group narrows it.
  *
  * Why: a flat list of hundreds of flows is too long to read. This file is separate from dot-select.ts because only
  * long lists of flows use it.
@@ -84,8 +87,19 @@ export function streamFamilies(choices: DotChoice[]): { head: string; rows: Row[
 /** The flows ticked for several at once: which are ticked, and the change of some. Why: the POOL MANAGER holds them. */
 export interface Ticks { has(v: string): boolean; set(vs: string[], on: boolean): void }
 
-/** Fills `m` (the open .dm-menu) with the STREAM MANAGER. Why: dot-select.ts calls it for a long list of flows. */
-export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void, ticks?: Ticks): () => void {
+/** The two columns: the group of a stream when it is not its name family (BY BUCKET, BY MASKING TAPE), and what to do when a group is picked. */
+export interface Columns { groupOf(v: string): string | undefined; picked(head: string): void }
+/** What the owner of the list can do: show the ticks, draw it again (the groups changed), open a group. */
+export interface StreamList { mark(): void; redraw(): void; open(head: string): void }
+/** The group of the streams that have no family. */
+const REST = 'OTHER';
+
+/**
+ * Fills `m` (the open .dm-menu) with the STREAM MANAGER. With `cols`, the groups and the streams are two columns.
+ *
+ * Why: dot-select.ts calls it for a long list of flows, pool-manager.ts for its columns.
+ */
+export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current: string, choose: (v: string) => void, ticks?: Ticks, cols?: Columns): StreamList {
   m.classList.add('sm-menu');
   const top = document.createElement('div');
   top.className = 'sm-top';
@@ -100,7 +114,15 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
   m.appendChild(top);
   const list = document.createElement('div');
   list.className = 'sm-list';
-  m.appendChild(list);
+  const groups = document.createElement('div');
+  if (cols) {
+    m.classList.add('sm-cols');
+    groups.className = 'sm-groups';
+    const two = document.createElement('div');
+    two.className = 'sm-two';
+    two.append(groups, list);
+    m.appendChild(two);
+  } else m.appendChild(list);
 
   const folded = new Set<string>();
   const opt = (c: DotChoice, text: string, cls: string) => {
@@ -149,26 +171,75 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
     last = to;
   };
   /** Shows which rows are ticked. */
-  const mark = () => list.querySelectorAll<HTMLElement>('.sm-tick').forEach((t) => {
+  const mark = () => m.querySelectorAll<HTMLElement>('.sm-tick').forEach((t) => {
     const vs = JSON.parse(t.dataset.tick!) as string[], n = vs.filter((v) => ticks!.has(v)).length;
     t.setAttribute('aria-checked', !n ? 'false' : n === vs.length ? 'true' : 'mixed');
   });
-  const fams = streamFamilies(choices);
+  const families = streamFamilies(choices);
+  let fams = families;
+  /** The families, or the groups of the owner's view in their place. Two columns: each stream is in a named group. */
+  const regroup = () => {
+    if (!cols) return;
+    const by = new Map<string, Row[]>();
+    for (const f of families) for (const r of f.rows) {
+      if (!r.c.value) continue;
+      const h = cols.groupOf(r.c.value) ?? (f.head || REST);
+      by.set(h, [...(by.get(h) ?? []), r]);
+    }
+    fams = [...by].map(([head, rows]) => ({ head, rows })).sort((a, b) => +(a.head === REST) - +(b.head === REST) || a.head.localeCompare(b.head, undefined, { numeric: true }));
+    if (group && !by.has(group)) group = '';
+  };
+  /** The group that is picked ('' none). It starts as the group of the stream now in use. */
+  let group = '';
+  const sizeOf = (rows: { outs: unknown[] }[]) => rows.reduce((n, x) => n + 1 + x.outs.length, 0);
+  const pickGroup = (h: string) => { group = group === h ? '' : h; draw(); cols!.picked(group); };
+  const groupRow = (head: string, rows: { r: Row; outs: Row['outs'] }[], hit: (c: DotChoice) => boolean) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `sm-group${head === group ? ' sm-open' : ''}`;
+    b.setAttribute('aria-pressed', String(head === group));
+    b.title = head;
+    b.innerHTML = '<span></span><i></i>';
+    b.firstElementChild!.textContent = head;
+    b.lastElementChild!.textContent = String(sizeOf(rows));
+    b.addEventListener('click', () => { pickGroup(head); groups.querySelector<HTMLElement>('.sm-open')?.focus(); });
+    const row = document.createElement('div');
+    row.className = 'sm-famrow';
+    if (ticks) row.append(tick(rows.map((x) => x.r.c).filter((c) => !c.disabled && hit(c)).map((c) => c.value), `all of ${head}`));
+    row.append(b);
+    return row;
+  };
   const draw = () => {
     const words = find.value.toUpperCase().split(/\s+/).filter(Boolean);
     const hit = (c: DotChoice) => words.every((w) => c.label.toUpperCase().includes(w));
     list.replaceChildren();
+    const at = groups.scrollTop;
+    groups.replaceChildren();
+    if (cols) {
+      const none = choices.find((c) => !c.value);
+      if (none) groups.appendChild(opt(none, none.label, ''));
+      list.hidden = !group && !words.length;
+    }
     let shown = 0;
     for (const f of fams) {
       const rows = f.rows.map((r) => ({ r, outs: r.outs.filter((o) => hit(o.c)) }))
         .filter(({ r, outs }) => !words.length || hit(r.c) || outs.length);
       if (!rows.length) continue;
-      const fold = !words.length && f.head && folded.has(f.head) && !rows.some(({ r, outs }) => r.c.value === current || outs.some((o) => o.c.value === current));
-      if (f.head) {
+      if (cols) {
+        groups.appendChild(groupRow(f.head, rows, hit));
+        if (group ? f.head !== group : !words.length) continue;
+      }
+      const fold = !cols && !words.length && f.head && folded.has(f.head) && !rows.some(({ r, outs }) => r.c.value === current || outs.some((o) => o.c.value === current));
+      if (f.head && cols) {
+        const h = document.createElement('b');
+        h.className = 'sm-head';
+        h.textContent = f.head;
+        list.appendChild(h);
+      } else if (f.head) {
         const h = document.createElement('button');
         h.type = 'button';
         h.className = 'sm-fam';
-        h.textContent = `${fold ? '▸' : '▾'} ${f.head} (${rows.reduce((n, x) => n + 1 + x.outs.length, 0)})`;
+        h.textContent = `${fold ? '▸' : '▾'} ${f.head} (${sizeOf(rows)})`;
         h.addEventListener('click', () => { folded.has(f.head) ? folded.delete(f.head) : folded.add(f.head); draw(); });
         if (ticks) {
           const row = document.createElement('div');
@@ -191,20 +262,34 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
         }
       }
     }
-    if (!shown) { const n = document.createElement('i'); n.className = 'sm-none'; n.textContent = 'nothing called that'; list.appendChild(n); }
+    groups.scrollTop = at;
+    if (!shown && !list.hidden) { const n = document.createElement('i'); n.className = 'sm-none'; n.textContent = 'nothing called that'; list.appendChild(n); }
     if (ticks) mark();
   };
+  regroup();
+  if (cols && current) group = fams.find((f) => f.rows.some((r) => r.c.value === current || r.outs.some((o) => o.c.value === current)))?.head ?? '';
   draw();
-  find.addEventListener('input', draw);
+  m.querySelector('.sm-open')?.scrollIntoView({ block: 'center' });
+  let typed = false;
+  find.addEventListener('input', () => {
+    if (cols && !typed && find.value) group = ''; // a search looks in each group
+    typed = !!find.value;
+    draw();
+  });
   find.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector<HTMLButtonElement>('.dm-opt')?.focus(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); (cols && list.hidden ? groups : list).querySelector<HTMLButtonElement>('.dm-opt, .sm-group')?.focus(); }
     if (e.key === 'Enter') { const only = list.querySelectorAll<HTMLButtonElement>('.dm-opt:not(:disabled)'); if (only.length) only[0].click(); }
   });
   // Keys in the list: the arrows move through it. A letter goes to the search.
   m.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (t === find) return;
-    const all = [...list.querySelectorAll<HTMLElement>('.dm-opt:not(:disabled), .sm-fam')];
+    if (cols && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      (e.key === 'ArrowRight' ? list.querySelector<HTMLElement>('.dm-opt:not(:disabled)') : groups.querySelector<HTMLElement>('.sm-open, .sm-group'))?.focus();
+      return;
+    }
+    const all = [...(groups.contains(t) ? groups : list).querySelectorAll<HTMLElement>('.dm-opt:not(:disabled), .sm-fam, .sm-group')];
     const i = all.indexOf(t);
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -213,13 +298,17 @@ export function buildStreamManager(m: HTMLElement, choices: DotChoice[], current
       e.preventDefault();
       find.value += e.key;
       find.focus();
-      draw();
+      find.dispatchEvent(new Event('input'));
     } else if (e.key === 'Backspace') {
       e.preventDefault();
       find.value = find.value.slice(0, -1);
       find.focus();
-      draw();
+      find.dispatchEvent(new Event('input'));
     }
   });
-  return () => { if (ticks) mark(); };
+  return {
+    mark: () => { if (ticks) mark(); },
+    redraw: () => { regroup(); draw(); },
+    open: (h) => { group = h; draw(); groups.querySelector('.sm-open')?.scrollIntoView({ block: 'nearest' }); },
+  };
 }
