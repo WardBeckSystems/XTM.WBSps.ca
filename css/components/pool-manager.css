@@ -1,0 +1,130 @@
+/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The POOL MANAGER in the colours of the theme (user, 2026-12-16: "the pool manager should be coloured and styled by the
+   theme"). One palette a theme; every rule below uses only these.
+   --pool-bg the window, --pool-head its plate, --pool-line the rules, --pool-ink / --pool-sub the words, --pool-on what
+   is picked (and the ink on it), --pool-box the fill of a box, --pool-l how light the colours of the groups are. */
+:is(.pool-win, .sm-menu) { --pool-bg: #0a0d0b; --pool-head: linear-gradient(#1d221f, #121613); --pool-line: rgba(57, 255, 110, 0.28); --pool-ink: #d6ffe0; --pool-sub: #7fbf92; --pool-on: #39ff6e; --pool-on-ink: #04140a; --pool-box: rgba(57, 255, 110, 0.035); --pool-bad: #ff5a4f; --pool-l: 58%; }
+body:is(.theme-wbs-ca, .theme-wbs-uk) :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: linear-gradient(#dcd9cb, #c6c3b3); --pool-line: #b5b2a2; --pool-ink: #2a2b2a; --pool-sub: #4f5560; --pool-on: #c2410c; --pool-on-ink: #fff; --pool-box: rgba(42, 43, 42, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
+body.theme-mccurdy :is(.pool-win, .sm-menu) { --pool-bg: #f8f6ef; --pool-head: linear-gradient(#efece2, #e1dccf); --pool-line: #cbc6b7; --pool-ink: #1e3a5f; --pool-sub: #55524a; --pool-on: #b91c1c; --pool-on-ink: #fff; --pool-box: rgba(30, 58, 95, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
+body.theme-mccurdy-dark :is(.pool-win, .sm-menu) { --pool-bg: #132536; --pool-head: linear-gradient(#263f55, #1a3044); --pool-line: #38536a; --pool-ink: #e2e8f0; --pool-sub: #9fb3c8; --pool-on: #f59e0b; --pool-on-ink: #1a1205; --pool-box: rgba(226, 232, 240, 0.04); --pool-bad: #ff7468; --pool-l: 64%; }
+body.theme-mxl :is(.pool-win, .sm-menu) { --pool-bg: #08132e; --pool-head: linear-gradient(90deg, #13285e, #0b1b42); --pool-line: #2a468c; --pool-ink: #eaf3ff; --pool-sub: #9fb6e6; --pool-on: #4fe3ff; --pool-on-ink: #04102a; --pool-box: rgba(159, 182, 230, 0.06); --pool-bad: #ff7468; --pool-l: 66%; }
+body.theme-apk :is(.pool-win, .sm-menu) { --pool-bg: #14110e; --pool-head: linear-gradient(#2c2723, #1e1a17); --pool-line: rgba(255, 138, 26, 0.35); --pool-ink: #ffe9d4; --pool-sub: #c9a583; --pool-on: #ff8a1a; --pool-on-ink: #180b00; --pool-box: rgba(255, 138, 26, 0.04); --pool-bad: #ff5a4f; --pool-l: 60%; }
+/* a long list that opens alone (no window) keeps the ink of the screens */
+.sm-menu:not(.pool-sm) { --sm-ink: #ff3b2f; }
+/* the list at the left is a picker (dot-name.css, and the themes' own rules for it): here it takes the window's palette */
+.pool-win :is(div, aside) { scrollbar-width: thin; scrollbar-color: var(--pool-sub) transparent; }
+.pool-win.pool-win .dm-menu { background: none; --sm-ink: var(--pool-ink); }
+.pool-win.pool-win .sm-cols { --sm-ink: var(--pool-ink); }
+.pool-win.pool-win .dm-menu :is(b, .sm-title, .sm-fam, .sm-none) { color: var(--pool-sub); }
+.pool-win.pool-win .dm-menu .dm-opt { color: var(--pool-ink); }
+.pool-win.pool-win .dm-menu .dm-opt:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--pool-on) 16%, transparent); }
+.pool-win.pool-win .dm-menu .dm-opt.dm-on { background: color-mix(in srgb, var(--pool-on) 30%, transparent); color: var(--pool-ink); }
+.pool-win.pool-win .dm-menu .sm-top { border-bottom-color: var(--pool-line); }
+.pool-win.pool-win .dm-menu .sm-find { background: color-mix(in srgb, var(--pool-ink) 9%, transparent); color: var(--pool-ink); caret-color: var(--pool-on); }
+.pool-win.pool-win .dm-menu .sm-find::placeholder { color: var(--pool-sub); }
+.pool-win.pool-win .sm-group.sm-open { background: var(--pool-on); color: var(--pool-on-ink); }
+
+/* The POOL MANAGER (pool-manager.ts): the window a long pick of streams opens in; the Venn of the routes on the left,
+   the details and the STREAM MANAGER list on the right. Dark glass with the red screen's ink, groups in their colours. */
+.pool-win { position: fixed; z-index: 10000; inset: 4vh 3vw; display: flex; flex-direction: column; border-radius: 6px; background: var(--pool-bg); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--pool-line); color: var(--pool-ink); font: 600 11px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.04em; }
+.pool-head { border-radius: 6px 6px 0 0; background: var(--pool-head); display: flex; align-items: baseline; gap: 14px; padding: 8px 12px; border-bottom: 1px solid var(--pool-line); }
+.pool-head b { font-size: 13px; letter-spacing: 0.14em; }
+.pool-count { color: var(--pool-sub); }
+.pool-hint { flex: 1; color: var(--pool-sub); font-size: 10px; text-align: right; }
+.pool-x { all: unset; cursor: pointer; padding: 0 6px; font-size: 14px; }
+.pool-x:hover, .pool-x:focus-visible { color: var(--pool-ink); }
+.pool-body { flex: 1; min-height: 0; display: flex; }
+.pool-canvas { flex: 1; min-width: 0; position: relative; cursor: grab; touch-action: none; }
+.pool-canvas:active { cursor: grabbing; }
+.pool-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pool-route { fill: color-mix(in srgb, var(--pool-on) 5%, transparent); stroke: var(--pool-on); stroke-width: 2; }
+.pool-route-r { fill: color-mix(in srgb, var(--pool-sub) 7%, transparent); stroke: var(--pool-sub); }
+.pool-region { fill: var(--pool-ink); font-size: 16px; font-weight: 800; letter-spacing: 0.12em; text-anchor: middle; }
+.pool-region.pool-lens { fill: var(--pool-sub); font-size: 12px; }
+.pool-region.pool-left { text-anchor: start; }
+.pool-rule { stroke: var(--pool-line); stroke-dasharray: 6 6; }
+.pool-bubble { fill-opacity: 0.08; stroke-opacity: 0.7; stroke-width: 1.5; }
+.pool-fam-name { font-size: 9px; font-weight: 800; text-anchor: middle; }
+.pool-join { stroke-width: 1.5; stroke-dasharray: 3 5; stroke-opacity: 0.55; }
+.pool-lineage { fill: none; stroke: var(--pool-sub); stroke-width: 1; stroke-dasharray: 2 2; }
+.pool-made { stroke: var(--pool-sub); stroke-width: 0.8; }
+.pool-dot { stroke: var(--pool-bg); stroke-width: 1; cursor: pointer; }
+.pool-dot:hover, .pool-dot:focus-visible { stroke: var(--pool-ink); stroke-width: 2; outline: none; }
+.pool-dot.pool-current { stroke: var(--pool-ink); stroke-width: 2.5; }
+.pool-dot.pool-sel { stroke: var(--pool-on); stroke-width: 3; }
+.pool-dot.pool-dim { opacity: 0.12; }
+.pool-dot-name { fill: var(--pool-ink); font-size: 4.5px; text-anchor: middle; pointer-events: none; }
+.pool-side { flex: none; width: min(320px, 24vw); display: flex; flex-direction: column; border-left: 1px solid var(--pool-line); min-height: 0; }
+.pool-detail { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 12px; border-bottom: 1px solid var(--pool-line); }
+.pool-detail h3 { margin: 0 0 4px; font-size: 13px; color: var(--pool-ink); text-transform: uppercase; }
+.pool-detail .pool-title { margin: 0 0 6px; color: var(--pool-sub); }
+.pool-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 6px 0 10px; }
+.pool-detail dt { color: var(--pool-sub); font-size: 9px; padding-top: 2px; }
+.pool-detail dd { margin: 0; color: var(--pool-ink); overflow-wrap: anywhere; text-transform: uppercase; }
+.pool-detail code { text-transform: none; color: var(--pool-sub); }
+.pool-link { all: unset; display: block; cursor: pointer; color: var(--pool-on); text-decoration: underline; }
+.pool-select { all: unset; box-sizing: border-box; width: 100%; padding: 8px; text-align: center; border-radius: 3px; cursor: pointer; background: var(--pool-on); color: var(--pool-on-ink); font-weight: 900; letter-spacing: 0.16em; }
+.pool-select:disabled { opacity: 0.4; cursor: default; }
+.pool-none { color: var(--pool-sub); }
+.dm-menu.pool-sm { position: static; flex: none; min-height: 0; max-height: none; box-shadow: none; border-radius: 0; min-width: 0; border-right: 1px solid var(--pool-line); }
+/* two columns: the groups, then the streams of the group that is picked (stream-manager.ts Columns) */
+.sm-two { flex: 1; min-height: 0; display: flex; }
+.sm-two > div { flex: none; width: min(270px, 20vw); min-height: 0; overflow: hidden auto; padding: 3px; box-sizing: border-box; display: flex; flex-direction: column; }
+.sm-two > div[hidden] { display: none; }
+.sm-two > .sm-list { border-left: 1px solid var(--pool-line); }
+.sm-two :is(.sm-row, .sm-famrow) { flex: none; }
+.sm-two .dm-opt { overflow: hidden; text-overflow: ellipsis; }
+.sm-two .dm-opt.sm-in { padding-left: 6px; }
+.sm-two .dm-opt.sm-out.sm-in { padding-left: 18px; }
+.sm-group { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 8px; min-height: 24px; align-items: center; padding: 0 8px 0 6px; border-radius: 2px; cursor: pointer; color: var(--sm-ink, var(--pool-ink)); text-transform: uppercase; }
+.sm-group span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-group i { flex: none; font-style: normal; opacity: 0.6; }
+.sm-group:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px currentColor; }
+.sm-group.sm-open { background: var(--sm-ink, var(--pool-ink)); color: var(--pool-bg); }
+.sm-head { flex: none; }
+.pool-path { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.pool-path > b { color: var(--pool-sub); font-size: 9px; padding-left: 6px; }
+.pool-step { text-transform: uppercase; }
+.pool-step i { font-style: normal; color: var(--pool-on); font-size: 9px; }
+.pool-step.pool-origin { color: var(--pool-sub); }
+.pool-step.pool-here { color: var(--pool-ink); }
+.pool-views { display: inline-flex; gap: 4px; }
+.pool-views button { all: unset; cursor: pointer; padding: 3px 8px; border-radius: 3px; border: 1px solid var(--pool-line); color: var(--pool-sub); font-size: 10px; letter-spacing: 0.1em; }
+.pool-views button.on { background: var(--pool-on); color: var(--pool-on-ink); }
+.pool-views button:hover, .pool-views button:focus-visible { border-color: var(--pool-on); color: var(--pool-ink); }
+.pool-views button.on:hover { color: var(--pool-on-ink); }
+.pool-dot.pool-barred { opacity: 0.35; }
+.pool-bar { stroke: var(--pool-bad); stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.pool-why { color: var(--pool-bad); }
+.pool-kind { fill: var(--pool-box); stroke: var(--pool-sub); stroke-width: 1.5; cursor: zoom-in; }
+.pool-kind-name { fill: var(--pool-ink); font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-anchor: middle; }
+.pool-dead button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--pool-ink); font-size: 12px; text-transform: uppercase; }
+.pool-dead button:focus-visible { outline: 1px solid var(--pool-ink); }
+.pool-dead i { width: 11px; height: 11px; border-radius: 50%; background: var(--pool-bad); box-shadow: 0 0 8px var(--pool-bad); }
+.pool-bubble, .pool-fam-name { cursor: zoom-in; }
+.pool-bubble.pool-open { cursor: zoom-out; fill-opacity: 0.14; }
+.pool-time .pool-dot-name { font-size: 7.5px; }
+.pool-time .pool-when { font-size: 6.5px; fill: var(--pool-sub); }
+/* several at once: tick boxes in the list, and the question above the details */
+.sm-row, .sm-famrow { display: flex; align-items: center; }
+.sm-row .dm-opt { flex: 1; min-width: 0; }
+.sm-tick { all: unset; flex: none; display: grid; place-items: center; width: 24px; height: 24px; cursor: pointer; }
+.sm-tick::before { content: ''; box-sizing: border-box; width: 12px; height: 12px; border: 1px solid var(--pool-sub); border-radius: 2px; }
+.sm-tick:hover::before, .sm-tick:focus-visible::before { border-color: var(--pool-ink); }
+.sm-tick[aria-checked="true"]::before { background: var(--pool-on); border-color: var(--pool-on); }
+.sm-tick[aria-checked="mixed"]::before { background: linear-gradient(135deg, var(--pool-on) 50%, transparent 50%); }
+.sm-tick:disabled { visibility: hidden; }
+.pool-dot.pool-picked { stroke: var(--pool-on); stroke-width: 3.5; }
+.pool-ask { flex: none; padding: 10px 12px; border-bottom: 1px solid var(--pool-on); background: color-mix(in srgb, var(--pool-on) 8%, transparent); }
+.pool-ask h3 { margin: 0 0 6px; font-size: 12px; color: var(--pool-ink); }
+.pool-ask ol { margin: 0 0 8px; padding: 0 0 0 22px; max-height: 150px; overflow-y: auto; color: var(--pool-ink); text-transform: uppercase; }
+.pool-ask li > span { display: inline-block; width: calc(100% - 30px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.pool-ask .pool-title { margin: 6px 0 0; color: var(--pool-sub); font-size: 9px; }
+.pool-puts { display: flex; gap: 6px; }
+.pool-put { all: unset; box-sizing: border-box; flex: 1; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 48px; padding: 5px; border-radius: 3px; cursor: pointer; background: var(--pool-on); color: var(--pool-on-ink); text-align: center; }
+.pool-put.pool-fall { background: var(--pool-ink); color: var(--pool-bg); }
+.pool-put.pool-clear { flex: none; background: color-mix(in srgb, var(--pool-ink) 12%, transparent); color: var(--pool-ink); }
+.pool-put i { font-size: 9px; font-style: normal; }
+.pool-put:focus-visible, .pool-add:focus-visible { outline: 2px solid var(--pool-ink); }
+.pool-put:disabled { opacity: 0.4; cursor: default; }
+.pool-add { all: unset; box-sizing: border-box; width: 100%; margin-top: 5px; padding: 6px; text-align: center; border-radius: 3px; cursor: pointer; border: 1px solid var(--pool-on); color: var(--pool-on); }

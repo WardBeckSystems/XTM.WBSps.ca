@@ -7,6 +7,8 @@
  *
  * - The Venn: two routes, ON THE CONSOLE (a fader channel plays it, /api/faders) and INTO A RACK (a rack module takes it
  *   in or keys on it, /api/racks); their lens is BOTH; below them THE POOL, the flows nothing routes yet.
+ * - The equipment is a box (BOXES: the console, the intercom, the computer, the sound cards), the rest are circles. The
+ *   colours are the theme's (css/components/pool-manager.css).
  * - In each region the flows stand in their group (the STREAM MANAGER's families), one colour a group. A group with
  *   flows in more than one region is joined by a dashed line: where the groups and the routes meet.
  * - A flow made from a flow (a rack's output from its source, "<source>.COMPRESSED" under "<source>") is circled
@@ -111,8 +113,30 @@ interface Lineage { root: string; members: string[]; region: Region; fam: string
 /** The flows of one group in one region. */
 interface Bubble { fam: string; region: Region; lines: Lineage[]; x: number; y: number; r: number }
 
-/** The groups of one kind, in one circle of the pool. */
-interface Kind { name: string; bs: Bubble[]; x: number; y: number; r: number }
+/** The groups of one kind, in one circle or one box of the pool; `w` and `h` are half its width and height. */
+interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean }
+
+/** Stands circles in rows in a box about 1.6 times as wide as high, round (0, 0). Gives half its width and height. */
+function shelve(bs: Bubble[], pad: number): { w: number; h: number } {
+  const all = [...bs].sort((a, b) => b.r - a.r);
+  const wide = Math.max(2 * all[0]!.r, Math.sqrt(all.reduce((s, b) => s + (2 * b.r + pad) * (2 * b.r + pad), 0) * 1.6));
+  const rows: Bubble[][] = [];
+  let used = Infinity;
+  for (const b of all) {
+    if (used + 2 * b.r > wide) { rows.push([]); used = 0; }
+    rows[rows.length - 1]!.push(b);
+    used += 2 * b.r + pad;
+  }
+  const width = (r: Bubble[]) => r.reduce((s, b) => s + 2 * b.r, 0) + pad * (r.length - 1);
+  const w = Math.max(...rows.map(width)) / 2 + pad, h = rows.reduce((s, r) => s + 2 * r[0]!.r + pad, pad) / 2;
+  let y = pad - h;
+  for (const r of rows) {
+    let x = -width(r) / 2;
+    for (const b of r) { b.x = x + b.r; b.y = y + r[0]!.r; x += 2 * b.r + pad; }
+    y += 2 * r[0]!.r + pad;
+  }
+  return { w, h };
+}
 
 /** Places circles `items` (largest first) on a spiral from (cx, cy) where `inside` allows and none overlap. Returns false when one did not fit. */
 function pack<T extends { x: number; y: number; r: number }>(items: T[], cx: number, cy: number, inside: (x: number, y: number, r: number) => boolean, pad = 4, reach = 4000): boolean {
@@ -153,11 +177,19 @@ const KINDS: [string, RegExp][] = [
   ['TIMING', /^wbs-ltc/],
   ['PLAYBACK', /^wbs-(carts|loops|cld|sprockets|cinema)/],
   ['TONES + TESTS', /^wbs-flow-(ref-tone|bit-spitter|8ch)/],
-  ['NETWORK + INPUTS', /^wbs-(rx|network|ndi|tap-card|flow-browser|flow-master|in-|bt)/],
+  ['SOUND CARDS', /^wbs-(tap-card|in-|out-)/],
+  ['COMPUTER', /^wbs-(flow-browser|flow-master|bt)/], // the browser, the system's own sound, Bluetooth, OBS (isObs)
+  ['NETWORK + INPUTS', /^wbs-(rx|network|ndi)/],
   ['ROUTER', /^wbs-router/],
   ['PLACES', /^wbs-[a-z]+-(mix|zone)(-|$)/],
   ['PLUGINS + MXL', /^[0-9a-f]{8}-[0-9a-f]{4}-/], // REAPER's tracks (MXL Bridge) and other MXL programs: their ids are UUIDs
 ];
+/**
+ * The kinds that are a box of equipment: drawn as a box, the others as circles.
+ * Why: user, 2026-12-16: "the intercom is a box", "the console is a BOX", "the computer is a box", "the sound cards are
+ * boxes as well".
+ */
+const BOXES = ['CONSOLE', 'INTERCOM', 'COMPUTER', 'SOUND CARDS'];
 /** Gives the flow id in a picker's value. Why: the router writes a flow as "mxl:<id>" and "rxs:mxl:<id>". */
 const idOf = (v: string): string => v.replace(/^rxs:/, '').replace(/^mxl:/, '');
 /** Tells if a list is a list of flows (three or more). Why: long lists of carts, keys or controls are not streams. */
@@ -173,7 +205,7 @@ function asValues(r: Routes, values: Iterable<string>): Routes {
 }
 
 /** Gives the kind of a flow (else its list's own group, else OTHERS). */
-const kindOf = (c: DotChoice): string => KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
+const kindOf = (c: DotChoice): string => /^OBS /.test(c.label) ? 'COMPUTER' : KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
 
 /** Where the times are kept, shared by every window through the STATEBASE: {flow id: unix seconds}. */
 const SEEN_KEY = 'xtm.pool.seen', TOUCHED_KEY = 'xtm.pool.touched';
@@ -224,12 +256,15 @@ const sayTime = (t: number): string => {
 };
 
 /** The colour of group number `i`. */
-const hue = (i: number) => `hsl(${(i * 137.5) % 360} 70% 58%)`;
+const hue = (i: number) => `hsl(${(i * 137.5) % 360} 70% var(--pool-l, 58%))`;
 
-/** Makes an SVG element. */
+/** Makes an SVG element. A colour of a group goes into its style: an SVG attribute cannot read the theme's --pool-l. */
 function el<K extends keyof SVGElementTagNameMap>(tag: K, a: Record<string, string | number>, parent?: Element): SVGElementTagNameMap[K] {
   const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
+  for (const [k, v] of Object.entries(a)) {
+    if (String(v).startsWith('hsl(')) e.style.setProperty(k, String(v));
+    else e.setAttribute(k, String(v));
+  }
   parent?.appendChild(e);
   return e;
 }
@@ -260,6 +295,9 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   }
   // a list with its own groups (REF, RECEIVERS, AES67 / SAP …): a flow with no name family takes its group
   for (const c of choices) if (c.value && c.group && (famOf.get(c.value) ?? 'OTHER') === 'OTHER') famOf.set(c.value, c.group.toUpperCase());
+  const streamGroup = new Map<string, string>(); // the flows whose group is not their family, for the list
+  // a flow of no family stands with its kind (the TAP CARD is a sound card, not "OTHER")
+  for (const c of choices) if (famOf.get(c.value) === 'OTHER' && kindOf(c) !== 'OTHERS') { famOf.set(c.value, kindOf(c)); streamGroup.set(c.value, kindOf(c)); }
   const byValue = new Map(choices.filter((c) => c.value).map((c) => [c.value, c]));
   let r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
   let markList = (): void => {};
@@ -387,9 +425,10 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     let venn: number[] | null = null;
     for (let tries = 0; tries < 12; tries++) {
       const d = R * 0.62, cx1 = R + 40, cx2 = cx1 + 2 * d;
-      const in1 = (x: number, y: number, q: number) => Math.hypot(x - cx1, y - cy) <= R - q - 6;
+      // the console is a box: a square as high as the buckets' circle
+      const in1 = (x: number, y: number, q: number) => Math.max(Math.abs(x - cx1), Math.abs(y - cy)) <= R - q - 6;
       const in2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) <= R - q - 6;
-      const out1 = (x: number, y: number, q: number) => Math.hypot(x - cx1, y - cy) >= R + q + 6;
+      const out1 = (x: number, y: number, q: number) => Math.hypot(Math.max(0, Math.abs(x - cx1) - R), Math.max(0, Math.abs(y - cy) - R)) >= q + 6;
       const out2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) >= R + q + 6;
       const zone: Record<Exclude<Region, 'pool'>, [number, (x: number, y: number, q: number) => boolean]> = {
         console: [cx1 - d * 0.6, (x, y, q) => in1(x, y, q) && out2(x, y, q)],
@@ -412,18 +451,20 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       byKind.set(k, [...(byKind.get(k) ?? []), b]);
     }
     const kinds: Kind[] = [...byKind].map(([name, bs]) => {
+      const box = by === 'name' && BOXES.includes(name);
+      if (box) return { name, bs, x: 0, y: 0, ...shelve(bs, 20), box };
       pack(bs, 0, 0, () => true, 16);
       const e = enclose(bs, bs.length > 1 ? 18 : 0);
       for (const b of bs) { b.x -= e.x; b.y -= e.y; }
-      return { name, bs, x: 0, y: 0, r: e.r };
-    }).sort((a, b) => b.r - a.r);
+      return { name, bs, x: 0, y: 0, w: e.r, h: e.r, box };
+    }).sort((a, b) => +b.box - +a.box || b.h - a.h);
     for (const k of kinds) {
-      if (x > 40 && x + 2 * k.r > W - 20) { x = 40; y += shelf + 44; shelf = 0; }
-      k.x = x + k.r; k.y = y + k.r; x += 2 * k.r + 24; shelf = Math.max(shelf, 2 * k.r);
+      if (x > 40 && x + 2 * k.w > W - 20) { x = 40; y += shelf + 44; shelf = 0; }
+      k.x = x + k.w; k.y = y + k.h; x += 2 * k.w + 24; shelf = Math.max(shelf, 2 * k.h);
       for (const b of k.bs) { b.x += k.x; b.y += k.y; }
     }
     const H = pool.length ? y + shelf + 40 : cy + RR + 60;
-    return { bubbles: [...bubbles.values()], kinds: kinds.filter((k) => by === 'name' && (k.bs.length > 1)), venn: [cx1, cx2, cy, RR], W, H, poolTop: cy + RR + 60 };
+    return { bubbles: [...bubbles.values()], kinds: kinds.filter((k) => by === 'name' && (k.box || k.bs.length > 1)), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
   };
 
   /**
@@ -495,10 +536,11 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     fams = [...new Set(L.bubbles.map((b) => b.fam))].sort();
     const [cx1, cx2, cy, R] = L.venn;
     canvas.replaceChildren();
-    svg = el('svg', { class: 'pool-svg', viewBox: `0 0 ${L.W} ${L.H}`, 'aria-label': 'Pool: groups and routes' }, canvas) as SVGSVGElement;
-    view = { x: 0, y: 0, w: L.W, h: L.H };
+    svg = el('svg', { class: 'pool-svg', viewBox: `0 ${L.top} ${L.W} ${L.H - L.top}`, 'aria-label': 'Pool: groups and routes' }, canvas) as SVGSVGElement;
+    // from the top of the routes: they grow to hold their groups, about the same centre
+    view = { x: 0, y: L.top, w: L.W, h: L.H - L.top };
     // the routes
-    el('circle', { cx: cx1, cy, r: R, class: 'pool-route pool-route-c' }, svg);
+    el('rect', { x: cx1 - R, y: cy - R, width: 2 * R, height: 2 * R, rx: 10, class: 'pool-route pool-route-c' }, svg);
     el('circle', { cx: cx2, cy, r: R, class: 'pool-route pool-route-r' }, svg);
     el('text', { x: cx1 - R * 0.35, y: cy - R - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.console} (${r.console.size})`;
     el('text', { x: cx2 + R * 0.35, y: cy - R - 14, class: 'pool-region' }, svg).textContent = `${REGION_NAME.racks} (${r.racks.size})`;
@@ -507,8 +549,10 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     el('text', { x: 40, y: L.poolTop + 22, class: 'pool-region pool-left' }, svg).textContent = REGION_NAME.pool;
     // the kinds: similar groups in one circle
     for (const k of L.kinds) {
-      el('circle', { cx: k.x, cy: k.y, r: k.r, class: 'pool-kind', 'data-kind': k.name }, svg);
-      el('text', { x: k.x, y: k.y - k.r - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
+      const at = { class: 'pool-kind', 'data-kind': k.name };
+      if (k.box) el('rect', { x: k.x - k.w, y: k.y - k.h, width: 2 * k.w, height: 2 * k.h, rx: 8, ...at }, svg);
+      else el('circle', { cx: k.x, cy: k.y, r: k.w, ...at }, svg);
+      el('text', { x: k.x, y: k.y - k.h - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
     }
     // the same group in two regions: joined
     const byFam = new Map<string, Bubble[]>();
@@ -706,7 +750,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   // Two columns at the left: the groups of the view (BY NAME, BY BUCKET, BY MASKING TAPE), then the streams of the one
   // that is picked; its circle on the map opens with it (user, 2026-12-16: "the list should be on the left").
   const streams = buildStreamManager(side, choices, current, (v) => { if (v) { show(v); centre(v); } else choose(v); }, ticks, {
-    groupOf: (v) => (by === 'rack' || by === 'tape' ? groupOfSpot(v) : undefined),
+    groupOf: (v) => (by === 'rack' || by === 'tape' ? groupOfSpot(v) : streamGroup.get(v)),
     picked: (h) => {
       const c = h ? [...(svg?.querySelectorAll<SVGElement>('[data-group]') ?? [])].find((x) => x.dataset.group!.endsWith(`|${h}`)) : undefined;
       if (c ? c.dataset.group !== opened : opened) openGroup(c?.dataset.group ?? opened, false);
@@ -737,8 +781,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     if (!c || !svg) return;
     const b = c.getBoundingClientRect(), s = svg.getBoundingClientRect(), m = (svg.getScreenCTM() as DOMMatrix).inverse();
     const at = new DOMPoint(b.left + b.width / 2, b.top + b.height / 2).matrixTransform(m);
-    const size = b.width * m.a * 1.14, k = s.width / s.height;
-    const w = k > 1 ? size * k : size, h = w / k;
+    const k = s.width / s.height;
+    const w = Math.max(b.width, b.height * k) * m.a * 1.14, h = w / k;
     setView({ x: at.x - w / 2, y: at.y - h / 2, w, h });
   };
   /** Spreads the group `key` out and shows it; the open one closes. */
