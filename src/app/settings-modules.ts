@@ -573,8 +573,8 @@ function defs(): Def[] {
       return ok;
     } },
     // ── LOUDNESS: the chart's settings as one module 2 wide, a column a setting, as VU / PPM / BAR (user, 2026-12-13: "this
-    // should be 2 modules wide on the other meter page"). It stands in METERS; holding LOUDNESS borrows it ("push and
-    // hold LOUDNESS"). The HUD keeps its own dock key (DOCK HUD is not here again). ──
+    // should be 2 modules wide on the other meter page"). It shows only in LOUDNESS's own panel (homeLoudness; user,
+    // 2026-12-16: "out of the meters rack and only when the user touches the loudness"). The HUD keeps its own dock key (DOCK HUD is not here again). ──
     ((): Def => {
       const parts: [string, string, (b: HTMLElement) => boolean | void][] = [
         ['TIME SCALE', 'time scale log linear samples super transient', (b) => {
@@ -736,11 +736,11 @@ function homeInputs(mods: HTMLElement[]): HTMLElement | null {
 /** How long LOUDNESS is held for its panel, in ms (the deep settings' hold, deep-panel.ts). */
 const HOLD_MS = 600;
 /** What opens it when held: the scope's model name top right (the deep settings' way) and the LOUDNESS view keys. */
-const LZ_HOLD = '[data-view="loudness"], #dbfsStage .dbfs-frame-graph > .wbs-mod-top > span:last-child';
+const LZ_HOLD = '[data-view="loudness"], #dbfsStage .dbfs-frame-graph > .wbs-mod-top > span:last-child, .set-lz-bay .wbs-mod-top > span:last-child';
 
 /**
- * LOUDNESS's own settings: the chart's modules on a bay over the scope, opened by holding LOUDNESS (0.6 s): the name
- * top right of the scope's module, or a LOUDNESS key;
+ * LOUDNESS's own settings: the chart's modules on a bay over the scope, opened by a touch on LOUDNESS, the name top
+ * right of the scope's module, or by a hold (0.6 s) on it or on a LOUDNESS key;
  * CLOSE, Escape, holding again or another view closes it.
  * Why: user, 2026-12-13: "the CHART settings belong in the LOUDNESS module's own settings, shown when you push and hold
  * LOUDNESS". The HUD's own keys (the traces, its dock) stay on the HUD: nothing twice.
@@ -760,23 +760,18 @@ function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
   x.textContent = '✕ CLOSE';
   x.title = 'Close the LOUDNESS settings (Escape)';
   cb.append(x);
-  cb.insertAdjacentHTML('beforeend', '<p class="set-says">hold LOUDNESS to open and close</p>');
+  cb.insertAdjacentHTML('beforeend', '<p class="set-says">touch LOUDNESS to open and close</p>');
   // the dock switch stays (its config and its sync read it); the HUD's own dock key sets it
   const dock = $('chkDockHud');
   if (dock) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(dock.closest('label') ?? dock); cb.append(h); }
   bay.append(close);
-  // The modules stand in METERS; the open panel borrows them and gives them back where they stood.
-  const marks = mods.map(() => document.createComment('loudness setting'));
-  const borrow = (open: boolean) => mods.forEach((m, i) => {
-    if (open) { m.replaceWith(marks[i]!); bay.append(m); } else if (marks[i]!.parentNode) marks[i]!.replaceWith(m);
-  });
+  bay.append(...mods);
   st.append(bay);
   if (getComputedStyle(st).position === 'static') st.style.position = 'relative';
   const keysOf = () => document.querySelectorAll<HTMLElement>(LZ_HOLD);
-  keysOf().forEach((k) => { if (!k.dataset.view) { k.classList.add('set-hold'); k.title = 'Hold for the LOUDNESS settings'; } });
+  keysOf().forEach((k) => { if (!k.dataset.view) { k.classList.add('set-hold'); k.title = 'The LOUDNESS settings'; } });
   const set = (open: boolean) => {
     if (open) showMode('loudness');
-    if (open === bay.hidden) borrow(open);
     bay.hidden = !open;
     keysOf().forEach((k) => k.classList.toggle('set-held', open));
     if (open) syncAll();
@@ -797,7 +792,8 @@ function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
   const stop = () => clearTimeout(timer);
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => document.addEventListener(t, stop, true));
   document.addEventListener('click', (e) => {
-    if (held && (e.target as Element).closest?.(LZ_HOLD)) { held = false; e.preventDefault(); e.stopImmediatePropagation(); }
+    const k = (e.target as Element).closest?.<HTMLElement>(LZ_HOLD);
+    if (k && held) { held = false; e.preventDefault(); e.stopImmediatePropagation(); } else if (k && !k.dataset.view) set(!!bay.hidden);
   }, true);
   document.addEventListener('contextmenu', (e) => { if ((e.target as Element).closest?.(LZ_HOLD)) e.preventDefault(); }, true);
   return bay;
@@ -822,22 +818,16 @@ export function initSettingsModules(): void {
   const away: Record<'INPUTS' | 'LOUDNESS', HTMLElement[]> = { INPUTS: [], LOUDNESS: [] };
   let page: Page | '' = '';
   const put = (m: HTMLElement, pg: Page) => {
-    // The chart's settings stand in METERS, their own rack (user, 2026-12-13: "the loudness meter over time settings
-    // should be here as well"); holding LOUDNESS borrows them into its panel (homeLoudness).
-    if (pg === 'LOUDNESS') {
-      away.LOUDNESS.push(m);
-      if (away.LOUDNESS.length === 1) { m.dataset.rackBreak = 'rack'; m.dataset.rackGroup = 'METERS'; m.dataset.rackGroupName = 'METERS'; }
-      pg = 'METERS';
-    }
     m.dataset.setPage = pg;
-    if (pg === 'INPUTS') { m.dataset.findIn = pg; away[pg].push(m); return; }
+    // (the chart's settings are in LOUDNESS's panel only, not in METERS; user, 2026-12-16)
+    if (pg === 'INPUTS' || pg === 'LOUDNESS') { m.dataset.findIn = pg; away[pg].push(m); return; }
     // each card its own rack, named: a tab holds as many whole racks as fit one above the other (rack-ratio.ts groups)
     if (pg !== page) { m.dataset.rackBreak = 'rack'; m.dataset.rackGroup = pg; m.dataset.rackGroupName = pg; page = pg; }
     bay.append(m);
   };
   // the modules by tab, each tab's in their own order: a CONSOLE module written after the meters (MEMORY) still stands
   // in the CONSOLE rack, so a tab name comes once (issue #148: CONSOLE | METERS | METERS | CONSOLE)
-  const order = (d: Def) => { const i = PAGES.indexOf((d.page === 'LOUDNESS' ? 'METERS' : d.page) as typeof PAGES[number]); return i < 0 ? PAGES.length : i; };
+  const order = (d: Def) => { const i = PAGES.indexOf(d.page as typeof PAGES[number]); return i < 0 ? PAGES.length : i; };
   for (const d of defs().map((d, i) => [d, i] as const).sort(([a, i], [b, j]) => order(a) - order(b) || i - j).map(([d]) => d)) {
     const [m, body] = shell(d);
     if (d.fill(body, m) === false) continue;

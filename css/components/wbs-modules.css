@@ -378,7 +378,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 
 
 /* ───── Module face lettering (user, 2026-12-03) ─────
-   Top left: the brand, by theme (--mod-brand: WBS; MXL in the MXL theme; none in the McCurdy themes).
+   Top left: the brand, by theme (--mod-brand: WBS; MXL in the MXL theme; MR in the McCurdy themes).
    Top right: the model number. At the foot, over the screw: what the module does (.wbs-mod-does).
    The brand is the theme's, whatever the markup's first span says. */
 :is(.wbs-mod-top, .dv-m498-top) > span:first-child { font-size: 0; }
@@ -483,7 +483,7 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 
 /* Touch (audit, 2026-12-12): holding a model number (deep settings, module page) or a momentary key never brings up
    the phone's own long-press callout or selects the text */
-.wbs-mod-top > span:last-child, [data-hold], button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk] {
+.wbs-mod-top > span, .dv-m498-top > span:first-child, [data-hold], button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk] {
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 }
 button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk] { touch-action: none; }

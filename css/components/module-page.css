@@ -43,3 +43,17 @@
 .mp-jobs li { break-inside: avoid; }
 .mp-foot { margin: 8px 0 0; font-size: 0.75rem; }
 .mp-pin em:empty { display: none; }
+
+/* A held maker name (src/app/module-pop.ts): the line under it, then the card with the cup that shakes */
+:is(.wbs-mod-top, .dv-m498-top) > span:first-child { cursor: pointer; }
+#dbfsStage .wbs-mod-top > span:first-child { pointer-events: auto; }
+.pop-holding { box-shadow: inset 0 -2px 0 var(--wbs-legend, #ea580c), 0 0 8px var(--wbs-legend, #ea580c); transition: box-shadow 0.6s linear; }
+.wbs-cup-card.pop-card { width: 300px; box-sizing: border-box; }
+.pop-ask { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.pop-cup { flex: none; width: 64px; height: 64px; padding: 6px; box-sizing: border-box; background: #fbfaf4; border: 1px solid #cfcabc; border-radius: 50%;
+  animation: wbs-cup-shake 0.8s ease-in-out infinite; }
+.pop-cup svg { display: block; width: 100%; height: 100%; }
+.pop-ways, .pop-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pop-card .pop-ways a { min-height: 30px; line-height: 30px; text-align: center; padding: 0 4px; letter-spacing: 0.04em; }
+.pop-card .pop-keys .wbs-key { min-height: 44px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .pop-cup { animation: none; } }

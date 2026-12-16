@@ -35,6 +35,32 @@ const HAT = 0;
 /** The selector of a bay (a container of pieces). */
 const BAYS = '.wr-grid-card, .wbs-bay, .rc-top-monitoring-deck';
 
+/**
+ * A window with only some pieces of one rack (?popout&in=<stage>&only=<first>-<last>&across=<n>[&part=<n>]), or null.
+ *
+ * Why: a module or a rack in a window of its own (user, 2026-12-16, src/app/module-pop.ts). The numbers are the places
+ * of the pieces in the stage (data-rack-at); `across` is the width of the rack that they came from, for the views that
+ * lay their pieces out by it. `part` is one module of a piece of more modules (an S482 without its AMS-81s).
+ */
+export const ONLY = ((q) => {
+  const m = /^(\d+)-(\d+)$/.exec(q.get('only') ?? '');
+  return m ? { stage: q.get('in') ?? '', from: +m[1], to: +m[2], across: +(q.get('across') ?? 0) || 10, part: q.has('part') ? +q.get('part')! : -1 } : null;
+})(new URLSearchParams(location.search));
+/** Gives the modules in a piece of more modules; none for a piece that is one module. */
+const partsOf = (piece: Element): HTMLElement[] => (piece.matches(MOD) ? [] : [...piece.querySelectorAll<HTMLElement>(MOD)].filter((m) => !m.classList.contains('rack-blank') && !m.parentElement!.closest(MOD)));
+/**
+ * Gives where the piece around `el` is: its place, the number of the module in it (-1: the piece is one module), the module's width, and its rack (first place, last place, width).
+ * Null when `el` is not in a fitted rack. Why: module-pop.ts opens a window for it.
+ */
+export function placeOf(el: Element): { at: number; part: number; u: number; rack: [number, number, number] } | null {
+  const p = el.closest<HTMLElement>('[data-rack-at]'), stage = p?.closest('.rack-fitted');
+  if (!p || !stage) return null;
+  const [at, row, u] = p.dataset.rackAt!.split(',').map(Number);
+  const mates = [...stage.querySelectorAll<HTMLElement>('[data-rack-at]')].map((e) => e.dataset.rackAt!.split(',').map(Number)).filter((m) => m[1] === row);
+  const parts = partsOf(p), part = parts.length > 1 ? parts.findIndex((m) => m.contains(el)) : -1;
+  return { at, part, u: part < 0 ? u : units(parts[part], getComputedStyle(parts[part])), rack: [Math.min(...mates.map((m) => m[0])), Math.max(...mates.map((m) => m[0])), mates.reduce((n, m) => n + m[2], 0)] };
+}
+
 /** Gives the width of a piece in modules: data-rack-units or --rack-units (CSS), else 1. */
 function units(el: Element, cs: CSSStyleDeclaration): number {
   return Math.max(1, Math.round(+(el.getAttribute('data-rack-units') || cs.getPropertyValue('--rack-units') || 1)));
@@ -184,6 +210,7 @@ export function swapPiece(old: Element, nu: Element): void {
     const n = b[i] as HTMLElement, oh = o as HTMLElement;
     for (const c of ['rack-spill', 'rack-grown', 'rack-mask']) n.classList.toggle(c, oh.classList.contains(c));
     if (oh.dataset.rackPage !== undefined) n.dataset.rackPage = oh.dataset.rackPage;
+    if (oh.dataset.rackAt !== undefined) n.dataset.rackAt = oh.dataset.rackAt;
     if (oh.style.width && !n.style.width) { n.style.width = oh.style.width; n.style.minWidth = oh.style.minWidth; }
   });
   quiet.add(old); quiet.add(nu);
@@ -340,20 +367,38 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     half.rows -= half.rows % 2;
     if (half.z > lay.z) lay = half;
   }
+  // Put each piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves). A tab holds `rows`.
+  const all = fresh ? bays.map(atoms) : kept as Piece[][];
+  if (fresh) bays.forEach((b, i) => keepAtoms(b, key, all[i]));
+  // A window of its own (ONLY): only its pieces, all in one row as wide as they are; the others stay hidden.
+  const solo = ONLY?.stage === stage.id ? ONLY : null;
+  let at = 0;
+  const pieces = all.map((ps) => ps.filter((p) => {
+    const i = at++, mine = !solo || (i >= solo.from && i <= solo.to);
+    if (!mine) p.el.classList.add('rack-spill');
+    return mine;
+  }));
+  // One module of a piece: the other modules of the piece are hidden, and the piece is as wide as that module.
+  const one = solo && solo.part >= 0 ? pieces.flat()[0] : undefined;
+  if (one) {
+    const parts = partsOf(one.el);
+    parts.forEach((m, i) => m.classList.toggle('rack-spill', i !== solo!.part));
+    one.el.classList.add('rack-one-part');
+    if (parts[solo!.part]) one.u = units(parts[solo!.part], getComputedStyle(parts[solo!.part]));
+  }
+  if (solo) { const n = pieces.flat().reduce((a, p) => a + p.u, 0) || 1; lay = { n, rows: 1, z: Math.min(W / (n * REF_W) * 0.999, Hr / unitH) }; }
   let { rows, z } = lay;
   // A bank that is too low for its racks of ten to fill its width (the height sets the module size) is filled with
   // modules, not blanks: as many as fit across. Only what the full bank cannot hold goes to another tab
   // (user, 2026-12-04: "the bottom half of the screen should be modules in the whole bank … it could be everything at once").
-  lay.n = Math.max(lay.n, Math.floor(W / (REF_W * z) + 0.01));
+  if (!solo) lay.n = Math.max(lay.n, Math.floor(W / (REF_W * z) + 0.01));
   // The modules across a rack, for a view that lays its pieces out by it (the CONSOLE's banks per rack, user,
   // 2026-12-14: "if there are this many module spaces... fill it with the others"): 'rack-across' when it changes.
-  if (stage.dataset.rackAcross !== String(lay.n)) {
-    stage.dataset.rackAcross = String(lay.n);
-    stage.dispatchEvent(new CustomEvent('rack-across', { bubbles: true, detail: { n: lay.n } }));
+  const wide = solo?.across ?? lay.n;
+  if (stage.dataset.rackAcross !== String(wide)) {
+    stage.dataset.rackAcross = String(wide);
+    stage.dispatchEvent(new CustomEvent('rack-across', { bubbles: true, detail: { n: wide } }));
   }
-  // Put each piece of the stage, in order, into rows of `lay.n` (racks of ten, or their halves). A tab holds `rows`.
-  const pieces = fresh ? bays.map(atoms) : kept as Piece[][];
-  if (fresh) bays.forEach((b, i) => keepAtoms(b, key, pieces[i]));
   const pageOf = new Map<Piece, number>();
   const rowOf = new Map<Piece, number>();
   const rowUsed: number[] = [];
@@ -446,6 +491,8 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   pageOf.forEach((pg, p) => { p.el.classList.toggle('rack-spill', !showing(pg)); });
   // Each piece tells its tab (lower-unit-switcher.ts: the tabs of the announcers go to TURRETS).
   pageOf.forEach((pg, p) => { (p.el as HTMLElement).dataset.rackPage = String(pg); });
+  // Each piece tells its place, its rack (two rows of five are one rack) and its width (placeOf).
+  if (!solo) flat.forEach((p, i) => { (p.el as HTMLElement).dataset.rackAt = [i, lay === half ? rowOf.get(p)! >> 1 : rowOf.get(p)!, p.u].join(); });
   // A piece that can grow (data-rack-grow="5": the screen of the MICROCOM III, user, 2026-12-05: "if the space allows,
   // make the terminal larger") takes the free whole modules of its row, up to that number.
   for (const p of pieces.flat()) {
@@ -462,7 +509,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   const onPage = pieces.map((ps) => ps.filter((p) => showing(pageOf.get(p))));
   const shown = onPage.map((ps) => ps.map((p) => p.u));
   // A bay with nothing on this tab takes no space (SPROCKETS: the bay of the machine on MAG WRITER).
-  bays.forEach((b, i) => { b.classList.toggle('rack-spill', !!pieces[i].length && !shown[i].length); });
+  bays.forEach((b, i) => { b.classList.toggle('rack-spill', !!all[i].length && !shown[i].length); });
   stage.style.setProperty('--rack-z', z.toFixed(4));
   stage.dataset.rackZ = z.toFixed(4);
   if (partner && Math.abs(+(partner.dataset.rackZ || 0) - z) > 1e-3) fit(partner, true);
@@ -475,7 +522,8 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   stage.classList.toggle('rack-span-bays', span > 1 && lit > 1);
   stage.style.setProperty('--rack-span', String(span));
   const bayRows = onPage.map((ps) => (span > 1 && lit > 1 ? rows * Math.max(1, new Set(ps.map((p) => pageOf.get(p))).size) : rows * span));
-  const job: BlankJob = { bays, pieces: onPage, cap: Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rowsOf: bayRows, align: stage.dataset.rackAlign };
+  // (a window of its own has no blanks: its modules stand in the middle, css/components/popout.css)
+  const job: BlankJob = { bays, pieces: solo ? onPage.map(() => []) : onPage, cap: Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rowsOf: bayRows, align: stage.dataset.rackAlign };
   // In a flush of many stages, the blanks of all the stages are put in together, then the rest of each fit (see batch).
   if (batch) batch.push({ stage, job, tail: () => fitTail(stage, bays, pages) });
   else { blanksAll([job]); fitTail(stage, bays, pages); }

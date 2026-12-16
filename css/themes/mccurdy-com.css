@@ -805,7 +805,7 @@ body.theme-mccurdy .xtm-monitor-knob.xtm-hp-knob {
 
 
 /* Module face lettering (user, 2026-12-03): nothing top left on a McCurdy module */
-:is(body.theme-mccurdy, body.theme-mccurdy-light) { --mod-brand: ''; }
+:is(body.theme-mccurdy, body.theme-mccurdy-light) { --mod-brand: 'MR'; }
 :is(body.theme-mccurdy, body.theme-mccurdy-light) .pg-svg .pg-brand-wbs { display: none; }
 
 /* SCANALYZERS (Scanalyzers.WBSps.ca): the history windows wear McCurdy's cream paper face, navy ink, burgundy */

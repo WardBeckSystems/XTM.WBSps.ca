@@ -2,51 +2,24 @@
 /**
  * The Scanalyzer Audio Eye: the radial drawing of an MXL ring buffer on a canvas.
  *
- * Why a separate file: the eye drawing is a job of its own, with its own state (the PTP turn of each eye and the
- * theme colours). data-stream-view.ts uses it for the big eye, the receiver eyes and the input rings.
+ * One turn is 15 s by the UTC clock, with 0 at the top: the hand is at the top at the top of the hour, and at :00, :15,
+ * :30 and :45 (user, 2026-12-16). eye-history.ts keeps the 15 s and gives the angles.
+ *
+ * Why a separate file: the eye drawing is a job of its own, with its own state (the theme colours).
+ * data-stream-view.ts uses it for the big eye, the eye of the MXL face and the input rings.
  */
 
-/** The age in s after which the ring audio is gone. The audio fades out with age after the write head passes. */
-const FADE_S = 8;
+import { EyeTrack, eyeTrack, eyeAngle, fadeTicks, EYE_TURN_S } from './eye-history';
+
+/** The age in s after which the audio is gone: 75 % of the turn. The audio fades out with age after the hand passes. */
+const FADE_S = 0.75 * EYE_TURN_S;
 /** The number of fade steps between new audio and gone. */
 const FADE_STEPS = 16;
 
-/**
- * Draws ring eyes and keeps their state.
- *
- * Why: each eye turns onto PTP time with an eased turn. The eye must keep that turn between frames.
- */
+/** Draws the audio eyes. */
 export class ScanalyzerEye {
-  /** Keeps the default ring length in frames. Why: a flow without buffer_length uses it. */
-  constructor(private readonly ringCapacity: number) {}
-
-  /** The turn of each eye onto PTP time (see draw), by canvas and flow. */
-  private ptpTurns = new Map<string, number>();
-
   /**
-   * Gives the turn that puts the write head of a ring at PTP now. PTP is TAI, 37 s ahead of UTC (the clock of this
-   * machine, NTP-disciplined). The period of the ring is its own length. The turn eases toward the target, the shorter
-   * way round.
-   */
-  private ptpTurn(key: string, writeHead: number, len: number, sr: number): number {
-    const TAU = Math.PI * 2;
-    const period = len / sr;
-    const ptp = Date.now() / 1000 + 37;
-    const target = ((ptp % period) / period) * TAU - (writeHead / len) * TAU;
-    const prev = this.ptpTurns.get(key);
-    if (prev === undefined) { this.ptpTurns.set(key, target); return target; }
-    const d = Math.atan2(Math.sin(target - prev), Math.cos(target - prev));
-    // A big step (a new flow on this canvas, a restarted ring) snaps. Small steps ease slowly. The write head moves in
-    // bursts (a block, a poll) while PTP moves each frame, so the target saw-tooths by the time of a block. At 15 % a
-    // frame, the full ring shook (user, 2026-12-07: "as this grows it is jiggling"). After approx. 1 s, only the
-    // steady offset of the two clocks stays.
-    const next = Math.abs(d) > 0.5 ? target : prev + d * 0.02;
-    this.ptpTurns.set(key, next);
-    return next;
-  }
-
-  /**
-   * Draws the radial view of a real MXL ring buffer. The dial does not turn: buffer position 0 is at 3 o'clock,
+   * Draws the radial view of a real MXL ring buffer. The dial does not turn: second 0 is at the top,
    * clockwise. Only the data and the heads move. Each channel is a concentric band (stacked, thinner with more
    * channels), drawn from the min/max bins of the flow. There are two heads: the buffer write head and the meter read
    * head.
@@ -75,12 +48,8 @@ export class ScanalyzerEye {
     const T = this.eyeTheme(canvas);
     // With a dial face, the scale labels are inside the face, so the bands move in a little.
     // The bands are wide: from just outside the hub (flow line + pointer) to just inside the scale labels.
-    // Small dials (ring buffer cards) keep space for the fixed-size scale labels.
-    // Whole-second rings put their numbers in the hub, so the bands go out to the bezel.
-    const hubLabels = !(flow?.packet_frames && flow.buffer_length / flow.packet_frames <= 64);
-    const rOuter = hubLabels
-      ? Math.min(w, h) / 2 - (T.faceMid ? 18 : 15) * k
-      : Math.min((T.faceMid && !compact ? 184 : 198) * k, w / 2 - 32);
+    // The seconds are in the hub, so the bands go out to the bezel.
+    const rOuter = Math.min(w, h) / 2 - (T.faceMid ? 18 : 15) * k;
     const rInner = (compact ? 56 : 76) * k;
     const gridCol = T.grid;
     const writeCol = T.write;
@@ -108,15 +77,12 @@ export class ScanalyzerEye {
       ctx.restore();
     }
 
-    // A fixed dial: buffer position 0 at 3 o'clock, clockwise. Only the data and the heads move.
-    const len = flow?.buffer_length || this.ringCapacity;
-    const rot = 0;
-
     const nCh = flow ? Math.max(1, flow.channel_count || flow.channels?.length || 1) : 2;
     const bandH = (rOuter - rInner) / nCh;
 
-    // 1. The band outlines and the 1 s spokes of buffer position (small eyes: none, only tracks and heads).
+    // 1. The band outlines and the spokes of the 15 seconds (small eyes: none, only tracks and heads).
     const sr = flow?.sample_rate || 48000;
+    const len = flow?.buffer_length || 10 * sr;
     ctx.save();
     if (!compact) {
     ctx.lineWidth = 1;
@@ -126,20 +92,8 @@ export class ScanalyzerEye {
       ctx.arc(cx, cy, rInner + c * bandH, 0, Math.PI * 2);
       ctx.stroke();
     }
-    // Spokes: one for each second, or one for each packet for a test-point ring (10 x packet time).
-    // Packet spokes only when the ring is a few packets (10 x packet). A long ring
-    // (AoIP test points: 10 s of 1 ms packets) keeps one spoke for each second.
-    const pkt = flow?.packet_frames && flow.buffer_length / flow.packet_frames <= 64 ? flow.packet_frames : 0;
-    const dur = flow ? (flow.buffer_length / sr) : 10;
-    // A hard limit: do not draw more spokes and labels than a person can read around the ring.
-    const secs = Math.min(64, pkt ? Math.max(1, Math.round(flow.buffer_length / pkt)) : Math.max(1, Math.round(dur)));
-    const spokeLabel = (s: number) => {
-      if (!pkt) return `${s}`;
-      const ms = (s * pkt * 1000) / sr;
-      return ms >= 1000 ? `${(ms / 1000).toFixed(2)}s` : `${+ms.toFixed(ms < 10 ? 2 : 1)}ms`;
-    };
-    for (let s = 0; s < secs; s++) {
-      const a = (s / secs) * Math.PI * 2 + rot;
+    for (let s = 0; s < EYE_TURN_S; s++) {
+      const a = eyeAngle(s, EYE_TURN_S);
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * (rInner - 4 * k), cy + Math.sin(a) * (rInner - 4 * k));
       ctx.lineTo(cx + Math.cos(a) * (rOuter + 6 * k), cy + Math.sin(a) * (rOuter + 6 * k));
@@ -147,13 +101,13 @@ export class ScanalyzerEye {
       ctx.lineWidth = s === 0 ? 2 : 1;
       ctx.stroke();
       if (!compact) {
-        // Whole seconds are in the hub, as on a clock face. Packet times stay outside the ring.
-        const lr = pkt ? Math.min(rOuter + 17 * k, w / 2 - 17) : rInner - 14 * k;
+        // The seconds are in the hub, as on a clock face.
+        const lr = rInner - 14 * k;
         ctx.font = s === 0 ? 'bold 11px monospace' : '9px monospace';
         ctx.fillStyle = s === 0 ? T.zero : T.label;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(spokeLabel(s), cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
+        ctx.fillText(`${s}`, cx + Math.cos(a) * lr, cy + Math.sin(a) * lr);
       }
     }
     }
@@ -172,53 +126,35 @@ export class ScanalyzerEye {
       return;
     }
 
-    // Each eye is on PTP time (user, 2026-12-03: "all of the eyes synchronized with PTP … at the 10 second mark
-    // all the play heads align"). The dial stays fixed. 0 at 3 o'clock is each whole PTP period of the ring
-    // (10 s rings: each PTP second that ends in 0). The data and heads of the flow turn so that its write head is
-    // at PTP now. The turn is the own offset of the flow, eased, so that the data does not jump between polls.
-    const dRot = this.ptpTurn(`${canvas.id}|${flow.flow_id ?? ''}`, flow.write_head, len, sr);
+    const now = Date.now() / 1000;
+    const track = eyeTrack(flow, now);
 
     // 2. The real min/max bins of each channel, stacked from outer (ch1) to inner (chN).
     ctx.save();
-    ctx.lineWidth = compact ? 1 : 1.3;
     for (let c = 0; c < nCh; c++) {
-      const ch = flow.channels?.[c];
-      if (!ch || !ch.max) continue;
-      const bins = ch.max.length;
       const base = rOuter - (c + 0.5) * bandH;
       const reach = bandH * 0.5;
       ctx.strokeStyle = chCols[c % chCols.length];
-      // Solid (user, 2026-12-13: "the eye should be solid"): each bin's tick is as wide as its share of the circle,
+      // Solid (user, 2026-12-13: "the eye should be solid"): each tick is as wide as its share of the circle,
       // so the ticks touch and the band reads as one filled envelope, not a ring of dots.
+      const group = EyeTrack.group(base, EYE_TURN_S, 1.3);
       ctx.lineCap = 'butt';
-      ctx.lineWidth = Math.max(compact ? 1 : 1.3, ((Math.PI * 2 * base) / bins) * 1.15);
-      // The audio fades with age behind the write head and is gone FADE_S after it was written,
-      // so the ring is empty when the write head comes back around.
-      const paths: Path2D[] = Array.from({ length: FADE_STEPS }, () => new Path2D());
-      for (let b = 0; b < bins; b++) {
-        const mx = Math.max(-1, Math.min(1, ch.max[b] || 0));
-        const mn = Math.max(-1, Math.min(1, ch.min[b] || 0));
-        if (mx === 0 && mn === 0) continue;
-        const pos = ((b + 0.5) / bins) * len;
-        const age = (((flow.write_head - pos) % len) + len) % len / sr;
-        const step = Math.floor((age / FADE_S) * FADE_STEPS);
-        if (step >= FADE_STEPS) continue;
-        const a = ((b + 0.5) / bins) * Math.PI * 2 + dRot;
-        const r0 = base + mn * reach;
-        const r1 = base + Math.max(mx * reach, mn * reach + 0.6);
-        paths[step].moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
-        paths[step].lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-      }
-      paths.forEach((path, i) => {
-        ctx.globalAlpha = 1 - i / FADE_STEPS;
-        ctx.stroke(path);
-      });
-      ctx.globalAlpha = 1;
+      ctx.lineWidth = Math.max(1.3, ((Math.PI * 2 * base * 0.025 * group) / EYE_TURN_S) * 1.15);
+      // The audio fades with age behind the hand and is gone before the hand comes back around.
+      fadeTicks(ctx, FADE_STEPS, (path) => track.each(c, now, FADE_S, group, (t, lo, hi) => {
+        const p = path((now - t) / FADE_S);
+        if (!p) return;
+        const a = eyeAngle(t, EYE_TURN_S);
+        const r0 = base + lo * reach, r1 = base + Math.max(hi * reach, lo * reach + 0.6);
+        p.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        p.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      }));
     }
     ctx.restore();
 
-    const wA = (flow.write_head / len) * Math.PI * 2 + dRot;
-    const mA = (flow.meter_head / len) * Math.PI * 2 + dRot;
+    // The write hand is the clock. The meter hand is behind it by what the meters lag.
+    const wA = eyeAngle(now, EYE_TURN_S);
+    const mA = eyeAngle(now - ((((flow.write_head - flow.meter_head) % len) + len) % len) / sr, EYE_TURN_S);
 
     // 3. The meter read head: an arm across the bands and a pointer at the centre.
     ctx.save();

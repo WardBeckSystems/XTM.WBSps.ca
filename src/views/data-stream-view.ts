@@ -44,6 +44,7 @@ import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
 import { MeterRing } from './meter-ring';
 import { flashCopyResult } from './copy-flash';
 import { ScanalyzerEye } from './scanalyzer-eye';
+import { drawQuadEye } from './quad-eye';
 import { type MeterArt, Tx8 } from '../../WebRouter/src';
 import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { ECHO_FACES } from '../../Echo.WBSps.ca/web';
@@ -406,7 +407,7 @@ export class DataStreamView {
     const vuL = levels?.vuDb ? levels.vuDb[0] : -60.0;
     const vuR = levels?.vuDb ? levels.vuDb[1] : -60.0;
 
-    // The Scanalyzer Audio Eye: the real 10 s ring buffer of the selected flow.
+    // The Scanalyzer Audio Eye: the last 15 s of the selected flow.
     // Lazy: draw it only while the eye is on screen.
     if (this.eyeCanvas && isShown(this.eyeCanvas)) {
       this.drawScanalyzerEye(this.eyeCanvas, eyeFlow, isMcDark, isMcLight, isWbsCa, false);
@@ -554,6 +555,15 @@ export class DataStreamView {
     this.drawScanalyzerEye(canvas, f ?? null, b.contains('theme-mccurdy-dark'), b.contains('theme-mccurdy') || b.contains('theme-mccurdy-light'), (b.contains('theme-wbs-ca') || b.contains('theme-wbs-uk')), true, '');
   }
 
+  /** The flows that an eight-channel eye drew, with the time. Why: the poll asks for their steps while one shows. */
+  private quadAsked = new Map<string, number>();
+  /** Draws the eight-channel eye of `flowId` (quad-eye.ts) into a canvas; no ring gives an empty dial. Why: the S482 audio monitors have one each. */
+  drawQuadEyeFor(canvas: HTMLCanvasElement, flowId: string): void {
+    this.quadAsked.set(flowId, performance.now());
+    const f = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows.find((x: any) => x.flow_id === flowId) : null;
+    drawQuadEye(canvas, f && !f.idle && f.channels?.length ? f : null);
+  }
+
   /** Gives the peak / RMS (dBFS) of each channel of a flow from the rings poll, or null when the TAP is silent or the flow is idle. */
   flowLevels(flowId: string): { peak: number[]; rms: number[] } | null {
     const f = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows.find((x: any) => x.flow_id === flowId) : null;
@@ -571,12 +581,14 @@ export class DataStreamView {
   /** Gives the flows whose rings an eye on screen draws: the lit input, and the test point while it is clipped in. */
   private eyeWants(): string[] {
     // isShown: the state that the IntersectionObserver keeps (#88: checkVisibility made a style recalc in each poll).
-    const shown = [this.container, ...this.eyeHosts].some((h) => !!h?.isConnected && isShown(h.querySelector('canvas')));
-    if (!shown) return [];
+    const shown = [this.container, ...this.eyeHosts].some((h) => !!h?.isConnected && isShown(h.querySelector('canvas:not([data-rx-eye])')));
+    const now = performance.now();
+    const asked = [...this.quadAsked].filter(([, at]) => now - at < 1000).map(([id]) => id);
+    if (!shown) return asked;
     const lit = this.model?.power ? this.model.getSelectedInput() : 0;
     const id = lit ? inputFlowId(inputAssignment(lit)) : null;
     const tp = (this.mxlRings?.flows ?? []).find((f: any) => f.kind === 'testpoint')?.flow_id;
-    return [id, this.selectedFlowId === 'wbs-test-point' ? tp : null].filter((v): v is string => !!v);
+    return [id, this.selectedFlowId === 'wbs-test-point' ? tp : null, ...asked].filter((v): v is string => !!v);
   }
   /** Starts the rings, AES67 and definitions polls. */
   private startRingsPoll(): void {
@@ -1126,6 +1138,6 @@ export class DataStreamView {
   private hudAt = -Infinity;
 
   /** The eye drawer of this view (scanalyzer-eye.ts). */
-  private eye = new ScanalyzerEye(this.RING_CAPACITY);
+  private eye = new ScanalyzerEye();
 
 }

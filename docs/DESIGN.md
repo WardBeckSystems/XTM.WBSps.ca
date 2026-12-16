@@ -883,3 +883,17 @@ role), and who each panel's talk-listen keys reach. The place changing (PLACEMEN
 window) loads it into the MICROCOM production on screen, through the engine the screen uses (Tap, else this browser):
 `src/modules/venue/intercom-show.ts` → `COMS.WBSps.ca/web/mc3.ts loadIntercomShow`. A panel's keys stay in its own key
 places; other key functions are left alone. Once per change.
+
+## Audio eyes (2026-12-16)
+
+One turn is 15 s by the UTC clock, second 0 at the top: the hand is at the top at the top of the hour. A trail is gone
+after 75 % of the turn. The eight-channel eye of the S482 (`src/views/quad-eye.ts`) has four hands a quarter turn apart
+(1/2, 3/4, 5/6, 7/8), 15 s a quadrant, the odd channels in the inner lane and the even ones in the outer lane; a trail is
+gone after 20 %. `src/views/eye-history.ts` keeps the 15 s of each flow. Test: `npm run test:eyes`.
+
+## A module or a rack in a window of its own (2026-12-16)
+
+Hold the maker name of a module (WBS, MXL, MR, top left): the coffee cup shakes for a contribution, and THIS MODULE or
+THE RACK opens in a window that can have any size (`src/app/module-pop.ts`). The card asks; it never locks. The address
+(`?popout&in=<stage>&only=<first>-<last>`) names the places in the rack (`rack-ratio.ts` ONLY). The model number at the
+other end of the strip keeps its own hold. The LOUDNESS chart's settings show only in its panel: touch LOUDNESS.

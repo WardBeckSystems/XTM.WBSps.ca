@@ -28,9 +28,12 @@ const WAYS: [string, string][] = [
 ];
 
 /** The site's cup: a mug, its handle, a saucer, three wisps of steam. */
-const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#1f1e1c" stroke-width="2.2" stroke-linecap="round">' +
+export const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#1f1e1c" stroke-width="2.2" stroke-linecap="round">' +
   '<path d="M9 16h19v9a8 8 0 0 1-8 8h-3a8 8 0 0 1-8-8z" fill="#fbfaf4"/><path d="M28 18h3a4 4 0 0 1 0 8h-3"/><path d="M6 35h25"/>' +
   '<path d="M14 12c-2-2 2-3 0-6M19 12c-2-2 2-3 0-6M24 12c-2-2 2-3 0-6" stroke-width="1.6"/></g></svg>';
+
+/** The links of the four ways. Why: this card and the card of a held maker name (src/app/module-pop.ts) show them. */
+export const donateWays = (): string => WAYS.map(([name, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
 
 const TITLE = 'Make a donation to the WBSps preservation society';
 
@@ -71,8 +74,7 @@ function toggle(cup: HTMLElement): void {
   card.className = 'wbs-cup-card';
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-label', TITLE);
-  card.innerHTML = `<div class="wbs-cup-title">${TITLE}</div>` +
-    WAYS.map(([name, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
+  card.innerHTML = `<div class="wbs-cup-title">${TITLE}</div>` + donateWays();
   document.body.appendChild(card);
   const r = cup.getBoundingClientRect();
   card.style.top = `${Math.round(r.bottom + 6)}px`;

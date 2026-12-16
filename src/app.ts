@@ -55,6 +55,7 @@ import { initRackPan } from './app/rack-pan';
 import { initGestureHints } from './app/gesture-hints';
 import { initNoTapLinks } from './app/no-tap';
 import { initModulePage } from './modules/module-page';
+import { initModulePop } from './app/module-pop';
 import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initNoSound } from './app/no-sound';
 import { initSiteUpdate } from './app/site-update';
@@ -409,7 +410,7 @@ export async function initApp(): Promise<void> {
   if (webRouter && receiversStageEl) {
     if (dataView) dataView.watchEyes(receiversStageEl);
     // built the first time the RECEIVERS show (#39); its page keys come from data-rack-page-names in index.html
-    mountLater(receiversStageEl, () => webRouter.mountReceivers(receiversStageEl, dataView ? (cv, id) => dataView.drawEyeFor(cv, id) : undefined,
+    mountLater(receiversStageEl, () => webRouter.mountReceivers(receiversStageEl, dataView ? (cv, id) => dataView.drawQuadEyeFor(cv, id) : undefined,
       dataView ? (host, id) => {
         // the receivers' own bars in pairs, the scale both sides (meters-in-pairs); the AMS-81's one a fader
         const pairs = host.classList.contains('wr-rxl-meters');
@@ -493,6 +494,7 @@ export async function initApp(): Promise<void> {
   initRackRatio();
   initRackPan();
   initIntercomShows(); // the place's intercom show into the MICROCOM when the place changes
+  initModulePop(); // hold any module's maker name: the coffee cup, and the module or its rack in a window of its own
   initModulePage(); // hold any module's model number: its back end, repo, series and consoles
   initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();

@@ -23,6 +23,7 @@
 const HINTS: [string, string | ((el: Element) => string)][] = [
   ['[data-hold]', 'ENTER: AS A HOLD'],
   ['.wbs-mod-top > span:last-child', 'HOLD: THE BACK END'],
+  [':is(.wbs-mod-top, .dv-m498-top) > span:first-child', 'HOLD: POP OUT THE MODULE OR ITS RACK'],
   ['[data-btn^="INPUT_"]', 'HOLD, RIGHT-CLICK or MENU KEY: CHOOSE ITS INPUT'],
   ['#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob', 'DRAG or WHEEL: TURN · CTRL+CLICK: 0'],
   ['.xtm-monitor-knob', 'DRAG UP / DOWN, WHEEL or ARROWS: TURN · SHIFT: FINE · DOUBLE-CLICK: AS IT STARTS'],

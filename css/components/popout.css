@@ -14,3 +14,11 @@ html.xtm-panel .xtm-panel-logos .footer-style-btn { display: flex !important; fl
 html.xtm-panel .xtm-panel-logos .footer-btn-text { font-size: 9px; }
 html.xtm-panel .xtm-panel-logos svg { width: 70px !important; height: auto !important; max-height: 34px; }
 html.xtm-panel .xtm-panel-logos .footer-btn-text { color: #c9ccd2 !important; font-size: 8px; max-width: 84px; overflow-wrap: anywhere; text-align: center; line-height: 1.15; }
+
+/* Only one module or one rack in the window (src/app/module-pop.ts, rack-ratio.ts ONLY): in the middle, the plate around it */
+html.xtm-only .routing-unit .wbs-bay { justify-content: center !important; align-content: center !important; }
+html.xtm-only .rack-one-part { width: auto !important; min-width: 0 !important; flex: none !important; }
+/* the question about the memory is the console's, not this window's */
+html.xtm-only #wbsConsentBanner { display: none !important; }
+/* a VU / PPM / BAR module alone copies the console's meters (src/app/meters-preview.ts): they are built, off the screen */
+html.xtm-only-settingsStage :is(#visualizerStage, #pod22Wrap) { display: block !important; position: absolute !important; left: -9999px; top: 0; width: 1600px !important; }

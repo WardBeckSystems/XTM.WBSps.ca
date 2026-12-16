@@ -76,7 +76,7 @@
 import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
-import { showRackPage, REF_W, REF_H, PER_RACK } from './rack-ratio';
+import { showRackPage, REF_W, REF_H, PER_RACK, ONLY } from './rack-ratio';
 import { isPending, mountNow, warm } from './lazy-mount';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
@@ -101,6 +101,8 @@ export const PANEL = (PORT_PANEL || (/\/(M494\.[1-8]|M7880\.[1-8]|M7886\.[1-8])\
 const PANEL_VIEW: Record<string, string> = { M494: 'coms', M7880: 'coms', M7886: 'coms' };
 export const POPOUT = new URLSearchParams(location.search).has('popout') || !!PANEL;
 if (POPOUT) document.documentElement.classList.add('xtm-popout');
+// only one module or one rack in the window (rack-ratio.ts ONLY)
+if (ONLY) document.documentElement.classList.add('xtm-only', `xtm-only-${ONLY.stage}`);
 if (PANEL) {
   document.documentElement.classList.add('xtm-panel');
   document.documentElement.dataset.panel = PANEL;
@@ -179,6 +181,22 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
   const w = window.open(url, `xtm-${mode}-${page}`, `popup,width=${Math.min(screen.availWidth, 1800)},height=${Math.min(screen.availHeight, 760)}`);
   w?.focus();
   if (w) w.addEventListener('load', () => { w.document.title = `${name || mode} · XTM`; });
+}
+
+/**
+ * Opens only the pieces `only` (first place, last place, module in it or -1) of the rack `stage` in a window of its own, `w` × `h` px inside
+ * (null: the full view). The user can give the window any size; the modules grow with it.
+ * Why: a held maker name (module-pop.ts; user, 2026-12-16: "pop out to a new screen and be sizable").
+ */
+export function popOutRack(stage: HTMLElement, only: [number, number, number] | null, name: string, w: number, h: number): void {
+  const mode = (Object.keys(STAGES) as LowerUnitMode[]).find((m) => STAGES[m].ids.includes(stage.id));
+  if (!mode) return;
+  const skin = location.hash.slice(1).split('/')[1] || (() => { try { return localStorage.getItem('xtm.mode') || ''; } catch { return ''; } })();
+  const part = only ? `&in=${stage.id}&only=${only[0]}-${only[1]}&across=${stage.dataset.rackAcross || 10}${only[2] < 0 ? '' : `&part=${only[2]}`}` : '';
+  const win = window.open(`${location.pathname}?popout${part}#${mode}${skin ? `/${skin}` : ''}`, `xtm-${stage.id}-${only?.join('_') ?? 'all'}`,
+    `popup,resizable=yes,width=${Math.round(Math.min(screen.availWidth, w))},height=${Math.round(Math.min(screen.availHeight, h))}`);
+  win?.focus();
+  win?.addEventListener('load', () => { win.document.title = `${name || mode.toUpperCase()} · XTM`; });
 }
 
 export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'schematic' | 'statebase' | 'logic' | 'settings';
