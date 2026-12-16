@@ -550,3 +550,33 @@ body.theme-wbs-dark { --wbs-legend: var(--wbs-ink, #e6eaee); }
 
 /* the footer names, light on the dark bar (XTM#154) */
 body.theme-wbs-dark .drawer-toggle { --fv-ink: #a8b3c4; --fv-ink-hover: #f1f5f9; }
+
+/* ═════ the faders: the Renaissance R2K's ═════ */
+/* User, 2026-12-16: "on the ward-beck.com look I would like the faders from the renaissance r2k console", "small green
+   fader taper", "then a full and a mark for unity", "this should replace the text of the values of db". From the silk
+   screen of the R201 (R201SILK.CDR) and the photographs of the console: no dB figures; a green taper left of the slot, its
+   right edge straight, down to a point at off; FULL over it; REF, a green line across the taper and the slot at the
+   fader's own unity (--pgf-ref, pg-fader.css; where unity is the top, the line is the top of the taper). The cap black,
+   a coloured tape still colours it. */
+body.theme-wbs-dark .pgf { isolation: isolate; --r2k: #35a95c; --tp-w: 15px; --tp-r: calc(var(--slot-x) - var(--cap-w) / 2 - 4px);
+  --ref-y: calc(var(--cap-h) / 2 + (1 - var(--pgf-ref, 1)) * (100% - var(--cap-h))); }
+body.theme-wbs-dark .pgf :is(.pgf-scale, .p160-ticks) > *, body.theme-wbs-dark .pgf .pgf-scale-r { display: none; }
+body.theme-wbs-dark .pgf-slot { width: 5px; background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+body.theme-wbs-dark .pgf::before { content: ''; position: absolute; z-index: -1; top: calc(var(--cap-h) / 2); bottom: calc(var(--cap-h) / 2);
+  left: calc(var(--tp-r) - var(--tp-w)); width: var(--tp-w); background: var(--r2k); clip-path: polygon(0 0, 100% 0, 100% 100%, 86% 100%); }
+body.theme-wbs-dark .pgf::after { content: ''; position: absolute; z-index: -1; top: var(--ref-y); height: 3px; border-radius: 1.5px; transform: translateY(-50%);
+  left: calc(var(--tp-r) - var(--tp-w) - 5px); width: calc(var(--tp-w) + var(--cap-w) + 14px); background: var(--r2k); }
+body.theme-wbs-dark .pgf :is(.pgf-scale, .p160-ticks) { top: 0; bottom: 0; left: 0; width: var(--tp-r); }
+body.theme-wbs-dark .pgf :is(.pgf-scale, .p160-ticks)::before, body.theme-wbs-dark .mf-pg .pgf-scale::after { position: absolute; color: var(--wbs-ink, #e6eaee);
+  font: 600 var(--r2k-fs, 11px)/1 'DIN Condensed', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif; white-space: nowrap; }
+body.theme-wbs-dark .pgf :is(.pgf-scale, .p160-ticks)::before { content: 'FULL'; right: 0; top: calc(var(--cap-h) / 2 - 5px); transform: translateY(-100%); }
+/* REF at the right end of its line, where there is room for the word (the M470F, the sub groups, the GCAs); on the others the line alone */
+body.theme-wbs-dark .mf-pg .pgf-scale::after { content: 'REF'; left: calc(100% + var(--cap-w) + 15px); top: var(--ref-y); transform: translateY(-50%); }
+/* with no figures the slot goes right, to give the taper its room */
+body.theme-wbs-dark .pgf.mf-pg { --slot-x: calc(50% + 2px); }
+body.theme-wbs-dark .sg-fm > .pgf.mf-pg { --slot-x: calc(50% + 7px); }
+body.theme-wbs-dark .pgf.p160-pg { --slot-x: 64%; --tp-w: 9px; --r2k-fs: 9px; }
+body.theme-wbs-dark .pgf.p160-pg::after { left: calc(var(--tp-r) - var(--tp-w)); width: calc(var(--tp-w) + var(--cap-w) + 6px); }
+body.theme-wbs-dark .pgf.wr-pg { --tp-w: 10px; --r2k-fs: 8px; }
+body.theme-wbs-dark .pgf.wr-pg::after { left: calc(var(--tp-r) - var(--tp-w) - 2px); width: calc(var(--tp-w) + var(--cap-w) + 8px); }
+body.theme-wbs-dark .pgf[data-cap="masking"] { --cap-fill: #222; }

@@ -214,6 +214,10 @@ rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 - **Middle line:** always 3 × a groove's thickness (6 units to 2), centred on the mark; white, but thick black on the white cap.
 - **Colour:** the channel's masking tape (`data-cap`): masking = cream, then white, yellow, red, orange, green, blue, violet;
   no tape colour on the module = black. No dust or grime.
+- **Ward-Beck.com: the Renaissance R2K's faders** (`css/themes/wbs-com.css`; from the R201 silk screen): no dB figures. A
+  green taper left of the slot, its right edge straight, down to a point at off; FULL over it; the unity mark a green line
+  across the taper and the slot (`--pgf-ref`), with the word REF where there is room. Unity is the top of every fader but
+  the AMS-81's. The cap under masking tape is black there; a coloured tape still colours it.
 
 ### Loudness as modules
 

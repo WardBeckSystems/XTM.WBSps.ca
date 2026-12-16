@@ -136,7 +136,7 @@ const GROUPS: [string, Row[]][] = [
         const f = cell.querySelector<HTMLElement>('.pgf')!;
         f.querySelector('input')!.addEventListener('input', (e) => f.style.setProperty('--pos', (e.target as HTMLInputElement).value));
       },
-      css: 'css/components/pg-fader.css (.pgf)', builder: 'PG_CAP + installPgDefs() src/modules/pg-fader.ts', states: '--pos 0…1 (drag it)' },
+      css: 'css/components/pg-fader.css (.pgf)', builder: 'PG_CAP + installPgDefs() src/modules/pg-fader.ts', states: '--pos 0…1 (drag it); on Ward-Beck.com the R2K taper, FULL and the REF line (--pgf-ref) in place of the dB figures' },
     { name: 'P&G fader cap, by tape colour', demo: (cell) => {
         installPgDefs();
         cell.innerHTML = `<div class="cl-row">${['', 'masking', 'white', 'yellow', 'red', 'orange', 'green', 'blue', 'violet'].map((c) => `<div class="pgf cl-cap"${c ? ` data-cap="${c}"` : ''} title="${c || 'black (no tape colour)'}" style="--pos:.5"><i class="pgf-slot"></i>${PG_CAP}</div>`).join('')}</div>`;
@@ -281,8 +281,9 @@ const PAGE_CSS = `
   .cl-dvled { display: inline-block; }
   .sz-mod.cl-sz { width: 160px; height: auto; }
   .cl-knobs .xtm-monitor-knob, .cl-knobs .xtm-hp-knob { display: inline !important; }
-  .cl-pgf { height: 220px; width: 70px; }
+  .cl-pgf { height: 220px; width: 110px; }
   .cl-cap { --slot-x: 50%; height: 110px; width: 50px; }
+  .cl-cap::before, .cl-cap::after { display: none !important; }
   .cl-ams { height: 260px; width: 80px; display: flex; }
   .cl-pod { width: 60px; height: 200px; }
   .cl-sqvu { width: 140px; height: 140px; }
