@@ -18,7 +18,7 @@ import { build } from 'rolldown';
 
 const out = join(mkdtempSync(join(tmpdir(), 'eyes-')), 'e.mjs');
 await build({ input: new URL('../src/views/eye-history.ts', import.meta.url).pathname, output: { file: out }, logLevel: 'silent' });
-const { EyeTrack, eyeAngle, EYE_TURN_S, QUAD_TURN_S } = await import(out);
+const { EyeTrack, eyeAngle, eyeLanes, fitText, EYE_TURN_S, QUAD_TURN_S } = await import(out);
 const TOP = -Math.PI / 2, near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} is not ${b}`);
 
 test('clock: the hands are at the top at the top of the hour', () => {
@@ -27,6 +27,19 @@ test('clock: the hands are at the top at the top of the hour', () => {
   for (const s of [15, 30, 45, 60]) near(eyeAngle(hour + s, EYE_TURN_S), TOP);
   near(eyeAngle(hour + 15, QUAD_TURN_S), 0); // a quadrant in 15 s, clockwise: the right
   near(eyeAngle(hour + 30, QUAD_TURN_S), Math.PI / 2);
+});
+
+test('lanes: more than one pair goes into swim lanes, two channels a hand', () => {
+  const of = (n) => { const l = eyeLanes(n); return [l.hands, l.used, l.per]; };
+  assert.deepEqual([1, 2, 3, 4, 6, 8, 9, 16].map(of), [[1, 1, 2], [1, 1, 2], [4, 2, 2], [4, 2, 2], [4, 3, 2], [4, 4, 2], [8, 5, 2], [8, 8, 2]]);
+  for (const n of [17, 32, 64]) { const l = eyeLanes(n); assert.ok(l.hands === 8 && l.used * l.per >= n && l.used <= 8, `${n}`); }
+});
+
+test('text: a cut label always ends, also when the … is wide', () => {
+  const ctx = { measureText: (t) => ({ width: [...t].reduce((w, l) => w + (l === '…' ? 30 : 10), 0) }) };
+  assert.equal(fitText(ctx, 'ABB-1', 50), 'ABB-1');
+  assert.equal(fitText(ctx, 'Ward-Beck ABB-1', 100), 'Ward-Be…');
+  assert.ok(fitText(ctx, 'Ward-Beck', 0).length <= 3);
 });
 
 /** A 2 s ring of 80 steps: a click of one step at each second `t`, loud `t % 7 + 1` tenths. */

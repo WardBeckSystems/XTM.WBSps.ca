@@ -9,7 +9,8 @@
  * data-stream-view.ts uses it for the big eye, the eye of the MXL face and the input rings.
  */
 
-import { EyeTrack, eyeTrack, eyeAngle, fadeTicks, EYE_TURN_S } from './eye-history';
+import { EyeTrack, eyeTrack, eyeAngle, eyeLanes, fadeTicks, fitText, EYE_TURN_S } from './eye-history';
+import { drawQuadEye } from './quad-eye';
 
 /** The age in s after which the audio is gone: 75 % of the turn. The audio fades out with age after the hand passes. */
 const FADE_S = 0.75 * EYE_TURN_S;
@@ -20,8 +21,8 @@ const FADE_STEPS = 16;
 export class ScanalyzerEye {
   /**
    * Draws the radial view of a real MXL ring buffer. The dial does not turn: second 0 is at the top,
-   * clockwise. Only the data and the heads move. Each channel is a concentric band (stacked, thinner with more
-   * channels), drawn from the min/max bins of the flow. There are two heads: the buffer write head and the meter read
+   * clockwise. Only the data and the heads move. One or two channels are concentric bands; more are
+   * swim lanes (quad-eye.ts), drawn from the min/max bins of the flow. There are two heads: the buffer write head and the meter read
    * head.
    *
    * Why: the Scanalyzer eye shows where the audio is in the ring and where the meters read it.
@@ -78,6 +79,11 @@ export class ScanalyzerEye {
     }
 
     const nCh = flow ? Math.max(1, flow.channel_count || flow.channels?.length || 1) : 2;
+    // More than one pair: swim lanes, two channels a hand (the rule of eyeLanes).
+    if (flow && eyeLanes(nCh).hands > 1) {
+      drawQuadEye(canvas, flow, undefined, compact ? '' : label);
+      return;
+    }
     const bandH = (rOuter - rInner) / nCh;
 
     // 1. The band outlines and the spokes of the 15 seconds (small eyes: none, only tracks and heads).
@@ -200,9 +206,7 @@ export class ScanalyzerEye {
         const y = (24 + i * 12) * k;
         const half = Math.sqrt(Math.max(0, (rInner - 22 * k) ** 2 - (y + 5 * k) ** 2));
         ctx.font = `${i === 0 ? 'bold ' : ''}${Math.round(9 * k)}px monospace`;
-        let t = ln;
-        while (t.length > 3 && ctx.measureText(t).width > half * 2) t = t.slice(0, -2) + '…';
-        ctx.fillText(t, cx, cy + y);
+        ctx.fillText(fitText(ctx, ln, half * 2), cx, cy + y);
       });
       ctx.restore();
     }

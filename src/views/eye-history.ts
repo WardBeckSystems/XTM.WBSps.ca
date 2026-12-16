@@ -19,6 +19,20 @@
 export const EYE_TURN_S = 15;
 /** One turn of the eight-channel eye, in s: 15 s for each quadrant. */
 export const QUAD_TURN_S = 60;
+/**
+ * Gives the swim lanes of an eye for `channels` channels: the hands (each a lane of the clock with its share of the turn)
+ * and the channels of each hand.
+ *
+ * Why: the rule of each eye (user, 2026-12-16: "anything more than 1 should be put into a swim lane until there are 2 per
+ * swim lane … a rule of the eye and channel counts"). One pair has one hand. More go on as a pool's pace clock does: a
+ * hand for each pair, two channels a hand. Four hands to 8 channels, eight to 16; more than that go deeper.
+ */
+export function eyeLanes(channels: number): { hands: number; used: number; per: number } {
+  const hands = channels <= 2 ? 1 : channels <= 8 ? 4 : 8;
+  const per = Math.max(2, 2 * Math.ceil(channels / (2 * hands)));
+  return { hands, used: Math.ceil(channels / per), per };
+}
+
 /** The length of one kept step, in s, and how many are kept (15 s). */
 const STEP_S = 0.025;
 const STEPS = Math.ceil(EYE_TURN_S / STEP_S);
@@ -132,6 +146,19 @@ export function eyeTrack(flow: EyeFlow, now: number): EyeTrack {
   k.at = now;
   k.t.take(flow, now);
   return k.t;
+}
+
+/**
+ * Gives `text` cut to at most `width` px, with … at its end when it is cut.
+ *
+ * Why: it counts the kept letters down, so it always ends. The loop before it put the … back on at each turn: in a page
+ * without a charset the … is three letters, the text grew for ever and took all the memory (2026-12-16).
+ */
+export function fitText(ctx: { measureText(t: string): { width: number } }, text: string, width: number): string {
+  if (ctx.measureText(text).width <= width) return text;
+  let n = text.length - 1;
+  while (n > 2 && ctx.measureText(text.slice(0, n) + '…').width > width) n--;
+  return text.slice(0, Math.max(0, n)) + '…';
 }
 
 /** Draws ticks that fade with age: one path for each of `steps` ages. Why: one stroke for each age is fast. */
