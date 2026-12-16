@@ -440,9 +440,6 @@ body.theme-wbs-ca .wr-rx-pair.wbs-bay .wr-rx-card :is(.wr-rx-pick, .wr-rx-in) {
   color: #111;
   border-color: #9a968a;
 }
-body.theme-wbs-ca .wr-rx-pair.wbs-bay .wr-ams-btn span {
-  color: #2a2b2a;
-}
 body.theme-wbs-ca .wr-hp-leds circle:not(.lit) {
   fill: #b9b5a6;
   stroke: #8c897b;
