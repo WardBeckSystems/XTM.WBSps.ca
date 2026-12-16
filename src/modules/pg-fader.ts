@@ -30,7 +30,9 @@ const PG_CAP_ART = (() => {
   const ribs = [15, 21, 33, 46, 77, 90, 102, 108].map((y) => `<rect y="${y}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${y + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
   const end = (d: string) => `<path d="${d}" fill="url(#pgfCapEnd)" opacity=".85"/>`;
   // The ends curve a little into the cap (user, 2026-12-08: "this need to curve slightly inward into the fader").
-  const body = 'M0 0Q40.25 8 80.5 0V126Q40.25 118 0 126Z';
+  // The sides are cupped a little, )( , for the fingers (user, 2026-12-16: "on the sides of the faders they need to be
+  // cupped a little )("): 4.5 of 80.5 at the middle. The grooves and the white line stop at the cupped edge (pgfCapClip).
+  const body = 'M0 0Q40.25 8 80.5 0Q71.5 63 80.5 126Q40.25 118 0 126Q9 63 0 0Z';
   // The dirt of a worn cream cap: specks and smudges, more at the ends of the grooves (user, 2026-12-08).
   // A fixed seed gives the same specks at each load.
   let seed = 7;
@@ -39,11 +41,11 @@ const PG_CAP_ART = (() => {
     const x = 3 + rnd() * 74.5, y = 6 + rnd() * 114, r = 0.35 + rnd() * rnd() * 1.6;
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" opacity="${(0.25 + rnd() * 0.5).toFixed(2)}"/>`;
   }).join('') + `<ellipse cx="14" cy="96" rx="9" ry="5" opacity=".12"/><ellipse cx="62" cy="30" rx="11" ry="4" opacity=".1"/>`;
-  return `<symbol id="pgfCap" viewBox="0 0 80.5 126">`
+  return `<clipPath id="pgfCapClip"><path d="${body}"/></clipPath><symbol id="pgfCap" viewBox="0 0 80.5 126">`
     + `<path class="pgf-body" d="${body}" style="fill: var(--cap-fill, url(#pgfCapBody))"/>`
     + end('M5 4Q40.25 16 75.5 4L73 8.5Q40.25 19 7.5 8.5Z') + end('M5 122Q40.25 110 75.5 122L73 117.5Q40.25 107 7.5 117.5Z')
-    + ribs
-    + `<rect y="61" width="80.5" height="3.2" fill="#e8e5de" opacity=".92"/><rect y="64.2" width="80.5" height="1.8" fill="#0f0f0f" opacity=".65"/>`
+    + `<g clip-path="url(#pgfCapClip)">${ribs}`
+    + `<rect y="61" width="80.5" height="3.2" fill="#e8e5de" opacity=".92"/><rect y="64.2" width="80.5" height="1.8" fill="#0f0f0f" opacity=".65"/></g>`
     + `<g class="pgf-grime" fill="#4a3f2c" style="display: var(--cap-grime, none)">${grime}</g>`
     + `<path class="pgf-shade" d="${body}" fill="url(#pgfCapShade)"/>`
     + `<path d="${body}" fill="none" stroke="#121212" stroke-width="1"/></symbol>`;
