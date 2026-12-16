@@ -19,6 +19,7 @@ anything Ctrl does can be undone by a plain click or another Ctrl-click.
 | Where | Ctrl-click does | Plain click does | Code |
 |---|---|---|---|
 | XTM-4 sensitivity / DR knob (WBS) | Sensitivity to 0 dB (CARD IN / SYST OUT). In TEST GEN: POD-33 to −18 dBFS (0 VU), never full scale | Turn by drag / wheel | `src/views/xtm/runtime/pointer.ts` → `SENS_ZERO` → `XtmModel.sensitivityToZero()` |
+| Every P&G fader (M470F, SUMMING, GCA, AUTOFADER, AMS-81) | Back to unity, its −15 mark, the factory setting (2026-12-16). It can raise a fader that is below the mark: the user's own exception to rule 4 | Drag; double-click = the same (AUTOFADER: back to the keys) | `src/modules/ctrl-reset.ts` → each rack's `dblclick` |
 | McCurdy attenuator knob | The attenuator step that reads 0 dB on its scale | Turn by drag / wheel | same |
 | XTM-4 MONITOR knob (the system volume, like the keyboard keys) | System volume to 0 | Turn by drag / wheel; double-click = 70 % | `src/views/xtm/controls/monitor-knob.ts` |
 | Footer logos (Ward-Beck.ca, .com, McCurdyRadio.ca, .com) | Background only steps .ca → .com → Radio.ca → Radio.com; meters and layout stay | Whole house look (and clears the background override) | `index.html` `switchOrCycleTab(mode, event)`, `css/base/viewport.css` |

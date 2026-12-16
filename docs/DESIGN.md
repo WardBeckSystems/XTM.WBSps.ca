@@ -211,13 +211,17 @@ rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 - **Top and bottom:** flat and straight, never a curved highlight ("not a finger nail"). Each end face falls sharply to the
   panel: a hard edge, then a short face going dark. No bright line on that edge: it reads as one more groove.
 - **From the middle out:** the middle line, three grooves, the sharp fall. Both halves the same.
+- **The scale, on every fader** (user, 2026-12-16: "across all things 0 is the top and -15 is unity and the starting
+  point"): 0 at the top, −15 is unity and where a fader starts, ∞ at the bottom; so 15 dB in hand. Ctrl + click: back to
+  −15 (the factory setting). In the TAP and its API the level is the gain: 0 dB = unity, +15 the top (`FADER_RANGE`; the
+  taper in `faders.ts FADER_TAPER`, `PG_UNITY` in `pg-fader.ts`, the MIDI layer's `TAPER`).
 - **Middle line:** always 3 × a groove's thickness (6 units to 2), centred on the mark; white, but thick black on the white cap.
 - **Colour:** the channel's masking tape (`data-cap`): masking = cream, then white, yellow, red, orange, green, blue, violet;
-  no tape colour on the module = black. No dust or grime.
+  no tape colour on the module = black. The AMS-81's caps take the swim lanes' colours, its pair's hand in the S482's eye:
+  1/2 red, 3/4 green, 5/6 blue, 7/8 orange (`--eye-hand1…4`; user, 2026-12-16). No dust or grime.
 - **Ward-Beck.com: the Renaissance R2K's faders** (`css/themes/wbs-com.css`; from the R201 silk screen): no dB figures. A
   green taper left of the slot, its right edge straight, down to a point at off; FULL over it; the unity mark a green line
-  across the taper and the slot (`--pgf-ref`), with the word REF where there is room. Unity is the top of every fader but
-  the AMS-81's. The cap under masking tape is black there; a coloured tape still colours it.
+  across the slot and the taper, black inside the taper (`--pgf-ref`), with the word REF where there is room. The cap under masking tape is black there; a coloured tape still colours it.
 
 ### Loudness as modules
 

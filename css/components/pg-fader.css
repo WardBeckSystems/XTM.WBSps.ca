@@ -33,9 +33,9 @@
 .pgf[data-cap="blue"] { --cap-col: #4486d6; }
 .pgf[data-cap="violet"] { --cap-col: #9264cf; }
 
-/* where unity (0 dB) is on the travel, 0 … 1, for a theme that marks it (Ward-Beck.com's REF): the top, but on the AMS-81
-   (ams81.ts pgPos(0): 16 of its 31 dB) */
-.pgf { --pgf-ref: 1; }
+/* where unity (0 dB) is on the travel, 0 … 1, for a theme that marks it (Ward-Beck.com's REF): the −15 mark of every
+   fader (pg-fader.ts PG_UNITY); the AMS-81's scale is linear (ams81.ts pgPos(0): 16 of its 31 dB) */
+.pgf { --pgf-ref: 0.6315; }
 .wr-pg.pgf { --pgf-ref: 0.516; }
 
 /* a finger on a fader moves the fader, never the page (touch audit, 2026-12-12) */

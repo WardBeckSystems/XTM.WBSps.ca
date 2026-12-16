@@ -55,6 +55,13 @@ const PG_CAP_ART = (() => {
     + `<path class="pgf-shade" d="${body}" fill="url(#pgfCapShade)"/>`
     + `<path d="${body}" fill="none" stroke="#121212" stroke-width="1"/></symbol>`;
 })();
+/**
+ * Where unity is on the travel of the P&G fader (0 bottom … 1 top): its −15 mark, with 0 at the top.
+ *
+ * Why: user, 2026-12-16: "across all things 0 is the top and -15 is unity and the starting point". The same place as in
+ * the taper of the console (Faders.WBSps.ca/web/faders.ts FADER_TAPER) and of the MIDI layer (map.rs TAPER).
+ */
+export const PG_UNITY = 0.6315;
 /** The cap of one fader: a copy (<use>) of the symbol. Why: each fader puts this into its markup. */
 export const PG_CAP = `<svg class="pgf-cap" viewBox="0 0 80.5 126" aria-hidden="true"><use href="#pgfCap"/></svg>`;
 /**
