@@ -564,6 +564,15 @@ APK.audio keeps its own buckets.
      for a preset (A – D).
    - **The LED is the state:** lit and glowing = on, a dull window = off. The cap does not change its colour.
    - Controls → "LED push button" in the style guide shows it live.
+11. **CH ON on Ward-Beck.com is the Renaissance's Dialight** (`.wr-chon`, css/themes/wbs-com.css; user, 2026-12-16: "look
+   at the big red Dialights"): the big square lamp key of the M901, a black bevelled bezel and a red lens with round
+   corners. Lit = bright red that spills on the panel, off = dark red glass. CH ON is printed on the lens.
+12. **PAN, PUSH and PICK have their silk screens in every look** (`PAN_LAW`, `PUSH_LAW`, `PICK_LAW`, WebRouter/src/ams81.ts;
+   user, 2026-12-16, from the user's drawings), in the ink of the module's lettering, on the M470F, the AMS-81 (PAN) and the M456B:
+   - **PAN / BAL:** 0 over the knob, an arc to each side that grows to L and to R.
+   - **PUSH:** the same a quarter turn on: 0 at the right, F (front, closer) over the knob, B (back, away) under it.
+   - **PICK:** 0 at the right, an arrow up to C (ceiling) and one down to F (floor), a line for the ceiling and the floor.
+   - The pointer agrees with the print: PUSH and PICK rest at 3 o'clock (`pushRot`).
 
 ## 5. Signals
 

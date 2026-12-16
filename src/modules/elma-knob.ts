@@ -9,4 +9,4 @@
  * Used by: Faders.WBSps.ca/web/M470F.ts, Faders.WBSps.ca/web/summing.ts, A566.WBSps.ca/web/a566-module.ts.
  */
 
-export { ELMA_KNOB, ELMA_GAIN } from '../../WebRouter/src/ams81';
+export { ELMA_KNOB, ELMA_GAIN, PAN_LAW, PUSH_LAW, PICK_LAW, pushRot } from '../../WebRouter/src/ams81';

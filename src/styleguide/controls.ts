@@ -51,7 +51,7 @@ installFormNames();
 import { MC_PHASE_WINDOW } from '../../Phase.WBSps.ca/web/skins/mccurdy/phase-window';
 import { lookOf } from '../core/looks';
 import { Pod22Micro, pairFrame } from '../../POD22.WBSps.ca/web/pod22-micro';
-import { ELMA_KNOB, mixStrip } from '../../WebRouter/src/ams81';
+import { ELMA_KNOB, PAN_LAW, PUSH_LAW, PICK_LAW, mixStrip } from '../../WebRouter/src/ams81';
 
 /** The seven themes: mode, visible name, body classes. Why: the same classes that index.html applyMode puts on the body. */
 const THEMES: [string, string, string[]][] = [
@@ -128,6 +128,8 @@ const GROUPS: [string, Row[]][] = [
       css: 'inline SVG', builder: 'renderMcCurdyRangeSwitch() src/views/xtm/controls/mccurdy-range-switch.ts', states: 'low · high' },
   ]],
   ['Knobs, faders and wheels', [
+    { name: 'PAN, PUSH and PICK silk screens', demo: `<div class="cl-row" style="gap:44px;padding:24px 30px">${[[PAN_LAW, 0], [PUSH_LAW, 90], [PICK_LAW, 90]].map(([law, rot]) => `<div class="wr-pan" style="--rot:${rot}deg">${law}${ELMA_KNOB}</div>`).join('')}</div>`,
+      css: 'web-router.css (.wr-panlaw)', builder: 'PAN_LAW, PUSH_LAW, PICK_LAW, pushRot() WebRouter/src/ams81.ts', states: 'L 0 R · F 0 B (front, back) · C 0 F (ceiling, floor)' },
     { name: 'Elma knob (pan / aux / sens)', demo: `<div class="cl-row"><div class="wr-pan" style="--rot:-90deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="-0.67"></div><div class="wr-pan" style="--rot:0deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="0"></div><div class="wr-pan" style="--rot:120deg">${ELMA_KNOB}<input type="range" class="wr-mix-pan" min="-1" max="1" step="0.05" value="0.9"></div></div>`,
       css: 'web-router.css (.wr-pan)', builder: 'ELMA_KNOB WebRouter/src/ams81.ts', states: '--rot angle' },
     { name: 'P&G fader', demo: (cell) => {

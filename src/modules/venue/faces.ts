@@ -23,6 +23,7 @@ import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient, type PlaceProps } f
 import { PROPS } from './props';
 import { layersHtml, banksHtml } from './layers';
 import type { Place } from './set';
+import { PAN_LAW, PUSH_LAW, PICK_LAW, pushRot } from '../elma-knob';
 
 /** The width of one module panel in mm. */
 export const STRIP = 40.64;
@@ -47,12 +48,13 @@ export const masterKnob = (): PanelKnob => ({
  */
 const three = (key: 'pan' | 'push' | 'pull', x: number, label: string): PanelKnob => ({
   kind: 'knob', key, label, at: [x, 41], d: 7, min: -1, max: 1, step: 0.02, unit: '', scale: [], fmt: (v: number) => v.toFixed(2),
+  arc: key === 'pan' ? [-135, 135] : [pushRot(-1), pushRot(1)],
 });
 /** The PAN / PUSH / PICK knobs of the position panel. */
 export const PPP = {
   pan: three('pan', STRIP / 2 - 12, 'PAN: left … right'),
-  push: three('push', STRIP / 2, 'PUSH: closer … away'),
-  pull: three('pull', STRIP / 2 + 12, 'PICK: up off the floor (left) … down (right)'),
+  push: three('push', STRIP / 2, 'PUSH: F front, closer … B back, away'),
+  pull: three('pull', STRIP / 2 + 12, 'PICK: C ceiling … F floor'),
 };
 /** Gives the PUSH of a position from its depth y (the [far, near] of the place). yOfPush is the inverse (as pushOf / depthOf on the M470F). */
 export const pushOfY = (y: number, [far, near]: [number, number]) => Math.max(-1, Math.min(1, 1 - (2 * (y - far)) / (near - far)));
@@ -71,8 +73,9 @@ const positionPanel: Panel = {
     { kind: 'push', key: 'next', label: 'the next position', at: [cx + 9, 89], d: 7, colour: 'black' },
     { kind: 'text', at: [cx + 9, 82.5], s: 'NEXT', size: 2.1 },
     { ...levelKnob(), at: [cx, 67] }, { kind: 'text', at: [cx, 52.5], s: 'LEVEL', size: 2.1 },
+    { kind: 'html', key: 'panlaw', at: [cx - 12, 41], w: 9 }, { kind: 'html', key: 'pushlaw', at: [cx, 41], w: 9 }, { kind: 'html', key: 'picklaw', at: [cx + 12, 41], w: 9 },
     PPP.pan, PPP.push, PPP.pull,
-    { kind: 'text', at: [cx - 12, 35], s: 'PAN', size: 1.9 }, { kind: 'text', at: [cx, 35], s: 'PUSH', size: 1.9 }, { kind: 'text', at: [cx + 12, 35], s: 'PICK', size: 1.9 },
+    { kind: 'text', at: [cx - 12, 31.5], s: 'PAN', size: 1.9 }, { kind: 'text', at: [cx, 31.5], s: 'PUSH', size: 1.9 }, { kind: 'text', at: [cx + 12, 31.5], s: 'PICK', size: 1.9 },
     { kind: 'led', label: 'the position has signal', at: [cx - 11, 24], colour: 'green', meter: 'sig' },
     { kind: 'push', key: 'on', label: 'the position ON (off: it stands but is not heard)', at: [cx, 24], d: 8, colour: 'white' },
     { kind: 'text', at: [cx, 16.5], s: 'ON', size: 2.1 },
@@ -124,6 +127,7 @@ export function positionHtml(c: PlaceClient, props: PlaceProps, n: number, depth
     name: `<span class="vn-name" data-vn-name="${n}" role="button" tabindex="0" title="Name position ${n}"></span>`,
     in: pick(c, n, p.flow, p.label),
     what: what(props, n),
+    panlaw: PAN_LAW, pushlaw: PUSH_LAW, picklaw: PICK_LAW,
   };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="pos">
     <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${n}" title="${esc(c.s.error || `M456B POSITION ${n}: the one picked`)}">
