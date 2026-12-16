@@ -2,7 +2,7 @@
 /**
  * The coffee cup of the preservation society, at the right of the 5.1 strip in the POD-22: the WBSps.ca site's cup
  * (tools/pipeline/wbs_scan.js), with the same shake when the pointer rests. A click opens "Make a donation to the WBSps
- * preservation society": HARDWARE, SOFTWARE, DOCUMENTATION (an offer on the society's GitHub) and PAYPAL.
+ * preservation society": HARDWARE, SOFTWARE, DOCUMENTATION (an offer on the society's GitHub), BUY A MUG and PAYPAL (both to PayPal).
  *
  * Why: the user asked for it (user, 2026-12-14: "right here on the right side beside the vertical vu meters I would like
  * the coffee cup from the preservation society", "that jiggles and links to a 'Make a donation to the WBSps
@@ -15,12 +15,16 @@ const offer = (kind: string): string =>
   `https://github.com/WardBeckSystems/preservation-society/issues/new?title=${encodeURIComponent(`Donation: ${kind}`)}` +
   `&body=${encodeURIComponent(`I would like to donate ${kind} to the WBSps preservation society.\n\nWhat it is:\n\nWhere it is:\n`)}`;
 
-/** The four ways to give. */
+/** The society's PayPal page. Why: a gift of money and a mug are both paid there. */
+const PAYPAL = 'https://paypal.me/APKaudio';
+
+/** The five ways to give. BUY A MUG: the user asked for it (user, 2026-12-16: "buy a mug should be an option and it should go to the pay pal as well"). */
 const WAYS: [string, string][] = [
   ['HARDWARE', offer('hardware')],
   ['SOFTWARE', offer('software')],
   ['DOCUMENTATION', offer('documentation')],
-  ['PAYPAL', 'https://paypal.me/APKaudio'],
+  ['BUY A MUG', PAYPAL],
+  ['PAYPAL', PAYPAL],
 ];
 
 /** The site's cup: a mug, its handle, a saucer, three wisps of steam. */
@@ -59,7 +63,7 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   return cup;
 }
 
-/** The donation card under the cup: the title and the four ways. A second click, Esc or a click outside closes it. */
+/** The donation card under the cup: the title and the five ways. A second click, Esc or a click outside closes it. */
 function toggle(cup: HTMLElement): void {
   const open = document.querySelector('.wbs-cup-card');
   if (open) { open.remove(); return; }
