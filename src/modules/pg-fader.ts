@@ -23,7 +23,7 @@ import { TAPE_COLOURS } from './masking-tape';
  *
  * Why: the user asked for one drawing (user, 2026-12-11: "render one, copy it paste it"). A cap has approx. 95
  * elements, and the page has many faders (#65). Custom properties set what is different on each cap:
- * --cap-fill (the body) and --cap-grime (the specks of the worn cream cap).
+ * --cap-fill (the body), --cap-line and --cap-line-edge (the middle line: black on the white cap) and --cap-grime (the specks of the worn cream cap).
  */
 const PG_CAP_ART = (() => {
   // The grooves: a light ridge, then its shadow, from the drawing. The middle groove is the white line,
@@ -48,7 +48,7 @@ const PG_CAP_ART = (() => {
   return `<clipPath id="pgfCapClip"><path d="${body}"/></clipPath><symbol id="pgfCap" viewBox="0 0 80.5 126">`
     + `<path class="pgf-body" d="${body}" style="fill: var(--cap-fill, url(#pgfCapBody))"/>`
     + `<g clip-path="url(#pgfCapClip)">${bevel}${ribs}`
-    + `<rect y="60" width="80.5" height="6" fill="#e8e5de" opacity=".92"/><rect y="66" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/></g>`
+    + `<rect y="60" width="80.5" height="6" style="fill: var(--cap-line, #e8e5de)" opacity=".92"/><rect y="66" width="80.5" height="1.5" style="fill: var(--cap-line-edge, #0f0f0f)" opacity=".65"/></g>`
     + `<g class="pgf-grime" fill="#4a3f2c" style="display: var(--cap-grime, none)">${grime}</g>`
     + `<path class="pgf-shade" d="${body}" fill="url(#pgfCapShade)"/>`
     + `<path d="${body}" fill="none" stroke="#121212" stroke-width="1"/></symbol>`;

@@ -24,7 +24,8 @@
 .pgf[data-cap="masking"] { --cap-col: #ddd2b4; }
 /* no dust on the caps (user, 2026-12-13: "take the dust off the fader caps"): the grime stays off in every theme */
 .pgf[data-cap="masking"] { --cap-grime: none; }
-.pgf[data-cap="white"] { --cap-col: #f6f6f3; }
+/* the white cap's middle line is black, as thick as the white line of the others (user, 2026-12-16: "the white one need to have a thicker black line") */
+.pgf[data-cap="white"] { --cap-col: #f6f6f3; --cap-line: #0f0f0f; --cap-line-edge: #fff; }
 .pgf[data-cap="yellow"] { --cap-col: #f3d53a; }
 .pgf[data-cap="red"] { --cap-col: #d8402c; }
 .pgf[data-cap="orange"] { --cap-col: #ec8526; }
