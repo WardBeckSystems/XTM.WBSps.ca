@@ -57,6 +57,7 @@ export const VIEW_CSS = [
   { css: 'NMOS-Explorer.WBSps.ca/web/nmos-explorer.css', dir: 'NMOS-Explorer.WBSps.ca/web' },
   { css: 'Browser.WBSps.ca/web/browser.css', dir: 'Browser.WBSps.ca/web' },
   { css: 'Stream-Deck.WBSps.ca/web/streamdeck.css', dir: 'Stream-Deck.WBSps.ca/web' },
+  { css: 'Touch-Panel-Builder.WBSps.ca/web/touchpanel.css', dir: 'Touch-Panel-Builder.WBSps.ca/web' },
   { css: 'RPC.WBSps.ca/web/rpc.css', dir: 'RPC.WBSps.ca/web' },
   { css: 'Statebase.WBSps.ca/web/statebase.css', dir: 'Statebase.WBSps.ca/web', skip: ['statebase.ts'] },
   { css: 'NMOS-IS-04.WBSps.ca/web/is04.css', dir: 'NMOS-IS-04.WBSps.ca/web' },

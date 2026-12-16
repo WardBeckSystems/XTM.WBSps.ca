@@ -418,6 +418,8 @@
       <!-- CODEC (Codec-Link.WBSps.ca): ten M429 Codec Link modules, MP3 / AAC / Opus over RTP or HTTP (XTM #123) -->
       <div class="meter-unit routing-unit" id="codecStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
+      <!-- TOUCH PANEL BUILDER (Touch-Panel-Builder.WBSps.ca): a panel the user draws; each control a block of LOGIC -->
+      <div class="meter-unit routing-unit" id="touchpanelStage" style="display: none;"></div>
       <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
       <div class="meter-unit routing-unit" id="rpcStage" style="display: none;"></div>
 
@@ -773,6 +775,10 @@
           <button type="button" class="footer-view-btn" id="btnViewLogic" data-view="logic" role="menuitemradio" aria-checked="false" title="LOGIC: see and change the logic behind the keys, lamps and API as Scratch-style blocks: flip, latch, loop, wait; every tally, every IS-07 and IS-12 parameter, and MIDI in and out">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LOGIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTouchPanel" data-view="touchpanel" role="menuitemradio" aria-checked="false" title="TOUCH PANEL BUILDER: draw pages of buttons, faders, knobs, meters and lamps; each one is a block of LOGIC, and can drive any control">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TOUCH PANEL BUILDER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets">
             <span class="footer-view-led"></span>

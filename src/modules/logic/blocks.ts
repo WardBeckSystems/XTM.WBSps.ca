@@ -28,6 +28,7 @@ import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import { inventory, registryModules, tallyGroups } from './inventory';
+import { FieldPanel } from './field-panel';
 import { shown } from '../../app/params';
 import { tap } from './engine';
 import { defs } from './defs';
@@ -35,7 +36,7 @@ import { defs } from './defs';
 Blockly.setLocale(En as unknown as { [key: string]: string });
 
 /** The colours of the categories (the Scratch convention: events yellow, control orange, logic green, numbers blue, out pink). */
-export const HUE = { events: '#d9a400', logic: '#3f9b4a', control: '#d9781a', numbers: '#3a78c2', out: '#c4407a', tally: '#7a5bd1', is07: '#1f8f8a', is12: '#4f6b8a', midi: '#9a4fb0' };
+export const HUE = { events: '#d9a400', logic: '#3f9b4a', control: '#d9781a', numbers: '#3a78c2', out: '#c4407a', tally: '#7a5bd1', is07: '#1f8f8a', is12: '#4f6b8a', midi: '#9a4fb0', panel: '#d0602e' };
 
 
 /** True after the blocks are defined. */
@@ -44,6 +45,7 @@ let defined = false;
 export function defineBlocks(): void {
   if (defined) return;
   defined = true;
+  Blockly.fieldRegistry.register('field_wbs_panel', FieldPanel);
   Blockly.common.defineBlocksWithJsonArray(defs);
 }
 
@@ -66,6 +68,7 @@ export function logicTheme(host: HTMLElement): Blockly.Theme {
     blockStyles: {
       wbs_event: style(HUE.events, true), wbs_logic: style(HUE.logic), wbs_control: style(HUE.control), wbs_numbers: style(HUE.numbers),
       wbs_out: style(HUE.out), wbs_tally: style(HUE.tally), wbs_is07: style(HUE.is07), wbs_is12: style(HUE.is12), wbs_midi: style(HUE.midi),
+      wbs_panel: style(HUE.panel), wbs_panel_event: style(HUE.panel, true),
       logic_blocks: style(HUE.logic), loop_blocks: style(HUE.control), math_blocks: style(HUE.numbers), text_blocks: style(HUE.numbers),
     },
     categoryStyles: {},
@@ -111,6 +114,7 @@ export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
       { kind: 'category', name: 'OUT', colour: HUE.out, contents: [
         b('wbs_set_tally', {}, TRUE), b('wbs_show'), b('wbs_post'), b('wbs_midi_send', {}, { V: num(127) }), b('wbs_is12_set', {}, { V: num(0) })] },
       { kind: 'sep' },
+      { kind: 'category', name: 'TOUCH PANEL', colour: HUE.panel, custom: 'WBS_PANEL' },
       { kind: 'category', name: 'TALLIES', colour: HUE.tally, custom: 'WBS_TALLIES' },
       { kind: 'category', name: 'IS-07 IN', colour: HUE.is07, custom: 'WBS_IS07' },
       { kind: 'category', name: 'IS-12', colour: HUE.is12, custom: 'WBS_IS12' },
@@ -134,6 +138,25 @@ const PER_GROUP = 60;
  * Why: index.ts calls it again when the shape of the inventory changes, so the palette shows the live inventory.
  */
 export function registerGenerated(ws: Blockly.WorkspaceSvg, state: { group: string | null; is12: string | null; api: string | null }, openIs12: (href: string) => void, openApi: (path: string) => void): void {
+  ws.registerToolboxCategoryCallback('WBS_PANEL', () => {
+    // Each control of the TOUCH PANEL BUILDER as its actions: its event, its value, and the block that sets it.
+    const out: Flyout = [{ kind: 'button', text: 'OPEN THE TOUCH PANEL BUILDER', callbackkey: 'WBS_PANEL_OPEN' }];
+    if (!inventory.panel.length) return [...out, label(inventory.online ? 'No controls yet: add a button there, and its blocks come here.' : 'NO TAP: the touch panel lives in the Ward-Beck Audio Tap.')];
+    let page = '';
+    for (const c of inventory.panel) {
+      if (c.page !== page) out.push(label(page = c.page));
+      const f = { CONTROL: c.id };
+      if (c.kind === 'button') out.push(b('wbs_when_panel', { ...f, EDGE: 'press' }), b('wbs_when_panel', { ...f, EDGE: 'release' }));
+      else if (c.kind !== 'lamp' && c.kind !== 'meter') out.push(b('wbs_when_panel', { ...f, EDGE: 'change' }));
+      out.push(b('wbs_panel_value', f));
+      // A meter or a lamp that follows a parameter cannot be set.
+      if (c.path && (c.kind === 'lamp' || c.kind === 'meter')) continue;
+      out.push(b('wbs_panel_set', f, c.kind === 'button' || c.kind === 'lamp' ? TRUE
+        : { V: c.kind === 'selector' ? { shadow: { type: 'text', fields: { TEXT: c.options?.[0] ?? '' } } } : num(0) }));
+    }
+    return out;
+  });
+  ws.registerButtonCallback('WBS_PANEL_OPEN', () => { location.hash = 'touchpanel'; });
   ws.registerToolboxCategoryCallback('WBS_TALLIES', () => {
     const out: Flyout = [];
     const groups = tallyGroups();

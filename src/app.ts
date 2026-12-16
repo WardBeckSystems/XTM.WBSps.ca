@@ -370,6 +370,9 @@ export async function initApp(): Promise<void> {
   mountLazy(browserStageEl, () => import('../Browser.WBSps.ca/web'), (m, el) => new m.BrowserView(el, audio).build());
   const streamdeckStageEl = document.getElementById('streamdeckStage');
   mountLazy(streamdeckStageEl, () => import('../Stream-Deck.WBSps.ca/web'), (m, el) => new m.StreamDeckView(el).build());
+  // TOUCH PANEL BUILDER, beside LOGIC: the controls that start its programs
+  const touchpanelStageEl = document.getElementById('touchpanelStage');
+  mountLazy(touchpanelStageEl, () => import('../Touch-Panel-Builder.WBSps.ca/web'), (m, el) => new m.TouchPanelView(el).build());
   const rpcStageEl = document.getElementById('rpcStage');
   mountLazy(rpcStageEl, () => import('../RPC.WBSps.ca/web'), (m, el) => new m.RpcView(el).build());
   const sprocketsStageEl = document.getElementById('sprocketsStage');

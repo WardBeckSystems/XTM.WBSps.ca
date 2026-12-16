@@ -129,6 +129,20 @@ are searchable (Blockly toolbox search plugin), because 6,000 blocks cannot be b
 
 ---
 
+### 4.3 The touch panel (built 2026-12-16)
+
+The controls of the TOUCH PANEL BUILDER (`Touch-Panel-Builder.WBSps.ca`, LOGIC → TOUCH PANEL BUILDER) are blocks, in the
+palette category TOUCH PANEL (user: "the buttons should become actions in the scratch"):
+
+| Block | Field | In the Tap |
+|---|---|---|
+| `wbs_when_panel` | CONTROL (the id), EDGE `press` / `release` / `change` | fires from the numbered events of `GET /api/touchpanel/events?since=n`, read each 100 ms: a press that starts and ends between two reads still counts |
+| `wbs_panel_value` | CONTROL | the value of the control |
+| `wbs_panel_set` | CONTROL, input V | `POST /api/touchpanel {"set": {id, value}}`, only when ARMED |
+
+CONTROL is the field `field_wbs_panel` (`field-panel.ts`): it shows the name and keeps the id, also when the Tap is away
+or the control is deleted. TO LOGIC on the panel sends a block through `to-canvas.ts`.
+
 ## 5. One parameter registry (the piece everything else needs)
 
 Each Tap module declares its parameters once, in Rust, next to its routes:

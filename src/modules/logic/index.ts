@@ -32,12 +32,14 @@ import * as Blockly from 'blockly/core';
 import { bay, module, sel } from '../wbs-module';
 import { onShown } from '../visible-loop';
 import { defineBlocks, logicTheme, registerGenerated, toolbox } from './blocks';
-import { inventory, onInventory, readIs12, readIs12Device, readParams, readRegistry, readTallies, tallyGroups } from './inventory';
+import { inventory, onInventory, readIs12, readIs12Device, readPanel, readParams, readRegistry, readTallies, tallyGroups } from './inventory';
 import { addProgram, deleteProgram, edited, learnMidi, log, onEngine, onFire, panic, programs, readEngine, renameProgram, setMode, tap, type Mode, type Program } from './engine';
 import { examples, learnedBlock, midiForGroup } from './examples';
 import { dotNameSvg, fitDots } from '../../views/xtm/lib/dot-name';
 import { wheelArt } from '../../../Monitor.WBSps.ca/web';
 import { knobDrag } from '../knob-drag';
+import { takeBlocks } from './to-canvas';
+import { FieldPanel } from './field-panel';
 
 /** Escapes text for HTML. */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -125,7 +127,7 @@ export class LogicView {
   private show(): void {
     if (!this.ws) this.inject();
     let n = 0;
-    const read = () => { void readEngine(); if (n++ % 2 === 0) void readTallies(); if (n % 10 === 1) { void readIs12(); void readRegistry(); } };
+    const read = () => { void readEngine(); if (n++ % 2 === 0) { void readTallies(); void readPanel(); } this.takeWaiting(); if (n % 10 === 1) { void readIs12(); void readRegistry(); } };
     read();
     this.poll = window.setInterval(read, 500);
     requestAnimationFrame(() => this.ws && Blockly.svgResize(this.ws));
@@ -160,6 +162,8 @@ export class LogicView {
     if (!this.ws || this.shape === inventory.shape) return;
     this.shape = inventory.shape;
     registerGenerated(this.ws, this.palette, (href) => this.openIs12(href), (path) => { void readParams(path).then(() => this.ws?.getToolbox()?.refreshSelection()); });
+    // A control of the touch panel that got a new name shows it in its blocks.
+    for (const b of this.ws.getAllBlocks(false)) for (const f of b.getFields()) if (f instanceof FieldPanel) f.refresh();
     const sel = this.el.querySelector<HTMLSelectElement>('[data-lg="group"]')!;
     sel.innerHTML = `<option value="">group…</option>${tallyGroups().map(([g, p]) => `<option value="${esc(g)}">${esc(g.toUpperCase())} (${Math.min(128, p.length)})</option>`).join('')}`;
   }
@@ -255,6 +259,20 @@ export class LogicView {
       m.classList.toggle('active', on); m.setAttribute('aria-pressed', String(on));
     });
     this.paintStatus();
+  }
+
+  /** Puts the blocks that the TOUCH PANEL BUILDER sent (its TO LOGIC key) on the open program, in view. */
+  private takeWaiting(): void {
+    if (!this.ws || !this.current) return;
+    for (const j of takeBlocks()) {
+      const b = Blockly.serialization.blocks.append(j as any, this.ws) as Blockly.BlockSvg;
+      const m = this.ws.getMetrics();
+      // Below the blocks that are there, so that it lies on none of them.
+      const low = this.ws.getTopBlocks(false).filter((x) => x !== b).map((x) => x.getBoundingRectangle().bottom);
+      b.moveTo(new Blockly.utils.Coordinate(m.viewLeft / this.ws.scale + 40, low.length ? Math.max(...low) + 24 : m.viewTop / this.ws.scale + 40));
+      b.select();
+      this.ws.centerOnBlock(b.id);
+    }
   }
 
   /** MIDI LEARN: when the TAP heard the next message, puts its block on the canvas. */

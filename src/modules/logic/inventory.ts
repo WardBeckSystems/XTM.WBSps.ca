@@ -39,6 +39,9 @@ export interface Is12Object { oid: number; role: string; className: string; path
 /** One IS-07 sender heard on the network. */
 export interface WildSender { id: string; label: string; value: unknown }
 
+/** One control of the touch panel: its id (a block keeps it), its name, its kind and its page. */
+export interface PanelControl { id: string; label: string; kind: string; page: string; path: string | null; options?: string[] }
+
 /** The inventory. Why: the palette and the examples read it. */
 export const inventory = {
   online: false,
@@ -54,6 +57,8 @@ export const inventory = {
   registryRev: 0,
   /** GET path → its values: [JSON pointer, value]. */
   params: new Map<string, [string, unknown][]>(),
+  /** The controls of the TOUCH PANEL BUILDER, page by page. */
+  panel: [] as PanelControl[],
   /** It increases at each change of the lists (not of the values). The palette is built again when it changes. */
   shape: 0,
 };
@@ -99,6 +104,19 @@ export async function readTallies(): Promise<void> {
     if (inventory.online) inventory.shape++;
     inventory.online = false;
   }
+  tell();
+}
+
+/** Reads the controls of the touch panel (/api/touchpanel). An older TAP has none: the list is then empty. Why: the TOUCH PANEL palette and the names in its blocks. */
+export async function readPanel(): Promise<void> {
+  let list = inventory.panel;
+  try {
+    const d = await getJson('/api/touchpanel');
+    list = (d.pages ?? []).flatMap((p: any) => (p.controls ?? []).map((c: any): PanelControl => ({ id: c.id, label: c.label, kind: c.kind, page: p.name, path: c.path ?? null, options: c.options })));
+  } catch { return; /* No TAP: keep the names that the blocks show. */ }
+  if (JSON.stringify(list) === JSON.stringify(inventory.panel)) return;
+  inventory.panel = list;
+  inventory.shape++;
   tell();
 }
 

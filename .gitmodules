@@ -226,3 +226,6 @@
 [submodule "NMOS-Explorer.WBSps.ca"]
 	path = NMOS-Explorer.WBSps.ca
 	url = https://github.com/WardBeckSystems/NMOS-Explorer.WBSps.ca.git
+[submodule "Touch-Panel-Builder.WBSps.ca"]
+	path = Touch-Panel-Builder.WBSps.ca
+	url = https://github.com/WardBeckSystems/Touch-Panel-Builder.WBSps.ca.git
