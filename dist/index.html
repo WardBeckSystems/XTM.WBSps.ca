@@ -332,7 +332,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-rH7ZYMdU.js"></script>
+  <script type="module" crossorigin src="./assets/main-Bnw54dgq.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-Atos-2Sg.js">
@@ -341,13 +341,13 @@
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-Bnfe5AYM.js">
   <link rel="modulepreload" crossorigin href="./assets/visible-loop-DzxmXXIc.js">
   <link rel="modulepreload" crossorigin href="./assets/dot-select-CoYWOunf.js">
-  <link rel="modulepreload" crossorigin href="./assets/looks-NvoqfMjn.js">
+  <link rel="modulepreload" crossorigin href="./assets/looks-OWPkDfps.js">
   <link rel="modulepreload" crossorigin href="./assets/bpm-feed-Cp6_6yXF.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-CVpaNc6O.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-BuqE6qlB.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-C_DYieiB.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-f13ZMTlJ.js">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-drR6xNP3.css","wbs-dark":"./assets/theme-wbs-dark-259LiV2r.css","mxl":"./assets/theme-mxl-sa59oa00.css","apk":"./assets/theme-apk-8aEA7qMy.css","wbs-uk":"./assets/theme-wbs-uk-fd4-xcqt.css","mccurdy-dark":"./assets/theme-mccurdy-dark-wGZaIKcd.css","mccurdy-light":"./assets/theme-mccurdy-light-Il2p7jXS.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-j7Iollv5.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-EuHpOZTc.css";window.XTM_MAIN_CSS="./assets/main-BEMTt0xl.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-wiVi2rEg.css","wbs-dark":"./assets/theme-wbs-dark-259LiV2r.css","mxl":"./assets/theme-mxl-sa59oa00.css","apk":"./assets/theme-apk-8aEA7qMy.css","wbs-uk":"./assets/theme-wbs-uk-fd4-xcqt.css","mccurdy-dark":"./assets/theme-mccurdy-dark-OhRznUx9.css","mccurdy-light":"./assets/theme-mccurdy-light-bGFdr9ux.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-j7Iollv5.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-EuHpOZTc.css";window.XTM_MAIN_CSS="./assets/main-W20ljuVC.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
@@ -433,6 +433,8 @@
       <!-- CODEC (Codec-Link.WBSps.ca): ten M429 Codec Link modules, MP3 / AAC / Opus over RTP or HTTP (XTM #123) -->
       <div class="meter-unit routing-unit" id="codecStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
+      <!-- TOUCH PANEL BUILDER (Touch-Panel-Builder.WBSps.ca): a panel the user draws; each control a block of LOGIC -->
+      <div class="meter-unit routing-unit" id="touchpanelStage" style="display: none;"></div>
       <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
       <div class="meter-unit routing-unit" id="rpcStage" style="display: none;"></div>
 
@@ -488,6 +490,8 @@
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
       <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
       <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
+      <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
+      <div class="meter-unit routing-unit" id="meinberg2Stage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
       <div class="meter-unit" id="schematicStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="statebaseStage" style="display: none;"></div>
@@ -786,6 +790,10 @@
           <button type="button" class="footer-view-btn" id="btnViewLogic" data-view="logic" role="menuitemradio" aria-checked="false" title="LOGIC: see and change the logic behind the keys, lamps and API as Scratch-style blocks: flip, latch, loop, wait; every tally, every IS-07 and IS-12 parameter, and MIDI in and out">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LOGIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTouchPanel" data-view="touchpanel" role="menuitemradio" aria-checked="false" title="TOUCH PANEL BUILDER: draw pages of buttons, faders, knobs, meters and lamps; each one is a block of LOGIC, and can drive any control">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TOUCH PANEL BUILDER</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets">
             <span class="footer-view-led"></span>
@@ -1407,7 +1415,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.16-2</span>
+            <span class="build-stamp">v26.12.16-3</span>
           </div>
         </div>
       </div>
