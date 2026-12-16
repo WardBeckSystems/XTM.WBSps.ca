@@ -137,6 +137,11 @@ const GROUPS: [string, Row[]][] = [
         f.querySelector('input')!.addEventListener('input', (e) => f.style.setProperty('--pos', (e.target as HTMLInputElement).value));
       },
       css: 'css/components/pg-fader.css (.pgf)', builder: 'PG_CAP + installPgDefs() src/modules/pg-fader.ts', states: '--pos 0…1 (drag it)' },
+    { name: 'P&G fader cap, by tape colour', demo: (cell) => {
+        installPgDefs();
+        cell.innerHTML = `<div class="cl-row">${['', 'masking', 'white', 'yellow', 'red', 'orange', 'green', 'blue', 'violet'].map((c) => `<div class="pgf cl-cap"${c ? ` data-cap="${c}"` : ''} title="${c || 'black (no tape colour)'}" style="--pos:.5"><i class="pgf-slot"></i>${PG_CAP}</div>`).join('')}</div>`;
+      },
+      css: 'css/components/pg-fader.css (.pgf[data-cap])', builder: 'PG_CAP + pgCapAttr() src/modules/pg-fader.ts', states: 'black · masking · white (black line) · yellow · red · orange · green · blue · violet. Cupped sides, flat ends that fall sharply, three grooves each side, middle line 3 × a groove' },
     { name: 'AMS-81 fader strip', demo: `<div class="cl-ams">${mixStrip(0, false)}</div>`,
       css: 'web-router.css (.wr-pg, .wr-mix-fader)', builder: 'mixStrip() WebRouter/src/ams81.ts', states: '--pos; .wr-mix-none grey' },
     { name: 'Monitor knob', demo: `<div class="cl-row cl-knobs">${fit(renderMonitorKnob(MONITOR_KNOB), 90)}${fit(renderMonitorKnob(HP_KNOB), 90)}</div>`,
@@ -277,6 +282,7 @@ const PAGE_CSS = `
   .sz-mod.cl-sz { width: 160px; height: auto; }
   .cl-knobs .xtm-monitor-knob, .cl-knobs .xtm-hp-knob { display: inline !important; }
   .cl-pgf { height: 220px; width: 70px; }
+  .cl-cap { --slot-x: 50%; height: 110px; width: 50px; }
   .cl-ams { height: 260px; width: 80px; display: flex; }
   .cl-pod { width: 60px; height: 200px; }
   .cl-sqvu { width: 140px; height: 140px; }

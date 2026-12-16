@@ -203,6 +203,16 @@ Each M470F has a yellow name screen over its foot keys (dot keyboard, localStora
 for column) in the other rack: up top when the faders are at the bottom, and the other way round; FADER there puts that
 rack back. The TAP transmits FADERS MASTER (2 ch), SUB 1-6 and AUX 1-4.
 
+**The fader cap** (user, 2026-12-16): one drawing for every P&G fader (M470F, SUMMING, GCA, AUTOFADER, AMS-81),
+`PG_CAP` in `src/modules/pg-fader.ts`, its colours in `css/components/pg-fader.css`; never a second cap drawn elsewhere.
+- **Sides:** cupped a little for the fingers, `)(`: 4.5 of the cap's 80.5 units in at the middle.
+- **Top and bottom:** flat and straight, never a curved highlight ("not a finger nail"). Each end face falls sharply to the
+  panel: a hard edge, then a short face going dark. No bright line on that edge: it reads as one more groove.
+- **From the middle out:** the middle line, three grooves, the sharp fall. Both halves the same.
+- **Middle line:** always 3 × a groove's thickness (6 units to 2), centred on the mark; white, but thick black on the white cap.
+- **Colour:** the channel's masking tape (`data-cap`): masking = cream, then white, yellow, red, orange, green, blue, violet;
+  no tape colour on the module = black. No dust or grime.
+
 ### Loudness as modules
 
 The loudness scope is modules (2026-12-06): a VU module (the M466M / M467 vertical VU, the louder side), the SCALE
@@ -533,8 +543,7 @@ APK.audio keeps its own racks.
      green lens; pushed, the paddle drops and the lens lights.
      Ward-Beck.ca has the same paddles in its own white (the white keys) and grey (the dark keys), the lens the
      intercom's red lamp (css/themes/wbs-ca.css; user, 2026-12-13: "WBS.ca needs the panels as well … White and grey").
-   - **Fader caps:** black anodised aluminium, no grime, whatever the tape; the batch changes from strip to strip, six
-     shades black to brown (`--uk-anod`).
+   - **Fader caps:** the cream cap, clean, also where there is no tape; a coloured tape colours its cap, as in every theme.
    - Never the name or mark of a third-party console maker on a face: only their materials and forms.
 
 ## 5. Signals
