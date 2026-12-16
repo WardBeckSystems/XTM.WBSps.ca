@@ -277,7 +277,11 @@ export class DataStreamView {
       whenMounted(document.querySelector(sel.split(' ')[0]!), find);
     };
     // Three modules wide, with its meter at the centre of the face (css/components/wbs-modules.css).
-    if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => bay.append(spacer(), phaseMod!));
+    if (phaseMod) later('#reftonesStage .rc-pod33-panel.wbs-bay', (bay) => {
+      // Before the two Shepard diagonals (user, 2026-12-16: "the two beside the phase meter").
+      const next = bay.querySelector('.rc-shep');
+      if (next) next.before(phaseMod!, spacer()); else bay.append(spacer(), phaseMod!);
+    });
     const deck = this.container?.querySelector('.rc-top-monitoring-deck');
     // Nielsen goes beside the phase meter in the ANALYZERS data tab (user, 2026-12-07; it was in the Logging rack).
     // The pair starts a tab of its own, because DATA 2 is full with the visualizers and PHASE alone.

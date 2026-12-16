@@ -231,6 +231,7 @@ export async function initApp(): Promise<void> {
     if (dataView && arpeggioStageEl) dataView.watchEyes(arpeggioStageEl);
     if (dataView) dataView.watchEyes(generatorsStageEl); // the spitters' meters
     const reftonesStageEl = document.getElementById('reftonesStage');
+    if (dataView && reftonesStageEl) dataView.watchEyes(reftonesStageEl); // the bars of the Shepard diagonals
     // One build fills three tabs (GENERATORS, REF TONES, ARPEGGIO): it runs the first time any of them shows (#39)
     // its code is loaded then too (#100): one load, kept, for the three tabs
     let built: Promise<unknown> | null = null;
@@ -238,7 +239,7 @@ export async function initApp(): Promise<void> {
     const buildGenerators = () => built ??= loadGenerators().then((m) => {
       new m.GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
         // the ABS-1s' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
-        dataView ? (host: HTMLElement, id: string) => { const rack = new Pod22Rack8(host, 8, true); return () => rack.render(dataView.flowLevels(id)); } : undefined,
+        dataView ? (host: HTMLElement, id: string, bars = false) => { const rack = new Pod22Rack8(host, 8, !bars); return () => rack.render(dataView.flowLevels(id)); } : undefined,
         reftonesStageEl, arpeggioStageEl, (host: HTMLElement, n: number) => webRouter.refToneMeter(host, n)).build();
     });
     for (const el of [generatorsStageEl, reftonesStageEl, arpeggioStageEl]) mountLater(el, buildGenerators, loadGenerators);
