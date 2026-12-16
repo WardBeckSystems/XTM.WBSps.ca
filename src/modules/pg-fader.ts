@@ -3,7 +3,7 @@
  * The P&G fader that all fader modules share (css/components/pg-fader.css).
  *
  * The fader has a long black slot and a black cap with ribs across it. The cap has a flat top and
- * bottom with a straight bevel, and its sides are cupped. A white line goes across its middle, and this line sits on the mark. The cap is 0.64 as wide as it is tall.
+ * bottom that fall sharply to the panel, and its sides are cupped. A white line goes across its middle, and this line sits on the mark. The cap is 0.64 as wide as it is tall.
  *
  * Why: the user asked for one correct fader (user, 2026-12-07: "the fader needs to really be redone … the fader cap is
  * wrong sized"; "these faders should be the same": the faders of the M470F and the POD16).
@@ -29,9 +29,10 @@ const PG_CAP_ART = (() => {
   // The grooves: a light ridge, then its shadow, from the drawing. The middle groove is the white line,
   // always 3 times as thick as the others (6 to 2; user, 2026-12-16: "the middle line is always 3x the other ones"), centred on the mark.
   const ribs = [15, 21, 33, 46, 77, 90, 102, 108].map((y) => `<rect y="${y}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${y + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
-  // A straight bevel from side to side at each end, in the cap's own colour (user, 2026-12-16: "not a finger nail").
-  const bevel = `<rect width="80.5" height="5" fill="#fff" opacity=".22"/><rect y="5" width="80.5" height="1" fill="#000" opacity=".3"/>`
-    + `<rect y="120" width="80.5" height="1" fill="#fff" opacity=".22"/><rect y="121" width="80.5" height="5" fill="#000" opacity=".28"/>`;
+  // The end faces fall sharply to the panel (user, 2026-12-16: "the top and bottom need to fall downward sharply"; "not a
+  // finger nail"): a hard bright edge from side to side, then a steep face that goes dark toward the panel.
+  const bevel = `<rect width="80.5" height="9" fill="url(#pgfCapFall)"/><rect y="9" width="80.5" height="1.2" fill="#fff" opacity=".5"/>`
+    + `<rect y="115.8" width="80.5" height="1.2" fill="#fff" opacity=".35"/><rect y="117" width="80.5" height="9" fill="url(#pgfCapFallB)"/>`;
   // The top and the bottom are flat (user, 2026-12-16: "the top and bottom should be flat").
   // The sides are cupped a little, )( , for the fingers (user, 2026-12-16: "on the sides of the faders they need to be
   // cupped a little )("): 4.5 of 80.5 at the middle. The grooves and the white line stop at the cupped edge (pgfCapClip).
@@ -68,6 +69,8 @@ export function pgCapAttr(tapeHex?: string): string {
 /** The SVG defs of the cap: gradients and the symbol. Why: the page has many caps, so the ids are in the page one time only. */
 const PG_CAP_DEFS = `<svg id="pgf-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>`
   + `<linearGradient id="pgfCapBody"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".18" stop-color="#262626"/><stop offset=".5" stop-color="#222"/><stop offset=".82" stop-color="#262626"/><stop offset="1" stop-color="#191919"/></linearGradient>`
+  + `<linearGradient id="pgfCapFall" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`
+  + `<linearGradient id="pgfCapFallB" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></linearGradient>`
   + `<linearGradient id="pgfCapShade"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".2" stop-color="#000" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset=".8" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>`
   + PG_CAP_ART
   + `</defs></svg>`;
