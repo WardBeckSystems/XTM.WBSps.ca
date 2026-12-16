@@ -16,6 +16,7 @@ import type { AppContext } from './app-context';
 import { onConsentBanner } from './consent-banner';
 import { onTapDownload } from './no-tap';
 import type { AudioSync } from './audio-sync';
+import { isPopOut } from '../audio/engine/sources/system-audio';
 import { fullDeviceList } from './device-selector';
 
 export { openInputPicker } from './input-picker';
@@ -276,6 +277,8 @@ export function huntInput(ctx: AppContext, sync: AudioSync): void {
     const rose = tap && !tapWas;
     tapWas = tap;
     if (reaches(ctx, id)) return;
+    // A pop-out never arms the picker: it follows the share of the window that opened it, when there is one.
+    if (isPopOut() && (id === 'tab' || !tap)) { void ctx.audio.connectSystemAudio('browser'); return; }
     if (tap && id !== 'tab' && (rose || Date.now() - triedAt > 10000)) {
       triedAt = Date.now();
       console.info(`[input] INPUT ${n} (${id}) not on the meters with the Tap there: applied again`);

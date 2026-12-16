@@ -52,6 +52,31 @@ function describeSharedSurface(stream: MediaStream): BrowserTabInfo {
   };
 }
 
+/**
+ * Tells if this window is a popped-out module or rack (lower-unit-switcher.ts sets the class).
+ * Why: such a window never opens Chrome's share picker on its own (user, 2026-12-16: "every time I pop a module out it
+ * is asking me for a browser … but that is already done").
+ */
+export const isPopOut = (): boolean => document.documentElement.classList.contains('xtm-popout');
+
+/** Gives the engine of the window that opened this one, or null. Why: the share is made there. */
+function openerEngine(): XtmAudioEngine | null {
+  try { return (window.opener as any)?.xtmAudio ?? null; } catch { return null; } // closed, or another origin
+}
+
+/**
+ * Gives a copy of the tab that the main window shares, or null. Why: a pop-out shows the same audio without a question.
+ * The copy ends when the share ends there. `__wbsOfOpener` marks it: only the main window sends the tab to the Tap.
+ */
+function shareOfOpener(): MediaStream | null {
+  const from = isPopOut() ? openerEngine()?.tabStream() : null;
+  if (!from) return null;
+  const copy = from.clone(), track = from.getAudioTracks()[0];
+  (copy as any).__wbsOfOpener = true;
+  (copy as any).__wbsTabInfo = { ...((from as any).__wbsTabInfo ?? describeSharedSurface(from)) };
+  return Object.assign(copy, { __wbsFrom: track });
+}
+
 /** The share picker that is open now. Each caller (INPUT 2, the router's CH 2, the mode sync) waits on it. */
 let pending: Promise<boolean> | null = null;
 
@@ -89,6 +114,20 @@ async function connectSystemAudioOnce(
       attachTab(engine, parked, (parked as any).__wbsTabInfo || describeSharedSurface(parked));
       return true;
     }
+  }
+  if (!forcePrompt && isPopOut()) {
+    const s = shareOfOpener();
+    if (!s) return false; // Nothing is shared in the main window. Only a SHARE key in this window asks.
+    await engine.ensureContext();
+    engine.stopCurrentSource();
+    attachTab(engine, s, (s as any).__wbsTabInfo);
+    const watch = setInterval(() => { // a share that the page itself stops sends no 'ended' event
+      if (engine.tabStream() !== s) { if (!s.active) clearInterval(watch); return; }
+      if ((s as any).__wbsFrom.readyState === 'live') return;
+      clearInterval(watch);
+      stopSystemAudio(engine);
+    }, 1000);
+    return true;
   }
 
   try {
@@ -182,6 +221,8 @@ export function stopSystemAudio(engine: XtmAudioEngine): void {
   if (engine.tabInfo) engine.tabInfo.live = false;
   if (engine.parkedStreams.get('system') === s) engine.parkedStreams.delete('system');
   const playing = engine.stream === s;
+  // STOP in a pop-out ends the share itself, not only this window's copy.
+  if ((s as any).__wbsOfOpener) openerEngine()?.stopTabShare();
   s.getTracks().forEach((t) => t.stop());
   if (playing) {
     engine.stopCurrentSource();

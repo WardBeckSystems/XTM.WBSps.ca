@@ -8,6 +8,7 @@
  */
 
 import type { DrawerControls } from './dom-refs';
+import { isPopOut } from '../audio/engine/sources/system-audio';
 
 /** The last mode key that was routed, and whether the audio started. Why: the same mode is not routed two times. */
 export interface AudioRoutingState {
@@ -140,7 +141,7 @@ export async function syncAudioCore(
       if (!connected) {
         const surface = (sysMode === 'monitor') ? 'monitor' : 'browser';
         const ok = await audio.connectSystemAudio(surface);
-        if (!ok) {
+        if (!ok && !isPopOut()) { // (A pop-out with no share to follow stays quiet: huntInput looks again.)
           // The user cancelled, or the permission was refused: fall back to the reference tone.
           m.d.src = 0;
           if (drawerSourceBadge) {
