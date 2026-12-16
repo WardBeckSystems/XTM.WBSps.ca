@@ -899,7 +899,7 @@ places; other key functions are left alone. Once per change.
 
 One turn is 15 s by the UTC clock, second 0 at the top: the hand is at the top at the top of the hour. A trail is gone
 after 75 % of the turn. The eight-channel eye of the S482 (`src/views/quad-eye.ts`) has four hands a quarter turn apart
-(1/2, 3/4, 5/6, 7/8), 15 s a quadrant, the odd channels in the inner lane and the even ones in the outer lane; a trail is
+(1/2 red, 3/4 green, 5/6 blue, 7/8 orange, as on a pool's pace clock: `--eye-hand1…4`), 15 s a quadrant, the odd channels in the inner lane and the even ones in the outer lane; a trail is
 gone after 20 %. `src/views/eye-history.ts` keeps the 15 s of each flow. Test: `npm run test:eyes`.
 
 ## A module or a rack in a window of its own (2026-12-16)

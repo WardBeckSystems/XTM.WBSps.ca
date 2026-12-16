@@ -8,6 +8,8 @@
  *
  * - One turn is 60 s, 15 s for each quadrant. Four hands a quarter turn apart: 1/2 begins at the top at each minute
  *   (and so at the top of the hour), then 3/4 at the right, 5/6 at the foot and 7/8 at the left.
+ * - Each hand has its colour: 1/2 red, 3/4 green, 5/6 blue, 7/8 orange (user, 2026-12-16, with a picture of a pool's
+ *   pace clock: "red green blue and orange instead of all red"). The tokens --eye-hand1…4 are in web-router.css.
  * - Two swim lanes: the odd channel (1, 3, 5, 7) inside, the even channel (2, 4, 6, 8) outside.
  * - A trail is gone after 20 % of the turn (12 s), so the next pair draws over an empty lane.
  * - A stream with fewer channels has only the hands of its own pairs.
@@ -27,7 +29,8 @@ export function drawQuadEye(canvas: HTMLCanvasElement, flow: EyeFlow | null, now
   const w = canvas.width, c0 = w / 2, k = w / 320;
   const cs = getComputedStyle(canvas);
   const ink = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
-  const grid = ink('--eye-grid', 'rgba(255,255,255,0.22)'), odd = ink('--eye-ch1', '#fff'), even = ink('--eye-ch2', '#ffc478'), hand = ink('--eye-write', '#fff');
+  const grid = ink('--eye-grid', 'rgba(255,255,255,0.22)'), odd = ink('--eye-ch1', '#fff'), even = ink('--eye-ch2', '#ffc478');
+  const hands = ['#ff3b30', '#2fd158', '#4a9eff', '#ff9f1a'].map((d, i) => ink(`--eye-hand${i + 1}`, d));
   const outer = c0 - 4 * k, inner = 50 * k, lane = (outer - inner) / 2;
   const at = (a: number, r: number): [number, number] => [c0 + Math.cos(a) * r, c0 + Math.sin(a) * r];
   ctx.clearRect(0, 0, w, w);
@@ -60,7 +63,7 @@ export function drawQuadEye(canvas: HTMLCanvasElement, flow: EyeFlow | null, now
   ctx.font = `700 ${Math.round(23 * k)}px Helvetica, Arial, sans-serif`;
   for (let p = 0; p < pairs; p++) {
     const a = eyeAngle(now, QUAD_TURN_S) + (p * TAU) / 4;
-    ctx.strokeStyle = ctx.fillStyle = hand;
+    ctx.strokeStyle = ctx.fillStyle = hands[p];
     ctx.lineWidth = 3 * k;
     ctx.beginPath(); ctx.moveTo(...at(a, inner)); ctx.lineTo(...at(a, outer)); ctx.stroke();
     const two = 2 * p + 2 <= track.channels;
