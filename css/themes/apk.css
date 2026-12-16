@@ -551,3 +551,6 @@ body.theme-apk.theme-apk.theme-apk.theme-apk {
   --spk-grille-plate: #2b2b2b;
   --spk-grille-rim: #e07a1f;
 }
+
+/* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
+body.theme-apk :is(.pool-win, .sm-menu) { --pool-bg: #14110e; --pool-head: linear-gradient(#2c2723, #1e1a17); --pool-line: rgba(255, 138, 26, 0.35); --pool-ink: #ffe9d4; --pool-sub: #c9a583; --pool-on: #ff8a1a; --pool-on-ink: #180b00; --pool-box: rgba(255, 138, 26, 0.04); --pool-bad: #ff5a4f; --pool-l: 60%; }

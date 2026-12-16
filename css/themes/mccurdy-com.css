@@ -895,3 +895,6 @@ body.theme-mccurdy :is(.wbs-mod, .wbs-spacer):nth-child(7n+4) { --mc-y: -277px; 
 body.theme-mccurdy :is(.wbs-mod, .wbs-spacer):nth-child(7n+5) { --mc-y: -149px; }
 body.theme-mccurdy :is(.wbs-mod, .wbs-spacer):nth-child(7n+6) { --mc-y: -29px; }
 body.theme-mccurdy :is(.wbs-mod, .wbs-spacer):nth-child(7n+0) { --mc-y: -241px; }
+
+/* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
+body.theme-mccurdy :is(.pool-win, .sm-menu) { --pool-bg: #f8f6ef; --pool-head: linear-gradient(#efece2, #e1dccf); --pool-line: #cbc6b7; --pool-ink: #1e3a5f; --pool-sub: #55524a; --pool-on: #b91c1c; --pool-on-ink: #fff; --pool-box: rgba(30, 58, 95, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }

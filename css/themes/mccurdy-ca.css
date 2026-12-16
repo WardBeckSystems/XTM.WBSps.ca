@@ -882,3 +882,6 @@ body.theme-mccurdy-dark .sg-auxes .mf-aux { grid-template-rows: 14px 14px; } bod
 
 /* M470F: SOLO stands over the strip's VU (user, 2026-12-13: "the solo button goes above the VU meter") */
 body.theme-mccurdy-dark .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: calc(var(--strip-vu-h, 222px) + 6px); width: var(--strip-vu-w, 61px); display: flex; justify-content: center; }
+
+/* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
+body.theme-mccurdy-dark :is(.pool-win, .sm-menu) { --pool-bg: #132536; --pool-head: linear-gradient(#263f55, #1a3044); --pool-line: #38536a; --pool-ink: #e2e8f0; --pool-sub: #9fb3c8; --pool-on: #f59e0b; --pool-on-ink: #1a1205; --pool-box: rgba(226, 232, 240, 0.04); --pool-bad: #ff7468; --pool-l: 64%; }

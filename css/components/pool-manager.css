@@ -1,14 +1,10 @@
 /* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /* The POOL MANAGER in the colours of the theme (user, 2026-12-16: "the pool manager should be coloured and styled by the
-   theme"). One palette a theme; every rule below uses only these.
+   theme"). These are Ward-Beck.com's; each other theme has its own
+   in css/themes/. Every rule below uses only these.
    --pool-bg the window, --pool-head its plate, --pool-line the rules, --pool-ink / --pool-sub the words, --pool-on what
    is picked (and the ink on it), --pool-box the fill of a box, --pool-l how light the colours of the groups are. */
 :is(.pool-win, .sm-menu) { --pool-bg: #0a0d0b; --pool-head: linear-gradient(#1d221f, #121613); --pool-line: rgba(57, 255, 110, 0.28); --pool-ink: #d6ffe0; --pool-sub: #7fbf92; --pool-on: #39ff6e; --pool-on-ink: #04140a; --pool-box: rgba(57, 255, 110, 0.035); --pool-bad: #ff5a4f; --pool-l: 58%; }
-body:is(.theme-wbs-ca, .theme-wbs-uk) :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: linear-gradient(#dcd9cb, #c6c3b3); --pool-line: #b5b2a2; --pool-ink: #2a2b2a; --pool-sub: #4f5560; --pool-on: #c2410c; --pool-on-ink: #fff; --pool-box: rgba(42, 43, 42, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
-body.theme-mccurdy :is(.pool-win, .sm-menu) { --pool-bg: #f8f6ef; --pool-head: linear-gradient(#efece2, #e1dccf); --pool-line: #cbc6b7; --pool-ink: #1e3a5f; --pool-sub: #55524a; --pool-on: #b91c1c; --pool-on-ink: #fff; --pool-box: rgba(30, 58, 95, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
-body.theme-mccurdy-dark :is(.pool-win, .sm-menu) { --pool-bg: #132536; --pool-head: linear-gradient(#263f55, #1a3044); --pool-line: #38536a; --pool-ink: #e2e8f0; --pool-sub: #9fb3c8; --pool-on: #f59e0b; --pool-on-ink: #1a1205; --pool-box: rgba(226, 232, 240, 0.04); --pool-bad: #ff7468; --pool-l: 64%; }
-body.theme-mxl :is(.pool-win, .sm-menu) { --pool-bg: #08132e; --pool-head: linear-gradient(90deg, #13285e, #0b1b42); --pool-line: #2a468c; --pool-ink: #eaf3ff; --pool-sub: #9fb6e6; --pool-on: #4fe3ff; --pool-on-ink: #04102a; --pool-box: rgba(159, 182, 230, 0.06); --pool-bad: #ff7468; --pool-l: 66%; }
-body.theme-apk :is(.pool-win, .sm-menu) { --pool-bg: #14110e; --pool-head: linear-gradient(#2c2723, #1e1a17); --pool-line: rgba(255, 138, 26, 0.35); --pool-ink: #ffe9d4; --pool-sub: #c9a583; --pool-on: #ff8a1a; --pool-on-ink: #180b00; --pool-box: rgba(255, 138, 26, 0.04); --pool-bad: #ff5a4f; --pool-l: 60%; }
 /* a long list that opens alone (no window) keeps the ink of the screens */
 .sm-menu:not(.pool-sm) { --sm-ink: #ff3b2f; }
 /* the list at the left is a picker (dot-name.css, and the themes' own rules for it): here it takes the window's palette */

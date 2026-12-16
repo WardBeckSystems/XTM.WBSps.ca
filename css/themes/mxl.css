@@ -761,3 +761,6 @@ body.theme-mxl .dm-dots[fill="#ffd21f"] { fill: #b86bff; stroke: #b86bff; }
 body.theme-mxl .dm-dots:is([fill="#2a2304"], [fill="rgba(255, 210, 31, 0.09)"]) { fill: #1f0b36; stroke: #1f0b36; }
 body.theme-mxl .coms-mod .coms-yellow svg { filter: drop-shadow(0 0 1px rgba(184, 107, 255, 0.6)); }
 body.theme-mxl .coms-mod .coms-yellow.coms-name:is(:hover, :focus-visible) { outline-color: rgba(184, 107, 255, 0.55); }
+
+/* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
+body.theme-mxl :is(.pool-win, .sm-menu) { --pool-bg: #08132e; --pool-head: linear-gradient(90deg, #13285e, #0b1b42); --pool-line: #2a468c; --pool-ink: #eaf3ff; --pool-sub: #9fb6e6; --pool-on: #4fe3ff; --pool-on-ink: #04102a; --pool-box: rgba(159, 182, 230, 0.06); --pool-bad: #ff7468; --pool-l: 66%; }

@@ -1306,3 +1306,6 @@ body.theme-wbs-ca .coms-mod .coms-key.active .coms-led { top: 22%; }
 
 /* M470F: SOLO stands over the strip's VU (user, 2026-12-13: "the solo button goes above the VU meter") */
 body.theme-wbs-ca .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: calc(var(--strip-vu-h, 222px) + 6px); width: var(--strip-vu-w, 61px); display: flex; justify-content: center; }
+
+/* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
+body.theme-wbs-ca :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: linear-gradient(#dcd9cb, #c6c3b3); --pool-line: #b5b2a2; --pool-ink: #2a2b2a; --pool-sub: #4f5560; --pool-on: #c2410c; --pool-on-ink: #fff; --pool-box: rgba(42, 43, 42, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
