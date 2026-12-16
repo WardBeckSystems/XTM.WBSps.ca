@@ -26,13 +26,15 @@ import { TAPE_COLOURS } from './masking-tape';
  * --cap-fill (the body), --cap-line and --cap-line-edge (the middle line: black on the white cap) and --cap-grime (the specks of the worn cream cap).
  */
 const PG_CAP_ART = (() => {
+  // Three grooves each side of the middle line, then the fall (user, 2026-12-16: "middle, three grooves, then the sharp fall off").
   // The grooves: a light ridge, then its shadow, from the drawing. The middle groove is the white line,
   // always 3 times as thick as the others (6 to 2; user, 2026-12-16: "the middle line is always 3x the other ones"), centred on the mark.
-  const ribs = [15, 21, 33, 46, 77, 90, 102, 108].map((y) => `<rect y="${y}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${y + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
+  const ribs = [21, 33, 46, 77, 90, 102].map((y) => `<rect y="${y}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${y + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
   // The end faces fall sharply to the panel (user, 2026-12-16: "the top and bottom need to fall downward sharply"; "not a
-  // finger nail"): a hard bright edge from side to side, then a steep face that goes dark toward the panel.
-  const bevel = `<rect width="80.5" height="9" fill="url(#pgfCapFall)"/><rect y="9" width="80.5" height="1.2" fill="#fff" opacity=".5"/>`
-    + `<rect y="115.8" width="80.5" height="1.2" fill="#fff" opacity=".35"/><rect y="117" width="80.5" height="9" fill="url(#pgfCapFallB)"/>`;
+  // finger nail"): a hard edge from side to side (no line on it: it would read as a fourth groove), then a steep face that goes
+  // dark toward the panel.
+  const bevel = `<rect width="80.5" height="9" fill="url(#pgfCapFall)"/>`
+    + `<rect y="117" width="80.5" height="9" fill="url(#pgfCapFallB)"/>`;
   // The top and the bottom are flat (user, 2026-12-16: "the top and bottom should be flat").
   // The sides are cupped a little, )( , for the fingers (user, 2026-12-16: "on the sides of the faders they need to be
   // cupped a little )("): 4.5 of 80.5 at the middle. The grooves and the white line stop at the cupped edge (pgfCapClip).
