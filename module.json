@@ -53,14 +53,13 @@
     {
       "model": "TAP",
       "name": "Audio Tap",
-      "foot": "data",
       "does": "THE SOUND SERVER AND THE INSTALL PROFILE",
       "view": "settings",
       "archive": null,
       "from": null,
       "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/app/tap-faces.ts", "crate": null },
       "engine": null,
-      "io": { "in": "none", "out": "none" },
+      "io": { "in": "data", "out": "data" },
       "guide": [
         "WATCH CONNECTED. Lit: the sound server answers.",
         "PUSH LISTEN, LOCAL, FULL or LAB.",
@@ -70,14 +69,13 @@
     {
       "model": "TEST MODE",
       "name": "Test Mode",
-      "foot": "data",
       "does": "LETS THE TEST TRANSMITTERS SEND",
       "view": "settings",
       "archive": null,
       "from": null,
       "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/app/test-mode-key.ts", "crate": null },
       "engine": null,
-      "io": { "in": "none", "out": "none" },
+      "io": { "in": "data", "out": "data" },
       "guide": [
         "PUSH TEST MODE to let test tones out.",
         "PUSH TEST MODE again to hold them.",
@@ -103,14 +101,13 @@
     {
       "model": "MEMORY",
       "name": "Console Memory",
-      "foot": "data",
       "does": "SAVES AND LOADS THE WHOLE CONSOLE",
       "view": "settings",
       "archive": null,
       "from": null,
       "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/app/settings-modules.ts", "crate": null },
       "engine": null,
-      "io": { "in": "none", "out": "none" },
+      "io": { "in": "data", "out": "data" },
       "guide": [
         "PUSH EXPORT to save the whole console.",
         "PUSH IMPORT to load it again.",
@@ -203,7 +200,7 @@
       "engine": null,
       "io": { "in": "audio", "out": "audio" },
       "guide": [
-        "PICK a way with NEXT.",
+        "PICK a way in the list.",
         "PUSH BRIDGE for sound without a banner.",
         "WATCH the meters move with the sound."
       ]
