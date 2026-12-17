@@ -24,6 +24,7 @@
     "test:patch-in-place": "node tools/check-patch-in-place.mjs",
     "test:meter-worklet": "node tools/check-meter-worklet.mjs",
     "test:meter-rms": "node tools/check-meter-rms.mjs",
+    "test:no-made-up-levels": "node tools/check-no-made-up-levels.mjs",
     "test:clock-popup": "node tools/check-clock-popup.mjs",
     "test:bay-fit": "node tools/check-bay-fit.mjs",
     "test:storage-guard": "node tools/check-storage-guard.mjs",

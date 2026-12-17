@@ -10,6 +10,7 @@
 import type { AppContext } from './app-context';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
+import { applyStreamLevels } from './stream-levels';
 import { setTapChannels } from '../audio/engine/surround';
 import {
   scanXmxlInstances,
@@ -341,28 +342,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
         xmxlDisconnect = connectXmxlStream(routerInst, (d: any) => {
           setTapChannels(d.channels_db);
           // One writer at a time: while an MXL feed meters, the engine writes the levels, not this stream (#77).
-          if (audio.currentLevels && !audio.mxlFeed) {
-            const vuL = typeof d.left_vu === 'number' ? d.left_vu : -2;
-            const vuR = typeof d.right_vu === 'number' ? d.right_vu : -2;
-            const dbL = typeof d.left_db === 'number' ? d.left_db : -20;
-            const dbR = typeof d.right_db === 'number' ? d.right_db : -20;
-
-            audio.currentLevels.vu[0] = Math.pow(10, vuL / 20);
-            audio.currentLevels.vu[1] = Math.pow(10, vuR / 20);
-            audio.currentLevels.vuDb[0] = vuL;
-            audio.currentLevels.vuDb[1] = vuR;
-            audio.currentLevels.ppm[0] = Math.pow(10, dbL / 20);
-            audio.currentLevels.ppm[1] = Math.pow(10, dbR / 20);
-            audio.currentLevels.ppmDb[0] = dbL;
-            audio.currentLevels.ppmDb[1] = dbR;
-            audio.currentLevels.rmsDb[0] = dbL;
-            audio.currentLevels.rmsDb[1] = dbR;
-            audio.currentLevels.dbfs[0] = dbL;
-            audio.currentLevels.dbfs[1] = dbR;
-            audio.currentLevels.phaseCorrelation = undefined; // this stream has levels only: no phase is measured
-            audio.currentLevels.phaseLed = -1;
-            audio.currentLevels.hasAudio = true;
-          }
+          if (audio.currentLevels && !audio.mxlFeed) applyStreamLevels(audio.currentLevels, d);
         });
       }
       return;
@@ -410,30 +390,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       const applyLevels = (d: any) => {
         setTapChannels(d.channels_db);
         // One writer at a time: while an MXL feed meters, the engine writes the levels, not this stream (#77).
-        if (audio.currentLevels && !audio.mxlFeed) {
-          const vuL = typeof d.left_vu === 'number' ? d.left_vu : -42;
-          const vuR = typeof d.right_vu === 'number' ? d.right_vu : -42;
-          const dbL = typeof d.left_db === 'number' ? d.left_db : -60;
-          const dbR = typeof d.right_db === 'number' ? d.right_db : -60;
-
-          audio.currentLevels.vu[0] = Math.pow(10, vuL / 20);
-          audio.currentLevels.vu[1] = Math.pow(10, vuR / 20);
-          audio.currentLevels.vuDb[0] = vuL;
-          audio.currentLevels.vuDb[1] = vuR;
-          const pkL = typeof d.left_peak_db === 'number' ? d.left_peak_db : dbL;
-          const pkR = typeof d.right_peak_db === 'number' ? d.right_peak_db : dbR;
-          audio.currentLevels.ppm[0] = Math.pow(10, pkL / 20);
-          audio.currentLevels.ppm[1] = Math.pow(10, pkR / 20);
-          audio.currentLevels.ppmDb[0] = pkL;
-          audio.currentLevels.ppmDb[1] = pkR;
-          audio.currentLevels.rmsDb[0] = dbL;
-          audio.currentLevels.rmsDb[1] = dbR;
-          audio.currentLevels.dbfs[0] = pkL;
-          audio.currentLevels.dbfs[1] = pkR;
-          audio.currentLevels.phaseCorrelation = undefined; // this stream has levels only: no phase is measured
-          audio.currentLevels.phaseLed = -1;
-          audio.currentLevels.hasAudio = true;
-        }
+        if (audio.currentLevels && !audio.mxlFeed) applyStreamLevels(audio.currentLevels, d);
       };
       // The host has the real audio. Send the flow's samples into the engine, so that the XTM-4, POD-22, loudness,
       // phase and scope all use it as their source.

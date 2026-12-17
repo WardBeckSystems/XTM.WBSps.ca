@@ -5,11 +5,13 @@
  * Why it is a separate file: it makes plain records from the levels, with no state. telemetry-log.ts keeps the
  * logs. Used by: telemetry-log.ts.
  */
+import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 
 /**
  * Gives one telemetry record (the time, the levels in dBFS, LUFS, LRA and phase) as text with fixed decimals.
  *
- * Why: the CSV export writes these records. Missing values become -60.00 dBFS / LUFS, 0.00 LU and 1.000.
+ * Why: the CSV export writes these records. Missing values become -60.00 dBFS / LUFS and 0.00 LU; without
+ * a measured phase its field is empty.
  */
 export function buildTelemetryEntry(levels: any): any {
   const dbfs = levels.dbfs || [-60, -60, -60, -60];
@@ -24,7 +26,7 @@ export function buildTelemetryEntry(levels: any): any {
     lufsS: isFinite(lufs.s) ? lufs.s.toFixed(2) : '-60.00',
     lufsI: isFinite(lufs.i) ? lufs.i.toFixed(2) : '-60.00',
     lra: isFinite(lufs.lra) ? lufs.lra.toFixed(2) : '0.00',
-    phase: (typeof levels.phaseCorrelation === 'number') ? levels.phaseCorrelation.toFixed(3) : '1.000'
+    phase: measuredPhase(levels)?.toFixed(3) ?? ''
   };
 }
 
