@@ -499,7 +499,7 @@ export class SchematicView {
     // The 7.2.4 OUT level with the detour under the RX lines, below the monitors.
     const cinOutY = Math.max(monY + 150, rxlY + 120 + 26 - 40);
     add('cinout', 1920, cinOutY, 300, 150, [{ id: 'i', side: 'l', y: 40 }], (b) =>
-      this.boxSvg(b, ['7.2.4 OUT', 'WHOLE · 13 CHANNELS'], 'AES67 · 125 µs', 'ON DEMAND', ['ITS OWN AES67 TRANSMITTER', 'DISTRIBUTION DA → 8 SDPs', 'ANY READER OF THE MXL FLOW']));
+      this.boxSvg(b, ['7.2.4 OUT', 'WHOLE · 13 CHANNELS'], 'AES67 · 125 µs', 'ON DEMAND', ['ITS OWN AES67 TRANSMITTER', 'M605N DA → 8 SDPs', 'ANY READER OF THE MXL FLOW']));
     Wr.push({ a: ['cinema', 'o'], b: ['cinout', 'i'], arrow: true, around: 'rxl', label: '7.2.4 · 13 CH · AROUND THE RX LINES (AN AMS-81 TAKES 8)' });
     // On the next sheets: the RTR flows go out as AES67 to the mixers; the outputs sheet has every output.
     const at2 = (k: string) => SHEETS.findIndex((d) => d.key === k) + 1;
