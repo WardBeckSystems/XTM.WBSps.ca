@@ -10,6 +10,7 @@
  *   - GUIDE has a title, and 3 to 7 steps of at most 8 words when the module has a card,
  *   - CIRCUIT has the keys ARCHIVE, CODE, BACK END and CLOSE; ARCHIVE and CODE are links, or they are off,
  *   - nothing on it is cut off, and no text on it is smaller than 9 px on the screen,
+ *   - it is the board of the module that was held,
  *   - the address names it, and after it closes the bucket is as it was and the focus is on the name.
  *   Then it counts the requests for meters after the boards closed: there must be none.
  *
@@ -85,6 +86,7 @@ const FIND = `(stage)=>{
   const M='.wbs-mod:not(.rack-blank,.rack-gap,.ir-pcb),.dv-m498:not(.rack-blank),.dbfs-frame-graph',T=':scope > :is(.wbs-mod-top,.dv-m498-top) > span:last-child:not(:first-child)';
   const s=document.getElementById(stage),out=[],none=[];
   const seen=window.PCB_SEEN??=new Set();
+  document.querySelectorAll('[data-pcb-test]').forEach(e=>delete e.dataset.pcbTest);
   for(const m of s.querySelectorAll(M)){
     if(m.parentElement.closest(M)||!m.offsetWidth)continue;
     const t=m.querySelector(T),n=t?.textContent.trim()?t:m.querySelector(':scope > .wbs-mod-does,:scope > .dbfs-foot > span');
@@ -131,7 +133,7 @@ const LOOK = `async()=>{
     }
   }
   const card=!!h.querySelector('.pcb-steps');
-  return {faults:[...new Set(f)],over,card,id:h.dataset.pcb,hash:location.hash,set:bs.length===5,state:[...h.querySelectorAll('.pcb-meter')].map(m=>m.querySelector('.pcb-flow').getAttribute('aria-label')||m.querySelector('.pcb-flow').textContent.trim())}}`;
+  return {name:h.querySelector('.pcb-main b')?.textContent,faults:[...new Set(f)],over,card,id:h.dataset.pcb,hash:location.hash,set:bs.length===5,state:[...h.querySelectorAll('.pcb-meter')].map(m=>m.querySelector('.pcb-flow').getAttribute('aria-label')||m.querySelector('.pcb-flow').textContent.trim())}}`;
 
 const t0 = Date.now(), faults = [], bare = new Map(), noCard = new Set(), overlay = new Set();
 let count = 0, server, chrome;
@@ -170,6 +172,7 @@ try {
             held = true;
             const r = await p.run(`(${LOOK})()`);
             r.faults.forEach((f) => say(name, f));
+            if (r.name && r.name.trim() !== name.split(' | ')[0]) say(name, `the board of ${r.name} opened`);
             if (r.over) overlay.add(`${view} ${name.split(' | ')[0]}`);
             if (!r.card) noCard.add(name);
             const file = `${o.shots}/${name.split(' | ')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${look}`;

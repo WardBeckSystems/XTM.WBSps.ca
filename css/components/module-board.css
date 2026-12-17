@@ -108,7 +108,7 @@
 .pcb-keys { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pcb-keys .wbs-key { width: 100%; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; overflow: hidden; }
 .pcb-keys .wbs-key b { font: 800 15px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }
-.pcb-keys .wbs-key small { font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pcb-keys .wbs-key small { font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; /* a long name of a crate takes a second line at its dash */ max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .pcb-keys .wbs-key:disabled { opacity: 0.6; cursor: default; }
 .pcb-settings .pcb-own { flex: 1 1 auto; min-height: 0; }
 .pcb-note { margin: 0 0 6px; font: 700 14px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; }
