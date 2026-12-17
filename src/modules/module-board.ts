@@ -86,7 +86,7 @@ let open: Open | null = null;
 let turn = 0;
 
 /** Gives the module of the open board as its view drew it last. */
-function now(o: Open): HTMLElement {
+function now(o: Pick<Open, 'mod' | 'stage' | 'place'>): HTMLElement {
   if (o.mod.isConnected || !o.place || !o.stage) return o.mod;
   const p = o.stage.querySelector<HTMLElement>(`[data-rack-at^="${o.place.at},"]`);
   const ms = p ? (p.matches(MODULE) ? [p] : [...p.querySelectorAll<HTMLElement>(MODULE)]) : [];
@@ -290,16 +290,22 @@ export function toggleBoard(mod: HTMLElement): void {
 export async function openBoard(mod: HTMLElement): Promise<void> {
   const name = nameOf(mod);
   if (!name) return;
-  const { id, copy } = idOf(mod);
+  const { id } = idOf(mod);
   if (open?.id === id && now(open) === mod) return;
   closeBoard();
   const mine = ++turn;
   installKnobDefs();
   const held = heldOf(mod), text = textOf(name), does = footOf(mod);
   const view = location.hash.slice(1).split(/[/+-]/)[0] ?? '', stage = mod.closest<HTMLElement>('.meter-unit');
+  const spot = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(mod) : null;
   const [extra, list, l] = await Promise.all([held?.open?.() ?? null, cards(), lineage()]);
+  // (its view drew the bucket again while the files came: the module in the same place)
+  if (!mod.isConnected) mod = now({ mod, stage, place: spot && { at: spot.at, part: spot.part } });
   if (mine !== turn || !mod.isConnected) { extra?.closed?.(); return; }
-  const card = cardOf(list?.modules ?? [], name === does ? '' : text, does ? textOf(does) : '', view, mod.dataset.card);
+  const cardAt = (m: HTMLElement) => { const n = nameOf(m), f = footOf(m); return cardOf(list?.modules ?? [], !n || n === f ? '' : textOf(n), f ? textOf(f) : '', view, m.dataset.card); };
+  const card = cardAt(mod);
+  // The copy of its device: its number among the modules of the same card (the three SPROCKETS are M411 too, and are no track).
+  const nth = held?.copy ?? Math.max(1, [...(stage ?? document).querySelectorAll<HTMLElement>(MODULE)].filter((m) => nameOf(m) && cardAt(m) === card).indexOf(mod) + 1);
   const a = archiveFor(card, l, held?.model ?? text);
 
   const place = stage?.classList.contains('routing-unit') && !ONLY ? placeOf(mod) : null;
@@ -311,7 +317,7 @@ export async function openBoard(mod: HTMLElement): Promise<void> {
   else { host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true'); }
   host.setAttribute('aria-label', `${text} circuit board`);
   const look = { model: text, pcb: pcbOf(held?.model ?? text) };
-  const o: Open = open = { mod, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], meters: new BoardMeters(card, copy, extra, redraw, [...new Set([mod, ...mod.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((e) => e.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const m = now(o); return [m, ...m.querySelectorAll<HTMLElement>('[data-bs-flow]')].map((e) => e.dataset.bsFlow ?? '').filter(Boolean); }, pageLevels) };
+  const o: Open = open = { mod, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], meters: new BoardMeters(card, nth, extra, redraw, [...new Set([mod, ...mod.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((e) => e.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const m = now(o); return [m, ...m.querySelectorAll<HTMLElement>('[data-bs-flow], [data-batch-flow]')].map((e) => e.dataset.bsFlow ?? e.dataset.batchFlow ?? '').filter(Boolean); }, pageLevels) };
   const data = (io: 'in' | 'out') => !!card?.io?.[io] && card.io[io] !== 'audio';
   host.innerHTML = `<div class="pcb-row">${section('in', 1, 'IN', `${meterHtml('in', data('in'))}<div class="pcb-own"></div>`, 'INPUT', look)
     }${section('guide', 2, 'GUIDE', guideHtml(card), 'GUIDE', look)

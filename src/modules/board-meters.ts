@@ -9,6 +9,7 @@
  * - A module with data only shows the counts that its device tells, in and out, in place of levels.
  * - A face that has the levels already (an insert) gives them: nothing more is asked.
  * - The words are real states: NO TAP, NOT ROUTED (it names no flow), SILENT (nothing in the flow, or no flow yet),
+ *   OFF (nothing comes out, and the module is not on: a fader with no ON, a zone with MUTE),
  *   NO METER (audio that is in no flow of the Tap: a stream on the network, a sound card).
  * - Every request here is a GET, made only while the board is on screen. A closed board asks for nothing, and its wants
  *   leave the Tap's list (src/core/tap-flow.ts).
@@ -106,7 +107,7 @@ export class BoardMeters {
   private page: Record<Io, number> = { in: 0, out: 0 };
   private stops: (() => void)[] = [];
   private busy = new Set<string>();
-  /** `told`: something to draw came (not the levels: the board reads those each frame). `flowIds`: the flows that the face carries (a transmitter: its device has the name of its flow). `shows`: the flow that the user picked on the face (data-bs-flow), which can change. */
+  /** `told`: something to draw came (not the levels: the board reads those each frame). `flowIds`: the flows that the face carries (a transmitter: its device has the name of its flow). `shows`: the flow that the user picked on the face (data-bs-flow), which can change, or all the flows of a face (data-batch-flow). */
   constructor(private card: Card | null, private copy: number, private extra: Extra | null, private told: () => void, private flowIds: string[], private shows: () => string[], private page0: () => { online: boolean; in: number[] | null; out: number[] | null; from: string; to: string }) {}
 
   /** Starts to ask, while `el` is on screen. */
@@ -201,8 +202,10 @@ export class BoardMeters {
       if (!f) return;
       this.told();
     }
-    const r = await get<{ peak_dbfs?: (number | null)[]; metering?: { error?: string; source: string | null } }>(`/api/mxl/explorer/flow?domain=${encodeURIComponent(f.domain)}&flow=${encodeURIComponent(f.id)}&history=0`);
+    const r = await get<{ channels?: number; peak_dbfs?: (number | null)[]; metering?: { error?: string; source: string | null } }>(`/api/mxl/explorer/flow?domain=${encodeURIComponent(f.domain)}&flow=${encodeURIComponent(f.id)}&history=0`);
     this.peaks[io] = r?.peak_dbfs ?? [];
+    // a mixer makes its output again when its input has more channels: the board gets their pages too
+    if (r?.channels && r.channels !== f.channels) { f.channels = r.channels; this.told(); }
     this.fault[io] = r?.metering && !r.metering.source ? 'NO METER' : '';
   }
 
@@ -230,7 +233,7 @@ export class BoardMeters {
     if (!pages.length) return { ...none, name: '', state: !this.names(io === 'in' ? 'out' : 'in').length ? 'NOT ROUTED' : this.device?.on ? 'NO METER' : 'OFF' };
     const page = Math.min(this.page[io], pages.length - 1), [id, first] = pages[page]!;
     const f = this.flows.get(id), dbs = (this.peaks[io].length ? this.peaks[io] : Array<null>(f?.channels ?? 1).fill(null)).slice(first, first + PAGE);
-    return { ...none, name: f?.label ?? id, state: this.fault[io] || (dbs.some((d) => d !== null && d > SILENCE) ? '' : !f && this.flows.size && this.device?.on ? 'NO METER' : 'SILENT'), dbs, first, page, pages: pages.length };
+    return { ...none, name: f?.label ?? id, state: this.fault[io] || (dbs.some((d) => d !== null && d > SILENCE) ? '' : !f && this.flows.size && this.device?.on ? 'NO METER' : io === 'out' && !this.device?.on ? 'OFF' : 'SILENT'), dbs, first, page, pages: pages.length };
   }
 
   /** Writes one setting. Why: the user typed a value. */
