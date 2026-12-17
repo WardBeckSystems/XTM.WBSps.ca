@@ -314,7 +314,16 @@ async function main() {
             const ms = await page.open(view);
             for (const c of mine) {
               if (!c.views.includes(view)) continue;
-              const got = await page.run(`(async()=>{${LOOKS_PAGE}return (${c.measure})})()`);
+              const once = () => page.run(`(async()=>{${LOOKS_PAGE}return (${c.measure})})()`);
+              let got = await once();
+              // Two equal results, 700 ms apart: on a busy machine the pages of a bucket are hidden late, and one look
+              // in that moment counted the modules of all its pages.
+              if (c.id === 'controls') for (let i = 0; i < 8; i++) {
+                await sleep(700);
+                const again = await once();
+                if (JSON.stringify(again) === JSON.stringify(got)) break;
+                got = again;
+              }
               c.got.set(`${look} ${view}`, got);
               if (o.verbose && !Array.isArray(got)) console.log(`  ${look} ${view} ${c.id} ${JSON.stringify(got)}`);
             }
