@@ -9,8 +9,7 @@
  * - This file does not walk or watch the DOM. The module repositories keep their own titles.
  *
  * The keyboard:
- * - Enter or Space on a model number that holds (`data-hold`, tabbable) is the hold. Thus the deep settings open and
- *   close with the keyboard only.
+ * - Enter or Space on a model number opens its circuit board (src/modules/module-page.ts).
  * - The Menu key (or Shift+F10) is a right-click. Thus the picker of an INPUT key opens from the keyboard.
  *
  * Used by: src/app.ts.
@@ -21,8 +20,7 @@
  * Why: one list keeps all the hints the same. A line that is already in a tooltip is not added again.
  */
 const HINTS: [string, string | ((el: Element) => string)][] = [
-  ['[data-hold]', 'ENTER: AS A HOLD'],
-  ['.wbs-mod-top > span:last-child', 'HOLD: THE BACK END'],
+  [':is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)', 'HOLD or ENTER: THE CIRCUIT BOARD'],
   [':is(.wbs-mod-top, .dv-m498-top) > span:first-child', 'HOLD: POP OUT THE MODULE OR ITS BUCKET'],
   ['[data-btn^="INPUT_"]', 'HOLD, RIGHT-CLICK or MENU KEY: CHOOSE ITS INPUT'],
   ['#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob', 'DRAG or WHEEL: TURN · CTRL+CLICK: 0'],
@@ -79,7 +77,6 @@ export function initGestureHints(): void {
   // Capture: this runs first, so that the hover card (api-hover.ts) reads the tooltip with the line in it.
   document.addEventListener('pointerover', (e) => say(e.target), { passive: true, capture: true });
   document.addEventListener('focusin', (e) => say(e.target));
-  // Enter or Space on a model number that holds: the hold, from the keyboard.
   document.addEventListener('keydown', (e) => {
     // The Menu key or Shift+F10 on an element with its own right-click: send that right-click.
     if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
@@ -90,17 +87,5 @@ export function initGestureHints(): void {
       el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left + r.width / 2, clientY: r.bottom }));
       return;
     }
-    if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-    const el = (e.target as Element | null)?.closest?.('[data-hold]') as HTMLElement | null;
-    if (!el) return;
-    e.preventDefault();
-    const r = el.getBoundingClientRect();
-    const at = { bubbles: true, cancelable: true, composed: true, button: 0, buttons: 1, pointerId: 1, isPrimary: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
-    el.dispatchEvent(new PointerEvent('pointerdown', at));
-    // The hold's own timer opens the panel. Release after that time, and move the focus to the panel's CLOSE key.
-    window.setTimeout(() => {
-      if (el.isConnected) el.dispatchEvent(new PointerEvent('pointerup', { ...at, buttons: 0 }));
-      document.querySelector<HTMLElement>('[data-deep-close]')?.focus();
-    }, (+(el.dataset.hold || 0) || 600) + 100);
   });
 }
