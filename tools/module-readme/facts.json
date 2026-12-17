@@ -48923,13 +48923,13 @@
     }
    ]
   },
-  "ltc|M752G|Timecode Generator, SKOTEL": {
+  "ltc|M752G|Timecode Generator, Thumbwheel": {
    "model": "M752G",
-   "name": "Timecode Generator, SKOTEL",
+   "name": "Timecode Generator, Thumbwheel",
    "tab": 1,
    "controls": [
     {
-     "label": "The face: the theme's colours / Skotel cream",
+     "label": "The face: the theme's colours / cream",
      "kind": "key"
     },
     {

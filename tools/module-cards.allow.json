@@ -1,7 +1,7 @@
 [
   { "face": { "view": "routing", "model": "M498", "foot": "HW OUT" }, "why": "always hidden (web-router.css display: none): each output has its M475A; it cannot be held" },
   { "card": "M495", "view": "loudspeakers", "words": ["MIX", "LEVEL", "LIMIT", "THLD", "DIM", "MUTE", "TALK"], "why": "the zones, and so their controls, are drawn only with a Tap" },
-  { "card": "N9013", "view": "discovery", "words": ["REG", "P2P", "ON", "WS"], "why": "drawn only with a Tap: the page of this check has none" },
+  { "card": "N9013", "view": "discovery", "words": ["NODE", "ON", "WS"], "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "N9013", "view": "discovery", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "N9014", "view": "discovery", "words": ["PEER TO PEER", "REGISTERED", "OK"], "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "N9014", "view": "discovery", "why": "drawn only with a Tap: the page of this check has none" },
@@ -17,6 +17,7 @@
   { "card": "M9875", "view": "discovery", "words": ["RAVENNA", "WRAPPED"], "why": "RAVENNA is the mark of the module, a picture; the list SAP WRAPPED is drawn only with a Tap" },
   { "card": "M9875", "view": "discovery", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "M9016", "view": "rpc", "words": ["ON", "OFF", "ANSWER", "DROP CLIENT"], "why": "drawn only with a Tap: the page of this check has none" },
+  { "card": "M7889", "view": "ifb", "words": ["RETURN"], "why": "the receiver IFB n RETURN names itself only with a Tap (else no TAP): the page of this check has none" },
   { "card": "M5204", "view": "touchpanel", "words": ["NAME", "DRIVES", "TO LOGIC"], "why": "drawn when a control is picked; this check presses nothing" },
   { "card": "M5353", "view": "discovery", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "M475A", "view": "monitoring", "why": "MONITOR / OUT: one for each hardware output that the Tap reports; the page of this check has no Tap" },

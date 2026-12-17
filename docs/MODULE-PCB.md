@@ -84,24 +84,29 @@ Simplified Technical English. On the board, in the README, from one source.
 - Use the words that are on the face, in capitals.
 - Last step: what you see or hear when it works.
 - The same action has the same sentence on each module:
-  - The RECEIVER drawer stays open and covers the foot of the face. So it opens and closes in two steps:
-    `PUSH the bottom screw. PICK the source.` and `PUSH the screw again to close it.` With a KEY, between them:
-    `PICK the microphone at KEY, below it.` This is the one action of two sentences.
-  - A key that can be lit already: `PUSH CH ON until the key lights.` Never only `PUSH CH ON`: one push can turn it off.
+  - The RECEIVER drawer stays open and covers the foot of the face. So it opens, picks and closes in three steps:
+    `PUSH the bottom screw.`, `PICK the source at RECEIVER.` and `PUSH the screw again to close it.` With a KEY, between
+    them: `PICK the microphone at KEY, below it.`
+  - A key that can be lit already: `PUSH IN until it lights.` Never only `PUSH IN`: one push can turn it off.
   - A processor that shows its work on the face ends with that: `WATCH the COMP lamp.` Else the sound is heard only where its
-    new flow is picked: `LISTEN at an M470W: PICK the .Equalized flow.` The word after the point is the Tap's (`word()` in
+    new flow is picked: `LISTEN to the .Equalized flow at an M470W.` The word after the point is the Tap's (`word()` in
     `apps/racks`).
-  - A meter: `PUSH input key 1 to 4.`
+  - A meter: `HOLD input key 1 to open the list.` and `PICK a source with music.` A meter that reads a tone takes the
+    POD-33 on key 4: `HOLD input key 4 to open the list.`, `PICK the first POD-33 in the list.`,
+    `TURN LEVEL on that POD-33 to −18.`
+  - A knob whose name is a verb (PUSH, PICK) stands in quotes: `TURN "PUSH" for front and back.`
+- No maker or product names of others, in a step or on a face: the function (`SPEECH`, not the name of the engine).
 - A step can name another module by its number (`PUSH ON at the M7886 beside it.`): the words on that face count too.
 
 Example, M425 TRIM:
 
-1. PUSH the bottom screw. PICK the source.
-2. PUSH the screw again to close it.
-3. PICK a channel, or ALL.
-4. TURN GAIN to line up the level.
-5. PUSH Ø to flip the polarity.
-6. WATCH the VU. 0 VU is −20 dBFS.
+1. PUSH the bottom screw.
+2. PICK the source at RECEIVER.
+3. PUSH the screw again to close it.
+4. PICK a channel, or ALL.
+5. TURN GAIN to line up the level.
+6. PUSH Ø to flip the polarity.
+7. WATCH the VU. 0 VU is −20 dBFS.
 
 ## One source: `module.json`
 
@@ -119,7 +124,7 @@ Each module repo gets one file, `module.json`. The board, the README and the che
     "core": { "repo": "WardBeckSystems/M425-Trim.WBSps.ca", "path": "rust/src", "crate": "wbs-m425" },
     "engine": { "plugin": "racks", "device": "m425*" },
     "io": { "in": "audio", "out": "audio" },
-    "guide": ["PUSH the bottom screw. PICK the source.", "PUSH the screw again to close it."]
+    "guide": ["PUSH the bottom screw.", "PICK the source at RECEIVER.", "PUSH the screw again to close it."]
   }]
 }
 ```

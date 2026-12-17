@@ -188,8 +188,8 @@
       "engine": null,
       "io": { "in": "audio", "out": "audio" },
       "guide": [
-        "PICK a way in the list.",
-        "PUSH BRIDGE for sound without a banner.",
+        "PICK Recommended in the list.",
+        "PUSH BRIDGE to hear the computer's sound.",
         "WATCH the meters move with the sound."
       ]
     },
@@ -241,7 +241,8 @@
       "meter": "page",
       "io": { "in": "audio", "out": "none" },
       "guide": [
-        "PUSH input key 1 to 4.",
+        "HOLD input key 1 to open the list.",
+        "PICK a source with sound.",
         "WATCH the hand turn once in 15 seconds.",
         "WATCH the trace: louder sound makes it wider.",
         "WATCH NTP TIME UTC: the house time."
@@ -426,7 +427,7 @@
       "engine": { "plugin": "diagnostics", "device": null },
       "io": { "in": "data", "out": "data" },
       "guide": [
-        "SET the filter to one word.",
+        "TYPE one word in the filter.",
         "PUSH WARNINGS ONLY to see only faults.",
         "PUSH COPY to take the lines with you.",
         "WATCH the new lines come in."
@@ -510,7 +511,7 @@
       "engine": { "plugin": "discovery", "device": "w*" },
       "io": { "in": "data", "out": "data" },
       "guide": [
-        "SET the SDP in the white box.",
+        "TYPE or paste the SDP in the box.",
         "PUSH WRAP to announce it.",
         "PUSH NEW→BOTH for SAP and RAVENNA.",
         "WATCH it come in the list SAP WRAPPED."
