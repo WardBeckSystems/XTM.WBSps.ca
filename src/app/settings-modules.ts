@@ -464,13 +464,15 @@ function defs(): Def[] {
   const os = (a: HTMLAnchorElement) => (/linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
   return [
     // ── CONSOLE ── what people say first (user, 2026-12-13: "the testimonials become the first module"; testimonials.ts fills it)
-    { no: 'M5210', name: 'QUOTES', foot: 'QUOTES', units: 2, find: 'testimonials what people say quotes comments', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-quote-home"></div>'; } },
-    // the look, the labels, the magnifier and the line, one module 2 wide, a column each (user, 2026-12-13: "make this
-    // one modules"; before: "one module for the theme … with a red select button", the line "one module of buttons").
+    { no: 'M5210', name: 'QUOTES', foot: 'QUOTES', units: 2, find: 'testimonials what people say quotes comments version build update', page: 'CONSOLE',
+      also: [['VERSION', 'version build update']],
+      // the version at the bottom (user, 2026-12-17: "move the version number to the bottom of the quotes")
+      fill: (b) => { b.innerHTML = '<div class="set-quote-home"></div>'; mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
+    // two modules (user, 2026-12-17: "this needs to be two modules"): the look, the labels and the magnifier here, 2
+    // wide; the line, the soft start and the TEST MODE in the next one (M5213).
     // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Esc closes.
-    { no: 'M5211', name: 'CONSOLE', foot: 'CONSOLE', units: 2, find: 'theme console look style skin tape style masking labels handwritten magnifier hover lens zoom line input output hardware', page: 'CONSOLE',
-      also: [['THEME', 'theme console look style skin'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom'], ['LINE', 'line input output hardware'],
-        ['HPF', 'high-pass filter 80 hz rumble'], ['600 OHM', 'termination load 600 low-z bridging'], ['SOFT START', 'monitor overload protection soft start fade up limiter']],
+    { no: 'M5211', name: 'THEME', foot: 'THEME', units: 2, find: 'theme console look style skin tape style masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE',
+      also: [['THEME', 'theme console look style skin'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom']],
       fill: (b, m) => {
         m.classList.add('set-meter');
         return [
@@ -486,13 +488,19 @@ function defs(): Def[] {
             return true;
           }),
           col(b, 'MAGNIFIER', (c) => toggle(c, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters')),
-          col(b, 'LINE', (c) => {
-            const h = toggle(c, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut');
-            const t = toggle(c, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)');
-            const s0 = toggle(c, $('chkSoftStart'), 'SOFT START', 'Soft start: every feed fades up over 3 s');
-            return h || t || s0;
-          }),
         ].some(Boolean);
+      } },
+    { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones', page: 'CONSOLE',
+      also: [['HPF', 'high-pass filter 80 hz rumble'], ['600 OHM', 'termination load 600 low-z bridging'],
+        ['SOFT START', 'monitor overload protection soft start fade up limiter'], ['TEST MODE', 'test mode transmitters tones']],
+      fill: (b) => {
+        return col(b, 'LINE', (c) => {
+          const h = toggle(c, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut');
+          const t = toggle(c, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)');
+          const s0 = toggle(c, $('chkSoftStart'), 'SOFT START', 'Soft start: every feed fades up over 3 s');
+          const test = keys(c, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big');
+          return h || t || s0 || test;
+        });
       } },
     // ── INPUTS ▸ BROWSER, beside the WEB BROWSER RECEIVER (user, 2026-12-13): the page's own audio source and how it hears the system ──
     { no: 'M490U', name: 'INPUT', foot: 'AUDIO INPUT', find: 'audio input device soundcard source', page: 'INPUTS', fill: (b) => {
@@ -532,8 +540,6 @@ function defs(): Def[] {
         b.append(r);
         return true;
       } },
-    { no: 'M5213', name: 'TEST MODE', foot: 'TEST MODE', find: 'test mode transmitters tones', page: 'CONSOLE', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
-    { no: 'M5214', name: 'VERSION', foot: 'VERSION', find: 'version build update', page: 'CONSOLE', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
     // ── METERS: one module per meter type, 2 wide, its own live sample on top and every setting of its type a red
     // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
     // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter

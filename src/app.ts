@@ -44,6 +44,7 @@ import { initConsentBanner } from './app/consent-banner';
 import { restoreSavedConfig, initWbsProfileFiles, initAutoSave } from './app/wbs-profile';
 import { initKeyboardShortcuts } from './app/keyboard-shortcuts';
 import { initUpdateCheck } from './app/update-check';
+import { initGoogleLink } from './app/google-link';
 import { startTapVersionCheck } from './core/tap-version';
 import { registerServiceWorker } from './app/service-worker';
 import { initPwaInstall } from './app/pwa-install';
@@ -493,6 +494,7 @@ export async function initApp(): Promise<void> {
 
   initKeyboardShortcuts(ctx, sync);
   initUpdateCheck();
+  initGoogleLink(); // the gear: grey = the Google Drive folder is attached, red = not
   startTapVersionCheck(); // this XTM against the build the Tap serves: reload a stale copy, or VERSION (Tap#4)
   registerServiceWorker();
   initPwaInstall();

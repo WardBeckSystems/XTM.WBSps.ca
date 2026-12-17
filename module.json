@@ -13,13 +13,14 @@
       "guide": [
         "PUSH › for the next quote.",
         "PUSH a number to pick a quote.",
-        "WATCH the quote change."
+        "WATCH the quote change.",
+        "WATCH the version at the bottom."
       ]
     },
     {
       "model": "M5211",
-      "name": "Console Settings",
-      "does": "LOOK, TAPE, MAGNIFIER AND LINE",
+      "name": "Theme",
+      "does": "LOOK, TAPE AND MAGNIFIER",
       "view": "settings",
       "archive": null,
       "from": null,
@@ -68,8 +69,8 @@
     },
     {
       "model": "M5213",
-      "name": "Test Mode",
-      "does": "LETS THE TEST TRANSMITTERS SEND",
+      "name": "Line and Test Mode",
+      "does": "LINE INPUT, SOFT START AND TEST TONES",
       "view": "settings",
       "archive": null,
       "from": null,
@@ -77,25 +78,12 @@
       "engine": null,
       "io": { "in": "data", "out": "data" },
       "guide": [
+        "PUSH 80 HZ to cut the rumble.",
+        "PUSH LOW-Z for a 600 ohm load.",
+        "PUSH SOFT START. Lit: feeds fade up.",
         "PUSH TEST MODE to let test tones out.",
         "PUSH TEST MODE again to hold them.",
         "WATCH the key. Lit: test tones can leave."
-      ]
-    },
-    {
-      "model": "M5214",
-      "name": "Version",
-      "does": "THE VERSION OF THIS XTM",
-      "view": "settings",
-      "archive": null,
-      "from": null,
-      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/app/settings-modules.ts", "crate": null },
-      "engine": null,
-      "io": { "in": "none", "out": "none" },
-      "guide": [
-        "WATCH the first number: the year.",
-        "WATCH the next two: month and day.",
-        "WATCH the last: the build of that day."
       ]
     },
     {

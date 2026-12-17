@@ -10,6 +10,8 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   (tools/module-test.mjs --golden) before anything is uploaded. A face that differs stops the deploy, with the
   module's name; dist/ and the version stay as they were.
 - Verifies remote deployment over HTTPS.
+- Keeps every release on Google Drive: releases/<date> <time> v<version>/, a new folder each time. Nothing there is
+  ever overwritten or deleted. A Drive fault does not undo the deploy; --drive-only sends the release again.
 
 Usage:
   python3 deploy.py                      # Deploy to remote server
@@ -17,6 +19,7 @@ Usage:
   python3 deploy.py --remote-dir /XTM    # Deploy to /XTM subfolder
   python3 deploy.py --dry-run --no-bump  # build and test the modules only, upload nothing
   python3 deploy.py --golden-ok "why"    # the faces changed on purpose: deploy, the reason goes in the commit message
+  python3 deploy.py --drive-only         # only keep the current dist/ on Google Drive, as a new release folder
   python3 deploy.py --help
 """
 
@@ -221,6 +224,39 @@ def upload_tree(ftp, local_dir, remote_base, reconnect=None):
         total_bytes += file_size
 
     return uploaded_files, total_bytes, ftp
+
+# The Drive folder "WEBSITE - XTM - CORE", and the rclone remote that may write in it
+DRIVE_REMOTE = os.environ.get('XTM_DRIVE_REMOTE', 'APK Google Drive')
+DRIVE_FOLDER = '1t2rHWwb6wPE-PA-AnTOWEEEiD62JL4zH'
+
+
+def keep_on_drive(dist: Path) -> bool:
+    """Copies a release to its own dated folder on Google Drive and compares it there. True when it is complete.
+
+    Why a new folder each time (user, 2026-12-17: "each google release should be dated and unique and kept there"):
+    the date, the time and the version make the name, so a second upload of one version does not touch the first.
+    """
+    try:
+        version = json.loads((dist / 'version.json').read_text(encoding='utf-8'))['version']
+    except (OSError, ValueError, KeyError) as e:
+        print(f"⚠ WARNING: not kept on Google Drive: no version in {dist}/version.json ({e})", file=sys.stderr)
+        return False
+    target = f"{DRIVE_REMOTE}:releases/{time.strftime('%Y-%m-%d %H%M%S')} v{version}"
+    print(f"\nKeeping this release on Google Drive: {target.split(':', 1)[1]}", flush=True)
+    for cmd in (['copy', '--immutable', '--transfers', '8'], ['check', '--one-way']):
+        try:
+            res = subprocess.run(['rclone', *cmd, str(dist), target, '--drive-root-folder-id', DRIVE_FOLDER],
+                                 capture_output=True, text=True, timeout=1800)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print(f"⚠ WARNING: not kept on Google Drive: {e}", file=sys.stderr)
+            return False
+        if res.returncode != 0:
+            print(f"⚠ WARNING: not kept on Google Drive (rclone {cmd[0]}): {res.stderr.strip()[-600:]}\n"
+                  "   Send it again: python3 deploy.py --drive-only", file=sys.stderr)
+            return False
+    print("✔ Google Drive: the release is complete there.")
+    return True
+
 
 def verify_site(url, expected_str="Ward-Beck Systems"):
     """Verify that the site responds over HTTPS."""
@@ -457,7 +493,13 @@ def main():
     parser.add_argument("--message-file", type=Path, default=None,
                         help="Write the extra lines for the build's commit message here (the --golden-ok reason)")
 
+    parser.add_argument("--drive-only", action="store_true",
+                        help="Only keep the current dist/ on Google Drive, as a new dated release folder")
+    parser.add_argument("--no-drive", action="store_true", help="Do not keep this release on Google Drive")
+
     args = parser.parse_args()
+    if args.drive_only:
+        sys.exit(0 if keep_on_drive(HERE / "dist") else 1)
     if args.golden_ok is not None and not args.golden_ok.strip():
         parser.error("--golden-ok wants the reason")
 
@@ -617,6 +659,9 @@ def deploy(args, live):
     except Exception as e:
         print(f"\n❌ Deployment failed: {e}", file=sys.stderr)
         sys.exit(1)
+
+    if not args.no_drive:
+        keep_on_drive(HERE / "dist")
 
     # Verification cycle
     if not args.no_verify:
