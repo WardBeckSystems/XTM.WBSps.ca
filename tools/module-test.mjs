@@ -187,7 +187,7 @@ async function main() {
     const row = { repo, links: null, rust: null, checks: null, browser: null, api: null, golden: null, notes: [] };
     if (error) row.notes.push(error);
     row.links = o['no-links'] ? skip('--no-links') : linkCheck(dir, SITE, spec, o.external, scratch, dry);
-    row.rust = o['no-rust'] ? skip('--no-rust') : rustTest(repo, spec, TAP, dry);
+    row.rust = o['no-rust'] ? skip('--no-rust') : rustTest(repo, spec, XTM, TAP, dry);
     row.checks = o['no-checks'] ? skip('--no-checks') : dataChecks(spec, XTM, dry);
     row.browser = o['no-browser'] ? skip('--no-browser')
       : !spec?.views?.length ? skip('no views listed')
@@ -299,16 +299,37 @@ function linkCheck(dir, SITE, spec, external, scratch, dry) {
   return bad.length ? fail(`${bad.length} broken (${what})`, { detail: bad, warn }) : pass(what, { warn });
 }
 
+/**
+ * The cargo arguments that reach each crate: the members of the Tap's workspace together by -p, any other crate by the
+ * manifest of the repo's rust/ (a crate with no [workspace] of its own from the XTM's checkout of the repo, as cargo
+ * refuses it below the Tap's workspace). Why: -p fails for a crate that is no member (wbs-m423, wbs-m425 …).
+ */
+function crateArgs(repo, crates, XTM, TAP) {
+  const m = spawnSync('cargo', ['metadata', '--no-deps', '--offline', '--format-version', '1'], { cwd: TAP, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (m.status !== 0) return [crates.flatMap((c) => ['-p', c])]; // Cargo says then what is wrong.
+  const members = new Set(JSON.parse(m.stdout).packages.map((p) => p.name));
+  const inside = crates.filter((c) => members.has(c));
+  const runs = inside.length ? [inside.flatMap((c) => ['-p', c])] : [];
+  if (inside.length < crates.length) {
+    const tap = join(TAP, 'modules', repo.split('/').pop(), 'rust', 'Cargo.toml');
+    const own = existsSync(tap) && /^\[workspace\]/m.test(readFileSync(tap, 'utf8'));
+    runs.push(['--manifest-path', own ? tap : join(XTM, repo, 'rust', 'Cargo.toml'), '--target-dir', join(TAP, 'target')]);
+  }
+  return runs;
+}
+
 /** rust: cargo test of the repo's crate(s) in the Tap's checkout */
-function rustTest(repo, spec, TAP, dry) {
+function rustTest(repo, spec, XTM, TAP, dry) {
   const r = spec?.rust;
   if (!r) return skip(existsSync(join(TAP, 'modules', repo.split('/').pop())) ? 'rust not listed in module-test.json' : 'no rust/');
-  const args = r.manifest ? ['test', '-q', '--manifest-path', join(TAP, r.manifest)] : ['test', '-q', ...r.crates.flatMap((c) => ['-p', c])];
-  if (dry) return skip(`would run (in ${TAP}): cargo ${args.join(' ')}`);
-  if (!existsSync(TAP)) return fail(`no Tap checkout at ${TAP}`);
+  if (!dry && !existsSync(TAP)) return fail(`no Tap checkout at ${TAP}`);
+  const runs = r.manifest ? [['--manifest-path', join(TAP, r.manifest)]] : crateArgs(repo, r.crates, XTM, TAP);
+  if (dry) return skip(`would run (in ${TAP}): ${runs.map((a) => `cargo test -q ${a.join(' ')}`).join(' ; ')}`);
   const t = Date.now();
-  const p = spawnSync('cargo', args, { cwd: TAP, encoding: 'utf8', timeout: 30 * 60_000, maxBuffer: 1 << 26 });
-  const out = `${p.stdout}\n${p.stderr}`;
+  const ps = runs.map((a) => spawnSync('cargo', ['test', '-q', ...a], { cwd: TAP, encoding: 'utf8', timeout: 30 * 60_000, maxBuffer: 1 << 26 }));
+  const p = { status: ps.every((x) => x.status === 0) ? 0 : 1 };
+  const args = ['', '', ...runs.flat()];
+  const out = ps.map((x) => `${x.stdout}\n${x.stderr}`).join('\n');
   const n = [...out.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)].reduce((a, m) => [a[0] + +m[1], a[1] + +m[2]], [0, 0]);
   const what = `cargo ${args.slice(2).filter((a) => !a.startsWith('-')).map((a) => a.split('/').slice(-3).join('/')).join(' ') || ''}: ${n[0]} passed, ${n[1]} failed (${Math.round((Date.now() - t) / 1000)} s)`;
   if (p.status === 0) return pass(what);
@@ -553,7 +574,7 @@ function pageScript(plan, golden = false) {
       }
       tapDown = false;
     }
-    views.push({ view: p.tab ? p.view + '-' + String(p.tab).toLowerCase().replace(/[^a-z0-9]+/g, '-') : p.view, n: mods.length, fails, snap });
+    views.push({ view: p.tab ? p.view + '-' + String(p.tab).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') : p.view, n: mods.length, fails, snap });
   }
   return JSON.stringify({ views, errors, logged: [...new Set(logged)].slice(0, 8), blocked: [...new Set(blocked)].slice(0, 8), skipped });
 })()`;
