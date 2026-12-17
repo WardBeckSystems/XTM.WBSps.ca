@@ -481,13 +481,18 @@ export class DiscoveryView {
       </span>${KEY}</div>`;
     };
     // Put the streams that the TAP made first. Then put its tone generators (TONES: what the generators send).
-    const FAMILIES: [string, RegExp][] = [
-      ['MASTER BUS', /^Master Bus/i], ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['CREATED', /^(?!Bit Spitter|ABB-1|ABP-1|Batch\b|POD-33|LTC\b)/i],
-      ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1)/i], ['BATCH', /^Batch\b/i], ['POD-33', /^POD-33/i], ['LTC', /^LTC\b/i],
+    // The id of the flow tells the family of the spitters first. Then the name does: with the numbers of today (M452S, M452F,
+    // M452M) and those of a Tap from before 2026-12-17 (ABB-1, ABP-1, ABS-1). No family: CREATED.
+    const FAMILIES: [string, RegExp | null, RegExp?][] = [
+      ['MASTER BUS', /^Master Bus/i], ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['CREATED', null],
+      ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1|ABS-1 Bit|M452[SM])/i, /^wbs-flow-bit-spitter/], ['BATCH', /^(Batch\b|ABS-1 Batch|M452F)/i, /^wbs-flow-batch/],
+      ['POD-33', /^POD-33/i], ['LTC', /^LTC\b/i],
     ];
+    const familyOf = ([name, all]: [string, any[]]): string =>
+      (FAMILIES.find(([, , id]) => id?.test(String(all[0].key))) ?? FAMILIES.find(([, re]) => re?.test(name)))?.[0] ?? 'CREATED';
     const TONES = new Set(['BIT SPITTERS', 'BATCH', 'POD-33', 'LTC']);
     const fam = new Map<string, [string, any[]][]>();
-    for (const e of rowsOf) { const f = FAMILIES.find(([, re]) => re.test(e[0]))![0]; fam.set(f, [...(fam.get(f) ?? []), e]); }
+    for (const e of rowsOf) { const f = familyOf(e); fam.set(f, [...(fam.get(f) ?? []), e]); }
     // The RAV2SAP tab starts here (rack-ratio.ts: data-rack-break="page", named by data-rack-group).
     const tab = ' data-rack-break="page" data-rack-group="RAV2SAP"';
     this.el.querySelector('#dvMine')!.innerHTML = FAMILIES.filter(([f]) => fam.has(f))

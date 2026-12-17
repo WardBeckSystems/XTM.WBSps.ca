@@ -7,7 +7,7 @@
  * modules and the moved modules. app.ts uses it.
  * - scanalyzer-eye.ts draws the eyes. tx-names.ts holds the transmitter names and groups.
  * - pipeline-graph.ts draws the pipeline. watermark-box.ts, bpm-module.ts and meter-ring.ts are parts of it.
- * - The routing is in the Web Router submodule (tab "routing"). The POD-33, ABB-1 and CBC panels are in
+ * - The routing is in the Web Router submodule (tab "routing"). The POD-33, M452S and CBC panels are in
  *   generators-view.ts (tab "generators").
  */
 
@@ -187,7 +187,7 @@ export class DataStreamView {
     this.isBuilt = true;
   }
 
-  /** Shows a specific MXL flow. Why: the Web Router gives one when POD-33 / ABB-1 engage. */
+  /** Shows a specific MXL flow. Why: the Web Router gives one when the POD-33 / M452S engage. */
   setFlow(flowId: string): void {
     this.selectedFlowId = flowId;
     this.updateXmxlBar();
@@ -660,9 +660,14 @@ export class DataStreamView {
 
   /** Gives the output flow of a rack module (as insert-rack.ts and racks.rs of the TAP name it). */
   static rackFlowId(id: string): string { return `wbs-rack-${id.toLowerCase().replace('.', '-')}`; }
-  /** Gives a short label: "ABS-1 Bit Spitter (8 ch, 44.1 kHz)" → "Bit Spitter 8 ch, 44.1 kHz"; "Ward-Beck Master Bus (Float32 5.1)" → "Master Bus 5.1". */
-  static shortLabel(l: string): string {
-    return l.replace(/^Ward-Beck /, '').replace(/^ABS-1 /, '').replace(/^WBS /, '').replace('Float32 ', '').replace(' (', ' ').replace(')', '').trim();
+  /**
+   * Gives a short label: "M452S Bit Spitter (8 ch, 44.1 kHz)" → "Bit Spitter 8 ch, 44.1 kHz"; "Ward-Beck Master Bus (Float32 5.1)" → "Master Bus 5.1".
+   * The model number goes. A flow of the Bit Spitters (known by its id) loses any number; by its text, the number of today
+   * (M452S, M452F, M452M) and the one of a Tap from before 2026-12-17 (ABS-1).
+   */
+  static shortLabel(l: string, id = ''): string {
+    const no = /^wbs-flow-(bit-spitter|batch)/.test(id) ? /^[A-Z]+-?\d+[A-Z]? / : /^(ABS-1|M452[SFM]) /;
+    return l.replace(/^Ward-Beck /, '').replace(no, '').replace(/^WBS /, '').replace('Float32 ', '').replace(' (', ' ').replace(')', '').trim();
   }
 
   /** The generator panel (generators tab) that feeds each MXL flow. */
@@ -833,7 +838,7 @@ export class DataStreamView {
     // Find each flow by id one time in each frame, not again for each transmitter (2026-12-10: per frame).
     const byId = new Map<string, any>(live.map((f) => [f.flow_id, f]));
     const extra: [string, string][] = [
-      ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(byId.get(id)?.label ?? id)]),
+      ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(byId.get(id)?.label ?? id, id)]),
       ...racks.map((id): [string, string] => [DataStreamView.rackFlowId(id), id]),
     ];
     this.rackNames = new Map(racks.map((id) => {
