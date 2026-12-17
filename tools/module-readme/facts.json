@@ -33164,7 +33164,7 @@
    ],
    "latency": []
   },
-  "WardBeckSystems/ANC.WBSps.ca/rust/src": {
+  "WardBeckSystems/M5040-ANC.WBSps.ca/rust/src": {
    "items": [
     {
      "name": "W",
@@ -35134,7 +35134,7 @@
    ],
    "latency": []
   },
-  "WardBeckSystems/Cart-Library.WBSps.ca/rust/src": {
+  "WardBeckSystems/M748L-Cart-Library.WBSps.ca/rust/src": {
    "items": [
     {
      "name": "status",
@@ -35219,7 +35219,7 @@
    ],
    "latency": []
   },
-  "WardBeckSystems/VU.WBSps.ca/assembly": {
+  "WardBeckSystems/M405-VU.WBSps.ca/assembly": {
    "items": [],
    "latency": []
   },
@@ -35793,7 +35793,7 @@
    ],
    "latency": []
   },
-  "WardBeckSystems/NMOS-IS-04.WBSps.ca/rust/src": {
+  "WardBeckSystems/N9012-NMOS-IS-04.WBSps.ca/rust/src": {
    "items": [
     {
      "name": "plug",

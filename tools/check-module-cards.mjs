@@ -294,7 +294,7 @@ export function engineFaults(cards, plugins) {
 // ---------------------------------------------------------------- the self-test: each fault one time
 
 async function selfTest() {
-  const ok = { model: 'M425', name: 'Trim Module', does: 'GAIN', view: 'trim', archive: null, from: null, repo: 'WardBeckSystems/Trim.WBSps.ca',
+  const ok = { model: 'M425', name: 'Trim Module', does: 'GAIN', view: 'trim', archive: null, from: null, repo: 'WardBeckSystems/M425-Trim.WBSps.ca',
     core: { repo: 'WardBeckSystems/XTM.WBSps.ca', path: 'tools', crate: null }, engine: { plugin: 'racks', device: 'M425.*' }, io: { in: 'audio', out: 'audio' },
     guide: ['PICK the source at RECEIVER.', 'TURN GAIN to line up the level.', 'WATCH the VU. 0 VU is −20 dBFS.'] };
   const face = { view: 'trim', model: 'M425', foot: 'TRIM', words: ['RECEIVER', 'GAIN dB', 'VU'] };

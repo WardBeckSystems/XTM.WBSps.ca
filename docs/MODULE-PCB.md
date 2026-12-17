@@ -104,7 +104,7 @@ Each module repo gets one file, `module.json`. The board, the README and the che
     "view": "trim",
     "archive": null,
     "from": null,
-    "core": { "repo": "WardBeckSystems/Trim.WBSps.ca", "path": "rust/src", "crate": "wbs-m425" },
+    "core": { "repo": "WardBeckSystems/M425-Trim.WBSps.ca", "path": "rust/src", "crate": "wbs-m425" },
     "engine": { "plugin": "racks", "device": "m425*" },
     "io": { "in": "audio", "out": "audio" },
     "guide": ["PICK the source at RECEIVER.", "PICK a channel, or ALL."]
