@@ -23,9 +23,9 @@ const BOX = 'const box = (e) => { const r = e.getBoundingClientRect(); const low
 
 /**
  * The meters above the buckets: the element, and which one of them. Why: they have no number plate and stand in no
- * bucket, so nothing finds them by their name, and they have no board to hold open.
+ * bucket, so nothing finds them by their name. Their boards open from a place on them (src/modules/meter-spots.ts).
  */
-const METERS = { M405: ['#visualizerStage .xtm-meter-group', 0], M433: ['#visualizerStage .xtm-meter-group', 1], 'POD-22': ['#pod22Stage', 0] };
+const METERS = { M405: ['#visualizerStage .xtm-meter-group', 0], M433: ['#visualizerStage .xtm-meter-group', 1], 'POD-22': ['#pod22Stage', 0], 'AMS-81': ['#pod22Wrap .p22-51', 0] };
 const TABS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 /** Gives a list of what did not work, in words. `faces` gets { "view|model|name": { model, name, tab, controls } }. */
@@ -67,6 +67,15 @@ export async function shoot({ xtm, build, repos, want, faces, answers }) {
           if (want.includes('bucket')) await take('bucket.png', '{ x: a.x, y: a.y, w: a.w, h: b.y + b.h - a.y }');
           seen.push(c);
           faces[faceKey(c)] = { model: c.model, name: c.name, tab: 1, controls: [] };
+          if (want.includes('pcb') && !board) {
+            await page.size(1);
+            await page.evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); document.querySelector('.mp-spot[data-model="${c.model}"]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));`);
+            await sleep(4000);
+            const b = await page.evaluate(`${BOX} const on = [...document.querySelectorAll('.ir-pcb')].filter(shows).map(box); return on.length >= 4 ? [Math.min(...on.map((x) => x.y)), Math.max(...on.map((x) => x.y + x.h))] : null;`);
+            board = !!b;
+            if (b) { faces[faceKey(c)].board = true; await page.shot(join(docs, 'pcb.png'), { x: 0, y: Math.max(0, Math.floor(b[0]) - 10), w: 1900, h: Math.ceil(b[1] - b[0]) + 20 }); }
+            else bad.push(`${r.path}: no board opens on ${c.model}`);
+          }
           continue;
         }
         const stage = stages[view];

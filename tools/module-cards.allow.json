@@ -28,5 +28,6 @@
   { "card": "M405", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "M433", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "X706", "view": "pipeline", "why": "MXL SHARED MEMORY: the columns after the domains, drawn only when the Tap reports flows" },
+  { "card": "AMS-81", "view": "loudness", "why": "the 5.1 strip: a meter, its face is the instrument itself, with no number plate" },
   { "card": "POD-22", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" }
 ]

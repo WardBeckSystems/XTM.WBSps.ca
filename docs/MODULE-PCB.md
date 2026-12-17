@@ -54,6 +54,7 @@ Rules:
   microphone and M752R are extra boards in it, not panels of their own.
 - **Hold target:** the model number. A face with no model number holds its name at the foot (`.wbs-mod-does`). Never
   invent a model number.
+  A console meter has neither: hold the case under the needle (VU, PPM), or the end of the scale (POD-22, the 5.1 strip).
 - **Hold:** 0.6 s, mouse or finger. From the keyboard: focus, then Enter. Hold again, CLOSE or Escape goes back; the
   focus returns to the model number.
 - **Wide modules** and views that are not a bucket of ten get the same boards in the same order, in the overlay.

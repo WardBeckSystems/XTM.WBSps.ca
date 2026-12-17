@@ -8,6 +8,7 @@
  *
  * - Hold the model number (top right) for 0.6 s, by mouse or finger. A face with no model number holds its name at the
  *   foot (.wbs-mod-does).
+ * - A console meter (VU, PPM, POD-22, the 5.1 strip) has no name: meter-spots.ts says where to hold it.
  * - From the keyboard: Tab to the name, then Enter. The names become tab stops at the first Tab.
  * - #<view>/<look>/<model> opens the board of that module (#filters/mxl/m462.2: the second one).
  *
@@ -18,11 +19,12 @@
 import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
 import { showRackPage } from '../app/rack-ratio';
 import { board, findHeld, heldOf } from './board-parts';
+import { layMeterSpots, spotAt } from './meter-spots';
 
 /** The hold time in ms that opens the board. */
 const HOLD_MS = 600;
 /** A module on a bucket. The modules of the ROUTER are the columns of one table: the head of a column is its module. */
-export const MODULE = '.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame-graph, .wr-grid th:has(> .dv-m498-top)';
+export const MODULE = '.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame-graph, .wr-grid th:has(> .dv-m498-top), .mp-spot';
 /** The strip at the top of a module: the maker, then the model number. */
 const TOP = ':scope > :is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)';
 
@@ -30,13 +32,16 @@ const TOP = ':scope > :is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:fir
 const moduleOf = (t: Element | null): HTMLElement | null => t?.closest<HTMLElement>(MODULE) ?? null;
 /** Gives the name that is held: the model number, else the name at the foot. Null for a face with neither. */
 export function nameOf(mod: Element): HTMLElement | null {
+  if (mod.matches('.mp-spot')) return mod as HTMLElement;
   const top = mod.querySelector<HTMLElement>(TOP);
   return top?.textContent?.trim() ? top : footOf(mod);
 }
+/** Gives the model number of a module, '' for none. The top can be a link (RAVENNA on the SAP modules): then the name at the foot is held. */
+export const modelOf = (mod: Element): string => (mod.matches('.mp-spot') ? textOf(mod) : mod.querySelector(`${TOP}, :scope > .dv-m498-top > a:last-child`)?.textContent?.trim() ?? '');
 /** Gives the name at the foot of a module. */
 export const footOf = (mod: Element): HTMLElement | null => mod.querySelector<HTMLElement>(':scope > .wbs-mod-does, :scope > .dbfs-foot > span');
 /** Gives the (English) text of a name. A foot title can be in two halves (foot-title.ts keeps the whole). */
-export const textOf = (name: Element): string => ((name as HTMLElement).classList.contains('wbs-mod-does') && (name as HTMLElement).dataset.does || englishText(name)).replace(/\s+/g, ' ').trim();
+export const textOf = (name: Element): string => (name as HTMLElement).dataset.model ?? ((name as HTMLElement).classList.contains('wbs-mod-does') && (name as HTMLElement).dataset.does || englishText(name)).replace(/\s+/g, ' ').trim();
 
 /** Gives the address name of a module: its face's, else its name and its number among those of the same name in the bucket. */
 export function idOf(mod: HTMLElement): { id: string; copy: number } {
@@ -52,7 +57,7 @@ export function idOf(mod: HTMLElement): { id: string; copy: number } {
 function nameAt(t: Element, x: number, y: number): HTMLElement | null {
   if (t.closest('button, select, input, textarea, a, .pcb-host')) return null;
   const mod = moduleOf(t), name = mod && nameOf(mod);
-  if (!name) return null;
+  if (!name) return mod ? null : spotAt(t, x, y);
   if (name.contains(t)) return name;
   if (!name.classList.contains('wbs-mod-does')) return null;
   const r = name.getBoundingClientRect();
@@ -97,6 +102,9 @@ function fromAddress(): void {
       void panel().then((p) => p.openBoard(m));
       return;
     }
+    layMeterSpots(); // the meters stand over every view
+    const meter = [...document.querySelectorAll<HTMLElement>('.mp-spot')].find((e) => e.offsetWidth && idOf(e).id === want);
+    if (meter) { clearInterval(asked); void panel().then((p) => p.openBoard(meter)); return; }
     if (--left < 0) clearInterval(asked);
   };
   asked = window.setInterval(look, 250);
@@ -123,8 +131,9 @@ export function initModulePage(): void {
       stop();
       // The click at the end of the hold is not a click on the module. A finger sends none: then nothing waits for one.
       const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
-      document.addEventListener('click', eat, { capture: true, once: true });
-      document.addEventListener('pointerup', () => setTimeout(() => document.removeEventListener('click', eat, { capture: true }), 60), { once: true });
+      // (on the window: the masking tape listens on the document)
+      addEventListener('click', eat, { capture: true, once: true });
+      document.addEventListener('pointerup', () => setTimeout(() => removeEventListener('click', eat, { capture: true }), 60), { once: true });
       openBy(name);
     }, HOLD_MS);
     document.addEventListener('pointermove', move, { passive: true });
@@ -139,6 +148,7 @@ export function initModulePage(): void {
     // The first Tab makes each name that shows a tab stop (a bucket drawn later: the next Tab). Why not in the markup:
     // a page has hundreds of names, and only the keyboard needs them.
     if (e.key === 'Tab') {
+      layMeterSpots();
       for (const s of document.querySelectorAll<HTMLElement>('.meter-unit')) {
         if (!s.offsetWidth) continue;
         for (const m of s.querySelectorAll(MODULE)) {
