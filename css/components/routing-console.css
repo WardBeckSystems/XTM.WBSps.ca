@@ -340,7 +340,7 @@
 
 /* Authentic Illuminated Square Broadcast Crosspoint Button */
 
-/* Lower Bay: POD-33 & ABB-1 Panels */
+/* Lower Bay: POD-33 & M452S Panels */
 .routing-aux-panels {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1211,7 +1211,7 @@
 @keyframes pgFlow { to { stroke-dashoffset: -11; } }
 @media (prefers-reduced-motion: reduce) { .pg-edge.pg-live { animation: none; } }
 
-/* Generators tab: the CBC studio spans the full width under POD-33 / ABB-1. */
+/* Generators tab: the CBC studio spans the full width under POD-33 / M452S. */
 .routing-aux-panels .rc-cbc-studio-panel { grid-column: 1 / -1; }
 #generatorsStage .routing-aux-panels { border-top: 0; padding-top: 0; }
 .pg-clock.pg-contested rect { stroke: #ef4444; stroke-dasharray: 5 3; }

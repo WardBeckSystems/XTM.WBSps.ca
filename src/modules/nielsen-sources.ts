@@ -4,7 +4,7 @@
  * into a neilsen").
  *
  * Why a separate file: the list of sources is one job, apart from the drawing of the rack. Before, the INPUT list of
- * an ND held only the flows of GET /api/mxl (the master, the POD-33 tones, the ABB-1, the 8-channel ID). Now it holds
+ * an ND held only the flows of GET /api/mxl (the master, the POD-33 tones, the Bit Spitter, the 8-channel ID). Now it holds
  * the list that every other source picker of the XTM shows: GET /api/racks/flows (src/modules/flow-options.ts), with
  * the same names (namedFlows: a router output by its POD-22 or its masking tape). That is each MXL flow of every
  * domain: the router outputs and insert returns, the console's MASTER / AUX / SUB / A566 / PRE MIX outputs, the
