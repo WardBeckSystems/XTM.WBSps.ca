@@ -19,6 +19,9 @@ import {
 } from '../audio/engine/sources/xmxl-discovery';
 import { micWatchdog } from './mic-watchdog';
 import { tapAt } from '../core/tap-base';
+import { dotName } from '../views/xtm/lib/dot-name';
+import { startTone } from './input-assign';
+import { isPopOut } from '../audio/engine/sources/system-audio';
 
 /** True when the last probe found the Linux host (the TAP on port 8467). */
 let linuxHostAvailable = false;
@@ -165,11 +168,18 @@ export function fullDeviceList(): void {
  *
  * Why: the engine tells the page when the source or the device list changes.
  */
-export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls): void {
-  const { audio } = ctx;
+export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
+  const { audio, model } = ctx;
   const { drawerSourceBadge, selectDevice } = refs;
 
   audio.onStatusChange = (status) => {
+    // No source: the meters stay at rest, and the screen says why, with a key that starts the tone (#162). A pop-out
+    // shows one module and follows the main window, so it says nothing. The share window that opens at the same press
+    // as a refused microphone does not change MIC BLOCKED.
+    if (status.type === 'error' && audio.sourceType === 'none' && !audio.mxlFeed && !isPopOut()) {
+      if (status.denied || model.mode !== 'A' || !model.noInput) model.noInput = status.denied ? 'MIC BLOCKED' : 'NO INPUT';
+      void import('../views/no-input').then((m) => m.showNoInput(ctx, { dotName, startTone: () => startTone(ctx, sync) }));
+    }
     if (!drawerSourceBadge) return;
     if (status.type === 'soundcard') {
       const isLoop = isLoopbackDevice(status.label || '');
@@ -475,13 +485,10 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       }
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = isNotFound
-          ? 'Source: Calibrated Internal Tone (No Audio Input Devices)'
+          ? 'Source: none (no audio input device)'
           : 'Device Error: ' + (err?.message || 'Cannot access device');
         drawerSourceBadge.style.color = isNotFound ? '#38bdf8' : '#ff4d4f';
       }
-      // Fall back to the internal test tone.
-      audio.setToneCalibration(-18);
-      audio.startTestGenerator('sine1k');
     }
   });
 }

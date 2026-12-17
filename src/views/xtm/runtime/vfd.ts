@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The VFD dot-matrix display: the 8-character text for the current state, and its dot-matrix markup centred in the
- * window. The states are: a flash message, the setup text, the loss-of-signal warning, or the cycle of the loudness
+ * window. The states are: a flash message, the setup text, NO INPUT or MIC BLOCKED, the loss-of-signal warning, or the cycle of the loudness
  * and the brand words (WardBeck / Systems, or MEDIA / EXCHANGE / LAYER in the MXL theme).
  * The file also gives the status title of the mode.
  *
@@ -61,8 +61,11 @@ export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: numb
   if (!on) return { txt: '        ', on: VFD_ON, off: VFD_OFF };
   if (model.flashMsg) return { txt: model.flashMsg.padEnd(8).substring(0, 8), on: VFD_ON, off: VFD_OFF };
   if (model.mode === 'SET') return { txt: model.getDisplayText(), on: VFD_ON, off: VFD_OFF };
+  const warnPhase = Math.floor((now % 1600) / 800);
+  if (model.noInput && !levels.hasAudio) {
+    return { txt: model.noInput === 'NO INPUT' ? 'NO INPUT' : warnPhase === 0 ? '  MIC   ' : 'BLOCKED ', on: WARN_ON, off: WARN_OFF };
+  }
   if (signalLost) {
-    const warnPhase = Math.floor((now % 1600) / 800);
     return { txt: warnPhase === 0 ? 'LOSS OF ' : ' SIGNAL ', on: WARN_ON, off: WARN_OFF };
   }
   // The brand words after the value: WardBeck Systems, or MEDIA EXCHANGE LAYER in the MXL theme (user, 2026-12-10).

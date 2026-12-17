@@ -8,7 +8,6 @@
  */
 
 import type { DrawerControls } from './dom-refs';
-import { isPopOut } from '../audio/engine/sources/system-audio';
 
 /** The last mode key that was routed, and whether the audio started. Why: the same mode is not routed two times. */
 export interface AudioRoutingState {
@@ -17,10 +16,11 @@ export interface AudioRoutingState {
 }
 
 /**
- * Connects the audio engine to the source of mode `m`. On an error, it falls back to the internal 1 kHz tone.
+ * Connects the audio engine to the source of mode `m`. On an error, the meters stay at rest and the screen says NO INPUT
+ * (bindAudioCallbacks in device-selector.ts gets the error status).
  *
- * Why: the meters must always show a signal. It does nothing before the audio is ready, in SET mode, or when the
- * mode did not change.
+ * Why: a meter must not show a tone as if it were the signal (#162). It does nothing before the audio is
+ * ready, in SET mode, or when the mode did not change.
  */
 export async function syncAudioCore(
   audio: any,
@@ -46,17 +46,6 @@ export async function syncAudioCore(
       devices = [];
     }
 
-    // When the system has no audio input device, play the internal reference tone. Do not write errors to the console.
-    if (!devices || devices.length === 0) {
-      if (drawerSourceBadge) {
-        drawerSourceBadge.textContent = 'Source: Calibrated Internal Tone (No Audio Input Devices Detected)';
-        drawerSourceBadge.style.color = '#38bdf8';
-      }
-      audio.setToneCalibration(-18);
-      audio.startTestGenerator('sine1k');
-      return;
-    }
-
     let targetId = selectDevice ? selectDevice.value : null;
 
     // The device selector meters MXL flows and NMOS nodes. They are not sound cards.
@@ -76,9 +65,9 @@ export async function syncAudioCore(
 
     if (!targetId) {
       if (m.a.src === 1) { // Line, input 2.
-        targetId = (lineDevices.length > 0 ? lineDevices[0].deviceId : (devices.length > 1 ? devices[1].deviceId : devices[0].deviceId));
+        targetId = (lineDevices.length > 0 ? lineDevices[0].deviceId : (devices.length > 1 ? devices[1].deviceId : devices[0]?.deviceId));
       } else { // Mic, input 1.
-        targetId = (micDevices.length > 0 ? micDevices[0].deviceId : devices[0].deviceId);
+        targetId = (micDevices.length > 0 ? micDevices[0].deviceId : devices[0]?.deviceId);
       }
       if (selectDevice) selectDevice.value = targetId || '';
     }
@@ -92,7 +81,7 @@ export async function syncAudioCore(
     }
 
     try {
-      await audio.connectSoundCard(targetId);
+      await audio.connectSoundCard(targetId ?? null); // with no device it throws NotFoundError
     } catch (err: any) {
       const isNotFound = err?.name === 'NotFoundError' || err?.message?.includes('not found') || err?.message?.includes('detected');
       const isDenied = err?.name === 'NotAllowedError';
@@ -101,15 +90,12 @@ export async function syncAudioCore(
       }
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = isNotFound
-          ? 'Source: Calibrated Internal Tone (No Audio Input Devices)'
+          ? 'Source: none (no audio input device)'
           : isDenied
-            ? 'Microphone blocked: allow it from the 🔒 padlock in the address bar · playing internal tone'
+            ? 'Microphone blocked: allow it from the 🔒 padlock in the address bar'
             : 'Source Error: ' + (err?.message || 'Failed to open soundcard');
         drawerSourceBadge.style.color = isNotFound ? '#38bdf8' : '#ff4d4f';
       }
-      // Fall back to the internal calibrated test tone, so that the meters and visualizers stay active.
-      audio.setToneCalibration(-18);
-      audio.startTestGenerator('sine1k');
     }
   } else if (m.mode === 'D') {
     // DIGITAL MODE: D1 = the computer audio output, D0 = the digital 1 kHz tone.
@@ -140,18 +126,7 @@ export async function syncAudioCore(
       // Fall back to getDisplayMedia.
       if (!connected) {
         const surface = (sysMode === 'monitor') ? 'monitor' : 'browser';
-        const ok = await audio.connectSystemAudio(surface);
-        if (!ok && !isPopOut()) { // (A pop-out with no share to follow stays quiet: huntInput looks again.)
-          // The user cancelled, or the permission was refused: fall back to the reference tone.
-          m.d.src = 0;
-          if (drawerSourceBadge) {
-            const cal = m.toneCalLevels[m.toneCalIdx];
-            drawerSourceBadge.textContent = `Source: 1 kHz Digital Reference Tone (${cal >= 0 ? '+' : ''}${cal} dBFS)`;
-          }
-          audio.setToneCalibration(m.toneCalLevels[m.toneCalIdx]);
-          audio.startTestGenerator('sine1k');
-          m.flash('1k TONE ');
-        }
+        await audio.connectSystemAudio(surface); // cancelled or refused: no source; huntInput asks again on a later press
       }
     } else {
       if (drawerSourceBadge) {
@@ -162,10 +137,11 @@ export async function syncAudioCore(
       audio.startTestGenerator('sine1k');
     }
   } else if (m.mode === 'S') {
-    // TEST GEN = the POD-33. It goes through the router, so that the TAP's tone and the meters follow.
+    // TEST GEN = the POD-33. It goes through the router, so that the TAP's tone and the meters follow. Without the Tap,
+    // the router plays nothing: the page plays the tone.
     const wr = (window as any).xtmWebRouter;
     if (drawerSourceBadge) drawerSourceBadge.textContent = 'Source: POD-33 Tone';
-    if (wr) wr.selectInput(2 + (wr.pod33Out ?? 0));
-    else audio.startTestGenerator('sine1k');
+    if (wr?.daemonOnline) wr.selectInput(2 + (wr.pod33Out ?? 0));
+    else { await audio.ensureContext(); audio.startTestGenerator('sine1k'); }
   }
 }

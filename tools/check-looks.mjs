@@ -155,7 +155,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 
 /** Serves the build. The policy on each answer keeps the page (and its workers) on this server: no Tap, no internet. */
-function serve(dir) {
+export function serve(dir) {
   const policy = "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'";
   const s = createServer((q, a) => {
     const f = resolve(dir, `.${decodeURIComponent(new URL(q.url, 'http://x').pathname)}`.replace(/\/$/, '/index.html'));
@@ -167,7 +167,7 @@ function serve(dir) {
 }
 
 /** Starts Chrome and gives { send(method, params, session), on(listener), close() }. */
-async function startChrome() {
+export async function startChrome() {
   const profile = mkdtempSync(join(tmpdir(), 'xtm-looks-'));
   const bins = process.env.CHROME ? [process.env.CHROME] : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
   const bin = bins.find((b) => b.includes('/') ? existsSync(b) : (process.env.PATH ?? '').split(':').some((p) => existsSync(join(p, b))));
@@ -203,9 +203,9 @@ async function startChrome() {
 }
 
 /** One look in its own profile: open(view) shows a view and waits until it rests; run(expression) reads the page. */
-async function openLook(chrome, base, look, reducedMotion) {
+export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
   const { browserContextId } = await chrome.send('Target.createBrowserContext');
-  const { targetId } = await chrome.send('Target.createTarget', { url: 'about:blank', browserContextId, ...SIZE });
+  const { targetId } = await chrome.send('Target.createTarget', { url: 'about:blank', browserContextId, ...size });
   const { sessionId } = await chrome.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (m, p) => chrome.send(m, p, sessionId);
   const loading = new Map(), errors = [];
@@ -219,7 +219,7 @@ async function openLook(chrome, base, look, reducedMotion) {
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Network.setBypassServiceWorker', { bypass: true });
   await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*:8467*', '*:9013*', '*:9014*', '*:9015*', '*:9016*'] });
-  await send('Emulation.setDeviceMetricsOverride', { ...SIZE, screenWidth: SIZE.width, screenHeight: SIZE.height, deviceScaleFactor: 1, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { ...size, screenWidth: size.width, screenHeight: size.height, deviceScaleFactor: 1, mobile: false });
   if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{const no=()=>Promise.reject(new DOMException('the looks test captures nothing','NotAllowedError'));navigator.mediaDevices.getUserMedia=no;navigator.mediaDevices.getDisplayMedia=no}catch{}` });
   const run = async (expression) => {

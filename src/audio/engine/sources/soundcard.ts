@@ -131,7 +131,7 @@ export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string 
   const perm = await micPermissionState();
   if (perm === 'denied') {
     const err = deniedError();
-    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: err.message });
+    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', denied: true, error: err.message });
     throw err;
   }
 
@@ -157,7 +157,7 @@ export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string 
     blockMic();
     const err = deniedError();
     console.info('[XTM] ' + err.message);
-    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: err.message });
+    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', denied: true, error: err.message });
     throw err;
   }
 

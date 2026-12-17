@@ -37,6 +37,7 @@
     "test:after-paint": "node tools/check-after-paint.mjs",
     "test:page-has": "node tools/check-page-has.mjs --self-test",
     "test:nielsen-sources": "node tools/check-nielsen-sources.mjs",
+    "test:no-input": "node tools/check-no-input.mjs",
     "test:true-peak": "node tools/check-true-peak.mjs",
     "test": "npm run test:modular && npm run test:wbs-whole && npm run test:ntp && npm run test:tap-base && npm run test:pipeline-domains && npm run test:graph-layout && npm run test:xmxl-aoip && npm run test:patch-in-place && npm run test:eyes && npm run test:clock-popup && npm run test:meter-worklet && npm run test:bay-fit && npm run test:storage-guard && npm run test:copy-flash && npm run test:tap-page && npm run test:rack-report && npm run test:version-match && npm run test:layout-reads && npm run test:frame-batch && npm run test:dot-select-lazy && npm run test:after-paint && npm run test:page-has && npm run test:nielsen-sources && npm run test:true-peak"
   },

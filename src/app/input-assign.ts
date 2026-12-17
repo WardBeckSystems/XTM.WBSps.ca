@@ -201,6 +201,9 @@ export function selectAssignedInput(ctx: AppContext, sync: AudioSync, n: number)
     } else {
       model.flash('NO INPUT');
     }
+  } else if (id.startsWith('pod33') && !(webRouter as any)?.daemonOnline) {
+    // The router's POD-33 needs the Tap: without it, the page plays the tone (#162).
+    void audio.ensureContext().then(() => { if (model.selectedInput === n) audio.startTestGenerator('sine1k'); });
   } else if (webRouter && ROUTER_IDX[id] !== undefined) {
     webRouter.selectInput(ROUTER_IDX[id]); // This also turns on the router's input strip.
   } else if (id === 'tab') {
@@ -212,6 +215,21 @@ export function selectAssignedInput(ctx: AppContext, sync: AudioSync, n: number)
   model.inputAssigned = true;
   model.notify();
   verifyInput(ctx, sync, n, id);
+}
+
+/**
+ * Starts the tone from the TONE key beside NO INPUT (src/views/no-input.ts): the INPUT key that plays the POD-33
+ * (TEST GEN), else the tone on no key. Why: the same tone and the same lit key as when the user presses TEST GEN.
+ */
+export function startTone(ctx: AppContext, sync: AudioSync): void {
+  const { model } = ctx;
+  window.audioReady = true;
+  void window.audioContext?.resume();
+  const n = [1, 2, 3, 4].find((k) => inputAssignment(k).startsWith('pod33'));
+  if (n) { selectAssignedInput(ctx, sync, n); return; }
+  model.clearInput();
+  model.mode = 'S';
+  void sync.syncAudioWithHardwareMode(model);
 }
 
 /**
@@ -238,7 +256,7 @@ function reaches(ctx: AppContext, id: string): boolean {
   const a: any = ctx.audio;
   const flow = a.mxlFeed?.flowId as string | undefined;
   return id === 'tab' ? a.sourceType === 'system'
-    : id.startsWith('pod33') ? !!a.pod33Node || flow === 'wbs-flow-ref-tone'
+    : id.startsWith('pod33') ? !!a.pod33Node || flow === 'wbs-flow-ref-tone' || (a.sourceType === 'test' && !(ctx.webRouter as any)?.daemonOnline)
     : id === 'bitbuddy' ? !!a.bitBuddyNode || flow === 'wbs-flow-bit-spitter'
     : id === 'netrx' || id === 'moiprx' ? flow === inputFlowId(id)
     : id === 'dev:' && (ctx.webRouter as any)?.daemonOnline ? flow === 'wbs-flow-master-stereo'

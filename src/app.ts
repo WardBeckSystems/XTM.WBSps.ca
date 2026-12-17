@@ -466,7 +466,7 @@ export async function initApp(): Promise<void> {
   bindFrontPanel(ctx, sync);
   bindAudioUnlock(ctx, sync);
 
-  bindAudioCallbacks(ctx, refs);
+  bindAudioCallbacks(ctx, refs, sync);
   // The frame loop starts before the device scan: until the scan answers, it draws the needles at rest.
   // Why: the scan can wait ~2 s on a loaded Tap, and still needles look broken (#101). Do not move it after the scan.
   startFrameLoop(ctx, recorder);

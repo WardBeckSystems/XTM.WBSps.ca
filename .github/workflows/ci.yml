@@ -56,6 +56,10 @@ jobs:
         run: |
           node tools/check-looks.mjs --dir /tmp/build
           node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion
+      # No device, a refused microphone, a cancelled share, a device that fails: meters at rest, NO INPUT, no tone (#162)
+      - name: Missing input (the four cases, Tap blocked)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:no-input -- --dir /tmp/build
       # The launch ratchet (#99, agreed suggestion S9): the launch's element count and long-task total against the
       # baseline committed in docs/perf-baseline.json; fail over +10 %, both numbers printed. It runs when the build
       # did, even after a module test fails, so each check says its own result. Long tasks are noisy on a shared

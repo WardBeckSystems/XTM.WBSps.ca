@@ -77,6 +77,8 @@ export class XtmModel {
 
   /** The message that the display shows for a short time, or null. */
   public flashMsg: string | null = null;
+  /** Why the meters have no source: 'NO INPUT' or 'MIC BLOCKED'; null with a source. Not saved. Why: the screen shows it (#162). */
+  public noInput: string | null = null;
   public flashTimer: any = null;
   /** True while no audio comes in. The display then shows 'WardBeck'. */
   public isIdle: boolean = true;

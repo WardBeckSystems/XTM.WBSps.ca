@@ -346,6 +346,7 @@ export class XtmView {
       this.lastDisplayText = vfd.txt;
       this.lastSignalLostState = this.hasSignalLost;
       this.vfdEl.innerHTML = renderVfd(vfd);
+      this.vfdEl.setAttribute('data-text', vfd.txt); // the dots as text: tools/check-no-input.mjs reads it
     }
 
     // The McCurdy RANGE readout. It shows only in McCurdy mode, but it stays current in both modes.
