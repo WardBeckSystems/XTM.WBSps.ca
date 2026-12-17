@@ -31,7 +31,7 @@ const SPARE = 4;
  * padding. Thus a title up to 4 px too long seemed to fit, and lost its last letters (IS-04 DEVIC…). The rectangles
  * are in px of the screen, after the rack's zoom: `scale` brings them back.
  */
-function measure(p: HTMLElement): { need: number; room: number; font: number } {
+function measure(p: HTMLElement): { need: number; room: number; font: number; air: number } {
   const cs = getComputedStyle(p), width = parseFloat(cs.width);
   const text = document.createRange();
   text.selectNodeContents(p);
@@ -40,20 +40,23 @@ function measure(p: HTMLElement): { need: number; room: number; font: number } {
     need: text.getBoundingClientRect().width / scale,
     room: width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - SPARE,
     font: parseFloat(cs.fontSize),
+    // What the title is shorter without the space between its letters (normal, 0 or a negative space: nothing).
+    air: Math.max(0, parseFloat(cs.letterSpacing) || 0) * (p.textContent ?? '').length,
   };
 }
 
 /**
- * Lays out each foot title under `root`. Call it after a layout, because it measures the titles.
+ * Lays out each foot title under `roots` (none: the whole page). Call it after a layout, because it measures the titles.
  *
  * Why: a rack shows many titles. The function writes all, then reads all, then writes all. This gives one layout
  * for all titles of the rack, not one layout for each title (#67, a trace 2026-12-11: approx. 380 ms for each
  * change of view).
  */
-export function layoutFootTitles(root: ParentNode = document): void {
+export function layoutFootTitles(...roots: ParentNode[]): void {
   // Do not change hidden titles. Their rack lays them out again when it fits on show.
   // Do not change masked titles (rack-ratio.ts liftMasks). A measurement in a mask lays out the whole module.
-  const els = Array.from(root.querySelectorAll<HTMLElement>('.wbs-mod-does')).filter((el) => !el.closest('.rack-mask') && el.offsetWidth > 0);
+  const all = new Set((roots.length ? roots : [document]).flatMap((r) => Array.from(r.querySelectorAll<HTMLElement>('.wbs-mod-does'))));
+  const els = Array.from(all).filter((el) => !el.closest('.rack-mask') && el.offsetWidth > 0);
   // 1. Set each title back to one line. Use the text as it was last written. A module that writes its title again
   //    writes plain text. Keep the English text: the page can show a translation (Rosetta.WBSps.ca/web/rosetta.ts),
   //    and the spans get the translation when they go in.
@@ -64,14 +67,13 @@ export function layoutFootTitles(root: ParentNode = document): void {
   });
   els.forEach((el, i) => {
     el.classList.remove('does-split');
-    el.style.fontSize = '';
+    el.style.fontSize = el.style.letterSpacing = '';
     if (el.innerHTML !== esc(plain[i])) el.textContent = plain[i];
   });
   // 2. Find the titles that are too long for one line.
   const over = els.map((el) => { const m = measure(el); return m.need > m.room; });
   // 3. Split these titles. A " / " is the split point (COMP / LIMITER → COMP | LIMITER; the screw replaces the
-  //    slash). If there is no slash, split at the word nearest the middle. One long word stays in the right half,
-  //    cut short.
+  //    slash). If there is no slash, split at the word nearest the middle. One long word stays in the right half.
   els.forEach((el, i) => {
     if (!over[i]) return;
     const t = plain[i];
@@ -92,16 +94,42 @@ export function layoutFootTitles(root: ParentNode = document): void {
     el.innerHTML = `<span class="does-l">${esc(l)}</span><span class="does-r">${esc(r)}</span>`;
   });
   // 4. A title still too long (a half with one long word: FEEDBACK | SUPPRESSOR, AMBIENT | COMPENSATOR on a module one
-  //    unit wide; or one long word alone) takes smaller letters until it fits, down to 70 %; nothing is cut short
-  //    then. Read all, then write all (one layout). Why: the M401F and M417 titles were cut ("SUPPRESS…",
-  //    "COMPENS…"), and the shared layout must not change a title that fits.
+  //    unit wide; or one long word alone) first closes the space between its letters. Only if that is not enough it
+  //    takes smaller letters until it fits, down to 70 %; nothing is cut short then. Read all, then write all (one
+  //    layout). Why: the M401F and M417 titles were cut ("SUPPRESS…", "COMPENS…"), and the shared layout must not
+  //    change a title that fits. Why the space first: the letters stay 7 px high or more on a 1600 × 900 screen.
   const parts = els.map((el, i) => (over[i] ? (el.classList.contains('does-split') ? Array.from(el.children) as HTMLElement[] : [el]) : []));
-  const size = parts.map((ps) => {
-    const ms = ps.map(measure), fit = Math.min(1, ...ms.map((m) => m.room / m.need));
-    return fit < 1 ? ms[0].font * Math.max(0.7, fit) : 0;
+  const fit = parts.map((ps) => {
+    const ms = ps.map(measure);
+    if (ms.every((m) => m.need <= m.room)) return null;
+    return { close: ms.some((m) => m.air > 0), size: ms[0].font * Math.max(0.7, Math.min(1, ...ms.map((m) => m.room / (m.need - m.air)))) };
   });
   els.forEach((el, i) => {
+    const f = fit[i];
+    if (!f) return;
+    if (f.close) el.style.letterSpacing = '0';
     // Rounded down, so that the text never grows past its room.
-    if (size[i]) el.style.fontSize = `${Math.floor(size[i] * 100) / 100}px`;
+    el.style.fontSize = `${Math.floor(f.size * 100) / 100}px`;
   });
+}
+
+/**
+ * Gives the foot titles of a module drawn again (`nu`) the layout of the same titles in the old one: the halves and the
+ * size of the letters. It measures nothing, so it also works in a hidden rack. Returns false when a title is new.
+ *
+ * Why: rack-ratio.ts swapPiece puts the new module in the same place at the same size. Without this, each module that a
+ * TAP answer drew again lost the half left of the screw (VARIABLE F…, ECHO CANC…, XTM #163).
+ */
+export function keepFootTitles(old: Element, nu: Element): boolean {
+  const was = old.querySelectorAll<HTMLElement>('.wbs-mod-does'), now = Array.from(nu.querySelectorAll<HTMLElement>('.wbs-mod-does'));
+  if (now.some((el, i) => !was[i]?.dataset.does || was[i]!.dataset.does !== el.textContent?.trim())) return false;
+  now.forEach((el, i) => {
+    const o = was[i]!;
+    el.dataset.does = o.dataset.does;
+    el.classList.toggle('does-split', o.classList.contains('does-split'));
+    el.style.fontSize = o.style.fontSize;
+    el.style.letterSpacing = o.style.letterSpacing;
+    el.replaceChildren(...Array.from(o.childNodes)); // The nodes, not their text: Rosetta knows their English by node.
+  });
+  return true;
 }

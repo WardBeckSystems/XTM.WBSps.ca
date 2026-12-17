@@ -9,6 +9,7 @@
  *   shape      an element that comes or goes, a <select> that changes, or live children that differ: returns false
  *   mutations  a change of values only makes no childList record of elements (bay-fit.ts does not fit again)
  *   same rack  patchRack with the HTML it drew last does nothing; a change, or a module that other code took out, draws
+ *   foot title a module drawn again keeps its name at the foot on both sides of the screw; a new name is measured again (#163)
  *
  * Why: before #43, a rack replaced a whole module for each lit key. This file proves that the update writes only
  * values and keeps the elements. Runs patch-in-place.ts in jsdom.
@@ -112,6 +113,20 @@ const B = '<section class="wbs-mod mf" data-mf-mod="3" style="--pos:0.7"><button
   host.querySelector('.wbs-bay').lastElementChild.replaceWith(document.createElement('section')); // other code took a module out
   check(patchRack(host, rack(A, B)) && host.querySelectorAll('.mf-name')[1]?.textContent === 'GTR', 'same rack: a module taken out by other code was not drawn again');
   mo.disconnect();
+}
+
+// foot title: a module drawn again keeps the two halves and the letters of its name (foot-title.ts, for rack-ratio.ts swapPiece)
+{
+  const stub = { name: 'stub-rosetta', resolveId: (id) => (id.endsWith('/rosetta') ? '\0rosetta' : null), load: (id) => (id === '\0rosetta' ? 'export const englishText = (e) => e.textContent;' : null) };
+  const ft = await build({ input: 'src/modules/foot-title.ts', plugins: [stub], write: false, output: { format: 'esm' }, logLevel: 'silent' });
+  const { keepFootTitles } = await import(`data:text/javascript;base64,${Buffer.from(ft.output[0].code).toString('base64')}`);
+  const mod = (foot) => parse(`<section>${foot}</section>`), plain = (t) => `<div class="wbs-mod-does">${t}</div>`;
+  const laid = () => mod('<div class="wbs-mod-does does-split" data-does="ECHO CANCELLER" style="font-size:9px;letter-spacing:0"><span class="does-l">ECHO</span><span class="does-r">CANCELLER</span></div>');
+  const nu = mod(plain('ECHO CANCELLER')), el = nu.firstElementChild;
+  check(keepFootTitles(laid(), nu) && el.matches('.does-split') && el.children.length === 2 && el.dataset.does === 'ECHO CANCELLER' && el.style.fontSize === '9px' && el.style.letterSpacing !== '', 'foot title: a module drawn again lost the layout of its name');
+  check(!keepFootTitles(laid(), mod(plain('CROSSTALK'))), 'foot title: a new name took the layout of the old one');
+  check(!keepFootTitles(mod(plain('ECHO CANCELLER')), mod(plain('ECHO CANCELLER'))), 'foot title: a name that was never laid out counts as laid out');
+  check((await (await import('node:fs/promises')).readFile('src/app/rack-ratio.ts', 'utf8')).includes('keepFootTitles(old, nu)'), 'foot title: swapPiece does not keep the names');
 }
 
 console.log(bad ? `${bad} fault(s)` : 'patch-in-place: values written in place, elements kept, shape changes refused');
