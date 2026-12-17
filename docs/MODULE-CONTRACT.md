@@ -226,8 +226,3 @@ Nothing to add for a new face: its board comes from its card (`module.json` in i
 `public/module-lineage.json` (WBSps.ca `tools/module_lineage.py`). A face with more to show (a curve, a drawing, levels
 that it has already) gives it with `boardSource()` (`src/modules/board-parts.ts`); it never makes a panel of its own.
 `npm run test:module-pcb -- --dir <build>` holds every module.
-
-## Hooks
-
-A view keeps its own data-* attributes on modules and keys for its listeners; the contract classes are only
-for the look. Extra hook classes ride along (`cls`).
