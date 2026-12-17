@@ -35915,7 +35915,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "cld|CLD|Crazy Long Delay": {
    "model": "CLD",
@@ -35997,7 +35998,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "WARD-BEC source",
+     "label": "POS 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -36045,10 +36046,11 @@
      "kind": "key"
     },
     {
-     "label": "faders.ch.1 receiver: INSERT RETURN INS CH 1: nothing routed",
+     "label": "faders.ch.1 receiver: INSERT RETURN needs the Ward-Beck Audio Tap",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "filters|M462|Equalizer": {
    "model": "M462",
@@ -36125,80 +36127,17 @@
    "tab": 1,
    "controls": [
     {
-     "label": "CONTROL on: clients may Set and Fire. Press for read only",
+     "label": "CONTROL off: read only. Press to let clients Set and Fire",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "rpc|M9016|RPC Modules": {
    "model": "M9016",
    "name": "RPC Modules",
    "tab": 1,
    "controls": [
-    {
-     "label": "racks",
-     "kind": "key"
-    },
-    {
-     "label": "pods",
-     "kind": "key"
-    },
-    {
-     "label": "cld",
-     "kind": "key"
-    },
-    {
-     "label": "ltc",
-     "kind": "key"
-    },
-    {
-     "label": "timer",
-     "kind": "key"
-    },
-    {
-     "label": "signal-presence",
-     "kind": "key"
-    },
-    {
-     "label": "premix",
-     "kind": "key"
-    },
-    {
-     "label": "carts",
-     "kind": "key"
-    },
-    {
-     "label": "loops",
-     "kind": "key"
-    },
-    {
-     "label": "stage",
-     "kind": "key"
-    },
-    {
-     "label": "paging",
-     "kind": "key"
-    },
-    {
-     "label": "faders",
-     "kind": "key"
-    },
-    {
-     "label": "a566",
-     "kind": "key"
-    },
-    {
-     "label": "coms",
-     "kind": "key"
-    },
-    {
-     "label": "sprockets",
-     "kind": "key"
-    },
-    {
-     "label": "headphones",
-     "kind": "key"
-    },
     {
      "label": "Up a screen",
      "kind": "key"
@@ -36215,78 +36154,6 @@
    "tab": 1,
    "controls": [
     {
-     "label": "M404 · IN: racks/m404/on",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · EQ ON: racks/m404/eq_on",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · LF: racks/m404/lf",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · HF: racks/m404/hf",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · LF HZ: racks/m404/lf_hz",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · HF HZ: racks/m404/hf_hz",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · PRE GAIN: racks/m404/pre_gain_db",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · PRE DRIVE: racks/m404/pre_drive",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · OUT DRIVE: racks/m404/out_drive",
-     "kind": "key"
-    },
-    {
-     "label": "M404 · OUT: racks/m404/out_db",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · IN: racks/m464/on",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · LF IN: racks/m464/lf_in",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · LF: racks/m464/lf",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · HF IN: racks/m464/hf_in",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · HF: racks/m464/hf",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · LF HZ: racks/m464/lf_hz",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · HF HZ: racks/m464/hf_hz",
-     "kind": "key"
-    },
-    {
-     "label": "M464 · PRE GAIN: racks/m464/pre_gain_db",
-     "kind": "key"
-    },
-    {
      "label": "Up a screen",
      "kind": "key"
     },
@@ -36300,20 +36167,7 @@
    "model": "M9016",
    "name": "RPC Get and Set",
    "tab": 1,
-   "controls": [
-    {
-     "label": "GetRacksM404On(TransKey)",
-     "kind": "key"
-    },
-    {
-     "label": "SetRacksM404On true",
-     "kind": "key"
-    },
-    {
-     "label": "SetRacksM404On false",
-     "kind": "key"
-    }
-   ]
+   "controls": []
   },
   "rpc|M9016|RPC Clients": {
    "model": "M9016",
@@ -36333,14 +36187,15 @@
    "tab": 1,
    "controls": [
     {
-     "label": "Pick the flow to delay",
+     "label": "needs the Ward-Beck Audio Tap: it holds the delay line, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
      "label": "Start the delay line: it fills from empty, each output comes live once it holds that long",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "filters|M464|High Pass Low Pass Filter": {
    "model": "M464",
@@ -36749,7 +36604,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "filters|M464V|Variable Filter": {
    "model": "M464V",
@@ -36880,7 +36736,8 @@
      "label": "TIMER A START/STOP (SHIFT: FOLLOW)",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "timer|M752U-B|Up/Down Timer": {
    "model": "M752U-B",
@@ -36969,13 +36826,15 @@
    "model": "M749S",
    "name": "State-a-Base",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "reftones|M438|Phase Meter": {
    "model": "M438",
    "name": "Phase Meter",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "anc|M5040G|ANC Generator": {
    "model": "M5040G",
@@ -37007,14 +36866,15 @@
      "kind": "key"
     },
     {
-     "label": "WARD-BECK SYSTEMS ANC TEST: click to type the caption",
+     "label": "No caption: click to type the caption",
      "kind": "key"
     },
     {
      "label": "No song playing: click to type the metadata",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "anc|M5040R|ANC Receiver": {
    "model": "M5040R",
@@ -37022,7 +36882,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "M5040G (239.40.20.1:5040): click to pick an ST 2110-40 stream",
+     "label": "NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -37061,7 +36921,7 @@
      "kind": "key"
     },
     {
-     "label": "My name: click to rename",
+     "label": "My name: click to rename, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -37116,7 +36976,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "wbs-flow-master-stereo: click to pick what it listens to",
+     "label": "NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -37128,11 +36988,11 @@
      "kind": "key"
     },
     {
-     "label": "Write what is said, on this machine. The first time it downloads the model (290 MB)",
+     "label": "Write what is said, on this machine",
      "kind": "key"
     },
     {
-     "label": "Send the captions to the network too, ST 2110-40 to 127.0.0.1:5040",
+     "label": "Send the captions to the network too, ST 2110-40 to",
      "kind": "key"
     },
     {
@@ -37339,7 +37199,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "a566|A566|Automatic Microphone Mixer": {
    "model": "A566",
@@ -37347,7 +37208,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "HOST source",
+     "label": "HOST source, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -37390,7 +37251,8 @@
      "label": "Click: write on it, colour it or draw on it",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "reverb|M459S|SONIC Distortion": {
    "model": "M459S",
@@ -37413,7 +37275,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "reverb|M426|Pitch Shifter": {
    "model": "M426",
@@ -37460,7 +37323,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "reverb|M465S|Stereo Spring Reverb": {
    "model": "M465S",
@@ -37489,7 +37353,8 @@
      "min": 2,
      "max": 4.5
     }
-   ]
+   ],
+   "board": true
   },
   "reverb|M465P|Plate Reverb": {
    "model": "M465P",
@@ -37670,11 +37535,11 @@
    "tab": 1,
    "controls": [
     {
-     "label": "POD16 INPUT 1 receives",
+     "label": "POD16 INPUT 1 receives, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "POD16 INPUT 2 receives",
+     "label": "POD16 INPUT 2 receives, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -37801,7 +37666,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "fadersroute|M470R|Assignment Module": {
    "model": "M470R",
@@ -37849,7 +37715,7 @@
      "kind": "key"
     },
     {
-     "label": "WARD-BEC source",
+     "label": "POS 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -37857,7 +37723,7 @@
      "kind": "knob"
     },
     {
-     "label": "INSERT (after EQ and COMPRESSOR, before the fader): sends wbs-faders-ins-1 · returns from the INPUTS router's ",
+     "label": "INSERT (after EQ and COMPRESSOR, before the fader): sends · returns from the INPUTS router's INS CH 1",
      "kind": "key"
     },
     {
@@ -37933,7 +37799,7 @@
      "kind": "key"
     },
     {
-     "label": "faders.ch.1 receiver: INSERT RETURN INS CH 1: nothing routed",
+     "label": "faders.ch.1 receiver: INSERT RETURN needs the Ward-Beck Audio Tap",
      "kind": "key"
     }
    ]
@@ -37992,11 +37858,11 @@
      "kind": "knob"
     },
     {
-     "label": "INSERT (after EQ and COMPRESSOR, before the fader): sends wbs-faders-gins-1 · returns from the INPUTS router's",
+     "label": "INSERT (after EQ and COMPRESSOR, before the fader): sends · returns from the INPUTS router's INS SG 1",
      "kind": "key"
     },
     {
-     "label": "SUB GROUP 1: SUB 1 direct, plus a flow",
+     "label": "SUB GROUP 1: SUB 1 direct, plus a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -38020,7 +37886,7 @@
      "kind": "key"
     },
     {
-     "label": "faders.sg.1 receiver: INSERT RETURN INS SG 1: nothing routed",
+     "label": "faders.sg.1 receiver: INSERT RETURN needs the Ward-Beck Audio Tap",
      "kind": "key"
     }
    ]
@@ -38537,7 +38403,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "INPUT 1 source",
+     "label": "INPUT 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -38568,7 +38434,8 @@
      "kind": "key",
      "key": "b1"
     }
-   ]
+   ],
+   "board": true
   },
   "premix|M457A|Pre-Mixer Master Module": {
    "model": "M457A",
@@ -38590,7 +38457,7 @@
      "key": "src_a"
     },
     {
-     "label": "EXTERNAL A source",
+     "label": "EXTERNAL A source, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -38616,7 +38483,7 @@
      "kind": "key"
     },
     {
-     "label": "MIC: wbs-flow-ref-tone. Click to pick the flow it pages from",
+     "label": "MIC: none. Click to pick the flow it pages from",
      "kind": "key"
     },
     {
@@ -38643,7 +38510,8 @@
      "label": "TALK (held): STN 1 to ALL at priority 3",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "paging|M718P|Paging Zones": {
    "model": "M718P",
@@ -38837,38 +38705,6 @@
    "tab": 1,
    "controls": [
     {
-     "label": "Soundcard In on Cue/HP",
-     "kind": "key"
-    },
-    {
-     "label": "Browser Tab on Cue/HP",
-     "kind": "key"
-    },
-    {
-     "label": "POD-33 REF 1 on Cue/HP",
-     "kind": "key"
-    },
-    {
-     "label": "POD-33 REF 2 on Cue/HP",
-     "kind": "key"
-    },
-    {
-     "label": "POD-33 REF 3 on Cue/HP",
-     "kind": "key"
-    },
-    {
-     "label": "POD-33 REF 4 on Cue/HP",
-     "kind": "key"
-    },
-    {
-     "label": "Bit Buddy on Cue/HP",
-     "kind": "key"
-    },
-    {
-     "label": "RECEIVERS on Cue/HP",
-     "kind": "key"
-    },
-    {
      "label": "Mute the headphones",
      "kind": "key"
     },
@@ -38941,14 +38777,15 @@
      "kind": "key"
     },
     {
-     "label": "Pick the MXL flow to send",
+     "label": "Pick the MXL flow to send, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
      "label": "Send the input as an NDI audio source",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "ndi|M776|NDI Receiver": {
    "model": "M776",
@@ -38956,7 +38793,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "NO SOURCE: click to pick an NDI source",
+     "label": "NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -38971,11 +38808,11 @@
    "tab": 1,
    "controls": [
     {
-     "label": "REMOTE 1: click to type a label",
+     "label": "no label: click to type a label",
      "kind": "key"
     },
     {
-     "label": "Pick the flow to send",
+     "label": "Pick the flow to send, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -39002,7 +38839,8 @@
      "label": "Receive from the far end",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "cinema|M419|Cinema Processor": {
    "model": "M419",
@@ -39010,7 +38848,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "wbs-flow-ref-tone, 6 ch: click to pick",
+     "label": "click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH), NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -39068,7 +38906,8 @@
      "min": -60,
      "max": 0
     }
-   ]
+   ],
+   "board": true
   },
   "cinema|M419|Cinema Processor Outputs": {
    "model": "M419",
@@ -39119,7 +38958,7 @@
      "kind": "key"
     },
     {
-     "label": "OUTPUT: the PLAY head, wbs-sprockets-play (8 channels)",
+     "label": "OUTPUT: the PLAY head, (8 channels)",
      "kind": "key"
     }
    ]
@@ -39193,7 +39032,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "OUTPUT: the PLAY head, wbs-sprockets-play",
+     "label": "OUTPUT: the PLAY head,",
      "kind": "key"
     }
    ]
@@ -39247,7 +39086,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "shuffler|M468S|Channel Shuffler": {
    "model": "M468S",
@@ -40584,7 +40424,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "carts|PL800|Loop Player": {
    "model": "PL800",
@@ -40635,21 +40476,14 @@
      "label": "LOOP: the group starts again without a seam; off while playing: it ends this pass",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "mxlexplorer|X700|MXL Domains": {
    "model": "X700",
    "name": "MXL Domains",
    "tab": 1,
    "controls": [
-    {
-     "label": "domain-wbs-dmf-01 (domain-wbs-dmf-01)",
-     "kind": "key"
-    },
-    {
-     "label": "Ward-Beck Test Signals (domain-wbs-test-signals), also wbs-test-signals",
-     "kind": "key"
-    },
     {
      "label": "The page before",
      "kind": "key"
@@ -40658,105 +40492,14 @@
      "label": "The next page",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "mxlexplorer|X700|MXL Flows": {
    "model": "X700",
    "name": "MXL Flows",
    "tab": 1,
    "controls": [
-    {
-     "label": "COMS Talk to AUX 1 (wbs-coms-aux1)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to AUX 2 (wbs-coms-aux2)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to AUX 3 (wbs-coms-aux3)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to AUX 4 (wbs-coms-aux4)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 1 (wbs-coms-zone1)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 10 (wbs-coms-zone10)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 11 (wbs-coms-zone11)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 12 (wbs-coms-zone12)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 13 (wbs-coms-zone13)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 14 (wbs-coms-zone14)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 15 (wbs-coms-zone15)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 16 (wbs-coms-zone16)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 2 (wbs-coms-zone2)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 3 (wbs-coms-zone3)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 4 (wbs-coms-zone4)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 5 (wbs-coms-zone5)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 6 (wbs-coms-zone6)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 7 (wbs-coms-zone7)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 8 (wbs-coms-zone8)",
-     "kind": "key"
-    },
-    {
-     "label": "COMS Talk to ZONE 9 (wbs-coms-zone9)",
-     "kind": "key"
-    },
-    {
-     "label": "FADERS MASTER (wbs-faders-master)",
-     "kind": "key"
-    },
-    {
-     "label": "LTC 100 TAI (wbs-ltc-100-tai)",
-     "kind": "key"
-    },
-    {
-     "label": "LTC 100 UTC (wbs-ltc-100-utc)",
-     "kind": "key"
-    },
     {
      "label": "The page before",
      "kind": "key"
@@ -40779,7 +40522,7 @@
    "tab": 1,
    "controls": [
     {
-     "label": "M458S 1: the label (click to name it)",
+     "label": "M458S 1: the label (click to name it), NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -40787,11 +40530,11 @@
      "kind": "key"
     },
     {
-     "label": "BACK: Ward-Beck Master Bus (Float32 5.1)",
+     "label": "BACK: OFF",
      "kind": "key"
     },
     {
-     "label": "NEXT: Ward-Beck POD-33 400 / 100 Hz Tone Flow (Float32 5.1)",
+     "label": "NEXT: OFF",
      "kind": "key"
     },
     {
@@ -40799,7 +40542,7 @@
      "kind": "key"
     },
     {
-     "label": "BACK: CHANNEL 6",
+     "label": "BACK: CHANNEL 2",
      "kind": "key"
     },
     {
@@ -40842,7 +40585,8 @@
      "label": "NEXT: RETURN 3 s",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "level|M466R|RMS Limiter": {
    "model": "M466R",
@@ -40879,7 +40623,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "reverb|M465E|Multi-tap Echo": {
    "model": "M465E",
@@ -41046,7 +40791,8 @@
    "model": "RX-8",
    "name": "Router Inputs",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "routing|MP8|Router Input Meters": {
    "model": "MP8",
@@ -41152,35 +40898,35 @@
    "tab": 1,
    "controls": [
     {
-     "label": "TX 1 Master Bus (wbs-flow-master-stereo): off; push to send",
+     "label": "TX 1: no transmitter",
      "kind": "key"
     },
     {
-     "label": "TX 2 POD-33 Precision Tone Flow (wbs-flow-ref-tone): off; push to send",
+     "label": "TX 2: no transmitter",
      "kind": "key"
     },
     {
-     "label": "TX 3 POD-33 400 / 100 Hz Tone Flow (wbs-flow-ref-tone-low): off; push to send",
+     "label": "TX 3: no transmitter",
      "kind": "key"
     },
     {
-     "label": "TX 4 ABB-1 Audio Bit Buddy & ABP-1 Bit Spitter Flow (wbs-flow-bit-spitter): off; push to send",
+     "label": "TX 4: no transmitter",
      "kind": "key"
     },
     {
-     "label": "TX 5 Network loop out (wbs-network-ams81): off; push to send",
+     "label": "TX 5: no transmitter",
      "kind": "key"
     },
     {
-     "label": "TX 6 MoIP loop out (wbs-moip-ams81): off; push to send",
+     "label": "TX 6: no transmitter",
      "kind": "key"
     },
     {
-     "label": "TX 7 Bit Spitter 1 ch (wbs-flow-bit-spitter-1): off; push to send",
+     "label": "TX 7: no transmitter",
      "kind": "key"
     },
     {
-     "label": "TX 8 Bit Spitter 2 ch (wbs-flow-bit-spitter-2): off; push to send",
+     "label": "TX 8: no transmitter",
      "kind": "key"
     }
    ]
@@ -41197,19 +40943,19 @@
    "tab": 1,
    "controls": [
     {
-     "label": "Push to switch the Tap to the listen profile (from this machine only)",
+     "label": "NO TAP",
      "kind": "key"
     },
     {
-     "label": "Push to switch the Tap to the local profile (from this machine only)",
+     "label": "NO TAP",
      "kind": "key"
     },
     {
-     "label": "FULL: the profile in use",
+     "label": "NO TAP",
      "kind": "key"
     },
     {
-     "label": "Push to switch the Tap to the lab profile (from this machine only)",
+     "label": "NO TAP",
      "kind": "key"
     }
    ]
@@ -41263,7 +41009,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "scanalyzers|CM-1|Chords": {
    "model": "CM-1",
@@ -41274,7 +41021,8 @@
      "label": "A chord guess each 2 s, with how likely it is",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "scanalyzers|CM-2|Notes": {
    "model": "CM-2",
@@ -41285,7 +41033,8 @@
      "label": "The notes of the history (5 minutes at most) as a MIDI file, a track for each voice",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "webrtc|M775|Web RTC In": {
    "model": "M775",
@@ -41296,19 +41045,22 @@
      "label": "No session to end",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "scanalyzers|CM-3|Rhythm": {
    "model": "CM-3",
    "name": "Rhythm",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "scanalyzers|CM-4|Guitar": {
    "model": "CM-4",
    "name": "Guitar",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "streamdeck|M5203|Stream Deck Keys": {
    "model": "M5203",
@@ -41316,19 +41068,19 @@
    "tab": 1,
    "controls": [
     {
-     "label": "MIC 1: coms/stn/1/mic (latch)",
+     "label": "Empty",
      "kind": "key"
     },
     {
-     "label": "MIC 2: coms/stn/2/mic (latch)",
+     "label": "Empty",
      "kind": "key"
     },
     {
-     "label": "TB 1: coms/stn/1/talkback (momentary)",
+     "label": "Empty",
      "kind": "key"
     },
     {
-     "label": "TB 2: coms/stn/2/talkback (momentary)",
+     "label": "Empty",
      "kind": "key"
     },
     {
@@ -41348,10 +41100,11 @@
      "kind": "key"
     },
     {
-     "label": "SPK 1",
+     "label": "knob 1",
      "kind": "knob"
     }
-   ]
+   ],
+   "board": true
   },
   "streamdeck|M5203|Stream Deck Pages": {
    "model": "M5203",
@@ -41359,22 +41112,14 @@
    "tab": 1,
    "controls": [
     {
-     "label": "1: INTERCOM",
-     "kind": "key"
-    },
-    {
-     "label": "2: CONSOLE",
-     "kind": "key"
-    },
-    {
-     "label": "3: PAGE 3",
+     "label": "1: PAGE 1",
      "kind": "key"
     },
     {
      "label": "Pages: a page a detent",
      "kind": "knob",
      "min": 1,
-     "max": 3
+     "max": 1
     },
     {
      "label": "Edit the page: bind its keys and knobs to any control",
@@ -42455,7 +42200,8 @@
      "label": "CLEAR: every crosspoint off",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "matrix|M826|Matrix Mixer Inputs": {
    "model": "M826",
@@ -42463,35 +42209,35 @@
    "tab": 1,
    "controls": [
     {
-     "label": "IN 1: wbs-flow-ref-tone, 6 ch; click to pick",
+     "label": "IN 1: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IN 2: click to pick a flow",
+     "label": "IN 2: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IN 3: click to pick a flow",
+     "label": "IN 3: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IN 4: click to pick a flow",
+     "label": "IN 4: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IN 5: click to pick a flow",
+     "label": "IN 5: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IN 6: click to pick a flow",
+     "label": "IN 6: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IN 7: click to pick a flow",
+     "label": "IN 7: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IN 8: click to pick a flow",
+     "label": "IN 8: click to pick a flow, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     }
    ]
@@ -42782,29 +42528,14 @@
      "kind": "key",
      "key": "flat"
     }
-   ]
+   ],
+   "board": true
   },
   "nmosexplorer|N700|NMOS Explorer Nodes": {
    "model": "N700",
    "name": "NMOS Explorer Nodes",
    "tab": 1,
    "controls": [
-    {
-     "label": "The resources of every node",
-     "kind": "key"
-    },
-    {
-     "label": "Ward-Beck Tap wbs-tap · IS-12",
-     "kind": "key"
-    },
-    {
-     "label": "http://127.0.0.1:9012: http://127.0.0.1:9012/x-nmos/node/: Connection Failed: Connect error: Connection refuse",
-     "kind": "key"
-    },
-    {
-     "label": "http://127.0.0.1:9013: http://127.0.0.1:9013/x-nmos/node/: Connection Failed: Connect error: Connection refuse",
-     "kind": "key"
-    },
     {
      "label": "The page before",
      "kind": "key"
@@ -42813,7 +42544,8 @@
      "label": "The next page",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "nmosexplorer|N700|NMOS Explorer Resources": {
    "model": "N700",
@@ -42974,7 +42706,7 @@
      "key": "ndi"
     },
     {
-     "label": "LINE 1 receives: - (click: name it)",
+     "label": "LINE 1 receives: NO TAP (click: name it)",
      "kind": "key"
     },
     {
@@ -43138,11 +42870,11 @@
    "tab": 1,
    "controls": [
     {
-     "label": "IFB 1 PROGRAM receives",
+     "label": "IFB 1 PROGRAM receives, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "IFB 1 RETURN receives",
+     "label": "IFB 1 RETURN receives, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -43183,7 +42915,8 @@
      "label": "Share a tab or window (its audio): the browser asks which",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "browser|M470W|Web Browser Microphone and Headphone Monitor": {
    "model": "M470W",
@@ -43211,7 +42944,7 @@
      "kind": "key"
     },
     {
-     "label": "Ward-Beck Master Bus (Float32 5.1) (wbs-flow-master-stereo): click to pick the flow to hear",
+     "label": "MASTER (wbs-flow-master-stereo): click to pick the flow to hear",
      "kind": "key"
     },
     {
@@ -43466,42 +43199,15 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "touchpanel|M5204|Touch Panel": {
    "model": "M5204",
    "name": "Touch Panel",
    "tab": 1,
-   "controls": [
-    {
-     "label": "MASTER VOL",
-     "kind": "knob",
-     "min": -60,
-     "max": 10
-    },
-    {
-     "label": "SYSTEM MUTE",
-     "kind": "key"
-    },
-    {
-     "label": "PROJECTOR ON",
-     "kind": "key"
-    },
-    {
-     "label": "SCREEN DOWN",
-     "kind": "key"
-    },
-    {
-     "label": "ROOM GAIN",
-     "kind": "knob",
-     "min": -60,
-     "max": 10
-    },
-    {
-     "label": "BUTTON 9",
-     "kind": "key"
-    }
-   ]
+   "controls": [],
+   "board": true
   },
   "touchpanel|M5204|Touch Panel Pages": {
    "model": "M5204",
@@ -43761,7 +43467,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "coms|M712M|Talk Matrix": {
    "model": "M712M",
@@ -47885,7 +47592,7 @@
      "max": 10
     },
     {
-     "label": "CAPTION: writing down what is said: press to stop",
+     "label": "NO TAP",
      "kind": "key"
     },
     {
@@ -48033,7 +47740,7 @@
      "key": "cue"
     },
     {
-     "label": "PANEL 1 receives: - (click: name it)",
+     "label": "PANEL 1 receives: NO TAP (click: name it)",
      "kind": "key"
     },
     {
@@ -48117,7 +47824,7 @@
      "kind": "key"
     },
     {
-     "label": "CAPTION: writing down what is said: press to stop",
+     "label": "NO TAP",
      "kind": "key"
     },
     {
@@ -48200,7 +47907,7 @@
      "key": "ndi"
     },
     {
-     "label": "LINE 1 receives: - (click: name it)",
+     "label": "LINE 1 receives: NO TAP (click: name it)",
      "kind": "key"
     },
     {
@@ -48243,7 +47950,7 @@
    "tab": 2,
    "controls": [
     {
-     "label": "Start Docker",
+     "label": "NMOS toolkit: the TAP is not running",
      "kind": "key"
     },
     {
@@ -48254,7 +47961,8 @@
      "label": "Add",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "discovery|N9012|NMOS IS-04 APIs": {
    "model": "N9012",
@@ -48301,7 +48009,8 @@
    "model": "POD-22",
    "name": "Stereo Loudness Bar",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "discovery|M9015|ST 2138 Provider": {
    "model": "M9015",
@@ -48320,7 +48029,8 @@
      "label": "The TAP's ST 2138 test tool (/ST2138)",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "discovery|M9015|ST 2138 Slots": {
    "model": "M9015",
@@ -48337,7 +48047,8 @@
      "label": "The spectra as ridgelines, the newest at the front",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "loudness|M405|Extended Range VU Meter": {
    "model": "M405",
@@ -48357,12 +48068,8 @@
    "model": "N9013",
    "name": "NMOS IS-07 Node",
    "tab": 4,
-   "controls": [
-    {
-     "label": "Start Docker",
-     "kind": "key"
-    }
-   ]
+   "controls": [],
+   "board": true
   },
   "discovery|N9013|NMOS IS-07 Tallies": {
    "model": "N9013",
@@ -48456,7 +48163,7 @@
    "tab": 2,
    "controls": [
     {
-     "label": "INPUT: none (click to choose)",
+     "label": "INPUT: start the Ward-Beck Audio Tap (click to choose)",
      "kind": "key"
     },
     {
@@ -48484,7 +48191,8 @@
      "label": "OUTPUT: wbs-sprockets CH 1 (click to see)",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "coms|C303|Captioning Module": {
    "model": "C303",
@@ -48500,11 +48208,11 @@
      "kind": "key"
     },
     {
-     "label": "CAPTION: writing down what is said: press to stop",
+     "label": "NO TAP",
      "kind": "key"
     },
     {
-     "label": "SEND: send the captions on the air to the network too, ST 2110-40 to 127.0.0.1:5040",
+     "label": "NO TAP",
      "kind": "key"
     },
     {
@@ -48528,11 +48236,11 @@
      "kind": "key"
     },
     {
-     "label": "BACK: WBS XTM MIDI only",
+     "label": "BACK",
      "kind": "key"
     },
     {
-     "label": "NEXT: WBS XTM MIDI only",
+     "label": "NEXT",
      "kind": "key"
     },
     {
@@ -48571,7 +48279,8 @@
      "label": "NEXT",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "discovery|M5202|MIDI Analyzer": {
    "model": "M5202",
@@ -48692,7 +48401,8 @@
    "model": "N705",
    "name": "NMOS IS-05 APIs",
    "tab": 3,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "discovery|N705|NMOS IS-05 Lists": {
    "model": "N705",
@@ -48742,13 +48452,15 @@
      "label": "Add",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "scanalyzers|CM-7|Assay": {
    "model": "CM-7",
    "name": "Assay",
    "tab": 2,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "discovery|E9000|Ember+ Node": {
    "model": "E9000",
@@ -48771,7 +48483,8 @@
      "label": "Add",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "discovery|E9000|Ember+ Providers": {
    "model": "E9000",
@@ -48795,32 +48508,8 @@
    "model": "N708",
    "name": "NMOS BCP-008 Status Generator",
    "tab": 6,
-   "controls": [
-    {
-     "label": "Before",
-     "kind": "key"
-    },
-    {
-     "label": "After",
-     "kind": "key"
-    },
-    {
-     "label": "statusReportingDelay of every monitor (click: next)",
-     "kind": "key"
-    },
-    {
-     "label": "ResetCountersAndMessages on every monitor",
-     "kind": "key"
-    },
-    {
-     "label": "BACK",
-     "kind": "key"
-    },
-    {
-     "label": "NEXT",
-     "kind": "key"
-    }
-   ]
+   "controls": [],
+   "board": true
   },
   "discovery|N708|NMOS BCP-008 Status Monitor": {
    "model": "N708",
@@ -48842,14 +48531,15 @@
      "kind": "key"
     },
     {
-     "label": "Start Docker",
+     "label": "NMOS toolkit: the TAP is not running",
      "kind": "key"
     },
     {
      "label": "Add",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "discovery|N9014|NMOS IS-12 Modules": {
    "model": "N9014",
@@ -48919,13 +48609,15 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "scanalyzers|CM-5|Spectrum": {
    "model": "CM-5",
    "name": "Spectrum",
    "tab": 2,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "scanalyzers|CM-15|Transfer Function Analyser": {
    "model": "CM-15",
@@ -48971,7 +48663,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "ltc|M752G|Timecode Generator, TAI": {
    "model": "M752G",
@@ -49299,11 +48992,11 @@
    "tab": 1,
    "controls": [
     {
-     "label": "M752R receiver 1",
+     "label": "M752R receiver 1, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
-     "label": "M752R receiver 2",
+     "label": "M752R receiver 2, NO TAP: get the Ward-Beck Audio Tap for Linux",
      "kind": "key"
     },
     {
@@ -49327,6 +49020,3044 @@
    "name": "5.1 Strip",
    "tab": 1,
    "controls": []
+  },
+  "reftones|POD-33|Reference Tone": {
+   "model": "POD-33",
+   "name": "Reference Tone",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "Click: write on it, colour it or draw on it",
+     "kind": "key"
+    },
+    {
+     "label": "FREQUENCY L",
+     "kind": "knob",
+     "key": "fl",
+     "min": 0,
+     "max": 6
+    },
+    {
+     "label": "FREQUENCY R",
+     "kind": "knob",
+     "key": "fr",
+     "min": 0,
+     "max": 6
+    },
+    {
+     "label": "LEVEL (dBFS)",
+     "kind": "knob",
+     "key": "lvl",
+     "min": 0,
+     "max": 7
+    },
+    {
+     "label": "CHANNEL",
+     "kind": "knob",
+     "key": "ch",
+     "min": 0,
+     "max": 3
+    },
+    {
+     "label": "BEEP",
+     "kind": "knob",
+     "key": "beep",
+     "min": 0,
+     "max": 7
+    },
+    {
+     "label": "BEEP L ONLY",
+     "kind": "key",
+     "key": "lonly"
+    }
+   ],
+   "board": true
+  },
+  "reftones|POD-33A|Ascending Shepard Tone": {
+   "model": "POD-33A",
+   "name": "Ascending Shepard Tone",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "SPEED (seconds for one octave)",
+     "kind": "knob",
+     "key": "speed",
+     "min": 0,
+     "max": 7
+    },
+    {
+     "label": "LEVEL of the loudest voice (dBFS), OFF stops the tone",
+     "kind": "knob",
+     "key": "lvl",
+     "min": 0,
+     "max": 7
+    }
+   ]
+  },
+  "reftones|POD-33D|Descending Shepard Tone": {
+   "model": "POD-33D",
+   "name": "Descending Shepard Tone",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "SPEED (seconds for one octave)",
+     "kind": "knob",
+     "key": "speed",
+     "min": 0,
+     "max": 7
+    },
+    {
+     "label": "LEVEL of the loudest voice (dBFS), OFF stops the tone",
+     "kind": "knob",
+     "key": "lvl",
+     "min": 0,
+     "max": 7
+    }
+   ]
+  },
+  "generators|M452S|Bit Spitter": {
+   "model": "M452S",
+   "name": "Bit Spitter",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "Bit Spitter on / off",
+     "kind": "key"
+    },
+    {
+     "label": "LEVEL dBFS: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: -12 dBFS",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Off",
+     "kind": "key"
+    },
+    {
+     "label": "SAMPLE RATE: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: EXT",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: 44.1 kHz",
+     "kind": "key"
+    },
+    {
+     "label": "TONE: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: 400 Hz",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: 400 Hz",
+     "kind": "key"
+    },
+    {
+     "label": "VALIDITY: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: Invalid",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Invalid",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNEL B: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: Muted",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Cycle",
+     "kind": "key"
+    }
+   ]
+  },
+  "generators|M452S|Bit Spitter Extras": {
+   "model": "M452S",
+   "name": "Bit Spitter Extras",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "SOURCE: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: WAV / MP3…",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Sweep down",
+     "kind": "key"
+    },
+    {
+     "label": "LINE FAULT: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: No clock",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Noise",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNEL STATUS: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: Consumer",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Consumer",
+     "kind": "key"
+    },
+    {
+     "label": "DATA: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: Non-audio",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Non-audio",
+     "kind": "key"
+    }
+   ]
+  },
+  "generators|M452S|Bit Spitter Set": {
+   "model": "M452S",
+   "name": "Bit Spitter Set",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "Bit Spitter flows: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: 4 ch",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: 16 ch",
+     "kind": "key"
+    },
+    {
+     "label": "Flow quality: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: Ugly",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Bad",
+     "kind": "key"
+    },
+    {
+     "label": "ACTIVATE",
+     "kind": "key"
+    },
+    {
+     "label": "TRANSMIT",
+     "kind": "key"
+    }
+   ]
+  },
+  "generators|M452S|Bit Spitter Pair": {
+   "model": "M452S",
+   "name": "Bit Spitter Pair",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "AES 1/2 SOURCE: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: Min/Max",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Sweep down",
+     "kind": "key"
+    },
+    {
+     "label": "AES 1/2 LINE FAULT: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: No clock",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Noise",
+     "kind": "key"
+    },
+    {
+     "label": "AES 1/2 LEVEL dBFS: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: -12 dBFS",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Off",
+     "kind": "key"
+    },
+    {
+     "label": "AES 1/2 TONE: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: 400 Hz",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: 400 Hz",
+     "kind": "key"
+    },
+    {
+     "label": "AES 1/2 CHANNEL B: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: Muted",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: Cycle",
+     "kind": "key"
+    }
+   ]
+  },
+  "generators|M452F|Bit Flooding Batch": {
+   "model": "M452F",
+   "name": "Bit Flooding Batch",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "Needs the TAP",
+     "kind": "key"
+    }
+   ]
+  },
+  "arpeggio|M452M|Arpeggio Channel": {
+   "model": "M452M",
+   "name": "Arpeggio Channel",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CH 1 voice: tone or drum, level, tune, decay",
+     "kind": "key"
+    }
+   ]
+  },
+  "arpeggio|M452M|Arpeggio Tracks": {
+   "model": "M452M",
+   "name": "Arpeggio Tracks",
+   "tab": 1,
+   "controls": []
+  },
+  "arpeggio|M452M|Arpeggio Control": {
+   "model": "M452M",
+   "name": "Arpeggio Control",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "The song plays",
+     "kind": "key"
+    },
+    {
+     "label": "AES67 .22 · 8 ch L24 48k on the network",
+     "kind": "key"
+    },
+    {
+     "label": "Slower",
+     "kind": "key"
+    },
+    {
+     "label": "Faster",
+     "kind": "key"
+    },
+    {
+     "label": "1/16",
+     "kind": "key"
+    },
+    {
+     "label": "1/8",
+     "kind": "key"
+    },
+    {
+     "label": "1/4",
+     "kind": "key"
+    },
+    {
+     "label": "1/2",
+     "kind": "key"
+    },
+    {
+     "label": "1 bar",
+     "kind": "key"
+    },
+    {
+     "label": "Write a new 8-channel song",
+     "kind": "key"
+    },
+    {
+     "label": "Every track empty",
+     "kind": "key"
+    }
+   ]
+  },
+  "distribution|M605N|Distribution": {
+   "model": "M605N",
+   "name": "Distribution",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "needs the Ward-Beck Audio Tap: it announces the outputs, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 1: OUT 1 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 1 on",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 2: OUT 2 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 2 on",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 3: OUT 3 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 3 on",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 4: OUT 4 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 4 on",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 5: OUT 5 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 5 on",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 6: OUT 6 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 6 on",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 7: OUT 7 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 7 on",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 8: OUT 8 (no input). Click to name it",
+     "kind": "key"
+    },
+    {
+     "label": "OUT 8 on",
+     "kind": "key"
+    },
+    {
+     "label": "Announce the outputs on SAP (239.255.255.255:9875)",
+     "kind": "key"
+    },
+    {
+     "label": "Announce the outputs on RAVENNA (Bonjour + RTSP)",
+     "kind": "key"
+    },
+    {
+     "label": "Put the outputs on the TAP's NMOS node (IS-04 senders)",
+     "kind": "key"
+    }
+   ],
+   "board": true
+  },
+  "data|CM-13|Sphere": {
+   "model": "CM-13",
+   "name": "Sphere",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "SPHERE keys",
+     "kind": "key"
+    }
+   ],
+   "board": true
+  },
+  "data|CM-8|2D Graphs": {
+   "model": "CM-8",
+   "name": "2D Graphs",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "2D GRAPHS keys",
+     "kind": "key"
+    }
+   ]
+  },
+  "data|CM-9|3D Cloud": {
+   "model": "CM-9",
+   "name": "3D Cloud",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "3D CLOUD keys",
+     "kind": "key"
+    }
+   ]
+  },
+  "data|CM-10|4D Face Ball": {
+   "model": "CM-10",
+   "name": "4D Face Ball",
+   "tab": 2,
+   "controls": []
+  },
+  "data|CM-11|5D Vectors": {
+   "model": "CM-11",
+   "name": "5D Vectors",
+   "tab": 2,
+   "controls": []
+  },
+  "data|CM-12|Examiner": {
+   "model": "CM-12",
+   "name": "Examiner",
+   "tab": 2,
+   "controls": []
+  },
+  "carts|PL400|Cart Player": {
+   "model": "PL400",
+   "name": "Cart Player",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "PL400 #1: the next four tracks",
+     "kind": "key"
+    },
+    {
+     "label": "PL400 #1 cart 1: empty: click to pick a track",
+     "kind": "key"
+    },
+    {
+     "label": "an empty cart",
+     "kind": "key"
+    },
+    {
+     "label": "LOOP: at its end the cart starts again",
+     "kind": "key"
+    },
+    {
+     "label": "PL400 #1 cart 2: empty: click to pick a track",
+     "kind": "key"
+    },
+    {
+     "label": "an empty cart",
+     "kind": "key"
+    },
+    {
+     "label": "LOOP: at its end the cart starts again",
+     "kind": "key"
+    },
+    {
+     "label": "PL400 #1 cart 3: empty: click to pick a track",
+     "kind": "key"
+    },
+    {
+     "label": "an empty cart",
+     "kind": "key"
+    },
+    {
+     "label": "LOOP: at its end the cart starts again",
+     "kind": "key"
+    },
+    {
+     "label": "PL400 #1 cart 4: empty: click to pick a track",
+     "kind": "key"
+    },
+    {
+     "label": "an empty cart",
+     "kind": "key"
+    },
+    {
+     "label": "LOOP: at its end the cart starts again",
+     "kind": "key"
+    }
+   ],
+   "board": true
+  },
+  "carts|M748L|Cart Library": {
+   "model": "M748L",
+   "name": "Cart Library",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "Playlist : the list, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "The playlist before",
+     "kind": "key"
+    },
+    {
+     "label": "The next playlist",
+     "kind": "key"
+    },
+    {
+     "label": "SAVE: every playlist kept",
+     "kind": "key"
+    },
+    {
+     "label": "SAVE AS: a copy under a new name",
+     "kind": "key"
+    },
+    {
+     "label": "DELETE: press twice",
+     "kind": "key"
+    },
+    {
+     "label": "Start the Ward-Beck Audio Tap: it holds the library",
+     "kind": "key"
+    },
+    {
+     "label": "The page before",
+     "kind": "key"
+    },
+    {
+     "label": "The next page",
+     "kind": "key"
+    },
+    {
+     "label": "ADD the picked file at the end of the playlist",
+     "kind": "key"
+    },
+    {
+     "label": "Read the library folder again ()",
+     "kind": "key"
+    },
+    {
+     "label": "The page before",
+     "kind": "key"
+    },
+    {
+     "label": "The next page",
+     "kind": "key"
+    },
+    {
+     "label": "Move the picked track up",
+     "kind": "key"
+    },
+    {
+     "label": "Move the picked track down",
+     "kind": "key"
+    },
+    {
+     "label": "Take the picked track out of the playlist",
+     "kind": "key"
+    }
+   ],
+   "board": true
+  },
+  "loudness|M437|Loudness Scope": {
+   "model": "M437",
+   "name": "Loudness Scope",
+   "tab": 1,
+   "controls": []
+  },
+  "loudness|M437|Loudness VU": {
+   "model": "M437",
+   "name": "Loudness VU",
+   "tab": 1,
+   "controls": [],
+   "board": true
+  },
+  "stage|M456|Stage": {
+   "model": "M456",
+   "name": "Stage",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ],
+   "board": true
+  },
+  "stage|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "stage|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "arena|M456|Arena": {
+   "model": "M456",
+   "name": "Arena",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "arena|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "arena|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "stadium|M456|Stadium": {
+   "model": "M456",
+   "name": "Stadium",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "stadium|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "stadium|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "studio|M456|Studio": {
+   "model": "M456",
+   "name": "Studio",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "studio|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "studio|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "gathering|M456|Gathering": {
+   "model": "M456",
+   "name": "Gathering",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "gathering|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "gathering|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "audience|M456|Studio Audience": {
+   "model": "M456",
+   "name": "Studio Audience",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "audience|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "audience|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "concerthall|M456|Concert Hall": {
+   "model": "M456",
+   "name": "Concert Hall",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "concerthall|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "concerthall|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "openfield|M456|Open Field": {
+   "model": "M456",
+   "name": "Open Field",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "openfield|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "openfield|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "bobsleigh|M456|Bobsleigh": {
+   "model": "M456",
+   "name": "Bobsleigh",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "bobsleigh|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "bobsleigh|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "tennis|M456|Tennis": {
+   "model": "M456",
+   "name": "Tennis",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "tennis|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "tennis|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "pingpong|M456|Ping Pong": {
+   "model": "M456",
+   "name": "Ping Pong",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "pingpong|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "pingpong|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "hockey|M456|Hockey": {
+   "model": "M456",
+   "name": "Hockey",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "hockey|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "hockey|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "boxing|M456|Boxing": {
+   "model": "M456",
+   "name": "Boxing",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "boxing|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "boxing|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "swimming|M456|Swimming": {
+   "model": "M456",
+   "name": "Swimming",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "swimming|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "POS 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "swimming|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "sports|M456|Sports": {
+   "model": "M456",
+   "name": "Sports",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "sports|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FAR",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "sports|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "places|M456|Places": {
+   "model": "M456",
+   "name": "Places",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: the channels: every position, its column and what stands there. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "OUTPUTS: the outputs: the speakers of the format and the PA's zones. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "INTERCOM: the intercom: the M7880 panels and the headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "TURRETS: the M7886 announcer turrets and their headsets. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-24: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-48: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-72: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-96: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-120: show these 24 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: show these 8 channels on the set. Lit while shown",
+     "kind": "key"
+    },
+    {
+     "label": "DEMO: pretend an event on every meter (nothing is sent)",
+     "kind": "key"
+    }
+   ]
+  },
+  "places|M456B|Position": {
+   "model": "M456B",
+   "name": "Position",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CH 1",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1 source, NO TAP: get the Ward-Beck Audio Tap for Linux",
+     "kind": "key"
+    },
+    {
+     "label": "POSITION 1: what stands there",
+     "kind": "key"
+    },
+    {
+     "label": "the position before",
+     "kind": "key",
+     "key": "prev"
+    },
+    {
+     "label": "the next position",
+     "kind": "key",
+     "key": "next"
+    },
+    {
+     "label": "LEVEL (how tall it stands)",
+     "kind": "knob",
+     "key": "lv",
+     "min": -60,
+     "max": 10
+    },
+    {
+     "label": "PAN: left … right",
+     "kind": "knob",
+     "key": "pan",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PUSH: F front, closer … B back, away",
+     "kind": "knob",
+     "key": "push",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "PICK: C ceiling … F floor",
+     "kind": "knob",
+     "key": "pull",
+     "min": -1,
+     "max": 1
+    },
+    {
+     "label": "the position ON (off: it stands but is not heard)",
+     "kind": "key",
+     "key": "on"
+    }
+   ]
+  },
+  "places|M477|Return": {
+   "model": "M477",
+   "name": "Return",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "FORMAT 2.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 4.0",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "FORMAT 5.1",
+     "kind": "key",
+     "key": "fmt"
+    },
+    {
+     "label": "RETURN LEVEL",
+     "kind": "knob",
+     "key": "mlv",
+     "min": -60,
+     "max": 10
+    }
+   ]
+  },
+  "loudspeakers|M495|Stereo Monitor Module": {
+   "model": "M495",
+   "name": "Stereo Monitor Module",
+   "tab": 1,
+   "controls": []
+  },
+  "discovery|N9014|NMOS IS-12 Device": {
+   "model": "N9014",
+   "name": "NMOS IS-12 Device",
+   "tab": 5,
+   "controls": []
+  },
+  "faders|M470B|Channels Module": {
+   "model": "M470B",
+   "name": "Channels Module",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "CHANNELS: 1-8: the list",
+     "kind": "key"
+    },
+    {
+     "label": "BACK: 121-128",
+     "kind": "key"
+    },
+    {
+     "label": "NEXT: 9-16",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 1-8: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 9-16: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 17-24: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 25-32: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 33-40: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 41-48: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 49-56: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 57-64: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 65-72: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 73-80: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 81-88: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 89-96: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 97-104: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 105-112: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 113-120: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "CHANNELS 121-128: the console buckets to these channels",
+     "kind": "key"
+    },
+    {
+     "label": "ROUTE: this bucket, the bank routing (M470R)",
+     "kind": "key"
+    },
+    {
+     "label": "EQ: this bucket, the bank equalizers",
+     "kind": "key"
+    },
+    {
+     "label": "FADER: this bucket, the bank faders (M470F)",
+     "kind": "key"
+    }
+   ],
+   "board": true
+  },
+  "discovery|M9015|ST 2138 Tester": {
+   "model": "M9015",
+   "name": "ST 2138 Tester",
+   "tab": 9,
+   "controls": [
+    {
+     "label": "RUN",
+     "kind": "key"
+    }
+   ]
   }
  },
  "tap": "26.12.12",
