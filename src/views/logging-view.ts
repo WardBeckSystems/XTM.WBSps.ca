@@ -43,7 +43,7 @@ export class LoggingView {
         <!-- the console's memory and the data export are SETTINGS ▸ MEMORY now (user, 2026-12-13: "many settings were
              lost"; src/app/settings-modules.ts) -->
         <section class="wbs-mod lg-mod-log" data-rack-units="3" style="--rack-units:3">
-        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div><div class="wbs-mod-does">TAP LOG</div>
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M749L</span></div><div class="wbs-mod-does">TAP LOG</div>
         <div class="lg-tap-head">
           <span class="lg-tools">
             <input type="search" class="lg-filter" id="lgFilter" placeholder="filter" aria-label="Filter the TAP log">

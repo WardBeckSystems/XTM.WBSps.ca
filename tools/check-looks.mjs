@@ -175,13 +175,19 @@ export function serve(dir, api) {
   return new Promise((r) => { s.listen(0, '127.0.0.1', () => r(s)); });
 }
 
+// The Audio Tap on this machine is live: its ports (the Tap, Ember+, NMOS, ST 2138, RPC) are shut in Chrome itself, for the
+// pages and their workers (2026-12-17: pages of tests had POSTed to it).
+const NO_TAP = `--host-resolver-rules=${[8467, 9000, 9012, 9013, 9014, 9015, 9016].map((p) => `MAP *:${p} ~NOTFOUND`).join(',')}`;
+
 /** Starts Chrome and gives { send(method, params, session), on(listener), close() }. */
 export async function startChrome() {
   const profile = mkdtempSync(join(tmpdir(), 'xtm-looks-'));
   const bins = process.env.CHROME ? [process.env.CHROME] : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
   const bin = bins.find((b) => b.includes('/') ? existsSync(b) : (process.env.PATH ?? '').split(':').some((p) => existsSync(join(p, b))));
   if (!bin) throw new Error('no Chrome or Chromium: set CHROME');
-  const child = spawn(bin, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling',
+  // (setpriv of Linux: Chrome ends when this process ends, also when this process is killed)
+  const tied = (process.env.PATH ?? '').split(':').some((p) => existsSync(join(p, 'setpriv'))) ? ['setpriv', '--pdeathsig', 'KILL', bin] : [bin];
+  const child = spawn(tied[0], [...tied.slice(1), NO_TAP, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling',
     '--force-device-scale-factor=1', `--window-size=${SIZE.width},${SIZE.height}`, `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const gone = new Promise((r) => { child.once('exit', r); });
   const close = async () => {
@@ -189,7 +195,7 @@ export async function startChrome() {
     await Promise.race([gone, sleep(5000).then(() => child.kill('SIGKILL'))]);
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   };
-  for (const s of ['SIGINT', 'SIGTERM']) process.once(s, () => { void close().finally(() => process.exit(2)); });
+  for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => { void close().finally(() => process.exit(2)); });
   try {
     const url = await new Promise((r, j) => {
       let t = '';

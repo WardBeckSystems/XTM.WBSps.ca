@@ -289,19 +289,19 @@ export class DataStreamView {
     // Nielsen goes beside the phase meter in the ANALYZERS data tab (user, 2026-12-07; it was in the Logging rack).
     // The pair starts a tab of its own, because DATA 2 is full with the visualizers and PHASE alone.
     if (rxPhaseMod) { rxPhaseMod.setAttribute('data-rack-break', 'page'); deck?.appendChild(rxPhaseMod); }
-    deck?.appendChild(mod('NIELSEN', wm));
+    deck?.appendChild(model(mod('NIELSEN', wm), 'M458N'));
     // CM444 COMPUTER comes after it (user, 2026-12-12: "under data i would like CM444 … how is the dsp load spread").
     deck?.appendChild(new ComputerModule().el);
     // The visualizers of the Scanalyzer, live, after the eye (user, 2026-12-05: "this should be in the data tab").
     const eyeCol = this.container?.querySelector('.rc-eye-col');
     if (eyeCol) mountVisualizers(eyeCol);
-    const clockMod = mod('CLOCK', ...boxes);
+    const clockMod = model(mod('CLOCK', ...boxes), 'M319');
     clockMod.classList.add('tm-clock-mod');
     clockMod.dataset.rackUnits = '2'; // two modules wide (user, 2026-12-13); css/components/timing.css
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), clockMod));
     // The tempo of a flow, in the Logging rack (user, 2026-12-04).
     const bpm = new BpmModule(() => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
-    const bpmMod = mod('BPM', bpm.el);
+    const bpmMod = model(mod('BPM', bpm.el), 'M752B');
     bpmMod.classList.add('bpm-mod');
     later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), bpmMod));
   }
