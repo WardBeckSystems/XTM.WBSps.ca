@@ -7,6 +7,9 @@
  * from Drive with the header X-WBS-From: drive. The page asks sw.js (message xtm-source?) how many came from each.
  * No worker yet (the first visit) or no file from Drive: red.
  * The Tap's own copy (localhost, a LAN address) uses neither: no lamp.
+ * The connection to Drive, the remote cold storage (user, 2026-12-17: "indicate success and failure"): sw.js keeps the
+ * last answer from Drive (and tests the link when it is over a minute old). The lamp follows that answer: green when
+ * Drive answered, red when it failed; the gear's title says why, and the browser's console logs each change.
  * Used by: src/app.ts.
  */
 
@@ -15,7 +18,8 @@ const CHECK_MS = 60_000;
 /** The public addresses only: a name with a dot that is not an IP address or a .local name. */
 const PUBLIC_HOST = /^(?!.*\.local$)(?=.*[a-z])[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
-type Source = { drive: number; site: number };
+type Link = { ok: boolean; at: number; file: string; why: string };
+type Source = { drive: number; site: number; link?: Link | null };
 
 /** Asks the service worker how many of the page's files came from Drive and how many from the site. */
 function askWorker(): Promise<Source | null> {
@@ -30,12 +34,12 @@ function askWorker(): Promise<Source | null> {
 }
 
 /** Lights the lamp, and says the state in the gear's title and its accessible name (not by colour only). */
-function showSource(google: boolean): void {
+function showSource(google: boolean, why = ''): void {
   document.body.classList.toggle('from-google', google);
   document.body.classList.toggle('from-site', !google);
   const btn = document.getElementById('btnOpenSettings');
   if (!btn) return;
-  const say = google ? 'served from Google Drive' : 'served from the site (backup)';
+  const say = google ? 'served from Google Drive' : `served from the site (backup)${why ? `: Google Drive failed, ${why}` : ''}`;
   btn.setAttribute('aria-label', `Views and settings. This page is ${say}`);
   // the update notice owns the title once it shows (update-check.ts)
   if (!btn.classList.contains('has-update')) btn.title = `Views & Settings - ${say}`;
@@ -47,9 +51,20 @@ export function initGoogleLink(): void {
   (window as any).testGoogleLink = showSource;
   if (!PUBLIC_HOST.test(location.hostname)) return;
 
+  let last = '';
   const check = async () => {
     const s = await askWorker();
-    showSource(!!s && s.drive > 0);
+    const link = s?.link;
+    // the connection's last answer decides; with none yet, where the stored files came from
+    const google = link ? link.ok : !!s && s.drive > 0;
+    const why = link && !link.ok ? link.why : !s ? 'no service worker yet' : '';
+    showSource(google, why);
+    const now = google ? 'ok' : why;
+    if (now !== last) {
+      last = now;
+      if (google) console.info('[WBS Drive] connected: the XTM is served from Google Drive');
+      else console.warn(`[WBS Drive] not connected: ${why || 'no file came from Google Drive'}; the site's copy is used`);
+    }
   };
   void check();
   navigator.serviceWorker?.addEventListener('controllerchange', () => void check());

@@ -11,6 +11,9 @@
 // SHA-256. A file in that list is fetched from Drive through the Drive API and checked; a slow, refused or wrong
 // answer falls back to the site's own copy, so Drive cannot take the console down. A file stored from Drive carries
 // the header X-WBS-From: drive; the page asks which (message xtm-source?) to light the gear's centre.
+// The link itself (user, 2026-12-17: "indicate success and failure on the connection to remote cold storage"): every
+// Drive answer is kept as the last result (ok, when, file, why it failed) and logged here once per change; the page asks
+// with xtm-source? and, when the last result is over a minute old, the worker asks Drive for one file's metadata first.
 
 const CACHE = 'wbs-xtm-app';
 const SHELL = [
@@ -26,13 +29,53 @@ const SHELL = [
 ];
 
 const DRIVE_WAIT_MS = 3000;
+const PROBE_AFTER_MS = 60_000;
 let driveList = null;
+/** The last answer from Drive: { ok, at, file, why }; null before the first. */
+let driveLink = null;
+
+/** Keeps the result of one Drive request, and logs it when the link changes (up, down, or another reason). */
+function linkResult(ok, file, why = '') {
+  const was = driveLink;
+  driveLink = { ok, at: Date.now(), file, why };
+  if (!was || was.ok !== ok || was.why !== why) {
+    if (ok) console.info(`[WBS Drive] connected: ${file} came from Google Drive`);
+    else console.warn(`[WBS Drive] FAILED: ${why} (${file}); the site's own copy is used`);
+  }
+}
+
+/** Why a fetch to Drive failed, in words. */
+const failText = (e) => (e && e.name === 'AbortError' ? `no answer in ${DRIVE_WAIT_MS / 1000} s` : `no connection (${(e && e.message) || e})`);
+
+/** Asks Drive for one listed file's metadata: the link tested without downloading. */
+async function probeDrive() {
+  const list = await loadDriveList();
+  const [rel, f] = Object.entries(list.files)[0] || [];
+  if (!f) {
+    linkResult(false, 'drive-files.json', list.why || 'no list of files on Drive');
+    return;
+  }
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), DRIVE_WAIT_MS);
+  try {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?fields=id,size&key=${list.key}`,
+      { signal: stop.signal, credentials: 'omit', cache: 'no-store' });
+    if (r.ok) linkResult(true, rel);
+    else linkResult(false, rel, `Google answered HTTP ${r.status}`);
+  } catch (e) {
+    linkResult(false, rel, failText(e));
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** The list of files on Drive, read once per worker and again after a new version. Empty when there is none. */
 async function loadDriveList() {
   if (!driveList) {
     driveList = fetch(new URL('./drive-files.json', self.registration.scope).href, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (j && j.key && j.files ? j : { files: {} }));
+      .then((r) => (r.ok ? r.json() : { why: `drive-files.json: HTTP ${r.status}` }))
+      .catch((e) => ({ why: `drive-files.json: ${(e && e.message) || e}` }))
+      .then((j) => (j && j.key && j.files ? j : { files: {}, why: (j && j.why) || 'drive-files.json has no key or files' }));
   }
   return driveList;
 }
@@ -55,12 +98,20 @@ async function viaDrive(url) {
     const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${list.key}`,
       { signal: stop.signal, credentials: 'omit' });
     clearTimeout(timer); // the wait is for the first answer; a big file may take longer to arrive
-    if (!r.ok) return null;
+    if (!r.ok) {
+      linkResult(false, rel, `Google answered HTTP ${r.status}`);
+      return null;
+    }
     const body = await r.arrayBuffer();
-    if (body.byteLength !== f.size || hex(await crypto.subtle.digest('SHA-256', body)) !== f.sha256) return null;
+    if (body.byteLength !== f.size || hex(await crypto.subtle.digest('SHA-256', body)) !== f.sha256) {
+      linkResult(false, rel, 'the file from Drive is not the released one (size or SHA-256)');
+      return null;
+    }
+    linkResult(true, rel);
     const type = MIME[rel.split('.').pop().toLowerCase()] || 'application/octet-stream';
     return new Response(body, { headers: { 'Content-Type': type, 'X-WBS-From': 'drive' } });
-  } catch (_) {
+  } catch (e) {
+    linkResult(false, rel, failText(e));
     return null;
   } finally {
     clearTimeout(timer);
@@ -83,7 +134,8 @@ async function source() {
     const res = await cache.match(r);
     if (res && res.headers.get('X-WBS-From') === 'drive') drive++; else site++;
   }
-  return { drive, site };
+  if (!driveLink || Date.now() - driveLink.at > PROBE_AFTER_MS) await probeDrive();
+  return { drive, site, link: driveLink };
 }
 
 self.addEventListener('message', (event) => {

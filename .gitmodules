@@ -232,3 +232,6 @@
 [submodule "Captioner.WBSps.ca"]
 	path = Captioner.WBSps.ca
 	url = https://github.com/WardBeckSystems/C303-Captioner.WBSps.ca.git
+[submodule "OSC.WBSps.ca"]
+	path = OSC.WBSps.ca
+	url = https://github.com/WardBeckSystems/M9017-OSC.WBSps.ca.git

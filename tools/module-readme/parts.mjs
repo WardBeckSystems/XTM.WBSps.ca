@@ -143,7 +143,7 @@ function ioPart(cards, facts, plugins, inserts) {
   // the protocols: one parameter as the example
   const rpc = [...inserts.flatMap((id) => facts.inserts[id].params), ...plugins.flatMap((p) => facts.plugins[p].params)].find((p) => p.rpc?.length && p.set && p.kind === 'number' && !p.path.endsWith('/sel'))
     ?? [...inserts.flatMap((id) => facts.inserts[id].params), ...plugins.flatMap((p) => facts.plugins[p].params)].find((p) => p.rpc?.length);
-  if (rpc) out.push(`Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, \`${rpc.first ?? rpc.path}\` is ${list(rpc.rpc.map((n) => `\`${n}\``))}.`);
+  if (rpc) out.push(`Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, \`${rpc.first ?? rpc.path}\` is ${list(rpc.rpc.map((n) => `\`${n}\``))}; by OSC, the address \`/${rpc.first ?? rpc.path}\`.`);
   return out.join('\n\n');
 }
 const several = (c) => c.length > 1;

@@ -504,12 +504,13 @@ const DV_TAB_GROUPS = new Map<string, string[]>([
   ['NMOS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008']],
   // IS-12 and IS-07 in CONTROL as well as NMOS (user, 2026-12-12: "IS-12 and IS-07 should be in this control tab as
   // well AND in the NMOS one"): NMOS holds the bay's own keys, CONTROL keeps these copies (they open the same tab)
-  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI']],
+  // OSC after MIDI (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
+  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC']],
 ]);
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function dvTabGroup(tab: string): string {
   if (/^NMOS\b/.test(tab)) return 'NMOS';
-  if (/^(EMBER\+|SNMP|SMPTE ST 2138|MIDI)(\s|$)/.test(tab)) return 'CONTROL';
+  if (/^(EMBER\+|SNMP|SMPTE ST 2138|MIDI|OSC)(\s|$)/.test(tab)) return 'CONTROL';
   return '';
 }
 /** the first group on the footer's second row */
@@ -2151,6 +2152,9 @@ export function initLowerUnitSwitcher(): void {
   window.addEventListener('xtm-apk-layout', () => {
     const now = apkTheme();
     if (wasApk && !now) setMode('loudness', 0);
+    // coming from the meters and the LOUDNESS, the two buckets are the racks as they were, not the loudness over one
+    // bucket (user, 2026-12-17: "i press the APK.audio button and it's still 1 bucket")
+    else if (!wasApk && now && currentMode === 'loudness') setMode(rackA, pageA, false);
     else setMode(currentMode, currentPage);
     wasApk = now;
   });

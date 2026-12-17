@@ -4,8 +4,8 @@
  *
  * Why: the user asked for it (user, 2026-12-08: "the RAV2SAP here should be a whole page that announces the streams it
  * has created and the tone generators … also the conversion of making announcements of things it found").
- * Why a separate file: this file holds the Discovery and RAV2SAP tabs and hosts the NMOS, EMBER+, SNMP, ST 2138 and
- * MIDI tabs. app.ts uses it.
+ * Why a separate file: this file holds the Discovery and RAV2SAP tabs and hosts the NMOS, EMBER+, SNMP, ST 2138,
+ * MIDI and OSC tabs. app.ts uses it.
  *
  * The view has two tabs of its own:
  * - DISCOVERY: what the TAP found (WILD), and the SDP of the clicked flow.
@@ -51,6 +51,7 @@ import { EmberView } from '../../Ember-Plus.WBSps.ca/web';
 import { SnmpView } from '../../SNMP.WBSps.ca/web';
 import { MidiView } from '../../MIDI.WBSps.ca/web';
 import { St2138View } from '../../SMPTE-ST2138.WBSps.ca/web';
+import { OscView } from '../../OSC.WBSps.ca/web';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
@@ -204,6 +205,9 @@ export class DiscoveryView {
           <div class="dv-rack st2138-bay" id="dvSt2138" aria-label="SMPTE ST 2138"></div>
           <!-- MIDI: a tab of CONTROL (MIDI.WBSps.ca/web: the TAP's MIDI layer, CC or HUI, and the MIDI ANALYZER) -->
           <div class="dv-rack midi-bay" id="dvMidi" aria-label="MIDI"></div>
+          <!-- OSC: a tab of CONTROL (OSC.WBSps.ca/web: Open Sound Control, one more protocol of the tree: the TAP's OSC
+               SERVER on :9017, TRY · SEND and the MONITOR) -->
+          <div class="dv-rack osc-bay" id="dvOsc" aria-label="OSC"></div>
         </div>
         <div class="dv-events" id="dvEvents"></div>
       </div></div>`;
@@ -241,6 +245,7 @@ export class DiscoveryView {
     new SnmpView(this.el.querySelector<HTMLElement>('#dvSnmp')!).build();
     new St2138View(this.el.querySelector<HTMLElement>('#dvSt2138')!).build();
     new MidiView(this.el.querySelector<HTMLElement>('#dvMidi')!).build();
+    new OscView(this.el.querySelector<HTMLElement>('#dvOsc')!).build();
     return this;
   }
 
