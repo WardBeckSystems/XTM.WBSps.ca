@@ -1,0 +1,244 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The IN and OUT meters of an open circuit board (module-board.ts), and the settings of its device.
+ *
+ * - The card names the device (`engine`). GET /api/plugins tells which flows the device reads and writes; the board meters
+ *   those flows through GET /api/mxl/explorer/flow, the meter that the Tap runs only while someone asks for it.
+ * - One flow on each board at a time, 8 channels of it: BACK / NEXT go through the channels, then the next flow. So an
+ *   open board asks for two meters at the most (the Tap has four).
+ * - A module with data only shows the counts that its device tells, in and out, in place of levels.
+ * - A face that has the levels already (an insert) gives them: nothing more is asked.
+ * - The words are real states: NO TAP, NOT ROUTED (it names no flow), SILENT (nothing in the flow, or no flow yet),
+ *   NO METER (audio that is in no flow of the Tap: a stream on the network, a sound card).
+ * - Every request here is a GET, made only while the board is on screen. A closed board asks for nothing, and its wants
+ *   leave the Tap's list (src/core/tap-flow.ts).
+ *
+ * Why a separate file: the panel draws, this file talks to the Tap.
+ * Used by: module-board.ts.
+ */
+import { tapBase } from '../core/tap-base';
+import type { Extra } from './board-parts';
+import { shownEvery } from './visible-loop';
+
+/** An archive document that is no key of module-lineage.json: a folder on GitHub, or a page. */
+export type ArchiveAt = { repo: string; path: string } | { page: string };
+/** The card of a module: its repo's module.json, joined in public/module-cards.json (docs/MODULE-PCB.md). */
+export interface Card {
+  model: string | null; name: string; foot?: string | string[]; does?: string; view?: string; repo?: string;
+  archive?: string | ArchiveAt | null; from?: string | ArchiveAt | null;
+  core?: { repo: string; path?: string; crate?: string } | null;
+  engine?: { plugin: string; device?: string | string[] | null } | null;
+  meter?: string;
+  io?: { in?: 'audio' | 'data' | 'none'; out?: 'audio' | 'data' | 'none' };
+  guide?: string[];
+}
+/** One device of GET /api/plugins. */
+export interface Device { id: string; label: string; kind: string; on: boolean; writes: string[]; reads: string[]; endpoints: string[]; extra: Record<string, unknown> | null }
+/** One parameter of GET /api/params. */
+export interface Param { path: string; label: string; module: string; kind: string; min?: number; max?: number; step?: number; unit?: string; options?: unknown[]; set?: { path: string; body: string }; value: unknown; rev: number }
+/** What a board shows: its flow, its state in words, the levels of its channels. */
+export interface Side { name: string; state: string; dbs: (number | null)[]; first: number; page: number; pages: number; counts: [string, string][] }
+type Io = 'in' | 'out';
+interface Flow { id: string; label: string; channels: number; domain: string }
+
+/** The channels that one page of a board shows. */
+export const PAGE = 8;
+/** A level at or under it is silence, dBFS. Why: the Tap gives -120 for no signal. */
+const SILENCE = -90;
+
+const get = async <T>(path: string): Promise<T | null> => {
+  const r = await fetch(`${tapBase()}${path}`, { cache: 'no-store' });
+  return r.ok ? r.json() as Promise<T> : null;
+};
+/** Puts 2 before 10. */
+const natural = (a: Device, b: Device) => a.id.localeCompare(b.id, 'en', { numeric: true });
+
+/** Makes the test of a glob on the id of a device: M462.* is M462 and M462.2, not M462A. */
+const globRe = (g: string) => new RegExp(`^${g.replace(/\.\*$/, '').split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}${g.endsWith('.*') ? '(\\..*)?' : ''}$`, 'i');
+/** Finds the device of copy `n` of a module: the one whose id carries that number, else the nth that the card's glob matches. A card for all of them (`*`, or no device) has them as one. A list of globs is a module of more than one kind (A566: its channel, and the buses of all): the copy is of the first, and the others give their flows. */
+export function deviceOf(list: Device[], glob: string | string[] | null | undefined, n: number): Device | undefined {
+  if (Array.isArray(glob)) {
+    const own = deviceOf(list, glob[0], n), rest = glob.slice(1).flatMap((g) => list.filter((d) => globRe(g).test(d.id)));
+    return own && { ...own, reads: [...own.reads, ...rest.flatMap((d) => d.reads)], writes: [...own.writes, ...rest.flatMap((d) => d.writes)] };
+  }
+  const g = (glob || '*').toLowerCase();
+  if (g === '*') {
+    const all = (io: 'reads' | 'writes') => [...new Set(list.flatMap((d) => d[io]))];
+    const sum: Record<string, unknown> = {};
+    for (const d of list) for (const [k, v] of Object.entries(d.extra ?? {})) if (typeof v === 'number') sum[k] = +(sum[k] ?? 0) + v;
+    return list.length ? { ...list[0]!, id: '', on: list.some((d) => d.on), reads: all('reads'), writes: all('writes'), endpoints: [], extra: list.length > 1 ? sum : list[0]!.extra } : undefined;
+  }
+  const re = globRe(g), mine = list.filter((d) => re.test(d.id)).sort(natural);
+  if (!g.includes('*')) return mine[0];
+  const [stem, end] = [g.slice(0, g.indexOf('*')), g.slice(g.indexOf('*') + 1)];
+  const named = (s: string) => mine.find((d) => d.id.toLowerCase() === s);
+  return (n === 1 ? named(stem.replace(/[.-]$/, '') + end) : undefined) ?? named(`${stem}${n}${end}`)
+    // a name that has its number, but not this one: this copy does not run
+    ?? (mine.some((d) => /\d$/.test(d.id)) && mine.every((d) => d.id.toLowerCase().startsWith(stem)) ? undefined : mine[n - 1]);
+}
+
+/** The keys of a device's counts, by the side they are on. Why: each data plugin has its own names in `extra`. */
+const COUNT: Record<Io, RegExp> = {
+  in: /^(in|requests?|received|packets|pps|words|heard|looked|events_in|elements|params)$/i,
+  out: /^(out|sent|replies|faults|streams|subscribers|sessions|consumers|clients|sources|monitors|events|rev)$/i,
+};
+/** Gives the counts of a data device for one side: its `messages` first, else the numbers of `extra` with a known name. */
+function countsOf(d: Device | undefined, io: Io): [string, string][] {
+  const x = d?.extra ?? {}, m = x.messages as Record<Io, number> | undefined;
+  const own: [string, string][] = typeof m?.[io] === 'number' ? [['MESSAGES', String(m[io])]] : [];
+  return [...own, ...Object.entries(x).filter(([k, v]) => typeof v === 'number' && COUNT[io].test(k)).map(([k, v]): [string, string] => [k.replace(/_/g, ' ').toUpperCase(), String(v)])].slice(0, 4);
+}
+
+/** The meters of one open board. */
+export class BoardMeters {
+  /** True when the Tap answered the last request. */
+  online = false;
+  /** The device of the module, as the Tap last gave it. */
+  device: Device | undefined;
+  params: Param[] = [];
+  /** True when the Tap told the settings (a module can have none). */
+  read = false;
+  private asked = false;
+  private flows = new Map<string, Flow>();
+  private flowsAt = 0;
+  private peaks: Record<Io, (number | null)[]> = { in: [], out: [] };
+  private fault: Record<Io, string> = { in: '', out: '' };
+  private page: Record<Io, number> = { in: 0, out: 0 };
+  private stops: (() => void)[] = [];
+  private busy = new Set<string>();
+  /** `told`: something to draw came (not the levels: the board reads those each frame). `flowIds`: the flows that the face carries (a transmitter: its device has the name of its flow). `shows`: the flow that the user picked on the face (data-bs-flow), which can change. */
+  constructor(private card: Card | null, private copy: number, private extra: Extra | null, private told: () => void, private flowIds: string[], private shows: () => string[], private page0: () => { online: boolean; in: number[] | null; out: number[] | null; from: string; to: string }) {}
+
+  /** Starts to ask, while `el` is on screen. */
+  start(el: HTMLElement): void {
+    if (!this.card?.engine) return;
+    const once = (key: string, fn: () => Promise<void>) => () => {
+      if (this.busy.has(key)) return;
+      this.busy.add(key);
+      void fn().catch(() => { if (this.online || !this.asked) { this.online = false; this.asked = true; this.told(); } }).finally(() => this.busy.delete(key));
+    };
+    this.stops.push(shownEvery(el, 2000, once('device', () => this.readDevice())));
+    if (!this.extra || this.extra.params || this.extra.parts().settings === undefined) this.stops.push(shownEvery(el, 2000, once('params', () => this.readParams())));
+    for (const io of ['in', 'out'] as const) if (this.extra?.levels?.()[io] === undefined) this.stops.push(shownEvery(el, 200, once(io, () => this.readLevel(io))));
+  }
+  /** Stops: nothing is asked any more. */
+  stop(): void { this.stops.splice(0).forEach((f) => f()); }
+
+  private async readDevice(): Promise<void> {
+    const name = this.card!.engine!.plugin;
+    // (an older Tap gives every plugin: the same list, longer)
+    const all = await get<{ name: string; devices: Device[] }[]>(`/api/plugins?plugin=${encodeURIComponent(name)}`);
+    const was = JSON.stringify(this.device);
+    const list = all?.find((p) => p.name === name)?.devices ?? [], own = list.filter((d) => this.flowIds.includes(d.id) || d.writes.some((f) => this.shows().includes(f)));
+    this.device = own.length === 1 ? own[0] : own.length ? deviceOf(own, '*', 1) : deviceOf(list, this.card!.engine!.device, this.copy);
+    const first = !this.online || !this.asked;
+    this.online = this.asked = true;
+    if (first || JSON.stringify(this.device) !== was) this.told();
+  }
+
+  /** Gives the paths in /api/params that can be the device's: faders/1 for ch1, racks/m425-2 for M425.2, anc/gen for /api/anc#gen. */
+  private paths(): string[] {
+    const m = this.card!.engine!.plugin;
+    // not running (an insert with no source): the name that its device would have
+    const d = this.device?.id ? this.device : { id: ([this.card!.engine!.device ?? ''].flat()[0] ?? '').replace(/[.-]?\*/, (s) => (this.copy > 1 ? s.replace('*', String(this.copy)) : '')), endpoints: [] as string[] };
+    const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const names = new Set<string>();
+    for (const s of [d.id, ...d.endpoints.map((e) => e.split('#')[1] ?? '')]) {
+      const v = slug(s);
+      if (!v) continue;
+      names.add(v); names.add(v.replace(/-/g, '/')); names.add(v.replace(/^[a-z]+-/, '').replace(/-/g, '/'));
+      const k = /^(.*?)-?(\d+)$/.exec(v);
+      if (k) { names.add(k[2]!); names.add(`${k[1]}/${k[2]}`); }
+    }
+    return [...names].filter(Boolean).map((n) => `${m}/${n}`);
+  }
+  private async readParams(): Promise<void> {
+    if (!this.online || this.whole === 'once') return;
+    const m = this.card!.engine!.plugin, paths = this.paths();
+    const under = (p: Param) => paths.some((x) => p.path.startsWith(`${x}/`));
+    // (the same address each time: the Tap's flow sends the answer again only when it changed)
+    const all = this.whole ? `/api/params?module=${encodeURIComponent(m)}` : `/api/params?module=${encodeURIComponent(m)}&path=${encodeURIComponent(paths.join())}`;
+    const got = (await get<{ params: Param[] }>(all))?.params;
+    if (!got) return;
+    let mine = got.filter(this.whole ? (p) => p.path.split('/').length === 2 : under);
+    // one device for the whole module (cld/enable): its parameters have no name of a device in them
+    if (!mine.length && !this.whole) { this.whole = 'yes'; return this.readParams(); }
+    // an older Tap gives every parameter of the module (FADERS: 1.2 MB): read that one time only
+    if (!this.whole && got.length > mine.length) this.whole = 'once';
+    mine = mine.filter((p) => p.kind !== 'action');
+    const was = JSON.stringify(this.params.map((p) => p.value));
+    this.params = mine;
+    const first = !this.read;
+    this.read = true;
+    if (first || JSON.stringify(mine.map((p) => p.value)) !== was) this.told();
+  }
+  /** How the parameters are read: '' by path; 'yes' the whole module; 'once' an older Tap, not again. */
+  private whole: '' | 'yes' | 'once' = '';
+
+  /** The flow names of one side, as the device tells them (a DA calls a flow of this Tap mine:<flow>). */
+  private names(io: Io): string[] { return ((io === 'in' ? this.device?.reads : this.device?.writes) ?? []).map((f) => f.replace(/^mine:/, '')); }
+  /** The pages of one side: [flow, its first channel on the page]. */
+  private pagesOf(io: Io): [string, number][] {
+    return this.names(io).flatMap((id) => Array.from({ length: Math.max(1, Math.ceil((this.flows.get(id)?.channels ?? 0) / PAGE)) }, (_, i): [string, number] => [id, i * PAGE]));
+  }
+  /** Goes to the next page (+1) or back (-1). */
+  turn(io: Io, by: number): void {
+    const n = this.side(io).pages;
+    this.page[io] = (this.page[io] + by + n) % n;
+    this.peaks[io] = [];
+  }
+
+  private async readLevel(io: Io): Promise<void> {
+    if (this.card!.io?.[io] !== 'audio') return;
+    const at = this.pagesOf(io)[this.page[io]];
+    if (!at) { this.peaks[io] = []; return; }
+    let f = this.flows.get(at[0]);
+    if (!f) {
+      if (Date.now() - this.flowsAt < 5000) return;
+      this.flowsAt = Date.now();
+      for (const x of (await get<{ flows: Flow[] }>('/api/racks/flows'))?.flows ?? []) this.flows.set(x.id, x);
+      f = this.flows.get(at[0]);
+      if (!f) return;
+      this.told();
+    }
+    const r = await get<{ peak_dbfs?: (number | null)[]; metering?: { error?: string; source: string | null } }>(`/api/mxl/explorer/flow?domain=${encodeURIComponent(f.domain)}&flow=${encodeURIComponent(f.id)}&history=0`);
+    this.peaks[io] = r?.peak_dbfs ?? [];
+    this.fault[io] = r?.metering && !r.metering.source ? 'NO METER' : '';
+  }
+
+  /** What one board shows now. */
+  side(io: Io): Side {
+    const kind = this.card?.io?.[io] ?? (this.extra?.levels ? 'audio' : 'none');
+    const none = { dbs: [], first: 0, page: 0, pages: 1, counts: [] };
+    // The levels that the face has, or the meter of the page itself (a module that lives only in the page).
+    const lv = this.extra?.levels?.() ?? (this.card?.meter === 'page' && kind === 'audio' ? this.page0() : undefined);
+    if (lv && lv[io] !== undefined) {
+      const dbs = lv[io] ?? [], pages = Math.max(1, Math.ceil(dbs.length / PAGE)), page = Math.min(this.page[io], pages - 1);
+      const state = !lv.online ? 'NO TAP' : !lv[io] ? 'NOT ROUTED' : dbs.some((d) => d > SILENCE) ? '' : 'SILENT';
+      return { ...none, name: lv.online && lv[io] ? (io === 'in' ? lv.from : lv.to) : '', state, dbs: dbs.slice(page * PAGE, (page + 1) * PAGE), first: page * PAGE, page, pages };
+    }
+    if (kind === 'none') return { ...none, name: '', state: io === 'in' ? 'NO INPUT' : 'NO OUTPUT' };
+    if (!this.card?.engine) return { ...none, name: '', state: 'SILENT', counts: kind === 'data' ? [['MESSAGES', '-']] : [] };
+    if (!this.online) return { ...none, name: '', state: 'NO TAP' };
+    if (kind === 'data') {
+      const counts = countsOf(this.device, io);
+      // (nothing to count: the place of the counts rests, and says so)
+      return { ...none, name: this.device?.label ?? '', state: this.device && !this.device.on ? 'OFF' : counts.length ? '' : 'SILENT', counts: counts.length ? counts : [['MESSAGES', '-']] };
+    }
+    const pages = this.pagesOf(io);
+    // It is on and has its other side, but this side is in no flow of the Tap: a stream on the network, a sound card.
+    if (!pages.length) return { ...none, name: '', state: !this.names(io === 'in' ? 'out' : 'in').length ? 'NOT ROUTED' : this.device?.on ? 'NO METER' : 'OFF' };
+    const page = Math.min(this.page[io], pages.length - 1), [id, first] = pages[page]!;
+    const f = this.flows.get(id), dbs = (this.peaks[io].length ? this.peaks[io] : Array<null>(f?.channels ?? 1).fill(null)).slice(first, first + PAGE);
+    return { ...none, name: f?.label ?? id, state: this.fault[io] || (dbs.some((d) => d !== null && d > SILENCE) ? '' : !f && this.flows.size && this.device?.on ? 'NO METER' : 'SILENT'), dbs, first, page, pages: pages.length };
+  }
+
+  /** Writes one setting. Why: the user typed a value. */
+  async set(path: string, value: unknown): Promise<void> {
+    const p = this.params.find((x) => x.path === path);
+    if (!p?.set || !this.online) return;
+    p.value = value;
+    this.told();
+    await fetch(`${tapBase()}/api/params`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, value }) }).catch(() => {});
+  }
+}

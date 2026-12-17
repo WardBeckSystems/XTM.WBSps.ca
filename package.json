@@ -39,6 +39,7 @@
     "test:page-has": "node tools/check-page-has.mjs --self-test",
     "test:nielsen-sources": "node tools/check-nielsen-sources.mjs",
     "test:monitoring-key": "node tools/check-monitoring-key.mjs",
+    "test:module-pcb": "node tools/check-module-pcb.mjs",
     "test:no-input": "node tools/check-no-input.mjs",
     "test:true-peak": "node tools/check-true-peak.mjs",
     "test:module-cards": "node tools/check-module-cards.mjs --self-test && node tools/check-module-cards.mjs",

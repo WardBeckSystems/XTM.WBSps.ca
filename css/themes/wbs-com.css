@@ -501,7 +501,7 @@ body.theme-wbs-dark .ir-pcb.wbs-mod {
   box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35);
 }
 body.theme-wbs-dark .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #f4f6f5; }
-body.theme-wbs-dark .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 1px #2a6d43, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+body.theme-wbs-dark .ir-pcb .ir-deep-plot { box-shadow: 0 0 0 1px #2a6d43, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
 
 /* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): Ward-Beck.com: a honeycomb cut out of the plate (user, 2026-12-12: "replace the speaker grill with this cutout pattern", "a cutout of honeycomb"): black hex holes, the plate's dark grey metal between. Worn by the M7886
    turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */

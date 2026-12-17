@@ -1,0 +1,197 @@
+/* The circuit board behind a module (src/modules/module-board.ts): five boards over the nine places east of the module,
+   IN 1 · GUIDE 2 · CIRCUIT 3 · SETTINGS 2 · OUT 1. It loads with the panel, on the first hold. Each look gives the boards
+   their colour in css/themes/. The sizes are those of a module in a bucket (175 × 574.2 px × --rack-z). */
+
+.pcb-host { position: absolute; z-index: 30; width: max-content; }
+.pcb-row { display: flex; align-items: flex-start; zoom: var(--rack-z, 1); }
+.pcb-host .ir-pcb.wbs-mod { flex: none; width: calc(175px * var(--rack-units)); min-width: 0; max-width: none; height: 574.2px; min-height: 0; margin: 0; zoom: 1; overflow: hidden; }
+.pcb-host [hidden] { display: none !important; }
+/* A wide module, a view that is no bucket, a small window: the same boards over the page. */
+.pcb-over { position: fixed; inset: 0; width: auto; z-index: 9000; display: flex; overflow: auto; padding: 8px; box-sizing: border-box; background: rgba(0, 0, 0, 0.6); }
+.pcb-over .pcb-row { margin: auto; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+
+.ir-pcb.wbs-mod {
+  display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; box-sizing: border-box; color: #f4f7f2;
+  /* plain solder mask, the board's own green (--pcb); no grid (user, 2026-12-04) */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.18)), var(--pcb, #1f5f35) !important;
+  border: 1px solid rgba(0, 0, 0, 0.6) !important; box-shadow: inset 0 0 0 3px rgba(214, 178, 92, 0.18), inset 0 0 18px rgba(0, 0, 0, 0.45);
+}
+.ir-pcb .wbs-mod-top { display: flex; justify-content: space-between; font: 800 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: #fff; }
+.ir-pcb .wbs-mod-top span:last-child { color: #f4f7f2; opacity: 0.85; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: 8px; }
+.ir-pcb-foot { margin-top: auto; text-align: center; font: 800 12px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.1em; color: #fff; }
+.ir-pcb text { color: #fff; }
+/* the curve */
+.ir-deep-graph { display: flex; align-items: baseline; gap: 10px; font: 800 0.62rem ui-monospace, monospace; letter-spacing: 0.06em; }
+.ir-deep-graph em { font-style: normal; opacity: 0.75; }
+.ir-deep-plot { flex: none; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 3px; background: #0a0c0e; box-shadow: 0 0 0 2px rgba(214, 178, 92, 0.5), inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+.ir-deep-grid line { stroke: rgba(255, 255, 255, 0.09); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ir-deep-grid line.ir-deep-unity { stroke: rgba(255, 255, 255, 0.28); }
+.ir-deep-grid text { fill: rgba(255, 255, 255, 0.45); font: 600 11px ui-monospace, monospace; }
+.ir-deep-line { fill: none; stroke: #9dff3a; stroke-width: 2.2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px rgba(157, 255, 58, 0.6)); }
+/* SETTINGS: three modules of rows (1.5× the old two, user 2026-12-05), the range under each name; each value on a
+   red dot-matrix screen with its field lying unseen over it, shown only while it is typed in */
+.ir-deep-set table { width: 100%; border-collapse: collapse; }
+.ir-deep-set { overflow-y: auto; }
+.ir-deep-set th, .ir-deep-set td { padding: 5px 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); text-align: left; vertical-align: middle; }
+.ir-deep-set th { font: 800 0.96rem 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: nowrap; }
+.ir-deep-set th small { display: block; font: 600 0.78rem ui-monospace, monospace; opacity: 0.7; }
+.ir-deep-set td { text-align: right; }
+/* big screens (user, 2026-12-05: "larger displays"): the six figures about 40 px tall */
+.ir-deep-scr { position: relative; display: inline-block; width: 12.5em; max-width: 100%; vertical-align: middle; }
+.ir-deep-scr .dm-name { width: 100%; max-width: none; box-sizing: border-box; padding: 5px 7px; }
+.ir-deep-scr :is(input, select) {
+  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 2px 6px; cursor: pointer;
+  font: 700 1.05rem ui-monospace, monospace; text-align: right; color: transparent; caret-color: transparent; background: transparent;
+  border: 1px solid transparent; border-radius: 2px; appearance: none; -moz-appearance: textfield;
+}
+.ir-deep-scr input::-webkit-inner-spin-button, .ir-deep-scr input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ir-deep-scr select option { color: #ff3b2f; background: #0a0606; }
+.ir-deep-scr :is(input, select):hover:not(:disabled) { border-color: rgba(255, 59, 47, 0.55); }
+.ir-deep-scr input:focus { color: #ff3b2f; caret-color: #ff3b2f; background: #0a0606; border-color: rgba(255, 59, 47, 0.7); outline: none; cursor: text; }
+.ir-deep-scr :disabled { cursor: default; }
+/* editable = green (user, 2026-12-05: "if the number is editable it should be GREEN") */
+.ir-deep-edit select option { color: #39ff6e; }
+.ir-deep-edit :is(input, select):hover:not(:disabled) { border-color: rgba(57, 255, 110, 0.55); }
+.ir-deep-edit input:focus { color: #39ff6e; caret-color: #39ff6e; border-color: rgba(57, 255, 110, 0.7); }
+.ir-deep-scr input { font-size: 1.6rem; }
+.ir-deep-set .wbs-key { width: 6em; height: calc(var(--wbs-key, 17px) * 1.5); font-size: 0.82rem; }
+
+/* IN / OUT: the flow's name on a screen, its state under it, the vane VU and one bar for each channel */
+.pcb-own:empty { display: none; }
+.pcb-meter { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.pcb-meter .dm-name { width: 100%; max-width: none; box-sizing: border-box; padding: 4px 5px; }
+.pcb-flow:empty, .pcb-state:empty { display: none; }
+.pcb-bars { flex: 1 1 auto; min-height: 0; display: flex; gap: 5px; }
+.pcb-vane { flex: 0 0 64px; min-width: 0; }
+.pcb-vane svg { width: 100%; height: 100%; }
+.pcb-chs { flex: 1 1 auto; display: flex; gap: 2px; min-width: 0; padding: 4px 3px 2px; border-radius: 2px; background: #0a0c0e; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+.pcb-chs span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pcb-chs i { flex: 1 1 auto; background: linear-gradient(to top, #12a84e 0 66.6%, #e0b000 66.6% 90%, #e02a12 90%); clip-path: inset(calc(100% - var(--h, 0%)) 0 0 0); }
+.pcb-chs b { flex: none; min-height: 1em; text-align: center; font: 700 12px/1 ui-monospace, monospace; color: #e6eaee; }
+.pcb-pages { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; font: 800 12px ui-monospace, monospace; }
+.pcb-pages .wbs-key { width: 100%; height: 26px; font-size: 12px; }
+.pcb-counts { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1 1 auto; }
+.pcb-counts b { display: block; margin-bottom: 3px; font: 800 13px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }
+/* the knobs around the module, two beside each other, the receiver under them */
+:is(.pcb-in, .pcb-out) .pcb-own { flex: none; }
+.pcb-host :is(.pcb-in, .pcb-out) .ir-deep-pre { display: flex; justify-content: space-around; align-items: center; margin: 0; }
+.pcb-host :is(.pcb-in, .pcb-out) .ir-deep-pre .ir-knob svg { width: 60px; height: 60px; }
+.pcb-host .ir-pcb .ir-knob :is(.ir-legend, .ir-val) { font: 800 13px/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; color: inherit; }
+.pcb-host .ir-pcb .wbs-mod-top > span:last-child { font-size: 13px; }
+.pcb-host .ir-deep-rx > .ir-rx { display: block; position: static; margin: 4px 0 0; box-shadow: none; }
+
+/* GUIDE: the steps, large enough to read from the chair */
+.pcb-does { margin: 4px 0 2px; font: 800 17px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
+.pcb-steps { flex: 1 1 auto; margin: 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
+.pcb-steps li { counter-increment: step; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; font: 600 19px/1.22 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.pcb-steps li::before { content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; font-weight: 800; font-size: 17px; }
+
+/* CIRCUIT: what the face shows there, the signal path as silk screen, the four keys */
+.pcb-front { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }
+.pcb-circuit .pcb-own { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.pcb-circuit .pcb-own:has(.mic-draw) { flex: 1 1 auto; }
+.ir-deep-graph { font-size: 12px !important; }
+.pcb-path { flex: none; list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
+.pcb-path li { flex: 1 1 auto; position: relative; margin-left: 20px; min-height: 46px; padding: 4px 3px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  border: 2px solid currentColor; border-radius: 2px; font: 800 13px/1.15 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
+.pcb-path li:first-child { margin-left: 0; }
+/* the trace to the next stage, with its arrow */
+.pcb-path li + li::before { content: ''; position: absolute; right: calc(100% + 2px); top: calc(50% - 1px); width: 18px; border-top: 2px solid currentColor; }
+.pcb-path li + li::after { content: ''; position: absolute; right: calc(100% + 1px); top: calc(50% - 5px); border: 5px solid transparent; border-right: 0; border-left: 8px solid currentColor; }
+.pcb-path .pcb-end { flex: 0 0 auto; min-width: 46px; border-radius: 23px; }
+.pcb-path .pcb-main { flex-grow: 3; min-height: 66px; }
+.pcb-path .pcb-main b { font-size: 20px; }
+.pcb-path .pcb-main small { font-size: 12px; font-weight: 700; margin-top: 3px; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-main { min-height: 150px; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-main b { font-size: 34px; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-main small { font-size: 16px; }
+.pcb-keys { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pcb-keys .wbs-key { width: 100%; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; overflow: hidden; }
+.pcb-keys .wbs-key b { font: 800 15px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }
+.pcb-keys .wbs-key small { font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: normal; text-align: center; /* a long name of a crate takes a second line at its dash */ max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pcb-keys .wbs-key:disabled { opacity: 0.6; cursor: default; }
+.pcb-settings .pcb-own { flex: 1 1 auto; min-height: 0; }
+.pcb-note { margin: 0 0 6px; font: 700 14px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.ir-deep-set tr > th:only-child { white-space: normal; }
+.pcb-settings th { white-space: normal; overflow-wrap: anywhere; }
+
+/* a key that opens what the module's settings have elsewhere */
+.ir-deep-set .wbs-key.pcb-wide { width: 100%; height: 52px; font-size: 16px; }
+
+/* BACK END, on CIRCUIT in the place of the signal path: the card edge beside its links */
+.pcb-back { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; overflow: auto; align-items: flex-start; }
+.pcb-back .mp-board { flex: 1 1 55%; min-width: 0; background: rgba(0, 0, 0, 0.55); }
+.pcb-back .mp-links { flex: 1 1 45%; min-width: 0; color: inherit; }
+.pcb-back .mp-links :is(a, a.mp-gh, h3, small) { color: inherit; }
+.pcb-back .mp-links a { text-decoration: underline; }
+/* the board seen from behind: PCB green, gold fingers down its edge */
+.mp-board {   padding: 10px 10px 12px; border-radius: 4px; background: var(--pcb, #1f5a2c); color: #f4f7f2;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.5); font: 600 0.72rem/1.2 ui-monospace, monospace; }
+.mp-board-top { display: flex; justify-content: space-between; font: 800 0.8rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; margin-bottom: 8px; }
+.mp-edge { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mp-pin { display: grid; grid-template-columns: 2.2em 22px 1fr auto; align-items: center; gap: 6px; min-height: 15px; }
+.mp-pin b { text-align: right; opacity: 0.8; }
+.mp-pin i { height: 11px; border-radius: 1px 3px 3px 1px; background: linear-gradient(90deg, #8a6a1e, #e8c35a 45%, #b98d2a); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+.mp-pin.mp-nc i { opacity: 0.35; }
+.mp-pin span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-pin em { font-style: normal; font-size: 0.62rem; padding: 0 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.3); }
+.mp-in em { color: #7dff9a; } .mp-out em { color: #ff8a7a; } .mp-power em { color: #ffd166; } .mp-ground em { color: #c9ced3; } .mp-strap em { color: #8fd3ff; }
+.mp-rails, .mp-straps { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.18); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.mp-straps { flex-direction: column; }
+.mp-straps span { opacity: 0.8; }
+.mp-none { opacity: 0.7; font-style: italic; margin: 6px 0; }
+
+.mp-photo { flex: 0 1 300px; margin: 0; }
+.mp-photo img { display: block; max-width: 100%; max-height: 70vh; border-radius: 4px; }
+
+.mp-links { flex: 1 1 280px; min-width: 240px; font: 0.85rem/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.mp-links h3 { margin: 0 0 4px; font: 800 0.75rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; color: var(--ink-muted, #8a939c); }
+.mp-links h3 small { font-weight: 600; }
+.mp-links ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.mp-links li { padding: 2px 0; }
+.mp-links a { color: var(--wbs-legend, #ea580c); text-decoration: none; }
+.mp-links a:hover, .mp-links a:focus-visible { text-decoration: underline; }
+.mp-links a.mp-gh { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--ink-muted, #8a939c); margin-left: 4px; }
+.mp-links small { margin-left: 6px; color: var(--ink-muted, #8a939c); }
+.mp-jobs { columns: 2 220px; column-gap: 18px; }
+.mp-jobs li { break-inside: avoid; }
+.mp-foot { margin: 8px 0 0; font-size: 0.75rem; }
+.mp-pin em:empty { display: none; }
+
+
+/* What the faces put on it: the microphone of the M470R (faders.css), the raw audio of the timecode reader (ltc.css) */
+.pcb-host .mic-draw { color: inherit; }
+.pcb-host .mic-rings { flex: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 10px; }
+.pcb-host .mic-rings > * { min-width: 0; }
+.pcb-host .tcr-scope { height: 150px; }
+.pcb-host .tcr-level { height: 14px; }
+.pcb-host .tcr-scale { font-size: 12px; color: inherit; }
+.pcb-host :is(.ir-deep-set, .pcb-back) { scrollbar-width: thin; scrollbar-color: currentColor transparent; overflow-x: hidden; }
+
+/* each setting is a row of two; a long value has its name above and the whole width for its screen */
+.pcb-settings .ir-deep-set :is(table, tbody) { display: block; }
+.pcb-settings .ir-deep-set tr { display: grid; grid-template-columns: minmax(0, 1fr) 48%; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.pcb-settings .ir-deep-set :is(th, td) { width: auto; border-bottom: 0; }
+.pcb-settings .ir-deep-set tr:is(.pcb-flags, :has(.ir-deep-wide)) { grid-template-columns: minmax(0, 1fr); }
+.ir-deep-set tr:has(.ir-deep-wide) th { padding-bottom: 0; }
+.ir-deep-wide { display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
+/* keys beside each other */
+.pcb-settings .ir-deep-set .pcb-flags td { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.ir-deep-set .pcb-flags .wbs-key { width: 100%; height: 36px; margin: 0; padding: 0 2px; font-size: 12px; line-height: 1.05; white-space: normal; }
+/* the RECEIVER, in the ink of the board */
+.pcb-host .ir-rx::before { color: inherit; font-size: 12px; }
+.pcb-host .ir-tx, .pcb-host .ir-tx.ir-tx-note { color: inherit; font: 700 12px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: normal; }
+.pcb-host .ir-tx.ir-tx-err { color: inherit; text-decoration: underline; }
+.pcb-host .ir-rx :is(.dm-select.dm-disabled, .ir-rx-pick:disabled) { opacity: 1; }
+/* no curve and nothing of the face: the signal path has the room */
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path li { min-height: 96px; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path .pcb-end { min-height: 46px; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path .pcb-main { min-height: 190px; }
+/* the seven boxes of an insert: closer, so that the longest name has its room */
+.pcb-path:has(li:nth-child(7)) li { margin-left: 15px; padding: 4px 2px; font-size: 12px; letter-spacing: 0; }
+.pcb-path:has(li:nth-child(7)) li:first-child { margin-left: 0; }
+.pcb-path:has(li:nth-child(7)) li + li::before { width: 13px; }
+.pcb-path:has(li:nth-child(7)) .pcb-end { min-width: 38px; min-height: 38px; }
+.pcb-front .pcb-path:has(li:nth-child(7)) .pcb-main b { font-size: 18px; }
+.pcb-front .pcb-path:has(li:nth-child(7)) .pcb-main small { font-size: 11.5px; overflow-wrap: anywhere; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path:has(li:nth-child(7)) .pcb-main small { font-size: 13px; }

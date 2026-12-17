@@ -13,8 +13,8 @@
  *   knobs     Drag up / down (or use the wheel) to turn. Double-click to set the default of the panel. The value
  *             shows below the knob.
  *   lamps     The lamps of the module (COMP / LIM / -6 / -12 on the M466, the gate on the M467). Its meters light them.
- *   model     Hold it (0.6 s): the module goes to the first place of the rack, and its deep settings fill the rest
- *             (deep-panel.ts).
+ *   model     Hold it (0.6 s): the module goes to the first place of the bucket, and its circuit board fills the rest
+ *             (module-board.ts, with the parts that deep-panel.ts gives it).
  *
  * The faces are data (`InsertFace`, insert-face.ts). The folders of the racks (Filters.WBSps.ca, Compressor.WBSps.ca)
  * describe their modules. This file draws the racks and controls them. insert-panel.ts draws the knobs, VUs and
@@ -31,12 +31,12 @@ import { racks, type RackFlow } from '../audio/engine/racks';
 import { flowOptions } from './flow-options';
 import { isShown, onShown, shownFrames } from './visible-loop';
 import { registerApiHover, type ApiTarget } from '../app/api-hover';
-import { deepHtml, deepValue, paintCurve, PRE_CTLS } from './deep-panel';
+import { boardChanged, boardSource, type Extra } from './board-parts';
 import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
-import type { Ctl, InsertFace, PanelKnob, PanelVu, Setting } from './insert-face';
+import type { Ctl, InsertFace, PanelKnob, Setting } from './insert-face';
 import { knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
-import { esc, fmtOf, toT, fromT, knobSvg, vuSvg, ctlHtml, oneStep, knobXf, moveVane, panelHtml, installKnobDefs } from './insert-panel';
+import { esc, fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, panelHtml, installKnobDefs } from './insert-panel';
 
 export type { Setting, Cap, KnobCtl, StepsCtl, KeyCtl, ChoiceCtl, Ctl, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
 export { vuSize, fitVus, toT, fromT, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefs } from './insert-panel';
@@ -103,11 +103,19 @@ export function rxScrewClick(e: Event): boolean {
 const modIds = new Map<string, string>();
 /** Gives the HTML of a module ID. Why: other racks show the same ID on their modules. */
 export const modIdHtml = (id: string | undefined) => (id ? `<div class="mod-id" aria-hidden="true">${id}</div>` : '');
+/**
+ * The name of each module in words: the model number on its face and its copy, M705E.2. Why: the id of the DSP (AEC-1.2)
+ * stays the key of the Tap, the flows and the saved settings, but the user sees and hears the number on the face.
+ */
+const faceIds = new Map<string, string>();
+/** Gives that name; an id of no face is given as it is. */
+const faceId = (id: string): string => faceIds.get(id) ?? id;
 /** Numbers `faces`, rack by rack: a new rack at a rackBreak or after ten modules. It starts at rack `rack`, with `ch` places used. */
 function numberRacks(faces: InsertFace[], code: string, rack = 1, ch = 0): void {
   for (const f of faces) {
     const u = f.units ?? 1; // a wide module takes its places (it is numbered by its first)
     if ((f.rackBreak && ch) || ch + u > 10) { rack++; ch = 0; }
+    faceIds.set(f.id, f.model ? f.model + f.id.slice(modelOf(f.id).length) : f.id);
     modIds.set(f.id, `${code}${rack}·${ch + 1}`);
     ch += u;
   }
@@ -139,12 +147,12 @@ function rxParts(f: InsertFace): { receiver: string; screw: string } {
   // What the KEY does: it opens the gate (M467), or its detector hears it (the M466 and its parts, XTM#133).
   const keyDoes = f.keyDoes ?? (f.id.startsWith('M467') ? 'what opens the gate' : 'what its detector hears');
   const keyPick = keyed
-    ? `<select class="ir-rx-pick ir-key-pick"${keyAttr} data-ir-key-rx="${f.id}" aria-label="${esc(`${f.id} KEY: ${keyDoes}`)}" title="${esc(`KEY: ${keyDoes}`)}"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
+    ? `<select class="ir-rx-pick ir-key-pick"${keyAttr} data-ir-key-rx="${f.id}" aria-label="${esc(`${faceId(f.id)} KEY: ${keyDoes}`)}" title="${esc(`KEY: ${keyDoes}`)}"${m ? '' : ' disabled'}><option value="">KEY: itself</option>${keyLost}${keyOpts}</select>`
     : '';
   const said = m?.error || (m ? `${m.source_label || m.source || 'receiving'}${m.out_label ? ` → ${m.out_label}` : ''}` : racks.online ? 'receiving nothing' : 'needs the Ward-Beck Audio Tap');
-  const screw = `<button type="button" class="ir-rx-screw${m ? ' ir-rx-live' : ''}${m?.error ? ' ir-rx-err' : ''}" data-ir-rx-screw="${f.id}" aria-expanded="${rxOpen.has(f.id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${f.id} receiver: ${said}`)}"></button>`;
+  const screw = `<button type="button" class="ir-rx-screw${m ? ' ir-rx-live' : ''}${m?.error ? ' ir-rx-err' : ''}" data-ir-rx-screw="${f.id}" aria-expanded="${rxOpen.has(f.id)}" title="${esc(`RECEIVER: ${said}`)}" aria-label="${esc(`${faceId(f.id)} receiver: ${said}`)}"></button>`;
   const receiver = `<div class="wbs-mod-grp ir-rx${keyed ? ' ir-rx-keyed' : ''}" data-title="RECEIVER">
-      <select class="ir-rx-pick"${optsAttr} data-ir-rx="${f.id}" aria-label="${esc(`${f.id} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the buckets"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>${keyPick}
+      <select class="ir-rx-pick"${optsAttr} data-ir-rx="${f.id}" aria-label="${esc(`${faceId(f.id)} receives`)}"${racks.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it runs the buckets"'}><option value="">${racks.online ? '— none —' : 'no TAP'}</option>${lost}${opts}</select>${keyPick}
       <div class="ir-tx${m?.error ? ' ir-tx-err' : ''}${racks.online ? '' : ' ir-tx-note'}" title="${esc(m?.error || (m?.out_flow ? `transmits ${m.out_flow}` : racks.online ? '' : 'The Ward-Beck Audio Tap runs the buckets: start it to put this module on a router input'))}">${esc(m?.error || m?.out_label || (racks.online ? '' : 'needs the Ward-Beck Audio Tap'))}</div>
       <div class="ir-mon${m ? '' : ' wbs-dim'}" data-ir-mon="${f.id}" title="IN above, OUT below: a bar per channel">${bars('in')}${bars('out')}</div>
     </div>`;
@@ -171,12 +179,11 @@ function faceHtml(f: InsertFace): string {
     ? `<div class="wbs-mod-grp ir-lamps${row < 0 ? ' ir-idle' : ''}">${f.lamps.map(([k, l, col]) => `<span class="ir-lamp ir-lamp-${col}" data-ir-lamp="${k}"><i></i>${esc(l)}</span>`).join('')}</div>`
     : '';
   const inKey = f.inKey
-    ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
+    ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${esc(faceId(f.id))} in / out">IN</button>`
     : '';
   const u = f.units ?? 1;
-  return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="${u}"${u > 1 ? ` style="--rack-units:${u}"` : ''}${f.rackBreak ? ` data-rack-break="${f.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i>${f.follows ? `<span>${esc(f.model ?? modelOf(f.id))}</span>` /* A meter with no settings: the hold opens its Module page (module-page.ts). */
-      : `<span data-hold="600" tabindex="0" role="button" title="HOLD: SETTINGS" aria-label="${esc(`${f.model ?? modelOf(f.id)} settings`)}">${esc(f.model ?? modelOf(f.id))}</span>`}</div>
+  return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="${u}"${u > 1 ? ` style="--rack-units:${u}"` : ''}${f.rackBreak ? ` data-rack-break="${f.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${faceId(f.id).replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year}|${info.year - 1967})` : ''}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.model ?? modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>${modIdHtml(modIds.get(f.id))}
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(f, f.panel, s, f.html?.(s))}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
@@ -186,7 +193,7 @@ function faceHtml(f: InsertFace): string {
 /** Gives the HTML of a meter module next to another module: only its panel, with its own keys. It is dim while the module that it follows receives nothing. */
 function meterFaceHtml(f: InsertFace): string {
   const idle = !racks.live(f.follows!);
-  return `<div class="ir-slot" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${f.id}" data-ir-follows="${f.follows}" aria-label="${esc(`${f.id.replace('.', ' #')} ${f.label} of ${f.follows}`)}" title="${esc(`${f.label}: ${f.follows}'s meter`)}">
+  return `<div class="ir-slot" data-rack-units="1"${f.rackBreak ? ' data-rack-break="rack"' : ''}><section class="wbs-mod ir-mod" data-ir-face="${f.id}" data-ir-follows="${f.follows}" aria-label="${esc(`${faceId(f.id).replace('.', ' #')} ${f.label} of ${faceId(f.follows ?? '')}`)}" title="${esc(`${f.label}: ${faceId(f.follows ?? '')}'s meter`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(f.model ?? modelOf(f.id))}</span></div>
     <div class="wbs-mod-does">${esc(f.label)}</div>${modIdHtml(modIds.get(f.id))}
     ${f.panel ? `<div class="wbs-mod-grp ir-panel-grp${idle ? ' ir-idle' : ''}">${(() => { const s = { ...racks.settingsOf(f.follows!), ...localOf(f) }; return panelHtml(f, f.panel, s, f.html?.(s)); })()}</div>` : ''}
@@ -205,10 +212,6 @@ export interface InsertHost {
   /** For the module IDs: the rack number, and the places that the module of the host uses before the first face. */
   rack?: number;
   places?: number;
-  /** The deep view takes the place of the module of the host: the break of that module (rack-ratio.ts). */
-  deepBreak?: 'rack' | 'page';
-  /** Called when the deep settings open (the id of the module) or close (null), before the rack draws them. */
-  onDeep?: (id: string | null) => void;
 }
 
 /**
@@ -217,10 +220,8 @@ export interface InsertHost {
  * Why: each insert rack (FILTERS, COMPRESSOR, the console inserts, the turret chains …) is one InsertRack.
  */
 export class InsertRack {
-  /** The module whose deep settings are open (null: the rack). */
-  private deep: string | null = null;
-  /** The timer of the hold on the model number. */
-  private holdTimer = 0;
+  /** The open circuit board of one of the modules: the element of its boards, and deep-panel.ts. */
+  private boards: { id: string; root: HTMLElement | null; panel: typeof import('./deep-panel') } | null = null;
   /** What the lamps last drew from: the poll count of racks, the element of the rack, a vane that still moves. */
   private stamp = -1;
   private drawn: Element | null = null;
@@ -229,44 +230,12 @@ export class InsertRack {
   constructor(private el: HTMLElement, private faces: InsertFace[], private code = '', private host?: InsertHost) { numberRacks(faces, code, host?.rack, host?.places); }
   /** The element that the lazy loops watch: the element of the rack, or of the host. */
   private get seen(): HTMLElement { return this.host?.seen ?? this.el; }
-  /** Opens the deep settings of `id` (null: closes them). It tells the host first. */
-  private setDeep(id: string | null): void {
-    if (id === this.deep) return;
-    this.deep = id;
-    this.host?.onDeep?.(id);
-  }
-
-  /** Starts a hold on the model number. After 600 ms, the deep settings open (or close). Returns true when it is a hold. */
-  private hold(e: PointerEvent): boolean {
-    const model = (e.target as HTMLElement).closest<HTMLElement>('.wbs-mod-top > span:last-child');
-    const id = model?.closest<HTMLElement>('[data-ir-face]')?.dataset.irFace;
-    if (!model || !id || e.button !== 0 || this.faces.some((x) => x.id === id && x.follows)) return false;
-    model.classList.add('ir-holding');
-    const stop = () => { window.clearTimeout(this.holdTimer); model.classList.remove('ir-holding'); };
-    this.holdTimer = window.setTimeout(() => { stop(); this.openDeep(this.deep === id ? null : id); }, 600);
-    model.addEventListener('pointerup', stop, { once: true });
-    model.addEventListener('pointerleave', stop, { once: true });
-    model.addEventListener('pointercancel', stop, { once: true });
-    return true;
-  }
-
-  /** Opens or closes the deep settings, draws the rack and sets the address. */
-  private openDeep(id: string | null): void {
-    this.setDeep(id);
-    this.render();
-    // The deep view has its own address (user, 2026-12-05: "this needs a URL"): #filters/mxl/m462. A refresh or a link
-    // opens it again.
-    const [view = '', skin = ''] = location.hash.slice(1).split('/');
-    const want = `#${view}${skin || id ? `/${skin}` : ''}${id ? `/${id.toLowerCase()}` : ''}`;
-    if (view && location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
-  }
-
-  /** Opens the deep settings of the module in the address (#filters/mxl/m462.2) when it is in this rack. Else it closes them. Why: links and refreshes open the deep view. */
-  private fromAddress(): void {
-    const named = (location.hash.slice(1).split('/')[2] ?? '').toLowerCase();
-    const f = named ? this.faces.find((x) => x.id.toLowerCase() === named) : undefined;
-    const want = f?.id ?? (this.deep && !named ? null : this.deep);
-    if (want !== this.deep) { this.setDeep(want); this.render(); }
+  /** Gives what module `id` adds to its circuit board (board-parts.ts). Its code loads on the first hold. */
+  private async extra(f: InsertFace): Promise<Extra> {
+    const panel = await import('./deep-panel');
+    this.boards = { id: f.id, root: null, panel };
+    return panel.insertExtra(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => rxParts(f).receiver,
+      (root) => { this.boards!.root = root; this.wire(root); }, () => { if (this.boards?.id === f.id) this.boards = null; });
   }
 
   /**
@@ -282,30 +251,21 @@ export class InsertRack {
     onShown(this.seen, (on) => { if (on && this.owed) { this.owed = false; this.render(); } });
     racks.watch(this.seen); // Lazy: the poll runs only while the rack is on screen.
     void inserts.whenReady().then(() => this.render()); // The defaults of the panels.
-    this.fromAddress();
+    // The circuit board of a module (hold its model number). A meter next to a module has none of its own settings.
+    const face = (id?: string) => this.faces.find((x) => x.id === id), address = (f: InsertFace) => faceId(f.id).toLowerCase();
+    boardSource({
+      root: this.el,
+      of: (mod) => {
+        const f = face(mod.dataset.irFace);
+        return f ? { id: address(f), model: f.model ?? modelOf(f.id), copy: +(/\.(\d+)$/.exec(f.id)?.[1] ?? 1), open: f.follows ? undefined : () => this.extra(f) } : null;
+      },
+      // (the id of the DSP opens it too: a link from before the face had its own number)
+      find: (id) => this.el.querySelector<HTMLElement>(`[data-ir-face="${CSS.escape((this.faces.find((x) => address(x) === id) ?? this.faces.find((x) => x.id.toLowerCase() === id))?.id ?? '')}"]`),
+    });
     this.render();
     // The pair tape's crease follows the seam when the rack's size changes (seamTapes).
     new ResizeObserver(() => seamTapes(this.el)).observe(this.el);
-    window.addEventListener('hashchange', () => this.fromAddress());
-    window.addEventListener('xtm-address', () => this.fromAddress());
-    this.el.addEventListener('click', (e) => this.click(e));
-    this.el.addEventListener('change', (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-rx]');
-      if (t) racks.receive(t.dataset.irRx!, t.value, this.faces.find((x) => x.id === t.dataset.irRx)?.init);
-      const k = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-key-rx]');
-      if (k) racks.key(k.dataset.irKeyRx!, k.value);
-    });
-    this.el.addEventListener('dblclick', (e) => this.reset(e));
-    this.el.addEventListener('pointerdown', (e) => { if (!this.hold(e)) this.drag(e); });
-    this.el.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
-    this.el.addEventListener('keydown', (e) => this.keys(e));
-    // The deep settings: a typed value or a picked word. Escape goes back to the rack.
-    this.el.addEventListener('change', (e) => {
-      const t = (e.target as HTMLElement).closest<HTMLInputElement | HTMLSelectElement>('[data-deep-key]');
-      const v = t && deepValue(t);
-      if (v) { racks.set(v[0], { [v[1]]: v[2] }); this.render(); }
-    });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.deep && this.seen.offsetParent !== null) this.openDeep(null); });
+    this.wire(this.el);
     // Lazy: the frame loop of the lamps runs only while the rack is on screen. It draws only when the TAP sent new data,
     // the rack drew again, or a vane still moves.
     shownFrames(this.seen, () => {
@@ -319,11 +279,25 @@ export class InsertRack {
     registerApiHover((el) => this.apiOf(el));
     return this;
   }
+  /** Starts the listeners of the controls on `root`: the bucket, or the circuit board of one of its modules. */
+  private wire(root: HTMLElement): void {
+    root.addEventListener('click', (e) => this.click(e));
+    root.addEventListener('change', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-rx]');
+      if (t) racks.receive(t.dataset.irRx!, t.value, this.faces.find((x) => x.id === t.dataset.irRx)?.init);
+      const k = (e.target as HTMLElement).closest<HTMLSelectElement>('select[data-ir-key-rx]');
+      if (k) racks.key(k.dataset.irKeyRx!, k.value);
+    });
+    root.addEventListener('dblclick', (e) => this.reset(e));
+    root.addEventListener('pointerdown', (e) => this.drag(e));
+    root.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
+    root.addEventListener('keydown', (e) => this.keys(e));
+  }
 
   /** Gives the API of a control on the Audio Tap. Why: a pointer that rests on a control opens a card with it (src/app/api-hover.ts). */
   private apiOf(el: Element): ApiTarget | null {
-    if (!this.el.contains(el)) return null;
-    const mod = el.closest<HTMLElement>('[data-ir-face]') ?? el.closest('.ir-slot')?.querySelector<HTMLElement>('[data-ir-face]');
+    if (!this.el.contains(el) && !this.boards?.root?.contains(el)) return null;
+    const mod = el.closest<HTMLElement>('[data-ir-face]') ?? (this.boards?.root?.contains(el) ? this.el.querySelector<HTMLElement>(`[data-ir-face="${CSS.escape(this.boards.id)}"]`) : null) ?? el.closest('.ir-slot')?.querySelector<HTMLElement>('[data-ir-face]');
     const id = (el as HTMLElement).dataset?.irMod ?? (el as HTMLElement).dataset?.irRx;
     if (!id || !mod) return null;
     const module = mod.getAttribute('aria-label') ?? id;
@@ -354,7 +328,6 @@ export class InsertRack {
 
   /** True when a change came while the rack was hidden. */
   private owed = false;
-  /** Draws the rack, or the deep view of the open module. Why: each change of the racks or the settings calls it. */
   /**
    * Draws the rack again now (when it shows; else when it next shows).
    *
@@ -365,37 +338,26 @@ export class InsertRack {
   /** Gives the rack other faces (the same modules laid out again: the CONSOLE EQ's banks a row) and draws it again. */
   setFaces(faces: InsertFace[]): void { this.faces = faces; numberRacks(faces, this.code, this.host?.rack, this.host?.places); this.redraw(); }
 
+  /** Draws the bucket, and the parts of an open circuit board. Why: each change of the racks or the settings calls it. */
   private render(): void {
     if (this.dragging) return; // The knob that turns keeps its element.
+    if (this.boards) boardChanged();
     // A value that the user types keeps its field.
     const a = document.activeElement;
     if (a && this.el.contains(a) && a.matches('input')) return;
     // Keep the keyboard focus through a redraw (product review 2.7): the same focusable item, counted in order.
-    const REACH = 'button, select, a[href], [tabindex="0"]';
+    // (the name of a module has its tab stop from module-page.ts: a module drawn again has none)
+    const REACH = 'button, select, a[href], [tabindex="0"], .wbs-mod-top > span:last-child';
     const at = a && this.el.contains(a) ? [...this.el.querySelectorAll(REACH)].indexOf(a) : -1;
-    const refocus = () => { if (at >= 0 && document.activeElement === document.body) this.el.querySelectorAll<HTMLElement>(REACH)[at]?.focus({ preventScroll: true }); };
-    const f = this.deep ? this.faces.find((x) => x.id === this.deep) : undefined;
-    if (!f) {
-      const faces = this.faces.map((x) => faceHtml(x) + (x.after?.() ?? '')).join('');
-      // Draw again only the modules that changed (rack-patch.ts).
-      patchRack(this.el, this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`);
-      seamTapes(this.el);
-      refocus();
-      return;
-    }
-    if (this.host) {
-      // In the bay of a host: the module takes the place of the module of the host (its break). Its deep settings fill
-      // the rest of that rack.
-      const brk = this.host.deepBreak;
-      const face = faceHtml({ ...f, rackBreak: !!brk }).replace('data-rack-break="rack"', `data-rack-break="${brk ?? 'rack'}"`);
-      this.el.innerHTML = `${face}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu), f.follows ? '' : rxParts(f).receiver)}`;
-      paintCurve(this.el, f.id);
-      refocus();
-      return;
-    }
-    // The module in the first place of the rack, and its deep settings over the rest.
-    this.el.innerHTML = `<div class="wbs-bay ir-bay ir-deep-on">${faceHtml(f)}${deepHtml(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => vuSvg({} as PanelVu), f.follows ? '' : rxParts(f).receiver)}</div>`;
-    paintCurve(this.el, f.id);
+    const refocus = () => {
+      const n = at >= 0 && document.activeElement === document.body ? this.el.querySelectorAll<HTMLElement>(REACH)[at] : undefined;
+      if (n?.matches('span:not([tabindex])')) n.tabIndex = -1;
+      n?.focus({ preventScroll: true });
+    };
+    const faces = this.faces.map((x) => faceHtml(x) + (x.after?.() ?? '')).join('');
+    // Draw again only the modules that changed (rack-patch.ts).
+    patchRack(this.el, this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`);
+    seamTapes(this.el);
     refocus();
   }
 
@@ -415,7 +377,7 @@ export class InsertRack {
   /** Finds the control of `key` on module `id`: in its groups, on its panel, or in the preamp. */
   private ctl(id: string, key: string): Ctl | undefined {
     const f = this.faces.find((f) => f.id === id);
-    return [...(f?.groups.flatMap((g) => g.ctls) ?? []), ...(f?.panel?.items.filter((i): i is PanelKnob => i.kind === 'knob') ?? []), ...PRE_CTLS].find((c) => c.key === key);
+    return [...(f?.groups.flatMap((g) => g.ctls) ?? []), ...(f?.panel?.items.filter((i): i is PanelKnob => i.kind === 'knob') ?? []), ...(this.boards?.panel.PRE_CTLS ?? [])].find((c) => c.key === key);
   }
 
   /** Handles a click in the rack: screws, tapes, the deep view and the keys. */
@@ -425,10 +387,6 @@ export class InsertRack {
     const tape = (e.target as HTMLElement).closest<HTMLElement>('.mtape[data-mtape]');
     const tf = tape && this.faces.find((x) => x.id === tape.closest<HTMLElement>('[data-ir-face]')?.dataset.irFace);
     if (tape && tf?.tapes) { e.stopPropagation(); editTape(tape, tf.tapes, () => this.render(), tf.tapeMax ?? 12); return; }
-    if ((e.target as HTMLElement).closest('[data-deep-close]')) return this.openDeep(null);
-    const flag = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-deep-key]');
-    const fv = flag && deepValue(flag);
-    if (fv) { racks.set(fv[0], { [fv[1]]: fv[2] }); this.render(); return; }
     const t = (e.target as HTMLElement).closest<HTMLElement>('button[data-ir-mod]');
     if (!t) return;
     const id = t.dataset.irMod!;
@@ -480,7 +438,7 @@ export class InsertRack {
     else return;
     if (v === cur) return;
     if (this.write(id, key, words ? words[v] : v)) return;
-    if (this.deep === id) paintCurve(this.el, id);
+    if (this.boards?.id === id && this.boards.root) this.boards.panel.paintCurve(this.boards.root, id);
     // Draw only this knob again while it turns.
     const t = c.kind === 'steps' ? v / (c.legends.length - 1) : toT(c, v);
     const rot = knob.querySelectorAll('.ir-rot');
@@ -556,13 +514,6 @@ export class InsertRack {
   /** Lights the lamps and moves the meters of the modules from their meters. Returns true while a vane moves. Why: the frame loop calls it when something changed. */
   private lamps(): boolean {
     let moving = false;
-    // The IN and OUT VUs of the deep view: the loudest channel, 0 VU at −20 dBFS (the level of the console).
-    this.el.querySelectorAll<HTMLElement>('[data-deep-vu]').forEach((v) => {
-      const live = racks.live(v.dataset.deepVu!);
-      const dbs = v.dataset.io === 'in' ? live?.in_dbfs : live?.out_dbfs;
-      const needle = v.querySelector('.ir-vu-needle');
-      if (needle && moveVane(needle, dbs?.length ? Math.max(...dbs) + 20 : -30)) moving = true;
-    });
     this.el.querySelectorAll<HTMLElement>('[data-ir-face]').forEach((m) => {
       const id = m.dataset.irFace!;
       // A meter module reads the module that it follows, through its own keys.
@@ -623,12 +574,14 @@ export class InsertRack {
  * --ir-seam-dx on the tape: how far the box's left edge is in from the module's (insert-rack.css reads it).
  */
 function seamTapes(root: HTMLElement): void {
-  for (const t of root.querySelectorAll<HTMLElement>('.ir-mod[data-ir-follows] .ir-tape-4')) {
+  // all the reads first, then all the writes: one layout for the whole rack
+  const at = [...root.querySelectorAll<HTMLElement>('.ir-mod[data-ir-follows] .ir-tape-4')].flatMap((t): [HTMLElement, number][] => {
     const box = t.parentElement;
     const mod = t.closest<HTMLElement>('.ir-mod');
-    if (!box || !mod || !box.offsetWidth) continue;
+    if (!box || !mod || !box.offsetWidth) return [];
     const b = box.getBoundingClientRect();
     const scale = b.width / box.offsetWidth || 1; // a rack drawn scaled: back to CSS px of the tape
-    t.style.setProperty('--ir-seam-dx', `${((b.left - mod.getBoundingClientRect().left) / scale).toFixed(2)}px`);
-  }
+    return [[t, (b.left - mod.getBoundingClientRect().left) / scale]];
+  });
+  at.forEach(([t, dx]) => t.style.setProperty('--ir-seam-dx', `${dx.toFixed(2)}px`));
 }

@@ -20,7 +20,7 @@ import { placeOf, REF_W, REF_H } from './rack-ratio';
 const HOLD_MS = 600;
 /** The maker name of a module. Why: .ir-pcb is the board behind a module; its first name is the model number. */
 const BRAND = ':is(.wbs-mod-top, .dv-m498-top) > span:first-child';
-const NOT = '.ir-pcb, .mp-overlay, .rack-blank, .rack-gap';
+const NOT = '.pcb-host, .rack-blank, .rack-gap';
 
 /** Closes the open card, or null. */
 let shut: (() => void) | null = null;

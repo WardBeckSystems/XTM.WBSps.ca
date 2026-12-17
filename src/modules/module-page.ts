@@ -1,192 +1,153 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Module page: the back end of a module and its links to the archive.
+ * The hold that opens the circuit board of a module.
  *
- * Why: the user asked for it (user, 2026-12-10: "Any and all modules should have a click and hold Module page that
- * shows the back end of the module", "each and every named module linked to the module and the series it came from
- * if it came from a console, a set of links of the module console on the wbsps.ca sites").
+ * Why: the user asked for it (user, 2026-12-17: "all modules need to have a click and hold on the model number to open up
+ * the PCB of the device"; before, 2026-12-10: "Any and all modules should have a click and hold Module page"). The
+ * standard is docs/MODULE-PCB.md.
  *
- * Hold the model number of a module (top right, the last span of .wbs-mod-top) and the page opens. It shows:
- * - the card edge with each contact (the signal of each pin, from RTO.json of the module repository),
- * - the power rails and the straps,
- * - a photo of the back, when the archive has one,
- * - next to it: the page and the repository on the archive site, the console series of the module, and each console
- *   that has the module.
- * A model number that has its own hold (`data-hold`: the deep settings of the insert racks, the mic panel …) keeps
- * its hold. These panels have a BACK END key ([data-module-page]) in its place.
+ * - Hold the model number (top right) for 0.6 s, by mouse or finger. A face with no model number holds its name at the
+ *   foot (.wbs-mod-does).
+ * - From the keyboard: Tab to the name, then Enter. The names become tab stops at the first Tab.
+ * - #<view>/<look>/<model> opens the board of that module (#filters/mxl/m462.2: the second one).
  *
- * The data is public/module-lineage.json (WBSps.ca tools/module_lineage.py). The page gets it the first time it opens.
- * To go back: hold again, push CLOSE, or push Escape.
- *
- * Why a separate file: the page works for all modules, through one listener on the document.
+ * Why a separate file: this is all that loads at launch. The panel (module-board.ts), its CSS, the cards and the meters
+ * load on the first hold.
  * Used by: src/app.ts (initModulePage).
  */
-import { pcbOf } from './deep-panel';
+import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { showRackPage } from '../app/rack-ratio';
+import { board, findHeld, heldOf } from './board-parts';
 
-/** The back end of a module, from module-lineage.json. */
-interface Back {
-  connector?: string; contacts?: string; type?: string; series?: string; verified?: unknown; variant_of?: string | null;
-  power: { rail: string; volts: number; max_a: number; supply: string; ground: string }[];
-  straps: { function: string; from: string; to: string }[];
-  pins: { pin: string; signal: string; kind: string; polarity: string | null }[];
-}
-/** One module in module-lineage.json. `consoles`, `mentions` and `series` are indexes into Lineage.consoles. */
-interface Mod { function: string; category?: string; site?: string; github?: string; back?: Back; photo?: string; consoles: number[]; mentions: number[]; series: number[]; is_console?: boolean }
-/** One console, series or intercom in module-lineage.json. */
-interface Console { name: string; kind: 'series' | 'console' | 'intercom'; year: number | null; site: string; github: string; series?: number[] }
-/** The contents of module-lineage.json. */
-interface Lineage { site: string; consoles: Console[]; modules: Record<string, Mod> }
-
-/** The hold time in ms that opens the page. */
+/** The hold time in ms that opens the board. */
 const HOLD_MS = 600;
-/** The selector of the model number on a module. */
-const MODEL = '.wbs-mod-top > span:last-child';
-/** Escapes text for HTML. Why: the archive data goes into innerHTML. */
-const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** A module on a bucket. */
+export const MODULE = '.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame-graph';
+/** The strip at the top of a module: the maker, then the model number. */
+const TOP = ':scope > :is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)';
 
-/** The request for module-lineage.json, made one time. */
-let data: Promise<Lineage | null> | null = null;
-/** Gets module-lineage.json the first time and gives the same result after. Why: each page uses the same data, so one request is enough. */
-const lineage = () => (data ??= fetch(`${import.meta.env.BASE_URL}module-lineage.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+/** Gives the module around `t` (the outer one), or null. A blank panel is not a module. */
+const moduleOf = (t: Element | null): HTMLElement | null => t?.closest<HTMLElement>(MODULE) ?? null;
+/** Gives the name that is held: the model number, else the name at the foot. Null for a face with neither. */
+export function nameOf(mod: Element): HTMLElement | null {
+  const top = mod.querySelector<HTMLElement>(TOP);
+  return top?.textContent?.trim() ? top : footOf(mod);
+}
+/** Gives the name at the foot of a module. */
+export const footOf = (mod: Element): HTMLElement | null => mod.querySelector<HTMLElement>(':scope > .wbs-mod-does, :scope > .dbfs-foot > span');
+/** Gives the (English) text of a name. A foot title can be in two halves (foot-title.ts keeps the whole). */
+export const textOf = (name: Element): string => ((name as HTMLElement).classList.contains('wbs-mod-does') && (name as HTMLElement).dataset.does || englishText(name)).replace(/\s+/g, ' ').trim();
 
-/** Finds the archive entry for a model number: first as written, then without its last letters (M466S → M466). Why: some faces are variants of an archive module. */
-function find(l: Lineage, model: string): [string, Mod] | null {
-  const m = model.toUpperCase().replace(/\s+/g, '').match(/[A-Z]*\d+[A-Z0-9]*/)?.[0] ?? '';
-  for (let k = m; k && /\d/.test(k); k = k.slice(0, -1)) if (l.modules[k]) return [k, l.modules[k]];
-  return null;
+/** Gives the address name of a module: its face's, else its name and its number among those of the same name in the bucket. */
+export function idOf(mod: HTMLElement): { id: string; copy: number } {
+  const h = heldOf(mod);
+  const slug = (m: Element) => { const n = nameOf(m); return n ? textOf(n).toLowerCase().replace(/[^a-z0-9.+]+/g, '-').replace(/^-|-$/g, '') : ''; };
+  const own = slug(mod);
+  const mates = [...(mod.closest('.meter-unit') ?? document).querySelectorAll<HTMLElement>(MODULE)].filter((m) => slug(m) === own);
+  const k = Math.max(1, mates.indexOf(mod) + 1);
+  return { id: h?.id ?? (k > 1 ? `${own}.${k}` : own), copy: h?.copy ?? k };
 }
 
-/** The label of each kind of contact. The CSS gives each kind its colour on the finger. */
-const KIND: Record<string, string> = { in: 'IN', out: 'OUT', power: 'PWR', ground: 'GND', strap: 'STRAP', logic: 'LOGIC', lamp: 'LAMP', control: 'CTL', control_in: 'CTL', control_out: 'CTL', nc: '' };
-
-/** Gives the card edge: one gold finger for each contact, from top to bottom, with its signal next to it. */
-function edge(b: Back): string {
-  const n = parseInt(b.contacts ?? '', 10) || Math.max(0, ...b.pins.map((p) => parseInt(p.pin, 10) || 0));
-  const at = new Map<string, Back['pins']>();
-  for (const p of b.pins) at.set(p.pin, [...(at.get(p.pin) ?? []), p]);
-  const rows = Array.from({ length: n }, (_, i) => {
-    const ps = at.get(String(i + 1)) ?? [];
-    const p = ps[0]?.kind === 'nc' ? undefined : ps[0];
-    const sig = ps.filter((q) => q.kind !== 'nc').map((q) => `${q.signal}${q.polarity ? ` ${q.polarity}` : ''}`)
-      .join(' · ');
-    return `<li class="mp-pin${p ? ` mp-${esc(p.kind)}` : ' mp-nc'}" title="${esc(`pin ${i + 1}${sig ? `: ${sig}` : ': not connected'}`)}"><b>${i + 1}</b><i></i><span>${esc(sig)}</span><em>${p ? esc(KIND[p.kind] ?? p.kind.toUpperCase()) : ''}</em></li>`;
-  }).join('');
-  return `<ol class="mp-edge">${rows}</ol>`;
+/** Gives the name under a point, or null. Why: the name at the foot lets the pointer through to the module. */
+function nameAt(t: Element, x: number, y: number): HTMLElement | null {
+  if (t.closest('button, select, input, textarea, a, .pcb-host')) return null;
+  const mod = moduleOf(t), name = mod && nameOf(mod);
+  if (!name) return null;
+  if (name.contains(t)) return name;
+  if (!name.classList.contains('wbs-mod-does')) return null;
+  const r = name.getBoundingClientRect();
+  return x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 6 && y <= r.bottom + 6 ? name : null;
 }
 
-/** Gives one link to a console, with its repository and the number of times the console names the module. */
-function consoleLink(c: Console, n?: number): string {
-  const name = c.year && !c.name.startsWith(String(c.year)) ? `${c.year} · ${c.name}` : c.name;
-  return `<li><a href="${esc(c.site)}" target="_blank" rel="noopener">${esc(name)}</a>${c.github ? ` <a class="mp-gh" href="${esc(c.github)}" target="_blank" rel="noopener" title="its repo on GitHub">REPO</a>` : ''}${n && n > 1 ? `<small title="named ${n} times there">×${n}</small>` : ''}</li>`;
+/** Loads the panel, the first time. */
+const panel = () => import('./module-board');
+/** Opens the board of the module around `name`, or closes it when it is open. */
+function openBy(name: HTMLElement): void {
+  const mod = moduleOf(name);
+  if (mod) void panel().then((p) => p.toggleBoard(mod));
 }
 
-/** Gives the HTML of the page for a model number. `l` is null while the archive loads or when it cannot load. */
-function pageHtml(model: string, l: Lineage | null): string {
-  const hit = l && find(l, model);
-  const [code, m] = hit ?? [model, null];
-  const b = m?.back;
-  const cs = l?.consoles ?? [];
-  const series = (m?.series ?? []).map((i) => cs[i]!);
-  // The consoles that have the module, without the series that the page shows above.
-  const jobs = (m?.consoles ?? []).map((i, j) => [cs[i]!, m!.mentions[j]!] as const).filter(([c]) => c.kind !== 'series');
-  const board = `<section class="mp-board" style="--pcb:${pcbOf(code)}">
-      <div class="mp-board-top"><span>${esc(b?.connector ?? 'BACK')}</span><span>${esc(b?.contacts ?? '')}</span></div>
-      ${b?.pins.length ? edge(b) : `<p class="mp-none">${l ? 'no pinout in the archive yet' : 'the archive could not be read'}</p>`}
-      ${b?.power.length ? `<ul class="mp-rails">${b.power.map((p) => `<li title="${esc(`supply pin ${p.supply}, return pin ${p.ground}, ${p.max_a} A max`)}">${esc(p.rail)} <b>${p.volts} V</b></li>`).join('')}</ul>` : ''}
-      ${b?.straps.length ? `<ul class="mp-straps">${b.straps.map((s) => `<li>${esc(s.from)}–${esc(s.to)} <span>${esc(s.function)}</span></li>`).join('')}</ul>` : ''}
-    </section>`;
-  return `<div class="mp-sheet" role="dialog" aria-modal="true" aria-label="${esc(`${model} module page`)}">
-    <header class="mp-head"><h2>${esc(code)}</h2><p>${esc(m?.function || '')}</p>
-      <button type="button" class="wbs-key" data-mp-close title="Back (Escape, or hold the model number again)">CLOSE</button></header>
-    <div class="mp-body">${board}
-      ${m?.photo ? `<figure class="mp-photo"><a href="${esc(m.photo)}" target="_blank" rel="noopener"><img src="${esc(m.photo)}" alt="${esc(`${code} back`)}" loading="lazy"></a></figure>` : ''}
-      <section class="mp-links">
-        ${m?.site ? `<h3>MODULE</h3><ul><li><a href="${esc(m.site)}" target="_blank" rel="noopener">${esc(`${code} ${m.function}`)}</a> <a class="mp-gh" href="${esc(m.github)}" target="_blank" rel="noopener">REPO</a></li></ul>` : ''}
-        ${series.length ? `<h3>SERIES</h3><ul>${series.map((c) => consoleLink(c)).join('')}</ul>` : ''}
-        ${jobs.length ? `<h3>CONSOLES <small>${jobs.length}</small></h3><ul class="mp-jobs">${jobs.map(([c, n]) => consoleLink(c, n)).join('')}</ul>` : ''}
-        ${!m ? `<p class="mp-none">not in the Ward-Beck archive: an XTM module</p>` : !m.site && !series.length && !jobs.length ? '<p class="mp-none">no console found for it in the archive</p>' : ''}
-        ${l ? `<p class="mp-foot"><a href="${esc(l.site)}" target="_blank" rel="noopener">WBSps.ca archive</a></p>` : ''}
-      </section>
-    </div></div>`;
-}
-
-/** The open page, or null. */
-let open: HTMLElement | null = null;
-/** The model number of the open page. */
-let openModel = '';
-/** The element that gets the focus again when the page closes. */
-let back: HTMLElement | null = null;
-
-/** Closes the page and gives the focus back. Why: CLOSE, Escape and a second hold call it. */
-export function closeModulePage(): void {
-  open?.remove();
-  open = null;
-  openModel = '';
-  back?.focus?.();
-  back = null;
+/** The address opened a board, or asks for one that its view has not built yet. */
+let asked = 0;
+/** Opens the board that the address names, and closes one that it does not name. */
+function fromAddress(): void {
+  clearInterval(asked);
+  const [view = '', , id = ''] = location.hash.slice(1).split('/');
+  if (!id) { if (board.changed) void panel().then((p) => p.closeBoard()); return; }
+  const want = decodeURIComponent(id).toLowerCase();
+  let left = 40; // 10 s: a view is built, and fitted, some time after its address is read
+  const look = () => {
+    const stages = [...document.querySelectorAll<HTMLElement>('.meter-unit.rack-fitted')].filter((s) => s.offsetWidth);
+    const first = stages.findIndex((s) => s.id.toLowerCase().startsWith(view.split(/[-+]/)[0]!.toLowerCase()));
+    if (first > 0) stages.unshift(...stages.splice(first, 1));
+    for (const s of stages) {
+      const m = findHeld(s, want) ?? [...s.querySelectorAll<HTMLElement>(MODULE)].find((e) => nameOf(e) && idOf(e).id === want);
+      if (!m) continue;
+      // a strip of a bank not shown yet is an empty panel: show its tab, and look again
+      if (!nameOf(m)) { showRackPage(s, +(m.dataset.rackPage ?? 0)); continue; }
+      clearInterval(asked);
+      void panel().then((p) => p.openBoard(m));
+      return;
+    }
+    if (--left < 0) clearInterval(asked);
+  };
+  asked = window.setInterval(look, 250);
+  look();
 }
 
 /**
- * Opens the page for a model number. A second call for the same model number closes it.
+ * Starts the listeners: the hold, the keyboard and the address.
  *
- * Why: the hold and the BACK END keys ([data-module-page]) call it.
- */
-export async function openModulePage(model: string, from?: HTMLElement | null): Promise<void> {
-  if (open && openModel === model) return closeModulePage();
-  closeModulePage();
-  back = from ?? (document.activeElement as HTMLElement | null);
-  openModel = model;
-  const el = document.createElement('div');
-  el.className = 'mp-overlay';
-  el.innerHTML = pageHtml(model, null).replace('the archive could not be read', 'reading the archive…');
-  document.body.appendChild(el);
-  open = el;
-  const l = await lineage();
-  if (open !== el) return;
-  el.innerHTML = pageHtml(model, l);
-  el.querySelector<HTMLElement>('[data-mp-close]')?.focus();
-}
-
-/**
- * Starts the listeners: a hold on each model number that does not have its own hold, the [data-module-page] keys,
- * and Escape.
- *
- * Why: src/app.ts calls it one time. Then each module has a Module page without code of its own.
+ * Why: src/app.ts calls it one time. Then each module has its board without code of its own.
  */
 export function initModulePage(): void {
-  let timer = 0;
+  board.open = (mod) => void panel().then((p) => p.toggleBoard(mod));
   document.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    const t = e.target as HTMLElement;
-    const model = t.closest<HTMLElement>(MODEL);
-    if (!model || model.closest('[data-hold]') || model.closest('.mp-overlay')) return;
-    const text = model.textContent?.trim() ?? '';
-    if (!/\d/.test(text)) return;
+    if (e.button !== 0 || !(e.target instanceof Element)) return;
+    const name = nameAt(e.target, e.clientX, e.clientY);
+    if (!name) return;
     const x = e.clientX, y = e.clientY;
-    model.classList.add('mp-holding');
-    const stop = () => { window.clearTimeout(timer); model.classList.remove('mp-holding'); document.removeEventListener('pointermove', move); };
+    name.classList.add('mp-holding');
+    void panel(); // it loads while the finger is down
+    const stop = () => { clearTimeout(timer); name.classList.remove('mp-holding'); document.removeEventListener('pointermove', move); };
     const move = (m: PointerEvent) => { if (Math.hypot(m.clientX - x, m.clientY - y) > 6) stop(); };
-    document.addEventListener('pointermove', move, { passive: true });
-    timer = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       stop();
-      // Stop the click that comes after the hold. It is not a click on the module.
-      document.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
-      void openModulePage(text, model);
+      // The click at the end of the hold is not a click on the module. A finger sends none: then nothing waits for one.
+      const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+      document.addEventListener('click', eat, { capture: true, once: true });
+      document.addEventListener('pointerup', () => setTimeout(() => document.removeEventListener('click', eat, { capture: true }), 60), { once: true });
+      openBy(name);
     }, HOLD_MS);
+    document.addEventListener('pointermove', move, { passive: true });
     for (const ev of ['pointerup', 'pointercancel'] as const) document.addEventListener(ev, stop, { once: true });
   }, true);
-  // A finger held on a model number or a momentary key is the hold. Do not open the menu of the browser (touch audit, 2026-12-12).
+  // A finger held on a name or a momentary key is the hold. Do not open the menu of the browser (touch audit, 2026-12-12).
   document.addEventListener('contextmenu', (e) => {
-    const t = e.target as HTMLElement;
-    if (t.closest?.(`${MODEL}, [data-hold], button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk]`)) e.preventDefault();
-  });
-  document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    const key = t.closest<HTMLElement>('[data-module-page]');
-    if (key) { e.preventDefault(); void openModulePage(key.dataset.modulePage!, key); return; }
-    if (open && (t.closest('[data-mp-close]') || t === open)) closeModulePage();
+    const t = e.target;
+    if (t instanceof Element && (t.closest('button[data-ir-key="talkback"], button[data-ir-key="flick"], [data-ls-talk]') || nameAt(t, e.clientX, e.clientY))) e.preventDefault();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && open) { e.stopImmediatePropagation(); closeModulePage(); }
+    // The first Tab makes each name that shows a tab stop (a bucket drawn later: the next Tab). Why not in the markup:
+    // a page has hundreds of names, and only the keyboard needs them.
+    if (e.key === 'Tab') {
+      for (const s of document.querySelectorAll<HTMLElement>('.meter-unit')) {
+        if (!s.offsetWidth) continue;
+        for (const m of s.querySelectorAll(MODULE)) {
+          const n = nameOf(m);
+          if (n && n.tabIndex < 0) { n.tabIndex = 0; n.setAttribute('role', 'button'); n.setAttribute('aria-label', `${textOf(n)}: circuit board`); }
+        }
+      }
+      return;
+    }
+    if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement, mod = moduleOf(t);
+    if (!mod || nameOf(mod) !== t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openBy(t);
   }, true);
+  addEventListener('hashchange', fromAddress);
+  addEventListener('xtm-address', fromAddress);
+  if (location.hash.split('/')[2]) fromAddress();
 }

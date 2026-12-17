@@ -831,7 +831,7 @@ body.theme-mccurdy-dark .ir-pcb.wbs-mod {
   box-shadow: inset 0 0 0 4px #5a6651, inset 0 0 0 5px rgba(239, 236, 230, 0.25), inset 0 0 22px rgba(0, 0, 0, 0.25);
 }
 body.theme-mccurdy-dark .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #eef1f3; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
-body.theme-mccurdy-dark .ir-pcb .ir-deep-curve svg { box-shadow: 0 0 0 2px #bfc6ca, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+body.theme-mccurdy-dark .ir-pcb .ir-deep-plot { box-shadow: 0 0 0 2px #bfc6ca, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
 body.theme-mccurdy-dark .ir-pcb .ir-deep-set :is(th, td) { border-bottom-color: rgba(230, 234, 237, 0.22); }
 
 /* VISUALIZERS (Visualizers.WBSps.ca): the screens wear this theme's meter face, like SCANALYZERS' */

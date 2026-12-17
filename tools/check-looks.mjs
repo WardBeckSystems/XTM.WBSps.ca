@@ -155,11 +155,20 @@ const names = (want, all) => (want === 'all' ? all : want);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
 
-/** Serves the build. The policy on each answer keeps the page (and its workers) on this server: no Tap, no internet. */
-export function serve(dir) {
+/**
+ * Serves the build. The policy on each answer keeps the page (and its workers) on this server: no Tap, no internet.
+ * `api(url, method)` answers /api/… as a Tap does (check-module-pcb.mjs): a value is sent as JSON, undefined is a 404.
+ */
+export function serve(dir, api) {
   const policy = "default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'";
   const s = createServer((q, a) => {
-    const f = resolve(dir, `.${decodeURIComponent(new URL(q.url, 'http://x').pathname)}`.replace(/\/$/, '/index.html'));
+    const url = new URL(q.url, 'http://x');
+    if (api && url.pathname.startsWith('/api/')) {
+      const v = api(url, q.method);
+      a.writeHead(v === undefined ? 404 : 200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      return a.end(v === undefined ? '' : JSON.stringify(v));
+    }
+    const f = resolve(dir, `.${decodeURIComponent(url.pathname)}`.replace(/\/$/, '/index.html'));
     const ok = q.method === 'GET' && f.startsWith(dir + sep) && existsSync(f) && statSync(f).isFile();
     a.writeHead(ok ? 200 : 404, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream', 'content-security-policy': policy });
     a.end(ok ? readFileSync(f) : '');
