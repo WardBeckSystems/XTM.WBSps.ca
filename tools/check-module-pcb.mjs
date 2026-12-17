@@ -68,7 +68,7 @@ function tap(url, method) {
   switch (url.pathname) {
     case '/api/plugins': meters++; return plugins().filter((p) => !q.get('plugin') || p.name === q.get('plugin'));
     case '/api/racks/flows': return { flows: FLOWS };
-    case '/api/params': if (!m) return undefined; meters++; return { rev: 1, params: [param(m, 'enable', 'ENABLE', { kind: 'bool', value: true }), param(m, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), param(m, 'src', 'INPUT', { kind: 'text', value: 'TEST TONE' })] };
+    case '/api/params': if (!m) return undefined; meters++; return { rev: 1, params: [param(m, 'enable', 'ENABLE', { kind: 'bool', value: true }), param(m, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), param(m, 'src', 'INPUT', { kind: 'text', value: 'wbs-flow-tone-transmitter' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => param(m, `sub/${n}`, `SUB ${n}`, { kind: 'bool', value: n % 2 === 0 }))] };
     case '/api/mxl/explorer/flow': {
       meters++;
       const f = FLOWS.find((x) => x.id === q.get('flow'));
@@ -116,6 +116,10 @@ const LOOK = `async()=>{
   const ks=[...h.querySelectorAll('.pcb-circuit .pcb-keys > *')],kt=ks.map(k=>k.querySelector('b').textContent).join(' ');
   if(kt!=='ARCHIVE CODE BACK END CLOSE')bad('the keys are '+kt);
   for(const k of ks.slice(0,2))if(k.matches('a')?!/^https:\\/\\/github\\.com\\/.|^https:\\/\\/[\\w.-]+\\/./.test(k.href):!k.disabled)bad(k.textContent+' is no link and not off');
+  for(const e of h.querySelectorAll('.ir-deep-scr,.pcb-flow')){
+    const t=(e.title||e.querySelector('[title]')?.title||'').trim(),n=[...e.querySelectorAll('svg:not(svg svg)')].reduce((a,v)=>a+Math.round((v.viewBox.baseVal.width+.4)/6.2),0);
+    if(e.checkVisibility()&&t&&n<t.length)bad('a screen cuts its text: '+t);
+  }
   for(const b of bs)for(const e of [b,...b.querySelectorAll('*')]){
     if(!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})||e.closest('svg,.mtape,.ir-rx,.dm-name,.dm-step'))continue;
     const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()),cs=getComputedStyle(e);

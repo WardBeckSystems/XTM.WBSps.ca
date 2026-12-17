@@ -149,12 +149,27 @@ function paramRow(p: Param, live: boolean): string {
   }
   return `<tr title="${esc(p.path)}"><th scope="row">${esc(name)}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
 }
+/** Gives the settings as rows. Keys beside each other in the list (SUB 1 … 8) share rows of four, their name on them, so a strip with thirty settings is not a page long. */
+function paramRows(ps: Param[], live: boolean): string {
+  let html = '';
+  for (let i = 0; i < ps.length; i++) {
+    let n = i;
+    while (ps[n]?.kind === 'bool') n++;
+    if (n - i < 2) { html += paramRow(ps[i]!, live); continue; }
+    html += `<tr class="pcb-flags"><td colspan="2">${ps.slice(i, n).map((p) => {
+      const name = p.label.split('·').slice(1).join('·').trim() || p.label;
+      return `<button type="button" class="wbs-key${p.value ? ' active' : ''}" data-pcb-param="${esc(p.path)}" aria-pressed="${!!p.value}" title="${esc(p.path)}"${p.set && live ? '' : ' disabled'}>${esc(name.replace(/ · /g, ' '))}</button>`;
+    }).join('')}</td></tr>`;
+    i = n - 1;
+  }
+  return html;
+}
 /** Gives the settings of a device; undefined when the module has none. */
 function settingsHtml(o: Open): string | undefined {
   const own = o.extra?.parts().settings;
   if (own !== undefined && !o.extra?.params) return own;
   if (!o.card?.engine) return own;
-  if (o.meters.params.length || own !== undefined) return `${own ?? ''}<table>${o.meters.params.map((p) => paramRow(p, !!o.meters.device)).join('')}</table>`;
+  if (o.meters.params.length || own !== undefined) return `${own ?? ''}<table>${paramRows(o.meters.params, !!o.meters.device)}</table>`;
   return o.meters.read ? undefined : o.meters.online ? '' : '<span class="dm-name pcb-state" data-pcb-says="NO TAP"></span>';
 }
 
@@ -199,7 +214,8 @@ function paint(): void {
     const io = m.dataset.io as 'in' | 'out', s: Side = o.meters.side(io);
     const bad = /^NO |^NOT /.test(s.state);
     // one word stands on the large screen, a name with its state or its level under it
-    setDotName(m.querySelector('.pcb-flow'), s.name || s.state, 8, s.name ? 'green' : 'red');
+    const long = s.name.length > 8; // on two lines then, its start and its end
+    setDotName(m.querySelector('.pcb-flow'), s.name || s.state, long ? Math.max(10, Math.min(18, Math.ceil(s.name.length / 2) + 3)) : 8, s.name ? 'green' : 'red', long ? 2 : 1);
     const top = s.dbs.reduce<number>((a, d) => Math.max(a, d ?? -120), -120);
     const state = m.querySelector<HTMLElement>('.pcb-state')!;
     state.toggleAttribute('hidden', !s.name);

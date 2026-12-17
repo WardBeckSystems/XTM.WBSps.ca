@@ -27,6 +27,9 @@ import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
 /** Escapes text for HTML. Why: names and values go into the markup. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
+/** Gives a year as the archive writes it: YYYY|n, n = YYYY - 1967. */
+export const yearMark = (y: number): string => `${y}|${y - 1967}`;
+
 /** The knobs of the preamp IN (before the module). */
 const IN_CTLS: KnobCtl[] = [
   { kind: 'knob', key: 'pre_gain_db', label: 'GAIN', min: -20, max: 40, step: 0.5, unit: 'dB', cap: 'red', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}` },
@@ -37,6 +40,16 @@ const OUT_CTLS: KnobCtl[] = [
   { kind: 'knob', key: 'out_drive', label: 'DRIVE', min: 0, max: 100, step: 1, unit: '%', cap: 'amber', fmt: (v) => `${Math.round(v)}%` },
   { kind: 'knob', key: 'out_db', label: 'OUTPUT', min: -20, max: 20, step: 0.5, unit: 'dB', cap: 'white', fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}` },
 ];
+/**
+ * What CIRCUIT measures of a module: its frequency response when it shapes the frequency, its levels in → out when it
+ * shapes the level, else nothing: the signal path has the room (a flat line says nothing; user, 2026-12-17). The
+ * category of the DSP is that of its bucket, so the modules of other buckets have their name here.
+ */
+const curveOf = (model: string): 'response' | 'transfer' | null => {
+  const c = inserts.modules.find((x) => x.id === model)?.category;
+  if (c === 'DYNAMICS' || model === 'M467E' || model === 'M466R') return 'transfer'; // the expander, the RMS limiter
+  return (c === 'FILTERS' && model !== 'M466S') || model === 'M418' || model === 'M401F' ? 'response' : null; // not the noise reduction; the crossover, the notches of the feedback suppressor
+};
 /** All knobs of the preamp. Why: the SETTINGS list leaves them out, and insert-rack.ts reads them. */
 export const PRE_CTLS: KnobCtl[] = [...IN_CTLS, ...OUT_CTLS];
 
@@ -63,6 +76,8 @@ export function pcbOf(model: string): string {
 
 /** The width of a value screen, in characters. */
 const SCREEN_COLS = 6;
+/** The most characters on one line of a screen that has the whole width of its row. */
+const WIDE_COLS = 20;
 /**
  * Gives a value on a dot-matrix screen. It is green when the user can set it, and red when the module is not live.
  * The input field is on top of the screen. It does not show until the user types (or opens its list), so a click on
@@ -74,10 +89,15 @@ const SCREEN_COLS = 6;
 export const screen = (text: string, field: string, editable: boolean) => {
   const t = text.toUpperCase();
   const [on, off] = editable ? [DM_GREEN, DM_GREEN_OFF] : [DM_RED, DM_RED_OFF];
-  // Align to the right, as a number. A longer word uses the scrolling screen.
-  const svg = t.length > SCREEN_COLS ? dotNameSvg(t, SCREEN_COLS, editable ? 'green' : 'red')
-    : `<svg viewBox="-0.8 -0.8 ${(SCREEN_COLS * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${renderDotMatrix(t.padStart(SCREEN_COLS), 0, 0, 1, on, off)}</svg>`;
-  return `<span class="ir-deep-scr${editable ? ' ir-deep-edit' : ''}"><span class="dm-name" style="--dm-cols:${SCREEN_COLS}" title="${esc(text)}">${svg}</span>${field}</span>`;
+  const cls = `ir-deep-scr${editable ? ' ir-deep-edit' : ''}`;
+  // A longer text has the whole width of its row, on as many lines as it needs: it is never cut.
+  if (t.length > SCREEN_COLS) {
+    const lines = t.match(new RegExp(`.{1,${WIDE_COLS}}`, 'g'))!, cols = Math.max(12, lines[0]!.length);
+    return `<span class="${cls} ir-deep-wide" title="${esc(text)}">${lines.map((l) => `<span class="dm-name" style="--dm-cols:${cols}">${dotNameSvg(l, cols, editable ? 'green' : 'red')}</span>`).join('')}${field}</span>`;
+  }
+  // Align to the right, as a number.
+  const svg = `<svg viewBox="-0.8 -0.8 ${(SCREEN_COLS * 6.2 + 0.4).toFixed(1)} 7.6" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${renderDotMatrix(t.padStart(SCREEN_COLS), 0, 0, 1, on, off)}</svg>`;
+  return `<span class="${cls}"><span class="dm-name" style="--dm-cols:${SCREEN_COLS}" title="${esc(text)}">${svg}</span>${field}</span>`;
 };
 
 /** Gives one setting as a table row: its name, its exact value (the user can type it) and its range. */
@@ -112,19 +132,18 @@ function row(id: string, key: string, v: Setting | undefined, info: { label: str
  */
 export function insertExtra(f: InsertFace, knob: (c: KnobCtl, v: number) => string, rx: () => string, wire: (root: HTMLElement) => void, closed: () => void): Extra {
   const id = f.id, model = modelOf(id);
-  const dyn = () => inserts.modules.find((x) => x.id === model)?.category === 'DYNAMICS';
   const off = racks.onChange(boardChanged);
   return {
     stages: ['GAIN', 'DRIVE', '*', 'DRIVE', 'OUTPUT'],
     parts() {
-      const s = racks.settingsOf(id), live = !!racks.live(id), ctls = controls(f), d = dyn();
+      const s = racks.settingsOf(id), live = !!racks.live(id), ctls = controls(f), what = curveOf(model), d = what === 'transfer';
       const info = inserts.modules.find((x) => x.id === model);
       const knobs = (cs: KnobCtl[]) => `<div class="ir-knobs ir-deep-pre${live ? '' : ' ir-idle'}">${cs.map((c) => knob(c, typeof s[c.key] === 'number' ? (s[c.key] as number) : 0)).join('')}</div>`;
       const keys = Object.keys(s).filter((k) => !PRE_CTLS.some((c) => c.key === k) && !Array.isArray(s[k])); // (a list for each channel: the face sets it)
       return {
         in: `${knobs(IN_CTLS)}<div class="ir-deep-rx">${rx()}</div>`,
-        circuit: `<div class="ir-deep-graph"><b>${d ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b><em>${esc(info ? `${info.name} · ${info.year}` : f.label)}</em></div>
-          <svg class="ir-deep-plot" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${d ? 'transfer' : 'response'}">${grid(d)}<path class="ir-deep-line" d=""/></svg>`,
+        circuit: !what ? undefined : `<div class="ir-deep-graph"><b>${d ? 'IN → OUT (1 kHz)' : 'FREQUENCY RESPONSE'}</b><em>${esc(info ? `${info.name} · ${yearMark(info.year)}` : f.label)}</em></div>
+          <svg class="ir-deep-plot" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" data-deep-curve="${what}">${grid(d)}<path class="ir-deep-line" d=""/></svg>`,
         settings: `${live ? '' : '<p class="pcb-note">PICK its RECEIVER to set it.</p>'}<table>${keys.map((k) => row(id, k, s[k], ctls.get(k), live)).join('')}</table>`,
         out: knobs(OUT_CTLS),
       };
