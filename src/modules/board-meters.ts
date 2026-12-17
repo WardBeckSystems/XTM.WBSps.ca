@@ -175,8 +175,8 @@ export class BoardMeters {
   /** How the parameters are read: '' by path; 'yes' the whole module; 'once' an older Tap, not again. */
   private whole: '' | 'yes' | 'once' = '';
 
-  /** The flow names of one side, as the device tells them. */
-  private names(io: Io): string[] { return (io === 'in' ? this.device?.reads : this.device?.writes) ?? []; }
+  /** The flow names of one side, as the device tells them (a DA calls a flow of this Tap mine:<flow>). */
+  private names(io: Io): string[] { return ((io === 'in' ? this.device?.reads : this.device?.writes) ?? []).map((f) => f.replace(/^mine:/, '')); }
   /** The pages of one side: [flow, its first channel on the page]. */
   private pagesOf(io: Io): [string, number][] {
     return this.names(io).flatMap((id) => Array.from({ length: Math.max(1, Math.ceil((this.flows.get(id)?.channels ?? 0) / PAGE)) }, (_, i): [string, number] => [id, i * PAGE]));

@@ -780,11 +780,11 @@ function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
     if (open) syncAll();
   };
   loudnessPanel = set;
-  // The circuit boards of this view's modules (VU, SCALE, LOUDNESS) have the key to the panel on SETTINGS.
+  // The circuit boards of this view's modules (VU, LOUDNESS; SCALE is a strip of LOUDNESS with no name) have the key to the panel on SETTINGS.
   st.querySelector('.dbfs-mods')?.removeAttribute('aria-hidden'); // the names in it open the boards from the keyboard
   boardSource({
     root: st,
-    of: (mod) => (mod.matches('.dbfs-frame, .dbfs-vu-mod') ? { open: async () => ({
+    of: (mod) => (mod.matches('.dbfs-frame-graph, .dbfs-vu-mod') ? { open: async () => ({
       parts: () => ({ settings: '<button type="button" class="wbs-key pcb-wide" data-lz-panel>CHART SETTINGS</button>' }),
       wire: (root) => root.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-lz-panel]')) { openBoardOf(mod); set(true); } }),
     }) } : null),

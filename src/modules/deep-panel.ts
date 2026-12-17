@@ -92,7 +92,7 @@ export const screen = (text: string, field: string, editable: boolean) => {
   const cls = `ir-deep-scr${editable ? ' ir-deep-edit' : ''}`;
   // A longer text has the whole width of its row, on as many lines as it needs: it is never cut.
   if (t.length > SCREEN_COLS) {
-    const lines = t.match(new RegExp(`.{1,${WIDE_COLS}}`, 'g'))!, cols = Math.max(12, lines[0]!.length);
+    const lines = t.match(new RegExp(`.{1,${WIDE_COLS}}$|.{1,${WIDE_COLS}}(?<=[-_/. ])|.{1,${WIDE_COLS}}`, 'g'))!, cols = Math.max(12, ...lines.map((l) => l.length));
     return `<span class="${cls} ir-deep-wide" title="${esc(text)}">${lines.map((l) => `<span class="dm-name" style="--dm-cols:${cols}">${dotNameSvg(l, cols, editable ? 'green' : 'red')}</span>`).join('')}${field}</span>`;
   }
   // Align to the right, as a number.

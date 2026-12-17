@@ -113,7 +113,6 @@
 .pcb-settings .pcb-own { flex: 1 1 auto; min-height: 0; }
 .pcb-note { margin: 0 0 6px; font: 700 14px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 .ir-deep-set tr > th:only-child { white-space: normal; }
-.pcb-settings td { width: 48%; }
 .pcb-settings th { white-space: normal; overflow-wrap: anywhere; }
 
 /* a key that opens what the module's settings have elsewhere */
@@ -169,19 +168,30 @@
 .pcb-host .tcr-scale { font-size: 12px; color: inherit; }
 .pcb-host :is(.ir-deep-set, .pcb-back) { scrollbar-width: thin; scrollbar-color: currentColor transparent; overflow-x: hidden; }
 
-/* a long value: the name above, its screen the whole width of the row */
-.ir-deep-set tr:has(.ir-deep-wide) { display: grid; grid-template-columns: minmax(0, 1fr); }
-.ir-deep-set tr:has(.ir-deep-wide) th { border-bottom: 0; padding-bottom: 0; }
-.ir-deep-set tr:has(.ir-deep-wide) td { width: auto; }
-.ir-deep-wide { width: 100%; box-sizing: border-box; }
+/* each setting is a row of two; a long value has its name above and the whole width for its screen */
+.pcb-settings .ir-deep-set :is(table, tbody) { display: block; }
+.pcb-settings .ir-deep-set tr { display: grid; grid-template-columns: minmax(0, 1fr) 48%; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.pcb-settings .ir-deep-set :is(th, td) { width: auto; border-bottom: 0; }
+.pcb-settings .ir-deep-set tr:is(.pcb-flags, :has(.ir-deep-wide)) { grid-template-columns: minmax(0, 1fr); }
+.ir-deep-set tr:has(.ir-deep-wide) th { padding-bottom: 0; }
+.ir-deep-wide { display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
 /* keys beside each other */
-.pcb-flags td { text-align: left; }
-.ir-deep-set .pcb-flags .wbs-key { width: calc(25% - 4px); height: 36px; margin: 2px; padding: 0 2px; font-size: 12px; line-height: 1.05; white-space: normal; }
+.pcb-settings .ir-deep-set .pcb-flags td { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.ir-deep-set .pcb-flags .wbs-key { width: 100%; height: 36px; margin: 0; padding: 0 2px; font-size: 12px; line-height: 1.05; white-space: normal; }
 /* the RECEIVER, in the ink of the board */
-.pcb-host .ir-tx, .pcb-host .ir-tx.ir-tx-note { color: #fff; font: 700 12px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: normal; }
-.pcb-host .ir-tx.ir-tx-err { color: #ffd1c9; }
+.pcb-host .ir-rx::before { color: inherit; font-size: 12px; }
+.pcb-host .ir-tx, .pcb-host .ir-tx.ir-tx-note { color: inherit; font: 700 12px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: normal; }
+.pcb-host .ir-tx.ir-tx-err { color: inherit; text-decoration: underline; }
 .pcb-host .ir-rx :is(.dm-select.dm-disabled, .ir-rx-pick:disabled) { opacity: 1; }
 /* no curve and nothing of the face: the signal path has the room */
-.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path li { min-height: 96px; font-size: 15px; }
-.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path .pcb-end { min-height: 60px; min-width: 60px; border-radius: 30px; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path li { min-height: 96px; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path .pcb-end { min-height: 46px; }
 .pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path .pcb-main { min-height: 190px; }
+/* the seven boxes of an insert: closer, so that the longest name has its room */
+.pcb-path:has(li:nth-child(7)) li { margin-left: 15px; padding: 4px 2px; font-size: 12px; letter-spacing: 0; }
+.pcb-path:has(li:nth-child(7)) li:first-child { margin-left: 0; }
+.pcb-path:has(li:nth-child(7)) li + li::before { width: 13px; }
+.pcb-path:has(li:nth-child(7)) .pcb-end { min-width: 38px; min-height: 38px; }
+.pcb-front .pcb-path:has(li:nth-child(7)) .pcb-main b { font-size: 18px; }
+.pcb-front .pcb-path:has(li:nth-child(7)) .pcb-main small { font-size: 11.5px; overflow-wrap: anywhere; }
+.pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path:has(li:nth-child(7)) .pcb-main small { font-size: 13px; }
