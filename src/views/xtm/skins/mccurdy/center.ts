@@ -197,6 +197,22 @@ export function renderMcCurdyCaCenter(): string {
 
           <!-- Solid Black Index Line pointing at 9 o'clock (aligned with skirt pointer) -->
           <line x1="-4" y1="0" x2="-40" y2="0" stroke="#141517" stroke-width="3" stroke-linecap="round"/>
+          <!-- British Ward Beck: the red Marconi knob with two wings (user, 2026-12-17). Only css/themes/wbs-uk.css shows it.
+               Its white line points at 9 o'clock, as the index line above. -->
+          <g class="mc-uk-wing" display="none" stroke="none">
+            <defs>
+              <linearGradient id="mc_uk_wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8323a"/><stop offset="0.45" stop-color="#75161d"/><stop offset="1" stop-color="#3a080c"/></linearGradient>
+              <linearGradient id="mc_uk_crown" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4525a"/><stop offset="0.5" stop-color="#a8222b"/><stop offset="1" stop-color="#6b1118"/></linearGradient>
+              <radialGradient id="mc_uk_cap" cx="0.4" cy="0.35" r="0.65"><stop offset="0" stop-color="#cc474f"/><stop offset="0.6" stop-color="#a01f28"/><stop offset="1" stop-color="#701219"/></radialGradient>
+            </defs>
+            <circle r="92" fill="#cbd5e1" fill-opacity="0.22" stroke="#8b98a6" stroke-width="1.6"/>
+            <ellipse cx="2" cy="5" rx="88" ry="60" fill="#05080c" fill-opacity="0.4"/>
+            <g fill="url(#mc_uk_wall)" stroke="#16070a" stroke-width="1.6"><rect x="-90" y="-22" width="180" height="44" rx="7"/><circle r="56"/></g>
+            <g fill="url(#mc_uk_crown)"><rect x="-86" y="-18" width="172" height="36" rx="5"/><circle r="52"/></g>
+            <circle r="44" fill="url(#mc_uk_cap)" stroke="#4a0c12" stroke-width="2.4"/>
+            <path d="M-31-31A44 44 0 0 1 31-31" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M-87-2.6L-47-2.2L-47 2.2L-87 2.6Z" fill="#f8fafc"/>
+          </g>
         </g>
       </g>
 
