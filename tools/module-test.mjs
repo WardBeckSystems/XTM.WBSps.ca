@@ -58,6 +58,10 @@
  *   away      { selector: text }: the Tap shut out in the page for 2.5 s (its polls fail, as with a stopped Tap), then
  *             each selector in the stage must show `text` on its dot matrix (data-dm), e.g. the M475A's NO TAP;
  *             checked before the presses (an alarm a press leaves would cover it)
+ *   mock      { path: reply }: GETs of these Tap paths get this JSON in the page (no Tap needed), from then to the end of
+ *             the view; `store` { key: value } goes into localStorage first; then, within 12 s, each selector in `says`
+ *             { selector: text } must show the text on its dot matrix, and `never` (a regular expression) must match no
+ *             text of the modules. Put such a view after the others, with "golden": false (it leaves its state behind)
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
  *             not aria-pressed; `live`: the key is only enabled by a Tap's answer (a TX-8 transmitter), so it is not
@@ -407,12 +411,13 @@ function pageScript(plan, golden = false) {
   const ok = () => Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
   const f0 = window.fetch.bind(window);
   // a press test shuts the Tap out: every request to it fails in the page, as a stopped Tap's would
-  let tapDown = false;
+  let tapDown = false, mock = null;
   const isTap = (u) => /^https?:\\/\\/(localhost|127\\.0\\.0\\.1):8467\\//.test(u);
   window.fetch = (input, init) => {
     const url = String(typeof input === 'string' || input instanceof URL ? input : input.url);
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     if (tapDown && isTap(url)) return Promise.reject(new TypeError('Failed to fetch (the Tap shut out by the test)'));
+    if (mock && isTap(url) && method === 'GET' && mock[new URL(url).pathname]) return Promise.resolve(new Response(JSON.stringify(mock[new URL(url).pathname]), { headers: { 'Content-Type': 'application/json' } }));
     if (method !== 'GET' && method !== 'HEAD') { blocked.push(method + ' ' + url.replace(/^https?:\\/\\/[^/]+/, '')); return ok(); }
     if (/\\/api\\/statebase/.test(url)) return new Promise(() => {});
     return f0(input, init);
@@ -502,6 +507,18 @@ function pageScript(plan, golden = false) {
         else if (el.dataset.dm !== want) fails.push('away: ' + sel + ' says "' + (el.dataset.dm ?? el.dataset.dmAlarm ?? '') + '", want "' + want + '"');
       }
       tapDown = false;
+    }
+    if (p.mock) {
+      for (const [k, v] of Object.entries(p.store || {})) localStorage.setItem(k, JSON.stringify(v));
+      mock = p.mock;
+      const wrong = () => Object.entries(p.says || {}).flatMap(([sel, want]) => { const el = st.querySelector(sel), dm = el && (el.dataset.dm ?? el.dataset.dmAlarm ?? ''); return dm === want ? [] : ['mock: ' + sel + (el ? ' says "' + dm + '"' : ' is not there') + ', want "' + want + '"']; });
+      for (let t = 0; t < 24 && wrong().length; t++) await sleep(500);
+      fails.push(...wrong());
+      if (p.never) for (const m of [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].filter(shows)) {
+        const hit = new RegExp(p.never, 'i').exec(m.textContent || '');
+        if (hit) fails.push('mock: ' + model(m) + ' shows "' + hit[0] + '"');
+      }
+      mock = null;
     }
     for (const k of p.press || []) {
       if (k.live && golden) { skipped.push(p.view + ': ' + k.click + ' not pressed (it wants a Tap, blocked by --golden)'); continue; }
