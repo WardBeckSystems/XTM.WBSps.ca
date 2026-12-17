@@ -165,7 +165,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    `#meinberg2` (2026-12-16, the same repo): CELL-GNSS 300 and SYS-CLK 100, the phone's GNSS time, its 1PPS and the
    comparison with NTP; the MEINBERG badge of each bucket opens the other.
    **TIMER** (TIMING, 2026-12-12; Timer.WBSps.ca): the UP/DOWN TIMER after the SPOG dual timer, two modules two wide,
-   UDT-A and UDT-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
+   M752U-A and M752U-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
    UP / DN, the rate and what the last key did, never the count twice) over a 4 × 5 keypad of the INTERCOM modules' black
    keys, the SHIFT legend small over each, lamps in SHIFT / INPUT / PRESET / START/STOP. The TAP runs both (wbs-timer,
    /api/timer) and sends each as LTC on wbs-ltc-timer-a / -b: up runs forward, down each frame one less, stopped the one
