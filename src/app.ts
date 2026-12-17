@@ -78,7 +78,7 @@ export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
   startStatebase();
   startRackReport(); // the rack on screen, told to the TAP for its BCP-008 status (NMOS-BCP-008.WBSps.ca)
-  // ?tcr: the TC-R reader popped out, a big dot-matrix screen and nothing else
+  // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else
   if (TCRC_PAGE) { mountTcrcPage(); return; } // /tcrc: the two receivers compared
   if (TCR_PAGE) { mountTcrPage(); return; }
   // no page-side tally scan (user, 2026-12-10: "those scan shall be done in the back end … on the rust", "never ever
