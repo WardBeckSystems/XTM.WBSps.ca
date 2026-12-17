@@ -8,7 +8,7 @@
  * A face without one opens an empty board, and a guide that names a key the face does not have sends a beginner nowhere.
  *
  *   always       each repo has a module.json; the form of each card; archive and from are keys of
- *                public/module-lineage.json; core.path is in this checkout when the repo is; public/module-cards.json is
+ *                public/module-lineage.json, or the public folder or page of a product; core.path is in this checkout when the repo is; public/module-cards.json is
  *                up to date; the rule of the guides
  *   --dir BUILD  the page in headless Chrome, the Tap blocked: every view and tab is opened. A face without a card, a card
  *                without a face, and a word in capitals in a guide that is not on the face, are faults
@@ -76,6 +76,7 @@ export const faceWords = (step) => words(step).slice(1).flatMap((w) => w.split(/
 
 // ---------------------------------------------------------------- one card
 
+const GITHUB = /^[\w.-]+\/[\w.-]+$/;
 const KEYS = ['model', 'name', 'foot', 'does', 'view', 'archive', 'from', 'core', 'engine', 'meter', 'io', 'guide'];
 /** What is wrong with the card, without a browser or the network. `here`: GitHub name → folder in this checkout. */
 export function cardFaults(c, { lineage, here, root = ROOT }) {
@@ -85,14 +86,19 @@ export function cardFaults(c, { lineage, here, root = ROOT }) {
   if (c.model !== null && !text(c.model)) out.push('"model" is not a text or null');
   for (const k of ['name', 'does', 'view']) if (!text(c[k])) out.push(`no "${k}"`);
   if ('foot' in c && ![c.foot].flat().every(text)) out.push('"foot" is not a text or a list of texts');
-  for (const k of ['archive', 'from']) if (c[k] != null && !lineage[c[k]]) out.push(`${k} ${c[k]} is not in ${LINEAGE}`);
+  for (const k of ['archive', 'from']) {
+    const a = c[k];
+    if (a == null || (k === 'archive' && a === 'unpublished')) continue;
+    if (typeof a === 'string') { if (!lineage[a]) out.push(`${k} ${a} is not in ${LINEAGE}`); }
+    else if (!(GITHUB.test(a.repo ?? '') && text(a.path) && !a.page) && !(/^https:\/\/(www\.)?wbsps\.ca\/./.test(a.page ?? '') && !a.repo)) out.push(`"${k}" is not a key of ${LINEAGE}, { repo: "owner/name", path } or { page: "https://wbsps.ca/…" }`);
+  }
   if (c.archive && c.from) out.push('both "archive" and "from": a card of an archive module descends from no other');
-  if (!c.core || !/^[\w.-]+\/[\w.-]+$/.test(c.core.repo ?? '') || !text(c.core.path) || !('crate' in c.core)) out.push('"core" is not { repo: "owner/name", path, crate }');
+  if (!c.core || !GITHUB.test(c.core.repo ?? '') || !text(c.core.path) || !('crate' in c.core)) out.push('"core" is not { repo: "owner/name", path, crate }');
   else {
     const dir = here.get(c.core.repo);
     if (dir !== undefined && !existsSync(join(root, dir, c.core.path))) out.push(`dead path: ${c.core.repo} has no ${c.core.path}`);
   }
-  if (c.engine && !(text(c.engine.plugin) && (text(c.engine.device) || c.engine.device === null))) out.push('"engine" is not { plugin, device } or null (device null: the plugin lists no devices)');
+  if (c.engine && !(text(c.engine.plugin) && (c.engine.device === null || ([c.engine.device].flat().length && [c.engine.device].flat().every(text))))) out.push('"engine" is not { plugin, device } or null (device: a glob, a list of globs, or null when the plugin lists no devices)');
   if ('meter' in c && (c.meter !== 'page' || c.engine)) out.push('"meter" is only "page", for a module without an engine');
   for (const k of ['in', 'out']) if (!['audio', 'data', 'none'].includes(c.io?.[k])) out.push(`io.${k} is not audio, data or none`);
   return [...out, ...guideFaults(c.guide)];
@@ -238,16 +244,25 @@ export function linksOf(cards, lineage) {
   const m = new Map(), add = (repo, path) => { if (!m.has(repo)) m.set(repo, new Set()); if (path) m.get(repo).add(path); };
   for (const c of cards) {
     if (c.core?.repo && c.core.path) add(c.core.repo, c.core.path);
-    for (const k of [c.archive, c.from]) if (k && lineage[k]?.github) add(lineage[k].github.replace('https://github.com/', ''));
+    for (const k of [c.archive, c.from]) {
+      if (k?.repo) add(k.repo, k.path);
+      else if (lineage[k]?.github) add(lineage[k].github.replace('https://github.com/', ''));
+    }
   }
   return m;
+}
+/** Each page that a card links to opens for anybody: asked without a token. `open(url)` → its status. */
+export async function pageFaults(cards, open) {
+  const pages = new Set(cards.flatMap((c) => [c.archive?.page, c.from?.page]).filter(Boolean)), out = [];
+  for (const url of pages) { const s = await open(url); if (s !== 200) out.push(`dead page: ${url} (${s})`); }
+  return out;
 }
 /** The engine of each card in a list of plugins (GET /api/plugins). */
 export function engineFaults(cards, plugins) {
   return cards.filter((c) => c.engine).flatMap((c) => {
     const p = plugins.find((x) => x.name === c.engine.plugin);
     if (!p) return [`${c.repo}: ${nameOf(c)}: the Tap has no plugin ${c.engine.plugin}`];
-    return c.engine.device === null ? (p.devices?.length ? [`${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has devices, the card names none`] : []) : p.devices?.some((d) => isDevice(c.engine.device, d.id)) ? [] : [`${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has no device ${c.engine.device}`];
+    return c.engine.device === null ? (p.devices?.length ? [`${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has devices, the card names none`] : []) : [c.engine.device].flat().filter((g) => !p.devices?.some((d) => isDevice(g, d.id))).map((g) => `${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has no device ${g}`);
   });
 }
 
@@ -275,6 +290,12 @@ async function selfTest() {
     ['an exception without a reason', faceFaults([ok, { ...ok, model: 'M998' }], [face], [{ card: 'M998' }]), 'no "why"'],
     ['a dead path', one({ core: { ...ok.core, path: 'no/such/folder' } }), 'dead path'],
     ['an archive key that is not there', one({ archive: 'M1' }), 'archive M1 is not in'],
+    ['the folder of a product', one({ archive: { repo: 'a/b', path: 'POD16' } }), null],
+    ['a product without a public document', one({ archive: 'unpublished' }), null],
+    ['an archive that is no target', one({ archive: { repo: 'a/b' } }), '"archive" is not a key'],
+    ['a product folder that is gone', await linkFaults(linksOf([{ ...ok, core: null, archive: { repo: 'a/b', path: 'y' } }], {}), ask({ 'a/b': good })), 'a/b has no y'],
+    ['a dead page', await pageFaults([{ ...ok, archive: { page: 'https://wbsps.ca/x.html' } }], async () => 404), 'dead page'],
+    ['one of two device globs that names nothing', engineFaults([{ ...ok, engine: { plugin: 'a566', device: ['ch*', 'bus*'] } }], [{ name: 'a566', devices: [{ id: 'ch1' }] }]), 'no device bus*'],
     ['a field that is missing', one({ does: '' }), 'no "does"'],
     ['a guide that is too short', g('PICK a key.', 'WATCH it.'), '2 steps'],
     ['a step that is too long', g('PICK a key.', 'PUSH the one key that you see at the left.', 'WATCH it.'), '10 words'],
@@ -316,7 +337,7 @@ async function main() {
     faults.push(...lost, ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], !o.views && !lost.length));
     seen = `, ${faces.length} kinds of face`;
   }
-  if (o.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub));
+  if (o.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub), ...await pageFaults(cards, async (url) => (await fetch(url)).status));
   if (o.tap) for (const f of engineFaults(cards, await (await fetch(new URL('/api/plugins', o.tap))).json())) {
     if (f.includes('has no plugin')) faults.push(f); else console.log(`· ${f}`); // (an insert is a device only while it runs)
   }

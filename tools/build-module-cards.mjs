@@ -11,11 +11,13 @@
  *   name     the name of the module
  *   foot     only when one model number (or none) has more than one face: the text at the foot of this card's faces
  *   does     what it does, in a few words; view: the view that shows it
- *   archive  the key of the same module in public/module-lineage.json; from: the archive module it descends from
+ *   archive  the key of the same module in public/module-lineage.json; from: the archive module it descends from. A product
+ *            that is no console module (a POD, an AMS) is not in that file: then { repo, path } of its folder on GitHub, or
+ *            { page } on wbsps.ca, that anybody can open. archive "unpublished": a product without a public document
  *   core     { repo, path, crate }: the code that does the work, on GitHub; crate null when it is not Rust
  *   engine   { plugin, device }: the entry of GET /api/plugins and a glob (*) on the id of its devices; a glob that ends
  *            in ".*" also takes the first copy, which has no number (M462.* → M462, M462.2; not M462A). device null: the
- *            plugin lists no devices. engine null: no engine in the Tap; a module that lives only in the page may then
+ *            plugin lists no devices. More than one kind: a list of globs (["ch*", "bus*"]). engine null: no engine in the Tap; a module that lives only in the page may then
  *            carry "meter": "page"
  *   io       { in, out }: audio, data or none
  *   guide    the steps (the rule: tools/check-module-cards.mjs)
@@ -86,8 +88,9 @@ export function cardFor(cards, face) {
   return pick(hit) ?? (model ? pick(list.filter((c) => !c.foot)) : null) ?? null;
 }
 
-/** Whether the device id is one that `glob` (engine.device) names. The rule is in the head of this file. */
+/** Whether the device id is one that `glob` (engine.device, one glob or a list) names. The rule is in the head of this file. */
 export function isDevice(glob, id) {
+  if (Array.isArray(glob)) return glob.some((g) => isDevice(g, id));
   const body = glob.replace(/\.\*$/, '').split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
   return new RegExp(`^${body}${glob.endsWith('.*') ? '(\\..*)?' : ''}$`, 'i').test(id);
 }

@@ -45,7 +45,8 @@ Four keys sit at the foot of CIRCUIT on every board, in this order:
 4. **CLOSE**.
 
 A new XTM module has no archive document. Its ARCHIVE key is dim and says `NEW MODULE`; it never opens a wrong page. When
-it descends from an archive module, the key opens that one and says so: `FROM M470`.
+it descends from an archive module, the key opens that one and says so: `FROM M470`. A real Ward-Beck product that has no
+public document says `NOT PUBLISHED YET`, dim: it is not new.
 
 Rules:
 
@@ -112,6 +113,13 @@ Each module repo gets one file, `module.json`. The board, the README and the che
 ```
 
 - `archive`: the key in `public/module-lineage.json`. `from`: the archive module that it descends from.
+  - A product that is no console module (a POD, an AMS) is not in that file. Then `archive` (or `from`) is the folder of the
+    product, `{ "repo": "WardBeckSystems/PRODUCTS.PODS", "path": "POD16" }`, or a page, `{ "page": "https://wbsps.ca/…" }`.
+    The key shows the last part of the path, without `.html`: `POD16`.
+  - Only a target that anybody can open. A private repo is none: look for the public page of the same product.
+  - A product with no public document: `"archive": "unpublished"`. The key reads `NOT PUBLISHED YET`.
+  - Only when the archive proves that it was a product. No proof: `null` (`NEW MODULE`). Never guess.
+- `engine.device`: a glob on the ids of the devices, or a list when the module has more than one kind: `["ch*", "bus*"]`.
 - `io`: `audio`, `data` or `none`.
 - `model` is null for a face with no model number; then `name` is the text at its foot.
 - `foot`: the text at the foot of the face, when more than one face has the same model number.
