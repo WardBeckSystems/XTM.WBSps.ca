@@ -11,7 +11,8 @@
  *                public/module-lineage.json, or the public folder or page of a product; core.path is in this checkout when the repo is; public/module-cards.json is
  *                up to date; the rule of the guides
  *   --dir BUILD  the page in headless Chrome, the Tap blocked: every view and tab is opened. A face without a card, a card
- *                without a face, and a word in capitals in a guide that is not on the face, are faults
+ *                without a face, a word in capitals in a guide that is not on the face, and a name at the foot that
+ *                does not fit its place ("ECHO CANC…"), are faults
  *   --external   GitHub: each linked repo is public and has the path (the token: GITHUB_TOKEN, else `gh auth token`)
  *   --tap URL    GET /api/plugins of a Tap: the plugin that the card names is there; a device that is not
  *                there is only told (an insert is a device only while it runs). Not in CI
@@ -123,6 +124,10 @@ export function repoFaults({ path, repo, inside }) {
 
 // ---------------------------------------------------------------- the faces
 
+/** In the page: waits until every module of the stage came out from its mask and the names at the foot are laid out (src/app/rack-ratio.ts). */
+const LAID = (id) => `(async () => { const st = document.getElementById(${JSON.stringify(id)}), frame = () => new Promise((r) => requestAnimationFrame(r));
+  for (const t0 = Date.now(); st && Date.now() - t0 < 5000 && (st.matches('.rack-revealing') || [...st.querySelectorAll('.rack-mask, .wbs-mod-does:not([data-does])')].some((e) => e.offsetWidth && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })));) await frame();
+  await frame(); await frame(); await frame(); })()`;
 /** In the page: every module face of a stage, its model, the text at its foot and the words on it. */
 const FACES = (id) => `(() => {
   const st = document.getElementById(${JSON.stringify(id)}); if (!st) return [];
@@ -147,12 +152,17 @@ const FACES = (id) => `(() => {
     for (const g of rows.values()) for (const y of new Set(g.map((x) => x[2]))) out.add(clean(g.filter((x) => x[2] === y).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join('')));
     return [...out].filter(Boolean);
   };
+  // The parts of a name at the foot that are wider than their place: the browser ends them in "…" (src/modules/foot-title.ts)
+  const cut = (foot) => !foot?.offsetWidth ? [] : (foot.matches('.does-split') ? [...foot.children] : [foot]).filter((p) => {
+    const cs = getComputedStyle(p), width = parseFloat(cs.width), text = document.createRange(); text.selectNodeContents(p);
+    return text.getBoundingClientRect().width / (p.getBoundingClientRect().width / width || 1) > width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.1;
+  }).map((p) => clean(p.textContent));
   // (the modules of the DMF page are drawn in one SVG: a number at the top and a name at the foot for each, in the same order)
   const svg = st.querySelector('.pg-svg'), feet = svg ? [...svg.querySelectorAll('.pg-head')] : [];
   const drawn = feet.length ? [...svg.querySelectorAll('.pg-model')].map((t, i) => ({ model: clean(t.textContent), foot: clean(feet[i]?.textContent), cls: 'pg-lane', tab: '', empty: false, words: [...svg.querySelectorAll('text')].map((x) => clean(x.textContent)) })) : [];
   return [...drawn, ...[...st.querySelectorAll('.wbs-mod, .dv-m498, .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter((m) => !m.matches('.rack-blank, .rack-gap')).map((m) => {
     const top = m.querySelector(TOP), foot = m.querySelector('.wbs-mod-does, .dbfs-foot');
-    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
+    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, cut: cut(foot), cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
   })];
 })()`;
 
@@ -169,10 +179,11 @@ async function findFaces(dir, views, looks, jobs) {
       for (let j = todo.shift(); j; j = todo.shift()) {
         const page = await openLook(chrome, `http://127.0.0.1:${server.address().port}/`, j.look, false);
         const add = async () => {
+          await page.run(LAID(VIEWS[j.view]));
           for (const f of await page.run(FACES(VIEWS[j.view]))) {
             if (f.empty) continue; // (a strip of a tab that was not opened: it is built when it shows)
             const key = [j.view, f.model, f.foot, f.card].join('|'), was = all.get(key);
-            if (was) was.words = [...new Set([...was.words, ...f.words])]; else all.set(key, { view: j.view, look: j.look, ...f });
+            if (was) { was.words = [...new Set([...was.words, ...f.words])]; if (!was.cut?.length && f.cut?.length) Object.assign(was, { cut: f.cut, look: j.look }); } else all.set(key, { view: j.view, look: j.look, ...f });
           }
         };
         try {
@@ -223,6 +234,9 @@ export function faceFaults(cards, faces, allow, opened = () => true) {
   for (const a of allow) if (!a.why) out.push(`${ALLOW}: no "why": ${JSON.stringify(a)}`);
   return out;
 }
+
+/** The names at the foot of a face that are cut short. */
+export const cutFaults = (faces) => faces.filter((f) => f.cut?.length).map((f) => `the name at the foot is cut: ${f.view} (${f.look}): ${f.model || '(no number)'} "${f.foot}": ${f.cut.join(', ')}`);
 
 // ---------------------------------------------------------------- GitHub and the Tap
 
@@ -297,6 +311,7 @@ async function selfTest() {
     ['a word that is not on the face', faceFaults([{ ...ok, guide: [...ok.guide, 'WATCH the LEVER.'] }], [face], []), 'LEVER is not on the face'],
     ['a face that says its card (data-card), its foot a word of the user', faceFaults([{ ...ok, foot: 'PAGES' }, { ...ok, name: 'Glass' }], [{ ...face, foot: 'PAGES', card: 'Glass' }, { ...face, foot: 'PAGES' }], []), null],
     ['a data-card that no card has', faceFaults([ok], [face, { ...face, card: 'Glass' }], []), 'a face without a card'],
+    ['a name at the foot that is cut', cutFaults([face, { ...face, look: 'apk', foot: 'ECHO CANCELLER', cut: ['ECHO CANCELLER'] }]), 'the name at the foot is cut: trim (apk): M425 "ECHO CANCELLER"'],
     ['an exception that nothing uses', faceFaults([ok], [face], [{ card: 'M1', why: 'x' }]), 'not used'],
     ['an exception without a reason', faceFaults([ok, { ...ok, model: 'M998' }], [face], [{ card: 'M998' }]), 'no "why"'],
     ['a dead path', one({ core: { ...ok.core, path: 'no/such/folder' } }), 'dead path'],
@@ -345,7 +360,7 @@ async function main() {
   if (o.dir) {
     const { faces, faults: lost } = await findFaces(resolve(o.dir), o.views?.split(','), o.looks.split(','), Number(o.jobs));
     if (o.faces) writeFileSync(o.faces, JSON.stringify(faces));
-    faults.push(...lost, ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (v) => !lost.length && v !== 'tap' && (!o.views || o.views.split(',').includes(v))));
+    faults.push(...lost, ...cutFaults(faces), ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (v) => !lost.length && v !== 'tap' && (!o.views || o.views.split(',').includes(v))));
     seen = `, ${faces.length} kinds of face`;
   }
   if (o.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub), ...await pageFaults(cards, async (url) => (await fetch(url)).status));
