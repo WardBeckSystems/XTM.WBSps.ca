@@ -122,7 +122,7 @@ function pathHtml(o: Open): string {
 
 /** Gives the guide: the steps of the card. */
 const guideHtml = (c: Card | null): string =>
-  `<p class="pcb-does">${esc(c?.does || c?.name || '')}</p>${c?.guide?.length ? `<ol class="pcb-steps">${c.guide.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}`;
+  `<p class="pcb-does">${esc(c?.does || c?.name || '')}</p>${c?.guide?.length ? `<ol class="pcb-steps notranslate">${c.guide.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '<p class="mp-none">NO GUIDE YET</p>'}`;
 
 /** Gives the four keys at the foot of CIRCUIT. `a`: the archive module and whether the module only descends from it. */
 function keysHtml(c: Card | null, a: Archive | null): string {
@@ -131,7 +131,7 @@ function keysHtml(c: Card | null, a: Archive | null): string {
     : `<button type="button" class="wbs-key" data-pcb-key="${key}" disabled><b>${top}</b><small>${esc(sub)}</small></button>`);
   const core = c?.core?.repo ? `https://github.com/${c.core.repo}${c.core.path ? `/tree/main/${c.core.path}` : ''}` : undefined;
   return `<div class="pcb-keys">${link('archive', a?.href, 'ARCHIVE', a ? (a.from ? `FROM ${a.code}` : a.code) : 'NEW MODULE', `${a?.code}: its document of the preservation society`)}${
-    link('code', core, 'CODE', c?.core?.crate ?? c?.core?.repo?.split('/')[1]?.replace(/\.WBSps\.ca$/, '') ?? 'NOT LISTED', 'The core code of this module, on GitHub')}<button type="button" class="wbs-key" data-pcb-key="back" aria-pressed="false" title="The card edge, and the consoles it came from"><b>BACK END</b><small>CARD EDGE</small></button><button type="button" class="wbs-key" data-pcb-key="close" data-deep-close title="Back to the bucket (Escape, or hold the name again)"><b>CLOSE</b><small>ESC</small></button></div>`;
+    link('code', core, 'CODE', (c?.core?.crate ?? c?.core?.repo?.split('/')[1] ?? 'NOT LISTED').replace(/\.WBSps\.ca$/, '').replace(/^wbs-(?=.{13})/, ''), 'The core code of this module, on GitHub')}<button type="button" class="wbs-key" data-pcb-key="back" aria-pressed="false" title="The card edge, and the consoles it came from"><b>BACK END</b><small>CARD EDGE</small></button><button type="button" class="wbs-key" data-pcb-key="close" data-deep-close title="Back to the bucket (Escape, or hold the name again)"><b>CLOSE</b><small>ESC</small></button></div>`;
 }
 
 /** Gives one parameter of the engine as a row: its name, its value (the user can type it) and its range. */
@@ -149,12 +149,27 @@ function paramRow(p: Param, live: boolean): string {
   }
   return `<tr title="${esc(p.path)}"><th scope="row">${esc(name)}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
 }
+/** Gives the settings as rows. Keys beside each other in the list (SUB 1 … 8) share rows of four, their name on them, so a strip with thirty settings is not a page long. */
+function paramRows(ps: Param[], live: boolean): string {
+  let html = '';
+  for (let i = 0; i < ps.length; i++) {
+    let n = i;
+    while (ps[n]?.kind === 'bool') n++;
+    if (n - i < 2) { html += paramRow(ps[i]!, live); continue; }
+    html += `<tr class="pcb-flags"><td colspan="2">${ps.slice(i, n).map((p) => {
+      const name = p.label.split('·').slice(1).join('·').trim() || p.label;
+      return `<button type="button" class="wbs-key${p.value ? ' active' : ''}" data-pcb-param="${esc(p.path)}" aria-pressed="${!!p.value}" title="${esc(p.path)}"${p.set && live ? '' : ' disabled'}>${esc(name.replace(/ · /g, ' '))}</button>`;
+    }).join('')}</td></tr>`;
+    i = n - 1;
+  }
+  return html;
+}
 /** Gives the settings of a device; undefined when the module has none. */
 function settingsHtml(o: Open): string | undefined {
   const own = o.extra?.parts().settings;
   if (own !== undefined && !o.extra?.params) return own;
   if (!o.card?.engine) return own;
-  if (o.meters.params.length || own !== undefined) return `${own ?? ''}<table>${o.meters.params.map((p) => paramRow(p, !!o.meters.device)).join('')}</table>`;
+  if (o.meters.params.length || own !== undefined) return `${own ?? ''}<table>${paramRows(o.meters.params, !!o.meters.device)}</table>`;
   return o.meters.read ? undefined : o.meters.online ? '' : '<span class="dm-name pcb-state" data-pcb-says="NO TAP"></span>';
 }
 
@@ -199,7 +214,8 @@ function paint(): void {
     const io = m.dataset.io as 'in' | 'out', s: Side = o.meters.side(io);
     const bad = /^NO |^NOT /.test(s.state);
     // one word stands on the large screen, a name with its state or its level under it
-    setDotName(m.querySelector('.pcb-flow'), s.name || s.state, 8, s.name ? 'green' : 'red');
+    const said = s.name || s.state, long = said.length > 8; // on two lines then
+    setDotName(m.querySelector('.pcb-flow'), said, !long ? 8 : s.name ? Math.max(10, Math.min(18, Math.ceil(said.length / 2) + 3)) : 8, s.name ? 'green' : 'red', long ? 2 : 1);
     const top = s.dbs.reduce<number>((a, d) => Math.max(a, d ?? -120), -120);
     const state = m.querySelector<HTMLElement>('.pcb-state')!;
     state.toggleAttribute('hidden', !s.name);

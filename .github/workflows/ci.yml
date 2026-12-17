@@ -65,6 +65,37 @@ jobs:
         run: |
           node tools/check-looks.mjs --dir /tmp/build
           node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion
+      - name: Module cards (every face has a card, the words of each guide are on its face; Tap blocked)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node tools/check-module-cards.mjs --dir /tmp/build
       - name: Circuit boards (hold every module in every view, #164)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: npm run test:module-pcb -- --dir /tmp/build
+        run: npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
+      - name: The MONITORING key opens MONITORING (#159)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:monitoring-key -- --dir /tmp/build
+      # No device, a refused microphone, a cancelled share, a device that fails: meters at rest, NO INPUT, no tone (#162)
+      - name: Missing input (the four cases, Tap blocked)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:no-input -- --dir /tmp/build
+      # The launch ratchet (#99, agreed suggestion S9): the launch's element count and long-task total against the
+      # baseline committed in docs/perf-baseline.json; fail over +10 %, both numbers printed. It runs when the build
+      # did, even after a module test fails, so each check says its own result. Long tasks are noisy on a shared
+      # runner: the best of three launches counts (a real regression is over in all three; the element count is the same each time).
+      # Raise the baseline only with a reason: node tools/perf-launch.mjs --dir BUILD --write-baseline docs/perf-baseline.json --why "..."
+      - name: Launch perf against the baseline (Tap blocked)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          for try in 1 2 3; do
+            node tools/perf-launch.mjs --dir /tmp/build --baseline docs/perf-baseline.json --top 5 && exit 0
+            code=$?; [ "$code" -ne 1 ] && exit "$code"
+            echo "launch $try of 3 over the baseline"
+          done
+          exit 1
+      - name: Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: module-test
+          path: /tmp/module-test
+          retention-days: 7

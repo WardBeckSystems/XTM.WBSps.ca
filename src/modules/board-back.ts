@@ -10,6 +10,7 @@
  * The data is public/module-lineage.json (WBSps.ca tools/module_lineage.py), read on the first hold.
  * Used by: module-board.ts.
  */
+import { yearMark } from './deep-panel';
 
 /** The back end of a module, from module-lineage.json. */
 interface Back {
@@ -48,7 +49,7 @@ function edge(b: Back): string {
 
 /** Gives one link to a console, with its repository and the number of times the console names the module. */
 function consoleLink(c: Console, n?: number): string {
-  const name = c.year && !c.name.startsWith(String(c.year)) ? `${c.year} · ${c.name}` : c.name;
+  const name = c.year && !c.name.startsWith(String(c.year)) ? `${yearMark(+c.year)} · ${c.name}` : c.name;
   return `<li><a href="${esc(c.site)}" target="_blank" rel="noopener">${esc(name)}</a>${c.github ? ` <a class="mp-gh" href="${esc(c.github)}" target="_blank" rel="noopener" title="its repo on GitHub">REPO</a>` : ''}${n && n > 1 ? `<small title="named ${n} times there">×${n}</small>` : ''}</li>`;
 }
 

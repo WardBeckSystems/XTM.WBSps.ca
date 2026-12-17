@@ -10,6 +10,7 @@
  *   - GUIDE has a title, and 3 to 7 steps of at most 8 words when the module has a card,
  *   - CIRCUIT has the keys ARCHIVE, CODE, BACK END and CLOSE; ARCHIVE and CODE are links, or they are off,
  *   - nothing on it is cut off, and no text on it is smaller than 9 px on the screen,
+ *   - it is the board of the module that was held,
  *   - the address names it, and after it closes the bucket is as it was and the focus is on the name.
  *   Then it counts the requests for meters after the boards closed: there must be none.
  *
@@ -26,6 +27,7 @@
  *     node tools/check-module-pcb.mjs --dir /tmp/build                                  # every module, two looks
  *     node tools/check-module-pcb.mjs --dir /tmp/build --views filters --looks all --only M462 --shots /tmp/shots
  *     node tools/check-module-pcb.mjs --dir /tmp/build --no-tap                          # as with no Tap
+ *     node tools/check-module-pcb.mjs --dir /tmp/build --looks wbs-ca --list             # only the names that it would hold
  *
  * Exit: 0 every board is standard, 1 a fault, 2 a usage or start error.
  * Related: tools/check-looks.mjs (its Chrome and its server), tools/build-module-cards.mjs (the cards)
@@ -35,7 +37,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { LOOKS, openLook, serve, startChrome, VIEWS } from './check-looks.mjs';
 
-const { values: o } = parseArgs({ options: { dir: { type: 'string' }, views: { type: 'string', default: 'all' }, looks: { type: 'string', default: 'wbs-ca,apk' }, only: { type: 'string' }, shots: { type: 'string' }, size: { type: 'string', default: '1600x1000' }, 'no-tap': { type: 'boolean' }, back: { type: 'boolean' } } });
+const { values: o } = parseArgs({ options: { dir: { type: 'string' }, views: { type: 'string', default: 'all' }, looks: { type: 'string', default: 'wbs-ca,apk' }, only: { type: 'string' }, shots: { type: 'string' }, size: { type: 'string', default: '1600x1000' }, 'no-tap': { type: 'boolean' }, back: { type: 'boolean' }, list: { type: 'boolean' } } });
 if (!o.dir) { console.error('--dir: the folder of a build'); process.exit(2); }
 const dir = resolve(o.dir), [width, height] = o.size.split('x').map(Number);
 const only = o.only?.split(','), looks = o.looks === 'all' ? LOOKS : o.looks.split(','), views = o.views === 'all' ? Object.keys(VIEWS) : o.views.split(',');
@@ -57,7 +59,7 @@ const plugins = () => {
   }
   return [...by].map(([name, d]) => ({ name, endpoints: [], devices: [...d.values()] }));
 };
-const param = (module, path, label, more) => ({ path: `${module}/${path}`, label: `${module.toUpperCase()} · ${label}`, module, set: { path: `/api/${module}`, body: '{"x": $v}' }, rev: 1, ...more });
+const param = (of, path, label, more) => ({ path: `${of}/${path}`, label: `${of.toUpperCase()} · ${label}`, module: of.split('/')[0], set: { path: `/api/${of.split("/")[0]}`, body: '{"x": $v}' }, rev: 1, ...more });
 let meters = 0;
 /** What the page sent with a POST, and the part of it that a view sends by itself, before a board opened. */
 const posts = new Set(), usual = new Set();
@@ -68,7 +70,7 @@ function tap(url, method) {
   switch (url.pathname) {
     case '/api/plugins': meters++; return plugins().filter((p) => !q.get('plugin') || p.name === q.get('plugin'));
     case '/api/racks/flows': return { flows: FLOWS };
-    case '/api/params': if (!m) return undefined; meters++; return { rev: 1, params: [param(m, 'enable', 'ENABLE', { kind: 'bool', value: true }), param(m, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), param(m, 'src', 'INPUT', { kind: 'text', value: 'TEST TONE' })] };
+    case '/api/params': { if (!m) return undefined; meters++; const of = q.get('path')?.split(',')[0] ?? m; return { rev: 1, params: [param(of, 'enable', 'ENABLE', { kind: 'bool', value: true }), param(of, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), param(of, 'src', 'INPUT', { kind: 'text', value: 'wbs-flow-tone-transmitter' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => param(of, `sub/${n}`, `SUB ${n}`, { kind: 'bool', value: n % 2 === 0 }))] }; }
     case '/api/mxl/explorer/flow': {
       meters++;
       const f = FLOWS.find((x) => x.id === q.get('flow'));
@@ -81,9 +83,10 @@ function tap(url, method) {
 // ---- in the page
 /** The modules with a name that show now (one for each name), as marks on them; `all` also those of a tab not shown. */
 const FIND = `(stage)=>{
-  const M='.wbs-mod:not(.rack-blank,.rack-gap,.ir-pcb),.dv-m498:not(.rack-blank),.dbfs-frame',T=':scope > :is(.wbs-mod-top,.dv-m498-top) > span:last-child:not(:first-child)';
+  const M='.wbs-mod:not(.rack-blank,.rack-gap,.ir-pcb),.dv-m498:not(.rack-blank),.dbfs-frame-graph',T=':scope > :is(.wbs-mod-top,.dv-m498-top) > span:last-child:not(:first-child)';
   const s=document.getElementById(stage),out=[],none=[];
   const seen=window.PCB_SEEN??=new Set();
+  document.querySelectorAll('[data-pcb-test]').forEach(e=>delete e.dataset.pcbTest);
   for(const m of s.querySelectorAll(M)){
     if(m.parentElement.closest(M)||!m.offsetWidth)continue;
     const t=m.querySelector(T),n=t?.textContent.trim()?t:m.querySelector(':scope > .wbs-mod-does,:scope > .dbfs-foot > span');
@@ -95,7 +98,7 @@ const FIND = `(stage)=>{
     seen.add(key);
     n.dataset.pcbTest=out.length;out.push(k)
   }
-  return {out,none,pages:+(s.dataset.rackPages||1),page:+(s.dataset.rackPage||0)}}`;
+  return {out,none}}`;
 const LOOK = `async()=>{
   const h=document.querySelector('.pcb-host');if(!h)return {faults:['no board opened']};
   const f=[],bad=(s)=>f.push(s),bs=[...h.querySelectorAll('[data-board]')].filter(b=>!b.hidden);
@@ -116,6 +119,10 @@ const LOOK = `async()=>{
   const ks=[...h.querySelectorAll('.pcb-circuit .pcb-keys > *')],kt=ks.map(k=>k.querySelector('b').textContent).join(' ');
   if(kt!=='ARCHIVE CODE BACK END CLOSE')bad('the keys are '+kt);
   for(const k of ks.slice(0,2))if(k.matches('a')?!/^https:\\/\\/github\\.com\\/.|^https:\\/\\/[\\w.-]+\\/./.test(k.href):!k.disabled)bad(k.textContent+' is no link and not off');
+  for(const e of h.querySelectorAll('.ir-deep-scr,.pcb-flow')){
+    const t=(e.title||e.querySelector('[title]')?.title||'').trim(),n=[...e.querySelectorAll('svg:not(svg svg)')].reduce((a,v)=>a+Math.round((v.viewBox.baseVal.width+.4)/6.2),0);
+    if(e.checkVisibility()&&t&&n<t.length)bad('a screen cuts its text: '+t);
+  }
   for(const b of bs)for(const e of [b,...b.querySelectorAll('*')]){
     if(!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})||e.closest('svg,.mtape,.ir-rx,.dm-name,.dm-step'))continue;
     const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()),cs=getComputedStyle(e);
@@ -126,7 +133,7 @@ const LOOK = `async()=>{
     }
   }
   const card=!!h.querySelector('.pcb-steps');
-  return {faults:[...new Set(f)],over,card,id:h.dataset.pcb,hash:location.hash,set:bs.length===5,state:[...h.querySelectorAll('.pcb-meter')].map(m=>m.querySelector('.pcb-flow').getAttribute('aria-label')||m.querySelector('.pcb-flow').textContent.trim())}}`;
+  return {name:h.querySelector('.pcb-main b')?.textContent,faults:[...new Set(f)],over,card,id:h.dataset.pcb,hash:location.hash,set:bs.length===5,state:[...h.querySelectorAll('.pcb-meter')].map(m=>m.querySelector('.pcb-flow').getAttribute('aria-label')||m.querySelector('.pcb-flow').textContent.trim())}}`;
 
 const t0 = Date.now(), faults = [], bare = new Map(), noCard = new Set(), overlay = new Set();
 let count = 0, server, chrome;
@@ -139,17 +146,18 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 try {
   for (const look of looks) {
     const p = await openLook(chrome, base, look, false, { width, height });
-    if (!o['no-tap']) { await p.open(views[0]); await p.run(`localStorage.setItem('xtm.tap',location.origin)`); } // (the next page reads it)
+    if (!o['no-tap']) { await p.open(views[0]); await p.run(`localStorage.setItem('xtm.tap',location.origin);localStorage.setItem('wbs_storage_consent','allowed')`); } // (the next page reads it)
     for (const view of views) {
       const stage = JSON.stringify(VIEWS[view]), say = (name, f) => { faults.push(`${look} ${view} ${name}: ${f}`); console.log(`FAULT ${faults.at(-1)}`); };
       try {
         await p.open(view);
         await p.run('window.PCB_SEEN=new Set(),0');
         let held = false;
-        for (let page = 0, pages = 1; page < pages; page++) {
-          if (page) { await p.run(`(async()=>{const s=document.getElementById(${stage});s.dataset.rackPage=${page};s.dispatchEvent(new CustomEvent('rack-fit',{bubbles:true}));window.dispatchEvent(new Event('resize'));await new Promise(r=>setTimeout(r,500))})()`); }
+        // the tabs of the view, by their keys (a tab builds its faces when it shows); null is the view as it opened
+        for (const tab of [null, ...await p.run(`[...new Set([...document.querySelectorAll('[data-view="${view}"][data-page]')].map(e=>e.dataset.page))]`)]) {
+          if (tab !== null) await p.run(`(async()=>{document.querySelector('[data-view="${view}"][data-page="${tab}"]')?.click();await new Promise(r=>setTimeout(r,900))})()`);
           const at = await p.run(`(${FIND})(${stage})`);
-          pages = at.pages;
+          if (o.list) { console.log(`${view} ${tab === null ? '' : `tab ${tab}`}: ${at.out.join(', ') || '-'}`); continue; }
           at.none.forEach((c) => bare.set(`${view} ${c}`, 1));
           for (const [i, name] of at.out.entries()) {
             if (only && !only.some((n) => name.split(' | ').includes(n))) continue;
@@ -164,6 +172,7 @@ try {
             held = true;
             const r = await p.run(`(${LOOK})()`);
             r.faults.forEach((f) => say(name, f));
+            if (r.name && r.name.trim() !== name.split(' | ')[0]) say(name, `the board of ${r.name} opened`);
             if (r.over) overlay.add(`${view} ${name.split(' | ')[0]}`);
             if (!r.card) noCard.add(name);
             const file = `${o.shots}/${name.split(' | ')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${look}`;
@@ -172,11 +181,11 @@ try {
             if (r.id && !r.hash.toLowerCase().endsWith(`/${encodeURIComponent(r.id).toLowerCase()}`) && !r.hash.toLowerCase().endsWith(`/${r.id}`)) say(name, `the address is ${r.hash}, not …/${r.id}`);
             const after = await p.run(`(async()=>{document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,150));
               const was=window.PCB_WAS,now=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
-              return {open:!!document.querySelector('.pcb-host'),same:was===now,focus:!!document.activeElement.closest('.wbs-mod-top,.dv-m498-top,.wbs-mod-does,.dbfs-foot')}})()`);
+              return {open:!!document.querySelector('.pcb-host'),same:was===now,focus:!!document.activeElement.closest('.wbs-mod-top,.dv-m498-top,.wbs-mod-does,.dbfs-foot'),on:document.activeElement.outerHTML.slice(0,90)}})()`);
             boardOpen = false;
             if (after.open) say(name, 'Escape does not close it');
             if (!after.same) say(name, 'the bucket is not as it was');
-            if (!after.focus) say(name, 'the focus is not on the name');
+            if (!after.focus) say(name, `the focus is not on the name: ${after.on}`);
           }
         }
         if (held && !o['no-tap']) { // closed: nothing more is asked for a board
