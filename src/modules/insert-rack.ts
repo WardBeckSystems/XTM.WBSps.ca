@@ -346,9 +346,14 @@ export class InsertRack {
     const a = document.activeElement;
     if (a && this.el.contains(a) && a.matches('input')) return;
     // Keep the keyboard focus through a redraw (product review 2.7): the same focusable item, counted in order.
-    const REACH = 'button, select, a[href], [tabindex="0"]';
+    // (the name of a module has its tab stop from module-page.ts: a module drawn again has none)
+    const REACH = 'button, select, a[href], [tabindex="0"], .wbs-mod-top > span:last-child';
     const at = a && this.el.contains(a) ? [...this.el.querySelectorAll(REACH)].indexOf(a) : -1;
-    const refocus = () => { if (at >= 0 && document.activeElement === document.body) this.el.querySelectorAll<HTMLElement>(REACH)[at]?.focus({ preventScroll: true }); };
+    const refocus = () => {
+      const n = at >= 0 && document.activeElement === document.body ? this.el.querySelectorAll<HTMLElement>(REACH)[at] : undefined;
+      if (n?.matches('span:not([tabindex])')) n.tabIndex = -1;
+      n?.focus({ preventScroll: true });
+    };
     const faces = this.faces.map((x) => faceHtml(x) + (x.after?.() ?? '')).join('');
     // Draw again only the modules that changed (rack-patch.ts).
     patchRack(this.el, this.host ? faces : `<div class="wbs-bay ir-bay">${faces}</div>`);
@@ -569,12 +574,14 @@ export class InsertRack {
  * --ir-seam-dx on the tape: how far the box's left edge is in from the module's (insert-rack.css reads it).
  */
 function seamTapes(root: HTMLElement): void {
-  for (const t of root.querySelectorAll<HTMLElement>('.ir-mod[data-ir-follows] .ir-tape-4')) {
+  // all the reads first, then all the writes: one layout for the whole rack
+  const at = [...root.querySelectorAll<HTMLElement>('.ir-mod[data-ir-follows] .ir-tape-4')].flatMap((t): [HTMLElement, number][] => {
     const box = t.parentElement;
     const mod = t.closest<HTMLElement>('.ir-mod');
-    if (!box || !mod || !box.offsetWidth) continue;
+    if (!box || !mod || !box.offsetWidth) return [];
     const b = box.getBoundingClientRect();
     const scale = b.width / box.offsetWidth || 1; // a rack drawn scaled: back to CSS px of the tape
-    t.style.setProperty('--ir-seam-dx', `${((b.left - mod.getBoundingClientRect().left) / scale).toFixed(2)}px`);
-  }
+    return [[t, (b.left - mod.getBoundingClientRect().left) / scale]];
+  });
+  at.forEach(([t, dx]) => t.style.setProperty('--ir-seam-dx', `${dx.toFixed(2)}px`));
 }
