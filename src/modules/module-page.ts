@@ -21,8 +21,8 @@ import { board, findHeld, heldOf } from './board-parts';
 
 /** The hold time in ms that opens the board. */
 const HOLD_MS = 600;
-/** A module on a bucket. */
-export const MODULE = '.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame-graph';
+/** A module on a bucket. The modules of the ROUTER are the columns of one table: the head of a column is its module. */
+export const MODULE = '.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame-graph, .wr-grid th:has(> .dv-m498-top)';
 /** The strip at the top of a module: the maker, then the model number. */
 const TOP = ':scope > :is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)';
 
