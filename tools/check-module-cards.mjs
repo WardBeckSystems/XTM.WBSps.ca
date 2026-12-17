@@ -147,10 +147,13 @@ const FACES = (id) => `(() => {
     for (const g of rows.values()) for (const y of new Set(g.map((x) => x[2]))) out.add(clean(g.filter((x) => x[2] === y).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join('')));
     return [...out].filter(Boolean);
   };
-  return [...st.querySelectorAll('.wbs-mod, .dv-m498, .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter((m) => !m.matches('.rack-blank, .rack-gap')).map((m) => {
+  // (the modules of the DMF page are drawn in one SVG: a number at the top and a name at the foot for each, in the same order)
+  const svg = st.querySelector('.pg-svg'), feet = svg ? [...svg.querySelectorAll('.pg-head')] : [];
+  const drawn = feet.length ? [...svg.querySelectorAll('.pg-model')].map((t, i) => ({ model: clean(t.textContent), foot: clean(feet[i]?.textContent), cls: 'pg-lane', tab: '', empty: false, words: [...svg.querySelectorAll('text')].map((x) => clean(x.textContent)) })) : [];
+  return [...drawn, ...[...st.querySelectorAll('.wbs-mod, .dv-m498, .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter((m) => !m.matches('.rack-blank, .rack-gap')).map((m) => {
     const top = m.querySelector(TOP), foot = m.querySelector('.wbs-mod-does, .dbfs-foot');
     return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
-  });
+  })];
 })()`;
 
 /** Opens each view and its tabs in each look. Gives the faces: { view, look, model, foot, cls, words }, each kind one time. */
@@ -190,7 +193,7 @@ async function findFaces(dir, views, looks, jobs) {
 }
 
 const has = (re, v) => re === undefined || new RegExp(`^(?:${re})$`, 'i').test(v ?? '');
-/** The faces against the cards. `opened(view)`: whether that view was opened, so that a card without a face and an unused entry count. */
+/** The faces against the cards. `opened(view)`: whether that view was opened (never `tap`, the page of the Tap: check-tap-page.mjs reads its faces), so that a card without a face and an unused entry count. */
 export function faceFaults(cards, faces, allow, opened = () => true) {
   const out = [], used = new Set(), text = new Map();
   // (a step can name the module beside it, PUSH EDIT at PAGES: the words of the faces with the same number in that view count)
@@ -342,7 +345,7 @@ async function main() {
   if (o.dir) {
     const { faces, faults: lost } = await findFaces(resolve(o.dir), o.views?.split(','), o.looks.split(','), Number(o.jobs));
     if (o.faces) writeFileSync(o.faces, JSON.stringify(faces));
-    faults.push(...lost, ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (v) => !lost.length && (!o.views || o.views.split(',').includes(v))));
+    faults.push(...lost, ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (v) => !lost.length && v !== 'tap' && (!o.views || o.views.split(',').includes(v))));
     seen = `, ${faces.length} kinds of face`;
   }
   if (o.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub), ...await pageFaults(cards, async (url) => (await fetch(url)).status));
