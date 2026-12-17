@@ -2152,6 +2152,9 @@ export function initLowerUnitSwitcher(): void {
   window.addEventListener('xtm-apk-layout', () => {
     const now = apkTheme();
     if (wasApk && !now) setMode('loudness', 0);
+    // coming from the meters and the LOUDNESS, the two buckets are the racks as they were, not the loudness over one
+    // bucket (user, 2026-12-17: "i press the APK.audio button and it's still 1 bucket")
+    else if (!wasApk && now && currentMode === 'loudness') setMode(rackA, pageA, false);
     else setMode(currentMode, currentPage);
     wasApk = now;
   });
