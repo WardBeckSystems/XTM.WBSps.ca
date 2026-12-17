@@ -42,7 +42,7 @@
  * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
  * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV, 10-minute files (Sprockets.WBSps.ca)
  * - scanalyzers: SCANALYZERS, the Scanalyzer's data tools live: CHORDS, NOTES, RHYTHM, GUITAR (Song Glide), then SPECTRUM, WATERFALL, ASSAY (Scanalyzers.WBSps.ca); rack 3 two CM-14 Real-time Analysers (RTA.WBSps.ca) and a CM-15 Transfer Function Analyser (Transfer-Function.WBSps.ca), src/views/scanalyzers-view.ts
- * - browser:    BROWSER, first in INPUTS: WBR, the WEB BROWSER RECEIVER (a shared tab into the TAP), and WBM, the WEB
+ * - browser:    BROWSER, first in INPUTS: M490W, the WEB BROWSER RECEIVER (a shared tab into the TAP), and M470W, the WEB
  *               BROWSER MICROPHONE + HEADPHONE MONITOR (this browser's mic in, any flow out to its headphones) (Browser.WBSps.ca)
  * - routing:    Web Router (inputs × outputs grid)
  * - discovery:  every flow heard (SAP, RAVENNA, NMOS, Dante), the TAP's own, and the ones it wraps
