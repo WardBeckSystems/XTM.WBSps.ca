@@ -155,7 +155,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    |---|---|---|---|
    | the network receivers | RECEIVERS (view; its tabs RECEIVERS / RX 1-8 / RX 9-16, named before it is first shown, XTM#58), RX-8 (the module), RX 1-8 (its lines), S482 (the AUDIO MONITOR module of each line in the RECEIVERS tab), CH 8 (the router input it plays on) | `receivers` | "Network and MoIP flows", CH 9 / CH 10 |
    | the signal-flow view | DMF | `pipeline` | "MXL", "DATA CONSOLE" |
-   | the transmitters | TRANSMITTERS (view), MXL67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
+   | the transmitters | TRANSMITTERS (view), X67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
    | the intercom | INTERCOM | `coms` | |
    | the AutoFaders | AUTOFADER | `p160` | TURRET (a TURRET is an M7886 announcer turret, in INTERCOM) |
    **Hidden views** (2026-12-12): no footer key, no FIND entry, never picked to fill a quadrant; only the address opens
@@ -236,7 +236,7 @@ edgewise VU's dial logo follows the theme (WBS, McCurdy badge, MXL). In APK the 
 
 ### Transmitters by group, packed into the bucket
 
-The transmitters (MXL67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE, CARTS,
+The transmitters (X67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE, CARTS,
 FADERS …). The next group fills the empty space the one before it leaves (2026-12-06), so a bucket is never a group and
 blanks; a group starts a new tab only when the rest of the tab can't hold it whole (rack-ratio.ts data-rack-group).
 Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-page-names). With two buckets showing, a
@@ -254,7 +254,7 @@ and eight output modules (POD02), one output each: its meter on top, under it a 
 one input; the lit key again clears it, and Ctrl+Z (⌘Z) while the router or the monitors show puts back the last route a
 hand changed, one step: product audit 2026-12-10). Bucket 1: MTR 1-4 and RTR 1-4; bucket 2 (its own tab, ROUTING 2; in APK.audio
 the bucket under, SELF_PAIR): RTR 5-12. Bucket 2's RX-8 + MP8 are a mirror of the first: the same eight inputs, picked and named
-on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (MXL67-1 … 6: the
+on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (X67-1 … 6: the
 repeater, the tones, the Bit Spitter, the loop outs) are not in the grid: they send their own source, shown in the
 transmitters tab only.
 

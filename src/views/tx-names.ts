@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The names and groups of the MXL67 transmitters: the user's names (kept in this browser) and the group of each flow.
+ * The names and groups of the X67 transmitters (MXL67 before 2026-12-17; the COMS and router keys still say so): the user's names (kept in this browser) and the group of each flow.
  *
  * Why a separate file: the names and groups are data with their own store. data-stream-view.ts draws the
  * transmitter modules with them, and lower-unit-switcher.ts names the transmitter pages by group (txGroup, through
@@ -19,7 +19,7 @@ export const TX_GROUPS: Record<string, string> = (() => { try { return JSON.pars
  * Why: the user asked for groups (user, 2026-12-06: "MXL67 should be by Group").
  */
 export function txGroup(id: string, label = ''): string {
-  const what = label.replace(/^MXL\d+-\d+ · /, ''); // Remove its own number.
+  const what = label.replace(/^(?:MXL|X)\d+-\d+ · /, ''); // Remove its own number.
   if (/^wbs-(flow-master|network|moip|router)-/.test(id)) return 'ROUTER';
   if (id.startsWith('wbs-flow-ref-')) return 'TONES';
   if (id.startsWith('wbs-ltc-')) return 'LTC';

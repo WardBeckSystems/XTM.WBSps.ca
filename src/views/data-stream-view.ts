@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The Data Stream view (footer tab "data"): the Scanalyzer Audio Eye, the MXL rings, the layered Linux audio pipeline
- * and the MXL67 transmitters (the EBU DMF / MXL continuous circular ring buffers).
+ * and the X67 transmitters (the EBU DMF / MXL continuous circular ring buffers).
  *
  * Why a separate file: this view owns the rings poll of the TAP and gives the ring data to the eyes, the transmitter
  * modules and the moved modules. app.ts uses it.
@@ -721,7 +721,7 @@ export class DataStreamView {
     if (!id) return null;
     const f = this.flowCards.find((x: any) => x.flow_id === id);
     const tx = this.aes67For(id);
-    const module = `${String(f?.label ?? '').split(' · ')[0] || 'MXL67'} Transmitter`;
+    const module = `${String(f?.label ?? '').split(' · ')[0] || 'X67'} Transmitter`;
     const does = `MXL flow ${id}${tx ? `, sent as AES67 to ${tx.multicast_ip}:${tx.port} (SAP announced while on)` : ''}`;
     const read = (k: string) => `/api/aes67 → transmitters[flow_id = ${id}].${k}`;
     if (d.aes67Tx !== undefined) {
@@ -792,7 +792,7 @@ export class DataStreamView {
   /** The browser ring of the VU meter audio. */
   private meterRing = new MeterRing();
 
-  /** Draws the MXL67 transmitter modules: one card for each MXL flow, with its bars, names and AES67 keys. */
+  /** Draws the X67 transmitter modules: one card for each MXL flow, with its bars, names and AES67 keys. */
   private renderFlowRings(colors: string[], isMcDark: boolean, isMcLight: boolean, isWbsCa: boolean): void {
     const grid = this.$('#rcFlowRings') as HTMLElement | null;
     if (!grid) return;
@@ -808,19 +808,19 @@ export class DataStreamView {
     }
     this.flowStamp = stamp;
     const live: any[] = fresh && this.mxlRings ? this.mxlRings.flows : [];
-    // The transmitters of the router, in its order (MXL67-1 … 6), each with its AES67 sender.
+    // The transmitters of the router, in its order (X67-1 … 6), each with its AES67 sender.
     // A transmitter that the TAP has not made yet keeps its place as an idle card.
     const TX: [string, string][] = [
-      ['wbs-flow-master-stereo', 'MXL67-1 · Repeater'],
-      ['wbs-flow-ref-tone', 'MXL67-2 · POD-33 1 kHz'],
-      ['wbs-flow-ref-tone-low', 'MXL67-3 · POD-33 400 / 100 Hz'],
-      ['wbs-flow-bit-spitter', 'MXL67-4 · Bit Spitter'],
-      ['wbs-network-ams81', 'MXL67-5 · Network loop out'],
-      ['wbs-moip-ams81', 'MXL67-6 · MoIP loop out'],
+      ['wbs-flow-master-stereo', 'X67-1 · Repeater'],
+      ['wbs-flow-ref-tone', 'X67-2 · POD-33 1 kHz'],
+      ['wbs-flow-ref-tone-low', 'X67-3 · POD-33 400 / 100 Hz'],
+      ['wbs-flow-bit-spitter', 'X67-4 · Bit Spitter'],
+      ['wbs-network-ams81', 'X67-5 · Network loop out'],
+      ['wbs-moip-ams81', 'X67-6 · MoIP loop out'],
     ];
     // Then a transmitter for each other flow that this TAP writes (user, 2026-12-03: "a bunch more transmitters for all
-    // the bit spitters and the filters and the compressors"): the 5.1 twin of MXL67-1, each Bit Spitter and
-    // test-signal flow, then each FILTERS and COMPRESSOR module (idle until it receives). MXL67-7 and up, ten in a rack.
+    // the bit spitters and the filters and the compressors"): the 5.1 twin of X67-1, each Bit Spitter and
+    // test-signal flow, then each FILTERS and COMPRESSOR module (idle until it receives). X67-7 and up, ten in a rack.
     const fixed = new Set(TX.map(([id]) => id));
     const gensAll = live.filter((f) => !fixed.has(f.flow_id) && (f.kind === 'generator' || f.kind === 'program'));
     // Keep a group together, so that its numbers are in sequence (groups in the order that they first come).
@@ -841,7 +841,7 @@ export class DataStreamView {
       const out = byId.get(fid)?.label as string | undefined;
       return [fid, out ? `${id} ${out.split('.').pop()}` : id];
     }));
-    for (const [id, name] of extra) TX.push([id, `MXL67-${TX.length + 1} · ${name}`]);
+    for (const [id, name] of extra) TX.push([id, `X67-${TX.length + 1} · ${name}`]);
     const flows: any[] = live.length ? TX.map(([id, name]) => {
       const f = byId.get(id);
       return f ? { ...f, label: name } : { flow_id: id, label: name, idle: true,

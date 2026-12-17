@@ -639,7 +639,7 @@ export class SchematicView {
     });
     return { W: 2560, H: Math.max(1400, oy + perCol * rowH + 360), body, notes: [
       `EACH OUTPUT AN M498 ${INPUTS.length} × 1 SELECTOR: CONTACTS 1 … ${INPUTS.length} = ROUTER INPUTS CH 1 … ${INPUTS.length} (BUS A).`,
-      'MTR 1-4 FEED THE XTM-4 INPUTS, HW 1-2 THE SOUND CARD, MXL67-1 … 6 AND RTR 1-12 GO OUT AS AES67.',
+      'MTR 1-4 FEED THE XTM-4 INPUTS, HW 1-2 THE SOUND CARD, X67-1 … 6 AND RTR 1-12 GO OUT AS AES67.',
       'DRAWN LIVE FROM THE TAP AND THIS PAGE\'S ROUTER.',
     ] };
   }
