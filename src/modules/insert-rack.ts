@@ -174,7 +174,7 @@ function faceHtml(f: InsertFace): string {
     ? `<button type="button" class="wbs-key wbs-key-power${s[f.inKey] ? ' active' : ''}" data-ir-mod="${f.id}" data-ir-key="${f.inKey}" data-ir-kind="key" aria-pressed="${!!s[f.inKey]}" title="Switch the ${f.id} in / out">IN</button>`
     : '';
   const u = f.units ?? 1;
-  return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="${u}"${u > 1 ? ` style="--rack-units:${u}"` : ''}${f.rackBreak ? ' data-rack-break="rack"' : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
+  return `<div class="ir-slot${rxOpen.has(f.id) ? ' ir-rx-open' : ''}" data-rack-units="${u}"${u > 1 ? ` style="--rack-units:${u}"` : ''}${f.rackBreak ? ` data-rack-break="${f.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${f.id}" aria-label="${esc(`${f.id.replace('.', ' #')} ${info?.name ?? f.label}`)}" title="${esc(`${info?.name ?? f.label}${info ? ` (${info.year})` : ''}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i>${f.follows ? `<span>${esc(f.model ?? modelOf(f.id))}</span>` /* A meter with no settings: the hold opens its Module page (module-page.ts). */
       : `<span data-hold="600" tabindex="0" role="button" title="HOLD: SETTINGS" aria-label="${esc(`${f.model ?? modelOf(f.id)} settings`)}">${esc(f.model ?? modelOf(f.id))}</span>`}</div>
     <div class="wbs-mod-does">${esc(f.label)}</div>${modIdHtml(modIds.get(f.id))}
