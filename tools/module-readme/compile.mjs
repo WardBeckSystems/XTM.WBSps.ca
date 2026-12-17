@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { exampleOf } from './parts.mjs';
+import { cargoLines, exampleOf } from './parts.mjs';
 import { crates } from './source.mjs';
 
 /** Gives the number of examples that do not build. */
@@ -23,7 +23,7 @@ export async function compile({ xtm, tap, picked }) {
   const work = process.env.CARGO_TARGET_DIR ?? join(tmpdir(), 'module-readme-target');
   const run = (name, cmd, args, opts = {}) => {
     const r = spawnSync(cmd, args, { encoding: 'utf8', env: { ...process.env, CARGO_TARGET_DIR: work }, ...opts });
-    if (r.status) { bad++; console.log(`${name}: the example does NOT build\n${`${r.stdout}${r.stderr}`.trim().split('\n').slice(-25).join('\n')}`); } else console.log(`${name}: the example builds`);
+    if (r.status) { bad++; console.log(`${name}: the example does NOT build\n${`${r.stdout}${r.stderr}`.trim().split('\n').slice(-25).join('\n')}`); } else console.log(`${name}: the example builds${args[0] === 'run' ? ` and says: ${r.stdout.trim().split('\n').pop().slice(0, 100)}` : ''}`);
   };
   for (const r of picked) {
     const dir = join(xtm, r.path), own = crates(dir), ex = exampleOf(dir, own);
@@ -41,7 +41,7 @@ export async function compile({ xtm, tap, picked }) {
     } else if (ex.lang === 'rust') {
       const at = join(tmpdir(), `module-readme-example-${process.pid}`);
       mkdirSync(join(at, 'src'), { recursive: true });
-      writeFileSync(join(at, 'Cargo.toml'), `[package]\nname = "use_it"\nversion = "0.0.0"\nedition = "2021"\n\n[workspace]\n\n[dependencies]\n${[...ex.text.matchAll(/^\/\/ Cargo: (.*)$/gm)].map((m) => m[1]).join('\n')}\n`);
+      writeFileSync(join(at, 'Cargo.toml'), `[package]\nname = "use_it"\nversion = "0.0.0"\nedition = "2021"\n\n[workspace]\n\n[dependencies]\n${cargoLines(ex.text)}\n`);
       writeFileSync(join(at, 'src/main.rs'), readFileSync(join(dir, ex.file), 'utf8'));
       run(r.path, 'cargo', ['run', '-q'], { cwd: at });
       rmSync(at, { recursive: true, force: true });

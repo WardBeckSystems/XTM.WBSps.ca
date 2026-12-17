@@ -258,6 +258,8 @@ export function exampleOf(dir, own) {
   for (const file of ['docs/example.rs', 'docs/example.ts']) if (existsSync(join(dir, file))) return { file, name: null, lang: file.endsWith('.ts') ? 'ts' : 'rust', text: strip(readFileSync(join(dir, file), 'utf8')) };
   return null;
 }
+/** The dependencies that an example names in its `// Cargo:` lines, one on a line. */
+export const cargoLines = (text) => [...text.matchAll(/^\/\/ Cargo: (.*)$/gm)].flatMap((m) => m[1].split(/, (?=[\w-]+ = )(?![^{]*\})/)).join('\n');
 /** Build with it: the Cargo line, the example, the commands. */
 function buildPart({ dir, path, repo, own }) {
   const out = [];
@@ -266,7 +268,7 @@ function buildPart({ dir, path, repo, own }) {
   const code = (s, lang) => `\`\`\`${lang}\n${s}\n\`\`\``;
   if (lib?.standalone) out.push('In `Cargo.toml`:', code(`[dependencies]\n${lib.name} = { git = "${GH}${repo}" }`, 'toml'));
   else if (lib) out.push(`The crate \`${lib.name}\` is a member of the workspace of the [Ward-Beck Audio Tap](${GH}${TAP_REPO}), where this repo is \`modules/${path.split('/').pop()}\`. It builds there, not alone. Another crate of the workspace uses it with:`, code(`[dependencies]\n${lib.name} = { path = "../../${path.split('/').pop()}/${lib.dir}" }`, 'toml'));
-  else if (ex?.lang === 'rust') { const dep = [...ex.text.matchAll(/^\/\/ Cargo: (.*)$/gm)].map((x) => x[1]).join('\n'); if (dep) out.push('In `Cargo.toml`:', code(`[dependencies]\n${dep}`, 'toml')); }
+  else if (ex?.lang === 'rust') { const dep = cargoLines(ex.text); if (dep) out.push('In `Cargo.toml`:', code(`[dependencies]\n${dep}`, 'toml')); }
   if (ex) out.push(`The example [${ex.file}](${ex.file}):`, code(ex.text.replace(/^\/\/ Cargo: .*\n/gm, ''), ex.lang));
   const cmds = [];
   const inTap = own.filter((c) => !c.standalone), alone = own.filter((c) => c.standalone);
