@@ -8,11 +8,11 @@
   outline: 2px solid var(--focus-ring); outline-offset: 2px;
 }
 
-/* at least 24 px to hit (WCAG 2.5.8) where the key is drawn smaller: a clear pad centred on it, the key as drawn */
+/* at least 24 px to hit (WCAG 2.5.8) where the key is drawn smaller: a clear pad centred on it, the key as drawn.
+   Placed by its insets, not by a transform: a transform's box counted as a jump from 0, 0 at each launch (#158) */
 .apk-side-key { position: relative; } /* the clock's key is placed absolute already */
 :is(.apk-side-key, .timeline-now-time-btn)::before {
-  content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: max(100%, 24px); height: max(100%, 24px);
+  content: ''; position: absolute; inset: min(0px, (100% - 24px) / 2);
 }
 
 /* still, when asked: every animation and transition (29 keyframes) runs to its end at once; what blinks to warn

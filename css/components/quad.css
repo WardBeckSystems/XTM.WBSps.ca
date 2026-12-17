@@ -61,6 +61,13 @@ html.xtm-quad .meter-stack > .apk-side {
   background: var(--wbs-plate, #16181c); color: var(--wbs-ink, #cbd5e1); border-left: 1px solid var(--wbs-edge, #2a2d33);
   --apk-side-hi: var(--tone-accent, #f4902c);
 }
+/* the place of each panel before the script measures its rack (and each time a switch clears the measured place): the
+   same box from the grid's own columns and rows. Why (#158): a panel with no place stood at 0, 0 as tall as its keys
+   for one layout, and the width of every panel was chosen only after a first frame at 96 px. The script's left, top
+   and height (readQuadSides) win over these. */
+html.xtm-quad .meter-stack > .apk-side-a { left: calc(var(--quad-split, 50%) - var(--apk-side-w, 96px)); top: var(--quad-top, 50%); bottom: 0; }
+html.xtm-quad .meter-stack > .apk-side-b { right: 0; top: var(--quad-top, 50%); bottom: 0; }
+html.xtm-quad .meter-stack > .apk-side-l { right: 0; top: 0; height: var(--quad-top, 50%); }
 html.xtm-quad .apk-side-now { color: var(--apk-side-hi); }
 html.xtm-quad .apk-side-group.on > .apk-side-key, html.xtm-quad .apk-side-item.on { color: var(--apk-side-hi); }
 /* the flyout wears its panel's plate and ink, so the words read in every theme (user, 2026-12-12: "hard to read", mccurdy-light) */
@@ -79,6 +86,9 @@ html.xtm-side1 .meter-stack > .apk-side {
   background: var(--wbs-plate, #16181c); color: var(--wbs-ink, #cbd5e1); border-left: 1px solid var(--wbs-edge, #2a2d33);
   --apk-side-hi: var(--tone-accent, #f4902c);
 }
+/* its place before the script measures the rack, as above (#158): under the bridge and the POD-22, whose heights are
+   their drawings' (3200 × 430 and 3200 × 192 at the window's width: meter-stack.css) */
+html.xtm-side1 .meter-stack > .apk-side-a { right: 0; top: calc(100vw * (430 + 192) / 3200); bottom: 0; }
 html.xtm-side1 .meter-stack > .apk-side[hidden] { display: none; }
 html.xtm-side1 .apk-side-now { color: var(--apk-side-hi); }
 html.xtm-side1 .apk-side-group.on > .apk-side-key, html.xtm-side1 .apk-side-item.on { color: var(--apk-side-hi); }
