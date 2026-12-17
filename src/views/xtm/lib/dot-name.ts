@@ -177,7 +177,7 @@ export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'r
     + `<g class="dm-run" style="--dm-shift:${(-shift).toFixed(1)}px;--dm-dur:${dur.toFixed(2)}s;--dm-delay:${(-((Date.now() / 1000) % dur)).toFixed(2)}s">${renderDotMatrix(run, 0, 0, 1, on, 'transparent', DM_TALL, DM_R)}</g></svg></svg>`;
 }
 
-/** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII art (the ART of the ADG-40, ANC.WBSps.ca). */
+/** Gives one row exactly as given: all spaces kept, no scroll. Why: ASCII art (the ART of the M5040G, ANC.WBSps.ca). */
 export function dotRow(text: string, cols = 16, colour: DotColour = 'red'): string {
   const [on, off] = INK[colour];
   const w = cols * PITCH - 1.2 + 1.6;
