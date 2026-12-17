@@ -80,6 +80,8 @@ function archiveOf(l: Lineage | null, model: string): string | null {
 interface Open {
   mod: HTMLElement; stage: HTMLElement | null; place: { at: number; part: number } | null;
   id: string; model: string; name: string; host: HTMLElement; extra: Extra | null; meters: BoardMeters; card: Card | null; stops: (() => void)[];
+  /** The page of SETTINGS that shows. */
+  page: number;
 }
 let open: Open | null = null;
 /** Each opening has its number: a slow file of one closed does nothing. */
@@ -104,11 +106,13 @@ function pageLevels() {
   return { online: true, in: on ? d : null, out: on ? d : null, from: name, to: name };
 }
 
+/** The keys to the next page of a board and back. */
+const PAGES = '<div class="pcb-pages" hidden><button type="button" class="wbs-key" data-pcb-page="-1">BACK</button><b></b><button type="button" class="wbs-key" data-pcb-page="1">NEXT</button></div>';
 /** Gives the meter of IN or OUT: the name of the flow, its state, the vane and one bar for each channel; or the counts of a data module. */
 const meterHtml = (io: 'in' | 'out', data: boolean): string => `<div class="pcb-meter" data-io="${io}">
     <span class="dm-name pcb-flow"></span><span class="dm-name pcb-state"></span>
     ${data ? '<div class="pcb-counts"></div>' : `<div class="pcb-bars"><div class="pcb-vane">${vuSvg()}</div><div class="pcb-chs" role="img"></div></div>`}
-    <div class="pcb-pages" hidden><button type="button" class="wbs-key" data-pcb-page="-1">BACK</button><b></b><button type="button" class="wbs-key" data-pcb-page="1">NEXT</button></div></div>`;
+    ${PAGES}</div>`;
 
 /** Gives the signal path: in → the stages → out, as silk screen. */
 function pathHtml(o: Open): string {
@@ -149,6 +153,8 @@ function paramRow(p: Param, live: boolean): string {
   }
   return `<tr title="${esc(p.path)}"><th scope="row">${esc(name)}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
 }
+/** Gives what stands on a key for a setting: its name without its note ("ART (moving ASCII art)"), which goes to the title. */
+const keyName = (p: Param): string => (p.label.split('·').slice(1).join('·').trim() || p.label).replace(/ · /g, ' ').replace(/\s*\(.*\)$/, '');
 /** Gives the settings as rows. Keys beside each other in the list (SUB 1 … 8) share rows of four, their name on them, so a strip with thirty settings is not a page long. */
 function paramRows(ps: Param[], live: boolean): string {
   let html = '';
@@ -156,9 +162,11 @@ function paramRows(ps: Param[], live: boolean): string {
     let n = i;
     while (ps[n]?.kind === 'bool') n++;
     if (n - i < 2) { html += paramRow(ps[i]!, live); continue; }
-    html += `<tr class="pcb-flags"><td colspan="2">${ps.slice(i, n).map((p) => {
-      const name = p.label.split('·').slice(1).join('·').trim() || p.label;
-      return `<button type="button" class="wbs-key${p.value ? ' active' : ''}" data-pcb-param="${esc(p.path)}" aria-pressed="${!!p.value}" title="${esc(p.path)}"${p.set && live ? '' : ' disabled'}>${esc(name.replace(/ · /g, ' '))}</button>`;
+    // (three to a row when a word is too long for a quarter of it: COMPRESSOR; a name of three words takes two places)
+    const keys = ps.slice(i, n), wide = keys.some((p) => keyName(p).split(' ').some((w) => w.length > 9));
+    html += `<tr class="pcb-flags${wide ? ' pcb-flags-3' : ''}"><td colspan="2">${keys.map((p) => {
+      const name = keyName(p);
+      return `<button type="button" class="wbs-key${p.value ? ' active' : ''}${name.length > 20 ? ' pcb-key-2' : ''}" data-pcb-param="${esc(p.path)}" aria-pressed="${!!p.value}" title="${esc(`${p.label}: ${p.path}`)}"${p.set && live ? '' : ' disabled'}>${esc(name)}</button>`;
     }).join('')}</td></tr>`;
     i = n - 1;
   }
@@ -186,6 +194,32 @@ function put(el: Element | null, html: string): boolean {
   return true;
 }
 
+/** Shows one page of SETTINGS: as many whole rows as the board holds. Why: the last row was cut at the foot (M465E has twenty). BACK and NEXT are those of IN and OUT. */
+function settingsPage(o: Open, by = 0): void {
+  const own = o.host.querySelector<HTMLElement>('.pcb-settings .pcb-own')!, keys = o.host.querySelector<HTMLElement>('.pcb-settings .pcb-pages')!;
+  const rows = [...own.children].flatMap((e) => (e.matches('table') ? [...e.querySelectorAll<HTMLElement>('tr')] : [e as HTMLElement]));
+  rows.forEach((r) => { r.hidden = false; });
+  keys.hidden = true;
+  own.classList.remove('pcb-tall');
+  if (own.scrollHeight <= own.clientHeight + 1) { o.page = 0; return; }
+  keys.hidden = false;
+  const tall = own.getBoundingClientRect().height, pages: HTMLElement[][] = [[]];
+  let top = 0;
+  for (const r of rows) {
+    const b = r.getBoundingClientRect();
+    if (!b.height) continue;
+    if (!pages.at(-1)!.length) top = b.top;
+    else if (b.bottom - top > tall + 0.5) { pages.push([]); top = b.top; }
+    pages.at(-1)!.push(r);
+  }
+  const n = pages.length;
+  o.page = by ? (o.page + by + n) % n : Math.min(o.page, n - 1);
+  pages.forEach((p, i) => p.forEach((r) => { r.hidden = i !== o.page; }));
+  keys.hidden = n < 2;
+  own.classList.toggle('pcb-tall', own.scrollHeight > own.clientHeight + 1); // (one part higher than the board: it scrolls)
+  keys.querySelector('b')!.textContent = `${o.page + 1}/${n}`;
+}
+
 /** Draws what can change on the open board: the parts of the face, the settings, the room that SETTINGS takes. */
 function redraw(): void {
   const o = open;
@@ -195,7 +229,8 @@ function redraw(): void {
   let any = false;
   for (const io of ['in', 'out'] as const) any = put(q(`.pcb-${io} .pcb-own`), parts[io] ?? '') || any;
   any = put(q('.pcb-circuit .pcb-own'), parts.circuit ?? '') || any;
-  any = put(q('.pcb-settings .pcb-own'), set ?? '') || any;
+  const turned = put(q('.pcb-settings .pcb-own'), set ?? '');
+  any = turned || any;
   // A module with no settings gives their space to CIRCUIT.
   for (const [s, u] of [['circuit', set === undefined ? 5 : 3], ['settings', 2]] as const) {
     const b = q(`.pcb-${s}`)!;
@@ -204,6 +239,7 @@ function redraw(): void {
   q('.pcb-settings')!.hidden = set === undefined;
   o.host.querySelectorAll<HTMLElement>('[data-pcb-says]').forEach((e) => setDotName(e, e.dataset.pcbSays!, 10, 'red'));
   if (any) o.extra?.drawn?.(o.host);
+  if (turned && set !== undefined) settingsPage(o);
 }
 
 /** Draws the levels, each frame while the board shows. */
@@ -317,12 +353,12 @@ export async function openBoard(mod: HTMLElement): Promise<void> {
   else { host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true'); }
   host.setAttribute('aria-label', `${text} circuit board`);
   const look = { model: text, pcb: pcbOf(held?.model ?? text) };
-  const o: Open = open = { mod, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], meters: new BoardMeters(card, nth, extra, redraw, [...new Set([mod, ...mod.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((e) => e.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const m = now(o); return [m, ...m.querySelectorAll<HTMLElement>('[data-bs-flow], [data-batch-flow]')].map((e) => e.dataset.bsFlow ?? e.dataset.batchFlow ?? '').filter(Boolean); }, pageLevels) };
+  const o: Open = open = { mod, stage, place: inBucket ? { at: place!.at, part: place!.part } : null, id, model: held?.model ?? text, name: text, host, extra, card, stops: [], page: 0, meters: new BoardMeters(card, nth, extra, redraw, [...new Set([mod, ...mod.querySelectorAll<HTMLElement>('[data-flow-ring]')].map((e) => e.closest<HTMLElement>('[data-flow-ring]')?.dataset.flowRing ?? '').filter(Boolean))], () => { const m = now(o); return [m, ...m.querySelectorAll<HTMLElement>('[data-bs-flow], [data-batch-flow]')].map((e) => e.dataset.bsFlow ?? e.dataset.batchFlow ?? '').filter(Boolean); }, pageLevels) };
   const data = (io: 'in' | 'out') => !!card?.io?.[io] && card.io[io] !== 'audio';
   host.innerHTML = `<div class="pcb-row">${section('in', 1, 'IN', `${meterHtml('in', data('in'))}<div class="pcb-own"></div>`, 'INPUT', look)
     }${section('guide', 2, 'GUIDE', guideHtml(card), 'GUIDE', look)
     }${section('circuit', 3, 'CIRCUIT', `<div class="pcb-front"><div class="pcb-own"></div>${pathHtml(o)}</div><div class="pcb-back" hidden></div>${keysHtml(card, a)}`, 'CIRCUIT', look)
-    }${section('settings', 2, 'SETTINGS', '<div class="pcb-own ir-deep-set"></div>', 'SETTINGS', look)
+    }${section('settings', 2, 'SETTINGS', `<div class="pcb-own ir-deep-set"></div>${PAGES}`, 'SETTINGS', look)
     }${section('out', 1, 'OUT', `${meterHtml('out', data('out'))}<div class="pcb-own"></div>`, 'OUTPUT', look)}</div>`;
   if (inBucket) { stage!.after(host); pinPiece(stage!, o.place); } else document.body.append(host);
   board.changed = redraw;
@@ -343,7 +379,10 @@ export async function openBoard(mod: HTMLElement): Promise<void> {
       return;
     }
     const pg = t.closest<HTMLElement>('[data-pcb-page]');
-    if (pg) return o.meters.turn(pg.closest<HTMLElement>('.pcb-meter')!.dataset.io as 'in' | 'out', +pg.dataset.pcbPage!);
+    if (pg) {
+      const io = pg.closest<HTMLElement>('.pcb-meter')?.dataset.io as 'in' | 'out' | undefined;
+      return io ? o.meters.turn(io, +pg.dataset.pcbPage!) : settingsPage(o, +pg.dataset.pcbPage!);
+    }
     const flag = t.closest<HTMLElement>('button[data-pcb-param]');
     if (flag) void o.meters.set(flag.dataset.pcbParam!, flag.getAttribute('aria-pressed') !== 'true');
   });

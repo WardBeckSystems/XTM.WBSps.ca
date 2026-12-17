@@ -49,6 +49,9 @@
 .ir-deep-scr :is(input, select):hover:not(:disabled) { border-color: rgba(255, 59, 47, 0.55); }
 .ir-deep-scr input:focus { color: #ff3b2f; caret-color: #ff3b2f; background: #0a0606; border-color: rgba(255, 59, 47, 0.7); outline: none; cursor: text; }
 .ir-deep-scr :disabled { cursor: default; }
+/* a list: its own screen (dot-select.ts) lies unseen over this one, and opens the list. Else the value stood there twice */
+.pcb-host .ir-deep-scr > .dm-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.ir-deep-scr:has(> .dm-select:is(:hover, :focus-visible):not(.dm-disabled)) { outline: 1px solid currentColor; outline-offset: 1px; }
 /* editable = green (user, 2026-12-05: "if the number is editable it should be GREEN") */
 .ir-deep-edit select option { color: #39ff6e; }
 .ir-deep-edit :is(input, select):hover:not(:disabled) { border-color: rgba(57, 255, 110, 0.55); }
@@ -111,6 +114,8 @@
 .pcb-keys .wbs-key small { font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: normal; text-align: center; /* a long name of a crate takes a second line at its dash */ max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .pcb-keys .wbs-key:disabled { opacity: 0.6; cursor: default; }
 .pcb-settings .pcb-own { flex: 1 1 auto; min-height: 0; }
+/* pages of whole rows (BACK, NEXT), no scroll bar: it took width, and the rows changed height */
+.pcb-settings .pcb-own:not(.pcb-tall) { overflow: hidden; }
 .pcb-note { margin: 0 0 6px; font: 700 14px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 .ir-deep-set tr > th:only-child { white-space: normal; }
 .pcb-settings th { white-space: normal; overflow-wrap: anywhere; }
@@ -178,6 +183,9 @@
 /* keys beside each other */
 .pcb-settings .ir-deep-set .pcb-flags td { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .ir-deep-set .pcb-flags .wbs-key { width: 100%; height: 36px; margin: 0; padding: 0 2px; font-size: 12px; line-height: 1.05; white-space: normal; }
+/* (a long word, COMPRESSOR, has a third of the row; a name of three words two places) */
+.pcb-settings .ir-deep-set .pcb-flags-3 td { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ir-deep-set .pcb-flags .pcb-key-2 { grid-column: span 2; }
 /* the RECEIVER, in the ink of the board */
 .pcb-host .ir-rx::before { color: inherit; font-size: 12px; }
 .pcb-host .ir-tx, .pcb-host .ir-tx.ir-tx-note { color: inherit; font: 700 12px/1.2 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: normal; }

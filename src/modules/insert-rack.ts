@@ -233,9 +233,9 @@ export class InsertRack {
   /** Gives what module `id` adds to its circuit board (board-parts.ts). Its code loads on the first hold. */
   private async extra(f: InsertFace): Promise<Extra> {
     const panel = await import('./deep-panel');
-    this.boards = { id: f.id, root: null, panel };
+    const mine: NonNullable<InsertRack['boards']> = this.boards = { id: f.id, root: null, panel };
     return panel.insertExtra(f, (c, v) => ctlHtml(f, c, { [c.key]: v }), () => rxParts(f).receiver,
-      (root) => { this.boards!.root = root; this.wire(root); }, () => { if (this.boards?.id === f.id) this.boards = null; });
+      (root) => { mine.root = root; this.boards = mine; this.wire(root); }, () => { if (this.boards === mine) this.boards = null; }); // (asked twice, the first one closes: not the second)
   }
 
   /**

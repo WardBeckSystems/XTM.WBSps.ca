@@ -85,6 +85,14 @@ function fromAddress(): void {
       if (!m) continue;
       // a strip of a bank not shown yet is an empty panel: show its tab, and look again
       if (!nameOf(m)) { showRackPage(s, +(m.dataset.rackPage ?? 0)); continue; }
+      // The module is on a tab that does not show: go to that tab, or the board lies over another one.
+      if (m.closest('.rack-spill') && s.id.toLowerCase().startsWith(view.split(/[-+]/)[0]!.toLowerCase()) && left > 20) {
+        const at = +(m.closest<HTMLElement>('[data-rack-page]')?.dataset.rackPage ?? 0);
+        if (!at || !/^[a-z]+$/i.test(view)) continue; // (the address names the tab: the switcher shows it soon)
+        clearInterval(asked);
+        location.replace(location.hash.replace(view, `${view}-${at + 1}`)); // (its hashchange looks again)
+        return;
+      }
       clearInterval(asked);
       void panel().then((p) => p.openBoard(m));
       return;

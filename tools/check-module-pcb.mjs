@@ -9,9 +9,10 @@
  *   - they have the height of the module beside them, and none lies over another or past the window,
  *   - GUIDE has a title, and 3 to 7 steps of at most 8 words when the module has a card,
  *   - CIRCUIT has the keys ARCHIVE, CODE, BACK END and CLOSE; ARCHIVE and CODE are links, or they are off,
+ *   - SETTINGS shows whole rows, on every page of it, and no key cuts its name,
  *   - nothing on it is cut off, and no text on it is smaller than 9 px on the screen,
  *   - it is the board of the module that was held,
- *   - the address names it, and after it closes the bucket is as it was and the focus is on the name.
+ *   - the address names it (and alone, with no tab in it, opens the tab that the module is on), and after it closes the bucket is as it was and the focus is on the name.
  *   Then it counts the requests for meters after the boards closed: there must be none.
  *
  * The Tap is a small one in this file: it has a device for each card, and levels that do not stand still. No request
@@ -70,7 +71,10 @@ function tap(url, method) {
   switch (url.pathname) {
     case '/api/plugins': meters++; return plugins().filter((p) => !q.get('plugin') || p.name === q.get('plugin'));
     case '/api/racks/flows': return { flows: FLOWS };
-    case '/api/params': { if (!m) return undefined; meters++; const of = q.get('path')?.split(',')[0] ?? m; return { rev: 1, params: [param(of, 'enable', 'ENABLE', { kind: 'bool', value: true }), param(of, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), param(of, 'src', 'INPUT', { kind: 'text', value: 'wbs-flow-tone-transmitter' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => param(of, `sub/${n}`, `SUB ${n}`, { kind: 'bool', value: n % 2 === 0 }))] }; }
+    case '/api/params': { if (!m) return undefined; meters++; const of = q.get('path')?.split(',')[0] ?? m; return { rev: 1, params: [param(of, 'enable', 'ENABLE', { kind: 'bool', value: true }), param(of, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), param(of, 'src', 'INPUT', { kind: 'text', value: 'wbs-flow-tone-transmitter' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => param(of, `sub/${n}`, `SUB ${n}`, { kind: 'bool', value: n % 2 === 0 })),
+      // the longest names of the Tap, and more rows than a board holds
+      param(of, 'gain', 'GAIN', { kind: 'number', min: -20, max: 20, unit: 'dB', value: 0 }), param(of, 'comp', 'COMPRESSOR INSERT', { kind: 'bool', value: true }), param(of, 'art', 'ART (moving ASCII art)', { kind: 'bool', value: false }), param(of, 'meters', "METERS (the main meters' L and R)", { kind: 'bool', value: false }), param(of, 'safe', 'MONITOR OVERLOAD PROTECTION', { kind: 'bool', value: true }),
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => param(of, `ms${n}`, `TAP${n} MS`, { kind: 'number', min: 1, max: 2000, unit: 'ms', value: 125 * n }))] }; }
     case '/api/mxl/explorer/flow': {
       meters++;
       const f = FLOWS.find((x) => x.id === q.get('flow'));
@@ -132,6 +136,16 @@ const LOOK = `async()=>{
       const r=e.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.right>q.right+1||(r.bottom>q.bottom+1&&!e.closest('.ir-deep-set,.pcb-back')))bad(b.dataset.board+': past its board: '+e.textContent.trim().slice(0,40));
     }
   }
+  const own=h.querySelector('.pcb-settings:not([hidden]) .pcb-own'),next=h.querySelector('.pcb-settings .pcb-pages:not([hidden]) [data-pcb-page="1"]');
+  let seen=0;const all=own?own.querySelectorAll('tr').length:0;
+  for(let i=0,n=next?+next.previousElementSibling.textContent.split('/')[1]:1;own&&i<n;i++){
+    const b=own.getBoundingClientRect(),rows=[...own.querySelectorAll('tr')].filter(r=>r.checkVisibility());seen+=rows.length;
+    for(const r of rows){const q=r.getBoundingClientRect();if(q.bottom>b.bottom+1||q.top<b.top-1)bad('settings: a row is cut on page '+(i+1)+': '+r.textContent.trim().slice(0,30))}
+    for(const k of own.querySelectorAll('.wbs-key'))if(k.checkVisibility()&&(k.scrollWidth>k.clientWidth+1||k.scrollHeight>k.clientHeight+1))bad('settings: a key cuts its name: '+k.textContent.trim());
+    if(next)next.click();
+  }
+  if(own&&[...own.querySelectorAll('.ir-deep-scr > .dm-select')].some(e=>e.checkVisibility({checkOpacity:true})))bad('settings: a list shows its value twice');
+  if(seen!==all)bad('settings: '+seen+' of '+all+' rows on its pages');
   const card=!!h.querySelector('.pcb-steps');
   return {name:h.querySelector('.pcb-main b')?.textContent,faults:[...new Set(f)],over,card,id:h.dataset.pcb,hash:location.hash,set:bs.length===5,state:[...h.querySelectorAll('.pcb-meter')].map(m=>m.querySelector('.pcb-flow').getAttribute('aria-label')||m.querySelector('.pcb-flow').textContent.trim())}}`;
 
@@ -152,7 +166,7 @@ try {
       try {
         await p.open(view);
         await p.run('window.PCB_SEEN=new Set(),0');
-        let held = false;
+        let held = false, later = null;
         // the tabs of the view, by their keys (a tab builds its faces when it shows); null is the view as it opened
         for (const tab of [null, ...await p.run(`[...new Set([...document.querySelectorAll('[data-view="${view}"][data-page]')].map(e=>e.dataset.page))]`)]) {
           if (tab !== null) await p.run(`(async()=>{document.querySelector('[data-view="${view}"][data-page="${tab}"]')?.click();await new Promise(r=>setTimeout(r,900))})()`);
@@ -173,6 +187,7 @@ try {
             const r = await p.run(`(${LOOK})()`);
             r.faults.forEach((f) => say(name, f));
             if (r.name && r.name.trim() !== name.split(' | ')[0]) say(name, `the board of ${r.name} opened`);
+            if (r.id && +tab > 0) later = { tab, id: r.id };
             if (r.over) overlay.add(`${view} ${name.split(' | ')[0]}`);
             if (!r.card) noCard.add(name);
             const file = `${o.shots}/${name.split(' | ')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${look}`;
@@ -187,6 +202,13 @@ try {
             if (!after.same) say(name, 'the bucket is not as it was');
             if (!after.focus) say(name, `the focus is not on the name: ${after.on}`);
           }
+        }
+        if (later && look !== 'apk') { // an address with no tab opens the tab of its module too, not the first one behind the board (APK.audio has two tabs on screen)
+          await p.open(view);
+          const at = await p.run(`(async()=>{location.hash='#${view}/${look}/${later.id}';for(let t=0;t<120&&!document.querySelector('.pcb-host');t++)await new Promise(r=>setTimeout(r,100));
+            return [!!document.querySelector('.pcb-host'),document.getElementById(${stage}).dataset.rackPage??'0']})()`);
+          if (!at[0]) say(later.id, 'its address opens no board'); else if (at[1] !== String(later.tab)) say(later.id, `its address opens the board over tab ${+at[1] + 1}, it is on tab ${+later.tab + 1}`);
+          await p.run(`document.querySelector('[data-pcb-key=close]')?.click()`);
         }
         if (held && !o['no-tap']) { // closed: nothing more is asked for a board
           await wait(400);
