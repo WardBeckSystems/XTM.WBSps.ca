@@ -449,7 +449,7 @@ export class SchematicView {
     Wr.push({ a: ['tab', 'o'], b: ['rin', 'in1'], arrow: true });
     add('pod', 640, genY + 90, 300, 190, [0, 1, 2, 3].map((i) => ({ id: `r${i}`, side: 'r' as Side, y: 50 + i * 36 })), (b) => this.podSvg(b));
     [0, 1, 2, 3].forEach((i) => Wr.push({ a: ['pod', `r${i}`], b: ['rin', `in${2 + i}`], arrow: true }));
-    add('bits', 640, genY + 306, 300, 64, [{ id: 'o', side: 'r', y: 40 }], (b) => this.boxSvg(b, ['ABS-1 BIT BUDDY'], 'BIT SPITTER', ''));
+    add('bits', 640, genY + 306, 300, 64, [{ id: 'o', side: 'r', y: 40 }], (b) => this.boxSvg(b, ['M452S BIT BUDDY'], 'BIT SPITTER', ''));
     Wr.push({ a: ['bits', 'o'], b: ['rin', 'in6'], arrow: true });
     add('netrx', 640, genY + 396, 300, 120, [{ id: 'i', side: 'l', y: 40 }, { id: 'o', side: 'r', y: 40 }, { id: 'i2', side: 'l', y: 86 }, { id: 'o2', side: 'r', y: 86 }], (b) => this.boxSvg(b, ['TAP RECEIVERS'], 'AMS-81 FOLD-DOWN', '', ['NETWORK  (wbs-network-rx)', '', 'MOIP  (wbs-moip-rx)'].map((s) => s.toUpperCase())));
     Wr.push({ a: ['netrx', 'i'], b: 'rail', arrow: true }, { a: ['netrx', 'i2'], b: 'rail', arrow: true });
