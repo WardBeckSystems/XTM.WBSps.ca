@@ -87,6 +87,8 @@ const COUNT: Record<Io, RegExp> = {
 function countsOf(d: Device | undefined, io: Io): [string, string][] {
   const x = d?.extra ?? {}, m = x.messages as Record<Io, number> | undefined;
   const own: [string, string][] = typeof m?.[io] === 'number' ? [['MESSAGES', String(m[io])]] : [];
+  // (the timecode reader gives the timecode that it reads)
+  if (io === 'out' && typeof x.tc === 'string') own.push(['TIMECODE', x.tc]);
   return [...own, ...Object.entries(x).filter(([k, v]) => typeof v === 'number' && COUNT[io].test(k)).map(([k, v]): [string, string] => [k.replace(/_/g, ' ').toUpperCase(), String(v)])].slice(0, 4);
 }
 

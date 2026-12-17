@@ -238,7 +238,7 @@ function paint(): void {
     const counts = m.querySelector('.pcb-counts');
     if (counts) {
       if (counts.childElementCount !== s.counts.length) counts.innerHTML = s.counts.map(() => '<div><b></b><span class="dm-name"></span></div>').join('');
-      s.counts.forEach(([k, v], i) => { const d = counts.children[i]!; if (d.firstElementChild!.textContent !== k) d.firstElementChild!.textContent = k; setDotName(d.lastElementChild, v, 8, 'green', 1, 'right'); });
+      s.counts.forEach(([k, v], i) => { const d = counts.children[i]!; if (d.firstElementChild!.textContent !== k) d.firstElementChild!.textContent = k; setDotName(d.lastElementChild, v, Math.max(8, v.length), 'green', 1, 'right'); });
     }
     const pages = m.querySelector<HTMLElement>('.pcb-pages')!;
     pages.toggleAttribute('hidden', s.pages < 2);

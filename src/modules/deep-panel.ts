@@ -150,7 +150,8 @@ export function insertExtra(f: InsertFace, knob: (c: KnobCtl, v: number) => stri
     },
     levels() {
       const m = racks.live(id);
-      return { online: racks.online, in: m ? m.in_dbfs : null, out: m ? m.out_dbfs : null, from: m?.source_label || m?.source || '', to: m?.out_label || m?.out_flow || '' };
+      // (the M418 has no output of its own: OUT meters the flows of its ways, that its device names)
+      return { online: racks.online, in: m ? m.in_dbfs : null, out: modelOf(id) === 'M418' ? undefined : m ? m.out_dbfs : null, from: m?.source_label || m?.source || '', to: m?.out_label || m?.out_flow || '' };
     },
     drawn: (root) => paintCurve(root, id),
     wire(root) {
