@@ -258,7 +258,7 @@ export async function initApp(): Promise<void> {
   const compressorStageEl = document.getElementById('compressorStage');
   mountLazy(compressorStageEl, () => import('../Compressor.WBSps.ca/web'), (m, el) => new m.CompressorView(el).build());
   const echoStageEl = document.getElementById('echoStage');
-  // The ECHO tab: AEC-1 and CTC-1, then rack 2, the M401F feedback suppressors (their own repo: handed in here, XTM#120).
+  // The ECHO tab: M705E and M705C, then rack 2, the M401F feedback suppressors (their own repo: handed in here, XTM#120).
   mountLazy(echoStageEl, () => Promise.all([import('../Echo.WBSps.ca/web'), import('../Feedback-Suppressor.WBSps.ca/web/M401F')]), ([m, f], el) => new m.EchoView(el, f.m401fFaces(10)).build());
   const trimStageEl = document.getElementById('trimStage');
   mountLazy(trimStageEl, () => import('../Trim.WBSps.ca/web'), (m, el) => new m.TrimView(el).build());

@@ -201,9 +201,9 @@ in the Tap it may later analyse many flows, always with the CPU path kept and us
 | MICROCOM | 1 ms, each block | CPU |
 | Faders (AUTOFADER P160, M470F strips, A566 automixer) | 1 ms, each block | CPU |
 | STAGE | 1 ms, each block | CPU |
-| Inserts (FILTERS, COMPRESSOR, ECHO CTC-1 and every other insert bucket) | 1 ms, each block | CPU |
+| Inserts (FILTERS, COMPRESSOR, ECHO M705C and every other insert bucket) | 1 ms, each block | CPU |
 | M466S noise reduction | 5.3 ms hop (5–21 ms late by design) | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
-| AEC-1 echo canceller | 5.3 ms hop | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
+| M705E echo canceller | 5.3 ms hop | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
 | SCANALYZERS (Song Glide CM-1…4 and the rest of the bucket) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
 | CM-8…13 visualizers (2D / 3D / 4D / 5D / EXAMINER / SPHERE) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
 | BPM (`/api/bpm`, 5 s tempo) | 20–100 ms frames; a late frame is dropped | GPU allowed, with the CPU fallback |
