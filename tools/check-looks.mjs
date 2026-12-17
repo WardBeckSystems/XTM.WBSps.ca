@@ -248,8 +248,8 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
   const open = async (view) => {
     const hash = `#${view}/${look}`;
     // a fresh page for each view: the views opened before do not slow it, or change it
-    loading.clear();
     await send('Page.navigate', { url: 'about:blank' });
+    loading.clear(); // after the old page is gone: a file it asked for at its end never finishes, and would count for ever
     await send('Page.navigate', { url: `${base}${hash}` });
     const t0 = Date.now();
     let last = '', since = t0, same = 0;

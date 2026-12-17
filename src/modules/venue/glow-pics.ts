@@ -100,8 +100,34 @@ export function measure(s: string, font: string, baseline: CanvasTextBaseline = 
   return ruler.measureText(s);
 }
 
-/** A label picture: the canvas, and where its anchor (the x, y of fillText) is in it. */
-interface TextPic { cv: CanvasImageSource; ax: number; ay: number }
+/** A label picture: the canvas, where its anchor (the x, y of fillText) is in it, and how far its letters reach from the anchor. */
+interface TextPic { cv: CanvasImageSource; ax: number; ay: number; at: [number, number, number, number] }
+/** A text on a canvas and the box of its letters, in canvas pixels. */
+export interface TextBox { s: string; x0: number; y0: number; x1: number; y1: number }
+/** The list that takes the texts now, or null. */
+let log: TextBox[] | null = null;
+/**
+ * Runs `draw` and gives the texts that it wrote with textPic.
+ * Why: a set keeps its other names off them (set-labels.ts), and Placements.WBSps.ca/tools/check-set-labels.mjs reads them.
+ */
+export function written(draw: () => void): TextBox[] {
+  const was = log, mine: TextBox[] = [];
+  log = mine;
+  try { draw(); } finally { log = was; }
+  return mine;
+}
+/** A text that waits to be written: what textPic got, and the box of its letters. */
+export interface HeldText extends TextBox { x: number; y: number; font: string; fill: string; baseline: CanvasTextBaseline; blur: number }
+/** The list that holds the texts back now, or null. */
+let hold: HeldText[] | null = null;
+/** Runs `draw` with its texts held back, and gives them. Why: the floor of a place says its words where they are; the set then keeps them apart (set-labels.ts floorNames). */
+export function held(draw: () => void): HeldText[] {
+  const was = hold, mine: HeldText[] = [];
+  hold = mine;
+  try { draw(); } finally { hold = was; }
+  return mine;
+}
+
 /** The label pictures by key, the last used last. */
 const texts = new Map<string, TextPic>();
 
@@ -128,9 +154,13 @@ export function textPic(g: CanvasRenderingContext2D, s: string, x: number, y: nu
     q.font = font; q.textAlign = 'center'; q.textBaseline = baseline; q.fillStyle = fill;
     if (blur > 0) { q.shadowColor = fill; q.shadowBlur = blur; }
     q.fillText(s, l, up);
-    t = { cv: frozen(cv), ax: l, ay: up };
+    t = { cv: frozen(cv), ax: l, ay: up, at: [pad - l, pad - up, r - pad, dn - pad] };
     texts.set(key, t);
     if (texts.size > MAX) drop(texts, texts.keys().next().value!);
   }
-  g.drawImage(t.cv, Math.round(x) - t.ax, Math.round(y) - t.ay);
+  const X = Math.round(x), Y = Math.round(y);
+  const box = { s, x0: X + t.at[0], y0: Y + t.at[1], x1: X + t.at[2], y1: Y + t.at[3] };
+  if (hold) { hold.push({ ...box, x, y, font, fill, baseline, blur }); return; }
+  log?.push(box);
+  g.drawImage(t.cv, X - t.ax, Y - t.ay);
 }
