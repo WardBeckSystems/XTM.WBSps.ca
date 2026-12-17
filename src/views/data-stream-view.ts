@@ -558,6 +558,18 @@ export class DataStreamView {
     this.drawScanalyzerEye(canvas, f ?? null, b.contains('theme-mccurdy-dark'), b.contains('theme-mccurdy') || b.contains('theme-mccurdy-light'), (b.contains('theme-wbs-ca') || b.contains('theme-wbs-uk')), true, '');
   }
 
+  /**
+   * Draws the stereo eye of a player's own flow (its first two channels) into a canvas; no ring gives an empty dial.
+   * Unlike drawEyeFor it never falls back to the inputs' meters: a cart that is silent shows silence.
+   * Why: the PL400 cart players have one each (user, 2026-12-17: "these all should have audio eyes").
+   */
+  drawStereoEyeFor(canvas: HTMLCanvasElement, flowId: string): void {
+    let f = this.ringsFresh() && this.mxlRings ? this.mxlRings.flows.find((x: any) => x.flow_id === flowId) : null;
+    if (f && (f.channel_count ?? 0) > 2) f = { ...f, channel_count: 2, channels: (f.channels ?? []).slice(0, 2) };
+    const b = document.body.classList;
+    this.drawScanalyzerEye(canvas, f && !f.idle ? f : null, b.contains('theme-mccurdy-dark'), b.contains('theme-mccurdy') || b.contains('theme-mccurdy-light'), (b.contains('theme-wbs-ca') || b.contains('theme-wbs-uk')), true, '');
+  }
+
   /** The flows that an eight-channel eye drew, with the time. Why: the poll asks for their steps while one shows. */
   private quadAsked = new Map<string, number>();
   /** Draws the eight-channel eye of `flowId` (quad-eye.ts) into a canvas; no ring gives an empty dial. Why: the S482 audio monitors have one each. */

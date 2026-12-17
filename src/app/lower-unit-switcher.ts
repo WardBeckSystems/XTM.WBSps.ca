@@ -69,7 +69,7 @@
  * - codec:      the CODEC rack: ten M429 Codec Link modules, MP3 / AAC / Opus to and from one far address over RTP
  *               or HTTP into wbs-codec-rx-<n> (Codec-Link.WBSps.ca, XTM #123); only in a build that has the clone
  * - cld:        the CLD rack: the Crazy Long Delay, outputs 15, 30, 60, 120 minutes late (CLD.WBSps.ca)
- * - carts:      the CARTS rack: the cart LIBRARY and eight PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca); rack 2 five PL800 loop players (Loop-Player.WBSps.ca)
+ * - carts:      the CARTS rack: the cart LIBRARY, four PL400 cart players (Cart-Library.WBSps.ca, PL400.WBSps.ca) and PL800 loop players 1-2 (Loop-Player.WBSps.ca); rack 2 PL800 3-5
  * - mxl:        one EBU DMF / MXL ring buffer per transmitter
  * - timing:     PTP grandmasters and clocks
  * - schematic:  the signal flow as a hand-drawn Ward-Beck schematic (devices, IPs, selectors, levels, VU meters)

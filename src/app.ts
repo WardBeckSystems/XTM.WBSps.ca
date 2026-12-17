@@ -341,7 +341,11 @@ export async function initApp(): Promise<void> {
   const meinberg2 = Object.values(import.meta.glob<{ Meinberg2View: new (el: HTMLElement) => { build(): unknown } }>('../IMS-M4000.WBSps.ca/web/meinberg2.ts'))[0];
   if (meinberg2) mountLazy(document.getElementById('meinberg2Stage'), meinberg2, (m, el) => new m.Meinberg2View(el).build());
   const cartsStageEl = document.getElementById('cartsStage');
-  mountLazy(cartsStageEl, () => import('./views/carts-view'), (m, el) => new m.CartsView(el).build());
+  // the players' audio eyes (user, 2026-12-17): the rings are polled while the CARTS show
+  if (dataView && cartsStageEl) dataView.watchEyes(cartsStageEl);
+  mountLazy(cartsStageEl, () => import('./views/carts-view'), (m, el) => new m.CartsView(el, dataView ? {
+    stereo: (cv, id) => dataView.drawStereoEyeFor(cv, id), quad: (cv, id) => dataView.drawQuadEyeFor(cv, id),
+  } : undefined).build());
   const comsStageEl = document.getElementById('comsStage');
   mountLazy(comsStageEl, () => import('../COMS.WBSps.ca/web'), (m, el) => new m.ComsView(el).build());
   const distributionStageEl = document.getElementById('distributionStage');

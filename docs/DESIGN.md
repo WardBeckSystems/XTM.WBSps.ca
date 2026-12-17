@@ -301,13 +301,17 @@ TONES → CARTS (user, 2026-12-06: "a module called PL400 … 4 buttons with a r
 rack under tones that plays these carts", "a library module manager … handles the save and the playlists all in the
 dot matrix style"; each its own folder and repo). One bucket of ten: the cart LIBRARY two wide (Cart-Library.WBSps.ca:
 PLAYLIST screen with BACK / NEXT / SAVE (lit while not kept) / SAVE AS (dot keyboard) / DELETE (press twice), the
-LIBRARY folder's files and the playlist's TRACKS as red line lists, picked line green) and eight PL400s
-(PL400.WBSps.ca). A PL400 is four carts: a red two-row selector screen (click: pick a library file for that place;
+LIBRARY folder's files and the playlist's TRACKS as red line lists, picked line green), four PL400s
+(PL400.WBSps.ca) and PL800 1-2; bucket 2 PL800 3-5 (user, 2026-12-17: "the last 4 modules to become PL800"). A PL400 is four carts: a red two-row selector screen (click: pick a library file for that place;
 green while playing), the PLAY key under it (its place in the playlist on the cap; press = from the top, again =
 stop; lit while playing, blinking in its last 10 %) and LOOP beside it. The playlist lays across the carts in order
 (PL400 #1 tracks 1-4, #2 5-8 …); a PL400's top screw moves it on four tracks, round to the start. The TAP plays them
 (Cart-Library.WBSps.ca/rust, /api/carts: library ~/Music/Carts or WBS_CARTS_DIR, playlists in carts.json); each PL400 one stereo
 transmitter, wbs-carts-pl400-<n> (group CARTS).
+Each player has an audio eye: a PL400 its stereo eye, a PL800 its 8-ch swim-lane eye (the S482 quad eye) over its first
+eight channels. A PL800 row pick lists folders first: a folder fills the rows from the one picked, its files in name order.
+PL800 1 and 2 start with the counting voices ("WBS Count", Loop-Player.WBSps.ca/rust/samples/count: tracks 1-8 and 9-16,
+each saying its number in its own second of an 8 s loop), looping, until a row is picked.
 
 ### APK: no glass, a band between the buckets
 
