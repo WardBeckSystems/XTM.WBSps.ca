@@ -99,9 +99,13 @@ export class PickView {
 
   /** Shows the field of the address (or the last pick) and starts to listen for picks. Returns this. */
   build(): this {
+    /** The field of the address at the load, or null. */
+    let linked: string | null = null;
     window.addEventListener('xtm-pick', (e) => {
       const d = (e as CustomEvent<{ view: string; field: string }>).detail;
-      if (d.view === this.key) this.pick(d.field);
+      if (d.view !== this.key) return;
+      linked = null; // (a pick by hand: the field of the address does not hold any more)
+      this.pick(d.field);
     });
     this.pick((fieldFromHash(this.key, this.cat) ?? current(this.key, this.cat)).key);
     // A link that the user pastes or types (#sports/Biathlon), and the view that shows again: the address names the field.
@@ -109,7 +113,8 @@ export class PickView {
     window.addEventListener('xtm-address', () => { if (this.field) sayField(this.key, this.field); });
     // The field picked in another window (one copy, the statebase): this rack follows. A field named in the address
     // stays for the first 10 s (the copy the statebase sends back while it loads is the older one); it is said again.
-    const linked = fieldFromHash(this.key, this.cat)?.key ?? null, loadedAt = performance.now();
+    linked = fieldFromHash(this.key, this.cat)?.key ?? null;
+    const loadedAt = performance.now();
     onState((k) => k === pickKey(this.key), () => {
       let k = '';
       try { k = localStorage.getItem(pickKey(this.key)) || ''; } catch { /* A private window. */ }

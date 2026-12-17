@@ -27,13 +27,13 @@
 import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
 import { tall, dbOf, fmtDb, LEVEL, POSITIONS, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
 import { drawProp, type Prop } from './props';
-import { drawComsGear, watchComsGear, type GearHit } from './coms-gear';
+import { drawComsGear, watchComsGear, type GearHit, type GearSay } from './coms-gear';
 import { shows, bankOf, bankRange } from './layers';
 import { faders } from '../../../Faders.WBSps.ca/web/faders';
 import type { GearStore } from './editor';
 import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
-import { labelsOut, type Label } from './set-labels';
-import { glowBox, textPic } from './glow-pics';
+import { floorNames, labelsNear, labelsOut, type Box, type Label } from './set-labels';
+import { glowBox, held, textPic, written, type TextBox } from './glow-pics';
 
 /** A point in metres: [X across, Y up, Z ahead]. */
 export type V3 = [number, number, number];
@@ -172,7 +172,9 @@ export class PlaceSet {
    * the same in each frame until the size, the dpr, the theme, the camera or the place changes, and it took more time
    * than all else on the set. Each frame copies it, then draws the speakers, the zones and the columns over it.
    */
-  private floor: { key: string; draw: Place['drawFloor']; cv: HTMLCanvasElement } | null = null;
+  private floor: { key: string; draw: Place['drawFloor']; cv: HTMLCanvasElement; texts: TextBox[] } | null = null;
+  /** The accessible name of the canvas as last set: the place and the whole names of its gear. */
+  private told = '';
 
   constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private props: PlaceProps, private onPick: (n: number) => void) {
     this.g = cv.getContext('2d')!;
@@ -285,12 +287,15 @@ export class PlaceSet {
       },
     });
     const d = tools(g);
+    let floorTexts: TextBox[];
+    /** Draws the floor, then its words, none over another; gives the words. */
+    const floor = (t: Draw) => { const words = held(() => this.place.drawFloor(t)); return written(() => floorNames(t.g, words, W, H)); };
     // The floor: drawn again only when its key changes. While the camera moves (a drag or two fingers), the key changes
     // in each frame, so the floor is then drawn on the set directly and the copy is let go.
     if (this.look || this.pinch) {
       this.floor = null;
       g.fillStyle = c.screen; g.fillRect(0, 0, W, H);
-      this.place.drawFloor(d);
+      floorTexts = floor(d);
     } else {
       const key = `${W}|${H}|${dpr}|${this.colours.sig}|${this.k}|${this.ox}|${this.oy}|${this.yaw}|${this.pitch}|${this.dist}|${this.px}|${this.pz}`;
       if (this.floor?.key !== key || this.floor.draw !== this.place.drawFloor) {
@@ -298,12 +303,15 @@ export class PlaceSet {
         fc.width = W; fc.height = H; // Also clears it.
         const fg = fc.getContext('2d')!;
         fg.fillStyle = c.screen; fg.fillRect(0, 0, W, H);
-        this.place.drawFloor(tools(fg));
-        this.floor = { key, draw: this.place.drawFloor, cv: fc };
+        const texts = floor(tools(fg));
+        this.floor = { key, draw: this.place.drawFloor, cv: fc, texts };
       }
       g.save(); g.globalAlpha = 1; g.globalCompositeOperation = 'copy';
       g.drawImage(this.floor.cv, 0, 0); g.restore();
+      floorTexts = this.floor.texts;
     }
+    // The names of the speakers, the zones and the gear are written last, when all are known (set-labels.ts).
+    const spkNames: Label[] = [], zoneNames: Label[] = [], gearSay: GearSay = { labels: [], names: [] };
 
     // The speakers of the format, lit by their channel of the mix.
     const mm = this.c.s.master;
@@ -315,7 +323,7 @@ export class PlaceSet {
       // Its glow is a picture (glow-pics.ts, #115), not a shadowBlur in each frame.
       glowBox(g, px - bw / 2, py - bh / 2, bw, bh, glow * 18 * dpr, c.live, c.spk, glow > 0 ? c.live : c.off, 1.5 * dpr);
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.3, 0, Math.PI * 2); g.stroke();
-      textPic(g, this.gearOwn?.of(`SPK ${name}`).name || name, px, py - bh / 2 - 2 * dpr, font(bw * 0.42), c.ink, 'bottom');
+      spkNames.push({ s: this.gearOwn?.of(`SPK ${name}`).name || name, x: px, y: py - bh / 2 - 2 * dpr, ax: px, ay: py - bh / 2, font: font(bw * 0.42), fill: c.ink, first: false });
       this.spkHits.push({ name, x: px, y: py, r: Math.max(bw, bh) * 0.7 });
     }
 
@@ -332,11 +340,11 @@ export class PlaceSet {
       g.beginPath(); g.moveTo(fx, fy); g.lineTo(px, py + bh / 2); g.stroke(); g.setLineDash([]);
       glowBox(g, px - bw / 2, py - bh / 2, bw, bh, glow * 16 * dpr, edge, c.spk, edge, 1.5 * dpr);
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.28, 0, Math.PI * 2); g.stroke();
-      textPic(g, z.name, px, py + bh / 2 + 3 * dpr, font(Math.min(14 * dpr, bw * 0.4)), c.ink, 'top');
+      zoneNames.push({ s: z.name, x: px, y: py + bh / 2 + 3 * dpr, ax: px, ay: py + bh / 2, font: font(Math.min(14 * dpr, bw * 0.4)), fill: c.ink, first: false, under: true });
     }
 
     // The turrets and panels of the intercom (coms-gear.ts).
-    this.gearHits = drawComsGear(d, this.place, (v) => this.cam(v)[2], this.gearOwn, demoOn() ? Math.max(demoOutDb(0), demoOutDb(1)) : this.c.online ? peak(mm.out_dbfs) : -120);
+    this.gearHits = drawComsGear(d, this.place, (v) => this.cam(v)[2], gearSay, this.gearOwn, demoOn() ? Math.max(demoOutDb(0), demoOutDb(1)) : this.c.online ? peak(mm.out_dbfs) : -120);
 
     // The positions, far to near, so that the near positions are in front.
     const R = this.place.r, HMAX = this.place.hmax;
@@ -380,13 +388,33 @@ export class PlaceSet {
       labels.push({ s: p.n > POSITIONS ? (faderTapes.text[p.n] || p.label || `CH ${p.n}`).toUpperCase().slice(0, 8) : has ? this.names.of(p) : String(p.n), x: tx, y: (hgt > 0 ? ty - ry : by - ry) - 3 * dpr, ax: tx, ay: hgt > 0 ? ty - ry : by - ry,
         font: font(R * m * 0.85), fill: p.n === this.picked ? c.pick : has ? c.ink : c.off, first: p.n === this.picked });
     }
-    labelsOut(g, labels, dpr, W, H);
+    // All names, none over another: what the floor says stays, then the gear, the speakers, the columns, and the rest.
+    const boxes: Box[] = floorTexts.map((t) => [t.x0, t.y0, t.x1, t.y1]);
+    const texts = written(() => {
+      labelsNear(g, 'gear', gearSay.labels, dpr, W, H, boxes);
+      labelsNear(g, 'speakers', spkNames, dpr, W, H, boxes);
+      labelsOut(g, labels, dpr, W, H, boxes);
+      labelsNear(g, 'zones', zoneNames, dpr, W, H, boxes);
+      labelsNear(g, 'names', gearSay.names, dpr, W, H, boxes);
+    });
+    // What the set says and where, for Placements.WBSps.ca/tools/check-set-labels.mjs.
+    (cv as HTMLCanvasElement & { xtmTexts?: TextBox[] }).xtmTexts = [...floorTexts, ...texts];
+    this.tell();
     if (this.drag?.moved) {
       const h = this.hits.find((x) => x.n === this.drag!.n), p = this.c.pos(this.drag.n);
       const say = this.drag.mode === 'lift' ? fmtDb(p.level_db) : this.place.moving?.(p) ?? '';
       if (h && say) textPic(g, say, h.bx, h.by + h.ry + 3 * dpr, font(h.rx * 0.8), c.pick, 'top');
     }
     this.place.drawOver?.(d, W, H);
+  }
+
+  /** Gives the canvas its accessible name: the place, and the whole name of each item of gear (a label can be short: ANN 1). */
+  private tell(): void {
+    const say = [this.place.name, ...[...this.gearHits].sort((a, b) => a.kind.localeCompare(b.kind) || a.n - b.n).map((o) => o.full)].join('; ');
+    if (say === this.told) return;
+    this.told = say;
+    this.cv.setAttribute('role', 'img');
+    this.cv.setAttribute('aria-label', say);
   }
 
   /** The fader poll is on (the first time a bank needs the console's channels). */
@@ -416,11 +444,14 @@ export class PlaceSet {
     return [((e.clientX - r.left) / r.width) * this.cv.width, ((e.clientY - r.top) / r.height) * this.cv.height];
   }
 
+  /** Gives the gear under a point, the nearest first. */
+  private gearAt(x: number, y: number): GearHit | undefined { return [...this.gearHits].reverse().find((o) => Math.hypot(x - o.x, y - o.y) <= o.r); }
+
   /** Gives the item under a double-click: a position first, then the gear and the speakers, nearest first. */
   private editAt(x: number, y: number): EditHit | null {
     const h = this.hitAt(x, y);
     if (h) return { kind: 'pos', n: h.n };
-    const g = [...this.gearHits].reverse().find((o) => Math.hypot(x - o.x, y - o.y) <= o.r);
+    const g = this.gearAt(x, y);
     if (g) return g;
     const sp = this.spkHits.find((o) => Math.hypot(x - o.x, y - o.y) <= o.r);
     return sp ? { kind: 'SPK', n: 0, name: sp.name } : null;
@@ -511,6 +542,9 @@ export class PlaceSet {
     if (!this.drag) {
       const h = this.hitAt(x, y);
       this.cv.style.cursor = !h ? 'grab' : h.mode === 'lift' ? 'ns-resize' : 'pointer';
+      // The tooltip: the whole name of the gear under the pointer.
+      const full = this.gearAt(x, y)?.full ?? '';
+      if (this.cv.title !== full) { if (full) this.cv.title = full; else this.cv.removeAttribute('title'); }
       return;
     }
     const d = this.drag, p = this.c.pos(d.n);
