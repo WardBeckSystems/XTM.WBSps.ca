@@ -634,6 +634,10 @@
   "css/components/a11y.css": [
    ":root",
    ":where(button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex=\"-1\"]),[role=button],[role=slider],[role=tab],[role=menuitemradio]):focus-visible",
+   ".skip-link",
+   ".skip-link:not(:focus)",
+   "html:is(.xtm-popout,.xtm-tiny) .skip-link",
+   ".views-nav",
    ".apk-side-key",
    ":is(.apk-side-key,.timeline-now-time-btn):before",
    "*,:before,:after"
