@@ -79,7 +79,7 @@ in its slot, so the list is in one place.
 | Slot | Face | Home | Reads |
 |---|---|---|---|
 | `tx8` | TX-8 transmitters (one bank, the first eight) | `WebRouter/src/tx8.ts` | `/api/aes67` |
-| — | ABS-16 Bit Spitter SET | `Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts` | `/api/bitspitters`, `/api/bitspitter/…` |
+| — | M452S Bit Spitter SET | `Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts` | `/api/bitspitters`, `/api/bitspitter/…` |
 | — | ARP (arpeggio) | `Generators.WBSps.ca/web/views/arpeggio-panel.ts` | `/api/arpeggio` |
 | `sound` | Sound server | `WebRouter/src/sound-face.ts` | `/api/sound` |
 | `profile` | Profile (a key per profile, POST on a push) | `WebRouter/src/profile-face.ts` | `/api/profile` |
@@ -151,7 +151,7 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
 11. **Screens are red dot matrix** (`src/views/xtm/lib/dot-*.ts`, `css/components/dot-name.css`): at least 10 px a
    character. A long one-of-N list is a setting ring (`dot-step.ts`: two rows, BACK / NEXT, click for the list); a
    nameable screen opens the square-key keyboard (`dot-keyboard.ts`); a fault is `setDotAlarm`.
-12. **Real model numbers only**, top right; the brand top left comes from the theme (`--mod-brand`).
+12. **A model number on every face**, top right (a module with a network port has the port: M9875); its name at the foot; the brand top left comes from the theme (`--mod-brand`).
 13. **Settings in the bottom screw**: a screen module's key groups (the data tab's CM-8 … CM-13: SHOW / HEAT / EXAG /
    SPEED, ACROSS / UP / DEPTH) are put away and the screen fills the face; the screw under the module's name is a
    button (`.viz-cfg-screw`, Visualizers.WBSps.ca/web/index.ts) that brings them out and puts them away, lit while
@@ -176,7 +176,7 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
    the NMOS toolkit … a button an an IS-12 and IS-07 module", "an NMOS-04 and 05 rack... each needs a listing of all
    things found"). The NMOS TOOLKIT key is `mountToolkit(el)` from `NMOS-IS-04.WBSps.ca/web/toolkit.ts`, never a copy;
    a face that redraws its module mounts it again after each drawing (keys that leave the page are dropped). The
-   Discovery bay's NMOS tabs run IS-04, IS-05, IS-07, IS-12; IS-04 and IS-05 list in M498s of 8 rows with BACK / NEXT
+   Discovery bay's NMOS tabs run IS-04, IS-05, IS-07, IS-12; IS-04 (N9012) and IS-05 (N705) list in modules of 8 rows with BACK / NEXT
    (`nmosModule`, `nmosRow`), and only the page shown is read.
 17. **Everything has a BCP-008 traffic light** (NMOS-BCP-008.WBSps.ca; user, 2026-12-12: "generate a statuse for each
    reciver each transmitter", "and each module", "also what rack is on screen"). The Tap's GENERATOR gives every router
@@ -201,9 +201,9 @@ in the Tap it may later analyse many flows, always with the CPU path kept and us
 | MICROCOM | 1 ms, each block | CPU |
 | Faders (AUTOFADER P160, M470F strips, A566 automixer) | 1 ms, each block | CPU |
 | STAGE | 1 ms, each block | CPU |
-| Inserts (FILTERS, COMPRESSOR, ECHO CTC-1 and every other insert bucket) | 1 ms, each block | CPU |
+| Inserts (FILTERS, COMPRESSOR, ECHO M705C and every other insert bucket) | 1 ms, each block | CPU |
 | M466S noise reduction | 5.3 ms hop (5–21 ms late by design) | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
-| AEC-1 echo canceller | 5.3 ms hop | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
+| M705E echo canceller | 5.3 ms hop | CPU with an FFT library; GPU allowed only as a batch of ≥ 64 channels at 20 ms, with the CPU fallback |
 | SCANALYZERS (Song Glide CM-1…4 and the rest of the bucket) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
 | CM-8…13 visualizers (2D / 3D / 4D / 5D / EXAMINER / SPHERE) | 20–100 ms; a late frame is dropped | GPU allowed, with the CPU fallback |
 | BPM (`/api/bpm`, 5 s tempo) | 20–100 ms frames; a late frame is dropped | GPU allowed, with the CPU fallback |

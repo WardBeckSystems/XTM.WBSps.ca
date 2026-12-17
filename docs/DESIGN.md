@@ -37,8 +37,8 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
 ## 2. Modules
 
 1. **Only modules.** Every view below the POD-22 is a bay of Ward-Beck modules and nothing else (`MODULE-CONTRACT.md`).
-2. **Lettering.** Brand top left by theme (WBS, MXL, BWB on British Ward Beck, nothing on McCurdy), the real model number top right (never an
-   invented one: none known, none shown), what it does at the foot, on the screw's line: one line centred on the 3/4; too long, split either side of the screw on the 1/4 and 3/4 (" / " is the split; src/modules/foot-title.ts, 2026-12-06). Readouts are dot matrix, their names silk-screened in legend ink (the data tab's HUD).
+2. **Lettering.** Brand top left by theme (WBS, MXL, BWB on British Ward Beck, nothing on McCurdy), the model number top right (every face has one,
+   since 2026-12-17: a module with a network port has the port, M9875), what it does at the foot, on the screw's line: one line centred on the 3/4; too long, split either side of the screw on the 1/4 and 3/4 (" / " is the split; src/modules/foot-title.ts, 2026-12-06). Readouts are dot matrix, their names silk-screened in legend ink (the data tab's HUD).
 3. **Hardware.** Mini black Robertson cheese-head screws in an aluminium-edged hole (`--wbs-screw`); never Phillips
    or slotted. Ward-Beck is Canadian.
 4. **Keys are wink switches.** Out: two shutter blades meeting at a slit, the legend etched grey. Latched: the
@@ -155,7 +155,7 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    |---|---|---|---|
    | the network receivers | RECEIVERS (view; its tabs RECEIVERS / RX 1-8 / RX 9-16, named before it is first shown, XTM#58), RX-8 (the module), RX 1-8 (its lines), S482 (the AUDIO MONITOR module of each line in the RECEIVERS tab), CH 8 (the router input it plays on) | `receivers` | "Network and MoIP flows", CH 9 / CH 10 |
    | the signal-flow view | DMF | `pipeline` | "MXL", "DATA CONSOLE" |
-   | the transmitters | TRANSMITTERS (view), MXL67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
+   | the transmitters | TRANSMITTERS (view), X67-n (each) | `mxl` (opens the view only; the MXL skin is `?mode=mxl` or `#<view>/mxl`) | |
    | the intercom | INTERCOM | `coms` | |
    | the AutoFaders | AUTOFADER | `p160` | TURRET (a TURRET is an M7886 announcer turret, in INTERCOM) |
    **Hidden views** (2026-12-12): no footer key, no FIND entry, never picked to fill a quadrant; only the address opens
@@ -165,19 +165,19 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
    `#meinberg2` (2026-12-16, the same repo): CELL-GNSS 300 and SYS-CLK 100, the phone's GNSS time, its 1PPS and the
    comparison with NTP; the MEINBERG badge of each bucket opens the other.
    **TIMER** (TIMING, 2026-12-12; Timer.WBSps.ca): the UP/DOWN TIMER after the SPOG dual timer, two modules two wide,
-   UDT-A and UDT-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
+   M752U-A and M752U-B: a red dot-matrix screen (the count, "-" while counting down, the colons blinking at 10 / 5 s; over it
    UP / DN, the rate and what the last key did, never the count twice) over a 4 × 5 keypad of the INTERCOM modules' black
    keys, the SHIFT legend small over each, lamps in SHIFT / INPUT / PRESET / START/STOP. The TAP runs both (wbs-timer,
    /api/timer) and sends each as LTC on wbs-ltc-timer-a / -b: up runs forward, down each frame one less, stopped the one
-   frame, INPUT the time of day; TC-R reads them.
+   frame, INPUT the time of day; M752R reads them.
    **LTC** (SCIENCE, 2026-12-06): seven timecode modules TC24 TC25 TC29 TC30 TC59 TC60 TC100 (29.97 / 59.94 drop
    frame), three generators each — UTC (the NTP-disciplined clock, frame 00 on the second, lamp lit while NTP is
    synchronized), COMPUTER TIME (local time), OFFSET (UTC plus a zone offset picked on its red screen) — each its
    own mono 48 kHz transmitter from the TAP (LTC.WBSps.ca/rust, groups .161 … .181), running while its RUN key (a square lamp
    key like the M490's CH ON) is lit. The timecodes in three colours of dot matrix (UTC green, COMPUTER TIME blue,
-   OFFSET yellow), shown only while the generator runs; TC100 UTC always runs (its RUN lit and locked) and TC-R reads it when nothing else is picked; first in the bucket the MXL clock (TAI at 100 fps, the 48 kHz sample index, LEAP 37 s): everything recorded carries TC UTC 100 from it (SPROCKETS files named and foldered on the local clock), the other generators are for convenience; models TCG24 … TCG100 and TCGMXL (TAI always runs too), feet SMPTE LTC | GEN <rate>; the PRE-MIX bucket in MIX: two M457 4×2 pre-mixers (four modules wide: a red input selector, SENSITIVITY, MIXER LEVEL, signal lamp, A / B per input) and the M457A master, their summing point (MIX / EXT, a red EXTERNAL selector, MASTER LEVEL, VU), Tap PreMix.WBSps.ca/rust; the vertical VU one size on every module, the M466M / M467's (vuSize, fitVus for wide modules); every footer logo push a full reset to that theme as it starts (its stored meter, MXL's housing / sweep / COS φ forgotten); the transmitters by group (a group starts its module, its name yellow and the user's, each transmitter's yellow name the user's and where it comes from in silkscreen under it); legends white silkscreen (the theme's ink). **TC-R** beside them (2026-12-06), the reader: a red receiver pick (the
+   OFFSET yellow), shown only while the generator runs; TC100 UTC always runs (its RUN lit and locked) and M752R reads it when nothing else is picked; first in the bucket the MXL clock (TAI at 100 fps, the 48 kHz sample index, LEAP 37 s): everything recorded carries TC UTC 100 from it (SPROCKETS files named and foldered on the local clock), the other generators are for convenience; the model is M752G on every generator (TCG24 … TCG100 and TCGMXL until 2026-12-17; TAI always runs too), the foot tells the rate, SMPTE LTC | GEN <rate>; the PRE-MIX bucket in MIX: two M457 4×2 pre-mixers (four modules wide: a red input selector, SENSITIVITY, MIXER LEVEL, signal lamp, A / B per input) and the M457A master, their summing point (MIX / EXT, a red EXTERNAL selector, MASTER LEVEL, VU), Tap PreMix.WBSps.ca/rust; the vertical VU one size on every module, the M466M / M467's (vuSize, fitVus for wide modules); every footer logo push a full reset to that theme as it starts (its stored meter, MXL's housing / sweep / COS φ forgotten); the transmitters by group (a group starts its module, its name yellow and the user's, each transmitter's yellow name the user's and where it comes from in silkscreen under it); legends white silkscreen (the theme's ink). **M752R** beside them (2026-12-06), the reader: a red receiver pick (the
    started LTC first, then every flow), what it reads on green dot matrix with LOCK / DF / CF / PAR lamps, the rate and
-   user bits, and the 80 bits of each word as a 16 × 5 dot grid (sync word amber); the TAP decodes (reader.rs). Its raw AUDIO (scope + level) only in the circuit weeds: hold TC-R to show it, hold again to hide it. Its POP OUT
+   user bits, and the 80 bits of each word as a 16 × 5 dot grid (sync word amber); the TAP decodes (reader.rs). Its raw AUDIO (scope + level) only in the circuit weeds: hold M752R to show it, hold again to hide it. Its POP OUT
    key opens `/tcr`: what it reads alone, one dot-matrix screen as wide as the window (SVG, scales to a wall),
    green while it reads, red when the timecode is lost.
 
@@ -236,7 +236,7 @@ edgewise VU's dial logo follows the theme (WBS, McCurdy badge, MXL). In APK the 
 
 ### Transmitters by group, packed into the bucket
 
-The transmitters (MXL67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE, CARTS,
+The transmitters (X67) go by group (ROUTER, TONES, SPITTERS, TEST, LTC, FILTERS, DYNAMICS, PRE-MIX, STAGE, CARTS,
 FADERS …). The next group fills the empty space the one before it leaves (2026-12-06), so a bucket is never a group and
 blanks; a group starts a new tab only when the rest of the tab can't hold it whole (rack-ratio.ts data-rack-group).
 Each tab is named for the groups on it, TONES · SPITTERS · TEST (data-rack-page-names). With two buckets showing, a
@@ -254,7 +254,7 @@ and eight output modules (POD02), one output each: its meter on top, under it a 
 one input; the lit key again clears it, and Ctrl+Z (⌘Z) while the router or the monitors show puts back the last route a
 hand changed, one step: product audit 2026-12-10). Bucket 1: MTR 1-4 and RTR 1-4; bucket 2 (its own tab, ROUTING 2; in APK.audio
 the bucket under, SELF_PAIR): RTR 5-12. Bucket 2's RX-8 + MP8 are a mirror of the first: the same eight inputs, picked and named
-on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (MXL67-1 … 6: the
+on either. CH 9 (MoIP) left the router (its TAP receiver slot stays). The fixed transmitters (X67-1 … 6: the
 repeater, the tones, the Bit Spitter, the loop outs) are not in the grid: they send their own source, shown in the
 transmitters tab only.
 
@@ -400,26 +400,26 @@ without (kept in the browser until the TAP answers; user: "move things in height
 is a mix point and a meter at once (user: "all of these are both mixing points as well as VU meters"): its height the
 level, a lit core up it the signal (−60 … 0 dBFS of its height, VU-slow 300 ms, green → yellow → red at the top).
 
-### TCG timecode big
+### M752G timecode big
 
-Each TCG module's top screen shows ONLY the last two digits (FF, the frames) of its running generator's timecode,
+Each M752G's top screen shows ONLY the last two digits (FF, the frames) of its running generator's timecode,
 big (UTC first, then COMPUTER TIME, then OFFSET, in that generator's colour); under it the three generators are only their RUN enables
 (and OFFSET's zone pick).
 
-Pre-drawn (user, 2026-12-06: "maybe pre render these as it loads"): every frame label of a TCG's rate (and the dark
-one) is drawn once when the bucket is made; a frame only shows another. TC-R runs its timecode on between the TAP's reads
+Pre-drawn (user, 2026-12-06: "maybe pre render these as it loads"): every frame label of an M752G's rate (and the dark
+one) is drawn once when the bucket is made; a frame only shows another. M752R runs its timecode on between the TAP's reads
 ("predict the loop": a read more than two frames off re-anchors it) and its illustrations (BITS, the scope) change once
 a second ("10 of the same is fine … display less"); the bits are four paths, not 80 dots.
 
-### SKOTEL TCG-80
+### M752G SKOTEL
 
-Between TCG60 and TCG100 (user, 2026-12-08): the Skotel TCG-80 N time code generator, its 1 RU panel stood on end.
+Between GEN 60 and GEN 100 (user, 2026-12-08): the Skotel TCG-80 N time code generator, its 1 RU panel stood on end.
 Four banks of red seven-segment digits (HOUR, MINUTE, SECOND, FRAME), each with its pair of thumbwheels beside it
 (scroll, drag, or press the top / bottom half) to dial the start; SET TIME loads the wheels, RUN / HOLD counts on or
 holds; MODE (LINE 30, DROP FRAME 29.97 DF, COLOR TIME + CL); VL lit while running; POWER darkens the digits. Counts
 in the browser off this computer's clock, kept in localStorage. TIME / DATE / ST309, a three-way bat beside RUN /
 HOLD (user, 2026-12-10): what the digits show while the counter runs on (the counter; YY MM DD; the eight user-bit
-groups, group 1 first as TC-R reads them); at DATE and ST309 the TAP puts today's date and this computer's zone in the
+groups, group 1 first as M752R reads them); at DATE and ST309 the TAP puts today's date and this computer's zone in the
 user bits as SMPTE ST 309 (BGF2 set), at TIME they are empty. Its own look, not the theme's:
 the Skotel style guide heads LTC.WBSps.ca/web/skotel.css (palette tokens --sk-*, type, parts, N / P variants), the
 wordmark traced from the panel photo (SKOTEL.ts MARK).
@@ -466,7 +466,7 @@ bucket (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns
 The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs/INSTALL-PROFILES.md` § 3):
 `tap.html` → `src/tap/main.ts`, one stage, the wbs-ca theme, no footer, no meter bridge.
 
-- **TAP bucket:** TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
+- **TAP bucket:** TX-8, the M452S Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
   blanks to ten. The SET's pair modules and the arpeggio's channels and TRACKS stay in the XTM (GENERATORS, ARPEGGIO).
 - **CBC bucket:** the owner folded the Tap's /CBC page into this page (2026-12-11). The five live checks (TAP API, SAP,
   PTP, SIP, MXL: OK / QUIET lamps, a fault as the dot alarm, LOG / API / SETUP keys, RESTART, FIX) and the four red
@@ -580,7 +580,7 @@ APK.audio keeps its own buckets.
    (1 … 64; 5.1 the everyday case, Atmos and 22.2 just as well). Only the edges stay stereo: sound cards, apps into
    the Tap, the two-needle VUs, with the channel bars beside them.
 2. **The XTM-4's INPUT 1 – 4 are the router's MTR 1 – 4**, on every face, with no captions on the panel.
-3. **Streams are announced, not copied.** A DA's eight outputs are the same multicast under eight new SDPs.
+3. **Streams are announced, not copied.** An M605N's eight outputs are the same multicast under eight new SDPs.
 4. **Receivers are picked and named on the RX-8** (`WebRouter/src/rx8.ts`, first in the receivers tab): eight lines,
    each a red picker (the stream, by its received name) over a yellow alias (8 characters, the dot keyboard). A stream
    picked is received on the Tap's rx1 – rx8, folded to stereo by its own AMS-81 in the background and sent on as its
@@ -790,7 +790,7 @@ black caps, the red keys in a chrome bezel, the other keys smoked black lenses (
 
 The data tab's eye column is a module like the rest: CM-510, three wide, the theme's plate (user, 2026-12-09: "this needs
 a module # CM-510", "it also is a not aluminum colored"). The NTP / PTP screens are eight letters with larger dots, a
-longer value always scrolling ("larger dots", "scroll long names"). A standing-by NTP-RX shows what its server answered
+longer value always scrolling ("larger dots", "scroll long names"). A standing-by M123R (NTP-RX) shows what its server answered
 the TAP's own SNTP query (every 2 min, /api/ntp probes; "so there is still a cold standby").
 
 ### 16 mono channels follow the placement; SUMMING (M473)
@@ -832,21 +832,21 @@ that just handles the state the pipe growing thing... this is the statebase"): t
 every tape and position name, the router's fall-backs and receiver picks. A write is a WANT (POST); every window reads
 the pipe of changes (GET ?since=rev, twice a second) and draws again (src/state/statebase.ts). Without the TAP: this
 browser's own; when it comes, the TAP's copy wins. M470F knobs: PAN, PUSH (closer … away), PICK (down … up; was PULL, renamed 2026-12-10, API field still `pull`).
-STATE-A-BASE (SCIENCE): the statebase as its own module repo, Statebase.WBSps.ca (rust/ the TAP plugin, web/ the client and this face): REV, KEYS, and the pipe of changes growing, newest on top (user, 2026-12-09: "i would like a modules that just handles the state the pipe growing thing... this is the statebase").
+STATE-A-BASE (M749S, under CAPTURE): the statebase as its own module repo, Statebase.WBSps.ca (rust/ the TAP plugin, web/ the client and this face): REV, KEYS, and the pipe of changes growing, newest on top (user, 2026-12-09: "i would like a modules that just handles the state the pipe growing thing... this is the statebase").
 M470F PAN · PUSH · PICK = the placement position x · depth · height (z) both ways; on the 3D STAGE Shift-drag / Shift-wheel pulls a column up or down (user, 2026-12-09: "moving in the 3d space should change the PPP of the m470"). A566: CH ON + AUTO the M470 red round lamps (AUTO its own legend art), channel names on masking tape (xtm.a566.tapes, statebase).
 
 ### REVERB bucket (PROCESSORS)
 
 Reverb.WBSps.ca, one bucket of ten inserts on the router's inputs, the DSP in Ward-Beck-Plugin-Core inserts (reverb.rs,
-delay.rs, rma404.rs) for the browser and the TAP alike (user, 2026-12-09: "a new rack of Processors"): 3 RBX30 stereo
-spring remotes (DECAY LEFT / RIGHT 2 … 4.5 s Elma knobs, the red lamp between = IN, MIX), 3 REMT plates (LONG 4.5 s /
-SHORT 1.8 s keys with lamps), 2 DLY-1K delays (1 … 1000 ms: four red dot-matrix digits each with ▲ / ▼, TIME knob, TAP =
-the time between two presses), 2 RMA-404 defective modules (a key + lamp each: NOISE, BUZZ, HUM, FLUTTER, CROSSTALK;
-60 / 50 Hz; FAULT lamp). InsertFace.html + the bucket's "step" / "tap" kinds serve the DLY-1K.
+delay.rs, rma404.rs) for the browser and the TAP alike (user, 2026-12-09: "a new rack of Processors"): 3 M465S stereo
+spring remotes (DECAY LEFT / RIGHT 2 … 4.5 s Elma knobs, the red lamp between = IN, MIX), 3 M465P plates (LONG 4.5 s /
+SHORT 1.8 s keys with lamps), 2 M423K delays (1 … 1000 ms: four red dot-matrix digits each with ▲ / ▼, TIME knob, TAP =
+the time between two presses), 2 M400F defective modules (a key + lamp each: NOISE, BUZZ, HUM, FLUTTER, CROSSTALK;
+60 / 50 Hz; FAULT lamp). InsertFace.html + the bucket's "step" / "tap" kinds serve the M423K.
 COMPRESSOR bucket 3 (user, 2026-12-09: "explode the M466 into some sub modules", "the DSP is the same as the M466 just
 split UI"): 4 M466C (compressor + MAKEUP), 3 M466L (limiter, VU, MAKEUP), 3 M466D (de-esser: DS-NG, THLD, RANGE, RLS).
-REMT: a vertical VU shows the damping, the damper travelling ~3 s between LONG and SHORT, the decay following it.
-M466C: a vertical VU with the GR / VU key (out: −GR, in: the output); M466D knobs red; RBX30 DECAY knobs the McCurdy DR knob's size (user, 2026-12-09).
+M465P: a vertical VU shows the damping, the damper travelling ~3 s between LONG and SHORT, the decay following it.
+M466C: a vertical VU with the GR / VU key (out: −GR, in: the output); M466D knobs red; M465S DECAY knobs the McCurdy DR knob's size (user, 2026-12-09).
 Dot-matrix scrolling keeps its phase from the wall clock (--dm-delay), so a screen drawn again carries on instead of restarting (user, 2026-12-09: "continuous scrolling not restarting").
 M466C / M466L / M466D laid out as the M467: the VU top left, its keys and SENS / MAKEUP to the right, the knobs below in the 16.5 / 39 mm columns, the foot row (letters stacked, red key, wire, lamp) at inY like every module — COMP / LIM / DEESS (user, 2026-12-09). M466D VU = gain reduction.
 PULL on every placement (venues, SPORTS, STAGE): the mic and its tower lifted off the floor or sunk, a dashed plumb line to the mark; the M470F PULL knob left of centre up, past half way down (user, 2026-12-09).
@@ -854,15 +854,15 @@ M466C/L/D: SENS (top) and MAKEUP (under the key / lamps) right of the VU on ever
 MP8 VUs: the cropped face fills its box (364:256), as tall as the row spacing, centred on the module (user, 2026-12-09: "bigger meters").
 MP8: the fan runs from under the head to the foot screw (the last VU kisses it). Bucket blanks: the last blank of every row grows by the part-module left over, one bucket or stacked buckets alike (rack-ratio.ts .rack-blank-end; user, 2026-12-09).
 Footer: the logos never squeeze (flex-shrink 0); the fit measures the first logo, so a key is never under a logo; too many keys wrap or go to the cog drop-up (user, 2026-12-09).
-NTP-RX + NTP CHANGEOVER: two modules wide, 15-letter screens (a whole IPv4 at the same dots); units on the silkscreen (OFFSET ms, POLL s, FREQUENCY ppm), the screen just the number in that unit (user, 2026-12-09).
-Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE (FADER ROUTE, EQ, FADERS) · SUMMING (M473s, EQ · COMP; user, 2026-12-10: "the summing to be its own group") · PLACEMENT · PROCESSING · MIXERS · EFFECTS (reverb + delay) · MONITORING (monitors, IFB: a bucket each); row 2 INTERCOM · TURRETS · PANELS · TIMING (LTC, timing, STATE-A-BASE) · CAPTURE · MOIP · NMOS (the DISCOVERY bay's IS-12 and IS-07 tabs, always there) · TONES · ANALYZERS (loudness, data, Scanalyzers, logging) · LOGIC · DOCUMENTATION (schematic; last, the very bottom of the side menus, user 2026-12-11), then FIND. Keys at most 108 px, longer names set smaller; each keeps its group's name, the open view on a second line (item 7).
+M123R (NTP-RX) + NTP CHANGEOVER: two modules wide, 15-letter screens (a whole IPv4 at the same dots); units on the silkscreen (OFFSET ms, POLL s, FREQUENCY ppm), the screen just the number in that unit (user, 2026-12-09).
+Footer / side menus order (user, 2026-12-09): row 1 INPUTS · OUTPUTS · CONSOLE (FADER ROUTE, EQ, FADERS) · SUMMING (M473s, EQ · COMP; user, 2026-12-10: "the summing to be its own group") · PLACEMENT · PROCESSING · MIXERS · EFFECTS (reverb + delay) · MONITORING (monitors, IFB: a bucket each); row 2 INTERCOM · TURRETS · PANELS · TIMING (LTC, timing) · CAPTURE (STATE-A-BASE and LOGGING in it since 2026-12-13) · MOIP · NMOS (the DISCOVERY bay's IS-12 and IS-07 tabs, always there) · TONES · ANALYZERS (loudness, data, Scanalyzers, logging) · LOGIC · DOCUMENTATION (schematic; last, the very bottom of the side menus, user 2026-12-11), then FIND. Keys at most 108 px, longer names set smaller; each keeps its group's name, the open view on a second line (item 7).
 TIMING: NTP and PTP on separate pages (NTP, NTP 2, PTP); the router outputs' MTR/RTR foot tags hidden.
 MONITORING: page 1 the M475As + Bluetooth, page 2 (IFB) the eight IFBs (user, 2026-12-09); rack-ratio.ts: a display: contents wrapper with data-rack-break hands it to its first piece.
 LOGGING: CONSOLE MEMORY (.WBS) module first: EXPORT / IMPORT keys and the memory permission (user, 2026-12-09; was a Settings card).
-NTP-RX / CHANGEOVER back to one module wide: 15-letter screens at the smaller dots, a whole IPv4 on one line (user, 2026-12-09).
+M123R (NTP-RX) / CHANGEOVER back to one module wide: 15-letter screens at the smaller dots, a whole IPv4 on one line (user, 2026-12-09).
 Bucket blanks always one module wide; the part-module a row leaves is a narrow filler panel (trims + plate, no screw) after them (rack-ratio.ts .rack-filler). PLACEMENT key pressed while a map shows: the next space round (user, 2026-12-09).
 M411: foot reads RECORDER; no little meters by the screws. RAV2SAP / DISCOVERY M498s: 4 px trims, square, no edge line, so they meet like every module (user, 2026-12-09).
-SKOTEL TCG-80: a real TAP generator (wbs-ltc-skotel, 30 / 29.97 DF, RUN / HOLD, POWER) the face drives; TC-R lists it under LTC (started) while on. Its logo turns the face to the theme and back to Skotel cream (user, 2026-12-09).
+M752G SKOTEL: a real TAP generator (wbs-ltc-skotel, 30 / 29.97 DF, RUN / HOLD, POWER) the face drives; M752R lists it under LTC (started) while on. Its logo turns the face to the theme and back to Skotel cream (user, 2026-12-09).
 SCHEMATIC: PLACEMENT is sheet 1; FILTERS, DYNAMICS, REVERB (insert buckets, /api/racks) and RECORDER (/api/sprockets) sheets added (user, 2026-12-09).
 MP8: with room to spare each VU sits beside its own crosspoint row; a short desktop window (xtm-small) shows no bucket, only meters + loudness (user, 2026-12-09).
 M466C/L/D: knobs, scales and the GR/VU key 1:1 at the M466 places (+5 mm across); the LIM knobs lower, at the COMP row (user, 2026-12-09).
@@ -872,7 +872,7 @@ RAV2SAP (user, 2026-12-12): its modules (CREATED / TONES families, WRAPPED, WRAP
 SNMP (user, 2026-12-12): a tab of the DISCOVERY bay under MOIP (SNMP.WBSps.ca/web, SnmpView): the AGENT module (TRANSMIT, TREE = what the Tap's agent sends, MIB = WBS-TAP-MIB, and a link / name / password to add a MIB), then one 2-wide module per MIB added, named after its sysName: link, security, objects, RETRANSMIT (lit while its tree is in the agent), WALK, ×, and the whole tree on the strip card, 400 rows a page. An install option of the Tap: not installed, the AGENT module says NOT INSTALLED.
 M406M redrawn from the module on the bench (user, 2026-12-12): vertical VU in a black bezel, yellow square CP ON lamp key (PanelPush square/legend/lamp; in = GR, out = output; lit at 1 dB GR), VU CAL and GR SCALE trims. A meter module's knobs are local too (settingsOf/write).
 Placements: every placement one JSON file in Placements.WBSps.ca (submodule), its patch list (ch, name, mic, pattern, x, y) then its floor; pick.ts catalogue() reads them; tools/check-places.mjs checks them. Settings: close (✕, Esc) top right back to what showed before (user, 2026-12-09).
-SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts/src/sonic.rs): one knob MAGIC, two in the EFFECTS bucket (SONIC, SONIC.2) (user, 2026-12-09).
+M459S SONIC distortion (DIST.WBSps.ca submodule, web/SONIC.ts; DSP Plugin-Core inserts/src/sonic.rs): one knob MAGIC, two in the EFFECTS bucket (SONIC, SONIC.2) (user, 2026-12-09).
 POD-33A ASCENDING / POD-33D DESCENDING (user, 2026-12-16: "the two beside the phase meter can be the place for the diagonal generators"; "each … a part of a shepard tone"; "go up and down accordingly"): TONES bucket, after PHASE, kept together (data-rack-group). Eight bars over half the face (the diagonal, measured by the TAP), SPEED in seconds for one octave (orange, a time knob), LEVEL (red, OFF stops it, as the REF modules).
 POD-33 REF 1-4 independent (user, 2026-12-09): each on/off by itself (pod33On, kept in the browser, all start on), its own TAP flow wbs-flow-ref-tone / -2 / -3 / -4 (/api/test_tone {ref, restart, listen}), only the REF picked as the input is listened to (input bus); picking another input never stops them.
 - **Talent through turrets** (2026-12-09): any talent that talks has its own M7886 announcer turret, THEN the console. Every sports placement carries an ANNOUNCER BOOTH (host, commentator; a spotter for winter sports), FIELD LEVEL reporters (courtside indoors) and a channel for each athlete. The data is in Placements.WBSps.ca; the placement schematic sheet draws the chain.
@@ -904,7 +904,7 @@ never scraped as tallies (`data-is07-skip`).
   screen reader's description ("HOLD: SETTINGS", "SHIFT+CLICK: RIGHT RACK", "DOUBLE-CLICK: 0 dB", "KEY T: CLOCK" …).
   A new gesture gets its line there.
 - **Keyboard alone:** a model number that holds (`data-hold`, tabbable: the FILTERS / DYNAMICS / REVERB modules, M470R,
-  TC-R) opens with Enter or Space as with the hold, and the keyboard lands on the panel's CLOSE; an INPUT key's picker
+  M752R) opens with Enter or Space as with the hold, and the keyboard lands on the panel's CLOSE; an INPUT key's picker
   opens with the Menu key or Shift+F10. A bucket's redraw keeps the keyboard's place.
 - **Reach and sight:** a ring (`--focus-ring`) on everything the keyboard reaches, the masking tape, monitor knob,
   routing console's selects and `.wbs-key` included (`css/components/a11y.css`); unlit key legends `#a3aebd` (7:1 on

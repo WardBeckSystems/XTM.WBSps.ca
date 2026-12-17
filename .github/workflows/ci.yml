@@ -42,6 +42,13 @@ jobs:
         run: node tools/check-layout-reads.mjs --self-test --all && node tools/check-frame-batch.mjs
       - name: Page-wide :has() rules (#76)
         run: node tools/check-page-has.mjs --self-test
+      # Every module face has a card (module.json), and every guide follows the rule (docs/MODULE-PCB.md, #163, #166)
+      - name: Module cards (the self-test, the cards, the guides; no network)
+        run: npm run test:module-cards
+      - name: Module cards (each link on GitHub is public and has its path)
+        run: node tools/check-module-cards.mjs --external
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Languages
         run: node Rosetta.WBSps.ca/tools/check-rosetta.mjs
       - name: Build
@@ -56,6 +63,9 @@ jobs:
         run: |
           node tools/check-looks.mjs --dir /tmp/build
           node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion
+      - name: Module cards (every face has a card, the words of each guide are on its face; Tap blocked)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node tools/check-module-cards.mjs --dir /tmp/build
       - name: Circuit boards (hold every module in every view, #164)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run test:module-pcb -- --dir /tmp/build

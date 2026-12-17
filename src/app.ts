@@ -78,7 +78,7 @@ export async function initApp(): Promise<void> {
   // one copy of the names and picks, in the TAP's statebase (src/state/statebase.ts)
   startStatebase();
   startRackReport(); // the rack on screen, told to the TAP for its BCP-008 status (NMOS-BCP-008.WBSps.ca)
-  // ?tcr: the TC-R reader popped out, a big dot-matrix screen and nothing else
+  // ?tcr: the M752R reader popped out, a big dot-matrix screen and nothing else
   if (TCRC_PAGE) { mountTcrcPage(); return; } // /tcrc: the two receivers compared
   if (TCR_PAGE) { mountTcrPage(); return; }
   // no page-side tally scan (user, 2026-12-10: "those scan shall be done in the back end … on the rust", "never ever
@@ -238,7 +238,7 @@ export async function initApp(): Promise<void> {
     const loadGenerators = () => import('../Generators.WBSps.ca/web');
     const buildGenerators = () => built ??= loadGenerators().then((m) => {
       new m.GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
-        // the ABS-1s' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
+        // the M452Ss' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
         dataView ? (host: HTMLElement, id: string, bars = false) => { const rack = new Pod22Rack8(host, 8, !bars); return () => rack.render(dataView.flowLevels(id)); } : undefined,
         reftonesStageEl, arpeggioStageEl, (host: HTMLElement, n: number) => webRouter.refToneMeter(host, n)).build();
     });
@@ -258,7 +258,7 @@ export async function initApp(): Promise<void> {
   const compressorStageEl = document.getElementById('compressorStage');
   mountLazy(compressorStageEl, () => import('../Compressor.WBSps.ca/web'), (m, el) => new m.CompressorView(el).build());
   const echoStageEl = document.getElementById('echoStage');
-  // The ECHO tab: AEC-1 and CTC-1, then rack 2, the M401F feedback suppressors (their own repo: handed in here, XTM#120).
+  // The ECHO tab: M705E and M705C, then rack 2, the M401F feedback suppressors (their own repo: handed in here, XTM#120).
   mountLazy(echoStageEl, () => Promise.all([import('../Echo.WBSps.ca/web'), import('../Feedback-Suppressor.WBSps.ca/web/M401F')]), ([m, f], el) => new m.EchoView(el, f.m401fFaces(10)).build());
   const trimStageEl = document.getElementById('trimStage');
   mountLazy(trimStageEl, () => import('../Trim.WBSps.ca/web'), (m, el) => new m.TrimView(el).build());

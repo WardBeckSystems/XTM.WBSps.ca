@@ -16,14 +16,14 @@ how to reuse".
 | Module types with a golden face | 79 |
 | Hold works for any name with a digit | 66 of 79; CLD, DA, IFB, REMT, SONIC, SPROCKETS, STATE-A-BASE, TC-R¹, TCGMXL, UDT-A, UDT-B, VU and XML-RPC have none |
 | Faces with no model text at all | 44, in 12 repos: nothing to hold |
-| Two different panels behind the hold | the green boards (`deep-panel.ts`: insert buckets) and the Module page (`module-page.ts`: the rest); M470R and TC-R have their own |
+| Two different panels behind the hold | the green boards (`deep-panel.ts`: insert buckets) and the Module page (`module-page.ts`: the rest); M470R and M752R have their own |
 | In / out meters on the board | insert buckets only |
 | Link to the archive repo | 20 of 79 types; the others are XTM modules, or not matched |
 | Link to the core code | none |
 | Guide on the board | none |
 | Repos with no golden face | 38 of 78 (some have no face): their faces are not counted above |
 
-¹ TC-R has its own hold.
+¹ TC-R (M752R now) has its own hold. The names in this table are the ones of that day: since 2026-12-17 every face has a model number.
 
 ## The standard board
 
@@ -45,12 +45,13 @@ Four keys sit at the foot of CIRCUIT on every board, in this order:
 4. **CLOSE**.
 
 A new XTM module has no archive document. Its ARCHIVE key is dim and says `NEW MODULE`; it never opens a wrong page. When
-it descends from an archive module, the key opens that one and says so: `FROM M470`.
+it descends from an archive module, the key opens that one and says so: `FROM M470`. A real Ward-Beck product that has no
+public document says `NOT PUBLISHED YET`, dim: it is not new.
 
 Rules:
 
 - **One code path.** `module-page.ts` and `deep-panel.ts` become one panel. The boards of the insert buckets, the M470R
-  microphone and TC-R are extra boards in it, not panels of their own.
+  microphone and M752R are extra boards in it, not panels of their own.
 - **Hold target:** the model number. A face with no model number holds its name at the foot (`.wbs-mod-does`). Never
   invent a model number.
 - **Hold:** 0.6 s, mouse or finger. From the keyboard: focus, then Enter. Hold again, CLOSE or Escape goes back; the
@@ -112,9 +113,27 @@ Each module repo gets one file, `module.json`. The board, the README and the che
 ```
 
 - `archive`: the key in `public/module-lineage.json`. `from`: the archive module that it descends from.
+  - A product that is no console module (a POD, an AMS) is not in that file. Then `archive` (or `from`) is the folder of the
+    product, `{ "repo": "WardBeckSystems/PRODUCTS.PODS", "path": "POD16" }`, or a page, `{ "page": "https://wbsps.ca/…" }`.
+    The key shows the last part of the path, without `.html`: `POD16`.
+  - Only a target that anybody can open. A private repo is none: look for the public page of the same product.
+  - A product with no public document: `"archive": "unpublished"`. The key reads `NOT PUBLISHED YET`.
+  - Only when the archive proves that it was a product. No proof: `null` (`NEW MODULE`). Never guess.
+- `engine.device`: a glob on the ids of the devices, or a list when the module has more than one kind: `["ch*", "bus*"]`.
+  - `data-bs-flow` on the face wins over `engine.device`: it is the id of the flow that this face shows and changes. The board
+    meters that flow. Why: the M452S SET and its pair modules have one card (device `bit-spitter-8`), and the user picks the
+    number of channels on the face (`wbs-flow-bit-spitter-16`).
 - `io`: `audio`, `data` or `none`.
 - `model` is null for a face with no model number; then `name` is the text at its foot.
-- A repo with no face (a library, a catalogue) has `"modules": []` and a `"why"`.
+- `foot`: the text at the foot of the face, when more than one face has the same model number.
+- **Which card a face has** (`cardFor` in `tools/build-module-cards.mjs`; the board uses the same rule, in this order):
+  1. The cards with its model number. None: the cards with the number without its copy at the end (`DA 3` → `DA`).
+  2. The face has `data-card` (on the module element, beside its class): the card of these with that `name`, and no other.
+     Every face whose foot the user can change has it (the page name of the M5203 and the M5204).
+  3. Else the card whose `foot` is the text at the foot (numbers at its end left out), the one of the same `view` first.
+  4. Else the card without `foot`.
+- A repo with no face (a library, a catalogue) has `"modules": []` and a `"why"`, or stands by name in `NO_FACE` of
+  `tools/build-module-cards.mjs` with its reason.
 - `tools/build-module-cards.mjs` joins all of them into `public/module-cards.json`, which the board fetches on the first hold.
 - `tools/check-module-cards.mjs` fails in CI when a face has no card, a card has no face, a link has no target, or a guide
   breaks the rule above.
@@ -156,7 +175,7 @@ text that a person wrote stays.
 | 5 | Repos: pictures, hooks, API, build and reuse in every README | 1, 2, 4 |
 
 **Pilot first.** Five modules of five kinds go through all the jobs before the others start: **M462** (an insert with an
-archive document), **M470F** (a console strip, its own engine), **M425** (a new module), **CLD** (no digit in its name) and
+archive document), **M470F** (a console strip, its own engine), **M425** (a new module), **CLD** (no digit in its name then; M423C now) and
 **RPC** (data, no audio). What the pilot teaches is written here; then the rest goes in batches of about ten repos.
 
 ## Done when

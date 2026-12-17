@@ -449,7 +449,7 @@ export class SchematicView {
     Wr.push({ a: ['tab', 'o'], b: ['rin', 'in1'], arrow: true });
     add('pod', 640, genY + 90, 300, 190, [0, 1, 2, 3].map((i) => ({ id: `r${i}`, side: 'r' as Side, y: 50 + i * 36 })), (b) => this.podSvg(b));
     [0, 1, 2, 3].forEach((i) => Wr.push({ a: ['pod', `r${i}`], b: ['rin', `in${2 + i}`], arrow: true }));
-    add('bits', 640, genY + 306, 300, 64, [{ id: 'o', side: 'r', y: 40 }], (b) => this.boxSvg(b, ['ABS-1 BIT BUDDY'], 'BIT SPITTER', ''));
+    add('bits', 640, genY + 306, 300, 64, [{ id: 'o', side: 'r', y: 40 }], (b) => this.boxSvg(b, ['M452S BIT BUDDY'], 'BIT SPITTER', ''));
     Wr.push({ a: ['bits', 'o'], b: ['rin', 'in6'], arrow: true });
     add('netrx', 640, genY + 396, 300, 120, [{ id: 'i', side: 'l', y: 40 }, { id: 'o', side: 'r', y: 40 }, { id: 'i2', side: 'l', y: 86 }, { id: 'o2', side: 'r', y: 86 }], (b) => this.boxSvg(b, ['TAP RECEIVERS'], 'AMS-81 FOLD-DOWN', '', ['NETWORK  (wbs-network-rx)', '', 'MOIP  (wbs-moip-rx)'].map((s) => s.toUpperCase())));
     Wr.push({ a: ['netrx', 'i'], b: 'rail', arrow: true }, { a: ['netrx', 'i2'], b: 'rail', arrow: true });
@@ -499,7 +499,7 @@ export class SchematicView {
     // The 7.2.4 OUT level with the detour under the RX lines, below the monitors.
     const cinOutY = Math.max(monY + 150, rxlY + 120 + 26 - 40);
     add('cinout', 1920, cinOutY, 300, 150, [{ id: 'i', side: 'l', y: 40 }], (b) =>
-      this.boxSvg(b, ['7.2.4 OUT', 'WHOLE · 13 CHANNELS'], 'AES67 · 125 µs', 'ON DEMAND', ['ITS OWN AES67 TRANSMITTER', 'DISTRIBUTION DA → 8 SDPs', 'ANY READER OF THE MXL FLOW']));
+      this.boxSvg(b, ['7.2.4 OUT', 'WHOLE · 13 CHANNELS'], 'AES67 · 125 µs', 'ON DEMAND', ['ITS OWN AES67 TRANSMITTER', 'M605N DA → 8 SDPs', 'ANY READER OF THE MXL FLOW']));
     Wr.push({ a: ['cinema', 'o'], b: ['cinout', 'i'], arrow: true, around: 'rxl', label: '7.2.4 · 13 CH · AROUND THE RX LINES (AN AMS-81 TAKES 8)' });
     // On the next sheets: the RTR flows go out as AES67 to the mixers; the outputs sheet has every output.
     const at2 = (k: string) => SHEETS.findIndex((d) => d.key === k) + 1;
@@ -639,7 +639,7 @@ export class SchematicView {
     });
     return { W: 2560, H: Math.max(1400, oy + perCol * rowH + 360), body, notes: [
       `EACH OUTPUT AN M498 ${INPUTS.length} × 1 SELECTOR: CONTACTS 1 … ${INPUTS.length} = ROUTER INPUTS CH 1 … ${INPUTS.length} (BUS A).`,
-      'MTR 1-4 FEED THE XTM-4 INPUTS, HW 1-2 THE SOUND CARD, MXL67-1 … 6 AND RTR 1-12 GO OUT AS AES67.',
+      'MTR 1-4 FEED THE XTM-4 INPUTS, HW 1-2 THE SOUND CARD, X67-1 … 6 AND RTR 1-12 GO OUT AS AES67.',
       'DRAWN LIVE FROM THE TAP AND THIS PAGE\'S ROUTER.',
     ] };
   }

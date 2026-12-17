@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The REVERB rack (EFFECTS ▸ REVERB): rack 1 is Reverb.WBSps.ca's (two RBX30 springs, two REMT plates, two DLY-1K
- * delays, two RMA-404, two SONIC); rack 2 holds ten M426 Pitch Shifters (Pitch-Shifter.WBSps.ca, DSP audit
+ * The REVERB rack (EFFECTS ▸ REVERB): rack 1 is Reverb.WBSps.ca's (two M465S springs, two M465P plates, two M423K
+ * delays, two M400F, two M459S SONIC); rack 2 holds ten M426 Pitch Shifters (Pitch-Shifter.WBSps.ca, DSP audit
  * 2026-12-13 item 2.12, XTM#135: "EFFECTS, REVERB rack 2"). Every module of both racks has its masking tape (user,
  * 2026-12-10: "masking tape on each of these"), in the one store of the REVERB rack. Rack 3 (DSP audit items
  * 3.3 - 3.5): two M465E Multi-tap Echoes (Multi-Tap-Echo.WBSps.ca, two units each, XTM#140), three M427 Flangers

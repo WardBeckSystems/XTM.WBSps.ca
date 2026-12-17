@@ -38,7 +38,7 @@ Ideas that fit the rules, not built yet. Pick, then move to the table above.
 
 **Router**
 - Crosspoint: Ctrl-click = route this input to *every* meter input (MTR 1–4) in one go.
-- Output head (MTR / HW / MXL67): Ctrl-click = clear every route into that output.
+- Output head (MTR / HW / X67): Ctrl-click = clear every route into that output.
 - Input strip: Ctrl-click = solo, i.e. play it on HW 1 without disturbing the other routes.
 - Crosspoint: Ctrl-click = lock it against presets and the reconcile pass.
 

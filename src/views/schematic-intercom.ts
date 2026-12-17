@@ -41,7 +41,7 @@ export function intercom(d: J, W = 2560): Drawn {
   src.forEach((name, i) => {
     const y = y0 + i * rh;
     s += dot(70, y, 3) + L(70, y, x0 - 110, y, 'sc-ink', ' marker-end="url(#sc-arrow)"');
-    s += T(x0 - 104, y + 4, esc(name), 'sc-pin sc-bold') + T(76, y - 4, esc(cut(rxOf(name), 30)), 'sc-tiny sc-mono');
+    s += T(x0 - 104, y + 4, esc(name.replace(/^MXL67/, 'X67')), 'sc-pin sc-bold') /* the key stays MXL67-n */ + T(76, y - 4, esc(cut(rxOf(name), 30)), 'sc-tiny sc-mono');
     // The first row of each kind of panel shows its module.
     const kind = /^(LINE|PNL|STN)1$/.exec(name)?.[1];
     if (kind) s += T(x0 - 104, y - 14, { LINE: 'M7887 LINES', PNL: 'M7880 PANELS', STN: 'M7886 TURRETS (MIC GATED)' }[kind]!, 'sc-micro sc-bold');
@@ -96,7 +96,7 @@ export function intercom(d: J, W = 2560): Drawn {
   return { W, H: Math.max(y0 + src.length * rh + 420, 1400), body: s, notes: [
     'ROWS = SOURCES (THE RECEIVERS), COLUMNS = DESTINATIONS. A CLOSED CROSSPOINT ROUTES THE ROW TO THE COLUMN AT ITS LEVEL.',
     'EVERY CROSSPOINT IS AN EXTERNAL CONTROL: POST /api/coms {xp: {src, dst, on, db}} (DOTTED).',
-    'MXL67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8, PNL 1-8, PARTY AND AUX 1-4 GO OUT AS AES67.',
+    'X67-1 … 6 ARE THE ROUTER\'S FLOWS INTO THE MATRIX; TB 1-4, LINE 1-8, PNL 1-8, PARTY AND AUX 1-4 GO OUT AS AES67.',
     'EVERY PANEL IS ITS OWN ENDPOINT: LINE n = M7887, PNL n = M7880, STN n = M7886 TURRET (3 CH: SPEAKER, HEADSET L, R); TB 1-4 AND PARTY ARE THE M451\'S BUSES.',
     'A TURRET\'S ROW IS ITS MIC, OPEN WHILE MIC ON OR TALKBACK; EVERY LINE, PANEL AND TURRET ON PARTY HEARS IT LESS ITS OWN VOICE.',
     'IFB n TALKS STRAIGHT INTO THAT IFB (ITS PROGRAM DUCKS); AUX n SUMS INTO THE FADERS\' AUX n BEFORE ITS M479.',

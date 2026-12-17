@@ -151,7 +151,7 @@ export class DiscoveryView {
         <div class="dv-cols wbs-bay">
           <section class="dv-rack" aria-label="Sources in the wild" id="dvWild"></section>
           <section class="dv-m498 dv-sdp-col" id="dvSdpColA" aria-label="The found flow's SDP" hidden>
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>SAP</span></div><div class="wbs-mod-does">SDP</div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>M9875</span></div><div class="wbs-mod-does">SAP SDP</div>
             <div class="dv-head" data-sdp-head></div>
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
@@ -160,7 +160,7 @@ export class DiscoveryView {
           <section class="dv-rack" aria-label="Found streams announced again (wrapped)" id="dvWrapped"></section>
           <!-- the wrap tools: AUTO and a stream pasted by hand, a module of their own -->
           <section class="dv-m498 dv-m498-tools dv-rav" id="dvTools" aria-label="Wrap">
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">SAP</a></div><div class="wbs-mod-does">WRAP</div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">M9875</a></div><div class="wbs-mod-does">SAP WRAP</div>
             <div class="dv-auto" role="group" aria-label="Automatic translation">
               <span class="dv-auto-tag">AUTO</span>
               <button type="button" class="dv-key" data-auto="sap" title="Every RAVENNA session also on SAP (after 35 s, never doubled)">RAV→SAP</button>
@@ -179,7 +179,7 @@ export class DiscoveryView {
             <i class="dv-screw dv-screw-bottom"></i>
           </section>
           <section class="dv-m498 dv-sdp-col dv-rav" id="dvSdpColB" aria-label="The announced flow's SDP" hidden>
-            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">SAP</a></div><div class="wbs-mod-does">SDP</div>
+            <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">M9875</a></div><div class="wbs-mod-does">SAP SDP</div>
             <div class="dv-head" data-sdp-head></div>
             <pre class="dv-sdp" data-sdp></pre>
             <i class="dv-screw dv-screw-bottom"></i>
@@ -252,7 +252,9 @@ export class DiscoveryView {
     const h = el as HTMLElement, d = h.dataset;
     const ours = d.auto || d.wrap || d.ann || d.rm || d.act || d.row || h.id === 'dvAddText';
     if (!ours || !this.el.contains(h)) return null;
-    const mod = h.closest('.dv-m498')?.querySelector('.wbs-mod-does')?.textContent?.trim();
+    const foot = h.closest('.dv-m498')?.querySelector<HTMLElement>('.wbs-mod-does');
+    // (a foot in two halves, src/modules/foot-title.ts, keeps its words in data-does)
+    const mod = ((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent || '').trim();
     const module = `Discovery${mod ? ` · ${mod}` : ''}`;
     const does = "The Audio Tap's flow discovery: SAP, RAVENNA, NMOS and Dante heard; a stream wrapped onto the other side (like RAVENNA-2-SAP)";
     const D = this.d ?? {};
@@ -425,12 +427,13 @@ export class DiscoveryView {
     // One module holds 8 flows (a designation strip beside 8 square lit keys). More flows make more modules.
     // rav: a module of the RAV2SAP tab (RAVENNA green, with the RAV-2-SAP mark that links to the RAVENNA guide).
     // The model number is top right (user, 2026-12-12: "these should be called SAP modules and MDS modules not M498").
-    // What this TAP announces shows SAP. What it found (WILD) shows MDS.
-    const m498 = (label: string, rows: string[], empty = '', first = '', rav = false, model = 'SAP') => {
+    // Since 2026-12-17 the number is the port: M9875 (SAP) for what this TAP announces, M5353 (MDS) for what it found
+    // (WILD). The word SAP or MDS starts the foot name.
+    const m498 = (label: string, rows: string[], empty = '', first = '', rav = false, model = 'M9875') => {
       const chunks: string[][] = [];
       for (let i = 0; i < Math.max(1, rows.length); i += 8) chunks.push(rows.slice(i, i + 8));
       return chunks.map((c, i) => `<div class="dv-m498${rav ? ' dv-rav' : ''}"${i ? '' : first}>
-        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i>${rav ? `<a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">${model}</a>` : `<span>${model}</span>`}</div><div class="wbs-mod-does">${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
+        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i>${rav ? `<a class="dv-rav-mark" href="${RAV2SAP_URL}" target="_blank" rel="noopener" title="RAVENNA-2-SAP Converter guide v1.3 (ALC NetworX; ravenna-network.com/downloads/rav-2-sap)">${model}</a>` : `<span>${model}</span>`}</div><div class="wbs-mod-does">${model === 'M5353' ? 'MDS' : 'SAP'} ${label}${chunks.length > 1 ? ` ${i + 1}` : ''}</div>
         <div class="dv-m498-body">${c.length ? c.join('') : `<div class="dv-empty">${empty}</div>`}</div>
         <i class="dv-screw dv-screw-bottom"></i>
       </div>`).join('');
@@ -454,7 +457,7 @@ export class DiscoveryView {
         <span class="dv-name" title="${esc(w.name)}">${esc(w.name)}</span>${st}<span class="dv-acts">${go}${rxKey(w)}</span>
         ${misc(w, undefined, w.error ? `<b class="dv-sub dv-err">${esc(w.error)}</b>` : '')}
       </span>${KEY}</div>`;
-    }), d.listening ? 'Listening…' : '', '', false, 'MDS');
+    }), d.listening ? 'Listening…' : '', '', false, 'M5353');
 
     // Put the transmitters that send first (lit). Then put the others in group order.
     const mine: any[] = [...(d.mine ?? [])].sort((a: any, b: any) => Number(!!b.running) - Number(!!a.running));
@@ -481,13 +484,18 @@ export class DiscoveryView {
       </span>${KEY}</div>`;
     };
     // Put the streams that the TAP made first. Then put its tone generators (TONES: what the generators send).
-    const FAMILIES: [string, RegExp][] = [
-      ['MASTER BUS', /^Master Bus/i], ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['CREATED', /^(?!Bit Spitter|ABB-1|ABP-1|Batch\b|POD-33|LTC\b)/i],
-      ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1)/i], ['BATCH', /^Batch\b/i], ['POD-33', /^POD-33/i], ['LTC', /^LTC\b/i],
+    // The id of the flow tells the family of the spitters first. Then the name does: with the numbers of today (M452S, M452F,
+    // M452M) and those of a Tap from before 2026-12-17 (ABB-1, ABP-1, ABS-1). No family: CREATED.
+    const FAMILIES: [string, RegExp | null, RegExp?][] = [
+      ['MASTER BUS', /^Master Bus/i], ['8-CHANNEL', /^WBS 8-Channel/i], ['POD16', /^POD16/i], ['CREATED', null],
+      ['BIT SPITTERS', /^(Bit Spitter|ABB-1|ABP-1|ABS-1 Bit|M452[SM])/i, /^wbs-flow-bit-spitter/], ['BATCH', /^(Batch\b|ABS-1 Batch|M452F)/i, /^wbs-flow-batch/],
+      ['POD-33', /^POD-33/i], ['LTC', /^LTC\b/i],
     ];
+    const familyOf = ([name, all]: [string, any[]]): string =>
+      (FAMILIES.find(([, , id]) => id?.test(String(all[0].key))) ?? FAMILIES.find(([, re]) => re?.test(name)))?.[0] ?? 'CREATED';
     const TONES = new Set(['BIT SPITTERS', 'BATCH', 'POD-33', 'LTC']);
     const fam = new Map<string, [string, any[]][]>();
-    for (const e of rowsOf) { const f = FAMILIES.find(([, re]) => re.test(e[0]))![0]; fam.set(f, [...(fam.get(f) ?? []), e]); }
+    for (const e of rowsOf) { const f = familyOf(e); fam.set(f, [...(fam.get(f) ?? []), e]); }
     // The RAV2SAP tab starts here (rack-ratio.ts: data-rack-break="page", named by data-rack-group).
     const tab = ' data-rack-break="page" data-rack-group="RAV2SAP"';
     this.el.querySelector('#dvMine')!.innerHTML = FAMILIES.filter(([f]) => fam.has(f))

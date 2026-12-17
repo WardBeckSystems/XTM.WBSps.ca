@@ -109,7 +109,7 @@ export class NielsenRack {
       const state = !online ? 'NO TAP' : !id ? 'IDLE' : dec && !dec.pcm ? 'NO DECODER' : (w?.status ?? 'STARTING').toUpperCase();
       const title = dec && !dec.pcm ? `the licensed PCM decoder is not installed (${dec.why ?? ''}): ${(dec.search ?? []).join(' or ')}` : w?.status ?? '';
       return `<section class="wbs-mod nl-mod${online ? '' : ' ir-idle'}" data-nl="${k}" aria-label="${esc(`NIELSEN DECODER ${k + 1}`)}">
-        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>ND-${k + 1}</span></div>
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M458N</span></div>
         <div class="mf-page nl-page">
           <span class="nl-in" data-nl-in="${k}" role="button" tabindex="0" title="${esc(`INPUT: ${id || 'none'}. Click to pick`)}">${dotName(name, 10, '', id ? 'green' : 'red')}</span>
           <div class="nl-vu" data-nl-vu="${k}">${squareVuSvg(undefined, 'crop')}</div>
@@ -118,7 +118,7 @@ export class NielsenRack {
           <span class="mf-lbl">FOUND ${w?.found ?? 0}</span>
           <span class="nl-state" title="${esc(title)}">${dotName(state, 10, '', state === 'NO DECODER' ? 'yellow' : state === 'IDLE' || state === 'NO TAP' ? 'red' : 'green')}</span>
         </div>
-        <div class="wbs-mod-does">NIELSEN</div>
+        <div class="wbs-mod-does">NIELSEN / ND-${k + 1}</div>
       </section>`;
     });
     const html = `<div class="wbs-bay mf-bay nl-bay">${mods.join('')}</div>`;

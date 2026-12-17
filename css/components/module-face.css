@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 
-/* Spitters: ABS-1 and its set side by side, each a module (one column on a narrow screen) */
+/* Spitters: the M452S and its set side by side, each a module (one column on a narrow screen) */
 #generatorsStage .routing-aux-panels { align-items: start; }
 #generatorsStage .routing-aux-panels > .rc-pod-panel:is(.wbs-bitset, .wbs-bitset8) { grid-column: auto; min-width: 0; }
 @media (max-width: 1100px) { #generatorsStage .routing-aux-panels > .rc-pod-panel:is(.wbs-bitset, .wbs-bitset8) { grid-column: 1 / -1; } }
