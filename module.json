@@ -253,7 +253,7 @@
       "meter": "page",
       "io": { "in": "audio", "out": "none" },
       "guide": [
-        "PICK an input for the main meters.",
+        "PUSH input key 1 to 4.",
         "WATCH the hand turn once in 15 seconds.",
         "WATCH the trace: louder sound makes it wider.",
         "WATCH NTP TIME UTC: the house time."

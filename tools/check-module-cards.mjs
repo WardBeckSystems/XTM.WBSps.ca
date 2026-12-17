@@ -11,8 +11,8 @@
  *                public/module-lineage.json, or the public folder or page of a product; core.path is in this checkout when the repo is; public/module-cards.json is
  *                up to date; the rule of the guides
  *   --dir BUILD  the page in headless Chrome, the Tap blocked: every view and tab is opened. A face without a card, a card
- *                without a face, a word in capitals in a guide that is not on the face, and a name at the foot that
- *                does not fit its place ("ECHO CANC…"), are faults
+ *                without a face, a word in capitals in a guide that is not on the face, a step that names a control under
+ *                the open RECEIVER drawer, and a name at the foot that does not fit its place ("ECHO CANC…"), are faults
  *   --external   GitHub: each linked repo is public and has the path (the token: GITHUB_TOKEN, else `gh auth token`)
  *   --tap URL    GET /api/plugins of a Tap: the plugin that the card names is there; a device that is not
  *                there is only told (an insert is a device only while it runs). Not in CI
@@ -20,6 +20,9 @@
  *
  * The rule of a guide: 3 to 7 steps. A step has at most 8 words (a sign alone is not a word) and starts with a verb:
  * PICK, SET, TURN, PUSH, HOLD, WATCH, LISTEN or TYPE. The last step says what you see or hear: it starts with WATCH or LISTEN.
+ * A step may name another module by its number (LISTEN at an M470W): the words on that module count too.
+ * The drawer that the bottom screw opens stays open and covers the foot of the face: a step closes it (PUSH the screw
+ * again) before a step names a control that is under it.
  * The words in capitals are the words on the face: its lettering, its screens, and the RECEIVER drawer under it.
  *
  * What may differ, and why: tools/module-cards.allow.json, a list of entries with a `why`:
@@ -72,8 +75,24 @@ export function guideFaults(guide) {
 }
 /** A word as it is compared: capitals, letters and digits only. */
 const bare = (w) => w.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** The words of a step without its verb, and without the verb of a second sentence in it ("PUSH the screw. PICK the source."). */
+const noVerbs = (step) => words(step).filter((w, i, all) => i && !(/[.:]$/.test(all[i - 1]) && VERBS.includes(bare(w))));
 /** The words of a step that name a part of the face: all capitals, two letters or more, after the verb. */
-export const faceWords = (step) => words(step).slice(1).flatMap((w) => w.split(/[/·…-]/)).filter((w) => /\p{Lu}.*\p{Lu}/u.test(w) && w === w.toUpperCase()).map(bare);
+export const faceWords = (step) => noVerbs(step).flatMap((w) => w.split(/[/·…-]/)).filter((w) => /\p{Lu}.*\p{Lu}/u.test(w) && w === w.toUpperCase()).map(bare);
+/** The names in a step that can be under the drawer: each word in capitals, also one letter or a number (the R knob, 60), and a colour with KEY or KNOB. */
+const drawerWords = (step) => [...noVerbs(step).flatMap((w) => w.split(/[/·…-]/)).filter((w) => /[\p{Lu}\d]/u.test(w) && w === w.toUpperCase()).map(bare),
+  ...[...step.matchAll(/\b(red|green|yellow|white|black|orange) (?:\S+ )?(key|knob)\b/gi)].map((m) => `${m[1]} ${m[2]}`.toUpperCase())];
+/** The steps that name a control under the drawer while it is open: [the name, the step]. `under`: the names that only the closed drawer shows. */
+export function coveredSteps(guide, under) {
+  const out = [];
+  let open = false;
+  for (const s of guide) {
+    if (/\bscrew again\b/.test(s)) open = false;
+    else if (/\bbottom screw\b/.test(s)) open = true;
+    else if (open) for (const w of drawerWords(s)) if (under.has(w)) out.push([w, s]);
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------- one card
 
@@ -152,6 +171,30 @@ const FACES = (id) => `(() => {
     for (const g of rows.values()) for (const y of new Set(g.map((x) => x[2]))) out.add(clean(g.filter((x) => x[2] === y).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join('')));
     return [...out].filter(Boolean);
   };
+  // The text of a dot screen that has one part for each letter
+  const screen = (svg) => { const g = [...svg.querySelectorAll('[data-dm^="["]')].map((e) => JSON.parse(e.dataset.dm)); return [...new Set(g.map((x) => x[2]))].map((y) => g.filter((x) => x[2] === y).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join('')).join(' '); };
+  // The names on the face that cannot be read or reached while the drawer of the bottom screw is open (src/modules/insert-rack.ts): 40 % under it
+  const under = (m) => {
+    const slot = m.closest('.ir-slot'), drawer = slot?.querySelector(':scope > .ir-rx');
+    if (!drawer || !slot.querySelector(':scope > .ir-rx-screw')) return [];
+    const was = slot.classList.contains('ir-rx-open'), hid = new Set(), seen = new Set(String(drawer.textContent).toUpperCase().split(/[^\\p{L}\\p{N}]+/u));
+    slot.classList.add('ir-rx-open');
+    const d = drawer.getBoundingClientRect();
+    for (const e of m.querySelectorAll('*')) {
+      if (e.closest('.wbs-mod-top, .wbs-mod-does')) continue; // (the name of the module is no control)
+      const push = [...e.classList].map((c) => /^ir-push-(red|green|yellow|white|black|orange)$/.exec(c)?.[1]).find(Boolean);
+      const cap = e.matches('.ir-knob') ? /#ir-cap-(red|green|yellow|white|black|orange)/.exec(e.innerHTML)?.[1] : undefined;
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' '), dm = e.matches('svg') ? screen(e) : e.dataset?.dm?.[0] === '[' ? '' : e.dataset?.dm ?? '';
+      const names = [...(own + ' ' + dm).split(/[\\s/·…-]+/).map((w) => w.toUpperCase().replace(/[^\\p{L}\\p{N}]/gu, '')), push && push.toUpperCase() + ' KEY', cap && cap.toUpperCase() + ' KNOB'].filter(Boolean);
+      const r = e.getBoundingClientRect();
+      if (!names.length || !r.width || !r.height) continue;
+      const w = Math.min(r.right, d.right) - Math.max(r.left, d.left), h = Math.min(r.bottom, d.bottom) - Math.max(r.top, d.top);
+      const to = w > 0 && h > 0 && w * h >= 0.4 * r.width * r.height ? hid : seen;
+      for (const n of names) to.add(n);
+    }
+    slot.classList.toggle('ir-rx-open', was);
+    return [...hid].filter((n) => !seen.has(n));
+  };
   // The parts of a name at the foot that are wider than their place: the browser ends them in "…" (src/modules/foot-title.ts)
   const cut = (foot) => !foot?.offsetWidth ? [] : (foot.matches('.does-split') ? [...foot.children] : [foot]).filter((p) => {
     const cs = getComputedStyle(p), width = parseFloat(cs.width), text = document.createRange(); text.selectNodeContents(p);
@@ -162,7 +205,7 @@ const FACES = (id) => `(() => {
   const drawn = feet.length ? [...svg.querySelectorAll('.pg-model')].map((t, i) => ({ model: clean(t.textContent), foot: clean(feet[i]?.textContent), cls: 'pg-lane', tab: '', empty: false, words: [...svg.querySelectorAll('text')].map((x) => clean(x.textContent)) })) : [];
   return [...drawn, ...[...st.querySelectorAll('.wbs-mod, .dv-m498, .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter((m) => !m.matches('.rack-blank, .rack-gap')).map((m) => {
     const top = m.querySelector(TOP), foot = m.querySelector('.wbs-mod-does, .dbfs-foot');
-    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, cut: cut(foot), cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
+    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, cut: cut(foot), cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), under: under(m), words: read(m) };
   })];
 })()`;
 
@@ -183,7 +226,7 @@ async function findFaces(dir, views, looks, jobs) {
           for (const f of await page.run(FACES(VIEWS[j.view]))) {
             if (f.empty) continue; // (a strip of a tab that was not opened: it is built when it shows)
             const key = [j.view, f.model, f.foot, f.card].join('|'), was = all.get(key);
-            if (was) { was.words = [...new Set([...was.words, ...f.words])]; if (!was.cut?.length && f.cut?.length) Object.assign(was, { cut: f.cut, look: j.look }); } else all.set(key, { view: j.view, look: j.look, ...f });
+            if (was) { was.words = [...new Set([...was.words, ...f.words])]; was.under = [...new Set([...(was.under ?? []), ...(f.under ?? [])])]; if (!was.cut?.length && f.cut?.length) Object.assign(was, { cut: f.cut, look: j.look }); } else all.set(key, { view: j.view, look: j.look, ...f });
           }
         };
         try {
@@ -206,13 +249,13 @@ async function findFaces(dir, views, looks, jobs) {
 const has = (re, v) => re === undefined || new RegExp(`^(?:${re})$`, 'i').test(v ?? '');
 /** The faces against the cards. `opened(view)`: whether that view was opened (never `tap`, the page of the Tap: check-tap-page.mjs reads its faces), so that a card without a face and an unused entry count. */
 export function faceFaults(cards, faces, allow, opened = () => true) {
-  const out = [], used = new Set(), text = new Map();
+  const out = [], used = new Set(), text = new Map(), under = new Map();
   // (a step can name the module beside it, PUSH EDIT at PAGES: the words of the faces with the same number in that view count)
   const beside = new Map(), kin = (x) => `${x.view}|${x.model ?? ''}`;
   for (const f of faces) if (f.model) beside.set(kin(f), [...(beside.get(kin(f)) ?? []), f.foot, ...f.words]);
   for (const f of faces) {
     const c = cardFor(cards, f), a = allow.find((x) => x.face && has(x.face.view, f.view) && has(x.face.model, f.model) && has(x.face.foot, f.foot));
-    if (c) text.set(c, [...(text.get(c) ?? []), ...f.words]);
+    if (c) { text.set(c, [...(text.get(c) ?? []), ...f.words]); under.set(c, [...(under.get(c) ?? []), ...(f.under ?? [])]); }
     else if (a) used.add(a);
     else out.push(`a face without a card: ${f.view}: ${f.model || '(no number)'} "${f.foot}"`);
   }
@@ -223,7 +266,11 @@ export function faceFaults(cards, faces, allow, opened = () => true) {
       if (a) used.add(a); else if (opened(c.view)) out.push(`a card without a face: ${c.repo}: ${nameOf(c)} (${c.view})`);
       continue;
     }
-    const face = new Set([...on, ...(beside.get(kin(c)) ?? [])].flatMap((t) => [...t.split(/[\s/·…-]+/), t]).map(bare));
+    for (const [w, s] of coveredSteps(c.guide ?? [], new Set(under.get(c)))) out.push(`${w} is under the open drawer, and no step closed it: ${c.repo}: ${nameOf(c)}: ${s}`);
+    // (a step can name a module of another bucket by its number, LISTEN at an M470W: the number and the words on that face count)
+    const others = cards.filter((x) => x.model && x.model !== c.model && c.guide?.some((s) => noVerbs(s).some((w) => bare(w) === bare(x.model))));
+    if (others.some((x) => !text.has(x) && !opened(x.view))) continue; // (its view was not opened in this run: its words are not known)
+    const face = new Set([...on, ...(beside.get(kin(c)) ?? []), ...others.flatMap((x) => [x.model, ...(text.get(x) ?? [])])].flatMap((t) => [...t.split(/[\s/·…-]+/), t]).map(bare));
     for (const s of c.guide ?? []) for (const w of faceWords(s)) {
       if (face.has(w)) continue;
       const a = mine.find((x) => x.words?.some((y) => y.split(/[\s/·…-]+/).map(bare).includes(w)));
@@ -309,6 +356,11 @@ async function selfTest() {
     ['a face without a card', faceFaults([ok], [face, { ...face, model: 'M999', foot: 'NEW' }], []), 'a face without a card: trim: M999'],
     ['a card without a face', faceFaults([ok, { ...ok, model: 'M998' }], [face], []), 'a card without a face'],
     ['a word that is not on the face', faceFaults([{ ...ok, guide: [...ok.guide, 'WATCH the LEVER.'] }], [face], []), 'LEVER is not on the face'],
+    ['a word on the module that a step names', faceFaults([{ ...ok, guide: ['PUSH POP OUT at an M7886.', ...ok.guide] }, { ...ok, model: 'M7886' }], [face, { ...face, model: 'M7886', words: [...face.words, 'POP OUT'] }], []), null],
+    ['a second verb in a step is no word of the face', faceFaults([{ ...ok, guide: ['PUSH the bottom screw. PICK the source.', ...ok.guide] }], [face], []), null],
+    ['a control under the open drawer', faceFaults([{ ...ok, guide: ['PUSH the bottom screw. PICK the source.', ...ok.guide] }], [{ ...face, under: ['GAIN'] }], []), 'GAIN is under the open drawer'],
+    ['a key known by its colour under the open drawer', coveredSteps(['PUSH the bottom screw.', 'SET the red key in.'], new Set(['RED KEY'])).map((x) => x[0]), 'RED KEY'],
+    ['a drawer that a step closes', faceFaults([{ ...ok, guide: ['PUSH the bottom screw. PICK the source.', 'PUSH the screw again to close it.', ...ok.guide] }], [{ ...face, under: ['GAIN'] }], []), null],
     ['a face that says its card (data-card), its foot a word of the user', faceFaults([{ ...ok, foot: 'PAGES' }, { ...ok, name: 'Glass' }], [{ ...face, foot: 'PAGES', card: 'Glass' }, { ...face, foot: 'PAGES' }], []), null],
     ['a data-card that no card has', faceFaults([ok], [face, { ...face, card: 'Glass' }], []), 'a face without a card'],
     ['a name at the foot that is cut', cutFaults([face, { ...face, look: 'apk', foot: 'ECHO CANCELLER', cut: ['ECHO CANCELLER'] }]), 'the name at the foot is cut: trim (apk): M425 "ECHO CANCELLER"'],
