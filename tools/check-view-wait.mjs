@@ -74,7 +74,7 @@ async function open(chrome, base, look, mode) {
   });
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Network.setBypassServiceWorker', { bypass: true });
-  await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*:8467*', '*:9013*', '*:9014*', '*:9015*', '*:9016*'] });
+  await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*:8467*', '*:9013*', '*:9014*', '*:9015*', '*:9016*', '*:9017*'] });
   await send('Fetch.enable', { patterns: [{ urlPattern: `*${chunk}*` }] });
   await send('Emulation.setDeviceMetricsOverride', { ...SIZE, screenWidth: SIZE.width, screenHeight: SIZE.height, deviceScaleFactor: 1, mobile: false });
   // The page loads itself again once when a code file fails (index.html, a page left open across a deploy): that is done here already.

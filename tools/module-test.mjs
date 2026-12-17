@@ -358,7 +358,7 @@ async function browserTest(repo, views, stages, build, scratch, SITE, size, dry,
   const plan = views.map((v) => ({ ...v, stage: v.stage ?? stages[v.view] }));
   const shot = join(scratch, 'shots', `${repo}.png`);
   // the Tap blocked from the first request, always: the page must never write to it, and the state is the same on every machine
-  const block = [8467, 9000, 9012, 9013, 9014, 9015, 9016].flatMap((port) => ['--block', `*:${port}*`]);
+  const block = [8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017].flatMap((port) => ['--block', `*:${port}*`]);
   const cmd = [process.execPath, join(SITE, 'tools/screenshot.mjs'), '#data', '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden), '--out', shot];
   if (dry) return skip(`would open ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
   mkdirSync(dirname(shot), { recursive: true });

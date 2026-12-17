@@ -178,7 +178,7 @@ export function serve(dir, api) {
 
 // The Audio Tap on this machine is live: its ports (the Tap, Ember+, NMOS, ST 2138, RPC) are shut in Chrome itself, for the
 // pages and their workers (2026-12-17: pages of tests had POSTed to it).
-export const NO_TAP = `--host-resolver-rules=${[8467, 9000, 9012, 9013, 9014, 9015, 9016].map((p) => `MAP *:${p} ~NOTFOUND`).join(',')}`;
+export const NO_TAP = `--host-resolver-rules=${[8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017].map((p) => `MAP *:${p} ~NOTFOUND`).join(',')}`;
 
 /** The command of `bin` that ends when this process ends, also when this process is killed (setpriv of Linux). */
 export const tied = (bin) => ((process.env.PATH ?? '').split(':').some((p) => existsSync(join(p, 'setpriv'))) ? ['setpriv', '--pdeathsig', 'KILL', bin] : [bin]);
@@ -236,7 +236,7 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
   });
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Network.setBypassServiceWorker', { bypass: true });
-  await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*:8467*', '*:9013*', '*:9014*', '*:9015*', '*:9016*'] });
+  await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*:8467*', '*:9013*', '*:9014*', '*:9015*', '*:9016*', '*:9017*'] });
   await send('Emulation.setDeviceMetricsOverride', { ...size, screenWidth: size.width, screenHeight: size.height, deviceScaleFactor: 1, mobile: false });
   if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{const no=()=>Promise.reject(new DOMException('the looks test captures nothing','NotAllowedError'));navigator.mediaDevices.getUserMedia=no;navigator.mediaDevices.getDisplayMedia=no}catch{}` });

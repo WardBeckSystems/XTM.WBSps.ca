@@ -68,6 +68,7 @@ export const VIEW_CSS = [
   { css: 'Ember-Plus.WBSps.ca/web/ember.css', dir: 'Ember-Plus.WBSps.ca/web' },
   { css: 'SNMP.WBSps.ca/web/snmp.css', dir: 'SNMP.WBSps.ca/web' },
   { css: 'MIDI.WBSps.ca/web/midi.css', dir: 'MIDI.WBSps.ca/web' },
+  { css: 'OSC.WBSps.ca/web/osc.css', dir: 'OSC.WBSps.ca/web' },
   { css: 'SMPTE-ST2138.WBSps.ca/web/st2138.css', dir: 'SMPTE-ST2138.WBSps.ca/web' },
   { css: 'Reverb.WBSps.ca/web/reverb.css', dir: 'Reverb.WBSps.ca/web' },
   { css: 'Multi-Tap-Echo.WBSps.ca/web/multi-tap-echo.css', dir: 'Multi-Tap-Echo.WBSps.ca/web' },
