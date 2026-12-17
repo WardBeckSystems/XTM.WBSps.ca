@@ -9,7 +9,7 @@
  * What it does:
  *  - Builds the XTM into a scratch folder with source maps (`XTM_SOURCEMAP=1 vite build`), or uses `--dir`.
  *  - Serves the build on a random port. Starts its own Chrome on a random DevTools port with a fresh profile.
- *  - Blocks every request to the Audio Tap (`:8467` and all loopback addresses) by default. `--live` lets them through.
+ *  - Blocks every request to the Audio Tap (`:8467` and all loopback addresses) by default. There is no option that lets a write through.
  *    `--live-read` lets the GETs and the streams (EventSource) through and fails every other request (POST, PUT, …),
  *    so the page reads the live Tap and changes nothing in it; it prints each request it failed (#103).
  *  - Records a CPU profile, the long tasks, the layout shifts (CLS), the element count, the render-blocking CSS,
@@ -28,8 +28,7 @@
  *               DevTools, `--clicks` of them), and read the browser's Event Timing entries: the INP (the slowest click
  *               to its next paint) and its split: input delay, handler, presentation (#75). These keys only change
  *               the view; the scenario never clicks a key whose name says ENGAGE, POWER, START or ON.
- *  With the Tap blocked (the default) `fader` and `placement` time only the page. With `--live` the page also
- *  talks to the Tap: the placement pick then changes the Tap's place. Use `--live` only when that is safe.
+ *  With the Tap blocked (the default) `fader` and `placement` time only the page.
  *  `--live-read` (#103) measures the real launch with the live Tap's answers and changes nothing in it: the GETs, HEADs
  *  and EventSource streams go through; every other request of the page, to any address, fails and is listed by method and
  *  path (the page POSTs its state in its first seconds: /api/sports, /api/places, /api/ltc with "power": true). A
@@ -46,11 +45,11 @@
  *   firstFrameMs 1500 (launch: the 'xtm-first-frame' mark of the first frame-loop tick, from the start of the page;
  *   #101: the needles move before the device scan answers), domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
- *   in only when a picker opens; meaningful with --live, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
+ *   in only when a picker opens; meaningful with --live-read, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
  *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), switchStyleMaxMs 50
  *   (#76: the longest style recalc of any kind in the traced switches, forced or in the frame), idleStyleMsPerMin 2000
  *   (#76: the style recalc time of the page when nothing is clicked, for each minute, measured over `--idle` seconds
- *   after the switches; with the Tap blocked no poll answers, so use --tap-port for the real idle), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live, --live-read or --tap-port),
+ *   after the switches; with the Tap blocked no poll answers, so use --tap-port for the real idle), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live-read or --tap-port),
  *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
  *   'tab' switch: a change of address is not input, so its shifts count, #73), mainJsKB 1200 (#100: the raw size of the
  *   launch JS: the main-*.js that index.html loads and the chunks it preloads with it; every scenario), tabBuiltMs 300 (#100: 'tab', from the change of
@@ -60,7 +59,7 @@
  *   launch, every scenario; the median of 15 frames, each from its start (the requestAnimationFrame time) to the end
  *   of its drawing (a task queued from the frame). Why from the frame's start and not from a task: the time to the
  *   next frame holds up to 16.7 ms of waiting for the screen, so an empty page would pass and fail by chance. It is
- *   what every click and every needle waits behind. Not measured with --live, --live-read or --tap-port).
+ *   what every click and every needle waits behind. Not measured with --live-read or --tap-port).
  *
  * Drawing (GPU audit 1.2, XTM #109; 1.4, Tap #33):
  *  - Chrome draws in software by default (`--disable-gpu`: software raster, SwiftShader WebGL), as CI does, and every
@@ -111,6 +110,7 @@
  * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
  */
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
+import { tied } from './check-looks.mjs';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -131,9 +131,8 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --clicks N       'clicks': the number of key clicks (default 16)
   --size WxH       window size in CSS pixels (default 1600x1000)
   --wait MS        wait after load before the numbers are read (default 9000)
-  --idle S         seconds of idle traffic for the flow rate (--live, --live-read, --tap-port) and of the idle
+  --idle S         seconds of idle traffic for the flow rate (--live-read, --tap-port) and of the idle
                    style recalc time ('switches') (default 10)
-  --live           let the page talk to the Audio Tap on :8467 (default: every request to it is blocked)
   --live-read      let the page's GETs and streams reach the live Tap; fail and list every POST (and other non-GET)
   --tap-port N     send the page's :8467 requests to a dry-run Tap on port N (other loopback ports stay blocked)
   --budget-file F  JSON object with budget keys to change: ${Object.keys(BUDGET).join(', ')}
@@ -161,7 +160,7 @@ const { values: o } = parseArgs({
   options: {
     scenario: { type: 'string', default: 'launch' }, dir: { type: 'string' }, hash: { type: 'string', default: '#fadersroute+b=openfield' },
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
-    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, live: { type: 'boolean' }, 'live-read': { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
+    idle: { type: 'string', default: '10' }, rounds: { type: 'string', default: '3' }, clicks: { type: 'string', default: '16' }, 'live-read': { type: 'boolean' }, 'tap-port': { type: 'string' }, 'budget-file': { type: 'string' }, top: { type: 'string', default: '15' },
     json: { type: 'string' }, baseline: { type: 'string' }, 'write-baseline': { type: 'string' }, why: { type: 'string' }, keep: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
     gpu: { type: 'boolean' }, core: { type: 'string' }, draw: { type: 'string' }, matrix: { type: 'boolean' }, repeat: { type: 'string', default: '3' }, before: { type: 'string' }, out: { type: 'string' }, 'before-draw': { type: 'string' }, 'draw-profile': { type: 'boolean' }, 'forced-trace': { type: 'boolean' },
   },
@@ -171,7 +170,7 @@ if (!['launch', 'tab', 'switches', 'fader', 'placement', 'clicks'].includes(o.sc
 if ((o.baseline || o['write-baseline']) && o.scenario !== 'launch') { console.error('--baseline and --write-baseline are for the launch scenario'); process.exit(2); }
 if (o['write-baseline'] && !o.why?.trim()) { console.error('--write-baseline needs --why "the reason the baseline changes" (#99)'); process.exit(2); }
 if (o.core !== undefined && !['on', 'off'].includes(o.core)) { console.error('--core takes on or off'); process.exit(2); }
-if (o.matrix && (o.gpu || o.core || o.live || o['live-read'] || o['tap-port'] || o.baseline || o['write-baseline'])) { console.error('--matrix sets --gpu, --core and the Tap mode itself: not with --gpu, --core, --live, --live-read, --tap-port or a baseline'); process.exit(2); }
+if (o.matrix && (o.gpu || o.core || o['live-read'] || o['tap-port'] || o.baseline || o['write-baseline'])) { console.error('--matrix sets --gpu, --core and the Tap mode itself: not with --gpu, --core, --live-read, --tap-port or a baseline'); process.exit(2); }
 if (o['forced-trace'] && o.scenario === 'switches') { console.error('--forced-trace is not for the switches scenario (it traces the switches itself)'); process.exit(2); }
 if (!o.matrix && (o.before || o.out)) { console.error('--before and --out are for --matrix'); process.exit(2); }
 /** The draw window in seconds (0: none). Why: the matrix compares drawing, so it measures one by default (8 s). */
@@ -190,13 +189,13 @@ const chromeEnv = o.gpu && process.platform === 'linux' && existsSync(NVIDIA_EGL
 const CORE_WASM = /(meter-dsp|wbs-web-dsp)[^/]*\.wasm$/;
 
 const tapPort = o['tap-port'] ? Number(o['tap-port']) : null;
-if (tapPort !== null && (!Number.isInteger(tapPort) || tapPort < 1 || tapPort > 65535 || tapPort === 8467 || o.live)) {
-  console.error('--tap-port takes a port other than 8467, and not with --live'); process.exit(2);
+if (tapPort !== null && (!Number.isInteger(tapPort) || tapPort < 1 || tapPort > 65535 || tapPort === 8467)) {
+  console.error('--tap-port takes a port other than 8467'); process.exit(2);
 }
 const liveRead = Boolean(o['live-read']);
-if (liveRead && (o.live || tapPort !== null)) { console.error('--live-read is a mode of its own: not with --live or --tap-port'); process.exit(2); }
+if (liveRead && tapPort !== null) { console.error('--live-read is a mode of its own: not with --tap-port'); process.exit(2); }
 /** True when the page can reach a Tap (the live one, read only, or a dry-run one). Why: the idle traffic is counted only then. */
-const tapReach = Boolean(o.live) || liveRead || tapPort !== null;
+const tapReach = liveRead || tapPort !== null;
 const budget = { ...BUDGET, ...(o['budget-file'] ? JSON.parse(readFileSync(o['budget-file'], 'utf8')) : {}) };
 const port = () => 20000 + Math.floor(Math.random() * 20000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -252,7 +251,8 @@ procs.push(spawn('python3', ['-m', 'http.server', String(sp), '--bind', '127.0.0
 const profile = mkdtempSync(join(tmpdir(), 'xtm-perf-profile-'));
 temps.push(profile);
 const chromeArgs = ['--headless=new', ...(o.gpu ? GPU_ARGS : ['--disable-gpu']), ...(o.core === 'on' ? ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] : []), '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, `--window-size=${w},${h}`];
-procs.push(spawn(chromeBin, [...chromeArgs, 'about:blank'], { stdio: 'ignore', env: chromeEnv }));
+const [chromeCmd, ...chromePre] = tied(chromeBin); // (it ends with this process, also when this is killed)
+procs.push(spawn(chromeCmd, [...chromePre, ...chromeArgs, 'about:blank'], { stdio: 'ignore', env: chromeEnv }));
 
 let target;
 for (let i = 0; i < 50 && !target; i++) {
@@ -312,7 +312,6 @@ ws.onmessage = (e) => {
       void send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
       return;
     }
-    if (o.live) { void send('Fetch.continueRequest', { requestId: m.params.requestId }).catch(() => {}); return; }
     // --live-read: a read goes on to its address (the live Tap too); anything else fails, to every address, and is listed.
     if (liveRead) {
       const method = m.params.request.method;
@@ -361,13 +360,10 @@ if (liveRead) {
   // Fetch moves the HTTP requests (fetch, EventSource) to the dry-run Tap; a WebSocket is not seen by Fetch, so it is blocked.
   await send('Network.setBlockedURLs', { urls: ['ws://*', 'wss://*'] });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-} else if (!o.live) {
+} else {
   // The URL patterns block the Tap's ports (WebSockets too) and the other loopback names; Fetch blocks every other port on 127.0.0.1.
   await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*://0.0.0.0*', '*:8467*', '*:9013*', '*:9014*', '*:9015*'] });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-} else if (o.core === 'off') {
-  // --live with --core off: Fetch sees only the .wasm requests, to fail the core's.
-  await send('Fetch.enable', { patterns: [{ urlPattern: '*.wasm*' }] });
 }
 await send('Page.enable');
 await send('Performance.enable');
@@ -413,7 +409,7 @@ const navigatedAt = Date.now();
 const pageAge = () => Date.now() - navigatedAt;
 const r = {};
 // #105 (S11, Kathy's amendment): the conditions are fixed or the number argues with itself: the Tap blocked, 5 s after launch.
-if (!o.live && !liveRead && tapPort === null) {
+if (!liveRead && tapPort === null) {
   await sleep(Math.max(0, IDLE_FRAME_AT_MS - pageAge()));
   Object.assign(r, await idleFrames());
 }
@@ -442,7 +438,7 @@ const madeRead = async () => {
 };
 const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
-Object.assign(r, { mainJsKB, entryJsKB, preloadChunks: preloads.length, scenario: o.scenario, address: o.hash, live: Boolean(o.live), liveRead, tapPort, gpu: Boolean(o.gpu), glRenderer, core: o.core ?? null, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
+Object.assign(r, { mainJsKB, entryJsKB, preloadChunks: preloads.length, scenario: o.scenario, address: o.hash, liveRead, tapPort, gpu: Boolean(o.gpu), glRenderer, core: o.core ?? null, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
 const launch = await evalPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
@@ -824,7 +820,7 @@ const checks = [
 ].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
 r.budget = checks;
 
-console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${o.live ? 'LIVE' : liveRead ? 'LIVE, read only' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
+console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${liveRead ? 'LIVE, read only' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
 console.log(`  drawing: ${o.gpu ? 'GPU (--gpu)' : 'software (--disable-gpu)'}, renderer ${glRenderer}${o.core ? `; core ${o.core}${o.core === 'off' ? ` (${coreBlocked.size ? [...coreBlocked].join(', ') : 'no core WASM was asked for'} failed)` : ''}` : ''}`);
 for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
 if (r.draw) {

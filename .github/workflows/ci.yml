@@ -40,6 +40,8 @@ jobs:
         run: npm run check:themes
       - name: Layout reads (#40; a warning for now, the self-test and the read/write queues must pass)
         run: node tools/check-layout-reads.mjs --self-test --all && node tools/check-frame-batch.mjs
+      - name: No made-up readings on the meters and in the CSV (#165)
+        run: npm run test:no-made-up-levels
       - name: Page-wide :has() rules (#76)
         run: node tools/check-page-has.mjs --self-test
       # Every module face has a card (module.json), and every guide follows the rule (docs/MODULE-PCB.md, #163, #166)

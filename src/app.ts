@@ -384,13 +384,14 @@ export async function initApp(): Promise<void> {
   // the IFBs (headphone interrupts), a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself
   // separate from the Monitors"; were the Monitoring rack's second tab); COMS runs them
   const loudspeakersEl = document.getElementById('loudspeakersStage');
-  // the PA zones, then the GEQ rack (M402G, Graphic-EQ.WBSps.ca, #126) in the same unit: each its own part
-  mountLazy(loudspeakersEl, () => Promise.all([import('../Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers'), import('../Graphic-EQ.WBSps.ca/web')]), ([m, g], el) => {
+  // the PA zones, then in the same unit the GEQ bucket: the M417 Ambient Compensator (#121: the programme follows the
+  // crowd), then three M402G (Graphic-EQ.WBSps.ca, #126), ten modules wide
+  mountLazy(loudspeakersEl, () => Promise.all([import('../Placements.WBSps.ca/Places/PLACE.STAGE.WBSps.ca/web/loudspeakers'), import('../Graphic-EQ.WBSps.ca/web'), import('../Ambient-Compensator.WBSps.ca/web/M417')]), ([m, g, a], el) => {
     const [zones, geq] = [document.createElement('div'), document.createElement('div')];
     zones.style.display = geq.style.display = 'contents';
     el.append(zones, geq);
     new m.LoudspeakersView(zones).build();
-    new g.GeqRackView(geq).build();
+    new g.GeqRackView(geq, a.m417Faces(1)).build();
   });
   const crossoverStageEl = document.getElementById('crossoverStage');
   mountLazy(crossoverStageEl, () => import('./views/crossover-view'), (m, el) => new m.CrossoverView(el).build());

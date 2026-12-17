@@ -13,16 +13,16 @@ export const CHECK_NAMES = ['tap', 'sap', 'ptp', 'sip', 'mxl'] as const;
 /** One live check. */
 export type CheckName = typeof CHECK_NAMES[number];
 
-/** One check: its legend, what it shows in the tooltip of the model slot, and the API it reads. */
-export interface Check { name: CheckName; label: string; where: string; api: string }
+/** One check: its model number (every number of the MXL test set starts with X), its legend, what it shows in the tooltip of the model slot, and the API it reads. */
+export interface Check { name: CheckName; model: string; label: string; where: string; api: string }
 
 /** The checks (user, 2026-12-11: "each of these needs to be a module in the rack"). Why: one face each. */
 export const CHECKS: Check[] = [
-  { name: 'tap', label: 'TAP API', where: ':8467', api: '/api/status' },
-  { name: 'sap', label: 'SAP', where: 'multicast', api: '/api/aoip/multicast' },
-  { name: 'ptp', label: 'PTP', where: 'passive', api: '/api/aoip/multicast' },
-  { name: 'sip', label: 'SIP', where: 'multicast', api: '/api/aoip/multicast' },
-  { name: 'mxl', label: 'MXL', where: 'shared memory', api: '/api/mxl' },
+  { name: 'tap', model: 'X702', label: 'TAP API', where: ':8467', api: '/api/status' },
+  { name: 'sap', model: 'X703', label: 'SAP', where: 'multicast', api: '/api/aoip/multicast' },
+  { name: 'ptp', model: 'X704', label: 'PTP', where: 'passive', api: '/api/aoip/multicast' },
+  { name: 'sip', model: 'X705', label: 'SIP', where: 'multicast', api: '/api/aoip/multicast' },
+  { name: 'mxl', model: 'X701', label: 'MXL', where: 'shared memory', api: '/api/mxl' },
 ];
 
 /**

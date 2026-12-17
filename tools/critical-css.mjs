@@ -45,6 +45,7 @@
  *          src/app/lazy-mount.ts (cssWait), tools/perf-launch.mjs (criticalCssKB), docs/PERFORMANCE.md
  */
 import { spawn, execFileSync } from 'node:child_process';
+import { NO_TAP, tied } from './check-looks.mjs';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -121,6 +122,8 @@ function jobs(root, quick) {
   for (const t of themes) out.push({ url: `index.html#loudness/${t}`, size: [700, 900], noJs: true });
   for (const t of themes) out.push({ url: `index.html#faders/${t}`, size: [2600, 1400] }, { url: `index.html#loudness/${t}`, size: [700, 900] });
   for (const v of views(root)) if (v !== 'loudness') out.push({ url: `index.html#${v}/wbs-ca`, size: [1600, 1000] });
+  // SETTINGS open on a bar wide enough for the views in a row: the lit cog (.views-inline .settings-on) is only there
+  out.push({ url: 'index.html#settings/wbs-ca', size: [2600, 1400], has: '.drawer-toggle-left.views-inline .btn-settings-cog.settings-on' });
   for (const p of ['M494.1', 'M7880.1', 'M7886.1']) out.push({ url: `index.html?panel=${p}#x/wbs-ca`, size: [1600, 1000] });
   out.push({ url: 'index.html?popout#coms/apk', size: [1600, 1000] });
   return out;
@@ -148,7 +151,8 @@ async function runPages(base, list, n, test, par) {
   const chrome = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser'].find((b) => { try { execFileSync('which', [b], { stdio: 'ignore' }); return true; } catch { return false; } });
   const profile = mkdtempSync(join(tmpdir(), 'xtm-critical-'));
   const dp = 20000 + Math.floor(Math.random() * 20000);
-  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, 'about:blank'], { stdio: 'ignore' });
+  const [cmd, ...pre] = tied(chrome);
+  const proc = spawn(cmd, [...pre, NO_TAP, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, 'about:blank'], { stdio: 'ignore' });
   try {
     let ver;
     for (let i = 0; i < 50 && !ver; i++) { await sleep(200); try { ver = await (await fetch(`http://127.0.0.1:${dp}/json/version`)).json(); } catch { /* starting */ } }
@@ -185,6 +189,7 @@ async function runPages(base, list, n, test, par) {
         await sleep(5000);
         const ev = await send('Runtime.evaluate', { expression: test, returnByValue: true, awaitPromise: true }, s);
         if (!Array.isArray(ev.result?.value)) throw new Error(`${job.url}: ${ev.exceptionDetails?.exception?.description ?? 'no answer'}`);
+        if (job.has && !(await send('Runtime.evaluate', { expression: `!!document.querySelector(${JSON.stringify(job.has)})`, returnByValue: true }, s)).result.value) throw new Error(`${job.url} ${job.size.join('x')}: the page does not show ${job.has}`);
         results.push({ job, parts: ev.result.value });
         process.stderr.write(`  ${job.url} ${job.size.join('x')}${job.noJs ? ' (no code)' : ''}\n`);
         on.delete(s);

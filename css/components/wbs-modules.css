@@ -47,7 +47,8 @@
 }
 html.xtm-viz-pop .wbs-mod { contain: none; }
 .wbs-mod-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; font: 800 calc(0.62rem + 2pt) 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
-.wbs-mod-top > span:last-child { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the number is cut at the side only, as the legends below: overflow: hidden cut the tops of the letters in a zoomed bucket */
+.wbs-mod-top > span:last-child { min-width: 0; text-align: right; white-space: nowrap; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
 /* every module's silkscreen (brand, model number, the foot) at the router's POD02 size (user, 2026-12-08: "the POD02 is
    the right size", "all the silk screen should be that size") */
 :is(.wbs-mod-top, .dv-m498-top) > span:last-child { font-size: 0.62rem; letter-spacing: 0.04em; }
@@ -68,7 +69,8 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 }
 .wbs-mod-grp { flex: none; min-height: 0; }
 .wbs-mod > .wbs-mod-grp + .wbs-mod-grp { margin-top: calc(var(--wbs-grp-gap) - 4px); } /* the module's own gap is 4 px */
-.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; height: 12px; margin: 0 0 2px; font: 800 calc(0.52rem + 2pt)/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* cut at the sides only: in a zoomed bucket (--rack-z) the letters can stand above their 12 px line, and overflow: hidden cut their tops */
+.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; height: 12px; margin: 0 0 2px; font: 800 calc(0.52rem + 2pt)/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); white-space: nowrap; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
 /* keys in rows (gangs, tabs): the same pitch as the scribble-strip lines */
 .wbs-keys { display: grid; grid-template-columns: repeat(var(--wbs-keys, 3), minmax(0, 1fr)); grid-auto-rows: var(--wbs-key, 17px); gap: calc(var(--wbs-row, 22px) - var(--wbs-key, 17px)) 3px; }
 
