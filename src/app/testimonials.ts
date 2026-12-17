@@ -9,6 +9,10 @@
  * - The card shows one quote at a time, in large text, with the name of the person.
  * - ‹ and › step through the quotes. The quotes also change each 12 s while the card is visible.
  * - The list is public/testimonials.json, beside index.html. To add a quote, edit that file and deploy.
+ * - Under the quotes, the wall of fame scrolls: the society's supporters and contributors (user, 2026-12-17: "the wall
+ *   of fame of the donations should scroll below the what people say", "that should be a json file shared between
+ *   repos"). The list is supporters.json in WardBeckSystems/preservation-society, read live, so a name added there shows
+ *   on every site without a deploy. No network, no list: the wall stays hidden.
  *
  * Used by: src/app.ts.
  */
@@ -17,6 +21,13 @@ import { onLanguage } from '../../Rosetta.WBSps.ca/web/rosetta';
 
 /** One quote from testimonials.json. `in` holds translations by language code. Why: the card reads this shape. */
 interface Quote { quote: string; by: string; where?: string; date?: string; in?: Partial<Record<'fr' | 'de' | 'nl' | 'uk', string>> }
+
+/** One person of supporters.json. */
+interface Supporter { name: string; as?: string[]; for?: string; since?: string }
+/** The shared wall of fame (one file for every repo and site). */
+const FAME_URL = 'https://raw.githubusercontent.com/WardBeckSystems/preservation-society/main/supporters.json';
+/** The scroll's pace, s per name. Why: slow enough to read each name once as it passes. */
+const FAME_S_PER_NAME = 2.5;
 
 /** The time between two quotes, in ms. Why: the card changes the quote by itself. */
 const TURN_MS = 12000;
@@ -63,7 +74,8 @@ export function initTestimonials(): void {
   // The quotes change only while the card is on the screen ("lazy off screen").
   let seen = false;
   const restart = () => { clearInterval(timer); if (seen && list.length > 1) timer = window.setInterval(() => step(1), TURN_MS); };
-  new IntersectionObserver(([en]) => { seen = !!en?.isIntersecting; restart(); }).observe(card);
+  new IntersectionObserver(([en]) => { seen = !!en?.isIntersecting; restart(); fame.classList.toggle('fame-run', seen); }).observe(card);
+  const fame = wallOfFame(home);
   void fetch('./testimonials.json', { cache: 'no-cache' }).then((r) => r.json()).then((d: { testimonials?: Quote[] }) => {
     list = (d.testimonials ?? []).filter((q) => q?.quote && q?.by);
     if (!list.length) { gone(); return; }
@@ -71,4 +83,30 @@ export function initTestimonials(): void {
     show();
     restart();
   }).catch(gone);
+}
+
+/**
+ * Adds the wall of fame under the quotes: the names of supporters.json, rolling up like film credits.
+ *
+ * Why: the user asked for it (see the file comment). The list is drawn twice, so the roll loops without a jump; it
+ * moves only while QUOTES is on the screen (.fame-run), and not at all for a reader who asks for less motion (CSS).
+ */
+function wallOfFame(home: HTMLElement): HTMLElement {
+  const box = document.createElement('section');
+  box.className = 'set-fame';
+  box.hidden = true;
+  box.setAttribute('aria-label', 'Wall of fame');
+  box.innerHTML = '<div class="fame-head">WALL OF FAME</div><div class="fame-view"><ul class="fame-roll notranslate"></ul></div>';
+  home.append(box);
+  void fetch(FAME_URL, { cache: 'no-cache' }).then((r) => r.json()).then((d: { people?: Supporter[] }) => {
+    const people = (d.people ?? []).filter((p) => p?.name);
+    if (!people.length) return;
+    const li = (p: Supporter, copy: boolean) =>
+      `<li title="${esc([p.as?.join(', '), p.for, p.since && `since ${p.since}`].filter(Boolean).join(' · '))}"${copy ? ' aria-hidden="true"' : ''}>${esc(p.name)}</li>`;
+    const roll = box.querySelector<HTMLElement>('.fame-roll')!;
+    roll.innerHTML = people.map((p) => li(p, false)).join('') + people.map((p) => li(p, true)).join('');
+    roll.style.setProperty('--fame-s', `${Math.max(12, people.length * FAME_S_PER_NAME)}s`);
+    box.hidden = false;
+  }).catch(() => { /* offline: no wall */ });
+  return box;
 }
