@@ -132,7 +132,8 @@ Each module repo gets one file, `module.json`. The board, the README and the che
      Every face whose foot the user can change has it (the page name of the M5203 and the M5204).
   3. Else the card whose `foot` is the text at the foot (numbers at its end left out), the one of the same `view` first.
   4. Else the card without `foot`.
-- A repo with no face (a library, a catalogue) has `"modules": []` and a `"why"`.
+- A repo with no face (a library, a catalogue) has `"modules": []` and a `"why"`, or stands by name in `NO_FACE` of
+  `tools/build-module-cards.mjs` with its reason.
 - `tools/build-module-cards.mjs` joins all of them into `public/module-cards.json`, which the board fetches on the first hold.
 - `tools/check-module-cards.mjs` fails in CI when a face has no card, a card has no face, a link has no target, or a guide
   breaks the rule above.

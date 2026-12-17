@@ -24,7 +24,8 @@
  *
  * Where the files are: in each module repo, in the repos inside those (Places/PLACE.*, CM-1 to CM-7, Microcom-Simulator),
  * (there it may be missing: the repo around it can hold the card), and in the XTM itself (module.json at its root) for the
- * faces that src/ draws and that belong to no module repo.
+ * faces that src/ draws and that belong to no module repo. A repo without a face of its own stands by name, with the
+ * reason, in NO_FACE below; any other repo without a module.json is a fault.
  *
  * Which card a face has (cardFor): the cards with its model number; if there are none, those with the number without
  * its copy at the end, digits or one letter (DA 3 → DA, TCG24 → TCG, M752U B → M752U). Of these, the one whose `foot` (or,
@@ -95,12 +96,19 @@ export function isDevice(glob, id) {
   return new RegExp(`^${body}${glob.endsWith('.*') ? '(\\..*)?' : ''}$`, 'i').test(id);
 }
 
+/** The submodules that draw no module face, each with its reason: they need no module.json. */
+export const NO_FACE = {
+  'Microphones.Like.audio': 'the microphones and their patterns: the faces that use it (M470R) are in other repos',
+  'Rosetta.WBSps.ca': 'the languages: words for all faces, no face of its own',
+};
+
 /** Reads every module.json. Gives the joined cards, and the repos with none or with one that cannot be read. */
 export function readCards(root = ROOT) {
   const modules = [], missing = [], empty = [];
   for (const { path, repo, inside } of moduleRepos(root)) {
     const file = join(root, path, 'module.json');
-    if (!existsSync(file)) { if (!inside) missing.push({ repo, path, why: 'no module.json' }); continue; }
+    if (!existsSync(file)) { if (!inside && !NO_FACE[path]) missing.push({ repo, path, why: 'no module.json' }); continue; }
+    if (NO_FACE[path]) { missing.push({ repo, path, why: 'it has a module.json now: take it out of NO_FACE (tools/build-module-cards.mjs)' }); continue; }
     let d;
     try { d = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { missing.push({ repo, path, why: `module.json: ${e.message}` }); continue; }
     if (!Array.isArray(d.modules)) { missing.push({ repo, path, why: 'module.json has no "modules"' }); continue; }

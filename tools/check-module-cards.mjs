@@ -46,7 +46,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { OUT, ROOT, cardFor, cardsText, isDevice, moduleRepos, readCards } from './build-module-cards.mjs';
+import { NO_FACE, OUT, ROOT, cardFor, cardsText, isDevice, moduleRepos, readCards } from './build-module-cards.mjs';
 
 const LINEAGE = 'public/module-lineage.json', ALLOW = 'tools/module-cards.allow.json';
 const readJson = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
@@ -112,6 +112,7 @@ const known = () => facts ??= { lineage: readJson(LINEAGE).modules, here: new Ma
 export function repoFaults({ path, repo, inside }) {
   const file = join(ROOT, path, 'module.json');
   if (!existsSync(file) && inside) return { cards: [], faults: [] }; // its card may be in the repo around it; --dir finds a face without one
+  if (NO_FACE[path]) return { cards: [], faults: existsSync(file) ? ['it has a module.json now: take it out of NO_FACE (tools/build-module-cards.mjs)'] : [] };
   if (!existsSync(file)) return { cards: [], faults: ['no module.json'] };
   let d;
   try { d = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { return { cards: [], faults: [`module.json: ${e.message}`] }; }
