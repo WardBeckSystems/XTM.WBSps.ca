@@ -68,7 +68,8 @@ html.xtm-viz-pop .wbs-mod { contain: none; }
 }
 .wbs-mod-grp { flex: none; min-height: 0; }
 .wbs-mod > .wbs-mod-grp + .wbs-mod-grp { margin-top: calc(var(--wbs-grp-gap) - 4px); } /* the module's own gap is 4 px */
-.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; height: 12px; margin: 0 0 2px; font: 800 calc(0.52rem + 2pt)/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* cut at the sides only: in a zoomed bucket (--rack-z) the letters can stand above their 12 px line, and overflow: hidden cut their tops */
+.wbs-mod-grp[data-title]::before { content: attr(data-title); display: block; height: 12px; margin: 0 0 2px; font: 800 calc(0.52rem + 2pt)/12px ui-monospace, monospace; letter-spacing: 0.06em; color: var(--wbs-legend, #ea580c); white-space: nowrap; overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; }
 /* keys in rows (gangs, tabs): the same pitch as the scribble-strip lines */
 .wbs-keys { display: grid; grid-template-columns: repeat(var(--wbs-keys, 3), minmax(0, 1fr)); grid-auto-rows: var(--wbs-key, 17px); gap: calc(var(--wbs-row, 22px) - var(--wbs-key, 17px)) 3px; }
 
