@@ -27,7 +27,8 @@
  * Which card a face has (cardFor): the cards with its model number; if there are none, those with the number without
  * its copy at the end, digits or one letter (DA 3 → DA, TCG24 → TCG, M752U B → M752U). Of these, the one whose `foot` (or,
  * with no model number, whose `name`) is the text at the foot, the numbers at its end left out; the one of its own view
- * first. Else the one without `foot`.
+ * first. Else the one without `foot`. A face whose foot the user can change says its card itself: data-card, the `name` of
+ * the card. Then the card of that name and that model number is the one, and nothing else is looked at.
  *
  * Reads:   .gitmodules, also of the module repos; each module.json; with a repo name also public/module-lineage.json
  * Writes:  public/module-cards.json: { "modules": [ card + "repo": "WardBeckSystems/X.WBSps.ca" ] }
@@ -71,12 +72,13 @@ function submodules(dir) {
 /** The text at the foot of a module as it is compared: letters and signs only, no spaces, no numbers at the end. */
 export const footKey = (t) => String(t ?? '').toUpperCase().replace(/[^\p{L}\p{N}+]/gu, '').replace(/\d+$/, '');
 
-/** The card of a face { model, foot, view }, or null. The rule is in the head of this file. */
+/** The card of a face { model, foot, view, card } (card: its data-card, if it has one), or null. The rule is in the head of this file. */
 export function cardFor(cards, face) {
   const model = String(face.model ?? '').trim();
   const has = (m) => cards.filter((c) => (c.model ?? '') === m);
   let list = has(model);
   if (model && !list.length) list = has(model.replace(/(?:[ -]?\d+|[ -][A-Z])$/, ''));
+  if (face.card) return list.find((c) => c.name === face.card) ?? null;
   const foot = footKey(face.foot);
   const feet = (c) => (c.foot ? [c.foot].flat() : model ? [] : [c.name]).map(footKey);
   const hit = list.filter((c) => feet(c).includes(foot));

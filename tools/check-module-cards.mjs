@@ -140,7 +140,7 @@ const FACES = (id) => `(() => {
   };
   return [...st.querySelectorAll('.wbs-mod, .dv-m498, .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter((m) => !m.matches('.rack-blank, .rack-gap')).map((m) => {
     const top = m.querySelector(TOP), foot = m.querySelector('.wbs-mod-does, .dbfs-foot');
-    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean(foot?.textContent), cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
+    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean(foot?.textContent), card: m.dataset.card, cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
   });
 })()`;
 
@@ -157,7 +157,7 @@ async function findFaces(dir, views, looks, jobs) {
         const add = async () => {
           for (const f of await page.run(FACES(VIEWS[j.view]))) {
             if (f.empty) continue; // (a strip of a tab that was not opened: it is built when it shows)
-            const key = [j.view, f.model, f.foot].join('|'), was = all.get(key);
+            const key = [j.view, f.model, f.foot, f.card].join('|'), was = all.get(key);
             if (was) was.words = [...new Set([...was.words, ...f.words])]; else all.set(key, { view: j.view, look: j.look, ...f });
           }
         };
@@ -269,6 +269,8 @@ async function selfTest() {
     ['a face without a card', faceFaults([ok], [face, { ...face, model: 'M999', foot: 'NEW' }], []), 'a face without a card: trim: M999'],
     ['a card without a face', faceFaults([ok, { ...ok, model: 'M998' }], [face], []), 'a card without a face'],
     ['a word that is not on the face', faceFaults([{ ...ok, guide: [...ok.guide, 'WATCH the LEVER.'] }], [face], []), 'LEVER is not on the face'],
+    ['a face that says its card (data-card), its foot a word of the user', faceFaults([{ ...ok, foot: 'PAGES' }, { ...ok, name: 'Glass' }], [{ ...face, foot: 'PAGES', card: 'Glass' }, { ...face, foot: 'PAGES' }], []), null],
+    ['a data-card that no card has', faceFaults([ok], [face, { ...face, card: 'Glass' }], []), 'a face without a card'],
     ['an exception that nothing uses', faceFaults([ok], [face], [{ card: 'M1', why: 'x' }]), 'not used'],
     ['an exception without a reason', faceFaults([ok, { ...ok, model: 'M998' }], [face], [{ card: 'M998' }]), 'no "why"'],
     ['a dead path', one({ core: { ...ok.core, path: 'no/such/folder' } }), 'dead path'],

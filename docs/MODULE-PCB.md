@@ -114,6 +114,13 @@ Each module repo gets one file, `module.json`. The board, the README and the che
 - `archive`: the key in `public/module-lineage.json`. `from`: the archive module that it descends from.
 - `io`: `audio`, `data` or `none`.
 - `model` is null for a face with no model number; then `name` is the text at its foot.
+- `foot`: the text at the foot of the face, when more than one face has the same model number.
+- **Which card a face has** (`cardFor` in `tools/build-module-cards.mjs`; the board uses the same rule, in this order):
+  1. The cards with its model number. None: the cards with the number without its copy at the end (`DA 3` → `DA`).
+  2. The face has `data-card` (on the module element, beside its class): the card of these with that `name`, and no other.
+     Every face whose foot the user can change has it (the page name of the M5203 and the M5204).
+  3. Else the card whose `foot` is the text at the foot (numbers at its end left out), the one of the same `view` first.
+  4. Else the card without `foot`.
 - A repo with no face (a library, a catalogue) has `"modules": []` and a `"why"`.
 - `tools/build-module-cards.mjs` joins all of them into `public/module-cards.json`, which the board fetches on the first hold.
 - `tools/check-module-cards.mjs` fails in CI when a face has no card, a card has no face, a link has no target, or a guide

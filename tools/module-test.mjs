@@ -48,8 +48,9 @@
  *   view      a footer key (src/app/lower-unit-switcher.ts STAGES); stage = its element id (default from STAGES)
  *   tab       the view's second, third … tab (2, 3 …: a rack behind the first, LEVEL 3): its key is clicked after the
  *             view's own; the modules named in `models` must then show, not only exist; its golden is <view>-<tab>.json
- *   minModules  at least this many .wbs-mod (not rack blanks) showing in the stage
- *   models    each shown as a module's model number (.wbs-mod-top, right)
+ *             tab can also be the word on its key ("MIDI"): a place in the row changes when a tab is added
+ *   minModules  at least this many modules (.wbs-mod, not rack blanks, and .dv-m498) showing in the stage
+ *   models    each shown as a module's model number (.wbs-mod-top or .dv-m498-top, right)
  *   selectors at least N matches inside the stage; page: anywhere on the page
  *   overflow  false: skip the check that no part of a showing module reaches past its edges (default true)
  *   goldenText  false: the --golden snapshot leaves out the dot-matrix text of this view (a running timecode)
@@ -431,7 +432,8 @@ function pageScript(plan, golden = false) {
   const ce = console.error; console.error = (...a) => { logged.push(a.map(String).join(' ').slice(0, 200)); ce.apply(console, a); };
   const shows = (el) => !!el && el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
   const clipped = (el, mod) => { for (let a = el.parentElement; a && a !== mod; a = a.parentElement) { if (a.tagName.toLowerCase() === 'svg') return true; const cs = getComputedStyle(a); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') return true; } return false; };
-  const model = (m) => (m.querySelector(':scope > .wbs-mod-top span:last-child')?.textContent || '').trim();
+  const model = (m) => (m.querySelector(':scope > :is(.wbs-mod-top, .dv-m498-top) > :last-child')?.textContent || '').trim();
+  const MODS = '.wbs-mod:not(.rack-blank), .dv-m498';
   const views = [];
   for (const p of plan) {
     const fails = [];
@@ -451,17 +453,18 @@ function pageScript(plan, golden = false) {
     }
     const st = document.getElementById(p.stage);
     if (p.tab && shows(st)) {
-      const tabSel = '[data-view="' + p.view + '"][data-page="' + (p.tab - 1) + '"]';
-      for (let t = 0; t < 16 && !document.querySelector(tabSel); t++) await sleep(500); // the tabs follow the rack's width
-      const tab = document.querySelector(tabSel);
+      const tabs = () => [...document.querySelectorAll('[data-view="' + p.view + '"][data-page]')];
+      const find = () => (typeof p.tab === 'string' ? tabs().find((k) => (k.querySelector('.footer-view-name') || k).textContent.trim().toUpperCase() === p.tab.toUpperCase()) : tabs().find((k) => k.dataset.page === String(p.tab - 1)));
+      for (let t = 0; t < 16 && !find(); t++) await sleep(500); // the tabs follow the rack's width
+      const tab = find();
       if (!tab) { views.push({ view: p.view, n: 0, fails: ['no key for tab ' + p.tab] }); continue; }
       tab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await sleep(2500);
     }
     if (!shows(st)) { views.push({ view: p.view, n: 0, fails: ['stage #' + p.stage + ' not showing'] }); continue; }
-    const mods = [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].filter(shows);
+    const mods = [...st.querySelectorAll(MODS)].filter(shows);
     if (p.minModules && mods.length < p.minModules) fails.push(mods.length + ' modules showing, want ' + p.minModules);
-    const have = new Set((p.tab ? mods : [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')]).map(model));
+    const have = new Set((p.tab ? mods : [...st.querySelectorAll(MODS)]).map(model));
     for (const m of p.models || []) if (!have.has(m)) fails.push('model ' + m + ' not shown (have ' + [...have].filter(Boolean).join(' ') + ')');
     for (const [sel, n] of Object.entries(p.selectors || {})) { const c = st.querySelectorAll(sel).length; if (c < n) fails.push(sel + ': ' + c + ', want ' + n); }
     for (const [sel, n] of Object.entries(p.page || {})) { const c = document.querySelectorAll(sel).length; if (c < n) fails.push('page ' + sel + ': ' + c + ', want ' + n); }
@@ -514,7 +517,7 @@ function pageScript(plan, golden = false) {
       const wrong = () => Object.entries(p.says || {}).flatMap(([sel, want]) => { const el = st.querySelector(sel), dm = el && (el.dataset.dm ?? el.dataset.dmAlarm ?? ''); return dm === want ? [] : ['mock: ' + sel + (el ? ' says "' + dm + '"' : ' is not there') + ', want "' + want + '"']; });
       for (let t = 0; t < 24 && wrong().length; t++) await sleep(500);
       fails.push(...wrong());
-      if (p.never) for (const m of [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].filter(shows)) {
+      if (p.never) for (const m of [...st.querySelectorAll(MODS)].filter(shows)) {
         const hit = new RegExp(p.never, 'i').exec(m.textContent || '');
         if (hit) fails.push('mock: ' + model(m) + ' shows "' + hit[0] + '"');
       }
@@ -527,7 +530,7 @@ function pageScript(plan, golden = false) {
       tapDown = !!k.tapDown;
       if (tapDown) await sleep(2500); // the module's own polls fail first, as with a stopped Tap
       // alert: count the [role=alert] nodes put into the key's module from the click on
-      const mod = key.closest('.wbs-mod') || st;
+      const mod = key.closest('.wbs-mod, .dv-m498') || st;
       let inserted = 0;
       const mo = k.alert ? new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) inserted += (n.matches('[role="alert"]') ? 1 : 0) + n.querySelectorAll('[role="alert"]').length; }) : null;
       mo?.observe(mod, { childList: true, subtree: true });
@@ -544,13 +547,13 @@ function pageScript(plan, golden = false) {
       if (k.unlit && lit) fails.push('press ' + k.click + ': lit with the Tap ' + (tapDown ? 'stopped' : 'up'));
       if (k.lit && !(lit || key.classList.contains('connected'))) fails.push('press ' + k.click + ': not lit after the click (want it to stay lit)');
       if (k.alarm) {
-        const a = key.closest('.wbs-mod')?.querySelector(k.alarm);
+        const a = key.closest('.wbs-mod, .dv-m498')?.querySelector(k.alarm);
         if (!shows(a)) fails.push('press ' + k.click + ': no ' + k.alarm + ' in its module');
         else if (k.text && !String(a.title || a.textContent).includes(k.text)) fails.push('press ' + k.click + ': alarm "' + (a.title || a.textContent) + '", want "' + k.text + '"');
       }
       tapDown = false;
     }
-    views.push({ view: p.tab ? p.view + '-' + p.tab : p.view, n: mods.length, fails, snap });
+    views.push({ view: p.tab ? p.view + '-' + String(p.tab).toLowerCase().replace(/[^a-z0-9]+/g, '-') : p.view, n: mods.length, fails, snap });
   }
   return JSON.stringify({ views, errors, logged: [...new Set(logged)].slice(0, 8), blocked: [...new Set(blocked)].slice(0, 8), skipped });
 })()`;
