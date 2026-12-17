@@ -56,6 +56,9 @@ jobs:
         run: |
           node tools/check-looks.mjs --dir /tmp/build
           node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion
+      - name: The MONITORING key opens MONITORING (#159)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:monitoring-key -- --dir /tmp/build
       # No device, a refused microphone, a cancelled share, a device that fails: meters at rest, NO INPUT, no tone (#162)
       - name: Missing input (the four cases, Tap blocked)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

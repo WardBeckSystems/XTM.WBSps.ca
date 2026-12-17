@@ -454,7 +454,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the REVERB rack: springs, plates, the DLY-1K delays, the RMA-404, the SONIC distortion; rack 2 the M426 Pitch Shifters; rack 3 M465E echoes, M427 flangers, M428 frequency shifters
   ['EFFECTS', ['reverb', 'longdelay', 'cld']],
   // the IFBs a rack of their own (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors")
-  ['MONITORING', ['cinema', 'monitoring', 'ifb', 'loudspeakers', 'crossover']],
+  ['MONITORING', ['monitoring', 'cinema', 'ifb', 'loudspeakers', 'crossover']],
   // the second row
   ['INTERCOM', ['coms']],
   // the INTERCOM's tabs of M7886 announcer turrets / M7880 line panels, filled as the rack lays them out (rack-pages)
