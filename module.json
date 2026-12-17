@@ -255,7 +255,7 @@
       "guide": [
         "PICK an input for the main meters.",
         "WATCH the hand turn once in 15 seconds.",
-        "WATCH the loud sound reach farther out.",
+        "WATCH the trace: louder sound makes it wider.",
         "WATCH NTP TIME UTC: the house time."
       ]
     },
@@ -543,6 +543,261 @@
         "PICK a stream in a list beside it.",
         "PUSH .SDP to save it as a file.",
         "WATCH M= and C=: the port and address."
+      ]
+    },
+    {
+      "model": "X702",
+      "name": "Tap API Check",
+      "foot": "TAP API",
+      "does": "TELLS IF THE TAP ANSWERS",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/tap/cbc-checks.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PUSH LOG to read the log.",
+        "PUSH SETUP to see how to run it.",
+        "WATCH OK turn green: the TAP answers."
+      ]
+    },
+    {
+      "model": "X703",
+      "name": "SAP Check",
+      "foot": "SAP",
+      "does": "TELLS IF STREAMS ARE ANNOUNCED",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/tap/cbc-checks.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PUSH LOG to read the SAP lines.",
+        "PUSH SETUP to see how to set it.",
+        "WATCH QUIET: it listens and hears nothing.",
+        "WATCH OK: it hears a stream."
+      ]
+    },
+    {
+      "model": "X704",
+      "name": "PTP Check",
+      "foot": "PTP",
+      "does": "TELLS IF CLOCKS ARE HEARD",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/tap/cbc-checks.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PUSH LOG to read the PTP lines.",
+        "PUSH FIX when it is lit.",
+        "WATCH QUIET: it listens and hears nothing.",
+        "WATCH OK: it hears a clock."
+      ]
+    },
+    {
+      "model": "X705",
+      "name": "SIP Check",
+      "foot": "SIP",
+      "does": "TELLS IF SIP SENDERS ARE HEARD",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/tap/cbc-checks.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PUSH LOG to read the SIP lines.",
+        "PUSH SETUP to see how to set it.",
+        "WATCH QUIET: it listens and hears nothing.",
+        "WATCH OK: it hears a sender."
+      ]
+    },
+    {
+      "model": "X701",
+      "name": "MXL Check",
+      "foot": "MXL",
+      "does": "TELLS IF THERE ARE MXL DOMAINS",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/tap/cbc-checks.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PUSH LOG to read the MXL lines.",
+        "PUSH SETUP to see how to set it.",
+        "WATCH QUIET: it found no domain.",
+        "WATCH OK: it found a domain."
+      ]
+    },
+    {
+      "model": "X9600",
+      "name": "CBC Test Generator",
+      "foot": "TEST GENERATOR",
+      "does": "A TEST TONE AND A PICTURE IN MXL",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/cbc/src", "crate": "wbs-cbc" },
+      "engine": { "plugin": "cbc", "device": null },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PUSH POWER to start the four applications.",
+        "WATCH UP turn green.",
+        "PICK a TONE and a PICTURE.",
+        "PICK the LEVEL dBFS.",
+        "PUSH RUN to send them.",
+        "PUSH PANIC OFF to stop all that plays.",
+        "WATCH the RUN lamp: it sends."
+      ]
+    },
+    {
+      "model": "X9602",
+      "name": "CBC File Player",
+      "foot": "FILE PLAYER",
+      "does": "PLAYS A MEDIA FILE INTO MXL",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/cbc/src", "crate": "wbs-cbc" },
+      "engine": { "plugin": "cbc", "device": null },
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PICK the DOMAIN to play into.",
+        "PICK the FILE.",
+        "WATCH MEDIA tell what is in it.",
+        "PUSH START to play it.",
+        "PUSH STOP to end it.",
+        "WATCH the RUN lamp: it plays."
+      ]
+    },
+    {
+      "model": "X9601",
+      "name": "CBC WebRTC Receiver",
+      "foot": "WEBRTC RECEIVER",
+      "does": "MXL FLOWS TO A WEB PAGE",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/cbc/src", "crate": "wbs-cbc" },
+      "engine": { "plugin": "cbc", "device": null },
+      "io": { "in": "audio", "out": "audio" },
+      "guide": [
+        "PICK the DOMAIN.",
+        "PICK the VIDEO and AUDIO flows.",
+        "PUSH START.",
+        "PUSH OPEN to see its own page.",
+        "WATCH the RUN lamp: it runs."
+      ]
+    },
+    {
+      "model": "X9699",
+      "name": "CBC MXL Info",
+      "foot": "MXL INFO",
+      "does": "THE MXL DOMAINS OF THE TEST SET",
+      "view": "tap",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/cbc/src", "crate": "wbs-cbc" },
+      "engine": { "plugin": "cbc", "device": null },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "WATCH UP turn green.",
+        "PUSH OPEN to see its own page.",
+        "WATCH the MXL screen count the domains."
+      ]
+    },
+    {
+      "model": "M490S",
+      "name": "Sound Cards",
+      "foot": "ALSA HARDWARE",
+      "does": "THE SOUND CARDS OF THE COMPUTER",
+      "view": "pipeline",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/pipeline/src", "crate": "wbs-pipeline" },
+      "engine": { "plugin": "pipeline", "device": null },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "WATCH the cards: each is a sound card.",
+        "PICK a card: a list opens.",
+        "PICK the meter in the list.",
+        "WATCH the lines: they show the way."
+      ]
+    },
+    {
+      "model": "M498P",
+      "name": "PipeWire Graph",
+      "foot": "PIPEWIRE GRAPH",
+      "does": "THE STREAMS OF THE COMPUTER'S SOUND SERVER",
+      "view": "pipeline",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/pipeline/src", "crate": "wbs-pipeline" },
+      "engine": { "plugin": "pipeline", "device": null },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "WATCH the cards: each is a stream.",
+        "PICK a card: a list opens.",
+        "PICK the meter in the list.",
+        "WATCH the lines: they show the way."
+      ]
+    },
+    {
+      "model": "X706",
+      "name": "MXL Domain",
+      "foot": "MXL DOMAIN",
+      "does": "WHAT ONE MXL DOMAIN HOLDS",
+      "view": "pipeline",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/pipeline/src", "crate": "wbs-pipeline" },
+      "engine": { "plugin": "pipeline", "device": null },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "WATCH FLOWS and WRITING count the flows.",
+        "WATCH APPS count the programs.",
+        "WATCH GONE count the flows that went away."
+      ]
+    },
+    {
+      "model": "X706",
+      "name": "MXL Shared Memory",
+      "foot": "MXL SHARED MEMORY",
+      "does": "THE MXL FLOWS OF THE DOMAINS",
+      "view": "pipeline",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/pipeline/src", "crate": "wbs-pipeline" },
+      "engine": { "plugin": "pipeline", "device": null },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "WATCH the cards: each is a flow.",
+        "PICK a card: a list opens.",
+        "PICK a receiver in the list.",
+        "WATCH the lines: they show the way."
+      ]
+    },
+    {
+      "model": "M498N",
+      "name": "Network AoIP",
+      "foot": "NETWORK AoIP",
+      "does": "THE STREAMS ON THE NETWORK",
+      "view": "pipeline",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/aoip/src", "crate": "wbs-aoip" },
+      "engine": { "plugin": "aoip", "device": null },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "WATCH the cards: each is a stream.",
+        "PICK a card: a list opens.",
+        "PICK a receiver in the list.",
+        "WATCH the lines: they show the way."
       ]
     }
   ]

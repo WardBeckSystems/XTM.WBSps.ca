@@ -1367,13 +1367,19 @@ body.theme-wbs-uk .wbs-key {
 body.theme-wbs-uk .wbs-key:hover:not(.active):not([aria-pressed="true"]) { color: #7a1c18; }
 body.theme-wbs-uk :is(.wbs-key.active, .wbs-key[aria-pressed="true"]) {
   color: #7a1c18; text-shadow: none;
+  /* the window has its own room above the lettering (one line or two), so the two never meet: 3 px high on the 17 px
+     key, 1 px on the 10 px key of a bay that is too short (src/modules/bay-fit.ts) */
+  --uk-window: clamp(1px, calc((var(--wbs-key, 17px) - 8px) / 3), 3px);
+  padding-top: calc(var(--uk-window) + 1px);
   background:
-    linear-gradient(180deg, #86efac 0%, #22c55e 100%) left 2px top 2px / calc(100% - 4px) 4px no-repeat,
+    linear-gradient(180deg, #86efac 0%, #22c55e 100%) left 2px top 0 / calc(100% - 4px) var(--uk-window) no-repeat,
     linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 4px),
     linear-gradient(180deg, #e3ddce 0%, #d2ccbb 60%, #b3ac9a 100%);
   border-color: #8a8474;
   box-shadow: 0 0 0 1px #12161b, 0 1px 0 #0a0c0f, 0 0 7px rgba(74, 222, 128, 0.45);
 }
+/* (the label keys of SETTINGS have that room already, and their height is that of what is in them) */
+body.theme-wbs-uk .set-tape :is(.wbs-key.active, .wbs-key[aria-pressed="true"]) { padding-top: 6px; }
 /* the push buttons of the panels: square ivory and charcoal caps; the red one is the paddle with its lamp on top */
 body.theme-wbs-uk .ir-push { border-radius: 2px; border-color: #12161b; box-shadow: 1px 3px 0 #0a0c0f, 2px 4px 3px rgba(0, 0, 0, 0.45); }
 body.theme-wbs-uk .ir-push-white { background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 40%, rgba(0, 0, 0, 0.18)), #d8d2c2; }

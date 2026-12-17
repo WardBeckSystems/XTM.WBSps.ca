@@ -34,7 +34,8 @@
 
 import type { Draw, Place, V3 } from './set';
 import { box } from './props';
-import { glowPic, reach, textPic } from './glow-pics';
+import { glowPic, reach } from './glow-pics';
+import type { Label } from './set-labels';
 import { patchOf } from './pick';
 import { coms, LINES } from '../../../COMS.WBSps.ca/web/coms';
 import { shows } from './layers';
@@ -78,17 +79,21 @@ const comsName = (k: string): string => {
 /**
  * Gives the label above a turret or panel: ANNOUNCER and the name of the turret, or the name of the panel. The number
  * shows only when there is no name (user, 2026-12-12: "these should show up as announcer and the name of the panel").
+ * The three are from long to short: ANNOUNCER 1, ANN 1; a name from the user goes last. Why: where the row is too narrow
+ * for the long ones, all the gear of the place takes the same shorter kind (set-labels.ts labelsNear).
  */
-const gearLabel = (o: { kind: GearKind; n: number }): string => {
-  if (o.kind === 'STN') { const nm = comsName(`STN${o.n}`); return nm ? `ANNOUNCER ${nm}` : `ANNOUNCER ${o.n}`; }
-  if (o.kind === 'PNL') return comsName(`PNL${o.n}`) || `PANEL ${o.n}`;
-  return 'PRESS FEED';
+const gearLabel = (o: { kind: GearKind; n: number }): [string, string, string] => {
+  const nm = comsName(`${o.kind}${o.n}`);
+  if (o.kind === 'STN') return [`ANNOUNCER ${nm || o.n}`, `ANN ${nm || o.n}`, `ANN ${o.n}`];
+  if (o.kind === 'PNL') return [nm || `PANEL ${o.n}`, nm || `PNL ${o.n}`, `PNL ${o.n}`];
+  return ['PRESS FEED', 'PRESS', 'PRESS'];
 };
 
 /** Gives the name of an item of gear: the name from the user (the editor), else its own. */
 const nameOf = (o: Gear, own?: GearStore) => own?.of(gearId(o)).name || o.name;
 /** An item of gear on the screen. Why: the editor and the pointer find gear with it. */
-export interface GearHit { kind: GearKind; n: number; x: number; y: number; r: number; name: string }
+/** (`full`: its whole name, for the tooltip and the accessible name, as its label can be short.) */
+export interface GearHit { kind: GearKind; n: number; x: number; y: number; r: number; name: string; full: string }
 
 /** Gives the turrets on the marks of their talent in this place: n → [pan x, pan y, the talent]. */
 function marks(place: Place): Map<number, [number, number, string]> {
@@ -96,7 +101,10 @@ function marks(place: Place): Map<number, [number, number, string]> {
   const out = new Map<number, [number, number, string]>();
   for (const r of patchOf(rack!, key!)) {
     const n = Number(/^M7886\s+(\d+)/.exec(r.box ?? '')?.[1]);
-    if (n >= 1 && n <= 8 && !out.has(n)) out.set(n, [r.x, r.y, r.name]);
+    if (!(n >= 1 && n <= 8) || out.has(n)) continue;
+    // A venue file gives no mark: the talent stands where the place puts its position. (Without it the turret was nowhere.)
+    const [hx, hy] = place.home(r.ch - 1);
+    out.set(n, [r.x ?? hx, r.y ?? hy, r.name]);
   }
   return out;
 }
@@ -173,14 +181,17 @@ function glowGearBox(d: Draw, X: number, Z: number, w: number, dz: number, y0: n
   box(d, X, Z, w, dz, y0, h, 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', edge);
 }
 
+/** The names of the gear to write: the labels above the boxes, and the names of who or what each one is for. */
+export interface GearSay { labels: Label[]; names: Label[] }
+
 /**
  * Draws the turrets, panels, headsets and the press feed, each under the key of its layer. `depth` gives the distance
  * of a point from the camera (far items first). `press` is the level of the mix of the place (dBFS). Returns where
- * each item is on the screen.
+ * each item is on the screen. Their names go into `say`: the set writes them when all names are known (set-labels.ts).
  *
  * Why: the set calls it each frame after the floor.
  */
-export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, own?: GearStore, press = -120): GearHit[] {
+export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, say: GearSay, own?: GearStore, press = -120): GearHit[] {
   const s = coms.s, on = coms.online, { g, dpr, c } = d, hits: GearHit[] = [];
   const show = (k: GearKind) => (k === 'STN' ? shows('tur') : k === 'PRESS' ? shows('out') : shows('ic'));
   const gear = gearOf(place).filter((o) => show(o.kind)).map((o) => ({ o, z: depth([o.X, 0, o.Z]) })).sort((a, b) => b.z - a.z);
@@ -194,8 +205,8 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
       const sz = Math.max(10 * dpr, w * m * 0.9);
       g.save(); g.strokeStyle = c.off; g.lineWidth = dpr; g.setLineDash([3 * dpr, 3 * dpr]); g.beginPath(); g.moveTo(fx, fy); g.lineTo(hx, hy + sz * 0.5); g.stroke(); g.restore();
       headsetIcon(g, hx, hy, sz, on ? c.ink : c.off, on ? TALLY.off : c.off);
-      textPic(g, name, hx, hy - sz * 0.5, d.font(Math.min(12 * dpr, sz * 0.6)), c.ink, 'bottom');
-      hits.push({ kind: o.kind, n: o.n, x: hx, y: hy, r: sz * 0.7, name });
+      say.names.push({ s: name, x: hx, y: hy - sz * 0.5, ax: hx, ay: hy - sz * 0.5, font: d.font(Math.min(12 * dpr, sz * 0.6)), fill: c.ink, first: false });
+      hits.push({ kind: o.kind, n: o.n, x: hx, y: hy, r: sz * 0.7, name, full: name === `HS ${o.n}` ? `HEADSET ${o.n}` : `HEADSET ${o.n}, ${name}` });
       continue;
     }
     let lamp: string, glow = 0;
@@ -225,10 +236,11 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, ow
     // The announcer of each turret has a headset. It lies on the turret.
     if (o.kind === 'STN') headsetIcon(g, tx, ty - w * m * 0.25, Math.max(9 * dpr, w * m * 0.7), c.ink, lamp);
     const lf = d.font(Math.min(13 * dpr, w * m * 0.45)), top = o.kind === 'STN' ? ty - w * m * 0.65 : ty;
-    textPic(g, gearLabel(o), tx, top - 2 * dpr, lf, c.ink, 'bottom');
+    const kinds = gearLabel(o);
+    say.labels.push({ s: kinds[0], kinds, x: tx, y: top - 2 * dpr, ax: tx, ay: top, font: lf, fill: c.ink, first: false });
     const own0 = o.kind === 'STN' ? `STN ${o.n}` : o.kind === 'PNL' ? `PNL ${o.n}` : 'PRESS';
-    if (name !== own0) textPic(g, name, lx, ly + w * m * 0.2, lf, c.ink, 'top');
-    hits.push({ kind: o.kind, n: o.n, x: tx, y: ty, r: Math.max(12 * dpr, bw * m * 0.7), name });
+    if (name !== own0) say.names.push({ s: name, x: lx, y: ly + w * m * 0.2, ax: lx, ay: ly, font: lf, fill: c.ink, first: false, under: true });
+    hits.push({ kind: o.kind, n: o.n, x: tx, y: ty, r: Math.max(12 * dpr, bw * m * 0.7), name, full: name === own0 || name === kinds[0] ? kinds[0] : `${kinds[0]}, ${name}` });
   }
   return hits;
 }

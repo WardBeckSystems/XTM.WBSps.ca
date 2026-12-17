@@ -22,6 +22,7 @@ import { mkdtempSync, readdirSync, readFileSync, statSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { faceFaults } from './check-module-cards.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The size budget of the single file, in bytes (the issue: "under ~1.5 MB"). */
@@ -81,11 +82,14 @@ test('racks: the page builds both racks; every request goes to its own origin, a
   assert.deepEqual(models('tap'), ['AES67 TX', 'SET', 'ARP', 'SOUND SERVER', 'PROFILE']);
   assert.equal(w.document.querySelector('[data-tap-rack="tap"] .wr-rx8'), null, 'the Tap page has no RX-8 (XTM #148)');
   assert.deepEqual(models('cbc'), ['TAP API', 'SAP', 'PTP', 'SIP', 'MXL', 'TEST GENERATOR', 'FILE PLAYER', 'WEBRTC RECEIVER', 'MXL INFO']);
-  // Every MXL number starts with X: the MXL check and MXL INFO are the X701.
-  const number = (sel) => w.document.querySelector(`[data-tap-rack="cbc"] ${sel} .wbs-mod-top > span:last-child`).textContent;
-  assert.equal(number('[data-chk="mxl"]'), 'X701');
-  assert.equal(number('[data-app="info"]'), 'X701');
-  assert.equal(number('[data-chk="sap"]'), '');
+  // The numbers: X701 to X705 for the checks, X and the port for the applications; each face has its card in module.json.
+  const faces = [...w.document.querySelectorAll('[data-tap-rack="cbc"] .wbs-mod:not(.rack-blank)')].map((m) => ({
+    view: 'tap', model: m.querySelector('.wbs-mod-top > span:last-child').textContent, foot: m.querySelector('.wbs-mod-does').textContent.trim(),
+    words: [...m.querySelectorAll('button, a, b, span, [data-title]')].flatMap((e) => [e.dataset.title ?? '', e.textContent.trim()]),
+  }));
+  assert.deepEqual(faces.map((f) => f.model), ['X702', 'X703', 'X704', 'X705', 'X701', 'X9600', 'X9602', 'X9601', 'X9699']);
+  const cards = JSON.parse(readFileSync(join(ROOT, 'module.json'), 'utf8')).modules.filter((c) => c.view === 'tap').map((c) => ({ ...c, repo: 'XTM' }));
+  assert.deepEqual(faceFaults(cards, faces, []), [], 'a face without a card, or a guide with a word that is not on the face');
   assert.ok(calls.length > 5, `the faces read the Tap (${calls.length} requests)`);
   assert.deepEqual([...new Set(calls.map((c) => c[1]))], [TAP], 'a request to another origin');
   assert.deepEqual(calls.filter((c) => c[0] !== 'GET'), [], 'a POST without a click');

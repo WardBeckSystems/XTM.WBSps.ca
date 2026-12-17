@@ -69,8 +69,8 @@ export const LOOKS = Object.keys(THEMES);
 /** How far a control may be from its place in wbs-ca, px. Why 4: the audit's line; lettering differs by a px or two. */
 const TOLERANCE = 4;
 const SIZE = { width: 1600, height: 1000 };
-/** The layout rests when no control moved for REST_MS and REST_LOOKS looks at it; a view that does not in SETTLE_MAX fails. */
-const REST_MS = 500, REST_LOOKS = 5, SETTLE_MAX = 30000;
+/** The layout rests when no control moved for REST_MS and REST_LOOKS looks at it; a view that does not in SETTLE_MAX fails (90 s: a busy machine needed more than 30 s for one theme file). */
+const REST_MS = 500, REST_LOOKS = 5, SETTLE_MAX = 90000;
 
 /** The views with a stage, read from the switcher's STAGES. m4000, meinberg2: in a private repo, not in every build. */
 export const VIEWS = (() => {
@@ -110,7 +110,8 @@ const controls = {
   judge(at, { looks, views }) {
     const out = [];
     for (const view of views) {
-      const ref = new Map((at(REFERENCE, view) ?? []).map(([k, ...r]) => [k, r]));
+      if (!at(REFERENCE, view)) continue; // the view already failed there: without it every control would be 'extra'
+      const ref = new Map(at(REFERENCE, view).map(([k, ...r]) => [k, r]));
       for (const look of looks) {
         if (look === REFERENCE || !at(look, view)) continue;
         const own = new Map(at(look, view).map(([k, ...r]) => [k, r]));
@@ -253,10 +254,11 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
     const t0 = Date.now();
     let last = '', since = t0, same = 0;
     for (;;) {
-      // (each look at the layout waits for an idle page, after every idle task queued before it: racks are built in those)
-      const now = await run(`(async()=>{await new Promise(r=>requestIdleCallback(r,{timeout:200}));${LOOKS_PAGE}
+      // (each look at the layout waits for an idle page, after every idle task queued before it: racks are built in those.
+      // 3 s: with 200 ms a busy machine was measured before its last modules were built)
+      const now = await run(`(async()=>{await new Promise(r=>requestIdleCallback(r,{timeout:3000}));${LOOKS_PAGE}
         const s=document.getElementById(${JSON.stringify(VIEWS[view])});
-        if(document.readyState!=='complete'||document.fonts.status!=='loaded'||!s||!s.childElementCount||!LOOKS_PAGE.shown(s))return '';
+        if(document.readyState!=='complete'||document.fonts.status!=='loaded'||!s||!s.childElementCount||!LOOKS_PAGE.shown(s)||s.classList.contains('view-waits'))return '';
         return JSON.stringify(LOOKS_PAGE.controls())})()`).catch(() => '');
       if (!now || now !== last || loading.size) { last = now; since = Date.now(); same = 0; }
       else if (++same >= REST_LOOKS && Date.now() - since >= REST_MS) break;

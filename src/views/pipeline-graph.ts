@@ -823,7 +823,8 @@ export class PipelineGraph {
     // centre of each end, the brand top left (theme: WBS, MXL, none for McCurdy), the model top right and
     // what the module does at its foot.
     const laneDoes = ['ALSA HARDWARE', 'PIPEWIRE GRAPH', 'MXL SHARED MEMORY', 'NETWORK AoIP'];
-    const laneModel = ['ALSA', 'PW', 'MXL', 'AoIP'];
+    // (the numbers: the computer's inputs and its routing stand near the M490 and the M498; MXL starts with X)
+    const laneModel = ['M490S', 'M498P', 'X706', 'M498N'];
     const screw = (x: number, y: number) => `<use href="#pgScrew" x="${x}" y="${y}"/>`;
     // A domain module: what the domain holds, under its card.
     const domFace = (x: number, y0: number, d: GNode) => {
