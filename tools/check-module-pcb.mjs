@@ -91,6 +91,9 @@ const FIND = `(stage)=>{
   const s=document.getElementById(stage),out=[],none=[];
   const seen=window.PCB_SEEN??=new Set();
   document.querySelectorAll('[data-pcb-test]').forEach(e=>delete e.dataset.pcbTest);
+  // (the console meters have no name: the places to hold on them are laid at a Tab, src/modules/meter-spots.ts)
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
+  for(const m of stage==='dbfsStage'?document.querySelectorAll('.mp-spot'):[])if(m.offsetWidth&&!seen.has(m.ariaLabel)){seen.add(m.ariaLabel);m.dataset.pcbTest=out.length;out.push(m.dataset.model+' | '+m.ariaLabel)}
   for(const m of s.querySelectorAll(M)){
     if(m.parentElement.closest(M)||!m.offsetWidth)continue;
     const t=m.querySelector(T),n=t?.textContent.trim()?t:m.querySelector(':scope > .wbs-mod-does,:scope > .dbfs-foot > span');
@@ -178,8 +181,10 @@ try {
             count++;
             boardOpen = true;
             await p.run(`(async()=>{const n=document.querySelector('[data-pcb-test="${i}"]');window.PCB_WAS=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
-              const r=n.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,button:0,pointerId:1};
-              if(${!held}){n.dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(r=>setTimeout(r,700));n.dispatchEvent(new PointerEvent('pointerup',o))}
+              const r=n.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,button:0,pointerId:1},spot=n.matches('.mp-spot');
+              // (the pointer goes through the place on a meter: to what lies under it, not to the logo)
+              const under=spot&&[.12,.3,.7,.9].flatMap(a=>[.5,.2,.8].map(b=>[r.x+r.width*a,r.y+r.height*b])).find(([x,y])=>!document.elementFromPoint(x,y)?.closest('.xtm-btn'));if(under)[o.clientX,o.clientY]=under;
+              if(${!held}||spot){(under?document.elementFromPoint(...under):n).dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(r=>setTimeout(r,700));document.body.dispatchEvent(new PointerEvent('pointerup',o));await new Promise(r=>setTimeout(r,80))}
               else n.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
               for(let t=0;t<60&&!document.querySelector('.pcb-host');t++)await new Promise(r=>setTimeout(r,50));
               await new Promise(r=>setTimeout(r,${o.shots ? 2500 : 350}));return 1})()`);
@@ -196,7 +201,7 @@ try {
             if (r.id && !r.hash.toLowerCase().endsWith(`/${encodeURIComponent(r.id).toLowerCase()}`) && !r.hash.toLowerCase().endsWith(`/${r.id}`)) say(name, `the address is ${r.hash}, not …/${r.id}`);
             const after = await p.run(`(async()=>{document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,150));
               const was=window.PCB_WAS,now=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
-              return {open:!!document.querySelector('.pcb-host'),same:was===now,focus:!!document.activeElement.closest('.wbs-mod-top,.dv-m498-top,.wbs-mod-does,.dbfs-foot'),on:document.activeElement.outerHTML.slice(0,90)}})()`);
+              return {open:!!document.querySelector('.pcb-host'),same:was===now,focus:!!document.activeElement.closest('.wbs-mod-top,.dv-m498-top,.wbs-mod-does,.dbfs-foot,.mp-spot'),on:document.activeElement.outerHTML.slice(0,90)}})()`);
             boardOpen = false;
             if (after.open) say(name, 'Escape does not close it');
             if (!after.same) say(name, 'the bucket is not as it was');

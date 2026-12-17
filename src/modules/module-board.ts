@@ -30,7 +30,7 @@ import { audio } from '../audio/audio-engine';
 import { BoardMeters, type Card, type Param, type Side } from './board-meters';
 import { pcbOf, screen } from './deep-panel';
 import { installKnobDefs, moveVane, vuSvg } from './insert-panel';
-import { footOf, idOf, MODULE, nameOf, textOf } from './module-page';
+import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
 
 /** Escapes text for HTML. Why: names and values go into the markup. */
@@ -338,7 +338,7 @@ export async function openBoard(mod: HTMLElement): Promise<void> {
   // (its view drew the bucket again while the files came: the module in the same place)
   if (!mod.isConnected) mod = now({ mod, stage, place: spot && { at: spot.at, part: spot.part } });
   if (mine !== turn || !mod.isConnected) { extra?.closed?.(); return; }
-  const cardAt = (m: HTMLElement) => { const n = nameOf(m), f = footOf(m); return cardOf(list?.modules ?? [], !n || n === f ? '' : textOf(n), f ? textOf(f) : '', view, m.dataset.card); };
+  const cardAt = (m: HTMLElement) => { const f = footOf(m); return cardOf(list?.modules ?? [], modelOf(m), f ? textOf(f) : '', view, m.dataset.card); };
   const card = cardAt(mod);
   // The copy of its device: its number among the modules of the same card (the three SPROCKETS are M411 too, and are no track).
   const nth = held?.copy ?? Math.max(1, [...(stage ?? document).querySelectorAll<HTMLElement>(MODULE)].filter((m) => nameOf(m) && cardAt(m) === card).indexOf(mod) + 1);
