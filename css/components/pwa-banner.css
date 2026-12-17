@@ -2,10 +2,12 @@
 /* PWA Mobile "Install Page as App" Prompt */
 .pwa-install-banner {
   position: fixed;
-  bottom: 24px;
+  /* above the footer keys, and above the memory question while it shows (src/app/banner-place.ts, #156); the banner is
+     zoomed (ui-scale.css), the distance is not */
+  bottom: calc(var(--banner-up, 8px) / var(--ui-z, 1));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 9999;
+  z-index: 999; /* under an open drop-up of the footer (1000), as the memory question */
   width: calc(100% - 32px);
   max-width: 480px;
   background: rgba(12, 16, 23, 0.95);
@@ -19,7 +21,7 @@
 }
 
 @keyframes pwaSlideUp {
-  from { transform: translateX(-50%) translateY(30px); opacity: 0; }
+  from { transform: translateX(-50%) translateY(8px); opacity: 0; } /* no more than the gap: it covers nothing on its way */
   to { transform: translateX(-50%) translateY(0); opacity: 1; }
 }
 

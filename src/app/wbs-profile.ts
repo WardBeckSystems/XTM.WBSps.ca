@@ -50,7 +50,7 @@ export function initWbsProfileFiles(ctx: AppContext, sync: AudioSync): void {
       if (!file) return;
       try {
         const text = await file.text();
-        const cfg = configManager.parseWbs(text);
+        const cfg = await configManager.parseWbs(text);
         configManager.applyConfig(cfg, model, audio, podView, dbfsView);
         await sync.syncAudioWithHardwareMode(model);
         // Apply the whole console: racks, routes, selectors, tape … Then load the page again when the TAP is up again.

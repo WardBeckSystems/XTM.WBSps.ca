@@ -135,7 +135,7 @@ export class ConfigManager {
   }
 
   /** Reads .WBS text (JSON, or older YAML) into a profile. Throws when the text is not a profile. Why: the import starts from it. */
-  public parseWbs(text: string): WbsConsoleConfig {
+  public parseWbs(text: string): Promise<WbsConsoleConfig> {
     return parseWbsText(text);
   }
 

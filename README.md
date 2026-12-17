@@ -205,6 +205,7 @@ The files of `src/app/`:
 | `app-context.ts` | The context (model, audio engine, views) that each feature file gets. |
 | `audio-sync.ts`, `audio-sync-core.ts` | The sync of the MODE / SOURCE selection to the audio engine, and its routing rules. |
 | `bpm-feed.ts` | The tempo feed from the Tap (`/api/bpm`). |
+| `banner-place.ts` | The place of the bottom banners: above the footer, one above the other. |
 | `consent-banner.ts` | The storage consent banner. |
 | `csv-export.ts`, `csv-format.ts`, `download-csv.ts` | The CSV export keys, the CSV text and the browser download. |
 | `device-selector.ts`, `mic-watchdog.ts` | The input-device list and its selection; the watch of a refused microphone. |

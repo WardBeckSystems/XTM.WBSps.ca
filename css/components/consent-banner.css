@@ -4,8 +4,8 @@
    ------------------------------------------------------------- */
 .wbs-consent-banner {
   position: fixed;
-  /* above the footer, so that it covers no footer key; --foot-h is the footer's height (src/app/consent-banner.ts, #152) */
-  bottom: calc(var(--foot-h, 0px) + 8px);
+  /* above the footer, so that it covers no footer key (src/app/banner-place.ts, #152) */
+  bottom: var(--banner-up, 8px);
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 48px);
@@ -28,7 +28,7 @@
 @keyframes slideUpFade {
   from {
     opacity: 0;
-    transform: translate(-50%, 20px);
+    transform: translate(-50%, 8px); /* no more than the gap to the footer */
   }
   to {
     opacity: 1;

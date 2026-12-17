@@ -280,6 +280,9 @@ export function huntInput(ctx: AppContext, sync: AudioSync): void {
   const onGesture = (e: Event) => {
     // The answer to the memory question first (#152), and the way to the download (#151).
     if (onConsentBanner(e) || onTapDownload(e)) return;
+    // Moving the focus is no answer either: Tab, or the skip link to the view keys (#160). Why: the picker came up at the
+    // first Tab press and took the keyboard.
+    if (e instanceof KeyboardEvent && (e.key === 'Tab' || (e.target as Element | null)?.closest?.('.skip-link'))) return;
     armed = false;
     removeEventListener('pointerdown', onGesture, true);
     removeEventListener('keydown', onGesture, true);

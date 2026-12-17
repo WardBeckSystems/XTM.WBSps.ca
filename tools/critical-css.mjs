@@ -11,7 +11,8 @@
  * theme, at three window sizes (normal, quadrants, narrow), before its code runs (the scripts blocked: what the
  * first paint may show), in each view and as the popped-out panels, and keeps
  * each rule whose selector (with its states taken off: :hover, :focus, ::before …) matches an element outside
- * CRITICAL_STAGES. The build takes those rules from the CSS of today, so a changed rule is never stale; a new or
+ * CRITICAL_STAGES, or places a stage in the grid (PLACES).
+ * The build takes those rules from the CSS of today, so a changed rule is never stale; a new or
  * renamed selector of the bridge is missing until this tool runs again (only until the main sheet is in).
  *
  * Function:
@@ -63,11 +64,19 @@ const HELP = `usage: critical-css.mjs [--dir BUILD] [--check] [--dry-run] [--qui
 const STATES = String.raw`::?(?:hover|focus-visible|focus-within|focus|active|visited|link|any-link|target|checked|disabled|enabled|indeterminate|placeholder-shown|invalid|valid|required|optional|read-only|read-write|default|fullscreen|popover-open|open|modal|before|after|first-line|first-letter|placeholder|selection|marker|backdrop|-webkit-[a-z-]+|-moz-[a-z-]+|file-selector-button|part\([^)]*\)|slotted\([^)]*\))(?![\w-])`;
 
 /**
+ * The rules that place a stage in the grid of the meters (quad-a, quad-b, side-a). Why (#158): the side panels are
+ * measured from those boxes, so a bucket without its place put the panels in the wrong place until the main sheet was
+ * in, and they then jumped. All other rules of the stages wait for the main sheet, as the stages do.
+ */
+const PLACES = String.raw`\.meter-stack\s*>\s*\.(?:quad|side)-[ab](?![\w-])`;
+
+/**
  * The test that runs in the page: for each part, each style rule in order: [selectorText, critical].
  * Why: in the page, so that the selectors are tested against the DOM as the app built it.
  */
 const PAGE_TEST = (n, stages, states) => `(async () => {
   const DYN = new RegExp(${JSON.stringify(states)}, 'g');
+  const PLACES = new RegExp(${JSON.stringify(PLACES)});
   const out = [];
   for (let i = 0; i < ${n}; i++) {
     const sh = new CSSStyleSheet();
@@ -77,6 +86,7 @@ const PAGE_TEST = (n, stages, states) => `(async () => {
       const s = sel.replace(DYN, '').replace(/:not\\(\\s*\\)/g, '').replace(/([>+~]\\s*)(?=,|$)/g, '$1*').replace(/(^|,)\\s*(?=,|$)/g, '$1*');
       let els;
       try { els = document.querySelectorAll(s); } catch { return true; }
+      if (els.length && PLACES.test(s)) return true;
       for (const el of els) if (!el.closest(${JSON.stringify(stages)})) return true;
       return false;
     };

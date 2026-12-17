@@ -81,9 +81,11 @@
  *    The cells run in rotation (cell by cell, then the next round), each in its own Chrome. Run it with nice -n 19.
  *
  * Baseline (#99, agreed suggestion S9; the CI ratchet): `--baseline FILE` compares this launch with the numbers
- * committed in FILE (docs/perf-baseline.json): the element count (`domElements`) and the total of the long tasks
- * (`longTasksMs`). It prints both numbers (now and baseline) and exits 1 when one is more than the baseline's
- * `tolerance` (0.10 = 10 %) over. With --baseline, only this comparison sets the exit code; the budgets above are
+ * committed in FILE (docs/perf-baseline.json): the element count (`domElements`), the total of the long tasks
+ * (`longTasksMs`), the layout shift (`cls`) and the size of the launch JS (`mainJsKB`) (#157). It prints both numbers
+ * (now and baseline) and exits 1 when one is more than the baseline's `tolerance` (0.10 = 10 %) over; `cls` may be
+ * `clsTolerance` (0.02) over, not a share: 10 % of almost nothing is nothing, and one number in 0.01 is noise. A
+ * number that the baseline does not hold fails too, so none is left out unseen. With --baseline, only this comparison sets the exit code; the budgets above are
  * printed for information. Why: the budgets were always red, so a 3x regression (24k → 74k elements) looked like every
  * other run; a baseline is red only when this change made the launch worse.
  * `--write-baseline FILE --why "TEXT"` writes FILE from this run. A baseline is raised only with a line that says why
@@ -137,7 +139,7 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --budget-file F  JSON object with budget keys to change: ${Object.keys(BUDGET).join(', ')}
   --top N          print the N functions with most self time (default 15)
   --json FILE      also write all numbers as JSON
-  --baseline F     'launch': compare domElements and longTasksMs with the baseline JSON F; exit 1 over its tolerance
+  --baseline F     'launch': compare domElements, longTasksMs, cls and mainJsKB with the baseline JSON F; exit 1 over its tolerance
   --write-baseline F  'launch': write this run's numbers to F as the new baseline (needs --why)
   --why TEXT       the line that says why the baseline changes (stored in the file)
   --keep           keep the scratch build (its folder is printed)
@@ -965,8 +967,8 @@ async function runMatrix() {
   return empty ? 2 : 0;
 }
 
-/** The numbers that a baseline holds. Why: the same two keys are written and compared (#99). */
-function baselineNumbers() { return { domElements: r.domElements, longTasksMs: r.longTasks.totalMs }; }
+/** The numbers that a baseline holds. Why: the same keys are written and compared (#99, #157). */
+function baselineNumbers() { return { domElements: r.domElements, longTasksMs: r.longTasks.totalMs, cls: r.cls, mainJsKB: r.mainJsKB }; }
 
 /**
  * Compares this launch with a committed baseline: each number against the baseline plus its tolerance.
@@ -980,16 +982,22 @@ function compareBaseline(b) {
     return null;
   }
   const tol = typeof b.tolerance === 'number' ? b.tolerance : 0.10;
+  const clsTol = typeof b.clsTolerance === 'number' ? b.clsTolerance : 0.02;
   const now = baselineNumbers();
   console.log(`baseline ${o.baseline} (build ${b.build ?? '?'}; why: ${b.why})`);
   const worse = [];
   for (const k of Object.keys(now)) {
-    if (typeof b[k] !== 'number') continue;
-    const limit = Math.round(b[k] * (1 + tol));
+    if (typeof b[k] !== 'number' || typeof now[k] !== 'number') {
+      console.log(`  ✘ ${k.padEnd(15)} now ${now[k] ?? 'not measured'}  baseline ${b[k] ?? 'not in the file'}`);
+      worse.push(k);
+      continue;
+    }
+    // the layout shift: not rounded, and an absolute tolerance (a share of a number near 0 is 0)
+    const limit = k === 'cls' ? b[k] + clsTol : Math.round(b[k] * (1 + tol));
     const bad = now[k] > limit;
     if (bad) worse.push(k);
     const pct = b[k] ? `${now[k] >= b[k] ? '+' : ''}${Math.round((now[k] / b[k] - 1) * 100)} %` : '';
-    console.log(`  ${bad ? '✘' : '✔'} ${k.padEnd(15)} now ${String(now[k]).padStart(7)}  baseline ${String(b[k]).padStart(7)}  ${pct.padStart(7)}  limit ${limit} (+${Math.round(tol * 100)} %)`);
+    console.log(`  ${bad ? '✘' : '✔'} ${k.padEnd(15)} now ${String(now[k]).padStart(7)}  baseline ${String(b[k]).padStart(7)}  ${pct.padStart(7)}  limit ${k === 'cls' ? `${limit.toFixed(4)} (+${clsTol})` : `${limit} (+${Math.round(tol * 100)} %)`}`);
   }
   console.log(worse.length ? `✘ over the baseline: ${worse.join(', ')}. Fix the launch, or raise the baseline with a reason:\n  node tools/perf-launch.mjs --dir BUILD --write-baseline ${o.baseline} --why "…"` : '✔ within the baseline');
   return worse;
@@ -1000,7 +1008,7 @@ function compareBaseline(b) {
  * Why: Kathy's amendment to S9: the baseline is honest only when moving it is a decision with a line that says why.
  */
 function writeBaseline(file) {
-  const b = { scenario: 'launch', address: o.hash, size: o.size, tolerance: 0.10, ...baselineNumbers(), build: r.version, measured: new Date().toISOString().slice(0, 10), why: o.why.trim() };
+  const b = { scenario: 'launch', address: o.hash, size: o.size, tolerance: 0.10, clsTolerance: 0.02, ...baselineNumbers(), build: r.version, measured: new Date().toISOString().slice(0, 10), why: o.why.trim() };
   writeFileSync(file, JSON.stringify(b, null, 1) + '\n');
-  console.log(`baseline written: ${file} (domElements ${b.domElements}, longTasksMs ${b.longTasksMs})`);
+  console.log(`baseline written: ${file} (domElements ${b.domElements}, longTasksMs ${b.longTasksMs}, cls ${b.cls}, mainJsKB ${b.mainJsKB})`);
 }

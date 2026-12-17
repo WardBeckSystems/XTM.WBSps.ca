@@ -4,6 +4,7 @@
  *
  * Why it is a separate file: the install banner is one job, and src/app.ts starts it. Used by: src/app.ts.
  */
+import { keepAboveFooter } from './banner-place';
 
 /**
  * Shows the banner when the browser offers an install (or on iOS), and connects its install and dismiss keys.
@@ -22,6 +23,7 @@ export function initPwaInstall(): void {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
 
   if (!pwaBanner || isStandalone) return;
+  keepAboveFooter(pwaBanner); // above the footer keys, and above the memory question while it shows (#156)
 
   window.addEventListener('beforeinstallprompt', (e: any) => {
     e.preventDefault();
