@@ -7,7 +7,7 @@
  * - ifb:        the eight IFBs (COMS), a rack of their own
  * - loudspeakers: LOUDSPEAKERS, the place's PA zones, an M495 each (PLACE.STAGE.WBSps.ca web/loudspeakers.ts)
  * - cinema:     CINEMA: the M419 Cinema Processor, matrixed stereo to 5.1, B-chain, pink noise (Cinema-Processor.WBSps.ca, #144)
- * - crossover:  CROSSOVER: an M404F FIR Filter, then three M418 Crossovers, each way its own flow (Crossover.WBSps.ca, FIR-Filter.WBSps.ca)
+ * - crossover:  CROSSOVER: three M418 Crossovers, each way its own flow (Crossover.WBSps.ca)
  * - data:       Scanalyzer Audio Eye
  * - pipeline:   DMF (MOIP), the signal-flow graph: ALSA → PipeWire → MXL shared memory → network AoIP (tab name DMF)
  * - filters:    the FILTERS rack: two racks of four pairs, M464 + M462 and M404 + M462A, on any router input (Filters.WBSps.ca)
