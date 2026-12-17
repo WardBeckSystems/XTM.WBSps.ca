@@ -101,7 +101,8 @@ export interface CurrentLevelsState {
     mR: number;
   };
   rmsDb: [number, number];
-  phaseCorrelation: number;
+  /** −1 … +1; undefined: the source measures no phase (the level stream of a host). */
+  phaseCorrelation: number | undefined;
   phaseLed: number;
   /** +1 = LAG (R behind L), -1 = LEAD. */
   phaseSide: number;

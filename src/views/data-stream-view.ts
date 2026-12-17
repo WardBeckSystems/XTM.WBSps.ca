@@ -38,6 +38,7 @@ import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
+import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
@@ -410,9 +411,6 @@ export class DataStreamView {
       ringColor1 = '#d97706'; // WBS vintage amber.
     }
 
-    const vuL = levels?.vuDb ? levels.vuDb[0] : -60.0;
-    const vuR = levels?.vuDb ? levels.vuDb[1] : -60.0;
-
     // The Scanalyzer Audio Eye: the last 15 s of the selected flow.
     // Lazy: draw it only while the eye is on screen.
     if (this.eyeCanvas && isShown(this.eyeCanvas)) {
@@ -460,12 +458,10 @@ export class DataStreamView {
       }
     }
 
-    // The phase correlation and the needle deflection.
-    const diff = Math.abs(vuL - vuR);
-    const measured = typeof levels?.phaseCorrelation === 'number' && Number.isFinite(levels.phaseCorrelation) ? levels.phaseCorrelation : null;
-    const currentPhaseCorr = measured ?? Math.max(-0.95, Math.min(0.98, 1.0 - (diff / 16.0)));
-    this.phaseMeter?.set(currentPhaseCorr);
-    this.rxPhaseMeter?.set(currentPhaseCorr);
+    // The phase: only a measured correlation; without one the needle rests.
+    const phase = measuredPhase(levels);
+    this.phaseMeter?.set(phase);
+    this.rxPhaseMeter?.set(phase);
 
     this.renderFlowRings([ringColor0, ringColor1], isMcDark, isMcLight, isWbsCa);
 

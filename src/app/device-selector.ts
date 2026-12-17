@@ -359,6 +359,8 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
             audio.currentLevels.rmsDb[1] = dbR;
             audio.currentLevels.dbfs[0] = dbL;
             audio.currentLevels.dbfs[1] = dbR;
+            audio.currentLevels.phaseCorrelation = undefined; // this stream has levels only: no phase is measured
+            audio.currentLevels.phaseLed = -1;
             audio.currentLevels.hasAudio = true;
           }
         });
@@ -428,6 +430,8 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
           audio.currentLevels.rmsDb[1] = dbR;
           audio.currentLevels.dbfs[0] = pkL;
           audio.currentLevels.dbfs[1] = pkR;
+          audio.currentLevels.phaseCorrelation = undefined; // this stream has levels only: no phase is measured
+          audio.currentLevels.phaseLed = -1;
           audio.currentLevels.hasAudio = true;
         }
       };
