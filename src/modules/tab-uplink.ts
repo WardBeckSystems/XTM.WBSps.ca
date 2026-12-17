@@ -3,8 +3,8 @@
  * The shell's door to the browser uplink (WebRouter/src/tab-uplink.ts) and to the type of the shared tab
  * (WebRouter/src/types.ts).
  *
- * Why: the page has one uplink for the shared tab. The CH 2 of the router and the WBR module of the BROWSER rack
- * send on it (XTM #83). The WBM microphone sends on its own TabUplink. A module does not import another module
+ * Why: the page has one uplink for the shared tab. The CH 2 of the router and the M490W module of the BROWSER rack
+ * send on it (XTM #83). The M470W microphone sends on its own TabUplink. A module does not import another module
  * (docs/DOCUMENTATION.md §4). Thus the faces import the uplink from this file. Only this file knows where the
  * WebRouter repository is.
  *

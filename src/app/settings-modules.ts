@@ -18,8 +18,8 @@
  * THEME, the monitor's protection) · TAP (the Audio Tap and the plug-ins, twins) · METERS (one module per meter type,
  * 2 wide, its own sample on top: VU, PPM, BAR) · MEMORY. Some live in their own view (user, 2026-12-13): INPUT and SYS AUDIO on INPUTS ▸
  * BROWSER; the chart's settings in LOUDNESS's panel (hold LOUDNESS). The input trim, listen and monitor level are gone
- * (trim 0 dB, listen off; the router's Speakers fader is the monitor level). Top left the theme's brand, top right the setting's short name, the foot
- * what it acts on (module-face-lettering). The first module, FIND, holds the search over views and settings and the
+ * (trim 0 dB, listen off; the router's Speakers fader is the monitor level). Top left the theme's brand, top right the model number
+ * (since 2026-12-17: no face without a number), the foot the setting's name (module-face-lettering). The first module, FIND, holds the search over views and settings and the
  * close (lower-unit-switcher.ts puts them in .set-find-home); a hit on a setting opens its tab and flashes its module.
  *
  * The console memory (the storage permission, .WBS) and the data export are one MEMORY module in the MEMORY rack (user,
@@ -95,18 +95,18 @@ const syncAll = () => paints.forEach((p) => p());
 /** Drops an old element's inline look (the drawer's colours). Why: the module face and the theme dress it now. */
 const bare = <T extends HTMLElement>(el: T): T => { el.removeAttribute('style'); return el; };
 
-/** One module to build: its short name (top right), what it acts on (foot), the words a search finds it by, its tab. */
-interface Def { name: string; foot?: string; find?: string; units?: number; page: Page; also?: [name: string, find: string][]; fill: (body: HTMLElement, mod: HTMLElement) => boolean | void }
+/** One module to build: its model number (top right), its name (the key of a search), its foot, the words a search finds it by, its tab. */
+interface Def { no: string; name: string; foot?: string; find?: string; units?: number; page: Page; also?: [name: string, find: string][]; fill: (body: HTMLElement, mod: HTMLElement) => boolean | void }
 
 /**
- * Gives a module's shell: top (brand · screw · name), the body, the foot over the screw.
+ * Gives a module's shell: top (brand · screw · model number), the body, the foot over the screw.
  * Why: every settings module has the face of a rack module (wbs-module.ts module()), with its controls moved in.
  */
 function shell(d: Def): [HTMLElement, HTMLElement] {
   const m = document.createElement('section');
   m.className = 'wbs-mod set-mod';
   if (d.units && d.units > 1) { m.dataset.rackUnits = String(d.units); m.style.setProperty('--rack-units', String(d.units)); }
-  m.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(d.name)}</span></div><div class="set-body"></div>${d.foot ? `<div class="wbs-mod-does">${esc(d.foot)}</div>` : ''}`;
+  m.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(d.no)}</span></div><div class="set-body"></div>${d.foot ? `<div class="wbs-mod-does">${esc(d.foot)}</div>` : ''}`;
   m.setAttribute('aria-label', d.name);
   return [m, m.querySelector<HTMLElement>('.set-body')!];
 }
@@ -463,11 +463,11 @@ function defs(): Def[] {
   const os = (a: HTMLAnchorElement) => (/linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
   return [
     // ── CONSOLE ── what people say first (user, 2026-12-13: "the testimonials become the first module"; testimonials.ts fills it)
-    { name: 'QUOTES', foot: 'WHAT PEOPLE SAY', units: 2, find: 'testimonials what people say quotes comments', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-quote-home"></div>'; } },
+    { no: 'M5210', name: 'QUOTES', foot: 'QUOTES', units: 2, find: 'testimonials what people say quotes comments', page: 'CONSOLE', fill: (b) => { b.innerHTML = '<div class="set-quote-home"></div>'; } },
     // the look, the labels, the magnifier and the line, one module 2 wide, a column each (user, 2026-12-13: "make this
     // one modules"; before: "one module for the theme … with a red select button", the line "one module of buttons").
     // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Esc closes.
-    { name: 'CONSOLE', foot: 'LOOK · LABELS · HOVER · LINE', units: 2, find: 'theme console look style skin tape style masking labels handwritten magnifier hover lens zoom line input output hardware', page: 'CONSOLE',
+    { no: 'M5211', name: 'CONSOLE', foot: 'CONSOLE', units: 2, find: 'theme console look style skin tape style masking labels handwritten magnifier hover lens zoom line input output hardware', page: 'CONSOLE',
       also: [['THEME', 'theme console look style skin'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom'], ['LINE', 'line input output hardware'],
         ['HPF', 'high-pass filter 80 hz rumble'], ['600 OHM', 'termination load 600 low-z bridging'], ['SOFT START', 'monitor overload protection soft start fade up limiter']],
       fill: (b, m) => {
@@ -494,13 +494,13 @@ function defs(): Def[] {
         ].some(Boolean);
       } },
     // ── INPUTS ▸ BROWSER, beside the WEB BROWSER RECEIVER (user, 2026-12-13): the page's own audio source and how it hears the system ──
-    { name: 'INPUT', foot: 'AUDIO DEVICE', find: 'audio input device soundcard source', page: 'INPUTS', fill: (b) => {
+    { no: 'M490U', name: 'INPUT', foot: 'AUDIO INPUT', find: 'audio input device soundcard source', page: 'INPUTS', fill: (b) => {
       const ok = choice(b, $('selectDevice'), 'Audio input device');
       const badge = $('drawerSourceBadge');
       if (badge) { badge.className = 'set-note'; b.append(badge); }
       return ok;
     } },
-    { name: 'SYS AUDIO', foot: 'SYSTEM AUDIO', find: 'system audio mode bridge os loopback banner tab screen', page: 'INPUTS', fill: (b) => {
+    { no: 'M490Y', name: 'SYS AUDIO', foot: 'SYS AUDIO', find: 'system audio mode bridge os loopback banner tab screen', page: 'INPUTS', fill: (b) => {
       const ok = choice(b, $('selectSysAudioMode'), 'System audio mode');
       const br = $('btnBridgeOsAudio');
       if (br) { br.title = 'Bridge the OS system audio (banner-free)'; keys(b, [[br, 'BRIDGE']]); }
@@ -509,7 +509,7 @@ function defs(): Def[] {
     // ── TAP: one DOWNLOADS module (the Audio Tap, then the plug-ins) and one TAP module (the sound server, then the
     // install profile) (user, 2026-12-13: "the downloads should be one module", "and the tap should be another with
     // server and profile") ──
-    { name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
+    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
       also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
       fill: (b) => {
         const tap = downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
@@ -521,7 +521,7 @@ function defs(): Def[] {
       } },
     // the Tap's own faces (WebRouter: sound server, Profile) inside one module: their row moves whole, so the faces
     // still find their screens and keys in it (tap-faces.ts)
-    { name: 'TAP', foot: 'AUDIO TAP', find: 'audio tap sound server clients connected profile listen local full lab install', page: 'CONSOLE',
+    { no: 'M8467', name: 'TAP', foot: 'AUDIO TAP', find: 'audio tap sound server clients connected profile listen local full lab install', page: 'CONSOLE',
       also: [['SOUND SERVER', 'sound server clients connected near limit other taps'], ['PROFILE', 'install profile listen local full lab']],
       fill: (b) => {
         const r = document.querySelector<HTMLElement>('.tap-faces');
@@ -531,13 +531,13 @@ function defs(): Def[] {
         b.append(r);
         return true;
       } },
-    { name: 'TEST MODE', foot: 'TEST TX', find: 'test mode transmitters tones', page: 'CONSOLE', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
-    { name: 'VERSION', foot: 'XTM', find: 'version build update', page: 'CONSOLE', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
+    { no: 'M5213', name: 'TEST MODE', foot: 'TEST MODE', find: 'test mode transmitters tones', page: 'CONSOLE', fill: (b) => keys(b, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big') },
+    { no: 'M5214', name: 'VERSION', foot: 'VERSION', find: 'version build update', page: 'CONSOLE', fill: (b) => { mirror(b, document.querySelector<HTMLElement>('.build-stamp'), 12); } },
     // ── METERS: one module per meter type, 2 wide, its own live sample on top and every setting of its type a red
     // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
     // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter
     // sample"). The old PREVIEW and its VU / PPM / BAR keys are hidden (kept for their ids). ──
-    { name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background green needle relative', page: 'METERS', fill: (b) => {
+    { no: 'M5215', name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background green needle relative', page: 'METERS', fill: (b) => {
       meterHead(b, 'vu');
       const ok = col(b, 'MOVEMENT', (c) => choice(c, $('selectMeterStyle'), 'VU meter movement', true));
       col(b, 'BALLISTICS', (c) => choice(c, $('selectVuBallistics'), 'VU ballistics', true));
@@ -548,7 +548,7 @@ function defs(): Def[] {
       col(b, 'RELATIVE', (c) => toggle(c, $('chkRelNeedle'), 'GREEN NEEDLE', 'Green needle: each channel as a % of the stronger'));
       return ok;
     } },
-    { name: 'PPM', foot: 'PEAK PROGRAMME METER', units: 2, find: 'ppm meter preview lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
+    { no: 'M5216', name: 'PPM', foot: 'PPM', units: 2, find: 'ppm meter preview lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background ballistics standard scale peak sensitivity trim', page: 'METERS', fill: (b) => {
       meterHead(b, 'ppm');
       const ok = col(b, 'LAMP', (c) => choice(c, $('selectPpmLampColor'), 'PPM meter lighting', true));
       col(b, 'DIAL', (c) => choice(c, $('selectPpmDialBackground'), 'PPM meter dial face', true));
@@ -558,7 +558,7 @@ function defs(): Def[] {
       col(b, 'COLOUR', (c) => choice(c, $('selectPpmNeedleColor'), 'PPM needle colour', true));
       return ok;
     } },
-    { name: 'BAR', foot: 'BARGRAPH · POD-22', units: 2, find: 'bargraph pod-22 preview colours colors mxl blue green scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
+    { no: 'M5217', name: 'BAR', foot: 'BARGRAPH · POD-22', units: 2, find: 'bargraph pod-22 preview colours colors mxl blue green scale mode ballistics decay led display metric lufs loudness extended led 22 -100 dbfs peak hold dot', page: 'METERS', fill: (b, m) => {
       m.title = 'MODE on the POD-22 cycles Analog / Digital / Test; SOURCE toggles the input source';
       meterHead(b, 'bar');
       const ok = col(b, 'SCALE', (c) => choice(c, $('selectPodScale'), 'Bargraph scale mode', true));
@@ -619,7 +619,7 @@ function defs(): Def[] {
         }],
       ];
       return {
-        name: 'LOUDNESS', foot: 'LOUDNESS OVER TIME', units: 2, page: 'LOUDNESS', find: 'loudness chart over time scope ' + parts.map(([, f]) => f).join(' '),
+        no: 'M437S', name: 'LOUDNESS', foot: 'LOUDNESS OVER TIME', units: 2, page: 'LOUDNESS', find: 'loudness chart over time scope ' + parts.map(([, f]) => f).join(' '),
         also: [...parts.map(([n, f]): [string, string] => [n, f]), ['PHASE', 'scope phase plot'], ['0 DBFS', '0 dbfs red ceiling line'], ['HOVER HUD', 'hover telemetry hud floating'], ['CURSOR', 'cursor trace line crosshair']],
         // two settings a row, as the other meter modules (.set-meter)
         fill: (b, m) => { m.classList.add('set-meter', 'set-lz'); return parts.map(([n, , f]) => col(b, n, f)).some(Boolean); },
@@ -630,7 +630,7 @@ function defs(): Def[] {
     // whole console as a .WBS file, then the telemetry export; the old names still find it.
     // two modules wide, a column a section with white silk between them, smaller keys (user, 2026-12-14: "make this 2
     // modules with white silkscreen between the sections and smaller buttons")
-    { name: 'MEMORY', foot: 'CONSOLE MEMORY', units: 2, find: 'memory storage permission consent local storage change console profile wbs yaml export import save load', page: 'CONSOLE',
+    { no: 'M748C', name: 'MEMORY', foot: 'CONSOLE MEMORY', units: 2, find: 'memory storage permission consent local storage change console profile wbs yaml export import save load', page: 'CONSOLE',
       also: [['.WBS', 'console profile memory wbs yaml export import save load'], ['CSV', 'telemetry data export csv test super transient log'], ['HOURLY LOG', 'hourly telemetry log auto export']],
       fill: (b, m) => {
         m.classList.add('set-silk');
@@ -753,14 +753,14 @@ function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
   bay.setAttribute('role', 'dialog');
   bay.setAttribute('aria-label', 'LOUDNESS settings');
   bay.hidden = true;
-  const [close, cb] = shell({ name: 'LOUDNESS', foot: 'SETTINGS', page: 'LOUDNESS', fill: () => {} });
+  const [close, cb] = shell({ no: 'M437S', name: 'LOUDNESS', foot: 'LOUDNESS SETTINGS', page: 'LOUDNESS', fill: () => {} });
   const x = document.createElement('button');
   x.type = 'button';
   x.className = 'wbs-key set-key set-close';
   x.textContent = '✕ CLOSE';
   x.title = 'Close the LOUDNESS settings (Escape)';
   cb.append(x);
-  cb.insertAdjacentHTML('beforeend', '<p class="set-says">touch LOUDNESS to open and close</p>');
+  cb.insertAdjacentHTML('beforeend', '<p class="set-says">touch M437 to open and close</p>');
   // the dock switch stays (its config and its sync read it); the HUD's own dock key sets it
   const dock = $('chkDockHud');
   if (dock) { const h = document.createElement('span'); h.className = 'set-hidden'; h.append(dock.closest('label') ?? dock); cb.append(h); }

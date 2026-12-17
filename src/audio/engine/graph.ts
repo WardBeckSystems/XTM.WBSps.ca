@@ -4,7 +4,7 @@
  * of the active source.
  *
  * Why: each source connects into one graph that stays. More than one source can sum on the bus at once (for
- * example, the POD-33 tone and the ABS-1 Bit Spitter flows). A separate file, because the graph is one job of the
+ * example, the POD-33 tone and the M452S Bit Spitter flows). A separate file, because the graph is one job of the
  * engine.
  *
  * Used by: src/audio/audio-engine.ts (and through it, the Generators repo), the source files in sources/.

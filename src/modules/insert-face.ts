@@ -79,7 +79,7 @@ export interface InsertFace {
   local?: Record<string, Setting>;
   meters?: (live: RackModule | null, local: Record<string, Setting>) => Record<string, number | boolean>;
   /**
-   * Gives the `html` parts of the panel (kind 'html', by key) from the settings: the digits of the DLY-1K. The rack
+   * Gives the `html` parts of the panel (kind 'html', by key) from the settings: the digits of the M423K. The rack
    * handles the buttons in them that have data-ir-kind "step" (data-ir-step, -min, -max: one step of the setting) or
    * "tap" (the setting becomes the time between two pushes, in ms).
    */

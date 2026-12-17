@@ -45,6 +45,7 @@
  *          src/app/lazy-mount.ts (cssWait), tools/perf-launch.mjs (criticalCssKB), docs/PERFORMANCE.md
  */
 import { spawn, execFileSync } from 'node:child_process';
+import { NO_TAP, tied } from './check-looks.mjs';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -148,7 +149,8 @@ async function runPages(base, list, n, test, par) {
   const chrome = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser'].find((b) => { try { execFileSync('which', [b], { stdio: 'ignore' }); return true; } catch { return false; } });
   const profile = mkdtempSync(join(tmpdir(), 'xtm-critical-'));
   const dp = 20000 + Math.floor(Math.random() * 20000);
-  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, 'about:blank'], { stdio: 'ignore' });
+  const [cmd, ...pre] = tied(chrome);
+  const proc = spawn(cmd, [...pre, NO_TAP, '--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, 'about:blank'], { stdio: 'ignore' });
   try {
     let ver;
     for (let i = 0; i < 50 && !ver; i++) { await sleep(200); try { ver = await (await fetch(`http://127.0.0.1:${dp}/json/version`)).json(); } catch { /* starting */ } }

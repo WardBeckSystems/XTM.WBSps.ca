@@ -226,7 +226,7 @@ export class XtmAudioEngine {
   /** Stops the POD-33. */
   stopPod33Generator(): void { pod33Gen.stopPod33Generator(this); }
 
-  /** Starts the WBS ABB-1 Audio Bit Buddy / ABS-1 Bit Spitter generator. Why: the generator racks. */
+  /** Starts the WBS M452S Bit Spitter (the Bit Buddy) generator. Why: the generator racks. */
   startBitBuddyGenerator(config?: BitBuddyConfig): void { pod33Gen.startBitBuddyGenerator(this, config); }
   /** Stops the Bit Buddy / Bit Spitter. */
   stopBitBuddyGenerator(): void { pod33Gen.stopBitBuddyGenerator(this); }

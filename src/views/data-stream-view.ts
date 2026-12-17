@@ -1,13 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The Data Stream view (footer tab "data"): the Scanalyzer Audio Eye, the MXL rings, the layered Linux audio pipeline
- * and the MXL67 transmitters (the EBU DMF / MXL continuous circular ring buffers).
+ * and the X67 transmitters (the EBU DMF / MXL continuous circular ring buffers).
  *
  * Why a separate file: this view owns the rings poll of the TAP and gives the ring data to the eyes, the transmitter
  * modules and the moved modules. app.ts uses it.
  * - scanalyzer-eye.ts draws the eyes. tx-names.ts holds the transmitter names and groups.
  * - pipeline-graph.ts draws the pipeline. watermark-box.ts, bpm-module.ts and meter-ring.ts are parts of it.
- * - The routing is in the Web Router submodule (tab "routing"). The POD-33, ABB-1 and CBC panels are in
+ * - The routing is in the Web Router submodule (tab "routing"). The POD-33, M452S and CBC panels are in
  *   generators-view.ts (tab "generators").
  */
 
@@ -38,6 +38,7 @@ import { PipelineGraph } from './pipeline-graph';
 import { WatermarkBox } from './watermark-box';
 import { BpmModule } from './bpm-module';
 import { PhaseMeter } from '../../Phase.WBSps.ca/web/phase-meter';
+import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
 import { mountVisualizers } from '../../Visualizers.WBSps.ca/web';
 import { ComputerModule } from '../../Computer.WBSps.ca/web';
 import { Pod22Rack8 } from '../../POD22.WBSps.ca/web/pod22-micro';
@@ -187,7 +188,7 @@ export class DataStreamView {
     this.isBuilt = true;
   }
 
-  /** Shows a specific MXL flow. Why: the Web Router gives one when POD-33 / ABB-1 engage. */
+  /** Shows a specific MXL flow. Why: the Web Router gives one when the POD-33 / M452S engage. */
   setFlow(flowId: string): void {
     this.selectedFlowId = flowId;
     this.updateXmxlBar();
@@ -243,6 +244,8 @@ export class DataStreamView {
       kids.forEach((k) => k && m.appendChild(k));
       return m;
     };
+    /** Writes the model number top right. */
+    const model = (m: HTMLElement, no: string) => { m.querySelector('.wbs-mod-top > span:last-child')!.textContent = no; return m; };
     const spacer = () => { const sp = document.createElement('i'); sp.className = 'wbs-spacer'; sp.setAttribute('aria-hidden', 'true'); return sp; };
     let phaseMod: HTMLElement | null = null;
     if (this.meterArt) {
@@ -251,7 +254,7 @@ export class DataStreamView {
       const slot = document.createElement('div');
       slot.className = 'wbs-mod-meter rc-pod-vu';
       slot.appendChild(this.phaseMeter.el);
-      phaseMod = mod('PHASE', slot);
+      phaseMod = model(mod('PHASE', slot), 'M438');
       phaseMod.classList.add('rc-phase-mod');
       phaseMod.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
     }
@@ -261,7 +264,7 @@ export class DataStreamView {
       const slot = document.createElement('div');
       slot.className = 'wbs-mod-meter';
       slot.appendChild(this.rxPhaseMeter.el);
-      rxPhaseMod = mod('PHASE', slot);
+      rxPhaseMod = model(mod('PHASE', slot), 'M438');
       rxPhaseMod.classList.add('rc-phase-mod', 'rc-phase-rx');
       rxPhaseMod.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
     }
@@ -286,19 +289,19 @@ export class DataStreamView {
     // Nielsen goes beside the phase meter in the ANALYZERS data tab (user, 2026-12-07; it was in the Logging rack).
     // The pair starts a tab of its own, because DATA 2 is full with the visualizers and PHASE alone.
     if (rxPhaseMod) { rxPhaseMod.setAttribute('data-rack-break', 'page'); deck?.appendChild(rxPhaseMod); }
-    deck?.appendChild(mod('NIELSEN', wm));
+    deck?.appendChild(model(mod('NIELSEN', wm), 'M458N'));
     // CM444 COMPUTER comes after it (user, 2026-12-12: "under data i would like CM444 … how is the dsp load spread").
     deck?.appendChild(new ComputerModule().el);
     // The visualizers of the Scanalyzer, live, after the eye (user, 2026-12-05: "this should be in the data tab").
     const eyeCol = this.container?.querySelector('.rc-eye-col');
     if (eyeCol) mountVisualizers(eyeCol);
-    const clockMod = mod('CLOCK', ...boxes);
+    const clockMod = model(mod('CLOCK', ...boxes), 'M319');
     clockMod.classList.add('tm-clock-mod');
     clockMod.dataset.rackUnits = '2'; // two modules wide (user, 2026-12-13); css/components/timing.css
     later('#timingStage .tm-timing.wbs-bay', (bay) => bay.append(spacer(), clockMod));
     // The tempo of a flow, in the Logging rack (user, 2026-12-04).
     const bpm = new BpmModule(() => (this.mxlRings?.flows ?? []).filter((f: any) => !f.idle));
-    const bpmMod = mod('BPM', bpm.el);
+    const bpmMod = model(mod('BPM', bpm.el), 'M752B');
     bpmMod.classList.add('bpm-mod');
     later('#loggingStage .lg-bay', (bay) => bay.append(spacer(), bpmMod));
   }
@@ -331,6 +334,7 @@ export class DataStreamView {
               <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">QUANTUM</div><div class="rc-eye-hud-val" id="rcEyeQVal"></div><div class="rc-eye-hud-sub" id="rcEyeQSub"></div></div>
               <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">SLIP RATE</div><div class="rc-eye-hud-val" id="rcEyeSlip"></div><div class="rc-eye-hud-sub" id="rcEyeSlipSub"></div></div>
             </div>
+            <div class="wbs-mod-does">AUDIO EYE</div>
           </div>
 
           <!-- RIGHT PANE: 4-Layer Linux Audio Pipeline & Topology Grid -->
@@ -408,9 +412,6 @@ export class DataStreamView {
       ringColor1 = '#d97706'; // WBS vintage amber.
     }
 
-    const vuL = levels?.vuDb ? levels.vuDb[0] : -60.0;
-    const vuR = levels?.vuDb ? levels.vuDb[1] : -60.0;
-
     // The Scanalyzer Audio Eye: the last 15 s of the selected flow.
     // Lazy: draw it only while the eye is on screen.
     if (this.eyeCanvas && isShown(this.eyeCanvas)) {
@@ -458,12 +459,10 @@ export class DataStreamView {
       }
     }
 
-    // The phase correlation and the needle deflection.
-    const diff = Math.abs(vuL - vuR);
-    const measured = typeof levels?.phaseCorrelation === 'number' && Number.isFinite(levels.phaseCorrelation) ? levels.phaseCorrelation : null;
-    const currentPhaseCorr = measured ?? Math.max(-0.95, Math.min(0.98, 1.0 - (diff / 16.0)));
-    this.phaseMeter?.set(currentPhaseCorr);
-    this.rxPhaseMeter?.set(currentPhaseCorr);
+    // The phase: only a measured correlation; without one the needle rests.
+    const phase = measuredPhase(levels);
+    this.phaseMeter?.set(phase);
+    this.rxPhaseMeter?.set(phase);
 
     this.renderFlowRings([ringColor0, ringColor1], isMcDark, isMcLight, isWbsCa);
 
@@ -658,9 +657,14 @@ export class DataStreamView {
 
   /** Gives the output flow of a rack module (as insert-rack.ts and racks.rs of the TAP name it). */
   static rackFlowId(id: string): string { return `wbs-rack-${id.toLowerCase().replace('.', '-')}`; }
-  /** Gives a short label: "ABS-1 Bit Spitter (8 ch, 44.1 kHz)" → "Bit Spitter 8 ch, 44.1 kHz"; "Ward-Beck Master Bus (Float32 5.1)" → "Master Bus 5.1". */
-  static shortLabel(l: string): string {
-    return l.replace(/^Ward-Beck /, '').replace(/^ABS-1 /, '').replace(/^WBS /, '').replace('Float32 ', '').replace(' (', ' ').replace(')', '').trim();
+  /**
+   * Gives a short label: "M452S Bit Spitter (8 ch, 44.1 kHz)" → "Bit Spitter 8 ch, 44.1 kHz"; "Ward-Beck Master Bus (Float32 5.1)" → "Master Bus 5.1".
+   * The model number goes. A flow of the Bit Spitters (known by its id) loses any number; by its text, the number of today
+   * (M452S, M452F, M452M) and the one of a Tap from before 2026-12-17 (ABS-1).
+   */
+  static shortLabel(l: string, id = ''): string {
+    const no = /^wbs-flow-(bit-spitter|batch)/.test(id) ? /^[A-Z]+-?\d+[A-Z]? / : /^(ABS-1|M452[SFM]) /;
+    return l.replace(/^Ward-Beck /, '').replace(no, '').replace(/^WBS /, '').replace('Float32 ', '').replace(' (', ' ').replace(')', '').trim();
   }
 
   /** The generator panel (generators tab) that feeds each MXL flow. */
@@ -719,7 +723,7 @@ export class DataStreamView {
     if (!id) return null;
     const f = this.flowCards.find((x: any) => x.flow_id === id);
     const tx = this.aes67For(id);
-    const module = `${String(f?.label ?? '').split(' · ')[0] || 'MXL67'} Transmitter`;
+    const module = `${String(f?.label ?? '').split(' · ')[0] || 'X67'} Transmitter`;
     const does = `MXL flow ${id}${tx ? `, sent as AES67 to ${tx.multicast_ip}:${tx.port} (SAP announced while on)` : ''}`;
     const read = (k: string) => `/api/aes67 → transmitters[flow_id = ${id}].${k}`;
     if (d.aes67Tx !== undefined) {
@@ -790,7 +794,7 @@ export class DataStreamView {
   /** The browser ring of the VU meter audio. */
   private meterRing = new MeterRing();
 
-  /** Draws the MXL67 transmitter modules: one card for each MXL flow, with its bars, names and AES67 keys. */
+  /** Draws the X67 transmitter modules: one card for each MXL flow, with its bars, names and AES67 keys. */
   private renderFlowRings(colors: string[], isMcDark: boolean, isMcLight: boolean, isWbsCa: boolean): void {
     const grid = this.$('#rcFlowRings') as HTMLElement | null;
     if (!grid) return;
@@ -806,19 +810,19 @@ export class DataStreamView {
     }
     this.flowStamp = stamp;
     const live: any[] = fresh && this.mxlRings ? this.mxlRings.flows : [];
-    // The transmitters of the router, in its order (MXL67-1 … 6), each with its AES67 sender.
+    // The transmitters of the router, in its order (X67-1 … 6), each with its AES67 sender.
     // A transmitter that the TAP has not made yet keeps its place as an idle card.
     const TX: [string, string][] = [
-      ['wbs-flow-master-stereo', 'MXL67-1 · Repeater'],
-      ['wbs-flow-ref-tone', 'MXL67-2 · POD-33 1 kHz'],
-      ['wbs-flow-ref-tone-low', 'MXL67-3 · POD-33 400 / 100 Hz'],
-      ['wbs-flow-bit-spitter', 'MXL67-4 · Bit Spitter'],
-      ['wbs-network-ams81', 'MXL67-5 · Network loop out'],
-      ['wbs-moip-ams81', 'MXL67-6 · MoIP loop out'],
+      ['wbs-flow-master-stereo', 'X67-1 · Repeater'],
+      ['wbs-flow-ref-tone', 'X67-2 · POD-33 1 kHz'],
+      ['wbs-flow-ref-tone-low', 'X67-3 · POD-33 400 / 100 Hz'],
+      ['wbs-flow-bit-spitter', 'X67-4 · Bit Spitter'],
+      ['wbs-network-ams81', 'X67-5 · Network loop out'],
+      ['wbs-moip-ams81', 'X67-6 · MoIP loop out'],
     ];
     // Then a transmitter for each other flow that this TAP writes (user, 2026-12-03: "a bunch more transmitters for all
-    // the bit spitters and the filters and the compressors"): the 5.1 twin of MXL67-1, each Bit Spitter and
-    // test-signal flow, then each FILTERS and COMPRESSOR module (idle until it receives). MXL67-7 and up, ten in a rack.
+    // the bit spitters and the filters and the compressors"): the 5.1 twin of X67-1, each Bit Spitter and
+    // test-signal flow, then each FILTERS and COMPRESSOR module (idle until it receives). X67-7 and up, ten in a rack.
     const fixed = new Set(TX.map(([id]) => id));
     const gensAll = live.filter((f) => !fixed.has(f.flow_id) && (f.kind === 'generator' || f.kind === 'program'));
     // Keep a group together, so that its numbers are in sequence (groups in the order that they first come).
@@ -831,7 +835,7 @@ export class DataStreamView {
     // Find each flow by id one time in each frame, not again for each transmitter (2026-12-10: per frame).
     const byId = new Map<string, any>(live.map((f) => [f.flow_id, f]));
     const extra: [string, string][] = [
-      ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(byId.get(id)?.label ?? id)]),
+      ...gens.map((id): [string, string] => [id, DataStreamView.shortLabel(byId.get(id)?.label ?? id, id)]),
       ...racks.map((id): [string, string] => [DataStreamView.rackFlowId(id), id]),
     ];
     this.rackNames = new Map(racks.map((id) => {
@@ -839,7 +843,7 @@ export class DataStreamView {
       const out = byId.get(fid)?.label as string | undefined;
       return [fid, out ? `${id} ${out.split('.').pop()}` : id];
     }));
-    for (const [id, name] of extra) TX.push([id, `MXL67-${TX.length + 1} · ${name}`]);
+    for (const [id, name] of extra) TX.push([id, `X67-${TX.length + 1} · ${name}`]);
     const flows: any[] = live.length ? TX.map(([id, name]) => {
       const f = byId.get(id);
       return f ? { ...f, label: name } : { flow_id: id, label: name, idle: true,

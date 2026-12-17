@@ -79,7 +79,7 @@ export class LogicView {
     // In modules (user, 2026-12-12: "this needs to be in modules"): PROGRAMS (one strip line each, its key latched while
     // it is open; a green ring for ARMED, a yellow ring for SIMULATE), CONTROL, the BLOCKS canvas and the LOG, side by
     // side in a bay.
-    const ctl = module({ model: 'LOGIC', does: 'CONTROL', cls: 'lg-ctl', attrs: { 'aria-label': 'LOGIC programs' }, groups: [
+    const ctl = module({ model: 'M5205', does: 'LOGIC CONTROL', cls: 'lg-ctl', attrs: { 'aria-label': 'LOGIC programs' }, groups: [
       { title: 'PROGRAM', cols: 2, keys: [
         { label: 'NEW', title: 'A new, empty program', attrs: { 'data-lg': 'new' } },
         { label: 'NAME', title: 'Name this program', attrs: { 'data-lg': 'rename' } },
@@ -99,8 +99,8 @@ export class LogicView {
         <div class="lg-wheel" role="slider" tabindex="0" aria-label="Programs: a page of five a detent" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">${wheelArt('lgWheel')}</div>` }),
       ctl,
       // Ten modules in the rack: BLOCKS takes the space that the M5200, CONTROL and LOG (2) leave.
-      module({ model: 'LOGIC', does: 'BLOCKS', cls: 'lg-blocks', attrs: { 'data-rack-units': '6', style: '--rack-units:6' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
-      module({ model: 'LOGIC', does: 'LOG', cls: 'lg-side', attrs: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class="lg-status" role="status" aria-live="polite"></div><ol class="lg-log" aria-label="What fired and what was written"></ol>' }),
+      module({ model: 'M5205', does: 'LOGIC BLOCKS', cls: 'lg-blocks', attrs: { 'data-rack-units': '6', style: '--rack-units:6' }, body: '<div class="lg-canvas" aria-label="Block canvas"></div>' }),
+      module({ model: 'M5205', does: 'LOGIC LOG', cls: 'lg-side', attrs: { 'data-rack-units': '2', style: '--rack-units:2' }, body: '<div class="lg-status" role="status" aria-live="polite"></div><ol class="lg-log" aria-label="What fired and what was written"></ol>' }),
     ]).replace('<div class="wbs-bay"', '<div class="wbs-bay lg-bay"');
     this.el.querySelector('.lg-bay')!.addEventListener('click', (e) => this.onBar(e));
     this.el.querySelector<HTMLSelectElement>('[data-lg="group"]')!.addEventListener('change', (e) => {

@@ -32,7 +32,8 @@ export interface MeterFrameTelemetry {
     readonly mR?: number;
   };
   readonly rmsDb: readonly [left: number, right: number];
-  readonly phaseCorrelation: number;
+  /** −1 … +1; undefined: the source measures no phase. */
+  readonly phaseCorrelation: number | undefined;
   readonly phaseLed: number;
   /** +1 = LAG (R is behind L), -1 = LEAD. The COS φ needle moves to this side of in-phase. */
   readonly phaseSide?: number;

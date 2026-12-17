@@ -6,7 +6,7 @@
  * A repository that cannot import this file (Generators, WebRouter) writes the same markup by hand. The look is in
  * one place only: css/components/wbs-modules.css.
  *
- *   bay([module({ model: 'MXL67-1', meter, label: 'Repeater', groups: [...] }), SPACER, ...])
+ *   bay([module({ model: 'X67-1', meter, label: 'Repeater', groups: [...] }), SPACER, ...])
  *
  * Why a separate file: all views and module faces draw modules with the same markup. bay-fit.ts fits the bays; this
  * file re-exports fitBays and watchBays from it, so the old imports stay correct.

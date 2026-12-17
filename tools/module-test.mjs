@@ -19,8 +19,7 @@
  *            module's dot alarm saying so; one screenshot per repo into the scratch folder
  *   api      only when the Audio Tap answers on http://localhost:8467: each listed endpoint, GET only, answers
  *            200 JSON with the listed keys
- *   golden   with --golden (XTM #24): the browser part runs with the Tap blocked from the first request (screenshot.mjs
- *            --block), so every machine sees the same state (the one CI sees: no Tap); each listed view's showing
+ *   golden   with --golden (XTM #24): every machine sees the same state (the one CI sees: no Tap); each listed view's showing
  *            modules are snapshot after its stage checks: model number, number of keys, which keys are lit
  *            (.active, aria-pressed, .connected) and the text of each dot-matrix screen (data-dm; a running clock
  *            hh:mm:ss[.ff] reads <time>). The snapshot is
@@ -28,12 +27,10 @@
  *            test/golden/<view>.json. No file: a warning (CI sees a repo's files only from the XTM's submodule
  *            pointer on). --bless writes the files (commit them in the module repo with the change of the face).
  *
- * Safe next to live audio (house rule): the page only clicks footer view keys, and a `press` key only while the Tap is
- * shut out in the page (its request fails in the page, never sent); never ENGAGE / POWER / START / ON, never a POST: once the page has loaded, every write it tries (fetch / XHR / beacon that is not GET) is answered
- * in the page and not sent (listed as a warning), and the statebase's pipe is stopped, so a view that picks a
- * placement neither moves the shared pick for every open XTM nor follows a pick made in another window. Before that
- * (the 7 s load) the page talks to the live Tap on :8467 as any open XTM does; its subscription list (POST
- * /api/stream/want, sent by the page's own Tap link, src/core/local-network.ts) still goes out: it asks, changes nothing.
+ * Safe next to live audio (house rule): the page never reaches the Audio Tap. Its ports are blocked from the first request, in
+ * every run (2026-12-17: before that, pages had talked to the live Tap for the 7 s of their load, and POSTed to it). The page
+ * only clicks footer view keys and the `press` keys; every write that it tries after the load is answered in the page and
+ * listed as a warning. The page and its Chrome end with this process, also when it is killed.
  *
  * test/module-test.json (every part optional):
  *   { "views":  [{ "view": "filters", "stage": "filtersStage", "minModules": 10, "models": ["M464"],
@@ -48,12 +45,14 @@
  *   view      a footer key (src/app/lower-unit-switcher.ts STAGES); stage = its element id (default from STAGES)
  *   tab       the view's second, third … tab (2, 3 …: a rack behind the first, LEVEL 3): its key is clicked after the
  *             view's own; the modules named in `models` must then show, not only exist; its golden is <view>-<tab>.json
- *   minModules  at least this many .wbs-mod (not rack blanks) showing in the stage
- *   models    each shown as a module's model number (.wbs-mod-top, right)
+ *             tab can also be the word on its key ("MIDI"): a place in the row changes when a tab is added
+ *   minModules  at least this many modules (.wbs-mod, not rack blanks, and .dv-m498) showing in the stage
+ *   models    each shown as a module's model number (.wbs-mod-top or .dv-m498-top, right)
  *   selectors at least N matches inside the stage; page: anywhere on the page
  *   overflow  false: skip the check that no part of a showing module reaches past its edges (default true)
  *   goldenText  false: the --golden snapshot leaves out the dot-matrix text of this view (a running timecode)
  *   golden    false: no --golden snapshot of this view (a face that redraws itself while it waits for the Tap)
+ *             a name ("webrtc-sessions"), with `mock`: the snapshot is taken while the mock answers, test/golden/<name>.json
  *   spillOk   selectors of parts meant to reach past their module (a meter's tape spanning the seam onto its pair)
  *   away      { selector: text }: the Tap shut out in the page for 2.5 s (its polls fail, as with a stopped Tap), then
  *             each selector in the stage must show `text` on its dot matrix (data-dm), e.g. the M475A's NO TAP;
@@ -65,8 +64,8 @@
  *   press     on-air keys that must wait for the Tap and say when they fail: `click` (first match in the stage) pressed
  *             with the Tap shut out in the page (`tapDown`, 2.5 s for its polls to fail first); `unlit`: not .active,
  *             not aria-pressed; `live`: the key is only enabled by a Tap's answer (a TX-8 transmitter), so it is not
- *             pressed with --golden (the Tap blocked from the start), a warning instead; `lit`: still lit after the click (.connected or aria-pressed="true": a lit router
- *             crosspoint pressed again stays, XTM#51; Tap up, writes answered in the page); `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
+ *             pressed (the page has no Tap), a warning instead; `lit`: still lit after the click (.connected or aria-pressed="true": a lit router
+ *             crosspoint pressed again stays, XTM#51; writes answered in the page); `alarm`: shown in the key's module (.wbs-mod), its tooltip holding `text`; `alert`:
  *             exactly one [role="alert"] node in that module reading this text, inserted once (still once 3 s later,
  *             while the polls keep failing and the alarm blinks: announced once per alarm)
  *
@@ -120,7 +119,7 @@ const HELP = `usage: node tools/module-test.mjs <Repo>... | --all [options]
   --scratch DIR   scratch folder (default $TMPDIR/xtm-module-test)
   --build DIR     use this XTM build, don't build
   --size WxH      headless window (default 1900x1050)
-  --golden        snapshot each view's modules (the Tap blocked in the page) and compare with test/golden/<view>.json
+  --golden        snapshot each view's modules and compare with test/golden/<view>.json
   --bless         as --golden, but write the snapshots into each repo's test/golden/ (a meant change of a face)
   --jobs N        this many repos' headless pages at once (default 1; the deploy gate uses 4); with more than
                   one, a repo that fails is tested again alone and that result counts
@@ -186,7 +185,7 @@ async function main() {
     const row = { repo, links: null, rust: null, checks: null, browser: null, api: null, golden: null, notes: [] };
     if (error) row.notes.push(error);
     row.links = o['no-links'] ? skip('--no-links') : linkCheck(dir, SITE, spec, o.external, scratch, dry);
-    row.rust = o['no-rust'] ? skip('--no-rust') : rustTest(repo, spec, TAP, dry);
+    row.rust = o['no-rust'] ? skip('--no-rust') : rustTest(repo, spec, XTM, TAP, dry);
     row.checks = o['no-checks'] ? skip('--no-checks') : dataChecks(spec, XTM, dry);
     row.browser = o['no-browser'] ? skip('--no-browser')
       : !spec?.views?.length ? skip('no views listed')
@@ -247,7 +246,9 @@ const fail = (why, extra = {}) => ({ s: 'FAIL', why, ...extra });
 const skip = (why) => ({ s: 'SKIP', why });
 /** spawnSync's { status, stdout, stderr }, without holding up the other pages (--jobs) */
 const run = ([bin, ...args], timeout) => new Promise((done) => {
-  const p = spawn(bin, args, { timeout, stdio: ['ignore', 'pipe', 'pipe'] });
+  // (setpriv of Linux: the child ends when this process ends, also when this process is killed)
+  const tied = existsSync('/usr/bin/setpriv') ? ['/usr/bin/setpriv', '--pdeathsig', 'TERM', bin] : [bin];
+  const p = spawn(tied[0], [...tied.slice(1), ...args], { timeout, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '', stderr = '';
   p.stdout.setEncoding('utf8').on('data', (d) => { stdout += d; });
   p.stderr.setEncoding('utf8').on('data', (d) => { stderr += d; });
@@ -298,16 +299,37 @@ function linkCheck(dir, SITE, spec, external, scratch, dry) {
   return bad.length ? fail(`${bad.length} broken (${what})`, { detail: bad, warn }) : pass(what, { warn });
 }
 
+/**
+ * The cargo arguments that reach each crate: the members of the Tap's workspace together by -p, any other crate by the
+ * manifest of the repo's rust/ (a crate with no [workspace] of its own from the XTM's checkout of the repo, as cargo
+ * refuses it below the Tap's workspace). Why: -p fails for a crate that is no member (wbs-m423, wbs-m425 …).
+ */
+function crateArgs(repo, crates, XTM, TAP) {
+  const m = spawnSync('cargo', ['metadata', '--no-deps', '--offline', '--format-version', '1'], { cwd: TAP, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (m.status !== 0) return [crates.flatMap((c) => ['-p', c])]; // Cargo says then what is wrong.
+  const members = new Set(JSON.parse(m.stdout).packages.map((p) => p.name));
+  const inside = crates.filter((c) => members.has(c));
+  const runs = inside.length ? [inside.flatMap((c) => ['-p', c])] : [];
+  if (inside.length < crates.length) {
+    const tap = join(TAP, 'modules', repo.split('/').pop(), 'rust', 'Cargo.toml');
+    const own = existsSync(tap) && /^\[workspace\]/m.test(readFileSync(tap, 'utf8'));
+    runs.push(['--manifest-path', own ? tap : join(XTM, repo, 'rust', 'Cargo.toml'), '--target-dir', join(TAP, 'target')]);
+  }
+  return runs;
+}
+
 /** rust: cargo test of the repo's crate(s) in the Tap's checkout */
-function rustTest(repo, spec, TAP, dry) {
+function rustTest(repo, spec, XTM, TAP, dry) {
   const r = spec?.rust;
   if (!r) return skip(existsSync(join(TAP, 'modules', repo.split('/').pop())) ? 'rust not listed in module-test.json' : 'no rust/');
-  const args = r.manifest ? ['test', '-q', '--manifest-path', join(TAP, r.manifest)] : ['test', '-q', ...r.crates.flatMap((c) => ['-p', c])];
-  if (dry) return skip(`would run (in ${TAP}): cargo ${args.join(' ')}`);
-  if (!existsSync(TAP)) return fail(`no Tap checkout at ${TAP}`);
+  if (!dry && !existsSync(TAP)) return fail(`no Tap checkout at ${TAP}`);
+  const runs = r.manifest ? [['--manifest-path', join(TAP, r.manifest)]] : crateArgs(repo, r.crates, XTM, TAP);
+  if (dry) return skip(`would run (in ${TAP}): ${runs.map((a) => `cargo test -q ${a.join(' ')}`).join(' ; ')}`);
   const t = Date.now();
-  const p = spawnSync('cargo', args, { cwd: TAP, encoding: 'utf8', timeout: 30 * 60_000, maxBuffer: 1 << 26 });
-  const out = `${p.stdout}\n${p.stderr}`;
+  const ps = runs.map((a) => spawnSync('cargo', ['test', '-q', ...a], { cwd: TAP, encoding: 'utf8', timeout: 30 * 60_000, maxBuffer: 1 << 26 }));
+  const p = { status: ps.every((x) => x.status === 0) ? 0 : 1 };
+  const args = ['', '', ...runs.flat()];
+  const out = ps.map((x) => `${x.stdout}\n${x.stderr}`).join('\n');
   const n = [...out.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)].reduce((a, m) => [a[0] + +m[1], a[1] + +m[2]], [0, 0]);
   const what = `cargo ${args.slice(2).filter((a) => !a.startsWith('-')).map((a) => a.split('/').slice(-3).join('/')).join(' ') || ''}: ${n[0]} passed, ${n[1]} failed (${Math.round((Date.now() - t) / 1000)} s)`;
   if (p.status === 0) return pass(what);
@@ -335,8 +357,8 @@ async function browserTest(repo, views, stages, build, scratch, SITE, size, dry,
   if (unknown.length) return fail(`views not in STAGES: ${unknown.join(', ')}`);
   const plan = views.map((v) => ({ ...v, stage: v.stage ?? stages[v.view] }));
   const shot = join(scratch, 'shots', `${repo}.png`);
-  // --golden: the Tap blocked from the first request, so the state is the same on every machine (CI has no Tap)
-  const block = golden ? ['--block', '*://localhost:8467/*', '--block', '*://127.0.0.1:8467/*'] : [];
+  // the Tap blocked from the first request, always: the page must never write to it, and the state is the same on every machine
+  const block = [8467, 9000, 9012, 9013, 9014, 9015, 9016].flatMap((port) => ['--block', `*:${port}*`]);
   const cmd = [process.execPath, join(SITE, 'tools/screenshot.mjs'), '#data', '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden), '--out', shot];
   if (dry) return skip(`would open ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
   mkdirSync(dirname(shot), { recursive: true });
@@ -431,7 +453,8 @@ function pageScript(plan, golden = false) {
   const ce = console.error; console.error = (...a) => { logged.push(a.map(String).join(' ').slice(0, 200)); ce.apply(console, a); };
   const shows = (el) => !!el && el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
   const clipped = (el, mod) => { for (let a = el.parentElement; a && a !== mod; a = a.parentElement) { if (a.tagName.toLowerCase() === 'svg') return true; const cs = getComputedStyle(a); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') return true; } return false; };
-  const model = (m) => (m.querySelector(':scope > .wbs-mod-top span:last-child')?.textContent || '').trim();
+  const model = (m) => (m.querySelector(':scope > :is(.wbs-mod-top, .dv-m498-top) > :last-child')?.textContent || '').trim();
+  const MODS = '.wbs-mod:not(.rack-blank), .dv-m498';
   const views = [];
   for (const p of plan) {
     const fails = [];
@@ -451,17 +474,18 @@ function pageScript(plan, golden = false) {
     }
     const st = document.getElementById(p.stage);
     if (p.tab && shows(st)) {
-      const tabSel = '[data-view="' + p.view + '"][data-page="' + (p.tab - 1) + '"]';
-      for (let t = 0; t < 16 && !document.querySelector(tabSel); t++) await sleep(500); // the tabs follow the rack's width
-      const tab = document.querySelector(tabSel);
+      const tabs = () => [...document.querySelectorAll('[data-view="' + p.view + '"][data-page]')];
+      const find = () => (typeof p.tab === 'string' ? tabs().find((k) => (k.querySelector('.footer-view-name') || k).textContent.trim().toUpperCase() === p.tab.toUpperCase()) : tabs().find((k) => k.dataset.page === String(p.tab - 1)));
+      for (let t = 0; t < 16 && !find(); t++) await sleep(500); // the tabs follow the rack's width
+      const tab = find();
       if (!tab) { views.push({ view: p.view, n: 0, fails: ['no key for tab ' + p.tab] }); continue; }
       tab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await sleep(2500);
     }
     if (!shows(st)) { views.push({ view: p.view, n: 0, fails: ['stage #' + p.stage + ' not showing'] }); continue; }
-    const mods = [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].filter(shows);
+    const mods = [...st.querySelectorAll(MODS)].filter(shows);
     if (p.minModules && mods.length < p.minModules) fails.push(mods.length + ' modules showing, want ' + p.minModules);
-    const have = new Set((p.tab ? mods : [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')]).map(model));
+    const have = new Set((p.tab ? mods : [...st.querySelectorAll(MODS)]).map(model));
     for (const m of p.models || []) if (!have.has(m)) fails.push('model ' + m + ' not shown (have ' + [...have].filter(Boolean).join(' ') + ')');
     for (const [sel, n] of Object.entries(p.selectors || {})) { const c = st.querySelectorAll(sel).length; if (c < n) fails.push(sel + ': ' + c + ', want ' + n); }
     for (const [sel, n] of Object.entries(p.page || {})) { const c = document.querySelectorAll(sel).length; if (c < n) fails.push('page ' + sel + ': ' + c + ', want ' + n); }
@@ -482,11 +506,11 @@ function pageScript(plan, golden = false) {
     }
     // --golden: what each showing module is, before anything is pressed (a press changes the state); twice, 1 s apart
     let snap;
-    if (golden && p.golden !== false) {
+    const shoot = async () => {
       const lit = (k) => k.classList.contains('active') || k.classList.contains('connected') || k.getAttribute('aria-pressed') === 'true';
       // a running clock (time of day, timecode) reads <time>: the face, not the moment, is what is stored
       const clock = (t) => String(t).replace(/\\d{1,2}:\\d{2}:\\d{2}(?:[.:;]\\d*)?/g, '<time>');
-      const take = () => mods.filter(shows).map((m) => {
+      const take = () => [...st.querySelectorAll(MODS)].filter(shows).map((m) => {
         const keys = [...m.querySelectorAll('button, [role="button"]')];
         return { model: model(m), keys: keys.length, lit: keys.flatMap((k, i) => (lit(k) ? [i] : [])), dm: p.goldenText === false ? [] : [...m.querySelectorAll('[data-dm]')].map((e) => clock(e.dataset.dm)) };
       });
@@ -497,7 +521,9 @@ function pageScript(plan, golden = false) {
       let at = 0;
       while (at < sa.length && sa[at] === sb[at]) at++;
       snap = { modules: a, steady: sa === sb, drift: sa === sb ? '' : '…' + sa.slice(Math.max(0, at - 60), at + 40) + ' then …' + sb.slice(Math.max(0, at - 60), at + 40) };
-    }
+    };
+    const named = !!p.mock && typeof p.golden === 'string'; // the face as the mock draws it, below
+    if (golden && p.golden !== false && !named) await shoot();
     if (p.away) {
       tapDown = true;
       await sleep(2500);
@@ -514,20 +540,21 @@ function pageScript(plan, golden = false) {
       const wrong = () => Object.entries(p.says || {}).flatMap(([sel, want]) => { const el = st.querySelector(sel), dm = el && (el.dataset.dm ?? el.dataset.dmAlarm ?? ''); return dm === want ? [] : ['mock: ' + sel + (el ? ' says "' + dm + '"' : ' is not there') + ', want "' + want + '"']; });
       for (let t = 0; t < 24 && wrong().length; t++) await sleep(500);
       fails.push(...wrong());
-      if (p.never) for (const m of [...st.querySelectorAll('.wbs-mod:not(.rack-blank)')].filter(shows)) {
+      if (p.never) for (const m of [...st.querySelectorAll(MODS)].filter(shows)) {
         const hit = new RegExp(p.never, 'i').exec(m.textContent || '');
         if (hit) fails.push('mock: ' + model(m) + ' shows "' + hit[0] + '"');
       }
+      if (golden && named) await shoot();
       mock = null;
     }
     for (const k of p.press || []) {
-      if (k.live && golden) { skipped.push(p.view + ': ' + k.click + ' not pressed (it wants a Tap, blocked by --golden)'); continue; }
+      if (k.live) { skipped.push(p.view + ': ' + k.click + ' not pressed (it wants a Tap, and the page has none)'); continue; }
       const key = st.querySelector(k.click);
       if (!key) { fails.push('press: no ' + k.click); continue; }
       tapDown = !!k.tapDown;
       if (tapDown) await sleep(2500); // the module's own polls fail first, as with a stopped Tap
       // alert: count the [role=alert] nodes put into the key's module from the click on
-      const mod = key.closest('.wbs-mod') || st;
+      const mod = key.closest('.wbs-mod, .dv-m498') || st;
       let inserted = 0;
       const mo = k.alert ? new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) inserted += (n.matches('[role="alert"]') ? 1 : 0) + n.querySelectorAll('[role="alert"]').length; }) : null;
       mo?.observe(mod, { childList: true, subtree: true });
@@ -544,13 +571,13 @@ function pageScript(plan, golden = false) {
       if (k.unlit && lit) fails.push('press ' + k.click + ': lit with the Tap ' + (tapDown ? 'stopped' : 'up'));
       if (k.lit && !(lit || key.classList.contains('connected'))) fails.push('press ' + k.click + ': not lit after the click (want it to stay lit)');
       if (k.alarm) {
-        const a = key.closest('.wbs-mod')?.querySelector(k.alarm);
+        const a = key.closest('.wbs-mod, .dv-m498')?.querySelector(k.alarm);
         if (!shows(a)) fails.push('press ' + k.click + ': no ' + k.alarm + ' in its module');
         else if (k.text && !String(a.title || a.textContent).includes(k.text)) fails.push('press ' + k.click + ': alarm "' + (a.title || a.textContent) + '", want "' + k.text + '"');
       }
       tapDown = false;
     }
-    views.push({ view: p.tab ? p.view + '-' + p.tab : p.view, n: mods.length, fails, snap });
+    views.push({ view: named ? p.golden : p.tab ? p.view + '-' + String(p.tab).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') : p.view, n: mods.length, fails, snap });
   }
   return JSON.stringify({ views, errors, logged: [...new Set(logged)].slice(0, 8), blocked: [...new Set(blocked)].slice(0, 8), skipped });
 })()`;

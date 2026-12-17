@@ -9,7 +9,7 @@
  * - A fault (no answer, not listening) is the yellow dot alarm on the screen; its reason is the tooltip.
  * - Keys: LOG (the Tap's log lines about the check), API (the GET it reads, in a new window), SETUP (its part of the
  *   deployment guide). TAP API has RESTART (POST /api/restart, after a confirm). PTP has FIX when the Tap gives one.
- * - The model slot is empty: the owner gives model numbers.
+ * - The MXL check is the X701 (every MXL number starts with X). The other model slots are empty: the owner gives them.
  * - One read of the three GETs each 5 s, only while a check face shows (lazy off screen).
  */
 import { tapBase } from '../core/tap-base';
@@ -29,7 +29,7 @@ function checkFace(c: Check): string {
   const extra = c.name === 'tap' ? `<button type="button" class="wbs-key" data-chk-key="restart" title="RESTART: tear down and build again the TAP's audio routing (POST /api/restart). The sound stops for a moment.">RESTART</button>`
     : c.name === 'ptp' ? `<button type="button" class="wbs-key" data-chk-key="fix" aria-pressed="false" disabled title="FIX: none needed">FIX</button>` : '';
   return `<section class="wbs-mod wr-tapface tap-chk" data-chk="${c.name}" aria-label="${esc(c.label)} check">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span title="${esc(c.label)}: ${esc(c.where)}"></span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span title="${esc(c.label)}: ${esc(c.where)}">${c.name === 'mxl' ? 'X701' : ''}</span></div>
     ${screenHtml('result')}
     <div class="wbs-mod-grp wr-tapface-lamps">${lampHtml('ok', 'OK')}${lampHtml('quiet', 'QUIET', 'yellow')}</div>
     <div class="wbs-mod-grp"><div class="wbs-keys wr-tapface-keys" style="--wbs-keys:2">
