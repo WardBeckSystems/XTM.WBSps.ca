@@ -243,6 +243,8 @@ export class DataStreamView {
       kids.forEach((k) => k && m.appendChild(k));
       return m;
     };
+    /** Writes the model number top right. */
+    const model = (m: HTMLElement, no: string) => { m.querySelector('.wbs-mod-top > span:last-child')!.textContent = no; return m; };
     const spacer = () => { const sp = document.createElement('i'); sp.className = 'wbs-spacer'; sp.setAttribute('aria-hidden', 'true'); return sp; };
     let phaseMod: HTMLElement | null = null;
     if (this.meterArt) {
@@ -251,7 +253,7 @@ export class DataStreamView {
       const slot = document.createElement('div');
       slot.className = 'wbs-mod-meter rc-pod-vu';
       slot.appendChild(this.phaseMeter.el);
-      phaseMod = mod('PHASE', slot);
+      phaseMod = model(mod('PHASE', slot), 'M438');
       phaseMod.classList.add('rc-phase-mod');
       phaseMod.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
     }
@@ -261,7 +263,7 @@ export class DataStreamView {
       const slot = document.createElement('div');
       slot.className = 'wbs-mod-meter';
       slot.appendChild(this.rxPhaseMeter.el);
-      rxPhaseMod = mod('PHASE', slot);
+      rxPhaseMod = model(mod('PHASE', slot), 'M438');
       rxPhaseMod.classList.add('rc-phase-mod', 'rc-phase-rx');
       rxPhaseMod.title = 'Phase correlation: −1 out of phase · 0 unrelated · +1 mono';
     }
