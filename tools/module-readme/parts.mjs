@@ -69,9 +69,12 @@ export function made({ xtm, dir, path, repo, card, facts, lineage }) {
   // the pictures
   const fronts = cards.map((c, i) => [c, frontFile(cards, i)]).filter(([, f]) => pic(f));
   const img = (f, alt, size) => `<img src="docs/${f}" alt="${alt.replace(/"/g, '&quot;')}" ${size}>`;
-  m.front = fronts.map(([c, f]) => img(f, `The front of the ${cardName(c)}`, `height="${several ? 420 : 560}"`)).join('\n');
-  m.bucket = pic('bucket.png') ? img('bucket.png', `The whole bucket: ${cards[0] ? `${cards[0].view.toUpperCase()} in the XTM` : ''}`, 'width="100%"') : '';
-  m.board = pic('pcb.png') ? `${cards[0]?.model ? `Hold the model number ${cards[0].model}` : 'Hold the name at the foot'} for 0.6 s: the board opens.\n\n${img('pcb.png', 'The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT', 'width="100%"')}` : '';
+  // a meter is wider than high: the size of a PNG is at byte 16 of the file
+  const wide = (f) => { const b = readFileSync(join(dir, 'docs', f)); return b.readUInt32BE(16) > b.readUInt32BE(20) * 1.3; };
+  m.front = fronts.map(([c, f]) => img(f, `The front of the ${cardName(c)}`, wide(f) ? 'width="560"' : `height="${several ? 420 : 560}"`)).join('\n');
+  m.bucket = pic('bucket.png') ? img('bucket.png', ['M405', 'M433', 'POD-22'].includes(cards[0]?.model) ? 'The meters of the XTM, above its buckets' : `The whole bucket: ${cards[0] ? `${cards[0].view.toUpperCase()} in the XTM` : `${path.split('.')[0]} in the XTM`}`, 'width="100%"') : '';
+  const held = cards.find((c) => facts.faces?.[faceKey(c)]?.board) ?? cards[0];
+  m.board = pic('pcb.png') ? `${held?.model ? `Hold the model number ${held.model}` : 'Hold the name at the foot'} for 0.6 s: the board opens.\n\n${img('pcb.png', 'The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT', 'width="100%"')}` : '';
 
   // how to use
   const steps = (c) => c.guide.map((s, i) => `${i + 1}. ${s}`).join('\n');
@@ -296,13 +299,13 @@ const away = uniq(cards.filter((x) => x.core?.crate && x.core.repo !== repo).map
   const rel = uniq(cards.filter((c) => c.core?.path?.startsWith('SOFTWARE/plugin')).map((c) => c.core.repo));
   if (rel.length) out.push(`**As a plugin** (VST3, CLAP, standalone): ${rel.map((r) => `[${r.split('/')[1]}](${GH}${r}/releases/latest)`).join(', ')}.`);
   const plug = own.find((c) => c.dir.startsWith('plugin'));
-  if (plug) out.push(`**As a plugin** (VST3, CLAP): the crate \`${plug.name}\` in [${plug.dir}/](${plug.dir}).`);
+  if (plug) out.push(`**As a plugin** (VST3, CLAP): the crate \`${plug.name}\` in [${plug.dir}/](${plug.dir}/Cargo.toml).`);
   if (/wbs-ltc$/.test(own[0]?.name ?? '') && facts.plugin?.core?.ltc) out.push(`**As a plugin**: the bundle \`wbs-ltc-gen\` (VST3, CLAP) of [Ward-Beck-Plugin-Core](${GH}${CORE_REPO}/tree/main/ltc).`);
   for (const p of plugins.filter((x) => !mine.has(x))) out.push(`**Its engine** is the plugin \`${p}\` of the [Ward-Beck Audio Tap](${GH}${TAP_REPO}): use it through the routes above.`);
   const uses = usedBy(xtm, path);
   if (existsSync(join(dir, 'web')) || uses.length) {
     const mount = uses.find((u) => /=> new /.test(u.line)) ?? uses.find((u) => /\/web'/.test(u.line)) ?? uses[0];
-    out.push(`**As a face**: the XTM mounts this repo as \`${name}/\`. The face imports the parts that it shares (the module shell, the dot screens) from the \`src/\` of the XTM, so it runs inside the XTM or a page with that folder.${mount ? ` The XTM uses it so (\`${mount.file}\`):\n\n  \`\`\`ts\n  ${mount.line}\n  \`\`\`` : ''}`);
+    out.push(`**As a face**: the XTM mounts this repo as \`${path}/\`. The face imports the parts that it shares (the module shell, the dot screens) from the \`src/\` of the XTM, so it runs inside the XTM or a page with that folder.${mount ? ` The XTM uses it so (\`${mount.file}\`):\n\n  \`\`\`ts\n  ${mount.line}\n  \`\`\`` : ''}`);
   }
   const lic = existsSync(join(dir, 'LICENSE')) ? readFileSync(join(dir, 'LICENSE'), 'utf8') : '';
   out.push(/Apache License/.test(lic) ? '**Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.' : '');
@@ -316,7 +319,7 @@ export function snapshot(cards, repos, tap, mine) {
   for (const c of cards) {
     if (!c.core || c.core.repo === c.home || out[coreKey(c.core)]) continue;
     const name = c.core.repo.split('/')[1];
-    const root = c.core.repo === TAP_REPO ? tap : mine[c.core.repo] ?? (existsSync(join(tap, 'modules', name, 'LICENSE')) ? join(tap, 'modules', name) : null) ?? clone(repos, c.core.repo.split('/')[1]);
+    const root = c.core.repo === TAP_REPO ? tap : mine[c.core.repo] ?? (existsSync(join(tap, 'modules', name, c.core.path)) ? join(tap, 'modules', name) : null) ?? clone(repos, c.core.repo.split('/')[1]);
     const at = root && join(root, c.core.path);
     if (!at || !existsSync(at)) { if (!lost.has(coreKey(c.core))) console.log(`core not found: ${coreKey(c.core)} (${c.model ?? c.name})`); lost.add(coreKey(c.core)); continue; }
     out[coreKey(c.core)] = { items: rustItems(at), latency: rustLatency(at) };

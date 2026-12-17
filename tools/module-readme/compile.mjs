@@ -30,7 +30,8 @@ export async function compile({ xtm, tap, picked }) {
     if (!ex) { console.log(`${r.path}: no example`); continue; }
     const c = own.find((x) => ex.file.startsWith(`${x.dir}/`));
     if (c) {
-      const how = ex.name ? ['--example', ex.name] : ['--doc'];
+      // a plugin with the feature vst: its DSP alone. Why: the window of a plugin wants the X11 libraries for developers
+      const how = [...(ex.name ? ['--example', ex.name] : ['--doc']), ...(/^default = \["vst"\]/m.test(readFileSync(join(dir, c.dir, 'Cargo.toml'), 'utf8')) ? ['--no-default-features'] : [])];
       if (c.standalone) run(r.path, 'cargo', [ex.name ? 'run' : 'test', '-q', '--manifest-path', join(dir, c.dir, 'Cargo.toml'), ...how]);
       else {
         const to = join(tap, 'modules', r.path.split('/').pop(), c.dir);
@@ -47,7 +48,7 @@ export async function compile({ xtm, tap, picked }) {
       rmSync(at, { recursive: true, force: true });
     } else {
       const conf = join(xtm, `tsconfig.example-${process.pid}.json`);
-      writeFileSync(conf, JSON.stringify({ extends: './tsconfig.json', include: ['src/vite-env.d.ts', `${r.path}/${ex.file}`] }));
+      writeFileSync(conf, JSON.stringify({ extends: './tsconfig.json', include: ['src/**/*.d.ts', `${r.path}/${ex.file}`] }));
       run(r.path, 'npx', ['tsc', '--noEmit', '-p', conf], { cwd: xtm });
       rmSync(conf);
     }

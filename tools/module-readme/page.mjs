@@ -29,7 +29,7 @@ const shows = (el) => !!el && el.getClientRects().length > 0 && el.getBoundingCl
 const tidy = (s) => String(s || '').replace(/\\s+/g, ' ').trim();
 const modelOf = (m) => tidy(m.querySelector(':scope > :is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)')?.textContent);
 const doesOf = (m) => tidy(m.querySelector('.wbs-mod-does')?.dataset.does || m.querySelector('.wbs-mod-does, :scope > .dbfs-foot > span')?.textContent);
-const mods = (st) => [...st.querySelectorAll('.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame')].filter(shows);
+const mods = (st) => [...st.querySelectorAll('.wbs-mod:not(.rack-blank, .rack-gap, .ir-pcb), .dv-m498:not(.rack-blank), .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter(shows);
 /** What the face says of each control: its name, its kind, its setting and its range. */
 const controls = (mod) => {
   const out = [];
@@ -83,9 +83,11 @@ export async function startPage(build) {
   return {
     evaluate, send, size,
     /** Opens #view/wbs-ca as a bucket in its own window (?popout) on a fresh page, its storage empty, and waits until its stage shows. `mock`: { path: answer } of the Tap. */
-    async open(view, { mock, stage, tab, board } = {}) {
+    async open(view, { mock, stage, tab, board, whole } = {}) {
       if (hook) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: hook });
       const js = `try { localStorage.clear(); } catch {}
+        // the page waits for the answer about the microphone: this Chrome has none, and that is no fault to show
+        if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
         const mock = ${JSON.stringify(mock ?? {})}; const f0 = window.fetch.bind(window);
         const there = Object.keys(mock).length > 0; if (there) delete window.EventSource; // with answers: plain polls, not the one stream
         window.fetch = (i, o) => { const u = String(typeof i === 'string' || i instanceof URL ? i : i.url); const tap = /^https?:\\/\\/(localhost|127\\.0\\.0\\.1):8467\\//.test(u);
@@ -94,10 +96,10 @@ export async function startPage(build) {
       hook = (await send('Page.addScriptToEvaluateOnNewDocument', { source: js })).identifier;
       await size(1);
       await send('Page.navigate', { url: 'about:blank' });
-      await send('Page.navigate', { url: `${origin}/?popout#${view}${tab > 1 ? `-${tab}` : ''}/wbs-ca${board ? `/${board}` : ''}` });
+      await send('Page.navigate', { url: `${origin}/${whole ? '' : '?popout'}#${view}${tab > 1 ? `-${tab}` : ''}/wbs-ca${board ? `/${board}` : ''}` });
       for (let t = 0; t < 60; t++) {
         await sleep(500);
-        if (await evaluate(`return shows(document.getElementById(${JSON.stringify(stage)})) && mods(document.getElementById(${JSON.stringify(stage)})).length > 0;`).catch(() => false)) break;
+        if (await evaluate(`return shows(document.getElementById(${JSON.stringify(stage)})) && ${whole ? 'true' : `mods(document.getElementById(${JSON.stringify(stage)})).length > 0`};`).catch(() => false)) break;
       }
       await sleep(2500);
       await evaluate(`await document.fonts.ready; document.activeElement?.blur?.();

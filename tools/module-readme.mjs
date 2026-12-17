@@ -115,8 +115,9 @@ if (o.facts || o.cores) {
 if (o.shots) {
   if (!o.build) { console.error('--shots wants --build DIR (vite build --outDir DIR)'); process.exit(2); }
   const { shoot } = await import('./module-readme/shoot.mjs');
-  facts.faces ??= {};
-  const bad = await shoot({ xtm: XTM, build: o.build, repos: picked.map((r) => ({ ...r, cards: cardsOf(r)?.modules ?? [] })), want: o.shots.split(','), answers: o.answers ? read(o.answers) : {}, faces: facts.faces });
+  const faces = {}; // only the new ones: several runs, each with its own repos, can go at the same time
+  const bad = await shoot({ xtm: XTM, build: o.build, repos: picked.map((r) => ({ ...r, cards: cardsOf(r)?.modules ?? [] })), want: o.shots.split(','), answers: o.answers ? read(o.answers) : {}, faces });
+  facts.faces = { ...(existsSync(FACTS) ? read(FACTS) : facts).faces, ...faces };
   save(['faces']);
   for (const b of bad) console.log(`picture: ${b}`);
 }

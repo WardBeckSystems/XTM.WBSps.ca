@@ -27,7 +27,7 @@ export function parse(md) {
   const text = md.replace(/\r\n/g, '\n').replace(/<!-- made:([\w-]+) -->\n[\s\S]*?<!-- \/made:\1 -->\n?/g, '');
   const out = { title: '', intro: '', sections: [] };
   let fence = null, at = null, buf = [];
-  const flush = () => { const t = buf.join('\n').replace(/\n{3,}/g, '\n\n').trim(); if (at === null) out.intro = t; else out.sections.push({ heading: at, text: t }); buf = []; };
+  const flush = () => { const t = buf.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^(?:[ \t]*\n)+/, '').trimEnd(); if (at === null) out.intro = t; else out.sections.push({ heading: at, text: t }); buf = []; };
   for (const l of text.split('\n')) {
     const f = /^\s*(```+|~~~+)/.exec(l);
     if (f) fence = fence ? (l.trim().startsWith(fence) && l.trim() === fence[0].repeat(l.trim().length) ? null : fence) : f[1];
@@ -50,6 +50,9 @@ function home(h) {
   return { use: 'use', usage: 'use', 'controls and screens': 'controls', 'api reference': 'api', endpoints: 'api', tests: 'test', testing: 'test', 'ins and outs': 'io' }[k] ?? null;
 }
 
+/** The licence line of a README that had none. */
+const LICENCE = 'Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).';
+
 /**
  * Puts the README together. `made`: { top, front, …, test } texts; a part with no text is left out, and so is its heading when
  * no person wrote there either. `title`: for a repo without one.
@@ -58,15 +61,15 @@ export function compose(old, made, title) {
   const p = parse(old);
   const mine = Object.fromEntries(PLAN.map(([n]) => [n, []]));
   const rest = [], last = [];
-  const drop = (t) => t.split(/\n{2,}/).filter((x) => !(made.test && MERGED.test(x.trim()))).join('\n\n').trim();
+  const drop = (t) => t.split(/\n{2,}/).filter((x) => !(made.test && MERGED.test(x.trim()))).join('\n\n').trimEnd();
   let intro = drop(p.intro);
   // a copyright line at the foot of a README without a licence heading gets the heading
-  const lift = (t) => t.replace(/(?:^|\n\n)(Copyright \(c\) [^\n]*(?:\n(?!\n)[^\n]*)*)\s*$/, (_, c) => { last.push({ heading: 'Licence', text: c }); return ''; }).trim();
+  const lift = (t) => t.replace(/(?:^|\n\n)(?:---\n+)?((?:Copyright \(c\)|©) [^\n]*(?:\n(?!\n)[^\n]*)*)\s*$/, (_, c) => { last.push({ heading: 'Licence', text: c }); return ''; }).trimEnd();
   const licensed = p.sections.some((s) => LAST.test(s.heading));
   if (!licensed && !p.sections.length) intro = lift(intro);
   // the table of the controls in the introduction of an old README goes under its heading
   const table = /(?:^|\n\n)((?:\| ?Control ?\|)[^\n]*\n\|[^\n]*(?:\n\|[^\n]*)*)/i.exec(intro);
-  if (table && !p.sections.some((s) => home(s.heading) === 'controls')) { intro = intro.replace(table[0], '').trim(); mine.controls.push(table[1]); }
+  if (table && !p.sections.some((s) => home(s.heading) === 'controls')) { intro = intro.replace(table[0], '').replace(/^\n+/, '').trimEnd(); mine.controls.push(table[1]); }
   p.sections.forEach((s, i) => {
     let text = drop(s.text);
     if (!licensed && i === p.sections.length - 1) text = lift(text);
@@ -92,6 +95,7 @@ export function compose(old, made, title) {
     if (gen) out.push(gen);
     if (own) out.push(own);
   }
+  if (!last.length) last.push({ heading: 'Licence', text: LICENCE });
   for (const s of [...rest, ...last]) out.push(`## ${s.heading}`, s.text);
   return `${out.filter(Boolean).join('\n\n')}\n`;
 }
