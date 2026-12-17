@@ -226,6 +226,9 @@ deep settings, the M470R microphone, TC-R) keeps it, and that panel carries a `[
 (BACK END) instead. Data: `public/module-lineage.json`, written by WBSps.ca `tools/module_lineage.py`; rerun it when
 module or console repos change. Nothing to add per module: a new face with a model number gets its page.
 
+Next: one standard board for every module (meters, guide, archive and code links) and one README for every module repo:
+[MODULE-PCB.md](MODULE-PCB.md).
+
 ## Hooks
 
 A view keeps its own data-* attributes on modules and keys for its listeners; the contract classes are only

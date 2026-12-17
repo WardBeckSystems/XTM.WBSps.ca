@@ -1,0 +1,169 @@
+# The PCB of every module: one standard
+
+Hold the model number of any module, and its circuit board opens. Each board has the same parts in the same order, and
+each module repo has the same README. This plan says what they are, where the facts come from, and who does what.
+
+Asked by the user, 2026-12-17: "all modules need to have a click and hold on the model number to open up the PCB of the
+device", with meters for the inputs and outputs, a GitHub link to the preservation society document, a link to the repo
+with the core code, and a simple step guide; "in the Git repo for each module" a screenshot of the front, one in the
+bucket, and "a listing of all the hooks, handles and API ins and outs the DSP has … how to use, how to build with and
+how to reuse".
+
+## Today (measured 2026-12-17, XTM 26.12.16-10)
+
+| | |
+|---|---|
+| Module types with a golden face | 79 |
+| Hold works for any name with a digit | 66 of 79; CLD, DA, IFB, REMT, SONIC, SPROCKETS, STATE-A-BASE, TC-R¹, TCGMXL, UDT-A, UDT-B, VU and XML-RPC have none |
+| Faces with no model text at all | 44, in 12 repos: nothing to hold |
+| Two different panels behind the hold | the green boards (`deep-panel.ts`: insert buckets) and the Module page (`module-page.ts`: the rest); M470R and TC-R have their own |
+| In / out meters on the board | insert buckets only |
+| Link to the archive repo | 20 of 79 types; the others are XTM modules, or not matched |
+| Link to the core code | none |
+| Guide on the board | none |
+| Repos with no golden face | 38 of 78 (some have no face): their faces are not counted above |
+
+¹ TC-R has its own hold.
+
+## The standard board
+
+The module goes to slot 1. The boards fill the rest of the bucket, always in this order:
+
+| # | Board | Units | Holds |
+|---|---|---|---|
+| 1 | **IN** | 1 | One bar for each input channel. The flow's name on a screen. GAIN and DRIVE stay here where the module has them |
+| 2 | **GUIDE** | 2 | The steps. See the rule below |
+| 3 | **CIRCUIT** | 3 | The measured curve (filters, dynamics), else the module's signal path: in → stages → out. A key turns it to the BACK END: card edge, rails, straps |
+| 4 | **SETTINGS** | 2 | Each setting, its exact value and range. A module with none gives its space to CIRCUIT |
+| 5 | **OUT** | 1 | One bar for each output channel. DRIVE and OUTPUT stay here where the module has them |
+
+Four keys sit at the foot of CIRCUIT on every board, in this order:
+
+1. **ARCHIVE**: the module's document of the preservation society, on GitHub (`MODULES.<CAT>.<MODEL>-…`).
+2. **CODE**: the repo and folder with the core code of this module (the DSP, not only the face).
+3. **BACK END**: the card edge, and the consoles it came from.
+4. **CLOSE**.
+
+A new XTM module has no archive document. Its ARCHIVE key is dim and says `NEW MODULE`; it never opens a wrong page. When
+it descends from an archive module, the key opens that one and says so: `FROM M470`.
+
+Rules:
+
+- **One code path.** `module-page.ts` and `deep-panel.ts` become one panel. The boards of the insert buckets, the M470R
+  microphone and TC-R are extra boards in it, not panels of their own.
+- **Hold target:** the model number. A face with no model number holds its name at the foot (`.wbs-mod-does`). Never
+  invent a model number.
+- **Hold:** 0.6 s, mouse or finger. From the keyboard: focus, then Enter. Hold again, CLOSE or Escape goes back; the
+  focus returns to the model number.
+- **Wide modules** and views that are not a bucket of ten get the same boards in the same order, in the overlay.
+- **Address:** `#<view>/<look>/<model>`, as the insert buckets have today.
+- **All seven looks**, through theme tokens. Each look keeps its own board colour.
+- **Nothing costs anything while closed:** the code, the card and the meters load on the first hold.
+
+## The meters
+
+The Tap already says what each device reads and writes: `GET /api/plugins` → `devices[].reads` / `.writes` (466 of 748
+devices name a flow today). The card names the device; the board meters those flows.
+
+- A meter is read only while its board is open and on screen. Closing it drops the want.
+- Looking must not change the audio: no new flow, no route, no setting.
+- More than 8 channels: pages of 8, with BACK / NEXT.
+- A module with control or data only (tallies, timecode, RPC) shows messages in and out instead of level.
+- Real states, in words: `NO TAP`, `NOT ROUTED`, `SILENT`. A meter at rest never pretends to be a signal.
+- A device that does audio and names no flow is a fault in its `devices()`: fix it there, so that BCP-008 and the signal
+  map are right too.
+
+## The guide: steps, not sentences
+
+Simplified Technical English. On the board, in the README, from one source.
+
+- 3 to 7 steps. One action in a step. 8 words at most.
+- Start with the verb: PICK, SET, TURN, PUSH, HOLD, WATCH.
+- Use the words that are on the face, in capitals.
+- Last step: what you see or hear when it works.
+
+Example, M425 TRIM:
+
+1. PICK the source at RECEIVER.
+2. PICK a channel, or ALL.
+3. TURN GAIN to line up the level.
+4. PUSH Ø to flip the polarity.
+5. WATCH the VU. 0 VU is −20 dBFS.
+
+## One source: `module.json`
+
+Each module repo gets one file, `module.json`. The board, the README and the checks all read it, so they cannot disagree.
+
+```json
+{
+  "modules": [{
+    "model": "M425",
+    "name": "Trim Module",
+    "does": "GAIN, MUTE AND POLARITY",
+    "view": "trim",
+    "archive": null,
+    "from": null,
+    "core": { "repo": "WardBeckSystems/Trim.WBSps.ca", "path": "rust/src", "crate": "wbs-m425" },
+    "engine": { "plugin": "racks", "device": "m425*" },
+    "io": { "in": "audio", "out": "audio" },
+    "guide": ["PICK the source at RECEIVER.", "PICK a channel, or ALL."]
+  }]
+}
+```
+
+- `archive`: the key in `public/module-lineage.json`. `from`: the archive module that it descends from.
+- `io`: `audio`, `data` or `none`.
+- `model` is null for a face with no model number; then `name` is the text at its foot.
+- A repo with no face (a library, a catalogue) has `"modules": []` and a `"why"`.
+- `tools/build-module-cards.mjs` joins all of them into `public/module-cards.json`, which the board fetches on the first hold.
+- `tools/check-module-cards.mjs` fails in CI when a face has no card, a card has no face, a link has no target, or a guide
+  breaks the rule above.
+
+## The README of each module repo
+
+The same headings in the same order. The parts marked *made* are written by `tools/module-readme.mjs` between markers; the
+text that a person wrote stays.
+
+| Heading | Holds | |
+|---|---|---|
+| (top) | What it is, in two lines. Links: live module, archive document, core code | *made* |
+| **Front** | `docs/front.png`: the module alone, close up | *made* |
+| **In its bucket** | `docs/bucket.png`: the whole bucket around it | *made* |
+| **Its board** | `docs/pcb.png`: the hold panel | *made* |
+| **How to use** | The steps of the guide | *made* |
+| **Controls** | Each key, knob and screen | by hand, kept |
+| **Ins and outs** | Audio flows in and out with channels and rate; NMOS, OSC / RPC names where it has them | *made* |
+| **API** | Each route (GET / POST), with an example body and answer | *made* |
+| **Parameters** | Path, label, kind, range, unit, step (from `/api/params`) | *made* |
+| **Hooks and handles** | DSP: the public Rust items (`new`, `process`, `set`, `settings`, `meters`), the insert id, latency. Face: the exported functions and `data-*` hooks | *made* |
+| **Build with it** | The Cargo line, a 10 line example that compiles, the build and test commands | example by hand, compiled in the test |
+| **Reuse it** | As a crate, as an insert (Tap, WebAssembly), as a plugin (VST3 / CLAP), as a face; the licence | *made* |
+| **Test** | `TEST.md` | kept |
+
+- Pictures come from headless Chrome with the Tap blocked, in the Ward-Beck.ca look, so every run gives the same picture.
+- Routes and parameters come from a test Tap, never from the live one, and hold no names, addresses or settings of a user.
+- `node tools/module-readme.mjs --check` fails when a README is out of date.
+
+## The work
+
+| Issue | Job | Needs |
+|---|---|---|
+| Organizer | Keeps the standard, the order, the pilot, the review and the checklist of all repos | |
+| 1 | Cards: `module.json` in every repo, the builder, the check in CI | |
+| 2 | The board: one panel for every hold, the four keys, every look | 1 |
+| 3 | Meters: IN and OUT on every board; `devices()` made right in the Tap | 1, 2 |
+| 4 | Guides: the steps for every module | 1 |
+| 5 | Repos: pictures, hooks, API, build and reuse in every README | 1, 2, 4 |
+
+**Pilot first.** Five modules of five kinds go through all the jobs before the others start: **M462** (an insert with an
+archive document), **M470F** (a console strip, its own engine), **M425** (a new module), **CLD** (no digit in its name) and
+**RPC** (data, no audio). What the pilot teaches is written here; then the rest goes in batches of about ten repos.
+
+## Done when
+
+- `check-module-cards.mjs` finds every face, and no exception without a reason.
+- A headless run holds the model number of every module in every view and gets the five boards in order, a guide, and working
+  ARCHIVE (or `NEW MODULE`) and CODE keys; in all seven looks for the pilot, in two looks for the rest.
+- With a test tone routed, IN and OUT move on each audio module; with nothing routed they rest and say so.
+- `module-readme.mjs --check` passes in every module repo.
+- The launch budgets in `docs/PERFORMANCE.md` do not move.
