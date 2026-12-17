@@ -4,8 +4,8 @@
  *
  *   single file  `vite build --config vite.tap.config.ts` gives dist-tap/tap.html alone, under 1.5 MB, with no link to
  *                another file and no address of another origin to load
- *   racks        the page, run in jsdom as the Tap serves it (http://127.0.0.1:8467/tap), builds the TAP rack (RX-8,
- *                TX-8, ABS-16, ARP, sound server, Profile) and the CBC rack (5 checks, 4 applications)
+ *   racks        the page, run in jsdom as the Tap serves it (http://127.0.0.1:8467/tap), builds the TAP rack
+ *                (TX-8, ABS-16, ARP, sound server, Profile) and the CBC rack (5 checks, 4 applications)
  *   own origin   every request of the page goes to its own origin (a stub Tap); no POST without a click
  *   checks       the check rules: OK, QUIET and FAULT from the Tap's answers
  *

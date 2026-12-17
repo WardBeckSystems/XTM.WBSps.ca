@@ -466,7 +466,7 @@ bucket (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns
 The Tap's own page is built here, from the real faces (Ward-Beck-Audio-Tap `docs/INSTALL-PROFILES.md` § 3):
 `tap.html` → `src/tap/main.ts`, one stage, the wbs-ca theme, no footer, no meter bridge.
 
-- **TAP bucket:** RX-8, TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
+- **TAP bucket:** TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then
   blanks to ten. The SET's pair modules and the arpeggio's channels and TRACKS stay in the XTM (GENERATORS, ARPEGGIO).
 - **CBC bucket:** the owner folded the Tap's /CBC page into this page (2026-12-11). The five live checks (TAP API, SAP,
   PTP, SIP, MXL: OK / QUIET lamps, a fault as the dot alarm, LOG / API / SETUP keys, RESTART, FIX) and the four red

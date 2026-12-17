@@ -78,7 +78,6 @@ in its slot, so the list is in one place.
 
 | Slot | Face | Home | Reads |
 |---|---|---|---|
-| `rx8` | RX-8 receivers | `WebRouter/src/rx8.ts` (through `src/tap/rx8-host.ts`) | `/api/receiver…` |
 | `tx8` | TX-8 transmitters (one bank, the first eight) | `WebRouter/src/tx8.ts` | `/api/aes67` |
 | — | ABS-16 Bit Spitter SET | `Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts` | `/api/bitspitters`, `/api/bitspitter/…` |
 | — | ARP (arpeggio) | `Generators.WBSps.ca/web/views/arpeggio-panel.ts` | `/api/arpeggio` |
