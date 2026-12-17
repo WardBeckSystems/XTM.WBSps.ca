@@ -21630,7 +21630,7 @@
    ],
    "out": {
     "flow": "wbs-rack-m406b",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Compressed",
     "channels": 6,
     "rate": 48000
    },
@@ -22458,7 +22458,7 @@
    ],
    "out": {
     "flow": "wbs-rack-m466d",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).DeEssed",
     "channels": 6,
     "rate": 48000
    },
@@ -22701,7 +22701,7 @@
    ],
    "out": {
     "flow": "wbs-rack-m466c",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Compressed",
     "channels": 6,
     "rate": 48000
    },
@@ -26532,8 +26532,8 @@
     "samples"
    ],
    "out": {
-    "flow": "wbs-rack-m418",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "flow": "wbs-xov-1-1",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Way1",
     "channels": 6,
     "rate": 48000
    },
@@ -27036,7 +27036,7 @@
    ],
    "out": {
     "flow": "wbs-rack-rbx30",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Reverbed",
     "channels": 6,
     "rate": 48000
    },
@@ -27232,7 +27232,7 @@
    ],
    "out": {
     "flow": "wbs-rack-remt",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Reverbed",
     "channels": 6,
     "rate": 48000
    },
@@ -27406,7 +27406,7 @@
    ],
    "out": {
     "flow": "wbs-rack-dly-1k",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Delayed",
     "channels": 6,
     "rate": 48000
    },
@@ -27567,7 +27567,7 @@
    ],
    "out": {
     "flow": "wbs-rack-rma-404",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Defective",
     "channels": 6,
     "rate": 48000
    },
@@ -27777,7 +27777,7 @@
    ],
    "out": {
     "flow": "wbs-rack-sonic",
-    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Equalized",
+    "label": "Ward-Beck POD-33 Precision Tone Flow (Float32 5.1).Distorted",
     "channels": 6,
     "rate": 48000
    },
