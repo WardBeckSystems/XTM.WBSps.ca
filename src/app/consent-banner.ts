@@ -7,6 +7,7 @@
 
 import { configManager } from '../config/config-manager';
 import { type AppContext, saveAppConfig } from './app-context';
+import { keepAboveFooter } from './banner-place';
 
 /**
  * Tells if a press or a key is on the memory question.
@@ -31,12 +32,8 @@ export function initConsentBanner(ctx: AppContext): void {
   const btnResetConsent = document.getElementById('btnResetConsent');
   const consentStatusText = document.getElementById('consentStatusText');
 
-  const footerBar = document.querySelector('#auxDrawer .drawer-toggle');
-  // Gives the banner the height of the footer (--foot-h, css/components/consent-banner.css), so that the banner stays
-  // above the footer keys (#152). The height is different for each look and window size, and 0 when the footer is hidden.
-  const footerSize = new ResizeObserver(() => {
-    if (footerBar) consentBanner?.style.setProperty('--foot-h', `${footerBar.getBoundingClientRect().height}px`);
-  });
+  // above the footer keys (#152), the lowest of the banners
+  if (consentBanner) keepAboveFooter(consentBanner);
 
   function updateConsentUi() {
     const state = configManager.getConsent();
@@ -52,12 +49,7 @@ export function initConsentBanner(ctx: AppContext): void {
         consentStatusText.style.color = '#38bdf8';
       }
     }
-    if (consentBanner) {
-      consentBanner.style.display = state === 'prompt' ? 'flex' : 'none';
-      // Only while the banner shows. observe() also reports the present size.
-      if (state === 'prompt' && footerBar) footerSize.observe(footerBar);
-      else footerSize.disconnect();
-    }
+    if (consentBanner) consentBanner.style.display = state === 'prompt' ? 'flex' : 'none';
   }
 
   if (btnConsentAllow) {
