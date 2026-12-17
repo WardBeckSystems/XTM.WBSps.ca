@@ -48343,7 +48343,8 @@
    "model": "M405",
    "name": "Extended Range VU Meter",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "data|CM444|Computer": {
    "model": "CM444",
@@ -48709,7 +48710,8 @@
    "model": "M433",
    "name": "Peak Program Meter",
    "tab": 1,
-   "controls": []
+   "controls": [],
+   "board": true
   },
   "discovery|M161|SNMP Agent": {
    "model": "M161",
@@ -49317,6 +49319,12 @@
   "routing|POD02|Router Meter Output": {
    "model": "POD02",
    "name": "Router Meter Output",
+   "tab": 1,
+   "controls": []
+  },
+  "loudness|AMS-81|5.1 Strip": {
+   "model": "AMS-81",
+   "name": "5.1 Strip",
    "tab": 1,
    "controls": []
   }

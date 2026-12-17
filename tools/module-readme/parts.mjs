@@ -41,6 +41,8 @@ function ownPlugins(dir) {
 /** "wbs-cld-15" → "wbs-cld-<n>": one line for flows that differ in a number only. */
 const flowNames = (a) => uniq(a.map((f) => f.replace(/-\d+(?=-|$)/g, '-<n>')));
 
+/** Where a console meter is held: it has no number plate (src/modules/meter-spots.ts). */
+const HOLD = { M405: 'Hold the case under the needle', M433: 'Hold the case under the needle', 'POD-22': 'Hold the end of the scale, at PK,' };
 /** All parts of the README of one repo. */
 export function made({ xtm, dir, path, repo, card, facts, lineage }) {
   const cards = card.modules;
@@ -74,7 +76,7 @@ export function made({ xtm, dir, path, repo, card, facts, lineage }) {
   m.front = fronts.map(([c, f]) => img(f, `The front of the ${cardName(c)}`, wide(f) ? 'width="560"' : `height="${several ? 420 : 560}"`)).join('\n');
   m.bucket = pic('bucket.png') ? img('bucket.png', ['M405', 'M433', 'POD-22'].includes(cards[0]?.model) ? 'The meters of the XTM, above its buckets' : `The whole bucket: ${cards[0] ? `${cards[0].view.toUpperCase()} in the XTM` : `${path.split('.')[0]} in the XTM`}`, 'width="100%"') : '';
   const held = cards.find((c) => facts.faces?.[faceKey(c)]?.board) ?? cards[0];
-  m.board = pic('pcb.png') ? `${held?.model ? `Hold the model number ${held.model}` : 'Hold the name at the foot'} for 0.6 s: the board opens.\n\n${img('pcb.png', 'The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT', 'width="100%"')}` : '';
+  m.board = pic('pcb.png') ? `${held?.model ? HOLD[held.model] ?? `Hold the model number ${held.model}` : 'Hold the name at the foot'} for 0.6 s: the board opens.\n\n${img('pcb.png', 'The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT', 'width="100%"')}` : '';
 
   // how to use
   const steps = (c) => c.guide.map((s, i) => `${i + 1}. ${s}`).join('\n');
