@@ -91,7 +91,7 @@ export function cardFaults(c, { lineage, here, root = ROOT }) {
     const dir = here.get(c.core.repo);
     if (dir !== undefined && !existsSync(join(root, dir, c.core.path))) out.push(`dead path: ${c.core.repo} has no ${c.core.path}`);
   }
-  if (c.engine && !(text(c.engine.plugin) && text(c.engine.device))) out.push('"engine" is not { plugin, device } or null');
+  if (c.engine && !(text(c.engine.plugin) && (text(c.engine.device) || c.engine.device === null))) out.push('"engine" is not { plugin, device } or null (device null: the plugin lists no devices)');
   if ('meter' in c && (c.meter !== 'page' || c.engine)) out.push('"meter" is only "page", for a module without an engine');
   for (const k of ['in', 'out']) if (!['audio', 'data', 'none'].includes(c.io?.[k])) out.push(`io.${k} is not audio, data or none`);
   return [...out, ...guideFaults(c.guide)];
@@ -100,10 +100,11 @@ export const nameOf = (c) => (c.model ? `${c.model}${c.foot ? ` (${[c.foot].flat
 
 let facts;
 /** The lineage and the checkout: the same for every card. */
-const known = () => facts ??= { lineage: readJson(LINEAGE), here: new Map(moduleRepos().map((r) => [r.repo, r.path])) };
+const known = () => facts ??= { lineage: readJson(LINEAGE).modules, here: new Map(moduleRepos().map((r) => [r.repo, r.path])) };
 /** The cards of one repo, and everything that is wrong with its module.json. */
-export function repoFaults({ path, repo }) {
+export function repoFaults({ path, repo, inside }) {
   const file = join(ROOT, path, 'module.json');
+  if (!existsSync(file) && inside) return { cards: [], faults: [] }; // its card may be in the repo around it; --dir finds a face without one
   if (!existsSync(file)) return { cards: [], faults: ['no module.json'] };
   let d;
   try { d = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { return { cards: [], faults: [`module.json: ${e.message}`] }; }
@@ -245,7 +246,7 @@ export function engineFaults(cards, plugins) {
   return cards.filter((c) => c.engine).flatMap((c) => {
     const p = plugins.find((x) => x.name === c.engine.plugin);
     if (!p) return [`${c.repo}: ${nameOf(c)}: the Tap has no plugin ${c.engine.plugin}`];
-    return p.devices?.some((d) => isDevice(c.engine.device, d.id)) ? [] : [`${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has no device ${c.engine.device}`];
+    return c.engine.device === null ? (p.devices?.length ? [`${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has devices, the card names none`] : []) : p.devices?.some((d) => isDevice(c.engine.device, d.id)) ? [] : [`${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has no device ${c.engine.device}`];
   });
 }
 

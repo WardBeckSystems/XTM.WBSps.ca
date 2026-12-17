@@ -14,17 +14,20 @@
  *   archive  the key of the same module in public/module-lineage.json; from: the archive module it descends from
  *   core     { repo, path, crate }: the code that does the work, on GitHub; crate null when it is not Rust
  *   engine   { plugin, device }: the entry of GET /api/plugins and a glob (*) on the id of its devices; a glob that ends
- *            in ".*" also takes the first copy, which has no number (M462.* → M462, M462.2; not M462A). null: no engine
- *            in the Tap; a module that lives only in the page may then carry "meter": "page"
+ *            in ".*" also takes the first copy, which has no number (M462.* → M462, M462.2; not M462A). device null: the
+ *            plugin lists no devices. engine null: no engine in the Tap; a module that lives only in the page may then
+ *            carry "meter": "page"
  *   io       { in, out }: audio, data or none
  *   guide    the steps (the rule: tools/check-module-cards.mjs)
  *
  * Where the files are: in each module repo, in the repos inside those (Places/PLACE.*, CM-1 to CM-7, Microcom-Simulator),
- * and in the XTM itself (module.json at its root) for the faces that src/ draws and that belong to no module repo.
+ * (there it may be missing: the repo around it can hold the card), and in the XTM itself (module.json at its root) for the
+ * faces that src/ draws and that belong to no module repo.
  *
  * Which card a face has (cardFor): the cards with its model number; if there are none, those with the number without
- * its copy at the end, digits or one letter (DA 3 → DA, TCG24 → TCG, M752U B → M752U). Of these, the one whose `foot` (or, with no model number, whose `name`) is
- * the text at the foot, the numbers at its end left out; the one of its own view first. Else the one without `foot`.
+ * its copy at the end, digits or one letter (DA 3 → DA, TCG24 → TCG, M752U B → M752U). Of these, the one whose `foot` (or,
+ * with no model number, whose `name`) is the text at the foot, the numbers at its end left out; the one of its own view
+ * first. Else the one without `foot`.
  *
  * Reads:   .gitmodules, also of the module repos; each module.json; with a repo name also public/module-lineage.json
  * Writes:  public/module-cards.json: { "modules": [ card + "repo": "WardBeckSystems/X.WBSps.ca" ] }
@@ -52,7 +55,7 @@ export const OUT = 'public/module-cards.json';
 /** The repos that have a module.json: the folder here and the name on GitHub (owner/name). The XTM itself is the last. */
 export function moduleRepos(root = ROOT) {
   const own = { path: '.', repo: 'WardBeckSystems/XTM.WBSps.ca' };
-  return [...submodules(root).flatMap((r) => [r, ...(existsSync(join(root, r.path, '.gitmodules')) ? submodules(join(root, r.path)).map((s) => ({ ...s, path: join(r.path, s.path) })) : [])]), own];
+  return [...submodules(root).flatMap((r) => [r, ...(existsSync(join(root, r.path, '.gitmodules')) ? submodules(join(root, r.path)).map((s) => ({ ...s, path: join(r.path, s.path), inside: r.path })) : [])]), own];
 }
 
 /** The submodules of one repo: the folder in it and the name on GitHub. */
@@ -90,9 +93,9 @@ export function isDevice(glob, id) {
 /** Reads every module.json. Gives the joined cards, and the repos with none or with one that cannot be read. */
 export function readCards(root = ROOT) {
   const modules = [], missing = [], empty = [];
-  for (const { path, repo } of moduleRepos(root)) {
+  for (const { path, repo, inside } of moduleRepos(root)) {
     const file = join(root, path, 'module.json');
-    if (!existsSync(file)) { missing.push({ repo, path, why: 'no module.json' }); continue; }
+    if (!existsSync(file)) { if (!inside) missing.push({ repo, path, why: 'no module.json' }); continue; }
     let d;
     try { d = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { missing.push({ repo, path, why: `module.json: ${e.message}` }); continue; }
     if (!Array.isArray(d.modules)) { missing.push({ repo, path, why: 'module.json has no "modules"' }); continue; }
