@@ -61,6 +61,24 @@ export function placeOf(el: Element): { at: number; part: number; u: number; rac
   return { at, part, u: part < 0 ? u : units(parts[part], getComputedStyle(parts[part])), rack: [Math.min(...mates.map((m) => m[0])), Math.max(...mates.map((m) => m[0])), mates.reduce((n, m) => n + m[2], 0)] };
 }
 
+/** The module of each stage whose circuit board is open (pinPiece). */
+const pins = new WeakMap<HTMLElement, { at: number; part: number }>();
+/**
+ * Puts one piece of a stage alone in slot 1 of a bucket of ten, at the size of that bucket, and hides the others; null:
+ * the bucket as it was. It fits at once.
+ *
+ * Why: the circuit board of a module (src/modules/module-board.ts): "the module goes to rack position 1, then the
+ * extended panel gets the rest of the screen" (user, 2026-12-04). The place, not the element, is kept: a view that
+ * draws its module again keeps it in slot 1.
+ */
+export function pinPiece(stage: HTMLElement, place: { at: number; part: number } | null): void {
+  if (place) pins.set(stage, { at: place.at, part: place.part }); else pins.delete(stage);
+  stage.querySelectorAll('.rack-one-part').forEach((e) => e.classList.remove('rack-one-part'));
+  stage.classList.toggle('rack-pinned', !!place);
+  changed(stage);
+  fit(stage, true);
+}
+
 /** Gives the width of a piece in modules: data-rack-units or --rack-units (CSS), else 1. */
 function units(el: Element, cs: CSSStyleDeclaration): number {
   return Math.max(1, Math.round(+(el.getAttribute('data-rack-units') || cs.getPropertyValue('--rack-units') || 1)));
@@ -371,11 +389,13 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   const all = fresh ? bays.map(atoms) : kept as Piece[][];
   if (fresh) bays.forEach((b, i) => keepAtoms(b, key, all[i]));
   // A window of its own (ONLY): only its pieces, all in one row as wide as they are; the others stay hidden.
-  const solo = ONLY?.stage === stage.id ? ONLY : null;
+  const pin = pins.get(stage);
+  const solo = pin ? { from: pin.at, to: pin.at, part: pin.part, across: 0 } : ONLY?.stage === stage.id ? ONLY : null;
   let at = 0;
   const pieces = all.map((ps) => ps.filter((p) => {
     const i = at++, mine = !solo || (i >= solo.from && i <= solo.to);
     if (!mine) p.el.classList.add('rack-spill');
+    if (pin) (p.el as HTMLElement).dataset.rackAt ??= [i, 0, p.u].join(); // a bucket drawn again while a board is open
     return mine;
   }));
   // One module of a piece: the other modules of the piece are hidden, and the piece is as wide as that module.
@@ -386,7 +406,8 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     one.el.classList.add('rack-one-part');
     if (parts[solo!.part]) one.u = units(parts[solo!.part], getComputedStyle(parts[solo!.part]));
   }
-  if (solo) { const n = pieces.flat().reduce((a, p) => a + p.u, 0) || 1; lay = { n, rows: 1, z: Math.min(W / (n * REF_W) * 0.999, Hr / unitH) }; }
+  if (pin) lay = { n: PER_RACK, rows: 1, z: Math.min(W / (PER_RACK * REF_W) * 0.999, Hr / unitH) };
+  else if (solo) { const n = pieces.flat().reduce((a, p) => a + p.u, 0) || 1; lay = { n, rows: 1, z: Math.min(W / (n * REF_W) * 0.999, Hr / unitH) }; }
   let { rows, z } = lay;
   // A bank that is too low for its racks of ten to fill its width (the height sets the module size) is filled with
   // modules, not blanks: as many as fit across. Only what the full bank cannot hold goes to another tab
@@ -395,7 +416,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // The modules across a rack, for a view that lays its pieces out by it (the CONSOLE's banks per rack, user,
   // 2026-12-14: "if there are this many module spaces... fill it with the others"): 'rack-across' when it changes.
   const wide = solo?.across ?? lay.n;
-  if (stage.dataset.rackAcross !== String(wide)) {
+  if (!pin && stage.dataset.rackAcross !== String(wide)) {
     stage.dataset.rackAcross = String(wide);
     stage.dispatchEvent(new CustomEvent('rack-across', { bubbles: true, detail: { n: wide } }));
   }
@@ -439,7 +460,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // The groups give the names of the tabs that they start on (TONES · SPITTERS …). The first group on a tab is its
   // source (lower-unit-switcher.ts txSource).
   const grouped = flat.filter((p) => p.el.hasAttribute('data-rack-group'));
-  if (grouped.length) {
+  if (grouped.length && !pin) {
     const names: string[][] = Array.from({ length: pages }, () => []), keys: string[] = Array(pages).fill('');
     for (const p of grouped) {
       const pg = pageOf.get(p)!;
@@ -475,7 +496,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     widest.set(pg, (widest.get(pg) ?? 0) + p.u);
   });
   const longest = Math.max(0, ...widest.values());
-  if (longest && longest < lay.n && [...racksOn.values()].every((r) => r.size === 1)) {
+  if (!pin && longest && longest < lay.n && [...racksOn.values()].every((r) => r.size === 1)) {
     const grown = Math.min(W / (longest * REF_W) * 0.999, Hr / unitH);
     if (grown > z) { z = grown; rows = 1; }
   }
@@ -484,13 +505,13 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   stage.dataset.rackZn = z.toFixed(4);
   const partner = quadPartner(stage);
   if (partner?.dataset.rackZn) z = Math.min(z, +partner.dataset.rackZn);
-  const page = Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
+  const page = pin ? 0 : Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   const showing = (pg: number | undefined) => pg !== undefined && pg >= page && pg < page + span;
   // (toggle: with the pieces from the cache, a piece of the last tab still has its .rack-spill. A toggle to the same
   // state writes nothing.)
   pageOf.forEach((pg, p) => { p.el.classList.toggle('rack-spill', !showing(pg)); });
   // Each piece tells its tab (lower-unit-switcher.ts: the tabs of the announcers go to TURRETS).
-  pageOf.forEach((pg, p) => { (p.el as HTMLElement).dataset.rackPage = String(pg); });
+  if (!pin) pageOf.forEach((pg, p) => { (p.el as HTMLElement).dataset.rackPage = String(pg); });
   // Each piece tells its place, its rack (two rows of five are one rack) and its width (placeOf).
   if (!solo) flat.forEach((p, i) => { (p.el as HTMLElement).dataset.rackAt = [i, lay === half ? rowOf.get(p)! >> 1 : rowOf.get(p)!, p.u].join(); });
   // A piece that can grow (data-rack-grow="5": the screen of the MICROCOM III, user, 2026-12-05: "if the space allows,
@@ -546,7 +567,7 @@ function fitTail(stage: HTMLElement, bays: Element[], pages: number): void {
   if (document.documentElement.classList.contains('xtm-panel-boot') && stage.offsetWidth) {
     requestAnimationFrame(() => document.documentElement.classList.remove('xtm-panel-boot'));
   }
-  if (stage.dataset.rackPages !== String(pages)) {
+  if (stage.dataset.rackPages !== String(pages) && !pins.has(stage)) {
     stage.dataset.rackPages = String(pages);
     stage.dispatchEvent(new CustomEvent('rack-pages', { bubbles: true, detail: { pages, shown: onShow.has(stage) } }));
   }

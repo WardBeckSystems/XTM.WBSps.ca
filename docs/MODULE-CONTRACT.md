@@ -215,18 +215,17 @@ in the Tap it may later analyse many flows, always with the CPU path kept and us
 A new module takes the row of its deadline. No real-time path waits on the GPU: the desktop, the browser and video
 share it, and a stall stops a result for 10–1000 ms.
 
-## The Module page
+## The circuit board
 
-Every module's model number (`.wbs-mod-top > span:last-child`) **held** (0.6 s) opens its Module page
-(`src/modules/module-page.ts`, user 2026-12-10): the back end (its card edge, every contact from the module repo's
-`RTO.json`, rails, straps, a back photo where the archive has one), its page and repo on the WBSps.ca archive, the
-console series it came from and every console it is found in. A model number with a hold of its own (`data-hold`:
-deep settings, the M470R microphone, TC-R) keeps it, and that panel carries a `[data-module-page="<model>"]` key
-(BACK END) instead. Data: `public/module-lineage.json`, written by WBSps.ca `tools/module_lineage.py`; rerun it when
-module or console repos change. Nothing to add per module: a new face with a model number gets its page.
+Every module's model number (`.wbs-mod-top > span:last-child`; a face with none: the name at its foot) **held** (0.6 s),
+or Enter on it, opens its circuit board (`src/modules/module-board.ts`, user 2026-12-04 and 2026-12-10): IN · GUIDE ·
+CIRCUIT · SETTINGS · OUT, with the keys ARCHIVE, CODE, BACK END (the card edge and the consoles it came from) and CLOSE.
+The standard: [MODULE-PCB.md](MODULE-PCB.md).
 
-Next: one standard board for every module (meters, guide, archive and code links) and one README for every module repo:
-[MODULE-PCB.md](MODULE-PCB.md).
+Nothing to add for a new face: its board comes from its card (`module.json` in its repo), the Tap's `devices()` and
+`public/module-lineage.json` (WBSps.ca `tools/module_lineage.py`). A face with more to show (a curve, a drawing, levels
+that it has already) gives it with `boardSource()` (`src/modules/board-parts.ts`); it never makes a panel of its own.
+`npm run test:module-pcb -- --dir <build>` holds every module.
 
 ## Hooks
 

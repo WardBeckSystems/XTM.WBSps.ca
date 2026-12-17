@@ -28,6 +28,7 @@
  *
  * Why a separate file: one job, the faces. Used by: settings-drawer.ts (start-up).
  */
+import { boardSource, openBoardOf } from '../modules/board-parts';
 import { esc } from '../modules/wbs-module';
 import { knobSvg } from '../modules/insert-panel';
 import { knobDrag, knobPositions, wheelNotches, wheelTurn } from '../modules/knob-drag';
@@ -735,12 +736,14 @@ function homeInputs(mods: HTMLElement[]): HTMLElement | null {
 
 /** How long LOUDNESS is held for its panel, in ms (the deep settings' hold, deep-panel.ts). */
 const HOLD_MS = 600;
-/** What opens it when held: the scope's model name top right (the deep settings' way) and the LOUDNESS view keys. */
-const LZ_HOLD = '[data-view="loudness"], #dbfsStage .dbfs-frame-graph > .wbs-mod-top > span:last-child, .set-lz-bay .wbs-mod-top > span:last-child';
+/** The scope's model name, top right. A touch opens the panel; a hold opens its circuit board, as on every module (module-board.ts). */
+const LZ_NAME = '#dbfsStage .dbfs-frame-graph > .wbs-mod-top > span:last-child';
+/** What opens it: a touch on the scope's name or on the panel's own, and a hold on a LOUDNESS view key. */
+const LZ_HOLD = `[data-view="loudness"], ${LZ_NAME}, .set-lz-bay .wbs-mod-top > span:last-child`;
 
 /**
  * LOUDNESS's own settings: the chart's modules on a bay over the scope, opened by a touch on LOUDNESS, the name top
- * right of the scope's module, or by a hold (0.6 s) on it or on a LOUDNESS key;
+ * right of the scope's module, by the key on its circuit board, or by a hold (0.6 s) on a LOUDNESS key;
  * CLOSE, Escape, holding again or another view closes it.
  * Why: user, 2026-12-13: "the CHART settings belong in the LOUDNESS module's own settings, shown when you push and hold
  * LOUDNESS". The HUD's own keys (the traces, its dock) stay on the HUD: nothing twice.
@@ -777,6 +780,15 @@ function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
     if (open) syncAll();
   };
   loudnessPanel = set;
+  // The circuit boards of this view's modules (VU, SCALE, LOUDNESS) have the key to the panel on SETTINGS.
+  st.querySelector('.dbfs-mods')?.removeAttribute('aria-hidden'); // the names in it open the boards from the keyboard
+  boardSource({
+    root: st,
+    of: (mod) => (mod.matches('.dbfs-frame, .dbfs-vu-mod') ? { open: async () => ({
+      parts: () => ({ settings: '<button type="button" class="wbs-key pcb-wide" data-lz-panel>CHART SETTINGS</button>' }),
+      wire: (root) => root.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-lz-panel]')) { openBoardOf(mod); set(true); } }),
+    }) } : null),
+  });
   x.addEventListener('click', () => set(false));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bay.hidden) set(false); });
   onShown(st, (on) => { if (!on && !bay.hidden) set(false); });
@@ -786,6 +798,7 @@ function homeLoudness(mods: HTMLElement[]): HTMLElement | null {
     const k = (e.target as Element).closest?.(LZ_HOLD);
     if (!k || e.button > 0) return;
     held = false;
+    if (k.matches(LZ_NAME)) return; // its hold is the circuit board's
     clearTimeout(timer);
     timer = window.setTimeout(() => { held = true; set(!!bay.hidden); }, HOLD_MS);
   }, true);

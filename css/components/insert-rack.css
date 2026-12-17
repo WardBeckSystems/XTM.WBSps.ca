@@ -159,67 +159,6 @@
 .ir-rx-keyed .ir-mon { height: 16px; }
 .ir-key-pick { background: var(--wbs-strip, #f4f1e6); font-style: italic; }
 
-/* Deep settings (src/modules/deep-panel.ts): hold a module's model number; the module in the rack's first place,
-   its deep settings over the rest of the rack: PREAMP, the measured curve, every setting typed exactly */
-.ir-slot .wbs-mod-top > span:last-child { cursor: pointer; border-radius: 2px; transition: box-shadow 0.6s linear; }
-.ir-slot .wbs-mod-top > span:last-child.ir-holding { box-shadow: inset 0 -2px 0 var(--wbs-legend, #ea580c), 0 0 8px var(--wbs-legend, #ea580c); }
-/* the deep view (src/modules/deep-panel.ts): modules of PCB, as tall as the modules, in the rack (user, 2026-12-04:
-   "why is the PCB taller than modules? … they should still be in there") */
-.routing-unit .wbs-bay > .ir-deep.wbs-mod { align-self: flex-start; }
-.ir-pcb.wbs-mod {
-  display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; box-sizing: border-box; color: #f4f7f2;
-  /* plain solder mask, the board's own green (--pcb); no grid (user, 2026-12-04) */
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.18)), var(--pcb, #1f5f35) !important;
-  border: 1px solid rgba(0, 0, 0, 0.6) !important; box-shadow: inset 0 0 0 3px rgba(214, 178, 92, 0.18), inset 0 0 18px rgba(0, 0, 0, 0.45);
-}
-.ir-pcb .wbs-mod-top { display: flex; justify-content: space-between; font: 800 0.72rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: #fff; }
-.ir-pcb .wbs-mod-top span:last-child { color: #f4f7f2; opacity: 0.85; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: 8px; }
-.ir-pcb-foot { margin-top: auto; text-align: center; font: 800 0.66rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.1em; color: #fff; }
-.ir-pcb .ir-knob-label, .ir-pcb .ir-knob-value, .ir-pcb text { color: #fff; }
-/* IN / OUT: the vane VU down the board */
-/* half the size (user, 2026-12-04: "meters on the flanks should be 1/2 the size"), at the top of the board */
-.ir-deep-vane { flex: none; height: 50%; display: flex; justify-content: center; }
-.ir-deep-vane svg { width: 50%; height: 100%; }
-/* PREAMP: the three knobs down the board */
-.ir-deep-vu .ir-knobs.ir-deep-pre { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; margin: 0; }
-.ir-deep-vu .ir-deep-pre .ir-knob svg { width: 64px; height: 64px; }
-/* the curve */
-.ir-deep-graph { display: flex; align-items: baseline; gap: 10px; font: 800 0.62rem ui-monospace, monospace; letter-spacing: 0.06em; }
-.ir-deep-graph em { font-style: normal; opacity: 0.75; }
-.ir-deep-graph .wbs-key { margin-left: auto; width: auto; padding: 0 10px; }
-.ir-deep-curve svg { flex: none; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 3px; background: #0a0c0e; box-shadow: 0 0 0 2px rgba(214, 178, 92, 0.5), inset 0 1px 4px rgba(0, 0, 0, 0.9); }
-.ir-deep-grid line { stroke: rgba(255, 255, 255, 0.09); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.ir-deep-grid line.ir-deep-unity { stroke: rgba(255, 255, 255, 0.28); }
-.ir-deep-grid text { fill: rgba(255, 255, 255, 0.45); font: 600 11px ui-monospace, monospace; }
-.ir-deep-line { fill: none; stroke: #9dff3a; stroke-width: 2.2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px rgba(157, 255, 58, 0.6)); }
-/* SETTINGS: three modules of rows (1.5× the old two, user 2026-12-05), the range under each name; each value on a
-   red dot-matrix screen with its field lying unseen over it, shown only while it is typed in */
-.ir-deep-set table { width: 100%; border-collapse: collapse; }
-.ir-deep-set { overflow-y: auto; }
-.ir-deep-set th, .ir-deep-set td { padding: 5px 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); text-align: left; vertical-align: middle; }
-.ir-deep-set th { font: 800 0.96rem 'Helvetica Neue', Helvetica, Arial, sans-serif; white-space: nowrap; }
-.ir-deep-set th small { display: block; font: 600 0.78rem ui-monospace, monospace; opacity: 0.7; }
-.ir-deep-set td { text-align: right; }
-/* big screens (user, 2026-12-05: "larger displays"): the six figures about 40 px tall */
-.ir-deep-scr { position: relative; display: inline-block; width: 12.5em; max-width: 100%; vertical-align: middle; }
-.ir-deep-scr .dm-name { width: 100%; max-width: none; box-sizing: border-box; padding: 5px 7px; }
-.ir-deep-scr :is(input, select) {
-  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 2px 6px; cursor: pointer;
-  font: 700 1.05rem ui-monospace, monospace; text-align: right; color: transparent; caret-color: transparent; background: transparent;
-  border: 1px solid transparent; border-radius: 2px; appearance: none; -moz-appearance: textfield;
-}
-.ir-deep-scr input::-webkit-inner-spin-button, .ir-deep-scr input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.ir-deep-scr select option { color: #ff3b2f; background: #0a0606; }
-.ir-deep-scr :is(input, select):hover:not(:disabled) { border-color: rgba(255, 59, 47, 0.55); }
-.ir-deep-scr input:focus { color: #ff3b2f; caret-color: #ff3b2f; background: #0a0606; border-color: rgba(255, 59, 47, 0.7); outline: none; cursor: text; }
-.ir-deep-scr :disabled { cursor: default; }
-/* editable = green (user, 2026-12-05: "if the number is editable it should be GREEN") */
-.ir-deep-edit select option { color: #39ff6e; }
-.ir-deep-edit :is(input, select):hover:not(:disabled) { border-color: rgba(57, 255, 110, 0.55); }
-.ir-deep-edit input:focus { color: #39ff6e; caret-color: #39ff6e; border-color: rgba(57, 255, 110, 0.7); }
-.ir-deep-scr input { font-size: 1.6rem; }
-.ir-deep-set .wbs-key { width: 6em; height: calc(var(--wbs-key, 17px) * 1.5); font-size: 0.82rem; }
-
 /* a panel place a module fills itself (PanelSlotIn): the POD16's INPUT 1 / 2 pickers, red dot-matrix selectors */
 .ir-p.ir-html { position: absolute; transform: translate(-50%, -50%); line-height: 0; }
 .ir-p.ir-html .dm-select { width: 100%; max-width: none; box-sizing: border-box; }
@@ -269,15 +208,13 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-push-red.active { box-shado
 .ir-fl-shadow { fill: #000; opacity: 0.22; }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-scale text { font-family: 'DIN Alternate', 'Bahnschrift', 'Franklin Gothic Medium', 'Arial Narrow', 'Roboto Condensed', sans-serif; font-stretch: condensed; font-weight: 600; }
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .wbs-mod-does { letter-spacing: -0.02em; font-size: 0.74em; }
+
 /* the M401's square VU in a black bezel (user, 2026-12-09: "it can be larger and have a black bezel") */
 html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-vusq svg > path:first-of-type { fill: #121314; stroke: #000; stroke-opacity: 1; }
 /* a module's masking tape (InsertFace.tapes): one row, or four (the M466M's) with the words wrapping */
 .ir-tape { display: flex; align-items: center; justify-content: center; height: calc(var(--u, 4px) * 6); font-size: calc(var(--u, 4px) * 2.6); line-height: 1.1; }
 .ir-tape.ir-tape-4 { height: calc(var(--u, 4px) * 20); }
 .ir-tape.ir-tape-4 .mtape-text { white-space: normal; text-align: center; overflow-wrap: anywhere; }
-/* the deep view: the RECEIVER on the INPUT circuit card, always shown; the screw's pop-up stays shut there */
-.ir-deep-rx > .ir-rx { display: block; position: static; margin: 6px 4px 0; box-shadow: none; }
-.ir-deep-on .ir-slot > .ir-rx { display: none !important; }
 /* a meter module and the module it follows are a pair: its tape spans the seam, creased over the gap, onto the
    module's edge (user, 2026-12-10: "this is acting as a pair... so the masking tape should span across it crease a
    little then onto the meter"); centred on the seam, the name half over each (2026-12-12: "skooch this left so the
