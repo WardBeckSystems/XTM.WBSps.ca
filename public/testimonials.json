@@ -1,5 +1,5 @@
 {
-  "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}. Optional \"in\": {fr, de, nl, uk} translations, shown when the MXL logo turns the language (the original stays in the tooltip).",
+  "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}. Optional \"full\": the whole post the quote was cut from (kept, not shown). Optional \"in\": {fr, de, nl, uk} translations, shown when the MXL logo turns the language (the original stays in the tooltip).",
   "testimonials": [
     {
       "quote": "...thing is that the UI brings back memories of a truck we had.... and it had a smell. Like not a bad or good smell, just a smell. I can smell this UI",
@@ -32,7 +32,8 @@
         "de": "Das hier hat mich wirklich innehalten lassen… macht etwa 1000 Dinge, die dieser Videomensch (ich) nicht versteht… Wie sieht die Welt aus, wenn kluge Leute… so etwas raushauen und es für Trinkgeld verschenken?",
         "nl": "Deze liet me echt even stilstaan… doet zo'n 1000 dingen die deze videojongen (ik) niet begrijpt… Hoe ziet de wereld eruit als slimme mensen… zulk werk afleveren en het weggeven voor een fooi?",
         "uk": "Ось це справді змусило мене замислитися… робить близько 1000 речей, яких цей відеохлопець (я) не розуміє… Яким буде світ, коли розумні люди… створюють таке й віддають це за чайові?"
-      }
+      },
+      "full": "Okay, so.... many of us have seen demos of someone's vibe-coded project. I've made a couple myself that I'm pretty proud of, including the IPMX registry.\n\nBut this one truly gave me pause: https://lnkd.in/gsid3P8k\n\nIt's a full on mixing console, intercom, audio processing (many modules), analyzer... takes in MXL, NDI, 2110-30 (and -40 for real time speech to text across all inputs, including intercom), and does about 1000 things that this video guy (me) does not understand.\n\nI'm sure there are warts and blind spots and limitations. But, as an example of where software development is headed, this one has me thinking. What's the world like when smart people that are motivated by passion and a love of whatever it is they're into are able to crank out work like this and give it away for tips?"
     }
   ]
 }
