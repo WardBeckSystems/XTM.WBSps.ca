@@ -238,7 +238,7 @@ export async function initApp(): Promise<void> {
     const loadGenerators = () => import('../Generators.WBSps.ca/web');
     const buildGenerators = () => built ??= loadGenerators().then((m) => {
       new m.GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
-        // the ABS-1s' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
+        // the M452Ss' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
         dataView ? (host: HTMLElement, id: string, bars = false) => { const rack = new Pod22Rack8(host, 8, !bars); return () => rack.render(dataView.flowLevels(id)); } : undefined,
         reftonesStageEl, arpeggioStageEl, (host: HTMLElement, n: number) => webRouter.refToneMeter(host, n)).build();
     });

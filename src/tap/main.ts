@@ -5,7 +5,7 @@
  * Why: Ward-Beck-Audio-Tap docs/INSTALL-PROFILES.md § 3 (Tap installs item 15, XTM.WBSps.ca#48): the Tap's own page
  * is built here, where the faces and the theme live, as one rack of ten with the real faces. The owner folded the
  * Tap's /CBC test-set page into it as a second rack (2026-12-11).
- * - The TAP rack: TX-8, the ABS-16 Bit Spitter SET, the arpeggio's ARP, the sound server, the Profile, then blanks
+ * - The TAP rack: TX-8, the M452S Bit Spitter SET, the M452M ARP, the sound server, the Profile, then blanks
  *   to ten. No RX-8: the console's receivers tab dropped it (WebRouter 4ee66a7, XTM.WBSps.ca#148). The SET's pair modules and the arpeggio's rolls stay in the XTM (GENERATORS, ARPEGGIO).
  * - The CBC rack: the five live checks and the four applications of the CBC test set.
  * - Each rack fits the height (src/app/rack-ratio.ts): a rack of ten, or two rows of five on a narrow window.

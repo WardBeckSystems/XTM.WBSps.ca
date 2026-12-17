@@ -49,8 +49,8 @@
  * - receivers:  RECEIVERS, sixteen S482 audio monitors (RX 1 … RX 16: four presets A-D) each with its AMS-81 (2-mix), tabs by range (RECEIVERS 1-2 …); CH 8 key: router CH 8
  * - (hardware: now the HW OUT module at the end of routing; #hardware opens routing)
  * - reftones:   Ref Tones, the POD-33's four reference tones (align to loudness standards) and the phase meter
- * - generators: Spitters: ABS-1 Bit Spitter and its set → ABB-1 Bit Buddy (mode name kept for links)
- * - arpeggio:   the ABS-1 Bit Spitter arpeggio (an 8-channel song, its own flow and transmitter)
+ * - generators: Spitters: M452S Bit Spitter and its set (mode name kept for links)
+ * - arpeggio:   the M452M arpeggio (an 8-channel song, its own flow and transmitter)
  * - anc:        the ANC rack: M5040G ST 2110-40 ancillary data generator, M5040R receiver (ANC.WBSps.ca)
  * - touchpanel: the TOUCH PANEL BUILDER: pages of controls that the user draws; each is a block of LOGIC
  *               (Touch-Panel-Builder.WBSps.ca)
