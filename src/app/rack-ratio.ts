@@ -16,7 +16,7 @@
  * Each stage of The Rack gets --rack-z (the zoom) and --rack-rows, and .rack-cascade when it has more than 1 row.
  * Ten modules make a rack. More modules go to another tab (PER_RACK, below).
  */
-import { layoutFootTitles } from '../modules/foot-title';
+import { keepFootTitles, layoutFootTitles } from '../modules/foot-title';
 import { blanksAll, type BlankJob, type Piece } from './rack-blanks';
 
 /** The width / height ratio of a module. */
@@ -220,6 +220,8 @@ export function swapPiece(old: Element, nu: Element): void {
   if (was !== undefined) pieceSize.set(nu, was); // The same size: not a change.
   old.replaceWith(nu);
   if (nu.parentElement?.matches(BAYS)) pieceSizes.observe(nu);
+  // Drawn again, its title is one plain line, and no fit follows that lays it out (VARIABLE F…): keep the old layout.
+  if (!keepFootTitles(old, nu)) footTitlesSoon(nu as HTMLElement);
 }
 /** The frame request of the reveal of each stage. */
 const reveals = new WeakMap<HTMLElement, number>();
@@ -250,18 +252,23 @@ function liftMasks(stage: HTMLElement): void {
     batch = now - last < 24 ? Math.min(8, batch * 2) : Math.max(1, batch >> 1);
     last = now;
     const left = stage.querySelectorAll<HTMLElement>('.rack-mask');
+    const out: HTMLElement[] = [];
     let n = 0;
     for (const el of left) {
       el.classList.remove('rack-mask');
+      out.push(el);
       // A module on another tab (display: none) costs nothing, so it is not counted.
       if (!el.closest('.rack-spill') && ++n >= batch) break;
     }
+    // A module comes out with its name whole, in the layout that this frame needs for it anyway (XTM #163: the names
+    // stood cut, "VARIABLE F…", until the last module was out).
+    if (out.length) layoutFootTitles(...out);
     if (stage.querySelector('.rack-mask')) { reveals.set(stage, requestAnimationFrame(step)); return; }
     reveals.delete(stage);
     stage.classList.remove('rack-revealing');
     // The rack was fitted on the masks, each at its module's size. Fit again only if a module came out at another size
     // (#66: a full fit at the end was a 0.3 s frame).
-    if (resized.has(stage)) { resized.delete(stage); changed(stage); fit(stage); } else footTitlesSoon(stage);
+    if (resized.has(stage)) { resized.delete(stage); changed(stage); fit(stage); }
     // The parts that measure their modules (insert-rack.ts fitVus) measure them now.
     stage.dispatchEvent(new CustomEvent('rack-revealed'));
   };
@@ -292,17 +299,16 @@ function sigOf(stage: HTMLElement, W: number, H: number): string {
     pieceRev.get(stage) ?? 0, document.body.className, document.documentElement.className].join('|');
 }
 
-/** The stages that need their foot titles laid out in the next frame. */
+/** The stages (and the modules drawn again, swapPiece) that need their foot titles laid out in the next frame. */
 const titlesDue = new Set<HTMLElement>();
 let titlesRaf = 0;
 /**
  * Lays out the foot titles of the modules on the line of the screw, one time in each frame for each stage, after
- * its layout (src/modules/foot-title.ts).
+ * its layout (src/modules/foot-title.ts). A module under its mask gets its title as it comes out (liftMasks).
  */
 function footTitlesSoon(stage: HTMLElement): void {
-  if (stage.querySelector('.rack-mask')) return; // Done when the masks lift (the last fit).
   titlesDue.add(stage);
-  titlesRaf ||= requestAnimationFrame(() => { titlesRaf = 0; const ss = [...titlesDue]; titlesDue.clear(); ss.forEach((s) => layoutFootTitles(s)); });
+  titlesRaf ||= requestAnimationFrame(() => { titlesRaf = 0; const ss = [...titlesDue]; titlesDue.clear(); layoutFootTitles(...ss); });
 }
 
 /**
