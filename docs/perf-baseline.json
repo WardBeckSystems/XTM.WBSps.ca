@@ -3,9 +3,12 @@
  "address": "#fadersroute+b=openfield",
  "size": "1600x1000",
  "tolerance": 0.1,
- "domElements": 24898,
- "longTasksMs": 1587,
- "build": "26.12.13-5",
- "measured": "2026-12-13",
- "why": "Measured on the CI runner (run 49115016372, build 26.12.13-5): the first baseline held this loaded machine's long tasks (3,079 ms), twice the runner's (#99)."
+ "clsTolerance": 0.02,
+ "domElements": 10955,
+ "longTasksMs": 1199,
+ "cls": 0.0031,
+ "mainJsKB": 1177,
+ "build": "26.12.16-10",
+ "measured": "2026-12-17",
+ "why": "Four numbers now: the layout shift and the launch JS too (#157). domElements, cls and mainJsKB are this build's, after the jumps at launch were fixed (#158) and the YAML reader left the launch JS. longTasksMs is the CI runner's slowest of 24 runs of 2026-12-14 to 16 (523-1,199 ms), not this loaded machine's (889-3,549 ms). The old element count, 24,898, let the launch double and pass."
 }

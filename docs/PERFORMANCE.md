@@ -21,7 +21,7 @@ Found 2026-12-10 from the user's HARs, a DevTools trace, a Lighthouse run and he
 | 11 | [#101 needles before the scan](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/101) | done 26.12.13: the frame loop waited for the device scan; `firstFrameMs` 1,680-3,953 → 538-1,147 ms (Tap blocked, loaded machine) | `firstFrameMs` < 1,500 ms: the loop starts before `initDeviceScan` and draws the needles at rest until the scan answers |
 | 12 | [#76 style recalc](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/76) | trace 2026-12-11: 8,765 recalcs, 47.6 s in 81.5 s, most forced, 3-30 ms on 212k elements | `switches`: no recalc over 50 ms (`switchStyleMaxMs`), idle < 2 s of recalc a minute (`idleStyleMsPerMin`, use `--tap-port` for real polls) |
 | 13 | [#105 idle frame](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/105) | 17.2-19.9 ms to the next frame with no change (26.12.12-14, -32), never failed; 26.12.13-5 at load 70: median 5.3-32 ms a frame | `idleFrameMs` < 8 ms: the median of 15 frames with no change, Tap blocked, 5 s after launch, from the frame's start to its end (every scenario) |
-| 14 | [#158 side panels at launch](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/158) | came back by 26.12.16: CLS 0.83-1.02 in quadrants, 0.14 with one bucket under the meters; a panel with no measured place stood at 0, 0, and its keys' 24 px pad (a transform) with it; now placed by the grid's own sizes (`css/components/quad.css`) | CLS < 0.05 on launch in every look, 1600 x 1000 and 1920 x 1080 |
+| 14 | [#158 side panels at launch](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/158) | came back by 26.12.16: CLS 0.83-1.02 in quadrants, 0.14 with one bucket under the meters; a panel with no measured place stood at 0, 0, and its keys' 24 px pad (a transform) with it; now placed by the grid's own sizes (`css/components/quad.css`) | CLS < 0.05 on launch in every look, 1600 x 1000 and 1920 x 1080, held by the CI baseline (#157) |
 | — | [#46 long tasks (tracking)](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/46) | up to 1,135 ms (Lighthouse), 19 s freeze (HAR) | no long task > 200 ms |
 
 ## Measure: `tools/perf-launch.mjs`
@@ -43,8 +43,9 @@ node tools/perf-launch.mjs --budget-file loose.json           # change some budg
 - It prints the budget lines, the long tasks, the style, layout and script time, and the top self-time functions in `src/`.
 - Two drawing modes (GPU audit 1.2, #109): by default Chrome draws in software (`--disable-gpu`, SwiftShader WebGL), as CI does, and every budget and baseline is software; `--gpu` draws the way the user's Chrome does (ANGLE GL on the GPU; on Linux with NVIDIA, Chrome gets the NVIDIA EGL vendor file). The header prints the WebGL renderer, so a number always says which. `--matrix` (GPU audit 1.4) runs GPU / software × Tap read only / blocked × core on / off, `--repeat 3` in rotation (`--before DIR` for before / after back to back), and writes one Markdown table of medians with min–max (`--out FILE`).
 - `deploy.py` runs the `launch` scenario on `dist/` and warns over budget. It does not stop the deploy (`--no-perf` skips it).
-- CI runs the `launch` scenario against `docs/perf-baseline.json` (#99): the element count and the long-task total
-  may grow at most 10 % over the committed baseline, or CI fails and prints both numbers (now and baseline). The best
+- CI runs the `launch` scenario against `docs/perf-baseline.json` (#99, #157): the element count, the long-task
+  total and the launch JS (`mainJsKB`) may grow at most 10 % over the committed baseline, and the layout shift (`cls`)
+  at most 0.02, or CI fails and prints the numbers (now and baseline). The best
   of three launches counts (long tasks are noisy on a shared runner). The budgets above stay targets; the baseline is
   the ratchet. To raise it, the change that needs it commits a new baseline with the reason in its `why` line:
   `node tools/perf-launch.mjs --dir /tmp/build --write-baseline docs/perf-baseline.json --why "..."` (the tool

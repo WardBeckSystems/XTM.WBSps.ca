@@ -15,7 +15,6 @@
  * Used by: src/config/config-manager.ts.
  */
 
-import * as yaml from 'js-yaml';
 import type { WbsConsoleConfig } from './config-types';
 
 /** The lines at the top of each file. Why: a person who opens the file sees what it holds and which page reads it. */
@@ -85,11 +84,12 @@ export function downloadWbsText(content: string, customFilename?: string): void 
 /**
  * Reads the text of a .WBS file (JSON, or the older YAML) into a profile. Throws when the text is not a profile.
  *
- * Why: the import must accept old and new files, and must stop a file that has no meter sections.
+ * Why: the import must accept old and new files, and must stop a file that has no meter sections. The YAML reader (45 kB)
+ * loads only for an older file: it was in the launch JS of every page (#157).
  */
-export function parseWbsText(text: string): WbsConsoleConfig {
+export async function parseWbsText(text: string): Promise<WbsConsoleConfig> {
   const t = text.replace(/^﻿/, '').trimStart();
-  const loaded: unknown = t.startsWith('{') ? JSON.parse(t) : yaml.load(t);
+  const loaded: unknown = t.startsWith('{') ? JSON.parse(t) : (await import('js-yaml')).load(t);
   if (!loaded || typeof loaded !== 'object') {
     throw new Error('Invalid .WBS configuration file format.');
   }
