@@ -13,11 +13,12 @@
  *   --dir BUILD  the page in headless Chrome, the Tap blocked: every view and tab is opened. A face without a card, a card
  *                without a face, and a word in capitals in a guide that is not on the face, are faults
  *   --external   GitHub: each linked repo is public and has the path (the token: GITHUB_TOKEN, else `gh auth token`)
- *   --tap URL    GET /api/plugins of a Tap: the plugin and the device that the card names are there (not in CI)
+ *   --tap URL    GET /api/plugins of a Tap: the plugin that the card names is there; a device that is not
+ *                there is only told (an insert is a device only while it runs). Not in CI
  *   --self-test  one broken example of each fault: each must be found
  *
  * The rule of a guide: 3 to 7 steps. A step has at most 8 words (a sign alone is not a word) and starts with a verb:
- * PICK, SET, TURN, PUSH, HOLD, WATCH or LISTEN. The last step says what you see or hear: it starts with WATCH or LISTEN.
+ * PICK, SET, TURN, PUSH, HOLD, WATCH, LISTEN or TYPE. The last step says what you see or hear: it starts with WATCH or LISTEN.
  * The words in capitals are the words on the face: its lettering, its screens, and the RECEIVER drawer under it.
  *
  * What may differ, and why: tools/module-cards.allow.json, a list of entries with a `why`:
@@ -52,7 +53,7 @@ const readJson = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 
 // ---------------------------------------------------------------- the guide
 
-const VERBS = ['PICK', 'SET', 'TURN', 'PUSH', 'HOLD', 'WATCH', 'LISTEN'];
+const VERBS = ['PICK', 'SET', 'TURN', 'PUSH', 'HOLD', 'WATCH', 'LISTEN', 'TYPE'];
 /** The words of a step: the parts with a letter or a digit. */
 const words = (t) => String(t).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 /** What is wrong with a guide. */
@@ -314,7 +315,9 @@ async function main() {
     seen = `, ${faces.length} kinds of face`;
   }
   if (o.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub));
-  if (o.tap) faults.push(...engineFaults(cards, await (await fetch(new URL('/api/plugins', o.tap))).json()));
+  if (o.tap) for (const f of engineFaults(cards, await (await fetch(new URL('/api/plugins', o.tap))).json())) {
+    if (f.includes('has no plugin')) faults.push(f); else console.log(`· ${f}`); // (an insert is a device only while it runs)
+  }
   for (const f of faults) console.log(`✘ ${f}`);
   console.log(`${faults.length ? '✘' : '✔'} ${cards.length} cards in ${repos.length} repos${seen}: ${faults.length} fault${faults.length === 1 ? '' : 's'}`);
   return faults.length ? 1 : 0;
