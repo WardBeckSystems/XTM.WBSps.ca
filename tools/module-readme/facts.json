@@ -36371,7 +36371,8 @@
      "kind": "key",
      "key": "lf_in"
     }
-   ]
+   ],
+   "board": true
   },
   "filters|M404|Hi-Lo Pass Equalizer": {
    "model": "M404",
@@ -36795,7 +36796,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "timer|M752U-A|Up/Down Timer": {
    "model": "M752U-A",
@@ -37182,7 +37184,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "echo|M705C|Crosstalk Canceller": {
    "model": "M705C",
@@ -37241,7 +37244,7 @@
   "echo|M401F|Feedback Suppressor": {
    "model": "M401F",
    "name": "Feedback Suppressor",
-   "tab": 1,
+   "tab": 2,
    "controls": [
     {
      "label": "DEPTH",
@@ -37279,7 +37282,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "level|M467E|Expander": {
    "model": "M467E",
@@ -37715,7 +37719,8 @@
      "kind": "key",
      "key": "select"
     }
-   ]
+   ],
+   "board": true
   },
   "p160|POD16|AutoFader Faders": {
    "model": "POD16",
@@ -38173,7 +38178,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "compressor|M466M|Compressor Meter": {
    "model": "M466M",
@@ -38274,7 +38280,7 @@
   "compressor|M406B|Compressor/Limiter": {
    "model": "M406B",
    "name": "Compressor/Limiter",
-   "tab": 2,
+   "tab": 1,
    "controls": [
     {
      "label": "THRESHOLD dBm",
@@ -38314,7 +38320,7 @@
   "compressor|M406M|Compressor Meter": {
    "model": "M406M",
    "name": "Compressor Meter",
-   "tab": 2,
+   "tab": 1,
    "controls": [
     {
      "label": "CP ON (in: gain reduction, out: the output)",
@@ -38743,7 +38749,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "reverb|M428|Frequency Shifter": {
    "model": "M428",
@@ -38821,7 +38828,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "monitoring|M475A|Stereo Monitor Module": {
    "model": "M475A",
@@ -41031,7 +41039,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "routing|RX-8|Router Inputs": {
    "model": "RX-8",
@@ -42981,7 +42990,8 @@
      "label": "Super panel 1 is LINE 1's (click: the next line)",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "coms|M7888|Super Panel": {
    "model": "M7888",
@@ -48437,7 +48447,8 @@
      "kind": "key",
      "key": "insert"
     }
-   ]
+   ],
+   "board": true
   },
   "sprockets|M411|Transcription Preamplifier": {
    "model": "M411",
@@ -48500,7 +48511,8 @@
      "label": "CLEAR",
      "kind": "key"
     }
-   ]
+   ],
+   "board": true
   },
   "discovery|M5202|MIDI": {
    "model": "M5202",
@@ -48957,6 +48969,349 @@
      "label": "RUN (lit: measuring; out: frozen)",
      "kind": "key",
      "key": "insert"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, TAI": {
+   "model": "M752G",
+   "name": "Timecode Generator, TAI",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "TC100 TAI RUN",
+     "kind": "key"
+    }
+   ],
+   "board": true
+  },
+  "ltc|M752G|Timecode Generator, 24 fps": {
+   "model": "M752G",
+   "name": "Timecode Generator, 24 fps",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752G 24 UTC LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 24 UTC RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 24 COMPUTER TIME LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 24 COMPUTER TIME RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 24 OFFSET: UTC plus",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 24 OFFSET LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 24 OFFSET RUN",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, 25 fps": {
+   "model": "M752G",
+   "name": "Timecode Generator, 25 fps",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752G 25 UTC LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 25 UTC RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 25 COMPUTER TIME LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 25 COMPUTER TIME RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 25 OFFSET: UTC plus",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 25 OFFSET LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 25 OFFSET RUN",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, 29.97 DF fps": {
+   "model": "M752G",
+   "name": "Timecode Generator, 29.97 DF fps",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752G 29.97 DF UTC LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 29.97 DF UTC RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 29.97 DF COMPUTER TIME LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 29.97 DF COMPUTER TIME RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 29.97 DF OFFSET: UTC plus",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 29.97 DF OFFSET LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 29.97 DF OFFSET RUN",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, 30 fps": {
+   "model": "M752G",
+   "name": "Timecode Generator, 30 fps",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752G 30 UTC LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 30 UTC RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 30 COMPUTER TIME LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 30 COMPUTER TIME RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 30 OFFSET: UTC plus",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 30 OFFSET LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 30 OFFSET RUN",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, 59.94 DF fps": {
+   "model": "M752G",
+   "name": "Timecode Generator, 59.94 DF fps",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752G 59.94 DF UTC LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 59.94 DF UTC RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 59.94 DF COMPUTER TIME LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 59.94 DF COMPUTER TIME RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 59.94 DF OFFSET: UTC plus",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 59.94 DF OFFSET LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 59.94 DF OFFSET RUN",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, 60 fps": {
+   "model": "M752G",
+   "name": "Timecode Generator, 60 fps",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752G 60 UTC LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 60 UTC RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 60 COMPUTER TIME LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 60 COMPUTER TIME RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 60 OFFSET: UTC plus",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 60 OFFSET LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 60 OFFSET RUN",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, 100 fps": {
+   "model": "M752G",
+   "name": "Timecode Generator, 100 fps",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752G 100 UTC LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 100 UTC RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 100 COMPUTER TIME LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 100 COMPUTER TIME RUN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 100 OFFSET: UTC plus",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 100 OFFSET LISTEN",
+     "kind": "key"
+    },
+    {
+     "label": "M752G 100 OFFSET RUN",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752G|Timecode Generator, SKOTEL": {
+   "model": "M752G",
+   "name": "Timecode Generator, SKOTEL",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "The face: the theme's colours / Skotel cream",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 1: 0",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 2: 0",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 3: 0",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 4: 0",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 5: 0",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 6: 0",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 7: 0",
+     "kind": "key"
+    },
+    {
+     "label": "thumbwheel 8: 0",
+     "kind": "key"
+    },
+    {
+     "label": "SET TIME: start from the thumbwheels",
+     "kind": "key"
+    },
+    {
+     "label": "RUN / HOLD",
+     "kind": "key"
+    },
+    {
+     "label": "TIME / DATE / ST309: TIME",
+     "kind": "key"
+    },
+    {
+     "label": "MODE: LINE",
+     "kind": "key"
+    },
+    {
+     "label": "POWER push on / off",
+     "kind": "key"
+    }
+   ]
+  },
+  "ltc|M752R|Timecode Reader": {
+   "model": "M752R",
+   "name": "Timecode Reader",
+   "tab": 1,
+   "controls": [
+    {
+     "label": "M752R receiver 1",
+     "kind": "key"
+    },
+    {
+     "label": "M752R receiver 2",
+     "kind": "key"
+    },
+    {
+     "label": "M752R in its own window: a big dot-matrix screen that scales (the address /tcr)",
+     "kind": "key"
+    },
+    {
+     "label": "TCRC, the compare, in its own window: both timecodes, the difference between them, their levels (the address /",
+     "kind": "key"
     }
    ]
   }
