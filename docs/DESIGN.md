@@ -37,8 +37,8 @@ else `http://localhost:8467`. `node tools/modular-check.mjs` fails on any other 
 ## 2. Modules
 
 1. **Only modules.** Every view below the POD-22 is a bay of Ward-Beck modules and nothing else (`MODULE-CONTRACT.md`).
-2. **Lettering.** Brand top left by theme (WBS, MXL, BWB on British Ward Beck, nothing on McCurdy), the real model number top right (never an
-   invented one: none known, none shown), what it does at the foot, on the screw's line: one line centred on the 3/4; too long, split either side of the screw on the 1/4 and 3/4 (" / " is the split; src/modules/foot-title.ts, 2026-12-06). Readouts are dot matrix, their names silk-screened in legend ink (the data tab's HUD).
+2. **Lettering.** Brand top left by theme (WBS, MXL, BWB on British Ward Beck, nothing on McCurdy), the model number top right (every face has one,
+   since 2026-12-17: a module with a network port has the port, M9875), what it does at the foot, on the screw's line: one line centred on the 3/4; too long, split either side of the screw on the 1/4 and 3/4 (" / " is the split; src/modules/foot-title.ts, 2026-12-06). Readouts are dot matrix, their names silk-screened in legend ink (the data tab's HUD).
 3. **Hardware.** Mini black Robertson cheese-head screws in an aluminium-edged hole (`--wbs-screw`); never Phillips
    or slotted. Ward-Beck is Canadian.
 4. **Keys are wink switches.** Out: two shutter blades meeting at a slit, the legend etched grey. Latched: the

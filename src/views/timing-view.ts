@@ -338,7 +338,7 @@ export class TimingView {
     const servers = TimingView.ntpServers(n);
     host.innerHTML = `
       <section class="wbs-mod tm-rx tm-ntp" ${NTP_W} title="NTP changeover: the servers in the order the clock falls back through, the one it is on lit">
-        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP</span></div>
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M123</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp tm-rx-heard${n.synchronized ? ' on' : ''}"><i></i>SYNC</span>
@@ -353,7 +353,7 @@ export class TimingView {
           ${(n.config ?? []).map((f: any) => row('file', String(f.file ?? '').split('/').pop(), `${f.file}\n${(f.lines ?? []).join('\n') || '(defaults: nothing set)'}`)).join('')}
           ${n.fix ? `<button type="button" class="wbs-key tm-ntp-fix" data-ntp-fix title="${esc(n.fix.title)}">${n.nrc ? 'POLL 45 s' : 'USE NRC'}</button>` : ''}
         </div>
-        <div class="wbs-mod-does">CHANGEOVER</div>
+        <div class="wbs-mod-does">NTP CHANGEOVER</div>
       </section>`;
   }
 
@@ -388,7 +388,7 @@ export class TimingView {
       const on = inUse(x);
       return `
       <section class="wbs-mod tm-rx tm-rx-ntp${on ? '' : ' tm-standby'}" ${NTP_W}${x === servers[0] ? ' data-rack-group="ntp" data-rack-group-name="NTP"' : ''} title="${esc(`NTP-RX: ${x.name} (${x.role})${on ? ', the server this machine takes its time from' : ', standing by'}`)}">
-        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>NTP-RX</span></div>
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M123R</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp tm-rx-heard${on && n.synchronized ? ' on' : ''}"><i></i>IN USE</span>
@@ -399,7 +399,7 @@ export class TimingView {
           ${row('frequency ppm', inUnit(st.frequency, 'ppm'), 1)}${row('leap', st.leap)}
           ${row('received', last.t ? (last.first ? 'earlier' : hms(last.t)) : '—')}` : standby(n.probes?.[x.name])}
         </div>
-        <div class="wbs-mod-does">${esc(x.role)}</div>
+        <div class="wbs-mod-does">${esc(x.role.replace(/^(NTP )?/, 'NTP-RX '))}</div>
       </section>`;
     }).join('');
     this.fitRows(host);
@@ -485,7 +485,7 @@ export class TimingView {
       const heard = !c.gone && c.online !== false;
       return `
       <section class="wbs-mod tm-rx${heard ? '' : ' tm-gone'}"${i ? '' : ` ${PTP_PAGE}`} title="${esc(`PTP-RX: clock ${id}${c.vendor ? ` (${c.vendor})` : ''} on ${ptpName(c)}${portOf(c) ? `, port ${portOf(c)}` : ''}`)}">
-        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>PTP-RX</span></div>
+        <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M319R</span></div>
         <div class="tm-rx-face">
           <div class="tm-rx-lamps">
             <span class="tm-rx-lamp${c.is_grandmaster && heard ? ' on' : ''}"><i></i>GM</span>

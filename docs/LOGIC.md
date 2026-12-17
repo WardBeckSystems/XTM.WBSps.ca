@@ -265,9 +265,9 @@ pub struct Param {
   COMPUTER (user, 2026-12-12: "these LOGIC programs should be called M5200 computer … a listing of dot matrix and the
   scroll wheel from the monitor should shuffle the list … pages of 5 at a time to select": five red dot-matrix lines of
   eight letters, the open one green, ARMED a green ring, SIMULATE a yellow one; the M475A's wheel under them turns a
-  page a 36° detent, a mouse-wheel notch or an arrow key, its LED ring lit to where the page is in the list), CONTROL
-  (PROGRAM NEW / NAME / GENERATE / DELETE, MODE OFF / SIMULATE / ARMED, PANIC, MIDI LEARN and OUT), BLOCKS (the
-  canvas, six wide) and LOG (two wide). A page opened on an empty
+  page a 36° detent, a mouse-wheel notch or an arrow key, its LED ring lit to where the page is in the list), then three M5205: LOGIC CONTROL
+  (PROGRAM NEW / NAME / GENERATE / DELETE, MODE OFF / SIMULATE / ARMED, PANIC, MIDI LEARN and OUT), LOGIC BLOCKS (the
+  canvas, six wide) and LOGIC LOG (two wide). A page opened on an empty
   canvas leaves nothing in the TAP: an empty program is sent with its first edit, and the blank one a fresh browser
   makes is dropped once the TAP's programs come (headless tests had left the TAP 31 blank PROGRAM 1s).
 - **"Show me the logic":** from any control's API card, a **LOGIC** key opens a read-only canvas of that control:
