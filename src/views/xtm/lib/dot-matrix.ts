@@ -68,7 +68,9 @@ function drawDots(text: string, x: number, y: number, pitch: number, onColor: st
       const rowBits = g[row] ?? 0;
       for (let col = 0; col < 5; col++) {
         const c = (rowBits >> (4 - col)) & 1 ? onColor : offColor;
-        d[c] = (d[c] ?? '') + `M${(cx + col * pitch).toFixed(1)} ${(y + row * pitch * tall).toFixed(2)}h0`;
+        // h0.01, not h0: under CSS zoom (the router's fitted parts) Firefox and Safari smear a zero-length round cap into
+        // a streak (user, 2026-12-17: "sometimes in firefox and safari it shadowes weirdly"); a hundredth is unseen.
+        d[c] = (d[c] ?? '') + `M${(cx + col * pitch).toFixed(1)} ${(y + row * pitch * tall).toFixed(2)}h0.01`;
       }
     }
   }
@@ -83,7 +85,7 @@ function drawDots(text: string, x: number, y: number, pitch: number, onColor: st
 export const DM_LIT = 1.35;
 
 /**
- * Gives one path for each colour, with dots of radius r (zero-length strokes with round caps). Transparent dots are
+ * Gives one path for each colour, with dots of radius r (strokes a hundredth long with round caps). Transparent dots are
  * not drawn; the dots in colour `lit` are DM_LIT times larger. Why: drawDots makes one element for each colour, not one for each dot.
  */
 export function dotPaths(d: Record<string, string>, r: number, lit?: string): string {
