@@ -47,8 +47,8 @@ export interface InsertFace {
   groups: { title: string; ctls: Ctl[] }[];
   /** The lamps that the meters light: [meter key, legend, colour]. */
   lamps?: [string, string, 'green' | 'amber' | 'red'][];
-  /** The module starts a new rack (rack-ratio.ts data-rack-break="rack"). */
-  rackBreak?: boolean;
+  /** The module starts a new rack (rack-ratio.ts data-rack-break="rack"). 'page': a tab of its own, where a tab holds more racks than one. */
+  rackBreak?: boolean | 'page';
   /**
    * How many modules wide it is (default 1; its panel's `w` that many module widths, 55.49 mm each). Why: a module whose
    * function needs more room (the M462P's 32 bands and their curve, 2 wide; DSP audit 2026-12-13: "PEQ / GEQ / MTX may

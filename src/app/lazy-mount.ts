@@ -26,6 +26,7 @@
  */
 
 import { onShown } from '../modules/visible-loop';
+import { sayFailed, sayLoading } from './view-wait';
 
 /** A build: it makes the view in el. It gives a Promise when it loads the view's code first (import()); other values are not used. */
 type Build = (el: HTMLElement) => unknown;
@@ -53,7 +54,9 @@ export function mountLater(el: HTMLElement | null, build: Build, load?: () => Pr
 
 /**
  * Runs the kept build of el, one time. Sends 'stage-mounted' on el after the build. Does nothing for a built el.
- * When the build gives a Promise, 'stage-mounted' is sent when the Promise ends (resolved or rejected).
+ * When the build gives a Promise, 'stage-mounted' is sent when the Promise ends. Until then the empty stage says
+ * LOADING after 1 s (view-wait.ts). When the code does not load, the stage says so, with a key that tries again:
+ * 'stage-mounted' then waits for the try that succeeds.
  *
  * Why: the switcher builds a stage before it shows it, so that no frame shows an empty rack. A view whose code is
  * loaded with import() (#100) shows its rack when the code is in (a local fetch from the Tap or the site).
@@ -69,18 +72,27 @@ export function mountNow(el: Element | null): void {
     performance.mark('xtm-mounted', { detail: el.id });
     el.dispatchEvent(new CustomEvent('stage-mounted'));
   };
-  let out: unknown;
-  try {
+  const run = () => {
     const css = cssWait();
-    out = css ? css.then(() => job.build()) : job.build();
-  } catch (e) {
-    end();
-    throw e;
-  }
-  if (out instanceof Promise) {
+    let out: unknown;
+    try {
+      out = css ? css.then(() => job.build()) : job.build();
+    } catch (e) {
+      end();
+      throw e;
+    }
+    if (!(out instanceof Promise)) { end(); return; }
     loading.add(el);
-    out.catch((e) => console.error(`XTM: the view of #${el.id} did not load`, e)).finally(end);
-  } else end();
+    const quiet = sayLoading(el as HTMLElement, css);
+    out.then(() => { quiet(); end(); }, (e) => {
+      quiet();
+      console.error(`XTM: the view of #${el.id} did not load`, e);
+      // A build that failed after it made modules: they stay, and a second build would make them twice.
+      if (el.querySelector('.wbs-mod')) end();
+      else sayFailed(el as HTMLElement, run);
+    });
+  };
+  run();
 }
 
 /**

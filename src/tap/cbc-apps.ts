@@ -11,7 +11,7 @@
  * Used by: src/tap/main.ts.
  * - Each face: UP (the application answers) and RUN lamps, its rings and keys, and OPEN (its own page in a new window).
  * - A failed command shows as the yellow dot alarm on a screen of its face.
- * - MXL INFO is the X701, as the MXL check. The other model slots are empty: the owner gives model numbers. The port shows in the tooltip of the slot.
+ * - The model number is X and the port of the application (X9600): every MXL number starts with X.
  * - One read of /api/cbc/status each 2 s, only while a face shows (lazy off screen).
  */
 import { ShownTimer } from '../modules/visible-loop';
@@ -70,7 +70,7 @@ function appFace(name: App, port: number, label: string): string {
         <button type="button" class="wbs-key" data-cbc="wr-stop" title="STOP the receiver">STOP</button></div></div>`;
   }
   return `<section class="wbs-mod wr-tapface tap-cbc" data-app="${name}" aria-label="${label}">
-    <div class="wbs-mod-top"><span>CBC</span><i class="wbs-screw"></i><span title="${label} :${port}">${name === 'info' ? 'X701' : ''}</span></div>
+    <div class="wbs-mod-top"><span>CBC</span><i class="wbs-screw"></i><span title="${label} :${port}">X${port}</span></div>
     <div class="wbs-mod-grp wr-tapface-lamps tap-lamp-row">${lampHtml('up', 'UP')}${run}</div>
     ${body}
     ${name === 'generator' ? screenHtml('note') : ''}

@@ -1,0 +1,14 @@
+/* Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* LOADING on the empty bucket of a view whose code is not in yet, or DID NOT LOAD and its key (src/app/view-wait.ts).
+   Why absolute: it takes no room, so the modules come to the same place with or without it. :where(): a stage that has
+   a position of its own keeps it. */
+:where(.view-waits) { position: relative; }
+.view-wait {
+  position: absolute; z-index: 5; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 8px; padding: 5px 7px;
+  border-radius: 3px; background: #101215; box-shadow: 0 0 0 1px #383d47, 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.view-wait .dm-name { flex: none; width: calc(var(--dm-cols) * 14px); max-width: none; cursor: default; }
+.view-wait .wbs-key { flex: none; min-width: 96px; height: 32px; font-size: 12px; }
+/* one view over two buckets (the APK look): the middle of the top one, not under the band between them */
+.apk-span > .view-wait { top: 25%; }
