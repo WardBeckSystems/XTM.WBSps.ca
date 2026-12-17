@@ -34,6 +34,17 @@
         "uk": "Ось це справді змусило мене замислитися… робить близько 1000 речей, яких цей відеохлопець (я) не розуміє… Яким буде світ, коли розумні люди… створюють таке й віддають це за чайові?"
       },
       "full": "Okay, so.... many of us have seen demos of someone's vibe-coded project. I've made a couple myself that I'm pretty proud of, including the IPMX registry.\n\nBut this one truly gave me pause: https://lnkd.in/gsid3P8k\n\nIt's a full on mixing console, intercom, audio processing (many modules), analyzer... takes in MXL, NDI, 2110-30 (and -40 for real time speech to text across all inputs, including intercom), and does about 1000 things that this video guy (me) does not understand.\n\nI'm sure there are warts and blind spots and limitations. But, as an example of where software development is headed, this one has me thinking. What's the world like when smart people that are motivated by passion and a love of whatever it is they're into are able to crank out work like this and give it away for tips?"
+    },
+    {
+      "quote": "Interesting… is this a conglomerate of different audio meter GUIs or do they actually measure things? Ok… just found how to activate the mic! Ok… wow. Landscape mode reveals much more! Just installed the App… WTF! Crazy awesome.",
+      "by": "Rob",
+      "date": "2026-12-17",
+      "in": {
+        "fr": "Intéressant… est-ce un assemblage de différentes interfaces de vumètres, ou est-ce qu'ils mesurent vraiment quelque chose ? Ok… je viens de trouver comment activer le micro ! Ok… wow. Le mode paysage en montre bien plus ! Je viens d'installer l'appli… WTF ! Complètement génial.",
+        "de": "Interessant… ist das ein Sammelsurium verschiedener Audio-Meter-Oberflächen, oder messen die wirklich etwas? Ok… gerade herausgefunden, wie man das Mikrofon einschaltet! Ok… wow. Im Querformat sieht man viel mehr! Gerade die App installiert… WTF! Irre genial.",
+        "nl": "Interessant… is dit een verzameling van verschillende audiometer-interfaces, of meten ze echt iets? Ok… net ontdekt hoe je de microfoon aanzet! Ok… wow. In liggende stand zie je veel meer! Net de app geïnstalleerd… WTF! Waanzinnig gaaf.",
+        "uk": "Цікаво… це збірка різних інтерфейсів аудіометрів, чи вони справді щось вимірюють? Гаразд… щойно знайшов, як увімкнути мікрофон! Гаразд… ого. У горизонтальному режимі видно набагато більше! Щойно встановив застосунок… WTF! Шалено круто."
+      }
     }
   ]
 }
