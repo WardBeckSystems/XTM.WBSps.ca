@@ -19,11 +19,14 @@
  *   io       { in, out }: audio, data or none
  *   guide    the steps (the rule: tools/check-module-cards.mjs)
  *
+ * Where the files are: in each module repo, in the repos inside those (Places/PLACE.*, CM-1 to CM-7, Microcom-Simulator),
+ * and in the XTM itself (module.json at its root) for the faces that src/ draws and that belong to no module repo.
+ *
  * Which card a face has (cardFor): the cards with its model number; if there are none, those with the number without
- * its last digits (DA 3 → DA, TCG24 → TCG). Of these, the one whose `foot` (or, with no model number, whose `name`) is
+ * its copy at the end, digits or one letter (DA 3 → DA, TCG24 → TCG, M752U B → M752U). Of these, the one whose `foot` (or, with no model number, whose `name`) is
  * the text at the foot, the numbers at its end left out; the one of its own view first. Else the one without `foot`.
  *
- * Reads:   .gitmodules; each module repo's module.json
+ * Reads:   .gitmodules, also of the module repos; each module.json; with a repo name also public/module-lineage.json
  * Writes:  public/module-cards.json: { "modules": [ card + "repo": "WardBeckSystems/X.WBSps.ca" ] }
  * Status:  active
  * Rerun:   safe: writes the same file again
@@ -32,6 +35,9 @@
  * Usage:
  *     node tools/build-module-cards.mjs            # write public/module-cards.json
  *     node tools/build-module-cards.mjs --check    # write nothing; exit 1 when the file is not up to date
+ *     node tools/build-module-cards.mjs --check Trim CLD.WBSps.ca   # write nothing; only the cards of these repos: their
+ *                                                  # form, their links in this checkout and the rule of the guides
+ *     node tools/build-module-cards.mjs --help
  *
  * Related: tools/check-module-cards.mjs, docs/MODULE-PCB.md
  */
@@ -43,9 +49,15 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = 'public/module-cards.json';
 
-/** The module repos of the XTM: the folder here and its name on GitHub (owner/name). */
+/** The repos that have a module.json: the folder here and the name on GitHub (owner/name). The XTM itself is the last. */
 export function moduleRepos(root = ROOT) {
-  const get = (re) => execFileSync('git', ['config', '-f', join(root, '.gitmodules'), '--get-regexp', re], { encoding: 'utf8' }).trim().split('\n').map((l) => {
+  const own = { path: '.', repo: 'WardBeckSystems/XTM.WBSps.ca' };
+  return [...submodules(root).flatMap((r) => [r, ...(existsSync(join(root, r.path, '.gitmodules')) ? submodules(join(root, r.path)).map((s) => ({ ...s, path: join(r.path, s.path) })) : [])]), own];
+}
+
+/** The submodules of one repo: the folder in it and the name on GitHub. */
+function submodules(dir) {
+  const get = (re) => execFileSync('git', ['config', '-f', join(dir, '.gitmodules'), '--get-regexp', re], { encoding: 'utf8' }).trim().split('\n').map((l) => {
     const at = l.indexOf(' '), key = l.slice(0, at);
     return [key.slice('submodule.'.length, key.lastIndexOf('.')), l.slice(at + 1)];
   });
@@ -61,7 +73,7 @@ export function cardFor(cards, face) {
   const model = String(face.model ?? '').trim();
   const has = (m) => cards.filter((c) => (c.model ?? '') === m);
   let list = has(model);
-  if (model && !list.length) list = has(model.replace(/[ -]?\d+$/, ''));
+  if (model && !list.length) list = has(model.replace(/(?:[ -]?\d+|[ -][A-Z])$/, ''));
   const foot = footKey(face.foot);
   const feet = (c) => (c.foot ? [c.foot].flat() : model ? [] : [c.name]).map(footKey);
   const hit = list.filter((c) => feet(c).includes(foot));
@@ -93,16 +105,37 @@ export function readCards(root = ROOT) {
 /** The text of public/module-cards.json: one card on a line, so that a change of one card is a change of one line. */
 export const cardsText = (modules) => `{"modules": [\n${modules.map((m) => JSON.stringify(m)).join(',\n')}\n]}\n`;
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { modules, missing } = readCards();
-  const text = cardsText(modules), file = join(ROOT, OUT);
-  for (const m of missing) console.warn(`  ${m.path}: ${m.why}`);
-  if (process.argv.includes('--check')) {
-    const same = existsSync(file) && readFileSync(file, 'utf8') === text;
-    console.log(same ? `${OUT} is up to date (${modules.length} cards)` : `${OUT} is out of date: run node tools/build-module-cards.mjs`);
-    process.exitCode = same ? 0 : 1;
+async function main() {
+  const args = process.argv.slice(2), check = args.includes('--check'), names = args.filter((a) => !a.startsWith('-'));
+  if (args.includes('--help') || args.includes('-h') || (names.length && !check)) {
+    console.log(`usage: node tools/build-module-cards.mjs                  write ${OUT}
+       node tools/build-module-cards.mjs --check          write nothing: is ${OUT} up to date?
+       node tools/build-module-cards.mjs --check Repo...  write nothing: are the cards of these repos right?`);
+    process.exitCode = args.some((a) => /^-?-h/.test(a)) ? 0 : 2;
+  } else if (names.length) {
+    const { repoFaults } = await import('./check-module-cards.mjs'); // (that file imports this one)
+    const low = (t) => t.replace(/\/$/, '').split('/').pop().toLowerCase();
+    for (const n of names) {
+      const r = moduleRepos().find((x) => [low(n), `${low(n)}.wbsps.ca`].includes(low(x.path === '.' ? x.repo : x.path)));
+      if (!r) { console.log(`✘ ${n}: not a module repo`); process.exitCode = 1; continue; }
+      const { cards, faults } = repoFaults(r);
+      if (faults.length) process.exitCode = 1;
+      console.log([`${faults.length ? '✘' : '✔'} ${r.path}: ${cards.length} card${cards.length === 1 ? '' : 's'}`, ...faults.map((f) => `    ${f}`)].join('\n'));
+    }
   } else {
-    writeFileSync(file, text);
-    console.log(`${OUT}: ${modules.length} cards${missing.length ? `, ${missing.length} repos without one` : ''}`);
+    const { modules, missing } = readCards();
+    const text = cardsText(modules), file = join(ROOT, OUT);
+    for (const m of missing) console.warn(`  ${m.path}: ${m.why}`);
+    if (check) {
+      const same = existsSync(file) && readFileSync(file, 'utf8') === text;
+      console.log(same ? `${OUT} is up to date (${modules.length} cards)` : `${OUT} is out of date: run node tools/build-module-cards.mjs`);
+      process.exitCode = same ? 0 : 1;
+    } else {
+      writeFileSync(file, text);
+      console.log(`${OUT}: ${modules.length} cards${missing.length ? `, ${missing.length} repos without one` : ''}`);
+    }
   }
 }
+
+// (no await here: check-module-cards.mjs, which main loads, waits for this file)
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
