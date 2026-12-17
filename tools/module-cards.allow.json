@@ -27,6 +27,5 @@
   { "card": "M319R", "view": "timing", "why": "drawn only with a Tap: the page of this check has none" },
   { "card": "M405", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "M433", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
-  { "card": "POD-22", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
-  { "card": "M417", "view": "level", "why": "the face is made, but no bucket of the XTM holds it yet" }
+  { "card": "POD-22", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" }
 ]
