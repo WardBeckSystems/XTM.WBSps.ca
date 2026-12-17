@@ -245,10 +245,11 @@ export async function openLook(chrome, base, look, reducedMotion, size = SIZE) {
     const t0 = Date.now();
     let last = '', since = t0, same = 0;
     for (;;) {
-      // (each look at the layout waits for an idle page, after every idle task queued before it: racks are built in those)
-      const now = await run(`(async()=>{await new Promise(r=>requestIdleCallback(r,{timeout:200}));${LOOKS_PAGE}
+      // (each look at the layout waits for an idle page, after every idle task queued before it: racks are built in those.
+      // 3 s: with 200 ms a busy machine was measured before its last modules were built)
+      const now = await run(`(async()=>{await new Promise(r=>requestIdleCallback(r,{timeout:3000}));${LOOKS_PAGE}
         const s=document.getElementById(${JSON.stringify(VIEWS[view])});
-        if(document.readyState!=='complete'||document.fonts.status!=='loaded'||!s||!s.childElementCount||!LOOKS_PAGE.shown(s))return '';
+        if(document.readyState!=='complete'||document.fonts.status!=='loaded'||!s||!s.childElementCount||!LOOKS_PAGE.shown(s)||s.classList.contains('view-waits'))return '';
         return JSON.stringify(LOOKS_PAGE.controls())})()`).catch(() => '');
       if (!now || now !== last || loading.size) { last = now; since = Date.now(); same = 0; }
       else if (++same >= REST_LOOKS && Date.now() - since >= REST_MS) break;
