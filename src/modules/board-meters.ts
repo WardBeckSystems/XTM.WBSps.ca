@@ -51,6 +51,12 @@ const get = async <T>(path: string): Promise<T | null> => {
   const r = await fetch(`${tapBase()}${path}`, { cache: 'no-store' });
   return r.ok ? r.json() as Promise<T> : null;
 };
+/**
+ * Gives the two levels (dBFS) that the page itself hears: its dBFS L and R while its frames carry a signal, else silence.
+ * Why: the page's meters rest at -60 dBFS before the first frame (a flow that brings no samples); a board of a module that
+ * lives only in the page (VU, PPM, POD-22, the scanalyzers) must say SILENT then, not a level (XTM #165).
+ */
+export const pageHeard = (l: { dbfs: readonly number[]; hasAudio: boolean }): [number, number] => (l.hasAudio ? [l.dbfs[0] ?? -120, l.dbfs[1] ?? -120] : [-120, -120]);
 /** Puts 2 before 10. */
 const natural = (a: Device, b: Device) => a.id.localeCompare(b.id, 'en', { numeric: true });
 

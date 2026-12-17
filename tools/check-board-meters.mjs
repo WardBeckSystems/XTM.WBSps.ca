@@ -8,6 +8,8 @@
  *   signal   a level shows no word, also when the module says that it is not on
  *   wide     an output that its module made again with more channels gets its pages
  *   zone     a module of a place finds its device by the flow that its face carries (M495)
+ *   page     a module that lives only in the page (VU, PPM, the scanalyzers) says SILENT over the page's meters at rest
+ *            (-60 dBFS before the first frame, no signal), and shows a level with a signal
  *
  * Why: user: each board has an IN and an OUT meter that tells the truth (#165). Runs the file in Node with jsdom and a
  * fake fetch (no browser, no Tap). tools/check-module-pcb.mjs checks the boards in Chrome.
@@ -41,7 +43,7 @@ globalThis.fetch = w.fetch = async (url) => {
 };
 
 const out = await build({ input: 'src/modules/board-meters.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
-const { BoardMeters } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
+const { BoardMeters, pageHeard } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;
 const check = (name, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${more ? ` (${more})` : ''}`); if (!ok) bad++; };
@@ -68,4 +70,10 @@ check('signal: no word over a level', s.i.state === '' && s.o.state === '', `${s
 width = 12;
 s = await sides();
 check('wide: 12 channels are two pages', s.o.pages === 2 && s.o.dbs.length === 8, `${s.o.pages} pages`);
+/** The IN of a page meter (card meter: 'page') over the page's levels `l`. */
+const pageIn = (l) => new BoardMeters({ model: 'M405', name: 'VU', engine: null, io: { in: 'audio', out: 'none' }, meter: 'page' }, 1, null, () => {}, [], () => [], () => ({ online: true, in: pageHeard(l), out: null, from: 'MXL FLOW', to: '' })).side('in');
+s = { i: pageIn({ dbfs: [-60, -60, -60, -60], hasAudio: false }) };
+check('page: the page at rest says SILENT', s.i.state === 'SILENT', s.i.state || `${s.i.dbs}`);
+s = { i: pageIn({ dbfs: [-18, -18, -12, -120], hasAudio: true }) };
+check('page: a signal shows its level', s.i.state === '' && s.i.dbs[0] === -18, s.i.state);
 process.exit(bad ? 1 : 0);

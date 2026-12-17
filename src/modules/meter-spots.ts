@@ -20,6 +20,7 @@ import { channels51 } from '../audio/engine/surround';
 import { MH, MW, MX, MYc } from '../views/xtm/layout/wbs-layout';
 import { mxlSquareGeom } from '../views/xtm/meter/mxl-square';
 import { boardSource, type Extra } from './board-parts';
+import { pageHeard } from './board-meters';
 
 /** A place: the model number and the name of its meter, its name in the address, and its box on the screen (null: the meter does not show). */
 interface Spot { model: string; say: string; id: string; copy: number; card?: string; box: () => DOMRect | null; el?: HTMLElement }
@@ -73,8 +74,8 @@ const spots: Spot[] = [
 const six: Extra = {
   parts: () => ({}),
   levels: () => {
-    // (with no source on the page its levels rest over silence: only the Tap or a flow can feed the strip then)
-    const on = audio.sourceType !== 'none', d = on ? audio.getLevels().dbfs : [-120, -120] as const, db = channels51(d[0], d[1]);
+    // (with no source on the page, or no signal in its frames, its levels rest over silence: only the Tap or a flow can feed the strip then)
+    const on = audio.sourceType !== 'none', d = on ? pageHeard(audio.getLevels()) : [-120, -120] as const, db = channels51(d[0], d[1]);
     return { online: true, in: on || db.some((v) => v > -120) ? db : null, from: 'L R C LFE Ls Rs', to: '' };
   },
 };

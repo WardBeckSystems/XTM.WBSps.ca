@@ -27,7 +27,7 @@ import { setDotName } from '../views/xtm/lib/dot-name';
 import { board, boardAddress, heldOf, type Extra, type Part } from './board-parts';
 import { backHtml, type Lineage } from './board-back';
 import { audio } from '../audio/audio-engine';
-import { BoardMeters, type Card, type Param, type Side } from './board-meters';
+import { BoardMeters, pageHeard, type Card, type Param, type Side } from './board-meters';
 import { pcbOf, screen } from './deep-panel';
 import { installKnobDefs, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
@@ -102,7 +102,7 @@ const section = (part: string, units: number, label: string, body: string, foot:
 
 /** What the page itself hears now (the modules that live only in the page meter it). */
 function pageLevels() {
-  const l = audio.getLevels(), on = audio.sourceType !== 'none', d = [l.dbfs[0], l.dbfs[1]], name = { none: '', mic: 'AUDIO DEVICE', system: 'SYS AUDIO', test: 'TEST TONE', mxl: 'MXL FLOW' }[audio.sourceType] ?? '';
+  const on = audio.sourceType !== 'none', d = pageHeard(audio.getLevels()), name = { none: '', mic: 'AUDIO DEVICE', system: 'SYS AUDIO', test: 'TEST TONE', mxl: 'MXL FLOW' }[audio.sourceType] ?? '';
   return { online: true, in: on ? d : null, out: on ? d : null, from: name, to: name };
 }
 
