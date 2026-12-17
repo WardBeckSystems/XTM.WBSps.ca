@@ -79,7 +79,7 @@ in its slot, so the list is in one place.
 | Slot | Face | Home | Reads |
 |---|---|---|---|
 | `tx8` | TX-8 transmitters (one bank, the first eight) | `WebRouter/src/tx8.ts` | `/api/aes67` |
-| — | ABS-16 Bit Spitter SET | `Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts` | `/api/bitspitters`, `/api/bitspitter/…` |
+| — | M452S Bit Spitter SET | `Generators.WBSps.ca/web/views/bit-spitter-set-panel.ts` | `/api/bitspitters`, `/api/bitspitter/…` |
 | — | ARP (arpeggio) | `Generators.WBSps.ca/web/views/arpeggio-panel.ts` | `/api/arpeggio` |
 | `sound` | Sound server | `WebRouter/src/sound-face.ts` | `/api/sound` |
 | `profile` | Profile (a key per profile, POST on a push) | `WebRouter/src/profile-face.ts` | `/api/profile` |
@@ -176,7 +176,7 @@ past 1.5 MB, or the page asks another origin. The Tap's self-test checks the emb
    the NMOS toolkit … a button an an IS-12 and IS-07 module", "an NMOS-04 and 05 rack... each needs a listing of all
    things found"). The NMOS TOOLKIT key is `mountToolkit(el)` from `NMOS-IS-04.WBSps.ca/web/toolkit.ts`, never a copy;
    a face that redraws its module mounts it again after each drawing (keys that leave the page are dropped). The
-   Discovery bay's NMOS tabs run IS-04, IS-05, IS-07, IS-12; IS-04 and IS-05 list in M498s of 8 rows with BACK / NEXT
+   Discovery bay's NMOS tabs run IS-04, IS-05, IS-07, IS-12; IS-04 (N9012) and IS-05 (N705) list in modules of 8 rows with BACK / NEXT
    (`nmosModule`, `nmosRow`), and only the page shown is read.
 17. **Everything has a BCP-008 traffic light** (NMOS-BCP-008.WBSps.ca; user, 2026-12-12: "generate a statuse for each
    reciver each transmitter", "and each module", "also what rack is on screen"). The Tap's GENERATOR gives every router
@@ -221,7 +221,7 @@ Every module's model number (`.wbs-mod-top > span:last-child`) **held** (0.6 s) 
 (`src/modules/module-page.ts`, user 2026-12-10): the back end (its card edge, every contact from the module repo's
 `RTO.json`, rails, straps, a back photo where the archive has one), its page and repo on the WBSps.ca archive, the
 console series it came from and every console it is found in. A model number with a hold of its own (`data-hold`:
-deep settings, the M470R microphone, TC-R) keeps it, and that panel carries a `[data-module-page="<model>"]` key
+deep settings, the M470R microphone, M752R) keeps it, and that panel carries a `[data-module-page="<model>"]` key
 (BACK END) instead. Data: `public/module-lineage.json`, written by WBSps.ca `tools/module_lineage.py`; rerun it when
 module or console repos change. Nothing to add per module: a new face with a model number gets its page.
 
