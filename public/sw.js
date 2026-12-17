@@ -6,6 +6,11 @@
 // local copy, then the network copy is fetched in the background and compared with the
 // stored one. If it changed, the new version is stored (and its new assets pre-fetched) and
 // the page is told an update is ready; it is used on the next load.
+//
+// Google Drive (user, 2026-12-17): drive-files.json (written by deploy.py) names each file's copy on Drive with its
+// SHA-256. A file in that list is fetched from Drive through the Drive API and checked; a slow, refused or wrong
+// answer falls back to the site's own copy, so Drive cannot take the console down. A file stored from Drive carries
+// the header X-WBS-From: drive; the page asks which (message xtm-source?) to light the gear's centre.
 
 const CACHE = 'wbs-xtm-app';
 const SHELL = [
@@ -20,11 +25,76 @@ const SHELL = [
   './meter-processor.js',
 ];
 
+const DRIVE_WAIT_MS = 3000;
+let driveList = null;
+
+/** The list of files on Drive, read once per worker and again after a new version. Empty when there is none. */
+async function loadDriveList() {
+  if (!driveList) {
+    driveList = fetch(new URL('./drive-files.json', self.registration.scope).href, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (j && j.key && j.files ? j : { files: {} }));
+  }
+  return driveList;
+}
+
+const MIME = { js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json',
+  wasm: 'application/wasm', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp',
+  pdf: 'application/pdf', woff2: 'font/woff2', wav: 'audio/wav', mp3: 'audio/mpeg', html: 'text/html' };
+
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** One file from Drive, checked against its SHA-256; null when it is not on Drive or Drive fails. */
+async function viaDrive(url) {
+  const list = await loadDriveList();
+  const rel = decodeURIComponent(url.pathname.slice(new URL('./', self.registration.scope).pathname.length));
+  const f = list.files[rel];
+  if (!f) return null;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), DRIVE_WAIT_MS);
+  try {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${list.key}`,
+      { signal: stop.signal, credentials: 'omit' });
+    clearTimeout(timer); // the wait is for the first answer; a big file may take longer to arrive
+    if (!r.ok) return null;
+    const body = await r.arrayBuffer();
+    if (body.byteLength !== f.size || hex(await crypto.subtle.digest('SHA-256', body)) !== f.sha256) return null;
+    const type = MIME[rel.split('.').pop().toLowerCase()] || 'application/octet-stream';
+    return new Response(body, { headers: { 'Content-Type': type, 'X-WBS-From': 'drive' } });
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Fetches a file and stores it: from Drive when the list has it, else from the site. */
+async function store(cache, u) {
+  const href = new URL(u, self.registration.scope).href;
+  const res = (await viaDrive(new URL(href))) || await fetch(new Request(href, { cache: 'reload' }));
+  if (res.ok) await cache.put(href, res);
+}
+
+/** Where the page's files came from: the hashed files stored now, counted by source. */
+async function source() {
+  const cache = await caches.open(CACHE);
+  let drive = 0, site = 0;
+  for (const r of await cache.keys()) {
+    if (!isHashedAsset(new URL(r.url))) continue;
+    const res = await cache.match(r);
+    if (res && res.headers.get('X-WBS-From') === 'drive') drive++; else site++;
+  }
+  return { drive, site };
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'xtm-source?' && event.ports[0]) source().then((s) => event.ports[0].postMessage(s));
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
       .then(async (c) => {
-        await Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+        await Promise.all(SHELL.map((u) => store(c, u).catch(() => {})));
         // Also store the page's own hashed script/stylesheet so the very next load works offline
         const page = await c.match(new URL('./', self.registration.scope).href);
         if (page) {
@@ -32,7 +102,7 @@ self.addEventListener('install', (event) => {
           // a src= or href=, or a quoted address in an inline script: the main sheet, the tail, the critical sheet
           // and the themes are written by index.html xtmThemeCss from window.XTM_* (#45)
           const assets = [...html.matchAll(/"(\.\/assets\/[^"]+)"/g)].map((m) => m[1]);
-          await Promise.all(assets.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+          await Promise.all(assets.map((u) => store(c, u).catch(() => {})));
         }
       })
       .then(() => self.skipWaiting())
@@ -78,9 +148,10 @@ async function revalidatePage(req) {
   if (freshText === storedText) return; // unchanged
 
   const assets = [...freshText.matchAll(/"(\.\/assets\/[^"]+)"/g)].map((m) => new URL(m[1], key).href);
-  await Promise.all(assets.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+  driveList = null; // the new version has its own list
+  await Promise.all(assets.map((u) => store(cache, u).catch(() => {})));
   for (const u of ['./meter-dsp.js', './meter-dsp.wasm', './meter-processor.js', './manifest.json']) {
-    await cache.add(new Request(new URL(u, key).href, { cache: 'reload' })).catch(() => {});
+    await store(cache, u).catch(() => {});
   }
   await cache.put(key, new Response(freshText, { headers: fresh.headers }));
   await cache.put(new URL('./index.html', key).href, new Response(freshText, { headers: fresh.headers }));
@@ -101,6 +172,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return; // the browser checks the worker itself
   if (url.pathname.endsWith('/version.json')) return; // update check: always from the network
+  if (url.pathname.endsWith('/drive-files.json')) return; // the list of files on Drive: always from the site
 
   // Page: serve stored copy at once, compare with the network in the background
   if (isPage(req, url)) {
@@ -139,7 +211,7 @@ self.addEventListener('fetch', (event) => {
       }
       return hit;
     }
-    const res = await fetch(req);
+    const res = (await viaDrive(url)) || await fetch(req);
     if (res.ok) cache.put(req, res.clone());
     return res;
   })());

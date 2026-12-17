@@ -10,8 +10,16 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   (tools/module-test.mjs --golden) before anything is uploaded. A face that differs stops the deploy, with the
   module's name; dist/ and the version stay as they were.
 - Verifies remote deployment over HTTPS.
-- Keeps every release on Google Drive: releases/<date> <time> v<version>/, a new folder each time. Nothing there is
-  ever overwritten or deleted. A Drive fault does not undo the deploy; --drive-only sends the release again.
+- Google Drive first, then the site (user, 2026-12-17: "deploy the site on google drive then connect it to the FTPS"):
+  1. the tested build goes to its own folder on Drive, releases/<date> <time> v<version>/, and is compared there.
+     Nothing there is ever overwritten or deleted.
+  2. drive-files.json is written into dist/: each file's Drive ID, size and SHA-256, and the API key
+     (XTM_DRIVE_KEY, limited to our addresses and the Drive API).
+  3. the FTPS upload sends dist/ with that list. That connects the site to Drive: sw.js loads the app's files from
+     Drive, checks each SHA-256, and takes the site's own copy if Drive is slow, blocked or wrong. The gear's centre
+     is green when the files came from Drive, red when they came from the site.
+  A Drive fault does not stop the deploy: the list is empty and the site serves itself. --drive-only sends the
+  release to Drive again (then deploy again to connect it).
 
 Usage:
   python3 deploy.py                      # Deploy to remote server
@@ -230,8 +238,48 @@ DRIVE_REMOTE = os.environ.get('XTM_DRIVE_REMOTE', 'APK Google Drive')
 DRIVE_FOLDER = '1t2rHWwb6wPE-PA-AnTOWEEEiD62JL4zH'
 
 
-def keep_on_drive(dist: Path) -> bool:
-    """Copies a release to its own dated folder on Google Drive and compares it there. True when it is complete.
+# Never from Drive: the page, the worker, the version check, the list itself and the server's settings
+DRIVE_NEVER = {'index.html', 'sw.js', 'version.json', 'drive-files.json', '.htaccess', 'controls.html',
+               'os-audio-bridge.html', 'manifest.json'}
+
+
+def write_drive_list(dist: Path, folder: str | None) -> int:
+    """Writes dist/drive-files.json: path -> Drive ID, size, SHA-256 for every file of the release folder on Drive.
+
+    Each file is compared with dist/ here too: a file whose size or SHA-256 differs is left out (the site serves it).
+    No folder, or no key: an empty list, and the site serves itself. Returns the number of files listed.
+    """
+    import hashlib
+    key = os.environ.get('XTM_DRIVE_KEY', '').strip() or None
+    files = {}
+    if folder:
+        res = subprocess.run(['rclone', 'lsjson', '-R', '--hash', '--files-only', f"{DRIVE_REMOTE}:{folder}",
+                              '--drive-root-folder-id', DRIVE_FOLDER], capture_output=True, text=True, timeout=600)
+        if res.returncode != 0:
+            print(f"⚠ WARNING: no Drive list ({res.stderr.strip()[-300:]}); the site serves itself", file=sys.stderr)
+        else:
+            for e in json.loads(res.stdout):
+                path = e['Path']
+                sha = (e.get('Hashes') or {}).get('sha256')
+                local = dist / path
+                if path in DRIVE_NEVER or not sha or not e.get('ID') or not local.is_file():
+                    continue
+                if local.stat().st_size != e['Size'] or hashlib.sha256(local.read_bytes()).hexdigest() != sha:
+                    continue
+                files[path] = {'id': e['ID'], 'size': e['Size'], 'sha256': sha}
+    if not key:
+        print("⚠ Google Drive: no XTM_DRIVE_KEY, so the site serves itself (the gear's centre is red)", file=sys.stderr)
+    version = json.loads((dist / 'version.json').read_text(encoding='utf-8')).get('version')
+    (dist / 'drive-files.json').write_text(json.dumps(
+        {'version': version, 'folder': folder, 'key': key, 'files': files if key else {}},
+        separators=(',', ':')) + '\n', encoding='utf-8')
+    print(f"✔ drive-files.json: {len(files) if key else 0} files from Google Drive")
+    return len(files) if key else 0
+
+
+def keep_on_drive(dist: Path) -> str | None:
+    """Copies a release to its own dated folder on Google Drive and compares it there. Returns that folder when it is
+    complete, else None.
 
     Why a new folder each time (user, 2026-12-17: "each google release should be dated and unique and kept there"):
     the date, the time and the version make the name, so a second upload of one version does not touch the first.
@@ -240,7 +288,7 @@ def keep_on_drive(dist: Path) -> bool:
         version = json.loads((dist / 'version.json').read_text(encoding='utf-8'))['version']
     except (OSError, ValueError, KeyError) as e:
         print(f"⚠ WARNING: not kept on Google Drive: no version in {dist}/version.json ({e})", file=sys.stderr)
-        return False
+        return None
     target = f"{DRIVE_REMOTE}:releases/{time.strftime('%Y-%m-%d %H%M%S')} v{version}"
     print(f"\nKeeping this release on Google Drive: {target.split(':', 1)[1]}", flush=True)
     for cmd in (['copy', '--immutable', '--transfers', '8'], ['check', '--one-way']):
@@ -249,13 +297,13 @@ def keep_on_drive(dist: Path) -> bool:
                                  capture_output=True, text=True, timeout=1800)
         except (OSError, subprocess.TimeoutExpired) as e:
             print(f"⚠ WARNING: not kept on Google Drive: {e}", file=sys.stderr)
-            return False
+            return None
         if res.returncode != 0:
             print(f"⚠ WARNING: not kept on Google Drive (rclone {cmd[0]}): {res.stderr.strip()[-600:]}\n"
                   "   Send it again: python3 deploy.py --drive-only", file=sys.stderr)
-            return False
+            return None
     print("✔ Google Drive: the release is complete there.")
-    return True
+    return target.split(':', 1)[1]
 
 
 def verify_site(url, expected_str="Ward-Beck Systems"):
@@ -637,6 +685,14 @@ def deploy(args, live):
 
         take_build()
         dist_dir = HERE / "dist"
+        # Drive first, then the site: the list in dist/ connects them (see the top of this file). The Drive copy can
+        # take minutes, so the FTPS line is closed meanwhile and opened again after
+        try:
+            ftp.quit()
+        except Exception:
+            pass
+        write_drive_list(dist_dir, None if args.no_drive else keep_on_drive(dist_dir))
+        ftp = reconnect()
         upload_source = str(dist_dir) if dist_dir.is_dir() else str(HERE)
 
         # Deploy files into target
@@ -659,9 +715,6 @@ def deploy(args, live):
     except Exception as e:
         print(f"\n❌ Deployment failed: {e}", file=sys.stderr)
         sys.exit(1)
-
-    if not args.no_drive:
-        keep_on_drive(HERE / "dist")
 
     # Verification cycle
     if not args.no_verify:

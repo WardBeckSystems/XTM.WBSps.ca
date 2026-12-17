@@ -3,12 +3,13 @@
 .drawer-toggle { cursor: default; }
 .drawer-toggle:hover { background: #151922; border-top-color: #2a3447; }
 .btn-settings-cog { cursor: pointer; }
-/* The gear: 36 px, and the Google Drive link's lamp (user, 2026-12-17; src/app/google-link.ts): grey = attached, red =
-   not connected, in every look. The negative margin keeps the bar as high as before. Orange (open, an update) wins over
-   the grey; red wins over all */
+/* The gear: 36 px, grey; orange while open or with an update. Its centre is a lamp (user, 2026-12-17; src/app/google-link.ts):
+   green = the page's files come from Google Drive, red = the backup, from the site itself, in every look. No lamp on the
+   Tap's own copy. The negative margin keeps the bar as high as before */
 .btn-settings-cog svg { width: 36px; height: 36px; flex: none; margin: -9px 0; color: #8b9096; }
 .btn-settings-cog:is(:hover, .menu-open, .settings-on, .has-update) svg { color: inherit; }
-body.google-off .btn-settings-cog svg { color: #e5322d; }
+body.from-google .cog-lamp { fill: #22c55e; }
+body.from-site .cog-lamp { fill: #e5322d; }
 
 /* Footer Style Switch Buttons (Ward-Beck & McCurdy - pure in-app style controls, no navigation) */
 .footer-style-btn {
