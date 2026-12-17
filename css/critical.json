@@ -514,6 +514,7 @@
    ".dbfs-frame>.dbfs-foot",
    ".dbfs-frame>.dbfs-foot>.wbs-screw",
    ".dbfs-frame>.dbfs-foot>span",
+   ".dbfs-frame-graph>.dbfs-foot>span",
    ".dbfs-frame-scale>.wbs-mod-top>span:first-child,.dbfs-frame-scale>.dbfs-foot>span",
    ".dbfs-frame-scale>.wbs-mod-top",
    ".dbfs-frame-scale>.wbs-mod-top>span:last-child",

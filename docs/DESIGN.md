@@ -458,7 +458,7 @@ PNL n = the M7880 (PANELS tabs; still addressed …/M494.n, its keys `M7880.n`),
 Each has its own receiver (`line<n>` / `pnl<n>` / `stn<n>`, picked at its RX lamp), its own MATRIX row and column, its own
 transmit (`wbs-coms-line<n>`, `wbs-coms-pnl<n>`, the turret's 3-ch `wbs-coms-stn<n>`) and its own name (LINE n / PNL n /
 STN n). Panel keys act on their own kind (M7887 → other LINEs, M7880 → other PNLs); cross-kind routes are made on the
-MATRIX. LINE and PNL each have a CUE input (`cue<n>`, `pnlcue<n>`). The MATRIX is 32 × 41: two modules five wide, a whole
+MATRIX. LINE and PNL each have a CUE input (`cue<n>`, `pnlcue<n>`). The M712M (MATRIX) is 32 × 41: two modules five wide, a whole
 bucket (rows TALK · PROGRAM · LINES · PANELS, then TURRETS · ROUTER; columns grouped), ← PANELS on the second half.
 
 ### The Tap page bucket (XTM.WBSps.ca#48, 2026-12-12)

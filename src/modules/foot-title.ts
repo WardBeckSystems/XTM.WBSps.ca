@@ -18,6 +18,32 @@ import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /**
+ * The part of its room that a title leaves free, in px: half of it on each side, so 2 px more than the padding.
+ *
+ * Why: a title that filled its room stood hard against the foot screw (PARAMETRIC on the M462B).
+ */
+const SPARE = 4;
+
+/**
+ * Gives the width of the text of `p` and the room for it, in px of the layout, with their fractions. It only reads.
+ *
+ * Why: scrollWidth and clientWidth are whole numbers, and they count the padding. The browser cuts the text at the
+ * padding. Thus a title up to 4 px too long seemed to fit, and lost its last letters (IS-04 DEVIC…). The rectangles
+ * are in px of the screen, after the rack's zoom: `scale` brings them back.
+ */
+function measure(p: HTMLElement): { need: number; room: number; font: number } {
+  const cs = getComputedStyle(p), width = parseFloat(cs.width);
+  const text = document.createRange();
+  text.selectNodeContents(p);
+  const scale = p.getBoundingClientRect().width / width || 1;
+  return {
+    need: text.getBoundingClientRect().width / scale,
+    room: width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - SPARE,
+    font: parseFloat(cs.fontSize),
+  };
+}
+
+/**
  * Lays out each foot title under `root`. Call it after a layout, because it measures the titles.
  *
  * Why: a rack shows many titles. The function writes all, then reads all, then writes all. This gives one layout
@@ -42,7 +68,7 @@ export function layoutFootTitles(root: ParentNode = document): void {
     if (el.innerHTML !== esc(plain[i])) el.textContent = plain[i];
   });
   // 2. Find the titles that are too long for one line.
-  const over = els.map((el) => el.scrollWidth > el.clientWidth + 0.5);
+  const over = els.map((el) => { const m = measure(el); return m.need > m.room; });
   // 3. Split these titles. A " / " is the split point (COMP / LIMITER → COMP | LIMITER; the screw replaces the
   //    slash). If there is no slash, split at the word nearest the middle. One long word stays in the right half,
   //    cut short.
@@ -70,13 +96,12 @@ export function layoutFootTitles(root: ParentNode = document): void {
   //    then. Read all, then write all (one layout). Why: the M401F and M417 titles were cut ("SUPPRESS…",
   //    "COMPENS…"), and the shared layout must not change a title that fits.
   const parts = els.map((el, i) => (over[i] ? (el.classList.contains('does-split') ? Array.from(el.children) as HTMLElement[] : [el]) : []));
-  const fit = parts.map((ps) => ps.reduce((m, p) => {
-    const cs = getComputedStyle(p), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    const room = p.clientWidth - pad, need = p.scrollWidth - pad;
-    return need > room + 0.5 && need > 0 ? Math.min(m, room / need) : m;
-  }, 1));
-  const px = els.map((el, i) => (fit[i] < 1 ? parseFloat(getComputedStyle(el).fontSize) : 0));
+  const size = parts.map((ps) => {
+    const ms = ps.map(measure), fit = Math.min(1, ...ms.map((m) => m.room / m.need));
+    return fit < 1 ? ms[0].font * Math.max(0.7, fit) : 0;
+  });
   els.forEach((el, i) => {
-    if (fit[i] < 1) el.style.fontSize = `${(px[i] * Math.max(0.7, fit[i] * 0.98)).toFixed(2)}px`;
+    // Rounded down, so that the text never grows past its room.
+    if (size[i]) el.style.fontSize = `${Math.floor(size[i] * 100) / 100}px`;
   });
 }

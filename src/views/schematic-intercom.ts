@@ -71,19 +71,19 @@ export function intercom(d: J, W = 2560): Drawn {
     // announcer turret. A talk bus and PARTY belong to the M451.
     const pk = /^(LINE|PNL|STN)(\d)$/.exec(name);
     const ifb = /^IFB(\d)$/.exec(name)?.[1], aux = /^AUX(\d)$/.exec(name)?.[1];
-    const far = pk ? [`${{ LINE: 'M7887', PNL: 'M7880', STN: 'M7886' }[pk[1]!]} ${pk[2]}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : ifb ? [`IFB ${ifb}`] : aux ? [`M479 ${aux}`] : [];
+    const far = pk ? [`${{ LINE: 'M7887', PNL: 'M7880', STN: 'M7886' }[pk[1]!]} ${pk[2]}`] : /^TB\d|PARTY/.test(name) ? ['M451'] : ifb ? [`M7889 ${ifb}`] : aux ? [`M479 ${aux}`] : [];
     far.forEach((f, k) => {
       const by = yb + 250 + k * 34;
       s += L(x, yb + 236 + k * 34, x, by - 2, 'sc-ink', ' marker-end="url(#sc-arrow)"') + `<rect x="${x - (cw - 8) / 2}" y="${by}" width="${cw - 8}" height="22" class="sc-box"/>` + T(x, by + 15, f, 'sc-micro sc-bold', 'middle');
     });
   });
-  // The modules of the rack around the matrix: the M494 of a line, the M451 of the talk buses, the MATRIX itself (dashed).
+  // The modules of the rack around the matrix: the M494 of a line, the M451 of the talk buses, the M712M MATRIX itself (dashed).
   {
     const yb = y0 + src.length * rh;
-    s += `<rect x="${x0 - 50}" y="${y0 - 64}" width="${xr - x0 + 60}" height="${yb - y0 + 84}" class="sc-box sc-anc"/>` + T(x0 - 44, y0 - 70, 'MATRIX', 'sc-tiny sc-bold');
+    s += `<rect x="${x0 - 50}" y="${y0 - 64}" width="${xr - x0 + 60}" height="${yb - y0 + 84}" class="sc-box sc-anc"/>` + T(x0 - 44, y0 - 70, 'M712M MATRIX', 'sc-tiny sc-bold');
     // The destination groups above the columns.
     let j0 = 0;
-    for (const [g, re] of [['TALK BUSES', /^TB/], ['LINES · M7887', /^LINE/], ['PANELS · M7880', /^PNL/], ['TURRETS · M7886', /^STN/], ['PARTY', /^PARTY/], ['IFB', /^IFB/], ['AUX', /^AUX/]] as [string, RegExp][]) {
+    for (const [g, re] of [['TALK BUSES', /^TB/], ['LINES · M7887', /^LINE/], ['PANELS · M7880', /^PNL/], ['TURRETS · M7886', /^STN/], ['PARTY', /^PARTY/], ['IFB · M7889', /^IFB/], ['AUX', /^AUX/]] as [string, RegExp][]) {
       const k = dst.filter((n) => re.test(n)).length;
       if (!k) continue;
       const xa = x0 + j0 * cw + 4, xb = x0 + (j0 + k) * cw - 4;
@@ -125,7 +125,7 @@ export function intercomStations(d: J, W = 2560): Drawn {
         ...((t.chain ?? []) as string[]).map((mod) => sw(`${/^M467/.test(mod) ? 'gate' : /^M462/.test(mod) ? 'eq' : 'comp'} ${mod}`, t.chain_live)),
         { kind: 'meter' as const, key: 'M466M', value: 'M466M' },
         pot('spk_db', t.spk_db), pot('hs_l_db', t.hs_l_db), pot('hs_r_db', t.hs_r_db)] })),
-    ...(d.ifb ?? []).map((f: J) => ({ title: `IFB ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs, ret: f.ret || `TALENT ${f.n} TALKBACK`,
+    ...(d.ifb ?? []).map((f: J) => ({ title: `M7889 ${f.n}`, label: `ON ${f.bus}`, body: `{ifb: {n: ${f.n}}}`, out: f.flow, dbfs: f.dbfs, ret: f.ret || `TALENT ${f.n} TALKBACK`,
       ctls: [sel('order', (f.order ?? []).filter(Boolean)[0] ?? '—'), pot('depth_db', f.depth_db, -40, 0), val('live', String(f.live ?? '—')), sw('keyed', f.keyed)] })),
     { title: 'M451', label: 'TALKBACK KEYS', body: '{op_talk…}', ctls: [sw('op_talk', d.op_talk), sw('prod_talk', d.prod_talk), sw('slate', d.slate), pot('threshold_db', d.threshold_db, -40, 0), pot('level_db', d.level_db, -20, 10), val('gr', db(d.gr_db))] },
   ];

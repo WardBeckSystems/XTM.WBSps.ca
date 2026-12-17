@@ -130,9 +130,11 @@ const FACES = (id) => `(() => {
   const TOP = ':scope > :is(.wbs-mod-top, .dv-m498-top)';
   const read = (m) => {
     const out = new Set();
-    for (const at of [m, m.closest('.ir-slot')].filter(Boolean)) {
+    // (a module of the router is a column of a table: its head cell, and the cells under it)
+    const col = m.matches('th') ? [...m.closest('table').rows].map((r) => r.cells[m.cellIndex]).filter((c) => c && c !== m) : [];
+    for (const at of [m, m.closest('.ir-slot'), ...col].filter(Boolean)) {
       const w = document.createTreeWalker(at, NodeFilter.SHOW_TEXT);
-      while (w.nextNode()) if (!/^(STYLE|SCRIPT)$/.test(w.currentNode.parentElement?.tagName) && (at === m || !w.currentNode.parentElement.closest('.wbs-mod'))) out.add(clean(w.currentNode.data));
+      while (w.nextNode()) if (!/^(STYLE|SCRIPT)$/.test(w.currentNode.parentElement?.tagName) && (at === m || at.matches('td, th') || !w.currentNode.parentElement.closest('.wbs-mod'))) out.add(clean(w.currentNode.data));
       for (const e of at.querySelectorAll('[data-title], input[value], [placeholder]')) { out.add(clean(e.dataset.title)); if (e.type === 'button') out.add(clean(e.value)); }
     }
     // a dot screen: its text (data-dm), or one letter for each part: put them in a row again
@@ -147,7 +149,7 @@ const FACES = (id) => `(() => {
   };
   return [...st.querySelectorAll('.wbs-mod, .dv-m498, .dbfs-frame, .wr-grid th:has(> .dv-m498-top)')].filter((m) => !m.matches('.rack-blank, .rack-gap')).map((m) => {
     const top = m.querySelector(TOP), foot = m.querySelector('.wbs-mod-does, .dbfs-foot');
-    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean(foot?.textContent), card: m.dataset.card, cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
+    return { model: clean(top && top.children.length > 1 ? top.lastElementChild.textContent : ''), foot: clean((foot?.classList.contains('does-split') && foot.dataset.does) || foot?.textContent), card: m.dataset.card, cls: m.className, tab: m.closest('[data-rack-page]')?.dataset.rackPage ?? '', empty: !m.textContent.trim(), words: read(m) };
   });
 })()`;
 
@@ -155,9 +157,11 @@ const FACES = (id) => `(() => {
 async function findFaces(dir, views, looks, jobs) {
   const { VIEWS, openLook, serve, startChrome } = await import('./check-looks.mjs');
   const all = new Map(), faults = [];
-  const server = await serve(dir), chrome = await startChrome();
-  try {
-    const todo = looks.flatMap((look) => (views ?? Object.keys(VIEWS)).map((view) => ({ look, view })));
+  const server = await serve(dir);
+  const list = looks.flatMap((look) => (views ?? Object.keys(VIEWS)).map((view) => ({ look, view })));
+  // (a new Chrome for each twelve views: one for all of them grows past the memory of a small machine)
+  try { while (list.length) {
+    const todo = list.splice(0, 12), chrome = await startChrome();
     const work = async () => {
       for (let j = todo.shift(); j; j = todo.shift()) {
         const page = await openLook(chrome, `http://127.0.0.1:${server.address().port}/`, j.look, false);
@@ -180,15 +184,18 @@ async function findFaces(dir, views, looks, jobs) {
         await page.close();
       }
     };
-    await Promise.all(Array.from({ length: jobs }, work));
-  } finally { await chrome.close(); server.close(); }
+    try { await Promise.all(Array.from({ length: jobs }, work)); } finally { await chrome.close(); }
+  } } finally { server.close(); }
   return { faces: [...all.values()], faults };
 }
 
 const has = (re, v) => re === undefined || new RegExp(`^(?:${re})$`, 'i').test(v ?? '');
-/** The faces against the cards. `whole`: every view was opened, so a card without a face and an unused entry count. */
-export function faceFaults(cards, faces, allow, whole = true) {
+/** The faces against the cards. `opened(view)`: whether that view was opened, so that a card without a face and an unused entry count. */
+export function faceFaults(cards, faces, allow, opened = () => true) {
   const out = [], used = new Set(), text = new Map();
+  // (a step can name the module beside it, PUSH EDIT at PAGES: the words of the faces with the same number in that view count)
+  const beside = new Map(), kin = (x) => `${x.view}|${x.model ?? ''}`;
+  for (const f of faces) if (f.model) beside.set(kin(f), [...(beside.get(kin(f)) ?? []), f.foot, ...f.words]);
   for (const f of faces) {
     const c = cardFor(cards, f), a = allow.find((x) => x.face && has(x.face.view, f.view) && has(x.face.model, f.model) && has(x.face.foot, f.foot));
     if (c) text.set(c, [...(text.get(c) ?? []), ...f.words]);
@@ -199,17 +206,17 @@ export function faceFaults(cards, faces, allow, whole = true) {
     const on = text.get(c), mine = allow.filter((x) => x.card === (c.model ?? c.name) && (!x.view || x.view === c.view));
     if (!on) {
       const a = mine.find((x) => !x.words);
-      if (a) used.add(a); else if (whole) out.push(`a card without a face: ${c.repo}: ${nameOf(c)} (${c.view})`);
+      if (a) used.add(a); else if (opened(c.view)) out.push(`a card without a face: ${c.repo}: ${nameOf(c)} (${c.view})`);
       continue;
     }
-    const face = new Set(on.flatMap((t) => [...t.split(/[\s/·…-]+/), t]).map(bare));
+    const face = new Set([...on, ...(beside.get(kin(c)) ?? [])].flatMap((t) => [...t.split(/[\s/·…-]+/), t]).map(bare));
     for (const s of c.guide ?? []) for (const w of faceWords(s)) {
       if (face.has(w)) continue;
       const a = mine.find((x) => x.words?.some((y) => y.split(/[\s/·…-]+/).map(bare).includes(w)));
       if (a) used.add(a); else out.push(`${w} is not on the face: ${c.repo}: ${nameOf(c)}: ${s}`);
     }
   }
-  if (whole) for (const a of allow) if (!used.has(a)) out.push(`${ALLOW}: not used: ${JSON.stringify(a)}`);
+  for (const a of allow) if (!used.has(a) && opened(a.view ?? a.face?.view)) out.push(`${ALLOW}: not used: ${JSON.stringify(a)}`);
   for (const a of allow) if (!a.why) out.push(`${ALLOW}: no "why": ${JSON.stringify(a)}`);
   return out;
 }
@@ -335,7 +342,7 @@ async function main() {
   if (o.dir) {
     const { faces, faults: lost } = await findFaces(resolve(o.dir), o.views?.split(','), o.looks.split(','), Number(o.jobs));
     if (o.faces) writeFileSync(o.faces, JSON.stringify(faces));
-    faults.push(...lost, ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], !o.views && !lost.length));
+    faults.push(...lost, ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (v) => !lost.length && (!o.views || o.views.split(',').includes(v))));
     seen = `, ${faces.length} kinds of face`;
   }
   if (o.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub), ...await pageFaults(cards, async (url) => (await fetch(url)).status));

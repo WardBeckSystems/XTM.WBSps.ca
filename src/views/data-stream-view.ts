@@ -334,6 +334,7 @@ export class DataStreamView {
               <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">QUANTUM</div><div class="rc-eye-hud-val" id="rcEyeQVal"></div><div class="rc-eye-hud-sub" id="rcEyeQSub"></div></div>
               <div class="rc-eye-hud-card"><div class="rc-eye-hud-label">SLIP RATE</div><div class="rc-eye-hud-val" id="rcEyeSlip"></div><div class="rc-eye-hud-sub" id="rcEyeSlipSub"></div></div>
             </div>
+            <div class="wbs-mod-does">AUDIO EYE</div>
           </div>
 
           <!-- RIGHT PANE: 4-Layer Linux Audio Pipeline & Topology Grid -->

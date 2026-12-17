@@ -1997,6 +1997,8 @@ export function initLowerUnitSwitcher(): void {
         if (on('[data-c303^="pnl"]').length) name.textContent = 'CC PANELS';
         else if (on('[data-c303^="line"]').length) name.textContent = 'CC LINES';
       }
+      // the tab after the MATRIX holds the Test Meters and the MICROCOM III: its own name, not MATRIX 2
+      if (name && carried && on('[data-coms="MC3"]').length) name.textContent = 'MICROCOM';
       // a rack that is only numbered (FILTERS 2, COMPRESSOR 3): a small number key on its rack's line, the line itself
       // rack 1 (user, 2026-12-13: "make thes enumerated racks not just huge ones": FILTERS [1][2][3]). A named tab keeps
       // its own line. The key keeps its full name in the page (the APK side panels and the address read it).

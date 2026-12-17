@@ -197,7 +197,7 @@ in the Tap it may later analyse many flows, always with the CPU path kept and us
 | Module or job | Deadline | Runs on |
 |---|---|---|
 | Router (ROUTER buckets, RTR) | 1 ms, each block | CPU |
-| COMS (INTERCOM: M451, M494 lines, IFB, MATRIX) | 1 ms, each block | CPU |
+| COMS (INTERCOM: M451, M494 lines, IFB M7889, MATRIX M712M) | 1 ms, each block | CPU |
 | MICROCOM | 1 ms, each block | CPU |
 | Faders (AUTOFADER P160, M470F strips, A566 automixer) | 1 ms, each block | CPU |
 | STAGE | 1 ms, each block | CPU |
