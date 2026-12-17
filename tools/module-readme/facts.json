@@ -41113,8 +41113,7 @@
      "label": "RX 1 on router CH 8 (its 2-mix): POST /api/receiver {slot: network, …its stream}",
      "kind": "key"
     }
-   ],
-   "board": true
+   ]
   },
   "receivers|AMS-81|Stereo Fold-Down": {
    "model": "AMS-81",
@@ -49314,6 +49313,12 @@
      "kind": "key"
     }
    ]
+  },
+  "routing|POD02|Router Meter Output": {
+   "model": "POD02",
+   "name": "Router Meter Output",
+   "tab": 1,
+   "controls": []
   }
  },
  "tap": "26.12.12",
