@@ -1519,7 +1519,9 @@ export function initLowerUnitSwitcher(): void {
     const at = (v: LowerUnitMode, p: number) => `${v}${p ? `-${tabId(v, p)}` : ''}`;
     const slots = two ? [...(rackA !== mode ? [`a=${at(rackA, pageA)}`] : []), `b=${at(rackB, pageB)}`, ...(quad && rackL !== 'loudness' ? [`l=${at(rackL, pageL)}`] : [])] : [];
     const view = [at(mode, page), ...slots].join('+');
-    const rest = was.split('+')[0] === view.split('+')[0] ? open : [];
+    // (the same tab by its number or by its name: #data-5/…/cm444 keeps the module)
+    const [wasView, wasTab = ''] = was.split('+')[0]!.split(/-(.*)/s);
+    const rest = wasView === mode && (tabPage(mode, wasTab) ?? page) === page ? open : [];
     const compact = !skin && rest.length && (mode === 'sports' || mode === 'places');
     const want = compact ? `#${view}${rest.map((r) => `/${r}`).join('')}` : `#${view}${skin || rest.length ? `/${skin}` : ''}${rest.map((r) => `/${r}`).join('')}`;
     // …written once a burst of switches is over, when the page is idle (#86); xtm-address is sent then
