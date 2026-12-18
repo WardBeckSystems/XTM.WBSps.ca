@@ -33,7 +33,7 @@ export const pickKey = (view: string): string => `xtm.${view}.pick`;
  * Gives the key of the field picked now in a rack: the kept pick, or the first field of the list.
  * Why: the drop-up and the intercom show need the key only; pick.ts current() gives the full field.
  */
-export function pickedKey(view: 'sports' | 'places', list: { fields: { key: string }[] }): string {
+export function pickedKey(view: string, list: { fields: { key: string }[] }): string {
   let k = '';
   try { k = localStorage.getItem(pickKey(view)) || ''; } catch { /* A private window. */ }
   return (list.fields.find((f) => f.key === k) ?? list.fields[0])?.key ?? '';
@@ -42,11 +42,11 @@ export function pickedKey(view: 'sports' | 'places', list: { fields: { key: stri
 /**
  * Fills the drop-up of the footer for a picked place, with its fields in columns. One click picks the field and opens
  * the rack. `base` is the key of the view (kept but hidden: the key of the group goes to it and shows the name of the
- * field). `more` are keys of other views to put in a column (TENNIS in OUTDOOR …).
+ * field, unless `rename` is false). `more` are keys of other views to put in a column (TENNIS in OUTDOOR …).
  *
  * Why: the user asked for it (user, 2026-12-09: "very very fast to choose from").
  */
-export function pickList(list: HTMLElement, view: 'sports' | 'places', cat: Listing, more: [HTMLElement, string][] = []): void {
+export function pickList(list: HTMLElement, view: string, cat: Listing, more: [HTMLElement, string][] = [], rename = true): void {
   const base = list.querySelector<HTMLElement>(`[data-view="${view}"]:not([data-page])`);
   const cols = document.createElement('div');
   cols.className = 'fv-cols';
@@ -79,7 +79,8 @@ export function pickList(list: HTMLElement, view: 'sports' | 'places', cat: List
   const name = base?.querySelector('.footer-view-name');
   const light = () => {
     const k = pickedKey(view, cat);
-    if (name) name.textContent = cat.fields.find((f) => f.key === k)?.name ?? '';
+    // the view's key says the field picked (a place); not where the fields are only ways in (the clocks: rename false)
+    if (name && rename) name.textContent = cat.fields.find((f) => f.key === k)?.name ?? '';
     const on = !!base?.classList.contains('active');
     cols.querySelectorAll<HTMLElement>('.fv-pick').forEach((b) => b.classList.toggle('on', on && b.dataset.pick === k));
   };

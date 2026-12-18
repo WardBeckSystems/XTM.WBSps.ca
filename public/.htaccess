@@ -10,6 +10,9 @@ DirectoryIndex index.html
   RewriteRule ^(meinberg|m4000)/?$ /#m4000 [R=302,NE,L,NC]
   # /meinberg2: the hidden phone GNSS clock, #meinberg2 (the same repo)
   RewriteRule ^meinberg2/?$ /#meinberg2 [R=302,NE,L,NC]
+  # /DTD-5200, /M752C-V …: one clock alone, its own address (Studio-Clock.WBSps.ca/web/clock-list.ts); a trailing / goes
+  RewriteRule ^((?:M752[A-Z0-9-]*|5300(?:CD|RI-[12])|[ADU][ADT]?[CD]-5[0-9A-Z]+|CSD-5300N?|SPG-120N|APK-4483))/$ $1 [R=301,L,NC]
+  RewriteRule ^(M752[A-Z0-9-]*|5300(?:CD|RI-[12])|[ADU][ADT]?[CD]-5[0-9A-Z]+|CSD-5300N?|SPG-120N|APK-4483)$ index.html [L,NC]
   # /M494.3 …: one intercom panel alone, its own address (src/app/lower-unit-switcher.ts PANEL)
   RewriteRule ^(M494|M7880|M7886)\.[1-8]/?$ index.html [L,NC]
   # /fr-CA, /de-CH, /ar-EG …: the console in that language (Rosetta.WBSps.ca/web/locales.ts); /fr-CA/ → /fr-CA so its files

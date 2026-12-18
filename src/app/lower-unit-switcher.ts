@@ -89,6 +89,7 @@ import { showRackPage, REF_W, REF_H, PER_RACK, ONLY } from './rack-ratio';
 import { isPending, mountNow, warm } from './lazy-mount';
 // the light list of the fields, not the placement files (#100: they load with the SPORTS or PLACES rack)
 import { pickList, listing } from '../modules/venue/pick-list';
+import { clockAt, clockListing } from '../../Studio-Clock.WBSps.ca/web/clock-list';
 import { monitorSeam, watchMonitorSeam, monitorStarts } from './monitor-seam';
 import { BANK, BANKS, bankLabel, bankKeyLabel, bankTo } from '../../Channels.WBSps.ca/web/channels';
 import { openDotMenu } from '../views/xtm/lib/dot-select';
@@ -108,7 +109,17 @@ export const PANEL = (PORT_PANEL || (/\/(M494\.[1-8]|M7880\.[1-8]|M7886\.[1-8])\
   .replace(/^M7880\./, 'M494.');  // the M7880 is the line panel alone (M494.<n>)
 /** the view each lone panel lives in */
 const PANEL_VIEW: Record<string, string> = { M494: 'coms', M7880: 'coms', M7886: 'coms' };
-export const POPOUT = new URLSearchParams(location.search).has('popout') || !!PANEL;
+/** One clock alone at its own address (user, 2026-12-17: "each of these clocks needs a URL"): leitchclocks.com/DTD-5200,
+ *  /M752C-V, ?clock=… (Studio-Clock.WBSps.ca/web/clock-list.ts); the clocks view draws only it (ClocksView). */
+export const CLOCK_SOLO = PANEL ? undefined : clockAt(location.pathname, location.search);
+export const POPOUT = new URLSearchParams(location.search).has('popout') || !!PANEL || !!CLOCK_SOLO;
+if (CLOCK_SOLO) {
+  document.documentElement.classList.add('xtm-clock-solo');
+  const skin = location.hash.slice(1).split('/')[1] ?? '';
+  if (location.hash.slice(1).split('/')[0] !== 'clocks') history.replaceState(null, '', `${location.pathname}${location.search}#clocks${skin ? `/${skin}` : ''}`);
+  const leitch = /(^|\.)leitchclocks\.com$/i.test(location.hostname) || skin === 'leitch';
+  document.title = `${leitch ? CLOCK_SOLO.homage : CLOCK_SOLO.model} · ${CLOCK_SOLO.name}${leitch ? ' · LEITCHclocks.com' : ' · XTM'}`;
+}
 if (POPOUT) document.documentElement.classList.add('xtm-popout');
 // only one module or one rack in the window (rack-ratio.ts ONLY)
 if (ONLY) document.documentElement.classList.add('xtm-only', `xtm-only-${ONLY.stage}`);
@@ -613,6 +624,9 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
       pickList(list as HTMLElement, 'places', listing('places'), VENUES.map((v) => [at(v)!, 'VENUES'] as [HTMLElement, string]).filter(([b]) => b));
       pickList(list as HTMLElement, 'sports', listing('sports'), SPORT_COLS.map(([v, c]) => [at(v)!, c] as [HTMLElement, string]).filter(([b]) => b));
     }
+    // every LEITCH clock a key of its own in TIMING (user, 2026-12-17: "all the Leitch clocks should be pickable from
+    // the buttons"): a click opens the bucket that holds it (ClocksView, the xtm-pick event)
+    if (name === 'TIMING' && list.querySelector('[data-view="clocks"]')) pickList(list as HTMLElement, 'clocks', clockListing(), [], false);
     return g;
   });
 }
