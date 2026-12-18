@@ -386,7 +386,7 @@ const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => ((m !== 'm4
 const FILLABLE = MODES.filter((m) => !HIDDEN.includes(m));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
 const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
-  : /(^|\.)leitchclocks\.com$/i.test(h) ? 'leitch'
+  : /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(h) ? 'leitch'
   : /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(h) ? 'wbs-ca'
   : /(^|\.)wbsps\.ca$/i.test(h) ? ''
   : /(^|\.)(ward-beck|wardbeck)\.[a-z]+$/i.test(h) ? 'wbs-dark'
