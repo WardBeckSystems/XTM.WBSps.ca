@@ -650,7 +650,7 @@ html:has(> body.theme-leitch) {
   background-color: #050506;
 }
 body.theme-leitch .meter-unit.dbfs-unit {
-  --dbfs-warn: #ff2a1f;
+  --dbfs-warn: #ff4136; /* LOSS OF SIGNAL: alarm red, 4.7 : 1 on the charcoal (#ff2a1f was 4.3 : 1, under 4.5; XTM#178) */
 }
 /* the brand, LEITCH, in its own heavy square letters (the wordmark of the footer key) */
 /* (user, 2026-12-17: "this is the colour of logo and the logo to use"): the blue badge, chrome rim, white embossed

@@ -20,6 +20,7 @@
  */
 
 import { shownEvery } from './visible-loop';
+import { samePhase } from './rack-patch';
 import { squareVuSvg, moveDial, SQVU_DEFS } from './square-vu';
 import { dotName } from '../views/xtm/lib/dot-name';
 import { openDotMenu, type DotChoice } from '../views/xtm/lib/dot-select';
@@ -122,7 +123,8 @@ export class NielsenRack {
       </section>`;
     });
     const html = `<div class="wbs-bay mf-bay nl-bay">${mods.join('')}</div>`;
-    if (html !== this.shape) { this.shape = html; this.el.innerHTML = html; }
+    // (a scrolling screen's phase is not a change: samePhase, rack-patch.ts; NO TAP scrolls and rebuilt the rack each 5 s)
+    if (!samePhase(this.shape, html)) { this.shape = html; this.el.innerHTML = html; }
   }
 
   /** Moves each needle to the peak of its input. Why: the needles move at 50 ms, between the renders. */
