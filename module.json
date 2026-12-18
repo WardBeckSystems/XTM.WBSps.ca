@@ -78,8 +78,6 @@
       "engine": null,
       "io": { "in": "data", "out": "data" },
       "guide": [
-        "PUSH 80 HZ to cut the rumble.",
-        "PUSH LOW-Z for a 600 ohm load.",
         "PUSH SOFT START. Lit: feeds fade up.",
         "PUSH TEST MODE to let test tones out.",
         "PUSH TEST MODE again to hold them.",

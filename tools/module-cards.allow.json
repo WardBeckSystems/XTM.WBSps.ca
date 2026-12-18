@@ -1,4 +1,8 @@
 [
+  { "card": "M498", "view": "monitoring", "words": ["RADIO"], "why": "the BLUETOOTH power key says RADIO only with a Tap (else NO TAP): the page of this check has none" },
+  { "card": "M9017", "view": "discovery", "words": ["IN", "OUT"], "why": "the OSC counts and the MONITOR lines are drawn only with a Tap: the page of this check has none" },
+  { "card": "M752C-T", "view": "clocks", "words": ["STOP"], "why": "START reads STOP while the timer runs: this check presses nothing" },
+  { "card": "M752C-P", "view": "clocks", "words": ["START"], "why": "the countdown runs from the start, so its key reads PAUSE; START only after a press" },
   { "face": { "view": "routing", "model": "M498", "foot": "HW OUT" }, "why": "always hidden (web-router.css display: none): each output has its M475A; it cannot be held" },
   { "card": "M495", "view": "loudspeakers", "words": ["MIX", "LEVEL", "LIMIT", "THLD", "DIM", "MUTE", "TALK"], "why": "the zones, and so their controls, are drawn only with a Tap" },
   { "card": "N9013", "view": "discovery", "words": ["NODE", "ON", "WS"], "why": "drawn only with a Tap: the page of this check has none" },
