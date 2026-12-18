@@ -13,6 +13,7 @@
  * the faces of PLACE.STAGE.
  */
 
+import { wallHtml } from './wall-clock';
 import { demoScrew } from './meter-column';
 import type { Panel, PanelKnob } from '../insert-rack';
 import { panelHtml, vuSize } from '../insert-rack';
@@ -106,7 +107,7 @@ function pick(c: PlaceClient, n: number, cur: string, label: string): string {
 /** Gives the M456 module with the canvas of the set. Why: view.ts draws it first in the rack. */
 export const setHtml = (pl: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${pl.key}" data-rack-units="8" aria-label="M456 ${pl.name}" title="${esc(title)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456</span></div>
-    <div class="vn-screen"><canvas></canvas></div>
+    <div class="vn-screen"><canvas></canvas>${wallHtml()}</div>
     ${layersHtml()}${banksHtml()}<div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
   </section>`;
 

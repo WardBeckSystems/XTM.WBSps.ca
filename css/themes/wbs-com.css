@@ -605,3 +605,6 @@ body.theme-wbs-dark {
   --tf-membrane: linear-gradient(170deg, #3a4048 0%, #262b31 55%, #1b1f23 100%);
   --tf-dome: linear-gradient(175deg, #e6e8eb 0%, #c4c8cd 50%, #979ea6 100%);
 }
+
+/* The event spaces' wall clock (venue/wall-clock.ts): Ward-Beck.com green digits */
+body.theme-wbs-dark .vn-wall { --vn-clock-digit: #39ff6e; }

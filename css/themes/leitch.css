@@ -720,3 +720,6 @@ body.theme-leitch #xtm_center_controls_group path[fill="#15803d"] { fill: #5d636
 body.theme-leitch #xtm_center_controls_group rect[fill="#040605"] { stroke: #3a3e44; }
 body.theme-leitch .wbs-frame-green:is(rect, path) { stroke: #7d838b; }
 body.theme-leitch text.wbs-frame-green { fill: #b9bec5; }
+
+/* The event spaces' wall clock (venue/wall-clock.ts) as a LEITCH studio clock: black glass, white hands and ticks, red sweep, red LEDs */
+body.theme-leitch .vn-wall { --vn-clock-rim: #c9ced4; --vn-clock-face: #0b0c0e; --vn-clock-tick: #eef2f6; --vn-clock-hand: #f4f6f8; --vn-clock-sec: #ff2a1f; --vn-clock-digit: #ff2a1f; }

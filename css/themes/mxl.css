@@ -764,3 +764,6 @@ body.theme-mxl .coms-mod .coms-yellow.coms-name:is(:hover, :focus-visible) { out
 
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
 body.theme-mxl :is(.pool-win, .sm-menu) { --pool-bg: #08132e; --pool-head: linear-gradient(90deg, #13285e, #0b1b42); --pool-line: #2a468c; --pool-ink: #eaf3ff; --pool-sub: #9fb6e6; --pool-on: #4fe3ff; --pool-on-ink: #04102a; --pool-box: rgba(159, 182, 230, 0.06); --pool-bad: #ff7468; --pool-l: 66%; }
+
+/* The event spaces' wall clock (venue/wall-clock.ts) in the MXL blue */
+body.theme-mxl .vn-wall { --vn-clock-rim: #2654b4; --vn-clock-face: #0c1f52; --vn-clock-tick: #dbe7ff; --vn-clock-hand: #ffffff; --vn-clock-sec: #ffd84a; --vn-clock-digit: #93bbff; }

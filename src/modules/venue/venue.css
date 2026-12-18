@@ -3,7 +3,7 @@
    every theme; floor, field, seats and glass are --stage-* / --venue-*, a theme may set them), then POSITION and
    MASTER drawn by the panel kit. */
 .wbs-mod.vn-set { --rack-units: 8; display: flex; flex-direction: column; align-items: center; }
-.vn-set .vn-screen { flex: 1 1 auto; min-height: 0; width: 96%; display: flex; }
+.vn-set .vn-screen { flex: 1 1 auto; min-height: 0; width: 96%; display: flex; position: relative; }
 .vn-set .vn-screen canvas {
   flex: 1 1 auto; width: 100%; height: 100%; box-sizing: border-box; border-radius: 3px; border: 2px solid #0b0c0e; touch-action: none;
   background: var(--stage-screen, transparent); /* no black BG (user, 2026-12-17) */
@@ -79,3 +79,27 @@ html.xtm-place-demo .vn-demo { box-shadow: 0 0 0 2px #22c55e, 0 0 10px #22c55e; 
 .vn-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .vn-edit-actions button { padding: 6px 14px; border-radius: 4px; border: 1px solid #000; background: #33373d; color: #e6eaee; font-weight: 800; cursor: pointer; }
 .vn-edit-actions .vn-edit-ok { background: #15803d; }
+
+/* The wall of the event space (wall-clock.ts): the time of day on a clock in the theme's look, and UDT-A / UDT-B
+   (user, 2026-12-17). Each theme file may set the --vn-clock-* tokens; these are the defaults. */
+.vn-wall { position: absolute; top: 10px; right: 14px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; pointer-events: none;
+  font: 800 0.95rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
+.vn-ck { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.vn-wall .vn-ck-face { width: 96px !important; height: 96px !important; flex: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45)); }
+.vn-ck-rim { fill: var(--vn-clock-rim, #9aa1a8); }
+.vn-ck-dial { fill: var(--vn-clock-face, #f4f2ea); }
+.vn-ck-ticks line { stroke: var(--vn-clock-tick, #1b1d21); stroke-width: 1.2; }
+.vn-ck-ticks .vn-ck-hr { stroke-width: 3; }
+.vn-ck-brand { fill: var(--vn-clock-tick, #1b1d21); font: 900 8px Helvetica, Arial, sans-serif; text-anchor: middle; letter-spacing: 0.08em; }
+.vn-ck-h, .vn-ck-m { stroke: var(--vn-clock-hand, #111316); stroke-linecap: round; }
+.vn-ck-h { stroke-width: 4.5; } .vn-ck-m { stroke-width: 3; }
+.vn-ck-s { stroke: var(--vn-clock-sec, #d62a1f); stroke-width: 1.3; }
+.vn-ck-pin { fill: var(--vn-clock-sec, #d62a1f); }
+.vn-ck-tod, .vn-udt span { font-family: 'DSEG7 Classic', 'Courier New', monospace; font-weight: 700; color: var(--vn-clock-digit, #ff3b2f);
+  background: var(--vn-clock-window, #060606); padding: 3px 6px; border-radius: 2px; letter-spacing: 0.06em; text-shadow: 0 0 6px color-mix(in srgb, var(--vn-clock-digit, #ff3b2f) 55%, transparent); }
+.vn-udt { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px; }
+.vn-udt b { font-size: 0.7rem; letter-spacing: 0.06em; }
+.vn-udt span { text-align: right; opacity: 0.55; }
+.vn-udt span.vn-udt-run { opacity: 1; }
+.vn-udt span.vn-udt-end { color: #ff2a1f; animation: vn-udt-blink 1s steps(2) infinite; }
+@keyframes vn-udt-blink { 50% { opacity: 0.35; } }

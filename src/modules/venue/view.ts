@@ -9,6 +9,7 @@
  * pick.ts and the web/index.ts of the PLACE repositories.
  */
 
+import { runWall } from './wall-clock';
 import { installKnobDefs, toT, fromT, moveVane, type PanelKnob } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
 import { knobDragT, wheelT } from '../knob-drag';
@@ -56,6 +57,7 @@ export class PlaceView {
     installDemo();
     this.el.innerHTML = `<div class="wbs-bay ir-bay vn-bay">${setHtml(this.place, this.title)}${positionHtml(this.c, this.props, 1, this.depth())}${masterHtml(this.c, this.place)}</div>`;
     this.set = new PlaceSet(this.el.querySelector<HTMLCanvasElement>('.vn-screen canvas')!, this.place, this.c, this.names, this.props, () => this.render());
+    this.stops.push(runWall(this.el)); // the wall: the time of day and the up / down timers
     this.set.gearOwn = new GearStore(`xtm.${this.place.store ?? this.place.key}.gear`);
     this.set.onEdit = (t) => this.edit(t);
     this.c.onChange(() => this.render());
