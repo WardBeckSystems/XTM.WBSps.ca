@@ -257,8 +257,8 @@ export class PlaceSet {
     const cs = getComputedStyle(this.cv);
     const col = (n: string, d: string) => cs.getPropertyValue(n).trim() || d;
     return {
-      screen: col('--stage-screen', '#050608'), floor: col('--stage-floor', '#3b2a1d'), board: col('--stage-board', 'rgba(0,0,0,0.35)'),
-      edge: col('--stage-edge', '#1b130c'), drop: col('--stage-drop', '#20120f'), ink: col('--stage-ink', 'rgba(236,230,214,0.9)'),
+      screen: col('--stage-screen', 'transparent'), /* no black: the plate shows through (user, 2026-12-17: "no black BG") */ floor: col('--stage-floor', '#3b2a1d'), board: col('--stage-board', 'rgba(0,0,0,0.35)'),
+      edge: col('--stage-edge', '#1b130c'), drop: col('--stage-drop', '#20120f'), ink: col('--stage-ink', col('--wbs-ink', 'rgba(236,230,214,0.9)')), // the theme's ink ("themed")
       legend: col('--wbs-legend', '#ea580c'), live: col('--stage-live', '#22c55e'), pick: col('--stage-pick', '#facc15'),
       off: col('--stage-off', '#6b7280'), spk: col('--stage-speaker', '#16181b'), field: col('--venue-field', '#1f5130'),
       seat: col('--venue-seat', '#2a2f38'), glass: col('--venue-glass', 'rgba(150,190,220,0.08)'),
@@ -277,7 +277,8 @@ export class PlaceSet {
     const c = this.colours.c;
     g.setTransform(1, 0, 0, 1, 0, 0);
     this.fit(W, H);
-    const font = (px: number, wgt = 800) => `${wgt} ${Math.max(9 * dpr, px).toFixed(0)}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
+    // the labels half as big again (user, 2026-12-17: "the labels should be 1.5X")
+    const font = (px: number, wgt = 800) => `${wgt} ${(1.5 * Math.max(9 * dpr, px)).toFixed(0)}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
     /** Gives the painter tools on a context (the set, or the canvas of the floor). */
     const tools = (x: CanvasRenderingContext2D): Draw => ({
       g: x, P: this.P, ppm: this.ppm, font, dpr, c, eye: this.eye,
@@ -294,7 +295,7 @@ export class PlaceSet {
     // in each frame, so the floor is then drawn on the set directly and the copy is let go.
     if (this.look || this.pinch) {
       this.floor = null;
-      g.fillStyle = c.screen; g.fillRect(0, 0, W, H);
+      g.clearRect(0, 0, W, H); g.fillStyle = c.screen; g.fillRect(0, 0, W, H);
       floorTexts = floor(d);
     } else {
       const key = `${W}|${H}|${dpr}|${this.colours.sig}|${this.k}|${this.ox}|${this.oy}|${this.yaw}|${this.pitch}|${this.dist}|${this.px}|${this.pz}`;
