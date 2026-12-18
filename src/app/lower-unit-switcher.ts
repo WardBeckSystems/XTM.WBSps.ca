@@ -95,6 +95,16 @@ import { BANK, BANKS, bankLabel, bankKeyLabel, bankTo } from '../../Channels.WBS
 import { openDotMenu } from '../views/xtm/lib/dot-select';
 import { measure, mutate } from './frame-batch';
 import { afterPaint } from './after-paint';
+import IS04_CARD from '../../NMOS-IS-04.WBSps.ca/module.json';
+import IS05_CARD from '../../NMOS-IS-05.WBSps.ca/module.json';
+import IS07_CARD from '../../NMOS-IS-07.WBSps.ca/module.json';
+import IS12_CARD from '../../NMOS-IS-12.WBSps.ca/module.json';
+import BCP008_CARD from '../../NMOS-BCP-008.WBSps.ca/module.json';
+import EMBER_CARD from '../../Ember-Plus.WBSps.ca/module.json';
+import SNMP_CARD from '../../SNMP.WBSps.ca/module.json';
+import ST2138_CARD from '../../SMPTE-ST2138.WBSps.ca/module.json';
+import MIDI_CARD from '../../MIDI.WBSps.ca/module.json';
+import OSC_CARD from '../../OSC.WBSps.ca/module.json';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -540,6 +550,25 @@ const DV_TAB_GROUPS = new Map<string, string[]>([
   // OSC after MIDI (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
   ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC']],
 ]);
+/**
+ * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
+ * (its repo's module.json). Why: #179: the keys are copies of the DISCOVERY key and all said DISCOVERY's text.
+ */
+const DV_TAB_CARDS: [string, { modules: { name: string; does: string }[] }][] = [
+  ['NMOS IS-04', IS04_CARD], ['NMOS IS-05', IS05_CARD], ['NMOS IS-07', IS07_CARD], ['NMOS IS-12', IS12_CARD],
+  ['NMOS BCP-008', BCP008_CARD], ['EMBER+', EMBER_CARD], ['SNMP', SNMP_CARD], ['SMPTE ST 2138', ST2138_CARD],
+  ['MIDI', MIDI_CARD], ['OSC', OSC_CARD],
+];
+function dvTabTitle(tab: string): string {
+  const m = DV_TAB_CARDS.find(([t]) => tab === t || tab.startsWith(`${t} `))?.[1].modules[0];
+  return m ? `${m.name}: ${m.does}` : tab;
+}
+/** Gives a copy of the DISCOVERY key the tooltip of its own tab (#179). */
+function titleDvTab(b: HTMLElement, tab: string): void {
+  const t = dvTabTitle(tab);
+  b.title = t;
+  b.setAttribute('aria-description', t);
+}
 /** the drop-up a DISCOVERY tab of this name lives in ('' MOIP's) */
 function dvTabGroup(tab: string): string {
   if (/^NMOS\b/.test(tab)) return 'NMOS';
@@ -1081,6 +1110,7 @@ export function initLowerUnitSwitcher(): void {
       const b = dvKey.cloneNode(true) as HTMLElement;
       b.removeAttribute('id'); delete b.dataset.view; b.dataset.nmos = t; b.classList.remove('active', 'on');
       const nm = b.querySelector('.footer-view-name'); if (nm) nm.textContent = t;
+      titleDvTab(b, t);
       list.append(b);
     }
   }
@@ -1167,7 +1197,7 @@ export function initLowerUnitSwitcher(): void {
         break;
       }
       wantPage = pa;
-      setMode(va, pa, false);
+      userSwitch++; try { setMode(va, pa, false); } finally { userSwitch--; }
       groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); });
       return;
     }
@@ -1183,7 +1213,18 @@ export function initLowerUnitSwitcher(): void {
     switchSoon('then', () => groups.forEach((x) => { x.classList.toggle('open', x === g); x.querySelector('.fv-group-btn')?.setAttribute('aria-expanded', x === g ? 'true' : 'false'); }));
   }));
   document.addEventListener('click', (e) => { if (!groups.some((g) => g.contains(e.target as Node))) groups.forEach((g) => g.classList.remove('open')); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') groups.forEach((g) => g.classList.remove('open')); });
+  // Escape shuts the lists; focus in a list it shut (or lost to the page) goes back to that list's group key (#173)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const at = document.activeElement;
+    for (const g of groups) {
+      if (!g.classList.contains('open')) continue;
+      g.classList.remove('open');
+      const k = g.querySelector<HTMLElement>('.fv-group-btn');
+      k?.setAttribute('aria-expanded', 'false');
+      if (k && (!at || at === document.body || (g.contains(at) && at !== k))) k.focus();
+    }
+  });
 
   // Settings cog opens a drop-up menu: The Rack's views, then Settings.
   const isOpen = () => !!menu?.classList.contains('open');
@@ -1344,6 +1385,12 @@ export function initLowerUnitSwitcher(): void {
   let addrTimer = 0;
   /** the browser's address when the burst's write was asked for (writeAddress) */
   let addrFrom = '';
+  /** a switch the user asked for is running (a footer key, a side panel's pick): its new view gets a history entry */
+  let userSwitch = 0;
+  /** the burst's address names another view than the browser's, and the user picked it: pushState, not replaceState */
+  let addrPush = false;
+  /** the view an address names (#routing-2+b=…/wbs-ca: routing) */
+  const viewOf = (h: string) => h.slice(1).split('/')[0]!.split('+')[0]!.split('-')[0]!;
   /** the browser has requestIdleCallback (Safari before 18 has not: a 250 ms timer then) */
   const idle = typeof requestIdleCallback === 'function';
   /** the address as the switcher has it: the one still to be written, else the browser's */
@@ -1357,18 +1404,24 @@ export function initLowerUnitSwitcher(): void {
    */
   const writeAddress = () => {
     if (addrTimer) { if (idle) cancelIdleCallback(addrTimer); else clearTimeout(addrTimer); addrTimer = 0; }
+    const picked = addrPush;
+    addrPush = false;
     if (addrDue === null) return;
     const want = addrDue;
     addrDue = null;
     // an address typed or followed since the burst began wins: its hashchange, still queued, opens it (#…/apk typed
     // while INTERCOM was building went back to INTERCOM, 2026-12-13)
     if (location.hash !== addrFrom) return;
-    if (location.hash !== want) history.replaceState(null, '', `${location.pathname}${location.search}${want}`);
+    // a view the user picked is a step that Back returns from (#171); its pages and banks, and the switcher's own
+    // writes (the launch, an address followed, a theme), replace
+    const push = picked && viewOf(want) !== viewOf(location.hash);
+    if (location.hash !== want) history[push ? 'pushState' : 'replaceState'](null, '', `${location.pathname}${location.search}${want}`);
     window.dispatchEvent(new Event('xtm-address'));
   };
   /** Keeps the address to write and asks for one idle write. Why: see writeAddress. */
   const addressSoon = (want: string) => {
     addrDue = want;
+    if (userSwitch && viewOf(want) !== viewOf(addrTimer ? addrFrom : location.hash)) addrPush = true;
     if (addrTimer) return;
     addrFrom = location.hash;
     addrTimer = idle ? requestIdleCallback(writeAddress, { timeout: 250 }) : window.setTimeout(writeAddress, 250);
@@ -1391,7 +1444,9 @@ export function initLowerUnitSwitcher(): void {
    * A later click of the same kind before that paint replaces it (the last wins); 'then' jobs (a list kept open
    * after the switch) run after the switch.
    */
-  const switchSoon = (kind: string, go: () => void) => {
+  const switchSoon = (kind: string, go0: () => void) => {
+    // a view switch is the user's: its address is a history entry (#171)
+    const go = kind === 'view' ? () => { userSwitch++; try { go0(); } finally { userSwitch--; } } : go0;
     if (kind === 'then') { if (!dueCancel) { go(); return; } const was = due.get('then'); due.delete('then'); due.set('then', was ? () => { was(); go(); } : go); }
     else { due.delete(kind); due.set(kind, go); const then = due.get('then'); if (then) { due.delete('then'); due.set('then', then); } }
     dueCancel ??= afterPaint(flushSwitch);
@@ -1697,7 +1752,7 @@ export function initLowerUnitSwitcher(): void {
   // after the frame that paints the pushed key (#75: in a requestAnimationFrame the switch held that paint back)
   const pickSoon = (seg: number, row: Row, v: LowerUnitMode, p: number, go: () => void) => {
     if (pend && (pend.seg !== seg || pend.row !== row)) flushPick();
-    pend = { seg, row, v, p, go };
+    pend = { seg, row, v, p, go: () => { userSwitch++; try { go(); } finally { userSwitch--; } } };
     pendCancel ??= afterPaint(flushPick);
   };
   // one rack on screen: what it shows now (rackA keeps its last view under the LOUDNESS, a stale place to cycle on from)
@@ -1709,8 +1764,13 @@ export function initLowerUnitSwitcher(): void {
     el.dataset.row = row;
     el.dataset.seg = String(seg);
     if (seg) el.style.gridArea = `s${row}${seg}`;
+    // a mouse's shortcut: out of the Tab order and the accessibility tree, the footer's keys the one keyboard way to the
+    // views (#180: INPUTS, OUTPUTS … three times over, 132 Tab stops before the first footer key)
+    el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<div class="apk-side-now"></div>` + GROUPS.map(([name]) =>
-      `<div class="apk-side-group" data-group="${name}"><button type="button" class="apk-side-key"><span class="footer-view-led"></span><span>${name}</span></button><div class="apk-side-list" role="menu"></div></div>`).join('');
+      `<div class="apk-side-group" data-group="${name}"><button type="button" class="apk-side-key" tabindex="-1"><span class="footer-view-led"></span><span>${name}</span></button><div class="apk-side-list" role="menu"></div></div>`).join('');
+    // (a click does not leave focus inside the hidden panel)
+    el.addEventListener('mousedown', (e) => { if ((e.target as Element).closest('button')) e.preventDefault(); });
     document.querySelector('.meter-stack')?.appendChild(el);
     el.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1758,6 +1818,7 @@ export function initLowerUnitSwitcher(): void {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'apk-side-item';
+        b.tabIndex = -1;
         b.dataset.view = k.dataset.view!;
         if (k.dataset.page) b.dataset.page = k.dataset.page;
         const on = k.dataset.view === mv && pageOf(k) === mp;
@@ -2023,6 +2084,7 @@ export function initLowerUnitSwitcher(): void {
       const dvGroup = mode === 'discovery' ? dvTabGroup(name?.textContent ?? '') : '';
       if (dvGroup) {
         const t = name?.textContent ?? '';
+        titleDvTab(b, t);
         if (tabWanted === dvGroup || tabWanted === t) { tabWanted = ''; wantPage = p; }
         const list = menu!.querySelector(`.fv-group[data-group="${dvGroup}"] .fv-group-list`);
         const stub = list?.querySelector(`[data-nmos="${t}"]`);
@@ -2154,7 +2216,8 @@ export function initLowerUnitSwitcher(): void {
   hashSlots();
   setMode(fromHash(), hashPage());
   // an address typed or followed wins over one not written yet (writeAddress)
-  window.addEventListener('hashchange', () => {
+  // (and Back / Forward over the views the user picked, #171: popstate, and hashchange after it, the second a no-op)
+  const followAddress = () => {
     addrDue = null;
     let moved = hashSlots();
     const m = fromHash(), p = hashPage();
@@ -2163,7 +2226,9 @@ export function initLowerUnitSwitcher(): void {
     const pv = apkTheme() && !head().slice(1).some((kv) => kv.startsWith('b=')) ? (m === 'mxl' ? txSource(p) : PARTNER[m] ?? null) : null;
     if (pv && pv !== m && (rackB !== pv || pageB !== 0)) { rackB = pv; pageB = 0; bFromAddress = moved = true; }
     if (moved || m !== currentMode || p !== currentPage) setMode(m, p);
-  });
+  };
+  window.addEventListener('hashchange', followAddress);
+  window.addEventListener('popstate', followAddress);
 
   if (bar) {
     let raf = 0;
