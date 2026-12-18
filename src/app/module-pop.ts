@@ -12,7 +12,8 @@
  * the fit of only those modules rack-ratio.ts (ONLY).
  * Used by: src/app.ts.
  */
-import { CUP, donateWays } from '../views/donate-cup';
+import { CUP, donateWays, isMember } from '../views/donate-cup';
+import { consoleName } from '../config/consoles';
 import { popOutRack } from './lower-unit-switcher';
 import { placeOf, REF_W, REF_H } from './rack-ratio';
 
@@ -35,7 +36,17 @@ function ask(brand: HTMLElement): void {
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-label', 'Buy a coffee and pop out');
   const key = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" title="${title}">${name}</button>`;
-  card.innerHTML = `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
+  // a member (the cup filled) is not asked for a coffee again: THANK YOU, POP OUT, and ADD TO CONSOLE (user, 2026-12-18:
+  // "i filled the cup pop out should be this module the bucket and ADD to Console")
+  const member = isMember();
+  const named = consoleName();
+  card.innerHTML = member
+    ? `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">THANK YOU</div></div>
+    <div class="wbs-cup-title">POP OUT</div>
+    <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>
+    <div class="pop-keys">${`<button type="button" class="wbs-key pop-add" data-add title="${named ? `Add ${model} to the console ${named}, saved in the Tap` : `Add ${model} to a console: name it first`}">ADD TO CONSOLE</button>`}</div>
+    <div class="pop-said" role="status"></div>`
+    : `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
     <div class="pop-ways">${donateWays()}</div>
     <div class="wbs-cup-title">POP OUT</div>
     <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>`;
@@ -54,6 +65,12 @@ function ask(brand: HTMLElement): void {
   shut = close;
   addEventListener('pointerdown', close, true); addEventListener('keydown', close, true);
   card.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-add]')) {
+      const said = card.querySelector<HTMLElement>('.pop-said')!;
+      // the MEMBERS view's code only when it is used (the launch code stays small)
+      void import('../views/members/members-view').then(({ addToConsole }) => addToConsole(model, (t) => { said.textContent = t; }));
+      return;
+    }
     const what = (e.target as Element).closest<HTMLElement>('[data-pop]')?.dataset.pop;
     if (!what) return; // a way to give: the card stays, so that the module can still come out
     const stage = brand.closest<HTMLElement>('.meter-unit, #dbfsStage');

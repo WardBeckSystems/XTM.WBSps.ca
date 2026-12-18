@@ -25,3 +25,7 @@
 @media (prefers-reduced-motion: reduce) { .pop-cup { animation: none; } }
 /* the cup is what it asks for: first, the full width */
 .pop-ways a[data-way="BUY A MUG"] { order: -1; grid-column: 1 / -1; }
+/* a member's ADD TO CONSOLE: the whole width, and what it did under it (src/app/module-pop.ts) */
+.pop-card .pop-keys .pop-add { grid-column: 1 / -1; }
+.pop-card .pop-said { min-height: 1.2em; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-align: center; }
+.pop-card .pop-said:empty { display: none; }

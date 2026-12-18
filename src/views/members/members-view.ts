@@ -36,6 +36,59 @@ const ROW_HP = 84;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** The console as it is: a row for each footer group, its views' modules in order. */
+function freshBuild(cards: Map<string, Card>): Build {
+  const byView = new Map<string, string[]>();
+  for (const c of cards.values()) byView.set(c.view, [...(byView.get(c.view) ?? []), c.model]);
+  const rows = viewGroups().map(([name, views]) => ({ name, mods: views.flatMap((v) => byView.get(v) ?? []) })).filter((r) => r.mods.length);
+  // the views of no group (SETTINGS, DISCOVERY …) a row each at the end
+  const seen = new Set(viewGroups().flatMap(([, v]) => v));
+  for (const [v, mods] of byView) if (!seen.has(v)) rows.push({ name: v.toUpperCase(), mods });
+  return { rows };
+}
+
+/** The build kept in this browser, or the console as it is. */
+function loadBuild(cards: Map<string, Card>): Build {
+  try {
+    const b = JSON.parse(localStorage.getItem(KEY) ?? '') as Build;
+    if (Array.isArray(b?.rows)) return { rows: b.rows.map((r) => ({ name: String(r.name ?? ''), mods: (r.mods ?? []).filter((m) => typeof m === 'string') })) };
+  } catch { /* none yet */ }
+  return freshBuild(cards);
+}
+
+/** The event the MEMBERS view redraws on when a module is added from its face. */
+const BUILD_EVENT = 'xtm-members-build';
+
+/**
+ * Adds module `model` to the named console (user, 2026-12-18: hold WBS when the cup is filled: "ADD to Console and it
+ * should be able to add it to a console"): on the row of its footer group (else a row ADDED), then the whole console
+ * saved under its name in the Tap. With no name yet, ENTER CONSOLE NAME first. `say` gets what happened, to show.
+ */
+export async function addToConsole(model: string, say: (s: string) => void): Promise<void> {
+  const name = consoleName();
+  if (!name) {
+    openDotKeyboard({ title: 'ENTER CONSOLE NAME', value: '', max: NAME_MAX, done: (v) => { if (v.trim()) { try { localStorage.setItem('xtm.console.name', v.trim()); } catch { /* none */ } void addToConsole(model, say); } } });
+    return;
+  }
+  const cards = new Map<string, Card>();
+  try {
+    const d = await (await fetch(`${import.meta.env.BASE_URL}module-cards.json`)).json() as { modules: Card[] };
+    for (const c of d.modules ?? []) if (c?.model && !cards.has(c.model)) cards.set(c.model, c);
+  } catch { /* the catalogue did not load: the row ADDED */ }
+  const b = loadBuild(cards);
+  if (b.rows.some((r) => r.mods.includes(model))) { say(`${model} IS IN ${name}`); return; }
+  const view = cards.get(model)?.view;
+  const group = viewGroups().find(([, v]) => view && v.includes(view))?.[0];
+  let row = b.rows.find((r) => r.name === group) ?? b.rows.find((r) => r.name === 'ADDED');
+  if (!row) { row = { name: group ?? 'ADDED', mods: [] }; b.rows.push(row); }
+  row.mods.push(model);
+  try { localStorage.setItem(KEY, JSON.stringify(b)); } catch { /* storage blocked */ }
+  window.dispatchEvent(new Event(BUILD_EVENT));
+  say(`ADDING ${model} TO ${name}…`);
+  const err = await saveConsole(name);
+  say(err || `${model} ADDED TO ${name}`);
+}
+
 /** The MEMBERS view. Why: app.ts mounts one on #membersStage. */
 export class MembersView {
   private cards = new Map<string, Card>();
@@ -61,27 +114,13 @@ export class MembersView {
     }).catch(() => { this.el.innerHTML = '<div class="mb-wait">THE MODULE CATALOGUE DID NOT LOAD</div>'; });
     this.wire();
     window.addEventListener('xtm-member', () => this.render());
+    window.addEventListener(BUILD_EVENT, () => { if (this.cards.size) { this.build_ = this.load(); this.render(); } });
     return this;
   }
 
-  /** The console as it is: a row for each footer group, its views' modules in order. */
-  private fresh(): Build {
-    const byView = new Map<string, string[]>();
-    for (const c of this.cards.values()) byView.set(c.view, [...(byView.get(c.view) ?? []), c.model]);
-    const rows = viewGroups().map(([name, views]) => ({ name, mods: views.flatMap((v) => byView.get(v) ?? []) })).filter((r) => r.mods.length);
-    // the views of no group (SETTINGS, DISCOVERY …) a row each at the end
-    const seen = new Set(viewGroups().flatMap(([, v]) => v));
-    for (const [v, mods] of byView) if (!seen.has(v)) rows.push({ name: v.toUpperCase(), mods });
-    return { rows };
-  }
+  private fresh(): Build { return freshBuild(this.cards); }
 
-  private load(): Build {
-    try {
-      const b = JSON.parse(localStorage.getItem(KEY) ?? '') as Build;
-      if (Array.isArray(b?.rows)) return { rows: b.rows.map((r) => ({ name: String(r.name ?? ''), mods: (r.mods ?? []).filter((m) => typeof m === 'string') })) };
-    } catch { /* none yet */ }
-    return this.fresh();
-  }
+  private load(): Build { return loadBuild(this.cards); }
 
   private keep(): void {
     try { localStorage.setItem(KEY, JSON.stringify(this.build_)); } catch { /* storage blocked: for this page only */ }
