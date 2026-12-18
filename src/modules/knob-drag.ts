@@ -57,6 +57,8 @@ export interface KnobTurn {
    * knob, whose value is a place 0 … 1 of its sweep.
    */
   steps?: number;
+  /** The whole turns of a multi-turn pot end to end (the SENS's 5): its sweep that many times as long. */
+  turns?: number;
   /** A smooth knob that has no ends (an endless wheel): its place is not held in 0 … 1. */
   endless?: boolean;
   /** Where it is when the press lands: the place 0 … 1, or the step index (0 for an endless encoder). */
@@ -102,7 +104,7 @@ export function knobDrag(e: PointerEvent, el: Element, k: KnobTurn): void {
     const dy = y - m.clientY; // up = clockwise
     y = m.clientY;
     if (!dy) return;
-    const px = (stepped ? KNOB_STEP_PX : KNOB_SWEEP_PX) * (knobFine(m) ? KNOB_FINE : 1);
+    const px = (stepped ? KNOB_STEP_PX : KNOB_SWEEP_PX * (k.turns ?? 1)) * (knobFine(m) ? KNOB_FINE : 1);
     pos = Math.min(hi, Math.max(lo, pos + dy / px));
     if (stepped) {
       // A step for each whole step of travel from where it last stepped: a hand resting on the edge does not chatter.
@@ -230,6 +232,7 @@ export function installKnobLaw(): void {
     if (r.disabled) { e.preventDefault(); return; }
     r.focus({ preventScroll: true });
     knobDrag(e, r, {
+      turns: +(r.dataset.turns ?? 1) || 1, // a multi-turn pot (data-turns)
       from: rangeT(r),
       to: (t) => rangeTo(r, t),
       end: (moved) => { if (moved) r.dispatchEvent(new Event('change', { bubbles: true })); },
