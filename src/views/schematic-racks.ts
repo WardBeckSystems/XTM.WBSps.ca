@@ -64,7 +64,7 @@ function rackBuses(d: J, subs: boolean): Bus[] {
     { name: 'M477 MASTER 1', flow: d.buses?.master?.flow, ctls: [], dbfs: peak(d.buses?.master?.dbfs) },
     { name: 'M477 MASTER 2', flow: d.buses?.master?.flow, also: '(THE SAME MASTER, ITS 2ND PAIR)', ctls: [] },
     ...(subs ? Array.from({ length: 8 }, (_, k) => ({ name: `SUB ${k + 1}`, flow: outOf('sub', k + 1) ?? `${d.buses?.sub?.flow ?? 'wbs-faders-sub'} CH ${k + 1}`, also: '→ SUMMING M473', ctls: [] as Ctl[], dbfs: peak(d.buses?.sub?.dbfs?.[k]) })) : []),
-    ...Array.from({ length: 4 }, (_, k) => ({ name: `M479 AUX ${k + 1}`, flow: outOf('aux', k + 1) ?? `${d.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${k + 1}`, body: `{aux_master: ${k + 1}}`,
+    ...Array.from({ length: 8 }, (_, k) => ({ name: `M479 AUX ${k + 1}`, flow: outOf('aux', k + 1) ?? `${d.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${k + 1}`, body: `{aux_master: ${k + 1}}`,
       ctls: [pot('level_db', am[k]?.level_db ?? 0), sw('on', am[k]?.on ?? true)], dbfs: peak(d.buses?.aux?.dbfs?.[k]) })),
   ];
 }
