@@ -32,7 +32,7 @@
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
     (function () {
-      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk'];
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
       var PARAMS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
@@ -137,11 +137,16 @@
       var isMcDark = m === 'mccurdy-dark' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
       var isWbsPs = m === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
+      // leitchclocks.com is its own app: LEITCHclocks.com (user, 2026-12-17: "the new app should be called LEITCH CLOCKS.COM")
+      var isLeitchHost = /(^|\.)leitchclocks\.com$/i.test(host);
 
       var title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       var icon = "favicon-wbs-dark.svg";
 
-      if (isMcLight) {
+      if (isLeitchHost) {
+        title = "LEITCHclocks.com";
+        icon = "favicon-leitch.svg";
+      } else if (isMcLight) {
         title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
         icon = "favicon-mccurdy-light.svg";
       } else if (isMcDark) {
@@ -197,6 +202,7 @@
       if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
       if (/(^|\.)wbsps\.ca$/i.test(host) && xtmLookOf(saved)) return xtmLookOf(saved);
       if (/(^|\.)mediaexchangelayer\.com$/i.test(host)) return 'mxl';
+      if (/(^|\.)leitchclocks\.com$/i.test(host)) return 'leitch';
       if (/(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host)) return 'wbs-ca';
       if (/(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host)) return 'wbs-dark';
       if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host)) return 'mccurdy-light';
@@ -327,6 +333,13 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" vite-ignore>
   <link rel="apple-touch-icon" href="icon-192.png" vite-ignore>
   <link rel="manifest" href="manifest.json" vite-ignore>
+  <script>
+    // leitchclocks.com installs as its own app, LEITCHclocks.com, with its own icon (manifest-leitch.json)
+    if (/(^|\.)leitchclocks\.com$/i.test(location.hostname)) {
+      var lm = document.querySelector('link[rel="manifest"]'); if (lm) lm.href = "manifest-leitch.json";
+      var li = document.querySelectorAll('link[rel="icon"][type="image/png"], link[rel="apple-touch-icon"]'); for (var k = 0; k < li.length; k++) li[k].href = "icon-leitch-192.png";
+    }
+  </script>
   <meta name="theme-color" content="#07080a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -351,24 +364,7 @@
   <!-- Full Window Edge-to-Edge Borderless Metering Console -->
   <main class="console-viewport">
 
-    <!-- Mobile "Install Page as App" PWA Prompt Banner -->
-    <aside id="pwaInstallBanner" class="pwa-install-banner" style="display:none;" aria-label="Install App Prompt">
-      <div class="pwa-banner-content">
-        <div class="pwa-icon">
-          <svg viewBox="0 0 75 22" width="40" height="15">
-            <path d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="#22c55e" fill-rule="evenodd"/>
-          </svg>
-        </div>
-        <div class="pwa-text">
-          <div class="pwa-title">Install page as app</div>
-          <div class="pwa-sub" id="pwaSubText">Add Ward-Beck XTM to your home screen for full-screen audio metering</div>
-        </div>
-        <div class="pwa-actions">
-          <button type="button" id="btnPwaInstall" class="btn-pwa-install">Install App</button>
-          <button type="button" id="btnPwaDismiss" class="btn-pwa-dismiss" aria-label="Dismiss">✕</button>
-        </div>
-      </div>
-    </aside>
+    <!-- "Install page as app" is in the install key under the coffee cup (src/views/install-key.ts) -->
 
     <!-- Meter Stack: Borderless & Full Window Width -->
     <div class="meter-stack">
@@ -476,6 +472,8 @@
       <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
       <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
+      <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
+      <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
       <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
       <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
       <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
@@ -768,6 +766,10 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TIMER</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LEITCH CLOCKS</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewStatebase" data-view="statebase" role="menuitemradio" aria-checked="false" title="STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">STATE-A-BASE</span>
@@ -878,6 +880,26 @@
               <path d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="#22c55e" fill-rule="evenodd"/>
             </svg>
             <span class="footer-btn-text wbs-com-text">Ward-Beck.com</span>
+          </button>
+
+          <!-- 2½. LEITCHclocks.com (css/themes/leitch.css): the studio clock. The wordmark is the user's (2026-12-17), dark
+               on a brushed silver plate, a red LED under it -->
+          <button type="button" class="footer-style-btn leitch-btn" id="btnLeitch" title="LEITCHclocks.com - Switch to the Leitch style: charcoal panels, red LED clocks" onclick="event.stopPropagation(); switchOrCycleTab('leitch', event);">
+            <svg viewBox="-12 -14 606 196" width="68" height="22" class="footer-logo-badge" aria-hidden="true">
+              <defs><linearGradient id="leitchPlateFooter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f4f5f7"/><stop offset="55%" stop-color="#c9cdd2"/><stop offset="100%" stop-color="#9aa0a6"/></linearGradient></defs>
+              <rect x="-8" y="-10" width="598" height="188" rx="26" fill="url(#leitchPlateFooter)" stroke="#16181d" stroke-width="6"/>
+              <g fill="#16181d">
+                <rect x="20" y="20" width="20" height="80" rx="2"/><rect x="20" y="85" width="76" height="15" rx="2"/>
+                <rect x="112" y="20" width="20" height="80" rx="2"/><rect x="112" y="20" width="84" height="15" rx="2"/><rect x="112" y="52.5" width="78" height="15" rx="2"/><rect x="112" y="85" width="84" height="15" rx="2"/>
+                <rect x="214" y="20" width="20" height="80" rx="2"/>
+                <rect x="252" y="20" width="88" height="15" rx="2"/><rect x="286" y="20" width="20" height="80" rx="2"/>
+                <path d="M380,20 L428,20 Q450,20 450,42 L450,44 L430,44 L430,42 Q430,35 422,35 L386,35 Q378,35 378,43 L378,77 Q378,85 386,85 L422,85 Q430,85 430,78 L430,76 L450,76 L450,78 Q450,100 428,100 L380,100 Q358,100 358,78 L358,42 Q358,20 380,20 Z"/>
+                <rect x="468" y="20" width="20" height="80" rx="2"/><rect x="542" y="20" width="20" height="80" rx="2"/><rect x="468" y="52.5" width="94" height="15" rx="2"/>
+              </g>
+              <rect x="20" y="124" width="542" height="22" rx="11" fill="#2a0806"/>
+              <rect x="20" y="124" width="190" height="22" rx="11" fill="#ff2a1f"/>
+            </svg>
+            <span class="footer-btn-text leitch-text">LEITCHclocks.com</span>
           </button>
 
           <!-- 3. McCurdyRadio.ca (Studio Dark Broadcast) - Style toggle -->
@@ -1027,6 +1049,7 @@
               <option value="mxl">MXL</option>
               <option value="apk">APK.audio</option>
               <option value="wbs-uk">British Ward Beck</option>
+              <option value="leitch">LEITCHclocks.com</option>
             </select>
           </div>
           <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
@@ -1604,8 +1627,9 @@
     var isMxl = mode === "mxl"; // the future: the Ward-Beck.com console in MXL colours
     var isApk = mode === "apk"; // APK.audio: orange, two racks, no meters
     var isWbsUk = mode === "wbs-uk"; // British Ward Beck: blue-grey desk, fluted Neve/Marconi knobs (css/themes/wbs-uk.css)
+    var isLeitch = mode === "leitch"; // LEITCHclocks.com: the studio clock, charcoal panels and red LEDs (css/themes/leitch.css)
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
-    var isWbsDark = !isMxl && !isApk && !isWbsUk && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
+    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
 
     document.body.classList.toggle("theme-mccurdy", isMcLight);
     document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
@@ -1614,11 +1638,15 @@
     document.body.classList.toggle("theme-mxl", isMxl);
     document.body.classList.toggle("theme-apk", isApk);
     document.body.classList.toggle("theme-wbs-uk", isWbsUk);
+    document.body.classList.toggle("theme-leitch", isLeitch);
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
-    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : "wbs-dark");
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : "wbs-dark");
 
     var favHref = "favicon-wbs-dark.svg";
-    if (isMcLight) {
+    if (isLeitch) {
+      document.title = "LEITCHclocks.com";
+      favHref = "favicon-leitch.svg";
+    } else if (isMcLight) {
       document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       favHref = "favicon-mccurdy-light.svg";
     } else if (isMcDark) {
@@ -1649,12 +1677,14 @@
     var btnMxl = document.getElementById("btnMxl");
     if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark && !isMxl ? "true" : "false");
     if (btnMxl) btnMxl.setAttribute("aria-pressed", isMxl ? "true" : "false");
+    var btnLeitch = document.getElementById("btnLeitch");
+    if (btnLeitch) btnLeitch.setAttribute("aria-pressed", isLeitch ? "true" : "false");
     var btnApk = document.getElementById("btnApk");
     if (btnApk) btnApk.setAttribute("aria-pressed", document.documentElement.classList.contains("xtm-apk-layout") ? "true" : "false");
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : "#07080a"))));
+      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#2c2e31" : "#07080a")))));
       meta.setAttribute("content", themeColor);
     }
 
@@ -1698,7 +1728,7 @@
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
-  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk"];
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch"];
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
@@ -1761,6 +1791,7 @@
       (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||
       (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
       (targetMode === 'wbs-uk' && document.body.classList.contains('theme-wbs-uk')) ||
+      (targetMode === 'leitch' && document.body.classList.contains('theme-leitch')) ||
       (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
       (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
     // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time

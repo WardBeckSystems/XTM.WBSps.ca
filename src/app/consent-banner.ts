@@ -1,6 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The storage consent banner and its status text in the settings drawer.
+ * The storage consent and its status text in the settings drawer.
+ *
+ * No banner asks on arrival any more (user, 2026-12-17: "every time i go to a domain within the team of apps the prompts
+ * are overwhelming"; each family domain has its own storage, so each asked again). A page starts SESSION ONLY in
+ * effect (nothing is kept), and ALLOW MEMORY is a line in the card of the key under the coffee cup
+ * (src/views/install-key.ts). Settings keeps ALLOW, SESSION ONLY and RESET.
  *
  * Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
  */
@@ -16,7 +21,25 @@ import { keepAboveFooter } from './banner-place';
  * the answer is lost (#152). The listeners of the first gesture ignore the question and wait for the next gesture.
  */
 export function onConsentBanner(e: Event): boolean {
-  return e.target instanceof Element && !!e.target.closest('#wbsConsentBanner');
+  return e.target instanceof Element && !!e.target.closest('#wbsConsentBanner, .wbs-install, .wbs-install-card');
+}
+
+/** The context to save with, once the app starts. */
+let appCtx: AppContext | null = null;
+/** The listeners of a change of the consent (the key under the cup shows or hides its line). */
+const consentListeners = new Set<() => void>();
+/** True while nobody chose: the key under the cup offers ALLOW MEMORY. */
+export const memoryUnasked = (): boolean => configManager.getConsent() === 'prompt';
+/** Allows the memory and saves the settings now. Why: the line in the card under the cup. */
+export function allowMemory(): void {
+  configManager.setConsent('allowed');
+  if (appCtx) saveAppConfig(appCtx);
+  consentListeners.forEach((fn) => fn());
+}
+/** Calls `fn` when the consent changes. Gives the stop. */
+export function onConsent(fn: () => void): () => void {
+  consentListeners.add(fn);
+  return () => consentListeners.delete(fn);
 }
 
 /**
@@ -26,6 +49,7 @@ export function onConsentBanner(e: Event): boolean {
  * user selects one.
  */
 export function initConsentBanner(ctx: AppContext): void {
+  appCtx = ctx;
   const consentBanner = document.getElementById('wbsConsentBanner');
   const btnConsentAllow = document.getElementById('btnConsentAllow');
   const btnConsentSession = document.getElementById('btnConsentSession');
@@ -49,7 +73,8 @@ export function initConsentBanner(ctx: AppContext): void {
         consentStatusText.style.color = '#38bdf8';
       }
     }
-    if (consentBanner) consentBanner.style.display = state === 'prompt' ? 'flex' : 'none';
+    if (consentBanner) consentBanner.style.display = 'none'; // asked in the card under the cup, not on arrival
+    consentListeners.forEach((fn) => fn());
   }
 
   if (btnConsentAllow) {

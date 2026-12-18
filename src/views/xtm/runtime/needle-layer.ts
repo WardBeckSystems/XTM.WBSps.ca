@@ -38,6 +38,8 @@ const WINDOW: Record<string, (cx: number) => [number, number, number, number] | 
   'theme-wbs-uk': (cx) => [cx - 288, MYc - MH / 2, 576, 211],
   // Ward-Beck.com: the thin modern rim (.modern-bezel): the whole window of the meter (its clip, meter-shell.ts xmcN).
   'theme-wbs-dark': (cx) => [cx - MW / 2, MYc - MH / 2, MW, MH],
+  // LEITCHclocks.com: a copy of Ward-Beck.com, the same thin rim.
+  'theme-leitch': (cx) => [cx - MW / 2, MYc - MH / 2, MW, MH],
   // McCurdyRadio.com: the same thin modern rim.
   'theme-mccurdy': (cx) => [cx - MW / 2, MYc - MH / 2, MW, MH],
   // McCurdyRadio.ca: the window of the full-thickness Bakelite bezel (chamber.ts bezelRim, .bezel-mc).

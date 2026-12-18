@@ -39,6 +39,8 @@
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
  * - presence:   the PRESENCE rack: eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally (Signal-Presence.WBSps.ca)
  * - timer:      the TIMER rack: the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC (Timer.WBSps.ca)
+ * - clocks:     the LEITCH CLOCKS rack: M752R | M752C-L LED clock | M752C-D desk clock | M752C-A analog clock | M752R
+ *               (Studio-Clock.WBSps.ca); the first view on leitchclocks.com
  * - coms:       the COMS rack: M451 talkback, eight coms lines, talk crosspoints (COMS.WBSps.ca)
  * - distribution: DISTRIBUTION, ten DAs: one stream in, eight outputs announced under new SDPs (Distribution.WBSps.ca)
  * - sprockets:  SPROCKETS, the mag-film recorder and player: M411 amps, heads, timecoded WAV, 10-minute files (Sprockets.WBSps.ca)
@@ -202,7 +204,7 @@ export function popOutRack(stage: HTMLElement, only: [number, number, number] | 
   win?.addEventListener('load', () => { win.document.title = `${name || mode.toUpperCase()} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'clocks' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -248,6 +250,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   matrix: { ids: ['matrixStage'], display: 'block' },
   ltc: { ids: ['ltcStage'], display: 'block' },
   timer: { ids: ['timerStage'], display: 'block' },
+  clocks: { ids: ['clocksStage'], display: 'block' },
   m4000: { ids: ['m4000Stage'], display: 'block' },
   meinberg2: { ids: ['meinberg2Stage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
@@ -364,6 +367,7 @@ const MODES = (Object.keys(STAGES) as LowerUnitMode[]).filter((m) => ((m !== 'm4
 const FILLABLE = MODES.filter((m) => !HIDDEN.includes(m));
 /** the skin this site wears of itself (index.html's domain self-awareness), '' where the viewer's own is kept */
 const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
+  : /(^|\.)leitchclocks\.com$/i.test(h) ? 'leitch'
   : /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(h) ? 'wbs-ca'
   : /(^|\.)wbsps\.ca$/i.test(h) ? ''
   : /(^|\.)(ward-beck|wardbeck)\.[a-z]+$/i.test(h) ? 'wbs-dark'
@@ -373,7 +377,7 @@ const HOST_SKIN = ((h) => /(^|\.)mediaexchangelayer\.com$/i.test(h) ? 'mxl'
 /** The rack that feeds each transmitters page (data-stream-view.ts names the pages by group: txGroup); a TURRET is an
  *  M7886 announcer turret, in the INTERCOM (the AutoFaders are AUTOFADER) */
 const TX_SOURCE: Record<string, LowerUnitMode> = {
-  ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', PAGING: 'paging', M718P: 'paging', 'PAGING ROUTER': 'paging', 'UP/DOWN TIMER': 'timer', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
+  ROUTER: 'routing', TONES: 'reftones', SPITTERS: 'generators', TEST: 'generators', LTC: 'ltc', TIMER: 'timer', PAGING: 'paging', M718P: 'paging', 'PAGING ROUTER': 'paging', 'UP/DOWN TIMER': 'timer', 'LEITCH CLOCKS': 'clocks', CLOCKS: 'clocks', CLOCK: 'clocks', M752C: 'clocks', 'STUDIO CLOCK': 'clocks', UDT: 'timer', FILTERS: 'filters', M464V: 'filters', 'VARIABLE FILTER': 'filters',
   'TOUCH PANEL': 'touchpanel', 'TOUCH PANEL BUILDER': 'touchpanel', S482: 'receivers', 'AUDIO MONITOR': 'receivers', DYNAMICS: 'compressor', ECHO: 'echo', 'AEC-1': 'echo', 'CTC-1': 'echo', M705E: 'echo', M705C: 'echo', TRIM: 'trim', M425: 'trim', SHUFFLER: 'shuffler', M468S: 'shuffler', 'CHANNEL SHUFFLER': 'shuffler', CROSSOVER: 'crossover', CINEMA: 'cinema', M419: 'cinema', M419B: 'cinema', 'B-CHAIN': 'cinema', 'B-CHAIN EQ': 'cinema', 'CINEMA PROCESSOR': 'cinema', M418: 'crossover', 'FIR FILTER': 'filters', FIR: 'filters', M404F: 'filters', M402G: 'loudspeakers', 'GRAPHIC EQUALIZER': 'loudspeakers', M417: 'loudspeakers', 'AMBIENT COMPENSATOR': 'loudspeakers', M462P: 'filters', 'PARAMETRIC EQUALIZER': 'filters', LEVEL: 'level', 'PEAK LIMITER': 'level', 'TRUE PEAK LIMITER': 'level', M406L: 'level', LEVELER: 'level', AGC: 'level', M467E: 'level', EXPANDER: 'level', M466R: 'level', 'RMS LIMITER': 'level', FADES: 'p160', FADE: 'p160', 'LONG DELAY': 'longdelay', M423: 'longdelay', M423C: 'cld', M401F: 'echo', FEEDBACK: 'echo', 'FEEDBACK SUPPRESSOR': 'echo', REVERB: 'reverb', DELAY: 'reverb', 'DLY-1K': 'reverb', RBX30: 'reverb', REMT: 'reverb', M426: 'reverb', PITCH: 'reverb', 'PITCH SHIFTER': 'reverb', M465E: 'reverb', 'MULTI-TAP ECHO': 'reverb', M427: 'reverb', FLANGER: 'reverb', M428: 'reverb', 'FREQUENCY SHIFTER': 'reverb', 'FREQ SHIFTER': 'reverb', PL800: 'carts', 'LOOP PLAYER': 'carts', 'CM-14': 'scanalyzers', RTA: 'scanalyzers', 'REAL-TIME ANALYSER': 'scanalyzers', 'CM-15': 'scanalyzers', 'TRANSFER FUNCTION': 'scanalyzers', 'RMA-404': 'reverb', SONIC: 'reverb', M459S: 'reverb', M465S: 'reverb', M465P: 'reverb', M423K: 'reverb', M400F: 'reverb', DIST: 'reverb', DISTORTION: 'reverb', 'PRE-MIX': 'premix', STAGE: 'stage', ARENA: 'arena', STADIUM: 'stadium', STUDIO: 'studio', GATHERING: 'gathering', AUDIENCE: 'audience', 'CONCERT HALL': 'concerthall', 'OPEN FIELD': 'openfield', BOBSLEIGH: 'bobsleigh', TENNIS: 'tennis', 'PING PONG': 'pingpong', HOCKEY: 'hockey', BOXING: 'boxing', SWIMMING: 'swimming', SPORTS: 'sports', PLACES: 'places', FADERS: 'faders', STATEBASE: 'statebase', 'STATE-A-BASE': 'statebase', SUMMING: 'summing', M473: 'summing', A566: 'a566', MATRIX: 'matrix', M826: 'matrix', 'MIX-MINUS': 'matrix', AUTOFADER: 'p160', 'STUDIO AUDIENCE': 'audience', TURRET: 'coms', SPROCKET: 'sprockets', CARTS: 'carts', CLD: 'cld', 'CRAZY LONG DELAY': 'cld', ANC: 'anc', ANCILLARY: 'anc', 'ADG-40': 'anc', 'ADR-40': 'anc', 'ADC-40': 'anc', M5040G: 'anc', M5040R: 'anc', M5040T: 'anc', M5040C: 'anc', 'ANC CHAT': 'anc', 'CHAT ROOM': 'anc', '2110-40': 'anc', NDI: 'ndi', 'WEB RTC': 'webrtc', WEBRTC: 'webrtc', WHIP: 'webrtc', WHEP: 'webrtc', CODEC: 'codec', 'CODEC LINK': 'codec', M429: 'codec', MP3: 'codec', AAC: 'codec', OPUS: 'codec', 'MXL EXPLORER': 'mxlexplorer', 'NMOS EXPLORER': 'nmosexplorer', 'DOMAIN EXPLORER': 'mxlexplorer', 'STREAM DECK': 'streamdeck', STREAMDECK: 'streamdeck', RPC: 'rpc',
 };
 /** A view's partner, opened under it in APK.audio's two racks (the transmitters' pages: txSource) */
@@ -463,7 +467,7 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['PANELS', []],
   // the clocks: NTP and PTP pages, the LTC generators, STATE-A-BASE (was SCIENCE)
   // LTC first (user, 2026-12-09: "LTC should be first in the timing list")
-  ['TIMING', ['ltc', 'timer', 'timing']],
+  ['TIMING', ['ltc', 'timer', 'clocks', 'timing']],
   // the recorder's two tabs, SPROCKETS and MAG WRITER
   // STATE-A-BASE and LOGGING under CAPTURE (user, 2026-12-13)
   ['CAPTURE', ['sprockets', 'statebase', 'logging']],
@@ -2112,7 +2116,8 @@ export function initLowerUnitSwitcher(): void {
     if ((h as string) === 'hardware') h = 'routing'; // old links: the hardware grid lives in routing now
     if ((h as string) === 'phase') h = 'reftones'; // old links: the phase meter is in the Ref Tones rack now
     if ((h as string) === 'bluetooth') h = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
-    return MODES.includes(h) ? h : 'loudness';
+    // no view named: leitchclocks.com opens on its clocks (user, 2026-12-17), every other site on loudness
+    return MODES.includes(h) ? h : /(^|\.)leitchclocks\.com$/i.test(location.hostname) ? 'clocks' : 'loudness';
   };
   hashSlots();
   setMode(fromHash(), hashPage());

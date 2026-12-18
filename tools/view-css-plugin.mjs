@@ -37,6 +37,7 @@ import { resolve, sep } from 'node:path';
 export const VIEW_CSS = [
   { css: 'P160.WBSps.ca/web/p160.css', dir: 'P160.WBSps.ca/web' },
   { css: 'Timer.WBSps.ca/web/timer.css', dir: 'Timer.WBSps.ca/web' },
+  { css: 'Studio-Clock.WBSps.ca/web/clocks.css', dir: 'Studio-Clock.WBSps.ca/web' },
   { css: 'Paging-Router.WBSps.ca/web/paging.css', dir: 'Paging-Router.WBSps.ca/web' },
   { css: 'Signal-Presence.WBSps.ca/web/signal-presence.css', dir: 'Signal-Presence.WBSps.ca/web' },
   { css: 'Leveler.WBSps.ca/web/leveler.css', dir: 'Leveler.WBSps.ca/web' },

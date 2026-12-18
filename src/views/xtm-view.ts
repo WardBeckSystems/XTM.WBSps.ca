@@ -38,6 +38,8 @@ import { MxlPhaseNeedle } from '../../Phase.WBSps.ca/web/mxl-phase';
 import { MxlLissajous } from '../../Phase.WBSps.ca/web/mxl-lissajous';
 import { Surround51 } from '../../POD22.WBSps.ca/web/surround-pods';
 import { donateCup } from './donate-cup';
+import { installKey } from './install-key';
+import { paintCores, systemLevels, systemReads } from './system-meters';
 import { channels51 } from '../audio/engine/surround';
 import { hasSignal, SIGNAL_LOSS_MS } from './xtm/runtime/signal';
 import { vfdFrame, renderVfd, modeTitle } from './xtm/runtime/vfd';
@@ -298,6 +300,10 @@ export class XtmView {
   surround: Surround51 | null = null;
   /** The preservation society's coffee cup, right of the 5.1 strip (donate-cup.ts). */
   cup: HTMLElement | null = null;
+  /** The install key under the cup: the Tap for this computer, the page as an app (install-key.ts). */
+  install: HTMLElement | null = null;
+  /** The bars of the cores, in the cup's place once the cup is gone (system-meters.ts). */
+  cores: HTMLElement | null = null;
   lastPhase: number[] = [999, 999];
 
   /* ---------------- Priority 2: the other elements ---------------- */
@@ -329,7 +335,21 @@ export class XtmView {
     // 2b. The 5.1 strip: the six meter-tap channels of the TAP. If not, the stereo source on L / R.
     if (!this.surround?.connected) { const w = document.getElementById('pod22Wrap'); this.surround = w ? new Surround51(w) : null; } // It is in the POD-22.
     if (!this.cup?.isConnected) { const w = document.getElementById('pod22Wrap'); this.cup = w ? donateCup(w) : null; } // and the cup at its right
-    this.surround?.render(model, channels51(levels.dbfs[0], levels.dbfs[1]), on);
+    if (!this.install?.isConnected) { const w = document.getElementById('pod22Wrap'); this.install = w ? installKey(w) : null; } // the install key under it
+    // The cup filled and gone: the strip's C LFE Ls Rs show the computer, and the cores stand in the cup's place.
+    const sys = !!this.cup?.hidden;
+    systemReads(sys);
+    this.surround?.system(sys);
+    if (sys) {
+      if (!this.cores?.isConnected) { this.cores = document.createElement('div'); this.cores.className = 'p22-cores'; document.getElementById('pod22Wrap')?.appendChild(this.cores); }
+      const five1 = channels51(levels.dbfs[0], levels.dbfs[1]);
+      const lv = systemLevels(five1[0]!, five1[1]!) ?? [five1[0]!, five1[1]!, -120, -120, -120, -120];
+      this.surround?.render(model, lv, true);
+      paintCores(this.cores);
+    } else {
+      this.cores?.remove();
+      this.surround?.render(model, channels51(levels.dbfs[0], levels.dbfs[1]), on);
+    }
 
     // 3. The signal presence and the 10 s loss-of-signal warning.
     const now = performance.now();

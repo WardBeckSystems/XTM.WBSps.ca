@@ -1,0 +1,689 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* LEITCHclocks.com: every rule of this theme, and only this theme (user, 2026-12-17: "a new theme and a new Brand Logo
+   between Ward Beck and McCurdy that is LEITCHclocks.com"). It starts as a copy of Ward-Beck.com (the modern family:
+   the thin rim, the Sifam) and wears the studio clock: black glass faces, red LED digits and lamps where Ward-Beck.com
+   is green, brushed silver bezels and rails, white silkscreen, brand LEITCH top left. Each selector carries
+   .theme-leitch; no other file may name a theme class (tools/check-themes.mjs). Edit this theme here and nowhere else. */
+/* ═════ from css/skins/wbs-ca.css ═════ */
+/* In non-wbs-ca modes, hide wbs-ca elements */
+body.theme-leitch .wbs-ca-only {
+  display: none !important;
+}
+/* Default state: the modern WBS centre is shown (the Ward-Beck.com family) */
+body.theme-leitch.theme-leitch.theme-leitch .wbs-modern-only {
+  display: inline;
+}
+
+/* ═════ the loudness scope ═════ */
+body.theme-leitch .meter-unit.dbfs-unit {
+  --dbfs-warn: #fbbf24; /* LOSS OF SIGNAL (#155) */
+}
+
+/* ═════ from css/components/routing-console.css ═════ */
+/* Ward-Beck Systems Modern Dark */
+body.theme-leitch .rc-studio-dial-face {
+  fill: #161b22;
+}
+body.theme-leitch .rc-studio-scale-arc,
+body.theme-leitch .rc-studio-ticks {
+  stroke: #e0201a;
+}
+body.theme-leitch .rc-studio-numeral,
+body.theme-leitch .rc-studio-brand-vu {
+  fill: #e0201a;
+}
+body.theme-leitch .rc-studio-brand-name {
+  fill: #8b949e;
+}
+body.theme-leitch .rc-studio-needle-stem,
+body.theme-leitch .rc-studio-needle-tip {
+  fill: #ff4a3a;
+}
+
+/* ═════ from WebRouter/src/web-router.css ═════ */
+body.theme-leitch .wr-meter-bezel {
+  fill: #0d1117;
+  stroke: #21262d;
+  stroke-width: 1;
+}
+body.theme-leitch .wr-meter-face {
+  fill: #161b22;
+  stroke: #30363d;
+  stroke-width: 0.8;
+}
+body.theme-leitch .wr-meter-ch-lbl {
+  fill: #e0201a;
+  font-weight: 800;
+  font-size: 7px;
+}
+body.theme-leitch .wr-meter-vu-lbl {
+  fill: #8b949e;
+  font-weight: 800;
+  font-size: 6px;
+}
+body.theme-leitch .wr-meter-arc-norm {
+  stroke: #ff5a4a;
+  stroke-width: 1.2;
+  fill: none;
+}
+body.theme-leitch .wr-meter-arc-over {
+  stroke: #ef4444;
+  stroke-width: 1.4;
+  fill: none;
+}
+body.theme-leitch .wr-meter-tick {
+  stroke: #8b949e;
+  stroke-width: 0.8;
+}
+body.theme-leitch .wr-meter-tick-red {
+  stroke: #ef4444;
+  stroke-width: 1.0;
+}
+body.theme-leitch .wr-meter-tick-lbl {
+  fill: #8b949e;
+  font-size: 5px;
+  font-weight: bold;
+}
+body.theme-leitch .wr-meter-tick-lbl-red {
+  fill: #ef4444;
+  font-size: 5.5px;
+  font-weight: 900;
+}
+body.theme-leitch .wr-meter-needle {
+  stroke: #ff4a3a;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+body.theme-leitch .wr-meter-hub {
+  fill: #e0201a;
+  stroke: #0f172a;
+  stroke-width: 0.6;
+}
+/* Stacked stereo VU: one face, L needle black, R needle red.
+   On the dark default face "black" would vanish, so L is white there. */
+body.theme-leitch .wr-meter-needle.wr-meter-needle-l {
+  stroke: #f1f5f9;
+  stroke-width: 1.4;
+}
+body.theme-leitch .wr-meter-needle.wr-meter-needle-r {
+  stroke: #ef4444;
+  stroke-width: 1.4;
+}
+body.theme-leitch .wr-speaker-deco {
+  display: block;
+  flex: 1;
+  align-self: stretch;
+  min-width: 60px;
+  min-height: 120px;
+  opacity: 0.9;
+  background: var(--spk-grille-plate); background-image: var(--spk-grille); background-size: var(--spk-grille-size); border-radius: 6px; box-shadow: inset 0 0 0 2px var(--spk-grille-rim);
+}
+
+/* ═════ from css/components/wbs-modules.css ═════ */
+/* Ward-Beck.com (the default look, no theme class): no aluminium trim on the module edges; a black
+   void separates the modules instead (user, 2026-12-01). */
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch {
+  --wbs-fill-trim: linear-gradient(90deg, #000 0 100%);
+}
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch :is(.wbs-mod, .wbs-spacer, .dv-m498, .wr-grid > * > tr > *) {
+  --wbs-trim: linear-gradient(90deg, #000 0 100%);
+  --m498-trim: linear-gradient(90deg, #000 0 100%);
+}
+/* the loudness scope's SCALE and LOUDNESS frames too (user, 2026-12-06: "loudness... no aluminum when in ward-beck.com mode") */
+/* and the rack's narrow filler panel after the blanks (user, 2026-12-09: "the spacer in the .com mode has aluminium on
+   the filler panel") */
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch :is(.dbfs-frame) {
+  --wbs-ext-trim: linear-gradient(90deg, #000 0 100%);
+}
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch :is(#routerStage, #hardwareStage) .wr-grid > * > tr > * {
+  --m498-trim: linear-gradient(90deg, #000 0 100%);
+}
+/* The data tab's modules wear each theme's module colour (user, 2026-12-03: "the grey should be .ca,
+   black .com, blue mccurdy.ca, and then mccurdy .com"): its own panel in every other theme. */
+html:root body.theme-leitch :is(#dataStage, #pipelineStage) .routing-console-rack.routing-console-rack {
+  --m460-panel: var(--wbs-plate);
+  --m460-panel-v: var(--wbs-plate-v, var(--wbs-plate));
+}
+
+/* ═════ from css/components/clock-popup.css ═════ */
+body.theme-leitch .clock-brand-wbs-modern,
+.clock-modal-overlay.theme-leitch .clock-brand-wbs-modern,
+.clock-svg-root.theme-leitch .clock-brand-wbs-modern {
+  display: inline;
+}
+/* 1. Modern Ward-Beck (Default / theme-leitch) */
+body.theme-leitch .clock-dial-plate,
+.clock-modal-overlay.theme-leitch .clock-dial-plate,
+.clock-svg-root.theme-leitch .clock-dial-plate {
+  fill: url(#meterDialDark);
+}
+body.theme-leitch .clock-baseline-arc,
+.clock-modal-overlay.theme-leitch .clock-baseline-arc,
+.clock-svg-root.theme-leitch .clock-baseline-arc {
+  stroke: #ffffff;
+}
+body.theme-leitch .clock-yellow-band,
+.clock-modal-overlay.theme-leitch .clock-yellow-band,
+.clock-svg-root.theme-leitch .clock-yellow-band {
+  fill: #facc15;
+}
+body.theme-leitch .clock-tick-std,
+.clock-modal-overlay.theme-leitch .clock-tick-std,
+.clock-svg-root.theme-leitch .clock-tick-std {
+  stroke: #ffffff;
+}
+body.theme-leitch .clock-tick-warn,
+.clock-modal-overlay.theme-leitch .clock-tick-warn,
+.clock-svg-root.theme-leitch .clock-tick-warn {
+  stroke: #111317;
+}
+body.theme-leitch .clock-num-std,
+.clock-modal-overlay.theme-leitch .clock-num-std,
+.clock-svg-root.theme-leitch .clock-num-std {
+  fill: #ffffff;
+}
+body.theme-leitch .clock-num-warn,
+.clock-modal-overlay.theme-leitch .clock-num-warn,
+.clock-svg-root.theme-leitch .clock-num-warn {
+  fill: #facc15;
+}
+body.theme-leitch .clock-num-24,
+.clock-modal-overlay.theme-leitch .clock-num-24,
+.clock-svg-root.theme-leitch .clock-num-24 {
+  fill: #718096;
+}
+body.theme-leitch .clock-nrc-lbl,
+.clock-modal-overlay.theme-leitch .clock-nrc-lbl,
+.clock-svg-root.theme-leitch .clock-nrc-lbl {
+  fill: #94a3b8;
+}
+body.theme-leitch .clock-nrc-sub,
+.clock-modal-overlay.theme-leitch .clock-nrc-sub,
+.clock-svg-root.theme-leitch .clock-nrc-sub {
+  fill: #64748b;
+}
+body.theme-leitch .clock-nrc-srv,
+.clock-modal-overlay.theme-leitch .clock-nrc-srv,
+.clock-svg-root.theme-leitch .clock-nrc-srv {
+  fill: #94a3b8;
+}
+body.theme-leitch .clock-nrc-leaf-path,
+.clock-modal-overlay.theme-leitch .clock-nrc-leaf-path,
+.clock-svg-root.theme-leitch .clock-nrc-leaf-path {
+  fill: #ef4444 !important;
+}
+
+/* ═════ from css/skins/wbs-dark-console.css ═════ */
+/* Ward-Beck.com (Modern Studio Dark, the default theme) for the console racks: data, routing and
+   generators. Navy from the base rules becomes the charcoal of wbs-dark.css at the same lightness;
+   bright accents are kept. Generated from the rack CSS; regenerate after palette changes. */
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .routing-console-rack {
+  background: #101113;
+  border: 2px solid #34383f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .routing-rack-header {
+  border-bottom: 2px solid #2e3138;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .routing-wbs-badge {
+  background: #1d2024;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-badge {
+  background: #141619;
+  border: 1px solid #3c4049;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-buffer-card {
+  background: #0e1012;
+  border: 1px solid #32353d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-telemetry-pill {
+  background: #060607;
+  border: 1px solid #292c33;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-stat-box {
+  background: #070809;
+  border: 1px solid #24262c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-linear-unwrap {
+  background: #070809;
+  border: 1px solid #24262c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-unwrap-bar {
+  border: 1px solid #34383f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-slice-past {
+  background: #444953;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-slice-headroom {
+  background: #1a1c1f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .routing-aux-panels {
+  border-top: 2px solid #2e3138;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-pod-panel,
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-abb-panel {
+  background: #0e1012;
+  border: 1px solid #32363d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-panel-title {
+  border-bottom: 1px solid #282b31;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-power-btn {
+  background: #23262b;
+  border: 1px solid #3f444d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-power-btn:hover {
+  background: #34383f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-btn-sel {
+  background: #191b1f;
+  border: 1px solid #3c414a;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-btn-sel:hover {
+  background: #2f3239;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-btn-sel.active {
+  background: #535966;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-led-dot {
+  background: #383c45;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-led-rack {
+  background: #08080a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-led-indicator {
+  background: #25282d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-xmxl-bar {
+  background: #0d0e10;
+  border: 1px solid #33363e;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-xmxl-pill {
+  background: #131417;
+  border: 1px solid #41464f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-xmxl-pill:hover {
+  background: #212328;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-xmxl-pill.active {
+  background: #24272c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-xmxl-flow-btn {
+  background: #141619;
+  border: 1px solid #34383f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-loudness-strip {
+  background: #0b0c0d;
+  border: 1px solid #212428;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-top-monitoring-deck {
+  background: #08090a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-deck-header {
+  border-bottom: 1px solid #27292f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-eye-canvas-container {
+  background: #050607;
+  border: 1px solid #1e2024;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-phase-track {
+  background: #0c0c0e;
+  border: 1px solid #2b2e35;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-eye-hud-card {
+  background: #08090a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-pipeline-card {
+  background: #0c0c0e;
+  border: 1px solid #24262c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-telemetry-box {
+  background: #08090a;
+  border: 1px solid #24262c;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-telemetry-box-title {
+  border-bottom: 1px solid #191b1f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-pipeline-footer {
+  border-top: 1px solid #191b1f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-pill-aes67 {
+  background: #464b55 !important;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-cbc-studio-panel {
+  background: #101113;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-cbc-select {
+  background: #08090a;
+  border: 1px solid #33363e;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-cbc-btn {
+  background: #0c0d0f;
+  border: 1px solid #272a30;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-cbc-btn:hover {
+  background: #1d1f23;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-gen-card {
+  background: #050607;
+  border: 1px solid #1e2024;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-gen-bar {
+  background: #141619;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .pg-fix-backdrop {
+  background: rgba(6, 6, 7, 0.62);
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .rc-cbc-svc {
+  border: 1px solid #383c45;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-rack {
+  background: #101113;
+  border: 2px solid #34383f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-rack-header {
+  border-bottom: 2px solid #2e3138;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-wbs-badge {
+  background: #1d2024;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-badge {
+  background: #141619;
+  border: 1px solid #3c4049;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-bay {
+  background: #0c0c0e;
+  border: 1px solid #2b2e35;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-bay-header {
+  border-bottom: 1px solid #24272d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-strip {
+  background: #131417;
+  border: 1px solid #30343b;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-strip.selected {
+  background: #1d1f23;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-pill-sys {
+  background: #535966;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-pill-out {
+  background: #383c45;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-meter-bezel {
+  fill: #121416;
+  stroke: #2a2d34;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-meter-face {
+  fill: #1b1d21;
+  stroke: #34383f;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-meter-hub {
+  stroke: #18191d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-meter-bar-track {
+  background: #070809;
+  border: 1px solid #22252a;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-btn-engage {
+  background: #24262c;
+  border: 1px solid #3f444d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-btn-engage:hover {
+  background: #32363d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-btn-to-speakers {
+  background: #151619;
+  border: 1px solid #33363e;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-btn-to-speakers:hover {
+  background: #272a30;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-btn-out-tool {
+  background: #1c1e22;
+  border: 1px solid #32363d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-btn-out-tool:hover {
+  background: #2f3239;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-matrix-card {
+  background: #0e1012;
+  border: 1px solid #32353d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-btn-master-speakers.inactive {
+  background: #25282d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-matrix-table th {
+  border-bottom: 1px solid #2b2e35;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-th-row {
+  border-bottom: 1px solid #1f2126;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-td-crosspoint {
+  border-bottom: 1px solid #1f2126;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-matrix-btn {
+  background: #141518;
+  border: 2px solid #2e3138;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-matrix-btn:hover {
+  background: #202327;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-matrix-led {
+  background: #32353d;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-grid .wr-grid-in {
+  border-bottom: 1px solid #1f2126;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-grid tfoot td,
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-grid tfoot th {
+  border-top: 2px solid #2e3138;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .wr-grid thead .wr-grid-out {
+  border-bottom: 2px solid #2e3138;
+}
+:is(body.theme-leitch.theme-leitch.theme-leitch.theme-leitch) .routing-console-rack {
+  --eye-grid: #1d1f23;
+  --eye-spoke: #22252a;
+}
+
+/* The deep view's boards are not circuit boards here: they are the back of a Leitch clock (user, 2026-12-17, the photo
+   of the back: "the racks instead of circuit boards for the leitch should be this back with dip switches"). A black
+   plate with white silk, fixing holes, the two keyhole slots near the foot, and a red DIP switch bank beside the foot
+   legend, as by MULTIFUNCTIONAL PUSHBUTTONS; each model a touch of its own shade (--pcb) */
+body.theme-leitch .ir-pcb.wbs-mod {
+  position: relative;
+  color: #f2f2ee;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pcb, #1a1b1e) 6%, #1a1b1e) 0%, color-mix(in srgb, var(--pcb, #141518) 6%, #141518) 100%) !important;
+  border: 1px solid #050506 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 22px rgba(0, 0, 0, 0.55);
+}
+/* the two keyhole slots near the foot, one each side, punched through the plate */
+body.theme-leitch .ir-pcb.wbs-mod::after {
+  content: ''; position: absolute; left: 6px; right: 6px; bottom: 44px; height: 22px; pointer-events: none;
+  background:
+    radial-gradient(circle at 6px 6px, #000 0 5px, transparent 5.5px) 0 0 / 12px 22px no-repeat,
+    linear-gradient(#000, #000) 3.5px 6px / 5px 14px no-repeat,
+    radial-gradient(circle at 6px 6px, #000 0 5px, transparent 5.5px) 100% 0 / 12px 22px no-repeat,
+    linear-gradient(#000, #000) calc(100% - 3.5px) 6px / 5px 14px no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.12));
+}
+body.theme-leitch .ir-pcb :is(.wbs-mod-top, .ir-pcb-foot, .ir-deep-graph, .ir-deep-set th) { color: #f2f2ee; }
+/* the white silk legends: boxed, as OPERATION MODE and LINE VOLTAGE are on the back */
+body.theme-leitch .ir-pcb .wbs-mod-top > span:first-child { border: 1px solid #f2f2ee; padding: 0 4px; font-size: 11px; letter-spacing: 0.12em; }
+/* the back carries the model number alone, not the brand of the front */
+body.theme-leitch .ir-pcb .wbs-mod-top > span:first-child::before { content: none; }
+/* the foot: MADE IN CANADA silk, with the red DIP switch bank before it (eight white rockers, some up, some down) */
+body.theme-leitch .ir-pcb-foot { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 10px; letter-spacing: 0.14em; }
+body.theme-leitch .ir-pcb-foot::before {
+  content: ''; flex: none; width: 58px; height: 18px; border-radius: 1.5px; border: 1px solid #7d0d10;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 2px, #f2f2ee 2px 5.5px, transparent 5.5px 7px) 0 2px / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 2px, #f2f2ee 2px 5.5px, transparent 5.5px 7px) 7px 10px / 21px 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 2px, #f2f2ee 2px 5.5px, transparent 5.5px 7px) 35px 10px / 21px 6px no-repeat,
+    linear-gradient(180deg, #e0222a, #b8141b);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+body.theme-leitch .ir-pcb .ir-deep-plot { box-shadow: 0 0 0 1px #f2f2ee, inset 0 1px 4px rgba(0, 0, 0, 0.9); }
+
+/* ═════ speaker grille (user, 2026-12-09: "a different speaker grill for each theme"): Ward-Beck.com: a honeycomb cut out of the plate (user, 2026-12-12: "replace the speaker grill with this cutout pattern", "a cutout of honeycomb"): black hex holes, the plate's dark grey metal between. Worn by the M7886
+   turrets' speakers (COMS coms.css) and the router's speaker panel (.wr-speaker-deco) ═════ */
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch {
+  --spk-grille: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='23' height='39.84' viewBox='0 0 23 39.84'%3E%3Cg fill='%23050607' stroke='%23000' stroke-width='0.6'%3E%3Cpath id='h' d='M0-9 7.8-4.5V4.5L0 9-7.8 4.5V-4.5Z'/%3E%3Cuse href='%23h' x='23'/%3E%3Cuse href='%23h' y='39.84'/%3E%3Cuse href='%23h' x='23' y='39.84'/%3E%3Cuse href='%23h' x='11.5' y='19.92'/%3E%3C/g%3E%3C/svg%3E");
+  --spk-grille-size: 24px 41.6px;
+  /* a dark grey plate, not a light one (user, 2026-12-12: "should be not light grey but a dark grey") */
+  --spk-grille-plate: #1d2023;
+  --spk-grille-rim: #141618;
+}
+
+/* ═════ red dot matrix → green (user, 2026-12-12: "this theme should have all green lights for routing not red") ═════
+   Ward-Beck.com's screens light green: every red dot-matrix screen (dot-name.ts DM_RED: the router's input names, the
+   pickers, the rings, the keyboard), its list and its hover ring. Yellow (a user's label), blue and black stay. */
+/* the intercom's key strips too, lit and unlit (user, 2026-12-12: "when the DOTS are green the bg should be green not
+   red faint green not off red"): COMS screen() draws its off dots #2a0907 on a #0d0302 window */
+body.theme-leitch .dm-dots[fill="#1b1a1a"] { fill: #2a0806; stroke: #2a0806; }
+body.theme-leitch .coms-mod .coms-screen:not(.coms-yellow) { background: #020d05; }
+body.theme-leitch .coms-mod .coms-screen:not(.coms-yellow) svg { filter: drop-shadow(0 0 1px rgba(255, 42, 31, 0.6)); }
+body.theme-leitch .coms-mod .coms-pick.coms-screen:is(:hover, :focus-visible) { outline-color: rgba(255, 42, 31, 0.55); }
+body.theme-leitch :is(.dm-select:hover, .dm-select:focus-visible, .wbs-sels-dm .wbs-sel:is(:hover, :focus-visible) > .dm-name) { outline-color: rgba(255, 42, 31, 0.55); }
+body.theme-leitch .dm-menu { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 42, 31, 0.35); }
+body.theme-leitch .dm-menu :is(b, .sm-title, .sm-fam, .sm-none) { color: rgba(255, 42, 31, 0.6); }
+body.theme-leitch .dm-menu :is(.dm-opt, .sm-fam:hover, .sm-fam:focus-visible) { color: #ff2a1f; }
+body.theme-leitch .dm-menu :is(.dm-opt:hover, .dm-opt:focus-visible) { background: rgba(255, 42, 31, 0.16); }
+body.theme-leitch .dm-menu .dm-opt.dm-on { background: rgba(255, 42, 31, 0.28); color: #ffd6d2; }
+body.theme-leitch .dm-menu .sm-top { border-bottom-color: rgba(255, 42, 31, 0.3); }
+body.theme-leitch .sm-cols { --sm-ink: #ff2a1f; }
+body.theme-leitch .dm-menu .sm-find { background: rgba(255, 42, 31, 0.1); color: #ff2a1f; caret-color: #ff2a1f; }
+body.theme-leitch .dm-menu .sm-find::placeholder { color: rgba(255, 42, 31, 0.4); }
+/* and the router's live strips glow green, not orange (if it glows it goes) */
+html body.theme-leitch #routingStage .wr-rack .wr-grid .wr-strip.selected {
+  box-shadow: inset 0 0 0 1.5px #ff2a1f, 0 0 6px 1px rgba(255, 42, 31, 0.6), 0 0 16px 3px rgba(255, 42, 31, 0.3) !important;
+}
+/* and the lit crosspoint keys' LEDs (issue #90): the key cap keeps the input's resistor colour (which input the module
+   took), its LED lights green. Beats web-router.css's --in-c LED and its red signal LED. */
+html body.theme-leitch .routing-unit .wr-grid .wr-matrix-btn.connected.connected.connected .wr-matrix-led.wr-matrix-led {
+  background: radial-gradient(circle at 40% 35%, #ffd6d2 0 18%, #ff2a1f 45%, #0f8a35 100%);
+  box-shadow: 0 0 4px #ff2a1f, 0 0 9px rgba(255, 42, 31, 0.6);
+}
+
+/* the modules' silkscreen white, as the theme's ink (user, 2026-12-12: "all silkscreen is white", "match the theme"):
+   the group titles over each screen (NAME, INPUT, TAKEN BY, SOURCE, OUT …) were the orange legend */
+body.theme-leitch { --wbs-legend: var(--wbs-ink, #e6eaee); }
+
+/* the footer names, light on the dark bar (XTM#154) */
+body.theme-leitch .drawer-toggle { --fv-ink: #a8b3c4; --fv-ink-hover: #f1f5f9; }
+
+/* ═════ the faders: the Renaissance R2K's ═════ */
+/* User, 2026-12-16: "on the ward-beck.com look I would like the faders from the renaissance r2k console", "small green
+   fader taper", "then a full and a mark for unity", "this should replace the text of the values of db". From the silk
+   screen of the R201 (R201SILK.CDR) and the photographs of the console: no dB figures; a green taper left of the slot, its
+   right edge straight, down to a point at off; FULL over it; REF, a green line across the taper and the slot at the
+   fader's unity, its −15 mark (--pgf-ref, pg-fader.css), black where it crosses the taper. The cap black,
+   a coloured tape still colours it. */
+body.theme-leitch .pgf { isolation: isolate; --r2k: #35a95c; --tp-w: 15px; --tp-r: calc(var(--slot-x) - var(--cap-w) / 2 - 4px);
+  --ref-y: calc(var(--cap-h) / 2 + (1 - var(--pgf-ref, 1)) * (100% - var(--cap-h))); }
+body.theme-leitch .pgf :is(.pgf-scale, .p160-ticks) > *, body.theme-leitch .pgf .pgf-scale-r { display: none; }
+body.theme-leitch .pgf-slot { width: 5px; background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+body.theme-leitch .pgf::before { content: ''; position: absolute; top: calc(var(--cap-h) / 2); bottom: calc(var(--cap-h) / 2);
+  left: calc(var(--tp-r) - var(--tp-w)); width: var(--tp-w); --x: calc((1 - var(--pgf-ref)) * 100%); z-index: -1;
+  background: linear-gradient(var(--r2k) calc(var(--x) - 2px), #0b0b0b 0 calc(var(--x) + 2px), var(--r2k) 0); clip-path: polygon(0 0, 100% 0, 100% 100%, 86% 100%); }
+body.theme-leitch .pgf::after { content: ''; position: absolute; z-index: -2; top: var(--ref-y); height: 3px; border-radius: 1.5px; transform: translateY(-50%);
+  left: calc(var(--tp-r) - var(--tp-w) - 5px); width: calc(var(--tp-w) + var(--cap-w) + 14px); background: var(--r2k); }
+body.theme-leitch .pgf :is(.pgf-scale, .p160-ticks) { top: 0; bottom: 0; left: 0; width: var(--tp-r); }
+body.theme-leitch .pgf :is(.pgf-scale, .p160-ticks)::before, body.theme-leitch .mf-pg .pgf-scale::after { position: absolute; color: var(--wbs-ink, #e6eaee);
+  font: 600 var(--r2k-fs, 11px)/1 'DIN Condensed', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif; white-space: nowrap; }
+body.theme-leitch .pgf :is(.pgf-scale, .p160-ticks)::before { content: 'FULL'; right: 0; top: calc(var(--cap-h) / 2 - 5px); transform: translateY(-100%); }
+/* REF at the right end of its line, where there is room for the word (the M470F, the sub groups, the GCAs); on the others the line alone */
+body.theme-leitch .mf-pg .pgf-scale::after { content: 'REF'; left: calc(100% + var(--cap-w) + 15px); top: var(--ref-y); transform: translateY(-50%); }
+/* the M470F's meter stands right of its fader: REF left of the taper there, as on the R2K */
+body.theme-leitch .mf-fm:not(.sg-fm, .gca-fm) > .mf-pg .pgf-scale::after { left: auto; right: calc(var(--tp-w) + 7px); }
+/* with no figures the slot goes right, to give the taper its room */
+body.theme-leitch .pgf.mf-pg { --slot-x: calc(50% + 2px); }
+body.theme-leitch .sg-fm > .pgf.mf-pg { --slot-x: calc(50% + 7px); }
+body.theme-leitch .pgf.p160-pg { --slot-x: 64%; --tp-w: 9px; --r2k-fs: 9px; }
+body.theme-leitch .pgf.p160-pg::after { left: calc(var(--tp-r) - var(--tp-w)); width: calc(var(--tp-w) + var(--cap-w) + 6px); }
+body.theme-leitch .pgf.wr-pg { --tp-w: 10px; --r2k-fs: 8px; }
+body.theme-leitch .pgf.wr-pg::after { left: calc(var(--tp-r) - var(--tp-w) - 2px); width: calc(var(--tp-w) + var(--cap-w) + 8px); }
+body.theme-leitch .pgf[data-cap="masking"] { --cap-fill: #222; }
+
+/* ═════ CH ON: the Renaissance's Dialight ═════ */
+/* User, 2026-12-16: "the CH ON button on the R2K styling, look at the big red Dialights". The big square lamp key of the
+   M901 and R201 (brochure p. 5, the R2K photos): a black bevelled bezel, a red lens with round corners. Lit, the lens is
+   bright red and spills on the panel; off, it is dark red glass. The legend is on the lens: there is no room below it. */
+body.theme-leitch .wr-chon:not(.am-auto) { border-radius: 2px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235c0d10'/%3E%3Cstop offset='.45' stop-color='%2342080b'/%3E%3Cstop offset='.58' stop-color='%23560d10'/%3E%3Cstop offset='1' stop-color='%233a0709'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='3' fill='%23050506'/%3E%3Cpath d='M0 3 3 0H97L100 3 88 10H12Z' fill='%233b3d42'/%3E%3Cpath d='M0 3V97L12 90V10Z' fill='%2326282c'/%3E%3Cpath d='M100 3V97L88 90V10Z' fill='%2317181b'/%3E%3Cpath d='M0 97 3 100H97L100 97 88 90H12Z' fill='%230d0e10'/%3E%3Crect x='12' y='10' width='76' height='80' fill='%23020203'/%3E%3Crect x='14' y='12' width='72' height='76' rx='9' fill='url(%23r)'/%3E%3Crect x='15' y='13' width='70' height='74' rx='8' fill='none' stroke='%238a2a2c' stroke-opacity='.55' stroke-width='1.4'/%3E%3Cg fill='none' stroke='%231c0203' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 27.5A9 9.5 0 1 0 44 40.5'/%3E%3Cpath d='M56 23V45M71 23V45M56 34H71'/%3E%3Cellipse cx='36' cy='66' rx='8.5' ry='11'/%3E%3Cpath d='M56 77V55L71 77V55'/%3E%3C/g%3E%3C/svg%3E"); box-shadow: 1px 3px 4px rgba(0, 0, 0, 0.75); }
+/* the same key on a bus or a GCA: its legend is ON, not CH ON (Faders.WBSps.ca M473, M470G) */
+body.theme-leitch .wr-chon.mf-on:not(.am-auto) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235c0d10'/%3E%3Cstop offset='.45' stop-color='%2342080b'/%3E%3Cstop offset='.58' stop-color='%23560d10'/%3E%3Cstop offset='1' stop-color='%233a0709'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='3' fill='%23050506'/%3E%3Cpath d='M0 3 3 0H97L100 3 88 10H12Z' fill='%233b3d42'/%3E%3Cpath d='M0 3V97L12 90V10Z' fill='%2326282c'/%3E%3Cpath d='M100 3V97L88 90V10Z' fill='%2317181b'/%3E%3Cpath d='M0 97 3 100H97L100 97 88 90H12Z' fill='%230d0e10'/%3E%3Crect x='12' y='10' width='76' height='80' fill='%23020203'/%3E%3Crect x='14' y='12' width='72' height='76' rx='9' fill='url(%23r)'/%3E%3Crect x='15' y='13' width='70' height='74' rx='8' fill='none' stroke='%238a2a2c' stroke-opacity='.55' stroke-width='1.4'/%3E%3Cg fill='none' stroke='%231c0203' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='36' cy='50' rx='8.5' ry='11'/%3E%3Cpath d='M56 61V39L71 61V39'/%3E%3C/g%3E%3C/svg%3E"); }
+body.theme-leitch .wr-chon.lit:not(.am-auto) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2a12'/%3E%3Cstop offset='.42' stop-color='%23ff1a0c'/%3E%3Cstop offset='.56' stop-color='%23ff5a34'/%3E%3Cstop offset='1' stop-color='%23ff7a4c'/%3E%3C/linearGradient%3E%3CradialGradient id='h'%3E%3Cstop offset='0' stop-color='%23ffd9a8' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%23ff5a30' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='3' fill='%23050506'/%3E%3Cpath d='M0 3 3 0H97L100 3 88 10H12Z' fill='%233b3d42'/%3E%3Cpath d='M0 3V97L12 90V10Z' fill='%2326282c'/%3E%3Cpath d='M100 3V97L88 90V10Z' fill='%2317181b'/%3E%3Cpath d='M0 97 3 100H97L100 97 88 90H12Z' fill='%230d0e10'/%3E%3Crect x='12' y='10' width='76' height='80' fill='%23020203'/%3E%3Crect x='14' y='12' width='72' height='76' rx='9' fill='url(%23r)'/%3E%3Ccircle cx='50' cy='50' r='40' fill='url(%23h)'/%3E%3Crect x='15' y='13' width='70' height='74' rx='8' fill='none' stroke='%23ffb48c' stroke-opacity='.55' stroke-width='1.4'/%3E%3Cg fill='none' stroke='%235a0006' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 27.5A9 9.5 0 1 0 44 40.5'/%3E%3Cpath d='M56 23V45M71 23V45M56 34H71'/%3E%3Cellipse cx='36' cy='66' rx='8.5' ry='11'/%3E%3Cpath d='M56 77V55L71 77V55'/%3E%3C/g%3E%3C/svg%3E"); box-shadow: 1px 3px 4px rgba(0, 0, 0, 0.75), 0 0 12px 1px rgba(255, 50, 24, 0.5); }
+body.theme-leitch .wr-chon.mf-on.lit:not(.am-auto) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2a12'/%3E%3Cstop offset='.42' stop-color='%23ff1a0c'/%3E%3Cstop offset='.56' stop-color='%23ff5a34'/%3E%3Cstop offset='1' stop-color='%23ff7a4c'/%3E%3C/linearGradient%3E%3CradialGradient id='h'%3E%3Cstop offset='0' stop-color='%23ffd9a8' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%23ff5a30' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='3' fill='%23050506'/%3E%3Cpath d='M0 3 3 0H97L100 3 88 10H12Z' fill='%233b3d42'/%3E%3Cpath d='M0 3V97L12 90V10Z' fill='%2326282c'/%3E%3Cpath d='M100 3V97L88 90V10Z' fill='%2317181b'/%3E%3Cpath d='M0 97 3 100H97L100 97 88 90H12Z' fill='%230d0e10'/%3E%3Crect x='12' y='10' width='76' height='80' fill='%23020203'/%3E%3Crect x='14' y='12' width='72' height='76' rx='9' fill='url(%23r)'/%3E%3Ccircle cx='50' cy='50' r='40' fill='url(%23h)'/%3E%3Crect x='15' y='13' width='70' height='74' rx='8' fill='none' stroke='%23ffb48c' stroke-opacity='.55' stroke-width='1.4'/%3E%3Cg fill='none' stroke='%235a0006' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='36' cy='50' rx='8.5' ry='11'/%3E%3Cpath d='M56 61V39L71 61V39'/%3E%3C/g%3E%3C/svg%3E"); }
+
+
+/* ═════ the studio clock ═════ */
+/* the page and the panels: black glass, as the face of a studio clock */
+body.theme-leitch {
+  --bg-deep: #050506;
+  --bg-panel: #0c0d0f;
+  --border-subtle: #2a2c31;
+  --ink-primary: #f4f5f7;
+  --ink-secondary: #b9bec6;
+  --ink-muted: #7d838c;
+  --accent-green: #ff2a1f;
+  --rack-grey: linear-gradient(90deg, #1b1d1f 0%, #222427 50%, #17181a 100%);
+  --rack-grey-v: linear-gradient(180deg, #1b1d1f 0%, #222427 50%, #17181a 100%);
+  /* the brand top left of every module face (wbs-modules.css --mod-brand) */
+  --mod-brand: 'LEITCH';
+  /* every module: the charcoal of the Leitch UP/DOWN TIMER panel (the user's drawing, 2026-12-17: #3c3f42 → #2c2e31)
+     between brushed silver rails, white silk */
+  --wbs-plate: linear-gradient(180deg, #3c3f42 0%, #2c2e31 100%);
+  --wbs-plate-v: linear-gradient(180deg, #3c3f42 0%, #2c2e31 100%);
+  --wbs-ext-trim: linear-gradient(90deg, #f4f5f7 0%, #c3c7cc 45%, #8d9298 55%, #dfe2e6 100%);
+  --wbs-ink: #f4f5f7;
+  --wbs-legend: #f4f5f7;
+  --wbs-edge: #1b1d1f;
+}
+html:has(> body.theme-leitch) {
+  background-color: #050506;
+}
+body.theme-leitch .meter-unit.dbfs-unit {
+  --dbfs-warn: #ff2a1f;
+}
+/* the brand, LEITCH, in its own heavy square letters (the wordmark of the footer key) */
+body.theme-leitch :is(.wbs-mod-top, .dv-m498-top) > span:first-child::before {
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+/* the footer key of this theme: lit while it is on */
+body.theme-leitch .footer-style-btn.leitch-btn .footer-logo-badge {
+  filter: drop-shadow(0 0 3px rgba(255, 42, 31, 0.75));
+}
+
+/* ═════ the M752U UP/DOWN TIMER as the Leitch panel (the user's drawing and photo, 2026-12-17) ═════ */
+/* the screen behind red glass */
+body.theme-leitch .udt-screen { background: linear-gradient(180deg, #3a1c20 0%, #2d1619 50%, #241215 100%); }
+/* every key a charcoal cap with white legends; the function row and PRESET + − SHIFT too */
+body.theme-leitch .udt-key,
+body.theme-leitch .udt-key.udt-white,
+body.theme-leitch .udt-key.udt-grey {
+  --k-top: #2e3033; --k-hi: #45484c; --k-side: #242628; --k-low: #17181a;
+  color: #f2f3f5;
+}
+/* the SHIFT legends in blue, PRESET in yellow, as printed on the panel */
+body.theme-leitch .udt-key small { color: #9cc0e6; opacity: 1; font-weight: 700; }
+body.theme-leitch .udt-key[data-udt-key="shift"] b { color: #9cc0e6; }
+body.theme-leitch .udt-key[data-udt-key="preset"] b { color: #f5d633; }
+/* the yellow line round the number pad: up its left side and along its top, from 7 to PRESET */
+body.theme-leitch .udt-keys { position: relative; }
+body.theme-leitch .udt-keys::before {
+  content: ''; position: absolute; pointer-events: none; z-index: 0;
+  left: -4px; top: calc(20% - 2px); width: calc(75% + 2px); bottom: -2px;
+  border-left: 4px solid #e8d21d; border-top: 4px solid #e8d21d; border-top-left-radius: 2px;
+}
+
+/* The model numbers as an homage to the Leitch CSD-5300 Master Clock System Driver family (user, 2026-12-17, its
+   manuals: "use these model numbers as an homage"): a face that carries data-homage shows it in place of its WBS number
+   (CSD-5300, DAC-5000, ADC-5112, 5300RI, 5300ET). The WBS number stays in the page: holding it and the addresses still work. */
+body.theme-leitch [data-homage] { position: relative; visibility: hidden; }
+body.theme-leitch [data-homage]::after { content: attr(data-homage); visibility: visible; position: absolute; right: 0; top: 0; white-space: nowrap; }

@@ -20,6 +20,7 @@ export function getLampKey(): string {
   if (document.body.classList.contains('theme-mccurdy')) return 'xtm.lamp.v2.mccurdyLight';
   if (document.body.classList.contains('theme-wbs-ca')) return 'xtm.lamp.v2.wbsca';
   if (document.body.classList.contains('theme-wbs-uk')) return 'xtm.lamp.v2.wbsuk';
+  if (document.body.classList.contains('theme-leitch')) return 'xtm.lamp.v2.leitch';
   return 'xtm.lamp.v2.wbsdark';
 }
 
@@ -55,6 +56,7 @@ export function getPpmLampKey(): string {
   if (document.body.classList.contains('theme-mccurdy')) return 'xtm.ppmLamp.v2.mccurdyLight';
   if (document.body.classList.contains('theme-wbs-ca')) return 'xtm.ppmLamp.v2.wbsca';
   if (document.body.classList.contains('theme-wbs-uk')) return 'xtm.ppmLamp.v2.wbsuk';
+  if (document.body.classList.contains('theme-leitch')) return 'xtm.ppmLamp.v2.leitch';
   return 'xtm.ppmLamp.v2.wbsdark';
 }
 
@@ -75,6 +77,7 @@ export function updateConsoleBg(selectConsoleBg?: HTMLSelectElement | null): voi
   if (document.body.classList.contains('theme-mxl')) selectConsoleBg.value = 'mxl';
   else if (document.body.classList.contains('theme-apk')) selectConsoleBg.value = 'apk';
   else if (document.body.classList.contains('theme-wbs-uk')) selectConsoleBg.value = 'wbs-uk';
+  else if (document.body.classList.contains('theme-leitch')) selectConsoleBg.value = 'leitch';
   else if (document.body.classList.contains('theme-wbs-ca')) selectConsoleBg.value = 'wbs-ca';
   else if (document.body.classList.contains('theme-mccurdy-dark')) selectConsoleBg.value = 'mccurdy-dark';
   else if (document.body.classList.contains('theme-mccurdy')) selectConsoleBg.value = 'mccurdy-light';

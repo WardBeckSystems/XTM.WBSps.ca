@@ -333,6 +333,7 @@ export async function initApp(): Promise<void> {
   mountLazy(presenceStageEl, () => import('../Signal-Presence.WBSps.ca/web'), (m, el) => new m.PresenceView(el).build());
   const timerStageEl = document.getElementById('timerStage');
   mountLazy(timerStageEl, () => import('../Timer.WBSps.ca/web'), (m, el) => new m.TimerView(el).build());
+  mountLazy(document.getElementById('clocksStage'), () => import('../Studio-Clock.WBSps.ca/web'), (m, el) => new m.ClocksView(el).build());
   // the hidden IMS LANTIME M4000 rack (#m4000): from the private IMS-M4000.WBSps.ca clone when this build has it
   const m4000StageEl = document.getElementById('m4000Stage');
   const m4000 = Object.values(import.meta.glob<{ ImsView: new (el: HTMLElement) => { build(): unknown } }>('../IMS-M4000.WBSps.ca/web/index.ts'))[0];

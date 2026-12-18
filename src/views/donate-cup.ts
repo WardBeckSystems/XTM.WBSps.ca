@@ -10,6 +10,8 @@
  * Used by: src/views/xtm-view.ts (beside the Surround51 strip). Style: css/components/meter-stack.css (.wbs-cup).
  */
 
+import { configManager } from '../config/config-manager';
+
 /** Where an offer of hardware, software or documentation goes: a new issue on the society's repo, its kind filled in. */
 const offer = (kind: string): string =>
   `https://github.com/WardBeckSystems/preservation-society/issues/new?title=${encodeURIComponent(`Donation: ${kind}`)}` +
@@ -29,13 +31,28 @@ const WAYS: [string, string][] = [
 
 /** The site's cup: a mug, its handle, a saucer, three wisps of steam. */
 export const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#1f1e1c" stroke-width="2.2" stroke-linecap="round">' +
-  '<path d="M9 16h19v9a8 8 0 0 1-8 8h-3a8 8 0 0 1-8-8z" fill="#fbfaf4"/><path d="M28 18h3a4 4 0 0 1 0 8h-3"/><path d="M6 35h25"/>' +
+  '<path d="M9 16h19v9a8 8 0 0 1-8 8h-3a8 8 0 0 1-8-8z" fill="#fbfaf4"/><path class="cup-coffee" d="M9 16h19v9a8 8 0 0 1-8 8h-3a8 8 0 0 1-8-8z" fill="#6f4e37" stroke="none"/><path d="M28 18h3a4 4 0 0 1 0 8h-3"/><path d="M6 35h25"/>' +
   '<path d="M14 12c-2-2 2-3 0-6M19 12c-2-2 2-3 0-6M24 12c-2-2 2-3 0-6" stroke-width="1.6"/></g></svg>';
 
 /** The links of the four ways. Why: this card and the card of a held maker name (src/app/module-pop.ts) show them. */
 export const donateWays = (): string => WAYS.map(([name, href]) => `<a href="${href}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
 
 const TITLE = 'Make a donation to the WBSps preservation society';
+
+/** The key that keeps the cup away once it is full. */
+const FULL_KEY = 'xtm.cup.full';
+/** How long Ctrl + Alt and a held press take to fill the cup, in ms. */
+const FILL_MS = 5000;
+/** True when the cup was filled: it begs no more. Kept in the browser's memory when it is allowed, else for the tab. */
+function cupFull(): boolean {
+  try { return localStorage.getItem(FULL_KEY) === '1' || sessionStorage.getItem(FULL_KEY) === '1'; } catch { return false; }
+}
+function keepFull(): void {
+  try {
+    if (configManager.hasPersistentConsent()) localStorage.setItem(FULL_KEY, '1');
+    else sessionStorage.setItem(FULL_KEY, '1');
+  } catch { /* storage blocked: it goes away until the page loads again */ }
+}
 
 /** Puts the cup in the POD-22's wrapper and gives it back. Why: the XTM view makes one when the wrapper is there. */
 export function donateCup(wrap: HTMLElement): HTMLElement {
@@ -46,6 +63,24 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   cup.setAttribute('aria-label', TITLE);
   cup.innerHTML = CUP;
   wrap.appendChild(cup);
+  // Filled once (Ctrl + Alt and a 5 s hold; user, 2026-12-17: "it fills up and goes away no more begging"): the cup is
+  // kept in the page, hidden, so the view does not make it again.
+  if (cupFull()) { cup.hidden = true; wrap.classList.add('cup-gone'); return cup; }
+  let fill: ReturnType<typeof setTimeout> | undefined, filled = false;
+  const drain = (): void => { clearTimeout(fill); if (!filled) cup.classList.remove('filling'); };
+  cup.addEventListener('pointerdown', (e) => {
+    if (!(e.ctrlKey && e.altKey)) return;
+    e.preventDefault();
+    cup.setPointerCapture?.(e.pointerId);
+    cup.classList.add('filling');
+    fill = setTimeout(() => {
+      filled = true;
+      keepFull();
+      cup.classList.add('full');
+      setTimeout(() => { cup.hidden = true; wrap.classList.add('cup-gone'); document.querySelector('.wbs-cup-card')?.remove(); }, 900);
+    }, FILL_MS);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) cup.addEventListener(ev, drain);
 
   // the shake: after the pointer rests 2.5 s, then every 7 s while it stays still (as on the site); none for reduced motion
   let idle: ReturnType<typeof setTimeout> | undefined;
@@ -62,7 +97,7 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   addEventListener('pointermove', still, { passive: true });
   still();
 
-  cup.addEventListener('click', (e) => { e.stopPropagation(); toggle(cup); });
+  cup.addEventListener('click', (e) => { e.stopPropagation(); if (!(e.ctrlKey && e.altKey)) toggle(cup); }); // Ctrl + Alt fills, not asks
   return cup;
 }
 
