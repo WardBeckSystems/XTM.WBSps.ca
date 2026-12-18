@@ -688,6 +688,10 @@ body.theme-leitch .udt-keys::before {
   border-left: 4px solid #e8d21d; border-top: 4px solid #e8d21d; border-top-left-radius: 2px;
 }
 
+/* the UDT-5701 (Timer.WBSps.ca u57Html): both timers on one face, in place of the A / B pair */
+body.theme-leitch .udt-mod, body.theme-leitch .udt-blank { display: none; }
+body.theme-leitch .u57-mod { display: flex; flex-direction: column; gap: 6px; }
+
 /* The model numbers as an homage to the Leitch CSD-5300 Master Clock System Driver family (user, 2026-12-17, its
    manuals: "use these model numbers as an homage"): a face that carries data-homage shows it in place of its WBS number
    (CSD-5300, DAC-5000, ADC-5112, 5300RI, 5300ET). The WBS number stays in the page: holding it and the addresses still work. */
