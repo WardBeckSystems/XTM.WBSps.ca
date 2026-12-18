@@ -47,6 +47,13 @@ const FILL_MS = 5000;
 function cupFull(): boolean {
   try { return localStorage.getItem(FULL_KEY) === '1' || sessionStorage.getItem(FULL_KEY) === '1'; } catch { return false; }
 }
+/** True for a member of the society: the cup was filled (the MEMBERS view and its key; members-view.ts). */
+export function isMember(): boolean { return cupFull(); }
+/** Marks the page for a member: the MEMBERS key shows (members.css), and an open MEMBERS view draws again. */
+export function markMember(): void {
+  document.body.classList.toggle('xtm-member', cupFull());
+  window.dispatchEvent(new Event('xtm-member'));
+}
 function keepFull(): void {
   try {
     if (configManager.hasPersistentConsent()) localStorage.setItem(FULL_KEY, '1');
@@ -65,6 +72,7 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   wrap.appendChild(cup);
   // Filled once (Ctrl + Alt and a 5 s hold; user, 2026-12-17: "it fills up and goes away no more begging"): the cup is
   // kept in the page, hidden, so the view does not make it again.
+  markMember();
   if (cupFull()) { cup.hidden = true; wrap.classList.add('cup-gone'); return cup; }
   let fill: ReturnType<typeof setTimeout> | undefined, filled = false;
   const drain = (): void => { clearTimeout(fill); if (!filled) cup.classList.remove('filling'); };
@@ -76,6 +84,7 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
     fill = setTimeout(() => {
       filled = true;
       keepFull();
+      markMember();
       cup.classList.add('full');
       setTimeout(() => { cup.hidden = true; wrap.classList.add('cup-gone'); document.querySelector('.wbs-cup-card')?.remove(); thanks(); }, 900);
     }, FILL_MS);

@@ -219,7 +219,7 @@ export function popOutRack(stage: HTMLElement, only: [number, number, number] | 
   win?.addEventListener('load', () => { win.document.title = `${name || mode.toUpperCase()} · XTM`; });
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'clocks' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'carts' | 'clocks' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings';
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   loudness: { ids: ['dbfsStage'], display: 'flex' },
@@ -269,6 +269,8 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   timeframe: { ids: ['timeframeStage'], display: 'block' },
   m4000: { ids: ['m4000Stage'], display: 'block' },
   meinberg2: { ids: ['meinberg2Stage'], display: 'block' },
+  // MEMBERS (the cup filled): the named console's modules in a Eurorack builder (src/views/members)
+  members: { ids: ['membersStage'], display: 'block' },
   schematic: { ids: ['schematicStage'], display: 'block' },
   reverb: { ids: ['reverbStage'], display: 'block' },
   longdelay: { ids: ['longdelayStage'], display: 'block' },
@@ -457,6 +459,9 @@ const placeNow = (): LowerUnitMode => {
   try { const v = localStorage.getItem(PLACE_KEY) as LowerUnitMode | null; if (v && PLACE_VIEWS.includes(v)) return v; } catch {}
   return 'stage';
 };
+/** Gives the footer's groups and their views, in order. Why: the MEMBERS builder starts each group as one row. */
+export function viewGroups(): readonly [string, readonly string[]][] { return GROUPS; }
+
 /** The footer's order (user, 2026-12-09: "Inputs outputs console placement processing mixers effects (reverb and delay)
  *  monitoring … on the second row... intercom turrets, panels, timing", "capture is bottom row"); the rest after them on
  *  the second row. The history of each group is in git (was INPUTS · MOIP · TONES · CONSOLE · MIXERS · PLACEMENT ·
@@ -468,7 +473,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // the DAs and the transmitters (MONITORING its own drop-up now)
   ['OUTPUTS', ['distribution', 'mxl']],
   // the console's own channels and sub-groups; the routing over its faders, bank by bank (APK pairs, rack-pages below)
-  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders']],
+  // MEMBERS last: its key shows to a member only (the coffee cup filled; members.css)
+  ['CONSOLE', ['fadersroute', 'consoleeq', 'faders', 'members']],
   // the M473 sub-groups a group of their own (user, 2026-12-10: "I would like the summing to be its own group")
   // GCA 1-8, the M470G masters (user, 2026-12-13: "the summing tab need s a new group called GCA")
   ['SUMMING', ['summing', 'summingfx', 'gca']],

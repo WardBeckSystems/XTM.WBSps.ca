@@ -342,6 +342,8 @@ export async function initApp(): Promise<void> {
   // MEINBERG 2 (#meinberg2, hidden too): the phone's GNSS, its 1PPS and the comparison with NTP, in the same clone
   const meinberg2 = Object.values(import.meta.glob<{ Meinberg2View: new (el: HTMLElement) => { build(): unknown } }>('../IMS-M4000.WBSps.ca/web/meinberg2.ts'))[0];
   if (meinberg2) mountLazy(document.getElementById('meinberg2Stage'), meinberg2, (m, el) => new m.Meinberg2View(el).build());
+  // MEMBERS: the named console's Eurorack builder (the coffee cup filled)
+  mountLazy(document.getElementById('membersStage'), () => import('./views/members/members-view'), (m, el) => new m.MembersView(el).build());
   const cartsStageEl = document.getElementById('cartsStage');
   // the players' audio eyes (user, 2026-12-17): the rings are polled while the CARTS show
   if (dataView && cartsStageEl) dataView.watchEyes(cartsStageEl);
