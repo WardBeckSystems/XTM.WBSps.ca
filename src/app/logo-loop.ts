@@ -2,10 +2,11 @@
  * The footer's theme logos as one loop (user, 2026-12-18: "this is so many logos that it should be in a loop like a
  * swipe left and right to pick the mode"; "the APK.audio should go into that list").
  *
- * The logo of the theme showing sits in the middle, its two neighbours faded either side; the others wait off the bar.
- * A drag or swipe left/right, the mouse wheel, or ←/→ on a focused logo steps the loop, and the logo stepped to is
- * pushed (its theme comes up, as its own key did). A faded neighbour clicked steps to it. The middle logo clicked does
- * what it always did (again: the next meter scale, MXL the next language, APK.audio the next rack theme; CTRL: background).
+ * The logos ride round a drum that never stops turning (user, 2026-12-18: "i love this it should never stop moving in a
+ * circular pattern"): the front of the drum is full size, the sides shrink and fade, the back is hidden. The logo of the
+ * theme showing is lit wherever it is. A drag or swipe, the mouse wheel, or ←/→ on a focused logo spins the drum; a
+ * logo clicked does what its own key always did (a new theme; again: the next meter scale, MXL the next language,
+ * APK.audio the next rack theme; CTRL: background). A reader who asks for less motion gets a drum that turns only by hand.
  * Why: eight logos took a third of the bar from the keys.
  */
 
@@ -25,10 +26,12 @@ function modeNow(): string {
   return '';
 }
 
-/** The pixels of drag that make one step. */
-const STEP_PX = 48;
-/** localStorage: which of the keys of one theme (the three LEITCH badges) was last picked. */
-const KEY = 'xtm.logo-loop';
+/** The drum's turn per second when left alone, in logos. */
+const DRIFT = 0.12;
+/** Half the drum's width on the bar, in px: a logo at the side is this far from the middle. */
+const RX = 150;
+/** The pixels of drag for one logo of turn. */
+const PX_PER_LOGO = 60;
 
 export function initLogoLoop(): void {
   const box = document.querySelector<HTMLElement>('.drawer-toggle-right');
@@ -40,92 +43,91 @@ export function initLogoLoop(): void {
   box.classList.add('logo-loop');
   box.setAttribute('role', 'group');
   box.setAttribute('aria-roledescription', 'carousel');
-  box.setAttribute('aria-label', 'Themes: swipe or use the arrow keys');
+  box.setAttribute('aria-label', 'Themes: drag or use the arrow keys to turn');
 
-  let at = 0;
-  try { at = Math.max(0, Math.min(n - 1, +(localStorage.getItem(KEY) ?? 0))); } catch {}
-  /** True while the loop itself pushes a key (its click must reach the key). */
-  let passing = false;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  /** The drum's turn, in logos (0: the first logo at the front). */
+  let turn = 0;
+  /** True while a finger or the mouse holds the drum. */
+  let held = false;
+  let last = performance.now();
 
-  /** Places the keys: the one at `at` in the middle, its neighbours either side, the rest hidden. */
+  /** Places each logo on the drum: x along the bar, size, fade and stacking by its depth. */
   const lay = () => {
     keys.forEach((k, i) => {
-      const d = ((i - at + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
-      k.dataset.loop = d === 0 ? 'mid' : d === -1 ? 'prev' : d === 1 ? 'next' : 'off';
-      k.tabIndex = d === 0 ? 0 : -1;
-      k.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
+      const a = ((i - turn) / n) * 2 * Math.PI;
+      const x = Math.sin(a) * RX, z = Math.cos(a); // z 1 = front, -1 = back
+      const front = (z + 1) / 2;
+      k.style.setProperty('--loop-x', `${x.toFixed(1)}px`);
+      k.style.setProperty('--loop-s', (0.62 + 0.38 * front).toFixed(3));
+      k.style.opacity = z < -0.15 ? '0' : (0.25 + 0.75 * front * front).toFixed(3);
+      k.style.zIndex = String(Math.round(front * 100));
+      k.style.visibility = z < -0.15 ? 'hidden' : '';
+      k.tabIndex = z > 0.9 ? 0 : -1;
     });
   };
-  /** Follows the theme showing (picked anywhere: SETTINGS ▸ THEME, an address, a logo). */
-  const follow = () => {
+  /** Lights the logo of the theme showing (picked anywhere: SETTINGS ▸ THEME, an address, a logo). */
+  const light = () => {
     const m = modeNow();
-    if (!m || modeOf(keys[at]!) === m) return;
-    const i = keys.findIndex((k) => modeOf(k) === m);
-    if (i >= 0) { at = i; lay(); }
-  };
-  /** Steps the loop by d and pushes the logo stepped to, when its theme is not the one showing. */
-  const step = (d: number) => {
-    if (!d) return;
-    at = (((at + d) % n) + n) % n;
-    try { localStorage.setItem(KEY, String(at)); } catch {}
-    lay();
-    const k = keys[at]!;
-    if (modeOf(k) !== modeNow()) { passing = true; try { k.click(); } finally { passing = false; } }
-    k.focus({ preventScroll: true });
+    keys.forEach((k) => k.classList.toggle('loop-on', !!m && modeOf(k) === m));
   };
 
-  // a faded neighbour clicked steps to it (its own key's click would skip the loop)
-  let dragged = false;
-  box.addEventListener('click', (e) => {
-    if (passing) return;
-    const k = (e.target as HTMLElement).closest<HTMLElement>('.footer-style-btn');
-    if (dragged || (k && k.dataset.loop !== 'mid')) {
-      e.stopPropagation(); e.preventDefault();
-      if (!dragged && k) step(k.dataset.loop === 'prev' ? -1 : 1);
-    }
-    dragged = false;
-  }, true);
+  const tick = (now: number) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!held && !still.matches && !document.hidden) { turn = (turn + DRIFT * dt) % n; lay(); }
+    requestAnimationFrame(tick);
+  };
 
-  // drag or swipe: the logos follow the finger, and let go they step one logo per STEP_PX
-  let x0 = 0, id = -1;
+  // drag or swipe: the drum follows the finger; a drag is not a click
+  let x0 = 0, t0 = 0, id = -1, dragged = false;
   box.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    x0 = e.clientX; id = e.pointerId; dragged = false;
+    x0 = e.clientX; t0 = turn; id = e.pointerId; dragged = false; held = true;
   });
   box.addEventListener('pointermove', (e) => {
     if (e.pointerId !== id) return;
     const dx = e.clientX - x0;
     if (!dragged && Math.abs(dx) < 6) return;
     if (!dragged) { dragged = true; box.setPointerCapture(id); box.classList.add('dragging'); }
-    box.style.setProperty('--loop-dx', `${dx}px`);
+    turn = (((t0 - dx / PX_PER_LOGO) % n) + n) % n;
+    lay();
   });
   const up = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
-    id = -1;
+    id = -1; held = false;
     box.classList.remove('dragging');
-    box.style.removeProperty('--loop-dx');
-    if (dragged) step(-Math.round((e.clientX - x0) / STEP_PX) || -Math.sign(e.clientX - x0));
   };
   box.addEventListener('pointerup', up);
-  box.addEventListener('pointercancel', (e) => { if (e.pointerId === id) { id = -1; dragged = false; box.classList.remove('dragging'); box.style.removeProperty('--loop-dx'); } });
+  box.addEventListener('pointercancel', up);
+  box.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+  // the mouse over the drum holds it, so a logo can be clicked where it is
+  box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') held = true; });
+  box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && id < 0) held = false; });
 
-  // the wheel: one notch, one logo (a trackpad's run of small deltas adds up first)
-  let acc = 0, quiet = 0;
+  // the wheel turns the drum
   box.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const now = performance.now();
-    if (now - quiet > 400) acc = 0;
-    quiet = now;
-    acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(acc) >= 40) { step(Math.sign(acc)); acc = 0; quiet = now + 250; }
+    turn = (((turn + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / 120) % n) + n) % n;
+    lay();
   }, { passive: false });
 
+  // ←/→: one logo round, and the one at the front takes the focus
   box.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); step(e.key === 'ArrowLeft' ? -1 : 1); }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); e.stopPropagation();
+    turn = (((Math.round(turn) + (e.key === 'ArrowLeft' ? -1 : 1)) % n) + n) % n;
+    lay();
+    keys[turn]!.focus({ preventScroll: true });
   });
 
+  // the drum starts with the theme showing at the front
+  const m = modeNow();
+  const at = keys.findIndex((k) => modeOf(k) === m);
+  if (at >= 0) turn = at;
   lay();
-  follow();
-  new MutationObserver(follow).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  new MutationObserver(follow).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  light();
+  requestAnimationFrame(tick);
+  new MutationObserver(light).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(light).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 }
