@@ -122,7 +122,8 @@ const LOOK = `async()=>{
   if(!h.querySelector('.pcb-does')?.textContent.trim()&&h.querySelector('.pcb-steps'))bad('GUIDE has no title');
   const steps=[...h.querySelectorAll('.pcb-steps li')].map(l=>l.textContent);
   if(steps.length&&(steps.length<3||steps.length>7))bad(steps.length+' steps');
-  steps.filter(s=>s.split(/\\s+/).length>8).forEach(s=>bad('a long step: '+s));
+  // (the card rule, check-module-cards.mjs words(): a sign alone, ▲ ▸ +, is not a word)
+  steps.filter(s=>s.split(/\\s+/).filter(w=>/[\\p{L}\\p{N}]/u.test(w)).length>8).forEach(s=>bad('a long step: '+s));
   const ks=[...h.querySelectorAll('.pcb-circuit .pcb-keys > *')],kt=ks.map(k=>k.querySelector('b').textContent).join(' ');
   if(kt!=='ARCHIVE CODE BACK END CLOSE')bad('the keys are '+kt);
   for(const k of ks.slice(0,2))if(k.matches('a')?!/^https:\\/\\/github\\.com\\/.|^https:\\/\\/[\\w.-]+\\/./.test(k.href):!k.disabled)bad(k.textContent+' is no link and not off');

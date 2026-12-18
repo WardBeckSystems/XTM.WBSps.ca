@@ -38,6 +38,15 @@ const sameEls = (host: HTMLElement, els: Element[]): boolean => {
   return now.length === els.length && now.every((e, i) => e === els[i]);
 };
 
+/**
+ * Matches the phase of a scrolling dot screen (dot-name.ts dotNameSvg: --dm-delay comes from the wall clock).
+ * Why: each draw writes a new phase, so a rack with a scrolling name (NO TAP with no Tap) was never "the same HTML" and its
+ * modules were built again at each poll: focus, a held board and the layout tests lost them (XTM#178, 2026-12-18).
+ */
+const PHASE = /--dm-delay:-?[\d.]+s;?/g;
+/** The HTML without the phases of its scrolling screens. Why: two draws that differ only there are the same draw. */
+export const samePhase = (a: string | undefined, b: string): boolean => a !== undefined && (a === b || a.replace(PHASE, '') === b.replace(PHASE, ''));
+
 /** Matches the children that are not modules (blanks and spares). Why: patchRack does not compare them. */
 const SKIP = (c: Element) => c.classList.contains('rack-blank') || c.hasAttribute('data-rack-spare');
 
@@ -51,7 +60,7 @@ const attrs = (e: Element) => Array.from(e.attributes).map((a) => `${a.name}=${a
  */
 export function patchRack(host: HTMLElement, html: string): boolean {
   const last = lastDrawn.get(host);
-  if (last && last.html === html && sameEls(host, last.els)) return false;
+  if (last && samePhase(last.html, html) && sameEls(host, last.els)) return false;
   const drew = patchRackNow(host, html);
   lastDrawn.set(host, { html, els: drawnEls(host) });
   return drew;
@@ -75,7 +84,7 @@ function patchRackNow(host: HTMLElement, html: string): boolean {
   nuKids.forEach((n, i) => {
     const o = oldKids[i], h = n.outerHTML;
     const was = drawnFrom.get(o);
-    if (was === h) return;
+    if (samePhase(was, h)) return;
     // Only the classes of the module changed. Example: ir-idle comes or goes with its source, for all modules of a
     // rack when the TAP first answers. Set the classes and keep the inside (#66: before, the whole rack was built
     // again in the first second of a view).
