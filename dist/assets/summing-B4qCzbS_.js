@@ -1,0 +1,43 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+import{Fn as e,Mn as t,Pn as n,Sn as r,a as i,gn as a,i as o,jn as s,mn as c,n as l,pn as u,vn as d,yn as f}from"./looks-pz8CGsUR.js";import{t as p}from"./statebase-CaQvOWNM.js";import"./elma-knob-B1-chJTC.js";import{r as m}from"./ams81-BNPhcVpa.js";import{A as h,F as g,M as _,N as v,O as y,P as b,_ as x,i as S,j as C,k as w,n as T,t as E,v as D,y as O}from"./M470F-BVZB4xZ6.js";import{l as k,r as A}from"./visible-loop-DzxmXXIc.js";import{R as j}from"./main-DtUK5Pbo.js";import{i as M,n as N,r as P,t as F}from"./faders-Cb2ujDcZ.js";var I=e(`xtm.summing`),L=e(`xtm.summing.aux`);function R(e){let{attr:t,opts:n}=u(`summing`,()=>!1,e.flow),r=O(e.flow,e.label,4);return`<select class="ir-rx-pick mf-pick"${t} data-sg-group="${e.group}" data-dm-cols="4" data-dm-rows="2" aria-label="${w(`SUB GROUP ${e.group}: SUB ${e.group} direct, plus a flow`)}" title="${w(M.online?r.title||`SUB ${e.group} comes in directly; pick a flow to sum in beside it`:`Start the Ward-Beck Audio Tap: it does the summing`)}"${M.online?``:` disabled`}><option value="">${M.online?`SUB ${e.group}`:`no TAP`}</option>${r.option}${n}</select>`}var z=(e,t)=>b(e.channels,`mf-bars sg-bars sg-p22`,t)+g();function B(e){let n=M.group(e),r=n.aux.map((e,t)=>`<div class="mf-aux">
+      ${C(`data-mf-key="aon${t+1}"`,e.on!==!1,`green`,`ON`,`AUX ${t+1} ON`)}
+      ${C(`data-mf-key="pre${t+1}"`,e.pre,`amber`,e.pre?`PRE`:`PST`,`AUX ${t+1}: PRE (lit) before the fader, PST after it`)}
+      <div class="wr-pan mf-auxknob" style="--rot:${T(e.level_db)}deg">${m}
+        <input type="range" class="wr-mix-pan" data-mf="aux${t+1}" min="-60" max="10" step="0.5" value="${e.level_db}" aria-label="${w(`AUX ${t+1} send`)}" title="${w(`AUX ${t+1} ${y(e.level_db,-60)}`)}"${M.online?``:` disabled`}></div>
+      <span class="mf-lbl">${t+1}</span>
+    </div>`).reverse().join(``),a=n.channels?`${n.channels} CH`:``,o=D(`sg`,e,n);return`<section class="wbs-mod mf-mod sg-mod${M.online?``:` ir-idle`}${o.cls}" data-mf-mod="${e}" aria-label="${w(`M473 sub group ${e}`)}">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M473</span></div>
+    <div class="mf-page sg-page">
+      <!-- INSERT and CH ON above the screen, the AUXes on the right above the meter, the fader the full height, the meter
+           and the tape at the foot (user, 2026-12-10: "i would like the fader larger here. aux move to the right above the
+           meter. meter and masking downward... ch on and insert above the dot matrix screen") -->
+      <!-- 2026-12-14: the screen 4 wide so the AUXes move up beside it, CH ON just above the fader (user: "this could be
+           compacted to 4 wide as well so the aux knobs cab more up", "the CH on button should be above the fader") -->
+      <div class="mf-auxes sg-auxes"><span class="sg-aux-hd">AUX</span>${r}</div>
+      <div class="mf-foot-keys sg-top">
+        ${x(n,`INS SG ${e}`)}
+      </div>
+      ${R(n)}
+      <div class="sg-on"><button type="button" class="wr-chon mf-on${n.on?` lit`:``}" data-mf-key="on" aria-pressed="${n.on}" title="ON"${M.online?``:` disabled`}><span>ON</span></button></div>
+      <div class="mf-winks">${_(`M1`,h(`data-mf-key="m1"`,n.m1,`MASTER 1 (left)`,!0),h(`data-mf-key="m2"`,n.m2,`MASTER 2 (right)`,`green`),`M2`)}</div>
+      <div class="mf-fm sg-fm" data-strip-meter="${e}">
+        <div class="pgf mf-pg"${i(I.col[String(e)])} style="--pos:${S(n.level_db)}">${E}<i class="pgf-slot" aria-hidden="true"></i>${l}
+          <input type="range" class="pgf-range" data-mf="lvl" min="0" max="1" step="0.001" value="${S(n.level_db).toFixed(3)}" aria-label="${w(`group ${e} level`)}" title="${w(`Level ${N(n.level_db)} (bottom = off; Ctrl + click or double-click: −15, unity)`)}"${M.online?``:` disabled`}></div>
+        ${z(n,w(a))}
+      </div>
+    </div>
+    ${t(I,String(e),n.label?n.label.toUpperCase().slice(0,12):`GROUP ${e}`,{cls:`mf-name`,attrs:` data-sg-name="${e}"`})}
+    <div class="wbs-mod-does">SUB GROUP</div>
+    ${o.html}
+  </section>`}function V(){let e=[4,3,2,1].map(e=>{let n=M.s.aux_masters[e-1]??{level_db:0,on:!0};return`<div class="sg-auxm">
+      <div class="sg-auxvu" data-am-vu="${e-1}">${f(void 0,`crop`)}</div>
+      ${C(`data-mf-key="am${e}"`,n.on,`green`,`ON`,`AUX ${e} ON`)}
+      <div class="wr-pan mf-auxknob" style="--rot:${T(n.level_db)}deg">${m}
+        <input type="range" class="wr-mix-pan" data-mf="am${e}" min="-60" max="10" step="0.5" value="${n.level_db}" aria-label="${w(`AUX ${e} master`)}" title="${w(`AUX ${e} ${y(n.level_db,-60)} (double-click: 0 dB)`)}"${M.online?``:` disabled`}></div>
+      <span class="mf-lbl">AUX ${e}</span>
+      ${t(L,String(e),``,{cls:`mf-name sg-auxtape`,attrs:` data-am-name="${e}"`})}
+    </div>`}).join(``);return`<section class="wbs-mod mf-mod sg-mod sg-m479${M.online?``:` ir-idle`}" data-mf-mod="m479" aria-label="M479 aux summing">
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M479</span></div>
+    <div class="mf-page sg-auxms">${e}</div>
+    <div class="wbs-mod-does">AUX SUMMING</div>
+  </section>`}var H=class{el;held=!1;stamp=-1;last=new Map;seeded=!1;constructor(e){this.el=e}build(){M.onChange(()=>this.render()),M.watch(this.el),c.onChange(A(this.el,()=>this.render())),c.watch(this.el),p(e=>/^xtm\.(faders|summing|placement)|names/.test(e),()=>this.render()),this.render(),this.el.addEventListener(`change`,e=>{let t=e.target.closest(`select[data-sg-group]`);t&&M.set({group:+t.dataset.sgGroup,flow:t.value});let n=e.target.closest(`input[data-mf]`);n&&this.send(n,!0)}),this.el.addEventListener(`input`,e=>{let t=e.target.closest(`input[data-mf]`);t&&this.send(t,!1)}),this.el.addEventListener(`pointerdown`,e=>{e.target.closest(`input[data-mf]`)&&(this.held=!0)});for(let e of[`pointerup`,`pointercancel`])window.addEventListener(e,()=>{this.held&&(this.held=!1,this.owed&&this.render())});return this.el.addEventListener(`dblclick`,e=>{let t=e.target.closest(`input[data-mf]`);t&&(t.value=t.dataset.mf.startsWith(`aux`)?e.unity?`0`:`-60`:t.dataset.mf.startsWith(`am`)?`0`:String(P(0)),this.send(t,!0))}),this.el.addEventListener(`click`,e=>{let t=e.target.closest(`.mf-name[data-mtape]`);if(t){e.stopPropagation(),s(t,t.dataset.amName?L:I,()=>this.render(),16);return}let n=e.target.closest(`[data-mf-key]`),r=n?.closest(`[data-mf-mod]`);if(!n||!r||!M.online)return;let i=/^am(\d)$/.exec(n.dataset.mfKey);if(i){let e=M.s.aux_masters[i[1]-1];M.set({aux_master:+i[1],on:!(e?.on??!0)}),this.render();return}let a=+r.dataset.mfMod,o=n.dataset.mfKey,c=M.group(a),l=/^pre(\d)$/.exec(o),u=/^aon(\d)$/.exec(o);o===`on`||o===`m1`||o===`m2`?M.set({group:a,[o]:!c[o]}):o===`ins`?M.set({group:a,ins:!c.ins}):u?M.set({group:a,aux:+u[1],on:c.aux[u[1]-1].on===!1}):l&&M.set({group:a,aux:+l[1],pre:!c.aux[l[1]-1].pre}),this.render()}),k(this.el,()=>{this.paint(),this.paintMeters()}),this}owed=!1;send(e,t){let n=+e.closest(`[data-mf-mod]`).dataset.mfMod,r=e.dataset.mf,i=r===`lvl`?F(+e.value):+e.value,a=/^am(\d)$/.exec(r);if(a){e.closest(`.wr-pan`)?.style.setProperty(`--rot`,`${T(i)}deg`);let n=`m479:${r}`,o=performance.now();if(!t&&o-(this.last.get(n)??0)<66)return;this.last.set(n,o),M.set({aux_master:+a[1],level_db:i});return}r===`lvl`?e.closest(`.pgf`)?.style.setProperty(`--pos`,e.value):e.closest(`.wr-pan`)?.style.setProperty(`--rot`,`${T(i)}deg`);let o=`${n}:${r}`,s=performance.now();if(!t&&s-(this.last.get(o)??0)<66)return;this.last.set(o,s);let c=/^aux(\d)$/.exec(r);r===`lvl`?M.set({group:n,level_db:i}):c&&M.set({group:n,aux:+c[1],level_db:i})}render(){if(o(),document.getElementById(`sqvu-defs`)||document.body.insertAdjacentHTML(`beforeend`,a),this.held||n(this.el))this.owed=!0;else{if(this.owed=!1,!this.seeded&&M.online&&M.s.groups.length){this.seeded=!0;let e=!1;try{e=!!localStorage.getItem(`xtm.summing.seeded`),localStorage.setItem(`xtm.summing.seeded`,`1`)}catch{}let t=j()?.mix;!e&&t&&!M.group(1).flow&&M.set({group:1,flow:t})}r(this.el,`<div class="wbs-bay mf-bay sg-bay">${Array.from({length:8},(e,t)=>B(t+1)).join(``)}${V()}</div>`),this.stamp=-1,this.meters.bind(this.el)}}paint(){M.stamp!==this.stamp&&(this.stamp=M.stamp)}meters=new v;paintMeters(){this.meters.paint(e=>M.online?M.s.groups.find(t=>t.group===+e)?.dbfs??[]:null),this.el.querySelectorAll(`[data-am-vu]`).forEach(e=>{let t=M.online?M.s.buses.aux.dbfs[+e.dataset.amVu]??-120:-120,n=e.querySelector(`.ir-vusq-needle`);n&&d(n,t+20)})}};export{H as SummingView,B as m473Html,V as m479Html};
