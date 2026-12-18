@@ -52,7 +52,7 @@ export class ReverbRackView {
     this.el.addEventListener('pointerdown', (e) => { wheelDrag(e); }, true);
     this.el.addEventListener('click', (e) => {
       const tp = (e.target as HTMLElement).closest<HTMLElement>('.fx-tape[data-mtape]');
-      if (tp) { e.stopPropagation(); editTape(tp, REVERB_TAPES, () => {}, tp.closest('.ir-panel')?.querySelector('.pm-art') ? 60 : 12); } // the plates' tape: five lines
+      if (tp) { e.stopPropagation(); editTape(tp, REVERB_TAPES, () => {}, tp.classList.contains('pm-tape') ? 60 : 12); } // the plates' tape: five lines
     }, true);
     return this;
   }

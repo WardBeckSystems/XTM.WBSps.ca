@@ -713,3 +713,10 @@ body.theme-leitch {
   --tf-dome: linear-gradient(175deg, #4b4f54 0%, #2f3235 50%, #1f2124 100%);
   --tf-dome-ink: #f4f5f7;
 }
+
+/* The meter bridge grey (user, 2026-12-17: "the grey leitch mode should be changing the vu meters the grey"): the
+   centre unit's plate and the frames round LEFT / RIGHT in the clocks' brushed grey, not Ward-Beck.com's green. */
+body.theme-leitch #xtm_center_controls_group path[fill="#15803d"] { fill: #5d636b; }
+body.theme-leitch #xtm_center_controls_group rect[fill="#040605"] { stroke: #3a3e44; }
+body.theme-leitch .wbs-frame-green:is(rect, path) { stroke: #7d838b; }
+body.theme-leitch text.wbs-frame-green { fill: #b9bec5; }
