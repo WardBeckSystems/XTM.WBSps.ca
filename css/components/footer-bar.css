@@ -443,4 +443,7 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 .drawer-toggle-right.logo-loop > .footer-style-btn svg { pointer-events: none; }
 /* if it glows it goes: the theme showing lit wherever it rides */
 .drawer-toggle-right.logo-loop > .loop-on svg { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }
-.drawer-toggle-right.logo-loop > .loop-on .footer-btn-text { color: #ffffff; text-shadow: 0 0 6px rgba(255, 255, 255, 0.6); }
+.drawer-toggle-right.logo-loop > .loop-on .footer-btn-text::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; vertical-align: 1px; border-radius: 50%;
+  background: #22c55e; box-shadow: 0 0 5px #22c55e;
+}

@@ -60,9 +60,11 @@ export function initLogoLoop(): void {
       const front = (z + 1) / 2;
       k.style.setProperty('--loop-x', `${x.toFixed(1)}px`);
       k.style.setProperty('--loop-s', (0.62 + 0.38 * front).toFixed(3));
-      k.style.opacity = z < -0.15 ? '0' : (0.25 + 0.75 * front * front).toFixed(3);
+      // only the front third of the drum shows: the sides fade out before their names can overlap
+      const show = Math.max(0, Math.min(1, (z - 0.45) / 0.45));
+      k.style.opacity = (show * show).toFixed(3);
       k.style.zIndex = String(Math.round(front * 100));
-      k.style.visibility = z < -0.15 ? 'hidden' : '';
+      k.style.visibility = show > 0 ? '' : 'hidden';
       k.tabIndex = z > 0.9 ? 0 : -1;
     });
   };
