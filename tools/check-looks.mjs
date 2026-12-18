@@ -92,7 +92,10 @@ const LOOKS_PAGE = `window.LOOKS_PAGE??={
       const mod=e.closest('.wbs-mod'),at=e.closest('[id$=Stage]');
       const where=(at?at.id:'page')+(mod?' '+one(mod.dataset.model||mod.querySelector('.wbs-mod-top')?.textContent):'');
       const name=e.id&&!e.closest('.blocklySvg,[class*=blockly]')?'#'+e.id:one(e.getAttribute('aria-label')||e.title||(e.tagName==='SELECT'?'':e.textContent)||e.placeholder||e.className.baseVal||String(e.className));
-      const k=where+' | '+e.tagName.toLowerCase()+' '+name.replace(/^(BACK|NEXT): .*/,'$1'),n=seen[k]=(seen[k]||0)+1,r=this.shown(e);
+      // a carousel turns for ever (the footer's logo drum, logo-loop.ts): its keys are measured where the drum is, so the
+      // layout can rest and every look compares the same place (2026-12-18, XTM#178: the drum kept every view from resting)
+      const drum=e.closest('[aria-roledescription=carousel]');
+      const k=where+' | '+e.tagName.toLowerCase()+' '+name.replace(/^(BACK|NEXT): .*/,'$1'),n=seen[k]=(seen[k]||0)+1,r=this.shown(drum||e);
       if(r)out.push([k+(n>1?' ('+n+')':''),Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]);
     }
     return out},
