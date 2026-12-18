@@ -87,7 +87,10 @@ python3 server.py
 
 For development, `npm run dev` (Vite); `npm run build` checks the themes, builds the WebAssembly and bundles to
 `dist/`; `python3 deploy.py` bumps the version, builds, tests every module's face against its golden snapshot
-(a face that differs stops the deploy; `--golden-ok "why"` passes a change made on purpose) and uploads. Each release is also kept on
+(a face that differs stops the deploy; `--golden-ok "why"` passes a change made on purpose) and uploads over FTPS with the
+server's certificate checked (`FTP_HOST` is the name on the certificate). It uploads only when CI (`ci.yml`) on HEAD is
+green: red or not pushed stops it with the run's link, a run still going is waited for (`--ci-wait`, 30 min), and
+`--ignore-ci "why"` uploads anyway with the reason in the build's commit message. Each release is also kept on
 Google Drive in its own folder, `releases/<date> <time> v<version>/`, never overwritten (`--drive-only` sends `dist/` again).
 
 The server binds to `http://localhost:8080` and opens your default web browser automatically. Running over `http://localhost` ensures full access to audio devices and system audio capture without browser permission restrictions.

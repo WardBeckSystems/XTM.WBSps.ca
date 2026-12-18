@@ -1,8 +1,9 @@
 #!/bin/bash
 # Deploys the XTM (xtm.wbsps.ca + ward-beck.ca) under a lock, commits the build and the WBSps.ca pointer, pushes all.
-# Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"]   (commit your own source changes and submodule pointers in XTM first)
+# Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"]   (commit your own source changes and submodule pointers in XTM first)
 # deploy.py tests every module's face on the build first and stops when one differs from its golden snapshot (#149);
 # --golden-ok "<why>" passes a change made on purpose, and the reason goes in the build's commit message.
+# deploy.py also stops unless CI (ci.yml) on HEAD is success (#181); --ignore-ci "<why>" uploads anyway, reason in the commit.
 set -uo pipefail
 # Lock and per-run logs live in a durable cache folder (they used to sit in a session scratchpad, #147)
 S=${XTM_DEPLOY_LOGS:-${XDG_CACHE_HOME:-$HOME/.cache}/xtm-deploy}
@@ -12,11 +13,15 @@ W=$(dirname "$X")
 export PATH=~/.nvm/versions/node/v24.11.1/bin:$PATH
 what=${1:-update}
 gate=()
-if [ "${2:-}" = --golden-ok ]; then
-  [ -n "${3:-}" ] || { echo '--golden-ok wants the reason: tools/deploy-xtm.sh "<short what>" --golden-ok "<why>"'; exit 2; }
-  gate=(--golden-ok "$3")
-elif [ $# -gt 1 ]; then echo "not an option: $2"; exit 2
-fi
+shift $(( $# > 0 ? 1 : 0 ))
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --golden-ok|--ignore-ci)
+      [ -n "${2:-}" ] || { echo "$1 wants the reason: tools/deploy-xtm.sh \"<short what>\" $1 \"<why>\""; exit 2; }
+      gate+=("$1" "$2"); shift 2 ;;
+    *) echo "not an option: $1"; exit 2 ;;
+  esac
+done
 T="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 exec 9>$S/deploy.lock
 flock 9

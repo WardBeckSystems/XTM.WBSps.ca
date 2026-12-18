@@ -10,6 +10,15 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
   (tools/module-test.mjs --golden) before anything is uploaded. A face that differs stops the deploy, with the
   module's name; dist/ and the version stay as they were.
 - Verifies remote deployment over HTTPS.
+- FTPS checks the server's certificate (system CA store, host name) before the password is sent (XTM#177).
+  The host is the name on the certificate: diggory.varialhosting.com (wbsps.ca's server; its certificate is
+  *.varialhosting.com, so FTP_HOST=wbsps.ca fails the name check and stops before login).
+- CI gate (XTM#181): before anything is built or uploaded, GitHub is asked for the latest ci.yml run of HEAD
+  (gh run list --commit <sha> --workflow ci.yml). Upload only when it is success. Red, cancelled, or no run
+  (HEAD not pushed) stops the deploy with the run's URL. Still running: the build and module tests go on, and
+  just before the upload the deploy waits for the run, up to --ci-wait minutes (default 30), then stops if it
+  is not success. --ignore-ci "why" uploads anyway; the reason and the run's URL go in the build's commit
+  message (--message-file). A dry run only reports the CI state.
 - Google Drive first, then the site (user, 2026-12-17: "deploy the site on google drive then connect it to the FTPS"):
   1. the tested build goes to its own folder on Drive, releases/<date> <time> v<version>/, and is compared there.
      Nothing there is ever overwritten or deleted.
@@ -27,6 +36,7 @@ Usage:
   python3 deploy.py --remote-dir /XTM    # Deploy to /XTM subfolder
   python3 deploy.py --dry-run --no-bump  # build and test the modules only, upload nothing
   python3 deploy.py --golden-ok "why"    # the faces changed on purpose: deploy, the reason goes in the commit message
+  python3 deploy.py --ignore-ci "why"    # CI on HEAD is not green: deploy anyway, the reason goes in the commit message
   python3 deploy.py --drive-only         # only keep the current dist/ on Google Drive, as a new release folder
   python3 deploy.py --help
 """
@@ -64,7 +74,8 @@ IGNORE_ITEMS = {
 def load_env_credentials():
     """Load credentials from environment or nearest .env file."""
     creds = {
-        'host': os.environ.get('FTP_HOST', 'wbsps.ca'),
+        # the name on the server's certificate (*.varialhosting.com), not wbsps.ca: FTPS checks it (#177)
+        'host': os.environ.get('FTP_HOST', 'diggory.varialhosting.com'),
         'user': os.environ.get('FTP_USER_NAME', 'wbsps@wbsps.ca'),
         'pass': os.environ.get('FTP_USER_PASS', ''),
         'port': int(os.environ.get('FTP_PORT', '21'))
@@ -467,6 +478,70 @@ def golden_gate(build: Path, scratch: Path, golden_ok: str | None) -> str:
     return f"Golden differences accepted: {golden_ok}\nModules: {', '.join(faces)}\n"
 
 
+CI_REPO = os.environ.get('XTM_CI_REPO', 'WardBeckSystems/XTM.WBSps.ca')
+CI_WORKFLOW = 'ci.yml'
+
+
+def ci_state(sha: str) -> tuple[str, str, str]:
+    """The latest ci.yml run of commit sha on GitHub: (state, conclusion, url).
+
+    state: 'success', 'failed' (any finished conclusion but success), 'running', 'none' (no run: not pushed) or
+    'unknown' (gh missing or failed; the detail is in conclusion)."""
+    try:
+        res = subprocess.run(['gh', 'run', 'list', '-R', CI_REPO, '--commit', sha, '--workflow', CI_WORKFLOW,
+                              '--limit', '20', '--json', 'status,conclusion,url,createdAt'],
+                             capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 'unknown', str(e), ''
+    if res.returncode != 0:
+        return 'unknown', res.stderr.strip()[-300:], ''
+    runs = sorted(json.loads(res.stdout or '[]'), key=lambda r: r.get('createdAt', ''))
+    if not runs:
+        return 'none', '', ''
+    r = runs[-1]
+    if r.get('status') != 'completed':
+        return 'running', r.get('status', ''), r.get('url', '')
+    return ('success' if r.get('conclusion') == 'success' else 'failed'), r.get('conclusion', ''), r.get('url', '')
+
+
+def ci_gate(sha: str, ignore_ci: str | None, wait_min: float = 0, report_only: bool = False) -> str:
+    """Stops the deploy unless the latest ci.yml run of sha is success (XTM#181).
+
+    Why: 8 deploys went out on 2026-12-18 while CI on their commits was red; deploy.py never asked GitHub.
+    wait_min > 0: a run still going is waited for (polled every 30 s) up to that many minutes. With wait_min 0 a
+    running CI passes for now (the deploy calls this again before the upload, with the wait).
+    ignore_ci: upload anyway; the returned lines (reason + run URL) go in the build's commit message.
+    report_only (dry run): print the state, never stop. Returns the commit-message lines ('' when CI is green).
+    """
+    short = sha[:10]
+    deadline = time.time() + wait_min * 60
+    while True:
+        state, concl, url = ci_state(sha)
+        if state != 'running' or wait_min <= 0 or time.time() >= deadline:
+            break
+        left = int((deadline - time.time()) / 60)
+        print(f"  CI on {short} still {concl or 'running'} ({url}); waiting, {left} min left...", flush=True)
+        time.sleep(30)
+    if state == 'success':
+        print(f"✔ CI ({CI_WORKFLOW}) on {short}: success  {url}")
+        return ''
+    if state == 'running' and wait_min <= 0 and not report_only:
+        print(f"  CI ({CI_WORKFLOW}) on {short} is still {concl or 'running'}: checked again before the upload.  {url}")
+        return ''
+    why = {'failed': f"CI ({CI_WORKFLOW}) on {short} is {concl.upper()}: {url}",
+           'running': f"CI ({CI_WORKFLOW}) on {short} is still {concl or 'running'} after {wait_min:g} min: {url}",
+           'none': f"no CI ({CI_WORKFLOW}) run for {short} on GitHub: push the commit and let CI run",
+           'unknown': f"CI ({CI_WORKFLOW}) on {short} could not be read (gh: {concl})"}[state]
+    if report_only:
+        print(f"⚠ [DRY RUN] {why} (a real deploy would stop here)")
+        return ''
+    if ignore_ci:
+        print(f"⚠ CI not green, deploying anyway (--ignore-ci): {ignore_ci}\n   {why}")
+        return f"CI not green, deployed anyway: {ignore_ci}\n{why}\n"
+    sys.exit(f"❌ Stopped, nothing uploaded: {why}\n"
+             '   Fix CI first, or deploy with --ignore-ci "why" (the reason goes in the build\'s commit message).')
+
+
 def perf_check(dist: Path):
     """Runs the launch perf budget (tools/perf-launch.mjs, #44) on dist/ and prints the result.
 
@@ -487,15 +562,35 @@ def perf_check(dist: Path):
         print(f"  ⚠ Perf budget not measured (exit {res.returncode}): {res.stderr.strip()[:300]}")
 
 
+def ftps_context() -> ssl.SSLContext:
+    """The TLS context of every FTPS connection: the system CA store, the certificate checked, and its name
+    checked against the host we connect to (verify_mode CERT_REQUIRED = 2, check_hostname True).
+
+    Why (XTM#177): FTP_TLS() with no context checks nothing, so a man in the middle could take the FTP password and
+    replace xtm.wbsps.ca, which every Tap trusts and which anchors drive-files.json.
+    """
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    return ctx
+
+
 def connect(host, port, user, password, plain=False, quiet=False):
     """Open and log in an FTP session: FTPS with a TLS data channel (prot_p), or plain FTP when
-    plain=True (only ever after --insecure-ftp). Used by main() and by the upload retry path."""
-    ftp = ftplib.FTP() if plain else ftplib.FTP_TLS()
+    plain=True (only ever after --insecure-ftp). Used by main() and by the upload retry path.
+
+    FTPS: the TLS handshake (AUTH TLS, certificate and host name checked) comes before USER/PASS, so a wrong or
+    self-signed certificate stops here and the password is never sent."""
+    ftp = ftplib.FTP() if plain else ftplib.FTP_TLS(context=ftps_context())
     try:
         ftp.connect(host, port, timeout=FTP_TIMEOUT)
         banner = ftp.getwelcome()
         if not quiet:
             print(f"Connected: {banner.splitlines()[0] if banner else 'OK'}")
+        if not plain:
+            ftp.auth()   # raises ssl.SSLCertVerificationError on a bad certificate, before login
+            if not quiet:
+                print(f"TLS: certificate of {host} verified ({ftp.sock.version()}).")
+        if not quiet:
             print(f"Authenticating as {user}{' (in the clear)' if plain else ''}...")
         ftp.login(user, password)
         if not plain:
@@ -541,6 +636,11 @@ def main():
     parser.add_argument("--message-file", type=Path, default=None,
                         help="Write the extra lines for the build's commit message here (the --golden-ok reason)")
 
+    parser.add_argument("--ignore-ci", metavar="WHY", default=None,
+                        help="Upload although CI (ci.yml) on HEAD is not success; WHY goes in the build's commit message")
+    parser.add_argument("--ci-wait", type=float, default=30, metavar="MIN",
+                        help="Before the upload, wait up to MIN minutes for a CI run still going (default 30)")
+
     parser.add_argument("--drive-only", action="store_true",
                         help="Only keep the current dist/ on Google Drive, as a new dated release folder")
     parser.add_argument("--no-drive", action="store_true", help="Do not keep this release on Google Drive")
@@ -550,6 +650,8 @@ def main():
         sys.exit(0 if keep_on_drive(HERE / "dist") else 1)
     if args.golden_ok is not None and not args.golden_ok.strip():
         parser.error("--golden-ok wants the reason")
+    if args.ignore_ci is not None and not args.ignore_ci.strip():
+        parser.error("--ignore-ci wants the reason")
 
     # `timeout` and a closed terminal end the deploy through the same clean-up as Ctrl-C
     def stop(n, _frame):
@@ -576,6 +678,13 @@ def main():
 
 def deploy(args, live):
     """Bump, build, test, upload, verify. Sets live[0] when the new version counts (upload started, or a dry run passed)."""
+
+    # 0. CI on HEAD (#181): red stops here, before the build; still running is checked again before the upload
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=str(HERE), capture_output=True, text=True).stdout.strip()
+    if not head:
+        sys.exit("❌ Stopped: no git HEAD here, so CI cannot be checked.")
+    print(f"CI gate: {CI_REPO} {CI_WORKFLOW} on HEAD {head[:10]}...", flush=True)
+    ci_message = ci_gate(head, args.ignore_ci, report_only=args.dry_run)
 
     # 1. Version Increment Step
     if args.no_bump:
@@ -623,6 +732,11 @@ def deploy(args, live):
         perf_check(stage)
 
     message = golden_gate(stage, scratch, args.golden_ok)
+    if not args.dry_run and not ci_message:
+        # last word before anything is sent: wait for a run still going, and catch HEAD's CI turning red meanwhile
+        print(f"\nCI gate before the upload (waits up to {args.ci_wait:g} min for a run still going)...", flush=True)
+        ci_message = ci_gate(head, args.ignore_ci, wait_min=args.ci_wait)
+    message += ci_message
     if args.message_file:
         args.message_file.write_text(message, encoding="utf-8")
 
@@ -652,7 +766,10 @@ def deploy(args, live):
     except Exception as e_tls:
         # No silent fallback: plain FTP sends the password in the clear. Only --insecure-ftp allows it.
         if not args.insecure_ftp:
-            print(f"❌ FTPS failed: {e_tls}\n   Nothing uploaded; the password was not sent. "
+            hint = (f"\n   The certificate does not match {args.host!r}: connect by the name on the certificate "
+                    "(FTP_HOST / --host, e.g. diggory.varialhosting.com)."
+                    if isinstance(e_tls, ssl.SSLCertVerificationError) and 'mismatch' in str(e_tls).lower() else "")
+            print(f"❌ FTPS failed: {e_tls}{hint}\n   Nothing uploaded; the password was not sent. "
                   "(--insecure-ftp would send it unencrypted.)", file=sys.stderr)
             sys.exit(2)
         print(f"⚠ WARNING: FTPS failed ({e_tls}). --insecure-ftp: connecting via PLAIN FTP — "
