@@ -14,6 +14,14 @@ export const LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccur
 /** A theme file's name that is not the address name → the address name. */
 export const LOOK_ALIASES: Record<string, string> = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
 
-/** Gives the address name of a look from that name or its file's name, or null when it names no look. */
-export const lookOf = (name: string | null | undefined): string | null =>
-  (name ? (Object.hasOwn(LOOK_ALIASES, name) ? LOOK_ALIASES[name]! : LOOKS.includes(name) ? name : null) : null);
+/** A site's own name in the address → its look (#clocks/leitchclocks-com, user 2026-12-17); the dot may be a dash.
+ *  Same list in index.html's head. */
+export const SITE_LOOKS: Record<string, string> = { 'leitchclocks-com': 'leitch', leitchclocks: 'leitch', 'mediaexchangelayer-com': 'mxl', 'ward-beck-ca': 'wbs-ca', 'ward-beck-com': 'wbs-dark', 'mccurdyradio-ca': 'mccurdy-dark', 'mccurdyradio-com': 'mccurdy-light' };
+
+/** Gives the address name of a look from that name, its file's name or its site's name, or null when it names no look. */
+export const lookOf = (raw: string | null | undefined): string | null => {
+  const name = (raw ?? '').toLowerCase().replace(/\./g, '-');
+  if (!name) return null;
+  if (Object.hasOwn(SITE_LOOKS, name)) return SITE_LOOKS[name]!;
+  return Object.hasOwn(LOOK_ALIASES, name) ? LOOK_ALIASES[name]! : LOOKS.includes(name) ? name : null;
+};
