@@ -40,6 +40,15 @@
 .set-mod .set-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font: 800 0.5rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.05em; }
 .set-mod .set-links b { flex: 0 0 100%; text-align: center; color: var(--wbs-ink, #e6eaee); }
 .set-mod .set-links a { color: var(--wbs-ink, #e6eaee); text-decoration: underline; text-underline-offset: 2px; opacity: 0.85; }
+/* how to install the Audio Tap (DOWNLOADS): the commands in a dark well, COPY, then the steps in small silkscreen */
+.set-mod .set-howto { display: grid; gap: 4px; margin-top: 4px; font: 700 0.55rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
+.set-mod .set-howto[hidden] { display: none; }
+.set-mod .set-howto > b { text-align: center; letter-spacing: 0.08em; }
+.set-mod .set-howto-cmd { margin: 0; padding: 6px 8px; background: #050607; border: 1px solid #2c3136; border-radius: 3px; color: #86efac; font: 600 0.62rem/1.45 ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; user-select: all; }
+.set-mod .set-howto-keys { display: flex; justify-content: center; gap: 6px; }
+/* while it shows, the plug-ins under it step aside (the module keeps its height) */
+.set-mod .set-howto-on > .set-howto:not([hidden]) ~ * { display: none; }
+.set-mod .set-howto ol { margin: 0; padding-left: 1.3em; line-height: 1.35; letter-spacing: 0.02em; }
 
 /* what the input is (the code writes it and its colour) and the speed warning: small type on the face */
 .set-mod .set-note { font: 700 0.55rem/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }

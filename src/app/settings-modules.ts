@@ -436,7 +436,56 @@ function downloads(b: HTMLElement, line: string, dls: HTMLAnchorElement[], own: 
   dls.forEach((a) => { const me = os(a) === mySystem(); a.classList.toggle('active', me); if (me) a.title = `${a.title || os(a)} (this computer)`; });
   keys(b, own);
   lks.forEach((l) => l());
+  if (line === 'AUDIO TAP') howTo(b, dls, os);
   return ok;
+}
+
+/**
+ * How to install the Audio Tap, per system: the commands to type (with COPY) and what the installer does. Shown when a
+ * download key is pressed, in place of the plug-ins (the module keeps its height), until CLOSE (user, 2026-12-17: "when
+ * downloading the linux and windows version, give the command and the information on how to install the tap").
+ */
+const HOW: Record<string, { cmd: string; info: string[] }> = {
+  LINUX: {
+    cmd: 'cd ~/Downloads\ntar -xzf ward-beck-audio-tap-linux.tar.gz\ncd ward-beck-audio-tap-linux\nbash install.sh',
+    info: [
+      'In a terminal, from the folder the download went to.',
+      'It asks what the Tap may do on the network: LISTEN, LOCAL, FULL or LAB.',
+      'Then it shows one list of every change (packages, services, firewall): Enter installs it as marked. It asks for your password once (sudo).',
+      'The Tap starts at once and at each sign-in: http://localhost:8467/',
+      'To remove it: ward-beck-audio-tap-uninstall',
+    ],
+  },
+  WINDOWS: {
+    cmd: 'cd $env:USERPROFILE\\Downloads\nExpand-Archive ward-beck-audio-tap-windows.zip -DestinationPath . -Force\npowershell -ExecutionPolicy Bypass -File .\\ward-beck-audio-tap-windows\\install.ps1',
+    info: [
+      'In PowerShell. Or unzip it, right-click install.ps1 › Run with PowerShell.',
+      'It asks what the Tap may do on the network: LISTEN, LOCAL or FULL.',
+      'Windows asks once for administrator rights (UAC): the firewall rule and the browser policy that lets this page reach the Tap.',
+      'Everything else installs for you alone; the Tap starts at once and at each sign-in: http://localhost:8467/',
+      'To remove it: right-click uninstall.ps1 in %LOCALAPPDATA%\\Ward-Beck\\Audio Tap › Run with PowerShell.',
+    ],
+  },
+};
+function howTo(b: HTMLElement, dls: HTMLAnchorElement[], os: (a: HTMLAnchorElement) => string): void {
+  const box = document.createElement('div');
+  box.className = 'set-howto';
+  box.hidden = true;
+  b.append(box);
+  const show = (sys: string) => {
+    const h = HOW[sys];
+    box.hidden = !h;
+    b.classList.toggle('set-howto-on', !!h);
+    if (!h) return;
+    box.innerHTML = `<b>INSTALL ON ${esc(sys)}</b><pre class="set-howto-cmd">${esc(h.cmd)}</pre><span class="set-howto-keys"><button type="button" class="wbs-key set-howto-copy">COPY</button><button type="button" class="wbs-key set-howto-close">CLOSE</button></span><ol>${h.info.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>`;
+    box.querySelector('.set-howto-close')!.addEventListener('click', () => show(''));
+    const copy = box.querySelector<HTMLButtonElement>('.set-howto-copy')!;
+    copy.addEventListener('click', () => {
+      void navigator.clipboard?.writeText(h.cmd).then(() => { copy.textContent = 'COPIED'; setTimeout(() => { copy.textContent = 'COPY'; }, 1500); }, () => {});
+    });
+  };
+  // a download key pressed: how to install that one (the download goes on as before)
+  dls.forEach((a) => a.addEventListener('click', () => show(os(a))));
 }
 
 /** The rows of a card (the anchors of the links that belong to a heading). */
@@ -518,7 +567,7 @@ function defs(): Def[] {
     // ── TAP: one DOWNLOADS module (the Audio Tap, then the plug-ins) and one TAP module (the sound server, then the
     // install profile) (user, 2026-12-13: "the downloads should be one module", "and the tap should be another with
     // server and profile") ──
-    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
+    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 2, find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
       also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
       fill: (b) => {
         const tap = downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
