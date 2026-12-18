@@ -78,6 +78,8 @@ export class XtmAudioEngine {
   isSystemAudio: boolean = false;
   activeDeviceId: string | null = null;
   sourceType: SourceType = 'none'; // 'mic', 'system', 'test' …
+  /** The name of what the meters read, as the last status gave it (the loudness chart's PROGRAMME label names it). */
+  meterLabel = '';
 
   // Gain and filter.
   inputGainNode: GainNode | null = null;

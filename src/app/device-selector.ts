@@ -174,6 +174,9 @@ export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls, sync: 
   const { drawerSourceBadge, selectDevice } = refs;
 
   audio.onStatusChange = (status) => {
+    // The name of what the meters read: the loudness chart's PROGRAMME label follows it (user, 2026-12-17).
+    if (status.type === 'disconnected') audio.meterLabel = '';
+    else if (status.type !== 'error' && status.label) audio.meterLabel = status.label;
     // No source: the meters stay at rest, and the screen says why, with a key that starts the tone (#162). A pop-out
     // shows one module and follows the main window, so it says nothing. The share window that opens at the same press
     // as a refused microphone does not change MIC BLOCKED.
