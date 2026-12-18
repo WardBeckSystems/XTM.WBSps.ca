@@ -492,6 +492,7 @@ body.theme-mccurdy .wbs-com-text,
 body.theme-mccurdy .mc-ca-text,
 body.theme-mccurdy .mc-com-text,
 body.theme-mccurdy .mxl-text,
+body.theme-mccurdy .leitch-text,
 body.theme-mccurdy .wbsps-text,
 body.theme-mccurdy .build-stamp {
   color: #1e293b !important;
@@ -501,6 +502,7 @@ body.theme-mccurdy .build-stamp {
 body.theme-mccurdy .footer-style-btn:hover .mc-ca-text,
 body.theme-mccurdy .footer-style-btn:hover .mc-com-text,
 body.theme-mccurdy .footer-style-btn:hover .mxl-text,
+body.theme-mccurdy .footer-style-btn:hover .leitch-text,
 body.theme-mccurdy .footer-style-btn:hover .wbs-ca-text,
 body.theme-mccurdy .footer-style-btn:hover .wbs-com-text,
 body.theme-mccurdy .footer-style-btn:hover .wbsps-text {

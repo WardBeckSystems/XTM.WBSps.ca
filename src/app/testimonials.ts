@@ -23,7 +23,7 @@ import { onLanguage } from '../../Rosetta.WBSps.ca/web/rosetta';
 interface Quote { quote: string; by: string; where?: string; date?: string; in?: Partial<Record<'fr' | 'de' | 'nl' | 'uk', string>> }
 
 /** One person of supporters.json. */
-interface Supporter { name: string; as?: string[]; for?: string; since?: string }
+interface Supporter { name: string; as?: string[]; for?: string; since?: string; pin?: number }
 /** The shared wall of fame (one file for every repo and site). */
 const FAME_URL = 'https://raw.githubusercontent.com/WardBeckSystems/preservation-society/main/supporters.json';
 /** The scroll's pace, s per name. Why: slow enough to read each name once as it passes. */
@@ -109,16 +109,23 @@ function wallOfFame(home: HTMLElement): HTMLElement {
   box.className = 'set-fame';
   box.hidden = true;
   box.setAttribute('aria-label', 'Wall of fame');
-  box.innerHTML = '<div class="fame-head">WALL OF FAME</div><div class="fame-view"><ul class="fame-roll notranslate"></ul></div>';
+  box.innerHTML = '<div class="fame-head">WALL OF FAME</div><ul class="fame-pin notranslate"></ul><div class="fame-view"><ul class="fame-roll notranslate"></ul></div>';
   home.append(box);
   void fetch(FAME_URL, { cache: 'no-cache' }).then((r) => r.json()).then((d: { people?: Supporter[] }) => {
-    const people = (d.people ?? []).filter((p) => p?.name);
-    if (!people.length) return;
-    const li = (p: Supporter, copy: boolean) =>
-      `<li title="${esc([p.as?.join(', '), p.for, p.since && `since ${p.since}`].filter(Boolean).join(' · '))}"${copy ? ' aria-hidden="true"' : ''}>${esc(shortName(p.name))}</li>`;
+    const all = (d.people ?? []).filter((p) => p?.name);
+    if (!all.length) return;
+    // the pinned first, in full and in their order (user, 2026-12-17: "wall of fame should start with Rodger Beck and Ron
+    // Ward", "then Eugene and Colleen Johnson"); the rest in three columns, always rolling ("the rest should be 3 columns
+    // constantly scrolling")
+    const pinned = all.filter((p) => p.pin).sort((a, b) => a.pin! - b.pin!), people = all.filter((p) => !p.pin);
+    const title = (p: Supporter) => esc([p.as?.join(', '), p.for, p.since && `since ${p.since}`].filter(Boolean).join(' · '));
+    const li = (p: Supporter, copy: boolean) => `<li title="${title(p)}"${copy ? ' aria-hidden="true"' : ''}>${esc(shortName(p.name))}</li>`;
+    box.querySelector<HTMLElement>('.fame-pin')!.innerHTML = pinned.map((p) => `<li title="${title(p)}">${esc(p.name)}</li>`).join('');
     const roll = box.querySelector<HTMLElement>('.fame-roll')!;
-    roll.innerHTML = people.map((p) => li(p, false)).join('') + people.map((p) => li(p, true)).join('');
-    roll.style.setProperty('--fame-s', `${Math.max(12, people.length * FAME_S_PER_NAME)}s`);
+    // each copy fills whole rows of three, so the loop's half is one copy and the roll never jumps
+    const pad = '<li aria-hidden="true"></li>'.repeat((3 - (people.length % 3)) % 3);
+    roll.innerHTML = people.map((p) => li(p, false)).join('') + pad + people.map((p) => li(p, true)).join('') + pad;
+    roll.style.setProperty('--fame-s', `${Math.max(12, Math.ceil(people.length / 3) * FAME_S_PER_NAME)}s`);
     box.hidden = false;
   }).catch(() => { /* offline: no wall */ });
   return box;

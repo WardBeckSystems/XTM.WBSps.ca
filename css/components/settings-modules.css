@@ -110,7 +110,12 @@
 .set-mod .set-fame .fame-head { font: 800 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; color: var(--wbs-ink, #e6eaee); }
 .set-mod .set-fame .fame-view { height: 7.2rem; overflow: hidden; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
 .set-mod .set-fame .fame-roll { list-style: none; margin: 0; padding: 0; text-align: center; color: var(--wbs-ink, #e6eaee);
-  font: 700 0.95rem/1.8 Georgia, 'Times New Roman', serif; animation: fame-roll var(--fame-s, 12s) linear infinite paused; }
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px;
+  font: 700 0.8rem/1.8 Georgia, 'Times New Roman', serif; animation: fame-roll var(--fame-s, 12s) linear infinite paused; }
+.set-mod .set-fame .fame-roll li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the pinned names over the roll, in full: the founders, then the Johnsons (supporters.json "pin") */
+.set-mod .set-fame .fame-pin { list-style: none; margin: 0; padding: 0; text-align: center; color: var(--wbs-ink, #e6eaee); font: 700 1.05rem/1.6 Georgia, 'Times New Roman', serif; }
+.set-mod .set-fame .fame-pin:empty { display: none; }
 .set-mod .set-fame.fame-run .fame-roll { animation-play-state: running; }
 .set-mod .set-fame .fame-view:hover .fame-roll { animation-play-state: paused; }
 @keyframes fame-roll { to { transform: translateY(-50%); } }

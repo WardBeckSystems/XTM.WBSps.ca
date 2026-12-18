@@ -581,6 +581,7 @@ body.theme-wbs-uk .wbs-com-text,
 body.theme-wbs-uk .mc-ca-text,
 body.theme-wbs-uk .mc-com-text,
 body.theme-wbs-uk .mxl-text,
+body.theme-wbs-uk .leitch-text,
 body.theme-wbs-uk .wbsps-text,
 body.theme-wbs-uk .mc-toggle-text,
 body.theme-wbs-uk .build-stamp {
@@ -591,6 +592,7 @@ body.theme-wbs-uk .footer-style-btn:hover .wbs-com-text,
 body.theme-wbs-uk .footer-style-btn:hover .mc-ca-text,
 body.theme-wbs-uk .footer-style-btn:hover .mc-com-text,
 body.theme-wbs-uk .footer-style-btn:hover .mxl-text,
+body.theme-wbs-uk .footer-style-btn:hover .leitch-text,
 body.theme-wbs-uk .footer-style-btn:hover .wbsps-text {
   color: #ff9a52;
 }
