@@ -85,6 +85,19 @@ export function initTestimonials(): void {
   }).catch(gone);
 }
 
+/** A name that is a company, a site or a family, not one person: shown whole (as tools/engineering/make_index.py). */
+const NOT_A_PERSON = /(\.(com|ca|org|net)\b|,|\bLLC\b|\bInc\b|\bElectronics\b|\bAudio\w*\b|\bFamily\b)/i;
+/**
+ * Gives a person's name as first name and last initial ("Richard L. Hess" → "Richard H."); others whole.
+ *
+ * Why: the user asked for it (user, 2026-12-17: "first name last initial"); supporters.json keeps the full names.
+ */
+export function shortName(n: string): string {
+  const w = n.trim().split(/\s+/);
+  if (w.length < 2 || NOT_A_PERSON.test(n)) return n;
+  return `${w.slice(0, -1).filter((x) => !/^[A-Z]\.$/.test(x)).join(' ')} ${w[w.length - 1][0]}.`;
+}
+
 /**
  * Adds the wall of fame under the quotes: the names of supporters.json, rolling up like film credits.
  *
@@ -102,7 +115,7 @@ function wallOfFame(home: HTMLElement): HTMLElement {
     const people = (d.people ?? []).filter((p) => p?.name);
     if (!people.length) return;
     const li = (p: Supporter, copy: boolean) =>
-      `<li title="${esc([p.as?.join(', '), p.for, p.since && `since ${p.since}`].filter(Boolean).join(' · '))}"${copy ? ' aria-hidden="true"' : ''}>${esc(p.name)}</li>`;
+      `<li title="${esc([p.as?.join(', '), p.for, p.since && `since ${p.since}`].filter(Boolean).join(' · '))}"${copy ? ' aria-hidden="true"' : ''}>${esc(shortName(p.name))}</li>`;
     const roll = box.querySelector<HTMLElement>('.fame-roll')!;
     roll.innerHTML = people.map((p) => li(p, false)).join('') + people.map((p) => li(p, true)).join('');
     roll.style.setProperty('--fame-s', `${Math.max(12, people.length * FAME_S_PER_NAME)}s`);
