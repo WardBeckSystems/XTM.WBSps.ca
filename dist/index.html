@@ -207,7 +207,7 @@
       if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
       if (/(^|\.)wbsps\.ca$/i.test(host) && xtmLookOf(saved)) return xtmLookOf(saved);
       if (/(^|\.)mediaexchangelayer\.com$/i.test(host)) return 'mxl';
-      if (/(^|\.)leitchclocks\.com$/i.test(host)) return 'leitch';
+      if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(host)) return 'leitch';
       if (/(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host)) return 'wbs-ca';
       if (/(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host)) return 'wbs-dark';
       if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host)) return 'mccurdy-light';
@@ -350,7 +350,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-Detid8G1.js"></script>
+  <script type="module" crossorigin src="./assets/main-jrT1HOx4.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-BcqIn-s3.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-BL3E1W_a.js">
@@ -358,23 +358,23 @@
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-Bnfe5AYM.js">
   <link rel="modulepreload" crossorigin href="./assets/visible-loop-DzxmXXIc.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-DG1KrNSr.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-step-Bjx3jvd1.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-BJBCYSA0.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-step-rfkCmJWY.js">
   <link rel="modulepreload" crossorigin href="./assets/square-vu-zW8_caJR.js">
   <link rel="modulepreload" crossorigin href="./assets/board-parts-Can5vVtN.js">
   <link rel="modulepreload" crossorigin href="./assets/insert-panel-CGAFEHzP.js">
   <link rel="modulepreload" crossorigin href="./assets/mxl-square-1jRh6ToA.js">
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-DHJCgqa7.js">
-  <link rel="modulepreload" crossorigin href="./assets/looks-B1RId5qX.js">
-  <link rel="modulepreload" crossorigin href="./assets/web-D6ISnGl1.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-CZGQcZjv.js">
+  <link rel="modulepreload" crossorigin href="./assets/looks-CWVHBiOJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/web-DOMv3uMk.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-DasCjDKH.js">
   <link rel="modulepreload" crossorigin href="./assets/bpm-feed-9ax5io_f.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-BNNfjHTI.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-Dbm2T72G.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-CF7sfQI0.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-Bx4bDH0K.js">
   <link rel="modulepreload" crossorigin href="./assets/console-size-B-YV9kHX.js">
-  <link rel="modulepreload" crossorigin href="./assets/lower-unit-switcher-DpzfgElR.js">
+  <link rel="modulepreload" crossorigin href="./assets/lower-unit-switcher-CFbvxB16.js">
   <link rel="stylesheet" crossorigin href="./assets/lower-unit-switcher-CRLd5wSR.css">
     <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-feFPGWgV.css","mxl":"./assets/theme-mxl-x2NwMEa_.css","apk":"./assets/theme-apk-cYzGXciB.css","wbs-uk":"./assets/theme-wbs-uk-RR5ZhGo-.css","leitch":"./assets/theme-leitch-y1q3nFxB.css","mccurdy-dark":"./assets/theme-mccurdy-dark-enwyLCpc.css","mccurdy-light":"./assets/theme-mccurdy-light-xymX_Ifu.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-VUxGUBJh.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-uoopLDHm.css";window.XTM_MAIN_CSS="./assets/main-CczxxJCA.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
@@ -512,6 +512,8 @@
       <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
       <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
       <div class="meter-unit routing-unit" id="meinberg2Stage" style="display: none;"></div>
+      <!-- MEMBERS (the coffee cup filled): the named console's modules in a Eurorack builder (src/views/members) -->
+      <div class="meter-unit routing-unit" id="membersStage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
       <div class="meter-unit" id="schematicStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="statebaseStage" style="display: none;"></div>
@@ -776,6 +778,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">EQ</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewMembers" data-view="members" role="menuitemradio" aria-checked="false" title="MEMBERS: the named console, every module of it on Eurorack rows: drag, drop, add and remove like the EuroConsole builder; save it under its name"><span class="footer-view-led"></span><span class="footer-view-name">MEMBERS</span></button>
           <button type="button" class="footer-view-btn" id="btnViewSummingFx" data-view="summingfx" role="menuitemradio" aria-checked="false" title="SUMMING EQ · COMP: each sub-group's M462B equaliser, then its M466 compressor with its M466M meter">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">EQ · COMP</span>
@@ -925,6 +928,20 @@
           <button type="button" class="footer-style-btn leitch-btn" id="btnLeitch" title="LEITCHclocks.com - Switch to the Leitch style: charcoal panels, red LED clocks" onclick="event.stopPropagation(); switchOrCycleTab('leitch', event);">
             <svg viewBox="-2 -2 548 126" width="76" height="17" class="footer-logo-badge" aria-hidden="true"><!-- the LEITCH badge: the user's drawing, 2026-12-17 ("this is the colour of logo and the logo to use") --><defs><linearGradient id="leitchFootB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2aa6e0"/><stop offset="48%" stop-color="#229ed9"/><stop offset="100%" stop-color="#1f98d2"/></linearGradient><linearGradient id="leitchFootC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="leitchFootW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="leitchFootL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#157bb0"/><rect width="540" height="116" rx="6" fill="url(#leitchFootB)" stroke="#5cc4ef"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#leitchFootC)" stroke-width="5"/><use href="#leitchFootL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#leitchFootL" transform="translate(2 3)" fill="#4b5a66"/><use href="#leitchFootL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#leitchFootL" fill="url(#leitchFootW)"/></svg>
             <span class="footer-btn-text leitch-text">LEITCHclocks.com</span>
+          </button>
+
+          <!-- 2¾. LeitchTechnology.com (user, 2026-12-17: "add another Leitch logo with LeitchTechnology.com", "i want one baby
+               blue"): the same badge in baby blue, the same LEITCH look -->
+          <button type="button" class="footer-style-btn leitch-btn" id="btnLeitchTech" title="LeitchTechnology.com (baby blue) - Switch to the Leitch style: charcoal panels, red LED clocks" onclick="event.stopPropagation(); switchOrCycleTab('leitch', event);">
+            <svg viewBox="-2 -2 548 126" width="76" height="17" class="footer-logo-badge" aria-hidden="true"><defs><linearGradient id="leitchTechB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c4e6fb"/><stop offset="48%" stop-color="#a7d8f6"/><stop offset="100%" stop-color="#93cdf2"/></linearGradient><linearGradient id="leitchTechC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="leitchTechW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="leitchTechL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#6fb2dc"/><rect width="540" height="116" rx="6" fill="url(#leitchTechB)" stroke="#e3f4fe"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#leitchTechC)" stroke-width="5"/><use href="#leitchTechL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#leitchTechL" transform="translate(2 3)" fill="#4b5a66"/><use href="#leitchTechL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#leitchTechL" fill="url(#leitchTechW)"/></svg>
+            <span class="footer-btn-text leitch-text">LeitchTechnology.com</span>
+          </button>
+
+          <!-- 2⅞. LeitchTechnology.ca (user, 2026-12-17: "and one the grey that is there"): the badge in the grey of the LEITCH
+               look (the meter bridge, css/themes/leitch.css #5d636b) -->
+          <button type="button" class="footer-style-btn leitch-btn" id="btnLeitchTechCa" title="LeitchTechnology.ca (grey) - Switch to the Leitch style: charcoal panels, red LED clocks" onclick="event.stopPropagation(); switchOrCycleTab('leitch', event);">
+            <svg viewBox="-2 -2 548 126" width="76" height="17" class="footer-logo-badge" aria-hidden="true"><defs><linearGradient id="leitchTechCaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7a8088"/><stop offset="48%" stop-color="#5d636b"/><stop offset="100%" stop-color="#50555c"/></linearGradient><linearGradient id="leitchTechCaC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="leitchTechCaW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="leitchTechCaL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#3a3e44"/><rect width="540" height="116" rx="6" fill="url(#leitchTechCaB)" stroke="#9aa0a8"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#leitchTechCaC)" stroke-width="5"/><use href="#leitchTechCaL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#leitchTechCaL" transform="translate(2 3)" fill="#4b5a66"/><use href="#leitchTechCaL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#leitchTechCaL" fill="url(#leitchTechCaW)"/></svg>
+            <span class="footer-btn-text leitch-text">LeitchTechnology.ca</span>
           </button>
 
           <!-- 3. McCurdyRadio.ca (Studio Dark Broadcast) - Style toggle -->
@@ -1453,7 +1470,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.17-12</span>
+            <span class="build-stamp">v26.12.18</span>
           </div>
         </div>
       </div>
@@ -1688,6 +1705,10 @@
     if (btnMxl) btnMxl.setAttribute("aria-pressed", isMxl ? "true" : "false");
     var btnLeitch = document.getElementById("btnLeitch");
     if (btnLeitch) btnLeitch.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    var btnLeitchTech = document.getElementById("btnLeitchTech");
+    if (btnLeitchTech) btnLeitchTech.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    var btnLeitchTechCa = document.getElementById("btnLeitchTechCa");
+    if (btnLeitchTechCa) btnLeitchTechCa.setAttribute("aria-pressed", isLeitch ? "true" : "false");
     var btnApk = document.getElementById("btnApk");
     if (btnApk) btnApk.setAttribute("aria-pressed", document.documentElement.classList.contains("xtm-apk-layout") ? "true" : "false");
 
