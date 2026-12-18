@@ -208,3 +208,8 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
 /* The needle COLOUR of the VU / PPM settings (needle-pick.ts): the picked colour over the body's own paints */
 .xt-needle-tint [fill]:not([fill="none"]) { fill: var(--needle); }
 .xt-needle-tint [stroke]:not([stroke="none"]) { stroke: var(--needle); }
+/* the thanks of a filled cup (donate-cup.ts), before the wall of fame */
+.wbs-cup-thanks { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 10000; padding: 18px 28px; text-align: center;
+  background: var(--wbs-panel, #1f2328); color: var(--wbs-ink, #e6eaee); border: 1px solid var(--wbs-ink, #e6eaee); border-radius: 8px;
+  font: 600 0.9rem 'Helvetica Neue', Helvetica, Arial, sans-serif; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+.wbs-cup-thanks .wbs-cup-title { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.08em; margin-bottom: 4px; }

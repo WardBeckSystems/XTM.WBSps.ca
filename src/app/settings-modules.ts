@@ -742,6 +742,17 @@ function go(m: HTMLElement): void {
 }
 
 /**
+ * Opens SETTINGS at QUOTES with its wall of fame in view. Why: a filled coffee cup thanks the giver and comes here
+ * (donate-cup.ts; user, 2026-12-17: "it should thank them for the donation and take them to the wall of fame").
+ */
+export function showWallOfFame(): void {
+  const m = document.querySelector<HTMLElement>('.set-mod[data-find="QUOTES"]');
+  if (!m) return;
+  go(m);
+  setTimeout(() => { const f = m.querySelector<HTMLElement>('.set-fame'); f?.scrollIntoView({ block: 'nearest' }); if (f) flash(f); }, 600);
+}
+
+/**
  * Opens SETTINGS at DOWNLOADS and puts the focus on the key of this computer's system (on the module when no key is lit).
  * Why: a press on a screen that says NO TAP comes here (no-tap.ts, #151).
  */

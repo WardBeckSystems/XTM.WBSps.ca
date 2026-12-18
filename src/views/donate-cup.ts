@@ -77,7 +77,7 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
       filled = true;
       keepFull();
       cup.classList.add('full');
-      setTimeout(() => { cup.hidden = true; wrap.classList.add('cup-gone'); document.querySelector('.wbs-cup-card')?.remove(); }, 900);
+      setTimeout(() => { cup.hidden = true; wrap.classList.add('cup-gone'); document.querySelector('.wbs-cup-card')?.remove(); thanks(); }, 900);
     }, FILL_MS);
   });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) cup.addEventListener(ev, drain);
@@ -99,6 +99,22 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
 
   cup.addEventListener('click', (e) => { e.stopPropagation(); if (!(e.ctrlKey && e.altKey)) toggle(cup); }); // Ctrl + Alt fills, not asks
   return cup;
+}
+
+/**
+ * The thanks for a filled cup, then the wall of fame (SETTINGS ▸ QUOTES). Why: the user asked for it (user, 2026-12-17:
+ * "after the ctrl alt coffee cup it should thank them for the donation and take them to the wall of fame").
+ */
+function thanks(): void {
+  const t = document.createElement('div');
+  t.className = 'wbs-cup-thanks';
+  t.setAttribute('role', 'status');
+  t.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div>';
+  document.body.appendChild(t);
+  setTimeout(() => {
+    t.remove();
+    void import('../app/settings-modules').then((s) => s.showWallOfFame());
+  }, 2600);
 }
 
 /** The donation card under the cup: the title and the five ways. A second click, Esc or a click outside closes it. */
