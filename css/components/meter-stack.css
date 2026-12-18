@@ -213,3 +213,8 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
   background: #23272c; color: #f2f2f2; border: 1px solid #3a3f45; border-radius: 8px; /* the dot keyboard's panel, which comes next */
   font: 600 0.9rem 'Helvetica Neue', Helvetica, Arial, sans-serif; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
 .wbs-cup-thanks .wbs-cup-title { color: #ff6a2a; font-weight: 800; font-size: 1.1rem; letter-spacing: 0.08em; margin-bottom: 4px; }
+
+/* Under every cup card, filled or not: fan art, no warranty, thanks for the coffee (user, 2026-12-18). */
+.wbs-cup-fan { margin-top: 6px; padding-top: 6px; border-top: 1px solid currentColor; font-size: .72rem; line-height: 1.35; opacity: .85; }
+.wbs-cup-fan b { font-weight: 800; letter-spacing: .04em; }
+.wbs-cup-thanks .wbs-cup-fan { max-width: 320px; margin-inline: auto; }

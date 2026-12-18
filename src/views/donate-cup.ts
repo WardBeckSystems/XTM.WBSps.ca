@@ -61,6 +61,12 @@ function keepFull(): void {
   } catch { /* storage blocked: it goes away until the page loads again */ }
 }
 
+/**
+ * The word under every cup card, filled or not (user, 2026-12-18: "Express how this is fan art by Tony Kuzub — and shall
+ * not be trusted, guaranteed, warranted or supported by anyone by any means at any time. Thanks for the coffee").
+ */
+export const FAN_ART = '<div class="wbs-cup-fan" role="note"><b>FAN ART BY TONY KUZUB.</b> Not to be trusted, guaranteed, warranted or supported by anyone, by any means, at any time.<br><b>THANKS FOR THE COFFEE.</b></div>';
+
 /** Puts the cup in the POD-22's wrapper and gives it back. Why: the XTM view makes one when the wrapper is there. */
 export function donateCup(wrap: HTMLElement): HTMLElement {
   const cup = document.createElement('button');
@@ -118,7 +124,7 @@ function thanks(): void {
   const t = document.createElement('div');
   t.className = 'wbs-cup-thanks';
   t.setAttribute('role', 'status');
-  t.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div>';
+  t.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div>' + FAN_ART;
   document.body.appendChild(t);
   // then ENTER CONSOLE NAME: the console is saved under it in the TAP's database, like a project (user, 2026-12-17:
   // "there is a thank you and ENTER CONSOLE NAME", "this SHALL be a databased console"); then the wall of fame
@@ -140,7 +146,7 @@ function toggle(cup: HTMLElement): void {
   card.className = 'wbs-cup-card';
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-label', TITLE);
-  card.innerHTML = `<div class="wbs-cup-title">${TITLE}</div>` + donateWays();
+  card.innerHTML = `<div class="wbs-cup-title">${TITLE}</div>` + donateWays() + FAN_ART;
   document.body.appendChild(card);
   const r = cup.getBoundingClientRect();
   card.style.top = `${Math.round(r.bottom + 6)}px`;
