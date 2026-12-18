@@ -670,9 +670,9 @@ function groupMenu(menu: HTMLElement): HTMLElement[] {
 }
 
 /**
- * FIND (product review 2.4, Devon: "what can this do with an AES67 stream?"): a box among the footer's keys (the last
- * key on the bar; on top of the cog's page) over every view's name, its group, its tooltip and the model numbers the
- * tooltip names. Each hit says its group, so the find also teaches where a view lives; a click (or Enter: the first)
+ * FIND (product review 2.4, Devon: "what can this do with an AES67 stream?"): a box among the footer's keys (a
+ * magnifier at the head of the bar, on one row or two, XTM#169; on top of the cog's page) over every view's name, its
+ * group, its tooltip and the model numbers the tooltip names. Each hit says its group, so the find also teaches where a view lives; a click (or Enter: the first)
  * opens it with its own key.
  */
 function findGroup(menu: HTMLElement): HTMLElement {
@@ -684,6 +684,8 @@ function findGroup(menu: HTMLElement): HTMLElement {
   const find = makeFind(menu, () => g.classList.remove('open'));
   g.querySelector('.fv-group-list')!.append(...find.childNodes);
   const box = g.querySelector<HTMLInputElement>('.fv-find-box')!;
+  // on the bar a magnifier icon at the head of the keys (footer-bar.css, XTM#169): its tooltip says what it finds
+  g.querySelector<HTMLElement>('.fv-group-btn')!.title = 'FIND: a view by name, tooltip or model number (AES67, M470 …)';
   // opened: the box takes the typing
   g.querySelector('.fv-group-btn')!.addEventListener('click', () => requestAnimationFrame(() => { if (g.classList.contains('open')) box.focus(); }));
   return g;
@@ -1295,10 +1297,10 @@ export function initLowerUnitSwitcher(): void {
     // drop-up only when two rows will not hold them
     menu.classList.add('wrap');
     left.classList.add('views-wrap');
-    // two rows: the top-level names only, no line under them and no FIND (user, 2026-12-10: "double rows... just
-    // the top level stuff", "no subs"), so the keys are as narrow as their names
+    // two rows: the top-level names only, no line under them (user, 2026-12-10: "double rows... just the top level
+    // stuff", "no subs"), so the keys are as narrow as their names; FIND an icon down the left edge (XTM#169)
     sizeKeys(groups, true, true);
-    const btn = menu.querySelector<HTMLElement>('.fv-group:not(.fv-find) > .fv-group-btn'); // a key on the bar (FIND is not, on two rows)
+    const btn = menu.querySelector<HTMLElement>('.fv-group:not(.fv-find) > .fv-group-btn'); // a key of a row (FIND spans both)
     const rows = () => (btn ? Math.round(menu.offsetHeight / (btn.offsetHeight + 2)) : 99);
     // still over two rows: the keys' letters tighter before they go into the drop-up
     menu.classList.remove('tight');

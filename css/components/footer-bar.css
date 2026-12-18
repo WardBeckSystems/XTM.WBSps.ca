@@ -116,6 +116,11 @@ body.from-site .cog-lamp { fill: #e5322d; }
    generators) and SETTINGS (the drawer). Opens above the cog.
    ------------------------------------------------------------- */
 .drawer-toggle-left { position: relative; }
+/* The bar's final height before the first paint (XTM#170): from about 1380 px wide the keys spill over two rows (the
+   fit in lower-unit-switcher.ts, about 0.6 s after the start), two rows of 23 px keys and their 2 px gap, 48 px, where
+   the logos before them stood 42: the whole footer grew 60 → 67 px and every meter above it moved. In the critical
+   sheet (css/critical.json keeps .drawer-toggle-left), so the bar is that tall from the first paint on. */
+@media (min-width: 1380px) { .drawer-toggle-left { min-height: 48px; } }
 #footerViewCurrentName { text-transform: uppercase; letter-spacing: 0.8px; }
 
 .footer-view-menu {
@@ -319,7 +324,7 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 .fv-row-break { display: none; }
 .footer-view-menu.inline.wrap > .fv-row-break { display: block; flex-basis: 100%; height: 0; }
 /* two rows: the groups' names only (lower-unit-switcher.ts fit; user, 2026-12-10: "just the top level stuff", "no subs") */
-.footer-view-menu.inline.wrap .fv-group-now, .footer-view-menu.inline.wrap > .fv-find { display: none; }
+.footer-view-menu.inline.wrap .fv-group-now { display: none; }
 .footer-view-menu.inline.wrap .fv-group > .fv-group-btn { padding-left: 5px; padding-right: 5px; font-size: 10px; letter-spacing: 0.2px; }
 .footer-view-menu.inline.wrap.tight .fv-group > .fv-group-btn { padding-left: 3px; padding-right: 3px; font-size: 9px; letter-spacing: 0; }
 
@@ -378,12 +383,31 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 /* the cog's page: the keys are headings over their lists, which already light the open view */
 .footer-view-menu:not(.inline) .fv-group-now { display: none; }
 
-/* FIND (product review 2.4): the last key on the bar, its list a box and the views it finds; across the top of
-   the cog's page. Colours follow the theme (currentColor). */
-.footer-view-menu.inline > .fv-find { order: 1; }
+/* FIND (product review 2.4): its list a box and the views it finds; across the top of the cog's page. Colours follow
+   the theme (currentColor).
+   On the bar, one row or two, it is one icon at the head of the keys (XTM#169: on two rows it was hidden, at 1280, 1600
+   and 1920 FIND could not be reached; Kathy: "one icon, not another row"): a magnifier 24 px wide, its name kept for
+   the screen reader; pushed, its list opens with the box taking the typing. It is the first key after the skip link.
+   On two rows it stands down the left edge, both rows high, so it adds no row and no height. */
+.footer-view-menu.inline > .fv-find { order: -1; }
+.footer-view-menu.inline > .fv-find > .fv-group-btn {
+  width: 24px !important; /* !important: sizeKeys writes every key's width (lower-unit-switcher.ts) */
+  min-width: 24px; min-height: 24px; padding: 0; gap: 0; justify-content: center;
+}
+.footer-view-menu.inline > .fv-find > .fv-group-btn > .footer-view-led { display: none; }
+.footer-view-menu.inline > .fv-find > .fv-group-btn .fv-group-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.footer-view-menu.inline > .fv-find > .fv-group-btn::before {
+  content: ''; width: 14px; height: 14px; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15.5 15.5 22 22'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15.5 15.5 22 22'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.footer-view-menu.inline.wrap { position: relative; padding-left: 28px; }
+.footer-view-menu.inline.wrap > .fv-find { position: absolute; left: 0; top: 0; bottom: 0; }
+.footer-view-menu.inline.wrap > .fv-find > .fv-group-btn { flex: 1 1 auto; }
 .footer-view-menu.open:not(.inline) > .fv-find { column-span: all; }
 .fv-find .fv-group-list { min-width: 240px; }
-.footer-view-menu.inline .fv-find .fv-group-list { left: auto; right: 0; }
 .fv-find-box {
   font: inherit;
   font-size: 12px;

@@ -53,6 +53,11 @@
    ".pod22-wrap>.wbs-cup svg",
    ".pod22-wrap>.wbs-cup:hover",
    ".pod22-wrap>.wbs-cup.shake",
+   ".wbs-cup .cup-coffee",
+   ".pod22-wrap.has-install>.wbs-cup",
+   ".pod22-wrap>.wbs-install",
+   ".pod22-wrap>.wbs-install svg",
+   ".pod22-wrap>.wbs-install:hover",
    ".xtm-parked",
    "#visualizerStage.xtm-layered",
    ".xtm-ndl-layer,.xtm-ndl-top",
@@ -65,6 +70,8 @@
    ".xtm-layered>#xtm_master_panel .xtm-ovl-off"
   ],
   "css/components/module-page.css": [
+   ":is(.wbs-mod-top,.dv-m498-top)>span:last-child:not(:first-child)",
+   "#dbfsStage .dbfs-frame>.wbs-mod-top>span:last-child",
    ":is(.wbs-mod-top,.dv-m498-top)>span:first-child",
    "#dbfsStage .wbs-mod-top>span:first-child"
   ],
@@ -196,19 +203,6 @@
    ".xtm-sidebar-body .drawer-card",
    "html.xtm-popout .xtm-sidebar,html.xtm-tiny .xtm-sidebar,body:not(.xtm-settings-page) .xtm-sidebar"
   ],
-  "css/components/pwa-banner.css": [
-   ".pwa-install-banner",
-   ".pwa-banner-content",
-   ".pwa-icon",
-   ".pwa-text",
-   ".pwa-title",
-   ".pwa-sub",
-   ".pwa-actions",
-   ".btn-pwa-install",
-   ".btn-pwa-install:hover",
-   ".btn-pwa-dismiss",
-   ".btn-pwa-dismiss:hover"
-  ],
   "Loudness.WBSps.ca/web/lufs-glow.css": [
    ".console-viewport"
   ],
@@ -301,8 +295,8 @@
    ".footer-logo-badge,.footer-style-btn svg",
    ".footer-style-btn:hover .footer-logo-badge,.footer-style-btn:hover svg",
    ".footer-btn-text",
-   ".wbs-ca-text,.wbs-com-text,.mc-ca-text,.mc-com-text,.mxl-text,.wbsps-text",
-   ".footer-style-btn:hover .mc-ca-text,.footer-style-btn:hover .mc-com-text,.footer-style-btn:hover .mxl-text,.footer-style-btn:hover .wbs-ca-text,.footer-style-btn:hover .wbs-com-text,.footer-style-btn:hover .wbsps-text",
+   ".wbs-ca-text,.wbs-com-text,.mc-ca-text,.mc-com-text,.mxl-text,.leitch-text,.wbsps-text",
+   ".footer-style-btn:hover .mc-ca-text,.footer-style-btn:hover .mc-com-text,.footer-style-btn:hover .mxl-text,.footer-style-btn:hover .leitch-text,.footer-style-btn:hover .wbs-ca-text,.footer-style-btn:hover .wbs-com-text,.footer-style-btn:hover .wbsps-text",
    ".wbsps-btn",
    ".wbsps-btn:hover",
    ".apk-btn",
@@ -363,7 +357,7 @@
    ".footer-view-menu:not(.inline) .fv-group.on>.fv-group-btn",
    ".fv-row-break",
    ".footer-view-menu.inline.wrap>.fv-row-break",
-   ".footer-view-menu.inline.wrap .fv-group-now,.footer-view-menu.inline.wrap>.fv-find",
+   ".footer-view-menu.inline.wrap .fv-group-now",
    ".footer-view-menu.inline.wrap .fv-group>.fv-group-btn",
    ".footer-view-menu.inline.wrap.tight .fv-group>.fv-group-btn",
    ".fv-foot",
@@ -373,15 +367,26 @@
    ".fv-group-now",
    ".footer-view-menu:not(.inline) .fv-group-now",
    ".footer-view-menu.inline>.fv-find",
+   ".footer-view-menu.inline>.fv-find>.fv-group-btn",
+   ".footer-view-menu.inline>.fv-find>.fv-group-btn>.footer-view-led",
+   ".footer-view-menu.inline>.fv-find>.fv-group-btn .fv-group-label",
+   ".footer-view-menu.inline>.fv-find>.fv-group-btn:before",
+   ".footer-view-menu.inline.wrap>.fv-find",
+   ".footer-view-menu.inline.wrap>.fv-find>.fv-group-btn",
    ".fv-find .fv-group-list",
-   ".footer-view-menu.inline .fv-find .fv-group-list",
    ".fv-find-box",
    ".footer-view-menu:not(.inline) .fv-find-box",
    ".fv-find-hits",
    ".footer-banks",
    ".footer-banks[hidden]",
    ".footer-banks .footer-bank-key",
-   ".footer-banks .footer-view-led"
+   ".footer-banks .footer-view-led",
+   ".drawer-toggle-right.logo-loop",
+   ".drawer-toggle-right.logo-loop>.footer-style-btn",
+   ".drawer-toggle-right.logo-loop>.footer-style-btn:hover",
+   ".drawer-toggle-right.logo-loop>.footer-style-btn svg",
+   ".drawer-toggle-right.logo-loop>.loop-on svg",
+   ".drawer-toggle-right.logo-loop>.loop-on .footer-btn-text:before"
   ],
   "css/components/settings-modules.css": [
    ".set-hidden",
@@ -416,7 +421,8 @@
    ".set-mod .set-close",
    "#dbfsStage .wbs-mod-top>.set-hold",
    ".set-mod.set-meter.set-lz .set-cols",
-   ".set-mod.set-lz .set-col.set-keys .set-says"
+   ".set-mod.set-lz .set-col.set-keys .set-says",
+   ".set-mod .wbs-mod-grp[data-title]:before"
   ],
   "css/layout/narrow.css": [
    ".drawer-toggle-right",
