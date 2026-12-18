@@ -197,7 +197,7 @@ export const vuMeterSvg = (): string => vuSvg();
  */
 const VU_VIEW = 'viewBox="18 10 144 420" preserveAspectRatio="none"';
 /** The two symbols of the dial (irVuBack, irVuFront). */
-const VU_DIAL_DEFS = `<svg id="irvu-defs" class="ir-vu" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">`
+const VU_DIAL_DEFS_0 = `<svg id="irvu-defs" class="ir-vu" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">`
   + `<symbol id="irVuBack" ${VU_VIEW}>`
   + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="18" y="10" width="144" height="420" rx="4" fill="#0b0b0c"/></g>`
   + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="22" y="14" width="136" height="412" rx="3" fill="url(#ir-vu-metal)" stroke="#222" stroke-width="1.5"/></g>`
@@ -213,9 +213,38 @@ const VU_DIAL_DEFS = `<svg id="irvu-defs" class="ir-vu" width="0" height="0" sty
   + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="28" y="20" width="124" height="400" fill="url(#ir-vu-dome-v)" pointer-events="none"/></g>`
   + `<g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><path d="M 32,25 Q 90,19 148,25" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/><path d="M 32,415 Q 90,421 148,415" fill="none" stroke="#fff" stroke-width="2" opacity="0.65"/></g>`
   + `</g><g class="ir-vu-glass" style="display: var(--vu-glass, inline)"><rect x="22" y="14" width="136" height="412" rx="3" fill="none" stroke="#111" stroke-width="1.5"/></g></symbol></svg>`;
+/**
+ * The reverberation time scale of the plate's remote (the user's photo, 2026-12-17): min at the foot, 1 … 4, Sek, 5, max
+ * at the top, closer together as they climb. RT_PTS: seconds → y on the VU's card (the photo's places).
+ */
+const RT_PTS: [number, number][] = [[0.3, 375], [1, 298], [2, 236], [3, 201], [4, 176], [5, 104], [6, 74]];
+export const rtY = (sec: number): number => {
+  if (sec <= RT_PTS[0]![0]) return RT_PTS[0]![1];
+  for (let i = 0; i < RT_PTS.length - 1; i++) {
+    const [s1, y1] = RT_PTS[i]!, [s2, y2] = RT_PTS[i + 1]!;
+    if (sec <= s2) return y1 + ((sec - s1) / (s2 - s1)) * (y2 - y1);
+  }
+  return RT_PTS[RT_PTS.length - 1]![1];
+};
+const RT_SCALE = (() => {
+  const t = (y: number, s: string, size: number) => `<text x="100" y="${(y + size * 0.36).toFixed(1)}" text-anchor="end" font-size="${size}">${s}</text>`;
+  const l = (y: number, x1: number, w: number) => `<line x1="${x1}" y1="${y.toFixed(1)}" x2="134" y2="${y.toFixed(1)}" stroke-width="${w}"/>`;
+  const big: [number | string, string][] = [[6, 'max'], [5, '5'], [4, '4'], [3, '3'], [2, '2'], [1, '1'], [0.3, 'min']];
+  const minor = [3.5, 2.5, 1.5, 0.8, 0.6, 0.45];
+  return `<g class="ir-vu-ink" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" style="fill: var(--vu-ink, #262420); stroke: var(--vu-ink, #262420)">`
+    + big.map(([s, n]) => l(rtY(+s), 106, 2.2) + t(rtY(+s), n, n.length > 1 ? 15 : 18)).join('')
+    + minor.map((s) => l(rtY(s), 114, 1.6)).join('')
+    + l(139, 112, 1.6) + t(139, 'Sek.', 14) + `</g>`;
+})();
+/** The VU's defs, and its back once more with the reverberation time scale (irRtBack). */
+const VU_DIAL_DEFS = (() => {
+  const a = VU_DIAL_DEFS_0.indexOf('<symbol id="irVuBack"'), b = VU_DIAL_DEFS_0.indexOf('</symbol>', a) + 9;
+  const rt = VU_DIAL_DEFS_0.slice(a, b).replace('id="irVuBack"', 'id="irRtBack"').replace(VU_SCALE, RT_SCALE);
+  return VU_DIAL_DEFS_0.slice(0, b) + rt + VU_DIAL_DEFS_0.slice(b);
+})();
 /** Gives one vertical VU: the two symbols around its own needle. Why: each panel VU and the deep view draw it. */
-export function vuSvg(_v?: PanelVu): string {
-  return `<svg ${VU_VIEW} aria-hidden="true"><use href="#irVuBack" x="18" y="10" width="144" height="420"/>`
+export function vuSvg(v?: PanelVu): string {
+  return `<svg ${VU_VIEW} aria-hidden="true"><use href="#${v?.rt ? 'irRtBack' : 'irVuBack'}" x="18" y="10" width="144" height="420"/>`
     + `<g clip-path="url(#ir-vu-lens)"><g class="ir-vu-needle" transform="translate(0 ${vuY(-20)})"><polygon class="ir-vu-glass" points="30,4 86,4 86,8 30,9" fill="rgba(0,0,0,0.32)"/>`
     + `<polygon class="ir-vu-vane" points="26,-3.5 85,-1.8 85,1.8 26,3.5" fill="url(#ir-vu-vane)"/><line x1="28" y1="-1.5" x2="84" y2="-0.8" stroke="#ff9c85" stroke-width="0.8" opacity="0.8"/>`
     + `<rect x="26" y="-7" width="14" height="14" rx="1.5" fill="#7a1509"/></g></g>`
@@ -544,6 +573,21 @@ export function moveVane(needle: Element, db: number): boolean {
   return Math.abs(vuY(db) - st.y) > 0.01 || Math.abs(st.v) > 0.01;
 }
 
+/**
+ * Moves the pointer of a reverberation time scale toward `sec` by one frame, as the damper's motor: a steady 3 s from
+ * min to max. Returns true while it moves. Why: the M465P's LONG / SHORT turn the motor, not a level.
+ */
+export function moveRt(needle: Element, sec: number): boolean {
+  const now = performance.now(), to = rtY(sec), st = vanes.get(needle) ?? { y: to, v: 0, t: now };
+  const step = ((375 - 74) / 3) * Math.min(0.05, (now - st.t) / 1000);
+  st.y += Math.max(-step, Math.min(step, to - st.y));
+  st.t = now;
+  vanes.set(needle, st);
+  const t = `translate(0 ${st.y.toFixed(2)})`;
+  if (needle.getAttribute('transform') !== t) needle.setAttribute('transform', t);
+  return Math.abs(to - st.y) > 0.01;
+}
+
 /** 2 pt in mm of the panel. The text of each module face is 2 pt larger than drawn (user, 2026-12-06: "the text should be bumped up 2pt across all module faces"). */
 export const FACE_BUMP = (2 * 25.4) / 72;
 
@@ -591,7 +635,7 @@ export function panelHtml(f: Pick<InsertFace, 'id'>, p: Panel, s: Record<string,
       case 'vu':
         if (i.square) return `<div class="ir-p ir-vusq" data-ir-vu="${esc(i.meter)}" style="${pos(i.at)};width:calc(100cqw * ${(i.w / p.w).toFixed(5)});height:calc(100cqw * ${(i.w / p.w).toFixed(5)})">${squareVuSvg()}</div>`;
         // The size comes from the width of the panel only (never its height): the same VU on each module (vuSize).
-        return `<div class="ir-p ir-vu" data-ir-vu="${esc(i.meter)}" style="${pos(i.at)};width:calc(100cqw * ${(i.w / p.w).toFixed(5)});height:calc(100cqw * ${(i.h / p.w).toFixed(5)})">${vuSvg(i)}</div>`;
+        return `<div class="ir-p ir-vu" data-ir-vu="${esc(i.meter)}"${i.rt ? ` data-ir-rt="${esc(i.rt)}"` : ''} style="${pos(i.at)};width:calc(100cqw * ${(i.w / p.w).toFixed(5)});height:calc(100cqw * ${(i.h / p.w).toFixed(5)})">${vuSvg(i)}</div>`;
       default:
         return '';
     }

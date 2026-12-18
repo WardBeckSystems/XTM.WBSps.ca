@@ -168,7 +168,10 @@ export interface PanelText { kind: 'text'; at: At; s: string; size?: number; dow
  * An edgewise VU (−20 … +3) on meter `meter`. `at`: its centre. `w` × `h`: its size in mm.
  * `square`: the small square VU (square-vu.ts), `w` wide and `w` tall, in place of the vertical VU.
  */
-export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string; square?: boolean }
+/** `rt`: the reverberation time scale of a plate's remote instead of the VU's (min, 1 … 5 s, max), its pointer at the
+ *  setting `rt` names (1: LONG 4.5 s, 0: SHORT 1.8 s), moving as the damper's motor does (the M465P; user, 2026-12-17:
+ *  "this is the scale", their photo of the plate's remote) */
+export interface PanelVu { kind: 'vu'; at: At; w: number; h: number; meter: string; square?: boolean; rt?: string }
 /**
  * A place on the panel that the module fills with its own markup (`html[key]`, given to panelHtml). Example: the
  * INPUT 1 / 2 receiver pickers of the POD16, red selectors where the legends were (user, 2026-12-06: "actually they

@@ -36,7 +36,7 @@ import { editTape } from './masking-tape';
 import { setDotName } from '../views/xtm/lib/dot-name';
 import type { Ctl, InsertFace, PanelKnob, Setting } from './insert-face';
 import { knobDrag, knobPositions, wheelNotches, wheelTurn } from './knob-drag';
-import { esc, fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, panelHtml, installKnobDefs } from './insert-panel';
+import { esc, fmtOf, toT, fromT, knobSvg, ctlHtml, oneStep, knobXf, moveVane, moveRt, panelHtml, installKnobDefs } from './insert-panel';
 
 export type { Setting, Cap, KnobCtl, StepsCtl, KeyCtl, ChoiceCtl, Ctl, InsertFace, At, PanelKnob, PanelPush, PanelLed, PanelWire, PanelText, PanelVu, PanelSlotIn, PanelItem, Panel } from './insert-face';
 export { vuSize, fitVus, toT, fromT, vuMeterSvg, ribbedEdge, elmaKnobSvg, moveVane, FACE_BUMP, panelHtml, installKnobDefs } from './insert-panel';
@@ -559,6 +559,8 @@ export class InsertRack {
       vus.forEach((v) => {
         const db = typeof meters?.[v.dataset.irVu!] === 'number' ? (meters[v.dataset.irVu!] as number) : -30;
         const dial = v.querySelector('.ir-vusq-needle');
+        // the plate's remote: the pointer at the reverberation time that LONG / SHORT set (1: 4.5 s, 0: 1.8 s)
+        if (v.dataset.irRt) { if (moveRt(v.querySelector('.ir-vu-needle')!, s?.[v.dataset.irRt] ? 4.5 : 1.8)) moving = true; return; }
         if (dial ? moveDial(dial, db) : moveVane(v.querySelector('.ir-vu-needle')!, db)) moving = true;
       });
     });

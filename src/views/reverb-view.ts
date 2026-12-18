@@ -5,7 +5,9 @@
  * 2026-12-13 item 2.12, XTM#135: "EFFECTS, REVERB rack 2"). Every module of both racks has its masking tape (user,
  * 2026-12-10: "masking tape on each of these"), in the one store of the REVERB rack. Rack 3 (DSP audit items
  * 3.3 - 3.5): two M465E Multi-tap Echoes (Multi-Tap-Echo.WBSps.ca, two units each, XTM#140), three M427 Flangers
- * (Flanger.WBSps.ca, XTM#142) and three M428 Frequency Shifters (Frequency-Shifter.WBSps.ca, XTM#141): ten units.
+ * (Flanger.WBSps.ca, XTM#142) and three M428 Frequency Shifters (Frequency-Shifter.WBSps.ca, XTM#141): ten units. Rack 4:
+ * five M465M mono plates, two units each (Reverb.WBSps.ca M465M.ts; user, 2026-12-17: "a new PLATE module that is 2
+ * module wide. it is a mono plate"): their handwheels turn by wheelDrag.
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * REVERB view holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
@@ -15,7 +17,7 @@
 
 import { InsertRack, type InsertFace } from '../modules/insert-rack';
 import { editTape } from '../modules/masking-tape';
-import { REVERB_FACES, REVERB_TAPES, taped } from '../../Reverb.WBSps.ca/web';
+import { REVERB_FACES, REVERB_TAPES, taped, m465m, wheelDrag } from '../../Reverb.WBSps.ca/web';
 import { m426 } from '../../Pitch-Shifter.WBSps.ca/web/M426';
 import { m465e } from '../../Multi-Tap-Echo.WBSps.ca/web/M465E';
 import { m427 } from '../../Flanger.WBSps.ca/web/M427';
@@ -34,8 +36,11 @@ const RACK3: InsertFace[] = [
   ...[1, 2, 3].map((k) => taped(m428(nth('M428', k)))),
 ];
 
+/** Rack 4: five M465M mono plates, two units each: ten units. */
+const RACK4: InsertFace[] = [1, 2, 3, 4, 5].map((k) => taped(m465m(nth('M465M', k), k === 1)));
+
 /** All the faces of the REVERB view, in rack order. */
-export const REVERB_VIEW_FACES: InsertFace[] = [...REVERB_FACES, ...RACK2, ...RACK3];
+export const REVERB_VIEW_FACES: InsertFace[] = [...REVERB_FACES, ...RACK2, ...RACK3, ...RACK4];
 
 /** The REVERB view. Why: src/app.ts builds each footer view through one class with `build()`. */
 export class ReverbRackView {
@@ -43,6 +48,8 @@ export class ReverbRackView {
   /** Draws the racks and opens the tape editor on a click on a tape. Why: the tapes are not controls of InsertRack. */
   build(): this {
     new InsertRack(this.el, REVERB_VIEW_FACES, 'FX').build();
+    // the M465M's handwheels go round under the pointer (the rack's knobs drag up / down)
+    this.el.addEventListener('pointerdown', (e) => { wheelDrag(e); }, true);
     this.el.addEventListener('click', (e) => {
       const tp = (e.target as HTMLElement).closest<HTMLElement>('.fx-tape[data-mtape]');
       if (tp) { e.stopPropagation(); editTape(tp, REVERB_TAPES, () => {}, 12); }
