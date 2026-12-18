@@ -17,7 +17,7 @@
 
 /** One turn of an audio eye, in s. */
 export const EYE_TURN_S = 15;
-/** One turn of the eight-channel eye, in s: 15 s for each quadrant. */
+/** One turn of a swim-lane eye, in s: shared by its hands (15 s each for four pairs, 20 s for three). */
 export const QUAD_TURN_S = 60;
 /**
  * Gives the swim lanes of an eye for `channels` channels: the hands (each a lane of the clock with its share of the turn)
@@ -25,10 +25,12 @@ export const QUAD_TURN_S = 60;
  *
  * Why: the rule of each eye (user, 2026-12-16: "anything more than 1 should be put into a swim lane until there are 2 per
  * swim lane … a rule of the eye and channel counts"). One pair has one hand. More go on as a pool's pace clock does: a
- * hand for each pair, two channels a hand. Four hands to 8 channels, eight to 16; more than that go deeper.
+ * hand for each pair, two channels a hand, the turn shared out by the pairs: 6 channels three hands, a third (20 s)
+ * each (user, 2026-12-17: "this should be 3rds because it's only 6 channels", "then 20 seconds per division now");
+ * 8 channels four, 16 channels eight; more than that go deeper.
  */
 export function eyeLanes(channels: number): { hands: number; used: number; per: number } {
-  const hands = channels <= 2 ? 1 : channels <= 8 ? 4 : 8;
+  const hands = channels <= 2 ? 1 : Math.min(8, Math.ceil(channels / 2));
   const per = Math.max(2, 2 * Math.ceil(channels / (2 * hands)));
   return { hands, used: Math.ceil(channels / per), per };
 }

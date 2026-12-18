@@ -29,9 +29,9 @@ test('clock: the hands are at the top at the top of the hour', () => {
   near(eyeAngle(hour + 30, QUAD_TURN_S), Math.PI / 2);
 });
 
-test('lanes: more than one pair goes into swim lanes, two channels a hand', () => {
+test('lanes: more than one pair goes into swim lanes, two channels a hand, a hand a pair (6 channels: thirds)', () => {
   const of = (n) => { const l = eyeLanes(n); return [l.hands, l.used, l.per]; };
-  assert.deepEqual([1, 2, 3, 4, 6, 8, 9, 16].map(of), [[1, 1, 2], [1, 1, 2], [4, 2, 2], [4, 2, 2], [4, 3, 2], [4, 4, 2], [8, 5, 2], [8, 8, 2]]);
+  assert.deepEqual([1, 2, 3, 4, 6, 8, 9, 16].map(of), [[1, 1, 2], [1, 1, 2], [2, 2, 2], [2, 2, 2], [3, 3, 2], [4, 4, 2], [5, 5, 2], [8, 8, 2]]);
   for (const n of [17, 32, 64]) { const l = eyeLanes(n); assert.ok(l.hands === 8 && l.used * l.per >= n && l.used <= 8, `${n}`); }
 });
 

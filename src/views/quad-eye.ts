@@ -7,15 +7,15 @@
  * fading after 75 % they fade after 20 % and 4 of them draw simultaneously as 4 stereo pairs. Think about a swim lane
  * clock where you have 4 quadrants going around").
  *
- * - One turn is 60 s, 15 s for each quadrant. Four hands a quarter turn apart: 1/2 begins at the top at each minute
+ * - One turn is 60 s, shared by the hands: 15 s each for four pairs, 20 s each for three (6 channels: thirds). Four hands a quarter turn apart: 1/2 begins at the top at each minute
  *   (and so at the top of the hour), then 3/4 at the left, 5/6 at the foot and 7/8 at the right: the hands turn
  *   clockwise, so 3/4 follows 1/2 to the top (user, 2026-12-17: "the 78 and 34 need to change places").
  * - Each hand has its colour: 1/2 red, 3/4 green, 5/6 blue, 7/8 orange (user, 2026-12-16, with a picture of a pool's
  *   pace clock: "red green blue and orange instead of all red"). The tokens --eye-hand1…4 are in web-router.css.
  * - Two swim lanes: the odd channel (1, 3, 5, 7) inside, the even channel (2, 4, 6, 8) outside. The left (odd) channel
  *   draws in its hand's colour, the right stays white (user, 2026-12-17).
- * - A trail is gone after 80 % of the way to the next hand (12 s with four hands), so the next pair draws over an empty lane.
- * - The count of hands is the rule of eyeLanes (eye-history.ts): four to 8 channels, eight to 16, two channels a hand.
+ * - A trail is gone after 80 % of the way to the next hand (12 s with four hands, 16 s with three), so the next pair draws over an empty lane.
+ * - The count of hands is the rule of eyeLanes (eye-history.ts): one a pair (three for 6 channels), up to eight; two channels a hand.
  * - A stream with fewer channels has only the hands of its own pairs.
  *
  * Why a separate file: the other eyes draw all channels at one hand (scanalyzer-eye.ts). Both use eye-history.ts.
