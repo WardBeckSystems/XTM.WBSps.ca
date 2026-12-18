@@ -693,3 +693,19 @@ body.theme-leitch .udt-keys::before {
    (CSD-5300, DAC-5000, ADC-5112, 5300RI, 5300ET). The WBS number stays in the page: holding it and the addresses still work. */
 body.theme-leitch [data-homage] { position: relative; visibility: hidden; }
 body.theme-leitch [data-homage]::after { content: attr(data-homage); visibility: visible; position: absolute; right: 0; top: 0; white-space: nowrap; }
+
+/* ═════ TIME FRAME (Time-Frame.WBSps.ca/web/time-frame.css): the M752F and M752N as Leitch gear ═════ */
+/* charcoal panels, cerulean bands and OK key, red dots on black glass, charcoal domes with white legends */
+body.theme-leitch {
+  --tf-accent: var(--leitch-blue, #229ed9);
+  --tf-ink-dots: red;
+  --tf-glass: linear-gradient(180deg, #140405 0%, #080102 100%);
+  --tf-glass-edge: #2b0c0d;
+  --tf-face: linear-gradient(180deg, #1c1e20 0%, #141517 100%);
+  --tf-card: linear-gradient(180deg, #36393c 0%, #27292c 100%);
+  --tf-key-top: #3b3e42; --tf-key-bottom: #17181a; --tf-key-ink: #f4f5f7;
+  --tf-membrane: linear-gradient(170deg, #2c2e31 0%, #1d1f21 55%, #161719 100%);
+  --tf-membrane-ink: #f4f5f7;
+  --tf-dome: linear-gradient(175deg, #4b4f54 0%, #2f3235 50%, #1f2124 100%);
+  --tf-dome-ink: #f4f5f7;
+}

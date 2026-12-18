@@ -475,6 +475,8 @@
       <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
       <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
       <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
+      <!-- TIME FRAME (Time-Frame.WBSps.ca): the M752F TIME CODE FRAME and the M752N GNSS / NTP COMPARE, in the brand of each theme -->
+      <div class="meter-unit routing-unit" id="timeframeStage" style="display: none;"></div>
       <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
       <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
       <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
@@ -766,6 +768,10 @@
           <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">LEITCH CLOCKS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTimeframe" data-view="timeframe" role="menuitemradio" aria-checked="false" title="TIME FRAME: the M752F TIME CODE FRAME (PTP readers, the NRC's NTP servers, two LTC readers compared, eight LTC generators) and the M752N GNSS / NTP COMPARE (the phone's satellite time and 1PPS against NTP)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TIME FRAME</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewStatebase" data-view="statebase" role="menuitemradio" aria-checked="false" title="STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing">
             <span class="footer-view-led"></span>

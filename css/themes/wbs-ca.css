@@ -1309,3 +1309,15 @@ body.theme-wbs-ca .mf-fm > .mf-solo { left: auto; top: auto; right: 0; bottom: c
 
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
 body.theme-wbs-ca :is(.pool-win, .sm-menu) { --pool-bg: #edeae0; --pool-head: linear-gradient(#dcd9cb, #c6c3b3); --pool-line: #b5b2a2; --pool-ink: #2a2b2a; --pool-sub: #4f5560; --pool-on: #c2410c; --pool-on-ink: #fff; --pool-box: rgba(42, 43, 42, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
+
+/* ═════ TIME FRAME (Time-Frame.WBSps.ca/web/time-frame.css): engraved on the aluminium, black windows, green dots ═════ */
+body.theme-wbs-ca {
+  --tf-accent: #b4500e;
+  --tf-ink-dots: green;
+  --tf-glass: #050706;
+  --tf-face: rgba(0, 0, 0, 0.08);
+  --tf-card: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(0, 0, 0, 0.04) 100%);
+  --tf-key-top: #3a3d42; --tf-key-bottom: #15171a;
+  --tf-membrane: linear-gradient(170deg, #4a4d50 0%, #34373a 55%, #2a2c2e 100%);
+  --tf-dome: linear-gradient(175deg, #f4f2ea 0%, #dcd9cc 50%, #b4b0a0 100%);
+}

@@ -901,3 +901,15 @@ body.theme-mccurdy :is(.wbs-mod, .wbs-spacer):nth-child(7n+0) { --mc-y: -241px; 
 
 /* the POOL MANAGER (components/pool-manager.css): the palette of this theme */
 body.theme-mccurdy :is(.pool-win, .sm-menu) { --pool-bg: #f8f6ef; --pool-head: linear-gradient(#efece2, #e1dccf); --pool-line: #cbc6b7; --pool-ink: #1e3a5f; --pool-sub: #55524a; --pool-on: #b91c1c; --pool-on-ink: #fff; --pool-box: rgba(30, 58, 95, 0.04); --pool-bad: #b91c1c; --pool-l: 33%; }
+
+/* ═════ TIME FRAME (Time-Frame.WBSps.ca/web/time-frame.css): on the McCurdy wood, burgundy bands, amber dots ═════ */
+:is(body.theme-mccurdy, body.theme-mccurdy-light) {
+  --tf-accent: #9b2335;
+  --tf-ink-dots: yellow;
+  --tf-glass: #0b0806;
+  --tf-face: rgba(20, 10, 4, 0.35);
+  --tf-card: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.32) 100%);
+  --tf-membrane: linear-gradient(170deg, #1e3a5f 0%, #172e4c 55%, #11233a 100%);
+  --tf-dome: linear-gradient(175deg, #f8f6ef 0%, #e6e0cf 50%, #c4bba3 100%);
+  --tf-dome-ink: #1e3a5f;
+}

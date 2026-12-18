@@ -241,3 +241,6 @@
 [submodule "Ward-Beck-OBS-Plugin"]
 	path = Ward-Beck-OBS-Plugin
 	url = https://github.com/WardBeckSystems/Ward-Beck-OBS-Plugin.git
+[submodule "Time-Frame.WBSps.ca"]
+	path = Time-Frame.WBSps.ca
+	url = https://github.com/WardBeckSystems/Time-Frame.WBSps.ca.git
