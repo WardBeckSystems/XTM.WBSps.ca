@@ -5,7 +5,7 @@
   "start_url": "./#clocks",
   "display": "standalone",
   "background_color": "#050506",
-  "theme_color": "#2c2e31",
+  "theme_color": "#229ed9",
   "orientation": "any",
   "icons": [
     {
