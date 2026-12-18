@@ -9,6 +9,8 @@
  * Rules:
  * - Served by a Tap = the page's own port is 8467 or a panel socket (Tap host/src/panels.rs PANEL_SOCKETS:
  *   M7880 line n on 7880+n, M7886 announcer n on 7890+n, n = 1 … 8). Each of these serves /api/… of the Tap.
+ * - Also served by a Tap = the page came with the response header `Server-Timing: wbs-tap` (Tap host/src/site.rs
+ *   TAP_MARK). A Tap on any port (a test Tap with WBS_PORT on a free port) sends it with every page (issue #183).
  * - Served by a Tap: the Tap address is the page's own origin (also for a Tap bound to a LAN address, WBS_BIND).
  * - Else: localStorage `xtm.tap` (a test can point the XTM at a different Tap), then the old keys
  *   `xtm.params.tap` and `xtm.logic.tap`, else http://localhost:8467.
@@ -34,6 +36,23 @@ export function isTapPort(port: number): boolean {
   return n >= 1 && n <= 8 && (port - n === 7880 || port - n === 7890);
 }
 
+/** The Server-Timing name that the Tap puts on each page it serves (Tap host/src/site.rs TAP_MARK). */
+export const TAP_MARK = 'wbs-tap';
+
+/**
+ * Tells if the page came with the header `Server-Timing: wbs-tap`.
+ *
+ * Why: a Tap on a port that is not 8467 (a test Tap on a free port) is still the page's own Tap. The navigation entry
+ * has the header at once, so the answer is known when this file loads. A page on plain http from a LAN address has no
+ * Server-Timing (secure contexts only); such a Tap is on 8467, and the port rule finds it.
+ */
+function markedByTap(): boolean {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return !!nav?.serverTiming?.some((t) => t.name === TAP_MARK);
+  } catch { return false; }
+}
+
 /**
  * Finds if this page came from a Tap. Computed one time.
  *
@@ -43,7 +62,7 @@ const SERVED_BY_TAP: boolean = (() => {
   try {
     if (typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return false;
     const port = Number(location.port || (location.protocol === 'https:' ? 443 : 80));
-    return isTapPort(port);
+    return isTapPort(port) || markedByTap();
   } catch { return false; }
 })();
 
@@ -58,7 +77,7 @@ const BASE: string = (() => {
 })();
 
 /**
- * Tells if this page came from a Tap (its port is 8467 or a panel socket).
+ * Tells if this page came from a Tap (its port is 8467 or a panel socket, or it has the `wbs-tap` mark).
  *
  * Why: such a page needs no Local Network Access, and has no use for a "download the Tap" link.
  */

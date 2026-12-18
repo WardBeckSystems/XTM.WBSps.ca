@@ -19,9 +19,11 @@ let copy = 0;
  *
  * Why: the file reads the page address only when it loads.
  */
-async function load(href, store = {}) {
+async function load(href, store = {}, timing = []) {
   globalThis.location = new URL(href);
   globalThis.localStorage = { getItem: (k) => store[k] ?? null };
+  const nav = [{ serverTiming: timing.map((name) => ({ name })) }];
+  Object.defineProperty(globalThis, 'performance', { value: { getEntriesByType: (t) => (t === 'navigation' ? nav : []) }, configurable: true, writable: true });
   return import(`../src/core/tap-base.ts?case=${++copy}`);
 }
 
@@ -64,4 +66,14 @@ test('localStorage override: xtm.tap, then the old keys', async () => {
   const old = await load('https://ward-beck.ca/', { 'xtm.logic.tap': 'http://localhost:9469' });
   assert.equal(old.tapBase(), 'http://localhost:9469');
   assert.deepEqual(old.tapBases(), ['http://localhost:9469']);
+});
+
+test('a Tap on a free port: the Server-Timing wbs-tap mark makes it the own origin (issue #183)', async () => {
+  const t = await load('http://127.0.0.1:41234/#data', { 'xtm.tap': 'http://localhost:9999' }, ['wbs-tap']);
+  assert.equal(t.servedByTap(), true);
+  assert.equal(t.tapBase(), 'http://127.0.0.1:41234');
+  assert.deepEqual(t.tapBases(), ['http://127.0.0.1:41234']);
+  const other = await load('http://127.0.0.1:41234/', {}, ['cache', 'db']);
+  assert.equal(other.servedByTap(), false);
+  assert.equal(other.tapBase(), 'http://localhost:8467');
 });
