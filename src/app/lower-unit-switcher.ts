@@ -2233,8 +2233,16 @@ export function initLowerUnitSwitcher(): void {
     const one = PLACE_VIEWS.includes(currentMode) ? currentMode : placeNow();
     const order = GROUPS.flatMap(([, v]) => v).filter((v) => document.querySelector(`.footer-view-btn[data-view="${v}"]`) && (!PLACE_VIEWS.includes(v) || v === one));
     if (!order.length) return;
+    // every bucket page of a view before the next view (user, 2026-12-18: "pushing the AC light of the mode should not
+    // just go through the topics but the individual sub buckets"); a view not yet built counts its pages when shown
+    const pagesOf = (v: LowerUnitMode) => Math.max(1, +(document.getElementById(STAGES[v]?.ids[0] ?? '')?.dataset.rackPages || 1));
     const i = order.indexOf(currentMode);
-    setMode(order[i < 0 ? 0 : (i + dir + order.length) % order.length]!);
+    if (i >= 0) {
+      const next = currentPage + dir;
+      if (next >= 0 && next < pagesOf(currentMode)) { setMode(currentMode, next); return; }
+    }
+    const v = order[i < 0 ? 0 : (i + dir + order.length) % order.length]!;
+    setMode(v, dir < 0 ? pagesOf(v) - 1 : 0);
   };
   // a view opened in the other rack, beside the one showing `beside` (the FADERS ROUTE rack over or under the faders);
   // false when there are not two racks or `beside` is not in either
