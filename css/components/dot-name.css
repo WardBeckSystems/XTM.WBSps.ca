@@ -40,6 +40,8 @@ select.dm-hidden-select { display: none !important; }
 /* a face with no Tap can turn the presses off (the M475A, Monitor.WBSps.ca/web/monitor.css): not this one */
 [data-no-tap] { pointer-events: auto !important; }
 .dm-select.dm-disabled[data-no-tap]:focus-visible { outline: 2px solid var(--focus-ring, #38bdf8); outline-offset: 1px; }
+/* a NO TAP in plain text: the way to the download on a line under it (a dot screen scrolls it, dot-name.ts) */
+[data-no-tap-say]::after { content: attr(data-no-tap-say); display: block; font-size: max(0.55em, 9px); font-weight: 700; letter-spacing: 0.04em; line-height: 1.2; text-decoration: underline; opacity: 0.9; }
 .dm-menu {
   position: fixed; z-index: 10000; max-height: min(60vh, 420px); overflow-y: auto; display: flex; flex-direction: column;
   padding: 3px; border-radius: 3px; background: #0a0606; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 59, 47, 0.35);

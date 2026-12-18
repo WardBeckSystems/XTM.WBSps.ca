@@ -21,9 +21,10 @@ export interface SheetDef { key: string; name: string; api?: string; draw?: (d: 
  * The SIGNAL MAP sheet: every flow of the Tap and what feeds it (schematic-signal-map.ts).
  *
  * Why: the user asked for it (user, 2026-12-13: "this signal map should be in the documentation AND should be a full
- * page experience like the schematics"). MOIP → SIGNAL MAP (graph-view.ts) shows the desk pinned to this sheet.
+ * page experience like the schematics"). Drawn even with no Tap (always), so its PRELIMINARY stamp shows; no MOIP key
+ * for now (user, 2026-12-17), only #signalmap (graph-view.ts) pins the desk to it.
  */
-export const SIGNAL_MAP: SheetDef = { key: 'signalmap', name: 'SIGNAL MAP', api: '/api/graph', kind: 'EVERY FLOW · ORIGIN TO OUTPUT', draw: (d) => signalMap(d) };
+export const SIGNAL_MAP: SheetDef = { key: 'signalmap', name: 'SIGNAL MAP', api: '/api/graph', always: true, kind: 'EVERY FLOW · ORIGIN TO OUTPUT', draw: (d) => signalMap(d) };
 /** The placement maps: the key and the sheet name. */
 const PLACES: [string, string][] = [['stage', 'STAGE'], ['arena', 'ARENA'], ['stadium', 'STADIUM'], ['studio', 'STUDIO'], ['gathering', 'GATHERING'],
   ['audience', 'STUDIO AUDIENCE'], ['concerthall', 'CONCERT HALL'], ['openfield', 'OPEN FIELD'], ['bobsleigh', 'BOBSLEIGH'], ['tennis', 'TENNIS'],
@@ -102,11 +103,13 @@ export const SHEET_OF: Record<string, string> = {
 };
 /**
  * All the sheets, in order: the placement first (user, 2026-12-09: "the placement should be page 1"), then the signal
- * flow, the signal map (every flow, after the drawing of the main path), the outputs, the routing, the racks, the I/O
- * lists and the logic.
+ * flow, the outputs, the routing, the racks, the I/O lists and the logic; the signal map (PRELIMINARY) the very last.
  */
-export const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, SIGNAL_MAP, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement'),
+export const SHEETS: SheetDef[] = [RACKS.find((r) => r.key === 'placement')!, { key: 'flow', name: 'SIGNAL FLOW' }, { key: 'outputs', name: 'OUTPUTS' }, { key: 'routing', name: 'MIXER ROUTING' }, ...RACKS.filter((r) => r.key !== 'placement'),
   // The last pages: each input and output, patched or not, and its patch path. Then the logic (user, 2026-12-11).
-  { key: 'inputlist', name: 'INPUT LIST' }, { key: 'outputlist', name: 'OUTPUT LIST' }, { key: 'logic', name: 'LOGIC' }];
+  { key: 'inputlist', name: 'INPUT LIST' }, { key: 'outputlist', name: 'OUTPUT LIST' }, { key: 'logic', name: 'LOGIC' },
+  // The SIGNAL MAP the absolute last page, stamped PRELIMINARY (user, 2026-12-17: "signal map should be shut off for now
+  // it should just be the absolute last page")
+  SIGNAL_MAP];
 /** The index of the signal flow sheet. Why: this view draws it, not one URL. */
 export const FLOW_I = SHEETS.findIndex((x) => x.key === 'flow');

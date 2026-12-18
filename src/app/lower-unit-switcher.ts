@@ -475,9 +475,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // beside the capture with a group called playout")
   ['PLAYOUT', ['paging', 'carts']],
   // DMF and DISCOVERY, the media-over-IP views; NDI (user, 2026-12-12: "in the MOIP i would like to use the NDI SDK")
-  // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); SIGNAL MAP after it (XTM #107);
-  // WEB RTC last (XTM #91)
-  ['MOIP', ['discovery', 'anc', 'ndi', 'signalmap', 'webrtc', 'codec']],
+  // MXL EXPLORER (user, 2026-12-12: "be sure that there is a domain explorer"); WEB RTC last (XTM #91). SIGNAL MAP
+  // (XTM #107) shut off here for now: only the last sheet of DOCUMENTATION, PRELIMINARY (user, 2026-12-17)
+  ['MOIP', ['discovery', 'anc', 'ndi', 'webrtc', 'codec']],
   // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
   ['MXL', ['mxlexplorer', 'pipeline']],
   // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a

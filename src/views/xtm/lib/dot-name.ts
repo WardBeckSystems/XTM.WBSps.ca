@@ -152,9 +152,20 @@ const east = (cols: number, off: string): string =>
  * East of the cells, unlit cells fill a screen that is wider than its cells (east()).
  * Why: dotName, setDotName and setDotAlarm draw their rows with it.
  */
+/** The words after NO TAP on a screen: the way to the download (set by src/app/no-tap.ts). */
+let noTapWords = '';
+/**
+ * Sets what a screen that says only NO TAP scrolls after it (user, 2026-12-17: "once people see the NO TAP it should
+ * say CLICK HERE TO INSTALL THE (OS TAP)", "it is a download"). Why: no-tap.ts knows this computer's system; this file
+ * draws every dot screen, so one place makes every face say it.
+ */
+export function setNoTapWords(words: string): void { noTapWords = words; }
+
 export function dotNameSvg(text: string, screenCols = 16, colour: DotColour = 'red', align: DotAlign = 'left'): string {
   const [on, off] = INK[colour];
-  const t = text.replace(/\s+/g, ' ').trim();
+  const t0 = text.replace(/\s+/g, ' ').trim();
+  // NO TAP alone scrolls on into the way to the download: the screen is that link (no-tap.ts)
+  const t = noTapWords && /^no tap$/i.test(t0) ? `${t0} - ${noTapWords}` : t0;
   // The screen keeps its size (--dm-cols) and its cells: never more letters than cells (always a fixed width).
   const cols = screenCols;
   const fit = 'xMinYMid meet';

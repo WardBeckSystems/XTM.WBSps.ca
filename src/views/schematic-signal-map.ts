@@ -202,6 +202,13 @@ export function signalMap(d: Partial<MapReply> | null): Drawn {
     fy += 30 + why.length * 17;
   });
 
+  // PRELIMINARY across the drawing in big red ink: the map is not finished (user, 2026-12-17: "it should say PRELIMINARY
+  // in big red ink on the drawing"); a fixed red, the stamp's colour on paper in every theme
+  // as big as the sheet holds: eleven letters of Arial Black, turned, inside the border
+  const ps = Math.round(Math.min(W, H) * 0.1);
+  s += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="middle" transform="rotate(-18 ${W / 2} ${H / 2})" `
+    + `font-size="${ps}" font-weight="900" letter-spacing="${Math.round(ps * 0.08)}" style="fill:#d0021b;stroke:#d0021b;stroke-width:${Math.round(ps / 40)};fill-opacity:0.32;stroke-opacity:0.8;font-family:Arial Black,Arial,sans-serif" pointer-events="none" class="sc-prelim">PRELIMINARY</text>`;
+
   return { W, H, body: s, notes: [
     'COLUMNS LEFT TO RIGHT: THE ORIGINS, EACH FLOW ONE STEP RIGHT OF ITS DEEPEST INPUT, THE OUTPUTS (THEY FEED NO FLOW) LAST. A TALL STEP GOES ON IN THE NEXT COLUMN.',
     'HEAVY INK, LAMP FILLED = THE FLOW HAS LEVEL, AND SO HAS THE WIRE OUT OF IT. DASHED = IDLE BY DESIGN, NEVER A FAULT. FAINT = SILENT BELOW A ROOT FAULT.',

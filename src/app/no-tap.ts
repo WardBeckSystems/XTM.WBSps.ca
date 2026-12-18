@@ -14,6 +14,7 @@
  * Used by: src/app.ts (initNoTapLinks), input-assign.ts, model-bindings.ts, mic-watchdog.ts (onTapDownload).
  */
 import { mySystem, showDownloads } from './settings-modules';
+import { setNoTapWords } from '../views/xtm/lib/dot-name';
 
 /** NO TAP at the start of a text, not NO TAPE. The pickers write "no TAP". */
 const NO_TAP = /^\s*no tap(?![a-z])/i;
@@ -21,6 +22,11 @@ const NO_TAP = /^\s*no tap(?![a-z])/i;
 const SAYS = '[data-dm^="no tap" i], [data-dm-alarm^="no tap" i], .dm-name:not([data-dm], [data-dm-alarm]), .nmos-mode, .dv-name';
 /** The attributes that the link changes, to put back when the Tap is there. */
 const KEPT = ['role', 'tabindex', 'aria-label', 'aria-haspopup'] as const;
+
+/** What a NO TAP screen says after NO TAP (user, 2026-12-17: "CLICK HERE TO INSTALL THE (OS TAP)", "it is a download"):
+ *  a dot screen scrolls it (dot-name.ts), a line of text shows it under (data-no-tap-say, dot-name.css). */
+const SAY = `CLICK HERE TO DOWNLOAD THE ${({ LINUX: 'LINUX', MACOS: 'MACOS', WINDOWS: 'WINDOWS' } as Record<string, string>)[mySystem()] ?? 'AUDIO'} TAP`;
+setNoTapWords(SAY);
 
 /** The name of the link for a screen reader. */
 const NAME = ((os) => `NO TAP: get the Ward-Beck Audio Tap${os ? ` for ${os}` : ''}`)(
@@ -62,6 +68,8 @@ function link(screen: HTMLElement): void {
   el.removeAttribute('aria-haspopup');
   links.set(el, { screen, had, set: now() });
   el.dataset.noTap = '';
+  // a line of text (not a dot screen, which scrolls the words itself): the words on a line under it
+  if (!screen.matches('.dm-name, .dm-alarm, [data-dm], [data-dm-alarm]') && !screen.querySelector('svg, .dm-name')) screen.dataset.noTapSay = SAY;
 }
 
 /** Takes the links away from the screens that say a different text now, and forgets the screens that are gone. */
@@ -71,6 +79,7 @@ function tidy(): void {
     if (el.contains(l.screen) && says(l.screen)) continue;
     links.delete(el);
     delete el.dataset.noTap;
+    delete l.screen.dataset.noTapSay;
     // An attribute that the view wrote in the meantime is newer: it stays.
     KEPT.forEach((a, i) => {
       const v = l.had[i]!;
