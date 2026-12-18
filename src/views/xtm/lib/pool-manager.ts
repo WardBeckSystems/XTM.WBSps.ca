@@ -341,7 +341,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   win.className = 'pool-win';
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', 'Pool manager');
-  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
+  win.innerHTML = `<header class="pool-head"><b>POOL MANAGER</b><span class="pool-views" role="group" aria-label="group by"><button type="button" data-view="name" class="on">BY NAME</button><button type="button" class="pool-browser" title="Let go of the attached browser tab and pick one again">BROWSER</button><button type="button" data-view="rack">BY BUCKET</button><button type="button" data-view="tape">BY MASKING TAPE</button><button type="button" data-view="touched">RECENTLY TOUCHED</button><button type="button" data-view="seen">RECENTLY DISCOVERED</button></span><span class="pool-dead" role="status"></span><span class="pool-count"></span><span class="pool-hint">circle: spread · spot: details · double-click: take it · ctrl+click: several</span><button type="button" class="pool-x" aria-label="close">✕</button></header>
     <div class="pool-body"><div class="dm-menu sm-menu pool-sm"></div><div class="pool-canvas"></div><aside class="pool-side"><div class="pool-ask" hidden></div><div class="pool-detail"></div></aside></div>`;
   win.querySelector('.pool-x')!.addEventListener('click', done);
   const canvas = win.querySelector<HTMLElement>('.pool-canvas')!;
@@ -905,6 +905,16 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   find?.addEventListener('input', dim);
 
   // the canvas: click, double-click, zoom, drag
+  // BROWSER (user, 2026-12-18: "a BROWSER key", "this clears the attached browser tab and asks again"): the shared tab
+  // let go and the browser's picker opened at once, in this window (the click is the gesture it needs). A pop-out's
+  // tab is its opener's: that one is let go too.
+  win.querySelector('.pool-browser')?.addEventListener('click', () => {
+    const a: any = (window as any).xtmAudio;
+    if (!a) return;
+    try { if (document.documentElement.classList.contains('xtm-popout')) (window.opener as any)?.xtmAudio?.stopTabShare(); } catch { /* another origin */ }
+    a.stopTabShare();
+    void a.connectSystemAudio('browser', true);
+  });
   win.querySelectorAll<HTMLButtonElement>('.pool-views [data-view]').forEach((b) => b.addEventListener('click', () => {
     by = b.dataset.view as typeof by;
     opened = '';
