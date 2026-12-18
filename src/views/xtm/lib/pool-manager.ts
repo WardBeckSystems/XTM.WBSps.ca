@@ -151,7 +151,35 @@ const SUBS = Array.from({ length: 8 }, (_, i) => `SUB ${i + 1}`);
 const BUSES = [...MASTERS, ...SUBS];
 
 /** The groups of one kind, in one circle or one box of the pool; `w` and `h` are half its width and height. */
-interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; oct?: boolean }
+interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; oct?: boolean; tee?: { barW: number; barH: number; stemW: number } }
+
+/**
+ * Stands the groups of TIMING in a big T (user, 2026-12-17: "this should be all the timing inside the big T"): the
+ * biggest across the bar, the rest down the stem. Places them about (0, 0); gives the T's half width and height and its parts.
+ */
+function tee(bs: Bubble[], pad: number, gap: number): { w: number; h: number; tee: { barW: number; barH: number; stemW: number } } {
+  const sorted = [...bs].sort((a, b) => b.r - a.r);
+  // a third of them (at least one) down the stem, the rest across the bar
+  const nBar = sorted.length <= 1 ? sorted.length : sorted.length - Math.ceil(sorted.length / 3);
+  const bar = sorted.slice(0, nBar), stem = sorted.slice(nBar);
+  const barH = 2 * Math.max(0, ...bar.map((b) => b.r)) + 2 * pad;
+  const used = bar.reduce((w, b) => w + 2 * b.r, 0) + gap * Math.max(0, bar.length - 1);
+  const stemW = 2 * Math.max(0, ...stem.map((b) => b.r)) + 2 * pad;
+  // the bar well over twice the stem, so it reads as a T
+  const barW = Math.max(used + 2 * pad, stemW * 2.6);
+  const stemH = stem.length ? stem.reduce((h, b) => h + 2 * b.r, 0) + gap * stem.length + pad : barH * 0.9;
+  const W = Math.max(barW, stemW), H = barH + stemH;
+  let x = -used / 2;
+  for (const b of bar) { b.x = x + b.r; b.y = -H / 2 + barH / 2; x += 2 * b.r + gap; }
+  let y = -H / 2 + barH + gap;
+  for (const b of stem) { b.x = 0; b.y = y + b.r; y += 2 * b.r + gap; }
+  return { w: W / 2, h: H / 2, tee: { barW, barH, stemW } };
+}
+/** The outline of a T of half height `h` about (x, y). */
+const teePath = (x: number, y: number, h: number, t: { barW: number; barH: number; stemW: number }) => {
+  const top = y - h, bw = t.barW / 2, sw = t.stemW / 2;
+  return `M${x - bw},${top} H${x + bw} V${top + t.barH} H${x + sw} V${y + h} H${x - sw} V${top + t.barH} H${x - bw} Z`;
+};
 
 /** Stands circles in rows in a box about 1.6 times as wide as high, round (0, 0). Gives half its width and height. */
 function shelve(bs: Bubble[], pad: number): { w: number; h: number } {
@@ -536,6 +564,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         const w = e.r / Math.cos(Math.PI / 8);
         return { name, bs, x: 0, y: 0, w, h: w, box: false, oct: true };
       }
+      if (by === 'name' && name === 'TIMING') return { name, bs, x: 0, y: 0, ...tee(bs, 22, 16), box: false };
       if (box) return { name, bs, x: 0, y: 0, ...shelve(bs, 20), box };
       pack(bs, 0, 0, () => true, 16);
       const e = enclose(bs, bs.length > 1 ? 18 : 0);
@@ -548,7 +577,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       for (const b of k.bs) { b.x += k.x; b.y += k.y; }
     }
     const H = pool.length ? y + shelf + 40 : cy + RR + 60;
-    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.oct || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
+    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.oct || k.tee || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
   };
 
   /**
@@ -635,6 +664,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     for (const k of L.kinds) {
       const at = { class: 'pool-kind', 'data-kind': k.name };
       if (k.box) el('rect', { x: k.x - k.w, y: k.y - k.h, width: 2 * k.w, height: 2 * k.h, rx: 8, ...at }, svg);
+      else if (k.tee) el('path', { d: teePath(k.x, k.y, k.h, k.tee), ...at, class: 'pool-kind pool-tee' }, svg);
       else if (k.oct) el('polygon', { points: octagon(k.x, k.y, k.w), ...at, class: 'pool-kind pool-oct' }, svg);
       else el('circle', { cx: k.x, cy: k.y, r: k.w, ...at }, svg);
       el('text', { x: k.x, y: k.y - k.h - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
