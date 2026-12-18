@@ -38,7 +38,7 @@
 
 /* small engraved links (ALL RELEASES, UNINSTALL …) */
 .set-mod .set-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font: 800 0.5rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.05em; }
-.set-mod .set-links b { flex: 0 0 100%; text-align: center; color: var(--wbs-legend, #ea580c); }
+.set-mod .set-links b { flex: 0 0 100%; text-align: center; color: var(--wbs-ink, #e6eaee); }
 .set-mod .set-links a { color: var(--wbs-ink, #e6eaee); text-decoration: underline; text-underline-offset: 2px; opacity: 0.85; }
 
 /* what the input is (the code writes it and its colour) and the speed warning: small type on the face */
@@ -98,7 +98,7 @@
 /* the wall of fame under the quotes (testimonials.ts): the names roll up, looped (the list is drawn twice) */
 .set-mod .set-fame { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
 .set-mod .set-fame[hidden] { display: none; }
-.set-mod .set-fame .fame-head { font: 800 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; color: var(--wbs-legend, #ea580c); }
+.set-mod .set-fame .fame-head { font: 800 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; color: var(--wbs-ink, #e6eaee); }
 .set-mod .set-fame .fame-view { height: 7.2rem; overflow: hidden; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
 .set-mod .set-fame .fame-roll { list-style: none; margin: 0; padding: 0; text-align: center; color: var(--wbs-ink, #e6eaee);
   font: 700 0.95rem/1.8 Georgia, 'Times New Roman', serif; animation: fame-roll var(--fame-s, 12s) linear infinite paused; }
@@ -113,7 +113,7 @@
 .set-mod .set-quotes { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; color: var(--wbs-ink, #e6eaee); }
 .set-mod .set-quotes .quote-fig { flex: 1 1 auto; min-height: 0; overflow: hidden; margin: 0; }
 .set-mod .set-quotes .quote-text { margin: 0; font: 700 1.05rem/1.35 Georgia, 'Times New Roman', serif; }
-.set-mod .set-quotes .quote-by { margin-top: 10px; text-align: right; font: 800 0.68rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-legend, #ea580c); }
+.set-mod .set-quotes .quote-by { margin-top: 10px; text-align: right; font: 800 0.68rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, #e6eaee); }
 .set-mod .set-quotes .quote-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font: 800 0.6rem ui-monospace, monospace; }
 .set-mod .set-quotes .quote-nav[hidden] { display: none; }
 .set-mod .set-quotes .quote-btn { width: 44px; height: 28px; font-size: 1rem; line-height: 1; padding: 0; }
@@ -149,3 +149,6 @@
 .set-mod.set-silk .set-col + .set-col { border-top: 1.5px solid var(--wbs-silk, #f4f4ef); }
 .set-mod.set-silk .set-keys { --set-cols: 2; }
 .set-mod.set-silk .wbs-key { min-height: 26px; height: 26px; padding: 0 4px; font-size: 0.55rem; }
+/* the SETTINGS legends are white silkscreen, the theme's ink, never its orange accent (user, 2026-12-17: "why is there
+   silkscreen orange? should be them white"); APK.audio's ink is its own orange */
+.set-mod .wbs-mod-grp[data-title]::before { color: var(--wbs-ink, #e6eaee); }
