@@ -50,6 +50,7 @@ import { registerServiceWorker } from './app/service-worker';
 import { initPwaInstall } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
+import { initLogoLoop } from './app/logo-loop';
 import { initSkinny } from './app/skinny';
 import { initRackRatio } from './app/rack-ratio';
 import { initRackPan } from './app/rack-pan';
@@ -509,6 +510,7 @@ export async function initApp(): Promise<void> {
   registerServiceWorker();
   initPwaInstall();
   initTimeModule(ctx);
+  initLogoLoop();
   initLowerUnitSwitcher();
   initSkinny(); // the three rows of a tall, narrow window
   initRackRatio();

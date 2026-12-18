@@ -415,3 +415,36 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 #settingsStage > .settings-find .fv-find-box { width: min(100%, 36ch); min-width: 24ch; box-sizing: border-box; font-size: 13px; }
 #settingsStage > .settings-find .fv-find-hits { flex-flow: row wrap; max-height: none; overflow: visible; }
 #settingsStage > .settings-find .fv-find-hit { width: auto; }
+
+/* The logos as one loop (src/app/logo-loop.ts; user, 2026-12-18: "swipe left and right to pick the mode"): the theme
+   showing in the middle, its neighbours faded either side, the rest off the bar. A drag moves them with the finger. */
+.drawer-toggle-right.logo-loop {
+  position: relative;
+  display: block;
+  width: 340px;
+  min-width: 340px;
+  height: 40px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  /* the neighbours fade into the bar at its ends */
+  mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+.drawer-toggle-right.logo-loop.dragging { cursor: grabbing; }
+.drawer-toggle-right.logo-loop > .footer-style-btn {
+  --loop-x: 0px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0 4px;
+  transform: translate(calc(-50% + var(--loop-x) + var(--loop-dx, 0px)), -50%);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.drawer-toggle-right.logo-loop.dragging > .footer-style-btn { transition: none; }
+.drawer-toggle-right.logo-loop > .footer-style-btn:hover { transform: translate(calc(-50% + var(--loop-x) + var(--loop-dx, 0px)), calc(-50% - 1px)); }
+.drawer-toggle-right.logo-loop > [data-loop="prev"] { --loop-x: -118px; opacity: 0.6; }
+.drawer-toggle-right.logo-loop > [data-loop="next"] { --loop-x: 118px; opacity: 0.6; }
+.drawer-toggle-right.logo-loop > [data-loop="off"] { opacity: 0; pointer-events: none; visibility: hidden; }
+.drawer-toggle-right.logo-loop > :is([data-loop="prev"], [data-loop="next"]) .footer-btn-text { opacity: 0.7; }
+.drawer-toggle-right.logo-loop > .footer-style-btn svg { pointer-events: none; }
