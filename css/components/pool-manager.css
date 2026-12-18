@@ -40,6 +40,14 @@
 .pool-region.pool-left { text-anchor: start; }
 .pool-rule { stroke: var(--pool-line); stroke-dasharray: 6 6; }
 .pool-bubble { fill-opacity: 0.08; stroke-opacity: 0.7; stroke-width: 1.5; }
+.pool-bus { stroke-width: 2; }
+/* the P that holds the masters (the buses' block) */
+.pool-p { fill: var(--pool-box); stroke: var(--pool-sub); stroke-width: 2; }
+.pool-p-name { fill: var(--pool-ink); font-size: 28px; font-weight: 900; }
+/* the stopped flows: an octagon round all of them, a small one round each (a click opens its module) */
+.pool-oct { stroke-dasharray: 6 4; }
+.pool-stop-ring { fill: none; stroke: #e0402a; stroke-width: 1.2; pointer-events: none; }
+.pool-dot.pool-stopped { fill-opacity: 0.35; cursor: alias; }
 .pool-fam-name { font-size: 9px; font-weight: 800; text-anchor: middle; }
 .pool-join { stroke-width: 1.5; stroke-dasharray: 3 5; stroke-opacity: 0.55; }
 .pool-lineage { fill: none; stroke: var(--pool-sub); stroke-width: 1; stroke-dasharray: 2 2; }

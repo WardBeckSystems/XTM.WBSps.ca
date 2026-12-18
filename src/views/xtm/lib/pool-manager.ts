@@ -31,14 +31,16 @@ const NS = 'http://www.w3.org/2000/svg';
 const DOT = 7, DOT_OUT = 5;
 
 /** Where the routes take each flow. Why: the Venn places each flow by the routes it is on. */
-interface Routes { console: Map<string, number[]>; racks: Map<string, string[]>; tapes: Map<number, string>; faders?: FadersState; rackList: { id: string; source?: string; key?: string; out_flow?: string }[]; made: Map<string, { from: string; by: string; fromLabel: string }> }
+interface Routes { stopped?: Set<string>; console: Map<string, number[]>; racks: Map<string, string[]>; tapes: Map<number, string>; faders?: FadersState; rackList: { id: string; source?: string; key?: string; out_flow?: string }[]; made: Map<string, { from: string; by: string; fromLabel: string }> }
 
 /** Reads the console channels and the racks from the TAP. Why: the routes are the TAP's, not the view's. */
 async function routes(): Promise<Routes> {
   const r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
   const base = tapBase();
   const get = async (p: string) => { try { return await (await fetch(`${base}${p}`, { cache: 'no-store' })).json(); } catch { return null; } };
-  const [f, k, sb] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase')]);
+  const [f, k, sb, mx] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase'), get('/api/mxl')]);
+  // stopped: a flow of the TAP's own domain whose writer is gone, or that was never written (unborn)
+  r.stopped = new Set(((mx?.domains?.[mx?.domain_id]?.flows ?? []) as { flow_id?: string; writer?: unknown; unborn?: boolean }[]).filter((x) => x.flow_id && (!x.writer || x.unborn)).map((x) => x.flow_id!));
   // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
   for (const [ch, name] of Object.entries((sb?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) r.tapes.set(+ch, String(name).trim().toUpperCase());
   r.faders = f ?? undefined;
@@ -103,18 +105,53 @@ function feedbackSet(r: Routes, dest: PoolDest): Map<string, string> {
   return out;
 }
 
-type Region = 'console' | 'both' | 'racks' | 'pool';
-const REGION_NAME: Record<Region, string> = { console: 'ON THE CONSOLE', both: 'ON THE CONSOLE AND INTO A BUCKET', racks: 'INTO A BUCKET', pool: 'THE POOL: NOT ROUTED' };
+type Region = 'console' | 'both' | 'racks' | 'pool' | 'stopped';
+const REGION_NAME: Record<Region, string> = { console: 'ON THE CONSOLE', both: 'ON THE CONSOLE AND INTO A BUCKET', racks: 'INTO A BUCKET', pool: 'THE POOL: NOT ROUTED', stopped: 'STOPPED' };
+
+/**
+ * The bucket that makes each flow and the view it lives in (the first match wins); a bucket module's own output
+ * (wbs-rack-m468s-4) is found by its model (M468S). Why: BY BUCKET groups a flow under the bucket that makes it, not
+ * NOT PROCESSED (user, 2026-12-17: "some of there are groupable by bucket"), and a stopped flow opens its module.
+ */
+const HOMES: [RegExp, string, string][] = [
+  [/^wbs-coms-/, 'coms', 'INTERCOM'], [/^wbs-paging-/, 'paging', 'PAGING'], [/^wbs-matrix-/, 'matrix', 'MATRIX'],
+  [/^wbs-faders-/, 'faders', 'CONSOLE'], [/^wbs-premix-/, 'premix', 'PRE-MIX'], [/^wbs-a\d/, 'a566', 'A566'],
+  [/^wbs-router-/, 'routing', 'ROUTER'], [/^wbs-flow-(bit-spitter|8ch|shepard)/, 'generators', 'SPITTERS'],
+  [/^wbs-flow-ref/, 'reftones', 'TONES'], [/^wbs-ltc-clock/, 'clocks', 'LEITCH CLOCKS'], [/^wbs-ltc-timer/, 'timer', 'TIMER'],
+  [/^wbs-ltc/, 'ltc', 'LTC'], [/^wbs-(carts|loops)-/, 'carts', 'CARTS'], [/^wbs-cld/, 'cld', 'CLD'],
+  [/^wbs-sprockets/, 'sprockets', 'SPROCKETS'], [/^wbs-cinema/, 'cinema', 'CINEMA'], [/^wbs-(rx\d|network-)/, 'receivers', 'RECEIVERS'],
+  [/^wbs-ndi/, 'ndi', 'NDI'],
+];
+/** Gives the bucket name and the view (or the name to look the view up by) of flow `id`, or null. */
+function homeOf(id: string): { bucket: string; view: string } | null {
+  const m = /^wbs-rack-(m[0-9a-z]+?)-\d+/i.exec(id);
+  if (m) return { bucket: m[1]!.toUpperCase(), view: m[1]!.toUpperCase() };
+  const place = /^wbs-([a-z]+)-(mix|zone)(-|$)/.exec(id);
+  const h = HOMES.find(([re]) => re.test(id));
+  if (h) return { bucket: h[2], view: h[1] };
+  return place ? { bucket: place[1]!.toUpperCase(), view: place[1]! } : null;
+}
+/** The points of an octagon of radius `r` (to its corners) about (x, y). */
+const octagon = (x: number, y: number, r: number) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
 
 /** One flow on the canvas. */
 interface Spot { c: DotChoice; fam: string; parent?: string; by?: string; kids: string[]; x: number; y: number; r: number }
 /** A source and every flow made from it: circled together. */
 interface Lineage { root: string; members: string[]; region: Region; fam: string; x: number; y: number; r: number }
 /** The flows of one group in one region. */
-interface Bubble { fam: string; region: Region; lines: Lineage[]; x: number; y: number; r: number }
+interface Bubble { fam: string; region: Region; lines: Lineage[]; x: number; y: number; r: number; shape?: 'box' | 'diamond' }
+
+/**
+ * The console's buses, each a shape inside ON THE CONSOLE holding the flows whose channels feed it: MASTER M1 and M2 big
+ * boxes, SUB 1-8 diamonds (user, 2026-12-17: "every master bus should be a box inside so sub 1-8 and master m1-2",
+ * "boxes big master", "the subs should be a diamond").
+ */
+const MASTERS = ['MASTER M1', 'MASTER M2'];
+const SUBS = Array.from({ length: 8 }, (_, i) => `SUB ${i + 1}`);
+const BUSES = [...MASTERS, ...SUBS];
 
 /** The groups of one kind, in one circle or one box of the pool; `w` and `h` are half its width and height. */
-interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean }
+interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; oct?: boolean }
 
 /** Stands circles in rows in a box about 1.6 times as wide as high, round (0, 0). Gives half its width and height. */
 function shelve(bs: Bubble[], pad: number): { w: number; h: number } {
@@ -310,7 +347,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
 
   const regionOf = (v: string): Region => {
     const c = r.console.has(v), k = r.racks.has(v);
-    return c && k ? 'both' : c ? 'console' : k ? 'racks' : 'pool';
+    return c && k ? 'both' : c ? 'console' : k ? 'racks' : r.stopped?.has(idOf(v)) ? 'stopped' : 'pool';
   };
 
   let by: 'name' | 'rack' | 'tape' | 'touched' | 'seen' = 'name';
@@ -322,7 +359,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       const gen = (v: string) => { let d = 0; for (let x = v; spots.get(x)?.parent && d < 20; x = spots.get(x)!.parent!) d++; return d; };
       const chain = [...l.members].sort((a, b) => gen(a) - gen(b));
       const racks = [...new Set(chain.map((v) => r.made.get(v)?.by.split('.')[0]).filter(Boolean))];
-      return racks.length ? racks.join(' › ') : 'NOT PROCESSED';
+      return racks.length ? racks.join(' › ') : homeOf(idOf(l.root))?.bucket ?? 'NOT PROCESSED';
     }
     for (const v of l.members) for (const ch of r.console.get(v) ?? []) { const t = r.tapes.get(ch); if (t) return t; }
     const ch = l.members.flatMap((v) => r.console.get(v) ?? [])[0];
@@ -380,7 +417,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // a lineage stands where its members are routed: on the console if one is, into a rack if one is
     for (const l of lines.values()) {
       const rs = new Set(l.members.map(regionOf));
-      l.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : 'pool';
+      l.region = rs.has('both') || (rs.has('console') && rs.has('racks')) ? 'both' : rs.has('console') ? 'console' : rs.has('racks') ? 'racks' : rs.has('pool') ? 'pool' : 'stopped';
       // the generations down the page (signal.gen1.gen2 …): the signal on top, each generation a row below, a
       // generation's flows side by side under their parent
       const depth = (v: string) => { let d = 0, x = v; while (spots.get(x)?.parent && d < 20) { x = spots.get(x)!.parent!; d++; } return d; };
@@ -397,8 +434,20 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // the group of each lineage, by the view (user, 2026-12-14: "there should be a few views in the vens... by name,
     // by rack, by masking tape"): NAME its family; RACK the racks its generations went through (M467 › M462B › M466);
     // MASKING TAPE the tape of a console channel that plays one of it
+    // the bus a console channel of the lineage feeds: its first SUB, else M1, else M2
+    const busOf = (l: Lineage): string | undefined => {
+      for (const v of l.members) for (const ch of r.console.get(v) ?? []) {
+        const c = r.faders?.channels?.find((x) => x.ch === ch);
+        const sub = c?.subs?.findIndex(Boolean) ?? -1;
+        if (sub >= 0 && sub < 8) return SUBS[sub];
+        if (c?.m1) return MASTERS[0];
+        if (c?.m2) return MASTERS[1];
+      }
+      return undefined;
+    };
     for (const l of lines.values()) {
       l.fam = groupOf(l);
+      if (l.region === 'console') { const bus = busOf(l); if (bus) { l.fam = bus; continue; } }
       // nothing to say by rack / by tape: its kind, not one circle of everything
       if (l.fam === 'NOT PROCESSED' || l.fam === 'NO TAPE') l.fam = kindOf(spots.get(l.root)!.c);
     }
@@ -410,16 +459,40 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       b.lines.push(l);
       bubbles.set(k, b);
     }
+    // every bus, also one nothing feeds
+    for (const f of BUSES) if (!bubbles.has(`console|${f}`)) bubbles.set(`console|${f}`, { fam: f, region: 'console', lines: [], x: 0, y: 0, r: 0 });
     for (const b of bubbles.values()) {
+      const bus = b.region === 'console' && BUSES.includes(b.fam);
+      if (bus) b.shape = MASTERS.includes(b.fam) ? 'box' : 'diamond';
+      if (!b.lines.length) { b.r = 0; continue; }
       if (bubbleKey(b) === opened) spread(b.lines);
       else pack(b.lines, 0, 0, () => true, 3);
       const e = enclose(b.lines, 10);
       for (const l of b.lines) { l.x -= e.x; l.y -= e.y; }
       b.r = Math.max(e.r, 26);
     }
+    // the buses in one block, a P (user, 2026-12-17: "a master should be inside a shape of a P called the P"): the two
+    // masters side by side (big boxes) in the bowl of the P, the eight subs (diamonds) in two rows of four under the
+    // bowl beside the stem. A box's half side is its r, a diamond's half diagonal r·√2 (the flows stay in the circle r).
+    const masters = MASTERS.map((f) => bubbles.get(`console|${f}`)!), subs = SUBS.map((f) => bubbles.get(`console|${f}`)!);
+    const hm = Math.max(60, ...masters.map((b) => b.r)), hs = Math.max(24, ...subs.map((b) => b.r)), hd = hs * Math.SQRT2, GAP = 22, LBL = 16, STEM = 34, PAD = 18;
+    for (const b of masters) b.r = hm;
+    for (const b of subs) b.r = hs;
+    const bowlH = 2 * hm + 2 * PAD + LBL, bx = STEM + PAD + 4 * hm + GAP; // where the bowl's round end begins
+    masters.forEach((b, i) => { b.x = STEM + PAD + hm + i * (2 * hm + GAP); b.y = PAD + LBL + hm; });
+    subs.forEach((b, i) => { b.x = STEM + GAP + hd + (i % 4) * (2 * hd + GAP); b.y = bowlH + GAP + LBL + hd + Math.floor(i / 4) * (2 * hd + GAP + LBL); });
+    const blockH = bowlH + 2 * (GAP + LBL + 2 * hd), blockW = Math.max(bx + bowlH / 2, STEM + GAP + 8 * hd + 4 * GAP);
+    for (const b of [...masters, ...subs]) { b.x -= blockW / 2; b.y -= blockH / 2; }
+    const busBlock = { x: 0, y: 0, r: Math.hypot(blockW / 2, blockH / 2) + 16 };
+    /** The P's outline about the block's centre: the stem the full height, the bowl round the masters. */
+    const pPath = (ox: number, oy: number) => {
+      const x0 = ox - blockW / 2, y0 = oy - blockH / 2, k = bowlH / 2;
+      return `M${x0},${y0} H${x0 + bx} A${k},${k} 0 0 1 ${x0 + bx},${y0 + bowlH} H${x0 + STEM} V${y0 + blockH} H${x0} Z`;
+    };
     // the Venn: two circles big enough for their bubbles
-    const routed = [...bubbles.values()].filter((b) => b.region !== 'pool');
-    const area = routed.reduce((s, b) => s + Math.PI * (b.r + 6) ** 2, 0);
+    const isBus = (b: Bubble) => !!b.shape;
+    const routed = [...bubbles.values()].filter((b) => b.region !== 'pool' && b.region !== 'stopped' && !isBus(b));
+    const area = [...routed, busBlock].reduce((s, b) => s + Math.PI * (b.r + 6) ** 2, 0);
     let R = Math.max(200, Math.sqrt((area * 1.9) / Math.PI) / 1.3);
     const cy = R + 70;
     let venn: number[] | null = null;
@@ -430,28 +503,39 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       const in2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) <= R - q - 6;
       const out1 = (x: number, y: number, q: number) => Math.hypot(Math.max(0, Math.abs(x - cx1) - R), Math.max(0, Math.abs(y - cy) - R)) >= q + 6;
       const out2 = (x: number, y: number, q: number) => Math.hypot(x - cx2, y - cy) >= R + q + 6;
-      const zone: Record<Exclude<Region, 'pool'>, [number, (x: number, y: number, q: number) => boolean]> = {
+      const zone: Record<Exclude<Region, 'pool' | 'stopped'>, [number, (x: number, y: number, q: number) => boolean]> = {
         console: [cx1 - d * 0.6, (x, y, q) => in1(x, y, q) && out2(x, y, q)],
         both: [(cx1 + cx2) / 2, (x, y, q) => in1(x, y, q) && in2(x, y, q)],
         racks: [cx2 + d * 0.6, (x, y, q) => in2(x, y, q) && out1(x, y, q)],
       };
-      const ok = (Object.keys(zone) as (keyof typeof zone)[]).every((z) => pack(routed.filter((b) => b.region === z), zone[z][0], cy, zone[z][1], 6, R * 2));
+      const ok = (Object.keys(zone) as (keyof typeof zone)[]).every((z) => pack<{ x: number; y: number; r: number }>([...routed.filter((b) => b.region === z), ...(z === 'console' ? [busBlock] : [])], zone[z][0], cy, zone[z][1], 6, R * 2));
       if (ok) { venn = [cx1, cx2, cy, R]; break; }
       R *= 1.18;
     }
     const [cx1, cx2, , RR] = venn ?? [R + 40, R + 40 + 1.24 * R, cy, R];
+    for (const b of bubbles.values()) if (isBus(b)) { b.x += busBlock.x; b.y += busBlock.y; }
+    const pShape = { d: pPath(busBlock.x, busBlock.y), x: busBlock.x - blockW / 2, y: busBlock.y - blockH / 2 };
     // the pool: shelves under the Venn, as wide as it
     const W = Math.max(cx2 + RR + 40, 900);
     let x = 40, y = cy + RR + 120, shelf = 0;
-    const pool = [...bubbles.values()].filter((b) => b.region === 'pool');
+    const pool = [...bubbles.values()].filter((b) => b.region === 'pool' || b.region === 'stopped');
     // by name: the groups of a kind packed in one circle; by rack / by tape a bubble is a kind already
     const byKind = new Map<string, Bubble[]>();
     for (const b of pool) {
-      const k = by === 'name' ? kindOf(spots.get(b.lines[0].root)!.c) : b.fam;
+      // the stopped flows all in one octagon (user, 2026-12-17: "the inputs that are stopped should be inside an octagon")
+      const k = b.region === 'stopped' ? REGION_NAME.stopped : by === 'name' ? kindOf(spots.get(b.lines[0].root)!.c) : b.fam;
       byKind.set(k, [...(byKind.get(k) ?? []), b]);
     }
     const kinds: Kind[] = [...byKind].map(([name, bs]) => {
-      const box = by === 'name' && BOXES.includes(name);
+      const box = by === 'name' && BOXES.includes(name) && name !== REGION_NAME.stopped;
+      if (name === REGION_NAME.stopped) {
+        pack(bs, 0, 0, () => true, 16);
+        const e = enclose(bs, 18);
+        for (const b of bs) { b.x -= e.x; b.y -= e.y; }
+        // an octagon holds the circle e.r: its corners at e.r / cos 22.5°
+        const w = e.r / Math.cos(Math.PI / 8);
+        return { name, bs, x: 0, y: 0, w, h: w, box: false, oct: true };
+      }
       if (box) return { name, bs, x: 0, y: 0, ...shelve(bs, 20), box };
       pack(bs, 0, 0, () => true, 16);
       const e = enclose(bs, bs.length > 1 ? 18 : 0);
@@ -464,7 +548,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       for (const b of k.bs) { b.x += k.x; b.y += k.y; }
     }
     const H = pool.length ? y + shelf + 40 : cy + RR + 60;
-    return { bubbles: [...bubbles.values()], kinds: kinds.filter((k) => by === 'name' && (k.box || k.bs.length > 1)), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
+    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.oct || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
   };
 
   /**
@@ -551,9 +635,13 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     for (const k of L.kinds) {
       const at = { class: 'pool-kind', 'data-kind': k.name };
       if (k.box) el('rect', { x: k.x - k.w, y: k.y - k.h, width: 2 * k.w, height: 2 * k.h, rx: 8, ...at }, svg);
+      else if (k.oct) el('polygon', { points: octagon(k.x, k.y, k.w), ...at, class: 'pool-kind pool-oct' }, svg);
       else el('circle', { cx: k.x, cy: k.y, r: k.w, ...at }, svg);
       el('text', { x: k.x, y: k.y - k.h - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
     }
+    // the P: the masters in its bowl
+    el('path', { d: L.pShape.d, class: 'pool-p' }, svg);
+    el('text', { x: L.pShape.x + 4, y: L.pShape.y - 8, class: 'pool-p-name' }, svg).textContent = 'P';
     // the same group in two regions: joined
     const byFam = new Map<string, Bubble[]>();
     for (const b of L.bubbles) byFam.set(b.fam, [...(byFam.get(b.fam) ?? []), b]);
@@ -561,8 +649,12 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     // the groups, their lineages, their flows
     for (const b of L.bubbles) {
       const g = el('g', { transform: `translate(${b.x} ${b.y})`, class: 'pool-fam' }, svg);
-      el('circle', { r: b.r, fill: colour(b.fam), class: `pool-bubble${bubbleKey(b) === opened ? ' pool-open' : ''}`, stroke: colour(b.fam), 'data-group': bubbleKey(b) }, g);
-      el('text', { y: -b.r - 4, class: 'pool-fam-name', fill: colour(b.fam) }, g).textContent = `${b.fam} (${b.lines.reduce((n, l) => n + l.members.length, 0)})`;
+      const look = { fill: colour(b.fam), class: `pool-bubble${b.shape ? ` pool-bus pool-${b.shape}` : ''}${bubbleKey(b) === opened ? ' pool-open' : ''}`, stroke: colour(b.fam), 'data-group': bubbleKey(b) };
+      const top = b.shape === 'diamond' ? b.r * Math.SQRT2 : b.r;
+      if (b.shape === 'box') el('rect', { x: -b.r, y: -b.r, width: 2 * b.r, height: 2 * b.r, rx: 6, ...look }, g);
+      else if (b.shape === 'diamond') el('polygon', { points: `0,${-top} ${top},0 0,${top} ${-top},0`, ...look }, g);
+      else el('circle', { r: b.r, ...look }, g);
+      el('text', { y: -top - 4, class: 'pool-fam-name', fill: colour(b.fam) }, g).textContent = `${b.fam} (${b.lines.reduce((n, l) => n + l.members.length, 0)})`;
       for (const l of b.lines) {
         const lg = el('g', { transform: `translate(${l.x} ${l.y})` }, g);
         if (l.members.length > 1) el('circle', { r: l.r, class: 'pool-lineage' }, lg);
@@ -574,6 +666,8 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
           const s = spots.get(v)!;
           const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
           el('title', {}, dot).textContent = barred.has(v) ? `${s.c.label} — BARRED: ${barred.get(v)}` : s.c.label;
+          // stopped: an octagon round it; a click opens its module
+          if (r.stopped?.has(idOf(v))) { dot.classList.add('pool-stopped'); el('polygon', { points: octagon(s.x, s.y, s.r + 3), class: 'pool-stop-ring' }, lg); }
           // barred: a bar across it (it would feed back)
           if (barred.has(v)) el('line', { x1: s.x - s.r - 1.5, y1: s.y + s.r + 1.5, x2: s.x + s.r + 1.5, y2: s.y - s.r - 1.5, class: 'pool-bar' }, lg);
           const t = el('text', { x: s.x, y: s.y + s.r + 7, class: 'pool-dot-name' }, lg);
@@ -675,6 +769,17 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     askEl.querySelectorAll<HTMLElement>('[data-drop]').forEach((b) => b.addEventListener('click', () => setPicked([b.dataset.drop!], false)));
   };
 
+  /** Closes the window and opens the view of the module that makes flow `v` (a stopped flow: to switch it on). */
+  const goHome = (v: string) => {
+    const h = homeOf(idOf(v));
+    if (!h) return;
+    void import('../../../app/lower-unit-switcher').then(({ viewOfName }) => {
+      const view = viewOfName(h.view);
+      if (!view) return;
+      done();
+      location.hash = `#${view}`;
+    });
+  };
   // details and SELECT
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const link = (v: string) => `<button type="button" class="pool-link" data-go="${esc(v)}">${esc(byValue.get(v)?.label ?? v)}</button>`;
@@ -693,6 +798,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       ['GROUP', esc(s.fam)],
       ...(by === 'rack' || by === 'tape' ? [[by === 'rack' ? 'BUCKETS' : 'TAPE', esc(groupOfSpot(v))] as [string, string]] : []),
       ['ROUTE', esc(REGION_NAME[regionOf(v)])],
+      ...(r.stopped?.has(idOf(v)) ? [['STOPPED', homeOf(idOf(v)) ? `<button type="button" class="pool-link pool-home">OPEN ${esc(homeOf(idOf(v))!.bucket)}</button>` : 'NO WRITER'] as [string, string]] : []),
       ...(ch ? [['CHANNELS', esc(ch)] as [string, string]] : []),
       ...(s.kids.length ? [['MADE INTO', s.kids.map(link).join('')] as [string, string]] : []),
       ...(r.console.has(v) ? [['CONSOLE', esc(r.console.get(v)!.map((n) => `CH ${n}`).join(' · '))] as [string, string]] : []),
@@ -705,6 +811,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       <button type="button" class="pool-select"${blocked(v) ? ' disabled' : ''}>${v === current ? 'SELECTED' : barred.has(v) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${c.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
     detail.querySelector('.pool-add')?.addEventListener('click', () => setPicked([v], !picked.includes(v)));
     detail.querySelector('.pool-select')?.addEventListener('click', () => choose(v));
+    detail.querySelector('.pool-home')?.addEventListener('click', () => goHome(v));
     detail.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go!); centre(b.dataset.go!); }));
   };
   /**
@@ -796,7 +903,12 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   let moved = false;
   canvas.addEventListener('click', (e) => {
     const v = (e.target as Element).closest<SVGElement>('.pool-dot')?.dataset.v;
-    if (v) { if (e.ctrlKey || e.metaKey || e.shiftKey) setPicked([v], !picked.includes(v)); show(v); return; }
+    if (v) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) setPicked([v], !picked.includes(v));
+      else if (r.stopped?.has(idOf(v)) && homeOf(idOf(v))) { goHome(v); return; }
+      show(v);
+      return;
+    }
     if (moved) return; // the end of a drag
     // The drag holds the pointer, so the click names the canvas: look at what is under it.
     const at = document.elementFromPoint(e.clientX, e.clientY);
