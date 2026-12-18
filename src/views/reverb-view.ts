@@ -17,7 +17,7 @@
 
 import { InsertRack, type InsertFace } from '../modules/insert-rack';
 import { editTape } from '../modules/masking-tape';
-import { REVERB_FACES, REVERB_TAPES, taped, m465m, wheelDrag } from '../../Reverb.WBSps.ca/web';
+import { REVERB_FACES, REVERB_TAPES, taped, m465m, m465t, wheelDrag } from '../../Reverb.WBSps.ca/web';
 import { m426 } from '../../Pitch-Shifter.WBSps.ca/web/M426';
 import { m465e } from '../../Multi-Tap-Echo.WBSps.ca/web/M465E';
 import { m427 } from '../../Flanger.WBSps.ca/web/M427';
@@ -36,8 +36,8 @@ const RACK3: InsertFace[] = [
   ...[1, 2, 3].map((k) => taped(m428(nth('M428', k)))),
 ];
 
-/** Rack 4: five M465M mono plates, two units each: ten units. */
-const RACK4: InsertFace[] = [1, 2, 3, 4, 5].map((k) => taped(m465m(nth('M465M', k), k === 1)));
+/** Rack 4: three M465M mono plates, then two M465T stereo plates (user, 2026-12-17: "the last 2 are stereo plates"), two units each: ten units. */
+const RACK4: InsertFace[] = [...[1, 2, 3].map((k) => taped(m465m(nth('M465M', k), k === 1))), ...[1, 2].map((k) => taped(m465t(nth('M465T', k))))];
 
 /** All the faces of the REVERB view, in rack order. */
 export const REVERB_VIEW_FACES: InsertFace[] = [...REVERB_FACES, ...RACK2, ...RACK3, ...RACK4];
@@ -52,7 +52,7 @@ export class ReverbRackView {
     this.el.addEventListener('pointerdown', (e) => { wheelDrag(e); }, true);
     this.el.addEventListener('click', (e) => {
       const tp = (e.target as HTMLElement).closest<HTMLElement>('.fx-tape[data-mtape]');
-      if (tp) { e.stopPropagation(); editTape(tp, REVERB_TAPES, () => {}, 12); }
+      if (tp) { e.stopPropagation(); editTape(tp, REVERB_TAPES, () => {}, tp.closest('.ir-panel')?.querySelector('.pm-art') ? 60 : 12); } // the plates' tape: five lines
     }, true);
     return this;
   }
