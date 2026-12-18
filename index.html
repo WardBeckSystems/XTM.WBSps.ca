@@ -72,39 +72,55 @@
       window.addEventListener('hashchange', oneName); // the first listener: the views' own come after it
     })();
   </script>
-  <!-- SESSION ONLY keeps nothing (audit 2.8, #35): the page and its module repos write settings straight to
-       localStorage; with SESSION ONLY chosen every one of them lands in sessionStorage instead, so nothing is left after
-       a restart. First of all scripts, before any setting is read. Kept as they are: the consent choice and LOGIC's
-       programs (xtm.logic.*). On the switch (src/config/consent.ts → window.wbsSessionOnly) localStorage moves into
-       sessionStorage, or ALLOW MEMORY moves the session's settings back. -->
+  <!-- Nothing is kept until ALLOW MEMORY (audit 2.8 #35, review 2.5 #172): the page and its module repos write settings
+       straight to localStorage; until memory is allowed (unanswered or SESSION ONLY) every one of them lands in
+       sessionStorage instead, so nothing is left after the session. First of all scripts, before any setting is read.
+       Kept as they are: the consent choice and LOGIC's programs (xtm.logic.*), as the card under the cup says.
+       Unanswered, what an older visit kept is copied into the session and left on the disk (not wiped); SESSION ONLY
+       moves it off the disk. ALLOW MEMORY moves the session's settings back: only the keys this guard sent to the
+       session (a list in sessionStorage), not the page's own session keys. Switch: src/config/consent.ts →
+       window.wbsSessionOnly(on, keepDisk). -->
   <script>
     (function () {
       var ls, ss, P = Storage.prototype, session = false;
       try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
-      var CONSENT = 'wbs_storage_consent';
+      var CONSENT = 'wbs_storage_consent', LIST = 'wbs_guard_keys';
       var keep = function (k) { k = String(k); return k === CONSENT || k.indexOf('xtm.logic.') === 0; };
       var raw = { get: P.getItem, set: P.setItem, remove: P.removeItem, key: P.key, clear: P.clear };
       var len = Object.getOwnPropertyDescriptor(P, 'length').get;
+      var moved = {};
+      try { (JSON.parse(raw.get.call(ss, LIST) || '[]') || []).forEach(function (k) { moved[k] = 1; }); } catch (e) {}
+      var note = function (k) {
+        k = String(k); if (moved[k]) return; moved[k] = 1;
+        try { raw.set.call(ss, LIST, JSON.stringify(Object.keys(moved))); } catch (e) {}
+      };
       var away = function (st, k) { return session && st === ls && (k === undefined || !keep(k)); };
       P.getItem = function (k) { return raw.get.call(away(this, k) ? ss : this, k); };
-      P.setItem = function (k, v) { raw.set.call(away(this, k) ? ss : this, k, v); };
-      P.removeItem = function (k) { raw.remove.call(away(this, k) ? ss : this, k); };
+      P.setItem = function (k, v) { if (away(this, k)) { note(k); raw.set.call(ss, k, v); } else raw.set.call(this, k, v); };
+      P.removeItem = function (k) { if (away(this, k)) { note(k); raw.remove.call(ss, k); } else raw.remove.call(this, k); };
       P.key = function (i) { return raw.key.call(away(this) ? ss : this, i); };
       P.clear = function () { raw.clear.call(away(this) ? ss : this); };
       Object.defineProperty(P, 'length', { configurable: true, enumerable: true, get: function () { return len.call(away(this) ? ss : this); } });
       var keys = function (st) { var out = [], n = len.call(st); for (var i = 0; i < n; i++) out.push(raw.key.call(st, i)); return out; };
-      window.wbsSessionOnly = function (on) {
+      window.wbsSessionOnly = function (on, keepDisk) {
         try {
           if (on) keys(ls).forEach(function (k) {
             if (keep(k)) return;
-            if (raw.get.call(ss, k) === null) raw.set.call(ss, k, raw.get.call(ls, k));
-            raw.remove.call(ls, k);
+            if (!moved[k]) { note(k); if (raw.get.call(ss, k) === null) raw.set.call(ss, k, raw.get.call(ls, k)); }
+            if (!keepDisk) raw.remove.call(ls, k);
           });
-          else if (session) keys(ss).forEach(function (k) { raw.set.call(ls, k, raw.get.call(ss, k)); });
+          else if (session) Object.keys(moved).forEach(function (k) {
+            var v = raw.get.call(ss, k);
+            if (v === null) raw.remove.call(ls, k); else raw.set.call(ls, k, v);
+          });
+          if (!on) { moved = {}; raw.remove.call(ss, LIST); }
         } catch (e) {}
         session = !!on;
       };
-      try { if (raw.get.call(ls, CONSENT) === 'session_only') window.wbsSessionOnly(true); } catch (e) {}
+      try {
+        var c = raw.get.call(ls, CONSENT);
+        if (c !== 'allowed') window.wbsSessionOnly(true, c !== 'session_only');
+      } catch (e) {}
     })();
   </script>
   <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the

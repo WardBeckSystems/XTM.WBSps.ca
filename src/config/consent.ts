@@ -11,11 +11,15 @@
 import { CONSENT_KEY, type StorageConsentState } from './config-types';
 
 /**
- * Turns the storage guard in the head of index.html on or off.
+ * Turns the storage guard in the head of index.html on or off. `keepDisk`: copy what is kept into the session but leave
+ * it on the disk (unanswered), instead of moving it off (SESSION ONLY).
  *
- * Why: with SESSION ONLY on, the guard sends each localStorage write to sessionStorage, also writes from other files.
+ * Why: until memory is allowed, the guard sends each localStorage write to sessionStorage, also writes from other files
+ * (#172: the page promises that nothing is kept).
  */
-const setSessionOnly = (on: boolean): void => { (window as { wbsSessionOnly?: (on: boolean) => void }).wbsSessionOnly?.(on); };
+const setSessionOnly = (on: boolean, keepDisk = false): void => {
+  (window as { wbsSessionOnly?: (on: boolean, keepDisk?: boolean) => void }).wbsSessionOnly?.(on, keepDisk);
+};
 
 /**
  * Gives the stored consent: 'allowed', 'session_only' or 'prompt' (not asked yet). Gives 'session_only' when storage is blocked.
@@ -46,5 +50,6 @@ export function clearConsent(): void {
   try {
     localStorage.removeItem(CONSENT_KEY);
   } catch (_) {}
-  // The banner asks again. Until the answer comes, SESSION ONLY (if it was on) stays on and keeps nothing.
+  // Asked again. Until the answer comes, nothing more is kept: the guard is on (what was kept stays on the disk).
+  setSessionOnly(true, true);
 }

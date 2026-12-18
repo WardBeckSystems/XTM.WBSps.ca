@@ -48,7 +48,9 @@ export function installKey(wrap: HTMLElement): HTMLElement {
     const o = offers();
     key.hidden = !o.tap && !o.app && !o.mem;
     wrap.classList.toggle('has-install', !key.hidden); // the cup rises to make room
-    const title = o.tap ? `Install the ${tap!.os} audio TAP` : o.app ? 'Install page as app' : 'Allow memory: keep your settings in this browser';
+    // every offer in the name, memory too (#172: the memory question hid behind "Install the LINUX audio TAP")
+    const title = [o.tap ? `Install the ${tap!.os} audio TAP` : '', o.app ? 'Install page as app' : '',
+      o.mem ? 'Allow memory: keep your settings in this browser' : ''].filter(Boolean).join(' · ');
     key.title = title;
     key.setAttribute('aria-label', title);
   };
@@ -72,11 +74,12 @@ function toggle(key: HTMLElement, o: Offers, tap: { os: string; file: string } |
   const card = document.createElement('div');
   card.className = 'wbs-cup-card wbs-install-card';
   card.setAttribute('role', 'dialog');
-  card.setAttribute('aria-label', 'Install');
+  card.setAttribute('aria-label', o.tap || o.app ? 'Install' : 'Memory');
   card.innerHTML = `<div class="wbs-cup-title">${o.tap || o.app ? 'INSTALL' : 'MEMORY'}</div>` +
     (o.tap && tap ? `<a href="${RELEASES}/download/${tap.file}" data-install="tap">INSTALL THE ${tap.os} AUDIO TAP</a><a href="${RELEASES}" target="_blank" rel="noopener noreferrer" data-install="other">OTHER SYSTEMS</a>` : '') +
     (o.app ? '<a href="#" data-install="app">INSTALL PAGE AS APP</a>' : '') +
-    (o.mem ? '<a href="#" data-install="mem" title="Keep your calibration, meter ballistics, input routing and last settings in this browser">ALLOW MEMORY</a>' : '');
+    (o.mem ? '<a href="#" data-install="mem" title="Keep your calibration, meter ballistics, input routing and last settings in this browser">ALLOW MEMORY</a>' +
+      '<div class="wbs-install-note">UNTIL THEN NOTHING IS KEPT BUT LOGIC PROGRAMS</div>' : '');
   document.body.appendChild(card);
   const r = key.getBoundingClientRect();
   card.style.top = `${Math.round(r.bottom + 6)}px`;

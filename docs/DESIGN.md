@@ -899,10 +899,13 @@ never scraped as tallies (`data-is07-skip`).
 - **Settings is controls only:** the testimonials card left it for the foot of the GUIDES side bar
   (`src/app/testimonials.ts`). A **Theme** row heads Display for Meters (the six themes, short names), the same as a
   footer logo pushed (`switchOrCycleTab`).
-- **SESSION ONLY keeps nothing:** a guard first in `index.html`'s head sends every `localStorage` call (the page's and
-  every module repo's) to `sessionStorage` while SESSION ONLY is chosen; choosing it moves what was kept into the session
-  and clears it from the disk, ALLOW MEMORY moves the session's settings back (`src/config/consent.ts` →
-  `window.wbsSessionOnly`). Only the consent choice and LOGIC's programs (`xtm.logic.*`) stay on the disk.
+- **Nothing is kept until ALLOW MEMORY:** a guard first in `index.html`'s head sends every `localStorage` call (the
+  page's and every module repo's) to `sessionStorage` until memory is allowed, unanswered as well as SESSION ONLY (#172:
+  ZOOM, theme and route used to survive an unanswered visit). Unanswered, what an older visit kept is copied into the
+  session and left on the disk; choosing SESSION ONLY moves it off the disk; ALLOW MEMORY moves the session's settings
+  back, only the keys the guard sent to the session (`src/config/consent.ts` → `window.wbsSessionOnly`). Only the
+  consent choice and LOGIC's programs (`xtm.logic.*`) stay on the disk, and the ALLOW MEMORY card says so. The key under
+  the cup names every offer it holds, memory too. Check: `npm run test:storage-guard`.
 - **Every hidden gesture says itself** (`src/app/gesture-hints.ts`, the one list): pointer over or focus on a thing
   with a hold, right-click, double-click, Ctrl / Shift click, wheel, drag or key adds its line to the tooltip and the
   screen reader's description ("HOLD: SETTINGS", "SHIFT+CLICK: RIGHT RACK", "DOUBLE-CLICK: 0 dB", "KEY T: CLOCK" …).

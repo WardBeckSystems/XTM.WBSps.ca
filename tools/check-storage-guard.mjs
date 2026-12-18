@@ -7,7 +7,8 @@
  * dBFS minute markers.
  *
  * How: lsGet and lsSet (src/app/lamp-mode.ts) run against a localStorage that throws. Then the text of bpm-feed.ts
- * must have no direct localStorage call (it imports files with no extension, so Node cannot load it here).
+ * must have no direct localStorage call (it imports files with no extension, so Node cannot load it here). Last, the
+ * guard first in index.html runs on pretend stores: unanswered, nothing is kept between visits (#172).
  *
  * Usage: node tools/check-storage-guard.mjs (Node 22.6+ strips the TypeScript types).
  */
@@ -39,4 +40,56 @@ test('bpm-feed.ts reads and writes its key only through lsGet and lsSet', () => 
   assert.doesNotMatch(code, /localStorage\s*\./);
   assert.match(code, /lsGet\(STORE\)/);
   assert.match(code, /lsSet\(STORE, flow\)/);
+});
+
+/**
+ * Runs the storage guard first in index.html's head on two pretend stores (disk and session), as a fresh tab does.
+ * Why (#172): with the consent unanswered nothing may be kept between visits but the consent and LOGIC's programs.
+ */
+function guardTab(disk) {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const src = html.match(/<script>\s*(\(function \(\) \{\s*var ls, ss, P = Storage\.prototype[\s\S]*?)<\/script>/)[1];
+  class Storage {
+    constructor(m) { this.m = m; }
+    getItem(k) { return this.m.has(String(k)) ? this.m.get(String(k)) : null; }
+    setItem(k, v) { this.m.set(String(k), String(v)); }
+    removeItem(k) { this.m.delete(String(k)); }
+    key(i) { return [...this.m.keys()][i] ?? null; }
+    clear() { this.m.clear(); }
+    get length() { return this.m.size; }
+  }
+  const window = { localStorage: new Storage(disk), sessionStorage: new Storage(new Map()) };
+  new Function('window', 'Storage', src)(window, Storage);
+  return window;
+}
+
+test('unanswered: nothing written is kept on the disk, an older visit is read but not wiped (#172)', () => {
+  const disk = new Map([['xtm.old', '1']]);
+  const w = guardTab(disk);
+  assert.equal(w.localStorage.getItem('xtm.old'), '1');
+  w.localStorage.setItem('xtm.hoverLens', '1');
+  w.localStorage.setItem('xtm.logic.prog', 'p');
+  w.localStorage.removeItem('xtm.old');
+  assert.equal(w.localStorage.getItem('xtm.hoverLens'), '1');
+  assert.equal(w.localStorage.getItem('xtm.old'), null);
+  assert.deepEqual([...disk.keys()].sort(), ['xtm.logic.prog', 'xtm.old']);
+  const next = guardTab(disk); // next day: a new session
+  assert.equal(next.localStorage.getItem('xtm.hoverLens'), null);
+});
+
+test('ALLOW MEMORY moves only the guarded keys back; SESSION ONLY moves off the disk', () => {
+  const disk = new Map([['xtm.old', '1'], ['xtm.gone', 'g']]);
+  const w = guardTab(disk);
+  w.sessionStorage.setItem('xtm.reloadedForBuild', 'x'); // the page's own session key
+  w.localStorage.setItem('xtm.zoom', 'z');
+  w.localStorage.removeItem('xtm.gone');
+  disk.set('wbs_storage_consent', 'allowed');
+  w.wbsSessionOnly(false);
+  assert.deepEqual(Object.fromEntries(disk), { 'xtm.old': '1', 'xtm.zoom': 'z', wbs_storage_consent: 'allowed' });
+  w.localStorage.setItem('xtm.after', 'a');
+  assert.equal(disk.get('xtm.after'), 'a');
+  disk.set('wbs_storage_consent', 'session_only');
+  const s = guardTab(disk);
+  assert.equal(s.localStorage.getItem('xtm.zoom'), 'z');
+  assert.deepEqual([...disk.keys()], ['wbs_storage_consent']);
 });

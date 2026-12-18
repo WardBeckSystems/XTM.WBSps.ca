@@ -4,8 +4,10 @@
  *
  * No banner asks on arrival any more (user, 2026-12-17: "every time i go to a domain within the team of apps the prompts
  * are overwhelming"; each family domain has its own storage, so each asked again). A page starts SESSION ONLY in
- * effect (nothing is kept), and ALLOW MEMORY is a line in the card of the key under the coffee cup
- * (src/views/install-key.ts). Settings keeps ALLOW, SESSION ONLY and RESET.
+ * effect: until ALLOW MEMORY, the storage guard first in index.html sends every localStorage write to the session, so
+ * nothing is kept but the consent itself and LOGIC's programs (xtm.logic.*), as the card says (#172). ALLOW MEMORY is a
+ * line in the card of the key under the coffee cup (src/views/install-key.ts). Settings keeps ALLOW, SESSION ONLY and
+ * RESET.
  *
  * Why it is a separate file: the consent is one job, and src/app.ts starts it. Used by: src/app.ts.
  */
@@ -69,7 +71,7 @@ export function initConsentBanner(ctx: AppContext): void {
         consentStatusText.textContent = 'SESSION ONLY';
         consentStatusText.style.color = '#eab308';
       } else {
-        consentStatusText.textContent = 'PROMPTING...';
+        consentStatusText.textContent = 'NOT ASKED: NOTHING KEPT';
         consentStatusText.style.color = '#38bdf8';
       }
     }
