@@ -912,7 +912,10 @@ never scraped as tallies (`data-is07-skip`).
   A new gesture gets its line there.
 - **Keyboard alone:** a model number that holds (`data-hold`, tabbable: the FILTERS / DYNAMICS / REVERB modules, M470R,
   M752R) opens with Enter or Space as with the hold, and the keyboard lands on the panel's CLOSE; an INPUT key's picker
-  opens with the Menu key or Shift+F10. A bucket's redraw keeps the keyboard's place.
+  opens with the Menu key or Shift+F10. A bucket's redraw keeps the keyboard's place. Each routing grid is ONE Tab
+  stop (`role="grid"`, a roving tabindex, `WebRouter/src/grid-keys.ts`, #180): ←/→ along an input's row, ↑/↓ down an
+  output (its OFF and tape on top), Home/End the row's ends, Ctrl+Home/End the grid's; Tab comes back to the key last
+  used. The model numbers in it stay Tab stops of their own (Enter: the circuit board).
 - **Reach and sight:** a ring (`--focus-ring`) on everything the keyboard reaches, the masking tape, monitor knob,
   routing console's selects and `.wbs-key` included (`css/components/a11y.css`); unlit key legends `#a3aebd` (7:1 on
   the cap, 4.6:1 at its lightest); chrome keys drawn under 24 px get a clear 24 px pad; `prefers-reduced-motion` stops

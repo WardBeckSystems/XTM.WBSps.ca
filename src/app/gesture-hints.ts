@@ -11,6 +11,7 @@
  * The keyboard:
  * - Enter or Space on a model number opens its circuit board (src/modules/module-page.ts).
  * - The Menu key (or Shift+F10) is a right-click. Thus the picker of an INPUT key opens from the keyboard.
+ * - A routing grid is one Tab stop; the arrows move inside it (WebRouter/src/grid-keys.ts).
  *
  * Used by: src/app.ts.
  */
@@ -22,6 +23,7 @@
 const HINTS: [string, string | ((el: Element) => string)][] = [
   [':is(.wbs-mod-top, .dv-m498-top) > span:last-child:not(:first-child)', 'HOLD or ENTER: THE CIRCUIT BOARD'],
   [':is(.wbs-mod-top, .dv-m498-top) > span:first-child', 'HOLD: POP OUT THE MODULE OR ITS BUCKET'],
+  ['.wr-grid :is(.wr-matrix-btn, .wr-fb-btn, .dm-select, [data-mtape])', 'ARROWS: MOVE IN THE GRID (ONE TAB STOP)'],
   ['[data-btn^="INPUT_"]', 'HOLD, RIGHT-CLICK or MENU KEY: CHOOSE ITS INPUT'],
   ['#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob', 'DRAG or WHEEL: TURN · CTRL+CLICK: 0'],
   ['.xtm-monitor-knob', 'DRAG UP / DOWN, WHEEL or ARROWS: TURN · SHIFT: FINE · DOUBLE-CLICK: AS IT STARTS'],
