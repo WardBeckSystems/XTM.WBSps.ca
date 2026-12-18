@@ -71,7 +71,8 @@ test('racks: the page builds both racks; every request goes to its own origin, a
   };
   // jsdom has no fetch classes: the page's fetch hook (src/core/local-network.ts) needs them.
   Object.assign(w, { Request, Response, Headers });
-  const code = /<script type="module">([\s\S]*)<\/script>/.exec(html)[1];
+  // A classic script has no import.meta (vite's preload helper reads import.meta.url): the page's own address stands in.
+  const code = /<script type="module">([\s\S]*)<\/script>/.exec(html)[1].replace(/\bimport\.meta\b/g, `({ url: ${JSON.stringify(`${TAP}/tap`)} })`);
   // The page's timers keep running until the window closes: close it even when an assert fails.
   try {
   w.eval(code);

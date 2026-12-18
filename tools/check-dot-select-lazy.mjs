@@ -17,6 +17,7 @@
  */
 import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
+import { placementListing } from './placement-listing-plugin.mjs';
 
 const dom = new JSDOM('<!DOCTYPE html><body></body>', { pretendToBeVisual: true, url: 'http://localhost/' });
 const w = dom.window;
@@ -43,7 +44,10 @@ w.clearInterval = (id) => { timers.delete(id); };
 /** Runs each running interval one time. */
 const poll = () => timers.forEach((fn) => fn());
 
-const out = await build({ input: 'src/views/xtm/lib/dot-select.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
+// What the build of the page gives the file's imports: the light list of the places (virtual:placement-listing), and no
+// stylesheet (src/app/view-wait.ts imports one; jsdom has no layout, and rolldown bundles no CSS). One file: no chunks to import.
+const noCss = { name: 'no-css', load: (id) => (id.endsWith('.css') ? { code: '', moduleType: 'js' } : null) };
+const out = await build({ input: 'src/views/xtm/lib/dot-select.ts', plugins: [placementListing(process.cwd()), noCss], write: false, output: { format: 'esm', codeSplitting: false }, logLevel: 'silent' });
 const { initDotSelects, setSelect } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;

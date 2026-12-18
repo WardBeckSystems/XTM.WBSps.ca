@@ -26,6 +26,8 @@ const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
  */
 const ALLOWED = new Map([
   // filled in as the modularity work finds them: '<from> -> <to>': 'reason'
+  ['Studio-Clock.WBSps.ca -> LTC.WBSps.ca', 'the clocks read the house time code through the LTC reader (ltc, TCR) until it moves into the shell'],
+  ['Time-Frame.WBSps.ca -> LTC.WBSps.ca', 'TIME FRAME compares against the LTC reader and its speaker (ltc, TCR, ltc-speaker) until they move into the shell'],
 ]);
 
 /** The submodules' folders, from .gitmodules. Why: only these are module repositories; src/ is the shell. */
@@ -82,12 +84,22 @@ console.log(`${mods.length} module repositories, ${found.length} imports between
 const TAP_LITERAL = /https?:\/\/(localhost|127\.0\.0\.1):8467\b/;
 /** The one file that may hold the Tap address. */
 const TAP_BASE = join('src', 'core', 'tap-base.ts');
+/**
+ * Files whose words to read name the Tap's address, with the reason. Why: a sentence that tells someone to open
+ * http://localhost:8467/ is not a call; only a literal inside a sentence of these files (a space before it in the same
+ * string) passes, so a fetch to the address is still found there.
+ */
+const TAP_WORDS = new Map([
+  [join('src', 'app', 'settings-modules.ts'), 'the install steps of the DOWNLOADS module (where to open the Tap)'],
+]);
+const IN_SENTENCE = /['"`][^'"`]*\s[^'"`]*https?:\/\/(localhost|127\.0\.0\.1):8467\b/;
 let literals = 0;
 for (const f of [...tsFiles(join(ROOT, 'src')), ...mods.flatMap((m) => tsFiles(join(ROOT, m)))]) {
   if (relative(ROOT, f) === TAP_BASE) continue;
   readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
     const t = line.trim();
     if (t.startsWith('*') || t.startsWith('//') || t.startsWith('/*') || !TAP_LITERAL.test(line)) return;
+    if (TAP_WORDS.has(relative(ROOT, f)) && IN_SENTENCE.test(line)) return;
     literals++;
     console.log(`TAP ADDRESS  ${relative(ROOT, f)}:${i + 1}: use tapBase() from src/core/tap-base.ts`);
   });

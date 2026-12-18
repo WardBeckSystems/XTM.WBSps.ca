@@ -1,5 +1,7 @@
 # Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 # XTM CI: types, themes, languages, the build, and every module repo's test (links + headless view).
+# Order: the build first (a fault in a check never hides it), then the checks side by side on it (faces, the npm test list),
+# then the module cards last: their wording faults fail the run, but never stop the build or the faces (#178, #182).
 # The Rust half of each module is tested in the Audio Tap's CI; there is no Tap here, so --no-rust --no-api.
 name: CI
 on:
@@ -38,19 +40,6 @@ jobs:
         run: npx tsc --noEmit
       - name: Themes
         run: npm run check:themes
-      - name: Layout reads (#40; a warning for now, the self-test and the read/write queues must pass)
-        run: node tools/check-layout-reads.mjs --self-test --all && node tools/check-frame-batch.mjs
-      - name: No made-up readings on the meters and in the CSV (#165)
-        run: npm run test:no-made-up-levels
-      - name: Page-wide :has() rules (#76)
-        run: node tools/check-page-has.mjs --self-test
-      # Every module face has a card (module.json), and every guide follows the rule (docs/MODULE-PCB.md, #163, #166)
-      - name: Module cards (the self-test, the cards, the guides; no network)
-        run: npm run test:module-cards
-      - name: Module cards (each link on GitHub is public and has its path)
-        run: node tools/check-module-cards.mjs --external
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - name: Languages
         run: node Rosetta.WBSps.ca/tools/check-rosetta.mjs
       - name: Build
@@ -72,7 +61,7 @@ jobs:
     strategy:
       fail-fast: false   # each check says its own result
       matrix:
-        part: [modules, looks, boards, pages]
+        part: [modules, looks, boards, pages, units]
     name: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v7
@@ -94,6 +83,11 @@ jobs:
         with:
           name: build
           path: /tmp/build
+      # The whole npm test list but the module cards (package.json test:units; the cards run last, in the cards job): the
+      # meter maths, the layout reads (#40), no made-up readings (#165), the page-wide :has() rules (#76) ... (#182)
+      - name: npm test (every check of the list, Tap stubbed)
+        if: ${{ !cancelled() && matrix.part == 'units' }}
+        run: npm run test:units
       - name: Module tests (links + headless view + golden snapshots of the faces)
         if: ${{ !cancelled() && matrix.part == 'modules' }}
         run: node tools/module-test.mjs --all --no-rust --no-api --golden --build /tmp/build --scratch /tmp/module-test
@@ -104,9 +98,9 @@ jobs:
         run: |
           node tools/check-looks.mjs --dir /tmp/build
           node tools/check-looks.mjs --dir /tmp/build --check refit --reduced-motion
-      - name: Module cards (every face has a card, the words of each guide are on its face; Tap blocked)
+      - name: The names on the M456 set (none covers another, none cut; Tap blocked)
         if: ${{ !cancelled() && matrix.part == 'pages' }}
-        run: node tools/check-module-cards.mjs --dir /tmp/build
+        run: npm run test:set-labels -- --dir /tmp/build
       - name: Circuit boards (hold every module in every view; XTM#164)
         if: ${{ !cancelled() && matrix.part == 'boards' }}
         run: npm run test:module-pcb -- --dir /tmp/build --looks wbs-ca
@@ -140,3 +134,35 @@ jobs:
           name: module-test
           path: /tmp/module-test
           retention-days: 7
+
+  # The module cards last (#178): after the build and the faces, so a wording fault never hides them; it still fails the run.
+  # Every module face has a card (module.json), and every guide follows the rule (docs/MODULE-PCB.md, #163, #166).
+  cards:
+    needs: [check, faces]
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24   # npm 11, which wrote package-lock.json
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: /tmp/build
+      - name: Module cards (the self-test, the cards, the guides; no network)
+        run: npm run test:module-cards
+      - name: Module cards (each link on GitHub is public and has its path)
+        if: ${{ !cancelled() }}
+        run: node tools/check-module-cards.mjs --external
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Module cards (every face has a card, the words of each guide are on its face; Tap blocked)
+        if: ${{ !cancelled() }}
+        run: node tools/check-module-cards.mjs --dir /tmp/build
