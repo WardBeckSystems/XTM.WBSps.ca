@@ -111,9 +111,15 @@ function thanks(): void {
   t.setAttribute('role', 'status');
   t.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div>';
   document.body.appendChild(t);
+  // then ENTER CONSOLE NAME: the console is saved under it in the TAP's database, like a project (user, 2026-12-17:
+  // "there is a thank you and ENTER CONSOLE NAME", "this SHALL be a databased console"); then the wall of fame
+  const wall = (): void => { void import('../app/settings-modules').then((s) => s.showWallOfFame()); };
   setTimeout(() => {
     t.remove();
-    void import('../app/settings-modules').then((s) => s.showWallOfFame());
+    void Promise.all([import('./xtm/lib/dot-keyboard'), import('../config/consoles')]).then(([kb, db]) => kb.openDotKeyboard({
+      title: 'ENTER CONSOLE NAME', value: db.consoleName(), max: db.NAME_MAX,
+      done: (name) => { if (name.trim()) void db.saveConsole(name.trim()).then((err) => { if (err) console.warn('console', err); }); wall(); },
+    }));
   }, 2600);
 }
 
