@@ -431,7 +431,7 @@ function downloads(b: HTMLElement, line: string, dls: HTMLAnchorElement[], own: 
   scr.className = 'dm-name set-read set-line';
   setDotName(scr, line, Math.max(8, line.length), 'red');
   b.append(scr);
-  const os = (a: HTMLAnchorElement) => (/linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
+  const os = (a: HTMLAnchorElement) => (a.classList.contains('tap-dl-docker') ? 'DOCKER' : /linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
   const ok = keys(b, dls.map((a) => [a, os(a)] as [HTMLElement, string]));
   dls.forEach((a) => { const me = os(a) === mySystem(); a.classList.toggle('active', me); if (me) a.title = `${a.title || os(a)} (this computer)`; });
   keys(b, own);
@@ -454,6 +454,18 @@ const HOW: Record<string, { cmd: string; info: string[] }> = {
       'Then it shows one list of every change (packages, services, firewall): Enter installs it as marked. It asks for your password once (sudo).',
       'The Tap starts at once and at each sign-in: http://localhost:8467/',
       'To remove it: ward-beck-audio-tap-uninstall',
+    ],
+  },
+  // the Tap and the XTM in one container (user, 2026-12-18: "a download option that puts everything into a docker
+  // container to run with the tap", "so windows linux docker"): the :site image, built for every release (docker.yml)
+  DOCKER: {
+    cmd: 'mkdir -p /dev/shm/mxl\ndocker run -d --name wbs-tap --restart unless-stopped --network host \\\n  --user "$(id -u):$(id -g)" --group-add audio --device /dev/snd \\\n  --security-opt apparmor=unconfined \\\n  -e XDG_RUNTIME_DIR=/run/user/$(id -u) -e PULSE_SERVER=unix:/run/user/$(id -u)/pulse/native \\\n  -e DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket \\\n  -v /run/user/$(id -u)/pulse:/run/user/$(id -u)/pulse \\\n  -v /run/user/$(id -u)/pipewire-0:/run/user/$(id -u)/pipewire-0 \\\n  -v /dev/shm/mxl:/dev/shm/mxl -v /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \\\n  ghcr.io/wardbecksystems/ward-beck-audio-tap:site',
+    info: [
+      'Everything in one container: the Audio Tap and this console (the XTM), for Linux x86_64 and ARM64.',
+      'In a terminal, as the user whose desktop plays the sound (the Tap drives that sound server).',
+      'It shares the computer\'s network (multicast, :8467), its sound server, /dev/shm/mxl and /dev/snd.',
+      'Then open http://localhost:8467/ : the console, served by the container; the Tap\'s own page is /tap.',
+      'To stop it: docker stop wbs-tap. To update: docker pull the image, docker rm -f wbs-tap, run it again.',
     ],
   },
   WINDOWS: {
@@ -510,7 +522,7 @@ function defs(): Def[] {
   const plugRow = Array.from(document.querySelectorAll('.audio-card .drawer-row')).find((r) => /plug-ins/i.test(r.textContent ?? '')) ?? null;
   const plugDl = plugRow?.nextElementSibling;
   const dl = (r: Element | null | undefined) => Array.from(r?.querySelectorAll<HTMLAnchorElement>('a.tap-dl') ?? []);
-  const os = (a: HTMLAnchorElement) => (/linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
+  const os = (a: HTMLAnchorElement) => (a.classList.contains('tap-dl-docker') ? 'DOCKER' : /linux/i.test(a.href) ? 'LINUX' : /mac/i.test(a.href) ? 'MACOS' : 'WINDOWS');
   return [
     // ── CONSOLE ── what people say first (user, 2026-12-13: "the testimonials become the first module"; testimonials.ts fills it)
     { no: 'M5210', name: 'QUOTES', foot: 'QUOTES', units: 2, find: 'testimonials what people say quotes comments version build update', page: 'CONSOLE',
@@ -565,7 +577,7 @@ function defs(): Def[] {
     // ── TAP: one DOWNLOADS module (the Audio Tap, then the plug-ins) and one TAP module (the sound server, then the
     // install profile) (user, 2026-12-13: "the downloads should be one module", "and the tap should be another with
     // server and profile") ──
-    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 2, find: 'ward-beck audio tap download install uninstall linux macos windows releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
+    { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 2, find: 'ward-beck audio tap download install uninstall linux macos windows docker container releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
       also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
       fill: (b) => {
         const tap = downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
