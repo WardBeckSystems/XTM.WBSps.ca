@@ -8,7 +8,13 @@
  * logo clicked does what its own key always did (a new theme; again: the next meter scale, MXL the next language,
  * APK.audio the next rack theme; CTRL: background). A reader who asks for less motion gets a drum that turns only by hand.
  * Why: eight logos took a third of the bar from the keys.
+ *
+ * The order is index.html's (user, 2026-12-18): the .ca logos, APK.audio, MXL, the .com logos, then MXL and APK.audio
+ * again, round. The second MXL and APK.audio are made here (TWINS), so only the turning loop shows them twice.
  */
+
+/** The keys shown twice, in the order their copies close the loop. */
+const TWINS = ['btnMxl', 'btnApk'];
 
 /** The theme a logo's key picks: its switchOrCycleTab('…') argument. */
 const modeOf = (b: HTMLElement) => /switchOrCycleTab\('([^']+)'/.exec(b.getAttribute('onclick') ?? '')?.[1] ?? '';
@@ -37,6 +43,13 @@ export function initLogoLoop(): void {
   const box = document.querySelector<HTMLElement>('.drawer-toggle-right');
   // a lone panel moves the logos down its right edge instead (lower-unit-switcher.ts PANEL)
   if (!box || document.documentElement.classList.contains('xtm-panel')) return;
+  for (const id of TWINS) {
+    const k = document.getElementById(id);
+    if (!k || k.parentElement !== box) continue;
+    const c = k.cloneNode(true) as HTMLElement;
+    c.id = `${id}2`;
+    box.append(c);
+  }
   const keys = [...box.querySelectorAll<HTMLElement>(':scope > .footer-style-btn')];
   if (keys.length < 2) return;
   const n = keys.length;
