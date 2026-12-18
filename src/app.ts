@@ -382,6 +382,8 @@ export async function initApp(): Promise<void> {
   mountLazy(touchpanelStageEl, () => import('../Touch-Panel-Builder.WBSps.ca/web'), (m, el) => new m.TouchPanelView(el).build());
   const rpcStageEl = document.getElementById('rpcStage');
   mountLazy(rpcStageEl, () => import('../RPC.WBSps.ca/web'), (m, el) => new m.RpcView(el).build());
+  // the OBS bucket: the plugin's download and the link (Ward-Beck-OBS-Plugin/web)
+  mountLazy(document.getElementById('obsStage'), () => import('../Ward-Beck-OBS-Plugin/web'), (m, el) => new m.ObsView(el).build());
   const sprocketsStageEl = document.getElementById('sprocketsStage');
   mountLazy(sprocketsStageEl, () => import('../Sprockets.WBSps.ca/web'), (m, el) => new m.SprocketsView(el).build());
   const scanalyzersStageEl = document.getElementById('scanalyzersStage');

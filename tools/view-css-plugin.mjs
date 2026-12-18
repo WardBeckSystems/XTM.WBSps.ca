@@ -61,6 +61,7 @@ export const VIEW_CSS = [
   { css: 'Stream-Deck.WBSps.ca/web/streamdeck.css', dir: 'Stream-Deck.WBSps.ca/web' },
   { css: 'Touch-Panel-Builder.WBSps.ca/web/touchpanel.css', dir: 'Touch-Panel-Builder.WBSps.ca/web' },
   { css: 'RPC.WBSps.ca/web/rpc.css', dir: 'RPC.WBSps.ca/web' },
+  { css: 'Ward-Beck-OBS-Plugin/web/obs.css', dir: 'Ward-Beck-OBS-Plugin/web' },
   { css: 'Statebase.WBSps.ca/web/statebase.css', dir: 'Statebase.WBSps.ca/web', skip: ['statebase.ts'] },
   { css: 'NMOS-IS-04.WBSps.ca/web/is04.css', dir: 'NMOS-IS-04.WBSps.ca/web' },
   { css: 'NMOS-IS-12.WBSps.ca/web/is12.css', dir: 'NMOS-IS-12.WBSps.ca/web' },

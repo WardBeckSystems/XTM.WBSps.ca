@@ -238,3 +238,6 @@
 [submodule "Studio-Clock.WBSps.ca"]
 	path = Studio-Clock.WBSps.ca
 	url = https://github.com/WardBeckSystems/M752C-Studio-Clock.WBSps.ca.git
+[submodule "Ward-Beck-OBS-Plugin"]
+	path = Ward-Beck-OBS-Plugin
+	url = https://github.com/WardBeckSystems/Ward-Beck-OBS-Plugin.git
