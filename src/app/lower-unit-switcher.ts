@@ -501,14 +501,13 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
   // NMOS EXPLORER first (user, 2026-12-14: "MXL explorer should be duplicated into nmos as a whole new rack")
   ['NMOS', ['nmosexplorer']],
-  // OBS a drop-up of its own between NMOS and CONTROL (user, 2026-12-17: "OBS needs its own drop up", "a module that
-  // presents the OBS downloader to tie the console into OBS", "right of nmos", "to the left of control")
-  ['OBS', ['obs']],
   // the DISCOVERY bay's control-protocol tabs, a drop-up of their own right after NMOS (user, 2026-12-12: "should be
   // under a new group called Control", "right after NMOS"): EMBER+, SNMP, SMPTE ST 2138, filled as the bay lays out;
   // and the STREAM DECK rack (user, 2026-12-12: "under control, I would like a new rack called STREAM DECK"), and RPC
   // (user, 2026-12-12: "a control rack created called RPC … the remote procedure calls for all of the IS-12 parameters")
-  ['CONTROL', ['streamdeck', 'rpc']],
+  // OBS one page, so a key in CONTROL, not a drop-up of its own (user, 2026-12-17: "OBS has one page and it should be
+  // under control"; it was its own drop-up between NMOS and CONTROL)
+  ['CONTROL', ['streamdeck', 'rpc', 'obs']],
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
