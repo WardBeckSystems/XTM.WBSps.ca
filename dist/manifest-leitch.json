@@ -1,0 +1,26 @@
+{
+  "name": "LEITCHclocks.com",
+  "short_name": "LEITCHclocks.com",
+  "description": "LEITCH CLOCKS: LED and analog studio clocks and SMPTE timecode readers, each sending LTC and ANC",
+  "start_url": "./#clocks",
+  "display": "standalone",
+  "background_color": "#050506",
+  "theme_color": "#229ed9",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-leitch-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-leitch-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "scope": "./"
+}

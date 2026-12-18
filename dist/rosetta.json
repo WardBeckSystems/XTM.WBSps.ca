@@ -2160,10 +2160,10 @@
    "en": "quote"
   },
   {
-   "en": "rack"
+   "en": "bucket"
   },
   {
-   "en": "racks"
+   "en": "buckets"
   },
   {
    "en": "radio"
@@ -4375,6 +4375,122 @@
   },
   {
    "en": "kit"
+  },
+  {
+   "en": "link"
+  },
+  {
+   "en": "control"
+  },
+  {
+   "en": "viewer"
+  },
+  {
+   "en": "provider"
+  },
+  {
+   "en": "target"
+  },
+  {
+   "en": "nodes"
+  },
+  {
+   "en": "resource"
+  },
+  {
+   "en": "resources"
+  },
+  {
+   "en": "spring"
+  },
+  {
+   "en": "plate"
+  },
+  {
+   "en": "defects"
+  },
+  {
+   "en": "blocks"
+  },
+  {
+   "en": "pages"
+  },
+  {
+   "en": "text"
+  },
+  {
+   "en": "sender"
+  },
+  {
+   "en": "caption"
+  },
+  {
+   "en": "captions"
+  },
+  {
+   "en": "learning"
+  },
+  {
+   "en": "downloads"
+  },
+  {
+   "en": "quotes"
+  },
+  {
+   "en": "reverb"
+  },
+  {
+   "en": "echo"
+  },
+  {
+   "en": "crosstalk"
+  },
+  {
+   "en": "canceller"
+  },
+  {
+   "en": "metadata"
+  },
+  {
+   "en": "SAP",
+   "name": true
+  },
+  {
+   "en": "MDS",
+   "name": true
+  },
+  {
+   "en": "DID NOT LOAD"
+  },
+  {
+   "en": "TRY AGAIN"
+  },
+  {
+   "en": "archive"
+  },
+  {
+   "en": "code"
+  },
+  {
+   "en": "back end"
+  },
+  {
+   "en": "card edge"
+  },
+  {
+   "en": "new module"
+  },
+  {
+   "en": "not routed"
+  },
+  {
+   "en": "no meter"
+  },
+  {
+   "en": "messages"
+  },
+  {
+   "en": "not listed"
   }
  ],
  "sentences": [
@@ -4409,17 +4525,26 @@
   "A new wrapped stream goes on both",
   "A second a degree: a turn is six minutes, each meridian that second's loudest (kept five minutes, so the last #° stays dark)",
   "ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow",
+  "M#S Bit Spitter Flow",
   "ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow #.Equalized",
+  "M#S Bit Spitter Flow #.Equalized",
   "ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow #.Equalized off",
+  "M#S Bit Spitter Flow #.Equalized off",
   "ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow off",
+  "M#S Bit Spitter Flow off",
   "ABS-# Bit Spitter (# ch, # kHz) (#)",
+  "M#S Bit Spitter (# ch, # kHz) (#)",
   "ABS-# Bit Spitter Arpeggio (# ch) (#) · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)",
+  "M#M Bit Spitter Arpeggio (# ch) (#) · DUCKER: an interrupt, heard over the program; while it talks the program goes half way down (back up in the FADE TIME)",
   "ABS-# Bit Spitter Arpeggio (# ch) · #d",
+  "M#M Bit Spitter Arpeggio (# ch) · #d",
   "ADD the picked file at the end of the playlist",
   "AES #/# LINE FAULT: the list",
   "AES #/# SOURCE: the list",
   "AES# ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow #.Equalized → #.#:# (TTL #, source #.#)\nL# · # Hz · # ch · # ms · PT # · SAP silent\nOff: TX starts it (multicast on the network)",
+  "AES# M#S Bit Spitter Flow #.Equalized → #.#:# (TTL #, source #.#)\nL# · # Hz · # ch · # ms · PT # · SAP silent\nOff: TX starts it (multicast on the network)",
   "AES# ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow → #.#:# (TTL #, source #.#)\nL# · # Hz · # ch · # ms · PT # · SAP silent\nOff: TX starts it (multicast on the network)",
+  "AES# M#S Bit Spitter Flow → #.#:# (TTL #, source #.#)\nL# · # Hz · # ch · # ms · PT # · SAP silent\nOff: TX starts it (multicast on the network)",
   "AES# Bit Spitter # ch # kHz → #.#:# (TTL #, source #.#)\nL# · # Hz · # ch · # ms · PT # · SAP silent\nOff: TX starts it (multicast on the network)",
   "AES# Bit Spitter # ch → #.#:# (TTL #, source #.#)\nL# · # Hz · # ch · # ms · PT # · SAP silent\nOff: TX starts it (multicast on the network)",
   "AES# Bit Spitter Arpeggio # ch → #.#:# (TTL #, source #.#)\nL# · # Hz · # ch · # ms · PT # · SAP silent\nOff: TX starts it (multicast on the network)",
@@ -4444,12 +4569,12 @@
   "AES# off: #.#:# · L# · # kHz · # ch · # ms",
   "AES# on the network (SAP + Bonjour)",
   "AES# on the wire: #.#:# · L# · # kHz · # ch · # ms",
-  "APK.audio - Switch to the APK style: two racks, orange",
+  "APK.audio - Switch to the APK style: two buckets, orange",
   "ARENA: in the round; the angle round the centre is where a position is heard from, how far from the centre how much only there, how tall how loud",
   "AUX #: PRE (lit) before the fader, PST after it",
   "Announce the outputs on RAVENNA (Bonjour + RTSP)",
   "Announce the outputs on SAP (#.#:#)",
-  "Arpeggio (ABS-# Bit Spitter arpeggio: an #-channel song on its own flow and transmitter)",
+  "Arpeggio (M#M Bit Spitter arpeggio: an #-channel song on its own flow and transmitter)",
   "Audio pipeline signal flow: ALSA to PipeWire to MXL to network AoIP",
   "Automatic (Classic Broadcast Black PPM)",
   "Automatic (Matched to Lighting Tone)",
@@ -4468,7 +4593,7 @@
   "Bit Buddy to Network loop out",
   "Bit Buddy to POD-# # / # Hz",
   "Bit Buddy to POD-# # kHz",
-  "Bit Buddy — ABS-# Bit Spitter\nAlways listening: its meter shows the source. Click to play it.",
+  "Bit Buddy — M#S Bit Spitter\nAlways listening: its meter shows the source. Click to play it.",
   "Bit Buddy → Bit Spitter",
   "Bit Buddy → Meter Input #",
   "Bit Buddy → MoIP loop out",
@@ -4528,9 +4653,9 @@
   "CHANNEL B: the EXTERNAL input",
   "CHANNEL B: the M#s' bus B",
   "COMP (# dB or more)",
-  "COMPRESSOR insert: M# (COMPRESSOR rack), after the filter",
-  "COMPRESSOR insert: M#B (COMPRESSOR rack), after the filter",
-  "COMPRESSOR insert: M#B.# (COMPRESSOR rack), after the filter",
+  "COMPRESSOR insert: M# (COMPRESSOR bucket), after the filter",
+  "COMPRESSOR insert: M#B (COMPRESSOR bucket), after the filter",
+  "COMPRESSOR insert: M#B.# (COMPRESSOR bucket), after the filter",
   "CUE sends PROGRAM (click: choose its input)",
   "CUE: PROGRAM down this line",
   "Change: how much the spectrum moved since the moment before",
@@ -4546,61 +4671,61 @@
   "Compressor (M# Compressor - Limiter, M# Noise Gate on any router input)",
   "Connect the dots: each moment’s bands joined into a line",
   "Copy AES# SDP (ts-refclk names the PTP leader)",
-  "Copy AES# SDP for MXL#-# · #-Channel Diagonal",
-  "Copy AES# SDP for MXL#-# · #-Channel ID #–# Hz",
-  "Copy AES# SDP for MXL#-# · Bit Spitter",
-  "Copy AES# SDP for MXL#-# · Bit Spitter # ch",
-  "Copy AES# SDP for MXL#-# · Bit Spitter # ch, # kHz",
-  "Copy AES# SDP for MXL#-# · Bit Spitter Arpeggio # ch",
-  "Copy AES# SDP for MXL#-# · LTC # TAI",
-  "Copy AES# SDP for MXL#-# · LTC # UTC",
-  "Copy AES# SDP for MXL#-# · M#",
-  "Copy AES# SDP for MXL#-# · M#A",
-  "Copy AES# SDP for MXL#-# · M#B",
-  "Copy AES# SDP for MXL#-# · M#B.#",
-  "Copy AES# SDP for MXL#-# · MoIP loop out",
-  "Copy AES# SDP for MXL#-# · Network loop out",
-  "Copy AES# SDP for MXL#-# · POD-# # / # Hz",
-  "Copy AES# SDP for MXL#-# · POD-# # kHz",
-  "Copy AES# SDP for MXL#-# · Repeater",
-  "Copy MXL flow ID for MXL#-# · #-Channel Diagonal",
-  "Copy MXL flow ID for MXL#-# · #-Channel ID #–# Hz",
-  "Copy MXL flow ID for MXL#-# · Bit Spitter",
-  "Copy MXL flow ID for MXL#-# · Bit Spitter # ch",
-  "Copy MXL flow ID for MXL#-# · Bit Spitter # ch, # kHz",
-  "Copy MXL flow ID for MXL#-# · Bit Spitter Arpeggio # ch",
-  "Copy MXL flow ID for MXL#-# · LTC # TAI",
-  "Copy MXL flow ID for MXL#-# · LTC # UTC",
-  "Copy MXL flow ID for MXL#-# · M#",
-  "Copy MXL flow ID for MXL#-# · M#A",
-  "Copy MXL flow ID for MXL#-# · M#A.#",
-  "Copy MXL flow ID for MXL#-# · M#B",
-  "Copy MXL flow ID for MXL#-# · M#B.#",
-  "Copy MXL flow ID for MXL#-# · MoIP loop out",
-  "Copy MXL flow ID for MXL#-# · Network loop out",
-  "Copy MXL flow ID for MXL#-# · POD-# # / # Hz",
-  "Copy MXL flow ID for MXL#-# · POD-# # kHz",
-  "Copy MXL flow ID for MXL#-# · Repeater",
-  "Copy MXL flow ID wbs-flow-#ch-diagonal\n\nMXL flow     MXL#-# · #-Channel Diagonal\nFlow ID      wbs-flow-#ch-diagonal\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-#ch-diagonal/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-#ch-diagonal/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-#ch-diagonal/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-#ch-diagonal/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-#ch-id\n\nMXL flow     MXL#-# · #-Channel ID #–# Hz\nFlow ID      wbs-flow-#ch-id\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-#ch-id/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-#ch-id/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-#ch-id/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-#ch-id/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-bit-spitter\n\nMXL flow     MXL#-# · Bit Spitter\nFlow ID      wbs-flow-bit-spitter\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-bit-spitter-#\n\nMXL flow     MXL#-# · Bit Spitter # ch\nFlow ID      wbs-flow-bit-spitter-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-bit-spitter-#-#k\n\nMXL flow     MXL#-# · Bit Spitter # ch, # kHz\nFlow ID      wbs-flow-bit-spitter-#-#k\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-#-#k/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-bit-spitter-#-#k#\n\nMXL flow     MXL#-# · Bit Spitter # ch, # kHz\nFlow ID      wbs-flow-bit-spitter-#-#k#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-#-#k#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k#/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-bit-spitter-arp\n\nMXL flow     MXL#-# · Bit Spitter Arpeggio # ch\nFlow ID      wbs-flow-bit-spitter-arp\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-arp/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-arp/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-arp/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-arp/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-master-stereo\n\nMXL flow     MXL#-# · Repeater\nFlow ID      wbs-flow-master-stereo\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-master-stereo/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-master-stereo/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-master-stereo/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-master-stereo/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-ref-tone\n\nMXL flow     MXL#-# · POD-# # kHz\nFlow ID      wbs-flow-ref-tone\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-ref-tone/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-ref-tone/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-ref-tone/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-ref-tone/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-flow-ref-tone-low\n\nMXL flow     MXL#-# · POD-# # / # Hz\nFlow ID      wbs-flow-ref-tone-low\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-ref-tone-low/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-ref-tone-low/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-ref-tone-low/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-ref-tone-low/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-ltc-#-tai\n\nMXL flow     MXL#-# · LTC # TAI\nFlow ID      wbs-ltc-#-tai\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-ltc-#-tai/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-ltc-#-tai/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-ltc-#-tai/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-ltc-#-tai/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-ltc-#-utc\n\nMXL flow     MXL#-# · LTC # UTC\nFlow ID      wbs-ltc-#-utc\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-ltc-#-utc/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-ltc-#-utc/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-ltc-#-utc/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-ltc-#-utc/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-moip-ams#\n\nMXL flow     MXL#-# · MoIP loop out\nFlow ID      wbs-moip-ams#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-moip-ams#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-moip-ams#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-moip-ams#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-moip-ams#/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-network-ams#\n\nMXL flow     MXL#-# · Network loop out\nFlow ID      wbs-network-ams#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-network-ams#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-network-ams#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-network-ams#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-network-ams#/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-rack-m#\n\nMXL flow     MXL#-# · M#\nFlow ID      wbs-rack-m#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-rack-m#-#\n\nMXL flow     MXL#-# · M#\nFlow ID      wbs-rack-m#-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#-#/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-rack-m#a\n\nMXL flow     MXL#-# · M#A\nFlow ID      wbs-rack-m#a\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#a/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#a/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#a/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#a/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-rack-m#a-#\n\nMXL flow     MXL#-# · M#A.#\nFlow ID      wbs-rack-m#a-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#a-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#a-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#a-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#a-#/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-rack-m#b\n\nMXL flow     MXL#-# · M#B\nFlow ID      wbs-rack-m#b\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#b/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#b/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#b/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#b/slice?tail=<frame>&count=#",
-  "Copy MXL flow ID wbs-rack-m#b-#\n\nMXL flow     MXL#-# · M#B.#\nFlow ID      wbs-rack-m#b-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#b-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#b-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#b-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#b-#/slice?tail=<frame>&count=#",
+  "Copy AES# SDP for X#-# · #-Channel Diagonal",
+  "Copy AES# SDP for X#-# · #-Channel ID #–# Hz",
+  "Copy AES# SDP for X#-# · Bit Spitter",
+  "Copy AES# SDP for X#-# · Bit Spitter # ch",
+  "Copy AES# SDP for X#-# · Bit Spitter # ch, # kHz",
+  "Copy AES# SDP for X#-# · Bit Spitter Arpeggio # ch",
+  "Copy AES# SDP for X#-# · LTC # TAI",
+  "Copy AES# SDP for X#-# · LTC # UTC",
+  "Copy AES# SDP for X#-# · M#",
+  "Copy AES# SDP for X#-# · M#A",
+  "Copy AES# SDP for X#-# · M#B",
+  "Copy AES# SDP for X#-# · M#B.#",
+  "Copy AES# SDP for X#-# · MoIP loop out",
+  "Copy AES# SDP for X#-# · Network loop out",
+  "Copy AES# SDP for X#-# · POD-# # / # Hz",
+  "Copy AES# SDP for X#-# · POD-# # kHz",
+  "Copy AES# SDP for X#-# · Repeater",
+  "Copy MXL flow ID for X#-# · #-Channel Diagonal",
+  "Copy MXL flow ID for X#-# · #-Channel ID #–# Hz",
+  "Copy MXL flow ID for X#-# · Bit Spitter",
+  "Copy MXL flow ID for X#-# · Bit Spitter # ch",
+  "Copy MXL flow ID for X#-# · Bit Spitter # ch, # kHz",
+  "Copy MXL flow ID for X#-# · Bit Spitter Arpeggio # ch",
+  "Copy MXL flow ID for X#-# · LTC # TAI",
+  "Copy MXL flow ID for X#-# · LTC # UTC",
+  "Copy MXL flow ID for X#-# · M#",
+  "Copy MXL flow ID for X#-# · M#A",
+  "Copy MXL flow ID for X#-# · M#A.#",
+  "Copy MXL flow ID for X#-# · M#B",
+  "Copy MXL flow ID for X#-# · M#B.#",
+  "Copy MXL flow ID for X#-# · MoIP loop out",
+  "Copy MXL flow ID for X#-# · Network loop out",
+  "Copy MXL flow ID for X#-# · POD-# # / # Hz",
+  "Copy MXL flow ID for X#-# · POD-# # kHz",
+  "Copy MXL flow ID for X#-# · Repeater",
+  "Copy MXL flow ID wbs-flow-#ch-diagonal\n\nMXL flow     X#-# · #-Channel Diagonal\nFlow ID      wbs-flow-#ch-diagonal\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-#ch-diagonal/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-#ch-diagonal/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-#ch-diagonal/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-#ch-diagonal/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-#ch-id\n\nMXL flow     X#-# · #-Channel ID #–# Hz\nFlow ID      wbs-flow-#ch-id\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-#ch-id/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-#ch-id/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-#ch-id/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-#ch-id/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-bit-spitter\n\nMXL flow     X#-# · Bit Spitter\nFlow ID      wbs-flow-bit-spitter\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-bit-spitter-#\n\nMXL flow     X#-# · Bit Spitter # ch\nFlow ID      wbs-flow-bit-spitter-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-bit-spitter-#-#k\n\nMXL flow     X#-# · Bit Spitter # ch, # kHz\nFlow ID      wbs-flow-bit-spitter-#-#k\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-#-#k/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-bit-spitter-#-#k#\n\nMXL flow     X#-# · Bit Spitter # ch, # kHz\nFlow ID      wbs-flow-bit-spitter-#-#k#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-#-#k#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-#-#k#/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-bit-spitter-arp\n\nMXL flow     X#-# · Bit Spitter Arpeggio # ch\nFlow ID      wbs-flow-bit-spitter-arp\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-bit-spitter-arp/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-arp/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-arp/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-bit-spitter-arp/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-master-stereo\n\nMXL flow     X#-# · Repeater\nFlow ID      wbs-flow-master-stereo\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-master-stereo/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-master-stereo/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-master-stereo/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-master-stereo/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-ref-tone\n\nMXL flow     X#-# · POD-# # kHz\nFlow ID      wbs-flow-ref-tone\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-ref-tone/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-ref-tone/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-ref-tone/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-ref-tone/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-flow-ref-tone-low\n\nMXL flow     X#-# · POD-# # / # Hz\nFlow ID      wbs-flow-ref-tone-low\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-flow-ref-tone-low/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-flow-ref-tone-low/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-flow-ref-tone-low/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-flow-ref-tone-low/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-ltc-#-tai\n\nMXL flow     X#-# · LTC # TAI\nFlow ID      wbs-ltc-#-tai\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-ltc-#-tai/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-ltc-#-tai/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-ltc-#-tai/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-ltc-#-tai/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-ltc-#-utc\n\nMXL flow     X#-# · LTC # UTC\nFlow ID      wbs-ltc-#-utc\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-ltc-#-utc/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-ltc-#-utc/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-ltc-#-utc/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-ltc-#-utc/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-moip-ams#\n\nMXL flow     X#-# · MoIP loop out\nFlow ID      wbs-moip-ams#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-moip-ams#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-moip-ams#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-moip-ams#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-moip-ams#/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-network-ams#\n\nMXL flow     X#-# · Network loop out\nFlow ID      wbs-network-ams#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-network-ams#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-network-ams#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-network-ams#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-network-ams#/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-rack-m#\n\nMXL flow     X#-# · M#\nFlow ID      wbs-rack-m#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-rack-m#-#\n\nMXL flow     X#-# · M#\nFlow ID      wbs-rack-m#-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#-#/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-rack-m#a\n\nMXL flow     X#-# · M#A\nFlow ID      wbs-rack-m#a\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#a/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#a/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#a/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#a/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-rack-m#a-#\n\nMXL flow     X#-# · M#A.#\nFlow ID      wbs-rack-m#a-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#a-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#a-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#a-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#a-#/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-rack-m#b\n\nMXL flow     X#-# · M#B\nFlow ID      wbs-rack-m#b\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#b/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#b/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#b/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#b/slice?tail=<frame>&count=#",
+  "Copy MXL flow ID wbs-rack-m#b-#\n\nMXL flow     X#-# · M#B.#\nFlow ID      wbs-rack-m#b-#\nDomain       domain-wbs-dmf-#  (/dev/shm/mxl/domain-wbs-dmf-#)\nSHM ring     /dev/shm/mxl/domain-wbs-dmf-#/wbs-rack-m#b-#/ring.data   (header: ring.header, definition: flow_def.json)\nFormat       audio/float# · # ch · # Hz\nRing         #,# frames (# s) · quantum # (# ms)\nClock        SMPTE #-# TAI\nPCM          http://localhost:#/api/mxl/flow/wbs-rack-m#b-#/pcm?since=<cursor>&max=<frames>   (planar Float# LE)\nLevels       http://localhost:#/api/mxl/flow/wbs-rack-m#b-#/levels\nSlice        http://localhost:#/api/mxl/flow/wbs-rack-m#b-#/slice?tail=<frame>&count=#",
   "Copy the log lines shown (filter applies)",
   "Crosspoint matrix: inputs down, outputs across",
   "Current Time (NRC/CHU) - Click to open Full Screen Master Clock",
@@ -4611,7 +4736,7 @@
   "Digital inputs #-# (#-#-A#) (#)",
   "Digital inputs #-# (#-#-A#) sending",
   "Discovery (flows in the wild, this TAP's own, and the ones it wraps)",
-  "Drag: meters and loudness ↕ racks · double-click: automatic",
+  "Drag: meters and loudness ↕ buckets · double-click: automatic",
   "Drag: meters ↔ loudness · double-click: automatic",
   "Each PTP leader against this machine’s NTP clock, plotted",
   "Each point a moment of the last # s: across, Brightness: the spectral centroid, # Hz … # kHz on a log scale; up, Loudness: RMS, −# … # dBFS",
@@ -4626,9 +4751,9 @@
   "Every channel received (the VU shows the AMS-#'s fold, what routes)",
   "Every output is this stream: #.#:#",
   "Every plug-in, what is in each zip",
-  "FADERS ROUTE: the ten M#R route modules (MASTER # · #, SUB #-#, AUX #-#); in two racks it opens over or under the faders",
+  "FADERS ROUTE: the ten M#R route modules (MASTER # · #, SUB #-#, AUX #-#); in two buckets it opens over or under the faders",
   "FADERS: ten M#F faders (#-# mono, #-# stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER # · #, SUB #-#, AUX #-# pre / post)",
-  "FILTER insert: M# (FILTERS rack)",
+  "FILTER insert: M# (FILTERS bucket)",
   "Filters (M#, M#, M#, M#A, M#B on any router input)",
   "Fire: red, orange, yellow, white, on dark glass",
   "Five measures of each moment on five axes, a line a moment, the last # s: Loudness: RMS, −# … # dBFS · Brightness: the spectral centroid, # Hz … # kHz on a log scale · Noisiness: spectral flatness, # a pure tone, # white noise · Change: how much the spectrum moved since the moment before · Width: side over mid, # mono, # all side",
@@ -4736,6 +4861,7 @@
   "M#B POSITION #: the one picked",
   "M#B POSITION #: the one picked on the stage",
   "M#B receiver: Ward-Beck ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow (Float# #) → Ward-Beck ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow (Float# #).Equalized",
+  "M#B receiver: Ward-Beck M#S Bit Spitter Flow (Float# #) → Ward-Beck M#S Bit Spitter Flow (Float# #).Equalized",
   "M#B receiver: needs the Ward-Beck Audio Tap",
   "M#B.# receiver: WBS #-Channel ID #–# Hz → WBS #-Channel ID #–# Hz.Equalized",
   "M#B.# receiver: needs the Ward-Beck Audio Tap",
@@ -4768,28 +4894,28 @@
   "MXL ring wbs-rack-m#a · # ch @ # kHz",
   "MXL ring wbs-rack-m#b · # ch @ # kHz",
   "MXL ring wbs-rack-m#b-# · # ch @ # kHz",
-  "MXL#-# · #-Channel Diagonal\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · #-Channel ID #–# Hz\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · Bit Spitter\nClick to open its generator\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · Bit Spitter # ch\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · Bit Spitter # ch, # kHz\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · Bit Spitter Arpeggio # ch\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · LTC # TAI\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · LTC # UTC\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#A\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#A.#\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#B\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#B\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#B.#\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · M#B.#\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · MoIP loop out\nNot made by this TAP yet: restart the TAP\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · Network loop out\nNot made by this TAP yet: restart the TAP\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · POD-# # / # Hz\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · POD-# # kHz\nClick to open its generator\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL#-# · Repeater\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
-  "MXL: the clock every flow is indexed by (TAI); everything recorded carries TC UTC # from it",
+  "X#-# · #-Channel Diagonal\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · #-Channel ID #–# Hz\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · Bit Spitter\nClick to open its generator\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · Bit Spitter # ch\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · Bit Spitter # ch, # kHz\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · Bit Spitter Arpeggio # ch\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · LTC # TAI\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · LTC # UTC\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#A\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#A.#\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#B\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#B\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#B.#\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · M#B.#\nReceives nothing yet: pick its source on its FILTERS / COMPRESSOR module\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · MoIP loop out\nNot made by this TAP yet: restart the TAP\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · Network loop out\nNot made by this TAP yet: restart the TAP\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · POD-# # / # Hz\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · POD-# # kHz\nClick to open its generator\nThe meter: its details (TX, SDP, ID, the standards)",
+  "X#-# · Repeater\nClick to show in the Scanalyzer eye\nThe meter: its details (TX, SDP, ID, the standards)",
+  "M#G: the clock every flow is indexed by (TAI); everything recorded carries TC UTC # from it",
   "MXL: the square MXL meters",
   "McCurdy Radio Industries (McCurdyRadio.ca) - Switch to McCurdy Studio Dark Neutral style",
   "McCurdy Radio Industries (McCurdyRadio.com) - Switch to McCurdy ATS-# Cream Console style",
@@ -4868,9 +4994,12 @@
   "POD# Stereo Audio Fader off",
   "POD# fader: INPUT # at the bottom, INPUT # at the top",
   "POD# receiver: WBS #-Channel Diagonal.Equalized · ABS-# Bit Spitter (# ch, # kHz)",
+  "POD# receiver: WBS #-Channel Diagonal.Equalized · M#S Bit Spitter (# ch, # kHz)",
   "POD# receiver: Ward-Beck POD-# Precision Tone Flow (Float# #) · ABS-# Bit Spitter (# ch, # kHz)",
+  "POD# receiver: Ward-Beck POD-# Precision Tone Flow (Float# #) · M#S Bit Spitter (# ch, # kHz)",
   "POD# receiver: needs the Ward-Beck Audio Tap",
   "POD#.duck receiver: DUCKER ABS-# Bit Spitter Arpeggio (# ch)",
+  "POD#.duck receiver: DUCKER M#M Bit Spitter Arpeggio (# ch)",
   "POD-# # / # Hz Tone Flow",
   "POD-# # / # Hz Tone Flow off",
   "POD-# # / # Hz — MXL flow wbs-flow-ref-tone-low, #, # or # Hz on all six (click the name to switch) → /dev/shm/mxl",
@@ -4919,18 +5048,22 @@
   "Preset D: tap to recall, hold to store the stream, faders, CH ONs and pans",
   "Put the outputs on the TAP's NMOS node (IS-# senders)",
   "RECEIVER: DUCKER ABS-# Bit Spitter Arpeggio (# ch)",
+  "RECEIVER: DUCKER M#M Bit Spitter Arpeggio (# ch)",
   "RECEIVER: WBS #-Channel Diagonal → WBS #-Channel Diagonal.Equalized",
   "RECEIVER: WBS #-Channel Diagonal → WBS #-Channel Diagonal.Filtered",
   "RECEIVER: WBS #-Channel Diagonal.Equalized · ABS-# Bit Spitter (# ch, # kHz)",
+  "RECEIVER: WBS #-Channel Diagonal.Equalized · M#S Bit Spitter (# ch, # kHz)",
   "RECEIVER: WBS #-Channel ID #–# Hz → WBS #-Channel ID #–# Hz.Equalized",
   "RECEIVER: WBS #-Channel ID #–# Hz → WBS #-Channel ID #–# Hz.Filtered",
   "RECEIVER: Ward-Beck ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow (Float# #) → Ward-Beck ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow (Float# #).Equalized",
+  "RECEIVER: Ward-Beck M#S Bit Spitter Flow (Float# #) → Ward-Beck M#S Bit Spitter Flow (Float# #).Equalized",
   "RECEIVER: Ward-Beck Master Bus (Float# #) → Ward-Beck Master Bus (Float# #).Compressed",
   "RECEIVER: Ward-Beck Master Bus (Float# #) → Ward-Beck Master Bus (Float# #).Gated",
   "RECEIVER: Ward-Beck Master Bus (Float# #).Compressed → Ward-Beck Master Bus (Float# #).Compressed.Filtered",
   "RECEIVER: Ward-Beck Master Bus (Float# #).Gated → Ward-Beck Master Bus (Float# #).Gated.Compressed",
   "RECEIVER: Ward-Beck Master Bus (Float# #).Gated → Ward-Beck Master Bus (Float# #).Gated.Equalized",
   "RECEIVER: Ward-Beck POD-# Precision Tone Flow (Float# #) · ABS-# Bit Spitter (# ch, # kHz)",
+  "RECEIVER: Ward-Beck POD-# Precision Tone Flow (Float# #) · M#S Bit Spitter (# ch, # kHz)",
   "RECEIVER: needs the Ward-Beck Audio Tap",
   "REF # beeps per second",
   "REF # on / off",
@@ -4990,36 +5123,36 @@
   "Soundcard In → POD-# # / # Hz",
   "Soundcard In → POD-# # kHz",
   "Soundcard In: its meter. Click to play it.",
-  "Spitters (ABS-# Bit Spitter and its set → ABB-#)",
+  "Spitters (M#S Bit Spitter and its set)",
   "Split: left #, right #",
   "Split: left #k, right #k",
   "Standard Logarithmic (β = #)",
   "Standard VU (ANSI C#-#) · #ms, #-#% overshoot",
-  "Standards MXL#-# · #-Channel Diagonal is on",
-  "Standards MXL#-# · #-Channel ID #–# Hz is on",
-  "Standards MXL#-# · Bit Spitter # ch is on",
-  "Standards MXL#-# · Bit Spitter # ch, # kHz is on",
-  "Standards MXL#-# · Bit Spitter Arpeggio # ch is on",
-  "Standards MXL#-# · Bit Spitter is on",
-  "Standards MXL#-# · LTC # TAI is on",
-  "Standards MXL#-# · LTC # UTC is on",
-  "Standards MXL#-# · M# is on",
-  "Standards MXL#-# · M#A is on",
-  "Standards MXL#-# · M#A.# is on",
-  "Standards MXL#-# · M#B is on",
-  "Standards MXL#-# · M#B.# is on",
-  "Standards MXL#-# · MoIP loop out is on",
-  "Standards MXL#-# · Network loop out is on",
-  "Standards MXL#-# · POD-# # / # Hz is on",
-  "Standards MXL#-# · POD-# # kHz is on",
-  "Standards MXL#-# · Repeater is on",
+  "Standards X#-# · #-Channel Diagonal is on",
+  "Standards X#-# · #-Channel ID #–# Hz is on",
+  "Standards X#-# · Bit Spitter # ch is on",
+  "Standards X#-# · Bit Spitter # ch, # kHz is on",
+  "Standards X#-# · Bit Spitter Arpeggio # ch is on",
+  "Standards X#-# · Bit Spitter is on",
+  "Standards X#-# · LTC # TAI is on",
+  "Standards X#-# · LTC # UTC is on",
+  "Standards X#-# · M# is on",
+  "Standards X#-# · M#A is on",
+  "Standards X#-# · M#A.# is on",
+  "Standards X#-# · M#B is on",
+  "Standards X#-# · M#B.# is on",
+  "Standards X#-# · MoIP loop out is on",
+  "Standards X#-# · Network loop out is on",
+  "Standards X#-# · POD-# # / # Hz is on",
+  "Standards X#-# · POD-# # kHz is on",
+  "Standards X#-# · Repeater is on",
   "Start the Ward-Beck Audio Tap: it does the mixing",
   "Start the Ward-Beck Audio Tap: it holds the library",
   "Start the Ward-Beck Audio Tap: it makes the timecode",
   "Start the Ward-Beck Audio Tap: it reads the timecode",
   "Start the Ward-Beck Audio Tap: it runs the INTERCOM",
   "Start the Ward-Beck Audio Tap: it runs the POD#s",
-  "Start the Ward-Beck Audio Tap: it runs the racks",
+  "Start the Ward-Beck Audio Tap: it runs the buckets",
   "Steady tone (up: no beeping)",
   "Sunset (the Scanalyzer’s spectrogram): violet, red, orange, yellow, white, on dark glass",
   "Sweep · # Hz → # kHz",
@@ -5032,23 +5165,23 @@
   "TALKBACK: the mic open while held",
   "TB# · PRTY · ALL",
   "TB# · TB# · TB#",
-  "TC# UTC always runs: the house timecode, TC-R reads it",
-  "TC-R in its own window: a big dot-matrix screen that scales (the address /tcr)",
-  "TC-R: reads SMPTE LTC from any flow and shows the bits of each word",
-  "TCG# COMPUTER TIME: transmits wbs-ltc-#-computer (mono, # kHz)",
-  "TCG# COMPUTER TIME: transmits wbs-ltc-#df-computer (mono, # kHz)",
-  "TCG# LTC Generator # DF fps",
-  "TCG# LTC Generator # fps",
-  "TCG# OFFSET: transmits wbs-ltc-#-offset (mono, # kHz)",
-  "TCG# OFFSET: transmits wbs-ltc-#df-offset (mono, # kHz)",
-  "TCG# UTC: transmits wbs-ltc-#-utc (mono, # kHz)",
-  "TCG# UTC: transmits wbs-ltc-#df-utc (mono, # kHz)",
-  "TCG#: SMPTE ST #-# linear timecode, # DF fps",
-  "TCG#: SMPTE ST #-# linear timecode, # fps",
+  "TC# UTC always runs: the house timecode, M#R reads it",
+  "M#R in its own window: a big dot-matrix screen that scales (the address /tcr)",
+  "M#R: reads SMPTE LTC from any flow and shows the bits of each word",
+  "M#G # COMPUTER TIME: transmits wbs-ltc-#-computer (mono, # kHz)",
+  "M#G # DF COMPUTER TIME: transmits wbs-ltc-#df-computer (mono, # kHz)",
+  "M#G LTC Generator # DF fps",
+  "M#G LTC Generator # fps",
+  "M#G # OFFSET: transmits wbs-ltc-#-offset (mono, # kHz)",
+  "M#G # DF OFFSET: transmits wbs-ltc-#df-offset (mono, # kHz)",
+  "M#G # UTC: transmits wbs-ltc-#-utc (mono, # kHz)",
+  "M#G # DF UTC: transmits wbs-ltc-#df-utc (mono, # kHz)",
+  "M#G: SMPTE ST #-# linear timecode, # DF fps",
+  "M#G: SMPTE ST #-# linear timecode, # fps",
   "TURRET: POD# stereo audio faders (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders",
   "Take the picked track out of the playlist",
   "The #D cloud in a ball of # faces: each moment pulled to the pentagon of its loudest pitch class (round the circle of fifths), as hard as the sound is tonal. Drag to turn it",
-  "The Ward-Beck Audio Tap runs the racks: start it to put this module on a router input",
+  "The Ward-Beck Audio Tap runs the buckets: start it to put this module on a router input",
   "The batch: every flow on the network, announced on SAP",
   "The block: sample rate, samples in it, the format",
   "The block’s mean: a DC offset",
@@ -5094,6 +5227,7 @@
   "WBS# · PRTY · ALL",
   "WH-#XM# · CC:#:#B:E#:B#:B# · paired · trusted",
   "Ward-Beck ABB-# Audio Bit Buddy & ABP-# Bit Spitter Flow (Float# #) (#)",
+  "Ward-Beck M#S Bit Spitter Flow (Float# #) (#)",
   "Ward-Beck Audio Tap for Linux (x#_# + ARM#): unpack, run ./install.sh",
   "Ward-Beck Audio Tap for Windows # / # x#, preview: unzip, run install.ps#",
   "Ward-Beck Audio Tap for macOS #+ (Apple silicon + Intel), preview: unzip, run ./install.sh",
@@ -5135,7 +5269,7 @@
   "no TAP · Start the Ward-Beck Audio Tap: it reads the timecode",
   "no TAP · Start the Ward-Beck Audio Tap: it runs the INTERCOM",
   "no TAP · Start the Ward-Beck Audio Tap: it runs the POD#s",
-  "no TAP · Start the Ward-Beck Audio Tap: it runs the racks",
+  "no TAP · Start the Ward-Beck Audio Tap: it runs the buckets",
   "the # bits of the word read",
   "the cue marks: motor at # s, changeover at # s",
   "the position ON (off: it stands but is not heard)",
@@ -5186,6 +5320,7 @@
   "wbs-rack-m#b · domain-wbs-dmf-# · writing #d · writer stopped",
   "wbs-rack-m#b-# · domain-wbs-dmf-# · writing #d · writer stopped",
   "wbs-sprockets · domain-wbs-dmf-# · writing #d · writer stopped",
-  "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped"
+  "wbs-sprockets-play · domain-wbs-dmf-# · writing #d · writer stopped",
+  "Skip to the view keys"
  ]
 }

@@ -1,15 +1,71 @@
 {
-  "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}. Optional \"in\": {fr, de, nl, uk} translations, shown when the MXL logo turns the language (the original stays in the tooltip).",
+  "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}. Optional \"full\": the whole post the quote was cut from (kept, not shown). Optional \"in\": {fr, de, nl, uk} translations, shown when the MXL logo turns the language (the original stays in the tooltip).",
   "testimonials": [
     {
-      "quote": "...thing is that the UI brings back memories of a truck we had at.... and it had a smell. Like not a bad or good smell, just a smell. I can smell this UI",
+      "quote": "WHY????",
+      "by": "Michael S",
+      "date": "2026-12-17",
+      "in": {
+        "fr": "POURQUOI ????",
+        "de": "WARUM????",
+        "nl": "WAAROM????",
+        "uk": "ЧОМУ????"
+      }
+    },
+    {
+      "quote": "...thing is that the UI brings back memories of a truck we had.... and it had a smell. Like not a bad or good smell, just a smell. I can smell this UI",
       "by": "Simon P",
       "date": "2026-12-06",
       "in": {
-        "fr": "…le truc, c'est que l'interface me rappelle un car régie qu'on avait à…. et il avait une odeur. Ni bonne ni mauvaise, juste une odeur. Je sens cette interface",
-        "de": "…die Sache ist, die Oberfläche weckt Erinnerungen an einen Ü-Wagen, den wir bei…. hatten, und er hatte einen Geruch. Nicht schlecht oder gut, einfach ein Geruch. Ich kann diese Oberfläche riechen",
-        "nl": "…het punt is dat de interface herinneringen oproept aan een reportagewagen die we hadden bij…. en die had een geur. Geen slechte of goede geur, gewoon een geur. Ik kan deze interface ruiken",
-        "uk": "…річ у тім, що інтерфейс нагадує мені ПТС, яка була в нас у…. і вона мала запах. Не поганий і не добрий, просто запах. Я відчуваю запах цього інтерфейсу"
+        "fr": "…le truc, c'est que l'interface me rappelle un car régie qu'on avait…. et il avait une odeur. Ni bonne ni mauvaise, juste une odeur. Je sens cette interface",
+        "de": "…die Sache ist, die Oberfläche weckt Erinnerungen an einen Ü-Wagen, den wir hatten…, und er hatte einen Geruch. Nicht schlecht oder gut, einfach ein Geruch. Ich kann diese Oberfläche riechen",
+        "nl": "…het punt is dat de interface herinneringen oproept aan een reportagewagen die we hadden…. en die had een geur. Geen slechte of goede geur, gewoon een geur. Ik kan deze interface ruiken",
+        "uk": "…річ у тім, що інтерфейс нагадує мені ПТС, яка була в нас…. і вона мала запах. Не поганий і не добрий, просто запах. Я відчуваю запах цього інтерфейсу"
+      }
+    },
+    {
+      "quote": "Yesterday's iron, today's algorithms. Ward-Beck: now with fewer knobs to clean and more bits to lose.",
+      "by": "Anthony M",
+      "date": "2026-12-16",
+      "in": {
+        "fr": "Le fer d'hier, les algorithmes d'aujourd'hui. Ward-Beck : désormais avec moins de boutons à nettoyer et plus de bits à perdre.",
+        "de": "Das Eisen von gestern, die Algorithmen von heute. Ward-Beck: jetzt mit weniger Knöpfen zum Putzen und mehr Bits zum Verlieren.",
+        "nl": "Het ijzer van gisteren, de algoritmes van vandaag. Ward-Beck: nu met minder knoppen om schoon te maken en meer bits om te verliezen.",
+        "uk": "Учорашнє залізо, сьогоднішні алгоритми. Ward-Beck: тепер менше ручок, які треба чистити, і більше бітів, які можна втратити."
+      }
+    },
+    {
+      "quote": "This one truly gave me pause… does about 1000 things that this video guy (me) does not understand… What's the world like when smart people… crank out work like this and give it away for tips?",
+      "by": "Andrew S",
+      "date": "2026-12-17",
+      "in": {
+        "fr": "Celui-ci m'a vraiment fait réfléchir… fait environ 1000 choses que ce gars de la vidéo (moi) ne comprend pas… À quoi ressemble le monde quand des gens brillants… produisent un travail pareil et le donnent pour des pourboires ?",
+        "de": "Das hier hat mich wirklich innehalten lassen… macht etwa 1000 Dinge, die dieser Videomensch (ich) nicht versteht… Wie sieht die Welt aus, wenn kluge Leute… so etwas raushauen und es für Trinkgeld verschenken?",
+        "nl": "Deze liet me echt even stilstaan… doet zo'n 1000 dingen die deze videojongen (ik) niet begrijpt… Hoe ziet de wereld eruit als slimme mensen… zulk werk afleveren en het weggeven voor een fooi?",
+        "uk": "Ось це справді змусило мене замислитися… робить близько 1000 речей, яких цей відеохлопець (я) не розуміє… Яким буде світ, коли розумні люди… створюють таке й віддають це за чайові?"
+      },
+      "full": "Okay, so.... many of us have seen demos of someone's vibe-coded project. I've made a couple myself that I'm pretty proud of, including the IPMX registry.\n\nBut this one truly gave me pause: https://lnkd.in/gsid3P8k\n\nIt's a full on mixing console, intercom, audio processing (many modules), analyzer... takes in MXL, NDI, 2110-30 (and -40 for real time speech to text across all inputs, including intercom), and does about 1000 things that this video guy (me) does not understand.\n\nI'm sure there are warts and blind spots and limitations. But, as an example of where software development is headed, this one has me thinking. What's the world like when smart people that are motivated by passion and a love of whatever it is they're into are able to crank out work like this and give it away for tips?"
+    },
+    {
+      "quote": "Interesting… is this a conglomerate of different audio meter GUIs or do they actually measure things? Ok… just found how to activate the mic! Ok… wow. Landscape mode reveals much more! Just installed the App… WTF! Crazy awesome.",
+      "by": "Roberto P.",
+      "date": "2026-12-17",
+      "in": {
+        "fr": "Intéressant… est-ce un assemblage de différentes interfaces de vumètres, ou est-ce qu'ils mesurent vraiment quelque chose ? Ok… je viens de trouver comment activer le micro ! Ok… wow. Le mode paysage en montre bien plus ! Je viens d'installer l'appli… WTF ! Complètement génial.",
+        "de": "Interessant… ist das ein Sammelsurium verschiedener Audio-Meter-Oberflächen, oder messen die wirklich etwas? Ok… gerade herausgefunden, wie man das Mikrofon einschaltet! Ok… wow. Im Querformat sieht man viel mehr! Gerade die App installiert… WTF! Irre genial.",
+        "nl": "Interessant… is dit een verzameling van verschillende audiometer-interfaces, of meten ze echt iets? Ok… net ontdekt hoe je de microfoon aanzet! Ok… wow. In liggende stand zie je veel meer! Net de app geïnstalleerd… WTF! Waanzinnig gaaf.",
+        "uk": "Цікаво… це збірка різних інтерфейсів аудіометрів, чи вони справді щось вимірюють? Гаразд… щойно знайшов, як увімкнути мікрофон! Гаразд… ого. У горизонтальному режимі видно набагато більше! Щойно встановив застосунок… WTF! Шалено круто."
+      }
+    },
+    {
+      "quote": "LOL cool. Your meters need zeroing LOLL...Of all the Time Code generators to mimic...",
+      "by": "Paul B",
+      "date": "2026-12-17",
+      "in": {
+        "fr": "LOL cool. Tes vumètres ont besoin d'une remise à zéro LOLL...De tous les générateurs de time code à imiter...",
+        "de": "LOL cool. Deine Meter müssen genullt werden LOLL...Von allen Timecode-Generatoren ausgerechnet den nachzubauen...",
+        "nl": "LOL cool. Je meters moeten op nul gezet worden LOLL...Van alle timecodegeneratoren om na te bootsen...",
+        "uk": "LOL круто. Твої індикатори треба обнулити LOLL...З усіх генераторів таймкоду, щоб наслідувати..."
       }
     }
   ]
