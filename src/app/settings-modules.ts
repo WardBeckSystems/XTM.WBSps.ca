@@ -540,15 +540,13 @@ function defs(): Def[] {
         ].some(Boolean);
       } },
     { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones', page: 'CONSOLE',
-      also: [['HPF', 'high-pass filter 80 hz rumble'], ['600 OHM', 'termination load 600 low-z bridging'],
-        ['SOFT START', 'monitor overload protection soft start fade up limiter'], ['TEST MODE', 'test mode transmitters tones']],
+      // no 80 HZ / LOW-Z keys (user, 2026-12-18: "these two are stupid"): the HPF stays on the meter's own HP menu
+      also: [['SOFT START', 'monitor overload protection soft start fade up limiter'], ['TEST MODE', 'test mode transmitters tones']],
       fill: (b) => {
         return col(b, 'LINE', (c) => {
-          const h = toggle(c, $('chkHpf'), '80 HZ', 'High-pass filter: 80 Hz rumble cut');
-          const t = toggle(c, $('chkTerm'), 'LOW-Z', 'Termination load: 600 Ω low-Z (bridging when off)');
           const s0 = toggle(c, $('chkSoftStart'), 'SOFT START', 'Soft start: every feed fades up over 3 s');
           const test = keys(c, [[document.querySelector<HTMLElement>('.test-mode-key'), 'TEST MODE']], 1, 'set-big');
-          return h || t || s0 || test;
+          return s0 || test;
         });
       } },
     // ── INPUTS ▸ BROWSER, beside the WEB BROWSER RECEIVER (user, 2026-12-13): the page's own audio source and how it hears the system ──
