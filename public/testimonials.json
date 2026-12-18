@@ -2,6 +2,17 @@
   "about": "What people say about the XTM. Shown in SETTINGS, newest first (src/app/testimonials.ts). Add one: {\"quote\": \"…\", \"by\": \"Name\", \"where\": \"optional\", \"date\": \"YYYY-MM-DD\"}. Optional \"full\": the whole post the quote was cut from (kept, not shown). Optional \"in\": {fr, de, nl, uk} translations, shown when the MXL logo turns the language (the original stays in the tooltip).",
   "testimonials": [
     {
+      "quote": "WHY????",
+      "by": "Michael S",
+      "date": "2026-12-17",
+      "in": {
+        "fr": "POURQUOI ????",
+        "de": "WARUM????",
+        "nl": "WAAROM????",
+        "uk": "ЧОМУ????"
+      }
+    },
+    {
       "quote": "...thing is that the UI brings back memories of a truck we had.... and it had a smell. Like not a bad or good smell, just a smell. I can smell this UI",
       "by": "Simon P",
       "date": "2026-12-06",
