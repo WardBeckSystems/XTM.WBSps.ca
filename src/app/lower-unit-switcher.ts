@@ -545,10 +545,10 @@ let keepSheet = false;
  *  bay is laid out) */
 const DV_TAB_GROUPS = new Map<string, string[]>([
   ['NMOS', ['NMOS IS-12', 'NMOS IS-07', 'NMOS BCP-008']],
-  // IS-12 and IS-07 in CONTROL as well as NMOS (user, 2026-12-12: "IS-12 and IS-07 should be in this control tab as
-  // well AND in the NMOS one"): NMOS holds the bay's own keys, CONTROL keeps these copies (they open the same tab)
+  // IS-12 and IS-07 only in NMOS (user, 2026-12-18: "control remove IS-12 and is-07 from the list they should only be
+  // in the nmos"; their copies in CONTROL, asked for on 2026-12-12, are gone)
   // OSC after MIDI (user, 2026-12-17: "I would like OSC to be just another protocol of the tree")
-  ['CONTROL', ['NMOS IS-12', 'NMOS IS-07', 'EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC']],
+  ['CONTROL', ['EMBER+', 'SNMP', 'SMPTE ST 2138', 'MIDI', 'OSC']],
 ]);
 /**
  * The tooltip of an NMOS / CONTROL tab's key: its first module's name and what it does, from the module's own card
@@ -1146,7 +1146,7 @@ export function initLowerUnitSwitcher(): void {
   groups.forEach((g) => g.querySelector('.fv-group-btn')?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    // (CONTROL's copies of the NMOS tabs, [data-nmos], are in its turn too: user, 2026-12-13: "when toggling this list it
+    // (the keys of DISCOVERY's tabs in NMOS and CONTROL, [data-nmos], are in its turn too: user, 2026-12-13: "when toggling this list it
     // skips all the nmos")
     const keys = Array.from(g.querySelectorAll<HTMLElement>('.fv-group-list :is([data-view], [data-nmos])'));
     // TURRETS before the INTERCOM was ever laid out: open it, at its first tab of announcers once it has them (rack-pages)
@@ -1588,7 +1588,7 @@ export function initLowerUnitSwitcher(): void {
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.querySelector('.footer-view-led')?.classList.toggle('lit-green', on);
     }
-    // a copy of a DISCOVERY tab's key (CONTROL's IS-12 / IS-07) glows with the tab it opens
+    // a copy of a DISCOVERY tab's key (NMOS's IS-12 / IS-07, CONTROL's EMBER+ …) glows with the tab it opens
     const shownTab = mode === 'discovery' ? buttons.find((k) => k.classList.contains('active'))?.querySelector('.footer-view-name')?.textContent ?? '' : '';
     document.querySelectorAll<HTMLElement>('[data-nmos]').forEach((k) => {
       const on = !!shownTab && k.dataset.nmos === shownTab;
