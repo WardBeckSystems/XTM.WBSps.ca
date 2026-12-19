@@ -32,6 +32,7 @@ import { pcbOf, screen } from './deep-panel';
 import { installKnobDefs, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
+import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
 
 /** Escapes text for HTML. Why: names and values go into the markup. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -95,10 +96,26 @@ function now(o: Pick<Open, 'mod' | 'stage' | 'place'>): HTMLElement {
   return (o.mod = ms[Math.max(0, o.place.part)] ?? o.mod);
 }
 
+/**
+ * Gives the heading of the IN or OUT board in the language on screen: the word for input / output, in capitals.
+ *
+ * Why: Rosetta reads a plain IN or OUT as the preposition (French DANS / HORS, German IN / AUS); on this board they
+ * mean the module's input and output. English keeps IN and OUT.
+ */
+const sideWord = (side: 'IN' | 'OUT'): string => {
+  const en = side === 'IN' ? 'input' : 'output';
+  const t = rosetta(en);
+  return t && t !== en ? t.toUpperCase() : side;
+};
+onLanguage(() => document.querySelectorAll<HTMLElement>('.pcb-side[data-side]').forEach((e) => { e.textContent = sideWord(e.dataset.side as 'IN' | 'OUT'); }));
+
 /** Gives one board. */
-const section = (part: string, units: number, label: string, body: string, foot: string, o: { model: string; pcb: string }): string =>
-  `<section class="ir-deep ir-pcb wbs-mod pcb-${part}" data-board="${part}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${o.pcb}" aria-label="${esc(`${o.model} ${label}`)}">
-    <div class="wbs-mod-top"><span>${esc(o.model)}</span><span>${esc(label)}</span></div>${body}<div class="ir-pcb-foot">${esc(foot)}</div></section>`;
+const section = (part: string, units: number, label: string, body: string, foot: string, o: { model: string; pcb: string }): string => {
+  const side = label === 'IN' || label === 'OUT' ? label : null;
+  const head = side ? `<span class="pcb-side notranslate" data-side="${side}">${esc(sideWord(side))}</span>` : `<span>${esc(label)}</span>`;
+  return `<section class="ir-deep ir-pcb wbs-mod pcb-${part}" data-board="${part}" data-rack-units="${units}" style="--rack-units:${units};--pcb:${o.pcb}" aria-label="${esc(`${o.model} ${label}`)}">
+    <div class="wbs-mod-top"><span>${esc(o.model)}</span>${head}</div>${body}<div class="ir-pcb-foot">${esc(foot)}</div></section>`;
+};
 
 /** What the page itself hears now (the modules that live only in the page meter it). */
 function pageLevels() {
