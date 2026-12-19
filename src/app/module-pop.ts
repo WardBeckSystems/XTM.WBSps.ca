@@ -12,7 +12,7 @@
  * the fit of only those modules rack-ratio.ts (ONLY).
  * Used by: src/app.ts.
  */
-import { CUP, donateWays, isMember, FAN_ART } from '../views/donate-cup';
+import { CUP, donateWays, isMember, FAN_ART, PAYPAL } from '../views/donate-cup';
 import { consoleName } from '../config/consoles';
 import { popOutRack, popOutUrl } from './lower-unit-switcher';
 import { placeOf, REF_W, REF_H } from './rack-ratio';
@@ -70,13 +70,13 @@ function ask(brand: HTMLElement): void {
   const member = isMember();
   const named = consoleName();
   card.innerHTML = member
-    ? `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">THANK YOU</div></div>
+    ? `<div class="pop-ask"><a class="pop-cup" href="${PAYPAL}" target="_blank" rel="noopener noreferrer" title="Buy a coffee: PayPal">${CUP}</a><div class="wbs-cup-title">THANK YOU</div></div>
     <div class="wbs-cup-title">POP OUT</div>
     <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>
     ${appRow(place !== null, model)}
     <div class="pop-keys">${`<button type="button" class="wbs-key pop-add" data-add title="${named ? `Add ${model} to the console ${named}, saved in the Tap` : `Add ${model} to a console: name it first`}">ADD TO CONSOLE</button>`}</div>
     <div class="pop-said" role="status"></div>${FAN_ART}`
-    : `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
+    : `<div class="pop-ask"><a class="pop-cup" href="${PAYPAL}" target="_blank" rel="noopener noreferrer" title="Buy a coffee: PayPal">${CUP}</a><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
     <div class="pop-ways">${donateWays()}</div>
     <div class="wbs-cup-title">POP OUT</div>
     <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>

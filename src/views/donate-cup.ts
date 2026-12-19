@@ -3,6 +3,7 @@
  * The coffee cup of the preservation society, at the right of the 5.1 strip in the POD-22: the WBSps.ca site's cup
  * (tools/pipeline/wbs_scan.js), with the same shake when the pointer rests. A click opens "Make a donation to the WBSps
  * preservation society": HARDWARE, SOFTWARE, DOCUMENTATION (an offer on the society's GitHub), BUY A MUG and PAYPAL (both to PayPal).
+ * Since 2026-12-19 a click on the cup goes straight to PayPal ("all of the coffee cups should come to the pay pal link").
  *
  * Why: the user asked for it (user, 2026-12-14: "right here on the right side beside the vertical vu meters I would like
  * the coffee cup from the preservation society", "that jiggles and links to a 'Make a donation to the WBSps
@@ -18,7 +19,7 @@ const offer = (kind: string): string =>
   `&body=${encodeURIComponent(`I would like to donate ${kind} to the WBSps preservation society.\n\nWhat it is:\n\nWhere it is:\n`)}`;
 
 /** The society's PayPal page. Why: a gift of money and a mug are both paid there. */
-const PAYPAL = 'https://paypal.me/APKaudio';
+export const PAYPAL = 'https://paypal.me/APKaudio';
 
 /** A bug report: a new issue on the XTM's repo, the version and the page filled in (user, 2026-12-19: "there should also
  *  be a report a bug that goes to the git hub issues submission"). */
@@ -152,7 +153,9 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   addEventListener('pointermove', still, { passive: true });
   still();
 
-  cup.addEventListener('click', (e) => { e.stopPropagation(); if (!(e.ctrlKey && e.altKey)) toggle(cup); }); // Ctrl + Alt fills, not asks
+  // a click goes straight to PayPal (user, 2026-12-19: "all of the coffee cups should come to the pay pal link"), as the
+  // site's cup does; Ctrl + Alt fills it instead
+  cup.addEventListener('click', (e) => { e.stopPropagation(); if (!(e.ctrlKey && e.altKey)) open(PAYPAL, '_blank', 'noopener'); });
   return cup;
 }
 
@@ -179,8 +182,9 @@ function thanks(): void {
   }, 2600);
 }
 
-/** The donation card under the cup: the title and the five ways. A second click, Esc or a click outside closes it. */
-function toggle(cup: HTMLElement): void {
+/** The donation card under the cup: the title and the five ways. A second click, Esc or a click outside closes it.
+ *  (Not opened by the cup now: a click on it goes to PayPal. Kept for the ways' card.) */
+export function toggle(cup: HTMLElement): void {
   const open = document.querySelector('.wbs-cup-card');
   if (open) { open.remove(); return; }
   const card = document.createElement('div');
