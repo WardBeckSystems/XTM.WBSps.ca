@@ -557,3 +557,13 @@ body.theme-apk :is(.pool-win, .sm-menu) { --pool-bg: #14110e; --pool-head: linea
 
 /* The event spaces' wall clock (venue/wall-clock.ts) in APK orange */
 body.theme-apk .vn-wall { --vn-clock-rim: #f4902c; --vn-clock-face: #141414; --vn-clock-tick: #f4902c; --vn-clock-hand: #f4f4f4; --vn-clock-sec: #f4902c; --vn-clock-digit: #f4902c; }
+
+/* The brand top left of every module: APK, then its circle (user, 2026-12-19: "I should be APK", "and it should be APK
+   and then the CIRCLE in all the modules"): the APK.audio knob of the footer key (an orange circle, a white line from
+   the centre), after the letters (wbs-modules.css --mod-brand) */
+body.theme-apk { --mod-brand: 'APK'; }
+body.theme-apk :is(.wbs-mod-top, .dv-m498-top) > span:first-child { display: inline-flex; align-items: center; gap: 0.22em; white-space: nowrap; }
+body.theme-apk :is(.wbs-mod-top, .dv-m498-top) > span:first-child::after {
+  content: ''; flex: none; width: 0.7rem; height: 0.7rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23f4902c'/%3E%3Cline x1='12' y1='12' x2='21' y2='12' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}

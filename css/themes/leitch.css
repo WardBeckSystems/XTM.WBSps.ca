@@ -782,3 +782,20 @@ body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leit
 }
 body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod { padding: 22px 24px 36px; }
 body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 44px; }
+
+/* The dial faces say LEITCH CLOCKS, not WBS (user, 2026-12-19: "the WBS logo should not be there", "it should be
+   LEITCH", "LEITCH CLOCKS"): the WBS cartouche off, the LEITCH wordmark and CLOCKS on (skins/wbs/face-logo.ts) */
+body.theme-leitch .wbs-face-logo { display: none; }
+body.theme-leitch { --face-leitch: inline; }
+
+/* The meter bridge in the plate's blue (user, 2026-12-19: "the meters need to be this baby blue"): the dark canvas
+   behind the dials off, the bridge wears the modules' plate (it follows the plate key: cerulean, grey, baby, cream);
+   the black frames round LEFT / RIGHT see-through, the dials stay black glass */
+body.theme-leitch .wbs-dark-canvas { display: none; }
+body.theme-leitch #xtm_master_panel { background: var(--wbs-plate); }
+body.theme-leitch #xtm_master_panel rect[fill="#040605"] { fill: transparent; }
+/* the POD-22 strip under the dials on the same plate; LEFT / RIGHT and their frames in the plate's ink */
+body.theme-leitch #pod22Wrap .p22-bg { fill: transparent; }
+body.theme-leitch #pod22Wrap { background: var(--wbs-plate); }
+body.theme-leitch.theme-leitch #xtm_master_panel .wbs-frame-green:is(rect, path) { stroke: var(--wbs-ink); opacity: 0.55; }
+body.theme-leitch.theme-leitch #xtm_master_panel text.wbs-frame-green { fill: var(--wbs-ink); }
