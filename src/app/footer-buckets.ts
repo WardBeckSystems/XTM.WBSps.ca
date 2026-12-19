@@ -1,0 +1,66 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * M499 FOOTER BUCKETS: a wink key for each of the footer's buckets (INPUTS … DOCUMENTATION), lit while the bucket shows on
+ * the footer; a click winks it off and the bucket leaves the footer, a click again brings it back (user, 2026-12-19: "the
+ * module next to the meter config should have click wink button m499 to enable buckets and disable them on the footer").
+ *
+ * - For a member only: the module and the hiding both need the cup filled (user, 2026-12-19: "this is then enabled only
+ *   by filling the cup"; body.xtm-member, views/donate-cup.ts). Muggle mode shows every bucket again; the picks are kept.
+ * - Only the footer: the side menus keep every bucket, so a hidden one is still one click away.
+ * - The picks are kept in localStorage (xtm.footer.off: the hidden buckets' names). The hiding is one <style> of
+ *   data-group rules, so a footer drawn again stays as picked.
+ *
+ * Used by: settings-modules.ts (the M499 face, on the METERS tab after M5217). Keys: Faders.WBSps.ca/web/faders.css (.mf-wink).
+ */
+import { viewGroups } from './lower-unit-switcher';
+
+const KEY = 'xtm.footer.off';
+
+/** The names of the buckets taken off the footer. */
+function hidden(): Set<string> {
+  try { return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]') as string[]); } catch { return new Set(); }
+}
+
+/** Writes the hiding rules: for a member, each hidden bucket's footer group is not shown. */
+export function applyFooterBuckets(): void {
+  let st = document.getElementById('xtm-footer-buckets') as HTMLStyleElement | null;
+  if (!st) { st = Object.assign(document.createElement('style'), { id: 'xtm-footer-buckets' }); document.head.append(st); }
+  st.textContent = [...hidden()].map((g) => `body.xtm-member #footerViewMenu .fv-group[data-group="${CSS.escape(g)}"]`).join(',\n') +
+    (hidden().size ? ' { display: none !important; }' : '');
+  // the footer fits its rows again (lower-unit-switcher's fit listens to the window's size)
+  dispatchEvent(new Event('resize'));
+}
+
+/** Shows or hides one bucket on the footer. */
+function set(group: string, on: boolean): void {
+  const h = hidden();
+  if (on) h.delete(group); else h.add(group);
+  try { localStorage.setItem(KEY, JSON.stringify([...h])); } catch { /* storage blocked: for this page only */ }
+  applyFooterBuckets();
+}
+
+/** Fills the M499's body: a silk name and a wink key per bucket, two columns. */
+export function footerBucketsFace(body: HTMLElement): boolean {
+  const groups = viewGroups().map(([name]) => name);
+  if (!groups.length) return false;
+  const grid = document.createElement('div');
+  grid.className = 'fb-grid';
+  const off = hidden();
+  grid.innerHTML = groups.map((g) => `<span class="mf-silk">${g}</span><button type="button" class="mf-wink mf-wink-green${off.has(g) ? '' : ' lit'}" data-fb="${g}" aria-pressed="${!off.has(g)}" title="${g} on the footer: lit = shown"><span class="mf-lens"></span></button>`).join('');
+  grid.addEventListener('click', (e) => {
+    const k = (e.target as Element).closest<HTMLElement>('[data-fb]');
+    if (!k) return;
+    const on = !k.classList.contains('lit');
+    k.classList.toggle('lit', on);
+    k.setAttribute('aria-pressed', String(on));
+    k.classList.remove('mf-wink-now'); void k.offsetWidth; k.classList.add('mf-wink-now');
+    set(k.dataset.fb!, on);
+  });
+  body.append(grid);
+  body.insertAdjacentHTML('beforeend', '<p class="set-says">Lit = on the footer. The side menus keep every bucket.</p>');
+  return true;
+}
+
+applyFooterBuckets();
+// the cup filled (or emptied) while the page is open: the METERS rack lays out again with M499 in it or out of it
+addEventListener('xtm-member', () => dispatchEvent(new Event('resize')));

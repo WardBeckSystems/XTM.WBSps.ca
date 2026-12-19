@@ -38,6 +38,7 @@ import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
 import { mountSacnKey } from '../../Meter-sACN/web';
+import { footerBucketsFace } from './footer-buckets';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
 // CONSOLE holds the TAP and MEMORY modules too: one full rack, no empty space (user, 2026-12-14: "empty space...")
@@ -642,6 +643,13 @@ function defs(): Def[] {
       // only: the universes and fixtures are on the Tap page and the POD-22's board (the module must fit the height).
       col(b, 'SACN DMX', (c) => { const d = document.createElement('div'); c.append(d); mountSacnKey(d); return true; });
       return ok;
+    } },
+    // M499 FOOTER BUCKETS beside the meters: a wink key a bucket, lit = on the footer; for a member only (the cup filled)
+    // (user, 2026-12-19: "click wink button m499 to enable buckets and disable them on the footer", "this is then enabled
+    // only by filling the cup"; footer-buckets.ts)
+    { no: 'M499', name: 'FOOTER', foot: 'FOOTER BUCKETS', units: 2, find: 'footer buckets show hide enable disable drop-up keys member', page: 'METERS', fill: (b, m) => {
+      m.classList.add('fb-mod');
+      return footerBucketsFace(b);
     } },
     // ── LOUDNESS: the chart's settings as one module 2 wide, a column a setting, as VU / PPM / BAR (user, 2026-12-13: "this
     // should be 2 modules wide on the other meter page"). It shows only in LOUDNESS's own panel (homeLoudness; user,
