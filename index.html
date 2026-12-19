@@ -75,7 +75,8 @@
   <!-- Nothing is kept until ALLOW MEMORY (audit 2.8 #35, review 2.5 #172): the page and its module repos write settings
        straight to localStorage; until memory is allowed (unanswered or SESSION ONLY) every one of them lands in
        sessionStorage instead, so nothing is left after the session. First of all scripts, before any setting is read.
-       Kept as they are: the consent choice and LOGIC's programs (xtm.logic.*), as the card under the cup says.
+       Kept as they are: the consent choice, the audio notice's answer (xtm.audio.notice, src/app/audio-notice.ts) and
+       LOGIC's programs (xtm.logic.*), as the card under the cup says.
        Unanswered, what an older visit kept is copied into the session and left on the disk (not wiped); SESSION ONLY
        moves it off the disk. ALLOW MEMORY moves the session's settings back: only the keys this guard sent to the
        session (a list in sessionStorage), not the page's own session keys. Switch: src/config/consent.ts →
@@ -85,7 +86,7 @@
       var ls, ss, P = Storage.prototype, session = false;
       try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
       var CONSENT = 'wbs_storage_consent', LIST = 'wbs_guard_keys';
-      var keep = function (k) { k = String(k); return k === CONSENT || k.indexOf('xtm.logic.') === 0; };
+      var keep = function (k) { k = String(k); return k === CONSENT || k === 'xtm.audio.notice' || k.indexOf('xtm.logic.') === 0; };
       var raw = { get: P.getItem, set: P.setItem, remove: P.removeItem, key: P.key, clear: P.clear };
       var len = Object.getOwnPropertyDescriptor(P, 'length').get;
       var moved = {};

@@ -8,6 +8,7 @@
  */
 
 import type { DrawerControls } from './dom-refs';
+import { captureAllowed } from './audio-notice';
 
 /** The last mode key that was routed, and whether the audio started. Why: the same mode is not routed two times. */
 export interface AudioRoutingState {
@@ -32,6 +33,10 @@ export async function syncAudioCore(
   if (m.mode === 'SET') return;
 
   const { selectDevice, drawerSourceBadge } = refs;
+  // The sound card (A) and the computer's audio (D1) ask the browser for capture: not before the audio notice is
+  // answered CONNECT AUDIO, or an INPUT key is pressed (user, 2026-12-18: the capture opened first thing, unasked).
+  // The page sets audioReady at launch, so without this the first model change asked for the microphone.
+  if ((m.mode === 'A' || (m.mode === 'D' && m.d.src === 1)) && !captureAllowed()) return;
   const modeKey = m.mode + ':' + (m.mode === 'A' ? m.a.src : (m.mode === 'D' ? m.d.src : m.s.pair[0]));
   if (modeKey === state.lastModeKey && state.isAudioStarted) return;
   state.lastModeKey = modeKey;

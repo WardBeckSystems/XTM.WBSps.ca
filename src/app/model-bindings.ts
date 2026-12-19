@@ -10,6 +10,7 @@
 import { nextRack } from './lower-unit-switcher';
 import { type AppContext, saveAppConfig } from './app-context';
 import { onConsentBanner } from './consent-banner';
+import { captureAllowed, captureByInputKey, onAudioNotice } from './audio-notice';
 import { onTapDownload } from './no-tap';
 import type { DrawerControls } from './dom-refs';
 import type { AudioSync } from './audio-sync';
@@ -70,6 +71,7 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
     } else if (btnName === 'SOURCE') {
       // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's MTR 1-4). It skips the empty
       // inputs, and does the same as a press of that INPUT key.
+      captureByInputKey(); // a source chosen: the page may ask for it
       const cur = model.power ? model.getSelectedInput() : 0;
       for (let k = 1; k <= 4; k++) {
         const n = ((cur + k - 1) % 4) + 1;
@@ -84,6 +86,7 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
     } else if (btnName === 'SENS_ZERO') {
       model.sensitivityToZero();
     } else if (btnName.startsWith('NEW_INPUT_')) {
+      captureByInputKey(); // a source chosen: the page may ask for it
       // Ctrl-click on the key that has the tab: share another tab (directly from the click).
       const n = parseInt(btnName.replace('NEW_INPUT_', ''), 10);
       if (inputAssignment(n) === 'tab') audio.connectSystemAudio('browser', true);
@@ -92,6 +95,7 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
       const inputNum = parseInt(btnName.replace('INPUT_', ''), 10);
       if (inputNum >= 1 && inputNum <= 4) {
         if (Date.now() < pickerOpenedAt + 600) return; // This is the hold that opened the picker.
+        captureByInputKey(); // a source chosen: the page may ask for it (the audio notice goes)
         window.audioReady = true;
         if (window.audioContext && window.audioContext.state === 'suspended') {
           window.audioContext.resume().catch(() => {});
@@ -160,7 +164,9 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
 export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
   const { model } = ctx;
   const unlock = async (e: any) => {
-    if (onConsentBanner(e) || onTapDownload(e)) return;
+    if (onConsentBanner(e) || onTapDownload(e) || onAudioNotice(e)) return;
+    // the audio notice not answered CONNECT AUDIO: no microphone question from a press anywhere (an INPUT key still asks)
+    if (!captureAllowed()) return;
     document.removeEventListener('pointerdown', unlock);
     if (!sync.isAudioStarted && !e.target.closest('.aux-drawer, #settingsStage')) {
       window.audioReady = true;
@@ -189,6 +195,7 @@ function bindInputPicker(ctx: AppContext, sync: AudioSync): void {
     pickerOpenedAt = Date.now();
     openInputPicker(n, x, y, (id) => {
       assignInput(n, id);
+      captureByInputKey(); // a source picked: the page may ask for it
       view.isBuilt = false; // The captions are drawn into the panel art.
       selectAssignedInput(ctx, sync, n);
     });

@@ -32,6 +32,8 @@ import { initCsvExport } from './app/csv-export';
 import { bindRouterMeterInputs, huntInput, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
 import { createAudioSync } from './app/audio-sync';
 import { applyInitialAudioState, bindModelChange, bindFrontPanel, bindAudioUnlock } from './app/model-bindings';
+import { initAudioNotice } from './app/audio-notice';
+import { isPopOut } from './audio/engine/sources/system-audio';
 import { bindAudioCallbacks, initDeviceScan, initDeviceSelector } from './app/device-selector';
 import { initInputMonitor } from './app/input-monitor';
 import { initMeterStyle, applyModeMeter } from '../VU.WBSps.ca/web/settings/meter-style';
@@ -478,6 +480,13 @@ export async function initApp(): Promise<void> {
   bindModelChange(ctx, refs, sync);
   bindFrontPanel(ctx, sync);
   bindAudioUnlock(ctx, sync);
+  // Before any capture, the audio notice says why the page asks for sound (user, 2026-12-18). CONNECT AUDIO starts the
+  // audio in that press, as the first click did before.
+  initAudioNotice(() => {
+    window.audioReady = true;
+    if (window.audioContext?.state === 'suspended') void window.audioContext.resume().catch(() => {});
+    void sync.syncAudioWithHardwareMode(model);
+  }, isPopOut() || document.documentElement.classList.contains('xtm-popout'));
 
   bindAudioCallbacks(ctx, refs, sync);
   // The frame loop starts before the device scan: until the scan answers, it draws the needles at rest.

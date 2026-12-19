@@ -14,6 +14,7 @@
 
 import type { AppContext } from './app-context';
 import { onConsentBanner } from './consent-banner';
+import { captureAllowed, onAudioNotice } from './audio-notice';
 import { onTapDownload } from './no-tap';
 import type { AudioSync } from './audio-sync';
 import { isPopOut } from '../audio/engine/sources/system-audio';
@@ -279,7 +280,9 @@ export function huntInput(ctx: AppContext, sync: AudioSync): void {
   const live = () => navigator.onLine && document.visibilityState === 'visible' && ctx.model.power && ctx.model.selectedInput > 0;
   const onGesture = (e: Event) => {
     // The answer to the memory question first (#152), and the way to the download (#151).
-    if (onConsentBanner(e) || onTapDownload(e)) return;
+    if (onConsentBanner(e) || onTapDownload(e) || onAudioNotice(e)) return;
+    // No share picker before the audio notice says CONNECT AUDIO (user, 2026-12-18: the capture opened unasked).
+    if (!captureAllowed()) return;
     // Moving the focus is no answer either: Tab, or the skip link to the view keys (#160). Why: the picker came up at the
     // first Tab press and took the keyboard.
     if (e instanceof KeyboardEvent && (e.key === 'Tab' || (e.target as Element | null)?.closest?.('.skip-link'))) return;
