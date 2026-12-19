@@ -644,8 +644,12 @@ body.theme-leitch {
      between brushed silver rails, white silk */
   /* (user, 2026-12-19, the CSD-5300: "this should be the look and theme of LEITCH.com", "rich blue"): the rich blue
      of the CSD-5300 face (Studio-Clock driver.ts stcSdBlue) */
-  --wbs-plate: linear-gradient(180deg, #1b8cc6 0%, #1174a8 16%, #0d6394 52%, #0b5680 88%, #084263 100%);
-  --wbs-plate-v: linear-gradient(180deg, #1b8cc6 0%, #1174a8 16%, #0d6394 52%, #0b5680 88%, #084263 100%);
+  /* (user, 2026-12-19, LEITCHclocks.com: "the background of the modules … should be this blue", the badge's #229ED9):
+     the badge's cerulean at the top, deepening to the CSD-5300's rich blue */
+  --wbs-plate: linear-gradient(180deg, #2aa6e0 0%, #229ed9 18%, #1b8cc6 50%, #1174a8 86%, #0d6394 100%);
+  --wbs-plate-v: var(--wbs-plate);
+  /* the dark line where the plate meets the chrome */
+  --leitch-line: #07314a;
   --wbs-ext-trim: linear-gradient(90deg, #f4f5f7 0%, #c3c7cc 45%, #8d9298 55%, #dfe2e6 100%);
   --wbs-ink: #f4f5f7;
   --wbs-legend: #f4f5f7;
@@ -653,6 +657,20 @@ body.theme-leitch {
 }
 html:has(> body.theme-leitch) {
   background-color: #050506;
+}
+/* the plates' colours, round (user, 2026-12-19: "Leitch needs the grey the two blues and a creme one"): the LEITCH logo
+   pushed again (index.html cycleLeitchPlate, html[data-leitch-plate]) goes grey, the cerulean above, the baby blue of
+   LeitchTechnology.com, cream; the light ones in dark ink */
+html[data-leitch-plate="grey"] body.theme-leitch {
+  --wbs-plate: linear-gradient(180deg, #46494d 0%, #3c3f42 20%, #34373a 60%, #2c2e31 100%); --wbs-plate-v: var(--wbs-plate); --leitch-line: #1b1d1f;
+}
+html[data-leitch-plate="baby"] body.theme-leitch {
+  --wbs-plate: linear-gradient(180deg, #c4e6fb 0%, #a7d8f6 30%, #93cdf2 70%, #7fbfe8 100%); --wbs-plate-v: var(--wbs-plate); --leitch-line: #4d86a8;
+  --wbs-ink: #0f2433; --wbs-legend: #0f2433;
+}
+html[data-leitch-plate="cream"] body.theme-leitch {
+  --wbs-plate: linear-gradient(180deg, #f5efdc 0%, #ebe2c8 35%, #e0d5b6 75%, #d3c6a3 100%); --wbs-plate-v: var(--wbs-plate); --leitch-line: #8c7f5f;
+  --wbs-ink: #1d1f22; --wbs-legend: #1d1f22;
 }
 body.theme-leitch .meter-unit.dbfs-unit {
   --dbfs-warn: #ff9a8f; /* LOSS OF SIGNAL: a light alarm red, 5.1 : 1 on the CSD-5300 blue (#ff4136 was 3.0 : 1 there, under 4.5; XTM#178) */
@@ -756,7 +774,7 @@ body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leit
     var(--leitch-chrome-v) left top / 20px 100% no-repeat,
     var(--leitch-chrome-v) right top / 20px 100% no-repeat,
     var(--wbs-plate);
-  box-shadow: inset 0 0 0 1px #2f343a, inset 0 0 0 2px #f7f9fc66, inset 20px 18px 0 -18px #07314a, inset -20px -18px 0 -18px #07314a, inset 22px 20px 6px -18px #0007, inset -22px -20px 6px -18px #0005;
+  box-shadow: inset 0 0 0 1px #2f343a, inset 0 0 0 2px #f7f9fc66, inset 20px 18px 0 -18px var(--leitch-line), inset -20px -18px 0 -18px var(--leitch-line), inset 22px 20px 6px -18px #0007, inset -22px -20px 6px -18px #0005;
 }
 body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod { padding: 22px 24px 36px; }
 body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 44px; }

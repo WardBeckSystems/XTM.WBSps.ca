@@ -1888,11 +1888,27 @@
     // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
     // you press the MXL logo all the text should change languages … FRENCH, GERMAN, DUTCH", "UKRAINIAN")
     if (isCurrent && targetMode === 'mxl' && typeof window.cycleLanguage === 'function') { window.cycleLanguage(); return; }
+    // LEITCH's logo pushed again: the plates' next colour (grey, cerulean, baby blue, cream: css/themes/leitch.css)
+    if (isCurrent && targetMode === 'leitch') { cycleLeitchPlate(); return; }
     if (isCurrent) { cycleWardBeckStyle(); return; }
     setApkLayout(false);
     if (targetMode === 'mxl' && typeof window.resetLanguage === 'function') window.resetLanguage();
     setMode(targetMode);
     if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+  }
+
+  // the LEITCH plates, round; the cerulean (LEITCHclocks.com) is the plain one; kept per browser
+  var LEITCH_PLATES = ["blue", "baby", "cream", "grey"];
+  function setLeitchPlate(p) {
+    if (p && p !== "blue") document.documentElement.setAttribute("data-leitch-plate", p);
+    else document.documentElement.removeAttribute("data-leitch-plate");
+  }
+  try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (e) {}
+  function cycleLeitchPlate() {
+    var now = document.documentElement.getAttribute("data-leitch-plate") || "blue";
+    var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];
+    setLeitchPlate(next);
+    try { localStorage.setItem("xtm.leitch.plate", next); } catch (e) {}
   }
 
   function cycleWardBeckStyle() {
