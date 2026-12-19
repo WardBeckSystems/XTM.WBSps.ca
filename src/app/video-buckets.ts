@@ -47,6 +47,11 @@ export const hasVideoBucket = (id: VideoBucketId): boolean => !!faceOf(VIDEO_BUC
  */
 export function initVideoBuckets(): void {
   document.documentElement.dataset.videoBuckets = String(VIDEO_BUCKETS.filter((b) => faceOf(b.folder)).length);
+  // html.xtm-video-look while the MXL look shows: footer-bar.css shows VIDEO by it (a stylesheet outside css/themes/ may
+  // not name a theme class: tools/check-themes.mjs)
+  const look = () => document.documentElement.classList.toggle('xtm-video-look', document.body.classList.contains('theme-mxl'));
+  look();
+  new MutationObserver(look).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   const stageAfter = document.getElementById('cbcStage');
   const keyAfter = document.getElementById('btnViewCbc');
   for (const b of VIDEO_BUCKETS) {
