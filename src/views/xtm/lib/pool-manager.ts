@@ -40,6 +40,10 @@ async function routes(): Promise<Routes> {
   const get = async (p: string) => { try { return await (await fetch(`${base}${p}`, { cache: 'no-store' })).json(); } catch { return null; } };
   const [f, k, sb, mx] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase'), get('/api/mxl')]);
   // stopped: a flow of the TAP's own domain whose writer is gone, or that was never written (unborn)
+  // the video flows of every domain, and the cameras among them (their kinds: V, C)
+  VIDEO.clear(); CAMERAS.clear();
+  for (const dm of Object.values((mx?.domains ?? {}) as Record<string, { flows?: { flow_id?: string; media_type?: string; label?: string }[] }>))
+    for (const x of dm.flows ?? []) if (x.flow_id && /^video\//.test(x.media_type ?? '')) (/\b(CAM|CAMERA|PTZ)\b/i.test(x.label ?? '') ? CAMERAS : VIDEO).add(x.flow_id);
   r.stopped = new Set(((mx?.domains?.[mx?.domain_id]?.flows ?? []) as { flow_id?: string; writer?: unknown; unborn?: boolean }[]).filter((x) => x.flow_id && (!x.writer || x.unborn)).map((x) => x.flow_id!));
   // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
   for (const [ch, name] of Object.entries((sb?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) r.tapes.set(+ch, String(name).trim().toUpperCase());
@@ -151,7 +155,7 @@ const SUBS = Array.from({ length: 8 }, (_, i) => `SUB ${i + 1}`);
 const BUSES = [...MASTERS, ...SUBS];
 
 /** The groups of one kind, in one circle or one box of the pool; `w` and `h` are half its width and height. */
-interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; oct?: boolean; tee?: { barW: number; barH: number; stemW: number } }
+interface Kind { name: string; bs: Bubble[]; x: number; y: number; w: number; h: number; box: boolean; oct?: boolean; tee?: { barW: number; barH: number; stemW: number }; glyph?: [number, number][] }
 
 /**
  * Stands the groups of TIMING in a big T (user, 2026-12-17: "this should be all the timing inside the big T"): the
@@ -180,6 +184,42 @@ const teePath = (x: number, y: number, h: number, t: { barW: number; barH: numbe
   const top = y - h, bw = t.barW / 2, sw = t.stemW / 2;
   return `M${x - bw},${top} H${x + bw} V${top + t.barH} H${x + sw} V${y + h} H${x - sw} V${top + t.barH} H${x - bw} Z`;
 };
+
+/**
+ * The kinds that stand inside a big letter (user, 2026-12-19: "all the Microphone in the announcers live in a huge M
+ * for Microphones", "All the effects live inside a huge E", "V for video sources", "C for Camera", "I for INTERCOM panels and intercom super panels and the matrix"), like the T of
+ * TIMING and the P of the masters. Each letter is a polygon in a 1 × 1 box, (0, 0) top left.
+ */
+const GLYPHS: Record<string, [number, number][]> = {
+  MICROPHONES: [[0, 1], [0, 0], [0.22, 0], [0.5, 0.42], [0.78, 0], [1, 0], [1, 1], [0.76, 1], [0.76, 0.42], [0.5, 0.8], [0.24, 0.42], [0.24, 1]],
+  EFFECTS: [[0, 0], [1, 0], [1, 0.25], [0.32, 0.25], [0.32, 0.39], [0.86, 0.39], [0.86, 0.61], [0.32, 0.61], [0.32, 0.75], [1, 0.75], [1, 1], [0, 1]],
+  'VIDEO SOURCES': [[0, 0], [0.32, 0], [0.5, 0.58], [0.68, 0], [1, 0], [0.66, 1], [0.34, 1]],
+  INTERCOM: [[0, 0], [1, 0], [1, 0.22], [0.66, 0.22], [0.66, 0.78], [1, 0.78], [1, 1], [0, 1], [0, 0.78], [0.34, 0.78], [0.34, 0.22], [0, 0.22]], // the panels, the super panels, the matrix ("I for INTERCOM")
+  CAMERAS: [[0.25, 0], [1, 0], [1, 0.27], [0.36, 0.27], [0.3, 0.33], [0.3, 0.67], [0.36, 0.73], [1, 0.73], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
+};
+/** Gives the letter's polygon at half width `w` and half height `h` about (0, 0). */
+const glyphAt = (g: [number, number][], w: number, h: number): [number, number][] => g.map(([u, v]) => [(u - 0.5) * 2 * w, (v - 0.5) * 2 * h]);
+/** Tells if a circle (x, y, r) stands inside polygon `p`, clear of its edges by r. */
+function inPoly(p: [number, number][], x: number, y: number, r: number): boolean {
+  let inside = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [xi, yi] = p[i]!, [xj, yj] = p[j]!;
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    const dx = xj - xi, dy = yj - yi, t = Math.max(0, Math.min(1, ((x - xi) * dx + (y - yi) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(x - (xi + t * dx), y - (yi + t * dy)) < r) return false;
+  }
+  return inside;
+}
+/** Packs circles `bs` inside the letter `g`, growing it until they fit. Gives its half width and height. */
+function glyph(bs: Bubble[], g: [number, number][], pad: number): { w: number; h: number } {
+  const area = bs.reduce((s, b) => s + (2 * b.r + pad) ** 2, 0);
+  let h = Math.max(60, Math.sqrt(area * 1.4) * 0.75, ...bs.map((b) => b.r * 3.2));
+  for (let i = 0; i < 40; i++, h *= 1.12) {
+    const w = h * 0.9, p = glyphAt(g, w, h);
+    if (pack(bs, 0, 0, (x, y, r) => inPoly(p, x, y, r + pad), 10, 4 * h)) return { w, h };
+  }
+  return { w: h * 0.9, h };
+}
 
 /** Stands circles in rows in a box about 1.6 times as wide as high, round (0, 0). Gives half its width and height. */
 function shelve(bs: Bubble[], pad: number): { w: number; h: number } {
@@ -236,12 +276,16 @@ function enclose(cs: { x: number; y: number; r: number }[], pad: number): { x: n
  * dont need to be perfect, similarities". The first match wins.
  */
 const KINDS: [string, RegExp][] = [
+  ['CAMERAS', /^wbs-(cam|ptz)-/],
+  ['VIDEO SOURCES', /^wbs-(video|vid|tsg|vgen|cg|mv|replay)-/],
+  ['MICROPHONES', /^wbs-(coms-mic\d|mic\b|mic-)/], // the announcers' microphones (M7886): out of the INTERCOM, into their own M
+  ['EFFECTS', /^wbs-(cld|reverb|longdelay|rack-m465|rack-m423)/], // reverbs, the long delays, the CLD
   ['INTERCOM', /^wbs-(coms|matrix|paging)-/],
   ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
   ['CONSOLE', /^wbs-(faders|premix|a\d|pod-pod)/],
   ['TIMING', /^wbs-ltc/],
   ['PLAYBACK', /^wbs-(carts|loops|cld|sprockets|cinema)/],
-  ['TONES + TESTS', /^wbs-flow-(ref-tone|bit-spitter|8ch)/],
+  ['TONES + TESTS', /^wbs-flow-(ref-tone|bit-spitter|\d+ch|shepard)/], // the Shepard diagonals too (they stood in OTHERS)
   ['SOUND CARDS', /^wbs-(tap-card|in-|out-)/],
   ['COMPUTER', /^wbs-(flow-browser|flow-master|bt)/], // the browser, the system's own sound, Bluetooth, OBS (isObs)
   ['NETWORK + INPUTS', /^wbs-(rx|network|ndi)/],
@@ -254,7 +298,7 @@ const KINDS: [string, RegExp][] = [
  * Why: user, 2026-12-16: "the intercom is a box", "the console is a BOX", "the computer is a box", "the sound cards are
  * boxes as well".
  */
-const BOXES = ['CONSOLE', 'INTERCOM', 'COMPUTER', 'SOUND CARDS'];
+const BOXES = ['CONSOLE', 'COMPUTER', 'SOUND CARDS']; // the INTERCOM stands in its I now (user, 2026-12-19)
 /** Gives the flow id in a picker's value. Why: the router writes a flow as "mxl:<id>" and "rxs:mxl:<id>". */
 const idOf = (v: string): string => v.replace(/^rxs:/, '').replace(/^mxl:/, '');
 /** Tells if a list is a list of flows (three or more). Why: long lists of carts, keys or controls are not streams. */
@@ -269,8 +313,10 @@ function asValues(r: Routes, values: Iterable<string>): Routes {
   return { ...r, console: keys(r.console), racks: keys(r.racks), made: new Map([...r.made].map(([k, x]) => [to(k), { ...x, from: to(x.from) }])) };
 }
 
+/** The flows the MXL domains call video, and those of them that are cameras (filled by routes()). */
+const VIDEO = new Set<string>(), CAMERAS = new Set<string>();
 /** Gives the kind of a flow (else its list's own group, else OTHERS). */
-const kindOf = (c: DotChoice): string => /^OBS /.test(c.label) ? 'COMPUTER' : KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
+const kindOf = (c: DotChoice): string => /^OBS /.test(c.label) ? 'COMPUTER' : /^M7886\b|\bANNOUNCER \d+ MIC/i.test(c.label) ? 'MICROPHONES' : CAMERAS.has(idOf(c.value)) ? 'CAMERAS' : VIDEO.has(idOf(c.value)) ? 'VIDEO SOURCES' : KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
 
 /** Where the times are kept, shared by every window through the STATEBASE: {flow id: unix seconds}. */
 const SEEN_KEY = 'xtm.pool.seen', TOUCHED_KEY = 'xtm.pool.touched';
@@ -564,6 +610,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         const w = e.r / Math.cos(Math.PI / 8);
         return { name, bs, x: 0, y: 0, w, h: w, box: false, oct: true };
       }
+      if (by === 'name' && GLYPHS[name]) return { name, bs, x: 0, y: 0, ...glyph(bs, GLYPHS[name]!, 12), box: false, glyph: GLYPHS[name] };
       if (by === 'name' && name === 'TIMING') return { name, bs, x: 0, y: 0, ...tee(bs, 22, 16), box: false };
       if (box) return { name, bs, x: 0, y: 0, ...shelve(bs, 20), box };
       pack(bs, 0, 0, () => true, 16);
@@ -577,7 +624,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       for (const b of k.bs) { b.x += k.x; b.y += k.y; }
     }
     const H = pool.length ? y + shelf + 40 : cy + RR + 60;
-    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.oct || k.tee || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
+    return { pShape, bubbles: [...bubbles.values()], kinds: kinds.filter((k) => k.oct || k.tee || k.glyph || (by === 'name' && (k.box || k.bs.length > 1))), venn: [cx1, cx2, cy, RR], W, H, top: Math.min(0, cy - RR - 60), poolTop: cy + RR + 60 };
   };
 
   /**
@@ -665,6 +712,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       const at = { class: 'pool-kind', 'data-kind': k.name };
       if (k.box) el('rect', { x: k.x - k.w, y: k.y - k.h, width: 2 * k.w, height: 2 * k.h, rx: 8, ...at }, svg);
       else if (k.tee) el('path', { d: teePath(k.x, k.y, k.h, k.tee), ...at, class: 'pool-kind pool-tee' }, svg);
+      else if (k.glyph) el('polygon', { points: glyphAt(k.glyph, k.w, k.h).map(([x, y]) => `${(k.x + x).toFixed(1)},${(k.y + y).toFixed(1)}`).join(' '), ...at, class: 'pool-kind pool-glyph' }, svg);
       else if (k.oct) el('polygon', { points: octagon(k.x, k.y, k.w), ...at, class: 'pool-kind pool-oct' }, svg);
       else el('circle', { cx: k.x, cy: k.y, r: k.w, ...at }, svg);
       el('text', { x: k.x, y: k.y - k.h - 8, class: 'pool-kind-name' }, svg).textContent = `${k.name} (${k.bs.reduce((n, b) => n + b.lines.reduce((m, l) => m + l.members.length, 0), 0)})`;
