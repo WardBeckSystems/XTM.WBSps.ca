@@ -5,6 +5,7 @@
    CSS, and must stay after them, so a rule of equal weight here still wins (the narrow sizes, the APK layout, a11y).
    index.html writes it while <head> parses, so the first paint waits for it (tools/theme-css-plugin.mjs builds it). */
 @import "./components/popout.css";
+@import "./components/member-mode.css";
 @import "./components/quad.css";
 @import "./components/rack-pan.css";
 @import "./components/tiny.css";

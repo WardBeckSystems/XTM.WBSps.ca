@@ -1,0 +1,7 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* MEMBER MODE's clean screen (src/app/member-mode.ts): 10 s with no mouse, and the footer, its drop-ups, the GUIDES
+   side bar and the buckets' side menus go; the console fills the screen (user, 2026-12-19: "leaving a clean screen with
+   no footer or side bars to console real estate"). The same parts a popped-out window leaves out (popout.css). */
+html.xtm-clean :is(#auxDrawer, #xtmSidebar, #pwaInstallBanner, .apk-side, .footer-view-menu) { display: none !important; }
+html.xtm-clean .meter-stack { --apk-side-w: 0px !important; }
+html.xtm-clean, html.xtm-clean body { cursor: none; }

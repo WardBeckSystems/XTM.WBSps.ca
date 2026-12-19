@@ -47,7 +47,8 @@ const FILL_MS = 5000;
 function cupFull(): boolean {
   try { return localStorage.getItem(FULL_KEY) === '1' || sessionStorage.getItem(FULL_KEY) === '1'; } catch { return false; }
 }
-/** True for a member of the society: the cup was filled (the MEMBERS view and its key; members-view.ts). */
+/** True for a member of the society, MEMBER MODE: the cup was filled (the MEMBERS view and its key, members-view.ts; the
+ *  clean screen, src/app/member-mode.ts). */
 export function isMember(): boolean { return cupFull(); }
 /** Marks the page for a member: the MEMBERS key shows (members.css), and an open MEMBERS view draws again. */
 export function markMember(): void {
@@ -124,7 +125,8 @@ function thanks(): void {
   const t = document.createElement('div');
   t.className = 'wbs-cup-thanks';
   t.setAttribute('role', 'status');
-  t.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div>' + FAN_ART;
+  // MEMBER MODE from here (user, 2026-12-19: "when the coffee cup is filled, call it member mode"; src/app/member-mode.ts)
+  t.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div><div class="wbs-cup-title">MEMBER MODE</div><div>Rest the mouse 10 s: the footer and the menus go, the console fills the screen.</div>' + FAN_ART;
   document.body.appendChild(t);
   // then ENTER CONSOLE NAME: the console is saved under it in the TAP's database, like a project (user, 2026-12-17:
   // "there is a thank you and ENTER CONSOLE NAME", "this SHALL be a databased console"); then the wall of fame
