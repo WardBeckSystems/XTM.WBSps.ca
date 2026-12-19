@@ -152,6 +152,15 @@
         setTimeout(function() { document.documentElement.classList.remove('xtm-boot-view'); }, 8000);
       }
     })();
+    // the title of the domain the page is on (user, 2026-12-19: "going to mccurdyradio.com and .ca should make the title
+    // of the page mccurdy radio related, ditto the MXL and Leitch")
+    window.xtmSiteTitle = function() {
+      var h = location.hostname;
+      if (/(^|\.)leitchclocks\.com$/i.test(h)) return "LEITCHclocks.com";
+      if (/(^|\.)(mccurdyradio|mccurdy)\.(com|ca)$/i.test(h)) return "McCurdy Radio - XTM studio console, VU and PPM meters";
+      if (/(^|\.)mediaexchangelayer\.com$/i.test(h)) return "MediaExchangeLayer.com - MXL audio, meters and timing";
+      return "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+    };
     (function() {
       var host = location.hostname;
       var m = xtmLinkSkin();
@@ -195,7 +204,7 @@
           }
         } catch (_) {}
       }
-      document.title = title;
+      document.title = window.xtmSiteTitle();
       var fav = document.getElementById("appFavicon");
       if (fav) fav.href = icon;
     })();
@@ -367,7 +376,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-D4Fv4ja1.js"></script>
+  <script type="module" crossorigin src="./assets/main-gDDc9UDS.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-BL3E1W_a.js">
@@ -375,26 +384,26 @@
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-Bnfe5AYM.js">
   <link rel="modulepreload" crossorigin href="./assets/visible-loop-DzxmXXIc.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-B1BtTA1T.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-step-iW1vntaN.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-DhWZLb1_.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-step-CApPZJuS.js">
   <link rel="modulepreload" crossorigin href="./assets/square-vu-zW8_caJR.js">
   <link rel="modulepreload" crossorigin href="./assets/board-parts-Can5vVtN.js">
   <link rel="modulepreload" crossorigin href="./assets/insert-panel-CGAFEHzP.js">
   <link rel="modulepreload" crossorigin href="./assets/mxl-square-1jRh6ToA.js">
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-DHJCgqa7.js">
-  <link rel="modulepreload" crossorigin href="./assets/looks-CVd6UJNd.js">
-  <link rel="modulepreload" crossorigin href="./assets/web-DKcWc-9H.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-C9dIuQtA.js">
+  <link rel="modulepreload" crossorigin href="./assets/looks-PqZv-UOY.js">
+  <link rel="modulepreload" crossorigin href="./assets/web-ChKhy-gb.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-sX0_Vvfm.js">
   <link rel="modulepreload" crossorigin href="./assets/bpm-feed-CiSS2DtZ.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-BvQVkK09.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-TO_e3MYS.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-CF7sfQI0.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
-  <link rel="modulepreload" crossorigin href="./assets/faders-DpjKbbg2.js">
-  <link rel="modulepreload" crossorigin href="./assets/console-size-ESrW8uze.js">
-  <link rel="modulepreload" crossorigin href="./assets/lower-unit-switcher-h8zcyDSX.js">
+  <link rel="modulepreload" crossorigin href="./assets/faders-Bz9aTsqa.js">
+  <link rel="modulepreload" crossorigin href="./assets/console-size-71Bu4xec.js">
+  <link rel="modulepreload" crossorigin href="./assets/lower-unit-switcher-BDQR_sn-.js">
   <link rel="stylesheet" crossorigin href="./assets/looks-B5mbC33R.css">
   <link rel="stylesheet" crossorigin href="./assets/lower-unit-switcher-CRLd5wSR.css">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-feFPGWgV.css","mxl":"./assets/theme-mxl-x2NwMEa_.css","apk":"./assets/theme-apk-cYzGXciB.css","wbs-uk":"./assets/theme-wbs-uk-RR5ZhGo-.css","leitch":"./assets/theme-leitch-rMak6gYv.css","mccurdy-dark":"./assets/theme-mccurdy-dark-enwyLCpc.css","mccurdy-light":"./assets/theme-mccurdy-light-xymX_Ifu.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-VUxGUBJh.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-JF70mpr5.css";window.XTM_MAIN_CSS="./assets/main-Q04d1PJc.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-x2NwMEa_.css","apk":"./assets/theme-apk-cYzGXciB.css","wbs-uk":"./assets/theme-wbs-uk-RR5ZhGo-.css","leitch":"./assets/theme-leitch-rMak6gYv.css","mccurdy-dark":"./assets/theme-mccurdy-dark-enwyLCpc.css","mccurdy-light":"./assets/theme-mccurdy-light-xymX_Ifu.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Wm93vWOa.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-FKhVuzKl.css";window.XTM_MAIN_CSS="./assets/main-CvE5xQuQ.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- The first Tab stop (#160): past the buckets' keys to the footer's view menu; the next Tab is its first group.
@@ -1495,7 +1504,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.20</span>
+            <span class="build-stamp">v26.12.21</span>
           </div>
         </div>
       </div>
@@ -1693,26 +1702,10 @@
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
     if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : "wbs-dark");
 
-    var favHref = "favicon-wbs-dark.svg";
-    if (isLeitch) {
-      document.title = "LEITCHclocks.com";
-      favHref = "favicon-leitch.svg";
-    } else if (isMcLight) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-mccurdy-light.svg";
-    } else if (isMcDark) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-mccurdy-dark.svg";
-    } else if (isWbsCa) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-wbs-ca.svg";
-    } else if (/(^|\.)wbsps\.ca$/i.test(location.hostname)) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-wbs-dark.svg";
-    } else {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-wbs-dark.svg";
-    }
+    // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
+    // domain it's on"); the look picks only the favicon
+    document.title = window.xtmSiteTitle();
+    var favHref = isLeitch ? "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 
@@ -2071,8 +2064,11 @@
   var linkSkin = xtmLinkSkin();
   // a link's skin is kept for the next visit
   if (linkSkin) { try { localStorage.setItem("xtm.mode", linkSkin); } catch (e) {} }
-  // APK.audio's layout as this browser left it, or a link in its orange
-  try { document.documentElement.classList.toggle("xtm-apk-layout", linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
+  // APK.audio's layout as this browser left it, or a link in its orange; LEITCHclocks.com (its address, or a link in
+  // its look) is always two racks like APK.audio (user, 2026-12-19: "https://leitchclocks.com/ should be a double rack
+  // like APK audio")
+  var leitchSite = linkSkin === "leitch" || (!linkSkin && /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname));
+  try { document.documentElement.classList.toggle("xtm-apk-layout", leitchSite || linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
   applyMode(xtmBootSkin());
 </script>
 <!-- In-App Interactive Styleguide Modal -->
