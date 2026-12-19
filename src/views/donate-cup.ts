@@ -20,6 +20,14 @@ const offer = (kind: string): string =>
 /** The society's PayPal page. Why: a gift of money and a mug are both paid there. */
 const PAYPAL = 'https://paypal.me/APKaudio';
 
+/** A bug report: a new issue on the XTM's repo, the version and the page filled in (user, 2026-12-19: "there should also
+ *  be a report a bug that goes to the git hub issues submission"). */
+const bug = (): string => {
+  const v = document.querySelector('.build-stamp')?.textContent?.trim() ?? '';
+  return `https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/new?labels=bug&title=${encodeURIComponent('Bug: ')}` +
+    `&body=${encodeURIComponent(`What happened:\n\nWhat I expected:\n\nSteps:\n1. \n\nVersion: ${v}\nPage: ${location.href}\nBrowser: ${navigator.userAgent}\n`)}`;
+};
+
 /** The five ways to give. BUY A MUG: the user asked for it (user, 2026-12-16: "buy a mug should be an option and it should go to the pay pal as well"). */
 const WAYS: [string, string][] = [
   ['HARDWARE', offer('hardware')],
@@ -27,6 +35,9 @@ const WAYS: [string, string][] = [
   ['DOCUMENTATION', offer('documentation')],
   ['BUY A MUG', PAYPAL],
   ['PAYPAL', PAYPAL],
+  // a feature asked for goes with a gift, straight to PayPal (user, 2026-12-19: "request a feature should go right to
+  // the pay pal")
+  ['REQUEST A FEATURE', PAYPAL],
 ];
 
 /** The site's cup: a mug, its handle, a saucer, three wisps of steam. */
@@ -35,7 +46,9 @@ export const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" s
   '<path d="M14 12c-2-2 2-3 0-6M19 12c-2-2 2-3 0-6M24 12c-2-2 2-3 0-6" stroke-width="1.6"/></g></svg>';
 
 /** The links of the four ways. Why: this card and the card of a held maker name (src/app/module-pop.ts) show them. */
-export const donateWays = (): string => WAYS.map(([name, href]) => `<a href="${href}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
+export const donateWays = (): string => [...WAYS, ['REPORT A BUG', bug()]].map(([name, href]) => `<a href="${esc(href)}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
+/** Escapes an address for an attribute. Why: the bug report's body carries the page's address. */
+const esc = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
 const TITLE = 'Make a donation to the WBSps preservation society';
 
