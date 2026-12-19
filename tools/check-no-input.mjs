@@ -11,7 +11,8 @@
  *
  * What it does: it serves a built XTM on a random port and opens it in its own headless Chrome, a fresh profile for each
  * case. The browser's capture functions are replaced in the page. No request leaves this server: the Audio Tap on :8467 is never
- * reached, read or written. After the first click and 10 s it wants: no oscillator made, all the meter levels at rest, the words and
+ * reached, read or written. Before any press it wants no capture question and the audio notice; it presses CONNECT AUDIO.
+ * After the first click and 10 s it wants: no oscillator made, all the meter levels at rest, the words and
  * the TONE key to be seen. Then it presses TONE (or TEST GEN, INPUT 4) and wants the tone on the meters and the words gone.
  * In Ward-Beck.com and MXL the words are on the screen of the meter; in the other looks they are beside the key.
  *
@@ -50,8 +51,9 @@ const stub = (c) => `(()=>{
   window.__osc=0;const osc=BaseAudioContext.prototype.createOscillator;
   BaseAudioContext.prototype.createOscillator=function(){window.__osc++;return osc.call(this)};
   md.enumerateDevices=async()=>c.devices.map((d)=>({kind:'audioinput',deviceId:d,groupId:d,label:'Line '+d}));
-  md.getDisplayMedia=()=>no('NotAllowedError');
-  md.getUserMedia=(q)=>{
+  window.__asked=0;window.__wantAudioNotice=true; // the audio notice shows in this headless test (src/app/audio-notice.ts)
+  md.getDisplayMedia=()=>{window.__asked++;return no('NotAllowedError')};
+  md.getUserMedia=(q)=>{window.__asked++;
     if(c.mic)return no(c.mic);
     const want=JSON.stringify(q?.audio?.deviceId??'');
     if(!c.devices.length)return no('NotFoundError');
@@ -95,6 +97,13 @@ async function runCase(chrome, base, c, shots) {
     if (!await until("!!window.xtmCtx&&document.readyState==='complete'&&!!document.querySelector('#visualizerStage svg')", 30000)) throw new Error('the page did not start');
     await sleep(4000); // (the hunt for a source starts after 3 s)
     if (c.before) await run(c.before);
+    // the audio notice (src/app/audio-notice.ts): nothing asked for capture before it is answered; CONNECT AUDIO is the
+    // user's yes, and that press may ask
+    const asked = await run('__asked');
+    if (asked) bad.push(`${asked} capture question(s) before the audio notice was answered, want 0`);
+    const go = await run(`(()=>{const b=document.querySelector('#wbsAudioNotice [data-an=go]');if(!b)return null;const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+    if (!go) bad.push('no audio notice with CONNECT AUDIO');
+    else { await click(go.x, go.y); await sleep(300); }
     // the first click: on a place with no control
     const at = await run(`(()=>{for(let y=innerHeight-20;y>20;y-=10)for(let x=20;x<innerWidth;x+=40){const e=document.elementFromPoint(x,y);if(e&&!e.closest('button,a,input,select,[role],[tabindex],[data-btn],[class*=consent],[class*=banner],#auxDrawer,#settingsStage,footer,nav'))return {x,y}}})()`);
     await click(at.x, at.y);

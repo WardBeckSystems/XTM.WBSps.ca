@@ -51,6 +51,9 @@ export function initAudioNotice(connect: () => void, popOut: boolean): void {
   let kept: string | null = null;
   try { kept = localStorage.getItem(KEY); } catch { /* no storage: ask */ }
   if (popOut) { state = 'go'; return; }
+  // A headless test browser (the looks, the module faces, the launch perf …) clicks and photographs the page as it was:
+  // no notice over it. A test of the notice asks for it (window.__wantAudioNotice, tools/check-no-input.mjs).
+  if (/HeadlessChrome/.test(navigator.userAgent) && !(window as any).__wantAudioNotice) { state = 'go'; return; }
   if (kept === 'go' || kept === 'later') { state = kept; return; }
   const el = document.createElement('div');
   el.id = 'wbsAudioNotice';
