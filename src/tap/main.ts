@@ -35,6 +35,7 @@ import { ArpeggioPanel } from '../../Generators.WBSps.ca/web/views/arpeggio-pane
 import { CbcChecks } from './cbc-checks';
 import { CbcApps } from './cbc-apps';
 import { initRackKeys } from './pages';
+import { mountSacnTapFace } from '../../Meter-sACN/web';
 
 /**
  * Builds the two racks into the stage, mounts the faces and starts the fit and the rack keys.
@@ -52,6 +53,7 @@ function boot(): void {
       ${arp.html()}
       <div class="wbs-contents" data-slot="sound"></div>
       <div class="wbs-contents" data-slot="profile"></div>
+      <div class="wbs-contents" data-slot="sacn"></div>
     </div>
     <div class="wbs-bay tap-bay" data-tap-rack="cbc" data-rack-break="page" aria-label="CBC test set">
       <div class="wbs-contents" data-slot="checks"></div>
@@ -68,6 +70,9 @@ function boot(): void {
   arp.bind(tapBay);
   new SoundFace(slot('sound'));
   new ProfileFace(slot('profile'));
+  // METERS AS sACN: the SACN DMX OUTPUT key (user, 2026-12-19: "the tap should talk about this", "there should be a
+  // button for sacn dmx output"): lit = on, the lamp blinks and the screen shows packets / s while it sends.
+  mountSacnTapFace(slot('sacn'));
   new CbcChecks(slot('checks'));
   new CbcApps(slot('cbc'));
   initRackRatio();

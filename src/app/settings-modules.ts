@@ -37,6 +37,7 @@ import { setDotName, dotNameSvg } from '../views/xtm/lib/dot-name';
 import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
+import { mountSacnKey } from '../../Meter-sACN/web';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
 // CONSOLE holds the TAP and MEMORY modules too: one full rack, no empty space (user, 2026-12-14: "empty space...")
@@ -636,6 +637,10 @@ function defs(): Def[] {
         const h = toggle(c, $('chkPodHold'), 'HOLD 1.5 S', 'Peak hold dot (1.5 s hold)');
         return a || h;
       });
+      // METERS AS sACN: the SACN DMX OUTPUT key and its rings (Meter-sACN/web; user, 2026-12-19: "there should be a
+      // button for sacn dmx output"). Every lamp of every meter a DMX fixture, sent by the Tap (docs/SACN.md). The key
+      // only: the universes and fixtures are on the Tap page and the POD-22's board (the module must fit the height).
+      col(b, 'SACN DMX', (c) => { const d = document.createElement('div'); c.append(d); mountSacnKey(d); return true; });
       return ok;
     } },
     // ── LOUDNESS: the chart's settings as one module 2 wide, a column a setting, as VU / PPM / BAR (user, 2026-12-13: "this

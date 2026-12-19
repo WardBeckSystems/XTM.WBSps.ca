@@ -1,0 +1,29 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* METERS AS sACN (Meter-sACN/web/index.ts): the SACN DMX OUTPUT key and the settings rings. Theme tokens only. */
+.msacn { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); color: var(--wbs-ink); }
+.msacn-label { display: block; height: calc(var(--wbs-row, 22px) * 0.9); }
+.msacn-label svg, .msacn-rate svg { height: 100%; width: auto; display: block; }
+.msacn-key { display: flex; align-items: flex-end; gap: 8px; }
+/* the legend above the square key: two short lines, never on the cap (DESIGN.md §10) */
+.msacn-btn { width: 64px; height: 62px; }
+.msacn-btn > span { position: absolute; left: 0; right: 0; top: 0; font: 700 9px/1.1 var(--wbs-font, inherit); letter-spacing: .06em;
+  text-align: center; color: var(--wbs-legend, var(--wbs-ink)); white-space: normal; }
+.msacn-rate { display: block; height: calc(var(--wbs-row, 22px) * 0.9); min-width: 60px; }
+/* lit = sending; the lamp blinks with the packets (if it glows it goes) */
+.msacn-btn.msacn-blink::after { animation: msacn-blink 0.5s steps(2, jump-none) infinite; }
+@keyframes msacn-blink { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .msacn-btn.msacn-blink::after { animation: none; } }
+.msacn-mod .msacn-body { flex: 1 1 auto; min-height: 0; padding: 0 6%; }
+/* the POD-22's circuit board OUTPUT (mountPod22SacnOut): one screen says it, so the board's own OUT screen and bars go */
+.msacn-pcb-out .pcb-meter[data-io="out"] .pcb-state, .msacn-pcb-out .pcb-meter[data-io="out"] .pcb-bars { display: none; }
+.msacn-pcb { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 6%; }
+.msacn-pcb-scr { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.msacn-pcb-scr > span { display: block; height: calc(var(--wbs-row, 22px) * 0.9); }
+.msacn-pcb-scr svg { height: 100%; width: 100%; display: block; }
+.pcb-path .msacn-pcb-end { font-weight: 700; }
+/* never squeezed by its screen; in a settings column (SETTINGS ▸ METERS) the key over its screen, big (SCALE RULE) */
+.msacn-btn { flex: none; }
+.set-col .msacn-key { flex-direction: column; align-items: center; gap: 6px; }
+.set-col .msacn-btn { width: 84px; height: 84px; }
+.set-col .msacn-rate { align-self: stretch; }
+.set-col .msacn-btn > span { display: none; }

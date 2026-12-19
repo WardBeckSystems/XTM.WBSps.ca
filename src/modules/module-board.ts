@@ -33,6 +33,7 @@ import { installKnobDefs, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
 import { onShown, shownFrames } from './visible-loop';
 import { onLanguage, rosetta } from '../../Rosetta.WBSps.ca/web/rosetta';
+import { mountPod22SacnOut } from '../../Meter-sACN/web';
 
 /** Escapes text for HTML. Why: names and values go into the markup. */
 const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -386,6 +387,9 @@ export async function openBoard(mod: HTMLElement): Promise<void> {
   redraw();
   layout(o);
   extra?.wire?.(host);
+  // The POD-22 exports DMX: its OUTPUT is the Tap's sACN output (Meter-sACN; user, 2026-12-19: "this is where the
+  // POD 22 should export DMX", "via the SACN tap"). The POD-22 board only.
+  if (/^POD-?22$/i.test(o.model)) o.stops.push(mountPod22SacnOut(host.querySelector<HTMLElement>('.pcb-out')!, host.querySelector<HTMLElement>('.pcb-circuit')));
 
   host.addEventListener('click', (e) => {
     const t = e.target as HTMLElement, key = t.closest<HTMLElement>('[data-pcb-key]')?.dataset.pcbKey;

@@ -1,0 +1,23 @@
+{
+  "modules": [
+    {
+      "model": "E1.31",
+      "name": "Meters sACN",
+      "foot": "METERS sACN",
+      "does": "EVERY LAMP OF EVERY METER A DMX FIXTURE IN ITS COLOUR",
+      "view": "settings",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/x-meter-sacn", "crate": "wbs-x-meter-sacn" },
+      "engine": { "plugin": "meter-sacn", "device": "meter-sacn" },
+      "io": { "in": "audio", "out": "data", "ins": ["ALL METERS"], "outs": ["sACN"] },
+      "guide": [
+        "PUSH SACN DMX OUTPUT. It lights.",
+        "WATCH the packets a second beside it.",
+        "PICK the first UNIVERSE on the ring.",
+        "PATCH 41 RGB fixtures a bar in the lighting desk.",
+        "PUSH SACN DMX OUTPUT again to stop."
+      ]
+    }
+  ]
+}
