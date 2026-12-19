@@ -446,6 +446,8 @@
       <div class="meter-unit routing-unit" id="reftonesStage" style="display: none;"></div>
       <!-- Arpeggio: the M452M Bit Spitter arpeggio, an 8-channel song (moved here from the spitters by GeneratorsView) -->
       <div class="meter-unit routing-unit" id="arpeggioStage" style="display: none;"></div>
+      <!-- CBC: the CBC / Radio-Canada MXL test set (the Tap page's CBC bucket): the checks and the four red applications -->
+      <div class="meter-unit routing-unit" id="cbcStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="cartsStage" style="display: none;"></div>
       <!-- Transmitters: one EBU DMF / MXL ring buffer per flow (moved here from the data tab by DataStreamView) -->
       <div class="meter-unit routing-unit" id="mxlStage" style="display: none;">
@@ -892,6 +894,10 @@
           <button type="button" class="footer-view-btn" id="btnViewArpeggio" data-view="arpeggio" role="menuitemradio" aria-checked="false" title="Arpeggio (M452M Bit Spitter arpeggio: an 8-channel song on its own flow and transmitter)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">arpeggio</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCbc" data-view="cbc" role="menuitemradio" aria-checked="false" title="CBC: the CBC / Radio-Canada MXL test set: the MXL, SAP, PTP, SIP and Tap checks and the red TEST GENERATOR, FILE PLAYER, WEBRTC RECEIVER and MXL INFO">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">cbc</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewCarts" data-view="carts" role="menuitemradio" aria-checked="false" title="CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each">
             <span class="footer-view-led"></span>

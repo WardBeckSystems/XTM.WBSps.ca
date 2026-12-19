@@ -23,6 +23,7 @@ import '../../WebRouter/src/web-router.css';
 import '../../Generators.WBSps.ca/web/generators-bitset.css';
 import '../../Generators.WBSps.ca/web/arpeggio.css';
 import '../../css/themes/wbs-ca.css';
+import './cbc.css';
 import './tap.css';
 import { installLocalNetworkFetch } from '../core/local-network';
 import { initRackRatio } from '../app/rack-ratio';

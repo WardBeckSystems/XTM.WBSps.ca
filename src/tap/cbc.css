@@ -1,0 +1,26 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The Tap faces and the CBC test set: on the Tap page (src/tap/main.ts) and in the XTM's CBC bucket (src/tap/cbc-bucket.ts). */
+/* The screens of the Tap faces: full width, two rows. */
+:is(.tap-stage, #cbcStage) .tap-screen { padding: 0 6px; }
+:is(.tap-stage, #cbcStage) .tap-screen .dm-name { display: block; width: 100%; max-width: none; }
+:is(.tap-stage, #cbcStage) .tap-lamp-row { flex-direction: row; justify-content: space-around; }
+:is(.tap-stage, #cbcStage) .wr-tapface .wbs-keys .wbs-key { font-size: 0.5rem; }
+:is(.tap-stage, #cbcStage) .wr-tapface a.wbs-key { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* The CBC test set: red faces (user, 2026-12-11: "a module that is red dedicated to the CBC tone gens"); their
+   screens are Radio-Canada blue (src/tap/cbc-apps.ts). */
+:is(.tap-stage, #cbcStage) .wbs-mod.tap-cbc { --wbs-plate: linear-gradient(180deg, #b3241c, #9a1c15 45%, #6c120d); background: var(--wbs-plate); }
+:is(.tap-stage, #cbcStage) .wbs-mod.tap-cbc .tap-panic { box-shadow: inset 0 0 0 2px #ff3b2f; }
+
+/* The sheet over the rack: SETUP, LOG and FIX of a check (src/tap/cbc-sheet.ts). */
+.tap-sheet { width: min(900px, 94vw); max-height: 86vh; overflow: auto; padding: 14px 18px; border: 0; border-radius: 4px;
+  background: var(--wbs-bay-bg, #15171a); color: var(--wbs-ink, #e6eaee); font: 13px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.tap-sheet::backdrop { background: rgba(0, 0, 0, 0.6); }
+.tap-sheet h2 { font-size: 12px; letter-spacing: 1.5px; margin: 0 0 8px; }
+.tap-sheet h3 { font-size: 11px; letter-spacing: 1px; margin: 12px 0 4px; color: var(--wbs-legend, #c9ccd0); }
+.tap-sheet p { margin: 0 0 8px; }
+.tap-sheet .tap-sheet-close { float: right; width: 72px; height: 24px; }
+.tap-sheet pre { margin: 0; padding: 6px 8px; border-radius: 2px; background: #000; color: #ff3b2f; font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
+.tap-sheet pre.tap-cmd { cursor: copy; }
+.tap-sheet pre.tap-cmd.copied { color: #39ff6e; }
+.tap-sheet pre.tap-log { max-height: 60vh; overflow: auto; }

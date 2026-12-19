@@ -249,6 +249,10 @@ export async function initApp(): Promise<void> {
         reftonesStageEl, arpeggioStageEl, (host: HTMLElement, n: number) => webRouter.refToneMeter(host, n)).build();
     });
     for (const el of [generatorsStageEl, reftonesStageEl, arpeggioStageEl]) mountLater(el, buildGenerators, loadGenerators);
+    // CBC: the CBC test set (the Tap page's faces) as a bucket of TONES, built the first time it shows
+    const cbcStageEl = document.getElementById('cbcStage');
+    const loadCbc = () => import('./tap/cbc-bucket');
+    if (cbcStageEl) mountLater(cbcStageEl, () => loadCbc().then((m) => m.mountCbc(cbcStageEl)), loadCbc);
   }
   // every view below the meters is built the first time it shows, not now (#39, src/app/lazy-mount.ts): the meters,
   // the POD-22, the data tab and the router's state (not its grid) stay built at launch (the others feed from them).
