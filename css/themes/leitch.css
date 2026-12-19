@@ -673,7 +673,11 @@ html[data-leitch-plate="cream"] body.theme-leitch {
   --wbs-ink: #1d1f22; --wbs-legend: #1d1f22;
 }
 body.theme-leitch .meter-unit.dbfs-unit {
-  --dbfs-warn: #ff9a8f; /* LOSS OF SIGNAL: a light alarm red, 5.1 : 1 on the CSD-5300 blue (#ff4136 was 3.0 : 1 there, under 4.5; XTM#178) */
+  --dbfs-warn: #ffb8ae; /* LOSS OF SIGNAL: a light alarm red, 5.3 : 1 on the cerulean plate's darkest blue rgb(23,80,108) (#ff9a8f was 4.28 : 1 there after the plates round; #ff4136 3.0 : 1; XTM#178) */
+}
+html[data-leitch-plate="baby"] body.theme-leitch .meter-unit.dbfs-unit,
+html[data-leitch-plate="cream"] body.theme-leitch .meter-unit.dbfs-unit {
+  --dbfs-warn: #8a0f06; /* the light plates take a dark alarm red under their dark ink */
 }
 /* the brand, LEITCH, in its own heavy square letters (the wordmark of the footer key) */
 /* (user, 2026-12-19: "the leitch logo on the modules should be mono chrom like the others"): the wordmark's letters
