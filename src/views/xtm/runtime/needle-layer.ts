@@ -87,6 +87,8 @@ export class NeedleLayer {
   private layer: HTMLDivElement | null = null;
   private top: SVGSVGElement | null = null;
   private ro: ResizeObserver | null = null;
+  /** Stops the window's resize watch (and its settling frames). */
+  private unplace: (() => void) | null = null;
   private container: HTMLElement | null = null;
   /** The needle layers by meter (main needle, green needle), null where the SVG needle is used. */
   needles: (HTMLElement | null)[] = [null, null, null, null];
@@ -103,6 +105,8 @@ export class NeedleLayer {
     this.moved = [];
     this.ro?.disconnect();
     this.ro = null;
+    this.unplace?.();
+    this.unplace = null;
     this.layer?.remove();
     this.top?.remove();
     this.layer = this.top = null;
@@ -181,6 +185,17 @@ export class NeedleLayer {
     this.ro = new ResizeObserver(place);
     this.ro.observe(panel);
     this.ro.observe(container);
+    // The panel can move without a change of size (member mode hides the footer and side bars and the console slides
+    // over; user, 2026-12-19: "sometimes the meter glass slides when the menus go away"): on a resize of the window,
+    // place again each frame for 0.6 s, while the layout settles and its transitions run.
+    let until = 0, raf = 0;
+    const settle = () => {
+      place();
+      raf = performance.now() < until ? requestAnimationFrame(settle) : 0;
+    };
+    const onResize = () => { until = performance.now() + 600; if (!raf) raf = requestAnimationFrame(settle); };
+    addEventListener('resize', onResize);
+    this.unplace = () => { removeEventListener('resize', onResize); cancelAnimationFrame(raf); };
     return true;
   }
 

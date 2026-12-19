@@ -12,6 +12,7 @@
  * Used by: app.ts, views/xtm/shell/center-console.ts, views/xtm/controls/index.ts, styleguide/controls.ts.
  */
 
+import { servedByTap } from '../../../core/tap-base';
 import { registerApiHover, type ApiTarget } from '../../../app/api-hover';
 import { knobDrag, wheelTurn } from '../../../modules/knob-drag';
 
@@ -164,6 +165,17 @@ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 /** Limits v to 0..1 and rounds it to 0.01. Why: the TAP takes whole percents, and equal values skip a repaint. */
 const snap = (v: number): number => Math.round(clamp01(v) * 100) / 100;
 
+/** When the TAP was last seen online (ms), for the 5 s grace. */
+let lastOnline = 0;
+/** Sets html.xtm-knobs-on: on at once while the TAP is online, off only after 5 s without it. */
+function knobsOnline(online: boolean): void {
+  const now = Date.now();
+  if (online) lastOnline = now;
+  // a page the TAP served is the TAP's own (localhost:8467): its knobs always show (user, 2026-12-19: "it's local....")
+  const on = online || servedByTap() || now - lastOnline < 5000;
+  if (document.documentElement.classList.contains('xtm-knobs-on') !== on) document.documentElement.classList.toggle('xtm-knobs-on', on);
+}
+
 /**
  * Connects the knob in the XTM stage to its host: drag, wheel, double-click, keys and the API card.
  *
@@ -191,6 +203,10 @@ export function bindMonitorKnob(container: HTMLElement, host: MonitorKnobHost, k
   };
 
   const sync = (): void => {
+    // The knobs show by html.xtm-knobs-on, not only by their own class: the view builds its SVG again at each change,
+    // and a new copy waited up to 1 s for this poll, so the knobs came and went (user, 2026-12-19: "the monitor and hp
+    // show up and disapear"). A short drop of the TAP keeps them: they go after 5 s offline.
+    knobsOnline(host.online());
     const el = container.querySelector(`#${k.id}`);
     if (!el) return;
     const online = host.online();

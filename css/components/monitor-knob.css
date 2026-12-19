@@ -29,7 +29,8 @@
   --mk-glint: rgba(255, 255, 255, 0.28);
   --mk-focus: #d9f99d;
 }
-.xtm-monitor-knob.is-online { display: inline; }
+/* html.xtm-knobs-on: the TAP online (5 s grace), kept through a rebuild of the SVG (monitor-knob.ts knobsOnline) */
+.xtm-monitor-knob.is-online, html.xtm-knobs-on .xtm-monitor-knob { display: inline; }
 
 .xtm-monitor-knob .mk-hit { fill: transparent; }
 .xtm-monitor-knob .mk-track,

@@ -159,6 +159,24 @@
       ]
     },
     {
+      "model": "M499",
+      "name": "Footer Buckets",
+      "foot": "FOOTER BUCKETS",
+      "does": "WHICH BUCKETS SHOW ON THE FOOTER, FOR A MEMBER",
+      "view": "settings",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/app/footer-buckets.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "none", "out": "none" },
+      "guide": [
+        "HOLD Ctrl Alt on the cup: member.",
+        "PUSH a lit key to hide its bucket.",
+        "PUSH a dark key to bring it back.",
+        "WATCH the footer keys follow."
+      ]
+    },
+    {
       "model": "M490U",
       "name": "Audio Input",
       "foot": "AUDIO INPUT",
