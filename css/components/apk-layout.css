@@ -8,7 +8,10 @@ html.xtm-apk :is(#pod22Wrap, .quad-sash) { display: none !important; }
 html.xtm-apk #dbfsStage:not(.quad-a):not(.quad-b) { display: none !important; }
 html.xtm-apk #dbfsStage:is(.quad-a, .quad-b) { min-height: 0; min-width: 0; height: auto !important; }
 /* two tabs of one view, one over the other: the stage over both racks */
-html.xtm-apk .meter-stack > .quad-a.apk-span { grid-row: 1 / 3; }
+/* from the top of rack A to the bottom of rack B by their names, not by row numbers: with the meters or the POD-22
+   over the racks (xtm-apk-meters-on, xtm-apk-pod-on) rows 1-2 are the meters, and a spanned rack (SPROCKETS + MAG
+   WRITER, DISCOVERY + RAV2SAP) covered them (user, 2026-12-19: "sometimes it goes over the meters") */
+html.xtm-apk .meter-stack > .quad-a.apk-span { grid-row: a-start / b-end; }
 /* the console meters out of sight but still drawn: the copies of them (the phase meter, the POD-33 and router VUs)
    take their art and gradients from them, so the other themes keep their own look in this layout (user, 2026-12-06:
    "in APK theme only", "leave the mccurdy and WBS the old styling") */
