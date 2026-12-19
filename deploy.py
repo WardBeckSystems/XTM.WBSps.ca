@@ -9,11 +9,18 @@ Deploys the XTM.WBSps.ca standalone application to the remote server (WBSps.ca).
 - Builds into a scratch folder and tests every module's face there against its stored golden snapshot
   (tools/module-test.mjs --golden) before anything is uploaded. A face that differs stops the deploy, with the
   module's name; dist/ and the version stay as they were.
+- Threads do the chunks (user, 2026-12-19: "more modular but local so threads do the chunks"; deploylib/):
+  the checks of ci.yml run HERE, each its own chunk on a pool of --threads threads, on the build that goes up:
+  the source checks (types, themes, languages, API types) start with the build, the module faces, the perf
+  budget and every other check of ci.yml (looks, boards, pages, cards, each unit test) start when it is done.
+  One line per chunk as it ends; each its own log in the scratch folder. A chunk that fails stops the upload.
+  The upload goes in --lanes FTPS connections at once, the Drive copy beside them; the root entry files last.
 - Verifies remote deployment over HTTPS.
 - FTPS checks the server's certificate (system CA store, host name) before the password is sent (XTM#177).
   The host is the name on the certificate: diggory.varialhosting.com (wbsps.ca's server; its certificate is
   *.varialhosting.com, so FTP_HOST=wbsps.ca fails the name check and stops before login).
-- CI gate (XTM#181): before anything is built or uploaded, GitHub is asked for the latest ci.yml run of HEAD
+- GitHub's CI (XTM#181) is only reported now: the same checks run here (above). --remote-ci waits for it as before:
+  before anything is built or uploaded, GitHub is asked for the latest ci.yml run of HEAD
   (gh run list --commit <sha> --workflow ci.yml). Upload only when it is success. Red, cancelled, or no run
   (HEAD not pushed) stops the deploy with the run's URL. Still running: the build and module tests go on, and
   just before the upload the deploy waits for the run, up to --ci-wait minutes (default 30), then stops if it
@@ -57,6 +64,10 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from deploylib.chunks import Chunk, Pool, threads_default  # noqa: E402  (the threaded parts: deploylib/)
+from deploylib.local_ci import source_chunks, build_chunks, alone_chunks  # noqa: E402
+from deploylib.upload import upload_lanes  # noqa: E402
 
 # File / folder ignore list for public web deployment
 IGNORE_ITEMS = {
@@ -436,7 +447,7 @@ def read_build_stamp(repo_dir: Path) -> str | None:
     return m.group(1) if m else None
 
 
-def golden_gate(build: Path, scratch: Path, golden_ok: str | None) -> str:
+def golden_gate(build: Path, scratch: Path, golden_ok: str | None, say=print) -> str:
     """Tests every module on this build (links, headless view, golden snapshot) and stops the deploy on a FAIL.
 
     Why: 17 builds of one day went out with 34 modules' tests red, seen only by CI afterwards (XTM#149).
@@ -445,7 +456,7 @@ def golden_gate(build: Path, scratch: Path, golden_ok: str | None) -> str:
     Returns the lines for the build's commit message ('' when every face is as stored).
     """
     verdict = scratch / "verdict.json"
-    print("\nModule tests: every face on this build against its golden snapshot (Tap blocked)...", flush=True)
+    say("\nModule tests: every face on this build against its golden snapshot (Tap blocked)...", flush=True)
     res = subprocess.run(["node", str(HERE / "tools" / "module-test.mjs"), "--all", "--no-rust", "--no-api", "--golden",
                           "--jobs", "4", "--build", str(build), "--scratch", str(scratch), "--json", str(verdict)],
                          cwd=str(HERE), capture_output=True, text=True)
@@ -456,16 +467,16 @@ def golden_gate(build: Path, scratch: Path, golden_ok: str | None) -> str:
         sys.exit(f"❌ Stopped: the module tests gave no verdict (exit {res.returncode}): {res.stderr.strip()[-500:]}")
     failed = result["failed"]
     if res.returncode == 0 and not failed:
-        print(f"✔ Module tests: {result['repos']} modules pass.")
+        say(f"✔ Module tests: {result['repos']} modules pass.")
         return ""
     for f in failed:
-        print(f"  ✘ {f['repo']} {f['part']}: {f['why']}")
+        say(f"  ✘ {f['repo']} {f['part']}: {f['why']}")
         for d in f["detail"][:3]:
-            print(f"      {d[:300]}")
+            say(f"      {d[:300]}")
     faces = list(dict.fromkeys(f["repo"].split("/")[-1] for f in failed if f["part"] == "golden"))
     faults = list(dict.fromkeys(f["repo"].split("/")[-1] for f in failed if f["part"] != "golden"))
     if faults or not failed or not golden_ok:
-        print(f"  Log and screenshots: {scratch}")
+        say(f"  Log and screenshots: {scratch}")
     if faults or not failed:
         sys.exit(f"❌ Stopped, nothing uploaded: the module tests fail: {', '.join(faults) or f'exit {res.returncode}'}"
                  + (f"; the face differs from its golden snapshot: {', '.join(faces)}" if faces else "")
@@ -474,7 +485,7 @@ def golden_gate(build: Path, scratch: Path, golden_ok: str | None) -> str:
         sys.exit(f"❌ Stopped, nothing uploaded: the face differs from its golden snapshot: {', '.join(faces)}\n"
                  "   Changed on purpose? Store the new face (node tools/module-test.mjs <Repo> --no-rust --no-api --bless)"
                  ' and commit it in the module\'s repo, or deploy with --golden-ok "why".')
-    print(f"⚠ Golden differences accepted (--golden-ok): {golden_ok}")
+    say(f"⚠ Golden differences accepted (--golden-ok): {golden_ok}")
     return f"Golden differences accepted: {golden_ok}\nModules: {', '.join(faces)}\n"
 
 
@@ -533,7 +544,7 @@ def ci_gate(sha: str, ignore_ci: str | None, wait_min: float = 0, report_only: b
            'none': f"no CI ({CI_WORKFLOW}) run for {short} on GitHub: push the commit and let CI run",
            'unknown': f"CI ({CI_WORKFLOW}) on {short} could not be read (gh: {concl})"}[state]
     if report_only:
-        print(f"⚠ [DRY RUN] {why} (a real deploy would stop here)")
+        print(f"⚠ {why} (reported only: the local chunks decide; --remote-ci waits for it)")
         return ''
     if ignore_ci:
         print(f"⚠ CI not green, deploying anyway (--ignore-ci): {ignore_ci}\n   {why}")
@@ -542,24 +553,24 @@ def ci_gate(sha: str, ignore_ci: str | None, wait_min: float = 0, report_only: b
              '   Fix CI first, or deploy with --ignore-ci "why" (the reason goes in the build\'s commit message).')
 
 
-def perf_check(dist: Path):
+def perf_check(dist: Path, say=print):
     """Runs the launch perf budget (tools/perf-launch.mjs, #44) on dist/ and prints the result.
 
     Why: a regression in load speed must show before the upload. The check warns and does not stop the
     deploy: the budgets are targets that the open perf issues work towards (docs/PERFORMANCE.md).
     """
-    print("\nPerf budget: tools/perf-launch.mjs --scenario launch on dist/ (Tap blocked)...")
+    say("\nPerf budget: tools/perf-launch.mjs --scenario launch on dist/ (Tap blocked)...")
     try:
         res = subprocess.run(["node", str(HERE / "tools" / "perf-launch.mjs"), "--dir", str(dist), "--top", "5"],
                              cwd=str(HERE), capture_output=True, text=True, timeout=180)
     except (OSError, subprocess.TimeoutExpired) as e:
-        print(f"  ⚠ Perf budget not measured: {e}")
+        say(f"  ⚠ Perf budget not measured: {e}")
         return
-    print(res.stdout.rstrip())
+    say(res.stdout.rstrip())
     if res.returncode == 1:
-        print("  ⚠ WARNING: over the perf budget (see above). The deploy continues.")
+        say("  ⚠ WARNING: over the perf budget (see above). The deploy continues.")
     elif res.returncode != 0:
-        print(f"  ⚠ Perf budget not measured (exit {res.returncode}): {res.stderr.strip()[:300]}")
+        say(f"  ⚠ Perf budget not measured (exit {res.returncode}): {res.stderr.strip()[:300]}")
 
 
 def ftps_context() -> ssl.SSLContext:
@@ -641,6 +652,14 @@ def main():
     parser.add_argument("--ci-wait", type=float, default=30, metavar="MIN",
                         help="Before the upload, wait up to MIN minutes for a CI run still going (default 30)")
 
+    parser.add_argument("--threads", type=int, default=threads_default(), metavar="N",
+                        help=f"Chunks (checks) at once on this machine (default {threads_default()}: half the cores)")
+    parser.add_argument("--lanes", type=int, default=4, metavar="N", help="FTPS connections uploading at once (default 4)")
+    parser.add_argument("--remote-ci", action="store_true",
+                        help="Also wait for GitHub's CI on HEAD before the upload (the old gate); by default only reported")
+    parser.add_argument("--no-local-ci", action="store_true",
+                        help="Skip the local ci.yml chunks (the module faces and the perf budget still run)")
+
     parser.add_argument("--drive-only", action="store_true",
                         help="Only keep the current dist/ on Google Drive, as a new dated release folder")
     parser.add_argument("--no-drive", action="store_true", help="Do not keep this release on Google Drive")
@@ -684,7 +703,7 @@ def deploy(args, live):
     if not head:
         sys.exit("❌ Stopped: no git HEAD here, so CI cannot be checked.")
     print(f"CI gate: {CI_REPO} {CI_WORKFLOW} on HEAD {head[:10]}...", flush=True)
-    ci_message = ci_gate(head, args.ignore_ci, report_only=args.dry_run)
+    ci_message = ci_gate(head, args.ignore_ci, report_only=args.dry_run or not args.remote_ci)
 
     # 1. Version Increment Step
     if args.no_bump:
@@ -709,9 +728,17 @@ def deploy(args, live):
     # 2. Build TypeScript & WebAssembly before deployment, in a scratch folder: dist/ takes it when the tests pass
     scratch = Path(tempfile.mkdtemp(prefix="xtm-deploy-"))   # kept when the deploy stops: the log and the screenshots
     stage = scratch / "dist"
+    # the chunks (deploylib/): the source checks start now, beside the build
+    pool = Pool(args.threads, scratch / "chunks", HERE)
+    t_chunks = time.time()
+    print(f"\nChunks on {args.threads} threads (logs: {scratch / 'chunks'}):", flush=True)
+    if not args.no_local_ci:
+        for c in source_chunks():
+            pool.submit(c)
     print(f"\nExecuting TypeScript + WebAssembly build (npm run build) for v{active_version}...")
     res = subprocess.run(["npm", "run", "build", "--", "--outDir", str(stage), "--emptyOutDir"], cwd=str(HERE), capture_output=True, text=True)
     if res.returncode != 0:
+        pool.close()
         print(f"Build failed:\n{res.stderr}\n{res.stdout}", file=sys.stderr)
         sys.exit(1)
     print(f"✔ Build successful: ready for the module tests (v{active_version}).")
@@ -728,11 +755,54 @@ def deploy(args, live):
     else:
         print("  ⚠ Warning: 'assets' folder not found, skipping asset copy.")
 
+    # the build's chunks: the module faces (the golden gate), the perf budget, and the rest of ci.yml
+    golden = {'message': '', 'stop': None}
+    def faces(log: Path) -> bool:
+        lines: list[str] = []
+        say = lambda *a, **k: lines.append(' '.join(str(x) for x in a))
+        try:
+            golden['message'] = golden_gate(stage, scratch, args.golden_ok, say=say)
+            return True
+        except SystemExit as e:
+            golden['stop'] = str(e.code)
+            return False
+        finally:
+            log.write_text('\n'.join(lines) + (f"\n{golden['stop']}\n" if golden['stop'] else '\n'), encoding='utf-8')
+    def perf(log: Path) -> bool:
+        lines: list[str] = []
+        perf_check(stage, say=lambda *a, **k: lines.append(' '.join(str(x) for x in a)))
+        text = '\n'.join(lines)
+        log.write_text(text + '\n', encoding='utf-8')
+        if 'over the perf budget' in text:
+            print("  ⚠ perf budget: over (a warning, the deploy goes on; see its log)", flush=True)
+        return True
+    pool.submit(Chunk('module faces', fn=faces))
+    if not args.no_local_ci:
+        for c in build_chunks(HERE, stage):
+            pool.submit(c)
+    results = pool.wait()
+    # the launch timings, alone: one at a time on a quiet machine
+    alone = Pool(1, scratch / "chunks", HERE)
     if not args.no_perf:
-        perf_check(stage)
-
-    message = golden_gate(stage, scratch, args.golden_ok)
-    if not args.dry_run and not ci_message:
+        alone.submit(Chunk('perf budget', fn=perf))
+    if not args.no_local_ci:
+        for c in alone_chunks(stage):
+            alone.submit(c)
+    results += alone.wait()
+    alone.close()
+    pool.close()
+    failed = [r for r in results if not r.ok]
+    print(f"Chunks: {len(results) - len(failed)} of {len(results)} pass in {time.time() - t_chunks:.0f}s.", flush=True)
+    if golden['stop']:
+        print(golden['stop'], file=sys.stderr)
+    others = [r for r in failed if r.name != 'module faces']
+    if golden['stop'] or (others and not args.ignore_ci):
+        sys.exit("❌ Stopped, nothing uploaded: " + ", ".join(f"{r.name} ({r.log})" for r in failed)
+                 + ('' if args.ignore_ci else '\n   --ignore-ci "why" uploads anyway (not the module faces: see --golden-ok).'))
+    message = golden['message']
+    if others:
+        message += f"Local checks failed, uploaded anyway: {args.ignore_ci}\nChecks: {', '.join(r.name for r in others)}\n"
+    if not args.dry_run and not ci_message and args.remote_ci:
         # last word before anything is sent: wait for a run still going, and catch HEAD's CI turning red meanwhile
         print(f"\nCI gate before the upload (waits up to {args.ci_wait:g} min for a run still going)...", flush=True)
         ci_message = ci_gate(head, args.ignore_ci, wait_min=args.ci_wait)
@@ -802,21 +872,29 @@ def deploy(args, live):
 
         take_build()
         dist_dir = HERE / "dist"
-        # Drive first, then the site: the list in dist/ connects them (see the top of this file). The Drive copy can
-        # take minutes, so the FTPS line is closed meanwhile and opened again after
         try:
             ftp.quit()
         except Exception:
             pass
-        write_drive_list(dist_dir, None if args.no_drive else keep_on_drive(dist_dir))
-        ftp = reconnect()
-        upload_source = str(dist_dir) if dist_dir.is_dir() else str(HERE)
-
-        # Deploy files into target
-        print(f"\nDeploying hosted application files from '{upload_source}' to '{remote_target}'...")
-        files_uploaded, bytes_uploaded, ftp = upload_tree(ftp, upload_source, remote_target,
-                                                          reconnect=reconnect)
+        # Drive beside the site's lanes: the Drive copy runs in its own thread while the lanes send the assets; the list
+        # (drive-files.json) is written when both are done and goes up with the entry files, last (see the top of this file)
+        import threading
+        drive = {'folder': None}
+        def to_drive():
+            drive['folder'] = None if args.no_drive else keep_on_drive(dist_dir)
+        drive_thread = threading.Thread(target=to_drive, name='drive')
+        drive_thread.start()
+        def before_last():
+            drive_thread.join()
+            write_drive_list(dist_dir, drive['folder'])
+        entries = collect_upload_files(str(dist_dir))
+        if not any(e[0] == '.' and e[1] == 'drive-files.json' for e in entries):
+            entries.append(('.', 'drive-files.json', str(dist_dir / 'drive-files.json')))
+        print(f"\nDeploying {len(entries)} files from '{dist_dir}' to '{remote_target}' on {args.lanes} FTPS lanes...")
+        files_uploaded, bytes_uploaded = upload_lanes(entries, ('drive-files.json',) + LAST_FILES, remote_target, args.lanes,
+                                                      reconnect, ensure_remote_dir, _stor_with_retry, before_last)
         print(f"✔ Completed '{remote_target}': {len(files_uploaded)} files ({bytes_uploaded:,} bytes)")
+        ftp = reconnect()
 
         # wbsps.ca itself serves XTM/ through the account root's .htaccess (wbsps-root.htaccess)
         if remote_target.rstrip('/') == '/XTM' and (HERE / 'wbsps-root.htaccess').is_file():
