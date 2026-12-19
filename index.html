@@ -1682,26 +1682,10 @@
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
     if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : "wbs-dark");
 
-    var favHref = "favicon-wbs-dark.svg";
-    if (isLeitch) {
-      document.title = "LEITCHclocks.com";
-      favHref = "favicon-leitch.svg";
-    } else if (isMcLight) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-mccurdy-light.svg";
-    } else if (isMcDark) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-mccurdy-dark.svg";
-    } else if (isWbsCa) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-wbs-ca.svg";
-    } else if (/(^|\.)wbsps\.ca$/i.test(location.hostname)) {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-wbs-dark.svg";
-    } else {
-      document.title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
-      favHref = "favicon-wbs-dark.svg";
-    }
+    // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
+    // domain it's on"); the look picks only the favicon
+    document.title = /(^|\.)leitchclocks\.com$/i.test(location.hostname) ? "LEITCHclocks.com" : "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+    var favHref = isLeitch ? "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 

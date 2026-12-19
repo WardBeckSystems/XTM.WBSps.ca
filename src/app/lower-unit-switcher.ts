@@ -128,7 +128,8 @@ if (CLOCK_SOLO) {
   const skin = location.hash.slice(1).split('/')[1] ?? '';
   if (location.hash.slice(1).split('/')[0] !== 'clocks') history.replaceState(null, '', `${location.pathname}${location.search}#clocks${skin ? `/${skin}` : ''}`);
   const leitch = /(^|\.)leitchclocks\.com$/i.test(location.hostname) || skin === 'leitch';
-  document.title = `${leitch ? CLOCK_SOLO.homage : CLOCK_SOLO.model} · ${CLOCK_SOLO.name}${leitch ? ' · LEITCHclocks.com' : ' · XTM'}`;
+  // the look names the clock; the domain names the site (user, 2026-12-19: "the title is not reflecting the domain it's on")
+  document.title = `${leitch ? CLOCK_SOLO.homage : CLOCK_SOLO.model} · ${CLOCK_SOLO.name} · ${/(^|\.)leitchclocks\.com$/i.test(location.hostname) ? 'LEITCHclocks.com' : 'XTM'}`;
 }
 if (POPOUT) document.documentElement.classList.add('xtm-popout');
 // only one module or one rack in the window (rack-ratio.ts ONLY)
