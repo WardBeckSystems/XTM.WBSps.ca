@@ -1467,7 +1467,7 @@ body.theme-wbs-uk .pgf:is(:not([data-cap]), [data-cap="masking"]) { --cap-fill: 
 /* The centre between the meter pairs (build-shell.ts ukShift: 1310 … 1890): the MONITOR and HP knobs down the left,
    the attenuator left of centre, the INPUT keys down the right (user, 2026-12-13: "the knob should not be centered it
    should be to the left. and the inputs to the right", "and the monitor and the hp with the knobs on the left"). Its
-   scale is dots, as the knobs of the racks (user: "the knob should be dots not lines"): each tick a round dot at its
+   scale is dots, as the knobs of the racks (user: "the knob should be dots not lines"): each minor tick a round dot at its
    outer end (stroke-dasharray 0 100; the offset is the tick's length, 15 major, 11 minor). */
 body.theme-wbs-uk #mccurdy-vintage-knob-assembly {
   transform: translate(1580px, 200px) scale(0.86) translate(-1600px, -186px);
@@ -1480,7 +1480,9 @@ body.theme-wbs-uk #mc-knob-scales line {
 /* like the STUDIO LOUDSPEAKER pot (user, 2026-12-13: "this is what it should look like"): one ring of equal cream dots,
    the numbers outside them, no inner scale */
 body.theme-wbs-uk #mc-knob-scales line { stroke: #efe6cc; stroke-width: 7; }
-body.theme-wbs-uk #mc-knob-scales line[stroke-width="2.2"] { stroke-dashoffset: -15; }
+/* the numbered steps (0, ±10 … −50) are lines, rays round the knob like a star, the others dots (user, 2026-12-19: "in
+   the BWB world it needs lines on the ones with no dots like a star") */
+body.theme-wbs-uk #mc-knob-scales line[stroke-width="2.2"] { stroke-dasharray: none; stroke-width: 3.6; }
 body.theme-wbs-uk #mc-knob-scales line[stroke-width="1.3"] { stroke-dashoffset: -11; }
 body.theme-wbs-uk #mc_scale_inner_group { display: none; }
 body.theme-wbs-uk #mc_scale_outer_group text { fill: #efe6cc; font-weight: 600; }
