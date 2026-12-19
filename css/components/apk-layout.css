@@ -127,3 +127,14 @@ html:is(.xtm-apk, .xtm-quad) .apk-side > * { flex-shrink: 0; }
 html:is(.xtm-apk, .xtm-quad) .apk-side.apk-side-cols { grid-auto-rows: max-content; }
 .apk-side.apk-side-tight .apk-side-key { padding-top: 0; padding-bottom: 0; line-height: 1.25; }
 .apk-side.apk-side-tight .apk-side-now { padding-top: 1px; padding-bottom: 1px; margin-bottom: 1px; }
+/* Like.audio's mini needle meters beside the POD-22 bars (src/app/like-dials.ts; user, 2026-12-19: "LVU LPPM  RVU
+   RPPM"): copies of the bridge's four dials, in the room the POD-22 leaves at each side of its row */
+.like-dials { display: none; }
+html.xtm-apk.xtm-apk-pod-on .like-dials {
+  display: flex; grid-area: pod; align-self: stretch; align-items: center; justify-content: center; gap: 4%;
+  width: calc((100% - min(100%, calc(20vh * 3200 / 430))) / 2); min-width: 0; padding: 4px 6px; box-sizing: border-box;
+  pointer-events: none;
+}
+html.xtm-apk.xtm-apk-pod-on .like-dials-l { justify-self: start; }
+html.xtm-apk.xtm-apk-pod-on .like-dials-r { justify-self: end; }
+.like-dials .like-dial { flex: 1 1 0; min-width: 0; max-height: 100%; height: auto; display: block; }

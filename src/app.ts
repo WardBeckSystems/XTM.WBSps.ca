@@ -27,6 +27,7 @@ import { initSettingsDrawer } from './app/settings-drawer';
 import { initTestimonials } from './app/testimonials';
 import { initRosetta } from '../Rosetta.WBSps.ca/web/rosetta';
 import { initVfdMetric } from './app/vfd-metric';
+import { initLikeDials } from './app/like-dials';
 import { initPodExtendedRange, initPodScaleAndHold, initPodDecay, initPodColors, initRelNeedle } from './app/pod22-options';
 import { initCsvExport } from './app/csv-export';
 import { bindRouterMeterInputs, huntInput, routerMeterInput, routerRowsOfButtons, inputFlowId, inputAssignment } from './app/input-assign';
@@ -465,6 +466,7 @@ export async function initApp(): Promise<void> {
   initRosetta(); // the MXL logo turns the language (Rosetta.WBSps.ca/rosetta.json)
 
   initVfdMetric(ctx);
+  initLikeDials();
   initPodExtendedRange(ctx);
   initRelNeedle();
   const recorder = initCsvExport();
