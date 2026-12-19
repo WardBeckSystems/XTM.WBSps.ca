@@ -30,7 +30,8 @@ export interface Card {
   core?: { repo: string; path?: string; crate?: string } | null;
   engine?: { plugin: string; device?: string | string[] | null } | null;
   meter?: string;
-  io?: { in?: 'audio' | 'data' | 'none'; out?: 'audio' | 'data' | 'none' };
+  /** in / out: the kind of signal; ins / outs: the names of its ports when it has more than one (drawn one end each). */
+  io?: { in?: 'audio' | 'data' | 'none'; out?: 'audio' | 'data' | 'none'; ins?: string[]; outs?: string[] };
   guide?: string[];
 }
 /** One device of GET /api/plugins. */

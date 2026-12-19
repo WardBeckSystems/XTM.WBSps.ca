@@ -223,15 +223,24 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
  * by `name`; pwa-install.ts initPopApp shows the key). Why: user, 2026-12-19: "each module COULD be an application",
  * "POP OUT AS APP ON PHONE". */
 export function popOutRack(stage: HTMLElement, only: [number, number, number] | null, name: string, w: number, h: number, app = false): void {
-  const mode = (Object.keys(STAGES) as LowerUnitMode[]).find((m) => STAGES[m].ids.includes(stage.id));
-  if (!mode) return;
-  const skin = location.hash.slice(1).split('/')[1] || (() => { try { return localStorage.getItem('xtm.mode') || ''; } catch { return ''; } })();
-  const part = only ? `&in=${stage.id}&only=${only[0]}-${only[1]}&across=${stage.dataset.rackAcross || 10}${only[2] < 0 ? '' : `&part=${only[2]}`}` : '';
-  const label = `&name=${encodeURIComponent(name || mode.toUpperCase())}${app ? '&app' : ''}`;
-  const win = window.open(`${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`, `xtm-${stage.id}-${only?.join('_') ?? 'all'}`,
+  const url = popOutUrl(stage, only, name, app);
+  if (!url) return;
+  const mode = url.split('#')[1]!.split('/')[0]!;
+  const win = window.open(url, `xtm-${stage.id}-${only?.join('_') ?? 'all'}`,
     `popup,resizable=yes,width=${Math.round(Math.min(screen.availWidth, w))},height=${Math.round(Math.min(screen.availHeight, h))}`);
   win?.focus();
   win?.addEventListener('load', () => { win.document.title = `${name || mode.toUpperCase()} · XTM`; });
+}
+
+/** The address of a pop-out: the rack of `stage`, or only its modules `only` [from, to, part]. Why: popOutRack and
+ * the floating window (module-pop.ts float) open the same page. */
+export function popOutUrl(stage: HTMLElement, only: [number, number, number] | null, name: string, app = false): string | null {
+  const mode = (Object.keys(STAGES) as LowerUnitMode[]).find((m) => STAGES[m].ids.includes(stage.id));
+  if (!mode) return null;
+  const skin = location.hash.slice(1).split('/')[1] || (() => { try { return localStorage.getItem('xtm.mode') || ''; } catch { return ''; } })();
+  const part = only ? `&in=${stage.id}&only=${only[0]}-${only[1]}&across=${stage.dataset.rackAcross || 10}${only[2] < 0 ? '' : `&part=${only[2]}`}` : '';
+  const label = `&name=${encodeURIComponent(name || mode.toUpperCase())}${app ? '&app' : ''}`;
+  return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
 export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings';

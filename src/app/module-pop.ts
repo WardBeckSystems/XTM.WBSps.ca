@@ -14,7 +14,7 @@
  */
 import { CUP, donateWays, isMember, FAN_ART } from '../views/donate-cup';
 import { consoleName } from '../config/consoles';
-import { popOutRack } from './lower-unit-switcher';
+import { popOutRack, popOutUrl } from './lower-unit-switcher';
 import { placeOf, REF_W, REF_H } from './rack-ratio';
 
 /** The hold time in ms. Why: the same as the hold of the model number. */
@@ -26,12 +26,32 @@ const NOT = '.pcb-host, .rack-blank, .rack-gap';
 /** Closes the open card, or null. */
 let shut: (() => void) | null = null;
 
+/** The FLOAT key: the module alone in a small window that stays on top of every other window and moves anywhere on the
+ * screen, a floating clock (user, 2026-12-19: "i want to be able to pop this out and move it anywhere on the screen like
+ * a floating clock"). Chrome and Edge keep it on top (Document Picture-in-Picture); other browsers get a small window. */
+async function float(url: string, w: number, h: number, name: string): Promise<void> {
+  const pip = (window as { documentPictureInPicture?: { requestWindow(o: { width: number; height: number }): Promise<Window> } }).documentPictureInPicture;
+  if (!pip) {
+    window.open(url, `xtm-float-${name}`, `popup,resizable=yes,width=${Math.round(w)},height=${Math.round(h)}`)?.focus();
+    return;
+  }
+  const win = await pip.requestWindow({ width: Math.round(w), height: Math.round(h) });
+  win.document.title = `${name} · XTM`;
+  win.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden;';
+  const frame = win.document.createElement('iframe');
+  frame.src = url;
+  frame.title = name;
+  frame.style.cssText = 'border:0;width:100vw;height:100vh;display:block;';
+  win.document.body.append(frame);
+}
+
 /** The AS AN APP keys: the module or its bucket popped out as an app of its own, to install on this computer or on a
  * phone's home screen (user, 2026-12-19: "Each Panel should offer to install as an app when the WBS logo is pushed",
  * "POP OUT AS APP ON PHONE"). */
 function appRow(module: boolean, model: string): string {
   const k = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" data-app title="${title}">${name}</button>`;
-  return `<div class="wbs-cup-title">AS AN APP</div>
+  return `<div class="pop-keys">${module ? `<button type="button" class="wbs-key" data-pop="module" data-float title="${model} in a small window on top of everything: move it anywhere on the screen">FLOAT ON TOP</button>` : ''}</div>
+    <div class="wbs-cup-title">AS AN APP</div>
     <div class="pop-keys">${module ? k('module', 'THIS MODULE', `${model} as an app of its own: install it on this computer or a phone`) : ''}${k('rack', 'THE BUCKET', 'The bucket as an app of its own: install it on this computer or a phone')}</div>`;
 }
 
@@ -83,7 +103,7 @@ function ask(brand: HTMLElement): void {
       return;
     }
     const btn = (e.target as Element).closest<HTMLElement>('[data-pop]');
-    const what = btn?.dataset.pop, app = btn?.hasAttribute('data-app') ?? false;
+    const what = btn?.dataset.pop, app = btn?.hasAttribute('data-app') ?? false, floating = btn?.hasAttribute('data-float') ?? false;
     if (!what) return; // a way to give: the card stays, so that the module can still come out
     const stage = brand.closest<HTMLElement>('.meter-unit, #dbfsStage');
     close();
@@ -92,6 +112,12 @@ function ask(brand: HTMLElement): void {
     if (!place) popOutRack(stage, null, model, 1800, 760, app);
     else {
       const [from, to, u] = what === 'module' ? [place.at, place.at, place.u] : place.rack;
+      if (floating) {
+        // a small window the shape of the module: 360 px high
+        const url = popOutUrl(stage, [from, to, place.part], model);
+        if (url) void float(url, (360 * REF_W * u) / REF_H, 360, model);
+        return;
+      }
       // the window has the shape of what is in it
       const h = Math.min(screen.availHeight * 0.85, (screen.availWidth * 0.98 * REF_H) / (REF_W * u));
       popOutRack(stage, what === 'module' ? [from, to, place.part] : [from, to, -1], what === 'module' ? model : bucket, (h * REF_W * u) / REF_H, h, app);

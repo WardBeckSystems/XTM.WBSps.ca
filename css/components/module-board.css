@@ -203,3 +203,6 @@
 .pcb-front .pcb-path:has(li:nth-child(7)) .pcb-main b { font-size: 18px; }
 .pcb-front .pcb-path:has(li:nth-child(7)) .pcb-main small { font-size: 11.5px; overflow-wrap: anywhere; }
 .pcb-front:not(:has(.pcb-own:not(:empty))) .pcb-path:has(li:nth-child(7)) .pcb-main small { font-size: 13px; }
+/* named ports: the ends stacked, one round end each (module.json io.ins / io.outs) */
+.pcb-path li.pcb-ends { flex: 0 0 auto; border: 0; padding: 0; gap: 6px; }
+.pcb-path .pcb-ends .pcb-end { box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-width: 46px; min-height: 30px; padding: 2px 8px; border: 2px solid; border-radius: 15px; white-space: nowrap; }

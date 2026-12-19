@@ -137,7 +137,11 @@ function pathHtml(o: Open): string {
   const stages = o.extra?.stages ?? [];
   const main = `<li class="pcb-main"><b>${esc(o.name)}</b>${c?.does || c?.name ? `<small>${esc(c.does ?? c.name)}</small>` : ''}</li>`;
   const box = (s: string) => (s === '*' ? main : `<li>${esc(s)}</li>`);
-  const end = (k: 'in' | 'out') => (io[k] === 'none' ? '' : `<li class="pcb-end">${io[k] === 'data' ? 'DATA ' : ''}${k.toUpperCase()}</li>`);
+  // named ports (io.ins / io.outs): one round end each, stacked (user, 2026-12-19, the UDT-5701: "2 inputs 3 outputs")
+  const ports = (k: 'in' | 'out') => (k === 'in' ? c?.io?.ins : c?.io?.outs) ?? [];
+  const end = (k: 'in' | 'out') => (ports(k).length
+    ? `<li class="pcb-ends">${ports(k).map((p) => `<span class="pcb-end">${esc(p)}</span>`).join('')}</li>`
+    : io[k] === 'none' ? '' : `<li class="pcb-end">${io[k] === 'data' ? 'DATA ' : ''}${k.toUpperCase()}</li>`);
   return `<ol class="pcb-path" aria-label="signal path">${end('in')}${(stages.includes('*') ? stages : stages.length ? ['*', ...stages] : ['*']).map(box).join('')}${end('out')}</ol>`;
 }
 
