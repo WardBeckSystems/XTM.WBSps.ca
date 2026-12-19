@@ -219,12 +219,16 @@ function popOut(mode: LowerUnitMode, page: number, name: string): void {
  * (null: the full view). The user can give the window any size; the modules grow with it.
  * Why: a held maker name (module-pop.ts; user, 2026-12-16: "pop out to a new screen and be sizable").
  */
-export function popOutRack(stage: HTMLElement, only: [number, number, number] | null, name: string, w: number, h: number): void {
+/** `app`: the window offers to install itself as an app of its own (index.html gives a pop-out its own manifest, named
+ * by `name`; pwa-install.ts initPopApp shows the key). Why: user, 2026-12-19: "each module COULD be an application",
+ * "POP OUT AS APP ON PHONE". */
+export function popOutRack(stage: HTMLElement, only: [number, number, number] | null, name: string, w: number, h: number, app = false): void {
   const mode = (Object.keys(STAGES) as LowerUnitMode[]).find((m) => STAGES[m].ids.includes(stage.id));
   if (!mode) return;
   const skin = location.hash.slice(1).split('/')[1] || (() => { try { return localStorage.getItem('xtm.mode') || ''; } catch { return ''; } })();
   const part = only ? `&in=${stage.id}&only=${only[0]}-${only[1]}&across=${stage.dataset.rackAcross || 10}${only[2] < 0 ? '' : `&part=${only[2]}`}` : '';
-  const win = window.open(`${location.pathname}?popout${part}#${mode}${skin ? `/${skin}` : ''}`, `xtm-${stage.id}-${only?.join('_') ?? 'all'}`,
+  const label = `&name=${encodeURIComponent(name || mode.toUpperCase())}${app ? '&app' : ''}`;
+  const win = window.open(`${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`, `xtm-${stage.id}-${only?.join('_') ?? 'all'}`,
     `popup,resizable=yes,width=${Math.round(Math.min(screen.availWidth, w))},height=${Math.round(Math.min(screen.availHeight, h))}`);
   win?.focus();
   win?.addEventListener('load', () => { win.document.title = `${name || mode.toUpperCase()} · XTM`; });

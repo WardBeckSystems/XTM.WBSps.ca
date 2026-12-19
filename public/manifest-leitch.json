@@ -2,7 +2,7 @@
   "name": "LEITCHclocks.com",
   "short_name": "LEITCHclocks.com",
   "description": "LEITCH CLOCKS: LED and analog studio clocks and SMPTE timecode readers, each sending LTC and ANC",
-  "start_url": "./#clocks",
+  "start_url": "./#clocks+b=ltc/leitch",
   "display": "standalone",
   "background_color": "#050506",
   "theme_color": "#229ed9",

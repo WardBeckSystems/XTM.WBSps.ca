@@ -26,6 +26,15 @@ const NOT = '.pcb-host, .rack-blank, .rack-gap';
 /** Closes the open card, or null. */
 let shut: (() => void) | null = null;
 
+/** The AS AN APP keys: the module or its bucket popped out as an app of its own, to install on this computer or on a
+ * phone's home screen (user, 2026-12-19: "Each Panel should offer to install as an app when the WBS logo is pushed",
+ * "POP OUT AS APP ON PHONE"). */
+function appRow(module: boolean, model: string): string {
+  const k = (what: string, name: string, title: string) => `<button type="button" class="wbs-key" data-pop="${what}" data-app title="${title}">${name}</button>`;
+  return `<div class="wbs-cup-title">AS AN APP</div>
+    <div class="pop-keys">${module ? k('module', 'THIS MODULE', `${model} as an app of its own: install it on this computer or a phone`) : ''}${k('rack', 'THE BUCKET', 'The bucket as an app of its own: install it on this computer or a phone')}</div>`;
+}
+
 /** Opens the card for the module of `brand`. Why: the hold calls it. */
 function ask(brand: HTMLElement): void {
   shut?.();
@@ -44,12 +53,14 @@ function ask(brand: HTMLElement): void {
     ? `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">THANK YOU</div></div>
     <div class="wbs-cup-title">POP OUT</div>
     <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>
+    ${appRow(place !== null, model)}
     <div class="pop-keys">${`<button type="button" class="wbs-key pop-add" data-add title="${named ? `Add ${model} to the console ${named}, saved in the Tap` : `Add ${model} to a console: name it first`}">ADD TO CONSOLE</button>`}</div>
     <div class="pop-said" role="status"></div>${FAN_ART}`
     : `<div class="pop-ask"><i class="pop-cup">${CUP}</i><div class="wbs-cup-title">BUY A COFFEE CUP FROM THE PRESERVATION SOCIETY?</div></div>
     <div class="pop-ways">${donateWays()}</div>
     <div class="wbs-cup-title">POP OUT</div>
-    <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>${FAN_ART}`;
+    <div class="pop-keys">${place ? key('module', 'THIS MODULE', 'This module alone in a window of its own, any size') : ''}${key('rack', 'THE BUCKET', 'The bucket in a window of its own, any size')}</div>
+    ${appRow(place !== null, model)}${FAN_ART}`;
   card.querySelector('[data-pop="module"]')?.setAttribute('aria-label', `Pop out ${model}`);
   document.body.append(card);
   const r = brand.getBoundingClientRect();
@@ -71,17 +82,19 @@ function ask(brand: HTMLElement): void {
       void import('../views/members/members-view').then(({ addToConsole }) => addToConsole(model, (t) => { said.textContent = t; }));
       return;
     }
-    const what = (e.target as Element).closest<HTMLElement>('[data-pop]')?.dataset.pop;
+    const btn = (e.target as Element).closest<HTMLElement>('[data-pop]');
+    const what = btn?.dataset.pop, app = btn?.hasAttribute('data-app') ?? false;
     if (!what) return; // a way to give: the card stays, so that the module can still come out
     const stage = brand.closest<HTMLElement>('.meter-unit, #dbfsStage');
     close();
     if (!stage) return;
-    if (!place) popOutRack(stage, null, model, 1800, 760);
+    const bucket = stage.querySelector<HTMLElement>('.rack-title, .lower-unit-title')?.textContent?.trim() || '';
+    if (!place) popOutRack(stage, null, model, 1800, 760, app);
     else {
       const [from, to, u] = what === 'module' ? [place.at, place.at, place.u] : place.rack;
       // the window has the shape of what is in it
       const h = Math.min(screen.availHeight * 0.85, (screen.availWidth * 0.98 * REF_H) / (REF_W * u));
-      popOutRack(stage, what === 'module' ? [from, to, place.part] : [from, to, -1], what === 'module' ? model : '', (h * REF_W * u) / REF_H, h);
+      popOutRack(stage, what === 'module' ? [from, to, place.part] : [from, to, -1], what === 'module' ? model : bucket, (h * REF_W * u) / REF_H, h, app);
     }
   });
   card.querySelector<HTMLElement>('[data-pop]')?.focus();

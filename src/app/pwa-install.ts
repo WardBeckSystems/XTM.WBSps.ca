@@ -45,3 +45,36 @@ export function onInstallOffer(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
+
+/**
+ * A pop-out opened AS AN APP (popOutRack app, ?popout&app&name=): a card INSTALL <NAME> AS AN APP over it until it is
+ * installed or shut. index.html has given the window its own manifest (named, starting at this address), so the module
+ * or bucket installs as an app of its own, and on a phone lands on its home screen (user, 2026-12-19: "each module COULD
+ * be an application", "POP OUT AS APP ON PHONE"). Why here: the install offer is this file's.
+ */
+export function initPopApp(): void {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('popout') || !q.has('app') || isStandalone()) return;
+  const name = (q.get('name') || 'XTM').toUpperCase();
+  const card = document.createElement('div');
+  card.className = 'wbs-cup-card pop-card pop-app-card';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-label', `Install ${name} as an app`);
+  const draw = (): void => {
+    const can = canInstallApp();
+    card.innerHTML = `<div class="wbs-cup-title">${name}</div>
+      <div class="pop-keys"><button type="button" class="wbs-key" data-install${can ? '' : ' disabled'}>INSTALL</button>
+      <button type="button" class="wbs-key" data-shut>NOT NOW</button></div>
+      ${can ? '' : '<div class="pop-said">OR THE BROWSER MENU: INSTALL APP / ADD TO HOME SCREEN</div>'}`;
+  };
+  draw();
+  const stop = onInstallOffer(() => { if (isStandalone() || (!deferred && !isIos() && card.isConnected && card.dataset.done)) card.remove(); else draw(); });
+  card.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (t.closest('[data-shut]')) { card.remove(); stop(); return; }
+    if (t.closest('[data-install]')) void installApp().then(() => { card.dataset.done = '1'; if (!isIos()) { card.remove(); stop(); } });
+  });
+  card.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;';
+  const put = () => document.body.append(card);
+  if (document.body) put(); else addEventListener('DOMContentLoaded', put, { once: true });
+}

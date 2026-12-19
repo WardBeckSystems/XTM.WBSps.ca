@@ -49,7 +49,7 @@ import { initUpdateCheck } from './app/update-check';
 import { initGoogleLink } from './app/google-link';
 import { startTapVersionCheck } from './core/tap-version';
 import { registerServiceWorker } from './app/service-worker';
-import { initPwaInstall } from './app/pwa-install';
+import { initPwaInstall, initPopApp } from './app/pwa-install';
 import { initTimeModule } from './time';
 import { initLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
 import { initLogoLoop } from './app/logo-loop';
@@ -520,6 +520,7 @@ export async function initApp(): Promise<void> {
   startTapVersionCheck(); // this XTM against the build the Tap serves: reload a stale copy, or VERSION (Tap#4)
   registerServiceWorker();
   initPwaInstall();
+  initPopApp();
   initTimeModule(ctx);
   initLogoLoop();
   initMemberMode();
