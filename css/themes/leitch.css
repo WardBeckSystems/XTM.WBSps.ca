@@ -639,8 +639,10 @@ body.theme-leitch {
   --leitch-blue: #229ed9;
   /* every module: the charcoal of the Leitch UP/DOWN TIMER panel (the user's drawing, 2026-12-17: #3c3f42 → #2c2e31)
      between brushed silver rails, white silk */
-  --wbs-plate: linear-gradient(180deg, #3c3f42 0%, #2c2e31 100%);
-  --wbs-plate-v: linear-gradient(180deg, #3c3f42 0%, #2c2e31 100%);
+  /* (user, 2026-12-19, the CSD-5300: "this should be the look and theme of LEITCH.com", "rich blue"): the rich blue
+     of the CSD-5300 face (Studio-Clock driver.ts stcSdBlue) */
+  --wbs-plate: linear-gradient(180deg, #1b8cc6 0%, #1174a8 16%, #0d6394 52%, #0b5680 88%, #084263 100%);
+  --wbs-plate-v: linear-gradient(180deg, #1b8cc6 0%, #1174a8 16%, #0d6394 52%, #0b5680 88%, #084263 100%);
   --wbs-ext-trim: linear-gradient(90deg, #f4f5f7 0%, #c3c7cc 45%, #8d9298 55%, #dfe2e6 100%);
   --wbs-ink: #f4f5f7;
   --wbs-legend: #f4f5f7;
@@ -726,3 +728,24 @@ body.theme-leitch text.wbs-frame-green { fill: #b9bec5; }
 
 /* The event spaces' wall clock (venue/wall-clock.ts) as a LEITCH studio clock: black glass, white hands and ticks, red sweep, red LEDs */
 body.theme-leitch .vn-wall { --vn-clock-rim: #c9ced4; --vn-clock-face: #0b0c0e; --vn-clock-tick: #eef2f6; --vn-clock-hand: #f4f6f8; --vn-clock-sec: #ff2a1f; --vn-clock-digit: #ff2a1f; }
+
+/* ═════ very big CHUNKY metal (user, 2026-12-19, the CSD-5300: "very big CHUNKY metal", "rich blue") ═════ */
+/* every module a rich blue panel in a thick polished chrome frame: 20 px rails either side, 18 px top and bottom, the
+   chrome of the CSD-5300's ears (driver.ts stcSdChromeH / stcSdChromeV), a dark line where the blue meets the metal */
+body.theme-leitch {
+  --leitch-chrome-v: linear-gradient(90deg, #e8edf3 0%, #9fa8b4 28%, #f5f8fc 52%, #69717c 78%, #d4dce5 100%);
+  --leitch-chrome-h: linear-gradient(180deg, #f7f9fc 0%, #c6cdd6 18%, #5d646e 38%, #eef3f8 56%, #9aa3af 80%, #3c4148 100%);
+}
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch :is(.wbs-mod, .wbs-spacer) {
+  background:
+    var(--wbs-screw) center top 4px / 11px 11px no-repeat,
+    var(--wbs-screw-b, var(--wbs-screw)) center bottom 4px / 11px 11px no-repeat,
+    var(--leitch-chrome-h) left top / 100% 18px no-repeat,
+    var(--leitch-chrome-h) left bottom / 100% 18px no-repeat,
+    var(--leitch-chrome-v) left top / 20px 100% no-repeat,
+    var(--leitch-chrome-v) right top / 20px 100% no-repeat,
+    var(--wbs-plate);
+  box-shadow: inset 0 0 0 1px #2f343a, inset 0 0 0 2px #f7f9fc66, inset 20px 18px 0 -18px #07314a, inset -20px -18px 0 -18px #07314a, inset 22px 20px 6px -18px #0007, inset -22px -20px 6px -18px #0005;
+}
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod { padding: 22px 24px 36px; }
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 44px; }
