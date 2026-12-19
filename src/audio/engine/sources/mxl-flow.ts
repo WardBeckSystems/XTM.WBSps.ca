@@ -19,6 +19,15 @@ import { tuneMeterRate } from '../context';
 const BLOCK = 1024;
 /** The time between two reads of the flow (ms). */
 const POLL_MS = 40;
+/** The longest one read may take (ms): a read that never answers would hold the poller busy for good. */
+const READ_MS = 2500;
+/**
+ * No samples for this long (ms): start again from the live end of the flow. Why: after a Tap restart, or a flow that
+ * was made again, the cursor can sit past the new ring's end and every read comes back empty; the meters froze until
+ * the input was switched away and back (user, 2026-12-19: "it should be constantly looking at the selected meter
+ * thing, it was frozen and switch away and back brought it back to life").
+ */
+const STALE_MS = 3000;
 
 /** The MXL feed that plays: its host, its flow and the function that stops it. */
 export interface MxlFlowFeed {
@@ -39,6 +48,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
   let stopped = false;
   let busy = false;
   let cursor = -1;
+  let lastData = performance.now();
   let rate = 48000;
   let pendL = new Float32Array(0);
   let pendR = new Float32Array(0);
@@ -63,8 +73,12 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
   const tick = async () => {
     if (stopped || busy) return;
     busy = true;
+    // the watchdog: no samples for STALE_MS → read from the live end again
+    if (performance.now() - lastData > STALE_MS) { cursor = -1; lastData = performance.now(); }
+    const ac = new AbortController();
+    const cut = window.setTimeout(() => ac.abort(), READ_MS);
     try {
-      const res = await fetch(`${url}?since=${cursor}&max=9600`, { cache: 'no-store' });
+      const res = await fetch(`${url}?since=${cursor}&max=9600`, { cache: 'no-store', signal: ac.signal });
       if (stopped) return;
       if (!res.ok) return;
       const next = Number(res.headers.get('X-Cursor'));
@@ -77,6 +91,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       const frames = Number(res.headers.get('X-Frames')) || 0;
       if (Number.isFinite(next)) cursor = next;
       if (frames > 0) {
+        lastData = performance.now();
         const all = new Float32Array(await res.arrayBuffer());
         const ch = (c: number) => all.subarray(c * frames, (c + 1) * frames);
         // Each channel goes to the 5.1 strip. A 5.1 flow folds to stereo for the needles (ITU). Other flows give L / R.
@@ -89,6 +104,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
     } catch (_) {
       // The host is not reachable. Try again at the next tick. The meters show silence.
     } finally {
+      window.clearTimeout(cut);
       busy = false;
     }
   };

@@ -9,6 +9,7 @@
 
 import { mixer, fadersMixer, summingMixer, premixMixer, podsMixer, a566Mixer, placeMixer, insertsMixer, recorderMixer, intercom, intercomStations, signalMap, type Drawn } from './schematic-sheets';
 import { catalogue, current, patchOf } from '../modules/venue/pick';
+import { CHANNELS } from '../../Faders.WBSps.ca/web/faders';
 
 /** A JSON answer of the TAP. */
 export type Json = Record<string, any>;
@@ -16,7 +17,7 @@ export type Json = Record<string, any>;
  * One sheet: its key, its name, its URL on the TAP and how it is drawn. `always`: draw it from its defaults when the
  * TAP has no answer. `kind`: the third line of the title block (else the view's own: MIXER · EXTERNAL CONTROL …).
  */
-export interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; always?: boolean; kind?: string }
+export interface SheetDef { key: string; name: string; api?: string; draw?: (d: Json) => Drawn; always?: boolean; kind?: string; /** A later section of a split rack (its I/O is on the first). */ more?: boolean }
 /**
  * The SIGNAL MAP sheet: every flow of the Tap and what feeds it (schematic-signal-map.ts).
  *
@@ -44,9 +45,34 @@ const wide = (m: Parameters<typeof mixer>[0]) => {
   const busCtl = m.buses.reduce((k, b) => Math.max(k, b.ctls.length), 0);
   return mixer(m, Math.max(2560, 230 + m.strips.length * 150 + (m.buses.length ? 320 + busCtl * 96 : 0)));
 };
+/** The channels on one sheet. Why: no schematic is larger than 24 channels; a bigger rack goes in sections of 16 (user,
+ * 2026-12-19: "the schematic for 128 channels console should be split into sections of 16", "no schematic larger than
+ * 24 channels"). */
+const PER_SHEET = 16, MAX_ON_SHEET = 24;
+/**
+ * Gives the sheets of a rack: one sheet when it has MAX_ON_SHEET channels or fewer, else one sheet for each PER_SHEET,
+ * "FADERS 1-16", "FADERS 17-32" … `most`: the most channels the rack can have (the sheet list is fixed before the Tap
+ * answers); a section the Tap does not fill says so. The first section keeps the rack's key (SHEET_OF opens it).
+ */
+const sections = (key: string, name: string, api: string, most: number, mk: (d: Json) => Parameters<typeof mixer>[0], always = false): SheetDef[] => {
+  if (most <= MAX_ON_SHEET) return [{ key, name, api, always, draw: (d) => wide(mk(d)) }];
+  return Array.from({ length: Math.ceil(most / PER_SHEET) }, (_, i) => {
+    const from = i * PER_SHEET + 1, to = from + PER_SHEET - 1;
+    return {
+      key: i ? `${key}-${from}` : key, name: `${name} ${from}-${to}`, api, always, more: i > 0,
+      draw: (d: Json) => {
+        const m = mk(d);
+        if (m.strips.length <= MAX_ON_SHEET && i === 0) return wide(m); // a small rack on this Tap: all on one sheet
+        const strips = m.strips.slice(from - 1, to);
+        if (!strips.length) return { W: 2560, H: 1400, body: '', notes: [`${name} ${from}-${to}: NO CHANNELS HERE ON THIS TAP (IT HAS ${m.strips.length}).`] };
+        return wide({ ...m, strips });
+      },
+    };
+  });
+};
 /** The sheets of the racks, each from its own URL on the TAP. */
 export const RACKS: SheetDef[] = [
-  { key: 'faders', name: 'FADERS', api: '/api/faders', draw: (d) => wide(fadersMixer(d)) },
+  ...sections('faders', 'FADERS', '/api/faders', CHANNELS, (d) => fadersMixer(d)),
   { key: 'summing', name: 'SUMMING', api: '/api/faders', draw: (d) => wide(summingMixer(d)) },
   { key: 'premix', name: 'PRE-MIX', api: '/api/premix', draw: (d) => wide(premixMixer(d)) },
   { key: 'pods', name: 'AUTOFADER', api: '/api/pods', draw: (d) => wide(podsMixer(d)) },
@@ -55,8 +81,8 @@ export const RACKS: SheetDef[] = [
   { key: 'coms-stations', name: 'STATIONS', api: '/api/coms', draw: (d) => intercomStations(d) },
   // The processing racks and the recorder (user, 2026-12-09: "there are no pages in the schematic of the dynamics and
   // filters and reverb", "the recorder is not on the schematic").
-  { key: 'filters', name: 'FILTERS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('FILTERS', 'FILTERS', d)) },
-  { key: 'dynamics', name: 'DYNAMICS', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('DYNAMICS', 'DYNAMICS', d)) },
+  ...sections('filters', 'FILTERS', '/api/racks', 48, (d) => insertsMixer('FILTERS', 'FILTERS', d), true),
+  ...sections('dynamics', 'DYNAMICS', '/api/racks', 48, (d) => insertsMixer('DYNAMICS', 'DYNAMICS', d), true),
   { key: 'echo', name: 'ECHO', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('ECHO', 'ECHO · CROSSTALK', d)) },
   { key: 'reverb', name: 'REVERB', api: '/api/racks', always: true, draw: (d) => wide(insertsMixer('REVERB', 'REVERB · DELAY · DEFECTS', d)) },
   { key: 'recorder', name: 'RECORDER', api: '/api/sprockets', always: true, draw: (d) => wide(recorderMixer(d)) },

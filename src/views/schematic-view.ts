@@ -251,7 +251,7 @@ export class SchematicView {
       const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
       if (i === this.ix) this.online = all.some(Boolean);
       // One rack for each URL. SUMMING and STATIONS use the URL of their rack, so their I/O is listed one time, under it.
-      const racks = RACKS.filter((r) => r.key !== 'summing' && r.key !== 'coms-stations').map((r) => rackIO(r.key, r.name, r.api!, all[RACKS.indexOf(r)], true));
+      const racks = RACKS.filter((r) => !r.more && r.key !== 'summing' && r.key !== 'coms-stations').map((r) => rackIO(r.key, r.name.replace(/ \d+-\d+$/, ''), r.api!, all[RACKS.indexOf(r)], true));
       return (sh.key === 'inputlist' ? inputList : outputList)(racks, this.routerIO());
     }
     if (sh.key === 'logic') {
@@ -269,7 +269,7 @@ export class SchematicView {
     if (sh.key === 'routing') {
       const all = await Promise.all(RACKS.map((r) => this.get(r.api!)));
       if (i === this.ix) this.online = all.some(Boolean);
-      return routing(RACKS.map((r, k) => rackIO(r.key, r.name, r.api!, all[k])).filter((r) => r.ins.length || r.outs.length));
+      return routing(RACKS.map((r, k) => (r.more ? null : rackIO(r.key, r.name.replace(/ \d+-\d+$/, ''), r.api!, all[k]))).filter((r): r is NonNullable<typeof r> => !!r).filter((r) => r.ins.length || r.outs.length));
     }
     const d = await this.get(sh.api!);
     if (i === this.ix) { this.online = !!d; this.pin?.onData?.(d); }

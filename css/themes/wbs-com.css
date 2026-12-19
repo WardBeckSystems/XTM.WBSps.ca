@@ -608,3 +608,13 @@ body.theme-wbs-dark {
 
 /* The event spaces' wall clock (venue/wall-clock.ts): Ward-Beck.com green digits */
 body.theme-wbs-dark .vn-wall { --vn-clock-digit: #39ff6e; }
+
+/* ═════ LED rings (src/app/led-ring.ts) ═════
+   Ward-Beck.com: the Elma knobs carry the MLC-8 ring of LEDs in place of their silk screen, the dots lit to the value
+   (user, 2026-12-19). Green dots, the middle one amber, dark ones a dim lens. */
+body.theme-wbs-dark .wr-pan:has(> .wbs-led-ring) > .wr-panlaw { display: none; }
+body.theme-wbs-dark .wr-pan > .wbs-led-ring { position: absolute; left: 50%; top: 50%; width: 128%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
+body.theme-wbs-dark .wbs-led-ring circle { fill: #16261a; stroke: #050805; stroke-width: 0.6; }
+body.theme-wbs-dark .wbs-led-ring circle.mid { fill: #2d2412; }
+body.theme-wbs-dark .wbs-led-ring circle.on { fill: #7dff6a; filter: drop-shadow(0 0 1.6px #5cff48); }
+body.theme-wbs-dark .wbs-led-ring circle.mid.on { fill: #ffb43a; filter: drop-shadow(0 0 1.6px #ff9d00); }

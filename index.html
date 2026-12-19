@@ -152,6 +152,15 @@
         setTimeout(function() { document.documentElement.classList.remove('xtm-boot-view'); }, 8000);
       }
     })();
+    // the title of the domain the page is on (user, 2026-12-19: "going to mccurdyradio.com and .ca should make the title
+    // of the page mccurdy radio related, ditto the MXL and Leitch")
+    window.xtmSiteTitle = function() {
+      var h = location.hostname;
+      if (/(^|\.)leitchclocks\.com$/i.test(h)) return "LEITCHclocks.com";
+      if (/(^|\.)(mccurdyradio|mccurdy)\.(com|ca)$/i.test(h)) return "McCurdy Radio - XTM studio console, VU and PPM meters";
+      if (/(^|\.)mediaexchangelayer\.com$/i.test(h)) return "MediaExchangeLayer.com - MXL audio, meters and timing";
+      return "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+    };
     (function() {
       var host = location.hostname;
       var m = xtmLinkSkin();
@@ -195,7 +204,7 @@
           }
         } catch (_) {}
       }
-      document.title = title;
+      document.title = window.xtmSiteTitle();
       var fav = document.getElementById("appFavicon");
       if (fav) fav.href = icon;
     })();
@@ -1684,7 +1693,7 @@
 
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
-    document.title = /(^|\.)leitchclocks\.com$/i.test(location.hostname) ? "LEITCHclocks.com" : "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+    document.title = window.xtmSiteTitle();
     var favHref = isLeitch ? "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
