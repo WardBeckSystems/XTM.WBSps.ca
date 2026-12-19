@@ -80,7 +80,8 @@ test('racks: the page builds both racks; every request goes to its own origin, a
   const models = (rack) => [...w.document.querySelectorAll(`[data-tap-rack="${rack}"] .wbs-mod:not(.rack-blank)`)]
     .filter((m) => m.style.display !== 'none' && !m.matches('.rc-arp-ch-mod, .rc-arp-tracks-mod, .rc-bsset-body *'))
     .map((m) => m.querySelector('.wbs-mod-does')?.textContent.trim() || m.querySelector('.wbs-mod-top > span:last-child')?.textContent.trim());
-  assert.deepEqual(models('tap'), ['AES67 TX', 'SET', 'ARP', 'SOUND SERVER', 'PROFILE']);
+  // METERS sACN: the universes and fixtures of the meters as DMX (Meter-sACN/web, user 2026-12-19)
+  assert.deepEqual(models('tap'), ['AES67 TX', 'SET', 'ARP', 'SOUND SERVER', 'PROFILE', 'METERS sACN']);
   assert.equal(w.document.querySelector('[data-tap-rack="tap"] .wr-rx8'), null, 'the Tap page has no RX-8 (XTM #148)');
   assert.deepEqual(models('cbc'), ['TAP API', 'SAP', 'PTP', 'SIP', 'MXL', 'TEST GENERATOR', 'FILE PLAYER', 'WEBRTC RECEIVER', 'MXL INFO']);
   // The numbers: X701 to X705 for the checks, X and the port for the applications; each face has its card in module.json.

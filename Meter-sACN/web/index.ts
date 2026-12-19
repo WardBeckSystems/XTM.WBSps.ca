@@ -177,8 +177,9 @@ export function mountPod22SacnOut(out: HTMLElement, circuit?: HTMLElement | null
   const path = circuit?.querySelector<HTMLElement>('.pcb-path') ?? null;
   const offWatch = watch((s) => {
     const on = !!s?.enabled;
-    if (!s) { row(l1, 'NO TAP', 'red'); row(l2, '', 'red'); }
-    else if (!on) { row(l1, 'NO OUTPUT', 'red'); row(l2, '', 'red'); }
+    // the second line names the key under it (its own legend is put away on the narrow board)
+    if (!s) { row(l1, 'NO TAP', 'red'); row(l2, 'SACN DMX', 'red'); }
+    else if (!on) { row(l1, 'NO OUTPUT', 'red'); row(l2, 'SACN DMX', 'red'); }
     else { row(l1, `SACN ${universesText(s) || 'U-'}`.slice(0, 10), 'green'); row(l2, s.error ? 'FAULT' : `${s.packets_per_s}/S`, s.error ? 'red' : 'green'); }
     box.title = s?.error ? `sACN: ${s.error}` : on ? `sACN DMX: ${s!.map.bars.length} bars, ${s!.packets_per_s} packets a second` : 'The POD-22 sends DMX through the Tap when SACN DMX OUTPUT is lit';
     if (!path) return;

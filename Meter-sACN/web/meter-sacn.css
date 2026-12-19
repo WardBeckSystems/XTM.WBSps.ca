@@ -27,3 +27,8 @@
 .set-col .msacn-btn { width: 84px; height: 84px; }
 .set-col .msacn-rate { align-self: stretch; }
 .set-col .msacn-btn > span { display: none; }
+/* on the POD-22's board: the key big under the board's screen, which says what it does (NO OUTPUT / SACN DMX) and how
+   it goes; no second readout, no legend squeezed on a narrow column (check-module-pcb: nothing cut off) */
+.msacn-pcb .msacn-key { flex-direction: column; align-items: center; gap: 6px; }
+.msacn-pcb .msacn-btn { width: 72px; height: 72px; }
+.msacn-pcb .msacn-btn > span, .msacn-pcb .msacn-rate { display: none; }
