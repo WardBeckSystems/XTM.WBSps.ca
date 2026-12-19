@@ -1,0 +1,39 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The CCU BUCKET (MXL-Video/CCU/web/index.ts): the layout of the RCP modules only. Materials and ink come from the
+   theme tokens (views follow theme); the lamps and keys are the kit's (.wbs-key). */
+.xv-ccu .xv-mod { gap: 4px; }
+.xv-ccu .wbs-mod-grp { margin-top: 0.6em; }
+.xv-ccu [data-title]::before { overflow: visible; }
+/* the knobs: the barrel Elma over its range (the knob law drives the range), the silkscreen ring round it */
+.xv-ccu .xv-knobs { display: grid; grid-template-columns: repeat(var(--xv-cols, 1), minmax(0, 1fr)); gap: 4px 2px; justify-items: center; }
+.xv-ccu .xv-k3 { --xv-cols: 3; }
+.xv-ccu .xv-k2 { --xv-cols: 2; }
+.xv-ccu .xv-col { --xv-cols: 1; }
+.xv-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; touch-action: none; }
+.xv-knob .wr-pan { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
+.xv-knob .wr-pan .wr-elma { width: 40px; height: 40px; display: block; pointer-events: none; }
+.xv-knob .wr-pan .wr-elma .ir-turn { transform: rotate(var(--rot)); transform-box: view-box; transform-origin: 0 0; }
+.xv-knob .wr-mix-pan { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ns-resize; }
+.xv-dial { position: relative; display: grid; place-items: center; width: 56px; height: 56px; }
+.xv-silk { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xv-silk path { fill: none; stroke: var(--wbs-ink, currentColor); stroke-width: 1.1; stroke-linecap: round; }
+.xv-lbl { font: 800 0.55rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, currentColor); }
+.xv-knob .xv-read { width: 100%; max-width: 64px; }
+/* a control that nothing takes (no link): greyed out, as the kit's wbs-dim (off greys out) */
+.xv-knob.xv-held { opacity: 0.38; filter: grayscale(1); }
+.ir-idle .xv-knob .wr-mix-pan { cursor: default; }
+/* the yellow label of the camera, click to name it */
+.xv-name { display: block; cursor: pointer; }
+.xv-scr { display: block; cursor: pointer; }
+.ir-idle :is(.xv-name, .xv-scr) { cursor: default; }
+.xv-keys { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.xv-keys .wbs-key { min-width: 0; padding-inline: 5px; font-size: 0.5rem; }
+.xv-scenes .wbs-key:not([data-ccu-store]) { flex: 0 0 22%; aspect-ratio: 1; height: auto; }
+/* a stored SCENE: its legend boxed, not lit (lit = live: a recall is an act, not a state) */
+.xv-scenes .wbs-key.xv-stored { outline: 1px solid var(--wbs-ink, currentColor); outline-offset: -3px; }
+/* FUNCTIONS: the links behind the bottom screw (DESIGN rule 13: settings in the bottom screw) */
+.xv-func .xv-cfg { display: none; }
+.xv-func.xv-cfg-open .xv-cfg { display: flex; flex-direction: column; gap: 4px; }
+.xv-func.xv-cfg-open .xv-face { display: none; }
+.xv-screw-btn { align-self: center; margin-top: auto; margin-bottom: 1.4em; padding: 4px; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.xv-screw-btn.lit { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); }

@@ -1,0 +1,105 @@
+{
+  "modules": [
+    {
+      "model": "X740",
+      "name": "Video X/Y",
+      "does": "ROUTES A VIDEO FLOW TO A MONITOR (IS-05, MXL)",
+      "view": "vrouter",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vrouter/src",
+        "crate": "wbs-x-vrouter"
+      },
+      "engine": {
+        "plugin": "vrouter",
+        "device": "vrouter-xy"
+      },
+      "io": {
+        "in": "video",
+        "out": "video",
+        "ins": [
+          "MXL VIDEO FLOWS"
+        ],
+        "outs": [
+          "MXL RECEIVERS"
+        ]
+      },
+      "guide": [
+        "PICK the DESTINATION: a room, then a monitor.",
+        "PUSH NAME to type its yellow name.",
+        "PICK a SOURCE key, or the SOURCE screen for the POOL MANAGER.",
+        "PUSH FOLLOW to take the audio with the video.",
+        "PUSH TAKE. NOW shows what the monitor takes."
+      ]
+    },
+    {
+      "model": "X741",
+      "name": "Salvos",
+      "does": "MANY ROUTES AT ONE TAI TIME (IS-05 SCHEDULED)",
+      "view": "vrouter",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vrouter/src",
+        "crate": "wbs-x-vrouter"
+      },
+      "engine": {
+        "plugin": "vrouter",
+        "device": "vrouter-salvos"
+      },
+      "io": {
+        "in": "control",
+        "out": "control",
+        "ins": [
+          "ROUTES NOW"
+        ],
+        "outs": [
+          "IS-05 PATCHES"
+        ]
+      },
+      "guide": [
+        "PUSH STORE, then a salvo key: every MXL route kept.",
+        "TURN SCHEDULE: how long after FIRE it switches.",
+        "PUSH a lit salvo key to FIRE it.",
+        "WATCH the count down; it switches all at once.",
+        "PUSH CLEAR, then a salvo key, to empty it."
+      ]
+    },
+    {
+      "model": "X742",
+      "name": "Fabric Mirrors",
+      "does": "LINK, LAG AND MIRROR MODE OF EACH MXL HOST",
+      "view": "vrouter",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vrouter/src",
+        "crate": "wbs-x-vrouter"
+      },
+      "engine": {
+        "plugin": "vrouter",
+        "device": "vrouter-fabric"
+      },
+      "io": {
+        "in": "control",
+        "out": "control",
+        "ins": [
+          "MXL-FABRICS-AGENT"
+        ],
+        "outs": [
+          "MIRROR_MODE"
+        ]
+      },
+      "guide": [
+        "PUSH AGENT to type this host's agent.",
+        "WATCH LINK: green up, red down.",
+        "WATCH LAG: milliseconds behind.",
+        "PUSH MIRROR: EAGER mirrors every flow, LAZY on demand."
+      ]
+    }
+  ]
+}

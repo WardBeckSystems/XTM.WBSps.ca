@@ -1,0 +1,20 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The MULTIVIEWER bucket (MXL-Video/MULTIVIEWER/web/index.ts): X745 MV LAYOUT, X746 MV TILES, X747 MV TALLY IN.
+   Modules, keys, screens and lamps come from css/components (wbs-modules, dot-name, insert-rack); this file only lays
+   them out. Theme tokens only. */
+.mv-bay { display: flex; flex: none; }
+.mv-mod { display: flex; flex-direction: column; gap: 4px; color: var(--wbs-ink, #e6eaee); }
+.mv-mod .dm-name { display: block; width: 100%; max-width: none; }
+.mv-mod .dm-name svg { width: 100%; height: auto; display: block; }
+.mv-mod [role="button"] { cursor: pointer; }
+
+/* square keys: memories and sources; the memory on the head now ringed */
+.mv-mems .wbs-key, .mv-srcs .wbs-key { aspect-ratio: 1; height: auto; }
+.mv-mems, .mv-srcs { grid-auto-rows: auto; }
+.mv-mems .wbs-key.live { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); }
+.mv-src { font-size: 0.55rem; letter-spacing: 0.02em; padding: 0 1px; overflow: hidden; white-space: nowrap; }
+.mv-lamps { display: flex; justify-content: space-around; gap: 4px; }
+.mv-foot { margin-top: auto; margin-bottom: 16px; } /* clear of the module's name at the foot */
+.mv-big { min-height: 40px; font-size: 0.85rem; letter-spacing: 0.08em; }
+/* the tile picked is not on the head's layout: its UMD and BARS do nothing there */
+.mv-off-layout .mv-umd, .mv-off-layout [data-mv-bars] { opacity: 0.45; }

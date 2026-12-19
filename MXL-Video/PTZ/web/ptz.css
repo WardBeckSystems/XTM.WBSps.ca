@@ -1,0 +1,71 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The PTZ bucket of MXL VIDEO (MXL-Video/PTZ/web/index.ts): X710 CAMERA SELECT, X711 JOYSTICK, X712 LENS,
+   X713 PED / DOLLY, X714 PRESETS. Theme tokens only (css/themes/*.css); the keys, lamps, knobs and screens are the
+   console's own (wbs-modules.css, insert-rack.css, dot-name.css). The spring controls are drawn here: a well, a
+   track and a puck, nothing more (control only, no picture). */
+.ptz-mod { display: flex; flex-direction: column; gap: 4px; }
+.ptz-mod .ptz-scr { flex: none; min-width: 0; }
+.ptz-knob-row .ptz-scr { flex: 1 1 auto; }
+
+/* the bucket's alarm: only while there is something to say (a fault is a dot alarm, MODULE-CONTRACT rule 17) */
+.ptz-alarm.ptz-quiet { display: none; }
+
+/* X710: a row a camera: the key, its yellow label, its tally lamp */
+.ptz-cams { display: flex; flex-direction: column; gap: calc(var(--wbs-row, 22px) - var(--wbs-key, 17px)); }
+.ptz-cam { display: grid; grid-template-columns: minmax(24px, 0.32fr) minmax(0, 1fr) auto; align-items: center; gap: 4px; min-height: var(--wbs-row, 22px); }
+.ptz-cam .ptz-name { cursor: pointer; }
+.ptz-cam .wbs-key { height: calc(var(--wbs-key, 17px) + 6px); font-size: 1.05em; }
+.ptz-tally { width: 11px; height: 11px; flex: none; }
+.ptz-bank[hidden] { display: none; }
+
+/* the spring controls: a well (stick), a track (rocker, faders) and a puck placed by --x / --y (−1 … 1) */
+.ptz-stick, .ptz-rocker, .ptz-fader {
+  --x: 0; --y: 0; position: relative; touch-action: none; cursor: grab; box-sizing: border-box;
+  background: var(--wbs-bay-bg); border: 1px solid var(--wbs-edge, var(--wbs-rail-line));
+  box-shadow: inset 0 2px 5px var(--wbs-rail-lo);
+}
+.ptz-held { cursor: grabbing; }
+.ptz-stick:focus-visible, .ptz-rocker:focus-visible, .ptz-fader:focus-visible { outline: 2px solid var(--wbs-legend); outline-offset: 1px; }
+.ptz-stick { width: 80%; aspect-ratio: 1; margin: 2px auto; border-radius: 50%; flex: none; }
+.ptz-cross { position: absolute; inset: 12%; pointer-events: none;
+  background: linear-gradient(var(--wbs-rail-line), var(--wbs-rail-line)) center / 1px 100% no-repeat, linear-gradient(var(--wbs-rail-line), var(--wbs-rail-line)) center / 100% 1px no-repeat; opacity: 0.6; }
+.ptz-puck {
+  position: absolute; left: 50%; top: 50%; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, var(--wbs-rail-hi) 0%, var(--wbs-rail-mid) 45%, var(--wbs-rail-lo) 100%);
+  border: 1px solid var(--wbs-rail-line); box-shadow: 0 2px 4px var(--wbs-rail-lo);
+  transition: transform 0.12s ease-out;
+}
+.ptz-held .ptz-puck { transition: none; }
+.ptz-stick .ptz-puck { width: 30%; aspect-ratio: 1; transform: translate(calc(-50% + var(--x) * 117%), calc(-50% - var(--y) * 117%)); }
+.ptz-rocker { display: flex; align-items: center; justify-content: space-between; height: calc(var(--wbs-row, 22px) + 8px); padding: 0 6px; border-radius: 3px; }
+.ptz-rocker b { font: 800 0.7rem/1 ui-monospace, monospace; color: var(--wbs-legend); pointer-events: none; }
+.ptz-rocker .ptz-puck { width: 22%; height: 70%; border-radius: 3px; transform: translate(calc(-50% + var(--x) * 150%), -50%); }
+.ptz-faders { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ptz-faders[hidden] { display: none; }
+.ptz-faders > .wbs-mod-grp { display: flex; flex-direction: column; min-height: 0; }
+.ptz-fader { flex: 1 1 auto; width: 40%; min-height: 120px; margin: 0 auto; border-radius: 3px; }
+.ptz-fader .ptz-puck { width: 180%; height: 14%; border-radius: 3px; transform: translate(-50%, calc(-50% - var(--y) * 300%)); }
+.ptz-detent { position: absolute; left: -45%; right: -45%; top: 50%; height: 1px; background: var(--wbs-legend); pointer-events: none; }
+.ptz-ped-say { flex: none; }
+
+/* knobs: the Elma (insert-panel.ts) at a size a finger can hold; the turning parts follow --rot */
+.ptz-knob-row { display: flex; align-items: center; gap: 5px; }
+.ptz-knob-row .wbs-key { flex: none; min-width: 42px; height: calc(var(--wbs-key, 17px) + 6px); }
+.ptz-knob { --rot: -135deg; display: block; flex: none; width: 48px; height: 48px; cursor: ns-resize; touch-action: none; }
+.ptz-knob svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ptz-knob .ir-turn { transform: rotate(var(--rot)); transform-box: view-box; transform-origin: 0 0; }
+.ptz-knob:focus-visible { outline: 2px solid var(--wbs-legend); outline-offset: 1px; border-radius: 50%; }
+
+/* X711: RATE and STOP side by side under the stick */
+.ptz-pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: 6px; align-items: end; }
+.ptz-stop { height: calc(var(--wbs-key, 17px) + 8px) !important; font-weight: 800; }
+
+/* X714: big preset keys (scale rule), the one flying blinks until it arrives */
+.ptz-pre-keys { grid-auto-rows: calc(var(--wbs-key, 17px) * 2); }
+.ptz-pre-keys .wbs-key { height: 100%; font-size: 1.3em; }
+.ptz-pre-key.ptz-going { animation: ptz-going 0.5s steps(2, jump-none) infinite; }
+@keyframes ptz-going { 50% { filter: brightness(1.6); } }
+@media (prefers-reduced-motion: reduce) { .ptz-pre-key.ptz-going { animation: none; outline: 2px solid var(--wbs-legend); } }
+
+/* no camera: the controls take no hand (drawn as they are, never greyed: DESIGN §2.8) */
+.ptz-off :is(.ptz-stick, .ptz-rocker, .ptz-fader, .ptz-knob) { cursor: default; }

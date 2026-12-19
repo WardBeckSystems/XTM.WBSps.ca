@@ -1,0 +1,240 @@
+{
+  "modules": [
+    {
+      "model": "X730",
+      "name": "PGM / PST Buses",
+      "does": "PICKS THE PROGRAMME AND THE PRESET SOURCE",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "24 LIVE + 4 MEDIA sources"
+        ],
+        "outs": [
+          "PGM",
+          "PST"
+        ]
+      },
+      "guide": [
+        "PUSH a PGM key: that source goes to air at once.",
+        "PUSH a PST key: that source waits on preset.",
+        "WATCH the red key (on air) and the green key (preset).",
+        "PUSH a yellow name to type a new one.",
+        "PUSH SHIFT for sources 13-24 and the MEDIA players."
+      ]
+    },
+    {
+      "model": "X731",
+      "name": "M/E Transition",
+      "does": "TAKES THE PRESET TO AIR: CUT, AUTO OR THE T-BAR",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "PST"
+        ],
+        "outs": [
+          "PGM"
+        ]
+      },
+      "guide": [
+        "PUSH MIX, WIPE or STING.",
+        "PUSH BACK / NEXT under PATTERN for the wipe.",
+        "TURN the orange RATE knob for the time in frames.",
+        "PUSH CUT to take at once, AUTO to take at the RATE.",
+        "PULL the T-BAR to take by hand.",
+        "PUSH the bottom screw for the mixer's address and LINK."
+      ]
+    },
+    {
+      "model": "X732",
+      "name": "Keyers",
+      "does": "PUTS FOUR KEYS OVER THE PICTURE",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "FILL sources"
+        ],
+        "outs": [
+          "PGM"
+        ]
+      },
+      "guide": [
+        "PUSH ON AIR 1-4 to put a key on or off.",
+        "PUSH TIE so a key goes with the next transition.",
+        "PUSH EDIT to pick the key the knobs set.",
+        "PUSH LIN, LUMA or PIP.",
+        "TURN CLIP and GAIN."
+      ]
+    },
+    {
+      "model": "X733",
+      "name": "Downstream Keyers",
+      "does": "PUTS TWO KEYS OVER EVERYTHING",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "FILL sources"
+        ],
+        "outs": [
+          "PGM"
+        ]
+      },
+      "guide": [
+        "PUSH CUT to put the DSK on or off at once.",
+        "PUSH AUTO to fade it at its RATE.",
+        "PUSH TIE so it goes with the next transition.",
+        "PUSH BACK / NEXT for its FILL.",
+        "TURN the orange RATE knob."
+      ]
+    },
+    {
+      "model": "X734",
+      "name": "Aux Buses",
+      "does": "SENDS ANY SOURCE TO SIX AUX OUTPUTS",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "any source"
+        ],
+        "outs": [
+          "AUX 1-6"
+        ]
+      },
+      "guide": [
+        "PUSH BACK / NEXT under an AUX to pick its source.",
+        "WATCH the screen: green when it is routed, red when not."
+      ]
+    },
+    {
+      "model": "X735",
+      "name": "M/E Presets and Macros",
+      "does": "STORES AND RECALLS SETTINGS, RUNS MACROS",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "the mixer"
+        ],
+        "outs": [
+          "the mixer"
+        ]
+      },
+      "guide": [
+        "PUSH STORE then a PRESET key to keep the M/E.",
+        "PUSH a PRESET key to recall it.",
+        "PUSH REC, do the steps, PUSH REC again: a MACRO.",
+        "PUSH a MACRO key to run it.",
+        "PUSH BACK / NEXT under SCENE, then RECALL or STORE."
+      ]
+    },
+    {
+      "model": "X736",
+      "name": "Stills and Clips",
+      "does": "PLAYS THE STILLS AND CLIPS OF THE MEDIA SOURCES",
+      "view": "vmix",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MEDIA 1-4"
+        ],
+        "outs": [
+          "MEDIA 1-4"
+        ]
+      },
+      "guide": [
+        "PUSH BACK / NEXT for the player.",
+        "PUSH PLAY or STOP.",
+        "PUSH LOOP to play it round.",
+        "PUSH CUE to go to the start."
+      ]
+    }
+  ]
+}

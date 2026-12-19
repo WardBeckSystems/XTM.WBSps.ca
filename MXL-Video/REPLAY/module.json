@@ -1,0 +1,105 @@
+{
+  "modules": [
+    {
+      "model": "X750",
+      "name": "Replay Control",
+      "does": "PLAYS BACK A REPLAY CHANNEL: ANGLE, SPEED, POSITION, MARKS, TO AIR",
+      "view": "replay",
+      "archive": null,
+      "from": "SPOG iso-recorder",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-replay/src/replay.rs",
+        "crate": "wbs-x-replay"
+      },
+      "engine": {
+        "plugin": "x-replay",
+        "device": "x750"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL-REPLAY HTTP"
+        ],
+        "outs": [
+          "MXL-REPLAY HTTP"
+        ]
+      },
+      "guide": [
+        "PUSH BACK / NEXT under CHANNEL: the LSM channel the module drives.",
+        "PUSH an ANGLE key: the camera it plays.",
+        "PUSH 25 / 50 / 75 / 100: the speed, lit while chosen.",
+        "PULL the POSITION lever down: back in time, top = live; turn the orange WINDOW knob for its travel.",
+        "PUSH MARK IN / OUT, then TO AIR: it rolls from IN at the speed lit."
+      ]
+    },
+    {
+      "model": "X751",
+      "name": "ISO Record",
+      "does": "RECORDS EACH CAMERA TO DISK",
+      "view": "replay",
+      "archive": null,
+      "from": "SPOG iso-recorder",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-replay/src/iso.rs",
+        "crate": "wbs-x-replay"
+      },
+      "engine": {
+        "plugin": "x-iso",
+        "device": "x751"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL-REPLAY HTTP"
+        ],
+        "outs": [
+          "MXL-REPLAY HTTP"
+        ]
+      },
+      "guide": [
+        "PUSH REC on a camera: red while it records.",
+        "WATCH its red lamp: frames arriving.",
+        "PUSH REC ALL or STOP ALL for every camera.",
+        "READ DISK LEFT: hours and minutes at today's rate; the amber lamp asks for a replay restart."
+      ]
+    },
+    {
+      "model": "X752",
+      "name": "Clips / Playlist",
+      "does": "MAKES CLIPS AND PLAYS THEM IN LISTS",
+      "view": "replay",
+      "archive": null,
+      "from": "SPOG iso-recorder",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-replay/src/clips.rs",
+        "crate": "wbs-x-replay"
+      },
+      "engine": {
+        "plugin": "x-clips",
+        "device": "x752"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL-REPLAY HTTP"
+        ],
+        "outs": [
+          "MXL-REPLAY HTTP"
+        ]
+      },
+      "guide": [
+        "PUSH MAKE: a clip from the channel's IN and OUT.",
+        "PUSH BACK / NEXT under CLIP to pick one; SHOT cues it, SHOT again plays it.",
+        "PUSH ADD: the clip to the end of the playlist.",
+        "PICK a PLAYLIST, CUE then PLAY; NEXT plays the entry waiting.",
+        "READ LEFT: the time left of the list."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "modules": [
+    {
+      "model": "X725",
+      "name": "Frame Sync",
+      "does": "SYNCS, DELAYS AND LEVELS A REMOTE FEED",
+      "view": "conditioning",
+      "archive": null,
+      "from": "SPOG signal-conditioner",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-conditioning/src",
+        "crate": "wbs-x-conditioning"
+      },
+      "engine": {
+        "plugin": "conditioning",
+        "device": [
+          "fs1",
+          "fs2"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL FLOW (corrector channel)"
+        ],
+        "outs": [
+          "mxl-color-corrector"
+        ]
+      },
+      "guide": [
+        "PUSH BYPASS for a clean pass.",
+        "PUSH BACK / NEXT on REFERENCE.",
+        "TURN DELAY (orange): the read offset in grains.",
+        "TURN GAIN, BLACK, SAT. HUE is held (the corrector has none).",
+        "PUSH the bottom screw for its corrector channel."
+      ]
+    },
+    {
+      "model": "X726",
+      "name": "Colour Correct",
+      "does": "GAIN, PEDESTAL, SATURATION AND CLIPS ON A FLOW",
+      "view": "conditioning",
+      "archive": null,
+      "from": "mxl-color-corrector",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-conditioning/src",
+        "crate": "wbs-x-conditioning"
+      },
+      "engine": {
+        "plugin": "conditioning",
+        "device": [
+          "cc1",
+          "cc2"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL FLOW (corrector channel)"
+        ],
+        "outs": [
+          "mxl-color-corrector"
+        ]
+      },
+      "guide": [
+        "TURN GAIN, PEDESTAL, SATURATION.",
+        "PUSH GAMUT CLIP; pick CLIP: LEGAL, EXTENDED, OFF.",
+        "PICK SIMD (first unit): the corrector's CPU code at its next start."
+      ]
+    },
+    {
+      "model": "X727",
+      "name": "Frame Rate",
+      "does": "CONVERTS THE FRAME RATE, DEINTERLACES",
+      "view": "conditioning",
+      "archive": null,
+      "from": "mxl-frame-rate-converter",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-conditioning/src",
+        "crate": "wbs-x-conditioning"
+      },
+      "engine": {
+        "plugin": "conditioning",
+        "device": "frc"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL FLOW 1080p / 1080i"
+        ],
+        "outs": [
+          "mxl-frame-rate-converter"
+        ]
+      },
+      "guide": [
+        "PICK the TARGET RATE (lit green when it runs).",
+        "PUSH MOTION, BLEND or NEAREST.",
+        "TURN DELAY (orange): the converter's delay D.",
+        "WATCH RESTART: a rate or delay waits for the converter's restart.",
+        "WATCH DEINT and GPU: what it does now."
+      ]
+    }
+  ]
+}

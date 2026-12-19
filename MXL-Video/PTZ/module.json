@@ -1,0 +1,170 @@
+{
+  "modules": [
+    {
+      "model": "X710",
+      "name": "PTZ Camera Select",
+      "does": "PICKS THE CAMERA THE BUCKET DRIVES, WITH ITS TALLY",
+      "view": "ptz",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ptz/src",
+        "crate": "wbs-ptz"
+      },
+      "engine": {
+        "plugin": "ptz",
+        "device": "selected"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "TALLY (TSL / IS-07)"
+        ],
+        "outs": [
+          "VISCA / PELCO-D"
+        ]
+      },
+      "guide": [
+        "PUSH a camera key: the bucket drives that camera.",
+        "WATCH its lamp: red on programme, green on preview.",
+        "PUSH its yellow name to type a new one.",
+        "PUSH BACK / NEXT for more than eight cameras."
+      ]
+    },
+    {
+      "model": "X711",
+      "name": "PTZ Joystick",
+      "does": "PAN AND TILT BY SPEED",
+      "view": "ptz",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ptz/src",
+        "crate": "wbs-ptz"
+      },
+      "engine": {
+        "plugin": "ptz",
+        "device": "selected"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "CAMERA"
+        ],
+        "outs": [
+          "VISCA / PELCO-D"
+        ]
+      },
+      "guide": [
+        "DRAG the stick from its centre: further is faster.",
+        "LET GO: the camera stops.",
+        "TURN RATE (orange) for a slower or faster stick.",
+        "PUSH STOP to halt every axis."
+      ]
+    },
+    {
+      "model": "X712",
+      "name": "PTZ Lens",
+      "does": "ZOOM, FOCUS AND IRIS",
+      "view": "ptz",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ptz/src",
+        "crate": "wbs-ptz"
+      },
+      "engine": {
+        "plugin": "ptz",
+        "device": "selected"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "CAMERA"
+        ],
+        "outs": [
+          "VISCA / PELCO-D"
+        ]
+      },
+      "guide": [
+        "DRAG the ZOOM rocker toward W or T.",
+        "TURN ZOOM, FOCUS or IRIS for a position.",
+        "PUSH AF or AUTO to let the camera do it.",
+        "TURNING IRIS puts AUTO out."
+      ]
+    },
+    {
+      "model": "X713",
+      "name": "PTZ Ped / Dolly",
+      "does": "PEDESTAL UP AND DOWN, TRACK IN AND OUT",
+      "view": "ptz",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ptz/src",
+        "crate": "wbs-ptz"
+      },
+      "engine": {
+        "plugin": "ptz",
+        "device": "selected"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "FREED"
+        ],
+        "outs": [
+          "VISCA / PELCO-D"
+        ]
+      },
+      "guide": [
+        "DRAG PED up or down from the centre line.",
+        "DRAG DOLLY up (in) or down (out).",
+        "LET GO: it stops.",
+        "A HEAD WITHOUT THEM says so on the screen."
+      ]
+    },
+    {
+      "model": "X714",
+      "name": "PTZ Presets",
+      "does": "SIX SHOTS: STORE, FLY TO, RUN, LOOK AT",
+      "view": "ptz",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ptz/src",
+        "crate": "wbs-ptz"
+      },
+      "engine": {
+        "plugin": "ptz",
+        "device": "selected"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "PLACEMENT"
+        ],
+        "outs": [
+          "VISCA / PELCO-D"
+        ]
+      },
+      "guide": [
+        "PUSH a preset key to fly there.",
+        "HOLD it one second to store the shot.",
+        "TURN FLY (orange) for the travel time.",
+        "PUSH PATH to run 1 to 6; again to stop.",
+        "PICK LOOK-AT, PUSH AIM: the camera frames that position."
+      ]
+    }
+  ]
+}

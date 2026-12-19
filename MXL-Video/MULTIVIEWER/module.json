@@ -1,0 +1,103 @@
+{
+  "modules": [
+    {
+      "model": "X745",
+      "name": "MV Layout",
+      "does": "PICKS THE MONITOR WALL'S LAYOUT",
+      "view": "mv",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-mv/src",
+        "crate": "wbs-x-mv"
+      },
+      "engine": {
+        "plugin": "mv",
+        "device": "mv-layout"
+      },
+      "io": {
+        "in": "control",
+        "out": "video",
+        "ins": [
+          "LAYOUT BOOK"
+        ],
+        "outs": [
+          "HEADS 1-4"
+        ]
+      },
+      "guide": [
+        "PUSH a HEAD key: the output to lay out.",
+        "TURN LAYOUT to pick one.",
+        "PUSH STORE, then a MEMORY key, to keep it.",
+        "PUSH a lit MEMORY key to recall it."
+      ]
+    },
+    {
+      "model": "X746",
+      "name": "MV Tiles",
+      "does": "A SOURCE, A NAME AND AUDIO BARS FOR EACH TILE",
+      "view": "mv",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-mv/src",
+        "crate": "wbs-x-mv"
+      },
+      "engine": {
+        "plugin": "mv",
+        "device": "mv-tiles"
+      },
+      "io": {
+        "in": "video",
+        "out": "video",
+        "ins": [
+          "MXL VIDEO FLOWS"
+        ],
+        "outs": [
+          "MV INPUTS 1-32"
+        ]
+      },
+      "guide": [
+        "TURN TILE to pick one.",
+        "PICK a SOURCE key, or the SOURCE screen for the POOL MANAGER.",
+        "PUSH UMD to type its yellow name.",
+        "PUSH AUDIO BARS to show its meters.",
+        "WATCH SIGNAL and the TALLY lamps."
+      ]
+    },
+    {
+      "model": "X747",
+      "name": "MV Tally In",
+      "does": "LETS THE MULTIVIEWER HEAR TSL TALLIES",
+      "view": "mv",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-mv/src",
+        "crate": "wbs-x-mv"
+      },
+      "engine": {
+        "plugin": "mv",
+        "device": "mv-tally"
+      },
+      "io": {
+        "in": "control",
+        "out": "control",
+        "ins": [
+          "TSL 5.0 UDP/TCP"
+        ],
+        "outs": [
+          "TILE TALLIES"
+        ]
+      },
+      "guide": [
+        "PUSH TSL ON to listen.",
+        "TURN PORT to the TALLY bucket's port.",
+        "RESTART the multiviewer when STATE asks."
+      ]
+    }
+  ]
+}

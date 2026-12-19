@@ -1,0 +1,309 @@
+{
+  "modules": [
+    {
+      "model": "X738",
+      "name": "Tally Master",
+      "does": "LIGHTS THE TALLIES FROM THE VISION MIXER",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tally-master"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "VISION MIXER PGM / PST"
+        ],
+        "outs": [
+          "16 lamps (IS-07)"
+        ]
+      },
+      "guide": [
+        "PUSH LIVE or REH: rehearsal tallies are amber, never red.",
+        "PUSH a lamp, then BACK / NEXT for its source.",
+        "PUSH TEST ALL to light every lamp.",
+        "WATCH the screen: LIVE, REHEARSAL or NO MIXER."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-1"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 1"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-2"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 2"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-3"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 3"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-4"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 4"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-5"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 5"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-6"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 6"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-7"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 7"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    },
+    {
+      "model": "X739",
+      "name": "TSL Output",
+      "does": "SENDS THE TALLIES AS TSL UMD",
+      "view": "tally",
+      "archive": null,
+      "from": "SPOG",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tally/src",
+        "crate": "wbs-x-tally"
+      },
+      "engine": {
+        "plugin": "xtally",
+        "device": "tsl-8"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "16 lamps"
+        ],
+        "outs": [
+          "TSL v3.1 / v5 to destination 8"
+        ]
+      },
+      "guide": [
+        "PUSH the yellow name to type the destination's name.",
+        "PUSH HOST and PORT to type where it goes.",
+        "PUSH 3.1 or 5, UDP or TCP.",
+        "PUSH BACK / NEXT for the ADDRESS (or screen).",
+        "PUSH ON. The SEND lamp lights while it sends."
+      ]
+    }
+  ]
+}

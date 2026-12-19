@@ -1,0 +1,43 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The REPLAY / ISO bucket (MXL-Video/REPLAY/web/index.ts). The modules wear the console's materials (theme tokens);
+   the one colour of their own is the REC / TO AIR red of a latched key, a custom property a theme may set
+   (css/themes/mxl.css: --xr-red-hi, --xr-red, --xr-red-lo). */
+.xr-bay { --xr-hi: var(--xr-red-hi, #ff6b5e); --xr-mid: var(--xr-red, #e0281b); --xr-lo: var(--xr-red-lo, #8f1209); }
+
+.xr-mod { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); }
+.xr-off .wbs-key, .xr-off .xr-knob, .xr-off .xr-lever { opacity: 0.6; }
+/* every dot screen fills its row (dot screens east-west) */
+.xr-scr { display: block; width: 100%; max-width: none; }
+.xr-scr svg { display: block; width: 100%; height: auto; }
+.xr-alarm:empty { display: none; }
+
+/* REC and TO AIR latch red, not green */
+.wbs-key.xr-rec.active, .wbs-key.xr-rec[aria-pressed="true"], .wbs-key.xr-red.active, .wbs-key.xr-red[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 3px), linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 25%, transparent 60%, rgba(0, 0, 0, 0.22)),
+    linear-gradient(180deg, var(--xr-hi) 0%, var(--xr-mid) 35%, var(--xr-lo) 100%);
+  border-color: var(--xr-hi); box-shadow: 0 0 0 1px #0c0e11, 0 0 8px var(--xr-mid), 0 1px 0 #060709;
+}
+
+/* X750: the keys on the left, the lever and its WINDOW knob on the right (the scale rule: big keys, a tall lever) */
+.xr-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
+.xr-col { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); min-width: 0; min-height: 0; }
+.xr-ctl .wbs-keys { --wbs-key: calc(var(--wbs-row, 22px) + 4px); }
+.xr-ctl .wbs-key { font-size: 0.7rem; }
+.xr-lever-col { align-items: stretch; }
+.xr-lever-grp { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.xr-lever.pgf { flex: 1 1 auto; min-height: 120px; width: 100%; --cap-w: 44px; --slot-x: 62%; }
+.xr-knob-grp { display: flex; align-items: center; gap: 6px; }
+.xr-knob { display: block; flex: none; width: 44px; height: 44px; cursor: ns-resize; touch-action: none; }
+.xr-knob > svg { width: 100%; height: 100%; display: block; }
+.xr-knob .ir-turn { transform: rotate(var(--rot, -135deg)); }
+
+/* X751: a row per camera: REC, the yellow name, the red lamp */
+.xr-cams { display: flex; flex-direction: column; gap: calc(var(--wbs-row, 22px) - var(--wbs-key, 17px)); }
+.xr-cam { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) 12px; align-items: center; gap: 4px; }
+.xr-cam .wbs-key { height: var(--wbs-row, 22px); }
+.xr-cam .ir-led, .xr-restart { width: 11px; height: 11px; }
+.xr-disk { display: flex; align-items: center; gap: 6px; }
+.xr-disk .xr-scr { flex: 1 1 auto; }
+
+/* X752: the two rings take their rows; the time left at the foot */
+.xr-clips .wbs-keys { --wbs-key: var(--wbs-row, 22px); }

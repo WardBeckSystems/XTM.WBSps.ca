@@ -1,0 +1,33 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The VIDEO ROUTER bucket (MXL-Video/VIDEO-ROUTER/web/index.ts): X740 VIDEO X/Y, X741 SALVOS, X742 FABRIC MIRRORS.
+   Modules, keys, screens and knobs come from css/components (wbs-modules, dot-name, insert-rack); this file only lays
+   them out. Theme tokens only, no hex for the face. */
+.vr-bay { display: flex; flex: none; }
+.vr-mod { display: flex; flex-direction: column; gap: 4px; color: var(--wbs-ink, #e6eaee); }
+.vr-mod .dm-name { display: block; width: 100%; max-width: none; }
+.vr-mod .dm-name svg { width: 100%; height: auto; display: block; }
+.vr-mod [role="button"] { cursor: pointer; }
+
+/* X740: the source keys as a square grid, the routed one ringed green (it is on the monitor now) */
+.vr-srcs { grid-auto-rows: auto; }
+.vr-src { font-size: 0.55rem; letter-spacing: 0.02em; padding: 0 1px; overflow: hidden; white-space: nowrap; aspect-ratio: 1; height: auto; }
+.vr-src.live { box-shadow: 0 0 0 2px var(--dm-green, #39ff6e); }
+.vr-run { margin-top: auto; margin-bottom: 16px; } /* clear of the module's name at the foot */
+.vr-run .wbs-key { min-height: 34px; font-size: 0.8rem; letter-spacing: 0.08em; }
+/* TAKE armed: the pick is not what the monitor takes */
+.vr-take.active { animation: vr-armed 1s steps(2, start) infinite; }
+@keyframes vr-armed { to { filter: brightness(1.35); } }
+
+/* X741: eight square salvo keys; the one waiting for its TAI time blinks */
+.vr-sv-keys { grid-auto-rows: auto; }
+.vr-sv-keys .wbs-key { aspect-ratio: 1; height: auto; font-size: 0.85rem; }
+.vr-salvo.vr-wait { animation: vr-armed 0.5s steps(2, start) infinite; }
+.vr-sched-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.vr-knob svg { width: 44px; height: 44px; }
+
+/* X742: a row a host: name, LINK lamp, LAG, MIRROR key */
+.vr-fab-head, .vr-fab-row { display: grid; grid-template-columns: minmax(0, 2.2fr) auto minmax(0, 1.4fr) minmax(0, 1.2fr); align-items: center; gap: 4px; }
+.vr-fab-head { font: 700 0.5rem/1 var(--wbs-font, sans-serif); letter-spacing: 0.08em; color: var(--wbs-legend, currentColor); }
+.vr-fab-rows { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-height: 0; }
+.vr-fab-row.wbs-dim { opacity: 0.35; }
+.vr-mirror { font-size: 0.6rem; }

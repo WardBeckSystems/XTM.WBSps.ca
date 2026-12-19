@@ -11,5 +11,5 @@
     "strict": true,
     "noUncheckedIndexedAccess": false
   },
-  "include": ["src"]
+  "include": ["src", "MXL-Video/*/web", "Meter-sACN/web"]
 }

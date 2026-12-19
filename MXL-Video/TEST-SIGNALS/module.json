@@ -1,0 +1,130 @@
+{
+  "modules": [
+    {
+      "model": "X765",
+      "name": "TSG",
+      "does": "KNOWN VIDEO FOR LINING UP: SPOG'S PATTERNS",
+      "view": "tsig",
+      "archive": null,
+      "from": "mxl-test-player (LeeO86, MIT); SPOG tsg catalogue",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tsig/src",
+        "crate": "wbs-x-tsig"
+      },
+      "engine": {
+        "plugin": "tsig",
+        "device": "wbs-tsg-1"
+      },
+      "io": {
+        "in": "none",
+        "out": "video",
+        "ins": [],
+        "outs": [
+          "MXL VIDEO (WBS TSG 1)"
+        ]
+      },
+      "guide": [
+        "STEP the PATTERN, or PUSH its screen for the list.",
+        "PUSH the yellow IDENT to type it into the picture.",
+        "PUSH ON AIR to play it.",
+        "PUSH OUT 1 or OUT 2: the player output it drives."
+      ]
+    },
+    {
+      "model": "X766",
+      "name": "Test Player",
+      "does": "PLAYS TEST CLIPS AND STILLS",
+      "view": "tsig",
+      "archive": null,
+      "from": "mxl-test-player (LeeO86, MIT)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tsig/src",
+        "crate": "wbs-x-tsig"
+      },
+      "engine": {
+        "plugin": "tsig",
+        "device": "wbs-vgen-player-2"
+      },
+      "io": {
+        "in": "none",
+        "out": "video",
+        "ins": [],
+        "outs": [
+          "MXL VIDEO (WBS PLAYER 2)",
+          "MXL AUDIO"
+        ]
+      },
+      "guide": [
+        "PUSH OUT 1 or OUT 2.",
+        "STEP the CLIP from the player's library.",
+        "STEP the FORMAT and the AUDIO CH.",
+        "PUSH PLAY; PUSH LOOP to play it again and again."
+      ]
+    },
+    {
+      "model": "X767",
+      "name": "AV Sync Generator",
+      "does": "FLASH AND BEEP, A KNOWN A/V SYNC SIGNAL",
+      "view": "tsig",
+      "archive": null,
+      "from": "mxl-avsync (LeeO86, MIT)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tsig/src",
+        "crate": "wbs-x-tsig"
+      },
+      "engine": {
+        "plugin": "tsig",
+        "device": "wbs-vgen-avsync"
+      },
+      "io": {
+        "in": "none",
+        "out": "video",
+        "ins": [],
+        "outs": [
+          "MXL VIDEO",
+          "MXL AUDIO"
+        ]
+      },
+      "guide": [
+        "PUSH GENERATE.",
+        "TURN OFFSET (orange) to move the audio against the video.",
+        "PUSH MUTE for silent flashes.",
+        "STEP the FORMAT."
+      ]
+    },
+    {
+      "model": "X768",
+      "name": "AV Sync Analyzer",
+      "does": "MEASURES A/V SYNC AND LATENCY",
+      "view": "tsig",
+      "archive": null,
+      "from": "mxl-avsync (LeeO86, MIT)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-tsig/src",
+        "crate": "wbs-x-tsig"
+      },
+      "engine": {
+        "plugin": "tsig",
+        "device": "x768-avsync-analyzer"
+      },
+      "io": {
+        "in": "video",
+        "out": "none",
+        "ins": [
+          "MXL VIDEO + AUDIO"
+        ],
+        "outs": []
+      },
+      "guide": [
+        "PUSH the ANALYZE screen: the POOL MANAGER, pick a video flow.",
+        "WATCH the lamp: green PASS, amber WARN, red FAIL.",
+        "READ OFFSET: + the audio is late.",
+        "READ LATENCY (needs a locked clock)."
+      ]
+    }
+  ]
+}

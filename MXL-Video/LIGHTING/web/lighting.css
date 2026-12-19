@@ -1,0 +1,18 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The LIGHTING bucket (MXL-Video/LIGHTING/web/index.ts): X780 LIGHT SCENES, X781 LIGHT CHANNELS, X782 sACN OUT.
+   Theme tokens only; the faders are the console's P&G (css/components/pg-fader.css), the keys the LED push button. */
+.lx-mod { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); color: var(--wbs-ink); }
+.lx-live, .lx-floor, .lx-unis, .lx-rate { display: block; height: calc(var(--wbs-row, 22px) * 1.1); margin: 0 6%; }
+.lx-live svg, .lx-floor svg, .lx-unis svg, .lx-rate svg { height: 100%; width: 100%; display: block; }
+.lx-floor { cursor: text; }
+.lx-fdrs { flex: 1 1 auto; display: flex; justify-content: space-around; min-height: 0; }
+.lx-fdr { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; min-height: 0; }
+.lx-fdr-name { font: 700 10px/1.2 var(--wbs-font, inherit); letter-spacing: .08em; color: var(--wbs-legend, var(--wbs-ink)); }
+.lx-pgf { --cap-w: 30px; flex: 1 1 auto; width: 100%; min-height: 120px; }
+.lx-cues { justify-content: center; gap: 14px; }
+.lx-key > span { position: absolute; left: -12px; right: -12px; top: 0; text-align: center; font: 700 9px/1.1 var(--wbs-font, inherit);
+  color: var(--wbs-legend, var(--wbs-ink)); }
+.lx-out .lx-key { height: 58px; }
+.lx-key.lx-blink::after { animation: lx-blink 0.5s steps(2, jump-none) infinite; }
+@keyframes lx-blink { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .lx-key.lx-blink::after { animation: none; } }

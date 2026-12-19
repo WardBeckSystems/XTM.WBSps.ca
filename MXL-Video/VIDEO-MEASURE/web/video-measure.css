@@ -1,0 +1,17 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The VIDEO MEASURE bucket (MXL-Video/VIDEO-MEASURE/web/index.ts): X775 VIDEO INPUT METER, X776 SCOPE SETUP.
+   Why a separate file: the face's layout only. Numbers on dot matrix, no traces; materials and ink from the theme
+   tokens, the screens, rings and keys from the kit (dot-name.css, wbs-modules.css). */
+.vms-mod { position: relative; gap: 4px; }
+.vms-main, .vms-cfg { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); min-height: 0; }
+.vms-main[hidden], .vms-cfg[hidden] { display: none; }
+.vms-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vms-col { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); min-width: 0; }
+.vms-scr { display: block; width: 100%; }
+.vms-click { cursor: pointer; }
+.vms-click:is(:hover, :focus-visible) { outline: 1px solid var(--wbs-legend, currentColor); outline-offset: 1px; }
+.vms-off .vms-click { cursor: default; outline: none; }
+.vms-screw { align-self: center; margin-top: auto; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; line-height: 0; }
+.vms-screw:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); outline: none; }
+.vms-cfg-open .vms-screw { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); }
+.vms-off .wbs-mod-grp:not(.vms-cfg *) { opacity: 0.55; }

@@ -1,0 +1,109 @@
+{
+  "modules": [
+    {
+      "model": "X770",
+      "name": "CG",
+      "does": "OGRAF GRAPHICS ON AIR, DRIVEN AS KEYS",
+      "view": "gfx",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-gfx/src",
+        "crate": "wbs-x-gfx"
+      },
+      "engine": {
+        "plugin": "gfx",
+        "device": "cg"
+      },
+      "io": {
+        "in": "data",
+        "out": "video",
+        "ins": [
+          "TEMPLATES"
+        ],
+        "outs": [
+          "FILL",
+          "KEY"
+        ]
+      },
+      "guide": [
+        "TURN TEMPLATE to the graphic.",
+        "PICK a FIELD, then PUSH its TEXT to type it.",
+        "PUSH TAKE: it goes on air.",
+        "PUSH NEXT for its next step.",
+        "PUSH CLEAR: off air; again: the layer is freed."
+      ]
+    },
+    {
+      "model": "X771",
+      "name": "Clock / Timer GFX",
+      "does": "THE TAP'S CLOCKS AND TIMERS AS A GRAPHIC",
+      "view": "gfx",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-gfx/src",
+        "crate": "wbs-x-gfx"
+      },
+      "engine": {
+        "plugin": "gfx",
+        "device": "clock"
+      },
+      "io": {
+        "in": "data",
+        "out": "video",
+        "ins": [
+          "CLOCKS",
+          "TIMER A",
+          "TIMER B"
+        ],
+        "outs": [
+          "FILL",
+          "KEY"
+        ]
+      },
+      "guide": [
+        "TURN FACE: clock, timers or both.",
+        "TURN ZONE and STYLE.",
+        "PUSH TIMER A / B to run or stop them.",
+        "PUSH PAGE: the browser source shows it."
+      ]
+    },
+    {
+      "model": "X772",
+      "name": "Prompter",
+      "does": "THE SCRIPT TO THE TALENT'S MONITOR",
+      "view": "gfx",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-gfx/src",
+        "crate": "wbs-x-gfx"
+      },
+      "engine": {
+        "plugin": "gfx",
+        "device": "prompter"
+      },
+      "io": {
+        "in": "data",
+        "out": "video",
+        "ins": [
+          "SCRIPT"
+        ],
+        "outs": [
+          "MONITOR"
+        ]
+      },
+      "guide": [
+        "TURN SCRIPT, or PUSH NEW.",
+        "TURN SPEED (orange) and SIZE.",
+        "PUSH PLAY to run it; HOME to go back.",
+        "PUSH MIRROR for the glass.",
+        "PUSH PAGE: the browser source shows it."
+      ]
+    }
+  ]
+}

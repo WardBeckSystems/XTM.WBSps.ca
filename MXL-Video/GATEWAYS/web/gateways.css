@@ -1,0 +1,29 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The GATEWAYS bucket (MXL-Video/GATEWAYS/web/index.ts). The modules wear the console's materials (theme tokens,
+   wbs-modules.css); the square LED keys are the house's (.wr-ams-btn, DESIGN.md §10); only the lamps' glass is
+   drawn here. Scale rule: keys, lamps and screens fill the module; the SRT is two wide to keep them big. */
+.gw-mod { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); }
+.gw-off .wr-ams-btn, .gw-off .gw-knob, .gw-off .dm-step-keys, .gw-off .gw-typed { opacity: 0.55; }
+.gw-legend { display: block; font: 800 0.55rem/1 ui-monospace, monospace; letter-spacing: 0.05em; color: var(--wbs-legend, currentColor); text-align: center; }
+.gw-row { display: flex; justify-content: space-evenly; align-items: flex-end; gap: 6px; }
+.gw-led { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.gw-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gw-col { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); min-width: 0; }
+/* the yellow name of an ST 2110 group (the gateway's) */
+.gw-label { background: #0d0a02; border-radius: 2px; padding: 3px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #000; min-height: 26px; display: flex; align-items: center; }
+.gw-label .dm-name, .gw-read .dm-name, .gw-typed .dm-name { max-width: none; width: 100%; display: block; }
+.gw-label .dm-name svg, .gw-read .dm-name svg, .gw-typed .dm-name svg { width: 100%; height: auto; display: block; }
+.gw-read, .gw-typed { background: #0b0b0b; border-radius: 2px; padding: 2px 3px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 0 1px #000; }
+.gw-typed { cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.gw-typed .gw-legend { text-align: left; }
+.gw-typed.wbs-dim { opacity: 0.45; }
+/* LATENCY: the orange time knob over its readout */
+.gw-knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.gw-knob { width: 64px; height: 64px; display: block; cursor: ns-resize; touch-action: none; }
+.gw-knob svg { width: 100%; height: 100%; display: block; }
+.gw-knob-wrap .gw-read { width: 100%; }
+/* a lamp: a 22 px jewel, green lit (it glows, it goes); a loss lamp lights red */
+.gw-lamp { width: 22px; height: 22px; border-radius: 50%; display: block; box-shadow: 0 0 0 2px #15171a, 0 0 0 3px rgba(255, 255, 255, 0.12), inset 0 2px 4px rgba(0, 0, 0, 0.8);
+  background: radial-gradient(circle at 40% 35%, #26302a 0%, #0e1410 70%, #000 100%); }
+.gw-lamp[data-on="true"] { background: radial-gradient(circle at 40% 35%, #c9ffd8 0%, #39ff6e 50%, #0b7a2c 100%); box-shadow: 0 0 0 2px #15171a, 0 0 10px 2px rgba(57, 255, 110, 0.7); }
+.gw-lamp.gw-red[data-on="true"] { background: radial-gradient(circle at 40% 35%, #ffc2b8 0%, #ff2d16 55%, #8d1204 100%); box-shadow: 0 0 0 2px #15171a, 0 0 12px 3px rgba(255, 45, 22, 0.8); }

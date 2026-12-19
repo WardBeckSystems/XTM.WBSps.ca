@@ -1,0 +1,70 @@
+{
+  "modules": [
+    {
+      "model": "X775",
+      "name": "Video Input Meter",
+      "does": "AVG LUMA, EDITS AND EDIT TEMPO, AS NUMBERS",
+      "view": "vmeasure",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmeasure/src",
+        "crate": "wbs-x-vmeasure"
+      },
+      "engine": {
+        "plugin": "vmeasure",
+        "device": "meter"
+      },
+      "io": {
+        "in": "video",
+        "out": "data",
+        "ins": [
+          "VIDEO"
+        ],
+        "outs": [
+          "DATA"
+        ]
+      },
+      "guide": [
+        "TURN SOURCE to the video to measure.",
+        "WATCH AVG LUMA, EDITS, EDIT TEMPO.",
+        "TURN SENS: the jump that is an edit.",
+        "PUSH RESET to count again."
+      ]
+    },
+    {
+      "model": "X776",
+      "name": "Scope Setup",
+      "does": "MODE AND SOURCE OF THE MXL SCOPE",
+      "view": "vmeasure",
+      "archive": null,
+      "from": null,
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmeasure/src",
+        "crate": "wbs-x-vmeasure"
+      },
+      "engine": {
+        "plugin": "vmeasure",
+        "device": "scope"
+      },
+      "io": {
+        "in": "video",
+        "out": "video",
+        "ins": [
+          "VIDEO"
+        ],
+        "outs": [
+          "SCOPE"
+        ]
+      },
+      "guide": [
+        "TURN SOURCE to the video to scope.",
+        "TURN MODE: waveform, parades, vectorscope.",
+        "PUSH SPLIT for the vectorscope beside it.",
+        "WATCH the scope on the MULTIVIEWER."
+      ]
+    }
+  ]
+}

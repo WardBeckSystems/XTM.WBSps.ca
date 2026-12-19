@@ -476,3 +476,8 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
   content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; vertical-align: 1px; border-radius: 50%;
   background: #22c55e; box-shadow: 0 0 5px #22c55e;
 }
+
+/* the MXL VIDEO buckets (XTM #185): only under the MXL look, and in Like.audio (XTM #186); every other look stays audio */
+html:not(.xtm-apk-pod) body:not(.theme-mxl) :is([data-group="VIDEO"], .video-view-btn) { display: none !important; }
+/* and nowhere while no bucket is built (video-buckets.ts sets the count): no empty drop-up */
+html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }

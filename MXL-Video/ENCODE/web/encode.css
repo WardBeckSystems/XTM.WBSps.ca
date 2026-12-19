@@ -1,0 +1,33 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The ENCODE bucket (MXL-Video/ENCODE/web/index.ts). Theme tokens throughout; the one colour of its own is the red
+   of a latched REC / ON AIR key, a custom property a theme may set (css/themes/mxl.css: --xe-red-hi, --xe-red,
+   --xe-red-lo). */
+.xe-bay { --xe-hi: var(--xe-red-hi, #ff6b5e); --xe-mid: var(--xe-red, #e0281b); --xe-lo: var(--xe-red-lo, #8f1209); }
+
+.xe-mod { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); }
+.xe-off .wbs-key, .xe-off .xe-knob { opacity: 0.6; }
+.xe-scr { display: block; width: 100%; max-width: none; }
+.xe-scr svg { display: block; width: 100%; height: auto; }
+.xe-alarm:empty { display: none; }
+.xe-mod .wbs-keys { --wbs-key: calc(var(--wbs-row, 22px) + 2px); }
+.xe-big.wbs-keys { --wbs-key: calc(var(--wbs-row, 22px) * 1.6); }
+.xe-mod .wbs-key { font-size: 0.66rem; }
+
+.wbs-key.xe-red.active, .wbs-key.xe-red[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 3px), linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 25%, transparent 60%, rgba(0, 0, 0, 0.22)),
+    linear-gradient(180deg, var(--xe-hi) 0%, var(--xe-mid) 35%, var(--xe-lo) 100%);
+  border-color: var(--xe-hi); box-shadow: 0 0 0 1px #0c0e11, 0 0 8px var(--xe-mid), 0 1px 0 #060709;
+}
+
+/* a readout with its lamp; a leg: what it takes, its lamp, its OFF key */
+.xe-row, .xe-leg { display: grid; grid-template-columns: minmax(0, 1fr) 12px; align-items: center; gap: 6px; }
+.xe-leg { grid-template-columns: minmax(0, 1fr) 12px 3em; }
+.xe-leg .wbs-key { height: var(--wbs-row, 22px); }
+.xe-lamp { width: 11px; height: 11px; }
+
+/* AUTO, the orange FAILOVER knob and its seconds */
+.xe-auto { display: grid; grid-template-columns: minmax(0, 1fr) 40px 2.4em; align-items: center; gap: 4px; }
+.xe-auto .wbs-key { height: calc(var(--wbs-row, 22px) + 2px); }
+.xe-knob { display: block; width: 40px; height: 40px; cursor: ns-resize; touch-action: none; }
+.xe-knob > svg { width: 100%; height: 100%; display: block; }
+.xe-knob .ir-turn { transform: rotate(var(--rot, -135deg)); }

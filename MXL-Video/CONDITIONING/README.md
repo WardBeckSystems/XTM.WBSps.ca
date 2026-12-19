@@ -1,0 +1,51 @@
+# CONDITIONING — MXL VIDEO BUCKET
+
+Make remote video house-ready (XTM#200, umbrella XTM#185), under the MXL look only. Control only — no picture.
+
+## The bucket (ten wide)
+
+| Model | Module | Controls | Drives |
+|---|---|---|---|
+| X725 | FRAME SYNC 1, 2 (2 units each) | BYPASS, REFERENCE ring, DELAY (orange), GAIN + SAT (Elma double wing), BLACK, HUE; bottom screw: corrector channel | mxl-color-corrector, channels 1-2 |
+| X726 | COLOUR CORRECT 1, 2 (2 units each) | BYPASS, GAMUT CLIP, CLIP ring, GAIN + SATURATION (double wing), PEDESTAL; SIMD ring on the first; bottom screw: channel | mxl-color-corrector, channels 3-4 |
+| X727 | FRAME RATE (2 units) | TARGET RATE ring, MOTION / BLEND / NEAREST, DELAY (orange); lamps DEINT, GPU, RESTART; bottom screw: both functions' addresses, RESEND | mxl-frame-rate-converter |
+
+X728 is reserved and unused.
+
+## How
+
+The Tap plugin (`Ward-Beck-Audio-Tap/apps/x-conditioning`, crate `wbs-x-conditioning`, plugin `conditioning`):
+
+- FRAME SYNC → `PATCH {cc}/api/v1/channels/{ch}/controls` `{bypass, gain, pedestal = BLACK, saturation = SAT}`;
+  DELAY → the corrector's `CC_READ_OFFSET_GRAINS` at its next start (`read_offset_grains`); REFERENCE and HUE held.
+- COLOUR CORRECT → the same PATCH with `{bypass, gain, pedestal, saturation, rgb_clip, clip}`.
+- FRAME RATE → `PUT {frc}/api/v1/config` `{"FRC_MODE"}` (at once), `{"FRC_OUTPUT_RATE"}`, `{"FRC_DELAY_MS"}` (at its
+  restart: RESTART lamp).
+- A poll every 2 s reads `GET {cc}/api/v1/channels`, `{cc}/api/v1/status` (simd) and `{frc}/api/v1/status`; GET
+  /api/conditioning never reaches a function.
+
+Faults are the yellow dot alarm on the unit's label: NO CORRECTOR / NO CONVERTER, NO CHANNEL, NO SIGNAL,
+FORMAT MISMATCH, or the function's own error text.
+
+## API
+
+- `GET /api/conditioning` → `{fs: [{unit, grains, live?, fault}], cc: [{unit, live?, fault}], frc: {unit, live?, restart,
+  fault}, links, cc_up, frc_up, simd_running, read_offset_grains}`
+- `POST /api/conditioning` → `{"unit": "fs1", "set": {"gain": 104}}` (units `fs1 fs2 cc1 cc2 frc`), `{"unit": "cc2", "name": "TRUCK"}`,
+  `{"links": {"cc": "http://10.0.0.5:8140", "frc": "…", "simd": "avx2"}}`, `{"resend": true}`
+- Parameters: `conditioning/<unit>/<control>`, `conditioning/frc/restart` (read only), `conditioning/simd`.
+
+## Files
+
+`web/index.ts` (`bucket = { id: 'conditioning', title: 'CONDITIONING', order: 70 }`, `mount(stage)`), `web/knob.ts`,
+`web/conditioning.css`, `web/api-types.ts` (generated from `apps/x-conditioning/schema/`), `module.json`,
+`INTEGRATION.md`.
+
+## Test
+
+```sh
+cd Ward-Beck-Audio-Tap && cargo test -p wbs-x-conditioning   # 14 tests: mappings, mock corrector + converter, schemas
+```
+
+Licences: the mxl-color-corrector and the mxl-frame-rate-converter are MIT and run as their own containers, driven
+over HTTP only (never linked). SPOG's signal-conditioner gave the control elements only.

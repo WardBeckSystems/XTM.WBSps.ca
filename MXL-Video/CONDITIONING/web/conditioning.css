@@ -1,0 +1,40 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The CONDITIONING BUCKET (MXL-Video/CONDITIONING/web/index.ts): the layout of its units only. Materials and ink
+   come from the theme tokens (views follow theme); keys are the kit's (.wbs-key), screens the dot matrix. */
+.xv-cond .xv-mod { gap: 4px; }
+.xv-cond .wbs-mod-grp { margin-top: 0.6em; }
+.xv-cond [data-title]::before { overflow: visible; }
+.xv-cond .xv-knobs { display: grid; grid-template-columns: repeat(var(--xv-cols, 1), minmax(0, 1fr)); gap: 4px 2px; justify-items: center; }
+.xv-cond .xv-k1 { --xv-cols: 1; }
+.xv-cond .xv-k2 { --xv-cols: 2; }
+.xv-cond .xv-k3 { --xv-cols: 3; }
+.xv-knob { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; touch-action: none; }
+.xv-knob .wr-pan { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
+.xv-knob .wr-pan .wr-elma { width: 40px; height: 40px; display: block; pointer-events: none; }
+.xv-knob .wr-pan .wr-elma .ir-turn { transform: rotate(var(--rot)); transform-box: view-box; transform-origin: 0 0; }
+.xv-knob .wr-mix-pan { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ns-resize; }
+.xv-dial { position: relative; display: grid; place-items: center; width: 56px; height: 56px; }
+.xv-silk { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xv-silk path { fill: none; stroke: var(--wbs-ink, currentColor); stroke-width: 1.1; stroke-linecap: round; }
+.xv-lbl { font: 800 0.55rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, currentColor); }
+.xv-knob .xv-read { width: 100%; max-width: 64px; }
+/* held in the Tap (the function has no such control): greyed out (off greys out) */
+.xv-knob.xv-held { opacity: 0.38; filter: grayscale(1); }
+.ir-idle .xv-knob .wr-mix-pan { cursor: default; }
+.xv-name, .xv-scr { display: block; cursor: pointer; }
+.ir-idle :is(.xv-name, .xv-scr) { cursor: default; }
+.xv-cond .xv-state { display: block; }
+.xv-keys { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.xv-keys .wbs-key { min-width: 0; padding-inline: 5px; font-size: 0.5rem; }
+/* the FRAME RATE's lamps: dark, or lit as the kit's latched key core (lit = it is so now) */
+.xv-lamps { display: flex; gap: 4px; justify-content: center; }
+.xv-lamp { display: inline-grid; place-items: center; min-width: 2.6em; height: 1.5em; padding: 0 3px; border-radius: 2px;
+  font: 800 0.5rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.04em; color: var(--wbs-ink, currentColor);
+  background: var(--wbs-bay-bg, transparent); box-shadow: inset 0 0 0 1px var(--wbs-edge, currentColor); opacity: 0.7; }
+.xv-lamp.lit { background: var(--xv-lamp-on, var(--wbs-legend, currentColor)); color: var(--wbs-plate, inherit); opacity: 1; }
+/* the bottom screw: the unit's settings (DESIGN rule 13) */
+.xv-unit .xv-cfg { display: none; }
+.xv-unit.xv-cfg-open .xv-cfg { display: flex; flex-direction: column; gap: 4px; }
+.xv-unit.xv-cfg-open .xv-face { display: none; }
+.xv-screw-btn { align-self: center; margin-top: auto; margin-bottom: 1.4em; padding: 4px; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.xv-screw-btn.lit { box-shadow: 0 0 0 2px var(--wbs-legend, currentColor); }

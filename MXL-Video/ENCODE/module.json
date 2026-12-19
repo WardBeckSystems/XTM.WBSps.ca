@@ -1,0 +1,103 @@
+{
+  "modules": [
+    {
+      "model": "X755",
+      "name": "Encoder",
+      "does": "SENDS THE PROGRAMME OUT BY SRT, WITH FAILOVER AND ENCRYPTION",
+      "view": "encode",
+      "archive": null,
+      "from": "SPOG encoder",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-encode/src/encoder.rs",
+        "crate": "wbs-x-encode"
+      },
+      "engine": {
+        "plugin": "x-encoder",
+        "device": "x755"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL-SRT-GATEWAY HTTP"
+        ],
+        "outs": [
+          "SRT (MXL-SRT-GATEWAY)"
+        ]
+      },
+      "guide": [
+        "PUSH BACK / NEXT under DESTINATION: the egress channel.",
+        "PUSH PRIMARY or SECOND: the address it calls.",
+        "PUSH AUTO: to SECOND when PRIMARY is down for the orange FAILOVER time.",
+        "PUSH DRM: SRT AES-256 with the Tap's passphrase.",
+        "PUSH ON AIR: red while it sends; READ EGRESS and the green CONNECTED lamp."
+      ]
+    },
+    {
+      "model": "X756",
+      "name": "Monitor Out",
+      "does": "ROUTES A FLOW TO A MONITOR CHANNEL (IS-05)",
+      "view": "encode",
+      "archive": null,
+      "from": "SPOG encoder",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-encode/src/monitor.rs",
+        "crate": "wbs-x-encode"
+      },
+      "engine": {
+        "plugin": "x-monitor-out",
+        "device": "x756"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "MXL FLOWS"
+        ],
+        "outs": [
+          "NMOS IS-05 (MXL-WEBRTC-MONITOR)"
+        ]
+      },
+      "guide": [
+        "PUSH BACK / NEXT under CHANNEL: monitor channel 1 to 4.",
+        "TURN the SOURCE ring to a flow, then PUSH TAKE.",
+        "WATCH VIDEO and AUDIO: what each takes, green while media arrives.",
+        "PUSH OFF to take a leg off."
+      ]
+    },
+    {
+      "model": "X757",
+      "name": "Record Destination",
+      "does": "RECORDS IN OBS AND PICKS ITS SCENE",
+      "view": "encode",
+      "archive": null,
+      "from": "SPOG obs-recorder",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-encode/src/record.rs",
+        "crate": "wbs-x-encode"
+      },
+      "engine": {
+        "plugin": "x-record",
+        "device": "x757"
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "OBS-WEBSOCKET"
+        ],
+        "outs": [
+          "OBS-WEBSOCKET"
+        ]
+      },
+      "guide": [
+        "PUSH REC: OBS records, red; PAUSE holds it; STOP ends it.",
+        "READ TIME: the recording's length.",
+        "TURN the SCENE ring, then PUSH TAKE: the programme scene."
+      ]
+    }
+  ]
+}

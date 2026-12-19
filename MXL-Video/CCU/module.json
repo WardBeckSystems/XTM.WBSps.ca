@@ -1,0 +1,171 @@
+{
+  "modules": [
+    {
+      "model": "X720",
+      "name": "CCU Master",
+      "does": "PAINTS A CAMERA: IRIS, BLACK, GAIN, GAMMA, SHUTTER",
+      "view": "ccu",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ccu/src",
+        "crate": "wbs-x-ccu"
+      },
+      "engine": {
+        "plugin": "ccu",
+        "device": [
+          "cam-1",
+          "cam-2",
+          "cam-3",
+          "cam-4",
+          "cam-5",
+          "cam-6",
+          "cam-7",
+          "cam-8"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "CAM 1-8"
+        ],
+        "outs": [
+          "VISCA",
+          "mxl-color-corrector"
+        ]
+      },
+      "guide": [
+        "PUSH BACK / NEXT on CAM: the camera this RCP paints.",
+        "PUSH the yellow name to type a new one.",
+        "TURN IRIS, SHUTTER, GAMMA, M.BLACK, M.GAIN.",
+        "WATCH a dim knob: nothing takes it yet (link it in FUNCTIONS)."
+      ]
+    },
+    {
+      "model": "X721",
+      "name": "CCU RGB Gain",
+      "does": "WHITE BALANCE: R, G, B GAIN AND AUTO WB",
+      "view": "ccu",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ccu/src",
+        "crate": "wbs-x-ccu"
+      },
+      "engine": {
+        "plugin": "ccu",
+        "device": [
+          "cam-1",
+          "cam-2",
+          "cam-3",
+          "cam-4",
+          "cam-5",
+          "cam-6",
+          "cam-7",
+          "cam-8"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "CAM 1-8"
+        ],
+        "outs": [
+          "VISCA",
+          "mxl-color-corrector"
+        ]
+      },
+      "guide": [
+        "TURN R, G, B to trim the white.",
+        "PUSH AUTO WB: the camera balances on what it sees (VISCA only)."
+      ]
+    },
+    {
+      "model": "X722",
+      "name": "CCU RGB Black",
+      "does": "BLACK BALANCE: R, G, B BLACK",
+      "view": "ccu",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ccu/src",
+        "crate": "wbs-x-ccu"
+      },
+      "engine": {
+        "plugin": "ccu",
+        "device": [
+          "cam-1",
+          "cam-2",
+          "cam-3",
+          "cam-4",
+          "cam-5",
+          "cam-6",
+          "cam-7",
+          "cam-8"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "CAM 1-8"
+        ],
+        "outs": [
+          "mxl-color-corrector"
+        ]
+      },
+      "guide": [
+        "TURN R, G, B to trim the black."
+      ]
+    },
+    {
+      "model": "X723",
+      "name": "CCU Functions",
+      "does": "BARS, GAMUT CLIP, SATURATION, SCENES 1-4",
+      "view": "ccu",
+      "archive": null,
+      "from": "SPOG camera-control",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-ccu/src",
+        "crate": "wbs-x-ccu"
+      },
+      "engine": {
+        "plugin": "ccu",
+        "device": [
+          "cam-1",
+          "cam-2",
+          "cam-3",
+          "cam-4",
+          "cam-5",
+          "cam-6",
+          "cam-7",
+          "cam-8"
+        ]
+      },
+      "io": {
+        "in": "none",
+        "out": "control",
+        "ins": [
+          "CAM 1-8"
+        ],
+        "outs": [
+          "VISCA",
+          "mxl-color-corrector"
+        ]
+      },
+      "guide": [
+        "PUSH BARS or GAMUT CLIP.",
+        "TURN SAT for the chroma.",
+        "PUSH STORE, then a SCENE key, to keep the paint.",
+        "PUSH a SCENE key to bring it back.",
+        "PUSH the bottom screw for the camera's VISCA and colour-corrector links."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "modules": [
+    {
+      "model": "X780",
+      "name": "Light Scenes",
+      "foot": "LIGHT SCENES",
+      "does": "THE RIG BY SCENE AND CUE",
+      "view": "lighting",
+      "archive": null,
+      "from": { "repo": "LikeDotAudio/APK.softapp.SPOG", "path": "src/editors/lighting" },
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/x-lighting", "crate": "wbs-x-lighting" },
+      "engine": { "plugin": "lighting", "device": "lighting" },
+      "io": { "in": "none", "out": "data", "outs": ["sACN"] },
+      "guide": [
+        "TURN the SCENE ring to the next cue.",
+        "PUSH GO. The rig fades to it.",
+        "PUSH BACK for the cue before.",
+        "PICK the FADE time on its ring.",
+        "MOVE MASTER to dim the whole rig."
+      ]
+    },
+    {
+      "model": "X781",
+      "name": "Light Channels",
+      "foot": "LIGHT CHANNELS",
+      "does": "KEY, FILL, BACK AND SET OF ONE FLOOR",
+      "view": "lighting",
+      "archive": null,
+      "from": { "repo": "LikeDotAudio/APK.softapp.SPOG", "path": "src/editors/wysiwyg" },
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/x-lighting", "crate": "wbs-x-lighting" },
+      "engine": { "plugin": "lighting", "device": "lighting" },
+      "io": { "in": "none", "out": "data", "outs": ["sACN"] },
+      "guide": [
+        "MOVE KEY, FILL, BACK and SET.",
+        "WATCH the lamps of the floor follow.",
+        "DOUBLE-CLICK the yellow name to rename the floor.",
+        "A fader moved stops its fade."
+      ]
+    },
+    {
+      "model": "X782",
+      "name": "sACN Out",
+      "foot": "sACN OUT",
+      "does": "THE RIG SENT AS sACN, ONE UNIVERSE A FLOOR",
+      "view": "lighting",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/x-lighting", "crate": "wbs-x-lighting" },
+      "engine": { "plugin": "lighting", "device": "lighting" },
+      "io": { "in": "none", "out": "data", "outs": ["sACN"] },
+      "guide": [
+        "PUSH SACN DMX OUTPUT. It lights.",
+        "PICK the first UNIVERSE: one a floor.",
+        "PICK SLOTS: DIM, or DIM+CCT.",
+        "WATCH the packets a second."
+      ]
+    }
+  ]
+}

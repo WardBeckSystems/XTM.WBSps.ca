@@ -105,6 +105,7 @@ import SNMP_CARD from '../../SNMP.WBSps.ca/module.json';
 import ST2138_CARD from '../../SMPTE-ST2138.WBSps.ca/module.json';
 import MIDI_CARD from '../../MIDI.WBSps.ca/module.json';
 import OSC_CARD from '../../OSC.WBSps.ca/module.json';
+import { VIDEO_BUCKETS, videoMode, videoStageId, initVideoBuckets, type VideoMode } from './video-buckets';
 
 /** A popped-out window (?popout): only its rack, no meter bridge, bars or footer (css/components/popout.css) */
 /**
@@ -243,9 +244,11 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings';
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
+  // the MXL VIDEO buckets (video-buckets.ts): one stage each
+  ...(Object.fromEntries(VIDEO_BUCKETS.map((b) => [videoMode(b.id), { ids: [videoStageId(b.id)], display: 'block' }])) as Record<VideoMode, { ids: string[]; display: string }>),
   loudness: { ids: ['dbfsStage'], display: 'flex' },
   monitoring: { ids: ['monitorStage'], display: 'block' },
   ifb: { ids: ['ifbStage'], display: 'block' },
@@ -532,6 +535,8 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['MOIP', ['discovery', 'anc', 'ndi', 'webrtc', 'codec']],
   // MXL EXPLORER and DMF together, a drop-up of their own (user, 2026-12-13)
   ['MXL', ['mxlexplorer', 'pipeline']],
+  // the MXL VIDEO buckets (XTM #185), PTZ first; shown only in the MXL look and Like.audio (footer-bar.css)
+  ['VIDEO', VIDEO_BUCKETS.map((b) => videoMode(b.id))],
   // the DISCOVERY bay's NMOS tabs, a drop-up of their own, always there (user, 2026-12-09: "these should not be a
   // shock.... i expect them always", "a new drop up just for NMOS"): IS-12, IS-07, filled as the bay lays out (rack-pages)
   // NMOS EXPLORER first (user, 2026-12-14: "MXL explorer should be duplicated into nmos as a whole new rack")
@@ -989,6 +994,8 @@ let stepRack: (dir: 1 | -1) => void = () => {};
 export const nextRack = (dir: 1 | -1 = 1): void => stepRack(dir);
 
 export function initLowerUnitSwitcher(): void {
+  // the video buckets' keys and stages first: the menus are built from the keys below
+  initVideoBuckets();
   warmOnIntent(); // a view's code fetched when the pointer is on its key (#100)
   const menu = document.getElementById('footerViewMenu');
   const trigger = document.getElementById('btnOpenSettings');

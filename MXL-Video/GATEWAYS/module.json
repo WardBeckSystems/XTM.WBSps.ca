@@ -1,0 +1,152 @@
+{
+  "modules": [
+    {
+      "model": "X760",
+      "name": "ST 2110 In/Out",
+      "does": "ST 2110 VIDEO IN AND OUT OF THE MXL DOMAIN",
+      "view": "gateways",
+      "archive": null,
+      "from": "mxl-st2110-gateway (LeeO86, MIT)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-gateways/src",
+        "crate": "wbs-x-gateways"
+      },
+      "engine": {
+        "plugin": "gateways",
+        "device": [
+          "wbs-video-st2110-1",
+          "wbs-video-st2110-2"
+        ]
+      },
+      "io": {
+        "in": "video",
+        "out": "video",
+        "ins": [
+          "SDP (DISCOVERY)",
+          "MXL VIDEO"
+        ],
+        "outs": [
+          "MXL VIDEO",
+          "ST 2110"
+        ]
+      },
+      "guide": [
+        "PUSH the SOURCE screen: an IN picks an SDP, an OUT an MXL video flow.",
+        "PUSH ENABLE to run the group.",
+        "PUSH 2022-7 for two legs, P and R.",
+        "WATCH LOSS P and LOSS R: red when packets were lost."
+      ]
+    },
+    {
+      "model": "X761",
+      "name": "SRT In/Out",
+      "does": "SRT VIDEO IN AND OUT OF THE MXL DOMAIN",
+      "view": "gateways",
+      "archive": null,
+      "from": "mxl-srt-gateway (LeeO86, MIT; image GPL-2.0+)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-gateways/src",
+        "crate": "wbs-x-gateways"
+      },
+      "engine": {
+        "plugin": "gateways",
+        "device": [
+          "wbs-video-srt-1",
+          "wbs-video-srt-2"
+        ]
+      },
+      "io": {
+        "in": "video",
+        "out": "video",
+        "ins": [
+          "SRT",
+          "MXL VIDEO"
+        ],
+        "outs": [
+          "MXL VIDEO",
+          "SRT"
+        ]
+      },
+      "guide": [
+        "PUSH IN or OUT.",
+        "PUSH CALLER or LISTEN; step the PORT.",
+        "PUSH HOST or PASSPHRASE to type them.",
+        "TURN LATENCY (orange): the SRT buffer in ms.",
+        "PUSH ENABLE; WATCH CONNECTED and the bitrate."
+      ]
+    },
+    {
+      "model": "X762",
+      "name": "SDI In/Out",
+      "does": "SDI VIDEO IN AND OUT OF THE MXL DOMAIN",
+      "view": "gateways",
+      "archive": null,
+      "from": "mxl-decklink (LeeO86, MIT)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-gateways/src",
+        "crate": "wbs-x-gateways"
+      },
+      "engine": {
+        "plugin": "gateways",
+        "device": [
+          "wbs-video-sdi-1",
+          "wbs-video-sdi-2"
+        ]
+      },
+      "io": {
+        "in": "video",
+        "out": "video",
+        "ins": [
+          "SDI",
+          "MXL VIDEO"
+        ],
+        "outs": [
+          "MXL VIDEO",
+          "SDI"
+        ]
+      },
+      "guide": [
+        "PUSH IN or OUT.",
+        "STEP the FORMAT (AUTO: an input finds it).",
+        "PUSH ENABLE; WATCH SIGNAL.",
+        "PUSH the SOURCE screen of an OUT: the MXL flow it plays out."
+      ]
+    },
+    {
+      "model": "X763",
+      "name": "Intercom Bridge",
+      "does": "TALKTOME TALKERS INTO THE INTERCOM",
+      "view": "gateways",
+      "archive": null,
+      "from": "mxl-talktome-bridge (LeeO86, MIT)",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-gateways/src",
+        "crate": "wbs-x-gateways"
+      },
+      "engine": {
+        "plugin": "gateways",
+        "device": "x763-intercom-bridge"
+      },
+      "io": {
+        "in": "audio",
+        "out": "audio",
+        "ins": [
+          "TALKTOME"
+        ],
+        "outs": [
+          "INTERCOM"
+        ]
+      },
+      "guide": [
+        "STEP the TALKER.",
+        "PUSH TALK: the talker talks.",
+        "WATCH LISTEN: someone hears the talker.",
+        "PUSH TALLY OUT: the talker gets a TSL tally; WATCH PGM."
+      ]
+    }
+  ]
+}
