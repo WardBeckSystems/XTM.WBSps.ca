@@ -18,7 +18,8 @@ import { JSDOM } from 'jsdom';
 const dom = new JSDOM('<!doctype html><body></body>', { pretendToBeVisual: true });
 for (const k of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[k] = dom.window[k];
 
-const out = await build({ input: 'src/time/clock-popup.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
+const out = await build({ input: 'src/time/clock-popup.ts', write: false, external: [/Studio-Clock\.WBSps\.ca\/web$/], // the Leitch faces load on a pick, not in this check
+   output: { format: 'esm' }, logLevel: 'silent' });
 const { ClockModalController } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
 
 let bad = 0;

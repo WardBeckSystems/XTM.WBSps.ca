@@ -404,3 +404,14 @@
   animation: clockSparkleDiagPulse 1.6s ease-in-out infinite reverse;
   transform-origin: 0 0;
 }
+
+/* The Leitch clocks (user, 2026-12-18: "all the leitch clocks on the clocks page with the other clocks"): a row of
+   keys under the theme keys; a pick draws that clock (Studio-Clock.WBSps.ca) in place of the dial, zoomed to the stage
+   (clock-popup.ts drawLeitch sets --rack-z). */
+.clock-leitch-pills { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.clock-leitch-label { font: 800 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.12em; color: #e6e7e9; border: 2px solid #e6e7e9; padding: 3px 6px; margin-right: 4px; }
+.clock-leitch-pill { padding: 5px 10px; font-size: 10.5px; }
+.clock-leitch-pill.active { border-color: #ff2a2a; color: #fff; background: #2a0b0b; }
+.clock-stage-container:has(> .clock-leitch-host) { overflow: hidden; }
+.clock-leitch-host { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.clock-leitch-host .wbs-bay { display: flex; flex-wrap: nowrap; justify-content: center; }

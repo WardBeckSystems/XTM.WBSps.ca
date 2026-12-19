@@ -9,6 +9,7 @@
  * Used by: time-module.ts.
  */
 
+import { CLOCK_LIST, type ClockEntry } from '../../Studio-Clock.WBSps.ca/web/clock-list';
 import type { ClockOptions, ClockTheme, SweepMode } from './types';
 import { renderCompleteClockSvg, computeClockTime, updateClockHandsDom } from './clock-renderer';
 import { renderClockWindowHtml } from './clock-window-template';
@@ -22,6 +23,16 @@ export class ClockModalController {
   private isOpen: boolean = false;
   /** The overlay that has this controller's listeners. Why: init() runs at start and at each open; bind once (#94). */
   private boundOverlayEl: HTMLElement | null = null;
+  /**
+   * The Leitch clock the window shows in place of the dial, or null: the dial (user, 2026-12-18: "all the leitch clocks
+   * on the clocks page with the other clocks like the WBS clock and the MXL clock"). Its face is the LEITCH CLOCKS
+   * bucket's own (Studio-Clock.WBSps.ca ClocksView, one clock), loaded on the first pick.
+   */
+  private leitch: ClockEntry | null = null;
+  /** The view that draws the Leitch clock, once loaded. */
+  private leitchView: { show(c: ClockEntry): void } | null = null;
+  /** Sizes the Leitch clock to the stage. */
+  private leitchFit: ResizeObserver | null = null;
 
   private options: ClockOptions = {
     theme: 'wbs-dark',
@@ -105,6 +116,10 @@ export class ClockModalController {
               <button type="button" class="clock-pill-btn" data-theme="mccurdy-dark">McCurdy Dark</button>
               <button type="button" class="clock-pill-btn" data-theme="mccurdy-light">McCurdy ATS</button>
             </div>
+            <div class="clock-leitch-pills" role="group" aria-label="Leitch clocks">
+              <span class="clock-leitch-label">LEITCH</span>
+              ${CLOCK_LIST.map((c) => `<button type="button" class="clock-pill-btn clock-leitch-pill" data-leitch="${c.key}" title="${c.homage} (${c.model}): ${c.what}">${c.name}</button>`).join('')}
+            </div>
           </div>
         </div>
       `;
@@ -169,16 +184,69 @@ export class ClockModalController {
     }
 
     // The theme keys.
-    const pillButtons = this.overlayEl.querySelectorAll('.clock-pill-btn');
+    const pillButtons = this.overlayEl.querySelectorAll('.clock-pill-btn[data-theme]');
     pillButtons.forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
         const th = (btn as HTMLElement).getAttribute('data-theme') as ClockTheme;
         if (th) {
+          this.leitch = null;
           this.setTheme(th);
         }
       });
+    });
+
+    // The Leitch keys: that clock in place of the dial, the page in the LEITCH theme (its homage numbers).
+    this.overlayEl.querySelectorAll<HTMLElement>('.clock-leitch-pill').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const c = CLOCK_LIST.find((x) => x.key === btn.dataset.leitch);
+        if (c) this.showLeitch(c);
+      });
+    });
+  }
+
+  /** Shows the Leitch clock `c` in place of the dial, and puts the page in the LEITCH theme. */
+  public showLeitch(c: ClockEntry): void {
+    this.leitch = c;
+    if (!document.body.classList.contains('theme-leitch') && typeof (window as any).setMode === 'function') {
+      try { (window as any).setMode('leitch'); } catch (err) { console.warn('setMode failed:', err); }
+    }
+    this.rebuildClockView();
+    this.updateThemePillActive();
+  }
+
+  /**
+   * Draws the Leitch clock in the stage: a bay as in the rack, zoomed so the module fills the stage's height (or its
+   * width, for a wide one). Why: the same face as in the LEITCH CLOCKS bucket, at the size of the window.
+   */
+  private drawLeitch(c: ClockEntry): void {
+    const stage = this.clockStageEl!;
+    let host = stage.querySelector<HTMLElement>('.clock-leitch-host');
+    if (!host) {
+      // rack-fitted: the rack's own fit (rack-ratio.ts) does not run here; this window sizes it (fit below)
+      stage.innerHTML = '<div class="routing-unit rack-fitted clock-leitch-host"></div>';
+      host = stage.querySelector<HTMLElement>('.clock-leitch-host')!;
+      this.leitchView = null;
+    }
+    const fit = () => {
+      const mods = host!.querySelectorAll<HTMLElement>('.wbs-mod');
+      const units = [...mods].reduce((n, m) => n + (+(m.dataset.rackUnits ?? 1) || 1), 0) || 1;
+      const r = stage.getBoundingClientRect();
+      const z = Math.max(0.2, Math.min((r.height - 24) / 574.2, (r.width - 24) / (175 * units)));
+      host!.style.setProperty('--rack-z', z.toFixed(4));
+    };
+    this.leitchFit?.disconnect();
+    this.leitchFit = new ResizeObserver(fit);
+    this.leitchFit.observe(stage);
+    if (this.leitchView) { this.leitchView.show(c); requestAnimationFrame(fit); return; }
+    const want = c;
+    void import('../../Studio-Clock.WBSps.ca/web').then((m) => {
+      if (this.leitch !== want || !host!.isConnected) return;
+      this.leitchView = new m.ClocksView(host!, want).build();
+      requestAnimationFrame(fit);
     });
   }
 
@@ -265,7 +333,8 @@ export class ClockModalController {
     if (!this.overlayEl) return;
     const pillButtons = this.overlayEl.querySelectorAll('.clock-pill-btn');
     pillButtons.forEach(btn => {
-      const isMatch = (btn as HTMLElement).getAttribute('data-theme') === this.options.theme;
+      const b = btn as HTMLElement;
+      const isMatch = b.dataset.leitch ? b.dataset.leitch === this.leitch?.key : !this.leitch && b.getAttribute('data-theme') === this.options.theme;
       btn.classList.toggle('active', isMatch);
     });
   }
@@ -273,6 +342,9 @@ export class ClockModalController {
   /** Draws the clock SVG again and connects the brand badges. Why: a theme change draws a new dial. */
   private rebuildClockView(): void {
     if (!this.clockStageEl) return;
+    if (this.leitch) { this.drawLeitch(this.leitch); return; }
+    this.leitchFit?.disconnect();
+    this.leitchView = null;
     this.clockStageEl.innerHTML = renderCompleteClockSvg(this.options);
 
     // A click on a brand badge on the dial steps the theme, as the meter face's logo does.
