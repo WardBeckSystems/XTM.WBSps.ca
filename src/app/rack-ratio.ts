@@ -335,6 +335,50 @@ function footTitlesSoon(stage: HTMLElement): void {
  *
  * Why: this is the layout of The Rack. `force` fits also when the signature is the same (the partner rack).
  */
+/** The smallest size of the modules, against the largest, that a pop-out takes to fill its window with more rows. */
+const POP_KEEP = 0.85;
+/**
+ * Lays a bucket in a window of its own (?popout) in rows that fill the window, or null: the usual fit.
+ *
+ * Why: the user asked for it (user, 2026-12-19, LEITCH CLOCKS popped out: "make the same bucket take up the screen space
+ * in a pop out", "the desk clock should drop below and so should the timer", "the timer should be near the keyboard
+ * right"). The widest pieces go first, in as many rows as keep the modules at POP_KEEP of their largest size; each row
+ * keeps the bucket's order (the desk clock left of the timer), a shorter row to the right, without blanks. Only the
+ * bucket on screen (`shown`) of one bay, without groups or breaks; never one module or a lone panel (`skip`).
+ */
+function popRows(bays: Element[], pieces: Piece[][], shown: (p: Piece) => boolean, W: number, H: number, unitH: number, skip: boolean): { rows: number; z: number } | null {
+  // what an earlier fit of this window set
+  for (const b of bays) { b.classList.remove('rack-pop-rows'); (b as HTMLElement).style.removeProperty('--rack-pop-w'); }
+  for (const p of pieces.flat()) { const el = p.el as HTMLElement; if (el.dataset.popOrder) { el.style.order = ''; delete el.dataset.popOrder; } }
+  const lit = pieces.map((ps, i) => [ps.filter(shown), i] as const).filter(([ps]) => ps.length);
+  if (skip || lit.length !== 1 || !document.documentElement.classList.contains('xtm-popout')) return null;
+  const [flat, bayAt] = lit[0];
+  const total = flat.reduce((a, p) => a + p.u, 0);
+  if (flat.length < 2 || total > PER_RACK || flat.some((p) => p.el.hasAttribute('data-rack-group') || (p.brk ?? p.el.getAttribute('data-rack-break')))) return null;
+  // widest first; the rows cut that list where the widest row is the narrowest
+  const wide = flat.map((p, i) => ({ p, i })).sort((a, b) => b.p.u - a.p.u || a.i - b.i);
+  const cut = (r: number) => {
+    for (let cap = Math.max(...flat.map((p) => p.u)); ; cap++) {
+      const rowOf: number[] = [];
+      let row = 0, used = 0;
+      for (const { p } of wide) { if (used + p.u > cap) { row++; used = 0; } used += p.u; rowOf.push(row); }
+      if (row < r) return { rows: row + 1, cap, rowOf };
+    }
+  };
+  const tries = Array.from({ length: Math.min(4, flat.length) }, (_, k) => {
+    const c = cut(k + 1);
+    return { ...c, z: Math.min(W / (c.cap * REF_W) * 0.999, H / (c.rows * unitH)) };
+  });
+  const top = Math.max(...tries.map((t) => t.z));
+  const pick = tries.filter((t) => t.z >= top * POP_KEEP).reduce((a, t) => (t.rows > a.rows ? t : a));
+  if (pick.rows < 2) return null;
+  wide.forEach(({ p, i }, k) => { const el = p.el as HTMLElement; el.style.order = String(pick.rowOf[k] * 100 + i); el.dataset.popOrder = '1'; });
+  const bay = bays[bayAt] as HTMLElement;
+  bay.classList.add('rack-pop-rows');
+  bay.style.setProperty('--rack-pop-w', `${pick.cap * REF_W}px`);
+  return { rows: pick.rows, z: pick.z };
+}
+
 function fit(stage: HTMLElement, force = false, size?: readonly [number, number]): void {
   const [W, H] = size ?? [stage.clientWidth, stage.clientHeight];
   if (W && H) {
@@ -513,6 +557,9 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   if (partner?.dataset.rackZn) z = Math.min(z, +partner.dataset.rackZn);
   const page = pin ? 0 : Math.min(Math.max(0, +(stage.dataset.rackPage || 0)), pages - 1);
   const showing = (pg: number | undefined) => pg !== undefined && pg >= page && pg < page + span;
+  // a window of its own fills the window with the bucket that it shows
+  const popped = popRows(bays, pieces, (p) => showing(pageOf.get(p)), W, Hr, unitH, !!pin || lone || span > 1 || (!!solo && solo.part >= 0));
+  if (popped) { z = popped.z; rows = popped.rows; }
   // (toggle: with the pieces from the cache, a piece of the last tab still has its .rack-spill. A toggle to the same
   // state writes nothing.)
   pageOf.forEach((pg, p) => { p.el.classList.toggle('rack-spill', !showing(pg)); });
@@ -550,7 +597,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   stage.style.setProperty('--rack-span', String(span));
   const bayRows = onPage.map((ps) => (span > 1 && lit > 1 ? rows * Math.max(1, new Set(ps.map((p) => pageOf.get(p))).size) : rows * span));
   // (a window of its own has no blanks: its modules stand in the middle, css/components/popout.css)
-  const job: BlankJob = { bays, pieces: solo ? onPage.map(() => []) : onPage, cap: Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rowsOf: bayRows, align: stage.dataset.rackAlign };
+  const job: BlankJob = { bays, pieces: solo || popped ? onPage.map(() => []) : onPage, cap: Math.max(1, Math.floor(W / (REF_W * z) + 0.01)), rowsOf: bayRows, align: stage.dataset.rackAlign };
   // In a flush of many stages, the blanks of all the stages are put in together, then the rest of each fit (see batch).
   if (batch) batch.push({ stage, job, tail: () => fitTail(stage, bays, pages) });
   else { blanksAll([job]); fitTail(stage, bays, pages); }

@@ -22,3 +22,9 @@ html.xtm-only .rack-one-part { width: auto !important; min-width: 0 !important; 
 html.xtm-only #wbsConsentBanner { display: none !important; }
 /* a VU / PPM / BAR module alone copies the console's meters (src/app/meters-preview.ts): they are built, off the screen */
 html.xtm-only-settingsStage :is(#visualizerStage, #pod22Wrap) { display: block !important; position: absolute !important; left: -9999px; top: 0; width: 1600px !important; }
+/* a bucket in rows that fill its window (src/app/rack-ratio.ts popRows): the rows as wide as the widest, in the middle;
+   a shorter row to the right (the LEITCH timer bottom right, user, 2026-12-19: "the timer should be near the keyboard right") */
+html.xtm-popout .routing-unit .wbs-bay.rack-pop-rows {
+  max-width: calc(var(--rack-pop-w) * var(--rack-z, 1) + 2px); margin-inline: auto;
+  justify-content: flex-end !important; align-content: center !important;
+}

@@ -118,9 +118,9 @@ function ask(brand: HTMLElement): void {
         if (url) void float(url, (360 * REF_W * u) / REF_H, 360, model);
         return;
       }
-      // the window has the shape of what is in it
-      const h = Math.min(screen.availHeight * 0.85, (screen.availWidth * 0.98 * REF_H) / (REF_W * u));
-      popOutRack(stage, what === 'module' ? [from, to, place.part] : [from, to, -1], what === 'module' ? model : bucket, (h * REF_W * u) / REF_H, h, app);
+      // the whole screen: the module, or the bucket in rows (rack-ratio.ts popRows), as large as the window lets it
+      // (user, 2026-12-19: "pop out full screen … and sized to window", "make the same bucket take up the screen space")
+      popOutRack(stage, what === 'module' ? [from, to, place.part] : [from, to, -1], what === 'module' ? model : bucket, screen.availWidth, screen.availHeight, app);
     }
   });
   card.querySelector<HTMLElement>('[data-pop]')?.focus();
