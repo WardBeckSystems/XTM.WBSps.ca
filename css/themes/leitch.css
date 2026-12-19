@@ -655,7 +655,7 @@ html:has(> body.theme-leitch) {
   background-color: #050506;
 }
 body.theme-leitch .meter-unit.dbfs-unit {
-  --dbfs-warn: #ff4136; /* LOSS OF SIGNAL: alarm red, 4.7 : 1 on the charcoal (#ff2a1f was 4.3 : 1, under 4.5; XTM#178) */
+  --dbfs-warn: #ff9a8f; /* LOSS OF SIGNAL: a light alarm red, 5.1 : 1 on the CSD-5300 blue (#ff4136 was 3.0 : 1 there, under 4.5; XTM#178) */
 }
 /* the brand, LEITCH, in its own heavy square letters (the wordmark of the footer key) */
 /* (user, 2026-12-19: "the leitch logo on the modules should be mono chrom like the others"): the wordmark's letters
