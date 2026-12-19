@@ -26,7 +26,7 @@ const TICKS = Array.from({ length: 60 }, (_, i) => {
 export const wallHtml = (): string => `<div class="vn-wall" aria-label="Time of day and the up / down timers">
   <div class="vn-ck">
     <svg class="vn-ck-face" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="49" class="vn-ck-rim"/><circle r="46" class="vn-ck-dial"/>
-      <g class="vn-ck-ticks">${TICKS}</g><text class="vn-ck-brand" y="-18"></text>
+      <g class="vn-ck-ticks">${TICKS}</g><text class="vn-ck-brand" y="-18"></text><text class="vn-ck-brand vn-ck-sub" y="-12"></text>
       <line class="vn-ck-h" y1="6" y2="-24"/><line class="vn-ck-m" y1="8" y2="-36"/><line class="vn-ck-s" y1="12" y2="-42"/><circle r="3" class="vn-ck-pin"/></svg>
     <span class="vn-ck-tod">--:--:--</span>
   </div>
@@ -44,6 +44,10 @@ function paint(root: Element): void {
   const brand = w.querySelector('.vn-ck-brand');
   const b = getComputedStyle(w).getPropertyValue('--mod-brand').trim().replace(/^['"]|['"]$/g, '') || 'WBS';
   if (brand && brand.textContent !== b) brand.textContent = b;
+  // the line under it: the theme's --mod-brand-sub (LEITCH: CLOCKS AND TECHNOLOGIES), on one line here
+  const sub = w.querySelector('.vn-ck-sub');
+  const sb = getComputedStyle(w).getPropertyValue('--mod-brand-sub').trim().replace(/^['"]|['"]$/g, '').replace(/\\A\s*/g, ' ');
+  if (sub && sub.textContent !== sb) sub.textContent = sb;
   const p = (n: number) => String(n).padStart(2, '0');
   const tod = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   const t = w.querySelector('.vn-ck-tod');

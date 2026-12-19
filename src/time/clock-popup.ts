@@ -117,7 +117,7 @@ export class ClockModalController {
               <button type="button" class="clock-pill-btn" data-theme="mccurdy-light">McCurdy ATS</button>
             </div>
             <div class="clock-leitch-pills" role="group" aria-label="Leitch clocks">
-              <span class="clock-leitch-label">LEITCH</span>
+              <span class="clock-leitch-label">LEITCH CLOCKS AND TECHNOLOGIES</span>
               ${CLOCK_LIST.map((c) => `<button type="button" class="clock-pill-btn clock-leitch-pill" data-leitch="${c.key}" title="${c.homage} (${c.model}): ${c.what}">${c.name}</button>`).join('')}
             </div>
           </div>

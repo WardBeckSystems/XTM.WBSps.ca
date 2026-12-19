@@ -91,6 +91,7 @@ html.xtm-place-demo .vn-demo { box-shadow: 0 0 0 2px #22c55e, 0 0 10px #22c55e; 
 .vn-ck-ticks line { stroke: var(--vn-clock-tick, #1b1d21); stroke-width: 1.2; }
 .vn-ck-ticks .vn-ck-hr { stroke-width: 3; }
 .vn-ck-brand { fill: var(--vn-clock-tick, #1b1d21); font: 900 8px Helvetica, Arial, sans-serif; text-anchor: middle; letter-spacing: 0.08em; }
+.vn-ck-brand.vn-ck-sub { font-size: 3.4px; letter-spacing: 0.04em; }
 .vn-ck-h, .vn-ck-m { stroke: var(--vn-clock-hand, #111316); stroke-linecap: round; }
 .vn-ck-h { stroke-width: 4.5; } .vn-ck-m { stroke-width: 3; }
 .vn-ck-s { stroke: var(--vn-clock-sec, #d62a1f); stroke-width: 1.3; }

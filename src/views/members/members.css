@@ -53,6 +53,9 @@ body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !imp
 .mb-top { width: 100%; display: flex; justify-content: space-between; font: 800 7px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
 .mb-top b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
 .mb-brand::before { content: var(--mod-brand, 'WBS'); }
+/* the LEITCH theme's CLOCKS AND TECHNOLOGIES (css/themes/leitch.css --mod-brand-sub) after the brand */
+.mb-brand { display: inline-flex; align-items: center; }
+.mb-brand::after { content: var(--mod-brand-sub, ''); white-space: pre; margin-left: 2px; font-size: 3px; line-height: 1.05; }
 .mb-meter { width: 82%; height: calc(12 * var(--mm)); border-radius: 2px; background: linear-gradient(180deg, #f6e7b4, #e2c879); border: 1px solid #000; position: relative; overflow: hidden; }
 .mb-meter i { position: absolute; left: 50%; bottom: -2px; width: 1px; height: 120%; background: #111; transform-origin: bottom; transform: rotate(-28deg); }
 .mb-knobs { display: flex; flex-direction: column; gap: calc(3 * var(--mm)); align-items: center; }

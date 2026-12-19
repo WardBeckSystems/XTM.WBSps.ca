@@ -46,6 +46,9 @@ const when = (path: string, edge: 'on' | 'off' | 'change') => blk('wbs_when_tall
 /** The tally paths of the turret keys and lamps. */
 const TB_KEY = 'coms/M7886 Announcer */TALKBACK', TB = 'coms/stn/*/talkback', MIC = 'coms/M7886 Announcer */MIC ON';
 
+/** The keys of the hand clocks: the top screw, WIND four times in six seconds, and a clock in a fault. */
+const CLK_SCREW = 'clocks/M752C-*/TOP SCREW', CLK_WIND4 = 'clocks/M752C-*/WIND 4× IN 6 s', CLK_FAULT = 'clocks/M752C-*/FAULT';
+
 /** The core programs. Why: the schematic shows them next to the programs of the user. */
 export const CORE: CoreProgram[] = [
   {
@@ -93,6 +96,35 @@ export const CORE: CoreProgram[] = [
         ifElse(blk('wbs_any_of', { HOW: 'any', PATH: 'ifb/IFB * Headphone Interrup/OPEN*' }),
           show('THE FIRST OPEN INPUT OF THE ORDER HEARD OVER THE PROGRAM; THE PROGRAM DOWN BY depth_db'),
           show('THE PROGRAM BACK UP'))),
+    ),
+  },
+  {
+    // the faults of the hand clocks, made on purpose (user, 2026-12-19: "All of this logic should be described in the scratch")
+    name: 'LEITCH CLOCK FAULTS', where: 'Studio-Clock.WBSps.ca web/mishaps.ts (hit, windPress, faultOf, faultArm) · index.ts · hands.ts · wall14.ts · clocks.css .stc-fault-blink',
+    ws: ws(
+      hat(when(CLK_SCREW, 'on'),
+        ifElse(tally(CLK_FAULT), show('ONE FAULT AT A TIME: THE HIT DOES NOTHING'), chain(
+          ifElse(blk('wbs_my_tally', { NAME: 'NEXT JAM *' }),
+            chain(show('JAM: THE HANDS STICK WHERE THEY ARE, SHAKE UP TO 7° AND FLICKER TO 12 OR ACROSS'), blk('wbs_set_tally', { NAME: 'NEXT JAM *' }, { V: blk('logic_boolean', { BOOL: 'FALSE' }) }), blk('wbs_set_tally', { NAME: 'NEXT DEAD ARM *' }, { V: blk('logic_boolean', { BOOL: 'TRUE' }) })),
+            ifElse(blk('wbs_my_tally', { NAME: 'NEXT DEAD ARM *' }),
+              chain(show('DEAD ARM: THE MINUTE OR SECOND HAND FALLS OFF ITS PIN, HITS THE BOTTOM OF THE DIAL, BOUNCES TWICE AND LIES THERE'), blk('wbs_set_tally', { NAME: 'NEXT DEAD ARM *' }, { V: blk('logic_boolean', { BOOL: 'FALSE' }) })),
+              chain(show('JITTER: THE HANDS SHAKE ON THE TIME, UP TO 5°'), blk('wbs_set_tally', { NAME: 'NEXT JAM *' }, { V: blk('logic_boolean', { BOOL: 'TRUE' }) })))),
+          blk('wbs_set_tally', { NAME: 'FAULT *' }, { V: blk('logic_boolean', { BOOL: 'TRUE' }) })))),
+      hat(when(CLK_WIND4, 'on'),
+        ifElse(tally(CLK_FAULT), show('JAMMED: WIND DOES NOTHING'), chain(
+          show('JAM: MOTORS JAMMED · SLOW DOWN AND ENJOY THE TIME'),
+          blk('wbs_set_tally', { NAME: 'FAULT *' }, { V: blk('logic_boolean', { BOOL: 'TRUE' }) })))),
+      hat(blk('wbs_when_every', { MS: 150000 }),
+        show('EACH 14-INCH WALL CLOCK, ONE TIME IN TWO, AT A TIME OF ITS OWN: A DEAD ARM'),
+        blk('wbs_set_tally', { NAME: 'FAULT M752C-W*' }, { V: blk('logic_boolean', { BOOL: 'TRUE' }) })),
+      hat(when(CLK_FAULT, 'on'),
+        show('THE STATUS LINE: … · SLOW DOWN AND ENJOY THE TIME'),
+        blk('wbs_wait', { MS: 5000 }),
+        blk('controls_repeat_ext', {}, { TIMES: blk('math_number', { NUM: 4 }), DO: chain(blk('wbs_flip', { NAME: 'BLINK RED *' }), blk('wbs_wait', { MS: 125 }), blk('wbs_flip', { NAME: 'BLINK RED *' }), blk('wbs_wait', { MS: 125 })) }),
+        show('BACK: A FALLEN HAND PUT BACK ON ITS PIN, STUCK HANDS TURNED TO THE TIME (1.2 s)'),
+        blk('wbs_wait', { MS: 1200 }),
+        blk('wbs_set_tally', { NAME: 'FAULT *' }, { V: blk('logic_boolean', { BOOL: 'FALSE' }) })),
+      hat(blk('wbs_when_every', { MS: 1000 }), show('ALWAYS: THE STEPPED SECOND HAND RINGS AFTER EACH STEP, 1.4° DAMPED, GONE IN 0.3 s')),
     ),
   },
 ];
