@@ -68,6 +68,31 @@ export function markMember(): void {
   document.body.classList.toggle('xtm-member', cupFull());
   window.dispatchEvent(new Event('xtm-member'));
 }
+/**
+ * MUGGLE MODE again: Ctrl + Alt and a click on the computer (the strip's CPU RAM LOAD SWAP or the cores in the cup's
+ * place) empties the cup. The member mark goes, the cup comes back to its place and begs again.
+ * Why: the user asked for it (user, 2026-12-19: "CTRL + alt plus clicking the CPU should go back to the coffee cup
+ * muggle mode").
+ */
+function emptyCup(): void {
+  try { localStorage.removeItem(FULL_KEY); sessionStorage.removeItem(FULL_KEY); } catch { /* storage blocked */ }
+  // the hidden cup is dropped: the view makes a new one, with its fill and its card, at the next frame
+  document.querySelectorAll('.wbs-cup').forEach((c) => { c.parentElement?.classList.remove('cup-gone'); c.remove(); });
+  markMember();
+}
+let muggleWatch = false;
+/** Listens once, for the whole page, for Ctrl + Alt and a click on the computer. */
+function watchMuggle(): void {
+  if (muggleWatch) return;
+  muggleWatch = true;
+  addEventListener('click', (e) => {
+    if (!(e.ctrlKey && e.altKey) || !cupFull()) return;
+    if (!(e.target as Element | null)?.closest?.('.p22-51, .p22-cores')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    emptyCup();
+  }, true);
+}
 function keepFull(): void {
   try {
     if (configManager.hasPersistentConsent()) localStorage.setItem(FULL_KEY, '1');
@@ -93,6 +118,7 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   // Filled once (Ctrl + Alt and a 5 s hold; user, 2026-12-17: "it fills up and goes away no more begging"): the cup is
   // kept in the page, hidden, so the view does not make it again.
   markMember();
+  watchMuggle();
   if (cupFull()) { cup.hidden = true; wrap.classList.add('cup-gone'); return cup; }
   let fill: ReturnType<typeof setTimeout> | undefined, filled = false;
   const drain = (): void => { clearTimeout(fill); if (!filled) cup.classList.remove('filling'); };
