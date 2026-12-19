@@ -15,6 +15,7 @@ import { renderCenterPlate } from '../skins/wbs/center-plate';
 import { renderButtons } from '../skins/wbs/buttons';
 import { renderVintageWbsCenter } from '../skins/wbs/vintage-center';
 import { renderMonitorKnob, HP_KNOB } from '../controls/monitor-knob';
+import { renderDeskClock } from '../controls/desk-clock';
 import { renderMxlPhaseMeter } from '../../../../Phase.WBSps.ca/web/mxl-phase';
 import { renderMxlLissajous } from '../../../../Phase.WBSps.ca/web/mxl-lissajous';
 import { registerApiHover } from '../../../app/api-hover';
@@ -98,6 +99,8 @@ export function renderCenterConsole(on: boolean): string {
           ${renderMonitorKnob()}
           <!-- HP knob opposite it: the headphones on Cue/HP (the TAP's M475A headphone feed, /api/headphones) -->
           ${renderMonitorKnob(HP_KNOB)}
+          <!-- MXL: the tiny LEITCH desk clock under the knobs, blue face, swivels 10° each way (controls/desk-clock.ts) -->
+          ${mxl ? renderDeskClock() : ''}
 
           <!-- Lock Indicator Badge displayed when middle section locks into place -->
           <g id="xtm_center_locked_badge" class="xtm-center-locked-badge" style="opacity: 0; pointer-events: none; transition: opacity 0.3s ease;">

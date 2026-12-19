@@ -19,6 +19,7 @@ import { MC_BEZEL } from './views/xtm/layout/mccurdy-layout';
 import { MX, MYc, PY, R } from './views/xtm/layout/wbs-layout';
 import { mxlSquareGeom } from './views/xtm/meter/mxl-square';
 import { bindMonitorKnob, HP_KNOB } from './views/xtm/controls/monitor-knob';
+import { runDeskClock } from './views/xtm/controls/desk-clock';
 import { onShown, shownEvery } from './modules/visible-loop';
 import { restAngle, vuAngle, vuFrac } from './views/xtm/lib/scale-math';
 import type { AppContext } from './app/app-context';
@@ -197,6 +198,7 @@ export async function initApp(): Promise<void> {
       };
       shownEvery(stageEl, 3000, () => { if (document.hasFocus()) readVol(); });
       window.addEventListener('focus', () => readVol());
+      runDeskClock();
       bindMonitorKnob(stageEl, {
         level: () => sysVol,
         setLevel: (v) => { sysVol = v; turnedAt = Date.now(); pendingVol = v; send(); },
