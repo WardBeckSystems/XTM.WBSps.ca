@@ -186,9 +186,9 @@
       "engine": null,
       "io": { "in": "audio", "out": "audio" },
       "guide": [
-        "PICK Recommended in the list.",
-        "PUSH BRIDGE to hear the computer's sound.",
-        "WATCH the meters move with the sound."
+        "PUSH the key beside OS AUDIO BRIDGE.",
+        "PUSH BRIDGE to meter the computer's sound.",
+        "WATCH the meters at the top move."
       ]
     },
     {
@@ -509,9 +509,9 @@
       "engine": { "plugin": "discovery", "device": "w*" },
       "io": { "in": "data", "out": "data" },
       "guide": [
+        "PUSH NEW→BOTH for SAP and RAVENNA.",
         "TYPE or paste the SDP in the box.",
         "PUSH WRAP to announce it.",
-        "PUSH NEW→BOTH for SAP and RAVENNA.",
         "WATCH it come in the list SAP WRAPPED."
       ]
     },
