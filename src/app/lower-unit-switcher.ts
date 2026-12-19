@@ -127,7 +127,7 @@ if (CLOCK_SOLO) {
   document.documentElement.classList.add('xtm-clock-solo');
   const skin = location.hash.slice(1).split('/')[1] ?? '';
   if (location.hash.slice(1).split('/')[0] !== 'clocks') history.replaceState(null, '', `${location.pathname}${location.search}#clocks${skin ? `/${skin}` : ''}`);
-  const leitch = /(^|\.)leitchclocks\.com$/i.test(location.hostname) || skin === 'leitch';
+  const leitch = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname) || skin === 'leitch';
   // the look names the clock; the domain names the site (user, 2026-12-19: "the title is not reflecting the domain it's on")
   document.title = `${leitch ? CLOCK_SOLO.homage : CLOCK_SOLO.model} · ${CLOCK_SOLO.name} · ${(window as { xtmSiteTitle?: () => string }).xtmSiteTitle?.().split(' - ')[0] ?? 'XTM'}`;
 }
@@ -847,6 +847,8 @@ const smallFits = () => !POPOUT && !tinyFits() && (window.innerHeight < SMALL_H
 /** APK.audio's layout (index.html, html.xtm-apk-layout): two racks, nothing else, in any theme */
 const apkTheme = () => !POPOUT && document.documentElement.classList.contains('xtm-apk-layout');
 /** two racks showing (quadrants, or APK.audio): Shift + click puts a view in the second */
+/** A LEITCH address: its domains, or the LEITCH look named in the link. */
+const leitchSite = () => /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname) || (window as { xtmLinkSkin?: () => string }).xtmLinkSkin?.() === 'leitch';
 const twoRacks = () => document.documentElement.classList.contains('xtm-quad') || document.documentElement.classList.contains('xtm-apk');
 const QUAD_MIN_W = 2400;
 const QUAD_SHORT_MIN_W = 1600;
@@ -2214,8 +2216,14 @@ export function initLowerUnitSwitcher(): void {
     if ((h as string) === 'phase') h = 'reftones'; // old links: the phase meter is in the Ref Tones rack now
     if ((h as string) === 'bluetooth') h = 'monitoring'; // old links: Bluetooth is in the Monitoring rack now
     // no view named: leitchclocks.com opens on its clocks (user, 2026-12-17), every other site on loudness
-    return MODES.includes(h) ? h : /(^|\.)leitchclocks\.com$/i.test(location.hostname) ? 'clocks' : 'loudness';
+    return MODES.includes(h) ? h : leitchSite() ? 'clocks' : 'loudness';
   };
+  // every LEITCH address lands on LEITCH CLOCKS over the LTC bucket (user, 2026-12-19: "this should be the landing for
+  // all the LEITCH URLS"): leitchclocks.com, leitchtechnology.com/.ca and #leitch, when no view is named
+  if (leitchSite() && !MODES.includes(head()[0].split('-')[0] as LowerUnitMode)) {
+    const look = location.hash.slice(1).split('/').filter((x, i) => i > 0 || !MODES.includes(x as LowerUnitMode));
+    history.replaceState(null, '', `${location.pathname}${location.search}#clocks+b=ltc/${look.filter(Boolean).join('/') || 'leitch'}`);
+  }
   hashSlots();
   setMode(fromHash(), hashPage());
   // an address typed or followed wins over one not written yet (writeAddress)

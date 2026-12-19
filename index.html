@@ -156,7 +156,7 @@
     // of the page mccurdy radio related, ditto the MXL and Leitch")
     window.xtmSiteTitle = function() {
       var h = location.hostname;
-      if (/(^|\.)leitchclocks\.com$/i.test(h)) return "LEITCHclocks.com";
+      if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(h)) return "LEITCHclocks.com";
       if (/(^|\.)(mccurdyradio|mccurdy)\.(com|ca)$/i.test(h)) return "McCurdy Radio - XTM studio console, VU and PPM meters";
       if (/(^|\.)mediaexchangelayer\.com$/i.test(h)) return "MediaExchangeLayer.com - MXL audio, meters and timing";
       return "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
@@ -169,7 +169,7 @@
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
       var isWbsPs = m === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
       // leitchclocks.com is its own app: LEITCHclocks.com (user, 2026-12-17: "the new app should be called LEITCH CLOCKS.COM")
-      var isLeitchHost = /(^|\.)leitchclocks\.com$/i.test(host);
+      var isLeitchHost = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(host);
 
       var title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       var icon = "favicon-wbs-dark.svg";
@@ -366,7 +366,7 @@
   <link rel="manifest" href="manifest.json" vite-ignore>
   <script>
     // leitchclocks.com installs as its own app, LEITCHclocks.com, with its own icon (manifest-leitch.json)
-    if (/(^|\.)leitchclocks\.com$/i.test(location.hostname)) {
+    if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname)) {
       var lm = document.querySelector('link[rel="manifest"]'); if (lm) lm.href = "manifest-leitch.json";
       var li = document.querySelectorAll('link[rel="icon"][type="image/png"], link[rel="apple-touch-icon"]'); for (var k = 0; k < li.length; k++) li[k].href = "icon-leitch-192.png";
     }
