@@ -109,7 +109,8 @@ function wallOfFame(home: HTMLElement): HTMLElement {
   box.className = 'set-fame';
   box.hidden = true;
   box.setAttribute('aria-label', 'Wall of fame');
-  box.innerHTML = '<div class="fame-head">WALL OF FAME</div><ul class="fame-pin notranslate"></ul><div class="fame-view"><ul class="fame-roll notranslate"></ul></div>';
+  // the society's name over it (user, 2026-12-19: "WBSPS.ca wall of fame")
+  box.innerHTML = '<div class="fame-head"><span class="notranslate">WBSps.ca</span> WALL OF FAME</div><ul class="fame-pin notranslate"></ul><div class="fame-view"><ul class="fame-roll notranslate"></ul></div>';
   home.append(box);
   void fetch(FAME_URL, { cache: 'no-cache' }).then((r) => r.json()).then((d: { people?: Supporter[] }) => {
     const all = (d.people ?? []).filter((p) => p?.name);

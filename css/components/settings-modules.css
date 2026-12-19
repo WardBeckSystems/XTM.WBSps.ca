@@ -107,7 +107,7 @@
 /* the wall of fame under the quotes (testimonials.ts): the names roll up, looped (the list is drawn twice) */
 .set-mod .set-fame { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
 .set-mod .set-fame[hidden] { display: none; }
-.set-mod .set-fame .fame-head { font: 800 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; color: var(--wbs-ink, #e6eaee); }
+.set-mod .set-fame .fame-head { font: 800 0.62rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.12em; color: var(--wbs-ink, #e6eaee); text-align: center; }
 .set-mod .set-fame .fame-view { height: 7.2rem; overflow: hidden; mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
 .set-mod .set-fame .fame-roll { list-style: none; margin: 0; padding: 0; text-align: center; color: var(--wbs-ink, #e6eaee);
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px;
