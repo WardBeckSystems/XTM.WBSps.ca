@@ -244,3 +244,6 @@
 [submodule "Time-Frame.WBSps.ca"]
 	path = Time-Frame.WBSps.ca
 	url = https://github.com/WardBeckSystems/Time-Frame.WBSps.ca.git
+[submodule "Status.WBSps.ca"]
+	path = Status.WBSps.ca
+	url = https://github.com/WardBeckSystems/Status.WBSps.ca.git

@@ -52,6 +52,8 @@
 @import "../src/modules/venue/venue.css";
 @import "../Faders.WBSps.ca/web/faders.css";
 @import "../Channels.WBSps.ca/web/channels.css";
+@import "../Status.WBSps.ca/web/m526.css";
+@import "../Status.WBSps.ca/web/m524a.css";
 @import "../Loudness.WBSps.ca/web/dbfs-modules.css";
 @import "./layout/skinny.css";
 @import "../Computer.WBSps.ca/web/computer.css";

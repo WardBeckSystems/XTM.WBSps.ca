@@ -1,5 +1,6 @@
 [
   {"check":"controls","look":"apk","reason":"APK.audio has its own layout: two racks one over the other, no meter bridge, the menus at the side."},
+  {"check":"controls","look":"leitch","reason":"LEITCH CLOCKS has the APK.audio layout: two buckets one over the other, the menus at the side (user, 2026-12-19: \"leitchclocks.com should be a double rack like APK audio\")."},
   {"check":"controls","what":["missing","extra","moved","resized"],"control":"^visualizerStage \\| ","reason":"The meter bridge: each look has the centre panel of its own instrument, so the INPUT 1-4 keys, the knob and the AC lamp are drawn elsewhere, or not at all."},
   {"check":"controls","control":"^page \\| button Start the # kHz tone$","reason":"The TONE key beside NO INPUT (#162) is there only after a source failed. It stands under the centre of the meter, which is not at the same place in MXL; and not every look asks for the microphone before the first click."},
   {"check":"controls","look":["wbs-dark","mxl","mccurdy-light","leitch"],"view":"faders","what":"moved","control":"^fadersStage .* button SOLO: ","px":60,"reason":"The looks with a needle VU in the fader strip have SOLO over it; the looks with bars have it at the top of the strip (the user's decision of 2026-12-13)."},
