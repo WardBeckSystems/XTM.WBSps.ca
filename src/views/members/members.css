@@ -1,4 +1,5 @@
-/* MEMBERS: the named console on Eurorack rows (members-view.ts). Theme tokens only (views follow the theme). */
+/* PRESERVATIONALISTS: the named console on the monitors, two rows of module slots each (members-view.ts). Theme tokens
+   only (views follow the theme). */
 /* the key shows to a member only (the coffee cup filled; donate-cup.ts markMember) */
 body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !important; }
 
@@ -10,7 +11,7 @@ body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !imp
 
 .mb-wrap { display: flex; gap: 10px; align-items: flex-start; padding: 8px; min-height: 100%; box-sizing: border-box; }
 .mb-side { flex: 0 0 210px; position: sticky; top: 8px; display: flex; flex-direction: column; gap: 8px; }
-.mb-namescreen, .mb-rowname { display: block; width: 100%; padding: 4px; border: 0; background: #0b0b0c; border-radius: 3px; cursor: pointer; }
+.mb-namescreen { display: block; width: 100%; padding: 4px; border: 0; background: #0b0b0c; border-radius: 3px; cursor: pointer; }
 .mb-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .mb-keys .wbs-key, .mb-saved .wbs-key { min-height: 28px; font-size: 0.62rem; }
 .wbs-key.armed { background: #b91c1c; color: #fff; }
@@ -20,21 +21,36 @@ body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !imp
 .mb-saved { display: flex; flex-direction: column; gap: 4px; max-height: 30vh; overflow: auto; }
 .mb-status { min-height: 1.2em; margin: 0; font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
 
-/* the case: a dark cabinet, a row per bucket on rails with screw holes every 1 HP, like the EuroConsole EDITOR */
-.mb-case { flex: 1 1 auto; min-width: 0; background: var(--wbs-bay-bg, #1b1d20); border-radius: 6px; padding: 8px 10px 14px; box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.6); }
+/* the desk: each monitor in its own shape (--w × --h), a bezel round it, two rows of slots at full height */
+.mb-desk { flex: 1 1 auto; min-width: 0; }
 .mb-title { font: 900 1.2rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.14em; color: var(--wbs-ink, #e6eaee); margin: 2px 0 8px; }
 .mb-title small { margin-left: 12px; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--wbs-legend, #9aa0a6); }
-.mb-row { margin-bottom: 10px; }
-.mb-rowhead { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
-.mb-rowname { width: 150px; }
-.mb-rowhp { font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: var(--wbs-legend, #9aa0a6); }
-.mb-rowhp.over { color: #f59e0b; }
-.mb-rail { position: relative; padding: calc(3.2 * var(--mm)) 0; background:
-    radial-gradient(circle at calc(2.54 * var(--mm)) calc(1.6 * var(--mm)), #0a0a0b calc(0.9 * var(--mm)), transparent calc(1 * var(--mm))) 0 0 / calc(5.08 * var(--mm)) 100% repeat-x,
-    radial-gradient(circle at calc(2.54 * var(--mm)) calc(100% - 1.6 * var(--mm)), #0a0a0b calc(0.9 * var(--mm)), transparent calc(1 * var(--mm))) 0 0 / calc(5.08 * var(--mm)) 100% repeat-x,
-    linear-gradient(180deg, var(--wbs-rail-hi, #b8bcc0) 0, var(--wbs-rail-mid, #8a8f94) calc(3.2 * var(--mm)), #121315 calc(3.2 * var(--mm)), #121315 calc(100% - 3.2 * var(--mm)), var(--wbs-rail-mid, #8a8f94) calc(100% - 3.2 * var(--mm)), var(--wbs-rail-lo, #5d6166) 100%);
-  border-radius: 2px; }
-.mb-mods { display: flex; flex-wrap: wrap; gap: 0; row-gap: calc(6.4 * var(--mm)); min-height: calc(128.5 * var(--mm)); }
+.mb-monitors { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.mb-monitor { flex: var(--w) 1 0; min-width: 280px; display: flex; flex-direction: column; gap: 4px; }
+.mb-mhead { display: flex; align-items: center; gap: 8px; }
+.mb-mhead .mb-namescreen { width: 150px; }
+.mb-msize { flex: 1 1 auto; font: 700 0.6rem 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.06em; color: var(--wbs-legend, #9aa0a6); }
+.mb-show { min-height: 24px; font-size: 0.6rem; }
+.mb-glass { aspect-ratio: var(--w) / var(--h); display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); background: #050506;
+  border: 8px solid #17181b; border-bottom-width: 14px; border-radius: 6px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 0 1px #000; }
+.mb-mrow { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); min-height: 0; }
+.mb-mrow + .mb-mrow { border-top: 1px solid #2a2c30; }
+.mb-rack { position: absolute; left: 4px; top: 4px; z-index: 2; padding: 2px 6px; border: 0; border-radius: 2px; background: rgba(0, 0, 0, 0.7); color: #f4d03f;
+  font: 800 9px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0.08em; cursor: pointer; }
+.mb-rack:hover { color: #22c55e; }
+/* a slot: the module's face scales with it (its millimetre is the slot's height / 128.5, 3U) */
+.mb-slot { position: relative; min-width: 0; container-type: size; overflow: hidden; }
+.mb-slot.mb-over { outline: 2px solid #22c55e; outline-offset: -2px; }
+.mb-slot .mb-mod { --mm: calc(100cqh / 128.5); width: 100%; height: 100%; }
+.mb-slot .mb-screw { left: calc(50% - 4px); }
+.mb-plus { width: 100%; height: 100%; border: 1px dashed rgba(255, 255, 255, 0.14); background: transparent; color: var(--wbs-legend, #6b7075); font: 300 min(28px, 30cqw) sans-serif; cursor: pointer; }
+.mb-plus:hover { color: #22c55e; border-color: #22c55e; }
+/* SHOW: one monitor alone in its window, its two rows the whole screen */
+.mb-solo-stage { height: 100vh; overflow: hidden; }
+.mb-solo-stage .mb-monitor { height: 100%; min-width: 0; }
+.mb-solo-stage .mb-glass { aspect-ratio: auto; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.mb-full { position: fixed; right: 10px; top: 10px; z-index: 5; min-height: 26px; font-size: 0.6rem; }
+:fullscreen .mb-full { display: none; }
 
 /* one module: 3U, --hp wide, its face drawn from its card */
 .mb-mod { position: relative; flex: none; box-sizing: border-box; width: calc(var(--hp) * 5.08 * var(--mm)); height: calc(128.5 * var(--mm));
@@ -45,7 +61,6 @@ body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !imp
 .mb-mod.mb-unknown { opacity: 0.6; }
 .mb-mod.mb-lifted { opacity: 0.25; }
 .mb-ghost { position: fixed; z-index: 10000; pointer-events: none; opacity: 0.92; box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6); cursor: grabbing; }
-.mb-mark { flex: none; width: 4px; align-self: stretch; margin: 0 -2px; background: #22c55e; border-radius: 2px; box-shadow: 0 0 8px #22c55e; z-index: 2; }
 .mb-screw { position: absolute; left: calc(var(--hp) * 2.54 * var(--mm) - 4px); top: 3px; width: 8px; height: 8px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fff, var(--wbs-screw, #8a8f94) 55%, #2b2e31); }
 .mb-screw::after { content: ''; position: absolute; left: 2.5px; top: 2.5px; width: 3px; height: 3px; background: #1a1b1d; }
@@ -68,12 +83,8 @@ body:not(.xtm-member) .footer-view-btn[data-view="members"] { display: none !imp
 .mb-jack { display: flex; flex-direction: column; align-items: center; font: 700 5px 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 .mb-jack i { width: calc(6 * var(--mm)); height: calc(6 * var(--mm)); border-radius: 50%; background: radial-gradient(circle, #050505 38%, #c9ccd0 42%, #7d8288 70%); }
 .mb-x { position: absolute; right: 1px; top: 12px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: #b91c1c; color: #fff; font: 700 13px/18px sans-serif; cursor: pointer; opacity: 0; }
-.mb-mod:hover .mb-x, .mb-mod:focus-within .mb-x, .mb-rowx { opacity: 1; }
-.mb-rowx { position: static; }
+.mb-mod:hover .mb-x, .mb-mod:focus-within .mb-x { opacity: 1; }
 @media (pointer: coarse) { .mb-x { opacity: 1; } }
-.mb-blank { flex: none; width: calc(var(--hp) * 5.08 * var(--mm)); height: calc(128.5 * var(--mm)); border: 1px dashed var(--wbs-legend, #6b7075); border-radius: 2px;
-  background: transparent; color: var(--wbs-legend, #9aa0a6); font: 300 28px sans-serif; cursor: pointer; }
-.mb-blank:hover { color: #22c55e; border-color: #22c55e; }
 
 /* the catalogue */
 .mb-picker { position: fixed; inset: 6% 10%; z-index: 9000; display: flex; flex-direction: column; background: var(--wbs-plate, #23262a); color: var(--wbs-ink, #e6eaee);
