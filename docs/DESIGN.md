@@ -950,3 +950,11 @@ Hold the maker name of a module (WBS, MXL, MR, top left): the coffee cup shakes 
 THE BUCKET opens in a window that can have any size (`src/app/module-pop.ts`). The card asks; it never locks. The address
 (`?popout&in=<stage>&only=<first>-<last>`) names the places in the bucket (`rack-ratio.ts` ONLY). The model number at the
 other end of the strip keeps its own hold. The LOUDNESS chart's settings show only in its panel: touch LOUDNESS.
+
+## The SPOG influence (Like.audio Single Pane of Glass)
+
+The XTM's aim, every control of a facility on one pane, is the aim of Like.audio's
+[SPOG](https://github.com/LikeDotAudio/APK.softapp.SPOG), and SPOG is the project's largest single influence (README §4).
+Rule for anything taken from it: **elements of control only** (what a control does, its range, its states, its names);
+never SPOG's graphics, layouts or artwork. Every face is redrawn in this document's module language. A module built
+after a SPOG module names that module in its README.
