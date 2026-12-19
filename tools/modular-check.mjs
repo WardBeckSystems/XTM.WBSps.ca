@@ -28,6 +28,8 @@ const ALLOWED = new Map([
   // filled in as the modularity work finds them: '<from> -> <to>': 'reason'
   ['Studio-Clock.WBSps.ca -> LTC.WBSps.ca', 'the clocks read the house time code through the LTC reader (ltc, TCR) until it moves into the shell'],
   ['Studio-Clock.WBSps.ca -> Timer.WBSps.ca', 'the LEITCH CLOCKS bucket shows the UDT-5701 after the analog clock (user, 2026-12-18: "the other 2 spare modules shift left then add this"): U57Face and the Tap timers'],
+  ['Faders.WBSps.ca -> Status.WBSps.ca', 'the FADERS and FADER ROUTE buckets show the STATUS faces beside the strips (M526 CHANNEL STATUS, M524A) until the buckets are put together by the shell'],
+  ['Status.WBSps.ca -> Faders.WBSps.ca', 'the STATUS faces (M526, M524A) show the faders\' state (faders, CHANNELS) until it moves into the shell'],
   ['Time-Frame.WBSps.ca -> LTC.WBSps.ca', 'TIME FRAME compares against the LTC reader and its speaker (ltc, TCR, ltc-speaker) until they move into the shell'],
 ]);
 
