@@ -1532,7 +1532,8 @@ export function initLowerUnitSwitcher(): void {
     const starts = apkQuad || three ? [0, 0] : mon; // (on the first monitor's width, one set of side panels a pair)
     segs = starts.length;
     fillSegments(segs);
-    apkGrid(starts, three, three && document.documentElement.classList.contains('xtm-apk-meters'));
+    // Like.audio (html.xtm-apk-pod, its logo): the two racks with the POD-22 bars over them
+    apkGrid(starts, three, three && document.documentElement.classList.contains('xtm-apk-meters'), apk && !apkQuad && !three && document.documentElement.classList.contains('xtm-apk-pod'));
     const picked = (mode !== 'loudness' || apk) && (mode !== rackA || page !== pageA);
     // Settings is over every rack (user, 2026-12-06: "settings should always be over all racks"): it never becomes rack
     // A or B, so leaving it gives back the racks as they were
@@ -1854,18 +1855,20 @@ export function initLowerUnitSwitcher(): void {
   };
   makeSide('a', 0); makeSide('b', 0); makeSide('l', 0); requestAnimationFrame(fitSideKeys); document.fonts?.ready.then(() => { sideSig = ''; fitSideKeys(); }).catch(() => {});
   /** APK.audio's grid: per monitor a rack column and its side panels, each column from that monitor's left edge */
-  function apkGrid(starts: number[], three = false, meters = false): void {
+  function apkGrid(starts: number[], three = false, meters = false, pod = false): void {
     const stack = document.querySelector<HTMLElement>('.meter-stack');
     if (!stack) return;
     while (sides.length < starts.length * 2) { const k = sides.length >> 1; makeSide('a', k); makeSide('b', k); }
     document.documentElement.classList.toggle('xtm-apk-meters-on', meters);
+    document.documentElement.classList.toggle('xtm-apk-pod-on', pod);
     requestAnimationFrame(fitSideKeys);
     // a panel placed by the quadrants or the one rack (readQuadSides: left / top / height of its rack) is a grid cell
     // here: those places off (a bug report, 2026-12-13: "the top rack's controller sometimes doesn't show up"; from
     // quadrants into APK.audio the panels kept their absolute left and sat off the screen)
     sides.forEach((el) => { el.hidden = +el.dataset.seg! >= starts.length || (three && el.dataset.seg === '1' && el.dataset.row === 'b'); el.style.left = el.style.top = el.style.height = ''; });
-    stack.style.gridTemplateRows = '';
-    if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = ''; return; }
+    // (Like.audio: a row for the POD-22 over the racks, across every monitor's racks and panels)
+    stack.style.gridTemplateRows = pod ? 'auto minmax(0, 1fr) minmax(0, 1fr)' : '';
+    if (starts.length < 2) { stack.style.gridTemplateColumns = ''; stack.style.gridTemplateAreas = pod ? '"pod pod" "a sa" "b sb"' : ''; return; }
     // four racks high in the same space (two starts at 0: APK.audio quad): a, b, then a1, b1 under them
     if (starts.length === 2 && starts[1] === 0) {
       stack.style.gridTemplateColumns = 'minmax(0, 1fr) var(--apk-side-w, 96px)';
@@ -1878,7 +1881,7 @@ export function initLowerUnitSwitcher(): void {
     const side = 'var(--apk-side-w, 96px)';
     stack.style.gridTemplateColumns = starts.map((x, i) => `calc(${(starts[i + 1] ?? W) - x}px - ${side}) ${side}`).join(' ');
     const row = (r: 'a' | 'b') => `"${starts.map((_, i) => (i ? `${r}${i} s${r}${i}` : `${r} s${r}`)).join(' ')}"`;
-    stack.style.gridTemplateAreas = `${row('a')} ${row('b')}`;
+    stack.style.gridTemplateAreas = `${pod ? `"${starts.map(() => 'pod pod').join(' ')}" ` : ''}${row('a')} ${row('b')}`;
   }
   document.addEventListener('click', () => document.querySelectorAll('.apk-side-group.open').forEach((x) => x.classList.remove('open')));
   /**

@@ -95,6 +95,7 @@ body.from-site .cog-lamp { fill: #e5322d; }
 .apk-btn { color: #cbd5e1; }
 .apk-btn:hover { color: #ffffff; }
 .apk-btn svg.apk-o { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; } /* the O its full size, not the badges' padding */
+.like-btn svg.apk-o { width: 60px; height: 20px; } /* Like.audio: three of the knob */
 /* WBSps.ca and APK.audio as the other domains are: the logo, the address under it (user, 2026-12-06: "should be like
    the other domains styling. logo then link below", "ditto the WBSPS", "it's the WBS logo with preservation society
    below it") */

@@ -977,6 +977,17 @@
             <span class="footer-btn-text apk-text">APK.audio</span>
           </button>
 
+          <!-- Like.audio, after APK.audio (user, 2026-12-19: "Add Like.audio as a logo with a URL Like.audio", "two rows with a
+               meter and orange"): APK.audio's knob three times, its line stepping 9, 12, 3 o'clock; its look is APK.audio's
+               two orange buckets with the POD-22 bars over them (html.xtm-apk-pod) -->
+          <button type="button" class="footer-style-btn apk-btn like-btn" id="btnLike" title="Like.audio - Switch to the Like.audio style: two orange buckets under the POD-22 bars" onclick="event.stopPropagation(); switchOrCycleTab('like', event);">
+            <svg viewBox="0 0 72 24" width="54" height="18" class="apk-o" aria-hidden="true">
+              <g fill="#f4902c"><circle cx="12" cy="12" r="10.5"/><circle cx="36" cy="12" r="10.5"/><circle cx="60" cy="12" r="10.5"/></g>
+              <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="3" y2="12"/><line x1="36" y1="12" x2="36" y2="3"/><line x1="60" y1="12" x2="69" y2="12"/></g>
+            </svg>
+            <span class="footer-btn-text apk-text">Like.audio</span>
+          </button>
+
           <!-- 5. MXL, the Media eXchange Layer (EBU / Linux Foundation DMF): the TAP's flows are MXL flows -->
           <button type="button" class="footer-style-btn mxl-btn" id="btnMxl" title="MXL - Media eXchange Layer (MediaExchangeLayer.com) - Switch to the MXL style: the future" onclick="event.stopPropagation(); switchOrCycleTab('mxl', event);">
             <svg viewBox="0 0 509 235" width="47" height="22" class="footer-logo-badge" aria-hidden="true" style="border-radius:3px;">
@@ -1744,7 +1755,9 @@
     var btnLeitchTechCa = document.getElementById("btnLeitchTechCa");
     if (btnLeitchTechCa) btnLeitchTechCa.setAttribute("aria-pressed", isLeitch ? "true" : "false");
     var apkOn = document.documentElement.classList.contains("xtm-apk-layout") ? "true" : "false";
-    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", apkOn); });
+    // (APK.audio lit in its own racks, Like.audio in its: html.xtm-apk-pod)
+    var likeOn = apkOn === "true" && document.documentElement.classList.contains("xtm-apk-pod");
+    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.classList.contains("like-btn") ? likeOn : apkOn === "true" && !likeOn)); });
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
@@ -1797,7 +1810,8 @@
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
     try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (e) {}
-    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    var pod = document.documentElement.classList.contains("xtm-apk-pod");
+    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(on && (b.classList.contains("like-btn") ? pod : !pod))); });
     // the switcher lays the racks out again (lower-unit-switcher.ts: leaving APK.audio gives the meters + LOUDNESS)
     window.dispatchEvent(new Event("xtm-apk-layout"));
   }
@@ -1805,12 +1819,14 @@
   // ctrl clicking it should make it a quad rack"; then: "ctrl clicking should cycle: first 3 racks; then three racks
   // with the XTM meter and the POD-22 shown; then quad"): 2 · 3 · 3 + meters · 4, round; kept per browser
   var APK_RACK_SETS = ["2", "3", "3m", "4"];
+  // Like.audio's set (its own logo, not in the CTRL round): "2p", the two racks with the POD-22 over them
   function apkRacks() {
     var c = document.documentElement.classList;
-    return c.contains("xtm-apk-quad") ? "4" : c.contains("xtm-apk-meters") ? "3m" : c.contains("xtm-apk-three") ? "3" : "2";
+    return c.contains("xtm-apk-quad") ? "4" : c.contains("xtm-apk-meters") ? "3m" : c.contains("xtm-apk-three") ? "3" : c.contains("xtm-apk-pod") ? "2p" : "2";
   }
   function setApkRacks(n) {
     var c = document.documentElement.classList;
+    c.toggle("xtm-apk-pod", n === "2p");
     c.toggle("xtm-apk-quad", n === "4");
     c.toggle("xtm-apk-three", n === "3" || n === "3m");
     c.toggle("xtm-apk-meters", n === "3m");
@@ -1818,10 +1834,22 @@
   }
   try {
     var apkSet = localStorage.getItem("xtm.apk.racks") || (localStorage.getItem("xtm.apk.quad") === "1" ? "4" : "2");
-    if (APK_RACK_SETS.indexOf(apkSet) > 0) setApkRacks(apkSet);
+    if (APK_RACK_SETS.indexOf(apkSet) > 0 || apkSet === "2p") setApkRacks(apkSet);
   } catch (e) {}
 
   function switchOrCycleTab(targetMode, ev) {
+    // Like.audio: APK.audio's orange, its two racks, the POD-22 over them; pushed again, the racks' theme rotates as
+    // APK.audio's does
+    if (targetMode === "like") {
+      var wasLike = isApkLayout() && apkRacks() === "2p";
+      var curL = "apk";
+      try { curL = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
+      setApkRacks("2p");
+      setApkLayout(true);
+      setMode(wasLike ? APK_RACKS[(APK_RACKS.indexOf(curL) + 1) % APK_RACKS.length] : "apk");
+      if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+      return;
+    }
     if (targetMode === "apk" && ev && (ev.ctrlKey || ev.metaKey)) {
       // CTRL + APK.audio: the next set of racks (from outside APK.audio: three)
       setApkRacks(isApkLayout() ? APK_RACK_SETS[(APK_RACK_SETS.indexOf(apkRacks()) + 1) % APK_RACK_SETS.length] : "3");
@@ -1839,8 +1867,8 @@
       var cur = "apk";
       try { cur = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
       var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(cur) + 1) % APK_RACKS.length] : "apk";
-      // a plain push is the two racks (CTRL + push: four)
-      if (!isApkLayout()) setApkRacks("2");
+      // a plain push is the two racks (CTRL + push: four); from Like.audio, APK.audio's own two racks again
+      if (!isApkLayout() || apkRacks() === "2p") { next = "apk"; setApkRacks("2"); }
       setApkLayout(true);
       setMode(next);
       if (typeof window.resetModeMeter === "function") window.resetModeMeter();

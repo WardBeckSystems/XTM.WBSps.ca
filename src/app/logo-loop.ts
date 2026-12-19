@@ -21,7 +21,7 @@ const modeOf = (b: HTMLElement) => /switchOrCycleTab\('([^']+)'/.exec(b.getAttri
 
 /** The theme showing, in switchOrCycleTab's names. */
 function modeNow(): string {
-  if (document.documentElement.classList.contains('xtm-apk-layout')) return 'apk';
+  if (document.documentElement.classList.contains('xtm-apk-layout')) return document.documentElement.classList.contains('xtm-apk-pod') ? 'like' : 'apk';
   const c = document.body.classList;
   if (c.contains('theme-wbs-ca')) return 'wbs-ca';
   if (c.contains('theme-wbs-dark')) return 'wbs-dark';
