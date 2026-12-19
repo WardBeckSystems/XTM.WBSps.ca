@@ -54,6 +54,9 @@ export function initLogoLoop(): void {
   if (keys.length < 2) return;
   const n = keys.length;
   box.classList.add('logo-loop');
+  // every other address over its logo, the rest under, so neighbours' long addresses never run into each other
+  // (user, 2026-12-19: "half the odd domain names above the logo even below")
+  keys.forEach((k, i) => k.classList.toggle('loop-up', i % 2 === 1));
   box.setAttribute('role', 'group');
   box.setAttribute('aria-roledescription', 'carousel');
   box.setAttribute('aria-label', 'Themes: drag or use the arrow keys to turn');

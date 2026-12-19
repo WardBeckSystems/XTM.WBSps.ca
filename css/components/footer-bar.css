@@ -465,6 +465,10 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 }
 .drawer-toggle-right.logo-loop > .footer-style-btn:hover { transform: translate(calc(-50% + var(--loop-x, 0px)), calc(-50% - 1px)) scale(var(--loop-s, 1)); }
 .drawer-toggle-right.logo-loop > .footer-style-btn svg { pointer-events: none; }
+/* the logos on one line, each address off it: under the logo, or over it on every other one (.loop-up, logo-loop.ts;
+   user, 2026-12-19: "half the odd domain names above the logo even below") */
+.drawer-toggle-right.logo-loop > .footer-style-btn .footer-btn-text { position: absolute; left: 50%; top: calc(100% - 2px); margin: 0; transform: translateX(-50%); }
+.drawer-toggle-right.logo-loop > .footer-style-btn.loop-up .footer-btn-text { top: auto; bottom: calc(100% + 1px); }
 /* if it glows it goes: the theme showing lit wherever it rides */
 .drawer-toggle-right.logo-loop > .loop-on svg { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }
 .drawer-toggle-right.logo-loop > .loop-on .footer-btn-text::before {
