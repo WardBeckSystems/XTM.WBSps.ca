@@ -156,7 +156,7 @@
     // of the page mccurdy radio related, ditto the MXL and Leitch")
     window.xtmSiteTitle = function() {
       var h = location.hostname;
-      if (/(^|\.)leitchclocks\.com$/i.test(h)) return "LEITCHclocks.com";
+      if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(h)) return "LEITCHclocks.com";
       if (/(^|\.)(mccurdyradio|mccurdy)\.(com|ca)$/i.test(h)) return "McCurdy Radio - XTM studio console, VU and PPM meters";
       if (/(^|\.)mediaexchangelayer\.com$/i.test(h)) return "MediaExchangeLayer.com - MXL audio, meters and timing";
       return "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
@@ -169,7 +169,7 @@
       var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
       var isWbsPs = m === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
       // leitchclocks.com is its own app: LEITCHclocks.com (user, 2026-12-17: "the new app should be called LEITCH CLOCKS.COM")
-      var isLeitchHost = /(^|\.)leitchclocks\.com$/i.test(host);
+      var isLeitchHost = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(host);
 
       var title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
       var icon = "favicon-wbs-dark.svg";
@@ -366,9 +366,31 @@
   <link rel="manifest" href="manifest.json" >
   <script>
     // leitchclocks.com installs as its own app, LEITCHclocks.com, with its own icon (manifest-leitch.json)
-    if (/(^|\.)leitchclocks\.com$/i.test(location.hostname)) {
+    if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname)) {
       var lm = document.querySelector('link[rel="manifest"]'); if (lm) lm.href = "manifest-leitch.json";
       var li = document.querySelectorAll('link[rel="icon"][type="image/png"], link[rel="apple-touch-icon"]'); for (var k = 0; k < li.length; k++) li[k].href = "icon-leitch-192.png";
+    }
+    // A pop-out is an app of its own (user, 2026-12-19: "each module COULD be an application", "POP OUT AS APP ON
+    // PHONE"): its own manifest, named by the module or bucket, starting at this very address (the module or bucket
+    // alone), with the site's icon. Installed, it opens on that module; on a phone it lands on the home screen.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (!q.has('popout')) return;
+      var leitch = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname);
+      var name = (q.get('name') || 'XTM').toUpperCase();
+      q.delete('app');
+      var start = location.origin + location.pathname + '?' + q.toString() + location.hash;
+      var icon = function (n) { return new URL((leitch ? 'icon-leitch-' : 'icon-') + n + '.png', location.href).href; };
+      var m = { name: name, short_name: name.slice(0, 12), start_url: start, id: start, scope: location.origin + location.pathname,
+        display: 'standalone', background_color: '#050506', theme_color: leitch ? '#229ed9' : '#07080a',
+        icons: [{ src: icon(192), sizes: '192x192', type: 'image/png' }, { src: icon(512), sizes: '512x512', type: 'image/png' }] };
+      var lm = document.querySelector('link[rel="manifest"]');
+      if (lm) lm.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
+      addEventListener('DOMContentLoaded', function () { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = name; });
+    })();
+    // the LEITCH sites are the LEITCH app on an iPhone's home screen too
+    if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname) && !/[?&]popout/.test(location.search)) {
+      addEventListener('DOMContentLoaded', function () { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = 'LEITCHclocks.com'; });
     }
   </script>
   <meta name="theme-color" content="#07080a">
@@ -376,7 +398,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
-  <script type="module" crossorigin src="./assets/main-gDDc9UDS.js"></script>
+  <script type="module" crossorigin src="./assets/main-CRnnb2pD.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
   <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
   <link rel="modulepreload" crossorigin href="./assets/knob-drag-BL3E1W_a.js">
@@ -384,26 +406,26 @@
   <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
   <link rel="modulepreload" crossorigin href="./assets/lazy-options-Bnfe5AYM.js">
   <link rel="modulepreload" crossorigin href="./assets/visible-loop-DzxmXXIc.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-select-DhWZLb1_.js">
-  <link rel="modulepreload" crossorigin href="./assets/dot-step-CApPZJuS.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-D6ZLsUQ0.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-step--0eVwi2z.js">
   <link rel="modulepreload" crossorigin href="./assets/square-vu-zW8_caJR.js">
   <link rel="modulepreload" crossorigin href="./assets/board-parts-Can5vVtN.js">
   <link rel="modulepreload" crossorigin href="./assets/insert-panel-CGAFEHzP.js">
   <link rel="modulepreload" crossorigin href="./assets/mxl-square-1jRh6ToA.js">
   <link rel="modulepreload" crossorigin href="./assets/wbs-module-DHJCgqa7.js">
-  <link rel="modulepreload" crossorigin href="./assets/looks-PqZv-UOY.js">
-  <link rel="modulepreload" crossorigin href="./assets/web-ChKhy-gb.js">
-  <link rel="modulepreload" crossorigin href="./assets/audio-engine-sX0_Vvfm.js">
+  <link rel="modulepreload" crossorigin href="./assets/looks-XlT_Hdmo.js">
+  <link rel="modulepreload" crossorigin href="./assets/web-BQGoy_5M.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-D2CLIk6C.js">
   <link rel="modulepreload" crossorigin href="./assets/bpm-feed-CiSS2DtZ.js">
-  <link rel="modulepreload" crossorigin href="./assets/ams81-TO_e3MYS.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-CT2AMPQe.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-CF7sfQI0.js">
   <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
   <link rel="modulepreload" crossorigin href="./assets/faders-Bz9aTsqa.js">
   <link rel="modulepreload" crossorigin href="./assets/console-size-71Bu4xec.js">
-  <link rel="modulepreload" crossorigin href="./assets/lower-unit-switcher-BDQR_sn-.js">
+  <link rel="modulepreload" crossorigin href="./assets/lower-unit-switcher-BUzWm_uQ.js">
   <link rel="stylesheet" crossorigin href="./assets/looks-B5mbC33R.css">
   <link rel="stylesheet" crossorigin href="./assets/lower-unit-switcher-CRLd5wSR.css">
-    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-x2NwMEa_.css","apk":"./assets/theme-apk-cYzGXciB.css","wbs-uk":"./assets/theme-wbs-uk-RR5ZhGo-.css","leitch":"./assets/theme-leitch-rMak6gYv.css","mccurdy-dark":"./assets/theme-mccurdy-dark-enwyLCpc.css","mccurdy-light":"./assets/theme-mccurdy-light-xymX_Ifu.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-Wm93vWOa.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-FKhVuzKl.css";window.XTM_MAIN_CSS="./assets/main-CvE5xQuQ.css";xtmThemeCss(xtmBootSkin(),true);</script>
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-x2NwMEa_.css","apk":"./assets/theme-apk-cYzGXciB.css","wbs-uk":"./assets/theme-wbs-uk-BCTttWRr.css","leitch":"./assets/theme-leitch-5mYFOiGf.css","mccurdy-dark":"./assets/theme-mccurdy-dark-enwyLCpc.css","mccurdy-light":"./assets/theme-mccurdy-light-xymX_Ifu.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-uduGYKuc.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-FKhVuzKl.css";window.XTM_MAIN_CSS="./assets/main-BXvqmezU.css";xtmThemeCss(xtmBootSkin(),true);</script>
   </head>
 <body class="">
   <!-- The first Tab stop (#160): past the buckets' keys to the footer's view menu; the next Tab is its first group.
@@ -451,6 +473,8 @@
       <div class="meter-unit routing-unit" id="reftonesStage" style="display: none;"></div>
       <!-- Arpeggio: the M452M Bit Spitter arpeggio, an 8-channel song (moved here from the spitters by GeneratorsView) -->
       <div class="meter-unit routing-unit" id="arpeggioStage" style="display: none;"></div>
+      <!-- CBC: the CBC / Radio-Canada MXL test set (the Tap page's CBC bucket): the checks and the four red applications -->
+      <div class="meter-unit routing-unit" id="cbcStage" style="display: none;"></div>
       <div class="meter-unit routing-unit" id="cartsStage" style="display: none;"></div>
       <!-- Transmitters: one EBU DMF / MXL ring buffer per flow (moved here from the data tab by DataStreamView) -->
       <div class="meter-unit routing-unit" id="mxlStage" style="display: none;">
@@ -539,7 +563,7 @@
       <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
       <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
       <div class="meter-unit routing-unit" id="meinberg2Stage" style="display: none;"></div>
-      <!-- MEMBERS (the coffee cup filled): the named console's modules in a Eurorack builder (src/views/members) -->
+      <!-- PRESERVATIONALISTS (the coffee cup filled): the named console on the monitors (src/views/members) -->
       <div class="meter-unit routing-unit" id="membersStage" style="display: none;"></div>
       <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
       <div class="meter-unit" id="schematicStage" style="display: none;"></div>
@@ -797,7 +821,7 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">EQ</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewMembers" data-view="members" role="menuitemradio" aria-checked="false" title="MEMBERS: the named console, every module of it on Eurorack rows: drag, drop, add and remove like the EuroConsole builder; save it under its name"><span class="footer-view-led"></span><span class="footer-view-name">MEMBERS</span></button>
+          <button type="button" class="footer-view-btn" id="btnViewMembers" data-view="members" role="menuitemradio" aria-checked="false" title="PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a rack into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name"><span class="footer-view-led"></span><span class="footer-view-name">PRESERVATIONALISTS</span></button>
           <button type="button" class="footer-view-btn" id="btnViewSummingFx" data-view="summingfx" role="menuitemradio" aria-checked="false" title="SUMMING EQ · COMP: each sub-group's M462B equaliser, then its M466 compressor with its M466M meter">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">EQ · COMP</span>
@@ -822,9 +846,9 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">TIMER</span>
           </button>
-          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
+          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS AND TECHNOLOGIES: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
             <span class="footer-view-led"></span>
-            <span class="footer-view-name">LEITCH CLOCKS</span>
+            <span class="footer-view-name">LEITCH CLOCKS AND TECHNOLOGIES</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewTimeframe" data-view="timeframe" role="menuitemradio" aria-checked="false" title="TIME FRAME: the M752F TIME CODE FRAME (PTP readers, the NRC's NTP servers, two LTC readers compared, eight LTC generators) and the M752N GNSS / NTP COMPARE (the phone's satellite time and 1PPS against NTP)">
             <span class="footer-view-led"></span>
@@ -897,6 +921,10 @@
           <button type="button" class="footer-view-btn" id="btnViewArpeggio" data-view="arpeggio" role="menuitemradio" aria-checked="false" title="Arpeggio (M452M Bit Spitter arpeggio: an 8-channel song on its own flow and transmitter)">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">arpeggio</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCbc" data-view="cbc" role="menuitemradio" aria-checked="false" title="CBC: the CBC / Radio-Canada MXL test set: the MXL, SAP, PTP, SIP and Tap checks and the red TEST GENERATOR, FILE PLAYER, WEBRTC RECEIVER and MXL INFO">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">cbc</span>
           </button>
           <button type="button" class="footer-view-btn" id="btnViewCarts" data-view="carts" role="menuitemradio" aria-checked="false" title="CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each">
             <span class="footer-view-led"></span>
@@ -974,6 +1002,17 @@
               <line x1="12" y1="12" x2="21" y2="12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
             </svg>
             <span class="footer-btn-text apk-text">APK.audio</span>
+          </button>
+
+          <!-- Like.audio, after APK.audio (user, 2026-12-19: "Add Like.audio as a logo with a URL Like.audio", "two rows with a
+               meter and orange"): APK.audio's knob three times, its line stepping 9, 12, 3 o'clock; its look is APK.audio's
+               two orange buckets with the POD-22 bars over them (html.xtm-apk-pod) -->
+          <button type="button" class="footer-style-btn apk-btn like-btn" id="btnLike" title="Like.audio - Switch to the Like.audio style: two orange buckets under the POD-22 bars" onclick="event.stopPropagation(); switchOrCycleTab('like', event);">
+            <svg viewBox="0 0 72 24" width="54" height="18" class="apk-o" aria-hidden="true">
+              <g fill="#f4902c"><circle cx="12" cy="12" r="10.5"/><circle cx="36" cy="12" r="10.5"/><circle cx="60" cy="12" r="10.5"/></g>
+              <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="3" y2="12"/><line x1="36" y1="12" x2="36" y2="3"/><line x1="60" y1="12" x2="69" y2="12"/></g>
+            </svg>
+            <span class="footer-btn-text apk-text">Like.audio</span>
           </button>
 
           <!-- 5. MXL, the Media eXchange Layer (EBU / Linux Foundation DMF): the TAP's flows are MXL flows -->
@@ -1504,7 +1543,7 @@
           </div>
           <div class="drawer-row">
             <span class="drawer-label">Version</span>
-            <span class="build-stamp">v26.12.21</span>
+            <span class="build-stamp">v26.12.19</span>
           </div>
         </div>
       </div>
@@ -1727,7 +1766,9 @@
     var btnLeitchTechCa = document.getElementById("btnLeitchTechCa");
     if (btnLeitchTechCa) btnLeitchTechCa.setAttribute("aria-pressed", isLeitch ? "true" : "false");
     var apkOn = document.documentElement.classList.contains("xtm-apk-layout") ? "true" : "false";
-    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", apkOn); });
+    // (APK.audio lit in its own racks, Like.audio in its: html.xtm-apk-pod)
+    var likeOn = apkOn === "true" && document.documentElement.classList.contains("xtm-apk-pod");
+    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.classList.contains("like-btn") ? likeOn : apkOn === "true" && !likeOn)); });
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
@@ -1780,7 +1821,8 @@
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
     try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (e) {}
-    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    var pod = document.documentElement.classList.contains("xtm-apk-pod");
+    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(on && (b.classList.contains("like-btn") ? pod : !pod))); });
     // the switcher lays the racks out again (lower-unit-switcher.ts: leaving APK.audio gives the meters + LOUDNESS)
     window.dispatchEvent(new Event("xtm-apk-layout"));
   }
@@ -1788,12 +1830,14 @@
   // ctrl clicking it should make it a quad rack"; then: "ctrl clicking should cycle: first 3 racks; then three racks
   // with the XTM meter and the POD-22 shown; then quad"): 2 · 3 · 3 + meters · 4, round; kept per browser
   var APK_RACK_SETS = ["2", "3", "3m", "4"];
+  // Like.audio's set (its own logo, not in the CTRL round): "2p", the two racks with the POD-22 over them
   function apkRacks() {
     var c = document.documentElement.classList;
-    return c.contains("xtm-apk-quad") ? "4" : c.contains("xtm-apk-meters") ? "3m" : c.contains("xtm-apk-three") ? "3" : "2";
+    return c.contains("xtm-apk-quad") ? "4" : c.contains("xtm-apk-meters") ? "3m" : c.contains("xtm-apk-three") ? "3" : c.contains("xtm-apk-pod") ? "2p" : "2";
   }
   function setApkRacks(n) {
     var c = document.documentElement.classList;
+    c.toggle("xtm-apk-pod", n === "2p");
     c.toggle("xtm-apk-quad", n === "4");
     c.toggle("xtm-apk-three", n === "3" || n === "3m");
     c.toggle("xtm-apk-meters", n === "3m");
@@ -1801,10 +1845,22 @@
   }
   try {
     var apkSet = localStorage.getItem("xtm.apk.racks") || (localStorage.getItem("xtm.apk.quad") === "1" ? "4" : "2");
-    if (APK_RACK_SETS.indexOf(apkSet) > 0) setApkRacks(apkSet);
+    if (APK_RACK_SETS.indexOf(apkSet) > 0 || apkSet === "2p") setApkRacks(apkSet);
   } catch (e) {}
 
   function switchOrCycleTab(targetMode, ev) {
+    // Like.audio: APK.audio's orange, its two racks, the POD-22 over them; pushed again, the racks' theme rotates as
+    // APK.audio's does
+    if (targetMode === "like") {
+      var wasLike = isApkLayout() && apkRacks() === "2p";
+      var curL = "apk";
+      try { curL = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
+      setApkRacks("2p");
+      setApkLayout(true);
+      setMode(wasLike ? APK_RACKS[(APK_RACKS.indexOf(curL) + 1) % APK_RACKS.length] : "apk");
+      if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+      return;
+    }
     if (targetMode === "apk" && ev && (ev.ctrlKey || ev.metaKey)) {
       // CTRL + APK.audio: the next set of racks (from outside APK.audio: three)
       setApkRacks(isApkLayout() ? APK_RACK_SETS[(APK_RACK_SETS.indexOf(apkRacks()) + 1) % APK_RACK_SETS.length] : "3");
@@ -1822,8 +1878,8 @@
       var cur = "apk";
       try { cur = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
       var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(cur) + 1) % APK_RACKS.length] : "apk";
-      // a plain push is the two racks (CTRL + push: four)
-      if (!isApkLayout()) setApkRacks("2");
+      // a plain push is the two racks (CTRL + push: four); from Like.audio, APK.audio's own two racks again
+      if (!isApkLayout() || apkRacks() === "2p") { next = "apk"; setApkRacks("2"); }
       setApkLayout(true);
       setMode(next);
       if (typeof window.resetModeMeter === "function") window.resetModeMeter();
@@ -1843,11 +1899,27 @@
     // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
     // you press the MXL logo all the text should change languages … FRENCH, GERMAN, DUTCH", "UKRAINIAN")
     if (isCurrent && targetMode === 'mxl' && typeof window.cycleLanguage === 'function') { window.cycleLanguage(); return; }
+    // LEITCH's logo pushed again: the plates' next colour (grey, cerulean, baby blue, cream: css/themes/leitch.css)
+    if (isCurrent && targetMode === 'leitch') { cycleLeitchPlate(); return; }
     if (isCurrent) { cycleWardBeckStyle(); return; }
     setApkLayout(false);
     if (targetMode === 'mxl' && typeof window.resetLanguage === 'function') window.resetLanguage();
     setMode(targetMode);
     if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+  }
+
+  // the LEITCH plates, round; the cerulean (LEITCHclocks.com) is the plain one; kept per browser
+  var LEITCH_PLATES = ["blue", "baby", "cream", "grey"];
+  function setLeitchPlate(p) {
+    if (p && p !== "blue") document.documentElement.setAttribute("data-leitch-plate", p);
+    else document.documentElement.removeAttribute("data-leitch-plate");
+  }
+  try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (e) {}
+  function cycleLeitchPlate() {
+    var now = document.documentElement.getAttribute("data-leitch-plate") || "blue";
+    var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];
+    setLeitchPlate(next);
+    try { localStorage.setItem("xtm.leitch.plate", next); } catch (e) {}
   }
 
   function cycleWardBeckStyle() {
