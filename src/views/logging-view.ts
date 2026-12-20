@@ -10,14 +10,14 @@ import { tapBase } from '../core/tap-base';
 
 /** The address of the TAP. */
 const DAEMON = tapBase();
-/** The poll interval of the log, in ms. */
-const POLL_MS = 2000;
+/** The poll interval of the log, in milliseconds. */
+const POLL_MILLISECONDS = 2000;
 /** The maximum number of log lines that the view keeps. Why: a long session must not fill the memory. */
 const KEEP = 1500;
 
-/** Escapes text for HTML. Why: log lines go into innerHTML. */
-const esc = (v: unknown) =>
-  String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language). Why: log lines go into innerHTML. */
+const escapeText = (value: unknown) =>
+  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * The view of the Logging tab.
@@ -26,7 +26,7 @@ const esc = (v: unknown) =>
  */
 export class LoggingView {
   /** The sequence number of the last line received. Why: the poll asks only for newer lines. */
-  private seq = 0;
+  private sequence = 0;
   private lines: string[] = [];
   private unwatch: (() => void) | null = null;
   private online: boolean | null = null;
@@ -34,11 +34,11 @@ export class LoggingView {
   private problemsOnly = false;
 
   /** Keeps the host element. Why: build() draws into it later. */
-  constructor(private el: HTMLElement) {}
+  constructor(private element: HTMLElement) {}
 
   /** Draws the tab, moves the export controls into it and starts the poll. Why: app.ts calls it once. */
   build(): this {
-    this.el.innerHTML = `
+    this.element.innerHTML = `
       <div class="wbs-bay lg-bay lg-logging" aria-label="Logging">
         <!-- the console's memory and the data export are SETTINGS ▸ MEMORY now (user, 2026-12-13: "many settings were
              lost"; src/app/settings-modules.ts) -->
@@ -56,16 +56,16 @@ export class LoggingView {
         <div class="lg-log" id="lgLog" role="log" aria-live="off"></div>
         </section>
       </div>`;
-    this.el.querySelector('#lgFilter')!.addEventListener('input', (e) => { this.filter = (e.target as HTMLInputElement).value.toLowerCase(); this.draw(); });
-    this.el.querySelector('#lgProblems')!.addEventListener('change', (e) => { this.problemsOnly = (e.target as HTMLInputElement).checked; this.draw(); });
-    const copy = this.el.querySelector('#lgCopy') as HTMLButtonElement;
+    this.element.querySelector('#lgFilter')!.addEventListener('input', (inputEvent) => { this.filter = (inputEvent.target as HTMLInputElement).value.toLowerCase(); this.draw(); });
+    this.element.querySelector('#lgProblems')!.addEventListener('change', (changeEvent) => { this.problemsOnly = (changeEvent.target as HTMLInputElement).checked; this.draw(); });
+    const copy = this.element.querySelector('#lgCopy') as HTMLButtonElement;
     copy.addEventListener('click', () => {
       const text = this.shown().join('\n') + '\n';
       const done = (ok: boolean) => { copy.textContent = ok ? 'copied' : 'copy failed'; setTimeout(() => { copy.textContent = 'copy'; }, 1500); };
       navigator.clipboard?.writeText(text).then(() => done(true), () => done(this.copyFallback(text))) ?? done(this.copyFallback(text));
     });
     // Poll only while the tab is on screen (lazy fast load: no poll at the start).
-    this.unwatch = shownEvery(this.el, POLL_MS, () => this.poll());
+    this.unwatch = shownEvery(this.element, POLL_MILLISECONDS, () => this.poll());
     return this;
   }
 
@@ -78,17 +78,17 @@ export class LoggingView {
   /** Gets the new log lines from the TAP. Why: the log is live. */
   private async poll(): Promise<void> {
     try {
-      const r = await fetch(`${DAEMON}/api/log?since=${this.seq}`, { cache: 'no-store' });
-      if (!r.ok) throw new Error(String(r.status));
-      const d = await r.json();
-      if (typeof d.seq === 'number' && d.seq < this.seq) this.lines = []; // The TAP started again.
-      this.seq = d.seq ?? this.seq;
-      const fresh: string[] = d.lines ?? [];
+      const response = await fetch(`${DAEMON}/api/log?since=${this.sequence}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(String(response.status));
+      const reply = await response.json();
+      if (typeof reply.seq === 'number' && reply.seq < this.sequence) this.lines = []; // The TAP started again.
+      this.sequence = reply.seq ?? this.sequence;
+      const fresh: string[] = reply.lines ?? [];
       if (fresh.length || this.online !== true) {
         this.lines.push(...fresh);
         if (this.lines.length > KEEP) this.lines.splice(0, this.lines.length - KEEP);
         this.online = true;
-        this.setStatus(d.file);
+        this.setStatus(reply.file);
         this.draw(fresh.length > 0);
       }
     } catch {
@@ -98,20 +98,20 @@ export class LoggingView {
 
   /** Shows the TAP chip and the log file name, or "offline". Why: the user must see if the log is live. */
   private setStatus(file?: string): void {
-    const s = this.el.querySelector('#lgStatus');
-    if (!s) return;
-    s.innerHTML = this.online
-      ? `<span class="pg-chip pg-chip-on"><i></i>TAP</span><span class="pg-iface">${esc(file || '')}</span>`
+    const statusElement = this.element.querySelector('#lgStatus');
+    if (!statusElement) return;
+    statusElement.innerHTML = this.online
+      ? `<span class="pg-chip pg-chip-on"><i></i>TAP</span><span class="pg-iface">${escapeText(file || '')}</span>`
       : `<span class="pg-chip pg-chip-err"><i></i>TAP</span><span class="pg-iface">offline: no log to show</span>`;
   }
 
   /** Gives the raw lines that pass the filter and "warnings only". Why: draw() and copy use the same lines. */
   private shown(): string[] {
-    const lvl = (l: string) => (l.includes(' ERROR [') ? 'err' : l.includes(' WARN  [') ? 'warn' : 'info');
-    return this.lines.filter((l) => (!this.problemsOnly || lvl(l) !== 'info') && (!this.filter || l.toLowerCase().includes(this.filter)));
+    const levelOf = (line: string) => (line.includes(' ERROR [') ? 'err' : line.includes(' WARN  [') ? 'warn' : 'info');
+    return this.lines.filter((line) => (!this.problemsOnly || levelOf(line) !== 'info') && (!this.filter || line.toLowerCase().includes(this.filter)));
   }
 
-  /** Copies text with a hidden textarea and execCommand. Why: the Clipboard API refuses outside a secure context. */
+  /** Copies text with a hidden textarea and execCommand. Why: the Clipboard API (Application Programming Interface) refuses outside a secure context. */
   private copyFallback(text: string): boolean {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -126,21 +126,21 @@ export class LoggingView {
 
   /** Draws the shown lines and keeps the scroll at the end. Why: the poll and the filters call it. */
   private draw(grew = false): void {
-    const box = this.el.querySelector('#lgLog') as HTMLElement | null;
+    const box = this.element.querySelector('#lgLog') as HTMLElement | null;
     if (!box) return;
     // Do not remove a selection that the user makes. New lines wait until the selection is clear.
-    const sel = window.getSelection();
-    if (grew && sel && !sel.isCollapsed && sel.anchorNode && box.contains(sel.anchorNode)) return;
+    const selection = window.getSelection();
+    if (grew && selection && !selection.isCollapsed && selection.anchorNode && box.contains(selection.anchorNode)) return;
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
-    const lvl = (l: string) => (l.includes(' ERROR [') ? 'err' : l.includes(' WARN  [') ? 'warn' : 'info');
+    const levelOf = (line: string) => (line.includes(' ERROR [') ? 'err' : line.includes(' WARN  [') ? 'warn' : 'info');
     const rows = this.shown();
-    box.innerHTML = rows.map((l) => {
-      // Split "2026-11-24T13:15:37.664Z INFO  [start] text" into time, area and text.
-      const m = /^(\S+)\s+(\w+)\s+\[([^\]]*)\]\s?(.*)$/.exec(l);
-      if (!m) return `<div class="lg-line">${esc(l)}</div>`;
-      const t = new Date(m[1]);
-      const hms = isNaN(t.getTime()) ? m[1] : t.toLocaleTimeString([], { hour12: false });
-      return `<div class="lg-line lg-${lvl(l)}"><span class="lg-t" title="${esc(m[1])}">${esc(hms)}</span><span class="lg-area">${esc(m[3])}</span>${esc(m[4])}</div>`;
+    box.innerHTML = rows.map((line) => {
+      // Split `"2026-11-24T13:15:37.664Z INFO  [start] text"` into time, area and text.
+      const match = /^(\S+)\s+(\w+)\s+\[([^\]]*)\]\s?(.*)$/.exec(line);
+      if (!match) return `<div class="lg-line">${escapeText(line)}</div>`;
+      const time = new Date(match[1]);
+      const hms = isNaN(time.getTime()) ? match[1] : time.toLocaleTimeString([], { hour12: false });
+      return `<div class="lg-line lg-${levelOf(line)}"><span class="lg-t" title="${escapeText(match[1])}">${escapeText(hms)}</span><span class="lg-area">${escapeText(match[3])}</span>${escapeText(match[4])}</div>`;
     }).join('');
     if (atEnd || !grew) box.scrollTop = box.scrollHeight;
   }

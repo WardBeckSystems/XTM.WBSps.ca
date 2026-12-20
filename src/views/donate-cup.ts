@@ -14,7 +14,7 @@
 
 import { configManager } from '../config/config-manager';
 
-/** Where an offer of hardware, software or documentation goes: a new issue on the society's repo, its kind filled in. */
+/** Where an offer of hardware, software or documentation goes: a new issue on the society's repository, its kind filled in. */
 const offer = (kind: string): string =>
   `https://github.com/WardBeckSystems/preservation-society/issues/new?title=${encodeURIComponent(`Donation: ${kind}`)}` +
   `&body=${encodeURIComponent(`I would like to donate ${kind} to the WBSps preservation society.\n\nWhat it is:\n\nWhere it is:\n`)}`;
@@ -22,12 +22,12 @@ const offer = (kind: string): string =>
 /** The society's PayPal page. Why: a gift of money and a mug are both paid there. */
 export const PAYPAL = 'https://paypal.me/APKaudio';
 
-/** A bug report: a new issue on the XTM's repo, the version and the page filled in (user, 2026-12-19: "there should also
+/** A bug report: a new issue on the XTM (Ward-Beck XTM console)'s repository, the version and the page filled in (user, 2026-12-19: "there should also
  *  be a report a bug that goes to the git hub issues submission"). */
 const bug = (): string => {
-  const v = document.querySelector('.build-stamp')?.textContent?.trim() ?? '';
+  const version = document.querySelector('.build-stamp')?.textContent?.trim() ?? '';
   return `https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/new?labels=bug&title=${encodeURIComponent('Bug: ')}` +
-    `&body=${encodeURIComponent(`What happened:\n\nWhat I expected:\n\nSteps:\n1. \n\nVersion: ${v}\nPage: ${location.href}\nBrowser: ${navigator.userAgent}\n`)}`;
+    `&body=${encodeURIComponent(`What happened:\n\nWhat I expected:\n\nSteps:\n1. \n\nVersion: ${version}\nPage: ${location.href}\nBrowser: ${navigator.userAgent}\n`)}`;
 };
 
 /** The five ways to give. BUY A MUG: the user asked for it (user, 2026-12-16: "buy a mug should be an option and it should go to the pay pal as well"). */
@@ -48,16 +48,16 @@ export const CUP = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" s
   '<path d="M14 12c-2-2 2-3 0-6M19 12c-2-2 2-3 0-6M24 12c-2-2 2-3 0-6" stroke-width="1.6"/></g></svg>';
 
 /** The links of the four ways. Why: this card and the card of a held maker name (src/app/module-pop.ts) show them. */
-export const donateWays = (): string => [...WAYS, ['REPORT A BUG', bug()]].map(([name, href]) => `<a href="${esc(href)}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
+export const donateWays = (): string => [...WAYS, ['REPORT A BUG', bug()]].map(([name, href]) => `<a href="${escapeAttribute(href)}" data-way="${name}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('');
 /** Escapes an address for an attribute. Why: the bug report's body carries the page's address. */
-const esc = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const escapeAttribute = (value: string): string => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
 const TITLE = 'Make a donation to the WBSps preservation society';
 
 /** The key that keeps the cup away once it is full. */
 const FULL_KEY = 'xtm.cup.full';
-/** How long Ctrl + Alt and a held press take to fill the cup, in ms. */
-const FILL_MS = 5000;
+/** How long `Ctrl` + `Alt` and a held press take to fill the cup, in milliseconds. */
+const FILL_MILLISECONDS = 5000;
 /** True when the cup was filled: it begs no more. Kept in the browser's memory when it is allowed, else for the tab. */
 function cupFull(): boolean {
   try { return localStorage.getItem(FULL_KEY) === '1' || sessionStorage.getItem(FULL_KEY) === '1'; } catch { return false; }
@@ -71,27 +71,27 @@ export function markMember(): void {
   window.dispatchEvent(new Event('xtm-member'));
 }
 /**
- * MUGGLE MODE again: Ctrl + Alt and a click on the computer (the strip's CPU RAM LOAD SWAP or the cores in the cup's
+ * MUGGLE MODE again: `Ctrl` + `Alt` and a click on the computer (the strip's CPU (Central Processing Unit) RAM LOAD SWAP or the cores in the cup's
  * place) empties the cup. The member mark goes, the cup comes back to its place and begs again.
- * Why: the user asked for it (user, 2026-12-19: "CTRL + alt plus clicking the CPU should go back to the coffee cup
+ * Why: the user asked for it (user, 2026-12-19: "`CTRL` + `alt` plus clicking the CPU should go back to the coffee cup
  * muggle mode").
  */
 function emptyCup(): void {
   try { localStorage.removeItem(FULL_KEY); sessionStorage.removeItem(FULL_KEY); } catch { /* storage blocked */ }
   // the hidden cup is dropped: the view makes a new one, with its fill and its card, at the next frame
-  document.querySelectorAll('.wbs-cup').forEach((c) => { c.parentElement?.classList.remove('cup-gone'); c.remove(); });
+  document.querySelectorAll('.wbs-cup').forEach((cup) => { cup.parentElement?.classList.remove('cup-gone'); cup.remove(); });
   markMember();
 }
 let muggleWatch = false;
-/** Listens once, for the whole page, for Ctrl + Alt and a click on the computer. */
+/** Listens once, for the whole page, for `Ctrl` + `Alt` and a click on the computer. */
 function watchMuggle(): void {
   if (muggleWatch) return;
   muggleWatch = true;
-  addEventListener('click', (e) => {
-    if (!(e.ctrlKey && e.altKey) || !cupFull()) return;
-    if (!(e.target as Element | null)?.closest?.('.p22-51, .p22-cores')) return;
-    e.preventDefault();
-    e.stopPropagation();
+  addEventListener('click', (clickEvent) => {
+    if (!(clickEvent.ctrlKey && clickEvent.altKey) || !cupFull()) return;
+    if (!(clickEvent.target as Element | null)?.closest?.('.p22-51, .p22-cores')) return;
+    clickEvent.preventDefault();
+    clickEvent.stopPropagation();
     emptyCup();
   }, true);
 }
@@ -117,17 +117,17 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   cup.setAttribute('aria-label', TITLE);
   cup.innerHTML = CUP;
   wrap.appendChild(cup);
-  // Filled once (Ctrl + Alt and a 5 s hold; user, 2026-12-17: "it fills up and goes away no more begging"): the cup is
+  // Filled once (`Ctrl` + `Alt` and a 5 s hold; user, 2026-12-17: "it fills up and goes away no more begging"): the cup is
   // kept in the page, hidden, so the view does not make it again.
   markMember();
   watchMuggle();
   if (cupFull()) { cup.hidden = true; wrap.classList.add('cup-gone'); return cup; }
   let fill: ReturnType<typeof setTimeout> | undefined, filled = false;
   const drain = (): void => { clearTimeout(fill); if (!filled) cup.classList.remove('filling'); };
-  cup.addEventListener('pointerdown', (e) => {
-    if (!(e.ctrlKey && e.altKey)) return;
-    e.preventDefault();
-    cup.setPointerCapture?.(e.pointerId);
+  cup.addEventListener('pointerdown', (pointerEvent) => {
+    if (!(pointerEvent.ctrlKey && pointerEvent.altKey)) return;
+    pointerEvent.preventDefault();
+    cup.setPointerCapture?.(pointerEvent.pointerId);
     cup.classList.add('filling');
     fill = setTimeout(() => {
       filled = true;
@@ -135,9 +135,9 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
       markMember();
       cup.classList.add('full');
       setTimeout(() => { cup.hidden = true; wrap.classList.add('cup-gone'); document.querySelector('.wbs-cup-card')?.remove(); thanks(); }, 900);
-    }, FILL_MS);
+    }, FILL_MILLISECONDS);
   });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) cup.addEventListener(ev, drain);
+  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) cup.addEventListener(eventName, drain);
 
   // the shake: after the pointer rests 2.5 s, then every 7 s while it stays still (as on the site); none for reduced motion
   let idle: ReturnType<typeof setTimeout> | undefined;
@@ -155,35 +155,35 @@ export function donateCup(wrap: HTMLElement): HTMLElement {
   still();
 
   // a click always shows the message: the donation card with its ways and the fan-art word, never straight to PayPal
-  // (user, 2026-12-19: "the coffee cup should always display the message not right to pay pal"); Ctrl + Alt fills it instead
-  cup.addEventListener('click', (e) => { e.stopPropagation(); if (!(e.ctrlKey && e.altKey)) toggle(cup); });
+  // (user, 2026-12-19: "the coffee cup should always display the message not right to pay pal"); `Ctrl` + `Alt` fills it instead
+  cup.addEventListener('click', (clickEvent) => { clickEvent.stopPropagation(); if (!(clickEvent.ctrlKey && clickEvent.altKey)) toggle(cup); });
   return cup;
 }
 
 /**
  * The thanks for a filled cup, then the wall of fame (SETTINGS ▸ QUOTES). Why: the user asked for it (user, 2026-12-17:
- * "after the ctrl alt coffee cup it should thank them for the donation and take them to the wall of fame").
+ * "after the `ctrl` `alt` coffee cup it should thank them for the donation and take them to the wall of fame").
  */
 function thanks(): void {
-  const t = document.createElement('div');
-  t.className = 'wbs-cup-thanks';
-  t.setAttribute('role', 'status');
+  const tip = document.createElement('div');
+  tip.className = 'wbs-cup-thanks';
+  tip.setAttribute('role', 'status');
   // MEMBER MODE from here (user, 2026-12-19: "when the coffee cup is filled, call it member mode"; src/app/member-mode.ts)
-  t.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div><div class="wbs-cup-title">MEMBER MODE</div><div>Rest the mouse 10 s: the footer and the menus go, the console fills the screen.</div>' + FAN_ART;
-  document.body.appendChild(t);
+  tip.innerHTML = '<div class="wbs-cup-title">THANK YOU FOR YOUR DONATION</div><div>to the WBSps preservation society</div><div class="wbs-cup-title">MEMBER MODE</div><div>Rest the mouse 10 s: the footer and the menus go, the console fills the screen.</div>' + FAN_ART;
+  document.body.appendChild(tip);
   // then ENTER CONSOLE NAME: the console is saved under it in the TAP's database, like a project (user, 2026-12-17:
   // "there is a thank you and ENTER CONSOLE NAME", "this SHALL be a databased console"); then the wall of fame
-  const wall = (): void => { void import('../app/settings-modules').then((s) => s.showWallOfFame()); };
+  const wall = (): void => { void import('../app/settings-modules').then((settingsModules) => settingsModules.showWallOfFame()); };
   setTimeout(() => {
-    t.remove();
-    void Promise.all([import('./xtm/lib/dot-keyboard'), import('../config/consoles')]).then(([kb, db]) => kb.openDotKeyboard({
-      title: 'ENTER CONSOLE NAME', value: db.consoleName(), max: db.NAME_MAX,
-      done: (name) => { if (name.trim()) void db.saveConsole(name.trim()).then((err) => { if (err) console.warn('console', err); }); wall(); },
+    tip.remove();
+    void Promise.all([import('./xtm/lib/dot-keyboard'), import('../config/consoles')]).then(([keyboard, consoles]) => keyboard.openDotKeyboard({
+      title: 'ENTER CONSOLE NAME', value: consoles.consoleName(), max: consoles.NAME_MAX,
+      done: (name) => { if (name.trim()) void consoles.saveConsole(name.trim()).then((failure) => { if (failure) console.warn('console', failure); }); wall(); },
     }));
   }, 2600);
 }
 
-/** The donation card under the cup: the title, the ways and the fan-art word. A second click, Esc or a click outside
+/** The donation card under the cup: the title, the ways and the fan-art word. A second click, the Escape key or a click outside
  *  closes it. */
 export function toggle(cup: HTMLElement): void {
   const open = document.querySelector('.wbs-cup-card');
@@ -194,15 +194,15 @@ export function toggle(cup: HTMLElement): void {
   card.setAttribute('aria-label', TITLE);
   card.innerHTML = `<div class="wbs-cup-title">${TITLE}</div>` + donateWays() + FAN_ART;
   document.body.appendChild(card);
-  const r = cup.getBoundingClientRect();
-  card.style.top = `${Math.round(r.bottom + 6)}px`;
-  card.style.right = `${Math.max(6, Math.round(innerWidth - r.right))}px`;
-  const close = (ev: Event): void => {
-    if (ev instanceof KeyboardEvent && ev.key !== 'Escape') return;
-    if (ev.type === 'pointerdown' && card.contains(ev.target as Node)) return;
+  const box = cup.getBoundingClientRect();
+  card.style.top = `${Math.round(box.bottom + 6)}px`;
+  card.style.right = `${Math.max(6, Math.round(innerWidth - box.right))}px`;
+  const close = (closeEvent: Event): void => {
+    if (closeEvent instanceof KeyboardEvent && closeEvent.key !== 'Escape') return;
+    if (closeEvent.type === 'pointerdown' && card.contains(closeEvent.target as Node)) return;
     card.remove();
     removeEventListener('pointerdown', close, true); removeEventListener('keydown', close, true);
   };
   addEventListener('pointerdown', close, true); addEventListener('keydown', close, true);
-  card.addEventListener('click', (ev) => { if ((ev.target as HTMLElement).closest('a')) close(new Event('done')); });
+  card.addEventListener('click', (clickEvent) => { if ((clickEvent.target as HTMLElement).closest('a')) close(new Event('done')); });
 }

@@ -1,12 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The CINEMA rack (MONITORING ▸ CINEMA): the M419 Cinema Processor and its outputs (Cinema-Processor.WBSps.ca), then
- * the second rack, three M419B B-Chain EQs (B-Chain-EQ.WBSps.ca): FRONT, SURROUND, HEIGHTS of a 7.2.4 room (user,
- * 2026-12-13: the B-chain EQ its own module, its faders big enough to use without the magnifier).
+ * the second rack, three M419B B-Chain equalisers (B-Chain-EQ.WBSps.ca): FRONT, SURROUND, HEIGHTS of a 7.2.4 room (user,
+ * 2026-12-13: the B-chain equaliser its own module, its faders big enough to use without the magnifier).
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs). The M419's
  * view takes the M419B as a RackPart: this file hands the M419's state (its `eq`) to the M419B faces and turns their
- * faders by the drag law (src/modules/knob-drag.ts), sending POST /api/cinema {eq} and {flat}.
+ * faders by the drag law (src/modules/knob-drag.ts), sending `POST /api/cinema {eq}` and `{flat}`.
  *
  * Used by: src/app.ts (cinemaStage).
  */
@@ -18,68 +18,68 @@ import { toT, fromT } from '../modules/insert-rack';
 import { knobXf } from '../modules/insert-panel';
 
 /** The output each M419B shows (one of its group's), kept while the page is open. Why: the keys pick it. */
-const sel: Record<string, string> = Object.fromEntries(GROUPS.map((g) => [g.id, g.channels[0]!]));
+const pickedChannel: Record<string, string> = Object.fromEntries(GROUPS.map((group) => [group.id, group.channels[0]!]));
 /** The 31 gains of output `ch`. */
-const gains = (ch: string): number[] => cinema.m.eq[ch] ?? Array(BANDS).fill(0);
+const gains = (channel: string): number[] => cinema.m.eq[channel] ?? Array(BANDS).fill(0);
 /** When each fader last sent. Why: about 15 a second while dragged. */
 const last = new Map<string, number>();
 
 /** Gives the group id, the output and the band (0 … 30) of an M419B fader, or null. */
-function bandOf(knob: HTMLElement): { ch: string; b: number } | null {
-  const g = /^M419B\.(\w+)$/.exec(knob.dataset.irMod ?? '')?.[1], m = /^g(\d+)$/.exec(knob.dataset.irKey ?? '');
-  return g && m && sel[g] ? { ch: sel[g]!, b: +m[1]! - 1 } : null;
+function bandOf(knob: HTMLElement): { channel: string; band: number } | null {
+  const group = /^M419B\.(\w+)$/.exec(knob.dataset.irMod ?? '')?.[1], match = /^g(\d+)$/.exec(knob.dataset.irKey ?? '');
+  return group && match && pickedChannel[group] ? { channel: pickedChannel[group]!, band: +match[1]! - 1 } : null;
 }
 
 /** Moves fader `knob` to place `t` (0 … 1): its cap, its title, the state and the Tap (always when `done`). */
-function turn(knob: HTMLElement, t: number, done: boolean): void {
+function turn(knob: HTMLElement, place: number, done: boolean): void {
   const at = bandOf(knob);
   if (!at) return;
-  const k = fader(at.b), v = fromT(k, Math.max(0, Math.min(1, t)));
-  knob.querySelectorAll('.ir-rot').forEach((g) => g.setAttribute('transform', knobXf(toT(k, v), k)));
-  knob.title = `${at.ch} ${k.label} ${v.toFixed(1)} dB`;
-  knob.setAttribute('aria-valuenow', String(v));
-  (cinema.m.eq[at.ch] ??= Array(BANDS).fill(0))[at.b] = v;
-  const id = `${at.ch}.${at.b}`, now = performance.now();
+  const bandFader = fader(at.band), value = fromT(bandFader, Math.max(0, Math.min(1, place)));
+  knob.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', knobXf(toT(bandFader, value), bandFader)));
+  knob.title = `${at.channel} ${bandFader.label} ${value.toFixed(1)} dB`;
+  knob.setAttribute('aria-valuenow', String(value));
+  (cinema.m.eq[at.channel] ??= Array(BANDS).fill(0))[at.band] = value;
+  const id = `${at.channel}.${at.band}`, now = performance.now();
   if (!done && now - (last.get(id) ?? 0) < 66) return;
   last.set(id, now);
-  cinema.set({ eq: { [at.ch]: { [at.b + 1]: v } } });
+  cinema.set({ eq: { [at.channel]: { [at.band + 1]: value } } });
 }
 
 /** The M419B fader under an event, or null. */
-const faderAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('.ir-knob[data-ir-mod^="M419B."]');
+const faderAt = (pointerEvent: Event) => (pointerEvent.target as HTMLElement).closest<HTMLElement>('.ir-knob[data-ir-mod^="M419B."]');
 
 /** The three M419Bs as a part of the CINEMA view. */
 const bchain: RackPart = {
-  html: () => GROUPS.map((g, i) => m419bHtml(g, { sel: sel[g.id]!, gains: gains(sel[g.id]!), played: (n) => plays(cinema.m.format, n), online: cinema.online }, i === 0)).join(''),
-  click(e) {
-    const t = e.target as HTMLElement;
-    const k = t.closest<HTMLElement>('[data-bce-sel]');
-    if (k) { sel[k.dataset.bceMod!.slice(6)] = k.dataset.bceSel!; return true; }
-    const flat = t.closest<HTMLElement>('.ir-push[data-ir-key="flat"][data-ir-mod^="M419B."]');
+  html: () => GROUPS.map((group, groupIndex) => m419bHtml(group, { sel: pickedChannel[group.id]!, gains: gains(pickedChannel[group.id]!), played: (channelCount) => plays(cinema.m.format, channelCount), online: cinema.online }, groupIndex === 0)).join(''),
+  click(clickEvent) {
+    const target = clickEvent.target as HTMLElement;
+    const selectorKey = target.closest<HTMLElement>('[data-bce-sel]');
+    if (selectorKey) { pickedChannel[selectorKey.dataset.bceMod!.slice(6)] = selectorKey.dataset.bceSel!; return true; }
+    const flat = target.closest<HTMLElement>('.ir-push[data-ir-key="flat"][data-ir-mod^="M419B."]');
     if (flat) {
-      const ch = sel[flat.dataset.irMod!.slice(6)]!;
-      cinema.m.eq[ch] = Array(BANDS).fill(0);
-      cinema.set({ flat: ch });
+      const channel = pickedChannel[flat.dataset.irMod!.slice(6)]!;
+      cinema.m.eq[channel] = Array(BANDS).fill(0);
+      cinema.set({ flat: channel });
       return true;
     }
     return false;
   },
-  press(e) {
-    const knob = faderAt(e), at = knob && bandOf(knob);
+  press(pointerEvent) {
+    const knob = faderAt(pointerEvent), at = knob && bandOf(knob);
     if (!knob || !at) return false;
-    const k = fader(at.b);
-    knobDragT(e, knob, k, toT(k, gains(at.ch)[at.b] ?? 0), (t) => turn(knob, t, false), () => turn(knob, toT(k, gains(at.ch)[at.b] ?? 0), true));
+    const bandFader = fader(at.band);
+    knobDragT(pointerEvent, knob, bandFader, toT(bandFader, gains(at.channel)[at.band] ?? 0), (place) => turn(knob, place, false), () => turn(knob, toT(bandFader, gains(at.channel)[at.band] ?? 0), true));
     return true;
   },
-  wheel(e) {
-    const knob = faderAt(e), at = knob && bandOf(knob);
+  wheel(wheelEvent) {
+    const knob = faderAt(wheelEvent), at = knob && bandOf(knob);
     if (!knob || !at) return false;
-    e.preventDefault();
-    const k = fader(at.b), d = wheelT(e, k);
-    if (d) turn(knob, toT(k, gains(at.ch)[at.b] ?? 0) + d, true);
+    wheelEvent.preventDefault();
+    const bandFader = fader(at.band), change = wheelT(wheelEvent, bandFader);
+    if (change) turn(knob, toT(bandFader, gains(at.channel)[at.band] ?? 0) + change, true);
     return true;
   },
 };
 
 /** Mounts the CINEMA rack in `el`. Why: src/app.ts mounts it lazily when the rack first shows. */
-export const mountCinema = (el: HTMLElement): CinemaView => new CinemaView(el, [bchain]).build();
+export const mountCinema = (element: HTMLElement): CinemaView => new CinemaView(element, [bchain]).build();

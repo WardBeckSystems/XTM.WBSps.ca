@@ -9,7 +9,7 @@
  * Every player has its audio flux capacitor: the PL400 a stereo eye, the PL800 the eight-channel swim-lane eye of the S482.
  *
  * Why: the user asked for it (user, 2026-12-06: "I would like a rack under tones that plays these carts").
- * Why a separate file: this file joins three module repos into one view. app.ts uses it.
+ * Why a separate file: this file joins three module repositories into one view. app.ts uses it.
  * The TAP plays the carts (Cart-Library.WBSps.ca/rust, /api/carts). Without the TAP, the rack shows but no lamp is lit.
  */
 
@@ -28,10 +28,10 @@ import { shownFrames } from '../modules/visible-loop';
  * Why: the TONES tab shows this rack.
  */
 /** Draws an audio flux capacitor of a flow into a canvas (the data view's rings): stereo for a PL400, eight lanes for a PL800. */
-export interface CartEyes { stereo(cv: HTMLCanvasElement, flowId: string): void; quad(cv: HTMLCanvasElement, flowId: string): void }
+export interface CartEyes { stereo(canvas: HTMLCanvasElement, flowId: string): void; quad(canvas: HTMLCanvasElement, flowId: string): void }
 
-/** The time between two drawings of the eyes, in ms. Why: ten a second is smooth for a 15 s turn and cheap. */
-const EYE_MS = 100;
+/** The time between two drawings of the eyes, in milliseconds. Why: ten a second is smooth for a 15 s turn and cheap. */
+const EYE_MILLISECONDS = 100;
 
 export class CartsView {
   /** The cart state stamp of the last paint. Why: paint() skips the work when the state did not change. */
@@ -41,20 +41,20 @@ export class CartsView {
   /** The time of the last drawing of the eyes. */
   private eyeAt = 0;
   /** Keeps the host element and the drawer of the eyes (none without the data view). Why: build() draws into it later. */
-  constructor(private el: HTMLElement, private eyes?: CartEyes) {}
+  constructor(private element: HTMLElement, private eyes?: CartEyes) {}
 
   /** Draws the rack, connects the events and starts the paint loop. Why: app.ts calls it once. */
   build(): this {
     carts.onChange(() => this.render());
-    carts.watch(this.el);
+    carts.watch(this.element);
     loops.onChange(() => this.render());
-    loops.watch(this.el);
+    loops.watch(this.element);
     this.render();
-    this.el.addEventListener('click', (e) => this.click(e));
-    this.el.addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches('[data-pl-pick], [data-cl-pl-scr], [data-pl8-pick]')) { e.preventDefault(); (e.target as HTMLElement).click(); }
+    this.element.addEventListener('click', (clickEvent) => this.click(clickEvent));
+    this.element.addEventListener('keydown', (keyEvent) => {
+      if ((keyEvent.key === 'Enter' || keyEvent.key === ' ') && (keyEvent.target as HTMLElement).matches('[data-pl-pick], [data-cl-pl-scr], [data-pl8-pick]')) { keyEvent.preventDefault(); (keyEvent.target as HTMLElement).click(); }
     });
-    shownFrames(this.el, () => this.paint());
+    shownFrames(this.element, () => this.paint());
     return this;
   }
 
@@ -64,7 +64,7 @@ export class CartsView {
     this.loopStamp = -1;
     // Draw again only the modules that changed (src/modules/rack-patch.ts).
     // bucket 1: LIBRARY, PL400 #1-4, PL800 #1-2; bucket 2 starts at PL800 #3
-    patchRack(this.el, `<div class="wbs-bay carts-bay">${libraryHtml()}${Array.from({ length: MODS }, (_, m) => pl400Html(m)).join('')}${Array.from({ length: LOOP_MODS }, (_, m) => pl800Html(m, m === 2)).join('')}</div>`);
+    patchRack(this.element, `<div class="wbs-bay carts-bay">${libraryHtml()}${Array.from({ length: MODS }, (_, moduleIndex) => pl400Html(moduleIndex)).join('')}${Array.from({ length: LOOP_MODS }, (_, moduleIndex) => pl800Html(moduleIndex, moduleIndex === 2)).join('')}</div>`);
     this.paint();
   }
 
@@ -73,75 +73,75 @@ export class CartsView {
     this.paintEyes();
     if (loops.stamp !== this.loopStamp) {
       this.loopStamp = loops.stamp;
-      for (let m = 0; m < LOOP_MODS; m++) paintPl800(this.el, m);
+      for (let moduleIndex = 0; moduleIndex < LOOP_MODS; moduleIndex++) paintPl800(this.element, moduleIndex);
     }
     if (carts.stamp === this.stamp) return;
     this.stamp = carts.stamp;
-    paintLibrary(this.el);
-    for (let m = 0; m < MODS; m++) paintPl400(this.el, m);
+    paintLibrary(this.element);
+    for (let moduleIndex = 0; moduleIndex < MODS; moduleIndex++) paintPl400(this.element, moduleIndex);
   }
 
   /** Draws the audio flux capacitor of each player on screen, ten times a second. Why: the eyes turn on the clock, not on the TAP's answers. */
   private paintEyes(): void {
     const now = performance.now();
-    if (!this.eyes || now - this.eyeAt < EYE_MS) return;
+    if (!this.eyes || now - this.eyeAt < EYE_MILLISECONDS) return;
     this.eyeAt = now;
-    const fit = (cv: HTMLCanvasElement): boolean => {
-      const px = Math.round(cv.clientWidth * (window.devicePixelRatio || 1));
-      if (px && cv.width !== px) { cv.width = px; cv.height = px; }
-      return px > 0;
+    const fit = (canvas: HTMLCanvasElement): boolean => {
+      const pixels = Math.round(canvas.clientWidth * (window.devicePixelRatio || 1));
+      if (pixels && canvas.width !== pixels) { canvas.width = pixels; canvas.height = pixels; }
+      return pixels > 0;
     };
-    this.el.querySelectorAll<HTMLCanvasElement>('canvas[data-pl-eye]').forEach((cv) => {
-      const p = carts.s.modules[+cv.dataset.plEye!];
-      if (p && fit(cv)) this.eyes!.stereo(cv, p.flow);
+    this.element.querySelectorAll<HTMLCanvasElement>('canvas[data-pl-eye]').forEach((canvas) => {
+      const player = carts.s.modules[+canvas.dataset.plEye!];
+      if (player && fit(canvas)) this.eyes!.stereo(canvas, player.flow);
     });
-    this.el.querySelectorAll<HTMLCanvasElement>('canvas[data-pl8-eye]').forEach((cv) => {
-      const p = loops.s.modules[+cv.dataset.pl8Eye!];
-      if (p && fit(cv)) this.eyes!.quad(cv, p.flow);
+    this.element.querySelectorAll<HTMLCanvasElement>('canvas[data-pl8-eye]').forEach((canvas) => {
+      const player = loops.s.modules[+canvas.dataset.pl8Eye!];
+      if (player && fit(canvas)) this.eyes!.quad(canvas, player.flow);
     });
   }
 
   /** Handles a click: a cart pick, PLAY, LOOP or a screw. Why: each click becomes one command to the TAP. */
-  private click(e: Event): void {
-    if (libraryClick(e, () => this.render())) return;
-    const t = e.target as HTMLElement;
-    const pick = t.closest<HTMLElement>('[data-pl-pick]');
+  private click(clickEvent: Event): void {
+    if (libraryClick(clickEvent, () => this.render())) return;
+    const target = clickEvent.target as HTMLElement;
+    const pick = target.closest<HTMLElement>('[data-pl-pick]');
     if (pick) {
-      e.preventDefault();
+      clickEvent.preventDefault();
       if (dotMenuOpenFrom(pick)) { closeDotMenu(); return; }
       if (!carts.online) return;
-      const [m, c] = pick.dataset.plPick!.split(':').map(Number) as [number, number];
-      const cur = carts.s.modules[m]!.carts[c]!.track;
-      const choices = [{ value: '', label: '— EMPTY —' }, ...carts.s.library.map((x) => ({ value: x.path, label: x.name.toUpperCase().slice(0, 24), title: x.path }))];
-      openDotMenu(pick, choices, cur, (v) => { if (v !== cur) void carts.send({ assign: [m, c], track: v }); }, pick, `PL400 #${m + 1} cart ${c + 1}`);
+      const [moduleIndex, cartIndex] = pick.dataset.plPick!.split(':').map(Number) as [number, number];
+      const current = carts.s.modules[moduleIndex]!.carts[cartIndex]!.track;
+      const choices = [{ value: '', label: '— EMPTY —' }, ...carts.s.library.map((track) => ({ value: track.path, label: track.name.toUpperCase().slice(0, 24), title: track.path }))];
+      openDotMenu(pick, choices, current, (picked) => { if (picked !== current) void carts.send({ assign: [moduleIndex, cartIndex], track: picked }); }, pick, `PL400 #${moduleIndex + 1} cart ${cartIndex + 1}`);
       return;
     }
-    const pick8 = t.closest<HTMLElement>('[data-pl8-pick]');
+    const pick8 = target.closest<HTMLElement>('[data-pl8-pick]');
     if (pick8) {
-      e.preventDefault();
+      clickEvent.preventDefault();
       if (dotMenuOpenFrom(pick8)) { closeDotMenu(); return; }
       if (!loops.online) return;
-      const [m, f] = pick8.dataset.pl8Pick!.split(':').map(Number) as [number, number];
-      const cur = loops.s.modules[m]!.files[f]!.track;
+      const [moduleIndex, fileIndex] = pick8.dataset.pl8Pick!.split(':').map(Number) as [number, number];
+      const current = loops.s.modules[moduleIndex]!.files[fileIndex]!.track;
       // the folders first: one pick fills the rows from this one (a stem set of 8 tracks or more); then each file (a
       // multichannel file lays its channels on the next lanes)
-      const dirs = folders(loops.s.library).map((d) => ({ value: `dir:${d.path}`, label: `▸ ${d.path.toUpperCase().slice(-17)} ${d.n}`, title: `${d.path}: ${d.n} files on the rows from row ${f + 1}` }));
-      const choices = [{ value: '', label: '— EMPTY —' }, ...dirs, ...loops.s.library.map((x) => ({ value: x.path, label: `${x.name.toUpperCase().slice(0, 20)} ${x.ch}CH`, title: x.path }))];
-      openDotMenu(pick8, choices, cur, (v) => {
-        if (v.startsWith('dir:')) void loops.send({ assign_folder: [m, f], folder: v.slice(4) });
-        else if (v !== cur) void loops.send({ assign: [m, f], track: v });
-      }, pick8, `PL800 #${m + 1} row ${f + 1}`);
+      const folderChoices = folders(loops.s.library).map((folder) => ({ value: `dir:${folder.path}`, label: `▸ ${folder.path.toUpperCase().slice(-17)} ${folder.n}`, title: `${folder.path}: ${folder.n} files on the rows from row ${fileIndex + 1}` }));
+      const choices = [{ value: '', label: '— EMPTY —' }, ...folderChoices, ...loops.s.library.map((track) => ({ value: track.path, label: `${track.name.toUpperCase().slice(0, 20)} ${track.ch}CH`, title: track.path }))];
+      openDotMenu(pick8, choices, current, (picked) => {
+        if (picked.startsWith('dir:')) void loops.send({ assign_folder: [moduleIndex, fileIndex], folder: picked.slice(4) });
+        else if (picked !== current) void loops.send({ assign: [moduleIndex, fileIndex], track: picked });
+      }, pick8, `PL800 #${moduleIndex + 1} row ${fileIndex + 1}`);
       return;
     }
-    const b = t.closest<HTMLButtonElement>('button');
-    if (!b || b.disabled) return;
-    if (b.dataset.pl8Play) { void loops.send({ play: +b.dataset.pl8Play }); return; }
-    if (b.dataset.pl8Loop) { void loops.send({ loop: +b.dataset.pl8Loop }); return; }
-    if (b.dataset.pl8Rescan) { void loops.send({ rescan: true }); return; }
-    const id = (b.dataset.plPlay ?? b.dataset.plLoop)?.split(':').map(Number);
-    if (b.dataset.plPlay && id) { void carts.send({ play: id }); return; }
-    if (b.dataset.plLoop && id) { void carts.send({ loop: id }); return; }
-    if (b.dataset.plScrew) void carts.send({ screw: +b.dataset.plScrew });
+    const button = target.closest<HTMLButtonElement>('button');
+    if (!button || button.disabled) return;
+    if (button.dataset.pl8Play) { void loops.send({ play: +button.dataset.pl8Play }); return; }
+    if (button.dataset.pl8Loop) { void loops.send({ loop: +button.dataset.pl8Loop }); return; }
+    if (button.dataset.pl8Rescan) { void loops.send({ rescan: true }); return; }
+    const id = (button.dataset.plPlay ?? button.dataset.plLoop)?.split(':').map(Number);
+    if (button.dataset.plPlay && id) { void carts.send({ play: id }); return; }
+    if (button.dataset.plLoop && id) { void carts.send({ loop: id }); return; }
+    if (button.dataset.plScrew) void carts.send({ screw: +button.dataset.plScrew });
   }
 }
 
