@@ -57,6 +57,9 @@
 .pool-dot.pool-current { stroke: var(--pool-ink); stroke-width: 2.5; }
 .pool-dot.pool-sel { stroke: var(--pool-on); stroke-width: 3; }
 .pool-dot.pool-dim { opacity: 0.12; }
+/* a camera's tally from the PTZ engine (XTM #210): on air red, in preview green */
+.pool-dot.pool-tally-pgm { stroke: #e0202a; stroke-width: 2.5; }
+.pool-dot.pool-tally-pvw { stroke: #20c040; stroke-width: 2.5; }
 .pool-dot-name { fill: var(--pool-ink); font-size: 4.5px; text-anchor: middle; pointer-events: none; }
 .pool-side { flex: none; width: min(320px, 24vw); display: flex; flex-direction: column; border-left: 1px solid var(--pool-line); min-height: 0; }
 .pool-detail { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 12px; border-bottom: 1px solid var(--pool-line); }

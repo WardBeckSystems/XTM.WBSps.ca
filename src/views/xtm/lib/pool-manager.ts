@@ -38,12 +38,35 @@ async function routes(): Promise<Routes> {
   const r: Routes = { console: new Map(), racks: new Map(), tapes: new Map(), made: new Map(), rackList: [] };
   const base = tapBase();
   const get = async (p: string) => { try { return await (await fetch(`${base}${p}`, { cache: 'no-store' })).json(); } catch { return null; } };
-  const [f, k, sb, mx] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase'), get('/api/mxl')]);
+  const [f, k, sb, mx, pl, ptz] = await Promise.all([get('/api/faders'), get('/api/racks'), get('/api/statebase'), get('/api/mxl'), get('/api/plugins'), get('/api/ptz/cameras')]);
   // stopped: a flow of the TAP's own domain whose writer is gone, or that was never written (unborn)
   // the video flows of every domain, and the cameras among them (their kinds: V, C)
-  VIDEO.clear(); CAMERAS.clear();
-  for (const dm of Object.values((mx?.domains ?? {}) as Record<string, { flows?: { flow_id?: string; media_type?: string; label?: string }[] }>))
-    for (const x of dm.flows ?? []) if (x.flow_id && /^video\//.test(x.media_type ?? '')) (/\b(CAM|CAMERA|PTZ)\b/i.test(x.label ?? '') ? CAMERAS : VIDEO).add(x.flow_id);
+  VIDEO.clear(); CAMERAS.clear(); TALLY.clear(); DOMAIN.clear(); MXL_LABEL.clear();
+  // the cameras the PTZ engine knows name their flow (Tap apps/x-ptz GET /api/ptz/cameras), with their tally (XTM #210)
+  const ptzCams = ((ptz?.cameras ?? []) as { flow_id?: string | null; pgm?: boolean; pvw?: boolean }[]).filter((c) => c.flow_id);
+  for (const c of ptzCams) { CAMERAS.add(c.flow_id!); if (c.pgm || c.pvw) TALLY.set(c.flow_id!, c.pgm ? 'pgm' : 'pvw'); }
+  // what the video modules write (GET /api/plugins, each device's kind and writes): the TSG, the test player, the CG,
+  // the replay, the vision mixer, the multiviewer are video sources (XTM #209, #217); a camera module's are cameras
+  for (const p of (Array.isArray(pl) ? pl : []) as { devices?: { kind?: string; writes?: string[] }[] }[])
+    for (const d of p.devices ?? []) for (const w of d.writes ?? []) {
+      const id = w.replace(/^mxl:/, '');
+      if (/^camera/.test(d.kind ?? '')) CAMERAS.add(id);
+      else if (/^(video-(generator|player)|clip-player|vision-mixer|multiviewer|replay|graphics)/.test(d.kind ?? '')) VIDEO.add(id);
+    }
+  type MxlFlow = { flow_id?: string; media_type?: string; format?: string; label?: string; source_id?: string };
+  const domains = Object.entries((mx?.domains ?? {}) as Record<string, { label?: string; flows?: MxlFlow[] }>);
+  // a flow that shares its NMOS source with a camera's flow is that camera too (where the domain gives the source)
+  const camSources = new Set(domains.flatMap(([, dm]) => (dm.flows ?? []).filter((x) => x.flow_id && x.source_id && CAMERAS.has(x.flow_id)).map((x) => x.source_id!)));
+  for (const [key, dm] of domains) for (const x of dm.flows ?? []) {
+    if (!x.flow_id) continue;
+    if (x.label) MXL_LABEL.set(x.flow_id, x.label);
+    DOMAIN.set(x.flow_id, dm.label || key);
+    // video, not the ANC data (video/smpte291, format data: the captions and chat of domain-wbs-anc, XTM #212)
+    const video = /^video\//.test(x.media_type ?? '') && !/smpte291/.test(x.media_type ?? '') && !/format:data$/.test(x.format ?? '');
+    if (!video || CAMERAS.has(x.flow_id)) continue;
+    ((x.source_id && camSources.has(x.source_id)) || /\b(CAM|CAMERA|PTZ)\b/i.test(x.label ?? '') ? CAMERAS : VIDEO).add(x.flow_id);
+  }
+  for (const id of CAMERAS) VIDEO.delete(id);
   r.stopped = new Set(((mx?.domains?.[mx?.domain_id]?.flows ?? []) as { flow_id?: string; writer?: unknown; unborn?: boolean }[]).filter((x) => x.flow_id && (!x.writer || x.unborn)).map((x) => x.flow_id!));
   // the masking tapes of the console channels (the M470F's, kept in the TAP's statebase)
   for (const [ch, name] of Object.entries((sb?.values?.['xtm.faders.tapes'] ?? {}) as Record<string, string>)) if (String(name).trim()) r.tapes.set(+ch, String(name).trim().toUpperCase());
@@ -196,6 +219,12 @@ const GLYPHS: Record<string, [number, number][]> = {
   'VIDEO SOURCES': [[0, 0], [0.32, 0], [0.5, 0.58], [0.68, 0], [1, 0], [0.66, 1], [0.34, 1]],
   INTERCOM: [[0, 0], [1, 0], [1, 0.22], [0.66, 0.22], [0.66, 0.78], [1, 0.78], [1, 1], [0, 1], [0, 0.78], [0.34, 0.78], [0.34, 0.22], [0, 0.22]], // the panels, the super panels, the matrix ("I for INTERCOM")
   CAMERAS: [[0.25, 0], [1, 0], [1, 0.27], [0.36, 0.27], [0.3, 0.33], [0.3, 0.67], [0.36, 0.73], [1, 0.73], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
+  // XTM #215, #217, #220, #221 (proposed there): F the inserts, G the generators, N the received streams, R the router
+  'FILTERS + COMPRESSORS': [[0, 0], [1, 0], [1, 0.25], [0.34, 0.25], [0.34, 0.42], [0.85, 0.42], [0.85, 0.64], [0.34, 0.64], [0.34, 1], [0, 1]],
+  'TONES + TESTS': [[0.25, 0], [1, 0], [1, 0.25], [0.36, 0.25], [0.3, 0.31], [0.3, 0.69], [0.36, 0.75], [0.72, 0.75], [0.72, 0.62], [0.55, 0.62], [0.55, 0.42], [1, 0.42], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
+  'NETWORK + INPUTS': [[0, 1], [0, 0], [0.3, 0], [0.72, 0.6], [0.72, 0], [1, 0], [1, 1], [0.7, 1], [0.28, 0.4], [0.28, 1]],
+  // the R's counter is cut in from the stem (a slit of no width), so one polygon draws it and holds no bubble in it
+  ROUTER: [[0, 0], [0.72, 0], [1, 0.14], [1, 0.42], [0.8, 0.55], [1, 1], [0.7, 1], [0.5, 0.62], [0.3, 0.62], [0.3, 0.42], [0.64, 0.42], [0.7, 0.36], [0.7, 0.24], [0.64, 0.2], [0.3, 0.2], [0.3, 0.42], [0.3, 0.62], [0.3, 1], [0, 1]],
 };
 /** Gives the letter's polygon at half width `w` and half height `h` about (0, 0). */
 const glyphAt = (g: [number, number][], w: number, h: number): [number, number][] => g.map(([u, v]) => [(u - 0.5) * 2 * w, (v - 0.5) * 2 * h]);
@@ -278,7 +307,7 @@ function enclose(cs: { x: number; y: number; r: number }[], pad: number): { x: n
 const KINDS: [string, RegExp][] = [
   ['CAMERAS', /^wbs-(cam|ptz)-/],
   ['VIDEO SOURCES', /^wbs-(video|vid|tsg|vgen|cg|mv|replay)-/],
-  ['MICROPHONES', /^wbs-(coms-mic\d|mic\b|mic-)/], // the announcers' microphones (M7886): out of the INTERCOM, into their own M
+  ['MICROPHONES', /^wbs-(coms-mic\d|mic\b|mic-|flow-browser-mic)/], // the announcers' microphones (M7886): out of the INTERCOM, into their own M; the WEB BROWSER MIC (M470W) too (XTM #207, #219)
   ['EFFECTS', /^wbs-(cld|reverb|longdelay|rack-m465|rack-m423)/], // reverbs, the long delays, the CLD
   ['INTERCOM', /^wbs-(coms|matrix|paging)-/],
   ['FILTERS + COMPRESSORS', /^wbs-(rack-|faders-(g?filt|g?comp|g?ins)-)/],
@@ -287,7 +316,7 @@ const KINDS: [string, RegExp][] = [
   ['PLAYBACK', /^wbs-(carts|loops|cld|sprockets|cinema)/],
   ['TONES + TESTS', /^wbs-flow-(ref-tone|bit-spitter|\d+ch|shepard)/], // the Shepard diagonals too (they stood in OTHERS)
   ['SOUND CARDS', /^wbs-(tap-card|in-|out-)/],
-  ['COMPUTER', /^wbs-(flow-browser|flow-master|bt)/], // the browser, the system's own sound, Bluetooth, OBS (isObs)
+  ['COMPUTER', /^wbs-(flow-browser|flow-master|bt|captions-audio)/], // the browser, the system's own sound, Bluetooth, OBS (isObs), the C303 captioner's audio sent on (wbs-captions-audio, XTM #219)
   ['NETWORK + INPUTS', /^wbs-(rx|network|ndi)/],
   ['ROUTER', /^wbs-router/],
   ['PLACES', /^wbs-[a-z]+-(mix|zone)(-|$)/],
@@ -315,6 +344,12 @@ function asValues(r: Routes, values: Iterable<string>): Routes {
 
 /** The flows the MXL domains call video, and those of them that are cameras (filled by routes()). */
 const VIDEO = new Set<string>(), CAMERAS = new Set<string>();
+/** A camera's tally from the PTZ engine (pgm red, pvw green) by its flow. */
+const TALLY = new Map<string, 'pgm' | 'pvw'>();
+/** The label of the MXL domain each flow is in, and the flow's own MXL label (filled by routes()). */
+const DOMAIN = new Map<string, string>(), MXL_LABEL = new Map<string, string>();
+/** Tells if a flow id is a UUID (REAPER's tracks over the MXL bridge, the other MXL programs). */
+const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(id);
 /** Gives the kind of a flow (else its list's own group, else OTHERS). */
 const kindOf = (c: DotChoice): string => /^OBS /.test(c.label) ? 'COMPUTER' : /^M7886\b|\bANNOUNCER \d+ MIC/i.test(c.label) ? 'MICROPHONES' : CAMERAS.has(idOf(c.value)) ? 'CAMERAS' : VIDEO.has(idOf(c.value)) ? 'VIDEO SOURCES' : KINDS.find(([, re]) => re.test(idOf(c.value)))?.[0] ?? (c.group ? c.group.toUpperCase() : 'OTHERS');
 
@@ -635,15 +670,20 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
   // (the router's pickers add the writer's age and id to a name: "MASTER · 6m · mxl:…"; the details keep them)
   const bare = (l: string) => l.replace(/ · \d+[smhd]( · .*)?$/, '').replace(/\s*\([^()]*\)\s*$/, '').trim();
   const chOf = (l: string) => l.match(/\(([^()]*)\)\s*$/)?.[1] ?? '';
+  /** A flow's name: a bare UUID (an MXL flow a picker knows only by id) takes the flow's MXL label (XTM #223). */
+  const nameOf = (c: DotChoice): string => {
+    const id = idOf(c.value), n = bare(c.label);
+    return isUuid(id) && (n === id || n === c.value || isUuid(n)) ? MXL_LABEL.get(id) ?? c.label : c.label;
+  };
   const shortName = (s: Spot): string => {
-    let n = bare(s.c.label);
+    let n = bare(nameOf(s.c));
     const par = s.parent ? spots.get(s.parent) : undefined;
     if (par) {
-      const pb = bare(par.c.label);
+      const pb = bare(nameOf(par.c));
       if (n.toUpperCase().startsWith(pb.toUpperCase()) && n.length > pb.length) return n.slice(pb.length).replace(/^\./, '').replace(/\./g, ' › ').toUpperCase();
     }
     if (s.fam !== 'OTHER' && n.toUpperCase().startsWith(s.fam.toUpperCase())) n = n.slice(s.fam.length).trim();
-    return (n || bare(s.c.label)).replace(/\./g, ' › ').toUpperCase();
+    return (n || bare(nameOf(s.c))).replace(/\./g, ' › ').toUpperCase();
   };
   let fams: string[] = [];
   const colour = (f: string) => hue(Math.max(0, fams.indexOf(f)));
@@ -677,7 +717,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
         const dot = el('circle', { cx: x, cy, r: DOT, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(kindOf(c)), 'data-v': v, tabindex: 0 }, svg!);
         el('title', {}, dot).textContent = barred.has(v) ? `${c.label} — BARRED: ${barred.get(v)}` : c.label;
         if (barred.has(v)) el('line', { x1: x - DOT - 1.5, y1: cy + DOT + 1.5, x2: x + DOT + 1.5, y2: cy - DOT - 1.5, class: 'pool-bar' }, svg!);
-        const name = bare(c.label).toUpperCase();
+        const name = bare(nameOf(c)).toUpperCase();
         el('text', { x, y: cy + 16, class: 'pool-dot-name' }, svg!).textContent = name.length > 29 ? `${name.slice(0, 28)}…` : name;
         if (at(c)) el('text', { x, y: cy + 25, class: 'pool-dot-name pool-when' }, svg!).textContent = sayTime(at(c));
       });
@@ -745,6 +785,9 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
           const dot = el('circle', { cx: s.x, cy: s.y, r: s.r, class: `pool-dot${v === current ? ' pool-current' : ''}${v === selected ? ' pool-sel' : ''}${barred.has(v) ? ' pool-barred' : ''}${picked.includes(v) ? ' pool-picked' : ''}`, fill: colour(b.fam), 'data-v': v, tabindex: 0 }, lg);
           el('title', {}, dot).textContent = barred.has(v) ? `${s.c.label} — BARRED: ${barred.get(v)}` : s.c.label;
           // stopped: an octagon round it; a click opens its module
+          // a camera on air (red) or in preview (green), from the PTZ engine (XTM #210)
+          const tally = TALLY.get(idOf(v));
+          if (tally) dot.classList.add(`pool-tally-${tally}`);
           if (r.stopped?.has(idOf(v))) { dot.classList.add('pool-stopped'); el('polygon', { points: octagon(s.x, s.y, s.r + 3), class: 'pool-stop-ring' }, lg); }
           // barred: a bar across it (it would feed back)
           if (barred.has(v)) el('line', { x1: s.x - s.r - 1.5, y1: s.y + s.r + 1.5, x2: s.x + s.r + 1.5, y2: s.y - s.r - 1.5, class: 'pool-bar' }, lg);
@@ -885,7 +928,7 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
       ...(readTimes(TOUCHED_KEY)[idOf(v)] ? [['TOUCHED', esc(sayTime(readTimes(TOUCHED_KEY)[idOf(v)]!))] as [string, string]] : []),
       ['ID', `<code>${esc(v)}</code>`],
     ];
-    detail.innerHTML = `<h3>${esc(c.label)}</h3>${c.title ? `<p class="pool-title">${esc(c.title)}</p>` : ''}<dl>${rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
+    detail.innerHTML = `<h3>${esc(nameOf(c))}</h3>${c.title ? `<p class="pool-title">${esc(c.title)}</p>` : ''}<dl>${rows.map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('')}</dl>
       <button type="button" class="pool-select"${blocked(v) ? ' disabled' : ''}>${v === current ? 'SELECTED' : barred.has(v) ? 'BARRED: IT WOULD FEED BACK' : 'SELECT'}</button><button type="button" class="pool-add"${c.disabled ? ' disabled' : ''}>ADD / TAKE OUT</button>`;
     detail.querySelector('.pool-add')?.addEventListener('click', () => setPicked([v], !picked.includes(v)));
     detail.querySelector('.pool-select')?.addEventListener('click', () => choose(v));
@@ -1043,5 +1086,13 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     });
   }).catch(() => { /* a Tap without BCP-008 */ });
   void discover([...byValue.keys()].map(idOf)).then((t) => { seen = t; if (by === 'seen') draw(); show(selected); });
-  void routes().then((x) => { full = x; r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest); draw(); streams.redraw(); show(selected); markPicked(); });
+  void routes().then((x) => {
+    full = x; r = asValues(x, byValue.keys()); barred = feedbackSet(x, dest);
+    // PLUGINS + MXL: each domain its own group, by the domain's label, not the flows' UUIDs (XTM #223)
+    for (const c of byValue.values()) {
+      const d = DOMAIN.get(idOf(c.value));
+      if (d && isUuid(idOf(c.value)) && kindOf(c) === 'PLUGINS + MXL') { famOf.set(c.value, d.toUpperCase()); streamGroup.set(c.value, d.toUpperCase()); }
+    }
+    draw(); streams.redraw(); show(selected); markPicked();
+  });
 }
