@@ -1,0 +1,15 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+import{Y as e}from"./main-CNdhpXYN.js";var t=e=>e.replace(/[&<>"]/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`})[e]),n=new class{el=null;pinned=!1;shown=null;hideT=null;init(e){let t=e.querySelector(`#dbfsWatermarkCard`);t||(t=document.createElement(`div`),t.id=`dbfsWatermarkCard`,t.className=`ntp-receipt-card wm-card`,t.style.display=`none`,e.appendChild(t)),this.el=t,t.addEventListener(`click`,e=>e.stopPropagation()),t.addEventListener(`pointerenter`,()=>{this.hideT&&=(clearTimeout(this.hideT),null)}),t.addEventListener(`pointerleave`,()=>{this.pinned||this.hideLater()})}show(e,t,n,r){if(!this.el)return;this.hideT&&=(clearTimeout(this.hideT),null),this.shown!==e&&this.render(e),this.shown=e,this.el.style.display=`block`;let i=t-r.left+16;i+320>r.width-12&&(i=t-r.left-320-16),this.el.style.left=`${Math.max(12,Math.round(i))}px`,this.el.style.top=`${Math.max(12,Math.round(n-r.top+12))}px`}togglePin(e,t,n,r){this.pinned&&this.shown===e?this.hide(!0):(this.pinned=!0,this.show(e,t,n,r))}hide(e=!1){(!this.pinned||e)&&(this.pinned=!1,this.shown=null,this.el&&(this.el.style.display=`none`))}hideLater(e=250){this.pinned||(this.hideT&&clearTimeout(this.hideT),this.hideT=window.setTimeout(()=>this.hide(),e))}render(n){if(!this.el)return;let r=new Date(e.localMs(n)),i=n.offset_s==null?``:n.kind===`id3`?`PTS ${n.offset_s.toFixed(3)} s`:`${n.offset_s.toFixed(2)} s in`,a=(n.fields.length?n.fields:[n.code]).map((e,n)=>`<div class="ntp-receipt-row"><span class="ntp-lbl">${n+1}</span><span class="ntp-val mono wm-field">${t(e)}</span></div>`).join(``);this.el.innerHTML=`
+      <div class="ntp-card-header">
+        <div class="ntp-card-title-group">
+          <div class="ntp-card-badge wm-badge">NIELSEN · ${t(n.system)}</div>
+          <div class="ntp-card-id">${t(e.sourceName(n.watch))}</div>
+        </div>
+        <div class="ntp-card-actions"><button type="button" class="ntp-card-btn" data-wm="close" title="Close">✕</button></div>
+      </div>
+      <div class="ntp-card-body">
+        <div class="ntp-receipt-row"><span class="ntp-lbl">FOUND</span><span class="ntp-val mono">${r.toLocaleTimeString()}${i?` · `+i:``}${n.confidence==null?``:` · ${(n.confidence*100).toFixed(0)}%`}</span></div>
+        <div class="ntp-receipt-divider"></div>
+        ${a}
+      </div>
+      <div class="ntp-card-footer"><button type="button" class="ntp-action-btn" data-wm="copy">Copy JSON</button></div>`,this.el.querySelector(`[data-wm="close"]`)?.addEventListener(`click`,()=>this.hide(!0));let o=this.el.querySelector(`[data-wm="copy"]`);o?.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(JSON.stringify(n,null,2)),o.textContent=`Copied`}catch{o.textContent=`Error`}setTimeout(()=>{o.textContent=`Copy JSON`},1500)})}};export{n as watermarkCard};
