@@ -41,6 +41,31 @@ const faceOf = (folder: string) => FACES[`../../MXL-Video/${folder}/web/index.ts
 /** Tells if a bucket's folder is built (its key shows). */
 export const hasVideoBucket = (id: VideoBucketId): boolean => !!faceOf(VIDEO_BUCKETS.find((b) => b.id === id)!.folder);
 
+/** Tells if the look shows the video buckets: MXL, or Like.audio (APK.audio's layout with the POD-22, XTM #186). */
+const videoLook = (): boolean => {
+  const h = document.documentElement.classList;
+  return document.body.classList.contains('theme-mxl') || (h.contains('xtm-apk-layout') && h.contains('xtm-apk-pod'));
+};
+
+/**
+ * A look with no video (wbs-ca, wbs-uk, McCurdy, LEITCH …) never keeps a video bucket on a rack: the address's video
+ * views become the switcher's own fallbacks, ROUTER up top, MONITORING below (lower-unit-switcher.ts follows the
+ * address). Why: leaving MXL or Like.audio kept PTZ / CCU on the racks with no VIDEO key to leave them (#185, #186).
+ */
+function leaveVideo(): void {
+  if (videoLook()) return;
+  const [head = '', ...rest] = location.hash.slice(1).split('/');
+  const parts = head.split('+');
+  const isVideo = (s: string) => VIDEO_BUCKETS.some((b) => s.split('-')[0] === videoMode(b.id));
+  if (!parts.some((p, i) => isVideo(i === 0 ? p : p.slice(p.indexOf('=') + 1)))) return;
+  const out = parts.map((p, i) => {
+    if (i === 0) return isVideo(p) ? 'routing' : p;
+    const k = p.slice(0, p.indexOf('=') + 1);
+    return isVideo(p.slice(k.length)) ? `${k}${k === 'b=' ? 'monitoring' : 'routing'}` : p;
+  });
+  location.hash = [out.join('+'), ...rest].join('/');
+}
+
 /**
  * Puts each bucket's stage and its footer key in the page, and mounts the bucket the first time it shows.
  * Why at run time: the stages and keys follow the list above; one place to add a bucket.
@@ -49,9 +74,14 @@ export function initVideoBuckets(): void {
   document.documentElement.dataset.videoBuckets = String(VIDEO_BUCKETS.filter((b) => faceOf(b.folder)).length);
   // html.xtm-video-look while the MXL look shows: footer-bar.css shows VIDEO by it (a stylesheet outside css/themes/ may
   // not name a theme class: tools/check-themes.mjs)
-  const look = () => document.documentElement.classList.toggle('xtm-video-look', document.body.classList.contains('theme-mxl'));
+  const look = () => {
+    document.documentElement.classList.toggle('xtm-video-look', document.body.classList.contains('theme-mxl'));
+    leaveVideo();
+  };
   look();
   new MutationObserver(look).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  // (Like.audio is html.xtm-apk-layout + xtm-apk-pod: its switch on or off changes the html's classes)
+  new MutationObserver(leaveVideo).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   const stageAfter = document.getElementById('cbcStage');
   const keyAfter = document.getElementById('btnViewCbc');
   for (const b of VIDEO_BUCKETS) {
