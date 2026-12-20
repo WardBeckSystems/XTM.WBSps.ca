@@ -1,0 +1,27 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The NORCY rack (Norcy-Analyzer/web/index.ts): the M439 audio analyzer, one wide module. The face is its own
+   instrument in every look (brushed aluminium, smoked glass, red digits); the module round it wears the look. */
+.norcy-mod { gap: 4px; }
+.norcy-face { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.norcy-svg { width: 100%; height: 100%; display: block; }
+
+/* the seven-segment digits and the unit lamps: dark red glass, lit red */
+.norcy-digit [data-segment] { fill: #1f0a09; }
+.norcy-digit [data-segment].on { fill: #ff2a1f; }
+.norcy-lamp-text { fill: #2e1110; }
+.norcy-lamp-text.on { fill: #ff3a2c; }
+
+/* the keys: cream caps, a red lamp lit for the function in use; pushed, the cap goes down */
+.norcy-key, .norcy-jack, .norcy-line { cursor: pointer; }
+.norcy-key-well { fill: #6f6c64; }
+.norcy-key-cap { stroke: #8f8a7c; stroke-width: 0.8; }
+.norcy-key.norcy-pushed { transform: translateY(1.5px); }
+.norcy-key:focus-visible .norcy-key-cap, .norcy-jack:focus-visible circle:first-of-type { stroke: #b3141c; stroke-width: 2; }
+:is(.norcy-key, .norcy-jack, .norcy-line):focus { outline: none; }
+.norcy-led { fill: #5a1512; stroke: #2b0806; stroke-width: 0.8; }
+.norcy-led.on { fill: #ff2a1f; stroke: #ff9b8c; }
+.norcy-output-lens { fill: #3d0d0d; }
+.norcy-output-lens.on { fill: #ff2a1f; }
+
+/* LINE off: the window dark, every lamp out */
+.norcy-off .norcy-digit [data-segment], .norcy-off .norcy-lamp-text { fill: #1c0909; }

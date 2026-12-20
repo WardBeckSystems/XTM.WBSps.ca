@@ -78,6 +78,7 @@ export const VIEW_CSS = [
   { css: 'Sprockets.WBSps.ca/web/sprockets.css', directory: 'Sprockets.WBSps.ca/web' },
   { css: 'Scanalyzers.WBSps.ca/web/scanalyzers.css', directory: 'Scanalyzers.WBSps.ca/web' },
   { css: 'RTA.WBSps.ca/web/rta.css', directory: 'RTA.WBSps.ca/web' },
+  { css: 'Norcy-Analyzer/web/norcy.css', directory: 'Norcy-Analyzer/web' },
   { css: 'Transfer-Function.WBSps.ca/web/tf.css', directory: 'Transfer-Function.WBSps.ca/web' },
 ];
 

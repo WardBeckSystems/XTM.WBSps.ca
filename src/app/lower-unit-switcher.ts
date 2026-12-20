@@ -40,6 +40,8 @@
  * - matrix:     the MATRIX rack: the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus (Matrix-Mixer.WBSps.ca, #131)
  * - ltc:        the LTC rack: TC24 … TC100 timecode generators, UTC / COMPUTER / OFFSET (LTC.WBSps.ca)
  * - presence:   the PRESENCE rack: eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally (Signal-Presence.WBSps.ca)
+ * - analyzer:   the NORCY rack: the M439 audio analyzer (NORCY's 1120 AUDIO ANALYZER), level, frequency, THD+N (total harmonic
+ *               distortion plus noise), SINAD (signal to noise and distortion), S/N, a sine source and a sweep, in the browser (Norcy-Analyzer)
  * - timer:      the TIMER rack: the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC (Timer.WBSps.ca)
  * - clocks:     the LEITCH (Leitch Technology) CLOCKS rack: M752R | M752C-L LED clock | M752C-D desk clock | M752C-A analog clock | M752R
  *               (Studio-Clock.WBSps.ca); the first view on leitchclocks.com
@@ -248,7 +250,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'analyzer' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -327,6 +329,7 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   scanalyzers: { ids: ['scanalyzersStage'], display: 'block' },
   nielsen: { ids: ['nielsenStage'], display: 'block' },
   presence: { ids: ['presenceStage'], display: 'block' },
+  analyzer: { ids: ['analyzerStage'], display: 'block' },
   browser: { ids: ['browserStage'], display: 'block' },
   routing: { ids: ['routingStage'], display: 'block' },
   discovery: { ids: ['discoveryStage'], display: 'block' },
@@ -559,7 +562,9 @@ const GROUPS: readonly [string, readonly LowerUnitMode[]][] = [
   ['TONES', ['reftones', 'generators', 'arpeggio']],
   // LOGGING last (user, 2026-12-09: "the logging can move into the analyser tab")
   // PRESENCE: the M458S dead-air detectors (Signal-Presence.WBSps.ca, XTM#117), after NIELSEN
-  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'presence']],
+  // NORCY: the M439 audio analyzer (plan section 6, 2026-12-20), before PRESENCE, which stays last; its view is
+  // 'analyzer', not 'norcy': #norcy names the Norcy look
+  ['ANALYZERS', ['loudness', 'data', 'scanalyzers', 'nielsen', 'analyzer', 'presence']],
   // LOGIC: the block canvas over the commands and the API (docs/LOGIC.md)
   ['LOGIC', ['logic', 'touchpanel']],
   // SCHEMATIC (user, 2026-12-09: "the Schematics and logging needs to be a new group called Documentation"; logging since

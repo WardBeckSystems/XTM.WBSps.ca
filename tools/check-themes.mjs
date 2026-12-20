@@ -41,6 +41,7 @@ const THEMES = {
   'apk.css': ['theme-apk'],
   'wbs-uk.css': ['theme-wbs-uk'],
   'leitch.css': ['theme-leitch'],
+  'norcy.css': ['theme-norcy'],
   'mccurdy-ca.css': ['theme-mccurdy-dark'],
   'mccurdy-com.css': ['theme-mccurdy', 'theme-mccurdy-light'],
 };

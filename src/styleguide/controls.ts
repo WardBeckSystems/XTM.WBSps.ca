@@ -63,6 +63,7 @@ const THEMES: [string, string, string[]][] = [
   ['mccurdy-light', 'McCurdyRadio.com', ['theme-mccurdy']],
   ['wbs-uk', 'British Ward Beck', ['theme-wbs-uk']],
   ['leitch', 'LEITCHclocks.com', ['theme-leitch']],
+  ['norcy', 'NORCY', ['theme-norcy']],
 ];
 /** All the theme classes. Why: a theme change removes each of them first. */
 const ALL_THEME_CLASSES = THEMES.flatMap(([, , themeClasses]) => themeClasses);

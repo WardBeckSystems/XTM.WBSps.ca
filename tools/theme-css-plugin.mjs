@@ -46,6 +46,7 @@ export const THEMES = {
   apk: 'apk.css',
   'wbs-uk': 'wbs-uk.css',
   leitch: 'leitch.css',
+  norcy: 'norcy.css',
   'mccurdy-dark': 'mccurdy-ca.css',
   'mccurdy-light': 'mccurdy-com.css',
 };

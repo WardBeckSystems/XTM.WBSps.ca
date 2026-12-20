@@ -36,6 +36,8 @@ const WINDOW: Record<string, (centreLeft: number) => [number, number, number, nu
   'theme-wbs-ca': (centreLeft) => [centreLeft - 288, MYc - MH / 2, 576, 211],
   // British Ward Beck: the same Bakelite bezel (css/themes/wbs-uk.css is a copy of Ward-Beck.ca).
   'theme-wbs-uk': (centreLeft) => [centreLeft - 288, MYc - MH / 2, 576, 211],
+  // NORCY: the same Bakelite bezel (css/themes/norcy.css is a copy of Ward-Beck.ca).
+  'theme-norcy': (centreLeft) => [centreLeft - 288, MYc - MH / 2, 576, 211],
   // Ward-Beck.com: the thin modern rim (.modern-bezel): the whole window of the meter (its clip, meter-shell.ts xmcN).
   'theme-wbs-dark': (centreLeft) => [centreLeft - MW / 2, MYc - MH / 2, MW, MH],
   // LEITCHclocks.com: a copy of Ward-Beck.com, the same thin rim.

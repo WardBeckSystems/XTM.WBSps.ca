@@ -69,7 +69,7 @@ const ROWS: Record<string, Rows> = {
   selectSysAudioMode: { browser: ['TAB', 'AUDIO'], loopback: ['OS AUDIO', 'BRIDGE'], monitor: ['SCREEN', 'AUDIO'] },
   selectConsoleBackground: {
     'wbs-ca': ['WARDBECK', '.CA'], 'wbs-dark': ['WARDBECK', '.COM'], 'mccurdy-dark': ['MCCURDY', '.CA'], 'mccurdy-light': ['MCCURDY', '.COM'],
-    mxl: ['MXL'], apk: ['APK', 'AUDIO'], 'wbs-uk': ['BRITISH', 'WARDBECK'], leitch: ['LEITCH', 'CLOCKS'],
+    mxl: ['MXL'], apk: ['APK', 'AUDIO'], 'wbs-uk': ['BRITISH', 'WARDBECK'], leitch: ['LEITCH', 'CLOCKS'], norcy: ['NORCY'],
   },
   selectMeterStyle: { pimson: ['PIMSON', '42V400C'], fisam: ['FISAM', 'DIR 14'], wbs_m405: ['M405', 'S4 DIAL'], mccurdy_vu: ['MCCURDY', '0-100%'], mxl_square: ['MXL', 'SQUARE'] },
   selectVuBallistics: {

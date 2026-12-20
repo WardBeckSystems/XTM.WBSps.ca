@@ -32,7 +32,7 @@
        src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
   <script>
     (function () {
-      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch'];
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy'];
       var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
       var PARAMS = ['mode', 'console', 'theme'];
       /** The address name of a look, from that name or its file's name; null when it names no look. */
@@ -612,6 +612,8 @@
         <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
         <!-- PRESENCE (Signal-Presence.WBSps.ca): eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally -->
         <div class="meter-unit routing-unit" id="presenceStage" style="display: none;"></div>
+        <!-- NORCY (Norcy-Analyzer): the M439 audio analyzer, NORCY's 1120 AUDIO ANALYZER, one wide module -->
+        <div class="meter-unit routing-unit" id="analyzerStage" style="display: none;"></div>
         <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
 
       <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
@@ -922,6 +924,10 @@
             <span class="footer-view-led"></span>
             <span class="footer-view-name">NIELSEN</span>
           </button>
+          <button type="button" class="footer-view-btn" id="btnViewAnalyzer" data-view="analyzer" role="menuitemradio" aria-checked="false" title="NORCY: the M439 audio analyzer (NORCY 1120): level, frequency, THD+N, SINAD, S/N and RATIO through its filters, a sine source and a sweep, in the browser">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NORCY</span>
+          </button>
           <button type="button" class="footer-view-btn" id="btnViewPresence" data-view="presence" role="menuitemradio" aria-checked="false" title="PRESENCE: eight M458S Signal Presence Indicators: a flow silent for HOLD lights its lamp red, raises DEAD AIR and sets its IS-07 tally">
             <span class="footer-view-led"></span>
             <span class="footer-view-name">PRESENCE</span>
@@ -1183,6 +1189,7 @@
               <option value="apk">APK.audio</option>
               <option value="wbs-uk">British Ward Beck</option>
               <option value="leitch">LEITCHclocks.com</option>
+              <option value="norcy">NORCY</option>
             </select>
           </div>
           <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
@@ -1761,8 +1768,9 @@
     var isApk = mode === "apk"; // APK.audio: orange, two racks, no meters
     var isWbsUk = mode === "wbs-uk"; // British Ward Beck: blue-grey desk, fluted Neve/Marconi knobs (css/themes/wbs-uk.css)
     var isLeitch = mode === "leitch"; // LEITCHclocks.com: the studio clock, charcoal panels and red LEDs (css/themes/leitch.css)
+    var isNorcy = mode === "norcy"; // NORCY: the audio analyzer, brushed aluminium, smoked glass, red digits (css/themes/norcy.css)
     // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
-    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
+    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && !isNorcy && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
 
     document.body.classList.toggle("theme-mccurdy", isMcLight);
     document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
@@ -1772,13 +1780,14 @@
     document.body.classList.toggle("theme-apk", isApk);
     document.body.classList.toggle("theme-wbs-uk", isWbsUk);
     document.body.classList.toggle("theme-leitch", isLeitch);
+    document.body.classList.toggle("theme-norcy", isNorcy);
     // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
-    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : "wbs-dark");
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : isNorcy ? "norcy" : "wbs-dark");
 
     // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
     // domain it's on"); the look picks only the favicon
     document.title = window.xtmSiteTitle();
-    var favHref = isLeitch ? "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    var favHref = isLeitch ? "favicon-leitch.svg" : isNorcy ? "favicon-norcy.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
     var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
     if (appFav) appFav.href = favHref;
 
@@ -1806,7 +1815,7 @@
 
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : "#07080a")))));
+      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : (isNorcy ? "#c9cdd2" : "#07080a"))))));
       meta.setAttribute("content", themeColor);
     }
 
@@ -1850,7 +1859,7 @@
 
   // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
   // the racks through these themes
-  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch"];
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch", "norcy"];
   function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
   function setApkLayout(on) {
     document.documentElement.classList.toggle("xtm-apk-layout", on);
@@ -1937,6 +1946,7 @@
       (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
       (targetMode === 'wbs-uk' && document.body.classList.contains('theme-wbs-uk')) ||
       (targetMode === 'leitch' && document.body.classList.contains('theme-leitch')) ||
+      (targetMode === 'norcy' && document.body.classList.contains('theme-norcy')) ||
       (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
       (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
     // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time

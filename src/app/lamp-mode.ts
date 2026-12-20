@@ -78,6 +78,7 @@ export function updateConsoleBackground(selectConsoleBackground?: HTMLSelectElem
   else if (document.body.classList.contains('theme-apk')) selectConsoleBackground.value = 'apk';
   else if (document.body.classList.contains('theme-wbs-uk')) selectConsoleBackground.value = 'wbs-uk';
   else if (document.body.classList.contains('theme-leitch')) selectConsoleBackground.value = 'leitch';
+  else if (document.body.classList.contains('theme-norcy')) selectConsoleBackground.value = 'norcy';
   else if (document.body.classList.contains('theme-wbs-ca')) selectConsoleBackground.value = 'wbs-ca';
   else if (document.body.classList.contains('theme-mccurdy-dark')) selectConsoleBackground.value = 'mccurdy-dark';
   else if (document.body.classList.contains('theme-mccurdy')) selectConsoleBackground.value = 'mccurdy-light';

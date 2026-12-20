@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The seven looks by their address names (#faders/wbs-dark), and the theme files' names that a link may use instead.
+ * The looks by their address names (#faders/wbs-dark), and the theme files' names that a link may use instead.
  *
  * Why: each look had up to four names, and a link with the wrong one opened Ward-Beck.ca (#153). The table is in
  * docs/DESIGN.md §4. index.html holds the same list in its head (it runs before any module and rewrites the address to
@@ -10,7 +10,7 @@
  */
 
 /** The address name of each look: what applyMode takes and the address shows. */
-export const LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch'];
+export const LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch', 'norcy'];
 /** A theme file's name that is not the address name → the address name. */
 export const LOOK_ALIASES: Record<string, string> = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
 
