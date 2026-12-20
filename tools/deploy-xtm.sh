@@ -1,6 +1,9 @@
 #!/bin/bash
 # Deploys the XTM (xtm.wbsps.ca + ward-beck.ca) under a lock, commits the build and the WBSps.ca pointer, pushes all.
-# Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"]   (commit your own source changes and submodule pointers in XTM first)
+# Usage: tools/deploy-xtm.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"] [--minor "<why>"]
+# --minor "<why>": a minor revision: no module faces, looks, boards, set-labels or perf (minutes, not a quarter hour).
+# A small change is a minor revision by itself (deploylib/minor.py: up to 12 files / 400 lines since the last full
+# deploy, nothing of the build changed, a full one at least daily); --full runs every check anyway.   (commit your own source changes and submodule pointers in XTM first)
 # deploy.py tests every module's face on the build first and stops when one differs from its golden snapshot (#149);
 # --golden-ok "<why>" passes a change made on purpose, and the reason goes in the build's commit message.
 # deploy.py also stops unless CI (ci.yml) on HEAD is success (#181); --ignore-ci "<why>" uploads anyway, reason in the commit.
@@ -16,9 +19,10 @@ gate=()
 shift $(( $# > 0 ? 1 : 0 ))
 while [ $# -gt 0 ]; do
   case "$1" in
-    --golden-ok|--ignore-ci)
+    --golden-ok|--ignore-ci|--minor)
       [ -n "${2:-}" ] || { echo "$1 wants the reason: tools/deploy-xtm.sh \"<short what>\" $1 \"<why>\""; exit 2; }
       gate+=("$1" "$2"); shift 2 ;;
+    --full) gate+=("$1"); shift ;;
     *) echo "not an option: $1"; exit 2 ;;
   esac
 done

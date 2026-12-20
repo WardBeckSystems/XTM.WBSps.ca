@@ -652,6 +652,14 @@ def main():
     parser.add_argument("--ci-wait", type=float, default=30, metavar="MIN",
                         help="Before the upload, wait up to MIN minutes for a CI run still going (default 30)")
 
+    parser.add_argument("--minor", metavar="WHY", default=None,
+                        help="A minor revision (user, 2026-12-19: \"so many rebuilds for such a small change\", \"minor revision "
+                             "deployment\"): skip the heavy screenshot checks (module faces, looks, boards, set-labels) and the "
+                             "launch timings; the build, the source checks, the cards, the unit tests and the quick page checks "
+                             "still run. WHY goes in the build's commit message")
+    parser.add_argument("--full", action="store_true",
+                        help="A full deploy, every check, even when the change is small (by default a small change is a minor "
+                             "revision by itself: deploylib/minor.py)")
     parser.add_argument("--threads", type=int, default=threads_default(), metavar="N",
                         help=f"Chunks (checks) at once on this machine (default {threads_default()}: half the cores)")
     parser.add_argument("--lanes", type=int, default=4, metavar="N", help="FTPS connections uploading at once (default 4)")
@@ -671,6 +679,15 @@ def main():
         parser.error("--golden-ok wants the reason")
     if args.ignore_ci is not None and not args.ignore_ci.strip():
         parser.error("--ignore-ci wants the reason")
+    if args.minor is not None and not args.minor.strip():
+        parser.error("--minor wants the reason")
+    # a small change is a minor revision by itself (user, 2026-12-19: "yeah automagically minor changes...")
+    if args.minor is None and not args.full and not args.drive_only:
+        from deploylib.minor import decide
+        small, why = decide(HERE)
+        print(f"{'Minor revision' if small else 'Full deploy'} (by itself): {why}", flush=True)
+        if small:
+            args.minor = f"by itself: {why}"
 
     # `timeout` and a closed terminal end the deploy through the same clean-up as Ctrl-C
     def stop(n, _frame):
@@ -776,16 +793,22 @@ def deploy(args, live):
         if 'over the perf budget' in text:
             print("  ⚠ perf budget: over (a warning, the deploy goes on; see its log)", flush=True)
         return True
-    pool.submit(Chunk('module faces', fn=faces))
+    # a minor revision skips the heavy screenshot checks and the launch timings (--minor)
+    HEAVY = {'looks', 'boards', 'set-labels'}
+    if args.minor:
+        print(f"Minor revision ({args.minor}): skipping module faces, {', '.join(sorted(HEAVY))}, perf", flush=True)
+    else:
+        pool.submit(Chunk('module faces', fn=faces))
     if not args.no_local_ci:
         for c in build_chunks(HERE, stage):
-            pool.submit(c)
+            if not (args.minor and c.name in HEAVY):
+                pool.submit(c)
     results = pool.wait()
     # the launch timings, alone: one at a time on a quiet machine
     alone = Pool(1, scratch / "chunks", HERE)
-    if not args.no_perf:
+    if not args.no_perf and not args.minor:
         alone.submit(Chunk('perf budget', fn=perf))
-    if not args.no_local_ci:
+    if not args.no_local_ci and not args.minor:
         for c in alone_chunks(stage):
             alone.submit(c)
     results += alone.wait()
@@ -800,6 +823,8 @@ def deploy(args, live):
         sys.exit("❌ Stopped, nothing uploaded: " + ", ".join(f"{r.name} ({r.log})" for r in failed)
                  + ('' if args.ignore_ci else '\n   --ignore-ci "why" uploads anyway (not the module faces: see --golden-ok).'))
     message = golden['message']
+    if args.minor:
+        message += f"Minor revision: module faces, looks, boards, set-labels and perf not run: {args.minor}\n"
     if others:
         message += f"Local checks failed, uploaded anyway: {args.ignore_ci}\nChecks: {', '.join(r.name for r in others)}\n"
     if not args.dry_run and not ci_message and args.remote_ci:

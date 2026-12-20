@@ -2,7 +2,7 @@
 # Runs tools/deploy-xtm.sh in a terminal window of its own, outside the editor (user, 2026-12-19: "launches the deploy
 # in a new terminal outside of visual studio all the time"). The window shows every step, stays open at the end, and
 # lives on if the editor or the session that started it closes. Same arguments as deploy-xtm.sh.
-# Usage: tools/deploy-window.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"]
+# Usage: tools/deploy-window.sh "<short what>" [--golden-ok "<why>"] [--ignore-ci "<why>"] [--minor "<why>"]
 # The window is the task screen, tools/deploy-tui.py. The result line (DEPLOYED <version> / DEPLOY FAILED …) goes to
 # ~/.cache/xtm-deploy/deploy-last.result, for a session that waits on it; the whole output to deploy-window.out.
 set -u
