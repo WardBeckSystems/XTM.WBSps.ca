@@ -20,22 +20,22 @@ const FIELDS = 'input:not([name]):not([id]), select:not([name]):not([id]), texta
 /** The count of each base name given so far. Why: the second field with the same base gets "-2", so names stay unique. */
 const used = new Map<string, number>();
 
-/** Makes text safe for a name attribute (letters, digits, dots, hyphens; max. 48 characters). Why: labels can hold any text. */
-const slug = (s: string) => s.trim().replace(/[^A-Za-z0-9.]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+/** Makes text safe for a name attribute (letters, digits, dots, hyphens; at most 48 characters). Why: labels can hold any text. */
+const slug = (text: string) => text.trim().replace(/[^A-Za-z0-9.]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
 
 /** Gives the unique name for one field. Why: the name tells the field's job in the Issues panel and in form data. */
-function nameFor(el: Element): string {
-  const d = Array.from(el.attributes).find((a) => a.name.startsWith('data-') && !a.name.startsWith('data-dm'));
-  const base = slug(d ? `${d.name.slice(5)}${d.value ? `-${d.value}` : ''}` : el.getAttribute('aria-label') || el.className.toString().split(/\s+/)[0] || el.tagName.toLowerCase()) || el.tagName.toLowerCase();
-  const n = (used.get(base) ?? 0) + 1;
-  used.set(base, n);
-  return n === 1 ? base : `${base}-${n}`;
+function nameFor(element: Element): string {
+  const dataAttribute = Array.from(element.attributes).find((attribute) => attribute.name.startsWith('data-') && !attribute.name.startsWith('data-dm'));
+  const base = slug(dataAttribute ? `${dataAttribute.name.slice(5)}${dataAttribute.value ? `-${dataAttribute.value}` : ''}` : element.getAttribute('aria-label') || element.className.toString().split(/\s+/)[0] || element.tagName.toLowerCase()) || element.tagName.toLowerCase();
+  const count = (used.get(base) ?? 0) + 1;
+  used.set(base, count);
+  return count === 1 ? base : `${base}-${count}`;
 }
 
 /** Names `root` and each field without a name in it. Why: a view can add one field or a whole module at a time. */
 function nameAll(root: ParentNode): void {
   if (root instanceof Element && root.matches(FIELDS)) root.setAttribute('name', nameFor(root));
-  root.querySelectorAll(FIELDS).forEach((el) => el.setAttribute('name', nameFor(el)));
+  root.querySelectorAll(FIELDS).forEach((element) => element.setAttribute('name', nameFor(element)));
 }
 
 /**
@@ -46,8 +46,8 @@ function nameAll(root: ParentNode): void {
 export function installFormNames(): void {
   const start = () => {
     nameAll(document);
-    new MutationObserver((recs) => {
-      for (const r of recs) r.addedNodes.forEach((n) => { if (n.nodeType === 1) nameAll(n as Element); });
+    new MutationObserver((records) => {
+      for (const record of records) record.addedNodes.forEach((addedNode) => { if (addedNode.nodeType === 1) nameAll(addedNode as Element); });
     }).observe(document.documentElement, { childList: true, subtree: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

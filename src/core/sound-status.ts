@@ -14,7 +14,7 @@
 import { tapBase } from './tap-base';
 
 /** The time between two reads, in milliseconds. Why: the fault shows within 5 s (issue #50). */
-const EVERY_MS = 5000;
+const EVERY_MILLISECONDS = 5000;
 
 /** The fix that /api/sound sends: a title, the reason and the command options. */
 export interface SoundFix { title: string; why: string; options?: { label: string; note?: string; command: string }[] }
@@ -27,7 +27,7 @@ export interface SoundStatus {
   connected: boolean;
   /** The clients of the sound server now. */
   clients?: number | null;
-  /** The max. number of clients that the sound server accepts. */
+  /** The greatest number of clients that the sound server accepts. */
   max_clients?: number | null;
   near_limit?: boolean;
   /** The other TAP processes that still run (each holds clients). */
@@ -36,7 +36,7 @@ export interface SoundStatus {
 }
 
 /** A listener: the state, or null for no TAP. */
-type Listener = (s: SoundStatus | null) => void;
+type Listener = (soundStatus: SoundStatus | null) => void;
 
 /** All listeners. */
 const listeners = new Set<Listener>();
@@ -50,24 +50,24 @@ let hooked = false;
 /** Reads GET /api/sound once and tells each listener. Why: the timer and a return of the tab call it. */
 async function read(): Promise<void> {
   if (document.hidden || !listeners.size) return;
-  let s: SoundStatus | null = null;
+  let soundStatus: SoundStatus | null = null;
   try {
-    const r = await fetch(`${tapBase()}/api/sound`, { cache: 'no-store' });
-    if (r.ok) {
-      const d = await r.json();
-      if (d && typeof d.ok === 'boolean') s = d as SoundStatus;
+    const response = await fetch(`${tapBase()}/api/sound`, { cache: 'no-store' });
+    if (response.ok) {
+      const answer = await response.json();
+      if (answer && typeof answer.ok === 'boolean') soundStatus = answer as SoundStatus;
     }
   } catch {
     // No TAP: null.
   }
-  last = s;
-  listeners.forEach((fn) => fn(s));
+  last = soundStatus;
+  listeners.forEach((listener) => listener(soundStatus));
 }
 
 /** Starts the read when the first listener comes. Why: no read runs for a page without a listener. */
 function start(): void {
   if (timer) return;
-  timer = window.setInterval(() => void read(), EVERY_MS);
+  timer = window.setInterval(() => void read(), EVERY_MILLISECONDS);
   if (!hooked) {
     hooked = true;
     document.addEventListener('visibilitychange', () => { if (!document.hidden && timer) void read(); });
@@ -80,12 +80,12 @@ function start(): void {
  *
  * Why: the prompt listens all the time; the face listens only while it shows (lazy off screen).
  */
-export function onSoundStatus(fn: Listener): () => void {
-  listeners.add(fn);
-  if (last !== undefined) fn(last);
+export function onSoundStatus(listener: Listener): () => void {
+  listeners.add(listener);
+  if (last !== undefined) listener(last);
   start();
   return () => {
-    listeners.delete(fn);
+    listeners.delete(listener);
     if (!listeners.size && timer) { clearInterval(timer); timer = 0; }
   };
 }

@@ -32,8 +32,8 @@ const LOCAL_TAP = `http://localhost:${TAP_PORT}`;
  */
 export function isTapPort(port: number): boolean {
   if (port === TAP_PORT) return true;
-  const n = port % 10;
-  return n >= 1 && n <= 8 && (port - n === 7880 || port - n === 7890);
+  const portDigit = port % 10;
+  return portDigit >= 1 && portDigit <= 8 && (port - portDigit === 7880 || port - portDigit === 7890);
 }
 
 /** The Server-Timing name that the Tap puts on each page it serves (Tap host/src/site.rs TAP_MARK). */
@@ -48,8 +48,8 @@ export const TAP_MARK = 'wbs-tap';
  */
 function markedByTap(): boolean {
   try {
-    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    return !!nav?.serverTiming?.some((t) => t.name === TAP_MARK);
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return !!navigation?.serverTiming?.some((timing) => timing.name === TAP_MARK);
   } catch { return false; }
 }
 

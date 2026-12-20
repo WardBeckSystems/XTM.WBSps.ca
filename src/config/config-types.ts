@@ -16,7 +16,7 @@ export type StorageConsentState = 'allowed' | 'session_only' | 'prompt';
 /** The localStorage key of the consent. Why: the consent itself must live in localStorage to last. */
 export const CONSENT_KEY = 'wbs_storage_consent';
 /** The storage key of the saved profile. Why: the page restores the meter from it at start. */
-export const CONFIG_STORAGE_KEY = 'wbs_console_config_profile';
+export const CONFIGURATION_STORAGE_KEY = 'wbs_console_config_profile';
 
 /**
  * One configuration profile: the XTM-4 meter's sections, and optionally the whole console.
@@ -24,7 +24,7 @@ export const CONFIG_STORAGE_KEY = 'wbs_console_config_profile';
  * Why: it is the shape of a .WBS file and of the saved profile. The sections console, ballistics, pod22 and scope
  * hold the meter. The fields browser and tap hold the rest of the console (config-whole.ts).
  */
-export interface WbsConsoleConfig {
+export interface WbsConsoleConfiguration {
   /** The page's own settings, by group (config-whole.ts). */
   browser?: import('./config-whole').WholeBrowser;
   /** The TAP's saved state, or null when the TAP is off (config-whole.ts). */

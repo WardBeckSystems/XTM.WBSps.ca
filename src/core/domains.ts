@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The DOMAINS of the console (its buckets: INPUTS … LOGIC) and the SHAPE of each: an emblem built from simple parts, a
- * disc in the centre and a ring of petals, the way a broadcast network's gem is built. No two are alike.
+ * round centre and a ring of petals, the way a broadcast network's gem is built. No two are alike.
  *
  * Why: user, 2026-12-19: "make each domain declare a shape of itself", "I want the domains to look like the CBC (Canadian Broadcasting Corporation) logo",
  * "I want that SVG (Scalable Vector Graphics) in the sdp", "the applications on the machine should declare themselves", "it's sort of the top
@@ -51,9 +51,9 @@ const PART: Record<Petal, string> = {
 
 /** Gives the SVG of domain `name`'s shape (as shape.rs Domain::svg), or '' for a name that is no domain. */
 export function domainSvg(name: string): string {
-  const s = DOMAIN_SHAPES[name.toUpperCase()];
-  if (!s) return '';
-  const [n, petal, col] = s;
-  const parts = Array.from({ length: n }, (_, i) => `<g transform="rotate(${(360 * i / n).toFixed(1)})">${PART[petal]}</g>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" aria-label="${name.toUpperCase()}"><g fill="${col}"><circle r="12"/>${parts}</g></svg>`;
+  const shape = DOMAIN_SHAPES[name.toUpperCase()];
+  if (!shape) return '';
+  const [petalCount, petal, colour] = shape;
+  const parts = Array.from({ length: petalCount }, (_, petalIndex) => `<g transform="rotate(${(360 * petalIndex / petalCount).toFixed(1)})">${PART[petal]}</g>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" aria-label="${name.toUpperCase()}"><g fill="${colour}"><circle r="12"/>${parts}</g></svg>`;
 }

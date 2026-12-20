@@ -7,7 +7,7 @@
  *
  * The format:
  * - Objects are indented, so that a person can read the file.
- * - A short value (max. LINE characters) stays on one line.
+ * - A short value (at most LINE characters) stays on one line.
  * - A list of plain values stays on one line.
  * - A value deeper than DEPTH stays on one line.
  * - Older YAML .WBS files still import.
@@ -15,7 +15,7 @@
  * Used by: src/config/config-manager.ts.
  */
 
-import type { WbsConsoleConfig } from './config-types';
+import type { WbsConsoleConfiguration } from './config-types';
 
 /** The lines at the top of each file. Why: a person who opens the file sees what it holds and which page reads it. */
 const ABOUT = [
@@ -26,37 +26,37 @@ const ABOUT = [
   'Compatible with: https://xtm.wbsps.ca/',
 ];
 
-/** The max. length of a value (as compact JSON (JavaScript Object Notation)) that stays on one line. Why: short objects read better on one line. */
+/** The greatest length of a value (as compact JSON (JavaScript Object Notation)) that stays on one line. Why: short objects read better on one line. */
 const LINE = 200;
-/** The max. depth with indents. Below it, all stays on one line. Why: LOGIC's Blockly chains nest dozens deep. */
+/** The greatest depth with indents. Below it, all stays on one line. Why: LOGIC's Blockly chains nest dozens deep. */
 const DEPTH = 5;
 
 /** True for a plain value (not an object, not a list). Why: plain values never need their own lines. */
-const flat = (v: unknown): boolean => v === null || typeof v !== 'object';
+const flat = (value: unknown): boolean => value === null || typeof value !== 'object';
 /** True for a list that stays on one line: plain values, or lists of plain values. Why: number lists (levels, pairs) stay short. */
-const inline = (a: unknown[]): boolean => a.every(v => flat(v) || (Array.isArray(v) && v.every(flat)));
+const inline = (list: unknown[]): boolean => list.every(value => flat(value) || (Array.isArray(value) && value.every(flat)));
 
 /**
  * Writes `v` as JSON with the indent `pad`, by the format rules above.
  *
  * Why: JSON.stringify gives one line or one value on each line. The file needs a mix of the two.
  */
-function write(v: unknown, pad: string): string {
-  if (v === undefined || typeof v === 'function') return 'null';
-  if (flat(v) || (v as { toJSON?: unknown }).toJSON) return JSON.stringify(v) ?? 'null';
-  const one = JSON.stringify(v);
-  if (one.length <= LINE || pad.length >= DEPTH * 2 || (Array.isArray(v) && inline(v))) return one;
+function write(value: unknown, pad: string): string {
+  if (value === undefined || typeof value === 'function') return 'null';
+  if (flat(value) || (value as { toJSON?: unknown }).toJSON) return JSON.stringify(value) ?? 'null';
+  const one = JSON.stringify(value);
+  if (one.length <= LINE || pad.length >= DEPTH * 2 || (Array.isArray(value) && inline(value))) return one;
   const inner = pad + '  ';
-  if (Array.isArray(v)) {
-    return '[\n' + v.map(x => inner + write(x, inner)).join(',\n') + '\n' + pad + ']';
+  if (Array.isArray(value)) {
+    return '[\n' + value.map(item => inner + write(item, inner)).join(',\n') + '\n' + pad + ']';
   }
-  const entries = Object.entries(v as Record<string, unknown>).filter(([, x]) => x !== undefined && typeof x !== 'function');
-  return '{\n' + entries.map(([k, x]) => inner + JSON.stringify(k) + ': ' + write(x, inner)).join(',\n') + '\n' + pad + '}';
+  const entries = Object.entries(value as Record<string, unknown>).filter(([, item]) => item !== undefined && typeof item !== 'function');
+  return '{\n' + entries.map(([key, item]) => inner + JSON.stringify(key) + ': ' + write(item, inner)).join(',\n') + '\n' + pad + '}';
 }
 
 /** Gives the text of a .WBS file for `config`, with the ABOUT lines first. Why: the export and the save write this text. */
-export function configToWbsJson(config: WbsConsoleConfig): string {
-  return write({ about: ABOUT, ...config }, '') + '\n';
+export function configurationToWbsJson(configuration: WbsConsoleConfiguration): string {
+  return write({ about: ABOUT, ...configuration }, '') + '\n';
 }
 
 /**
@@ -65,18 +65,18 @@ export function configToWbsJson(config: WbsConsoleConfig): string {
  * Why: the browser has no file system. A temporary link starts the download, and it is removed after 150 milliseconds.
  */
 export function downloadWbsText(content: string, customFilename?: string): void {
-  const dateStr = new Date().toISOString().slice(0, 10);
-  const filename = customFilename || `WBS-Console-Config-${dateStr}.WBS`;
+  const dateText = new Date().toISOString().slice(0, 10);
+  const filename = customFilename || `WBS-Console-Config-${dateText}.WBS`;
 
   const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
   setTimeout(() => {
-    document.body.removeChild(a);
+    document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }, 150);
 }
@@ -87,16 +87,16 @@ export function downloadWbsText(content: string, customFilename?: string): void 
  * Why: the import must accept old and new files, and must stop a file that has no meter sections. The YAML reader (45 kilobytes)
  * loads only for an older file: it was in the launch JS of every page (#157).
  */
-export async function parseWbsText(text: string): Promise<WbsConsoleConfig> {
-  const t = text.replace(/^﻿/, '').trimStart();
-  const loaded: unknown = t.startsWith('{') ? JSON.parse(t) : (await import('js-yaml')).load(t);
+export async function parseWbsText(text: string): Promise<WbsConsoleConfiguration> {
+  const trimmed = text.replace(/^﻿/, '').trimStart();
+  const loaded: unknown = trimmed.startsWith('{') ? JSON.parse(trimmed) : (await import('js-yaml')).load(trimmed);
   if (!loaded || typeof loaded !== 'object') {
     throw new Error('Invalid .WBS configuration file format.');
   }
-  const c = loaded as Partial<WbsConsoleConfig> & { about?: unknown };
-  if (!c.console && !c.ballistics && !c.scope) {
+  const candidate = loaded as Partial<WbsConsoleConfiguration> & { about?: unknown };
+  if (!candidate.console && !candidate.ballistics && !candidate.scope) {
     throw new Error('Unrecognized WBS configuration structure: missing console, ballistics, or scope blocks.');
   }
-  delete c.about;
-  return c as WbsConsoleConfig;
+  delete candidate.about;
+  return candidate as WbsConsoleConfiguration;
 }

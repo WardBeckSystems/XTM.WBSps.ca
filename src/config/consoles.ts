@@ -34,10 +34,10 @@ export async function saveConsole(name: string): Promise<string> {
   try { localStorage.setItem(NAME_KEY, name); } catch { /* none */ }
   const console = { tap, browser: browserSettings(tap) };
   try {
-    const r = await fetch(`${TAP}/api/consoles`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, console }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || d.error) return String(d.error || r.status);
-    try { localStorage.setItem(NAME_KEY, d.name ?? name); } catch { /* none */ }
+    const response = await fetch(`${TAP}/api/consoles`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, console }) });
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok || answer.error) return String(answer.error || response.status);
+    try { localStorage.setItem(NAME_KEY, answer.name ?? name); } catch { /* none */ }
     return '';
   } catch {
     return 'NO TAP: the console was not saved';
@@ -47,20 +47,20 @@ export async function saveConsole(name: string): Promise<string> {
 /** Gives the saved consoles, newest first ([] when the TAP is off). */
 export async function listConsoles(): Promise<ConsoleRow[]> {
   try {
-    const r = await fetch(`${TAP}/api/consoles`, { cache: 'no-store' });
-    return r.ok ? ((await r.json()).consoles ?? []) : [];
+    const response = await fetch(`${TAP}/api/consoles`, { cache: 'no-store' });
+    return response.ok ? ((await response.json()).consoles ?? []) : [];
   } catch { return []; }
 }
 
 /** Opens a saved console: the TAP's files, then the page settings; the page reloads. Gives '' or the error text. */
 export async function openConsole(name: string): Promise<string> {
   try {
-    const r = await fetch(`${TAP}/api/consoles?name=${encodeURIComponent(name)}`, { cache: 'no-store' });
-    const d = await r.json();
-    if (!r.ok || d.error) return String(d.error || r.status);
-    const c = d.console as { tap?: WholeTap; browser?: WholeBrowser };
-    const { error, reload } = await configManager.applyWhole({ tap: c.tap, browser: c.browser } as never);
-    try { localStorage.setItem(NAME_KEY, d.name ?? name); } catch { /* none */ }
+    const response = await fetch(`${TAP}/api/consoles?name=${encodeURIComponent(name)}`, { cache: 'no-store' });
+    const answer = await response.json();
+    if (!response.ok || answer.error) return String(answer.error || response.status);
+    const saved = answer.console as { tap?: WholeTap; browser?: WholeBrowser };
+    const { error, reload } = await configManager.applyWhole({ tap: saved.tap, browser: saved.browser } as never);
+    try { localStorage.setItem(NAME_KEY, answer.name ?? name); } catch { /* none */ }
     if (reload) setTimeout(() => location.reload(), 1500);
     return error;
   } catch {

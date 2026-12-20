@@ -9,7 +9,7 @@
  * Beside the meter's own sections, the file holds:
  * - browser: each setting that this page keeps (localStorage, or sessionStorage without consent), in groups:
  *   - racks: layout, tabs, pairs;
- *   - routes: ins and outs, monitoring, sound cards;
+ *   - routes: inputs and outputs, monitoring, sound cards;
  *   - selectors: the keys and pages of each module;
  *   - scribble: names and labels;
  *   - maskingTape: text, colour and the ink of the pencil;
@@ -22,7 +22,7 @@
  * Used by: src/config/config-manager.ts; config-types.ts imports its types.
  */
 
-import { CONSENT_KEY, CONFIG_STORAGE_KEY } from './config-types';
+import { CONSENT_KEY, CONFIGURATION_STORAGE_KEY } from './config-types';
 import { tapBase } from '../core/tap-base';
 
 /** The local TAP's address. Why: the TAP's saved state comes from, and goes back to, its /api/settings. */
@@ -38,8 +38,8 @@ const GROUPS: [string, RegExp][] = [
   ['selectors', /./],
 ];
 /** True for keys that are not settings: the consent, the meter's profile (the file's console/ballistics/scope hold it), caches. Why: these must not go into the file or come back from it. */
-const SKIP = (k: string) => k === CONSENT_KEY || k === CONFIG_STORAGE_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(k);
-/** The max. length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
+const SKIP = (key: string) => key === CONSENT_KEY || key === CONFIGURATION_STORAGE_KEY || /cache|workbox|update|bundle|^sw[-_.]/i.test(key);
+/** The greatest length of a stored value that goes into the file (512 KiB). Why: big caches must not fill the file. */
 const BIG = 512 * 1024;
 /**
  * The page keys that are only a copy of a TAP file, by the TAP file that holds the master.
@@ -73,11 +73,11 @@ function readAll(): Map<string, string> {
   const out = new Map<string, string>();
   for (const st of [sessionStorage, localStorage]) {
     try {
-      for (let i = 0; i < st.length; i++) {
-        const k = st.key(i);
-        if (k === null || SKIP(k)) continue;
-        const v = st.getItem(k);
-        if (v !== null && v.length <= BIG) out.set(k, v);
+      for (let keyIndex = 0; keyIndex < st.length; keyIndex++) {
+        const key = st.key(keyIndex);
+        if (key === null || SKIP(key)) continue;
+        const value = st.getItem(key);
+        if (value !== null && value.length <= BIG) out.set(key, value);
       }
     } catch { /* storage blocked */ }
   }
@@ -93,25 +93,25 @@ function readAll(): Map<string, string> {
  */
 export function browserSettings(tap?: WholeTap | null): WholeBrowser {
   const groups: WholeBrowser = {};
-  for (const [g] of GROUPS) groups[g] = {};
-  for (const [k, v] of [...readAll()].sort(([a], [b]) => a.localeCompare(b))) {
-    if (tapHolds(k, tap)) continue;
-    const g = GROUPS.find(([, re]) => re.test(k))![0];
-    let val: unknown = v;
-    try { val = JSON.parse(v); } catch { /* a plain string */ }
-    groups[g][k] = val;
+  for (const [group] of GROUPS) groups[group] = {};
+  for (const [key, value] of [...readAll()].sort(([first], [second]) => first.localeCompare(second))) {
+    if (tapHolds(key, tap)) continue;
+    const group = GROUPS.find(([, re]) => re.test(key))![0];
+    let parsed: unknown = value;
+    try { parsed = JSON.parse(value); } catch { /* a plain string */ }
+    groups[group][key] = parsed;
   }
-  for (const [g] of GROUPS) if (!Object.keys(groups[g]).length) delete groups[g];
+  for (const [group] of GROUPS) if (!Object.keys(groups[group]).length) delete groups[group];
   return groups;
 }
 
 /** Gets the TAP's saved state from GET /api/settings. Gives null when the TAP is off. Why: the export writes the tap section from it. */
 export async function tapSettings(): Promise<WholeTap | null> {
   try {
-    const r = await fetch(`${TAP}/api/settings`, { cache: 'no-store' });
-    if (!r.ok) return null;
-    const d = await r.json();
-    return d && typeof d.files === 'object' ? d : null;
+    const response = await fetch(`${TAP}/api/settings`, { cache: 'no-store' });
+    if (!response.ok) return null;
+    const answer = await response.json();
+    return answer && typeof answer.files === 'object' ? answer : null;
   } catch {
     return null;
   }
@@ -125,21 +125,21 @@ export async function tapSettings(): Promise<WholeTap | null> {
  * old copy in this browser would send its programs back to the TAP (logic/engine.ts).
  */
 export function restoreBrowser(
-  b: WholeBrowser | undefined,
-  set: (k: string, v: string) => void,
+  browser: WholeBrowser | undefined,
+  set: (key: string, value: string) => void,
   tap?: WholeTap | null,
-  remove?: (k: string) => void,
+  remove?: (key: string) => void,
 ): number {
-  let n = 0;
-  for (const k of Object.keys(TAP_OWNED)) if (tapHolds(k, tap)) remove?.(k);
-  for (const group of Object.values(b ?? {})) {
-    for (const [k, v] of Object.entries(group ?? {})) {
-      if (SKIP(k) || tapHolds(k, tap)) continue;
-      set(k, typeof v === 'string' ? v : JSON.stringify(v));
-      n++;
+  let restoredCount = 0;
+  for (const key of Object.keys(TAP_OWNED)) if (tapHolds(key, tap)) remove?.(key);
+  for (const group of Object.values(browser ?? {})) {
+    for (const [key, value] of Object.entries(group ?? {})) {
+      if (SKIP(key) || tapHolds(key, tap)) continue;
+      set(key, typeof value === 'string' ? value : JSON.stringify(value));
+      restoredCount++;
     }
   }
-  return n;
+  return restoredCount;
 }
 
 /**
@@ -147,12 +147,12 @@ export function restoreBrowser(
  *
  * Why: the import restores the tap section. The TAP restarts itself to load the files.
  */
-export async function restoreTap(t: WholeTap | undefined): Promise<string> {
-  if (!t?.files || !Object.keys(t.files).length) return '';
+export async function restoreTap(whole: WholeTap | undefined): Promise<string> {
+  if (!whole?.files || !Object.keys(whole.files).length) return '';
   try {
-    const r = await fetch(`${TAP}/api/settings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: t.files }) });
-    const d = await r.json().catch(() => ({}));
-    return r.ok && !d.error ? '' : String(d.error || r.status);
+    const response = await fetch(`${TAP}/api/settings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: whole.files }) });
+    const answer = await response.json().catch(() => ({}));
+    return response.ok && !answer.error ? '' : String(answer.error || response.status);
   } catch {
     return 'the TAP is not running: its routes, buckets and modules were not restored';
   }

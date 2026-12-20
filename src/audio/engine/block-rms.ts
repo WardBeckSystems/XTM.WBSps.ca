@@ -11,7 +11,7 @@
 /** The lowest RMS (Root Mean Square) the meters show (decibels). */
 export const RMS_FLOOR_DECIBELS = -60;
 
-/** Gives the RMS in decibels of a sum of squares over `len` samples (at least -60 decibels). Why: js-levels.ts adds the squares in its own loop. */
+/** Gives the RMS in decibels of a sum of squares over `sampleCount` samples (at least -60 decibels). Why: js-levels.ts adds the squares in its own loop. */
 export function rmsDecibelsOf(sumOfSquares: number, sampleCount: number): number {
   return sumOfSquares > 0 && sampleCount > 0 ? Math.max(RMS_FLOOR_DECIBELS, 10 * Math.log10(sumOfSquares / sampleCount)) : RMS_FLOOR_DECIBELS;
 }

@@ -17,33 +17,33 @@ import type { XtmModel } from '../models/xtm-model';
 import type { XtmAudioEngine } from '../audio/audio-engine';
 import type { Pod22View } from '../../POD22.WBSps.ca/web/pod22-view';
 import type { DbfsView } from '../../Loudness.WBSps.ca/web/dbfs-view';
-import { CONFIG_STORAGE_KEY, type StorageConsentState, type WbsConsoleConfig } from './config-types';
+import { CONFIGURATION_STORAGE_KEY, type StorageConsentState, type WbsConsoleConfiguration } from './config-types';
 import { readConsent, writeConsent, clearConsent } from './consent';
 import { storageGetWith, storageSetWith, storageRemoveBoth } from './config-storage';
-import { buildFullConfig } from './config-build';
-import { configToWbsJson, downloadWbsText, parseWbsText } from './config-wbs-file';
+import { buildFullConfiguration } from './config-build';
+import { configurationToWbsJson, downloadWbsText, parseWbsText } from './config-wbs-file';
 import {
   applyConsoleSection,
   applyBallisticsSection,
   applyPod22Section,
   applyScopeSection
 } from './config-apply';
-import { syncDrawerDomFromConfig } from './config-dom-sync';
+import { syncDrawerDomFromConfiguration } from './config-dom-sync';
 import { browserSettings, tapSettings, restoreBrowser, restoreTap } from './config-whole';
 
-export type { StorageConsentState, WbsConsoleConfig } from './config-types';
-export { CONSENT_KEY, CONFIG_STORAGE_KEY } from './config-types';
+export type { StorageConsentState, WbsConsoleConfiguration as WbsConsoleConfig } from './config-types';
+export { CONSENT_KEY, CONFIGURATION_STORAGE_KEY as CONFIG_STORAGE_KEY } from './config-types';
 
 /** The configuration manager. Why: one object holds the consent rule for each read and write of a setting. */
-export class ConfigManager {
-  private static instance: ConfigManager;
+export class ConfigurationManager {
+  private static instance: ConfigurationManager;
 
   /** Gives the one instance. Why: all callers must share the same consent state. */
-  public static getInstance(): ConfigManager {
-    if (!ConfigManager.instance) {
-      ConfigManager.instance = new ConfigManager();
+  public static getInstance(): ConfigurationManager {
+    if (!ConfigurationManager.instance) {
+      ConfigurationManager.instance = new ConfigurationManager();
     }
-    return ConfigManager.instance;
+    return ConfigurationManager.instance;
   }
 
   /** Gives the stored consent. Why: the banner and the storage calls need it. */
@@ -82,13 +82,13 @@ export class ConfigManager {
   }
 
   /** Builds the meter's profile from the live state. Why: the save and the export start from it. */
-  public buildConfig(
+  public buildConfiguration(
     model: XtmModel,
     audio: XtmAudioEngine,
     podView: Pod22View,
     dbfsView: DbfsView
-  ): WbsConsoleConfig {
-    return buildFullConfig(model, audio, podView, dbfsView);
+  ): WbsConsoleConfiguration {
+    return buildFullConfiguration(model, audio, podView, dbfsView);
   }
 
   /** Gives the meter's profile as .WBS text. Why: a caller can show or copy the text without a download. */
@@ -98,7 +98,7 @@ export class ConfigManager {
     podView: Pod22View,
     dbfsView: DbfsView
   ): string {
-    return configToWbsJson(this.buildConfig(model, audio, podView, dbfsView));
+    return configurationToWbsJson(this.buildConfiguration(model, audio, podView, dbfsView));
   }
 
   /**
@@ -115,10 +115,10 @@ export class ConfigManager {
     customFilename?: string
   ): Promise<void> {
     this.saveConfig(model, audio, podView, dbfsView);
-    const cfg = this.buildConfig(model, audio, podView, dbfsView);
-    cfg.tap = await tapSettings();
-    cfg.browser = browserSettings(cfg.tap);
-    downloadWbsText(configToWbsJson(cfg), customFilename);
+    const configuration = this.buildConfiguration(model, audio, podView, dbfsView);
+    configuration.tap = await tapSettings();
+    configuration.browser = browserSettings(configuration.tap);
+    downloadWbsText(configurationToWbsJson(configuration), customFilename);
   }
 
   /**
@@ -127,15 +127,15 @@ export class ConfigManager {
    * Why: the import of a whole-console file must restore more than the meter. It gives the error text ('' when it
    * worked), and `reload` = true when the file held more than the meter's sections. The caller then reloads the page.
    */
-  public async applyWhole(cfg: WbsConsoleConfig): Promise<{ error: string; reload: boolean }> {
+  public async applyWhole(configuration: WbsConsoleConfiguration): Promise<{ error: string; reload: boolean }> {
     // The TAP first: the page drops its copy of a TAP-owned key only when the TAP took the file.
-    const error = cfg.tap ? await restoreTap(cfg.tap) : '';
-    const n = restoreBrowser(cfg.browser, (k, v) => this.storageSet(k, v), error ? null : cfg.tap, (k) => this.storageRemove(k));
-    return { error, reload: n > 0 || !!cfg.tap };
+    const error = configuration.tap ? await restoreTap(configuration.tap) : '';
+    const restoredCount = restoreBrowser(configuration.browser, (key, value) => this.storageSet(key, value), error ? null : configuration.tap, (key) => this.storageRemove(key));
+    return { error, reload: restoredCount > 0 || !!configuration.tap };
   }
 
   /** Reads .WBS text (JSON, or older YAML) into a profile. Throws when the text is not a profile. Why: the import starts from it. */
-  public parseWbs(text: string): Promise<WbsConsoleConfig> {
+  public parseWbs(text: string): Promise<WbsConsoleConfiguration> {
     return parseWbsText(text);
   }
 
@@ -145,20 +145,20 @@ export class ConfigManager {
    * Why: the import and the restore at start use it. The VFD message tells the user that the profile loaded.
    */
   public applyConfig(
-    cfg: WbsConsoleConfig,
+    configuration: WbsConsoleConfiguration,
     model: XtmModel,
     audio: XtmAudioEngine,
     podView: Pod22View,
     dbfsView: DbfsView
   ): void {
     // Apply the console, ballistics, POD-22 and scope sections.
-    applyConsoleSection(cfg, model);
-    applyBallisticsSection(cfg, audio);
-    applyPod22Section(cfg, podView);
-    applyScopeSection(cfg, dbfsView);
+    applyConsoleSection(configuration, model);
+    applyBallisticsSection(configuration, audio);
+    applyPod22Section(configuration, podView);
+    applyScopeSection(configuration, dbfsView);
 
     // Set the drawer's inputs.
-    this.syncDrawerDom(cfg);
+    this.syncDrawerDom(configuration);
 
     // Set the trace keys of the scope and draw the graph again.
     if (typeof (dbfsView as any)._updateTraceToggles === 'function') {
@@ -175,8 +175,8 @@ export class ConfigManager {
   }
 
   /** Sets the drawer's inputs from a profile. Why: the drawer must show the loaded values. */
-  public syncDrawerDom(cfg: WbsConsoleConfig): void {
-    syncDrawerDomFromConfig(cfg);
+  public syncDrawerDom(configuration: WbsConsoleConfiguration): void {
+    syncDrawerDomFromConfiguration(configuration);
   }
 
   /** Saves the meter's profile in the store that the consent allows. Errors are ignored. Why: the next session restores it. */
@@ -187,9 +187,9 @@ export class ConfigManager {
     dbfsView: DbfsView
   ): void {
     try {
-      const cfg = this.buildConfig(model, audio, podView, dbfsView);
-      const serialized = JSON.stringify(cfg);
-      this.storageSet(CONFIG_STORAGE_KEY, serialized);
+      const configuration = this.buildConfiguration(model, audio, podView, dbfsView);
+      const serialized = JSON.stringify(configuration);
+      this.storageSet(CONFIGURATION_STORAGE_KEY, serialized);
     } catch (_) {}
   }
 
@@ -201,9 +201,9 @@ export class ConfigManager {
     dbfsView: DbfsView
   ): boolean {
     try {
-      const raw = this.storageGet(CONFIG_STORAGE_KEY);
+      const raw = this.storageGet(CONFIGURATION_STORAGE_KEY);
       if (!raw) return false;
-      const parsed = JSON.parse(raw) as WbsConsoleConfig;
+      const parsed = JSON.parse(raw) as WbsConsoleConfiguration;
       this.applyConfig(parsed, model, audio, podView, dbfsView);
       return true;
     } catch (_) {
@@ -213,4 +213,4 @@ export class ConfigManager {
 }
 
 /** The shared configuration manager. Why: the importers use this one object. */
-export const configManager = ConfigManager.getInstance();
+export const configManager = ConfigurationManager.getInstance();

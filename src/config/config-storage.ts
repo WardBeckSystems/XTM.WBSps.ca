@@ -16,8 +16,8 @@
 export function storageGetWith(persistent: () => boolean, key: string): string | null {
   try {
     if (persistent()) {
-      const val = localStorage.getItem(key);
-      if (val !== null) return val;
+      const stored = localStorage.getItem(key);
+      if (stored !== null) return stored;
     }
     return sessionStorage.getItem(key);
   } catch (_) {

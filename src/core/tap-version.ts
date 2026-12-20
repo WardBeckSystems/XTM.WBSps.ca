@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Keeps this XTM (Ward-Beck XTM console) in step with the Tap: it reads the Tap's GET /api/version at start, each 5 min, and when the Tap
+ * Keeps this XTM (Ward-Beck XTM console) in step with the Tap: it reads the Tap's GET /api/version at start, each 5 minutes, and when the Tap
  * comes back (Ward-Beck-Audio-Tap#4, Tap installs item 5).
  *
  * Why a separate file: one read for the whole page, and the faces that show the Tap's version listen here.
@@ -16,8 +16,8 @@ import { servedByTap, tapBase } from './tap-base';
 import { onTapLink } from './tap-flow';
 import { versionAct, type TapVersionAnswer } from './version-match';
 
-/** The time between two reads, in milliseconds (5 min). Why: the plan of #4; the version changes only with a new install. */
-const EVERY_MS = 5 * 60 * 1000;
+/** The time between two reads, in milliseconds (5 minutes). Why: the plan of #4; the version changes only with a new install. */
+const EVERY_MILLISECONDS = 5 * 60 * 1000;
 /** The sessionStorage key of the Tap site version for which this tab reloaded. Why: one reload, never a loop. */
 const RELOADED_KEY = 'xtm.tapVersionReload';
 
@@ -31,7 +31,7 @@ export interface TapVersionState {
   alarm: string | null;
 }
 /** A listener: the state, or null for no Tap. */
-type Listener = (s: TapVersionState | null) => void;
+type Listener = (state: TapVersionState | null) => void;
 
 /** All listeners. */
 const listeners = new Set<Listener>();
@@ -48,25 +48,25 @@ function reloadedFor(): string {
 /** Reads GET /api/version one time, does what the rule says and tells each listener. Why: the timer and the hooks call it. */
 async function read(): Promise<void> {
   if (document.hidden) return;
-  let a: TapVersionAnswer | null = null;
+  let answer: TapVersionAnswer | null = null;
   try {
-    const r = await fetch(`${tapBase()}/api/version`, { cache: 'no-store' });
-    if (r.ok) a = await r.json();
+    const response = await fetch(`${tapBase()}/api/version`, { cache: 'no-store' });
+    if (response.ok) answer = await response.json();
   } catch {
     // No Tap: null.
   }
-  const act = versionAct(a, __APP_VERSION__, servedByTap(), reloadedFor());
+  const act = versionAct(answer, __APP_VERSION__, servedByTap(), reloadedFor());
   if (act.act === 'reload') {
     try { sessionStorage.setItem(RELOADED_KEY, act.site); } catch { /* no storage: the flag cannot hold, so no reload */ return; }
     location.reload();
     return;
   }
-  last = a ? { tap: a.tap_version ?? '', site: a.site?.xtm_version ?? '', alarm: act.act === 'alarm' ? act.message : null } : null;
-  listeners.forEach((fn) => { try { fn(last!); } catch { /* the listener's own fault */ } });
+  last = answer ? { tap: answer.tap_version ?? '', site: answer.site?.xtm_version ?? '', alarm: act.act === 'alarm' ? act.message : null } : null;
+  listeners.forEach((listener) => { try { listener(last!); } catch { /* the listener's own fault */ } });
 }
 
 /**
- * Starts the reads: now, each 5 min, when the tab shows again and when the Tap link comes back. A second call does
+ * Starts the reads: now, each 5 minutes, when the tab shows again and when the Tap link comes back. A second call does
  * nothing.
  *
  * Why: src/app.ts calls it at start, so the check runs also when no face listens.
@@ -74,7 +74,7 @@ async function read(): Promise<void> {
 export function startTapVersionCheck(): void {
   if (started || typeof window === 'undefined') return;
   started = true;
-  window.setInterval(() => void read(), EVERY_MS);
+  window.setInterval(() => void read(), EVERY_MILLISECONDS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && last === undefined) void read(); });
   let online = true;
   onTapLink((up) => { if (up && !online) void read(); online = up; });
@@ -86,9 +86,9 @@ export function startTapVersionCheck(): void {
  *
  * Why: a face (the Profile face) shows the Tap's version and the VERSION alarm without a read of its own.
  */
-export function onTapVersion(fn: Listener): () => void {
-  listeners.add(fn);
-  if (last !== undefined) fn(last);
+export function onTapVersion(listener: Listener): () => void {
+  listeners.add(listener);
+  if (last !== undefined) listener(last);
   startTapVersionCheck();
-  return () => { listeners.delete(fn); };
+  return () => { listeners.delete(listener); };
 }

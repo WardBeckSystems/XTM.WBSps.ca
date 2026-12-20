@@ -28,9 +28,9 @@ const setSessionOnly = (on: boolean, keepDisk = false): void => {
  */
 export function readConsent(): StorageConsentState {
   try {
-    const val = localStorage.getItem(CONSENT_KEY);
-    if (val === 'allowed') return 'allowed';
-    if (val === 'session_only') return 'session_only';
+    const stored = localStorage.getItem(CONSENT_KEY);
+    if (stored === 'allowed') return 'allowed';
+    if (stored === 'session_only') return 'session_only';
     return 'prompt';
   } catch (_) {
     return 'session_only';
