@@ -799,3 +799,10 @@ body.theme-leitch #pod22Wrap .p22-bg { fill: transparent; }
 body.theme-leitch #pod22Wrap { background: var(--wbs-plate); }
 body.theme-leitch.theme-leitch #xtm_master_panel .wbs-frame-green:is(rect, path) { stroke: var(--wbs-ink); opacity: 0.55; }
 body.theme-leitch.theme-leitch #xtm_master_panel text.wbs-frame-green { fill: var(--wbs-ink); }
+
+/* MODE / SOURCE / DOWN / UP (views/xtm/skins/wbs/buttons.ts): one whole key, not a cap over a black lower half, and
+   the legends above them in Leitch blue (user, 2026-12-19: "this should be whole with bluer text"). The top rect runs
+   the whole key (BH 135 less the 3 px border each end); the lower half is hidden. Held: the whole key lights green. */
+body.theme-leitch .xtm-btn rect[id^="xtm_btn_top_"] { height: 129px; }
+body.theme-leitch .xtm-btn rect[id^="xtm_btn_bot_"] { display: none; }
+body.theme-leitch .xtm-btn .xt-btn-lbl { fill: #8fd3ff; }
