@@ -5,38 +5,38 @@
  *
  * Why: issue #185's rules: Elma double-wing for any gain (GAIN, SAT, SATURATION), orange for time (DELAY),
  * the plain barrel for the rest; the same markup as the CINEMA bucket's knobs (Cinema-Processor.WBSps.ca/web), so the
- * page-wide knob law, CTRL + click and the double tap all work on it.
+ * page-wide knob law, Control + click and the double tap all work on it.
  */
 import { elmaKnobSvg } from '../../../src/modules/insert-rack';
 import type { Cap } from '../../../src/modules/insert-face';
 import { dotName } from '../../../src/views/xtm/lib/dot-name';
 
 /** Escapes text for an attribute. */
-export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+export const escapeAttribute = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
-/** A knob angle (−135° … +135°) of `v` in lo … hi. */
-export const rot = (v: number, lo: number, hi: number): number => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 270 - 135;
+/** A knob angle (−135° … +135°) of `value` in `low` … `high`. */
+export const knobAngle = (value: number, low: number, high: number): number => ((Math.max(low, Math.min(high, value)) - low) / (high - low)) * 270 - 135;
 
 /** The silkscreen scale: 11 lines over the 270° turn, a long one at 0 when the range holds it. */
-function silk(lo: number, hi: number): string {
-  const at = (deg: number, r: number) => { const b = (deg * Math.PI) / 180; return `${(r * Math.sin(b)).toFixed(2)} ${(-r * Math.cos(b)).toFixed(2)}`; };
-  let d = '';
-  for (let i = 0; i <= 10; i++) { const a = -135 + 27 * i; d += `M${at(a, 18)}L${at(a, 20.5)}`; }
-  if (lo < 0 && hi > 0) { const a = rot(0, lo, hi); d += `M${at(a, 17)}L${at(a, 22)}`; }
-  return `<svg class="xv-silk" viewBox="-23 -23 46 46" aria-hidden="true"><path d="${d}"/></svg>`;
+function silk(low: number, high: number): string {
+  const at = (degrees: number, radius: number) => { const radians = (degrees * Math.PI) / 180; return `${(radius * Math.sin(radians)).toFixed(2)} ${(-radius * Math.cos(radians)).toFixed(2)}`; };
+  let pathData = '';
+  for (let lineIndex = 0; lineIndex <= 10; lineIndex++) { const angle = -135 + 27 * lineIndex; pathData += `M${at(angle, 18)}L${at(angle, 20.5)}`; }
+  if (low < 0 && high > 0) { const zeroAngle = knobAngle(0, low, high); pathData += `M${at(zeroAngle, 17)}L${at(zeroAngle, 22)}`; }
+  return `<svg class="xv-silk" viewBox="-23 -23 46 46" aria-hidden="true"><path d="${pathData}"/></svg>`;
 }
 
 /** What one knob shows and sends. */
-export interface KnobSpec {
-  /** the data attributes that name it for the click / input handlers, e.g. `data-ccu-k="iris" data-cam="1"` */
-  attrs: string;
+export interface KnobSpecification {
+  /** the data attributes that name it for the click / input handlers, for example `data-ccu-k="iris" data-cam="1"` */
+  attributes: string;
   label: string;
-  v: number;
-  min: number;
-  max: number;
+  value: number;
+  minimum: number;
+  maximum: number;
   step: number;
   /** its default (double tap) */
-  def: number;
+  defaultValue: number;
   cap: Cap;
   /** the Elma double wing: a gain */
   wings?: boolean;
@@ -50,18 +50,18 @@ export interface KnobSpec {
   off?: boolean;
 }
 
-/** Gives the HTML of a knob. */
-export function knobHtml(k: KnobSpec): string {
-  return `<div class="xv-knob${k.held ? ' xv-held' : ''}" title="${esc(k.title)}"><div class="xv-dial">${silk(k.min, k.max)}`
-    + `<div class="wr-pan" style="--rot:${rot(k.v, k.min, k.max)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(k.cap, !!k.wings)}</span>`
-    + `<input type="range" class="wr-mix-pan" ${k.attrs} data-def="${k.def}" min="${k.min}" max="${k.max}" step="${k.step}" value="${k.v}" aria-label="${esc(k.label)}"${k.off ? ' disabled' : ''}></div></div>`
-    + `<span class="xv-lbl">${esc(k.label)}</span>${dotName(k.readout, 6, 'xv-read')}</div>`;
+/** Gives the HTML (HyperText Markup Language) of a knob. */
+export function knobHtml(knob: KnobSpecification): string {
+  return `<div class="xv-knob${knob.held ? ' xv-held' : ''}" title="${escapeAttribute(knob.title)}"><div class="xv-dial">${silk(knob.minimum, knob.maximum)}`
+    + `<div class="wr-pan" style="--rot:${knobAngle(knob.value, knob.minimum, knob.maximum)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(knob.cap, !!knob.wings)}</span>`
+    + `<input type="range" class="wr-mix-pan" ${knob.attributes} data-def="${knob.defaultValue}" min="${knob.minimum}" max="${knob.maximum}" step="${knob.step}" value="${knob.value}" aria-label="${escapeAttribute(knob.label)}"${knob.off ? ' disabled' : ''}></div></div>`
+    + `<span class="xv-lbl">${escapeAttribute(knob.label)}</span>${dotName(knob.readout, 6, 'xv-read')}</div>`;
 }
 
 /** Turns a knob's art to its range's value now. Why: the drag moves the range; the art follows at once. */
-export function turnArt(r: HTMLInputElement): void {
-  r.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${rot(+r.value, +r.min, +r.max)}deg`);
+export function turnArt(range: HTMLInputElement): void {
+  range.closest<HTMLElement>('.wr-pan')?.style.setProperty('--rot', `${knobAngle(+range.value, +range.min, +range.max)}deg`);
 }
 
 /** A signed whole number for a readout: +12, −4, 0. */
-export const signed = (v: number): string => (v > 0.04 ? `+${Math.round(v)}` : v < -0.04 ? `-${Math.round(-v)}` : '0');
+export const signed = (value: number): string => (value > 0.04 ? `+${Math.round(value)}` : value < -0.04 ? `-${Math.round(-value)}` : '0');
