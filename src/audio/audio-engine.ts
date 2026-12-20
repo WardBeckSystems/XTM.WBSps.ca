@@ -38,7 +38,12 @@ import type { PpmTypeInput } from '../../PPM.WBSps.ca/web/ballistics/ppm-standar
 import * as soundCard from './engine/sources/soundcard';
 import { connectSystemAudio, stopSystemAudio } from './engine/sources/system-audio';
 import { connectMxlFlow, type MxlFlowFeed } from './engine/sources/mxl-flow';
-import { testGen, pod33Gen, configureGenerators, type Pod33Config, type BitBuddyConfig } from '../../Generators.WBSps.ca/web';
+// The generators' sources and host from their own files, not the repo's index: the index also exports the GENERATORS
+// view and its panels (~70 KiB), which then rode along in a chunk preloaded at launch (XTM #243, launch JS gate)
+import * as testGen from '../../Generators.WBSps.ca/web/sources/test-generator';
+import * as pod33Gen from '../../Generators.WBSps.ca/web/sources/pod33-generator';
+import { configureGenerators } from '../../Generators.WBSps.ca/web/host';
+import type { Pod33Config, BitBuddyConfig } from '../../Generators.WBSps.ca/web/sources/pod33-generator';
 import { resumeAudio } from './engine/autoplay';
 import * as graph from './engine/graph';
 

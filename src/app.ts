@@ -247,7 +247,7 @@ export async function initApp(): Promise<void> {
     // One build fills three tabs (GENERATORS, REF TONES, ARPEGGIO): it runs the first time any of them shows (#39)
     // its code is loaded then too (#100): one load, kept, for the three tabs
     let built: Promise<unknown> | null = null;
-    const loadGenerators = () => import('../Generators.WBSps.ca/web');
+    const loadGenerators = () => import('../Generators.WBSps.ca/web/views/generators-view'); // the view alone (#243)
     const buildGenerators = () => built ??= loadGenerators().then((m) => {
       new m.GeneratorsView(generatorsStageEl, webRouter, null, // no CBC test tools (user, 2026-11-30)
         // the M452Ss' meters as the 5.1 strip: pairs, the scale both sides (user, 2026-12-06)
