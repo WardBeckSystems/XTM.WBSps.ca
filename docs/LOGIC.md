@@ -37,7 +37,7 @@ stays ARMED across a restart.
 | Piece | Where | What it gives LOGIC |
 |---|---|---|
 | **IS-07 tallies** | `NMOS-IS-07.WBSps.ca/web/tally.ts` (XTM), `…/rust/src/lib.rs` (Tap, `/api/is07`, node :9013) | Every lamp and latching key as a path → value. **6,173 live tallies** in 45 groups today, all boolean; 6,014 reported by the XTM, 159 by the Tap (`tap/sig/<flow>`: signal present). Sent as IS-07 events over WebSocket and MQTT. TALLY IN subscribes to one outside IS-07 source; WILD lists every IS-07 sender heard. |
-| **IS-12 devices** | `NMOS-IS-12.WBSps.ca/rust/src/{model,server,controller}.rs` (`/api/is12`, node :9014) | One IS-12 device per Tap module (**39 today**), one `WbsApiEndpoint` worker per `/api` path (**78 blocks**: 37 get+post, 23 get-only, 18 post-only). Controller side: walks any IS-12 device heard, reads, subscribes, sets, invokes. Writes gated by CONTROL (off by default). |
+| **IS-12 devices** | `NMOS-IS-12.WBSps.ca/rust/src/{model,server,controller}.rs` (`/api/is12`, node :9014) | One IS-12 device per Tap module (**39 today**), one `WbsApiEndpoint` worker per `/api` path (**78 blocks**: 37 get+post, 23 get-only, 18 post-only). Controller side: walks any IS-12 device heard, reads, subscribes, sets, invokes. Writes gated by CONTROL (on by default; a saved off stays off). |
 | **The API card** | `src/app/api-hover.ts` (`ApiTarget`, `registerApiHover`, 17 resolvers) | Per control: module, control, value, range, `POST path` + body, the GET that reads it back. This is already "the logic of the command", one control at a time. |
 | **MIDI layer** | `MIDI.WBSps.ca` (Tap plugin `wbs-midi`, `/api/midi`, `/api/midi/analyzer`; face in CONTROL ▸ MIDI) | MIDI in the Tap (2026-12-12): WBS CC map and Mackie HUI, **for the FADERS bucket** (24 channels × 11 controls, a bank of 16 or 8 at a time), its own ports `WBS XTM MIDI`, no echo back to the sender; the MIDI ANALYZER keeps five minutes of every message on every port. |
 | **OSC** | `OSC.WBSps.ca` (Tap plugin `wbs-osc`, UDP and TCP :9017, `/api/osc`, `/api/osc/monitor`; face in CONTROL ▸ OSC) | Open Sound Control (2026-12-17), one more protocol of the tree: every parameter at `/` + its path, read with no argument, set with one, `/wbs/subscribe` for its changes; patterns (`/faders/*/on`, `//level`), bundles with time tags, OSCQuery. |
@@ -247,7 +247,7 @@ pub struct Param {
   glowing as it would fire, and what it would have set.
 - **ARM** to make it real, per program, with a key that stays lit while armed (if it glows it goes). Programs that set
   an `on_air` parameter need ARM; the rest run as soon as they are saved.
-- **CONTROL gate:** outside IS-12 writes into LOGIC follow the IS-12 CONTROL key (off by default).
+- **CONTROL gate:** outside IS-12 writes into LOGIC follow the IS-12 CONTROL key (on by default; a saved off stays off).
 - **Undo** on the canvas (Blockly's own), and every program change kept as a version in the Tap (last 20).
 - **Rate and loop limits** (§4.1), a **panic key** (disarm all), and every write a program makes is logged with the
   program's name, so "why did that change?" has an answer.
