@@ -220,3 +220,15 @@ body:not(.rel-needle-on) :is(.xtm-phase-needle, .wr-meter-needle-p, .wr-art-need
 .wbs-cup-fan { margin-top: 6px; padding-top: 6px; border-top: 1px solid currentColor; font-size: .72rem; line-height: 1.35; opacity: .85; }
 .wbs-cup-fan b { font-weight: 800; letter-spacing: .04em; }
 .wbs-cup-thanks .wbs-cup-fan { max-width: 320px; margin-inline: auto; }
+
+/* THE COFFEE CUP COUNTER (src/app/cup-hours.ts): a cup for every hour here, standing on top of the POD-22 by the donate
+   cup; the newest drops in */
+.cup-hours-rail { position: relative; flex: none; height: 0; z-index: 3; }
+.cup-hours-rail > .cup-hours { position: absolute; bottom: 1px; right: 0.6%; display: flex; align-items: flex-end; gap: 1px; height: 13px; }
+.cup-hours-rail > .cup-hours[hidden] { display: none; }
+.cup-hours .ch-cup { width: 12px; height: 12px; line-height: 0; }
+.cup-hours .ch-cup svg { width: 100%; height: 100%; }
+.cup-hours .ch-more { font: 700 9px/12px system-ui, sans-serif; color: #f4f1ea; margin-left: 2px; }
+.cup-hours .ch-new { animation: ch-drop .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ch-drop { from { transform: translateY(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cup-hours .ch-new { animation: none; } }

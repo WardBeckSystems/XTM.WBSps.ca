@@ -69,6 +69,7 @@ import { initDotSelects } from './views/xtm/lib/dot-select';
 import { initNoSound } from './app/no-sound';
 import { initSiteUpdate } from './app/site-update';
 import { initRestartPrompt } from './app/version-prompt';
+import { initCupHours } from './app/cup-hours';
 import { watchBays } from './modules/wbs-module';
 import { startRackReport } from '../NMOS-BCP-008.WBSps.ca/web/rack-report';
 // the HP knob and soft start need the headphones' file only; the MONITOR view loads with its first show (#100)
@@ -545,6 +546,7 @@ export async function initApp(): Promise<void> {
   initGestureHints(); // every hidden gesture in its tooltip; Enter on a model number = the hold
   initDotSelects();
   initNoSound(); // NO SOUND: the TAP turned away by the sound server asks for its fix
+  initCupHours(); // THE COFFEE CUP COUNTER: a cup for every hour here; Peppermint brings it (cup-hours.ts)
   void initRestartPrompt(); // after a REFRESH to a new version: RESTART THE TAP (version-prompt.ts)
   initSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
