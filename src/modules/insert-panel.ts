@@ -13,7 +13,6 @@
 import { squareVuSvg, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
-import { MCCURDY_KNOB_DEFINITIONS, mcCurdyKnob } from '../views/xtm/controls/mccurdy-filter-knobs';
 import type { At, Cap, Ctl, InsertFace, KnobCtl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
 
 /**
@@ -365,9 +364,34 @@ const KNOB_DEFINITIONS = `<svg class="ir-defs" width="0" height="0" aria-hidden=
   + `<linearGradient id="ir-fl-right" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35373a"/><stop offset="1" stop-color="#18191b"/></linearGradient>`
   + VU_DEFINITIONS
   + UK_DEFINITIONS
-  // the McCurdy filters' knurled and fluted knobs (controls/mccurdy-filter-knobs.ts; the McCurdy looks and faces show them)
-  + MCCURDY_KNOB_DEFINITIONS
   + `</defs></svg>`;
+
+/** The radius the McCurdy knobs are drawn at (controls/mccurdy-filter-knobs.ts). */
+const MCCURDY_KNOB_RADIUS = 50;
+/**
+ * Gives the McCurdy knob group of one panel knob of outer radius `radius`: both styles (`data-mc-style` picks one:
+ * knurled for a black cap, else fluted), turning with `rotation` (class ir-rot), the knurled cap's light unturned on
+ * top; `cap` the fluted cap's default colour. Its drawings are definitions that load on first use (mcCurdyKnobsWanted).
+ * Why: build plan 3: every knob can wear the McCurdy knob; CSS (Cascading Style Sheets) chooses whether and which shows.
+ */
+function mcCurdyKnob(cap: string, radius: number, rotation: string): string {
+  const scale = `transform="scale(${(radius / MCCURDY_KNOB_RADIUS).toFixed(4)})"`;
+  return `<g class="ir-mc" data-mc-style="${cap === 'black' ? 'knurled' : 'fluted'}" style="--mc-cap: url(#ir-cap-${cap})">`
+    + `<circle class="ir-mc-shadow" cx="${(radius * 0.06).toFixed(2)}" cy="${(radius * 0.12).toFixed(2)}" r="${radius.toFixed(2)}"/>`
+    + `<g class="ir-rot" ${rotation}><use href="#ir-mc-knurled" class="ir-mc-knurled" ${scale}/><use href="#ir-mc-fluted" class="ir-mc-fluted" ${scale}/></g>`
+    + `<use href="#ir-mc-knurled-light" class="ir-mc-knurled" ${scale}/></g>`;
+}
+/** The McCurdy filters' rack ids (M462N, M462D, M462S, M462T and their copies). */
+const MCCURDY_FACE = /^M462[NDST](\.|$)/;
+/**
+ * Loads the McCurdy knobs' definitions the first time a McCurdy look or a McCurdy filter face draws a panel. Why: the
+ * launch script's size gate (docs/perf-baseline.json); the other looks never fetch them.
+ */
+function mcCurdyKnobsWanted(faceId: string): void {
+  if (document.getElementById('ir-mc-knurled')) return;
+  if (!MCCURDY_FACE.test(faceId) && !/\btheme-mccurdy/.test(document.body.className)) return;
+  void import('../views/xtm/controls/mccurdy-filter-knobs').then((knobs) => knobs.installMcCurdyKnobDefinitions());
+}
 
 /** Gives the HTML of one group control (knob, steps, key or choice) with its value. Why: the faces without a panel and the deep view draw their controls with it. */
 export function ctlHtml(face: InsertFace, control: Ctl, settings: Record<string, Setting>): string {
@@ -606,6 +630,7 @@ export const FACE_BUMP = (2 * 25.4) / 72;
  */
 export function panelHtml(face: Pick<InsertFace, 'id'>, panel: Panel, settings: Record<string, Setting>, html?: Record<string, string>): string {
   ownKnobs = OWN_KNOBS.test(face.id);
+  mcCurdyKnobsWanted(face.id);
   const span = panel.top - panel.bottom;
   const placeAt = ([horizontal, vertical]: At) => `left:${((horizontal / panel.w) * 100).toFixed(2)}%;top:${(((panel.top - vertical) / span) * 100).toFixed(2)}%`;
   const millimetres = (size: number) => `calc(var(--u) * ${size})`;
