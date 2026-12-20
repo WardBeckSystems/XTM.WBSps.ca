@@ -54,7 +54,7 @@ import { startTapVersionCheck } from './core/tap-version';
 import { registerServiceWorker } from './app/service-worker';
 import { initPwaInstall, initPopApp } from './app/pwa-install';
 import { initTimeModule } from './time';
-import { initLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
+import { initialiseLowerUnitSwitcher, PANEL } from './app/lower-unit-switcher';
 import { initLogoLoop } from './app/logo-loop';
 import { initMemberMode } from './app/member-mode';
 import { initLedRings } from './app/led-ring';
@@ -537,7 +537,7 @@ export async function initApp(): Promise<void> {
   initLogoLoop();
   initMemberMode();
   initLedRings();
-  initLowerUnitSwitcher();
+  initialiseLowerUnitSwitcher();
   initSkinny(); // the three rows of a tall, narrow window
   initRackRatio();
   initRackPan();

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The perf budget of the XTM (#44, agreed suggestion S13): measure one scenario in headless Chrome and fail over budget.
+ * The performance budget of the XTM (#44, agreed suggestion S13): measure one scenario in headless Chrome and fail over budget.
  *
  * Why: before this tool, the user found each slow load, reflow or layout shift by hand in DevTools. This tool gives
  * the same numbers each time, so a regression (a new view, a new picker, a scan) shows before a deploy.
@@ -12,7 +12,7 @@
  *  - Blocks every request to the Audio Tap (`:8467` and all loopback addresses) by default. There is no option that lets a write through.
  *    `--live-read` lets the GETs and the streams (EventSource) through and fails every other request (POST, PUT, …),
  *    so the page reads the live Tap and changes nothing in it; it prints each request it failed (#103).
- *  - Records a CPU profile, the long tasks, the layout shifts (CLS), the element count, the render-blocking CSS,
+ *  - Records a CPU (Central Processing Unit) profile, the long tasks, the layout shifts (the cumulative layout shift), the element count, the render-blocking CSS (Cascading Style Sheets),
  *    the style and layout time, and the bytes from the Tap (`/api/stream/flow` and all).
  *  - Prints the top self-time functions, mapped through the source map to `src/` file and line.
  *  - Exits 1 when a number is over budget, 0 when all are in budget, 2 on a usage or start error.
@@ -21,11 +21,11 @@
  *  - launch     load the address and wait.
  *  - tab        after launch, change the address to another view (`--to`) and time the switch.
  *  - switches   after launch, open each view of `--to` (a comma list) once, then go round them `--rounds` times and
- *               time each switch again: the median and the max (#86: a view that was shown before switches in under 50 ms).
+ *               time each switch again: the median and the maximum (#86: a view that was shown before switches in under 50 milliseconds).
  *  - fader      after launch, open #faders, move one fader level to its own value (no change) and time the release.
  *  - placement  after launch, open #places and pick another place with the `xtm-pick` event; time the rebuild.
  *  - clicks     after launch, click the footer's drop-up keys and the side panels' group keys (real mouse clicks through
- *               DevTools, `--clicks` of them), and read the browser's Event Timing entries: the INP (the slowest click
+ *               DevTools, `--clicks` of them), and read the browser's Event Timing entries: the interaction to next paint (the slowest click
  *               to its next paint) and its split: input delay, handler, presentation (#75). These keys only change
  *               the view; the scenario never clicks a key whose name says ENGAGE, POWER, START or ON.
  *  With the Tap blocked (the default) `fader` and `placement` time only the page.
@@ -38,27 +38,27 @@
  *  `--tap-port N` sends the page's Tap requests (:8467) to a second Tap on port N instead (#43): a dry-run Tap beside
  *  the live one, so `fader` and `placement` time the page with real answers and the live Tap is not touched.
  *  Start that Tap with its own state (all in a scratch folder):
- *     WBS_PORT=18467 WBS_DRY_RUN=1 WBS_SHM_BASE=$T/mxl WBS_CONFIG=$T/tap.json WBS_LOG_FILE=$T/tap.log WBS_SDP_DIR= \
- *     WBS_PANEL_PORTS=0 WBS_NMOS_PORT=19012 WBS_NO_BROWSER=1 target/release/ward-beck-audio-tab --no-browser --site off
+ *     `WBS_PORT=18467 WBS_DRY_RUN=1 WBS_SHM_BASE=$T/mxl WBS_CONFIG=$T/tap.json WBS_LOG_FILE=$T/tap.log WBS_SDP_DIR= \`
+ *     `WBS_PANEL_PORTS=0 WBS_NMOS_PORT=19012 WBS_NO_BROWSER=1 target/release/ward-beck-audio-tab --no-browser --site off`
  *
- * Budgets (exit 1 over; change them with --budget-file FILE, a JSON object with some of these keys):
+ * Budgets (exit 1 over; change them with `--budget-file FILE`, a JSON (JavaScript Object Notation) object with some of these keys):
  *   firstFrameMs 1500 (launch: the 'xtm-first-frame' mark of the first frame-loop tick, from the start of the page;
- *   #101: the needles move before the device scan answers), domElements 15000 (launch), longTasksMs 400 (launch, total), cls 0.05, criticalCssKB 150 (render-blocking CSS,
+ *   #101: the needles move before the device scan answers), domElements 15000 (launch), longTasksMs 400 (launch, total), `cls` 0.05, criticalCssKB 150 (render-blocking CSS,
  *   not compressed), pickerOptions 3 (the most <option>s in one closed receiver picker, #38: the flow list is copied
  *   in only when a picker opens; meaningful with --live-read, where the Tap lists its flows), tabMs 100, switchMs 50 (median, to the next frame), switchTaskMs 50 (median of the switch's own task, from the
  *   trace), switchForcedMaxMs 5 (the longest forced style recalc or layout inside a switch's task), switchStyleMaxMs 50
  *   (#76: the longest style recalc of any kind in the traced switches, forced or in the frame), idleStyleMsPerMin 2000
  *   (#76: the style recalc time of the page when nothing is clicked, for each minute, measured over `--idle` seconds
  *   after the switches; with the Tap blocked no poll answers, so use --tap-port for the real idle), faderReleaseMs 16, placementMs 100, flowKBps 20 (idle, only with --live-read or --tap-port),
- *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 s after the
+ *   inpMs 200 (the slowest click to its next paint, 'clicks'), tabCls 0.05 (the layout shifts in the 2.5 seconds after the
  *   'tab' switch: a change of address is not input, so its shifts count, #73), mainJsKB 1200 (#100: the raw size of the
  *   launch JS: the main-*.js that index.html loads and the chunks it preloads with it; every scenario), tabBuiltMs 300 (#100: 'tab', from the change of
  *   address to the end of the last view build that it started, its code loaded with import(): the 'xtm-mounted' mark
  *   of src/app/lazy-mount.ts),
- *   idleFrameMs 8 (#105, agreed suggestion S11: a frame with no change, measured with the Tap blocked, 5 s after
+ *   idleFrameMs 8 (#105, agreed suggestion S11: a frame with no change, measured with the Tap blocked, 5 seconds after
  *   launch, every scenario; the median of 15 frames, each from its start (the requestAnimationFrame time) to the end
  *   of its drawing (a task queued from the frame). Why from the frame's start and not from a task: the time to the
- *   next frame holds up to 16.7 ms of waiting for the screen, so an empty page would pass and fail by chance. It is
+ *   next frame holds up to 16.7 milliseconds of waiting for the screen, so an empty page would pass and fail by chance. It is
  *   what every click and every needle waits behind. Not measured with --live-read or --tap-port).
  *
  * Drawing (GPU audit 1.2, XTM #109; 1.4, Tap #33):
@@ -67,15 +67,15 @@
  *    (`--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist --enable-gpu-rasterization`); on Linux with the NVIDIA
  *    driver Chrome gets `__EGL_VENDOR_LIBRARY_FILENAMES=.../10_nvidia.json` (without it gl-egl picks the AMD iGPU).
  *    The report header prints the WebGL renderer (UNMASKED_RENDERER_WEBGL), read on about:blank before the page loads.
- *  - `--core on|off`: the page's own DSP core, `wbs-web-dsp.wasm` (inserts) and `meter-dsp.wasm` (meters). on: both
+ *  - `--core on|off`: the page's own DSP (Digital Signal Processing) core, wbs-web-dsp.wasm (inserts) and meter-dsp.wasm (meters). on: both
  *    load and autoplay is allowed (muted), so the audio engine may start without a click; off: both .wasm requests
- *    fail. Without --core the page loads as before (WASM allowed, no autoplay).
+ *    fail. Without --core the page loads as before (WASM (WebAssembly) allowed, no autoplay).
  *  - `--draw S`: after the scenario, S seconds of drawing with nothing clicked: frames a second (requestAnimationFrame),
  *    the main thread's task time a frame, the long tasks, and (Linux, /proc) the CPU % of Chrome's renderer and GPU
- *    process and their CPU ms a frame.
+ *    process and their CPU milliseconds a frame.
  *  - `--matrix`: runs this tool once per cell, GPU / software × Tap read only (--live-read) / blocked × core on / off,
- *    `--repeat` times (default 3), with `--draw` (default 8 s), and writes one Markdown table: each cell the median of
- *    the runs with min–max. `--before DIR` adds a second build: each cell then runs before and after back to back
+ *    `--repeat` times (default 3), with `--draw` (default 8 seconds), and writes one Markdown table: each cell the median of
+ *    the runs with minimum to maximum. `--before DIR` adds a second build: each cell then runs before and after back to back
  *    (interleaved), so a load change on the machine hits both. `--out FILE` writes the table (it is printed too).
  *    The cells run in rotation (cell by cell, then the next round), each in its own Chrome. Run it with nice -n 19.
  *
@@ -91,21 +91,21 @@
  * (Kathy's amendment): without --why the tool writes nothing. Commit FILE with the change that needs it.
  *
  * Reads:   the XTM source (for the build) or --dir; the source maps beside the bundle; --baseline FILE
- * Writes:  a scratch build in the OS temp folder (removed afterwards unless --keep); --json FILE; --write-baseline FILE
+ * Writes:  a scratch build in the temporary folder of the operating system (removed afterwards unless `--keep`); `--json FILE`; `--write-baseline FILE`
  * Needs:   Node 22+, google-chrome or chromium (or CHROME=/path), python3 (serves the build)
  *
  * Usage:
- *     node tools/perf-launch.mjs --help
- *     node tools/perf-launch.mjs                                   # launch, #fadersroute+b=openfield, own build
- *     node tools/perf-launch.mjs --dir dist --scenario tab --to '#coms'
- *     node tools/perf-launch.mjs --dir dist --scenario switches --to '#routing,#discovery,#filters' --rounds 4
- *     node tools/perf-launch.mjs --dir dist --scenario clicks --size 1920x1080 --clicks 16
- *     node tools/perf-launch.mjs --dir dist --live-read                 # the real launch, live Tap answers, no POST
- *     node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json
- *     node tools/perf-launch.mjs --dir /tmp/build --baseline docs/perf-baseline.json         # the CI ratchet
- *     node tools/perf-launch.mjs --dir /tmp/build --write-baseline docs/perf-baseline.json --why "COMS built at launch (#nn)"
- *     node tools/perf-launch.mjs --gpu --scenario launch                # drawn on the GPU; prints the GL renderer
- *     nice -n 19 node tools/perf-launch.mjs --matrix --dir /tmp/after --before /tmp/base --hash '#data' --out /tmp/matrix.md
+ *     `node tools/perf-launch.mjs --help`
+ *     `node tools/perf-launch.mjs`                                   # launch, #fadersroute+b=openfield, own build
+ *     `node tools/perf-launch.mjs --dir dist --scenario tab --to '#coms'`
+ *     `node tools/perf-launch.mjs --dir dist --scenario switches --to '#routing,#discovery,#filters' --rounds 4`
+ *     `node tools/perf-launch.mjs --dir dist --scenario clicks --size 1920x1080 --clicks 16`
+ *     `node tools/perf-launch.mjs --dir dist --live-read`                 # the real launch, live Tap answers, no POST
+ *     `node tools/perf-launch.mjs --dir /tmp/build --budget-file /tmp/loose.json --json /tmp/perf.json`
+ *     `node tools/perf-launch.mjs --dir /tmp/build --baseline docs/perf-baseline.json`         # the CI ratchet
+ *     `node tools/perf-launch.mjs --dir /tmp/build --write-baseline docs/perf-baseline.json --why "COMS built at launch (#nn)"`
+ *     `node tools/perf-launch.mjs --gpu --scenario launch`                # drawn on the GPU; prints the GL renderer
+ *     `nice -n 19 node tools/perf-launch.mjs --matrix --dir /tmp/after --before /tmp/base --hash '#data' --out /tmp/matrix.md`
  *
  * Related: tools/screenshot.mjs in WBSps.ca (the same Chrome start), docs/PERFORMANCE.md (the plan and the rules), deploy.py
  */
@@ -156,7 +156,7 @@ const HELP = `usage: perf-launch.mjs [--scenario launch|tab|switches|fader|place
   --before DIR     --matrix: a second build, run back to back with --dir in each cell (before / after)
   --out FILE       --matrix: write the Markdown table to FILE`;
 
-const { values: o } = parseArgs({
+const { values: options } = parseArgs({
   options: {
     scenario: { type: 'string', default: 'launch' }, dir: { type: 'string' }, hash: { type: 'string', default: '#fadersroute+b=openfield' },
     to: { type: 'string', default: '#coms' }, size: { type: 'string', default: '1600x1000' }, wait: { type: 'string', default: '9000' },
@@ -165,116 +165,116 @@ const { values: o } = parseArgs({
     gpu: { type: 'boolean' }, core: { type: 'string' }, draw: { type: 'string' }, matrix: { type: 'boolean' }, repeat: { type: 'string', default: '3' }, before: { type: 'string' }, out: { type: 'string' }, 'before-draw': { type: 'string' }, 'draw-profile': { type: 'boolean' }, 'forced-trace': { type: 'boolean' },
   },
 });
-if (o.help) { console.log(HELP); process.exit(0); }
-if (!['launch', 'tab', 'switches', 'fader', 'placement', 'clicks'].includes(o.scenario)) { console.error(HELP); process.exit(2); }
-if ((o.baseline || o['write-baseline']) && o.scenario !== 'launch') { console.error('--baseline and --write-baseline are for the launch scenario'); process.exit(2); }
-if (o['write-baseline'] && !o.why?.trim()) { console.error('--write-baseline needs --why "the reason the baseline changes" (#99)'); process.exit(2); }
-if (o.core !== undefined && !['on', 'off'].includes(o.core)) { console.error('--core takes on or off'); process.exit(2); }
-if (o.matrix && (o.gpu || o.core || o['live-read'] || o['tap-port'] || o.baseline || o['write-baseline'])) { console.error('--matrix sets --gpu, --core and the Tap mode itself: not with --gpu, --core, --live-read, --tap-port or a baseline'); process.exit(2); }
-if (o['forced-trace'] && o.scenario === 'switches') { console.error('--forced-trace is not for the switches scenario (it traces the switches itself)'); process.exit(2); }
-if (!o.matrix && (o.before || o.out)) { console.error('--before and --out are for --matrix'); process.exit(2); }
-/** The draw window in seconds (0: none). Why: the matrix compares drawing, so it measures one by default (8 s). */
-const drawSecs = Number(o.draw ?? (o.matrix ? 8 : 0));
-if (!Number.isFinite(drawSecs) || drawSecs < 0) { console.error('--draw takes seconds'); process.exit(2); }
+if (options.help) { console.log(HELP); process.exit(0); }
+if (!['launch', 'tab', 'switches', 'fader', 'placement', 'clicks'].includes(options.scenario)) { console.error(HELP); process.exit(2); }
+if ((options.baseline || options['write-baseline']) && options.scenario !== 'launch') { console.error('--baseline and --write-baseline are for the launch scenario'); process.exit(2); }
+if (options['write-baseline'] && !options.why?.trim()) { console.error('--write-baseline needs --why "the reason the baseline changes" (#99)'); process.exit(2); }
+if (options.core !== undefined && !['on', 'off'].includes(options.core)) { console.error('--core takes on or off'); process.exit(2); }
+if (options.matrix && (options.gpu || options.core || options['live-read'] || options['tap-port'] || options.baseline || options['write-baseline'])) { console.error('--matrix sets --gpu, --core and the Tap mode itself: not with --gpu, --core, --live-read, --tap-port or a baseline'); process.exit(2); }
+if (options['forced-trace'] && options.scenario === 'switches') { console.error('--forced-trace is not for the switches scenario (it traces the switches itself)'); process.exit(2); }
+if (!options.matrix && (options.before || options.out)) { console.error('--before and --out are for --matrix'); process.exit(2); }
+/** The draw window in seconds (0: none). Why: the matrix compares drawing, so it measures one by default (8 seconds). */
+const drawSeconds = Number(options.draw ?? (options.matrix ? 8 : 0));
+if (!Number.isFinite(drawSeconds) || drawSeconds < 0) { console.error('--draw takes seconds'); process.exit(2); }
 /**
  * The Chrome flags of the drawing mode. Why (GPU audit 1.2): --disable-gpu measures software raster only; the user's
  * Chrome draws with the GPU (ANGLE on the desktop GL). The software mode stays the default, as CI has no GPU.
  */
-const GPU_ARGS = ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'];
-const NVIDIA_EGL = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json';
+const GPU_ARGUMENTS = ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'];
+const NVIDIA_VENDOR_FILE = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json';
 /** Chrome's environment: with --gpu on Linux with the NVIDIA driver, its EGL vendor file (else gl-egl takes the iGPU). */
-const chromeEnv = o.gpu && process.platform === 'linux' && existsSync(NVIDIA_EGL) && existsSync('/proc/driver/nvidia')
-  ? { ...process.env, __EGL_VENDOR_LIBRARY_FILENAMES: NVIDIA_EGL } : process.env;
+const chromeEnvironment = options.gpu && process.platform === 'linux' && existsSync(NVIDIA_VENDOR_FILE) && existsSync('/proc/driver/nvidia')
+  ? { ...process.env, __EGL_VENDOR_LIBRARY_FILENAMES: NVIDIA_VENDOR_FILE } : process.env;
 /** The DSP core's WASM files (GPU audit 1.4, "core"). Why: --core off fails them, so the page runs without its DSP. */
 const CORE_WASM = /(meter-dsp|wbs-web-dsp)[^/]*\.wasm$/;
 
-const tapPort = o['tap-port'] ? Number(o['tap-port']) : null;
+const tapPort = options['tap-port'] ? Number(options['tap-port']) : null;
 if (tapPort !== null && (!Number.isInteger(tapPort) || tapPort < 1 || tapPort > 65535 || tapPort === 8467)) {
   console.error('--tap-port takes a port other than 8467'); process.exit(2);
 }
-const liveRead = Boolean(o['live-read']);
+const liveRead = Boolean(options['live-read']);
 if (liveRead && tapPort !== null) { console.error('--live-read is a mode of its own: not with --tap-port'); process.exit(2); }
 /** True when the page can reach a Tap (the live one, read only, or a dry-run one). Why: the idle traffic is counted only then. */
 const tapReach = liveRead || tapPort !== null;
-const budget = { ...BUDGET, ...(o['budget-file'] ? JSON.parse(readFileSync(o['budget-file'], 'utf8')) : {}) };
+const budget = { ...BUDGET, ...(options['budget-file'] ? JSON.parse(readFileSync(options['budget-file'], 'utf8')) : {}) };
 const port = () => 20000 + Math.floor(Math.random() * 20000);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const chromeBin = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser', 'google-chrome-stable']
-  .find((b) => { try { execFileSync('which', [b], { stdio: 'ignore' }); return true; } catch { return false; } });
-if (!chromeBin) { console.error('no Chrome found (set CHROME=/path/to/chrome)'); process.exit(2); }
+const sleep = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const chromeBinary = process.env.CHROME || ['google-chrome', 'chromium', 'chromium-browser', 'google-chrome-stable']
+  .find((binaryName) => { try { execFileSync('which', [binaryName], { stdio: 'ignore' }); return true; } catch { return false; } });
+if (!chromeBinary) { console.error('no Chrome found (set CHROME=/path/to/chrome)'); process.exit(2); }
 
-const procs = [];
-const temps = [];
+const childProcesses = [];
+const temporaryPaths = [];
 /**
  * Stops Chrome and the server, then removes the profile and the scratch build.
  * Why: other sessions run Chrome and servers on this machine; this tool leaves nothing running and no files behind.
  */
 const cleanup = async () => {
-  for (const p of procs) { try { p.kill('SIGTERM'); } catch { /* gone */ } }
-  await Promise.all(procs.map((p) => (p.exitCode !== null || p.signalCode ? null : new Promise((r) => { p.once('exit', r); setTimeout(r, 3000); }))));
-  for (const t of temps) { try { rmSync(t, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* the OS clears it */ } }
+  for (const childProcess of childProcesses) { try { childProcess.kill('SIGTERM'); } catch { /* gone */ } }
+  await Promise.all(childProcesses.map((childProcess) => (childProcess.exitCode !== null || childProcess.signalCode ? null : new Promise((resolveExit) => { childProcess.once('exit', resolveExit); setTimeout(resolveExit, 3000); }))));
+  for (const temporaryPath of temporaryPaths) { try { rmSync(temporaryPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* the OS clears it */ } }
 };
 /** Cleans up and exits with the code. Why: every exit path must stop Chrome and the server. */
 const done = async (code) => { await cleanup(); process.exit(code); };
 process.on('SIGINT', () => done(130));
 
 // 1. The build: a scratch folder with source maps, so that the top functions map back to src/.
-let dir = o.dir ? resolve(o.dir) : null;
-if (!dir) {
-  dir = mkdtempSync(join(tmpdir(), 'xtm-perf-build-'));
-  if (!o.keep) temps.push(dir);
-  console.log(`building into ${dir} …`);
-  const b = spawnSync('npx', ['vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'], { cwd: ROOT, env: { ...process.env, XTM_SOURCEMAP: '1' }, encoding: 'utf8' });
-  if (b.status !== 0) { console.error(`build failed:\n${b.stderr}\n${b.stdout}`); await done(2); }
+let buildDirectory = options.dir ? resolve(options.dir) : null;
+if (!buildDirectory) {
+  buildDirectory = mkdtempSync(join(tmpdir(), 'xtm-perf-build-'));
+  if (!options.keep) temporaryPaths.push(buildDirectory);
+  console.log(`building into ${buildDirectory} …`);
+  const buildResult = spawnSync('npx', ['vite', 'build', '--outDir', buildDirectory, '--emptyOutDir', '--logLevel', 'error'], { cwd: ROOT, env: { ...process.env, XTM_SOURCEMAP: '1' }, encoding: 'utf8' });
+  if (buildResult.status !== 0) { console.error(`build failed:\n${buildResult.stderr}\n${buildResult.stdout}`); await done(2); }
 }
-if (!existsSync(join(dir, 'index.html'))) { console.error(`no index.html in ${dir}`); await done(2); }
-if (o.matrix) await done(await runMatrix());
+if (!existsSync(join(buildDirectory, 'index.html'))) { console.error(`no index.html in ${buildDirectory}`); await done(2); }
+if (options.matrix) await done(await runMatrix());
 /**
  * The raw size of the launch JS in kB (1024 bytes): the entry chunk (the module script of index.html, main-*.js) and
- * the chunks that index.html preloads with it (<link rel="modulepreload">), which launch loads too.
+ * the chunks that index.html preloads with it (`<link rel="modulepreload">`), which launch loads too.
  * Why: #100 (Kathy's amendment): bytes are the cheapest number to measure and the easiest to lose again. A view class
  * imported at the top of src/app.ts puts its code back into the launch JS; the budget shows it. The preloads count:
  * the bundler can move launch code from main-*.js into a shared chunk, and launch still loads it.
  */
-const html = readFileSync(join(dir, 'index.html'), 'utf8');
-const fileKB = (src) => { const f = join(dir, src.replace(/^\.?\//, '')); return existsSync(f) ? statSync(f).size / 1024 : 0; };
-const entrySrc = html.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1];
-const preloads = [...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
-const entryJsKB = entrySrc ? Math.round(fileKB(entrySrc)) : null;
-const mainJsKB = entrySrc ? Math.round(fileKB(entrySrc) + preloads.reduce((a, p) => a + fileKB(p), 0)) : null;
+const html = readFileSync(join(buildDirectory, 'index.html'), 'utf8');
+const fileKilobytes = (sourcePath) => { const filePath = join(buildDirectory, sourcePath.replace(/^\.?\//, '')); return existsSync(filePath) ? statSync(filePath).size / 1024 : 0; };
+const entrySource = html.match(/<script[^>]*type="module"[^>]*src="([^"]+)"/)?.[1];
+const preloadPaths = [...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)].map((linkMatch) => linkMatch[1]);
+const entryScriptKilobytes = entrySource ? Math.round(fileKilobytes(entrySource)) : null;
+const launchScriptKilobytes = entrySource ? Math.round(fileKilobytes(entrySource) + preloadPaths.reduce((total, preloadPath) => total + fileKilobytes(preloadPath), 0)) : null;
 
 // 2. Serve it and start Chrome. Blocked mode: every loopback request that is not for this server (the Tap on :8467,
-// NMOS :9013/:9014, ST 2138 :9015, …) is blocked, so the measure cannot reach the live Tap.
-const sp = port(), dp = port();
-const [w, h] = o.size.split('x').map(Number);
-procs.push(spawn('python3', ['-m', 'http.server', String(sp), '--bind', '127.0.0.1', '--directory', dir], { stdio: 'ignore' }));
+// NMOS (Networked Media Open Specifications) :9013/:9014, ST 2138 :9015, …) is blocked, so the measure cannot reach the live Tap.
+const serverPort = port(), debuggingPort = port();
+const [windowWidth, windowHeight] = options.size.split('x').map(Number);
+childProcesses.push(spawn('python3', ['-m', 'http.server', String(serverPort), '--bind', '127.0.0.1', '--directory', buildDirectory], { stdio: 'ignore' }));
 const profile = mkdtempSync(join(tmpdir(), 'xtm-perf-profile-'));
-temps.push(profile);
-const chromeArgs = ['--headless=new', ...(o.gpu ? GPU_ARGS : ['--disable-gpu']), ...(o.core === 'on' ? ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] : []), '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${dp}`, `--window-size=${w},${h}`];
-const [chromeCmd, ...chromePre] = tied(chromeBin); // (it ends with this process, also when this is killed)
-procs.push(spawn(chromeCmd, [...chromePre, ...chromeArgs, 'about:blank'], { stdio: 'ignore', env: chromeEnv }));
+temporaryPaths.push(profile);
+const chromeArguments = ['--headless=new', ...(options.gpu ? GPU_ARGUMENTS : ['--disable-gpu']), ...(options.core === 'on' ? ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] : []), '--no-first-run', `--user-data-dir=${profile}`, `--remote-debugging-port=${debuggingPort}`, `--window-size=${windowWidth},${windowHeight}`];
+const [chromeCommand, ...chromeLeadingArguments] = tied(chromeBinary); // (it ends with this process, also when this is killed)
+childProcesses.push(spawn(chromeCommand, [...chromeLeadingArguments, ...chromeArguments, 'about:blank'], { stdio: 'ignore', env: chromeEnvironment }));
 
 let target;
-for (let i = 0; i < 50 && !target; i++) {
+for (let attempt = 0; attempt < 50 && !target; attempt++) {
   await sleep(200);
-  try { target = (await (await fetch(`http://127.0.0.1:${dp}/json`)).json()).find((t) => t.type === 'page'); } catch { /* starting */ }
+  try { target = (await (await fetch(`http://127.0.0.1:${debuggingPort}/json`)).json()).find((candidate) => candidate.type === 'page'); } catch { /* starting */ }
 }
 if (!target) { console.error('Chrome did not start'); await done(2); }
 
-const ws = new WebSocket(target.webSocketDebuggerUrl);
+const devtoolsSocket = new WebSocket(target.webSocketDebuggerUrl);
 let id = 0;
 const pending = new Map();
 const tapBytes = { flow: 0, all: 0 };
 /** The idle Tap bytes of each path (no query), for the top list. Why: the total alone does not name the big target (#42). */
 const tapByPath = new Map();
-const reqUrl = new Map();
+const requestUrls = new Map();
 let blocked = 0;
 /**
  * --live-read: each request that was failed because it is not a read, as "METHOD host:port/path" → count.
  * Why: Adam's amendment to S7: a block that is silent hides what the page tried to change; the list says it.
  */
 const writesBlocked = new Map();
-/** The methods that --live-read lets through. Why: they only read (OPTIONS is the CORS question before a request). */
+/** The methods that --live-read lets through. Why: they only read (OPTIONS is the CORS (Cross-Origin Resource Sharing) question before a request). */
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 let counting = false;
 /** --core off: the WASM paths that were failed. Why: the report says the core was really kept out. */
@@ -283,77 +283,77 @@ const coreBlocked = new Set();
 const traceEvents = [];
 let traceDone = null;
 /** Sends one DevTools command and waits for its answer. Why: every step of the measure is a DevTools command. */
-const send = (method, params = {}) => new Promise((res, rej) => {
-  const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params }));
+const send = (method, parameters = {}) => new Promise((resolveCommand, rejectCommand) => {
+  const commandId = ++id; pending.set(commandId, { resolve: resolveCommand, reject: rejectCommand }); devtoolsSocket.send(JSON.stringify({ id: commandId, method, params: parameters }));
 });
-ws.onmessage = (e) => {
-  const m = JSON.parse(e.data);
-  if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); return; }
+devtoolsSocket.onmessage = (messageEvent) => {
+  const message = JSON.parse(messageEvent.data);
+  if (message.id && pending.has(message.id)) { const pendingCommand = pending.get(message.id); pending.delete(message.id); message.error ? pendingCommand.reject(new Error(message.error.message)) : pendingCommand.resolve(message.result); return; }
   // The Tap traffic: the bytes of each answer from :8467, counted only in the idle window.
-  if (m.method === 'Network.requestWillBeSent') reqUrl.set(m.params.requestId, m.params.request.url);
-  else if (m.method === 'Tracing.dataCollected') traceEvents.push(...m.params.value);
-  else if (m.method === 'Tracing.tracingComplete') traceDone?.();
-  else if (m.method === 'Network.dataReceived' && counting) {
-    const u = reqUrl.get(m.params.requestId) ?? '';
-    if (/:8467\//.test(u) || (tapPort !== null && u.includes(`:${tapPort}/`))) {
-      const n = m.params.encodedDataLength || m.params.dataLength;
-      tapBytes.all += n;
-      if (u.includes('/api/stream/flow')) tapBytes.flow += n;
-      const path = new URL(u).pathname;
-      tapByPath.set(path, (tapByPath.get(path) ?? 0) + n);
+  if (message.method === 'Network.requestWillBeSent') requestUrls.set(message.params.requestId, message.params.request.url);
+  else if (message.method === 'Tracing.dataCollected') traceEvents.push(...message.params.value);
+  else if (message.method === 'Tracing.tracingComplete') traceDone?.();
+  else if (message.method === 'Network.dataReceived' && counting) {
+    const requestUrl = requestUrls.get(message.params.requestId) ?? '';
+    if (/:8467\//.test(requestUrl) || (tapPort !== null && requestUrl.includes(`:${tapPort}/`))) {
+      const byteCount = message.params.encodedDataLength || message.params.dataLength;
+      tapBytes.all += byteCount;
+      if (requestUrl.includes('/api/stream/flow')) tapBytes.flow += byteCount;
+      const path = new URL(requestUrl).pathname;
+      tapByPath.set(path, (tapByPath.get(path) ?? 0) + byteCount);
     }
-  } else if (m.method === 'Network.loadingFailed' && m.params.blockedReason) blocked++;
-  else if (m.method === 'Fetch.requestPaused') {
+  } else if (message.method === 'Network.loadingFailed' && message.params.blockedReason) blocked++;
+  else if (message.method === 'Fetch.requestPaused') {
     // A request to a loopback address on another port than this server fails; all other requests go on.
-    const u = new URL(m.params.request.url);
+    const pausedUrl = new URL(message.params.request.url);
     // --core off: the DSP core's WASM fails, in every Tap mode (before the read/write rule: it is a GET of this server).
-    if (o.core === 'off' && CORE_WASM.test(u.pathname)) {
-      coreBlocked.add(u.pathname);
-      void send('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+    if (options.core === 'off' && CORE_WASM.test(pausedUrl.pathname)) {
+      coreBlocked.add(pausedUrl.pathname);
+      void send('Fetch.failRequest', { requestId: message.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
       return;
     }
     // --live-read: a read goes on to its address (the live Tap too); anything else fails, to every address, and is listed.
     if (liveRead) {
-      const method = m.params.request.method;
+      const method = message.params.request.method;
       const read = READS.has(method);
-      if (!read) { const k = `${method} ${u.host}${u.pathname}`; writesBlocked.set(k, (writesBlocked.get(k) ?? 0) + 1); }
-      void send(read ? 'Fetch.continueRequest' : 'Fetch.failRequest', read ? { requestId: m.params.requestId } : { requestId: m.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
+      if (!read) { const writeKey = `${method} ${pausedUrl.host}${pausedUrl.pathname}`; writesBlocked.set(writeKey, (writesBlocked.get(writeKey) ?? 0) + 1); }
+      void send(read ? 'Fetch.continueRequest' : 'Fetch.failRequest', read ? { requestId: message.params.requestId } : { requestId: message.params.requestId, errorReason: 'BlockedByClient' }).catch(() => {});
       return;
     }
-    const tap = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\]|0\.0\.0\.0)$/.test(u.hostname) && u.port !== String(sp);
+    const tap = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\]|0\.0\.0\.0)$/.test(pausedUrl.hostname) && pausedUrl.port !== String(serverPort);
     // --tap-port: a request for the Tap goes to the dry-run Tap; the page still thinks it talks to :8467.
-    if (tap && tapPort !== null && u.port === '8467') {
-      u.hostname = '127.0.0.1'; u.port = String(tapPort);
-      void send('Fetch.continueRequest', { requestId: m.params.requestId, url: u.href }).catch(() => {});
+    if (tap && tapPort !== null && pausedUrl.port === '8467') {
+      pausedUrl.hostname = '127.0.0.1'; pausedUrl.port = String(tapPort);
+      void send('Fetch.continueRequest', { requestId: message.params.requestId, url: pausedUrl.href }).catch(() => {});
       return;
     }
     if (tap) blocked++;
-    void send(tap ? 'Fetch.failRequest' : 'Fetch.continueRequest', tap ? { requestId: m.params.requestId, errorReason: 'BlockedByClient' } : { requestId: m.params.requestId }).catch(() => {});
+    void send(tap ? 'Fetch.failRequest' : 'Fetch.continueRequest', tap ? { requestId: message.params.requestId, errorReason: 'BlockedByClient' } : { requestId: message.params.requestId }).catch(() => {});
   }
 };
-await new Promise((r) => { ws.onopen = r; });
+await new Promise((resolveOpen) => { devtoolsSocket.onopen = resolveOpen; });
 
 /**
  * Runs an expression in the page and gives its value.
  * Why: the counts (elements, long tasks, layout shifts, CSS) are read in the page itself.
  */
-const evalPage = async (expression) => {
-  const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-  if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
-  return r.result.value;
+const evaluateInPage = async (expression) => {
+  const evaluation = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (evaluation.exceptionDetails) throw new Error(`page: ${evaluation.exceptionDetails.exception?.description ?? evaluation.exceptionDetails.text}`);
+  return evaluation.result.value;
 };
 
 /**
  * The WebGL renderer of this Chrome (UNMASKED_RENDERER_WEBGL), read on about:blank before the page loads; the context is
  * dropped at once. Why (GPU audit 1.2): a number is meaningful only with the drawing that made it, GPU or SwiftShader.
  */
-const glRenderer = await evalPage(`(()=>{try{const c=document.createElement('canvas').getContext('webgl');if(!c)return 'no WebGL';
+const graphicsRenderer = await evaluateInPage(`(()=>{try{const c=document.createElement('canvas').getContext('webgl');if(!c)return 'no WebGL';
   const x=c.getExtension('WEBGL_debug_renderer_info');const v=x?c.getParameter(x.UNMASKED_RENDERER_WEBGL):c.getParameter(c.RENDERER);
-  c.getExtension('WEBGL_lose_context')?.loseContext();return v}catch(e){return 'WebGL error: '+e}})()`).catch((e) => `unknown (${e.message})`);
-await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+  c.getExtension('WEBGL_lose_context')?.loseContext();return v}catch(e){return 'WebGL error: '+e}})()`).catch((evaluationError) => `unknown (${evaluationError.message})`);
+await send('Emulation.setDeviceMetricsOverride', { width: windowWidth, height: windowHeight, deviceScaleFactor: 1, mobile: false });
 await send('Network.enable');
 if (liveRead) {
-  // Fetch sees every HTTP request (fetch, XHR, EventSource, beacons) with its method; a WebSocket is blocked by URL.
+  // Fetch sees every HTTP (HyperText Transfer Protocol) request (fetch, XHR (XMLHttpRequest), EventSource, beacons) with its method; a WebSocket is blocked by URL (Uniform Resource Locator).
   await send('Network.setBlockedURLs', { urls: ['ws://*', 'wss://*'] });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
 } else if (tapPort !== null) {
@@ -368,19 +368,19 @@ if (liveRead) {
 await send('Page.enable');
 await send('Performance.enable');
 
-/** The page's age at which the idle frame is measured (#105). Why: S11 names one time, 5 s after launch. */
-const IDLE_FRAME_AT_MS = 5000;
+/** The page's age at which the idle frame is measured (#105). Why: S11 names one time, 5 seconds after launch. */
+const IDLE_FRAME_AT_MILLISECONDS = 5000;
 /**
  * Measures 15 frames with no change in a row: each from its start (the requestAnimationFrame time) to a task queued
- * from it (the frame is drawn then). Gives the median, the max, the list and, for the older number, the time to the next
+ * from it (the frame is drawn then). Gives the median, the maximum, the list and, for the older number, the time to the next
  * frame from a task (the way `timeIt` measures, waiting for the screen included).
- * Why: #105: a frame that costs 20 ms with nothing changing is what each click and each needle waits behind.
+ * Why: #105: a frame that costs 20 milliseconds with nothing changing is what each click and each needle waits behind.
  */
 async function idleFrames() {
-  const l = await evalPage(`(async()=>{const d=[];for(let i=0;i<15;i++)d.push(await new Promise(f=>requestAnimationFrame(ts=>{const c=new MessageChannel();c.port1.onmessage=()=>f(Math.round((performance.now()-ts)*10)/10);c.port2.postMessage(0)})));return d})()`);
-  const next = await evalPage(`(async()=>{const t0=performance.now();await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
-  const s = [...l].sort((a, b) => a - b);
-  return { idleFrames: l, idleFrameMs: s[Math.floor(s.length / 2)], idleFrameMaxMs: s[s.length - 1], idleFrameNextMs: next };
+  const frameTimes = await evaluateInPage(`(async()=>{const d=[];for(let i=0;i<15;i++)d.push(await new Promise(f=>requestAnimationFrame(ts=>{const c=new MessageChannel();c.port1.onmessage=()=>f(Math.round((performance.now()-ts)*10)/10);c.port2.postMessage(0)})));return d})()`);
+  const next = await evaluateInPage(`(async()=>{const t0=performance.now();await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
+  const sortedFrameTimes = [...frameTimes].sort((first, second) => first - second);
+  return { idleFrames: frameTimes, idleFrameMs: sortedFrameTimes[Math.floor(sortedFrameTimes.length / 2)], idleFrameMaxMs: sortedFrameTimes[sortedFrameTimes.length - 1], idleFrameNextMs: next };
 }
 
 // The observers start before the first script of the page, so that no long task or layout shift is missed.
@@ -400,46 +400,46 @@ await send('Profiler.setSamplingInterval', { interval: 500 });
 await send('Profiler.start');
 await sleep(300);
 // --forced-trace (XTM #106): the trace runs from the navigation to the end of the draw window.
-const FORCED_CATS = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'blink.user_timing'];
-if (o['forced-trace']) await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: FORCED_CATS } });
+const FORCED_CATEGORIES = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'blink.user_timing'];
+if (options['forced-trace']) await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: FORCED_CATEGORIES } });
 const forcedFrom = Date.now();
-await send('Page.navigate', { url: `http://127.0.0.1:${sp}/index.html${o.hash}` });
+await send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/index.html${options.hash}` });
 const navigatedAt = Date.now();
-/** The age of the page in ms (from the navigation). Why: the idle frame is measured at one age, 5 s (#105). */
+/** The age of the page in milliseconds (from the navigation). Why: the idle frame is measured at one age, 5 seconds (#105). */
 const pageAge = () => Date.now() - navigatedAt;
-const r = {};
-// #105 (S11, Kathy's amendment): the conditions are fixed or the number argues with itself: the Tap blocked, 5 s after launch.
+const report = {};
+// #105 (S11, Kathy's amendment): the conditions are fixed or the number argues with itself: the Tap blocked, 5 seconds after launch.
 if (!liveRead && tapPort === null) {
-  await sleep(Math.max(0, IDLE_FRAME_AT_MS - pageAge()));
-  Object.assign(r, await idleFrames());
+  await sleep(Math.max(0, IDLE_FRAME_AT_MILLISECONDS - pageAge()));
+  Object.assign(report, await idleFrames());
 }
-await sleep(Math.max(0, Number(o.wait) - pageAge()));
+await sleep(Math.max(0, Number(options.wait) - pageAge()));
 
-/** Counts the long tasks after a time (ms on the page clock). Why: each scenario has its own window. */
-const longTasks = (from = 0) => evalPage(`(()=>{const l=__perf.lt.filter(x=>x[0]>=${from});return {count:l.length,totalMs:Math.round(l.reduce((a,b)=>a+b[1],0)),maxMs:Math.round(Math.max(0,...l.map(x=>x[1])))}})()`);
+/** Counts the long tasks after a time (milliseconds on the page clock). Why: each scenario has its own window. */
+const longTasks = (from = 0) => evaluateInPage(`(()=>{const l=__perf.lt.filter(x=>x[0]>=${from});return {count:l.length,totalMs:Math.round(l.reduce((a,b)=>a+b[1],0)),maxMs:Math.round(Math.max(0,...l.map(x=>x[1])))}})()`);
 /**
- * Times a change in the page: from the start of FN to the frame after it is drawn.
+ * Times a change in the page: from the start of the function source to the frame after it is drawn.
  * Why: a release or a pick is fast only when its work and its next frame are done; the sync part alone hides a rebuild in the frame.
  */
 /**
  * Counts the elements the page makes (added with their children) from now until `madeRead()`.
  * Why: #43 asks that a fader release and a Tap poll with no change re-create no elements; an update in place adds none.
  */
-const madeStart = () => evalPage(`(()=>{__perf.made=0;__perf.parsed=0;if(!__perf.mk){const mk=__perf.mk=document.createElement.bind(document);document.createElement=(t,...a)=>{if(__perf.mo&&String(t).toLowerCase()==='template')__perf.parsed++;return mk(t,...a)}}__perf.where={};__perf.mo?.disconnect();__perf.mo=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){const k=(m.target.id||m.target.className?.baseVal||m.target.className||m.target.nodeName)+' > '+n.nodeName.toLowerCase()+(n.classList?.[0]?'.'+n.classList[0]:'');__perf.where[k]=(__perf.where[k]||0)+1;__perf.made+=1+n.getElementsByTagName('*').length}});
+const madeStart = () => evaluateInPage(`(()=>{__perf.made=0;__perf.parsed=0;if(!__perf.mk){const mk=__perf.mk=document.createElement.bind(document);document.createElement=(t,...a)=>{if(__perf.mo&&String(t).toLowerCase()==='template')__perf.parsed++;return mk(t,...a)}}__perf.where={};__perf.mo?.disconnect();__perf.mo=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){const k=(m.target.id||m.target.className?.baseVal||m.target.className||m.target.nodeName)+' > '+n.nodeName.toLowerCase()+(n.classList?.[0]?'.'+n.classList[0]:'');__perf.where[k]=(__perf.where[k]||0)+1;__perf.made+=1+n.getElementsByTagName('*').length}});
   __perf.mo.observe(document,{childList:true,subtree:true});return true})()`);
 /**
- * Stops the count of `madeStart` and gives it: the elements made, and the HTML parsed (each <template>: a patchRack
+ * Stops the count of `madeStart` and gives it: the elements made, and the HTML (HyperText Markup Language) parsed (each <template>: a patchRack
  * that parses the rack). Why the second: a count that a busy machine does not change, as the times do.
  */
 const madeRead = async () => {
-  const m = await evalPage(`(()=>{__perf.mo?.disconnect();__perf.mo=null;return {made:__perf.made,parsed:__perf.parsed,where:Object.entries(__perf.where).sort((a,b)=>b[1]-a[1]).slice(0,5)}})()`);
-  (r.madeWhere ??= []).push(...m.where.map(([k, n]) => `${n}× ${k}`));
-  return m;
+  const madeCount = await evaluateInPage(`(()=>{__perf.mo?.disconnect();__perf.mo=null;return {made:__perf.made,parsed:__perf.parsed,where:Object.entries(__perf.where).sort((a,b)=>b[1]-a[1]).slice(0,5)}})()`);
+  (report.madeWhere ??= []).push(...madeCount.where.map(([whereKey, elementCount]) => `${elementCount}× ${whereKey}`));
+  return madeCount;
 };
-const timeIt = (fn) => evalPage(`(async()=>{const t0=performance.now();const r=(${fn})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
+const timeIt = (functionSource) => evaluateInPage(`(async()=>{const t0=performance.now();const r=(${functionSource})();if(r===false)return null;await new Promise(f=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=f;c.port2.postMessage(0)}));return Math.round((performance.now()-t0)*10)/10})()`);
 
-Object.assign(r, { mainJsKB, entryJsKB, preloadChunks: preloads.length, scenario: o.scenario, address: o.hash, liveRead, tapPort, gpu: Boolean(o.gpu), glRenderer, core: o.core ?? null, version: (() => { try { return JSON.parse(readFileSync(join(dir, 'version.json'), 'utf8')).version; } catch { return null; } })() });
-const launch = await evalPage(`(()=>{
+Object.assign(report, { mainJsKB: launchScriptKilobytes, entryJsKB: entryScriptKilobytes, preloadChunks: preloadPaths.length, scenario: options.scenario, address: options.hash, liveRead, tapPort, gpu: Boolean(options.gpu), glRenderer: graphicsRenderer, core: options.core ?? null, version: (() => { try { return JSON.parse(readFileSync(join(buildDirectory, 'version.json'), 'utf8')).version; } catch { return null; } })() });
+const launch = await evaluateInPage(`(()=>{
   const css=performance.getEntriesByType('resource').filter(e=>e.renderBlockingStatus==='blocking'&&/\\.css(\\?|$)/.test(e.name));
   return {domElements:document.getElementsByTagName('*').length,
     pickerOptions:Math.max(0,...[...document.querySelectorAll('select.ir-rx-pick')].map(s=>s.children.length)),
@@ -447,110 +447,110 @@ const launch = await evalPage(`(()=>{
     shifts:__perf.ls.filter(x=>x[1]>=0.01).map(x=>({at:Math.round(x[0]),value:+x[1].toFixed(4),nodes:x[2]})),
     criticalCssKB:Math.round(css.reduce((a,e)=>a+(e.decodedBodySize||e.encodedBodySize||0),0)/1024),
     firstFrameMs:(m=>m?Math.round(m.startTime):null)(performance.getEntriesByName('xtm-first-frame','mark')[0])}})()`);
-Object.assign(r, launch, { longTasks: await longTasks(0) });
+Object.assign(report, launch, { longTasks: await longTasks(0) });
 
 // 3. The scenario after launch. Each one changes the address or sends an event; 'clicks' clicks view keys only.
-const pageNow = () => evalPage('performance.now()');
+const pageNow = () => evaluateInPage('performance.now()');
 /**
- * Waits until the page had no long task for 1 s (at most 15 s).
+ * Waits until the page had no long task for 1 second (at most 15 seconds).
  * Why: a view that just opened still fits its racks; a time taken then measures that work, not the change.
  */
 const settle = async () => {
-  for (let i = 0; i < 30; i++) {
-    if (await evalPage(`(()=>{const n=performance.now();return n>1000&&!__perf.lt.some(x=>x[0]+x[1]>n-1000)})()`)) break;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    if (await evaluateInPage(`(()=>{const n=performance.now();return n>1000&&!__perf.lt.some(x=>x[0]+x[1]>n-1000)})()`)) break;
     await sleep(500);
   }
   // The time to the next frame with no change: when it is long, the page is busy by itself and the scenario's time includes that.
-  r.settledFrameMs = await timeIt('()=>{}');
+  report.settledFrameMs = await timeIt('()=>{}');
 };
-if (o.scenario === 'tab') {
+if (options.scenario === 'tab') {
   await settle();
   const from = await pageNow();
-  r.tabMs = await timeIt(`()=>{location.hash=${JSON.stringify(o.to)}}`);
+  report.tabMs = await timeIt(`()=>{location.hash=${JSON.stringify(options.to)}}`);
   await sleep(2000);
   // #100: a view's code loads on its first show; the build ends after the first frame. The last 'xtm-mounted' mark
   // after the switch is the end of the last build that the switch started. None: no view was built (built already).
-  r.tabBuiltMs = await evalPage(`(()=>{const m=performance.getEntriesByName('xtm-mounted','mark').filter(e=>e.startTime>=${from});
+  report.tabBuiltMs = await evaluateInPage(`(()=>{const m=performance.getEntriesByName('xtm-mounted','mark').filter(e=>e.startTime>=${from});
     return m.length?Math.round(Math.max(...m.map(e=>e.startTime))-${from}):undefined})()`);
   // the code chunks that the switch fetched: their count, size and the end of the last one (the rest of tabBuiltMs is the build)
-  r.tabChunks = await evalPage(`(()=>{const l=performance.getEntriesByType('resource').filter(e=>e.startTime>=${from}&&/\\.js(\\?|$)/.test(e.name));
+  report.tabChunks = await evaluateInPage(`(()=>{const l=performance.getEntriesByType('resource').filter(e=>e.startTime>=${from}&&/\\.js(\\?|$)/.test(e.name));
     return {count:l.length,kB:Math.round(l.reduce((a,e)=>a+(e.decodedBodySize||0),0)/1024),loadedMs:l.length?Math.round(Math.max(...l.map(e=>e.responseEnd))-${from}):0}})()`);
-  r.tabLongTasks = await longTasks(from);
+  report.tabLongTasks = await longTasks(from);
   // #73: the shifts after the switch (the rack of the new view filling in), with the nodes that moved.
-  Object.assign(r, await evalPage(`(()=>{const l=__perf.ls.filter(x=>x[0]>=${from});
+  Object.assign(report, await evaluateInPage(`(()=>{const l=__perf.ls.filter(x=>x[0]>=${from});
     return {tabCls:+l.reduce((a,b)=>a+b[1],0).toFixed(4),tabShifts:l.filter(x=>x[1]>=0.01).map(x=>({at:Math.round(x[0]-${from}),value:+x[1].toFixed(4),nodes:x[2]}))}})()`));
-  r.to = o.to;
-} else if (o.scenario === 'switches') {
+  report.to = options.to;
+} else if (options.scenario === 'switches') {
   // The first visit of each view builds it (lazy mount) and fits its racks the first time: not timed.
-  const views = o.to.split(',').map((x) => x.trim()).filter(Boolean);
-  for (const v of views) { await evalPage(`location.hash=${JSON.stringify(v)}`); await sleep(1500); }
+  const views = options.to.split(',').map((viewText) => viewText.trim()).filter(Boolean);
+  for (const view of views) { await evaluateInPage(`location.hash=${JSON.stringify(view)}`); await sleep(1500); }
   await settle();
   // The work of the browser in the timed switches, for each switch: less noisy than the time on a busy machine.
-  const perf = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-  const m0 = await perf();
+  const readMetrics = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((metric) => [metric.name, metric.value]));
+  const metricsBefore = await readMetrics();
   await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink.user_timing'] } });
   const times = [];
-  for (let k = 0; k < Number(o.rounds); k++) {
-    for (const v of views) {
-      times.push(await timeIt(`()=>{location.hash=${JSON.stringify(v)}}`));
+  for (let round = 0; round < Number(options.rounds); round++) {
+    for (const view of views) {
+      times.push(await timeIt(`()=>{location.hash=${JSON.stringify(view)}}`));
       await sleep(400);
     }
   }
-  const traced = new Promise((f) => { traceDone = f; });
+  const traced = new Promise((resolveTrace) => { traceDone = resolveTrace; });
   await send('Tracing.end');
   await traced;
-  r.switchTrace = switchTrace(traceEvents);
-  const m1 = await perf(), n = times.length || 1;
-  const each = (k, ms) => Math.round(((m1[k] ?? 0) - (m0[k] ?? 0)) * (ms ? 1000 : 1) / n * 10) / 10;
-  r.switchWork = { layouts: each('LayoutCount'), styleRecalcs: each('RecalcStyleCount'), layoutMs: each('LayoutDuration', true), styleMs: each('RecalcStyleDuration', true), scriptMs: each('ScriptDuration', true) };
-  const sorted = [...times].sort((a, b) => a - b);
-  r.switchMs = sorted[Math.floor(sorted.length / 2)] ?? null;
-  r.switchMaxMs = sorted.at(-1) ?? null;
-  r.switchTimes = times;
-  r.to = o.to;
-} else if (o.scenario === 'fader') {
-  await evalPage(`location.hash='#faders'`);
+  report.switchTrace = switchTrace(traceEvents);
+  const metricsAfter = await readMetrics(), switchCount = times.length || 1;
+  const each = (metricName, isDuration) => Math.round(((metricsAfter[metricName] ?? 0) - (metricsBefore[metricName] ?? 0)) * (isDuration ? 1000 : 1) / switchCount * 10) / 10;
+  report.switchWork = { layouts: each('LayoutCount'), styleRecalcs: each('RecalcStyleCount'), layoutMs: each('LayoutDuration', true), styleMs: each('RecalcStyleDuration', true), scriptMs: each('ScriptDuration', true) };
+  const sorted = [...times].sort((first, second) => first - second);
+  report.switchMs = sorted[Math.floor(sorted.length / 2)] ?? null;
+  report.switchMaxMs = sorted.at(-1) ?? null;
+  report.switchTimes = times;
+  report.to = options.to;
+} else if (options.scenario === 'fader') {
+  await evaluateInPage(`location.hash='#faders'`);
   await sleep(1000);
   await settle();
   // The move: the level is set to its own value, so the page does the work of a move and the level stays the same.
-  const moved = await evalPage(`(()=>{const f=[...document.querySelectorAll('#fadersStage input[data-mf="lvl"]')].find(x=>x.offsetParent);if(!f)return false;__perf.f=f;
+  const moved = await evaluateInPage(`(()=>{const f=[...document.querySelectorAll('#fadersStage input[data-mf="lvl"]')].find(x=>x.offsetParent);if(!f)return false;__perf.f=f;
     f.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));for(let i=0;i<5;i++)f.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
   await sleep(500);
   // The release alone is timed: the pointer up and the change that a range input sends when it is let go.
   // The work of the browser (script + style + layout) in the release, and in a frame with no change just before it:
   // on a busy machine the time to the next frame swings with other work; the difference of the two is the release's own.
-  const work = async () => { const m = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); return ((m.ScriptDuration ?? 0) + (m.RecalcStyleDuration ?? 0) + (m.LayoutDuration ?? 0)) * 1000; };
-  let w0 = await work();
+  const work = async () => { const metrics = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((metric) => [metric.name, metric.value])); return ((metrics.ScriptDuration ?? 0) + (metrics.RecalcStyleDuration ?? 0) + (metrics.LayoutDuration ?? 0)) * 1000; };
+  let workBefore = await work();
   await timeIt('()=>{}');
-  r.idleFrameWorkMs = Math.round((await work()) - w0);
+  report.idleFrameWorkMs = Math.round((await work()) - workBefore);
   await madeStart();
-  w0 = await work();
-  r.faderReleaseMs = moved ? await timeIt(`()=>{const f=__perf.f;f.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}`) : null;
-  r.faderReleaseWorkMs = Math.round((await work()) - w0);
-  if (r.faderReleaseMs === null) r.note = 'no fader level on #faders';
+  workBefore = await work();
+  report.faderReleaseMs = moved ? await timeIt(`()=>{const f=__perf.f;f.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))}`) : null;
+  report.faderReleaseWorkMs = Math.round((await work()) - workBefore);
+  if (report.faderReleaseMs === null) report.note = 'no fader level on #faders';
   await sleep(500);
-  ({ made: r.faderReleaseMade, parsed: r.faderReleaseParsed } = await madeRead());
-} else if (o.scenario === 'placement') {
-  await evalPage(`location.hash='#places'`);
+  ({ made: report.faderReleaseMade, parsed: report.faderReleaseParsed } = await madeRead());
+} else if (options.scenario === 'placement') {
+  await evaluateInPage(`location.hash='#places'`);
   await sleep(1000);
   await settle();
   const from = await pageNow();
-  r.placementMs = await timeIt(`()=>{const ks=[...new Set([...document.querySelectorAll('[data-pick]')].map(b=>b.dataset.pick))];const now=localStorage.getItem('xtm.places.pick')||ks[0];
+  report.placementMs = await timeIt(`()=>{const ks=[...new Set([...document.querySelectorAll('[data-pick]')].map(b=>b.dataset.pick))];const now=localStorage.getItem('xtm.places.pick')||ks[0];
     const k=ks.find(x=>x!==now);if(!k)return false;
     dispatchEvent(new CustomEvent('xtm-pick',{detail:{view:'places',field:k}}))}`);
-  if (r.placementMs === null) r.note = 'no place to pick (no [data-pick] keys)';
+  if (report.placementMs === null) report.note = 'no place to pick (no [data-pick] keys)';
   await sleep(1000);
-  r.placementLongTasks = await longTasks(from);
+  report.placementLongTasks = await longTasks(from);
   // The second pick of the same place changes nothing: it must make no element (#43: no change, no rebuild).
   await madeStart();
-  await evalPage(`dispatchEvent(new CustomEvent('xtm-pick',{detail:{view:'places',field:localStorage.getItem('xtm.places.pick')||''}}))`);
+  await evaluateInPage(`dispatchEvent(new CustomEvent('xtm-pick',{detail:{view:'places',field:localStorage.getItem('xtm.places.pick')||''}}))`);
   await sleep(1000);
-  ({ made: r.placementSameMade, parsed: r.placementSameParsed } = await madeRead());
-} else if (o.scenario === 'clicks') {
+  ({ made: report.placementSameMade, parsed: report.placementSameParsed } = await madeRead());
+} else if (options.scenario === 'clicks') {
   await settle();
-  r.clicks = await clickKeys(Number(o.clicks));
+  report.clicks = await clickKeys(Number(options.clicks));
   await sleep(1500);
-  Object.assign(r, await inp());
+  Object.assign(report, await measureInteractionToNextPaint());
 }
 
 /**
@@ -560,14 +560,14 @@ if (o.scenario === 'tab') {
  */
 function chromeCpu() {
   if (process.platform !== 'linux') return null;
-  let pids = [];
-  try { pids = execFileSync('pgrep', ['-f', profile]).toString().trim().split('\n'); } catch { return null; }
+  let processIds = [];
+  try { processIds = execFileSync('pgrep', ['-f', profile]).toString().trim().split('\n'); } catch { return null; }
   const out = {};
-  for (const pid of pids) {
+  for (const processId of processIds) {
     try {
-      const type = (readFileSync(`/proc/${pid}/cmdline`, 'utf8').match(/--type=([\w-]+)/) ?? [, 'browser'])[1];
-      const st = readFileSync(`/proc/${pid}/stat`, 'utf8').split(') ')[1].split(' ');
-      out[type] = (out[type] ?? 0) + (Number(st[11]) + Number(st[12])) / 100; // utime + stime, USER_HZ 100
+      const type = (readFileSync(`/proc/${processId}/cmdline`, 'utf8').match(/--type=([\w-]+)/) ?? [, 'browser'])[1];
+      const processStatisticFields = readFileSync(`/proc/${processId}/stat`, 'utf8').split(') ')[1].split(' ');
+      out[type] = (out[type] ?? 0) + (Number(processStatisticFields[11]) + Number(processStatisticFields[12])) / 100; // user time + system time, in clock ticks of 100 a second
     } catch { /* gone */ }
   }
   return out;
@@ -578,18 +578,18 @@ function chromeCpu() {
  * the main thread's task time a frame (DevTools TaskDuration), the long tasks, and Chrome's CPU by process.
  * Why (GPU audit 1.4): the matrix compares GPU and software drawing; a launch number does not show the steady cost.
  */
-async function drawWindow(secs) {
-  const m0 = await metricsNow(), c0 = chromeCpu(), t0 = Date.now(), from = await pageNow();
-  const gaps = await evalPage(`new Promise(f=>{const g=[];let last=0;const end=performance.now()+${secs * 1000};
+async function drawWindow(seconds) {
+  const metricsBefore = await metricsNow(), cpuBefore = chromeCpu(), startedAt = Date.now(), from = await pageNow();
+  const gaps = await evaluateInPage(`new Promise(f=>{const g=[];let last=0;const end=performance.now()+${seconds * 1000};
     const k=t=>{if(last)g.push(t-last);last=t;if(t<end)requestAnimationFrame(k);else f(g)};requestAnimationFrame(k)})`);
-  const m1 = await metricsNow(), c1 = chromeCpu(), wall = (Date.now() - t0) / 1000;
-  const frames = gaps.length, s = [...gaps].sort((a, b) => a - b), q = (p) => (s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))] * 10) / 10 : null);
-  const cpu = c0 && c1 ? Object.fromEntries(Object.keys(c1).map((k) => [k, Math.round(((c1[k] ?? 0) - (c0[k] ?? 0)) / wall * 100)])) : null;
-  const lt = await longTasks(from);
+  const metricsAfter = await metricsNow(), cpuAfter = chromeCpu(), wall = (Date.now() - startedAt) / 1000;
+  const frames = gaps.length, sortedGaps = [...gaps].sort((first, second) => first - second), quantile = (fraction) => (sortedGaps.length ? Math.round(sortedGaps[Math.min(sortedGaps.length - 1, Math.floor(fraction * sortedGaps.length))] * 10) / 10 : null);
+  const cpu = cpuBefore && cpuAfter ? Object.fromEntries(Object.keys(cpuAfter).map((processType) => [processType, Math.round(((cpuAfter[processType] ?? 0) - (cpuBefore[processType] ?? 0)) / wall * 100)])) : null;
+  const longTaskSummary = await longTasks(from);
   return {
-    secs, fps: +(frames / wall).toFixed(1), gapP50Ms: q(0.5), gapP95Ms: q(0.95),
-    mainMsPerFrame: frames ? Math.round(((m1.TaskDuration ?? 0) - (m0.TaskDuration ?? 0)) * 1000 / frames * 10) / 10 : null,
-    longTasks: lt.count, longTasksMs: lt.totalMs, cpuPct: cpu,
+    secs: seconds, fps: +(frames / wall).toFixed(1), gapP50Ms: quantile(0.5), gapP95Ms: quantile(0.95),
+    mainMsPerFrame: frames ? Math.round(((metricsAfter.TaskDuration ?? 0) - (metricsBefore.TaskDuration ?? 0)) * 1000 / frames * 10) / 10 : null,
+    longTasks: longTaskSummary.count, longTasksMs: longTaskSummary.totalMs, cpuPct: cpu,
     rendererPct: cpu?.renderer ?? null, gpuProcessPct: cpu ? (cpu['gpu-process'] ?? 0) : null,
     cpuMsPerFrame: cpu && frames ? Math.round(((cpu.renderer ?? 0) + (cpu['gpu-process'] ?? 0)) * 10 * wall / frames * 10) / 10 : null,
   };
@@ -597,101 +597,103 @@ async function drawWindow(secs) {
 
 // 4. The idle window: the Tap traffic (only when the page can reach the Tap) and the style recalcs ('switches', #76).
 /** The browser's counters now (DevTools Performance.getMetrics). Why: the idle style time is the difference of two reads. */
-const metricsNow = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+const metricsNow = async () => Object.fromEntries((await send('Performance.getMetrics')).metrics.map((metric) => [metric.name, metric.value]));
 // The draw window (--draw, GPU audit 1.4): the page drawing with nothing clicked, before the idle window.
 // --before-draw (XTM #115): a state the draw window needs (DEMO on, one canvas hidden), set in the page and given time to show.
-if (o['before-draw']) { r.beforeDraw = await evalPage(o['before-draw']); await sleep(1500); }
+if (options['before-draw']) { report.beforeDraw = await evaluateInPage(options['before-draw']); await sleep(1500); }
 // --draw-profile (XTM #115): the steady cost of a view is in its frames; the launch would fill the top list.
-if (o['draw-profile'] && drawSecs > 0) { await send('Profiler.stop'); await send('Profiler.start'); }
-if (drawSecs > 0) {
-  if (o['forced-trace']) await evalPage(`performance.mark('xtm-draw-start')`);
-  r.draw = await drawWindow(drawSecs);
-  if (o['forced-trace']) await evalPage(`performance.mark('xtm-draw-end')`);
+if (options['draw-profile'] && drawSeconds > 0) { await send('Profiler.stop'); await send('Profiler.start'); }
+if (drawSeconds > 0) {
+  if (options['forced-trace']) await evaluateInPage(`performance.mark('xtm-draw-start')`);
+  report.draw = await drawWindow(drawSeconds);
+  if (options['forced-trace']) await evaluateInPage(`performance.mark('xtm-draw-end')`);
 }
-if (o['forced-trace']) {
-  const traced = new Promise((f) => { traceDone = f; });
+if (options['forced-trace']) {
+  const traced = new Promise((resolveTrace) => { traceDone = resolveTrace; });
   await send('Tracing.end');
   await traced;
-  const mk = (n) => traceEvents.find((e) => e.name === n)?.ts;
-  const d0 = mk('xtm-draw-start'), d1 = mk('xtm-draw-end');
-  r.forced = forcedByCaller(traceEvents, (Date.now() - forcedFrom) / 1000);
-  if (d0 && d1) r.drawForced = forcedByCaller(traceEvents, (d1 - d0) / 1e6, d0, d1);
+  const markTime = (markName) => traceEvents.find((traceEvent) => traceEvent.name === markName)?.ts;
+  const drawStart = markTime('xtm-draw-start'), drawEnd = markTime('xtm-draw-end');
+  report.forced = forcedByCaller(traceEvents, (Date.now() - forcedFrom) / 1000);
+  if (drawStart && drawEnd) report.drawForced = forcedByCaller(traceEvents, (drawEnd - drawStart) / 1e6, drawStart, drawEnd);
 }
-if (tapReach || o.scenario === 'switches') {
+if (tapReach || options.scenario === 'switches') {
   counting = tapReach;
   if (tapReach) await madeStart();
-  const i0 = await metricsNow();
-  await sleep(Number(o.idle) * 1000);
-  const i1 = await metricsNow(), perMin = 60 / Number(o.idle);
-  // Why: #76 asks for under 2 s of style recalc a minute when nothing is clicked (the meters, the polls and the fits).
-  if (o.scenario === 'switches') {
-    r.idleStyleMsPerMin = Math.round(((i1.RecalcStyleDuration ?? 0) - (i0.RecalcStyleDuration ?? 0)) * 1000 * perMin);
-    r.idleStyleRecalcsPerMin = Math.round(((i1.RecalcStyleCount ?? 0) - (i0.RecalcStyleCount ?? 0)) * perMin);
-    r.idleLayoutMsPerMin = Math.round(((i1.LayoutDuration ?? 0) - (i0.LayoutDuration ?? 0)) * 1000 * perMin);
+  const idleBefore = await metricsNow();
+  await sleep(Number(options.idle) * 1000);
+  const idleAfter = await metricsNow(), perMinute = 60 / Number(options.idle);
+  // Why: #76 asks for under 2 seconds of style recalc a minute when nothing is clicked (the meters, the polls and the fits).
+  if (options.scenario === 'switches') {
+    report.idleStyleMsPerMin = Math.round(((idleAfter.RecalcStyleDuration ?? 0) - (idleBefore.RecalcStyleDuration ?? 0)) * 1000 * perMinute);
+    report.idleStyleRecalcsPerMin = Math.round(((idleAfter.RecalcStyleCount ?? 0) - (idleBefore.RecalcStyleCount ?? 0)) * perMinute);
+    report.idleLayoutMsPerMin = Math.round(((idleAfter.LayoutDuration ?? 0) - (idleBefore.LayoutDuration ?? 0)) * 1000 * perMinute);
   }
 }
 if (tapReach) {
-  ({ made: r.idleMade, parsed: r.idleParsed } = await madeRead());
+  ({ made: report.idleMade, parsed: report.idleParsed } = await madeRead());
   counting = false;
-  r.flowKBps = +(tapBytes.flow / 1024 / Number(o.idle)).toFixed(2);
-  r.tapKBps = +(tapBytes.all / 1024 / Number(o.idle)).toFixed(2);
-  r.tapKBpsByPath = Object.fromEntries([...tapByPath].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([p, n]) => [p, +(n / 1024 / Number(o.idle)).toFixed(2)]));
-} else r.blockedTapRequests = blocked;
-if (liveRead) r.writesBlocked = Object.fromEntries([...writesBlocked].sort((a, b) => b[1] - a[1]));
+  report.flowKBps = +(tapBytes.flow / 1024 / Number(options.idle)).toFixed(2);
+  report.tapKBps = +(tapBytes.all / 1024 / Number(options.idle)).toFixed(2);
+  report.tapKBpsByPath = Object.fromEntries([...tapByPath].sort((first, second) => second[1] - first[1]).slice(0, 8).map(([requestPath, byteCount]) => [requestPath, +(byteCount / 1024 / Number(options.idle)).toFixed(2)]));
+} else report.blockedTapRequests = blocked;
+if (liveRead) report.writesBlocked = Object.fromEntries([...writesBlocked].sort((first, second) => second[1] - first[1]));
 
-const metrics = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
-r.styleMs = Math.round((metrics.RecalcStyleDuration ?? 0) * 1000);
-r.layoutMs = Math.round((metrics.LayoutDuration ?? 0) * 1000);
-r.scriptMs = Math.round((metrics.ScriptDuration ?? 0) * 1000);
-const { profile: cpu } = await send('Profiler.stop');
-r.top = topSelf(cpu, Number(o.top));
+const metrics = Object.fromEntries((await send('Performance.getMetrics')).metrics.map((metric) => [metric.name, metric.value]));
+report.styleMs = Math.round((metrics.RecalcStyleDuration ?? 0) * 1000);
+report.layoutMs = Math.round((metrics.LayoutDuration ?? 0) * 1000);
+report.scriptMs = Math.round((metrics.ScriptDuration ?? 0) * 1000);
+const { profile: cpuProfile } = await send('Profiler.stop');
+report.top = topSelf(cpuProfile, Number(options.top));
 
 /**
  * Clicks up to N keys that only change the view: each footer drop-up key, then each side panel group key, round again
  * until N clicks. A click is a real mouse press and release (DevTools Input), so the browser times it (Event Timing).
- * Why: #75: INP 302 ms on the user's clicks; the address scenarios do not go through a click handler or its paint.
+ * Why: #75: an interaction to next paint of 302 milliseconds on the user's clicks; the address scenarios do not go through a click handler or its paint.
  * A key whose name says ENGAGE, POWER, START or ON is never clicked (they switch audio on: never in a headless page).
  */
-async function clickKeys(n) {
-  const done = [];
-  r.views = new Set();
-  for (let i = 0; done.length < n && i < n * 2; i++) {
-    const at = await evalPage(`(()=>{const ks=[...document.querySelectorAll('.fv-group:not(.fv-find) > .fv-group-btn, .apk-side:not([hidden]) .apk-side-key')]
+async function clickKeys(clickCount) {
+  const clickedNames = [];
+  report.views = new Set();
+  for (let attempt = 0; clickedNames.length < clickCount && attempt < clickCount * 2; attempt++) {
+    const at = await evaluateInPage(`(()=>{const ks=[...document.querySelectorAll('.fv-group:not(.fv-find) > .fv-group-btn, .apk-side:not([hidden]) .apk-side-key')]
       .filter(k=>k.getClientRects().length&&!/\\b(ENGAGE|POWER|START|ON)\\b/i.test(k.textContent||''));
-      if(!ks.length)return null;const k=ks[${i}%ks.length],b=k.getBoundingClientRect();
+      if(!ks.length)return null;const k=ks[${attempt}%ks.length],b=k.getBoundingClientRect();
       if(b.width<2||b.height<2||b.bottom<0||b.top>innerHeight)return null;
       return {x:b.left+b.width/2,y:b.top+b.height/2,name:(k.textContent||'').trim().replace(/\\s+/g,' ').slice(0,30)}})()`);
     if (!at) continue;
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y });
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: at.x, y: at.y, button: 'left', buttons: 1, clickCount: 1 });
     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: at.x, y: at.y, button: 'left', buttons: 0, clickCount: 1 });
-    done.push(at.name);
+    clickedNames.push(at.name);
     await sleep(700);
     // the view the click left (the address is written when the page is idle): clicks that show nothing time nothing
-    r.views.add(await evalPage('location.hash.split("/")[0]'));
+    report.views.add(await evaluateInPage('location.hash.split("/")[0]'));
   }
-  r.views = [...r.views];
-  return done;
+  report.views = [...report.views];
+  return clickedNames;
 }
 
 /**
- * Reads the Event Timing entries of the clicks: per interaction the longest entry, the INP (the slowest; with under
- * 50 clicks the INP is the slowest one), the median, and the split of the slowest: input delay (to the handler),
+ * Reads the Event Timing entries of the clicks: per interaction the longest entry, the interaction to next paint (the slowest; with under
+ * 50 clicks it is the slowest one), the median, and the split of the slowest: input delay (to the handler),
  * handler (processing), presentation (from the handler's end to the paint).
- * Why: #75: the user's INP was mostly presentation delay (289 of 302 ms): work after the handler, before the paint.
+ * Why: #75: the user's interaction to next paint was mostly presentation delay (289 of 302 milliseconds): work after the handler, before the paint.
  */
-async function inp() {
-  const ev = await evalPage('__perf.ev');
-  const by = new Map();
-  for (const [iid, name, st, ps, pe, dur] of ev) if (!by.has(iid) || by.get(iid).dur < dur) by.set(iid, { name, st, ps, pe, dur });
-  const all = [...by.values()].sort((a, b) => a.dur - b.dur);
-  const w = all.at(-1);
-  const ms = (x) => Math.round(x * 10) / 10;
+async function measureInteractionToNextPaint() {
+  const eventEntries = await evaluateInPage('__perf.ev');
+  const longestByInteraction = new Map();
+  for (const [interactionId, name, startTime, processingStart, processingEnd, duration] of eventEntries) {
+    if (!longestByInteraction.has(interactionId) || longestByInteraction.get(interactionId).duration < duration) longestByInteraction.set(interactionId, { name, startTime, processingStart, processingEnd, duration });
+  }
+  const all = [...longestByInteraction.values()].sort((first, second) => first.duration - second.duration);
+  const slowest = all.at(-1);
+  const roundTenth = (value) => Math.round(value * 10) / 10;
   return {
-    // no click over 16 ms: under the threshold, so 0 here (null when no key was clicked)
-    interactions: all.length, inpMs: w ? w.dur : (r.clicks?.length ? 0 : null), inpMedianMs: all.length ? all[Math.floor(all.length / 2)].dur : null,
-    inpSplit: w ? { event: w.name, inputDelayMs: ms(w.ps - w.st), handlerMs: ms(w.pe - w.ps), presentationMs: ms(w.st + w.dur - w.pe) } : null,
-    inpAll: [...all].sort((a, b) => a.st - b.st).map((x) => x.dur), // in the order of the clicks
+    // no click over 16 milliseconds: under the threshold, so 0 here (null when no key was clicked)
+    interactions: all.length, inpMs: slowest ? slowest.duration : (report.clicks?.length ? 0 : null), inpMedianMs: all.length ? all[Math.floor(all.length / 2)].duration : null,
+    inpSplit: slowest ? { event: slowest.name, inputDelayMs: roundTenth(slowest.processingStart - slowest.startTime), handlerMs: roundTenth(slowest.processingEnd - slowest.processingStart), presentationMs: roundTenth(slowest.startTime + slowest.duration - slowest.processingEnd) } : null,
+    inpAll: [...all].sort((first, second) => first.startTime - second.startTime).map((entry) => entry.duration), // in the order of the clicks
   };
 }
 
@@ -699,38 +701,38 @@ async function inp() {
  * Reads the trace of the switches: the task of each switch (the 'hashchange' task, marked by the page at its start,
  * without the frame after it), and the style recalcs and layouts inside those tasks. A layout inside a task of script
  * is a forced one: the browser's own layout is in the frame.
- * Why: #86: "no forced layout over 5 ms inside the switch". On a busy machine, the trace says what the switch did;
+ * Why: #86: "no forced layout over 5 milliseconds inside the switch". On a busy machine, the trace says what the switch did;
  * the time to the next frame says also what the machine did.
  */
-function switchTrace(evs) {
+function switchTrace(events) {
   // Complete events (X) have their length; B/E pairs are joined per thread.
   const spans = [], open = new Map();
-  for (const e of evs) {
-    if (e.ph === 'X') spans.push({ name: e.name, tid: e.tid, ts: e.ts, dur: e.dur ?? 0, args: e.args });
-    else if (e.ph === 'B') open.set(`${e.tid}|${e.name}`, e);
-    else if (e.ph === 'E') {
-      const b = open.get(`${e.tid}|${e.name}`);
-      if (b) { open.delete(`${e.tid}|${e.name}`); spans.push({ name: e.name, tid: e.tid, ts: b.ts, dur: e.ts - b.ts, args: { ...b.args, ...e.args } }); }
+  for (const traceEvent of events) {
+    if (traceEvent.ph === 'X') spans.push({ name: traceEvent.name, tid: traceEvent.tid, ts: traceEvent.ts, dur: traceEvent.dur ?? 0, args: traceEvent.args });
+    else if (traceEvent.ph === 'B') open.set(`${traceEvent.tid}|${traceEvent.name}`, traceEvent);
+    else if (traceEvent.ph === 'E') {
+      const beginEvent = open.get(`${traceEvent.tid}|${traceEvent.name}`);
+      if (beginEvent) { open.delete(`${traceEvent.tid}|${traceEvent.name}`); spans.push({ name: traceEvent.name, tid: traceEvent.tid, ts: beginEvent.ts, dur: traceEvent.ts - beginEvent.ts, args: { ...beginEvent.args, ...traceEvent.args } }); }
     }
   }
-  const marks = evs.filter((e) => e.name === 'xtm-switch');
-  const tasks = spans.filter((x) => x.name === 'RunTask');
-  const handlers = marks.map((m) => tasks.filter((t) => t.tid === m.tid && m.ts >= t.ts && m.ts <= t.ts + t.dur).sort((a, b) => a.dur - b.dur)[0]).filter(Boolean);
-  const lays = spans.filter((x) => x.name === 'Layout' || x.name === 'UpdateLayoutTree');
-  const inside = lays.filter((f) => handlers.some((h) => h.tid === f.tid && f.ts >= h.ts && f.ts < h.ts + h.dur));
-  const ms = (us) => Math.round(us / 100) / 10;
-  // #76: every style recalc in the trace (forced or in the frame), the longest and the count over 50 ms.
-  const styleSpans = spans.filter((x) => x.name === 'UpdateLayoutTree');
-  const styles = styleSpans.map((x) => x.dur);
+  const marks = events.filter((traceEvent) => traceEvent.name === 'xtm-switch');
+  const tasks = spans.filter((span) => span.name === 'RunTask');
+  const handlers = marks.map((mark) => tasks.filter((task) => task.tid === mark.tid && mark.ts >= task.ts && mark.ts <= task.ts + task.dur).sort((first, second) => first.dur - second.dur)[0]).filter(Boolean);
+  const layoutSpans = spans.filter((span) => span.name === 'Layout' || span.name === 'UpdateLayoutTree');
+  const inside = layoutSpans.filter((layoutSpan) => handlers.some((handler) => handler.tid === layoutSpan.tid && layoutSpan.ts >= handler.ts && layoutSpan.ts < handler.ts + handler.dur));
+  const toMilliseconds = (microseconds) => Math.round(microseconds / 100) / 10;
+  // #76: every style recalc in the trace (forced or in the frame), the longest and the count over 50 milliseconds.
+  const styleSpans = spans.filter((span) => span.name === 'UpdateLayoutTree');
+  const styles = styleSpans.map((span) => span.dur);
   // the five longest, with the elements they styled and the switch they followed: a recalc of the whole page (a class
   // on <html>/<body> that many rules test) shows as the page's element count, a first show as the stage's own count
-  const viewAt = (ts) => { let v = '?'; for (const m of marks) if (m.ts <= ts) v = m.args?.data?.detail ?? m.args?.detail ?? v; return String(v).replace(/^"|"$/g, ''); };
-  const styleTop = [...styleSpans].sort((a, b) => b.dur - a.dur).slice(0, 5).map((x) => ({ ms: ms(x.dur), elements: x.args?.elementCount ?? x.args?.data?.elementCount ?? null, after: viewAt(x.ts) }));
-  const hs = handlers.map((h) => ms(h.dur)).sort((a, b) => a - b);
+  const viewAt = (timestamp) => { let view = '?'; for (const mark of marks) if (mark.ts <= timestamp) view = mark.args?.data?.detail ?? mark.args?.detail ?? view; return String(view).replace(/^"|"$/g, ''); };
+  const styleTop = [...styleSpans].sort((first, second) => second.dur - first.dur).slice(0, 5).map((span) => ({ ms: toMilliseconds(span.dur), elements: span.args?.elementCount ?? span.args?.data?.elementCount ?? null, after: viewAt(span.ts) }));
+  const handlerMilliseconds = handlers.map((handler) => toMilliseconds(handler.dur)).sort((first, second) => first - second);
   return {
-    handlers: hs.length, handlerMedianMs: hs[Math.floor(hs.length / 2)] ?? null, handlerMaxMs: hs.at(-1) ?? null,
-    forcedInside: inside.length, forcedInsideMs: ms(inside.reduce((a, f) => a + f.dur, 0)), forcedInsideMaxMs: ms(Math.max(0, ...inside.map((f) => f.dur))),
-    styleRecalcs: styles.length, styleMaxMs: ms(Math.max(0, ...styles)), styleOver50: styles.filter((d) => d > 50000).length, styleTop,
+    handlers: handlerMilliseconds.length, handlerMedianMs: handlerMilliseconds[Math.floor(handlerMilliseconds.length / 2)] ?? null, handlerMaxMs: handlerMilliseconds.at(-1) ?? null,
+    forcedInside: inside.length, forcedInsideMs: toMilliseconds(inside.reduce((total, layoutSpan) => total + layoutSpan.dur, 0)), forcedInsideMaxMs: toMilliseconds(Math.max(0, ...inside.map((layoutSpan) => layoutSpan.dur))),
+    styleRecalcs: styles.length, styleMaxMs: toMilliseconds(Math.max(0, ...styles)), styleOver50: styles.filter((duration) => duration > 50000).length, styleTop,
   };
 }
 
@@ -740,28 +742,28 @@ function switchTrace(evs) {
  * Why: #106: a canvas font set or fillText on a canvas in the page makes Chrome resolve the canvas's style; when a
  * frame has written a class, that is a style recalc of the page before the text. Only the stack names the line.
  */
-function forcedByCaller(evs, secs, from = -Infinity, to = Infinity) {
-  const by = new Map();
-  let all = 0, allUs = 0;
-  for (const e of evs) {
-    if (e.ph !== 'X' || (e.name !== 'UpdateLayoutTree' && e.name !== 'Layout') || e.ts < from || e.ts > to) continue;
-    const st = e.args?.beginData?.stackTrace ?? e.args?.data?.stackTrace;
-    if (!st?.length) continue;
+function forcedByCaller(events, seconds, from = -Infinity, to = Infinity) {
+  const byCaller = new Map();
+  let all = 0, allMicroseconds = 0;
+  for (const traceEvent of events) {
+    if (traceEvent.ph !== 'X' || (traceEvent.name !== 'UpdateLayoutTree' && traceEvent.name !== 'Layout') || traceEvent.ts < from || traceEvent.ts > to) continue;
+    const stackTrace = traceEvent.args?.beginData?.stackTrace ?? traceEvent.args?.data?.stackTrace;
+    if (!stackTrace?.length) continue;
     // Trace frames count lines and columns from 1; mapped() takes the DevTools protocol's count from 0.
-    const place = (f) => `${mapped({ url: f.url, lineNumber: (f.lineNumber ?? 1) - 1, columnNumber: (f.columnNumber ?? 1) - 1 })}${f.functionName ? ` (${f.functionName})` : ''}`;
+    const place = (stackFrame) => `${mapped({ url: stackFrame.url, lineNumber: (stackFrame.lineNumber ?? 1) - 1, columnNumber: (stackFrame.columnNumber ?? 1) - 1 })}${stackFrame.functionName ? ` (${stackFrame.functionName})` : ''}`;
     // The Rosetta canvas wrapper (fillText / measureText in the language shown) is the first frame of every text call:
     // name the line that called it.
-    const places = st.slice(0, 4).map(place);
-    const i = places.findIndex((x) => !x.includes('rosetta.ts'));
-    const at = i > 0 ? `${places[i]} via rosetta` : places[Math.max(0, i)];
-    const k = `${e.name === 'Layout' ? 'layout' : 'style'} ${at}`;
-    const b = by.get(k) ?? { at: k, n: 0, us: 0 };
-    b.n++; b.us += e.dur ?? 0; by.set(k, b); all++; allUs += e.dur ?? 0;
+    const places = stackTrace.slice(0, 4).map(place);
+    const callerIndex = places.findIndex((framePlace) => !framePlace.includes('rosetta.ts'));
+    const at = callerIndex > 0 ? `${places[callerIndex]} via rosetta` : places[Math.max(0, callerIndex)];
+    const callerKey = `${traceEvent.name === 'Layout' ? 'layout' : 'style'} ${at}`;
+    const bucket = byCaller.get(callerKey) ?? { at: callerKey, count: 0, microseconds: 0 };
+    bucket.count++; bucket.microseconds += traceEvent.dur ?? 0; byCaller.set(callerKey, bucket); all++; allMicroseconds += traceEvent.dur ?? 0;
   }
-  const r1 = (x) => Math.round(x * 10) / 10;
+  const roundTenth = (value) => Math.round(value * 10) / 10;
   return {
-    count: all, perSec: r1(all / secs), ms: r1(allUs / 1000),
-    top: [...by.values()].sort((a, b) => b.n - a.n).slice(0, 12).map((b) => ({ at: b.at, n: b.n, perSec: r1(b.n / secs), ms: r1(b.us / 1000) })),
+    count: all, perSec: roundTenth(all / seconds), ms: roundTenth(allMicroseconds / 1000),
+    top: [...byCaller.values()].sort((first, second) => second.count - first.count).slice(0, 12).map((bucket) => ({ at: bucket.at, n: bucket.count, perSec: roundTenth(bucket.count / seconds), ms: roundTenth(bucket.microseconds / 1000) })),
   };
 }
 
@@ -769,233 +771,233 @@ function forcedByCaller(evs, secs, from = -Infinity, to = Infinity) {
  * Sums the self time of each function in a CPU profile and maps the top ones through the source map.
  * Why: a long task is fixed in src/, not in the bundle; the minified name and column say nothing alone.
  */
-function topSelf(prof, n) {
-  const byNode = new Map(prof.nodes.map((x) => [x.id, x]));
+function topSelf(cpuProfile, limit) {
+  const byNode = new Map(cpuProfile.nodes.map((node) => [node.id, node]));
   const self = new Map();
-  prof.samples.forEach((s, i) => self.set(s, (self.get(s) ?? 0) + (prof.timeDeltas[i] ?? 0)));
-  const byFn = new Map();
-  for (const [nid, us] of self) {
-    const cf = byNode.get(nid)?.callFrame;
-    if (!cf) continue;
-    const key = `${cf.functionName}|${cf.url}|${cf.lineNumber}|${cf.columnNumber}`;
-    byFn.set(key, { cf, us: (byFn.get(key)?.us ?? 0) + us });
+  cpuProfile.samples.forEach((nodeId, sampleIndex) => self.set(nodeId, (self.get(nodeId) ?? 0) + (cpuProfile.timeDeltas[sampleIndex] ?? 0)));
+  const byFunction = new Map();
+  for (const [nodeId, microseconds] of self) {
+    const callFrame = byNode.get(nodeId)?.callFrame;
+    if (!callFrame) continue;
+    const key = `${callFrame.functionName}|${callFrame.url}|${callFrame.lineNumber}|${callFrame.columnNumber}`;
+    byFunction.set(key, { callFrame, microseconds: (byFunction.get(key)?.microseconds ?? 0) + microseconds });
   }
-  return [...byFn.values()].sort((a, b) => b.us - a.us).slice(0, n)
-    .map(({ cf, us }) => ({ ms: Math.round(us / 100) / 10, fn: cf.functionName || '(anonymous)', at: mapped(cf) }));
+  return [...byFunction.values()].sort((first, second) => second.microseconds - first.microseconds).slice(0, limit)
+    .map(({ callFrame, microseconds }) => ({ ms: Math.round(microseconds / 100) / 10, fn: callFrame.functionName || '(anonymous)', at: mapped(callFrame) }));
 }
 
 /**
  * Gives the src/ place of a bundle place, or the bundle place when there is no map.
  * Why: the scratch build has source maps; a deploy build (dist/) has none, and its names stay minified.
  */
-function mapped(cf) {
-  if (!cf.url) return '(native)';
+function mapped(callFrame) {
+  if (!callFrame.url) return '(native)';
   let path;
-  try { path = new URL(cf.url).pathname; } catch { return cf.url; }
-  const file = join(dir, decodeURIComponent(path));
-  const base = `${path.split('/').pop()}:${cf.lineNumber + 1}:${cf.columnNumber + 1}`;
+  try { path = new URL(callFrame.url).pathname; } catch { return callFrame.url; }
+  const file = join(buildDirectory, decodeURIComponent(path));
+  const base = `${path.split('/').pop()}:${callFrame.lineNumber + 1}:${callFrame.columnNumber + 1}`;
   const map = mapOf(`${file}.map`);
   if (!map) return base;
-  const p = map.originalPositionFor({ line: cf.lineNumber + 1, column: cf.columnNumber });
-  return p.source ? `${resolve(dirname(file), p.source).replace(`${ROOT}/`, '')}:${p.line}${p.name ? ` ${p.name}` : ''}` : base;
+  const position = map.originalPositionFor({ line: callFrame.lineNumber + 1, column: callFrame.columnNumber });
+  return position.source ? `${resolve(dirname(file), position.source).replace(`${ROOT}/`, '')}:${position.line}${position.name ? ` ${position.name}` : ''}` : base;
 }
 
 /** Loads a source map once (source-map-js, which postcss brings). Why: the profile names the same bundle many times. */
 function mapOf(file) {
   mapOf.cache ??= new Map();
   if (!mapOf.cache.has(file)) {
-    let c = null;
+    let consumer = null;
     try {
-      if (existsSync(file)) { const { SourceMapConsumer } = createRequire(join(ROOT, 'package.json'))('source-map-js'); c = new SourceMapConsumer(JSON.parse(readFileSync(file, 'utf8'))); }
+      if (existsSync(file)) { const { SourceMapConsumer } = createRequire(join(ROOT, 'package.json'))('source-map-js'); consumer = new SourceMapConsumer(JSON.parse(readFileSync(file, 'utf8'))); }
     } catch { /* no map reader: keep the bundle places */ }
-    mapOf.cache.set(file, c);
+    mapOf.cache.set(file, consumer);
   }
   return mapOf.cache.get(file);
 }
 
 // 5. The budget: each number that applies to this run, against its limit.
 const checks = [
-  ['firstFrameMs', r.firstFrameMs], ['domElements', r.domElements], ['pickerOptions', r.pickerOptions], ['longTasksMs', r.longTasks.totalMs], ['cls', r.cls], ['criticalCssKB', r.criticalCssKB],
-  ['mainJsKB', r.mainJsKB], ['tabMs', r.tabMs], ['tabBuiltMs', r.tabBuiltMs], ['switchMs', r.switchMs], ['switchTaskMs', r.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', r.switchTrace?.forcedInsideMaxMs], ['switchStyleMaxMs', r.switchTrace?.styleMaxMs], ['idleStyleMsPerMin', r.idleStyleMsPerMin], ['faderReleaseMs', r.faderReleaseMs], ['placementMs', r.placementMs], ['flowKBps', r.flowKBps], ['inpMs', r.inpMs], ['tabCls', r.tabCls], ['idleFrameMs', r.idleFrameMs],
-].filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ key: k, value: v, budget: budget[k], over: v > budget[k] }));
-r.budget = checks;
+  ['firstFrameMs', report.firstFrameMs], ['domElements', report.domElements], ['pickerOptions', report.pickerOptions], ['longTasksMs', report.longTasks.totalMs], ['cls', report.cls], ['criticalCssKB', report.criticalCssKB],
+  ['mainJsKB', report.mainJsKB], ['tabMs', report.tabMs], ['tabBuiltMs', report.tabBuiltMs], ['switchMs', report.switchMs], ['switchTaskMs', report.switchTrace?.handlerMedianMs], ['switchForcedMaxMs', report.switchTrace?.forcedInsideMaxMs], ['switchStyleMaxMs', report.switchTrace?.styleMaxMs], ['idleStyleMsPerMin', report.idleStyleMsPerMin], ['faderReleaseMs', report.faderReleaseMs], ['placementMs', report.placementMs], ['flowKBps', report.flowKBps], ['inpMs', report.inpMs], ['tabCls', report.tabCls], ['idleFrameMs', report.idleFrameMs],
+].filter(([, value]) => typeof value === 'number').map(([budgetKey, measuredValue]) => ({ key: budgetKey, value: measuredValue, budget: budget[budgetKey], over: measuredValue > budget[budgetKey] }));
+report.budget = checks;
 
-console.log(`XTM perf: ${r.scenario} ${r.address}${r.to ? ` → ${r.to}` : ''}  (build ${r.version ?? '?'}, Tap ${liveRead ? 'LIVE, read only' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
-console.log(`  drawing: ${o.gpu ? 'GPU (--gpu)' : 'software (--disable-gpu)'}, renderer ${glRenderer}${o.core ? `; core ${o.core}${o.core === 'off' ? ` (${coreBlocked.size ? [...coreBlocked].join(', ') : 'no core WASM was asked for'} failed)` : ''}` : ''}`);
-for (const c of checks) console.log(`  ${c.over ? '✘' : '✔'} ${c.key.padEnd(15)} ${String(c.value).padStart(9)}  budget ${c.budget}`);
-if (r.draw) {
-  const d = r.draw;
-  console.log(`  draw ${d.secs} s: ${d.fps} fps (gap p50 ${d.gapP50Ms} / p95 ${d.gapP95Ms} ms), main ${d.mainMsPerFrame} ms a frame, long tasks ${d.longTasks} (${d.longTasksMs} ms)` +
-    (d.cpuPct ? `; CPU % ${Object.entries(d.cpuPct).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ')}; renderer + GPU process ${d.cpuMsPerFrame} ms a frame` : ''));
+console.log(`XTM perf: ${report.scenario} ${report.address}${report.to ? ` → ${report.to}` : ''}  (build ${report.version ?? '?'}, Tap ${liveRead ? 'LIVE, read only' : tapPort !== null ? `dry run on :${tapPort}` : 'blocked'})`);
+console.log(`  drawing: ${options.gpu ? 'GPU (--gpu)' : 'software (--disable-gpu)'}, renderer ${graphicsRenderer}${options.core ? `; core ${options.core}${options.core === 'off' ? ` (${coreBlocked.size ? [...coreBlocked].join(', ') : 'no core WASM was asked for'} failed)` : ''}` : ''}`);
+for (const check of checks) console.log(`  ${check.over ? '✘' : '✔'} ${check.key.padEnd(15)} ${String(check.value).padStart(9)}  budget ${check.budget}`);
+if (report.draw) {
+  const draw = report.draw;
+  console.log(`  draw ${draw.secs} s: ${draw.fps} fps (gap p50 ${draw.gapP50Ms} / p95 ${draw.gapP95Ms} ms), main ${draw.mainMsPerFrame} ms a frame, long tasks ${draw.longTasks} (${draw.longTasksMs} ms)` +
+    (draw.cpuPct ? `; CPU % ${Object.entries(draw.cpuPct).filter(([, value]) => value).map(([processType, value]) => `${processType} ${value}`).join(', ')}; renderer + GPU process ${draw.cpuMsPerFrame} ms a frame` : ''));
 }
 if (tapReach) {
-  console.log(`  Tap traffic when idle: ${r.tapKBps} kB/s in all, ${r.flowKBps} kB/s of it /api/stream/flow (${o.idle} s)`);
-  console.log(`    busiest: ${Object.entries(r.tapKBpsByPath).map(([p, k]) => `${p} ${k}`).join(' · ') || 'none'}`);
+  console.log(`  Tap traffic when idle: ${report.tapKBps} kB/s in all, ${report.flowKBps} kB/s of it /api/stream/flow (${options.idle} s)`);
+  console.log(`    busiest: ${Object.entries(report.tapKBpsByPath).map(([requestPath, kilobytesPerSecond]) => `${requestPath} ${kilobytesPerSecond}`).join(' · ') || 'none'}`);
 }
-else console.log(`  Tap requests blocked: ${r.blockedTapRequests}`);
+else console.log(`  Tap requests blocked: ${report.blockedTapRequests}`);
 if (liveRead) {
-  const w = Object.entries(r.writesBlocked);
-  console.log(`  writes blocked (live read): ${w.reduce((a, [, n]) => a + n, 0)} requests, the Tap got none of them${w.length ? '' : ' (the page sent none)'}`);
-  for (const [k, n] of w) console.log(`    ${String(n).padStart(4)}× ${k}`);
+  const writes = Object.entries(report.writesBlocked);
+  console.log(`  writes blocked (live read): ${writes.reduce((total, [, count]) => total + count, 0)} requests, the Tap got none of them${writes.length ? '' : ' (the page sent none)'}`);
+  for (const [writeKey, count] of writes) console.log(`    ${String(count).padStart(4)}× ${writeKey}`);
 }
-const made = [['the fader release', r.faderReleaseMade, r.faderReleaseParsed], ['the same place picked again', r.placementSameMade, r.placementSameParsed], [`${o.idle} s idle with the Tap polled`, r.idleMade, r.idleParsed]].filter(([, v]) => typeof v === 'number');
-if (made.length) console.log(`  elements made (HTML parsed): ${made.map(([k, v, p]) => `${v} (${p}) in ${k}`).join('; ')}${r.madeWhere?.length ? `\n    where: ${r.madeWhere.join('; ')}` : ''}`);
-if (r.idleFrames) console.log(`  a frame with no change, 5 s after launch: median ${r.idleFrameMs} ms, max ${r.idleFrameMaxMs} ms (${r.idleFrames.join(', ')}); to the next frame from a task ${r.idleFrameNextMs} ms`);
-if (r.settledFrameMs !== undefined) console.log(`  a frame with no change before the ${r.scenario}: ${r.settledFrameMs} ms (to the next frame from a task)`);
-if (r.faderReleaseWorkMs !== undefined) console.log(`  script + style + layout: ${r.faderReleaseWorkMs} ms in the release, ${r.idleFrameWorkMs} ms in a frame with no change`);
-console.log(`  long tasks ${r.longTasks.count} (max ${r.longTasks.maxMs} ms)  style ${r.styleMs} ms  layout ${r.layoutMs} ms  script ${r.scriptMs} ms`);
-if (r.shifts.length) console.log(`  layout shifts ≥ 0.01: ${r.shifts.map((s) => `${s.value} at ${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
-if (r.tabShifts?.length) console.log(`  layout shifts ≥ 0.01 after the switch: ${r.tabShifts.map((s) => `${s.value} at +${s.at} ms (${s.nodes || '?'})`).join('; ')}`);
-if (r.mainJsKB !== null) console.log(`  launch JS: main-*.js ${r.entryJsKB} kB + ${r.preloadChunks} preloaded chunks = ${r.mainJsKB} kB (raw)`);
-if (r.tabChunks) console.log(`  code fetched by the switch: ${r.tabChunks.count} chunks, ${r.tabChunks.kB} kB, all in at +${r.tabChunks.loadedMs} ms`);
-const after = r.tabLongTasks ?? r.placementLongTasks;
-if (after) console.log(`  long tasks after the ${r.scenario === 'tab' ? 'switch' : 'pick'}: ${after.count}, ${after.totalMs} ms (max ${after.maxMs} ms)`);
-if (r.switchTimes) {
-  console.log(`  switches: median ${r.switchMs} ms, max ${r.switchMaxMs} ms (${r.switchTimes.join(', ')})`);
-  const w = r.switchWork;
-  console.log(`  each switch (mean, all the page's work then): ${w.layouts} layouts ${w.layoutMs} ms, ${w.styleRecalcs} style recalcs ${w.styleMs} ms, script ${w.scriptMs} ms`);
-  const t = r.switchTrace;
-  console.log(`  trace: ${t.handlers} switch handlers, median ${t.handlerMedianMs} ms, max ${t.handlerMaxMs} ms; forced recalcs/layouts inside them ${t.forcedInside} (${t.forcedInsideMs} ms, max ${t.forcedInsideMaxMs} ms)`);
-  console.log(`  style recalcs in the traced switches: ${t.styleRecalcs}, max ${t.styleMaxMs} ms, ${t.styleOver50} over 50 ms`);
-  if (t.styleTop?.length) console.log(`  longest style recalcs: ${t.styleTop.map((x) => `${x.ms} ms ${x.elements ?? '?'} elements after ${x.after}`).join('; ')}`);
+const made = [['the fader release', report.faderReleaseMade, report.faderReleaseParsed], ['the same place picked again', report.placementSameMade, report.placementSameParsed], [`${options.idle} s idle with the Tap polled`, report.idleMade, report.idleParsed]].filter(([, value]) => typeof value === 'number');
+if (made.length) console.log(`  elements made (HTML parsed): ${made.map(([what, madeCount, parsedCount]) => `${madeCount} (${parsedCount}) in ${what}`).join('; ')}${report.madeWhere?.length ? `\n    where: ${report.madeWhere.join('; ')}` : ''}`);
+if (report.idleFrames) console.log(`  a frame with no change, 5 s after launch: median ${report.idleFrameMs} ms, max ${report.idleFrameMaxMs} ms (${report.idleFrames.join(', ')}); to the next frame from a task ${report.idleFrameNextMs} ms`);
+if (report.settledFrameMs !== undefined) console.log(`  a frame with no change before the ${report.scenario}: ${report.settledFrameMs} ms (to the next frame from a task)`);
+if (report.faderReleaseWorkMs !== undefined) console.log(`  script + style + layout: ${report.faderReleaseWorkMs} ms in the release, ${report.idleFrameWorkMs} ms in a frame with no change`);
+console.log(`  long tasks ${report.longTasks.count} (max ${report.longTasks.maxMs} ms)  style ${report.styleMs} ms  layout ${report.layoutMs} ms  script ${report.scriptMs} ms`);
+if (report.shifts.length) console.log(`  layout shifts ≥ 0.01: ${report.shifts.map((shift) => `${shift.value} at ${shift.at} ms (${shift.nodes || '?'})`).join('; ')}`);
+if (report.tabShifts?.length) console.log(`  layout shifts ≥ 0.01 after the switch: ${report.tabShifts.map((shift) => `${shift.value} at +${shift.at} ms (${shift.nodes || '?'})`).join('; ')}`);
+if (report.mainJsKB !== null) console.log(`  launch JS: main-*.js ${report.entryJsKB} kB + ${report.preloadChunks} preloaded chunks = ${report.mainJsKB} kB (raw)`);
+if (report.tabChunks) console.log(`  code fetched by the switch: ${report.tabChunks.count} chunks, ${report.tabChunks.kB} kB, all in at +${report.tabChunks.loadedMs} ms`);
+const after = report.tabLongTasks ?? report.placementLongTasks;
+if (after) console.log(`  long tasks after the ${report.scenario === 'tab' ? 'switch' : 'pick'}: ${after.count}, ${after.totalMs} ms (max ${after.maxMs} ms)`);
+if (report.switchTimes) {
+  console.log(`  switches: median ${report.switchMs} ms, max ${report.switchMaxMs} ms (${report.switchTimes.join(', ')})`);
+  const work = report.switchWork;
+  console.log(`  each switch (mean, all the page's work then): ${work.layouts} layouts ${work.layoutMs} ms, ${work.styleRecalcs} style recalcs ${work.styleMs} ms, script ${work.scriptMs} ms`);
+  const trace = report.switchTrace;
+  console.log(`  trace: ${trace.handlers} switch handlers, median ${trace.handlerMedianMs} ms, max ${trace.handlerMaxMs} ms; forced recalcs/layouts inside them ${trace.forcedInside} (${trace.forcedInsideMs} ms, max ${trace.forcedInsideMaxMs} ms)`);
+  console.log(`  style recalcs in the traced switches: ${trace.styleRecalcs}, max ${trace.styleMaxMs} ms, ${trace.styleOver50} over 50 ms`);
+  if (trace.styleTop?.length) console.log(`  longest style recalcs: ${trace.styleTop.map((recalc) => `${recalc.ms} ms ${recalc.elements ?? '?'} elements after ${recalc.after}`).join('; ')}`);
 }
-if (r.idleStyleMsPerMin !== undefined) console.log(`  idle (${o.idle} s, nothing clicked), for each minute: ${r.idleStyleRecalcsPerMin} style recalcs ${r.idleStyleMsPerMin} ms, layout ${r.idleLayoutMsPerMin} ms`);
-if (r.clicks) {
-  console.log(`  clicks: ${r.clicks.length} (${[...new Set(r.clicks)].join(', ')}); ${r.interactions} timed over 16 ms; ${r.views.length} views shown after them`);
-  if (r.inpSplit) console.log(`  INP ${r.inpMs} ms (median ${r.inpMedianMs} ms; in click order ${r.inpAll.join(', ')}); the slowest (${r.inpSplit.event}): input delay ${r.inpSplit.inputDelayMs} ms, handler ${r.inpSplit.handlerMs} ms, presentation ${r.inpSplit.presentationMs} ms`);
+if (report.idleStyleMsPerMin !== undefined) console.log(`  idle (${options.idle} s, nothing clicked), for each minute: ${report.idleStyleRecalcsPerMin} style recalcs ${report.idleStyleMsPerMin} ms, layout ${report.idleLayoutMsPerMin} ms`);
+if (report.clicks) {
+  console.log(`  clicks: ${report.clicks.length} (${[...new Set(report.clicks)].join(', ')}); ${report.interactions} timed over 16 ms; ${report.views.length} views shown after them`);
+  if (report.inpSplit) console.log(`  INP ${report.inpMs} ms (median ${report.inpMedianMs} ms; in click order ${report.inpAll.join(', ')}); the slowest (${report.inpSplit.event}): input delay ${report.inpSplit.inputDelayMs} ms, handler ${report.inpSplit.handlerMs} ms, presentation ${report.inpSplit.presentationMs} ms`);
 }
-for (const [k, what] of [['forced', 'the whole run'], ['drawForced', 'the draw window']]) {
-  const f = r[k];
-  if (!f) continue;
-  console.log(`  forced recalcs/layouts in ${what}: ${f.count} (${f.perSec}/s, ${f.ms} ms)`);
-  for (const t of f.top) console.log(`    ${String(t.n).padStart(6)} (${t.perSec}/s, ${t.ms} ms)  ${t.at}`);
+for (const [resultKey, what] of [['forced', 'the whole run'], ['drawForced', 'the draw window']]) {
+  const forced = report[resultKey];
+  if (!forced) continue;
+  console.log(`  forced recalcs/layouts in ${what}: ${forced.count} (${forced.perSec}/s, ${forced.ms} ms)`);
+  for (const caller of forced.top) console.log(`    ${String(caller.n).padStart(6)} (${caller.perSec}/s, ${caller.ms} ms)  ${caller.at}`);
 }
-if (r.beforeDraw !== undefined) console.log(`  before the draw window: ${JSON.stringify(r.beforeDraw)}`);
-if (r.note) console.log(`  note: ${r.note}`);
-console.log(`  top self time${o['draw-profile'] && drawSecs > 0 ? ' (the draw window only)' : ''}:`);
-for (const t of r.top) console.log(`    ${String(t.ms).padStart(8)} ms  ${t.fn}  ${t.at}`);
-if (o.keep && !o.dir) console.log(`  build kept: ${dir}`);
-if (o.json) writeFileSync(o.json, JSON.stringify(r, null, 1) + '\n');
-const over = checks.filter((c) => c.over);
-console.log(over.length ? `✘ over budget: ${over.map((c) => c.key).join(', ')}` : '✔ in budget');
+if (report.beforeDraw !== undefined) console.log(`  before the draw window: ${JSON.stringify(report.beforeDraw)}`);
+if (report.note) console.log(`  note: ${report.note}`);
+console.log(`  top self time${options['draw-profile'] && drawSeconds > 0 ? ' (the draw window only)' : ''}:`);
+for (const entry of report.top) console.log(`    ${String(entry.ms).padStart(8)} ms  ${entry.fn}  ${entry.at}`);
+if (options.keep && !options.dir) console.log(`  build kept: ${buildDirectory}`);
+if (options.json) writeFileSync(options.json, JSON.stringify(report, null, 1) + '\n');
+const over = checks.filter((check) => check.over);
+console.log(over.length ? `✘ over budget: ${over.map((check) => check.key).join(', ')}` : '✔ in budget');
 let code = over.length ? 1 : 0;
-if (o.baseline) {
-  const worse = compareBaseline(JSON.parse(readFileSync(o.baseline, 'utf8')));
+if (options.baseline) {
+  const worse = compareBaseline(JSON.parse(readFileSync(options.baseline, 'utf8')));
   if (worse === null) await done(2);
   code = worse.length ? 1 : 0;
 }
-if (o['write-baseline']) writeBaseline(o['write-baseline']);
-ws.close();
+if (options['write-baseline']) writeBaseline(options['write-baseline']);
+devtoolsSocket.close();
 await done(code);
 
 /**
  * --matrix: runs this tool once per cell (GPU / software × Tap read only / blocked × core on / off; × before / after
  * with --before), --repeat rounds in rotation, and gives one Markdown table: each number the median of the runs with
- * min–max. Gives the exit code (0; 2 when no run of a cell gave numbers).
+ * minimum to maximum. Gives the exit code (0; 2 when no run of a cell gave numbers).
  * Why (GPU audit 1.4, Tap #33): the matrix of 2026-12-13 ran from scratch scripts that a reboot clears; one run per
  * cell on a loaded machine was noise. Rotation puts every cell, and before next to after, under the same load.
  */
 async function runMatrix() {
-  const builds = o.before ? [['before', resolve(o.before)], ['after', dir]] : [[null, dir]];
-  for (const [, d] of builds) if (!existsSync(join(d, 'index.html'))) { console.error(`no index.html in ${d}`); return 2; }
+  const builds = options.before ? [['before', resolve(options.before)], ['after', buildDirectory]] : [[null, buildDirectory]];
+  for (const [, directory] of builds) if (!existsSync(join(directory, 'index.html'))) { console.error(`no index.html in ${directory}`); return 2; }
   const cells = [];
   for (const gpu of [true, false]) for (const tap of ['read', 'blocked']) for (const core of ['on', 'off']) cells.push({ gpu, tap, core });
-  const rounds = Math.max(1, Number(o.repeat) || 3);
+  const rounds = Math.max(1, Number(options.repeat) || 3);
   const out = mkdtempSync(join(tmpdir(), 'xtm-perf-matrix-'));
-  temps.push(out);
+  temporaryPaths.push(out);
   const self = new URL(import.meta.url).pathname;
-  const pass = ['--scenario', o.scenario, '--hash', o.hash, '--to', o.to, '--size', o.size, '--wait', o.wait, '--idle', o.idle, '--rounds', o.rounds, '--clicks', o.clicks, '--draw', String(drawSecs), ...(o['before-draw'] ? ['--before-draw', o['before-draw']] : []), ...(o['draw-profile'] ? ['--draw-profile'] : []), ...(o['budget-file'] ? ['--budget-file', o['budget-file']] : [])];
+  const pass = ['--scenario', options.scenario, '--hash', options.hash, '--to', options.to, '--size', options.size, '--wait', options.wait, '--idle', options.idle, '--rounds', options.rounds, '--clicks', options.clicks, '--draw', String(drawSeconds), ...(options['before-draw'] ? ['--before-draw', options['before-draw']] : []), ...(options['draw-profile'] ? ['--draw-profile'] : []), ...(options['budget-file'] ? ['--budget-file', options['budget-file']] : [])];
   const results = new Map(); // key → [run json]
-  const key = (c, b) => `${b ?? ''}|${c.gpu}|${c.tap}|${c.core}`;
+  const key = (cell, buildLabel) => `${buildLabel ?? ''}|${cell.gpu}|${cell.tap}|${cell.core}`;
   const load = () => { try { return readFileSync('/proc/loadavg', 'utf8').split(' ')[0]; } catch { return '?'; } };
   const loads = [load()];
   const total = rounds * cells.length * builds.length;
   const started = new Date();
-  let n = 0;
-  console.log(`matrix: ${cells.length} cells × ${builds.length} build(s) × ${rounds} rounds = ${total} runs (${o.scenario} ${o.hash}, draw ${drawSecs} s)`);
-  for (let i = 1; i <= rounds; i++) {
-    for (const c of cells) {
-      for (const [b, d] of builds) {
-        const f = join(out, `${++n}.json`);
-        const args = [self, ...pass, '--dir', d, '--core', c.core, '--json', f, ...(c.gpu ? ['--gpu'] : []), ...(c.tap === 'read' ? ['--live-read'] : [])];
-        const run = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: Number(o.wait) + (drawSecs + Number(o.idle) + 120) * 1000, killSignal: 'SIGINT' });
-        let j = null;
-        try { j = JSON.parse(readFileSync(f, 'utf8')); } catch { /* the run failed */ }
-        if (j) { if (!results.has(key(c, b))) results.set(key(c, b), []); results.get(key(c, b)).push(j); }
+  let runNumber = 0;
+  console.log(`matrix: ${cells.length} cells × ${builds.length} build(s) × ${rounds} rounds = ${total} runs (${options.scenario} ${options.hash}, draw ${drawSeconds} s)`);
+  for (let round = 1; round <= rounds; round++) {
+    for (const cell of cells) {
+      for (const [buildLabel, directory] of builds) {
+        const jsonPath = join(out, `${++runNumber}.json`);
+        const childArguments = [self, ...pass, '--dir', directory, '--core', cell.core, '--json', jsonPath, ...(cell.gpu ? ['--gpu'] : []), ...(cell.tap === 'read' ? ['--live-read'] : [])];
+        const run = spawnSync(process.execPath, childArguments, { encoding: 'utf8', timeout: Number(options.wait) + (drawSeconds + Number(options.idle) + 120) * 1000, killSignal: 'SIGINT' });
+        let runResult = null;
+        try { runResult = JSON.parse(readFileSync(jsonPath, 'utf8')); } catch { /* the run failed */ }
+        if (runResult) { if (!results.has(key(cell, buildLabel))) results.set(key(cell, buildLabel), []); results.get(key(cell, buildLabel)).push(runResult); }
         loads.push(load());
-        console.log(`  ${String(n).padStart(3)}/${total} round ${i} ${c.gpu ? 'GPU' : 'software'} ${c.tap} core ${c.core}${b ? ` ${b}` : ''}: ${j?.draw ? `${j.draw.fps} fps, ${j.draw.cpuMsPerFrame ?? '?'} ms CPU a frame` : `FAILED (exit ${run.status}${run.signal ? ` ${run.signal}` : ''}) ${(run.stderr || '').trim().split('\n').at(-1) ?? ''}`}  load ${loads.at(-1)}`);
+        console.log(`  ${String(runNumber).padStart(3)}/${total} round ${round} ${cell.gpu ? 'GPU' : 'software'} ${cell.tap} core ${cell.core}${buildLabel ? ` ${buildLabel}` : ''}: ${runResult?.draw ? `${runResult.draw.fps} fps, ${runResult.draw.cpuMsPerFrame ?? '?'} ms CPU a frame` : `FAILED (exit ${run.status}${run.signal ? ` ${run.signal}` : ''}) ${(run.stderr || '').trim().split('\n').at(-1) ?? ''}`}  load ${loads.at(-1)}`);
       }
     }
   }
-  /** The median (min–max) of one number over a cell's runs. Why: one run on a loaded machine is noise (S11). */
-  const mm = (runs, fn) => {
-    const xs = runs.map(fn).filter((x) => typeof x === 'number').sort((a, b) => a - b);
-    if (!xs.length) return '–';
-    const r1 = (x) => Math.round(x * 10) / 10;
-    const med = xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2;
-    return `${r1(med)} (${r1(xs[0])}–${r1(xs.at(-1))})`;
+  /** The median (minimum to maximum) of one number over a cell's runs. Why: one run on a loaded machine is noise (S11). */
+  const medianRange = (runs, pick) => {
+    const numbers = runs.map(pick).filter((value) => typeof value === 'number').sort((first, second) => first - second);
+    if (!numbers.length) return '–';
+    const roundTenth = (value) => Math.round(value * 10) / 10;
+    const median = numbers.length % 2 ? numbers[(numbers.length - 1) / 2] : (numbers[numbers.length / 2 - 1] + numbers[numbers.length / 2]) / 2;
+    return `${roundTenth(median)} (${roundTenth(numbers[0])}–${roundTenth(numbers.at(-1))})`;
   };
   const renderers = new Map();
-  for (const runs of results.values()) for (const j of runs) renderers.set(j.gpu ? 'GPU' : 'software', j.glRenderer);
-  const versions = [...new Set([...results.values()].flat().map((j) => j.version).filter(Boolean))];
+  for (const runs of results.values()) for (const runResult of runs) renderers.set(runResult.gpu ? 'GPU' : 'software', runResult.glRenderer);
+  const versions = [...new Set([...results.values()].flat().map((runResult) => runResult.version).filter(Boolean))];
   const lines = [];
-  lines.push(`### XTM page matrix: ${o.scenario} \`${o.hash}\`, ${o.size}, draw ${drawSecs} s after ${o.wait} ms`);
+  lines.push(`### XTM page matrix: ${options.scenario} \`${options.hash}\`, ${options.size}, draw ${drawSeconds} s after ${options.wait} ms`);
   lines.push('');
-  lines.push(`${started.toISOString().slice(0, 16).replace('T', ' ')} UTC; ${rounds} runs a cell in rotation${o.before ? ', before and after back to back' : ''}; load ${Math.min(...loads.map(Number).filter(Number.isFinite))}–${Math.max(...loads.map(Number).filter(Number.isFinite))} on ${(() => { try { return execFileSync('nproc').toString().trim(); } catch { return '?'; } })()} threads; build ${versions.join(', ') || '?'}${o.before ? ` (before ${builds[0][1]}, after ${builds[1][1]})` : ''}.`);
+  lines.push(`${started.toISOString().slice(0, 16).replace('T', ' ')} UTC; ${rounds} runs a cell in rotation${options.before ? ', before and after back to back' : ''}; load ${Math.min(...loads.map(Number).filter(Number.isFinite))}–${Math.max(...loads.map(Number).filter(Number.isFinite))} on ${(() => { try { return execFileSync('nproc').toString().trim(); } catch { return '?'; } })()} threads; build ${versions.join(', ') || '?'}${options.before ? ` (before ${builds[0][1]}, after ${builds[1][1]})` : ''}.`);
   lines.push(`GPU: ${renderers.get('GPU') ?? '?'}. Software: ${renderers.get('software') ?? '?'}.`);
   lines.push('Each number: the median of the runs (min–max). Tap "read only" = `--live-read` (GETs and streams, every POST failed); "blocked" = no request reaches a Tap. Core = `wbs-web-dsp.wasm` + `meter-dsp.wasm`: on with autoplay (muted), off failed.');
   lines.push('');
-  lines.push(`| ${o.before ? 'build | ' : ''}Chrome | Tap | core | runs | fps | frame gap p95 ms | main ms a frame | long tasks ms | renderer % | GPU process % | CPU ms a frame |`);
-  lines.push(`|${o.before ? '---|' : ''}---|---|---|---|---|---|---|---|---|---|---|`);
+  lines.push(`| ${options.before ? 'build | ' : ''}Chrome | Tap | core | runs | fps | frame gap p95 ms | main ms a frame | long tasks ms | renderer % | GPU process % | CPU ms a frame |`);
+  lines.push(`|${options.before ? '---|' : ''}---|---|---|---|---|---|---|---|---|---|---|`);
   let empty = 0;
-  for (const c of cells) {
-    for (const [b] of builds) {
-      const runs = results.get(key(c, b)) ?? [];
+  for (const cell of cells) {
+    for (const [buildLabel] of builds) {
+      const runs = results.get(key(cell, buildLabel)) ?? [];
       if (!runs.length) empty++;
-      const dr = (fn) => mm(runs, (j) => (j.draw ? fn(j.draw) : undefined));
-      lines.push(`| ${b ? `${b} | ` : ''}${c.gpu ? 'GPU' : 'software'} | ${c.tap === 'read' ? 'live, read only' : 'blocked'} | ${c.core} | ${runs.length}/${rounds} | ${dr((x) => x.fps)} | ${dr((x) => x.gapP95Ms)} | ${dr((x) => x.mainMsPerFrame)} | ${dr((x) => x.longTasksMs)} | ${dr((x) => x.rendererPct)} | ${dr((x) => x.gpuProcessPct)} | ${dr((x) => x.cpuMsPerFrame)} |`);
+      const drawCell = (pick) => medianRange(runs, (runResult) => (runResult.draw ? pick(runResult.draw) : undefined));
+      lines.push(`| ${buildLabel ? `${buildLabel} | ` : ''}${cell.gpu ? 'GPU' : 'software'} | ${cell.tap === 'read' ? 'live, read only' : 'blocked'} | ${cell.core} | ${runs.length}/${rounds} | ${drawCell((draw) => draw.fps)} | ${drawCell((draw) => draw.gapP95Ms)} | ${drawCell((draw) => draw.mainMsPerFrame)} | ${drawCell((draw) => draw.longTasksMs)} | ${drawCell((draw) => draw.rendererPct)} | ${drawCell((draw) => draw.gpuProcessPct)} | ${drawCell((draw) => draw.cpuMsPerFrame)} |`);
     }
   }
-  const md = lines.join('\n') + '\n';
-  console.log(`\n${md}`);
-  if (o.out) { writeFileSync(o.out, md); console.log(`table written: ${o.out}`); }
-  if (o.json) writeFileSync(o.json, JSON.stringify(Object.fromEntries(results), null, 1) + '\n');
+  const markdown = lines.join('\n') + '\n';
+  console.log(`\n${markdown}`);
+  if (options.out) { writeFileSync(options.out, markdown); console.log(`table written: ${options.out}`); }
+  if (options.json) writeFileSync(options.json, JSON.stringify(Object.fromEntries(results), null, 1) + '\n');
   return empty ? 2 : 0;
 }
 
 /** The numbers that a baseline holds. Why: the same keys are written and compared (#99, #157). */
-function baselineNumbers() { return { domElements: r.domElements, longTasksMs: r.longTasks.totalMs, cls: r.cls, mainJsKB: r.mainJsKB }; }
+function baselineNumbers() { return { domElements: report.domElements, longTasksMs: report.longTasks.totalMs, cls: report.cls, mainJsKB: report.mainJsKB }; }
 
 /**
  * Compares this launch with a committed baseline: each number against the baseline plus its tolerance.
  * Why: #99: a change that builds every view at launch again must fail CI and say both numbers, now and baseline.
  * Gives the keys over the limit, or null when the baseline cannot be compared (no why, another address or size).
  */
-function compareBaseline(b) {
-  if (!b.why?.trim()) { console.error(`✘ ${o.baseline}: no "why" line; a baseline is changed only with a reason`); return null; }
-  if ((b.address ?? o.hash) !== o.hash || (b.size ?? o.size) !== o.size) {
-    console.error(`✘ ${o.baseline} was measured at ${b.address} ${b.size}, this run at ${o.hash} ${o.size}: run with --hash '${b.address}' --size ${b.size}`);
+function compareBaseline(baseline) {
+  if (!baseline.why?.trim()) { console.error(`✘ ${options.baseline}: no "why" line; a baseline is changed only with a reason`); return null; }
+  if ((baseline.address ?? options.hash) !== options.hash || (baseline.size ?? options.size) !== options.size) {
+    console.error(`✘ ${options.baseline} was measured at ${baseline.address} ${baseline.size}, this run at ${options.hash} ${options.size}: run with --hash '${baseline.address}' --size ${baseline.size}`);
     return null;
   }
-  const tol = typeof b.tolerance === 'number' ? b.tolerance : 0.10;
-  const clsTol = typeof b.clsTolerance === 'number' ? b.clsTolerance : 0.02;
+  const tolerance = typeof baseline.tolerance === 'number' ? baseline.tolerance : 0.10;
+  const layoutShiftTolerance = typeof baseline.clsTolerance === 'number' ? baseline.clsTolerance : 0.02;
   const now = baselineNumbers();
-  console.log(`baseline ${o.baseline} (build ${b.build ?? '?'}; why: ${b.why})`);
+  console.log(`baseline ${options.baseline} (build ${baseline.build ?? '?'}; why: ${baseline.why})`);
   const worse = [];
-  for (const k of Object.keys(now)) {
-    if (typeof b[k] !== 'number' || typeof now[k] !== 'number') {
-      console.log(`  ✘ ${k.padEnd(15)} now ${now[k] ?? 'not measured'}  baseline ${b[k] ?? 'not in the file'}`);
-      worse.push(k);
+  for (const numberKey of Object.keys(now)) {
+    if (typeof baseline[numberKey] !== 'number' || typeof now[numberKey] !== 'number') {
+      console.log(`  ✘ ${numberKey.padEnd(15)} now ${now[numberKey] ?? 'not measured'}  baseline ${baseline[numberKey] ?? 'not in the file'}`);
+      worse.push(numberKey);
       continue;
     }
     // the layout shift: not rounded, and an absolute tolerance (a share of a number near 0 is 0)
-    const limit = k === 'cls' ? b[k] + clsTol : Math.round(b[k] * (1 + tol));
-    const bad = now[k] > limit;
-    if (bad) worse.push(k);
-    const pct = b[k] ? `${now[k] >= b[k] ? '+' : ''}${Math.round((now[k] / b[k] - 1) * 100)} %` : '';
-    console.log(`  ${bad ? '✘' : '✔'} ${k.padEnd(15)} now ${String(now[k]).padStart(7)}  baseline ${String(b[k]).padStart(7)}  ${pct.padStart(7)}  limit ${k === 'cls' ? `${limit.toFixed(4)} (+${clsTol})` : `${limit} (+${Math.round(tol * 100)} %)`}`);
+    const limit = numberKey === 'cls' ? baseline[numberKey] + layoutShiftTolerance : Math.round(baseline[numberKey] * (1 + tolerance));
+    const bad = now[numberKey] > limit;
+    if (bad) worse.push(numberKey);
+    const percentChange = baseline[numberKey] ? `${now[numberKey] >= baseline[numberKey] ? '+' : ''}${Math.round((now[numberKey] / baseline[numberKey] - 1) * 100)} %` : '';
+    console.log(`  ${bad ? '✘' : '✔'} ${numberKey.padEnd(15)} now ${String(now[numberKey]).padStart(7)}  baseline ${String(baseline[numberKey]).padStart(7)}  ${percentChange.padStart(7)}  limit ${numberKey === 'cls' ? `${limit.toFixed(4)} (+${layoutShiftTolerance})` : `${limit} (+${Math.round(tolerance * 100)} %)`}`);
   }
-  console.log(worse.length ? `✘ over the baseline: ${worse.join(', ')}. Fix the launch, or raise the baseline with a reason:\n  node tools/perf-launch.mjs --dir BUILD --write-baseline ${o.baseline} --why "…"` : '✔ within the baseline');
+  console.log(worse.length ? `✘ over the baseline: ${worse.join(', ')}. Fix the launch, or raise the baseline with a reason:\n  node tools/perf-launch.mjs --dir BUILD --write-baseline ${options.baseline} --why "…"` : '✔ within the baseline');
   return worse;
 }
 
@@ -1004,7 +1006,7 @@ function compareBaseline(b) {
  * Why: Kathy's amendment to S9: the baseline is honest only when moving it is a decision with a line that says why.
  */
 function writeBaseline(file) {
-  const b = { scenario: 'launch', address: o.hash, size: o.size, tolerance: 0.10, clsTolerance: 0.02, ...baselineNumbers(), build: r.version, measured: new Date().toISOString().slice(0, 10), why: o.why.trim() };
-  writeFileSync(file, JSON.stringify(b, null, 1) + '\n');
-  console.log(`baseline written: ${file} (domElements ${b.domElements}, longTasksMs ${b.longTasksMs}, cls ${b.cls}, mainJsKB ${b.mainJsKB})`);
+  const baseline = { scenario: 'launch', address: options.hash, size: options.size, tolerance: 0.10, clsTolerance: 0.02, ...baselineNumbers(), build: report.version, measured: new Date().toISOString().slice(0, 10), why: options.why.trim() };
+  writeFileSync(file, JSON.stringify(baseline, null, 1) + '\n');
+  console.log(`baseline written: ${file} (domElements ${baseline.domElements}, longTasksMs ${baseline.longTasksMs}, cls ${baseline.cls}, mainJsKB ${baseline.mainJsKB})`);
 }
