@@ -5,6 +5,11 @@
 .lx-live, .lx-floor, .lx-unis, .lx-rate { display: block; height: calc(var(--wbs-row, 22px) * 1.1); margin: 0 6%; }
 .lx-live svg, .lx-floor svg, .lx-unis svg, .lx-rate svg { height: 100%; width: 100%; display: block; }
 .lx-floor { cursor: text; }
+/* a fault (NO TAP, SACN FAULT) takes two lines, not the one-line screen's height (it spilled out of the module); on X780
+   kept narrow, so MASTER keeps its travel below */
+.lx-live.dm-alarm, .lx-rate.dm-alarm { height: auto; width: auto; }
+.lx-live.dm-alarm { margin: 0 24%; }
+.lx-scenes .lx-pgf { min-height: 72px; }
 .lx-fdrs { flex: 1 1 auto; display: flex; justify-content: space-around; min-height: 0; }
 .lx-fdr { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; min-height: 0; }
 .lx-fdr-name { font: 700 10px/1.2 var(--wbs-font, inherit); letter-spacing: .08em; color: var(--wbs-legend, var(--wbs-ink)); }

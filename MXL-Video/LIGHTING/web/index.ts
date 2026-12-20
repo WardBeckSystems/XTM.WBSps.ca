@@ -152,7 +152,10 @@ class LightingBucket {
     }
     this.el.querySelectorAll<HTMLElement>('.dm-step').forEach((g) => {
       const k = g.dataset.step ?? '';
-      paintStep(g, this.optsOf(k), this.valOf(k), (v) => ({ 'lx-val': v }), k === 'armed' ? false : !!s?.enabled);
+      const stepOptions = this.optsOf(k);
+      // no scenes yet (no Tap): nothing to step through, and the ring's next and back would read an empty list
+      if (!stepOptions.length) return;
+      paintStep(g, stepOptions, this.valOf(k), (v) => ({ 'lx-val': v }), k === 'armed' ? false : !!s?.enabled);
     });
     const fresh = performance.now() - this.touched > 800;
     if (s && fresh) {

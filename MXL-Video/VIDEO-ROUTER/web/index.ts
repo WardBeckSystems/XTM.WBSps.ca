@@ -17,6 +17,7 @@
  * Control elements after SPOG (LikeDotAudio/APK.softapp.SPOG): routing-core take / salvo, the Routes/Destinations tree
  * (rooms → monitors), Routes/Schedule; none of its drawing.
  */
+import './vrouter.css';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, type StepOpt } from '../../../src/views/xtm/lib/dot-step';

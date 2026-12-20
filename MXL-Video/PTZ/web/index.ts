@@ -20,6 +20,7 @@
  * The bucket polls GET /api/ptz?watch=1 only while it shows (the TAP then reads the heads back each 200 milliseconds).
  */
 
+import './ptz.css';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { layoutFootTitles } from '../../../src/modules/foot-title';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';

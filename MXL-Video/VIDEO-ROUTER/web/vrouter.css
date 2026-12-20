@@ -8,9 +8,10 @@
 .vr-mod .dm-name svg { width: 100%; height: auto; display: block; }
 .vr-mod [role="button"] { cursor: pointer; }
 
-/* X740: the source keys as a square grid, the routed one ringed green (it is on the monitor now) */
+/* X740: the source keys as a grid of 3:2 keys (square ones pushed FOLLOW / TAKE out of the module), the routed one
+   ringed green (it is on the monitor now) */
 .vr-srcs { grid-auto-rows: auto; }
-.vr-src { font-size: 0.55rem; letter-spacing: 0.02em; padding: 0 1px; overflow: hidden; white-space: nowrap; aspect-ratio: 1; height: auto; }
+.vr-src { font-size: 0.55rem; letter-spacing: 0.02em; padding: 0 1px; overflow: hidden; white-space: nowrap; aspect-ratio: 3 / 2; height: auto; }
 .vr-src.live { box-shadow: 0 0 0 2px var(--dm-green, #39ff6e); }
 .vr-run { margin-top: auto; margin-bottom: 16px; } /* clear of the module's name at the foot */
 .vr-run .wbs-key { min-height: 34px; font-size: 0.8rem; letter-spacing: 0.08em; }

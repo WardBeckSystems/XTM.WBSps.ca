@@ -16,6 +16,7 @@
  * Control elements after SPOG's multi-viewer (LikeDotAudio/APK.softapp.SPOG: layout presets, tiles, UMD, audio bars) and
  * its signaling editor (TSL); none of its drawing.
  */
+import './mv.css';
 import { ShownTimer } from '../../../src/modules/visible-loop';
 import { setDotName, setDotAlarm, clearDotAlarm, fitDots } from '../../../src/views/xtm/lib/dot-name';
 import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src/views/xtm/lib/dot-step';
