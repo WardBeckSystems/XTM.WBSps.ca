@@ -1,0 +1,2227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). -->
+  <meta name="copyright" content="Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter</title>
+  <link rel="icon" type="image/svg+xml" href="favicon-wbs-dark.svg" id="appFavicon" >
+  <!-- A public page on http:// moves to https:// before anything loads. Why: Chrome blocks every request to the Audio
+       Tap (localhost) from a page that is not a secure context, and no permission can allow it (2026-12-12: 524
+       "Blocked" from http://ward-beck.ca, which the host serves without a redirect). The Tap's own page
+       (localhost, LAN addresses, .local) stays on http. -->
+  <!-- Link tracking is shaken off before anything reads the address (user, 2026-12-13): a shared link arrives as
+       /?fbclid=…#fadersroute/wbs-ca; the click ids and campaign tags (fbclid, gclid, utm_*, mc_eid, …) leave the
+       address bar and history, so a copied link is clean. The page's own parameters (theme, panel, popout, gl…) stay. -->
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search), gone = false;
+        Array.from(q.keys()).forEach(function (k) {
+          if (/^(utm_\w+|fbclid|gclid|gclsrc|gbraid|wbraid|dclid|msclkid|twclid|ttclid|li_fat_id|igshid|mc_cid|mc_eid|_hsenc|_hsmi|hsCtaTracking|mkt_tok|yclid|_ga|_gl|ref_src|s_cid|oly_anon_id|oly_enc_id|vero_id|wickedid|rb_clickid|srsltid|epik|sc_cid|ScCid|irclickid)$/i.test(k)) { q.delete(k); gone = true; }
+        });
+        if (gone) { var s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
+      } catch (e) { /* file: or an old browser: leave the address */ }
+    })();
+    if (location.protocol === 'http:' &&!/^(localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$/i.test(location.hostname)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);
+  </script>
+  <!-- The looks by name (#153; the one table: docs/DESIGN.md §4). Each look has one address name (#faders/wbs-dark). The
+       name of its file in css/themes/ is accepted too (wbs-com, mccurdy-ca, mccurdy-com) and the address is rewritten to
+       the one name before anything else reads it, so every reader below and in src/ meets one name. The same list is in
+       src/core/looks.ts; tools/check-themes.mjs fails when the two, or the theme files, differ. -->
+  <script>
+    (function () {
+      var LOOKS = ['wbs-ca', 'wbs-dark', 'mxl', 'apk', 'mccurdy-dark', 'mccurdy-light', 'wbs-uk', 'leitch'];
+      var LOOK_ALIASES = { 'wbs-com': 'wbs-dark', 'mccurdy-ca': 'mccurdy-dark', 'mccurdy-com': 'mccurdy-light' };
+      var PARAMS = ['mode', 'console', 'theme'];
+      /** The address name of a look, from that name or its file's name; null when it names no look. */
+      /** A site's own name in the address is its look (user, 2026-12-17: "#clocks/leitchclocks-com should be the clocks
+          page with the leitch theme"); the dot may be a dash. Same list in src/core/looks.ts SITE_LOOKS. */
+      var SITE_LOOKS = { 'leitchclocks-com': 'leitch', 'leitchclocks': 'leitch', 'mediaexchangelayer-com': 'mxl', 'ward-beck-ca': 'wbs-ca', 'ward-beck-com': 'wbs-dark', 'mccurdyradio-ca': 'mccurdy-dark', 'mccurdyradio-com': 'mccurdy-light' };
+      window.xtmLookOf = function (name) {
+        name = String(name || '').toLowerCase().replace(/\./g, '-');
+        if (Object.prototype.hasOwnProperty.call(SITE_LOOKS, name)) return SITE_LOOKS[name];
+        if (Object.prototype.hasOwnProperty.call(LOOK_ALIASES, name)) return LOOK_ALIASES[name];
+        return LOOKS.indexOf(name) >= 0 ? name : null;
+      };
+      /** The look a link asks for: ?mode=, ?console=, ?theme=, #look or #view/look, else null. #mxl alone is the
+          transmitters view, not the MXL look. Why: xtmBootSkin and the boot code at the end of <body> (it keeps a
+          link's look for the next visit) read the same answer. */
+      window.xtmLinkSkin = function () {
+        var q = new URLSearchParams(location.search), parts = location.hash.slice(1).split('/');
+        var asked = q.get('mode') || q.get('console') || q.get('theme') || (parts[0] === 'mxl' ? '' : parts[0]);
+        var look = window.xtmLookOf(asked);
+        // the address the views write (#data/mxl) carries the look after the view (user, 2026-12-06: "mxl theme not applying")
+        for (var i = 1; !look && i < parts.length; i++) look = window.xtmLookOf(parts[i].split(/[^\w.-]/)[0]);
+        return look;
+      };
+      /** Writes the one address name in place of a file's name, in the # and in ?mode= ?console= ?theme=. */
+      function oneName() {
+        try {
+          var hash = '#' + location.hash.slice(1).split('/').map(function (s) { return window.xtmLookOf(s) || s; }).join('/');
+          var q = new URLSearchParams(location.search), search = location.search;
+          PARAMS.forEach(function (k) {
+            var look = window.xtmLookOf(q.get(k));
+            if (look && look !== q.get(k)) { q.set(k, look); search = '?' + q.toString(); }
+          });
+          if (search !== location.search || (location.hash && hash !== location.hash)) history.replaceState(history.state, '', location.pathname + search + (location.hash ? hash : ''));
+        } catch (e) { /* file: or an old browser: xtmLinkSkin still knows the name */ }
+      }
+      oneName();
+      window.addEventListener('hashchange', oneName); // the first listener: the views' own come after it
+    })();
+  </script>
+  <!-- Nothing is kept until ALLOW MEMORY (audit 2.8 #35, review 2.5 #172): the page and its module repos write settings
+       straight to localStorage; until memory is allowed (unanswered or SESSION ONLY) every one of them lands in
+       sessionStorage instead, so nothing is left after the session. First of all scripts, before any setting is read.
+       Kept as they are: the consent choice, the audio notice's answer (xtm.audio.notice, src/app/audio-notice.ts) and
+       LOGIC's programs (xtm.logic.*), as the card under the cup says.
+       Unanswered, what an older visit kept is copied into the session and left on the disk (not wiped); SESSION ONLY
+       moves it off the disk. ALLOW MEMORY moves the session's settings back: only the keys this guard sent to the
+       session (a list in sessionStorage), not the page's own session keys. Switch: src/config/consent.ts →
+       window.wbsSessionOnly(on, keepDisk). -->
+  <script>
+    (function () {
+      var ls, ss, P = Storage.prototype, session = false;
+      try { ls = window.localStorage; ss = window.sessionStorage; } catch (e) { return; }
+      var CONSENT = 'wbs_storage_consent', LIST = 'wbs_guard_keys';
+      var keep = function (k) { k = String(k); return k === CONSENT || k === 'xtm.audio.notice' || k.indexOf('xtm.logic.') === 0; };
+      var raw = { get: P.getItem, set: P.setItem, remove: P.removeItem, key: P.key, clear: P.clear };
+      var len = Object.getOwnPropertyDescriptor(P, 'length').get;
+      var moved = {};
+      try { (JSON.parse(raw.get.call(ss, LIST) || '[]') || []).forEach(function (k) { moved[k] = 1; }); } catch (e) {}
+      var note = function (k) {
+        k = String(k); if (moved[k]) return; moved[k] = 1;
+        try { raw.set.call(ss, LIST, JSON.stringify(Object.keys(moved))); } catch (e) {}
+      };
+      var away = function (st, k) { return session && st === ls && (k === undefined || !keep(k)); };
+      P.getItem = function (k) { return raw.get.call(away(this, k) ? ss : this, k); };
+      P.setItem = function (k, v) { if (away(this, k)) { note(k); raw.set.call(ss, k, v); } else raw.set.call(this, k, v); };
+      P.removeItem = function (k) { if (away(this, k)) { note(k); raw.remove.call(ss, k); } else raw.remove.call(this, k); };
+      P.key = function (i) { return raw.key.call(away(this) ? ss : this, i); };
+      P.clear = function () { raw.clear.call(away(this) ? ss : this); };
+      Object.defineProperty(P, 'length', { configurable: true, enumerable: true, get: function () { return len.call(away(this) ? ss : this); } });
+      var keys = function (st) { var out = [], n = len.call(st); for (var i = 0; i < n; i++) out.push(raw.key.call(st, i)); return out; };
+      window.wbsSessionOnly = function (on, keepDisk) {
+        try {
+          if (on) keys(ls).forEach(function (k) {
+            if (keep(k)) return;
+            if (!moved[k]) { note(k); if (raw.get.call(ss, k) === null) raw.set.call(ss, k, raw.get.call(ls, k)); }
+            if (!keepDisk) raw.remove.call(ls, k);
+          });
+          else if (session) Object.keys(moved).forEach(function (k) {
+            var v = raw.get.call(ss, k);
+            if (v === null) raw.remove.call(ls, k); else raw.set.call(ls, k, v);
+          });
+          if (!on) { moved = {}; raw.remove.call(ss, LIST); }
+        } catch (e) {}
+        session = !!on;
+      };
+      try {
+        var c = raw.get.call(ls, CONSENT);
+        if (c !== 'allowed') window.wbsSessionOnly(true, c !== 'session_only');
+      } catch (e) {}
+    })();
+  </script>
+  <!-- a lone panel (an M7880 / M7886 at its own port or address): nothing shown until its rack is fitted, so the
+       full console never flashes up first (user, 2026-12-07: "i see the vu meters then other things render then layers")
+       — src/app/rack-ratio.ts shows it; the same tests as src/app/lower-unit-switcher.ts PANEL -->
+  <style>html.xtm-panel-boot body{visibility:hidden}</style>
+  <script>
+    (function() {
+      var p = +location.port;
+      if ((p > 7880 && p < 7889) || (p > 7890 && p < 7899) || /\/(M494|M7880|M7886)\.[1-8]\/?$/i.test(location.pathname) || /[?&]panel=/.test(location.search)) {
+        var h = document.documentElement;
+        h.classList.add('xtm-panel-boot');
+        setTimeout(function() { h.classList.remove('xtm-panel-boot'); }, 3000); // never hidden for good
+      }
+    })();
+  </script>
+  <script>
+    // a link to another view (#coms-ANNOUNCER2) never shows the loudness meter first (user, 2026-12-12: "i see the
+    // loudness meter first"): the default stage stays hidden until the switcher shows the view asked for
+    (function() {
+      var head = location.hash.slice(1).split('/')[0], v = head.split('+')[0].split('-')[0];
+      // (a look alone, #wbs-dark, is the loudness view in that look; #mxl is the transmitters view)
+      if (v && v !== 'loudness' && (head === 'mxl' || !xtmLookOf(head))) {
+        document.documentElement.classList.add('xtm-boot-view');
+        var st = document.createElement('style');
+        st.textContent = 'html.xtm-boot-view #dbfsStage{display:none!important}';
+        document.head.appendChild(st);
+        setTimeout(function() { document.documentElement.classList.remove('xtm-boot-view'); }, 8000);
+      }
+    })();
+    // the title of the domain the page is on (user, 2026-12-19: "going to mccurdyradio.com and .ca should make the title
+    // of the page mccurdy radio related, ditto the MXL and Leitch")
+    window.xtmSiteTitle = function() {
+      var h = location.hostname;
+      if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(h)) return "LEITCHclocks.com";
+      if (/(^|\.)(mccurdyradio|mccurdy)\.(com|ca)$/i.test(h)) return "McCurdy Radio - XTM studio console, VU and PPM meters";
+      if (/(^|\.)mediaexchangelayer\.com$/i.test(h)) return "MediaExchangeLayer.com - MXL audio, meters and timing";
+      return "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+    };
+    (function() {
+      var host = location.hostname;
+      var m = xtmLinkSkin();
+      var isMcLight = m === 'mccurdy-light' || /(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host);
+      var isMcDark = m === 'mccurdy-dark' || /(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host);
+      var isWbsCa = m === 'wbs-ca' || /(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host);
+      var isWbsPs = m === 'wbs-dark' || /(^|\.)((ward-beck|wardbeck)\.com|wbsps\.ca)$/i.test(host);
+      // leitchclocks.com is its own app: LEITCHclocks.com (user, 2026-12-17: "the new app should be called LEITCH CLOCKS.COM")
+      var isLeitchHost = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(host);
+
+      var title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+      var icon = "favicon-wbs-dark.svg";
+
+      if (isLeitchHost) {
+        title = "LEITCHclocks.com";
+        icon = "favicon-leitch.svg";
+      } else if (isMcLight) {
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+        icon = "favicon-mccurdy-light.svg";
+      } else if (isMcDark) {
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+        icon = "favicon-mccurdy-dark.svg";
+      } else if (isWbsCa) {
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+        icon = "favicon-wbs-ca.svg";
+      } else if (isWbsPs) {
+        title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+        icon = "favicon-wbs-dark.svg";
+      } else {
+        try {
+          var saved = localStorage.getItem("xtm.mode");
+          if (saved === 'mccurdy-light') {
+            title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+            icon = "favicon-mccurdy-light.svg";
+          } else if (saved === 'mccurdy-dark') {
+            title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+            icon = "favicon-mccurdy-dark.svg";
+          } else if (saved === 'wbs-ca') {
+            title = "Ward-Beck Systems - McCurdy Radio - XTM ATS MXL VU and PPM meter";
+            icon = "favicon-wbs-ca.svg";
+          }
+        } catch (_) {}
+      }
+      document.title = window.xtmSiteTitle();
+      var fav = document.getElementById("appFavicon");
+      if (fav) fav.href = icon;
+    })();
+  </script>
+  <!-- The theme's stylesheet (#45): css/xtm.css carries no theme; the page loads only the theme it shows. The build
+       (tools/theme-css-plugin.mjs) puts a script at the end of <head>, after the main stylesheet, that sets
+       window.XTM_THEME_CSS (the file of each theme) and window.XTM_TAIL_CSS (css/xtm-tail.css), and calls
+       xtmThemeCss(xtmBootSkin(), true). applyMode calls xtmThemeCss on each theme change.
+       The cascade, first to last: css/xtm.css, the views' CSS (each with its view, tools/view-css-plugin.mjs),
+       css/xtm-tail.css, the theme. -->
+  <script>
+    /** The skin the page opens in. Domain self-awareness:
+          a link's skin wins; a language path (/fr-CA) is MXL (the Rosetta Stone speaks only in MXL);
+          wbsps.ca opens in the viewer's last skin; mediaexchangelayer.com is MXL (user, 2026-12-05);
+          ward-beck.ca / wardbeck.ca the vintage M600 aluminium; ward-beck.com / wardbeck.com / wbsps.ca the modern dark;
+          mccurdyradio.com / mccurdy.com the ATS-100 cream; mccurdyradio.ca / mccurdy.ca the McCurdy dark;
+          anywhere else (localhost) the viewer's remembered skin, else Ward-Beck.ca.
+        Why: the head must know it before the first paint (its stylesheet), and the boot code at the end of <body>
+        applies the same one (applyMode(xtmBootSkin())). */
+    window.xtmBootSkin = function () {
+      var host = location.hostname;
+      var linkSkin = xtmLinkSkin();
+      var saved = null;
+      try { saved = localStorage.getItem("xtm.mode"); } catch (e) {}
+      if (linkSkin) return linkSkin;
+      if (/\/[a-z]{2,3}-[a-z]{2}\/?$/i.test(location.pathname)) return 'mxl';
+      if (/(^|\.)wbsps\.ca$/i.test(host) && xtmLookOf(saved)) return xtmLookOf(saved);
+      if (/(^|\.)mediaexchangelayer\.com$/i.test(host)) return 'mxl';
+      if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(host)) return 'leitch';
+      if (/(^|\.)(ward-beck|wardbeck)\.ca$/i.test(host)) return 'wbs-ca';
+      if (/(^|\.)(ward-beck\.[a-z]+|wardbeck\.[a-z]+|wbsps\.ca)$/i.test(host)) return 'wbs-dark';
+      if (/(^|\.)(mccurdyradio|mccurdy)\.com$/i.test(host)) return 'mccurdy-light';
+      if (/(^|\.)(mccurdyradio|mccurdy)\.ca$/i.test(host)) return 'mccurdy-dark';
+      try {
+        return saved || (localStorage.getItem("xtm.mccurdy") === "1" ? "mccurdy-light" : "wbs-ca");
+      } catch (e) {
+        return "wbs-ca";
+      }
+    };
+    /** Turns on the stylesheet of the theme of mode and turns the others off (media "not all": kept, not applied).
+        At boot it writes the <link> into <head> while the page parses, so the first paint waits for it, as it waited
+        for the themes when they were in css/xtm.css. Later a new <link> goes at the end of <head>, after the main
+        stylesheet (the themes stay last in the cascade). After load, the other five load in the background, off.
+        Why: one theme is on at a time, so the other five cost nothing on the critical path (#45), and a theme switch
+        later finds its stylesheet loaded: no frame shows the page without its theme. */
+    /** Puts each stylesheet that Vite adds later (a view's CSS, with its code: tools/view-css-plugin.mjs) before
+        css/xtm-tail.css, not at the end of <head>. Only a <link rel="stylesheet"> with no id (the build) and a
+        <style data-vite-dev-id> (the dev server) move; the theme's <link>s (id xtmTheme-…) and any other element
+        are added as before.
+        Why: Vite adds a chunk's CSS with document.head.appendChild, so it would come after the tail and the theme.
+        In css/xtm.css these parts were before them, and a theme or tail rule of the same weight must still win (#45). */
+    window.xtmCssBeforeTail = function () {
+      var head = document.head;
+      if (head.xtmBeforeTail) return;
+      head.xtmBeforeTail = true;
+      var append = head.appendChild;
+      head.appendChild = function (node) {
+        var tail = document.getElementById('xtmCssTail');
+        var view = node && ((node.tagName === 'LINK' && node.rel === 'stylesheet' && !node.id) ||
+          (node.tagName === 'STYLE' && node.hasAttribute('data-vite-dev-id')));
+        if (view && tail && tail.parentNode === head) return head.insertBefore(node, tail);
+        return append.call(head, node);
+      };
+    };
+    /** Boot of the build (#45): writes the critical sheet (the meter bridge, the footer, the drawer: render-blocking),
+        then the main sheet and the tail, loading but off (media "not all": they do not block the first paint).
+        When both are in, one task turns them on and the critical sheet off (the main sheet holds all its rules, so
+        nothing changes on screen), removes html.xtm-css-wait (the stages show) and resolves window.xtmCssReady
+        (src/app/lazy-mount.ts builds a view only then: its fits measure the styled rack). A sheet that fails also
+        ends the wait: the page shows what it has rather than nothing.
+        Why: the main sheet was 278 kB of render-blocking CSS, most of it for views not on screen (#45). The order
+        stays that of css/xtm.css: main, the views' CSS (xtmCssBeforeTail), tail, theme. */
+    window.xtmCssSplit = function () {
+      var html = document.documentElement;
+      html.classList.add('xtm-css-wait');
+      window.xtmCssIn = false;
+      var done;
+      window.xtmCssReady = new Promise(function (r) { done = r; });
+      document.write('<link rel="stylesheet" id="xtmCssCritical" href="' + window.XTM_CRITICAL_CSS + '">');
+      var left = 2;
+      var links = [['xtmCssMain', window.XTM_MAIN_CSS], ['xtmCssTail', window.XTM_TAIL_CSS]].map(function (p) {
+        // a preload at high priority: a stylesheet whose media does not match is fetched last otherwise
+        var pre = document.createElement('link');
+        pre.rel = 'preload';
+        pre.as = 'style';
+        pre.href = p[1];
+        pre.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(pre);
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.id = p[0];
+        l.media = 'not all';
+        l.href = p[1];
+        l.onload = l.onerror = function () { l.onload = l.onerror = null; if (--left === 0) on(); };
+        document.head.appendChild(l);
+        return l;
+      });
+      function on() {
+        links.forEach(function (l) { l.media = 'all'; });
+        var c = document.getElementById('xtmCssCritical');
+        if (c) c.media = 'not all';
+        html.classList.remove('xtm-css-wait');
+        window.xtmCssIn = true;
+        done();
+      }
+      window.xtmCssBeforeTail();
+    };
+    window.xtmThemeCss = function (mode, boot) {
+      var map = window.XTM_THEME_CSS;
+      if (!map) return;
+      // the build's critical sheet (#45): the first paint waits only for it and the theme; the main sheet and the tail
+      // load beside it, off, and come on together when both are in (xtmCssSplit)
+      if (boot && window.XTM_CRITICAL_CSS && window.XTM_MAIN_CSS && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
+        window.xtmCssSplit();
+      }
+      // the tail of the app's CSS, before the theme, while the page parses (the first paint waits for it) (#45)
+      if (boot && window.XTM_TAIL_CSS && !document.getElementById('xtmCssTail') && document.readyState === 'loading') {
+        document.write('<link rel="stylesheet" id="xtmCssTail" href="' + window.XTM_TAIL_CSS + '">');
+        window.xtmCssBeforeTail();
+      }
+      // applyMode's rule: a mode it does not know is Ward-Beck.com
+      var want = map[mode] ? mode : 'wbs-dark';
+      Object.keys(map).forEach(function (k) {
+        var l = document.getElementById('xtmTheme-' + k);
+        if (k !== want) { if (l && l.media !== 'not all') l.media = 'not all'; return; }
+        if (!l && boot && document.readyState === 'loading') {
+          document.write('<link rel="stylesheet" id="xtmTheme-' + k + '" href="' + map[k] + '">');
+          return;
+        }
+        if (!l) {
+          l = document.createElement('link');
+          l.rel = 'stylesheet';
+          l.id = 'xtmTheme-' + k;
+          l.href = map[k];
+          document.head.appendChild(l);
+        }
+        if (l.media !== 'all') l.media = 'all';
+      });
+      if (!boot) return;
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          Object.keys(map).forEach(function (k) {
+            if (document.getElementById('xtmTheme-' + k)) return;
+            var l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.id = 'xtmTheme-' + k;
+            l.media = 'not all';
+            l.setAttribute('fetchpriority', 'low');
+            l.href = map[k];
+            document.head.appendChild(l);
+          });
+        }, 4000);
+      });
+    };
+  </script>
+  <meta name="description" content="Precision broadcast mastering visualizers: Ward-Beck Systems Precision Mastering Visualizers and Loudness Metering.">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" >
+  <link rel="apple-touch-icon" href="icon-192.png" >
+  <link rel="manifest" href="manifest.json" >
+  <script>
+    // leitchclocks.com installs as its own app, LEITCHclocks.com, with its own icon (manifest-leitch.json)
+    if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname)) {
+      var lm = document.querySelector('link[rel="manifest"]'); if (lm) lm.href = "manifest-leitch.json";
+      var li = document.querySelectorAll('link[rel="icon"][type="image/png"], link[rel="apple-touch-icon"]'); for (var k = 0; k < li.length; k++) li[k].href = "icon-leitch-192.png";
+    }
+    // A pop-out is an app of its own (user, 2026-12-19: "each module COULD be an application", "POP OUT AS APP ON
+    // PHONE"): its own manifest, named by the module or bucket, starting at this very address (the module or bucket
+    // alone), with the site's icon. Installed, it opens on that module; on a phone it lands on the home screen.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      if (!q.has('popout')) return;
+      var leitch = /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname);
+      var name = (q.get('name') || 'XTM').toUpperCase();
+      q.delete('app');
+      var start = location.origin + location.pathname + '?' + q.toString() + location.hash;
+      var icon = function (n) { return new URL((leitch ? 'icon-leitch-' : 'icon-') + n + '.png', location.href).href; };
+      var m = { name: name, short_name: name.slice(0, 12), start_url: start, id: start, scope: location.origin + location.pathname,
+        display: 'standalone', background_color: '#050506', theme_color: leitch ? '#229ed9' : '#07080a',
+        icons: [{ src: icon(192), sizes: '192x192', type: 'image/png' }, { src: icon(512), sizes: '512x512', type: 'image/png' }] };
+      var lm = document.querySelector('link[rel="manifest"]');
+      if (lm) lm.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
+      addEventListener('DOMContentLoaded', function () { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = name; });
+    })();
+    // the LEITCH sites are the LEITCH app on an iPhone's home screen too
+    if (/(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname) && !/[?&]popout/.test(location.search)) {
+      addEventListener('DOMContentLoaded', function () { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.content = 'LEITCHclocks.com'; });
+    }
+  </script>
+  <meta name="theme-color" content="#07080a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ward-Beck Systems">
+  <script type="module" crossorigin src="./assets/main-BvgoV2YL.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Ck6hxIk0.js">
+  <link rel="modulepreload" crossorigin href="./assets/tap-base-v5yWP55O.js">
+  <link rel="modulepreload" crossorigin href="./assets/knob-drag-BL3E1W_a.js">
+  <link rel="modulepreload" crossorigin href="./assets/statebase-D6rL32DR.js">
+  <link rel="modulepreload" crossorigin href="./assets/frame-batch-CyZAFwbJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-name-CPHQ5IIx.js">
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-DGH-slqK.js">
+  <link rel="modulepreload" crossorigin href="./assets/lazy-options-Bnfe5AYM.js">
+  <link rel="modulepreload" crossorigin href="./assets/visible-loop-DzxmXXIc.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-select-Dcr2f9GL.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-step-DJnoERob.js">
+  <link rel="modulepreload" crossorigin href="./assets/foot-title-CMaP4HeP.js">
+  <link rel="modulepreload" crossorigin href="./assets/rack-ratio-CBHdv73K.js">
+  <link rel="modulepreload" crossorigin href="./assets/square-vu-zW8_caJR.js">
+  <link rel="modulepreload" crossorigin href="./assets/board-parts-Can5vVtN.js">
+  <link rel="modulepreload" crossorigin href="./assets/insert-panel-CGAFEHzP.js">
+  <link rel="modulepreload" crossorigin href="./assets/dot-keyboard-DpKKQyeD.js">
+  <link rel="modulepreload" crossorigin href="./assets/web-B6kDM_UB.js">
+  <link rel="modulepreload" crossorigin href="./assets/wbs-module-DHJCgqa7.js">
+  <link rel="modulepreload" crossorigin href="./assets/pick-list-mPWLUZR2.js">
+  <link rel="modulepreload" crossorigin href="./assets/current-Cq8QS3dn.js">
+  <link rel="modulepreload" crossorigin href="./assets/faders-Bz9aTsqa.js">
+  <link rel="modulepreload" crossorigin href="./assets/console-size-71Bu4xec.js">
+  <link rel="modulepreload" crossorigin href="./assets/pg-fader-jnn4Yv9q.js">
+  <link rel="modulepreload" crossorigin href="./assets/web-BgFTGJv4.js">
+  <link rel="modulepreload" crossorigin href="./assets/audio-engine-B1HOQxGz.js">
+  <link rel="modulepreload" crossorigin href="./assets/bpm-feed-CiSS2DtZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/ams81-trJWadWV.js">
+  <link rel="modulepreload" crossorigin href="./assets/kit-CF7sfQI0.js">
+  <link rel="modulepreload" crossorigin href="./assets/kit-DbYyjM9A.js">
+  <link rel="stylesheet" crossorigin href="./assets/web-R59FOh4R.css">
+  <link rel="stylesheet" crossorigin href="./assets/pg-fader-Bi7Wr69l.css">
+    <script>window.XTM_THEME_CSS={"wbs-ca":"./assets/theme-wbs-ca-r4j7iImm.css","wbs-dark":"./assets/theme-wbs-dark-7W6vO3x4.css","mxl":"./assets/theme-mxl-WLk5LdGE.css","apk":"./assets/theme-apk-gE5A1ijO.css","wbs-uk":"./assets/theme-wbs-uk-BCTttWRr.css","leitch":"./assets/theme-leitch-q1uUpwNp.css","mccurdy-dark":"./assets/theme-mccurdy-dark-enwyLCpc.css","mccurdy-light":"./assets/theme-mccurdy-light-xymX_Ifu.css"};window.XTM_TAIL_CSS="./assets/xtm-tail-t3wc0CTj.css";window.XTM_CRITICAL_CSS="./assets/xtm-critical-FKhVuzKl.css";window.XTM_MAIN_CSS="./assets/main-C0nDwCGu.css";xtmThemeCss(xtmBootSkin(),true);</script>
+  </head>
+<body class="">
+  <!-- The first Tab stop (#160): past the buckets' keys to the footer's view menu; the next Tab is its first group.
+       Where the menu is a drop-up of the cog (a narrow bar), to the cog. A script and not the #: the # is the view. -->
+  <a class="skip-link" href="#footerViewMenu" onclick="event.preventDefault(); var m = document.getElementById('footerViewMenu'); (m.getClientRects().length ? m : document.getElementById('btnOpenSettings')).focus();">Skip to the view keys</a>
+  <!-- <div id="audioStartOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0a0b0d; z-index:9999; display:flex; align-items:center; justify-content:center;">
+    <button id="btnStartAudio" style="background:#22c55e; color:black; font-weight:bold; padding:20px 40px; border-radius:8px; border:none; font-size:20px; cursor:pointer;">START METERS</button>
+  </div> -->
+    <div id="mccurdyLogo" class="logo-box" style="display:none;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 54" width="68" height="20">
+        <rect x="1.5" y="1.5" width="151" height="51" rx="4" fill="none" stroke="currentColor" stroke-width="2.5" />
+        <text x="77" y="35" font-family="'Arial Black', Helvetica, Arial, sans-serif" font-size="23" font-weight="900" letter-spacing="-0.8" text-anchor="middle" fill="none" stroke="currentColor" stroke-width="1.8">McCurdy</text>
+      </svg>
+    </div>
+
+  <!-- Full Window Edge-to-Edge Borderless Metering Console -->
+  <main class="console-viewport">
+
+    <!-- "Install page as app" is in the install key under the coffee cup (src/views/install-key.ts) -->
+
+    <!-- Meter Stack: Borderless & Full Window Width -->
+    <div class="meter-stack">
+      <!-- Unit 1: Ward-Beck Systems XTM-4 Mastering Meters (VU + Black PPM) -->
+      <div class="meter-unit" id="visualizerStage"></div>
+
+      <!-- Unit 2: Ward-Beck Systems POD-22 Dual 41-Segment Loudness Bar -->
+      <div class="meter-unit pod22-wrap" id="pod22Wrap">
+        <div class="meter-unit pod22" id="pod22Stage"></div>
+      </div>
+
+      <!-- Unit 3: The Rack: everything below the POD-22 and above the footer. One view at a time (Settings drop-up: loudness · data · routing · …), its modules rack-mounted the full height, flush to the POD-22 and the footer -->
+      <!-- DATA | DATA 2 named, so both keys are in the menu before the tab is opened (user, 2026-12-05: "Data 1 should be a different page than data 2") -->
+      <div class="meter-unit routing-unit" id="dataStage" data-rack-page-names="DATA|DATA 2" style="display: none;"></div>
+      <!-- MXL: the signal-flow graph, ALSA → PipeWire → MXL shared memory → network AoIP, a rack of its own (moved here from the data tab by DataStreamView) -->
+      <div class="meter-unit routing-unit" id="pipelineStage" style="display: none;">
+        <div class="routing-console-rack"><div class="rc-top-monitoring-deck"></div></div>
+      </div>
+      <!-- BROWSER (Browser.WBSps.ca), first in INPUTS: M490W, the web browser receiver (a shared tab into the TAP), and M470W, the web browser microphone + headphone monitor -->
+      <div class="meter-unit routing-unit" id="browserStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="routingStage" style="display: none;">
+        <div id="routerStage"></div>
+      </div>
+      <div class="meter-unit routing-unit" id="generatorsStage" style="display: none;"></div>
+      <!-- Ref Tones: the POD-33's four reference tones for aligning to loudness standards (moved here from the generators by GeneratorsView) -->
+      <div class="meter-unit routing-unit" id="reftonesStage" style="display: none;"></div>
+      <!-- Arpeggio: the M452M Bit Spitter arpeggio, an 8-channel song (moved here from the spitters by GeneratorsView) -->
+      <div class="meter-unit routing-unit" id="arpeggioStage" style="display: none;"></div>
+      <!-- CBC: the CBC / Radio-Canada MXL test set (the Tap page's CBC bucket): the checks and the four red applications -->
+      <div class="meter-unit routing-unit" id="cbcStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="cartsStage" style="display: none;"></div>
+      <!-- Transmitters: one EBU DMF / MXL ring buffer per flow (moved here from the data tab by DataStreamView) -->
+      <div class="meter-unit routing-unit" id="mxlStage" style="display: none;">
+        <div class="routing-console-rack"><div id="mxlRingsStage"></div></div>
+      </div>
+
+      <!-- Timing: PTP grandmasters and clocks (moved here from the data tab's pipeline graph) -->
+      <div class="meter-unit routing-unit" id="timingStage" style="display: none;"></div>
+
+      <!-- Discovery: every flow heard, this TAP's own, and the ones it wraps (the TAP's discovery engine) -->
+      <div class="meter-unit routing-unit" id="discoveryStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="ancStage" style="display: none;"></div>
+      <!-- NDI (NDI.WBSps.ca): four NDI audio transmitters and four receivers, in and out of the MXL pool -->
+      <div class="meter-unit routing-unit" id="ndiStage" style="display: none;"></div>
+      <!-- MXL DOMAIN EXPLORER (MXL-Explorer.WBSps.ca): each MXL domain, its flows, their state and loudness -->
+      <div class="meter-unit routing-unit" id="mxlexplorerStage" style="display: none;"></div>
+      <!-- NMOS EXPLORER (NMOS-Explorer.WBSps.ca): each NMOS node, its resources and the picked one -->
+      <div class="meter-unit routing-unit" id="nmosexplorerStage" style="display: none;"></div>
+      <!-- SIGNAL MAP (src/views/graph-view.ts): every flow and what feeds it, from GET /api/graph -->
+      <div class="meter-unit routing-unit" id="signalmapStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="webrtcStage" style="display: none;"></div>
+      <!-- CODEC (Codec-Link.WBSps.ca): ten M429 Codec Link modules, MP3 / AAC / Opus over RTP or HTTP (XTM #123) -->
+      <div class="meter-unit routing-unit" id="codecStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="streamdeckStage" style="display: none;"></div>
+      <!-- TOUCH PANEL BUILDER (Touch-Panel-Builder.WBSps.ca): a panel the user draws; each control a block of LOGIC -->
+      <div class="meter-unit routing-unit" id="touchpanelStage" style="display: none;"></div>
+      <!-- RPC (RPC.WBSps.ca): XML-RPC / JSON-RPC gets and sets of every IS-12 parameter -->
+      <div class="meter-unit routing-unit" id="rpcStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="obsStage" style="display: none;"></div>
+
+      <!-- FILTERS (Filters.WBSps.ca) and COMPRESSOR (Compressor.WBSps.ca): module inserts on the router's inputs -->
+      <div class="meter-unit routing-unit" id="filtersStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="compressorStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="echoStage" style="display: none;"></div>
+      <!-- TRIM (Trim.WBSps.ca): ten M425 Trim Modules, gain / mute / polarity per channel, inserts on any flow -->
+      <div class="meter-unit routing-unit" id="trimStage" style="display: none;"></div>
+      <!-- SHUFFLER (Channel-Shuffler.WBSps.ca): five M468S Channel Shufflers, each output any of the flow's channels on a crosspoint matrix -->
+      <div class="meter-unit routing-unit" id="shufflerStage" style="display: none;"></div>
+      <!-- LEVEL (src/views/level-view.ts): ten M466L Limiters in TRUE PEAK (Compressor.WBSps.ca), look-ahead on the true peak; ten M406L Levelers (Leveler.WBSps.ca), slow AGC to a loudness target; inserts on any flow -->
+      <div class="meter-unit routing-unit" id="levelStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="reverbStage" style="display: none;"></div>
+      <!-- LONG DELAY (Long-Delay.WBSps.ca): ten M423 Long Delays, four fractional taps up to 60 s, DUMP -->
+      <div class="meter-unit routing-unit" id="longdelayStage" style="display: none;"></div>
+      <!-- CLD (CLD.WBSps.ca): the Crazy Long Delay, one input, outputs 15, 30, 60, 120 minutes late -->
+      <div class="meter-unit routing-unit" id="cldStage" style="display: none;"></div>
+      <!-- P160 (P160.WBSps.ca): POD16 stereo audio faders, each with its fader -->
+      <div class="meter-unit routing-unit" id="p160Stage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="premixStage" style="display: none;"></div>
+      <!-- STAGE (PLACE.STAGE.WBSps.ca): a 3D set of positions, where each stands its pan, how tall its level -->
+      <div class="meter-unit routing-unit" id="stageStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="arenaStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="stadiumStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="studioStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="gatheringStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="audienceStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="concerthallStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="openfieldStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="bobsleighStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="tennisStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="pingpongStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="sportsStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="placesStage" style="display: none;"></div>
+      <!-- PAGING (Paging-Router.WBSps.ca): the M718P Paging Router, page stations to the PA zones (#122) -->
+      <div class="meter-unit routing-unit" id="pagingStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="hockeyStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="boxingStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="swimmingStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="fadersStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="fadersRouteStage" style="display: none;"></div>
+      <!-- A566 (A566.WBSps.ca): the automatic microphone mixer, HOST · SIDEKICK · GUEST 1-4 · REMOTE 1-2 -->
+      <div class="meter-unit routing-unit" id="summingStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="consoleEqStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="summingFxStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="gcaStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="a566Stage" style="display: none;"></div>
+      <!-- MATRIX (Matrix-Mixer.WBSps.ca): the M826 Matrix Mixer, 16 flows in × 16 out, mix-minus and press feeds (#131) -->
+      <div class="meter-unit routing-unit" id="matrixStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="ltcStage" style="display: none;"></div>
+      <!-- TIMER (Timer.WBSps.ca): the UP/DOWN TIMER, two keypad timers A and B, each sent as LTC -->
+      <div class="meter-unit routing-unit" id="timerStage" style="display: none;"></div>
+      <!-- LEITCH CLOCKS (Studio-Clock.WBSps.ca): readers either side of the LED, desk and analog clocks; the first view on leitchclocks.com -->
+      <div class="meter-unit routing-unit" id="clocksStage" style="display: none;"></div>
+      <!-- TIME FRAME (Time-Frame.WBSps.ca): the M752F TIME CODE FRAME and the M752N GNSS / NTP COMPARE, in the brand of each theme -->
+      <div class="meter-unit routing-unit" id="timeframeStage" style="display: none;"></div>
+      <!-- hidden (#m4000 only): the IMS LANTIME M4000 time code rack, private IMS-M4000.WBSps.ca -->
+      <div class="meter-unit routing-unit" id="m4000Stage" style="display: none;"></div>
+      <!-- hidden (#meinberg2 only): the phone's GNSS, its 1PPS and the comparison with NTP, the same private repo -->
+      <div class="meter-unit routing-unit" id="meinberg2Stage" style="display: none;"></div>
+      <!-- PRESERVATIONALISTS (the coffee cup filled): the named console on the monitors (src/views/members) -->
+      <div class="meter-unit routing-unit" id="membersStage" style="display: none;"></div>
+      <!-- SCHEMATIC: the signal flow drawn as a Ward-Beck schematic on copy paper (src/views/schematic-view.ts) -->
+      <div class="meter-unit" id="schematicStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="statebaseStage" style="display: none;"></div>
+      <!-- LOGIC: the block canvas over the tallies, the API, IS-07, IS-12 and MIDI (src/modules/logic, docs/LOGIC.md) -->
+      <div class="meter-unit routing-unit" id="logicStage" style="display: none;"></div>
+      <!-- COMS (COMS.WBSps.ca): M451 talkback, eight coms lines, the talk crosspoints -->
+      <div class="meter-unit routing-unit" id="comsStage" data-rack-page-names="INTERCOM|SUPER PANEL 2|MATRIX" style="display: none;"></div>
+      <!-- DISTRIBUTION (Distribution.WBSps.ca): DAs, one stream in, eight outputs announced under new SDPs -->
+      <div class="meter-unit routing-unit" id="distributionStage" style="display: none;"></div>
+      <!-- SPROCKETS (Sprockets.WBSps.ca): the sprocketed mag-film recorder and player: M411 amps, record and play heads, timecoded Broadcast WAVE every 10 minutes -->
+      <div class="meter-unit routing-unit" id="sprocketsStage" data-rack-page-names="SPROCKETS|MAG WRITER" style="display: none;"></div>
+        <!-- SCANALYZERS' two racks are MUSIC (chords, notes, rhythm, guitar) and SPECTRUM (spectrum, waterfall, assay) (user, 2026-12-05) -->
+        <div class="meter-unit routing-unit" id="nielsenStage" style="display: none;"></div>
+        <!-- PRESENCE (Signal-Presence.WBSps.ca): eight M458S Signal Presence Indicators, dead air → lamp, yellow alarm, IS-07 tally -->
+        <div class="meter-unit routing-unit" id="presenceStage" style="display: none;"></div>
+        <div class="meter-unit routing-unit" id="scanalyzersStage" data-rack-page-names="MUSIC|SPECTRUM" style="display: none;"></div>
+
+      <!-- Monitoring (Monitor.WBSps.ca): the M475As (Cue/HP, one per hardware output), the two IFBs (COMS.WBSps.ca) and the Bluetooth modules -->
+      <div class="meter-unit routing-unit" id="monitorStage" style="display: none;"></div>
+      <!-- the IFBs, a rack of their own beside the monitors (user, 2026-12-09: "IFB should be a second rack by itself separate from the Monitors") -->
+      <div class="meter-unit routing-unit" id="ifbStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="loudspeakersStage" style="display: none;"></div>
+      <!-- CROSSOVER (Crossover.WBSps.ca): three M418 Crossovers, each way its own flow -->
+      <div class="meter-unit routing-unit" id="crossoverStage" style="display: none;"></div>
+      <div class="meter-unit routing-unit" id="cinemaStage" style="display: none;"></div>
+
+      <!-- Receivers: RX-1 … RX-16, each its AMS-81 (2-mix flow wbs-rx<n>-ams81), two to a rack; tabs named by range (rack-ratio.ts) -->
+      <div class="meter-unit routing-unit" id="receiversStage" data-rack-group-range="RECEIVERS" style="display: none;"></div>
+      <!-- Logging: data export (moved here from Settings) and the TAP's live log -->
+      <div class="meter-unit routing-unit" id="loggingStage" style="display: none;"></div>
+
+      <!-- Settings: a page like the others; the drawer's cards are moved in here at start-up -->
+      <div class="routing-unit settings-unit" id="settingsStage" style="display: none;"></div>
+
+      <!-- Unit 4: dBFS Over Time Real-Time Scope (APK.softapp.TEST.AUDIO.DbfsMeters) -->
+      <div class="meter-unit dbfs-unit" id="dbfsStage" style="display: flex;"></div>
+    </div>
+
+    <!-- Minimalist Bottom Controls Drawer (Auxiliary Settings) -->
+    <div class="aux-drawer" id="auxDrawer">
+      <div class="drawer-toggle">
+        <div class="drawer-toggle-left" id="drawerToggleLeft">
+          <!-- WBSps.ca Link (placed to the left of the settings wheel) -->
+          <a href="https://wardbecksystems.github.io/WBSps.ca/" target="_blank" rel="noopener noreferrer" class="footer-style-btn wbsps-btn" id="linkWbspsCa" title="Ward-Beck Systems Preservation Society (WBSps.ca)" onclick="event.stopPropagation();">
+            <svg viewBox="-4 -3 83 36" width="64" height="28" class="wbsps-logo" aria-hidden="true">
+              <path d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="currentColor" fill-rule="evenodd"/>
+              <text x="37" y="30" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.4" font-weight="800" letter-spacing="0.4" fill="currentColor">PRESERVATION SOCIETY</text>
+            </svg>
+            <span class="footer-btn-text wbsps-text">WBSps.ca</span>
+          </a>
+          <button type="button" class="btn-settings-cog" id="btnOpenSettings" title="Views &amp; Settings" aria-label="Views and settings" aria-haspopup="menu" aria-expanded="false" aria-controls="footerViewMenu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle class="cog-lamp" cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span class="drawer-gear-label" id="footerViewCurrentName">loudness</span>
+          </button>
+          <!-- Settings drop-up: The Rack's views (loudness is always the default on load) + Settings drawer -->
+          <nav class="views-nav" aria-label="Views">
+          <div class="footer-view-menu" id="footerViewMenu" role="menu" tabindex="-1" aria-label="The bucket view" onclick="event.stopPropagation();">
+          <button type="button" class="footer-view-btn active" id="btnViewLoudness" data-view="loudness" role="menuitemradio" aria-checked="true" title="Loudness Scope (dBFS &amp; ITU-R BS.1770 LUFS over time)">
+            <span class="footer-view-led lit-green"></span>
+            <span class="footer-view-name">loudness</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCinema" data-view="cinema" role="menuitemradio" aria-checked="false" title="CINEMA: the M419 Cinema Processor: archive matrixed stereo decoded to 5.1 (PASSIVE / STEERED / THROUGH), a B-chain of 31 bands per loudspeaker, pink noise to align the room; the 5.1 flow wbs-cinema-out">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CINEMA</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewMonitoring" data-view="monitoring" role="menuitemradio" aria-checked="false" title="Monitoring (the M475As: Cue/HP, the speakers and every hardware output; the Bluetooth devices)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">MONITORING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewIfb" data-view="ifb" role="menuitemradio" aria-checked="false" title="IFB: the eight headphone interrupts (program in the ear, a producer's talk cutting in), a bucket of their own">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">IFB</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLoudspeakers" data-view="loudspeakers" role="menuitemradio" aria-checked="false" title="LOUDSPEAKERS: the place's PA zones, an M495 each: its source (the mix, MASTER, M1, M2, a sub group), LEVEL, MUTE, DIM, MONO and TALK; each zone a key on the intercom">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LOUDSPEAKERS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCrossover" data-view="crossover" role="menuitemradio" aria-checked="false" title="CROSSOVER: three M418 Crossovers: one feed split into 2 … 6 ways (LR / BW, 12 … 96 dB/oct, each way's gain, polarity and delay), each way its own flow wbs-xov-n-way">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CROSSOVER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewData" data-view="data" role="menuitemradio" aria-checked="false" title="Data Stream (Scanalyzer Audio Eye)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">data</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPipeline" data-view="pipeline" role="menuitemradio" aria-checked="false" title="DMF: the signal flow, ALSA hardware → the PipeWire graph → MXL shared memory → network AoIP (AES67)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">DMF</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewAnc" data-view="anc" role="menuitemradio" aria-checked="false" title="ANC: SMPTE ST 2110-40 ancillary data, the M5040G generator (timecode, captions, metadata) and the M5040R receiver">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">ANC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewNdi" data-view="ndi" role="menuitemradio" aria-checked="false" title="NDI: four NDI audio transmitters (an MXL flow out as an NDI source) and four receivers (an NDI source into the MXL pool)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NDI</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewMxlExplorer" data-view="mxlexplorer" role="menuitemradio" aria-checked="false" title="MXL EXPLORER: each MXL domain on the Tap's machine, each flow in it (writing or not, its last write), and the picked flow's peaks and loudness (M, S, 5 minutes)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">MXL EXPLORER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewNmosExplorer" data-view="nmosexplorer" role="menuitemradio" aria-checked="false" title="NMOS EXPLORER: each NMOS node that the Tap finds, its devices, sources, flows, senders and receivers, and the picked one's fields, peaks and loudness">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NMOS EXPLORER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewWebRtc" data-view="webrtc" role="menuitemradio" aria-checked="false" title="WEB RTC: WebRTC (Opus) audio into the MXL pool (WHIP peers as wbs-webrtc-&lt;peer&gt;, the intercom's backup leg) and out to WHEP players">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">WEB RTC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCodec" data-view="codec" role="menuitemradio" aria-checked="false" title="CODEC: ten M429 Codec Link modules: MP3, AAC or Opus to and from one far address over RTP or HTTP (a remote commentary, a return feed, a web stream)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CODEC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStreamDeck" data-view="streamdeck" role="menuitemradio" aria-checked="false" title="STREAM DECK: pages of keys and knobs bound to any control, on screen and pushed to an Elgato Stream Deck + XL">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STREAM DECK</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewRpc" data-view="rpc" role="menuitemradio" aria-checked="false" title="RPC: XML-RPC and JSON-RPC gets and sets of every IS-12 parameter (:9016), its clients and calls">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">RPC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewObs" data-view="obs" role="menuitemradio" aria-checked="false" title="OBS: the console's sound cards and control in OBS Studio, and the OBS plugin to download (M830 / M830L)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">OBS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewFilters" data-view="filters" role="menuitemradio" aria-checked="false" title="Filters (M464, M404, M462, M462A, M462B on any router input)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">filters</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewReverb" data-view="reverb" role="menuitemradio" aria-checked="false" title="REVERB: M465S stereo springs, M465P plates, M423K delays, the M400F defects, as inserts on any router input">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">reverb</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLongDelay" data-view="longdelay" role="menuitemradio" aria-checked="false" title="LONG DELAY: M423 Long Delays, up to four taps of 0 … 60 s read between the samples, the distance at a temperature, DUMP for a call-in show">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LONG DELAY</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCld" data-view="cld" role="menuitemradio" aria-checked="false" title="CLD: the M423C Crazy Long Delay: one input, four outputs 15, 30, 60 and 120 minutes late, with an ENABLE">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CLD</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCompressor" data-view="compressor" role="menuitemradio" aria-checked="false" title="Compressor (M466 Compressor - Limiter, M467 Noise Gate on any router input)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">compressor</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewEcho" data-view="echo" role="menuitemradio" aria-checked="false" title="ECHO: M705E echo cancellers (a microphone in, its KEY the far end) and M705C crosstalk cancellers (speakers played as headphones), as inserts on any flow">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">ECHO</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLevel" data-view="level" role="menuitemradio" aria-checked="false" title="LEVEL: M466L Limiters in TRUE PEAK, look-ahead limiters on the true peak (CEILING -12 … 0 dBTP), and M406L Levelers, slow AGC to a loudness target (-24 … -16 LUFS), inserts on any flow: a ROUTER output, a PA zone, a transmitter's source">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LEVEL</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTrim" data-view="trim" role="menuitemradio" aria-checked="false" title="TRIM: M425 Trim Modules, gain, MUTE and polarity on each channel of a flow (1 … 64) and on ALL, as inserts on any flow">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TRIM</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewShuffler" data-view="shuffler" role="menuitemradio" aria-checked="false" title="SHUFFLER: M468S Channel Shufflers, each output of a flow (1 … 16 channels) any of its inputs on a crosspoint matrix: 1:1, one to many, swaps, silence, sums; presets THRU, SWAP L/R, MONO, L>BOTH, R>BOTH, FILM>SMPTE, SMPTE>FILM">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SHUFFLER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewP160" data-view="p160" role="menuitemradio" aria-checked="false" title="AUTOFADER: AutoFaders, stereo (two inputs, LOG / CROSS / V-FADE, FADE TIME, DUCK) and their faders">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">AUTOFADER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPremix" data-view="premix" role="menuitemradio" aria-checked="false" title="PRE-MIX: two M457 4×2 pre-mixers (four inputs each, SENSITIVITY, MIXER LEVEL, A / B) and the M457A master summing them">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PRE-MIX</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStage" data-view="stage" role="menuitemradio" aria-checked="false" title="STAGE: a 3D set of sixteen positions; where a position stands is its pan, how tall it stands is how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STAGE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewArena" data-view="arena" role="menuitemradio" aria-checked="false" title="ARENA: in the round; the angle round the centre is where a position is heard from, how far from the centre how much only there, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">ARENA</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStadium" data-view="stadium" role="menuitemradio" aria-checked="false" title="STADIUM: an oval bowl panned as the arena, and how far away a position stands is how late it is heard; how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STADIUM</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStudio" data-view="studio" role="menuitemradio" aria-checked="false" title="STUDIO: the live room through the glass; across is left … right, how far from the glass how much of the room, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STUDIO</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewGathering" data-view="gathering" role="menuitemradio" aria-checked="false" title="GATHERING: a meeting room, three presenters at the table and the audience in rows behind; across is left … right, how far back how much toward the surrounds and the room, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">GATHERING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewAudience" data-view="audience" role="menuitemradio" aria-checked="false" title="AUDIENCE: a television studio, the set up front and the audience on risers; across is left … right, how high up the risers how much toward the surrounds and the room, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">AUDIENCE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewConcertHall" data-view="concerthall" role="menuitemradio" aria-checked="false" title="CONCERT HALL: the orchestra on the stage, the audience in the stalls; across is left … right, upstage more of the hall, how far back in the stalls how much toward the surrounds, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">CONCERT HALL</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewOpenField" data-view="openfield" role="menuitemradio" aria-checked="false" title="OPEN FIELD: no walls, the listener in the middle; the angle is where it is heard from, how far away how late and how quiet, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">OPEN FIELD</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewBobsleigh" data-view="bobsleigh" role="menuitemradio" aria-checked="false" title="BOBSLEIGH: the run down the hill, the listener at the big curve; the angle is where it is heard from, how far away how late and how quiet, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">BOBSLEIGH</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTennis" data-view="tennis" role="menuitemradio" aria-checked="false" title="TENNIS: centre court, the listener at the net; the angle is where it is heard from, how far away how late, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TENNIS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPingPong" data-view="pingpong" role="menuitemradio" aria-checked="false" title="PING PONG: the table in its hall, the listener in the umpire&#39;s chair; the angle is where it is heard from, how far away how much of the hall, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PING PONG</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewHockey" data-view="hockey" role="menuitemradio" aria-checked="false" title="HOCKEY: the rink in its barn, the listener at centre ice; the angle is where it is heard from, how far away how late and how much of the barn, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">HOCKEY</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewBoxing" data-view="boxing" role="menuitemradio" aria-checked="false" title="BOXING: the ring in the arena, the listener in the middle of the ring; the angle is where it is heard from, how far away how late and how much of the arena, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">BOXING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSwimming" data-view="swimming" role="menuitemradio" aria-checked="false" title="SWIMMING: the 50 m pool, the listener over its middle; the angle is where it is heard from, how far away how late and how much of the hall, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SWIMMING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSports" data-view="sports" role="menuitemradio" aria-checked="false" title="SPORTS: every Olympic field of play, picked from the columns; the angle is where it is heard from, how far away how late, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SPORTS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPlaces" data-view="places" role="menuitemradio" aria-checked="false" title="PLACES: everywhere else microphones are, picked from the columns; the angle is where it is heard from, how tall how loud">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PLACES</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPaging" data-view="paging" role="menuitemradio" aria-checked="false" title="PAGING: the M718P Paging Router, eight page stations to the sixteen PA zones by priority (1 = life safety), a queue, a chime and stored messages">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PAGING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewFaders" data-view="faders" role="menuitemradio" aria-checked="false" title="FADERS: ten M470F faders (1-8 mono, 9-10 stereo), each a FADER page (source, pan, fader, CH ON) and a ROUTE page (MASTER 1 · 2, SUB 1-6, AUX 1-4 pre / post)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">FADERS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewFadersRoute" data-view="fadersroute" role="menuitemradio" aria-checked="false" title="FADERS ROUTE: the ten M470R route modules (MASTER 1 · 2, SUB 1-6, AUX 1-4); in two buckets it opens over or under the faders">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">FADER ROUTE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSumming" data-view="summing" role="menuitemradio" aria-checked="false" title="SUMMING: eight M473 sub-groups, each a bus of any width (the placement's mix, a SUB, a PRE-MIX bus), its level and ON onto MASTER 1 / 2 and the four AUX sends">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SUMMING</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewConsoleEq" data-view="consoleeq" role="menuitemradio" aria-checked="false" title="EQ: each channel's equaliser between its router and its fader, three buckets of eight: M462B CH 1-8, M462A CH 9-16, M462 CH 17-24">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">EQ</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewMembers" data-view="members" role="menuitemradio" aria-checked="false" title="PRESERVATIONALISTS: the named console on your monitors, each named, two rows of modules each at full height; load a rack into a row, drop any module into any slot, SHOW a monitor full screen; save it under its name"><span class="footer-view-led"></span><span class="footer-view-name">PRESERVATIONALISTS</span></button>
+          <button type="button" class="footer-view-btn" id="btnViewSummingFx" data-view="summingfx" role="menuitemradio" aria-checked="false" title="SUMMING EQ · COMP: each sub-group's M462B equaliser, then its M466 compressor with its M466M meter">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">EQ · COMP</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewGca" data-view="gca" role="menuitemradio" aria-checked="false" title="GCA: GCA 1-8, the M470G masters; each strip's GCA key puts it on one, and the GCA fader rides every strip on it">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">GCA</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewA566" data-view="a566" role="menuitemradio" aria-checked="false" title="A566: the automatic microphone mixer, HOST, SIDEKICK, GUEST 1-4, REMOTE 1-2; each DIALOG, WEIGHT, FOCUS, REDUCTION, MUTE and AUTO, onto A566 MIX">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">A566</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewMatrix" data-view="matrix" role="menuitemradio" aria-checked="false" title="MATRIX: the M826 Matrix Mixer, 16 flows in × 16 out, each crosspoint ON, LEVEL and DELAY; MIX-MINUS feeds for remotes, press feeds">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">MATRIX</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLtc" data-view="ltc" role="menuitemradio" aria-checked="false" title="LTC: SMPTE timecode generators TC24 … TC100, each UTC / COMPUTER / OFFSET on its own mono transmitter">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LTC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTimer" data-view="timer" role="menuitemradio" aria-checked="false" title="TIMER: the UP/DOWN TIMER, two keypad timers A and B, each sending its count as LTC (wbs-ltc-timer-a, -b)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TIMER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewClocks" data-view="clocks" role="menuitemradio" aria-checked="false" title="LEITCH CLOCKS AND TECHNOLOGIES: the LED and analog studio clocks and a desk clock, SMPTE readers either side; each sends its time as LTC and ANC">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LEITCH CLOCKS AND TECHNOLOGIES</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTimeframe" data-view="timeframe" role="menuitemradio" aria-checked="false" title="TIME FRAME: the M752F TIME CODE FRAME (PTP readers, the NRC's NTP servers, two LTC readers compared, eight LTC generators) and the M752N GNSS / NTP COMPARE (the phone's satellite time and 1PPS against NTP)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TIME FRAME</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewStatebase" data-view="statebase" role="menuitemradio" aria-checked="false" title="STATE-A-BASE: the console's one copy of names and picks in the TAP (want / get), the pipe of changes growing">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">STATE-A-BASE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSchematic" data-view="schematic" role="menuitemradio" aria-checked="false" title="SCHEMATIC: the signal flow as a hand-drawn Ward-Beck schematic: every device and its IP, the network, the TAP, the router's selectors, levels and VU meters. Drag a block to move it, the wheel zooms, drag the paper to pan, double-click to fit, click the title block to write it">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SCHEMATIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLogic" data-view="logic" role="menuitemradio" aria-checked="false" title="LOGIC: see and change the logic behind the keys, lamps and API as Scratch-style blocks: flip, latch, loop, wait; every tally, every IS-07 and IS-12 parameter, and MIDI in and out">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">LOGIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTouchPanel" data-view="touchpanel" role="menuitemradio" aria-checked="false" title="TOUCH PANEL BUILDER: draw pages of buttons, faders, knobs, meters and lamps; each one is a block of LOGIC, and can drive any control">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">TOUCH PANEL BUILDER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewComs" data-view="coms" role="menuitemradio" aria-checked="false" title="INTERCOM: M451 talkback, eight M494 intercom lines, the party bus and the talk crosspoints; the M7880 line panels and M7886 announcer turrets">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">INTERCOM</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewDistribution" data-view="distribution" role="menuitemradio" aria-checked="false" title="DISTRIBUTION: DAs for streams: one AES67 / RAVENNA / SAP stream of any width in, eight outputs, the same stream announced again under new SDPs (own names) on SAP, RAVENNA, NMOS">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">DISTRIBUTION</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewSprockets" data-view="sprockets" role="menuitemradio" aria-checked="false" title="SPROCKETS: the sprocketed mag-film recorder and player: an M411 a track, record and play heads, Broadcast WAVE timecoded by the time of day (NTP), a file every 10 minutes with 1 second over">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">SPROCKETS</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewScanalyzers" data-view="scanalyzers" role="menuitemradio" aria-checked="false" title="SCANALYZERS: the Scanalyzer's song analyzer, live on what is metered: chords and key, the notes, the rhythm and tempo, a guitar tuner; each with its history">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">MUSIC</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewNielsen" data-view="nielsen" role="menuitemradio" aria-checked="false" title="NIELSEN: eight watermark decoders, each an input, its square VU and the codes it finds">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">NIELSEN</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewPresence" data-view="presence" role="menuitemradio" aria-checked="false" title="PRESENCE: eight M458S Signal Presence Indicators: a flow silent for HOLD lights its lamp red, raises DEAD AIR and sets its IS-07 tally">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">PRESENCE</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewBrowser" data-view="browser" role="menuitemradio" aria-checked="false" title="BROWSER: this browser's own audio. M490W: a shared tab or window into the TAP (wbs-flow-browser-tab). M470W: this browser's microphone into the TAP (wbs-flow-browser-mic) and any flow of the TAP on its headphones">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">BROWSER</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewRouting" data-view="routing" role="menuitemradio" aria-checked="false" title="Routing: the router, its inputs (CH 1-8) × its outputs (MTR 1-4, RTR 1-12)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">routing</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewDiscovery" data-view="discovery" role="menuitemradio" aria-checked="false" title="Discovery: every stream heard on the network (AES67 / RAVENNA / SAP, NMOS), this TAP's own, and the ones it wraps">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">discovery</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewReceivers" data-view="receivers" role="menuitemradio" aria-checked="false" title="S482 audio monitors (RX 1 … RX 16), four presets each: each picks an AES67 / RAVENNA / SAP stream the TAP receives, names it and mixes it to a stereo 2-mix on its own AMS-81; CH 8 puts one on router CH 8">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">receivers</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewReftones" data-view="reftones" role="menuitemradio" aria-checked="false" title="Ref Tones (the POD-33: four reference tones to align to loudness standards, and the phase meter)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">ref tones</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewGenerators" data-view="generators" role="menuitemradio" aria-checked="false" title="Spitters (M452S Bit Spitter and its set)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">spitters</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewArpeggio" data-view="arpeggio" role="menuitemradio" aria-checked="false" title="Arpeggio (M452M Bit Spitter arpeggio: an 8-channel song on its own flow and transmitter)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">arpeggio</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCbc" data-view="cbc" role="menuitemradio" aria-checked="false" title="CBC: the CBC / Radio-Canada MXL test set: the MXL, SAP, PTP, SIP and Tap checks and the red TEST GENERATOR, FILE PLAYER, WEBRTC RECEIVER and MXL INFO">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">cbc</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewCarts" data-view="carts" role="menuitemradio" aria-checked="false" title="CARTS: the cart LIBRARY (playlists, SAVE) and eight PL400 cart players, four carts each, a stereo transmitter each">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">carts</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewMxl" data-view="mxl" role="menuitemradio" aria-checked="false" title="Transmitters: X67-1 …, one MXL flow each, sent out as AES67">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">transmitters</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewTiming" data-view="timing" role="menuitemradio" aria-checked="false" title="Timing (PTP grandmasters and clocks)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">timing</span>
+          </button>
+          <button type="button" class="footer-view-btn" id="btnViewLogging" data-view="logging" role="menuitemradio" aria-checked="false" title="Logging (telemetry export and the TAP's log)">
+            <span class="footer-view-led"></span>
+            <span class="footer-view-name">logging</span>
+          </button>
+            <div class="footer-view-sep" role="separator"></div>
+            <button type="button" class="footer-view-btn footer-view-settings" id="btnMenuSettings" data-view="settings" role="menuitemradio" aria-checked="false" title="Settings (Calibration, Monitoring &amp; Ballistics)">
+              <span class="footer-view-led"></span>
+              <span class="footer-view-name">settings</span>
+            </button>
+          </div>
+          </nav>
+        </div>
+
+        <div class="drawer-toggle-right">
+          <!-- The logo loop's order (user, 2026-12-18: "ward beck.ca mccurdy.ca leitch tech.ca then APK then MXL ward
+               beck.com mccurdy.com then leitch tech.com then MXL and APK then loop"): the .ca logos, APK.audio, MXL, the .com
+               logos, MXL, APK.audio, round again. MXL and APK.audio show twice: its second keys are copies of these,
+               made by the turning loop (src/app/logo-loop.ts), so a lone panel lists each once. LEITCHclocks.com rides with
+               the .com logos. -->
+          <!-- 1. Ward-Beck.ca (White background with Orange border & WBS - Vintage) -->
+          <button type="button" class="footer-style-btn wbs-btn-ca" id="btnWardBeckCa" title="Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca) - Switch to Vintage Ward-Beck style" onclick="event.stopPropagation(); switchOrCycleTab('wbs-ca', event);">
+            <svg viewBox="-4 -3 83 28" width="68" height="22" class="wbs-logo-svg footer-logo-badge" aria-hidden="true">
+              <path d="M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z" fill="#ffffff" stroke="#f97316" stroke-width="1.4"/>
+              <path d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="#f97316" fill-rule="evenodd"/>
+            </svg>
+            <span class="footer-btn-text wbs-ca-text">Ward-Beck.ca</span>
+          </button>
+
+          <!-- 3. McCurdyRadio.ca (Studio Dark Broadcast) - Style toggle -->
+          <button type="button" class="footer-style-btn mc-btn-ca" id="btnMcCurdyCa" title="McCurdy Radio Industries (McCurdyRadio.ca) - Switch to McCurdy Studio Dark Neutral style" onclick="event.stopPropagation(); switchOrCycleTab('mccurdy-dark', event);">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="70 65 860 410" width="58" height="24" class="footer-logo-badge" aria-hidden="true">
+              <defs>
+                <linearGradient id="mcShieldBlueFooter" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e3a5f"/>
+                  <stop offset="50%" stop-color="#2a5280"/>
+                  <stop offset="100%" stop-color="#142842"/>
+                </linearGradient>
+              </defs>
+              <path d="M 140,185 Q 132,160 165,155 L 475,112 Q 500,108 525,112 L 835,155 Q 868,160 860,185 L 785,375 Q 775,398 748,402 L 525,442 Q 500,446 475,442 L 252,402 Q 225,398 215,375 Z"
+                    fill="url(#mcShieldBlueFooter)" stroke="#d9e2e8" stroke-width="24" stroke-linejoin="round"/>
+              <path d="M 248,175 L 322,175 L 322,200 C 342,178 368,170 394,173 C 418,176 434,188 444,206 C 464,180 494,170 524,173 C 564,177 586,206 586,250 L 586,322 L 782,322 L 770,350 L 586,350 L 586,362 L 608,362 L 608,385 L 498,385 L 498,362 L 520,362 L 520,350 L 452,350 L 452,322 L 520,322 L 520,255 C 520,230 508,218 488,218 C 468,218 454,232 454,258 L 454,305 L 390,305 L 390,255 C 390,230 378,218 358,218 C 338,218 324,232 324,258 L 324,362 L 346,362 L 346,385 L 248,385 L 248,362 L 268,362 L 268,200 L 248,200 Z"
+                    fill="#f4f6f8"/>
+              <g fill="#f4f6f8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" letter-spacing="1.5">
+                <text x="598" y="258" font-size="32">C</text>
+                <text x="622" y="272" font-size="44">CURDY</text>
+              </g>
+            </svg>
+            <span class="footer-btn-text mc-ca-text">McCurdyRadio.ca</span>
+          </button>
+
+          <!-- 2⅞. LeitchTechnology.ca (user, 2026-12-17: "and one the grey that is there"): the badge in the grey of the LEITCH
+               look (the meter bridge, css/themes/leitch.css #5d636b) -->
+          <button type="button" class="footer-style-btn leitch-btn" id="btnLeitchTechCa" title="LeitchTechnology.ca (grey) - Switch to the Leitch style: charcoal panels, red LED clocks" onclick="event.stopPropagation(); switchOrCycleTab('leitch', event);">
+            <svg viewBox="-2 -2 548 126" width="76" height="17" class="footer-logo-badge" aria-hidden="true"><defs><linearGradient id="leitchTechCaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7a8088"/><stop offset="48%" stop-color="#5d636b"/><stop offset="100%" stop-color="#50555c"/></linearGradient><linearGradient id="leitchTechCaC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="leitchTechCaW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="leitchTechCaL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#3a3e44"/><rect width="540" height="116" rx="6" fill="url(#leitchTechCaB)" stroke="#9aa0a8"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#leitchTechCaC)" stroke-width="5"/><use href="#leitchTechCaL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#leitchTechCaL" transform="translate(2 3)" fill="#4b5a66"/><use href="#leitchTechCaL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#leitchTechCaL" fill="url(#leitchTechCaW)"/></svg>
+            <span class="footer-btn-text leitch-text">LeitchTechnology.ca</span>
+          </button>
+
+          <!-- APK.audio, after the .ca logos in the logo loop (user, 2026-12-18: "the APK.audio should go into that list"; 2026-12-06: its logo a knob, a filled orange circle with a white line from the centre to 3 o'clock; its theme is two racks, no meters) -->
+          <button type="button" class="footer-style-btn apk-btn" id="btnApk" title="APK.audio - Switch to the APK style: two buckets, orange" onclick="event.stopPropagation(); switchOrCycleTab('apk', event);">
+            <svg viewBox="0 0 24 24" width="18" height="18" class="apk-o" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.5" fill="#f4902c"/>
+              <line x1="12" y1="12" x2="21" y2="12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <span class="footer-btn-text apk-text">APK.audio</span>
+          </button>
+
+          <!-- Like.audio, after APK.audio (user, 2026-12-19: "Add Like.audio as a logo with a URL Like.audio", "two rows with a
+               meter and orange"): APK.audio's knob three times, its line stepping 9, 12, 3 o'clock; its look is APK.audio's
+               two orange buckets with the POD-22 bars over them (html.xtm-apk-pod) -->
+          <button type="button" class="footer-style-btn apk-btn like-btn" id="btnLike" title="Like.audio - Switch to the Like.audio style: two orange buckets under the POD-22 bars" onclick="event.stopPropagation(); switchOrCycleTab('like', event);">
+            <svg viewBox="0 0 72 24" width="54" height="18" class="apk-o" aria-hidden="true">
+              <g fill="#f4902c"><circle cx="12" cy="12" r="10.5"/><circle cx="36" cy="12" r="10.5"/><circle cx="60" cy="12" r="10.5"/></g>
+              <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="3" y2="12"/><line x1="36" y1="12" x2="36" y2="3"/><line x1="60" y1="12" x2="69" y2="12"/></g>
+            </svg>
+            <span class="footer-btn-text apk-text">Like.audio</span>
+          </button>
+
+          <!-- 5. MXL, the Media eXchange Layer (EBU / Linux Foundation DMF): the TAP's flows are MXL flows -->
+          <button type="button" class="footer-style-btn mxl-btn" id="btnMxl" title="MXL - Media eXchange Layer (MediaExchangeLayer.com) - Switch to the MXL style: the future" onclick="event.stopPropagation(); switchOrCycleTab('mxl', event);">
+            <svg viewBox="0 0 509 235" width="47" height="22" class="footer-logo-badge" aria-hidden="true" style="border-radius:3px;">
+              <rect width="509" height="235" fill="#1b3f95"/>
+              <g fill="#ffffff">
+                <rect x="52" y="55" width="96" height="18"/>
+                <rect x="52" y="82.5" width="82" height="18"/>
+                <rect x="52" y="110" width="82" height="18"/>
+                <rect x="52" y="137.5" width="82" height="18"/>
+                <rect x="52" y="165" width="96" height="18"/>
+                <path d="M140 55 H172 L218 146 L264 55 H298 V183 H272 V104 L229 183 H207 L166 104 V183 H140 Z"/>
+                <path d="M303 55 H333 L351 94 L369 55 H399 L366 118 L401 183 H371 L351 142 L331 183 H301 L336 118 Z"/>
+                <path d="M406 55 H432 V160 H462 V183 H406 Z"/>
+              </g>
+            </svg>
+            <span class="footer-btn-text mxl-text">MediaExchangeLayer.com</span>
+          </button>
+
+          <!-- 2. Ward-Beck.com (Green WBS on Black background - Modern) -->
+          <button type="button" class="footer-style-btn wbs-btn-com" id="btnWardBeckCom" title="Ward-Beck Systems (Ward-Beck.com) - Switch to Modern Ward-Beck style" onclick="event.stopPropagation(); switchOrCycleTab('wbs-dark', event);">
+            <svg viewBox="-4 -3 83 28" width="68" height="22" class="wbs-logo-svg footer-logo-badge" aria-hidden="true">
+              <path d="M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z" fill="#000000" stroke="#22c55e" stroke-width="1.2"/>
+              <path d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="#22c55e" fill-rule="evenodd"/>
+            </svg>
+            <span class="footer-btn-text wbs-com-text">Ward-Beck.com</span>
+          </button>
+
+          <!-- 4. McCurdyRadio.com (ATS-100 Cream Console) - Style toggle -->
+          <button type="button" class="footer-style-btn mc-btn-com" id="btnMcCurdyCom" title="McCurdy Radio Industries (McCurdyRadio.com) - Switch to McCurdy ATS-100 Cream Console style" onclick="event.stopPropagation(); switchOrCycleTab('mccurdy-light', event);">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -6 170 66" width="58" height="22" class="footer-logo-badge" aria-hidden="true" style="border-radius:4px;">
+              <rect x="2" y="2" width="150" height="50" rx="8" fill="#142842" stroke="#ffffff" stroke-width="4" />
+              <text x="77" y="37" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="800" text-anchor="middle" fill="#ffffff">McCurdy</text>
+            </svg>
+            <span class="footer-btn-text mc-com-text">McCurdyRadio.com</span>
+          </button>
+
+          <!-- 2¾. LeitchTechnology.com (user, 2026-12-17: "add another Leitch logo with LeitchTechnology.com", "i want one baby
+               blue"): the same badge in baby blue, the same LEITCH look -->
+          <button type="button" class="footer-style-btn leitch-btn" id="btnLeitchTech" title="LeitchTechnology.com (baby blue) - Switch to the Leitch style: charcoal panels, red LED clocks" onclick="event.stopPropagation(); switchOrCycleTab('leitch', event);">
+            <svg viewBox="-2 -2 548 126" width="76" height="17" class="footer-logo-badge" aria-hidden="true"><defs><linearGradient id="leitchTechB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c4e6fb"/><stop offset="48%" stop-color="#a7d8f6"/><stop offset="100%" stop-color="#93cdf2"/></linearGradient><linearGradient id="leitchTechC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="leitchTechW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="leitchTechL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#6fb2dc"/><rect width="540" height="116" rx="6" fill="url(#leitchTechB)" stroke="#e3f4fe"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#leitchTechC)" stroke-width="5"/><use href="#leitchTechL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#leitchTechL" transform="translate(2 3)" fill="#4b5a66"/><use href="#leitchTechL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#leitchTechL" fill="url(#leitchTechW)"/></svg>
+            <span class="footer-btn-text leitch-text">LeitchTechnology.com</span>
+          </button>
+
+          <!-- 2½. LEITCHclocks.com (css/themes/leitch.css): the studio clock. The wordmark is the user's (2026-12-17), dark
+               on a brushed silver plate, a red LED under it -->
+          <button type="button" class="footer-style-btn leitch-btn" id="btnLeitch" title="LEITCHclocks.com - Switch to the Leitch style: charcoal panels, red LED clocks" onclick="event.stopPropagation(); switchOrCycleTab('leitch', event);">
+            <svg viewBox="-2 -2 548 126" width="76" height="17" class="footer-logo-badge" aria-hidden="true"><!-- the LEITCH badge: the user's drawing, 2026-12-17 ("this is the colour of logo and the logo to use") --><defs><linearGradient id="leitchFootB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2aa6e0"/><stop offset="48%" stop-color="#229ed9"/><stop offset="100%" stop-color="#1f98d2"/></linearGradient><linearGradient id="leitchFootC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#d4dce2"/><stop offset="65%" stop-color="#f5f7f9"/><stop offset="100%" stop-color="#8b96a0"/></linearGradient><linearGradient id="leitchFootW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c3ccd4"/></linearGradient><g id="leitchFootL" transform="translate(8 0)"><path d="M46,28H65V74H106V88H46Z"/><path d="M122,28H188V42H141V51H182V64H141V74H189V88H122Z"/><path d="M207,28H226V88H207Z"/><path d="M243,28H312V42H287V88H268V42H243Z"/><path d="M351,28H374C387,28 395,35 395,47V49H376V47C376,43 374,41 369,41H356C350,41 347,44 347,50V66C347,72 350,75 356,75H369C374,75 376,73 376,69V67H395V69C395,81 387,88 374,88H351C336,88 327,80 327,65V51C327,36 336,28 351,28Z"/><path d="M412,28H431V51H465V28H484V88H465V65H431V88H412Z"/></g></defs><rect x="2" y="3" width="540" height="116" rx="6" fill="#157bb0"/><rect width="540" height="116" rx="6" fill="url(#leitchFootB)" stroke="#5cc4ef"/><rect x="9" y="9.5" width="524" height="100" rx="3" fill="none" stroke="#5b6670" stroke-width="5.5"/><rect x="8" y="8" width="524" height="100" rx="3" fill="none" stroke="url(#leitchFootC)" stroke-width="5"/><use href="#leitchFootL" transform="translate(3 4.5)" fill="#031b2b" opacity="0.6"/><use href="#leitchFootL" transform="translate(2 3)" fill="#4b5a66"/><use href="#leitchFootL" transform="translate(1 1.5)" fill="#8a96a1"/><use href="#leitchFootL" fill="url(#leitchFootW)"/></svg>
+            <span class="footer-btn-text leitch-text">LEITCHclocks.com</span>
+          </button>
+
+          <!-- 6. British Ward Beck (css/themes/wbs-uk.css) has no key here: it is picked only from SETTINGS ▸ THEME, or at its
+               #…/wbs-uk address (user, 2026-12-13: "this style should only be available on the settings page") -->
+        </div>
+      </div>
+
+      <div class="drawer-grid">
+        <!-- 1. AUDIO SETTINGS -->
+        <div class="drawer-card audio-card">
+          <h4>Audio Settings</h4>
+          <div class="drawer-section-sub">INPUT &amp; ROUTING</div>
+          <div id="drawerSourceBadge" class="drawer-source-badge">Source: Calibrated Internal Tone</div>
+          <div class="drawer-row">
+            <label for="selectDevice">Audio Input Device</label>
+            <select id="selectDevice" class="ctrl-select">
+              <option value="">Default Soundcard Input</option>
+            </select>
+          </div>
+          <div class="drawer-row" style="margin-top:-2px;margin-bottom:6px;">
+            <button type="button" id="btnBridgeOsAudio" class="scope-clear-btn" style="background:#132338;border-color:#38bdf8;color:#bae6fd;padding:5px 12px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;width:100%;justify-content:center;">
+              <span>🎧</span> <span>Bridge OS System Audio (100% Banner-Free)</span>
+            </button>
+          </div>
+          <div class="drawer-row" style="margin-bottom:4px;">
+            <span class="drawer-label">Ward-Beck Audio Tap</span>
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest" target="_blank" rel="noopener" id="btnDownloadRouter" style="font-size:11px;color:inherit;opacity:.7;" title="Release notes and every download on GitHub">all releases</a>
+          </div>
+          <div class="drawer-row" style="margin-bottom:10px;gap:6px;">
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest/download/ward-beck-audio-tap-linux.tar.gz" class="scope-clear-btn tap-dl" download title="Ward-Beck Audio Tap for Linux (x86_64 + ARM64): unpack, run ./install.sh" style="background:#0f241a;border-color:#22c55e;color:#86efac;padding:5px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;text-decoration:none;flex:1;"><span>🐧</span><span>Linux</span></a>
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest/download/ward-beck-audio-tap-macos.zip" class="scope-clear-btn tap-dl" download title="Ward-Beck Audio Tap for macOS 14.2+ (Apple silicon + Intel), preview: unzip, run ./install.sh" style="background:#0f241a;border-color:#22c55e;color:#86efac;padding:5px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;text-decoration:none;flex:1;"><span>🍎</span><span>macOS</span></a>
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest/download/ward-beck-audio-tap-windows.zip" class="scope-clear-btn tap-dl" download title="Ward-Beck Audio Tap for Windows 10 / 11 x64, preview: unzip, run install.ps1" style="background:#0f241a;border-color:#22c55e;color:#86efac;padding:5px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;text-decoration:none;flex:1;"><span>🪟</span><span>Windows</span></a>
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/docs/deploy/linux-docker.md" class="scope-clear-btn tap-dl tap-dl-docker" target="_blank" rel="noopener" title="Ward-Beck Audio Tap with the XTM in one Docker container (ghcr.io/wardbecksystems/ward-beck-audio-tap:site, Linux x86_64 + ARM64): one docker run" style="background:#0f241a;border-color:#22c55e;color:#86efac;padding:5px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;text-decoration:none;flex:1;"><span>🐳</span><span>Docker</span></a>
+          </div>
+          <div class="drawer-row tap-uninstall" style="margin:-6px 0 10px;gap:8px;font-size:11px;opacity:.7;">
+            <span>uninstall</span>
+            <a href="https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/linux/uninstall.sh" target="_blank" rel="noopener" style="color:inherit" title="Linux: ward-beck-audio-tap-uninstall (or: curl -fsSL https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/linux/uninstall.sh | bash)">Linux</a>
+            <a href="https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/macos/uninstall.sh" target="_blank" rel="noopener" style="color:inherit" title="macOS: bash &quot;~/Library/Application Support/Ward-Beck/Audio Tap/uninstall.sh&quot; (or: curl -fsSL https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/macos/uninstall.sh | bash)">macOS</a>
+            <a href="https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/windows/uninstall.ps1" target="_blank" rel="noopener" style="color:inherit" title="Windows: PowerShell: &amp; &quot;$env:LOCALAPPDATA\Ward-Beck\Audio Tap\uninstall.ps1&quot; (or: irm https://raw.githubusercontent.com/WardBeckSystems/Ward-Beck-Audio-Tap/main/windows/uninstall.ps1 | iex)">Windows</a>
+          </div>
+          <div class="drawer-row" style="margin-bottom:4px;">
+            <span class="drawer-label">Ward-Beck Plug-ins (VST3 · CLAP · AAX)</span>
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/releases/tag/plugins" target="_blank" rel="noopener" style="font-size:11px;color:inherit;opacity:.7;" title="Every plug-in, what is in each zip">all plug-ins</a>
+          </div>
+          <div class="drawer-row" style="margin-bottom:10px;gap:6px;">
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/releases/download/plugins/ward-beck-plugins-linux.zip" class="scope-clear-btn tap-dl" download title="Every Ward-Beck plug-in for Linux x86_64: VST3, CLAP, standalone apps, uninstallers" style="background:#2a1a0c;border-color:#f59e0b;color:#fcd34d;padding:5px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;text-decoration:none;flex:1;"><span>🐧</span><span>Linux</span></a>
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/releases/download/plugins/ward-beck-plugins-macos.zip" class="scope-clear-btn tap-dl" download title="Every Ward-Beck plug-in for macOS (Apple silicon + Intel): VST3, CLAP, AAX, standalone apps, uninstallers" style="background:#2a1a0c;border-color:#f59e0b;color:#fcd34d;padding:5px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;text-decoration:none;flex:1;"><span>🍎</span><span>macOS</span></a>
+            <a href="https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/releases/download/plugins/ward-beck-plugins-windows.zip" class="scope-clear-btn tap-dl" download title="Every Ward-Beck plug-in for Windows x64: VST3, CLAP, AAX, standalone apps, uninstallers" style="background:#2a1a0c;border-color:#f59e0b;color:#fcd34d;padding:5px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-content:center;text-decoration:none;flex:1;"><span>🪟</span><span>Windows</span></a>
+          </div>
+          <div class="drawer-row" style="margin-bottom:10px;">
+            <a href="http://localhost:8467" target="_blank" rel="noopener" class="scope-clear-btn" id="btnOpenMxlTab" style="background:#1e1b4b;border-color:#818cf8;color:#c7d2fe;padding:5px 12px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;width:100%;justify-content:center;text-decoration:none;" title="Open WARD BECK TAP &amp; MXL Ring Buffer Visualizer">
+              <span>🎛️</span> <span>Open WARD BECK TAP (:8467)</span>
+            </a>
+          </div>
+          <div class="drawer-row">
+            <label for="selectSysAudioMode">System Audio Mode</label>
+            <select id="selectSysAudioMode" class="ctrl-select">
+              <option value="browser">Chrome Tab Audio (Pins Tab Sharing Banner)</option>
+              <option value="loopback" selected>Auto / OS Audio Bridge (100% Banner-Free · Recommended)</option>
+              <option value="monitor">Entire Screen Audio (Banner Can Be Hidden)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="chkSoftStart">Monitor Overload Protection</label>
+            <label class="chk-label" title="Every M475A feed (headphones and each hardware output) fades up from -40 dB over 3 s when it starts, then the limiter holds it under its CEILING">
+              <input type="checkbox" id="chkSoftStart" checked>
+              <span>Soft start</span>
+            </label>
+          </div>
+
+          <div class="drawer-section-sub">FILTERS</div>
+          <div class="drawer-row">
+            <label for="chkHpf">High-Pass Filter</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkHpf">
+              <span>80 Hz Rumble Cut</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkTerm">Termination Load</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkTerm">
+              <span>600 Ω Low-Z (Bridging if off)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. DISPLAY FOR METERS -->
+        <div class="drawer-card meters-card">
+          <h4>Display for Meters</h4>
+          <!-- the theme, as the footer logos switch it (audit 2.8: a Theme row in Settings; src/app/lamp-memory.ts) -->
+          <div class="drawer-row">
+            <label for="selectConsoleBackground">Theme</label>
+            <select id="selectConsoleBackground" class="ctrl-select">
+              <option value="wbs-ca">Ward-Beck.ca</option>
+              <option value="wbs-dark">Ward-Beck.com</option>
+              <option value="mccurdy-dark">McCurdyRadio.ca</option>
+              <option value="mccurdy-light">McCurdyRadio.com</option>
+              <option value="mxl">MXL</option>
+              <option value="apk">APK.audio</option>
+              <option value="wbs-uk">British Ward Beck</option>
+              <option value="leitch">LEITCHclocks.com</option>
+            </select>
+          </div>
+          <!-- every label on a module, one style (src/modules/masking-tape.ts setTapeStyle; user, 2026-12-10) -->
+          <div class="drawer-row">
+            <span class="drawer-label" id="tapeStyleLabel">Tape Style</span>
+            <div class="scope-tabs-group tape-style-keys" id="tapeStyleKeys" role="group" aria-labelledby="tapeStyleLabel">
+              <button type="button" class="scope-tab-btn active" data-tape-key="HANDWRITTEN" aria-pressed="true">HANDWRITTEN</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="MYDO" aria-pressed="false">MYDO</button>
+              <button type="button" class="scope-tab-btn" data-tape-key="SISTER" aria-pressed="false">SISTER</button>
+            </div>
+          </div>
+
+          <!-- Live preview of the meters for the selected sub-tab (src/app/meters-preview.ts) -->
+          <div class="meters-preview" id="metersPreview" aria-hidden="true"></div>
+          <div class="meters-subtabs" role="tablist" aria-label="Meter type">
+            <button type="button" role="tab" class="meters-subtab active" data-mtab="vu" aria-selected="true">Analog VU</button>
+            <button type="button" role="tab" class="meters-subtab" data-mtab="ppm" aria-selected="false" tabindex="-1">PPM</button>
+            <button type="button" role="tab" class="meters-subtab" data-mtab="bar" aria-selected="false" tabindex="-1">Bargraph</button>
+          </div>
+
+          <div class="meters-pane" data-mpane="vu" role="tabpanel">
+          <div class="drawer-section-sub">ANALOG VU METERS</div>
+          <div class="drawer-row">
+            <label for="selectMeterStyle">VU Meter Movement</label>
+            <select id="selectMeterStyle" class="ctrl-select">
+              <option value="pimson">Pimson 42V400C (Ampex Vintage Teardrop)</option>
+              <option value="fisam" selected>Fisam Director 14 (AL29 Tapered Wand)</option>
+              <option value="wbs_m405">Ward-Beck M405 (S4 Vintage Dial)</option>
+              <option value="mccurdy_vu">McCurdy (Red 0-100% Modulation Scale)</option>
+              <option value="mxl_square">MXL Square (Corner Pivot, 90° Sweep)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVuBallistics">VU Ballistics Standard</label>
+            <select id="selectVuBallistics" class="ctrl-select">
+              <option value="standard_vu" selected>Standard VU (ANSI C16.5-1942) · 300ms, 1-1.5% overshoot</option>
+              <option value="console_standard">Console Standard · 200ms attack, 800ms release</option>
+              <option value="fast_response">Fast Response · 50ms attack, 200ms release</option>
+              <option value="slow_response">Slow Response · 500ms attack, 2000ms release</option>
+              <option value="super_slow">Super Slow Vintage · 1000ms attack, 4000ms release</option>
+              <option value="master_console">Master Console Bank · 300ms attack, 1500ms release</option>
+              <option value="compressor_gr">Compressor Gain Reduction · 10ms attack, 100ms release</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="chkRelNeedle">Green Needle</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkRelNeedle">
+              <span>Each channel as a % of the stronger</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkHoverLens">Magnifier</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkHoverLens">
+              <span>Hover zooms controls and meters</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="selectLampColor">VU Meter Lighting</label>
+            <select id="selectLampColor" class="ctrl-select">
+              <option value="amber">Warm Amber Glow (Classic Top Filament)</option>
+              <option value="amber_bottom">Warm Amber Glow (Bottom Rim Bezel Uplight)</option>
+              <option value="tungsten">Warm Incandescent Tungsten (2700K)</option>
+              <option value="golden">Vintage Golden Honey (Aged Bulb)</option>
+              <option value="parchment">Vintage Aged Parchment</option>
+              <option value="white">Crisp Studio White (Daylight 5000K)</option>
+              <option value="warm_white">Warm Studio White (3200K Halogen)</option>
+              <option value="green_glow">Vintage Radio Soft Green Phosphor</option>
+              <option value="dark_night">Dark / Night Dial (High Contrast)</option>
+              <option value="unlit">Passive Studio Daylight (Unlit Dial)</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectDialBackground">VU Meter Dial Face</label>
+            <select id="selectDialBackground" class="ctrl-select">
+              <option value="auto" selected>Automatic (Matched to Lighting Tone)</option>
+              <option value="classic_buff">Classic Analog Buff / Warm Cream</option>
+              <option value="parchment">Aged Vintage Parchment Paper</option>
+              <option value="champagne">Champagne Anodized Metallic</option>
+              <option value="slate_neutral">Studio Slate Neutral Gray</option>
+              <option value="dark_night">Dark High-Contrast Night Dial</option>
+              <option value="pure_white">Bright Studio Technical White</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVuNeedleType">VU Needle Type</label>
+            <select id="selectVuNeedleType" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="lance">Lance (Teardrop)</option>
+              <option value="knife">Knife Edge</option>
+              <option value="blade">Blade (Flat Pointer)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVuNeedleColor">VU Needle Colour</label>
+            <select id="selectVuNeedleColor" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="black">Black</option>
+              <option value="white">White</option>
+              <option value="orange">Orange</option>
+              <option value="red">Red</option>
+            </select>
+          </div>
+          </div>
+
+          <div class="meters-pane" data-mpane="ppm" role="tabpanel" hidden>
+          <div class="drawer-section-sub">PPM METERS (QUASI-PEAK)</div>
+          <div class="drawer-row">
+            <label for="selectPpmLampColor">PPM Meter Lighting</label>
+            <select id="selectPpmLampColor" class="ctrl-select">
+              <option value="unlit" selected>Passive Studio Daylight (Unlit Dial - Default)</option>
+              <option value="dark_night">Dark / Night Dial (High Contrast)</option>
+              <option value="amber">Warm Amber Glow (Classic Top Filament)</option>
+              <option value="amber_bottom">Warm Amber Glow (Bottom Rim Bezel Uplight)</option>
+              <option value="tungsten">Warm Incandescent Tungsten (2700K)</option>
+              <option value="golden">Vintage Golden Honey (Aged Bulb)</option>
+              <option value="parchment">Vintage Aged Parchment</option>
+              <option value="white">Crisp Studio White (Daylight 5000K)</option>
+              <option value="warm_white">Warm Studio White (3200K Halogen)</option>
+              <option value="green_glow">Vintage Radio Soft Green Phosphor</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmDialBackground">PPM Meter Dial Face</label>
+            <select id="selectPpmDialBackground" class="ctrl-select">
+              <option value="auto" selected>Automatic (Classic Broadcast Black PPM)</option>
+              <option value="mxl_blue">MXL Blue Face</option>
+              <option value="dark_night">Dark High-Contrast Night Dial</option>
+              <option value="classic_buff">Classic Analog Buff / Warm Cream</option>
+              <option value="parchment">Aged Vintage Parchment Paper</option>
+              <option value="champagne">Champagne Anodized Metallic</option>
+              <option value="slate_neutral">Studio Slate Neutral Gray</option>
+              <option value="pure_white">Bright Studio Technical White</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmNeedleType">PPM Needle Type</label>
+            <select id="selectPpmNeedleType" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="lance">Lance (Teardrop)</option>
+              <option value="knife">Knife Edge</option>
+              <option value="blade">Blade (Flat Pointer)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmNeedleColor">PPM Needle Colour</label>
+            <select id="selectPpmNeedleColor" class="ctrl-select">
+              <option value="auto" selected>The Movement's Own</option>
+              <option value="black">Black</option>
+              <option value="white">White</option>
+              <option value="orange">Orange</option>
+              <option value="red">Red</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPpmBallistics">PPM Ballistics Standard / Scale</label>
+            <select id="selectPpmBallistics" class="ctrl-select">
+              <option value="type2" selected>Ward-Beck M433/M434 Scale 2 · Ref -8 with 0 to +6 Yellow Marker (Default)</option>
+              <option value="scale3">Ward-Beck M433/M434 Scale 3 · Ref -8 Clean Scale</option>
+              <option value="type1">PPM Type I (DIN 45406) · 10ms att, -20 dB / 1.5s decay</option>
+              <option value="nordic">Nordic N9 · 5ms att, -20 dB / 2.0s decay</option>
+              <option value="fast_peak">Fast Digital Quasi-Peak · 1ms att, -20 dB / 1.0s decay</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPeakSens">Peak Sensitivity Trim</label>
+            <select id="selectPeakSens" class="ctrl-select">
+              <option value="-6">-6 dB (Mastering Low Sensitivity)</option>
+              <option value="-3">-3 dB (Broadcasting -3 dB Lead)</option>
+              <option value="0" selected>0 dB (Calibrated Reference Alignment - Default)</option>
+              <option value="3">+3 dB (+3 dB High Sensitivity)</option>
+            </select>
+          </div>
+          </div>
+
+          <div class="meters-pane" data-mpane="bar" role="tabpanel" hidden>
+          <div class="drawer-section-sub">BARGRAPH (POD-22 MASTERING LED BAR)</div>
+          <div class="drawer-row">
+            <label for="selectPodScale">Scale Mode</label>
+            <select id="selectPodScale" class="ctrl-select">
+              <option value="log" selected>Logarithmic (ITU-R BS.1770 / EBU R128)</option>
+              <option value="vu">VU Scale (0 VU Reference)</option>
+              <option value="peak">Peak Range (dBFS Digital)</option>
+              <option value="tp">True Peak (dBTP, 4x oversampled)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPodDecay">Bargraph Ballistics / Decay</label>
+            <select id="selectPodDecay" class="ctrl-select">
+              <option value="type2" selected>POD-22 Type 2 (BS0 off) · -24 dB / 3.0s (Default)</option>
+              <option value="type1">POD-22 Type 1 (BS0 on) · -24 dB / 1.5s</option>
+              <option value="vu">VU Dynamic Smooth · 300ms Integration</option>
+              <option value="instant">Instant Peak · Fast Decay (45 dB/s)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectPodColors">Bargraph Colours</label>
+            <select id="selectPodColors" class="ctrl-select">
+              <option value="auto" selected>Matched to the Theme</option>
+              <option value="classic">Broadcast Green</option>
+              <option value="mxl_blue">MXL Blue</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="selectVfdMetric">LED Display Metric</label>
+            <select id="selectVfdMetric" class="ctrl-select">
+              <option value="lufs" selected>LUFS (Integrated Loudness)</option>
+              <option value="lus">LU S (Short-Term 3.0s)</option>
+              <option value="lum">LU M (Momentary 400ms)</option>
+              <option value="lui">LU I (Integrated Target)</option>
+              <option value="lra">LRA (Loudness Range)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="chkExtendedLed22">Extended LED 22</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkExtendedLed22" checked>
+              <span>-100 dBFS to +22 dB</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkPodHold">Peak Hold Dot</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkPodHold" checked>
+              <span>Enabled (1.5s Hold)</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <span class="drawer-label">Front Key Reference</span>
+            <span class="ctrl-hint">Press <strong>MODE</strong> to cycle Analog/Digital/Test<br>Press <strong>SOURCE</strong> to toggle input source</span>
+          </div>
+          </div>
+        </div>
+
+        <!-- 3. DISPLAY FOR CHART -->
+        <div class="drawer-card chart-card">
+          <h4>Display for Chart</h4>
+          <div class="drawer-section-sub">TIME SCALE &amp; CAPTURE</div>
+          <div class="drawer-row">
+            <span class="drawer-label">Time Scale</span>
+            <div class="scope-tabs-group">
+              <button type="button" class="scope-tab-btn scope-tab-icon active" id="btnScopeLog" title="Log" aria-label="Log"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 14 C12 14 20 12 26 2"/></svg></button>
+              <button type="button" class="scope-tab-btn scope-tab-icon" id="btnScopeSuperLog" title="Super transient log" aria-label="Super transient log"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 14 C20 14 25 12 26 2"/><path d="M22 2h4v4"/></svg></button>
+              <button type="button" class="scope-tab-btn scope-tab-icon" id="btnScopeLin" title="Linear" aria-label="Linear"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 14 L26 2"/></svg></button>
+              <button type="button" class="scope-tab-btn scope-tab-icon" id="btnScopeSamples" title="Samples" aria-label="Samples"><svg class="scope-tab-ico" viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h26" opacity=".4"/><path d="M4 8V3M10 8V5M16 8v5M22 8v3"/><circle cx="4" cy="3" r="1.6"/><circle cx="10" cy="5" r="1.6"/><circle cx="16" cy="13" r="1.6"/><circle cx="22" cy="11" r="1.6"/></svg></button>
+            </div>
+          </div>
+          <div class="drawer-row" id="scopeLogOptionsRow">
+            <label for="selectScopeLogWarp">Logarithmic Warp</label>
+            <select id="selectScopeLogWarp" class="ctrl-select">
+              <option value="15" selected>Standard Logarithmic (β = 15)</option>
+              <option value="30">High Transient Focus (β = 30)</option>
+              <option value="60">Super High Transient (β = 60)</option>
+              <option value="120">Ultra High Transient (β = 120)</option>
+              <option value="8">Gentle Logarithmic (β = 8)</option>
+            </select>
+          </div>
+          <div class="drawer-row">
+            <label for="scopeLengthSlider">Capture Length</label>
+            <div class="slider-box" style="display:flex;align-items:center;gap:8px;">
+              <input type="range" id="scopeLengthSlider" min="0" max="11" step="1" value="5" style="width:110px;">
+              <span id="scopeLengthVal" class="scope-val-badge">1 min</span>
+              <button type="button" class="scope-clear-btn" id="btnScopeClear" title="Flush ring buffer memory">CLEAR</button>
+            </div>
+          </div>
+          <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+            <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+              <label for="scopeSpeedSlider">Capture Speed</label>
+              <div class="slider-box" style="display:flex;align-items:center;gap:8px;">
+                <input type="range" id="scopeSpeedSlider" min="0" max="4" step="1" value="2" style="width:110px;">
+                <span id="scopeSpeedVal" class="scope-val-badge">60 FPS</span>
+              </div>
+            </div>
+            <div id="scopeSpeedWarning" style="display:none;width:100%;font-size:11px;color:#facc15;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.35);border-radius:4px;padding:6px 8px;line-height:1.4;">
+              <span id="scopeSpeedWarningText">⚠️ High frame rate warning</span>
+            </div>
+          </div>
+
+          <div class="drawer-section-sub">WAVEFORM FADE &amp; VISIBILITY</div>
+          <div class="drawer-row">
+            <label for="chkEnableFade">Waveform Fade</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkEnableFade">
+              <span id="chkEnableFadeLabel">Off (Full View)</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="hfFadeSlider">Fade Distance</label>
+            <div class="slider-box" style="display:flex;align-items:center;gap:8px;">
+              <input type="range" id="hfFadeSlider" min="10" max="100" step="5" value="100" style="width:105px;">
+              <span id="hfFadeVal" class="scope-val-badge">100% (Full View)</span>
+            </div>
+          </div>
+
+          <div class="drawer-section-sub">DISPLAY &amp; OVERLAYS</div>
+          <div class="drawer-row">
+            <label for="chkPhasePlot">Scope Phase Plot</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkPhasePlot" checked>
+              <span>Phase Across Time</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chk0DbfsLine">0 dBFS Red Ceiling Line</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chk0DbfsLine" checked>
+              <span>0 dBFS Ceiling</span>
+            </label>
+          </div>
+          <div class="drawer-row" title="What is said, in words over the trace: the M5040C (MOIP, ANC) writes it while its CAPTION key is on">
+            <label for="chkCaptions">Closed Captions (ANC)</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkCaptions" checked>
+              <span>Words Over Time</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkHoverTelemetry">Hover Telemetry HUD</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkHoverTelemetry" checked>
+              <span>Floating HUD</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkDockHud">Pin / Dock HUD</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkDockHud">
+              <span id="chkDockHudLabel">Pinned in Scope</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <label for="chkCursorTrace">Cursor Trace Line</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkCursorTrace" checked>
+              <span>Crosshair Readout</span>
+            </label>
+          </div>
+
+          <div class="drawer-section-sub" data-logging-profile>CONSOLE PROFILE &amp; MEMORY (.WBS YAML)</div>
+          <div class="drawer-row lg-profile" data-logging-profile style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="wbs-key lg-wbs-key" id="btnExportWbs" title="Save the whole console (every page and the TAP's settings) to a .WBS file">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                EXPORT
+              </button>
+              <button type="button" class="wbs-key lg-wbs-key" id="btnImportWbs" title="Load a .WBS file: the whole console and the TAP's settings">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                IMPORT
+              </button>
+              <input type="file" id="inputImportWbs" accept=".WBS,.wbs,.yaml,.yml" style="display:none;">
+            </div>
+            <div style="font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
+              <span>Memory Storage: <strong id="consentStatusText" style="color:#22c55e;">Checking...</strong></span>
+              <button type="button" class="scope-clear-btn" id="btnResetConsent" style="background:#1e293b;border-color:#64748b;color:#cbd5e1;padding:2px 8px;font-size:10px;">CHANGE PERMISSION</button>
+            </div>
+          </div>
+
+          <div class="drawer-section-sub" data-logging-move>DATA EXPORT</div>
+          <div class="drawer-row" data-logging-move>
+            <span class="drawer-label">Telemetry Data Export</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="scope-clear-btn" id="btnExportCsvTest" style="background:#1e293b;border-color:#38bdf8;color:#38bdf8;padding:4px 10px;">EXPORT CSV (TEST)</button>
+              <button type="button" class="scope-clear-btn" id="btnExportTransientLog" style="background:#1e293b;border-color:#22c55e;color:#22c55e;padding:4px 10px;">SUPER TRANSIENT LOG</button>
+            </div>
+          </div>
+          <div class="drawer-row" data-logging-move>
+            <label for="chkAutoExportHourly">Hourly Telemetry Log</label>
+            <label class="chk-label">
+              <input type="checkbox" id="chkAutoExportHourly">
+              <span>Auto-export every 1 hr</span>
+            </label>
+          </div>
+          <div class="drawer-row">
+            <span class="drawer-label">Version</span>
+            <span class="build-stamp">v26.12.19-3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side bar: reference material (design & hardware guides), kept out of the Settings menu -->
+    <aside class="xtm-sidebar" id="xtmSidebar" aria-label="Design &amp; hardware guides">
+      <button type="button" class="xtm-sidebar-tab" id="xtmSidebarTab" aria-expanded="false" aria-controls="xtmSidebarBody" title="Design &amp; hardware guides">GUIDES</button>
+      <div class="xtm-sidebar-body" id="xtmSidebarBody">
+    <div class="drawer-card guide-card">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        Design &amp; Hardware Guides
+      </h4>
+
+      <div class="drawer-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <!-- 0. The Tap's manual on GitHub Pages, the kit page first, in a new tab (product review S2, XTM#61; another
+             origin, so not in the guide's frame) -->
+        <a class="styleguide-link-btn" href="https://wardbecksystems.github.io/Ward-Beck-Audio-Tap/manual/kit.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill" style="border-color:#e8a33d;color:#e8a33d;">TAP</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>MANUAL</strong>
+            <span>Tap manual · kit first</span>
+          </div>
+        </a>
+
+        <!-- 1. XTM-4 & POD-22 Styleguide -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide.html', 'XTM-4 &amp; POD-22 Mastering Visualizer Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill" style="border-color:#22c55e;color:#22c55e;">XTM-4</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>XTM-4 &amp; POD-22 Styleguide</strong>
+            <span>Open-aperture geometry, NO METER COVERS rule, ballistics &amp; CSS tokens</span>
+          </div>
+          <a href="styleguide.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 2. WBS M600 Series Styleguide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide-m600.html', 'WBS M600 Series Modular Frame &amp; Module Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill">M600</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>WBS M600 Series Styleguide</strong>
+            <span>MF-6B modular bucket grid, anodized alloy faceplates &amp; calibration trims</span>
+          </div>
+          <a href="styleguide-m600.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 3. McCurdy Meter Dial Cartouche Logo Styleguide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide-mccurdy-meter-logo.html', 'McCurdy Meter Dial Cartouche Logo Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="mc-mini-pill" style="border-color:#38bdf8;color:#38bdf8;">Logo</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>McCurdy Dial Cartouche Guide</strong>
+            <span>Faceted 6-point hex badge, McCURDY hybrid casing &amp; vector blueprint</span>
+          </div>
+          <a href="styleguide-mccurdy-meter-logo.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 4. McCurdy ATS-100 Dual Analog Meters Guide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('mccurdy_ats_dual_meters.html', 'McCurdy ATS-100 Dual Analog Meters &amp; Test Set')">
+          <div class="styleguide-link-icon">
+            <span class="mc-mini-pill">ATS-100</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>McCurdy ATS-100 Meter Guide</strong>
+            <span>Dual cream/black movement, modulation &amp; 31-step attenuator</span>
+          </div>
+          <a href="mccurdy_ats_dual_meters.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+
+        <!-- 5. DR Rotary Control & Vernier Attenuator Styleguide (Local) -->
+        <div class="styleguide-link-btn" onclick="openGuideInModal('styleguide-dr-knob.html', 'WBS DR Rotary Control &amp; Vernier Attenuator Styleguide')">
+          <div class="styleguide-link-icon">
+            <span class="wbs-mini-pill" style="border-color:#38bdf8;background:#151619;color:#38bdf8;">DR KNOB</span>
+          </div>
+          <div class="styleguide-link-info">
+            <strong>DR Vernier Attenuator Guide</strong>
+            <span>Bakelite fluting, pointer, aluminum vernier disc &amp; precision click physics</span>
+          </div>
+          <a href="styleguide-dr-knob.html" target="_blank" onclick="event.stopPropagation();" title="Open in new tab" style="color:#94a3b8;display:flex;align-items:center;padding:4px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="drawer-section-sub">QUICK REFERENCE RULES</div>
+      <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;color:#94a3b8;line-height:1.45;">
+        <div>• <strong style="color:#f8fafc;">NO METER COVERS:</strong> Open viewports with flush hairline rims (<code style="color:#22c55e;">fill="none"</code>).</div>
+        <div>• <strong style="color:#f8fafc;">0 VU Reference:</strong> +4 dBu (1.228 Vrms) = –20 dBFS / –18 dBFS.</div>
+        <div>• <strong style="color:#f8fafc;">Ballistics:</strong> ANSI C16.5 (300ms VU) / IEC 60268-10 (BBC/DIN PPM).</div>
+      </div>
+
+      <!-- Data tab console guide -->
+      <div class="drawer-section-sub">DMF</div>
+      <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;font-size:11px;color:#94a3b8;line-height:1.45;">
+        <div>Faced like an M460 module. Four strips: <strong style="color:#f8fafc;">ALSA → PipeWire → MXL → AoIP</strong>.</div>
+        <div>• <strong style="color:#f8fafc;">MXL:</strong> every flow in every domain, with its age (“8m old”). Hover for start time and path.</div>
+        <div>• <strong style="color:#f8fafc;">LEDs:</strong> <span style="color:#22c55e;">green</span> live / writing · <span style="color:#e5a91a;">amber</span> MXL flow · <span style="color:#ef4444;">red</span> test point / Dante · dark = not live · dashed = not seen now.</div>
+        <div>• <strong style="color:#ef4444;">● METER</strong> the card on the meters (test point).</div>
+        <div>• <strong style="color:#eab308;">⇄ ROUTED</strong> a RECEIVERS line has it.</div>
+        <div>• <strong style="color:#f8fafc;">Click a card</strong> to point a receiver at it.</div>
+      </div>
+    </div>
+      </div>
+    </aside>
+    <script>
+      (function () {
+        var bar = document.getElementById('xtmSidebar'), tab = document.getElementById('xtmSidebarTab');
+        if (!bar || !tab) return;
+        function set(open) { bar.classList.toggle('open', open); tab.setAttribute('aria-expanded', String(open)); }
+        tab.addEventListener('click', function (e) { e.stopPropagation(); set(!bar.classList.contains('open')); });
+        document.addEventListener('click', function (e) { if (!bar.contains(e.target)) set(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+      })();
+    </script>
+
+  <!-- Cookie / Local Storage Consent Banner. In <main>, as the footer is, so that an open drop-up stands over it (#152) -->
+  <div id="wbsConsentBanner" class="wbs-consent-banner" style="display:none;">
+    <div class="consent-content">
+      <div class="consent-icon">
+        <svg viewBox="0 0 75 22" width="60" height="18">
+          <path d="M2.43 4.14 C2.43 8.26 2.43 13.33 2.43 17.45 C2.43 20.03 31.29 20.41 33.55 20.41 C37.4 20.41 36.81 20.41 40.67 20.41 C42.87 20.41 71.66 20.03 71.66 17.45 L71.66 4.14 C71.66 1.57 42.82 1.26 40.67 1.23 L33.55 1.23 C31.29 1.23 2.43 1.57 2.43 4.14 Z M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.03 21.6 31.29 21.6 33.55 21.6 C35.9 21.6 38.28 21.6 40.67 21.6 C42.87 21.6 74.06 21.6 74.06 17.71 L74.06 3.81 C74.06 -0 42.87 -0 40.67 -0 C36.81 -0 37.4 -0 33.55 -0 C31.29 -0 -0.03 -0 -0.03 3.81 Z M7.82 6.09 L13.37 16.43 L15.16 16.43 L9.61 6.09 L7.82 6.09 Z M17.85 6.09 L18.93 6.09 L18.59 6.09 L19.64 6.09 L15.16 16.43 L14.27 14.58 L17.87 6.03 L17.85 6.09 Z M18.74 6.09 L23.4 16.43 L25.19 16.43 L20.53 6.09 L18.74 6.09 Z M25.19 16.43 L30.56 6.09 L28.77 6.09 L24.29 14.58 L25.19 16.43 Z M32.53 6.09 L32.53 16.43 L34.32 16.43 L34.32 6.09 L32.53 6.09 Z M34.32 6.09 L46.14 6.09 L45.24 7.94 L34.32 7.94 L34.32 6.09 Z M45.24 7.94 L46.14 6.09 L47.57 7.01 L46.14 8.49 L45.24 7.94 Z M47.57 7.01 L47.93 7.94 L46.14 8.49 L47.57 7.01 Z M47.93 7.94 L46.14 8.49 L46.14 9.78 L47.93 10.34 L47.93 7.94 Z M47.93 10.34 L46.14 9.78 L45.78 10.34 L47.03 11.26 L47.93 10.34 Z M47.03 11.26 L45.78 12.18 L46.14 12.55 L47.93 12.18 L47.03 11.26 Z M47.93 12.18 L47.93 14.58 L46.14 14.03 L46.14 12.55 L47.93 12.18 Z M47.93 14.58 L47.57 15.51 L46.14 14.03 L47.93 14.58 Z M47.57 15.51 L46.14 16.43 L45.24 14.58 L46.14 14.03 L47.57 15.51 Z M46.14 16.43 L45.24 14.58 L34.32 14.58 L34.32 16.43 L46.14 16.43 Z M34.32 10.34 L34.32 12.18 L45.78 12.18 L45.78 10.34 L34.32 10.34 Z M45.78 10.34 L45.78 12.18 L47.03 11.26 L45.78 10.34 Z M66.19 7.94 L66.19 6.09 L51.69 6.09 L52.58 7.94 L66.19 7.94 Z M52.58 7.94 L51.69 6.09 L50.25 7.01 L51.69 8.49 L52.58 7.94 Z M51.69 8.49 L50.25 7.01 L49.9 7.94 L51.69 8.49 Z M49.9 7.94 L51.69 8.49 L51.69 9.78 L49.9 10.34 L49.9 7.94 Z M49.9 10.34 L51.69 9.78 L51.69 9.78 L50.25 11.26 L49.9 10.34 Z M51.69 9.78 L50.25 11.26 L51.69 12.18 L52.58 10.34 L51.69 9.78 Z M51.69 12.18 L52.58 10.34 L64.4 10.34 L63.5 12.18 L51.69 12.18 Z M63.5 12.18 L64.4 10.34 L65.83 11.26 L64.4 12.55 L63.5 12.18 Z M65.83 11.26 L64.4 12.55 L66.19 12.18 L65.83 11.26 Z M64.4 12.55 L66.19 12.18 L66.19 14.58 L64.4 14.03 L64.4 12.55 Z M66.19 14.58 L65.83 15.51 L64.4 14.03 L66.19 14.58 Z M65.83 15.51 L64.4 14.03 L63.5 14.58 L64.4 16.43 L65.83 15.51 Z M63.5 14.58 L64.4 16.43 L49.9 16.43 L49.9 14.58 L63.5 14.58 Z" fill="#22c55e" fill-rule="evenodd"/>
+        </svg>
+      </div>
+      <div class="consent-text-block">
+        <strong class="consent-headline">WARD-BECK SYSTEMS CONSOLE MEMORY</strong>
+        <p class="consent-description">
+          Allow local storage memory to maintain your hardware calibration, meter ballistics, input routing, and last settings across browser sessions?
+        </p>
+      </div>
+    </div>
+    <div class="consent-buttons">
+      <button type="button" id="btnConsentAllow" class="btn-consent-allow">ALLOW MEMORY</button>
+      <button type="button" id="btnConsentSession" class="btn-consent-session">SESSION ONLY</button>
+    </div>
+  </div>
+  </main>
+
+  <!-- Application Scripts (Vite + TypeScript + WebAssembly Entrypoint) -->
+  <script>
+    // A page left open across a deploy asks for a code file the deploy replaced (user, 2026-12-13: FADER ROUTE did not
+    // open, "web-….js" failed to fetch): load the new build once instead of a view that never opens. Once a minute at
+    // most, so a file really missing cannot loop.
+    window.addEventListener('vite:preloadError', function (e) {
+      try {
+        var last = +(sessionStorage.getItem('xtm.reloadedForBuild') || 0);
+        if (Date.now() - last < 60000) return;
+        sessionStorage.setItem('xtm.reloadedForBuild', String(Date.now()));
+      } catch (x) {}
+      e.preventDefault();
+      location.reload();
+    });
+  </script>
+<script>
+  // Modes: 'mccurdy-light' (ATS-100 cream faceplate) | 'mccurdy-dark' (Dark navy #0d172a) | 'wbs-dark' (Ward-Beck.com) | 'wbs-ca' (Vintage Ward-Beck.ca)
+  function applyMode(mode) {
+    if (typeof mode === "boolean") {
+      mode = mode ? "mccurdy-light" : "wbs-dark";
+    }
+    var isMcLight = mode === "mccurdy-light";
+    var isMcDark = mode === "mccurdy-dark";
+    var isWbsCa = mode === "wbs-ca";
+    var isMxl = mode === "mxl"; // the future: the Ward-Beck.com console in MXL colours
+    var isApk = mode === "apk"; // APK.audio: orange, two racks, no meters
+    var isWbsUk = mode === "wbs-uk"; // British Ward Beck: blue-grey desk, fluted Neve/Marconi knobs (css/themes/wbs-uk.css)
+    var isLeitch = mode === "leitch"; // LEITCHclocks.com: the studio clock, charcoal panels and red LEDs (css/themes/leitch.css)
+    // each theme wears only its own class (user, 2026-12-03: themes separate, not interleaved)
+    var isWbsDark = !isMxl && !isApk && !isWbsUk && !isLeitch && (mode === "wbs-dark" || (!isMcLight && !isMcDark && !isWbsCa));
+
+    document.body.classList.toggle("theme-mccurdy", isMcLight);
+    document.body.classList.toggle("theme-mccurdy-dark", isMcDark);
+    document.body.classList.toggle("theme-wbs-ca", isWbsCa);
+    document.body.classList.toggle("theme-wbs-dark", isWbsDark);
+    document.body.classList.toggle("theme-mxl", isMxl);
+    document.body.classList.toggle("theme-apk", isApk);
+    document.body.classList.toggle("theme-wbs-uk", isWbsUk);
+    document.body.classList.toggle("theme-leitch", isLeitch);
+    // its stylesheet with it (#45: only the theme shown is on; <head> xtmThemeCss)
+    if (typeof window.xtmThemeCss === "function") window.xtmThemeCss(isMcLight ? "mccurdy-light" : isMcDark ? "mccurdy-dark" : isWbsCa ? "wbs-ca" : isMxl ? "mxl" : isApk ? "apk" : isWbsUk ? "wbs-uk" : isLeitch ? "leitch" : "wbs-dark");
+
+    // the title names the domain the page is on, whatever the look (user, 2026-12-19: "the title is not reflecting the
+    // domain it's on"); the look picks only the favicon
+    document.title = window.xtmSiteTitle();
+    var favHref = isLeitch ? "favicon-leitch.svg" : isMcLight ? "favicon-mccurdy-light.svg" : isMcDark ? "favicon-mccurdy-dark.svg" : isWbsCa ? "favicon-wbs-ca.svg" : "favicon-wbs-dark.svg";
+    var appFav = document.getElementById("appFavicon") || document.querySelector('link[type="image/svg+xml"]');
+    if (appFav) appFav.href = favHref;
+
+    var btnWbsCa = document.getElementById("btnWardBeckCa");
+    var btnWbsCom = document.getElementById("btnWardBeckCom");
+    var btnMcCa = document.getElementById("btnMcCurdyCa");
+    var btnMcCom = document.getElementById("btnMcCurdyCom");
+
+    if (btnWbsCa) btnWbsCa.setAttribute("aria-pressed", isWbsCa ? "true" : "false");
+    if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark ? "true" : "false");
+    if (btnMcCa) btnMcCa.setAttribute("aria-pressed", isMcDark ? "true" : "false");
+    if (btnMcCom) btnMcCom.setAttribute("aria-pressed", isMcLight ? "true" : "false");
+    if (btnWbsCom) btnWbsCom.setAttribute("aria-pressed", isWbsDark && !isMxl ? "true" : "false");
+    document.querySelectorAll(".mxl-btn").forEach(function (b) { b.setAttribute("aria-pressed", isMxl ? "true" : "false"); });
+    var btnLeitch = document.getElementById("btnLeitch");
+    if (btnLeitch) btnLeitch.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    var btnLeitchTech = document.getElementById("btnLeitchTech");
+    if (btnLeitchTech) btnLeitchTech.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    var btnLeitchTechCa = document.getElementById("btnLeitchTechCa");
+    if (btnLeitchTechCa) btnLeitchTechCa.setAttribute("aria-pressed", isLeitch ? "true" : "false");
+    var apkOn = document.documentElement.classList.contains("xtm-apk-layout") ? "true" : "false";
+    // (APK.audio lit in its own racks, Like.audio in its: html.xtm-apk-pod)
+    var likeOn = apkOn === "true" && document.documentElement.classList.contains("xtm-apk-pod");
+    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.classList.contains("like-btn") ? likeOn : apkOn === "true" && !likeOn)); });
+
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      var themeColor = isMcLight ? "#dedad0" : (isMcDark ? "#111316" : (isWbsCa ? "#c6c3b3" : (isMxl ? "#040a1c" : (isApk ? "#1e1e1e" : (isLeitch ? "#229ed9" : "#07080a")))));
+      meta.setAttribute("content", themeColor);
+    }
+
+    if (typeof window.applyModeMeter === "function") {
+      window.applyModeMeter();
+    }
+    // the layout follows (APK: two racks, no meters)
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  function setMode(mode) {
+    applyMode(mode);
+    try {
+      localStorage.setItem("xtm.mode", mode);
+      localStorage.setItem("xtm.mccurdy", mode === "mccurdy-light" ? "1" : "0");
+    } catch (e) {}
+    // The address carries the skin as well as the view: #routing/wbs-ca
+    var view = location.hash.slice(1).split("/")[0] || "loudness";
+    history.replaceState(null, "", location.pathname + location.search + "#" + view + "/" + mode);
+    if (typeof window.applyModeMeter === "function") {
+      window.applyModeMeter();
+    }
+    resumeAudio();
+  }
+
+  // Ctrl-click (⌘ on macOS) on a footer logo: only the background changes, stepping
+  // Ward-Beck.ca → Ward-Beck.com → McCurdyRadio.ca → McCurdyRadio.com; the meters and the
+  // layout stay as they are. Kept per browser (xtm.backdrop). See docs/CTRL-CLICK.md.
+  var BACKDROPS = ["wbs-ca", "wbs-dark", "mccurdy-dark", "mccurdy-light"];
+  function applyBackdrop(b) {
+    if (b) document.body.setAttribute("data-backdrop", b);
+    else document.body.removeAttribute("data-backdrop");
+  }
+  function cycleBackdrop() {
+    var cur = document.body.getAttribute("data-backdrop");
+    var next = BACKDROPS[(BACKDROPS.indexOf(cur) + 1) % BACKDROPS.length];
+    applyBackdrop(next);
+    try { localStorage.setItem("xtm.backdrop", next); } catch (e) {}
+  }
+  try { applyBackdrop(localStorage.getItem("xtm.backdrop")); } catch (e) {}
+
+  // APK.audio's layout (css/components/apk-layout.css): two racks, no meters, kept per browser; its logo rotates
+  // the racks through these themes
+  var APK_RACKS = ["apk", "wbs-ca", "wbs-dark", "mxl", "mccurdy-dark", "mccurdy-light", "wbs-uk", "leitch"];
+  function isApkLayout() { return document.documentElement.classList.contains("xtm-apk-layout"); }
+  function setApkLayout(on) {
+    document.documentElement.classList.toggle("xtm-apk-layout", on);
+    try { localStorage.setItem("xtm.apk", on ? "1" : "0"); } catch (e) {}
+    var pod = document.documentElement.classList.contains("xtm-apk-pod");
+    document.querySelectorAll(".apk-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(on && (b.classList.contains("like-btn") ? pod : !pod))); });
+    // the switcher lays the racks out again (lower-unit-switcher.ts: leaving APK.audio gives the meters + LOUDNESS)
+    window.dispatchEvent(new Event("xtm-apk-layout"));
+  }
+  // APK.audio's racks in the same space (user, 2026-12-14: "pushing the apk audio button turns it into a double rack,
+  // ctrl clicking it should make it a quad rack"; then: "ctrl clicking should cycle: first 3 racks; then three racks
+  // with the XTM meter and the POD-22 shown; then quad"): 2 · 3 · 3 + meters · 4, round; kept per browser
+  var APK_RACK_SETS = ["2", "3", "3m", "4"];
+  // Like.audio's set (its own logo, not in the CTRL round): "2p", the two racks with the POD-22 over them
+  function apkRacks() {
+    var c = document.documentElement.classList;
+    return c.contains("xtm-apk-quad") ? "4" : c.contains("xtm-apk-meters") ? "3m" : c.contains("xtm-apk-three") ? "3" : c.contains("xtm-apk-pod") ? "2p" : "2";
+  }
+  function setApkRacks(n) {
+    var c = document.documentElement.classList;
+    c.toggle("xtm-apk-pod", n === "2p");
+    c.toggle("xtm-apk-quad", n === "4");
+    c.toggle("xtm-apk-three", n === "3" || n === "3m");
+    c.toggle("xtm-apk-meters", n === "3m");
+    try { localStorage.setItem("xtm.apk.racks", n); localStorage.removeItem("xtm.apk.quad"); } catch (e) {}
+  }
+  try {
+    var apkSet = localStorage.getItem("xtm.apk.racks") || (localStorage.getItem("xtm.apk.quad") === "1" ? "4" : "2");
+    if (APK_RACK_SETS.indexOf(apkSet) > 0 || apkSet === "2p") setApkRacks(apkSet);
+  } catch (e) {}
+
+  function switchOrCycleTab(targetMode, ev) {
+    // Like.audio: APK.audio's orange, its two racks, the POD-22 over them; pushed again, the racks' theme rotates as
+    // APK.audio's does
+    if (targetMode === "like") {
+      var wasLike = isApkLayout() && apkRacks() === "2p";
+      var curL = "apk";
+      try { curL = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
+      setApkRacks("2p");
+      setApkLayout(true);
+      setMode(wasLike ? APK_RACKS[(APK_RACKS.indexOf(curL) + 1) % APK_RACKS.length] : "apk");
+      if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+      return;
+    }
+    if (targetMode === "apk" && ev && (ev.ctrlKey || ev.metaKey)) {
+      // CTRL + APK.audio: the next set of racks (from outside APK.audio: three)
+      setApkRacks(isApkLayout() ? APK_RACK_SETS[(APK_RACK_SETS.indexOf(apkRacks()) + 1) % APK_RACK_SETS.length] : "3");
+      if (!isApkLayout()) setMode("apk");
+      setApkLayout(true);
+      return;
+    }
+    if (ev && (ev.ctrlKey || ev.metaKey)) { cycleBackdrop(); return; }
+    // A plain click is the whole house look again: the background follows the skin
+    applyBackdrop(null);
+    try { localStorage.removeItem("xtm.backdrop"); } catch (e) {}
+    // APK.audio: its first push is the two-rack layout in orange; each push after rotates the racks' theme, orange
+    // among them (user, 2026-12-06: "pressing the APK audio should rotate the rack themes and add another orange one")
+    if (targetMode === "apk") {
+      var cur = "apk";
+      try { cur = localStorage.getItem("xtm.mode") || "apk"; } catch (e) {}
+      var next = isApkLayout() ? APK_RACKS[(APK_RACKS.indexOf(cur) + 1) % APK_RACKS.length] : "apk";
+      // a plain push is the two racks (CTRL + push: four); from Like.audio, APK.audio's own two racks again
+      if (!isApkLayout() || apkRacks() === "2p") { next = "apk"; setApkRacks("2"); }
+      setApkLayout(true);
+      setMode(next);
+      if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+      return;
+    }
+    // a push that changes the theme is a full reset to it as it starts (user, 2026-12-06: "each logo push shall yield a
+    // full reset … starting theme"); the theme's own logo pushed again cycles its meter scales (user, 2026-12-06:
+    // "clicking these logoes does not cycle the meters scales anymore")
+    var isCurrent = !isApkLayout() && (
+      (targetMode === 'wbs-ca' && document.body.classList.contains('theme-wbs-ca')) ||
+      (targetMode === 'wbs-dark' && document.body.classList.contains('theme-wbs-dark')) ||
+      (targetMode === 'mxl' && document.body.classList.contains('theme-mxl')) ||
+      (targetMode === 'wbs-uk' && document.body.classList.contains('theme-wbs-uk')) ||
+      (targetMode === 'leitch' && document.body.classList.contains('theme-leitch')) ||
+      (targetMode === 'mccurdy-dark' && document.body.classList.contains('theme-mccurdy-dark')) ||
+      (targetMode === 'mccurdy-light' && document.body.classList.contains('theme-mccurdy')));
+    // MXL's logo pushed again turns every word to the next language, the Rosetta Stone (user, 2026-12-06: "every time
+    // you press the MXL logo all the text should change languages … FRENCH, GERMAN, DUTCH", "UKRAINIAN")
+    if (isCurrent && targetMode === 'mxl' && typeof window.cycleLanguage === 'function') { window.cycleLanguage(); return; }
+    // LEITCH's logo pushed again: the plates' next colour (grey, cerulean, baby blue, cream: css/themes/leitch.css)
+    if (isCurrent && targetMode === 'leitch') { cycleLeitchPlate(); return; }
+    if (isCurrent) { cycleWardBeckStyle(); return; }
+    setApkLayout(false);
+    if (targetMode === 'mxl' && typeof window.resetLanguage === 'function') window.resetLanguage();
+    setMode(targetMode);
+    if (typeof window.resetModeMeter === "function") window.resetModeMeter();
+  }
+
+  // the LEITCH plates, round; the cerulean (LEITCHclocks.com) is the plain one; kept per browser
+  var LEITCH_PLATES = ["blue", "baby", "cream", "grey"];
+  function setLeitchPlate(p) {
+    if (p && p !== "blue") document.documentElement.setAttribute("data-leitch-plate", p);
+    else document.documentElement.removeAttribute("data-leitch-plate");
+  }
+  try { setLeitchPlate(localStorage.getItem("xtm.leitch.plate")); } catch (e) {}
+  function cycleLeitchPlate() {
+    var now = document.documentElement.getAttribute("data-leitch-plate") || "blue";
+    var next = LEITCH_PLATES[(LEITCH_PLATES.indexOf(now) + 1) % LEITCH_PLATES.length];
+    setLeitchPlate(next);
+    try { localStorage.setItem("xtm.leitch.plate", next); } catch (e) {}
+  }
+
+  function cycleWardBeckStyle() {
+    var select = document.getElementById("selectMeterStyle");
+    if (!select) return;
+    var styles = ["fisam", "pimson", "wbs_m405", "mccurdy_vu", "standard_vu", "mxl_square"];
+    var currentIdx = styles.indexOf(select.value);
+    select.value = styles[(currentIdx + 1) % styles.length];
+    select.dispatchEvent(new Event("change"));
+  }
+
+  function toggleMode() {
+    if (document.body.classList.contains("theme-mccurdy")) {
+      setMode("mccurdy-dark");
+    } else if (document.body.classList.contains("theme-mccurdy-dark")) {
+      setMode("wbs-dark");
+    } else if (document.body.classList.contains("theme-wbs-ca")) {
+      setMode("mccurdy-light");
+    } else {
+      setMode("wbs-ca");
+    }
+  }
+
+  function resumeAudio() {
+    if (window.audioContext && window.audioContext.state === "suspended") {
+      window.audioContext.resume();
+    }
+  }
+
+  // Interactive vintage Ward-Beck DR Vernier knob & McCurdy SA14023 Attenuator knob rotation (drag & wheel)
+  var vintageKnobAngle = 15; // default 15 deg (+4.2 index position in SVG)
+  var mcKnobAngle = 0; // default 0 deg (-20 dB index position at 9 o'clock)
+  try {
+    var savedKnob = localStorage.getItem("xtm.wbs_vintage_knob");
+    if (savedKnob !== null && !isNaN(parseFloat(savedKnob))) {
+      vintageKnobAngle = parseFloat(savedKnob);
+    }
+    var savedMcKnob = localStorage.getItem("xtm.mc_vintage_knob");
+    if (savedMcKnob !== null && !isNaN(parseFloat(savedMcKnob))) {
+      mcKnobAngle = parseFloat(savedMcKnob);
+    }
+  } catch (e) {}
+
+  function updateVintageKnob(angle) {
+    vintageKnobAngle = Math.max(-180, Math.min(108, angle));
+    var ptr = document.getElementById("wbs_vintage_knob_pointer");
+    var rotor = document.getElementById("wbs_vintage_knob_rotor");
+    if (ptr) ptr.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    if (rotor) rotor.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    var db = Math.round(vintageKnobAngle / 3.6);
+    if (window.xtmModel) {
+      window.xtmModel.setSensitivityDb(db);
+    }
+    try {
+      localStorage.setItem("xtm.wbs_vintage_knob", vintageKnobAngle.toFixed(1));
+    } catch (e) {}
+  }
+
+  function updateMcCurdyKnob(angle) {
+    mcKnobAngle = Math.max(-135, Math.min(135, angle));
+    var step = Math.round((mcKnobAngle / 9) + 15);
+    step = Math.max(0, Math.min(30, step));
+    if (window.xtmModel) {
+      window.xtmModel.setMccurdyAttenuatorStep(step);
+    } else {
+      var mcRotor = document.getElementById("mccurdy_vintage_knob_rotor");
+      if (mcRotor) {
+        var cx = mcRotor.getAttribute("data-cx") || "1600";
+        var cy = mcRotor.getAttribute("data-cy") || "162";
+        mcRotor.setAttribute("transform", "translate(" + cx + ", " + cy + ") rotate(" + mcKnobAngle.toFixed(1) + ")");
+      }
+    }
+    try {
+      localStorage.setItem("xtm.mc_vintage_knob", mcKnobAngle.toFixed(1));
+    } catch (e) {}
+  }
+
+  // The first rotation only draws the knobs. It must not set the model: the model keeps the sensitivity, and the
+  // view turns both knobs from it. Before #77 this set the McCurdy attenuator at load on every theme (step 15 in
+  // the outer range = -20 dB), when the model was ready within 120 ms. The meters then read +24 dB hot and the VU
+  // needles stayed at the pin stop (4.21 VU).
+  setTimeout(function() {
+    if (window.xtmModel) return;
+    var ptr = document.getElementById("wbs_vintage_knob_pointer");
+    var rotor = document.getElementById("wbs_vintage_knob_rotor");
+    if (ptr) ptr.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    if (rotor) rotor.setAttribute("transform", "rotate(" + vintageKnobAngle.toFixed(1) + ")");
+    var mcRotor = document.getElementById("mccurdy_vintage_knob_rotor");
+    if (mcRotor) {
+      var cx = mcRotor.getAttribute("data-cx") || "1600";
+      var cy = mcRotor.getAttribute("data-cy") || "162";
+      mcRotor.setAttribute("transform", "translate(" + cx + ", " + cy + ") rotate(" + mcKnobAngle.toFixed(1) + ")");
+    }
+  }, 120);
+
+  // Mouse grabbing / dragging slowly
+  var isKnobDragging = false;
+  var isMcDragging = false;
+  var dragStartY = 0;
+  var dragStartAngle = 0;
+  var hasDraggedMoved = false;
+
+  document.addEventListener("pointerdown", function(e) {
+    var knob = e.target.closest("#instrument-knob");
+    var mcKnob = e.target.closest("#mccurdy-vintage-knob-assembly");
+    if (!knob && !mcKnob) return;
+    e.preventDefault();
+    hasDraggedMoved = false;
+    dragStartY = e.clientY;
+    if (knob) {
+      isKnobDragging = true;
+      dragStartAngle = vintageKnobAngle;
+      knob.style.cursor = "grabbing";
+      try { knob.setPointerCapture(e.pointerId); } catch (_) {}
+    } else if (mcKnob) {
+      isMcDragging = true;
+      dragStartAngle = mcKnobAngle;
+      mcKnob.style.cursor = "grabbing";
+      try { mcKnob.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    resumeAudio();
+  });
+
+  document.addEventListener("pointermove", function(e) {
+    if (!isKnobDragging && !isMcDragging) return;
+    var dy = dragStartY - e.clientY; // moving upward turns clockwise (+dB)
+    if (Math.abs(dy) > 2) hasDraggedMoved = true;
+    if (isKnobDragging) {
+      var newAngle = dragStartAngle + (dy * 0.40);
+      updateVintageKnob(newAngle);
+    } else if (isMcDragging) {
+      var newMcAngle = dragStartAngle + (dy * 0.45);
+      updateMcCurdyKnob(newMcAngle);
+    }
+  });
+
+  function endKnobDrag(e) {
+    if (isKnobDragging) {
+      isKnobDragging = false;
+      var knob = document.getElementById("instrument-knob");
+      if (knob) knob.style.cursor = "grab";
+      try { if (e && e.pointerId && knob) knob.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (isMcDragging) {
+      isMcDragging = false;
+      var mcKnob = document.getElementById("mccurdy-vintage-knob-assembly");
+      if (mcKnob) mcKnob.style.cursor = "grab";
+      try { if (e && e.pointerId && mcKnob) mcKnob.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+
+  document.addEventListener("pointerup", endKnobDrag);
+  document.addEventListener("pointercancel", endKnobDrag);
+
+  // Mouse wheel: detent clicks nice and slow
+  document.addEventListener("wheel", function(e) {
+    var knob = e.target.closest("#instrument-knob");
+    var mcKnob = e.target.closest("#mccurdy-vintage-knob-assembly");
+    if (!knob && !mcKnob) return;
+    e.preventDefault();
+    var step = (e.shiftKey) ? 0.5 : 2.0;
+    var delta = (e.deltaY < 0) ? step : -step;
+    if (knob) {
+      updateVintageKnob(vintageKnobAngle + delta);
+    } else if (mcKnob) {
+      var mcStep = (e.shiftKey) ? 1.8 : 9.0; // 9 deg per attenuator notch (31 steps spanning 270 deg)
+      var mcDelta = (e.deltaY < 0) ? mcStep : -mcStep;
+      updateMcCurdyKnob(mcKnobAngle + mcDelta);
+    }
+    resumeAudio();
+  }, { passive: false });
+
+  // Optional tap/click without drag advances by 1 step
+  document.addEventListener("click", function(e) {
+    var knob = e.target.closest("#instrument-knob");
+    var mcKnob = e.target.closest("#mccurdy-vintage-knob-assembly");
+    if ((!knob && !mcKnob) || hasDraggedMoved) return;
+    if (knob) {
+      var nextAngle = vintageKnobAngle + 5;
+      if (nextAngle > 108) nextAngle = -180;
+      updateVintageKnob(nextAngle);
+    } else if (mcKnob) {
+      var nextMcAngle = mcKnobAngle + 9.0;
+      if (nextMcAngle > 135) nextMcAngle = -135;
+      updateMcCurdyKnob(nextMcAngle);
+    }
+  });
+
+  // McCurdy Toggle Switch Click Handler (MTR Outer / CAL / MON Inner)
+  document.addEventListener("click", function(e) {
+    var toggle = e.target.closest("#mc-toggle-assembly") || e.target.closest(".mc-toggle-pos");
+    if (toggle && window.xtmModel) {
+      var outerBtn = e.target.closest("[data-btn='MC_RANGE_OUTER']");
+      var innerBtn = e.target.closest("[data-btn='MC_RANGE_INNER']");
+      var calBtn = e.target.closest("[data-btn='MC_RANGE_CAL']");
+      if (outerBtn) {
+        window.xtmModel.setMccurdyRange('outer');
+      } else if (innerBtn) {
+        window.xtmModel.setMccurdyRange('inner');
+      } else if (calBtn) {
+        window.xtmModel.setMccurdyRange('cal');
+      } else {
+        window.xtmModel.toggleMccurdyRange();
+      }
+      resumeAudio();
+    }
+  });
+</script>
+
+<div id="mccurdyLogo" style="display:none;"></div>
+<script>
+  // The skin the page opens in: <head> xtmBootSkin (a link's skin, a language path, the address's brand, else this
+  // browser's last one). The head turned on its stylesheet before the first paint (#45).
+  var linkSkin = xtmLinkSkin();
+  // a link's skin is kept for the next visit
+  if (linkSkin) { try { localStorage.setItem("xtm.mode", linkSkin); } catch (e) {} }
+  // APK.audio's layout as this browser left it, or a link in its orange; LEITCHclocks.com (its address, or a link in
+  // its look) is always two racks like APK.audio (user, 2026-12-19: "https://leitchclocks.com/ should be a double rack
+  // like APK audio")
+  var leitchSite = linkSkin === "leitch" || (!linkSkin && /(^|\.)(leitchclocks\.com|leitchtechnology\.(com|ca))$/i.test(location.hostname));
+  try { document.documentElement.classList.toggle("xtm-apk-layout", leitchSite || linkSkin === "apk" || (!linkSkin && localStorage.getItem("xtm.apk") === "1")); } catch (e) {}
+  applyMode(xtmBootSkin());
+</script>
+<!-- In-App Interactive Styleguide Modal -->
+<div id="guideModal" class="guide-modal-overlay">
+  <div class="guide-modal-container">
+    <div class="guide-modal-header" style="flex-wrap:wrap;gap:10px;">
+      <div class="guide-modal-title" style="display:flex;align-items:center;gap:10px;">
+        <span id="guideModalTitleText">Design &amp; Hardware Guides</span>
+      </div>
+
+      <!-- Quick Tab Switcher inside Settings Modal -->
+      <div class="guide-modal-tabs" style="display:flex;gap:4px;background:#090b0e;padding:3px;border-radius:6px;border:1px solid #252e3b;flex-wrap:wrap;">
+        <button type="button" class="guide-tab-btn active" data-url="styleguide.html" data-title="XTM-4 &amp; POD-22 Mastering Visualizer Styleguide" style="background:#22c55e;color:#000;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">XTM-4</button>
+        <button type="button" class="guide-tab-btn" data-url="styleguide-m600.html" data-title="WBS M600 Series Modular Frame &amp; Module Styleguide" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">M600</button>
+        <button type="button" class="guide-tab-btn" data-url="styleguide-dr-knob.html" data-title="WBS DR Rotary Control &amp; Vernier Attenuator Styleguide" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">DR Knob</button>
+        <button type="button" class="guide-tab-btn" data-url="styleguide-mccurdy-meter-logo.html" data-title="McCurdy Meter Dial Cartouche Logo Styleguide" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">McCurdy Logo</button>
+        <button type="button" class="guide-tab-btn" data-url="mccurdy_ats_dual_meters.html" data-title="McCurdy ATS-100 Dual Analog Meters Specification" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">ATS-100 Meters</button>
+        <button type="button" class="guide-tab-btn" data-url="os-audio-bridge.html" data-title="OS Audio Loopback &amp; System Bridge Setup" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">OS Audio Bridge</button>
+        <button type="button" class="guide-tab-btn" data-url="rosetta.html" data-title="Rosetta Stone: every word in English, French, German, Dutch and Ukrainian" style="background:transparent;color:#94a3b8;border:none;padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;">Rosetta</button>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center;">
+        <a id="guideModalExternalLink" href="styleguide.html" target="_blank" style="color:#38bdf8;font-size:11px;font-weight:700;text-decoration:none;">OPEN IN NEW TAB ↗</a>
+        <button type="button" id="btnCloseGuideModal" class="guide-modal-close-btn">CLOSE ✕</button>
+      </div>
+    </div>
+    <iframe id="guideModalIframe" class="guide-modal-iframe" src="about:blank"></iframe>
+  </div>
+</div>
+
+<script>
+  // In-App Guide Modal Controller
+  var guideModal = document.getElementById("guideModal");
+  var btnCloseGuide = document.getElementById("btnCloseGuideModal");
+  var guideIframe = document.getElementById("guideModalIframe");
+  var guideTitle = document.getElementById("guideModalTitleText");
+  var guideExtLink = document.getElementById("guideModalExternalLink");
+  var guideTabs = document.querySelectorAll(".guide-tab-btn");
+
+  function openGuideInModal(url, title) {
+    if (!guideModal || !guideIframe) return;
+    guideIframe.src = url;
+    if (guideTitle && title) guideTitle.innerHTML = title;
+    if (guideExtLink) guideExtLink.href = url;
+
+    guideTabs.forEach(function(tab) {
+      var isMatch = tab.getAttribute("data-url") === url;
+      tab.style.background = isMatch ? "#22c55e" : "transparent";
+      tab.style.color = isMatch ? "#000" : "#94a3b8";
+    });
+
+    guideModal.style.display = "flex";
+  }
+
+  guideTabs.forEach(function(tab) {
+    tab.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var url = tab.getAttribute("data-url");
+      var title = tab.getAttribute("data-title");
+      openGuideInModal(url, title);
+    });
+  });
+
+  if (btnCloseGuide && guideModal) {
+    btnCloseGuide.addEventListener("click", function() {
+      guideModal.style.display = "none";
+      guideIframe.src = "about:blank";
+    });
+    guideModal.addEventListener("click", function(e) {
+      if (e.target === guideModal) {
+        guideModal.style.display = "none";
+        guideIframe.src = "about:blank";
+      }
+    });
+  }
+</script>
+</body>
+</html>
