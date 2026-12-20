@@ -39,6 +39,11 @@ export interface InsertFace {
   id: string;
   /** The model number on the face, when it is not the id of its DSP (Digital Signal Processing): the M466S DSP on the M401 face. */
   model?: string;
+  /**
+   * The model of the original that the face is an homage to (the McCurdy CP159): the LEITCH theme shows it in place of the
+   * WBS number (data-homage, css/themes/leitch.css). Why: the user, 2026-12-19: "use these model numbers as an homage".
+   */
+  homage?: string;
   /** The designation strip. */
   label: string;
   /** The IN switch of the module (a flag in its settings). */
@@ -132,6 +137,13 @@ export interface PanelKnob extends KnobCtl {
    * have the saucer and the arrow head of the DR knob.
    */
   barrel?: boolean;
+  /**
+   * The face's own drawing of the knob, in place of the Ward-Beck knobs: the SVG (Scalable Vector Graphics) of its body for radius `radius`
+   * (millimetres), whose turning parts carry class ir-rot and the transform `rotation`. The ticks and the legends stay the panel's.
+   * Why: a homage face keeps its maker's knobs (the McCurdy compressor's grey fluted skirts and coloured caps); its drawing
+   * lives in the face's own file, loaded with its rack.
+   */
+  body?: (radius: number, rotation: string) => string;
   /** The Elma double wing on a knob that is not a gain (the M466's DS-NG; user, 2026-12-16: "the DSNG should be elma"). */
   elma?: true;
   /** The small knob on a winged ring, at the same `at`: only its cap, with the collar of the ring around it. */

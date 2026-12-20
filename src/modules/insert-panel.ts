@@ -520,6 +520,8 @@ function panelKnobSvg(knob: PanelKnob, travel: number): string {
   // Ward-Beck", on the M464V's `FREQ`; "these have the wrong ribs. elma"). The fluted and plain ribbed knobs became it;
   // the winged switch knobs and the small knobs on a ring stay what they are.
   const all = BARREL_ALL && !ownKnobs;
+  // a face that draws its own knob (a homage face): its body only, no British overlay
+  if (knob.body) return `<svg viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${knob.small ? ' ir-scale-small' : ''}">${legends}</g>${knob.body(radius, rotation)}</svg>`;
   if (knob.flute && !all) {
     // The knob from the user is drawn at radius 41. Scale it to this radius.
     const scaled = (units: number) => ((units * radius) / 41).toFixed(2);

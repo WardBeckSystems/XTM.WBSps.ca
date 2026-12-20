@@ -6,8 +6,8 @@
  * - FLUTED (the EQ155A / EQ155D and the compressor): a light grey fluted skirt, a coloured cap (yellow, black, blue,
  *   green, red), a white pointer line on the cap.
  *
- * Each knob is drawn once, at radius 50, into the knob gradients (insert-panel.ts installs MCCURDY_KNOB_DEFINITIONS), and
- * every panel knob carries a `.ir-mc` group that uses both: knurled for a black cap, fluted for any other (data-mc-style),
+ * Each knob is drawn once, at radius 50, into definitions of their own (installMcCurdyKnobDefinitions, loaded on first
+ * use), and every panel knob carries a `.ir-mc` group (insert-panel.ts mcCurdyKnob) that uses both: knurled for a black cap, fluted for any other (data-mc-style),
  * the cap's colour from the `--mc-cap` property (the knob's own cap by default; a McCurdy face sets its own per knob).
  * css/components/insert-rack.css hides the group; the McCurdy looks (css/themes/mccurdy-ca.css, mccurdy-com.css) show it
  * in place of the Ward-Beck knobs, and the McCurdy filter faces show it in every look.
@@ -16,7 +16,7 @@
  * looks, every other look keeps its knobs. The silver cap's light stays still while the knob turns (a separate, unturned
  * layer), as a brushed cap's reflection does.
  *
- * Used by: src/modules/insert-panel.ts (panelKnobSvg, KNOB_DEFINITIONS).
+ * Used by: src/modules/insert-panel.ts (a dynamic import in panelHtml).
  */
 
 /** The radius the two knobs are drawn at. */
@@ -78,15 +78,11 @@ export const MCCURDY_KNOB_DEFINITIONS =
   + `<line x1="0" y1="-6" x2="0" y2="-29" stroke="#f8f8f4" stroke-width="2.6" stroke-linecap="round"/></g>`;
 
 /**
- * Gives the McCurdy knob group of one panel knob of outer radius `radius`: both styles (the style shown is
- * `data-mc-style`, knurled for a black cap, else fluted), turning with `rotation` (class ir-rot, so the rack turns them
- * with the knob), the knurled cap's light unturned on top. `cap`: the knob's cap colour, the fluted cap's default.
- * Why: panelKnobSvg gives every knob one; CSS (Cascading Style Sheets) chooses whether and which shows.
+ * Puts the two knobs' definitions into the document, once. Why: the knobs load on first use (the launch script's size
+ * gate): insert-panel.ts imports this file only when a McCurdy look or a McCurdy filter face draws a knob, and the
+ * `<use>` references it has already drawn resolve as soon as the definitions arrive.
  */
-export function mcCurdyKnob(cap: string, radius: number, rotation: string): string {
-  const scale = `transform="scale(${(radius / MCCURDY_KNOB_RADIUS).toFixed(4)})"`;
-  return `<g class="ir-mc" data-mc-style="${cap === 'black' ? 'knurled' : 'fluted'}" style="--mc-cap: url(#ir-cap-${cap})">`
-    + `<circle class="ir-mc-shadow" cx="${(radius * 0.06).toFixed(2)}" cy="${(radius * 0.12).toFixed(2)}" r="${radius.toFixed(2)}"/>`
-    + `<g class="ir-rot" ${rotation}><use href="#ir-mc-knurled" class="ir-mc-knurled" ${scale}/><use href="#ir-mc-fluted" class="ir-mc-fluted" ${scale}/></g>`
-    + `<use href="#ir-mc-knurled-light" class="ir-mc-knurled" ${scale}/></g>`;
+export function installMcCurdyKnobDefinitions(): void {
+  if (document.getElementById('ir-mc-knurled')) return;
+  document.body.insertAdjacentHTML('beforeend', `<svg class="ir-defs" width="0" height="0" aria-hidden="true"><defs>${MCCURDY_KNOB_DEFINITIONS}</defs></svg>`);
 }

@@ -183,7 +183,7 @@ function faceHtml(face: InsertFace): string {
     : '';
   const units = face.units ?? 1;
   return `<div class="ir-slot${receiverOpen.has(face.id) ? ' ir-rx-open' : ''}" data-rack-units="${units}"${units > 1 ? ` style="--rack-units:${units}"` : ''}${face.rackBreak ? ` data-rack-break="${face.rackBreak === 'page' ? 'page' : 'rack'}"` : ''}>${receiver}${screw}<section class="wbs-mod ir-mod" data-ir-face="${face.id}" aria-label="${esc(`${faceId(face.id).replace('.', ' #')} ${moduleInformation?.name ?? face.label}`)}" title="${esc(`${moduleInformation?.name ?? face.label}${moduleInformation ? ` (${moduleInformation.year}|${moduleInformation.year - 1967})` : ''}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${esc(face.model ?? modelOf(face.id))}</span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span${face.homage ? ` data-homage="${esc(face.homage)}"` : ''}>${esc(face.model ?? modelOf(face.id))}</span></div>
     <div class="wbs-mod-does">${esc(face.label)}</div>${moduleIdHtml(moduleIds.get(face.id))}
     ${face.panel ? `<div class="wbs-mod-grp ir-panel-grp${row < 0 ? ' ir-idle' : ''}">${panelHtml(face, face.panel, settings, face.html?.(settings))}</div>` : `${lamps}${groups}
     <div class="ir-foot${row < 0 ? ' ir-idle' : ''}">${inKey}</div>`}
