@@ -96,7 +96,7 @@ export function installLocalNetworkFetch(): void {
     let url: URL | null = null;
     try {
       url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.href);
-    } catch { /* not a URL we can read */ }
+    } catch { /* not a URL (Uniform Resource Locator) we can read */ }
     if (!url || !LOOPBACK.test(url.hostname)) return raw(input, init);
     const key = url.host;
     if (held) throw new TypeError(`Failed to fetch (${key}: local network access not granted)`);
@@ -106,7 +106,7 @@ export function installLocalNetworkFetch(): void {
     // A plain GET (no body, no headers, not a Request) joins the flow. All other calls go now.
     // The sample reads (/pcm, /slice) never join the flow. They have their own cursor, binary bodies and
     // X-Cursor / X-Frames / X-Channels headers, and the flow does not carry these.
-    // The Self-Test found this (2026-12-11: a meter on an MXL flow read nothing but noise).
+    // The Self-Test found this (2026-12-11: a meter on an MXL (Media eXchange Layer) flow read nothing but noise).
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const plain = method === 'GET' && !(input instanceof Request) && !init?.body && !init?.headers && !!NativeES
       && !flowless(url.origin) && url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/stream')
@@ -221,7 +221,7 @@ function showPrompt(state: string): void {
     if (t.closest('[data-lna-ask]')) {
       cool.clear();
       held = false;
-      // /api/version: the smallest answer of the TAP (not /api/status, about 800 kB; XTM#42).
+      // /api/version: the smallest answer of the TAP (not /api/status, about 800 kilobytes; XTM (Ward-Beck XTM console)#42).
       void fetch(`${tapBase()}/api/version`, { cache: 'no-store' }).then(() => location.reload(), () => {
         const b = t.closest<HTMLButtonElement>('[data-lna-ask]');
         held = true;

@@ -1,16 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 import { isShown } from '../../../modules/visible-loop';
 /**
- * The MXL discovery: it finds the MXL instances on this computer and the NMOS and AoIP nodes that the TAP sees, keeps
+ * The MXL (Media eXchange Layer) discovery: it finds the MXL instances on this computer and the NMOS (Networked Media Open Specifications) and AoIP nodes that the TAP sees, keeps
  * the list, and tells the views when it changes.
  *
  * Why: the device list, the data tab and the pipeline graph show what runs. This file holds the list, the selected
  * instance and the scan loop. The probes are in xmxl-probe.ts, xmxl-nmos.ts and xmxl-aoip.ts; the live data in
- * xmxl-live.ts. This file re-exports the public API of the older single file.
+ * xmxl-live.ts. This file re-exports the public API (Application Programming Interface) of the older single file.
  *
  * Rules of the scan:
  * - The TAP (8467) is always probed.
- * - A CBC port is probed only while the TAP's /api/cbc/status says that its container is up. A port with nothing on
+ * - A CBC (Canadian Broadcasting Corporation) port is probed only while the TAP's /api/cbc/status says that its container is up. A port with nothing on
  *   it is a refused request in the browser's network log at each pass (user, 2026-12-07, the red
  *   ERR_CONNECTION_REFUSED lines).
  * - 8040 (wbs_mxl_host) and 8100 (BareMetal supervisor) are gone: nothing serves them now.
@@ -111,7 +111,7 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
       probeNmosFromHost(),
       probeAoipFromHost(),
     ]);
-    // The direct probe of the hardware node is plain http on the LAN. An https page (ward-beck.ca) can never load it
+    // The direct probe of the hardware node is plain http on the LAN (Local Area Network). An https page (ward-beck.ca) can never load it
     // (mixed content). So, try it only from an http page, and only when the local daemon (localhost is exempt)
     // found nothing. A page that a Tap served asks only the Tap (its own origin, #47).
     const canProbeLan = (typeof location === 'undefined' || location.protocol !== 'https:') && !servedByTap();
@@ -160,7 +160,7 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
   }
 }
 /**
- * Starts the scan loop: one scan now, then each `intervalMs` (default 4500 ms) while a watched view is on screen.
+ * Starts the scan loop: one scan now, then each `intervalMs` (default 4500 milliseconds) while a watched view is on screen.
  *
  * Why: the list must stay current while the user looks at it, and the scan must stop when nobody looks
  * (lazy flow; user, 2026-12-07: "no watermark visible... why call it?"). The watched views are the data tab and the

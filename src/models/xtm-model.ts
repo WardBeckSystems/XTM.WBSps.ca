@@ -2,7 +2,7 @@
 /**
  * The model of the XTM-4 meter's firmware (an emulation of the PIC16F874 / 42V400C).
  *
- * Why: the XTM-4 face, the VFD and the profile need one state of the front panel. This file holds that state and the
+ * Why: the XTM-4 face, the VFD (Vacuum Fluorescent Display) and the profile need one state of the front panel. This file holds that state and the
  * rules of the keys, as the hardware firmware has them. A separate file, because it has no drawing and no audio.
  *
  * It holds:
@@ -26,7 +26,7 @@ import type {
 } from '../types/telemetry';
 
 /**
- * The XTM-4's front panel and firmware rules. Each action saves the EEPROM and calls onChange.
+ * The XTM-4's front panel and firmware rules. Each action saves the EEPROM (Electrically Erasable Programmable Read-Only Memory) and calls onChange.
  *
  * Why: the views draw from this state, and the keys change it here, so that all views agree.
  */
@@ -35,22 +35,22 @@ export class XtmModel {
   public mode: VisualizerMode = 'A';
   public prevMode: VisualizerMode = 'A';
 
-  public a: XtmModeStateA = { src: 0, lvl: 64 }; // lvl 64 = +4 dBu (0 VU standard reference)
+  public a: XtmModeStateA = { src: 0, lvl: 64 }; // lvl 64 = +4 dBu (0 VU (Volume Unit) standard reference)
   public d: XtmModeStateD = { src: 1, lvl: 42 }; // lvl 42 = -18 dBFS (0 VU standard reference)
-  public s: XtmModeStateS = { pair: [1] };       // S1..S4 (1 kHz, pink noise, 400 Hz, sweep)
+  public s: XtmModeStateS = { pair: [1] };       // S1..S4 (1 kHz, pink noise, 400 hertz, sweep)
   public selectedInput: number = 1;             // 1..4 (the selector switch of the hardware)
   /** True while the lit selector key comes from an assigned input (input-assign.ts), not from the mode. */
   public inputAssigned = false;
   public mcRangeMode: 'outer' | 'inner' | 'cal' = 'outer'; // the McCurdy range switch
-  public mcAttenuatorStep: number = 15;         // 0..30 (the McCurdy 31-step attenuator; step 15 = -20 dB outer / 0 dB inner)
+  public mcAttenuatorStep: number = 15;         // 0..30 (the McCurdy 31-step attenuator; step 15 = -20 decibels outer / 0 decibels inner)
 
-  public hp: number = 0;   // 0 = HP OUT, 1 = HP IN (80 Hz rumble cut)
+  public hp: number = 0;   // 0 = HP OUT, 1 = HP IN (80 hertz rumble cut)
   public term: number = 0; // 0 = TERM HZ, 1 = TERM LZ (600 ohm load)
 
   /** The screen of the SET mode: HP (the filter) or TERM (the termination). */
   public set: XtmModeStateSet = { scr: 'HP' };
 
-  /** The meter face that the user selected. The getter meterStyle can give another face (MXL). */
+  /** The meter face that the user selected. The getter meterStyle can give another face (MXL (Media eXchange Layer)). */
   private style: MeterStyle = 'fisam';
   /**
    * The meter face. In the MXL theme it is always 'mxl_square'.
@@ -83,7 +83,7 @@ export class XtmModel {
   /** True while no audio comes in. The display then shows 'WardBeck'. */
   public isIdle: boolean = true;
 
-  /** The tone calibration levels: -60 dBFS to 0 dBFS in 1 dB steps. */
+  /** The tone calibration levels: -60 dBFS to 0 dBFS in 1 decibels steps. */
   public toneCalLevels: number[] = (() => {
     const arr: number[] = [];
     for (let i = -60; i <= 0; i++) {
@@ -114,7 +114,7 @@ export class XtmModel {
     return (t.length > 8 ? t.replace('dB', '') : t).padEnd(8).substring(0, 8);
   }
 
-  /** Steps the POD-33's level by 1 dB (-40 dB to 0 dB) and shows it. Why: ▲/▼ in mode S. */
+  /** Steps the POD-33's level by 1 decibels (-40 decibels to 0 decibels) and shows it. Why: ▲/▼ in mode S. */
   private stepPod33(dir: 1 | -1): void {
     const st = this.pod33?.read();
     if (!st) return;
@@ -130,7 +130,7 @@ export class XtmModel {
     this.loadEEPROM();
   }
 
-  /** Gives the level in dB of a level index (index 60 = 0 dB). Why: the firmware keeps levels as indexes 0..90. */
+  /** Gives the level in decibels of a level index (index 60 = 0 decibels). Why: the firmware keeps levels as indexes 0..90. */
   public lvlDb(idx: number): number {
     return idx - 60;
   }
@@ -144,7 +144,7 @@ export class XtmModel {
     return sign + str;
   }
 
-  /** Shows `msg` on the display for `durationMs` (default 1200 ms). Why: each key shows what it changed, as the hardware does. */
+  /** Shows `msg` on the display for `durationMs` (default 1200 milliseconds). Why: each key shows what it changed, as the hardware does. */
   public flash(msg: string, durationMs: number = 1200): void {
     this.flashMsg = msg;
     if (this.flashTimer) clearTimeout(this.flashTimer);
@@ -258,7 +258,7 @@ export class XtmModel {
       this.d.src = this.d.src === 0 ? 1 : 0;
       this.flash(this.d.src === 1 ? 'SYST OUT' : '1kHZ TONE');
     } else if (this.mode === 'S') {
-      // The POD-33's frequency: 1 kHz → 400 Hz → 100 Hz.
+      // The POD-33's frequency: 1 kHz → 400 hertz → 100 hertz.
       const st = this.pod33?.read();
       if (st) {
         const steps = [1000, 400, 100];
@@ -316,7 +316,7 @@ export class XtmModel {
     this.notify();
   }
 
-  /** Gives the McCurdy sensitivity in dB: CAL = +4; inner = -30 + 2 × step; outer = -50 + 2 × step. Why: the McCurdy face sets the level by range and attenuator. */
+  /** Gives the McCurdy sensitivity in decibels: CAL = +4; inner = -30 + 2 × step; outer = -50 + 2 × step. Why: the McCurdy face sets the level by range and attenuator. */
   public getMcCurdySensitivityDb(): number {
     if (this.mcRangeMode === 'cal') return 4;
     if (this.mcRangeMode === 'inner') {
@@ -326,11 +326,11 @@ export class XtmModel {
   }
 
   /**
-   * Sets the sensitivity to 0 dB (Ctrl-click on the sensitivity knob).
+   * Sets the sensitivity to 0 decibels (Ctrl-click on the sensitivity knob).
    *
    * Why: the user needs a fast way back to the reference. The result is:
-   * - CARD IN / SYST OUT: the sensitivity goes to 0 dB.
-   * - McCurdy: the attenuator goes to the step that reads 0 dB on its scale.
+   * - CARD IN / SYST OUT: the sensitivity goes to 0 decibels.
+   * - McCurdy: the attenuator goes to the step that reads 0 decibels on its scale.
    * - TEST GEN: the POD-33 goes to its reference level (−18 dBFS = 0 VU, not full scale).
    */
   public sensitivityToZero(): void {
@@ -381,9 +381,9 @@ export class XtmModel {
   }
 
   /**
-   * Sets the sensitivity in dB (-60 to +30) for modes A and D, and moves the McCurdy range and attenuator to match.
+   * Sets the sensitivity in decibels (-60 to +30) for modes A and D, and moves the McCurdy range and attenuator to match.
    *
-   * Why: a knob or the API sets the level directly in dB.
+   * Why: a knob or the API (Application Programming Interface) sets the level directly in decibels.
    */
   public setSensitivityDb(db: number): void {
     if (!this.power) return;
@@ -428,7 +428,7 @@ export class XtmModel {
     this.notify();
   }
 
-  /** ▼ key: in SET, HP OUT or TERM LZ; in A and D, 1 dB less; in S, the POD-33 1 dB less; McCurdy: one attenuator step down. Why: the ▼ key of the hardware. */
+  /** ▼ key: in SET, HP OUT or TERM LZ; in A and D, 1 decibels less; in S, the POD-33 1 decibels less; McCurdy: one attenuator step down. Why: the ▼ key of the hardware. */
   public pressDown(): void {
     if (!this.power) return;
     const isMc = typeof document !== 'undefined' && (document.body?.classList.contains('theme-mccurdy') || document.body?.classList.contains('theme-mccurdy-dark'));
@@ -437,7 +437,7 @@ export class XtmModel {
         this.mcAttenuatorStep--;
       } else if (this.mcRangeMode === 'inner') {
         this.mcRangeMode = 'outer';
-        this.mcAttenuatorStep = 20; // -10 dB (outer)
+        this.mcAttenuatorStep = 20; // -10 decibels (outer)
       }
       this.applyMccurdySensitivity();
       return;
@@ -459,7 +459,7 @@ export class XtmModel {
     this.notify();
   }
 
-  /** ▲ key: in SET, HP IN or TERM HZ; in A and D, 1 dB more; in S, the POD-33 1 dB more; McCurdy: one attenuator step up. Why: the ▲ key of the hardware. */
+  /** ▲ key: in SET, HP IN or TERM HZ; in A and D, 1 decibels more; in S, the POD-33 1 decibels more; McCurdy: one attenuator step up. Why: the ▲ key of the hardware. */
   public pressUp(): void {
     if (!this.power) return;
     const isMc = typeof document !== 'undefined' && (document.body?.classList.contains('theme-mccurdy') || document.body?.classList.contains('theme-mccurdy-dark'));
@@ -468,7 +468,7 @@ export class XtmModel {
         this.mcAttenuatorStep++;
       } else if (this.mcRangeMode === 'outer') {
         this.mcRangeMode = 'inner';
-        this.mcAttenuatorStep = 20; // +10 dB (inner)
+        this.mcAttenuatorStep = 20; // +10 decibels (inner)
       }
       this.applyMccurdySensitivity();
       return;
@@ -496,7 +496,7 @@ export class XtmModel {
     this.notify();
   }
 
-  /** Gives the reference level in dB of the mode now (+4 in S and SET). Why: the audio engine scales the meters with it. */
+  /** Gives the reference level in decibels of the mode now (+4 in S and SET). Why: the audio engine scales the meters with it. */
   public getActiveReferenceLevel(): number {
     if (this.mode === 'A') return this.lvlDb(this.a.lvl);
     if (this.mode === 'D') return this.lvlDb(this.d.lvl);

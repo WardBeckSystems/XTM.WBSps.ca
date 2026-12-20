@@ -2,18 +2,18 @@
 /**
  * The types of the time check: the time stamps, the receipt of one check, and a receipt dot on the clock.
  *
- * Why: the NTP service and the clock window share these types. A separate file, so that each can import the types
+ * Why: the NTP (Network Time Protocol) service and the clock window share these types. A separate file, so that each can import the types
  * without the code.
  *
  * Used by: ntp-service.ts, ntp-receipts.ts, the dBFS scope (Loudness.WBSps.ca ntp-dots.ts, ntp-receipt-card.ts).
  */
 
-/** The four time stamps of one HTTP check (ms). Why: the card shows what the page measured. */
+/** The four time stamps of one HTTP (HyperText Transfer Protocol) check (milliseconds). Why: the card shows what the page measured. */
 export interface NtpTimestampLedger {
-  t1ClientTx: number;  // T1: the time the page sent the request (ms)
-  t2ServerRx: number;  // T2: the server time of the Date header (ms, whole seconds)
+  t1ClientTx: number;  // T1: the time the page sent the request (milliseconds)
+  t2ServerRx: number;  // T2: the server time of the Date header (milliseconds, whole seconds)
   t3ServerTx: number;  // T3: the same as T2 (a Date header has one time)
-  t4ClientRx: number;  // T4: the time the page received the response (ms)
+  t4ClientRx: number;  // T4: the time the page received the response (milliseconds)
 }
 
 /** LOCKED: chrony on the Tap is synchronized. UNSYNCED: it is not. COARSE: an HTTP Date header (1 s). */
@@ -21,20 +21,20 @@ export type NtpStatus = 'LOCKED' | 'UNSYNCED' | 'COARSE';
 
 /** The receipt of one real time answer. Why: the clock window and the scope show the receipts and their details. */
 export interface NtpReceipt {
-  id: string;                     // "<server>@<ms since epoch>": the same answer has the same id
-  timestamp: number;              // the time of the answer (ms since epoch)
-  server: string;                 // the server that answered, e.g. "173.206.97.100" or the page host
-  serverName: string;             // "NRC-CNRC, Ottawa" for an NRC server, else the server
+  id: string;                     // "<server>@<milliseconds since epoch>": the same answer has the same id
+  timestamp: number;              // the time of the answer (milliseconds since epoch)
+  server: string;                 // the server that answered, for example "173.206.97.100" or the page host
+  serverName: string;             // "NRC-CNRC, Ottawa" for an NRC (National Research Council Canada time service) server, else the server
   nrc: boolean;                   // true when the server is an NRC-CNRC server
   stratum: number | null;         // the NTP stratum; null for an HTTP check
   referenceId: string | null;     // the reference id of the server, when the Tap knows it
-  offsetMs: number | null;        // the offset of the clock (ms, + or -)
-  roundTripDelayMs: number | null; // the network round trip (ms)
-  jitterMs: number | null;        // the jitter (ms)
+  offsetMs: number | null;        // the offset of the clock (milliseconds, + or -)
+  roundTripDelayMs: number | null; // the network round trip (milliseconds)
+  jitterMs: number | null;        // the jitter (milliseconds)
   precision: string;              // 'chrony' or '±500 ms'
   protocol: string;               // 'NTP, by chrony on the Tap' or 'HTTP Date header (1 s)'
   status: NtpStatus;
-  isoUtc: string;                 // ISO 8601, UTC
+  isoUtc: string;                 // ISO (International Organization for Standardization) 8601, UTC (Coordinated Universal Time)
   isoLocal: string;               // local time
   ledger?: NtpTimestampLedger;    // only an HTTP check has its own time stamps
   syncSource: 'tap' | 'http-date';

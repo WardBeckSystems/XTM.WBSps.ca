@@ -1,13 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The control library (controls.html, shown in styleguide.html § 06): one row for each control of the XTM.
+ * The control library (controls.html, shown in styleguide.html § 06): one row for each control of the XTM (Ward-Beck XTM console).
  *
  * Why: the user asked for it (user, 2026-12-07: "in the style guide, I would like a name and a demo and a library of
  * all the control elements in a table of the theme"). This file is the entry of controls.html.
  *
  * Each row shows:
  * - the name of the control;
- * - a live demo, drawn by the app's own CSS and builders;
+ * - a live demo, drawn by the app's own CSS (Cascading Style Sheets) and builders;
  * - where the control lives (stylesheet, builder);
  * - its states.
  *
@@ -77,7 +77,7 @@ interface Row {
   states: string;
 }
 
-/** Wraps SVG that is drawn in the app's own coordinates. refit() fits it to its drawing when it is on the page. Why: the parts are not drawn at 0,0. */
+/** Wraps SVG (Scalable Vector Graphics) that is drawn in the app's own coordinates. refit() fits it to its drawing when it is on the page. Why: the parts are not drawn at 0,0. */
 const fit = (inner: string, h = 90) => `<svg class="cl-fit" style="height:${h}px" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 /** Puts a piece of module face behind a part. Why: the theme's plate must show behind the control. */
 const plate = (inner: string, w = 0) => `<div class="wbs-mod cl-plate"${w ? ` style="--wbs-mod-w:${w}px;--wbs-mod-max:${w}px"` : ''}>${inner}</div>`;
@@ -309,7 +309,7 @@ function refit(root: ParentNode): void {
   });
 }
 
-/** Puts the page in theme `mode`, marks its key and writes ?theme= into the URL. Why: the user compares the controls in each theme. */
+/** Puts the page in theme `mode`, marks its key and writes ?theme= into the URL (Uniform Resource Locator). Why: the user compares the controls in each theme. */
 function applyTheme(mode: string): void {
   document.body.classList.remove(...ALL_THEME_CLASSES);
   const t = THEMES.find(([m]) => m === mode) ?? THEMES[0]!;

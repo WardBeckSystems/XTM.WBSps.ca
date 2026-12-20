@@ -7,7 +7,7 @@
  * Used by: clock-shell.ts, clock-hands.ts, clock-renderer.ts, clock-popup.ts.
  */
 
-/** The clock's themes. Why: the dial and the hands change with the XTM theme. */
+/** The clock's themes. Why: the dial and the hands change with the XTM (Ward-Beck XTM console) theme. */
 export type ClockTheme = 'wbs-ca' | 'wbs-dark' | 'mxl' | 'mccurdy-dark' | 'mccurdy-light';
 
 /** How the second hand moves: smooth sweep, or one tick each second. */

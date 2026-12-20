@@ -61,7 +61,7 @@ export async function getAudioInputDevices(): Promise<MediaDeviceInfo[]> {
   }
 }
 
-/** The constraints of raw audio: no echo cancellation, no noise suppression, no AGC. Why: a meter must see the signal as it is. */
+/** The constraints of raw audio: no echo cancellation, no noise suppression, no AGC (Automatic Gain Control). Why: a meter must see the signal as it is. */
 const RAW_AUDIO = {
   echoCancellation: false,
   noiseSuppression: false,
@@ -73,7 +73,7 @@ const RAW_AUDIO = {
 /**
  * Gives the list of getUserMedia constraints to try, from strict raw stereo to relaxed.
  *
- * Why: Linux loopback devices (PulseAudio Loopback / Monitor of Sink, PipeWire, ALSA snd-aloop) often fail when exact
+ * Why: Linux loopback devices (PulseAudio Loopback / Monitor of Sink, PipeWire, ALSA (Advanced Linux Sound Architecture) snd-aloop) often fail when exact
  * constraints or channelCount: 2 are required.
  */
 export function buildSoundCardConstraints(deviceId: string | null): MediaStreamConstraints[] {

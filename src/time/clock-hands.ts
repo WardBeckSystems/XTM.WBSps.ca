@@ -2,9 +2,9 @@
 /**
  * Draws the hour, minute and second hands of the studio clock as meter needles.
  *
- * Why: the clock must look like a Ward-Beck Systems VU meter. The hour and minute hands use the VU needle shape:
+ * Why: the clock must look like a Ward-Beck Systems VU (Volume Unit) meter. The hour and minute hands use the VU needle shape:
  * a thin shaft into a teardrop bulb, a knife-edge tip, a centre highlight, a rear counterweight and a pivot hub.
- * The second hand is a yellow PPM wand. A separate file, because the hands turn in each frame and the dial does not.
+ * The second hand is a yellow PPM (Peak Programme Meter) wand. A separate file, because the hands turn in each frame and the dial does not.
  *
  * Used by: clock-renderer.ts.
  */
@@ -17,7 +17,7 @@ const VU_ORANGE = '#f4902c';
 const PPM_YELLOW = '#facc15';
 
 /**
- * Gives the SVG of a VU needle (the M405 / Pimson movement) with its shadow. The tip is at y = -L, the pivot at y = 0.
+ * Gives the SVG (Scalable Vector Graphics) of a VU needle (the M405 / Pimson movement) with its shadow. The tip is at y = -L, the pivot at y = 0.
  *
  * Why: the hour and minute hands use the same needle shape in two sizes (`bulbScale`).
  */

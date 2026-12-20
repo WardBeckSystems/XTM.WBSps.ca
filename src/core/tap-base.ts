@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The address of the Ward-Beck Audio Tap. All of the XTM and its module repos get the Tap address from this file.
+ * The address of the Ward-Beck Audio Tap. All of the XTM (Ward-Beck XTM console) and its module repositories get the Tap address from this file.
  *
  * Why: the Tap serves the XTM at / on :8467 (Tap installs 1). A page that came from a Tap must call its own origin.
  * Then the page makes no request to a different origin, and Chrome asks for no Local Network Access (issue #47).
@@ -11,12 +11,12 @@
  *   M7880 line n on 7880+n, M7886 announcer n on 7890+n, n = 1 … 8). Each of these serves /api/… of the Tap.
  * - Also served by a Tap = the page came with the response header `Server-Timing: wbs-tap` (Tap host/src/site.rs
  *   TAP_MARK). A Tap on any port (a test Tap with WBS_PORT on a free port) sends it with every page (issue #183).
- * - Served by a Tap: the Tap address is the page's own origin (also for a Tap bound to a LAN address, WBS_BIND).
+ * - Served by a Tap: the Tap address is the page's own origin (also for a Tap bound to a LAN (Local Area Network) address, WBS_BIND).
  * - Else: localStorage `xtm.tap` (a test can point the XTM at a different Tap), then the old keys
  *   `xtm.params.tap` and `xtm.logic.tap`, else http://localhost:8467.
  * - The address is found one time, when the file loads.
  *
- * Used by: every file that calls the Tap (src/ and the module repos, as `../../src/core/tap-base`).
+ * Used by: every file that calls the Tap (src/ and the module repositories, as `../../src/core/tap-base`).
  * tools/modular-check.mjs fails on a new literal Tap address outside this file.
  */
 
@@ -28,7 +28,7 @@ const LOCAL_TAP = `http://localhost:${TAP_PORT}`;
 /**
  * Tells if `port` is a port that the Tap serves the XTM on: 8467, 7881 … 7888 or 7891 … 7898.
  *
- * Why: the panel sockets serve the full XTM and the Tap API. A page on one of them is served by a Tap.
+ * Why: the panel sockets serve the full XTM and the Tap API (Application Programming Interface). A page on one of them is served by a Tap.
  */
 export function isTapPort(port: number): boolean {
   if (port === TAP_PORT) return true;

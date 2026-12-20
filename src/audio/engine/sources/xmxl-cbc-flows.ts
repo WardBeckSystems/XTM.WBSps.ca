@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Reads the audio flows of the CBC/Radio-Canada MXL Test Generator (9600) and Clip / File Player (9602) from their
+ * Reads the audio flows of the CBC/Radio-Canada MXL (Media eXchange Layer) Test Generator (9600) and Clip / File Player (9602) from their
  * /pipeline/status answers.
  *
  * Why: the discovery must list only the flows that a container reports (issue #96). A container that is stopped
@@ -34,7 +34,7 @@ function mxlFlow(flowId: string, name: string, channels: number, rate: number): 
  * Gives the audio flows of the Test Generator: each `flow_uuids` key that starts with "audio" (audio1, audio2),
  * with the channel count and the pattern of the same key.
  *
- * Why: the generator names its flows by UUID in /pipeline/status; the flow ids must be those UUIDs.
+ * Why: the generator names its flows by UUID (Universally Unique Identifier) in /pipeline/status; the flow ids must be those UUIDs.
  */
 export function generatorFlows(status: any): XmxlFlowInfo[] {
   const ids = status?.flow_uuids ?? {};

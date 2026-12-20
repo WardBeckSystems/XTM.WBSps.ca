@@ -8,47 +8,47 @@
  *
  * resumeAudio() resumes at once when the user already used the page. Else it waits for the first click, key or touch.
  *
- * Used by: src/audio/audio-engine.ts (and through it, the Generators repo), the source files in sources/.
+ * Used by: src/audio/audio-engine.ts (and through it, the Generators repository), the source files in sources/.
  */
 
 /** The contexts that wait for a gesture. Why: one context gets only one set of listeners. */
 const armed = new WeakSet<AudioContext>();
 
-/** True when the user already used the page (navigator.userActivation). True when the browser has no such API. */
+/** True when the user already used the page (navigator.userActivation). True when the browser has no such API (Application Programming Interface). */
 function hasUserActivation(): boolean {
-  const ua = (navigator as any).userActivation;
-  return ua ? !!ua.hasBeenActive : true; // no API (older Safari/Firefox): try the resume
+  const userActivation = (navigator as any).userActivation;
+  return userActivation ? !!userActivation.hasBeenActive : true; // no API (older Safari/Firefox): try the resume
 }
 
-/** Resumes `ctx` on the user's next pointer, key or touch. Why: only a gesture lets the context start. */
-function resumeOnGesture(ctx: AudioContext): void {
-  if (armed.has(ctx)) return;
-  armed.add(ctx);
+/** Resumes `audioContext` on the user's next pointer, key or touch. Why: only a gesture lets the context start. */
+function resumeOnGesture(audioContext: AudioContext): void {
+  if (armed.has(audioContext)) return;
+  armed.add(audioContext);
   const events = ['pointerdown', 'keydown', 'touchstart'] as const;
   const go = () => {
-    events.forEach((e) => window.removeEventListener(e, go, true));
-    armed.delete(ctx);
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    events.forEach((eventName) => window.removeEventListener(eventName, go, true));
+    armed.delete(audioContext);
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
   };
-  events.forEach((e) => window.addEventListener(e, go, { capture: true, passive: true }));
+  events.forEach((eventName) => window.addEventListener(eventName, go, { capture: true, passive: true }));
 }
 
 /** Resumes a suspended context now when the browser allows it, else on the user's first gesture. Why: callers do not need to know the policy. */
-export function resumeAudio(ctx: AudioContext | null | undefined): void {
-  if (!ctx || ctx.state !== 'suspended') return;
+export function resumeAudio(audioContext: AudioContext | null | undefined): void {
+  if (!audioContext || audioContext.state !== 'suspended') return;
   if (!hasUserActivation()) {
-    resumeOnGesture(ctx);
+    resumeOnGesture(audioContext);
     return;
   }
-  ctx.resume().catch(() => resumeOnGesture(ctx));
+  audioContext.resume().catch(() => resumeOnGesture(audioContext));
 }
 
-/** Calls `fn` once, on the user's next pointer or key. Why: a denied permission can be asked again only from a gesture. */
-export function onNextGesture(fn: () => void): void {
+/** Calls `callback` once, on the user's next pointer or key. Why: a denied permission can be asked again only from a gesture. */
+export function onNextGesture(callback: () => void): void {
   const events = ['pointerdown', 'keydown'] as const;
   const go = () => {
-    events.forEach((e) => window.removeEventListener(e, go, true));
-    fn();
+    events.forEach((eventName) => window.removeEventListener(eventName, go, true));
+    callback();
   };
-  events.forEach((e) => window.addEventListener(e, go, { capture: true, passive: true }));
+  events.forEach((eventName) => window.addEventListener(eventName, go, { capture: true, passive: true }));
 }

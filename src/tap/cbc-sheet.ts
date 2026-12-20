@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The sheet over the Tap page: the SETUP of a check, its LOG lines, or the PTP FIX. A click on a command copies it.
+ * The sheet over the Tap page: the SETUP of a check, its LOG lines, or the PTP (Precision Time Protocol) FIX. A click on a command copies it.
  *
  * Why: on the old /CBC page these showed in a panel under the rack. The Tap page has only modules in its rack
  * (docs/MODULE-CONTRACT.md rule 1), so the text opens on a sheet over it, and a second push of the key (or Esc)
@@ -40,7 +40,7 @@ function dialog(): HTMLDialogElement {
   return d;
 }
 
-/** Gives the HTML of a command: its label and the command (click: copy). Why: SETUP and FIX list commands. */
+/** Gives the HTML (HyperText Markup Language) of a command: its label and the command (click: copy). Why: SETUP and FIX list commands. */
 const cmd = (label: string, command: string, note = ''): string =>
   `<h3>${esc(label)}${note ? ` · ${esc(note)}` : ''}</h3><pre class="tap-cmd" data-copy="${esc(command)}" title="Click: copy">${esc(command)}</pre>`;
 

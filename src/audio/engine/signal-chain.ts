@@ -14,12 +14,12 @@ import { resumeAudio } from './autoplay';
 
 export { setMonitorSink, setCue } from './output-sinks';
 
-/** The corner of the HPF when it is in (HPI). Why: the 80 Hz rumble cut of the hardware. */
+/** The corner of the HPF (High-Pass Filter) when it is in (HPI). Why: the 80 hertz rumble cut of the hardware. */
 export const HPF_ON_HZ = 80;
-/** The corner of the HPF when it is out (HPO): 5 Hz, so that the filter is open. Why: the node stays in the graph. */
+/** The corner of the HPF when it is out (HPO): 5 hertz, so that the filter is open. Why: the node stays in the graph. */
 export const HPF_OFF_HZ = 5;
 
-/** Sets the input trim (-24 dB to +24 dB) and applies it. Why: the trim in the drawer and a profile. */
+/** Sets the input trim (-24 decibels to +24 decibels) and applies it. Why: the trim in the drawer and a profile. */
 export function setInputTrim(engine: XtmAudioEngine, db: number): void {
   engine.inputTrimDb = db;
   updateInputGain(engine);

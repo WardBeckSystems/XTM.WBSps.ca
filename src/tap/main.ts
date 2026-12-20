@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Vite entry of the Tap page (tap.html): the TAP's rack and the CBC rack, in the wbs-ca theme.
+ * The Vite entry of the Tap page (tap.html): the TAP's rack and the CBC (Canadian Broadcasting Corporation) rack, in the wbs-ca theme.
  *
- * Why: Ward-Beck-Audio-Tap docs/INSTALL-PROFILES.md § 3 (Tap installs item 15, XTM.WBSps.ca#48): the Tap's own page
+ * Why: Ward-Beck-Audio-Tap docs/INSTALL-PROFILES.md § 3 (Tap installs item 15, XTM (Ward-Beck XTM console).WBSps.ca#48): the Tap's own page
  * is built here, where the faces and the theme live, as one rack of ten with the real faces. The owner folded the
  * Tap's /CBC test-set page into it as a second rack (2026-12-11).
  * - The TAP rack: TX-8, the M452S Bit Spitter SET, the M452M ARP, the sound server, the Profile, then blanks
@@ -10,7 +10,7 @@
  * - The CBC rack: the five live checks and the four applications of the CBC test set.
  * - Each rack fits the height (src/app/rack-ratio.ts): a rack of ten, or two rows of five on a narrow window.
  * - Each face reads the Tap only while it shows (lazy off screen).
- * - It imports only the theme and the module CSS, not css/xtm.css, so that the single file stays small
+ * - It imports only the theme and the module CSS (Cascading Style Sheets), not css/xtm.css, so that the single file stays small
  *   (vite.tap.config.ts).
  * Used by: tap.html.
  */
@@ -70,7 +70,7 @@ function boot(): void {
   arp.bind(tapBay);
   new SoundFace(slot('sound'));
   new ProfileFace(slot('profile'));
-  // METERS AS sACN: the SACN DMX OUTPUT key (user, 2026-12-19: "the tap should talk about this", "there should be a
+  // METERS AS sACN: the SACN (Streaming Architecture for Control Networks) DMX (Digital Multiplex lighting control) OUTPUT key (user, 2026-12-19: "the tap should talk about this", "there should be a
   // button for sacn dmx output"): lit = on, the lamp blinks and the screen shows packets / s while it sends.
   mountSacnTapFace(slot('sacn'));
   new CbcChecks(slot('checks'));

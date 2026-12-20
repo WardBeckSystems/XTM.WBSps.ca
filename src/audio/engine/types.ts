@@ -2,16 +2,16 @@
 /**
  * The shapes of the engine's state, and the functions that make their start values.
  *
- * Why: the engine, the engine files and the meter repos' DSP files share these shapes. A separate file, so that each
+ * Why: the engine, the engine files and the meter repositories' DSP (Digital Signal Processing) files share these shapes. A separate file, so that each
  * can import the types without the engine.
  *
- * Used by: src/audio/audio-engine.ts, wasm-levels.ts, js-levels.ts, and the DSP files of the VU, PPM, Phase and
- * Loudness repos (through audio-engine.ts).
+ * Used by: src/audio/audio-engine.ts, wasm-levels.ts, js-levels.ts, and the DSP files of the VU (Volume Unit), PPM (Peak Programme Meter), Phase and
+ * Loudness repositories (through audio-engine.ts).
  */
 
 import type { WasmDspResult } from '../../dsp/wasm-dsp';
 
-/** The VU movement: natural frequency `f0` (Hz) and damping `zeta`. */
+/** The VU movement: natural frequency `f0` (hertz) and damping `zeta`. */
 export interface VuCoeffConfig {
   f0: number;
   zeta: number;
@@ -29,8 +29,8 @@ export interface VuStateChannel {
 /** The state of one PPM channel: the envelope, the needle position `q` and its speed `qv`. */
 export interface PpmStateChannel {
   env: number;
-  q: number;
-  qv: number;
+  needlePosition: number;
+  needleSpeed: number;
 }
 
 /** The count of points of the Lissajous trace in each block. Why: the trace's buffer has a fixed size. */
@@ -71,13 +71,13 @@ export interface LufsState {
   meanSquareS_R: number;
   sumEnergy: number;
   blockCount: number;
-  /** The short-term values for the LRA (LUFS), oldest first: one each 100 ms, max. 5 min (EBU Tech 3342). */
+  /** The short-term values for the LRA (Loudness Range) in LUFS (Loudness Units relative to Full Scale), oldest first: one each 100 milliseconds, at most 5 minutes (EBU (European Broadcasting Union) Tech 3342). */
   shortTermHist: number[];
-  /** The same values, sorted from low to high. Why: the LRA percentiles need no full sort (XTM#80). */
+  /** The same values, sorted from low to high. Why: the LRA percentiles need no full sort (XTM (Ward-Beck XTM console) issue 80). */
   shortTermSorted: number[];
   /** The sum of the mean-square energies of shortTermHist. Why: the relative gate (−20 LU) of the LRA. */
   shortTermSumZ: number;
-  /** The audio time (s) since the last short-term value. Why: a value goes into the history each 100 ms, not each block. */
+  /** The audio time (seconds) since the last short-term value. Why: a value goes into the history each 100 milliseconds, not each block. */
   shortTermAge: number;
   /** The loudness range (LU) from the last value in the history. */
   lra: number;
@@ -90,7 +90,7 @@ export interface CurrentLevelsState {
   vuDb: [number, number];
   ppmDb: [number, number];
   dbfs: [number, number, number, number];
-  /** True peak in dBTP, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
+  /** True peak in decibels true peak, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
   tp: [number, number];
   lufs: {
     m: number;
@@ -115,8 +115,8 @@ export interface CurrentLevelsState {
 /** The kind of the source now. */
 export type SourceType = 'none' | 'mic' | 'system' | 'test' | 'mxl';
 
-/** Gives the default VU movements by name (ANSI C16.5-1942: an electromechanical 2nd-order ODE). Why: each meter face has its movement. */
-export function createVuCoeffs(): Record<string, VuCoeffConfig> {
+/** Gives the default VU movements by name (ANSI (American National Standards Institute) C16.5-1942: an electromechanical second-order ordinary differential equation). Why: each meter face has its movement. */
+export function createVuMovements(): Record<string, VuCoeffConfig> {
   return {
     pimson: { f0: 2.16, zeta: 0.815 },
     pimsom: { f0: 2.16, zeta: 0.815 },
@@ -137,8 +137,8 @@ export function createVuState(): [VuStateChannel, VuStateChannel] {
 /** Gives the start state of the two PPM channels (needle at -0.12, below the scale). */
 export function createPpmState(): [PpmStateChannel, PpmStateChannel] {
   return [
-    { env: 0, q: -0.12, qv: 0 },
-    { env: 0, q: -0.12, qv: 0 }
+    { env: 0, needlePosition: -0.12, needleSpeed: 0 },
+    { env: 0, needlePosition: -0.12, needleSpeed: 0 }
   ];
 }
 
@@ -170,7 +170,7 @@ export function createLufsState(): LufsState {
 export function createCurrentLevels(): CurrentLevelsState {
   return {
     vu: [0, 0],       // the deflection: 0.708 = 0 VU, 1.0 = +3 VU
-    ppm: [-0.12, -0.12], // the normalized scale: 0 = -12 dB, 1.0 = +12 dB
+    ppm: [-0.12, -0.12], // the normalized scale: 0 = -12 decibels, 1.0 = +12 decibels
     vuDb: [-Infinity, -Infinity],
     ppmDb: [-Infinity, -Infinity],
     dbfs: [-60, -60, -60, -60],
@@ -192,7 +192,7 @@ export function createCurrentLevels(): CurrentLevelsState {
   };
 }
 
-/** Gives the WASM result of silence. Why: the engine fills this one object again for each block. */
+/** Gives the WASM (WebAssembly) result of silence. Why: the engine fills this one object again for each block. */
 export function createWasmResult(): WasmDspResult {
   return {
     vuL: 0,

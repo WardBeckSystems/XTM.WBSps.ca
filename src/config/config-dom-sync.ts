@@ -3,7 +3,7 @@
  * Sets the inputs of the settings drawer from a configuration profile.
  *
  * Why: after a profile loads, the drawer's checkboxes and sliders must show the loaded values. A separate file,
- * because this file knows the drawer's element ids and the other config files do not.
+ * because this file knows the drawer's element ids and the other configuration files do not.
  *
  * Used by: src/config/config-manager.ts.
  */

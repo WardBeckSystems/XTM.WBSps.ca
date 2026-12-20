@@ -13,7 +13,7 @@
  */
 import { tapBase } from './tap-base';
 
-/** The time between two reads, in ms. Why: the fault shows within 5 s (issue #50). */
+/** The time between two reads, in milliseconds. Why: the fault shows within 5 s (issue #50). */
 const EVERY_MS = 5000;
 
 /** The fix that /api/sound sends: a title, the reason and the command options. */

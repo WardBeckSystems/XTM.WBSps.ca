@@ -3,7 +3,7 @@
  * Gives a name to each form field that has no name and no id.
  *
  * Why: Chrome's Issues panel showed "A form field element has neither an id nor a name attribute" (user,
- * 2026-12-07). The views draw their controls as HTML strings without a name: a receiver's <select>, a knob's range
+ * 2026-12-07). The views draw their controls as HTML (HyperText Markup Language) strings without a name: a receiver's <select>, a knob's range
  * <input>, the hidden <select> of a dot-matrix list. This file gives each field a name when it appears.
  *
  * The name comes from the field itself, in this order:

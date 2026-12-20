@@ -160,7 +160,7 @@ async function connectSystemAudioOnce(
     // Read what was shared before the video track stops.
     const info = describeSharedSurface(stream);
 
-    // Stop the video track at once. The meter does not use it, and it uses battery and GPU.
+    // Stop the video track at once. The meter does not use it, and it uses battery and GPU (Graphics Processing Unit).
     stream.getVideoTracks().forEach(track => track.stop());
 
     if (audioTracks.length === 0) {

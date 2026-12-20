@@ -2,7 +2,7 @@
 /**
  * Writes, downloads and reads the .WBS profile file.
  *
- * Why: the .WBS file is JSON (user, 2026-12-12: "json it is"). YAML put each number on its own indented line, and a
+ * Why: the .WBS file is JSON (user, 2026-12-12: "json it is"). YAML (YAML Ain't Markup Language) put each number on its own indented line, and a
  * whole-console file was 5.1 MB of YAML for 1.8 MB of data. A separate file, because it holds the file format only.
  *
  * The format:
@@ -26,7 +26,7 @@ const ABOUT = [
   'Compatible with: https://xtm.wbsps.ca/',
 ];
 
-/** The max. length of a value (as compact JSON) that stays on one line. Why: short objects read better on one line. */
+/** The max. length of a value (as compact JSON (JavaScript Object Notation)) that stays on one line. Why: short objects read better on one line. */
 const LINE = 200;
 /** The max. depth with indents. Below it, all stays on one line. Why: LOGIC's Blockly chains nest dozens deep. */
 const DEPTH = 5;
@@ -62,7 +62,7 @@ export function configToWbsJson(config: WbsConsoleConfig): string {
 /**
  * Downloads `content` as a .WBS file (default name WBS-Console-Config-<date>.WBS).
  *
- * Why: the browser has no file system. A temporary link starts the download, and it is removed after 150 ms.
+ * Why: the browser has no file system. A temporary link starts the download, and it is removed after 150 milliseconds.
  */
 export function downloadWbsText(content: string, customFilename?: string): void {
   const dateStr = new Date().toISOString().slice(0, 10);
@@ -84,7 +84,7 @@ export function downloadWbsText(content: string, customFilename?: string): void 
 /**
  * Reads the text of a .WBS file (JSON, or the older YAML) into a profile. Throws when the text is not a profile.
  *
- * Why: the import must accept old and new files, and must stop a file that has no meter sections. The YAML reader (45 kB)
+ * Why: the import must accept old and new files, and must stop a file that has no meter sections. The YAML reader (45 kilobytes)
  * loads only for an older file: it was in the launch JS of every page (#157).
  */
 export async function parseWbsText(text: string): Promise<WbsConsoleConfig> {

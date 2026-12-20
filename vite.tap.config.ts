@@ -5,7 +5,7 @@
  * Why: Ward-Beck-Audio-Tap docs/INSTALL-PROFILES.md § 3 (XTM.WBSps.ca#48). The Tap embeds this one file
  * ($WBS_TAP_PAGE, host/build.rs), so the plain install shows the rack offline, with no site folder and no request to
  * another origin. Run: `npm run build:tap`.
- * - Fonts and pictures are inlined as data URLs (assetsInlineLimit), the CSS is one file, the JS one chunk.
+ * - Fonts and pictures are inlined as data URLs (assetsInlineLimit), the CSS (Cascading Style Sheets) is one file, the JS one chunk.
  * - The plugin inlineTapPage puts the JS and the CSS into tap.html and drops their files (no new dependency).
  */
 import { defineConfig, type Plugin } from 'vite';
@@ -25,7 +25,7 @@ const BANNER = '/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i
 const inlineSafe = (code: string): string => code.replace(/<\/(script)/gi, '<\\/$1');
 
 /**
- * Puts each JS chunk and CSS file that tap.html links into the HTML, and removes those files from the bundle.
+ * Puts each JS chunk and CSS file that tap.html links into the HTML (HyperText Markup Language), and removes those files from the bundle.
  *
  * Why: the Tap serves one file at /tap; a link to assets/… would need more routes in the Tap.
  */

@@ -1,14 +1,14 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The console's 5.1 meter point: the levels of the six channels L, R, C, LFE, Ls, Rs.
+ * The console's 5.1 meter point: the levels of the six channels L, R, C, LFE (Low-Frequency Effects), Ls, Rs.
  *
  * Why: the user asked for 5.1 at each point (user, 2026-12-03: "each and all routing, metering and monitoring points
- * need to think 5.1"). The main meters have a 5.1 strip beside the VU pair. A separate file, because the 5.1 levels
+ * need to think 5.1"). The main meters have a 5.1 strip beside the VU (Volume Unit) pair. A separate file, because the 5.1 levels
  * come from three sources and none of them is the stereo engine.
  *
  * The sources, in this order:
  * - the Audio Tap's meter tap (5.1): it sends six channels with the meter stream (channels_db);
- * - the MXL flow that the console plays;
+ * - the MXL (Media eXchange Layer) flow that the console plays;
  * - the console's own 5.1 bus (Web Audio).
  * A stereo source goes on L / R. C … Rs are silent.
  *

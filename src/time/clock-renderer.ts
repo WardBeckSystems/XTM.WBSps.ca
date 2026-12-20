@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Assembles the clock's SVG, computes the time of a frame and turns the hands.
+ * Assembles the clock's SVG (Scalable Vector Graphics), computes the time of a frame and turns the hands.
  *
- * Why: the clock window draws the clock once and turns the hands in each frame (60 FPS). A separate file, because it
+ * Why: the clock window draws the clock once and turns the hands in each frame (60 FPS (frames per second)). A separate file, because it
  * joins the dial (clock-shell.ts) and the hands (clock-hands.ts) and has no window logic.
  *
  * Used by: clock-popup.ts.

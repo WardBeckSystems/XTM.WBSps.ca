@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The window of the studio clock in the page: open and close, the loop of 60 FPS, the theme, sweep or tick, and the
+ * The window of the studio clock in the page: open and close, the loop of 60 FPS (frames per second), the theme, sweep or tick, and the
  * separate browser window.
  *
  * Why: the user opens the clock from the footer time and the dBFS scope. A separate file, because it holds the
@@ -25,7 +25,7 @@ export class ClockModalController {
   private boundOverlayEl: HTMLElement | null = null;
   /**
    * The Leitch clock the window shows in place of the dial, or null: the dial (user, 2026-12-18: "all the leitch clocks
-   * on the clocks page with the other clocks like the WBS clock and the MXL clock"). Its face is the LEITCH CLOCKS
+   * on the clocks page with the other clocks like the WBS (Ward-Beck Systems) clock and the MXL (Media eXchange Layer) clock"). Its face is the LEITCH (Leitch Technology) CLOCKS
    * bucket's own (Studio-Clock.WBSps.ca ClocksView, one clock), loaded on the first pick.
    */
   private leitch: ClockEntry | null = null;
@@ -42,7 +42,7 @@ export class ClockModalController {
     use24Hour: true
   };
 
-  /** Takes the theme from the page. Why: the clock opens in the theme of the XTM. */
+  /** Takes the theme from the page. Why: the clock opens in the theme of the XTM (Ward-Beck XTM console). */
   constructor() {
     this.detectAppTheme();
   }
@@ -64,7 +64,7 @@ export class ClockModalController {
   }
 
   /**
-   * Makes the window's HTML once (#clockModalOverlay), and connects its keys once for each overlay.
+   * Makes the window's HTML (HyperText Markup Language) once (#clockModalOverlay), and connects its keys once for each overlay.
    *
    * Why: open() and initTimeModule() call it. A second set of listeners made SWEEP toggle twice (no change, #94).
    */
@@ -266,7 +266,7 @@ export class ClockModalController {
     }
   }
 
-  /** Hides the window and stops the loop. Why: a hidden clock must not use the CPU. */
+  /** Hides the window and stops the loop. Why: a hidden clock must not use the CPU (Central Processing Unit). */
   public close(): void {
     if (!this.isOpen) return;
     this.stopLoop();
@@ -339,7 +339,7 @@ export class ClockModalController {
     });
   }
 
-  /** Draws the clock SVG again and connects the brand badges. Why: a theme change draws a new dial. */
+  /** Draws the clock SVG (Scalable Vector Graphics) again and connects the brand badges. Why: a theme change draws a new dial. */
   private rebuildClockView(): void {
     if (!this.clockStageEl) return;
     if (this.leitch) { this.drawLeitch(this.leitch); return; }
@@ -357,7 +357,7 @@ export class ClockModalController {
     });
   }
 
-  /** Starts the loop that turns the hands and writes the local time, UTC and date in each frame. Why: the clock runs while it shows. */
+  /** Starts the loop that turns the hands and writes the local time, UTC (Coordinated Universal Time) and date in each frame. Why: the clock runs while it shows. */
   private startLoop(): void {
     const tick = () => {
       if (!this.isOpen) return;

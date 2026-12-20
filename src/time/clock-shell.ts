@@ -2,7 +2,7 @@
 /**
  * Draws the dial of the studio clock as a meter face: the defs, the bezel, the scale and the numerals.
  *
- * Why: the clock must look like a broadcast meter. The stylesheet connects the dial to the active meter skin (WBS
+ * Why: the clock must look like a broadcast meter. The stylesheet connects the dial to the active meter skin (WBS (Ward-Beck Systems)
  * Vintage, WBS Modern, McCurdy Dark, McCurdy Light). The dial has no middle box. The scale has a solid yellow
  * warning/cue band from 10 to 12 o'clock. A separate file, because the dial is drawn once and the hands turn.
  *
@@ -18,7 +18,7 @@ const WBS_BADGE_OUTLINE = 'M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.0
 /** The solid yellow of the warning/cue band. */
 export const WARN_YELLOW = '#facc15';
 
-/** Gives the SVG path of a ring sector from `startDeg` to `endDeg` (0° = 12 o'clock). Why: the solid yellow band. */
+/** Gives the SVG (Scalable Vector Graphics) path of a ring sector from `startDeg` to `endDeg` (0° = 12 o'clock). Why: the solid yellow band. */
 function makeAnnularBand(rInner: number, rOuter: number, startDeg: number, endDeg: number): string {
   const toRad = (deg: number) => (deg - 90) * (Math.PI / 180);
   const a1 = toRad(startDeg);
@@ -188,7 +188,7 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
 
   // The meter reference marks: 0 above 10 and +4 above 12, as on the user's photo of the meter.
   const toRad = (d: number) => (d - 90) * (Math.PI / 180);
-  const a0 = toRad(-60); // 10 o'clock (the 0 VU mark)
+  const a0 = toRad(-60); // 10 o'clock (the 0 VU (Volume Unit) mark)
   const a4 = toRad(0);   // 12 o'clock (the +4 VU mark)
   const [x0Marker, y0Marker] = [Math.cos(a0) * 198, Math.sin(a0) * 198 + 4];
   const [x4Marker, y4Marker] = [Math.cos(a4) * 198, Math.sin(a4) * 198 + 4];

@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The text of the live checks of the CBC rack: what each check is, its SETUP (the part of the deployment guide) and
+ * The text of the live checks of the CBC (Canadian Broadcasting Corporation) rack: what each check is, its SETUP (the part of the deployment guide) and
  * the words that find its lines in the Tap's log.
  *
  * Why: the owner folded the Tap's /CBC page into the Tap page (2026-12-11, XTM.WBSps.ca#48). The text is moved here
@@ -13,7 +13,7 @@ export const CHECK_NAMES = ['tap', 'sap', 'ptp', 'sip', 'mxl'] as const;
 /** One live check. */
 export type CheckName = typeof CHECK_NAMES[number];
 
-/** One check: its model number (every number of the MXL test set starts with X), its legend, what it shows in the tooltip of the model slot, and the API it reads. */
+/** One check: its model number (every number of the MXL (Media eXchange Layer) test set starts with X), its legend, what it shows in the tooltip of the model slot, and the API (Application Programming Interface) it reads. */
 export interface Check { name: CheckName; model: string; label: string; where: string; api: string }
 
 /** The checks (user, 2026-12-11: "each of these needs to be a module in the rack"). Why: one face each. */

@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Tap's live checks in the CBC rack: TAP API, SAP, PTP, SIP and MXL, one face each.
+ * The Tap's live checks in the CBC (Canadian Broadcasting Corporation) rack: TAP API (Application Programming Interface), SAP (Session Announcement Protocol), PTP (Precision Time Protocol), SIP and MXL (Media eXchange Layer), one face each.
  *
  * Why: the owner folded the Tap's /CBC page into the Tap page (2026-12-11, XTM.WBSps.ca#48), and the user asked for
  * a module for each check (user, 2026-12-11: "each of these needs to be a module in the rack"). Why a separate file:
@@ -18,13 +18,13 @@ import { esc, lampHtml, screenHtml, setLamp, setScreen, setKey, tapCall } from '
 import { CHECKS, type Check, type CheckName } from './cbc-setup';
 import { show, shown, setFix, onSheet, type PtpFix } from './cbc-sheet';
 
-/** The poll time of the checks, in ms. Why: the old /CBC page read them each 5 s. */
+/** The poll time of the checks, in milliseconds. Why: the old /CBC page read them each 5 s. */
 const POLL_MS = 5000;
 
 /** The result of one check: its state, the screen text and the long text for the tooltip. */
 interface Result { state: 'ok' | 'warn' | 'bad'; screen: string; long: string }
 
-/** Gives the HTML of the face of check `c`. Why: CbcChecks draws one for each check. */
+/** Gives the HTML (HyperText Markup Language) of the face of check `c`. Why: CbcChecks draws one for each check. */
 function checkFace(c: Check): string {
   const extra = c.name === 'tap' ? `<button type="button" class="wbs-key" data-chk-key="restart" title="RESTART: tear down and build again the TAP's audio routing (POST /api/restart). The sound stops for a moment.">RESTART</button>`
     : c.name === 'ptp' ? `<button type="button" class="wbs-key" data-chk-key="fix" aria-pressed="false" disabled title="FIX: none needed">FIX</button>` : '';
@@ -49,7 +49,7 @@ function checkFace(c: Check): string {
 export function checkResults(status: any, multicast: any, mxl: any): Record<CheckName, Result> {
   const bad = (why: string): Result => ({ state: 'bad', screen: why, long: why });
   const r = {} as Record<CheckName, Result>;
-  // source_count: a TAP of XTM#42 or later (asked with ?fields=); an older TAP sends the whole list.
+  // source_count: a TAP of XTM (Ward-Beck XTM console)#42 or later (asked with ?fields=); an older TAP sends the whole list.
   const sources = typeof status?.source_count === 'number' ? status.source_count : (status?.sources ?? []).length;
   r.tap = status ? { state: 'ok', screen: `${sources} SOURCES`, long: `Source ${status.selected_source || 'online'}, ${sources} sources` }
     : bad('NO ANSWER');

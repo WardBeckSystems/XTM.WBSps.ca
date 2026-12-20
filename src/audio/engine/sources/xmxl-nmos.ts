@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Finds NMOS IS-04 nodes: through the TAP's /api/nmos, or directly on the broadcast subnet.
+ * Finds NMOS (Networked Media Open Specifications) IS-04 nodes: through the TAP's /api/nmos, or directly on the broadcast subnet.
  *
- * Why: the discovery lists NMOS nodes and their flows beside the MXL instances. A separate file, because the NMOS
+ * Why: the discovery lists NMOS nodes and their flows beside the MXL (Media eXchange Layer) instances. A separate file, because the NMOS
  * probes are one job of the discovery.
  *
  * Used by: xmxl-discovery.ts.

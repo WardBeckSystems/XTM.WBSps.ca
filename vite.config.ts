@@ -15,7 +15,7 @@ const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')
 const APP_VERSION = pkg.version || '1.0.0';
 
 /**
- * A member's own build (XTM#184): WBS_RECIPE names a recipe (build.wbs.json); the bundle then holds only its buckets'
+ * A member's own build (XTM (Ward-Beck XTM console)#184): WBS_RECIPE names a recipe (build.wbs.json); the bundle then holds only its buckets'
  * module faces, its looks and its languages (tools/member-build-plugin.mjs). Not set: the whole console, as before.
  */
 const RECIPE = process.env.WBS_RECIPE ? resolveRecipe(loadRecipe(resolve(process.env.WBS_RECIPE)), __dirname, { themes: THEMES }) : null;
@@ -42,7 +42,7 @@ export default defineConfig({
     __BUILD_STAMP__: JSON.stringify(APP_VERSION)
   },
   // each theme its own stylesheet, loaded when it shows, and the tail of the app's CSS (#45: tools/theme-css-plugin.mjs)
-  // a view's CSS loads with the view's code, not at launch (#45: tools/view-css-plugin.mjs)
+  // a view's CSS (Cascading Style Sheets) loads with the view's code, not at launch (#45: tools/view-css-plugin.mjs)
   // the PLACEMENT drop-up's light list of the places, without their patch lists (#100: tools/placement-listing-plugin.mjs)
   // a member build (WBS_RECIPE): its looks only, and its views (tools/member-build-plugin.mjs, XTM#184)
   plugins: [versionFile(), themeCss(__dirname, RECIPE?.looks ?? undefined), viewCss(__dirname, { partial: !!RECIPE }), placementListing(__dirname), ...(RECIPE ? [memberBuild(__dirname, RECIPE)] : [])],

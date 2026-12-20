@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The CBC / Radio-Canada MXL test set in the CBC rack: one red face for each application of the test stack (TEST
- * GENERATOR, FILE PLAYER, WEBRTC RECEIVER, MXL INFO), driven only by the Tap's /api/cbc routes.
+ * The CBC (Canadian Broadcasting Corporation) / Radio-Canada MXL (Media eXchange Layer) test set in the CBC rack: one red face for each application of the test stack (TEST
+ * GENERATOR, FILE PLAYER, WEBRTC (Web Real-Time Communication) RECEIVER, MXL INFO), driven only by the Tap's /api/cbc routes.
  *
  * Why: the owner folded the Tap's /CBC page into the Tap page (2026-12-11, XTM.WBSps.ca#48). The user asked for
  * red modules for the CBC tone generators, one for each application, with screens in Radio-Canada blue (user,
@@ -17,7 +17,7 @@
 import { ShownTimer } from '../modules/visible-loop';
 import { lampHtml, ringHtml, screenHtml, setLamp, setRing, setScreen, setKey, step, tapCall, copy } from './face-kit';
 
-/** The poll time of the test set, in ms. Why: the old /CBC page read it each 2 s. */
+/** The poll time of the test set, in milliseconds. Why: the old /CBC page read it each 2 s. */
 const POLL_MS = 2000;
 /** The applications: [name, port, legend]. Why: one face each; status.services says which are up. */
 const APPS = [['generator', 9600, 'TEST GENERATOR'], ['player', 9602, 'FILE PLAYER'], ['webrtc', 9601, 'WEBRTC RECEIVER'], ['info', 9699, 'MXL INFO']] as const;
@@ -39,7 +39,7 @@ const role = (f: any): string => (String(f.flow_grouphint || '').split(':').slic
 /** Gives the name of a flow, or `none`. */
 const flowName = (f: any, none: string): string => (f ? f.flow_label || f.description || f.flow_uuid : none);
 
-/** Gives the HTML of the face of one application: the lamps, its own groups, the note screen and OPEN. Why: CbcApps draws one for each application. */
+/** Gives the HTML (HyperText Markup Language) of the face of one application: the lamps, its own groups, the note screen and OPEN. Why: CbcApps draws one for each application. */
 function appFace(name: App, port: number, label: string): string {
   const run = name === 'info' ? '' : lampHtml('run', 'RUN');
   let body = '';
@@ -273,7 +273,7 @@ export class CbcApps {
     setScreen(w, 'wr-d', wd ? wd.label || wd.path : '-', this.note.webrtc || wr.status?.error || null, 'blue'); setRing(w, 'wr-d', wIdle && wr.domains.length > 1);
     setScreen(w, 'wr-v', flowName(k.v[wr.v], 'NONE'), null, 'blue'); setRing(w, 'wr-v', wIdle && k.v.length > 1);
     setScreen(w, 'wr-a', flowName(k.a[wr.a], 'NONE'), null, 'blue'); setRing(w, 'wr-a', wIdle && k.a.length > 1);
-    // ANC only when the domain carries any (the old /CBC page did the same).
+    // ANC (Ancillary data) only when the domain carries any (the old /CBC page did the same).
     w.querySelector<HTMLElement>('[data-wr-anc]')!.style.display = k.x.length > 1 ? 'contents' : 'none';
     setScreen(w, 'wr-x', flowName(k.x[wr.x], 'NONE'), null, 'blue'); setRing(w, 'wr-x', wIdle && k.x.length > 1);
     setKey(w.querySelector('[data-cbc="wr-scan"]'), false, wIdle);

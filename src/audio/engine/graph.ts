@@ -1,19 +1,19 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Web Audio graph of the meter: source → trim → (inserts) → HPF → monitor / cue / meter processor, and the stop
+ * The Web Audio graph of the meter: source → trim → (inserts) → HPF (High-Pass Filter) → monitor / cue / meter processor, and the stop
  * of the active source.
  *
  * Why: each source connects into one graph that stays. More than one source can sum on the bus at once (for
  * example, the POD-33 tone and the M452S Bit Spitter flows). A separate file, because the graph is one job of the
  * engine.
  *
- * Used by: src/audio/audio-engine.ts (and through it, the Generators repo), the source files in sources/.
+ * Used by: src/audio/audio-engine.ts (and through it, the Generators repository), the source files in sources/.
  */
 
 import type { XtmAudioEngine } from '../audio-engine';
 import { METER_BLOCK_FRAMES, WORKLET_PROCESSOR_NAME } from './worklet-source';
 import { syncMeterPause, wireMeterPort } from './meter-port';
-import { initWorklet, tuneMeterRate } from './context';
+import { initialiseWorklet, tuneMeterRate } from './context';
 import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
 import { clearLufsAccumulators } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { createCurrentLevels } from './types';
@@ -31,7 +31,7 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
     if (engine.ctx !== ctx || engine.processorNode || !engine.hpfNode) return;
     if (engine.workletLoaded && typeof AudioWorkletNode !== 'undefined') {
       try {
-        // Blocks of 1024 frames (about 47 messages each second at 48 kHz), not each render quantum (XTM#80).
+        // Blocks of 1024 frames (about 47 messages each second at 48 kHz), not each render quantum (XTM (Ward-Beck XTM console)#80).
         const node = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME, { processorOptions: { bufSize: METER_BLOCK_FRAMES } });
         engine.processorNode = node;
         wireMeterPort(engine, node);
@@ -49,7 +49,7 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
     engine.processorNode.connect(sink);
   };
   if (engine.workletLoaded || !ctx.audioWorklet) attach();
-  else initWorklet(engine).then(attach, attach);
+  else initialiseWorklet(engine).then(attach, attach);
 }
 
 /**
@@ -66,13 +66,13 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
     // The input trim and the summing bus.
     engine.inputGainNode = ctx.createGain();
     // 5.1 (user, 2026-12-03: every routing, metering and monitoring point thinks 5.1). 'speakers' puts a stereo
-    // source on L / R, and a 5.1 source on all six. The system output and the stereo meters fold it down (ITU) at the end.
+    // source on L / R, and a 5.1 source on all six. The system output and the stereo meters fold it down (ITU (International Telecommunication Union)) at the end.
     engine.inputGainNode.channelCount = 6;
     engine.inputGainNode.channelCountMode = 'explicit';
     engine.inputGainNode.channelInterpretation = 'speakers';
     updateInputGain(engine);
 
-    // The high-pass filter (sub-audible rumble cut: 80 Hz when in, 5 Hz when out).
+    // The high-pass filter (sub-audible rumble cut: 80 hertz when in, 5 hertz when out).
     engine.hpfNode = ctx.createBiquadFilter();
     engine.hpfNode.type = 'highpass';
     engine.hpfNode.frequency.setValueAtTime(HPF_ON_HZ, ctx.currentTime);
@@ -99,12 +99,12 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
     silentGain.gain.value = 0.0;
     silentGain.connect(ctx.destination);
     attachMeterProcessor(engine, ctx, silentGain);
-    // One meter for each channel of the 5.1 strip (L R C LFE Ls Rs), after the HPF: what is heard.
+    // One meter for each channel of the 5.1 strip (L R C LFE (Low-Frequency Effects) Ls Rs), after the HPF: what is heard.
     tapChannels(ctx, engine.hpfNode, () => !engine.mxlFeed);
     // The modules of the FILTERS and COMPRESSOR racks go between the trim and the HPF (heard, metered, on Cue).
     void inserts.attach(ctx, engine.inputGainNode, engine.hpfNode, () => !!engine.mxlFeed);
     // The entry of the sources is stereo. So, a mono source (a tone, a mic) goes on L + R as before, not on the
-    // centre that the 5.1 rules give it, and 0 VU stays 0 VU on the stereo needles. Stereo goes on the bus's L / R.
+    // centre that the 5.1 rules give it, and 0 VU (Volume Unit) stays 0 VU on the stereo needles. Stereo goes on the bus's L / R.
     engine.stereoInNode = ctx.createGain();
     engine.stereoInNode.channelCount = 2;
     engine.stereoInNode.channelCountMode = 'explicit';
@@ -146,9 +146,9 @@ export function setupAudioGraph(engine: XtmAudioEngine, sourceObj: any, isDirect
 }
 
 /**
- * Stops the source now: the MXL feed, the generators and the stream. A live tab share or microphone stays open (parked).
+ * Stops the source now: the MXL (Media eXchange Layer) feed, the generators and the stream. A live tab share or microphone stays open (parked).
  *
- * Why: a new source replaces the old one. The integrated loudness and the LRA start again.
+ * Why: a new source replaces the old one. The integrated loudness and the LRA (Loudness Range) start again.
  */
 export function stopCurrentSource(engine: XtmAudioEngine): void {
   // The shared tab stays a live source while its share lasts (parked below). It is marked as gone only when its

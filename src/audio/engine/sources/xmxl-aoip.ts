@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Finds AoIP nodes through the TAP: the Dante devices, the RAVENNA hosts and the AES67 SAP sessions.
+ * Finds AoIP nodes through the TAP: the Dante devices, the RAVENNA (RAVENNA audio-over-IP technology) hosts and the AES67 SAP (Session Announcement Protocol) sessions.
  *
- * Why: the discovery lists the AoIP nodes beside the MXL instances. A separate file, because the AoIP probe is one
+ * Why: the discovery lists the AoIP nodes beside the MXL (Media eXchange Layer) instances. A separate file, because the AoIP probe is one
  * job of the discovery. xmxl-aoip-flows.ts makes the instances from the TAP's answers.
  *
  * Used by: xmxl-discovery.ts.
@@ -16,7 +16,7 @@ import { tapBases } from '../../../core/tap-base';
 /**
  * Gives the streams that the TAP heard (/api/discovery `wild`). Gives none when the TAP does not answer.
  *
- * Why: the `wild` list holds the SDP format (channels, encoding, rate) of each RAVENNA and SAP stream.
+ * Why: the `wild` list holds the SDP (Session Description Protocol) format (channels, encoding, rate) of each RAVENNA and SAP stream.
  */
 async function heardStreams(base: string): Promise<WildStream[]> {
   try {

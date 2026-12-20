@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The rack keys of the Tap page: one key for each tab of the stage (TAP, CBC), lit on the tab that shows, and the
+ * The rack keys of the Tap page: one key for each tab of the stage (TAP, CBC (Canadian Broadcasting Corporation)), lit on the tab that shows, and the
  * address #cbc that opens the CBC rack.
  *
  * Why: the Tap page has no footer, but its two racks do not fit one window at 1920 × 1080. src/app/rack-ratio.ts

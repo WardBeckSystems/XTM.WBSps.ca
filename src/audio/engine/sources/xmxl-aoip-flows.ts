@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * Makes the AoIP instances and their flows from the TAP's answers: /api/aoip (the avahi report) and /api/discovery
- * (the `wild` list of the streams that the TAP heard, with their SDP format).
+ * (the `wild` list of the streams that the TAP heard, with their SDP (Session Description Protocol) format).
  *
  * Why: the device list and the data tab must show only the devices and formats that the network announces (issue #96).
  * Nothing here is fixed: a channel count, a rate or an encoding that the TAP did not report is shown as unknown.
@@ -28,7 +28,7 @@ export interface WildStream {
 /**
  * Gives `s` with the avahi escapes decoded: "\032" is a space, "\040" is "(" (three decimal digits).
  *
- * Why: /api/aoip gives the RAVENNA names as avahi-browse prints them. /api/discovery gives the plain names.
+ * Why: /api/aoip gives the RAVENNA (RAVENNA audio-over-IP technology) names as avahi-browse prints them. /api/discovery gives the plain names.
  */
 export function avahiUnescape(s: string): string {
   return s.replace(/\\(\d{3})/g, (_, d: string) => String.fromCharCode(parseInt(d, 10))).replace(/\\(.)/g, '$1');
@@ -113,7 +113,7 @@ export function danteInstances(aoip: any, now: number): XmxlInstance[] {
 }
 
 /**
- * Gives one instance for each RAVENNA host in /api/aoip, with one flow for each of its RTSP streams. The format of a
+ * Gives one instance for each RAVENNA host in /api/aoip, with one flow for each of its RTSP (Real Time Streaming Protocol) streams. The format of a
  * stream comes from the /api/discovery `wild` entry with the same name and address; without one, it is unknown.
  *
  * Why: each host has its own RTSP address, and each stream its own channel count.
@@ -152,7 +152,7 @@ export function ravennaInstances(aoip: any, wild: WildStream[], now: number): Xm
 }
 
 /**
- * Gives the AES67 SAP instance: one flow for each SAP session that the TAP heard (/api/discovery `wild`, protocol
+ * Gives the AES67 SAP (Session Announcement Protocol) instance: one flow for each SAP session that the TAP heard (/api/discovery `wild`, protocol
  * "sap"), with its SDP channels, encoding and rate. Gives none when no session was heard.
  *
  * Why: a SAP session is on the list only while it is announced.

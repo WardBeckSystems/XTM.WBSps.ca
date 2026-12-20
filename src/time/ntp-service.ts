@@ -6,9 +6,9 @@
  * the checks and their history, and no drawing.
  *
  * How a check works (issue #95: no receipt is made up):
- * - A browser cannot send NTP (UDP :123). First, the check asks the Tap: GET /api/ntp gives the log of the NTP
+ * - A browser cannot send NTP (UDP (User Datagram Protocol) :123). First, the check asks the Tap: GET /api/ntp gives the log of the NTP
  *   answers that chrony took. Each one becomes a receipt (ntp-receipts.ts), with its real server and values.
- * - With no Tap, the check sends HEAD to this page's own URL and takes the time from the Date header. The receipt
+ * - With no Tap, the check sends HEAD to this page's own URL (Uniform Resource Locator) and takes the time from the Date header. The receipt
  *   names the page host and says COARSE (1 s steps).
  * - When both fail, there is no receipt and no dot.
  * - At start, the first check loads the Tap log, so the scope shows the past answers at once.
@@ -21,7 +21,7 @@ import type { NtpReceipt } from './ntp-types';
 import { tapReceipts, httpDateReceipt } from './ntp-receipts';
 import { tapBase } from '../core/tap-base';
 
-/** The time-out of each request (ms). Why: a check must not hang the NOW key. */
+/** The time-out of each request (milliseconds). Why: a check must not hang the NOW key. */
 const TIMEOUT_MS = 1500;
 
 /** Fetches `url` with a time-out. Why: both checks need the same time-out. */

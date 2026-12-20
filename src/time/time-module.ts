@@ -12,7 +12,7 @@ import type { AppContext } from '../app/app-context';
 import { clockModalController } from './clock-popup';
 import { ntpService } from './ntp-service';
 
-/** The timer of the footer time (1 s). Why: a second init stops the first timer. */
+/** The timer of the footer time (1 s). Why: a second initialise stops the first timer. */
 let footerTimer: any = null;
 
 /** Gives the local time as HH:MM:SS. Why: the footer and the timeline show it. */
@@ -52,7 +52,7 @@ export function toggleClockModal(): void {
 }
 
 /**
- * Starts the clock window and the NTP check (each 45 s), and connects the clicks, the keys and the footer time.
+ * Starts the clock window and the NTP (Network Time Protocol) check (each 45 s), and connects the clicks, the keys and the footer time.
  *
  * Why: the app calls it once at start. It also puts window.xtmClock and window.xtmNtp for the console.
  */
@@ -116,8 +116,8 @@ export function initTimeModule(ctx?: AppContext): void {
       const h = rect.height;
       const w = rect.width;
 
-      // The time axis is at the bottom. Open the clock for a click in the bottom 40 px,
-      // or in the bottom-right corner (100 px × 60 px) that shows the time now.
+      // The time axis is at the bottom. Open the clock for a click in the bottom 40 pixels,
+      // or in the bottom-right corner (100 pixels × 60 pixels) that shows the time now.
       if (clickY >= h - 40 || (clickX >= w - 100 && clickY >= h - 60)) {
         openClockModal();
       }

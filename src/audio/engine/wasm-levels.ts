@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The WebAssembly meter path: it runs a block through the WASM DSP and writes the result into the meter values.
+ * The WebAssembly meter path: it runs a block through the WASM (WebAssembly) DSP (Digital Signal Processing) and writes the result into the meter values.
  *
  * Why: the WASM DSP is the fast path of the meters. It does not hold the integrated loudness (BS.1770-4, gated) and
  * the LRA over time, so this file adds them. A separate file, because js-levels.ts is the other path.
@@ -41,7 +41,7 @@ export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, i
   lv.dbfs[3] = r.dbfsDiff;
   lv.tp[0] = r.tpA;
   lv.tp[1] = r.tpB;
-  // The WASM DSP gives no RMS: the raw RMS of the block, the same as the JS path (issue #77).
+  // The WASM DSP gives no RMS (Root Mean Square): the raw RMS of the block, the same as the JS path (issue #77).
   lv.rmsDb[0] = blockRmsDb(inputL);
   lv.rmsDb[1] = blockRmsDb(inputR);
   lv.lufs.m = r.lufsM;
@@ -60,14 +60,14 @@ export function processWasmBlock(engine: XtmAudioEngine, inputL: Float32Array, i
   // The gated integrated loudness and the LRA over time (BS.1770-4).
   const blockTotalZ = r.blockEnergy > 0 ? r.blockEnergy : (r.lufsM > -70 ? Math.pow(10, (r.lufsM + 0.691) / 10) : 0);
 
-  if ((r.hasAudio || blockTotalZ > LUFS_ABSOLUTE_GATE_Z) && blockTotalZ > LUFS_ABSOLUTE_GATE_Z) { // above the absolute gate of -70 LUFS
+  if ((r.hasAudio || blockTotalZ > LUFS_ABSOLUTE_GATE_Z) && blockTotalZ > LUFS_ABSOLUTE_GATE_Z) { // above the absolute gate of -70 LUFS (Loudness Units relative to Full Scale)
     accumulateIntegrated(engine.lufsState, blockTotalZ);
   }
 
   lv.lufs.i = integratedLufs(engine.lufsState);
 
   // Keep the short-term history for the LRA (loudness range).
-  // A value goes in each 100 ms of audio, and the LRA is calculated only then (XTM#80).
+  // A value goes in each 100 milliseconds of audio, and the LRA is calculated only then (XTM (Ward-Beck XTM console)#80).
   const rate = engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000);
   pushShortTerm(engine.lufsState, r.lufsS, inputL.length / rate);
   lv.lufs.lra = engine.lufsState.lra;

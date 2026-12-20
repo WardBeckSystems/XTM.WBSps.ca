@@ -3,13 +3,13 @@
  * The module inserts on the router's inputs (the FILTERS and COMPRESSOR racks), and a bench that measures a module.
  *
  * Why: the Ward-Beck module DSPs run in the browser as Rust compiled to WebAssembly (Ward-Beck-Plugin-Core web-dsp
- * → public/wbs-web-dsp.wasm). It is the same code as the VST3 / CLAP plugins and the Audio Tap's inserts. A separate
+ * → public/wbs-web-dsp.wasm). It is the same code as the VST3 / CLAP (CLever Audio Plug-in) plugins and the Audio Tap's inserts. A separate
  * file, because it is the only file that talks to that WASM. The bench is here too, because it uses the same WASM
  * module and its command format.
  *
  * Each router input row (0 … 8) has its own chain. The chain of the input that plays runs:
- * - in the Web Audio graph (an AudioWorklet between the input trim and the HPF: heard, metered, on Cue);
- * - on the blocks of an MXL feed (Network, MoIP, the TAP's own flows). These reach the meters without the graph,
+ * - in the Web Audio graph (an AudioWorklet between the input trim and the HPF (High-Pass Filter): heard, metered, on Cue);
+ * - on the blocks of an MXL (Media eXchange Layer) feed (Network, MoIP, the TAP's own flows). These reach the meters without the graph,
  *   so the same WebAssembly runs on this thread.
  *
  * The racks place modules (`place`): a module on a row, in or out, with its settings. The chains are made from the
@@ -19,19 +19,19 @@
  * Used by: src/app.ts, src/modules/insert-rack.ts, src/modules/deep-panel.ts, racks.ts, graph.ts, sources/mxl-flow.ts.
  */
 
-/** One module that the WASM has: id, name, year and rack category. */
+/** One module that the WASM (WebAssembly) has: id, name, year and rack category. */
 export interface ModuleInfo { id: string; name: string; year: number; category: 'FILTERS' | 'DYNAMICS' | 'REVERB' }
 /** Where a module is: its router row, in or out, and its settings. */
 export interface Place { row: number; on: boolean; settings: Record<string, number | boolean | string> }
 
 /** The old localStorage key of the places. The constructor removes it. */
 const KEY = 'xtm.inserts';
-/** The URL of the module DSPs' WASM. */
+/** The URL (Uniform Resource Locator) of the module DSPs' WASM. */
 const WASM_URL = './wbs-web-dsp.wasm';
 /** The URL of the AudioWorklet that runs the chains on the audio thread. */
 const WORKLET_URL = './wbs-inserts-processor.js';
 
-/** The exports of the module DSPs' WASM: memory, a command channel (JSON in, JSON out), the I/O buffer and the block process. */
+/** The exports of the module DSPs' WASM: memory, a command channel (JSON (JavaScript Object Notation) in, JSON out), the I/O buffer and the block process. */
 type Exports = {
   memory: WebAssembly.Memory;
   wbs_alloc(n: number): number;
@@ -68,7 +68,7 @@ export class Inserts {
     this.ready = this.load();
   }
 
-  /** Loads the WASM, reads its module list and makes the chains. Gives false when it fails. Why: the inserts need the DSP. */
+  /** Loads the WASM, reads its module list and makes the chains. Gives false when it fails. Why: the inserts need the DSP (Digital Signal Processing). */
   private async load(): Promise<boolean> {
     try {
       const res = await fetch(WASM_URL);
@@ -223,7 +223,7 @@ export class Inserts {
     return true;
   }
 
-  /** Gives the frequency response (dB) of `model` at `settings`, at each of `freqs` Hz, from a small impulse. Why: the deep panel draws the curve. */
+  /** Gives the frequency response (decibels) of `model` at `settings`, at each of `freqs` hertz, from a small impulse. Why: the deep panel draws the curve. */
   async response(model: string, settings: Place['settings'], freqs: number[]): Promise<number[] | null> {
     const N = 64 * 128, A = 1e-3, out = new Float32Array(N);
     const ok = await this.run(model, settings, N / 128, (io, k) => {

@@ -3,12 +3,12 @@
  * The configuration manager: one object for the storage consent, the stored settings and the .WBS profile.
  *
  * Why: the rest of the page needs one entry point for these jobs. This file only connects the files in this folder
- * (types, consent, storage, build, file, apply, DOM sync, whole). It keeps the public API of the older single file.
+ * (types, consent, storage, build, file, apply, DOM (Document Object Model) sync, whole). It keeps the public API (Application Programming Interface) of the older single file.
  *
  * It does these jobs:
  * - It keeps the storage consent (permission to keep settings after the session).
  * - It saves the meter's state and restores it in the next session.
- * - It exports and imports the .WBS profile (JSON; older YAML files still import).
+ * - It exports and imports the .WBS profile (JSON (JavaScript Object Notation); older YAML (YAML Ain't Markup Language) files still import).
  *
  * Used by: src/app/app-context.ts, src/app/wbs-profile.ts, src/app/consent-banner.ts.
  */
@@ -140,7 +140,7 @@ export class ConfigManager {
   }
 
   /**
-   * Applies a profile to the live state, sets the drawer, saves the profile and shows CONFIGOK on the VFD for 1600 ms.
+   * Applies a profile to the live state, sets the drawer, saves the profile and shows CONFIGOK on the VFD (Vacuum Fluorescent Display) for 1600 milliseconds.
    *
    * Why: the import and the restore at start use it. The VFD message tells the user that the profile loaded.
    */
@@ -169,7 +169,7 @@ export class ConfigManager {
     // Save the profile in the store that the consent allows.
     this.saveConfig(model, audio, podView, dbfsView);
 
-    // Show 'CONFIGOK' on the XTM VFD.
+    // Show 'CONFIGOK' on the XTM (Ward-Beck XTM console) VFD.
     model.flash('CONFIGOK', 1600);
     model.notify();
   }

@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Probes the local MXL ports: the Ward-Beck Audio Tap (8467) and the CBC/Radio-Canada MXL containers.
+ * Probes the local MXL (Media eXchange Layer) ports: the Ward-Beck Audio Tap (8467) and the CBC/Radio-Canada MXL containers.
  *
  * Why: the discovery must know which MXL instances run on this computer and which flows they have. A separate file,
- * because the port probes are one job; the NMOS and AoIP nodes come from xmxl-nmos.ts and xmxl-aoip.ts.
+ * because the port probes are one job; the NMOS (Networked Media Open Specifications) and AoIP nodes come from xmxl-nmos.ts and xmxl-aoip.ts.
  *
  * The ports:
  * - 8467: the Ward-Beck Audio Tap and its MXL engine (/api/mxl);
@@ -22,7 +22,7 @@ import { tapBase, tapBases, TAP_PORT } from '../../../core/tap-base';
 /** One port to probe. Why: CANDIDATE_TARGETS lists them. */
 interface ProbeTarget {
   port: number;
-  /** A CBC container: probe it only while the TAP's /api/cbc/status has services[cbc].up. */
+  /** A CBC (Canadian Broadcasting Corporation) container: probe it only while the TAP's /api/cbc/status has services[cbc].up. */
   cbc?: string;
   path: string;
   type: XmxlInstance['type'];
@@ -48,7 +48,7 @@ export async function cbcUp(): Promise<Set<string>> {
   }
 }
 /**
- * Fetches `url` with a time-out (default 450 ms) and a JSON Accept header.
+ * Fetches `url` with a time-out (default 450 milliseconds) and a JSON (JavaScript Object Notation) Accept header.
  *
  * Why: a port with nothing on it must not hold the scan. Each probe has its own short time-out.
  */
@@ -88,7 +88,7 @@ async function pipelineStatus(baseUrl: string): Promise<any> {
 /**
  * Probes one port and reads the instance and its flows. Gives null when nothing answers.
  *
- * Why: each port has its own API, so the instance's name and flows come from the port's own answer.
+ * Why: each port has its own API (Application Programming Interface), so the instance's name and flows come from the port's own answer.
  */
 export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | null> {
   // Probe the TAP on both names (Local Network Access treats them apart), or on the page's own origin when a Tap

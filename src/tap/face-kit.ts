@@ -1,22 +1,22 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The small parts that the CBC faces of the Tap page share: the call to the Tap, the lamp, the ring and the screen.
+ * The small parts that the CBC (Canadian Broadcasting Corporation) faces of the Tap page share: the call to the Tap, the lamp, the ring and the screen.
  *
  * Why a separate file: the check faces (cbc-checks.ts) and the application faces (cbc-apps.ts) draw the same parts,
- * and the Tap page imports nothing of the full XTM. Used by: src/tap/cbc-checks.ts, src/tap/cbc-apps.ts,
+ * and the Tap page imports nothing of the full XTM (Ward-Beck XTM console). Used by: src/tap/cbc-checks.ts, src/tap/cbc-apps.ts,
  * src/tap/cbc-sheet.ts.
  */
 import { tapBase } from '../core/tap-base';
 import { setDotName, setDotAlarm, clearDotAlarm, type DotColour } from '../views/xtm/lib/dot-name';
 
-/** The characters on one row of a face's screen. Why: two rows of 8 fit the width of a module at 10 px a character. */
+/** The characters on one row of a face's screen. Why: two rows of 8 fit the width of a module at 10 pixels a character. */
 export const COLS = 8;
 
-/** Escapes text for HTML. Why: names from the Tap and the CBC applications go into the markup. */
+/** Escapes text for HTML (HyperText Markup Language). Why: names from the Tap and the CBC applications go into the markup. */
 export const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /**
- * Calls the Tap: GET when `body` is undefined, else POST with a JSON body. Gives the JSON reply.
+ * Calls the Tap: GET when `body` is undefined, else POST with a JSON (JavaScript Object Notation) body. Gives the JSON reply.
  *
  * Why: every CBC face reads and drives the Tap's /api/cbc routes. A reply that is not 2xx throws its `error` or
  * `detail`, so that the face can show it as a dot alarm.

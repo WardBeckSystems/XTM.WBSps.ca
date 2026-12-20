@@ -45,7 +45,7 @@ const BIG = 512 * 1024;
  * The page keys that are only a copy of a TAP file, by the TAP file that holds the master.
  *
  * Why: the TAP holds the LOGIC programs (logic.json); the page keeps a copy with each mode OFF (logic/engine.ts).
- * Both copies in the file made it 367 KB bigger (issue #89). The file keeps the TAP's copy only.
+ * Both copies in the file made it 367 kilobytes bigger (issue #89). The file keeps the TAP's copy only.
  */
 const TAP_OWNED: Record<string, string> = { 'xtm.logic.programs': 'logic.json' };
 
@@ -85,7 +85,7 @@ function readAll(): Map<string, string> {
 }
 
 /**
- * Gives each setting that the page keeps, by group, sorted by key. A JSON value goes in as JSON, not as a string.
+ * Gives each setting that the page keeps, by group, sorted by key. A JSON (JavaScript Object Notation) value goes in as JSON, not as a string.
  * A key that is only a copy of a file in `tap` stays out. When the TAP is off (`tap` null), the copy goes in,
  * because it is then the only copy.
  *

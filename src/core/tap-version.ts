@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Keeps this XTM in step with the Tap: it reads the Tap's GET /api/version at start, each 5 min, and when the Tap
+ * Keeps this XTM (Ward-Beck XTM console) in step with the Tap: it reads the Tap's GET /api/version at start, each 5 min, and when the Tap
  * comes back (Ward-Beck-Audio-Tap#4, Tap installs item 5).
  *
  * Why a separate file: one read for the whole page, and the faces that show the Tap's version listen here.
@@ -16,7 +16,7 @@ import { servedByTap, tapBase } from './tap-base';
 import { onTapLink } from './tap-flow';
 import { versionAct, type TapVersionAnswer } from './version-match';
 
-/** The time between two reads, in ms (5 min). Why: the plan of #4; the version changes only with a new install. */
+/** The time between two reads, in milliseconds (5 min). Why: the plan of #4; the version changes only with a new install. */
 const EVERY_MS = 5 * 60 * 1000;
 /** The sessionStorage key of the Tap site version for which this tab reloaded. Why: one reload, never a loop. */
 const RELOADED_KEY = 'xtm.tapVersionReload';

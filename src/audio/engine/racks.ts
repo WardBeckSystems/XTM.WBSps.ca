@@ -3,10 +3,10 @@
  * The state of the insert racks (FILTERS, DYNAMICS …) that the Ward-Beck Audio Tap runs (apps/inserts racks.rs,
  * /api/racks), and the calls that change them.
  *
- * Why: the faces (src/modules/insert-rack.ts and the module repos) draw from one shared state, and only one poll
+ * Why: the faces (src/modules/insert-rack.ts and the module repositories) draw from one shared state, and only one poll
  * goes to the TAP. A separate file, because the TAP's rack state is one job; the model of each module is in inserts.ts.
  *
- * Each module is an MXL receiver → its DSP → an MXL transmitter, with 1 … 64 channels. Its output has the name of
+ * Each module is an MXL (Media eXchange Layer) receiver → its DSP (Digital Signal Processing) → an MXL transmitter, with 1 … 64 channels. Its output has the name of
  * its source (<source>.Filtered / .Equalized / .Compressed / .Gated).
  *
  * The poll runs only while a rack is on screen: the meters and peaks ten times a second, the flow list each 5 s.
@@ -37,7 +37,7 @@ export interface RackModule {
   key?: string;
   key_label?: string;
   key_dbfs?: number[];
-  /** The KEY level, dB (−20 … +20). It belongs to the module, not to its DSP. */
+  /** The KEY level, decibels (−20 … +20). It belongs to the module, not to its DSP. */
   key_db?: number;
   channels: number;
   rate: number;

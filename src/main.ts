@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Vite entry of the Ward-Beck Systems XTM-4 page: it loads the CSS and gives initApp to the page.
+ * The Vite entry of the Ward-Beck Systems XTM-4 page: it loads the CSS (Cascading Style Sheets) and gives initApp to the page.
  *
  * Why: Vite needs one entry module. This file is separate from app.ts so that the CSS import and the
  * Local Network Access patch run before any other module code.

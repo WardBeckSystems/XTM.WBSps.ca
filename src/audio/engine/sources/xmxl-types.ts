@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The types of the MXL discovery: one found instance (a TAP, a CBC container, an NMOS node, an AoIP node) and its flows.
+ * The types of the MXL (Media eXchange Layer) discovery: one found instance (a TAP, a CBC (Canadian Broadcasting Corporation) container, an NMOS (Networked Media Open Specifications) node, an AoIP node) and its flows.
  *
  * Why: the discovery files and the views share these types. A separate file, so that each can import the types
  * without the code.

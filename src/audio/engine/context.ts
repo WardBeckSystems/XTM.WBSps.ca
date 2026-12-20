@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Makes the AudioContext, loads the AudioWorklet module and starts the WASM DSP.
+ * Makes the AudioContext, loads the AudioWorklet module and starts the WASM (WebAssembly) DSP (Digital Signal Processing).
  *
  * Why: each source needs a running context, a meter processor and the DSP. A separate file, because the start of
  * the audio is one job of the engine.
@@ -19,34 +19,34 @@ import { calculateCoefficients, meterRate } from './coefficients';
  */
 export async function ensureContext(engine: XtmAudioEngine): Promise<AudioContext> {
   if (!engine.ctx) {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    engine.ctx = new AudioCtx({ latencyHint: 'interactive' });
+    const AudioContextConstructor = window.AudioContext || (window as any).webkitAudioContext;
+    engine.ctx = new AudioContextConstructor({ latencyHint: 'interactive' });
   }
   // A suspended context returns now. The caller waits for a user gesture.
   if (engine.ctx.state === 'suspended') {
     return engine.ctx;
   }
 
-  await initWorklet(engine);
+  await initialiseWorklet(engine);
   await engine.wasmDsp.load();
   tuneMeterRate(engine);
   return engine.ctx;
 }
 
 /**
- * Computes the coefficients and starts the WASM DSP for the rate of the metered samples (the MXL feed's rate while a
+ * Computes the coefficients and starts the WASM DSP for the rate of the metered samples (the MXL (Media eXchange Layer) feed's rate while a
  * feed meters, else the context's rate).
  *
  * Why: an MXL feed can have a rate that is not the context's rate, and it meters also while the context is
- * suspended. The VU, PPM and loudness time constants must follow the samples they get (issue #77).
+ * suspended. The VU (Volume Unit), PPM (Peak Programme Meter) and loudness time constants must follow the samples they get (issue #77).
  */
 export function tuneMeterRate(engine: XtmAudioEngine): void {
   calculateCoefficients(engine);
   const rate = meterRate(engine);
   if (rate && engine.wasmDsp.ready) {
     engine.wasmDsp.init(rate, engine.refLevelDb, engine.peakSensTrim);
-    // Set the reference again WITH its digital/analog flag. Without the flag, a digital -18 dBFS reference was
-    // read as analog dBu after each source change. This added approx. 22 dB of gain, and the needles stayed at
+    // Set the reference again WITH its digital/analog flag. Without the flag, a digital -18 decibels-full-scale reference was
+    // read as analog decibels-unloaded after each source change. This added about 22 decibels of gain, and the needles stayed at
     // full scale until the user touched SENS.
     engine.wasmDsp.setRefLevel(engine.refLevelDb, engine.isRefDigital);
     engine.wasmDsp.setPeakTrim(engine.peakSensTrim);
@@ -58,17 +58,17 @@ export function tuneMeterRate(engine: XtmAudioEngine): void {
  *
  * Why: the meters run on the audio thread with low latency. When nothing loads, the graph uses a ScriptProcessor.
  */
-export async function initWorklet(engine: XtmAudioEngine): Promise<void> {
+export async function initialiseWorklet(engine: XtmAudioEngine): Promise<void> {
   if (engine.workletLoaded || !engine.ctx || !engine.ctx.audioWorklet) return;
-  const [urlA, urlB, urlC] = WORKLET_MODULE_URLS;
+  const [firstUrl, secondUrl, thirdUrl] = WORKLET_MODULE_URLS;
   try {
     try {
-      await engine.ctx.audioWorklet.addModule(urlA);
+      await engine.ctx.audioWorklet.addModule(firstUrl);
     } catch {
       try {
-        await engine.ctx.audioWorklet.addModule(urlB);
+        await engine.ctx.audioWorklet.addModule(secondUrl);
       } catch {
-        await engine.ctx.audioWorklet.addModule(urlC);
+        await engine.ctx.audioWorklet.addModule(thirdUrl);
       }
     }
     engine.workletLoaded = true;
@@ -79,7 +79,7 @@ export async function initWorklet(engine: XtmAudioEngine): Promise<void> {
       await engine.ctx.audioWorklet.addModule(blobUrl);
       URL.revokeObjectURL(blobUrl);
       engine.workletLoaded = true;
-    } catch (err) {
+    } catch (workletError) {
       engine.workletLoaded = false;
     }
   }

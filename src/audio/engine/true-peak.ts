@@ -1,10 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * True peak (dBTP), ITU-R BS.1770-4 Annex 2: 4x oversampling with the standard's 48-tap polyphase interpolator
+ * True peak (decibels true peak), ITU-R BS.1770-4 Annex 2: 4x oversampling with the standard's 48-tap polyphase interpolator
  * (4 phases x 12 taps), the largest |x| of the four phases and the sample itself, per channel.
  *
- * Why: issue #116 (DSP audit 1.1). Delivery rules limit true peak; the sample peak under-reads inter-sample overs by
- * up to about 3 dB. The JS twin of assembly/core/truePeak.ts and MXL-Explorer.WBSps.ca/rust/src/truepeak.rs.
+ * Why: issue #116 (DSP (Digital Signal Processing) audit 1.1). Delivery rules limit true peak; the sample peak under-reads inter-sample overs by
+ * up to about 3 decibels. The JS twin of assembly/core/truePeak.ts and MXL-Explorer.WBSps.ca/rust/src/truepeak.rs.
  * No imports, so Node runs it in tools/check-true-peak.mjs.
  *
  * Used by: src/audio/engine/js-levels.ts.
@@ -50,7 +50,7 @@ export function truePeakStep(st: TruePeakState, x: number): number {
   return m;
 }
 
-/** Gives the block's true peak in dBTP (-120 at silence). Why: the meters show one value per block. */
+/** Gives the block's true peak in decibels true peak (-120 at silence). Why: the meters show one value per block. */
 export function truePeakBlockDb(st: TruePeakState, x: Float32Array): number {
   let m = 0;
   for (let i = 0; i < x.length; i++) {

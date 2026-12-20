@@ -8,15 +8,15 @@
  *
  * How it works:
  * - A plain GET to the TAP is not sent. Its target joins the page's wants.
- * - The page sends the want list with POST /api/stream/want, only when the list changes. New targets wait 50 ms, so a
+ * - The page sends the want list with POST /api/stream/want, only when the list changes. New targets wait 50 milliseconds, so a
  *   view switch that adds 30 targets sends one POST. Small pace changes and drops wait (#78).
  * - One stream (/api/stream/flow) brings the answers. The TAP sends each answer only when it changed.
  * - The GET gets the latest answer.
  * - Views poll only while on screen (src/modules/visible-loop.ts). A want that nobody asked for in 5 s leaves the
  *   flow, so the flow holds only what shows.
  * - An older TAP without the flow gets one request for each GET, as before.
- * - An answer over 256 kB comes as its head alone (too_big). The page then asks for it the plain way, one time for
- *   each change, when its view next asks (XTM #42).
+ * - An answer over 256 kilobytes comes as its head alone (too_big). The page then asks for it the plain way, one time for
+ *   each change, when its view next asks (XTM (Ward-Beck XTM console) #42).
  * - A GET that the flow does not answer in FLOW_WAIT_MS asks the plain way, one at a time (plainQueued).
  *
  * Used by: src/core/local-network.ts (the fetch hook). WebRouter/src/web-router.ts imports onTapLink through
@@ -79,7 +79,7 @@ type Flow = {
   paceSeen: Map<string, { pace: number; at: number }>;
   /** The time of the last want POST. Why: a list without new targets waits MINOR_HOLD_MS or DROP_HOLD_MS from it. */
   sentAt: number;
-  /** The 50 ms timer of new targets (0: none). Why: one POST for a burst of new targets. */
+  /** The 50 milliseconds timer of new targets (0: none). Why: one POST for a burst of new targets. */
   soon: number;
   timer: number;
 };
@@ -115,13 +115,13 @@ function answer(a: Answer): Response {
 /**
  * The steps of the pace at which a want is sent. A want's latest gap is rounded down to one of these steps.
  *
- * Why: the list then changes only when a view's pace changes. A HAR of 2026-12-11 showed 436 MB in 63 s: each big
+ * Why: the list then changes only when a view's pace changes. A HAR (HTTP Archive) of 2026-12-11 showed 436 MB in 63 s: each big
  * answer went 3 to 10 times a second to views that read it each 1.5 s. An answer is now max. one step old when its view asks.
  */
 const PACE_STEPS_MS = [100, 250, 500, 1000, 1500, 2000, 3000, 5000, 10000];
-/** Rounds a gap down to a step of PACE_STEPS_MS (0 below 100 ms). Why: it gives the pace in the want list. */
+/** Rounds a gap down to a step of PACE_STEPS_MS (0 below 100 milliseconds). Why: it gives the pace in the want list. */
 const paceOf = (gap: number) => PACE_STEPS_MS.reduce((p, s) => (gap >= s ? s : p), 0);
-/** The number of steps between two paces (0 counts as the step below 100 ms). Why: a change of 2 or more steps goes at once. */
+/** The number of steps between two paces (0 counts as the step below 100 milliseconds). Why: a change of 2 or more steps goes at once. */
 const stepsApart = (a: number, b: number) => Math.abs(PACE_STEPS_MS.indexOf(a) - PACE_STEPS_MS.indexOf(b));
 
 /**
@@ -140,7 +140,7 @@ function notePace(f: Flow, t: string, pace: number, now: number): void {
  * Gives the pace to send for target `t`: the new pace when it is 2 or more steps from the sent pace, or when it held
  * for PACE_HOLD_MS (notePace). Else the sent pace.
  *
- * Why: the gap between a view's asks jitters, so its pace flapped between two steps (e.g. 1000 and 1500 ms), and each
+ * Why: the gap between a view's asks jitters, so its pace flapped between two steps (for example 1000 and 1500 milliseconds), and each
  * flap sent the list again (#78).
  */
 function paceToSend(f: Flow, t: string, pace: number, now: number): number {
@@ -249,7 +249,7 @@ function flowFor(native: typeof fetch, Native: typeof EventSource, origin: strin
 }
 
 /**
- * Asks the plain way, once: all callers that wait on the same URL share one request.
+ * Asks the plain way, once: all callers that wait on the same URL (Uniform Resource Locator) share one request.
  *
  * Why: the user saw "no tap for a few seconds then it sometimes connects" (user, 2026-12-09). Without this, a slow
  * flow made seventeen waiters into seventeen requests. These held the browser's six connections to the TAP for seconds.

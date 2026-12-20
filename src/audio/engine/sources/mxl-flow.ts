@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * An MXL flow as a meter source: it gets the flow's samples from the host (/api/mxl/flow/<id>/pcm) and sends them
+ * An MXL (Media eXchange Layer) flow as a meter source: it gets the flow's samples from the host (/api/mxl/flow/<id>/pcm) and sends them
  * through the same block processor as a sound card.
  *
- * Why: the XTM-4 needles, the POD-22, the loudness (LUFS), the phase and the dBFS scope all follow the flow, not only
+ * Why: the XTM-4 needles, the POD-22, the loudness (LUFS (Loudness Units relative to Full Scale)), the phase and the dBFS scope all follow the flow, not only
  * two level numbers. A separate file, because each source has its own file.
  *
  * Used by: src/audio/audio-engine.ts (connectMxlFlow).
@@ -17,12 +17,12 @@ import { tuneMeterRate } from '../context';
 
 /** The block size in frames. Why: the time constants of the loudness and the ballistics expect this size. */
 const BLOCK = 1024;
-/** The time between two reads of the flow (ms). */
+/** The time between two reads of the flow (milliseconds). */
 const POLL_MS = 40;
-/** The longest one read may take (ms): a read that never answers would hold the poller busy for good. */
+/** The longest one read may take (milliseconds): a read that never answers would hold the poller busy for good. */
 const READ_MS = 2500;
 /**
- * No samples for this long (ms): start again from the live end of the flow. Why: after a Tap restart, or a flow that
+ * No samples for this long (milliseconds): start again from the live end of the flow. Why: after a Tap restart, or a flow that
  * was made again, the cursor can sit past the new ring's end and every read comes back empty; the meters froze until
  * the input was switched away and back (user, 2026-12-19: "it should be constantly looking at the selected meter
  * thing, it was frozen and switch away and back brought it back to life").
@@ -37,7 +37,7 @@ export interface MxlFlowFeed {
 }
 
 /**
- * Makes the MXL flow `flowId` on `baseUrl` the meter source: it stops the source now and reads the flow each 40 ms.
+ * Makes the MXL flow `flowId` on `baseUrl` the meter source: it stops the source now and reads the flow each 40 milliseconds.
  *
  * Why: the router's MTR feeds and the flow lists put a flow on the meters. A 5.1 flow folds to stereo for the needles.
  */
@@ -94,7 +94,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
         lastData = performance.now();
         const all = new Float32Array(await res.arrayBuffer());
         const ch = (c: number) => all.subarray(c * frames, (c + 1) * frames);
-        // Each channel goes to the 5.1 strip. A 5.1 flow folds to stereo for the needles (ITU). Other flows give L / R.
+        // Each channel goes to the 5.1 strip. A 5.1 flow folds to stereo for the needles (ITU (International Telecommunication Union)). Other flows give L / R.
         setFeedChannels(Array.from({ length: Math.min(nch, 6) }, (_, c) => peakDb(ch(c))));
         let l: Float32Array = ch(0);
         let r: Float32Array = nch > 1 ? ch(1) : l;
@@ -120,7 +120,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
       window.clearInterval(timer);
     },
   };
-  syncMeterPause(engine); // the worklet posts nothing while the flow feeds the meters (XTM#80)
+  syncMeterPause(engine); // the worklet posts nothing while the flow feeds the meters (XTM (Ward-Beck XTM console)#80)
   tuneMeterRate(engine); // the coefficients for the flow's rate, also while the context is suspended (#77)
   engine.sourceType = 'mxl';
   engine.activeDeviceId = null;

@@ -3,8 +3,8 @@
  * The port of the meter's AudioWorklet: it gives each block to the engine, and pauses the processor when no block
  * is necessary.
  *
- * Why: the processor posted each block also while an MXL flow fed the meters, and the main thread dropped it
- * (XTM#80). A paused processor posts nothing. The processor pauses while an MXL feed meters, or while the page is
+ * Why: the processor posted each block also while an MXL (Media eXchange Layer) flow fed the meters, and the main thread dropped it
+ * (XTM (Ward-Beck XTM console) issue 80). A paused processor posts nothing. The processor pauses while an MXL feed meters, or while the page is
  * hidden (lazy off screen). A separate file, because the port is one job; graph.ts makes the node.
  *
  * Used by: graph.ts (wireMeterPort, syncMeterPause), sources/mxl-flow.ts (syncMeterPause).
@@ -42,10 +42,10 @@ export function syncMeterPause(engine: XtmAudioEngine): void {
  * Why: the processor transfers each block (no copy), so the engine gets the arrays as they come.
  */
 export function wireMeterPort(engine: XtmAudioEngine, node: AudioWorkletNode): void {
-  node.port.onmessage = (e) => {
+  node.port.onmessage = (messageEvent) => {
     // A block that was on its way when an MXL feed started: the graph's own (silent) input. Ignore it.
-    if (e.data && e.data.ch0 && e.data.ch1 && !engine.mxlFeed) {
-      engine.processAudioBlockBuffers(e.data.ch0, e.data.ch1);
+    if (messageEvent.data && messageEvent.data.ch0 && messageEvent.data.ch1 && !engine.mxlFeed) {
+      engine.processAudioBlockBuffers(messageEvent.data.ch0, messageEvent.data.ch1);
     }
   };
   if (!listening && typeof document !== 'undefined') {

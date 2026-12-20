@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The HTML of the studio clock in its own browser window: its styles, the clock SVG and a small script that turns
+ * The HTML (HyperText Markup Language) of the studio clock in its own browser window: its styles, the clock SVG (Scalable Vector Graphics) and a small script that turns
  * the hands.
  *
- * Why: the separate window has no access to the app's CSS and modules, so the page writes the whole document into
+ * Why: the separate window has no access to the app's CSS (Cascading Style Sheets) and modules, so the page writes the whole document into
  * it. The styles follow the meter skins (Ward-Beck and McCurdy). A separate file, because the template is long and
  * has no other job.
  *

@@ -3,10 +3,10 @@
  * The DOMAINS of the console (its buckets: INPUTS … LOGIC) and the SHAPE of each: an emblem built from simple parts, a
  * disc in the centre and a ring of petals, the way a broadcast network's gem is built. No two are alike.
  *
- * Why: user, 2026-12-19: "make each domain declare a shape of itself", "I want the domains to look like the CBC logo",
- * "I want that SVG in the sdp", "the applications on the machine should declare themselves", "it's sort of the top
+ * Why: user, 2026-12-19: "make each domain declare a shape of itself", "I want the domains to look like the CBC (Canadian Broadcasting Corporation) logo",
+ * "I want that SVG (Scalable Vector Graphics) in the sdp", "the applications on the machine should declare themselves", "it's sort of the top
  * level to other machines". The Tap holds the same table (Ward-Beck-Audio-Tap plugin/src/shape.rs: each application
- * declares its domain, and its flows' SDP carries the shape, a=x-wbs-shape); the two must stay alike
+ * declares its domain, and its flows' SDP (Session Description Protocol) carries the shape, a=x-wbs-shape); the two must stay alike
  * (tools/check-domains.mjs compares them).
  * Used by: src/app/lower-unit-switcher.ts (each bucket's key wears its shape).
  */

@@ -2,15 +2,15 @@
 /**
  * Loads the XTM-4 meter DSP (meter-dsp.wasm) and calls it for each audio block.
  *
- * Why: the meter's ballistics (VU, PPM, dBFS, LUFS, phase) run faster in WebAssembly than in JavaScript, and the
- * calls make no garbage. A separate file, because it is the only file that knows the WASM exports and memory layout.
- * When the WASM does not load, the engine uses the JavaScript DSP.
+ * Why: the meter's ballistics (VU (Volume Unit), PPM (Peak Programme Meter), dBFS, LUFS, phase) run faster in WebAssembly than in JavaScript, and the
+ * calls make no garbage. A separate file, because it is the only file that knows the WASM (WebAssembly) exports and memory layout.
+ * When the WASM does not load, the engine uses the JavaScript DSP (Digital Signal Processing).
  *
  * Used by: src/audio/audio-engine.ts; src/audio/engine/types.ts imports WasmDspResult.
  */
 
 /**
- * The values of one processed block. Levels are in dB (dBFS, dBu, LUFS) unless the name says otherwise.
+ * The values of one processed block. Levels are in decibels (dBFS, dBu, LUFS (Loudness Units relative to Full Scale)) unless the name says otherwise.
  *
  * Why: the caller gives one object and process() fills it, so that each block makes no new object.
  */
@@ -25,7 +25,7 @@ export interface WasmDspResult {
   dbfsB: number;
   dbfsSum: number;
   dbfsDiff: number;
-  /** True peak in dBTP, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
+  /** True peak in decibels true peak, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
   tpA: number;
   tpB: number;
   lufsM: number;
@@ -117,14 +117,14 @@ export class WasmDspEngine {
     return this.isLoaded && this.instance !== null;
   }
 
-  /** Sets the sample rate, the reference level (dB) and the peak trim (dB) in the DSP. Why: the DSP needs them before the first block. */
+  /** Sets the sample rate, the reference level (decibels) and the peak trim (decibels) in the DSP. Why: the DSP needs them before the first block. */
   public init(sampleRate: number, refLevelDb: number, peakTrim: number): void {
     if (this.initDspFn) {
       this.initDspFn(sampleRate, refLevelDb, peakTrim);
     }
   }
 
-  /** Sets the reference level (dB), analog or digital. Why: the user changes the meter's reference. */
+  /** Sets the reference level (decibels), analog or digital. Why: the user changes the meter's reference. */
   public setRefLevel(refLevelDb: number, isDigital: boolean = false): void {
     if (this.setRefLevelFn) {
       this.setRefLevelFn(refLevelDb, isDigital ? 1 : 0);
@@ -138,7 +138,7 @@ export class WasmDspEngine {
     }
   }
 
-  /** Sets the PPM's peak sensitivity trim (dB). Why: the user changes it in the drawer. */
+  /** Sets the PPM's peak sensitivity trim (decibels). Why: the user changes it in the drawer. */
   public setPeakTrim(trimDb: number): void {
     if (this.setPeakTrimFn) {
       this.setPeakTrimFn(trimDb);
@@ -152,7 +152,7 @@ export class WasmDspEngine {
     }
   }
 
-  /** Sets the VU needle's natural frequency `f0` (Hz) and damping `zeta`. Why: the user selects the VU ballistics. */
+  /** Sets the VU needle's natural frequency `f0` (hertz) and damping `zeta`. Why: the user selects the VU ballistics. */
   public setVuBallistics(f0: number, zeta: number): void {
     if (this.setVuBallisticsFn) {
       this.setVuBallisticsFn(f0, zeta);

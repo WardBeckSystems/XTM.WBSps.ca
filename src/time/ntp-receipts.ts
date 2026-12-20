@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Makes the receipts of the time check from real answers only: the NTP log of the Tap (GET /api/ntp, from chrony) or
+ * Makes the receipts of the time check from real answers only: the NTP (Network Time Protocol) log of the Tap (GET /api/ntp, from chrony) or
  * the Date header of this page's web server.
  *
- * Why: before (issue #95), each receipt named an NRC stratum-1 server and said LOCKED, but the values came from a
+ * Why: before (issue #95), each receipt named an NRC (National Research Council Canada time service) stratum-1 server and said LOCKED, but the values came from a
  * HEAD to the page or from random numbers. A receipt now names the server that answered and has only the values that
  * the answer gave. A separate file, because it has no network and no state: the NTP service fetches, this file maps,
  * and tools/check-ntp-receipts.mjs tests it in Node.
@@ -11,7 +11,7 @@
  * Rules:
  * - A Tap receipt: server, stratum, offset and jitter from chrony. LOCKED only when chrony is synchronized, else
  *   UNSYNCED. An NRC server (time.nrc.ca, time.chu.nrc.ca, or one of their addresses) is marked `nrc`.
- * - An HTTP receipt: the page host, COARSE, no stratum. The Date header has 1 s steps, so the offset is ±500 ms.
+ * - An HTTP (HyperText Transfer Protocol) receipt: the page host, COARSE, no stratum. The Date header has 1 s steps, so the offset is ±500 milliseconds.
  * - The id is the server and the time of the answer. Two fetches of the same Tap receipt give the same id.
  *
  * Used by: ntp-service.ts.
@@ -26,7 +26,7 @@ const NRC_NAMES: Record<string, string> = {
 };
 
 /**
- * Gives a chrony duration ("+845us", "-2.472ms", "1032.5s", "12ns") in ms, or null when there is none.
+ * Gives a chrony duration ("+845us", "-2.472ms", "1032.5s", "12ns") in milliseconds, or null when there is none.
  *
  * Why: the Tap gives the offset, the delay and the jitter as chrony writes them.
  */
@@ -96,15 +96,15 @@ export function tapReceipts(api: any): NtpReceipt[] {
 }
 
 /**
- * Gives the receipt of an HTTP check: the HEAD went out at `t1` and came back at `t4` (wall ms), and the server's Date
- * header said `serverEpoch` (ms, whole seconds).
+ * Gives the receipt of an HTTP check: the HEAD went out at `t1` and came back at `t4` (wall milliseconds), and the server's Date
+ * header said `serverEpoch` (milliseconds, whole seconds).
  *
  * Why: with no Tap, the page's own web server is the only clock the page can ask. The receipt says so: the page host,
  * COARSE, 1 s steps.
  */
 export function httpDateReceipt(host: string, t1: number, t4: number, serverEpoch: number): NtpReceipt {
   const rtt = Math.max(0, t4 - t1);
-  // The Date header drops the ms: the server time is within [serverEpoch, serverEpoch + 1000). Take the middle.
+  // The Date header drops the milliseconds: the server time is within [serverEpoch, serverEpoch + 1000). Take the middle.
   const offset = serverEpoch + 500 - (t1 + rtt / 2);
   return {
     id: `${host}@${t4}`,
