@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:84113dd4-c0c6-5f6c-b586-3b223628f72d",
+  "serialNumber": "urn:uuid:957b39ff-28ac-5a63-901b-8651204c5a11",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-20T07:39:06Z",
+    "timestamp": "2026-12-20T07:45:36Z",
     "tools": [
       {
         "vendor": "Ward-Beck Systems",
@@ -14,10 +14,10 @@
       }
     ],
     "component": {
-      "bom-ref": "root:XTM.WBSps.ca@26.12.20",
+      "bom-ref": "root:XTM.WBSps.ca@26.12.20-2",
       "type": "application",
       "name": "XTM.WBSps.ca",
-      "version": "26.12.20",
+      "version": "26.12.20-2",
       "licenses": [
         {
           "license": {
@@ -32,11 +32,11 @@
           "url": "https://github.com/WardBeckSystems/XTM.WBSps.ca"
         }
       ],
-      "purl": "pkg:github/WardBeckSystems/XTM.WBSps.ca@6194f263566fe33ac3dbdfa551c60be4a393ca7b",
+      "purl": "pkg:github/WardBeckSystems/XTM.WBSps.ca@930412a0a2b1e22e4ddc12c2fe7fa28c3e0e777e",
       "properties": [
         {
           "name": "git:commit",
-          "value": "6194f263566fe33ac3dbdfa551c60be4a393ca7b"
+          "value": "930412a0a2b1e22e4ddc12c2fe7fa28c3e0e777e"
         }
       ]
     }
@@ -1023,10 +1023,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:github/WardBeckSystems/M460-Router.WBSps.ca@4bf6dd5c1b9e60f1046841d8060a52f1cfe3183c",
+      "bom-ref": "pkg:github/WardBeckSystems/M460-Router.WBSps.ca@f2f6882c6f21bb798783e54fdb92b2a6fc1394de",
       "type": "library",
       "name": "M460-Router.WBSps.ca",
-      "version": "4bf6dd5c1b9e",
+      "version": "f2f6882c6f21",
       "scope": "required",
       "properties": [
         {
@@ -1039,10 +1039,10 @@
         },
         {
           "name": "git:commit",
-          "value": "4bf6dd5c1b9e60f1046841d8060a52f1cfe3183c"
+          "value": "f2f6882c6f21bb798783e54fdb92b2a6fc1394de"
         }
       ],
-      "purl": "pkg:github/WardBeckSystems/M460-Router.WBSps.ca@4bf6dd5c1b9e60f1046841d8060a52f1cfe3183c",
+      "purl": "pkg:github/WardBeckSystems/M460-Router.WBSps.ca@f2f6882c6f21bb798783e54fdb92b2a6fc1394de",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2115,10 +2115,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:github/WardBeckSystems/M752C-Studio-Clock.WBSps.ca@9182171f2af9488b5954b153fc9623564c5b50cb",
+      "bom-ref": "pkg:github/WardBeckSystems/M752C-Studio-Clock.WBSps.ca@8a3a8b98018303312fe2d544243b9ac11667097d",
       "type": "library",
       "name": "Studio-Clock.WBSps.ca",
-      "version": "9182171f2af9",
+      "version": "8a3a8b980183",
       "scope": "required",
       "properties": [
         {
@@ -2131,10 +2131,10 @@
         },
         {
           "name": "git:commit",
-          "value": "9182171f2af9488b5954b153fc9623564c5b50cb"
+          "value": "8a3a8b98018303312fe2d544243b9ac11667097d"
         }
       ],
-      "purl": "pkg:github/WardBeckSystems/M752C-Studio-Clock.WBSps.ca@9182171f2af9488b5954b153fc9623564c5b50cb",
+      "purl": "pkg:github/WardBeckSystems/M752C-Studio-Clock.WBSps.ca@8a3a8b98018303312fe2d544243b9ac11667097d",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2367,10 +2367,10 @@
       ]
     },
     {
-      "bom-ref": "pkg:github/WardBeckSystems/Ward-Beck-OBS-Plugin@71ab81e42e913260696a55be8db1f21abbc5313c",
+      "bom-ref": "pkg:github/WardBeckSystems/Ward-Beck-OBS-Plugin@40b4c02ec56b814c7e5695eefd1928d82019ff17",
       "type": "library",
       "name": "Ward-Beck-OBS-Plugin",
-      "version": "71ab81e42e91",
+      "version": "40b4c02ec56b",
       "scope": "required",
       "properties": [
         {
@@ -2383,10 +2383,10 @@
         },
         {
           "name": "git:commit",
-          "value": "71ab81e42e913260696a55be8db1f21abbc5313c"
+          "value": "40b4c02ec56b814c7e5695eefd1928d82019ff17"
         }
       ],
-      "purl": "pkg:github/WardBeckSystems/Ward-Beck-OBS-Plugin@71ab81e42e913260696a55be8db1f21abbc5313c",
+      "purl": "pkg:github/WardBeckSystems/Ward-Beck-OBS-Plugin@40b4c02ec56b814c7e5695eefd1928d82019ff17",
       "externalReferences": [
         {
           "type": "vcs",
@@ -6918,7 +6918,7 @@
       ]
     },
     {
-      "ref": "root:XTM.WBSps.ca@26.12.20",
+      "ref": "root:XTM.WBSps.ca@26.12.20-2",
       "dependsOn": [
         "@asamuzakjp/css-color@5.1.11",
         "@asamuzakjp/dom-selector@7.1.1",
@@ -7018,7 +7018,7 @@
         "pkg:github/WardBeckSystems/M457-PreMix.WBSps.ca@c981a7b374e577ff758119eee4ffec79a5cfa290",
         "pkg:github/WardBeckSystems/M458S-Signal-Presence.WBSps.ca@9fbbf4286a296f46df447d876bc48939f0ff3181",
         "pkg:github/WardBeckSystems/M459S-SONIC.WBSps.ca@0d5743e81f7cfb56eb2f68cdefbe7ec9e2701647",
-        "pkg:github/WardBeckSystems/M460-Router.WBSps.ca@4bf6dd5c1b9e60f1046841d8060a52f1cfe3183c",
+        "pkg:github/WardBeckSystems/M460-Router.WBSps.ca@f2f6882c6f21bb798783e54fdb92b2a6fc1394de",
         "pkg:github/WardBeckSystems/M462-Filters.WBSps.ca@3542d20bbe4fc28bb295d9c2d6d5d604450307d5",
         "pkg:github/WardBeckSystems/M462P-Parametric-EQ.WBSps.ca@41ba8b97e6b5641141bf44bd754556d3a4deb087",
         "pkg:github/WardBeckSystems/M464V-Variable-Filter.WBSps.ca@b913dd754d2940d4ee6585569fd4990bdbcd1aed",
@@ -7042,7 +7042,7 @@
         "pkg:github/WardBeckSystems/M718P-Paging-Router.WBSps.ca@fc2e524767ebc7ab796ef46f40ece09bb0e080a9",
         "pkg:github/WardBeckSystems/M748L-Cart-Library.WBSps.ca@e368e013a9722e97d81c9e7e46ab1d57746cb89e",
         "pkg:github/WardBeckSystems/M749S-Statebase.WBSps.ca@8fc7b5d15746715cda7fb2348519d92506267d50",
-        "pkg:github/WardBeckSystems/M752C-Studio-Clock.WBSps.ca@9182171f2af9488b5954b153fc9623564c5b50cb",
+        "pkg:github/WardBeckSystems/M752C-Studio-Clock.WBSps.ca@8a3a8b98018303312fe2d544243b9ac11667097d",
         "pkg:github/WardBeckSystems/M752G-LTC.WBSps.ca@5d187669a9581c5d94827b51847f4d2b44bda9a1",
         "pkg:github/WardBeckSystems/M752U-Timer.WBSps.ca@a2cd076b9358cdc54a5638e1d653b889fe40f803",
         "pkg:github/WardBeckSystems/M775-WebRTC.WBSps.ca@a29bfe8f93b7155a8aaff231a418bb19476a3d5d",
@@ -7066,7 +7066,7 @@
         "pkg:github/WardBeckSystems/Rosetta.WBSps.ca@0179b7c8e2c9f97bc277fd64953856b62ddf93b5",
         "pkg:github/WardBeckSystems/Status.WBSps.ca@711022d995f58b012c56590ec41b950d99e2be76",
         "pkg:github/WardBeckSystems/Time-Frame.WBSps.ca@8d663919e57977687be2213ab9ddf5bf4ce025a1",
-        "pkg:github/WardBeckSystems/Ward-Beck-OBS-Plugin@71ab81e42e913260696a55be8db1f21abbc5313c",
+        "pkg:github/WardBeckSystems/Ward-Beck-OBS-Plugin@40b4c02ec56b814c7e5695eefd1928d82019ff17",
         "pkg:github/WardBeckSystems/X700-MXL-Explorer.WBSps.ca@eed7e9910421cab245616fa65d92c1b84abc5a27",
         "postcss@8.5.33",
         "punycode@2.3.1",
@@ -7238,7 +7238,7 @@
       "dependsOn": []
     },
     {
-      "ref": "xtm.wbsps.ca@26.12.20",
+      "ref": "xtm.wbsps.ca@26.12.20-2",
       "dependsOn": [
         "@types/js-yaml@4.0.9",
         "assemblyscript@0.28.20",

@@ -1,8 +1,8 @@
 # Software Bill of Materials (SBOM) — XTM.WBSps.ca
 
-- **Version:** `26.12.20`
+- **Version:** `26.12.20-2`
 - **License:** `Apache-2.0`
-- **Generated (UTC):** `2026-12-20T07:39:06Z`
+- **Generated (UTC):** `2026-12-20T07:45:36Z`
 - **Format:** CycloneDX 1.5 (`sbom.cdx.json`)
 - **Total Components:** `180`
 
@@ -170,7 +170,7 @@
 | `Loop-Player.WBSps.ca` | `59ac18150452` | `UNSPECIFIED` |
 | `Loudness.WBSps.ca` | `99e3461bed46` | `UNSPECIFIED` |
 | `LTC.WBSps.ca` | `5d187669a958` | `UNSPECIFIED` |
-| `M460-Router.WBSps.ca` | `4bf6dd5c1b9e` | `UNSPECIFIED` |
+| `M460-Router.WBSps.ca` | `f2f6882c6f21` | `UNSPECIFIED` |
 | `Matrix-Mixer.WBSps.ca` | `8f827bc3c486` | `UNSPECIFIED` |
 | `Microphones.Like.audio` | `91874794c1f0` | `UNSPECIFIED` |
 | `MIDI.WBSps.ca` | `f063084c4a50` | `UNSPECIFIED` |
@@ -209,7 +209,7 @@
 | `Statebase.WBSps.ca` | `8fc7b5d15746` | `UNSPECIFIED` |
 | `Status.WBSps.ca` | `711022d995f5` | `UNSPECIFIED` |
 | `Stream-Deck.WBSps.ca` | `c3488e63022a` | `UNSPECIFIED` |
-| `Studio-Clock.WBSps.ca` | `9182171f2af9` | `UNSPECIFIED` |
+| `Studio-Clock.WBSps.ca` | `8a3a8b980183` | `UNSPECIFIED` |
 | `Time-Frame.WBSps.ca` | `8d663919e579` | `UNSPECIFIED` |
 | `Timer.WBSps.ca` | `a2cd076b9358` | `UNSPECIFIED` |
 | `Touch-Panel-Builder.WBSps.ca` | `1ccde98b3326` | `UNSPECIFIED` |
@@ -218,6 +218,6 @@
 | `Variable-Filter.WBSps.ca` | `b913dd754d29` | `UNSPECIFIED` |
 | `Visualizers.WBSps.ca` | `e4813cd38382` | `UNSPECIFIED` |
 | `VU.WBSps.ca` | `76de78de1df6` | `UNSPECIFIED` |
-| `Ward-Beck-OBS-Plugin` | `71ab81e42e91` | `UNSPECIFIED` |
+| `Ward-Beck-OBS-Plugin` | `40b4c02ec56b` | `UNSPECIFIED` |
 | `WebRouter` | `43d8373f2d7c` | `UNSPECIFIED` |
 | `WebRTC.WBSps.ca` | `a29bfe8f93b7` | `UNSPECIFIED` |
