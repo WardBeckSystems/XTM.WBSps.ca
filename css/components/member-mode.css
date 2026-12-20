@@ -4,4 +4,5 @@
    no footer or side bars to console real estate"). The same parts a popped-out window leaves out (popout.css). */
 html.xtm-clean :is(#auxDrawer, #xtmSidebar, #pwaInstallBanner, .apk-side, .footer-view-menu) { display: none !important; }
 html.xtm-clean .meter-stack { --apk-side-w: 0px !important; }
-html.xtm-clean, html.xtm-clean body { cursor: none; }
+/* the pointer always shows, also on the clean screen (user, 2026-12-19: "sometimes my mouse goes away between the
+   modules on the background", "the mouse shall always be on top"): no cursor: none here */
