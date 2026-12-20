@@ -17,8 +17,8 @@ import { dirname, resolve } from 'node:path';
 import { placementListing } from './tools/placement-listing-plugin.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'));
-const APP_VERSION = pkg.version || '1.0.0';
+const packageJson = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'));
+const APP_VERSION = packageJson.version || '1.0.0';
 const BANNER = '/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */';
 
 /** Escapes a script for an inline <script>: a "</script" in a string would end the element early. */
@@ -32,18 +32,18 @@ const inlineSafe = (code: string): string => code.replace(/<\/(script)/gi, '<\\/
 const inlineTapPage = (): Plugin => ({
   name: 'wbs-inline-tap-page',
   enforce: 'post',
-  generateBundle(_opts, bundle) {
+  generateBundle(_outputOptions, bundle) {
     const page = bundle['tap.html'];
     if (!page || page.type !== 'asset') return;
     let html = String(page.source);
     for (const [name, item] of Object.entries(bundle)) {
-      const ref = new RegExp(`<script[^>]*src="[^"]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*></script>`);
-      const css = new RegExp(`<link[^>]*href="[^"]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`);
-      if (item.type === 'chunk' && ref.test(html)) {
-        html = html.replace(ref, () => `<script type="module">${inlineSafe(item.code)}</script>`);
+      const scriptPattern = new RegExp(`<script[^>]*src="[^"]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*></script>`);
+      const stylesheetPattern = new RegExp(`<link[^>]*href="[^"]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`);
+      if (item.type === 'chunk' && scriptPattern.test(html)) {
+        html = html.replace(scriptPattern, () => `<script type="module">${inlineSafe(item.code)}</script>`);
         delete bundle[name];
-      } else if (item.type === 'asset' && name.endsWith('.css') && css.test(html)) {
-        html = html.replace(css, () => `<style>${String(item.source).replace(/<\/(style)/gi, '<\\/$1')}</style>`);
+      } else if (item.type === 'asset' && name.endsWith('.css') && stylesheetPattern.test(html)) {
+        html = html.replace(stylesheetPattern, () => `<style>${String(item.source).replace(/<\/(style)/gi, '<\\/$1')}</style>`);
         delete bundle[name];
       }
     }
@@ -59,7 +59,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(APP_VERSION),
     __BUILD_STAMP__: JSON.stringify(APP_VERSION),
   },
-  // public/ holds the full XTM's files (the service worker, the pictures): none belongs in the Tap page.
+  // public/ holds the full XTM's (Ward-Beck XTM console) files (the service worker, the pictures): none belongs in the Tap page.
   publicDir: false,
   plugins: [inlineTapPage(), placementListing(__dirname)],
   build: {
@@ -73,7 +73,7 @@ export default defineConfig({
     rollupOptions: {
       input: { tap: resolve(__dirname, 'tap.html') },
       // A face that reaches src/audio/engine/inserts.ts (as the RX-8's picker did, through WebRouter receiver.ts →
-      // ams81.ts → src/modules/insert-rack.ts) would load the module DSP (wbs-web-dsp.wasm) when it is imported. The
+      // ams81.ts → src/modules/insert-rack.ts) would load the module DSP (Digital Signal Processing, wbs-web-dsp.wasm) when it is imported. The
       // Tap page plays no audio, so the audio engine counts as free of side effects here and drops out when unused.
       treeshake: { moduleSideEffects: (id: string) => !/[\\/]src[\\/]audio[\\/]/.test(id) },
       output: { codeSplitting: false, postBanner: BANNER },

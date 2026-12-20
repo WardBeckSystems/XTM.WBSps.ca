@@ -33,10 +33,10 @@ import type {
 export class XtmModel {
   public power: boolean = true;
   public mode: VisualizerMode = 'A';
-  public prevMode: VisualizerMode = 'A';
+  public previousMode: VisualizerMode = 'A';
 
-  public a: XtmModeStateA = { src: 0, lvl: 64 }; // lvl 64 = +4 dBu (0 VU (Volume Unit) standard reference)
-  public d: XtmModeStateD = { src: 1, lvl: 42 }; // lvl 42 = -18 dBFS (0 VU standard reference)
+  public a: XtmModeStateA = { src: 0, lvl: 64 }; // level step 64 = +4 decibels unloaded (0 VU (Volume Unit) standard reference)
+  public d: XtmModeStateD = { src: 1, lvl: 42 }; // level step 42 = -18 decibels full scale (0 VU standard reference)
   public s: XtmModeStateS = { pair: [1] };       // S1..S4 (1 kHz, pink noise, 400 hertz, sweep)
   public selectedInput: number = 1;             // 1..4 (the selector switch of the hardware)
   /** True while the lit selector key comes from an assigned input (input-assign.ts), not from the mode. */
@@ -45,7 +45,7 @@ export class XtmModel {
   public mcAttenuatorStep: number = 15;         // 0..30 (the McCurdy 31-step attenuator; step 15 = -20 decibels outer / 0 decibels inner)
 
   public hp: number = 0;   // 0 = HP OUT, 1 = HP IN (80 hertz rumble cut)
-  public term: number = 0; // 0 = TERM HZ, 1 = TERM LZ (600 ohm load)
+  public term: number = 0; // 0 = `TERM HZ` (high impedance), 1 = `TERM LZ` (600 ohm load)
 
   /** The screen of the SET mode: HP (the filter) or TERM (the termination). */
   public set: XtmModeStateSet = { scr: 'HP' };
@@ -62,7 +62,7 @@ export class XtmModel {
     return typeof document !== 'undefined' && document.body?.classList.contains('theme-mxl') ? 'mxl_square' : this.style;
   }
   /** Sets the selected meter face. Why: the user and a profile select the face. */
-  public set meterStyle(v: MeterStyle) { this.style = v; }
+  public set meterStyle(style: MeterStyle) { this.style = style; }
   public dialLamp: string = 'amber';
   public dialBg: string = 'auto';
   public ppmLamp: string = 'unlit';
@@ -71,13 +71,13 @@ export class XtmModel {
   public artMode: string = 'svg';
   public vfdMetric: string = 'lufs';
 
-  /** True when the dual-meter view is locked (DUAL MTR). */
+  /** True when the dual-meter view is locked (`DUAL MTR`). */
   public isLockedExpanded: boolean = false;
   public autoRange: boolean = false;
 
   /** The message that the display shows for a short time, or null. */
   public flashMsg: string | null = null;
-  /** Why the meters have no source: 'NO INPUT' or 'MIC BLOCKED'; null with a source. Not saved. Why: the screen shows it (#162). */
+  /** Why the meters have no source: `NO INPUT` or `MIC BLOCKED`; null with a source. Not saved. Why: the screen shows it (#162). */
   public noInput: string | null = null;
   public flashTimer: any = null;
   /** True while no audio comes in. The display then shows 'WardBeck'. */
@@ -85,11 +85,11 @@ export class XtmModel {
 
   /** The tone calibration levels: -60 dBFS to 0 dBFS in 1 decibels steps. */
   public toneCalLevels: number[] = (() => {
-    const arr: number[] = [];
-    for (let i = -60; i <= 0; i++) {
-      arr.push(i);
+    const levelSteps: number[] = [];
+    for (let stepDecibels = -60; stepDecibels <= 0; stepDecibels++) {
+      levelSteps.push(stepDecibels);
     }
-    return arr;
+    return levelSteps;
   })();
   public toneCalIdx: number = 42; // default: -18 dBFS (the 0 VU standard reference alignment)
 
@@ -97,29 +97,29 @@ export class XtmModel {
   public onChange: ((model: XtmModel) => void) | null = null;
 
   /**
-   * The router's POD-33, which the app connects here. TEST GEN (mode S) controls it.
+   * The router's POD-33, which the app connects here. `TEST GEN` (mode S) controls it.
    *
    * Why: the XTM-4 has no tone or calibration of its own. In mode S, SOURCE steps the POD-33's frequency and ▲/▼ its
    * level, on the POD-33 output that plays.
    */
-  public pod33: { read: () => { freq: number; levelDb: number } | null; set: (p: { freq?: number; levelDb?: number }) => void } | null = null;
+  public pod33: { read: () => { freq: number; levelDb: number } | null; set: (change: { freq?: number; levelDb?: number }) => void } | null = null;
 
   /** Gives the POD-33's frequency and level as 8 characters ('POD-33  ' without a POD-33). Why: mode S shows it on the display. */
   private pod33Text(): string {
     const st = this.pod33?.read();
     if (!st) return 'POD-33  ';
-    const f = st.freq === 1000 ? '1k' : st.freq ? String(st.freq) : 'OFF';
-    const l = st.levelDb <= -100 ? 'OFF' : (st.levelDb > 0 ? '+' : '') + st.levelDb + 'dB';
-    const t = f + ' ' + l;
-    return (t.length > 8 ? t.replace('dB', '') : t).padEnd(8).substring(0, 8);
+    const frequencyText = st.freq === 1000 ? '1k' : st.freq ? String(st.freq) : 'OFF';
+    const levelText = st.levelDb <= -100 ? 'OFF' : (st.levelDb > 0 ? '+' : '') + st.levelDb + 'dB';
+    const text = frequencyText + ' ' + levelText;
+    return (text.length > 8 ? text.replace('dB', '') : text).padEnd(8).substring(0, 8);
   }
 
   /** Steps the POD-33's level by 1 decibels (-40 decibels to 0 decibels) and shows it. Why: ▲/▼ in mode S. */
-  private stepPod33(dir: 1 | -1): void {
+  private stepPod33(direction: 1 | -1): void {
     const st = this.pod33?.read();
     if (!st) return;
-    const levelDb = Math.max(-40, Math.min(0, Math.round(st.levelDb) + dir));
-    this.pod33!.set({ levelDb });
+    const levelDecibels = Math.max(-40, Math.min(0, Math.round(st.levelDb) + direction));
+    this.pod33!.set({ levelDb: levelDecibels });
     this.flash(this.pod33Text());
   }
 
@@ -131,27 +131,27 @@ export class XtmModel {
   }
 
   /** Gives the level in decibels of a level index (index 60 = 0 decibels). Why: the firmware keeps levels as indexes 0..90. */
-  public lvlDb(idx: number): number {
-    return idx - 60;
+  public lvlDb(levelIndex: number): number {
+    return levelIndex - 60;
   }
 
   /** Gives a level index as 3 characters: sign and two digits ('+04', '-18', ' 00'). Why: the display has 8 characters. */
-  public lvlChars(idx: number): string {
-    const db = this.lvlDb(idx);
-    const sign = db > 0 ? '+' : (db < 0 ? '-' : ' ');
-    const abs = Math.abs(db);
-    const str = abs < 10 ? '0' + abs : '' + abs;
-    return sign + str;
+  public levelCharacters(levelIndex: number): string {
+    const decibels = this.lvlDb(levelIndex);
+    const sign = decibels > 0 ? '+' : (decibels < 0 ? '-' : ' ');
+    const magnitude = Math.abs(decibels);
+    const digits = magnitude < 10 ? '0' + magnitude : '' + magnitude;
+    return sign + digits;
   }
 
   /** Shows `msg` on the display for `durationMs` (default 1200 milliseconds). Why: each key shows what it changed, as the hardware does. */
-  public flash(msg: string, durationMs: number = 1200): void {
-    this.flashMsg = msg;
+  public flash(message: string, durationMilliseconds: number = 1200): void {
+    this.flashMsg = message;
     if (this.flashTimer) clearTimeout(this.flashTimer);
     this.flashTimer = setTimeout(() => {
       this.flashMsg = null;
       this.notify();
-    }, durationMs);
+    }, durationMilliseconds);
   }
 
   /**
@@ -173,17 +173,17 @@ export class XtmModel {
     }
 
     if (this.mode === 'A') {
-      const src = 'A' + this.a.src;
-      const termCh = this.term ? 'z' : ' ';
-      const lvlStr = this.lvlChars(this.a.lvl);
-      const hpCh = this.hp ? 'f' : ' ';
-      return src + termCh + lvlStr + hpCh;
+      const sourceText = 'A' + this.a.src;
+      const terminationCharacter = this.term ? 'z' : ' ';
+      const levelText = this.levelCharacters(this.a.lvl);
+      const highPassCharacter = this.hp ? 'f' : ' ';
+      return sourceText + terminationCharacter + levelText + highPassCharacter;
     }
 
     if (this.mode === 'D') {
-      const lvlStr = this.lvlChars(this.d.lvl);
-      const hpCh = this.hp ? 'f' : ' ';
-      return 'SYS ' + lvlStr + hpCh;
+      const levelText = this.levelCharacters(this.d.lvl);
+      const highPassCharacter = this.hp ? 'f' : ' ';
+      return 'SYS ' + levelText + highPassCharacter;
     }
 
     if (this.mode === 'S') return this.pod33Text();
@@ -194,26 +194,26 @@ export class XtmModel {
   /** Gives the source and its sensitivity as 8 characters ('A1 +4dB '). Why: the views show the input sensitivity. */
   public getInputSensText(): string {
     if (this.mode === 'A') {
-      const src = 'A' + this.a.src;
-      const db = this.lvlDb(this.a.lvl);
-      const sens = (db >= 0 ? '+' : '') + db + 'dB';
-      return (src + ' ' + sens).padEnd(8).substring(0, 8);
+      const sourceText = 'A' + this.a.src;
+      const decibels = this.lvlDb(this.a.lvl);
+      const sens = (decibels >= 0 ? '+' : '') + decibels + 'dB';
+      return (sourceText + ' ' + sens).padEnd(8).substring(0, 8);
     }
     if (this.mode === 'D') {
-      const db = this.lvlDb(this.d.lvl);
-      const sens = (db >= 0 ? '+' : '') + db + 'dB';
+      const decibels = this.lvlDb(this.d.lvl);
+      const sens = (decibels >= 0 ? '+' : '') + decibels + 'dB';
       return ('SYS ' + sens).padEnd(8).substring(0, 8);
     }
     if (this.mode === 'S') return this.pod33Text();
     return 'A1 +4dB ';
   }
 
-  /** MODE key: steps A (CARD IN) → D (SYST OUT) → S (POD-33) → A. In SET, it goes back to the mode before. Why: the MODE key of the hardware. */
+  /** MODE key: steps A (`CARD IN`) → D (`SYST OUT`) → S (POD-33) → A. In SET, it goes back to the mode before. Why: the MODE key of the hardware. */
   public pressMode(): void {
     this.inputAssigned = false;
     if (!this.power) return;
     if (this.mode === 'SET') {
-      this.mode = this.prevMode;
+      this.mode = this.previousMode;
     } else {
       if (this.mode === 'A') {
         this.mode = 'D';
@@ -234,12 +234,12 @@ export class XtmModel {
   public holdMode(): void {
     if (!this.power) return;
     if (this.mode !== 'SET') {
-      this.prevMode = this.mode;
+      this.previousMode = this.mode;
       this.mode = 'SET';
       this.set.scr = 'HP';
       this.flash('SETUP   ');
     } else {
-      this.mode = this.prevMode;
+      this.mode = this.previousMode;
     }
     this.saveEEPROM();
     this.notify();
@@ -291,23 +291,23 @@ export class XtmModel {
     this.notify();
   }
 
-  /** Selects INPUT 1-4: 1 and 2 = mode A sources, 3 = mode D, 4 = mode S. Why: the INPUT keys (the router's MTR 1-4). */
-  public setInput(inputNum: number): void {
+  /** Selects INPUT 1-4: 1 and 2 = mode A sources, 3 = mode D, 4 = mode S. Why: the INPUT keys (the router's `MTR 1-4` meter feeds). */
+  public setInput(inputNumber: number): void {
     if (!this.power) return;
-    this.selectedInput = inputNum;
-    if (inputNum === 1) {
+    this.selectedInput = inputNumber;
+    if (inputNumber === 1) {
       this.mode = 'A';
       this.a.src = 0;
       this.flash('INPUT 1');
-    } else if (inputNum === 2) {
+    } else if (inputNumber === 2) {
       this.mode = 'A';
       this.a.src = 1;
       this.flash('INPUT 2');
-    } else if (inputNum === 3) {
+    } else if (inputNumber === 3) {
       this.mode = 'D';
       this.d.src = 1;
       this.flash('INPUT 3');
-    } else if (inputNum === 4) {
+    } else if (inputNumber === 4) {
       this.mode = 'S';
       this.s.pair[0] = 1;
       this.flash('INPUT 4');
@@ -329,9 +329,9 @@ export class XtmModel {
    * Sets the sensitivity to 0 decibels (Ctrl-click on the sensitivity knob).
    *
    * Why: the user needs a fast way back to the reference. The result is:
-   * - CARD IN / SYST OUT: the sensitivity goes to 0 decibels.
+   * - `CARD IN` / `SYST OUT`: the sensitivity goes to 0 decibels.
    * - McCurdy: the attenuator goes to the step that reads 0 decibels on its scale.
-   * - TEST GEN: the POD-33 goes to its reference level (−18 dBFS = 0 VU, not full scale).
+   * - `TEST GEN`: the POD-33 goes to its reference level (−18 dBFS = 0 VU, not full scale).
    */
   public sensitivityToZero(): void {
     if (!this.power) return;
@@ -345,7 +345,7 @@ export class XtmModel {
     if (this.mode === 'A') this.a.lvl = 60;
     else if (this.mode === 'D') this.d.lvl = 60;
     else if (this.mode === 'S') { this.pod33?.set({ levelDb: -18 }); this.flash(this.getDisplayText()); }
-    if (this.mode === 'A' || this.mode === 'D') this.flash('SENS ' + this.lvlChars(60));
+    if (this.mode === 'A' || this.mode === 'D') this.flash('SENS ' + this.levelCharacters(60));
     this.saveEEPROM();
     this.notify();
   }
@@ -385,44 +385,44 @@ export class XtmModel {
    *
    * Why: a knob or the API (Application Programming Interface) sets the level directly in decibels.
    */
-  public setSensitivityDb(db: number): void {
+  public setSensitivityDb(decibels: number): void {
     if (!this.power) return;
-    const clampedDb = Math.max(-60, Math.min(30, db));
-    const lvl = Math.max(0, Math.min(90, Math.round(clampedDb + 60)));
-    this.a.lvl = lvl;
-    this.d.lvl = lvl;
+    const clampedDecibels = Math.max(-60, Math.min(30, decibels));
+    const level = Math.max(0, Math.min(90, Math.round(clampedDecibels + 60)));
+    this.a.lvl = level;
+    this.d.lvl = level;
 
-    if (clampedDb > 10 && this.mcRangeMode === 'outer') {
+    if (clampedDecibels > 10 && this.mcRangeMode === 'outer') {
       this.mcRangeMode = 'inner';
-    } else if (clampedDb < -30 && this.mcRangeMode === 'inner') {
+    } else if (clampedDecibels < -30 && this.mcRangeMode === 'inner') {
       this.mcRangeMode = 'outer';
     }
 
     if (this.mcRangeMode === 'inner') {
-      const step = (clampedDb - (-30)) / 2;
+      const step = (clampedDecibels - (-30)) / 2;
       this.mcAttenuatorStep = Math.max(0, Math.min(30, Math.round(step)));
     } else if (this.mcRangeMode === 'outer') {
-      const step = (clampedDb - (-50)) / 2;
+      const step = (clampedDecibels - (-50)) / 2;
       this.mcAttenuatorStep = Math.max(0, Math.min(30, Math.round(step)));
     }
 
-    this.flash('SENS ' + this.lvlChars(lvl));
+    this.flash('SENS ' + this.levelCharacters(level));
     this.saveEEPROM();
     this.notify();
   }
 
   /** Sets the levels of A and D from the McCurdy range and attenuator, and shows the result. Why: the McCurdy controls set the same levels. */
   public applyMccurdySensitivity(): void {
-    const db = this.getMcCurdySensitivityDb();
-    const lvl = Math.max(0, Math.min(90, Math.round(db + 60)));
-    this.a.lvl = lvl;
-    this.d.lvl = lvl;
+    const decibels = this.getMcCurdySensitivityDb();
+    const level = Math.max(0, Math.min(90, Math.round(decibels + 60)));
+    this.a.lvl = level;
+    this.d.lvl = level;
     if (this.mcRangeMode === 'cal') {
       this.flash('CAL +4dBu');
     } else {
       const modeLabel = this.mcRangeMode === 'outer' ? 'OUT' : 'IN ';
-      const dbStr = (db > 0 ? '+' : '') + db;
-      this.flash(`${modeLabel} ${dbStr}dB`);
+      const decibelsText = (decibels > 0 ? '+' : '') + decibels;
+      this.flash(`${modeLabel} ${decibelsText}dB`);
     }
     this.saveEEPROM();
     this.notify();
@@ -448,10 +448,10 @@ export class XtmModel {
       else this.term = 1;
     } else if (this.mode === 'A') {
       if (this.a.lvl > 0) this.a.lvl--;
-      this.flash('SENS ' + this.lvlChars(this.a.lvl));
+      this.flash('SENS ' + this.levelCharacters(this.a.lvl));
     } else if (this.mode === 'D') {
       if (this.d.lvl > 0) this.d.lvl--;
-      this.flash('SENS ' + this.lvlChars(this.d.lvl));
+      this.flash('SENS ' + this.levelCharacters(this.d.lvl));
     } else if (this.mode === 'S') {
       this.stepPod33(-1);
     }
@@ -459,7 +459,7 @@ export class XtmModel {
     this.notify();
   }
 
-  /** ▲ key: in SET, HP IN or TERM HZ; in A and D, 1 decibels more; in S, the POD-33 1 decibels more; McCurdy: one attenuator step up. Why: the ▲ key of the hardware. */
+  /** ▲ key: in SET, `HP IN` or `TERM HZ`; in A and D, 1 decibels more; in S, the POD-33 1 decibels more; McCurdy: one attenuator step up. Why: the ▲ key of the hardware. */
   public pressUp(): void {
     if (!this.power) return;
     const isMc = typeof document !== 'undefined' && (document.body?.classList.contains('theme-mccurdy') || document.body?.classList.contains('theme-mccurdy-dark'));
@@ -479,10 +479,10 @@ export class XtmModel {
       else this.term = 0;
     } else if (this.mode === 'A') {
       if (this.a.lvl < 90) this.a.lvl++;
-      this.flash('SENS ' + this.lvlChars(this.a.lvl));
+      this.flash('SENS ' + this.levelCharacters(this.a.lvl));
     } else if (this.mode === 'D') {
       if (this.d.lvl < 90) this.d.lvl++;
-      this.flash('SENS ' + this.lvlChars(this.d.lvl));
+      this.flash('SENS ' + this.levelCharacters(this.d.lvl));
     } else if (this.mode === 'S') {
       this.stepPod33(1);
     }
@@ -503,7 +503,7 @@ export class XtmModel {
     return 4;
   }
 
-  /** Toggles DUAL MTR / QUAD MTR and gives the new state. Why: the user locks the dual-meter view. */
+  /** Toggles `DUAL MTR` / `QUAD MTR` and gives the new state. Why: the user locks the dual-meter view. */
   public toggleLockedExpanded(): boolean {
     this.isLockedExpanded = !this.isLockedExpanded;
     this.flash(this.isLockedExpanded ? 'DUAL MTR' : 'QUAD MTR');
@@ -525,7 +525,7 @@ export class XtmModel {
   public saveEEPROM(): void {
     try {
       const state = {
-        mode: this.mode === 'SET' ? this.prevMode : this.mode,
+        mode: this.mode === 'SET' ? this.previousMode : this.mode,
         a: this.a,
         d: this.d,
         s: this.s,
@@ -560,39 +560,39 @@ export class XtmModel {
     try {
       const saved = localStorage.getItem('wbs_xtm4_eeprom');
       if (saved) {
-        const obj = JSON.parse(saved);
-        if (obj.mode) this.mode = this.prevMode = obj.mode;
-        if (obj.a) this.a = Object.assign(this.a, obj.a);
-        if (obj.d) this.d = Object.assign(this.d, obj.d);
-        if (obj.s) this.s = Object.assign(this.s, obj.s);
-        if (obj.hp !== undefined) this.hp = obj.hp;
-        if (obj.term !== undefined) this.term = obj.term;
-        if (obj.meterStyle) {
-          if (obj.meterStyle === 'sifam') this.meterStyle = 'fisam';
-          else if (obj.meterStyle === 'simpson' || obj.meterStyle === 'pimsom') this.meterStyle = 'pimson';
-          else this.meterStyle = obj.meterStyle;
+        const savedState = JSON.parse(saved);
+        if (savedState.mode) this.mode = this.previousMode = savedState.mode;
+        if (savedState.a) this.a = Object.assign(this.a, savedState.a);
+        if (savedState.d) this.d = Object.assign(this.d, savedState.d);
+        if (savedState.s) this.s = Object.assign(this.s, savedState.s);
+        if (savedState.hp !== undefined) this.hp = savedState.hp;
+        if (savedState.term !== undefined) this.term = savedState.term;
+        if (savedState.meterStyle) {
+          if (savedState.meterStyle === 'sifam') this.meterStyle = 'fisam';
+          else if (savedState.meterStyle === 'simpson' || savedState.meterStyle === 'pimsom') this.meterStyle = 'pimson';
+          else this.meterStyle = savedState.meterStyle;
         }
-        if (obj.selectedInput) this.selectedInput = obj.selectedInput;
-        if (obj.mcRangeMode) this.mcRangeMode = obj.mcRangeMode;
-        if (typeof obj.mcAttenuatorStep === 'number') this.mcAttenuatorStep = obj.mcAttenuatorStep;
-        if (obj.dialLamp) this.dialLamp = obj.dialLamp;
-        if (obj.dialBg) this.dialBg = obj.dialBg;
-        if (obj.ppmLamp) this.ppmLamp = obj.ppmLamp;
-        if (obj.ppmDialBg) this.ppmDialBg = obj.ppmDialBg;
-        if (obj.ppmStyle) this.ppmStyle = obj.ppmStyle;
-        if (typeof obj.isLockedExpanded === 'boolean') this.isLockedExpanded = obj.isLockedExpanded;
-        if (typeof obj.autoRange === 'boolean') this.autoRange = obj.autoRange;
+        if (savedState.selectedInput) this.selectedInput = savedState.selectedInput;
+        if (savedState.mcRangeMode) this.mcRangeMode = savedState.mcRangeMode;
+        if (typeof savedState.mcAttenuatorStep === 'number') this.mcAttenuatorStep = savedState.mcAttenuatorStep;
+        if (savedState.dialLamp) this.dialLamp = savedState.dialLamp;
+        if (savedState.dialBg) this.dialBg = savedState.dialBg;
+        if (savedState.ppmLamp) this.ppmLamp = savedState.ppmLamp;
+        if (savedState.ppmDialBg) this.ppmDialBg = savedState.ppmDialBg;
+        if (savedState.ppmStyle) this.ppmStyle = savedState.ppmStyle;
+        if (typeof savedState.isLockedExpanded === 'boolean') this.isLockedExpanded = savedState.isLockedExpanded;
+        if (typeof savedState.autoRange === 'boolean') this.autoRange = savedState.autoRange;
         if (typeof localStorage !== 'undefined' && localStorage.getItem('wbs_xtm4_tone_cal_dbfs_v3') !== 'true') {
           this.toneCalIdx = this.toneCalLevels.indexOf(-18);
           localStorage.setItem('wbs_xtm4_tone_cal_dbfs_v3', 'true');
           this.saveEEPROM();
-        } else if (typeof obj.toneCalLevel === 'number') {
-          const idx = this.toneCalLevels.indexOf(obj.toneCalLevel);
-          if (idx >= 0) this.toneCalIdx = idx;
-        } else if (obj.toneCalIdx !== undefined && obj.toneCalIdx >= 0 && obj.toneCalIdx < this.toneCalLevels.length) {
-          this.toneCalIdx = obj.toneCalIdx;
+        } else if (typeof savedState.toneCalLevel === 'number') {
+          const toneIndex = this.toneCalLevels.indexOf(savedState.toneCalLevel);
+          if (toneIndex >= 0) this.toneCalIdx = toneIndex;
+        } else if (savedState.toneCalIdx !== undefined && savedState.toneCalIdx >= 0 && savedState.toneCalIdx < this.toneCalLevels.length) {
+          this.toneCalIdx = savedState.toneCalIdx;
         }
-        if (obj.vfdMetric) this.vfdMetric = obj.vfdMetric;
+        if (savedState.vfdMetric) this.vfdMetric = savedState.vfdMetric;
       }
     } catch (_) {}
   }

@@ -32,7 +32,7 @@ export const CHECKS: Check[] = [
 export const LOG_WORDS: Record<CheckName, RegExp | null> = { tap: null, sap: /\bSAP\b|Discovery|announce/i, ptp: /PTP|apk|setcap|319|320/i, sip: /\bSIP\b/i, mxl: /MXL|SPITTER|shm|flow/i };
 
 /** One SETUP: its title, why, and the commands ([what it does, the command]). */
-export interface Setup { title: string; why: string; cmds: [string, string][] }
+export interface Setup { title: string; why: string; commands: [string, string][] }
 
 /**
  * SETUP on each check: its part of the deployment guide. Each part gives a few lines of why, then the commands
@@ -42,7 +42,7 @@ export const SETUP: Record<CheckName, Setup> = {
   tap: {
     title: "TAP API · RUN THE TAP",
     why: "One TAP per machine owns port 8467. Native: a systemd user service. Docker: the container shares the host network, your PipeWire / Pulse sockets, /dev/shm/mxl, the D-Bus system socket and /dev/snd, and runs as your desktop user, not root. Needs a desktop session with PipeWire (pipewire-pulse) or PulseAudio.",
-    cmds: [
+    commands: [
       ["Native install (systemd user service)", "linux/install.sh"],
       ["Docker Compose: build and start", "git clone --recursive https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap.git\ncd Ward-Beck-Audio-Tap\nmkdir -p /dev/shm/mxl\nexport UID GID=$(id -g)\ndocker compose up -d --build"],
       ["Docker run (the same, by hand)", "docker build -t ward-beck-audio-tap:latest .\nU=$(id -u); G=$(id -g)\ndocker run -d --name wbs-tap --restart unless-stopped \\\n  --network host --user $U:$G --group-add audio \\\n  --security-opt apparmor=unconfined \\\n  -e XDG_RUNTIME_DIR=/run/user/$U \\\n  -e PULSE_SERVER=unix:/run/user/$U/pulse/native \\\n  -e PIPEWIRE_RUNTIME_DIR=/run/user/$U \\\n  -e MQTT_HOST=127.0.0.1 -e MQTT_PORT=1883 -e AOIP_PTP_MODE=mqtt \\\n  -v /run/user/$U/pulse:/run/user/$U/pulse \\\n  -v /run/user/$U/pipewire-0:/run/user/$U/pipewire-0 \\\n  -v /dev/shm/mxl:/dev/shm/mxl \\\n  -v /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \\\n  --device /dev/snd \\\n  ward-beck-audio-tap:latest"],
@@ -56,7 +56,7 @@ export const SETUP: Record<CheckName, Setup> = {
   sap: {
     title: "SAP · STREAMS ANNOUNCED ON THE NETWORK",
     why: "Receive-only joins on unprivileged ports: 239.255.255.255:9875 and 224.2.127.254:9875 (AES67 / RAVENNA / Dante-AES67 sessions: name, address, channels, encoding, PTP leader and domain). Dante / RAVENNA / NMOS names come from the host's Avahi over D-Bus (in Docker: the D-Bus socket mount and apparmor=unconfined). 0 sessions: not on the audio VLAN, or IGMP snooping with no querier.",
-    cmds: [
+    commands: [
       ["One interface only (many Docker / veth interfaces: Linux allows 20 joins per socket)", "AOIP_IFACE=<the audio NIC's IP>"],
       ["What the TAP hears", "curl -s 127.0.0.1:8467/api/aoip/multicast | python3 -m json.tool | head -60"],
       ["Avahi running?", "systemctl status avahi-daemon"],
@@ -66,7 +66,7 @@ export const SETUP: Record<CheckName, Setup> = {
   ptp: {
     title: "PTP · THE PASSIVE WAY",
     why: "By default the TAP does not touch the PTP network: no ports 319 / 320, no join, no packets. It reads the clocks the APK PTP containers already decode, from the retained MQTT topic APK.audio/System/Gui/Discovered/ptp, and reports Dante (PTPv1), AES67 / RAVENNA (PTPv2) and gPTP leaders, flagging contested domains. \"Broker down\": no MQTT broker at MQTT_HOST:MQTT_PORT, or the APK PTP containers are not running. AOIP_PTP_MODE=sockets listens on the wire instead: privileged ports, see FIX.",
-    cmds: [
+    commands: [
       ["Passive (the default)", "AOIP_PTP_MODE=mqtt MQTT_HOST=127.0.0.1 MQTT_PORT=1883 AOIP_PTP_TOPIC=APK.audio/System/Gui/Discovered/ptp"],
       ["Is the source there?", "mosquitto_sub -h 127.0.0.1 -t 'APK.audio/System/Gui/Discovered/ptp' -C 1 | python3 -m json.tool | head -40"],
     ],
@@ -74,7 +74,7 @@ export const SETUP: Record<CheckName, Setup> = {
   sip: {
     title: "SIP · MULTICAST SIP",
     why: "Receive-only on 224.0.1.75:5060: REGISTER / OPTIONS / answers, counted by method and sender. Needs only host networking.",
-    cmds: [
+    commands: [
       ["One interface only", "AOIP_IFACE=<the audio NIC's IP>"],
       ["What the TAP hears", "curl -s 127.0.0.1:8467/api/aoip/multicast | python3 -m json.tool | grep -A12 '\"sip\"'"],
     ],
@@ -82,7 +82,7 @@ export const SETUP: Record<CheckName, Setup> = {
   mxl: {
     title: "MXL · SHARED MEMORY AND THE CBC TEST SET",
     why: "EBU DMF / MXL domains live in /dev/shm/mxl, shared with the CBC containers. /dev/shm is cleared at every reboot: make the folder again before the TAP starts. The CBC test set (the red modules) publishes into /dev/shm/mxl/domain_1; the TAP's Ward-Beck Test Signals are cross-published there. Its images come from ghcr.io/cbcrc and are linux/amd64 only. POWER on the TEST GENERATOR runs the same scripts.",
-    cmds: [
+    commands: [
       ["The MXL folder (after every reboot)", "mkdir -p /dev/shm/mxl"],
       ["CBC test set: start / stop", "./start-mxl-demo.sh\n./stop-mxl-demo.sh"],
       ["What the TAP sees", "curl -s 127.0.0.1:8467/api/mxl | python3 -m json.tool | head -40"],

@@ -18,7 +18,7 @@ import type { WbsConsoleConfiguration } from './config-types';
 export function applyConsoleSection(configuration: WbsConsoleConfiguration, model: XtmModel): void {
   if (configuration.console) {
     if (typeof configuration.console.power === 'boolean') model.power = configuration.console.power;
-    if (configuration.console.mode) model.mode = model.prevMode = configuration.console.mode;
+    if (configuration.console.mode) model.mode = model.previousMode = configuration.console.mode;
     if (configuration.console.meterStyle) model.meterStyle = configuration.console.meterStyle;
     if (configuration.console.dialLamp) model.dialLamp = configuration.console.dialLamp;
     if (configuration.console.vfdMetric) model.vfdMetric = configuration.console.vfdMetric;

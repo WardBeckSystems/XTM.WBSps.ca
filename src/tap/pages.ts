@@ -21,31 +21,31 @@ const pageOf = (bay: HTMLElement): number => +(bay.querySelector<HTMLElement>('[
  *
  * Why: main.ts calls it once, after the racks are built.
  */
-export function initRackKeys(stage: HTMLElement, nav: HTMLElement, racks: Rack[]): void {
+export function initialiseRackKeys(stage: HTMLElement, navigation: HTMLElement, racks: Rack[]): void {
   /** The tab that shows now. */
   const current = () => +(stage.dataset.rackPage || 0);
   /** Draws one key for each tab; a tab is named by the racks on it. Hidden when one tab holds all. */
   const draw = () => {
     const pages = Math.max(1, +(stage.dataset.rackPages || 1));
-    nav.hidden = pages < 2;
+    navigation.hidden = pages < 2;
     document.body.classList.toggle('tap-has-keys', pages > 1);
-    const names = Array.from({ length: pages }, (_, p) => racks.filter((r) => pageOf(r.bay) === p).map((r) => r.name).join(' · ') || `BUCKET ${p + 1}`);
-    const html = names.map((n, p) => `<button type="button" class="wbs-key tap-key" data-tap-page="${p}" aria-pressed="${p === current()}">${n}</button>`).join('');
-    if (nav.innerHTML !== html) nav.innerHTML = html;
-    nav.querySelectorAll<HTMLButtonElement>('[data-tap-page]').forEach((b) => b.classList.toggle('active', +b.dataset.tapPage! === current()));
+    const names = Array.from({ length: pages }, (_, page) => racks.filter((rack) => pageOf(rack.bay) === page).map((rack) => rack.name).join(' · ') || `BUCKET ${page + 1}`);
+    const html = names.map((rackNames, page) => `<button type="button" class="wbs-key tap-key" data-tap-page="${page}" aria-pressed="${page === current()}">${rackNames}</button>`).join('');
+    if (navigation.innerHTML !== html) navigation.innerHTML = html;
+    navigation.querySelectorAll<HTMLButtonElement>('[data-tap-page]').forEach((button) => button.classList.toggle('active', +button.dataset.tapPage! === current()));
   };
   /** Shows the tab of the rack named by the address (#cbc), if any. */
   const fromHash = () => {
-    const r = racks.find((x) => `#${x.hash}` === location.hash.toLowerCase());
-    if (r) { showRackPage(stage, pageOf(r.bay)); requestAnimationFrame(draw); }
+    const rack = racks.find((candidate) => `#${candidate.hash}` === location.hash.toLowerCase());
+    if (rack) { showRackPage(stage, pageOf(rack.bay)); requestAnimationFrame(draw); }
   };
-  nav.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tap-page]');
-    if (!b) return;
-    const p = +b.dataset.tapPage!;
-    showRackPage(stage, p);
-    const r = racks.find((x) => pageOf(x.bay) === p);
-    history.replaceState(null, '', r && p > 0 ? `#${r.hash}` : location.pathname + location.search);
+  navigation.addEventListener('click', (clickEvent) => {
+    const button = (clickEvent.target as HTMLElement).closest<HTMLButtonElement>('[data-tap-page]');
+    if (!button) return;
+    const page = +button.dataset.tapPage!;
+    showRackPage(stage, page);
+    const rack = racks.find((candidate) => pageOf(candidate.bay) === page);
+    history.replaceState(null, '', rack && page > 0 ? `#${rack.hash}` : location.pathname + location.search);
     requestAnimationFrame(draw);
   });
   stage.addEventListener('rack-pages', () => { draw(); fromHash(); });

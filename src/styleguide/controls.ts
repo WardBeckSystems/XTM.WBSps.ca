@@ -33,7 +33,7 @@ import { keyRefused } from '../views/xtm/lib/refused-key';
 import { stepHtml, paintStep, type StepOpt } from '../views/xtm/lib/dot-step';
 import { openDotKeyboard } from '../views/xtm/lib/dot-keyboard';
 import { renderDotMatrix } from '../views/xtm/lib/dot-matrix';
-import { renderSevenSeg } from '../views/xtm/lib/seven-seg';
+import { renderSevenSegment } from '../views/xtm/lib/seven-seg';
 import { maskingTape } from '../modules/masking-tape';
 import { PG_CAP, installPgDefs } from '../modules/pg-fader';
 import { SQVU_DEFS, squareVuSvg } from '../modules/square-vu';
@@ -65,7 +65,7 @@ const THEMES: [string, string, string[]][] = [
   ['leitch', 'LEITCHclocks.com', ['theme-leitch']],
 ];
 /** All the theme classes. Why: a theme change removes each of them first. */
-const ALL_THEME_CLASSES = THEMES.flatMap(([, , c]) => c);
+const ALL_THEME_CLASSES = THEMES.flatMap(([, , themeClasses]) => themeClasses);
 
 /** One row of the library. Why: the table draws each control from one of these. */
 interface Row {
@@ -78,11 +78,11 @@ interface Row {
 }
 
 /** Wraps SVG (Scalable Vector Graphics) that is drawn in the app's own coordinates. refit() fits it to its drawing when it is on the page. Why: the parts are not drawn at 0,0. */
-const fit = (inner: string, h = 90) => `<svg class="cl-fit" style="height:${h}px" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const fit = (inner: string, height = 90) => `<svg class="cl-fit" style="height:${height}px" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 /** Puts a piece of module face behind a part. Why: the theme's plate must show behind the control. */
-const plate = (inner: string, w = 0) => `<div class="wbs-mod cl-plate"${w ? ` style="--wbs-mod-w:${w}px;--wbs-mod-max:${w}px"` : ''}>${inner}</div>`;
+const plate = (inner: string, width = 0) => `<div class="wbs-mod cl-plate"${width ? ` style="--wbs-mod-w:${width}px;--wbs-mod-max:${width}px"` : ''}>${inner}</div>`;
 /** The options of the setting-ring demo. */
-const stepOpts: StepOpt[] = [['vu', 'VU'], ['ppm', 'PPM'], ['din', 'DIN']];
+const stepOptions: StepOpt[] = [['vu', 'VU'], ['ppm', 'PPM'], ['din', 'DIN']];
 
 /** The groups of the library and their rows. Why: the table shows the controls by kind. */
 const GROUPS: [string, Row[]][] = [
@@ -103,7 +103,7 @@ const GROUPS: [string, Row[]][] = [
       css: 'css/components/insert-rack.css (.ir-push)', builder: "panelHtml() kind:'push' src/modules/insert-rack.ts", states: 'red · white · black; pressed' },
     { name: 'Intercom talk key + LED', demo: `<div class="coms-mod cl-row"><button class="ir-push coms-key active cl-abs" style="width:30px;height:30px"><i class="coms-led"></i></button><button class="ir-push coms-key coms-key-white cl-abs" style="width:30px;height:30px"><i class="coms-led"></i></button></div>`,
       css: 'COMS.WBSps.ca/web/coms.css (.coms-key, .coms-led)', builder: 'COMS.WBSps.ca/web/index.ts', states: 'black · white cap; pressed = red LED' },
-    { name: 'Square lamp key', demo: `<div class="cl-row">${['red', 'green', 'amber'].map((c) => `<button class="ir-led ir-led-${c} ir-led-sq lit" style="width:22px;height:22px"></button><button class="ir-led ir-led-${c} ir-led-sq" style="width:22px;height:22px"></button>`).join('')}</div>`,
+    { name: 'Square lamp key', demo: `<div class="cl-row">${['red', 'green', 'amber'].map((colour) => `<button class="ir-led ir-led-${colour} ir-led-sq lit" style="width:22px;height:22px"></button><button class="ir-led ir-led-${colour} ir-led-sq" style="width:22px;height:22px"></button>`).join('')}</div>`,
       css: 'insert-rack.css (.ir-led-sq)', builder: "panelHtml() kind:'led' square; LTC, MXL", states: 'red · green · amber × lit; .ir-pulse' },
     { name: 'M470 lamp key', demo: `<div class="cl-row"><button class="mf-key ir-led ir-led-sq ir-led-green lit"><b>ON</b></button><button class="mf-key ir-led ir-led-sq ir-led-amber lit"><b>PRE</b></button><button class="mf-key ir-led ir-led-sq ir-led-amber"><b>PST</b></button></div>`,
       css: 'Faders.WBSps.ca/web/faders.css (.mf-key)', builder: 'key() Faders.WBSps.ca/web/M470F.ts', states: 'green · amber × lit; disabled' },
@@ -117,13 +117,13 @@ const GROUPS: [string, Row[]][] = [
       css: 'css/components/discovery.css (.dv-sq)', builder: 'discovery-view.ts, bluetooth-view.ts', states: 'idle · live (green) · open (yellow)' },
     { name: 'Router crosspoint', demo: `<div class="cl-row"><button class="wr-matrix-btn" aria-pressed="false"><span class="wr-matrix-led"></span></button><button class="wr-matrix-btn connected" aria-pressed="true"><span class="wr-matrix-led"></span></button><button class="wr-matrix-btn connected wr-signal" aria-pressed="true"><span class="wr-matrix-led"></span></button></div>`,
       css: 'WebRouter/src/web-router.css (.wr-matrix-btn)', builder: 'outputCell() WebRouter/src/output-module.ts', states: 'open · connected · signal (red LED); aria-pressed = connected' },
-    { name: 'LED push button', demo: `<div class="wr-ams-btns">${[['A', ' wr-ams-preset'], ['B', ' wr-ams-preset active'], ['1/2', ' active'], ['3/4', '']].map(([t, c]) => `<button class="wr-ams-btn${c}"><span>${t}</span></button>`).join('')}</div>`,
+    { name: 'LED push button', demo: `<div class="wr-ams-btns">${[['A', ' wr-ams-preset'], ['B', ' wr-ams-preset active'], ['1/2', ' active'], ['3/4', '']].map(([text, extraClass]) => `<button class="wr-ams-btn${extraClass}"><span>${text}</span></button>`).join('')}</div>`,
       css: 'web-router.css (.wr-ams-btn)', builder: 'keys() WebRouter/src/rx8.ts, receiver.ts (S482, AMS-81)', states: 'always square · grey, red LED · yellow, white LED · active · flash on store' },
     { name: 'CH ON lamp key', demo: `<div class="cl-row"><button class="wr-chon lit"><span>ON</span></button><button class="wr-chon"><span>ON</span></button></div>`,
       css: 'web-router.css (.wr-chon)', builder: 'mixStrip() WebRouter/src/ams81.ts', states: 'lit · dark' },
     { name: 'M405 filter IN / OUT toggle', demo: fit(renderWbsM405FilterToggle(0, 0, true) + `<g transform="translate(60 0)">${renderWbsM405FilterToggle(0, 0, false)}</g>`, 70),
       css: 'inline SVG', builder: 'renderWbsM405FilterToggle() src/views/xtm/controls/wbs-m405-filter.ts', states: 'in · out' },
-    { name: 'McCurdy bat toggle', demo: fit(renderMcCurdyToggleSwitch({ angleDeg: -24 }) + `<g transform="translate(90 0)">${renderMcCurdyToggleSwitch({ angleDeg: 24 })}</g>`, 80),
+    { name: 'McCurdy bat toggle', demo: fit(renderMcCurdyToggleSwitch({ angleDegrees: -24 }) + `<g transform="translate(90 0)">${renderMcCurdyToggleSwitch({ angleDegrees: 24 })}</g>`, 80),
       css: 'inline SVG', builder: 'renderMcCurdyToggleSwitch() src/views/xtm/controls/mccurdy-toggle-switch.ts', states: 'MTR · CAL · MON' },
     { name: 'McCurdy range switch', demo: fit(renderMcCurdyRangeSwitch(0, 0, false) + `<g transform="translate(170 0)">${renderMcCurdyRangeSwitch(0, 0, true)}</g>`, 70),
       css: 'inline SVG', builder: 'renderMcCurdyRangeSwitch() src/views/xtm/controls/mccurdy-range-switch.ts', states: 'low · high' },
@@ -135,14 +135,14 @@ const GROUPS: [string, Row[]][] = [
       css: 'web-router.css (.wr-pan)', builder: 'ELMA_KNOB WebRouter/src/ams81.ts', states: '--rot angle' },
     { name: 'P&G fader', demo: (cell) => {
         installPgDefs();
-        cell.innerHTML = `<div class="pgf cl-pgf" style="--pos:.72"><span class="pgf-scale">${[[1, '+10'], [0.72, '0'], [0.4, '−20'], [0, '∞']].map(([a, l]) => `<b style="--at:${a}">${l}</b>`).join('')}</span><i class="pgf-slot"></i>${PG_CAP}<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0.72"></div>`;
-        const f = cell.querySelector<HTMLElement>('.pgf')!;
-        f.querySelector('input')!.addEventListener('input', (e) => f.style.setProperty('--pos', (e.target as HTMLInputElement).value));
+        cell.innerHTML = `<div class="pgf cl-pgf" style="--pos:.72"><span class="pgf-scale">${[[1, '+10'], [0.72, '0'], [0.4, '−20'], [0, '∞']].map(([position, label]) => `<b style="--at:${position}">${label}</b>`).join('')}</span><i class="pgf-slot"></i>${PG_CAP}<input type="range" class="pgf-range" min="0" max="1" step="0.001" value="0.72"></div>`;
+        const fader = cell.querySelector<HTMLElement>('.pgf')!;
+        fader.querySelector('input')!.addEventListener('input', (inputEvent) => fader.style.setProperty('--pos', (inputEvent.target as HTMLInputElement).value));
       },
       css: 'css/components/pg-fader.css (.pgf)', builder: 'PG_CAP + installPgDefs() src/modules/pg-fader.ts', states: '--pos 0…1 (drag it); on Ward-Beck.com the R2K taper, FULL and the REF line (--pgf-ref) in place of the dB figures' },
     { name: 'P&G fader cap, by tape colour', demo: (cell) => {
         installPgDefs();
-        cell.innerHTML = `<div class="cl-row">${['', 'masking', 'white', 'yellow', 'red', 'orange', 'green', 'blue', 'violet'].map((c) => `<div class="pgf cl-cap"${c ? ` data-cap="${c}"` : ''} title="${c || 'black (no tape colour)'}" style="--pos:.5"><i class="pgf-slot"></i>${PG_CAP}</div>`).join('')}</div>`;
+        cell.innerHTML = `<div class="cl-row">${['', 'masking', 'white', 'yellow', 'red', 'orange', 'green', 'blue', 'violet'].map((capColour) => `<div class="pgf cl-cap"${capColour ? ` data-cap="${capColour}"` : ''} title="${capColour || 'black (no tape colour)'}" style="--pos:.5"><i class="pgf-slot"></i>${PG_CAP}</div>`).join('')}</div>`;
       },
       css: 'css/components/pg-fader.css (.pgf[data-cap])', builder: 'PG_CAP + pgCapAttr() src/modules/pg-fader.ts', states: 'black · masking · white (black line) · yellow · red · orange · green · blue · violet. Cupped sides, flat ends that fall sharply, three grooves each side, middle line 3 × a groove' },
     { name: 'AMS-81 fader strip', demo: `<div class="cl-ams">${mixStrip(0, false)}</div>`,
@@ -159,7 +159,7 @@ const GROUPS: [string, Row[]][] = [
   ['Lamps and LEDs', [
     { name: 'Panel LED', demo: `<div class="cl-row">${['red', 'green', 'amber'].map((c) => `<span class="ir-led ir-led-${c} lit cl-led"></span><span class="ir-led ir-led-${c} cl-led"></span>`).join('')}<span class="ir-led ir-led-green lit ir-pulse cl-led"></span></div>`,
       css: 'insert-rack.css (.ir-led)', builder: "panelHtml() kind:'led' src/modules/insert-rack.ts", states: 'red · green · amber × lit; .ir-pulse (1 PPS)' },
-    { name: 'Beat lamps', demo: `<div class="sz-mod cl-sz"><div class="sz-lamps">${[0, 1, 2, 3].map((i) => `<i data-sz-beat="${i}"${i === 0 ? ' class="sz-on"' : ''}><b>${i + 1}</b></i>`).join('')}</div></div>`,
+    { name: 'Beat lamps', demo: `<div class="sz-mod cl-sz"><div class="sz-lamps">${[0, 1, 2, 3].map((beat) => `<i data-sz-beat="${beat}"${beat === 0 ? ' class="sz-on"' : ''}><b>${beat + 1}</b></i>`).join('')}</div></div>`,
       css: 'Scanalyzers.WBSps.ca/web/scanalyzers.css (.sz-lamps)', builder: 'Scanalyzers.WBSps.ca/web/index.ts', states: 'off · amber · downbeat red' },
     { name: 'BPM lamp', demo: `<div class="cl-row"><span class="bpm-lamp lit-green"></span><span class="bpm-lamp"></span></div>`,
       css: 'css/components/bpm.css (.bpm-lamp)', builder: 'BpmModule src/views/bpm-module.ts', states: 'off · green' },
@@ -186,8 +186,8 @@ const GROUPS: [string, Row[]][] = [
       css: 'dot-name.css (.dm-key-alarm)', builder: 'keyRefused() / paintRefused() src/views/xtm/lib/refused-key.ts', states: 'TEST MODE over a key the Tap refused (409); goes when refused is null' },
     { name: 'Setting ring (BACK / NEXT)', demo: (cell) => {
         cell.innerHTML = plate(stepHtml('SCALE', 'cl'), 150);
-        const grp = cell.querySelector('.dm-step') ?? cell.firstElementChild!;
-        paintStep(grp, stepOpts, 'vu', (v) => ({ 'data-v': v }), true);
+        const group = cell.querySelector('.dm-step') ?? cell.firstElementChild!;
+        paintStep(group, stepOptions, 'vu', (value) => ({ 'data-v': value }), true);
       },
       css: 'dot-name.css (.dm-step)', builder: 'stepHtml() / paintStep() src/views/xtm/lib/dot-step.ts', states: 'red · green (lit)' },
     { name: 'Dot keyboard', demo: (cell) => {
@@ -197,22 +197,22 @@ const GROUPS: [string, Row[]][] = [
       css: 'dot-name.css (.dm-kbd)', builder: 'openDotKeyboard() src/views/xtm/lib/dot-keyboard.ts', states: 'click the screen: QWERTY of square white keys' },
     { name: 'Raw dot matrix', demo: fit(renderDotMatrix('WBS', 0, 0, 4, '#ff3b2f', 'rgba(255,59,47,.08)'), 40),
       css: '—', builder: 'renderDotMatrix() src/views/xtm/lib/dot-matrix.ts', states: 'any colour' },
-    { name: '7-segment digits', demo: fit(`<rect x="0" y="0" width="60" height="40" fill="#111"/>${renderSevenSeg('42', { x: 4, y: 4, w: 52, h: 32 })}`, 50),
+    { name: '7-segment digits', demo: fit(`<rect x="0" y="0" width="60" height="40" fill="#111"/>${renderSevenSegment('42', { left: 4, top: 4, width: 52, height: 32 })}`, 50),
       css: '—', builder: 'renderSevenSeg() src/views/xtm/lib/seven-seg.ts', states: 'two digits' },
   ]],
   ['Meters', [
     { name: 'Micro POD-22 bars', demo: (cell) => {
         cell.innerHTML = '<div class="cl-pod"></div>';
-        const p = new Pod22Micro(cell.firstElementChild as HTMLElement, ['L', 'R']);
+        const meter = new Pod22Micro(cell.firstElementChild as HTMLElement, ['L', 'R']);
         // Show a slow programme swell, only while the row is on screen (lazy off screen).
         let on = false;
-        const tick = (t: number) => {
+        const tick = (time: number) => {
           if (!on) return;
-          const a = -18 + 8 * Math.sin(t / 900), b = -20 + 9 * Math.sin(t / 700 + 1);
-          p.render({ power: true } as any, pairFrame({ rms: [a, b], peak: [a + 8, b + 7] }, 0, 1));
+          const levelLeft = -18 + 8 * Math.sin(time / 900), levelRight = -20 + 9 * Math.sin(time / 700 + 1);
+          meter.render({ power: true } as any, pairFrame({ rms: [levelLeft, levelRight], peak: [levelLeft + 8, levelRight + 7] }, 0, 1));
           requestAnimationFrame(tick);
         };
-        new IntersectionObserver(([e]) => { on = !!e?.isIntersecting; if (on) requestAnimationFrame(tick); }).observe(cell);
+        new IntersectionObserver(([entry]) => { on = !!entry?.isIntersecting; if (on) requestAnimationFrame(tick); }).observe(cell);
       },
       css: 'wbs-modules.css (svg.p22m)', builder: 'Pod22Micro / Pod22Rack8 POD22.WBSps.ca/web/pod22-micro.ts', states: 'segments lit live · peak' },
     { name: 'Square VU', demo: `${SQVU_DEFS}<div class="cl-sqvu">${squareVuSvg()}</div>`,
@@ -299,12 +299,12 @@ const PAGE_CSS = `
 
 /** Sets the viewBox of each fitted SVG to its drawing. Why: the parts are in the app's coordinates. A theme can draw them again, so a theme change calls it again. */
 function refit(root: ParentNode): void {
-  root.querySelectorAll<SVGSVGElement>('svg.cl-fit').forEach((s) => {
+  root.querySelectorAll<SVGSVGElement>('svg.cl-fit').forEach((svgElement) => {
     try {
-      const b = s.getBBox();
-      if (!b.width || !b.height) return;
-      s.setAttribute('viewBox', `${b.x - 2} ${b.y - 2} ${b.width + 4} ${b.height + 4}`);
-      s.style.width = `${(parseFloat(s.style.height) * (b.width + 4)) / (b.height + 4)}px`;
+      const box = svgElement.getBBox();
+      if (!box.width || !box.height) return;
+      svgElement.setAttribute('viewBox', `${box.x - 2} ${box.y - 2} ${box.width + 4} ${box.height + 4}`);
+      svgElement.style.width = `${(parseFloat(svgElement.style.height) * (box.width + 4)) / (box.height + 4)}px`;
     } catch { /* not rendered */ }
   });
 }
@@ -312,10 +312,10 @@ function refit(root: ParentNode): void {
 /** Puts the page in theme `mode`, marks its key and writes ?theme= into the URL (Uniform Resource Locator). Why: the user compares the controls in each theme. */
 function applyTheme(mode: string): void {
   document.body.classList.remove(...ALL_THEME_CLASSES);
-  const t = THEMES.find(([m]) => m === mode) ?? THEMES[0]!;
-  document.body.classList.add(...t[2]);
-  document.querySelectorAll<HTMLButtonElement>('.cl-theme').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === t[0])));
-  try { history.replaceState(null, '', `?theme=${t[0]}`); } catch { /* file: */ }
+  const theme = THEMES.find(([themeMode]) => themeMode === mode) ?? THEMES[0]!;
+  document.body.classList.add(...theme[2]);
+  document.querySelectorAll<HTMLButtonElement>('.cl-theme').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === theme[0])));
+  try { history.replaceState(null, '', `?theme=${theme[0]}`); } catch { /* file: */ }
   refit(document);
 }
 
@@ -325,25 +325,25 @@ function build(): void {
   style.textContent = PAGE_CSS;
   document.head.appendChild(style);
   const root = document.getElementById('cl-root')!;
-  const rows = GROUPS.map(([g, list]) => `<tr class="cl-grp"><th colspan="4">${esc(g)}</th></tr>` + list.map((r, i) => `<tr>
-      <td class="cl-name"><b>${esc(r.name)}</b></td>
-      <td class="cl-demo" data-cl="${esc(g)}|${i}">${typeof r.demo === 'string' ? r.demo : ''}</td>
-      <td class="cl-lib"><b>CSS</b> ${esc(r.css)}<br><b>Builder</b> ${esc(r.builder)}</td>
-      <td class="cl-states">${esc(r.states)}</td></tr>`).join('')).join('');
-  const live = LIVE_ONLY.map(([n, b]) => `<tr><td><b>${esc(n)}</b></td><td class="cl-demo"><i>live in the app</i></td><td class="cl-lib"><b>Builder</b> ${esc(b)}</td><td>drawn per frame</td></tr>`).join('');
-  root.innerHTML = `<div class="cl-head"><h1>XTM Control Library</h1>${THEMES.map(([m, n]) => `<button class="cl-theme" data-mode="${m}">${esc(n)}</button>`).join('')}</div>
+  const rows = GROUPS.map(([groupName, list]) => `<tr class="cl-grp"><th colspan="4">${esc(groupName)}</th></tr>` + list.map((row, rowIndex) => `<tr>
+      <td class="cl-name"><b>${esc(row.name)}</b></td>
+      <td class="cl-demo" data-cl="${esc(groupName)}|${rowIndex}">${typeof row.demo === 'string' ? row.demo : ''}</td>
+      <td class="cl-lib"><b>CSS</b> ${esc(row.css)}<br><b>Builder</b> ${esc(row.builder)}</td>
+      <td class="cl-states">${esc(row.states)}</td></tr>`).join('')).join('');
+  const live = LIVE_ONLY.map(([controlName, builder]) => `<tr><td><b>${esc(controlName)}</b></td><td class="cl-demo"><i>live in the app</i></td><td class="cl-lib"><b>Builder</b> ${esc(builder)}</td><td>drawn per frame</td></tr>`).join('');
+  root.innerHTML = `<div class="cl-head"><h1>XTM Control Library</h1>${THEMES.map(([themeMode, themeName]) => `<button class="cl-theme" data-mode="${themeMode}">${esc(themeName)}</button>`).join('')}</div>
     <table class="cl"><thead><tr><th>Name</th><th>Demo</th><th>Library</th><th>States</th></tr></thead><tbody>${rows}
     <tr class="cl-grp"><th colspan="4">Live only (canvas or per-frame paint)</th></tr>${live}</tbody></table>
     <p class="cl-note">Every demo is drawn by the app's own stylesheet and builders: change a control there and it changes here. A new control gets its row in src/styleguide/controls.ts.</p>`;
-  GROUPS.forEach(([g, list]) => list.forEach((r, i) => {
-    if (typeof r.demo === 'function') {
-      const cell = root.querySelector<HTMLElement>(`[data-cl="${CSS.escape(`${g}|${i}`)}"]`);
-      if (cell) try { r.demo(cell); } catch (e) { cell.textContent = `demo failed: ${(e as Error).message}`; }
+  GROUPS.forEach(([groupName, list]) => list.forEach((row, rowIndex) => {
+    if (typeof row.demo === 'function') {
+      const cell = root.querySelector<HTMLElement>(`[data-cl="${CSS.escape(`${groupName}|${rowIndex}`)}"]`);
+      if (cell) try { row.demo(cell); } catch (demoError) { cell.textContent = `demo failed: ${(demoError as Error).message}`; }
     }
   }));
-  root.querySelector('.cl-head')!.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.cl-theme');
-    if (b) applyTheme(b.dataset.mode!);
+  root.querySelector('.cl-head')!.addEventListener('click', (clickEvent) => {
+    const button = (clickEvent.target as HTMLElement).closest<HTMLButtonElement>('.cl-theme');
+    if (button) applyTheme(button.dataset.mode!);
   });
   let mode = new URLSearchParams(location.search).get('theme');
   if (!mode) try { mode = localStorage.getItem('xtm.mode'); } catch { /* private */ }

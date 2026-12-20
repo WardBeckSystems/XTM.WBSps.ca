@@ -34,7 +34,7 @@ import { BitSpitterSetPanel } from '../../Generators.WBSps.ca/web/views/bit-spit
 import { ArpeggioPanel } from '../../Generators.WBSps.ca/web/views/arpeggio-panel';
 import { CbcChecks } from './cbc-checks';
 import { CbcApps } from './cbc-apps';
-import { initRackKeys } from './pages';
+import { initialiseRackKeys } from './pages';
 import { mountSacnTapFace } from '../../Meter-sACN/web';
 
 /**
@@ -45,12 +45,12 @@ import { mountSacnTapFace } from '../../Meter-sACN/web';
 function boot(): void {
   installLocalNetworkFetch();
   const stage = document.getElementById('tapStage')!;
-  const set = new BitSpitterSetPanel(), arp = new ArpeggioPanel();
+  const set = new BitSpitterSetPanel(), arpeggio = new ArpeggioPanel();
   stage.innerHTML = `
     <div class="wbs-bay tap-bay" data-tap-rack="tap" aria-label="The TAP">
       <div class="wbs-contents" data-slot="tx8">${tx8Module(0)}</div>
       ${set.html()}
-      ${arp.html()}
+      ${arpeggio.html()}
       <div class="wbs-contents" data-slot="sound"></div>
       <div class="wbs-contents" data-slot="profile"></div>
       <div class="wbs-contents" data-slot="sacn"></div>
@@ -59,15 +59,15 @@ function boot(): void {
       <div class="wbs-contents" data-slot="checks"></div>
       <div class="wbs-contents" data-slot="cbc"></div>
     </div>`;
-  const slot = (k: string) => stage.querySelector<HTMLElement>(`[data-slot="${k}"]`)!;
+  const slot = (slotName: string) => stage.querySelector<HTMLElement>(`[data-slot="${slotName}"]`)!;
   const tapBay = stage.querySelector<HTMLElement>('[data-tap-rack="tap"]')!, cbcBay = stage.querySelector<HTMLElement>('[data-tap-rack="cbc"]')!;
   // One TX-8 (the first eight transmitters). It is not a group here: the page names its tabs (pages.ts).
-  const tx = slot('tx8').querySelector<HTMLElement>('[data-tx8-bank="0"]')!;
-  tx.removeAttribute('data-rack-group');
-  tx.removeAttribute('data-rack-group-name');
-  new Tx8(slot('tx8'), { banks: 1, shownBy: tx });
+  const transmitterBank = slot('tx8').querySelector<HTMLElement>('[data-tx8-bank="0"]')!;
+  transmitterBank.removeAttribute('data-rack-group');
+  transmitterBank.removeAttribute('data-rack-group-name');
+  new Tx8(slot('tx8'), { banks: 1, shownBy: transmitterBank });
   set.bind(tapBay);
-  arp.bind(tapBay);
+  arpeggio.bind(tapBay);
   new SoundFace(slot('sound'));
   new ProfileFace(slot('profile'));
   // METERS AS sACN: the SACN (Streaming Architecture for Control Networks) DMX (Digital Multiplex lighting control) OUTPUT key (user, 2026-12-19: "the tap should talk about this", "there should be a
@@ -76,7 +76,7 @@ function boot(): void {
   new CbcChecks(slot('checks'));
   new CbcApps(slot('cbc'));
   initRackRatio();
-  initRackKeys(stage, document.getElementById('tapKeys')!, [
+  initialiseRackKeys(stage, document.getElementById('tapKeys')!, [
     { bay: tapBay, name: 'TAP', hash: 'tap' },
     { bay: cbcBay, name: 'CBC', hash: 'cbc' },
   ]);
