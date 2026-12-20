@@ -33,10 +33,10 @@ export function applyFooterBuckets(): void {
   dispatchEvent(new Event('resize'));
 }
 
-/** Shows or hides one bucket on the footer. */
-function set(group: string, on: boolean): void {
+/** Shows or hides buckets on the footer. */
+function set(groups: string | string[], on: boolean): void {
   const h = hidden();
-  if (on) h.delete(group); else h.add(group);
+  for (const group of [groups].flat()) { if (on) h.delete(group); else h.add(group); }
   try { localStorage.setItem(KEY, JSON.stringify([...h])); } catch { /* storage blocked: for this page only */ }
   applyFooterBuckets();
 }
@@ -74,7 +74,16 @@ export function footerBucketsFace(body: HTMLElement): boolean {
     save.disabled = false;
     says.textContent = err ? `NOT SAVED: ${err}` : `SAVED TO ${name.toUpperCase()}`;
   });
-  keys.append(save);
+  // ALL / NONE (user, 2026-12-19: "All / None need toggle keys"): every bucket on, or every bucket off
+  const all = (on: boolean) => {
+    grid.querySelectorAll<HTMLElement>('[data-fb]').forEach((k) => { k.classList.toggle('lit', on); k.setAttribute('aria-pressed', String(on)); });
+    set(groups, on);
+  };
+  const allKey = Object.assign(document.createElement('button'), { type: 'button', className: 'wbs-key', textContent: 'ALL', title: 'Every bucket on the footer' });
+  const noneKey = Object.assign(document.createElement('button'), { type: 'button', className: 'wbs-key', textContent: 'NONE', title: 'No bucket on the footer' });
+  allKey.addEventListener('click', () => all(true));
+  noneKey.addEventListener('click', () => all(false));
+  keys.append(allKey, noneKey, save);
   body.append(keys, says);
   return true;
 }
