@@ -57,6 +57,24 @@ export interface FabricRow {
 /** GET /api/vrouter/fabric. */
 export interface FabricState { agent: string; ok: boolean; error: string | null; rows: FabricRow[] }
 
+/**
+ * The STATEBASE key of the monitors' yellow names: { "<receiver id>": "NAME" } (XTM#196). The `.names` rule of
+ * Statebase.WBSps.ca/web/statebase.ts shares it with every window and machine, and the whole-console .WBS carries it
+ * (scribble). The Tap keeps a copy too (`alias`, vrouter.json) for its own salvo names and the API; STATEBASE wins here.
+ */
+export const NAMES_KEY = 'xtm.vrouter.names';
+
+/** Gives the yellow names kept in STATEBASE ({} in a private window or with a bad value). */
+export function names(): Record<string, string> {
+  try {
+    const m = JSON.parse(localStorage.getItem(NAMES_KEY) || '{}');
+    return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+  } catch { return {}; }
+}
+
+/** Gives the yellow name of receiver `d`: STATEBASE's, else the Tap's alias, else ''. */
+export const nameOf = (d: VrDest): string => names()[d.id] || d.alias || '';
+
 /** The shared state: the last answers, and whether the Tap answered. */
 export const vr = {
   s: null as VrState | null,
@@ -91,6 +109,18 @@ export const vr = {
       vr.f = null;
     }
     vr.onChange();
+  },
+
+  /**
+   * Names monitor `id` ("" = no name): into STATEBASE (the want goes to every window), then to the Tap's alias. The
+   * name is what the Tap keeps: 8 characters, upper case.
+   */
+  async setName(id: string, name: string): Promise<void> {
+    const v = name.trim().toUpperCase().slice(0, 8);
+    const m = names();
+    if (v) m[id] = v; else delete m[id];
+    try { localStorage.setItem(NAMES_KEY, JSON.stringify(m)); } catch { /* this window only */ }
+    await vr.send({ alias: { id, name: v } });
   },
 
   /** POSTs a key to /api/vrouter (or /fabric). Keeps the answer; a refusal goes to `error` (a dot alarm). */

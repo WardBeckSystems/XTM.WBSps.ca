@@ -26,7 +26,7 @@ import { knobDragT, wheelT, type KnobRange } from '../../../src/modules/knob-dra
 import { knobSvg, installKnobDefs } from '../../../src/modules/insert-panel';
 import { registerApiHover, type ApiTarget } from '../../../src/app/api-hover';
 import { esc } from '../../../src/modules/wbs-module';
-import { vr, type VrDest, type VrState } from './vrouter';
+import { vr, nameOf, type VrDest, type VrState } from './vrouter';
 
 /** The bucket: its id (the address, #vrouter), its footer name and its place in the VIDEO drop-up. */
 export const bucket = { id: 'vrouter', title: 'VIDEO ROUTER', order: 40 };
@@ -52,8 +52,8 @@ function lit(el: Element | null, on: boolean, cls = 'active'): void {
   const a = String(on);
   if (el.getAttribute('aria-pressed') !== a) el.setAttribute('aria-pressed', a);
 }
-/** Gives the name a destination shows: its yellow name, else its label. */
-const destName = (d: VrDest) => d.alias || d.label;
+/** Gives the name a destination shows: its yellow name (STATEBASE, else the Tap's), else its label. */
+const destName = (d: VrDest) => nameOf(d) || d.label;
 
 /** The HTML of the bucket. Why: drawn once; `paint` fills it from each answer. */
 function html(): string {
@@ -154,7 +154,7 @@ class VideoRouter {
     if (t.closest('[data-vr-alias]') && s?.dest) {
       const d = s.dests.find((x) => x.id === s.dest);
       if (!d) return;
-      openDotKeyboard({ title: d.label, value: d.alias ?? '', max: 8, words: s.dests.map((x) => x.alias ?? '').filter(Boolean), done: (v) => vr.send({ alias: { id: d.id, name: v } }) });
+      openDotKeyboard({ title: d.label, value: nameOf(d), max: 8, words: s.dests.map(nameOf).filter(Boolean), done: (v) => { void vr.setName(d.id, v); } });
       return;
     }
     const src = t.closest<HTMLElement>('[data-vr-source]');

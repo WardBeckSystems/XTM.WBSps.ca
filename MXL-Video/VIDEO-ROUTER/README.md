@@ -38,9 +38,14 @@ Lazy: the receivers, flows and fabric are read only while a face asked in the la
 cd Ward-Beck-Audio-Tap && cargo test -p wbs-x-vrouter   # mock IS-04/IS-05 nodes and a mock fabrics agent
 ```
 
+## Names
+
+The monitors' yellow names live in STATEBASE (`xtm.vrouter.names`, `{"<receiver id>": "NAME"}`, shared with every
+window by the `.names` rule and carried by the whole-console `.WBS`); the crate's `vrouter.json` keeps a copy as
+`alias` for the API. A name set over the API alone shows until STATEBASE has one.
+
 ## Not yet
 
 - Typed schemas (`types.rs` + `tools/gen-types.mjs`): the web types are written by hand in `web/vrouter.ts`.
-- Monitor names live in the crate's `vrouter.json`, not yet in STATEBASE.
 
 Control elements after SPOG (routing-core take / salvo, Routes/Destinations, Routes/Schedule). Apache-2.0, © 2016 Tony Kuzub.
