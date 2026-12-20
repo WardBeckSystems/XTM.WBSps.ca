@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 #
-# member-build.sh: a member's own build (XTM#184): the XTM page and the Audio Tap with only the modules of a recipe.
+# member-build.sh: a member's own build (XTM (Ward-Beck XTM console) #184): the XTM page and the Audio Tap with only the modules of a recipe.
 #
 # The recipe (build.wbs.json, DOWNLOAD in PRESERVATIONALISTS ▸ BUILD; tools/member-recipe.mjs says the format) names
 # the buckets, modules, looks and languages. This script:
@@ -10,7 +10,7 @@
 #   2. builds the Tap with `cargo build --release --no-default-features --features vendors,core,<crates>` (the Tap's
 #      host/Cargo.toml [features]) into its own target folder (never the Tap's target/, which the running Tap uses),
 #      copies the binary to OUT/, and checks with `cargo tree` that no plugin crate outside the recipe is in it;
-#   3. runs tools/module-test.mjs --only <the chosen module repos> on the member page (no Tap API: the running Tap is
+#   3. runs tools/module-test.mjs --only <the chosen module repositories> on the member page (no Tap API (Application Programming Interface): the running Tap is
 #      the full one).
 #
 # Reads:   the recipe; the XTM's sources; the Tap's checkout ($WBS_TAP, default ../Ward-Beck-Audio-Tap)
@@ -65,7 +65,7 @@ SIZES="$OUT/sizes.txt"
 : > "$SIZES"
 say() { echo "$*" | tee -a "$SIZES"; }
 bytes() { du -sb "$1" | cut -f1; }
-kb() { awk -v b="$1" 'BEGIN { printf "%.1f kB", b / 1000 }'; }
+kilobytes() { awk -v byteCount="$1" 'BEGIN { printf "%.1f kB", byteCount / 1000 }'; }
 
 say "member build $NAME-$VERSION (recipe $RECIPE)"
 
@@ -75,10 +75,10 @@ echo "building the page (WBS_RECIPE) into $OUT/xtm …"
 WBS_RECIPE="$RECIPE" "$NODE" "$VITE" build --outDir "$OUT/xtm" --emptyOutDir --logLevel warn
 echo "building the whole page into $OUT/.full-xtm (the measure) …"
 env -u WBS_RECIPE "$NODE" "$VITE" build --outDir "$OUT/.full-xtm" --emptyOutDir --logLevel warn
-M=$(bytes "$OUT/xtm/assets") F=$(bytes "$OUT/.full-xtm/assets")
-say "page  dist/assets: member $(kb "$M") ($(ls "$OUT/xtm/assets" | wc -l) files), full $(kb "$F") ($(ls "$OUT/.full-xtm/assets" | wc -l) files): $(awk -v m="$M" -v f="$F" 'BEGIN { printf "%.0f%% smaller", 100 * (f - m) / f }')"
-say "page  whole folder: member $(kb "$(bytes "$OUT/xtm")"), full $(kb "$(bytes "$OUT/.full-xtm")")"
-[ "$M" -lt "$F" ] || { say "FAIL: the member page is not smaller than the full one"; exit 1; }
+MEMBER_BYTES=$(bytes "$OUT/xtm/assets") FULL_BYTES=$(bytes "$OUT/.full-xtm/assets")
+say "page  dist/assets: member $(kilobytes "$MEMBER_BYTES") ($(ls "$OUT/xtm/assets" | wc -l) files), full $(kilobytes "$FULL_BYTES") ($(ls "$OUT/.full-xtm/assets" | wc -l) files): $(awk -v member="$MEMBER_BYTES" -v full="$FULL_BYTES" 'BEGIN { printf "%.0f%% smaller", 100 * (full - member) / full }')"
+say "page  whole folder: member $(kilobytes "$(bytes "$OUT/xtm")"), full $(kilobytes "$(bytes "$OUT/.full-xtm")")"
+[ "$MEMBER_BYTES" -lt "$FULL_BYTES" ] || { say "FAIL: the member page is not smaller than the full one"; exit 1; }
 
 # ── 2. the Tap ──
 if [ "$TAPBUILD" = 1 ]; then
@@ -92,29 +92,29 @@ if [ "$TAPBUILD" = 1 ]; then
   # the plugin crates in the binary: the host's direct wbs-* dependencies (a plugin never depends on another, host/tests/modular.rs)
   IN="$(cd "$TAP" && cargo tree -p ward-beck-audio-tap --no-default-features --features "$FEATURES" -e normal --depth 1 --prefix none \
     | awk '{print $1}' | sort -u)"
-  ALL="$("$NODE" -e "import('$XTM/tools/member-recipe.mjs').then((m) => console.log(m.tapFeatures('$TAP').plugins.join('\n')))")"
+  ALL="$("$NODE" -e "import('$XTM/tools/member-recipe.mjs').then((recipeModule) => console.log(recipeModule.tapFeatures('$TAP').plugins.join('\n')))")"
   WANT="$(echo "$FEATURES" | tr ',' '\n')"
-  CORE="$("$NODE" -e "import('$XTM/tools/member-recipe.mjs').then((m) => console.log(m.tapFeatures('$TAP').core.join('\n')))")"
+  CORE="$("$NODE" -e "import('$XTM/tools/member-recipe.mjs').then((recipeModule) => console.log(recipeModule.tapFeatures('$TAP').core.join('\n')))")"
   HAVE=0 STRAY=()
-  while read -r c; do
-    if echo "$IN" | grep -qx "$c"; then
+  while read -r crate; do
+    if echo "$IN" | grep -qx "$crate"; then
       HAVE=$((HAVE + 1))
-      echo "$WANT"$'\n'"$CORE" | grep -qx "$c" || STRAY+=("$c")
+      echo "$WANT"$'\n'"$CORE" | grep -qx "$crate" || STRAY+=("$crate")
     fi
   done <<< "$ALL"
   say "tap   plugin crates: $HAVE of $(echo "$ALL" | wc -l) (cargo tree); not chosen and in: ${STRAY[*]:-none}"
   FULLBIN="$TAP/target/release/ward-beck-audio-tap"
-  say "tap   binary: member $(kb "$(bytes "$OUT/ward-beck-audio-tap")")$( [ -f "$FULLBIN" ] && echo ", full $(kb "$(bytes "$FULLBIN")") ($FULLBIN)")"
+  say "tap   binary: member $(kilobytes "$(bytes "$OUT/ward-beck-audio-tap")")$( [ -f "$FULLBIN" ] && echo ", full $(kilobytes "$(bytes "$FULLBIN")") ($FULLBIN)")"
   say "tap   idle CPU: not measured here (the member Tap would need ports of its own beside the running Tap)"
   [ ${#STRAY[@]} -eq 0 ] || { say "FAIL: plugin crates outside the recipe are in the Tap"; exit 1; }
 fi
 
 # ── 3. the chosen modules' tests ──
 if [ "$TEST" = 1 ]; then
-  REPOS="$(recipe --repos)"
-  say "test  module repos: ${REPOS:-none}"
-  if [ -n "$REPOS" ]; then
-    "$NODE" "$XTM/tools/module-test.mjs" --only "$REPOS" --build "$OUT/xtm" --no-api --scratch "$OUT/.module-test" "${MT_ARGS[@]}"
+  MODULE_REPOSITORIES="$(recipe --repos)"
+  say "test  module repos: ${MODULE_REPOSITORIES:-none}"
+  if [ -n "$MODULE_REPOSITORIES" ]; then
+    "$NODE" "$XTM/tools/module-test.mjs" --only "$MODULE_REPOSITORIES" --build "$OUT/xtm" --no-api --scratch "$OUT/.module-test" "${MT_ARGS[@]}"
   fi
 fi
 say "done: $OUT"

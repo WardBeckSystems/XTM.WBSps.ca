@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ward-Beck Systems XTM Audio Bridge (Linux / PipeWire)
+# Ward-Beck Systems XTM (Ward-Beck XTM console) Audio Bridge (Linux / PipeWire)
 # Creates a zero-latency virtual audio source from active desktop audio/headphones
 # so Chrome can capture system sound via getUserMedia with zero sharing banners.
 

@@ -6,13 +6,13 @@
 # The window is the task screen, tools/deploy-tui.py. The result line (DEPLOYED <version> / DEPLOY FAILED …) goes to
 # ~/.cache/xtm-deploy/deploy-last.result, for a session that waits on it; the whole output to deploy-window.out.
 set -u
-X=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-S=${XDG_CACHE_HOME:-$HOME/.cache}/xtm-deploy
-mkdir -p "$S"
-rm -f "$S/deploy-last.result"
-args=$(printf '%q ' "$@")
+xtm_folder=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+deploy_cache=${XDG_CACHE_HOME:-$HOME/.cache}/xtm-deploy
+mkdir -p "$deploy_cache"
+rm -f "$deploy_cache/deploy-last.result"
+quoted_arguments=$(printf '%q ' "$@")
 # the task screen (tools/deploy-tui.py): the tasks live, S restarts the sound card, the links; it writes the result
-inner="cd $(printf '%q' "$X") && python3 tools/deploy-tui.py $args; read -rp 'Press Enter to close this window. ' _"
+inner="cd $(printf '%q' "$xtm_folder") && python3 tools/deploy-tui.py $quoted_arguments; read -rp 'Press Enter to close this window. ' _"
 if command -v gnome-terminal >/dev/null; then
   setsid gnome-terminal --title="XTM DEPLOY" --geometry=120x46 -- bash -lc "$inner" >/dev/null 2>&1 < /dev/null &
 elif command -v x-terminal-emulator >/dev/null; then
@@ -20,4 +20,4 @@ elif command -v x-terminal-emulator >/dev/null; then
 else
   echo "no terminal found (gnome-terminal / x-terminal-emulator)"; exit 1
 fi
-echo "XTM DEPLOY opened in its own window; result: $S/deploy-last.result"
+echo "XTM DEPLOY opened in its own window; result: $deploy_cache/deploy-last.result"
