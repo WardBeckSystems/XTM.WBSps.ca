@@ -25,3 +25,21 @@
 .audio-notice-go { color: #06210f; background: linear-gradient(#7be39a, #2fae58); border-color: #1d7a3b; }
 .audio-notice-key:focus-visible { outline: 3px solid #ffd152; outline-offset: 2px; }
 .audio-notice-later { margin: 12px 0 0 !important; font-size: 13px; color: #b9bec5; }
+
+/* Under the badge of the opening screen (index.html #xtmSplash, user 2026-12-20: "the message first thing"): the question
+   directly under the badge, centred, fading in once the badge has been seen alone. The screen is the dark field, so
+   the panel is lighter-handed than over the page. */
+.audio-notice-under-badge { position: static; inset: auto; z-index: auto; display: block; background: none; padding: 0;
+  max-width: 560px; width: 100%; transition: opacity 0.6s ease, transform 0.6s ease; }
+.audio-notice-under-badge .audio-notice-card { background: rgba(22, 26, 32, 0.78); box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.28), 0 12px 40px rgba(0, 0, 0, 0.5); }
+.audio-notice-under-badge h2 { text-align: center; }
+.audio-notice-under-badge .audio-notice-keys { justify-content: center; }
+.audio-notice-under-badge .audio-notice-never { justify-content: center; }
+.audio-notice-under-badge .audio-notice-later { text-align: center; }
+.audio-notice-waiting { opacity: 0; transform: translateY(8px); }
+/* the question's badge when the page has no opening screen */
+.audio-notice-badge { display: block; width: min(400px, 100%); height: auto; margin: 0 auto 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .audio-notice-under-badge { transition: none; }
+  .audio-notice-waiting { transform: none; }
+}
