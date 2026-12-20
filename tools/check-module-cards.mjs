@@ -2,19 +2,19 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * check-module-cards.mjs: every module face has a card, every card has a face, every link has a target, and every guide
- * follows the rule (docs/MODULE-PCB.md; XTM #163, #166).
+ * follows the rule (docs/MODULE-PCB.md; XTM (Ward-Beck XTM console) #163, #166).
  *
- * Why: the board behind each model number, the README of each module repo and the guide read the cards (module.json).
+ * Why: the board behind each model number, the README of each module repository and the guide read the cards (module.json).
  * A face without one opens an empty board, and a guide that names a key the face does not have sends a beginner nowhere.
  *
- *   always       each repo has a module.json; the form of each card; archive and from are keys of
- *                public/module-lineage.json, or the public folder or page of a product; core.path is in this checkout when the repo is; public/module-cards.json is
+ *   always       each repository has a module.json; the form of each card; archive and from are keys of
+ *                public/module-lineage.json, or the public folder or page of a product; core.path is in this checkout when the repository is; public/module-cards.json is
  *                up to date; the rule of the guides
  *   --dir BUILD  the page in headless Chrome, the Tap blocked: every view and tab is opened. A face without a card, a card
  *                without a face, a word in capitals in a guide that is not on the face, a step that names a control under
  *                the open RECEIVER drawer, and a name at the foot that does not fit its place ("ECHO CANC…"), are faults
- *   --external   GitHub: each linked repo is public and has the path (the token: GITHUB_TOKEN, else `gh auth token`)
- *   --tap URL    GET /api/plugins of a Tap: the plugin that the card names is there; a device that is not
+ *   --external   GitHub: each linked repository is public and has the path (the token: GITHUB_TOKEN, else `gh auth token`)
+ *   --tap URL    (Uniform Resource Locator) GET /api/plugins of a Tap: the plugin that the card names is there; a device that is not
  *                there is only told (an insert is a device only while it runs). Not in CI
  *   --self-test  one broken example of each fault: each must be found
  *
@@ -32,7 +32,7 @@
  * An entry that is never used is a fault too, so that the list stays true (only with --dir).
  *
  * Reads:   .gitmodules; each module.json; public/module-cards.json; public/module-lineage.json; the build (--dir)
- * Writes:  nothing; with --faces FILE the faces that it found, as JSON
+ * Writes:  nothing; with --faces FILE the faces that it found, as JSON (JavaScript Object Notation)
  * Rerun:   safe
  * Needs:   Node 22+, the submodules; with --dir Chrome or Chromium ($CHROME names another)
  *
@@ -53,43 +53,43 @@ import { parseArgs } from 'node:util';
 import { NO_FACE, OUT, ROOT, cardFor, cardsText, isDevice, moduleRepositories, readCards } from './build-module-cards.mjs';
 
 const LINEAGE = 'public/module-lineage.json', ALLOW = 'tools/module-cards.allow.json';
-const readJson = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
+const readJson = (relativePath) => JSON.parse(readFileSync(join(ROOT, relativePath), 'utf8'));
 
 // ---------------------------------------------------------------- the guide
 
 const VERBS = ['PICK', 'SET', 'TURN', 'PUSH', 'HOLD', 'WATCH', 'LISTEN', 'TYPE'];
 /** The words of a step: the parts with a letter or a digit. */
-const words = (t) => String(t).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+const words = (text) => String(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
 /** What is wrong with a guide. */
 export function guideFaults(guide) {
   if (!Array.isArray(guide)) return ['no guide'];
   const out = [];
   if (guide.length < 3 || guide.length > 7) out.push(`the guide has ${guide.length} steps (3 to 7)`);
-  guide.forEach((s, i) => {
-    const w = words(s), verb = w[0]?.replace(/[^A-Za-z]/g, '');
-    if (w.length > 8) out.push(`step ${i + 1} has ${w.length} words (8 at most): ${s}`);
-    if (!VERBS.includes(verb)) out.push(`step ${i + 1} does not start with ${VERBS.join(', ')}: ${s}`);
-    if (i === guide.length - 1 && !['WATCH', 'LISTEN'].includes(verb)) out.push(`the last step does not say what you see or hear (WATCH, LISTEN): ${s}`);
+  guide.forEach((step, stepIndex) => {
+    const stepWords = words(step), verb = stepWords[0]?.replace(/[^A-Za-z]/g, '');
+    if (stepWords.length > 8) out.push(`step ${stepIndex + 1} has ${stepWords.length} words (8 at most): ${step}`);
+    if (!VERBS.includes(verb)) out.push(`step ${stepIndex + 1} does not start with ${VERBS.join(', ')}: ${step}`);
+    if (stepIndex === guide.length - 1 && !['WATCH', 'LISTEN'].includes(verb)) out.push(`the last step does not say what you see or hear (WATCH, LISTEN): ${step}`);
   });
   return out;
 }
 /** A word as it is compared: capitals, letters and digits only. */
-const bare = (w) => w.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
+const bare = (word) => word.toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
 /** The words of a step without its verb, and without the verb of a second sentence in it ("PUSH the screw. PICK the source."). */
-const noVerbs = (step) => words(step).filter((w, i, all) => i && !(/[.:]$/.test(all[i - 1]) && VERBS.includes(bare(w))));
+const noVerbs = (step) => words(step).filter((word, wordIndex, all) => wordIndex && !(/[.:]$/.test(all[wordIndex - 1]) && VERBS.includes(bare(word))));
 /** The words of a step that name a part of the face: all capitals, two letters or more, after the verb. */
-export const faceWords = (step) => noVerbs(step).flatMap((w) => w.split(/[/·…-]/)).filter((w) => /\p{Lu}.*\p{Lu}/u.test(w) && w === w.toUpperCase()).map(bare);
+export const faceWords = (step) => noVerbs(step).flatMap((word) => word.split(/[/·…-]/)).filter((part) => /\p{Lu}.*\p{Lu}/u.test(part) && part === part.toUpperCase()).map(bare);
 /** The names in a step that can be under the drawer: each word in capitals, also one letter or a number (the R knob, 60), and a colour with KEY or KNOB. */
-const drawerWords = (step) => [...noVerbs(step).flatMap((w) => w.split(/[/·…-]/)).filter((w) => /[\p{Lu}\d]/u.test(w) && w === w.toUpperCase()).map(bare),
-  ...[...step.matchAll(/\b(red|green|yellow|white|black|orange) (?:\S+ )?(key|knob)\b/gi)].map((m) => `${m[1]} ${m[2]}`.toUpperCase())];
+const drawerWords = (step) => [...noVerbs(step).flatMap((word) => word.split(/[/·…-]/)).filter((part) => /[\p{Lu}\d]/u.test(part) && part === part.toUpperCase()).map(bare),
+  ...[...step.matchAll(/\b(red|green|yellow|white|black|orange) (?:\S+ )?(key|knob)\b/gi)].map((match) => `${match[1]} ${match[2]}`.toUpperCase())];
 /** The steps that name a control under the drawer while it is open: [the name, the step]. `under`: the names that only the closed drawer shows. */
 export function coveredSteps(guide, under) {
   const out = [];
   let open = false;
-  for (const s of guide) {
-    if (/\bscrew again\b/.test(s)) open = false;
-    else if (/\bbottom screw\b/.test(s)) open = true;
-    else if (open) for (const w of drawerWords(s)) if (under.has(w)) out.push([w, s]);
+  for (const step of guide) {
+    if (/\bscrew again\b/.test(step)) open = false;
+    else if (/\bbottom screw\b/.test(step)) open = true;
+    else if (open) for (const word of drawerWords(step)) if (under.has(word)) out.push([word, step]);
   }
   return out;
 }
@@ -99,46 +99,46 @@ export function coveredSteps(guide, under) {
 const GITHUB = /^[\w.-]+\/[\w.-]+$/;
 const KEYS = ['model', 'name', 'foot', 'does', 'view', 'archive', 'from', 'core', 'engine', 'meter', 'io', 'guide'];
 /** What is wrong with the card, without a browser or the network. `here`: GitHub name → folder in this checkout. */
-export function cardFaults(c, { lineage, here, root = ROOT }) {
-  const out = [], text = (v) => typeof v === 'string' && v.trim() !== '';
-  for (const k of Object.keys(c)) if (!KEYS.includes(k)) out.push(`unknown field "${k}"`);
-  for (const k of ['model', 'archive', 'from', 'engine']) if (!(k in c)) out.push(`no "${k}" (null when there is none)`);
-  if (c.model !== null && !text(c.model)) out.push('"model" is not a text or null');
-  for (const k of ['name', 'does', 'view']) if (!text(c[k])) out.push(`no "${k}"`);
-  if ('foot' in c && ![c.foot].flat().every(text)) out.push('"foot" is not a text or a list of texts');
-  for (const k of ['archive', 'from']) {
-    const a = c[k];
-    if (a == null || (k === 'archive' && a === 'unpublished')) continue;
-    if (typeof a === 'string') { if (!lineage[a]) out.push(`${k} ${a} is not in ${LINEAGE}`); }
-    else if (!(GITHUB.test(a.repo ?? '') && text(a.path) && !a.page) && !(/^https:\/\/(www\.)?wbsps\.ca\/./.test(a.page ?? '') && !a.repo)) out.push(`"${k}" is not a key of ${LINEAGE}, { repo: "owner/name", path } or { page: "https://wbsps.ca/…" }`);
+export function cardFaults(card, { lineage, here, root = ROOT }) {
+  const out = [], text = (value) => typeof value === 'string' && value.trim() !== '';
+  for (const key of Object.keys(card)) if (!KEYS.includes(key)) out.push(`unknown field "${key}"`);
+  for (const key of ['model', 'archive', 'from', 'engine']) if (!(key in card)) out.push(`no "${key}" (null when there is none)`);
+  if (card.model !== null && !text(card.model)) out.push('"model" is not a text or null');
+  for (const key of ['name', 'does', 'view']) if (!text(card[key])) out.push(`no "${key}"`);
+  if ('foot' in card && ![card.foot].flat().every(text)) out.push('"foot" is not a text or a list of texts');
+  for (const key of ['archive', 'from']) {
+    const target = card[key];
+    if (target == null || (key === 'archive' && target === 'unpublished')) continue;
+    if (typeof target === 'string') { if (!lineage[target]) out.push(`${key} ${target} is not in ${LINEAGE}`); }
+    else if (!(GITHUB.test(target.repo ?? '') && text(target.path) && !target.page) && !(/^https:\/\/(www\.)?wbsps\.ca\/./.test(target.page ?? '') && !target.repo)) out.push(`"${key}" is not a key of ${LINEAGE}, { repo: "owner/name", path } or { page: "https://wbsps.ca/…" }`);
   }
-  if (c.archive && c.from) out.push('both "archive" and "from": a card of an archive module descends from no other');
-  if (!c.core || !GITHUB.test(c.core.repo ?? '') || !text(c.core.path) || !('crate' in c.core)) out.push('"core" is not { repo: "owner/name", path, crate }');
+  if (card.archive && card.from) out.push('both "archive" and "from": a card of an archive module descends from no other');
+  if (!card.core || !GITHUB.test(card.core.repo ?? '') || !text(card.core.path) || !('crate' in card.core)) out.push('"core" is not { repo: "owner/name", path, crate }');
   else {
-    const dir = here.get(c.core.repo);
-    if (dir !== undefined && !existsSync(join(root, dir, c.core.path))) out.push(`dead path: ${c.core.repo} has no ${c.core.path}`);
+    const folder = here.get(card.core.repo);
+    if (folder !== undefined && !existsSync(join(root, folder, card.core.path))) out.push(`dead path: ${card.core.repo} has no ${card.core.path}`);
   }
-  if (c.engine && !(text(c.engine.plugin) && (c.engine.device === null || ([c.engine.device].flat().length && [c.engine.device].flat().every(text))))) out.push('"engine" is not { plugin, device } or null (device: a glob, a list of globs, or null when the plugin lists no devices)');
-  if ('meter' in c && (c.meter !== 'page' || c.engine)) out.push('"meter" is only "page", for a module without an engine');
-  for (const k of ['in', 'out']) if (!['audio', 'data', 'none'].includes(c.io?.[k])) out.push(`io.${k} is not audio, data or none`);
-  return [...out, ...guideFaults(c.guide)];
+  if (card.engine && !(text(card.engine.plugin) && (card.engine.device === null || ([card.engine.device].flat().length && [card.engine.device].flat().every(text))))) out.push('"engine" is not { plugin, device } or null (device: a glob, a list of globs, or null when the plugin lists no devices)');
+  if ('meter' in card && (card.meter !== 'page' || card.engine)) out.push('"meter" is only "page", for a module without an engine');
+  for (const side of ['in', 'out']) if (!['audio', 'data', 'none'].includes(card.io?.[side])) out.push(`io.${side} is not audio, data or none`);
+  return [...out, ...guideFaults(card.guide)];
 }
-export const nameOf = (c) => (c.model ? `${c.model}${c.foot ? ` (${[c.foot].flat()[0]})` : ''}` : c.name);
+export const nameOf = (card) => (card.model ? `${card.model}${card.foot ? ` (${[card.foot].flat()[0]})` : ''}` : card.name);
 
 let facts;
 /** The lineage and the checkout: the same for every card. */
-const known = () => facts ??= { lineage: readJson(LINEAGE).modules, here: new Map(moduleRepositories().map((r) => [r.repo, r.path])) };
-/** The cards of one repo, and everything that is wrong with its module.json. */
-export function repositoryFaults({ path, repo, inside }) {
+const known = () => facts ??= { lineage: readJson(LINEAGE).modules, here: new Map(moduleRepositories().map((repository) => [repository.repo, repository.path])) };
+/** The cards of one repository, and everything that is wrong with its module.json. */
+export function repositoryFaults({ path, repo: repository, inside }) {
   const file = join(ROOT, path, 'module.json');
-  if (!existsSync(file) && inside) return { cards: [], faults: [] }; // its card may be in the repo around it; --dir finds a face without one
+  if (!existsSync(file) && inside) return { cards: [], faults: [] }; // its card may be in the repository around it; --dir finds a face without one
   if (NO_FACE[path]) return { cards: [], faults: existsSync(file) ? ['it has a module.json now: take it out of NO_FACE (tools/build-module-cards.mjs)'] : [] };
   if (!existsSync(file)) return { cards: [], faults: ['no module.json'] };
-  let d;
-  try { d = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { return { cards: [], faults: [`module.json: ${e.message}`] }; }
-  if (!Array.isArray(d.modules)) return { cards: [], faults: ['module.json has no "modules"'] };
-  if (!d.modules.length) return { cards: [], faults: d.why ? [] : ['"modules" is empty and there is no "why"'] };
-  return { cards: d.modules.map((m) => ({ ...m, repo })), faults: d.modules.flatMap((m) => cardFaults(m, known()).map((f) => `${nameOf(m)}: ${f}`)) };
+  let moduleFile;
+  try { moduleFile = JSON.parse(readFileSync(file, 'utf8')); } catch (parseError) { return { cards: [], faults: [`module.json: ${parseError.message}`] }; }
+  if (!Array.isArray(moduleFile.modules)) return { cards: [], faults: ['module.json has no "modules"'] };
+  if (!moduleFile.modules.length) return { cards: [], faults: moduleFile.why ? [] : ['"modules" is empty and there is no "why"'] };
+  return { cards: moduleFile.modules.map((card) => ({ ...card, repo: repository })), faults: moduleFile.modules.flatMap((card) => cardFaults(card, known()).map((fault) => `${nameOf(card)}: ${fault}`)) };
 }
 
 // ---------------------------------------------------------------- the faces
@@ -209,35 +209,35 @@ const FACES = (id) => `(() => {
   })];
 })()`;
 
-/** Opens each view and its tabs in each look. Gives the faces: { view, look, model, foot, cls, words }, each kind one time. */
-async function findFaces(dir, views, looks, jobs) {
+/** Opens each view and its tabs in each look. Gives the faces: `{ view, look, model, foot, cls, words }`, each kind one time. */
+async function findFaces(buildDirectory, views, looks, jobs) {
   const { VIEWS, openLook, serve, startChrome } = await import('./check-looks.mjs');
   const all = new Map(), faults = [];
-  const server = await serve(dir);
+  const server = await serve(buildDirectory);
   const list = looks.flatMap((look) => (views ?? Object.keys(VIEWS)).map((view) => ({ look, view })));
   // (a new Chrome for each twelve views: one for all of them grows past the memory of a small machine)
   try { while (list.length) {
     const todo = list.splice(0, 12), chrome = await startChrome();
     const work = async () => {
-      for (let j = todo.shift(); j; j = todo.shift()) {
-        const page = await openLook(chrome, `http://127.0.0.1:${server.address().port}/`, j.look, false);
+      for (let job = todo.shift(); job; job = todo.shift()) {
+        const page = await openLook(chrome, `http://127.0.0.1:${server.address().port}/`, job.look, false);
         const add = async () => {
-          await page.run(LAID(VIEWS[j.view]));
-          for (const f of await page.run(FACES(VIEWS[j.view]))) {
-            if (f.empty) continue; // (a strip of a tab that was not opened: it is built when it shows)
-            const key = [j.view, f.model, f.foot, f.card].join('|'), was = all.get(key);
-            if (was) { was.words = [...new Set([...was.words, ...f.words])]; was.under = [...new Set([...(was.under ?? []), ...(f.under ?? [])])]; if (!was.cut?.length && f.cut?.length) Object.assign(was, { cut: f.cut, look: j.look }); } else all.set(key, { view: j.view, look: j.look, ...f });
+          await page.run(LAID(VIEWS[job.view]));
+          for (const face of await page.run(FACES(VIEWS[job.view]))) {
+            if (face.empty) continue; // (a strip of a tab that was not opened: it is built when it shows)
+            const key = [job.view, face.model, face.foot, face.card].join('|'), was = all.get(key);
+            if (was) { was.words = [...new Set([...was.words, ...face.words])]; was.under = [...new Set([...(was.under ?? []), ...(face.under ?? [])])]; if (!was.cut?.length && face.cut?.length) Object.assign(was, { cut: face.cut, look: job.look }); } else all.set(key, { view: job.view, look: job.look, ...face });
           }
         };
         try {
-          await page.open(j.view);
+          await page.open(job.view);
           await add();
-          const tabs = await page.run(`[...document.querySelectorAll('[data-view="${j.view}"][data-page]')].map((e) => e.dataset.page).slice(0, 9)`);
-          for (const t of [...new Set(tabs)]) {
-            await page.run(`(async () => { document.querySelector('[data-view="${j.view}"][data-page="${t}"]')?.click(); await new Promise((r) => setTimeout(r, 900)); })()`);
+          const tabs = await page.run(`[...document.querySelectorAll('[data-view="${job.view}"][data-page]')].map((e) => e.dataset.page).slice(0, 9)`);
+          for (const tab of [...new Set(tabs)]) {
+            await page.run(`(async () => { document.querySelector('[data-view="${job.view}"][data-page="${tab}"]')?.click(); await new Promise((r) => setTimeout(r, 900)); })()`);
             await add();
           }
-        } catch (e) { faults.push(`${j.view} (${j.look}): ${e.message}`); }
+        } catch (viewError) { faults.push(`${job.view} (${job.look}): ${viewError.message}`); }
         await page.close();
       }
     };
@@ -246,58 +246,58 @@ async function findFaces(dir, views, looks, jobs) {
   return { faces: [...all.values()], faults };
 }
 
-const has = (re, v) => re === undefined || new RegExp(`^(?:${re})$`, 'i').test(v ?? '');
+const has = (pattern, value) => pattern === undefined || new RegExp(`^(?:${pattern})$`, 'i').test(value ?? '');
 /** The faces against the cards. `opened(view)`: whether that view was opened (never `tap`, the page of the Tap: check-tap-page.mjs reads its faces), so that a card without a face and an unused entry count. */
 export function faceFaults(cards, faces, allow, opened = () => true) {
   const out = [], used = new Set(), text = new Map(), under = new Map();
   // (a step can name the module beside it, PUSH EDIT at PAGES: the words of the faces with the same number in that view count)
-  const beside = new Map(), kin = (x) => `${x.view}|${x.model ?? ''}`;
-  for (const f of faces) if (f.model) beside.set(kin(f), [...(beside.get(kin(f)) ?? []), f.foot, ...f.words]);
-  for (const f of faces) {
-    const c = cardFor(cards, f), a = allow.find((x) => x.face && has(x.face.view, f.view) && has(x.face.model, f.model) && has(x.face.foot, f.foot));
-    if (c) { text.set(c, [...(text.get(c) ?? []), ...f.words]); under.set(c, [...(under.get(c) ?? []), ...(f.under ?? [])]); }
-    else if (a) used.add(a);
-    else out.push(`a face without a card: ${f.view}: ${f.model || '(no number)'} "${f.foot}"`);
+  const beside = new Map(), kin = (item) => `${item.view}|${item.model ?? ''}`;
+  for (const face of faces) if (face.model) beside.set(kin(face), [...(beside.get(kin(face)) ?? []), face.foot, ...face.words]);
+  for (const face of faces) {
+    const card = cardFor(cards, face), entry = allow.find((candidate) => candidate.face && has(candidate.face.view, face.view) && has(candidate.face.model, face.model) && has(candidate.face.foot, face.foot));
+    if (card) { text.set(card, [...(text.get(card) ?? []), ...face.words]); under.set(card, [...(under.get(card) ?? []), ...(face.under ?? [])]); }
+    else if (entry) used.add(entry);
+    else out.push(`a face without a card: ${face.view}: ${face.model || '(no number)'} "${face.foot}"`);
   }
-  for (const c of cards) {
-    const on = text.get(c), mine = allow.filter((x) => x.card === (c.model ?? c.name) && (!x.view || x.view === c.view));
+  for (const card of cards) {
+    const on = text.get(card), mine = allow.filter((entry) => entry.card === (card.model ?? card.name) && (!entry.view || entry.view === card.view));
     if (!on) {
-      const a = mine.find((x) => !x.words);
-      if (a) used.add(a); else if (opened(c.view)) out.push(`a card without a face: ${c.repo}: ${nameOf(c)} (${c.view})`);
+      const entry = mine.find((candidate) => !candidate.words);
+      if (entry) used.add(entry); else if (opened(card.view)) out.push(`a card without a face: ${card.repo}: ${nameOf(card)} (${card.view})`);
       continue;
     }
-    for (const [w, s] of coveredSteps(c.guide ?? [], new Set(under.get(c)))) out.push(`${w} is under the open drawer, and no step closed it: ${c.repo}: ${nameOf(c)}: ${s}`);
+    for (const [word, step] of coveredSteps(card.guide ?? [], new Set(under.get(card)))) out.push(`${word} is under the open drawer, and no step closed it: ${card.repo}: ${nameOf(card)}: ${step}`);
     // (a step can name a module of another bucket by its number, LISTEN at an M470W: the number and the words on that face count)
-    const others = cards.filter((x) => x.model && x.model !== c.model && c.guide?.some((s) => noVerbs(s).some((w) => bare(w) === bare(x.model))));
-    if (others.some((x) => !text.has(x) && !opened(x.view))) continue; // (its view was not opened in this run: its words are not known)
-    const face = new Set([...on, ...(beside.get(kin(c)) ?? []), ...others.flatMap((x) => [x.model, ...(text.get(x) ?? [])])].flatMap((t) => [...t.split(/[\s/·…-]+/), t]).map(bare));
-    for (const s of c.guide ?? []) for (const w of faceWords(s)) {
-      if (face.has(w)) continue;
-      const a = mine.find((x) => x.words?.some((y) => y.split(/[\s/·…-]+/).map(bare).includes(w)));
-      if (a) used.add(a); else out.push(`${w} is not on the face: ${c.repo}: ${nameOf(c)}: ${s}`);
+    const others = cards.filter((other) => other.model && other.model !== card.model && card.guide?.some((step) => noVerbs(step).some((word) => bare(word) === bare(other.model))));
+    if (others.some((other) => !text.has(other) && !opened(other.view))) continue; // (its view was not opened in this run: its words are not known)
+    const face = new Set([...on, ...(beside.get(kin(card)) ?? []), ...others.flatMap((other) => [other.model, ...(text.get(other) ?? [])])].flatMap((word) => [...word.split(/[\s/·…-]+/), word]).map(bare));
+    for (const step of card.guide ?? []) for (const word of faceWords(step)) {
+      if (face.has(word)) continue;
+      const entry = mine.find((candidate) => candidate.words?.some((allowedWords) => allowedWords.split(/[\s/·…-]+/).map(bare).includes(word)));
+      if (entry) used.add(entry); else out.push(`${word} is not on the face: ${card.repo}: ${nameOf(card)}: ${step}`);
     }
   }
-  for (const a of allow) if (!used.has(a) && opened(a.view ?? a.face?.view)) out.push(`${ALLOW}: not used: ${JSON.stringify(a)}`);
-  for (const a of allow) if (!a.why) out.push(`${ALLOW}: no "why": ${JSON.stringify(a)}`);
+  for (const entry of allow) if (!used.has(entry) && opened(entry.view ?? entry.face?.view)) out.push(`${ALLOW}: not used: ${JSON.stringify(entry)}`);
+  for (const entry of allow) if (!entry.why) out.push(`${ALLOW}: no "why": ${JSON.stringify(entry)}`);
   return out;
 }
 
 /** The names at the foot of a face that are cut short. */
-export const cutFaults = (faces) => faces.filter((f) => f.cut?.length).map((f) => `the name at the foot is cut: ${f.view} (${f.look}): ${f.model || '(no number)'} "${f.foot}": ${f.cut.join(', ')}`);
+export const cutFaults = (faces) => faces.filter((face) => face.cut?.length).map((face) => `the name at the foot is cut: ${face.view} (${face.look}): ${face.model || '(no number)'} "${face.foot}": ${face.cut.join(', ')}`);
 
 // ---------------------------------------------------------------- GitHub and the Tap
 
-/** Each linked repo is there, public, has the name that the card gives, and has the path. `ask(url)` → { status, body }. */
+/** Each linked repository is there, public, has the name that the card gives, and has the path. `ask(url)` → { status, body }. */
 export async function linkFaults(links, ask) {
   const out = [];
-  for (const [repo, paths] of links) {
-    const r = await ask(`https://api.github.com/repos/${repo}`);
-    if (r.status !== 200) { out.push(`dead link: ${repo} (${r.status})`); continue; }
-    if (r.body.private) { out.push(`private repo: ${repo}`); continue; }
-    if (r.body.full_name !== repo) out.push(`renamed: ${repo} is ${r.body.full_name} now`);
-    for (const p of paths) {
-      const q = await ask(`https://api.github.com/repos/${r.body.full_name}/contents/${p.split('/').map(encodeURIComponent).join('/')}`);
-      if (q.status !== 200) out.push(`dead link: ${repo} has no ${p} (${q.status})`);
+  for (const [repository, paths] of links) {
+    const answer = await ask(`https://api.github.com/repos/${repository}`);
+    if (answer.status !== 200) { out.push(`dead link: ${repository} (${answer.status})`); continue; }
+    if (answer.body.private) { out.push(`private repo: ${repository}`); continue; }
+    if (answer.body.full_name !== repository) out.push(`renamed: ${repository} is ${answer.body.full_name} now`);
+    for (const path of paths) {
+      const contents = await ask(`https://api.github.com/repos/${answer.body.full_name}/contents/${path.split('/').map(encodeURIComponent).join('/')}`);
+      if (contents.status !== 200) out.push(`dead link: ${repository} has no ${path} (${contents.status})`);
     }
   }
   return out;
@@ -308,33 +308,33 @@ function token() {
 }
 async function askGitHub(url) {
   const key = token.value ??= token();
-  const r = await fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'xtm-check-module-cards', ...(key ? { authorization: `Bearer ${key}` } : {}) } });
-  return { status: r.status, body: await r.json().catch(() => ({})) };
+  const response = await fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'xtm-check-module-cards', ...(key ? { authorization: `Bearer ${key}` } : {}) } });
+  return { status: response.status, body: await response.json().catch(() => ({})) };
 }
-/** The repos and paths that the cards link to: the code, and the archive document. */
+/** The repositories and paths that the cards link to: the code, and the archive document. */
 export function linksOf(cards, lineage) {
-  const m = new Map(), add = (repo, path) => { if (!m.has(repo)) m.set(repo, new Set()); if (path) m.get(repo).add(path); };
-  for (const c of cards) {
-    if (c.core?.repo && c.core.path) add(c.core.repo, c.core.path);
-    for (const k of [c.archive, c.from]) {
-      if (k?.repo) add(k.repo, k.path);
-      else if (lineage[k]?.github) add(lineage[k].github.replace('https://github.com/', ''));
+  const links = new Map(), add = (repository, path) => { if (!links.has(repository)) links.set(repository, new Set()); if (path) links.get(repository).add(path); };
+  for (const card of cards) {
+    if (card.core?.repo && card.core.path) add(card.core.repo, card.core.path);
+    for (const target of [card.archive, card.from]) {
+      if (target?.repo) add(target.repo, target.path);
+      else if (lineage[target]?.github) add(lineage[target].github.replace('https://github.com/', ''));
     }
   }
-  return m;
+  return links;
 }
 /** Each page that a card links to opens for anybody: asked without a token. `open(url)` → its status. */
 export async function pageFaults(cards, open) {
-  const pages = new Set(cards.flatMap((c) => [c.archive?.page, c.from?.page]).filter(Boolean)), out = [];
-  for (const url of pages) { const s = await open(url); if (s !== 200) out.push(`dead page: ${url} (${s})`); }
+  const pages = new Set(cards.flatMap((card) => [card.archive?.page, card.from?.page]).filter(Boolean)), out = [];
+  for (const url of pages) { const status = await open(url); if (status !== 200) out.push(`dead page: ${url} (${status})`); }
   return out;
 }
 /** The engine of each card in a list of plugins (GET /api/plugins). */
 export function engineFaults(cards, plugins) {
-  return cards.filter((c) => c.engine).flatMap((c) => {
-    const p = plugins.find((x) => x.name === c.engine.plugin);
-    if (!p) return [`${c.repo}: ${nameOf(c)}: the Tap has no plugin ${c.engine.plugin}`];
-    return c.engine.device === null ? (p.devices?.length ? [`${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has devices, the card names none`] : []) : [c.engine.device].flat().filter((g) => !p.devices?.some((d) => isDevice(g, d.id))).map((g) => `${c.repo}: ${nameOf(c)}: ${c.engine.plugin} has no device ${g}`);
+  return cards.filter((card) => card.engine).flatMap((card) => {
+    const plugin = plugins.find((candidate) => candidate.name === card.engine.plugin);
+    if (!plugin) return [`${card.repo}: ${nameOf(card)}: the Tap has no plugin ${card.engine.plugin}`];
+    return card.engine.device === null ? (plugin.devices?.length ? [`${card.repo}: ${nameOf(card)}: ${card.engine.plugin} has devices, the card names none`] : []) : [card.engine.device].flat().filter((pattern) => !plugin.devices?.some((device) => isDevice(pattern, device.id))).map((pattern) => `${card.repo}: ${nameOf(card)}: ${card.engine.plugin} has no device ${pattern}`);
   });
 }
 
@@ -346,9 +346,9 @@ async function selfTest() {
     guide: ['PICK the source at RECEIVER.', 'TURN GAIN to line up the level.', 'WATCH the VU. 0 VU is −20 dBFS.'] };
   const face = { view: 'trim', model: 'M425', foot: 'TRIM', words: ['RECEIVER', 'GAIN dB', 'VU'] };
   const kit = { lineage: { M462: {} }, here: new Map([['WardBeckSystems/XTM.WBSps.ca', '.']]) };
-  const one = (o) => cardFaults({ ...ok, ...o, repo: undefined }, kit).filter((f) => !f.startsWith('unknown field "repo"'));
+  const one = (overrides) => cardFaults({ ...ok, ...overrides, repo: undefined }, kit).filter((fault) => !fault.startsWith('unknown field "repo"'));
   const ask = (map) => async (url) => map[url.replace('https://api.github.com/repos/', '')] ?? { status: 404, body: {} };
-  const g = (...s) => one({ guide: s });
+  const guideFaults = (...steps) => one({ guide: steps });
   const good = { status: 200, body: { full_name: 'a/b', private: false } };
   const tests = [
     ['a good card', one({}), null],
@@ -359,7 +359,7 @@ async function selfTest() {
     ['a word on the module that a step names', faceFaults([{ ...ok, guide: ['PUSH POP OUT at an M7886.', ...ok.guide] }, { ...ok, model: 'M7886' }], [face, { ...face, model: 'M7886', words: [...face.words, 'POP OUT'] }], []), null],
     ['a second verb in a step is no word of the face', faceFaults([{ ...ok, guide: ['PUSH the bottom screw. PICK the source.', ...ok.guide] }], [face], []), null],
     ['a control under the open drawer', faceFaults([{ ...ok, guide: ['PUSH the bottom screw. PICK the source.', ...ok.guide] }], [{ ...face, under: ['GAIN'] }], []), 'GAIN is under the open drawer'],
-    ['a key known by its colour under the open drawer', coveredSteps(['PUSH the bottom screw.', 'SET the red key in.'], new Set(['RED KEY'])).map((x) => x[0]), 'RED KEY'],
+    ['a key known by its colour under the open drawer', coveredSteps(['PUSH the bottom screw.', 'SET the red key in.'], new Set(['RED KEY'])).map((pair) => pair[0]), 'RED KEY'],
     ['a drawer that a step closes', faceFaults([{ ...ok, guide: ['PUSH the bottom screw. PICK the source.', 'PUSH the screw again to close it.', ...ok.guide] }], [{ ...face, under: ['GAIN'] }], []), null],
     ['a face that says its card (data-card), its foot a word of the user', faceFaults([{ ...ok, foot: 'PAGES' }, { ...ok, name: 'Glass' }], [{ ...face, foot: 'PAGES', card: 'Glass' }, { ...face, foot: 'PAGES' }], []), null],
     ['a data-card that no card has', faceFaults([ok], [face, { ...face, card: 'Glass' }], []), 'a face without a card'],
@@ -375,10 +375,10 @@ async function selfTest() {
     ['a dead page', await pageFaults([{ ...ok, archive: { page: 'https://wbsps.ca/x.html' } }], async () => 404), 'dead page'],
     ['one of two device globs that names nothing', engineFaults([{ ...ok, engine: { plugin: 'a566', device: ['ch*', 'bus*'] } }], [{ name: 'a566', devices: [{ id: 'ch1' }] }]), 'no device bus*'],
     ['a field that is missing', one({ does: '' }), 'no "does"'],
-    ['a guide that is too short', g('PICK a key.', 'WATCH it.'), '2 steps'],
-    ['a step that is too long', g('PICK a key.', 'PUSH the one key that you see at the left.', 'WATCH it.'), '10 words'],
-    ['a step without its verb', g('PICK a key.', 'Then PUSH it.', 'WATCH it.'), 'does not start with'],
-    ['a last step that shows nothing', g('PICK a key.', 'WATCH it.', 'PUSH it.'), 'what you see or hear'],
+    ['a guide that is too short', guideFaults('PICK a key.', 'WATCH it.'), '2 steps'],
+    ['a step that is too long', guideFaults('PICK a key.', 'PUSH the one key that you see at the left.', 'WATCH it.'), '10 words'],
+    ['a step without its verb', guideFaults('PICK a key.', 'Then PUSH it.', 'WATCH it.'), 'does not start with'],
+    ['a last step that shows nothing', guideFaults('PICK a key.', 'WATCH it.', 'PUSH it.'), 'what you see or hear'],
     ['a dead link', await linkFaults([['a/b', ['x']]], ask({ 'a/b': good })), 'a/b has no x'],
     ['a dead repo', await linkFaults([['a/c', []]], ask({})), 'dead link: a/c'],
     ['a private repo', await linkFaults([['a/b', []]], ask({ 'a/b': { status: 200, body: { full_name: 'a/b', private: true } } })), 'private repo'],
@@ -397,31 +397,31 @@ async function selfTest() {
 // ---------------------------------------------------------------- the run
 
 async function main() {
-  const { values: o, positionals: names } = parseArgs({ allowPositionals: true, options: { dir: { type: 'string' }, views: { type: 'string' }, looks: { type: 'string', default: 'wbs-ca' },
+  const { values: options, positionals: names } = parseArgs({ allowPositionals: true, options: { dir: { type: 'string' }, views: { type: 'string' }, looks: { type: 'string', default: 'wbs-ca' },
     jobs: { type: 'string', default: '3' }, faces: { type: 'string' }, external: { type: 'boolean' }, tap: { type: 'string' }, 'self-test': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
-  if (o.help || names.length || (o.dir && !existsSync(join(o.dir, 'index.html')))) {
+  if (options.help || names.length || (options.dir && !existsSync(join(options.dir, 'index.html')))) {
     console.log('usage: node tools/check-module-cards.mjs [--self-test] [--dir BUILD [--views a,b] [--looks a,b] [--jobs 3] [--faces FILE]] [--external] [--tap URL]');
-    return o.help ? 0 : 2;
+    return options.help ? 0 : 2;
   }
-  if (o['self-test']) return await selfTest() ? 1 : 0;
-  const faults = [], repos = moduleRepositories(), cards = [];
-  for (const r of repos) { const f = repositoryFaults(r); cards.push(...f.cards); faults.push(...f.faults.map((x) => `${r.path}: ${x}`)); }
+  if (options['self-test']) return await selfTest() ? 1 : 0;
+  const faults = [], repositories = moduleRepositories(), cards = [];
+  for (const repository of repositories) { const result = repositoryFaults(repository); cards.push(...result.cards); faults.push(...result.faults.map((fault) => `${repository.path}: ${fault}`)); }
   const file = join(ROOT, OUT);
   if (!existsSync(file) || readFileSync(file, 'utf8') !== cardsText(readCards().modules)) faults.push(`${OUT} is out of date: run node tools/build-module-cards.mjs`);
   let seen = '';
-  if (o.dir) {
-    const { faces, faults: lost } = await findFaces(resolve(o.dir), o.views?.split(','), o.looks.split(','), Number(o.jobs));
-    if (o.faces) writeFileSync(o.faces, JSON.stringify(faces));
-    faults.push(...lost, ...cutFaults(faces), ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (v) => !lost.length && v !== 'tap' && (!o.views || o.views.split(',').includes(v))));
+  if (options.dir) {
+    const { faces, faults: lost } = await findFaces(resolve(options.dir), options.views?.split(','), options.looks.split(','), Number(options.jobs));
+    if (options.faces) writeFileSync(options.faces, JSON.stringify(faces));
+    faults.push(...lost, ...cutFaults(faces), ...faceFaults(cards, faces, existsSync(join(ROOT, ALLOW)) ? readJson(ALLOW) : [], (view) => !lost.length && view !== 'tap' && (!options.views || options.views.split(',').includes(view))));
     seen = `, ${faces.length} kinds of face`;
   }
-  if (o.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub), ...await pageFaults(cards, async (url) => (await fetch(url)).status));
-  if (o.tap) for (const f of engineFaults(cards, await (await fetch(new URL('/api/plugins', o.tap))).json())) {
-    if (f.includes('has no plugin')) faults.push(f); else console.log(`· ${f}`); // (an insert is a device only while it runs)
+  if (options.external) faults.push(...await linkFaults(linksOf(cards, known().lineage), askGitHub), ...await pageFaults(cards, async (url) => (await fetch(url)).status));
+  if (options.tap) for (const fault of engineFaults(cards, await (await fetch(new URL('/api/plugins', options.tap))).json())) {
+    if (fault.includes('has no plugin')) faults.push(fault); else console.log(`· ${fault}`); // (an insert is a device only while it runs)
   }
-  for (const f of faults) console.log(`✘ ${f}`);
-  console.log(`${faults.length ? '✘' : '✔'} ${cards.length} cards in ${repos.length} repos${seen}: ${faults.length} fault${faults.length === 1 ? '' : 's'}`);
+  for (const fault of faults) console.log(`✘ ${fault}`);
+  console.log(`${faults.length ? '✘' : '✔'} ${cards.length} cards in ${repositories.length} repos${seen}: ${faults.length} fault${faults.length === 1 ? '' : 's'}`);
   return faults.length ? 1 : 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main().catch((e) => { console.error(e.message); return 2; });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main().catch((mainError) => { console.error(mainError.message); return 2; });
