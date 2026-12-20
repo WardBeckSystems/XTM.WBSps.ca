@@ -68,9 +68,22 @@ const check = (ok, what) => { if (!ok) { console.log(`FAIL ${what}`); bad++; } }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Gives the last report of a slot. */
 const lastOf = (slot) => posts.filter((p) => p.slot === slot).at(-1);
+/**
+ * Waits until `ok()` holds and no report came for 400 ms, at most 10 s. Why: a fixed 800 ms was too short on a busy
+ * machine (the deploy runs its checks side by side), and the test failed with nothing wrong.
+ */
+const settle = async (ok) => {
+  const t0 = Date.now();
+  let n = -1;
+  while (Date.now() - t0 < 10_000) {
+    if (ok() && posts.length === n) return;
+    n = posts.length;
+    await wait(400);
+  }
+};
 
 startRackReport();
-await wait(800); // the first look, the observer's answers, the look after them
+await settle(() => lastOf('A')?.modules === 3 && lastOf('B')?.modules === 2); // the first look, the observer's answers, the look after them
 const a = lastOf('A'), b = lastOf('B');
 check(a?.name === 'FADERS' && a?.modules === 3, `scope: slot A = FADERS, 3 modules (is ${JSON.stringify(a)})`);
 check(b?.name === 'INTERCOM' && b?.modules === 2, `scope: slot B = INTERCOM, 2 modules (is ${JSON.stringify(b)})`);
@@ -84,7 +97,7 @@ check(posts.length === n, `quiet: no report with no change (${posts.length - n} 
 const scr = document.querySelector('#fadersStage .scr');
 scr.dataset.dmAlarm = 'NO SIGNAL: input 3';
 w.dispatchEvent(new w.CustomEvent('dm-alarm', { detail: scr }));
-await wait(800);
+await settle(() => lastOf('A')?.alarms?.length > 0);
 const a2 = lastOf('A');
 check(a2?.alarms?.[0] === 'FADER 3: NO SIGNAL: input 3', `alarm: the alarm and its module are sent (is ${JSON.stringify(a2?.alarms)})`);
 check(lastOf('B')?.alarms?.length === 0, 'alarm: slot B has no alarm');
