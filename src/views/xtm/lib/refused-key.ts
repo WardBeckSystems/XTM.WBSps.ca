@@ -21,7 +21,7 @@ const marks = new WeakMap<Element, Map<string, string>>();
 /**
  * Gives the reason of a refusal: the `refused` text of a 409 reply, else null.
  *
- * Why: the faces call the Tap in different ways. All of them can give the HTTP status and the parsed body.
+ * Why: the faces call the Tap in different ways. All of them can give the HTTP (HyperText Transfer Protocol) status and the parsed body.
  */
 export function refusedOf(status: number, body: unknown): string | null {
   const why = status === 409 ? (body as { refused?: unknown } | null)?.refused : null;
@@ -40,9 +40,9 @@ function message(why: string): string {
 
 /** Draws (or draws again) the alarm on one key. Why: keyRefused and paintRefused. */
 function draw(key: Element, why: string): void {
-  const msg = message(why);
-  const head = msg.split(':')[0].trim().split(/\s+/);
-  const cols = Math.min(8, Math.max(4, ...head.map((w) => w.length)));
+  const text = message(why);
+  const head = text.split(':')[0].trim().split(/\s+/);
+  const columns = Math.min(8, Math.max(4, ...head.map((word) => word.length)));
   let screen = key.querySelector(':scope > .dm-key-alarm');
   if (!screen) {
     screen = document.createElement('span');
@@ -51,18 +51,18 @@ function draw(key: Element, why: string): void {
   }
   key.classList.add('dm-key-refused');
   // The alarm lets the pointer through to the key, so the key carries the tooltip.
-  (key as HTMLElement).title = msg;
-  setDotAlarm(screen, msg, cols);
+  (key as HTMLElement).title = text;
+  setDotAlarm(screen, text, columns);
 }
 
 /** Takes the alarm off one key. Why: paintRefused when the Tap allows the start again. */
 function undraw(key: Element): void {
   const screen = key.querySelector(':scope > .dm-key-alarm');
-  const msg = (screen as HTMLElement | null)?.title;
+  const text = (screen as HTMLElement | null)?.title;
   clearDotAlarm(screen);
   screen?.remove();
   key.classList.remove('dm-key-refused');
-  if (msg && (key as HTMLElement).title === msg) key.removeAttribute('title');
+  if (text && (key as HTMLElement).title === text) key.removeAttribute('title');
 }
 
 /**
@@ -70,12 +70,12 @@ function undraw(key: Element): void {
  *
  * Why: the face calls it with the 409 reason of the key that the user pressed.
  */
-export function keyRefused(root: Element | null | undefined, sel: string, why: string): void {
+export function keyRefused(root: Element | null | undefined, selector: string, why: string): void {
   if (!root) return;
-  let m = marks.get(root);
-  if (!m) marks.set(root, (m = new Map()));
-  m.set(sel, why);
-  root.querySelectorAll(sel).forEach((k) => draw(k, why));
+  let refusals = marks.get(root);
+  if (!refusals) marks.set(root, (refusals = new Map()));
+  refusals.set(selector, why);
+  root.querySelectorAll(selector).forEach((keyElement) => draw(keyElement, why));
 }
 
 /**
@@ -87,12 +87,12 @@ export function keyRefused(root: Element | null | undefined, sel: string, why: s
  * Why: a face draws its keys again on each poll, and TEST MODE on must take the alarms away without a click.
  */
 export function paintRefused(root: Element | null | undefined, refused?: string | null): void {
-  const m = root && marks.get(root);
-  if (!root || !m) return;
+  const refusals = root && marks.get(root);
+  if (!root || !refusals) return;
   if (refused === null) {
-    for (const sel of m.keys()) root.querySelectorAll(sel).forEach(undraw);
+    for (const selector of refusals.keys()) root.querySelectorAll(selector).forEach(undraw);
     marks.delete(root);
     return;
   }
-  for (const [sel, why] of m) root.querySelectorAll(sel).forEach((k) => draw(k, why));
+  for (const [selector, why] of refusals) root.querySelectorAll(selector).forEach((keyElement) => draw(keyElement, why));
 }

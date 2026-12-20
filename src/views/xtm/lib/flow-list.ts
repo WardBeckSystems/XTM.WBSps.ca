@@ -1,7 +1,7 @@
 /**
  * Tells a picker's list of flows from other long lists, without loading the POOL MANAGER.
  * Why: dot-select.ts asks this on every long list; the POOL MANAGER (pool-manager.ts) loads only when one opens,
- * so it stays out of the launch JS (perf budget mainJsKB, #100).
+ * so it stays out of the launch JS (performance budget mainJsKB, #100).
  */
 import type { DotChoice } from './dot-select';
 

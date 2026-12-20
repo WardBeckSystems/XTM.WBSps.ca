@@ -7,7 +7,7 @@
  * Used by: views/xtm/lib/dot-matrix.ts, views/xtm/lib/dot-keyboard.ts, and the COMS face.
  */
 import { FONT_5X7_WORLD, DOT_SAME_WORLD } from '../../../../Rosetta.WBSps.ca/web/font-5x7-world';
-/** The glyphs: 7 rows, 5 bits in each row (MSB = left column). Why: the dot screens draw each character from its glyph. */
+/** The glyphs: 7 rows, 5 bits in each row (MSB (Most Significant Byte) = left column). Why: the dot screens draw each character from its glyph. */
 export const FONT_5X7: Record<string, readonly number[]> = {
   // Special characters and pictographs, for names (user, 2026-12-04: "a few special characters … an extension that has emojis")
   '!': [4,4,4,4,4,0,4], '?': [14,17,1,2,4,0,4], '#': [10,10,31,10,31,10,10], '&': [12,18,20,8,21,18,13],
@@ -16,8 +16,8 @@ export const FONT_5X7: Record<string, readonly number[]> = {
   '♥': [0,10,31,31,14,4,0], '★': [4,4,31,14,10,17,0], '♪': [4,6,5,4,12,28,24], '☺': [0,10,10,0,17,14,0],
   '✓': [0,1,1,2,18,12,4], '✕': [0,17,10,4,10,17,0], '→': [0,4,2,31,2,4,0], '←': [0,4,8,31,8,4,0],
   '↑': [4,14,21,4,4,4,4], '↓': [4,4,4,4,21,14,4], '●': [0,14,31,31,31,14,0], '☎': [31,17,4,14,31,31,0], '⚠': [4,4,10,10,21,17,31],
-  // Broadcast pictographs (user, 2026-12-05: "more mono emojis... think audio broadcast camera mic speaker tally
-  // lighting", "one symbol for LX", "MIC"): MIC, CAM, LX (a lamp), SPEAKER, TALLY, HEADPHONES, ON AIR (a tower),
+  // Broadcast pictographs (user, 2026-12-05: "more mono emojis... think audio broadcast camera `mic` speaker tally
+  // lighting", "one symbol for LX", "`MIC`"): `MIC`, CAM, LX (a lamp), SPEAKER, TALLY, HEADPHONES, ON AIR (a tower),
   // AUDIO (a wave), FADER, MONITOR
   '⚲': [14,31,31,14,4,4,14], '◙': [12,31,27,17,27,31,0], '☼': [14,17,17,10,14,14,4], '◄': [2,6,30,31,30,6,2],
   '◎': [0,14,17,21,17,14,0], 'Ω': [14,17,17,17,27,27,0], 'Ψ': [21,21,14,4,4,10,17], '∿': [0,8,20,21,5,2,0],
@@ -64,17 +64,17 @@ export const DOT_SAME: Record<string, string> = { 'А': 'A', 'В': 'B', 'Е': 'E
  * Tifinagh …) are in Rosetta.WBSps.ca/web/font-5x7-world.ts.
  * Why: a name in any language must show on a dot screen.
  */
-export const dotChar = (c: string): string => {
-  if (FONT_5X7[c] || FONT_5X7_WORLD[c]) return c;
-  const same = DOT_SAME[c] ?? DOT_SAME_WORLD[c];
+export const dotChar = (character: string): string => {
+  if (FONT_5X7[character] || FONT_5X7_WORLD[character]) return character;
+  const same = DOT_SAME[character] ?? DOT_SAME_WORLD[character];
   if (same) return same;
-  if (c === 'ß') return 'S';
-  if (c === '’') return "'";
-  const base = c.normalize('NFD').replace(/\p{M}/gu, '').charAt(0) || c; // Ά → Α, Ё → Е: look up again
-  return base !== c ? dotChar(base) : c;
+  if (character === 'ß') return 'S';
+  if (character === '’') return "'";
+  const base = character.normalize('NFD').replace(/\p{M}/gu, '').charAt(0) || character; // Ά → Α, Ё → Е: look up again
+  return base !== character ? dotChar(base) : character;
 };
 /** Gives the glyph for a character (a blank when the font has no similar glyph). Why: the dot screens draw it. */
-export const dotGlyph = (c: string): readonly number[] => {
-  const d = dotChar(c);
-  return FONT_5X7[d] ?? FONT_5X7_WORLD[d] ?? FONT_5X7[' ']!;
+export const dotGlyph = (character: string): readonly number[] => {
+  const lookAlike = dotChar(character);
+  return FONT_5X7[lookAlike] ?? FONT_5X7_WORLD[lookAlike] ?? FONT_5X7[' ']!;
 };
