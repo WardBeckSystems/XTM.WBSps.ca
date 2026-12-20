@@ -58,12 +58,12 @@ export const warning = {
   judge(at, { looks, views }) {
     const out = [];
     for (const view of views) for (const look of looks) {
-      const m = at(look, view);
-      if (!m) continue;
-      const f = (text) => out.push({ look, view, control: 'LOSS OF SIGNAL', what: 'unreadable', text });
-      if (m.error) f(m.error);
-      else if (!m.token) f(`no --dbfs-warn in css/themes/ for ${look}`);
-      else if (m.contrast < LEAST) f(`${m.contrast.toFixed(2)} : 1, at least ${LEAST} : 1 (${m.ink} on ${m.ground}; --dbfs-warn ${m.token})`);
+      const measured = at(look, view);
+      if (!measured) continue;
+      const report = (text) => out.push({ look, view, control: 'LOSS OF SIGNAL', what: 'unreadable', text });
+      if (measured.error) report(measured.error);
+      else if (!measured.token) report(`no --dbfs-warn in css/themes/ for ${look}`);
+      else if (measured.contrast < LEAST) report(`${measured.contrast.toFixed(2)} : 1, at least ${LEAST} : 1 (${measured.ink} on ${measured.ground}; --dbfs-warn ${measured.token})`);
     }
     return out;
   },

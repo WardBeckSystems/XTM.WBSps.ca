@@ -17,11 +17,11 @@ import { build } from 'rolldown';
 
 // The fake frame: requestAnimationFrame keeps the callback; tick() runs the frame.
 const frames = [];
-globalThis.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
+globalThis.requestAnimationFrame = (callback) => { frames.push(callback); return frames.length; };
 /** Runs the frames asked for until now. */
-const tick = () => { const now = frames.splice(0); now.forEach((fn) => fn(0)); return now.length; };
+const tick = () => { const now = frames.splice(0); now.forEach((callback) => callback(0)); return now.length; };
 const errors = [];
-console.error = (...a) => errors.push(a);
+console.error = (...messageParts) => errors.push(messageParts);
 
 const out = await build({ input: 'src/app/frame-batch.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
 const { measure, mutate } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);

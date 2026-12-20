@@ -23,13 +23,13 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { openLook, serve, startChrome } from './check-looks.mjs';
 
-const { values: o } = parseArgs({ options: { dir: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
-if (o.help || !o.dir || !existsSync(join(o.dir, 'index.html'))) {
+const { values: options } = parseArgs({ options: { dir: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
+if (options.help || !options.dir || !existsSync(join(options.dir, 'index.html'))) {
   console.log('usage: node tools/check-monitoring-key.mjs --dir BUILD');
-  process.exit(o.help ? 0 : 2);
+  process.exit(options.help ? 0 : 2);
 }
-const wait = (ms) => `new Promise((r)=>setTimeout(r,${ms}))`;
-const server = await serve(resolve(o.dir));
+const wait = (milliseconds) => `new Promise((r)=>setTimeout(r,${milliseconds}))`;
+const server = await serve(resolve(options.dir));
 let chrome, failed = 0;
 try {
   chrome = await startChrome();
@@ -40,7 +40,7 @@ try {
       await page.open('timing');
       was = await page.run(`(async()=>{location.hash='#timing+b=${under}/wbs-dark';await ${wait(2500)};return location.hash})()`);
       is = await page.run(`(async()=>{document.querySelector('.fv-group[data-group="MONITORING"] .fv-group-btn').click();await ${wait(2500)};return location.hash})()`);
-    } catch (e) { is = e.message; }
+    } catch (pageError) { is = pageError.message; }
     const ok = was.includes(`b=${under}`) && /^#monitoring\b/.test(is);
     if (!ok) failed++;
     console.log(`${ok ? '✔' : '✘'} ${was || '(no address)'}, then MONITORING: ${is}${ok ? '' : ', want #monitoring…'}`);

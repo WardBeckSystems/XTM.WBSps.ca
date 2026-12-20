@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The performance budget of the XTM (#44, agreed suggestion S13): measure one scenario in headless Chrome and fail over budget.
+ * The performance budget of the XTM (Ward-Beck XTM console) (#44, agreed suggestion S13): measure one scenario in headless Chrome and fail over budget.
  *
  * Why: before this tool, the user found each slow load, reflow or layout shift by hand in DevTools. This tool gives
  * the same numbers each time, so a regression (a new view, a new picker, a scan) shows before a deploy.
@@ -61,9 +61,9 @@
  *   next frame holds up to 16.7 milliseconds of waiting for the screen, so an empty page would pass and fail by chance. It is
  *   what every click and every needle waits behind. Not measured with --live-read or --tap-port).
  *
- * Drawing (GPU audit 1.2, XTM #109; 1.4, Tap #33):
+ * Drawing (GPU (Graphics Processing Unit) audit 1.2, XTM #109; 1.4, Tap #33):
  *  - Chrome draws in software by default (`--disable-gpu`: software raster, SwiftShader WebGL), as CI does, and every
- *    budget and baseline so far is software. `--gpu` draws the way the user's Chrome does: ANGLE on the desktop GL
+ *    budget and baseline so far is software. `--gpu` draws the way the user's Chrome does: ANGLE on the desktop GL (Graphics Library)
  *    (`--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist --enable-gpu-rasterization`); on Linux with the NVIDIA
  *    driver Chrome gets `__EGL_VENDOR_LIBRARY_FILENAMES=.../10_nvidia.json` (without it gl-egl picks the AMD iGPU).
  *    The report header prints the WebGL renderer (UNMASKED_RENDERER_WEBGL), read on about:blank before the page loads.
@@ -178,11 +178,11 @@ const drawSeconds = Number(options.draw ?? (options.matrix ? 8 : 0));
 if (!Number.isFinite(drawSeconds) || drawSeconds < 0) { console.error('--draw takes seconds'); process.exit(2); }
 /**
  * The Chrome flags of the drawing mode. Why (GPU audit 1.2): --disable-gpu measures software raster only; the user's
- * Chrome draws with the GPU (ANGLE on the desktop GL). The software mode stays the default, as CI has no GPU.
+ * Chrome draws with the GPU (ANGLE on the desktop OpenGL). The software mode stays the default, as CI has no GPU.
  */
 const GPU_ARGUMENTS = ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'];
 const NVIDIA_VENDOR_FILE = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json';
-/** Chrome's environment: with --gpu on Linux with the NVIDIA driver, its EGL vendor file (else gl-egl takes the iGPU). */
+/** Chrome's environment: with --gpu on Linux with the NVIDIA driver, its EGL (Embedded-System Graphics Library interface) vendor file (else gl-egl takes the iGPU). */
 const chromeEnvironment = options.gpu && process.platform === 'linux' && existsSync(NVIDIA_VENDOR_FILE) && existsSync('/proc/driver/nvidia')
   ? { ...process.env, __EGL_VENDOR_LIBRARY_FILENAMES: NVIDIA_VENDOR_FILE } : process.env;
 /** The DSP core's WASM files (GPU audit 1.4, "core"). Why: --core off fails them, so the page runs without its DSP. */
@@ -230,7 +230,7 @@ if (!buildDirectory) {
 if (!existsSync(join(buildDirectory, 'index.html'))) { console.error(`no index.html in ${buildDirectory}`); await done(2); }
 if (options.matrix) await done(await runMatrix());
 /**
- * The raw size of the launch JS in kB (1024 bytes): the entry chunk (the module script of index.html, main-*.js) and
+ * The raw size of the launch JS in kibibytes (1024 bytes): the entry chunk (the module script of index.html, main-*.js) and
  * the chunks that index.html preloads with it (`<link rel="modulepreload">`), which launch loads too.
  * Why: #100 (Kathy's amendment): bytes are the cheapest number to measure and the easiest to lose again. A view class
  * imported at the top of src/app.ts puts its code back into the launch JS; the budget shows it. The preloads count:

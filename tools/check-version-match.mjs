@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Tests src/core/version-match.ts: this XTM build against the XTM build that the Tap serves (Ward-Beck-Audio-Tap#4).
+ * Tests src/core/version-match.ts: this XTM (Ward-Beck XTM console) build against the XTM build that the Tap serves (Ward-Beck-Audio-Tap#4).
  *
  * Why: the three cases must stay apart. Same build or no site: nothing. A page from the Tap with a different build:
  * one reload, never a loop. A hosted page with a different build: the VERSION alarm, both versions in its text.
@@ -34,8 +34,8 @@ test('from the Tap, a different build: one reload for each site build', () => {
 });
 
 test('hosted, a different build: the VERSION alarm with both versions', () => {
-  const a = versionAct(answer('26.12.11-27'), APP, false);
-  assert.equal(a.act, 'alarm');
-  assert.equal(a.message, 'VERSION: this XTM is 26.12.12-32; the Tap serves XTM 26.12.11-27 (Tap 26.12.12)');
-  assert.equal(a.message.split(':')[0], 'VERSION', 'the head on the dot matrix is VERSION');
+  const action = versionAct(answer('26.12.11-27'), APP, false);
+  assert.equal(action.act, 'alarm');
+  assert.equal(action.message, 'VERSION: this XTM is 26.12.12-32; the Tap serves XTM 26.12.11-27 (Tap 26.12.12)');
+  assert.equal(action.message.split(':')[0], 'VERSION', 'the head on the dot matrix is VERSION');
 });
