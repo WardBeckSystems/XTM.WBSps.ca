@@ -165,9 +165,18 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // the Tap's answers stored by an older worker (up to 4 GB of /api/stream/flow bodies; audit 2026-12-20): gone
+      .then(() => caches.open(CACHE))
+      .then(async (cache) => Promise.all((await cache.keys()).filter((r) => isTapCall(new URL(r.url))).map((r) => cache.delete(r))))
       .then(() => self.clients.claim())
   );
 });
+
+// A call to the Tap, not a file of the site: /api/…, the rack paths /__…, and the media of MOS (Media Object Server
+// protocol). The page served by the Tap (localhost:8467) has the Tap on its own origin, so without this the worker
+// answered /api/stream/flow from its store: a stored stream that ended at once, so the page saw the Tap drop and come
+// back, and the router flipped between its 4 channels and the full Tap (user and audit, 2026-12-20).
+const isTapCall = (url) => /^\/(api|__|mos)\//.test(url.pathname) || url.pathname.includes('/api/');
 
 const isHashedAsset = (url) => /\/assets\/[^/]+-[A-Za-z0-9_-]{6,}\.[a-z0-9]+$/.test(url.pathname);
 // Only the app's own page (scope root or scope/index.html); any other page is left to the network.
@@ -223,6 +232,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return; // the browser checks the worker itself
+  if (isTapCall(url) || (req.headers.get('accept') || '').includes('text/event-stream')) return; // the Tap, live: never from the store
   if (url.pathname.endsWith('/version.json')) return; // update check: always from the network
   if (url.pathname.endsWith('/drive-files.json')) return; // the list of files on Drive: always from the site
 
