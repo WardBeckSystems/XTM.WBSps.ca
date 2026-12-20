@@ -7,16 +7,16 @@
  */
 
 /** One piece in a bay: a module, or a group that stays together, and its width in modules. */
-export interface Piece { el: Element; u: number; /** The break that the piece's display: contents wrapper asks for. */ brk?: string; }
+export interface Piece { element: Element; units: number; /** The break that the piece's display: contents wrapper asks for. */ rackBreak?: string; }
 
-/** The HTML of one blank panel: one module wide, with the face, the trims and a screw. */
+/** The HTML (HyperText Markup Language) of one blank panel: one module wide, with the face, the trims and a screw. */
 const BLANK = '<div class="wbs-mod rack-blank" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 /**
  * Puts the blank panels into the bays of a stage. It uses one rule on all racks, tabs, themes and windows.
  *
  * Why: the user asked for one rule (user, 2026-12-09: "what is up with the filler modules… overhaul it so it's the
  * same no matter what"). The rule:
- * 1. Measure each row as drawn: the real widths of its pieces. A crosspoint table or an SVG lane can be wider than
+ * 1. Measure each row as drawn: the real widths of its pieces. A crosspoint table or an SVG (Scalable Vector Graphics) lane can be wider than
  *    its count of modules.
  * 2. Fill the free space of a row with as many whole blanks as fit. Each blank is exactly one module wide (the
  *    module's face, trims and screws). A blank is never stretched or made smaller.
@@ -43,29 +43,29 @@ export interface BlankJob { bays: Element[]; pieces: Piece[][]; cap: number; row
  * style recalc and one layout), then all the writes.
  */
 export function blanksAll(jobs: BlankJob[]): void {
-  const make = (n: number, side: string) => {
-    const t = document.createElement('template');
-    t.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(n) + `<i class="rack-blank rack-filler rack-filler-${side}"></i>`;
-    return t.content;
+  const make = (count: number, side: string) => {
+    const template = document.createElement('template');
+    template.innerHTML = BLANK.replace('rack-blank', `rack-blank rack-blank-${side}`).repeat(count) + `<i class="rack-blank rack-filler rack-filler-${side}"></i>`;
+    return template.content;
   };
   // 1. Writes: remove the old blanks and hide the spares.
-  const each = jobs.map(({ bays, pieces, rowsOf }) => bays.map((bay, i) => {
-    bay.querySelectorAll(':scope .rack-blank').forEach((b) => b.remove());
+  const each = jobs.map(({ bays, pieces, rowsOf }) => bays.map((bay, bayIndex) => {
+    bay.querySelectorAll(':scope .rack-blank').forEach((blank) => blank.remove());
     // Spares (data-rack-spare, user, 2026-12-08: "if there is ever 3 spaces … include the CM10 ball here"): a spare is
     // a module that fills the space of blanks when a one-row rack has that much free space after the piece before it.
     // Else it is hidden.
     const spares = [...bay.querySelectorAll<HTMLElement>('[data-rack-spare]')];
     spares.forEach((sp) => { sp.style.display = 'none'; });
-    return { bay, i, spares, rows: rowsOf[i] };
-  }).filter((b) => pieces[b.i].length));
+    return { bay, bayIndex, spares, rows: rowsOf[bayIndex] };
+  }).filter((bayJob) => pieces[bayJob.bayIndex].length));
   // The spares that show (first read the pieces before them, then write).
-  const standing = each.map((live, j) => live.map(({ i, spares, rows }) => {
+  const standing = each.map((live, stageIndex) => live.map(({ bayIndex, spares, rows }) => {
     if (rows !== 1) return [];
-    let free = jobs[j].cap - jobs[j].pieces[i].reduce((a, p) => a + p.u, 0);
+    let free = jobs[stageIndex].cap - jobs[stageIndex].pieces[bayIndex].reduce((sum, piece) => sum + piece.units, 0);
     return spares.filter((sp) => {
-      const u = Math.max(1, +(sp.dataset.rackUnits || 1)), prev = sp.previousElementSibling;
-      if (free < u || !prev || prev.classList.contains('rack-spill') || getComputedStyle(prev).display === 'none') return false;
-      free -= u;
+      const units = Math.max(1, +(sp.dataset.rackUnits || 1)), previous = sp.previousElementSibling;
+      if (free < units || !previous || previous.classList.contains('rack-spill') || getComputedStyle(previous).display === 'none') return false;
+      free -= units;
       return true;
     });
   }));
@@ -78,45 +78,45 @@ export function blanksAll(jobs: BlankJob[]): void {
     live[0].bay.append(probe);
     return probe;
   });
-  const sized = each.map((live, j) => {
-    const probe = probes[j];
+  const sized = each.map((live, stageIndex) => {
+    const probe = probes[stageIndex];
     if (!probe) return null;
-    const { width: mw, height: mh } = probe.getBoundingClientRect();
-    const plans = live.map(({ bay, i, rows }, k) => {
-      const W = bay.clientWidth;
-      const shown = [...jobs[j].pieces[i].map((p) => ({ el: p.el as HTMLElement, brk: (p.brk ?? p.el.getAttribute('data-rack-break')) === 'rack' })),
-        ...standing[j][k].map((el) => ({ el, brk: false }))];
-      const rowEnds: { after: HTMLElement; next: HTMLElement | null; px: number }[] = [];
-      let px = 0, last: HTMLElement | null = null;
-      for (const p of shown) {
-        const w = p.el.getBoundingClientRect().width;
-        if (last && (px + w > W + 1 || p.brk)) { rowEnds.push({ after: last, next: p.el, px }); px = 0; }
-        px += w; last = p.el;
+    const { width: blankWidth, height: blankHeight } = probe.getBoundingClientRect();
+    const plans = live.map(({ bay, bayIndex, rows }, bayPosition) => {
+      const bayWidth = bay.clientWidth;
+      const shown = [...jobs[stageIndex].pieces[bayIndex].map((piece) => ({ element: piece.element as HTMLElement, rackBreak: (piece.rackBreak ?? piece.element.getAttribute('data-rack-break')) === 'rack' })),
+        ...standing[stageIndex][bayPosition].map((element) => ({ element, rackBreak: false }))];
+      const rowEnds: { after: HTMLElement; next: HTMLElement | null; usedWidth: number }[] = [];
+      let usedWidth = 0, last: HTMLElement | null = null;
+      for (const piece of shown) {
+        const width = piece.element.getBoundingClientRect().width;
+        if (last && (usedWidth + width > bayWidth + 1 || piece.rackBreak)) { rowEnds.push({ after: last, next: piece.element, usedWidth }); usedWidth = 0; }
+        usedWidth += width; last = piece.element;
       }
-      rowEnds.push({ after: last!, next: null, px });
-      return { bay, rows, W, rowEnds };
+      rowEnds.push({ after: last!, next: null, usedWidth });
+      return { bay, rows, bayWidth, rowEnds };
     });
-    return { mw, mh, plans };
+    return { blankWidth, blankHeight, plans };
   });
-  probes.forEach((p) => p?.remove());
+  probes.forEach((probe) => probe?.remove());
   // 3. Writes: the blanks.
-  sized.forEach((sz, j) => {
-    if (!sz || !sz.mw) return;
-    const { mw, mh, plans } = sz, align = jobs[j].align ?? '', east = align === 'east';
-    for (const { bay, rows, W, rowEnds } of plans) {
-      if (!W || rowEnds.length > rows || rowEnds.some((r) => r.px > W + 1)) continue; // Too wide: the bay scrolls and gets no blanks.
-      const fit = (used: number) => Math.max(0, Math.floor((W - used) / mw + 0.001));
-      rowEnds.forEach((r, k) => {
-        const n = fit(r.px);
-        if (r.next) { r.next.parentElement?.insertBefore(make(n, 'b'), r.next); return; } // A row that breaks early.
-        if (east && rows === 1) { bay.prepend(make(n, 'l')); return; }
-        if (align === 'centre' && rows === 1) { const h = Math.floor(n / 2); bay.prepend(make(h, 'l')); bay.append(make(h, 'r')); return; }
-        bay.append(make(n, 'r'));
+  sized.forEach((size, stageIndex) => {
+    if (!size || !size.blankWidth) return;
+    const { blankWidth, blankHeight, plans } = size, align = jobs[stageIndex].align ?? '', east = align === 'east';
+    for (const { bay, rows, bayWidth, rowEnds } of plans) {
+      if (!bayWidth || rowEnds.length > rows || rowEnds.some((rowEnd) => rowEnd.usedWidth > bayWidth + 1)) continue; // Too wide: the bay scrolls and gets no blanks.
+      const fit = (used: number) => Math.max(0, Math.floor((bayWidth - used) / blankWidth + 0.001));
+      rowEnds.forEach((rowEnd, rowIndex) => {
+        const count = fit(rowEnd.usedWidth);
+        if (rowEnd.next) { rowEnd.next.parentElement?.insertBefore(make(count, 'b'), rowEnd.next); return; } // A row that breaks early.
+        if (east && rows === 1) { bay.prepend(make(count, 'l')); return; }
+        if (align === 'centre' && rows === 1) { const half = Math.floor(count / 2); bay.prepend(make(half, 'l')); bay.append(make(half, 'r')); return; }
+        bay.append(make(count, 'r'));
         // Whole rows of blanks under the last piece, each with its filler.
-        for (let q = k + 1; q < rows; q++) bay.append(make(fit(0), 'r'));
+        for (let moreRow = rowIndex + 1; moreRow < rows; moreRow++) bay.append(make(fit(0), 'r'));
       });
       // A filler has the height of a blank (not the full height of the bay).
-      bay.querySelectorAll<HTMLElement>(':scope .rack-filler').forEach((f) => { f.style.height = `${mh}px`; });
+      bay.querySelectorAll<HTMLElement>(':scope .rack-filler').forEach((filler) => { filler.style.height = `${blankHeight}px`; });
     }
   });
 }

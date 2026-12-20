@@ -35,7 +35,7 @@ let xmxlDisconnect: (() => void) | null = null;
 export async function probeLinuxHost(): Promise<boolean> {
   try {
     const instances = await scanXmxlInstances();
-    const hasHost = instances.some((i) => i.port === 8467);
+    const hasHost = instances.some((instance) => instance.port === 8467);
     linuxHostAvailable = hasHost;
     return hasHost;
   } catch (_) {
@@ -57,40 +57,40 @@ export function isLoopbackDevice(label: string): boolean {
  * on 2026-12-13), and the select is in the hidden settings drawer: the whole list is drawn only when it is asked for
  * (fullDeviceList, XTM.WBSps.ca#39 and #38).
  */
-function appendXmxlOptions(selectDevice: HTMLSelectElement, currentVal: string | null, all: boolean): void {
+function appendXmxlOptions(selectDevice: HTMLSelectElement, currentValue: string | null, all: boolean): void {
   const instances = getActiveXmxlInstances();
   if (!instances.length) return;
 
-  for (const inst of instances) {
-    const isNmos = inst.type === 'nmos-node' || inst.domainId === 'nmos-is04';
-    if (inst.flows && inst.flows.length > 0) {
-      for (const flow of inst.flows) {
-        const value = isNmos ? `__NMOS_${inst.id}_${flow.flowId}__` : `__XMXL_${inst.port}_${flow.flowId}__`;
-        if (!all && value !== currentVal) continue;
-        const opt = document.createElement('option');
-        opt.value = value;
+  for (const instance of instances) {
+    const isNmos = instance.type === 'nmos-node' || instance.domainId === 'nmos-is04';
+    if (instance.flows && instance.flows.length > 0) {
+      for (const flow of instance.flows) {
+        const value = isNmos ? `__NMOS_${instance.id}_${flow.flowId}__` : `__XMXL_${instance.port}_${flow.flowId}__`;
+        if (!all && value !== currentValue) continue;
+        const option = document.createElement('option');
+        option.value = value;
         if (isNmos) {
-          opt.textContent = `📡 [NMOS IS-04] ${flow.label} (${inst.name})`;
-          opt.style.color = '#38bdf8';
-          opt.style.fontWeight = 'bold';
+          option.textContent = `📡 [NMOS IS-04] ${flow.label} (${instance.name})`;
+          option.style.color = '#38bdf8';
+          option.style.fontWeight = 'bold';
         } else {
-          opt.textContent = `🎛️ [XMXL ${inst.port}] ${flow.label} (${inst.domainId || 'shm'})`;
-          opt.style.color = '#22c55e';
-          opt.style.fontWeight = 'bold';
+          option.textContent = `🎛️ [XMXL ${instance.port}] ${flow.label} (${instance.domainId || 'shm'})`;
+          option.style.color = '#22c55e';
+          option.style.fontWeight = 'bold';
         }
-        if (currentVal === opt.value) opt.selected = true;
-        selectDevice.appendChild(opt);
+        if (currentValue === option.value) option.selected = true;
+        selectDevice.appendChild(option);
       }
     } else {
-      const value = isNmos ? `__NMOS_${inst.id}__` : `__XMXL_${inst.port}__`;
-      if (!all && value !== currentVal) continue;
-      const opt = document.createElement('option');
-      opt.value = value;
-      opt.textContent = isNmos ? `📡 [NMOS IS-04] ${inst.name}` : `📡 [XMXL ${inst.port}] ${inst.name}`;
-      opt.style.color = '#38bdf8';
-      opt.style.fontWeight = 'bold';
-      if (currentVal === opt.value) opt.selected = true;
-      selectDevice.appendChild(opt);
+      const value = isNmos ? `__NMOS_${instance.id}__` : `__XMXL_${instance.port}__`;
+      if (!all && value !== currentValue) continue;
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = isNmos ? `📡 [NMOS IS-04] ${instance.name}` : `📡 [XMXL ${instance.port}] ${instance.name}`;
+      option.style.color = '#38bdf8';
+      option.style.fontWeight = 'bold';
+      if (currentValue === option.value) option.selected = true;
+      selectDevice.appendChild(option);
     }
   }
 }
@@ -104,45 +104,45 @@ let lastDevices: MediaDeviceInfo[] = [];
  *
  * Why: one place for the list, which onDevicesChange, the device scan and fullDeviceList draw.
  */
-function paintDevices(selectDevice: HTMLSelectElement, devices: MediaDeviceInfo[], currentVal: string | null, all = false): void {
+function paintDevices(selectDevice: HTMLSelectElement, devices: MediaDeviceInfo[], currentValue: string | null, all = false): void {
   lastDevices = devices;
   if (!lazyHooked.has(selectDevice)) {
     lazyHooked.add(selectDevice);
     // Opened by the mouse, the finger or the keyboard: the whole list first.
-    for (const ev of ['pointerdown', 'focus', 'keydown'] as const) selectDevice.addEventListener(ev, () => fullDeviceList(), { passive: true });
+    for (const eventName of ['pointerdown', 'focus', 'keydown'] as const) selectDevice.addEventListener(eventName, () => fullDeviceList(), { passive: true });
   }
   selectDevice.innerHTML = '<option value="">Default Soundcard Input</option>';
 
   if (linuxHostAvailable) {
-    const hostOpt = document.createElement('option');
-    hostOpt.value = '__WBS_LINUX_HOST__';
-    hostOpt.textContent = '🐧 [Linux Host Active] PipeWire & MXL Shm Bridge (Banner-Free)';
-    hostOpt.style.color = '#38bdf8';
-    hostOpt.style.fontWeight = 'bold';
-    if (currentVal === '__WBS_LINUX_HOST__') hostOpt.selected = true;
-    selectDevice.appendChild(hostOpt);
+    const hostOption = document.createElement('option');
+    hostOption.value = '__WBS_LINUX_HOST__';
+    hostOption.textContent = '🐧 [Linux Host Active] PipeWire & MXL Shm Bridge (Banner-Free)';
+    hostOption.style.color = '#38bdf8';
+    hostOption.style.fontWeight = 'bold';
+    if (currentValue === '__WBS_LINUX_HOST__') hostOption.selected = true;
+    selectDevice.appendChild(hostOption);
   }
 
-  appendXmxlOptions(selectDevice, currentVal, all || document.activeElement === selectDevice);
+  appendXmxlOptions(selectDevice, currentValue, all || document.activeElement === selectDevice);
   drawnAll = all || document.activeElement === selectDevice;
 
-  devices.forEach((d, i) => {
-    const opt = document.createElement('option');
-    opt.value = d.deviceId;
-    const isWbs = /wbs_meter_tap|wbs_input_bus|wbs_test_point|wbs/i.test(d.label || '');
-    const isLoop = isLoopbackDevice(d.label);
+  devices.forEach((device, deviceIndex) => {
+    const option = document.createElement('option');
+    option.value = device.deviceId;
+    const isWbs = /wbs_meter_tap|wbs_input_bus|wbs_test_point|wbs/i.test(device.label || '');
+    const isLoop = isLoopbackDevice(device.label);
     if (isWbs) {
-      opt.textContent = `🎛️ [WBS Router Active] ${d.label || `WBS Bus ${i + 1}`}`;
-      opt.style.color = '#86efac';
-      opt.style.fontWeight = 'bold';
+      option.textContent = `🎛️ [WBS Router Active] ${device.label || `WBS Bus ${deviceIndex + 1}`}`;
+      option.style.color = '#86efac';
+      option.style.fontWeight = 'bold';
     } else if (isLoop) {
-      opt.textContent = `🎧 [OS Loopback · Banner-Free] ${d.label || `Device ${i + 1}`}`;
-      opt.style.color = '#38bdf8';
+      option.textContent = `🎧 [OS Loopback · Banner-Free] ${device.label || `Device ${deviceIndex + 1}`}`;
+      option.style.color = '#38bdf8';
     } else {
-      opt.textContent = d.label || `Audio Interface ${i + 1}`;
+      option.textContent = device.label || `Audio Interface ${deviceIndex + 1}`;
     }
-    if (d.deviceId === currentVal) opt.selected = true;
-    selectDevice.appendChild(opt);
+    if (device.deviceId === currentValue) option.selected = true;
+    selectDevice.appendChild(option);
   });
 }
 
@@ -159,9 +159,9 @@ let drawnAll = false;
  * call this before they read its options, so they see every flow.
  */
 export function fullDeviceList(): void {
-  const sel = document.getElementById('selectDevice') as HTMLSelectElement | null;
-  if (!sel || drawnAll) return;
-  paintDevices(sel, lastDevices, sel.value, true);
+  const selector = document.getElementById('selectDevice') as HTMLSelectElement | null;
+  if (!selector || drawnAll) return;
+  paintDevices(selector, lastDevices, selector.value, true);
 }
 
 /**
@@ -169,9 +169,9 @@ export function fullDeviceList(): void {
  *
  * Why: the engine tells the page when the source or the device list changes.
  */
-export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
-  const { audio, model } = ctx;
-  const { drawerSourceBadge, selectDevice } = refs;
+export function bindAudioCallbacks(context: AppContext, controls: DrawerControls, sync: AudioSync): void {
+  const { audio, model } = context;
+  const { drawerSourceBadge, selectDevice } = controls;
 
   audio.onStatusChange = (status) => {
     // The name of what the meters read: the loudness chart's PROGRAMME label follows it (user, 2026-12-17).
@@ -182,7 +182,7 @@ export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls, sync: 
     // as a refused microphone does not change `MIC BLOCKED`.
     if (status.type === 'error' && audio.sourceType === 'none' && !audio.mxlFeed && !isPopOut()) {
       if (status.denied || model.mode !== 'A' || !model.noInput) model.noInput = status.denied ? 'MIC BLOCKED' : 'NO INPUT';
-      void import('../views/no-input').then((m) => m.showNoInput(ctx, { dotName, startTone: () => startTone(ctx, sync) }));
+      void import('../views/no-input').then((noInputModule) => noInputModule.showNoInput(context, { dotName, startTone: () => startTone(context, sync) }));
     }
     if (!drawerSourceBadge) return;
     if (status.type === 'soundcard') {
@@ -214,17 +214,17 @@ export function bindAudioCallbacks(ctx: AppContext, refs: DrawerControls, sync: 
 }
 
 /** Fills the device list now and at each hardware change, with the Linux host probe. Why: the list must show all inputs. */
-export async function initDeviceScan(ctx: AppContext, refs: DrawerControls): Promise<void> {
-  const { audio } = ctx;
-  const { selectDevice } = refs;
+export async function initialiseDeviceScan(context: AppContext, controls: DrawerControls): Promise<void> {
+  const { audio } = context;
+  const { selectDevice } = controls;
 
   async function refreshDevices() {
     if (!selectDevice) return;
-    const currentVal = selectDevice.value || audio.activeDeviceId;
+    const currentValue = selectDevice.value || audio.activeDeviceId;
     await probeLinuxHost();
     const devices = await audio.getAudioInputDevices();
 
-    paintDevices(selectDevice, devices, currentVal);
+    paintDevices(selectDevice, devices, currentValue);
   }
 
   try {
@@ -242,16 +242,16 @@ export async function initDeviceScan(ctx: AppContext, refs: DrawerControls): Pro
  *
  * Why: this is how the meter gets its input from a device.
  */
-export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
-  const { model, audio } = ctx;
-  const { selectDevice, drawerSourceBadge, bridgeOsAudioButton, selectSystemAudioMode } = refs;
+export function initialiseDeviceSelector(context: AppContext, controls: DrawerControls, sync: AudioSync): void {
+  const { model, audio } = context;
+  const { selectDevice, drawerSourceBadge, bridgeOsAudioButton, selectSystemAudioMode } = controls;
 
   if (selectSystemAudioMode) {
     // Default: Auto / OS audio (user, 2026-12-06: "default"). It has no banner and no tab to share.
     const saved = localStorage.getItem('xtm.sysaudio.surface') || 'loopback';
     selectSystemAudioMode.value = saved;
-    selectSystemAudioMode.addEventListener('change', (e: any) => {
-      localStorage.setItem('xtm.sysaudio.surface', e.target.value);
+    selectSystemAudioMode.addEventListener('change', (changeEvent: any) => {
+      localStorage.setItem('xtm.sysaudio.surface', changeEvent.target.value);
     });
   }
 
@@ -265,7 +265,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       }
 
       const devices = await audio.getAudioInputDevices();
-      const loopback = devices.find(d => isLoopbackDevice(d.label));
+      const loopback = devices.find(device => isLoopbackDevice(device.label));
       if (loopback && selectDevice) {
         selectDevice.value = loopback.deviceId;
         selectDevice.dispatchEvent(new Event('change'));
@@ -286,28 +286,28 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
   if (!selectDevice) return;
 
   // A click on an MXL (Media eXchange Layer) flow (the Data Stream view) puts that flow on the meters.
-  window.addEventListener('xtm:meter-flow', (e: Event) => {
-    const { port, flowId } = (e as CustomEvent).detail || {};
+  window.addEventListener('xtm:meter-flow', (flowEvent: Event) => {
+    const { port, flowId } = (flowEvent as CustomEvent).detail || {};
     if (!port || !flowId) return;
     const value = `__XMXL_${port}_${flowId}__`;
-    if (!Array.from(selectDevice.options).some((o) => o.value === value)) {
-      const flow = getActiveXmxlInstances().filter((i) => i.port === port).flatMap((i) => i.flows || []).find((f) => f.flowId === flowId);
-      const opt = document.createElement('option');
-      opt.value = value;
-      opt.textContent = `🎛️ [XMXL ${port}] ${flow?.label || flowId}`;
-      opt.style.color = '#22c55e';
-      opt.style.fontWeight = 'bold';
-      selectDevice.appendChild(opt);
+    if (!Array.from(selectDevice.options).some((option) => option.value === value)) {
+      const flow = getActiveXmxlInstances().filter((instance) => instance.port === port).flatMap((instance) => instance.flows || []).find((candidateFlow) => candidateFlow.flowId === flowId);
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = `🎛️ [XMXL ${port}] ${flow?.label || flowId}`;
+      option.style.color = '#22c55e';
+      option.style.fontWeight = 'bold';
+      selectDevice.appendChild(option);
     }
     selectDevice.value = value;
     selectDevice.dispatchEvent(new Event('change'));
   });
 
-  selectDevice.addEventListener('change', async (ev: Event) => {
+  selectDevice.addEventListener('change', async (changeEvent: Event) => {
     const selectedId = selectDevice.value || null;
     sync.isAudioStarted = true;
     // A manual selection from the device list (not by INPUT 1-4, which sets it in code): no INPUT key is selected.
-    if (ev.isTrusted) model.clearInput();
+    if (changeEvent.isTrusted) model.clearInput();
 
     // Stop the Linux host SSE stream and the XMXL stream.
     if (linuxHostSse) {
@@ -322,10 +322,10 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
     if (selectedId && selectedId.startsWith('__NMOS_')) {
       audio.stopCurrentSource();
       const allInsts = getActiveXmxlInstances();
-      const inst = allInsts.find((i) => selectedId.includes(i.id)) || allInsts.find((i) => i.type === 'nmos-node');
-      const flow = inst?.flows?.find((f) => selectedId.includes(f.flowId)) || inst?.flows?.[0];
+      const pickedInstance = allInsts.find((instance) => selectedId.includes(instance.id)) || allInsts.find((instance) => instance.type === 'nmos-node');
+      const flow = pickedInstance?.flows?.find((candidateFlow) => selectedId.includes(candidateFlow.flowId)) || pickedInstance?.flows?.[0];
       const flowName = flow ? flow.label : 'AES67 / ST 2110-30';
-      const nodeName = inst ? inst.name : 'WBS-32me';
+      const nodeName = pickedInstance ? pickedInstance.name : 'WBS-32me';
 
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = `Source: 📡 NMOS IS-04 · ${flowName} (${nodeName})`;
@@ -340,12 +340,12 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       model.flash('NMOS IS-04');
 
       // Connect to the level stream of the host daemon, if it is online.
-      const routerInst = allInsts.find((i) => i.port === 8467);
-      if (routerInst) {
-        xmxlDisconnect = connectXmxlStream(routerInst, (d: any) => {
-          setTapChannels(d.channels_db);
+      const routerInstance = allInsts.find((instance) => instance.port === 8467);
+      if (routerInstance) {
+        xmxlDisconnect = connectXmxlStream(routerInstance, (reply: any) => {
+          setTapChannels(reply.channels_db);
           // One writer at a time: while an MXL feed meters, the engine writes the levels, not this stream (#77).
-          if (audio.currentLevels && !audio.mxlFeed) applyStreamLevels(audio.currentLevels, d);
+          if (audio.currentLevels && !audio.mxlFeed) applyStreamLevels(audio.currentLevels, reply);
         });
       }
       return;
@@ -363,11 +363,11 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
         flowTag = cut >= 0 ? body.slice(cut + 1) : '';
       }
 
-      const flowInfo = flowTag
-        ? getActiveXmxlInstances().filter((i) => i.port === port).flatMap((i) => i.flows || []).find((f) => f.flowId === flowTag)
+      const flowInformation = flowTag
+        ? getActiveXmxlInstances().filter((xmxlInstance) => xmxlInstance.port === port).flatMap((xmxlInstance) => xmxlInstance.flows || []).find((candidateFlow) => candidateFlow.flowId === flowTag)
         : undefined;
       if (drawerSourceBadge) {
-        drawerSourceBadge.textContent = `Source: 🎛️ XMXL Node :${port} ${flowTag ? `(${flowInfo?.label || flowTag})` : ''} · Shared Memory Ring Buffer`;
+        drawerSourceBadge.textContent = `Source: 🎛️ XMXL Node :${port} ${flowTag ? `(${flowInformation?.label || flowTag})` : ''} · Shared Memory Ring Buffer`;
         drawerSourceBadge.style.color = '#22c55e';
       }
       if (model.mode !== 'A') {
@@ -378,7 +378,7 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
       sync.lastModeKey = 'A:' + selectedId;
       model.flash('XMXL ' + port);
 
-      const instance = getActiveXmxlInstances().find((i) => i.port === port) || {
+      const instance = getActiveXmxlInstances().find((xmxlInstance) => xmxlInstance.port === port) || {
         id: `xmxl-${port}`,
         name: `XMXL Port ${port}`,
         type: 'wbs-router',
@@ -390,24 +390,24 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
         lastSeen: Date.now(),
       };
 
-      const applyLevels = (d: any) => {
-        setTapChannels(d.channels_db);
+      const applyLevels = (reply: any) => {
+        setTapChannels(reply.channels_db);
         // One writer at a time: while an MXL feed meters, the engine writes the levels, not this stream (#77).
-        if (audio.currentLevels && !audio.mxlFeed) applyStreamLevels(audio.currentLevels, d);
+        if (audio.currentLevels && !audio.mxlFeed) applyStreamLevels(audio.currentLevels, reply);
       };
       // The host has the real audio. Send the flow's samples into the engine, so that the XTM-4, POD-22, loudness,
       // phase and scope all use it as their source.
       if (port === 8467) {
-        audio.connectMxlFlow(instance.baseUrl, flowTag || 'wbs-flow-master-stereo', flowInfo?.label || flowTag || 'Master Bus');
+        audio.connectMxlFlow(instance.baseUrl, flowTag || 'wbs-flow-master-stereo', flowInformation?.label || flowTag || 'Master Bus');
         return;
       }
       xmxlDisconnect = connectXmxlStream(instance as any, applyLevels);
       return;
     }
 
-    const optText = selectDevice.options[selectDevice.selectedIndex]?.text || 'Soundcard Input';
+    const optionText = selectDevice.options[selectDevice.selectedIndex]?.text || 'Soundcard Input';
     if (drawerSourceBadge) {
-      drawerSourceBadge.textContent = 'Connecting: ' + optText + '...';
+      drawerSourceBadge.textContent = 'Connecting: ' + optionText + '...';
       drawerSourceBadge.style.color = '#ffd152';
     }
 
@@ -422,35 +422,35 @@ export function initDeviceSelector(ctx: AppContext, refs: DrawerControls, sync: 
     try {
       await audio.connectSoundCard(selectedId);
       if (drawerSourceBadge) {
-        drawerSourceBadge.textContent = 'Source: ' + optText;
+        drawerSourceBadge.textContent = 'Source: ' + optionText;
         drawerSourceBadge.style.color = '#7df9ff';
       }
       model.flash('CARD IN');
       audio.setReferenceLevel(model.getActiveReferenceLevel(), (model.mode as string) === 'D');
-    } catch (err: any) {
-      const isNotFound = err?.name === 'NotFoundError' || err?.message?.includes('not found') || err?.message?.includes('detected');
+    } catch (failure: any) {
+      const isNotFound = failure?.name === 'NotFoundError' || failure?.message?.includes('not found') || failure?.message?.includes('detected');
       // Refused: the input must not go dead. The Linux host sends the audio in the meantime (it needs no browser
       // permission). The watchdog selects the device again when the browser allows it (user, 2026-12-06: "dont fail",
       // "watchdog this", "if there.... watch it").
-      if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') {
+      if (failure?.name === 'NotAllowedError' || failure?.name === 'SecurityError') {
         microphoneWatchdog(selectedId ?? '', selectDevice);
         if (linuxHostAvailable || await probeLinuxHost()) {
           selectDevice.value = '__WBS_LINUX_HOST__';
           selectDevice.dispatchEvent(new Event('change'));
           if (drawerSourceBadge) {
-            drawerSourceBadge.textContent = `Source: 🐧 Linux Host · ${optText} waits for the microphone to be allowed (padlock), then takes over`;
+            drawerSourceBadge.textContent = `Source: 🐧 Linux Host · ${optionText} waits for the microphone to be allowed (padlock), then takes over`;
             drawerSourceBadge.style.color = '#38bdf8';
           }
           return;
         }
       }
       if (!isNotFound) {
-        console.error('Failed to connect selected device:', err);
+        console.error('Failed to connect selected device:', failure);
       }
       if (drawerSourceBadge) {
         drawerSourceBadge.textContent = isNotFound
           ? 'Source: none (no audio input device)'
-          : 'Device Error: ' + (err?.message || 'Cannot access device');
+          : 'Device Error: ' + (failure?.message || 'Cannot access device');
         drawerSourceBadge.style.color = isNotFound ? '#38bdf8' : '#ff4d4f';
       }
     }

@@ -12,17 +12,17 @@ import { isShown } from '../modules/visible-loop';
 import { tapAt } from '../core/tap-base';
 import { lsGet, lsSet } from './lamp-mode';
 
-/** The current reading: its time (Tap ms), the BPM, the confidence and the time of the last beat (Tap ms). */
+/** The current reading: its time (Tap milliseconds), the BPM, the confidence and the time of the last beat (Tap milliseconds). */
 export interface BpmNow { at_ms: number; bpm: number; confidence: number; beat_ms: number }
 
-/** The poll interval, in ms. */
-const POLL_MS = 1000;
-/** The poll interval while the Tap does not answer, in ms. */
-const OFFLINE_MS = 15000;
+/** The poll interval, in milliseconds. */
+const POLL_MILLISECONDS = 1000;
+/** The poll interval while the Tap does not answer, in milliseconds. */
+const OFFLINE_MILLISECONDS = 15000;
 /** The number of readings to keep: 2 h, as the Tap keeps. */
 const KEEP = 7200;
-/** The time in ms that a reading is valid around its time. Why: the window is 5 s, and a reading comes each 1 s. */
-const HOLD_MS = 5000;
+/** The time in milliseconds that a reading is valid around its time. Why: the window is 5 s, and a reading comes each 1 s. */
+const HOLD_MILLISECONDS = 5000;
 /** The localStorage key of the selected flow. */
 const STORE = 'xtm.bpm.flow';
 
@@ -39,17 +39,17 @@ class BpmFeed {
   now: BpmNow | null = null;
   online = false;
   error = '';
-  /** The Tap clock minus the browser clock, in ms. */
-  skewMs = 0;
-  /** [Tap ms, bpm] of the selected flow, oldest first. */
+  /** The Tap clock minus the browser clock, in milliseconds. */
+  skewMilliseconds = 0;
+  /** [Tap milliseconds, bpm] of the selected flow, oldest first. */
   private history: [number, number][] = [];
   private since = 0;
   private timer: number | null = null;
   private listeners = new Set<() => void>();
 
-  /** Gives the URL of /api/bpm with the query `q`. */
-  private url(q = ''): string {
-    return `${tapAt(this.port)}/api/bpm${q}`;
+  /** Gives the URL (Uniform Resource Locator) of /api/bpm with the query `q`. */
+  private url(query = ''): string {
+    return `${tapAt(this.port)}/api/bpm${query}`;
   }
 
   /**
@@ -59,33 +59,33 @@ class BpmFeed {
   private shownBy: Element[] = [];
 
   /** Polls while `el` (an element that shows this feed) is on the screen. Why: each caller gives its own element. */
-  start(el: Element): void {
-    if (!this.shownBy.includes(el)) this.shownBy.push(el);
+  start(element: Element): void {
+    if (!this.shownBy.includes(element)) this.shownBy.push(element);
     if (this.timer !== null) return;
     const tick = () => {
-      const wanted = this.shownBy.some((e) => isShown(e));
-      (wanted ? this.poll() : Promise.resolve()).finally(() => { this.timer = window.setTimeout(tick, wanted && !this.online ? OFFLINE_MS : POLL_MS); });
+      const wanted = this.shownBy.some((shownElement) => isShown(shownElement));
+      (wanted ? this.poll() : Promise.resolve()).finally(() => { this.timer = window.setTimeout(tick, wanted && !this.online ? OFFLINE_MILLISECONDS : POLL_MILLISECONDS); });
     };
     tick();
   }
 
   /** Calls `fn` after each poll and change. It gives a function that removes `fn`. Why: the views draw again. */
-  onChange(fn: () => void): () => void {
-    this.listeners.add(fn);
-    return () => this.listeners.delete(fn);
+  onChange(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   /** Calls each listener. An error in a listener does not stop the others. */
   private emit(): void {
-    for (const fn of this.listeners) { try { fn(); } catch { /* An error of the listener itself. */ } }
+    for (const listener of this.listeners) { try { listener(); } catch { /* An error of the listener itself. */ } }
   }
 
   /** Sends a POST to /api/bpm. It gives null when it is OK, or the error text. */
   private async post(body: object): Promise<string | null> {
     try {
-      const r = await fetch(this.url(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({}));
-      return r.ok ? null : String(j.error ?? r.status);
+      const response = await fetch(this.url(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const reply = await response.json().catch(() => ({}));
+      return response.ok ? null : String(reply.error ?? response.status);
     } catch {
       return 'Tap not answering';
     }
@@ -113,19 +113,19 @@ class BpmFeed {
   /** Reads the readings since the last poll, and the clock skew. Why: the timer and listen() call it. */
   async poll(): Promise<void> {
     try {
-      const r = await fetch(this.url(`?since=${this.since}`), { cache: 'no-store' });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json();
+      const response = await fetch(this.url(`?since=${this.since}`), { cache: 'no-store' });
+      if (!response.ok) throw new Error(String(response.status));
+      const reply = await response.json();
       this.online = true;
-      if (typeof j.now_ms === 'number') this.skewMs = j.now_ms - Date.now();
-      const w = (j.watches ?? []).find((x: any) => x.flow === this.flow);
-      if (this.flow && !w) {
+      if (typeof reply.now_ms === 'number') this.skewMilliseconds = reply.now_ms - Date.now();
+      const watch = (reply.watches ?? []).find((candidate: any) => candidate.flow === this.flow);
+      if (this.flow && !watch) {
         // The Tap restarted, or this browser selected the flow. Start the watch again.
         this.error = (await this.post({ flow: this.flow })) ?? '';
       }
-      this.status = w?.status ?? '';
-      this.now = w?.now ?? null;
-      for (const [at, bpm] of (w?.history ?? []) as [number, number, number][]) {
+      this.status = watch?.status ?? '';
+      this.now = watch?.now ?? null;
+      for (const [at, bpm] of (watch?.history ?? []) as [number, number, number][]) {
         if (at > this.since) { this.history.push([at, bpm]); this.since = at; }
       }
       if (this.history.length > KEEP) this.history.splice(0, this.history.length - KEEP);
@@ -141,25 +141,25 @@ class BpmFeed {
    *
    * Why: the minute sparkles of the loudness scope burst on the beat of their own minute.
    */
-  bpmAt(ms: number): number | null {
-    const t = ms + this.skewMs;
-    const h = this.history;
-    let lo = 0, hi = h.length - 1, hit = -1;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      if (h[mid][0] <= t) { hit = mid; lo = mid + 1; } else hi = mid - 1;
+  bpmAt(milliseconds: number): number | null {
+    const tapTime = milliseconds + this.skewMilliseconds;
+    const history = this.history;
+    let low = 0, high = history.length - 1, hit = -1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      if (history[mid][0] <= tapTime) { hit = mid; low = mid + 1; } else high = mid - 1;
     }
     // Before the first reading: use the first one, if it is near (the window goes back 5 s).
-    if (hit < 0) return h.length && h[0][0] - t <= HOLD_MS ? h[0][1] : null;
-    return t - h[hit][0] <= HOLD_MS || (hit + 1 < h.length && h[hit + 1][0] - t <= HOLD_MS) ? h[hit][1] : null;
+    if (hit < 0) return history.length && history[0][0] - tapTime <= HOLD_MILLISECONDS ? history[0][1] : null;
+    return tapTime - history[hit][0] <= HOLD_MILLISECONDS || (hit + 1 < history.length && history[hit + 1][0] - tapTime <= HOLD_MILLISECONDS) ? history[hit][1] : null;
   }
 
   /** Gives the position in the beat now, 0 … 1 (null without a tempo). Why: the lamp of the BPM module flashes on the beat. */
   beatPhase(): number | null {
-    const n = this.now;
-    if (!n || !n.bpm) return null;
-    const period = 60000 / n.bpm;
-    const since = Date.now() + this.skewMs - n.beat_ms;
+    const now = this.now;
+    if (!now || !now.bpm) return null;
+    const period = 60000 / now.bpm;
+    const since = Date.now() + this.skewMilliseconds - now.beat_ms;
     return ((since % period) + period) % period / period;
   }
 }

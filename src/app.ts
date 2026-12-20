@@ -37,7 +37,7 @@ import { createAudioSync } from './app/audio-sync';
 import { applyInitialAudioState, bindModelChange, bindFrontPanel, bindAudioUnlock } from './app/model-bindings';
 import { initialiseAudioNotice } from './app/audio-notice';
 import { isPopOut } from './audio/engine/sources/system-audio';
-import { bindAudioCallbacks, initDeviceScan, initDeviceSelector } from './app/device-selector';
+import { bindAudioCallbacks, initialiseDeviceScan, initialiseDeviceSelector } from './app/device-selector';
 import { initialiseInputMonitor } from './app/input-monitor';
 import { initMeterStyle, applyModeMeter } from '../VU.WBSps.ca/web/settings/meter-style';
 import { initialiseLampMemory } from './app/lamp-memory';
@@ -508,8 +508,8 @@ export async function initApp(): Promise<void> {
   // The frame loop starts before the device scan: until the scan answers, it draws the needles at rest.
   // Why: the scan can wait ~2 s on a loaded Tap, and still needles look broken (#101). Do not move it after the scan.
   startFrameLoop(ctx, recorder);
-  await initDeviceScan(ctx, refs);
-  initDeviceSelector(ctx, refs, sync);
+  await initialiseDeviceScan(ctx, refs);
+  initialiseDeviceSelector(ctx, refs, sync);
 
   initialiseInputMonitor(ctx, refs);
   initMeterStyle(ctx, refs);

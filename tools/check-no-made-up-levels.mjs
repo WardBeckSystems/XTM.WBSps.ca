@@ -46,7 +46,7 @@ test('a level in the stream shows; the other channel rests', async () => {
 
 test('each level stream of the device selector uses it', () => {
   const selectorSource = readFileSync(new URL('../src/app/device-selector.ts', import.meta.url), 'utf8');
-  assert.equal(selectorSource.match(/applyStreamLevels\(audio\.currentLevels, d\)/g)?.length, 2);
+  assert.equal(selectorSource.match(/applyStreamLevels\(audio\.currentLevels, reply\)/g)?.length, 2);
   assert.doesNotMatch(selectorSource, /currentLevels\.\w+(\[\d\])? = /);
 });
 

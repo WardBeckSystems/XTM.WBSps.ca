@@ -19,8 +19,8 @@ import { nextMxlVariant, nextMxlSweep, nextMxlCosineScale } from '../views/xtm/m
 import { assignInput, inputAssignment, openInputPicker, selectAssignedInput } from './input-assign';
 
 /** Sends the model's reference level, HPF (High-Pass Filter) and VU (Volume Unit) style to the audio engine. Why: the engine starts with the saved settings. */
-export function applyInitialAudioState(ctx: AppContext): void {
-  const { model, audio } = ctx;
+export function applyInitialAudioState(context: AppContext): void {
+  const { model, audio } = context;
   audio.setReferenceLevel(model.getActiveReferenceLevel(), model.mode === 'D');
   audio.setHighPass(model.hp === 1);
   audio.setVuStyle(model.meterStyle);
@@ -32,25 +32,25 @@ export function applyInitialAudioState(ctx: AppContext): void {
  *
  * Why: the model is the single source of the meter settings. The engine and the drawer follow it.
  */
-export function bindModelChange(ctx: AppContext, refs: DrawerControls, sync: AudioSync): void {
-  const { model, audio } = ctx;
-  const { highPassFilterCheckbox, terminationCheckbox, selectLampColor, selectDialBackground, selectPpmLampColor, selectPpmDialBackground, selectMeterStyle } = refs;
+export function bindModelChange(context: AppContext, controls: DrawerControls, sync: AudioSync): void {
+  const { model, audio } = context;
+  const { highPassFilterCheckbox, terminationCheckbox, selectLampColor, selectDialBackground, selectPpmLampColor, selectPpmDialBackground, selectMeterStyle } = controls;
 
-  model.onChange = (m: any) => {
-    const isDigital = (m.mode === 'D');
-    audio.setReferenceLevel(m.getActiveReferenceLevel(), isDigital);
-    audio.setHighPass(m.hp === 1);
-    audio.setVuStyle(m.meterStyle);
-    if (highPassFilterCheckbox) highPassFilterCheckbox.checked = m.hp === 1;
-    if (terminationCheckbox) terminationCheckbox.checked = m.term === 1;
-    if (selectLampColor) selectLampColor.value = m.dialLamp;
-    if (selectDialBackground) selectDialBackground.value = m.dialBg;
-    if (selectPpmLampColor) selectPpmLampColor.value = m.ppmLamp;
-    if (selectPpmDialBackground) selectPpmDialBackground.value = m.ppmDialBg;
-    if (selectMeterStyle) selectMeterStyle.value = m.meterStyle;
+  model.onChange = (changedModel: any) => {
+    const isDigital = (changedModel.mode === 'D');
+    audio.setReferenceLevel(changedModel.getActiveReferenceLevel(), isDigital);
+    audio.setHighPass(changedModel.hp === 1);
+    audio.setVuStyle(changedModel.meterStyle);
+    if (highPassFilterCheckbox) highPassFilterCheckbox.checked = changedModel.hp === 1;
+    if (terminationCheckbox) terminationCheckbox.checked = changedModel.term === 1;
+    if (selectLampColor) selectLampColor.value = changedModel.dialLamp;
+    if (selectDialBackground) selectDialBackground.value = changedModel.dialBg;
+    if (selectPpmLampColor) selectPpmLampColor.value = changedModel.ppmLamp;
+    if (selectPpmDialBackground) selectPpmDialBackground.value = changedModel.ppmDialBg;
+    if (selectMeterStyle) selectMeterStyle.value = changedModel.meterStyle;
 
-    sync.syncAudioWithHardwareMode(m);
-    saveAppConfig(ctx, m);
+    sync.syncAudioWithHardwareMode(changedModel);
+    saveAppConfig(context, changedModel);
   };
 }
 
@@ -60,40 +60,40 @@ export function bindModelChange(ctx: AppContext, refs: DrawerControls, sync: Aud
  *
  * Why: the views send key names only. This function gives each name its action.
  */
-export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
-  const { model, view, audio } = ctx;
-  bindInputPicker(ctx, sync);
-  view.onButtonPressed = async (btnName) => {
-    if (btnName === 'MODE' || btnName === 'RACKS') {
+export function bindFrontPanel(context: AppContext, sync: AudioSync): void {
+  const { model, view, audio } = context;
+  bindInputPicker(context, sync);
+  view.onButtonPressed = async (buttonName) => {
+    if (buttonName === 'MODE' || buttonName === 'RACKS') {
       // MODE (on the vintage face: its AC lamp) steps the racks below the meters (user, 2026-12-06: "mode should change
       // the racks"). The meter's own mode follows the selected INPUT (input-assign.ts).
       nextRack(1);
-    } else if (btnName === 'SOURCE') {
+    } else if (buttonName === 'SOURCE') {
       // SOURCE steps through the routed inputs: INPUT 1 → 2 → 3 → 4 (the router's `MTR 1-4`). It skips the empty
       // inputs, and does the same as a press of that INPUT key.
       captureByInputKey(); // a source chosen: the page may ask for it
-      const cur = model.power ? model.getSelectedInput() : 0;
-      for (let k = 1; k <= 4; k++) {
-        const n = ((cur + k - 1) % 4) + 1;
-        if (inputAssignment(n) === 'none') continue;
-        selectAssignedInput(ctx, sync, n);
+      const current = model.power ? model.getSelectedInput() : 0;
+      for (let step = 1; step <= 4; step++) {
+        const inputNumber = ((current + step - 1) % 4) + 1;
+        if (inputAssignment(inputNumber) === 'none') continue;
+        selectAssignedInput(context, sync, inputNumber);
         break;
       }
-    } else if (btnName === 'DOWN') {
+    } else if (buttonName === 'DOWN') {
       model.pressDown();
-    } else if (btnName === 'UP') {
+    } else if (buttonName === 'UP') {
       model.pressUp();
-    } else if (btnName === 'SENS_ZERO') {
+    } else if (buttonName === 'SENS_ZERO') {
       model.sensitivityToZero();
-    } else if (btnName.startsWith('NEW_INPUT_')) {
+    } else if (buttonName.startsWith('NEW_INPUT_')) {
       captureByInputKey(); // a source chosen: the page may ask for it
       // Ctrl-click on the key that has the tab: share another tab (directly from the click).
-      const n = parseInt(btnName.replace('NEW_INPUT_', ''), 10);
-      if (inputAssignment(n) === 'tab') audio.connectSystemAudio('browser', true);
-      selectAssignedInput(ctx, sync, n);
-    } else if (btnName.startsWith('INPUT_')) {
-      const inputNum = parseInt(btnName.replace('INPUT_', ''), 10);
-      if (inputNum >= 1 && inputNum <= 4) {
+      const inputNumber = parseInt(buttonName.replace('NEW_INPUT_', ''), 10);
+      if (inputAssignment(inputNumber) === 'tab') audio.connectSystemAudio('browser', true);
+      selectAssignedInput(context, sync, inputNumber);
+    } else if (buttonName.startsWith('INPUT_')) {
+      const inputNumber = parseInt(buttonName.replace('INPUT_', ''), 10);
+      if (inputNumber >= 1 && inputNumber <= 4) {
         if (Date.now() < pickerOpenedAt + 600) return; // This is the hold that opened the picker.
         captureByInputKey(); // a source chosen: the page may ask for it (the audio notice goes)
         window.audioReady = true;
@@ -101,22 +101,22 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
           window.audioContext.resume().catch(() => {});
         }
         // Each key plays its assigned input (hold or right-click to select it).
-        selectAssignedInput(ctx, sync, inputNum);
+        selectAssignedInput(context, sync, inputNumber);
       }
-    } else if (btnName === 'MXL_SWEEP' || btnName === 'MXL_COS' || btnName === 'MXL_PPM') {
+    } else if (buttonName === 'MXL_SWEEP' || buttonName === 'MXL_COS' || buttonName === 'MXL_PPM') {
       // The MXL scale options: a click on a meter's caption (meter/mxl-variants.ts).
-      if (btnName === 'MXL_PPM') {
-        const sel = document.getElementById('selectPpmBallistics') as HTMLSelectElement | null;
-        if (sel && sel.options.length) {
-          sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
-          sel.dispatchEvent(new Event('change'));
+      if (buttonName === 'MXL_PPM') {
+        const selector = document.getElementById('selectPpmBallistics') as HTMLSelectElement | null;
+        if (selector && selector.options.length) {
+          selector.selectedIndex = (selector.selectedIndex + 1) % selector.options.length;
+          selector.dispatchEvent(new Event('change'));
         }
-      } else if (btnName === 'MXL_SWEEP') nextMxlSweep();
+      } else if (buttonName === 'MXL_SWEEP') nextMxlSweep();
       else nextMxlCosineScale();
-      ctx.view.isBuilt = false;
+      context.view.isBuilt = false;
       model.notify();
       return;
-    } else if (btnName === 'CYCLE_STYLE') {
+    } else if (buttonName === 'CYCLE_STYLE') {
       // A change of the meter set ends the locked expanded meters.
       if (model.isLockedExpanded) {
         model.isLockedExpanded = false;
@@ -124,28 +124,28 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
       // MXL: the logo steps each MXL meter through its housings (meter/mxl-variants.ts).
       if (document.body.classList.contains('theme-mxl')) {
         nextMxlVariant();
-        ctx.view.isBuilt = false;
+        context.view.isBuilt = false;
         model.notify();
         sync.syncAudioWithHardwareMode(model);
         return;
       }
       const styles = ['fisam', 'pimson', 'wbs_m405', 'mccurdy_vu', 'standard_vu', 'mxl_square'];
-      const curIdx = styles.indexOf(model.meterStyle);
-      model.meterStyle = styles[(curIdx + 1) % styles.length] as any;
+      const currentIndex = styles.indexOf(model.meterStyle);
+      model.meterStyle = styles[(currentIndex + 1) % styles.length] as any;
       try { localStorage.setItem(getMeterKey(), model.meterStyle); } catch {}
       model.saveEEPROM();
       model.notify();
-    } else if (btnName === 'TOGGLE_LOCKED_EXPANDED') {
+    } else if (buttonName === 'TOGGLE_LOCKED_EXPANDED') {
       model.toggleLockedExpanded();
-    } else if (btnName === 'TOGGLE_AUTORANGE') {
+    } else if (buttonName === 'TOGGLE_AUTORANGE') {
       model.toggleAutoRange();
-    } else if (btnName === 'MC_TOGGLE') {
+    } else if (buttonName === 'MC_TOGGLE') {
       model.toggleMccurdyRange();
-    } else if (btnName === 'MC_RANGE_OUTER') {
+    } else if (buttonName === 'MC_RANGE_OUTER') {
       model.setMccurdyRange('outer');
-    } else if (btnName === 'MC_RANGE_INNER') {
+    } else if (buttonName === 'MC_RANGE_INNER') {
       model.setMccurdyRange('inner');
-    } else if (btnName === 'MC_RANGE_CAL') {
+    } else if (buttonName === 'MC_RANGE_CAL') {
       model.setMccurdyRange('cal');
     }
     sync.syncAudioWithHardwareMode(model);
@@ -161,19 +161,19 @@ export function bindFrontPanel(ctx: AppContext, sync: AudioSync): void {
  * A press on the memory question does not count: the next press starts the audio (#152, consent-banner.ts).
  * A press on a NO TAP screen does not count too (#151, no-tap.ts).
  */
-export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
-  const { model } = ctx;
-  const unlock = async (e: any) => {
-    if (onConsentBanner(e) || onTapDownload(e) || onAudioNotice(e)) return;
+export function bindAudioUnlock(context: AppContext, sync: AudioSync): void {
+  const { model } = context;
+  const unlock = async (unlockEvent: any) => {
+    if (onConsentBanner(unlockEvent) || onTapDownload(unlockEvent) || onAudioNotice(unlockEvent)) return;
     // the audio notice not answered CONNECT AUDIO: no microphone question from a press anywhere (an INPUT key still asks)
     if (!captureAllowed()) return;
     document.removeEventListener('pointerdown', unlock);
-    if (!sync.isAudioStarted && !e.target.closest('.aux-drawer, #settingsStage')) {
+    if (!sync.isAudioStarted && !unlockEvent.target.closest('.aux-drawer, #settingsStage')) {
       window.audioReady = true;
       if (window.audioContext && window.audioContext.state === "suspended") {
         await window.audioContext.resume();
       }
-      const isInput = (e.target as Element | null)?.closest('[data-btn^="INPUT_"]');
+      const isInput = (unlockEvent.target as Element | null)?.closest('[data-btn^="INPUT_"]');
       if (!isInput) {
         await sync.syncAudioWithHardwareMode(model);
       }
@@ -186,37 +186,37 @@ export function bindAudioUnlock(ctx: AppContext, sync: AudioSync): void {
 let pickerOpenedAt = 0;
 
 /** Opens the INPUT picker on a hold (450 milliseconds) or a right-click of an INPUT 1-4 key. Why: the user selects what the key plays. */
-function bindInputPicker(ctx: AppContext, sync: AudioSync): void {
-  const { model, view } = ctx;
-  const btnOf = (t: EventTarget | null) => (t as Element | null)?.closest?.('[data-btn^="INPUT_"]') as Element | null;
-  const open = (btn: Element, x: number, y: number) => {
-    const n = parseInt((btn.getAttribute('data-btn') || '').replace('INPUT_', ''), 10);
-    if (!(n >= 1 && n <= 4)) return;
+function bindInputPicker(context: AppContext, sync: AudioSync): void {
+  const { model, view } = context;
+  const buttonOf = (target: EventTarget | null) => (target as Element | null)?.closest?.('[data-btn^="INPUT_"]') as Element | null;
+  const open = (button: Element, left: number, top: number) => {
+    const inputNumber = parseInt((button.getAttribute('data-btn') || '').replace('INPUT_', ''), 10);
+    if (!(inputNumber >= 1 && inputNumber <= 4)) return;
     pickerOpenedAt = Date.now();
-    openInputPicker(n, x, y, (id) => {
-      assignInput(n, id);
+    openInputPicker(inputNumber, left, top, (id) => {
+      assignInput(inputNumber, id);
       captureByInputKey(); // a source picked: the page may ask for it
       view.isBuilt = false; // The captions are drawn into the panel art.
-      selectAssignedInput(ctx, sync, n);
+      selectAssignedInput(context, sync, inputNumber);
     });
   };
-  document.addEventListener('contextmenu', (e) => {
-    const btn = btnOf(e.target);
-    if (!btn) return;
-    e.preventDefault();
-    open(btn, e.clientX, e.clientY);
+  document.addEventListener('contextmenu', (menuEvent) => {
+    const button = buttonOf(menuEvent.target);
+    if (!button) return;
+    menuEvent.preventDefault();
+    open(button, menuEvent.clientX, menuEvent.clientY);
   });
   let hold: number | undefined;
-  document.addEventListener('pointerdown', (e) => {
-    const btn = btnOf(e.target);
-    if (!btn || e.button !== 0) return;
-    const { clientX: x, clientY: y } = e;
+  document.addEventListener('pointerdown', (pointerEvent) => {
+    const button = buttonOf(pointerEvent.target);
+    if (!button || pointerEvent.button !== 0) return;
+    const { clientX: left, clientY: top } = pointerEvent;
     clearTimeout(hold);
-    hold = window.setTimeout(() => open(btn, x, y), 450);
+    hold = window.setTimeout(() => open(button, left, top), 450);
   });
   const cancel = () => clearTimeout(hold);
   document.addEventListener('pointerup', cancel);
   document.addEventListener('pointercancel', cancel);
-  document.addEventListener('pointermove', (e) => { if (e.buttons === 0) cancel(); });
+  document.addEventListener('pointermove', (pointerEvent) => { if (pointerEvent.buttons === 0) cancel(); });
   void model;
 }

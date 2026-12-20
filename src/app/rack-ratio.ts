@@ -56,8 +56,8 @@ const modelOf = (m: Element): string => (m.querySelector(':scope > .wbs-mod-top 
 function placeOfModel(all: Piece[][], model: string): { at: number; part: number } | null {
   let at = 0;
   for (const p of all.flat()) {
-    const parts = partsOf(p.el);
-    if (!parts.length && modelOf(p.el) === model) return { at, part: -1 };
+    const parts = partsOf(p.element);
+    if (!parts.length && modelOf(p.element) === model) return { at, part: -1 };
     const i = parts.findIndex((m) => modelOf(m) === model);
     if (i >= 0) return { at, part: parts.length > 1 ? i : -1 };
     at++;
@@ -108,22 +108,22 @@ function atoms(bay: Element): Piece[] {
   // A display: contents wrapper with data-rack-break (the Monitoring rack's IFBs: "then IFB as a whole page") gives
   // the break to its first piece.
   let carry = '';
-  const push = (p: Piece) => { if (carry) { p.brk = carry; carry = ''; } out.push(p); };
+  const push = (p: Piece) => { if (carry) { p.rackBreak = carry; carry = ''; } out.push(p); };
   const walk = (el: Element) => {
     for (const c of Array.from(el.children)) {
       if (c.classList.contains('rack-blank') || c.hasAttribute('data-rack-spare')) continue; // A spare shows only in the space of blanks.
       const cs = getComputedStyle(c);
       if (cs.display === 'none') continue;
       if (cs.display === 'contents') { carry = c.getAttribute('data-rack-break') || carry; walk(c); continue; }
-      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { push({ el: c, u: units(c, cs) }); continue; }
+      if (c.matches(MOD) || c.hasAttribute('data-rack-units')) { push({ element: c, units: units(c, cs) }); continue; }
       if (c.classList.contains('wr-wire-wrap')) {
         // The crosspoint table: the input module and one module for each output column.
         const cols = Array.from(c.querySelectorAll('thead tr:last-child > *')).filter((th) => getComputedStyle(th).display !== 'none').length;
-        if (cols) push({ el: c, u: cols });
+        if (cols) push({ element: c, units: cols });
         continue;
       }
       const n = Array.from(c.querySelectorAll(MOD)).filter((m) => getComputedStyle(m).display !== 'none').reduce((a, m) => a + units(m, getComputedStyle(m)), 0);
-      if (n) push({ el: c, u: n });
+      if (n) push({ element: c, units: n });
     }
   };
   walk(bay);
@@ -152,13 +152,13 @@ function cachedAtoms(bay: Element, key: string): Piece[] | null {
   if (!c || c.key !== key) return null;
   const kids = kidsOf(bay);
   if (kids.length !== c.kids.length || kids.some((k, i) => k !== c.kids[i])) return null;
-  if (c.pieces.some((p) => !bay.contains(p.el)) || looksOf([...kids, ...c.pieces.map((p) => p.el)]) !== c.looks) return null;
+  if (c.pieces.some((p) => !bay.contains(p.element)) || looksOf([...kids, ...c.pieces.map((p) => p.element)]) !== c.looks) return null;
   return c.pieces.map((p) => ({ ...p }));
 }
 /** Keeps the pieces of a bay for cachedAtoms (a copy). */
 function keepAtoms(bay: Element, key: string, pieces: Piece[]): void {
   const kids = kidsOf(bay);
-  atomCache.set(bay, { key, kids, looks: looksOf([...kids, ...pieces.map((p) => p.el)]), pieces: pieces.map((p) => ({ ...p })) });
+  atomCache.set(bay, { key, kids, looks: looksOf([...kids, ...pieces.map((p) => p.element)]), pieces: pieces.map((p) => ({ ...p })) });
 }
 /** Gives the key of the pieces of a stage (see cachedAtoms). */
 function atomKey(stage: HTMLElement): string {
@@ -367,19 +367,19 @@ const POP_KEEP = 0.85;
 function popRows(bays: Element[], pieces: Piece[][], shown: (p: Piece) => boolean, W: number, H: number, unitH: number, skip: boolean): { rows: number; z: number } | null {
   // what an earlier fit of this window set
   for (const b of bays) { b.classList.remove('rack-pop-rows'); (b as HTMLElement).style.removeProperty('--rack-pop-w'); }
-  for (const p of pieces.flat()) { const el = p.el as HTMLElement; if (el.dataset.popOrder) { el.style.order = ''; delete el.dataset.popOrder; } }
+  for (const p of pieces.flat()) { const el = p.element as HTMLElement; if (el.dataset.popOrder) { el.style.order = ''; delete el.dataset.popOrder; } }
   const lit = pieces.map((ps, i) => [ps.filter(shown), i] as const).filter(([ps]) => ps.length);
   if (skip || lit.length !== 1 || !document.documentElement.classList.contains('xtm-popout')) return null;
   const [flat, bayAt] = lit[0];
-  const total = flat.reduce((a, p) => a + p.u, 0);
-  if (flat.length < 2 || total > PER_RACK || flat.some((p) => p.el.hasAttribute('data-rack-group') || (p.brk ?? p.el.getAttribute('data-rack-break')))) return null;
+  const total = flat.reduce((a, p) => a + p.units, 0);
+  if (flat.length < 2 || total > PER_RACK || flat.some((p) => p.element.hasAttribute('data-rack-group') || (p.rackBreak ?? p.element.getAttribute('data-rack-break')))) return null;
   // widest first; the rows cut that list where the widest row is the narrowest
-  const wide = flat.map((p, i) => ({ p, i })).sort((a, b) => b.p.u - a.p.u || a.i - b.i);
+  const wide = flat.map((p, i) => ({ p, i })).sort((a, b) => b.p.units - a.p.units || a.i - b.i);
   const cut = (r: number) => {
-    for (let cap = Math.max(...flat.map((p) => p.u)); ; cap++) {
+    for (let cap = Math.max(...flat.map((p) => p.units)); ; cap++) {
       const rowOf: number[] = [];
       let row = 0, used = 0;
-      for (const { p } of wide) { if (used + p.u > cap) { row++; used = 0; } used += p.u; rowOf.push(row); }
+      for (const { p } of wide) { if (used + p.units > cap) { row++; used = 0; } used += p.units; rowOf.push(row); }
       if (row < r) return { rows: row + 1, cap, rowOf };
     }
   };
@@ -390,7 +390,7 @@ function popRows(bays: Element[], pieces: Piece[][], shown: (p: Piece) => boolea
   const top = Math.max(...tries.map((t) => t.z));
   const pick = tries.filter((t) => t.z >= top * POP_KEEP).reduce((a, t) => (t.rows > a.rows ? t : a));
   if (pick.rows < 2) return null;
-  wide.forEach(({ p, i }, k) => { const el = p.el as HTMLElement; el.style.order = String(pick.rowOf[k] * 100 + i); el.dataset.popOrder = '1'; });
+  wide.forEach(({ p, i }, k) => { const el = p.element as HTMLElement; el.style.order = String(pick.rowOf[k] * 100 + i); el.dataset.popOrder = '1'; });
   const bay = bays[bayAt] as HTMLElement;
   bay.classList.add('rack-pop-rows');
   bay.style.setProperty('--rack-pop-w', `${pick.cap * REF_W}px`);
@@ -466,20 +466,20 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   let at = 0;
   const pieces = all.map((ps) => ps.filter((p) => {
     const i = at++, mine = !solo || (i >= solo.from && i <= solo.to);
-    if (!mine) p.el.classList.add('rack-spill');
-    if (pin) (p.el as HTMLElement).dataset.rackAt ??= [i, 0, p.u].join(); // a bucket drawn again while a board is open
+    if (!mine) p.element.classList.add('rack-spill');
+    if (pin) (p.element as HTMLElement).dataset.rackAt ??= [i, 0, p.units].join(); // a bucket drawn again while a board is open
     return mine;
   }));
   // One module of a piece: the other modules of the piece are hidden, and the piece is as wide as that module.
   const one = solo && solo.part >= 0 ? pieces.flat()[0] : undefined;
   if (one) {
-    const parts = partsOf(one.el);
+    const parts = partsOf(one.element);
     parts.forEach((m, i) => m.classList.toggle('rack-spill', i !== solo!.part));
-    one.el.classList.add('rack-one-part');
-    if (parts[solo!.part]) one.u = units(parts[solo!.part], getComputedStyle(parts[solo!.part]));
+    one.element.classList.add('rack-one-part');
+    if (parts[solo!.part]) one.units = units(parts[solo!.part], getComputedStyle(parts[solo!.part]));
   }
   if (pin) lay = { n: PER_RACK, rows: 1, z: Math.min(W / (PER_RACK * REF_W) * 0.999, Hr / unitH) };
-  else if (solo) { const n = pieces.flat().reduce((a, p) => a + p.u, 0) || 1; lay = { n, rows: 1, z: Math.min(W / (n * REF_W) * 0.999, Hr / unitH) }; }
+  else if (solo) { const n = pieces.flat().reduce((a, p) => a + p.units, 0) || 1; lay = { n, rows: 1, z: Math.min(W / (n * REF_W) * 0.999, Hr / unitH) }; }
   let { rows, z } = lay;
   // A bank that is too low for its racks of ten to fill its width (the height sets the module size) is filled with
   // modules, not blanks: as many as fit across. Only what the full bank cannot hold goes to another tab
@@ -501,8 +501,8 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   // of this tab cannot hold all of it (and a full tab can).
   const flat = pieces.flat(), perPage = rows * lay.n;
   const groupU = (k: number) => {
-    let n = flat[k].u;
-    for (let j = k + 1; j < flat.length && !flat[j].el.hasAttribute('data-rack-group'); j++) n += flat[j].u;
+    let n = flat[k].units;
+    for (let j = k + 1; j < flat.length && !flat[j].element.hasAttribute('data-rack-group'); j++) n += flat[j].units;
     return n;
   };
   pieces.forEach((ps, i) => {
@@ -512,17 +512,17 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
     }
     for (const p of ps) {
       // A piece with data-rack-break="page" also starts its own tab (DATA 2: the 4D, 5D and EXAMINER).
-      if ((p.brk ?? p.el.getAttribute('data-rack-break')) === 'page' && (used || rack % rows)) {
+      if ((p.rackBreak ?? p.element.getAttribute('data-rack-break')) === 'page' && (used || rack % rows)) {
         rack = (Math.floor(rack / rows) + 1) * rows; used = 0;
       }
-      if (p.el.hasAttribute('data-rack-group') && (used || rack % rows)) {
+      if (p.element.hasAttribute('data-rack-group') && (used || rack % rows)) {
         const g = groupU(flat.indexOf(p)), taken = (rack % rows) * lay.n + used;
         if (taken + g > perPage && g <= perPage) { rack = (Math.floor(rack / rows) + 1) * rows; used = 0; }
       }
       // data-rack-break="rack" starts its own rack (user, 2026-12-06: COMPRESSOR and FILTERS "2 racks of 4 …
       // 8 modules each rack"). The rest of the row is blanks.
-      if (used && (used + p.u > lay.n || (p.brk ?? p.el.getAttribute('data-rack-break')) === 'rack')) { rack++; used = 0; }
-      used += p.u;
+      if (used && (used + p.units > lay.n || (p.rackBreak ?? p.element.getAttribute('data-rack-break')) === 'rack')) { rack++; used = 0; }
+      used += p.units;
       pageOf.set(p, Math.floor(rack / rows));
       rowOf.set(p, rack);
       rowUsed[rack] = used;
@@ -531,13 +531,13 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   const pages = pieces.flat().length ? Math.floor(rack / rows) + 1 : 1;
   // The groups give the names of the tabs that they start on (TONES · SPITTERS …). The first group on a tab is its
   // source (lower-unit-switcher.ts txSource).
-  const grouped = flat.filter((p) => p.el.hasAttribute('data-rack-group'));
+  const grouped = flat.filter((p) => p.element.hasAttribute('data-rack-group'));
   if (grouped.length && !pin) {
     const names: string[][] = Array.from({ length: pages }, () => []), keys: string[] = Array(pages).fill('');
     for (const p of grouped) {
       const pg = pageOf.get(p)!;
-      names[pg].push(p.el.getAttribute('data-rack-group-name') || p.el.getAttribute('data-rack-group')!);
-      keys[pg] ||= p.el.getAttribute('data-rack-group')!;
+      names[pg].push(p.element.getAttribute('data-rack-group-name') || p.element.getAttribute('data-rack-group')!);
+      keys[pg] ||= p.element.getAttribute('data-rack-group')!;
     }
     // A stage that numbers its tabs by range (data-rack-group-range="RECEIVERS"): each tab its first and last number,
     // RECEIVERS 1-2 · 3-4 …, the number keys (data-rack-page-nums) the ranges (user, 2026-12-13: "receivers 1-8 and 9-16")
@@ -565,7 +565,7 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   pageOf.forEach((pg, p) => {
     if (!racksOn.has(pg)) racksOn.set(pg, new Set());
     racksOn.get(pg)!.add(rowOf.get(p)!);
-    widest.set(pg, (widest.get(pg) ?? 0) + p.u);
+    widest.set(pg, (widest.get(pg) ?? 0) + p.units);
   });
   const longest = Math.max(0, ...widest.values());
   if (!pin && longest && longest < lay.n && [...racksOn.values()].every((r) => r.size === 1)) {
@@ -584,26 +584,26 @@ function fit(stage: HTMLElement, force = false, size?: readonly [number, number]
   if (popped) { z = popped.z; rows = popped.rows; }
   // (toggle: with the pieces from the cache, a piece of the last tab still has its .rack-spill. A toggle to the same
   // state writes nothing.)
-  pageOf.forEach((pg, p) => { p.el.classList.toggle('rack-spill', !showing(pg)); });
+  pageOf.forEach((pg, p) => { p.element.classList.toggle('rack-spill', !showing(pg)); });
   // Each piece tells its tab (lower-unit-switcher.ts: the tabs of the announcers go to TURRETS).
-  if (!pin) pageOf.forEach((pg, p) => { (p.el as HTMLElement).dataset.rackPage = String(pg); });
+  if (!pin) pageOf.forEach((pg, p) => { (p.element as HTMLElement).dataset.rackPage = String(pg); });
   // Each piece tells its place, its rack (two rows of five are one rack) and its width (placeOf).
-  if (!solo) flat.forEach((p, i) => { (p.el as HTMLElement).dataset.rackAt = [i, lay === half ? rowOf.get(p)! >> 1 : rowOf.get(p)!, p.u].join(); });
+  if (!solo) flat.forEach((p, i) => { (p.element as HTMLElement).dataset.rackAt = [i, lay === half ? rowOf.get(p)! >> 1 : rowOf.get(p)!, p.units].join(); });
   // A piece that can grow (data-rack-grow="5": the screen of the MICROCOM III, user, 2026-12-05: "if the space allows,
   // make the terminal larger") takes the free whole modules of its row, up to that number.
   for (const p of pieces.flat()) {
-    const el = p.el as HTMLElement, max = +(el.dataset.rackGrow || 0);
+    const el = p.element as HTMLElement, max = +(el.dataset.rackGrow || 0);
     if (!max) continue;
     const r = rowOf.get(p)!;
-    const extra = showing(pageOf.get(p)) ? Math.max(0, Math.min(max - p.u, lay.n - rowUsed[r])) : 0;
+    const extra = showing(pageOf.get(p)) ? Math.max(0, Math.min(max - p.units, lay.n - rowUsed[r])) : 0;
     rowUsed[r] += extra;
-    p.u += extra;
-    const w = extra ? `${REF_W * p.u}px` : '';
+    p.units += extra;
+    const w = extra ? `${REF_W * p.units}px` : '';
     el.style.width = w; el.style.minWidth = w;
     el.classList.toggle('rack-grown', !!extra);
   }
   const onPage = pieces.map((ps) => ps.filter((p) => showing(pageOf.get(p))));
-  const shown = onPage.map((ps) => ps.map((p) => p.u));
+  const shown = onPage.map((ps) => ps.map((p) => p.units));
   // A bay with nothing on this tab takes no space (SPROCKETS: the bay of the machine on MAG WRITER).
   bays.forEach((b, i) => { b.classList.toggle('rack-spill', !!all[i].length && !shown[i].length); });
   stage.style.setProperty('--rack-z', z.toFixed(4));
