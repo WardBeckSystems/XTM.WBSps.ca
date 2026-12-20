@@ -638,27 +638,37 @@ function fitSideKeys(): void {
 /**
  * A side panel shorter than its keys (quadrants, three or four racks high: user, 2026-12-14: "in a quad these get too
  * small to see all the options"): its rows closer first, then two columns of keys, every panel then a little wider
- * (--apk-side-w) so the names stay readable. Never a key cut off or scrolled away.
+ * (--apk-side-w) so the names stay readable. Still too short (a short window, user 2026-12-20: "when these get too short
+ * i cant see all the things, scrolling or folding"): the panel scrolls, and a group's list folds open under its key
+ * instead of dropping out to the left. Never a key cut off. Returns whether it laid the panels out again.
  */
 let sideRowsSignature = '';
-function fitSideRows(): void {
+function fitSideRows(): boolean {
   const panels = [...document.querySelectorAll<HTMLElement>('.apk-side')];
   const root = document.documentElement;
   // the same panels at the same heights: nothing measured (a quadrant's panels are placed after each fit of its rack)
-  const signature = [root.className, root.lang, innerWidth, innerHeight, ...panels.map((panel) => `${panel.hidden ? '-' : panel.style.height}`)].join('|');
-  if (signature === sideRowsSignature) return;
+  // (the height each panel is given, not only the window's: the POD-22 row or the meters over the racks take theirs later)
+  const signature = [root.className, root.lang, innerWidth, innerHeight, ...panels.map((panel) => `${panel.hidden ? '-' : `${panel.style.height}:${panel.clientHeight}`}`)].join('|');
+  if (signature === sideRowsSignature) return false;
   sideRowsSignature = signature;
-  panels.forEach((panel) => panel.classList.remove('apk-side-dense', 'apk-side-cols', 'apk-side-tight'));
+  panels.forEach((panel) => panel.classList.remove('apk-side-dense', 'apk-side-cols', 'apk-side-tight', 'apk-side-scroll'));
   root.style.removeProperty('--apk-side-w');
   const over = (panel: HTMLElement) => !panel.hidden && panel.clientHeight > 0 && panel.scrollHeight > panel.clientHeight + 1;
   const dense = panels.filter(over);
   dense.forEach((panel) => panel.classList.add('apk-side-dense'));
   const twoColumn = dense.filter(over);
-  if (!twoColumn.length) return;
+  if (!twoColumn.length) return true;
   root.style.setProperty('--apk-side-w', '172px');
   twoColumn.forEach((panel) => panel.classList.add('apk-side-cols'));
-  twoColumn.filter(over).forEach((panel) => panel.classList.add('apk-side-tight')); // the last step: the rows as close as they go
+  const tight = twoColumn.filter(over);
+  tight.forEach((panel) => panel.classList.add('apk-side-tight')); // the rows as close as they go
+  tight.filter(over).forEach((panel) => panel.classList.add('apk-side-scroll')); // the last step: the panel scrolls
+  return true;
 }
+/** Each side panel's own height, watched: a panel made shorter by anything but the window is fitted again too. */
+const sidePanelSizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+  if (fitSideRows()) { sideKeysSignature = ''; fitSideKeys(); }
+});
 
 /** A group's key: its name, and under it, small, the view open in it (the key keeps its name: product review 2.3) */
 // each bucket is a domain and wears its shape in place of its lamp (src/core/domains.ts; user, 2026-12-19: "I want the
@@ -1815,6 +1825,7 @@ export function initialiseLowerUnitSwitcher(): void {
     // (a click does not leave focus inside the hidden panel)
     panel.addEventListener('mousedown', (mouseEvent) => { if ((mouseEvent.target as Element).closest('button')) mouseEvent.preventDefault(); });
     document.querySelector('.meter-stack')?.appendChild(panel);
+    sidePanelSizes?.observe(panel);
     panel.addEventListener('click', (clickEvent) => {
       clickEvent.stopPropagation();
       // another panel's pick still to come goes first (what the racks show is then as this one sees it)

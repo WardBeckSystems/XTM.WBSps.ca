@@ -136,6 +136,16 @@ html:is(.xtm-apk, .xtm-quad) .apk-side > * { flex-shrink: 0; }
 html:is(.xtm-apk, .xtm-quad) .apk-side.apk-side-cols { grid-auto-rows: max-content; }
 .apk-side.apk-side-tight .apk-side-key { padding-top: 0; padding-bottom: 0; line-height: 1.25; }
 .apk-side.apk-side-tight .apk-side-now { padding-top: 1px; padding-bottom: 1px; margin-bottom: 1px; }
+/* still too short (lower-unit-switcher.ts fitSideRows, user 2026-12-20: "scrolling or folding"): the panel scrolls, a thin
+   bar at its edge, and an open group's list folds out under its key across the panel, not to the left (a scrolling
+   panel clips what leaves it) */
+html:is(.xtm-apk, .xtm-quad, .xtm-side1) .meter-stack > .apk-side.apk-side-scroll {
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #f4902c transparent;
+}
+.apk-side.apk-side-scroll .apk-side-list {
+  position: static; min-width: 0; margin: 1px 0 3px; padding: 2px; box-shadow: none;
+}
+.apk-side.apk-side-scroll.apk-side-cols .apk-side-group.open { grid-column: 1 / -1; }
 /* Like.audio's mini needle meters beside the POD-22 bars (src/app/like-dials.ts; user, 2026-12-19: "LVU LPPM  RVU
    RPPM"): copies of the bridge's four dials, in the equal rooms the POD-22 leaves at each side of its row */
 .like-dials { display: none; }

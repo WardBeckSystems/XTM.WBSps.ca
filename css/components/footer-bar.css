@@ -95,7 +95,6 @@ body.from-site .cog-lamp { fill: #e5322d; }
 .apk-btn { color: #cbd5e1; }
 .apk-btn:hover { color: #ffffff; }
 .apk-btn svg.apk-o { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; } /* the O its full size, not the badges' padding */
-.like-btn svg.apk-o { width: 60px; height: 20px; } /* Like.audio: three of the knob */
 /* WBSps.ca and APK.audio as the other domains are: the logo, the address under it (user, 2026-12-06: "should be like
    the other domains styling. logo then link below", "ditto the WBSPS", "it's the WBS logo with preservation society
    below it") */
@@ -483,12 +482,6 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 html:not(.xtm-apk-layout.xtm-apk-pod):not(.xtm-video-look) :is([data-group="VIDEO"], .video-view-btn) { display: none !important; }
 /* and nowhere while no bucket is built (video-buckets.ts sets the count): no empty drop-up */
 html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
-
-/* Like.audio's logo (index.html #btnLike): the middle knob pans, its line sweeping 0 … 180° (9 o'clock over the top to
-   3 o'clock) and back (user, 2026-12-19: "the top one should be panning and sweeping between 0 and 180 degrees") */
-.like-o .like-sweep { transform-box: view-box; transform-origin: 36px 12px; animation: like-pan 4s ease-in-out infinite alternate; }
-@keyframes like-pan { from { transform: rotate(-90deg); } to { transform: rotate(90deg); } }
-@media (prefers-reduced-motion: reduce) { .like-o .like-sweep { animation: none; } }
 
 /* each bucket key wears its domain's shape (src/core/domains.ts) in place of its lamp: dim, lit when its view is open */
 .fv-group-btn .fv-shape { display: inline-flex; width: 15px; height: 15px; flex: none; margin-right: 4px; opacity: 0.75; filter: saturate(0.8); transition: opacity 0.2s, filter 0.2s; }
