@@ -7,6 +7,7 @@
  * Used by: views/xtm/meter/meter-shell.ts, views/xtm/shell/defs.ts.
  */
 import { MW, MH } from '../layout/wbs-layout';
+import { zeroScrewAttributes, zeroScrewTitle, zeroSlotOpen } from './zero-adjust';
 
 /** The gradients and filters of the chamber and the bezels. Why: the shell <defs> holds them one time. */
 export const CHAMBER_GRADIENTS = `<linearGradient id="xch_top" x1="0" y1="0" x2="0" y2="1">
@@ -200,9 +201,15 @@ export function chamberShadows(x0: number, y0: number): string {
  * - Ward-Beck.ca: a molded Bakelite bezel (.bezel-wbs, half the thickness of the McCurdy bezel).
  * The cut-out of the outer frame has fill-rule="evenodd", so the window is fully open and the dial shows.
  * There is no half-moon cowl over the needle hub (as specified).
+ * The trimmer screw in the skirt of each Bakelite bezel is the zero adjust of meter `meter` (zero-adjust.ts); with no
+ * meter it is drawn still.
  * Why: meter-shell.ts draws it as the top layer of each meter.
  */
-export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2): string {
+export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2, meter?: number): string {
+  // The zero-adjust screw's head group and its turning part (the head with its slot), or a still head with no meter.
+  const trimmerScrew = (restingSlotDegrees: number): { open: string; slot: string } => meter === undefined
+    ? { open: ' class="trim-screw-interactive">', slot: `<g transform="rotate(${restingSlotDegrees})">` }
+    : { open: zeroScrewAttributes(meter).replace('class="', 'class="trim-screw-interactive ') + '>' + zeroScrewTitle(meter), slot: zeroSlotOpen(meter, restingSlotDegrees) };
   // 1. McCurdyRadio.ca: the Bakelite bezel of a broadcast console (broadcast aspect ratio, as in uploaded_media_0 and PE1000-A).
   const bw_mc = 608;
   const bh_mc = 360; // Ends at y = 407.
@@ -302,16 +309,15 @@ export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2): stri
       </g>
 
       <!-- Center Mechanical Zero-Adjust Trimmer Screw Assembly -->
-      <g class="trim-screw-interactive" transform="translate(${cx}, ${screwY_mc})" style="cursor: pointer;">
-        <title>Mechanical Zero-Adjust Trimmer</title>
+      <g transform="translate(${cx}, ${screwY_mc})"><g${trimmerScrew(-38).open}
         <circle cx="0" cy="0" r="18" fill="#0d0e10" stroke="#2c2f36" stroke-width="1.3"/>
         <circle cx="0" cy="0" r="16.5" fill="none" stroke="#08090a" stroke-width="0.9"/>
-        <g transform="rotate(-38)">
+        ${trimmerScrew(-38).slot}
           <circle cx="0" cy="0" r="14.2" fill="url(#screwMetal)" stroke="#111214" stroke-width="1.1"/>
           <rect x="-12.5" y="-2.0" width="25" height="4.0" rx="0.9" fill="#090a0c"/>
           <line x1="-11.8" y1="2.1" x2="11.8" y2="2.1" stroke="#4e525b" stroke-width="0.8"/>
         </g>
-      </g>
+      </g></g>
 
     </g>
 
@@ -338,14 +344,14 @@ export function bezelRim(x0: number, y0: number, cx: number = x0 + MW / 2): stri
       <line x1="${bx_wbs + 2}" y1="${seamY_wbs + 1.2}" x2="${bx_wbs + bw_wbs - 2}" y2="${seamY_wbs + 1.2}" stroke="#2c2f36" stroke-width="0.8" pointer-events="none"/>
 
       <!-- Mechanical Zero-Adjust Trimmer Screw Assembly in Center of Skirt -->
-      <g class="trim-screw-interactive" transform="translate(${cx}, ${screwY_wbs})">
+      <g transform="translate(${cx}, ${screwY_wbs})"><g${trimmerScrew(-38).open}
         <circle cx="0" cy="0" r="14" fill="#0d0e10" stroke="#2c2f36" stroke-width="1.1"/>
         <circle cx="0" cy="0" r="12.6" fill="none" stroke="#08090a" stroke-width="0.8"/>
-        <g transform="rotate(-38)">
+        ${trimmerScrew(-38).slot}
           <circle cx="0" cy="0" r="11" fill="url(#trimScrewHeadGrad)" stroke="#111214" stroke-width="1.0"/>
           <rect x="-9.2" y="-1.6" width="18.4" height="3.2" rx="0.7" fill="#090a0c"/>
           <line x1="-8.6" y1="1.7" x2="8.6" y2="1.7" stroke="#4e525b" stroke-width="0.7"/>
         </g>
-      </g>
+      </g></g>
     </g>`;
 }

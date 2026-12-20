@@ -26,6 +26,7 @@ import type { PolarFn, ArcFn } from '../lib/svg';
 import { mxlVariant, mxlGain, type MxlVariant } from './mxl-variants';
 import type { FaceCtx } from '../faces/face-types';
 import { pickNeedle, squareNeedle } from './needle-pick';
+import { zeroScrewAttributes, zeroScrewTitle, zeroSlotOpen } from './zero-adjust';
 import { renderVuScale } from '../../../../VU.WBSps.ca/web/faces/vu-scale';
 import { renderPpmFace } from '../../../../PPM.WBSps.ca/web/faces/index';
 
@@ -228,7 +229,8 @@ export function housingBack(id: number, isPowered: boolean, caption: string, rig
 
 /**
  * Gives the raised cover plate of a quadrant over the pivot with its zero screw (F72B), or a flush zero screw on the
- * pivot (F96A), then the glass, in housing units. Why: the layer above the needle.
+ * pivot (F96A), then the glass, in housing units. The screw is the meter's zero adjust (zero-adjust.ts): it takes the
+ * pointer although the housing's front takes none. Why: the layer above the needle.
  */
 export function housingFront(id: number, cover: boolean, right = false): string {
   const plate = cover ? `<g${right ? ' transform="translate(960 0) scale(-1 1)"' : ''}>
@@ -239,9 +241,11 @@ export function housingFront(id: number, cover: boolean, right = false): string 
   return `${plate}
       <g transform="translate(${screw.x} ${screw.y}) scale(${screw.r / 35})">
         <circle r="35" fill="#16316f" stroke="#0c1f4d" stroke-width="1.5"/>
-        <circle r="31" fill="#23262b" stroke="#111315" stroke-width="2"/>
-        <circle r="27" fill="none" stroke="#3c4047" stroke-width="2"/>
-        <g transform="rotate(42)"><rect x="-28" y="-4.5" width="56" height="9" rx="1.5" fill="#0f1012"/><line x1="-26" y1="4.5" x2="26" y2="4.5" stroke="#484d55" stroke-width="1.2"/></g>
+        <g${zeroScrewAttributes(id)}>${zeroScrewTitle(id)}
+          <circle r="31" fill="#23262b" stroke="#111315" stroke-width="2"/>
+          <circle r="27" fill="none" stroke="#3c4047" stroke-width="2"/>
+          ${zeroSlotOpen(id, 42)}<rect x="-28" y="-4.5" width="56" height="9" rx="1.5" fill="#0f1012"/><line x1="-26" y1="4.5" x2="26" y2="4.5" stroke="#484d55" stroke-width="1.2"/></g>
+        </g>
       </g>
       <rect x="118" y="115" width="724" height="730" rx="6" fill="url(#mxsq_glass${id})" pointer-events="none"/>
       <rect x="118" y="115" width="724" height="730" rx="6" fill="none" stroke="#0a1a44" stroke-width="2" pointer-events="none"/>`;
@@ -313,9 +317,12 @@ export function centreHousingFront(id: number, g: MxlSquareGeom, screw = true): 
   const glass = round ? `<circle cx="${mx}" cy="${my}" r="${fw / 2}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`
     : `<rect x="${fx}" y="${fy}" width="${fw}" height="${fw}" fill="url(#mxsq_glass${id})" pointer-events="none"/>`;
   if (!screw) return glass;
+  // The pivot's screw is the meter's zero adjust (zero-adjust.ts): its slot turns with the trim.
   return `${dome}
-      <circle cx="${cx}" cy="${cy}" r="${(round ? 11 : 14) * u}" fill="#252525" stroke="#555" stroke-width="${1.2 * u}"/>
-      <line x1="${cx - 7 * u}" y1="${cy}" x2="${cx + 7 * u}" y2="${cy}" stroke="#777" stroke-width="${1.2 * u}"/>
+      <g transform="translate(${cx} ${cy})"><g${zeroScrewAttributes(id)}>${zeroScrewTitle(id)}
+        <circle r="${(round ? 11 : 14) * u}" fill="#252525" stroke="#555" stroke-width="${1.2 * u}"/>
+        ${zeroSlotOpen(id, 0)}<line x1="${-7 * u}" y1="0" x2="${7 * u}" y2="0" stroke="#777" stroke-width="${1.2 * u}"/></g>
+      </g></g>
       ${glass}`;
 }
 

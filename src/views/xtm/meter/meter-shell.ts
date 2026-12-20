@@ -153,7 +153,7 @@ export function renderMeterShell(id: number, cx: number, cy: number, kind: 'vu' 
     s += renderGlassShatter(cx, cy, id);
   }
 
-  s += bezelRim(x0, y0, cx);
+  s += bezelRim(x0, y0, cx, id);
   s += meterChin(id, cx);
   s += `</g>`; // close clip-path="url(#xmc${id})"
   s += `</g>`; // close xtm_meter_group_${id}

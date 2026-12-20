@@ -47,6 +47,7 @@ import { vfdFrame, renderVfd, modeTitle } from './xtm/runtime/vfd';
 import type { ButtonElementBundle } from './xtm/runtime/buttons';
 import { queryButtonEls, paintButtons } from './xtm/runtime/buttons';
 import { attachPointerEvents } from './xtm/runtime/pointer';
+import { attachZeroAdjust } from './xtm/meter/zero-adjust';
 
 /** The WBS logo path, re-exported. Why: older callers import it from this file. */
 export { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
@@ -275,6 +276,8 @@ export class XtmView {
     if (this._eventsAttached || !this.container) return;
     this._eventsAttached = true;
     attachPointerEvents(this.container, this);
+    // The zero-adjust screws of the four meters (their drag, wheel and reset).
+    attachZeroAdjust(this.container);
   }
 
   /* ---------------- Priority 1: the needles ---------------- */

@@ -10,6 +10,7 @@ import type { MeterFrameTelemetry } from '../../../types/telemetry';
 import { MX, PY } from '../layout/wbs-layout';
 import { vuAngle, ppmAngle, restAngle, vuFrac } from '../lib/scale-math';
 import { isLayerNeedle, turnLayer } from './needle-layer';
+import { zeroOffset } from '../meter/zero-adjust';
 
 /**
  * Turns one needle: a needle layer by CSS rotate (the compositor turns it, needle-layer.ts), an SVG needle group by
@@ -62,7 +63,8 @@ export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisa
   [0, 2].forEach((id, k) => {
     const p = rel[k]!;
     // On the percentage scale of the face: 100 % = 0 VU, p % = 20·log10(p) VU.
-    const ang = (p > 0.01 ? vuAngle(vuFrac(20 * Math.log10(p)), fisam) : restAngle(fisam)) * (gains[id] ?? 1);
+    // The meter's zero-adjust screw moves its whole movement, the green needle too (meter/zero-adjust.ts).
+    const ang = ((p > 0.01 ? vuAngle(vuFrac(20 * Math.log10(p)), fisam) : restAngle(fisam)) + zeroOffset(id)) * (gains[id] ?? 1);
     if (Math.abs(ang - (last[k] ?? 999)) < 0.01) return;
     last[k] = ang;
     const el = els[k];
@@ -71,13 +73,14 @@ export function applyPhaseNeedles(levels: MeterFrameTelemetry, on: boolean, fisa
 }
 
 /**
- * Writes the changed angles to the needle groups and updates lastAngles. The gain of a meter (data-gain of its group)
- * multiplies its angle.
+ * Writes the changed angles to the needle groups and updates lastAngles. The zero offset of a meter (its zero-adjust
+ * screw) is added to its angle, then the gain of the meter (data-gain of its group) multiplies it.
  * Why: the MXL round and DIN housings move wider than the ±45° law.
  */
 export function applyNeedleAngles(angles: readonly number[], lastAngles: number[], needleEls: (SVGElement | HTMLElement | null)[], gains: readonly number[] = []): void {
   for (let i = 0; i < 4; i++) {
-    const ang = angles[i]! * (gains[i] ?? 1);
+    // The zero-adjust screw of the meter moves its resting point and every reading with it (meter/zero-adjust.ts).
+    const ang = (angles[i]! + zeroOffset(i)) * (gains[i] ?? 1);
     const lastAng = lastAngles[i]!;
     if (Math.abs(ang - lastAng) > 0.005) {
       lastAngles[i] = ang;
