@@ -28,7 +28,7 @@ import { VIEW_WIDTH, VIEW_HEIGHT, MX, MW, MH, MYc } from '../layout/wbs-layout';
 import { mxlSquareGeom } from '../meter/mxl-square';
 
 /** The window a needle is seen through, in panel units; `round` for a round dial. */
-interface NeedleWindow { x: number; y: number; w: number; h: number; r: number; round: boolean }
+interface NeedleWindow { left: number; top: number; width: number; height: number; radius: number; round: boolean }
 /** The opening of the bezel of meter centre `centreLeft`, per theme done: [left, top, width, height], or null for the meter's own clip
  *  (meter-shell.ts / mxl-square.ts xmcN: the MXL housings, whose windows are round, square or quad). */
 const WINDOW: Record<string, (centreLeft: number) => [number, number, number, number] | null> = {
@@ -88,7 +88,7 @@ export class NeedleLayer {
   /** The needle layer (HTML), the top SVG, and the observer that keeps them on the panel's box. */
   private layer: HTMLDivElement | null = null;
   private top: SVGSVGElement | null = null;
-  private ro: ResizeObserver | null = null;
+  private resizeObserver: ResizeObserver | null = null;
   /** Stops the window's resize watch (and its settling frames). */
   private unplace: (() => void) | null = null;
   private container: HTMLElement | null = null;
@@ -105,8 +105,8 @@ export class NeedleLayer {
   teardown(): void {
     for (const [element, parent, next] of this.moved) if (parent.isConnected) parent.insertBefore(element, next);
     this.moved = [];
-    this.ro?.disconnect();
-    this.ro = null;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     this.unplace?.();
     this.unplace = null;
     this.layer?.remove();
@@ -150,18 +150,18 @@ export class NeedleLayer {
     for (let meterIndex = 0; meterIndex < 4; meterIndex++) {
       const group = groups[meterIndex]!, meterShift = shift[meterIndex]!, centreLeft = MX[meterIndex] ?? 0;
       const windowBox = WINDOW[theme]!(centreLeft);
-      let meterWindow: NeedleWindow | null = windowBox ? { x: windowBox[0] + meterShift, y: windowBox[1], w: windowBox[2], h: windowBox[3], r: 0, round: false } : null;
+      let meterWindow: NeedleWindow | null = windowBox ? { left: windowBox[0] + meterShift, top: windowBox[1], width: windowBox[2], height: windowBox[3], radius: 0, round: false } : null;
       if (!meterWindow) {
         const clip = group.querySelector(`#xmc${meterIndex}`)?.firstElementChild;
         const attributeNumber = (attributeName: string) => Number(clip?.getAttribute(attributeName) ?? 0);
-        if (clip?.localName === 'circle') meterWindow = { x: attributeNumber('cx') - attributeNumber('r') + meterShift, y: attributeNumber('cy') - attributeNumber('r'), w: 2 * attributeNumber('r'), h: 2 * attributeNumber('r'), r: 0, round: true };
-        else if (clip?.localName === 'rect') meterWindow = { x: attributeNumber('x') + meterShift, y: attributeNumber('y'), w: attributeNumber('width'), h: attributeNumber('height'), r: attributeNumber('rx'), round: false };
+        if (clip?.localName === 'circle') meterWindow = { left: attributeNumber('cx') - attributeNumber('r') + meterShift, top: attributeNumber('cy') - attributeNumber('r'), width: 2 * attributeNumber('r'), height: 2 * attributeNumber('r'), radius: 0, round: true };
+        else if (clip?.localName === 'rect') meterWindow = { left: attributeNumber('x') + meterShift, top: attributeNumber('y'), width: attributeNumber('width'), height: attributeNumber('height'), radius: attributeNumber('rx'), round: false };
         else { this.teardown(); return false; }
       }
       // The movement: the round shell turns about (`centreLeft`, `PY`) as drawn; the MXL square one is moved onto its pivot,
       // scaled and turned (mxl-square.ts movement).
       const squareGeometry = group.classList.contains('meter-style-mxl_square') ? mxlSquareGeom(centreLeft, MYc) : null;
-      const move = (pivotLeft: number, pivotTop: number) => squareGeometry ? { x: squareGeometry.pivot[0] + meterShift, y: squareGeometry.pivot[1], k: squareGeometry.k, turn: squareGeometry.turn } : { x: pivotLeft + meterShift, y: pivotTop, k: 1, turn: 0 };
+      const move = (pivotLeft: number, pivotTop: number) => squareGeometry ? { left: squareGeometry.pivot[0] + meterShift, top: squareGeometry.pivot[1], scale: squareGeometry.k, turn: squareGeometry.turn } : { left: pivotLeft + meterShift, top: pivotTop, scale: 1, turn: 0 };
       const main = group.querySelector<SVGGElement>(`#xtm_needle_${meterIndex}`);
       const green = group.querySelector<SVGGElement>(`#xtm_phase_needle_${meterIndex}`);
       if (main) this.needles[meterIndex] = this.addNeedle(layer, main, meterWindow, move, '');
@@ -183,12 +183,13 @@ export class NeedleLayer {
       layer.style.cssText = style;
       top.style.cssText = style;
     };
-    // No place() here: the face's SVG was just replaced, and measuring now forces a layout of the whole page, which the
-    // footer's fitting then forces again in the same task (XTM #237). The observer's first callback places both after
-    // the browser's own layout, before the first paint (a rebuild at 6x CPU: 330 to 271 ms to the next frame).
-    this.ro = new ResizeObserver(place);
-    this.ro.observe(panel);
-    this.ro.observe(container);
+    // Placed at once, though it forces a layout (XTM (Ward-Beck XTM console) #237 left this to the observer's first callback to save it): placed
+    // only by the observer, the layer and the needles were painted unplaced first and then jumped, a layout shift of
+    // 0.35 at launch (tools/perf-launch.mjs, the baseline 0.003; 2026-12-20). The observer keeps them placed after.
+    place();
+    this.resizeObserver = new ResizeObserver(place);
+    this.resizeObserver.observe(panel);
+    this.resizeObserver.observe(container);
     // The panel can move without a change of size (member mode hides the footer and side bars and the console slides
     // over; user, 2026-12-19: "sometimes the meter glass slides when the menus go away"): on a resize of the window,
     // place again each frame for 0.6 s, while the layout settles and its transitions run.
@@ -205,25 +206,25 @@ export class NeedleLayer {
 
   /** Makes the layer of one needle: a clip box at the bezel's window, and in it the needle's art turning about its pivot. */
   private addNeedle(layer: HTMLDivElement, source: SVGGElement, meterWindow: NeedleWindow,
-                    move: (pivotLeft: number, pivotTop: number) => { x: number; y: number; k: number; turn: number }, className: string): HTMLElement {
+                    move: (pivotLeft: number, pivotTop: number) => { left: number; top: number; scale: number; turn: number }, className: string): HTMLElement {
     const rotateMatch = /rotate\(\s*([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)\s*\)/.exec(source.getAttribute('transform') ?? '');
     const angle = rotateMatch ? Number(rotateMatch[1]) : 0, pivotLeft = rotateMatch ? Number(rotateMatch[2]) : 0, pivotTop = rotateMatch ? Number(rotateMatch[3]) : 0;
-    const { x: windowLeft, y: wy, w: windowWidth, h: windowHeight } = meterWindow;
+    const { left: windowLeft, top: windowTop, width: windowWidth, height: windowHeight } = meterWindow;
     const clip = document.createElement('div');
     clip.className = `xtm-ndl-clip${className ? ` ${className}` : ''}`;
     const radius = meterWindow.round ? ';border-radius:50%' : '';
-    clip.style.cssText = `left:${pc(windowLeft, VIEW_WIDTH)};top:${pc(wy, VIEW_HEIGHT)};width:${pc(windowWidth, VIEW_WIDTH)};height:${pc(windowHeight, VIEW_HEIGHT)}${radius}`;
+    clip.style.cssText = `left:${pc(windowLeft, VIEW_WIDTH)};top:${pc(windowTop, VIEW_HEIGHT)};width:${pc(windowWidth, VIEW_WIDTH)};height:${pc(windowHeight, VIEW_HEIGHT)}${radius}`;
     // The needle's own box (its drawn units) and where it lies on the panel: its pivot on the movement's pivot.
     const boxLeft = pivotLeft - BOX_HALF_WIDTH, boxTop = pivotTop - BOX_UP, boxWidth = 2 * BOX_HALF_WIDTH, boxHeight = BOX_UP + BOX_DOWN;
     const moved = move(pivotLeft, pivotTop);
-    const layerLeft = moved.x - BOX_HALF_WIDTH * moved.k, layerTop = moved.y - BOX_UP * moved.k;
+    const layerLeft = moved.left - BOX_HALF_WIDTH * moved.scale, layerTop = moved.top - BOX_UP * moved.scale;
     // The turning layer is an HTML box (a transform change of an HTML layer goes straight to the compositor; an <svg>
     // root's does not), the needle's art an SVG filling it.
     const turner = document.createElement('div');
     turner.className = 'xtm-ndl';
     const svg = document.createElementNS(SVG_NAMESPACE, 'svg') as SVGSVGElement;
     svg.setAttribute('viewBox', `${boxLeft} ${boxTop} ${boxWidth} ${boxHeight}`);
-    turner.style.cssText = `left:${pc(layerLeft - windowLeft, windowWidth)};top:${pc(layerTop - wy, windowHeight)};width:${pc(boxWidth * moved.k, windowWidth)};height:${pc(boxHeight * moved.k, windowHeight)};`
+    turner.style.cssText = `left:${pc(layerLeft - windowLeft, windowWidth)};top:${pc(layerTop - windowTop, windowHeight)};width:${pc(boxWidth * moved.scale, windowWidth)};height:${pc(boxHeight * moved.scale, windowHeight)};`
       + `transform-origin:${pc(pivotLeft - boxLeft, boxWidth)} ${pc(pivotTop - boxTop, boxHeight)};transform:rotate(${angle + moved.turn}deg)`;
     TURN.set(turner, moved.turn);
     PIVOT_LEFT.set(turner, pivotLeft);

@@ -35,5 +35,10 @@
   { "card": "M433", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
   { "card": "X706", "view": "pipeline", "why": "MXL SHARED MEMORY: the columns after the domains, drawn only when the Tap reports flows" },
   { "card": "AMS-81", "view": "loudness", "why": "the 5.1 strip: a meter, its face is the instrument itself, with no number plate" },
-  { "card": "POD-22", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" }
+  { "card": "POD-22", "view": "loudness", "why": "a meter: its face is the instrument itself, with no number plate" },
+  { "card": "M460", "view": "m460-router", "why": "M460-Router.WBSps.ca has no XTM view yet: its strips run in its own node test (5ba57f0); the cards stand for the archive" },
+  { "card": "M460A", "view": "m460-router", "why": "M460-Router.WBSps.ca has no XTM view yet: its strips run in its own node test (5ba57f0); the cards stand for the archive" },
+  { "card": "M460M", "view": "m460-router", "why": "M460-Router.WBSps.ca has no XTM view yet: its strips run in its own node test (5ba57f0); the cards stand for the archive" },
+  { "card": "M460-MX", "view": "m460-router", "why": "M460-Router.WBSps.ca has no XTM view yet: its strips run in its own node test (5ba57f0); the cards stand for the archive" },
+  { "card": "M460-BUS", "view": "m460-router", "why": "M460-Router.WBSps.ca has no XTM view yet: its strips run in its own node test (5ba57f0); the cards stand for the archive" }
 ]

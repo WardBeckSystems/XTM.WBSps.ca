@@ -65,7 +65,9 @@ body.theme-norcy .p22-legend {
 }
 body.theme-norcy .meter-unit.dbfs-unit {
   --dbfs-bg: #dedcd4;
-  --dbfs-warn: #b00000; /* LOSS OF SIGNAL: alarm red, yellow cannot be read on the cream (#155) */
+  /* LOSS OF SIGNAL (#155): alarm yellow. The scope stands on the grey rack plate (Loudness dbfs-modules.css paints
+     .dbfs-inner with --wbs-plate), not on the cream, so the dark red of before read 1.06 : 1 there; this bright yellow reads about 4.9 : 1 */
+  --dbfs-warn: #ffff66;
   background: #dedcd4;
   border-top: 1px solid #8e9399;
 }

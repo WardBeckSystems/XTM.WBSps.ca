@@ -153,6 +153,7 @@ export class ChannelPathView {
     if (html === this.built && this.element.querySelector('.cp-bay')) { this.paintPlates(); return; }
     this.built = html;
     patchRack(this.element, html);
+    this.freeNames();
     this.mountEqualisers();
     this.bindMeters();
     this.paintPlates();
@@ -228,6 +229,22 @@ export class ChannelPathView {
       model, does: ROLE_WORDS[hop.role], cls: 'cp-plate-mod',
       body: `${domain ? `<i class="cp-gem" aria-hidden="true">${domainSvg(domain)}</i>` : ''}${plateName(node.label || node.id, node.fault ? 'yellow' : domain ? `domain:${domain}` : 'red')}<p class="cp-words">${esc(words)}</p><p class="cp-words cp-ids">${esc(node.id)}</p><div class="cp-meter" data-cp-meter="${esc(node.id)}" aria-hidden="true"><i></i></div><p class="cp-words cp-level" data-cp-level="${esc(node.id)}"></p>`,
     })}</div>`;
+  }
+
+  /**
+   * Takes the name (the model number on the top) of each read-only face out of its inert part: the rest of the face stays
+   * inert. Why: a hold on the name opens the circuit board, and when the board closes the focus goes back to the name,
+   * which an inert name cannot take (tools/check-module-pcb.mjs: "the focus is not on the name").
+   */
+  private freeNames(): void {
+    this.element.querySelectorAll<HTMLElement>('.cp-face > [inert]').forEach((face) => {
+      const name = face.querySelector<HTMLElement>('.wbs-mod-top, .dv-m498-top');
+      if (!name) return;
+      face.inert = false;
+      for (let holder: HTMLElement | null = name; holder && holder !== face; holder = holder.parentElement) {
+        for (const sibling of holder.parentElement?.children ?? []) if (sibling !== holder && sibling instanceof HTMLElement) sibling.inert = true;
+      }
+    });
   }
 
   /** Fills each equaliser piece with its module's own face, once (as the FADERS rack does for a strip turned to its `EQ`). */
