@@ -87,8 +87,10 @@ const CODE = /\.(ts|tsx|js|mjs)$/;
 /**
  * The plugin. Why: vite.config.ts adds it to the build of the app (and the dev server).
  * @param {string} root the XTM folder (the module repos are in it)
+ * @param {{ partial?: boolean }} [opts] partial: a member build (XTM#184) that leaves views out, so a view CSS imported by
+ *   no code is no error
  */
-export function viewCss(root) {
+export function viewCss(root, { partial = false } = {}) {
   const views = VIEW_CSS.map((v) => ({
     css: resolve(root, v.css),
     dir: resolve(root, v.dir) + sep,
@@ -137,7 +139,8 @@ export function viewCss(root) {
           if (launch.has(c.fileName)) this.error(`${m} is in ${c.fileName}, which loads at launch: a file of its folder loads at launch (keep the CSS in css/xtm.css, or add that file to skip if it makes none of its elements; tools/view-css-plugin.mjs, #45)`);
         }
       }
-      for (const v of views) if (!seen.has(v.css)) this.error(`${v.css}: no built code imports it (tools/view-css-plugin.mjs VIEW_CSS, #45)`);
+      // a member build (XTM#184, partial) leaves views out: their CSS is then rightly imported by nothing
+      if (!partial) for (const v of views) if (!seen.has(v.css)) this.error(`${v.css}: no built code imports it (tools/view-css-plugin.mjs VIEW_CSS, #45)`);
     },
   };
 }

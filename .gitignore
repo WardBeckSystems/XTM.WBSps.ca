@@ -6,3 +6,5 @@ __pycache__/
 IMS-M4000.WBSps.ca/
 # the Tap page's single-file build (npm run build:tap): the Tap's release embeds it, it is not kept here
 dist-tap/
+# member builds (tools/member-build.sh, XTM#184): the page, the Tap and their cargo target, per recipe
+member-builds/

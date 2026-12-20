@@ -81,6 +81,7 @@
  *     node tools/module-test.mjs --help
  *     node tools/module-test.mjs Filters.WBSps.ca             # one repo, every part
  *     node tools/module-test.mjs --all                        # every module repo, summary table, exit 1 on a FAIL
+ *     node tools/module-test.mjs --only Filters.WBSps.ca,Trim.WBSps.ca --build /tmp/m  # a member build's modules (XTM#184)
  *     node tools/module-test.mjs --all --no-browser --no-rust # links (and api) only: quick
  *     node tools/module-test.mjs COMS.WBSps.ca --external     # outside links too
  *     node tools/module-test.mjs --all --build /tmp/b         # reuse a build already made in /tmp/b
@@ -110,6 +111,7 @@ import { parseArgs } from 'node:util';
 const HELP = `usage: node tools/module-test.mjs <Repo>... | --all [options]
   <Repo>          a module repo (an XTM submodule path, e.g. Filters.WBSps.ca; "Filters" works too)
   --all           every module repo in .gitmodules
+  --only A,B      these repos, comma separated (a member build's chosen modules: tools/member-build.sh)
   --no-links      skip the link check
   --no-rust       skip cargo test
   --no-checks     skip the repos' data checks
@@ -135,9 +137,12 @@ async function main() {
       'no-browser': { type: 'boolean' }, 'no-api': { type: 'boolean' }, external: { type: 'boolean' },
       scratch: { type: 'string' }, build: { type: 'string' }, size: { type: 'string', default: '1900x1050' },
       golden: { type: 'boolean' }, bless: { type: 'boolean' }, jobs: { type: 'string', default: '1' }, json: { type: 'string' },
-      'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+      'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, only: { type: 'string', multiple: true },
     },
   });
+  // --only A,B: these repos (a member build's chosen modules, tools/member-build.sh, XTM#184), as if named one by one
+  for (const l of o.only ?? []) positionals.push(...l.split(',').map((x) => x.trim()).filter(Boolean));
+  if (o.only && !positionals.length) { console.log('--only: no module repo chosen: nothing to test'); return 0; }
   if (o.help) { console.log(HELP); return 0; }
   const jobs = Number(o.jobs);
   if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs wants a whole number, 1 or more'); return 2; }

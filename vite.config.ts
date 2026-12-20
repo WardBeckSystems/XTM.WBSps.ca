@@ -3,14 +3,22 @@ import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { themeCss } from './tools/theme-css-plugin.mjs';
+import { themeCss, THEMES } from './tools/theme-css-plugin.mjs';
 import { viewCss } from './tools/view-css-plugin.mjs';
 import { placementListing } from './tools/placement-listing-plugin.mjs';
+import { loadRecipe, resolveRecipe } from './tools/member-recipe.mjs';
+import { memberBuild } from './tools/member-build-plugin.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'));
 const APP_VERSION = pkg.version || '1.0.0';
+
+/**
+ * A member's own build (XTM#184): WBS_RECIPE names a recipe (build.wbs.json); the bundle then holds only its buckets'
+ * module faces, its looks and its languages (tools/member-build-plugin.mjs). Not set: the whole console, as before.
+ */
+const RECIPE = process.env.WBS_RECIPE ? resolveRecipe(loadRecipe(resolve(process.env.WBS_RECIPE)), __dirname, { themes: THEMES }) : null;
 
 /** Writes version.json beside the app so running copies can detect a newer deploy. */
 const versionFile = (): Plugin => ({
@@ -36,7 +44,8 @@ export default defineConfig({
   // each theme its own stylesheet, loaded when it shows, and the tail of the app's CSS (#45: tools/theme-css-plugin.mjs)
   // a view's CSS loads with the view's code, not at launch (#45: tools/view-css-plugin.mjs)
   // the PLACEMENT drop-up's light list of the places, without their patch lists (#100: tools/placement-listing-plugin.mjs)
-  plugins: [versionFile(), themeCss(__dirname), viewCss(__dirname), placementListing(__dirname)],
+  // a member build (WBS_RECIPE): its looks only, and its views (tools/member-build-plugin.mjs, XTM#184)
+  plugins: [versionFile(), themeCss(__dirname, RECIPE?.looks ?? undefined), viewCss(__dirname, { partial: !!RECIPE }), placementListing(__dirname), ...(RECIPE ? [memberBuild(__dirname, RECIPE)] : [])],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

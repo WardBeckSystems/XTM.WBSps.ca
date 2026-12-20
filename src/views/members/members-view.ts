@@ -13,6 +13,7 @@
  * them into modules", "and load up racks in each as an editor", "dual rows on each monitor full screen", "all of them
  * should become assignable", "you can drop any module anywhere you want"; each monitor named). The members are the
  * people who filled the coffee cup (donate-cup.ts). Code and ids keep "members".
+ * BUILD opens the recipe of the member's own build (member-build.ts, XTM#184).
  * Used by: src/app.ts (#membersStage), src/app/module-pop.ts (ADD TO CONSOLE). Style: members.css.
  */
 
@@ -22,6 +23,7 @@ import { dotName } from '../xtm/lib/dot-name';
 import { openDotKeyboard } from '../xtm/lib/dot-keyboard';
 import { consoleName, listConsoles, openConsole, saveConsole, NAME_MAX, type ConsoleRow } from '../../config/consoles';
 import { isMember } from '../donate-cup';
+import { openMemberBuild } from './member-build';
 
 /** One module of the catalogue (public/module-cards.json). */
 interface Card { model: string; name: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
@@ -273,6 +275,7 @@ export class MembersView {
         <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
         <button type="button" class="wbs-key" data-scan title="SCAN: find the monitors again (names and modules stay where they were)">SCAN</button>
         <button type="button" class="wbs-key${this.armed === 'reset' ? ' armed' : ''}" data-reset title="RESET: every row loaded again with the console's racks (press twice)">${this.armed === 'reset' ? 'RESET?' : 'RESET'}</button>
+        <button type="button" class="wbs-key" data-build title="BUILD: your own build's recipe (buckets, looks, languages), SAVE and DOWNLOAD (XTM#184)">BUILD</button>
       </div>
       <dl class="mb-sum"><dt>MONITORS</dt><dd>${this.screens.length}</dd><dt>SLOTS</dt><dd>${slots.length}</dd><dt>MODULES</dt><dd>${used}</dd><dt>EMPTY</dt><dd>${slots.length - used}</dd></dl>
       <div class="mb-head">CONSOLES</div>
@@ -363,6 +366,7 @@ export class MembersView {
       const show = t.closest<HTMLElement>('[data-show]');
       if (show) { this.show(+show.dataset.show!); return; }
       if (t.closest('[data-scan]')) { void this.scan(); return; }
+      if (t.closest('[data-build]')) { openMemberBuild(this.el); return; }
       if (t.closest('[data-reset]')) {
         if (was === 'reset') { this.armed = ''; this.screens = fitScreens([], this.screens.map((s) => ({ w: s.w, h: s.h, x: s.x, y: s.y, label: s.name })), this.racks); this.change(); } else { this.armed = 'reset'; this.render(); }
         return;

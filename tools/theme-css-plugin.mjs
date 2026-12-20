@@ -148,9 +148,9 @@ function buildTail(root, assetsDir) {
  * Minifies each theme and gives its file name with a hash of its content.
  * Why: a new theme file gets a new name, so a browser never keeps an old copy (the same as Vite's own assets).
  */
-function buildThemes(root, assetsDir) {
+function buildThemes(root, assetsDir, only) {
   const { transform } = createRequire(resolve(root, 'package.json'))('lightningcss');
-  return Object.entries(THEMES).map(([mode, file]) => {
+  return Object.entries(THEMES).filter(([mode]) => !only || only.includes(mode)).map(([mode, file]) => {
     const path = resolve(root, 'css/themes', file);
     const source = transform({ filename: path, code: readFileSync(path), minify: true }).code.toString();
     return { mode, fileName: hashed(assetsDir, `theme-${mode}`, source), source };
@@ -160,8 +160,9 @@ function buildThemes(root, assetsDir) {
 /**
  * The plugin. Why: vite.config.ts adds it to the build of the app.
  * @param {string} root the XTM folder (css/themes/ is in it)
+ * @param {string[]} [only] the looks to build (a member build's recipe, XTM#184); all when not given
  */
-export function themeCss(root) {
+export function themeCss(root, only) {
   let build = false;
   let assetsDir = 'assets';
   /** @type {{ mode: string, fileName: string, source: string }[]} */
@@ -178,7 +179,7 @@ export function themeCss(root) {
     },
     buildStart() {
       if (!build) return;
-      built = buildThemes(root, assetsDir);
+      built = buildThemes(root, assetsDir, only);
       for (const t of built) this.emitFile({ type: 'asset', fileName: t.fileName, source: t.source });
       tail = buildTail(root, assetsDir);
       this.emitFile({ type: 'asset', fileName: tail.fileName, source: tail.source });

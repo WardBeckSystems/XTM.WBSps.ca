@@ -1,0 +1,8 @@
+{
+  "name": "PROCESSING DESK",
+  "buckets": ["PROCESSING"],
+  "modules": [],
+  "looks": ["wbs-ca"],
+  "languages": ["en", "fr"],
+  "build": "tools/member-build.sh build.wbs.json"
+}
