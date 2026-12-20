@@ -40,6 +40,8 @@ import { meterSample, type Tab as MeterTab } from './meters-preview';
 import { mountSacnKey } from '../../Meter-sACN/web';
 import { mountPeppermintKeys } from '../../Peppermint.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
+import { onTapVersion } from '../core/tap-version';
+import { tapBase } from '../core/tap-base';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
 // CONSOLE holds the TAP and MEMORY modules too: one full rack, no empty space (user, 2026-12-14: "empty space...")
@@ -503,6 +505,48 @@ function howTo(b: HTMLElement, dls: HTMLAnchorElement[], os: (a: HTMLAnchorEleme
   dls.forEach((a) => a.addEventListener('click', () => show(os(a))));
 }
 
+/** One plug-in checked in with the Tap (GET /api/daw): which module, which host, its version. */
+interface DawPlug { model: string; name?: string; host?: string; format?: string; version?: string }
+
+/**
+ * Swaps the installers for what is installed: a Tap connected shows its version and a link to it (OPEN TAP) in place
+ * of the Tap's downloads; plug-ins that checked in with the Tap (GET /api/daw) are listed in place of theirs. Read with
+ * the Tap's version (tap-version.ts) and each 30 s while the module is shown; no Tap or no plug-ins: the installers.
+ */
+function installed(tapBox: HTMLElement, tapOn: HTMLElement, plugBox: HTMLElement, plugOn: HTMLElement): void {
+  let version = '', plugs: DawPlug[] = [];
+  const draw = () => {
+    tapBox.hidden = !!version; tapOn.hidden = !version;
+    if (version) {
+      tapOn.innerHTML = '<span class="dm-name set-read set-line"></span><a class="wbs-key set-dl-open" target="_blank" rel="noopener"></a><p class="set-says"></p>';
+      setDotName(tapOn.querySelector<HTMLElement>('.dm-name')!, `TAP V${version}`, Math.max(8, `TAP V${version}`.length), 'green');
+      const link = tapOn.querySelector<HTMLAnchorElement>('a')!;
+      link.href = `${tapBase()}/`; link.textContent = 'OPEN THE TAP';
+      link.title = `The Audio Tap installed on this computer, version ${version}: its own page`;
+      tapOn.querySelector('p')!.textContent = `installed and connected · ${tapBase().replace(/^https?:\/\//, '')}`;
+    }
+    const checkedIn = version !== '' && plugs.length > 0;
+    plugBox.hidden = checkedIn; plugOn.hidden = !checkedIn;
+    if (checkedIn) {
+      plugOn.innerHTML = '<span class="dm-name set-read set-line"></span><ul class="set-dl-plugs"></ul>';
+      const words = `${plugs.length} PLUG-IN${plugs.length > 1 ? 'S' : ''} IN`;
+      setDotName(plugOn.querySelector<HTMLElement>('.dm-name')!, words, Math.max(8, words.length), 'green');
+      plugOn.querySelector('ul')!.innerHTML = plugs.map((plug) => `<li><b>${esc(plug.model)}</b> ${esc(plug.name ?? '')}<span>${esc([plug.format, plug.host, plug.version && `v${plug.version}`].filter(Boolean).join(' · '))}</span></li>`).join('');
+    }
+  };
+  const readPlugs = async () => {
+    if (!version || document.hidden) return;
+    try {
+      const response = await fetch(`${tapBase()}/api/daw`, { cache: 'no-store' });
+      const answer = response.ok ? await response.json() as { plugins?: DawPlug[] } : null;
+      const next = Array.isArray(answer?.plugins) ? answer!.plugins! : [];
+      if (JSON.stringify(next) !== JSON.stringify(plugs)) { plugs = next; draw(); }
+    } catch { /* an older Tap: no check-ins */ }
+  };
+  onTapVersion((state) => { const now = state?.tap ?? ''; if (now !== version) { version = now; if (!now) plugs = []; draw(); void readPlugs(); } });
+  setInterval(() => { if (tapOn.isConnected) void readPlugs(); }, 30_000);
+}
+
 /** The rows of a card (the anchors of the links that belong to a heading). */
 const row = (el: Element | null | undefined) => el?.closest('.drawer-row') ?? null;
 
@@ -585,11 +629,18 @@ function defs(): Def[] {
     { no: 'M5212', name: 'DOWNLOADS', foot: 'WARD-BECK DOWNLOADS', units: 2, find: 'ward-beck audio tap download install uninstall linux macos windows docker container releases open tap page 8467 plug-ins plugins vst3 clap aax', page: 'CONSOLE',
       also: [['TAP', 'ward-beck audio tap download install uninstall releases open 8467'], ['PLUG-INS', 'plug-ins plugins vst3 clap aax download']],
       fill: (b) => {
-        const tap = downloads(b, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
-          () => links(b, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES'),
-          () => links(b, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os));
-        const plug = downloads(b, 'VST3 CLAP AAX', dl(plugDl), [],
-          () => links(b, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS'));
+        // a Tap connected (or plug-ins checked in with it): its installers give way to a link to what is installed
+        // (user, 2026-12-19: "link to the installed detected connected tap", "should wipe out all the installers",
+        // "ditto the vst check in"); with none, the installers as before
+        const box = () => { const holder = document.createElement('div'); holder.className = 'set-dl-box'; b.append(holder); return holder; };
+        const tapBox = box(), tapOn = box(), plugBox = box(), plugOn = box();
+        tapOn.hidden = plugOn.hidden = true;
+        const tap = downloads(tapBox, 'AUDIO TAP', dl(tapDl), [[$('btnOpenMxlTab'), 'OPEN :8467']],
+          () => links(tapBox, '', [$<HTMLAnchorElement>('btnDownloadRouter')], () => 'ALL RELEASES'),
+          () => links(tapBox, 'UNINSTALL', Array.from(document.querySelectorAll<HTMLAnchorElement>('.tap-uninstall a')), os));
+        const plug = downloads(plugBox, 'VST3 CLAP AAX', dl(plugDl), [],
+          () => links(plugBox, '', [plugRow?.querySelector<HTMLAnchorElement>('a') ?? null], () => 'ALL PLUG-INS'));
+        installed(tapBox, tapOn, plugBox, plugOn);
         return tap || plug;
       } },
     // the Tap's own faces (WebRouter: sound server, Profile) inside one module: their row moves whole, so the faces
