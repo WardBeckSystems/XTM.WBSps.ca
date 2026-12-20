@@ -27,16 +27,23 @@ jobs:
         with:
           node-version: 24   # npm 11, which wrote package-lock.json
           cache: npm
-      # the site tools are private now (WardBeckSystems/WBSps.ca-Site-building-tools, user 2026-12-19): read with TOOLS_TOKEN
-      - name: Site tools the module test uses (../tools, from the private tools repo)
-        env:
-          TOOLS_TOKEN: ${{ secrets.TOOLS_TOKEN }}
+      # the site tools are private now (WardBeckSystems/WBSps.ca-Site-building-tools, user 2026-12-19): read via read-only deploy key TOOLS_DEPLOY_KEY
+      - name: Checkout site tools (qc_links.py, screenshot.mjs)
+        uses: actions/checkout@v7
+        with:
+          repository: WardBeckSystems/WBSps.ca-Site-building-tools
+          ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
+          path: _site_tools
+          sparse-checkout: |
+            qc_links.py
+            screenshot.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Place site tools in ../tools
         run: |
           mkdir -p ../tools
-          for f in qc_links.py screenshot.mjs; do
-            curl -fsSL -H "Authorization: token $TOOLS_TOKEN" -H "Accept: application/vnd.github.raw" \
-              "https://api.github.com/repos/WardBeckSystems/WBSps.ca-Site-building-tools/contents/$f" -o "../tools/$f"
-          done
+          mv _site_tools/qc_links.py _site_tools/screenshot.mjs ../tools/
+          rm -rf _site_tools
       - run: npm ci
       - name: API types from the Rust schemas (#22; each module's web/api-types.ts is its rust/schema/*.json now)
         run: node tools/gen-types.mjs --check
@@ -76,16 +83,23 @@ jobs:
         with:
           node-version: 24   # npm 11, which wrote package-lock.json
           cache: npm
-      # the site tools are private now (WardBeckSystems/WBSps.ca-Site-building-tools, user 2026-12-19): read with TOOLS_TOKEN
-      - name: Site tools the module test uses (../tools, from the private tools repo)
-        env:
-          TOOLS_TOKEN: ${{ secrets.TOOLS_TOKEN }}
+      # the site tools are private now (WardBeckSystems/WBSps.ca-Site-building-tools, user 2026-12-19): read via read-only deploy key TOOLS_DEPLOY_KEY
+      - name: Checkout site tools (qc_links.py, screenshot.mjs)
+        uses: actions/checkout@v7
+        with:
+          repository: WardBeckSystems/WBSps.ca-Site-building-tools
+          ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
+          path: _site_tools
+          sparse-checkout: |
+            qc_links.py
+            screenshot.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Place site tools in ../tools
         run: |
           mkdir -p ../tools
-          for f in qc_links.py screenshot.mjs; do
-            curl -fsSL -H "Authorization: token $TOOLS_TOKEN" -H "Accept: application/vnd.github.raw" \
-              "https://api.github.com/repos/WardBeckSystems/WBSps.ca-Site-building-tools/contents/$f" -o "../tools/$f"
-          done
+          mv _site_tools/qc_links.py _site_tools/screenshot.mjs ../tools/
+          rm -rf _site_tools
       - run: npm ci
       - uses: actions/download-artifact@v8
         with:
