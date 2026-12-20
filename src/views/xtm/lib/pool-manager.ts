@@ -222,7 +222,7 @@ const GLYPHS: Record<string, [number, number][]> = {
   CAMERAS: [[0.25, 0], [1, 0], [1, 0.27], [0.36, 0.27], [0.3, 0.33], [0.3, 0.67], [0.36, 0.73], [1, 0.73], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
   // XTM #215, #217, #220, #221 (proposed there): F the inserts, G the generators, N the received streams, R the router
   'FILTERS + COMPRESSORS': [[0, 0], [1, 0], [1, 0.25], [0.34, 0.25], [0.34, 0.42], [0.85, 0.42], [0.85, 0.64], [0.34, 0.64], [0.34, 1], [0, 1]],
-  'TONES + TESTS': [[0.25, 0], [1, 0], [1, 0.25], [0.36, 0.25], [0.3, 0.31], [0.3, 0.69], [0.36, 0.75], [0.72, 0.75], [0.72, 0.62], [0.55, 0.62], [0.55, 0.42], [1, 0.42], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
+  'GENERATORS': [[0.25, 0], [1, 0], [1, 0.25], [0.36, 0.25], [0.3, 0.31], [0.3, 0.69], [0.36, 0.75], [0.72, 0.75], [0.72, 0.62], [0.55, 0.62], [0.55, 0.42], [1, 0.42], [1, 1], [0.25, 1], [0, 0.75], [0, 0.25]],
   'NETWORK + INPUTS': [[0, 1], [0, 0], [0.3, 0], [0.72, 0.6], [0.72, 0], [1, 0], [1, 1], [0.7, 1], [0.28, 0.4], [0.28, 1]],
   // the R's counter is cut in from the stem (a slit of no width), so one polygon draws it and holds no bubble in it
   ROUTER: [[0, 0], [0.72, 0], [1, 0.14], [1, 0.42], [0.8, 0.55], [1, 1], [0.7, 1], [0.5, 0.62], [0.3, 0.62], [0.3, 0.42], [0.64, 0.42], [0.7, 0.36], [0.7, 0.24], [0.64, 0.2], [0.3, 0.2], [0.3, 0.42], [0.3, 0.62], [0.3, 1], [0, 1]],
@@ -315,7 +315,7 @@ const KINDS: [string, RegExp][] = [
   ['CONSOLE', /^wbs-(faders|premix|a\d|pod-pod)/],
   ['TIMING', /^wbs-ltc/],
   ['PLAYBACK', /^wbs-(carts|loops|cld|sprockets|cinema)/],
-  ['TONES + TESTS', /^wbs-flow-(ref-tone|bit-spitter|\d+ch|shepard)/], // the Shepard diagonals too (they stood in OTHERS)
+  ['GENERATORS', /^wbs-flow-(ref-tone|bit-spitter|\d+ch|shepard)/], // the Shepard diagonals too (they stood in OTHERS); the G is GENERATORS (user, 2026-12-20: "GENERATORS", was TONES + TESTS)
   ['SOUND CARDS', /^wbs-(tap-card|in-|out-)/],
   ['COMPUTER', /^wbs-(flow-browser|flow-master|bt|captions-audio)/], // the browser, the system's own sound, Bluetooth, OBS (isObs), the C303 captioner's audio sent on (wbs-captions-audio, XTM #219)
   ['NETWORK + INPUTS', /^wbs-(rx|network|ndi)/],
