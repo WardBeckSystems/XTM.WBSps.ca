@@ -13,7 +13,7 @@
  * the page (hundreds, almost all in hidden views) at 6-8 milliseconds each time.
  */
 import { setDotName } from './dot-name';
-import { buildStreamManager, STREAM_MANAGER_MIN } from './stream-manager';
+import { buildStreamManager, STREAM_MANAGER_MINIMUM } from './stream-manager';
 import { isFlowList } from './flow-list';
 import type { Cascade } from './pool-manager';
 import { fillOptions, ensureOption, initialiseLazyOptions } from './lazy-options';
@@ -72,10 +72,10 @@ export function openDotMenu(anchor: HTMLElement, choices: DotChoice[], current: 
   menuElement.setAttribute('role', 'listbox');
   menuElement.setAttribute('aria-label', label);
   // A long list without groups from the view: the STREAM MANAGER (families, outputs below their source, type to find).
-  const streamManager = choices.length >= STREAM_MANAGER_MIN && !choices.some((choice) => choice.group);
+  const streamManager = choices.length >= STREAM_MANAGER_MINIMUM && !choices.some((choice) => choice.group);
   // A long list of flows: the POOL MANAGER window (user, 2026-12-14), with the STREAM MANAGER list at its side.
   // Grouped lists of flows too (the RX-8: "these should use the pool manager as well"); not carts, keys or places.
-  if (choices.length >= STREAM_MANAGER_MIN && isFlowList(choices)) {
+  if (choices.length >= STREAM_MANAGER_MINIMUM && isFlowList(choices)) {
     const own = owner instanceof HTMLElement ? owner : anchor;
     const destination = { ch: own.dataset.mfCh ? +own.dataset.mfCh : undefined, group: own.dataset.sgGroup ? +own.dataset.sgGroup : undefined, cascade: cascadeOf(own) };
     document.body.appendChild(menuElement);

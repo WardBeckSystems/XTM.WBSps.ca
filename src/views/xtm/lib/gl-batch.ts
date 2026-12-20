@@ -4,27 +4,27 @@
  *
  * Why: the user asked for it (user, 2026-12-13: "I would like to offload some of the website rendering to the gpu").
  * A 2D canvas face that draws thousands of dots, lines or faces in each frame records each one on the page's main
- * thread, and the GPU process then draws each path again. This renderer sends one buffer for each frame, and the GPU
+ * thread, and the GPU (Graphics Processing Unit) process then draws each path again. This renderer sends one buffer for each frame, and the GPU
  * draws all of it. A separate file, because every canvas face can use it. Used by: Visualizers.WBSps.ca/web/sphere.ts.
  *
  * Each batch is drawn as a 2D canvas draws one path: a pixel that two shapes of the batch cover is painted only one
  * time (the stencil test). So overlapping dots do not get brighter than on the 2D canvas. The context has MSAA,
  * so the edges are smooth as on the 2D canvas. The context is made with `premultipliedAlpha`, and it is cleared to
- * transparent, so the canvas's CSS background (the face) shows through as before.
+ * transparent, so the canvas's CSS (Cascading Style Sheets) background (the face) shows through as before.
  *
  * Use: `GlBatch.on(canvas)` gives null when WebGL2 is not available, or only in software (SwiftShader, llvmpipe): a
- * software WebGL draws on the CPU, slower than the 2D canvas (measured 2026-12-13: Chrome with --disable-gpu, the data
- * tab 25 → 73 ms of CPU for each frame). The caller then draws with its 2D code. A canvas has one kind of context for
+ * software WebGL draws on the CPU (Central Processing Unit), slower than the 2D canvas (measured 2026-12-13: Chrome with --disable-gpu, the data
+ * tab 25 → 73 milliseconds of CPU for each frame). The caller then draws with its 2D code. A canvas has one kind of context for
  * its life: decide once, before the first `getContext`.
  */
 
 /** The vertex shader: canvas pixels (0,0 top left) to clip space. */
-const VS = `#version 300 es
+const VERTEX_SHADER_SOURCE = `#version 300 es
 in vec2 p;
 uniform vec2 size;
 void main() { gl_Position = vec4(p.x / size.x * 2.0 - 1.0, 1.0 - p.y / size.y * 2.0, 0.0, 1.0); }`;
 /** The fragment shader: one premultiplied colour for the batch. */
-const FS = `#version 300 es
+const FRAGMENT_SHADER_SOURCE = `#version 300 es
 precision mediump float;
 uniform vec4 col;
 out vec4 o;
@@ -36,9 +36,9 @@ const colours = new Map<string, [number, number, number, number]>();
 let probe: CanvasRenderingContext2D | null = null;
 
 /**
- * Gives a CSS colour as [r, g, b, a], each 0 … 1 (not premultiplied).
+ * Gives a CSS colour as [red, green, blue, alpha], each 0 … 1 (not premultiplied).
  *
- * Why: the theme colours (--viz-*) come as CSS text: names, hex, rgb() or rgba(). The 2D context reads them all.
+ * Why: the theme colours (--viz-*) come as CSS text: names, hexadecimal, `rgb()` or `rgba()`. The 2D context reads them all.
  */
 export function cssRgba(css: string): [number, number, number, number] {
   const hit = colours.get(css);
@@ -48,11 +48,11 @@ export function cssRgba(css: string): [number, number, number, number] {
   if (probe) {
     probe.fillStyle = '#000';
     probe.fillStyle = css;
-    const s = String(probe.fillStyle);
-    if (s[0] === '#') out = [parseInt(s.slice(1, 3), 16) / 255, parseInt(s.slice(3, 5), 16) / 255, parseInt(s.slice(5, 7), 16) / 255, 1];
+    const filled = String(probe.fillStyle);
+    if (filled[0] === '#') out = [parseInt(filled.slice(1, 3), 16) / 255, parseInt(filled.slice(3, 5), 16) / 255, parseInt(filled.slice(5, 7), 16) / 255, 1];
     else {
-      const n = s.match(/[\d.]+/g)?.map(Number) ?? [];
-      out = [(n[0] ?? 255) / 255, (n[1] ?? 255) / 255, (n[2] ?? 255) / 255, n[3] ?? 1];
+      const channels = filled.match(/[\d.]+/g)?.map(Number) ?? [];
+      out = [(channels[0] ?? 255) / 255, (channels[1] ?? 255) / 255, (channels[2] ?? 255) / 255, channels[3] ?? 1];
     }
   }
   if (colours.size > 256) colours.clear();
@@ -61,12 +61,12 @@ export function cssRgba(css: string): [number, number, number, number] {
 }
 
 /**
- * A growable list of triangle corners (x, y in canvas px).
+ * A growable list of triangle corners (left, top in canvas pixels).
  *
  * Why: a face fills it in each frame without new arrays; the renderer sends it to the GPU in one call.
  */
 export class Tris {
-  /** The corners, x then y. */
+  /** The corners, left then top. */
   a = new Float32Array(4096);
   /** The number of floats used. */
   n = 0;
@@ -74,61 +74,61 @@ export class Tris {
   /** Empties the list (keeps the memory). Why: a face uses one list for each batch in each frame. */
   clear(): this { this.n = 0; return this; }
 
-  /** Makes room for k more floats. Why: the list grows to the largest frame and then stays. */
-  private room(k: number): void {
-    if (this.n + k <= this.a.length) return;
-    let len = this.a.length * 2;
-    while (len < this.n + k) len *= 2;
-    const b = new Float32Array(len);
-    b.set(this.a.subarray(0, this.n));
-    this.a = b;
+  /** Makes room for `floatsNeeded` more floats. Why: the list grows to the largest frame and then stays. */
+  private room(floatsNeeded: number): void {
+    if (this.n + floatsNeeded <= this.a.length) return;
+    let capacity = this.a.length * 2;
+    while (capacity < this.n + floatsNeeded) capacity *= 2;
+    const grown = new Float32Array(capacity);
+    grown.set(this.a.subarray(0, this.n));
+    this.a = grown;
   }
 
   /** Adds one triangle. */
-  tri(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number): void {
+  tri(firstLeft: number, firstTop: number, secondLeft: number, secondTop: number, thirdLeft: number, thirdTop: number): void {
     this.room(6);
-    const a = this.a; let n = this.n;
-    a[n++] = x0; a[n++] = y0; a[n++] = x1; a[n++] = y1; a[n++] = x2; a[n++] = y2;
-    this.n = n;
+    const vertices = this.a; let writeIndex = this.n;
+    vertices[writeIndex++] = firstLeft; vertices[writeIndex++] = firstTop; vertices[writeIndex++] = secondLeft; vertices[writeIndex++] = secondTop; vertices[writeIndex++] = thirdLeft; vertices[writeIndex++] = thirdTop;
+    this.n = writeIndex;
   }
 
   /** Adds a four-corner shape (corners in order round it) as two triangles. Why: the FACES of a sphere are such shapes. */
-  quad(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): void {
-    this.tri(x0, y0, x1, y1, x2, y2);
-    this.tri(x0, y0, x2, y2, x3, y3);
+  quad(firstLeft: number, firstTop: number, secondLeft: number, secondTop: number, thirdLeft: number, thirdTop: number, fourthLeft: number, fourthTop: number): void {
+    this.tri(firstLeft, firstTop, secondLeft, secondTop, thirdLeft, thirdTop);
+    this.tri(firstLeft, firstTop, thirdLeft, thirdTop, fourthLeft, fourthTop);
   }
 
-  /** Adds an upright square, size s, centred on (x, y). Why: the same as the 2D context's rect() for a dot. */
-  square(x: number, y: number, s: number): void {
-    const h = s / 2;
-    this.quad(x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h);
+  /** Adds an upright square, size `side`, centred on (`centreLeft`, `centreTop`). Why: the same as the 2D context's `rect()` for a dot. */
+  square(centreLeft: number, centreTop: number, side: number): void {
+    const halfSide = side / 2;
+    this.quad(centreLeft - halfSide, centreTop - halfSide, centreLeft + halfSide, centreTop - halfSide, centreLeft + halfSide, centreTop + halfSide, centreLeft - halfSide, centreTop + halfSide);
   }
 
-  /** Adds a line from (x0, y0) to (x1, y1), w px wide, with butt ends. Why: the same as the 2D context's stroke() of one segment. */
-  line(x0: number, y0: number, x1: number, y1: number, w: number): void {
-    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
-    if (len < 1e-6) return;
-    const nx = (-dy / len) * w / 2, ny = (dx / len) * w / 2;
-    this.quad(x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny);
+  /** Adds a line from (`startLeft`, `startTop`) to (`endLeft`, `endTop`), `width` pixels wide, with butt ends. Why: the same as the 2D context's stroke() of one segment. */
+  line(startLeft: number, startTop: number, endLeft: number, endTop: number, width: number): void {
+    const deltaLeft = endLeft - startLeft, deltaTop = endTop - startTop, length = Math.hypot(deltaLeft, deltaTop);
+    if (length < 1e-6) return;
+    const normalLeft = (-deltaTop / length) * width / 2, normalTop = (deltaLeft / length) * width / 2;
+    this.quad(startLeft + normalLeft, startTop + normalTop, endLeft + normalLeft, endTop + normalTop, endLeft - normalLeft, endTop - normalTop, startLeft - normalLeft, startTop - normalTop);
   }
 
-  /** Adds a filled circle, radius r, as a fan. Why: a disc behind a face (the body of the sphere). */
-  disc(cx: number, cy: number, r: number): this {
-    const k = Math.max(24, Math.min(180, Math.round(r / 2)));
-    for (let i = 0; i < k; i++) {
-      const a0 = (i / k) * 2 * Math.PI, a1 = ((i + 1) / k) * 2 * Math.PI;
-      this.tri(cx, cy, cx + r * Math.cos(a0), cy + r * Math.sin(a0), cx + r * Math.cos(a1), cy + r * Math.sin(a1));
+  /** Adds a filled circle, radius `radius`, as a fan. Why: a round body behind a face (the body of the sphere). */
+  disc(centreLeft: number, centreTop: number, radius: number): this {
+    const segmentCount = Math.max(24, Math.min(180, Math.round(radius / 2)));
+    for (let segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
+      const a0 = (segmentIndex / segmentCount) * 2 * Math.PI, a1 = ((segmentIndex + 1) / segmentCount) * 2 * Math.PI;
+      this.tri(centreLeft, centreTop, centreLeft + radius * Math.cos(a0), centreTop + radius * Math.sin(a0), centreLeft + radius * Math.cos(a1), centreTop + radius * Math.sin(a1));
     }
     return this;
   }
 
-  /** Adds a circle line, radius r, w px wide (centred on the radius). Why: the 2D context's arc() + stroke(). */
-  ring(cx: number, cy: number, r: number, w: number): this {
-    const k = Math.max(24, Math.min(180, Math.round(r / 2))), ri = r - w / 2, ro = r + w / 2;
-    for (let i = 0; i < k; i++) {
-      const a0 = (i / k) * 2 * Math.PI, a1 = ((i + 1) / k) * 2 * Math.PI;
-      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-      this.quad(cx + ri * c0, cy + ri * s0, cx + ro * c0, cy + ro * s0, cx + ro * c1, cy + ro * s1, cx + ri * c1, cy + ri * s1);
+  /** Adds a circle line, radius `radius`, `width` pixels wide (centred on the radius). Why: the 2D context's arc() + stroke(). */
+  ring(centreLeft: number, centreTop: number, radius: number, width: number): this {
+    const segmentCount = Math.max(24, Math.min(180, Math.round(radius / 2))), innerRadius = radius - width / 2, outerRadius = radius + width / 2;
+    for (let segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
+      const startAngle = (segmentIndex / segmentCount) * 2 * Math.PI, endAngle = ((segmentIndex + 1) / segmentCount) * 2 * Math.PI;
+      const startCosine = Math.cos(startAngle), startSine = Math.sin(startAngle), endCosine = Math.cos(endAngle), endSine = Math.sin(endAngle);
+      this.quad(centreLeft + innerRadius * startCosine, centreTop + innerRadius * startSine, centreLeft + outerRadius * startCosine, centreTop + outerRadius * startSine, centreLeft + outerRadius * endCosine, centreTop + outerRadius * endSine, centreLeft + innerRadius * endCosine, centreTop + innerRadius * endSine);
     }
     return this;
   }
@@ -150,8 +150,8 @@ export function hardwareGl(): boolean {
   try {
     const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     if (gl) {
-      const x = gl.getExtension('WEBGL_debug_renderer_info');
-      const name = String(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      const debugRendererExtension = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = String(debugRendererExtension ? gl.getParameter(debugRendererExtension.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
       hardware = !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
@@ -160,7 +160,7 @@ export function hardwareGl(): boolean {
 }
 
 /** The wait of an `{ async: true }` GlBatch before its first question to the GPU process (see GlBatch.pending). */
-const ASYNC_FIRST_ASK_MS = 600;
+const ASYNCHRONOUS_FIRST_ASK_MILLISECONDS = 600;
 
 /** The WebGL2 renderer of one canvas. */
 export class GlBatch {
@@ -174,22 +174,22 @@ export class GlBatch {
   /** True while the context is lost. Why: the GPU process can restart; nothing is drawn until the context comes back. */
   lost = false;
   /**
-   * Called with true when the context is lost and with false when it is back (after init).
-   * Why: a face can draw with a 2D canvas of its own meanwhile, so it does not stop (GPU audit 3.5, XTM#114).
+   * Called with true when the context is lost and with false when it is back (after `initialise`).
+   * Why: a face can draw with a 2D canvas of its own meanwhile, so it does not stop (GPU audit 3.5, XTM (Ward-Beck XTM console)#114).
    */
   onLost: ((lost: boolean) => void) | null = null;
   /**
    * The program while the GPU still makes the context and links it (`{ async: true }`, KHR_parallel_shader_compile), and
    * the time before which it is not asked. Why: a new context's first answer from the GPU process waits for the
-   * context to be made: measured 2026-12-13 (GTX 1060, ANGLE GL), approx. 200 ms of the main thread at launch, in the
-   * link status read (or in the first COMPLETION_STATUS_KHR read, the next frame). Asked ASYNC_FIRST_ASK_MS later, the
-   * first read took 3 ms. XTM.WBSps.ca#113.
+   * context to be made: measured 2026-12-13 (GTX 1060, ANGLE GL (Graphics Library)), about 200 milliseconds of the main thread at launch, in the
+   * link status read (or in the first COMPLETION_STATUS_KHR read, the next frame). Asked `ASYNCHRONOUS_FIRST_ASK_MILLISECONDS` later, the
+   * first read took 3 milliseconds. XTM.WBSps.ca#113.
    */
   private pending: WebGLProgram | null = null;
   private askAfter = 0;
 
-  private constructor(readonly cv: HTMLCanvasElement, private gl: WebGL2RenderingContext, private async = false) {
-    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.onLost?.(true); });
+  private constructor(readonly cv: HTMLCanvasElement, private gl: WebGL2RenderingContext, private asynchronous = false) {
+    cv.addEventListener('webglcontextlost', (lostEvent) => { lostEvent.preventDefault(); this.lost = true; this.onLost?.(true); });
     cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.init(); this.onLost?.(false); });
     this.init();
   }
@@ -199,45 +199,45 @@ export class GlBatch {
    *
    * Why: the face then keeps its 2D drawing. `?gl=0` lets a test compare the two on one machine.
    * `{ async: true }`: the context is made and the program linked in the background; begin() gives false for the first
-   * ASYNC_FIRST_ASK_MS and until the link is done, and the face draws in 2D meanwhile. A failed link then leaves begin()
+   * `ASYNCHRONOUS_FIRST_ASK_MILLISECONDS` and until the link is done, and the face draws in 2D meanwhile. A failed link then leaves begin()
    * false for good.
    */
-  static on(cv: HTMLCanvasElement, opts: { async?: boolean } = {}): GlBatch | null {
+  static on(canvas: HTMLCanvasElement, options: { async?: boolean } = {}): GlBatch | null {
     try {
       if (new URLSearchParams(location.search).get('gl') === '0' || !hardwareGl()) return null;
-      const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, stencil: true, depth: false, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+      const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, stencil: true, depth: false, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
       if (!gl) return null;
-      const r = new GlBatch(cv, gl, !!opts.async);
-      return r.prog || r.pending ? r : null;
+      const batch = new GlBatch(canvas, gl, !!options.async);
+      return batch.prog || batch.pending ? batch : null;
     } catch { return null; }
   }
 
   /** Makes the program and the buffer. Why: at the start and after a lost context comes back. */
   private init(): void {
     const gl = this.gl;
-    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const p = gl.createProgram()!;
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, VS));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
-    gl.bindAttribLocation(p, 0, 'p');
-    gl.linkProgram(p);
+    const compile = (type: number, source: string) => { const shader = gl.createShader(type)!; gl.shaderSource(shader, source); gl.compileShader(shader); return shader; };
+    const program = gl.createProgram()!;
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE));
+    gl.bindAttribLocation(program, 0, 'p');
+    gl.linkProgram(program);
     this.prog = null;
-    if (this.async && gl.getExtension('KHR_parallel_shader_compile')) {
-      this.pending = p;
-      this.askAfter = performance.now() + ASYNC_FIRST_ASK_MS;
+    if (this.asynchronous && gl.getExtension('KHR_parallel_shader_compile')) {
+      this.pending = program;
+      this.askAfter = performance.now() + ASYNCHRONOUS_FIRST_ASK_MILLISECONDS;
       gl.flush(); // Sends the work now, so that the GPU process makes the context while the face draws in 2D.
       return;
     }
-    this.use(p);
+    this.use(program);
   }
 
-  /** Takes a linked program into use: its uniforms, the buffer and the vertex array. Why: init, or begin once an async link is done. */
-  private use(p: WebGLProgram): void {
+  /** Takes a linked program into use: its uniforms, the buffer and the vertex array. Why: `initialise`, or `begin` once an asynchronous link is done. */
+  private use(program: WebGLProgram): void {
     const gl = this.gl;
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { this.prog = null; return; }
-    this.prog = p;
-    this.uSize = gl.getUniformLocation(p, 'size');
-    this.uCol = gl.getUniformLocation(p, 'col');
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { this.prog = null; return; }
+    this.prog = program;
+    this.uSize = gl.getUniformLocation(program, 'size');
+    this.uCol = gl.getUniformLocation(program, 'col');
     this.buf = gl.createBuffer();
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
@@ -248,26 +248,26 @@ export class GlBatch {
   }
 
   /**
-   * Starts a frame: sizes the drawing buffer to w × h device px and clears it to transparent.
+   * Starts a frame: sizes the drawing buffer to `width` × `height` device pixels and clears it to transparent.
    *
    * Why: the canvas's CSS background is the face; the frame draws over it, as the 2D face did after clearRect.
    * Gives false when nothing can be drawn (no size, or the context is lost).
    */
-  begin(w: number, h: number): boolean {
+  begin(width: number, height: number): boolean {
     if (this.pending && !this.lost) {
       // COMPLETION_STATUS_KHR (0x91B1) does not wait for the link, but a first read waits for the context (see pending).
       if (performance.now() < this.askAfter || !this.gl.getProgramParameter(this.pending, 0x91B1)) return false;
-      const p = this.pending;
+      const program = this.pending;
       this.pending = null;
-      this.use(p);
+      this.use(program);
     }
-    if (this.lost || !this.prog || !w || !h) return false;
-    const gl = this.gl, cv = this.cv;
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h);
+    if (this.lost || !this.prog || !width || !height) return false;
+    const gl = this.gl, canvas = this.cv;
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    gl.viewport(0, 0, width, height);
     gl.useProgram(this.prog);
     gl.bindVertexArray(this.vao);
-    gl.uniform2f(this.uSize, w, h);
+    gl.uniform2f(this.uSize, width, height);
     gl.enable(gl.BLEND);
     // Premultiplied source over: the same as the 2D context's 'source-over'.
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -285,17 +285,17 @@ export class GlBatch {
    *
    * Why: the faces draw by colour and level steps; each step is one path on the 2D canvas and one batch here.
    */
-  fill(t: Tris, css: string, alpha = 1): void {
-    if (!t.n || alpha <= 0 || this.lost || !this.prog) return;
+  fill(triangles: Tris, css: string, alpha = 1): void {
+    if (!triangles.n || alpha <= 0 || this.lost || !this.prog) return;
     const gl = this.gl;
-    const [r, g, b, a0] = cssRgba(css);
-    const a = Math.max(0, Math.min(1, a0 * alpha));
+    const [red, green, blue, colourAlpha] = cssRgba(css);
+    const alphaValue = Math.max(0, Math.min(1, colourAlpha * alpha));
     if (++this.id > 255) { gl.clear(gl.STENCIL_BUFFER_BIT); this.id = 1; }
     // Draw where this batch did not draw yet, and mark those pixels with the batch's number.
     gl.stencilFunc(gl.NOTEQUAL, this.id, 0xff);
-    gl.uniform4f(this.uCol, r * a, g * a, b * a, a);
+    gl.uniform4f(this.uCol, red * alphaValue, green * alphaValue, blue * alphaValue, alphaValue);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
-    gl.bufferData(gl.ARRAY_BUFFER, t.a.subarray(0, t.n), gl.STREAM_DRAW);
-    gl.drawArrays(gl.TRIANGLES, 0, t.n / 2);
+    gl.bufferData(gl.ARRAY_BUFFER, triangles.a.subarray(0, triangles.n), gl.STREAM_DRAW);
+    gl.drawArrays(gl.TRIANGLES, 0, triangles.n / 2);
   }
 }
