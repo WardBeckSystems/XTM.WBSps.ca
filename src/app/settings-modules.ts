@@ -539,7 +539,8 @@ function installed(tapBox: HTMLElement, tapOn: HTMLElement, plugBox: HTMLElement
     try {
       const response = await fetch(`${tapBase()}/api/daw`, { cache: 'no-store' });
       const answer = response.ok ? await response.json() as { plugins?: DawPlug[] } : null;
-      const next = Array.isArray(answer?.plugins) ? answer!.plugins! : [];
+      // in a steady order (model, then name), so a check-in that only reorders the Tap's list draws nothing
+      const next = (Array.isArray(answer?.plugins) ? answer!.plugins! : []).slice().sort((first, second) => `${first.model} ${first.name ?? ''} ${first.host ?? ''}`.localeCompare(`${second.model} ${second.name ?? ''} ${second.host ?? ''}`));
       if (JSON.stringify(next) !== JSON.stringify(plugs)) { plugs = next; draw(); }
     } catch { /* an older Tap: no check-ins */ }
   };
