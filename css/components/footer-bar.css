@@ -482,3 +482,9 @@ body.xtm-settings-page .footer-view-menu.inline .footer-view-settings { display:
 html:not(.xtm-apk-pod):not(.xtm-video-look) :is([data-group="VIDEO"], .video-view-btn) { display: none !important; }
 /* and nowhere while no bucket is built (video-buckets.ts sets the count): no empty drop-up */
 html[data-video-buckets="0"] [data-group="VIDEO"] { display: none !important; }
+
+/* Like.audio's logo (index.html #btnLike): the middle knob pans, its line sweeping 0 … 180° (9 o'clock over the top to
+   3 o'clock) and back (user, 2026-12-19: "the top one should be panning and sweeping between 0 and 180 degrees") */
+.like-o .like-sweep { transform-box: view-box; transform-origin: 36px 12px; animation: like-pan 4s ease-in-out infinite alternate; }
+@keyframes like-pan { from { transform: rotate(-90deg); } to { transform: rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { .like-o .like-sweep { animation: none; } }

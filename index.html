@@ -981,9 +981,12 @@
                meter and orange"): APK.audio's knob three times, its line stepping 9, 12, 3 o'clock; its look is APK.audio's
                two orange buckets with the POD-22 bars over them (html.xtm-apk-pod) -->
           <button type="button" class="footer-style-btn apk-btn like-btn" id="btnLike" title="Like.audio - Switch to the Like.audio style: two orange buckets under the POD-22 bars" onclick="event.stopPropagation(); switchOrCycleTab('like', event);">
-            <svg viewBox="0 0 72 24" width="54" height="18" class="apk-o" aria-hidden="true">
-              <g fill="#f4902c"><circle cx="12" cy="12" r="10.5"/><circle cx="36" cy="12" r="10.5"/><circle cx="60" cy="12" r="10.5"/></g>
-              <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="3" y2="12"/><line x1="36" y1="12" x2="36" y2="3"/><line x1="60" y1="12" x2="69" y2="12"/></g>
+            <!-- a fourth knob under the middle one, its line down (user, 2026-12-19: "there should be one pointing down below
+                 the one pointing up"); the middle one pans, sweeping 0 … 180° (9 to 3 o'clock over the top) and back
+                 (footer-bar.css .like-sweep) -->
+            <svg viewBox="0 0 72 46" width="54" height="34.5" class="apk-o like-o" aria-hidden="true">
+              <g fill="#f4902c"><circle cx="12" cy="12" r="10.5"/><circle cx="36" cy="12" r="10.5"/><circle cx="60" cy="12" r="10.5"/><circle cx="36" cy="34" r="10.5"/></g>
+              <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="3" y2="12"/><line class="like-sweep" x1="36" y1="12" x2="36" y2="3"/><line x1="60" y1="12" x2="69" y2="12"/><line x1="36" y1="34" x2="36" y2="43"/></g>
             </svg>
             <span class="footer-btn-text apk-text">Like.audio</span>
           </button>
