@@ -38,6 +38,7 @@ import { fillOptions, ensureOption } from '../views/xtm/lib/lazy-options';
 import { onShown } from '../modules/visible-loop';
 import { meterSample, type Tab as MeterTab } from './meters-preview';
 import { mountSacnKey } from '../../Meter-sACN/web';
+import { mountPeppermintKeys } from '../../Peppermint.WBSps.ca/web';
 import { footerBucketsFace } from './footer-buckets';
 
 /** The tabs of the page, in order. Why: the stage names them (data-rack-page-names) and a found setting opens its own. */
@@ -535,7 +536,7 @@ function defs(): Def[] {
     // wide; the line, the soft start and the TEST MODE in the next one (M5213).
     // FIND is gone from the rack (user, 2026-12-13: "this is not needed"): the footer's FIND searches, Esc closes.
     { no: 'M5211', name: 'THEME', foot: 'THEME', units: 2, find: 'theme console look style skin tape style masking labels handwritten magnifier hover lens zoom', page: 'CONSOLE',
-      also: [['THEME', 'theme console look style skin'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom']],
+      also: [['THEME', 'theme console look style skin'], ['TAPE', 'tape style masking labels handwritten'], ['MAGNIFIER', 'magnifier hover lens zoom'], ['PEPPERMINT', 'peppermint christmas elf gremlin candy cane']],
       fill: (b, m) => {
         m.classList.add('set-meter');
         return [
@@ -551,6 +552,8 @@ function defs(): Def[] {
             return true;
           }),
           col(b, 'MAGNIFIER', (c) => toggle(c, $('chkHoverLens'), 'ZOOM', 'Magnifier: hover zooms controls and meters')),
+          // PEPPERMINT, the Christmas gremlin, and candy cane mode (Peppermint.WBSps.ca; user, 2026-12-19)
+          col(b, 'PEPPERMINT', (c) => { const d = document.createElement('div'); c.append(d); mountPeppermintKeys(d); return true; }),
         ].some(Boolean);
       } },
     { no: 'M5213', name: 'LINE', foot: 'LINE TEST MODE', find: 'line input output hardware test mode transmitters tones', page: 'CONSOLE',

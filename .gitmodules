@@ -247,3 +247,6 @@
 [submodule "Status.WBSps.ca"]
 	path = Status.WBSps.ca
 	url = https://github.com/WardBeckSystems/Status.WBSps.ca.git
+[submodule "Peppermint.WBSps.ca"]
+	path = Peppermint.WBSps.ca
+	url = https://github.com/WardBeckSystems/Peppermint.WBSps.ca.git

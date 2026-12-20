@@ -6,6 +6,7 @@
  * Each feature lives in src/app/; this file only wires them up in order.
  */
 
+import { initPeppermint } from '../Peppermint.WBSps.ca/web';
 import { xtmModel as model } from './models/xtm-model';
 import { startStatebase } from './state/statebase';
 import { audio } from './audio/audio-engine';
@@ -546,6 +547,7 @@ export async function initApp(): Promise<void> {
   initSiteUpdate(); // SITE UPDATE: a Tap with benefits offers a newer XTM; it updates only on the user's OK (Tap#16)
   watchBays(); // every sub tab's bay on the one row pitch (shrunk only where a bay is too short)
   initMetersPreview();
+  initPeppermint(); // PEPPERMINT: the Christmas gremlin (Peppermint.WBSps.ca): screen-only tricks, 1 Dec - 6 Jan
 
   // Auto-detect local XMXL (EBU DMF shared-memory) instances across loopback
   startXmxlDiscoveryLoop(4000);
