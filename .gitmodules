@@ -253,3 +253,6 @@
 [submodule "FluxCapacitor.WBSps.ca"]
 	path = FluxCapacitor.WBSps.ca
 	url = https://github.com/WardBeckSystems/FluxCapacitor.WBSps.ca.git
+[submodule "M460-Router.WBSps.ca"]
+	path = M460-Router.WBSps.ca
+	url = https://github.com/WardBeckSystems/M460-Router.WBSps.ca.git
