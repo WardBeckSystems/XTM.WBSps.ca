@@ -87,7 +87,7 @@ function tap(url, method) {
 // ---- in the page
 /** The modules with a name that show now (one for each name), as marks on them; `all` also those of a tab not shown. */
 const FIND = `(stage)=>{
-  const M='.wbs-mod:not(.rack-blank,.rack-gap,.ir-pcb),.dv-m498:not(.rack-blank),.dbfs-frame-graph,.wr-grid th:has(> .dv-m498-top)',T=':scope > :is(.wbs-mod-top,.dv-m498-top) > span:last-child:not(:first-child)';
+  const M='.wbs-mod:not(.rack-blank,.rack-gap,.ir-pcb,.cp-head,.cp-plate-mod),.dv-m498:not(.rack-blank),.dbfs-frame-graph,.wr-grid th:has(> .dv-m498-top)',T=':scope > :is(.wbs-mod-top,.dv-m498-top) > span:last-child:not(:first-child)';
   const s=document.getElementById(stage),out=[],none=[];
   const seen=window.PCB_SEEN??=new Set();
   document.querySelectorAll('[data-pcb-test]').forEach(e=>delete e.dataset.pcbTest);

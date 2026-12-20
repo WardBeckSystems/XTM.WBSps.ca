@@ -122,6 +122,8 @@ export class ChannelPathView {
   private click(clickEvent: Event): void {
     const target = clickEvent.target as HTMLElement;
     if (target.closest('[data-cp-back]')) { clickEvent.stopPropagation(); window.dispatchEvent(new CustomEvent('xtm-channel-path-back')); return; }
+    // the model number on a face's top opens its circuit board, as in every bucket (tools/check-module-pcb.mjs)
+    if (target.closest('.wbs-mod-top, .dv-m498-top')) return;
     const piece = target.closest<HTMLElement>('[data-cp-go]');
     if (!piece) return;
     clickEvent.stopPropagation();

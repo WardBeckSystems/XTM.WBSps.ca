@@ -3,6 +3,7 @@
   { "card": "M9017", "view": "discovery", "words": ["IN", "OUT"], "why": "the OSC counts and the MONITOR lines are drawn only with a Tap: the page of this check has none" },
   { "card": "M752C-T", "view": "clocks", "words": ["STOP"], "why": "START reads STOP while the timer runs: this check presses nothing" },
   { "card": "M752C-P", "view": "clocks", "words": ["START"], "why": "the countdown runs from the start, so its key reads PAUSE; START only after a press" },
+  { "face": { "view": "channelpath", "model": "PATH|NO SDP" }, "why": "CH PATH (src/views/channel-path-view.ts): a plate for a hop of the signal path that has no face in the XTM (a zone, a transmitter), with its words from the SDP (Session Description Protocol), or NO SDP where the SDP names no hop; the real faces on the path have their own cards" },
   { "face": { "view": "routing", "model": "M498", "foot": "HW OUT" }, "why": "always hidden (web-router.css display: none): each output has its M475A; it cannot be held" },
   { "card": "M495", "view": "loudspeakers", "words": ["MIX", "LEVEL", "LIMIT", "THLD", "DIM", "MUTE", "TALK"], "why": "the zones, and so their controls, are drawn only with a Tap" },
   { "card": "N9013", "view": "discovery", "words": ["NODE", "ON", "WS"], "why": "drawn only with a Tap: the page of this check has none" },

@@ -2078,6 +2078,8 @@ export function initialiseLowerUnitSwitcher(): void {
   document.addEventListener('keydown', (keyEvent) => {
     if (keyEvent.key !== 'Escape' || currentMode !== 'channelpath' || keyEvent.defaultPrevented || isOpen() || groups.some((group) => group.classList.contains('open'))) return;
     if ((keyEvent.target as HTMLElement).closest?.('input, textarea, select')) return;
+    // an open circuit board (src/modules/module-board.ts) or dialog takes its own Escape: it shuts, the bucket stays
+    if (document.querySelector('.pcb-host, dialog[open]')) return;
     pathBack();
   }, true);
 
