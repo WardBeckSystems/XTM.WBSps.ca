@@ -24,8 +24,8 @@
  * faces.ts, coms-gear.ts, props.ts, pick-floor.ts, sport.ts and 14 PLACE.* repositories.
  */
 
-import { demoOn, demoDb, demoOutDb, vuOf, drawColumn } from './meter-column';
-import { tall, dbOf, fmtDb, LEVEL, POSITIONS, type Pos, type Format, type PlaceClient, type PlaceNames, type PlaceProps } from './client';
+import { demoOn, demoDecibels, demoOutputDecibels, vuOf, drawColumn } from './meter-column';
+import { tall, decibelsOf, formatDecibels, LEVEL, POSITIONS, type PlacePosition, type Format, type PlaceClient, type PlaceNames, type PlaceProperties } from './client';
 import { drawProp, type Prop } from './props';
 import { drawComsGear, watchComsGear, type GearHit, type GearSay } from './coms-gear';
 import { shows, bankOf, bankRange } from './layers';
@@ -115,7 +115,7 @@ export interface Place {
   /** The speakers of a format: name, location (metres), and the channel of the mix that lights it. */
   speakers: (f: Format) => [string, number, number, number, number][];
   /** The text for a position while it moves (the stadium: the delay). */
-  moving?: (p: Pos) => string;
+  moving?: (p: PlacePosition) => string;
   /** The format before the TAP gives one. */
   format0: Format;
   /** What stands at position n until the user picks (props.ts; NONE: only the column). */
@@ -176,7 +176,7 @@ export class PlaceSet {
   /** The accessible name of the canvas as last set: the place and the whole names of its gear. */
   private told = '';
 
-  constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private props: PlaceProps, private onPick: (n: number) => void) {
+  constructor(private cv: HTMLCanvasElement, private place: Place, private c: PlaceClient, private names: PlaceNames, private props: PlaceProperties, private onPick: (n: number) => void) {
     this.g = cv.getContext('2d')!;
     watchComsGear(cv);
     new ResizeObserver(([e]) => { this.size = [e.contentRect.width, e.contentRect.height]; }).observe(cv);
@@ -315,12 +315,12 @@ export class PlaceSet {
     const spkNames: Label[] = [], zoneNames: Label[] = [], gearSay: GearSay = { labels: [], names: [] };
 
     // The speakers of the format, lit by their channel of the mix.
-    const mm = this.c.s.master;
+    const mm = this.c.state.master;
     this.spkHits = [];
     const spk = (shows('out') ? this.place.speakers(mm.format) : []).sort((a, b) => this.cam([b[1], b[2], b[3]])[2] - this.cam([a[1], a[2], a[3]])[2]);
     for (const [name, X, Y, Z, ch] of spk) {
       const m = this.ppm([X, Y, Z]), [px, py] = this.P([X, Y, Z]), bw = 0.7 * m, bh = 1.0 * m;
-      const lvl = demoOn() ? demoOutDb(ch) : this.c.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
+      const lvl = demoOn() ? demoOutputDecibels(ch) : this.c.online ? mm.out_dbfs[ch] ?? -120 : -120, glow = Math.max(0, Math.min(1, (lvl + 50) / 50));
       // Its glow is a picture (glow-pics.ts, #115), not a shadowBlur in each frame.
       glowBox(g, px - bw / 2, py - bh / 2, bw, bh, glow * 18 * dpr, c.live, c.spk, glow > 0 ? c.live : c.off, 1.5 * dpr);
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.3, 0, Math.PI * 2); g.stroke();
@@ -330,7 +330,7 @@ export class PlaceSet {
 
     // The zones of the PA (Public Address) where they are (user, 2026-12-10: "these should be reflected here"): a loudspeaker on a pole
     // with its name below it, lit by its output. Muted: red. Talkback: yellow (their M495s: LOUDSPEAKERS).
-    const zs = (shows('out') ? this.c.s.zones ?? [] : []).map((z) => ({ z, w: this.place.toWorld(z.x, z.y) }))
+    const zs = (shows('out') ? this.c.state.zones ?? [] : []).map((z) => ({ z, w: this.place.toWorld(z.x, z.y) }))
       .sort((a, b) => this.cam([b.w[0], 0, b.w[1]])[2] - this.cam([a.w[0], 0, a.w[1]])[2]);
     for (const { z, w: [X, Z] } of zs) {
       const yf = this.place.ground?.(X, Z) ?? 0, top = yf + this.place.hmax * 0.55;
@@ -345,7 +345,7 @@ export class PlaceSet {
     }
 
     // The turrets and panels of the intercom (coms-gear.ts).
-    this.gearHits = drawComsGear(d, this.place, (v) => this.cam(v)[2], gearSay, this.gearOwn, demoOn() ? Math.max(demoOutDb(0), demoOutDb(1)) : this.c.online ? peak(mm.out_dbfs) : -120);
+    this.gearHits = drawComsGear(d, this.place, (v) => this.cam(v)[2], gearSay, this.gearOwn, demoOn() ? Math.max(demoOutputDecibels(0), demoOutputDecibels(1)) : this.c.online ? peak(mm.out_dbfs) : -120);
 
     // The positions, far to near, so that the near positions are in front.
     const R = this.place.r, HMAX = this.place.hmax;
@@ -366,7 +366,7 @@ export class PlaceSet {
       const rx = R * m * slim, ry = Math.max(rx * 0.08, Math.min(rx, Math.hypot(far[0] - bx, far[1] - by) * slim));
       if (p.n <= POSITIONS) this.hits.push({ n: p.n, bx, by, tx, ty, rx, ry, ppm: m }); // a console channel stands, it is not dragged
       // DEMO (demo.ts): a pretended event on each position.
-      const demo = demoOn(), has = !!p.flow || demo, sig = demo ? demoDb(p.n) : peak(p.dbfs);
+      const demo = demoOn(), has = !!p.flow || demo, sig = demo ? demoDecibels(p.n) : peak(p.dbfs);
       const live = (demo || (this.c.online && !!p.flow)) && p.on && sig > LIVE_DB && p.level_db > -60;
       // In the colour of the console (the tape of the fader, user 2026-12-10: "the coloured hats and bottoms … matching the
       // fader colours"). If its tape has no colour: the theme colour (live green, assigned legend, off grey).
@@ -402,8 +402,8 @@ export class PlaceSet {
     (cv as HTMLCanvasElement & { xtmTexts?: TextBox[] }).xtmTexts = [...floorTexts, ...texts];
     this.tell();
     if (this.drag?.moved) {
-      const h = this.hits.find((x) => x.n === this.drag!.n), p = this.c.pos(this.drag.n);
-      const say = this.drag.mode === 'lift' ? fmtDb(p.level_db) : this.place.moving?.(p) ?? '';
+      const h = this.hits.find((x) => x.n === this.drag!.n), p = this.c.position(this.drag.n);
+      const say = this.drag.mode === 'lift' ? formatDecibels(p.level_db) : this.place.moving?.(p) ?? '';
       if (h && say) textPic(g, say, h.bx, h.by + h.ry + 3 * dpr, font(h.rx * 0.8), c.pick, 'top');
     }
     this.place.drawOver?.(d, W, H);
@@ -425,10 +425,10 @@ export class PlaceSet {
    * bank its console channels. A console channel shows while it has a source, at its spot in the place's patch list,
    * else in rows across the floor; it stands as tall as its fader (0 decibels as tall as a position at 0 decibels).
    */
-  private banked(): Pos[] {
+  private banked(): PlacePosition[] {
     const b = bankOf(), [a, z] = bankRange(b);
     if (!this.watching) { this.watching = true; faders.watch(this.cv); }
-    const out: Pos[] = b === 0 ? [...this.c.s.positions] : [];
+    const out: PlacePosition[] = b === 0 ? [...this.c.state.positions] : [];
     for (let n = Math.max(a, POSITIONS + 1); n <= z; n++) {
       const f = faders.ch(n);
       if (!f.flow) continue;
@@ -527,7 +527,7 @@ export class PlaceSet {
     }
     e.preventDefault();
     this.cv.setPointerCapture(e.pointerId);
-    this.drag = { ...hit, x0: x, y0: y, t0: tall(this.c.pos(hit.n).level_db), moved: false, sent: 0 };
+    this.drag = { ...hit, x0: x, y0: y, t0: tall(this.c.position(hit.n).level_db), moved: false, sent: 0 };
     this.c.held = hit.n;
     this.pick(hit.n);
   }
@@ -548,12 +548,12 @@ export class PlaceSet {
       if (this.cv.title !== full) { if (full) this.cv.title = full; else this.cv.removeAttribute('title'); }
       return;
     }
-    const d = this.drag, p = this.c.pos(d.n);
+    const d = this.drag, p = this.c.position(d.n);
     if (!d.moved && Math.hypot(x - d.x0, y - d.y0) < 3 * this.dpr) return;
     d.moved = true;
     if (d.mode === 'lift') {
       const h = this.hits.find((k) => k.n === d.n)!;
-      p.level_db = dbOf(d.t0 + (d.y0 - y) / (h.ppm * this.place.hmax));
+      p.level_db = decibelsOf(d.t0 + (d.y0 - y) / (h.ppm * this.place.hmax));
     } else {
       const at = this.floorAt(x, y);
       if (at) [p.x, p.y] = at;
@@ -565,8 +565,8 @@ export class PlaceSet {
 
   /** Sends the position or the level of position n. */
   private send(n: number, mode: 'move' | 'lift'): void {
-    const p = this.c.pos(n);
-    this.c.setPos(n, mode === 'lift' ? { level_db: p.level_db } : { x: +p.x.toFixed(3), y: +p.y.toFixed(3) });
+    const p = this.c.position(n);
+    this.c.setPosition(n, mode === 'lift' ? { level_db: p.level_db } : { x: +p.x.toFixed(3), y: +p.y.toFixed(3) });
   }
 
   /** Moves the camera. Turn: across = around the place, up and down = tilt. Slide: the pivot follows the pointer over the floor. */
@@ -618,8 +618,8 @@ export class PlaceSet {
       this.aim();
       return;
     }
-    const p = this.c.pos(hit.n);
-    this.c.setPos(hit.n, { level_db: Math.max(-60, Math.min(10, p.level_db + (e.deltaY < 0 ? 1 : -1))) });
+    const p = this.c.position(hit.n);
+    this.c.setPosition(hit.n, { level_db: Math.max(-60, Math.min(10, p.level_db + (e.deltaY < 0 ? 1 : -1))) });
     this.pick(hit.n);
   }
 

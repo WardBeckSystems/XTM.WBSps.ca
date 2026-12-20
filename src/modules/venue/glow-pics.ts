@@ -23,25 +23,25 @@ export type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
  * Gives a w × h surface to draw a picture on, and its context.
  * Why: an OffscreenCanvas becomes an ImageBitmap (frozen), which the GPU keeps as one texture and only copies.
  */
-export function surface(w: number, h: number): [OffscreenCanvas | HTMLCanvasElement, Ctx | null] {
-  if (typeof OffscreenCanvas !== 'undefined') { const cv = new OffscreenCanvas(w, h); return [cv, cv.getContext('2d')]; }
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  return [cv, cv.getContext('2d')];
+export function surface(width: number, height: number): [OffscreenCanvas | HTMLCanvasElement, Ctx | null] {
+  if (typeof OffscreenCanvas !== 'undefined') { const canvas = new OffscreenCanvas(width, height); return [canvas, canvas.getContext('2d')]; }
+  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+  return [canvas, canvas.getContext('2d')];
 }
 /** Gives the finished picture: an ImageBitmap of an OffscreenCanvas, else the canvas itself. */
-export const frozen = (cv: OffscreenCanvas | HTMLCanvasElement): CanvasImageSource => ('transferToImageBitmap' in cv ? cv.transferToImageBitmap() : cv);
+export const frozen = (canvas: OffscreenCanvas | HTMLCanvasElement): CanvasImageSource => ('transferToImageBitmap' in canvas ? canvas.transferToImageBitmap() : canvas);
 /** Takes a picture out of its map and frees its memory. */
-export function drop<T>(m: Map<string, T>, key: string): void {
-  const v = m.get(key) as unknown;
-  m.delete(key);
-  const bm = (v as { cv?: unknown })?.cv ?? v;
-  if (typeof ImageBitmap !== 'undefined' && bm instanceof ImageBitmap) bm.close();
+export function drop<T>(cache: Map<string, T>, key: string): void {
+  const value = cache.get(key) as unknown;
+  cache.delete(key);
+  const bitmap = (value as { canvas?: unknown })?.canvas ?? value;
+  if (typeof ImageBitmap !== 'undefined' && bitmap instanceof ImageBitmap) bitmap.close();
 }
 
 /** The most pictures kept. Why: a camera move makes new shapes; the oldest unused go first. */
-const MAX = 2000;
+const MOST_PICTURES = 2000;
 /** The pictures by key, the last used last (a Map keeps its order). */
-const pics = new Map<string, CanvasImageSource>();
+const pictures = new Map<string, CanvasImageSource>();
 
 /**
  * Gives the picture of `key`: made the first time, w × h pixels with `pad` pixels around it, by `paint` (its context is
@@ -50,15 +50,15 @@ const pics = new Map<string, CanvasImageSource>();
  * Why: the shape and its shadow are drawn one time; each frame copies them. The only shadowBlur of the sets is here,
  * on the picture's own canvas, never on a set's canvas.
  */
-export function glowPic(key: string, w: number, h: number, pad: number, glow: string, blur: number, paint: (g: Ctx) => void): CanvasImageSource {
-  const hit = pics.get(key);
-  if (hit) { pics.delete(key); pics.set(key, hit); return hit; }
-  const [cv, g] = surface(Math.max(1, Math.ceil(w + 2 * pad)), Math.max(1, Math.ceil(h + 2 * pad)));
-  if (g) { g.translate(pad, pad); g.shadowColor = glow; g.shadowBlur = blur; paint(g); }
-  const pic = frozen(cv);
-  pics.set(key, pic);
-  if (pics.size > MAX) drop(pics, pics.keys().next().value!);
-  return pic;
+export function glowPic(key: string, width: number, height: number, pad: number, glow: string, blur: number, paint: (context: Ctx) => void): CanvasImageSource {
+  const hit = pictures.get(key);
+  if (hit) { pictures.delete(key); pictures.set(key, hit); return hit; }
+  const [canvas, context] = surface(Math.max(1, Math.ceil(width + 2 * pad)), Math.max(1, Math.ceil(height + 2 * pad)));
+  if (context) { context.translate(pad, pad); context.shadowColor = glow; context.shadowBlur = blur; paint(context); }
+  const picture = frozen(canvas);
+  pictures.set(key, picture);
+  if (pictures.size > MOST_PICTURES) drop(pictures, pictures.keys().next().value!);
+  return picture;
 }
 
 /** The pixels a shadow reaches past its shape: three of its sigma (a shadowBlur b is a Gaussian of sigma b / 2), and 2 more. */
@@ -70,17 +70,17 @@ export const reach = (blur: number) => Math.ceil(blur * 1.5) + 2;
  *
  * Why: the speakers of the sets (set.ts, STAGE set.ts): a blur in each frame for each lit speaker.
  */
-export function glowBox(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, blur: number, glow: string, fill: string, stroke: string, lw: number): void {
-  const b = Math.round(blur);
-  g.fillStyle = fill; g.strokeStyle = stroke; g.lineWidth = lw;
-  if (b < 1) { g.fillRect(x, y, w, h); g.strokeRect(x, y, w, h); return; }
-  const W = Math.round(w), H = Math.round(h), pad = reach(b) + Math.ceil(lw);
-  const pic = glowPic(`box|${W}|${H}|${b}|${glow}|${fill}|${stroke}|${lw}`, W, H, pad, glow, b, (q) => {
-    q.fillStyle = fill; q.strokeStyle = stroke; q.lineWidth = lw;
-    q.fillRect(0, 0, W, H); q.strokeRect(0, 0, W, H);
+export function glowBox(context: CanvasRenderingContext2D, leftEdge: number, topEdge: number, width: number, height: number, blur: number, glow: string, fill: string, stroke: string, lineWidth: number): void {
+  const roundedBlur = Math.round(blur);
+  context.fillStyle = fill; context.strokeStyle = stroke; context.lineWidth = lineWidth;
+  if (roundedBlur < 1) { context.fillRect(leftEdge, topEdge, width, height); context.strokeRect(leftEdge, topEdge, width, height); return; }
+  const roundedWidth = Math.round(width), roundedHeight = Math.round(height), pad = reach(roundedBlur) + Math.ceil(lineWidth);
+  const picture = glowPic(`box|${roundedWidth}|${roundedHeight}|${roundedBlur}|${glow}|${fill}|${stroke}|${lineWidth}`, roundedWidth, roundedHeight, pad, glow, roundedBlur, (pictureContext) => {
+    pictureContext.fillStyle = fill; pictureContext.strokeStyle = stroke; pictureContext.lineWidth = lineWidth;
+    pictureContext.fillRect(0, 0, roundedWidth, roundedHeight); pictureContext.strokeRect(0, 0, roundedWidth, roundedHeight);
   });
-  g.drawImage(pic, Math.round(x + (w - W) / 2) - pad, Math.round(y + (h - H) / 2) - pad);
-  g.strokeRect(x, y, w, h);
+  context.drawImage(picture, Math.round(leftEdge + (width - roundedWidth) / 2) - pad, Math.round(topEdge + (height - roundedHeight) / 2) - pad);
+  context.strokeRect(leftEdge, topEdge, width, height);
 }
 
 /** The context that measures text: of a canvas outside the page, made on first use. */
@@ -92,16 +92,16 @@ let ruler: Ctx | null = null;
  * canvas's style first, and when the frame has written a class, that is a style recalc of the whole page (measured:
  * 23 milliseconds each with 20k elements). A canvas outside the page (an OffscreenCanvas, or one not added) has no page style.
  */
-export function measure(s: string, font: string, baseline: CanvasTextBaseline = 'alphabetic'): TextMetrics | null {
+export function measure(text: string, font: string, baseline: CanvasTextBaseline = 'alphabetic'): TextMetrics | null {
   ruler ??= surface(1, 1)[1];
   if (!ruler) return null;
   if (ruler.font !== font) ruler.font = font;
   ruler.textAlign = 'center'; ruler.textBaseline = baseline;
-  return ruler.measureText(s);
+  return ruler.measureText(text);
 }
 
 /** A label picture: the canvas, where its anchor (the x, y of fillText) is in it, and how far its letters reach from the anchor. */
-interface TextPic { cv: CanvasImageSource; ax: number; ay: number; at: [number, number, number, number] }
+interface TextPicture { canvas: CanvasImageSource; anchorLeft: number; anchorTop: number; at: [number, number, number, number] }
 /** A text on a canvas and the box of its letters, in canvas pixels. */
 export interface TextBox { s: string; x0: number; y0: number; x1: number; y1: number }
 /** The list that takes the texts now, or null. */
@@ -129,7 +129,7 @@ export function held(draw: () => void): HeldText[] {
 }
 
 /** The label pictures by key, the last used last. */
-const texts = new Map<string, TextPic>();
+const texts = new Map<string, TextPicture>();
 
 /**
  * Writes `s` as fillText would (font, colour, centred, baseline; a glow of its colour when `blur`), from a picture made the first time.
@@ -137,30 +137,30 @@ const texts = new Map<string, TextPic>();
  * Why: the names over the speakers, the zones and the intercom gear are the same in each frame; a picture is copied by
  * the GPU, where fillText lays out the text again. The picture sits on a whole pixel, so the text stays sharp.
  */
-export function textPic(g: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, fill: string, baseline: CanvasTextBaseline, blur = 0): void {
-  if (!s) return;
-  const key = `${font}|${fill}|${baseline}|${blur}|${s}`;
-  let t = texts.get(key);
-  if (t) { texts.delete(key); texts.set(key, t); }
+export function textPic(context: CanvasRenderingContext2D, text: string, horizontal: number, vertical: number, font: string, fill: string, baseline: CanvasTextBaseline, blur = 0): void {
+  if (!text) return;
+  const key = `${font}|${fill}|${baseline}|${blur}|${text}`;
+  let picture = texts.get(key);
+  if (picture) { texts.delete(key); texts.set(key, picture); }
   else {
     // Measured and written off the page (#106): nothing here touches the set's own context but the copy.
     // A glow (`blur`, the shadowBlur of the old code, in its own colour) reaches about 1.5 blur past the letters.
-    const m = measure(s, font, baseline), pad = 2 + Math.ceil(blur * 1.5);
-    if (!m) { g.font = font; g.textAlign = 'center'; g.textBaseline = baseline; g.fillStyle = fill; g.fillText(s, x, y); return; }
-    const l = Math.ceil(m.actualBoundingBoxLeft) + pad, r = Math.ceil(m.actualBoundingBoxRight) + pad;
-    const up = Math.ceil(m.actualBoundingBoxAscent) + pad, dn = Math.ceil(m.actualBoundingBoxDescent) + pad;
-    const [cv, q] = surface(Math.max(1, l + r), Math.max(1, up + dn));
-    if (!q) { g.font = font; g.textAlign = 'center'; g.textBaseline = baseline; g.fillStyle = fill; g.fillText(s, x, y); return; }
-    q.font = font; q.textAlign = 'center'; q.textBaseline = baseline; q.fillStyle = fill;
-    if (blur > 0) { q.shadowColor = fill; q.shadowBlur = blur; }
-    q.fillText(s, l, up);
-    t = { cv: frozen(cv), ax: l, ay: up, at: [pad - l, pad - up, r - pad, dn - pad] };
-    texts.set(key, t);
-    if (texts.size > MAX) drop(texts, texts.keys().next().value!);
+    const metrics = measure(text, font, baseline), pad = 2 + Math.ceil(blur * 1.5);
+    if (!metrics) { context.font = font; context.textAlign = 'center'; context.textBaseline = baseline; context.fillStyle = fill; context.fillText(text, horizontal, vertical); return; }
+    const left = Math.ceil(metrics.actualBoundingBoxLeft) + pad, right = Math.ceil(metrics.actualBoundingBoxRight) + pad;
+    const up = Math.ceil(metrics.actualBoundingBoxAscent) + pad, down = Math.ceil(metrics.actualBoundingBoxDescent) + pad;
+    const [canvas, pictureContext] = surface(Math.max(1, left + right), Math.max(1, up + down));
+    if (!pictureContext) { context.font = font; context.textAlign = 'center'; context.textBaseline = baseline; context.fillStyle = fill; context.fillText(text, horizontal, vertical); return; }
+    pictureContext.font = font; pictureContext.textAlign = 'center'; pictureContext.textBaseline = baseline; pictureContext.fillStyle = fill;
+    if (blur > 0) { pictureContext.shadowColor = fill; pictureContext.shadowBlur = blur; }
+    pictureContext.fillText(text, left, up);
+    picture = { canvas: frozen(canvas), anchorLeft: left, anchorTop: up, at: [pad - left, pad - up, right - pad, down - pad] };
+    texts.set(key, picture);
+    if (texts.size > MOST_PICTURES) drop(texts, texts.keys().next().value!);
   }
-  const X = Math.round(x), Y = Math.round(y);
-  const box = { s, x0: X + t.at[0], y0: Y + t.at[1], x1: X + t.at[2], y1: Y + t.at[3] };
-  if (hold) { hold.push({ ...box, x, y, font, fill, baseline, blur }); return; }
+  const roundedHorizontal = Math.round(horizontal), roundedVertical = Math.round(vertical);
+  const box = { s: text, x0: roundedHorizontal + picture.at[0], y0: roundedVertical + picture.at[1], x1: roundedHorizontal + picture.at[2], y1: roundedVertical + picture.at[3] };
+  if (hold) { hold.push({ ...box, x: horizontal, y: vertical, font, fill, baseline, blur }); return; }
   log?.push(box);
-  g.drawImage(t.cv, X - t.ax, Y - t.ay);
+  context.drawImage(picture.canvas, roundedHorizontal - picture.anchorLeft, roundedVertical - picture.anchorTop);
 }

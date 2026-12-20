@@ -20,7 +20,7 @@ import { panelHtml, vuSize } from '../insert-rack';
 import { racks } from '../../audio/engine/racks';
 import { flowOptions } from '../flow-options';
 import { sharedOptions } from '../../views/xtm/lib/lazy-options';
-import { FORMATS, LEVEL, OWN_MIXES, fmtDb, type PlaceClient, type PlaceProps } from './client';
+import { FORMATS, LEVEL, OWN_MIXES, formatDecibels, type PlaceClient, type PlaceProperties } from './client';
 import { PROPS } from './props';
 import { layersHtml, banksHtml } from './layers';
 import type { Place } from './set';
@@ -34,12 +34,12 @@ export const escapeHtml = (value: unknown): string => String(value ?? '').replac
 /** Gives the LEVEL knob of a position. */
 export const levelKnob = (): PanelKnob => ({
   kind: 'knob', key: 'lv', label: 'LEVEL (how tall it stands)', at: [STRIP / 2, 66], d: 14, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
-  scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: fmtDb,
+  scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: formatDecibels,
 });
 /** Gives the RETURN LEVEL knob of the M477. */
 export const masterKnob = (): PanelKnob => ({
   kind: 'knob', key: 'mlv', label: 'RETURN LEVEL', at: [STRIP / 2, 30], d: 12, min: LEVEL[0], max: LEVEL[1], step: 0.5, unit: 'dB',
-  scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: fmtDb,
+  scale: [[-60, 'OFF'], [-20, '-20'], [0, '0'], [10, '+10']], fmt: formatDecibels,
 });
 
 /**
@@ -115,23 +115,23 @@ export const setHtml = (place: Place, title: string): string => `<section class=
  * Gives a red WHAT selector: what stands at the position, drawn on its mark.
  * Why: the list of PROPERTIES is shared (lazy-options.ts, #38). A closed picker holds only its picked thing, not ~60 options.
  */
-const what = (placeItems: PlaceProps, position: number): string => {
-  const { attr: attributes, opts: options } = sharedOptions('vn-what', () => PROPS.map((item) => ({ value: item, html: `<option value="${item}">${item}</option>` })), 'props', placeItems.of(position));
+const what = (placeProperties: PlaceProperties, position: number): string => {
+  const { attr: attributes, opts: options } = sharedOptions('vn-what', () => PROPS.map((property) => ({ value: property, html: `<option value="${property}">${property}</option>` })), 'props', placeProperties.of(position));
   return `<select class="ir-rx-pick" data-vn-what="${position}" data-dm-cols="8"${attributes} aria-label="${escapeHtml(`POSITION ${position}: what stands there`)}">${options}</select>`;
 };
 
 /** Gives the M456B POSITION module for position n. Why: view.ts draws it for the picked position. */
-export function positionHtml(client: PlaceClient, placeItems: PlaceProps, position: number, depth: [number, number] = [1, -1]): string {
-  const positionState = client.pos(position);
+export function positionHtml(client: PlaceClient, placeProperties: PlaceProperties, position: number, depth: [number, number] = [1, -1]): string {
+  const positionState = client.position(position);
   const state = { lv: positionState.level_db, on: positionState.on, prev: false, next: false, pan: positionState.x, push: pushOfY(positionState.y, depth), pull: -(positionState.z ?? 0) };
   const html = {
     name: `<span class="vn-name" data-vn-name="${position}" role="button" tabindex="0" title="Name position ${position}"></span>`,
     in: pick(client, position, positionState.flow, positionState.label),
-    what: what(placeItems, position),
+    what: what(placeProperties, position),
     panlaw: PAN_LAW, pushlaw: PUSH_LAW, picklaw: PICK_LAW,
   };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="pos">
-    <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${position}" title="${escapeHtml(client.s.error || `M456B POSITION ${position}: the one picked`)}">
+    <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${position}" title="${escapeHtml(client.state.error || `M456B POSITION ${position}: the one picked`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456B</span></div>
       <div class="wbs-mod-grp ir-panel-grp${client.online ? '' : ' ir-idle'}">${panelHtml({ id: 'POS' }, positionPanel, state, html)}</div>
       <div class="wbs-mod-does">POSITION</div>
@@ -140,7 +140,7 @@ export function positionHtml(client: PlaceClient, placeItems: PlaceProps, positi
 
 /** Gives the M477 RETURN module. Why: view.ts draws it at the end of the rack. */
 export function masterHtml(client: PlaceClient, place: Place): string {
-  const master = client.s.master;
+  const master = client.state.master;
   const state = { fmt: Math.max(0, FORMATS.indexOf(master.format)), mlv: master.master_db };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="master">
     <section class="wbs-mod ir-mod vn-mod" data-vn="MASTER" aria-label="M477 RETURN" title="${escapeHtml(`M477 Return: what leaves the ${place.name}'s speakers, a ${master.format} mix, transmitted as ${master.out_flow}`)}">

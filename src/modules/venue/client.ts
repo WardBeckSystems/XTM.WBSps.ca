@@ -22,7 +22,7 @@ import { tapBase } from '../../core/tap-base';
 const DAEMON = tapBase();
 
 /** One position, as the TAP gives it. */
-export interface Pos { n: number; flow: string; label: string; x: number; y: number; /** PICK: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
+export interface PlacePosition { n: number; flow: string; label: string; x: number; y: number; /** PICK: −1 down … +1 up */ z?: number; level_db: number; on: boolean; dbfs: number[]; delay_ms: number }
 /** The output format of a place. */
 export type Format = '2.0' | '4.0' | '5.1';
 /** The M477 MASTER (RETURN) of a place, as the TAP gives it. */
@@ -30,7 +30,7 @@ export interface Master { format: Format; master_db: number; channels: number; o
 /** One PA (Public Address) zone, as the floor shows it (zones.rs in the TAP; its M495 in LOUDSPEAKERS). */
 export interface ZoneDot { n: number; name: string; x: number; y: number; mute: boolean; talk: boolean; keyed?: boolean; out_dbfs: number[] }
 /** The state of a place, as GET /api/<place> gives it. */
-export interface PlaceState { positions: Pos[]; master: Master; error: string; zones?: ZoneDot[] }
+export interface PlaceState { positions: PlacePosition[]; master: Master; error: string; zones?: ZoneDot[] }
 
 /** The number of positions of a place. */
 export const POSITIONS = 16;
@@ -43,7 +43,7 @@ export const OWN_MIXES = /^wbs-(arena|stadium|studio|gathering|audience|concerth
 
 /** The client of one place. Why: each place view makes one with the key of its API. */
 export class PlaceClient {
-  s: PlaceState;
+  state: PlaceState;
   online = false;
   /** It increases at each change. The frame loops draw only when it changes. */
   stamp = 0;
@@ -56,35 +56,35 @@ export class PlaceClient {
   /** The shared inputs that this client asked of its mix (inputs.ts). */
   private sent = new Map<number, string>();
 
-  constructor(readonly key: string, private home: (k: number) => [number, number], format0: Format) {
-    this.s = {
-      positions: Array.from({ length: POSITIONS }, (_, k) => this.fresh(k)),
+  constructor(readonly key: string, private home: (index: number) => [number, number], format0: Format) {
+    this.state = {
+      positions: Array.from({ length: POSITIONS }, (_, index) => this.fresh(index)),
       master: { format: format0, master_db: 0, channels: 2, out_flow: `wbs-${key}-mix`, out_label: '', out_dbfs: [] },
       error: '',
     };
   }
 
   /** Gives position k+1 at its home, with the shared input. */
-  private fresh(k: number): Pos { const [x, y] = this.home(k); return { n: k + 1, flow: inputOf(k + 1, this.key) ?? '', label: '', x, y, level_db: 0, on: true, dbfs: [], delay_ms: 0 }; }
+  private fresh(index: number): PlacePosition { const [across, depth] = this.home(index); return { n: index + 1, flow: inputOf(index + 1, this.key) ?? '', label: '', x: across, y: depth, level_db: 0, on: true, dbfs: [], delay_ms: 0 }; }
   /** Listens for a change of the shape (flows, labels, ON, format, error). */
-  onChange(cb: () => void): void { this.listeners.add(cb); }
+  onChange(callback: () => void): void { this.listeners.add(callback); }
   /** Calls the listeners. */
-  private emit(): void { this.listeners.forEach((cb) => cb()); }
+  private emit(): void { this.listeners.forEach((callback) => callback()); }
   /** Polls while `el` shows. Returns a stop. */
-  watch(el: Element): () => void { return this.timer.watch(el); }
+  watch(element: Element): () => void { return this.timer.watch(element); }
   /** Gives position n. */
-  pos(n: number): Pos { return this.s.positions[n - 1] ?? this.fresh(n - 1); }
+  position(position: number): PlacePosition { return this.state.positions[position - 1] ?? this.fresh(position - 1); }
 
   /** Reads the place from the TAP one time. */
   private async poll(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     try {
-      const d = await (await fetch(`${DAEMON}/api/${this.key}`, { cache: 'no-store' })).json();
-      const keep = this.held ? this.pos(this.held) : null;
-      this.s = { positions: (d.positions ?? []).length ? d.positions : this.s.positions, master: d.master ?? this.s.master, error: d.error ?? '', zones: Array.isArray(d.zones) ? d.zones : [] };
-      if (keep) this.s.positions[keep.n - 1] = { ...this.s.positions[keep.n - 1], x: keep.x, y: keep.y, z: keep.z, level_db: keep.level_db };
-      shareInputs(this.s.positions, this.sent, (n, flow) => this.send({ n, flow }), this.key);
+      const answer = await (await fetch(`${DAEMON}/api/${this.key}`, { cache: 'no-store' })).json();
+      const keep = this.held ? this.position(this.held) : null;
+      this.state = { positions: (answer.positions ?? []).length ? answer.positions : this.state.positions, master: answer.master ?? this.state.master, error: answer.error ?? '', zones: Array.isArray(answer.zones) ? answer.zones : [] };
+      if (keep) this.state.positions[keep.n - 1] = { ...this.state.positions[keep.n - 1], x: keep.x, y: keep.y, z: keep.z, level_db: keep.level_db };
+      shareInputs(this.state.positions, this.sent, (position, flow) => this.send({ n: position, flow }), this.key);
       this.online = true;
       this.stamp++;
     } catch {
@@ -94,22 +94,22 @@ export class PlaceClient {
     } finally {
       this.busy = false;
     }
-    const shape = JSON.stringify([this.s.positions.map((p) => [p.flow, p.label, p.on]), this.s.master.format, this.s.error]);
+    const shape = JSON.stringify([this.state.positions.map((position) => [position.flow, position.label, position.on]), this.state.master.format, this.state.error]);
     if (shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
   /** Sets values of position n. They show at once. Without the TAP, the place keeps them here (the value of the TAP wins when it comes back). */
-  setPos(n: number, body: Partial<Pos>): void {
-    if (body.flow !== undefined) setInput(n, body.flow, this.key);
-    Object.assign(this.s.positions[n - 1], body);
+  setPosition(position: number, body: Partial<PlacePosition>): void {
+    if (body.flow !== undefined) setInput(position, body.flow, this.key);
+    Object.assign(this.state.positions[position - 1], body);
     this.stamp++;
-    if (this.online) this.send({ n, ...body });
+    if (this.online) this.send({ n: position, ...body });
   }
 
   /** Sets the format or the return level of the mix. Only with the TAP. */
   setMix(body: { format?: Format; master_db?: number }): void {
     if (!this.online) return;
-    Object.assign(this.s.master, body);
+    Object.assign(this.state.master, body);
     this.stamp++;
     this.send({ master: 1, ...body });
     if (body.format) { this.shape = ''; this.emit(); }
@@ -122,17 +122,17 @@ export class PlaceClient {
 }
 
 /** What stands at each position (props.ts): the pick of the user, else the default of the place. This browser keeps it for each place. */
-export class PlaceProps {
-  readonly props: Record<string, Prop>;
-  constructor(private storeKey: string, private dflt: (n: number) => Prop) {
-    this.props = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
+export class PlaceProperties {
+  readonly properties: Record<string, Prop>;
+  constructor(private storeKey: string, private defaultOf: (position: number) => Prop) {
+    this.properties = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
   }
   /** Gives what stands at position n. */
-  of(n: number): Prop { const p = this.props[n]; return p && PROPS.includes(p) ? p : this.dflt(n); }
+  of(position: number): Prop { const property = this.properties[position]; return property && PROPS.includes(property) ? property : this.defaultOf(position); }
   /** Sets what stands at position n and keeps it. */
-  set(n: number, v: Prop): void {
-    this.props[n] = v;
-    try { localStorage.setItem(this.storeKey, JSON.stringify(this.props)); } catch {}
+  set(position: number, value: Prop): void {
+    this.properties[position] = value;
+    try { localStorage.setItem(this.storeKey, JSON.stringify(this.properties)); } catch {}
   }
 }
 
@@ -142,20 +142,20 @@ export class PlaceNames {
   /** `who`: the names of the marks of a picked field (`SERVER`, `REF` …). */
   constructor(private storeKey: string, private who?: (n: number) => string) {
     this.names = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch { return {}; } })();
-    onState((k) => k === storeKey, () => refill(this.names, storeKey));
+    onState((key) => key === storeKey, () => refill(this.names, storeKey));
   }
   /** Gives the name of a position: the name from the user, from the field, from the TAP, else POSITION n. */
-  of(p: Pos): string { return (this.names[p.n] || this.who?.(p.n) || p.label || `POS ${p.n}`).toUpperCase().slice(0, 8); }
+  of(position: PlacePosition): string { return (this.names[position.n] || this.who?.(position.n) || position.label || `POS ${position.n}`).toUpperCase().slice(0, 8); }
   /** Sets the name of position n and keeps it. An empty name removes it. */
-  set(n: number, v: string): void {
-    if (v) this.names[n] = v; else delete this.names[n];
+  set(position: number, value: string): void {
+    if (value) this.names[position] = value; else delete this.names[position];
     try { localStorage.setItem(this.storeKey, JSON.stringify(this.names)); } catch {}
   }
 }
 
 /** Gives the height 0 … 1 of a position for its level in decibels. */
-export const tall = (db: number): number => Math.max(0, Math.min(1, (db - LEVEL[0]) / (LEVEL[1] - LEVEL[0])));
+export const tall = (decibels: number): number => Math.max(0, Math.min(1, (decibels - LEVEL[0]) / (LEVEL[1] - LEVEL[0])));
 /** Gives the level in decibels for a height 0 … 1, in steps of 0.5 decibels. */
-export const dbOf = (t: number): number => Math.round((LEVEL[0] + Math.max(0, Math.min(1, t)) * (LEVEL[1] - LEVEL[0])) * 2) / 2;
+export const decibelsOf = (height: number): number => Math.round((LEVEL[0] + Math.max(0, Math.min(1, height)) * (LEVEL[1] - LEVEL[0])) * 2) / 2;
 /** Gives a level as text: OFF, or +n.n decibels. */
-export const fmtDb = (v: number): string => (v <= LEVEL[0] ? 'OFF' : `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`);
+export const formatDecibels = (decibels: number): string => (decibels <= LEVEL[0] ? 'OFF' : `${decibels > 0 ? '+' : ''}${decibels.toFixed(1)} dB`);
