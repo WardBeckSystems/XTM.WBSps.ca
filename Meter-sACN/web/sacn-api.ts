@@ -1,10 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The Tap's METERS AS sACN plugin as the faces see it: one poll of GET /api/meter-sacn shared by every key and
+ * The METERS AS sACN (Streaming Architecture for Control Networks) plugin of the Tap as the faces see it: one poll of GET /api/meter-sacn shared by every key and
  * settings group on screen, and the writes.
  *
- * Why: the SACN DMX OUTPUT key sits on the POD-22's deep settings, in SETTINGS ▸ METERS and on the Tap page at once;
- * they must agree and must not poll three times. The key writes through the Tap's parameter API (POST /api/params
+ * Why: the `SACN DMX OUTPUT` key (DMX (Digital Multiplex lighting control)) sits on the POD-22's deep settings, in SETTINGS ▸ METERS and on the Tap page at once;
+ * they must agree and must not poll three times. The key writes through the Tap's parameter API (Application Programming Interface) (POST /api/params
  * {path: "meter-sacn/enabled", value}), so the change is logged (REWINDLE), and IS-07 / IS-12 see it the same way as
  * a LOGIC block would. The other settings go straight to POST /api/meter-sacn (checked whole by the plugin).
  */
@@ -21,31 +21,31 @@ export interface SacnState {
 /** The last state read; null = no Tap (or no plugin). */
 let state: SacnState | null = null;
 /** Who wants the state: each redraws from it. */
-const subs = new Set<(s: SacnState | null) => void>();
+const subscribers = new Set<(state: SacnState | null) => void>();
 let timer = 0;
 
 /** Reads the state now and tells every subscriber. */
 export async function refresh(): Promise<void> {
   try {
-    const r = await fetch(`${tapBase()}/api/meter-sacn`, { cache: 'no-store' });
-    state = r.ok ? ((await r.json()) as SacnState) : null;
+    const response = await fetch(`${tapBase()}/api/meter-sacn`, { cache: 'no-store' });
+    state = response.ok ? ((await response.json()) as SacnState) : null;
   } catch {
     state = null;
   }
-  subs.forEach((f) => f(state));
+  subscribers.forEach((subscriber) => subscriber(state));
 }
 
 /** Subscribes `f`; the poll runs (1 s) while anyone is subscribed. Gives the unsubscribe. */
-export function watch(f: (s: SacnState | null) => void): () => void {
-  subs.add(f);
-  f(state);
+export function watch(subscriber: (state: SacnState | null) => void): () => void {
+  subscribers.add(subscriber);
+  subscriber(state);
   if (!timer) {
     void refresh();
     timer = window.setInterval(() => void refresh(), 1000);
   }
   return () => {
-    subs.delete(f);
-    if (!subs.size && timer) { clearInterval(timer); timer = 0; }
+    subscribers.delete(subscriber);
+    if (!subscribers.size && timer) { clearInterval(timer); timer = 0; }
   };
 }
 
@@ -72,8 +72,8 @@ export async function setSettings(body: Partial<Pick<SacnState, 'universe' | 'ad
 }
 
 /** Gives the universes in use as short text: "U1-12", "U5", "" when none. */
-export function universesText(s: SacnState | null): string {
-  const u = s?.map.universes ?? [];
-  if (!u.length) return '';
-  return u.length === 1 ? `U${u[0]}` : `U${u[0]}-${u[u.length - 1]}`;
+export function universesText(state: SacnState | null): string {
+  const universes = state?.map.universes ?? [];
+  if (!universes.length) return '';
+  return universes.length === 1 ? `U${universes[0]}` : `U${universes[0]}-${universes[universes.length - 1]}`;
 }

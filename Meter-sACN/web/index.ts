@@ -1,6 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * METERS AS sACN: the SACN DMX OUTPUT key and the settings of the meters' lighting output.
+ * METERS AS sACN: the `SACN DMX OUTPUT` key and the settings of the meters' lighting output, sent as SACN (Streaming
+ * Architecture for Control Networks, ANSI (American National Standards Institute) E1.31) carrying DMX (Digital Multiplex lighting control).
  *
  * Why: the user (2026-12-19): "in the pod 22, I would like the ability to express this as SACN lighting", "the number
  * of lights as fixtures", "each is a COLOUR", "AND THE DMX gets generated for all the VU meters", "there should be a
@@ -9,12 +10,13 @@
  * (Ward-Beck-Audio-Tap/apps/x-meter-sacn, docs/SACN.md): every segment of every bar meter is one fixture in its colour.
  *
  * Two mounts:
- * - `mountSacnKey(el)`: the SACN DMX OUTPUT key alone (square LED push button, lit = sending, the lamp blinks with the
+ * - `mountSacnKey(host)`: the `SACN DMX OUTPUT` key alone (square LED push button, lit = sending, the lamp blinks with the
  *   packets) and a red dot-matrix readout of the packets a second (OFF when off). It drives the plugin's
  *   `meter-sacn/enabled` parameter through POST /api/params. Default off.
- * - `mountSacnSettings(el)`: the key, then the rings: UNIVERSE, FIXTURE (RGB / RGBW / DIMMER), SCALE (STD 41 / EXT 57
- *   / WIDE 16), LAW (POD-22 / VU / PPM), UNLIT (0 / 5 / 10 / 25 %), COLOURS (CLASSIC / MXL), DEST (MULTICAST /
- *   UNICAST: a click on the screen types the address), and the yellow label of the universes in use.
+ * - `mountSacnSettings(host)`: the key, then the rings: UNIVERSE, FIXTURE (`RGB / RGBW / DIMMER`), SCALE (`STD 41 /
+ *   EXT 57 / WIDE 16`), LAW (POD-22 / VU (Volume Unit) / PPM (Peak Programme Meter)), UNLIT (0 / 5 / 10 / 25 %),
+ *   COLOURS (CLASSIC / MXL (Media eXchange Layer)), `DEST` (MULTICAST / UNICAST: a click on the screen types the
+ *   address), and the yellow label of the universes in use.
  *
  * Without the Tap the key is dark and disabled, and the readout says NO TAP.
  */
@@ -26,8 +28,8 @@ import { watch, setEnabled, setSettings, sacnState, universesText, type SacnStat
 
 export { watch as watchSacn, type SacnState } from './sacn-api';
 
-/** Escapes text for HTML attributes. */
-const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language) attributes. */
+const escapeAttribute = (text: unknown): string => String(text ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** The HTML of the key and its readout. Why: the Tap page can print it inside its own markup, then call bindSacnKey. */
 export function sacnKeyHtml(): string {
@@ -37,46 +39,46 @@ export function sacnKeyHtml(): string {
 }
 
 /** Paints a key group from the state. */
-function paintKey(g: HTMLElement, s: SacnState | null): void {
-  const b = g.querySelector<HTMLButtonElement>('.msacn-btn');
-  const r = g.querySelector<HTMLElement>('.msacn-rate');
-  if (!b || !r) return;
-  const on = !!s?.enabled;
-  const sending = on && !!s?.running && (s?.packets_per_s ?? 0) > 0;
-  b.disabled = !s;
-  b.classList.toggle('active', on);
-  b.classList.toggle('msacn-blink', sending);
-  if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on));
-  if (!s) { setDotAlarm(r, 'NO TAP: start the Ward-Beck Audio Tap', 8); return; }
-  if (s.error) { setDotAlarm(r, `SACN FAULT: ${s.error}`, 8); return; }
-  clearDotAlarm(r);
-  const text = on ? `${s.packets_per_s}/S` : 'OFF';
-  if (r.dataset.dm !== text) {
-    r.dataset.dm = text;
-    r.title = on ? `${s.packets_per_s} packets a second, ${s.sent} sent; ${universesText(s) || 'no universe yet'}` : 'SACN DMX OUTPUT is off';
-    r.innerHTML = dotNameSvg(text, 8, on ? 'green' : 'red');
+function paintKey(group: HTMLElement, state: SacnState | null): void {
+  const button = group.querySelector<HTMLButtonElement>('.msacn-btn');
+  const readout = group.querySelector<HTMLElement>('.msacn-rate');
+  if (!button || !readout) return;
+  const on = !!state?.enabled;
+  const sending = on && !!state?.running && (state?.packets_per_s ?? 0) > 0;
+  button.disabled = !state;
+  button.classList.toggle('active', on);
+  button.classList.toggle('msacn-blink', sending);
+  if (button.getAttribute('aria-pressed') !== String(on)) button.setAttribute('aria-pressed', String(on));
+  if (!state) { setDotAlarm(readout, 'NO TAP: start the Ward-Beck Audio Tap', 8); return; }
+  if (state.error) { setDotAlarm(readout, `SACN FAULT: ${state.error}`, 8); return; }
+  clearDotAlarm(readout);
+  const text = on ? `${state.packets_per_s}/S` : 'OFF';
+  if (readout.dataset.dm !== text) {
+    readout.dataset.dm = text;
+    readout.title = on ? `${state.packets_per_s} packets a second, ${state.sent} sent; ${universesText(state) || 'no universe yet'}` : 'SACN DMX OUTPUT is off';
+    readout.innerHTML = dotNameSvg(text, 8, on ? 'green' : 'red');
   }
 }
 
 /** Binds a key group printed by sacnKeyHtml inside `root`. Gives the unsubscribe. */
 export function bindSacnKey(root: HTMLElement): () => void {
-  const g = root.querySelector<HTMLElement>('.msacn-key');
-  if (!g) return () => {};
-  g.querySelector('.msacn-btn')?.addEventListener('click', () => void setEnabled(!sacnState()?.enabled));
-  return watch((s) => paintKey(g, s));
+  const group = root.querySelector<HTMLElement>('.msacn-key');
+  if (!group) return () => {};
+  group.querySelector('.msacn-btn')?.addEventListener('click', () => void setEnabled(!sacnState()?.enabled));
+  return watch((state) => paintKey(group, state));
 }
 
-/** Mounts the SACN DMX OUTPUT key alone into `el`. Gives the unsubscribe. */
-export function mountSacnKey(el: HTMLElement): () => void {
-  el.innerHTML = sacnKeyHtml();
-  return bindSacnKey(el);
+/** Mounts the `SACN DMX OUTPUT` key alone into `host`. Gives the unsubscribe. */
+export function mountSacnKey(host: HTMLElement): () => void {
+  host.innerHTML = sacnKeyHtml();
+  return bindSacnKey(host);
 }
 
-/** The universes of the ring: 1 … 64, and the current one when it is past them (set through the API or IS-12). */
-const uniOpts = (cur: number): StepOpt[] => {
-  const n = Array.from({ length: 64 }, (_, i) => i + 1);
-  if (!n.includes(cur)) n.push(cur);
-  return n.map((u) => [String(u), `UNIVERSE ${u}`, `the first bar's universe (239.255.${u >> 8}.${u & 255})`, ['UNIV', String(u)]] as const);
+/** The universes of the ring: 1 … 64, and the current one when it is past them (set through the API (Application Programming Interface) or IS-12). */
+const universeOptions = (current: number): StepOpt[] => {
+  const universes = Array.from({ length: 64 }, (_, universeIndex) => universeIndex + 1);
+  if (!universes.includes(current)) universes.push(current);
+  return universes.map((universe) => [String(universe), `UNIVERSE ${universe}`, `the first bar's universe (239.255.${universe >> 8}.${universe & 255})`, ['UNIV', String(universe)]] as const);
 };
 /** The other rings: setting → its states. */
 const RINGS: Record<string, readonly StepOpt[]> = {
@@ -91,74 +93,74 @@ const RINGS: Record<string, readonly StepOpt[]> = {
 const TITLES: Record<string, string> = { universe: 'UNIVERSE', mode: 'FIXTURE', scale: 'SCALE', law: 'LAW', unlit: 'UNLIT', colours: 'COLOURS', dest: 'DEST' };
 
 /** Gives the ring of a setting. */
-const optsOf = (k: string, s: SacnState | null): readonly StepOpt[] => (k === 'universe' ? uniOpts(s?.universe ?? 1) : RINGS[k] ?? []);
+const optionsOf = (setting: string, state: SacnState | null): readonly StepOpt[] => (setting === 'universe' ? universeOptions(state?.universe ?? 1) : RINGS[setting] ?? []);
 /** Gives the ring value of a setting now. */
-const valOf = (k: string, s: SacnState): string => (k === 'dest' ? (s.dest ? 'unicast' : '') : String((s as unknown as Record<string, unknown>)[k] ?? ''));
+const valueOf = (setting: string, state: SacnState): string => (setting === 'dest' ? (state.dest ? 'unicast' : '') : String((state as unknown as Record<string, unknown>)[setting] ?? ''));
 
 /** Asks for the unicast address on the dot keyboard, then sets it. */
-function askAddress(s: SacnState | null): void {
+function askAddress(state: SacnState | null): void {
   openDotKeyboard({
-    title: 'SACN UNICAST ADDRESS', value: s?.dest ?? '', max: 15,
-    done: (v) => void setSettings({ dest: v.trim() }),
+    title: 'SACN UNICAST ADDRESS', value: state?.dest ?? '', max: 15,
+    done: (typed) => void setSettings({ dest: typed.trim() }),
   });
 }
 
-/** Mounts the whole sACN settings group (the key and the rings) into `el`. Gives the unsubscribe. */
-export function mountSacnSettings(el: HTMLElement): () => void {
-  el.innerHTML = `<div class="msacn" aria-label="METERS sACN">`
+/** Mounts the whole sACN settings group (the key and the rings) into `host`. Gives the unsubscribe. */
+export function mountSacnSettings(host: HTMLElement): () => void {
+  host.innerHTML = `<div class="msacn" aria-label="METERS sACN">`
     + `<span class="msacn-label" title="the universes in use"></span>`
     + sacnKeyHtml()
-    + Object.keys(TITLES).map((k) => stepHtml(TITLES[k]!, k, `SACN ${TITLES[k]}`)).join('')
+    + Object.keys(TITLES).map((setting) => stepHtml(TITLES[setting]!, setting, `SACN ${TITLES[setting]}`)).join('')
     + `</div>`;
-  const root = el.querySelector<HTMLElement>('.msacn')!;
+  const root = host.querySelector<HTMLElement>('.msacn')!;
   const offKey = bindSacnKey(root);
-  root.addEventListener('click', (e) => {
-    const s = sacnState();
-    if (stepScreenClick(e, (g) => optsOf(g.dataset.step ?? '', s), (_g, v) => ({ 'sacn-val': v }))) return;
-    const scr = (e.target as Element).closest('.dm-step[data-step="dest"] .dm-step-scr');
-    if (scr && s?.dest) { askAddress(s); return; }
-    const k = (e.target as Element).closest<HTMLButtonElement>('[data-step-dir]');
-    const g = k?.closest<HTMLElement>('.dm-step');
-    if (!k || !g || k.disabled) return;
-    const key = g.dataset.step ?? '', v = k.dataset.sacnVal ?? '';
-    if (key === 'dest') { if (v) askAddress(s); else void setSettings({ dest: '' }); return; }
-    const num = key === 'universe' || key === 'unlit';
-    void setSettings({ [key]: num ? Number(v) : v });
+  root.addEventListener('click', (clickEvent) => {
+    const state = sacnState();
+    if (stepScreenClick(clickEvent, (step) => optionsOf(step.dataset.step ?? '', state), (_step, pick) => ({ 'sacn-val': pick }))) return;
+    const screen = (clickEvent.target as Element).closest('.dm-step[data-step="dest"] .dm-step-scr');
+    if (screen && state?.dest) { askAddress(state); return; }
+    const arrowKey = (clickEvent.target as Element).closest<HTMLButtonElement>('[data-step-dir]');
+    const step = arrowKey?.closest<HTMLElement>('.dm-step');
+    if (!arrowKey || !step || arrowKey.disabled) return;
+    const key = step.dataset.step ?? '', pick = arrowKey.dataset.sacnVal ?? '';
+    if (key === 'dest') { if (pick) askAddress(state); else void setSettings({ dest: '' }); return; }
+    const numeric = key === 'universe' || key === 'unlit';
+    void setSettings({ [key]: numeric ? Number(pick) : pick });
   });
-  const off = watch((s) => {
+  const off = watch((state) => {
     const label = root.querySelector<HTMLElement>('.msacn-label')!;
-    const u = universesText(s) || (s ? 'NO BARS' : '');
-    if (label.dataset.dm !== u) { label.dataset.dm = u; label.innerHTML = dotNameSvg(u.slice(0, 8), 8, 'yellow'); label.title = s ? `${s.map.bars.length} bars of ${s.map.fixtures_per_bar ?? 0} fixtures; ${s.map.unpatched.length} not patched` : ''; }
-    root.classList.toggle('wbs-dim', !s?.enabled);
-    root.querySelectorAll<HTMLElement>('.dm-step').forEach((g) => {
-      const k = g.dataset.step ?? '';
-      paintStep(g, optsOf(k, s), s ? valOf(k, s) : '', (v) => ({ 'sacn-val': v }), !!s?.enabled);
-      g.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((b) => { b.disabled = !s; });
-      if (k === 'dest' && s?.dest) g.querySelector('.dm-step-scr')?.setAttribute('title', `UNICAST ${esc(s.dest)}: click to change`);
+    const universes = universesText(state) || (state ? 'NO BARS' : '');
+    if (label.dataset.dm !== universes) { label.dataset.dm = universes; label.innerHTML = dotNameSvg(universes.slice(0, 8), 8, 'yellow'); label.title = state ? `${state.map.bars.length} bars of ${state.map.fixtures_per_bar ?? 0} fixtures; ${state.map.unpatched.length} not patched` : ''; }
+    root.classList.toggle('wbs-dim', !state?.enabled);
+    root.querySelectorAll<HTMLElement>('.dm-step').forEach((step) => {
+      const setting = step.dataset.step ?? '';
+      paintStep(step, optionsOf(setting, state), state ? valueOf(setting, state) : '', (pick) => ({ 'sacn-val': pick }), !!state?.enabled);
+      step.querySelectorAll<HTMLButtonElement>('[data-step-dir]').forEach((button) => { button.disabled = !state; });
+      if (setting === 'dest' && state?.dest) step.querySelector('.dm-step-scr')?.setAttribute('title', `UNICAST ${escapeAttribute(state.dest)}: click to change`);
     });
   });
   return () => { off(); offKey(); };
 }
 
 /**
- * Mounts the sACN face for the Tap page: one module (spec top right, E1.31, as the NMOS faces carry theirs) with the
- * SACN DMX OUTPUT key and the settings. Not a WBS model: the meters' output is a setting, not a module (user,
+ * Mounts the sACN face for the Tap page: one module (specification top right, E1.31, as the NMOS (Networked Media Open
+ * Specifications) faces carry theirs) with the `SACN DMX OUTPUT` key and the settings. Not a WBS (Ward-Beck Systems) model: the meters' output is a setting, not a module (user,
  * 2026-12-19: "the tap should talk about this", "there should be a button for sacn dmx output"). Gives the unsubscribe.
  */
-export function mountSacnTapFace(el: HTMLElement): () => void {
-  el.innerHTML = `<section class="wbs-mod msacn-mod" aria-label="METERS sACN" title="METERS AS sACN: every lamp of every meter a DMX fixture in its colour (ANSI E1.31, UDP 5568)">`
+export function mountSacnTapFace(host: HTMLElement): () => void {
+  host.innerHTML = `<section class="wbs-mod msacn-mod" aria-label="METERS sACN" title="METERS AS sACN: every lamp of every meter a DMX fixture in its colour (ANSI E1.31, UDP 5568)">`
     + `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>E1.31</span></div>`
     + `<div class="msacn-body"></div><div class="wbs-mod-does">METERS sACN</div></section>`;
-  return mountSacnSettings(el.querySelector<HTMLElement>('.msacn-body')!);
+  return mountSacnSettings(host.querySelector<HTMLElement>('.msacn-body')!);
 }
 
 /**
- * Mounts the POD-22's OUTPUT on its circuit board (hold the model number): the POD-22 exports DMX through the Tap's
+ * Mounts the OUTPUT of the POD-22 (the POD (Ward-Beck POD console) with 22 channels) on its circuit board (hold the model number): the POD-22 exports DMX through the Tap's
  * sACN plugin (user, 2026-12-19, with the board on screen: "this is where the POD 22 should export DMX", "via the SACN
  * tap").
  *
- * - `out`: the board's OUT section (`.pcb-out`). Its red screen reads NO OUTPUT while off, and SACN U<first>-<last>
- *   over the packets a second while on (green); the SACN DMX OUTPUT key is under it. The board's own state screen
+ * - `out`: the board's OUT section (`.pcb-out`). Its red screen reads NO OUTPUT while off, and `SACN U<first>-<last>`
+ *   over the packets a second while on (green); the `SACN DMX OUTPUT` key is under it. The board's own state screen
  *   and bars are put away there (one screen says it, not two).
  * - `circuit`: the board's CIRCUIT section (`.pcb-circuit`). While on, its signal path ends in an OUT arrow to an
  *   "sACN" end (the universes in its title).
@@ -172,16 +174,16 @@ export function mountPod22SacnOut(out: HTMLElement, circuit?: HTMLElement | null
   out.classList.add('msacn-pcb-out');
   (out.querySelector('.pcb-meter') ?? out).after(box);
   const offKey = bindSacnKey(box);
-  const l1 = box.querySelector<HTMLElement>('.msacn-pcb-l1')!, l2 = box.querySelector<HTMLElement>('.msacn-pcb-l2')!;
-  const row = (el: HTMLElement, t: string, c: 'red' | 'green') => { const k = `${t}|${c}`; if (el.dataset.dm !== k) { el.dataset.dm = k; el.innerHTML = t ? dotNameSvg(t, 10, c) : ''; } };
+  const firstLine = box.querySelector<HTMLElement>('.msacn-pcb-l1')!, secondLine = box.querySelector<HTMLElement>('.msacn-pcb-l2')!;
+  const row = (line: HTMLElement, text: string, colour: 'red' | 'green') => { const shown = `${text}|${colour}`; if (line.dataset.dm !== shown) { line.dataset.dm = shown; line.innerHTML = text ? dotNameSvg(text, 10, colour) : ''; } };
   const path = circuit?.querySelector<HTMLElement>('.pcb-path') ?? null;
-  const offWatch = watch((s) => {
-    const on = !!s?.enabled;
+  const offWatch = watch((state) => {
+    const on = !!state?.enabled;
     // the second line names the key under it (its own legend is put away on the narrow board)
-    if (!s) { row(l1, 'NO TAP', 'red'); row(l2, 'SACN DMX', 'red'); }
-    else if (!on) { row(l1, 'NO OUTPUT', 'red'); row(l2, 'SACN DMX', 'red'); }
-    else { row(l1, `SACN ${universesText(s) || 'U-'}`.slice(0, 10), 'green'); row(l2, s.error ? 'FAULT' : `${s.packets_per_s}/S`, s.error ? 'red' : 'green'); }
-    box.title = s?.error ? `sACN: ${s.error}` : on ? `sACN DMX: ${s!.map.bars.length} bars, ${s!.packets_per_s} packets a second` : 'The POD-22 sends DMX through the Tap when SACN DMX OUTPUT is lit';
+    if (!state) { row(firstLine, 'NO TAP', 'red'); row(secondLine, 'SACN DMX', 'red'); }
+    else if (!on) { row(firstLine, 'NO OUTPUT', 'red'); row(secondLine, 'SACN DMX', 'red'); }
+    else { row(firstLine, `SACN ${universesText(state) || 'U-'}`.slice(0, 10), 'green'); row(secondLine, state.error ? 'FAULT' : `${state.packets_per_s}/S`, state.error ? 'red' : 'green'); }
+    box.title = state?.error ? `sACN: ${state.error}` : on ? `sACN DMX: ${state!.map.bars.length} bars, ${state!.packets_per_s} packets a second` : 'The POD-22 sends DMX through the Tap when SACN DMX OUTPUT is lit';
     if (!path) return;
     let end = path.querySelector<HTMLElement>('.msacn-pcb-end');
     if (on && !end) {
@@ -190,7 +192,7 @@ export function mountPod22SacnOut(out: HTMLElement, circuit?: HTMLElement | null
       end.textContent = 'sACN';
       path.append(end);
     } else if (!on && end) end.remove();
-    if (end && s) end.title = `OUT: sACN DMX, ${universesText(s)} (ANSI E1.31, UDP 5568)`;
+    if (end && state) end.title = `OUT: sACN DMX, ${universesText(state)} (ANSI E1.31, UDP 5568)`;
   });
   return () => {
     offWatch(); offKey();
