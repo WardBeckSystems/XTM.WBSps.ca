@@ -36,7 +36,7 @@
  * `DOWNLOAD SCHEMATIC AS PDF` writes the full set, fresh from the TAP, one sheet on each page (pdf-pages.ts).
  *
  * Pinned (SchematicPin): another view shows the desk on one sheet only, with the same pan, zoom, double-click fit and
- * PDF (Portable Document Format), but no strip, no other sheets and no turning. MOIP → SIGNAL MAP (graph-view.ts) is the SIGNAL MAP sheet pinned
+ * PDF (Portable Document Format), but no strip, no other sheets and no turning. MOIP (Media over Internet Protocol) → SIGNAL MAP (graph-view.ts) is the SIGNAL MAP sheet pinned
  * (user, 2026-12-13: "should be a full page experience like the schematics").
  */
 
@@ -46,7 +46,7 @@ import { WBS_LOGO_PATH } from './xtm/lib/wbs-logo';
 import { signature } from './signature';
 import { vectorPdfOf } from './pdf-pages';
 import { vuFace, routing, rackIO, inputList, outputList, logicSheet, type Drawn, type RouterIO, type LogicCard } from './schematic-sheets';
-import { RACKS, SHEET_OF, SHEETS, FLOW_I, type Json } from './schematic-sheet-list';
+import { RACKS, SHEET_OF, SHEETS, FLOW_SHEET_INDEX, type Json } from './schematic-sheet-list';
 import { CORE, describe } from '../modules/logic/core';
 import { tapBase } from '../core/tap-base';
 
@@ -270,11 +270,11 @@ export class SchematicView {
     if (sheetEntry.key === 'routing') {
       const all = await Promise.all(RACKS.map((rack) => this.get(rack.api!)));
       if (sheetIndex === this.sheetIndex) this.online = all.some(Boolean);
-      return routing(RACKS.map((rack, rackIndex) => (rack.more ? null : rackIO(rack.key, rack.name.replace(/ \d+-\d+$/, ''), rack.api!, all[rackIndex]))).filter((rackOrNull): rackOrNull is NonNullable<typeof rackOrNull> => !!rackOrNull).filter((listed) => listed.ins.length || listed.outs.length));
+      return routing(RACKS.map((rack, rackIndex) => (rack.more ? null : rackIO(rack.key, rack.name.replace(/ \d+-\d+$/, ''), rack.api!, all[rackIndex]))).filter((rackOrNull): rackOrNull is NonNullable<typeof rackOrNull> => !!rackOrNull).filter((listed) => listed.inputs.length || listed.outputs.length));
     }
     const answer = await this.get(sheetEntry.api!);
     if (sheetIndex === this.sheetIndex) { this.online = !!answer; this.pin?.onData?.(answer); }
-    return answer || sheetEntry.always ? sheetEntry.draw!(answer as Json) : { W: 2560, H: 1400, body: '', notes: [`${sheetEntry.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS BUCKET (REBUILD IT).`] };
+    return answer || sheetEntry.always ? sheetEntry.draw!(answer as Json) : { width: 2560, height: 1400, body: '', notes: [`${sheetEntry.api} NOT ANSWERING: THE AUDIO TAP IS NOT RUNNING, OR IS OLDER THAN THIS BUCKET (REBUILD IT).`] };
   }
 
   /** Polls the sheet on the paper (not the signal flow) and draws it when it changed. */
@@ -284,7 +284,7 @@ export class SchematicView {
     if (key === this.key) return;
     this.key = key;
     this.drawn = drawn;
-    this.sheetWidth = drawn.W; this.sheetHeight = drawn.H;
+    this.sheetWidth = drawn.width; this.sheetHeight = drawn.height;
     this.render();
     if (!this.fitted || this.look) { this.fit(); this.fitted = true; this.look = false; }
   }
@@ -309,7 +309,7 @@ export class SchematicView {
   /** Polls the sheet on the paper (and the desk when zoomed out). Why: the sheets are live. */
   private async poll(): Promise<void> {
     if (!this.pin && this.view.zoom < OVERVIEW) void this.pollOthers();
-    if (this.sheetIndex !== FLOW_I) return this.pollSheet();
+    if (this.sheetIndex !== FLOW_SHEET_INDEX) return this.pollSheet();
     await this.fetchFlow();
     const router = this.router;
     const key = JSON.stringify([this.data, router?.matrix, router?.inAlias, router?.speakerLevel, this.online]);
@@ -324,8 +324,8 @@ export class SchematicView {
   private async pollOthers(force = false): Promise<void> {
     if (!force && Date.now() - this.othersAt < 4500) return;
     this.othersAt = Date.now();
-    if (this.sheetIndex !== FLOW_I) await this.fetchFlow();
-    const drawn = await Promise.all(SHEETS.map((_, sheetIndex) => (sheetIndex === FLOW_I || sheetIndex === this.sheetIndex ? null : this.fetchSheet(sheetIndex))));
+    if (this.sheetIndex !== FLOW_SHEET_INDEX) await this.fetchFlow();
+    const drawn = await Promise.all(SHEETS.map((_, sheetIndex) => (sheetIndex === FLOW_SHEET_INDEX || sheetIndex === this.sheetIndex ? null : this.fetchSheet(sheetIndex))));
     SHEETS.forEach((_, sheetIndex) => { if (sheetIndex !== this.sheetIndex) this.cache.set(sheetIndex, this.as(sheetIndex, drawn[sheetIndex], () => ({ width: this.sheetWidth, height: this.sheetHeight, svg: this.inner(false) }))); });
     this.drawOthers();
   }
@@ -335,7 +335,7 @@ export class SchematicView {
     const keep = { sheetIndex: this.sheetIndex, drawn: this.drawn, sheetWidth: this.sheetWidth, sheetHeight: this.sheetHeight, blocks: this.blocks, wires: this.wires, railLeft: this.railLeft };
     try {
       this.sheetIndex = sheetIndex; this.drawn = drawn;
-      if (sheetIndex === FLOW_I) this.layout(); else if (drawn) { this.sheetWidth = drawn.W; this.sheetHeight = drawn.H; }
+      if (sheetIndex === FLOW_SHEET_INDEX) this.layout(); else if (drawn) { this.sheetWidth = drawn.width; this.sheetHeight = drawn.height; }
       return job();
     } finally { Object.assign(this, keep); }
   }
@@ -356,7 +356,7 @@ export class SchematicView {
   private async fetchFlow(): Promise<void> {
     const get = (path: string) => this.get(path);
     const [discovery, aoip, pipeline] = await Promise.all([get('/api/discovery'), get('/api/aoip'), get('/api/pipeline')]);
-    if (this.sheetIndex === FLOW_I) this.online = !!(discovery || aoip || pipeline);
+    if (this.sheetIndex === FLOW_SHEET_INDEX) this.online = !!(discovery || aoip || pipeline);
     const nodes: { name: string; ip: string; host?: string }[] = aoip?.nmos?.nodes ?? [];
     const tap = nodes.find((node) => /tap/i.test(decodeServiceName(node.name)));
     const sharedMemory = pipeline?.layers?.layer3_shared_memory_mxl?.telemetry;
@@ -386,12 +386,12 @@ export class SchematicView {
     };
 
     // ── SOURCES: each device heard, by its IP ──
-    const devices = new Map<string, { names: Set<string>; protos: Set<string>; streams: Wild[]; extra?: string }>();
-    const deviceOf = (ip: string) => { let entry = devices.get(ip); if (!entry) devices.set(ip, (entry = { names: new Set(), protos: new Set(), streams: [] })); return entry; };
+    const devices = new Map<string, { names: Set<string>; protocols: Set<string>; streams: Wild[]; extra?: string }>();
+    const deviceOf = (ip: string) => { let entry = devices.get(ip); if (!entry) devices.set(ip, (entry = { names: new Set(), protocols: new Set(), streams: [] })); return entry; };
     for (const wildRow of data.wild) {
       if (!wildRow.origin_ip || wildRow.origin_ip === data.tapIp) continue;
       const entry = deviceOf(wildRow.origin_ip);
-      entry.protos.add(wildRow.protocol.toUpperCase());
+      entry.protocols.add(wildRow.protocol.toUpperCase());
       if (wildRow.protocol === 'dante' || wildRow.protocol === 'nmos') entry.names.add(decodeServiceName(wildRow.name));
       if (wildRow.multicast_ip) {
         const same = entry.streams.find((stream) => stream.multicast_ip === wildRow.multicast_ip && stream.port === wildRow.port);
@@ -399,7 +399,7 @@ export class SchematicView {
         else if (!same.translated && wildRow.translated) same.translated = wildRow.translated;
       }
     }
-    for (const danteDevice of data.dante) { const entry = deviceOf(danteDevice.ip); entry.names.add(decodeServiceName(danteDevice.name)); entry.protos.add('DANTE'); if (danteDevice.manufacturer) entry.extra = danteDevice.manufacturer; }
+    for (const danteDevice of data.dante) { const entry = deviceOf(danteDevice.ip); entry.names.add(decodeServiceName(danteDevice.name)); entry.protocols.add('DANTE'); if (danteDevice.manufacturer) entry.extra = danteDevice.manufacturer; }
     let top = 110;
     const sourceLeft = 60, sourceWidth = 330;
     const deviceAddresses = [...devices.keys()].sort((left, right) => left.split('.').map(Number).reduce((sum, octet) => sum * 256 + octet, 0) - right.split('.').map(Number).reduce((sum, octet) => sum * 256 + octet, 0));
@@ -410,8 +410,8 @@ export class SchematicView {
       const height = 62 + rows * 30;
       const pins: Pin[] = entry.streams.length
         ? entry.streams.map((stream, streamIndex) => ({ id: `s${streamIndex}`, side: 'r', top: 62 + streamIndex * 30 + 12, label: cut(decodeServiceName(stream.name), 26), sub: `${stream.multicast_ip}:${stream.port}  ${stream.channels ?? '?'} CH ${stream.encoding ?? ''}` }))
-        : [{ id: 's0', side: 'r', top: 74, label: [...entry.protos].join(' / '), sub: 'NO MULTICAST ANNOUNCED' }];
-      add(`dev:${ip}`, sourceLeft, top, sourceWidth, height, pins, (block) => this.boxSvg(block, names.map((name) => cut(name.toUpperCase(), 30)), `IP ${ip}${entry.extra ? `  · ${entry.extra.toUpperCase()}` : ''}`, [...entry.protos].join(' · ')));
+        : [{ id: 's0', side: 'r', top: 74, label: [...entry.protocols].join(' / '), sub: 'NO MULTICAST ANNOUNCED' }];
+      add(`dev:${ip}`, sourceLeft, top, sourceWidth, height, pins, (block) => this.boxSvg(block, names.map((name) => cut(name.toUpperCase(), 30)), `IP ${ip}${entry.extra ? `  · ${entry.extra.toUpperCase()}` : ''}`, [...entry.protocols].join(' · ')));
       pins.forEach((pin) => placedWires.push({ from: [`dev:${ip}`, pin.id], to: 'rail' }));
       top += height + 34;
     }
@@ -461,8 +461,8 @@ export class SchematicView {
 
     // ── The router's two racks, the meters' 4 × 1, the monitors (user, 2026-12-13, the SIGNAL FLOW sheet "is missing
     // parts": "the two routers", "the 4×1 selector that feeds the main XTM metering") ──
-    // Each rack an M498 (BUS A) and eight one-output modules, each an 8 × 1 selector (kit.ts RACK_COLS): rack 1 MTR 1-4 +
-    // RTR 1-4, rack 2 RTR 5-12. The contacts and the IN n are this page's router, live.
+    // Each rack an M498 (BUS A) and eight one-output modules, each an 8 × 1 selector (kit.ts RACK_COLS): rack 1 `MTR` 1-4 +
+    // RTR (Right Top Rear) 1-4, rack 2 RTR 5-12. The contacts and the IN n are this page's router, live.
     const rowHeight = 34, rackHeight = 70 + 8 * rowHeight, rackLeft = 1440, rackWidth = 380;
     const rackPins = (columns: number[]): Pin[] => [{ id: 'a', side: 'l', top: 44 }, ...columns.map((column, columnIndex) => ({ id: `c${column}`, side: 'r' as Side, top: 70 + columnIndex * rowHeight }))];
     RACK_COLS.forEach((columns, rackIndex) => {
@@ -470,14 +470,14 @@ export class SchematicView {
       placedWires.push({ from: ['rin', 'bus'], to: [`rack${rackIndex + 1}`, 'a'], arrow: true, jog: 40 });
     });
     placedBlocks.find((candidate) => candidate.id === 'rin')!.pins.push({ id: 'bus', side: 'r', top: busTop });
-    // INPUT 1-4 of the meter = MTR 1-4 (xtm-inputs-from-router): the 4 × 1 under the DR picks one for the meters.
+    // INPUT 1-4 of the meter = `MTR` 1-4 (xtm-inputs-from-router): the 4 × 1 under the DR picks one for the meters.
     const meterSelection = this.meterInput();
     const selectorTop = 110 + 70 - 30;
     add('sel4', 1920, selectorTop, 200, 4 * rowHeight + 70, [0, 1, 2, 3].map((contactIndex) => ({ id: `i${contactIndex}`, side: 'l' as Side, top: 30 + contactIndex * rowHeight })).concat([{ id: 'o', side: 'r', top: 30 + Math.round(1.5 * rowHeight) }]), (block) => this.selectorSvg(block, meterSelection));
     [0, 1, 2, 3].forEach((contactIndex) => placedWires.push({ from: ['rack1', `c${RACK_COLS[0]![contactIndex]}`], to: ['sel4', `i${contactIndex}`], arrow: true, jog: 30 + (3 - contactIndex) * 8 }));
     add('meters', 2200, selectorTop + 20, 290, 110, [{ id: 'i', side: 'l', top: 61 }], (block) => this.boxSvg(block, ['XTM-4 METERS', 'THE FACE · THE METER BRIDGE'], '', '', ['VU · PPM · BAR, AS THE THEME', 'LOUDNESS · PHASE OF THE SAME INPUT']));
     placedWires.push({ from: ['sel4', 'o'], to: ['meters', 'i'], arrow: true });
-    // The monitors: HW 1 SPEAKERS and HW 2 CUE / HP, each chosen on its M475A, to the sound card.
+    // The monitors: `HW` 1 SPEAKERS and `HW` 2 CUE / HP, each chosen on its M475A, to the sound card.
     const matrix = this.router?.matrix ?? [];
     const pick = (output: number) => { const routedInput = INPUTS.findIndex((_, inputIndex) => matrix[inputIndex]?.[output]); return routedInput < 0 ? 'NONE' : `IN ${routedInput + 1}  ${cut((this.router?.inAlias?.[routedInput] || INPUTS[routedInput]!.name).toUpperCase(), 18)}`; };
     const monitorTop = 110 + 2 * (rackHeight + 40);
@@ -519,12 +519,12 @@ export class SchematicView {
   // ───────────────────────── drawing ─────────────────────────
 
   /** Gives the SVG of a box: its title lines, the IP and the protocols, the listed lines, and its pins with their labels outside. */
-  private boxSvg(block: Block, title: string[], ip: string, proto: string, lines: string[] = []): string {
+  private boxSvg(block: Block, title: string[], ip: string, protocol: string, lines: string[] = []): string {
     let markup = `<rect x="${block.left}" y="${block.top}" width="${block.width}" height="${block.height}" class="sc-box"/>`;
     title.forEach((titleLine, lineIndex) => { markup += svgText(block.left + block.width / 2, block.top + 22 + lineIndex * 17, escapeText(titleLine), lineIndex ? 'sc-sub' : 'sc-title', 'middle'); });
     const textTop = block.top + 22 + title.length * 17;
     markup += svgText(block.left + 10, textTop + 2, escapeText(ip), 'sc-ip');
-    if (proto) markup += svgText(block.left + block.width - 10, textTop + 2, escapeText(proto), 'sc-proto', 'end');
+    if (protocol) markup += svgText(block.left + block.width - 10, textTop + 2, escapeText(protocol), 'sc-proto', 'end');
     lines.forEach((line, lineIndex) => { markup += svgText(block.left + 14, textTop + 22 + lineIndex * 18, escapeText(line), 'sc-line'); });
     for (const pin of block.pins) {
       const pinLeft = pin.side === 'r' ? block.left + block.width : block.left, pinTop = block.top + pin.top;
@@ -587,7 +587,7 @@ export class SchematicView {
   }
 
   /**
-   * Gives the meters' INPUT SELECTOR, a 4 × 1 under the DR: INPUT 1 … 4 (= MTR 1 … 4) on contacts, the wiper on the
+   * Gives the meters' INPUT SELECTOR, a 4 × 1 under the DR: INPUT 1 … 4 (= `MTR` 1 … 4) on contacts, the wiper on the
    * one the meters read.
    *
    * Why: the user asked for "the 4×1 selector that feeds the main XTM metering" (2026-12-13).
@@ -611,8 +611,8 @@ export class SchematicView {
     const router = this.router;
     if (!router) return null;
     return {
-      ins: INPUTS.map((input, inputIndex) => ({ tag: input.tag, name: router.inAlias?.[inputIndex] || input.name })),
-      outs: OUTPUTS.map((output) => ({ tag: output.tag, name: output.name, flow: /MXL flow (\S+)/.exec(output.sub ?? '')?.[1] ?? '',
+      inputs: INPUTS.map((input, inputIndex) => ({ tag: input.tag, name: router.inAlias?.[inputIndex] || input.name })),
+      outputs: OUTPUTS.map((output) => ({ tag: output.tag, name: output.name, flow: /MXL flow (\S+)/.exec(output.sub ?? '')?.[1] ?? '',
         to: /^MTR (\d)/.test(output.tag) ? `XTM-4 INPUT ${output.tag.slice(4)}` : /^HW/.test(output.tag) ? 'SOUND CARD' : 'AES67' })),
       matrix: router.matrix,
     };
@@ -639,7 +639,7 @@ export class SchematicView {
       body += `<path d="M${busLeft} ${lineTop} H${block.left - 14}" class="sc-ink"/><circle cx="${busLeft}" cy="${lineTop}" r="3" class="sc-dot"/>`;
       body += this.stripSvg(block, output, on, pot ? (this.router?.speakerLevel ?? 0.7) : null, outputIndex);
     });
-    return { W: 2560, H: Math.max(1400, outputsTop + perColumn * rowHeight + 360), body, notes: [
+    return { width: 2560, height: Math.max(1400, outputsTop + perColumn * rowHeight + 360), body, notes: [
       `EACH OUTPUT AN M498 ${INPUTS.length} × 1 SELECTOR: CONTACTS 1 … ${INPUTS.length} = ROUTER INPUTS CH 1 … ${INPUTS.length} (BUS A).`,
       'MTR 1-4 FEED THE XTM-4 INPUTS, HW 1-2 THE SOUND CARD, X67-1 … 6 AND RTR 1-12 GO OUT AS AES67.',
       'DRAWN LIVE FROM THE TAP AND THIS PAGE\'S ROUTER.',
@@ -707,7 +707,7 @@ export class SchematicView {
     const width = 600, height = 196, left = this.sheetWidth - 24 - width, top = this.sheetHeight - 24 - height;
     const firstRule = top + 50, secondRule = top + 146, signatureRight = left + 170, titleCentre = (signatureRight + left + width) / 2;
     // The user writes the fields of the signal flow sheet. The other sheets show the name of their rack and their number.
-    const sheetNumber = this.sheetIndex + 1, first = this.sheetIndex === FLOW_I, drawingNumberText = drawingNumber(sheetNumber);
+    const sheetNumber = this.sheetIndex + 1, first = this.sheetIndex === FLOW_SHEET_INDEX, drawingNumberText = drawingNumber(sheetNumber);
     const field = (fieldKey: string, fallback: string) => escapeText(first ? (this.title[fieldKey] ?? fallback) : fallback);
     const borderLine = (startLeft: number, startTop: number, endLeft: number, endTop: number) => `<line x1="${startLeft}" y1="${startTop}" x2="${endLeft}" y2="${endTop}" class="sc-ink sc-border"/>`;
     return `<g class="sc-tb">`
@@ -743,7 +743,7 @@ export class SchematicView {
   /** Gives the NOTES of the sheet. */
   private notes(): string {
     const left = this.sheetWidth - 640, top = this.sheetHeight - 330;
-    if (this.sheetIndex !== FLOW_I) {
+    if (this.sheetIndex !== FLOW_SHEET_INDEX) {
       // The notes of the sheet, wrapped to the width of the title block.
       const lines = (this.drawn?.notes ?? []).flatMap((note, noteIndex) => {
         const words = `${noteIndex + 1}.  ${note}`.split(' '), out: string[] = [];
@@ -807,7 +807,7 @@ export class SchematicView {
    */
   private inner(pen: boolean, clean = false): string {
     const ink = clean ? '<g class="sc-inkl sc-clean">' : `<g class="sc-inkl"${pen ? ' filter="url(#sc-hand)"' : ''}>`;
-    if (this.sheetIndex !== FLOW_I) {
+    if (this.sheetIndex !== FLOW_SHEET_INDEX) {
       return this.paper(pen, clean) + ink
         + `<rect x="24" y="24" width="${this.sheetWidth - 48}" height="${this.sheetHeight - 48}" class="sc-ink sc-border"/>`
         + (this.drawn?.body ?? '') + this.notes() + this.titleBlock() + this.sheetStrip() + `</g>`;
@@ -844,14 +844,14 @@ export class SchematicView {
       + '\n.sc-clean { --ink: #000; } .sc-clean .sc-contact:not(.sc-on), .sc-clean .sc-paper, .sc-clean .sc-node { fill: #fff; }';
     const definitions = this.svg.querySelector('defs')!.outerHTML;
     if (!this.pin) await this.fetchFlow();
-    const sheets: { svg: string; w: number; h: number }[] = [];
+    const sheets: { svg: string; width: number; height: number }[] = [];
     // Pinned: its one sheet. Else the full set.
     const set = this.pin ? [this.sheetIndex] : SHEETS.map((_, sheetIndex) => sheetIndex);
     for (const [pageIndex, sheetIndex] of set.entries()) {
       step(pageIndex + 1, set.length);
-      const drawn = sheetIndex === FLOW_I ? null : await this.fetchSheet(sheetIndex);
+      const drawn = sheetIndex === FLOW_SHEET_INDEX ? null : await this.fetchSheet(sheetIndex);
       const { width, height, svg } = this.as(sheetIndex, drawn, () => ({ width: this.sheetWidth, height: this.sheetHeight, svg: this.inner(false, true) }));
-      sheets.push({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style><![CDATA[${css}]]></style>${definitions}${svg}</svg>`, w: width, h: height });
+      sheets.push({ svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style><![CDATA[${css}]]></style>${definitions}${svg}</svg>`, width: width, height: height });
     }
     const date = new Date(), name = this.pin ? `${drawingNumber(this.sheetIndex + 1, date)} XTM ${SHEETS[this.sheetIndex].name}.pdf` : `${drawingNumber(1, date).replace(/-001$/, '')} XTM SCHEMATIC SET.pdf`;
     const link = document.createElement('a');
@@ -1007,7 +1007,7 @@ export class SchematicView {
       const other = (clickEvent.target as Element).closest<SVGGElement>('[data-goto]');
       if (other) { this.turn(+other.dataset.goto!, true); return; }
       const field = (clickEvent.target as Element).closest<SVGTextElement>('.sc-edit');
-      if (!field || this.sheetIndex !== FLOW_I) return;
+      if (!field || this.sheetIndex !== FLOW_SHEET_INDEX) return;
       const fieldKey = field.dataset.tb!;
       const box = field.getBoundingClientRect(), hostBox = this.host.getBoundingClientRect();
       const input = document.createElement('input');

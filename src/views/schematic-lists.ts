@@ -6,14 +6,14 @@
  * schematic-sheets.ts.
  */
 
-import { esc, cut, T, L } from './schematic-ink';
+import { escapeText, cut, svgText, inkLine } from './schematic-ink';
 import type { Drawn } from './schematic-mixer';
 import type { RackIO } from './schematic-routing';
 
 // ───────────────────────── The last sheets: the I/O lists and the LOGIC ─────────────────────────
 
-/** The router as the I/O lists see it: its inputs, its outputs (the MXL flows that it makes) and what is routed. */
-export interface RouterIO { ins: { tag: string; name: string }[]; outs: { tag: string; name: string; flow: string; to: string }[]; matrix: boolean[][] }
+/** The router as the I/O lists see it: its inputs, its outputs (the MXL (Media eXchange Layer) flows that it makes) and what is routed. */
+export interface RouterIO { inputs: { tag: string; name: string }[]; outputs: { tag: string; name: string; flow: string; to: string }[]; matrix: boolean[][] }
 
 /** One row of an I/O list. */
 interface IoRow { rack: string; name: string; patched: boolean; flow: string; path: string }
@@ -22,50 +22,50 @@ interface IoRow { rack: string; name: string; patched: boolean; flow: string; pa
  * Draws a table of rows in bands across the sheet, with as many bands as it needs.
  *
  * Why: the user asked for it (user, 2026-12-11: "all the inputs and outputs and their names and if they are patched
- * what their patch path is … this is a table … last pages of the docs").
+ * what their patch path is … this is a table … last pages of the `docs`").
  */
 function ioTable(title: string, rows: IoRow[], notes: string[]): Drawn {
-  const perBand = 110, rh = 16, hh = 22, bandW = 1180, gap = 60, x0 = 90, y0 = 130;
+  const perBand = 110, rowHeight = 16, headHeight = 22, bandWidth = 1180, gap = 60, sheetLeft = 90, sheetTop = 130;
   const bands = Math.max(1, Math.ceil(rows.length / perBand));
-  const W = Math.max(2560, x0 * 2 + bands * bandW + (bands - 1) * gap);
-  const cols: [string, number, boolean][] = [['BUCKET', 0.13, false], ['NAME', 0.17, false], ['PATCHED', 0.07, false], ['FLOW', 0.25, true], ['PATCH PATH', 0.38, false]];
-  let s = T(x0, 74, `${title} · ${rows.length} · ${rows.filter((r) => r.patched).length} PATCHED`, 'sc-head');
-  for (let b = 0; b < bands; b++) {
-    const part = rows.slice(b * perBand, (b + 1) * perBand), x = x0 + b * (bandW + gap), h = hh + part.length * rh;
-    s += `<rect x="${x}" y="${y0}" width="${bandW}" height="${h}" class="sc-box"/>` + L(x, y0 + hh, x + bandW, y0 + hh);
-    let cx = x;
-    const xs = cols.map(([, f]) => { const a = cx; cx += f * bandW; return a; });
-    cols.forEach(([n], i) => { if (i) s += L(xs[i], y0, xs[i], y0 + h, 'sc-ink sc-wire2'); s += T(xs[i] + 4, y0 + 15, n, 'sc-tiny sc-bold'); });
-    const fit = (t: string, i: number) => esc(cut(t, Math.floor((cols[i][1] * bandW - 8) / (cols[i][2] ? 5.2 : 5.9))));
-    part.forEach((r, k) => {
-      const ty = y0 + hh + k * rh + 12;
-      if (k) s += L(x, y0 + hh + k * rh, x + bandW, y0 + hh + k * rh, `sc-ink sc-faint sc-wire2${r.rack !== part[k - 1].rack ? '' : ' sc-faint'}`);
-      s += T(xs[0] + 4, ty, fit(r.rack, 0), 'sc-tiny sc-bold') + T(xs[1] + 4, ty, fit(r.name.toUpperCase(), 1), 'sc-tiny')
-        + T(xs[2] + 4, ty, r.patched ? 'YES' : '—', r.patched ? 'sc-tiny sc-bold' : 'sc-tiny') + T(xs[3] + 4, ty, fit(r.flow || '—', 3), 'sc-tiny sc-mono')
-        + T(xs[4] + 4, ty, fit(r.path.toUpperCase(), 4), 'sc-tiny');
+  const sheetWidth = Math.max(2560, sheetLeft * 2 + bands * bandWidth + (bands - 1) * gap);
+  const columns: [string, number, boolean][] = [['BUCKET', 0.13, false], ['NAME', 0.17, false], ['PATCHED', 0.07, false], ['FLOW', 0.25, true], ['PATCH PATH', 0.38, false]];
+  let markup = svgText(sheetLeft, 74, `${title} · ${rows.length} · ${rows.filter((row) => row.patched).length} PATCHED`, 'sc-head');
+  for (let bandIndex = 0; bandIndex < bands; bandIndex++) {
+    const part = rows.slice(bandIndex * perBand, (bandIndex + 1) * perBand), bandLeft = sheetLeft + bandIndex * (bandWidth + gap), bandHeight = headHeight + part.length * rowHeight;
+    markup += `<rect x="${bandLeft}" y="${sheetTop}" width="${bandWidth}" height="${bandHeight}" class="sc-box"/>` + inkLine(bandLeft, sheetTop + headHeight, bandLeft + bandWidth, sheetTop + headHeight);
+    let columnLeft = bandLeft;
+    const columnLefts = columns.map(([, share]) => { const start = columnLeft; columnLeft += share * bandWidth; return start; });
+    columns.forEach(([columnName], columnIndex) => { if (columnIndex) markup += inkLine(columnLefts[columnIndex], sheetTop, columnLefts[columnIndex], sheetTop + bandHeight, 'sc-ink sc-wire2'); markup += svgText(columnLefts[columnIndex] + 4, sheetTop + 15, columnName, 'sc-tiny sc-bold'); });
+    const fit = (text: string, columnIndex: number) => escapeText(cut(text, Math.floor((columns[columnIndex][1] * bandWidth - 8) / (columns[columnIndex][2] ? 5.2 : 5.9))));
+    part.forEach((row, rowIndex) => {
+      const textTop = sheetTop + headHeight + rowIndex * rowHeight + 12;
+      if (rowIndex) markup += inkLine(bandLeft, sheetTop + headHeight + rowIndex * rowHeight, bandLeft + bandWidth, sheetTop + headHeight + rowIndex * rowHeight, `sc-ink sc-faint sc-wire2${row.rack !== part[rowIndex - 1].rack ? '' : ' sc-faint'}`);
+      markup += svgText(columnLefts[0] + 4, textTop, fit(row.rack, 0), 'sc-tiny sc-bold') + svgText(columnLefts[1] + 4, textTop, fit(row.name.toUpperCase(), 1), 'sc-tiny')
+        + svgText(columnLefts[2] + 4, textTop, row.patched ? 'YES' : '—', row.patched ? 'sc-tiny sc-bold' : 'sc-tiny') + svgText(columnLefts[3] + 4, textTop, fit(row.flow || '—', 3), 'sc-tiny sc-mono')
+        + svgText(columnLefts[4] + 4, textTop, fit(row.path.toUpperCase(), 4), 'sc-tiny');
     });
   }
-  return { W, H: Math.max(1400, y0 + hh + Math.min(rows.length, perBand) * rh + 380), body: s, notes };
+  return { width: sheetWidth, height: Math.max(1400, sheetTop + headHeight + Math.min(rows.length, perBand) * rowHeight + 380), body: markup, notes };
 }
 
 /** Gives the maker of each flow: an output of a rack, or of the router. Why: the patch path starts at the maker. */
 function makers(racks: RackIO[], router: RouterIO | null): Map<string, string> {
-  const m = new Map<string, string>();
-  router?.outs.forEach((o) => { if (o.flow) m.set(o.flow, `ROUTER ${o.tag}`); });
-  racks.forEach((r) => r.outs.forEach((o) => { if (o.flow) m.set(o.flow, `${r.name} ${o.name}`); }));
-  return m;
+  const makerOfFlow = new Map<string, string>();
+  router?.outputs.forEach((output) => { if (output.flow) makerOfFlow.set(output.flow, `ROUTER ${output.tag}`); });
+  racks.forEach((rack) => rack.outputs.forEach((output) => { if (output.flow) makerOfFlow.set(output.flow, `${rack.name} ${output.name}`); }));
+  return makerOfFlow;
 }
 
 /** Draws the INPUT LIST: each input of the router and of each rack, patched or not, and the path of its signal. */
 export function inputList(racks: RackIO[], router: RouterIO | null): Drawn {
-  const mk = makers(racks, router), rows: IoRow[] = [];
-  router?.ins.forEach((i, r) => {
-    const to = router.outs.filter((_, c) => router.matrix[r]?.[c]).map((o) => o.tag);
-    rows.push({ rack: 'ROUTER', name: `${i.tag} ${i.name}`, patched: to.length > 0, flow: '', path: to.length ? `${i.tag} → ${to.join(', ')}` : '' });
+  const makerOfFlow = makers(racks, router), rows: IoRow[] = [];
+  router?.inputs.forEach((input, inputIndex) => {
+    const to = router.outputs.filter((_, outputIndex) => router.matrix[inputIndex]?.[outputIndex]).map((output) => output.tag);
+    rows.push({ rack: 'ROUTER', name: `${input.tag} ${input.name}`, patched: to.length > 0, flow: '', path: to.length ? `${input.tag} → ${to.join(', ')}` : '' });
   });
-  for (const r of racks) for (const i of r.ins) {
-    rows.push({ rack: r.name, name: i.name, patched: !!i.flow, flow: i.flow,
-      path: i.flow ? `${mk.get(i.flow) ?? 'AoIP NETWORK'} → ${r.name} ${i.name}` : '' });
+  for (const rack of racks) for (const input of rack.inputs) {
+    rows.push({ rack: rack.name, name: input.name, patched: !!input.flow, flow: input.flow,
+      path: input.flow ? `${makerOfFlow.get(input.flow) ?? 'AoIP NETWORK'} → ${rack.name} ${input.name}` : '' });
   }
   return ioTable('INPUT LIST', rows, [
     'EVERY INPUT OF THE ROUTER AND OF EVERY BUCKET, PATCHED OR NOT, IN BUCKET ORDER.',
@@ -77,16 +77,16 @@ export function inputList(racks: RackIO[], router: RouterIO | null): Drawn {
 /** Draws the OUTPUT LIST: each output and its destination. */
 export function outputList(racks: RackIO[], router: RouterIO | null): Drawn {
   const rows: IoRow[] = [];
-  const takers = (flow: string) => racks.flatMap((r) => r.ins.filter((i) => flow && i.flow === flow).map((i) => `${r.name} ${i.name}`));
-  router?.outs.forEach((o, c) => {
-    const from = router.ins.filter((_, r) => router.matrix[r]?.[c]).map((i) => i.tag), to = takers(o.flow);
-    rows.push({ rack: 'ROUTER', name: `${o.tag} ${o.name}`, patched: from.length > 0, flow: o.flow,
-      path: from.length ? `${from.join(' + ')} → ${o.tag} → ${[o.to, ...to].join(', ')}` : '' });
+  const takers = (flow: string) => racks.flatMap((rack) => rack.inputs.filter((input) => flow && input.flow === flow).map((input) => `${rack.name} ${input.name}`));
+  router?.outputs.forEach((output, outputIndex) => {
+    const from = router.inputs.filter((_, inputIndex) => router.matrix[inputIndex]?.[outputIndex]).map((input) => input.tag), to = takers(output.flow);
+    rows.push({ rack: 'ROUTER', name: `${output.tag} ${output.name}`, patched: from.length > 0, flow: output.flow,
+      path: from.length ? `${from.join(' + ')} → ${output.tag} → ${[output.to, ...to].join(', ')}` : '' });
   });
-  for (const r of racks) for (const o of r.outs) {
-    const to = takers(o.flow);
-    rows.push({ rack: r.name, name: o.name, patched: to.length > 0, flow: o.flow,
-      path: o.flow ? `${r.name} ${o.name} → ${to.length ? to.join(', ') : 'AoIP NETWORK'}` : '' });
+  for (const rack of racks) for (const output of rack.outputs) {
+    const to = takers(output.flow);
+    rows.push({ rack: rack.name, name: output.name, patched: to.length > 0, flow: output.flow,
+      path: output.flow ? `${rack.name} ${output.name} → ${to.length ? to.join(', ') : 'AoIP NETWORK'}` : '' });
   }
   return ioTable('OUTPUT LIST', rows, [
     'EVERY OUTPUT OF THE ROUTER AND OF EVERY BUCKET, IN BUCKET ORDER.',
@@ -106,44 +106,44 @@ export interface LogicCard { name: string; sub: string; stacks: { depth: number;
  * core functionality should be there as well").
  */
 export function logicSheet(user: LogicCard[], core: LogicCard[]): Drawn {
-  const x0 = 90, y0 = 140, cardW = 560, gap = 40, maxY = 2150, lh = 15, chars = 92;
-  const cols: string[] = [];
-  let s = T(x0, 74, `LOGIC · ${user.length} PROGRAMS OF YOURS · ${core.length} OF THE CONSOLE'S OWN`, 'sc-head');
-  let col = 0, y = y0, bottom = y0;
-  const put = (h: number) => { if (y + h > maxY && y > y0) { col++; y = y0; } const at = { x: x0 + col * (cardW + gap), y }; y += h + gap; bottom = Math.max(bottom, y); return at; };
-  const wrap = (t: string, n: number) => { const out: string[] = []; let l = ''; for (const w of t.split(' ')) { if ((l + w).length > n && l) { out.push(l.trimEnd()); l = '  '; } l += `${w} `; } if (l.trim()) out.push(l.trimEnd()); return out; };
-  const card = (c: LogicCard) => {
-    // A card is not taller than a column. After MAX_BLOCKS, the blocks are counted, not drawn (a MIDI program has hundreds).
-    const MAX_BLOCKS = 60;
-    let left = MAX_BLOCKS, more = 0;
-    const kept = c.stacks.map((st) => st.filter(() => (left-- > 0 ? true : (more++, false)))).filter((st) => st.length);
+  const sheetLeft = 90, sheetTop = 140, cardWidth = 560, gap = 40, columnBottom = 2150, lineHeight = 15, charactersPerLine = 92;
+  const unusedColumns: string[] = [];
+  let markup = svgText(sheetLeft, 74, `LOGIC · ${user.length} PROGRAMS OF YOURS · ${core.length} OF THE CONSOLE'S OWN`, 'sc-head');
+  let column = 0, cardTop = sheetTop, bottom = sheetTop;
+  const put = (cardHeight: number) => { if (cardTop + cardHeight > columnBottom && cardTop > sheetTop) { column++; cardTop = sheetTop; } const at = { x: sheetLeft + column * (cardWidth + gap), y: cardTop }; cardTop += cardHeight + gap; bottom = Math.max(bottom, cardTop); return at; };
+  const wrap = (text: string, width: number) => { const out: string[] = []; let line = ''; for (const word of text.split(' ')) { if ((line + word).length > width && line) { out.push(line.trimEnd()); line = '  '; } line += `${word} `; } if (line.trim()) out.push(line.trimEnd()); return out; };
+  const card = (logicCard: LogicCard) => {
+    // A card is not taller than a column. After MAX_BLOCKS, the blocks are counted, not drawn (a MIDI (Musical Instrument Digital Interface) program has hundreds).
+    const MOST_BLOCKS = 60;
+    let left = MOST_BLOCKS, more = 0;
+    const kept = logicCard.stacks.map((st) => st.filter(() => (left-- > 0 ? true : (more++, false)))).filter((st) => st.length);
     if (more) kept.push([{ depth: 0, text: `… AND ${more} MORE BLOCKS LIKE THESE (SEE THE LOGIC TAB)`, hat: false }]);
-    const lines = kept.map((st) => st.map((b) => ({ ...b, rows: wrap(b.text, chars - b.depth * 4) })));
-    const h = 52 + lines.reduce((k, st) => k + 16 + st.reduce((a, b) => a + b.rows.length * lh + 8, 0), 0);
-    const at = put(h);
-    let o = `<rect x="${at.x}" y="${at.y}" width="${cardW}" height="${h}" class="sc-box"/>` + T(at.x + 10, at.y + 20, esc(c.name), 'sc-title') + T(at.x + 10, at.y + 36, esc(cut(c.sub, 90)), 'sc-micro sc-mono');
-    let yy = at.y + 52;
-    for (const st of lines) {
-      for (const b of st) {
-        const bx = at.x + 14 + b.depth * 22, bw = cardW - 28 - b.depth * 22, bh = b.rows.length * lh + 4;
+    const lines = kept.map((stack) => stack.map((block) => ({ ...block, rows: wrap(block.text, charactersPerLine - block.depth * 4) })));
+    const cardHeight = 52 + lines.reduce((total, stack) => total + 16 + stack.reduce((stackTotal, block) => stackTotal + block.rows.length * lineHeight + 8, 0), 0);
+    const at = put(cardHeight);
+    let cardMarkup = `<rect x="${at.x}" y="${at.y}" width="${cardWidth}" height="${cardHeight}" class="sc-box"/>` + svgText(at.x + 10, at.y + 20, escapeText(logicCard.name), 'sc-title') + svgText(at.x + 10, at.y + 36, escapeText(cut(logicCard.sub, 90)), 'sc-micro sc-mono');
+    let blockTop = at.y + 52;
+    for (const stack of lines) {
+      for (const block of stack) {
+        const blockLeft = at.x + 14 + block.depth * 22, blockWidth = cardWidth - 28 - block.depth * 22, blockHeight = block.rows.length * lineHeight + 4;
         // A hat: the Scratch cap. A block: the notch at its top left.
-        o += b.hat ? `<path d="M${bx} ${yy + 6} Q${bx + 40} ${yy - 8} ${bx + 80} ${yy + 2} H${bx + bw} V${yy + bh} H${bx} Z" class="sc-box"/>`
-          : `<path d="M${bx} ${yy} H${bx + 10} l4 4 h10 l4 -4 H${bx + bw} V${yy + bh} H${bx} Z" class="sc-box"/>`;
-        b.rows.forEach((r, k) => { o += T(bx + 8, yy + 12 + k * lh, esc(r), b.hat ? 'sc-tiny sc-bold' : 'sc-tiny'); });
-        yy += bh + 4;
+        cardMarkup += block.hat ? `<path d="M${blockLeft} ${blockTop + 6} Q${blockLeft + 40} ${blockTop - 8} ${blockLeft + 80} ${blockTop + 2} H${blockLeft + blockWidth} V${blockTop + blockHeight} H${blockLeft} Z" class="sc-box"/>`
+          : `<path d="M${blockLeft} ${blockTop} H${blockLeft + 10} l4 4 h10 l4 -4 H${blockLeft + blockWidth} V${blockTop + blockHeight} H${blockLeft} Z" class="sc-box"/>`;
+        block.rows.forEach((row, rowIndex) => { cardMarkup += svgText(blockLeft + 8, blockTop + 12 + rowIndex * lineHeight, escapeText(row), block.hat ? 'sc-tiny sc-bold' : 'sc-tiny'); });
+        blockTop += blockHeight + 4;
       }
-      yy += 16;
+      blockTop += 16;
     }
-    return o;
+    return cardMarkup;
   };
   // Do not draw an empty program (no blocks yet).
-  user = user.filter((c) => c.stacks.some((st) => st.length));
-  if (user.length) { s += T(x0, y0 - 18, 'YOUR PROGRAMS (LOGIC TAB)', 'sc-sub'); user.forEach((c) => { s += card(c); }); col++; y = y0; }
-  s += T(x0 + col * (cardW + gap), y0 - 18, "THE CONSOLE'S OWN LOGIC (WHAT ITS KEYS DO)", 'sc-sub');
-  core.forEach((c) => { s += card(c); });
-  void cols;
-  const W = Math.max(2560, x0 * 2 + (col + 1) * (cardW + gap));
-  return { W, H: Math.max(1400, bottom + 330), body: s, notes: [
+  user = user.filter((logicCard) => logicCard.stacks.some((stack) => stack.length));
+  if (user.length) { markup += svgText(sheetLeft, sheetTop - 18, 'YOUR PROGRAMS (LOGIC TAB)', 'sc-sub'); user.forEach((logicCard) => { markup += card(logicCard); }); column++; cardTop = sheetTop; }
+  markup += svgText(sheetLeft + column * (cardWidth + gap), sheetTop - 18, "THE CONSOLE'S OWN LOGIC (WHAT ITS KEYS DO)", 'sc-sub');
+  core.forEach((logicCard) => { markup += card(logicCard); });
+  void unusedColumns;
+  const sheetWidth = Math.max(2560, sheetLeft * 2 + (column + 1) * (cardWidth + gap));
+  return { width: sheetWidth, height: Math.max(1400, bottom + 330), body: markup, notes: [
     'EACH CARD A PROGRAM, EACH STACK A SCRIPT: ITS HAT (WHEN …) FIRST, THE BLOCKS IT RUNS UNDER IT, INSIDE AN IF / REPEAT INDENTED.',
     'YOUR PROGRAMS: THE LOGIC TAB\'S, WITH THEIR MODE (OFF / SIMULATE / ARMED). THE CONSOLE\'S OWN: WHAT ITS KEYS DO, WRITTEN IN THE SAME BLOCKS (NOT RUN BY LOGIC).',
     'A * IN A TALLY PATH = ANY ONE PART; IN A POST BODY = THE SAME MODULE\'S NUMBER. A TALLY IS AN IS-07 SOURCE (GET /api/is07).',

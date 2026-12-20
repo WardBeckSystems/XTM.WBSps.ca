@@ -7,9 +7,9 @@
  * and schematic-intercom.ts (the control helpers).
  */
 
-import { cut, db, peak, frac, type J } from './schematic-ink';
-import type { Ctl, Bus, Strip, Mixer } from './schematic-mixer';
-import { posName, posTaped } from './schematic-routing';
+import { cut, decibelText, peak, fraction, type JsonObject } from './schematic-ink';
+import type { Control, Bus, Strip, Mixer } from './schematic-mixer';
+import { positionName, positionTaped } from './schematic-routing';
 
 // ───────────────────────── Each rack, from its status ─────────────────────────
 
@@ -20,31 +20,31 @@ import { posName, posTaped } from './schematic-routing';
  * 2026-12-10: "the MASKING TAPE name should show up in red ink", "BIC pen").
  */
 export const taped = (prefix: string, id: string, label?: string): { label?: string; tape?: boolean } => {
-  let t = '';
-  try { t = String(JSON.parse(localStorage.getItem(`${prefix}.tapes`) || '{}')[id] ?? '').trim(); } catch { /* A private window has no localStorage. */ }
-  return t ? { label: t, tape: true } : { label };
+  let tapeName = '';
+  try { tapeName = String(JSON.parse(localStorage.getItem(`${prefix}.tapes`) || '{}')[id] ?? '').trim(); } catch { /* A private window has no localStorage. */ }
+  return tapeName ? { label: tapeName, tape: true } : { label };
 };
-/** Gives a knob control with its wiper between lo and hi. */
-export const pot = (key: string, v: number, lo = -60, hi = 10, unit = 'dB'): Ctl => ({ kind: 'pot', key, value: unit === 'dB' ? db(v) : `${typeof v === 'number' ? +v.toFixed(2) : v}${unit ? ` ${unit}` : ''}`, frac: frac(typeof v === 'number' ? v : lo, lo, hi) });
+/** Gives a knob control with its wiper between low and high. */
+export const pot = (key: string, setting: number, low = -60, high = 10, unit = 'dB'): Control => ({ kind: 'pot', key, value: unit === 'dB' ? decibelText(setting) : `${typeof setting === 'number' ? +setting.toFixed(2) : setting}${unit ? ` ${unit}` : ''}`, fraction: fraction(typeof setting === 'number' ? setting : low, low, high) });
 /** Gives a key control (TRUE = closed). */
-export const sw = (key: string, on: unknown): Ctl => ({ kind: 'sw', key, value: on ? 'TRUE' : 'FALSE', on: !!on });
+export const keySwitch = (key: string, on: unknown): Control => ({ kind: 'sw', key, value: on ? 'TRUE' : 'FALSE', on: !!on });
 /** Gives a selector control. */
-export const sel = (key: string, v: unknown): Ctl => ({ kind: 'sel', key, value: String(v ?? '—') });
+export const selector = (key: string, setting: unknown): Control => ({ kind: 'sel', key, value: String(setting ?? '—') });
 /** Gives a value that is read back. */
-export const val = (key: string, v: string): Ctl => ({ kind: 'val', key, value: v });
+export const readBack = (key: string, setting: string): Control => ({ kind: 'val', key, value: setting });
 
-/** Gives the FADERS rack: ten M470F, the M477 master, SUB 1-8 and the M479 AUX 1-4. */
-export function fadersMixer(d: J): Mixer {
-  const ch: J[] = d.channels ?? [];
-  const buses = rackBuses(d, true);
+/** Gives the FADERS rack: ten M470F, the M477 master, SUB 1-8 and the M479 `AUX` 1-4. */
+export function fadersMixer(answer: JsonObject): Mixer {
+  const channels: JsonObject[] = answer.channels ?? [];
+  const buses = rackBuses(answer, true);
   return {
     api: '/api/faders', head: 'FADERS · TEN M470F (1-8 MONO, 9-10 STEREO) · M477 MASTER · SUB 1-8 (TO THE SUMMING M473s) · M479 AUX 1-4', buses,
-    strips: ch.map((c) => ({
-      title: `CH ${c.ch}${c.stereo ? ' ST' : ''}`, label: c.label, flow: c.flow ?? '', body: `{ch: ${c.ch}}`, pan: 10,
-      ctls: [pot('sens_db', c.sens_db, -15, 15), sw(`filt ${c.filt_module ?? ''}`.trim(), c.filt), sw(`comp ${c.comp_module ?? ''}`.trim(), c.comp), pot('level_db', c.level_db), pot('pan', c.pan, -1, 1, ''), sw('on', c.on), sw('solo', c.solo)],
-      assign: [{ on: !!c.m1 }, { on: !!c.m2 }, ...(c.subs ?? []).map((v: boolean) => ({ on: !!v })),
-        ...(c.aux ?? []).map((a: J) => ({ on: !!a.on && a.level_db > -60, text: db(a.level_db), pre: !!a.pre }))],
-      dbfs: peak(c.dbfs),
+    strips: channels.map((channel) => ({
+      title: `CH ${channel.ch}${channel.stereo ? ' ST' : ''}`, label: channel.label, flow: channel.flow ?? '', body: `{ch: ${channel.ch}}`, pan: 10,
+      controls: [pot('sens_db', channel.sens_db, -15, 15), keySwitch(`filt ${channel.filt_module ?? ''}`.trim(), channel.filt), keySwitch(`comp ${channel.comp_module ?? ''}`.trim(), channel.comp), pot('level_db', channel.level_db), pot('pan', channel.pan, -1, 1, ''), keySwitch('on', channel.on), keySwitch('solo', channel.solo)],
+      assign: [{ on: !!channel.m1 }, { on: !!channel.m2 }, ...(channel.subs ?? []).map((assigned: boolean) => ({ on: !!assigned })),
+        ...(channel.aux ?? []).map((auxiliary: JsonObject) => ({ on: !!auxiliary.on && auxiliary.level_db > -60, text: decibelText(auxiliary.level_db), takenBeforeFader: !!auxiliary.pre }))],
+      dbfs: peak(channel.dbfs),
     })),
     foot: 'AUX SENDS: POST {ch, aux: 1…4, level_db?, pre?, on?}; EACH A PRE / POST SELECTOR (PRE TAPPED ABOVE THE LEVEL POT), THE LEVEL WRITTEN AT THE CROSSING.',
   };
@@ -52,20 +52,20 @@ export function fadersMixer(d: J): Mixer {
 
 /**
  * Gives the output buses of the faders: the M477 master (its two pairs), the SUB buses (`subs`: only for the M470Fs)
- * to the M473s of the SUMMING tab, and the four AUX buses through the M479 (each with its LEVEL and ON, after the sum).
+ * to the M473s of the SUMMING tab, and the four `AUX` buses through the M479 (each with its LEVEL and ON, after the sum).
  *
  * Why: the user asked for it (user, 2026-12-09: "master bus outputs are M477 and M479 now").
  */
-function rackBuses(d: J, subs: boolean): Bus[] {
-  const outs: J[] = d.outs ?? [];
-  const outOf = (bus: string, n: number) => outs.find((o) => o.bus === bus && o.n === n)?.flow;
-  const am: J[] = d.aux_masters ?? [];
+function rackBuses(answer: JsonObject, subs: boolean): Bus[] {
+  const outputs: JsonObject[] = answer.outs ?? [];
+  const outOf = (bus: string, busNumber: number) => outputs.find((output) => output.bus === bus && output.n === busNumber)?.flow;
+  const am: JsonObject[] = answer.aux_masters ?? [];
   return [
-    { name: 'M477 MASTER 1', flow: d.buses?.master?.flow, ctls: [], dbfs: peak(d.buses?.master?.dbfs) },
-    { name: 'M477 MASTER 2', flow: d.buses?.master?.flow, also: '(THE SAME MASTER, ITS 2ND PAIR)', ctls: [] },
-    ...(subs ? Array.from({ length: 8 }, (_, k) => ({ name: `SUB ${k + 1}`, flow: outOf('sub', k + 1) ?? `${d.buses?.sub?.flow ?? 'wbs-faders-sub'} CH ${k + 1}`, also: '→ SUMMING M473', ctls: [] as Ctl[], dbfs: peak(d.buses?.sub?.dbfs?.[k]) })) : []),
-    ...Array.from({ length: 8 }, (_, k) => ({ name: `M479 AUX ${k + 1}`, flow: outOf('aux', k + 1) ?? `${d.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${k + 1}`, body: `{aux_master: ${k + 1}}`,
-      ctls: [pot('level_db', am[k]?.level_db ?? 0), sw('on', am[k]?.on ?? true)], dbfs: peak(d.buses?.aux?.dbfs?.[k]) })),
+    { name: 'M477 MASTER 1', flow: answer.buses?.master?.flow, controls: [], dbfs: peak(answer.buses?.master?.dbfs) },
+    { name: 'M477 MASTER 2', flow: answer.buses?.master?.flow, also: '(THE SAME MASTER, ITS 2ND PAIR)', controls: [] },
+    ...(subs ? Array.from({ length: 8 }, (_, subIndex) => ({ name: `SUB ${subIndex + 1}`, flow: outOf('sub', subIndex + 1) ?? `${answer.buses?.sub?.flow ?? 'wbs-faders-sub'} CH ${subIndex + 1}`, also: '→ SUMMING M473', controls: [] as Control[], dbfs: peak(answer.buses?.sub?.dbfs?.[subIndex]) })) : []),
+    ...Array.from({ length: 8 }, (_, auxiliaryIndex) => ({ name: `M479 AUX ${auxiliaryIndex + 1}`, flow: outOf('aux', auxiliaryIndex + 1) ?? `${answer.buses?.aux?.flow ?? 'wbs-faders-aux'} CH ${auxiliaryIndex + 1}`, body: `{aux_master: ${auxiliaryIndex + 1}}`,
+      controls: [pot('level_db', am[auxiliaryIndex]?.level_db ?? 0), keySwitch('on', am[auxiliaryIndex]?.on ?? true)], dbfs: peak(answer.buses?.aux?.dbfs?.[auxiliaryIndex]) })),
   ];
 }
 
@@ -74,65 +74,65 @@ function rackBuses(d: J, subs: boolean): Bus[] {
  * network and back (user, 2026-12-09: "as direct as possible"). A flow sums in beside it at its FLOW input. The
  * groups go onto the M477 masters and the M479 auxes.
  */
-export function summingMixer(d: J): Mixer {
-  const g: J[] = d.groups ?? [];
+export function summingMixer(answer: JsonObject): Mixer {
+  const groups: JsonObject[] = answer.groups ?? [];
   return {
-    api: '/api/faders', head: 'SUMMING · EIGHT M473 SUB GROUPS · ONTO THE M477 MASTER AND THE M479 AUX 1-4', buses: rackBuses(d, false),
-    strips: g.map((x) => ({
-      title: `M473 ${x.group}`, label: x.flow ? x.label : '', src: `SUB ${x.group}`, body: `{group: ${x.group}}`,
-      ctls: [{ ...val('+ flow', cut(x.flow || '—', 18)), feed: !!x.flow }, pot('level_db', x.level_db), sw('on', x.on)],
-      assign: [{ on: !!x.m1 }, { on: !!x.m2 }, ...(x.aux ?? []).map((a: J) => ({ on: !!a.on && a.level_db > -60, text: db(a.level_db), pre: !!a.pre }))],
-      dbfs: peak(x.dbfs),
+    api: '/api/faders', head: 'SUMMING · EIGHT M473 SUB GROUPS · ONTO THE M477 MASTER AND THE M479 AUX 1-4', buses: rackBuses(answer, false),
+    strips: groups.map((group) => ({
+      title: `M473 ${group.group}`, label: group.flow ? group.label : '', source: `SUB ${group.group}`, body: `{group: ${group.group}}`,
+      controls: [{ ...readBack('+ flow', cut(group.flow || '—', 18)), feed: !!group.flow }, pot('level_db', group.level_db), keySwitch('on', group.on)],
+      assign: [{ on: !!group.m1 }, { on: !!group.m2 }, ...(group.aux ?? []).map((auxiliary: JsonObject) => ({ on: !!auxiliary.on && auxiliary.level_db > -60, text: decibelText(auxiliary.level_db), takenBeforeFader: !!auxiliary.pre }))],
+      dbfs: peak(group.dbfs),
     })),
     foot: 'M473 n IS WIRED STRAIGHT FROM SUB n (NEVER OVER THE NETWORK); + FLOW SUMS IN ANY FLOW OF ANY WIDTH BESIDE IT (THE PLACEMENT\'S MIX, A PRE-MIX BUS); M1 · M2 FOLD IT TO STEREO (ITU) ONTO THE MASTERS; ITS AUX SENDS OFF ITS MONO SUM.',
   };
 }
 
 /** Gives the PRE-MIX rack: two M457 4×2 pre-mixers and the M457A master A · B. */
-export function premixMixer(d: J): Mixer {
-  const mixers: J[] = Object.values(d.mixers ?? {});
+export function premixMixer(answer: JsonObject): Mixer {
+  const mixers: JsonObject[] = Object.values(answer.mixers ?? {});
   const strips: Strip[] = [];
-  for (const mx of mixers) {
-    (mx.inputs ?? []).forEach((i: J, k: number) => strips.push({
-      title: `${mx.id} IN ${k + 1}`, ...taped('xtm.premix', `${mx.id}.${k + 1}`, i.label), flow: i.flow ?? '', body: `{id: "${mx.id}", input: ${k + 1}}`,
-      ctls: [pot('sens_db', i.sens_db, -15, 15), pot('level_db', i.level_db)], assign: [{ on: !!i.a }, { on: !!i.b }], dbfs: peak(i.dbfs),
+  for (const premixer of mixers) {
+    (premixer.inputs ?? []).forEach((input: JsonObject, inputIndex: number) => strips.push({
+      title: `${premixer.id} IN ${inputIndex + 1}`, ...taped('xtm.premix', `${premixer.id}.${inputIndex + 1}`, input.label), flow: input.flow ?? '', body: `{id: "${premixer.id}", input: ${inputIndex + 1}}`,
+      controls: [pot('sens_db', input.sens_db, -15, 15), pot('level_db', input.level_db)], assign: [{ on: !!input.a }, { on: !!input.b }], dbfs: peak(input.dbfs),
     }));
   }
-  const m = d.master ?? {};
-  const bus = (k: 'a' | 'b'): Bus => ({
-    name: `BUS ${k.toUpperCase()}`, flow: m[k]?.out_flow, also: mixers.map((mx) => mx[`out_${k}`]).join(' · '), body: `{id: "M457A", ch: "${k}"}`,
-    ctls: [sel('source', m[k]?.source === 'ext' ? `EXT` : 'MIX'), pot('level_db', m[k]?.level_db ?? 0)], dbfs: peak(m[k]?.dbfs),
+  const master = answer.master ?? {};
+  const bus = (busLetter: 'a' | 'b'): Bus => ({
+    name: `BUS ${busLetter.toUpperCase()}`, flow: master[busLetter]?.out_flow, also: mixers.map((premixer) => premixer[`out_${busLetter}`]).join(' · '), body: `{id: "M457A", ch: "${busLetter}"}`,
+    controls: [selector('source', master[busLetter]?.source === 'ext' ? `EXT` : 'MIX'), pot('level_db', master[busLetter]?.level_db ?? 0)], dbfs: peak(master[busLetter]?.dbfs),
   });
   return { api: '/api/premix', head: 'PRE-MIX · TWO M457 4×2 PRE-MIXERS · M457A MASTER A · B', strips, buses: [bus('a'), bus('b')],
     foot: 'EACH M457 ALSO OFFERS ITS OWN A · B (THE SECOND LINE AT EACH MASTER). M457A SOURCE EXT: POST {id:"M457A", ch, ext: flow}.' };
 }
 
 /** Gives the AUTOFADER rack: the POD16 stereo audio faders (P160). */
-export function podsMixer(d: J): Mixer {
-  const pods: J[] = Object.values(d.pods ?? {});
+export function podsMixer(answer: JsonObject): Mixer {
+  const pods: JsonObject[] = Object.values(answer.pods ?? {});
   return {
     api: '/api/pods', head: 'AUTOFADER · POD16 STEREO AUDIO FADERS (P160): IN 1 ⇄ IN 2, DUCKED BY A KEY', buses: [],
-    strips: pods.map((p) => ({
-      title: p.id, ...taped('xtm.p160', p.id, p.in1_label), flow: p.in1 ?? '', body: `{id: "${p.id}"}`, out: p.out_flow, dbfs: peak(p.out_dbfs),
-      ctls: [{ ...val('in2', cut(p.in2 || '—', 18)), feed: !!p.in2 }, sel('mode', p.mode), sw('manual', p.manual), sel('select', p.select),
-        { kind: 'pot', key: 'fader', value: p.fader === null || p.fader === undefined ? 'AUTO' : String(+(+p.fader).toFixed(2)), frac: p.fader ?? 0.5 },
-        pot('time_s', p.time_s, 0, 5, 's'), sw('duck', p.duck), { ...val('duck_in', cut(p.duck_in || '—', 18)), feed: !!p.duck_in }],
+    strips: pods.map((pod) => ({
+      title: pod.id, ...taped('xtm.p160', pod.id, pod.in1_label), flow: pod.in1 ?? '', body: `{id: "${pod.id}"}`, out: pod.out_flow, dbfs: peak(pod.out_dbfs),
+      controls: [{ ...readBack('in2', cut(pod.in2 || '—', 18)), feed: !!pod.in2 }, selector('mode', pod.mode), keySwitch('manual', pod.manual), selector('select', pod.select),
+        { kind: 'pot', key: 'fader', value: pod.fader === null || pod.fader === undefined ? 'AUTO' : String(+(+pod.fader).toFixed(2)), fraction: pod.fader ?? 0.5 },
+        pot('time_s', pod.time_s, 0, 5, 's'), keySwitch('duck', pod.duck), { ...readBack('duck_in', cut(pod.duck_in || '—', 18)), feed: !!pod.duck_in }],
     })),
     foot: 'IN 2 AND THE DUCK KEY ARE FLOWS TOO: POST {id, in2: flow} · {id, duck_in: flow}. FADER NULL = THE AUTOMATIC FADE.',
   };
 }
 
 /** Gives the A566 automatic mixer rack. */
-export function a566Mixer(d: J): Mixer {
-  const ch: J[] = d.channels ?? [];
+export function a566Mixer(answer: JsonObject): Mixer {
+  const channels: JsonObject[] = answer.channels ?? [];
   return {
-    api: '/api/a566', head: `A566 AUTOMATIC MIXER · gᵢ = wᵢLᵢ / ΣwL · GROUPS A B C · HOLD ${d.hold ? 'ON' : 'OFF'} (POST {hold})`,
-    strips: ch.map((c) => ({
-      title: `${c.ch} ${c.name}`, ...taped('xtm.a566', String(c.ch), c.label), flow: c.flow ?? '', body: `{ch: ${c.ch}}`,
-      ctls: [pot('sens_db', c.sens_db, -15, 15), pot('weight_db', c.weight_db, -15, 15), pot('focus', c.focus, 0, 1, ''), sw('mute', c.mute), sw('auto', c.auto), sel('group', c.group), pot('duck_db', c.duck_db, -40, 0), val('gain', db(c.gain_db))],
-      assign: (c.buses ?? []).map((v: boolean) => ({ on: !!v })), dbfs: c.dbfs,
+    api: '/api/a566', head: `A566 AUTOMATIC MIXER · gᵢ = wᵢLᵢ / ΣwL · GROUPS A B C · HOLD ${answer.hold ? 'ON' : 'OFF'} (POST {hold})`,
+    strips: channels.map((channel) => ({
+      title: `${channel.ch} ${channel.name}`, ...taped('xtm.a566', String(channel.ch), channel.label), flow: channel.flow ?? '', body: `{ch: ${channel.ch}}`,
+      controls: [pot('sens_db', channel.sens_db, -15, 15), pot('weight_db', channel.weight_db, -15, 15), pot('focus', channel.focus, 0, 1, ''), keySwitch('mute', channel.mute), keySwitch('auto', channel.auto), selector('group', channel.group), pot('duck_db', channel.duck_db, -40, 0), readBack('gain', decibelText(channel.gain_db))],
+      assign: (channel.buses ?? []).map((assigned: boolean) => ({ on: !!assigned })), dbfs: channel.dbfs,
     })),
-    buses: (d.buses ?? []).map((b: J, k: number) => ({ name: `BUS ${k + 1}`, flow: b.flow, body: `{bus: ${k + 1}}`, ctls: [pot('out_db', b.out_db, -60, 10)], dbfs: b.dbfs })),
+    buses: (answer.buses ?? []).map((bus: JsonObject, busIndex: number) => ({ name: `BUS ${busIndex + 1}`, flow: bus.flow, body: `{bus: ${busIndex + 1}}`, controls: [pot('out_db', bus.out_db, -60, 10)], dbfs: bus.dbfs })),
   };
 }
 
@@ -144,57 +144,57 @@ export function a566Mixer(d: J): Mixer {
  * Why: the user asked for it (user, 2026-12-09: "there are no pages in the schematic of the dynamics and filters and
  * reverb").
  */
-export function insertsMixer(cat: string, title: string, d: J | null): Mixer {
-  const mods: J[] = (d?.modules ?? []).filter((m: J) => m.category === cat);
-  const ids = new Set(mods.map((m) => m.id));
-  const racks: J[] = Object.values(d?.racks ?? {}).filter((r: any) => ids.has(r.module)) as J[];
-  const ctl = (k: string, v: unknown): Ctl => (typeof v === 'boolean' ? sw(k, v) : typeof v === 'number' ? val(k, `${+v.toFixed(2)}`) : sel(k, v));
-  const strips: Strip[] = racks.map((r) => ({
-    title: r.id, label: r.source_label || mods.find((m) => m.id === r.module)?.name, flow: r.source ?? '', body: `{id: "${r.id}"}`,
-    out: r.out_flow, dbfs: peak(r.out_dbfs),
-    ctls: [sw('on', r.on), ...Object.entries(r.settings ?? {}).slice(0, 12).map(([k, v]) => ctl(k, v)), ...(r.keyed ? [{ ...val('key', cut(r.key_label || r.key || '—', 18)), feed: true }] : [])],
+export function insertsMixer(category: string, title: string, answer: JsonObject | null): Mixer {
+  const mods: JsonObject[] = (answer?.modules ?? []).filter((module: JsonObject) => module.category === category);
+  const ids = new Set(mods.map((module) => module.id));
+  const racks: JsonObject[] = Object.values(answer?.racks ?? {}).filter((rack: any) => ids.has(rack.module)) as JsonObject[];
+  const settingControl = (settingKey: string, setting: unknown): Control => (typeof setting === 'boolean' ? keySwitch(settingKey, setting) : typeof setting === 'number' ? readBack(settingKey, `${+setting.toFixed(2)}`) : selector(settingKey, setting));
+  const strips: Strip[] = racks.map((rack) => ({
+    title: rack.id, label: rack.source_label || mods.find((module) => module.id === rack.module)?.name, flow: rack.source ?? '', body: `{id: "${rack.id}"}`,
+    out: rack.out_flow, dbfs: peak(rack.out_dbfs),
+    controls: [keySwitch('on', rack.on), ...Object.entries(rack.settings ?? {}).slice(0, 12).map(([settingKey, setting]) => settingControl(settingKey, setting)), ...(rack.keyed ? [{ ...readBack('key', cut(rack.key_label || rack.key || '—', 18)), feed: true }] : [])],
   }));
-  const waiting = mods.filter((m) => !racks.some((r) => r.module === m.id)).map((m) => ({
-    title: m.id, label: `${m.name} (${m.year})`, flow: '', body: `{id: "${m.id}"}`, ctls: [val('source', 'NONE YET')],
+  const waiting = mods.filter((module) => !racks.some((rack) => rack.module === module.id)).map((module) => ({
+    title: module.id, label: `${module.name} (${module.year})`, flow: '', body: `{id: "${module.id}"}`, controls: [readBack('source', 'NONE YET')],
   }));
   return { api: '/api/racks', head: `${title} · INSERTS ON THE ROUTER'S INPUTS (POST /api/racks {id, source, settings})`, buses: [], strips: [...strips, ...waiting],
     foot: 'EACH INSERT READS ITS SOURCE FLOW AND WRITES ITS OWN OUT FLOW (THE SOURCE\'S NAME .PROCESSED); ITS DSP IS PLUGIN-CORE (wbs-insert-dsp), THE SAME IN THE TAP, THE PLUGINS AND THE PAGE.' };
 }
 
-/** Gives the RECORDER (SPROCKETS / MAG WRITER): one M411 for each track, with its input, gain, scratch and ARM, into the files. */
-export function recorderMixer(d: J | null): Mixer {
-  const t: J[] = d?.tracks ?? Array.from({ length: 8 }, (_, k) => ({ n: k + 1 }));
+/** Gives the RECORDER (SPROCKETS / `MAG` WRITER): one M411 for each track, with its input, gain, scratch and ARM, into the files. */
+export function recorderMixer(answer: JsonObject | null): Mixer {
+  const tracks: JsonObject[] = answer?.tracks ?? Array.from({ length: 8 }, (_, trackIndex) => ({ n: trackIndex + 1 }));
   return {
-    api: '/api/sprockets', head: `RECORDER · ${t.length} M411 TRACKS → ${d?.flow ?? 'THE FILES'} · ARMED TRACKS WRITE THE FILES WHILE RECORDING`, buses: [],
-    strips: t.map((x) => ({
-      title: `M411 TRK ${x.n}`, ...taped('xtm.sprockets', `TRK${x.n}`, x.label || ''), flow: x.flow ?? '', body: `{track: ${x.n}}`, dbfs: peak(x.dbfs),
-      ctls: [sel('ch', x.ch ? `CH ${x.ch}` : 'SUM'), pot('gain_db', x.gain_db ?? 0, -20, 20), sw('scratch', x.scratch), sw('arm', x.arm)],
+    api: '/api/sprockets', head: `RECORDER · ${tracks.length} M411 TRACKS → ${answer?.flow ?? 'THE FILES'} · ARMED TRACKS WRITE THE FILES WHILE RECORDING`, buses: [],
+    strips: tracks.map((track) => ({
+      title: `M411 TRK ${track.n}`, ...taped('xtm.sprockets', `TRK${track.n}`, track.label || ''), flow: track.flow ?? '', body: `{track: ${track.n}}`, dbfs: peak(track.dbfs),
+      controls: [selector('ch', track.ch ? `CH ${track.ch}` : 'SUM'), pot('gain_db', track.gain_db ?? 0, -20, 20), keySwitch('scratch', track.scratch), keySwitch('arm', track.arm)],
     })),
     foot: 'POST /api/sprockets {track, flow?, ch?, gain_db?, arm?, scratch?}. THE RECORD HEAD WRITES WAV FILES INTO THE BIN, A FOLDER A DAY.',
   };
 }
 
 /** Gives the STAGE and each place and sport: sixteen positions. The location (x, y) of each is its pan. Then its level and its masters. */
-export function placeMixer(name: string, api: string, d: J | null): Mixer {
+export function placeMixer(name: string, api: string, answer: JsonObject | null): Mixer {
   // No answer from the TAP (a TAP built before this place): draw it from its defaults, never a blank sheet (user,
   // 2026-12-08: "empty pages mean nothing to me"). The defaults are sixteen positions on a ring and one stereo master.
-  const none = !d?.positions?.length;
-  if (none) d = { positions: Array.from({ length: 16 }, (_, i) => ({ n: i + 1, flow: '', x: +Math.sin((i / 16) * 2 * Math.PI).toFixed(2), y: +Math.cos((i / 16) * 2 * Math.PI).toFixed(2), level_db: 0, on: true })),
+  const none = !answer?.positions?.length;
+  if (none) answer = { positions: Array.from({ length: 16 }, (_, positionIndex) => ({ n: positionIndex + 1, flow: '', x: +Math.sin((positionIndex / 16) * 2 * Math.PI).toFixed(2), y: +Math.cos((positionIndex / 16) * 2 * Math.PI).toFixed(2), level_db: 0, on: true })),
     master: { n: 1, out_flow: `wbs-${api.replace('/api/', '')}-mix`, channels: 2, format: '2.0', master_db: 0 } };
-  d = d!;
-  const pos: J[] = d.positions ?? [];
-  const masters: J[] = d.masters ?? (d.master ? [d.master] : []);
-  const late = pos.some((p) => (p.delay_ms ?? 0) > 0);
+  answer = answer!;
+  const positions: JsonObject[] = answer.positions ?? [];
+  const masters: JsonObject[] = answer.masters ?? (answer.master ? [answer.master] : []);
+  const late = positions.some((position) => (position.delay_ms ?? 0) > 0);
   return {
     api, head: `${name} · SIXTEEN POSITIONS: WHERE IT STANDS = PAN, HOW TALL = LEVEL · ${masters.length > 1 ? `${masters.length} M477 MASTERS` : 'M477 MASTER'}`,
-    strips: pos.map((p) => ({
-      title: `POS ${p.n}`, label: ((n) => (n === `POS ${p.n}` ? '' : n))(posName(api.replace('/api/', ''), p)), tape: posTaped(api.replace('/api/', ''), p.n), flow: p.flow ?? '', body: `{n: ${p.n}}`, dbfs: peak(p.dbfs),
-      ctls: [pot('x', p.x, -1, 1, ''), pot('y', p.y, d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1, ''), pot('level_db', p.level_db),
-        { kind: 'meter', key: 'dbfs', value: peak(p.dbfs) > -100 ? `${peak(p.dbfs).toFixed(0)} dBFS` : '' }, sw('on', p.on), ...(late ? [val('delay', `${p.delay_ms} ms`)] : [])],
-      assign: masters.map(() => ({ on: !!p.on && p.level_db > -60 })),
+    strips: positions.map((position) => ({
+      title: `POS ${position.n}`, label: ((positionName) => (positionName === `POS ${position.n}` ? '' : positionName))(positionName(api.replace('/api/', ''), position)), tape: positionTaped(api.replace('/api/', ''), position.n), flow: position.flow ?? '', body: `{n: ${position.n}}`, dbfs: peak(position.dbfs),
+      controls: [pot('x', position.x, -1, 1, ''), pot('y', position.y, answer.y_range?.[0] ?? 0, answer.y_range?.[1] ?? 1, ''), pot('level_db', position.level_db),
+        { kind: 'meter', key: 'dbfs', value: peak(position.dbfs) > -100 ? `${peak(position.dbfs).toFixed(0)} dBFS` : '' }, keySwitch('on', position.on), ...(late ? [readBack('delay', `${position.delay_ms} ms`)] : [])],
+      assign: masters.map(() => ({ on: !!position.on && position.level_db > -60 })),
     })),
-    buses: masters.map((m, k) => ({ name: `MASTER ${m.n ?? k + 1}`, flow: m.out_flow, also: `${m.channels} CH`, body: `{master: ${m.n ?? 1}}`, ctls: [sel('format', m.format), pot('master_db', m.master_db)], dbfs: peak(m.out_dbfs) })),
-    map: { name, yr: none ? [-1, 1] : [d.y_range?.[0] ?? 0, d.y_range?.[1] ?? 1], pos: pos.map((p) => ({ n: p.n, x: +p.x || 0, y: +p.y || 0, on: !!p.on, patched: !!p.flow, name: posName(api.replace('/api/', ''), p), tape: posTaped(api.replace('/api/', ''), p.n), dbfs: p.dbfs === undefined ? undefined : peak(p.dbfs), level_db: typeof p.level_db === 'number' ? p.level_db : undefined, ms: typeof p.delay_ms === 'number' ? p.delay_ms : undefined })) },
+    buses: masters.map((master, masterIndex) => ({ name: `MASTER ${master.n ?? masterIndex + 1}`, flow: master.out_flow, also: `${master.channels} CH`, body: `{master: ${master.n ?? 1}}`, controls: [selector('format', master.format), pot('master_db', master.master_db)], dbfs: peak(master.out_dbfs) })),
+    map: { name, depthRange: none ? [-1, 1] : [answer.y_range?.[0] ?? 0, answer.y_range?.[1] ?? 1], positions: positions.map((position) => ({ positionNumber: position.n, across: +position.x || 0, depth: +position.y || 0, on: !!position.on, patched: !!position.flow, name: positionName(api.replace('/api/', ''), position), tape: positionTaped(api.replace('/api/', ''), position.n), dbfs: position.dbfs === undefined ? undefined : peak(position.dbfs), levelDecibels: typeof position.level_db === 'number' ? position.level_db : undefined, delayMilliseconds: typeof position.delay_ms === 'number' ? position.delay_ms : undefined })) },
     foot: `EVERY POSITION IS SUMMED TO MONO, PANNED BY WHERE IT STANDS INTO THE MASTER'S FORMAT (2.0 / 4.0 / 5.1).${none ? ' NO REPLY FROM THE TAP AT ' + api + ': DRAWN FROM ITS DEFAULTS (REBUILD THE TAP).' : ''}`,
   };
 }
