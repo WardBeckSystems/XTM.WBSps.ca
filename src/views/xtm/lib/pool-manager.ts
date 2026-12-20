@@ -755,7 +755,10 @@ export function buildPoolManager(win: HTMLElement, choices: DotChoice[], current
     }
     // the P: the masters in its bowl
     el('path', { d: L.pShape.d, class: 'pool-p' }, svg);
-    el('text', { x: L.pShape.x + 4, y: L.pShape.y - 8, class: 'pool-p-name' }, svg).textContent = 'P';
+    // the P is for PROGRAM audio (user, 2026-12-20: "the P is for PROGRAM audio"): the letter, then its word
+    const programName = el('text', { x: L.pShape.x + 4, y: L.pShape.y - 8, class: 'pool-p-name' }, svg);
+    programName.textContent = 'P';
+    el('tspan', { dx: 8, class: 'pool-p-word' }, programName).textContent = 'PROGRAM AUDIO';
     // the same group in two regions: joined
     const byFam = new Map<string, Bubble[]>();
     for (const b of L.bubbles) byFam.set(b.fam, [...(byFam.get(b.fam) ?? []), b]);

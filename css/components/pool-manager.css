@@ -44,6 +44,7 @@
 /* the P that holds the masters (the buses' block) */
 .pool-p { fill: var(--pool-box); stroke: var(--pool-sub); stroke-width: 2; }
 .pool-p-name { fill: var(--pool-ink); font-size: 28px; font-weight: 900; }
+.pool-p-word { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
 /* the stopped flows: an octagon round all of them, a small one round each (a click opens its module) */
 .pool-oct { stroke-dasharray: 6 4; }
 .pool-stop-ring { fill: none; stroke: #e0402a; stroke-width: 1.2; pointer-events: none; }
