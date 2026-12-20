@@ -11,6 +11,7 @@
  * Used by: set.ts.
  */
 import { measure, textPic, type HeldText } from './glow-pics';
+import { shows } from './layers';
 
 /** The name of a column to write: its usual location (centred, its foot at y) and the top of the column that it names. */
 export interface Label {
@@ -40,6 +41,8 @@ function sizeOf(text: string, font: string, pixelRatio: number): [number, number
 
 /** Draws the arrow from a name that moved to its item, and a dark plate under the name, so that you can read it over the floor. */
 function arrow(context: CanvasRenderingContext2D, box: Box, label: Label, pixelRatio: number): void {
+  // ARROWS off (layers.ts): the name keeps its plate, without the line to its item
+  if (!shows('arr')) { context.fillStyle = 'rgba(0,0,0,0.55)'; context.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); return; }
   const edgeHorizontal = Math.max(box[0], Math.min(box[2], label.anchorHorizontal)), edgeVertical = Math.max(box[1], Math.min(box[3], label.anchorVertical));
   const angle = Math.atan2(label.anchorVertical - edgeVertical, label.anchorHorizontal - edgeHorizontal), headLength = 6 * pixelRatio;
   context.strokeStyle = label.fill; context.fillStyle = label.fill; context.lineWidth = pixelRatio;

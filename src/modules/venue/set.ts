@@ -34,6 +34,7 @@ import type { GearStore } from './editor';
 import { names as faderTapes } from '../../../Faders.WBSps.ca/web/M470F';
 import { floorNames, labelsNear, labelsOut, type Box, type Label } from './set-labels';
 import { glowBox, held, textPic, written, type TextBox } from './glow-pics';
+import { drawWallOnSet } from './wall-clock';
 
 /** A point in metres: [X across, Y up, Z ahead]. */
 export type V3 = [number, number, number];
@@ -311,6 +312,15 @@ export class PlaceSet {
       g.drawImage(this.floor.cv, 0, 0); g.restore();
       floorTexts = this.floor.texts;
     }
+    // The wall clock and the two timers, hung in the world past the R speaker (wall-clock.ts drawWallOnSet; user,
+    // 2026-12-20: "the clock and count up and count down timers should be a part of the set in 3d space"): drawn first,
+    // so all that stands in front of it covers it, and its box is kept clear of the names.
+    const wall = this.wallPlace();
+    const wallBox = wall && this.cam(wall.at)[2] > 0 ? (() => {
+      const [centreHorizontal, centreVertical] = this.P(wall.at), diameter = Math.max(44 * dpr, Math.min(H * 0.35, wall.metres * this.ppm(wall.at)));
+      // (the theme sets the clock's colours on the hidden HTML (HyperText Markup Language) wall: theme files, body.theme-* .vn-wall)
+      return drawWallOnSet(g, this.cv.parentElement?.querySelector('.vn-wall') ?? this.cv, centreHorizontal, centreVertical - diameter / 2, diameter);
+    })() : null;
     // The names of the speakers, the zones and the gear are written last, when all are known (set-labels.ts).
     const spkNames: Label[] = [], zoneNames: Label[] = [], gearSay: GearSay = { labels: [], names: [] };
 
@@ -391,7 +401,9 @@ export class PlaceSet {
     }
     // All names, none over another: what the floor says stays, then the gear, the speakers, the columns, and the rest.
     const boxes: Box[] = floorTexts.map((t) => [t.x0, t.y0, t.x1, t.y1]);
-    const texts = written(() => {
+    if (wallBox) boxes.push(wallBox);
+    // LABELS off (layers.ts): no names on the set, only the words of the floor
+    const texts = !shows('lbl') ? [] : written(() => {
       labelsNear(g, 'gear', gearSay.labels, dpr, W, H, boxes);
       labelsNear(g, 'speakers', spkNames, dpr, W, H, boxes);
       labelsOut(g, labels, dpr, W, H, boxes);
@@ -407,6 +419,24 @@ export class PlaceSet {
       if (h && say) textPic(g, say, h.bx, h.by + h.ry + 3 * dpr, font(h.rx * 0.8), c.pick, 'top');
     }
     this.place.drawOver?.(d, W, H);
+  }
+
+  /**
+   * Where the wall clock hangs: its centre in the world and its size in metres. Past the R speaker on the line from L
+   * to R, a third of their spacing out and a tenth of it up, as wide as a seventh of it; with no L and R, beside the
+   * right edge of the place, high over its middle.
+   */
+  private wallPlace(): { at: V3; metres: number } | null {
+    const speakers = this.place.speakers(this.c.state.master.format), named = (name: string) => speakers.find((speaker) => speaker[0] === name);
+    const left = named('L'), right = named('R');
+    if (left && right) {
+      const across = right[1] - left[1], deep = right[3] - left[3], spacing = Math.hypot(across, deep);
+      if (spacing > 0) return { at: [right[1] + (across / spacing) * spacing * 0.3, right[2] + spacing * 0.1, right[3] + (deep / spacing) * spacing * 0.3], metres: spacing * 0.14 };
+    }
+    if (!this.place.fit.length) return null;
+    const horizontals = this.place.fit.map((point) => point[0]), depths = this.place.fit.map((point) => point[2]);
+    const widest = Math.max(...horizontals) - Math.min(...horizontals);
+    return { at: [Math.max(...horizontals) + widest * 0.1, this.place.hmax * 1.5, (Math.min(...depths) + Math.max(...depths)) / 2], metres: Math.max(1, widest * 0.1) };
   }
 
   /** Gives the canvas its accessible name: the place, and the whole name of each item of gear (a label can be short: ANN 1). */

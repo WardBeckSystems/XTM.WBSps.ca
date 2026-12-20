@@ -82,7 +82,8 @@ html.xtm-place-demo .vn-demo { box-shadow: 0 0 0 2px #22c55e, 0 0 10px #22c55e; 
 
 /* The wall of the event space (wall-clock.ts): the time of day on a clock in the theme's look, and UDT-A / UDT-B
    (user, 2026-12-17). Each theme file may set the --vn-clock-* tokens; these are the defaults. */
-.vn-wall { position: absolute; top: 10px; right: 14px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; pointer-events: none;
+/* (drawn in the set itself now, wall-clock.ts drawWallOnSet: this one only keeps the timers polled, unseen) */
+.vn-wall { visibility: hidden; position: absolute; top: 10px; right: 14px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; pointer-events: none;
   font: 800 0.95rem/1 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--wbs-ink, #e6eaee); }
 .vn-ck { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .vn-wall .vn-ck-face { width: 96px !important; height: 96px !important; flex: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45)); }

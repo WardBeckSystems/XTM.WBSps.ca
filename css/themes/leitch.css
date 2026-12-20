@@ -768,8 +768,9 @@ body.theme-leitch text.wbs-frame-green { fill: #b9bec5; }
 body.theme-leitch .vn-wall { --vn-clock-rim: #c9ced4; --vn-clock-face: #0b0c0e; --vn-clock-tick: #eef2f6; --vn-clock-hand: #f4f6f8; --vn-clock-sec: #ff2a1f; --vn-clock-digit: #ff2a1f; }
 
 /* ═════ very big CHUNKY metal (user, 2026-12-19, the CSD-5300: "very big CHUNKY metal", "rich blue") ═════ */
-/* every module a rich blue panel in a thick polished chrome frame: 20 px rails either side, 18 px top and bottom, the
-   chrome of the CSD-5300's ears (driver.ts stcSdChromeH / stcSdChromeV), a dark line where the blue meets the metal */
+/* every module a rich blue panel in a thick polished chrome frame: 10 px rails either side (half the first 20 px: user,
+   2026-12-20: "1/2 the thickness of the vertical leitch metal"), 18 px top and bottom, the chrome of the CSD-5300's
+   ears (driver.ts stcSdChromeH / stcSdChromeV), a dark line where the blue meets the metal */
 body.theme-leitch {
   --leitch-chrome-v: linear-gradient(90deg, #e8edf3 0%, #9fa8b4 28%, #f5f8fc 52%, #69717c 78%, #d4dce5 100%);
   --leitch-chrome-h: linear-gradient(180deg, #f7f9fc 0%, #c6cdd6 18%, #5d646e 38%, #eef3f8 56%, #9aa3af 80%, #3c4148 100%);
@@ -780,13 +781,13 @@ body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leit
     var(--wbs-screw-b, var(--wbs-screw)) center bottom 4px / 11px 11px no-repeat,
     var(--leitch-chrome-h) left top / 100% 18px no-repeat,
     var(--leitch-chrome-h) left bottom / 100% 18px no-repeat,
-    var(--leitch-chrome-v) left top / 20px 100% no-repeat,
-    var(--leitch-chrome-v) right top / 20px 100% no-repeat,
+    var(--leitch-chrome-v) left top / 10px 100% no-repeat,
+    var(--leitch-chrome-v) right top / 10px 100% no-repeat,
     var(--wbs-plate);
   box-shadow: inset 0 0 0 1px #2f343a, inset 0 0 0 2px #f7f9fc66, inset 20px 18px 0 -18px var(--leitch-line), inset -20px -18px 0 -18px var(--leitch-line), inset 22px 20px 6px -18px #0007, inset -22px -20px 6px -18px #0005;
 }
-body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod { padding: 22px 24px 36px; }
-body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 44px; }
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-mod { padding: 22px 14px 36px; }
+body.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch.theme-leitch .wbs-spacer { width: 24px; }
 
 /* The dial faces say LEITCH CLOCKS, not WBS (user, 2026-12-19: "the WBS logo should not be there", "it should be
    LEITCH", "LEITCH CLOCKS"): the WBS cartouche off, the LEITCH wordmark and CLOCKS on (skins/wbs/face-logo.ts) */

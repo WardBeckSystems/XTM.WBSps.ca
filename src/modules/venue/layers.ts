@@ -10,19 +10,24 @@
  *   OUTPUTS    The speakers of the format and the zones of the PA (Public Address).
  *   INTERCOM   The M7880 line panels and the headsets (beltpacks) around the field.
  *   TURRETS    The M7886 announcer turrets, each with its headset.
+ *   LABELS     The names on the set: the columns, the speakers, the zones, the gear (the words of the floor stay).
+ *   ARROWS     The arrows from a name that moved out of the crowd to its item (user, 2026-12-20: "labels on and off.
+ *              and arrows on off").
  *
  * Why a separate file: the set, the faces and the intercom gear all ask if a layer shows. Used by: view.ts, set.ts,
  * faces.ts and coms-gear.ts.
  */
 
 /** One layer. */
-export type Layer = 'ch' | 'out' | 'ic' | 'tur';
+export type Layer = 'ch' | 'out' | 'ic' | 'tur' | 'lbl' | 'arr';
 /** The layers: [key, name, tooltip]. */
 export const LAYERS: [Layer, string, string][] = [
   ['ch', 'CHANNELS', 'the channels: every position, its column and what stands there'],
   ['out', 'OUTPUTS', 'the outputs: the speakers of the format and the PA\'s zones'],
   ['ic', 'INTERCOM', 'the intercom: the M7880 panels and the headsets'],
   ['tur', 'TURRETS', 'the M7886 announcer turrets and their headsets'],
+  ['lbl', 'LABELS', 'the names on the set: the columns, the speakers, the zones and the gear'],
+  ['arr', 'ARROWS', 'the arrows from a name that moved out of the crowd to its item'],
 ];
 
 /** The localStorage key of the layers that are off. */
@@ -40,7 +45,7 @@ export function toggle(layer: Layer): void {
   document.querySelectorAll<HTMLElement>(`[data-vn-layer="${layer}"]`).forEach((key) => { key.classList.toggle('lit', shows(layer)); key.setAttribute('aria-pressed', String(shows(layer))); });
 }
 
-/** Gives the four layer keys. Why: the M456 face puts them in its foot. */
+/** Gives the layer keys. Why: the M456 face puts them in its foot. */
 export const layersHtml = (): string => `<div class="vn-layers" role="group" aria-label="What the place shows">${LAYERS.map(([layer, name, meaning]) =>
   `<button type="button" class="vn-layer${shows(layer) ? ' lit' : ''}" data-vn-layer="${layer}" aria-pressed="${shows(layer)}" title="${name}: ${meaning}. Lit while shown"><i></i><b>${name}</b></button>`).join('')}</div>`;
 
