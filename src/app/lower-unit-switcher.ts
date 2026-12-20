@@ -244,7 +244,7 @@ export function popOutUrl(stage: HTMLElement, only: [number, number, number] | n
   return `${location.pathname}?popout${part}${label}#${mode}${skin ? `/${skin}` : ''}`;
 }
 
-export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
+export type LowerUnitMode = 'loudness' | 'monitoring' | 'ifb' | 'loudspeakers' | 'crossover' | 'cinema' | 'nielsen' | 'presence' | 'data' | 'pipeline' | 'filters' | 'compressor' | 'echo' | 'longdelay' | 'trim' | 'shuffler' | 'level' | 'reverb' | 'cld' | 'anc' | 'ndi' | 'mxlexplorer' | 'nmosexplorer' | 'signalmap' | 'webrtc' | 'codec' | 'streamdeck' | 'rpc' | 'obs' | 'p160' | 'premix' | 'stage' | 'arena' | 'stadium' | 'studio' | 'gathering' | 'audience' | 'concerthall' | 'openfield' | 'bobsleigh' | 'tennis' | 'pingpong' | 'hockey' | 'boxing' | 'swimming' | 'sports' | 'places' | 'paging' | 'faders' | 'fadersroute' | 'summing' | 'consoleeq' | 'summingfx' | 'gca' | 'a566' | 'matrix' | 'coms' | 'distribution' | 'sprockets' | 'scanalyzers' | 'browser' | 'routing' | 'discovery' | 'receivers' | 'reftones' | 'generators' | 'arpeggio' | 'cbc' | 'carts' | 'clocks' | 'clocks2' | 'timeframe' | 'mxl' | 'timing' | 'logging' | 'ltc' | 'timer' | 'm4000' | 'meinberg2' | 'members' | 'schematic' | 'statebase' | 'logic' | 'touchpanel' | 'settings' | VideoMode;
 
 const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   // the MXL VIDEO buckets (video-buckets.ts): one stage each
@@ -293,6 +293,8 @@ const STAGES: Record<LowerUnitMode, { ids: string[]; display: string }> = {
   ltc: { ids: ['ltcStage'], display: 'block' },
   timer: { ids: ['timerStage'], display: 'block' },
   clocks: { ids: ['clocksStage'], display: 'block' },
+  // a second LEITCH CLOCKS rack, under the first on the LEITCH landing (user, 2026-12-19: both racks all clocks)
+  clocks2: { ids: ['clocks2Stage'], display: 'block' },
   timeframe: { ids: ['timeframeStage'], display: 'block' },
   m4000: { ids: ['m4000Stage'], display: 'block' },
   meinberg2: { ids: ['meinberg2Stage'], display: 'block' },
@@ -1945,7 +1947,7 @@ export function initLowerUnitSwitcher(): void {
       const [v, p] = document.documentElement.classList.contains('xtm-side1') ? [currentMode, currentPage] as Slot : slotOf(+el.dataset.seg!, el.dataset.row as Row);
       const key = menu.querySelector<HTMLElement>(`[data-view="${v}"]${p ? `[data-page="${p}"]` : ':not([data-page])'}`);
       const grp = key?.closest<HTMLElement>('.fv-group')?.dataset.group ?? '';
-      const name = (key?.querySelector('.footer-view-name')?.textContent ?? v).toUpperCase();
+      const name = (key?.querySelector('.footer-view-name')?.textContent ?? (v === 'clocks2' ? 'LEITCH CLOCKS AND TECHNOLOGIES' : v)).toUpperCase();
       el.querySelector('.apk-side-now')!.textContent = name;
       el.querySelectorAll<HTMLElement>('.apk-side-group').forEach((g) => {
         const on = g.dataset.group === grp;
@@ -2244,11 +2246,12 @@ export function initLowerUnitSwitcher(): void {
     // no view named: leitchclocks.com opens on its clocks (user, 2026-12-17), every other site on loudness
     return MODES.includes(h) ? h : leitchSite() ? 'clocks' : 'loudness';
   };
-  // every LEITCH address lands on LEITCH CLOCKS over the LTC bucket (user, 2026-12-19: "this should be the landing for
+  // every LEITCH address lands on LEITCH CLOCKS over LEITCH CLOCKS' next bucket (user, 2026-12-19: both racks all
+  // clocks; before: over the LTC bucket, "this should be the landing for
   // all the LEITCH URLS"): leitchclocks.com, leitchtechnology.com/.ca and #leitch, when no view is named
   if (leitchSite() && !MODES.includes(head()[0].split('-')[0] as LowerUnitMode)) {
     const look = location.hash.slice(1).split('/').filter((x, i) => i > 0 || !MODES.includes(x as LowerUnitMode));
-    history.replaceState(null, '', `${location.pathname}${location.search}#clocks+b=ltc/${look.filter(Boolean).join('/') || 'leitch'}`);
+    history.replaceState(null, '', `${location.pathname}${location.search}#clocks+b=clocks2-2/${look.filter(Boolean).join('/') || 'leitch'}`);
   }
   hashSlots();
   setMode(fromHash(), hashPage());
