@@ -41,7 +41,13 @@
  *     "rust":   { "crates": ["wbs-pods"] }  or  { "manifest": "Generators/rust/Cargo.toml" },
  *     "checks": ["node tools/check-places.mjs"],
  *     "api":    [{ "path": "/api/pods", "keys": ["pods"] }],
- *     "links":  { "ignore": ["regex of a URL not to check"] } }
+ *     "links":  { "ignore": ["regex of a URL not to check"] },
+ *     "look":   "mxl",  "address": "vbptz/mxl" }
+ *   look      the look the page must open in (src/core/looks.ts: mxl, leitch …): the page opens at #data/<look> and every
+ *             view fails unless the body wears theme-<look>; default: the default look (the MXL (Media eXchange Layer)
+ *             VIDEO buckets need mxl)
+ *   address   the address the page opens at instead of #data (without the #): a view that only exists in a look
+ *             (#vbptz/mxl); views are still opened by their footer keys
  *   view      a footer key (src/app/lower-unit-switcher.ts STAGES); stage = its element id (default from STAGES)
  *   tab       the view's second, third … tab (2, 3 …: a rack behind the first, LEVEL 3): its key is clicked after the
  *             view's own; the modules named in `models` must then show, not only exist; its golden is <view>-<tab>.json
@@ -195,7 +201,7 @@ async function main() {
     row.browser = o['no-browser'] ? skip('--no-browser')
       : !spec?.views?.length ? skip('no views listed')
         : !build ? fail('no XTM build')
-          : await browserTest(repo, spec.views, stages, build, scratch, SITE, o.size, dry, golden);
+          : await browserTest(repo, spec.views, stages, build, scratch, SITE, o.size, dry, golden, spec);
     row.golden = !golden ? skip('no --golden') : row.browser.snaps?.length ? goldenCheck(dir, row.browser.snaps, o.bless)
       : skip(row.browser.s === 'SKIP' ? row.browser.why : row.browser.snaps ? 'no view snapshot ("golden": false)' : 'no snapshot (see browser)');
     row.api = o['no-api'] ? skip('--no-api') : !spec?.api?.length ? skip('no endpoints listed')
@@ -357,15 +363,19 @@ function dataChecks(spec, XTM, dry) {
 }
 
 /** browser: one headless page; each view's footer key clicked and its stage asserted, in the page */
-async function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golden) {
+async function browserTest(repo, views, stages, build, scratch, SITE, size, dry, golden, specification = {}) {
   const unknown = views.filter((v) => !v.stage && !stages[v.view]).map((v) => v.view);
   if (unknown.length) return fail(`views not in STAGES: ${unknown.join(', ')}`);
   const plan = views.map((v) => ({ ...v, stage: v.stage ?? stages[v.view] }));
   const shot = join(scratch, 'shots', `${repo}.png`);
   // the Tap blocked from the first request, always: the page must never write to it, and the state is the same on every machine
   const block = [8467, 9000, 9012, 9013, 9014, 9015, 9016, 9017].flatMap((port) => ['--block', `*:${port}*`]);
-  const cmd = [process.execPath, join(SITE, 'tools/screenshot.mjs'), '#data', '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden), '--out', shot];
-  if (dry) return skip(`would open ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
+  // the address the page opens at: the repository's own (`address`, for example vbptz/mxl), else DATA in the repository's
+  // `look`, else DATA in the default look. Why: the MXL (Media eXchange Layer) VIDEO buckets show only in the MXL look; in
+  // any other they step back to ROUTER
+  const address = `#${String(specification.address ?? (specification.look ? `data/${specification.look}` : 'data')).replace(/^#/, '')}`;
+  const cmd = [process.execPath, join(SITE, 'tools/screenshot.mjs'), address, '--serve', build, '--size', size, '--wait', '7000', ...block, '--eval', pageScript(plan, golden, specification.look), '--out', shot];
+  if (dry) return skip(`would open ${address}, then ${plan.map((v) => v.view).join(', ')} (shot ${shot})`);
   mkdirSync(dirname(shot), { recursive: true });
   const timeout = 5 * 60_000 + plan.length * 10_000;
   let p = await run(cmd, timeout);
@@ -427,9 +437,10 @@ function jsonDiff(path, got, want, out) {
 }
 
 /** The script the headless page runs: footer view keys only, then reads; returns the verdict as JSON. */
-function pageScript(plan, golden = false) {
+function pageScript(plan, golden = false, look = '') {
   return `(async () => {
   const plan = ${JSON.stringify(plan)};
+  const look = ${JSON.stringify(look ?? '')};
   const golden = ${golden ? 'true' : 'false'};
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const errors = [], logged = [], blocked = [], skipped = [];
@@ -461,8 +472,11 @@ function pageScript(plan, golden = false) {
   const model = (m) => (m.querySelector(':scope > :is(.wbs-mod-top, .dv-m498-top) > :last-child')?.textContent || '').trim();
   const MODS = '.wbs-mod:not(.rack-blank), .dv-m498';
   const views = [];
+  // a repository that names its look: the page must wear it (body.theme-<look>) before any view is asserted
+  for (let tries = 0; look && tries < 20 && !document.body.classList.contains('theme-' + look); tries++) await sleep(500);
+  const lookMissing = look && !document.body.classList.contains('theme-' + look) ? 'the page is not in the ' + look + ' look (body: ' + document.body.className + ')' : '';
   for (const p of plan) {
-    const fails = [];
+    const fails = lookMissing ? [lookMissing] : [];
     // only a footer view key: never ENGAGE / POWER / START / ON, nothing that switches live audio
     // a page still loading on a busy machine: the key up to 15 s, its stage up to 8 s, then 2.5 s to settle
     // a hidden view ("hidden": true, #m4000) has no key on purpose: it must have none, and its address opens it
