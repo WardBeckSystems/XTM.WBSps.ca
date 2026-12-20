@@ -213,6 +213,6 @@ export function takeParked(engine: XtmAudioEngine, key: string): MediaStream | n
   if (!parkedStream) return null;
   engine.parkedStreams.delete(key);
   if (parkedStream.getAudioTracks().some(track => track.readyState === 'live')) return parkedStream;
-  parkedStream.getTracks().forEach(t => t.stop());
+  parkedStream.getTracks().forEach(track => track.stop());
   return null;
 }

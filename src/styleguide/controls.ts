@@ -157,7 +157,7 @@ const GROUPS: [string, Row[]][] = [
       css: 'web-router.css (input.wr-level)', builder: 'WebRouter', states: 'value' },
   ]],
   ['Lamps and LEDs', [
-    { name: 'Panel LED', demo: `<div class="cl-row">${['red', 'green', 'amber'].map((c) => `<span class="ir-led ir-led-${c} lit cl-led"></span><span class="ir-led ir-led-${c} cl-led"></span>`).join('')}<span class="ir-led ir-led-green lit ir-pulse cl-led"></span></div>`,
+    { name: 'Panel LED', demo: `<div class="cl-row">${['red', 'green', 'amber'].map((colour) => `<span class="ir-led ir-led-${colour} lit cl-led"></span><span class="ir-led ir-led-${colour} cl-led"></span>`).join('')}<span class="ir-led ir-led-green lit ir-pulse cl-led"></span></div>`,
       css: 'insert-rack.css (.ir-led)', builder: "panelHtml() kind:'led' src/modules/insert-rack.ts", states: 'red · green · amber × lit; .ir-pulse (1 PPS)' },
     { name: 'Beat lamps', demo: `<div class="sz-mod cl-sz"><div class="sz-lamps">${[0, 1, 2, 3].map((beat) => `<i data-sz-beat="${beat}"${beat === 0 ? ' class="sz-on"' : ''}><b>${beat + 1}</b></i>`).join('')}</div></div>`,
       css: 'Scanalyzers.WBSps.ca/web/scanalyzers.css (.sz-lamps)', builder: 'Scanalyzers.WBSps.ca/web/index.ts', states: 'off · amber · downbeat red' },
@@ -198,7 +198,7 @@ const GROUPS: [string, Row[]][] = [
     { name: 'Raw dot matrix', demo: fit(renderDotMatrix('WBS', 0, 0, 4, '#ff3b2f', 'rgba(255,59,47,.08)'), 40),
       css: '—', builder: 'renderDotMatrix() src/views/xtm/lib/dot-matrix.ts', states: 'any colour' },
     { name: '7-segment digits', demo: fit(`<rect x="0" y="0" width="60" height="40" fill="#111"/>${renderSevenSegment('42', { left: 4, top: 4, width: 52, height: 32 })}`, 50),
-      css: '—', builder: 'renderSevenSeg() src/views/xtm/lib/seven-seg.ts', states: 'two digits' },
+      css: '—', builder: 'renderSevenSegment() src/views/xtm/lib/seven-seg.ts', states: 'two digits' },
   ]],
   ['Meters', [
     { name: 'Micro POD-22 bars', demo: (cell) => {

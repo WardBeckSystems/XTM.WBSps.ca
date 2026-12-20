@@ -87,10 +87,10 @@ export function show(what: string): void {
   open = what === open ? '' : what;
   clearInterval(timer);
   timer = 0;
-  const d = dialog();
-  if (!open) { if (d.open) d.close(); changed(); return; }
+  const sheet = dialog();
+  if (!open) { if (sheet.open) sheet.close(); changed(); return; }
   draw();
-  if (!d.open) d.showModal();
+  if (!sheet.open) sheet.showModal();
   if (open.startsWith('log:')) { void pollLog(); timer = window.setInterval(() => void pollLog(), 2000); }
   changed();
 }
