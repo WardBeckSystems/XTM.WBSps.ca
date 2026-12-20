@@ -3,7 +3,7 @@
  * The raw-sample tap for the SAMPLES time scale. It is two AnalyserNodes on the engine's high-pass node.
  *
  * Why a separate file: the scope reads raw samples, and the meters do not. This file keeps that audio graph in
- * one place. The tap reads after the trim and the HPF, at the same point as the meters. The tap is made the first
+ * one place. The tap reads after the trim and the HPF (High-Pass Filter), at the same point as the meters. The tap is made the first
  * time SAMPLES shows. It connects again when the audio context changes.
  * Users: meter-ring.ts and Loudness.WBSps.ca/web/dbfs/sample-scope.ts.
  */
@@ -13,12 +13,12 @@ export const TAP_SIZE = 2048;
 
 /** The analyser nodes and buffers of the tap. Why: the tap keeps them to connect again only when the graph changes. */
 interface Tap {
-  ctx: AudioContext;
-  src: AudioNode;
-  aL: AnalyserNode;
-  aR: AnalyserNode;
-  bufL: Float32Array;
-  bufR: Float32Array;
+  context: AudioContext;
+  source: AudioNode;
+  leftAnalyser: AnalyserNode;
+  rightAnalyser: AnalyserNode;
+  leftSamples: Float32Array;
+  rightSamples: Float32Array;
 }
 
 /** The current tap, or null before the first read. */
@@ -31,26 +31,26 @@ let tap: Tap | null = null;
  * when the audio context or the source node changes.
  */
 export function readSampleTap(engine: any): { l: Float32Array; r: Float32Array; rate: number } | null {
-  const ctx: AudioContext | null = engine?.ctx || null;
-  const src: AudioNode | null = engine?.hpfNode || null;
-  if (!ctx || !src) return null;
+  const context: AudioContext | null = engine?.ctx || null;
+  const source: AudioNode | null = engine?.hpfNode || null;
+  if (!context || !source) return null;
 
-  if (!tap || tap.ctx !== ctx || tap.src !== src) {
+  if (!tap || tap.context !== context || tap.source !== source) {
     try {
-      const split = ctx.createChannelSplitter(2);
-      const aL = ctx.createAnalyser();
-      const aR = ctx.createAnalyser();
-      aL.fftSize = TAP_SIZE;
-      aR.fftSize = TAP_SIZE;
-      src.connect(split);
-      split.connect(aL, 0);
-      split.connect(aR, 1);
-      tap = { ctx, src, aL, aR, bufL: new Float32Array(TAP_SIZE), bufR: new Float32Array(TAP_SIZE) };
+      const split = context.createChannelSplitter(2);
+      const leftAnalyser = context.createAnalyser();
+      const rightAnalyser = context.createAnalyser();
+      leftAnalyser.fftSize = TAP_SIZE;
+      rightAnalyser.fftSize = TAP_SIZE;
+      source.connect(split);
+      split.connect(leftAnalyser, 0);
+      split.connect(rightAnalyser, 1);
+      tap = { context: context, source: source, leftAnalyser: leftAnalyser, rightAnalyser: rightAnalyser, leftSamples: new Float32Array(TAP_SIZE), rightSamples: new Float32Array(TAP_SIZE) };
     } catch {
       return null;
     }
   }
-  tap.aL.getFloatTimeDomainData(tap.bufL as any);
-  tap.aR.getFloatTimeDomainData(tap.bufR as any);
-  return { l: tap.bufL, r: tap.bufR, rate: ctx.sampleRate };
+  tap.leftAnalyser.getFloatTimeDomainData(tap.leftSamples as any);
+  tap.rightAnalyser.getFloatTimeDomainData(tap.rightSamples as any);
+  return { l: tap.leftSamples, r: tap.rightSamples, rate: context.sampleRate };
 }

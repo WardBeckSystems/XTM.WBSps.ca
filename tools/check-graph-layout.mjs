@@ -39,7 +39,7 @@ test('a column taller than the view goes on in the next column', () => {
   const many = [{ id: 'origin:x', kind: 'origin' }, ...Array.from({ length: 5 }, (_, flowIndex) => ({ id: `f${flowIndex}`, label: `F${flowIndex}` }))];
   const edges = many.slice(1).map((node) => ({ from: 'origin:x', to: node.id }));
   const placed = place(many, edges, 2);
-  assert.deepEqual(placed.filter((placement) => placement.node.id.startsWith('f')).map((placement) => [placement.col, placement.row]), [[1, 0], [1, 1], [2, 0], [2, 1], [3, 0]]);
+  assert.deepEqual(placed.filter((placement) => placement.node.id.startsWith('f')).map((placement) => [placement.column, placement.row]), [[1, 0], [1, 1], [2, 0], [2, 1], [3, 0]]);
 });
 
 test('the origins come first in their column, before the flows with no input', () => {

@@ -13,8 +13,8 @@ import { bpmFeed } from '../app/bpm-feed';
 import { dotName, setDotName } from './xtm/lib/dot-name';
 import { shownFrames } from '../modules/visible-loop';
 
-/** Escapes text for HTML. Why: flow names come from the network and go into innerHTML. */
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+/** Escapes text for HTML (HyperText Markup Language). Why: flow names come from the network and go into innerHTML. */
+const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * The face of the BPM module: a flow list, a beat lamp and a dot-matrix screen.
@@ -22,56 +22,56 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  * Why: the user needs the tempo of a flow in the Logging rack.
  */
 export class BpmModule {
-  readonly el: HTMLElement;
-  private sel: HTMLSelectElement;
+  readonly element: HTMLElement;
+  private selector: HTMLSelectElement;
   private screen: HTMLElement;
   private lamp: HTMLElement;
 
   /**
    * Makes the face, starts the feed and starts the beat lamp.
    *
-   * Why: `flows` gives the current MXL flows, so that the list stays up to date.
+   * Why: `flows` gives the current MXL (Media eXchange Layer) flows, so that the list stays up to date.
    */
   constructor(private flows: () => { flow_id: string; label: string }[]) {
-    const el = document.createElement('div');
-    el.className = 'bpm-body';
-    el.innerHTML = `
+    const element = document.createElement('div');
+    element.className = 'bpm-body';
+    element.innerHTML = `
       <select class="bpm-pick" aria-label="The flow the tempo is measured on"></select>
       <span class="bpm-lamp" aria-hidden="true"></span>
       ${dotName('---', 5, 'bpm-screen')}
       <span class="bpm-unit">LAST 5 s</span>`;
-    this.el = el;
-    this.sel = el.querySelector('select')!;
-    this.screen = el.querySelector('.bpm-screen')!;
-    this.lamp = el.querySelector('.bpm-lamp')!;
-    this.sel.addEventListener('change', () => bpmFeed.listen(this.sel.value));
+    this.element = element;
+    this.selector = element.querySelector('select')!;
+    this.screen = element.querySelector('.bpm-screen')!;
+    this.lamp = element.querySelector('.bpm-lamp')!;
+    this.selector.addEventListener('change', () => bpmFeed.listen(this.selector.value));
     bpmFeed.onChange(() => this.render());
-    bpmFeed.start(el);
+    bpmFeed.start(element);
     this.render();
     // Lazy: the frame loop of the beat lamp runs only while the module is on screen.
-    shownFrames(el, () => {
-      const p = bpmFeed.beatPhase();
+    shownFrames(element, () => {
+      const phase = bpmFeed.beatPhase();
       // Light the lamp at the beat. Turn it off after a quarter of the time to the next beat.
-      this.lamp.classList.toggle('lit-green', p !== null && p < 0.25);
+      this.lamp.classList.toggle('lit-green', phase !== null && phase < 0.25);
     });
   }
 
   /** Draws the flow list, the screen and the tooltip from the feed. Why: the feed calls it at each change. */
   render(): void {
-    const f = bpmFeed;
+    const feed = bpmFeed;
     const flows = this.flows();
-    const key = f.flow + '|' + flows.map((x) => x.flow_id).join('|');
-    if (key !== this.sel.dataset.key) {
-      const opts = flows.map((x) => `<option value="${esc(x.flow_id)}">${esc(String(x.label || x.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`);
+    const key = feed.flow + '|' + flows.map((flow) => flow.flow_id).join('|');
+    if (key !== this.selector.dataset.key) {
+      const options = flows.map((flow) => `<option value="${escapeText(flow.flow_id)}">${escapeText(String(flow.label || flow.flow_id).replace(/\s*\([^)]*\)\s*$/, ''))}</option>`);
       // Keep the current flow in the list while the flow is not on the network.
-      if (f.flow && !flows.some((x) => x.flow_id === f.flow)) opts.unshift(`<option value="${esc(f.flow)}">${esc(f.flow)}</option>`);
-      this.sel.innerHTML = `<option value="">OFF</option>` + opts.join('');
-      this.sel.value = f.flow;
-      this.sel.dataset.key = key;
+      if (feed.flow && !flows.some((flow) => flow.flow_id === feed.flow)) options.unshift(`<option value="${escapeText(feed.flow)}">${escapeText(feed.flow)}</option>`);
+      this.selector.innerHTML = `<option value="">OFF</option>` + options.join('');
+      this.selector.value = feed.flow;
+      this.selector.dataset.key = key;
     }
-    const n = f.now;
-    setDotName(this.screen, n ? n.bpm.toFixed(n.bpm < 100 ? 1 : 0) : '---', 5);
-    this.el.title = !f.online ? 'needs the Ward-Beck Audio Tap'
-      : f.error || (n ? `${n.bpm.toFixed(1)} BPM over the last 5 s · ${Math.round(n.confidence * 100)} % sure · ${f.status}` : f.status || 'choose a flow');
+    const now = feed.now;
+    setDotName(this.screen, now ? now.bpm.toFixed(now.bpm < 100 ? 1 : 0) : '---', 5);
+    this.element.title = !feed.online ? 'needs the Ward-Beck Audio Tap'
+      : feed.error || (now ? `${now.bpm.toFixed(1)} BPM over the last 5 s · ${Math.round(now.confidence * 100)} % sure · ${feed.status}` : feed.status || 'choose a flow');
   }
 }

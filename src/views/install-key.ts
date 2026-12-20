@@ -19,12 +19,12 @@ import { allowMemory, memoryUnasked, onConsent } from '../app/consent-banner';
 const RELEASES = 'https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest';
 
 /** This computer's system and the Tap's release file for it, or null (a phone or tablet: no Tap). */
-export function tapForThisOs(ua = navigator.userAgent, platform = (navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? ''): { os: string; file: string } | null {
-  const s = `${platform} ${ua}`;
-  if (/Android|iPhone|iPad|iPod/i.test(s)) return null;
-  if (/Win/i.test(s)) return { os: 'WINDOWS', file: 'ward-beck-audio-tap-windows.zip' };
-  if (/Mac/i.test(s)) return { os: 'macOS', file: 'ward-beck-audio-tap-macos.zip' };
-  if (/Linux|X11|CrOS/i.test(s)) return { os: 'LINUX', file: 'ward-beck-audio-tap-linux.tar.gz' };
+export function tapForThisOs(userAgent = navigator.userAgent, platform = (navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? ''): { os: string; file: string } | null {
+  const text = `${platform} ${userAgent}`;
+  if (/Android|iPhone|iPad|iPod/i.test(text)) return null;
+  if (/Win/i.test(text)) return { os: 'WINDOWS', file: 'ward-beck-audio-tap-windows.zip' };
+  if (/Mac/i.test(text)) return { os: 'macOS', file: 'ward-beck-audio-tap-macos.zip' };
+  if (/Linux|X11|CrOS/i.test(text)) return { os: 'LINUX', file: 'ward-beck-audio-tap-linux.tar.gz' };
   return null;
 }
 
@@ -42,60 +42,60 @@ export function installKey(wrap: HTMLElement): HTMLElement {
   key.className = 'wbs-install';
   wrap.appendChild(key);
   const tap = tapForThisOs();
-  const offers = (): Offers => ({ tap: !!tap && !tapUp, app: canInstallApp(), mem: memoryUnasked() });
+  const offers = (): Offers => ({ tap: !!tap && !tapUp, app: canInstallApp(), membership: memoryUnasked() });
   const show = (): void => {
-    if (!key.isConnected) { stopTap(); stopApp(); stopMem(); return; }
-    const o = offers();
-    key.hidden = !o.tap && !o.app && !o.mem;
+    if (!key.isConnected) { stopTap(); stopApp(); stopMembership(); return; }
+    const offered = offers();
+    key.hidden = !offered.tap && !offered.app && !offered.membership;
     wrap.classList.toggle('has-install', !key.hidden); // the cup rises to make room
     // every offer in the name, memory too (#172: the memory question hid behind "Install the LINUX audio TAP")
-    const title = [o.tap ? `Install the ${tap!.os} audio TAP` : '', o.app ? 'Install page as app' : '',
-      o.mem ? 'Allow memory: keep your settings in this browser' : ''].filter(Boolean).join(' · ');
+    const title = [offered.tap ? `Install the ${tap!.os} audio TAP` : '', offered.app ? 'Install page as app' : '',
+      offered.membership ? 'Allow memory: keep your settings in this browser' : ''].filter(Boolean).join(' · ');
     key.title = title;
     key.setAttribute('aria-label', title);
   };
   key.innerHTML = ICON;
   const stopTap = onTapVersion((st) => { tapUp = servedByTap() || st !== null; show(); });
   const stopApp = onInstallOffer(show);
-  const stopMem = onConsent(show);
+  const stopMembership = onConsent(show);
   show();
-  key.addEventListener('click', (e) => { e.stopPropagation(); toggle(key, offers(), tap); });
+  key.addEventListener('click', (clickEvent) => { clickEvent.stopPropagation(); toggle(key, offers(), tap); });
   return key;
 }
 
-/** The card under the key. A second click, Esc, a click outside or a pick closes it. */
+/** The card under the key. A second click, Escape, a click outside or a pick closes it. */
 /** What the card offers. */
-interface Offers { tap: boolean; app: boolean; mem: boolean }
+interface Offers { tap: boolean; app: boolean; membership: boolean }
 
-function toggle(key: HTMLElement, o: Offers, tap: { os: string; file: string } | null): void {
+function toggle(key: HTMLElement, offered: Offers, tap: { os: string; file: string } | null): void {
   const open = document.querySelector('.wbs-cup-card.wbs-install-card');
   if (open) { open.remove(); return; }
   document.querySelector('.wbs-cup-card')?.remove(); // the cup's card, if open
   const card = document.createElement('div');
   card.className = 'wbs-cup-card wbs-install-card';
   card.setAttribute('role', 'dialog');
-  card.setAttribute('aria-label', o.tap || o.app ? 'Install' : 'Memory');
-  card.innerHTML = `<div class="wbs-cup-title">${o.tap || o.app ? 'INSTALL' : 'MEMORY'}</div>` +
-    (o.tap && tap ? `<a href="${RELEASES}/download/${tap.file}" data-install="tap">INSTALL THE ${tap.os} AUDIO TAP</a><a href="${RELEASES}" target="_blank" rel="noopener noreferrer" data-install="other">OTHER SYSTEMS</a>` : '') +
-    (o.app ? '<a href="#" data-install="app">INSTALL PAGE AS APP</a>' : '') +
-    (o.mem ? '<a href="#" data-install="mem" title="Keep your calibration, meter ballistics, input routing and last settings in this browser">ALLOW MEMORY</a>' +
+  card.setAttribute('aria-label', offered.tap || offered.app ? 'Install' : 'Memory');
+  card.innerHTML = `<div class="wbs-cup-title">${offered.tap || offered.app ? 'INSTALL' : 'MEMORY'}</div>` +
+    (offered.tap && tap ? `<a href="${RELEASES}/download/${tap.file}" data-install="tap">INSTALL THE ${tap.os} AUDIO TAP</a><a href="${RELEASES}" target="_blank" rel="noopener noreferrer" data-install="other">OTHER SYSTEMS</a>` : '') +
+    (offered.app ? '<a href="#" data-install="app">INSTALL PAGE AS APP</a>' : '') +
+    (offered.membership ? '<a href="#" data-install="mem" title="Keep your calibration, meter ballistics, input routing and last settings in this browser">ALLOW MEMORY</a>' +
       '<div class="wbs-install-note">UNTIL THEN NOTHING IS KEPT BUT LOGIC PROGRAMS</div>' : '');
   document.body.appendChild(card);
-  const r = key.getBoundingClientRect();
-  card.style.top = `${Math.round(r.bottom + 6)}px`;
-  card.style.right = `${Math.max(6, Math.round(innerWidth - r.right))}px`;
-  const close = (ev: Event): void => {
-    if (ev instanceof KeyboardEvent && ev.key !== 'Escape') return;
-    if (ev.type === 'pointerdown' && card.contains(ev.target as Node)) return;
+  const box = key.getBoundingClientRect();
+  card.style.top = `${Math.round(box.bottom + 6)}px`;
+  card.style.right = `${Math.max(6, Math.round(innerWidth - box.right))}px`;
+  const close = (pointerEvent: Event): void => {
+    if (pointerEvent instanceof KeyboardEvent && pointerEvent.key !== 'Escape') return;
+    if (pointerEvent.type === 'pointerdown' && card.contains(pointerEvent.target as Node)) return;
     card.remove();
     removeEventListener('pointerdown', close, true); removeEventListener('keydown', close, true);
   };
   addEventListener('pointerdown', close, true); addEventListener('keydown', close, true);
-  card.addEventListener('click', (ev) => {
-    const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a');
-    if (!a) return;
-    if (a.dataset.install === 'app') { ev.preventDefault(); void installApp(); }
-    if (a.dataset.install === 'mem') { ev.preventDefault(); allowMemory(); }
+  card.addEventListener('click', (clickEvent) => {
+    const link = (clickEvent.target as HTMLElement).closest<HTMLAnchorElement>('a');
+    if (!link) return;
+    if (link.dataset.install === 'app') { clickEvent.preventDefault(); void installApp(); }
+    if (link.dataset.install === 'mem') { clickEvent.preventDefault(); allowMemory(); }
     close(new Event('done'));
   });
 }

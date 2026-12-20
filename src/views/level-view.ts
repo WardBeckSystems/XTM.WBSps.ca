@@ -1,15 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The LEVEL rack (PROCESSING ▸ LEVEL): the modules that hold a programme's level, each an insert on any flow (a ROUTER
- * output, a venue's PA zone flow, a transmitter's source), each from its own repository (DSP Modules Audit
- * 2026-12-13, 2026|59; user, 2026-12-13: "each deserves its own repo"; the LEVEL rack is only where they stand):
+ * output, a venue's PA (Public Address) zone flow, a transmitter's source), each from its own repository (DSP (Digital Signal Processing) Modules Audit
+ * 2026-12-13, 2026|59; user, 2026-12-13: "each deserves its own `repo`"; the LEVEL rack is only where they stand):
  *
  *   rack 1   ten M466L Limiters (Compressor.WBSps.ca) in TRUE PEAK, M466L.11 … M466L.20: look-ahead, on the true peak
- *            (XTM#118; the M466P Peak Limiter that stood here was retired into the M466L, user, 2026-12-13: "this
+ *            (XTM (Ward-Beck XTM console)#118; the M466P Peak Limiter that stood here was retired into the M466L, user, 2026-12-13: "this
  *            limiter should be retired and consolidated with the M466L")
- *   rack 2   ten M406L Levelers (Leveler.WBSps.ca, XTM#119): slow AGC to a loudness target, held in pauses
+ *   rack 2   ten M406L Levelers (Leveler.WBSps.ca, XTM#119): slow AGC (Automatic Gain Control) to a loudness target, held in pauses
  *   rack 3   five M467E Expanders (Expander.WBSps.ca, XTM#138): room noise down between words, RATIO 1:1.5 … 1:4,
- *            and five M466R RMS Limiters (RMS-Limiter.WBSps.ca, XTM#139): the slow, thermal limit for loudspeakers
+ *            and five M466R RMS (Root Mean Square) Limiters (RMS-Limiter.WBSps.ca, XTM#139): the slow, thermal limit for loudspeakers
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * LEVEL rack holds several modules' faces. Why ten: a rack is ten modules wide (racks of ten).
@@ -33,7 +33,7 @@ import { m466r } from '../../RMS-Limiter.WBSps.ca/web/M466R';
 const LABELS = tapeStore('xtm.level');
 
 /** Gives the id of copy `n` of `model` (M406L, M406L.2 …). Why: the rack's ids are the model, then .2, .3 … */
-const at = (model: string, n: number) => (n === 1 ? model : `${model}.${n}`);
+const at = (model: string, copy: number) => (copy === 1 ? model : `${model}.${copy}`);
 /** The ten copies of a rack. */
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /** Five copies: half a rack. */
@@ -43,22 +43,22 @@ const FIVE = [1, 2, 3, 4, 5];
 export const LEVEL_FACES: InsertFace[] = [
   // M466L.11 … .20 (the COMPRESSOR rack's are M466L … M466L.3), starting in TRUE PEAK (InsertFace.init); no KEY
   // picker: TRUE PEAK hears its own programme
-  ...TEN.map((n): InsertFace => ({ ...M466L, id: `M466L.${10 + n}`, init: { tp: true }, keyed: false })),
-  ...TEN.map((n) => m406l(at('M406L', n), LABELS, n === 1)),
-  ...FIVE.map((n) => m467e(at('M467E', n), LABELS, n === 1)),
-  ...FIVE.map((n) => m466r(at('M466R', n), LABELS)),
+  ...TEN.map((copy): InsertFace => ({ ...M466L, id: `M466L.${10 + copy}`, init: { tp: true }, keyed: false })),
+  ...TEN.map((copy) => m406l(at('M406L', copy), LABELS, copy === 1)),
+  ...FIVE.map((copy) => m467e(at('M467E', copy), LABELS, copy === 1)),
+  ...FIVE.map((copy) => m466r(at('M466R', copy), LABELS)),
 ];
 
 /** The LEVEL view. Why: src/app.ts builds each footer view through one class with `build()`. */
 export class LevelView {
-  constructor(private el: HTMLElement) {}
+  constructor(private element: HTMLElement) {}
   build(): this {
-    new InsertRack(this.el, LEVEL_FACES, 'LVL').build();
+    new InsertRack(this.element, LEVEL_FACES, 'LVL').build();
     // The yellow labels: a click opens the dot keyboard. Captured first: the rack's own click handler does not know them.
-    this.el.addEventListener('click', (e) => {
-      const lab = (e.target as HTMLElement).closest<HTMLElement>('[data-level-label]');
+    this.element.addEventListener('click', (clickEvent) => {
+      const lab = (clickEvent.target as HTMLElement).closest<HTMLElement>('[data-level-label]');
       if (!lab) return;
-      e.stopPropagation();
+      clickEvent.stopPropagation();
       const id = lab.dataset.levelLabel!;
       openDotKeyboard({
         title: id, value: LABELS.text[id] ?? '', max: 8,

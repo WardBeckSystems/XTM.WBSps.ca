@@ -2,7 +2,7 @@
 /**
  * Shows a tick or a cross on a copy key for a short time, then puts back the label the key was drawn with.
  *
- * Why: before #93 the transmitter ID key came back as 'MXL ID', not 'ID', and grew wider after the first copy.
+ * Why: before #93 the transmitter ID key came back as 'MXL (Media eXchange Layer) ID', not 'ID', and grew wider after the first copy.
  */
 
 /**
@@ -10,9 +10,9 @@
  * Why: the key keeps its label and width. The label is kept once on the key, so a second quick click does not keep
  * the tick as the label; the timer of the first click is cleared.
  */
-export function flashCopyResult(btn: HTMLElement, ok: boolean, ms = 1500): void {
-  const label = btn.dataset.copyLabel ?? (btn.dataset.copyLabel = btn.textContent ?? '');
-  btn.textContent = ok ? '✓' : '✕';
-  clearTimeout(Number(btn.dataset.copyTimer));
-  btn.dataset.copyTimer = String(setTimeout(() => { btn.textContent = label; delete btn.dataset.copyTimer; }, ms));
+export function flashCopyResult(key: HTMLElement, ok: boolean, milliseconds = 1500): void {
+  const label = key.dataset.copyLabel ?? (key.dataset.copyLabel = key.textContent ?? '');
+  key.textContent = ok ? '✓' : '✕';
+  clearTimeout(Number(key.dataset.copyTimer));
+  key.dataset.copyTimer = String(setTimeout(() => { key.textContent = label; delete key.dataset.copyTimer; }, milliseconds));
 }

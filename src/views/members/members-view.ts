@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * PRESERVATIONALISTS: the named console laid out on the monitors of the person who filled the coffee cup. The view
- * scans the monitors (the Window Management API; one monitor without it), draws each in its own shape with its own name,
+ * scans the monitors (the Window Management API (Application Programming Interface); one monitor without it), draws each in its own shape with its own name,
  * and cuts each into two rows of module slots at full monitor height. A rack is loaded into each row, and every slot
  * can be assigned: any module of the catalogue (public/module-cards.json) can be dropped anywhere, dragged from slot to
  * slot, or taken out. SHOW opens a monitor's two rows on that monitor, full screen. The whole console, the layout with
@@ -13,7 +13,7 @@
  * them into modules", "and load up racks in each as an editor", "dual rows on each monitor full screen", "all of them
  * should become assignable", "you can drop any module anywhere you want"; each monitor named). The members are the
  * people who filled the coffee cup (donate-cup.ts). Code and ids keep "members".
- * BUILD opens the recipe of the member's own build (member-build.ts, XTM#184).
+ * BUILD opens the recipe of the member's own build (member-build.ts, XTM (Ward-Beck XTM console)#184).
  * Used by: src/app.ts (#membersStage), src/app/module-pop.ts (ADD TO CONSOLE). Style: members.css.
  */
 
@@ -28,10 +28,10 @@ import { openMemberBuild } from './member-build';
 /** One module of the catalogue (public/module-cards.json). */
 interface Card { model: string; name: string; does?: string; view: string; meter?: string | null; engine?: unknown; io?: { in?: string; out?: string } | null; guide?: string[] }
 /** A rack of the console: its name (a footer group) and its modules, in order. */
-interface Rack { name: string; mods: string[] }
+interface Rack { name: string; modules: string[] }
 /** One row of a monitor: the rack loaded into it and its slots (a model number, or null: empty). */
 interface Row { rack: string; slots: (string | null)[] }
-/** One monitor: its name, its size and place on the desktop (CSS px), and its two rows. */
+/** One monitor: its name, its size and place on the desktop (CSS (Cascading Style Sheets) pixels), and its two rows. The size and place keep their one-letter names: they are stored in xtm.members.screens. */
 interface Monitor { name: string; w: number; h: number; x: number; y: number; rows: Row[] }
 
 /** Where the layout is kept: in the browser's storage, so a named console (consoles.ts: every page setting) holds it. */
@@ -41,78 +41,78 @@ const RATIO = 1.6 / 5.25;
 /** The rows on each monitor. */
 const ROWS = 2;
 /** The one monitor of a window popped out by SHOW (?popout&screen=<n>), or -1. */
-const SOLO = (() => { const q = new URLSearchParams(location.search); return q.has('popout') && q.has('screen') ? +q.get('screen')! : -1; })();
+const SOLO = (() => { const query = new URLSearchParams(location.search); return query.has('popout') && query.has('screen') ? +query.get('screen')! : -1; })();
 /** True in a window opened by ACTIVE (?popout&screen=<n>&active): the monitor's slots are the live modules. */
 const ACTIVE = SOLO >= 0 && new URLSearchParams(location.search).has('active');
 /** The monitor windows hear ACTIVE on it, and close: the editing windows of SHOW, and the live ones of an earlier ACTIVE. */
 const BUS = typeof BroadcastChannel === 'function' ? new BroadcastChannel('xtm-members-screens') : null;
-if (SOLO >= 0) BUS?.addEventListener('message', (e) => { if (e.data === 'close') window.close(); });
+if (SOLO >= 0) BUS?.addEventListener('message', (message) => { if (message.data === 'close') window.close(); });
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const escapeText = (text: string) => text.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
 
 /** The module slots across one row of a monitor `w` × `h`: modules at the full height of the row. */
-const slotsAcross = (w: number, h: number) => Math.max(1, Math.floor(w / ((h / ROWS) * RATIO) + 0.01));
+const slotsAcross = (width: number, height: number) => Math.max(1, Math.floor(width / ((height / ROWS) * RATIO) + 0.01));
 
 /** The console as it is: a rack for each footer group, its views' modules in order; the views of no group after them. */
 function racksOf(cards: Map<string, Card>): Rack[] {
   const byView = new Map<string, string[]>();
-  for (const c of cards.values()) byView.set(c.view, [...(byView.get(c.view) ?? []), c.model]);
-  const racks = viewGroups().map(([name, views]) => ({ name, mods: views.flatMap((v) => byView.get(v) ?? []) })).filter((r) => r.mods.length);
-  const seen = new Set(viewGroups().flatMap(([, v]) => v));
-  for (const [v, mods] of byView) if (!seen.has(v)) racks.push({ name: v.toUpperCase(), mods });
+  for (const card of cards.values()) byView.set(card.view, [...(byView.get(card.view) ?? []), card.model]);
+  const racks = viewGroups().map(([name, views]) => ({ name, modules: views.flatMap((view) => byView.get(view) ?? []) })).filter((rack) => rack.modules.length);
+  const seen = new Set(viewGroups().flatMap(([, views]) => views));
+  for (const [view, modules] of byView) if (!seen.has(view)) racks.push({ name: view.toUpperCase(), modules });
   return racks;
 }
 
 /** A row with rack `r` loaded: its first modules in the slots, the rest of the slots empty. */
-const loaded = (r: Rack | undefined, n: number): Row => ({ rack: r?.name ?? '', slots: Array.from({ length: n }, (_, i) => r?.mods[i] ?? null) });
+const loaded = (rack: Rack | undefined, slotCount: number): Row => ({ rack: rack?.name ?? '', slots: Array.from({ length: slotCount }, (_, slotIndex) => rack?.modules[slotIndex] ?? null) });
 
 /** The monitors this page can see now: every screen (Window Management API, asked once), else this one. */
 async function scanScreens(): Promise<{ w: number; h: number; x: number; y: number; label: string }[]> {
   const api = (window as { getScreenDetails?: () => Promise<{ screens: { width: number; height: number; left: number; top: number; label?: string; isPrimary?: boolean }[] }> }).getScreenDetails;
   if (api) {
     try {
-      const d = await api.call(window);
-      if (d.screens.length) return [...d.screens].sort((a, b) => a.left - b.left || a.top - b.top).map((s, i) => ({ w: s.width, h: s.height, x: s.left, y: s.top, label: s.isPrimary ? 'MAIN' : `MONITOR ${i + 1}` }));
+      const details = await api.call(window);
+      if (details.screens.length) return [...details.screens].sort((first, second) => first.left - second.left || first.top - second.top).map((found, screenIndex) => ({ w: found.width, h: found.height, x: found.left, y: found.top, label: found.isPrimary ? 'MAIN' : `MONITOR ${screenIndex + 1}` }));
     } catch { /* refused: this screen */ }
   }
-  const s = window.screen as Screen & { availLeft?: number; availTop?: number };
-  return [{ w: s.width, h: s.height, x: s.availLeft ?? 0, y: s.availTop ?? 0, label: 'MAIN' }];
+  const screenArea = window.screen as Screen & { availLeft?: number; availTop?: number };
+  return [{ w: screenArea.width, h: screenArea.height, x: screenArea.availLeft ?? 0, y: screenArea.availTop ?? 0, label: 'MAIN' }];
 }
 
 /** Fits the kept monitors to the scanned ones: names and slots kept by place, new monitors loaded with the next racks. */
 function fitScreens(kept: Monitor[], seen: { w: number; h: number; x: number; y: number; label: string }[], racks: Rack[]): Monitor[] {
-  return seen.map((s, i) => {
-    const n = slotsAcross(s.w, s.h), old = kept[i];
-    const rows = Array.from({ length: ROWS }, (_, j) => {
-      const o = old?.rows[j];
-      if (!o) return loaded(racks[i * ROWS + j], n);
-      return { rack: o.rack, slots: Array.from({ length: n }, (_, k) => o.slots[k] ?? null) };
+  return seen.map((found, screenIndex) => {
+    const slotCount = slotsAcross(found.w, found.h), old = kept[screenIndex];
+    const rows = Array.from({ length: ROWS }, (_, rowIndex) => {
+      const oldRow = old?.rows[rowIndex];
+      if (!oldRow) return loaded(racks[screenIndex * ROWS + rowIndex], slotCount);
+      return { rack: oldRow.rack, slots: Array.from({ length: slotCount }, (_, slotIndex) => oldRow.slots[slotIndex] ?? null) };
     });
-    return { name: old?.name ?? s.label, w: s.w, h: s.h, x: s.x, y: s.y, rows };
+    return { name: old?.name ?? found.label, w: found.w, h: found.h, x: found.x, y: found.y, rows };
   });
 }
 
 /** The layout kept in this browser ([] before the first). */
 function loadScreens(): Monitor[] {
   try {
-    const d = JSON.parse(localStorage.getItem(KEY) ?? '') as Monitor[];
-    if (Array.isArray(d)) return d.filter((m) => m && Array.isArray(m.rows)).map((m) => ({
-      name: String(m.name ?? ''), w: +m.w || 1920, h: +m.h || 1080, x: +m.x || 0, y: +m.y || 0,
-      rows: m.rows.slice(0, ROWS).map((r) => ({ rack: String(r.rack ?? ''), slots: (r.slots ?? []).map((s) => (typeof s === 'string' ? s : null)) })),
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? '') as Monitor[];
+    if (Array.isArray(stored)) return stored.filter((monitor) => monitor && Array.isArray(monitor.rows)).map((monitor) => ({
+      name: String(monitor.name ?? ''), w: +monitor.w || 1920, h: +monitor.h || 1080, x: +monitor.x || 0, y: +monitor.y || 0,
+      rows: monitor.rows.slice(0, ROWS).map((row) => ({ rack: String(row.rack ?? ''), slots: (row.slots ?? []).map((slot) => (typeof slot === 'string' ? slot : null)) })),
     }));
   } catch { /* none yet */ }
   return [];
 }
 
-function keepScreens(s: Monitor[]): void {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage blocked: for this page only */ }
+function keepScreens(monitors: Monitor[]): void {
+  try { localStorage.setItem(KEY, JSON.stringify(monitors)); } catch { /* storage blocked: for this page only */ }
 }
 
 /** The catalogue, once. */
 async function loadCards(): Promise<Map<string, Card>> {
   const cards = new Map<string, Card>();
-  const d = await (await fetch(`${import.meta.env.BASE_URL}module-cards.json`)).json() as { modules: Card[] };
-  for (const c of d.modules ?? []) if (c?.model && !cards.has(c.model)) cards.set(c.model, c);
+  const catalogue = await (await fetch(`${import.meta.env.BASE_URL}module-cards.json`)).json() as { modules: Card[] };
+  for (const card of catalogue.modules ?? []) if (card?.model && !cards.has(card.model)) cards.set(card.model, card);
   return cards;
 }
 
@@ -120,36 +120,36 @@ async function loadCards(): Promise<Map<string, Card>> {
 const BUILD_EVENT = 'xtm-members-build';
 
 /**
- * Adds module `model` to the named console (user, 2026-12-18: hold WBS when the cup is filled: "ADD to Console"): into
+ * Adds module `model` to the named console (user, 2026-12-18: hold WBS (Ward-Beck Systems) when the cup is filled: "ADD to Console"): into
  * the first empty slot of the row holding its footer group's rack, else the first empty slot anywhere; then the whole
  * console saved under its name in the Tap. With no name yet, ENTER CONSOLE NAME first. `say` gets what happened.
  */
-export async function addToConsole(model: string, say: (s: string) => void): Promise<void> {
+export async function addToConsole(model: string, say: (text: string) => void): Promise<void> {
   const name = consoleName();
   if (!name) {
-    openDotKeyboard({ title: 'ENTER CONSOLE NAME', value: '', max: NAME_MAX, done: (v) => { if (v.trim()) { try { localStorage.setItem('xtm.console.name', v.trim()); } catch { /* none */ } void addToConsole(model, say); } } });
+    openDotKeyboard({ title: 'ENTER CONSOLE NAME', value: '', max: NAME_MAX, done: (typed) => { if (typed.trim()) { try { localStorage.setItem('xtm.console.name', typed.trim()); } catch { /* none */ } void addToConsole(model, say); } } });
     return;
   }
   let cards = new Map<string, Card>();
   try { cards = await loadCards(); } catch { /* no catalogue: any empty slot */ }
   let screens = loadScreens();
   if (!screens.length) screens = fitScreens([], await scanScreens(), racksOf(cards));
-  const rows = screens.flatMap((m) => m.rows);
-  if (rows.some((r) => r.slots.includes(model))) { say(`${model} IS IN ${name}`); return; }
+  const rows = screens.flatMap((monitor) => monitor.rows);
+  if (rows.some((candidateRow) => candidateRow.slots.includes(model))) { say(`${model} IS IN ${name}`); return; }
   const view = cards.get(model)?.view;
-  const group = viewGroups().find(([, v]) => view && v.includes(view))?.[0];
-  const row = rows.find((r) => r.rack === group && r.slots.includes(null)) ?? rows.find((r) => r.slots.includes(null));
+  const group = viewGroups().find(([, views]) => view && views.includes(view))?.[0];
+  const row = rows.find((candidateRow) => candidateRow.rack === group && candidateRow.slots.includes(null)) ?? rows.find((candidateRow) => candidateRow.slots.includes(null));
   if (!row) { say(`NO EMPTY SLOT IN ${name}: TAKE A MODULE OUT FIRST`); return; }
   row.slots[row.slots.indexOf(null)] = model;
   keepScreens(screens);
   window.dispatchEvent(new Event(BUILD_EVENT));
   say(`ADDING ${model} TO ${name}…`);
-  const err = await saveConsole(name);
-  say(err || `${model} ADDED TO ${name}`);
+  const saveError = await saveConsole(name);
+  say(saveError || `${model} ADDED TO ${name}`);
 }
 
 /** Where the catalogue puts its pick: a slot, or a whole row (a rack loaded into it). */
-type Target = { m: number; r: number; i: number } | { m: number; r: number; rack: true };
+type Target = { monitorIndex: number; rowIndex: number; slotIndex: number } | { monitorIndex: number; rowIndex: number; rack: true };
 
 /** The PRESERVATIONALISTS view. Why: app.ts mounts one on #membersStage. */
 export class MembersView {
@@ -163,13 +163,13 @@ export class MembersView {
   private target: Target | null = null;
   private find = '';
 
-  constructor(private el: HTMLElement) {}
+  constructor(private root: HTMLElement) {}
 
   /** Loads the catalogue, the layout and the saved consoles, then draws. */
   build(): this {
-    this.el.classList.add('mb-stage');
-    this.el.classList.toggle('mb-solo-stage', SOLO >= 0);
-    this.el.innerHTML = '<div class="mb-wait">PRESERVATIONALISTS…</div>';
+    this.root.classList.add('mb-stage');
+    this.root.classList.toggle('mb-solo-stage', SOLO >= 0);
+    this.root.innerHTML = '<div class="mb-wait">PRESERVATIONALISTS…</div>';
     void loadCards().then(async (cards) => {
       this.cards = cards;
       this.racks = racksOf(cards);
@@ -177,12 +177,12 @@ export class MembersView {
       if (!this.screens.length) { this.screens = fitScreens([], await scanScreens(), this.racks); this.keep(); }
       this.render();
       void this.refreshSaved();
-    }).catch(() => { this.el.innerHTML = '<div class="mb-wait">THE MODULE CATALOGUE DID NOT LOAD</div>'; });
+    }).catch(() => { this.root.innerHTML = '<div class="mb-wait">THE MODULE CATALOGUE DID NOT LOAD</div>'; });
     this.wire();
     window.addEventListener('xtm-member', () => this.render());
     window.addEventListener(BUILD_EVENT, () => { if (this.cards.size) { this.screens = loadScreens(); this.render(); } });
     // a window on another monitor (SHOW) follows the edits made in the editor
-    window.addEventListener('storage', (e) => { if (e.key === KEY && this.cards.size) { this.screens = loadScreens(); this.render(); } });
+    window.addEventListener('storage', (storageEvent) => { if (storageEvent.key === KEY && this.cards.size) { this.screens = loadScreens(); this.render(); } });
     return this;
   }
 
@@ -190,26 +190,26 @@ export class MembersView {
 
   private async refreshSaved(): Promise<void> {
     this.saved = await listConsoles();
-    const list = this.el.querySelector('.mb-saved');
+    const list = this.root.querySelector('.mb-saved');
     if (list) list.innerHTML = this.savedHtml();
   }
 
   /** A module's face: brand, model, its name down the panel, and what it is drawn from its card. */
   private face(model: string): string {
-    const c = this.cards.get(model);
-    const name = c?.name ?? model;
-    const knobs = Math.max(1, Math.min(4, c?.guide?.length ?? 2));
-    const jack = (t: string) => `<span class="mb-jack"><i></i><small>${t}</small></span>`;
-    return `<div class="mb-mod${c ? '' : ' mb-unknown'}" tabindex="0" role="button"
-        title="${esc(`${model} ${name}${c?.does ? `: ${c.does.toLowerCase()}` : ''} (drag to move, double-click to open)`)}">
+    const card = this.cards.get(model);
+    const name = card?.name ?? model;
+    const knobs = Math.max(1, Math.min(4, card?.guide?.length ?? 2));
+    const jack = (label: string) => `<span class="mb-jack"><i></i><small>${label}</small></span>`;
+    return `<div class="mb-mod${card ? '' : ' mb-unknown'}" tabindex="0" role="button"
+        title="${escapeText(`${model} ${name}${card?.does ? `: ${card.does.toLowerCase()}` : ''} (drag to move, double-click to open)`)}">
       <i class="mb-screw"></i><i class="mb-screw mb-screw-b"></i>
-      <span class="mb-top"><span class="mb-brand"></span><b>${esc(model)}</b></span>
-      ${c?.meter ? '<span class="mb-meter"><i></i></span>' : ''}
+      <span class="mb-top"><span class="mb-brand"></span><b>${escapeText(model)}</b></span>
+      ${card?.meter ? '<span class="mb-meter"><i></i></span>' : ''}
       <span class="mb-knobs">${'<i></i>'.repeat(knobs)}</span>
-      <span class="mb-name">${esc(name)}</span>
-      ${c?.engine ? '<i class="mb-lamp"></i>' : ''}
-      <span class="mb-jacks">${c?.io?.in ? jack('IN') : ''}${c?.io?.out ? jack('OUT') : ''}</span>
-      <button type="button" class="mb-x" data-x aria-label="${esc(`Take ${model} out`)}" title="Take it out">×</button>
+      <span class="mb-name">${escapeText(name)}</span>
+      ${card?.engine ? '<i class="mb-lamp"></i>' : ''}
+      <span class="mb-jacks">${card?.io?.in ? jack('IN') : ''}${card?.io?.out ? jack('OUT') : ''}</span>
+      <button type="button" class="mb-x" data-x aria-label="${escapeText(`Take ${model} out`)}" title="Take it out">×</button>
     </div>`;
   }
 
@@ -219,58 +219,58 @@ export class MembersView {
    * window did not open full screen.
    */
   private activeHtml(): string {
-    const s = this.screens[SOLO];
-    if (!s) return '<div class="mb-wait">NO SUCH MONITOR</div>';
+    const monitor = this.screens[SOLO];
+    if (!monitor) return '<div class="mb-wait">NO SUCH MONITOR</div>';
     const skin = location.hash.slice(1).split('/')[1];
-    const src = (m: string) => {
-      const c = this.cards.get(m);
-      return c?.view ? `${location.pathname}?popout&model=${encodeURIComponent(m)}&name=${encodeURIComponent(m)}#${c.view}${skin ? `/${skin}` : ''}` : '';
+    const liveSource = (model: string) => {
+      const card = this.cards.get(model);
+      return card?.view ? `${location.pathname}?popout&model=${encodeURIComponent(model)}&name=${encodeURIComponent(model)}#${card.view}${skin ? `/${skin}` : ''}` : '';
     };
-    const rows = s.rows.map((r) => `<div class="mb-arow" style="--n:${r.slots.length}">${r.slots.map((m) => {
-      const u = m ? src(m) : '';
-      return u ? `<iframe class="mb-live" src="${esc(u)}" title="${esc(m!)}" loading="eager" allow="autoplay; microphone; fullscreen; clipboard-write"></iframe>` : '<div class="mb-aempty"></div>';
+    const rows = monitor.rows.map((row) => `<div class="mb-arow" style="--n:${row.slots.length}">${row.slots.map((model) => {
+      const url = model ? liveSource(model) : '';
+      return url ? `<iframe class="mb-live" src="${escapeText(url)}" title="${escapeText(model!)}" loading="eager" allow="autoplay; microphone; fullscreen; clipboard-write"></iframe>` : '<div class="mb-aempty"></div>';
     }).join('')}</div>`).join('');
-    return `<section class="mb-active" aria-label="${esc(`${s.name}: active`)}">${rows}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
+    return `<section class="mb-active" aria-label="${escapeText(`${monitor.name}: active`)}">${rows}${document.fullscreenElement ? '' : '<button type="button" class="mb-afull" data-full>FULL SCREEN</button>'}</section>`;
   }
 
   private savedHtml(): string {
     if (!this.saved.length) return '<p class="mb-note">NO SAVED CONSOLES IN THIS TAP</p>';
-    return this.saved.map((s) => `<button type="button" class="wbs-key mb-open${this.armed === `open:${s.name}` ? ' armed' : ''}" data-open="${esc(s.name)}" title="${esc(`OPEN ${s.name}: the whole console comes back (the page reloads); press twice`)}">${this.armed === `open:${s.name}` ? 'OPEN?' : esc(s.name)}</button>`).join('');
+    return this.saved.map((saved) => `<button type="button" class="wbs-key mb-open${this.armed === `open:${saved.name}` ? ' armed' : ''}" data-open="${escapeText(saved.name)}" title="${escapeText(`OPEN ${saved.name}: the whole console comes back (the page reloads); press twice`)}">${this.armed === `open:${saved.name}` ? 'OPEN?' : escapeText(saved.name)}</button>`).join('');
   }
 
   /** One monitor: its name and SHOW over it, its two rows of slots in its own shape. */
-  private monitorHtml(s: Monitor, mi: number): string {
-    const rows = s.rows.map((r, ri) => `<div class="mb-mrow" style="--n:${r.slots.length}">
-        <button type="button" class="mb-rack" data-rack="${mi},${ri}" title="Load a rack into this row">${esc(r.rack || 'LOAD A RACK')}</button>
-        ${r.slots.map((m, i) => `<div class="mb-slot${m ? '' : ' mb-empty'}" data-slot="${mi},${ri},${i}">${m ? this.face(m) : `<button type="button" class="mb-plus" data-assign title="Assign a module to this slot">+</button>`}</div>`).join('')}
+  private monitorHtml(monitor: Monitor, mi: number): string {
+    const rows = monitor.rows.map((row, ri) => `<div class="mb-mrow" style="--n:${row.slots.length}">
+        <button type="button" class="mb-rack" data-rack="${mi},${ri}" title="Load a rack into this row">${escapeText(row.rack || 'LOAD A RACK')}</button>
+        ${row.slots.map((model, slotIndex) => `<div class="mb-slot${model ? '' : ' mb-empty'}" data-slot="${mi},${ri},${slotIndex}">${model ? this.face(model) : `<button type="button" class="mb-plus" data-assign title="Assign a module to this slot">+</button>`}</div>`).join('')}
       </div>`).join('');
     const head = SOLO >= 0 ? `<button type="button" class="wbs-key mb-full" data-full title="Full screen on this monitor">FULL SCREEN</button>`
-      : `<div class="mb-mhead"><button type="button" class="mb-namescreen" data-mname="${mi}" title="Name this monitor">${dotName(s.name || `MONITOR ${mi + 1}`, 12, '', 'yellow')}</button>
-        <span class="mb-msize">${s.w} × ${s.h} · ${ROWS} × ${s.rows[0]?.slots.length ?? 0}</span>
-        <button type="button" class="wbs-key mb-show" data-show="${mi}" title="${esc(`SHOW: these two rows full screen on ${s.name}`)}">SHOW</button></div>`;
-    return `<section class="mb-monitor" style="--w:${s.w};--h:${s.h}" aria-label="${esc(s.name)}">${head}<div class="mb-glass">${rows}</div></section>`;
+      : `<div class="mb-mhead"><button type="button" class="mb-namescreen" data-mname="${mi}" title="Name this monitor">${dotName(monitor.name || `MONITOR ${mi + 1}`, 12, '', 'yellow')}</button>
+        <span class="mb-msize">${monitor.w} × ${monitor.h} · ${ROWS} × ${monitor.rows[0]?.slots.length ?? 0}</span>
+        <button type="button" class="wbs-key mb-show" data-show="${mi}" title="${escapeText(`SHOW: these two rows full screen on ${monitor.name}`)}">SHOW</button></div>`;
+    return `<section class="mb-monitor" style="--w:${monitor.w};--h:${monitor.h}" aria-label="${escapeText(monitor.name)}">${head}<div class="mb-glass">${rows}</div></section>`;
   }
 
   private render(): void {
     if (!isMember()) {
-      this.el.innerHTML = `<div class="mb-lock"><div class="mb-lock-card"><b>PRESERVATIONALISTS</b><p>The console layout is for the preservationalists of the WBSps preservation society: fill the coffee cup beside the 5.1 meters.</p></div></div>`;
+      this.root.innerHTML = `<div class="mb-lock"><div class="mb-lock-card"><b>PRESERVATIONALISTS</b><p>The console layout is for the preservationalists of the WBSps preservation society: fill the coffee cup beside the 5.1 meters.</p></div></div>`;
       return;
     }
-    if (ACTIVE) { this.el.innerHTML = this.activeHtml(); return; }
+    if (ACTIVE) { this.root.innerHTML = this.activeHtml(); return; }
     if (SOLO >= 0) {
-      const s = this.screens[SOLO];
-      this.el.innerHTML = s ? this.monitorHtml(s, SOLO) + (this.target ? this.pickerHtml() : '') : '<div class="mb-wait">NO SUCH MONITOR</div>';
-      if (this.target) this.el.querySelector<HTMLInputElement>('.mb-find')?.focus();
+      const monitor = this.screens[SOLO];
+      this.root.innerHTML = monitor ? this.monitorHtml(monitor, SOLO) + (this.target ? this.pickerHtml() : '') : '<div class="mb-wait">NO SUCH MONITOR</div>';
+      if (this.target) this.root.querySelector<HTMLInputElement>('.mb-find')?.focus();
       return;
     }
     const name = consoleName() || 'UNNAMED';
-    const slots = this.screens.flatMap((m) => m.rows.flatMap((r) => r.slots));
+    const slots = this.screens.flatMap((monitor) => monitor.rows.flatMap((row) => row.slots));
     const used = slots.filter(Boolean).length;
     const side = `<section class="wbs-mod mb-side" aria-label="M5211 consoles">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M5211</span></div>
       <button type="button" class="mb-namescreen" data-rename title="Name this console">${dotName(name, 16, '', 'yellow')}</button>
       <div class="mb-keys">
-        <button type="button" class="wbs-key" data-save title="${esc(`SAVE: the whole console, its monitors with it, under ${name} in the TAP`)}">SAVE</button>
+        <button type="button" class="wbs-key" data-save title="${escapeText(`SAVE: the whole console, its monitors with it, under ${name} in the TAP`)}">SAVE</button>
         <button type="button" class="wbs-key" data-saveas title="SAVE AS: a new name">SAVE AS</button>
         <button type="button" class="wbs-key mb-activekey" data-active title="ACTIVE: closes the editing windows, opens every monitor with its live modules, full screen">ACTIVE</button>
         <button type="button" class="wbs-key" data-scan title="SCAN: find the monitors again (names and modules stay where they were)">SCAN</button>
@@ -283,121 +283,121 @@ export class MembersView {
       <p class="mb-status" role="status"></p>
       <div class="wbs-mod-does">CONSOLES</div>
     </section>`;
-    this.el.innerHTML = `<div class="mb-wrap">${side}<div class="mb-desk" aria-label="${esc(`${name}: the console on its monitors`)}">
-      <div class="mb-title">${esc(name)}<small>${this.screens.length} MONITORS · ${used} MODULES</small></div>
-      <div class="mb-monitors">${this.screens.map((s, i) => this.monitorHtml(s, i)).join('')}</div></div></div>${this.target ? this.pickerHtml() : ''}`;
-    if (this.target) this.el.querySelector<HTMLInputElement>('.mb-find')?.focus();
+    this.root.innerHTML = `<div class="mb-wrap">${side}<div class="mb-desk" aria-label="${escapeText(`${name}: the console on its monitors`)}">
+      <div class="mb-title">${escapeText(name)}<small>${this.screens.length} MONITORS · ${used} MODULES</small></div>
+      <div class="mb-monitors">${this.screens.map((monitor, monitorIndex) => this.monitorHtml(monitor, monitorIndex)).join('')}</div></div></div>${this.target ? this.pickerHtml() : ''}`;
+    if (this.target) this.root.querySelector<HTMLInputElement>('.mb-find')?.focus();
   }
 
   /** The catalogue over the monitors: every module (or, for a row, every rack), a find box; a click puts it there. */
   private pickerHtml(): string {
-    const t = this.target!, q = this.find.trim().toLowerCase();
-    const where = `${this.screens[t.m]?.name ?? ''} ROW ${t.r + 1}`;
+    const target = this.target!, query = this.find.trim().toLowerCase();
+    const where = `${this.screens[target.monitorIndex]?.name ?? ''} ROW ${target.rowIndex + 1}`;
     let list: string;
-    if ('rack' in t) {
-      list = `<div class="mb-pgroup">${this.racks.filter((r) => !q || r.name.toLowerCase().includes(q)).map((r) =>
-        `<button type="button" class="mb-pick" data-pickrack="${esc(r.name)}"><b>${esc(r.name)}</b> ${r.mods.length} MODULES</button>`).join('')}</div>`;
+    if ('rack' in target) {
+      list = `<div class="mb-pgroup">${this.racks.filter((rack) => !query || rack.name.toLowerCase().includes(query)).map((rack) =>
+        `<button type="button" class="mb-pick" data-pickrack="${escapeText(rack.name)}"><b>${escapeText(rack.name)}</b> ${rack.modules.length} MODULES</button>`).join('')}</div>`;
     } else {
-      const hit = (c: Card) => !q || `${c.model} ${c.name} ${c.does ?? ''} ${c.view}`.toLowerCase().includes(q);
+      const hit = (card: Card) => !query || `${card.model} ${card.name} ${card.does ?? ''} ${card.view}`.toLowerCase().includes(query);
       const groups = new Map<string, Card[]>();
-      const groupOf = new Map(viewGroups().flatMap(([g, vs]) => vs.map((v) => [v, g] as [string, string])));
-      for (const c of this.cards.values()) if (hit(c)) { const g = groupOf.get(c.view) ?? c.view.toUpperCase(); groups.set(g, [...(groups.get(g) ?? []), c]); }
-      list = [...groups].map(([g, cs]) => `<div class="mb-pgroup"><div class="mb-head">${esc(g)}</div>${cs.map((c) =>
-        `<button type="button" class="mb-pick" data-pick="${esc(c.model)}" title="${esc(c.does ?? '')}"><b>${esc(c.model)}</b> ${esc(c.name)}</button>`).join('')}</div>`).join('');
+      const groupOf = new Map(viewGroups().flatMap(([group, groupViews]) => groupViews.map((view) => [view, group] as [string, string])));
+      for (const card of this.cards.values()) if (hit(card)) { const group = groupOf.get(card.view) ?? card.view.toUpperCase(); groups.set(group, [...(groups.get(group) ?? []), card]); }
+      list = [...groups].map(([group, cs]) => `<div class="mb-pgroup"><div class="mb-head">${escapeText(group)}</div>${cs.map((card) =>
+        `<button type="button" class="mb-pick" data-pick="${escapeText(card.model)}" title="${escapeText(card.does ?? '')}"><b>${escapeText(card.model)}</b> ${escapeText(card.name)}</button>`).join('')}</div>`).join('');
     }
-    return `<div class="mb-picker" role="dialog" aria-label="${'rack' in t ? 'Load a rack' : 'Assign a module'}"><div class="mb-pbar"><b>${'rack' in t ? 'LOAD A RACK INTO' : 'ASSIGN TO'} ${esc(where)}</b>
-      <input class="mb-find" type="search" placeholder="${'rack' in t ? 'FIND A RACK' : 'FIND A MODULE'}" value="${esc(this.find)}" aria-label="Find">
+    return `<div class="mb-picker" role="dialog" aria-label="${'rack' in target ? 'Load a rack' : 'Assign a module'}"><div class="mb-pbar"><b>${'rack' in target ? 'LOAD A RACK INTO' : 'ASSIGN TO'} ${escapeText(where)}</b>
+      <input class="mb-find" type="search" placeholder="${'rack' in target ? 'FIND A RACK' : 'FIND A MODULE'}" value="${escapeText(this.find)}" aria-label="Find">
       <button type="button" class="wbs-key" data-pclose>DONE</button></div><div class="mb-plist">${list || '<p class="mb-note">NOTHING FOUND</p>'}</div></div>`;
   }
 
-  private status(t: string): void {
-    const s = this.el.querySelector('.mb-status');
-    if (s) s.textContent = t;
+  private status(text: string): void {
+    const statusElement = this.root.querySelector('.mb-status');
+    if (statusElement) statusElement.textContent = text;
   }
 
   private change(): void { this.keep(); this.render(); }
 
   /** The slot of an element: [monitor, row, slot], or null. */
-  private slotOf(e: Element | null): [number, number, number] | null {
-    const s = e?.closest<HTMLElement>('[data-slot]');
-    return s ? s.dataset.slot!.split(',').map(Number) as [number, number, number] : null;
+  private slotOf(element: Element | null): [number, number, number] | null {
+    const slot = element?.closest<HTMLElement>('[data-slot]');
+    return slot ? slot.dataset.slot!.split(',').map(Number) as [number, number, number] : null;
   }
 
   private slots(at: [number, number, number]): (string | null)[] { return this.screens[at[0]]!.rows[at[1]]!.slots; }
 
   private wire(): void {
-    const el = this.el;
-    el.addEventListener('input', (e) => {
-      const f = (e.target as HTMLElement).closest<HTMLInputElement>('.mb-find');
-      if (!f) return;
-      this.find = f.value;
-      const list = el.querySelector('.mb-picker');
-      if (list) { const at = f.selectionStart; list.outerHTML = this.pickerHtml(); const n = el.querySelector<HTMLInputElement>('.mb-find'); n?.focus(); n?.setSelectionRange(at, at); }
+    const root = this.root;
+    root.addEventListener('input', (inputEvent) => {
+      const findBox = (inputEvent.target as HTMLElement).closest<HTMLInputElement>('.mb-find');
+      if (!findBox) return;
+      this.find = findBox.value;
+      const list = root.querySelector('.mb-picker');
+      if (list) { const at = findBox.selectionStart; list.outerHTML = this.pickerHtml(); const findInput = root.querySelector<HTMLInputElement>('.mb-find'); findInput?.focus(); findInput?.setSelectionRange(at, at); }
     });
-    el.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
+    root.addEventListener('click', (clickEvent) => {
+      const clicked = clickEvent.target as HTMLElement;
       const was = this.armed;
-      if (!t.closest('[data-reset],[data-open]')) this.armed = '';
-      if (t.closest('[data-full]')) { void document.documentElement.requestFullscreen?.().then(() => { if (ACTIVE) this.render(); }).catch(() => undefined); return; }
-      if (t.closest('[data-active]')) { this.active(); return; }
-      const at = this.slotOf(t);
-      if (t.closest('[data-x]') && at) { this.slots(at)[at[2]] = null; this.change(); return; }
-      if (t.closest('[data-assign]') && at) { this.target = { m: at[0], r: at[1], i: at[2] }; this.find = ''; this.render(); return; }
-      const rk = t.closest<HTMLElement>('[data-rack]');
-      if (rk) { const [m, r] = rk.dataset.rack!.split(',').map(Number); this.target = { m: m!, r: r!, rack: true }; this.find = ''; this.render(); return; }
-      const pick = t.closest<HTMLElement>('[data-pick]');
+      if (!clicked.closest('[data-reset],[data-open]')) this.armed = '';
+      if (clicked.closest('[data-full]')) { void document.documentElement.requestFullscreen?.().then(() => { if (ACTIVE) this.render(); }).catch(() => undefined); return; }
+      if (clicked.closest('[data-active]')) { this.active(); return; }
+      const at = this.slotOf(clicked);
+      if (clicked.closest('[data-x]') && at) { this.slots(at)[at[2]] = null; this.change(); return; }
+      if (clicked.closest('[data-assign]') && at) { this.target = { monitorIndex: at[0], rowIndex: at[1], slotIndex: at[2] }; this.find = ''; this.render(); return; }
+      const rackKey = clicked.closest<HTMLElement>('[data-rack]');
+      if (rackKey) { const [monitorIndex, rowIndex] = rackKey.dataset.rack!.split(',').map(Number); this.target = { monitorIndex: monitorIndex!, rowIndex: rowIndex!, rack: true }; this.find = ''; this.render(); return; }
+      const pick = clicked.closest<HTMLElement>('[data-pick]');
       if (pick && this.target && !('rack' in this.target)) {
-        const { m, r, i } = this.target;
-        this.screens[m]!.rows[r]!.slots[i] = pick.dataset.pick!;
+        const { monitorIndex: monitorIndex, rowIndex: rowIndex, slotIndex: slotIndex } = this.target;
+        this.screens[monitorIndex]!.rows[rowIndex]!.slots[slotIndex] = pick.dataset.pick!;
         // the next empty slot of the row stays the target: a row can be filled one pick after another
-        const next = this.screens[m]!.rows[r]!.slots.indexOf(null);
-        this.target = next >= 0 ? { m, r, i: next } : null;
+        const next = this.screens[monitorIndex]!.rows[rowIndex]!.slots.indexOf(null);
+        this.target = next >= 0 ? { monitorIndex: monitorIndex, rowIndex: rowIndex, slotIndex: next } : null;
         this.change();
         return;
       }
-      const pr = t.closest<HTMLElement>('[data-pickrack]');
+      const pr = clicked.closest<HTMLElement>('[data-pickrack]');
       if (pr && this.target) {
-        const row = this.screens[this.target.m]!.rows[this.target.r]!;
-        Object.assign(row, loaded(this.racks.find((x) => x.name === pr.dataset.pickrack), row.slots.length));
+        const row = this.screens[this.target.monitorIndex]!.rows[this.target.rowIndex]!;
+        Object.assign(row, loaded(this.racks.find((rack) => rack.name === pr.dataset.pickrack), row.slots.length));
         this.target = null; this.change();
         return;
       }
-      if (t.closest('[data-pclose]') || t.classList.contains('mb-picker')) { this.target = null; this.render(); return; }
-      const show = t.closest<HTMLElement>('[data-show]');
+      if (clicked.closest('[data-pclose]') || clicked.classList.contains('mb-picker')) { this.target = null; this.render(); return; }
+      const show = clicked.closest<HTMLElement>('[data-show]');
       if (show) { this.show(+show.dataset.show!); return; }
-      if (t.closest('[data-scan]')) { void this.scan(); return; }
-      if (t.closest('[data-build]')) { openMemberBuild(this.el); return; }
-      if (t.closest('[data-reset]')) {
-        if (was === 'reset') { this.armed = ''; this.screens = fitScreens([], this.screens.map((s) => ({ w: s.w, h: s.h, x: s.x, y: s.y, label: s.name })), this.racks); this.change(); } else { this.armed = 'reset'; this.render(); }
+      if (clicked.closest('[data-scan]')) { void this.scan(); return; }
+      if (clicked.closest('[data-build]')) { openMemberBuild(this.root); return; }
+      if (clicked.closest('[data-reset]')) {
+        if (was === 'reset') { this.armed = ''; this.screens = fitScreens([], this.screens.map((monitor) => ({ w: monitor.w, h: monitor.h, x: monitor.x, y: monitor.y, label: monitor.name })), this.racks); this.change(); } else { this.armed = 'reset'; this.render(); }
         return;
       }
-      const open = t.closest<HTMLElement>('[data-open]');
+      const open = clicked.closest<HTMLElement>('[data-open]');
       if (open) {
-        const n = open.dataset.open!;
-        if (was === `open:${n}`) { this.armed = ''; this.status(`OPENING ${n}…`); void openConsole(n).then((err) => this.status(err || `${n} OPEN`)); }
-        else { this.armed = `open:${n}`; const s = el.querySelector('.mb-saved'); if (s) s.innerHTML = this.savedHtml(); }
+        const savedName = open.dataset.open!;
+        if (was === `open:${savedName}`) { this.armed = ''; this.status(`OPENING ${savedName}…`); void openConsole(savedName).then((openError) => this.status(openError || `${savedName} OPEN`)); }
+        else { this.armed = `open:${savedName}`; const savedList = root.querySelector('.mb-saved'); if (savedList) savedList.innerHTML = this.savedHtml(); }
         return;
       }
-      if (t.closest('[data-save]')) { void this.save(consoleName()); return; }
-      if (t.closest('[data-saveas]') || t.closest('[data-rename]')) { this.nameIt(); return; }
-      const mn = t.closest<HTMLElement>('[data-mname]');
+      if (clicked.closest('[data-save]')) { void this.save(consoleName()); return; }
+      if (clicked.closest('[data-saveas]') || clicked.closest('[data-rename]')) { this.nameIt(); return; }
+      const mn = clicked.closest<HTMLElement>('[data-mname]');
       if (mn) {
-        const s = this.screens[+mn.dataset.mname!]!;
-        openDotKeyboard({ title: 'MONITOR NAME', value: s.name, max: 12, words: ['MAIN', 'LEFT', 'RIGHT', 'CENTRE', 'TOP', ...this.screens.map((x) => x.name)], done: (v) => { s.name = v.trim() || s.name; this.change(); } });
+        const monitor = this.screens[+mn.dataset.mname!]!;
+        openDotKeyboard({ title: 'MONITOR NAME', value: monitor.name, max: 12, words: ['MAIN', 'LEFT', 'RIGHT', 'CENTRE', 'TOP', ...this.screens.map((otherMonitor) => otherMonitor.name)], done: (typed) => { monitor.name = typed.trim() || monitor.name; this.change(); } });
         return;
       }
       if (was && was !== this.armed) this.render();
     });
-    el.addEventListener('dblclick', (e) => {
-      const at = this.slotOf(e.target as HTMLElement);
-      if (!at || (e.target as HTMLElement).closest('[data-x]')) return;
-      const m = this.slots(at)[at[2]], c = m ? this.cards.get(m) : undefined;
-      if (c?.view && SOLO < 0) location.hash = `#${c.view}`;
+    root.addEventListener('dblclick', (doubleClickEvent) => {
+      const at = this.slotOf(doubleClickEvent.target as HTMLElement);
+      if (!at || (doubleClickEvent.target as HTMLElement).closest('[data-x]')) return;
+      const model = this.slots(at)[at[2]], card = model ? this.cards.get(model) : undefined;
+      if (card?.view && SOLO < 0) location.hash = `#${card.view}`;
     });
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.target) { this.target = null; this.render(); }
-      const at = this.slotOf(e.target as HTMLElement);
-      if (at && (e.target as HTMLElement).closest('.mb-mod') && (e.key === 'Delete' || e.key === 'Backspace')) { this.slots(at)[at[2]] = null; this.change(); }
+    root.addEventListener('keydown', (keyEvent) => {
+      if (keyEvent.key === 'Escape' && this.target) { this.target = null; this.render(); }
+      const at = this.slotOf(keyEvent.target as HTMLElement);
+      if (at && (keyEvent.target as HTMLElement).closest('.mb-mod') && (keyEvent.key === 'Delete' || keyEvent.key === 'Backspace')) { this.slots(at)[at[2]] = null; this.change(); }
     });
     this.drag();
   }
@@ -420,32 +420,32 @@ export class MembersView {
     this.keep();
     // every monitor window of this console closes itself (BUS; a window that the page opened may close)
     BUS?.postMessage('close');
-    this.screens.forEach((s, i) => {
-      const url = `${location.pathname}?popout&screen=${i}&active&name=${encodeURIComponent(s.name)}#members`;
-      window.open(url, `xtm-active-${i}`, `popup,fullscreen,left=${s.x},top=${s.y},width=${s.w},height=${s.h}`);
+    this.screens.forEach((monitor, monitorIndex) => {
+      const url = `${location.pathname}?popout&screen=${monitorIndex}&active&name=${encodeURIComponent(monitor.name)}#members`;
+      window.open(url, `xtm-active-${monitorIndex}`, `popup,fullscreen,left=${monitor.x},top=${monitor.y},width=${monitor.w},height=${monitor.h}`);
     });
     this.status(`ACTIVE: ${this.screens.length} MONITOR${this.screens.length === 1 ? '' : 'S'}`);
   }
 
   /** Opens monitor `i`'s two rows in a window of its own, on that monitor, as large as it is; FULL SCREEN there. */
-  private show(i: number): void {
-    const s = this.screens[i];
-    if (!s) return;
-    const url = `${location.pathname}?popout&screen=${i}&name=${encodeURIComponent(s.name)}#members`;
-    window.open(url, `xtm-screen-${i}`, `popup,left=${s.x},top=${s.y},width=${s.w},height=${s.h}`)?.focus();
+  private show(monitorIndex: number): void {
+    const monitor = this.screens[monitorIndex];
+    if (!monitor) return;
+    const url = `${location.pathname}?popout&screen=${monitorIndex}&name=${encodeURIComponent(monitor.name)}#members`;
+    window.open(url, `xtm-screen-${monitorIndex}`, `popup,left=${monitor.x},top=${monitor.y},width=${monitor.w},height=${monitor.h}`)?.focus();
   }
 
   private nameIt(): void {
-    openDotKeyboard({ title: 'CONSOLE NAME', value: consoleName(), max: NAME_MAX, words: this.saved.map((s) => s.name), done: (v) => { if (v.trim()) void this.save(v.trim()); } });
+    openDotKeyboard({ title: 'CONSOLE NAME', value: consoleName(), max: NAME_MAX, words: this.saved.map((saved) => saved.name), done: (typed) => { if (typed.trim()) void this.save(typed.trim()); } });
   }
 
   private async save(name: string): Promise<void> {
     if (!name) { this.nameIt(); return; }
     this.keep();
     this.status(`SAVING ${name}…`);
-    const err = await saveConsole(name);
+    const saveError = await saveConsole(name);
     this.render();
-    this.status(err || `${name} SAVED`);
+    this.status(saveError || `${name} SAVED`);
     void this.refreshSaved();
   }
 
@@ -455,26 +455,26 @@ export class MembersView {
    * anywhere you want"; pointer events work by touch too (touch-screen-controls).
    */
   private drag(): void {
-    const el = this.el;
-    el.addEventListener('pointerdown', (e) => {
-      const mod = (e.target as HTMLElement).closest<HTMLElement>('.mb-mod');
-      const from = this.slotOf(mod);
-      if (!mod || !from || (e.target as HTMLElement).closest('[data-x]') || e.button > 0) return;
-      const x0 = e.clientX, y0 = e.clientY;
+    const root = this.root;
+    root.addEventListener('pointerdown', (pointerEvent) => {
+      const lifted = (pointerEvent.target as HTMLElement).closest<HTMLElement>('.mb-mod');
+      const from = this.slotOf(lifted);
+      if (!lifted || !from || (pointerEvent.target as HTMLElement).closest('[data-x]') || pointerEvent.button > 0) return;
+      const startLeft = pointerEvent.clientX, startTop = pointerEvent.clientY;
       let ghost: HTMLElement | null = null, over: HTMLElement | null = null, to: [number, number, number] | null = null;
-      const move = (ev: PointerEvent) => {
+      const move = (moveEvent: PointerEvent) => {
         if (!ghost) {
-          if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
-          const r = mod.getBoundingClientRect();
-          ghost = mod.cloneNode(true) as HTMLElement;
+          if (Math.hypot(moveEvent.clientX - startLeft, moveEvent.clientY - startTop) < 6) return;
+          const box = lifted.getBoundingClientRect();
+          ghost = lifted.cloneNode(true) as HTMLElement;
           ghost.classList.add('mb-ghost');
-          Object.assign(ghost.style, { width: `${r.width}px`, height: `${r.height}px`, left: `${r.left}px`, top: `${r.top}px` });
+          Object.assign(ghost.style, { width: `${box.width}px`, height: `${box.height}px`, left: `${box.left}px`, top: `${box.top}px` });
           document.body.appendChild(ghost);
-          mod.classList.add('mb-lifted');
+          lifted.classList.add('mb-lifted');
         }
-        ghost.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px) rotate(-2deg)`;
+        ghost.style.transform = `translate(${moveEvent.clientX - startLeft}px, ${moveEvent.clientY - startTop}px) rotate(-2deg)`;
         ghost.hidden = true;
-        const under = document.elementFromPoint(ev.clientX, ev.clientY);
+        const under = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
         ghost.hidden = false;
         const slot = under?.closest<HTMLElement>('[data-slot]') ?? null;
         if (slot !== over) { over?.classList.remove('mb-over'); slot?.classList.add('mb-over'); over = slot; }
@@ -482,10 +482,10 @@ export class MembersView {
       };
       const up = () => {
         removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-        ghost?.remove(); over?.classList.remove('mb-over'); mod.classList.remove('mb-lifted');
+        ghost?.remove(); over?.classList.remove('mb-over'); lifted.classList.remove('mb-lifted');
         if (!ghost || !to || to.join() === from.join()) return;
-        const a = this.slots(from), b = this.slots(to);
-        [a[from[2]], b[to[2]]] = [b[to[2]] ?? null, a[from[2]] ?? null];
+        const fromSlots = this.slots(from), toSlots = this.slots(to);
+        [fromSlots[from[2]], toSlots[to[2]]] = [toSlots[to[2]] ?? null, fromSlots[from[2]] ?? null];
         this.change();
       };
       addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);

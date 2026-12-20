@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The REVERB rack (EFFECTS ▸ REVERB): rack 1 is Reverb.WBSps.ca's (two M465S springs, two M465P plates, two M423K
- * delays, two M400F, two M459S SONIC); rack 2 holds ten M426 Pitch Shifters (Pitch-Shifter.WBSps.ca, DSP audit
- * 2026-12-13 item 2.12, XTM#135: "EFFECTS, REVERB rack 2"). Every module of both racks has its masking tape (user,
+ * delays, two M400F, two M459S SONIC); rack 2 holds ten M426 Pitch Shifters (Pitch-Shifter.WBSps.ca, DSP (Digital Signal Processing) audit
+ * 2026-12-13 item 2.12, XTM (Ward-Beck XTM console)#135: "EFFECTS, REVERB rack 2"). Every module of both racks has its masking tape (user,
  * 2026-12-10: "masking tape on each of these"), in the one store of the REVERB rack. Rack 3 (DSP audit items
  * 3.3 - 3.5): two M465E Multi-tap Echoes (Multi-Tap-Echo.WBSps.ca, two units each, XTM#140), three M427 Flangers
  * (Flanger.WBSps.ca, XTM#142) and three M428 Frequency Shifters (Frequency-Shifter.WBSps.ca, XTM#141): ten units. Rack 4:
@@ -24,35 +24,35 @@ import { m427 } from '../../Flanger.WBSps.ca/web/M427';
 import { m428 } from '../../Frequency-Shifter.WBSps.ca/web/M428';
 
 /** Gives the id of copy `k` of model `m` (M426, M426.2 …). */
-const nth = (m: string, k: number) => (k === 1 ? m : `${m}.${k}`);
+const nth = (model: string, copy: number) => (copy === 1 ? model : `${model}.${copy}`);
 
 /** Rack 2: ten M426 Pitch Shifters. */
-const RACK2: InsertFace[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => taped(m426(nth('M426', k), k === 1)));
+const RACK2: InsertFace[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((copy) => taped(m426(nth('M426', copy), copy === 1)));
 
 /** Rack 3: two M465E (two units each), three M427, three M428: ten units. */
 const RACK3: InsertFace[] = [
-  ...[1, 2].map((k) => taped(m465e(nth('M465E', k), k === 1))),
-  ...[1, 2, 3].map((k) => taped(m427(nth('M427', k)))),
-  ...[1, 2, 3].map((k) => taped(m428(nth('M428', k)))),
+  ...[1, 2].map((copy) => taped(m465e(nth('M465E', copy), copy === 1))),
+  ...[1, 2, 3].map((copy) => taped(m427(nth('M427', copy)))),
+  ...[1, 2, 3].map((copy) => taped(m428(nth('M428', copy)))),
 ];
 
 /** Rack 4: three M465M mono plates, then two M465T stereo plates (user, 2026-12-17: "the last 2 are stereo plates"), two units each: ten units. */
-const RACK4: InsertFace[] = [...[1, 2, 3].map((k) => taped(m465m(nth('M465M', k), k === 1))), ...[1, 2].map((k) => taped(m465t(nth('M465T', k))))];
+const RACK4: InsertFace[] = [...[1, 2, 3].map((copy) => taped(m465m(nth('M465M', copy), copy === 1))), ...[1, 2].map((copy) => taped(m465t(nth('M465T', copy))))];
 
 /** All the faces of the REVERB view, in rack order. */
 export const REVERB_VIEW_FACES: InsertFace[] = [...REVERB_FACES, ...RACK2, ...RACK3, ...RACK4];
 
 /** The REVERB view. Why: src/app.ts builds each footer view through one class with `build()`. */
 export class ReverbRackView {
-  constructor(private el: HTMLElement) {}
+  constructor(private element: HTMLElement) {}
   /** Draws the racks and opens the tape editor on a click on a tape. Why: the tapes are not controls of InsertRack. */
   build(): this {
-    new InsertRack(this.el, REVERB_VIEW_FACES, 'FX').build();
+    new InsertRack(this.element, REVERB_VIEW_FACES, 'FX').build();
     // the M465M's handwheels go round under the pointer (the rack's knobs drag up / down)
-    this.el.addEventListener('pointerdown', (e) => { wheelDrag(e); }, true);
-    this.el.addEventListener('click', (e) => {
-      const tp = (e.target as HTMLElement).closest<HTMLElement>('.fx-tape[data-mtape]');
-      if (tp) { e.stopPropagation(); editTape(tp, REVERB_TAPES, () => {}, tp.classList.contains('pm-tape') ? 60 : 12); } // the plates' tape: five lines
+    this.element.addEventListener('pointerdown', (pointerEvent) => { wheelDrag(pointerEvent); }, true);
+    this.element.addEventListener('click', (clickEvent) => {
+      const tape = (clickEvent.target as HTMLElement).closest<HTMLElement>('.fx-tape[data-mtape]');
+      if (tape) { clickEvent.stopPropagation(); editTape(tape, REVERB_TAPES, () => {}, tape.classList.contains('pm-tape') ? 60 : 12); } // the plates' tape: five lines
     }, true);
     return this;
   }

@@ -88,7 +88,7 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
   const shown = turretGroups(all, reply?.edges ?? []);
   const rows = Math.floor((SHEET_HEIGHT - 150 - MAP_TOP) / ROW);
   const placed = place(shown.nodes, shown.edges, rows);
-  const columnCount = Math.max(1, ...placed.map((placedNode) => placedNode.col + 1));
+  const columnCount = Math.max(1, ...placed.map((placedNode) => placedNode.column + 1));
   const at = new Map(placed.map((placedNode) => [placedNode.node.id, placedNode]));
   // Each gutter (the space left of column g) gives every source that turns in it a lane of its own: a wire to the next
   // column turns in that column's gutter; a longer one drops in the gutter after its box and turns again in the
@@ -97,9 +97,9 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
   const use = (gutter: number, id: string, row: number) => { const lanes = gutters.get(gutter) ?? gutters.set(gutter, new Map()).get(gutter)!; if (!lanes.has(id)) lanes.set(id, row); };
   for (const edge of shown.edges) {
     const fromPlace = at.get(edge.from), toPlace = at.get(edge.to);
-    if (!fromPlace || !toPlace || toPlace.col <= fromPlace.col) continue;
-    use(fromPlace.col + 1, edge.from, fromPlace.row);
-    if (toPlace.col > fromPlace.col + 1) use(toPlace.col, edge.from, fromPlace.row + fromPlace.col * 1000);
+    if (!fromPlace || !toPlace || toPlace.column <= fromPlace.column) continue;
+    use(fromPlace.column + 1, edge.from, fromPlace.row);
+    if (toPlace.column > fromPlace.column + 1) use(toPlace.column, edge.from, fromPlace.row + fromPlace.column * 1000);
   }
   const LANE = 12, GAP0 = COLUMN_WIDTH - BOX;
   const gutterWidth = (gutter: number) => Math.max(GAP0, 100 + (gutters.get(gutter)?.size ?? 0) * LANE);
@@ -116,7 +116,7 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
 
   // The column heads: ORIGINS, each step, OUTPUTS, over the first column of each depth, a faint line between them.
   const depthOf = depths(shown.nodes, shown.edges), first = new Map<number, number>();
-  for (const placedNode of placed) { const depth = depthOf.get(placedNode.node.id)!; first.set(depth, Math.min(first.get(depth) ?? Infinity, placedNode.col)); }
+  for (const placedNode of placed) { const depth = depthOf.get(placedNode.node.id)!; first.set(depth, Math.min(first.get(depth) ?? Infinity, placedNode.column)); }
   const order = [...first.keys()].sort((earlier, later) => earlier - later);
   order.forEach((depth, depthIndex) => {
     const headLeft = columnLeft(first.get(depth)!), name = depthIndex === 0 ? 'ORIGINS' : depthIndex === order.length - 1 && order.length > 1 ? 'OUTPUTS' : `STEP ${depthIndex}`;
@@ -139,17 +139,17 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
     for (const edge of shown.edges) {
       const fromPlace = at.get(edge.from), toPlace = at.get(edge.to);
       if (!fromPlace || !toPlace || live(fromPlace.node) !== lit) continue;
-      const fromLeft = columnLeft(fromPlace.col) + BOX, fromTop = rowTop(fromPlace.row), toLeft = columnLeft(toPlace.col) - 3, toTop = rowTop(toPlace.row);
+      const fromLeft = columnLeft(fromPlace.column) + BOX, fromTop = rowTop(fromPlace.row), toLeft = columnLeft(toPlace.column) - 3, toTop = rowTop(toPlace.row);
       let pathData: string;
-      if (toPlace.col === fromPlace.col + 1) {
-        pathData = `M${fromLeft} ${fromTop} H${laneLeft.get(`${toPlace.col}|${edge.from}`)} V${toTop} H${toLeft}`;
-      } else if (toPlace.col > fromPlace.col + 1) {
-        const channelTop = fromTop + ROW / 2 + ((fromPlace.col % 3) - 1) * 4;
-        pathData = `M${fromLeft} ${fromTop} H${laneLeft.get(`${fromPlace.col + 1}|${edge.from}`)} V${channelTop} H${laneLeft.get(`${toPlace.col}|${edge.from}`)} V${toTop} H${toLeft}`;
+      if (toPlace.column === fromPlace.column + 1) {
+        pathData = `M${fromLeft} ${fromTop} H${laneLeft.get(`${toPlace.column}|${edge.from}`)} V${toTop} H${toLeft}`;
+      } else if (toPlace.column > fromPlace.column + 1) {
+        const channelTop = fromTop + ROW / 2 + ((fromPlace.column % 3) - 1) * 4;
+        pathData = `M${fromLeft} ${fromTop} H${laneLeft.get(`${fromPlace.column + 1}|${edge.from}`)} V${channelTop} H${laneLeft.get(`${toPlace.column}|${edge.from}`)} V${toTop} H${toLeft}`;
       } else {
         // a loop back: under the boxes' row, back to the target's gutter
         const channelTop = fromTop + ROW / 2;
-        pathData = `M${fromLeft} ${fromTop} H${fromLeft + 20} V${channelTop} H${columnLeft(toPlace.col) - 30} V${toTop} H${toLeft}`;
+        pathData = `M${fromLeft} ${fromTop} H${fromLeft + 20} V${channelTop} H${columnLeft(toPlace.column) - 30} V${toTop} H${toLeft}`;
       }
       markup += `<path d="${pathData}" class="sc-ink ${lit ? 'sc-live' : 'sc-wire2 sc-faint'}" marker-end="url(#sc-arrow)"/>`;
     }
@@ -158,7 +158,7 @@ export function signalMap(reply: Partial<MapReply> | null): Drawn {
   // The boxes.
   const names = turretNames();
   for (const placedNode of placed) {
-    const node = placedNode.node, boxLeft = columnLeft(placedNode.col), boxTop = rowTop(placedNode.row), boxHeight = BOX_HEIGHT, on = live(node), faultNumbers = marks(node);
+    const node = placedNode.node, boxLeft = columnLeft(placedNode.column), boxTop = rowTop(placedNode.row), boxHeight = BOX_HEIGHT, on = live(node), faultNumbers = marks(node);
     const boxClass = `sc-box sc-node${on ? ' sc-live' : ''}${node.idle ? ' sc-anc' : ''}`;
     let group = '';
     if (node.kind === 'group') {

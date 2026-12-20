@@ -4,7 +4,7 @@
  * Why a separate file: the stroke data is long, and only the title block needs it. schematic-view.ts uses it.
  * The strokes are in their own 825 × 600 box. The ink spans x 135…680 and y 92…530.
  */
-/** The SVG paths of the signature. Why: the drawing draws the hand as vector strokes, not as a picture. */
+/** The SVG (Scalable Vector Graphics) paths of the signature. Why: the drawing draws the hand as vector strokes, not as a picture. */
 const STROKES = [
   'M 200,174 C 165,188 142,208 146,213 C 154,221 215,204 285,172 C 345,144 415,112 436,108',
   'M 328,167 C 325,185 304,225 272,276 C 238,330 202,388 184,421',
@@ -16,12 +16,12 @@ const STROKES = [
 ];
 
 /**
- * Gives the signature as an SVG group, centred on (cx, cy) and `h` tall, in the ink of the sheet.
+ * Gives the signature as an SVG group, centred on (`centreLeft`, `centreTop`) and `h` tall, in the ink of the sheet.
  *
  * Why: the title block of each schematic sheet shows the engineer's signature.
  */
-export function signature(cx: number, cy: number, h: number): string {
-  const k = h / 438, tx = cx - 407.5 * k, ty = cy - 311 * k;
-  return `<g class="sc-sig" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})">`
-    + STROKES.map((d) => `<path d="${d}"/>`).join('') + `</g>`;
+export function signature(centreLeft: number, centreTop: number, height: number): string {
+  const scale = height / 438, left = centreLeft - 407.5 * scale, top = centreTop - 311 * scale;
+  return `<g class="sc-sig" transform="translate(${left.toFixed(1)} ${top.toFixed(1)}) scale(${scale.toFixed(4)})">`
+    + STROKES.map((pathData) => `<path d="${pathData}"/>`).join('') + `</g>`;
 }

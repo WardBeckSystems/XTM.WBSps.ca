@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The computer in the POD-22 once the coffee cup is gone (user, 2026-12-17: "when the cup goes away these should be
- * indicators of the cpu and the cores usage", "C becomes CPU and LFE becomes RAM and Ls and Rs become other audio
+ * indicators of the cpu and the cores usage", "C becomes CPU (Central Processing Unit) and LFE (Low-Frequency Effects) becomes RAM and Ls and Rs become other audio
  * things"). It reads the Tap's GET /api/computer (the CM444 COMPUTER's data) each second while it shows, and gives:
  *   - four levels for the 5.1 strip's C, LFE, Ls, Rs: CPU, RAM, LOAD (the 1-minute load for each core), SWAP (of RAM);
  *   - a bar for each core, in the cup's place.
@@ -21,16 +21,16 @@ async function read(): Promise<void> {
   if (busy || document.hidden) return;
   busy = true;
   try {
-    const r = await fetch(`${tapBase()}/api/computer`, { cache: 'no-store' });
-    const d = r.ok ? await r.json() : null;
-    const m = d?.machine;
-    if (!m) { last = null; return; }
-    const cores: number[] = Array.isArray(m.cores) ? m.cores : [];
-    const n = Math.max(1, cores.length);
-    const pct = (v: unknown) => Math.max(0, Math.min(100, Number(v) || 0));
+    const response = await fetch(`${tapBase()}/api/computer`, { cache: 'no-store' });
+    const reply = response.ok ? await response.json() : null;
+    const machine = reply?.machine;
+    if (!machine) { last = null; return; }
+    const cores: number[] = Array.isArray(machine.cores) ? machine.cores : [];
+    const coreCount = Math.max(1, cores.length);
+    const percent = (value: unknown) => Math.max(0, Math.min(100, Number(value) || 0));
     last = {
-      four: [pct(m.cpu), pct(m.mem_pct), pct(((m.load?.[0] ?? 0) / n) * 100), pct(m.mem_total_mb ? ((m.swap_used_mb ?? 0) / m.mem_total_mb) * 100 : 0)],
-      cores: cores.map(pct),
+      four: [percent(machine.cpu), percent(machine.mem_pct), percent(((machine.load?.[0] ?? 0) / coreCount) * 100), percent(machine.mem_total_mb ? ((machine.swap_used_mb ?? 0) / machine.mem_total_mb) * 100 : 0)],
+      cores: cores.map(percent),
     };
   } catch {
     last = null;
@@ -46,11 +46,11 @@ export function systemReads(on: boolean): void {
 }
 
 /** Gives a percent as a level on the strip's range, in dBFS. */
-const asDb = (p: number): number => -36 + (p / 100) * 42;
+const asDecibels = (percentUsed: number): number => -36 + (percentUsed / 100) * 42;
 
 /** Gives the strip's six levels in dBFS: L and R as they are, then CPU, RAM, LOAD, SWAP; or null without the Tap. */
-export function systemLevels(l: number, r: number): number[] | null {
-  return last ? [l, r, ...last.four.map(asDb)] : null;
+export function systemLevels(left: number, right: number): number[] | null {
+  return last ? [left, right, ...last.four.map(asDecibels)] : null;
 }
 
 /** Draws a bar for each core in `host` (made once per core count). */
@@ -60,12 +60,12 @@ export function paintCores(host: HTMLElement): void {
     host.replaceChildren(...cores.map(() => document.createElement('i')));
     host.title = `${cores.length} cores of this computer, from the TAP`;
   }
-  cores.forEach((p, i) => {
-    const bar = host.children[i] as HTMLElement;
-    const h = `${p.toFixed(0)}%`;
-    if (bar.style.getPropertyValue('--core') !== h) {
-      bar.style.setProperty('--core', h);
-      bar.classList.toggle('hot', p >= 90);
+  cores.forEach((percentUsed, coreIndex) => {
+    const bar = host.children[coreIndex] as HTMLElement;
+    const label = `${percentUsed.toFixed(0)}%`;
+    if (bar.style.getPropertyValue('--core') !== label) {
+      bar.style.setProperty('--core', label);
+      bar.classList.toggle('hot', percentUsed >= 90);
     }
   });
 }

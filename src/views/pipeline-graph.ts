@@ -295,7 +295,7 @@ export class PipelineGraph {
     return element;
   }
 
-  /** Sets the XMXL nodes and flows found by local discovery (xmxl-discovery). Why: they show in the MXL and AoIP lanes. */
+  /** Sets the XMXL (cross-machine Media eXchange Layer) nodes and flows found by local discovery (xmxl-discovery). Why: they show in the MXL and AoIP lanes. */
   setLocal(instances: XmxlInstance[], pickedFlow: string, onPick: (instanceId: string, flowId: string) => void): void {
     this.local = instances;
     this.picked = pickedFlow;
@@ -530,7 +530,7 @@ export class PipelineGraph {
       });
     }
     for (const clock of multicast?.ptp?.clocks ?? []) heardAddresses.add(clock.source_ip);
-    // The RAVENNA (audio-over-IP technology) / NMOS (Networked Media Open Specifications) / Dante cards tap their SAP-announced stream (by name; if not, the first stream of the device).
+    // The RAVENNA (RAVENNA audio-over-IP technology) (audio-over-IP technology) / NMOS (Networked Media Open Specifications) / Dante cards tap their SAP-announced stream (by name; if not, the first stream of the device).
     const sapNames = new Set<string>((multicast?.sap?.sessions ?? []).map((session: any) => session.session_name));
     for (const device of aoip.dante?.devices ?? [])
       nodes.push({ id: `dante_${device.ip}_${device.name}`, lane: 3, kind: 'dante', live: heardAddresses.has(device.ip), label: device.name, sub: `Dante · ${device.ip}`, title: `${device.manufacturer ?? ''} ${device.engine ?? ''} ${device.version ?? ''}`, tap: { kind: 'aoip', reference: device.ip } });
@@ -721,7 +721,7 @@ export class PipelineGraph {
       let top = laneStart[lane], column = 0, previousGroup: string | null = null, afterDomain = false;
       // The modules of the lanes before this one: the first module of this lane in the whole drawing.
       const modulesBefore = laneColumns.slice(0, lane).reduce((sum, laneWidth) => sum + laneWidth, 0);
-      // Every MXL DOMAIN card on DMF 1, in the modules that lanes 1-2 leave free (issue #60). The flows come after them.
+      // Every MXL DOMAIN card on DMF (Dynamic Media Facility of the EBU (European Broadcasting Union)) 1, in the modules that lanes 1-2 leave free (issue #60). The flows come after them.
       const inLane = lane === 2 ? domainCardsFirst(nodes.filter((node) => node.lane === 2), PER_RACK - modulesBefore)
         : nodes.filter((node) => node.lane === lane);
       for (const node of inLane) {

@@ -8,17 +8,17 @@
  */
 
 /** The localStorage key of the transmitter names that the user set (flow id → name). */
-export const TX_NAMES_KEY = 'xtm.tx.names';
+export const TRANSMITTER_NAMES_KEY = 'xtm.tx.names';
 /** The localStorage key of the group names that the user set (yellow; user: "a new group should have a yellow option"). */
-export const TX_GROUPS_KEY = 'xtm.tx.groups';
+export const TRANSMITTER_GROUPS_KEY = 'xtm.tx.groups';
 /** The group names that the user set. data-stream-view.ts changes and saves this object. */
-export const TX_GROUPS: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TX_GROUPS_KEY) || '{}'); } catch { return {}; } })();
+export const TRANSMITTER_GROUPS: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TRANSMITTER_GROUPS_KEY) || '{}'); } catch { return {}; } })();
 /**
  * Gives the group of a transmitter: where its flow comes from. A group starts its own module.
  *
  * Why: the user asked for groups (user, 2026-12-06: "MXL67 should be by Group").
  */
-export function txGroup(id: string, label = ''): string {
+export function transmitterGroup(id: string, label = ''): string {
   const what = label.replace(/^(?:MXL|X)\d+-\d+ · /, ''); // Remove its own number.
   if (/^wbs-(flow-master|network|moip|router)-/.test(id)) return 'ROUTER';
   if (id.startsWith('wbs-flow-ref-')) return 'TONES';
@@ -50,4 +50,4 @@ export function txGroup(id: string, label = ''): string {
   return (what.split(/[ ·]/)[0] || 'OTHER').toUpperCase().slice(0, 8);
 }
 /** The transmitter names that the user set. data-stream-view.ts changes and saves this object. */
-export const TX_NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TX_NAMES_KEY) || '{}'); } catch { return {}; } })();
+export const TRANSMITTER_NAMES: Record<string, string> = (() => { try { return JSON.parse(localStorage.getItem(TRANSMITTER_NAMES_KEY) || '{}'); } catch { return {}; } })();
