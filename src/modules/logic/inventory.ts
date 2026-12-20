@@ -33,9 +33,9 @@ export interface Is12Block { module: string; href: string; path: string; get: bo
 /** One IS-12 control endpoint heard on the network. */
 export interface Is12Endpoint { href: string; label: string; node?: string; mine?: boolean }
 /** One property of an IS-12 object. */
-export interface Is12Prop { id: { level: number; index: number }; name: string; typeName: string; readOnly: boolean; value: unknown }
+export interface Is12Property { id: { level: number; index: number }; name: string; typeName: string; readOnly: boolean; value: unknown }
 /** One object of an open IS-12 device. */
-export interface Is12Object { oid: number; role: string; className: string; path: string[]; props: Is12Prop[] }
+export interface Is12Object { oid: number; role: string; className: string; path: string[]; properties: Is12Property[] }
 /** One IS-07 sender heard on the network. */
 export interface WildSender { id: string; label: string; value: unknown }
 
@@ -66,15 +66,15 @@ export const inventory = {
 /** The listeners for a change. */
 const listeners = new Set<() => void>();
 /** Listens for each read that changed a value. Returns an unsubscribe. */
-export const onInventory = (fn: () => void): (() => void) => { listeners.add(fn); return () => listeners.delete(fn); };
+export const onInventory = (listener: () => void): (() => void) => { listeners.add(listener); return () => listeners.delete(listener); };
 /** Calls the listeners. */
-const tell = () => listeners.forEach((f) => f());
+const tell = () => listeners.forEach((listener) => listener());
 
 /** Gets JSON from the TAP. It throws on an HTTP (HyperText Transfer Protocol) error. */
 async function getJson(path: string): Promise<any> {
-  const r = await fetch(`${DAEMON}${path}`, { cache: 'no-store' });
-  if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return r.json();
+  const response = await fetch(`${DAEMON}${path}`, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response.json();
 }
 
 /**
@@ -86,17 +86,17 @@ async function getJson(path: string): Promise<any> {
 export async function readTallies(): Promise<void> {
   try {
     const before = inventory.tallies.size;
-    let d: any;
+    let answer: any;
     for (let pages = 0; pages < 100; pages++) {
-      d = await getJson(`/api/is07${inventory.rev ? `?since=${inventory.rev}` : ''}`);
-      const list: Tally[] = Array.isArray(d.tallies) ? d.tallies : Object.values(d.tallies ?? {});
-      for (const t of list) if (t?.path) inventory.tallies.set(t.path, t);
-      inventory.rev = Number(d.rev) || inventory.rev;
-      if (!d.more) break;
+      answer = await getJson(`/api/is07${inventory.rev ? `?since=${inventory.rev}` : ''}`);
+      const list: Tally[] = Array.isArray(answer.tallies) ? answer.tallies : Object.values(answer.tallies ?? {});
+      for (const tally of list) if (tally?.path) inventory.tallies.set(tally.path, tally);
+      inventory.rev = Number(answer.rev) || inventory.rev;
+      if (!answer.more) break;
     }
-    const wild: WildSender[] = (Array.isArray(d.wild) ? d.wild : []).map((w: any) => ({
-      id: String(w.source_id ?? w.id ?? w.href ?? ''), label: String(w.label ?? w.source_id ?? w.id ?? ''), value: w.value ?? w.state ?? null,
-    })).filter((w: WildSender) => w.id);
+    const wild: WildSender[] = (Array.isArray(answer.wild) ? answer.wild : []).map((sender: any) => ({
+      id: String(sender.source_id ?? sender.id ?? sender.href ?? ''), label: String(sender.label ?? sender.source_id ?? sender.id ?? ''), value: sender.value ?? sender.state ?? null,
+    })).filter((sender: WildSender) => sender.id);
     if (wild.length !== inventory.wild.length || before !== inventory.tallies.size) inventory.shape++;
     inventory.wild = wild;
     inventory.online = true;
@@ -111,8 +111,8 @@ export async function readTallies(): Promise<void> {
 export async function readPanel(): Promise<void> {
   let list = inventory.panel;
   try {
-    const d = await getJson('/api/touchpanel');
-    list = (d.pages ?? []).flatMap((p: any) => (p.controls ?? []).map((c: any): PanelControl => ({ id: c.id, label: c.label, kind: c.kind, page: p.name, path: c.path ?? null, options: c.options })));
+    const answer = await getJson('/api/touchpanel');
+    list = (answer.pages ?? []).flatMap((page: any) => (page.controls ?? []).map((control: any): PanelControl => ({ id: control.id, label: control.label, kind: control.kind, page: page.name, path: control.path ?? null, options: control.options })));
   } catch { return; /* No TAP: keep the names that the blocks show. */ }
   if (JSON.stringify(list) === JSON.stringify(inventory.panel)) return;
   inventory.panel = list;
@@ -123,13 +123,13 @@ export async function readPanel(): Promise<void> {
 /** Reads the IS-12 devices: the modules of this TAP and each control heard. */
 export async function readIs12(): Promise<void> {
   try {
-    const d = await getJson('/api/is12');
+    const answer = await getJson('/api/is12');
     const blocks: Is12Block[] = [];
-    for (const dev of d.transmit?.devices ?? []) for (const b of dev.blocks ?? []) blocks.push({ module: dev.module, href: dev.href, path: b.path, get: !!b.get, post: !!b.post });
-    const eps: Is12Endpoint[] = (d.receive?.endpoints ?? []).map((e: any) => ({ href: e.href, label: e.label ?? e.href, node: e.node, mine: !!e.mine }));
-    if (blocks.length !== inventory.is12Blocks.length || eps.length !== inventory.is12Endpoints.length) inventory.shape++;
+    for (const device of answer.transmit?.devices ?? []) for (const block of device.blocks ?? []) blocks.push({ module: device.module, href: device.href, path: block.path, get: !!block.get, post: !!block.post });
+    const endpoints: Is12Endpoint[] = (answer.receive?.endpoints ?? []).map((endpoint: any) => ({ href: endpoint.href, label: endpoint.label ?? endpoint.href, node: endpoint.node, mine: !!endpoint.mine }));
+    if (blocks.length !== inventory.is12Blocks.length || endpoints.length !== inventory.is12Endpoints.length) inventory.shape++;
     inventory.is12Blocks = blocks;
-    inventory.is12Endpoints = eps;
+    inventory.is12Endpoints = endpoints;
   } catch { /* No TAP: keep it as it was. */ }
   tell();
 }
@@ -137,14 +137,14 @@ export async function readIs12(): Promise<void> {
 /** Reads one IS-12 device that the controller of the TAP opens: its objects and their properties. The device stays open while LOGIC asks for it. */
 export async function readIs12Device(href: string): Promise<Is12Object[]> {
   try {
-    const d = await getJson(`/api/is12?open=${encodeURIComponent(href)}`);
-    const objs: Is12Object[] = (d.receive?.open?.objects ?? []).map((o: any) => ({
-      oid: o.oid, role: o.role, className: o.className, path: o.path ?? [], props: (o.props ?? []).map((p: any) => ({ id: p.id, name: p.name, typeName: p.typeName, readOnly: !!p.readOnly, value: p.value })),
+    const answer = await getJson(`/api/is12?open=${encodeURIComponent(href)}`);
+    const objects: Is12Object[] = (answer.receive?.open?.objects ?? []).map((object: any) => ({
+      oid: object.oid, role: object.role, className: object.className, path: object.path ?? [], props: (object.props ?? []).map((property: any) => ({ id: property.id, name: property.name, typeName: property.typeName, readOnly: !!property.readOnly, value: property.value })),
     }));
     const had = inventory.is12Objects.get(href)?.length ?? 0;
-    if (objs.length) inventory.is12Objects.set(href, objs);
-    if (objs.length !== had) { inventory.shape++; tell(); }
-    return objs;
+    if (objects.length) inventory.is12Objects.set(href, objects);
+    if (objects.length !== had) { inventory.shape++; tell(); }
+    return objects;
   } catch { return inventory.is12Objects.get(href) ?? []; }
 }
 
@@ -157,43 +157,43 @@ export async function readIs12Device(href: string): Promise<Is12Object[]> {
  */
 export async function readRegistry(): Promise<void> {
   try {
-    const reg = inventory.registry ?? new Map<string, Param>();
-    const before = reg.size;
+    const registry = inventory.registry ?? new Map<string, Param>();
+    const before = registry.size;
     const since = inventory.registryRev;
     let rev = 0, from = 0;
     for (let pages = 0; pages < 100; pages++) {
-      const d = await getJson(since ? `/api/params?since=${since}` : `/api/params?limit=500&from=${from}`);
-      for (const p of (d.params ?? []) as Param[]) if (p?.path) reg.set(p.path, p);
-      if (!pages) rev = Number(d.rev) || 0;
-      if (since || typeof d.more !== 'number') break;
-      from = d.more;
+      const answer = await getJson(since ? `/api/params?since=${since}` : `/api/params?limit=500&from=${from}`);
+      for (const parameter of (answer.params ?? []) as Param[]) if (parameter?.path) registry.set(parameter.path, parameter);
+      if (!pages) rev = Number(answer.rev) || 0;
+      if (since || typeof answer.more !== 'number') break;
+      from = answer.more;
     }
-    inventory.registry = reg;
+    inventory.registry = registry;
     inventory.registryRev = rev || inventory.registryRev;
-    if (reg.size !== before) inventory.shape++;
+    if (registry.size !== before) inventory.shape++;
     tell();
   } catch { /* No registry (an older TAP) or no TAP: keep it as it was. */ }
 }
 
 /** Gives the modules of the registry, in the order that the TAP declares them: [module, its parameters]. Why: the PARAMETERS palette has one category for each module. */
 export function registryModules(): [string, Param[]][] {
-  const g = new Map<string, Param[]>();
-  for (const p of inventory.registry?.values() ?? []) (g.get(p.module) ?? g.set(p.module, []).get(p.module)!).push(p);
-  return [...g.entries()];
+  const byModule = new Map<string, Param[]>();
+  for (const parameter of inventory.registry?.values() ?? []) (byModule.get(parameter.module) ?? byModule.set(parameter.module, []).get(parameter.module)!).push(parameter);
+  return [...byModule.entries()];
 }
 
 /** Reads each number, true / false and short word in a GET answer of the API of the TAP, with its JSON pointer (at most 400). Why: an older TAP has no registry. */
-export async function readParams(path: string): Promise<[string, unknown][]> {
+export async function readParameters(path: string): Promise<[string, unknown][]> {
   try {
-    const d = await getJson(path);
+    const answer = await getJson(path);
     const out: [string, unknown][] = [];
-    const walk = (v: unknown, ptr: string) => {
+    const walk = (node: unknown, pointer: string) => {
       if (out.length >= 400) return;
-      if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 40)) out.push([ptr || '/', v]);
-      else if (Array.isArray(v)) v.slice(0, 64).forEach((x, i) => walk(x, `${ptr}/${i}`));
-      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${ptr}/${k.replace(/~/g, '~0').replace(/\//g, '~1')}`);
+      if (typeof node === 'number' || typeof node === 'boolean' || (typeof node === 'string' && node.length <= 40)) out.push([pointer || '/', node]);
+      else if (Array.isArray(node)) node.slice(0, 64).forEach((item, itemIndex) => walk(item, `${pointer}/${itemIndex}`));
+      else if (node && typeof node === 'object') for (const [key, item] of Object.entries(node)) walk(item, `${pointer}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`);
     };
-    walk(d, '');
+    walk(answer, '');
     inventory.params.set(path, out);
     inventory.shape++;
     tell();
@@ -203,20 +203,20 @@ export async function readParams(path: string): Promise<[string, unknown][]> {
 
 /** Gives the tally groups, the largest first: [group, paths]. Why: the palette and the examples list the tallies by group. */
 export function tallyGroups(): [string, string[]][] {
-  const g = new Map<string, string[]>();
-  for (const p of inventory.tallies.keys()) {
-    const k = p.split('/')[0];
-    (g.get(k) ?? g.set(k, []).get(k)!).push(p);
+  const groups = new Map<string, string[]>();
+  for (const tallyPath of inventory.tallies.keys()) {
+    const group = tallyPath.split('/')[0];
+    (groups.get(group) ?? groups.set(group, []).get(group)!).push(tallyPath);
   }
-  return [...g.entries()].sort((a, b) => b[1].length - a[1].length);
+  return [...groups.entries()].sort((first, second) => second[1].length - first[1].length);
 }
 
 /** Gives the value of a tally as true or false (booleans as they are, numbers ≠ 0, strings not empty and not "false"). */
-export const truth = (v: unknown): boolean => (typeof v === 'boolean' ? v : typeof v === 'number' ? v !== 0 : typeof v === 'string' ? v !== '' && v !== 'false' : !!v);
+export const truth = (value: unknown): boolean => (typeof value === 'boolean' ? value : typeof value === 'number' ? value !== 0 : typeof value === 'string' ? value !== '' && value !== 'false' : !!value);
 
 /** Gives each tally path that matches a pattern such as `faders/*\/CH ON` (* = one part of the path, ** = any parts). */
 export function matchPaths(pattern: string): string[] {
   if (!pattern.includes('*')) return inventory.tallies.has(pattern) ? [pattern] : [];
-  const re = new RegExp(`^${pattern.split('/').map((p) => (p === '**' ? '.*' : p.split('*').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*'))).join('/')}$`);
-  return [...inventory.tallies.keys()].filter((p) => re.test(p));
+  const re = new RegExp(`^${pattern.split('/').map((part) => (part === '**' ? '.*' : part.split('*').map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*'))).join('/')}$`);
+  return [...inventory.tallies.keys()].filter((tallyPath) => re.test(tallyPath));
 }

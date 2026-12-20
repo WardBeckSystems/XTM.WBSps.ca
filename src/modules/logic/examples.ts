@@ -17,33 +17,33 @@ import { inventory, tallyGroups } from './inventory';
 import type { Program } from './engine';
 
 /** The counter for the ids. */
-let n = 0;
+let blockCount = 0;
 /** Gives a new unique id. */
-const id = () => `g${Date.now().toString(36)}${(n++).toString(36)}`;
+const id = () => `g${Date.now().toString(36)}${(blockCount++).toString(36)}`;
 /** A block or a part of the workspace JSON (JavaScript Object Notation) of Blockly. */
-type B = Record<string, any>;
+type BlockJson = Record<string, any>;
 /** Gives a block with its fields, its plugged inputs and its next block. */
-const blk = (type: string, fields: B = {}, inputs: B = {}, next?: B): B => ({
+const block = (type: string, fields: BlockJson = {}, inputs: BlockJson = {}, next?: BlockJson): BlockJson => ({
   type, id: id(), fields,
-  ...(Object.keys(inputs).length ? { inputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, { block: v }])) } : {}),
+  ...(Object.keys(inputs).length ? { inputs: Object.fromEntries(Object.entries(inputs).map(([name, value]) => [name, { block: value }])) } : {}),
   ...(next ? { next: { block: next } } : {}),
 });
 /** Links blocks into one stack. */
-const chain = (...bs: B[]): B => { for (let i = bs.length - 2; i >= 0; i--) bs[i].next = { block: bs[i + 1] }; return bs[0]; };
+const chain = (...blocks: BlockJson[]): BlockJson => { for (let blockIndex = blocks.length - 2; blockIndex >= 0; blockIndex--) blocks[blockIndex].next = { block: blocks[blockIndex + 1] }; return blocks[0]; };
 /** Puts a top stack at (x, y). */
-const top = (b: B, x: number, y: number) => ({ ...b, x, y });
+const top = (topBlock: BlockJson, across: number, down: number) => ({ ...topBlock, x: across, y: down });
 /** Small block makers: true / false, a number, a workspace, an if-else and a program. */
-const bool = (v: boolean) => blk('logic_boolean', { BOOL: v ? 'TRUE' : 'FALSE' });
-const num = (v: number) => blk('math_number', { NUM: v });
-const ws = (...tops: B[]) => ({ blocks: { languageVersion: 0, blocks: tops } });
-const ifElse = (cond: B, yes: B, no: B): B => ({ ...blk('controls_if', {}, { IF0: cond, DO0: yes, ELSE: no }), extraState: { hasElse: true } });
-const prog = (name: string, w: B): Program => ({ id: id(), name, mode: 'off', ws: w });
+const booleanBlock = (truthValue: boolean) => block('logic_boolean', { BOOL: truthValue ? 'TRUE' : 'FALSE' });
+const numberBlock = (numberValue: number) => block('math_number', { NUM: numberValue });
+const workspace = (...tops: BlockJson[]) => ({ blocks: { languageVersion: 0, blocks: tops } });
+const ifElse = (condition: BlockJson, yes: BlockJson, no: BlockJson): BlockJson => ({ ...block('controls_if', {}, { IF0: condition, DO0: yes, ELSE: no }), extraState: { hasElse: true } });
+const program = (name: string, workspaceJson: BlockJson): Program => ({ id: id(), name, mode: 'off', ws: workspaceJson });
 
 /** Gives the channel-on keys to watch: the CHANNEL ON of the console (or any ON), as a pattern. Why: the ON AIR example needs a real path. */
 function onAirPattern(): string {
   const paths = [...inventory.tallies.keys()];
   for (const want of [/^faders\/[^/]+\/CH ON$/, /^a566\/[^/]+\/CH ON$/, /\/CH ON$/, /\/ON$/]) {
-    const hit = paths.find((p) => want.test(p));
+    const hit = paths.find((tallyPath) => want.test(tallyPath));
     if (hit) { const parts = hit.split('/'); return `${parts[0]}/*/${parts.slice(2).join('/')}`; }
   }
   return 'faders/*/CH ON';
@@ -53,51 +53,51 @@ function onAirPattern(): string {
 export function examples(): Program[] {
   const out: Program[] = [];
   const air = onAirPattern();
-  const onAir = () => blk('wbs_set_tally', { NAME: 'ON AIR' }, { V: blk('wbs_any_of', { HOW: 'any', PATH: air }) });
-  out.push(prog('ON AIR', ws(
-    top(blk('wbs_when_start', {}, {}, onAir()), 30, 30),
-    top(blk('wbs_when_tally', { PATH: air, EDGE: 'change' }, {}, onAir()), 30, 200))));
+  const onAir = () => block('wbs_set_tally', { NAME: 'ON AIR' }, { V: block('wbs_any_of', { HOW: 'any', PATH: air }) });
+  out.push(program('ON AIR', workspace(
+    top(block('wbs_when_start', {}, {}, onAir()), 30, 30),
+    top(block('wbs_when_tally', { PATH: air, EDGE: 'change' }, {}, onAir()), 30, 200))));
 
-  const sig = [...inventory.tallies.keys()].find((p) => p.startsWith('tap/sig/')) ?? 'tap/sig/wbs-arena-mix';
-  const flow = sig.split('/').pop()!.replace(/^wbs-/, '').toUpperCase();
+  const signalPath = [...inventory.tallies.keys()].find((tallyPath) => tallyPath.startsWith('tap/sig/')) ?? 'tap/sig/wbs-arena-mix';
+  const flow = signalPath.split('/').pop()!.replace(/^wbs-/, '').toUpperCase();
   const lost = `${flow} LOST`;
-  out.push(prog(lost, ws(
-    top(blk('wbs_when_tally', { PATH: sig, EDGE: 'off' }, {}, chain(
-      blk('wbs_wait', { MS: 2000 }),
-      blk('controls_if', {}, { IF0: blk('logic_negate', {}, { BOOL: blk('wbs_tally', { PATH: sig }) }),
-        DO0: chain(blk('wbs_set_tally', { NAME: lost }, { V: bool(true) }), blk('wbs_show', {}, { V: blk('text', { TEXT: `NO ${flow}` }) })) }))), 30, 30),
-    top(blk('wbs_when_tally', { PATH: sig, EDGE: 'on' }, {}, blk('wbs_set_tally', { NAME: lost }, { V: bool(false) })), 30, 260))));
+  out.push(program(lost, workspace(
+    top(block('wbs_when_tally', { PATH: signalPath, EDGE: 'off' }, {}, chain(
+      block('wbs_wait', { MS: 2000 }),
+      block('controls_if', {}, { IF0: block('logic_negate', {}, { BOOL: block('wbs_tally', { PATH: signalPath }) }),
+        DO0: chain(block('wbs_set_tally', { NAME: lost }, { V: booleanBlock(true) }), block('wbs_show', {}, { V: block('text', { TEXT: `NO ${flow}` }) })) }))), 30, 30),
+    top(block('wbs_when_tally', { PATH: signalPath, EDGE: 'on' }, {}, block('wbs_set_tally', { NAME: lost }, { V: booleanBlock(false) })), 30, 260))));
 
-  out.push(prog('BLINK', ws(top(blk('wbs_when_every', { MS: 500 }, {}, blk('wbs_flip', { NAME: 'BLINK' })), 30, 30))));
+  out.push(program('BLINK', workspace(top(block('wbs_when_every', { MS: 500 }, {}, block('wbs_flip', { NAME: 'BLINK' })), 30, 30))));
 
-  out.push(prog('COUNT IN', ws(top(blk('wbs_when_start', {}, {}, blk('controls_repeat_ext', {}, {
-    TIMES: num(4), DO: chain(blk('wbs_flip', { NAME: 'PULSE' }), blk('wbs_wait', { MS: 250 })) })), 30, 30))));
+  out.push(program('COUNT IN', workspace(top(block('wbs_when_start', {}, {}, block('controls_repeat_ext', {}, {
+    TIMES: numberBlock(4), DO: chain(block('wbs_flip', { NAME: 'PULSE' }), block('wbs_wait', { MS: 250 })) })), 30, 30))));
 
-  const talkLed = ifElse(blk('wbs_my_tally', { NAME: 'TALK' }),
-    blk('wbs_midi_send', { KIND: 'note', NUM: 60, CH: 1, PORT: '*' }, { V: num(127) }),
-    blk('wbs_midi_send', { KIND: 'note', NUM: 60, CH: 1, PORT: '*' }, { V: num(0) }));
-  out.push(prog('MIDI TALK', ws(top(blk('wbs_when_midi', { KIND: 'note', NUM: 60, CH: 1, PORT: '*' }, {}, blk('controls_if', {}, {
-    IF0: blk('logic_compare', { OP: 'GT' }, { A: blk('wbs_midi_value'), B: num(0) }),
-    DO0: chain(blk('wbs_flip', { NAME: 'TALK' }), talkLed) })), 30, 30))));
+  const talkLed = ifElse(block('wbs_my_tally', { NAME: 'TALK' }),
+    block('wbs_midi_send', { KIND: 'note', NUM: 60, CH: 1, PORT: '*' }, { V: numberBlock(127) }),
+    block('wbs_midi_send', { KIND: 'note', NUM: 60, CH: 1, PORT: '*' }, { V: numberBlock(0) }));
+  out.push(program('MIDI TALK', workspace(top(block('wbs_when_midi', { KIND: 'note', NUM: 60, CH: 1, PORT: '*' }, {}, block('controls_if', {}, {
+    IF0: block('logic_compare', { OP: 'GT' }, { A: block('wbs_midi_value'), B: numberBlock(0) }),
+    DO0: chain(block('wbs_flip', { NAME: 'TALK' }), talkLed) })), 30, 30))));
 
-  const g = tallyGroups().find(([k]) => k === 'faders') ?? tallyGroups()[0];
-  if (g) out.push(midiForGroup(g[0]));
+  const group = tallyGroups().find(([groupName]) => groupName === 'faders') ?? tallyGroups()[0];
+  if (group) out.push(midiForGroup(group[0]));
   return out;
 }
 
 /** Gives a program that sends MIDI for each tally of a group: tally n (in path order, at most 128) → note n, 127 on / 0 off, channel 1. Why: index.ts offers it for each group. */
 export function midiForGroup(group: string): Program {
-  const paths = [...inventory.tallies.keys()].filter((p) => p.startsWith(`${group}/`)).sort().slice(0, 128);
-  const tops = paths.map((p, i) => {
-    const send = (on: boolean) => blk('wbs_midi_send', { KIND: 'note', NUM: i, CH: 1, PORT: '*' }, { V: num(on ? 127 : 0) });
-    const iff = ifElse(blk('wbs_tally', { PATH: p }), send(true), send(false));
-    return top(blk('wbs_when_tally', { PATH: p, EDGE: 'change' }, {}, iff), 30 + (i % 4) * 520, 30 + Math.floor(i / 4) * 200);
+  const paths = [...inventory.tallies.keys()].filter((tallyPath) => tallyPath.startsWith(`${group}/`)).sort().slice(0, 128);
+  const tops = paths.map((tallyPath, tallyIndex) => {
+    const send = (on: boolean) => block('wbs_midi_send', { KIND: 'note', NUM: tallyIndex, CH: 1, PORT: '*' }, { V: numberBlock(on ? 127 : 0) });
+    const ifBlock = ifElse(block('wbs_tally', { PATH: tallyPath }), send(true), send(false));
+    return top(block('wbs_when_tally', { PATH: tallyPath, EDGE: 'change' }, {}, ifBlock), 30 + (tallyIndex % 4) * 520, 30 + Math.floor(tallyIndex / 4) * 200);
   });
-  return prog(`MIDI ${group.toUpperCase()}`, ws(...tops));
+  return program(`MIDI ${group.toUpperCase()}`, workspace(...tops));
 }
 
 /** Gives a hat for a control that MIDI LEARN heard: when that MIDI comes in, show its scaled value. Why: the user starts a program from it. */
-export function learnedBlock(port: string, kind: 'cc' | 'note', num: number, ch: number): B {
-  return blk('wbs_when_midi', { KIND: kind, NUM: num, CH: ch, PORT: port || '*' }, {},
-    blk('wbs_show', {}, { V: blk('wbs_scale', { A: 0, B: 127, C: 0, D: 100 }, { X: blk('wbs_midi_value') }) }));
+export function learnedBlock(port: string, kind: 'cc' | 'note', controlNumber: number, channel: number): BlockJson {
+  return block('wbs_when_midi', { KIND: kind, NUM: controlNumber, CH: channel, PORT: port || '*' }, {},
+    block('wbs_show', {}, { V: block('wbs_scale', { A: 0, B: 127, C: 0, D: 100 }, { X: block('wbs_midi_value') }) }));
 }

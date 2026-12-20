@@ -31,7 +31,7 @@ const KEY = 'xtm.logic.programs';
 /** The programs. Why: the view and the palette read them. */
 export const programs: Program[] = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } })();
 /** Keeps a copy of the programs in this browser, all with mode OFF. */
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(programs.map((p) => ({ ...p, mode: 'off' })))); } catch { /* A private window. */ } };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(programs.map((program) => ({ ...program, mode: 'off' })))); } catch { /* A private window. */ } };
 
 /** The log, newest first. */
 export const log: LogLine[] = [];
@@ -43,18 +43,18 @@ const listeners = new Set<() => void>();
 /** The listeners for a block that fired. */
 const fireListeners = new Set<(programId: string, blockId: string) => void>();
 /** Listens for a change of the engine state. Returns an unsubscribe. */
-export const onEngine = (f: () => void) => { listeners.add(f); return () => listeners.delete(f); };
+export const onEngine = (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); };
 /** Listens for a block that fired (to light it on the canvas). Returns an unsubscribe. */
-export const onFire = (f: (programId: string, blockId: string) => void) => { fireListeners.add(f); return () => fireListeners.delete(f); };
+export const onFire = (listener: (programId: string, blockId: string) => void) => { fireListeners.add(listener); return () => fireListeners.delete(listener); };
 /** Calls the listeners. */
-const tell = () => listeners.forEach((f) => f());
+const tell = () => listeners.forEach((listener) => listener());
 
 /** Sends one POST to /api/logic. It throws the error of the TAP. */
 async function postLogic(body: unknown): Promise<any> {
-  const r = await fetch(`${DAEMON}/api/logic`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `${r.status}`);
-  return j;
+  const response = await fetch(`${DAEMON}/api/logic`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(answer.error || `${response.status}`);
+  return answer;
 }
 /** Writes a line in the log. Why: errors of the TAP show on the LOGIC screen. */
 function say(text: string, kind: LogLine['kind'] = 'error'): void {
@@ -65,32 +65,32 @@ function say(text: string, kind: LogLine['kind'] = 'error'): void {
 /** Reads the LOGIC of the TAP one time: its programs, then what happened since the last read. Why: the view polls it while LOGIC shows. */
 export async function readEngine(): Promise<void> {
   try {
-    const r = await fetch(`${DAEMON}/api/logic?since=${tap.rev}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error(`${r.status}`);
-    const d = await r.json();
+    const response = await fetch(`${DAEMON}/api/logic?since=${tap.rev}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`${response.status}`);
+    const answer = await response.json();
     const first = !tap.online;
     tap.online = true;
     // The programs of the TAP win. A program that only this browser has goes to the TAP (the TAP was away when it was made).
-    const theirs: Program[] = d.programs ?? [];
+    const theirs: Program[] = answer.programs ?? [];
     // Remove the blank program that this page made for a canvas and that was never edited, when the TAP has its own programs.
     if (first && theirs.length) {
-      for (let i = programs.length - 1; i >= 0; i--) if (!programs[i].ws && !dirty.has(programs[i].id) && !theirs.some((t) => t.id === programs[i].id)) programs.splice(i, 1);
+      for (let programIndex = programs.length - 1; programIndex >= 0; programIndex--) if (!programs[programIndex].ws && !dirty.has(programs[programIndex].id) && !theirs.some((their) => their.id === programs[programIndex].id)) programs.splice(programIndex, 1);
     }
-    for (const p of programs) if (p.ws && !theirs.some((t) => t.id === p.id)) void postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch(() => {});
-    for (const t of theirs) {
-      const mine = programs.find((p) => p.id === t.id);
-      if (!mine) programs.push(t);
-      else { mine.mode = t.mode; mine.mine = t.mine; mine.name = t.name; if (first || !dirty.has(t.id)) mine.ws = t.ws; }
+    for (const program of programs) if (program.ws && !theirs.some((their) => their.id === program.id)) void postLogic({ save: { id: program.id, name: program.name, ws: program.ws } }).catch(() => {});
+    for (const their of theirs) {
+      const mine = programs.find((program) => program.id === their.id);
+      if (!mine) programs.push(their);
+      else { mine.mode = their.mode; mine.mine = their.mine; mine.name = their.name; if (first || !dirty.has(their.id)) mine.ws = their.ws; }
     }
     keep();
-    for (const l of [...(d.log ?? [])].reverse()) log.unshift(l);
+    for (const line of [...(answer.log ?? [])].reverse()) log.unshift(line);
     if (log.length > 300) log.length = 300;
-    for (const f of d.fired ?? []) fireListeners.forEach((fn) => fn(f.program, f.block));
-    tap.rev = Number(d.rev) || tap.rev;
-    tap.midiIn = d.midi?.in ?? [];
-    tap.midiOut = d.midi?.out ?? [];
-    tap.learning = !!d.learning;
-    tap.learned = d.learned ?? null;
+    for (const fired of answer.fired ?? []) fireListeners.forEach((listener) => listener(fired.program, fired.block));
+    tap.rev = Number(answer.rev) || tap.rev;
+    tap.midiIn = answer.midi?.in ?? [];
+    tap.midiOut = answer.midi?.out ?? [];
+    tap.learning = !!answer.learning;
+    tap.learned = answer.learned ?? null;
   } catch {
     tap.online = false;
   }
@@ -100,52 +100,52 @@ export async function readEngine(): Promise<void> {
 /** The programs whose canvas changed and is not sent yet, with their timers. */
 const dirty = new Map<string, number>();
 /** Records a change of the canvas. It sends the program to the TAP 400 milliseconds after the changes stop. Why: the canvas changes at each drag. */
-export function edited(p: Program): void {
+export function edited(program: Program): void {
   keep();
-  clearTimeout(dirty.get(p.id));
-  dirty.set(p.id, window.setTimeout(() => {
-    dirty.delete(p.id);
-    if (tap.online) postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch((e) => say(`not saved in the TAP: ${e.message}`));
+  clearTimeout(dirty.get(program.id));
+  dirty.set(program.id, window.setTimeout(() => {
+    dirty.delete(program.id);
+    if (tap.online) postLogic({ save: { id: program.id, name: program.name, ws: program.ws } }).catch((error) => say(`not saved in the TAP: ${error.message}`));
   }, 400));
 }
 
 /** Adds a program. Why: the NEW key, the examples and MIDI for a group add programs. */
-export function addProgram(p: Program): void {
-  programs.push(p);
+export function addProgram(program: Program): void {
+  programs.push(program);
   keep();
   // An empty program goes to the TAP with its first edit (edited). So a page that opens on an empty canvas leaves
   // nothing in the TAP (before, each new browser left a blank PROGRAM 1 in the TAP).
-  if (tap.online && p.ws) postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch((e) => say(`not saved in the TAP: ${e.message}`));
+  if (tap.online && program.ws) postLogic({ save: { id: program.id, name: program.name, ws: program.ws } }).catch((error) => say(`not saved in the TAP: ${error.message}`));
 }
 /** Renames a program. */
-export function renameProgram(p: Program, name: string): void { p.name = name; edited(p); }
+export function renameProgram(program: Program, name: string): void { program.name = name; edited(program); }
 
 /** Sets the mode of a program in the TAP (OFF / SIMULATE / ARMED). Why: the mode keys of the view call it. */
-export async function setMode(p: Program, mode: Mode): Promise<void> {
+export async function setMode(program: Program, mode: Mode): Promise<void> {
   if (!tap.online) { say('NO TAP: programs run in the Ward-Beck Audio Tap; start it to run this one'); return; }
   // Send the latest canvas first, so that what runs is what shows.
-  clearTimeout(dirty.get(p.id)); dirty.delete(p.id);
-  await postLogic({ save: { id: p.id, name: p.name, ws: p.ws } }).catch(() => {});
-  await postLogic({ mode: { id: p.id, mode } }).then(() => { p.mode = mode; }).catch((e) => say(`${p.name}: ${mode.toUpperCase()} refused (${e.message})`));
+  clearTimeout(dirty.get(program.id)); dirty.delete(program.id);
+  await postLogic({ save: { id: program.id, name: program.name, ws: program.ws } }).catch(() => {});
+  await postLogic({ mode: { id: program.id, mode } }).then(() => { program.mode = mode; }).catch((error) => say(`${program.name}: ${mode.toUpperCase()} refused (${error.message})`));
   await readEngine();
 }
 /** Sets all programs to OFF in the TAP. Why: the PANIC key. */
 export async function panic(): Promise<void> {
-  for (const p of programs) p.mode = 'off';
+  for (const program of programs) program.mode = 'off';
   tell();
-  await postLogic({ panic: true }).catch((e) => say(`PANIC not sent: ${e.message}`));
+  await postLogic({ panic: true }).catch((error) => say(`PANIC not sent: ${error.message}`));
   await readEngine();
 }
 /** Deletes a program here and in the TAP. */
-export async function deleteProgram(p: Program): Promise<void> {
-  programs.splice(programs.indexOf(p), 1);
+export async function deleteProgram(program: Program): Promise<void> {
+  programs.splice(programs.indexOf(program), 1);
   keep();
-  if (tap.online) await postLogic({ delete: p.id }).catch((e) => say(`not deleted in the TAP: ${e.message}`));
+  if (tap.online) await postLogic({ delete: program.id }).catch((error) => say(`not deleted in the TAP: ${error.message}`));
   tell();
 }
 /** Starts MIDI LEARN in the TAP. Why: the user moves a control, and LOGIC makes a hat for it. */
 export async function learnMidi(): Promise<void> {
   if (!tap.online) { say('NO TAP: MIDI is heard by the Ward-Beck Audio Tap'); return; }
-  await postLogic({ learn: true }).catch((e) => say(`MIDI LEARN: ${e.message}`));
+  await postLogic({ learn: true }).catch((error) => say(`MIDI LEARN: ${error.message}`));
   await readEngine();
 }

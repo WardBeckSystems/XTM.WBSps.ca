@@ -13,64 +13,64 @@ import { definitions } from './defs';
 
 /** A block or a part of the workspace JSON (JavaScript Object Notation) of Blockly. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type B = Record<string, any>;
+type BlockJson = Record<string, any>;
 
 /** One line of a program in words: its depth (in an if / repeat), and if it is a hat (when …) or not. */
 export interface Said { depth: number; text: string; hat: boolean }
 
 /** The block definitions, by type. */
-const DEF = new Map<string, B>(definitions.map((d: B) => [d.type, d]));
+const DEFINITIONS = new Map<string, BlockJson>(definitions.map((definition: BlockJson) => [definition.type, definition]));
 /** The signs of the compare operators. */
-const CMP: Record<string, string> = { EQ: '=', NEQ: '≠', LT: '<', LTE: '≤', GT: '>', GTE: '≥' };
+const COMPARISONS: Record<string, string> = { EQ: '=', NEQ: '≠', LT: '<', LTE: '≤', GT: '>', GTE: '≥' };
 
 /** Gives a value block (a block that plugs into another block) in words. */
-function value(b: B | undefined): string {
-  if (!b) return '( )';
-  const f = b.fields ?? {}, i = (k: string) => value(b.inputs?.[k]?.block);
-  switch (b.type) {
-    case 'logic_boolean': return f.BOOL === 'TRUE' ? 'true' : 'false';
-    case 'logic_negate': return `not ${i('BOOL')}`;
-    case 'logic_operation': return `(${i('A')} ${f.OP === 'OR' ? 'or' : 'and'} ${i('B')})`;
-    case 'logic_compare': return `(${i('A')} ${CMP[f.OP] ?? f.OP} ${i('B')})`;
-    case 'math_number': return String(f.NUM);
-    case 'text': return `"${f.TEXT ?? ''}"`;
-    default: return words(b);
+function value(block: BlockJson | undefined): string {
+  if (!block) return '( )';
+  const fields = block.fields ?? {}, input = (name: string) => value(block.inputs?.[name]?.block);
+  switch (block.type) {
+    case 'logic_boolean': return fields.BOOL === 'TRUE' ? 'true' : 'false';
+    case 'logic_negate': return `not ${input('BOOL')}`;
+    case 'logic_operation': return `(${input('A')} ${fields.OP === 'OR' ? 'or' : 'and'} ${input('B')})`;
+    case 'logic_compare': return `(${input('A')} ${COMPARISONS[fields.OP] ?? fields.OP} ${input('B')})`;
+    case 'math_number': return String(fields.NUM);
+    case 'text': return `"${fields.TEXT ?? ''}"`;
+    default: return words(block);
   }
 }
 
 /** Gives the words of a block: its message0 with each %n filled (the value of a field, or the words of a plugged block). */
-function words(b: B): string {
-  const d = DEF.get(b.type);
-  if (!d) return b.type.replace(/^(wbs|controls|logic|math)_/, '').replace(/_/g, ' ');
-  return String(d.message0).replace(/%(\d+)/g, (_m: string, k: string) => {
-    const a = d.args0?.[+k - 1];
-    if (!a) return '';
-    if (a.type === 'input_value') return value(b.inputs?.[a.name]?.block);
-    const v = b.fields?.[a.name] ?? a.text ?? a.value ?? '';
-    const opt = a.options?.find((o: [string, string]) => o[1] === v);
-    return opt ? opt[0] : `[${v}]`;
+function words(block: BlockJson): string {
+  const definition = DEFINITIONS.get(block.type);
+  if (!definition) return block.type.replace(/^(wbs|controls|logic|math)_/, '').replace(/_/g, ' ');
+  return String(definition.message0).replace(/%(\d+)/g, (_match: string, argumentNumber: string) => {
+    const argument = definition.args0?.[+argumentNumber - 1];
+    if (!argument) return '';
+    if (argument.type === 'input_value') return value(block.inputs?.[argument.name]?.block);
+    const fieldValue = block.fields?.[argument.name] ?? argument.text ?? argument.value ?? '';
+    const option = argument.options?.find((option: [string, string]) => option[1] === fieldValue);
+    return option ? option[0] : `[${fieldValue}]`;
   });
 }
 
 /** Writes a stack of statements, from block b down its next blocks, into `out`. */
-function stack(b: B | undefined, depth: number, out: Said[]): void {
-  for (let s = b; s; s = s.next?.block) {
-    const inp = (k: string) => s!.inputs?.[k]?.block;
-    if (s.type === 'controls_if') {
-      const extra = (s.extraState ?? {}) as { elseIfCount?: number; hasElse?: boolean };
-      for (let k = 0; k <= (extra.elseIfCount ?? 0); k++) {
-        out.push({ depth, text: `${k ? 'else if' : 'if'} ${value(inp(`IF${k}`))} then`, hat: false });
-        stack(inp(`DO${k}`), depth + 1, out);
+function stack(block: BlockJson | undefined, depth: number, out: Said[]): void {
+  for (let statement = block; statement; statement = statement.next?.block) {
+    const input = (name: string) => statement!.inputs?.[name]?.block;
+    if (statement.type === 'controls_if') {
+      const extra = (statement.extraState ?? {}) as { elseIfCount?: number; hasElse?: boolean };
+      for (let branch = 0; branch <= (extra.elseIfCount ?? 0); branch++) {
+        out.push({ depth, text: `${branch ? 'else if' : 'if'} ${value(input(`IF${branch}`))} then`, hat: false });
+        stack(input(`DO${branch}`), depth + 1, out);
       }
-      if (inp('ELSE')) { out.push({ depth, text: 'else', hat: false }); stack(inp('ELSE'), depth + 1, out); }
-    } else if (s.type === 'controls_repeat_ext' || s.type === 'controls_repeat') {
-      out.push({ depth, text: `repeat ${s.type === 'controls_repeat' ? s.fields?.TIMES : value(inp('TIMES'))} times`, hat: false });
-      stack(inp('DO'), depth + 1, out);
-    } else if (s.type === 'controls_whileUntil') {
-      out.push({ depth, text: `repeat ${s.fields?.MODE === 'UNTIL' ? 'until' : 'while'} ${value(inp('BOOL'))}`, hat: false });
-      stack(inp('DO'), depth + 1, out);
+      if (input('ELSE')) { out.push({ depth, text: 'else', hat: false }); stack(input('ELSE'), depth + 1, out); }
+    } else if (statement.type === 'controls_repeat_ext' || statement.type === 'controls_repeat') {
+      out.push({ depth, text: `repeat ${statement.type === 'controls_repeat' ? statement.fields?.TIMES : value(input('TIMES'))} times`, hat: false });
+      stack(input('DO'), depth + 1, out);
+    } else if (statement.type === 'controls_whileUntil') {
+      out.push({ depth, text: `repeat ${statement.fields?.MODE === 'UNTIL' ? 'until' : 'while'} ${value(input('BOOL'))}`, hat: false });
+      stack(input('DO'), depth + 1, out);
     } else {
-      out.push({ depth, text: words(s), hat: !DEF.get(s.type)?.previousStatement && DEF.get(s.type)?.previousStatement !== null });
+      out.push({ depth, text: words(statement), hat: !DEFINITIONS.get(statement.type)?.previousStatement && DEFINITIONS.get(statement.type)?.previousStatement !== null });
     }
   }
 }
@@ -80,7 +80,7 @@ function stack(b: B | undefined, depth: number, out: Said[]): void {
  *
  * Why: the LOGIC sheet of the schematic writes each program with it.
  */
-export function describe(w: B | null | undefined): Said[][] {
-  const tops: B[] = w?.blocks?.blocks ?? [];
-  return tops.map((t) => { const out: Said[] = []; stack(t, 0, out); return out; });
+export function describe(workspace: BlockJson | null | undefined): Said[][] {
+  const tops: BlockJson[] = workspace?.blocks?.blocks ?? [];
+  return tops.map((top) => { const out: Said[] = []; stack(top, 0, out); return out; });
 }
