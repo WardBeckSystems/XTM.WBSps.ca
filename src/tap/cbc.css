@@ -24,3 +24,9 @@
 .tap-sheet pre.tap-cmd { cursor: copy; }
 .tap-sheet pre.tap-cmd.copied { color: #39ff6e; }
 .tap-sheet pre.tap-log { max-height: 60vh; overflow: auto; }
+/* The red CBC faces are always by the CBC R+D, whatever the look's own brand (user, 2026-12-19: "the CBC modules
+   that are red shall always be by the CBC R+D"): plain letters, no wordmark, no CLOCKS AND TECHNOLOGIES line */
+:is(.tap-stage, #cbcStage) .wbs-mod.tap-cbc .wbs-mod-top > span:first-child::before {
+  content: 'CBC R+D'; -webkit-text-fill-color: currentColor; background: none; -webkit-mask: none; mask: none; letter-spacing: 0.04em;
+}
+:is(.tap-stage, #cbcStage) .wbs-mod.tap-cbc .wbs-mod-top > span:first-child::after { content: none; }
