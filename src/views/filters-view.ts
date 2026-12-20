@@ -5,7 +5,9 @@
  * (2026-12-13, issues #124 and #125: "PROCESSING > FILTERS rack 4"): three pairs of an M464V (Variable-Filter.WBSps.ca)
  * and a two-wide M462P (Parametric-EQ.WBSps.ca), then a fourth M464V: ten modules wide. Filter then equaliser, as rack 1's
  * M464 + M462 pairs (the signal runs left to right, rack order). Rack 5 is the M404F FIR (Finite Impulse Response) Filter (FIR-Filter.WBSps.ca,
- * issue #143), moved here from MONITORING ▸ CROSSOVER (user, 2026-12-13: "this should be in the filters").
+ * issue #143), moved here from MONITORING ▸ CROSSOVER (user, 2026-12-13: "this should be in the filters"). Rack 6 is the McCurdy
+ * filters (Filters.WBSps.ca web/McCurdy.ts; user, 2026-12-19: "call them filters"): EQ155D, EQ155A, EQ150 and the
+ * three-band filter, Ward-Beck numbers M462D, M462N, M462S, M462T with the McCurdy models on their faces.
  *
  * Why the rack lives in the shell: a module repository may not import another (tools/modular-check.mjs), and the
  * FILTERS rack holds several modules' faces.
@@ -18,6 +20,7 @@ import { FILTER_FACES } from '../../Filters.WBSps.ca/web';
 import { m464v } from '../../Variable-Filter.WBSps.ca/web';
 import { m462p } from '../../Parametric-EQ.WBSps.ca/web';
 import { m404f, wireImport } from '../../FIR-Filter.WBSps.ca/web';
+import { MCCURDY_FACES } from '../../Filters.WBSps.ca/web/McCurdy';
 
 /** Gives the id of copy `k` of model `m` (M464V, M464V.2 …). */
 const nth = (model: string, copy: number) => (copy === 1 ? model : `${model}.${copy}`);
@@ -32,7 +35,7 @@ const RACK4: InsertFace[] = [
 const RACK5: InsertFace[] = [{ ...m404f('M404F'), rackBreak: true }];
 
 /** All the faces of the FILTERS view, in rack order. */
-export const FILTERS_VIEW_FACES: InsertFace[] = [...FILTER_FACES, ...RACK4, ...RACK5];
+export const FILTERS_VIEW_FACES: InsertFace[] = [...FILTER_FACES, ...RACK4, ...RACK5, ...MCCURDY_FACES];
 
 /** The FILTERS view. Why: src/app.ts builds each footer view through one class with `build()`. */
 export class FiltersView {

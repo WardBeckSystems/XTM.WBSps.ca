@@ -850,6 +850,12 @@ body.theme-mccurdy-dark .ir-knob .ir-flutes line { stroke: #7c8692; }
 body.theme-mccurdy-dark .ir-knob .ir-inner { fill: #a3acb6; }
 body.theme-mccurdy-dark .ir-knob .ir-cap[fill="url(#ir-cap-black)"] { fill: url(#ir-cap-grey); }
 body.theme-mccurdy-dark .ir-knob .ir-ptr-black line { stroke: #111317; }
+/* the McCurdy knobs on every panel knob (build plan 3; src/views/xtm/controls/mccurdy-filter-knobs.ts): the EQ150's
+   knurled skirt and brushed silver cap for a black cap, the EQ155's fluted grey skirt with its coloured cap otherwise;
+   the Ward-Beck knob under it hidden */
+body.theme-mccurdy-dark .ir-pknob .ir-mc { display: inline; }
+body.theme-mccurdy-dark .ir-pknob svg > :is(.ir-shadow, .ir-skirt, .ir-inner, .ir-cap, .ir-ptr, .ir-hilite, .ir-rot, .ir-barrel, .ir-fl-shadow, .ir-wing, .ir-flutes) { display: none; }
+body.theme-mccurdy-dark .ir-pknob.ir-pfader svg > .ir-rot { display: inline; }
 /* the edgewise VU's dial: McCurdy's badge (insert-rack.ts) */
 body.theme-mccurdy-dark .ir-vu-logo-wbs { display: none; }
 body.theme-mccurdy-dark .ir-vu-logo-mc { display: inline; }

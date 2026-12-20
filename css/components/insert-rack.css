@@ -227,3 +227,80 @@ html body .wbs-mod.ir-mod[data-ir-face^="M466S"] .ir-vusq svg > path:first-of-ty
 /* The vertical VU's dial is one symbol copied into each meter (insert-rack.ts VU_DIAL_DEFS): a theme's selectors do not
    reach inside a copy, so what a theme changes in it is set as custom properties (--vu-glass, --vu-card, --vu-lamp,
    --vu-ink, --vu-red, --vu-logo-wbs/-mc/-mxl, --vu-logo-ink, --vu-logo-box), each theme in its own file. */
+
+/* ───── The McCurdy knobs (src/views/xtm/controls/mccurdy-filter-knobs.ts): every panel knob carries them, hidden; the
+   McCurdy looks (css/themes/mccurdy-ca.css, mccurdy-com.css) and the McCurdy filters' faces show them. Knurled silver
+   (the EQ150's) for a black cap, fluted grey with the coloured cap (the EQ155's) for any other. ───── */
+.ir-mc { display: none; }
+.ir-mc-shadow { fill: rgba(0, 0, 0, 0.42); }
+.ir-mc[data-mc-style="knurled"] .ir-mc-fluted, .ir-mc[data-mc-style="fluted"] .ir-mc-knurled { display: none; }
+
+/* ───── The McCurdy filters (Filters.WBSps.ca web/McCurdy.ts; user, 2026-12-19: "call them filters"): M462N EQ155A navy,
+   M462D EQ155D woodgrain, M462S EQ150 silver, M462T the three-band filter, navy. Their own knobs in every look, their
+   panels, caps and toggles as the photos show them. ───── */
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"], [data-ir-face^="M462T"]) .ir-mc { display: inline; }
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"], [data-ir-face^="M462T"]) .ir-pknob svg > :is(.ir-shadow, .ir-skirt, .ir-inner, .ir-cap, .ir-ptr, .ir-hilite, .ir-rot, .ir-barrel, .ir-fl-shadow, .ir-wing, .ir-flutes, .ir-uk) { display: none !important; }
+/* the EQ155 and the three-band filter: fluted skirts on every knob, the black LF cap too */
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462T"]) .ir-mc .ir-mc-fluted { display: inline; }
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462T"]) .ir-mc .ir-mc-knurled { display: none; }
+/* the caps (the EQ155A photo: HF yellow, LF black, f and Q blue, LEVEL green; the three-band: HF blue, mid green, LF red) */
+.wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"]) [data-ir-key="high_step"] .ir-mc-fluted { --mc-cap: url(#ir-cap-yellow); }
+.wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"]) :is([data-ir-key="presence_frequency"], [data-ir-key="presence_quality"]) .ir-mc-fluted { --mc-cap: url(#ir-cap-blue); }
+.wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"]) [data-ir-key="presence_level"] .ir-mc-fluted { --mc-cap: url(#ir-cap-green); }
+.wbs-mod.ir-mod[data-ir-face^="M462T"] [data-ir-key="high_step"] .ir-mc-fluted { --mc-cap: url(#ir-cap-blue); }
+.wbs-mod.ir-mod[data-ir-face^="M462T"] [data-ir-key="middle_step"] .ir-mc-fluted { --mc-cap: url(#ir-cap-green); }
+.wbs-mod.ir-mod[data-ir-face^="M462T"] [data-ir-key="low_step"] .ir-mc-fluted { --mc-cap: url(#ir-cap-red); }
+/* the panels: woodgrain (EQ155D), navy (EQ155A, three-band), brushed silver (EQ150); aluminium rails each side */
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"], [data-ir-face^="M462T"]) {
+  --wbs-ink: #f1eee6;
+  --wbs-legend: #f1eee6;
+  --mc-plate: linear-gradient(90deg, #1b2336 0%, #232d44 45%, #1d2539 100%);
+  background:
+    var(--wbs-screw) center bottom 8px / 12px 12px no-repeat,
+    var(--wbs-trim) left top / 4px 100% no-repeat,
+    var(--wbs-trim) right top / 4px 100% no-repeat,
+    var(--mc-plate) !important;
+  color: var(--wbs-ink) !important;
+}
+html body .wbs-mod.ir-mod[data-ir-face^="M462D"] {
+  --wbs-ink: #ece4d4;
+  --wbs-legend: #ece4d4;
+  /* the grain runs down the module, as on the photo's five EQ155Ds */
+  --mc-plate:
+    repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px, rgba(255, 226, 186, 0.05) 4px 6px, transparent 6px 11px),
+    repeating-linear-gradient(89.3deg, rgba(20, 10, 4, 0.22) 0 2px, transparent 2px 17px),
+    linear-gradient(90deg, #3a2a1f 0%, #4b3728 22%, #3f2e22 48%, #4a3627 74%, #36271c 100%);
+}
+html body .wbs-mod.ir-mod[data-ir-face^="M462S"] {
+  --wbs-ink: #2d3fae;
+  --wbs-legend: #2d3fae;
+  --mc-plate:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0 1px, rgba(0, 0, 0, 0.035) 1px 3px),
+    linear-gradient(90deg, #b6babe 0%, #d7dadd 30%, #cdd0d3 70%, #aeb2b6 100%);
+}
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"], [data-ir-face^="M462T"]) :is(.wbs-mod-top, .wbs-mod-does, .ir-t, .ir-scale text) { color: var(--wbs-ink) !important; fill: var(--wbs-ink) !important; }
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"], [data-ir-face^="M462T"]) .ir-ticks :is(line, path) { stroke: var(--wbs-ink) !important; }
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"], [data-ir-face^="M462T"]) .ir-wire { background: var(--wbs-ink) !important; height: 2px; }
+.wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"], [data-ir-face^="M462T"]) .ir-scale text { font-weight: 500; }
+/* the EQ150's blue rule round its silk-screen */
+.wbs-mod.ir-mod[data-ir-face^="M462S"] .ir-panel { box-shadow: inset 0 0 0 1.5px #2d3fae; border-radius: 1px; }
+/* the badge in the panel's own ink */
+.mc-face-badge { display: block; width: 100%; height: auto; color: var(--wbs-ink); }
+/* the bat-handle toggles of the EQ155 and EQ150 (the presses of keys): a chrome nut, the bat up while on, down while off */
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"]) .ir-push {
+  border: none; overflow: visible; filter: none !important; transform: translate(-50%, -50%) !important;
+  background: radial-gradient(circle at 42% 38%, #fbfcfd 0 14%, #a4abb2 34%, #4a5057 52%, #101214 58%, #7d848b 66%, #2b2f34 100%) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.65) !important;
+}
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"]) .ir-push::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 34%; height: 115%; transform: translateX(-50%); transform-origin: 50% 0;
+  background: linear-gradient(90deg, #7f868d 0%, #f4f6f7 45%, #9ba1a7 100%); border-radius: 30% 30% 50% 50% / 12% 12% 30% 30%; box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.55);
+}
+html body .wbs-mod.ir-mod:is([data-ir-face^="M462N"], [data-ir-face^="M462D"], [data-ir-face^="M462S"]) .ir-push.active::after { top: auto; bottom: 50%; transform-origin: 50% 100%; border-radius: 50% 50% 30% 30% / 30% 30% 12% 12%; }
+/* the EQ150's toggles throw across: 3K Hz / 6K Hz, OUT / IN (on: to the right) */
+html body .wbs-mod.ir-mod[data-ir-face^="M462S"] .ir-push { transform: translate(-50%, -50%) rotate(90deg) !important; }
+/* the three-band filter's push keys: red, and the mid band's green */
+html body .wbs-mod.ir-mod[data-ir-face^="M462T"] .ir-push[data-ir-key="middle_low"] { background: radial-gradient(circle at 35% 30%, #6fdc98 0%, #1e8a46 55%, #0c4522 100%) !important; }
+/* the McCurdy model on the face (data-homage: the original's number); the three-band filter's photo shows none */
+.mc-face-model { display: block; text-align: center; }
+.wbs-mod.ir-mod[data-ir-face^="M462T"] .mc-face-model { display: none; }

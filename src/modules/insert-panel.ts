@@ -13,6 +13,7 @@
 import { squareVuSvg, SQVU_DEFS } from './square-vu';
 import { WBS_LOGO_PATH } from '../views/xtm/lib/wbs-logo';
 import { renderMcCurdyVuBadge } from '../../VU.WBSps.ca/web/skins/mccurdy/vu-badge';
+import { MCCURDY_KNOB_DEFINITIONS, mcCurdyKnob } from '../views/xtm/controls/mccurdy-filter-knobs';
 import type { At, Cap, Ctl, InsertFace, KnobCtl, KnobLook, Panel, PanelKnob, PanelVu, PanelWire, Setting } from './insert-face';
 
 /**
@@ -364,6 +365,8 @@ const KNOB_DEFINITIONS = `<svg class="ir-defs" width="0" height="0" aria-hidden=
   + `<linearGradient id="ir-fl-right" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35373a"/><stop offset="1" stop-color="#18191b"/></linearGradient>`
   + VU_DEFINITIONS
   + UK_DEFINITIONS
+  // the McCurdy filters' knurled and fluted knobs (controls/mccurdy-filter-knobs.ts; the McCurdy looks and faces show them)
+  + MCCURDY_KNOB_DEFINITIONS
   + `</defs></svg>`;
 
 /** Gives the HTML of one group control (knob, steps, key or choice) with its value. Why: the faces without a panel and the deep view draw their controls with it. */
@@ -551,7 +554,10 @@ function panelKnobSvg(knob: PanelKnob, travel: number): string {
   // British-Ward-Beck: the same rule, a gain or a pan on the winged pointer knob (user, 2026-12-14: "same rules for
   // winged knobs apply for the bwb mode")
   const uk = ukKnob(cap, all && isGain(knob) ? 'gain' : !!knob.wing, knob.onRing ? radius * 1.25 : radius, rotation, ' ir-rot');
-  return `<svg viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${knob.small ? ' ir-scale-small' : ''}">${legends}</g>${body}${uk}</svg>`;
+  // McCurdy: the knurled silver knob for a black cap, the fluted grey one with its coloured cap otherwise (build plan 3;
+  // shown by the McCurdy looks and on the McCurdy filters' faces, hidden elsewhere)
+  const mcCurdy = mcCurdyKnob(cap, knob.onRing ? radius * 1.25 : radius, rotation);
+  return `<svg viewBox="${-reach} ${-reach} ${2 * reach} ${2 * reach}" aria-hidden="true"><g class="ir-ticks">${ticks}</g><g class="ir-scale${knob.small ? ' ir-scale-small' : ''}">${legends}</g>${body}${uk}${mcCurdy}</svg>`;
 }
 
 /** The state of each vane: its position and speed (the spring and damping of the movement). */
