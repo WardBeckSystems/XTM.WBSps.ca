@@ -20,6 +20,7 @@
     "test:pipeline-domains": "node tools/check-pipeline-domains.mjs",
     "test:graph-layout": "node tools/check-graph-layout.mjs",
     "test:xmxl-aoip": "node tools/check-xmxl-aoip.mjs",
+    "test:domains": "node tools/check-domains.mjs",
     "test:flux": "node tools/check-flux.mjs",
     "test:patch-in-place": "node tools/check-patch-in-place.mjs",
     "test:meter-worklet": "node tools/check-meter-worklet.mjs",

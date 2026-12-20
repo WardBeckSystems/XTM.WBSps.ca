@@ -82,6 +82,7 @@
  * - logging:    telemetry export and the TAP's live log
  */
 
+import { domainSvg } from '../core/domains';
 import { lookOf } from '../core/looks';
 import { placementPicked, onPlaceNeeded } from '../modules/venue/current';
 import { onState } from '../state/statebase';
@@ -652,7 +653,9 @@ function fitSideRows(): void {
 }
 
 /** A group's key: its name, and under it, small, the view open in it (the key keeps its name: product review 2.3) */
-const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span><span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
+// each bucket is a domain and wears its shape in place of its lamp (src/core/domains.ts; user, 2026-12-19: "I want the
+// domains to look like the CBC logo"); a name that is no domain (FIND) keeps the lamp
+const groupKey = (name: string, list = '') => `<button type="button" class="footer-view-btn fv-group-btn" aria-haspopup="menu" aria-expanded="false"><span class="footer-view-led"></span>${domainSvg(name) ? `<span class="fv-shape" aria-hidden="true">${domainSvg(name)}</span>` : ''}<span class="fv-group-label"><span class="footer-view-name">${name}</span><span class="fv-group-now"></span></span></button><div class="fv-group-list" role="menu" aria-label="${name}">${list}</div>`;
 
 function groupMenu(menu: HTMLElement): HTMLElement[] {
   const before = menu.querySelector('.footer-view-sep');
