@@ -608,7 +608,7 @@ function defs(): Def[] {
     // selector under it; stepping one changes the sample (user, 2026-12-13: "these should be 2 module wide", "the lists
     // should turn into red selectors", "pushing it changes the sample", "each 2 wide needs their respective VU meter
     // sample"). The old PREVIEW and its VU / PPM / BAR keys are hidden (kept for their ids). ──
-    { no: 'M5215', name: 'VU', foot: 'ANALOG VU', units: 2, find: 'analog vu meter preview movement style ballistics lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background green needle relative', page: 'METERS', fill: (b) => {
+    { no: 'M5215', name: 'VU', foot: 'ANALOG VU', units: 3, find: 'analog vu meter preview movement style ballistics lighting lamp mxl blue needle type colour black white orange red lance knife blade dial face background green needle relative', page: 'METERS', fill: (b) => {
       meterHead(b, 'vu');
       const ok = col(b, 'MOVEMENT', (c) => choice(c, $('selectMeterStyle'), 'VU meter movement', true));
       col(b, 'BALLISTICS', (c) => choice(c, $('selectVuBallistics'), 'VU ballistics', true));

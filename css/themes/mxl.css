@@ -793,3 +793,19 @@ body.theme-mxl :is(.pool-win, .sm-menu) { --pool-bg: #08132e; --pool-head: linea
 
 /* The event spaces' wall clock (venue/wall-clock.ts) in the MXL blue */
 body.theme-mxl .vn-wall { --vn-clock-rim: #2654b4; --vn-clock-face: #0c1f52; --vn-clock-tick: #dbe7ff; --vn-clock-hand: #ffffff; --vn-clock-sec: #ffd84a; --vn-clock-digit: #93bbff; }
+
+/* The settings modules in MXL (M5215 VU, M5216 PPM, M5217 BAR … user, 2026-12-19: "these should be more themed"):
+   the red dot screens burn MXL blue, the picked one ice white; the keys are blue steel; a lit latch glows blue */
+body.theme-mxl .set-mod .dm-dots[fill="#ff3b2f"] { fill: #3aa8ff; stroke: #3aa8ff; }
+body.theme-mxl .set-mod .dm-g .dm-dots[fill="#39ff6e"], body.theme-mxl .set-mod .dm-dots[fill="#39ff6e"] { fill: #6cc4ff; stroke: #6cc4ff; }
+body.theme-mxl .set-mod .dm-dots[fill="rgba(57, 255, 110, 0.08)"] { fill: rgba(147, 187, 255, 0.09); stroke: rgba(147, 187, 255, 0.09); }
+body.theme-mxl .set-mod .wbs-sels-dm .wbs-sel { background: #050d1a; border-color: #10284a; }
+body.theme-mxl .set-mod .wbs-sels-dm .wbs-sel:is(.active, [aria-pressed="true"]) { border-color: #3aa8ff; box-shadow: 0 0 8px rgba(58, 168, 255, 0.45); }
+body.theme-mxl .set-mod .wbs-key { background: linear-gradient(180deg, #2d4f86, #142a4f); border-color: #0a1730; border-top-color: #5d84c4; color: #dbe7ff; }
+body.theme-mxl .set-mod .wbs-key:hover { background: linear-gradient(180deg, #3a62a3, #1a3563); }
+body.theme-mxl .set-mod .wbs-key:is(.active, [aria-pressed="true"]) { background: linear-gradient(180deg, #4fb4ff, #1d6fd1); border-color: #0b3a78; border-top-color: #bfe3ff; color: #fff; box-shadow: 0 0 12px rgba(58, 168, 255, 0.6); }
+body.theme-mxl .set-mod .wbs-key.set-select { background: linear-gradient(180deg, #2d6fd1, #123c80); border-color: #071d42; border-top-color: #8fc2ff; }
+body.theme-mxl .set-mod .wbs-key.set-select.active { background: linear-gradient(180deg, #6cc4ff, #2a84e8); box-shadow: 0 0 10px rgba(58, 168, 255, 0.7); }
+body.theme-mxl .set-mod .set-says { color: #9fb8de; }
+body.theme-mxl .set-mod .dm-name { background: #030914; }
+body.theme-mxl .set-mod .dm-dots[fill="rgba(255, 255, 255, 0.055)"] { fill: rgba(58, 168, 255, 0.08); stroke: rgba(58, 168, 255, 0.08); }
