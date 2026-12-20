@@ -9,7 +9,7 @@ to the WBSPS", "and to the donations coffee cup".
 - Tasks: deploylib/chunks.py writes one JSON line per queued / start / end of a chunk to $XTM_DEPLOY_EVENTS.
 - The last lines of the deploy's own output show under the tasks (the build, the uploads, the commits).
 - Keys: S restart the sound card (PipeWire, its Pulse layer, WirePlumber, the XTM bridge, the Tap; asks first),
-  1-9 / a-z open a link, F show the log of the last failed task, Q quit (asks first while the deploy runs).
+  Ctrl+click opens a link (no key does: a stray key must open nothing, least of all paypal.me), F show the log of the last failed task, Q quit (asks first while the deploy runs).
 - Links: Ctrl+click works too (OSC 8 hyperlinks).
 - The result line (DEPLOYED <v> / DEPLOY FAILED …) goes to ~/.cache/xtm-deploy/deploy-last.result.
 
@@ -50,14 +50,11 @@ LINKS: list[tuple[str, list[tuple[str, str]]]] = [
         ('WBSps.ca', 'https://wbsps.ca/'),
     ]),
     ('COFFEE CUP', [
-        ('PayPal', 'https://paypal.me/APKaudio'),
         ('Buy a mug', 'https://like.audio'),
-        ('Request a feature', 'https://paypal.me/APKaudio'),
         ('Report a bug', 'https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/new?labels=bug&title='),
         ('Preservation Society', 'https://github.com/WardBeckSystems/preservation-society/issues/new?title='),
     ]),
 ]
-KEYS = '123456789abcdeghijklmnoprtuvwxyz'  # no f, q, s: they are commands
 
 SOUND = [
     'systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service',
@@ -152,7 +149,6 @@ class Screen:
         self.proc = subprocess.Popen(argv, cwd=X, stdout=self.outf,
                                      stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, start_new_session=True)
         self.what = args[0] if args else ''
-        self.flat = [(k, n, u) for k, (n, u) in zip(KEYS, [x for _, g in LINKS for x in g])]
 
     # ---- state
     def read_events(self):
@@ -274,12 +270,8 @@ class Screen:
         for l in self.tail(6):
             o.append(f'  {DIM}{l[: cols - 3]}{R}')
         o.append('')
-        i = 0
         for title, group in LINKS:
-            parts = []
-            for name, url in group:
-                k = KEYS[i]; i += 1
-                parts.append(f'{CYN}{k}{R} {link(name, url)}')
+            parts = [link(name, url) for name, url in group]
             o.append(f'{B}{ORG if title == "COFFEE CUP" else ""}{title:<11}{R}' + '  '.join(parts))
         o.append('')
         if self.ask == 'sound':
@@ -287,7 +279,7 @@ class Screen:
         elif self.ask == 'quit':
             o.append(f'{RED}{B}Stop the deploy?{R} Nothing uploads unless it got that far.  {B}y{R}/n')
         else:
-            o.append(f'{B}S{R} restart sound card   {B}F{R} log of the failed task   {B}Q{R} {"stop" if running else "close"}   {DIM}keys or Ctrl+click open a link{R}')
+            o.append(f'{B}S{R} restart sound card   {B}F{R} log of the failed task   {B}Q{R} {"stop" if running else "close"}   {DIM}Ctrl+click opens a link{R}')
         if self.msg:
             o.append(f'{DIM}{self.msg[: cols - 1]}{R}')
         o = o[:rows - 1]
@@ -295,10 +287,6 @@ class Screen:
         sys.stdout.flush()
 
     # ---- keys
-    def open_url(self, url: str, name: str):
-        subprocess.Popen(['xdg-open', url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-        self.msg = f'opened {name}: {url}'
-
     def restart_sound(self):
         self.msg = 'restarting the sound card…'
         self.draw()
@@ -344,10 +332,8 @@ class Screen:
                 self.ask = 'quit'
             else:
                 return False
-        else:
-            for k, n, u in self.flat:
-                if lo == k:
-                    self.open_url(u, n)
+        # no key opens a link (user, 2026-12-19: a stray key opened paypal.me: "should never ever open the pay pal me
+        # link"): a link opens only with Ctrl+click on it
         return True
 
     def run(self):
