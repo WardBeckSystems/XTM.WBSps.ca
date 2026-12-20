@@ -378,16 +378,18 @@ export function routerRowsOfButtons(): (number | null)[] {
 export function routerMeterInput(ctx: AppContext, sync: AudioSync, n: number, row: number): void {
   if (n < 1 || n > 4) return;
   // The user clicked the crosspoint that is on. This key has no input now.
+  // The face is built again (its captions are drawn into the panel art) only when the key's input changes: the router
+  // sets its crosspoints again when its state comes in, and each of those rebuilt the whole face (~420 ms, XTM #237).
   if (row < 0) {
+    if (inputAssignment(n) !== 'none') ctx.view.isBuilt = false;
     assignInput(n, 'none');
-    ctx.view.isBuilt = false;
     if (ctx.model.power && ctx.model.getSelectedInput() === n) silenceInput(ctx, sync, n); // It was playing.
     return;
   }
   const id = ROUTER_ROWS[row];
   if (!id) return;
+  if (inputAssignment(n) !== id) ctx.view.isBuilt = false; // The captions are drawn into the panel art.
   assignInput(n, id);
-  ctx.view.isBuilt = false; // The captions are drawn into the panel art.
   selectAssignedInput(ctx, sync, n);
 }
 

@@ -183,7 +183,9 @@ export class NeedleLayer {
       layer.style.cssText = style;
       top.style.cssText = style;
     };
-    place();
+    // No place() here: the face's SVG was just replaced, and measuring now forces a layout of the whole page, which the
+    // footer's fitting then forces again in the same task (XTM #237). The observer's first callback places both after
+    // the browser's own layout, before the first paint (a rebuild at 6x CPU: 330 to 271 ms to the next frame).
     this.ro = new ResizeObserver(place);
     this.ro.observe(panel);
     this.ro.observe(container);
