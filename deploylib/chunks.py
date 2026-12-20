@@ -8,6 +8,7 @@ Why: the deploy's checks are independent; one after another they took longer tha
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import threading
@@ -25,6 +26,19 @@ class Chunk:
     cmds: list[str] = field(default_factory=list)
     fn: Callable[[Path], bool] | None = None
     timeout: float = 2700  # 45 min, as a CI job
+
+
+def event(kind: str, name: str, **kw) -> None:
+    """One line of JSON to $XTM_DEPLOY_EVENTS (queued / start / end of a chunk), when set. Why: the deploy window's task
+    screen (tools/deploy-tui.py) shows each chunk waiting, running, passed or failed."""
+    p = os.environ.get('XTM_DEPLOY_EVENTS')
+    if not p:
+        return
+    try:
+        with open(p, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'t': time.time(), 'kind': kind, 'name': name, **kw}) + '\n')
+    except OSError:
+        pass
 
 
 @dataclass
@@ -48,6 +62,7 @@ class Pool:
         self.lock = threading.Lock()
 
     def submit(self, c: Chunk) -> Future:
+        event('queued', c.name)
         f = self.ex.submit(self._run, c)
         self.futures.append(f)
         return f
@@ -55,6 +70,7 @@ class Pool:
     def _run(self, c: Chunk) -> Result:
         log = self.logs / f"{c.name.replace('/', '-').replace(' ', '_')}.log"
         t0 = time.time()
+        event('start', c.name, log=str(log))
         ok, why = True, ''
         try:
             if c.fn is not None:
@@ -76,6 +92,7 @@ class Pool:
         except Exception as e:  # a chunk that throws fails alone
             ok, why = False, f'{type(e).__name__}: {e}'
         r = Result(c.name, ok, time.time() - t0, log, why)
+        event('end', c.name, ok=ok, seconds=round(r.seconds, 1), why=why, log=str(log))
         with self.lock:
             print(f"  {'✔' if ok else '✘'} {c.name:<22} {r.seconds:6.1f}s{'' if ok else f'  {why}  (log: {log})'}", flush=True)
         return r
