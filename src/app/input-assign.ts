@@ -122,9 +122,18 @@ export function assignedId(n: number): string {
   return assigned[n - 1];
 }
 
+/**
+ * Gives the TAP's flow of a POD-33 REF input: 'pod33' is REF 1 (wbs-flow-ref-tone), 'pod33:2' … 'pod33:4' are
+ * wbs-flow-ref-tone-2 … -4 (WebRouter refFlow). Why: before, every REF read REF 1's ring.
+ */
+function referenceFlowId(id: string): string {
+  const reference = id === 'pod33' ? 1 : Number(id.split(':')[1]) || 1;
+  return reference === 1 ? 'wbs-flow-ref-tone' : `wbs-flow-ref-tone-${reference}`;
+}
+
 /** Gives the TAP's MXL ring that carries input `id`, or null (the browser tab, a sound card). Why: the meters read that ring. */
 export function inputFlowId(id: string): string | null {
-  if (id.startsWith('pod33')) return 'wbs-flow-ref-tone';
+  if (id.startsWith('pod33')) return referenceFlowId(id);
   if (id === 'bitbuddy') return 'wbs-flow-bit-spitter';
   if (id === 'netrx') return 'wbs-network-ams81'; // The AMS-81 stereo fold-down.
   if (id === 'moiprx') return 'wbs-moip-ams81';
@@ -207,6 +216,14 @@ export function selectAssignedInput(ctx: AppContext, sync: AudioSync, n: number)
     void audio.ensureContext().then(() => { if (model.selectedInput === n) audio.startTestGenerator('sine1k'); });
   } else if (webRouter && ROUTER_IDX[id] !== undefined) {
     webRouter.selectInput(ROUTER_IDX[id]); // This also turns on the router's input strip.
+    // A REF with the TAP there, while the page's audio waits for a click (a reload: the browser keeps the AudioContext
+    // suspended): the page's own copy of the tone waits with it (Generators when-running.ts), so the meters read the
+    // TAP's REF flow, as for the Bit Buddy. Once the audio runs the page's copy takes over again.
+    // Why: the user, 2026-12-19: "i see the flux capacitor and nothing on the meters"; the flux capacitor drew the TAP's
+    // REF ring while the meters waited on the page's tone, and the hunt never saw it (reaches: no node, no flow).
+    if (id.startsWith('pod33') && (webRouter as any).daemonOnline && audio.ctx?.state !== 'running') {
+      window.dispatchEvent(new CustomEvent('xtm:meter-flow', { detail: { port: 8467, flowId: referenceFlowId(id) } }));
+    }
   } else if (id === 'tab') {
     audio.connectSystemAudio('browser');
   }
@@ -257,7 +274,7 @@ function reaches(ctx: AppContext, id: string): boolean {
   const a: any = ctx.audio;
   const flow = a.mxlFeed?.flowId as string | undefined;
   return id === 'tab' ? a.sourceType === 'system'
-    : id.startsWith('pod33') ? !!a.pod33Node || flow === 'wbs-flow-ref-tone' || (a.sourceType === 'test' && !(ctx.webRouter as any)?.daemonOnline)
+    : id.startsWith('pod33') ? !!a.pod33Node || flow === referenceFlowId(id) || (a.sourceType === 'test' && !(ctx.webRouter as any)?.daemonOnline)
     : id === 'bitbuddy' ? !!a.bitBuddyNode || flow === 'wbs-flow-bit-spitter'
     : id === 'netrx' || id === 'moiprx' ? flow === inputFlowId(id)
     : id === 'dev:' && (ctx.webRouter as any)?.daemonOnline ? flow === 'wbs-flow-master-stereo'
