@@ -250,3 +250,6 @@
 [submodule "Peppermint.WBSps.ca"]
 	path = Peppermint.WBSps.ca
 	url = https://github.com/WardBeckSystems/Peppermint.WBSps.ca.git
+[submodule "FluxCapacitor.WBSps.ca"]
+	path = FluxCapacitor.WBSps.ca
+	url = https://github.com/WardBeckSystems/FluxCapacitor.WBSps.ca.git

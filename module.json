@@ -246,25 +246,6 @@
       ]
     },
     {
-      "model": "CM-510",
-      "name": "Audio Flux Capacitor",
-      "does": "THE SOUND ON A CIRCLE, ONE TURN IN 15 SECONDS",
-      "view": "data",
-      "archive": null,
-      "from": null,
-      "core": { "repo": "WardBeckSystems/XTM.WBSps.ca", "path": "src/views/flux-capacitor.ts", "crate": null },
-      "engine": null,
-      "meter": "page",
-      "io": { "in": "audio", "out": "none" },
-      "guide": [
-        "HOLD input key 1 to open the list.",
-        "PICK a source with sound.",
-        "WATCH the hand turn once in 15 seconds.",
-        "WATCH the trace: louder sound makes it wider.",
-        "WATCH NTP TIME UTC: the house time."
-      ]
-    },
-    {
       "model": "M458N",
       "name": "Nielsen Watermark Reader",
       "foot": "NIELSEN",

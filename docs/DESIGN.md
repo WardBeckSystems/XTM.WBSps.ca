@@ -935,14 +935,14 @@ places; other key functions are left alone. Once per change.
 ## Audio flux capacitors (2026-12-16)
 
 One turn is 15 s by the UTC clock, second 0 at the top: the hand is at the top at the top of the hour. A trail is gone
-after 75 % of the turn. The eight-channel eye of the S482 (`src/views/quad-flux.ts`) has four hands a quarter turn apart
+after 75 % of the turn. The eight-channel eye of the S482 (`FluxCapacitor.WBSps.ca/web/quad-flux.ts`) has four hands a quarter turn apart
 (1/2 red, 3/4 green, 5/6 blue, 7/8 orange, as on a pool's pace clock: `--eye-hand1…4`), 15 s a quadrant, the odd channels in the inner lane and the even ones in the outer lane; a trail is
 gone after 20 %.
 
 The rule of each eye and its channel count (user, 2026-12-16: "anything more than 1 should be put into a swim lane until
 there are 2 per swim lane"): one pair has one hand with a band for each channel. More than one pair goes into swim lanes:
 a hand for each pair, two channels a hand; four hands to 8 channels, eight to 16 (then the lanes go deeper). One function
-gives it to every eye: `fluxLanes` in `src/views/flux-history.ts`. `src/views/flux-history.ts` keeps the 15 s of each flow. Test: `npm run test:flux`.
+gives it to every eye: `fluxLanes` in `FluxCapacitor.WBSps.ca/web/flux-history.ts`. `FluxCapacitor.WBSps.ca/web/flux-history.ts` keeps the 15 s of each flow. Test: `npm run test:flux`.
 
 ## A module or a bucket in a window of its own (2026-12-16)
 
