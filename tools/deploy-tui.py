@@ -8,6 +8,14 @@ to the WBSPS", "and to the donations coffee cup".
 
 - Tasks: deploylib/chunks.py writes one JSON (JavaScript Object Notation) line per queued / start / end of a chunk to $XTM_DEPLOY_EVENTS.
 - The last lines of the deploy's own output show under the tasks (the build, the uploads, the commits).
+- A long task's own items (user, 2026-12-20: "cards takes the longest, i know its a billion things.... show them all in
+  the tui", "and no-input"): a check that prints progress lines into its chunk log gets a block of its own under the
+  tasks, every item named, waiting dim, open yellow, passed green, failed red, and its bar counts the items, not the time:
+      · todo ITEM ITEM …     the items, first (one word each)
+      · open ITEM            an item starts
+      · step ITEM TEXT       the step an item is on
+      · done N/TOTAL ITEM ok|fail …   an item ends
+  tools/check-module-cards.mjs (the views) and tools/check-no-input.mjs (the cases) print them.
 - Keys: S restart the sound card (PipeWire, its Pulse layer, WirePlumber, the XTM (Ward-Beck XTM console) bridge, the Tap; asks
   first), Control+click opens a link (no key does: a stray key must open nothing, least of all paypal.me), F show the log of the last failed task, Q quit (asks first while the deploy runs).
 - Links: Control+click works too (terminal operating system command 8 hyperlinks).
@@ -137,6 +145,8 @@ class Screen:
         self.message = ''
         self.result = ''
         self.ask = ''  # 'sound' | 'quit' while a y/n question is open
+        # each task's items from its chunk log: {order, state, step, done, total, offset, log}
+        self.task_items: dict[str, dict] = {}
         try:
             self.times: dict[str, float] = json.loads(TIMES.read_text())
         except (OSError, ValueError):
@@ -176,6 +186,53 @@ class Screen:
                         except OSError:
                             pass
             self.events_offset = events_file.tell()
+        self.read_items()
+
+    def read_items(self):
+        """Reads the new progress lines of each task's chunk log (the format: the module docstring)."""
+        for task_name, task in self.tasks.items():
+            log_path = task.get('log')
+            if not log_path or task['state'] == 'wait':
+                continue
+            items = self.task_items.setdefault(task_name, {'order': [], 'state': {}, 'step': {}, 'done': 0, 'total': 0, 'offset': 0, 'log': log_path})
+            if items['log'] != log_path:  # (a task run again writes a new log)
+                items.update(order=[], state={}, step={}, done=0, total=0, offset=0, log=log_path)
+            if items.get('closed'):
+                continue
+            try:
+                with open(log_path, 'rb') as log_file:
+                    log_file.seek(items['offset'])
+                    chunk = log_file.read()
+            except OSError:
+                continue
+            complete = chunk.rfind(b'\n') + 1  # only whole lines; the rest is read next time
+            items['offset'] += complete
+            if task['state'] in ('ok', 'fail') and complete == len(chunk):
+                items['closed'] = True  # the task has ended and its log is read to the end
+            for line in chunk[:complete].decode('utf-8', errors='replace').splitlines():
+                if not line.startswith('· '):
+                    continue
+                words = line[2:].split(' ')
+                kind, rest = words[0], words[1:]
+                if kind == 'todo':
+                    items['order'] = [word for word in rest if word]
+                    items['state'] = {item: 'wait' for item in items['order']}
+                    items['total'] = len(items['order'])
+                elif kind == 'open' and rest:
+                    items['state'][rest[0]] = 'run'
+                    if rest[0] not in items['order']:
+                        items['order'].append(rest[0])
+                elif kind == 'step' and rest:
+                    items['step'][rest[0]] = ' '.join(rest[1:])
+                elif kind == 'done' and len(rest) >= 3:
+                    count, item, outcome = rest[0], rest[1], rest[2]
+                    items['state'][item] = 'ok' if outcome == 'ok' else 'fail'
+                    items['step'].pop(item, None)
+                    if item not in items['order']:
+                        items['order'].append(item)
+                    finished, _, total = count.partition('/')
+                    if finished.isdigit() and total.isdigit():
+                        items['done'], items['total'] = int(finished), int(total)
 
     def tail(self, line_count: int) -> list[str]:
         try:
@@ -248,6 +305,10 @@ class Screen:
                 return f'{RED}✘ {task_name:<22} {task["seconds"]:6.1f}s{RESET}'
             if state == 'run':
                 elapsed = now - task['started_at']
+                items = self.task_items.get(task_name)
+                if items and items['total']:  # its items counted: the bar is the share of them done
+                    count = f'{items["done"]}/{items["total"]}'
+                    return f'{YELLOW}{SPIN[int(now * 8) % len(SPIN)]}{RESET} {BOLD}{task_name:<22}{RESET} {segment_bar(items["done"] / items["total"], 14)} {YELLOW}{elapsed:4.0f}s{RESET} {DIM}{count}{RESET}'
                 # (a task once timed under 0.05 seconds is stored as 0.0: at least a second, never a division by zero)
                 usual_fraction = elapsed / max(self.times.get(task_name, GUESS), 1.0)
                 return f'{YELLOW}{SPIN[int(now * 8) % len(SPIN)]}{RESET} {BOLD}{task_name:<22}{RESET} {segment_bar(usual_fraction, 14, int(now * 2) % 2 == 0)} {YELLOW}{elapsed:4.0f}s{RESET}'
@@ -263,6 +324,7 @@ class Screen:
             screen_lines.append(' ' + left_cell + ' ' * max(1, cell_width - visible_width(left_cell)) + right_cell)
         if not self.order:
             screen_lines.append(f'{DIM}  (the build and the quick checks come first){RESET}')
+        screen_lines.extend(self.item_blocks(now, columns))
         fails = [task_name for task_name in self.order if self.tasks[task_name]['state'] == 'fail']
         for task_name in fails[-3:]:
             screen_lines.append(f'  {RED}{task_name}: {self.tasks[task_name].get("why", "")[: columns - len(task_name) - 6]}{RESET}')
@@ -286,6 +348,30 @@ class Screen:
         screen_lines = screen_lines[:rows - 1]
         sys.stdout.write(CONTROL_SEQUENCE + 'H' + ''.join(output_line + CONTROL_SEQUENCE + 'K\n' for output_line in screen_lines) + CONTROL_SEQUENCE + 'J')
         sys.stdout.flush()
+
+    def item_blocks(self, now: float, columns: int) -> list[str]:
+        """Each running task's items: its name and count, the step of each open item, then every item by name."""
+        colours = {'wait': DIM, 'run': YELLOW + BOLD, 'ok': GREEN, 'fail': RED + BOLD}
+        out: list[str] = []
+        for task_name in self.order:
+            items = self.task_items.get(task_name)
+            if self.tasks[task_name]['state'] != 'run' or not items or not items['order']:
+                continue
+            failed = sum(1 for state in items['state'].values() if state == 'fail')
+            out.append('')
+            out.append(f'{BOLD}{task_name.upper()}{RESET} {DIM}{items["done"]}/{items["total"] or len(items["order"])}{RESET}' + (f'  {RED}{failed} failed{RESET}' if failed else ''))
+            for item, step_text in list(items['step'].items())[:4]:
+                if items['state'].get(item) == 'run':
+                    out.append(f'  {YELLOW}{SPIN[int(now * 8) % len(SPIN)]} {item}{RESET}  {DIM}{step_text[: columns - len(item) - 8]}{RESET}')
+            # every item, in rows as wide as the window, at most twelve rows (then how many more)
+            width = max(len(item) for item in items['order']) + 2
+            per_row = max(1, (columns - 2) // width)
+            rows = [items['order'][start:start + per_row] for start in range(0, len(items['order']), per_row)]
+            for row in rows[:12]:
+                out.append('  ' + ''.join(colours[items['state'].get(item, 'wait')] + item.ljust(width) + RESET for item in row))
+            if len(rows) > 12:
+                out.append(f'  {DIM}… {sum(len(row) for row in rows[12:])} more{RESET}')
+        return out
 
     # ---- keys
     def restart_sound(self):

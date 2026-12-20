@@ -74,6 +74,11 @@ const LOOK = `(()=>{
 })()`;
 
 /** Runs one case and gives its problems. */
+/** A case's name in the progress lines: one word (tools/deploy-tui.py splits on spaces). */
+const caseLabel = (testCase) => `${testCase.id.replace(/\W+/g, '-')}@${testCase.look}`;
+/** Tells the step a case is on (user, 2026-12-20: "and no-input … expand it for the next deploy"): tools/deploy-tui.py shows it beside the case. */
+const step = (testCase, text) => console.log(`· step ${caseLabel(testCase)} ${text}`);
+
 async function runCase(chrome, base, testCase, shots) {
   const { browserContextId } = await chrome.send('Target.createBrowserContext');
   const { targetId } = await chrome.send('Target.createTarget', { url: 'about:blank', browserContextId, width: 1600, height: 1000 });
@@ -93,8 +98,10 @@ async function runCase(chrome, base, testCase, shots) {
     await send('Network.setBlockedURLs', { urls: ['*://localhost*', '*://[::1]*', '*:8467*'] });
     await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, screenWidth: 1600, screenHeight: 1000, deviceScaleFactor: 1, mobile: false });
     await send('Page.addScriptToEvaluateOnNewDocument', { source: stub(testCase) });
+    step(testCase, 'loading the page');
     await send('Page.navigate', { url: `${base}#timing/${testCase.look}` });
     if (!await until("!!window.xtmCtx&&document.readyState==='complete'&&!!document.querySelector('#visualizerStage svg')", 30000)) throw new Error('the page did not start');
+    step(testCase, 'the hunt for a source (4 s)');
     await sleep(4000); // (the hunt for a source starts after 3 s)
     if (testCase.before) await run(testCase.before);
     // the audio notice (src/app/audio-notice.ts): nothing asked for capture before it is answered; CONNECT AUDIO is the
@@ -108,6 +115,7 @@ async function runCase(chrome, base, testCase, shots) {
     const at = await run(`(()=>{for(let y=innerHeight-20;y>20;y-=10)for(let x=20;x<innerWidth;x+=40){const e=document.elementFromPoint(x,y);if(e&&!e.closest('button,a,input,select,[role],[tabindex],[data-btn],[class*=consent],[class*=banner],#auxDrawer,#settingsStage,footer,nav'))return {x,y}}})()`);
     await click(at.x, at.y);
     if (testCase.after) { await until("xtmAudio.sourceType==='mic'", 5000); await run(testCase.after); }
+    step(testCase, `no source: the meters at rest, the words "${testCase.say}" (10 s)`);
     await sleep(10000);
     const before = await run(LOOK);
     if (shots) writeFileSync(join(shots, `${testCase.id.replace(/\W+/g, '-')}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
@@ -119,6 +127,7 @@ async function runCase(chrome, base, testCase, shots) {
     if (!before.key) bad.push('no TONE key to be seen');
     else if (before.key.w < 24 || before.key.h < 24) bad.push(`the TONE key is ${before.key.w} × ${before.key.h} px, want 24 or more`);
     if (testCase.tone === 'TONE') { if (before.key) await click(before.key.x, before.key.y); } else await run("window.xtmView.onButtonPressed('INPUT_4')");
+    step(testCase, `pressed ${testCase.tone}: the tone on the meters (2.5 s)`);
     await sleep(2500);
     const after = await run(LOOK);
     if (!(after.peak > -40)) bad.push(`after ${testCase.tone} the meters show ${after.peak} dB, want the tone`);
@@ -137,8 +146,15 @@ const server = await serve(resolve(options.dir));
 let chrome, failed = 0;
 try {
   chrome = await startChrome();
+  // the progress, a line each (tools/deploy-tui.py): the cases first, then each as it opens and as it ends
+  console.log(`· todo ${CASES.map(caseLabel).join(' ')}`);
+  let finished = 0;
   for (const testCase of CASES) {
+    console.log(`· open ${caseLabel(testCase)}`);
+    const startedAt = Date.now();
     const bad = await runCase(chrome, `http://127.0.0.1:${server.address().port}/`, testCase, options.shots).catch((caseError) => [caseError.message]);
+    finished++;
+    console.log(`· done ${finished}/${CASES.length} ${caseLabel(testCase)} ${bad.length ? 'fail' : 'ok'} ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
     console.log(`${bad.length ? '✘' : '✔'} ${testCase.id} (${testCase.look})${bad.map((fault) => `\n    ${fault}`).join('')}`);
     if (bad.length) failed++;
   }

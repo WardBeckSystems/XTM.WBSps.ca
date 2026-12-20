@@ -215,16 +215,27 @@ async function findFaces(buildDirectory, views, looks, jobs) {
   const all = new Map(), faults = [];
   const server = await serve(buildDirectory);
   const list = looks.flatMap((look) => (views ?? Object.keys(VIEWS)).map((view) => ({ look, view })));
+  // The progress, a line each (user, 2026-12-20: "cards takes the longest, i know its a billion things.... show them all
+  // in the tui"): the views to open first, then each one as it opens and as it ends. tools/deploy-tui.py draws them:
+  //   · todo VIEW VIEW …   · open VIEW   · done FINISHED/TOTAL VIEW ok|fail FACES faces SECONDS s
+  const viewLabel = (job) => (looks.length > 1 ? `${job.view}@${job.look}` : job.view);
+  const total = list.length;
+  let finished = 0;
+  console.log(`· todo ${list.map(viewLabel).join(' ')}`);
   // (a new Chrome for each twelve views: one for all of them grows past the memory of a small machine)
   try { while (list.length) {
     const todo = list.splice(0, 12), chrome = await startChrome();
     const work = async () => {
       for (let job = todo.shift(); job; job = todo.shift()) {
+        console.log(`· open ${viewLabel(job)}`);
+        const startedAt = Date.now();
+        let facesSeen = 0, viewFailed = false;
         const page = await openLook(chrome, `http://127.0.0.1:${server.address().port}/`, job.look, false);
         const add = async () => {
           await page.run(LAID(VIEWS[job.view]));
           for (const face of await page.run(FACES(VIEWS[job.view]))) {
             if (face.empty) continue; // (a strip of a tab that was not opened: it is built when it shows)
+            facesSeen++;
             const key = [job.view, face.model, face.foot, face.card].join('|'), was = all.get(key);
             if (was) { was.words = [...new Set([...was.words, ...face.words])]; was.under = [...new Set([...(was.under ?? []), ...(face.under ?? [])])]; if (!was.cut?.length && face.cut?.length) Object.assign(was, { cut: face.cut, look: job.look }); } else all.set(key, { view: job.view, look: job.look, ...face });
           }
@@ -237,8 +248,10 @@ async function findFaces(buildDirectory, views, looks, jobs) {
             await page.run(`(async () => { document.querySelector('[data-view="${job.view}"][data-page="${tab}"]')?.click(); await new Promise((r) => setTimeout(r, 900)); })()`);
             await add();
           }
-        } catch (viewError) { faults.push(`${job.view} (${job.look}): ${viewError.message}`); }
+        } catch (viewError) { viewFailed = true; faults.push(`${job.view} (${job.look}): ${viewError.message}`); }
         await page.close();
+        finished++;
+        console.log(`· done ${finished}/${total} ${viewLabel(job)} ${viewFailed ? 'fail' : 'ok'} ${facesSeen} faces ${((Date.now() - startedAt) / 1000).toFixed(1)} s`);
       }
     };
     try { await Promise.all(Array.from({ length: jobs }, work)); } finally { await chrome.close(); }
