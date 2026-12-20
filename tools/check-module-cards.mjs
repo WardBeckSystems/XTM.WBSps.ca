@@ -50,7 +50,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { NO_FACE, OUT, ROOT, cardFor, cardsText, isDevice, moduleRepos, readCards } from './build-module-cards.mjs';
+import { NO_FACE, OUT, ROOT, cardFor, cardsText, isDevice, moduleRepositories, readCards } from './build-module-cards.mjs';
 
 const LINEAGE = 'public/module-lineage.json', ALLOW = 'tools/module-cards.allow.json';
 const readJson = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
@@ -127,9 +127,9 @@ export const nameOf = (c) => (c.model ? `${c.model}${c.foot ? ` (${[c.foot].flat
 
 let facts;
 /** The lineage and the checkout: the same for every card. */
-const known = () => facts ??= { lineage: readJson(LINEAGE).modules, here: new Map(moduleRepos().map((r) => [r.repo, r.path])) };
+const known = () => facts ??= { lineage: readJson(LINEAGE).modules, here: new Map(moduleRepositories().map((r) => [r.repo, r.path])) };
 /** The cards of one repo, and everything that is wrong with its module.json. */
-export function repoFaults({ path, repo, inside }) {
+export function repositoryFaults({ path, repo, inside }) {
   const file = join(ROOT, path, 'module.json');
   if (!existsSync(file) && inside) return { cards: [], faults: [] }; // its card may be in the repo around it; --dir finds a face without one
   if (NO_FACE[path]) return { cards: [], faults: existsSync(file) ? ['it has a module.json now: take it out of NO_FACE (tools/build-module-cards.mjs)'] : [] };
@@ -404,8 +404,8 @@ async function main() {
     return o.help ? 0 : 2;
   }
   if (o['self-test']) return await selfTest() ? 1 : 0;
-  const faults = [], repos = moduleRepos(), cards = [];
-  for (const r of repos) { const f = repoFaults(r); cards.push(...f.cards); faults.push(...f.faults.map((x) => `${r.path}: ${x}`)); }
+  const faults = [], repos = moduleRepositories(), cards = [];
+  for (const r of repos) { const f = repositoryFaults(r); cards.push(...f.cards); faults.push(...f.faults.map((x) => `${r.path}: ${x}`)); }
   const file = join(ROOT, OUT);
   if (!existsSync(file) || readFileSync(file, 'utf8') !== cardsText(readCards().modules)) faults.push(`${OUT} is out of date: run node tools/build-module-cards.mjs`);
   let seen = '';

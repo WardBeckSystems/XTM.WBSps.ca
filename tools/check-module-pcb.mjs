@@ -10,7 +10,7 @@
  *   - GUIDE has a title, and 3 to 7 steps of at most 8 words when the module has a card,
  *   - CIRCUIT has the keys ARCHIVE, CODE, BACK END and CLOSE; ARCHIVE and CODE are links, or they are off,
  *   - SETTINGS shows whole rows, on every page of it, and no key cuts its name,
- *   - nothing on it is cut off, and no text on it is smaller than 9 px on the screen,
+ *   - nothing on it is cut off, and no text on it is smaller than 9 pixels on the screen,
  *   - it is the board of the module that was held,
  *   - the address names it (and alone, with no tab in it, opens the tab that the module is on), and after it closes the bucket is as it was and the focus is on the name.
  *   Then it counts the requests for meters after the boards closed: there must be none.
@@ -19,7 +19,7 @@
  * leaves this machine's loopback.
  *
  * Reads:   the build (--dir), src/app/lower-unit-switcher.ts (the views), public/module-cards.json
- * Writes:  nothing (a temporary Chrome profile, removed); with --shots DIR a picture of each board
+ * Writes:  nothing (a temporary Chrome profile, removed); with --shots FOLDER a picture of each board
  * Rerun:   safe
  * Needs:   Node 22+, Chrome or Chromium ($CHROME names another)
  *
@@ -38,12 +38,12 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { LOOKS, openLook, serve, startChrome, VIEWS } from './check-looks.mjs';
 
-const { values: o } = parseArgs({ options: { dir: { type: 'string' }, views: { type: 'string', default: 'all' }, looks: { type: 'string', default: 'wbs-ca,apk' }, only: { type: 'string' }, shots: { type: 'string' }, size: { type: 'string', default: '1600x1000' }, 'no-tap': { type: 'boolean' }, back: { type: 'boolean' }, list: { type: 'boolean' } } });
-if (!o.dir) { console.error('--dir: the folder of a build'); process.exit(2); }
-const dir = resolve(o.dir), [width, height] = o.size.split('x').map(Number);
-const only = o.only?.split(','), looks = o.looks === 'all' ? LOOKS : o.looks.split(','), views = o.views === 'all' ? Object.keys(VIEWS) : o.views.split(',');
-const { modules: cards } = JSON.parse(readFileSync(join(dir, 'module-cards.json'), 'utf8'));
-if (o.shots) mkdirSync(o.shots, { recursive: true });
+const { values: options } = parseArgs({ options: { dir: { type: 'string' }, views: { type: 'string', default: 'all' }, looks: { type: 'string', default: 'wbs-ca,apk' }, only: { type: 'string' }, shots: { type: 'string' }, size: { type: 'string', default: '1600x1000' }, 'no-tap': { type: 'boolean' }, back: { type: 'boolean' }, list: { type: 'boolean' } } });
+if (!options.dir) { console.error('--dir: the folder of a build'); process.exit(2); }
+const buildDirectory = resolve(options.dir), [width, height] = options.size.split('x').map(Number);
+const only = options.only?.split(','), looks = options.looks === 'all' ? LOOKS : options.looks.split(','), views = options.views === 'all' ? Object.keys(VIEWS) : options.views.split(',');
+const { modules: cards } = JSON.parse(readFileSync(join(buildDirectory, 'module-cards.json'), 'utf8'));
+if (options.shots) mkdirSync(options.shots, { recursive: true });
 
 // ---- the Tap of this test
 const flow = (id, label, channels) => ({ id, label, channels, rate: 48000, domain: 'test' });
@@ -51,34 +51,34 @@ const FLOWS = [flow('test-in', 'TEST TONE', 2), flow('test-out', 'TEST OUT', 2),
 /** One device for each card, and a second one where the card's name for it has a number. */
 const plugins = () => {
   const by = new Map();
-  for (const c of cards) {
-    if (!c.engine) continue;
-    const g = c.engine.device ?? '*', audio = (k) => c.io?.[k] === 'audio';
-    const ids = g.includes('*') ? [g.replace(/[.-]?\*/, (s) => (s === '*' ? '1' : '')), g.replace('*', '2')] : [g];
-    const list = by.get(c.engine.plugin) ?? by.set(c.engine.plugin, new Map()).get(c.engine.plugin);
-    for (const id of ids) list.set(id, { id, label: c.name, kind: 'test', on: true, reads: audio('in') ? ['test-in', 'test-wide'] : [], writes: audio('out') ? ['test-out'] : [], endpoints: [], extra: { requests: 12, sent: 34 } });
+  for (const card of cards) {
+    if (!card.engine) continue;
+    const devicePattern = card.engine.device ?? '*', audio = (side) => card.io?.[side] === 'audio';
+    const ids = devicePattern.includes('*') ? [devicePattern.replace(/[.-]?\*/, (match) => (match === '*' ? '1' : '')), devicePattern.replace('*', '2')] : [devicePattern];
+    const list = by.get(card.engine.plugin) ?? by.set(card.engine.plugin, new Map()).get(card.engine.plugin);
+    for (const id of ids) list.set(id, { id, label: card.name, kind: 'test', on: true, reads: audio('in') ? ['test-in', 'test-wide'] : [], writes: audio('out') ? ['test-out'] : [], endpoints: [], extra: { requests: 12, sent: 34 } });
   }
-  return [...by].map(([name, d]) => ({ name, endpoints: [], devices: [...d.values()] }));
+  return [...by].map(([name, devices]) => ({ name, endpoints: [], devices: [...devices.values()] }));
 };
-const param = (of, path, label, more) => ({ path: `${of}/${path}`, label: `${of.toUpperCase()} · ${label}`, module: of.split('/')[0], set: { path: `/api/${of.split("/")[0]}`, body: '{"x": $v}' }, rev: 1, ...more });
+const parameter = (of, path, label, more) => ({ path: `${of}/${path}`, label: `${of.toUpperCase()} · ${label}`, module: of.split('/')[0], set: { path: `/api/${of.split("/")[0]}`, body: '{"x": $v}' }, rev: 1, ...more });
 let meters = 0;
 /** What the page sent with a POST, and the part of it that a view sends by itself, before a board opened. */
 const posts = new Set(), usual = new Set();
 let boardOpen = false;
 function tap(url, method) {
-  const q = url.searchParams, m = q.get('module');
+  const query = url.searchParams, moduleName = query.get('module');
   if (method !== 'GET') { if (!/stream|wants?$|heartbeat/.test(url.pathname)) (boardOpen ? posts : usual).add(url.pathname); return undefined; }
   switch (url.pathname) {
-    case '/api/plugins': meters++; return plugins().filter((p) => !q.get('plugin') || p.name === q.get('plugin'));
+    case '/api/plugins': meters++; return plugins().filter((plugin) => !query.get('plugin') || plugin.name === query.get('plugin'));
     case '/api/racks/flows': return { flows: FLOWS };
-    case '/api/params': { if (!m) return undefined; meters++; const of = q.get('path')?.split(',')[0] ?? m; return { rev: 1, params: [param(of, 'enable', 'ENABLE', { kind: 'bool', value: true }), param(of, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), param(of, 'src', 'INPUT', { kind: 'text', value: 'wbs-flow-tone-transmitter' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => param(of, `sub/${n}`, `SUB ${n}`, { kind: 'bool', value: n % 2 === 0 })),
+    case '/api/params': { if (!moduleName) return undefined; meters++; const of = query.get('path')?.split(',')[0] ?? moduleName; return { rev: 1, params: [parameter(of, 'enable', 'ENABLE', { kind: 'bool', value: true }), parameter(of, 'level', 'LEVEL', { kind: 'number', min: -80, max: 15, unit: 'dB', step: 0.1, value: -20.25 }), parameter(of, 'src', 'INPUT', { kind: 'text', value: 'wbs-flow-tone-transmitter' }), ...[1, 2, 3, 4, 5, 6, 7, 8].map((subNumber) => parameter(of, `sub/${subNumber}`, `SUB ${subNumber}`, { kind: 'bool', value: subNumber % 2 === 0 })),
       // the longest names of the Tap, and more rows than a board holds
-      param(of, 'gain', 'GAIN', { kind: 'number', min: -20, max: 20, unit: 'dB', value: 0 }), param(of, 'comp', 'COMPRESSOR INSERT', { kind: 'bool', value: true }), param(of, 'art', 'ART (moving ASCII art)', { kind: 'bool', value: false }), param(of, 'meters', "METERS (the main meters' L and R)", { kind: 'bool', value: false }), param(of, 'safe', 'MONITOR OVERLOAD PROTECTION', { kind: 'bool', value: true }),
-      ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => param(of, `ms${n}`, `TAP${n} MS`, { kind: 'number', min: 1, max: 2000, unit: 'ms', value: 125 * n }))] }; }
+      parameter(of, 'gain', 'GAIN', { kind: 'number', min: -20, max: 20, unit: 'dB', value: 0 }), parameter(of, 'comp', 'COMPRESSOR INSERT', { kind: 'bool', value: true }), parameter(of, 'art', 'ART (moving ASCII art)', { kind: 'bool', value: false }), parameter(of, 'meters', "METERS (the main meters' L and R)", { kind: 'bool', value: false }), parameter(of, 'safe', 'MONITOR OVERLOAD PROTECTION', { kind: 'bool', value: true }),
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((tapNumber) => parameter(of, `ms${tapNumber}`, `TAP${tapNumber} MS`, { kind: 'number', min: 1, max: 2000, unit: 'ms', value: 125 * tapNumber }))] }; }
     case '/api/mxl/explorer/flow': {
       meters++;
-      const f = FLOWS.find((x) => x.id === q.get('flow'));
-      return f && { id: f.id, peak_dbfs: Array.from({ length: f.channels }, (_, i) => -20 - 3 * i + 4 * Math.sin(Date.now() / 300 + i)), metering: { source: 'test' } };
+      const askedFlow = FLOWS.find((candidate) => candidate.id === query.get('flow'));
+      return askedFlow && { id: askedFlow.id, peak_dbfs: Array.from({ length: askedFlow.channels }, (_, channelIndex) => -20 - 3 * channelIndex + 4 * Math.sin(Date.now() / 300 + channelIndex)), metering: { source: 'test' } };
     }
     default: return undefined;
   }
@@ -153,54 +153,54 @@ const LOOK = `async()=>{
   const card=!!h.querySelector('.pcb-steps');
   return {name:h.querySelector('.pcb-main b')?.textContent,faults:[...new Set(f)],over,card,id:h.dataset.pcb,hash:location.hash,set:bs.length===5,state:[...h.querySelectorAll('.pcb-meter')].map(m=>m.querySelector('.pcb-flow').getAttribute('aria-label')||m.querySelector('.pcb-flow').textContent.trim())}}`;
 
-const t0 = Date.now(), faults = [], bare = new Map(), noCard = new Set(), overlay = new Set();
+const startedAt = Date.now(), faults = [], bare = new Map(), noCard = new Set(), overlay = new Set();
 let count = 0, server, chrome;
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const wait = (milliseconds) => new Promise((wake) => setTimeout(wake, milliseconds));
 try {
-  server = await serve(dir, o['no-tap'] ? undefined : tap);
+  server = await serve(buildDirectory, options['no-tap'] ? undefined : tap);
   chrome = await startChrome();
-} catch (e) { console.error(e.message); process.exit(2); }
+} catch (startError) { console.error(startError.message); process.exit(2); }
 const base = `http://127.0.0.1:${server.address().port}/`;
 try {
   for (const look of looks) {
-    const p = await openLook(chrome, base, look, false, { width, height });
-    if (!o['no-tap']) { await p.open(views[0]); await p.run(`localStorage.setItem('xtm.tap',location.origin);localStorage.setItem('wbs_storage_consent','allowed')`); } // (the next page reads it)
+    const page = await openLook(chrome, base, look, false, { width, height });
+    if (!options['no-tap']) { await page.open(views[0]); await page.run(`localStorage.setItem('xtm.tap',location.origin);localStorage.setItem('wbs_storage_consent','allowed')`); } // (the next page reads it)
     for (const view of views) {
-      const stage = JSON.stringify(VIEWS[view]), say = (name, f) => { faults.push(`${look} ${view} ${name}: ${f}`); console.log(`FAULT ${faults.at(-1)}`); };
+      const stage = JSON.stringify(VIEWS[view]), say = (name, fault) => { faults.push(`${look} ${view} ${name}: ${fault}`); console.log(`FAULT ${faults.at(-1)}`); };
       try {
-        await p.open(view);
-        await p.run('window.PCB_SEEN=new Set(),0');
+        await page.open(view);
+        await page.run('window.PCB_SEEN=new Set(),0');
         let held = false, later = null;
         // the tabs of the view, by their keys (a tab builds its faces when it shows); null is the view as it opened
-        for (const tab of [null, ...await p.run(`[...new Set([...document.querySelectorAll('[data-view="${view}"][data-page]')].map(e=>e.dataset.page))]`)]) {
-          if (tab !== null) await p.run(`(async()=>{document.querySelector('[data-view="${view}"][data-page="${tab}"]')?.click();await new Promise(r=>setTimeout(r,900))})()`);
-          const at = await p.run(`(${FIND})(${stage})`);
-          if (o.list) { console.log(`${view} ${tab === null ? '' : `tab ${tab}`}: ${at.out.join(', ') || '-'}`); continue; }
-          at.none.forEach((c) => bare.set(`${view} ${c}`, 1));
-          for (const [i, name] of at.out.entries()) {
-            if (only && !only.some((n) => name.split(' | ').includes(n))) continue;
+        for (const tab of [null, ...await page.run(`[...new Set([...document.querySelectorAll('[data-view="${view}"][data-page]')].map(e=>e.dataset.page))]`)]) {
+          if (tab !== null) await page.run(`(async()=>{document.querySelector('[data-view="${view}"][data-page="${tab}"]')?.click();await new Promise(r=>setTimeout(r,900))})()`);
+          const at = await page.run(`(${FIND})(${stage})`);
+          if (options.list) { console.log(`${view} ${tab === null ? '' : `tab ${tab}`}: ${at.out.join(', ') || '-'}`); continue; }
+          at.none.forEach((control) => bare.set(`${view} ${control}`, 1));
+          for (const [controlIndex, name] of at.out.entries()) {
+            if (only && !only.some((part) => name.split(' | ').includes(part))) continue;
             count++;
             boardOpen = true;
-            await p.run(`(async()=>{const n=document.querySelector('[data-pcb-test="${i}"]');window.PCB_WAS=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
+            await page.run(`(async()=>{const n=document.querySelector('[data-pcb-test="${controlIndex}"]');window.PCB_WAS=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
               const r=n.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,button:0,pointerId:1},spot=n.matches('.mp-spot');
               // (the pointer goes through the place on a meter: to what lies under it, not to the logo)
               const under=spot&&[.12,.3,.7,.9].flatMap(a=>[.5,.2,.8].map(b=>[r.x+r.width*a,r.y+r.height*b])).find(([x,y])=>!document.elementFromPoint(x,y)?.closest('.xtm-btn'));if(under)[o.clientX,o.clientY]=under;
               if(${!held}||spot){(under?document.elementFromPoint(...under):n).dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(r=>setTimeout(r,700));document.body.dispatchEvent(new PointerEvent('pointerup',o));await new Promise(r=>setTimeout(r,80))}
               else n.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
               for(let t=0;t<60&&!document.querySelector('.pcb-host');t++)await new Promise(r=>setTimeout(r,50));
-              await new Promise(r=>setTimeout(r,${o.shots ? 2500 : 350}));return 1})()`);
+              await new Promise(r=>setTimeout(r,${options.shots ? 2500 : 350}));return 1})()`);
             held = true;
-            const r = await p.run(`(${LOOK})()`);
-            r.faults.forEach((f) => say(name, f));
-            if (r.name && r.name.trim() !== name.split(' | ')[0]) say(name, `the board of ${r.name} opened`);
-            if (r.id && +tab > 0) later = { tab, id: r.id };
-            if (r.over) overlay.add(`${view} ${name.split(' | ')[0]}`);
-            if (!r.card) noCard.add(name);
-            const file = `${o.shots}/${name.split(' | ')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${look}`;
-            if (o.shots) await p.shot(`${file}.png`);
-            if (o.shots && o.back) { await p.run(`document.querySelector('[data-pcb-key=back]').click()`); await wait(300); await p.shot(`${file}-back.png`); }
-            if (r.id && !r.hash.toLowerCase().endsWith(`/${encodeURIComponent(r.id).toLowerCase()}`) && !r.hash.toLowerCase().endsWith(`/${r.id}`)) say(name, `the address is ${r.hash}, not …/${r.id}`);
-            const after = await p.run(`(async()=>{document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,150));
+            const result = await page.run(`(${LOOK})()`);
+            result.faults.forEach((fault) => say(name, fault));
+            if (result.name && result.name.trim() !== name.split(' | ')[0]) say(name, `the board of ${result.name} opened`);
+            if (result.id && +tab > 0) later = { tab, id: result.id };
+            if (result.over) overlay.add(`${view} ${name.split(' | ')[0]}`);
+            if (!result.card) noCard.add(name);
+            const file = `${options.shots}/${name.split(' | ')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${look}`;
+            if (options.shots) await page.shot(`${file}.png`);
+            if (options.shots && options.back) { await page.run(`document.querySelector('[data-pcb-key=back]').click()`); await wait(300); await page.shot(`${file}-back.png`); }
+            if (result.id && !result.hash.toLowerCase().endsWith(`/${encodeURIComponent(result.id).toLowerCase()}`) && !result.hash.toLowerCase().endsWith(`/${result.id}`)) say(name, `the address is ${result.hash}, not …/${result.id}`);
+            const after = await page.run(`(async()=>{document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,150));
               const was=window.PCB_WAS,now=[...document.querySelectorAll('#'+${stage}+' [data-rack-at]')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()}).join(' ');
               return {open:!!document.querySelector('.pcb-host'),same:was===now,focus:!!document.activeElement.closest('.wbs-mod-top,.dv-m498-top,.wbs-mod-does,.dbfs-foot,.mp-spot'),on:document.activeElement.outerHTML.slice(0,90)}})()`);
             boardOpen = false;
@@ -210,28 +210,28 @@ try {
           }
         }
         if (later && look !== 'apk') { // an address with no tab opens the tab of its module too, not the first one behind the board (APK.audio has two tabs on screen)
-          await p.open(view);
-          const at = await p.run(`(async()=>{location.hash='#${view}/${look}/${later.id}';for(let t=0;t<120&&!document.querySelector('.pcb-host');t++)await new Promise(r=>setTimeout(r,100));
+          await page.open(view);
+          const at = await page.run(`(async()=>{location.hash='#${view}/${look}/${later.id}';for(let t=0;t<120&&!document.querySelector('.pcb-host');t++)await new Promise(r=>setTimeout(r,100));
             return [!!document.querySelector('.pcb-host'),document.getElementById(${stage}).dataset.rackPage??'0']})()`);
           if (!at[0]) say(later.id, 'its address opens no board'); else if (at[1] !== String(later.tab)) say(later.id, `its address opens the board over tab ${+at[1] + 1}, it is on tab ${+later.tab + 1}`);
-          await p.run(`document.querySelector('[data-pcb-key=close]')?.click()`);
+          await page.run(`document.querySelector('[data-pcb-key=close]')?.click()`);
         }
-        if (held && !o['no-tap']) { // closed: nothing more is asked for a board
+        if (held && !options['no-tap']) { // closed: nothing more is asked for a board
           await wait(400);
-          const n = meters;
+          const meterCountBefore = meters;
           await wait(1200);
-          if (meters !== n) say('(closed)', `${meters - n} requests for a board that is closed`);
+          if (meters !== meterCountBefore) say('(closed)', `${meters - meterCountBefore} requests for a board that is closed`);
         }
-      } catch (e) { say('(view)', e.message); }
+      } catch (viewError) { say('(view)', viewError.message); }
     }
-    for (const e of new Set(p.errors)) { faults.push(e); console.log(`FAULT ${look} page error: ${e}`); }
-    await p.close();
+    for (const pageError of new Set(page.errors)) { faults.push(pageError); console.log(`FAULT ${look} page error: ${pageError}`); }
+    await page.close();
   }
 } finally { await chrome.close(); server.close(); }
-const sent = [...posts].filter((x) => !usual.has(x));
+const sent = [...posts].filter((post) => !usual.has(post));
 if (sent.length) { faults.push('posts'); console.log(`FAULT the boards changed something: ${sent.join(', ')}`); }
 if (overlay.size) console.log(`in the overlay (wide, or no bucket): ${[...overlay].join(', ')}`);
 if (bare.size) console.log(`a face with no name at all: ${[...bare.keys()].join(', ')}`);
 if (noCard.size) console.log(`no card yet: ${[...noCard].join(', ')}`);
-console.log(`${faults.length ? `${faults.length} faults` : 'OK'}: ${count} boards, ${looks.length} looks, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+console.log(`${faults.length ? `${faults.length} faults` : 'OK'}: ${count} boards, ${looks.length} looks, ${((Date.now() - startedAt) / 1000).toFixed(0)} s`);
 process.exit(faults.length ? 1 : 0);
