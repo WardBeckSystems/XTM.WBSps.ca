@@ -68,23 +68,26 @@ The PTZ bucket was built without touching shared files. These are the exact line
    A camera's `flow_id` is set by `POST /api/ptz {"camera": 1, "flow_id": "<id>"}` (the GATEWAYS bucket, or by hand).
 
 9. TALLY bucket (#203): light a camera key's lamp with
-   `POST /api/ptz {"tally": {"camera": 3, "pgm": true, "pvw": false}}` (red PGM wins over green PVW).
+   `POST /api/ptz {"tally": {"camera": 3, "pgm": true, "pvw": false}}` (red PGM wins over green PVW). The TALLY
+   plugin sends these itself for each lamp given a camera (`POST /api/tally {"lamp": 1, "camera": 3}`, IS-12
+   `tally/lamp/<n>/camera`); the lamp → camera map is kept in STATEBASE (`tally.cams`, apps/x-tally/src/cams.rs).
 
 10. LOOK-AT reads the placement through `src/modules/venue/current.ts` (`placement().xy(n)`, `.z(n)`): x −1 … 1,
     y the place's depth, z −1 … 1. The camera's own spot in those units:
     `POST /api/ptz {"camera": 1, "place": {"x": 0, "y": -5, "z": 0.3, "heading": 0}}` (heading in degrees, 0 = +y).
 
 11. STATEBASE: the yellow labels are `xtm.ptz.names` (`{"<n>": "NAME"}`), shared by the `.names` rule of
-    `Statebase.WBSps.ca/web/statebase.ts`; nothing to add. Whether the whole-console `.WBS` (config-whole.ts) picks
-    up `xtm.ptz.names` and the Tap's `ptz.json` is for its owner to confirm.
+    `Statebase.WBSps.ca/web/statebase.ts`; nothing to add. The whole-console `.WBS` (config-whole.ts) carries both:
+    `xtm.ptz.names` in its scribble group (from this browser's mirror of STATEBASE) and `ptz.json` in its tap section
+    (`/api/settings` reads every `<app>.json` beside the Tap log); `tools/check-wbs-whole.mjs` checks the round trip.
 
 ## Not done here
 
-- `test/module-test.json`, `TEST.md` and golden face files (`tools/module-test.mjs`) for this bucket.
+- A headless view check and golden face files: `tools/module-test.mjs` opens the XTM in its default look, where the
+  video buckets step back to ROUTER (TEST.md).
 - `tools/gen-types.mjs` typed API (XTM #22): the face writes its own `PtzStatus` / `PtzCam` interfaces
   (`web/state.ts`), mirroring `apps/x-ptz/src/api.rs`.
 - A real robotic pedestal / track protocol: PED / DOLLY speak the WBS VISCA extension (`81 01 06 50`, inquiry
   `81 09 06 51`; `apps/x-ptz/src/visca.rs`) that the simulator answers; a real pedestal needs its own driver or a
   bridge. FreeD position read-back for them works.
-- The NMOS IS-04 sender list as a camera source (#189 "camera list from NMOS IS-04 senders"): cameras come from the
-  VISCA subnet scan and manual add only.
+- A face key for the NMOS sender list: `/api/ptz/nmos` and `{add_sender}` are API only, as the scan and the add are.

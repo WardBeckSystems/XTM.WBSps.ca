@@ -28,14 +28,21 @@ camera for the bench.
 ```text
 GET  /api/ptz[?watch=1]        the bucket (watch=1: a face shows, the heads are read back every 200 ms)
 GET  /api/ptz/cameras          id, name, protocol, address, flow_id: the POOL MANAGER's "C" group
-POST /api/ptz                  select, fly_s, path, add, remove, camera settings, tally, scan, freed
+GET  /api/ptz/nmos             the NMOS IS-04 video senders, each with the camera that drives it (or null)
+POST /api/ptz                  select, fly_s, path, add, add_sender (an IS-04 sender), remove, camera settings, tally,
+                               scan, freed
 POST /api/ptz/<n>/move         speeds, stop, positions, autoiris, autofocus, rate
 POST /api/ptz/<n>/preset/<k>   recall; {store: true}; {clear: true}
 POST /api/ptz/<n>/look_at      {x, y, z} of the placement
 ```
 
 Each control is an IS-12 parameter (`ptz/camera`, `ptz/fly`, `ptz/path`, `ptz/<n>/pan|tilt|zoom|focus|iris|ped|dolly|rate|preset|autoiris|autofocus`
-for cameras 1 … 8); each key and lamp an IS-07 tally (`aria-pressed`, `.ir-led.lit`).
+for cameras 1 … 8, and for each camera past 8 once it comes); each key and lamp an IS-07 tally (`aria-pressed`,
+`.ir-led.lit`).
+
+Cameras come from three places: the VISCA subnet scan, a manual add, and the NMOS IS-04 video senders (`/api/ptz/nmos`:
+the sender's node host as the address, its flow as the camera's flow; a sender on a known camera's host only gives
+that camera its flow). Nothing is added by itself.
 
 ## Files
 
@@ -45,5 +52,6 @@ for cameras 1 … 8); each key and lamp an IS-07 tally (`aria-pressed`, `.ir-led
 - `web/ptz.css` — theme tokens only
 - `module.json` — the module cards
 - `INTEGRATION.md` — the lines this bucket needs in shared files
+- `TEST.md`, `test/module-test.json` — the bucket's test (`node tools/module-test.mjs MXL-Video/PTZ`)
 
 Licence: Apache-2.0, © 2016 Tony Kuzub. SPOG (LikeDotAudio) gave the control elements only.

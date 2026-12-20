@@ -1,0 +1,9 @@
+{
+  "rust": {"crates": ["wbs-ptz"]},
+  "checks": ["node tools/check-wbs-whole.mjs"],
+  "api": [
+    {"path": "/api/ptz", "keys": ["selected", "fly_s", "path_on", "cameras"]},
+    {"path": "/api/ptz/cameras", "keys": ["cameras"]},
+    {"path": "/api/ptz/nmos", "keys": ["senders", "cameras"]}
+  ]
+}
