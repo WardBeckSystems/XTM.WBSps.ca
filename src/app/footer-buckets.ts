@@ -7,12 +7,14 @@
  * - For a member only: the module and the hiding both need the cup filled (user, 2026-12-19: "this is then enabled only
  *   by filling the cup"; body.xtm-member, views/donate-cup.ts). Muggle mode shows every bucket again; the picks are kept.
  * - Only the footer: the side menus keep every bucket, so a hidden one is still one click away.
- * - The picks are kept in localStorage (xtm.footer.off: the hidden buckets' names). The hiding is one <style> of
+ * - The picks are kept in localStorage (xtm.footer.off: the hidden buckets' names); SAVE TO CONSOLE puts them (with the
+ *   whole console) in the named console in the TAP (config/consoles.ts). The hiding is one <style> of
  *   data-group rules, so a footer drawn again stays as picked.
  *
  * Used by: settings-modules.ts (the M499 face, on the METERS tab after M5217). Keys: Faders.WBSps.ca/web/faders.css (.mf-wink).
  */
 import { viewGroups } from './lower-unit-switcher';
+import { consoleName, saveConsole } from '../config/consoles';
 
 const KEY = 'xtm.footer.off';
 
@@ -58,6 +60,22 @@ export function footerBucketsFace(body: HTMLElement): boolean {
   });
   body.append(grid);
   body.insertAdjacentHTML('beforeend', '<p class="set-says">Lit = on the footer. The side menus keep every bucket.</p>');
+  // SAVE TO CONSOLE (user, 2026-12-19): the picks go into the named console in the TAP now, with the rest of the
+  // console (the picks are page settings, so the console file holds them: config-whole.ts)
+  const keys = Object.assign(document.createElement('div'), { className: 'set-keys' });
+  const save = Object.assign(document.createElement('button'), { type: 'button', className: 'wbs-key', textContent: 'SAVE TO CONSOLE' });
+  const says = Object.assign(document.createElement('p'), { className: 'set-says fb-saved' });
+  save.title = 'Saves these buckets (and the whole console) to the console in use, in the TAP';
+  save.addEventListener('click', async () => {
+    const name = consoleName();
+    if (!name) { says.textContent = 'NO CONSOLE YET: fill the cup and name one first'; return; }
+    save.disabled = true; says.textContent = 'SAVING…';
+    const err = await saveConsole(name);
+    save.disabled = false;
+    says.textContent = err ? `NOT SAVED: ${err}` : `SAVED TO ${name.toUpperCase()}`;
+  });
+  keys.append(save);
+  body.append(keys, says);
   return true;
 }
 
