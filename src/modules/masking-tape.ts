@@ -7,7 +7,8 @@
  *
  * A label on a module is a piece of masking tape. Its ends are torn, and each piece has its own tear (from its id,
  * so it is the same piece each time it is drawn). It is a little crooked. A click opens the editor: the TEXT in
- * marker, the COLOURS of the tape, and a PENCIL to draw marks on it (CLEAR removes them). This browser keeps the
+ * marker, the COLOURS of the tape, and a PENCIL to draw marks on it (CLEAR takes its own text, colour and marks off:
+ * it shows what it inherits again). This browser keeps the
  * tapes, and the statebase shares them.
  *
  * This file holds the colours, the store, the drawing of a piece, its editor and the tape on the chin of a meter.
@@ -270,7 +271,19 @@ export function editTape(el: HTMLElement, store: TapeStore, done: () => void, ma
   rub.type = 'button';
   rub.className = 'mtape-word';
   rub.textContent = 'CLEAR';
-  rub.addEventListener('click', () => { path.setAttribute('d', ''); });
+  rub.title = 'CLEAR: its own text, colour and pencil off; it shows what it inherits again (the name of its source)';
+  // CLEAR takes everything of its own off (user, 2026-12-19: "clear should clear the downstream ones to inherit the
+  // source name"): a tape down a chain (an EQ, a compressor, a meter after a turret) shows ~<its source> again, in the
+  // source's colour; a tape of its own shows its number. It keeps at once (end(true) below draws the rack again).
+  rub.addEventListener('click', () => {
+    path.setAttribute('d', '');
+    inp.value = '';
+    delete store.col[id];
+    el.style.removeProperty('--tape');
+    delete el.dataset.tc;
+    delete el.dataset.dark;
+    end(true);
+  });
   row.append(pen, rub);
   // A tape on top of older tapes (the stacked sources of an M470F): UNSTACK removes the older tapes below it (user,
   // 2026-12-10: "if they want it off the stack they clear it in the label maker").
