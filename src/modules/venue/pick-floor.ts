@@ -10,7 +10,7 @@
 
 import type { Place, Draw, V3, Colours } from './set';
 import { sport, line, listener, smooth, stands, boxStands, type Size } from './sport';
-import type { Field, Paint, Shape, XZ } from './pick-field';
+import type { Field, Paint, Shape, FloorPoint } from './pick-field';
 import { textPic } from './glow-pics';
 
 /** The size of the drawing: each field fits a floor of approximately this many metres across. */
@@ -20,7 +20,7 @@ const SPAN = 12;
 export function placeOf(key: 'sports' | 'places', f: Field): Place {
   const k = SPAN / Math.max(f.half[0], f.half[1]);
   // How far the floor goes (stands, hills, a chart), in metres.
-  const pts: XZ[] = [];
+  const pts: FloorPoint[] = [];
   for (const s of f.floor) {
     if ('pts' in s) pts.push(...s.pts);
     if ('at' in s && 'size' in s && s.t !== 'text') pts.push([s.at[0] - s.size[0] / 2, s.at[1] - s.size[1] / 2], [s.at[0] + s.size[0] / 2, s.at[1] + s.size[1] / 2]);

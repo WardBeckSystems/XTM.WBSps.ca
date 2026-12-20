@@ -34,9 +34,9 @@ export const pickKey = (view: string): string => `xtm.${view}.pick`;
  * Why: the drop-up and the intercom show need the key only; pick.ts current() gives the full field.
  */
 export function pickedKey(view: string, list: { fields: { key: string }[] }): string {
-  let k = '';
-  try { k = localStorage.getItem(pickKey(view)) || ''; } catch { /* A private window. */ }
-  return (list.fields.find((f) => f.key === k) ?? list.fields[0])?.key ?? '';
+  let key = '';
+  try { key = localStorage.getItem(pickKey(view)) || ''; } catch { /* A private window. */ }
+  return (list.fields.find((field) => field.key === key) ?? list.fields[0])?.key ?? '';
 }
 
 /**
@@ -48,53 +48,53 @@ export function pickedKey(view: string, list: { fields: { key: string }[] }): st
  */
 export function pickList(list: HTMLElement, view: string, cat: Listing, more: [HTMLElement, string][] = [], rename = true): void {
   const base = list.querySelector<HTMLElement>(`[data-view="${view}"]:not([data-page])`);
-  const cols = document.createElement('div');
-  cols.className = 'fv-cols';
-  const colOf = new Map<string, HTMLElement>();
+  const columns = document.createElement('div');
+  columns.className = 'fv-cols';
+  const columnOf = new Map<string, HTMLElement>();
   // First the columns of other views that the catalogue does not have (the VENUES of PLACEMENT: the STAGE, ARENA …).
-  const lead = [...new Set(more.map(([, c]) => c))].filter((c) => !cat.columns.includes(c));
+  const lead = [...new Set(more.map(([, column]) => column))].filter((column) => !cat.columns.includes(column));
   for (const name of [...lead, ...cat.columns]) {
-    const col = document.createElement('div');
-    col.className = 'fv-col';
-    col.innerHTML = `<div class="fv-col-head">${name}</div>`;
-    colOf.set(name, col);
-    cols.append(col);
+    const column = document.createElement('div');
+    column.className = 'fv-col';
+    column.innerHTML = `<div class="fv-col-head">${name}</div>`;
+    columnOf.set(name, column);
+    columns.append(column);
   }
-  for (const [b, col] of more) colOf.get(col)?.append(b);
-  for (const f of cat.fields) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'footer-view-btn fv-pick';
-    b.dataset.pickView = view;
-    b.dataset.pick = f.key;
-    b.title = `${f.name}: ${f.what}`;
-    b.innerHTML = `<span class="footer-view-led"></span><span class="footer-view-name">${f.name}</span>`;
-    colOf.get(f.col)?.append(b);
+  for (const [button, column] of more) columnOf.get(column)?.append(button);
+  for (const field of cat.fields) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'footer-view-btn fv-pick';
+    button.dataset.pickView = view;
+    button.dataset.pick = field.key;
+    button.title = `${field.name}: ${field.what}`;
+    button.innerHTML = `<span class="footer-view-led"></span><span class="footer-view-name">${field.name}</span>`;
+    columnOf.get(field.col)?.append(button);
   }
   // An empty column does not show (user, 2026-12-09: "empty pages are bad pages").
-  colOf.forEach((col) => { if (col.children.length < 2) col.remove(); });
-  list.append(cols);
+  columnOf.forEach((column) => { if (column.children.length < 2) column.remove(); });
+  list.append(columns);
   list.classList.add('fv-has-cols');
   if (base) { base.classList.add('fv-pick-base'); list.prepend(base); }
   const name = base?.querySelector('.footer-view-name');
   const light = () => {
-    const k = pickedKey(view, cat);
+    const key = pickedKey(view, cat);
     // the view's key says the field picked (a place); not where the fields are only ways in (the clocks: rename false)
-    if (name && rename) name.textContent = cat.fields.find((f) => f.key === k)?.name ?? '';
+    if (name && rename) name.textContent = cat.fields.find((field) => field.key === key)?.name ?? '';
     const on = !!base?.classList.contains('active');
-    cols.querySelectorAll<HTMLElement>('.fv-pick').forEach((b) => b.classList.toggle('on', on && b.dataset.pick === k));
+    columns.querySelectorAll<HTMLElement>('.fv-pick').forEach((button) => button.classList.toggle('on', on && button.dataset.pick === key));
   };
   light();
   if (base) new MutationObserver(light).observe(base, { attributes: true, attributeFilter: ['class'] });
-  cols.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('.fv-pick');
-    if (!b) return;
-    e.preventDefault();
-    try { localStorage.setItem(pickKey(view), b.dataset.pick!); } catch { /* A private window. */ }
-    window.dispatchEvent(new CustomEvent('xtm-pick', { detail: { view, field: b.dataset.pick } }));
+  columns.addEventListener('click', (clickEvent) => {
+    const button = (clickEvent.target as Element).closest<HTMLElement>('.fv-pick');
+    if (!button) return;
+    clickEvent.preventDefault();
+    try { localStorage.setItem(pickKey(view), button.dataset.pick!); } catch { /* A private window. */ }
+    window.dispatchEvent(new CustomEvent('xtm-pick', { detail: { view, field: button.dataset.pick } }));
     light();
     // The rack opens (the click of the menu on the key of the view: Shift for the right-hand rack, Control to pop it out).
-    base?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (e as MouseEvent).shiftKey, ctrlKey: (e as MouseEvent).ctrlKey, metaKey: (e as MouseEvent).metaKey }));
-    b.closest('.fv-group')?.classList.remove('open');
+    base?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: (clickEvent as MouseEvent).shiftKey, ctrlKey: (clickEvent as MouseEvent).ctrlKey, metaKey: (clickEvent as MouseEvent).metaKey }));
+    button.closest('.fv-group')?.classList.remove('open');
   });
 }

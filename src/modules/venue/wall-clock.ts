@@ -17,9 +17,9 @@ import { ShownTimer } from '../visible-loop';
 import { timer } from '../../../Timer.WBSps.ca/web/timer';
 
 /** The ticks of the face: 60, the hours longer. */
-const TICKS = Array.from({ length: 60 }, (_, i) => {
-  const a = (i * Math.PI) / 30, h = i % 5 === 0, r1 = h ? 38 : 42;
-  return `<line x1="${(Math.sin(a) * r1).toFixed(1)}" y1="${(-Math.cos(a) * r1).toFixed(1)}" x2="${(Math.sin(a) * 46).toFixed(1)}" y2="${(-Math.cos(a) * 46).toFixed(1)}"${h ? ' class="vn-ck-hr"' : ''}/>`;
+const TICKS = Array.from({ length: 60 }, (_, index) => {
+  const angle = (index * Math.PI) / 30, isHour = index % 5 === 0, innerRadius = isHour ? 38 : 42;
+  return `<line x1="${(Math.sin(angle) * innerRadius).toFixed(1)}" y1="${(-Math.cos(angle) * innerRadius).toFixed(1)}" x2="${(Math.sin(angle) * 46).toFixed(1)}" y2="${(-Math.cos(angle) * 46).toFixed(1)}"${isHour ? ' class="vn-ck-hr"' : ''}/>`;
 }).join('');
 
 /** Gives the HTML of the wall: the clock, its digits, the two timers. It stands over the set's top right corner. */
@@ -36,36 +36,36 @@ export const wallHtml = (): string => `<div class="vn-wall" aria-label="Time of 
 
 /** Moves the wall in `root` to now. */
 function paint(root: Element): void {
-  const w = root.querySelector('.vn-wall');
-  if (!w) return;
-  const d = new Date(), ms = d.getMilliseconds(), s = d.getSeconds() + ms / 1000, m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
-  const turn = (sel: string, deg: number) => w.querySelector(sel)?.setAttribute('transform', `rotate(${deg.toFixed(2)})`);
-  turn('.vn-ck-h', h * 30); turn('.vn-ck-m', m * 6); turn('.vn-ck-s', s * 6);
-  const brand = w.querySelector('.vn-ck-brand');
-  const b = getComputedStyle(w).getPropertyValue('--mod-brand').trim().replace(/^['"]|['"]$/g, '') || 'WBS';
-  if (brand && brand.textContent !== b) brand.textContent = b;
+  const wall = root.querySelector('.vn-wall');
+  if (!wall) return;
+  const now = new Date(), milliseconds = now.getMilliseconds(), seconds = now.getSeconds() + milliseconds / 1000, minutes = now.getMinutes() + seconds / 60, hours = (now.getHours() % 12) + minutes / 60;
+  const turn = (selector: string, degrees: number) => wall.querySelector(selector)?.setAttribute('transform', `rotate(${degrees.toFixed(2)})`);
+  turn('.vn-ck-h', hours * 30); turn('.vn-ck-m', minutes * 6); turn('.vn-ck-s', seconds * 6);
+  const brand = wall.querySelector('.vn-ck-brand');
+  const brandText = getComputedStyle(wall).getPropertyValue('--mod-brand').trim().replace(/^['"]|['"]$/g, '') || 'WBS';
+  if (brand && brand.textContent !== brandText) brand.textContent = brandText;
   // the line under it: the theme's --mod-brand-sub (LEITCH: CLOCKS AND TECHNOLOGIES), on one line here
-  const sub = w.querySelector('.vn-ck-sub');
-  const sb = getComputedStyle(w).getPropertyValue('--mod-brand-sub').trim().replace(/^['"]|['"]$/g, '').replace(/\\A\s*/g, ' ');
-  if (sub && sub.textContent !== sb) sub.textContent = sb;
-  const p = (n: number) => String(n).padStart(2, '0');
-  const tod = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-  const t = w.querySelector('.vn-ck-tod');
-  if (t && t.textContent !== tod) t.textContent = tod;
-  w.querySelectorAll<HTMLElement>('[data-udt]').forEach((el) => {
-    const i = +el.dataset.udt!, c = timer.s.chans[i];
-    const txt = timer.online && c ? timer.display(i) : '--:--:--';
-    if (el.textContent !== txt) el.textContent = txt;
-    el.classList.toggle('vn-udt-run', !!(timer.online && c?.running));
-    el.classList.toggle('vn-udt-end', timer.online && timer.remaining(i) <= 10);
+  const sub = wall.querySelector('.vn-ck-sub');
+  const subText = getComputedStyle(wall).getPropertyValue('--mod-brand-sub').trim().replace(/^['"]|['"]$/g, '').replace(/\\A\s*/g, ' ');
+  if (sub && sub.textContent !== subText) sub.textContent = subText;
+  const twoDigits = (value: number) => String(value).padStart(2, '0');
+  const timeOfDay = `${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}:${twoDigits(now.getSeconds())}`;
+  const timeOfDayElement = wall.querySelector('.vn-ck-tod');
+  if (timeOfDayElement && timeOfDayElement.textContent !== timeOfDay) timeOfDayElement.textContent = timeOfDay;
+  wall.querySelectorAll<HTMLElement>('[data-udt]').forEach((element) => {
+    const index = +element.dataset.udt!, channel = timer.s.chans[index];
+    const text = timer.online && channel ? timer.display(index) : '--:--:--';
+    if (element.textContent !== text) element.textContent = text;
+    element.classList.toggle('vn-udt-run', !!(timer.online && channel?.running));
+    element.classList.toggle('vn-udt-end', timer.online && timer.remaining(index) <= 10);
   });
 }
 
 /** Runs the wall in `root` while it shows: the hands 4 times a second, the timers' poll each second. Gives the stop. */
 export function runWall(root: Element): () => void {
-  const w = root.querySelector('.vn-wall');
-  if (!w) return () => {};
-  let n = 0;
-  const t = new ShownTimer(250, () => { paint(root); if (n++ % 4 === 0) void timer.poll(); });
-  return t.watch(w);
+  const wall = root.querySelector('.vn-wall');
+  if (!wall) return () => {};
+  let count = 0;
+  const shownTimer = new ShownTimer(250, () => { paint(root); if (count++ % 4 === 0) void timer.poll(); });
+  return shownTimer.watch(wall);
 }

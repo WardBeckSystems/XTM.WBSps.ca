@@ -17,25 +17,25 @@
 /** What a place gives to the console. Why: FADERS reads and sets the names, levels and positions through it. */
 export interface PlaceLink {
   /** The name of position n, eight letters (the name of the user, of the field, else POSITION n). */
-  name(n: number): string;
+  name(position: number): string;
   /** The level of position n in decibels (−60 off … +10), and its setter. */
-  level(n: number): number;
-  setLevel(n: number, db: number): void;
+  level(position: number): number;
+  setLevel(position: number, decibels: number): void;
   /** Position n on the floor: x −1 left … +1 right, y its depth (the range of the place), and its setter. */
-  xy(n: number): [number, number];
-  setXY(n: number, x: number, y: number): void;
+  xy(position: number): [number, number];
+  setXY(position: number, across: number, depth: number): void;
   /** The range of the depth: [far, near]. */
   depth: [number, number];
   /** PICK: the height of position n, −1 pulled down … +1 pulled up, and its setter (only a place with heights: the STAGE). */
-  z?(n: number): number;
-  setZ?(n: number, z: number): void;
+  z?(position: number): number;
+  setZ?(position: number, height: number): void;
   /** True while the TAP answers for it. If not, its values are of this window only, and the faders keep their own. */
   online(): boolean;
   /** Its mix (the input of the M473 sub-group). */
   mix: string;
   /** Polls while `el` shows. Returns a stop. */
-  watch(el: Element): () => void;
-  onChange(cb: () => void): void;
+  watch(element: Element): () => void;
+  onChange(callback: () => void): void;
 }
 
 /** The localStorage key of the place on the map. */
@@ -43,13 +43,13 @@ const PLACE_KEY = 'xtm.placement.v1';
 /** The places, by the id of their view. */
 const places = new Map<string, PlaceLink>();
 /** The listeners for a change of the placement. */
-const subs = new Set<() => void>();
+const subscribers = new Set<() => void>();
 
 /** Registers a place under the id of its view. Why: each place calls it when it is built. */
-export function sayPlace(id: string, p: PlaceLink): void {
-  places.set(id, p);
-  p.onChange(() => { if (placement() === p) subs.forEach((cb) => cb()); });
-  subs.forEach((cb) => cb());
+export function sayPlace(id: string, place: PlaceLink): void {
+  places.set(id, place);
+  place.onChange(() => { if (placement() === place) subscribers.forEach((callback) => callback()); });
+  subscribers.forEach((callback) => callback());
 }
 
 /** Builds the view of a place that has not registered yet; false if `id` is no place. Set by lower-unit-switcher.ts. */
@@ -62,7 +62,7 @@ const asked = new Map<string, number>();
  * window that never showed the picked place sent its faders to the STAGE (user, 2026-12-13: "when I adjust this here...
  * on the left the stage does not move the placement", "the place is the place this core is working on").
  */
-export function onPlaceNeeded(f: (id: string) => boolean): void { build = f; }
+export function onPlaceNeeded(builder: (id: string) => boolean): void { build = builder; }
 
 /**
  * Gives the placement on the map now (the STAGE before the user picks one). While the picked place is being built it
@@ -71,11 +71,11 @@ export function onPlaceNeeded(f: (id: string) => boolean): void { build = f; }
 export function placement(): PlaceLink | null {
   let id = 'stage';
   try { id = localStorage.getItem(PLACE_KEY) || id; } catch { /* None. */ }
-  const p = places.get(id);
-  if (p) return p;
-  const t = asked.get(id);
-  if (t === undefined && build?.(id)) { asked.set(id, performance.now()); return null; }
-  if (t !== undefined && performance.now() - t < 5000) return null;
+  const place = places.get(id);
+  if (place) return place;
+  const askedAt = asked.get(id);
+  if (askedAt === undefined && build?.(id)) { asked.set(id, performance.now()); return null; }
+  if (askedAt !== undefined && performance.now() - askedAt < 5000) return null;
   return places.get('stage') ?? null;
 }
 
@@ -86,11 +86,11 @@ export function placement(): PlaceLink | null {
  * should be mirrored no?").
  */
 export function placementLive(): PlaceLink | null {
-  const p = placement();
-  return p?.online() ? p : null;
+  const place = placement();
+  return place?.online() ? place : null;
 }
 
 /** Listens for a change of the placement, or for a pick of a different placement (placementPicked). */
-export function onPlacement(cb: () => void): void { subs.add(cb); }
+export function onPlacement(callback: () => void): void { subscribers.add(callback); }
 /** Tells the listeners that the user picked a different placement. Why: the PLACEMENT key calls it. */
-export function placementPicked(): void { subs.forEach((cb) => cb()); }
+export function placementPicked(): void { subscribers.forEach((cb) => cb()); }

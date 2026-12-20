@@ -14,31 +14,31 @@ import type { IntercomShow } from '../../../COMS.WBSps.ca/web/mc3';
 import INDEX from '../../../Placements.WBSps.ca/index.json';
 
 /** A point on the floor in metres: across (+ right), ahead (+ away from the camera, the front of the listener). */
-export type XZ = [number, number];
+export type FloorPoint = [number, number];
 /** A colour, or a colour of the theme (@seat, @edge, @board, @ink, @field, @glass, @floor, @legend …). */
 export type Paint = string;
 
 /** One shape of a floor, in the metres of the field. Why: a field is data, so its floor is a list of shapes. */
 export type Shape =
-  | { t: 'rect'; at: XZ; size: XZ; fill?: Paint; stroke?: Paint; w?: number; y?: number }
-  | { t: 'poly'; pts: XZ[]; fill?: Paint; stroke?: Paint; w?: number; y?: number }
-  | { t: 'line'; pts: XZ[]; stroke: Paint; w?: number; close?: boolean; smooth?: boolean; y?: number }
-  | { t: 'circle'; at: XZ; r: number; rz?: number; fill?: Paint; stroke?: Paint; w?: number; y?: number }
+  | { t: 'rect'; at: FloorPoint; size: FloorPoint; fill?: Paint; stroke?: Paint; w?: number; y?: number }
+  | { t: 'poly'; pts: FloorPoint[]; fill?: Paint; stroke?: Paint; w?: number; y?: number }
+  | { t: 'line'; pts: FloorPoint[]; stroke: Paint; w?: number; close?: boolean; smooth?: boolean; y?: number }
+  | { t: 'circle'; at: FloorPoint; r: number; rz?: number; fill?: Paint; stroke?: Paint; w?: number; y?: number }
   /** A running track: two straights along x, `r` is the inside radius of the bends, `width` is across the lanes. */
-  | { t: 'track'; at: XZ; straight: number; r: number; width: number; fill: Paint; infield?: Paint; lanes?: number; stroke?: Paint; along?: 'x' | 'z' }
+  | { t: 'track'; at: FloorPoint; straight: number; r: number; width: number; fill: Paint; infield?: Paint; lanes?: number; stroke?: Paint; along?: 'x' | 'z' }
   /** A block on the floor (a table, a platform, a building, a seat). */
-  | { t: 'box'; at: XZ; size: XZ; h: number; fill: Paint; top?: Paint; stroke?: Paint; y?: number }
+  | { t: 'box'; at: FloorPoint; size: FloorPoint; h: number; fill: Paint; top?: Paint; stroke?: Paint; y?: number }
   /** Upright faces along a line of points (a net, a wall, glass, a hillside): h high from y. */
-  | { t: 'wall'; pts: XZ[]; h: number; fill: Paint; stroke?: Paint; y?: number }
+  | { t: 'wall'; pts: FloorPoint[]; h: number; fill: Paint; stroke?: Paint; y?: number }
   /** A road, a run, a river: a smooth ribbon, `width` wide, through points. */
-  | { t: 'path'; pts: XZ[]; width: number; fill: Paint; stroke?: Paint; close?: boolean }
+  | { t: 'path'; pts: FloorPoint[]; width: number; fill: Paint; stroke?: Paint; close?: boolean }
   /** n lanes in a rectangle (dividing lines along x or z). */
-  | { t: 'lanes'; at: XZ; size: XZ; n: number; along: 'x' | 'z'; stroke: Paint; w?: number }
+  | { t: 'lanes'; at: FloorPoint; size: FloorPoint; n: number; along: 'x' | 'z'; stroke: Paint; w?: number }
   /** A street grid or the lines of a chart: each `step` metres across a rectangle. */
-  | { t: 'grid'; at: XZ; size: XZ; step: number; stroke: Paint; w?: number }
+  | { t: 'grid'; at: FloorPoint; size: FloorPoint; step: number; stroke: Paint; w?: number }
   /** Seats around the field (the stands of the sport kit): from … to of its size, each tier `rise` metres higher. */
   | { t: 'stands'; shape: 'oval' | 'box'; from: number; to: number; tiers: number; rise: number }
-  | { t: 'text'; at: XZ; s: string; size: number; fill?: Paint; y?: number };
+  | { t: 'text'; at: FloorPoint; s: string; size: number; fill?: Paint; y?: number };
 
 /** One field (the field of play of a sport, or a place). */
 export interface Field {
@@ -50,11 +50,11 @@ export interface Field {
   /** What it is, and where the listener is (the title of the M456). */
   what: string;
   /** Half its size across and ahead, in metres: the reach of the pan (the edge of the circle). */
-  half: XZ;
+  half: FloorPoint;
   /** Quieter with distance from this many metres (0: never). */
   near?: number;
   /** How much room sound at the listener and at the edge (none: outdoors). */
-  room?: XZ | null;
+  room?: FloorPoint | null;
   /** The room is a long hall (a barn, a nave, a natatorium). */
   hall?: boolean;
   /** Late by distance (false: the microphones come in by wire or radio, so the field is only a map of them). */
@@ -89,9 +89,9 @@ const FILES = import.meta.glob<PlacementFile>('../../../Placements.WBSps.ca/Plac
 /** Gives the catalogue of a rack from the placement files, in the order of index.json. Why: the drop-up and the rack list the fields from it. */
 export function catalogue(rack: 'sports' | 'places'): Catalogue {
   const ix = (INDEX as unknown as Record<string, { columns: string[]; order: string[] }>)[rack]!;
-  const byKey = new Map(Object.values(FILES).filter((f) => f.rack === rack).map((f) => [f.key, f]));
-  const fields = ix.order.map((k) => byKey.get(k)).filter((f): f is PlacementFile => !!f).map(({ patch, rack: _r, ...f }) => ({
-    ...f, home: patch.slice(0, 16).map((p) => [p.x, p.y, p.name] as [number, number, string]), patch,
+  const byKey = new Map(Object.values(FILES).filter((file) => file.rack === rack).map((file) => [file.key, file]));
+  const fields = ix.order.map((key) => byKey.get(key)).filter((field): field is PlacementFile => !!field).map(({ patch, rack: _rack, ...placementData }) => ({
+    ...placementData, home: patch.slice(0, 16).map((patchRow) => [patchRow.x, patchRow.y, patchRow.name] as [number, number, string]), patch,
   }));
   return { columns: ix.columns, fields };
 }

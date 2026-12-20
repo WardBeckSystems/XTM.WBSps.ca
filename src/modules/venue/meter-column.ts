@@ -24,7 +24,7 @@ const SEGS: [string, number, number][] = [
 /** The dBFS to VU offset: 0 VU = −18 dBFS. */
 const VU_REF = 18;
 
-export { demoOn, toggleDemo, installDemo, demoScrew, demoDb, demoOutDb } from './demo';
+export { demoOn, toggleDemo, installDemo, demoScrew, demoDecibels as demoDb, demoOutputDecibels as demoOutDb } from './demo';
 
 // ── the meter ──────────────────────────────────────────────────────────────────────────────────────────────────────
 

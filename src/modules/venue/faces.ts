@@ -29,7 +29,7 @@ import { PAN_LAW, PUSH_LAW, PICK_LAW, pushRot } from '../elma-knob';
 /** The width of one module panel in millimetres. */
 export const STRIP = 40.64;
 /** Escapes text for HTML (HyperText Markup Language). Why: names and flow labels go into the markup; editor.ts uses it too. */
-export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+export const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Gives the LEVEL knob of a position. */
 export const levelKnob = (): PanelKnob => ({
@@ -47,8 +47,8 @@ export const masterKnob = (): PanelKnob => ({
  * controls"; PICK was PULL: user, 2026-12-10 "pan push and PICK not pull"). They set the x, the depth (closer … away)
  * and the height of the position, each −1 … +1, with the knob centred at 0.
  */
-const three = (key: 'pan' | 'push' | 'pull', x: number, label: string): PanelKnob => ({
-  kind: 'knob', key, label, at: [x, 41], d: 7, min: -1, max: 1, step: 0.02, unit: '', scale: [], fmt: (v: number) => v.toFixed(2),
+const three = (key: 'pan' | 'push' | 'pull', across: number, label: string): PanelKnob => ({
+  kind: 'knob', key, label, at: [across, 41], d: 7, min: -1, max: 1, step: 0.02, unit: '', scale: [], fmt: (value: number) => value.toFixed(2),
   arc: key === 'pan' ? [-135, 135] : [pushRot(-1), pushRot(1)],
 });
 /** The PAN / PUSH / PICK knobs of the position panel. */
@@ -58,8 +58,8 @@ export const PPP = {
   pull: three('pull', STRIP / 2 + 12, 'PICK: C ceiling … F floor'),
 };
 /** Gives the PUSH of a position from its depth y (the [far, near] of the place). yOfPush is the inverse (as pushOf / depthOf on the M470F). */
-export const pushOfY = (y: number, [far, near]: [number, number]) => Math.max(-1, Math.min(1, 1 - (2 * (y - far)) / (near - far)));
-export const yOfPush = (v: number, [far, near]: [number, number]) => far + ((1 - v) / 2) * (near - far);
+export const pushOfY = (depth: number, [far, near]: [number, number]) => Math.max(-1, Math.min(1, 1 - (2 * (depth - far)) / (near - far)));
+export const yOfPush = (push: number, [far, near]: [number, number]) => far + ((1 - push) / 2) * (near - far);
 
 /** The centre of the panel. */
 const cx = STRIP / 2;
@@ -84,68 +84,68 @@ const positionPanel: Panel = {
 };
 
 /** The size of the VU on this panel. */
-const [VW, VH] = vuSize(STRIP);
+const [VU_WIDTH, VU_HEIGHT] = vuSize(STRIP);
 /** The panel of the M477 RETURN. */
 const masterPanel: Panel = {
   w: STRIP, top: 128, bottom: 8, items: [
-    { kind: 'vu', at: [cx - 7, 118 - VH / 2], w: VW, h: VH, meter: 'out' },
-    ...FORMATS.flatMap((f, i) => [
-      { kind: 'push' as const, key: 'fmt', label: `FORMAT ${f}`, at: [cx + 11, 112 - i * 15] as [number, number], d: 7, colour: 'black' as const, value: i },
-      { kind: 'text' as const, at: [cx + 11, 105.8 - i * 15] as [number, number], s: f, size: 2.2 },
+    { kind: 'vu', at: [cx - 7, 118 - VU_HEIGHT / 2], w: VU_WIDTH, h: VU_HEIGHT, meter: 'out' },
+    ...FORMATS.flatMap((format, index) => [
+      { kind: 'push' as const, key: 'fmt', label: `FORMAT ${format}`, at: [cx + 11, 112 - index * 15] as [number, number], d: 7, colour: 'black' as const, value: index },
+      { kind: 'text' as const, at: [cx + 11, 105.8 - index * 15] as [number, number], s: format, size: 2.2 },
     ]),
     masterKnob(), { kind: 'text', at: [cx, 14.5], s: 'RETURN LEVEL', size: 2.1 },
   ],
 };
 
 /** Gives a red input selector: any MXL (Media eXchange Layer) flow except the mix of a place. */
-function pick(c: PlaceClient, n: number, cur: string, label: string): string {
-  const { attr, opts } = flowOptions('venue', (f) => OWN_MIXES.test(f.id), cur);
-  const lost = cur && !racks.flows.some((f) => f.id === cur) ? `<option value="${esc(cur)}" selected>${esc(label || cur)}</option>` : '';
-  return `<select class="ir-rx-pick"${attr} data-vn-input="${n}" data-dm-cols="8" data-dm-rows="2" aria-label="${esc(`POSITION ${n} source`)}"${c.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${c.online ? `POS ${n} —` : 'no TAP'}</option>${lost}${opts}</select>`;
+function pick(client: PlaceClient, position: number, current: string, label: string): string {
+  const { attr: attributes, opts: options } = flowOptions('venue', (flow) => OWN_MIXES.test(flow.id), current);
+  const lost = current && !racks.flows.some((flow) => flow.id === current) ? `<option value="${escapeHtml(current)}" selected>${escapeHtml(label || current)}</option>` : '';
+  return `<select class="ir-rx-pick"${attributes} data-vn-input="${position}" data-dm-cols="8" data-dm-rows="2" aria-label="${escapeHtml(`POSITION ${position} source`)}"${client.online ? '' : ' disabled title="Start the Ward-Beck Audio Tap: it does the mixing"'}><option value="">${client.online ? `POS ${position} —` : 'no TAP'}</option>${lost}${options}</select>`;
 }
 
 /** Gives the M456 module with the canvas of the set. Why: view.ts draws it first in the rack. */
-export const setHtml = (pl: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${pl.key}" data-rack-units="8" aria-label="M456 ${pl.name}" title="${esc(title)}">
+export const setHtml = (place: Place, title: string): string => `<section class="wbs-mod vn-mod vn-set vn-${place.key}" data-rack-units="8" aria-label="M456 ${place.name}" title="${escapeHtml(title)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456</span></div>
     <div class="vn-screen"><canvas></canvas>${wallHtml()}</div>
-    ${layersHtml()}${banksHtml()}<div class="wbs-mod-does">${pl.name}</div>${demoScrew()}
+    ${layersHtml()}${banksHtml()}<div class="wbs-mod-does">${place.name}</div>${demoScrew()}
   </section>`;
 
 /**
  * Gives a red WHAT selector: what stands at the position, drawn on its mark.
  * Why: the list of PROPERTIES is shared (lazy-options.ts, #38). A closed picker holds only its picked thing, not ~60 options.
  */
-const what = (props: PlaceProps, n: number): string => {
-  const { attr, opts } = sharedOptions('vn-what', () => PROPS.map((p) => ({ value: p, html: `<option value="${p}">${p}</option>` })), 'props', props.of(n));
-  return `<select class="ir-rx-pick" data-vn-what="${n}" data-dm-cols="8"${attr} aria-label="${esc(`POSITION ${n}: what stands there`)}">${opts}</select>`;
+const what = (placeItems: PlaceProps, position: number): string => {
+  const { attr: attributes, opts: options } = sharedOptions('vn-what', () => PROPS.map((item) => ({ value: item, html: `<option value="${item}">${item}</option>` })), 'props', placeItems.of(position));
+  return `<select class="ir-rx-pick" data-vn-what="${position}" data-dm-cols="8"${attributes} aria-label="${escapeHtml(`POSITION ${position}: what stands there`)}">${options}</select>`;
 };
 
 /** Gives the M456B POSITION module for position n. Why: view.ts draws it for the picked position. */
-export function positionHtml(c: PlaceClient, props: PlaceProps, n: number, depth: [number, number] = [1, -1]): string {
-  const p = c.pos(n);
-  const s = { lv: p.level_db, on: p.on, prev: false, next: false, pan: p.x, push: pushOfY(p.y, depth), pull: -(p.z ?? 0) };
+export function positionHtml(client: PlaceClient, placeItems: PlaceProps, position: number, depth: [number, number] = [1, -1]): string {
+  const positionState = client.pos(position);
+  const state = { lv: positionState.level_db, on: positionState.on, prev: false, next: false, pan: positionState.x, push: pushOfY(positionState.y, depth), pull: -(positionState.z ?? 0) };
   const html = {
-    name: `<span class="vn-name" data-vn-name="${n}" role="button" tabindex="0" title="Name position ${n}"></span>`,
-    in: pick(c, n, p.flow, p.label),
-    what: what(props, n),
+    name: `<span class="vn-name" data-vn-name="${position}" role="button" tabindex="0" title="Name position ${position}"></span>`,
+    in: pick(client, position, positionState.flow, positionState.label),
+    what: what(placeItems, position),
     panlaw: PAN_LAW, pushlaw: PUSH_LAW, picklaw: PICK_LAW,
   };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="pos">
-    <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${n}" title="${esc(c.s.error || `M456B POSITION ${n}: the one picked`)}">
+    <section class="wbs-mod ir-mod vn-mod" data-vn="POS" aria-label="M456B POSITION ${position}" title="${escapeHtml(client.s.error || `M456B POSITION ${position}: the one picked`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M456B</span></div>
-      <div class="wbs-mod-grp ir-panel-grp${c.online ? '' : ' ir-idle'}">${panelHtml({ id: 'POS' }, positionPanel, s, html)}</div>
+      <div class="wbs-mod-grp ir-panel-grp${client.online ? '' : ' ir-idle'}">${panelHtml({ id: 'POS' }, positionPanel, state, html)}</div>
       <div class="wbs-mod-does">POSITION</div>
     </section></div>`;
 }
 
 /** Gives the M477 RETURN module. Why: view.ts draws it at the end of the rack. */
-export function masterHtml(c: PlaceClient, pl: Place): string {
-  const x = c.s.master;
-  const s = { fmt: Math.max(0, FORMATS.indexOf(x.format)), mlv: x.master_db };
+export function masterHtml(client: PlaceClient, place: Place): string {
+  const master = client.s.master;
+  const state = { fmt: Math.max(0, FORMATS.indexOf(master.format)), mlv: master.master_db };
   return `<div class="ir-slot vn-slot" data-rack-units="1" data-vn-slot="master">
-    <section class="wbs-mod ir-mod vn-mod" data-vn="MASTER" aria-label="M477 RETURN" title="${esc(`M477 Return: what leaves the ${pl.name}'s speakers, a ${x.format} mix, transmitted as ${x.out_flow}`)}">
+    <section class="wbs-mod ir-mod vn-mod" data-vn="MASTER" aria-label="M477 RETURN" title="${escapeHtml(`M477 Return: what leaves the ${place.name}'s speakers, a ${master.format} mix, transmitted as ${master.out_flow}`)}">
       <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M477</span></div>
-      <div class="wbs-mod-grp ir-panel-grp${c.online ? '' : ' ir-idle'}">${panelHtml({ id: 'MASTER' }, masterPanel, s)}</div>
+      <div class="wbs-mod-grp ir-panel-grp${client.online ? '' : ' ir-idle'}">${panelHtml({ id: 'MASTER' }, masterPanel, state)}</div>
       <div class="wbs-mod-does">RETURN</div>
     </section></div>`;
 }

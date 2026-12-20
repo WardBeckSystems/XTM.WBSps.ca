@@ -19,7 +19,7 @@
 
 import { loadMics, micCatalogue, chosenOf, setMic, patName, type Chosen } from '../../../Faders.WBSps.ca/web/mic-panel';
 import { PROPS, type Prop } from './props';
-import { esc } from './faces';
+import { escapeHtml } from './faces';
 
 /** The own values of an item of gear (a turret, a panel, a headset, a speaker): the name from the user and its microphone. */
 export interface GearOwn { name?: string; mic?: Chosen }
@@ -65,7 +65,7 @@ export function openEditor(t: EditTarget): void {
   let mic: Chosen | null = t.mic ? { ...t.mic } : null;
   const hasMic = t.mic !== undefined;
   const sel = (key: string, label: string, opts: [string, string][], cur: string) =>
-    `<label><span>${label}</span><select data-ed="${key}">${opts.map(([v, n]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+    `<label><span>${label}</span><select data-ed="${key}">${opts.map(([v, n]) => `<option value="${escapeHtml(v)}"${v === cur ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select></label>`;
   const draw = () => {
     const cat = micCatalogue();
     const heads = cat.filter((m) => m.body === 'headset');
@@ -79,8 +79,8 @@ export function openEditor(t: EditTarget): void {
         + (m && m.patterns.length ? sel('pattern', 'PATTERN', m.patterns.map((p): [string, string] => [p, patName(p)]), mic?.pattern ?? (m.patterns.includes('cardioid') ? 'cardioid' : m.patterns[0]!)) : '');
     el.innerHTML = `<form class="vn-edit" role="dialog" aria-modal="true" aria-labelledby="vnEditTitle">
       <div class="vn-edit-kicker">CHANNEL EDITOR</div>
-      <h3 id="vnEditTitle">${esc(t.title)}</h3>
-      <label><span>NAME</span><input data-ed="name" maxlength="8" spellcheck="false" autocomplete="off" value="${esc(t.name)}" placeholder="${esc(t.dflt)}"></label>
+      <h3 id="vnEditTitle">${escapeHtml(t.title)}</h3>
+      <label><span>NAME</span><input data-ed="name" maxlength="8" spellcheck="false" autocomplete="off" value="${escapeHtml(t.name)}" placeholder="${escapeHtml(t.dflt)}"></label>
       ${micRows}
       ${t.what !== undefined ? sel('what', 'WHAT', PROPS.map((p): [string, string] => [p, p]), t.what) : ''}
       <div class="vn-edit-actions"><button type="button" data-ed-cancel>Cancel</button><button type="submit" class="vn-edit-ok">Save</button></div>
