@@ -1,22 +1,23 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The PTZ bucket of MXL VIDEO (shown in the MXL look only): robotic cameras moved, framed and recalled.
+ * The PTZ (Pan-Tilt-Zoom) bucket of MXL (Media eXchange Layer) VIDEO (shown in the MXL look only): robotic cameras moved, framed and recalled.
  *
  * Why: WardBeckSystems/XTM.WBSps.ca #187 (the bucket) and its modules #189 … #193. Control only: no picture, no
  * preview; keys, knobs, faders, lamps and dot-matrix readouts. The TAP's PTZ engine (Ward-Beck-Audio-Tap
- * apps/x-ptz, /api/ptz) talks to the heads (VISCA over IP, Pelco-D, FreeD read-back). The controls come from SPOG
- * camera-control (the tally bank, the velocity joystick and RATE, zoom / iris / AUTO IRIS, ped / dolly, the six
+ * apps/x-ptz, /api/ptz) talks to the heads (VISCA (Video System Control Architecture) over IP (Internet Protocol),
+ * Pelco-D, FreeD read-back). The controls come from SPOG (Like.audio SPOG)
+ * camera-control (the tally bank, the velocity joystick and RATE, zoom / iris / AUTO IRIS, pedestal / dolly, the six
  * presets with fly-to, SAVE, PATH, LOOK-AT); none of its drawing.
  *
- *   X710 CAMERA SELECT  8 latching keys (one lit), each with its yellow label and its tally lamp (red PGM, green PVW);
+ *   X710 CAMERA SELECT  8 latching keys (one lit), each with its yellow label and its tally lamp (red: programme, green: preview);
  *                       BANK ring when there are more than 8 cameras
  *   X711 JOYSTICK       the pan / tilt stick (deflection = speed, let go = stop), RATE (orange), STOP
  *   X712 LENS           ZOOM rocker + ZOOM position, FOCUS + AF, IRIS (f/1.8 … f/15.8) + AUTO IRIS
- *   X713 PED / DOLLY    two centre-detent speed faders; only for a head that has them, else its screen says so
+ *   `X713 PED / DOLLY`  two centre-detent speed faders; only for a head that has them, else its screen says so
  *   X714 PRESETS        6 keys (press = recall, hold 1 s = store, lit = stored), SAVE, FLY (orange, 0 … 10 s), PATH,
  *                       LOOK-AT (a PLACEMENT position) and AIM
  *
- * The bucket polls GET /api/ptz?watch=1 only while it shows (the TAP then reads the heads back each 200 ms).
+ * The bucket polls GET /api/ptz?watch=1 only while it shows (the TAP then reads the heads back each 200 milliseconds).
  */
 
 import { ShownTimer } from '../../../src/modules/visible-loop';
@@ -27,8 +28,8 @@ import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../../src
 import { openDotKeyboard } from '../../../src/views/xtm/lib/dot-keyboard';
 import { installKnobDefs } from '../../../src/modules/insert-panel';
 import { placement } from '../../../src/modules/venue/current';
-import { ptz, POLL_MS, type PtzCam } from './state';
-import { bindKnobs, bindSpring, esc, knobFree, knobHtml, paintKnob, throttle, type KnobSpec } from './controls';
+import { ptz, POLL_MILLISECONDS, type PtzCamera } from './state';
+import { bindKnobs, bindSpring, escapeHtml, knobFree, knobHtml, paintKnob, throttle, type KnobSpecification } from './controls';
 
 /** The bucket, for the MXL VIDEO drop-up. */
 export const bucket = { id: 'ptz', title: 'PTZ', order: 10 };
@@ -36,34 +37,34 @@ export const bucket = { id: 'ptz', title: 'PTZ', order: 10 };
 /** The camera keys on one bank of CAMERA SELECT (#189). */
 const BANK = 8;
 /** A press held this long on a preset key stores it (#193). */
-const HOLD_STORE_MS = 1000;
+const HOLD_STORE_MILLISECONDS = 1000;
 /** The placement positions LOOK-AT offers. */
 const POSITIONS = 16;
 
 /** The module's top: brand (the theme sets it), screw, model number. */
 const top = (model: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div>`;
 /** A latching key. */
-const key = (attr: string, label: string, title: string, cls = '') =>
-  `<button type="button" class="wbs-key${cls ? ` ${cls}` : ''}" ${attr} aria-pressed="false" title="${esc(title)}">${label}</button>`;
+const key = (attributes: string, label: string, title: string, className = '') =>
+  `<button type="button" class="wbs-key${className ? ` ${className}` : ''}" ${attributes} aria-pressed="false" title="${escapeHtml(title)}">${label}</button>`;
 /** A dot screen to be filled by setDotName. */
-const screen = (attr: string, cols: number) => `<span class="dm-name ptz-scr" ${attr} style="--dm-cols:${cols}"></span>`;
+const screen = (attributes: string, columns: number) => `<span class="dm-name ptz-scr" ${attributes} style="--dm-cols:${columns}"></span>`;
 /** A number with one decimal, or dashes. */
-const f1 = (v: number | null | undefined, dash = '--') => (v == null ? dash : v.toFixed(1));
+const oneDecimal = (value: number | null | undefined, dash = '--') => (value == null ? dash : value.toFixed(1));
 
 /** The knobs of the bucket. Why: bindKnobs turns them; paint sets them from the read-back. */
-const sendRate = throttle<number>((v) => { void ptz.move({ rate: v }); });
-const sendZoom = throttle<number>((v) => { void ptz.move({ zoom: v }); });
-const sendFocus = throttle<number>((v) => { void ptz.move({ focus: v }); });
-const sendIris = throttle<number>((v) => { void ptz.move({ iris: v }); });
-const sendFly = throttle<number>((v) => { ptz.bucket({ fly_s: v }).catch(() => undefined); });
-const KNOBS: KnobSpec[] = [
-  { id: 'rate', label: 'RATE', min: 0.1, max: 2, step: 0.1, def: 1, cap: 'orange', say: (v) => `${v.toFixed(1)}X`, set: sendRate },
-  { id: 'zoom', label: 'ZOOM POSITION', min: 0, max: 100, step: 0.5, def: 0, cap: 'black', say: (v) => `${v.toFixed(0)}%`, set: sendZoom },
-  { id: 'focus', label: 'FOCUS', min: 0, max: 100, step: 0.5, def: 50, cap: 'black', say: (v) => `${v.toFixed(0)}%`, set: sendFocus },
-  { id: 'iris', label: 'IRIS', min: 1.8, max: 15.8, step: 0.1, def: 5.6, cap: 'black', say: (v) => `F/${v.toFixed(1)}`, set: sendIris },
-  { id: 'fly', label: 'FLY TIME', min: 0, max: 10, step: 0.1, def: 2, cap: 'orange', say: (v) => (v < 0.05 ? 'CUT' : `${v.toFixed(1)}S`), set: sendFly },
+const sendRate = throttle<number>((rate) => { void ptz.move({ rate: rate }); });
+const sendZoom = throttle<number>((zoom) => { void ptz.move({ zoom: zoom }); });
+const sendFocus = throttle<number>((focus) => { void ptz.move({ focus: focus }); });
+const sendIris = throttle<number>((iris) => { void ptz.move({ iris: iris }); });
+const sendFly = throttle<number>((flySeconds) => { ptz.bucket({ fly_s: flySeconds }).catch(() => undefined); });
+const KNOBS: KnobSpecification[] = [
+  { id: 'rate', label: 'RATE', minimum: 0.1, maximum: 2, step: 0.1, defaultValue: 1, cap: 'orange', say: (value) => `${value.toFixed(1)}X`, set: sendRate },
+  { id: 'zoom', label: 'ZOOM POSITION', minimum: 0, maximum: 100, step: 0.5, defaultValue: 0, cap: 'black', say: (value) => `${value.toFixed(0)}%`, set: sendZoom },
+  { id: 'focus', label: 'FOCUS', minimum: 0, maximum: 100, step: 0.5, defaultValue: 50, cap: 'black', say: (value) => `${value.toFixed(0)}%`, set: sendFocus },
+  { id: 'iris', label: 'IRIS', minimum: 1.8, maximum: 15.8, step: 0.1, defaultValue: 5.6, cap: 'black', say: (value) => `F/${value.toFixed(1)}`, set: sendIris },
+  { id: 'fly', label: 'FLY TIME', minimum: 0, maximum: 10, step: 0.1, defaultValue: 2, cap: 'orange', say: (value) => (value < 0.05 ? 'CUT' : `${value.toFixed(1)}S`), set: sendFly },
 ];
-const KNOB = new Map(KNOBS.map((k) => [k.id, k]));
+const KNOB_BY_ID = new Map(KNOBS.map((knob) => [knob.id, knob]));
 
 /** X710 CAMERA SELECT. */
 const selectHtml = () => `<section class="wbs-mod ptz-mod ptz-select" data-ptz-mod="select" data-rack-units="1" style="--rack-units:1" aria-label="PTZ CAMERA SELECT">
@@ -75,9 +76,9 @@ const selectHtml = () => `<section class="wbs-mod ptz-mod ptz-select" data-ptz-m
 </section>`;
 
 /** One row of CAMERA SELECT: the key, the yellow label, the tally lamp. */
-const camRow = (n: number) => `<div class="ptz-cam">${key(`data-ptz-sel="${n}"`, String(n), `Drive camera ${n} with this bucket`, 'ptz-cam-key')}
-  <span class="dm-name ptz-name" data-ptz-name="${n}" role="button" tabindex="0" style="--dm-cols:8" aria-label="CAMERA ${n} NAME"></span>
-  <i class="ir-led ir-led-red ptz-tally" data-ptz-tally="${n}" title="Tally: red on programme, green on preview"></i></div>`;
+const cameraRow = (cameraNumber: number) => `<div class="ptz-cam">${key(`data-ptz-sel="${cameraNumber}"`, String(cameraNumber), `Drive camera ${cameraNumber} with this bucket`, 'ptz-cam-key')}
+  <span class="dm-name ptz-name" data-ptz-name="${cameraNumber}" role="button" tabindex="0" style="--dm-cols:8" aria-label="CAMERA ${cameraNumber} NAME"></span>
+  <i class="ir-led ir-led-red ptz-tally" data-ptz-tally="${cameraNumber}" title="Tally: red on programme, green on preview"></i></div>`;
 
 /** X711 JOYSTICK. */
 const joystickHtml = () => `<section class="wbs-mod ptz-mod ptz-joy" data-ptz-mod="joy" data-rack-units="2" style="--rack-units:2" aria-label="PTZ JOYSTICK">
@@ -85,7 +86,7 @@ const joystickHtml = () => `<section class="wbs-mod ptz-mod ptz-joy" data-ptz-mo
   ${screen('data-ptz-pt', 16)}
   <div class="ptz-stick" data-ptz-stick tabindex="0" role="slider" aria-label="PAN AND TILT: drag from the centre for speed; the arrows while it has focus" title="Drag from the centre: the further, the faster. Let go: stop."><i class="ptz-cross"></i><span class="ptz-puck"></span></div>
   <div class="ptz-pair">
-    <div class="wbs-mod-grp" data-title="RATE"><div class="ptz-knob-row">${knobHtml(KNOB.get('rate')!)}${screen('data-ptz-say="rate"', 5)}</div></div>
+    <div class="wbs-mod-grp" data-title="RATE"><div class="ptz-knob-row">${knobHtml(KNOB_BY_ID.get('rate')!)}${screen('data-ptz-say="rate"', 5)}</div></div>
     <div class="wbs-mod-grp" data-title="ALL AXES"><div class="wbs-keys" style="--wbs-keys:1">${key('data-ptz-act="stop"', 'STOP', 'Stop every axis of this camera', 'ptz-stop')}</div></div>
   </div>
   <div class="wbs-mod-does">JOYSTICK</div>
@@ -96,15 +97,15 @@ const lensHtml = () => `<section class="wbs-mod ptz-mod ptz-lens" data-ptz-mod="
   ${top('X712')}
   <div class="wbs-mod-grp" data-title="ZOOM">
     <div class="ptz-rocker" data-ptz-rocker tabindex="0" role="slider" aria-label="ZOOM SPEED: drag toward W or T" title="Drag toward W (wide) or T (tele): the further, the faster. Let go: stop."><b>W</b><span class="ptz-puck"></span><b>T</b></div>
-    <div class="ptz-knob-row">${knobHtml(KNOB.get('zoom')!)}${screen('data-ptz-say="zoom"', 5)}</div>
+    <div class="ptz-knob-row">${knobHtml(KNOB_BY_ID.get('zoom')!)}${screen('data-ptz-say="zoom"', 5)}</div>
   </div>
-  <div class="wbs-mod-grp" data-title="FOCUS"><div class="ptz-knob-row">${knobHtml(KNOB.get('focus')!)}${screen('data-ptz-say="focus"', 5)}${key('data-ptz-act="af"', 'AF', 'Auto focus: lit while the camera focuses itself')}</div></div>
-  <div class="wbs-mod-grp" data-title="IRIS"><div class="ptz-knob-row">${knobHtml(KNOB.get('iris')!)}${screen('data-ptz-say="iris"', 6)}${key('data-ptz-act="autoiris"', 'AUTO', 'Auto iris: lit while the camera sets its own exposure; turning IRIS puts it out')}</div></div>
+  <div class="wbs-mod-grp" data-title="FOCUS"><div class="ptz-knob-row">${knobHtml(KNOB_BY_ID.get('focus')!)}${screen('data-ptz-say="focus"', 5)}${key('data-ptz-act="af"', 'AF', 'Auto focus: lit while the camera focuses itself')}</div></div>
+  <div class="wbs-mod-grp" data-title="IRIS"><div class="ptz-knob-row">${knobHtml(KNOB_BY_ID.get('iris')!)}${screen('data-ptz-say="iris"', 6)}${key('data-ptz-act="autoiris"', 'AUTO', 'Auto iris: lit while the camera sets its own exposure; turning IRIS puts it out')}</div></div>
   <div class="wbs-mod-does">LENS</div>
 </section>`;
 
-/** X713 PED / DOLLY. */
-const pedHtml = () => `<section class="wbs-mod ptz-mod ptz-ped" data-ptz-mod="ped" data-rack-units="1" style="--rack-units:1" aria-label="PTZ PED AND DOLLY">
+/** `X713 PED / DOLLY`. */
+const pedestalHtml = () => `<section class="wbs-mod ptz-mod ptz-ped" data-ptz-mod="ped" data-rack-units="1" style="--rack-units:1" aria-label="PTZ PED AND DOLLY">
   ${top('X713')}
   <span class="dm-name ptz-scr ptz-ped-say" data-ptz-axes style="--dm-cols:8"></span>
   <div class="ptz-faders" data-ptz-faders>
@@ -117,9 +118,9 @@ const pedHtml = () => `<section class="wbs-mod ptz-mod ptz-ped" data-ptz-mod="pe
 /** X714 PRESETS. */
 const presetsHtml = () => `<section class="wbs-mod ptz-mod ptz-pre" data-ptz-mod="pre" data-rack-units="2" style="--rack-units:2" aria-label="PTZ PRESETS">
   ${top('X714')}
-  <div class="wbs-mod-grp" data-title="PRESET"><div class="wbs-keys ptz-pre-keys" style="--wbs-keys:3">${Array.from({ length: 6 }, (_, i) => key(`data-ptz-pre="${i + 1}"`, String(i + 1), `Preset ${i + 1}: press to go there, hold 1 s to store where the camera is`, 'ptz-pre-key')).join('')}</div></div>
+  <div class="wbs-mod-grp" data-title="PRESET"><div class="wbs-keys ptz-pre-keys" style="--wbs-keys:3">${Array.from({ length: 6 }, (_, presetIndex) => key(`data-ptz-pre="${presetIndex + 1}"`, String(presetIndex + 1), `Preset ${presetIndex + 1}: press to go there, hold 1 s to store where the camera is`, 'ptz-pre-key')).join('')}</div></div>
   <div class="wbs-mod-grp" data-title="STORE · RUN"><div class="wbs-keys" style="--wbs-keys:2">${key('data-ptz-act="save"', 'SAVE', 'Then a preset key: store there')}${key('data-ptz-act="path"', 'PATH', 'Run the stored presets 1 to 6 in order, each after its FLY time; press again to stop')}</div></div>
-  <div class="wbs-mod-grp" data-title="FLY"><div class="ptz-knob-row">${knobHtml(KNOB.get('fly')!)}${screen('data-ptz-say="fly"', 5)}</div></div>
+  <div class="wbs-mod-grp" data-title="FLY"><div class="ptz-knob-row">${knobHtml(KNOB_BY_ID.get('fly')!)}${screen('data-ptz-say="fly"', 5)}</div></div>
   ${stepHtml('LOOK-AT', 'look', 'LOOK-AT POSITION')}
   <div class="wbs-keys" style="--wbs-keys:1">${key('data-ptz-act="aim"', 'AIM', 'Aim the camera at the LOOK-AT position of the placement')}</div>
   <div class="wbs-mod-does">PRESETS</div>
@@ -139,250 +140,250 @@ class PtzBucket {
   constructor(private stage: HTMLElement) {}
 
   /** Gives the element for a selector in the stage. */
-  private q<T extends HTMLElement = HTMLElement>(s: string): T | null { return this.stage.querySelector<T>(s); }
+  private find<Element extends HTMLElement = HTMLElement>(selector: string): Element | null { return this.stage.querySelector<Element>(selector); }
 
   /** Draws the modules, binds the controls, starts the poll. */
   build(): void {
     installKnobDefs();
-    this.stage.insertAdjacentHTML('beforeend', selectHtml() + joystickHtml() + lensHtml() + pedHtml() + presetsHtml());
-    bindKnobs(this.stage, KNOB, (id, v) => this.say(id, v));
-    bindSpring(this.q('[data-ptz-stick]')!, { axes: 'xy', send: (x, y) => { void ptz.move({ pan_speed: x, tilt_speed: y }); } });
-    bindSpring(this.q('[data-ptz-rocker]')!, { axes: 'x', send: (x) => { void ptz.move({ zoom_speed: x }); } });
-    bindSpring(this.q('[data-ptz-fader="ped"]')!, { axes: 'y', send: (_x, y) => { void ptz.move({ ped: y }); } });
-    bindSpring(this.q('[data-ptz-fader="dolly"]')!, { axes: 'y', send: (_x, y) => { void ptz.move({ dolly: y }); } });
-    this.stage.addEventListener('click', (e) => this.click(e));
-    this.stage.addEventListener('keydown', (e) => {
-      const n = (e.target as HTMLElement).closest<HTMLElement>('[data-ptz-name]')?.dataset.ptzName;
-      if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.rename(+n); }
+    this.stage.insertAdjacentHTML('beforeend', selectHtml() + joystickHtml() + lensHtml() + pedestalHtml() + presetsHtml());
+    bindKnobs(this.stage, KNOB_BY_ID, (id, value) => this.say(id, value));
+    bindSpring(this.find('[data-ptz-stick]')!, { axes: 'xy', send: (horizontal, vertical) => { void ptz.move({ pan_speed: horizontal, tilt_speed: vertical }); } });
+    bindSpring(this.find('[data-ptz-rocker]')!, { axes: 'x', send: (horizontal) => { void ptz.move({ zoom_speed: horizontal }); } });
+    bindSpring(this.find('[data-ptz-fader="ped"]')!, { axes: 'y', send: (_horizontal, vertical) => { void ptz.move({ ped: vertical }); } });
+    bindSpring(this.find('[data-ptz-fader="dolly"]')!, { axes: 'y', send: (_horizontal, vertical) => { void ptz.move({ dolly: vertical }); } });
+    this.stage.addEventListener('click', (clickEvent) => this.click(clickEvent));
+    this.stage.addEventListener('keydown', (keyEvent) => {
+      const cameraNumber = (keyEvent.target as HTMLElement).closest<HTMLElement>('[data-ptz-name]')?.dataset.ptzName;
+      if (cameraNumber && (keyEvent.key === 'Enter' || keyEvent.key === ' ')) { keyEvent.preventDefault(); this.rename(+cameraNumber); }
     });
     this.bindPresets();
-    registerApiHover((el) => this.apiOf(el));
+    registerApiHover((element) => this.apiOf(element));
     ptz.onChange(() => this.paint());
-    new ShownTimer(POLL_MS, () => ptz.poll()).watch(this.stage);
+    new ShownTimer(POLL_MILLISECONDS, () => ptz.poll()).watch(this.stage);
     this.paint();
   }
 
   /** Writes a knob's value on its screen. */
-  private say(id: string, v: number): void {
-    const k = KNOB.get(id);
-    const el = this.q(`[data-ptz-say="${id}"]`);
-    if (k && el) setDotName(el, k.say(v), +(el.style.getPropertyValue('--dm-cols') || 5));
+  private say(id: string, value: number): void {
+    const knob = KNOB_BY_ID.get(id);
+    const screenElement = this.find(`[data-ptz-say="${id}"]`);
+    if (knob && screenElement) setDotName(screenElement, knob.say(value), +(screenElement.style.getPropertyValue('--dm-cols') || 5));
   }
 
   /** The preset keys: a press recalls, a hold of 1 s stores, SAVE then a press stores. */
   private bindPresets(): void {
     let timer = 0, stored = false;
-    this.stage.addEventListener('pointerdown', (e) => {
-      const k = (e.target as Element).closest<HTMLElement>('[data-ptz-pre]');
-      if (!k || e.button > 0 || !ptz.sel) return;
+    this.stage.addEventListener('pointerdown', (pointerEvent) => {
+      const presetKey = (pointerEvent.target as Element).closest<HTMLElement>('[data-ptz-pre]');
+      if (!presetKey || pointerEvent.button > 0 || !ptz.selectedCamera) return;
       stored = false;
-      timer = window.setTimeout(() => { stored = true; this.preset(+k.dataset.ptzPre!, true); }, HOLD_STORE_MS);
+      timer = window.setTimeout(() => { stored = true; this.preset(+presetKey.dataset.ptzPre!, true); }, HOLD_STORE_MILLISECONDS);
     });
     const cancel = () => { window.clearTimeout(timer); timer = 0; };
     this.stage.addEventListener('pointerup', cancel);
     this.stage.addEventListener('pointercancel', cancel);
     // the click after a hold that stored is not a recall
-    this.stage.addEventListener('click', (e) => {
-      const k = (e.target as Element).closest<HTMLElement>('[data-ptz-pre]');
-      if (!k) return;
-      e.stopImmediatePropagation();
+    this.stage.addEventListener('click', (clickEvent) => {
+      const presetKey = (clickEvent.target as Element).closest<HTMLElement>('[data-ptz-pre]');
+      if (!presetKey) return;
+      clickEvent.stopImmediatePropagation();
       if (stored) { stored = false; return; }
-      this.preset(+k.dataset.ptzPre!, this.save);
+      this.preset(+presetKey.dataset.ptzPre!, this.save);
     }, true);
   }
 
   /** Recalls or stores preset `k` on the selected camera. */
-  private preset(k: number, store: boolean): void {
-    const c = ptz.sel;
-    if (!c) return;
+  private preset(presetNumber: number, store: boolean): void {
+    const camera = ptz.selectedCamera;
+    if (!camera) return;
     if (store) { this.save = false; }
-    ptz.post(`/api/ptz/${c.n}/preset/${k}`, store ? { store: true } : {}).then(() => ptz.poll()).catch((err) => this.fault(String(err)));
+    ptz.post(`/api/ptz/${camera.n}/preset/${presetNumber}`, store ? { store: true } : {}).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
     this.paint();
   }
 
   /** Shows a refusal from the TAP as the bucket's dot alarm for a moment. */
-  private fault(msg: string): void {
-    const el = this.q('[data-ptz-alarm]');
-    setDotAlarm(el, msg, 10);
+  private fault(message: string): void {
+    const alarmElement = this.find('[data-ptz-alarm]');
+    setDotAlarm(alarmElement, message, 10);
     window.setTimeout(() => this.paint(), 3000);
     this.lastFault = performance.now();
   }
   private lastFault = -1e9;
 
   /** Opens the keyboard on camera `n`'s yellow label. */
-  private rename(n: number): void {
+  private rename(cameraNumber: number): void {
     openDotKeyboard({
-      title: `CAMERA ${n}`,
-      value: ptz.name(n),
+      title: `CAMERA ${cameraNumber}`,
+      value: ptz.name(cameraNumber),
       max: 8,
-      words: ptz.cams.map((c) => ptz.name(c.n)),
-      done: (name) => ptz.setName(n, name),
-      neighbour: (dir) => (ptz.cam(n + dir) ? { title: `CAMERA ${n + dir}`, value: ptz.name(n + dir), max: 8, done: (nm) => ptz.setName(n + dir, nm) } : null),
+      words: ptz.cameras.map((camera) => ptz.name(camera.n)),
+      done: (name) => ptz.setName(cameraNumber, name),
+      neighbour: (direction) => (ptz.cam(cameraNumber + direction) ? { title: `CAMERA ${cameraNumber + direction}`, value: ptz.name(cameraNumber + direction), max: 8, done: (name) => ptz.setName(cameraNumber + direction, name) } : null),
     });
   }
 
   /** The LOOK-AT ring: the placement's positions by name. */
-  private lookOpts(): StepOpt[] {
-    const p = placement();
-    return Array.from({ length: POSITIONS }, (_, i) => {
-      const pos = `POS ${i + 1}`, nm = (p?.name(i + 1) || pos).toUpperCase();
+  private lookOptions(): StepOpt[] {
+    const currentPlacement = placement();
+    return Array.from({ length: POSITIONS }, (_, positionIndex) => {
+      const position = `POS ${positionIndex + 1}`, name = (currentPlacement?.name(positionIndex + 1) || position).toUpperCase();
       // the name over its number; a position with no name of its own shows its number once
-      return [String(i + 1), nm, `Position ${i + 1} of the placement`, nm === pos ? [pos] : [nm.slice(0, 8), pos]] as StepOpt;
+      return [String(positionIndex + 1), name, `Position ${positionIndex + 1} of the placement`, name === position ? [position] : [name.slice(0, 8), position]] as StepOpt;
     });
   }
 
   /** One listener for the keys of the bucket. */
-  private click(e: Event): void {
-    if (stepScreenClick(e, (g) => (g.dataset.step === 'look' ? this.lookOpts() : g.dataset.step === 'bank' ? this.bankOpts() : undefined),
-      (g, v): Record<string, string> => (g.dataset.step === 'look' ? { 'ptz-look': v } : { 'ptz-bank': v }))) return;
-    const t = e.target as HTMLElement;
-    const look = t.closest<HTMLElement>('[data-ptz-look]')?.dataset.ptzLook;
+  private click(clickEvent: Event): void {
+    if (stepScreenClick(clickEvent, (step) => (step.dataset.step === 'look' ? this.lookOptions() : step.dataset.step === 'bank' ? this.bankOptions() : undefined),
+      (step, pick): Record<string, string> => (step.dataset.step === 'look' ? { 'ptz-look': pick } : { 'ptz-bank': pick }))) return;
+    const target = clickEvent.target as HTMLElement;
+    const look = target.closest<HTMLElement>('[data-ptz-look]')?.dataset.ptzLook;
     if (look) { this.look = +look; this.paint(); return; }
-    const bank = t.closest<HTMLElement>('[data-ptz-bank]')?.dataset.ptzBank;
-    if (bank && t.closest('[data-step-dir]')) { this.bank = +bank; this.paint(); return; }
-    const name = t.closest<HTMLElement>('[data-ptz-name]')?.dataset.ptzName;
+    const bank = target.closest<HTMLElement>('[data-ptz-bank]')?.dataset.ptzBank;
+    if (bank && target.closest('[data-step-dir]')) { this.bank = +bank; this.paint(); return; }
+    const name = target.closest<HTMLElement>('[data-ptz-name]')?.dataset.ptzName;
     if (name) { this.rename(+name); return; }
-    const sel = t.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
-    if (sel) { ptz.bucket({ select: +sel }).catch((err) => this.fault(String(err))); return; }
-    const act = t.closest<HTMLElement>('[data-ptz-act]')?.dataset.ptzAct;
-    const c = ptz.sel;
-    if (!act) return;
-    if (act === 'save') { this.save = !this.save; this.paint(); return; }
-    if (!c) return;
-    if (act === 'stop') void ptz.post(`/api/ptz/${c.n}/move`, { stop: true }).then(() => ptz.poll()).catch((err) => this.fault(String(err)));
-    else if (act === 'af') void ptz.move({ autofocus: !c.autofocus }).then(() => ptz.poll());
-    else if (act === 'autoiris') void ptz.move({ autoiris: !c.autoiris }).then(() => ptz.poll());
-    else if (act === 'path') ptz.bucket({ path: !ptz.s?.path_on, camera: c.n }).catch((err) => this.fault(String(err)));
-    else if (act === 'aim') this.aim(c);
+    const select = target.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
+    if (select) { ptz.bucket({ select: +select }).catch((error) => this.fault(String(error))); return; }
+    const action = target.closest<HTMLElement>('[data-ptz-act]')?.dataset.ptzAct;
+    const camera = ptz.selectedCamera;
+    if (!action) return;
+    if (action === 'save') { this.save = !this.save; this.paint(); return; }
+    if (!camera) return;
+    if (action === 'stop') void ptz.post(`/api/ptz/${camera.n}/move`, { stop: true }).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
+    else if (action === 'af') void ptz.move({ autofocus: !camera.autofocus }).then(() => ptz.poll());
+    else if (action === 'autoiris') void ptz.move({ autoiris: !camera.autoiris }).then(() => ptz.poll());
+    else if (action === 'path') ptz.bucket({ path: !ptz.status?.path_on, camera: camera.n }).catch((error) => this.fault(String(error)));
+    else if (action === 'aim') this.aim(camera);
   }
 
   /** LOOK-AT: aims the camera at the picked position of the placement (its own units; the camera's place is set in the TAP). */
-  private aim(c: PtzCam): void {
-    const p = placement();
-    if (!p) { this.fault('NO PLACEMENT: PICK ONE FIRST'); return; }
-    const [x, y] = p.xy(this.look);
-    const z = p.z?.(this.look) ?? 0;
-    ptz.post(`/api/ptz/${c.n}/look_at`, { x, y, z }).then(() => ptz.poll()).catch((err) => this.fault(String(err)));
+  private aim(camera: PtzCamera): void {
+    const currentPlacement = placement();
+    if (!currentPlacement) { this.fault('NO PLACEMENT: PICK ONE FIRST'); return; }
+    const [horizontal, vertical] = currentPlacement.xy(this.look);
+    const height = currentPlacement.z?.(this.look) ?? 0;
+    ptz.post(`/api/ptz/${camera.n}/look_at`, { x: horizontal, y: vertical, z: height }).then(() => ptz.poll()).catch((error) => this.fault(String(error)));
   }
 
   /** The BANK ring: 1-8, 9-16 … */
-  private bankOpts(): StepOpt[] {
-    const max = Math.max(BANK, ...ptz.cams.map((c) => c.n));
-    return Array.from({ length: Math.ceil(max / BANK) }, (_, i) => {
-      const a = i * BANK + 1, b = a + BANK - 1;
-      return [String(i * BANK), `CAMERAS ${a}-${b}`, '', [`${a}-${b}`]] as StepOpt;
+  private bankOptions(): StepOpt[] {
+    const lastCamera = Math.max(BANK, ...ptz.cameras.map((camera) => camera.n));
+    return Array.from({ length: Math.ceil(lastCamera / BANK) }, (_, bankIndex) => {
+      const first = bankIndex * BANK + 1, last = first + BANK - 1;
+      return [String(bankIndex * BANK), `CAMERAS ${first}-${last}`, '', [`${first}-${last}`]] as StepOpt;
     });
   }
 
   /** Paints every module from the TAP's state. */
   private paint(): void {
-    const s = ptz.s, c = ptz.sel, on = ptz.online === true;
+    const status = ptz.status, camera = ptz.selectedCamera, on = ptz.online === true;
     // CAMERA SELECT: the bank, the keys, the labels, the tally lamps
-    const banks = this.bankOpts();
-    const bankEl = this.q('[data-ptz-bank]')!;
-    bankEl.hidden = banks.length < 2;
-    if (banks.length > 1) paintStep(bankEl.querySelector('.dm-step')!, banks, String(this.bank), (v) => ({ 'ptz-bank': v }));
+    const banks = this.bankOptions();
+    const bankElement = this.find('[data-ptz-bank]')!;
+    bankElement.hidden = banks.length < 2;
+    if (banks.length > 1) paintStep(bankElement.querySelector('.dm-step')!, banks, String(this.bank), (pick) => ({ 'ptz-bank': pick }));
     if (this.drawnBank !== this.bank) {
       this.drawnBank = this.bank;
-      this.q('[data-ptz-cams]')!.innerHTML = Array.from({ length: BANK }, (_, i) => camRow(this.bank + i + 1)).join('');
+      this.find('[data-ptz-cams]')!.innerHTML = Array.from({ length: BANK }, (_, rowIndex) => cameraRow(this.bank + rowIndex + 1)).join('');
     }
-    for (let i = 0; i < BANK; i++) {
-      const n = this.bank + i + 1, cam = ptz.cam(n);
-      const k = this.q<HTMLButtonElement>(`[data-ptz-sel="${n}"]`)!;
-      const lit = !!cam && s?.selected === n;
-      k.classList.toggle('active', lit);
-      if (k.getAttribute('aria-pressed') !== String(lit)) k.setAttribute('aria-pressed', String(lit));
-      k.disabled = !cam;
-      setDotName(this.q(`[data-ptz-name="${n}"]`), cam ? ptz.name(n) : '', 8, 'yellow');
-      const lamp = this.q(`[data-ptz-tally="${n}"]`)!;
-      lamp.classList.toggle('lit', !!cam && (cam.pgm || cam.pvw));
-      lamp.classList.toggle('ir-led-red', !cam?.pvw || !!cam?.pgm);
-      lamp.classList.toggle('ir-led-green', !!cam?.pvw && !cam?.pgm);
+    for (let rowIndex = 0; rowIndex < BANK; rowIndex++) {
+      const cameraNumber = this.bank + rowIndex + 1, camera = ptz.cam(cameraNumber);
+      const selectKey = this.find<HTMLButtonElement>(`[data-ptz-sel="${cameraNumber}"]`)!;
+      const lit = !!camera && status?.selected === cameraNumber;
+      selectKey.classList.toggle('active', lit);
+      if (selectKey.getAttribute('aria-pressed') !== String(lit)) selectKey.setAttribute('aria-pressed', String(lit));
+      selectKey.disabled = !camera;
+      setDotName(this.find(`[data-ptz-name="${cameraNumber}"]`), camera ? ptz.name(cameraNumber) : '', 8, 'yellow');
+      const lamp = this.find(`[data-ptz-tally="${cameraNumber}"]`)!;
+      lamp.classList.toggle('lit', !!camera && (camera.pgm || camera.pvw));
+      lamp.classList.toggle('ir-led-red', !camera?.pvw || !!camera?.pgm);
+      lamp.classList.toggle('ir-led-green', !!camera?.pvw && !camera?.pgm);
     }
     // the bucket's alarm: no TAP, no camera, the selected camera not answering (a fault is a dot alarm, rule 17)
-    const alarm = this.q('[data-ptz-alarm]');
+    const alarm = this.find('[data-ptz-alarm]');
     const fault = ptz.online === null ? ''
       : !on ? 'NO TAP: THE PTZ BUCKET NEEDS THE WARD-BECK AUDIO TAP'
-      : !ptz.cams.length ? 'NO CAMERAS: ADD ONE TO THIS BUCKET (POST /api/ptz add, or scan)'
-        : c && !c.online && c.error ? `CAM ${c.n} OFFLINE: ${c.error}` : '';
+      : !ptz.cameras.length ? 'NO CAMERAS: ADD ONE TO THIS BUCKET (POST /api/ptz add, or scan)'
+        : camera && !camera.online && camera.error ? `CAM ${camera.n} OFFLINE: ${camera.error}` : '';
     if (fault) setDotAlarm(alarm, fault, 10);
     else if (performance.now() - this.lastFault > 3000) clearDotAlarm(alarm);
     alarm?.classList.toggle('ptz-quiet', !fault && performance.now() - this.lastFault > 3000);
-    this.stage.querySelectorAll('.ptz-mod').forEach((m) => m.classList.toggle('ptz-off', !c));
+    this.stage.querySelectorAll('.ptz-mod').forEach((module) => module.classList.toggle('ptz-off', !camera));
 
     // JOYSTICK
-    setDotName(this.q('[data-ptz-pt]'), c ? `P${f1(c.pan).padStart(7)} T${f1(c.tilt).padStart(6)}` : 'NO CAMERA', 16);
-    this.knob('rate', c?.rate);
+    setDotName(this.find('[data-ptz-pt]'), camera ? `P${oneDecimal(camera.pan).padStart(7)} T${oneDecimal(camera.tilt).padStart(6)}` : 'NO CAMERA', 16);
+    this.knob('rate', camera?.rate);
     this.lamp('stop', false);
     // LENS
-    this.knob('zoom', c?.zoom);
-    this.knob('focus', c?.focus);
-    this.knob('iris', c?.iris);
-    this.lamp('af', !!c?.autofocus);
-    this.lamp('autoiris', !!c?.autoiris);
-    // PED / DOLLY: shown only for a head that has them (#192)
-    const axes = c?.axes === true;
-    this.q('[data-ptz-faders]')!.hidden = !axes;
-    // two rows of eight: the pedestal height (H) over the track position (X), mm; or why there are no faders
-    const mm = (v: number | null) => (v == null ? '--' : v.toFixed(0));
-    setDotName(this.q('[data-ptz-axes]'), !c ? 'NO CAMERA' : c.axes === null ? 'ASKING' : axes ? `H:${mm(c.ped_mm)} X:${mm(c.dolly_mm)}` : 'NO PED NO DOLLY', 8, 'red', 2);
+    this.knob('zoom', camera?.zoom);
+    this.knob('focus', camera?.focus);
+    this.knob('iris', camera?.iris);
+    this.lamp('af', !!camera?.autofocus);
+    this.lamp('autoiris', !!camera?.autoiris);
+    // `PED / DOLLY`: shown only for a head that has them (#192)
+    const axes = camera?.axes === true;
+    this.find('[data-ptz-faders]')!.hidden = !axes;
+    // two rows of eight: the pedestal height (H) over the track position (X), millimetres; or why there are no faders
+    const millimetres = (value: number | null) => (value == null ? '--' : value.toFixed(0));
+    setDotName(this.find('[data-ptz-axes]'), !camera ? 'NO CAMERA' : camera.axes === null ? 'ASKING' : axes ? `H:${millimetres(camera.ped_mm)} X:${millimetres(camera.dolly_mm)}` : 'NO PED NO DOLLY', 8, 'red', 2);
     // PRESETS
-    for (let k = 1; k <= 6; k++) {
-      const el = this.q(`[data-ptz-pre="${k}"]`)!;
-      const stored = !!c?.presets[k - 1];
-      el.classList.toggle('active', stored);
-      if (el.getAttribute('aria-pressed') !== String(stored)) el.setAttribute('aria-pressed', String(stored));
-      el.classList.toggle('ptz-going', c?.going_to === k);
+    for (let presetNumber = 1; presetNumber <= 6; presetNumber++) {
+      const presetKey = this.find(`[data-ptz-pre="${presetNumber}"]`)!;
+      const stored = !!camera?.presets[presetNumber - 1];
+      presetKey.classList.toggle('active', stored);
+      if (presetKey.getAttribute('aria-pressed') !== String(stored)) presetKey.setAttribute('aria-pressed', String(stored));
+      presetKey.classList.toggle('ptz-going', camera?.going_to === presetNumber);
     }
     this.lamp('save', this.save);
-    this.lamp('path', !!s?.path_on);
-    this.knob('fly', s?.fly_s);
-    const lookGrp = this.q('[data-step="look"]');
-    if (lookGrp) paintStep(lookGrp, this.lookOpts(), String(this.look), (v) => ({ 'ptz-look': v }));
+    this.lamp('path', !!status?.path_on);
+    this.knob('fly', status?.fly_s);
+    const lookStep = this.find('[data-step="look"]');
+    if (lookStep) paintStep(lookStep, this.lookOptions(), String(this.look), (pick) => ({ 'ptz-look': pick }));
   }
 
   /** Sets a knob from the read-back (not while a hand holds it), and its screen. */
-  private knob(id: string, v: number | null | undefined): void {
-    const k = KNOB.get(id)!, el = this.q(`[data-ptz-knob="${id}"]`);
-    if (!el) return;
-    if (v == null) { setDotName(this.q(`[data-ptz-say="${id}"]`), '--', +(this.q(`[data-ptz-say="${id}"]`)?.style.getPropertyValue('--dm-cols') || 5)); return; }
+  private knob(id: string, value: number | null | undefined): void {
+    const knob = KNOB_BY_ID.get(id)!, knobElement = this.find(`[data-ptz-knob="${id}"]`);
+    if (!knobElement) return;
+    if (value == null) { setDotName(this.find(`[data-ptz-say="${id}"]`), '--', +(this.find(`[data-ptz-say="${id}"]`)?.style.getPropertyValue('--dm-cols') || 5)); return; }
     if (!knobFree(id)) return;
-    paintKnob(el, k, v);
-    this.say(id, v);
+    paintKnob(knobElement, knob, value);
+    this.say(id, value);
   }
 
   /** Lights a key (`active` + aria-pressed: an IS-07 tally). */
-  private lamp(act: string, on: boolean): void {
-    const k = this.q(`[data-ptz-act="${act}"]`);
-    if (!k) return;
-    k.classList.toggle('active', on);
-    if (k.getAttribute('aria-pressed') !== String(on)) k.setAttribute('aria-pressed', String(on));
+  private lamp(action: string, on: boolean): void {
+    const actionKey = this.find(`[data-ptz-act="${action}"]`);
+    if (!actionKey) return;
+    actionKey.classList.toggle('active', on);
+    if (actionKey.getAttribute('aria-pressed') !== String(on)) actionKey.setAttribute('aria-pressed', String(on));
   }
 
   /** What a control here is on the TAP (the card a resting pointer opens). */
-  private apiOf(el: Element): ApiTarget | null {
-    if (!this.stage.contains(el)) return null;
-    const h = el as HTMLElement, c = ptz.sel, n = c?.n ?? 1;
+  private apiOf(element: Element): ApiTarget | null {
+    if (!this.stage.contains(element)) return null;
+    const target = element as HTMLElement, camera = ptz.selectedCamera, cameraNumber = camera?.n ?? 1;
     const does = 'PTZ: robotic cameras over VISCA over IP / Pelco-D (MXL VIDEO)';
-    const sel = h.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
-    if (sel) return { module: 'X710 CAMERA SELECT', does, control: `CAMERA ${sel}`, value: String(ptz.s?.selected ?? ''), method: 'POST', path: '/api/ptz', body: { select: +sel }, read: '/api/ptz → selected', param: 'ptz/camera' };
-    const kn = h.closest<HTMLElement>('[data-ptz-knob]')?.dataset.ptzKnob;
-    if (kn === 'fly') return { module: 'X714 PRESETS', does, control: 'FLY', value: String(ptz.s?.fly_s ?? ''), range: '0 … 10 s', method: 'POST', path: '/api/ptz', body: { fly_s: ptz.s?.fly_s ?? 2 }, read: '/api/ptz → fly_s', param: 'ptz/fly' };
-    if (kn) {
-      const k = KNOB.get(kn)!;
-      return { module: kn === 'rate' ? 'X711 JOYSTICK' : 'X712 LENS', does, control: k.label, value: h.dataset.v ?? '', range: `${k.min} … ${k.max}`, method: 'POST', path: `/api/ptz/${n}/move`, body: { [kn]: +(h.dataset.v ?? k.def) }, read: `/api/ptz → cameras.${n}.${kn}`, param: `ptz/${n}/${kn}` };
+    const select = target.closest<HTMLElement>('[data-ptz-sel]')?.dataset.ptzSel;
+    if (select) return { module: 'X710 CAMERA SELECT', does, control: `CAMERA ${select}`, value: String(ptz.status?.selected ?? ''), method: 'POST', path: '/api/ptz', body: { select: +select }, read: '/api/ptz → selected', param: 'ptz/camera' };
+    const knobId = target.closest<HTMLElement>('[data-ptz-knob]')?.dataset.ptzKnob;
+    if (knobId === 'fly') return { module: 'X714 PRESETS', does, control: 'FLY', value: String(ptz.status?.fly_s ?? ''), range: '0 … 10 s', method: 'POST', path: '/api/ptz', body: { fly_s: ptz.status?.fly_s ?? 2 }, read: '/api/ptz → fly_s', param: 'ptz/fly' };
+    if (knobId) {
+      const knob = KNOB_BY_ID.get(knobId)!;
+      return { module: knobId === 'rate' ? 'X711 JOYSTICK' : 'X712 LENS', does, control: knob.label, value: target.dataset.v ?? '', range: `${knob.minimum} … ${knob.maximum}`, method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [knobId]: +(target.dataset.v ?? knob.defaultValue) }, read: `/api/ptz → cameras.${cameraNumber}.${knobId}`, param: `ptz/${cameraNumber}/${knobId}` };
     }
-    if (h.closest('[data-ptz-stick]')) return { module: 'X711 JOYSTICK', does, control: 'PAN / TILT', value: c ? `${f1(c.pan)}° ${f1(c.tilt)}°` : '', range: '−1 … 1 speed', method: 'POST', path: `/api/ptz/${n}/move`, body: { pan_speed: 0.5, tilt_speed: 0 }, read: `/api/ptz → cameras.${n}.pan` };
-    if (h.closest('[data-ptz-rocker]')) return { module: 'X712 LENS', does, control: 'ZOOM SPEED', value: '', range: '−1 wide … 1 tele', method: 'POST', path: `/api/ptz/${n}/move`, body: { zoom_speed: 0.5 } };
-    const fd = h.closest<HTMLElement>('[data-ptz-fader]')?.dataset.ptzFader;
-    if (fd) return { module: 'X713 PED / DOLLY', does, control: fd.toUpperCase(), value: '', range: '−1 … 1 speed', method: 'POST', path: `/api/ptz/${n}/move`, body: { [fd]: 0.5 }, param: `ptz/${n}/${fd}` };
-    const pre = h.closest<HTMLElement>('[data-ptz-pre]')?.dataset.ptzPre;
-    if (pre) return { module: 'X714 PRESETS', does, control: `PRESET ${pre}`, value: c?.presets[+pre - 1] ? 'stored' : 'empty', method: 'POST', path: `/api/ptz/${n}/preset/${pre}`, body: {}, param: `ptz/${n}/preset` };
-    const act = h.closest<HTMLElement>('[data-ptz-act]')?.dataset.ptzAct;
-    if (act === 'stop') return { module: 'X711 JOYSTICK', does, control: 'STOP', value: '', method: 'POST', path: `/api/ptz/${n}/move`, body: { stop: true } };
-    if (act === 'af' || act === 'autoiris') { const f = act === 'af' ? 'autofocus' : 'autoiris'; return { module: 'X712 LENS', does, control: act.toUpperCase(), value: String(!!c?.[f]), range: 'true | false', method: 'POST', path: `/api/ptz/${n}/move`, body: { [f]: !c?.[f] }, param: `ptz/${n}/${f}` }; }
-    if (act === 'path') return { module: 'X714 PRESETS', does, control: 'PATH', value: String(!!ptz.s?.path_on), method: 'POST', path: '/api/ptz', body: { path: !ptz.s?.path_on, camera: n }, param: 'ptz/path' };
-    if (act === 'aim') return { module: 'X714 PRESETS', does, control: 'LOOK-AT AIM', value: String(this.look), method: 'POST', path: `/api/ptz/${n}/look_at`, body: { x: 0, y: 0, z: 0 } };
+    if (target.closest('[data-ptz-stick]')) return { module: 'X711 JOYSTICK', does, control: 'PAN / TILT', value: camera ? `${oneDecimal(camera.pan)}° ${oneDecimal(camera.tilt)}°` : '', range: '−1 … 1 speed', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { pan_speed: 0.5, tilt_speed: 0 }, read: `/api/ptz → cameras.${cameraNumber}.pan` };
+    if (target.closest('[data-ptz-rocker]')) return { module: 'X712 LENS', does, control: 'ZOOM SPEED', value: '', range: '−1 wide … 1 tele', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { zoom_speed: 0.5 } };
+    const fader = target.closest<HTMLElement>('[data-ptz-fader]')?.dataset.ptzFader;
+    if (fader) return { module: 'X713 PED / DOLLY', does, control: fader.toUpperCase(), value: '', range: '−1 … 1 speed', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [fader]: 0.5 }, param: `ptz/${cameraNumber}/${fader}` };
+    const preset = target.closest<HTMLElement>('[data-ptz-pre]')?.dataset.ptzPre;
+    if (preset) return { module: 'X714 PRESETS', does, control: `PRESET ${preset}`, value: camera?.presets[+preset - 1] ? 'stored' : 'empty', method: 'POST', path: `/api/ptz/${cameraNumber}/preset/${preset}`, body: {}, param: `ptz/${cameraNumber}/preset` };
+    const action = target.closest<HTMLElement>('[data-ptz-act]')?.dataset.ptzAct;
+    if (action === 'stop') return { module: 'X711 JOYSTICK', does, control: 'STOP', value: '', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { stop: true } };
+    if (action === 'af' || action === 'autoiris') { const field = action === 'af' ? 'autofocus' : 'autoiris'; return { module: 'X712 LENS', does, control: action.toUpperCase(), value: String(!!camera?.[field]), range: 'true | false', method: 'POST', path: `/api/ptz/${cameraNumber}/move`, body: { [field]: !camera?.[field] }, param: `ptz/${cameraNumber}/${field}` }; }
+    if (action === 'path') return { module: 'X714 PRESETS', does, control: 'PATH', value: String(!!ptz.status?.path_on), method: 'POST', path: '/api/ptz', body: { path: !ptz.status?.path_on, camera: cameraNumber }, param: 'ptz/path' };
+    if (action === 'aim') return { module: 'X714 PRESETS', does, control: 'LOOK-AT AIM', value: String(this.look), method: 'POST', path: `/api/ptz/${cameraNumber}/look_at`, body: { x: 0, y: 0, z: 0 } };
     return null;
   }
 }
