@@ -14,10 +14,30 @@ the T-bar, the keyer and DSK keys); it draws none of SPOG's pictures.
 | X734 | AUX BUSES | 1 | AUX 1-6, a source ring each. FlowXer has no aux, so each aux is an IS-05 route: the source's sender to the aux's receiver. |
 | X735 | ME PRESETS / MACROS | 1 | PRESET 1-8 with STORE (FlowXer snapshots 1-8), MACRO 1-8 with REC (recorded in the Tap with their timing), and a SCENE ring with RECALL / STORE (snapshots 21-28, all panels). |
 | X736 | STILLS / CLIPS | 1 | A PLAYER ring (MEDIA 1-4) with PLAY, STOP, LOOP and CUE. |
-| X737 | — | — | Reserved. The FlowXer link lives under the X731's bottom screw. |
+| X737 | AUDIO FOLLOW | 3 | The announcers cut their own cameras (XTM#225, #226). 8 amber GPI lamps, one per M7886 Announcer Turret of COMS (lit while that announcer talks), the turret's yellow label under each and an EDIT key each. For the GPI being edited: a SOURCE ring (OFF, TURRET 1-8, M458S 1-8, A566 1-8), CAMERA A and CAMERA B rings, a PTZ PRESET ring, THRESHOLD (black), ATTACK, RELEASE and HOLD-OFF (orange). SET A / SET B, AUTO-FOLLOW, CUT / AUTO, a WIDE ring and WIDE AFTER (orange). The FlowXer link lives under the X731's bottom screw. |
 
 Every control is an IS-12 parameter (`vmix/...`, Tap `apps/x-vmix/src/plugin.rs`). Every source's PGM / PST state is
 an IS-07 tally.
+
+## AUDIO FOLLOW (X737)
+
+Each turret's audio detector drives a GPI input of the mixer (GPI n = turret n); each GPI names the camera in front of
+its announcer in SET A (camera n) and a second one in SET B (camera n + 8).
+
+- A GPI lights while its announcer talks: the turret's mic flow `wbs-coms-mic<n>` (COMS gates it with the turret's MIC
+  keys) peaks over the THRESHOLD for the ATTACK; it goes out after the RELEASE. It can follow an M458S detector or an
+  A566 input's DIALOG lamp instead.
+- AUTO-FOLLOW on: a GPI that lights puts its camera on PST (and recalls its PTZ PRESET); once lit for its HOLD-OFF, and
+  HOLD-OFF after the last take, the camera goes to PGM by CUT or AUTO. The last announcer to start talking wins; a cough
+  shorter than the HOLD-OFF does not cut. All quiet for WIDE AFTER: the WIDE camera (STAY: the last). SET B's camera
+  stands in when the A camera is OFF or a PTZ still moving. AUTO-FOLLOW off: the lamps only.
+- The cut goes through the mixer's own keys, so the source tallies and the TALLY bucket's `tally.cams` map light the
+  PTZ keys. Each GPI is also an IS-07 tally: `vmix/gpi/<n>/on`, `vmix/gpi/<n>/program`.
+- Every setting is an IS-12 parameter (`vmix/follow/...`, `vmix/gpi/<n>/...`); the picks are kept in `vmix.json` and in
+  the STATEBASE (`vmix.follow`), so the whole-console `.WBS` carries them.
+- POST keys: `{"gpi": n, "source": "turret-3" | "presence-1" | "automix-2" | "off"}`, `{"gpi": n, "camera_a": 3}`,
+  `camera_b`, `preset`, `threshold_db`, `attack_ms`, `release_ms`, `hold_off_s`; `{"auto_follow": true}`,
+  `{"follow_set": "B"}`, `{"follow_take": "auto"}`, `{"wide": 17}`, `{"wide_after_s": 5}`.
 
 ## The Tap side
 
@@ -75,6 +95,7 @@ AUX routes and for the POOL MANAGER, set with `{"source": n, "sender": "<id>"}`.
 
 - `web/index.ts`: the faces. It exports `bucket` (`vmix`, `VISION MIXER`, order 30) and `mount`.
 - `web/vmix.ts`: the client for `/api/vmix`. It polls only while the bucket is on screen.
+- `web/audio-follow.ts`: X737 AUDIO FOLLOW.
 - `web/vmix.css`: the styles, all from theme tokens.
 - `module.json`: one entry per module.
 - `INTEGRATION.md`: the lines this bucket needs in shared files.

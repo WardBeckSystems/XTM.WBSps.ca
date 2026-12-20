@@ -12,6 +12,9 @@
  *   X734 AUX BUSES                 AUX 1-6: a source ring each (green while the IS-05 route is made)
  *   X735 ME PRESETS / MACROS       PRESET 1-8 + STORE, MACRO 1-8 + REC, SCENE ring + RECALL / STORE
  *   X736 STILLS / CLIPS            the player ring, PLAY, STOP, LOOP, CUE
+ *   X737 AUDIO FOLLOW (3 wide)     8 GPI lamps (one per announcer turret) with the turrets' yellow labels, EDIT 1-8:
+ *                                  SOURCE / CAMERA A / CAMERA B / PTZ PRESET rings, THRESHOLD, ATTACK, RELEASE, HOLD-OFF;
+ *                                  SET A / SET B, AUTO-FOLLOW, CUT / AUTO, WIDE ring, WIDE AFTER (audio-follow.ts, #225, #226)
  *
  * Control elements after SPOG's vision-mixer (LikeDotAudio/APK.softapp.SPOG: inputs 24, keyersPerMe 4, dsks, auxes 6,
  * mePresets, macros, scenes, stills / clips); none of its drawing.
@@ -26,6 +29,7 @@ import { elmaKnobSvg, installKnobDefs } from '../../../src/modules/insert-panel'
 import { installPgDefs, PG_CAP } from '../../../src/modules/pg-fader';
 import { esc } from '../../../src/modules/wbs-module';
 import { vm, type VmState } from './vmix';
+import { audioFollowHtml, attachAudioFollow } from './audio-follow';
 import './vmix.css';
 
 /** The bucket: its id (the address, #vmix), its footer name and its place in the VIDEO drop-up. */
@@ -147,7 +151,7 @@ function html(): string {
       ${key('PLAY', 'data-vm-do="play"', 'PLAY')}${key('STOP', 'data-vm-do="stop"', 'STOP')}${key('LOOP', 'data-vm-loop', 'LOOP')}${key('CUE', 'data-vm-do="cue"', 'CUE: to the first frame')}
     </div></div>
     <div class="wbs-mod-does">STILLS / CLIPS</div></section>`;
-  return `<div class="wbs-bay vm-bay" data-rack-group="VISION MIXER">${x730}${x731}${x732}${x733}${x734}${x735}${x736}</div>`;
+  return `<div class="wbs-bay vm-bay" data-rack-group="VISION MIXER">${x730}${x731}${x732}${x733}${x734}${x735}${x736}${audioFollowHtml()}</div>`;
 }
 
 /** Sets a key lit or not, writing only on a change. Why: the tallies of the page read aria-pressed. */
@@ -168,6 +172,8 @@ class VisionMixer {
   /** a lever value waiting to go (one request at a time) */
   private barNext: number | null = null;
   private barBusy = false;
+  /** paints X737 AUDIO FOLLOW (audio-follow.ts) */
+  private paintFollow: () => void = () => {};
 
   constructor(private stage: HTMLElement) {}
 
@@ -182,6 +188,7 @@ class VisionMixer {
     const bar = this.root.querySelector<HTMLInputElement>('[data-vm-tbar]')!;
     bar.addEventListener('input', () => { this.bar = true; this.lever(1 - +bar.value); });
     bar.addEventListener('change', () => { this.bar = false; });
+    this.paintFollow = attachAudioFollow(this.root, (body) => this.send(body), (name, body) => this.coalesce(name, body));
     vm.onChange(() => this.paint());
     new ShownTimer(POLL_MS, () => vm.poll()).watch(this.root);
     this.paint();
@@ -232,8 +239,10 @@ class VisionMixer {
   }
 
   private click(e: Event): void {
+    // X737 handles its own keys and rings (audio-follow.ts)
+    if ((e.target as Element).closest('.vm-follow')) return;
     const s = vm.s;
-    if (stepScreenClick(e, (g) => (s ? this.optsOf(g.dataset.step!, s) : undefined), () => ({}))) return;
+    if (stepScreenClick(e, (g) => (s ? this.optsOf(g.dataset.step!, s) : undefined), (_group, value) => ({ 'vm-step': value }))) return;
     const t = (e.target as HTMLElement).closest<HTMLElement>('button, [data-vm-host]');
     if (!t) return;
     const d = t.dataset;
@@ -355,6 +364,7 @@ class VisionMixer {
   private paint(): void {
     const s = vm.s;
     this.root.classList.toggle('vm-off', !s);
+    this.paintFollow();
     const link = this.q('[data-vm-link]');
     if (!s) {
       clearDotAlarm(link);

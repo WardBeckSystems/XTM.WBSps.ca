@@ -12,6 +12,16 @@ import { tapBase } from '../../../src/core/tap-base';
 export interface VmSource { n: number; id: string; name: string; sender: string; program: boolean; preview: boolean }
 /** One keyer of the M/E, or a DSK. */
 export interface VmKeyer { n: number; on: boolean; tie: boolean; mode: 'linear' | 'luma' | 'pip'; fill: number; clip: number; gain: number; rate: number }
+/** One GPI (General Purpose Interface) input of the AUDIO FOLLOW (apps/x-vmix/src/follow.rs `json`). */
+export interface VmGpi {
+  n: number; on: boolean; source: string; label: string; threshold_db: number; attack_ms: number; release_ms: number;
+  hold_off_s: number; camera_a: number; camera_b: number; preset: number; level_db: number | null;
+}
+/** The AUDIO FOLLOW (X737): the GPIs of the announcers and the cameras they cut to. */
+export interface VmFollow {
+  auto_follow: boolean; set: 'A' | 'B'; take: 'cut' | 'auto'; wide: number; wide_after_s: number; followed: number;
+  detectors: [string, string][]; gpis: VmGpi[];
+}
 /** The GET /api/vmix reply (apps/x-vmix/src/lib.rs `reply`). */
 export interface VmState {
   online: boolean; error: string; enabled: boolean; base: string; token_set: boolean; panel: string; fps: number;
@@ -24,6 +34,8 @@ export interface VmState {
   macros: { n: number; steps: number }[]; recording: number; playing: number;
   player: number; players: { n: number; source: number; name: string; playing: boolean; looped: boolean }[];
   patterns: [number, string][];
+  /** absent from a Tap older than the AUDIO FOLLOW */
+  follow?: VmFollow;
 }
 
 /** The Tap's address (the page's own origin when a Tap served it). */

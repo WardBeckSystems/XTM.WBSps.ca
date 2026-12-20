@@ -63,3 +63,15 @@
 .vm-players .vm-big { --wbs-key: 64px; --wbs-row: 72px; }
 .vm-players .vm-big .wbs-key { font-size: 0.85rem; }
 .vm-keyers .vm-knob, .vm-dsks .vm-knob { width: 46px; height: 46px; }
+
+/* X737 AUDIO FOLLOW: the GPI row (lamps, the turrets' yellow labels, EDIT keys) over the rings, the knobs and FOLLOW */
+.vm-af-gpis { display: grid; grid-template-columns: 2.6em repeat(8, minmax(0, 1fr)); gap: 5px 4px; align-items: center; padding: 4px 2px; }
+.vm-af-lamp { justify-self: center; font: 800 0.6rem/1 ui-monospace, monospace; }
+.vm-af-edit { min-height: 28px; font-size: 0.75rem; }
+.vm-af-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 0.9fr 1fr; gap: 6px; padding: 2px 4px; }
+.vm-af-rings, .vm-af-knobs, .vm-af-follow { display: flex; flex-direction: column; gap: var(--wbs-grp-gap, 6px); min-width: 0; }
+.vm-af-knobs { justify-content: space-around; }
+.vm-af-level { display: block; align-self: center; }
+.vm-af-wide { display: flex; align-items: flex-end; gap: 4px; }
+.vm-af-wide > .dm-step { flex: 1 1 auto; min-width: 0; }
+.vm-follow .vm-big { --wbs-key: 40px; --wbs-row: 46px; }

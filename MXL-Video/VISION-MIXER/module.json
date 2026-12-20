@@ -235,6 +235,45 @@
         "PUSH LOOP to play it round.",
         "PUSH CUE to go to the start."
       ]
+    },
+    {
+      "model": "X737",
+      "name": "Audio Follow",
+      "does": "CUTS TO THE CAMERA OF THE ANNOUNCER WHO TALKS",
+      "view": "vmix",
+      "archive": null,
+      "from": "XTM#225",
+      "core": {
+        "repo": "WardBeckSystems/Ward-Beck-Audio-Tap",
+        "path": "apps/x-vmix/src",
+        "crate": "wbs-x-vmix"
+      },
+      "engine": {
+        "plugin": "vmix",
+        "device": "vmix"
+      },
+      "io": {
+        "in": "control",
+        "out": "control",
+        "ins": [
+          "TURRET 1-8 microphones (wbs-coms-mic1-8)",
+          "M458S 1-8",
+          "A566 1-8"
+        ],
+        "outs": [
+          "GPI 1-8",
+          "PST",
+          "PGM",
+          "PTZ PRESETS"
+        ]
+      },
+      "guide": [
+        "WATCH the amber GPI lamp: that announcer talks.",
+        "PUSH EDIT n, then pick its SOURCE, CAMERA A and CAMERA B.",
+        "TURN HOLD-OFF: how long a voice must last before the cut.",
+        "PUSH SET A or SET B: which cameras the GPIs cut to.",
+        "PUSH AUTO-FOLLOW: the cameras follow the voices."
+      ]
     }
   ]
 }
