@@ -1,53 +1,54 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The client of the Tap's TALLY (Ward-Beck-Audio-Tap apps/x-tally): GET / POST /api/tally.
+ * The client of the TALLY of the Tap (Ward-Beck-Audio-Tap apps/x-tally): GET / POST /api/tally.
  *
  * Why a separate file: the face (index.ts) draws; this file talks to the Tap. The Tap reads the VISION MIXER's
- * PGM / PVW from its IS-07 store, lights the lamps (IS-07) and sends TSL UMD v3.1 / v5 to each destination.
+ * programme and preview from its IS-07 store, lights the lamps (IS-07) and sends TSL (Television Systems Limited tally
+ * protocol) UMD (Under-Monitor Display) v3.1 / v5 to each destination.
  */
 
 import { tapBase } from '../../../src/core/tap-base';
 
 export type Colour = 'off' | 'red' | 'green' | 'amber';
 /** One destination of TSL OUT. */
-export interface TlDest { n: number; name: string; host: string; port: number; proto: 'udp' | 'tcp'; version: '3.1' | '5'; address: number; screen: number; on: boolean; sent: number; error: string; ok: boolean }
+export interface TallyDestination { n: number; name: string; host: string; port: number; proto: 'udp' | 'tcp'; version: '3.1' | '5'; address: number; screen: number; on: boolean; sent: number; error: string; ok: boolean }
 /** The GET /api/tally reply (apps/x-tally/src/lib.rs `reply`). */
-export interface TlState {
+export interface TallyState {
   mode: 'live' | 'reh'; test: boolean; map: number[]; vmix: boolean;
-  /** lamp n → the PTZ camera it lights (0 none), kept in STATEBASE `tally.cams` (#203) */
+  /** lamp number → the PTZ (Pan-Tilt-Zoom) camera it lights (0 none), kept in STATEBASE `tally.cams` (#203) */
   cams: number[];
   sources: { n: number; name: string }[];
   lamps: { n: number; source: number; camera: number; name: string; colour: Colour }[];
-  dests: TlDest[];
+  dests: TallyDestination[];
 }
 
 const TAP = tapBase();
 
 /** The state and the Tap's presence, shared by the face. */
-export const tl = {
-  s: null as TlState | null,
+export const tally = {
+  state: null as TallyState | null,
   tap: null as boolean | null,
   listeners: [] as (() => void)[],
-  onChange(fn: () => void): void { this.listeners.push(fn); },
-  take(s: TlState | null, tap: boolean): void { this.s = s; this.tap = tap; this.listeners.forEach((f) => f()); },
+  onChange(listener: () => void): void { this.listeners.push(listener); },
+  take(state: TallyState | null, tap: boolean): void { this.state = state; this.tap = tap; this.listeners.forEach((listener) => listener()); },
   /** Reads GET /api/tally. Why: the face polls it while it shows. */
   poll(): void {
     fetch(`${TAP}/api/tally`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((s: TlState) => this.take(s, true))
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then((state: TallyState) => this.take(state, true))
       .catch(() => this.take(null, false));
   },
   /** POSTs one body; the reply is the new state. Gives the error text, or ''. */
   async set(body: Record<string, unknown>): Promise<string> {
     try {
-      const r = await fetch(`${TAP}/api/tally`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => null);
-      if (!r.ok) return String(j?.error ?? `HTTP ${r.status}`);
-      this.take(j as TlState, true);
+      const response = await fetch(`${TAP}/api/tally`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const reply = await response.json().catch(() => null);
+      if (!response.ok) return String(reply?.error ?? `HTTP ${response.status}`);
+      this.take(reply as TallyState, true);
       return '';
-    } catch (e) {
+    } catch (error) {
       this.take(null, false);
-      return String(e);
+      return String(error);
     }
   },
 };
