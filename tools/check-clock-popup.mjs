@@ -3,11 +3,11 @@
 /**
  * check-clock-popup.mjs: checks that the clock window connects its keys once (#94).
  *
- *   sweep   after init() at start and the first open, and after 4 opens, one click on SWEEP changes the label once
+ *   sweep   after `init()` at start and the first open, and after 4 opens, one click on SWEEP changes the label once
  *   close   one click on the close key closes the window, and the next open shows it again
  *   new     a new overlay (the old one removed) gets its listeners
  *
- * Why: init() runs at start and at each open. Before #94, each run added a second set of listeners, so one click on
+ * Why: `init()` runs at start and at each open. Before #94, each run added a second set of listeners, so one click on
  * SWEEP toggled twice and the mode did not change. Runs src/time/clock-popup.ts in jsdom.
  *
  * Usage: node tools/check-clock-popup.mjs   Exit 1 on any fault.
@@ -16,7 +16,7 @@ import { build } from 'rolldown';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><body></body>', { pretendToBeVisual: true });
-for (const k of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[k] = dom.window[k];
+for (const globalName of ['window', 'document', 'Node', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[globalName] = dom.window[globalName];
 
 const out = await build({ input: 'src/time/clock-popup.ts', write: false, external: [/Studio-Clock\.WBSps\.ca\/web$/], // the Leitch faces load on a pick, not in this check
    output: { format: 'esm' }, logLevel: 'silent' });
@@ -28,7 +28,7 @@ const check = (ok, what) => { if (!ok) { console.log(`FAIL ${what}`); bad++; } }
 /** Clicks an element of the overlay by id. */
 const click = (id) => document.getElementById(id).dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
 
-const c = new ClockModalController();
+const controller = new ClockModalController();
 const mode = () => document.getElementById('btnClockMode').textContent;
 /** Clicks SWEEP twice and checks one change for each click. */
 const sweepTwice = (when) => {
@@ -39,27 +39,27 @@ const sweepTwice = (when) => {
   check(mode() === 'SWEEP', `sweep ${when}: second click gives SWEEP (is ${mode()})`);
 };
 
-// sweep: init() at start, then the first open (2 runs of init), then 3 more opens (an odd count hid the fault)
-c.init();
-c.open();
+// sweep: `init()` at start, then the first open (2 runs of `init()`), then 3 more opens (an odd count hid the fault)
+controller.init();
+controller.open();
 sweepTwice('after the first open');
-for (let i = 0; i < 3; i++) { c.close(); c.open(); }
+for (let round = 0; round < 3; round++) { controller.close(); controller.open(); }
 sweepTwice('after 4 opens');
 
 // close: one click closes, the next open shows
 const overlay = () => document.getElementById('clockModalOverlay');
 click('btnCloseClockModal');
 check(overlay().style.display === 'none', 'close: the close key hides the window');
-c.open();
+controller.open();
 check(overlay().style.display === 'flex', 'close: the next open shows the window');
-c.close();
+controller.close();
 
 // new: a new overlay gets its listeners
 overlay().remove();
-c.open();
+controller.open();
 click('btnClockMode');
 check(mode() === 'QUARTZ', `new: SWEEP works on a new overlay (is ${mode()})`);
-c.close();
+controller.close();
 
 if (bad) { console.log(`check-clock-popup: ${bad} fault(s)`); process.exit(1); }
 console.log('check-clock-popup: OK (sweep, close, new)');

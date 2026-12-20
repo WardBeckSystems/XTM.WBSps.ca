@@ -3,12 +3,12 @@
 /**
  * check-after-paint.mjs: checks src/app/after-paint.ts and the poll of src/modules/visible-loop.ts (#75).
  *
- *   paint     afterPaint(fn) does not run fn in the frame (the requestAnimationFrame): it runs in a task after it
- *   cancel    a cancel before the frame or before the task: fn never runs
+ *   paint     afterPaint(callback) does not run the callback in the frame (the requestAnimationFrame): it runs in a task after it
+ *   cancel    a cancel before the frame or before the task: the callback never runs
  *   pending   inputPending() follows navigator.scheduling.isInputPending, and is false without it
  *   skip      a ShownTimer tick is skipped while input waits; the next tick runs
  *
- * Why: a click's switch must run after the click's frame is painted (INP: the user waited 289 ms of presentation
+ * Why: a click's switch must run after the click's frame is painted (interaction to next paint: the user waited 289 milliseconds of presentation
  * delay). If afterPaint ran in the frame, the switch would hold the paint again. Runs the files in Node with a fake
  * requestAnimationFrame, setTimeout and setInterval (no browser).
  *
@@ -19,24 +19,24 @@ import { build } from 'rolldown';
 // The fake browser: requestAnimationFrame keeps the frame; setTimeout and setInterval keep their tasks.
 const frames = [], tasks = [], intervals = new Map();
 let pending = false;
-globalThis.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
+globalThis.requestAnimationFrame = (callback) => { frames.push(callback); return frames.length; };
 globalThis.cancelAnimationFrame = (id) => { if (frames[id - 1]) frames[id - 1] = null; };
 globalThis.window = globalThis;
-globalThis.setTimeout = (fn) => { tasks.push(fn); return tasks.length; };
-globalThis.setInterval = (fn) => { intervals.set(intervals.size + 1, fn); return intervals.size; };
+globalThis.setTimeout = (callback) => { tasks.push(callback); return tasks.length; };
+globalThis.setInterval = (callback) => { intervals.set(intervals.size + 1, callback); return intervals.size; };
 globalThis.clearInterval = (id) => intervals.delete(id);
 Object.defineProperty(globalThis, 'navigator', { value: { scheduling: { isInputPending: () => pending } }, configurable: true });
 // visible-loop watches elements with an IntersectionObserver: the fake one says "shown" at once
 globalThis.document = { hidden: false, addEventListener() {} };
 globalThis.addEventListener = () => {};
-globalThis.IntersectionObserver = class { constructor(cb) { this.cb = cb; } observe(el) { this.cb([{ target: el, isIntersecting: true }]); } unobserve() {} };
+globalThis.IntersectionObserver = class { constructor(callback) { this.cb = callback; } observe(element) { this.cb([{ target: element, isIntersecting: true }]); } unobserve() {} };
 
 /** Runs the frames asked for until now (cleared one by one, so that ids stay). */
-const frame = () => { const now = frames.splice(0); now.forEach((fn) => fn && fn(0)); };
+const frame = () => { const now = frames.splice(0); now.forEach((callback) => callback && callback(0)); };
 /** Runs the tasks queued until now. */
-const task = () => { const now = tasks.splice(0); now.forEach((fn) => fn()); };
+const task = () => { const now = tasks.splice(0); now.forEach((callback) => callback()); };
 
-/** Builds one TS file to ESM and imports it. */
+/** Builds one TypeScript file to an ECMAScript module and imports it. */
 const load = async (input) => {
   const out = await build({ input, write: false, output: { format: 'esm' }, logLevel: 'silent' });
   return import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
@@ -61,8 +61,8 @@ ran = 0;
 afterPaint(() => ran++)();
 frame(); task();
 check(ran === 0, `cancel: before the frame, fn never runs (ran ${ran})`);
-const c = afterPaint(() => ran++);
-frame(); c(); task();
+const cancel = afterPaint(() => ran++);
+frame(); cancel(); task();
 check(ran === 0, `cancel: after the frame, before the task, fn never runs (ran ${ran})`);
 
 // pending

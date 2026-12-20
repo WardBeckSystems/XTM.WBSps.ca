@@ -3,7 +3,7 @@
 /**
  * check-copy-flash.mjs: checks that a copy key returns to its drawn label after the tick or cross (#93).
  *
- *   one     one copy: ✓ at once, then 'ID' again (not 'MXL ID')
+ *   one     one copy: ✓ at once, then 'ID' again (not 'MXL ID', MXL (Media eXchange Layer))
  *   fail    a failed copy: ✕, then 'ID' again
  *   double  two quick clicks: the label is still 'ID' after the last timer, and only one timer is pending
  *
@@ -23,32 +23,32 @@ const { flashCopyResult } = await import(`data:text/javascript;base64,${Buffer.f
 let bad = 0;
 /** Prints a fault and counts it. */
 const check = (ok, what) => { if (!ok) { console.log(`FAIL ${what}`); bad++; } };
-/** Waits ms milliseconds. */
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Waits the given milliseconds. */
+const wait = (milliseconds) => new Promise((wake) => setTimeout(wake, milliseconds));
 /** Makes a new ID key like the transmitter card draws. */
-const key = () => { const b = document.createElement('button'); b.textContent = 'ID'; return b; };
+const key = () => { const button = document.createElement('button'); button.textContent = 'ID'; return button; };
 
-const a = key();
-flashCopyResult(a, true, 30);
-check(a.textContent === '✓', `one: tick at once (is ${a.textContent})`);
+const firstKey = key();
+flashCopyResult(firstKey, true, 30);
+check(firstKey.textContent === '✓', `one: tick at once (is ${firstKey.textContent})`);
 await wait(60);
-check(a.textContent === 'ID', `one: back to ID (is ${a.textContent})`);
+check(firstKey.textContent === 'ID', `one: back to ID (is ${firstKey.textContent})`);
 
-const b = key();
-flashCopyResult(b, false, 30);
-check(b.textContent === '✕', `fail: cross at once (is ${b.textContent})`);
+const secondKey = key();
+flashCopyResult(secondKey, false, 30);
+check(secondKey.textContent === '✕', `fail: cross at once (is ${secondKey.textContent})`);
 await wait(60);
-check(b.textContent === 'ID', `fail: back to ID (is ${b.textContent})`);
+check(secondKey.textContent === 'ID', `fail: back to ID (is ${secondKey.textContent})`);
 
-const c = key();
-flashCopyResult(c, true, 40);
+const thirdKey = key();
+flashCopyResult(thirdKey, true, 40);
 await wait(20);
-flashCopyResult(c, true, 40);
+flashCopyResult(thirdKey, true, 40);
 await wait(30); // The first timer would end here; it was cleared.
-check(c.textContent === '✓', `double: first timer cleared, still ✓ (is ${c.textContent})`);
+check(thirdKey.textContent === '✓', `double: first timer cleared, still ✓ (is ${thirdKey.textContent})`);
 await wait(40);
-check(c.textContent === 'ID', `double: back to ID, not ✓ (is ${c.textContent})`);
-check(c.dataset.copyTimer === undefined, 'double: no timer pending at the end');
+check(thirdKey.textContent === 'ID', `double: back to ID, not ✓ (is ${thirdKey.textContent})`);
+check(thirdKey.dataset.copyTimer === undefined, 'double: no timer pending at the end');
 
 console.log(bad ? `${bad} fault(s)` : 'copy-flash: all checks pass');
 process.exit(bad ? 1 : 0);

@@ -2,8 +2,8 @@
 /**
  * Tests src/time/ntp-receipts.ts: a time receipt has only the values of a real answer (issue #95).
  *
- * Why: before, each receipt named an NRC stratum-1 server and said LOCKED with random values. This test proves that a
- * Tap receipt keeps chrony's server, stratum and offset, is LOCKED only when chrony is synchronized, and that an HTTP
+ * Why: before, each receipt named an NRC (National Research Council Canada) stratum-1 server and said LOCKED with random values. This test proves that a
+ * Tap receipt keeps chrony's server, stratum and offset, is LOCKED only when chrony is synchronized, and that an HTTP (HyperText Transfer Protocol)
  * check names the page host and says COARSE.
  *
  * Usage: node tools/check-ntp-receipts.mjs (Node 22.6+ strips the TypeScript types).
@@ -42,10 +42,10 @@ test('nrcHostOf finds NRC servers by name or address', () => {
 });
 
 test('Tap receipts keep the real server and values, oldest first', () => {
-  const r = tapReceipts(API);
-  assert.equal(r.length, 3);
-  assert.deepEqual(r.map(x => x.timestamp), [1797130000000, 1797131000250, 1797132779584]);
-  const pool = r[2];
+  const receipts = tapReceipts(API);
+  assert.equal(receipts.length, 3);
+  assert.deepEqual(receipts.map(receipt => receipt.timestamp), [1797130000000, 1797131000250, 1797132779584]);
+  const pool = receipts[2];
   assert.equal(pool.server, '173.206.97.100');
   assert.equal(pool.nrc, false);
   assert.equal(pool.stratum, 2);
@@ -55,13 +55,13 @@ test('Tap receipts keep the real server and values, oldest first', () => {
   assert.equal(pool.referenceId, '216.6.2.70');
   assert.equal(pool.status, 'LOCKED');
   assert.equal(pool.syncSource, 'tap');
-  assert.equal(r[1].nrc, true);
-  assert.equal(r[1].status, 'UNSYNCED', 'LOCKED only when chrony is synchronized');
-  assert.equal(r[0].serverName, 'NRC-CNRC CHU, Ottawa');
+  assert.equal(receipts[1].nrc, true);
+  assert.equal(receipts[1].status, 'UNSYNCED', 'LOCKED only when chrony is synchronized');
+  assert.equal(receipts[0].serverName, 'NRC-CNRC CHU, Ottawa');
 });
 
 test('the same Tap receipt gives the same id on each fetch', () => {
-  assert.deepEqual(tapReceipts(API).map(x => x.id), tapReceipts(API).map(x => x.id));
+  assert.deepEqual(tapReceipts(API).map(receipt => receipt.id), tapReceipts(API).map(receipt => receipt.id));
 });
 
 test('no receipts from a Tap answer without receipts', () => {
@@ -70,11 +70,11 @@ test('no receipts from a Tap answer without receipts', () => {
 });
 
 test('an HTTP check names the page host and is COARSE', () => {
-  const r = httpDateReceipt('xtm.wbsps.ca', 1000_000, 1000_040, 1000_000);
-  assert.equal(r.server, 'xtm.wbsps.ca');
-  assert.equal(r.status, 'COARSE');
-  assert.equal(r.stratum, null);
-  assert.equal(r.protocol, 'HTTP Date header (1 s)');
-  assert.equal(r.roundTripDelayMs, 40);
-  assert.equal(r.offsetMs, 480, 'the middle of the Date second minus the middle of the trip');
+  const receipt = httpDateReceipt('xtm.wbsps.ca', 1000_000, 1000_040, 1000_000);
+  assert.equal(receipt.server, 'xtm.wbsps.ca');
+  assert.equal(receipt.status, 'COARSE');
+  assert.equal(receipt.stratum, null);
+  assert.equal(receipt.protocol, 'HTTP Date header (1 s)');
+  assert.equal(receipt.roundTripDelayMs, 40);
+  assert.equal(receipt.offsetMs, 480, 'the middle of the Date second minus the middle of the trip');
 });

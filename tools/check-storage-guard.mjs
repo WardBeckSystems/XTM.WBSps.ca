@@ -28,15 +28,15 @@ test('lsGet gives null and lsSet does nothing when storage is blocked', async ()
 
 test('lsGet and lsSet use storage when it works', async () => {
   const store = {};
-  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  globalThis.localStorage = { getItem: (key) => store[key] ?? null, setItem: (key, value) => { store[key] = value; } };
   const { lsGet, lsSet } = await import('../src/app/lamp-mode.ts');
   lsSet('k', 'v');
   assert.equal(lsGet('k'), 'v');
 });
 
 test('bpm-feed.ts reads and writes its key only through lsGet and lsSet', () => {
-  const src = readFileSync(new URL('../src/app/bpm-feed.ts', import.meta.url), 'utf8');
-  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const feedSource = readFileSync(new URL('../src/app/bpm-feed.ts', import.meta.url), 'utf8');
+  const code = feedSource.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(code, /localStorage\s*\./);
   assert.match(code, /lsGet\(STORE\)/);
   assert.match(code, /lsSet\(STORE, flow\)/);
@@ -48,30 +48,30 @@ test('bpm-feed.ts reads and writes its key only through lsGet and lsSet', () => 
  */
 function guardTab(disk) {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const src = html.match(/<script>\s*(\(function \(\) \{\s*var ls, ss, P = Storage\.prototype[\s\S]*?)<\/script>/)[1];
+  const guardSource = html.match(/<script>\s*(\(function \(\) \{\s*var ls, ss, P = Storage\.prototype[\s\S]*?)<\/script>/)[1];
   class Storage {
-    constructor(m) { this.m = m; }
-    getItem(k) { return this.m.has(String(k)) ? this.m.get(String(k)) : null; }
-    setItem(k, v) { this.m.set(String(k), String(v)); }
-    removeItem(k) { this.m.delete(String(k)); }
-    key(i) { return [...this.m.keys()][i] ?? null; }
-    clear() { this.m.clear(); }
-    get length() { return this.m.size; }
+    constructor(entries) { this.entries = entries; }
+    getItem(key) { return this.entries.has(String(key)) ? this.entries.get(String(key)) : null; }
+    setItem(key, value) { this.entries.set(String(key), String(value)); }
+    removeItem(key) { this.entries.delete(String(key)); }
+    key(position) { return [...this.entries.keys()][position] ?? null; }
+    clear() { this.entries.clear(); }
+    get length() { return this.entries.size; }
   }
   const window = { localStorage: new Storage(disk), sessionStorage: new Storage(new Map()) };
-  new Function('window', 'Storage', src)(window, Storage);
+  new Function('window', 'Storage', guardSource)(window, Storage);
   return window;
 }
 
 test('unanswered: nothing written is kept on the disk, an older visit is read but not wiped (#172)', () => {
   const disk = new Map([['xtm.old', '1']]);
-  const w = guardTab(disk);
-  assert.equal(w.localStorage.getItem('xtm.old'), '1');
-  w.localStorage.setItem('xtm.hoverLens', '1');
-  w.localStorage.setItem('xtm.logic.prog', 'p');
-  w.localStorage.removeItem('xtm.old');
-  assert.equal(w.localStorage.getItem('xtm.hoverLens'), '1');
-  assert.equal(w.localStorage.getItem('xtm.old'), null);
+  const guarded = guardTab(disk);
+  assert.equal(guarded.localStorage.getItem('xtm.old'), '1');
+  guarded.localStorage.setItem('xtm.hoverLens', '1');
+  guarded.localStorage.setItem('xtm.logic.prog', 'p');
+  guarded.localStorage.removeItem('xtm.old');
+  assert.equal(guarded.localStorage.getItem('xtm.hoverLens'), '1');
+  assert.equal(guarded.localStorage.getItem('xtm.old'), null);
   assert.deepEqual([...disk.keys()].sort(), ['xtm.logic.prog', 'xtm.old']);
   const next = guardTab(disk); // next day: a new session
   assert.equal(next.localStorage.getItem('xtm.hoverLens'), null);
@@ -79,17 +79,17 @@ test('unanswered: nothing written is kept on the disk, an older visit is read bu
 
 test('ALLOW MEMORY moves only the guarded keys back; SESSION ONLY moves off the disk', () => {
   const disk = new Map([['xtm.old', '1'], ['xtm.gone', 'g']]);
-  const w = guardTab(disk);
-  w.sessionStorage.setItem('xtm.reloadedForBuild', 'x'); // the page's own session key
-  w.localStorage.setItem('xtm.zoom', 'z');
-  w.localStorage.removeItem('xtm.gone');
+  const guarded = guardTab(disk);
+  guarded.sessionStorage.setItem('xtm.reloadedForBuild', 'x'); // the page's own session key
+  guarded.localStorage.setItem('xtm.zoom', 'z');
+  guarded.localStorage.removeItem('xtm.gone');
   disk.set('wbs_storage_consent', 'allowed');
-  w.wbsSessionOnly(false);
+  guarded.wbsSessionOnly(false);
   assert.deepEqual(Object.fromEntries(disk), { 'xtm.old': '1', 'xtm.zoom': 'z', wbs_storage_consent: 'allowed' });
-  w.localStorage.setItem('xtm.after', 'a');
+  guarded.localStorage.setItem('xtm.after', 'a');
   assert.equal(disk.get('xtm.after'), 'a');
   disk.set('wbs_storage_consent', 'session_only');
-  const s = guardTab(disk);
-  assert.equal(s.localStorage.getItem('xtm.zoom'), 'z');
+  const nextTab = guardTab(disk);
+  assert.equal(nextTab.localStorage.getItem('xtm.zoom'), 'z');
   assert.deepEqual([...disk.keys()], ['wbs_storage_consent']);
 });
