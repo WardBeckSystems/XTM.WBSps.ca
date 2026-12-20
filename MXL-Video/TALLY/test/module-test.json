@@ -1,0 +1,32 @@
+{
+  "look": "mxl",
+  "address": "vbtally/mxl",
+  "views": [
+    {
+      "view": "vbtally",
+      "stage": "vbtallyStage",
+      "minModules": 9,
+      "models": [
+        "X738",
+        "X739"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-tally"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/tally",
+      "keys": [
+        "mode",
+        "map",
+        "sources",
+        "lamps",
+        "dests"
+      ]
+    }
+  ]
+}

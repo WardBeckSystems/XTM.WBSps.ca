@@ -1,0 +1,30 @@
+{
+  "look": "mxl",
+  "address": "vbvmeasure/mxl",
+  "views": [
+    {
+      "view": "vbvmeasure",
+      "stage": "vbvmeasureStage",
+      "minModules": 2,
+      "models": [
+        "X775",
+        "X776"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-vmeasure"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/vmeasure",
+      "keys": [
+        "sources",
+        "meter",
+        "scope"
+      ]
+    }
+  ]
+}

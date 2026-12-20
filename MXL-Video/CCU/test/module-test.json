@@ -1,0 +1,31 @@
+{
+  "look": "mxl",
+  "address": "vbccu/mxl",
+  "views": [
+    {
+      "view": "vbccu",
+      "stage": "vbccuStage",
+      "minModules": 4,
+      "models": [
+        "X720",
+        "X721",
+        "X722",
+        "X723"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-ccu"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/ccu",
+      "keys": [
+        "rcps",
+        "cams"
+      ]
+    }
+  ]
+}

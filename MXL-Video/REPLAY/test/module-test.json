@@ -1,0 +1,49 @@
+{
+  "look": "mxl",
+  "address": "vbreplay/mxl",
+  "views": [
+    {
+      "view": "vbreplay",
+      "stage": "vbreplayStage",
+      "minModules": 3,
+      "models": [
+        "X750",
+        "X751",
+        "X752"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-replay"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/x-replay",
+      "keys": [
+        "link",
+        "channel",
+        "channels",
+        "angle",
+        "speed",
+        "position"
+      ]
+    },
+    {
+      "path": "/api/x-iso",
+      "keys": [
+        "link",
+        "cameras"
+      ]
+    },
+    {
+      "path": "/api/x-clips",
+      "keys": [
+        "link",
+        "clips",
+        "playlists"
+      ]
+    }
+  ]
+}

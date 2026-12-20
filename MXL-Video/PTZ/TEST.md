@@ -15,11 +15,12 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Links | Each link in the Markdown files of this folder goes to a file that git tracks, and each `#anchor` goes to a heading |
 | `cargo test -p wbs-ptz` | Against the VISCA simulator (`ptz-sim`) on 127.0.0.1: the camera list and a move that turns the head, release stops within 100 ms, the 1 s deadman, latest-wins speed, RATE, the lens and AUTO IRIS, PED / DOLLY only where the head has them, store → move → recall flies back, PATH, LOOK-AT, the subnet scan, Pelco-D over TCP, FreeD read-back, select / tally / names. The NMOS IS-04 video senders as cameras (a mock rack: video only, the node's host, a camera matched by flow then host, add and link). Every IS-12 parameter reads a value; a camera past 8 gets its eleven parameters when it comes. |
 | `node tools/check-wbs-whole.mjs` | The camera names (`xtm.ptz.names`, STATEBASE) go into the whole-console `.WBS` (scribble) and come back; the Tap's `ptz.json` rides in its `tap` section |
-| `GET /api/ptz`, `/api/ptz/cameras`, `/api/ptz/nmos` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys |
+| Browser | The headless XTM opens at `#vbptz/mxl` (`"look": "mxl"`: the video buckets close in any other look). The page must wear the MXL look; the VIDEO key `vbptz` shows the stage `#vbptzStage` with X710 … X714, and no part spilling out of its module. The page never reaches the Tap (house rule): X710 says NO TAP, X711 and X713 NO CAMERA |
+| Golden (`--golden`) | Each showing module's model, number of keys, lit keys and dot-matrix text, taken twice 1 s apart, against [test/golden/vbptz.json](test/golden/vbptz.json) |
+| `GET /api/ptz`, `/api/ptz/cameras`, `/api/ptz/nmos` (only when the Tap answers on :8467) | 200 JSON replies with the listed keys (`/api/ptz/nmos` answers 404 from a Tap built before Tap 28c23ec) |
 
-No headless view check yet: the VIDEO footer shows only in the MXL look (and Like.audio), and the headless page opens
-the XTM in its default look, where the video buckets step back to ROUTER (`src/app/video-buckets.ts`). The faces are
-checked by hand below until `tools/module-test.mjs` can open a view in a given look.
+The face against its stored snapshot only: `node tools/module-test.mjs MXL-Video/PTZ --no-rust --no-api --golden`; a
+meant change of the face: the same with `--bless`, committed with the change.
 
 Exit 0: each check passed or was skipped. A failure shows the reason below the summary table.
 

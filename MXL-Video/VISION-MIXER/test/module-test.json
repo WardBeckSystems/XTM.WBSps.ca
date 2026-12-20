@@ -1,0 +1,40 @@
+{
+  "look": "mxl",
+  "address": "vbvmix/mxl",
+  "views": [
+    {
+      "view": "vbvmix",
+      "stage": "vbvmixStage",
+      "minModules": 7,
+      "models": [
+        "X730",
+        "X731",
+        "X732",
+        "X733",
+        "X734",
+        "X735",
+        "X736"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-vmix"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/vmix",
+      "keys": [
+        "online",
+        "sources",
+        "pgm",
+        "pvw",
+        "trans",
+        "keyers",
+        "dsks",
+        "auxes"
+      ]
+    }
+  ]
+}

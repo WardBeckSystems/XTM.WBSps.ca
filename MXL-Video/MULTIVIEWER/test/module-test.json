@@ -1,0 +1,32 @@
+{
+  "look": "mxl",
+  "address": "vbmv/mxl",
+  "views": [
+    {
+      "view": "vbmv",
+      "stage": "vbmvStage",
+      "minModules": 3,
+      "models": [
+        "X745",
+        "X746",
+        "X747"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-mv"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/mv",
+      "keys": [
+        "layouts",
+        "layout",
+        "tiles",
+        "tsl"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "look": "mxl",
+  "address": "vbtsig/mxl",
+  "views": [
+    {
+      "view": "vbtsig",
+      "stage": "vbtsigStage",
+      "minModules": 4,
+      "models": [
+        "X765",
+        "X766",
+        "X767",
+        "X768"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-tsig"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/tsig",
+      "keys": [
+        "links",
+        "tsg",
+        "player",
+        "avgen",
+        "patterns"
+      ]
+    }
+  ]
+}

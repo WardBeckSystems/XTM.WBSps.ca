@@ -1,0 +1,31 @@
+{
+  "look": "mxl",
+  "address": "vbgfx/mxl",
+  "views": [
+    {
+      "view": "vbgfx",
+      "stage": "vbgfxStage",
+      "minModules": 3,
+      "models": [
+        "X770",
+        "X771",
+        "X772"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-gfx"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/gfx",
+      "keys": [
+        "cg",
+        "clock",
+        "prompter"
+      ]
+    }
+  ]
+}

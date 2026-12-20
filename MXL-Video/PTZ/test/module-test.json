@@ -1,4 +1,9 @@
 {
+  "look": "mxl",
+  "address": "vbptz/mxl",
+  "views": [
+    {"view": "vbptz", "stage": "vbptzStage", "minModules": 5, "models": ["X710", "X711", "X712", "X713", "X714"]}
+  ],
   "rust": {"crates": ["wbs-ptz"]},
   "checks": ["node tools/check-wbs-whole.mjs"],
   "api": [

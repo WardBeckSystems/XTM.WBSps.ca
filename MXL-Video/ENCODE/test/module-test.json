@@ -1,0 +1,50 @@
+{
+  "look": "mxl",
+  "address": "vbencode/mxl",
+  "views": [
+    {
+      "view": "vbencode",
+      "stage": "vbencodeStage",
+      "minModules": 3,
+      "models": [
+        "X755",
+        "X756",
+        "X757"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-encode"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/x-encoder",
+      "keys": [
+        "link",
+        "dests",
+        "state",
+        "on_air"
+      ]
+    },
+    {
+      "path": "/api/x-monitor-out",
+      "keys": [
+        "link",
+        "channel",
+        "channels",
+        "sources"
+      ]
+    },
+    {
+      "path": "/api/x-record",
+      "keys": [
+        "link",
+        "recording",
+        "timecode",
+        "scenes"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "view": "vbvmix",
+  "modules": [
+    {
+      "model": "X730",
+      "keys": 25,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "X731",
+      "keys": 18,
+      "lit": [],
+      "dm": [
+        "NO TAP",
+        "[\"          \",0,0,1,\"#ff3b2f\",\"rgba(255, 255, 255, 0.055)\",1.25,0.3]",
+        "[\"NO TAP - CLICK HERE TO DOWNLOAD THE LINUX TAP   NO TAP - CLICK HERE TO DOWNLOAD THE LINUX TAP\",0,0,1,\"#ff3b2f\",\"transparent\",1.25,0.3]"
+      ]
+    },
+    {
+      "model": "X732",
+      "keys": 18,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "X733",
+      "keys": 12,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "X734",
+      "keys": 18,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "X735",
+      "keys": 23,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "X736",
+      "keys": 7,
+      "lit": [],
+      "dm": []
+    }
+  ]
+}

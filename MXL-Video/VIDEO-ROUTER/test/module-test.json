@@ -1,0 +1,41 @@
+{
+  "look": "mxl",
+  "address": "vbvrouter/mxl",
+  "views": [
+    {
+      "view": "vbvrouter",
+      "stage": "vbvrouterStage",
+      "minModules": 3,
+      "models": [
+        "X740",
+        "X741",
+        "X742"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-vrouter"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/vrouter",
+      "keys": [
+        "dest",
+        "source",
+        "dests",
+        "sources",
+        "salvos"
+      ]
+    },
+    {
+      "path": "/api/vrouter/fabric",
+      "keys": [
+        "agent",
+        "ok",
+        "rows"
+      ]
+    }
+  ]
+}

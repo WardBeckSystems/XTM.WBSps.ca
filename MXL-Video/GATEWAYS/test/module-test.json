@@ -1,0 +1,34 @@
+{
+  "look": "mxl",
+  "address": "vbgateways/mxl",
+  "views": [
+    {
+      "view": "vbgateways",
+      "stage": "vbgatewaysStage",
+      "minModules": 4,
+      "models": [
+        "X760",
+        "X761",
+        "X762",
+        "X763"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-gateways"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/gateways",
+      "keys": [
+        "links",
+        "st2110",
+        "srt",
+        "sdi",
+        "intercom"
+      ]
+    }
+  ]
+}

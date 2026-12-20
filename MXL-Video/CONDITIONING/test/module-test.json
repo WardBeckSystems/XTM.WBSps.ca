@@ -1,0 +1,32 @@
+{
+  "look": "mxl",
+  "address": "vbconditioning/mxl",
+  "views": [
+    {
+      "view": "vbconditioning",
+      "stage": "vbconditioningStage",
+      "minModules": 3,
+      "models": [
+        "X725",
+        "X726",
+        "X727"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-conditioning"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/conditioning",
+      "keys": [
+        "fs",
+        "cc",
+        "frc",
+        "links"
+      ]
+    }
+  ]
+}

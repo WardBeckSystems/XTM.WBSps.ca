@@ -1,0 +1,33 @@
+{
+  "look": "mxl",
+  "address": "vblighting/mxl",
+  "views": [
+    {
+      "view": "vblighting",
+      "stage": "vblightingStage",
+      "minModules": 3,
+      "models": [
+        "X780",
+        "X781",
+        "X782"
+      ]
+    }
+  ],
+  "rust": {
+    "crates": [
+      "wbs-x-lighting"
+    ]
+  },
+  "api": [
+    {
+      "path": "/api/lighting",
+      "keys": [
+        "scenes",
+        "live",
+        "armed",
+        "fade_s",
+        "master"
+      ]
+    }
+  ]
+}
