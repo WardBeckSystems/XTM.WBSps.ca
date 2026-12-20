@@ -3,11 +3,11 @@
 /**
  * check-clock-popup.mjs: checks that the clock window connects its keys once (#94).
  *
- *   sweep   after `init()` at start and the first open, and after 4 opens, one click on SWEEP changes the label once
+ *   sweep   after `initialise()` at start and the first open, and after 4 opens, one click on SWEEP changes the label once
  *   close   one click on the close key closes the window, and the next open shows it again
  *   new     a new overlay (the old one removed) gets its listeners
  *
- * Why: `init()` runs at start and at each open. Before #94, each run added a second set of listeners, so one click on
+ * Why: `initialise()` runs at start and at each open. Before #94, each run added a second set of listeners, so one click on
  * SWEEP toggled twice and the mode did not change. Runs src/time/clock-popup.ts in jsdom.
  *
  * Usage: node tools/check-clock-popup.mjs   Exit 1 on any fault.
@@ -39,8 +39,8 @@ const sweepTwice = (when) => {
   check(mode() === 'SWEEP', `sweep ${when}: second click gives SWEEP (is ${mode()})`);
 };
 
-// sweep: `init()` at start, then the first open (2 runs of `init()`), then 3 more opens (an odd count hid the fault)
-controller.init();
+// sweep: `initialise()` at start, then the first open (2 runs of `initialise()`), then 3 more opens (an odd count hid the fault)
+controller.initialise();
 controller.open();
 sweepTwice('after the first open');
 for (let round = 0; round < 3; round++) { controller.close(); controller.open(); }

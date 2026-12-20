@@ -85,7 +85,7 @@ export class XtmAudioEngine {
   inputGainNode: GainNode | null = null;
   /** The stereo entry of the sources into the 5.1 bus (inputGainNode). A multichannel source connects to the bus itself. */
   stereoInNode: GainNode | null = null;
-  inputTrimDb: number = 0; // -24 decibels to +24 decibels
+  inputTrimDecibels: number = 0; // -24 decibels to +24 decibels
   hpfNode: BiquadFilterNode | null = null;
   hpfEnabled: boolean = false;
 
@@ -95,7 +95,7 @@ export class XtmAudioEngine {
   monitorVolume: number = 0.8;
   /** Cue / headphones: a second output, which plays into the hardware 2 bus of the Tap (setCue). */
   cueGainNode: GainNode | null = null;
-  cueEl: HTMLAudioElement | null = null;
+  cueElement: HTMLAudioElement | null = null;
 
   // Splitter and processor.
   splitterNode: ChannelSplitterNode | null = null;
@@ -128,14 +128,14 @@ export class XtmAudioEngine {
   phaseState: PhaseCorrelationState = createPhaseState();
 
   // The reference level of the calibration.
-  refLevelDb: number = 4; // default +4 dBu
-  isRefDigital: boolean = false;
+  referenceLevelDecibels: number = 4; // default +4 dBu
+  isReferenceDigital: boolean = false;
   domain: 'analog' | 'digital' = 'analog'; // 'analog' (+4 dBu = 0 VU) or 'digital' (-20 dBFS = 0 VU)
 
   // The loudness state (ITU-R BS.1770 / EBU (European Broadcasting Union) R128).
   lufsState: LufsState = createLufsState();
   // The true peak interpolators of the JavaScript path (BS.1770-4 Annex 2, issue #116).
-  tpState: [TruePeakState, TruePeakState] = [createTruePeakState(), createTruePeakState()];
+  truePeakState: [TruePeakState, TruePeakState] = [createTruePeakState(), createTruePeakState()];
   // The meter values now. The views read them in each animation frame.
   currentLevels: CurrentLevelsState = createCurrentLevels();
 

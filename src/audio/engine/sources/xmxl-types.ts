@@ -9,7 +9,7 @@
  */
 
 /** One flow of a found instance. Why: the device list and the data tab show the flows and their format. */
-export interface XmxlFlowInfo {
+export interface XmxlFlowInformation {
   flowId: string;
   label: string;
   mediaType: string;
@@ -19,8 +19,8 @@ export interface XmxlFlowInfo {
   quantum: number;
   writeHead?: number;
   writeSeq?: number;
-  taiTimestampNs?: number;
-  shmPath?: string;
+  taiTimestampNanoseconds?: number;
+  sharedMemoryPath?: string;
   overrunCount?: number;
   underrunCount?: number;
   /** True when a writer holds the flow (MXL: a lock on its data file). */
@@ -35,7 +35,7 @@ export interface XmxlInstance {
   baseUrl: string;
   domainId?: string;
   domainLabel?: string;
-  flows: XmxlFlowInfo[];
+  flows: XmxlFlowInformation[];
   activeSource?: string;
   status: 'online' | 'degraded' | 'offline';
   latencyMs: number;

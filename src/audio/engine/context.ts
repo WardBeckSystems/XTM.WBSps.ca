@@ -44,11 +44,11 @@ export function tuneMeterRate(engine: XtmAudioEngine): void {
   calculateCoefficients(engine);
   const rate = meterRate(engine);
   if (rate && engine.wasmDsp.ready) {
-    engine.wasmDsp.init(rate, engine.refLevelDb, engine.peakSensTrim);
+    engine.wasmDsp.initialise(rate, engine.referenceLevelDecibels, engine.peakSensTrim);
     // Set the reference again WITH its digital/analog flag. Without the flag, a digital -18 decibels-full-scale reference was
     // read as analog decibels-unloaded after each source change. This added about 22 decibels of gain, and the needles stayed at
     // full scale until the user touched SENS.
-    engine.wasmDsp.setRefLevel(engine.refLevelDb, engine.isRefDigital);
+    engine.wasmDsp.setReferenceLevel(engine.referenceLevelDecibels, engine.isReferenceDigital);
     engine.wasmDsp.setPeakTrim(engine.peakSensTrim);
   }
 }

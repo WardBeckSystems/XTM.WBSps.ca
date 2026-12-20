@@ -66,18 +66,18 @@ export async function setCue(engine: XtmAudioEngine, enabled: boolean): Promise<
   if (!audioContext || !cueGain) return false;
   if (!enabled) {
     cueGain.gain.setValueAtTime(0, audioContext.currentTime);
-    engine.cueEl?.pause();
+    engine.cueElement?.pause();
     return true;
   }
   resumeAudio(audioContext);
-  if (!engine.cueEl) {
+  if (!engine.cueElement) {
     const destination = audioContext.createMediaStreamDestination();
     cueGain.connect(destination);
     const cueAudio = new Audio();
     cueAudio.srcObject = destination.stream;
-    engine.cueEl = cueAudio;
+    engine.cueElement = cueAudio;
   }
-  const cueElement = engine.cueEl as HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> };
+  const cueElement = engine.cueElement as HTMLAudioElement & { setSinkId?: (id: string) => Promise<void> };
   try {
     const outputs = (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === 'audiooutput');
     const cueOutput = outputs.find((device) => CUE_SINK.test(device.label));

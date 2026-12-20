@@ -21,13 +21,13 @@ export const HIGH_PASS_OFF_HERTZ = 5;
 
 /** Sets the input trim (-24 decibels to +24 decibels) and applies it. Why: the trim in the drawer and a profile. */
 export function setInputTrim(engine: XtmAudioEngine, decibels: number): void {
-  engine.inputTrimDb = decibels;
+  engine.inputTrimDecibels = decibels;
   updateInputGain(engine);
 }
 /** Applies the input trim to the gain node. It does nothing without the node. Why: the graph is made again after a source change. */
 export function updateInputGain(engine: XtmAudioEngine): void {
   if (!engine.inputGainNode || !engine.ctx) return;
-  const gainValue = Math.pow(10, engine.inputTrimDb / 20);
+  const gainValue = Math.pow(10, engine.inputTrimDecibels / 20);
   engine.inputGainNode.gain.setValueAtTime(gainValue, engine.ctx.currentTime);
 }
 /** Sets the sub-audible high-pass filter (HPO = out, HPI = in) and applies it. Why: the HP key of the meter. */

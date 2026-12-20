@@ -35,7 +35,7 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
   let peakLeft = false, peakRight = false;
   let largestLeft = 0, largestRight = 0, largestSum = 0, largestDifference = 0;
   let largestTruePeakLeft = 0, largestTruePeakRight = 0;
-  const truePeakLeft = engine.tpState[0], truePeakRight = engine.tpState[1];
+  const truePeakLeft = engine.truePeakState[0], truePeakRight = engine.truePeakState[1];
   let weightedSumOfSquaresLeft = 0, weightedSumOfSquaresRight = 0;
   let rawSumOfSquaresLeft = 0, rawSumOfSquaresRight = 0;
 

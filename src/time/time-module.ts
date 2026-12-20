@@ -15,24 +15,24 @@ import { ntpService } from './ntp-service';
 /** The timer of the footer time (1 s). Why: a second initialise stops the first timer. */
 let footerTimer: any = null;
 
-/** Gives the local time as HH:MM:SS. Why: the footer and the timeline show it. */
-function formatFooterTime(d: Date = new Date()): string {
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  const ss = String(d.getSeconds()).padStart(2, '0');
-  return `${hh}:${mm}:${ss}`;
+/** Gives the local time as hours:minutes:seconds. Why: the footer and the timeline show it. */
+function formatFooterTime(date: Date = new Date()): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const ss = String(date.getSeconds()).padStart(2, '0');
+  return `${hours}:${minutes}:${ss}`;
 }
 
 /** Writes the local time into the timeline NOW text and the footer time. Why: the timer calls it each second. */
 export function updateFooterClock(): void {
-  const timeStr = formatFooterTime();
-  const timelineEl = document.getElementById('timelineNowTimeText');
-  if (timelineEl) {
-    timelineEl.textContent = timeStr;
+  const timeText = formatFooterTime();
+  const timelineElement = document.getElementById('timelineNowTimeText');
+  if (timelineElement) {
+    timelineElement.textContent = timeText;
   }
-  const footerEl = document.getElementById('footerCurrentTime');
-  if (footerEl) {
-    footerEl.textContent = timeStr;
+  const footerElement = document.getElementById('footerCurrentTime');
+  if (footerElement) {
+    footerElement.textContent = timeText;
   }
 }
 
@@ -56,32 +56,32 @@ export function toggleClockModal(): void {
  *
  * Why: the app calls it once at start. It also puts window.xtmClock and window.xtmNtp for the console.
  */
-export function initTimeModule(ctx?: AppContext): void {
-  clockModalController.init();
+export function initTimeModule(appContext?: AppContext): void {
+  clockModalController.initialise();
   ntpService.startAutoSync(45000);
 
   // The NOW time key on the dBFS scope: check the time and open the clock.
-  const btnTimelineNow = document.getElementById('btnTimelineNowTime');
-  if (btnTimelineNow) {
-    btnTimelineNow.addEventListener('click', (e) => {
-      e.stopPropagation();
+  const timelineNowButton = document.getElementById('btnTimelineNowTime');
+  if (timelineNowButton) {
+    timelineNowButton.addEventListener('click', (clickEvent) => {
+      clickEvent.stopPropagation();
       ntpService.syncNow();
       openClockModal();
     });
   }
 
   // The footer time elements, when they are on the page.
-  const btnCurrentTime = document.getElementById('btnCurrentTime');
-  if (btnCurrentTime) {
-    btnCurrentTime.addEventListener('click', (e) => {
-      e.stopPropagation();
+  const currentTimeButton = document.getElementById('btnCurrentTime');
+  if (currentTimeButton) {
+    currentTimeButton.addEventListener('click', (clickEvent) => {
+      clickEvent.stopPropagation();
       openClockModal();
     });
   }
-  const footerEl = document.getElementById('footerCurrentTime');
-  if (footerEl) {
-    footerEl.addEventListener('click', (e) => {
-      e.stopPropagation();
+  const footerElement = document.getElementById('footerCurrentTime');
+  if (footerElement) {
+    footerElement.addEventListener('click', (clickEvent) => {
+      clickEvent.stopPropagation();
       openClockModal();
     });
   }
@@ -97,11 +97,11 @@ export function initTimeModule(ctx?: AppContext): void {
   });
 
   // Escape closes the clock. T opens or closes it. Keys typed into a field are ignored.
-  window.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (['INPUT', 'SELECT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
-    if (e.key === 'Escape') {
+  window.addEventListener('keydown', (clickEvent: KeyboardEvent) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes((clickEvent.target as HTMLElement)?.tagName)) return;
+    if (clickEvent.key === 'Escape') {
       closeClockModal();
-    } else if (e.key.toUpperCase() === 'T' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    } else if (clickEvent.key.toUpperCase() === 'T' && !clickEvent.ctrlKey && !clickEvent.metaKey && !clickEvent.altKey) {
       toggleClockModal();
     }
   });
@@ -109,16 +109,16 @@ export function initTimeModule(ctx?: AppContext): void {
   // A click on the time axis of the dBFS scope opens the clock.
   const dbfsStage = document.getElementById('dbfsStage');
   if (dbfsStage) {
-    dbfsStage.addEventListener('click', (e: MouseEvent) => {
-      const rect = dbfsStage.getBoundingClientRect();
-      const clickY = e.clientY - rect.top;
-      const clickX = e.clientX - rect.left;
-      const h = rect.height;
-      const w = rect.width;
+    dbfsStage.addEventListener('click', (clickEvent: MouseEvent) => {
+      const stageBox = dbfsStage.getBoundingClientRect();
+      const clickVertical = clickEvent.clientY - stageBox.top;
+      const clickHorizontal = clickEvent.clientX - stageBox.left;
+      const stageHeight = stageBox.height;
+      const stageWidth = stageBox.width;
 
       // The time axis is at the bottom. Open the clock for a click in the bottom 40 pixels,
       // or in the bottom-right corner (100 pixels × 60 pixels) that shows the time now.
-      if (clickY >= h - 40 || (clickX >= w - 100 && clickY >= h - 60)) {
+      if (clickVertical >= stageHeight - 40 || (clickHorizontal >= stageWidth - 100 && clickVertical >= stageHeight - 60)) {
         openClockModal();
       }
     });

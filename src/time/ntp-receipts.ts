@@ -30,13 +30,13 @@ const NRC_NAMES: Record<string, string> = {
  *
  * Why: the Tap gives the offset, the delay and the jitter as chrony writes them.
  */
-export function durationMs(s: unknown): number | null {
-  if (typeof s === 'number' && isFinite(s)) return s;
-  if (typeof s !== 'string') return null;
-  const m = /^\s*([+-]?\d+(?:\.\d+)?)\s*(ns|us|µs|ms|s)\s*$/.exec(s);
-  if (!m) return null;
-  const k = m[2] === 'ns' ? 1e-6 : m[2] === 'us' || m[2] === 'µs' ? 1e-3 : m[2] === 'ms' ? 1 : 1000;
-  return Number(m[1]) * k;
+export function durationMilliseconds(text: unknown): number | null {
+  if (typeof text === 'number' && isFinite(text)) return text;
+  if (typeof text !== 'string') return null;
+  const match = /^\s*([+-]?\d+(?:\.\d+)?)\s*(ns|us|µs|ms|s)\s*$/.exec(text);
+  if (!match) return null;
+  const scale = match[2] === 'ns' ? 1e-6 : match[2] === 'us' || match[2] === 'µs' ? 1e-3 : match[2] === 'ms' ? 1 : 1000;
+  return Number(match[1]) * scale;
 }
 
 /**
@@ -49,9 +49,9 @@ export function nrcHostOf(server: string, nrcServers: unknown): string | null {
     if (server.includes(host)) return host;
   }
   if (!Array.isArray(nrcServers)) return null;
-  for (const s of nrcServers) {
-    const addrs: unknown[] = Array.isArray(s?.addresses) ? s.addresses : [];
-    if (typeof s?.name === 'string' && addrs.some(a => typeof a === 'string' && server.includes(a))) return s.name;
+  for (const nrcServer of nrcServers) {
+    const addresses: unknown[] = Array.isArray(nrcServer?.addresses) ? nrcServer.addresses : [];
+    if (typeof nrcServer?.name === 'string' && addresses.some(address => typeof address === 'string' && server.includes(address))) return nrcServer.name;
   }
   return null;
 }
@@ -64,35 +64,35 @@ export function nrcHostOf(server: string, nrcServers: unknown): string | null {
 export function tapReceipts(api: any): NtpReceipt[] {
   const list: any[] = Array.isArray(api?.receipts) ? api.receipts : [];
   const out: NtpReceipt[] = [];
-  for (const r of list) {
-    const t = Number(r?.t);
-    const server = typeof r?.server === 'string' ? r.server : '';
-    if (!isFinite(t) || t <= 0 || !server) continue;
-    const ms = Math.round(t * 1000);
+  for (const row of list) {
+    const seconds = Number(row?.t);
+    const server = typeof row?.server === 'string' ? row.server : '';
+    if (!isFinite(seconds) || seconds <= 0 || !server) continue;
+    const milliseconds = Math.round(seconds * 1000);
     const nrc = nrcHostOf(server, api?.nrc_servers);
     const address = server.split(' ')[0];
     const refid = api?.probes?.[address]?.refid;
-    const stratum = Number(r.stratum);
+    const stratum = Number(row.stratum);
     out.push({
-      id: `${server}@${ms}`,
-      timestamp: ms,
+      id: `${server}@${milliseconds}`,
+      timestamp: milliseconds,
       server,
       serverName: nrc ? NRC_NAMES[nrc] ?? nrc : server,
       nrc: nrc !== null,
-      stratum: isFinite(stratum) && r.stratum !== null && r.stratum !== '' ? stratum : null,
+      stratum: isFinite(stratum) && row.stratum !== null && row.stratum !== '' ? stratum : null,
       referenceId: typeof refid === 'string' ? refid : null,
-      offsetMs: durationMs(r.offset),
-      roundTripDelayMs: durationMs(r.delay),
-      jitterMs: durationMs(r.jitter),
+      offsetMs: durationMilliseconds(row.offset),
+      roundTripDelayMs: durationMilliseconds(row.delay),
+      jitterMs: durationMilliseconds(row.jitter),
       precision: 'chrony',
       protocol: 'NTP, by chrony on the Tap',
-      status: r.synchronized === true ? 'LOCKED' : 'UNSYNCED',
-      isoUtc: new Date(ms).toISOString(),
-      isoLocal: new Date(ms).toString(),
+      status: row.synchronized === true ? 'LOCKED' : 'UNSYNCED',
+      isoUtc: new Date(milliseconds).toISOString(),
+      isoLocal: new Date(milliseconds).toString(),
       syncSource: 'tap',
     });
   }
-  return out.sort((a, b) => a.timestamp - b.timestamp);
+  return out.sort((first, second) => first.timestamp - second.timestamp);
 }
 
 /**
@@ -102,13 +102,13 @@ export function tapReceipts(api: any): NtpReceipt[] {
  * Why: with no Tap, the page's own web server is the only clock the page can ask. The receipt says so: the page host,
  * COARSE, 1 s steps.
  */
-export function httpDateReceipt(host: string, t1: number, t4: number, serverEpoch: number): NtpReceipt {
-  const rtt = Math.max(0, t4 - t1);
+export function httpDateReceipt(host: string, sentAt: number, receivedAt: number, serverEpoch: number): NtpReceipt {
+  const rtt = Math.max(0, receivedAt - sentAt);
   // The Date header drops the milliseconds: the server time is within [serverEpoch, serverEpoch + 1000). Take the middle.
-  const offset = serverEpoch + 500 - (t1 + rtt / 2);
+  const offset = serverEpoch + 500 - (sentAt + rtt / 2);
   return {
-    id: `${host}@${t4}`,
-    timestamp: t4,
+    id: `${host}@${receivedAt}`,
+    timestamp: receivedAt,
     server: host,
     serverName: "This page's web server",
     nrc: false,
@@ -120,9 +120,9 @@ export function httpDateReceipt(host: string, t1: number, t4: number, serverEpoc
     precision: '±500 ms',
     protocol: 'HTTP Date header (1 s)',
     status: 'COARSE',
-    isoUtc: new Date(t4).toISOString(),
-    isoLocal: new Date(t4).toString(),
-    ledger: { t1ClientTx: t1, t2ServerRx: serverEpoch, t3ServerTx: serverEpoch, t4ClientRx: t4 },
+    isoUtc: new Date(receivedAt).toISOString(),
+    isoLocal: new Date(receivedAt).toString(),
+    ledger: { t1ClientTx: sentAt, t2ServerRx: serverEpoch, t3ServerTx: serverEpoch, t4ClientRx: receivedAt },
     syncSource: 'http-date',
   };
 }

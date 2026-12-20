@@ -10,14 +10,14 @@
  * Used by: xmxl-probe.ts.
  */
 
-import type { XmxlFlowInfo } from './xmxl-types';
+import type { XmxlFlowInformation } from './xmxl-types';
 
 /**
  * Makes one MXL audio flow. A channel count or a rate of 0 means that the container did not report it.
  *
  * Why: both containers give flows with the same buffer fields; only the id, the label and the format change.
  */
-function mxlFlow(flowId: string, name: string, channels: number, rate: number): XmxlFlowInfo {
+function mxlFlow(flowId: string, name: string, channels: number, rate: number): XmxlFlowInformation {
   const fmt = [channels > 0 ? `${channels}ch` : '', rate > 0 ? `@ ${rate}Hz` : ''].filter(Boolean).join(' ');
   return {
     flowId,
@@ -36,15 +36,15 @@ function mxlFlow(flowId: string, name: string, channels: number, rate: number): 
  *
  * Why: the generator names its flows by UUID (Universally Unique Identifier) in /pipeline/status; the flow ids must be those UUIDs.
  */
-export function generatorFlows(status: any): XmxlFlowInfo[] {
+export function generatorFlows(status: any): XmxlFlowInformation[] {
   const ids = status?.flow_uuids ?? {};
   return Object.keys(ids)
-    .filter((k) => k.startsWith('audio') && typeof ids[k] === 'string' && ids[k])
-    .map((k) => {
-      const part = status?.[k] ?? {};
-      const n = k.replace(/^audio/, '');
-      const name = `Test Audio ${n}${part.pattern ? ` · ${part.pattern}` : ''}`;
-      return mxlFlow(ids[k], name, Number(part.channels) || 0, Number(part.sample_rate) || 0);
+    .filter((key) => key.startsWith('audio') && typeof ids[key] === 'string' && ids[key])
+    .map((key) => {
+      const part = status?.[key] ?? {};
+      const streamNumber = key.replace(/^audio/, '');
+      const name = `Test Audio ${streamNumber}${part.pattern ? ` · ${part.pattern}` : ''}`;
+      return mxlFlow(ids[key], name, Number(part.channels) || 0, Number(part.sample_rate) || 0);
     });
 }
 
@@ -54,11 +54,11 @@ export function generatorFlows(status: any): XmxlFlowInfo[] {
  *
  * Why: the player writes one audio flow for the file it plays; its id is the UUID in /pipeline/status.
  */
-export function playerFlows(status: any): XmxlFlowInfo[] {
+export function playerFlows(status: any): XmxlFlowInformation[] {
   const id = status?.flow_uuids?.audio;
   if (typeof id !== 'string' || !id) return [];
   const streams: any[] = Array.isArray(status?.streams?.streams) ? status.streams.streams : [];
-  const a = streams.find((s) => s?.type === 'audio') ?? {};
+  const audioStream = streams.find((stream) => stream?.type === 'audio') ?? {};
   const name = status?.file ? `Clip audio ${status.file}` : 'Clip audio';
-  return [mxlFlow(id, name, Number(a.channels) || 0, Number(a.sample_rate) || 0)];
+  return [mxlFlow(id, name, Number(audioStream.channels) || 0, Number(audioStream.sample_rate) || 0)];
 }

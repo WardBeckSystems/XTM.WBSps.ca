@@ -25,7 +25,7 @@ import { NMOS_TARGETS, probeNmosFromHost, probeDirectNmos } from './xmxl-nmos';
 import { probeAoipFromHost } from './xmxl-aoip';
 import { servedByTap } from '../../../core/tap-base';
 
-export type { XmxlFlowInfo, XmxlInstance } from './xmxl-types';
+export type { XmxlFlowInformation, XmxlInstance } from './xmxl-types';
 export { fetchMxlWaveform, connectXmxlStream } from './xmxl-live';
 
 /** The instances of the last scan. */
@@ -41,7 +41,7 @@ let isScanning = false;
 /** The ports that answered nothing, and when to try them again. */
 const deadUntil = new Map<number, number>();
 /** The time before a port that answered nothing is probed again (60 s). */
-const DEAD_PORT_RETRY_MS = 60_000;
+const DEAD_PORT_RETRY_MILLISECONDS = 60_000;
 
 /** Gives a copy of the instances of the last scan. Why: the views draw the list. */
 export function getActiveXmxlInstances(): XmxlInstance[] {
@@ -51,11 +51,11 @@ export function getActiveXmxlInstances(): XmxlInstance[] {
 export function getSelectedXmxlInstance(): XmxlInstance | null {
   if (!discoveredInstances.length) return null;
   if (selectedInstanceId) {
-    const found = discoveredInstances.find((i) => i.id === selectedInstanceId);
+    const found = discoveredInstances.find((instance) => instance.id === selectedInstanceId);
     if (found) return found;
   }
   // The default is the Ward-Beck Audio Tap (8467), else the first instance.
-  return discoveredInstances.find((i) => i.port === 8467) || discoveredInstances[0];
+  return discoveredInstances.find((instance) => instance.port === 8467) || discoveredInstances[0];
 }
 /** Selects the instance with the id `id` and tells the listeners. Why: the user selects an instance. */
 export function setSelectedXmxlInstance(id: string): void {
@@ -63,21 +63,21 @@ export function setSelectedXmxlInstance(id: string): void {
   notifyChange();
 }
 /** Calls `cb` now and after each change of the list. Gives the function that stops the calls. Why: the views draw the list again. */
-export function onXmxlInstancesChanged(cb: (instances: XmxlInstance[]) => void): () => void {
-  changeCallbacks.push(cb);
-  cb(getActiveXmxlInstances());
+export function onXmxlInstancesChanged(callback: (instances: XmxlInstance[]) => void): () => void {
+  changeCallbacks.push(callback);
+  callback(getActiveXmxlInstances());
   return () => {
-    changeCallbacks = changeCallbacks.filter((c) => c !== cb);
+    changeCallbacks = changeCallbacks.filter((registered) => registered !== callback);
   };
 }
 /** Calls each listener with the list. A listener that throws does not stop the others. */
 function notifyChange(): void {
   const list = getActiveXmxlInstances();
-  for (const cb of changeCallbacks) {
+  for (const callback of changeCallbacks) {
     try {
-      cb(list);
-    } catch (e) {
-      console.warn('XMXL change callback error:', e);
+      callback(list);
+    } catch (callbackError) {
+      console.warn('XMXL change callback error:', callbackError);
     }
   }
 }
@@ -97,13 +97,13 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
     // TAP (8467).
     const now = Date.now();
     const up = await cbcUp();
-    const probePromises = CANDIDATE_TARGETS.map((t) =>
-      (t.cbc && !up.has(t.cbc)) || (t.port !== 8467 && (deadUntil.get(t.port) ?? 0) > now)
+    const probePromises = CANDIDATE_TARGETS.map((target) =>
+      (target.cbc && !up.has(target.cbc)) || (target.port !== 8467 && (deadUntil.get(target.port) ?? 0) > now)
         ? Promise.resolve(null)
-        : probeTarget(t).then((r) => {
-            if (r) deadUntil.delete(t.port);
-            else deadUntil.set(t.port, Date.now() + DEAD_PORT_RETRY_MS);
-            return r;
+        : probeTarget(target).then((probeResult) => {
+            if (probeResult) deadUntil.delete(target.port);
+            else deadUntil.set(target.port, Date.now() + DEAD_PORT_RETRY_MILLISECONDS);
+            return probeResult;
           }),
     );
     const [probeResults, hostNmos, hostAoip] = await Promise.all([
@@ -117,35 +117,35 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
     const canProbeLan = (typeof location === 'undefined' || location.protocol !== 'https:') && !servedByTap();
     const directNmos = hostNmos.length === 0 && canProbeLan ? await probeDirectNmos(NMOS_TARGETS[0]) : null;
 
-    const validInstances = probeResults.filter((r): r is XmxlInstance => r !== null);
+    const validInstances = probeResults.filter((probeResult): probeResult is XmxlInstance => probeResult !== null);
     const nmosNodes = hostNmos.length > 0 ? hostNmos : (directNmos ? [directNmos] : []);
-    for (const n of nmosNodes) {
-      if (!validInstances.some((inst) => inst.id === n.id)) {
-        validInstances.push(n);
+    for (const node of nmosNodes) {
+      if (!validInstances.some((instance) => instance.id === node.id)) {
+        validInstances.push(node);
       }
     }
-    for (const a of hostAoip) {
-      if (!validInstances.some((inst) => inst.id === a.id)) {
-        validInstances.push(a);
+    for (const aoipInstance of hostAoip) {
+      if (!validInstances.some((instance) => instance.id === aoipInstance.id)) {
+        validInstances.push(aoipInstance);
       }
     }
 
     // Add a Ward-Beck Test Signals (MXL domain) instance when the TAP has test-signal flows.
-    const tapInst = validInstances.find((i) => i.port === 8467);
-    if (tapInst && tapInst.flows.some((f) => f.label.startsWith('⚡'))) {
-      const testFlows = tapInst.flows.filter((f) => f.label.startsWith('⚡'));
-      if (testFlows.length > 0 && !validInstances.some((i) => i.id === 'xmxl-wbs-test-signals')) {
+    const tapInstance = validInstances.find((instance) => instance.port === 8467);
+    if (tapInstance && tapInstance.flows.some((flow) => flow.label.startsWith('⚡'))) {
+      const testFlows = tapInstance.flows.filter((flow) => flow.label.startsWith('⚡'));
+      if (testFlows.length > 0 && !validInstances.some((instance) => instance.id === 'xmxl-wbs-test-signals')) {
         validInstances.push({
           id: 'xmxl-wbs-test-signals',
           name: 'Ward-Beck Test Signals (MXL Domain)',
           type: 'wbs-router',
           port: 8467,
-          baseUrl: tapInst.baseUrl,
+          baseUrl: tapInstance.baseUrl,
           domainId: 'domain-wbs-test-signals',
           domainLabel: 'Ward-Beck Test Signals',
           flows: testFlows,
           status: 'online',
-          latencyMs: tapInst.latencyMs,
+          latencyMs: tapInstance.latencyMs,
           lastSeen: Date.now(),
         });
       }
@@ -166,20 +166,20 @@ export async function scanXmxlInstances(): Promise<XmxlInstance[]> {
  * (lazy flow; user, 2026-12-07: "no watermark visible... why call it?"). The watched views are the data tab and the
  * Settings input list.
  */
-export function startXmxlDiscoveryLoop(intervalMs = 4500): void {
+export function startXmxlDiscoveryLoop(intervalMilliseconds = 4500): void {
   if (discoveryTimer) clearInterval(discoveryTimer);
   // Scan now.
   scanXmxlInstances();
   // Then scan only while a view that shows the result is on screen.
   discoveryTimer = setInterval(() => {
-    if (xmxlShownBy.some((e) => e.isConnected && isShown(e))) scanXmxlInstances();
-  }, intervalMs);
+    if (xmxlShownBy.some((element) => element.isConnected && isShown(element))) scanXmxlInstances();
+  }, intervalMilliseconds);
 }
 /** The views that show what the discovery finds. */
 const xmxlShownBy: Element[] = [];
 /** Makes the loop scan while `el` (a view that shows what the discovery finds) is on screen. Each caller gives its own element. Why: lazy off screen. */
-export function watchXmxl(el: Element | null | undefined): void {
-  if (el && !xmxlShownBy.includes(el)) xmxlShownBy.push(el);
+export function watchXmxl(element: Element | null | undefined): void {
+  if (element && !xmxlShownBy.includes(element)) xmxlShownBy.push(element);
 }
 /** Stops the scan loop. */
 export function stopXmxlDiscoveryLoop(): void {

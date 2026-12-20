@@ -10,12 +10,12 @@
  * - 9600: the CBC/Radio-Canada MXL Test Generator (/domains, then /pipeline/status for its flows);
  * - 9601: the CBC/Radio-Canada MXL WebRTC Receiver (/openapi.json);
  * - 9602: the CBC/Radio-Canada MXL Clip / File Player (/openapi.json, then /pipeline/status for its flow);
- * - 9699: the CBC/Radio-Canada MXL Domain Info GUI (/openapi.json).
+ * - 9699: the CBC/Radio-Canada `MXL Domain Info GUI` (graphical user interface) (/openapi.json).
  *
  * Used by: xmxl-discovery.ts. fetchWithTimeout is also used by xmxl-nmos.ts, xmxl-aoip.ts and xmxl-live.ts.
  */
 
-import type { XmxlFlowInfo, XmxlInstance } from './xmxl-types';
+import type { XmxlFlowInformation, XmxlInstance } from './xmxl-types';
 import { generatorFlows, playerFlows } from './xmxl-cbc-flows';
 import { tapBase, tapBases, TAP_PORT } from '../../../core/tap-base';
 
@@ -40,9 +40,9 @@ export const CANDIDATE_TARGETS: ProbeTarget[] = [
 /** Gives the CBC containers that the TAP sees up (its /api/cbc/status). None when the TAP is not there. Why: a CBC port is probed only while its container is up. */
 export async function cbcUp(): Promise<Set<string>> {
   try {
-    const res = await fetchWithTimeout(`${tapBase()}/api/cbc/status`, {}, 800);
-    const st = res.ok ? await res.json() : {};
-    return new Set(Object.entries(st.services ?? {}).filter(([, v]: [string, any]) => v?.up).map(([k]) => k));
+    const response = await fetchWithTimeout(`${tapBase()}/api/cbc/status`, {}, 800);
+    const st = response.ok ? await response.json() : {};
+    return new Set(Object.entries(st.services ?? {}).filter(([, service]: [string, any]) => service?.up).map(([name]) => name));
   } catch {
     return new Set();
   }
@@ -52,13 +52,13 @@ export async function cbcUp(): Promise<Set<string>> {
  *
  * Why: a port with nothing on it must not hold the scan. Each probe has its own short time-out.
  */
-export async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 450): Promise<Response> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+export async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMilliseconds = 450): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMilliseconds);
   try {
-    const res = await fetch(url, {
+    const response = await fetch(url, {
       ...options,
-      signal: ctrl.signal,
+      signal: controller.signal,
       mode: 'cors',
       headers: {
         'Accept': 'application/json, text/plain, */*',
@@ -66,10 +66,10 @@ export async function fetchWithTimeout(url: string, options: RequestInit = {}, t
       },
     });
     clearTimeout(timer);
-    return res;
-  } catch (err) {
+    return response;
+  } catch (fetchError) {
     clearTimeout(timer);
-    throw err;
+    throw fetchError;
   }
 }
 /**
@@ -79,8 +79,8 @@ export async function fetchWithTimeout(url: string, options: RequestInit = {}, t
  */
 async function pipelineStatus(baseUrl: string): Promise<any> {
   try {
-    const res = await fetchWithTimeout(`${baseUrl}/pipeline/status`, { method: 'GET' }, 450);
-    return res.ok ? await res.json() : {};
+    const response = await fetchWithTimeout(`${baseUrl}/pipeline/status`, { method: 'GET' }, 450);
+    return response.ok ? await response.json() : {};
   } catch {
     return {};
   }
@@ -95,17 +95,17 @@ export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | n
   // served the page (tap-base.ts). Probe a container that the TAP saw up on 127.0.0.1 only.
   const bases = target.port === TAP_PORT ? tapBases() : [`http://127.0.0.1:${target.port}`];
   for (const baseUrl of bases) {
-    const t0 = performance.now();
+    const startedAt = performance.now();
     const url = `${baseUrl}${target.path}`;
 
     try {
-      const res = await fetchWithTimeout(url, { method: target.method || 'GET' }, 450);
-      if (!res.ok && res.status !== 200 && res.status !== 204) continue;
+      const response = await fetchWithTimeout(url, { method: target.method || 'GET' }, 450);
+      if (!response.ok && response.status !== 200 && response.status !== 204) continue;
 
-      const latencyMs = Math.round(performance.now() - t0);
+      const latencyMilliseconds = Math.round(performance.now() - startedAt);
       let data: any = {};
       try {
-        data = await res.json();
+        data = await response.json();
       } catch (_) {
         data = {};
       }
@@ -118,7 +118,7 @@ export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | n
         baseUrl,
         flows: [],
         status: 'online',
-        latencyMs,
+        latencyMs: latencyMilliseconds,
         lastSeen: Date.now(),
       };
 
@@ -128,40 +128,40 @@ export async function probeTarget(target: ProbeTarget): Promise<XmxlInstance | n
         instance.name = 'WARD BECK TAP (MXL Engine)';
         if (data.domain_id) instance.domainId = data.domain_id;
         if (data.active_source) instance.activeSource = data.active_source;
-        const mainFlows: XmxlFlowInfo[] = [];
+        const mainFlows: XmxlFlowInformation[] = [];
         if (Array.isArray(data.flows)) {
-          mainFlows.push(...data.flows.map((f: any) => ({
-            flowId: f.flow_id || 'unknown',
-            label: f.label || f.flow_id,
-            mediaType: f.media_type || 'audio/float32',
-            sampleRate: f.sample_rate || 48000,
-            channelCount: f.channel_count || 2,
-            bufferLength: f.buffer_length || 480000,
-            quantum: f.quantum || 256,
-            writeHead: f.write_head || 0,
-            writeSeq: f.write_seq || 0,
-            taiTimestampNs: f.tai_timestamp_ns || 0,
-            shmPath: f.shm_path || '',
-            overrunCount: f.overrun_count || 0,
-            underrunCount: f.underrun_count || 0,
+          mainFlows.push(...data.flows.map((flow: any) => ({
+            flowId: flow.flow_id || 'unknown',
+            label: flow.label || flow.flow_id,
+            mediaType: flow.media_type || 'audio/float32',
+            sampleRate: flow.sample_rate || 48000,
+            channelCount: flow.channel_count || 2,
+            bufferLength: flow.buffer_length || 480000,
+            quantum: flow.quantum || 256,
+            writeHead: flow.write_head || 0,
+            writeSeq: flow.write_seq || 0,
+            taiTimestampNanoseconds: flow.tai_timestamp_ns || 0,
+            sharedMemoryPath: flow.shm_path || '',
+            overrunCount: flow.overrun_count || 0,
+            underrunCount: flow.underrun_count || 0,
           })));
         }
         // Add the flows of data.domains["Ward-Beck Test Signals"] too.
         const testDom = data.domains?.['Ward-Beck Test Signals'];
         if (testDom && Array.isArray(testDom.flows)) {
-          for (const tf of testDom.flows) {
-            const fid = tf.id || tf.flow_id;
-            if (!mainFlows.some((mf) => mf.flowId === fid)) {
+          for (const testFlow of testDom.flows) {
+            const flowId = testFlow.id || testFlow.flow_id;
+            if (!mainFlows.some((mainFlow) => mainFlow.flowId === flowId)) {
               mainFlows.push({
-                flowId: fid,
-                label: `⚡ ${tf.label || fid} (${tf.description || 'Test Signal'})`,
-                mediaType: tf.media_type || 'audio/float32',
-                sampleRate: typeof tf.sample_rate === 'object' ? (tf.sample_rate.numerator || 48000) : (tf.sample_rate || 48000),
-                channelCount: tf.channel_count || 2,
-                bufferLength: tf.buffer_length || 480000,
-                quantum: tf.quantum || 256,
-                shmPath: tf.path || '',
-                active: tf.active === true,
+                flowId: flowId,
+                label: `⚡ ${testFlow.label || flowId} (${testFlow.description || 'Test Signal'})`,
+                mediaType: testFlow.media_type || 'audio/float32',
+                sampleRate: typeof testFlow.sample_rate === 'object' ? (testFlow.sample_rate.numerator || 48000) : (testFlow.sample_rate || 48000),
+                channelCount: testFlow.channel_count || 2,
+                bufferLength: testFlow.buffer_length || 480000,
+                quantum: testFlow.quantum || 256,
+                sharedMemoryPath: testFlow.path || '',
+                active: testFlow.active === true,
               });
             }
           }

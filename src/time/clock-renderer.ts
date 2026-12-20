@@ -9,13 +9,13 @@
  */
 
 import type { ClockOptions, ClockTimeComponents, ClockTheme } from './types';
-import { renderClockDefs, renderClockDialFace } from './clock-shell';
+import { renderClockDefinitions, renderClockDialFace } from './clock-shell';
 import { renderClockHands } from './clock-hands';
 
-/** Gives the whole clock SVG (defs, dial, hands) in a 480 × 480 box with 0,0 at the centre. Why: the window draws the clock with it. */
+/** Gives the whole clock SVG (definitions, dial, hands) in a 480 × 480 box with 0,0 at the centre. Why: the window draws the clock with it. */
 export function renderCompleteClockSvg(options: ClockOptions): string {
   return `<svg id="clockMasterSvg" viewBox="-240 -240 480 480" width="100%" height="100%" class="clock-svg-root theme-${options.theme}" xmlns="http://www.w3.org/2000/svg">
-    ${renderClockDefs()}
+    ${renderClockDefinitions()}
     ${renderClockDialFace(options.theme)}
     ${renderClockHands(options.theme)}
   </svg>`;
@@ -28,27 +28,27 @@ export function computeClockTime(now: Date = new Date(), smoothSweep: boolean = 
   const seconds = now.getSeconds();
   const milliseconds = now.getMilliseconds();
 
-  const fracSec = smoothSweep ? (seconds + milliseconds / 1000) : seconds;
-  const fracMin = minutes + fracSec / 60;
-  const fracHour = (hours % 12) + fracMin / 60;
+  const secondsWithFraction = smoothSweep ? (seconds + milliseconds / 1000) : seconds;
+  const minutesWithFraction = minutes + secondsWithFraction / 60;
+  const hoursWithFraction = (hours % 12) + minutesWithFraction / 60;
 
-  const hourAngle = fracHour * 30; // 360 / 12
-  const minuteAngle = fracMin * 6; // 360 / 60
-  const secondAngle = fracSec * 6; // 360 / 60
+  const hourAngle = hoursWithFraction * 30; // 360 / 12
+  const minuteAngle = minutesWithFraction * 6; // 360 / 60
+  const secondAngle = secondsWithFraction * 6; // 360 / 60
 
-  const hh24 = String(hours).padStart(2, '0');
-  const hh12 = String(hours % 12 || 12).padStart(2, '0');
-  const mm = String(minutes).padStart(2, '0');
+  const hours24 = String(hours).padStart(2, '0');
+  const hours12 = String(hours % 12 || 12).padStart(2, '0');
+  const minutesText = String(minutes).padStart(2, '0');
   const ss = String(seconds).padStart(2, '0');
   const ampm = hours >= 12 ? 'PM' : 'AM';
 
-  const timeString24 = `${hh24}:${mm}:${ss}`;
-  const timeString12 = `${hh12}:${mm}:${ss} ${ampm}`;
+  const timeString24 = `${hours24}:${minutesText}:${ss}`;
+  const timeString12 = `${hours12}:${minutesText}:${ss} ${ampm}`;
 
-  const utcHH = String(now.getUTCHours()).padStart(2, '0');
-  const utcMM = String(now.getUTCMinutes()).padStart(2, '0');
+  const utcHours = String(now.getUTCHours()).padStart(2, '0');
+  const utcMinutes = String(now.getUTCMinutes()).padStart(2, '0');
   const utcSS = String(now.getUTCSeconds()).padStart(2, '0');
-  const utcTimeString = `${utcHH}:${utcMM}:${utcSS} UTC`;
+  const utcTimeString = `${utcHours}:${utcMinutes}:${utcSS} UTC`;
 
   const dateString = now.toLocaleDateString(undefined, {
     weekday: 'short',
@@ -77,11 +77,11 @@ export function computeClockTime(now: Date = new Date(), smoothSweep: boolean = 
 
 /** Turns the hour, minute and second hands in `container` to the angles of `time`. Why: each frame moves only the hands. */
 export function updateClockHandsDom(container: Element, time: ClockTimeComponents): void {
-  const hourEl = container.querySelector('#clockHourHand');
-  const minEl = container.querySelector('#clockMinuteHand');
-  const secEl = container.querySelector('#clockSecondHand');
+  const hourElement = container.querySelector('#clockHourHand');
+  const minuteElement = container.querySelector('#clockMinuteHand');
+  const secondElement = container.querySelector('#clockSecondHand');
 
-  if (hourEl) hourEl.setAttribute('transform', `rotate(${time.hourAngle.toFixed(2)} 0 0)`);
-  if (minEl) minEl.setAttribute('transform', `rotate(${time.minuteAngle.toFixed(2)} 0 0)`);
-  if (secEl) secEl.setAttribute('transform', `rotate(${time.secondAngle.toFixed(2)} 0 0)`);
+  if (hourElement) hourElement.setAttribute('transform', `rotate(${time.hourAngle.toFixed(2)} 0 0)`);
+  if (minuteElement) minuteElement.setAttribute('transform', `rotate(${time.minuteAngle.toFixed(2)} 0 0)`);
+  if (secondElement) secondElement.setAttribute('transform', `rotate(${time.secondAngle.toFixed(2)} 0 0)`);
 }

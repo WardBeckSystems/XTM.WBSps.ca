@@ -21,9 +21,9 @@ export async function fetchMxlWaveform(instance: XmxlInstance, flowId?: string):
   const targetFlow = flowId || instance.selectedFlowId || 'wbs-flow-master-stereo';
   const url = `${instance.baseUrl}/api/mxl/flow/${targetFlow}/waveform`;
   try {
-    const res = await fetchWithTimeout(url, { method: 'GET' }, 350);
-    if (!res.ok) return null;
-    return await res.json();
+    const response = await fetchWithTimeout(url, { method: 'GET' }, 350);
+    if (!response.ok) return null;
+    return await response.json();
   } catch (_) {
     return null;
   }
@@ -60,9 +60,9 @@ export function connectXmxlStream(instance: XmxlInstance, onUpdate: (data: any) 
       // page=: the Tap counts this stream as part of this tab on the CM444 COMPUTER (page-id.ts, #102).
       const es = new EventSource(`${instance.baseUrl}/api/stream/meters?page=${PAGE_ID}`);
       sse = es;
-      es.onmessage = (ev) => {
+      es.onmessage = (messageEvent) => {
         try {
-          onUpdate(JSON.parse(ev.data));
+          onUpdate(JSON.parse(messageEvent.data));
         } catch (_) {}
       };
       es.onopen = () => { if (down) console.info('XMXL SSE stream back'); down = false; };
@@ -71,8 +71,8 @@ export function connectXmxlStream(instance: XmxlInstance, onUpdate: (data: any) 
         down = true;
         console.warn(`XMXL SSE stream lost (${instance.baseUrl}): the Audio Tap is not answering; retrying quietly`);
       };
-    } catch (err) {
-      console.warn('Could not initialize XMXL SSE stream:', err);
+    } catch (parseError) {
+      console.warn('Could not initialize XMXL SSE stream:', parseError);
     }
   };
 

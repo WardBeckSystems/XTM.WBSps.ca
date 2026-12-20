@@ -6,7 +6,7 @@
  * the checks and their history, and no drawing.
  *
  * How a check works (issue #95: no receipt is made up):
- * - A browser cannot send NTP (UDP (User Datagram Protocol) :123). First, the check asks the Tap: GET /api/ntp gives the log of the NTP
+ * - A browser cannot send NTP (Network Time Protocol) over UDP (User Datagram Protocol) port 123. First, the check asks the Tap: GET /api/ntp gives the log of the NTP
  *   answers that chrony took. Each one becomes a receipt (ntp-receipts.ts), with its real server and values.
  * - With no Tap, the check sends HEAD to this page's own URL (Uniform Resource Locator) and takes the time from the Date header. The receipt
  *   names the page host and says COARSE (1 s steps).
@@ -22,14 +22,14 @@ import { tapReceipts, httpDateReceipt } from './ntp-receipts';
 import { tapBase } from '../core/tap-base';
 
 /** The time-out of each request (milliseconds). Why: a check must not hang the NOW key. */
-const TIMEOUT_MS = 1500;
+const TIMEOUT_MILLISECONDS = 1500;
 
 /** Fetches `url` with a time-out. Why: both checks need the same time-out. */
-async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+async function fetchWithTimeout(url: string, requestOptions: RequestInit): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MILLISECONDS);
   try {
-    return await fetch(url, { ...init, cache: 'no-store', signal: controller.signal });
+    return await fetch(url, { ...requestOptions, cache: 'no-store', signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -40,7 +40,7 @@ export class NtpService {
   private receipts: NtpReceipt[] = [];
   private autoSyncTimer: ReturnType<typeof setInterval> | null = null;
   private isSyncing: boolean = false;
-  private maxHistory: number = 120;
+  private maximumHistory: number = 120;
 
   /**
    * Does one time check now and gives the newest receipt, or null when there is none. During a check, it gives the
@@ -67,9 +67,9 @@ export class NtpService {
    */
   private async fromTap(): Promise<NtpReceipt | null> {
     try {
-      const resp = await fetchWithTimeout(`${tapBase()}/api/ntp`, { method: 'GET' });
-      if (!resp.ok) return null;
-      const got = tapReceipts(await resp.json());
+      const response = await fetchWithTimeout(`${tapBase()}/api/ntp`, { method: 'GET' });
+      if (!response.ok) return null;
+      const got = tapReceipts(await response.json());
       if (got.length === 0) return null;
       this.add(got);
       return got[got.length - 1];
@@ -85,12 +85,12 @@ export class NtpService {
    */
   private async fromHttpDate(): Promise<NtpReceipt | null> {
     try {
-      const t1 = Date.now();
-      const resp = await fetchWithTimeout(`${location.origin}${location.pathname}?_ntp=${t1}`, { method: 'HEAD' });
-      const t4 = Date.now();
-      const serverEpoch = Date.parse(resp.headers.get('date') ?? '');
+      const sentAt = Date.now();
+      const response = await fetchWithTimeout(`${location.origin}${location.pathname}?_ntp=${sentAt}`, { method: 'HEAD' });
+      const receivedAt = Date.now();
+      const serverEpoch = Date.parse(response.headers.get('date') ?? '');
       if (isNaN(serverEpoch)) return null;
-      const receipt = httpDateReceipt(location.host, t1, t4, serverEpoch);
+      const receipt = httpDateReceipt(location.host, sentAt, receivedAt, serverEpoch);
       this.add([receipt]);
       return receipt;
     } catch {
@@ -100,10 +100,10 @@ export class NtpService {
 
   /** Adds the receipts that are new (by id), in time order, and keeps the latest 120. Why: each check gets the whole Tap log. */
   private add(list: NtpReceipt[]): void {
-    const have = new Set(this.receipts.map(r => r.id));
-    for (const r of list) if (!have.has(r.id)) this.receipts.push(r);
-    this.receipts.sort((a, b) => a.timestamp - b.timestamp);
-    if (this.receipts.length > this.maxHistory) this.receipts.splice(0, this.receipts.length - this.maxHistory);
+    const have = new Set(this.receipts.map(receipt => receipt.id));
+    for (const receipt of list) if (!have.has(receipt.id)) this.receipts.push(receipt);
+    this.receipts.sort((first, second) => first.timestamp - second.timestamp);
+    if (this.receipts.length > this.maximumHistory) this.receipts.splice(0, this.receipts.length - this.maximumHistory);
   }
 
   /**
@@ -111,10 +111,10 @@ export class NtpService {
    *
    * Why: the first check loads the past answers of the Tap; the timer keeps the dots up to date.
    */
-  public startAutoSync(intervalMs = 45000): void {
+  public startAutoSync(intervalMilliseconds = 45000): void {
     if (this.autoSyncTimer) return;
     void this.syncNow();
-    this.autoSyncTimer = setInterval(() => { void this.syncNow(); }, intervalMs);
+    this.autoSyncTimer = setInterval(() => { void this.syncNow(); }, intervalMilliseconds);
   }
 
   /** Stops the timed checks. Why: a caller can stop the checks. */
@@ -126,14 +126,14 @@ export class NtpService {
   }
 
   /** Gives the receipts of the last `windowMs` (default 1 h). Why: the clock and the scope show only recent dots. */
-  public getRecentReceipts(windowMs: number = 3600000): NtpReceipt[] {
-    const cutoff = Date.now() - windowMs;
-    return this.receipts.filter(r => r.timestamp >= cutoff);
+  public getRecentReceipts(windowMilliseconds: number = 3600000): NtpReceipt[] {
+    const cutoff = Date.now() - windowMilliseconds;
+    return this.receipts.filter(receipt => receipt.timestamp >= cutoff);
   }
 
   /** Gives the receipt with the id `id`. Why: a click on a dot shows its receipt. */
   public getReceiptById(id: string): NtpReceipt | undefined {
-    return this.receipts.find(r => r.id === id);
+    return this.receipts.find(receipt => receipt.id === id);
   }
 
   /** Gives the latest receipt. Why: the clock window shows the latest check. */

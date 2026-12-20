@@ -15,28 +15,28 @@
  * Why: the caller gives one object and process() fills it, so that each block makes no new object.
  */
 export interface WasmDspResult {
-  vuL: number;
-  vuR: number;
-  ppmDbL: number;
-  ppmDbR: number;
-  ppmFracL: number;
-  ppmFracR: number;
-  dbfsA: number;
-  dbfsB: number;
+  vuLeft: number;
+  vuRight: number;
+  ppmDecibelsLeft: number;
+  ppmDecibelsRight: number;
+  ppmFractionLeft: number;
+  ppmFractionRight: number;
+  dbfsLeft: number;
+  dbfsRight: number;
   dbfsSum: number;
-  dbfsDiff: number;
+  dbfsDifference: number;
   /** True peak in decibels true peak, L and R (BS.1770-4 Annex 2, 4x oversampled; issue #116). */
-  tpA: number;
-  tpB: number;
-  lufsM: number;
-  lufsS: number;
-  lufsML: number;
-  lufsMR: number;
+  truePeakLeft: number;
+  truePeakRight: number;
+  lufsMomentary: number;
+  lufsShortTerm: number;
+  lufsMomentaryLeft: number;
+  lufsMomentaryRight: number;
   blockEnergy: number;
-  phaseCorr: number;
+  phaseCorrelation: number;
   hasAudio: boolean;
-  peakA: boolean;
-  peakB: boolean;
+  peakLeft: boolean;
+  peakRight: boolean;
 }
 
 /** The interface to the WASM meter DSP. Why: the audio engine calls the DSP through it and does not touch WASM memory. */
@@ -46,19 +46,19 @@ export class WasmDspEngine {
   private isLoaded: boolean = false;
 
   /** The byte offsets in WASM memory of the left input, the right input and the output values. */
-  private inputLOffset: number = 0;
-  private inputROffset: number = 0;
+  private inputLeftOffset: number = 0;
+  private inputRightOffset: number = 0;
   private outputOffset: number = 0;
 
   /** The WASM exports. Each is null until load() works. */
-  private initDspFn: ((sr: number, refLevelDb: number, peakTrim: number) => void) | null = null;
-  private setRefLevelFn: ((refLevelDb: number, isDigital: number) => void) | null = null;
-  private setCalGainFn: ((gain: number) => void) | null = null;
-  private setPeakTrimFn: ((trimDb: number) => void) | null = null;
-  private setPpmTypeFn: ((type: number) => void) | null = null;
-  private setVuBallisticsFn: ((f0: number, zeta: number) => void) | null = null;
-  private resetLoudnessFn: (() => void) | null = null;
-  private processBlockFn: ((len: number) => void) | null = null;
+  private initialiseDspFunction: ((sampleRate: number, referenceLevelDecibels: number, peakTrim: number) => void) | null = null;
+  private setReferenceLevelFunction: ((referenceLevelDecibels: number, isDigital: number) => void) | null = null;
+  private setCalibrationGainFunction: ((gain: number) => void) | null = null;
+  private setPeakTrimFunction: ((trimDecibels: number) => void) | null = null;
+  private setPpmTypeFunction: ((type: number) => void) | null = null;
+  private setVuBallisticsFunction: ((naturalFrequency: number, zeta: number) => void) | null = null;
+  private resetLoudnessFunction: (() => void) | null = null;
+  private processBlockFunction: ((sampleCount: number) => void) | null = null;
 
   /**
    * Fetches and instantiates the WASM file (`wasmUrl`, else /meter-dsp.wasm), and reads its exports.
@@ -78,10 +78,10 @@ export class WasmDspEngine {
       const wasmBytes = await response.arrayBuffer();
       const importObject = {
         env: {
-          abort: (_msg: number, _file: number, line: number, col: number) => {
-            console.warn(`[WASM DSP] Abort at line ${line}:${col}`);
+          abort: (_message: number, _file: number, line: number, column: number) => {
+            console.warn(`[WASM DSP] Abort at line ${line}:${column}`);
           },
-          trace: (_msg: number, _n: number) => {}
+          trace: (_message: number, _value: number) => {}
         }
       };
       const { instance } = await WebAssembly.instantiate(wasmBytes, importObject);
@@ -90,23 +90,23 @@ export class WasmDspEngine {
       const exports = instance.exports as Record<string, any>;
 
       this.memory = exports.memory as WebAssembly.Memory;
-      this.inputLOffset = (exports.inputBufferL?.value ?? exports.inputBufferL) as number;
-      this.inputROffset = (exports.inputBufferR?.value ?? exports.inputBufferR) as number;
+      this.inputLeftOffset = (exports.inputBufferL?.value ?? exports.inputBufferL) as number;
+      this.inputRightOffset = (exports.inputBufferR?.value ?? exports.inputBufferR) as number;
       this.outputOffset = (exports.outputTelemetry?.value ?? exports.outputTelemetry) as number;
 
-      this.initDspFn = exports.initDsp as (sr: number, refLevelDb: number, peakTrim: number) => void;
-      this.setRefLevelFn = exports.setRefLevel as (refLevelDb: number, isDigital: number) => void;
-      this.setCalGainFn = exports.setCalGain as (gain: number) => void;
-      this.setPeakTrimFn = exports.setPeakTrim as (trimDb: number) => void;
-      this.setPpmTypeFn = exports.setPpmType as (type: number) => void;
-      this.setVuBallisticsFn = exports.setVuBallistics as (f0: number, zeta: number) => void;
-      this.resetLoudnessFn = exports.resetLoudness as () => void;
-      this.processBlockFn = exports.processBlock as (len: number) => void;
+      this.initialiseDspFunction = exports.initDsp as (sampleRate: number, referenceLevelDecibels: number, peakTrim: number) => void;
+      this.setReferenceLevelFunction = exports.setRefLevel as (referenceLevelDecibels: number, isDigital: number) => void;
+      this.setCalibrationGainFunction = exports.setCalGain as (gain: number) => void;
+      this.setPeakTrimFunction = exports.setPeakTrim as (trimDecibels: number) => void;
+      this.setPpmTypeFunction = exports.setPpmType as (type: number) => void;
+      this.setVuBallisticsFunction = exports.setVuBallistics as (naturalFrequency: number, zeta: number) => void;
+      this.resetLoudnessFunction = exports.resetLoudness as () => void;
+      this.processBlockFunction = exports.processBlock as (sampleCount: number) => void;
 
       this.isLoaded = true;
       return true;
-    } catch (err) {
-      console.warn('WASM DSP loading failed, falling back to JS DSP:', err);
+    } catch (loadError) {
+      console.warn('WASM DSP loading failed, falling back to JS DSP:', loadError);
       this.isLoaded = false;
       return false;
     }
@@ -118,100 +118,100 @@ export class WasmDspEngine {
   }
 
   /** Sets the sample rate, the reference level (decibels) and the peak trim (decibels) in the DSP. Why: the DSP needs them before the first block. */
-  public init(sampleRate: number, refLevelDb: number, peakTrim: number): void {
-    if (this.initDspFn) {
-      this.initDspFn(sampleRate, refLevelDb, peakTrim);
+  public initialise(sampleRate: number, referenceLevelDecibels: number, peakTrim: number): void {
+    if (this.initialiseDspFunction) {
+      this.initialiseDspFunction(sampleRate, referenceLevelDecibels, peakTrim);
     }
   }
 
   /** Sets the reference level (decibels), analog or digital. Why: the user changes the meter's reference. */
-  public setRefLevel(refLevelDb: number, isDigital: boolean = false): void {
-    if (this.setRefLevelFn) {
-      this.setRefLevelFn(refLevelDb, isDigital ? 1 : 0);
+  public setReferenceLevel(referenceLevelDecibels: number, isDigital: boolean = false): void {
+    if (this.setReferenceLevelFunction) {
+      this.setReferenceLevelFunction(referenceLevelDecibels, isDigital ? 1 : 0);
     }
   }
 
   /** Sets the calibration gain (linear). Why: the input trim and the tone calibration change the level into the DSP. */
-  public setCalGain(gain: number): void {
-    if (this.setCalGainFn) {
-      this.setCalGainFn(gain);
+  public setCalibrationGain(gain: number): void {
+    if (this.setCalibrationGainFunction) {
+      this.setCalibrationGainFunction(gain);
     }
   }
 
   /** Sets the PPM's peak sensitivity trim (decibels). Why: the user changes it in the drawer. */
-  public setPeakTrim(trimDb: number): void {
-    if (this.setPeakTrimFn) {
-      this.setPeakTrimFn(trimDb);
+  public setPeakTrim(trimDecibels: number): void {
+    if (this.setPeakTrimFunction) {
+      this.setPeakTrimFunction(trimDecibels);
     }
   }
 
   /** Sets the PPM type by its number in the DSP. Why: the user selects the PPM ballistics. */
   public setPpmType(type: number): void {
-    if (this.setPpmTypeFn) {
-      this.setPpmTypeFn(type);
+    if (this.setPpmTypeFunction) {
+      this.setPpmTypeFunction(type);
     }
   }
 
   /** Sets the VU needle's natural frequency `f0` (hertz) and damping `zeta`. Why: the user selects the VU ballistics. */
-  public setVuBallistics(f0: number, zeta: number): void {
-    if (this.setVuBallisticsFn) {
-      this.setVuBallisticsFn(f0, zeta);
+  public setVuBallistics(naturalFrequency: number, zeta: number): void {
+    if (this.setVuBallisticsFunction) {
+      this.setVuBallisticsFunction(naturalFrequency, zeta);
     }
   }
 
   /** Starts the loudness measurement again. Why: the user resets the integrated loudness. */
   public resetLoudness(): void {
-    if (this.resetLoudnessFn) {
-      this.resetLoudnessFn();
+    if (this.resetLoudnessFunction) {
+      this.resetLoudnessFunction();
     }
   }
 
   /**
-   * Processes one block (max. 4096 samples of each channel) and writes the values into `result`. Gives false when
+   * Processes one block (at most 4096 samples of each channel) and writes the values into `result`. Gives false when
    * the WASM is not ready.
    *
    * Why: the engine calls it for each block. It copies the samples into WASM memory and reads 22 output floats back.
    */
-  public process(inputL: Float32Array, inputR: Float32Array, result: WasmDspResult): boolean {
-    if (!this.ready || !this.memory || !this.processBlockFn) return false;
+  public process(inputLeft: Float32Array, inputRight: Float32Array, result: WasmDspResult): boolean {
+    if (!this.ready || !this.memory || !this.processBlockFunction) return false;
 
-    const len = Math.min(inputL.length, 4096);
-    const memBuffer = this.memory.buffer;
+    const sampleCount = Math.min(inputLeft.length, 4096);
+    const memoryBuffer = this.memory.buffer;
 
     // Copy the samples into the WASM linear memory.
-    const wasmInL = new Float32Array(memBuffer, this.inputLOffset, len);
-    const wasmInR = new Float32Array(memBuffer, this.inputROffset, len);
+    const wasmInputLeft = new Float32Array(memoryBuffer, this.inputLeftOffset, sampleCount);
+    const wasmInputRight = new Float32Array(memoryBuffer, this.inputRightOffset, sampleCount);
 
-    wasmInL.set(inputL.subarray(0, len));
-    wasmInR.set(inputR.subarray(0, len));
+    wasmInputLeft.set(inputLeft.subarray(0, sampleCount));
+    wasmInputRight.set(inputRight.subarray(0, sampleCount));
 
     // Run the DSP on the block.
-    this.processBlockFn(len);
+    this.processBlockFunction(sampleCount);
 
     // Read the 22 output floats.
-    const wasmOut = new Float32Array(memBuffer, this.outputOffset, 22);
+    const wasmOutput = new Float32Array(memoryBuffer, this.outputOffset, 22);
 
-    result.vuL = wasmOut[0] ?? 0;
-    result.vuR = wasmOut[1] ?? 0;
-    result.ppmDbL = wasmOut[2] ?? -120;
-    result.ppmDbR = wasmOut[3] ?? -120;
-    result.ppmFracL = wasmOut[4] ?? 0;
-    result.ppmFracR = wasmOut[5] ?? 0;
-    result.dbfsA = wasmOut[6] ?? -120;
-    result.dbfsB = wasmOut[7] ?? -120;
-    result.dbfsSum = wasmOut[8] ?? -120;
-    result.dbfsDiff = wasmOut[9] ?? -120;
-    result.lufsM = wasmOut[10] ?? -70;
-    result.lufsS = wasmOut[11] ?? -70;
-    result.phaseCorr = wasmOut[12] ?? 1.0;
-    result.hasAudio = (wasmOut[13] ?? 0) > 0.5;
-    result.peakA = (wasmOut[14] ?? 0) > 0.5;
-    result.peakB = (wasmOut[15] ?? 0) > 0.5;
-    result.lufsML = wasmOut[16] ?? -70;
-    result.lufsMR = wasmOut[17] ?? -70;
-    result.blockEnergy = wasmOut[18] ?? 0;
-    result.tpA = wasmOut[20] ?? -120;
-    result.tpB = wasmOut[21] ?? -120;
+    result.vuLeft = wasmOutput[0] ?? 0;
+    result.vuRight = wasmOutput[1] ?? 0;
+    result.ppmDecibelsLeft = wasmOutput[2] ?? -120;
+    result.ppmDecibelsRight = wasmOutput[3] ?? -120;
+    result.ppmFractionLeft = wasmOutput[4] ?? 0;
+    result.ppmFractionRight = wasmOutput[5] ?? 0;
+    result.dbfsLeft = wasmOutput[6] ?? -120;
+    result.dbfsRight = wasmOutput[7] ?? -120;
+    result.dbfsSum = wasmOutput[8] ?? -120;
+    result.dbfsDifference = wasmOutput[9] ?? -120;
+    result.lufsMomentary = wasmOutput[10] ?? -70;
+    result.lufsShortTerm = wasmOutput[11] ?? -70;
+    result.phaseCorrelation = wasmOutput[12] ?? 1.0;
+    result.hasAudio = (wasmOutput[13] ?? 0) > 0.5;
+    result.peakLeft = (wasmOutput[14] ?? 0) > 0.5;
+    result.peakRight = (wasmOutput[15] ?? 0) > 0.5;
+    result.lufsMomentaryLeft = wasmOutput[16] ?? -70;
+    result.lufsMomentaryRight = wasmOutput[17] ?? -70;
+    result.blockEnergy = wasmOutput[18] ?? 0;
+    result.truePeakLeft = wasmOutput[20] ?? -120;
+    result.truePeakRight = wasmOutput[21] ?? -120;
 
     return true;
   }

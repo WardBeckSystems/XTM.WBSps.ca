@@ -18,16 +18,16 @@ import { takeParked } from '../graph';
  * Why: it was made to stop the questions, because each knob turn syncs the source again. No code reads it now: the
  * user asked for a new question each time an input is selected (user, 2026-12-06: "it should ask again").
  */
-let micBlocked = false;
+let microphoneBlocked = false;
 
 /** True when `err` is a refusal of the permission. Why: a refusal does not change with other constraints. */
-function isPermissionDenied(err: unknown): boolean {
-  const n = (err as any)?.name;
-  return n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError';
+function isPermissionDenied(error: unknown): boolean {
+  const errorName = (error as any)?.name;
+  return errorName === 'NotAllowedError' || errorName === 'SecurityError' || errorName === 'PermissionDeniedError';
 }
 
 /** Gives the state of the microphone permission, or 'unknown' when the browser cannot tell. Why: a denied site gets no prompt. */
-async function micPermissionState(): Promise<PermissionState | 'unknown'> {
+async function microphonePermissionState(): Promise<PermissionState | 'unknown'> {
   try {
     const st = await navigator.permissions.query({ name: 'microphone' as PermissionName });
     return st.state;
@@ -37,10 +37,10 @@ async function micPermissionState(): Promise<PermissionState | 'unknown'> {
 }
 
 /** Sets micBlocked until the user's next gesture. */
-function blockMic(): void {
-  if (micBlocked) return;
-  micBlocked = true;
-  onNextGesture(() => { micBlocked = false; });
+function blockMicrophone(): void {
+  if (microphoneBlocked) return;
+  microphoneBlocked = true;
+  onNextGesture(() => { microphoneBlocked = false; });
 }
 
 /** Gives the error that tells the user how to allow the microphone. Why: the status shows the way to fix it. */
@@ -54,9 +54,9 @@ function deniedError(): DOMException {
 export async function getAudioInputDevices(): Promise<MediaDeviceInfo[]> {
   try {
     const devices = await navigator.mediaDevices.enumerateDevices();
-    return devices.filter(d => d.kind === 'audioinput');
-  } catch (e) {
-    console.warn('Could not enumerate audio devices:', e);
+    return devices.filter(device => device.kind === 'audioinput');
+  } catch (enumerateError) {
+    console.warn('Could not enumerate audio devices:', enumerateError);
     return [];
   }
 }
@@ -106,13 +106,13 @@ export function buildSoundCardConstraints(deviceId: string | null): MediaStreamC
 export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string | null = null): Promise<boolean> {
   await engine.ensureContext();
   // The same input plays already: do nothing (and no new getUserMedia).
-  if (engine.sourceType === 'mic' && engine.stream?.getAudioTracks().some(t => t.readyState === 'live')
+  if (engine.sourceType === 'mic' && engine.stream?.getAudioTracks().some(track => track.readyState === 'live')
       && (!deviceId || deviceId === engine.activeDeviceId)) return true;
   engine.stopCurrentSource();
 
   // The same input was opened before and parked: use it again, without a new permission question.
   const parked = takeParked(engine, `mic:${deviceId || 'default'}`);
-  if (parked) return attachMic(engine, parked, deviceId);
+  if (parked) return attachMicrophone(engine, parked, deviceId);
 
   // When the system has no input device, stop now, without a log for each constraint.
   try {
@@ -122,61 +122,61 @@ export async function connectSoundCard(engine: XtmAudioEngine, deviceId: string 
       if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: notFound.message });
       throw notFound;
     }
-  } catch (checkErr) {
-    if ((checkErr as any)?.name === 'NotFoundError') throw checkErr;
+  } catch (checkError) {
+    if ((checkError as any)?.name === 'NotFoundError') throw checkError;
   }
 
   // Blocked for the site: no prompt can come (the device selector's watchdog waits until it is allowed). A refusal
   // earlier in this session does not stop a new question when an input is selected (user, 2026-12-06: "it should ask again").
-  const perm = await micPermissionState();
+  const perm = await microphonePermissionState();
   if (perm === 'denied') {
-    const err = deniedError();
-    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', denied: true, error: err.message });
-    throw err;
+    const deniedFailure = deniedError();
+    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', denied: true, error: deniedFailure.message });
+    throw deniedFailure;
   }
 
   const constraintList = buildSoundCardConstraints(deviceId);
 
   let stream = null;
-  let lastErr = null;
+  let lastError = null;
 
-  for (const c of constraintList) {
+  for (const constraints of constraintList) {
     try {
-      stream = await navigator.mediaDevices.getUserMedia(c);
+      stream = await navigator.mediaDevices.getUserMedia(constraints);
       if (stream && stream.getAudioTracks().length > 0) {
         break;
       }
-    } catch (err) {
-      lastErr = err;
-      if (isPermissionDenied(err)) break; // a refusal does not change with other constraints
-      console.warn('getUserMedia candidate constraint failed:', c, err);
+    } catch (fallbackFailure) {
+      lastError = fallbackFailure;
+      if (isPermissionDenied(fallbackFailure)) break; // a refusal does not change with other constraints
+      console.warn('getUserMedia candidate constraint failed:', constraints, fallbackFailure);
     }
   }
 
-  if (!stream && isPermissionDenied(lastErr)) {
-    blockMic();
-    const err = deniedError();
-    console.info('[XTM] ' + err.message);
-    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', denied: true, error: err.message });
-    throw err;
+  if (!stream && isPermissionDenied(lastError)) {
+    blockMicrophone();
+    const failure = deniedError();
+    console.info('[XTM] ' + failure.message);
+    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', denied: true, error: failure.message });
+    throw failure;
   }
 
   if (!stream) {
     console.warn("Attempting fallback to default audio device...");
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (fallbackErr) {
-      console.error("Fallback failed:", fallbackErr);
-      if (engine.onStatusChange) engine.onStatusChange({ type: "error", error: (lastErr as any)?.message || "Audio device unavailable" });
-      throw lastErr || new Error("Could not access audio device");
+    } catch (fallbackError) {
+      console.error("Fallback failed:", fallbackError);
+      if (engine.onStatusChange) engine.onStatusChange({ type: "error", error: (lastError as any)?.message || "Audio device unavailable" });
+      throw lastError || new Error("Could not access audio device");
     }
   }
 
-  return attachMic(engine, stream, deviceId);
+  return attachMicrophone(engine, stream, deviceId);
 }
 
 /** Makes an open input (new or parked) the source that plays, and tells the device and status listeners. */
-async function attachMic(engine: XtmAudioEngine, stream: MediaStream, deviceId: string | null): Promise<boolean> {
+async function attachMicrophone(engine: XtmAudioEngine, stream: MediaStream, deviceId: string | null): Promise<boolean> {
   try {
     (stream as any).__wbsMicKey = `mic:${deviceId || 'default'}`; // it parks under the key it was asked for
     engine.stream = stream;
@@ -196,9 +196,9 @@ async function attachMic(engine: XtmAudioEngine, stream: MediaStream, deviceId: 
     const label = track?.label || 'Soundcard Input';
     if (engine.onStatusChange) engine.onStatusChange({ type: 'soundcard', label });
     return true;
-  } catch (err) {
-    console.error('Error in audio graph setup for sound card:', err);
-    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: (err as any)?.message });
-    throw err;
+  } catch (failure) {
+    console.error('Error in audio graph setup for sound card:', failure);
+    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: (failure as any)?.message });
+    throw failure;
   }
 }

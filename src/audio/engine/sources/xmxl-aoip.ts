@@ -20,9 +20,9 @@ import { tapBases } from '../../../core/tap-base';
  */
 async function heardStreams(base: string): Promise<WildStream[]> {
   try {
-    const res = await fetchWithTimeout(`${base}/api/discovery`, { method: 'GET' }, 700);
-    if (!res.ok) return [];
-    const data = await res.json();
+    const response = await fetchWithTimeout(`${base}/api/discovery`, { method: 'GET' }, 700);
+    if (!response.ok) return [];
+    const data = await response.json();
     return Array.isArray(data?.wild) ? data.wild : [];
   } catch {
     return [];
@@ -38,9 +38,9 @@ async function heardStreams(base: string): Promise<WildStream[]> {
 export async function probeAoipFromHost(): Promise<XmxlInstance[]> {
   for (const base of tapBases()) {
     try {
-      const res = await fetchWithTimeout(`${base}/api/aoip`, { method: 'GET' }, 700);
-      if (!res.ok) continue;
-      const [data, wild] = [await res.json(), await heardStreams(base)];
+      const response = await fetchWithTimeout(`${base}/api/aoip`, { method: 'GET' }, 700);
+      if (!response.ok) continue;
+      const [data, wild] = [await response.json(), await heardStreams(base)];
       const now = Date.now();
       const sap = sapInstance(data, wild, now);
       return [...danteInstances(data, now), ...ravennaInstances(data, wild, now), ...(sap ? [sap] : [])];

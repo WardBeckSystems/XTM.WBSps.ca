@@ -16,13 +16,13 @@ import { renderClockWindowHtml } from './clock-window-template';
 
 /** The clock window in the page. Why: one object keeps the window, its options and its animation frame. */
 export class ClockModalController {
-  private overlayEl: HTMLElement | null = null;
-  private clockStageEl: HTMLElement | null = null;
-  private digitalReadoutEl: HTMLElement | null = null;
-  private animFrameId: number | null = null;
+  private overlayElement: HTMLElement | null = null;
+  private clockStageElement: HTMLElement | null = null;
+  private digitalReadoutElement: HTMLElement | null = null;
+  private animationFrameId: number | null = null;
   private isOpen: boolean = false;
-  /** The overlay that has this controller's listeners. Why: init() runs at start and at each open; bind once (#94). */
-  private boundOverlayEl: HTMLElement | null = null;
+  /** The overlay that has this controller's listeners. Why: initialise() runs at start and at each open; bind once (#94). */
+  private boundOverlayElement: HTMLElement | null = null;
   /**
    * The Leitch clock the window shows in place of the dial, or null: the dial (user, 2026-12-18: "all the leitch clocks
    * on the clocks page with the other clocks like the WBS (Ward-Beck Systems) clock and the MXL (Media eXchange Layer) clock"). Its face is the LEITCH (Leitch Technology) CLOCKS
@@ -30,7 +30,7 @@ export class ClockModalController {
    */
   private leitch: ClockEntry | null = null;
   /** The view that draws the Leitch clock, once loaded. */
-  private leitchView: { show(c: ClockEntry): void } | null = null;
+  private leitchView: { show(clock: ClockEntry): void } | null = null;
   /** Sizes the Leitch clock to the stage. */
   private leitchFit: ResizeObserver | null = null;
 
@@ -68,7 +68,7 @@ export class ClockModalController {
    *
    * Why: open() and initTimeModule() call it. A second set of listeners made SWEEP toggle twice (no change, #94).
    */
-  public init(): void {
+  public initialise(): void {
     let overlay = document.getElementById('clockModalOverlay') as HTMLElement | null;
     if (!overlay) {
       overlay = document.createElement('div');
@@ -118,7 +118,7 @@ export class ClockModalController {
             </div>
             <div class="clock-leitch-pills" role="group" aria-label="Leitch clocks">
               <span class="clock-leitch-label">LEITCH CLOCKS AND TECHNOLOGIES</span>
-              ${CLOCK_LIST.map((c) => `<button type="button" class="clock-pill-btn clock-leitch-pill" data-leitch="${c.key}" title="${c.homage} (${c.model}): ${c.what}">${c.name}</button>`).join('')}
+              ${CLOCK_LIST.map((clock) => `<button type="button" class="clock-pill-btn clock-leitch-pill" data-leitch="${clock.key}" title="${clock.homage} (${clock.model}): ${clock.what}">${clock.name}</button>`).join('')}
             </div>
           </div>
         </div>
@@ -126,70 +126,70 @@ export class ClockModalController {
       document.body.appendChild(overlay);
     }
 
-    this.overlayEl = overlay;
-    this.clockStageEl = overlay.querySelector('#clockModalStage');
-    this.digitalReadoutEl = overlay.querySelector('#clockModalLocalTime');
+    this.overlayElement = overlay;
+    this.clockStageElement = overlay.querySelector('#clockModalStage');
+    this.digitalReadoutElement = overlay.querySelector('#clockModalLocalTime');
 
     this.bindEvents();
   }
 
   /** Connects the backdrop, close, full-screen, mode, window and theme keys of the window. Why: the window's controls. */
   private bindEvents(): void {
-    if (!this.overlayEl) return;
+    if (!this.overlayElement) return;
     // The keys of this overlay have their listeners already: do not add a second set (#94).
-    if (this.boundOverlayEl === this.overlayEl) return;
-    this.boundOverlayEl = this.overlayEl;
+    if (this.boundOverlayElement === this.overlayElement) return;
+    this.boundOverlayElement = this.overlayElement;
 
     // A click on the backdrop closes the window.
-    this.overlayEl.addEventListener('click', (e) => {
-      if (e.target === this.overlayEl) {
+    this.overlayElement.addEventListener('click', (clickEvent) => {
+      if (clickEvent.target === this.overlayElement) {
         this.close();
       }
     });
 
-    const closeBtn = this.overlayEl.querySelector('#btnCloseClockModal');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+    const closeButton = this.overlayElement.querySelector('#btnCloseClockModal');
+    if (closeButton) {
+      closeButton.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
         this.close();
       });
     }
 
     // The full-screen key.
-    const fsBtn = this.overlayEl.querySelector('#btnClockFullscreen');
-    if (fsBtn) {
-      fsBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+    const fullscreenButton = this.overlayElement.querySelector('#btnClockFullscreen');
+    if (fullscreenButton) {
+      fullscreenButton.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
         this.toggleFullscreen();
       });
     }
 
     // The SWEEP / QUARTZ key (smooth sweep or one tick each second).
-    const modeBtn = this.overlayEl.querySelector('#btnClockMode');
-    if (modeBtn) {
-      modeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+    const modeButton = this.overlayElement.querySelector('#btnClockMode');
+    if (modeButton) {
+      modeButton.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
         this.options.mode = this.options.mode === 'smooth' ? 'tick' : 'smooth';
-        modeBtn.textContent = this.options.mode === 'smooth' ? 'SWEEP' : 'QUARTZ';
+        modeButton.textContent = this.options.mode === 'smooth' ? 'SWEEP' : 'QUARTZ';
       });
     }
 
     // The key that opens the clock in its own browser window.
-    const winBtn = this.overlayEl.querySelector('#btnClockWindow');
-    if (winBtn) {
-      winBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+    const windowButton = this.overlayElement.querySelector('#btnClockWindow');
+    if (windowButton) {
+      windowButton.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
         this.openDedicatedWindow();
       });
     }
 
     // The theme keys.
-    const pillButtons = this.overlayEl.querySelectorAll('.clock-pill-btn[data-theme]');
-    pillButtons.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        const th = (btn as HTMLElement).getAttribute('data-theme') as ClockTheme;
+    const pillButtons = this.overlayElement.querySelectorAll('.clock-pill-btn[data-theme]');
+    pillButtons.forEach(button => {
+      button.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
+        clickEvent.preventDefault();
+        const th = (button as HTMLElement).getAttribute('data-theme') as ClockTheme;
         if (th) {
           this.leitch = null;
           this.setTheme(th);
@@ -198,21 +198,21 @@ export class ClockModalController {
     });
 
     // The Leitch keys: that clock in place of the dial, the page in the LEITCH theme (its homage numbers).
-    this.overlayEl.querySelectorAll<HTMLElement>('.clock-leitch-pill').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        const c = CLOCK_LIST.find((x) => x.key === btn.dataset.leitch);
-        if (c) this.showLeitch(c);
+    this.overlayElement.querySelectorAll<HTMLElement>('.clock-leitch-pill').forEach((button) => {
+      button.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
+        clickEvent.preventDefault();
+        const clock = CLOCK_LIST.find((entry) => entry.key === button.dataset.leitch);
+        if (clock) this.showLeitch(clock);
       });
     });
   }
 
   /** Shows the Leitch clock `c` in place of the dial, and puts the page in the LEITCH theme. */
-  public showLeitch(c: ClockEntry): void {
-    this.leitch = c;
+  public showLeitch(clock: ClockEntry): void {
+    this.leitch = clock;
     if (!document.body.classList.contains('theme-leitch') && typeof (window as any).setMode === 'function') {
-      try { (window as any).setMode('leitch'); } catch (err) { console.warn('setMode failed:', err); }
+      try { (window as any).setMode('leitch'); } catch (modeError) { console.warn('setMode failed:', modeError); }
     }
     this.rebuildClockView();
     this.updateThemePillActive();
@@ -222,8 +222,8 @@ export class ClockModalController {
    * Draws the Leitch clock in the stage: a bay as in the rack, zoomed so the module fills the stage's height (or its
    * width, for a wide one). Why: the same face as in the LEITCH CLOCKS bucket, at the size of the window.
    */
-  private drawLeitch(c: ClockEntry): void {
-    const stage = this.clockStageEl!;
+  private drawLeitch(clock: ClockEntry): void {
+    const stage = this.clockStageElement!;
     let host = stage.querySelector<HTMLElement>('.clock-leitch-host');
     if (!host) {
       // rack-fitted: the rack's own fit (rack-ratio.ts) does not run here; this window sizes it (fit below)
@@ -233,19 +233,19 @@ export class ClockModalController {
     }
     const fit = () => {
       const mods = host!.querySelectorAll<HTMLElement>('.wbs-mod');
-      const units = [...mods].reduce((n, m) => n + (+(m.dataset.rackUnits ?? 1) || 1), 0) || 1;
-      const r = stage.getBoundingClientRect();
-      const z = Math.max(0.2, Math.min((r.height - 24) / 574.2, (r.width - 24) / (175 * units)));
-      host!.style.setProperty('--rack-z', z.toFixed(4));
+      const units = [...mods].reduce((total, moduleElement) => total + (+(moduleElement.dataset.rackUnits ?? 1) || 1), 0) || 1;
+      const stageBox = stage.getBoundingClientRect();
+      const zoom = Math.max(0.2, Math.min((stageBox.height - 24) / 574.2, (stageBox.width - 24) / (175 * units)));
+      host!.style.setProperty('--rack-z', zoom.toFixed(4));
     };
     this.leitchFit?.disconnect();
     this.leitchFit = new ResizeObserver(fit);
     this.leitchFit.observe(stage);
-    if (this.leitchView) { this.leitchView.show(c); requestAnimationFrame(fit); return; }
-    const want = c;
-    void import('../../Studio-Clock.WBSps.ca/web').then((m) => {
+    if (this.leitchView) { this.leitchView.show(clock); requestAnimationFrame(fit); return; }
+    const want = clock;
+    void import('../../Studio-Clock.WBSps.ca/web').then((moduleElement) => {
       if (this.leitch !== want || !host!.isConnected) return;
-      this.leitchView = new m.ClocksView(host!, want).build();
+      this.leitchView = new moduleElement.ClocksView(host!, want).build();
       requestAnimationFrame(fit);
     });
   }
@@ -254,11 +254,11 @@ export class ClockModalController {
   public open(): void {
     if (this.isOpen) return;
     this.detectAppTheme();
-    this.init();
+    this.initialise();
 
-    if (this.overlayEl) {
-      this.overlayEl.className = `clock-modal-overlay theme-${this.options.theme}`;
-      this.overlayEl.style.display = 'flex';
+    if (this.overlayElement) {
+      this.overlayElement.className = `clock-modal-overlay theme-${this.options.theme}`;
+      this.overlayElement.style.display = 'flex';
       this.rebuildClockView();
       this.updateThemePillActive();
       this.isOpen = true;
@@ -270,8 +270,8 @@ export class ClockModalController {
   public close(): void {
     if (!this.isOpen) return;
     this.stopLoop();
-    if (this.overlayEl) {
-      this.overlayEl.style.display = 'none';
+    if (this.overlayElement) {
+      this.overlayElement.style.display = 'none';
     }
     this.isOpen = false;
   }
@@ -290,8 +290,8 @@ export class ClockModalController {
     if (typeof (window as any).setMode === 'function') {
       try {
         (window as any).setMode(theme);
-      } catch (err) {
-        console.warn('setMode failed:', err);
+      } catch (modeError) {
+        console.warn('setMode failed:', modeError);
       }
     } else {
       // Else, set the theme classes on document.body.
@@ -312,8 +312,8 @@ export class ClockModalController {
     }
 
     // Set the theme class of the window.
-    if (this.overlayEl) {
-      this.overlayEl.className = `clock-modal-overlay theme-${theme}`;
+    if (this.overlayElement) {
+      this.overlayElement.className = `clock-modal-overlay theme-${theme}`;
     }
 
     this.rebuildClockView();
@@ -323,35 +323,35 @@ export class ClockModalController {
   /** Sets the next theme. Why: a click on the brand badge on the dial steps the theme, as the meter's logo does. */
   public cycleTheme(): void {
     const themes: ClockTheme[] = ['wbs-ca', 'wbs-dark', 'mxl', 'mccurdy-dark', 'mccurdy-light'];
-    const curIdx = themes.indexOf(this.options.theme);
-    const nextIdx = (curIdx + 1) % themes.length;
-    this.setTheme(themes[nextIdx]);
+    const currentIndex = themes.indexOf(this.options.theme);
+    const nextIndex = (currentIndex + 1) % themes.length;
+    this.setTheme(themes[nextIndex]);
   }
 
   /** Marks the theme key of the theme now. Why: the user sees the active theme. */
   private updateThemePillActive(): void {
-    if (!this.overlayEl) return;
-    const pillButtons = this.overlayEl.querySelectorAll('.clock-pill-btn');
-    pillButtons.forEach(btn => {
-      const b = btn as HTMLElement;
-      const isMatch = b.dataset.leitch ? b.dataset.leitch === this.leitch?.key : !this.leitch && b.getAttribute('data-theme') === this.options.theme;
-      btn.classList.toggle('active', isMatch);
+    if (!this.overlayElement) return;
+    const pillButtons = this.overlayElement.querySelectorAll('.clock-pill-btn');
+    pillButtons.forEach(button => {
+      const buttonElement = button as HTMLElement;
+      const isMatch = buttonElement.dataset.leitch ? buttonElement.dataset.leitch === this.leitch?.key : !this.leitch && buttonElement.getAttribute('data-theme') === this.options.theme;
+      button.classList.toggle('active', isMatch);
     });
   }
 
   /** Draws the clock SVG (Scalable Vector Graphics) again and connects the brand badges. Why: a theme change draws a new dial. */
   private rebuildClockView(): void {
-    if (!this.clockStageEl) return;
+    if (!this.clockStageElement) return;
     if (this.leitch) { this.drawLeitch(this.leitch); return; }
     this.leitchFit?.disconnect();
     this.leitchView = null;
-    this.clockStageEl.innerHTML = renderCompleteClockSvg(this.options);
+    this.clockStageElement.innerHTML = renderCompleteClockSvg(this.options);
 
     // A click on a brand badge on the dial steps the theme, as the meter face's logo does.
-    const badges = this.clockStageEl.querySelectorAll('.clock-brand');
-    badges.forEach(b => {
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
+    const badges = this.clockStageElement.querySelectorAll('.clock-brand');
+    badges.forEach(badge => {
+      badge.addEventListener('click', (clickEvent) => {
+        clickEvent.stopPropagation();
         this.cycleTheme();
       });
     });
@@ -362,39 +362,39 @@ export class ClockModalController {
     const tick = () => {
       if (!this.isOpen) return;
       const time = computeClockTime(new Date(), this.options.mode === 'smooth');
-      if (this.clockStageEl) {
-        updateClockHandsDom(this.clockStageEl, time);
+      if (this.clockStageElement) {
+        updateClockHandsDom(this.clockStageElement, time);
       }
 
-      if (this.overlayEl) {
-        const localEl = this.overlayEl.querySelector('#clockModalLocalTime');
-        const utcEl = this.overlayEl.querySelector('#clockModalUtcTime');
-        const dateEl = this.overlayEl.querySelector('#clockModalDate');
-        if (localEl) localEl.textContent = `${time.timeString24} · ${time.timeZoneString}`;
-        if (utcEl) utcEl.textContent = time.utcTimeString;
-        if (dateEl) dateEl.textContent = time.dateString;
+      if (this.overlayElement) {
+        const localElement = this.overlayElement.querySelector('#clockModalLocalTime');
+        const utcElement = this.overlayElement.querySelector('#clockModalUtcTime');
+        const dateElement = this.overlayElement.querySelector('#clockModalDate');
+        if (localElement) localElement.textContent = `${time.timeString24} · ${time.timeZoneString}`;
+        if (utcElement) utcElement.textContent = time.utcTimeString;
+        if (dateElement) dateElement.textContent = time.dateString;
       }
 
-      this.animFrameId = requestAnimationFrame(tick);
+      this.animationFrameId = requestAnimationFrame(tick);
     };
 
     this.stopLoop();
-    this.animFrameId = requestAnimationFrame(tick);
+    this.animationFrameId = requestAnimationFrame(tick);
   }
 
   /** Stops the loop. Why: close() and a new start stop the old frame. */
   private stopLoop(): void {
-    if (this.animFrameId !== null) {
-      cancelAnimationFrame(this.animFrameId);
-      this.animFrameId = null;
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
     }
   }
 
   /** Puts the window in full screen, or leaves full screen. Why: a studio clock on its own screen. */
   public toggleFullscreen(): void {
     if (!document.fullscreenElement) {
-      if (this.overlayEl?.requestFullscreen) {
-        this.overlayEl.requestFullscreen().catch(() => {});
+      if (this.overlayElement?.requestFullscreen) {
+        this.overlayElement.requestFullscreen().catch(() => {});
       } else {
         document.documentElement.requestFullscreen?.().catch(() => {});
       }
@@ -404,23 +404,23 @@ export class ClockModalController {
   }
 
   /**
-   * Opens the clock in its own browser window (max. 1920 × 1080, centred). It does nothing when a pop-up blocker stops it.
+   * Opens the clock in its own browser window (at most 1920 × 1080, centred). It does nothing when a pop-up blocker stops it.
    *
    * Why: the user can put the clock on a second monitor.
    */
   public openDedicatedWindow(): void {
     const title = 'Master Studio Clock - Ward-Beck Systems';
-    const w = Math.min(1920, window.screen.availWidth || 1400);
-    const h = Math.min(1080, window.screen.availHeight || 900);
-    const left = Math.max(0, (window.screen.width - w) / 2);
-    const top = Math.max(0, (window.screen.height - h) / 2);
-    const clockWin = window.open('', 'XtmMasterStudioClock', `width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no`);
+    const windowWidth = Math.min(1920, window.screen.availWidth || 1400);
+    const windowHeight = Math.min(1080, window.screen.availHeight || 900);
+    const left = Math.max(0, (window.screen.width - windowWidth) / 2);
+    const top = Math.max(0, (window.screen.height - windowHeight) / 2);
+    const clockWindow = window.open('', 'XtmMasterStudioClock', `width=${windowWidth},height=${windowHeight},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no`);
 
-    if (!clockWin) return;
+    if (!clockWindow) return;
 
     const clockSvg = renderCompleteClockSvg(this.options);
-    clockWin.document.write(renderClockWindowHtml(title, clockSvg, this.options.mode === 'smooth', this.options.theme));
-    clockWin.document.close();
+    clockWindow.document.write(renderClockWindowHtml(title, clockSvg, this.options.mode === 'smooth', this.options.theme));
+    clockWindow.document.close();
   }
 }
 

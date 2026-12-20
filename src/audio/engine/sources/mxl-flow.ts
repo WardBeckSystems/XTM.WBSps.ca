@@ -18,16 +18,16 @@ import { tuneMeterRate } from '../context';
 /** The block size in frames. Why: the time constants of the loudness and the ballistics expect this size. */
 const BLOCK = 1024;
 /** The time between two reads of the flow (milliseconds). */
-const POLL_MS = 40;
+const POLL_MILLISECONDS = 40;
 /** The longest one read may take (milliseconds): a read that never answers would hold the poller busy for good. */
-const READ_MS = 2500;
+const READ_MILLISECONDS = 2500;
 /**
  * No samples for this long (milliseconds): start again from the live end of the flow. Why: after a Tap restart, or a flow that
  * was made again, the cursor can sit past the new ring's end and every read comes back empty; the meters froze until
  * the input was switched away and back (user, 2026-12-19: "it should be constantly looking at the selected meter
  * thing, it was frozen and switch away and back brought it back to life").
  */
-const STALE_MS = 3000;
+const STALE_MILLISECONDS = 3000;
 
 /** The MXL feed that plays: its host, its flow and the function that stops it. */
 export interface MxlFlowFeed {
@@ -39,7 +39,7 @@ export interface MxlFlowFeed {
 /**
  * Makes the MXL flow `flowId` on `baseUrl` the meter source: it stops the source now and reads the flow each 40 milliseconds.
  *
- * Why: the router's MTR feeds and the flow lists put a flow on the meters. A 5.1 flow folds to stereo for the needles.
+ * Why: the router's `MTR` (meter) feeds and the flow lists put a flow on the meters. A 5.1 flow folds to stereo for the needles.
  */
 export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, flowId: string, label?: string): Promise<boolean> {
   await engine.ensureContext();
@@ -50,56 +50,56 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
   let cursor = -1;
   let lastData = performance.now();
   let rate = 48000;
-  let pendL = new Float32Array(0);
-  let pendR = new Float32Array(0);
+  let pendingLeft = new Float32Array(0);
+  let pendingRight = new Float32Array(0);
   const url = `${baseUrl.replace(/\/$/, '')}/api/mxl/flow/${encodeURIComponent(flowId)}/pcm`;
 
   // Adds samples to the pending samples, and processes each full block.
-  const push = (l: Float32Array, r: Float32Array) => {
-    const nl = new Float32Array(pendL.length + l.length); nl.set(pendL); nl.set(l, pendL.length);
-    const nr = new Float32Array(pendR.length + r.length); nr.set(pendR); nr.set(r, pendR.length);
-    let o = 0;
-    while (nl.length - o >= BLOCK) {
+  const push = (left: Float32Array, right: Float32Array) => {
+    const joinedLeft = new Float32Array(pendingLeft.length + left.length); joinedLeft.set(pendingLeft); joinedLeft.set(left, pendingLeft.length);
+    const joinedRight = new Float32Array(pendingRight.length + right.length); joinedRight.set(pendingRight); joinedRight.set(right, pendingRight.length);
+    let offset = 0;
+    while (joinedLeft.length - offset >= BLOCK) {
       // Run the FILTERS / COMPRESSOR modules of this input. An MXL feed reaches the meters without the graph.
-      inserts.processBlock(nl.subarray(o, o + BLOCK), nr.subarray(o, o + BLOCK), rate);
-      engine.processAudioBlockBuffers(nl.subarray(o, o + BLOCK), nr.subarray(o, o + BLOCK));
-      o += BLOCK;
+      inserts.processBlock(joinedLeft.subarray(offset, offset + BLOCK), joinedRight.subarray(offset, offset + BLOCK), rate);
+      engine.processAudioBlockBuffers(joinedLeft.subarray(offset, offset + BLOCK), joinedRight.subarray(offset, offset + BLOCK));
+      offset += BLOCK;
     }
-    pendL = nl.slice(o);
-    pendR = nr.slice(o);
+    pendingLeft = joinedLeft.slice(offset);
+    pendingRight = joinedRight.slice(offset);
   };
 
-  // Reads the new samples since the cursor (max. 9600 frames).
+  // Reads the new samples since the cursor (at most 9600 frames).
   const tick = async () => {
     if (stopped || busy) return;
     busy = true;
     // the watchdog: no samples for STALE_MS → read from the live end again
-    if (performance.now() - lastData > STALE_MS) { cursor = -1; lastData = performance.now(); }
+    if (performance.now() - lastData > STALE_MILLISECONDS) { cursor = -1; lastData = performance.now(); }
     const ac = new AbortController();
-    const cut = window.setTimeout(() => ac.abort(), READ_MS);
+    const cut = window.setTimeout(() => ac.abort(), READ_MILLISECONDS);
     try {
-      const res = await fetch(`${url}?since=${cursor}&max=9600`, { cache: 'no-store', signal: ac.signal });
+      const response = await fetch(`${url}?since=${cursor}&max=9600`, { cache: 'no-store', signal: ac.signal });
       if (stopped) return;
-      if (!res.ok) return;
-      const next = Number(res.headers.get('X-Cursor'));
-      const nch = Math.max(1, Number(res.headers.get('X-Channels')) || 2);
-      rate = Number(res.headers.get('X-Sample-Rate')) || rate;
+      if (!response.ok) return;
+      const next = Number(response.headers.get('X-Cursor'));
+      const channelCount = Math.max(1, Number(response.headers.get('X-Channels')) || 2);
+      rate = Number(response.headers.get('X-Sample-Rate')) || rate;
       if (rate !== engine.mxlRate) {
         engine.mxlRate = rate;
         tuneMeterRate(engine); // the ballistics and the loudness follow the flow's rate (#77)
       }
-      const frames = Number(res.headers.get('X-Frames')) || 0;
+      const frames = Number(response.headers.get('X-Frames')) || 0;
       if (Number.isFinite(next)) cursor = next;
       if (frames > 0) {
         lastData = performance.now();
-        const all = new Float32Array(await res.arrayBuffer());
-        const ch = (c: number) => all.subarray(c * frames, (c + 1) * frames);
+        const all = new Float32Array(await response.arrayBuffer());
+        const channelOf = (channel: number) => all.subarray(channel * frames, (channel + 1) * frames);
         // Each channel goes to the 5.1 strip. A 5.1 flow folds to stereo for the needles (ITU (International Telecommunication Union)). Other flows give L / R.
-        setFeedChannels(Array.from({ length: Math.min(nch, 6) }, (_, c) => peakDecibels(ch(c))));
-        let l: Float32Array = ch(0);
-        let r: Float32Array = nch > 1 ? ch(1) : l;
-        if (nch === 6) [l, r] = fold51(ch(0), ch(1), ch(2), ch(4), ch(5));
-        if (!stopped) push(l, r);
+        setFeedChannels(Array.from({ length: Math.min(channelCount, 6) }, (_, channel) => peakDecibels(channelOf(channel))));
+        let left: Float32Array = channelOf(0);
+        let right: Float32Array = channelCount > 1 ? channelOf(1) : left;
+        if (channelCount === 6) [left, right] = fold51(channelOf(0), channelOf(1), channelOf(2), channelOf(4), channelOf(5));
+        if (!stopped) push(left, right);
       }
     } catch (_) {
       // The host is not reachable. Try again at the next tick. The meters show silence.
@@ -109,7 +109,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
     }
   };
 
-  const timer = window.setInterval(tick, POLL_MS);
+  const timer = window.setInterval(tick, POLL_MILLISECONDS);
   tick();
 
   engine.mxlFeed = {

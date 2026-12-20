@@ -10,7 +10,7 @@
  * Used by: xmxl-aoip.ts.
  */
 
-import type { XmxlFlowInfo, XmxlInstance } from './xmxl-types';
+import type { XmxlFlowInformation, XmxlInstance } from './xmxl-types';
 
 /** One stream that the TAP heard (an entry of /api/discovery `wild`). Why: it holds the SDP format of a stream. */
 export interface WildStream {
@@ -30,8 +30,8 @@ export interface WildStream {
  *
  * Why: /api/aoip gives the RAVENNA (RAVENNA audio-over-IP technology) names as avahi-browse prints them. /api/discovery gives the plain names.
  */
-export function avahiUnescape(s: string): string {
-  return s.replace(/\\(\d{3})/g, (_, d: string) => String.fromCharCode(parseInt(d, 10))).replace(/\\(.)/g, '$1');
+export function avahiUnescape(text: string): string {
+  return text.replace(/\\(\d{3})/g, (_, digits: string) => String.fromCharCode(parseInt(digits, 10))).replace(/\\(.)/g, '$1');
 }
 
 /**
@@ -50,7 +50,7 @@ export function formatText(channels: number, encoding: string, rate: number): st
  *
  * Why: all the AoIP flows have the same buffer fields; only the id, the label and the format change.
  */
-function flow(flowId: string, name: string, channels: number, encoding: string, rate: number): XmxlFlowInfo {
+function flow(flowId: string, name: string, channels: number, encoding: string, rate: number): XmxlFlowInformation {
   return {
     flowId,
     label: `${name} (${formatText(channels, encoding, rate)})`,
@@ -67,8 +67,8 @@ function flow(flowId: string, name: string, channels: number, encoding: string, 
  *
  * Why: the instance ids come from the device and host names.
  */
-function slug(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]/g, '-');
+function slug(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, '-');
 }
 
 /**
@@ -82,25 +82,25 @@ export function danteInstances(aoip: any, now: number): XmxlInstance[] {
   const channels: any[] = Array.isArray(aoip?.dante?.channels) ? aoip.dante.channels : [];
   const out: XmxlInstance[] = [];
   const seen = new Set<string>();
-  for (const d of Array.isArray(aoip?.dante?.devices) ? aoip.dante.devices : []) {
-    const name = String(d?.name ?? '');
+  for (const device of Array.isArray(aoip?.dante?.devices) ? aoip.dante.devices : []) {
+    const name = String(device?.name ?? '');
     if (!name || seen.has(name)) continue;
     seen.add(name);
     const mine = new Map<string, any>();
-    for (const c of channels) {
-      const ch = String(c?.channel ?? '');
-      if (ch.endsWith(`@${name}`) && !mine.has(ch)) mine.set(ch, c);
+    for (const channel of channels) {
+      const channelName = String(channel?.channel ?? '');
+      if (channelName.endsWith(`@${name}`) && !mine.has(channelName)) mine.set(channelName, channel);
     }
     const list = [...mine.values()];
     const rate = Number(list[0]?.sample_rate) || 0;
     const bits = Number(list[0]?.bit_depth) || 0;
-    const port = Number(d.port) || 4440;
+    const port = Number(device.port) || 4440;
     out.push({
       id: `dante-${slug(name)}`,
-      name: `Dante: ${name}${d.manufacturer ? ` (${d.manufacturer})` : ''}`,
+      name: `Dante: ${name}${device.manufacturer ? ` (${device.manufacturer})` : ''}`,
       type: 'dante-node',
       port,
-      baseUrl: `http://${d.ip}:${port}`,
+      baseUrl: `http://${device.ip}:${port}`,
       domainId: 'dante-aoip',
       domainLabel: 'Audinate Dante Broadcast Network',
       status: 'online',
@@ -121,20 +121,20 @@ export function danteInstances(aoip: any, now: number): XmxlInstance[] {
 export function ravennaInstances(aoip: any, wild: WildStream[], now: number): XmxlInstance[] {
   const hosts = new Map<string, XmxlInstance>();
   const urls = new Set<string>();
-  for (const s of Array.isArray(aoip?.ravenna?.streams) ? aoip.ravenna.streams : []) {
-    const url = String(s?.url ?? '');
+  for (const stream of Array.isArray(aoip?.ravenna?.streams) ? aoip.ravenna.streams : []) {
+    const url = String(stream?.url ?? '');
     if (!url || urls.has(url)) continue;
     urls.add(url);
-    const host = String(s.host || s.ip || 'unknown').replace(/\.local\.?$/, '');
-    const port = Number(s.port) || 554;
-    let inst = hosts.get(host);
-    if (!inst) {
-      inst = {
+    const host = String(stream.host || stream.ip || 'unknown').replace(/\.local\.?$/, '');
+    const port = Number(stream.port) || 554;
+    let instance = hosts.get(host);
+    if (!instance) {
+      instance = {
         id: `ravenna-${slug(host)}`,
         name: `Ravenna: ${host}`,
         type: 'ravenna-node',
         port,
-        baseUrl: `rtsp://${s.ip}:${port}`,
+        baseUrl: `rtsp://${stream.ip}:${port}`,
         domainId: 'ravenna-aes67',
         domainLabel: 'Ravenna / AES67 Media Network',
         status: 'online',
@@ -142,11 +142,11 @@ export function ravennaInstances(aoip: any, wild: WildStream[], now: number): Xm
         lastSeen: now,
         flows: [],
       };
-      hosts.set(host, inst);
+      hosts.set(host, instance);
     }
-    const name = avahiUnescape(String(s.name ?? ''));
-    const heard = wild.find((w) => w.protocol === 'ravenna' && w.name === name && (!w.origin_ip || w.origin_ip === s.ip));
-    inst.flows.push(flow(name, name, Number(heard?.channels) || 0, heard?.encoding || '', Number(heard?.sample_rate) || 0));
+    const name = avahiUnescape(String(stream.name ?? ''));
+    const heard = wild.find((heardStream) => heardStream.protocol === 'ravenna' && heardStream.name === name && (!heardStream.origin_ip || heardStream.origin_ip === stream.ip));
+    instance.flows.push(flow(name, name, Number(heard?.channels) || 0, heard?.encoding || '', Number(heard?.sample_rate) || 0));
   }
   return [...hosts.values()];
 }
@@ -158,7 +158,7 @@ export function ravennaInstances(aoip: any, wild: WildStream[], now: number): Xm
  * Why: a SAP session is on the list only while it is announced.
  */
 export function sapInstance(aoip: any, wild: WildStream[], now: number): XmxlInstance | null {
-  const sessions = wild.filter((w) => w.protocol === 'sap' && w.name);
+  const sessions = wild.filter((heardStream) => heardStream.protocol === 'sap' && heardStream.name);
   if (!sessions.length) return null;
   const group = String(aoip?.aes67_sap?.sap_group || '239.255.255.255');
   const port = Number(aoip?.aes67_sap?.sap_port) || 9875;
@@ -173,6 +173,6 @@ export function sapInstance(aoip: any, wild: WildStream[], now: number): XmxlIns
     status: 'online',
     latencyMs: 4,
     lastSeen: now,
-    flows: sessions.map((w) => flow(String(w.name), String(w.name), Number(w.channels) || 0, w.encoding || '', Number(w.sample_rate) || 0)),
+    flows: sessions.map((heardStream) => flow(String(heardStream.name), String(heardStream.name), Number(heardStream.channels) || 0, heardStream.encoding || '', Number(heardStream.sample_rate) || 0)),
   };
 }

@@ -13,10 +13,10 @@ import type { XtmAudioEngine } from '../audio-engine';
 
 /** Sets the reference level in decibels-unloaded (default +4, -60 to +30), or in decibels full scale when `isDigital` is true. Why: 0 VU follows the reference. */
 export function setReferenceLevel(engine: XtmAudioEngine, levelDecibels: number, isDigital: boolean = false): void {
-  engine.refLevelDb = levelDecibels;
-  engine.isRefDigital = isDigital;
+  engine.referenceLevelDecibels = levelDecibels;
+  engine.isReferenceDigital = isDigital;
   if (engine.wasmDsp && engine.wasmDsp.ready) {
-    engine.wasmDsp.setRefLevel(levelDecibels, isDigital);
+    engine.wasmDsp.setReferenceLevel(levelDecibels, isDigital);
   }
 }
 
@@ -31,10 +31,10 @@ export function setPeakSensTrim(engine: XtmAudioEngine, decibels: number): void 
 /**
  * Gives the linear gain that moves the reference level to 0 VU.
  *
- * Why: the standard broadcast alignment is 0 VU = +4 decibels-unloaded (-18 decibels full scale). The calibration scales with engine.refLevelDb.
+ * Why: the standard broadcast alignment is 0 VU = +4 decibels-unloaded (-18 decibels full scale). The calibration scales with engine.referenceLevelDecibels.
  */
 export function referenceCalibrationGain(engine: XtmAudioEngine): number {
-  return engine.isRefDigital
-    ? Math.pow(10, (-18 - engine.refLevelDb) / 20)
-    : Math.pow(10, (4 - engine.refLevelDb) / 20);
+  return engine.isReferenceDigital
+    ? Math.pow(10, (-18 - engine.referenceLevelDecibels) / 20)
+    : Math.pow(10, (4 - engine.referenceLevelDecibels) / 20);
 }

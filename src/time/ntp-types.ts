@@ -31,7 +31,7 @@ export interface NtpReceipt {
   offsetMs: number | null;        // the offset of the clock (milliseconds, + or -)
   roundTripDelayMs: number | null; // the network round trip (milliseconds)
   jitterMs: number | null;        // the jitter (milliseconds)
-  precision: string;              // 'chrony' or '±500 ms'
+  precision: string;              // 'chrony' or `±500 ms` (the on-screen text)
   protocol: string;               // 'NTP, by chrony on the Tap' or 'HTTP Date header (1 s)'
   status: NtpStatus;
   isoUtc: string;                 // ISO (International Organization for Standardization) 8601, UTC (Coordinated Universal Time)

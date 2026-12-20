@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Draws the dial of the studio clock as a meter face: the defs, the bezel, the scale and the numerals.
+ * Draws the dial of the studio clock as a meter face: the definitions, the bezel, the scale and the numerals.
  *
  * Why: the clock must look like a broadcast meter. The stylesheet connects the dial to the active meter skin (WBS (Ward-Beck Systems)
  * Vintage, WBS Modern, McCurdy Dark, McCurdy Light). The dial has no middle box. The scale has a solid yellow
@@ -19,29 +19,29 @@ const WBS_BADGE_OUTLINE = 'M-0.03 3.81 C-0.03 7.93 -0.03 13.59 -0.03 17.71 C-0.0
 export const WARN_YELLOW = '#facc15';
 
 /** Gives the SVG (Scalable Vector Graphics) path of a ring sector from `startDeg` to `endDeg` (0° = 12 o'clock). Why: the solid yellow band. */
-function makeAnnularBand(rInner: number, rOuter: number, startDeg: number, endDeg: number): string {
-  const toRad = (deg: number) => (deg - 90) * (Math.PI / 180);
-  const a1 = toRad(startDeg);
-  const a2 = toRad(endDeg);
+function makeAnnularBand(innerRadius: number, outerRadius: number, startDegrees: number, endDegrees: number): string {
+  const toRadians = (degrees: number) => (degrees - 90) * (Math.PI / 180);
+  const a1 = toRadians(startDegrees);
+  const a2 = toRadians(endDegrees);
 
-  const x1In = Math.cos(a1) * rInner;
-  const y1In = Math.sin(a1) * rInner;
-  const x2In = Math.cos(a2) * rInner;
-  const y2In = Math.sin(a2) * rInner;
+  const startInnerHorizontal = Math.cos(a1) * innerRadius;
+  const startInnerVertical = Math.sin(a1) * innerRadius;
+  const endInnerHorizontal = Math.cos(a2) * innerRadius;
+  const endInnerVertical = Math.sin(a2) * innerRadius;
 
-  const x1Out = Math.cos(a1) * rOuter;
-  const y1Out = Math.sin(a1) * rOuter;
-  const x2Out = Math.cos(a2) * rOuter;
-  const y2Out = Math.sin(a2) * rOuter;
+  const startOuterHorizontal = Math.cos(a1) * outerRadius;
+  const startOuterVertical = Math.sin(a1) * outerRadius;
+  const endOuterHorizontal = Math.cos(a2) * outerRadius;
+  const endOuterVertical = Math.sin(a2) * outerRadius;
 
-  return `M ${x1In.toFixed(2)} ${y1In.toFixed(2)} ` +
-         `A ${rInner} ${rInner} 0 0 1 ${x2In.toFixed(2)} ${y2In.toFixed(2)} ` +
-         `L ${x2Out.toFixed(2)} ${y2Out.toFixed(2)} ` +
-         `A ${rOuter} ${rOuter} 0 0 0 ${x1Out.toFixed(2)} ${y1Out.toFixed(2)} Z`;
+  return `M ${startInnerHorizontal.toFixed(2)} ${startInnerVertical.toFixed(2)} ` +
+         `A ${innerRadius} ${innerRadius} 0 0 1 ${endInnerHorizontal.toFixed(2)} ${endInnerVertical.toFixed(2)} ` +
+         `L ${endOuterHorizontal.toFixed(2)} ${endOuterVertical.toFixed(2)} ` +
+         `A ${outerRadius} ${outerRadius} 0 0 0 ${startOuterHorizontal.toFixed(2)} ${startOuterVertical.toFixed(2)} Z`;
 }
 
-/** Gives the SVG defs (gradients and filters) of the dial and the hands. Why: the dial, the bezel and the hub fill from them. */
-export function renderClockDefs(): string {
+/** Gives the SVG (Scalable Vector Graphics) `defs` definitions (gradients and filters) of the dial and the hands. Why: the dial, the bezel and the hub fill from them. */
+export function renderClockDefinitions(): string {
   return `<defs>
     <!-- Outer Molded Meter Bezel Gradient -->
     <linearGradient id="clockBezelRim" x1="0" y1="0" x2="1" y2="1">
@@ -133,80 +133,80 @@ export function renderClockDefs(): string {
 
 /** Gives the SVG of the dial for `theme`: bezel, yellow band, 60 ticks, 12-hour and 24-hour numerals, logo. Why: the clock draws it once. */
 export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
-  const rArc = 168;
-  const rBandOuter = 188;
+  const arcRadius = 168;
+  const bandOuterRadius = 188;
 
   // The solid yellow warning band: 10 o'clock to 12 o'clock (-60° to 0° / 300° to 360°).
   // The user's words: "no black in here solid yellow fill".
-  const yellowBandSvg = makeAnnularBand(rArc, rBandOuter, -60, 0);
+  const yellowBandSvg = makeAnnularBand(arcRadius, bandOuterRadius, -60, 0);
 
   // Make 60 ticks around the ring.
   let ticksSvg = '';
-  for (let i = 0; i < 60; i++) {
-    const deg = i * 6;
-    const angleRad = (deg - 90) * (Math.PI / 180);
-    const isMajor = i % 5 === 0;
-    const isQuarter = i % 15 === 0;
-    const inYellowBand = (i >= 50 && i <= 59) || i === 0;
+  for (let tickIndex = 0; tickIndex < 60; tickIndex++) {
+    const degrees = tickIndex * 6;
+    const angleRadians = (degrees - 90) * (Math.PI / 180);
+    const isMajor = tickIndex % 5 === 0;
+    const isQuarter = tickIndex % 15 === 0;
+    const inYellowBand = (tickIndex >= 50 && tickIndex <= 59) || tickIndex === 0;
 
     if (inYellowBand) {
       // Solid black ticks in the yellow band, as on the photo of the meter.
-      const tickInner = rArc;
-      const tickOuter = isMajor ? rBandOuter - 2 : rArc + 12;
-      const x1 = Math.cos(angleRad) * tickInner;
-      const y1 = Math.sin(angleRad) * tickInner;
-      const x2 = Math.cos(angleRad) * tickOuter;
-      const y2 = Math.sin(angleRad) * tickOuter;
-      const strokeW = isMajor ? 3.8 : 2.2;
-      ticksSvg += `<line class="clock-tick clock-tick-warn" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#111317" stroke-width="${strokeW}" stroke-linecap="butt"/>`;
+      const tickInner = arcRadius;
+      const tickOuter = isMajor ? bandOuterRadius - 2 : arcRadius + 12;
+      const innerHorizontal = Math.cos(angleRadians) * tickInner;
+      const innerVertical = Math.sin(angleRadians) * tickInner;
+      const outerHorizontal = Math.cos(angleRadians) * tickOuter;
+      const outerVertical = Math.sin(angleRadians) * tickOuter;
+      const strokeWidth = isMajor ? 3.8 : 2.2;
+      ticksSvg += `<line class="clock-tick clock-tick-warn" x1="${innerHorizontal.toFixed(1)}" y1="${innerVertical.toFixed(1)}" x2="${outerHorizontal.toFixed(1)}" y2="${outerVertical.toFixed(1)}" stroke="#111317" stroke-width="${strokeWidth}" stroke-linecap="butt"/>`;
     } else {
       // Standard ticks. The stylesheet sets their colour.
-      const tickInner = isQuarter ? rArc + 2 : rArc + 2;
-      const tickOuter = isQuarter ? rArc + 24 : (isMajor ? rArc + 20 : rArc + 12);
-      const x1 = Math.cos(angleRad) * tickInner;
-      const y1 = Math.sin(angleRad) * tickInner;
-      const x2 = Math.cos(angleRad) * tickOuter;
-      const y2 = Math.sin(angleRad) * tickOuter;
-      const strokeW = isQuarter ? 3.5 : (isMajor ? 2.8 : 1.3);
-      ticksSvg += `<line class="clock-tick clock-tick-std" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+      const tickInner = isQuarter ? arcRadius + 2 : arcRadius + 2;
+      const tickOuter = isQuarter ? arcRadius + 24 : (isMajor ? arcRadius + 20 : arcRadius + 12);
+      const innerHorizontal = Math.cos(angleRadians) * tickInner;
+      const innerVertical = Math.sin(angleRadians) * tickInner;
+      const outerHorizontal = Math.cos(angleRadians) * tickOuter;
+      const outerVertical = Math.sin(angleRadians) * tickOuter;
+      const strokeWidth = isQuarter ? 3.5 : (isMajor ? 2.8 : 1.3);
+      ticksSvg += `<line class="clock-tick clock-tick-std" x1="${innerHorizontal.toFixed(1)}" y1="${innerVertical.toFixed(1)}" x2="${outerHorizontal.toFixed(1)}" y2="${outerVertical.toFixed(1)}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
     }
   }
 
   // The 12-hour numerals.
   const numerals = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
-  let numsSvg = '';
-  for (let i = 0; i < 12; i++) {
-    const deg = i * 30;
-    const angleRad = (deg - 90) * (Math.PI / 180);
-    const rNum = 140;
-    const nx = Math.cos(angleRad) * rNum;
-    const ny = Math.sin(angleRad) * rNum + 7;
-    const isWarnZone = (i === 10 || i === 11 || i === 0);
-    const cls = isWarnZone ? 'clock-num clock-num-warn' : 'clock-num clock-num-std';
-    numsSvg += `<text class="${cls}" x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="800" text-anchor="middle">${numerals[i]}</text>`;
+  let numbersSvg = '';
+  for (let tickIndex = 0; tickIndex < 12; tickIndex++) {
+    const degrees = tickIndex * 30;
+    const angleRadians = (degrees - 90) * (Math.PI / 180);
+    const numberRadius = 140;
+    const numberHorizontal = Math.cos(angleRadians) * numberRadius;
+    const ny = Math.sin(angleRadians) * numberRadius + 7;
+    const isWarnZone = (tickIndex === 10 || tickIndex === 11 || tickIndex === 0);
+    const numberClass = isWarnZone ? 'clock-num clock-num-warn' : 'clock-num clock-num-std';
+    numbersSvg += `<text class="${numberClass}" x="${numberHorizontal.toFixed(1)}" y="${ny.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="800" text-anchor="middle">${numerals[tickIndex]}</text>`;
   }
 
   // The meter reference marks: 0 above 10 and +4 above 12, as on the user's photo of the meter.
-  const toRad = (d: number) => (d - 90) * (Math.PI / 180);
-  const a0 = toRad(-60); // 10 o'clock (the 0 VU (Volume Unit) mark)
-  const a4 = toRad(0);   // 12 o'clock (the +4 VU mark)
-  const [x0Marker, y0Marker] = [Math.cos(a0) * 198, Math.sin(a0) * 198 + 4];
-  const [x4Marker, y4Marker] = [Math.cos(a4) * 198, Math.sin(a4) * 198 + 4];
+  const toRadians = (degrees: number) => (degrees - 90) * (Math.PI / 180);
+  const a0 = toRadians(-60); // 10 o'clock (the 0 VU (Volume Unit) mark)
+  const a4 = toRadians(0);   // 12 o'clock (the +4 VU mark)
+  const [zeroMarkerHorizontal, zeroMarkerVertical] = [Math.cos(a0) * 198, Math.sin(a0) * 198 + 4];
+  const [fourMarkerHorizontal, fourMarkerVertical] = [Math.cos(a4) * 198, Math.sin(a4) * 198 + 4];
   const meterScaleMarkers = `
-    <text class="clock-num-warn" x="${x0Marker.toFixed(1)}" y="${y0Marker.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="900" text-anchor="middle">0</text>
-    <text class="clock-num-warn" x="${x4Marker.toFixed(1)}" y="${y4Marker.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="900" text-anchor="middle">+4</text>
+    <text class="clock-num-warn" x="${zeroMarkerHorizontal.toFixed(1)}" y="${zeroMarkerVertical.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="900" text-anchor="middle">0</text>
+    <text class="clock-num-warn" x="${fourMarkerHorizontal.toFixed(1)}" y="${fourMarkerVertical.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="900" text-anchor="middle">+4</text>
   `;
 
   // The inner 24-hour scale (13 to 24).
-  const num24s = ['24', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
-  let nums24Svg = '';
-  for (let i = 0; i < 12; i++) {
-    const deg = i * 30;
-    const angleRad = (deg - 90) * (Math.PI / 180);
-    const rNum = 112;
-    const nx = Math.cos(angleRad) * rNum;
-    const ny = Math.sin(angleRad) * rNum + 4;
-    nums24Svg += `<text class="clock-num-24" x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">${num24s[i]}</text>`;
+  const numbers24 = ['24', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'];
+  let numbers24Svg = '';
+  for (let tickIndex = 0; tickIndex < 12; tickIndex++) {
+    const degrees = tickIndex * 30;
+    const angleRadians = (degrees - 90) * (Math.PI / 180);
+    const numberRadius = 112;
+    const numberHorizontal = Math.cos(angleRadians) * numberRadius;
+    const ny = Math.sin(angleRadians) * numberRadius + 4;
+    numbers24Svg += `<text class="clock-num-24" x="${numberHorizontal.toFixed(1)}" y="${ny.toFixed(1)}" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">${numbers24[tickIndex]}</text>`;
   }
 
   return `
@@ -224,16 +224,16 @@ export function renderClockDialFace(theme: ClockTheme = 'wbs-dark'): string {
     <!-- SOLID YELLOW FILL Overload/Cue Warning Band (no black in here, solid yellow fill) -->
     <path class="clock-yellow-band" d="${yellowBandSvg}" stroke="none" />
 
-    <!-- Continuous Baseline Arc (at r = ${rArc}) -->
-    <circle class="clock-baseline-arc" cx="0" cy="0" r="${rArc}" fill="none" stroke-width="3.5" />
+    <!-- Continuous Baseline Arc (at r = ${arcRadius}) -->
+    <circle class="clock-baseline-arc" cx="0" cy="0" r="${arcRadius}" fill="none" stroke-width="3.5" />
 
     <!-- Chapter Ring Inner Track -->
     <circle class="clock-inner-track" cx="0" cy="0" r="126" fill="none" stroke-width="0.8" stroke-dasharray="2,3" />
 
     <!-- Ticks & Numerals -->
     <g class="clock-ticks-group">${ticksSvg}</g>
-    <g class="clock-numbers-group">${numsSvg}</g>
-    <g class="clock-numbers-24">${nums24Svg}</g>
+    <g class="clock-numbers-group">${numbersSvg}</g>
+    <g class="clock-numbers-24">${numbers24Svg}</g>
     <g class="meter-scale-markers">${meterScaleMarkers}</g>
 
     <!-- Brand Badges (Theme Connected at Stylesheet) -->

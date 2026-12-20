@@ -35,11 +35,11 @@ export function buildConsoleSection(model: XtmModel): WbsConsoleConfig['console'
 /** Gives the ballistics section (reference level, trims, presets, monitor) from the engine. Why: these live in the audio engine, not in the model. */
 export function buildBallisticsSection(audio: XtmAudioEngine): WbsConsoleConfig['ballistics'] {
   return {
-    vuReferenceLevelDbu: audio.refLevelDb,
+    vuReferenceLevelDbu: audio.referenceLevelDecibels,
     ppmPeakSensitivityTrimDb: audio.peakSensTrim,
     vuBallisticPreset: audio.vuBallisticPreset,
     ppmBallisticPreset: audio.ppmBallisticPreset,
-    inputGainTrimDb: audio.inputTrimDb,
+    inputGainTrimDb: audio.inputTrimDecibels,
     monitorAudio: {
       enabled: audio.monitorEnabled,
       volume: audio.monitorVolume

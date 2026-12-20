@@ -10,7 +10,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { durationMs, nrcHostOf, tapReceipts, httpDateReceipt } from '../src/time/ntp-receipts.ts';
+import { durationMilliseconds, nrcHostOf, tapReceipts, httpDateReceipt } from '../src/time/ntp-receipts.ts';
 
 /** An answer of GET /api/ntp, in the shape of the Tap (apps/ntp, 2026-12-12). */
 const API = {
@@ -27,12 +27,12 @@ const API = {
   ],
 };
 
-test('durationMs reads chrony units', () => {
-  assert.equal(durationMs('+845us'), 0.845);
-  assert.equal(durationMs('-1.292ms'), -1.292);
-  assert.equal(durationMs('1032.5s'), 1032500);
-  assert.equal(durationMs(null), null);
-  assert.equal(durationMs('?'), null);
+test('durationMilliseconds reads chrony units', () => {
+  assert.equal(durationMilliseconds('+845us'), 0.845);
+  assert.equal(durationMilliseconds('-1.292ms'), -1.292);
+  assert.equal(durationMilliseconds('1032.5s'), 1032500);
+  assert.equal(durationMilliseconds(null), null);
+  assert.equal(durationMilliseconds('?'), null);
 });
 
 test('nrcHostOf finds NRC servers by name or address', () => {

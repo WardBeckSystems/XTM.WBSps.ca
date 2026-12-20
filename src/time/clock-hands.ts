@@ -21,63 +21,63 @@ const PPM_YELLOW = '#facc15';
  *
  * Why: the hour and minute hands use the same needle shape in two sizes (`bulbScale`).
  */
-function renderVuNeedleGeometry(L: number, bulbScale = 1.0, color = VU_ORANGE): { body: string; shadow: string } {
-  const tipY = -L;
-  const py = 0;
-  const b1 = tipY + 6 * bulbScale;
-  const b2 = tipY + 10 * bulbScale;
-  const b3 = tipY + 16 * bulbScale;
-  const b4 = tipY + 20 * bulbScale;
-  const b5 = tipY + 24 * bulbScale;
-  const b6 = tipY + 28 * bulbScale;
-  const b7 = tipY + 30 * bulbScale;
+function renderVuNeedleGeometry(length: number, bulbScale = 1.0, color = VU_ORANGE): { body: string; shadow: string } {
+  const tipPosition = -length;
+  const pivotPosition = 0;
+  const bulbStep1 = tipPosition + 6 * bulbScale;
+  const bulbStep2 = tipPosition + 10 * bulbScale;
+  const bulbStep3 = tipPosition + 16 * bulbScale;
+  const bulbStep4 = tipPosition + 20 * bulbScale;
+  const bulbStep5 = tipPosition + 24 * bulbScale;
+  const bulbStep6 = tipPosition + 28 * bulbScale;
+  const bulbStep7 = tipPosition + 30 * bulbScale;
 
-  const wMax = 5.8 * bulbScale;
-  const wMid = 3.6 * bulbScale;
-  const wShaft = 1.2;
+  const widestHalfWidth = 5.8 * bulbScale;
+  const middleHalfWidth = 3.6 * bulbScale;
+  const shaftHalfWidth = 1.2;
 
   // The VU needle outline, from wbsOrangeVuNeedle.
-  const pathD = `
-    M 0 ${tipY}
-    L 0.6 ${b1}
-    C 1.2 ${b2}, ${wMax} ${b3}, ${wMax} ${b4}
-    C ${wMax} ${b5}, ${wMid} ${b6}, 1.2 ${b7}
-    L ${wShaft} ${py}
-    L -${wShaft} ${py}
-    L -1.2 ${b7}
-    C -${wMid} ${b6}, -${wMax} ${b5}, -${wMax} ${b4}
-    C -${wMax} ${b3}, -1.2 ${b2}, -0.6 ${b1}
+  const bodyPath = `
+    M 0 ${tipPosition}
+    L 0.6 ${bulbStep1}
+    C 1.2 ${bulbStep2}, ${widestHalfWidth} ${bulbStep3}, ${widestHalfWidth} ${bulbStep4}
+    C ${widestHalfWidth} ${bulbStep5}, ${middleHalfWidth} ${bulbStep6}, 1.2 ${bulbStep7}
+    L ${shaftHalfWidth} ${pivotPosition}
+    L -${shaftHalfWidth} ${pivotPosition}
+    L -1.2 ${bulbStep7}
+    C -${middleHalfWidth} ${bulbStep6}, -${widestHalfWidth} ${bulbStep5}, -${widestHalfWidth} ${bulbStep4}
+    C -${widestHalfWidth} ${bulbStep3}, -1.2 ${bulbStep2}, -0.6 ${bulbStep1}
     Z`;
 
-  const tailY = 22 * bulbScale;
-  const tailR = 6.8 * bulbScale;
+  const tailPosition = 22 * bulbScale;
+  const tailRadius = 6.8 * bulbScale;
 
-  const shadowD = `
-    M 2 ${tipY + 3}
-    L 2.6 ${b1 + 3}
-    C 3.2 ${b2 + 3}, ${wMax + 2} ${b3 + 3}, ${wMax + 2} ${b4 + 3}
-    C ${wMax + 2} ${b5 + 3}, ${wMid + 2} ${b6 + 3}, 3.2 ${b7 + 3}
-    L ${wShaft + 2} ${py + 3}
-    L ${-wShaft + 2} ${py + 3}
-    L ${-1.2 + 2} ${b7 + 3}
-    C ${-wMid + 2} ${b6 + 3}, ${-wMax + 2} ${b5 + 3}, ${-wMax + 2} ${b4 + 3}
-    C ${-wMax + 2} ${b3 + 3}, 0.8 ${b2 + 3}, 1.4 ${b1 + 3}
+  const shadowPath = `
+    M 2 ${tipPosition + 3}
+    L 2.6 ${bulbStep1 + 3}
+    C 3.2 ${bulbStep2 + 3}, ${widestHalfWidth + 2} ${bulbStep3 + 3}, ${widestHalfWidth + 2} ${bulbStep4 + 3}
+    C ${widestHalfWidth + 2} ${bulbStep5 + 3}, ${middleHalfWidth + 2} ${bulbStep6 + 3}, 3.2 ${bulbStep7 + 3}
+    L ${shaftHalfWidth + 2} ${pivotPosition + 3}
+    L ${-shaftHalfWidth + 2} ${pivotPosition + 3}
+    L ${-1.2 + 2} ${bulbStep7 + 3}
+    C ${-middleHalfWidth + 2} ${bulbStep6 + 3}, ${-widestHalfWidth + 2} ${bulbStep5 + 3}, ${-widestHalfWidth + 2} ${bulbStep4 + 3}
+    C ${-widestHalfWidth + 2} ${bulbStep3 + 3}, 0.8 ${bulbStep2 + 3}, 1.4 ${bulbStep1 + 3}
     Z`;
 
   const shadow = `
     <g opacity="0.35">
-      <path d="${shadowD}" fill="#000000" />
-      <circle cx="2" cy="${tailY + 3}" r="${tailR}" fill="#000000" />
+      <path d="${shadowPath}" fill="#000000" />
+      <circle cx="2" cy="${tailPosition + 3}" r="${tailRadius}" fill="#000000" />
     </g>
   `;
 
   const body = `
-    <path d="${pathD}" fill="${color}" />
+    <path d="${bodyPath}" fill="${color}" />
     <!-- Center Specular Spine Highlight -->
-    <line x1="0" y1="${tailY - 2}" x2="0" y2="${tipY + 4}" stroke="rgba(255,255,255,0.48)" stroke-width="0.9" />
+    <line x1="0" y1="${tailPosition - 2}" x2="0" y2="${tipPosition + 4}" stroke="rgba(255,255,255,0.48)" stroke-width="0.9" />
     <!-- Rear Counterweight Disc -->
-    <circle cx="0" cy="${tailY}" r="${tailR}" fill="${color}" />
-    <circle cx="0" cy="${tailY}" r="${tailR * 0.4}" fill="#111317" opacity="0.6" />
+    <circle cx="0" cy="${tailPosition}" r="${tailRadius}" fill="${color}" />
+    <circle cx="0" cy="${tailPosition}" r="${tailRadius * 0.4}" fill="#111317" opacity="0.6" />
   `;
 
   return { body, shadow };
@@ -89,7 +89,7 @@ export function renderClockHands(theme: ClockTheme): string {
   const hourHand = renderVuNeedleGeometry(110, 1.15, VU_ORANGE);
 
   // The minute hand: L = 168, to the arc of the scale.
-  const minHand = renderVuNeedleGeometry(168, 1.0, VU_ORANGE);
+  const minuteHand = renderVuNeedleGeometry(168, 1.0, VU_ORANGE);
 
   return `
     <!-- Rotating Hour Hand Group (VU Meter Needle Profile) -->
@@ -100,8 +100,8 @@ export function renderClockHands(theme: ClockTheme): string {
 
     <!-- Rotating Minute Hand Group (VU Meter Needle Profile) -->
     <g id="clockMinuteHand" transform="rotate(0 0 0)">
-      ${minHand.shadow}
-      ${minHand.body}
+      ${minuteHand.shadow}
+      ${minuteHand.body}
     </g>
 
     <!-- Rotating Second Hand Group (Master PPM Sweep Wand with Balance Disc) -->

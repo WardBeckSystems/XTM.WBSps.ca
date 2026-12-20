@@ -13,7 +13,7 @@ import type { BrowserTabInfo } from '../../../../WebRouter/src';
 import { takeParked } from '../graph';
 
 /** True for a track label that is only an internal capture id, not a name for a person. Why: such a label is not shown. */
-const isOpaqueLabel = (l: string) => !l || /^(web-contents-media-stream|screen:|window:)/i.test(l) || /^[0-9a-f-]{20,}$/i.test(l);
+const isOpaqueLabel = (label: string) => !label || /^(web-contents-media-stream|screen:|window:)/i.test(label) || /^[0-9a-f-]{20,}$/i.test(label);
 
 /**
  * Gives all that the browser tells about the shared surface: the title of the tab or window (from the video track
@@ -22,17 +22,17 @@ const isOpaqueLabel = (l: string) => !l || /^(web-contents-media-stream|screen:|
  * Why: the BROWSER rack and the router show what is shared.
  */
 function describeSharedSurface(stream: MediaStream): BrowserTabInfo {
-  const v = stream.getVideoTracks()[0];
-  const a = stream.getAudioTracks()[0];
-  const vs: any = v?.getSettings?.() || {};
-  const as: any = a?.getSettings?.() || {};
+  const videoTrack = stream.getVideoTracks()[0];
+  const audioTrack = stream.getAudioTracks()[0];
+  const vs: any = videoTrack?.getSettings?.() || {};
+  const as: any = audioTrack?.getSettings?.() || {};
   let origin: string | undefined;
   try {
-    const h = (v as any)?.getCaptureHandle?.();
-    if (h?.origin) origin = h.origin.replace(/^https?:\/\//, '');
+    const captureHandle = (videoTrack as any)?.getCaptureHandle?.();
+    if (captureHandle?.origin) origin = captureHandle.origin.replace(/^https?:\/\//, '');
   } catch (_) {}
   const surface: string = vs.displaySurface || 'browser';
-  const label = v?.label || '';
+  const label = videoTrack?.label || '';
   const title = !isOpaqueLabel(label) ? label
     : origin ? origin
     : surface === 'browser' ? 'Shared browser tab'
@@ -42,13 +42,13 @@ function describeSharedSurface(stream: MediaStream): BrowserTabInfo {
     title,
     surface,
     origin,
-    audioLabel: a?.label || undefined,
+    audioLabel: audioTrack?.label || undefined,
     sampleRate: as.sampleRate,
     channelCount: as.channelCount,
     width: vs.width,
     height: vs.height,
     startedAt: Date.now(),
-    live: !!a && a.readyState === 'live',
+    live: !!audioTrack && audioTrack.readyState === 'live',
   };
 }
 
@@ -77,7 +77,7 @@ function shareOfOpener(): MediaStream | null {
   return Object.assign(copy, { __wbsFrom: track });
 }
 
-/** The share picker that is open now. Each caller (INPUT 2, the router's CH 2, the mode sync) waits on it. */
+/** The share picker that is open now. Each caller (INPUT 2, the router's channel 2, the mode sync) waits on it. */
 let pending: Promise<boolean> | null = null;
 
 /**
@@ -116,14 +116,14 @@ async function connectSystemAudioOnce(
     }
   }
   if (!forcePrompt && isPopOut()) {
-    const s = shareOfOpener();
-    if (!s) return false; // Nothing is shared in the main window. Only a SHARE key in this window asks.
+    const share = shareOfOpener();
+    if (!share) return false; // Nothing is shared in the main window. Only a SHARE key in this window asks.
     await engine.ensureContext();
     engine.stopCurrentSource();
-    attachTab(engine, s, (s as any).__wbsTabInfo);
+    attachTab(engine, share, (share as any).__wbsTabInfo);
     const watch = setInterval(() => { // a share that the page itself stops sends no 'ended' event
-      if (engine.tabStream() !== s) { if (!s.active) clearInterval(watch); return; }
-      if ((s as any).__wbsFrom.readyState === 'live') return;
+      if (engine.tabStream() !== share) { if (!share.active) clearInterval(watch); return; }
+      if ((share as any).__wbsFrom.readyState === 'live') return;
       clearInterval(watch);
       stopSystemAudio(engine);
     }, 1000);
@@ -136,7 +136,7 @@ async function connectSystemAudioOnce(
     // An 'await' before it (for example await ensureContext()) removes the transient user activation.
     const displayPromise = (navigator.mediaDevices as any).getDisplayMedia({
       video: {
-        // CH 2 is a browser tab. Always open the picker on the tabs, whatever was saved before.
+        // Channel 2 is a browser tab. Always open the picker on the tabs, whatever was saved before.
         displaySurface: preferredSurface === 'browser' ? 'browser' : savedSurface === 'monitor' ? 'monitor' : 'browser'
       },
       audio: {
@@ -158,7 +158,7 @@ async function connectSystemAudioOnce(
 
     const audioTracks = stream.getAudioTracks();
     // Read what was shared before the video track stops.
-    const info = describeSharedSurface(stream);
+    const surface = describeSharedSurface(stream);
 
     // Stop the video track at once. The meter does not use it, and it uses battery and GPU (Graphics Processing Unit).
     stream.getVideoTracks().forEach(track => track.stop());
@@ -170,40 +170,40 @@ async function connectSystemAudioOnce(
     await engine.ensureContext();
     engine.stopCurrentSource();
     // A new pick replaces a tab that is still parked from before.
-    takeParked(engine, 'system')?.getTracks().forEach(t => t.stop());
+    takeParked(engine, 'system')?.getTracks().forEach(track => track.stop());
 
-    (stream as any).__wbsTabInfo = info;
+    (stream as any).__wbsTabInfo = surface;
     // The track ends when the user stops the share in the browser's toolbar.
     audioTracks[0].onended = () => {
-      info.live = false;
+      surface.live = false;
       if (engine.parkedStreams.get('system') === stream) engine.parkedStreams.delete('system');
       if (engine.stream !== stream) return; // parked: another source plays
       engine.stopCurrentSource();
       if (engine.onStatusChange) engine.onStatusChange({ type: 'disconnected', label: 'Audio Stopped' });
     };
-    attachTab(engine, stream, info);
+    attachTab(engine, stream, surface);
     return true;
-  } catch (err: any) {
-    if (err?.name === 'NotAllowedError') {
+  } catch (shareError: any) {
+    if (shareError?.name === 'NotAllowedError') {
       console.info('[AudioEngine] System audio capture cancelled by user.');
     } else {
-      console.warn('[AudioEngine] Error capturing system audio:', err?.message || err);
+      console.warn('[AudioEngine] Error capturing system audio:', shareError?.message || shareError);
     }
-    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: err?.message });
+    if (engine.onStatusChange) engine.onStatusChange({ type: 'error', error: shareError?.message });
     return false;
   }
 }
 
 /** Makes a shared tab (new or parked) the source that plays, and tells the status listener. */
-function attachTab(engine: XtmAudioEngine, stream: MediaStream, info: BrowserTabInfo): void {
+function attachTab(engine: XtmAudioEngine, stream: MediaStream, tabInformation: BrowserTabInfo): void {
   engine.stream = stream;
   engine.isSystemAudio = true;
   engine.activeDeviceId = null;
   engine.sourceType = 'system';
   engine.setupAudioGraph(stream);
-  info.live = true;
-  engine.tabInfo = info;
-  if (engine.onStatusChange) engine.onStatusChange({ type: 'system', label: `${info.surface === 'browser' ? 'Browser Tab' : info.surface === 'window' ? 'Window' : 'Screen'}: ${info.title}`, info });
+  tabInformation.live = true;
+  engine.tabInfo = tabInformation;
+  if (engine.onStatusChange) engine.onStatusChange({ type: 'system', label: `${tabInformation.surface === 'browser' ? 'Browser Tab' : tabInformation.surface === 'window' ? 'Window' : 'Screen'}: ${tabInformation.title}`, info: tabInformation });
 }
 
 /**
@@ -214,16 +214,16 @@ function attachTab(engine: XtmAudioEngine, stream: MediaStream, info: BrowserTab
  * this function does the work of that handler.
  */
 export function stopSystemAudio(engine: XtmAudioEngine): void {
-  const s = engine.tabStream();
-  if (!s) return;
-  const info: BrowserTabInfo | undefined = (s as any).__wbsTabInfo;
-  if (info) info.live = false;
+  const tabStream = engine.tabStream();
+  if (!tabStream) return;
+  const tabInformation: BrowserTabInfo | undefined = (tabStream as any).__wbsTabInfo;
+  if (tabInformation) tabInformation.live = false;
   if (engine.tabInfo) engine.tabInfo.live = false;
-  if (engine.parkedStreams.get('system') === s) engine.parkedStreams.delete('system');
-  const playing = engine.stream === s;
+  if (engine.parkedStreams.get('system') === tabStream) engine.parkedStreams.delete('system');
+  const playing = engine.stream === tabStream;
   // STOP in a pop-out ends the share itself, not only this window's copy.
-  if ((s as any).__wbsOfOpener) openerEngine()?.stopTabShare();
-  s.getTracks().forEach((t) => t.stop());
+  if ((tabStream as any).__wbsOfOpener) openerEngine()?.stopTabShare();
+  tabStream.getTracks().forEach((track) => track.stop());
   if (playing) {
     engine.stopCurrentSource();
     if (engine.onStatusChange) engine.onStatusChange({ type: 'disconnected', label: 'Audio Stopped' });
