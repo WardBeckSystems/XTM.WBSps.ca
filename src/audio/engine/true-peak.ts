@@ -11,7 +11,7 @@
  */
 
 /** The 48 coefficients of BS.1770-4 Annex 2, phase after phase (phase p, tap k at TP_COEF[p * 12 + k]). */
-export const TP_COEF: readonly number[] = [
+export const TRUE_PEAK_COEFFICIENTS: readonly number[] = [
   0.0017089843750, 0.0109863281250, -0.0196533203125, 0.0332031250000, -0.0594482421875, 0.1373291015625,
   0.9721679687500, -0.1022949218750, 0.0476074218750, -0.0266113281250, 0.0148925781250, -0.0083007812500,
   -0.0291748046875, 0.0292968750000, -0.0517578125000, 0.0891113281250, -0.1665039062500, 0.4650878906250,
@@ -24,38 +24,38 @@ export const TP_COEF: readonly number[] = [
 
 /** The interpolator history of one channel: the last 12 samples written twice (ring of 24). */
 export interface TruePeakState {
-  h: Float64Array;
-  pos: number;
+  history: Float64Array;
+  position: number;
 }
 
 /** Gives a cleared state. Why: each channel keeps its own history from block to block. */
 export function createTruePeakState(): TruePeakState {
-  return { h: new Float64Array(24), pos: 0 };
+  return { history: new Float64Array(24), position: 0 };
 }
 
 /** Pushes one sample and gives its true peak magnitude (linear). Why: the per-sample step of the meters. */
-export function truePeakStep(st: TruePeakState, x: number): number {
-  const h = st.h, pos = st.pos;
-  h[pos] = x;
-  h[pos + 12] = x;
-  let m = Math.abs(x);
-  for (let p = 0; p < 4; p++) {
-    let y = 0;
-    const c = p * 12;
-    for (let k = 0; k < 12; k++) y += TP_COEF[c + k] * h[pos + 12 - k];
-    const a = Math.abs(y);
-    if (a > m) m = a;
+export function truePeakStep(state: TruePeakState, sample: number): number {
+  const history = state.history, position = state.position;
+  history[position] = sample;
+  history[position + 12] = sample;
+  let largest = Math.abs(sample);
+  for (let phase = 0; phase < 4; phase++) {
+    let interpolated = 0;
+    const coefficientOffset = phase * 12;
+    for (let tap = 0; tap < 12; tap++) interpolated += TRUE_PEAK_COEFFICIENTS[coefficientOffset + tap] * history[position + 12 - tap];
+    const magnitude = Math.abs(interpolated);
+    if (magnitude > largest) largest = magnitude;
   }
-  st.pos = pos === 11 ? 0 : pos + 1;
-  return m;
+  state.position = position === 11 ? 0 : position + 1;
+  return largest;
 }
 
 /** Gives the block's true peak in decibels true peak (-120 at silence). Why: the meters show one value per block. */
-export function truePeakBlockDb(st: TruePeakState, x: Float32Array): number {
-  let m = 0;
-  for (let i = 0; i < x.length; i++) {
-    const v = truePeakStep(st, x[i]);
-    if (v > m) m = v;
+export function truePeakBlockDecibels(state: TruePeakState, block: Float32Array): number {
+  let largest = 0;
+  for (let sampleIndex = 0; sampleIndex < block.length; sampleIndex++) {
+    const truePeak = truePeakStep(state, block[sampleIndex]);
+    if (truePeak > largest) largest = truePeak;
   }
-  return m > 1e-6 ? 20 * Math.log10(m) : -120;
+  return largest > 1e-6 ? 20 * Math.log10(largest) : -120;
 }

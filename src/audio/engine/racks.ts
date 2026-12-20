@@ -12,7 +12,7 @@
  * The poll runs only while a rack is on screen: the meters and peaks ten times a second, the flow list each 5 s.
  * A change from a face shows at once and goes to the TAP. The next poll gives the TAP's state.
  *
- * Used by: src/modules/* (insert-rack, flow-options, deep-panel, venue) and many module repos' faces.
+ * Used by: src/modules/* (insert-rack, flow-options, deep-panel, venue) and many module repositories' faces.
  */
 
 import { inserts } from './inserts';
@@ -53,7 +53,7 @@ export interface RackModule {
 /** The shared rack state and its poll. Why: all faces read one copy, and one poll goes to the TAP. */
 class Racks {
   /** The modules by rack id, as the TAP last gave them. */
-  mods: Record<string, RackModule> = {};
+  modules: Record<string, RackModule> = {};
   /** The flows as the TAP gives them. */
   private raw: RackFlow[] = [];
   /** Gives each MXL flow with its known name (namedFlows). Why: the faces' pickers list them. */
@@ -66,18 +66,18 @@ class Racks {
   /** The last state without the meters. Why: the faces draw again only when it changes. */
   private shape = '';
   /** The poll: ten times a second while a watching rack shows (lazy: nothing while none shows). Each tenth poll is full. */
-  private n = 0;
-  private timer = new ShownTimer(100, () => void this.poll(this.n++ % 10 === 0));
+  private pollCount = 0;
+  private timer = new ShownTimer(100, () => void this.poll(this.pollCount++ % 10 === 0));
   /** The time of the last flow list. */
   private flowsAt = 0;
 
   /** Calls `cb` after each change that is not only meters. Gives the function that stops the calls. Why: the faces draw again. */
-  onChange(cb: () => void): () => void { this.listeners.add(cb); return () => this.listeners.delete(cb); }
+  onChange(listener: () => void): () => void { this.listeners.add(listener); return () => this.listeners.delete(listener); }
   /** Calls each listener. */
-  private emit(): void { this.listeners.forEach((cb) => cb()); }
+  private emit(): void { this.listeners.forEach((listener) => listener()); }
 
   /** Polls while `el` (a rack's view) is on screen. Each watching rack counts. Why: lazy off screen. */
-  watch(el: Element): () => void { return this.timer.watch(el); }
+  watch(rackElement: Element): () => void { return this.timer.watch(rackElement); }
 
   /** True while a poll runs. Why: polls do not overlap. */
   private busy = false;
@@ -86,42 +86,42 @@ class Racks {
     if (this.busy) return;
     this.busy = true;
     try {
-      const r = await fetch(`${DAEMON}/api/racks`, { cache: 'no-store' });
-      const d = await r.json();
-      this.mods = d.racks ?? {};
+      const response = await fetch(`${DAEMON}/api/racks`, { cache: 'no-store' });
+      const answer = await response.json();
+      this.modules = answer.racks ?? {};
       this.stamp++;
       if (!this.online) full = true;
       this.online = true;
       if (Date.now() - this.flowsAt > 5000) {
         this.flowsAt = Date.now();
-        const f = await (await fetch(`${DAEMON}/api/racks/flows`, { cache: 'no-store' })).json();
-        this.raw = f.flows ?? [];
+        const flowList = await (await fetch(`${DAEMON}/api/racks/flows`, { cache: 'no-store' })).json();
+        this.raw = flowList.flows ?? [];
         full = true;
       }
     } catch {
-      if (this.online) { this.online = false; this.mods = {}; this.stamp++; this.shape = ''; this.emit(); }
+      if (this.online) { this.online = false; this.modules = {}; this.stamp++; this.shape = ''; this.emit(); }
       return;
     } finally {
       this.busy = false;
     }
     // Draw again only when more than the meters changed. A knob that the user turns keeps its element.
-    const shape = JSON.stringify(Object.values(this.mods).map((m) => [m.id, m.on, m.source, m.source_label, m.key, m.key_label, m.key_db, m.channels, m.out_label, m.error, m.settings]))
-      + this.raw.map((f) => f.id + f.channels).join();
+    const shape = JSON.stringify(Object.values(this.modules).map((rackModule) => [rackModule.id, rackModule.on, rackModule.source, rackModule.source_label, rackModule.key, rackModule.key_label, rackModule.key_db, rackModule.channels, rackModule.out_label, rackModule.error, rackModule.settings]))
+      + this.raw.map((flow) => flow.id + flow.channels).join();
     if (full && shape !== this.shape) { this.shape = shape; this.emit(); }
   }
 
   /** Gives the module when it receives a flow (null: no flow, or no TAP). Why: an idle face shows no meters. */
   live(id: string): RackModule | null {
-    const m = this.mods[id];
-    return m && m.source ? m : null;
+    const rackModule = this.modules[id];
+    return rackModule && rackModule.source ? rackModule : null;
   }
 
   /** Gives the module's settings, or the panel's defaults while the TAP does not know it. Why: a face always has values to draw. */
-  settingsOf(id: string, init?: Record<string, number | boolean | string>): Record<string, number | boolean | string> {
-    const m = this.mods[id];
-    if (!m) return init ? { ...inserts.defaultsOf(id), ...init } : inserts.defaultsOf(id);
+  settingsOf(id: string, initialSettings?: Record<string, number | boolean | string>): Record<string, number | boolean | string> {
+    const rackModule = this.modules[id];
+    if (!rackModule) return initialSettings ? { ...inserts.defaultsOf(id), ...initialSettings } : inserts.defaultsOf(id);
     // The KEY level of a keyed module shows beside its settings on the panel.
-    return m.keyed ? { ...m.settings, key_db: m.key_db ?? 0 } : m.settings;
+    return rackModule.keyed ? { ...rackModule.settings, key_db: rackModule.key_db ?? 0 } : rackModule.settings;
   }
 
   /** Gives the module's meters, or null when it receives nothing. Why: the faces draw their meters. */
@@ -132,7 +132,7 @@ class Racks {
   /** Sends a change with POST /api/racks, keeps the answer and polls again. Why: the TAP's answer is the new state. */
   private send(id: string, body: Record<string, unknown>): void {
     void fetch(`${DAEMON}/api/racks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...body }) })
-      .then(async (r) => { if (r.ok) { this.mods[id] = await r.json(); this.stamp++; } })
+      .then(async (response) => { if (response.ok) { this.modules[id] = await response.json(); this.stamp++; } })
       .catch(() => {})
       .finally(() => { this.shape = ''; void this.poll(true); });
   }
@@ -141,8 +141,8 @@ class Racks {
    * Makes the module receive `flow` (empty: stop). `init`: the settings a module the TAP does not know yet starts with
    * (InsertFace.init). Why: the face's source list.
    */
-  receive(id: string, flow: string, init?: Record<string, number | boolean | string>): void {
-    this.send(id, !this.mods[id] && init ? { settings: init, source: flow } : { source: flow });
+  receive(id: string, flow: string, initialSettings?: Record<string, number | boolean | string>): void {
+    this.send(id, !this.modules[id] && initialSettings ? { settings: initialSettings, source: flow } : { source: flow });
   }
 
   /** Keys the module from `flow` (empty: itself, the default). Why: the KEY list of a keyed module. */
@@ -152,12 +152,12 @@ class Racks {
 
   /** Changes some controls of the module, and shows them at once. Gives null, or the reason it did not. Why: the face's knobs and keys. */
   set(id: string, changes: Record<string, number | boolean | string>): string | null {
-    const m = this.mods[id];
-    if (!m) return 'no TAP';
+    const rackModule = this.modules[id];
+    if (!rackModule) return 'no TAP';
     // The KEY level belongs to the module (POST {id, key_db}). The rest are the settings of its DSP.
-    const { key_db, ...rest } = changes;
-    if (key_db !== undefined) { m.key_db = +key_db; this.send(id, { key_db }); }
-    if (Object.keys(rest).length) { Object.assign(m.settings, rest); this.send(id, { settings: rest }); }
+    const { key_db: keyDecibels, ...rest } = changes;
+    if (keyDecibels !== undefined) { rackModule.key_db = +keyDecibels; this.send(id, { key_db: keyDecibels }); }
+    if (Object.keys(rest).length) { Object.assign(rackModule.settings, rest); this.send(id, { settings: rest }); }
     this.stamp++; // show the change at once
     return null;
   }

@@ -15,20 +15,20 @@ import { resumeAudio } from './autoplay';
 export { setMonitorSink, setCue } from './output-sinks';
 
 /** The corner of the HPF (High-Pass Filter) when it is in (HPI). Why: the 80 hertz rumble cut of the hardware. */
-export const HPF_ON_HZ = 80;
+export const HIGH_PASS_ON_HERTZ = 80;
 /** The corner of the HPF when it is out (HPO): 5 hertz, so that the filter is open. Why: the node stays in the graph. */
-export const HPF_OFF_HZ = 5;
+export const HIGH_PASS_OFF_HERTZ = 5;
 
 /** Sets the input trim (-24 decibels to +24 decibels) and applies it. Why: the trim in the drawer and a profile. */
-export function setInputTrim(engine: XtmAudioEngine, db: number): void {
-  engine.inputTrimDb = db;
+export function setInputTrim(engine: XtmAudioEngine, decibels: number): void {
+  engine.inputTrimDb = decibels;
   updateInputGain(engine);
 }
 /** Applies the input trim to the gain node. It does nothing without the node. Why: the graph is made again after a source change. */
 export function updateInputGain(engine: XtmAudioEngine): void {
   if (!engine.inputGainNode || !engine.ctx) return;
-  const gainVal = Math.pow(10, engine.inputTrimDb / 20);
-  engine.inputGainNode.gain.setValueAtTime(gainVal, engine.ctx.currentTime);
+  const gainValue = Math.pow(10, engine.inputTrimDb / 20);
+  engine.inputGainNode.gain.setValueAtTime(gainValue, engine.ctx.currentTime);
 }
 /** Sets the sub-audible high-pass filter (HPO = out, HPI = in) and applies it. Why: the HP key of the meter. */
 export function setHighPass(engine: XtmAudioEngine, enabled: boolean): void {
@@ -39,9 +39,9 @@ export function setHighPass(engine: XtmAudioEngine, enabled: boolean): void {
 export function updateHpfState(engine: XtmAudioEngine): void {
   if (!engine.hpfNode || !engine.ctx) return;
   if (engine.hpfEnabled) {
-    engine.hpfNode.frequency.setValueAtTime(HPF_ON_HZ, engine.ctx.currentTime);
+    engine.hpfNode.frequency.setValueAtTime(HIGH_PASS_ON_HERTZ, engine.ctx.currentTime);
   } else {
-    engine.hpfNode.frequency.setValueAtTime(HPF_OFF_HZ, engine.ctx.currentTime);
+    engine.hpfNode.frequency.setValueAtTime(HIGH_PASS_OFF_HERTZ, engine.ctx.currentTime);
   }
 }
 /** Sets the monitor on or off, and optionally its volume. On resumes the audio. Why: the router mutes and unmutes the speakers. */
@@ -52,13 +52,13 @@ export function setMonitor(engine: XtmAudioEngine, enabled: boolean, volume: num
   updateMonitorState(engine);
 }
 /** Sets the monitor volume and applies it. Why: the volume knob and a profile. */
-export function setMonitorVolume(engine: XtmAudioEngine, val: number): void {
-  engine.monitorVolume = val;
+export function setMonitorVolume(engine: XtmAudioEngine, volume: number): void {
+  engine.monitorVolume = volume;
   updateMonitorState(engine);
 }
 /** Applies the monitor state to the gain node (0 when off). Why: the graph is made again after a source change. */
 export function updateMonitorState(engine: XtmAudioEngine): void {
   if (!engine.monitorGainNode || !engine.ctx) return;
-  const vol = engine.monitorEnabled ? engine.monitorVolume : 0.0;
-  engine.monitorGainNode.gain.setValueAtTime(vol, engine.ctx.currentTime);
+  const volume = engine.monitorEnabled ? engine.monitorVolume : 0.0;
+  engine.monitorGainNode.gain.setValueAtTime(volume, engine.ctx.currentTime);
 }

@@ -14,7 +14,7 @@ import { phaseAccumulate, phaseCorrelationOf, phaseLedOf, phaseSideBlock, lissaj
 import { kHighPassStep, kShelfStep } from '../../../Loudness.WBSps.ca/web/dsp/k-weighting';
 import { integrateMomentaryShort, integratedLufs, pushShortTerm, toLufs } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { referenceCalibrationGain } from './reference';
-import { rmsDbOf } from './block-rms';
+import { rmsDecibelsOf } from './block-rms';
 import { truePeakStep } from './true-peak';
 
 /** Gives a peak magnitude in dBFS (-120 at silence). */
@@ -129,7 +129,7 @@ export function processJavaScriptBlock(engine: XtmAudioEngine, inputLeft: Float3
       mL: lufsMomentaryLeft,
       mR: lufsMomentaryRight
     },
-    rmsDb: [rmsDbOf(rawSumOfSquaresLeft, sampleCount), rmsDbOf(rawSumOfSquaresRight, sampleCount)],
+    rmsDb: [rmsDecibelsOf(rawSumOfSquaresLeft, sampleCount), rmsDecibelsOf(rawSumOfSquaresRight, sampleCount)],
     phaseCorrelation: correlation,
     phaseLed: phaseLed,
     phaseSide: phaseSideBlock(engine.phaseState, inputLeft, inputRight, engine.mxlFeed ? engine.mxlRate : (engine.ctx?.sampleRate ?? 48000)),

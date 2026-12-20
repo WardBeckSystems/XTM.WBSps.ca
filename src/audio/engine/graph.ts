@@ -14,7 +14,7 @@ import type { XtmAudioEngine } from '../audio-engine';
 import { METER_BLOCK_FRAMES, WORKLET_PROCESSOR_NAME } from './worklet-source';
 import { syncMeterPause, wireMeterPort } from './meter-port';
 import { initialiseWorklet, tuneMeterRate } from './context';
-import { HPF_ON_HZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
+import { HIGH_PASS_ON_HERTZ, updateHpfState, updateInputGain, updateMonitorState } from './signal-chain';
 import { clearLufsAccumulators } from '../../../Loudness.WBSps.ca/web/dsp/loudness';
 import { createCurrentLevels } from './types';
 import { tapChannels } from './surround';
@@ -26,13 +26,13 @@ import { inserts } from './inserts';
  * Why: the meters need each block. The worklet's module loads also while the context waits for a click (addModule
  * does not need a running context). So, the deprecated ScriptProcessor is made only when the worklet cannot load.
  */
-function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: AudioNode): void {
+function attachMeterProcessor(engine: XtmAudioEngine, audioContext: AudioContext, sink: AudioNode): void {
   const attach = () => {
-    if (engine.ctx !== ctx || engine.processorNode || !engine.hpfNode) return;
+    if (engine.ctx !== audioContext || engine.processorNode || !engine.hpfNode) return;
     if (engine.workletLoaded && typeof AudioWorkletNode !== 'undefined') {
       try {
         // Blocks of 1024 frames (about 47 messages each second at 48 kHz), not each render quantum (XTM (Ward-Beck XTM console)#80).
-        const node = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME, { processorOptions: { bufSize: METER_BLOCK_FRAMES } });
+        const node = new AudioWorkletNode(audioContext, WORKLET_PROCESSOR_NAME, { processorOptions: { bufSize: METER_BLOCK_FRAMES } });
         engine.processorNode = node;
         wireMeterPort(engine, node);
       } catch (_) {
@@ -41,14 +41,14 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
     }
     if (!engine.processorNode) {
       // The old fallback: this browser has no AudioWorklet.
-      const proc = ctx.createScriptProcessor(1024, 2, 2);
-      proc.onaudioprocess = (e) => { if (!engine.mxlFeed) engine.processAudioBlock(e); };
-      engine.processorNode = proc;
+      const scriptProcessor = audioContext.createScriptProcessor(1024, 2, 2);
+      scriptProcessor.onaudioprocess = (processingEvent) => { if (!engine.mxlFeed) engine.processAudioBlock(processingEvent); };
+      engine.processorNode = scriptProcessor;
     }
     engine.hpfNode.connect(engine.processorNode);
     engine.processorNode.connect(sink);
   };
-  if (engine.workletLoaded || !ctx.audioWorklet) attach();
+  if (engine.workletLoaded || !audioContext.audioWorklet) attach();
   else initialiseWorklet(engine).then(attach, attach);
 }
 
@@ -59,12 +59,12 @@ function attachMeterProcessor(engine: XtmAudioEngine, ctx: AudioContext, sink: A
  * Why: the graph stays connected, so that more than one source can sum on the bus.
  */
 export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
-  const ctx = engine.ctx;
-  if (!ctx) return null;
+  const audioContext = engine.ctx;
+  if (!audioContext) return null;
 
   if (!engine.inputGainNode) {
     // The input trim and the summing bus.
-    engine.inputGainNode = ctx.createGain();
+    engine.inputGainNode = audioContext.createGain();
     // 5.1 (user, 2026-12-03: every routing, metering and monitoring point thinks 5.1). 'speakers' puts a stereo
     // source on L / R, and a 5.1 source on all six. The system output and the stereo meters fold it down (ITU (International Telecommunication Union)) at the end.
     engine.inputGainNode.channelCount = 6;
@@ -73,39 +73,39 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
     updateInputGain(engine);
 
     // The high-pass filter (sub-audible rumble cut: 80 hertz when in, 5 hertz when out).
-    engine.hpfNode = ctx.createBiquadFilter();
+    engine.hpfNode = audioContext.createBiquadFilter();
     engine.hpfNode.type = 'highpass';
-    engine.hpfNode.frequency.setValueAtTime(HPF_ON_HZ, ctx.currentTime);
-    engine.hpfNode.Q.setValueAtTime(0.707, ctx.currentTime);
+    engine.hpfNode.frequency.setValueAtTime(HIGH_PASS_ON_HERTZ, audioContext.currentTime);
+    engine.hpfNode.Q.setValueAtTime(0.707, audioContext.currentTime);
     updateHpfState(engine);
 
     // The monitor (listen-through) output.
-    engine.monitorGainNode = ctx.createGain();
+    engine.monitorGainNode = audioContext.createGain();
     updateMonitorState(engine);
-    engine.monitorGainNode.connect(ctx.destination);
+    engine.monitorGainNode.connect(audioContext.destination);
 
     // The channel splitter (left = channel A, right = channel B).
-    engine.splitterNode = ctx.createChannelSplitter(2);
+    engine.splitterNode = audioContext.createChannelSplitter(2);
 
     engine.inputGainNode.connect(engine.hpfNode);
     engine.hpfNode.connect(engine.monitorGainNode);
     // Cue / HP: silent until the router puts the input on Cue (setCue).
-    engine.cueGainNode = ctx.createGain();
+    engine.cueGainNode = audioContext.createGain();
     engine.cueGainNode.gain.value = 0;
     engine.hpfNode.connect(engine.cueGainNode);
 
     // The meters' processor goes into a silent sink. A processor runs only when it reaches the destination.
-    const silentGain = ctx.createGain();
+    const silentGain = audioContext.createGain();
     silentGain.gain.value = 0.0;
-    silentGain.connect(ctx.destination);
-    attachMeterProcessor(engine, ctx, silentGain);
+    silentGain.connect(audioContext.destination);
+    attachMeterProcessor(engine, audioContext, silentGain);
     // One meter for each channel of the 5.1 strip (L R C LFE (Low-Frequency Effects) Ls Rs), after the HPF: what is heard.
-    tapChannels(ctx, engine.hpfNode, () => !engine.mxlFeed);
+    tapChannels(audioContext, engine.hpfNode, () => !engine.mxlFeed);
     // The modules of the FILTERS and COMPRESSOR racks go between the trim and the HPF (heard, metered, on Cue).
-    void inserts.attach(ctx, engine.inputGainNode, engine.hpfNode, () => !!engine.mxlFeed);
-    // The entry of the sources is stereo. So, a mono source (a tone, a mic) goes on L + R as before, not on the
+    void inserts.attach(audioContext, engine.inputGainNode, engine.hpfNode, () => !!engine.mxlFeed);
+    // The entry of the sources is stereo. So, a mono source (a tone, a microphone) goes on L + R as before, not on the
     // centre that the 5.1 rules give it, and 0 VU (Volume Unit) stays 0 VU on the stereo needles. Stereo goes on the bus's L / R.
-    engine.stereoInNode = ctx.createGain();
+    engine.stereoInNode = audioContext.createGain();
     engine.stereoInNode.channelCount = 2;
     engine.stereoInNode.channelCountMode = 'explicit';
     engine.stereoInNode.channelInterpretation = 'speakers';
@@ -121,9 +121,9 @@ export function ensureAudioGraph(engine: XtmAudioEngine): GainNode | null {
  *
  * Why: each source connector calls it.
  */
-export function setupAudioGraph(engine: XtmAudioEngine, sourceObj: any, isDirectNode: boolean = false): void {
-  const ctx = engine.ctx;
-  if (!ctx) return;
+export function setupAudioGraph(engine: XtmAudioEngine, sourceObject: any, isDirectNode: boolean = false): void {
+  const audioContext = engine.ctx;
+  if (!audioContext) return;
 
   const bus = ensureAudioGraph(engine);
   if (!bus) return;
@@ -133,15 +133,15 @@ export function setupAudioGraph(engine: XtmAudioEngine, sourceObj: any, isDirect
   }
 
   if (isDirectNode) {
-    engine.sourceNode = sourceObj;
+    engine.sourceNode = sourceObject;
   } else {
-    engine.sourceNode = ctx.createMediaStreamSource(sourceObj);
+    engine.sourceNode = audioContext.createMediaStreamSource(sourceObject);
   }
 
   try {
     engine.sourceNode?.connect(bus);
-  } catch (err) {
-    console.warn('Error connecting source node to audio graph:', err);
+  } catch (graphError) {
+    console.warn('Error connecting source node to audio graph:', graphError);
   }
 }
 
@@ -183,14 +183,14 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
     // It ends only when the user stops the share, or when a new capture of the same kind replaces it.
     const key = engine.sourceType === 'system' ? 'system'
       : engine.sourceType === 'mic' ? ((engine.stream as any).__wbsMicKey || `mic:${engine.activeDeviceId || 'default'}`) : null;
-    const live = engine.stream.getAudioTracks().some(t => t.readyState === 'live');
+    const live = engine.stream.getAudioTracks().some(track => track.readyState === 'live');
     if (key && live) {
       const old = engine.parkedStreams.get(key);
-      if (old && old !== engine.stream) old.getTracks().forEach(t => t.stop());
+      if (old && old !== engine.stream) old.getTracks().forEach(track => track.stop());
       engine.parkedStreams.set(key, engine.stream);
     } else {
       if (engine.sourceType === 'system' && engine.tabInfo) engine.tabInfo.live = false;
-      engine.stream.getTracks().forEach(t => t.stop());
+      engine.stream.getTracks().forEach(track => track.stop());
     }
     engine.stream = null;
   }
@@ -209,10 +209,10 @@ export function stopCurrentSource(engine: XtmAudioEngine): void {
 
 /** Takes a parked capture stream when it is still live, else gives null (and stops a dead one). Why: a switch back uses the open stream. */
 export function takeParked(engine: XtmAudioEngine, key: string): MediaStream | null {
-  const s = engine.parkedStreams.get(key);
-  if (!s) return null;
+  const parkedStream = engine.parkedStreams.get(key);
+  if (!parkedStream) return null;
   engine.parkedStreams.delete(key);
-  if (s.getAudioTracks().some(t => t.readyState === 'live')) return s;
-  s.getTracks().forEach(t => t.stop());
+  if (parkedStream.getAudioTracks().some(track => track.readyState === 'live')) return parkedStream;
+  parkedStream.getTracks().forEach(t => t.stop());
   return null;
 }

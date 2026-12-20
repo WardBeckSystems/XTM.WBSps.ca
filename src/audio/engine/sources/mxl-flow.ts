@@ -10,7 +10,7 @@
  */
 
 import { inserts } from '../inserts';
-import { setFeedChannels, peakDb, fold51 } from '../surround';
+import { setFeedChannels, peakDecibels, fold51 } from '../surround';
 import type { XtmAudioEngine } from '../../audio-engine';
 import { syncMeterPause } from '../meter-port';
 import { tuneMeterRate } from '../context';
@@ -95,7 +95,7 @@ export async function connectMxlFlow(engine: XtmAudioEngine, baseUrl: string, fl
         const all = new Float32Array(await res.arrayBuffer());
         const ch = (c: number) => all.subarray(c * frames, (c + 1) * frames);
         // Each channel goes to the 5.1 strip. A 5.1 flow folds to stereo for the needles (ITU (International Telecommunication Union)). Other flows give L / R.
-        setFeedChannels(Array.from({ length: Math.min(nch, 6) }, (_, c) => peakDb(ch(c))));
+        setFeedChannels(Array.from({ length: Math.min(nch, 6) }, (_, c) => peakDecibels(ch(c))));
         let l: Float32Array = ch(0);
         let r: Float32Array = nch > 1 ? ch(1) : l;
         if (nch === 6) [l, r] = fold51(ch(0), ch(1), ch(2), ch(4), ch(5));
