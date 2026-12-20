@@ -1,0 +1,84 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * NEW VERSION, then RESTART THE TAP: a new XTM is out → a prompt to refresh to it; after the refresh → a prompt to
+ * restart the Tap, so the new page and the Tap talk again from a clean start (user, 2026-12-19: "if there is a new
+ * version... it should give the user the prompt to reconnect to the tap the user should refresh to a new version and
+ * be asked to restart the tap").
+ *
+ * - Step 1 (update-check.ts finds version.json newer than this build): NEW VERSION vX with REFRESH and LATER. LATER
+ *   leaves the orange gear pulse as the reminder; the prompt comes again for the next version only.
+ * - REFRESH marks the tab (sessionStorage xtm.restartTap) and reloads.
+ * - Step 2 (the tab was marked, and a Tap answers): RESTART THE TAP with RESTART TAP and LATER. RESTART TAP sends
+ *   POST /api/processes/upgrade: the split Tap replaces its processes one at a time and the port never closes (Tap
+ *   racks/roll.rs; only from this machine). A Tap of one process answers 409: the prompt then gives the command.
+ * - The look: the runtime prompts' (.pg-fix, as no-sound.ts and site-update.ts).
+ *
+ * Used by: update-check.ts (step 1), src/app.ts (step 2 at start).
+ */
+import { tapBase } from '../core/tap-base';
+
+const MARK = 'xtm.restartTap';
+const SEEN = 'xtm.versionPrompted';
+const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+let box: HTMLElement | null = null;
+const close = (): void => { box?.remove(); box = null; };
+
+/** Shows one prompt: its title, its words and its keys ([label, action]). */
+function prompt(title: string, words: string, keys: [string, () => void][]): void {
+  close();
+  box = document.createElement('div');
+  box.className = 'pg-fix-backdrop';
+  box.innerHTML = `<div class="pg-fix" role="alertdialog" aria-modal="true" aria-labelledby="vpTitle">
+      <div class="pg-fix-kicker">Ward-Beck XTM · version</div>
+      <h3 id="vpTitle">${esc(title)}</h3>
+      <p class="pg-fix-why">${words}</p>
+      <div class="pg-fix-actions">${keys.map(([k], i) => `<button type="button" data-vp="${i}">${esc(k)}</button>`).join('')}</div>
+    </div>`;
+  box.addEventListener('click', (e) => {
+    const k = (e.target as HTMLElement).closest<HTMLElement>('[data-vp]');
+    if (k) keys[Number(k.dataset.vp)]![1]();
+  });
+  document.body.append(box);
+  box.querySelector<HTMLButtonElement>('button')?.focus();
+}
+
+/** Step 1: a new version is out. Once per version (LATER keeps the gear's pulse). */
+export function promptNewVersion(version: string): void {
+  try { if (sessionStorage.getItem(SEEN) === version) return; sessionStorage.setItem(SEEN, version); } catch { /* storage blocked */ }
+  const v = version.startsWith('v') ? version : `v${version}`;
+  prompt(`NEW VERSION ${v}`, `This page is ${esc(`v${__BUILD_STAMP__.replace(/^v/, '')}`)}. Refresh to load ${esc(v)}; then restart the Tap, so the two start together.`, [
+    ['REFRESH', () => { try { sessionStorage.setItem(MARK, '1'); } catch { /* storage blocked */ } location.reload(); }],
+    ['LATER', close],
+  ]);
+}
+
+/** Sends the restart and shows how it went. */
+async function restartTap(): Promise<void> {
+  box?.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  let r: Response | null = null;
+  try { r = await fetch(`${tapBase()}/api/processes/upgrade`, { method: 'POST' }); } catch { r = null; }
+  if (r?.ok) {
+    prompt('THE TAP IS RESTARTING', 'One process at a time; the sound and the meters carry on. The page reconnects by itself.', [['OK', close]]);
+    setTimeout(close, 8000);
+  } else if (r?.status === 409) {
+    prompt('RESTART THE TAP BY HAND', 'This Tap runs as one process, so it cannot restart itself. On this computer run:<br><code>systemctl --user restart ward-beck-audio-tap</code>', [['DONE', close]]);
+  } else if (r?.status === 403) {
+    prompt('RESTART THE TAP ON ITS COMPUTER', 'Only the computer the Tap runs on can restart it. Open this page there, or run <code>systemctl --user restart ward-beck-audio-tap</code> on it.', [['OK', close]]);
+  } else {
+    prompt('NO TAP ANSWERED', 'Start the Ward-Beck Audio Tap, then refresh this page.', [['OK', close]]);
+  }
+}
+
+/** Step 2, at start: after a REFRESH to a new version, ask to restart the Tap (when a Tap answers). */
+export async function initRestartPrompt(): Promise<void> {
+  try { if (sessionStorage.getItem(MARK) !== '1') return; sessionStorage.removeItem(MARK); } catch { return; }
+  try {
+    const r = await fetch(`${tapBase()}/api/version`, { cache: 'no-store' });
+    if (!r.ok) return;
+  } catch { return; }
+  prompt('RESTART THE TAP', `This page is now v${esc(__BUILD_STAMP__.replace(/^v/, ''))}. Restart the Tap so it reconnects to the new version.`, [
+    ['RESTART TAP', () => void restartTap()],
+    ['LATER', close],
+  ]);
+}

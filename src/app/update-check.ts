@@ -6,6 +6,8 @@
  * Used by: src/app.ts, service-worker.ts.
  */
 
+import { promptNewVersion } from './version-prompt';
+
 /** True after the notice shows. Why: the notice shows one time only. */
 let updateNotified = false;
 
@@ -17,6 +19,8 @@ let updateNotified = false;
 export function notifyUpdateAvailable(newVersion?: string): void {
   if (updateNotified) return;
   updateNotified = true;
+  // the prompt: REFRESH to it, then RESTART THE TAP (version-prompt.ts; user, 2026-12-19)
+  if (newVersion) promptNewVersion(newVersion);
 
   document.body.classList.add('has-new-version');
 
