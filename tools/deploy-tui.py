@@ -248,7 +248,8 @@ class Screen:
                 return f'{RED}✘ {task_name:<22} {task["seconds"]:6.1f}s{RESET}'
             if state == 'run':
                 elapsed = now - task['started_at']
-                usual_fraction = elapsed / self.times.get(task_name, GUESS)
+                # (a task once timed under 0.05 seconds is stored as 0.0: at least a second, never a division by zero)
+                usual_fraction = elapsed / max(self.times.get(task_name, GUESS), 1.0)
                 return f'{YELLOW}{SPIN[int(now * 8) % len(SPIN)]}{RESET} {BOLD}{task_name:<22}{RESET} {segment_bar(usual_fraction, 14, int(now * 2) % 2 == 0)} {YELLOW}{elapsed:4.0f}s{RESET}'
             return f'{DIM}· {task_name:<22}   wait{RESET}'
 
