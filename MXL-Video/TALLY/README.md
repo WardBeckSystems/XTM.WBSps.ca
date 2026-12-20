@@ -23,9 +23,9 @@ Crate `wbs-x-tally` in `Ward-Beck-Audio-Tap/apps/x-tally`. Its plugin is named `
 key in racks.toml.
 
 ```text
-GET  /api/tally   {mode, test, map, vmix, sources: [{n, name}], lamps: [{n, source, name, colour}],
+GET  /api/tally   {mode, test, map, cams, vmix, sources: [{n, name}], lamps: [{n, source, camera, name, colour}],
                    dests: [{n, name, host, port, proto, version, address, screen, on, sent, error, ok}]}
-POST /api/tally   {"mode": "live"|"reh"} | {"test": true} | {"lamp": 1, "source": 3} |
+POST /api/tally   {"mode": "live"|"reh"} | {"test": true} | {"lamp": 1, "source": 3} | {"lamp": 1, "camera": 2} |
                   {"dest": 1, "host": "10.0.0.7", "port": 8900, "proto": "udp"|"tcp", "version": "3.1"|"5",
                    "address": 0, "screen": 0, "on": true, "name": "MULTIVIEWER"}
 ```
@@ -38,8 +38,13 @@ POST /api/tally   {"mode": "live"|"reh"} | {"test": true} | {"lamp": 1, "source"
     - v3.1: one 18-byte message per lamp. The ADDRESS may be 0-111, so the 16 lamps fit under 126;
     - v5.0: one packet for all 16 lamps (split at 2048 bytes). Index = ADDRESS + lamp − 1, and the colour is on RH,
       on the text and on LH;
-    - TCP v5 is DLE/STX framed.
-- Settings are kept in `tally.json` beside the Tap log.
+    - TCP v5 is DLE/STX framed;
+  - the PTZ cameras' keys (#203): a lamp given a camera (`{"lamp": n, "camera": c}`, IS-12 `tally/lamp/<n>/camera`,
+    0 = none) sends `POST /api/ptz {"tally": {camera, pgm, pvw}}`: red or amber = PGM, green = PVW, two lamps on one
+    camera both count. Changes go at once, all again every 5 s; a camera taken off the map is sent dark once.
+- Settings are kept in `tally.json` beside the Tap log; the lamp → camera map is a pick, kept in STATEBASE
+  (`tally.cams`: 16 camera numbers, lamp 1 first), so the whole-console `.WBS` carries it. The face has no key for
+  the camera map yet: set it over the API or IS-12.
 
 ## Files
 

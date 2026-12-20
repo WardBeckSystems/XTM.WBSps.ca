@@ -38,10 +38,14 @@ Parameters: `mv/head`, `mv/layout`, `mv/tile`, `mv/tsl`, `mv/tsl_port`, `mv/url`
 cd Ward-Beck-Audio-Tap && cargo test -p wbs-x-mv   # a stateful mock multiviewer + mock IS-05 node
 ```
 
+## IS-05
+
+The tiles' IS-05 PATCHes go through the Tap's one IS-05 writer, `utils/is05-writer` (crate `wbs-is05-writer`), shared
+with the VIDEO ROUTER (#197); the Tap's NMOS-IS-05 module only reads.
+
 ## Not yet
 
 - Typed schemas (`types.rs` + `tools/gen-types.mjs`).
 - UMD names kept in the multiviewer's layout book, not in STATEBASE.
-- The IS-05 writer is a copy of the VIDEO ROUTER's (`src/is05.rs`); the Tap's NMOS-IS-05 module only reads.
 
 Control elements after SPOG's multi-viewer and signaling editor. Apache-2.0, © 2016 Tony Kuzub.

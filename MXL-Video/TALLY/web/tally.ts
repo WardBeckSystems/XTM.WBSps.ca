@@ -14,8 +14,10 @@ export interface TlDest { n: number; name: string; host: string; port: number; p
 /** The GET /api/tally reply (apps/x-tally/src/lib.rs `reply`). */
 export interface TlState {
   mode: 'live' | 'reh'; test: boolean; map: number[]; vmix: boolean;
+  /** lamp n → the PTZ camera it lights (0 none), kept in STATEBASE `tally.cams` (#203) */
+  cams: number[];
   sources: { n: number; name: string }[];
-  lamps: { n: number; source: number; name: string; colour: Colour }[];
+  lamps: { n: number; source: number; camera: number; name: string; colour: Colour }[];
   dests: TlDest[];
 }
 
