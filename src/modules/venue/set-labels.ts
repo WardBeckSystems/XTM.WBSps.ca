@@ -14,7 +14,7 @@ import { measure, textPic, type HeldText } from './glow-pics';
 
 /** The name of a column to write: its usual location (centred, its foot at y) and the top of the column that it names. */
 export interface Label {
-  s: string; x: number; y: number; ax: number; ay: number; font: string; fill: string; first: boolean;
+  text: string; horizontal: number; vertical: number; anchorHorizontal: number; anchorVertical: number; font: string; fill: string; first: boolean;
   /** The same name from long to short. Why: names too wide for their row are made shorter, all in the same way. */
   kinds?: readonly string[];
   /** True for a name below its item: y is then its head. */
@@ -22,44 +22,44 @@ export interface Label {
 }
 /** The box of a name: left, top, right, bottom. */
 export type Box = [number, number, number, number];
-const over = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const over = (first: Box, second: Box) => first[0] < second[2] && first[2] > second[0] && first[1] < second[3] && first[3] > second[1];
 
 /** The widths of the names as measured, by font and text. Why: the names are laid out in each frame. */
 const widths = new Map<string, number>();
 /** Gives the width and the height that a name needs. Measured off the page (#106): a font set on the set's canvas restyles the page. */
-function sizeOf(s: string, font: string, dpr: number): [number, number] {
-  const key = `${font}|${s}`;
-  let w = widths.get(key);
-  if (w === undefined) {
-    w = measure(s, font, 'bottom')?.width ?? s.length * 8 * dpr;
+function sizeOf(text: string, font: string, pixelRatio: number): [number, number] {
+  const key = `${font}|${text}`;
+  let width = widths.get(key);
+  if (width === undefined) {
+    width = measure(text, font, 'bottom')?.width ?? text.length * 8 * pixelRatio;
     if (widths.size > 2000) widths.clear();
-    widths.set(key, w);
+    widths.set(key, width);
   }
-  return [w + 4 * dpr, parseFloat(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? '12') * 1.1];
+  return [width + 4 * pixelRatio, parseFloat(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? '12') * 1.1];
 }
 
 /** Draws the arrow from a name that moved to its item, and a dark plate under the name, so that you can read it over the floor. */
-function arrow(g: CanvasRenderingContext2D, b: Box, l: Label, dpr: number): void {
-  const ex = Math.max(b[0], Math.min(b[2], l.ax)), ey = Math.max(b[1], Math.min(b[3], l.ay));
-  const ang = Math.atan2(l.ay - ey, l.ax - ex), hl = 6 * dpr;
-  g.strokeStyle = l.fill; g.fillStyle = l.fill; g.lineWidth = dpr;
-  g.beginPath(); g.moveTo(ex, ey); g.lineTo(l.ax, l.ay); g.stroke();
-  g.beginPath(); g.moveTo(l.ax, l.ay);
-  g.lineTo(l.ax - hl * Math.cos(ang - 0.4), l.ay - hl * Math.sin(ang - 0.4));
-  g.lineTo(l.ax - hl * Math.cos(ang + 0.4), l.ay - hl * Math.sin(ang + 0.4));
-  g.closePath(); g.fill();
-  g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+function arrow(context: CanvasRenderingContext2D, box: Box, label: Label, pixelRatio: number): void {
+  const edgeHorizontal = Math.max(box[0], Math.min(box[2], label.anchorHorizontal)), edgeVertical = Math.max(box[1], Math.min(box[3], label.anchorVertical));
+  const angle = Math.atan2(label.anchorVertical - edgeVertical, label.anchorHorizontal - edgeHorizontal), headLength = 6 * pixelRatio;
+  context.strokeStyle = label.fill; context.fillStyle = label.fill; context.lineWidth = pixelRatio;
+  context.beginPath(); context.moveTo(edgeHorizontal, edgeVertical); context.lineTo(label.anchorHorizontal, label.anchorVertical); context.stroke();
+  context.beginPath(); context.moveTo(label.anchorHorizontal, label.anchorVertical);
+  context.lineTo(label.anchorHorizontal - headLength * Math.cos(angle - 0.4), label.anchorVertical - headLength * Math.sin(angle - 0.4));
+  context.lineTo(label.anchorHorizontal - headLength * Math.cos(angle + 0.4), label.anchorVertical - headLength * Math.sin(angle + 0.4));
+  context.closePath(); context.fill();
+  context.fillStyle = 'rgba(0,0,0,0.55)'; context.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
 }
 
 /** Gives the free place for a w × h name that is the nearest to the middle (x, y), or null when the set is full. */
-function nearest(x: number, y: number, w: number, h: number, free: (b: Box) => boolean, far: number): Box | null {
-  for (let r = h * 0.5; r < far; r += h * 0.5) {
-    const n = Math.max(8, Math.ceil(r / h) * 8);
-    for (let i = 0; i < n; i++) {
+function nearest(horizontal: number, vertical: number, width: number, height: number, free: (box: Box) => boolean, far: number): Box | null {
+  for (let radius = height * 0.5; radius < far; radius += height * 0.5) {
+    const count = Math.max(8, Math.ceil(radius / height) * 8);
+    for (let index = 0; index < count; index++) {
       // Straight up first, then to each side in turn.
-      const a = -Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * ((2 * Math.PI) / n);
-      const cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r, b: Box = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
-      if (free(b)) return b;
+      const angle = -Math.PI / 2 + (index % 2 ? 1 : -1) * Math.ceil(index / 2) * ((2 * Math.PI) / count);
+      const centreHorizontal = horizontal + Math.cos(angle) * radius, centreVertical = vertical + Math.sin(angle) * radius, box: Box = [centreHorizontal - width / 2, centreVertical - height / 2, centreHorizontal + width / 2, centreVertical + height / 2];
+      if (free(box)) return box;
     }
   }
   return null;
@@ -69,21 +69,21 @@ function nearest(x: number, y: number, w: number, h: number, free: (b: Box) => b
  * Writes the words of a floor. A word that is only a part in the picture moves in (one that is all outside is not
  * written), and a word that would cover an earlier one goes to the nearest free place.
  */
-export function floorNames(g: CanvasRenderingContext2D, ts: HeldText[], W: number, H: number): void {
+export function floorNames(context: CanvasRenderingContext2D, texts: HeldText[], canvasWidth: number, canvasHeight: number): void {
   const taken: Box[] = [];
-  for (const t of ts) {
-    if (t.x1 <= 0 || t.y1 <= 0 || t.x0 >= W || t.y0 >= H) continue;
-    const w = t.x1 - t.x0, h = t.y1 - t.y0, x0 = Math.max(0, Math.min(W - w, t.x0)), y0 = Math.max(0, Math.min(H - h, t.y0));
-    const free = (b: Box) => b[0] >= 0 && b[1] >= 0 && b[2] <= W && b[3] <= H && !taken.some((o) => over(b, o));
-    let b: Box = [x0, y0, x0 + w, y0 + h];
-    if (!free(b)) b = nearest(x0 + w / 2, y0 + h / 2, w + 2, h + 2, free, Math.max(W, H)) ?? b;
-    taken.push(b);
-    textPic(g, t.s, t.x + (b[0] + b[2]) / 2 - (t.x0 + t.x1) / 2, t.y + (b[1] + b[3]) / 2 - (t.y0 + t.y1) / 2, t.font, t.fill, t.baseline, t.blur);
+  for (const heldText of texts) {
+    if (heldText.x1 <= 0 || heldText.y1 <= 0 || heldText.x0 >= canvasWidth || heldText.y0 >= canvasHeight) continue;
+    const width = heldText.x1 - heldText.x0, height = heldText.y1 - heldText.y0, leftEdge = Math.max(0, Math.min(canvasWidth - width, heldText.x0)), topEdge = Math.max(0, Math.min(canvasHeight - height, heldText.y0));
+    const free = (box: Box) => box[0] >= 0 && box[1] >= 0 && box[2] <= canvasWidth && box[3] <= canvasHeight && !taken.some((other) => over(box, other));
+    let box: Box = [leftEdge, topEdge, leftEdge + width, topEdge + height];
+    if (!free(box)) box = nearest(leftEdge + width / 2, topEdge + height / 2, width + 2, height + 2, free, Math.max(canvasWidth, canvasHeight)) ?? box;
+    taken.push(box);
+    textPic(context, heldText.s, heldText.x + (box[0] + box[2]) / 2 - (heldText.x0 + heldText.x1) / 2, heldText.y + (box[1] + box[3]) / 2 - (heldText.y0 + heldText.y1) / 2, heldText.font, heldText.fill, heldText.baseline, heldText.blur);
   }
 }
 
 /** The last layout of each list of names. Why: most frames have the same names at the same places as the frame before. */
-const kept = new WeakMap<CanvasRenderingContext2D, Map<string, { sig: string; at: { b: Box; s: string; moved: boolean }[] }>>();
+const kept = new WeakMap<CanvasRenderingContext2D, Map<string, { signature: string; at: { box: Box; text: string; moved: boolean }[] }>>();
 
 /**
  * Writes names at their usual places, each clear of `boxes` and of the others, and adds them to `boxes`. `list` is the
@@ -93,37 +93,37 @@ const kept = new WeakMap<CanvasRenderingContext2D, Map<string, { sig: string; at
  *
  * Why: the names of the announcers along the front of a set ran into each other (a fault report, 2026-12-17).
  */
-export function labelsNear(g: CanvasRenderingContext2D, list: string, ls: Label[], dpr: number, W: number, H: number, boxes: Box[]): void {
-  if (!ls.length) return;
-  const sig = JSON.stringify([W, H, ls.map((l) => [l.kinds ?? l.s, Math.round(l.x), Math.round(l.y), l.font]), boxes.map((b) => b.map(Math.round))]);
-  let mine = kept.get(g);
-  if (!mine) kept.set(g, (mine = new Map()));
+export function labelsNear(context: CanvasRenderingContext2D, list: string, labels: Label[], pixelRatio: number, canvasWidth: number, canvasHeight: number, boxes: Box[]): void {
+  if (!labels.length) return;
+  const signature = JSON.stringify([canvasWidth, canvasHeight, labels.map((label) => [label.kinds ?? label.text, Math.round(label.horizontal), Math.round(label.vertical), label.font]), boxes.map((box) => box.map(Math.round))]);
+  let mine = kept.get(context);
+  if (!mine) kept.set(context, (mine = new Map()));
   let was = mine.get(list);
-  if (was?.sig !== sig) {
-    const usual = (l: Label, s: string): Box => {
-      const [w, h] = sizeOf(s, l.font, dpr), x = Math.max(w / 2, Math.min(W - w / 2, l.x)), y = Math.max(0, Math.min(H - h, l.under ? l.y : l.y - h));
-      return [x - w / 2, y, x + w / 2, y + h];
+  if (was?.signature !== signature) {
+    const usual = (label: Label, text: string): Box => {
+      const [width, height] = sizeOf(text, label.font, pixelRatio), horizontal = Math.max(width / 2, Math.min(canvasWidth - width / 2, label.horizontal)), vertical = Math.max(0, Math.min(canvasHeight - height, label.under ? label.vertical : label.vertical - height));
+      return [horizontal - width / 2, vertical, horizontal + width / 2, vertical + height];
     };
-    const row = ls.filter((l) => l.kinds), say = (l: Label, k: number) => l.kinds?.[k] ?? l.s;
-    let k = 0;
-    for (const last = Math.max(0, ...row.map((l) => l.kinds!.length - 1)); k < last; k++) {
-      const bs = row.map((l) => usual(l, say(l, k)));
-      if (!bs.some((a, i) => bs.some((b, j) => j > i && over(a, b)))) break;
+    const row = labels.filter((label) => label.kinds), say = (label: Label, kindIndex: number) => label.kinds?.[kindIndex] ?? label.text;
+    let kindIndex = 0;
+    for (const last = Math.max(0, ...row.map((label) => label.kinds!.length - 1)); kindIndex < last; kindIndex++) {
+      const rowBoxes = row.map((label) => usual(label, say(label, kindIndex)));
+      if (!rowBoxes.some((firstBox, firstIndex) => rowBoxes.some((secondBox, secondIndex) => secondIndex > firstIndex && over(firstBox, secondBox)))) break;
     }
-    const taken = [...boxes], free = (b: Box) => b[0] >= 0 && b[1] >= 0 && b[2] <= W && b[3] <= H && !taken.some((o) => over(b, o));
-    was = { sig, at: ls.map((l) => {
-      const s = say(l, k), u = usual(l, s), w = u[2] - u[0], h = u[3] - u[1];
-      const b = free(u) ? u : nearest((u[0] + u[2]) / 2, (u[1] + u[3]) / 2, w, h, free, Math.max(W, H)) ?? u;
-      taken.push(b);
-      return { b, s, moved: Math.hypot(b[0] - u[0], b[1] - u[1]) > h * 1.2 };
+    const taken = [...boxes], free = (box: Box) => box[0] >= 0 && box[1] >= 0 && box[2] <= canvasWidth && box[3] <= canvasHeight && !taken.some((other) => over(box, other));
+    was = { signature, at: labels.map((label) => {
+      const text = say(label, kindIndex), usualBox = usual(label, text), width = usualBox[2] - usualBox[0], height = usualBox[3] - usualBox[1];
+      const box = free(usualBox) ? usualBox : nearest((usualBox[0] + usualBox[2]) / 2, (usualBox[1] + usualBox[3]) / 2, width, height, free, Math.max(canvasWidth, canvasHeight)) ?? usualBox;
+      taken.push(box);
+      return { box, text, moved: Math.hypot(box[0] - usualBox[0], box[1] - usualBox[1]) > height * 1.2 };
     }) };
     mine.set(list, was);
   }
-  was.at.forEach(({ b, s, moved }, i) => {
-    const l = ls[i]!;
-    if (moved) arrow(g, b, l, dpr);
-    textPic(g, s, (b[0] + b[2]) / 2, b[3], l.font, l.fill, 'bottom');
-    boxes.push(b);
+  was.at.forEach(({ box: box, text: text, moved }, index) => {
+    const label = labels[index]!;
+    if (moved) arrow(context, box, label, pixelRatio);
+    textPic(context, text, (box[0] + box[2]) / 2, box[3], label.font, label.fill, 'bottom');
+    boxes.push(box);
   });
 }
 
@@ -134,40 +134,40 @@ export function labelsNear(g: CanvasRenderingContext2D, list: string, ls: Label[
  *
  * Why: the set calls it after it draws all columns.
  */
-export function labelsOut(g: CanvasRenderingContext2D, ls: Label[], dpr: number, W: number, H: number, boxes: Box[] = []): void {
-  if (!ls.length) return;
-  const tight = ls.filter((l) => ls.some((o) => o !== l && Math.hypot(o.ax - l.ax, o.ay - l.ay) < 80 * dpr));
-  const mid = tight.length ? tight : ls;
-  const cx = mid.reduce((a, l) => a + l.ax, 0) / mid.length, cy = mid.reduce((a, l) => a + l.ay, 0) / mid.length;
+export function labelsOut(context: CanvasRenderingContext2D, labels: Label[], pixelRatio: number, canvasWidth: number, canvasHeight: number, boxes: Box[] = []): void {
+  if (!labels.length) return;
+  const tight = labels.filter((label) => labels.some((other) => other !== label && Math.hypot(other.anchorHorizontal - label.anchorHorizontal, other.anchorVertical - label.anchorVertical) < 80 * pixelRatio));
+  const middle = tight.length ? tight : labels;
+  const centreHorizontal = middle.reduce((sum, label) => sum + label.anchorHorizontal, 0) / middle.length, centreVertical = middle.reduce((sum, label) => sum + label.anchorVertical, 0) / middle.length;
   // The reach of the crowd: the columns that are less than two name widths from a different column. Columns that are alone stay where they are.
-  const near = (l: Label) => ls.some((o) => o !== l && Math.hypot(o.ax - l.ax, o.ay - l.ay) < 80 * dpr);
-  const crowd = ls.filter(near);
-  const reach = crowd.length ? Math.max(...crowd.map((l) => Math.hypot(l.ax - cx, l.ay - cy))) : 0;
-  const hit = (b: Box) => b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H || boxes.some((o) => over(b, o));
+  const near = (label: Label) => labels.some((other) => other !== label && Math.hypot(other.anchorHorizontal - label.anchorHorizontal, other.anchorVertical - label.anchorVertical) < 80 * pixelRatio);
+  const crowd = labels.filter(near);
+  const reach = crowd.length ? Math.max(...crowd.map((label) => Math.hypot(label.anchorHorizontal - centreHorizontal, label.anchorVertical - centreVertical))) : 0;
+  const hit = (box: Box) => box[0] < 0 || box[2] > canvasWidth || box[1] < 0 || box[3] > canvasHeight || boxes.some((other) => over(box, other));
   // The picked name first, then the nearest (the last drawn: the far columns are drawn first).
-  const order = [...ls].reverse().sort((a, b) => Number(b.first) - Number(a.first));
-  for (const l of order) {
-    const [w, h] = sizeOf(l.s, l.font, dpr);
-    const at = (x: number, y: number): Box => [x - w / 2, y - h, x + w / 2, y];
-    let x = l.x, y = l.y, moved = false;
-    if (hit(at(x, y))) {
+  const order = [...labels].reverse().sort((left, right) => Number(right.first) - Number(left.first));
+  for (const label of order) {
+    const [width, height] = sizeOf(label.text, label.font, pixelRatio);
+    const at = (horizontal: number, vertical: number): Box => [horizontal - width / 2, vertical - height, horizontal + width / 2, vertical];
+    let horizontal = label.horizontal, vertical = label.vertical, moved = false;
+    if (hit(at(horizontal, vertical))) {
       // Out from the middle of the crowd, one step at a time, and a little to each side of straight out.
       // Start past the farthest column of the crowd, then go out until the name fits.
-      const a0 = Math.atan2(l.ay - cy, l.ax - cx) || -Math.PI / 2;
-      search: for (let r = reach + h; r < Math.max(W, H); r += h * 0.9) {
-        for (const da of [0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5]) {
-          const nx = cx + Math.cos(a0 + da) * r, ny = cy + Math.sin(a0 + da) * r;
-          if (!hit(at(nx, ny))) { x = nx; y = ny; moved = true; break search; }
+      const startAngle = Math.atan2(label.anchorVertical - centreVertical, label.anchorHorizontal - centreHorizontal) || -Math.PI / 2;
+      search: for (let radius = reach + height; radius < Math.max(canvasWidth, canvasHeight); radius += height * 0.9) {
+        for (const turn of [0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5]) {
+          const nextHorizontal = centreHorizontal + Math.cos(startAngle + turn) * radius, nextVertical = centreVertical + Math.sin(startAngle + turn) * radius;
+          if (!hit(at(nextHorizontal, nextVertical))) { horizontal = nextHorizontal; vertical = nextVertical; moved = true; break search; }
         }
       }
     }
-    if (!moved && hit(at(x, y))) {
+    if (!moved && hit(at(horizontal, vertical))) {
       // No free place out there: the nearest free one.
-      const b = nearest(x, y - h / 2, w, h, (o) => !hit(o), Math.max(W, H));
-      if (b) { x = (b[0] + b[2]) / 2; y = b[3]; moved = true; }
+      const box = nearest(horizontal, vertical - height / 2, width, height, (other) => !hit(other), Math.max(canvasWidth, canvasHeight));
+      if (box) { horizontal = (box[0] + box[2]) / 2; vertical = box[3]; moved = true; }
     }
-    boxes.push(at(x, y));
-    if (moved) arrow(g, at(x, y), l, dpr);
-    textPic(g, l.s, x, y, l.font, l.fill, 'bottom');
+    boxes.push(at(horizontal, vertical));
+    if (moved) arrow(context, at(horizontal, vertical), label, pixelRatio);
+    textPic(context, label.text, horizontal, vertical, label.font, label.fill, 'bottom');
   }
 }

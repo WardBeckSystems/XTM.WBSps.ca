@@ -324,7 +324,7 @@ export class PlaceSet {
       // Its glow is a picture (glow-pics.ts, #115), not a shadowBlur in each frame.
       glowBox(g, px - bw / 2, py - bh / 2, bw, bh, glow * 18 * dpr, c.live, c.spk, glow > 0 ? c.live : c.off, 1.5 * dpr);
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.3, 0, Math.PI * 2); g.stroke();
-      spkNames.push({ s: this.gearOwn?.of(`SPK ${name}`).name || name, x: px, y: py - bh / 2 - 2 * dpr, ax: px, ay: py - bh / 2, font: font(bw * 0.42), fill: c.ink, first: false });
+      spkNames.push({ text: this.gearOwn?.of(`SPK ${name}`).name || name, horizontal: px, vertical: py - bh / 2 - 2 * dpr, anchorHorizontal: px, anchorVertical: py - bh / 2, font: font(bw * 0.42), fill: c.ink, first: false });
       this.spkHits.push({ name, x: px, y: py, r: Math.max(bw, bh) * 0.7 });
     }
 
@@ -341,7 +341,7 @@ export class PlaceSet {
       g.beginPath(); g.moveTo(fx, fy); g.lineTo(px, py + bh / 2); g.stroke(); g.setLineDash([]);
       glowBox(g, px - bw / 2, py - bh / 2, bw, bh, glow * 16 * dpr, edge, c.spk, edge, 1.5 * dpr);
       g.beginPath(); g.arc(px, py + bh * 0.12, bw * 0.28, 0, Math.PI * 2); g.stroke();
-      zoneNames.push({ s: z.name, x: px, y: py + bh / 2 + 3 * dpr, ax: px, ay: py + bh / 2, font: font(Math.min(14 * dpr, bw * 0.4)), fill: c.ink, first: false, under: true });
+      zoneNames.push({ text: z.name, horizontal: px, vertical: py + bh / 2 + 3 * dpr, anchorHorizontal: px, anchorVertical: py + bh / 2, font: font(Math.min(14 * dpr, bw * 0.4)), fill: c.ink, first: false, under: true });
     }
 
     // The turrets and panels of the intercom (coms-gear.ts).
@@ -386,7 +386,7 @@ export class PlaceSet {
       }
       drawProp(d, what, X, y0, Z);
       // Its name above it, laid out after all columns are drawn (labelsOut).
-      labels.push({ s: p.n > POSITIONS ? (faderTapes.text[p.n] || p.label || `CH ${p.n}`).toUpperCase().slice(0, 8) : has ? this.names.of(p) : String(p.n), x: tx, y: (hgt > 0 ? ty - ry : by - ry) - 3 * dpr, ax: tx, ay: hgt > 0 ? ty - ry : by - ry,
+      labels.push({ text: p.n > POSITIONS ? (faderTapes.text[p.n] || p.label || `CH ${p.n}`).toUpperCase().slice(0, 8) : has ? this.names.of(p) : String(p.n), horizontal: tx, vertical: (hgt > 0 ? ty - ry : by - ry) - 3 * dpr, anchorHorizontal: tx, anchorVertical: hgt > 0 ? ty - ry : by - ry,
         font: font(R * m * 0.85), fill: p.n === this.picked ? c.pick : has ? c.ink : c.off, first: p.n === this.picked });
     }
     // All names, none over another: what the floor says stays, then the gear, the speakers, the columns, and the rest.

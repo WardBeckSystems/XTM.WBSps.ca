@@ -205,7 +205,7 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, sa
       const sz = Math.max(10 * dpr, w * m * 0.9);
       g.save(); g.strokeStyle = c.off; g.lineWidth = dpr; g.setLineDash([3 * dpr, 3 * dpr]); g.beginPath(); g.moveTo(fx, fy); g.lineTo(hx, hy + sz * 0.5); g.stroke(); g.restore();
       headsetIcon(g, hx, hy, sz, on ? c.ink : c.off, on ? TALLY.off : c.off);
-      say.names.push({ s: name, x: hx, y: hy - sz * 0.5, ax: hx, ay: hy - sz * 0.5, font: d.font(Math.min(12 * dpr, sz * 0.6)), fill: c.ink, first: false });
+      say.names.push({ text: name, horizontal: hx, vertical: hy - sz * 0.5, anchorHorizontal: hx, anchorVertical: hy - sz * 0.5, font: d.font(Math.min(12 * dpr, sz * 0.6)), fill: c.ink, first: false });
       hits.push({ kind: o.kind, n: o.n, x: hx, y: hy, r: sz * 0.7, name, full: name === `HS ${o.n}` ? `HEADSET ${o.n}` : `HEADSET ${o.n}, ${name}` });
       continue;
     }
@@ -237,9 +237,9 @@ export function drawComsGear(d: Draw, place: Place, depth: (v: V3) => number, sa
     if (o.kind === 'STN') headsetIcon(g, tx, ty - w * m * 0.25, Math.max(9 * dpr, w * m * 0.7), c.ink, lamp);
     const lf = d.font(Math.min(13 * dpr, w * m * 0.45)), top = o.kind === 'STN' ? ty - w * m * 0.65 : ty;
     const kinds = gearLabel(o);
-    say.labels.push({ s: kinds[0], kinds, x: tx, y: top - 2 * dpr, ax: tx, ay: top, font: lf, fill: c.ink, first: false });
+    say.labels.push({ text: kinds[0], kinds, horizontal: tx, vertical: top - 2 * dpr, anchorHorizontal: tx, anchorVertical: top, font: lf, fill: c.ink, first: false });
     const own0 = o.kind === 'STN' ? `STN ${o.n}` : o.kind === 'PNL' ? `PNL ${o.n}` : 'PRESS';
-    if (name !== own0) say.names.push({ s: name, x: lx, y: ly + w * m * 0.2, ax: lx, ay: ly, font: lf, fill: c.ink, first: false, under: true });
+    if (name !== own0) say.names.push({ text: name, horizontal: lx, vertical: ly + w * m * 0.2, anchorHorizontal: lx, anchorVertical: ly, font: lf, fill: c.ink, first: false, under: true });
     hits.push({ kind: o.kind, n: o.n, x: tx, y: ty, r: Math.max(12 * dpr, bw * m * 0.7), name, full: name === own0 || name === kinds[0] ? kinds[0] : `${kinds[0]}, ${name}` });
   }
   return hits;
