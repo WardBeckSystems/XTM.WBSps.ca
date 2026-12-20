@@ -69,11 +69,11 @@ sideStates = await sides();
 check('signal: no word over a level', sideStates.input.state === '' && sideStates.output.state === '', `${sideStates.input.state} > ${sideStates.output.state}`);
 width = 12;
 sideStates = await sides();
-check('wide: 12 channels are two pages', sideStates.output.pages === 2 && sideStates.output.dbs.length === 8, `${sideStates.output.pages} pages`);
+check('wide: 12 channels are two pages', sideStates.output.pages === 2 && sideStates.output.levels.length === 8, `${sideStates.output.pages} pages`);
 /** The IN of a page meter (card meter: 'page') over the page's levels `levels`. */
 const pageIn = (levels) => new BoardMeters({ model: 'M405', name: 'VU', engine: null, io: { in: 'audio', out: 'none' }, meter: 'page' }, 1, null, () => {}, [], () => [], () => ({ online: true, in: pageHeard(levels), out: null, from: 'MXL FLOW', to: '' })).side('in');
 sideStates = { input: pageIn({ dbfs: [-60, -60, -60, -60], hasAudio: false }) };
-check('page: the page at rest says SILENT', sideStates.input.state === 'SILENT', sideStates.input.state || `${sideStates.input.dbs}`);
+check('page: the page at rest says SILENT', sideStates.input.state === 'SILENT', sideStates.input.state || `${sideStates.input.levels}`);
 sideStates = { input: pageIn({ dbfs: [-18, -18, -12, -120], hasAudio: true }) };
-check('page: a signal shows its level', sideStates.input.state === '' && sideStates.input.dbs[0] === -18, sideStates.input.state);
+check('page: a signal shows its level', sideStates.input.state === '' && sideStates.input.levels[0] === -18, sideStates.input.state);
 process.exit(bad ? 1 : 0);

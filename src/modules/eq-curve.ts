@@ -13,49 +13,49 @@
 export interface CurveBand { on?: boolean; shape?: string; hz?: number; q?: number; gain_db?: number }
 
 /** Gives |c2 (jw)² + c1 jw + c0|². Why: every prototype is a ratio of two of them. */
-const m2 = (w: number, c2: number, c1: number, c0: number) => (c0 - c2 * w * w) ** 2 + (c1 * w) ** 2;
+const magnitudeSquared = (frequencyRatio: number, squareTerm: number, linearTerm: number, constantTerm: number) => (constantTerm - squareTerm * frequencyRatio * frequencyRatio) ** 2 + (linearTerm * frequencyRatio) ** 2;
 
 /** Gives one section's analogue magnitude in decibels at w = f / f0. Why: the prototypes of rbj.rs. */
-export function sectionDb(shape: string, w: number, q: number, g: number): number {
-  const a = 10 ** (g / 40);
-  let r: number;
+export function sectionDecibels(shape: string, frequencyRatio: number, quality: number, gainDecibels: number): number {
+  const amplitude = 10 ** (gainDecibels / 40);
+  let powerRatio: number;
   switch (shape) {
-    case 'ls': r = (a * a * m2(w, 1, Math.sqrt(a) / q, a)) / m2(w, a, Math.sqrt(a) / q, 1); break;
-    case 'hs': r = (a * a * m2(w, a, Math.sqrt(a) / q, 1)) / m2(w, 1, Math.sqrt(a) / q, a); break;
-    case 'notch': r = m2(w, 1, 0, 1) / m2(w, 1, 1 / q, 1); break;
-    default: r = m2(w, 1, a / q, 1) / m2(w, 1, 1 / (a * q), 1);
+    case 'ls': powerRatio = (amplitude * amplitude * magnitudeSquared(frequencyRatio, 1, Math.sqrt(amplitude) / quality, amplitude)) / magnitudeSquared(frequencyRatio, amplitude, Math.sqrt(amplitude) / quality, 1); break;
+    case 'hs': powerRatio = (amplitude * amplitude * magnitudeSquared(frequencyRatio, amplitude, Math.sqrt(amplitude) / quality, 1)) / magnitudeSquared(frequencyRatio, 1, Math.sqrt(amplitude) / quality, amplitude); break;
+    case 'notch': powerRatio = magnitudeSquared(frequencyRatio, 1, 0, 1) / magnitudeSquared(frequencyRatio, 1, 1 / quality, 1); break;
+    default: powerRatio = magnitudeSquared(frequencyRatio, 1, amplitude / quality, 1) / magnitudeSquared(frequencyRatio, 1, 1 / (amplitude * quality), 1);
   }
-  return 10 * Math.log10(Math.max(r, 1e-30));
+  return 10 * Math.log10(Math.max(powerRatio, 1e-30));
 }
 
 /** Gives a band's analogue magnitude in decibels at `f` Hertz (a flat-top: two high shelves at its edges). Why: the curve. */
-export function bandDb(b: CurveBand, f: number): number {
-  if (b.on === false) return 0;
-  const hz = b.hz ?? 1000, q = b.q ?? 1.41, g = b.gain_db ?? 0, shape = b.shape ?? 'bell';
-  if (shape !== 'notch' && Math.abs(g) < 1e-6) return 0;
+export function bandDecibels(band: CurveBand, frequency: number): number {
+  if (band.on === false) return 0;
+  const centre = band.hz ?? 1000, quality = band.q ?? 1.41, gainDecibels = band.gain_db ?? 0, shape = band.shape ?? 'bell';
+  if (shape !== 'notch' && Math.abs(gainDecibels) < 1e-6) return 0;
   if (shape === 'flat') {
-    const k = 2 ** (Math.asinh(1 / (2 * q)) / Math.LN2);
-    return sectionDb('hs', (f * k) / hz, Math.SQRT1_2, g) + sectionDb('hs', f / (hz * k), Math.SQRT1_2, -g);
+    const edgeRatio = 2 ** (Math.asinh(1 / (2 * quality)) / Math.LN2);
+    return sectionDecibels('hs', (frequency * edgeRatio) / centre, Math.SQRT1_2, gainDecibels) + sectionDecibels('hs', frequency / (centre * edgeRatio), Math.SQRT1_2, -gainDecibels);
   }
-  return sectionDb(shape, f / hz, q, g);
+  return sectionDecibels(shape, frequency / centre, quality, gainDecibels);
 }
 
 /**
  * Draws the summed response of `bands` from 20 Hertz to 20 kHz, ±`range` decibels, with the 0 decibels line, the decade lines and a
  * marker on band `sel` (1-based; 0: none). Why: the M462P's and the M402G's screen.
  */
-export function curveSvg(bands: CurveBand[], range: number, sel = 0, cls = ''): string {
-  const W = 200, H = 64, N = 160;
-  const x = (f: number) => (Math.log10(f / 20) / 3) * W;
-  const y = (db: number) => H / 2 - (Math.max(-range, Math.min(range, db)) / range) * (H / 2 - 2);
-  let d = '';
-  for (let i = 0; i <= N; i++) {
-    const f = 20 * 1000 ** (i / N);
-    const db = bands.reduce((s, b) => s + bandDb(b, f), 0);
-    d += `${i ? 'L' : 'M'}${x(f).toFixed(1)},${y(db).toFixed(1)}`;
+export function curveSvg(bands: CurveBand[], range: number, selected = 0, className = ''): string {
+  const WIDTH = 200, HEIGHT = 64, POINTS = 160;
+  const across = (frequency: number) => (Math.log10(frequency / 20) / 3) * WIDTH;
+  const up = (decibels: number) => HEIGHT / 2 - (Math.max(-range, Math.min(range, decibels)) / range) * (HEIGHT / 2 - 2);
+  let path = '';
+  for (let point = 0; point <= POINTS; point++) {
+    const frequency = 20 * 1000 ** (point / POINTS);
+    const decibels = bands.reduce((sum, band) => sum + bandDecibels(band, frequency), 0);
+    path += `${point ? 'L' : 'M'}${across(frequency).toFixed(1)},${up(decibels).toFixed(1)}`;
   }
-  const grid = [100, 1000, 10000].map((f) => `<line class="eqc-grid" x1="${x(f).toFixed(1)}" y1="0" x2="${x(f).toFixed(1)}" y2="${H}"/>`).join('');
-  const b = sel > 0 ? bands[sel - 1] : undefined;
-  const mark = b && b.on !== false ? `<circle class="eqc-sel" cx="${x(Math.min(20000, Math.max(20, b.hz ?? 1000))).toFixed(1)}" cy="${y(b.shape === 'notch' ? -range : b.gain_db ?? 0).toFixed(1)}" r="2.6"/>` : '';
-  return `<svg class="eqc${cls ? ` ${cls}` : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<line class="eqc-zero" x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}"/><path class="eqc-line" d="${d}"/>${mark}</svg>`;
+  const grid = [100, 1000, 10000].map((frequency) => `<line class="eqc-grid" x1="${across(frequency).toFixed(1)}" y1="0" x2="${across(frequency).toFixed(1)}" y2="${HEIGHT}"/>`).join('');
+  const band = selected > 0 ? bands[selected - 1] : undefined;
+  const mark = band && band.on !== false ? `<circle class="eqc-sel" cx="${across(Math.min(20000, Math.max(20, band.hz ?? 1000))).toFixed(1)}" cy="${up(band.shape === 'notch' ? -range : band.gain_db ?? 0).toFixed(1)}" r="2.6"/>` : '';
+  return `<svg class="eqc${className ? ` ${className}` : ''}" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="none" aria-hidden="true">${grid}<line class="eqc-zero" x1="0" y1="${HEIGHT / 2}" x2="${WIDTH}" y2="${HEIGHT / 2}"/><path class="eqc-line" d="${path}"/>${mark}</svg>`;
 }

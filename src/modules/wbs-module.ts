@@ -17,7 +17,7 @@
 export { fitBays, watchBays } from './bay-fit';
 
 /** The attributes of an element: true writes the name only; false and undefined write nothing. */
-type Attrs = Record<string, string | number | boolean | undefined>;
+type Attributes = Record<string, string | number | boolean | undefined>;
 
 /** A latching push button. It is lit (green) while it is latched. Why: key() draws it. */
 export interface WbsKey {
@@ -27,7 +27,7 @@ export interface WbsKey {
   /** More classes, for example the hook class of the view. */
   cls?: string;
   /** The data-* and aria-* attributes that the view listens for. */
-  attrs?: Attrs;
+  attrs?: Attributes;
 }
 
 /**
@@ -62,7 +62,7 @@ export interface WbsModule {
   body?: string;
   groups?: WbsGroup[];
   cls?: string;
-  attrs?: Attrs;
+  attrs?: Attributes;
   /** The width of the module in pixels. The default is narrow (M451 / M475). */
   width?: number;
 }
@@ -71,44 +71,44 @@ export interface WbsModule {
 export const SPACER = '<i class="wbs-spacer" aria-hidden="true"></i>';
 
 /** Escapes text for HTML (HyperText Markup Language). Why: labels and titles go into the markup; views import it too. */
-export const esc = (v: unknown): string =>
-  String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+export const esc = (value: unknown): string =>
+  String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /** Gives the HTML of the attributes. */
-const attrs = (a?: Attrs): string =>
-  a ? Object.entries(a).filter(([, v]) => v !== undefined && v !== false).map(([k, v]) => (v === true ? ` ${k}` : ` ${k}="${esc(v)}"`)).join('') : '';
+const attributesHtml = (attributeMap?: Attributes): string =>
+  attributeMap ? Object.entries(attributeMap).filter(([, value]) => value !== undefined && value !== false).map(([name, value]) => (value === true ? ` ${name}` : ` ${name}="${esc(value)}"`)).join('') : '';
 
 /** Gives the HTML of one latching key. Why: group() and views draw keys with it. */
-export function key(k: WbsKey): string {
-  return `<button type="button" class="wbs-key${k.on ? ' active' : ''}${k.cls ? ` ${k.cls}` : ''}"${k.title ? ` title="${esc(k.title)}"` : ''} aria-pressed="${!!k.on}"${attrs(k.attrs)}>${esc(k.label)}</button>`;
+export function key(keyDefinition: WbsKey): string {
+  return `<button type="button" class="wbs-key${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${esc(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}>${esc(keyDefinition.label)}</button>`;
 }
 
 /** Gives the HTML of one line of a scribble strip: the words on the strip and its latching key next to it. Why: group() draws strips with it. */
-export function sel(k: WbsKey): string {
-  return `<button type="button" class="wbs-sel${k.on ? ' active' : ''}${k.cls ? ` ${k.cls}` : ''}"${k.title ? ` title="${esc(k.title)}"` : ''} aria-pressed="${!!k.on}"${attrs(k.attrs)}><span>${esc(k.label)}</span></button>`;
+export function sel(keyDefinition: WbsKey): string {
+  return `<button type="button" class="wbs-sel${keyDefinition.on ? ' active' : ''}${keyDefinition.cls ? ` ${keyDefinition.cls}` : ''}"${keyDefinition.title ? ` title="${esc(keyDefinition.title)}"` : ''} aria-pressed="${!!keyDefinition.on}"${attributesHtml(keyDefinition.attrs)}><span>${esc(keyDefinition.label)}</span></button>`;
 }
 
 /** Gives the HTML of one group of keys or one scribble strip. Why: module() draws its groups with it. */
-export function group(g: WbsGroup): string {
-  const body = g.strip
-    ? `<div class="wbs-sels">${g.keys.map(sel).join('')}</div>`
-    : `<div class="wbs-keys"${g.cols ? ` style="--wbs-keys:${g.cols}"` : ''}>${g.keys.map(key).join('')}</div>`;
-  return `<div class="wbs-mod-grp"${g.title ? ` data-title="${esc(g.title)}"` : ''}>${body}</div>`;
+export function group(groupDefinition: WbsGroup): string {
+  const body = groupDefinition.strip
+    ? `<div class="wbs-sels">${groupDefinition.keys.map(sel).join('')}</div>`
+    : `<div class="wbs-keys"${groupDefinition.cols ? ` style="--wbs-keys:${groupDefinition.cols}"` : ''}>${groupDefinition.keys.map(key).join('')}</div>`;
+  return `<div class="wbs-mod-grp"${groupDefinition.title ? ` data-title="${esc(groupDefinition.title)}"` : ''}>${body}</div>`;
 }
 
 /** Gives the HTML of one module. Why: this is the reference markup of the module contract. */
-export function module(m: WbsModule): string {
-  return `<section class="wbs-mod${m.cls ? ` ${m.cls}` : ''}"${m.width ? ` style="--wbs-mod-w:${m.width}px;--wbs-mod-max:${m.width}px"` : ''}${attrs(m.attrs)}>
-    <div class="wbs-mod-top"><span>${esc(m.brand ?? 'WBS')}</span><i class="wbs-screw"></i><span>${esc(m.model)}</span></div>
-    ${m.does ? `<div class="wbs-mod-does">${esc(m.does)}</div>` : ''}
-    ${m.meter !== undefined ? `<div class="wbs-mod-meter">${m.meter}</div>` : ''}
-    ${m.label ? `<div class="wbs-mod-label">${esc(m.label)}</div>` : ''}
-    ${m.body ?? ''}
-    ${(m.groups ?? []).map(group).join('')}
+export function module(moduleDefinition: WbsModule): string {
+  return `<section class="wbs-mod${moduleDefinition.cls ? ` ${moduleDefinition.cls}` : ''}"${moduleDefinition.width ? ` style="--wbs-mod-w:${moduleDefinition.width}px;--wbs-mod-max:${moduleDefinition.width}px"` : ''}${attributesHtml(moduleDefinition.attrs)}>
+    <div class="wbs-mod-top"><span>${esc(moduleDefinition.brand ?? 'WBS')}</span><i class="wbs-screw"></i><span>${esc(moduleDefinition.model)}</span></div>
+    ${moduleDefinition.does ? `<div class="wbs-mod-does">${esc(moduleDefinition.does)}</div>` : ''}
+    ${moduleDefinition.meter !== undefined ? `<div class="wbs-mod-meter">${moduleDefinition.meter}</div>` : ''}
+    ${moduleDefinition.label ? `<div class="wbs-mod-label">${esc(moduleDefinition.label)}</div>` : ''}
+    ${moduleDefinition.body ?? ''}
+    ${(moduleDefinition.groups ?? []).map(group).join('')}
   </section>`;
 }
 
 /** Gives the HTML of a bay: extrusions at the top and bottom, modules side by side, no gaps, never a scroll bar. Why: each sub tab is one bay. */
-export function bay(parts: string[], a?: Attrs): string {
-  return `<div class="wbs-bay"${attrs(a)}>${parts.join('')}</div>`;
+export function bay(parts: string[], attributeMap?: Attributes): string {
+  return `<div class="wbs-bay"${attributesHtml(attributeMap)}>${parts.join('')}</div>`;
 }

@@ -8,10 +8,10 @@
  * (user, 2026-12-13, with a picture of the DR knob: drag the knob up and down with a finger, more movement for a
  * change, finer). The law (docs/DESIGN.md "Knobs: one drag law"):
  * - Vertical drag: up turns clockwise, down anticlockwise, for mouse, pen and touch. Sideways movement is ignored.
- * - The full sweep is KNOB_SWEEP_PX (200 pixels); a stepped knob (a selector, a detented switch) moves one step for each
- *   KNOB_STEP_PX (24 pixels), counted from where it last stepped, so it never chatters on the edge.
+ * - The full sweep is KNOB_SWEEP_PIXELS (200 pixels); a stepped knob (a selector, a detented switch) moves one step for each
+ *   KNOB_STEP_PIXELS (24 pixels), counted from where it last stepped, so it never chatters on the edge.
  * - Fine: Shift or Control held, or a second finger resting anywhere: KNOB_FINE (4×) finer.
- * - A press does not turn it: the turn counts only after KNOB_SLOP_PX of vertical movement, from where it is then.
+ * - A press does not turn it: the turn counts only after KNOB_SLOP_PIXELS of vertical movement, from where it is then.
  *   A tap changes nothing, and nothing jumps to the finger.
  * - The wheel: one notch is 1 % of the range (a quarter of that fine), or one step of a stepped knob.
  * - Touch: touch-action none on the knobs only (the page still scrolls elsewhere), pointer capture, pointercancel ends
@@ -25,13 +25,13 @@
  */
 
 /** The drag in CSS (Cascading Style Sheets) pixels for the whole sweep of a knob. Why: the law (user, 2026-12-13: finer, more movement). */
-export const KNOB_SWEEP_PX = 200;
+export const KNOB_SWEEP_PIXELS = 200;
 /** The drag in CSS pixels for one step of a stepped knob. Why: the law. */
-export const KNOB_STEP_PX = 24;
+export const KNOB_STEP_PIXELS = 24;
 /** How much finer the fine mode is (Shift, Control, or a second finger). Why: the law. */
 export const KNOB_FINE = 4;
 /** The vertical movement in CSS pixels before a press becomes a turn. Why: a tap must not change the value. */
-export const KNOB_SLOP_PX = 4;
+export const KNOB_SLOP_PIXELS = 4;
 /** One wheel notch of a smooth knob: a fraction of its range. Why: the law (1/100 of the range). */
 export const KNOB_WHEEL = 0.01;
 
@@ -64,7 +64,7 @@ export interface KnobTurn {
   /** Where it is when the press lands: the place 0 … 1, or the step index (0 for an endless encoder). */
   from: number;
   /** Turns it: `v` the new place (or index), `d` the change since the last call. Called only on a change. */
-  to(v: number, d: number): void;
+  to(place: number, change: number): void;
   /** The press became a turn (past the slop). */
   start?(): void;
   /** The hand let go; `moved`: it turned. */
@@ -72,8 +72,8 @@ export interface KnobTurn {
 }
 
 /** True when the turn is fine now: Shift or Control (⌘), or another finger resting. Why: the law's fine mode. */
-export const knobFine = (e: MouseEvent): boolean =>
-  e.shiftKey || e.ctrlKey || e.metaKey || [...touches].some((id) => id !== (e as PointerEvent).pointerId);
+export const knobFine = (mouseEvent: MouseEvent): boolean =>
+  mouseEvent.shiftKey || mouseEvent.ctrlKey || mouseEvent.metaKey || [...touches].some((id) => id !== (mouseEvent as PointerEvent).pointerId);
 
 /**
  * Turns a knob by the law from its press `e` until the hand lets go. The caller has found the knob and checked that it
@@ -81,49 +81,49 @@ export const knobFine = (e: MouseEvent): boolean =>
  *
  * Why: every knob of the XTM turns the same way (see the file's header).
  */
-export function knobDrag(e: PointerEvent, el: Element, k: KnobTurn): void {
+export function knobDrag(pointerEvent: PointerEvent, knobElement: Element, turn: KnobTurn): void {
   installKnobLaw();
-  e.preventDefault(); // no text selection, no compatibility mouse events (a native range does not move)
-  const pid = e.pointerId;
-  try { el.setPointerCapture(pid); } catch { /* the window listeners carry the drag */ }
-  const stepped = k.steps !== undefined;
-  const lo = k.endless || k.steps === Infinity ? -Infinity : 0;
-  const hi = k.endless || k.steps === Infinity ? Infinity : stepped ? Math.max(0, k.steps! - 1) : 1;
-  let y = e.clientY, moved = false;
-  let at = k.from; // the value last sent (index or place)
-  let pos = Math.min(hi, Math.max(lo, k.from)); // where the hand has it, in steps or places
-  const move = (m: PointerEvent) => {
-    if (m.pointerId !== pid) return;
+  pointerEvent.preventDefault(); // no text selection, no compatibility mouse events (a native range does not move)
+  const pointerId = pointerEvent.pointerId;
+  try { knobElement.setPointerCapture(pointerId); } catch { /* the window listeners carry the drag */ }
+  const stepped = turn.steps !== undefined;
+  const lowest = turn.endless || turn.steps === Infinity ? -Infinity : 0;
+  const highest = turn.endless || turn.steps === Infinity ? Infinity : stepped ? Math.max(0, turn.steps! - 1) : 1;
+  let lastPointerTop = pointerEvent.clientY, moved = false;
+  let at = turn.from; // the value last sent (index or place)
+  let place = Math.min(highest, Math.max(lowest, turn.from)); // where the hand has it, in steps or places
+  const move = (moveEvent: PointerEvent) => {
+    if (moveEvent.pointerId !== pointerId) return;
     if (!moved) {
-      if (Math.abs(m.clientY - y) < KNOB_SLOP_PX) return;
+      if (Math.abs(moveEvent.clientY - lastPointerTop) < KNOB_SLOP_PIXELS) return;
       moved = true;
-      y = m.clientY; // the turn counts from here: nothing jumps
-      k.start?.();
+      lastPointerTop = moveEvent.clientY; // the turn counts from here: nothing jumps
+      turn.start?.();
       return;
     }
-    const dy = y - m.clientY; // up = clockwise
-    y = m.clientY;
-    if (!dy) return;
-    const px = (stepped ? KNOB_STEP_PX : KNOB_SWEEP_PX * (k.turns ?? 1)) * (knobFine(m) ? KNOB_FINE : 1);
-    pos = Math.min(hi, Math.max(lo, pos + dy / px));
+    const rise = lastPointerTop - moveEvent.clientY; // up = clockwise
+    lastPointerTop = moveEvent.clientY;
+    if (!rise) return;
+    const pixelsPerUnit = (stepped ? KNOB_STEP_PIXELS : KNOB_SWEEP_PIXELS * (turn.turns ?? 1)) * (knobFine(moveEvent) ? KNOB_FINE : 1);
+    place = Math.min(highest, Math.max(lowest, place + rise / pixelsPerUnit));
     if (stepped) {
       // A step for each whole step of travel from where it last stepped: a hand resting on the edge does not chatter.
-      const n = Math.trunc(pos - at + Math.sign(pos - at) * 1e-9); // 1e-9: whole steps of float travel count
-      if (n) { at += n; k.to(at, n); }
-    } else if (pos !== at) { const d = pos - at; at = pos; k.to(pos, d); }
+      const wholeSteps = Math.trunc(place - at + Math.sign(place - at) * 1e-9); // 1e-9: whole steps of float travel count
+      if (wholeSteps) { at += wholeSteps; turn.to(at, wholeSteps); }
+    } else if (place !== at) { const change = place - at; at = place; turn.to(place, change); }
   };
-  const up = (m: PointerEvent) => {
-    if (m.pointerId !== pid) return;
+  const up = (upEvent: PointerEvent) => {
+    if (upEvent.pointerId !== pointerId) return;
     removeEventListener('pointermove', move, true);
     removeEventListener('pointerup', up, true);
     removeEventListener('pointercancel', up, true);
     if (moved) {
       // A turn is not a click: eat the click that follows it.
-      const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+      const eat = (clickEvent: Event) => { clickEvent.stopPropagation(); clickEvent.preventDefault(); };
       addEventListener('click', eat, { capture: true, once: true });
       setTimeout(() => removeEventListener('click', eat, true), 0);
     }
-    k.end?.(moved);
+    turn.end?.(moved);
   };
   addEventListener('pointermove', move, true);
   addEventListener('pointerup', up, true);
@@ -131,23 +131,23 @@ export function knobDrag(e: PointerEvent, el: Element, k: KnobTurn): void {
 }
 
 /** The wheel's travel not yet a notch (a touch pad sends small deltas), and when it last came. */
-let wheelAcc = 0, wheelAt = 0;
+let wheelAccumulated = 0, wheelAt = 0;
 /**
  * Gives the whole notches of a wheel event, + = up (clockwise). A mouse notch is one; a touch pad's small deltas add up
  * (50 pixels a notch). Shift + wheel arrives sideways (deltaX) and counts the same.
  *
  * Why: the law's wheel: one notch, one small step.
  */
-export function wheelNotches(e: WheelEvent): number {
-  const raw = e.deltaY || e.deltaX;
-  const px = e.deltaMode === 1 ? raw * 33 : e.deltaMode === 2 ? raw * 100 : raw;
-  if (e.timeStamp - wheelAt > 300) wheelAcc = 0;
-  wheelAt = e.timeStamp;
-  if (Math.abs(px) >= 50) { wheelAcc = 0; return -Math.sign(px); }
-  wheelAcc += px;
-  const n = Math.trunc(wheelAcc / 50);
-  wheelAcc -= n * 50;
-  return n ? -n : 0;
+export function wheelNotches(wheelEvent: WheelEvent): number {
+  const raw = wheelEvent.deltaY || wheelEvent.deltaX;
+  const pixels = wheelEvent.deltaMode === 1 ? raw * 33 : wheelEvent.deltaMode === 2 ? raw * 100 : raw;
+  if (wheelEvent.timeStamp - wheelAt > 300) wheelAccumulated = 0;
+  wheelAt = wheelEvent.timeStamp;
+  if (Math.abs(pixels) >= 50) { wheelAccumulated = 0; return -Math.sign(pixels); }
+  wheelAccumulated += pixels;
+  const notches = Math.trunc(wheelAccumulated / 50);
+  wheelAccumulated -= notches * 50;
+  return notches ? -notches : 0;
 }
 
 /**
@@ -156,19 +156,19 @@ export function wheelNotches(e: WheelEvent): number {
  *
  * Why: the law's wheel.
  */
-export const wheelTurn = (e: WheelEvent, quantum = 0): number =>
-  wheelNotches(e) * Math.max(quantum, knobFine(e) ? KNOB_WHEEL / KNOB_FINE : KNOB_WHEEL);
+export const wheelTurn = (wheelEvent: WheelEvent, quantum = 0): number =>
+  wheelNotches(wheelEvent) * Math.max(quantum, knobFine(wheelEvent) ? KNOB_WHEEL / KNOB_FINE : KNOB_WHEEL);
 
 /**
  * Gives the positions of a linear knob whose step leaves 12 or fewer (a detented switch: a word knob, a 5-way TYPE),
  * else undefined (a smooth knob).
  *
- * Why: the law's stepped knobs move a step for each KNOB_STEP_PX; a smooth one sweeps in KNOB_SWEEP_PX.
+ * Why: the law's stepped knobs move a step for each KNOB_STEP_PIXELS; a smooth one sweeps in KNOB_SWEEP_PIXELS.
  */
-export function knobPositions(c: { min: number; max: number; step?: number; log?: boolean }): number | undefined {
-  if (c.log || !c.step || !(c.max > c.min)) return undefined;
-  const n = (c.max - c.min) / c.step + 1;
-  return n <= 12 && Math.abs(n - Math.round(n)) < 1e-6 ? Math.round(n) : undefined;
+export function knobPositions(range: { min: number; max: number; step?: number; log?: boolean }): number | undefined {
+  if (range.log || !range.step || !(range.max > range.min)) return undefined;
+  const positions = (range.max - range.min) / range.step + 1;
+  return positions <= 12 && Math.abs(positions - Math.round(positions)) < 1e-6 ? Math.round(positions) : undefined;
 }
 
 /** A knob's travel as the panel kit gives it (minimum, maximum, step, log). */
@@ -178,33 +178,33 @@ export interface KnobRange { min: number; max: number; step?: number; log?: bool
  * Drags a panel-kit knob whose place is `t0` (0 … 1): a smooth one by place, a detented one (knobPositions) by step;
  * `turn(t)` gets the new place either way. Why: most racks turn their knobs by place (toT / fromT); one call each.
  */
-export function knobDragT(e: PointerEvent, el: Element, c: KnobRange, t0: number, turn: (t: number) => void, end?: (moved: boolean) => void): void {
-  const n = knobPositions(c);
-  if (n) knobDrag(e, el, { steps: n, from: Math.round(t0 * (n - 1)), to: (i) => turn(i / (n - 1)), end });
-  else knobDrag(e, el, { from: t0, to: turn, end });
+export function knobDragT(pointerEvent: PointerEvent, knobElement: Element, range: KnobRange, startTravel: number, turn: (travel: number) => void, end?: (moved: boolean) => void): void {
+  const positions = knobPositions(range);
+  if (positions) knobDrag(pointerEvent, knobElement, { steps: positions, from: Math.round(startTravel * (positions - 1)), to: (position) => turn(position / (positions - 1)), end });
+  else knobDrag(pointerEvent, knobElement, { from: startTravel, to: turn, end });
 }
 
 /** Gives the change of place for a wheel event on a panel-kit knob: a step of a detented one, else wheelTurn. */
-export function wheelT(e: WheelEvent, c: KnobRange): number {
-  const n = knobPositions(c);
-  if (n) return wheelNotches(e) / (n - 1);
-  return wheelTurn(e, c.step && !c.log && c.max > c.min ? c.step / (c.max - c.min) : 0);
+export function wheelT(wheelEvent: WheelEvent, range: KnobRange): number {
+  const positions = knobPositions(range);
+  if (positions) return wheelNotches(wheelEvent) / (positions - 1);
+  return wheelTurn(wheelEvent, range.step && !range.log && range.max > range.min ? range.step / (range.max - range.min) : 0);
 }
 
 /** Gives the range under a knob element for the double tap's double-click (as ctrl-reset.ts does). */
-const resetTarget = (k: Element): Element => k.querySelector('input[type="range"]') ?? k;
+const resetTarget = (knob: Element): Element => knob.querySelector('input[type="range"]') ?? knob;
 
 /** Sets an Elma range to place `t` (snapped to its step); sends input. Why: the law drives the native range. */
-function rangeTo(r: HTMLInputElement, t: number): void {
-  const min = +r.min || 0, max = r.max === '' ? 100 : +r.max, step = +r.step || 1;
-  const v = Math.min(max, Math.max(min, Math.round((min + t * (max - min) - min) / step) * step + min));
-  const s = String(+v.toFixed(6));
-  if (r.value === s) return;
-  r.value = s;
-  r.dispatchEvent(new Event('input', { bubbles: true }));
+function rangeTo(rangeInput: HTMLInputElement, travel: number): void {
+  const minimum = +rangeInput.min || 0, maximum = rangeInput.max === '' ? 100 : +rangeInput.max, step = +rangeInput.step || 1;
+  const value = Math.min(maximum, Math.max(minimum, Math.round((minimum + travel * (maximum - minimum) - minimum) / step) * step + minimum));
+  const text = String(+value.toFixed(6));
+  if (rangeInput.value === text) return;
+  rangeInput.value = text;
+  rangeInput.dispatchEvent(new Event('input', { bubbles: true }));
 }
 /** The place 0 … 1 of a range. */
-const rangeT = (r: HTMLInputElement): number => { const min = +r.min || 0, max = r.max === '' ? 100 : +r.max; return max > min ? (+r.value - min) / (max - min) : 0; };
+const rangeTravel = (rangeInput: HTMLInputElement): number => { const minimum = +rangeInput.min || 0, maximum = rangeInput.max === '' ? 100 : +rangeInput.max; return maximum > minimum ? (+rangeInput.value - minimum) / (maximum - minimum) : 0; };
 
 /**
  * Starts the page-wide hooks of the law, once: touch-action none on the knobs, the finger count of the fine mode, the
@@ -222,53 +222,53 @@ export function installKnobLaw(): void {
   css.textContent = `:is(${KNOB_SELECTOR}), ${RANGE_KNOB} { touch-action: none; }\n${RANGE_KNOB} { cursor: ns-resize; }`;
   document.head.append(css);
   // The fingers down now (the fine mode).
-  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') touches.add(e.pointerId); }, true);
-  for (const t of ['pointerup', 'pointercancel'] as const) addEventListener(t, (e) => touches.delete(e.pointerId), true);
+  addEventListener('pointerdown', (pointerEvent) => { if (pointerEvent.pointerType === 'touch') touches.add(pointerEvent.pointerId); }, true);
+  for (const eventType of ['pointerup', 'pointercancel'] as const) addEventListener(eventType, (pointerEvent) => touches.delete(pointerEvent.pointerId), true);
   // An Elma range: a finger must not slide it natively (Chrome drives a range from touch events of its own).
-  addEventListener('touchstart', (e) => { if ((e.target as Element | null)?.closest?.(RANGE_KNOB)) e.preventDefault(); }, { capture: true, passive: false });
-  addEventListener('pointerdown', (e) => {
-    const r = (e.target as Element | null)?.closest?.<HTMLInputElement>(RANGE_KNOB);
-    if (!r || e.button > 0 || e.ctrlKey || e.metaKey) return; // CONTROL + click is ctrl-reset's
-    if (r.disabled) { e.preventDefault(); return; }
-    r.focus({ preventScroll: true });
-    knobDrag(e, r, {
-      turns: +(r.dataset.turns ?? 1) || 1, // a multi-turn pot (data-turns)
-      from: rangeT(r),
-      to: (t) => rangeTo(r, t),
-      end: (moved) => { if (moved) r.dispatchEvent(new Event('change', { bubbles: true })); },
+  addEventListener('touchstart', (touchEvent) => { if ((touchEvent.target as Element | null)?.closest?.(RANGE_KNOB)) touchEvent.preventDefault(); }, { capture: true, passive: false });
+  addEventListener('pointerdown', (pointerEvent) => {
+    const rangeInput = (pointerEvent.target as Element | null)?.closest?.<HTMLInputElement>(RANGE_KNOB);
+    if (!rangeInput || pointerEvent.button > 0 || pointerEvent.ctrlKey || pointerEvent.metaKey) return; // CONTROL + click is ctrl-reset's
+    if (rangeInput.disabled) { pointerEvent.preventDefault(); return; }
+    rangeInput.focus({ preventScroll: true });
+    knobDrag(pointerEvent, rangeInput, {
+      turns: +(rangeInput.dataset.turns ?? 1) || 1, // a multi-turn pot (data-turns)
+      from: rangeTravel(rangeInput),
+      to: (travel) => rangeTo(rangeInput, travel),
+      end: (moved) => { if (moved) rangeInput.dispatchEvent(new Event('change', { bubbles: true })); },
     });
   }, true);
-  addEventListener('wheel', (e) => {
-    const r = (e.target as Element | null)?.closest?.<HTMLInputElement>(RANGE_KNOB);
-    if (!r || r.disabled) return;
-    e.preventDefault();
-    const span = (r.max === '' ? 100 : +r.max) - (+r.min || 0);
-    const d = wheelTurn(e, span > 0 ? (+r.step || 1) / span : 0);
-    if (!d) return;
-    rangeTo(r, Math.min(1, Math.max(0, rangeT(r) + d)));
-    r.dispatchEvent(new Event('change', { bubbles: true }));
+  addEventListener('wheel', (wheelEvent) => {
+    const rangeInput = (wheelEvent.target as Element | null)?.closest?.<HTMLInputElement>(RANGE_KNOB);
+    if (!rangeInput || rangeInput.disabled) return;
+    wheelEvent.preventDefault();
+    const span = (rangeInput.max === '' ? 100 : +rangeInput.max) - (+rangeInput.min || 0);
+    const turn = wheelTurn(wheelEvent, span > 0 ? (+rangeInput.step || 1) / span : 0);
+    if (!turn) return;
+    rangeTo(rangeInput, Math.min(1, Math.max(0, rangeTravel(rangeInput) + turn)));
+    rangeInput.dispatchEvent(new Event('change', { bubbles: true }));
   }, { capture: true, passive: false });
   // The double tap (a finger or a pen): two taps on one knob within 400 milliseconds are its double-click (its reset). A native
   // double-click that might follow is eaten, so the reset runs once.
-  let down: { id: number; k: Element; x: number; y: number; t: number } | null = null;
-  let last: { k: Element; x: number; y: number; t: number } | null = null;
+  let down: { id: number; knob: Element; left: number; top: number; time: number } | null = null;
+  let last: { knob: Element; left: number; top: number; time: number } | null = null;
   let madeAt = 0;
-  addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') return;
-    const k = (e.target as Element | null)?.closest?.(KNOB_SELECTOR);
-    down = k ? { id: e.pointerId, k, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+  addEventListener('pointerdown', (pointerEvent) => {
+    if (pointerEvent.pointerType === 'mouse') return;
+    const knob = (pointerEvent.target as Element | null)?.closest?.(KNOB_SELECTOR);
+    down = knob ? { id: pointerEvent.pointerId, knob, left: pointerEvent.clientX, top: pointerEvent.clientY, time: pointerEvent.timeStamp } : null;
   }, true);
-  addEventListener('pointerup', (e) => {
-    const d = down;
-    if (!d || d.id !== e.pointerId) return;
+  addEventListener('pointerup', (pointerEvent) => {
+    const press = down;
+    if (!press || press.id !== pointerEvent.pointerId) return;
     down = null;
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > KNOB_SLOP_PX * 2 || e.timeStamp - d.t > 350) { last = null; return; }
-    if (last && last.k === d.k && d.t - last.t < 400 && Math.hypot(d.x - last.x, d.y - last.y) < 30) {
+    if (Math.hypot(pointerEvent.clientX - press.left, pointerEvent.clientY - press.top) > KNOB_SLOP_PIXELS * 2 || pointerEvent.timeStamp - press.time > 350) { last = null; return; }
+    if (last && last.knob === press.knob && press.time - last.time < 400 && Math.hypot(press.left - last.left, press.top - last.top) < 30) {
       last = null;
       madeAt = performance.now();
-      resetTarget(d.k).dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, detail: 2 }));
-    } else last = { k: d.k, x: d.x, y: d.y, t: e.timeStamp };
+      resetTarget(press.knob).dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, detail: 2 }));
+    } else last = { knob: press.knob, left: press.left, top: press.top, time: pointerEvent.timeStamp };
   }, true);
   addEventListener('pointercancel', () => { down = null; }, true);
-  addEventListener('dblclick', (e) => { if (e.isTrusted && performance.now() - madeAt < 700) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  addEventListener('dblclick', (clickEvent) => { if (clickEvent.isTrusted && performance.now() - madeAt < 700) { clickEvent.stopImmediatePropagation(); clickEvent.preventDefault(); } }, true);
 }

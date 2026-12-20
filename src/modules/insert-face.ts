@@ -24,7 +24,7 @@ export type Cap = 'green' | 'yellow' | 'amber' | 'orange' | 'red' | 'black' | 'w
 /** The look of a knob. `cap`: the colour of the cap (default black). `ticks`: the number of ticks on the scale, as on the face of the plugin (default 11; 0 = none). */
 export interface KnobLook { cap?: Cap; ticks?: number }
 /** A knob over a number setting. `reverse`: the scale goes from high to low, clockwise (ATTENUATION on the M467, SLOPE on the M466). */
-export interface KnobCtl extends KnobLook { kind: 'knob'; key: string; label: string; min: number; max: number; log?: boolean; step?: number; unit?: string; reverse?: boolean; fmt?: (v: number) => string }
+export interface KnobCtl extends KnobLook { kind: 'knob'; key: string; label: string; min: number; max: number; log?: boolean; step?: number; unit?: string; reverse?: boolean; fmt?: (value: number) => string }
 /** A switch with positions 0 … n-1, each with its legend (the cut selectors of the M464 / M404). It has one tick for each position. */
 export interface StepsCtl extends KnobLook { kind: 'steps'; key: string; label: string; legends: string[] }
 /** A latching key over a flag setting. */
@@ -83,7 +83,7 @@ export interface InsertFace {
    * handles the buttons in them that have data-ir-kind "step" (data-ir-step, -min, -max: one step of the setting) or
    * "tap" (the setting becomes the time between two pushes, in milliseconds).
    */
-  html?: (s: Record<string, Setting>) => Record<string, string>;
+  html?: (settings: Record<string, Setting>) => Record<string, string>;
   /**
    * Gives the text of the face's live dot-matrix screens (elements with data-ir-screen = key, data-ir-cols = cells) from
    * its meters, each frame the lamps are lit. Why: a value that only the DSP knows (the M401F's last howl in Hertz).
@@ -94,7 +94,7 @@ export interface InsertFace {
    * from its meters (null: no Tap or no flow), each frame the meters change. Why: a reading that is a picture, not a
    * lamp or a line of dots (DSP audit 2026-12-13, XTM#136 / #137).
    */
-  draw?: (mod: HTMLElement, meters: Record<string, unknown> | null) => void;
+  draw?: (moduleElement: HTMLElement, meters: Record<string, unknown> | null) => void;
   /**
    * The store of the masking tapes of the face (html parts drawn with maskingTape). A click on a tape opens its editor
    * (user, 2026-12-10: tapes on the EQs of the console, of the sub-groups and of each M466M). `tapeMax`: the maximum

@@ -23,7 +23,7 @@
 import { DYMO_VIEW, dymoId, ensureDymoSprite } from './dymo-glyphs';
 import { onState } from '../state/statebase';
 import { initialiseTapeStyle } from './tape-style';
-import { initTapeFit } from './tape-fit';
+import { initialiseTapeFit } from './tape-fit';
 
 export { TAPE_STYLES, tapeStyle, setTapeStyle, type TapeStyle } from './tape-style';
 
@@ -118,7 +118,7 @@ const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '
 
 // Start the page-wide tape setting and the fit of the letters, in this order (tape-style.ts, tape-fit.ts).
 initialiseTapeStyle((text, seed) => maskingTape(null, '', text, { seed }));
-initTapeFit();
+initialiseTapeFit();
 
 /** Gives the name of a tape colour ('red'). Why: MYDO (vinyl) and SISTER (laminate) make their own colour from the name. */
 const colourName = (colour: string | undefined): string => {

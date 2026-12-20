@@ -15,7 +15,7 @@
 import { englishText } from '../../Rosetta.WBSps.ca/web/rosetta';
 
 /** Escapes text for HTML (HyperText Markup Language). Why: the title text goes back into innerHTML. */
-const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 
 /**
  * The part of its room that a title leaves free, in pixels: half of it on each side, so 2 pixels more than the padding.
@@ -31,17 +31,17 @@ const SPARE = 4;
  * padding. Thus a title up to 4 pixels too long seemed to fit, and lost its last letters (IS-04 DEVIC…). The rectangles
  * are in pixels of the screen, after the rack's zoom: `scale` brings them back.
  */
-function measure(p: HTMLElement): { need: number; room: number; font: number; air: number } {
-  const cs = getComputedStyle(p), width = parseFloat(cs.width);
+function measure(title: HTMLElement): { need: number; room: number; font: number; air: number } {
+  const cs = getComputedStyle(title), width = parseFloat(cs.width);
   const text = document.createRange();
-  text.selectNodeContents(p);
-  const scale = p.getBoundingClientRect().width / width || 1;
+  text.selectNodeContents(title);
+  const scale = title.getBoundingClientRect().width / width || 1;
   return {
     need: text.getBoundingClientRect().width / scale,
     room: width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - SPARE,
     font: parseFloat(cs.fontSize),
     // What the title is shorter without the space between its letters (normal, 0 or a negative space: nothing).
-    air: Math.max(0, parseFloat(cs.letterSpacing) || 0) * (p.textContent ?? '').length,
+    air: Math.max(0, parseFloat(cs.letterSpacing) || 0) * (title.textContent ?? '').length,
   };
 }
 
@@ -55,61 +55,61 @@ function measure(p: HTMLElement): { need: number; room: number; font: number; ai
 export function layoutFootTitles(...roots: ParentNode[]): void {
   // Do not change hidden titles. Their rack lays them out again when it fits on show.
   // Do not change masked titles (rack-ratio.ts liftMasks). A measurement in a mask lays out the whole module.
-  const all = new Set((roots.length ? roots : [document]).flatMap((r) => Array.from(r.querySelectorAll<HTMLElement>('.wbs-mod-does'))));
-  const els = Array.from(all).filter((el) => !el.closest('.rack-mask') && el.offsetWidth > 0);
+  const all = new Set((roots.length ? roots : [document]).flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>('.wbs-mod-does'))));
+  const titles = Array.from(all).filter((title) => !title.closest('.rack-mask') && title.offsetWidth > 0);
   // 1. Set each title back to one line. Use the text as it was last written. A module that writes its title again
   //    writes plain text. Keep the English text: the page can show a translation (Rosetta.WBSps.ca/web/rosetta.ts),
   //    and the spans get the translation when they go in.
-  const plain = els.map((el) => {
-    const t = el.classList.contains('does-split') && el.dataset.does ? el.dataset.does : englishText(el).trim();
-    el.dataset.does = t;
-    return t;
+  const plain = titles.map((title) => {
+    const text = title.classList.contains('does-split') && title.dataset.does ? title.dataset.does : englishText(title).trim();
+    title.dataset.does = text;
+    return text;
   });
-  els.forEach((el, i) => {
-    el.classList.remove('does-split');
-    el.style.fontSize = el.style.letterSpacing = '';
-    if (el.innerHTML !== esc(plain[i])) el.textContent = plain[i];
+  titles.forEach((title, titleIndex) => {
+    title.classList.remove('does-split');
+    title.style.fontSize = title.style.letterSpacing = '';
+    if (title.innerHTML !== escapeHtml(plain[titleIndex])) title.textContent = plain[titleIndex];
   });
   // 2. Find the titles that are too long for one line.
-  const over = els.map((el) => { const m = measure(el); return m.need > m.room; });
+  const over = titles.map((title) => { const measured = measure(title); return measured.need > measured.room; });
   // 3. Split these titles. A " / " is the split point (`COMP / LIMITER` → `COMP | LIMITER`; the screw replaces the
   //    slash). If there is no slash, split at the word nearest the middle. One long word stays in the right half.
-  els.forEach((el, i) => {
-    if (!over[i]) return;
-    const t = plain[i];
-    const slash = t.split(/\s*\/\s*/);
-    let l: string, r: string;
-    if (slash.length === 2 && slash[0] && slash[1]) [l, r] = slash;
+  titles.forEach((title, titleIndex) => {
+    if (!over[titleIndex]) return;
+    const text = plain[titleIndex];
+    const slash = text.split(/\s*\/\s*/);
+    let leftPart: string, rightPart: string;
+    if (slash.length === 2 && slash[0] && slash[1]) [leftPart, rightPart] = slash;
     else {
-      const words = t.split(/\s+/);
+      const words = text.split(/\s+/);
       if (words.length < 2) return;
-      let best = 1, diff = Infinity;
-      for (let k = 1; k < words.length; k++) {
-        const d = Math.abs(words.slice(0, k).join(' ').length - words.slice(k).join(' ').length);
-        if (d < diff) { diff = d; best = k; }
+      let best = 1, smallestDifference = Infinity;
+      for (let splitAt = 1; splitAt < words.length; splitAt++) {
+        const difference = Math.abs(words.slice(0, splitAt).join(' ').length - words.slice(splitAt).join(' ').length);
+        if (difference < smallestDifference) { smallestDifference = difference; best = splitAt; }
       }
-      l = words.slice(0, best).join(' '); r = words.slice(best).join(' ');
+      leftPart = words.slice(0, best).join(' '); rightPart = words.slice(best).join(' ');
     }
-    el.classList.add('does-split');
-    el.innerHTML = `<span class="does-l">${esc(l)}</span><span class="does-r">${esc(r)}</span>`;
+    title.classList.add('does-split');
+    title.innerHTML = `<span class="does-l">${escapeHtml(leftPart)}</span><span class="does-r">${escapeHtml(rightPart)}</span>`;
   });
   // 4. A title still too long (a half with one long word: FEEDBACK | SUPPRESSOR, AMBIENT | COMPENSATOR on a module one
   //    unit wide; or one long word alone) first closes the space between its letters. Only if that is not enough it
   //    takes smaller letters until it fits, down to 70 %; nothing is cut short then. Read all, then write all (one
   //    layout). Why: the M401F and M417 titles were cut ("SUPPRESS…", "COMPENS…"), and the shared layout must not
   //    change a title that fits. Why the space first: the letters stay 7 pixels high or more on a 1600 × 900 screen.
-  const parts = els.map((el, i) => (over[i] ? (el.classList.contains('does-split') ? Array.from(el.children) as HTMLElement[] : [el]) : []));
+  const parts = titles.map((title, titleIndex) => (over[titleIndex] ? (title.classList.contains('does-split') ? Array.from(title.children) as HTMLElement[] : [title]) : []));
   const fit = parts.map((ps) => {
-    const ms = ps.map(measure);
-    if (ms.every((m) => m.need <= m.room)) return null;
-    return { close: ms.some((m) => m.air > 0), size: ms[0].font * Math.max(0.7, Math.min(1, ...ms.map((m) => m.room / (m.need - m.air)))) };
+    const measures = ps.map(measure);
+    if (measures.every((measured) => measured.need <= measured.room)) return null;
+    return { close: measures.some((measured) => measured.air > 0), size: measures[0].font * Math.max(0.7, Math.min(1, ...measures.map((measured) => measured.room / (measured.need - measured.air)))) };
   });
-  els.forEach((el, i) => {
-    const f = fit[i];
-    if (!f) return;
-    if (f.close) el.style.letterSpacing = '0';
+  titles.forEach((title, titleIndex) => {
+    const fitted = fit[titleIndex];
+    if (!fitted) return;
+    if (fitted.close) title.style.letterSpacing = '0';
     // Rounded down, so that the text never grows past its room.
-    el.style.fontSize = `${Math.floor(f.size * 100) / 100}px`;
+    title.style.fontSize = `${Math.floor(fitted.size * 100) / 100}px`;
   });
 }
 
@@ -122,14 +122,14 @@ export function layoutFootTitles(...roots: ParentNode[]): void {
  */
 export function keepFootTitles(old: Element, nu: Element): boolean {
   const was = old.querySelectorAll<HTMLElement>('.wbs-mod-does'), now = Array.from(nu.querySelectorAll<HTMLElement>('.wbs-mod-does'));
-  if (now.some((el, i) => !was[i]?.dataset.does || was[i]!.dataset.does !== el.textContent?.trim())) return false;
-  now.forEach((el, i) => {
-    const o = was[i]!;
-    el.dataset.does = o.dataset.does;
-    el.classList.toggle('does-split', o.classList.contains('does-split'));
-    el.style.fontSize = o.style.fontSize;
-    el.style.letterSpacing = o.style.letterSpacing;
-    el.replaceChildren(...Array.from(o.childNodes)); // The nodes, not their text: Rosetta knows their English by node.
+  if (now.some((part, partIndex) => !was[partIndex]?.dataset.does || was[partIndex]!.dataset.does !== part.textContent?.trim())) return false;
+  now.forEach((part, partIndex) => {
+    const oldPart = was[partIndex]!;
+    part.dataset.does = oldPart.dataset.does;
+    part.classList.toggle('does-split', oldPart.classList.contains('does-split'));
+    part.style.fontSize = oldPart.style.fontSize;
+    part.style.letterSpacing = oldPart.style.letterSpacing;
+    part.replaceChildren(...Array.from(oldPart.childNodes)); // The nodes, not their text: Rosetta knows their English by node.
   });
   return true;
 }

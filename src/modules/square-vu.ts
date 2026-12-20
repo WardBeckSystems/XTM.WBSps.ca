@@ -25,30 +25,30 @@ const MARKS: [number, number][] = [[-20, -45], [-10, -34], [-7, -25], [-5, -16.5
 /** Gives the angle of the needle, in degrees, for a VU value. Why: moveDial and other meter faces aim the needle with it. */
 export function dialAngle(vu: number): number {
   if (vu <= MARKS[0][0]) return -48; // At rest, the needle is a little below −20.
-  for (let i = 1; i < MARKS.length; i++) {
-    const [v0, a0] = MARKS[i - 1], [v1, a1] = MARKS[i];
-    if (vu <= v1) return a0 + ((vu - v0) / (v1 - v0)) * (a1 - a0);
+  for (let markIndex = 1; markIndex < MARKS.length; markIndex++) {
+    const [lowerVu, lowerAngle] = MARKS[markIndex - 1], [upperVu, upperAngle] = MARKS[markIndex];
+    if (vu <= upperVu) return lowerAngle + ((vu - lowerVu) / (upperVu - lowerVu)) * (upperAngle - lowerAngle);
   }
   return Math.min(50, 45 + (vu - 3) * 2); // Above +3, the needle goes on to the stop.
 }
 
 /** The state of each needle: angle, speed and time. Why: the needle uses the same spring and damping as the vane meter. */
-const swings = new WeakMap<Element, { a: number; v: number; t: number }>();
+const swings = new WeakMap<Element, { angle: number; speed: number; time: number }>();
 /**
  * Moves the needle of a square VU by one frame. Returns true while the needle moves.
  *
  * Why: the meter faces call it in their paint loop. When the needle is at rest, it writes nothing to the DOM (Document Object Model).
  */
 export function moveDial(needle: Element, vu: number): boolean {
-  const now = performance.now(), st = swings.get(needle) ?? { a: -48, v: 0, t: now };
-  const dt = Math.min(0.05, (now - st.t) / 1000), to = dialAngle(vu);
-  st.v = (st.v + (to - st.a) * 175 * dt) * Math.exp(-22.5 * dt);
-  st.a += st.v * dt;
-  st.t = now;
-  swings.set(needle, st);
-  const t = `rotate(${st.a.toFixed(2)} 200 252)`;
-  if (needle.getAttribute('transform') !== t) needle.setAttribute('transform', t);
-  return Math.abs(to - st.a) > 0.01 || Math.abs(st.v) > 0.01;
+  const now = performance.now(), swing = swings.get(needle) ?? { angle: -48, speed: 0, time: now };
+  const seconds = Math.min(0.05, (now - swing.time) / 1000), to = dialAngle(vu);
+  swing.speed = (swing.speed + (to - swing.angle) * 175 * seconds) * Math.exp(-22.5 * seconds);
+  swing.angle += swing.speed * seconds;
+  swing.time = now;
+  swings.set(needle, swing);
+  const transform = `rotate(${swing.angle.toFixed(2)} 200 252)`;
+  if (needle.getAttribute('transform') !== transform) needle.setAttribute('transform', transform);
+  return Math.abs(to - swing.angle) > 0.01 || Math.abs(swing.speed) > 0.01;
 }
 
 /** The outline of the dial window. Why: the clip path and the frame of the window use the same path. */
@@ -72,7 +72,7 @@ export const SQVU_DEFS = `<svg width="0" height="0" style="position:absolute" ar
 /** The colours of the print on the dial. */
 const INK = '#262421', RED = '#d92929';
 /** Gives one tick mark of the scale. Why: SCALE has many ticks with the same form. */
-const tick = (x1: number, y1: number, x2: number, y2: number, w: number, c = INK) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+const tick = (fromLeft: number, fromTop: number, toLeft: number, toTop: number, strokeWidth: number, colour = INK) => `<line x1="${fromLeft}" y1="${fromTop}" x2="${toLeft}" y2="${toTop}" stroke="${colour}" stroke-width="${strokeWidth}"/>`;
 /** The scale: the arc, the red overload arc, the ticks and the modulation dots. */
 const SCALE = `<line x1="89.7" y1="141.7" x2="80.5" y2="132.5" stroke="${INK}" stroke-width="3.6"/>`
   + `<path d="M89.7 141.7A156 156 0 0 1 248.2 103.6" fill="none" stroke="${INK}" stroke-width="4.2"/>`
@@ -83,18 +83,18 @@ const SCALE = `<line x1="89.7" y1="141.7" x2="80.5" y2="132.5" stroke="${INK}" s
   + tick(248.2, 103.6, 253.8, 86.5, 3.4) + tick(258.4, 107.4, 262.2, 98.1, 2.8, RED) + tick(269.6, 112.4, 275.8, 99.9, 3.2, RED)
   + tick(291.7, 125.8, 299.9, 114.5, 3.2, RED) + tick(310.3, 141.7, 320.2, 131.8, 3.4, RED)
   + [[101.1, 158.6], [110.2, 149.2], [120.4, 141], [131.8, 133.9], [144.3, 128.1], [163.2, 121.1], [182.9, 117.1], [202.8, 116], [222.7, 117.9], [241.6, 122.5]]
-    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="${INK}"/>`).join('');
+    .map(([left, top]) => `<circle cx="${left}" cy="${top}" r="2.8" fill="${INK}"/>`).join('');
 /** Gives one text item on the dial, turned by `rot` degrees. Why: LETTERS has many numbers on the arc. */
-const t = (x: number, y: number, s: string, rot = 0, c = INK) => `<text x="${x}" y="${y}" fill="${c}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${s}</text>`;
+const textAt = (left: number, top: number, text: string, rotation = 0, colour = INK) => `<text x="${left}" y="${top}" fill="${colour}"${rotation ? ` transform="rotate(${rotation} ${left} ${top})"` : ''}>${text}</text>`;
 /** The text of the dial: "VU", the VU numbers and the modulation numbers. */
-const LETTERS = `<g font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="14.5" text-anchor="middle">${t(93, 75, 'VU', -29)}${t(315, 84, 'VU', 31, RED)}</g>`
+const LETTERS = `<g font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="14.5" text-anchor="middle">${textAt(93, 75, 'VU', -29)}${textAt(315, 84, 'VU', 31, RED)}</g>`
   + `<g font-family="'Trebuchet MS', 'Gill Sans', sans-serif" font-weight="600" font-size="25" text-anchor="middle">`
-  + t(68, 122, '-20', -45) + t(95, 98, '-10', -34) + t(120, 84, '-7', -25) + t(147, 75, '-5', -16.5) + t(178, 69, '-3', -6.5) + t(201, 68, '-2')
-  + t(225, 70, '-1', 8.5) + t(253, 77, '0', 18) + t(279, 88, '+1', 26.5, RED) + t(307, 105, '+2', 36, RED) + t(331, 125, '+3', 45, RED) + `</g>`
+  + textAt(68, 122, '-20', -45) + textAt(95, 98, '-10', -34) + textAt(120, 84, '-7', -25) + textAt(147, 75, '-5', -16.5) + textAt(178, 69, '-3', -6.5) + textAt(201, 68, '-2')
+  + textAt(225, 70, '-1', 8.5) + textAt(253, 77, '0', 18) + textAt(279, 88, '+1', 26.5, RED) + textAt(307, 105, '+2', 36, RED) + textAt(331, 125, '+3', 45, RED) + `</g>`
   + `<g font-family="'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="13" text-anchor="middle" fill="${INK}">`
-  + t(113, 170, '0', -43) + t(124, 160, '20', -37) + t(143, 147, '40', -27) + t(170, 136, '60', -15) + t(203, 132, '80') + t(236, 137, '100', 15) + `</g>`;
+  + textAt(113, 170, '0', -43) + textAt(124, 160, '20', -37) + textAt(143, 147, '40', -27) + textAt(170, 136, '60', -15) + textAt(203, 132, '80') + textAt(236, 137, '100', 15) + `</g>`;
 /** Gives one screw of the dial with its slot. Why: the dial has two screws with different slots. */
-const screw = (x: number, slot: string) => `<g transform="translate(${x} 250)"><circle r="10" fill="url(#sqvu-screw)" stroke="#4a4031" stroke-width="1.2"/><line ${slot} stroke="#4a4031" stroke-width="2.2"/></g>`;
+const screw = (left: number, slot: string) => `<g transform="translate(${left} 250)"><circle r="10" fill="url(#sqvu-screw)" stroke="#4a4031" stroke-width="1.2"/><line ${slot} stroke="#4a4031" stroke-width="2.2"/></g>`;
 
 /**
  * Gives the needle of the square VU, at rest.
@@ -104,14 +104,14 @@ const screw = (x: number, slot: string) => `<g transform="translate(${x} 250)"><
  *
  * Why: some faces show two needles on one dial, so the needle is a separate part.
  */
-export const sqvuNeedle = (cls = 'ir-vusq-needle', fill = '#1c1c1e', len = 167, id = ''): string => {
-  const body = `<rect x="195.5" y="218" width="9" height="14" rx="1.5"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}"/>`;
+export const sqvuNeedle = (className = 'ir-vusq-needle', fill = '#1c1c1e', needleLength = 167, id = ''): string => {
+  const body = `<rect x="195.5" y="218" width="9" height="14" rx="1.5"/><polygon points="198.2,222 201.8,222 200.7,${252 - needleLength} 199.3,${252 - needleLength}"/>`;
   // The drop shadow is the needle's own static art (XTM.WBSps.ca#112): the shape again, moved as the old feDropShadow
   // (delta x 2.5, delta y 3.5), soft-edged by two wide faint strokes, so turning the needle blurs nothing at each frame.
   const shadow = `<g transform="translate(2.5 3.5)" fill="#3a2e1f" stroke="#3a2e1f" stroke-linejoin="round" pointer-events="none">`
     + `<g fill-opacity="0" stroke-opacity=".05" stroke-width="9">${body}</g><g fill-opacity="0" stroke-opacity=".07" stroke-width="5">${body}</g>`
     + `<g fill-opacity=".12" stroke-opacity=".08" stroke-width="2">${body}</g></g>`;
-  return `<g${id ? ` id="${id}"` : ''} class="${cls}" transform="rotate(-48 200 252)">${shadow}<rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,${252 - len} 199.3,${252 - len}" fill="${fill}"/></g>`;
+  return `<g${id ? ` id="${id}"` : ''} class="${className}" transform="rotate(-48 200 252)">${shadow}<rect x="195.5" y="218" width="9" height="14" rx="1.5" fill="#1d1d20"/><polygon points="198.2,222 201.8,222 200.7,${252 - needleLength} 199.3,${252 - needleLength}" fill="${fill}"/></g>`;
 };
 
 /**

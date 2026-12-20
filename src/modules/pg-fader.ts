@@ -29,7 +29,7 @@ const PG_CAP_ART = (() => {
   // Three grooves each side of the middle line, then the fall (user, 2026-12-16: "middle, three grooves, then the sharp fall off").
   // The grooves: a light ridge, then its shadow, from the drawing. The middle groove is the white line,
   // always 3 times as thick as the others (6 to 2; user, 2026-12-16: "the middle line is always 3x the other ones"), centred on the mark.
-  const ribs = [21, 33, 46, 77, 90, 102].map((y) => `<rect y="${y}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${y + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
+  const ribs = [21, 33, 46, 77, 90, 102].map((top) => `<rect y="${top}" width="80.5" height="2" fill="#dedbd3" opacity=".72"/><rect y="${top + 2}" width="80.5" height="1.5" fill="#0f0f0f" opacity=".65"/>`).join('');
   // The end faces fall sharply to the panel (user, 2026-12-16: "the top and bottom need to fall downward sharply"; "not a
   // finger nail"): a hard edge from side to side (no line on it: it would read as a fourth groove), then a steep face that goes
   // dark toward the panel.
@@ -42,10 +42,10 @@ const PG_CAP_ART = (() => {
   // The dirt of a worn cream cap: specks and smudges, more at the ends of the grooves (user, 2026-12-08).
   // A fixed seed gives the same specks at each load.
   let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const grime = Array.from({ length: 34 }, () => {
-    const x = 3 + rnd() * 74.5, y = 6 + rnd() * 114, r = 0.35 + rnd() * rnd() * 1.6;
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" opacity="${(0.25 + rnd() * 0.5).toFixed(2)}"/>`;
+    const left = 3 + random() * 74.5, top = 6 + random() * 114, radius = 0.35 + random() * random() * 1.6;
+    return `<circle cx="${left.toFixed(1)}" cy="${top.toFixed(1)}" r="${radius.toFixed(2)}" opacity="${(0.25 + random() * 0.5).toFixed(2)}"/>`;
   }).join('') + `<ellipse cx="14" cy="96" rx="9" ry="5" opacity=".12"/><ellipse cx="62" cy="30" rx="11" ry="4" opacity=".1"/>`;
   return `<clipPath id="pgfCapClip"><path d="${body}"/></clipPath><symbol id="pgfCap" viewBox="0 0 80.5 126">`
     + `<path class="pgf-body" d="${body}" style="fill: var(--cap-fill, url(#pgfCapBody))"/>`
@@ -71,12 +71,12 @@ export const PG_CAP = `<svg class="pgf-cap" viewBox="0 0 80.5 126" aria-hidden="
  * Why: the cap takes the tape colour of its channel (user, 2026-12-08: "the fader cap should adopt the colour of the
  * masking tape"; "if it is creme … a white that is a little creamy and dirty … if white it's new and white").
  */
-export function pgCapAttr(tapeHex?: string): string {
-  const name = TAPE_COLOURS.find(([, hex]) => hex === tapeHex)?.[0] ?? 'MASKING';
+export function pgCapAttr(tapeColour?: string): string {
+  const name = TAPE_COLOURS.find(([, colour]) => colour === tapeColour)?.[0] ?? 'MASKING';
   return ` data-cap="${name.toLowerCase()}"`;
 }
 /** The SVG definitions of the cap: gradients and the symbol. Why: the page has many caps, so the ids are in the page one time only. */
-const PG_CAP_DEFS = `<svg id="pgf-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>`
+const PG_CAP_DEFINITIONS = `<svg id="pgf-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>`
   + `<linearGradient id="pgfCapBody"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".18" stop-color="#262626"/><stop offset=".5" stop-color="#222"/><stop offset=".82" stop-color="#262626"/><stop offset="1" stop-color="#191919"/></linearGradient>`
   + `<linearGradient id="pgfCapFall" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`
   + `<linearGradient id="pgfCapFallB" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></linearGradient>`
@@ -85,5 +85,5 @@ const PG_CAP_DEFS = `<svg id="pgf-defs" width="0" height="0" style="position:abs
   + `</defs></svg>`;
 /** Puts the definitions of the cap into the document, one time. Why: each fader face calls it before it draws a cap. */
 export function installPgDefs(): void {
-  if (!document.getElementById('pgf-defs')) document.body.insertAdjacentHTML('beforeend', PG_CAP_DEFS);
+  if (!document.getElementById('pgf-defs')) document.body.insertAdjacentHTML('beforeend', PG_CAP_DEFINITIONS);
 }

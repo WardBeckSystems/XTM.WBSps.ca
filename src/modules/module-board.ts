@@ -27,7 +27,7 @@ import { setDotName } from '../views/xtm/lib/dot-name';
 import { board, boardAddress, heldOf, type Extra, type Part } from './board-parts';
 import { backHtml, type Lineage } from './board-back';
 import { audio } from '../audio/audio-engine';
-import { BoardMeters, pageHeard, type Card, type Param, type Side } from './board-meters';
+import { BoardMeters, pageHeard, type Card, type Parameter, type Side } from './board-meters';
 import { pcbOf, screen } from './deep-panel';
 import { installKnobDefs, moveVane, vuSvg } from './insert-panel';
 import { footOf, idOf, MODULE, modelOf, nameOf, textOf } from './module-page';
@@ -161,7 +161,7 @@ function keysHtml(c: Card | null, a: Archive | null): string {
 }
 
 /** Gives one parameter of the engine as a row: its name, its value (the user can type it) and its range. */
-function paramRow(p: Param, live: boolean): string {
+function paramRow(p: Parameter, live: boolean): string {
   const name = p.label.split('·').slice(1).join('·').trim() || p.label, can = !!p.set && live;
   const data = `data-pcb-param="${esc(p.path)}"`, dis = can ? '' : ' disabled';
   let cell: string, range = '';
@@ -176,9 +176,9 @@ function paramRow(p: Param, live: boolean): string {
   return `<tr title="${esc(p.path)}"><th scope="row">${esc(name)}${range ? `<small>${esc(range)}</small>` : ''}</th><td>${cell}</td></tr>`;
 }
 /** Gives what stands on a key for a setting: its name without its note (`ART (moving ASCII art)`), which goes to the title. */
-const keyName = (p: Param): string => (p.label.split('·').slice(1).join('·').trim() || p.label).replace(/ · /g, ' ').replace(/\s*\(.*\)$/, '');
+const keyName = (p: Parameter): string => (p.label.split('·').slice(1).join('·').trim() || p.label).replace(/ · /g, ' ').replace(/\s*\(.*\)$/, '');
 /** Gives the settings as rows. Keys beside each other in the list (SUB 1 … 8) share rows of four, their name on them, so a strip with thirty settings is not a page long. */
-function paramRows(ps: Param[], live: boolean): string {
+function paramRows(ps: Parameter[], live: boolean): string {
   let html = '';
   for (let i = 0; i < ps.length; i++) {
     let n = i;
@@ -274,20 +274,20 @@ function paint(): void {
     // one word stands on the large screen, a name with its state or its level under it
     const said = s.name || s.state, long = said.length > 8; // on two lines then
     setDotName(m.querySelector('.pcb-flow'), said, !long ? 8 : s.name ? Math.max(10, Math.min(18, Math.ceil(said.length / 2) + 3)) : 8, s.name ? 'green' : 'red', long ? 2 : 1);
-    const top = s.dbs.reduce<number>((a, d) => Math.max(a, d ?? -120), -120);
+    const top = s.levels.reduce<number>((a, d) => Math.max(a, d ?? -120), -120);
     const state = m.querySelector<HTMLElement>('.pcb-state')!;
     state.toggleAttribute('hidden', !s.name);
-    if (s.name) setDotName(state, s.state || (s.dbs.length ? `${top.toFixed(1)} dBFS` : 'ON'), 10, bad ? 'red' : 'green');
+    if (s.name) setDotName(state, s.state || (s.levels.length ? `${top.toFixed(1)} dBFS` : 'ON'), 10, bad ? 'red' : 'green');
     const chs = m.querySelector('.pcb-chs');
     if (chs) {
-      const n = bad ? 0 : s.dbs.length, shape = `${n}|${s.first}`;
+      const n = bad ? 0 : s.levels.length, shape = `${n}|${s.first}`;
       if ((chs as HTMLElement).dataset.shape !== shape) {
         (chs as HTMLElement).dataset.shape = shape;
         chs.setAttribute('aria-label', `${n} channels`);
         chs.innerHTML = Array.from({ length: n || 2 }, (_, i) => `<span${n ? '' : ' class="off"'}><i></i><b>${n ? s.first + i + 1 : ''}</b></span>`).join('');
       }
       chs.querySelectorAll('i').forEach((b, i) => {
-        const db = s.dbs[i] ?? -120, h = `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100)).toFixed(1)}%`;
+        const db = s.levels[i] ?? -120, h = `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100)).toFixed(1)}%`;
         if (b.style.getPropertyValue('--h') !== h) b.style.setProperty('--h', h);
       });
       const needle = m.querySelector('.ir-vu-needle');

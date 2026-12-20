@@ -23,42 +23,42 @@ import { boardSource, type Extra } from './board-parts';
 import { pageHeard } from './board-meters';
 
 /** A place: the model number and the name of its meter, its name in the address, and its box on the screen (null: the meter does not show). */
-interface Spot { model: string; say: string; id: string; copy: number; card?: string; box: () => DOMRect | null; el?: HTMLElement }
+interface Spot { model: string; say: string; id: string; copy: number; card?: string; box: () => DOMRect | null; element?: HTMLElement }
 
 /** The first seam of a bezel's skirt (chamber.ts), in units of the console. */
 const SEAM = 292;
 
 /** Gives the box of the case under the needle of meter `i`. */
-function caseOf(i: number): DOMRect | null {
+function caseOf(meterIndex: number): DOMRect | null {
   const panel = document.querySelector('#visualizerStage #xtm_master_panel');
-  const g = panel?.querySelector<SVGGElement>(`#xtm_meter_group_${i}`), m = g?.getScreenCTM();
+  const group = panel?.querySelector<SVGGElement>(`#xtm_meter_group_${meterIndex}`), screenMatrix = group?.getScreenCTM();
   // (APK.audio keeps them unseen behind its buckets)
-  if (!g || !m || !panel!.checkVisibility({ checkOpacity: true }) || (i % 2 && panel!.classList.contains('xtm-expanded-meters'))) return null;
-  const cx = MX[i]!;
-  let x = cx - MW / 2, y = SEAM, w = MW, h = MYc + MH / 2 - SEAM;
-  if (g.classList.contains('meter-style-mxl_square')) {
-    const q = mxlSquareGeom(cx, MYc);
-    [x, y, w, h] = [q.ox, q.oy + q.side * 0.75, q.side, q.side * 0.25];
+  if (!group || !screenMatrix || !panel!.checkVisibility({ checkOpacity: true }) || (meterIndex % 2 && panel!.classList.contains('xtm-expanded-meters'))) return null;
+  const cx = MX[meterIndex]!;
+  let left = cx - MW / 2, top = SEAM, width = MW, height = MYc + MH / 2 - SEAM;
+  if (group.classList.contains('meter-style-mxl_square')) {
+    const square = mxlSquareGeom(cx, MYc);
+    [left, top, width, height] = [square.ox, square.oy + square.side * 0.75, square.side, square.side * 0.25];
   } else {
-    const bezel = [...g.querySelectorAll<SVGGElement>('.bezel-wbs, .bezel-mc')].find((b) => b.getClientRects().length)?.getBBox();
-    if (bezel) h = bezel.y + bezel.height - SEAM;
+    const bezel = [...group.querySelectorAll<SVGGElement>('.bezel-wbs, .bezel-mc')].find((candidate) => candidate.getClientRects().length)?.getBBox();
+    if (bezel) height = bezel.y + bezel.height - SEAM;
   }
-  return new DOMRect(m.e + x * m.a, m.f + y * m.d, w * m.a, h * m.d);
+  return new DOMRect(screenMatrix.e + left * screenMatrix.a, screenMatrix.f + top * screenMatrix.d, width * screenMatrix.a, height * screenMatrix.d);
 }
 
 /** Gives the box around some elements, or null when none shows. */
-function around(els: Element[]): DOMRect | null {
-  const r = els.map((e) => e.getBoundingClientRect()).filter((b) => b.width);
-  if (!r.length) return null;
-  const x = Math.min(...r.map((b) => b.left)), y = Math.min(...r.map((b) => b.top));
-  return new DOMRect(x, y, Math.max(...r.map((b) => b.right)) - x, Math.max(...r.map((b) => b.bottom)) - y);
+function around(elements: Element[]): DOMRect | null {
+  const boxes = elements.map((element) => element.getBoundingClientRect()).filter((box) => box.width);
+  if (!boxes.length) return null;
+  const left = Math.min(...boxes.map((box) => box.left)), top = Math.min(...boxes.map((box) => box.top));
+  return new DOMRect(left, top, Math.max(...boxes.map((box) => box.right)) - left, Math.max(...boxes.map((box) => box.bottom)) - top);
 }
 /** Gives the box of the end of the POD-22's scale: its last four positions. */
 const podEnd = (): DOMRect | null => around([0, 1].flatMap((row) => [...document.querySelectorAll(`#pod22Stage [id^="pod_slot_${row}_"]`)].slice(-4)));
 /** Gives the box of the scale at the end of the 5.1 strip: the right fifth of its last pair, to the end of the strip. */
 function stripEnd(): DOMRect | null {
-  const last = document.querySelector('#pod22Wrap .p22-51 .p22m-pair:last-child svg'), b = last && around([last]);
-  return b ? new DOMRect(b.right - Math.max(24, b.width / 5), b.top, Math.max(24, b.width / 5), b.height) : null;
+  const last = document.querySelector('#pod22Wrap .p22-51 .p22m-pair:last-child svg'), box = last && around([last]);
+  return box ? new DOMRect(box.right - Math.max(24, box.width / 5), box.top, Math.max(24, box.width / 5), box.height) : null;
 }
 
 const spots: Spot[] = [
@@ -75,8 +75,8 @@ const six: Extra = {
   parts: () => ({}),
   levels: () => {
     // (with no source on the page, or no signal in its frames, its levels rest over silence: only the Tap or a flow can feed the strip then)
-    const on = audio.sourceType !== 'none', d = on ? pageHeard(audio.getLevels()) : [-120, -120] as const, db = channels51(d[0], d[1]);
-    return { online: true, in: on || db.some((v) => v > -120) ? db : null, from: 'L R C LFE Ls Rs', to: '' };
+    const on = audio.sourceType !== 'none', heard = on ? pageHeard(audio.getLevels()) : [-120, -120] as const, decibels = channels51(heard[0], heard[1]);
+    return { online: true, in: on || decibels.some((level) => level > -120) ? decibels : null, from: 'L R C LFE Ls Rs', to: '' };
   },
 };
 
@@ -88,31 +88,31 @@ export function layMeterSpots(): void {
   if (!layer) {
     layer = document.createElement('div');
     layer.className = 'mp-spots';
-    for (const s of spots) {
-      const e = s.el = document.createElement('div');
-      e.className = 'mp-spot';
-      e.dataset.model = s.model;
-      if (s.card) e.dataset.card = s.card;
-      e.tabIndex = 0;
-      e.setAttribute('role', 'button');
-      e.setAttribute('aria-label', `${s.say} ${s.model}, circuit board`);
-      layer.append(e);
+    for (const spot of spots) {
+      const element = spot.element = document.createElement('div');
+      element.className = 'mp-spot';
+      element.dataset.model = spot.model;
+      if (spot.card) element.dataset.card = spot.card;
+      element.tabIndex = 0;
+      element.setAttribute('role', 'button');
+      element.setAttribute('aria-label', `${spot.say} ${spot.model}, circuit board`);
+      layer.append(element);
     }
     pod.after(layer);
-    boardSource({ root: layer, of: (m) => { const s = spots.find((x) => x.el === m); return s ? { id: s.id, model: s.model, copy: s.copy, ...(s.card ? { open: async () => six } : {}) } : null; } });
+    boardSource({ root: layer, of: (moduleElement) => { const spot = spots.find((candidate) => candidate.element === moduleElement); return spot ? { id: spot.id, model: spot.model, copy: spot.copy, ...(spot.card ? { open: async () => six } : {}) } : null; } });
     addEventListener('resize', () => { if (layer?.contains(document.activeElement)) requestAnimationFrame(layMeterSpots); });
   }
-  for (const s of spots) {
-    const b = s.box(), e = s.el!;
-    e.hidden = !b;
-    const at = b && e.offsetParent?.getBoundingClientRect();
-    if (b && at) Object.assign(e.style, { left: `${b.x - at.left}px`, top: `${b.y - at.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+  for (const spot of spots) {
+    const box = spot.box(), element = spot.element!;
+    element.hidden = !box;
+    const at = box && element.offsetParent?.getBoundingClientRect();
+    if (box && at) Object.assign(element.style, { left: `${box.x - at.left}px`, top: `${box.y - at.top}px`, width: `${box.width}px`, height: `${box.height}px` });
   }
 }
 
 /** Gives the place under a press on a meter, or null: a key, a logo, a caption and a tape being written keep the press. */
-export function spotAt(t: Element, x: number, y: number): HTMLElement | null {
-  if (!t.closest('#visualizerStage, #pod22Wrap') || t.closest('.xtm-btn, .mtape-in, .mtape-tools')) return null;
+export function spotAt(target: Element, left: number, top: number): HTMLElement | null {
+  if (!target.closest('#visualizerStage, #pod22Wrap') || target.closest('.xtm-btn, .mtape-in, .mtape-tools')) return null;
   layMeterSpots();
-  return spots.find(({ el }) => { const r = el!.getBoundingClientRect(); return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; })?.el ?? null;
+  return spots.find(({ element }) => { const box = element!.getBoundingClientRect(); return box.width && left >= box.left && left <= box.right && top >= box.top && top <= box.bottom; })?.element ?? null;
 }
