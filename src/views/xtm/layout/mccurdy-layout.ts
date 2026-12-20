@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The positions of the McCurdy ATS-100 skin (light mode), in SVG user units of the 3200 × 430 viewBox.
+ * The positions of the McCurdy ATS-100 skin (light mode), in SVG (Scalable Vector Graphics) user units of the 3200 × 430 viewBox.
  *
  * Why: the McCurdy panel, its centre and its RANGE window must use the same numbers. wbs-layout.ts holds the
  * positions that all skins share; this file holds only the McCurdy positions.

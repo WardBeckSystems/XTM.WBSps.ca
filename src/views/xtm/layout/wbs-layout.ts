@@ -1,12 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The positions of the XTM-4 front panel: the WBS skin and the meter geometry that all skins share.
- * All values are SVG user units in the 3200 × 430 viewBox.
+ * The positions of the XTM-4 front panel: the WBS (Ward-Beck Systems) skin and the meter geometry that all skins share.
+ * All values are SVG (Scalable Vector Graphics) user units in the 3200 × 430 viewBox.
  *
  * Why: the shell, the skins, the runtime and the meter faces must put each part at the same place. One file of
  * numbers keeps them aligned.
  * Used by: views/xtm-view.ts, app.ts, views/xtm/shell/*, views/xtm/skins/*, views/xtm/runtime/*,
- * views/xtm/meter/*, and the faces of Phase, PPM and VU.
+ * views/xtm/meter/*, and the faces of Phase, PPM (Peak Programme Meter) and VU (Volume Unit).
  */
 
 /** The width of the canvas (viewBox). Why: all positions are relative to this width. */
@@ -28,7 +28,7 @@ export const PY = 410;
 /** The radius of the scale arc. Why: the faces draw the scale and the needles on this radius. */
 export const R = 265;
 
-/** The VFD window of the centre console. Why: the VFD and its dot matrix go into this box. */
+/** The VFD (Vacuum Fluorescent Display) window of the centre console. Why: the VFD and its dot matrix go into this box. */
 export const DISP: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } = {
   x: 1380,
   y: 80,

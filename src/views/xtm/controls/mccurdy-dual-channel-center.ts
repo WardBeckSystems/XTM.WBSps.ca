@@ -20,17 +20,17 @@ import { renderMcCurdyToggleSwitch } from './mccurdy-toggle-switch';
 export interface DualChannelCenterOptions {
   cx?: number;
   cy?: number;
-  stepIndex?: number;      // 0..30 (default 15 = the 0 dB / -20 dB reference)
+  stepIndex?: number;      // 0..30 (default 15 = the 0 decibels / -20 decibels reference)
   isHighRange?: boolean;   // false = -50 to +10 (outer scale), true = -30 to +30 (inner scale)
-  toggleAngle?: number;    // -24° = MTR, 0° = CAL, +24° = MON
+  toggleAngle?: number;    // -24° = `MTR`, 0° = CAL, +24° = MON
   color?: string;
 }
 
-/** Gives the SVG of the dual-channel centre section. Why: the McCurdy skin shows it between the two meter pairs. */
+/** Gives the SVG (Scalable Vector Graphics) of the dual-channel centre section. Why: the McCurdy skin shows it between the two meter pairs. */
 export function renderMcCurdyDualChannelCenter(options: DualChannelCenterOptions = {}): string {
   const {
-    cx = 760,
-    cy = 130,
+    cx: centreLeft = 760,
+    cy: centreTop = 130,
     stepIndex = 15,
     isHighRange = false,
     toggleAngle = -24,
@@ -38,39 +38,39 @@ export function renderMcCurdyDualChannelCenter(options: DualChannelCenterOptions
   } = options;
 
   // Left column, top: the 31-step attenuator knob.
-  const knobCx = cx - 74;
-  const knobCy = cy - 36;
+  const knobCentreLeft = centreLeft - 74;
+  const knobCentreTop = centreTop - 36;
 
   // Left column, bottom: the 2-position range switch, below the big knob.
-  const rangeCx = knobCx;
-  const rangeCy = knobCy + 130;
+  const rangeCentreLeft = knobCentreLeft;
+  const rangeCentreTop = knobCentreTop + 130;
 
   // Right column, top: the chrome bat-handle toggle switch.
-  const stickCx = cx + 88;
-  const stickCy = cy - 36;
+  const stickCentreLeft = centreLeft + 88;
+  const stickCentreTop = centreTop - 36;
 
   // The angle of the attenuator rotor.
-  const angleDeg = -258.75 + stepIndex * 11.25;
+  const angleDegrees = -258.75 + stepIndex * 11.25;
 
   return `
     <g class="mccurdy-dual-channel-center" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
       <!-- Folded Sheet Metal Bezel Frame -->
-      <rect x="${cx - 184}" y="${cy - 112}" width="368" height="226" rx="6" fill="none" stroke="${color}" stroke-width="0.9" stroke-opacity="0.32" />
+      <rect x="${centreLeft - 184}" y="${centreTop - 112}" width="368" height="226" rx="6" fill="none" stroke="${color}" stroke-width="0.9" stroke-opacity="0.32" />
 
       <!-- Silkscreen Dual-Concentric Scale around Attenuator -->
-      ${renderMcCurdyDualScale(knobCx, knobCy, isHighRange ? 'high' : 'low', color)}
+      ${renderMcCurdyDualScale(knobCentreLeft, knobCentreTop, isHighRange ? 'high' : 'low', color)}
 
       <!-- 31-Step Detailed Attenuator Knob -->
-      ${renderMcCurdyAttenuatorKnob(knobCx, knobCy, angleDeg)}
+      ${renderMcCurdyAttenuatorKnob(knobCentreLeft, knobCentreTop, angleDegrees)}
 
       <!-- 2-Position Range Switch Cluster (Positioned Directly BELOW the Big Knob) -->
-      ${renderMcCurdyRangeSwitch(rangeCx, rangeCy, isHighRange, color)}
+      ${renderMcCurdyRangeSwitch(rangeCentreLeft, rangeCentreTop, isHighRange, color)}
 
       <!-- Chrome Bat-Handle Toggle Switch / Stick (Upper Right) -->
-      ${renderMcCurdyToggleSwitch({ cx: stickCx, cy: stickCy, angleDeg: toggleAngle, topLabel: 'MTR', midLabel: 'CAL', botLabel: 'MON', color })}
+      ${renderMcCurdyToggleSwitch({ cx: stickCentreLeft, cy: stickCentreTop, angleDeg: toggleAngle, topLabel: 'MTR', midLabel: 'CAL', botLabel: 'MON', color })}
 
       <!-- Blue 1 INPUT 2 Dual Phone Jack Block (Lower Right) -->
-      <g id="blue-input-jack-block" transform="translate(${cx + 18}, ${cy + 32})">
+      <g id="blue-input-jack-block" transform="translate(${centreLeft + 18}, ${centreTop + 32})">
         <rect x="0" y="0" width="140" height="70" rx="5" fill="url(#blueJackPanelGrad)" stroke="#163b59" stroke-width="1.4" />
         <line x1="2" y1="1.5" x2="138" y2="1.5" stroke="#7ac0f5" stroke-width="0.9" stroke-opacity="0.7" />
 

@@ -1,12 +1,12 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The pointer input of the panel. The view attaches it one time:
- * - A press on each .xtm-btn (the WBS buttons and the McCurdy jacks).
+ * - A press on each .xtm-btn (the WBS (Ward-Beck Systems) buttons and the McCurdy jacks).
  * - Auto-repeat while UP or DOWN is held.
  * - The release on pointerup or pointercancel of the window.
  * - Drag and wheel on the knobs send UP and DOWN, by the drag law (src/modules/knob-drag.ts).
  *
- * Why: the view builds its SVG again often. The listeners are on the container, so they stay after a rebuild.
+ * Why: the view builds its SVG (Scalable Vector Graphics) again often. The listeners are on the container, so they stay after a rebuild.
  * Used by: views/xtm-view.ts.
  */
 
@@ -19,10 +19,10 @@ export interface ButtonHost {
   onButtonReleased: ((name: string) => void) | null;
 }
 
-/** The time before the auto-repeat starts, in ms. */
-const REPEAT_DELAY_MS = 300;
-/** The time between two repeats, in ms. */
-const REPEAT_INTERVAL_MS = 90;
+/** The time before the auto-repeat starts, in milliseconds. */
+const REPEAT_DELAY_MILLISECONDS = 300;
+/** The time between two repeats, in milliseconds. */
+const REPEAT_INTERVAL_MILLISECONDS = 90;
 
 /** Attaches the pointer listeners to the container. Why: the view calls it one time; the host gets the button names. */
 export function attachPointerEvents(container: HTMLElement, host: ButtonHost): void {
@@ -35,34 +35,34 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
     if (repeatInterval) { clearInterval(repeatInterval); repeatInterval = null; }
   };
 
-  container.addEventListener('pointerdown', (e: PointerEvent) => {
-    const target = e.target as Element | null;
+  container.addEventListener('pointerdown', (pointerEvent: PointerEvent) => {
+    const target = pointerEvent.target as Element | null;
 
     // Follow the drag of a rotary knob (the DR knob and the McCurdy attenuator).
     const knob = target?.closest('#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob');
     // Ctrl-click (⌘ on macOS) on a knob sets 0 (see docs/CTRL-CLICK.md).
-    if (knob && (e.ctrlKey || e.metaKey) && !e.altKey) {
-      e.preventDefault();
+    if (knob && (pointerEvent.ctrlKey || pointerEvent.metaKey) && !pointerEvent.altKey) {
+      pointerEvent.preventDefault();
       host.onButtonPressed?.('SENS_ZERO');
       return;
     }
-    // The drag law (src/modules/knob-drag.ts): a step (UP / DOWN) for each 24 px up / down, 4× finer with Shift / a
+    // The drag law (src/modules/knob-drag.ts): a step (UP / DOWN) for each 24 pixels up / down, 4× finer with Shift / a
     // second finger; a tap does not step.
-    if (knob && e.button <= 0) {
-      knobDrag(e, knob, { steps: Infinity, from: 0, to: (_i, d) => { for (let n = Math.abs(d); n > 0; n--) host.onButtonPressed?.(d > 0 ? 'UP' : 'DOWN'); } });
+    if (knob && pointerEvent.button <= 0) {
+      knobDrag(pointerEvent, knob, { steps: Infinity, from: 0, to: (_stepIndex, steps) => { for (let remaining = Math.abs(steps); remaining > 0; remaining--) host.onButtonPressed?.(steps > 0 ? 'UP' : 'DOWN'); } });
     }
 
-    const btn = target?.closest('.xtm-btn');
-    if (btn) {
-      e.preventDefault();
-      const name = btn.getAttribute('data-btn');
+    const button = target?.closest('.xtm-btn');
+    if (button) {
+      pointerEvent.preventDefault();
+      const name = button.getAttribute('data-btn');
       if (name) {
         host.heldButton = name;
 
-        // The logos of the dial faces: a click selects the next meter style. Ctrl+Alt+click toggles the dual-meter mode (no centre).
+        // The logos of the dial faces: a click selects the next meter style. Control+Alternate+click toggles the dual-meter mode (no centre).
         if (name === 'CYCLE_STYLE') {
           stopRepeat();
-          const isDualMeterShortcut = (e.ctrlKey || e.metaKey) && e.altKey;
+          const isDualMeterShortcut = (pointerEvent.ctrlKey || pointerEvent.metaKey) && pointerEvent.altKey;
           if (isDualMeterShortcut) {
             if (host.onButtonPressed) host.onButtonPressed('TOGGLE_LOCKED_EXPANDED');
             return;
@@ -72,7 +72,7 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
         }
 
         // Ctrl-click (⌘) on an INPUT button: a new pick for it (for the tab input: share another tab).
-        if (name.startsWith('INPUT_') && (e.ctrlKey || e.metaKey) && !e.altKey) {
+        if (name.startsWith('INPUT_') && (pointerEvent.ctrlKey || pointerEvent.metaKey) && !pointerEvent.altKey) {
           host.onButtonPressed?.('NEW_' + name);
           return;
         }
@@ -88,21 +88,21 @@ export function attachPointerEvents(container: HTMLElement, host: ButtonHost): v
               } else {
                 stopRepeat();
               }
-            }, REPEAT_INTERVAL_MS);
-          }, REPEAT_DELAY_MS);
+            }, REPEAT_INTERVAL_MILLISECONDS);
+          }, REPEAT_DELAY_MILLISECONDS);
         }
       }
     }
   });
 
   // The mouse wheel turns the attenuator knobs: one step (UP / DOWN) for each notch.
-  container.addEventListener('wheel', (e: WheelEvent) => {
-    const target = e.target as Element | null;
+  container.addEventListener('wheel', (wheelEvent: WheelEvent) => {
+    const target = wheelEvent.target as Element | null;
     const knob = target?.closest('#instrument-knob, #mccurdy-vintage-knob-assembly, .wbs-vintage-knob, .mccurdy-knob');
     if (knob && host.onButtonPressed) {
-      e.preventDefault();
-      const d = wheelNotches(e);
-      for (let n = Math.abs(d); n > 0; n--) host.onButtonPressed(d > 0 ? 'UP' : 'DOWN');
+      wheelEvent.preventDefault();
+      const steps = wheelNotches(wheelEvent);
+      for (let remaining = Math.abs(steps); remaining > 0; remaining--) host.onButtonPressed(steps > 0 ? 'UP' : 'DOWN');
     }
   }, { passive: false });
 

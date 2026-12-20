@@ -1,13 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Builds the base SVG of the XTM-4 front panel (both skins, all four meters).
+ * Builds the base SVG (Scalable Vector Graphics) of the XTM-4 front panel (both skins, all four meters).
  *
  * Why: the view builds the whole panel again when the power, the lamp or the style changes. This file puts the
- * parts (defs, canvas, frames, meters, centre console) in their order.
+ * parts (definitions, canvas, frames, meters, centre console) in their order.
  * Used by: views/xtm-view.ts.
  */
 import { VW, VH, MX, MYc } from '../layout/wbs-layout';
-import { SHELL_DEFS } from './defs';
+import { SHELL_DEFINITIONS } from './defs';
 import { renderCenterConsole } from './center-console';
 import { renderMeterShell } from '../meter/meter-shell';
 import { renderMcCurdyPanel } from '../skins/mccurdy/panel';
@@ -25,30 +25,30 @@ export interface ShellOptions {
 }
 
 /** Gives the SVG of the whole panel. Why: the view puts it into its container. */
-export function buildShellSvg(o: ShellOptions): string {
-  const on = o.power;
-  const dialBg = o.dialBg || 'auto';
-  const ppmLamp = o.ppmLamp || 'unlit';
-  const ppmDialBg = o.ppmDialBg || 'auto';
-  // MXL: no channel frames. The meters stand evenly on each side of the centre unit (skins/wbs/frames.ts). A wrapper group
-  // holds the move, so the meter keeps its own coordinates (the needles around MX, the copies of meter 0 in meterArt).
+export function buildShellSvg(options: ShellOptions): string {
+  const on = options.power;
+  const dialBackground = options.dialBg || 'auto';
+  const ppmLamp = options.ppmLamp || 'unlit';
+  const ppmDialBackground = options.ppmDialBg || 'auto';
+  // MXL (Media eXchange Layer): no channel frames. The meters stand evenly on each side of the centre unit (skins/wbs/frames.ts). A wrapper group
+  // holds the move, so the meter keeps its own coordinates (the needles around `METER_CENTRES_LEFT`, the copies of meter 0 in meterArt).
   const mxl = document.body.classList.contains('theme-mxl');
-  // British Ward Beck: VU VU PPM PPM across the desk (user, 2026-12-13: "in the BWB mode the meters should sit like this",
+  // British Ward Beck: VU (Volume Unit) VU PPM (Peak Programme Meter) PPM across the desk (user, 2026-12-13: "in the BWB mode the meters should sit like this",
   // "VU VU PPM PPM"): meter 1 (PPM A) and meter 2 (VU B) trade places, by the same wrapper group as MXL's move.
   // The four stand with the same 50 between each and at the ends, the centre unit (580) between the pairs (user,
   // 2026-12-13: "the meters all 4 should be centered equal space between them"): centres 340, 970, 2230, 2860.
   const ukShift = document.body.classList.contains('theme-wbs-uk') ? [340 - MX[0]!, 2230 - MX[1]!, 970 - MX[2]!, 2860 - MX[3]!] : null;
   /** Gives one meter shell (VU or PPM), in the shift group when the theme moves the meters (MXL, British Ward Beck). */
-  const meter = (id: number, fallbackX: number, kind: 'vu' | 'ppm') => {
-    const lamp = kind === 'ppm' ? ppmLamp : o.dialLamp;
-    const bg = kind === 'ppm' ? ppmDialBg : dialBg;
-    const m = renderMeterShell(id, MX[id] ?? fallbackX, MYc, kind, on, lamp, kind === 'ppm', o.meterStyle, o.ppmStandard, bg);
-    const dx = mxl ? MXL_SHIFT[id] ?? 0 : ukShift ? ukShift[id] ?? 0 : null;
-    return dx === null ? m : `<g class="xtm-mxl-shift" transform="translate(${dx} 0)">${m}</g>`;
+  const meter = (id: number, fallbackLeft: number, kind: 'vu' | 'ppm') => {
+    const lamp = kind === 'ppm' ? ppmLamp : options.dialLamp;
+    const background = kind === 'ppm' ? ppmDialBackground : dialBackground;
+    const meterMarkup = renderMeterShell(id, MX[id] ?? fallbackLeft, MYc, kind, on, lamp, kind === 'ppm', options.meterStyle, options.ppmStandard, background);
+    const shift = mxl ? MXL_SHIFT[id] ?? 0 : ukShift ? ukShift[id] ?? 0 : null;
+    return shift === null ? meterMarkup : `<g class="xtm-mxl-shift" transform="translate(${shift} 0)">${meterMarkup}</g>`;
   };
 
   return `<svg class="xtm-master-panel" id="xtm_master_panel" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Ward-Beck Systems XTM Master Visualizer" style="width:100%;display:block;border-radius:0">
-      ${SHELL_DEFS}
+      ${SHELL_DEFINITIONS}
 
       <!-- Seamless Borderless Canvas -->
       ${renderWbsCanvas()}

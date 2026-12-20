@@ -64,10 +64,10 @@ export function streamFamilies(choices: DotChoice[]): { head: string; rows: Row[
     bySource.set(`${parts.base.toUpperCase()}|${parts.ch}`, row);
   }
   for (const output of later) {
-    const source = bySource.get(`${output.base.toUpperCase()}|${output.channel}`) ?? bySource.get(`${output.base.toUpperCase()}|`)
+    const source = bySource.get(`${output.base.toUpperCase()}|${output.ch}`) ?? bySource.get(`${output.base.toUpperCase()}|`)
       ?? [...bySource.entries()].find(([familyKey]) => familyKey.startsWith(`${output.base.toUpperCase()}|`))?.[1];
-    if (source) source.outs.push({ c: output.choice, deco: output.deco });
-    else rows.push({ c: output.choice, outs: [] });
+    if (source) source.outs.push({ c: output.c, deco: output.deco });
+    else rows.push({ c: output.c, outs: [] });
   }
   // Families: the first 6 characters. A family of one joins another family with the same first 4 characters.
   const key = (row: Row, keyLength: number) => (row.c.value ? split(row.c.label).base.toUpperCase().slice(0, keyLength) : '');
@@ -244,7 +244,7 @@ export function buildStreamManager(menu: HTMLElement, choices: DotChoice[], curr
         if (ticks) {
           const row = document.createElement('div');
           row.className = 'sm-famrow';
-          row.append(tick(rows.map((entry) => entry.row.c).filter((choice) => choice.value && !choice.disabled && (!words.length || hit(choice))).map((choice) => choice.value), `all of ${family.head}`), heading);
+          row.append(tick(rows.map((entry) => entry.r.c).filter((choice) => choice.value && !choice.disabled && (!words.length || hit(choice))).map((choice) => choice.value), `all of ${family.head}`), heading);
           list.appendChild(row);
         } else list.appendChild(heading);
       }

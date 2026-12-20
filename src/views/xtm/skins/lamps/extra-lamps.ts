@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The other VU dial lamps (green glow, dark night, unlit) and the gradients of the dial backgrounds.
+ * The other VU (Volume Unit) dial lamps (green glow, dark night, unlit) and the gradients of the dial backgrounds.
  *
  * Why: these lamps and gradients are not in a colour family of their own. They are together in one file.
  * Used by: skins/lamps/index.ts.
@@ -49,7 +49,7 @@ export const UNLIT_LAMP: LampVariant = {
         </radialGradient>`
 };
 
-/** Two lamps at the bottom (left and right), as in vintage broadcast meters. Why: the shell <defs> holds them for the faces. */
+/** Two lamps at the bottom (left and right), as in vintage broadcast meters. Why: the shell `<defs>` holds them for the faces. */
 export const DUAL_BOTTOM_LAMP_GRADIENTS = `
   <radialGradient id="xamber_lamp_left" cx="28%" cy="100%" r="85%">
     <stop offset="0%" stop-color="#fff8db" stop-opacity="0.75"/>
@@ -67,8 +67,8 @@ export const DUAL_BOTTOM_LAMP_GRADIENTS = `
   </radialGradient>
 `;
 
-/** The gradients of the dial face plate (Buff, Champagne, Slate). Why: the shell <defs> holds them for the faces. */
-export const DIAL_BG_GRADIENTS = `
+/** The gradients of the dial face plate (`Buff`, `Champagne`, `Slate`). Why: the shell `<defs>` holds them for the faces. */
+export const DIAL_BACKGROUND_GRADIENTS = `
   <radialGradient id="xdial_buff" cx="50%" cy="42%" r="65%">
     <stop offset="0%" stop-color="#fff8e7"/>
     <stop offset="35%" stop-color="#f8edd3"/>

@@ -7,13 +7,13 @@
  * Used by: skins/lamps/*.ts.
  */
 
-/** One VU dial lamp colour (model.dialLamp). Why: the faces and the shell <defs> read a lamp from this shape. */
+/** One VU (Volume Unit) dial lamp colour (model.dialLamp). Why: the faces and the shell `<defs>` read a lamp from this shape. */
 export interface LampVariant {
   /** The dialLamp value. */
   readonly id: string;
   /** The gradient id that the powered face refers to. */
   readonly gradientId: string;
-  /** The <radialGradient> markup. The shell <defs> holds it one time. */
+  /** The <radialGradient> markup. The shell `<defs>` holds it one time. */
   readonly gradient: string;
   /** True = a warm bloom ellipse of a filament lamp behind the VU scale. */
   readonly bloom: boolean;

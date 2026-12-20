@@ -2,7 +2,7 @@
 /**
  * The fill and the ink colour of a dial face, for each meter kind and power state.
  *
- * Why: the fill depends on the kind (VU or PPM), the power, the lamp, the dial background and the theme. One function
+ * Why: the fill depends on the kind (VU (Volume Unit) or PPM (Peak Programme Meter)), the power, the lamp, the dial background and the theme. One function
  * holds the rules, so that all faces agree.
  * Used by: views/xtm/meter/meter-shell.ts, views/xtm/shell/defs.ts.
  */
@@ -23,7 +23,7 @@ export interface DialPalette { fill: string; ink: string }
  * Gives the fill and the ink of a dial face. In the Ward-Beck.ca theme, the amber lamp becomes amber_bottom.
  * Why: the meter shell paints each face with it.
  */
-export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string, dialBg = 'auto'): DialPalette {
+export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string, dialBackground = 'auto'): DialPalette {
   let fill = '#171512';
   let ink = '#141008';
   const isWbsCa = typeof document !== 'undefined' && (document.body?.classList.contains('theme-wbs-ca') || document.body?.classList.contains('theme-wbs-uk'));
@@ -33,23 +33,23 @@ export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string
     if (!isPowered) {
       fill = '#0a0b0d';
       ink = '#475569';
-    } else if (dialBg && dialBg !== 'auto') {
-      if (dialBg === 'dark_night' || dialBg === 'mxl_blue') {
-        fill = dialBg === 'mxl_blue' ? 'url(#xmxl_blue)' : 'url(#xdark_night)';
+    } else if (dialBackground && dialBackground !== 'auto') {
+      if (dialBackground === 'dark_night' || dialBackground === 'mxl_blue') {
+        fill = dialBackground === 'mxl_blue' ? 'url(#xmxl_blue)' : 'url(#xdark_night)';
         ink = '#f8fafc';
-      } else if (dialBg === 'classic_buff') {
+      } else if (dialBackground === 'classic_buff') {
         fill = 'url(#xdial_buff)';
         ink = '#141008';
-      } else if (dialBg === 'parchment') {
+      } else if (dialBackground === 'parchment') {
         fill = 'url(#xparchment)';
         ink = '#141008';
-      } else if (dialBg === 'champagne') {
+      } else if (dialBackground === 'champagne') {
         fill = 'url(#xdial_champagne)';
         ink = '#141008';
-      } else if (dialBg === 'slate_neutral') {
+      } else if (dialBackground === 'slate_neutral') {
         fill = 'url(#xdial_slate)';
         ink = '#f8fafc';
-      } else if (dialBg === 'pure_white') {
+      } else if (dialBackground === 'pure_white') {
         fill = 'url(#xwhite)';
         ink = '#141008';
       } else {
@@ -61,20 +61,20 @@ export function dialPalette(isPpm: boolean, isPowered: boolean, dialLamp: string
       ink = '#f8fafc';
     }
   } else if (isPowered) {
-    if (dialBg && dialBg !== 'auto') {
-      if (dialBg === 'dark_night' || dialBg === 'mxl_blue') {
-        fill = dialBg === 'mxl_blue' ? 'url(#xmxl_blue)' : 'url(#xdark_night)';
+    if (dialBackground && dialBackground !== 'auto') {
+      if (dialBackground === 'dark_night' || dialBackground === 'mxl_blue') {
+        fill = dialBackground === 'mxl_blue' ? 'url(#xmxl_blue)' : 'url(#xdark_night)';
         ink = '#f8fafc';
-      } else if (dialBg === 'classic_buff') {
+      } else if (dialBackground === 'classic_buff') {
         fill = 'url(#xdial_buff)';
-      } else if (dialBg === 'parchment') {
+      } else if (dialBackground === 'parchment') {
         fill = 'url(#xparchment)';
-      } else if (dialBg === 'champagne') {
+      } else if (dialBackground === 'champagne') {
         fill = 'url(#xdial_champagne)';
-      } else if (dialBg === 'slate_neutral') {
+      } else if (dialBackground === 'slate_neutral') {
         fill = 'url(#xdial_slate)';
         ink = '#f8fafc';
-      } else if (dialBg === 'pure_white') {
+      } else if (dialBackground === 'pure_white') {
         fill = 'url(#xwhite)';
       } else {
         fill = lampFill(activeLamp);

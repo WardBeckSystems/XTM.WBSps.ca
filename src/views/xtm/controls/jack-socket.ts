@@ -6,10 +6,10 @@
  * Used by: controls/mccurdy-jacks.ts, styleguide/controls.ts.
  */
 
-/** Gives the SVG of one jack at jx, jy with its label at the left. Why: each jack of the panel uses it. */
+/** Gives the SVG (Scalable Vector Graphics) of one jack at jx, jy with its label at the left. Why: each jack of the panel uses it. */
 export function renderJackSocket(
-  jx: number,
-  jy: number,
+  jackLeft: number,
+  jackTop: number,
   label: string,
   color = '#edeae0',
   font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`
@@ -17,9 +17,9 @@ export function renderJackSocket(
   return `
     <g class="mccurdy-jack-item">
       <!-- 1/4" Jack Bushing & Bezel -->
-      <circle cx="${jx}" cy="${jy}" r="16" fill="url(#chromeToggleGrad)" stroke="#383c42" stroke-width="1.2" />
-      <circle cx="${jx}" cy="${jy}" r="11" fill="#1b1c1e" stroke="#2c3035" stroke-width="0.8" />
-      <circle cx="${jx}" cy="${jy}" r="6.5" fill="#070809" />
-      <text x="${jx - 26}" y="${jy + 4}" ${font} font-size="11" font-weight="700" fill="${color}" text-anchor="end">${label}</text>
+      <circle cx="${jackLeft}" cy="${jackTop}" r="16" fill="url(#chromeToggleGrad)" stroke="#383c42" stroke-width="1.2" />
+      <circle cx="${jackLeft}" cy="${jackTop}" r="11" fill="#1b1c1e" stroke="#2c3035" stroke-width="0.8" />
+      <circle cx="${jackLeft}" cy="${jackTop}" r="6.5" fill="#070809" />
+      <text x="${jackLeft - 26}" y="${jackTop + 4}" ${font} font-size="11" font-weight="700" fill="${color}" text-anchor="end">${label}</text>
     </g>`;
 }

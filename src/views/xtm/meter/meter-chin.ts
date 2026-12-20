@@ -14,17 +14,17 @@ const meterTapes = tapeStore('xtm.meters');
 /** True after the first call added the click listener. */
 let chinsWired = false;
 /**
- * Gives the SVG of the tape area (the chin) of meter `id`, centred on cx. The first call adds one click listener
+ * Gives the SVG (Scalable Vector Graphics) of the tape area (the chin) of meter `id`, centred on `centreLeft`. The first call adds one click listener
  * on the document for all meter chins.
  * Why: a click on the bare black puts a piece of tape on it.
  */
-export function meterChin(id: number, cx: number): string {
+export function meterChin(id: number, centreLeft: number): string {
   if (!chinsWired && typeof document !== 'undefined') {
     chinsWired = true;
-    document.addEventListener('click', (e) => {
-      if ((e.target as Element).closest?.('[data-chin]')?.getAttribute('data-chin')?.startsWith('meter')) chinClick(e, meterTapes);
+    document.addEventListener('click', (clickEvent) => {
+      if ((clickEvent.target as Element).closest?.('[data-chin]')?.getAttribute('data-chin')?.startsWith('meter')) chinClick(clickEvent, meterTapes);
     }, true);
   }
-  // The skirt: seam at y 292, foot at y 386, the screw at (cx, 339) with r 14 (chamber.ts bezel-wbs).
-  return `<g class="xt-chin"><foreignObject x="${cx - 292}" y="300" width="262" height="78">${chinHtml(meterTapes, `meter${id}`, '', 'xt-chinbox')}</foreignObject></g>`;
+  // The skirt: seam at y 292, foot at y 386, the screw at (`centreLeft`, 339) with radius 14 (chamber.ts bezel-wbs).
+  return `<g class="xt-chin"><foreignObject x="${centreLeft - 292}" y="300" width="262" height="78">${chinHtml(meterTapes, `meter${id}`, '', 'xt-chinbox')}</foreignObject></g>`;
 }

@@ -10,20 +10,20 @@
 
 import { renderJackSocket } from './jack-socket';
 
-/** Gives the SVG of the jack panel, centred on cx, cy. Why: the McCurdy panel draws it beside the meters. */
-export function renderMcCurdyJacks(cx = 120, cy = 200, color = '#edeae0'): string {
+/** Gives the SVG (Scalable Vector Graphics) of the jack panel, centred on `centreLeft`, `centreTop`. Why: the McCurdy panel draws it beside the meters. */
+export function renderMcCurdyJacks(centreLeft = 120, centreTop = 200, color = '#edeae0'): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
 
   return `
     <g class="mccurdy-jacks-assembly" ${font}>
       <!-- Impedance & Model Silkscreen -->
-      <text x="${cx - 80}" y="${cy - 52}" font-size="12.5" font-weight="700" fill="${color}">600Ω</text>
-      <text x="${cx - 80}" y="${cy}" font-size="12.5" font-weight="700" fill="${color}">10K</text>
-      <text x="${cx - 80}" y="${cy + 52}" font-size="12.5" font-weight="700" fill="${color}">20K</text>
+      <text x="${centreLeft - 80}" y="${centreTop - 52}" font-size="12.5" font-weight="700" fill="${color}">600Ω</text>
+      <text x="${centreLeft - 80}" y="${centreTop}" font-size="12.5" font-weight="700" fill="${color}">10K</text>
+      <text x="${centreLeft - 80}" y="${centreTop + 52}" font-size="12.5" font-weight="700" fill="${color}">20K</text>
 
       <!-- Jack Sockets -->
-      ${renderJackSocket(cx, cy - 52, 'INPUT', color, font)}
-      ${renderJackSocket(cx, cy, '', color, font)}
-      ${renderJackSocket(cx, cy + 52, 'MON. OUTPUT', color, font)}
+      ${renderJackSocket(centreLeft, centreTop - 52, 'INPUT', color, font)}
+      ${renderJackSocket(centreLeft, centreTop, '', color, font)}
+      ${renderJackSocket(centreLeft, centreTop + 52, 'MON. OUTPUT', color, font)}
     </g>`;
 }

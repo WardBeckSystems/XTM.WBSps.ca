@@ -1,16 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The WBS skin: the canvas background and the channel frames.
+ * The WBS (Ward-Beck Systems) skin: the canvas background and the channel frames.
  * - Ward-Beck.com: a dark canvas and green channel frames.
  * - Ward-Beck.ca: an anodized aluminium chassis (M600) with top and bottom rail lips.
- * - MXL: no channel frames; MXL_SHIFT moves the meters.
+ * - MXL (Media eXchange Layer): no channel frames; MXL_SHIFT moves the meters.
  *
  * Why: the background and the frames are the skin, not the meters. This file holds them for the shell.
  * Used by: views/xtm/shell/build-shell.ts, views/xtm/shell/defs.ts.
  */
 import { VW, VH } from '../../layout/wbs-layout';
 
-/** The gradient of the green panel. Why: the shell <defs> holds it for the green parts of the WBS skin. */
+/** The gradient of the green panel. Why: the shell `<defs>` holds it for the green parts of the WBS skin. */
 export const GREEN_PANEL_GRADIENT = `<linearGradient id="xgreen_panel" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#22c55e"/>
           <stop offset="25%" stop-color="#16a34a"/>
@@ -18,7 +18,7 @@ export const GREEN_PANEL_GRADIENT = `<linearGradient id="xgreen_panel" x1="0" y1
           <stop offset="100%" stop-color="#166534"/>
         </linearGradient>`;
 
-/** Gives the SVG of the canvas: the dark canvas (.com) and the aluminium chassis (.ca). Why: CSS shows one of them for each theme. */
+/** Gives the SVG (Scalable Vector Graphics) of the canvas: the dark canvas (.com) and the aluminium chassis (.ca). Why: CSS (Cascading Style Sheets) shows one of them for each theme. */
 export function renderWbsCanvas(): string {
   return `
     <!-- Modern Dark Canvas (Ward-Beck.com) -->
@@ -59,6 +59,6 @@ export const CHANNEL_B_FRAME = `<path d="M 2455 414 H 1874 A 14 14 0 0 1 1860 40
  *   (x 982 … 2218, shell/center-console.ts). The centres are 388, 784 | 2416, 2812.
  * Why: build-shell.ts moves each meter by this value in the MXL theme.
  */
-// Each pair then moves 34 units (≈ 20 px in a 1900 px window) away from the centre unit (user, 2026-12-05: "some space
-// between the Left PPM and the RIGHT VU and the center sections just 20 pixels of buffer").
+// Each pair then moves 34 units (≈ 20 pixels in a 1900 pixels window) away from the centre unit (user, 2026-12-05: "some space
+// between the Left PPM (Peak Programme Meter) and the RIGHT VU (Volume Unit) and the center sections just 20 pixels of buffer").
 export const MXL_SHIFT: readonly number[] = [15 - 34, -218 - 34, 218 + 34, -15 + 34];

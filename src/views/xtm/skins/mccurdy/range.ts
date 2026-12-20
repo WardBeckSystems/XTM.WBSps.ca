@@ -17,21 +17,21 @@ import { renderSevenSeg } from '../../lib/seven-seg';
  */
 export function mcRangeText(model: XtmModel): string {
   if (!model.power) return '  ';
-  let v: number | null = null;
+  let rangeValue: number | null = null;
   const isMc = typeof document !== 'undefined' && (document.body?.classList.contains('theme-mccurdy') || document.body?.classList.contains('theme-mccurdy-dark'));
   if (isMc && model.mode !== 'S') {
-    v = model.getMcCurdySensitivityDb();
+    rangeValue = model.getMcCurdySensitivityDb();
   } else if (model.mode === 'A') {
-    v = model.lvlDb(model.a.lvl);
+    rangeValue = model.lvlDb(model.a.lvl);
   } else if (model.mode === 'D') {
-    v = model.lvlDb(model.d.lvl);
+    rangeValue = model.lvlDb(model.d.lvl);
   } else if (model.mode === 'S') {
-    v = model.pod33?.read()?.levelDb ?? null;
+    rangeValue = model.pod33?.read()?.levelDb ?? null;
   }
-  if (v === null) return '--';
-  const a = Math.min(99, Math.abs(Math.round(v)));
-  if (v < 0 && a > 0 && a <= 19) return '-' + a;
-  return String(a).padStart(2, '0');
+  if (rangeValue === null) return '--';
+  const magnitude = Math.min(99, Math.abs(Math.round(rangeValue)));
+  if (rangeValue < 0 && magnitude > 0 && magnitude <= 19) return '-' + magnitude;
+  return String(magnitude).padStart(2, '0');
 }
 
 /** Gives the digits of the RANGE window (2 red 7-segment digits). Why: the view draws them in MC_WIN. */

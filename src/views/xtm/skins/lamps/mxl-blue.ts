@@ -1,7 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The MXL blue face: a lamp and a dial of its own on any movement (user, 2026-12-13: "the MXL blue should be a vu and
- * PPM and Bar graph setting"). The MXL theme starts with it (lamp-mode.ts); the MXL square movement draws its own
+ * The MXL (Media eXchange Layer) blue face: a lamp and a dial of its own on any movement (user, 2026-12-13: "the MXL blue should be a vu and
+ * PPM (Peak Programme Meter) and Bar graph setting"). The MXL theme starts with it (lamp-mode.ts); the MXL square movement draws its own
  * blue for it (mxl-square.ts faceStops), the round movements this gradient.
  *
  * Why: each lamp colour family has its own file. Used by: skins/lamps/index.ts, skins/dial-palette.ts.
@@ -21,4 +21,4 @@ export const MXL_BLUE_LAMP: LampVariant = {
 };
 
 /** True for the MXL blue face. Why: it takes white ink, and the MXL square movement keeps its own blue for it. */
-export const isMxlBlue = (v: string | undefined): boolean => v === 'mxl_blue';
+export const isMxlBlue = (lampName: string | undefined): boolean => lampName === 'mxl_blue';

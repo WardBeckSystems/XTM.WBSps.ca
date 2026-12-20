@@ -6,13 +6,13 @@
  * - Top right: the AC pilot lamp with a jewel lens, a chrome collar and a warm filament glow.
  * - Bottom: the 4-gang interlocked wink-switch selector (INPUT 1 2 3 4; a button comes up when another is pushed).
  *
- * Why: the Ward-Beck.ca theme has its own centre. CSS shows it only in that theme (wbs-ca-only).
+ * Why: the Ward-Beck.ca theme has its own centre. CSS (Cascading Style Sheets) shows it only in that theme (wbs-ca-only).
  * Used by: views/xtm/shell/center-console.ts, styleguide/controls.ts.
  */
 
 import { inputCaption } from '../../../../app/input-assign';
 
-/** Gives the SVG of the vintage centre. isPowered lights the pilot lamp. Why: center-console.ts draws it for the .ca theme. */
+/** Gives the SVG (Scalable Vector Graphics) of the vintage centre. isPowered lights the pilot lamp. Why: center-console.ts draws it for the .ca theme. */
 export function renderVintageWbsCenter(isPowered = true): string {
   return `<g class="wbs-ca-only" id="vintage-wbs-center">
     <!-- 1. Centered DR Vernier Dial Scale + Fluted Instrument Knob (Centered at x=1600, y=184 (5 px lower, user 2026-12-05), Scale=1.32 - 20% Larger) -->
@@ -191,13 +191,13 @@ export function renderVintageWbsCenter(isPowered = true): string {
 export function renderWinkSwitchCluster(isPowered = true): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
   // The captions show the input assigned to each button (hold or right-click a button to choose).
-  const switches = [1, 2, 3, 4].map((num) => ({ num, sub: inputCaption(num) }));
+  const switches = [1, 2, 3, 4].map((number) => ({ number: number, sub: inputCaption(number) }));
 
-  const y = 362;
-  const bw = 78;
-  const bh = 38; // Short buttons, as specified.
-  const totalW = bw * 4; // 312 px wide, centred at 1600.
-  const startX = 1600 - totalW / 2; // 1444
+  const top = 362;
+  const buttonWidth = 78;
+  const buttonHeight = 38; // Short buttons, as specified.
+  const totalWidth = buttonWidth * 4; // 312 pixels wide, centred at 1600.
+  const startLeft = 1600 - totalWidth / 2; // 1444
 
   let out = `
     <!-- INPUT SELECTOR Header & Hairline Rules (Above switches) -->
@@ -208,67 +208,67 @@ export function renderWinkSwitchCluster(isPowered = true): string {
     </g>
 
     <!-- Continuous Outer Recessed Bezel Housing for 4 Butted Switches -->
-    <rect x="${startX - 2}" y="${y - 2}" width="${totalW + 4}" height="${bh + 4}" rx="4" fill="#0c0e11" stroke="#2c323b" stroke-width="1.4" filter="url(#winkButtonShadow)" />
-    <rect x="${startX}" y="${y}" width="${totalW}" height="${bh}" rx="2.5" fill="#060709" />
+    <rect x="${startLeft - 2}" y="${top - 2}" width="${totalWidth + 4}" height="${buttonHeight + 4}" rx="4" fill="#0c0e11" stroke="#2c323b" stroke-width="1.4" filter="url(#winkButtonShadow)" />
+    <rect x="${startLeft}" y="${top}" width="${totalWidth}" height="${buttonHeight}" rx="2.5" fill="#060709" />
   `;
 
-  switches.forEach((sw, idx) => {
+  switches.forEach((sw, switchIndex) => {
     // The buttons touch: no gap.
-    const x = startX + idx * bw;
-    const i = sw.num;
-    const midY = y + bh / 2;
+    const left = startLeft + switchIndex * buttonWidth;
+    const inputNumber = sw.number;
+    const middleTop = top + buttonHeight / 2;
 
     out += `
-      <!-- WINK SWITCH: INPUT ${i} -->
-      <g class="xtm-btn wink-switch ${i === 1 ? 'wink-open' : ''}" id="wink_btn_${i}" data-btn="INPUT_${i}" data-input="${i}" style="cursor:pointer" role="button" tabindex="0" aria-label="Input ${i} (${sw.sub})">
-        <title>Input ${i}: ${sw.sub} (Wink Selector Switch)</title>
+      <!-- WINK SWITCH: INPUT ${inputNumber} -->
+      <g class="xtm-btn wink-switch ${inputNumber === 1 ? 'wink-open' : ''}" id="wink_btn_${inputNumber}" data-btn="INPUT_${inputNumber}" data-input="${inputNumber}" style="cursor:pointer" role="button" tabindex="0" aria-label="Input ${inputNumber} (${sw.sub})">
+        <title>Input ${inputNumber}: ${sw.sub} (Wink Selector Switch)</title>
 
         <!-- Divider line between butted switch cells -->
-        ${idx > 0 ? `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + bh}" stroke="#1e2229" stroke-width="1.2" />` : ''}
+        ${switchIndex > 0 ? `<line x1="${left}" y1="${top}" x2="${left}" y2="${top + buttonHeight}" stroke="#1e2229" stroke-width="1.2" />` : ''}
 
         <!-- Aperture Clip Path -->
-        <clipPath id="wink_clip_${i}">
-          <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2" />
+        <clipPath id="wink_clip_${inputNumber}">
+          <rect x="${left}" y="${top}" width="${buttonWidth}" height="${buttonHeight}" rx="2" />
         </clipPath>
 
         <!-- Top Inset Shadow (Visible when switch depresses / pushes downward into aperture) -->
-        <rect class="wink-depressed-shadow" x="${x}" y="${y}" width="${bw}" height="6" fill="url(#depressedShadowGrad)" opacity="0" pointer-events="none" />
+        <rect class="wink-depressed-shadow" x="${left}" y="${top}" width="${buttonWidth}" height="6" fill="url(#depressedShadowGrad)" opacity="0" pointer-events="none" />
 
         <!-- Button Cap Body (Pushes downward when selected) -->
-        <g class="wink-button-cap" clip-path="url(#wink_clip_${i})">
+        <g class="wink-button-cap" clip-path="url(#wink_clip_${inputNumber})">
           <!-- 1. Illuminated Active Neon Core (Revealed when selected / active) -->
-          <rect class="wink-neon-core" x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${isPowered ? 'url(#winkNeonGrad)' : '#0f2416'}" ${isPowered ? 'filter="url(#winkGlow)"' : ''} />
-          <rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="none" stroke="#86efac" stroke-width="1" opacity="0.6" />
+          <rect class="wink-neon-core" x="${left}" y="${top}" width="${buttonWidth}" height="${buttonHeight}" fill="${isPowered ? 'url(#winkNeonGrad)' : '#0f2416'}" ${isPowered ? 'filter="url(#winkGlow)"' : ''} />
+          <rect x="${left}" y="${top}" width="${buttonWidth}" height="${buttonHeight}" fill="none" stroke="#86efac" stroke-width="1" opacity="0.6" />
 
           <!-- Inside Illuminated Numeral & Label -->
-          <text class="wink-text-inside" x="${x + bw / 2}" y="${y + 22}" ${font} font-size="18" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.7))">${i}</text>
-          <text class="wink-subtext-inside" x="${x + bw / 2}" y="${y + 32}" ${font} font-size="7.5" font-weight="800" fill="#dcfce7" text-anchor="middle" letter-spacing="1">${sw.sub}</text>
+          <text class="wink-text-inside" x="${left + buttonWidth / 2}" y="${top + 22}" ${font} font-size="18" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.7))">${inputNumber}</text>
+          <text class="wink-subtext-inside" x="${left + buttonWidth / 2}" y="${top + 32}" ${font} font-size="7.5" font-weight="800" fill="#dcfce7" text-anchor="middle" letter-spacing="1">${sw.sub}</text>
 
           <!-- 2. Mechanical Eyelids / Shutters (Slide open vertically when active) -->
           <!-- Top Shutter Blade -->
           <g class="wink-shutter-top">
-            <rect x="${x}" y="${y}" width="${bw}" height="${bh / 2}" fill="url(#winkShutterGrad)" stroke="#111317" stroke-width="0.5" />
-            <line x1="${x + 2}" y1="${y + 1.5}" x2="${x + bw - 2}" y2="${y + 1.5}" stroke="#475569" stroke-width="0.8" stroke-opacity="0.6" />
+            <rect x="${left}" y="${top}" width="${buttonWidth}" height="${buttonHeight / 2}" fill="url(#winkShutterGrad)" stroke="#111317" stroke-width="0.5" />
+            <line x1="${left + 2}" y1="${top + 1.5}" x2="${left + buttonWidth - 2}" y2="${top + 1.5}" stroke="#475569" stroke-width="0.8" stroke-opacity="0.6" />
           </g>
 
           <!-- Bottom Shutter Blade -->
           <g class="wink-shutter-bot">
-            <rect x="${x}" y="${midY}" width="${bw}" height="${bh / 2}" fill="url(#winkShutterGrad)" stroke="#111317" stroke-width="0.5" />
-            <line x1="${x + 2}" y1="${y + bh - 1}" x2="${x + bw - 2}" y2="${y + bh - 1}" stroke="#0b0d10" stroke-width="0.8" />
+            <rect x="${left}" y="${middleTop}" width="${buttonWidth}" height="${buttonHeight / 2}" fill="url(#winkShutterGrad)" stroke="#111317" stroke-width="0.5" />
+            <line x1="${left + 2}" y1="${top + buttonHeight - 1}" x2="${left + buttonWidth - 2}" y2="${top + buttonHeight - 1}" stroke="#0b0d10" stroke-width="0.8" />
           </g>
 
           <!-- Center Meeting Slit Line (Visible when closed) -->
-          <line class="wink-slit-line" x1="${x}" y1="${midY}" x2="${x + bw}" y2="${midY}" stroke="#0a0c0f" stroke-width="1.2" />
+          <line class="wink-slit-line" x1="${left}" y1="${middleTop}" x2="${left + buttonWidth}" y2="${middleTop}" stroke="#0a0c0f" stroke-width="1.2" />
 
           <!-- Inactive / Closed Numeral Etched on Shutter Surface, its input's caption under it (product audit
                2026-12-10: keys 2-4 showed only a number, the caption hid behind the shutter) -->
-          <text class="wink-text-closed" x="${x + bw / 2}" y="${y + 22}" ${font} font-size="18" font-weight="800" fill="#64748b" text-anchor="middle" letter-spacing="1">${i}</text>
-          <text class="wink-text-closed wink-subtext-closed" x="${x + bw / 2}" y="${y + 32}" ${font} font-size="7.5" font-weight="800" fill="#94a3b8" text-anchor="middle" letter-spacing="1">${sw.sub}</text>
+          <text class="wink-text-closed" x="${left + buttonWidth / 2}" y="${top + 22}" ${font} font-size="18" font-weight="800" fill="#64748b" text-anchor="middle" letter-spacing="1">${inputNumber}</text>
+          <text class="wink-text-closed wink-subtext-closed" x="${left + buttonWidth / 2}" y="${top + 32}" ${font} font-size="7.5" font-weight="800" fill="#94a3b8" text-anchor="middle" letter-spacing="1">${sw.sub}</text>
 
           <!-- 3. Convex Glass Lens Overlay with Specular Glint & Bezel Rim -->
-          <rect class="wink-lens" x="${x}" y="${y}" width="${bw}" height="${bh}" fill="url(#winkGlassLens)" pointer-events="none" />
-          <path class="wink-glint" d="M ${x + 4} ${y + 2.5} L ${x + bw - 4} ${y + 2.5}" stroke="rgba(255,255,255,0.4)" stroke-width="1" stroke-linecap="round" pointer-events="none" />
-          <rect class="wink-bezel" x="${x}" y="${y}" width="${bw}" height="${bh}" fill="none" stroke="url(#winkBezelGrad)" stroke-width="1.2" pointer-events="none" />
+          <rect class="wink-lens" x="${left}" y="${top}" width="${buttonWidth}" height="${buttonHeight}" fill="url(#winkGlassLens)" pointer-events="none" />
+          <path class="wink-glint" d="M ${left + 4} ${top + 2.5} L ${left + buttonWidth - 4} ${top + 2.5}" stroke="rgba(255,255,255,0.4)" stroke-width="1" stroke-linecap="round" pointer-events="none" />
+          <rect class="wink-bezel" x="${left}" y="${top}" width="${buttonWidth}" height="${buttonHeight}" fill="none" stroke="url(#winkBezelGrad)" stroke-width="1.2" pointer-events="none" />
         </g>
       </g>
     `;

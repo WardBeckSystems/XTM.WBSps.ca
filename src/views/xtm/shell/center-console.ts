@@ -1,10 +1,10 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Draws the centre console: the phase LED row, the green plate or the McCurdy centre, the VFD window, the buttons,
- * the knobs, and in the MXL theme the plate with PHASE, the Lissajous meter and the Audio Flux Capacitor.
+ * Draws the centre console: the phase LED row, the green plate or the McCurdy centre, the VFD (Vacuum Fluorescent Display) window, the buttons,
+ * the knobs, and in the MXL (Media eXchange Layer) theme the plate with PHASE, the Lissajous meter and the Audio Flux Capacitor.
  *
- * Why: the centre console is the part between the two meter pairs. It is the same for all skins; CSS shows the
- * parts of each skin. The API card of its keys is in console-api.ts.
+ * Why: the centre console is the part between the two meter pairs. It is the same for all skins; CSS (Cascading Style Sheets) shows the
+ * parts of each skin. The API (Application Programming Interface) card of its keys is in console-api.ts.
  * Used by: views/xtm/shell/build-shell.ts.
  */
 import { DISP, BX, BW } from '../layout/wbs-layout';
@@ -41,15 +41,15 @@ let hovering = false;
 // meters at MXL_SHIFT). The VFD is at the top of the right part of the plate; the eye fills the rest below it.
 const MXL_VFD = 'translate(2008 47) scale(0.68) translate(-1600 -129)';
 /** The column of keys in MXL: each key (the top of its label at y 192, its foot at 359) goes to MXL_KEY_Y[i]. */
-const MXL_KEY_X = 3122, MXL_KEY_S = 0.55, MXL_KEY_Y = [16, 114, 212, 310];
+const MXL_KEY_LEFT = 3122, MXL_KEY_SCALE = 0.55, MXL_KEY_TOPS = [16, 114, 212, 310];
 /** Gives the transform of key b (index i) in the MXL column. */
-const mxlKey = (b: string, i: number) =>
-  `translate(${MXL_KEY_X} ${MXL_KEY_Y[i]}) scale(${MXL_KEY_S}) translate(${-((BX[b] ?? 1385) + BW / 2)} -192)`;
+const mxlKey = (keyName: string, keyIndex: number) =>
+  `translate(${MXL_KEY_LEFT} ${MXL_KEY_TOPS[keyIndex]}) scale(${MXL_KEY_SCALE}) translate(${-((BX[keyName] ?? 1385) + BW / 2)} -192)`;
 /** The MXL plate: x 982 … 2218, with the Lissajous square (1402 … 1798) in its middle. */
 const MXL_PLATE = 'M 994 4 H 2206 A 12 12 0 0 1 2218 16 V 404 A 12 12 0 0 1 2206 416 H 994 A 12 12 0 0 1 982 404 V 16 A 12 12 0 0 1 994 4 Z';
 
 /**
- * Gives the SVG of the centre console. The first call registers the API card of its keys.
+ * Gives the SVG (Scalable Vector Graphics) of the centre console. The first call registers the API card of its keys.
  * Why: build-shell.ts draws it between the two meter pairs.
  */
 export function renderCenterConsole(on: boolean): string {

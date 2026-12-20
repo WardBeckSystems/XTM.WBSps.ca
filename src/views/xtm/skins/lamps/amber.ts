@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The amber VU dial lamps: lit from the top (the default) and lit from the bottom.
+ * The amber VU (Volume Unit) dial lamps: lit from the top (the default) and lit from the bottom.
  *
  * Why: amber is the default lamp and the fallback for an unknown dialLamp value. Each lamp colour has its own
  * file, so that a new colour is one new file.

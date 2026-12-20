@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The parchment VU dial lamp.
+ * The parchment VU (Volume Unit) dial lamp.
  *
  * Why: each lamp colour has its own file, so that a new colour is one new file.
  * Used by: skins/lamps/index.ts.

@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The registry of the VU dial lamps (dialLamp): amber, amber_bottom, tungsten, golden, parchment, white,
+ * The registry of the VU (Volume Unit) dial lamps (dialLamp): amber, amber_bottom, tungsten, golden, parchment, white,
  * warm_white, green_glow, dark_night, unlit.
  *
- * Why: the faces find a lamp by its dialLamp value, and the shell needs all gradients. The shell <defs> holds each
+ * Why: the faces find a lamp by its dialLamp value, and the shell needs all gradients. The shell `<defs>` holds each
  * gradient one time. The faces refer to a gradient by its id.
  * Used by: views/xtm/shell/defs.ts, views/xtm-view.ts, views/xtm/skins/dial-palette.ts, views/xtm/meter/meter-shell.ts,
  * views/xtm/meter/mxl-square.ts.
@@ -19,7 +19,7 @@ import {
   DARK_NIGHT_LAMP,
   UNLIT_LAMP,
   DUAL_BOTTOM_LAMP_GRADIENTS,
-  DIAL_BG_GRADIENTS
+  DIAL_BACKGROUND_GRADIENTS
 } from './extra-lamps';
 
 export type { LampVariant } from './lamp-types';
@@ -37,7 +37,7 @@ export {
   DARK_NIGHT_LAMP,
   UNLIT_LAMP,
   DUAL_BOTTOM_LAMP_GRADIENTS,
-  DIAL_BG_GRADIENTS
+  DIAL_BACKGROUND_GRADIENTS as DIAL_BG_GRADIENTS
 };
 
 /** The warm halo of a filament lamp behind a VU scale that is not white (top and centre). Why: the bloom ellipse fills with it. */
@@ -63,7 +63,7 @@ const ALL_LAMPS: Record<string, LampVariant> = {
   mxl_blue: MXL_BLUE_LAMP
 };
 
-/** Gives the lamp for a dialLamp value (amber for an unknown value). Why: the config can hold an old or wrong value. */
+/** Gives the lamp for a dialLamp value (amber for an unknown value). Why: the configuration can hold an old or wrong value. */
 export function lampVariant(dialLamp: string): LampVariant {
   return ALL_LAMPS[dialLamp] ?? AMBER_LAMP;
 }
@@ -79,6 +79,6 @@ export function lampHasBloom(dialLamp: string): boolean {
 }
 
 /** Gives the bloom position, 'top' or 'bottom'. Why: a lamp lit from the bottom puts its bloom at the bottom. */
-export function lampBloomPos(dialLamp: string): 'top' | 'bottom' {
+export function lampBloomPosition(dialLamp: string): 'top' | 'bottom' {
   return lampVariant(dialLamp).bloomPos ?? 'top';
 }

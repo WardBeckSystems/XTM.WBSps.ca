@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The SVG defs of the vintage Ward-Beck hardware look (Ward-Beck.ca):
+ * The SVG definitions of the vintage Ward-Beck hardware look (Ward-Beck.ca):
  * - The gradients of the slate-blue baked enamel front panel and its top rim.
- * - The gradients of the molded Bakelite / ABS meter bezels.
+ * - The gradients of the molded Bakelite / `ABS` (acrylonitrile butadiene styrene) plastic meter bezels.
  * - The gradient of the recessed inner step of a bezel.
  * - The shadow gradient below the top of a window.
  * - The gradients of the trimmer screw heads and of the 4 corner screws of the chassis.
@@ -10,12 +10,12 @@
  * - The gradients of the chrome pilot lamp bezel and the jewel lens.
  * - The soft drop-shadow filters of the meter housings, the knob and the pilot lamp.
  *
- * Why: the vintage centre, the controls and the meter bezels refer to these ids. The shell <defs> holds them one time.
+ * Why: the vintage centre, the controls and the meter bezels refer to these ids. The shell `<defs>` holds them one time.
  * Used by: views/xtm/shell/defs.ts.
  */
 
-/** The vintage defs as SVG markup. Why: shell/defs.ts puts them into SHELL_DEFS. */
-export const WBS_VINTAGE_DEFS = `
+/** The vintage definitions as SVG (Scalable Vector Graphics) markup. Why: shell/defs.ts puts them into SHELL_DEFS. */
+export const wbs_vintage_definitions = `
   <!-- Ward-Beck M600 Anodized Brushed Aluminum Plate Base (Warm Alloy #D4D2C5 -> #C6C3B3 -> #B3B09F) -->
   <linearGradient id="aluPlate" x1="0%" y1="0%" x2="100%" y2="100%">
     <stop offset="0%" stop-color="#D4D2C5" />

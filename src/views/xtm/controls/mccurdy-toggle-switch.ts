@@ -1,9 +1,9 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
  * The McCurdy Radio vintage chrome bat-handle toggle switch:
- * - A chrome hex nut, a round bushing and a chamfer ring.
+ * - A chrome hexagonal nut, a round bushing and a chamfer ring.
  * - A tapered chrome bat handle with a highlight at the tip.
- * - Silkscreen labels for the positions (for example MTR / CAL / MON or IN / OUT).
+ * - Silkscreen labels for the positions (for example `MTR` / CAL / MON or IN / OUT).
  * The drawing follows the McCurdy SA14023 Extended Range Meter.
  *
  * Why: the dual-channel centre and the style guide show the same switch.
@@ -14,19 +14,19 @@
 export interface McCurdyToggleOptions {
   cx?: number;
   cy?: number;
-  angleDeg?: number;      // -24° = up/left (MTR), 0° = centre (CAL), +24° = down/right (MON)
+  angleDeg?: number;      // -24° = up/left (`MTR`), 0° = centre (CAL), +24° = down/right (MON)
   topLabel?: string;
   midLabel?: string;
   botLabel?: string;
   color?: string;
 }
 
-/** Gives the SVG of the toggle switch. Why: angleDeg shows the position of the switch. */
+/** Gives the SVG (Scalable Vector Graphics) of the toggle switch. Why: angleDeg shows the position of the switch. */
 export function renderMcCurdyToggleSwitch(options: McCurdyToggleOptions = {}): string {
   const {
-    cx = 0,
-    cy = 0,
-    angleDeg = -24,
+    cx: centreLeft = 0,
+    cy: centreTop = 0,
+    angleDeg: angleDegrees = -24,
     topLabel = 'MTR',
     midLabel = 'CAL',
     botLabel = 'MON',
@@ -34,7 +34,7 @@ export function renderMcCurdyToggleSwitch(options: McCurdyToggleOptions = {}): s
   } = options;
 
   return `
-    <g class="mccurdy-toggle-switch-stick" transform="translate(${cx}, ${cy})" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700">
+    <g class="mccurdy-toggle-switch-stick" transform="translate(${centreLeft}, ${centreTop})" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700">
       <!-- Top / Mid / Bottom Silkscreen Labels -->
       ${topLabel ? `<text x="0" y="-32" font-size="8.5" fill="${color}" text-anchor="middle" letter-spacing="0.4">${topLabel}</text>` : ''}
       ${midLabel ? `<text x="14" y="3" font-size="7.5" fill="${color}" fill-opacity="0.65" text-anchor="start" letter-spacing="0.3">${midLabel}</text>` : ''}
@@ -46,7 +46,7 @@ export function renderMcCurdyToggleSwitch(options: McCurdyToggleOptions = {}): s
       <circle cx="0" cy="0" r="4.5" fill="#4a525d" stroke="#1f2328" stroke-width="0.8" />
 
       <!-- Chrome Bat-Handle Lever Stick -->
-      <g transform="rotate(${angleDeg.toFixed(1)})">
+      <g transform="rotate(${angleDegrees.toFixed(1)})">
         <!-- Drop Shadow / Ambient Occlusion under Lever -->
         <line x1="1" y1="1" x2="1" y2="-21" stroke="#0f171e" stroke-width="4.8" stroke-linecap="round" opacity="0.6" />
         <!-- Main Chrome Tapered Shaft -->

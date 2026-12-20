@@ -11,17 +11,17 @@
  * Used by: controls/index.ts, styleguide/controls.ts.
  */
 
-/** Gives the SVG of the RANGE scale around the knob at cx, cy. Why: the scale is fixed; the knob turns above it. */
-export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): string {
+/** Gives the SVG (Scalable Vector Graphics) of the RANGE scale around the knob at `centreLeft`, `centreTop`. Why: the scale is fixed; the knob turns above it. */
+export function renderWbsM405Scale(centreLeft: number, centreTop: number, color = '#3a3936'): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
-  let s = `<g class="wbs-m405-scale" ${font} fill="${color}" stroke="${color}">
-      <text x="${cx}" y="${cy - 112}" font-size="13.5" font-weight="700" text-anchor="middle" stroke="none" letter-spacing="1">RANGE</text>
-      <text x="${cx - 13}" y="${cy - 96}" font-size="12" font-weight="600" text-anchor="middle" stroke="none">–</text>
-      <text x="${cx}" y="${cy - 95}" font-size="12.5" font-weight="700" text-anchor="middle" stroke="none">0</text>
-      <text x="${cx + 13}" y="${cy - 96}" font-size="12" font-weight="600" text-anchor="middle" stroke="none">+</text>
+  let markup = `<g class="wbs-m405-scale" ${font} fill="${color}" stroke="${color}">
+      <text x="${centreLeft}" y="${centreTop - 112}" font-size="13.5" font-weight="700" text-anchor="middle" stroke="none" letter-spacing="1">RANGE</text>
+      <text x="${centreLeft - 13}" y="${centreTop - 96}" font-size="12" font-weight="600" text-anchor="middle" stroke="none">–</text>
+      <text x="${centreLeft}" y="${centreTop - 95}" font-size="12.5" font-weight="700" text-anchor="middle" stroke="none">0</text>
+      <text x="${centreLeft + 13}" y="${centreTop - 96}" font-size="12" font-weight="600" text-anchor="middle" stroke="none">+</text>
 
       <!-- Center Zero Index Line -->
-      <g transform="translate(${cx}, ${cy})">
+      <g transform="translate(${centreLeft}, ${centreTop})">
         <line x1="0" y1="-68" x2="0" y2="-86" stroke-width="1.8" />
       </g>`;
 
@@ -34,11 +34,11 @@ export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): s
     { deg: -180, label: '50' }
   ];
 
-  leftAngles.forEach(({ deg, label }) => {
-    s += `
-      <g transform="translate(${cx}, ${cy}) rotate(${deg})">
+  leftAngles.forEach(({ deg: degrees, label }) => {
+    markup += `
+      <g transform="translate(${centreLeft}, ${centreTop}) rotate(${degrees})">
         <line x1="0" y1="-68" x2="0" y2="-86" stroke-width="1.6" />
-        <text x="0" y="-91" font-size="12" font-weight="600" text-anchor="middle" stroke="none" transform="rotate(${-deg}, 0, -95)">${label}</text>
+        <text x="0" y="-91" font-size="12" font-weight="600" text-anchor="middle" stroke="none" transform="rotate(${-degrees}, 0, -95)">${label}</text>
       </g>`;
   });
 
@@ -49,46 +49,46 @@ export function renderWbsM405Scale(cx: number, cy: number, color = '#3a3936'): s
     { deg: 108, label: '30' }
   ];
 
-  rightAngles.forEach(({ deg, label }) => {
-    s += `
-      <g transform="translate(${cx}, ${cy}) rotate(${deg})">
+  rightAngles.forEach(({ deg: degrees, label }) => {
+    markup += `
+      <g transform="translate(${centreLeft}, ${centreTop}) rotate(${degrees})">
         <line x1="0" y1="-68" x2="0" y2="-86" stroke-width="1.6" />
-        <text x="0" y="-91" font-size="12" font-weight="600" text-anchor="middle" stroke="none" transform="rotate(${-deg}, 0, -95)">${label}</text>
+        <text x="0" y="-91" font-size="12" font-weight="600" text-anchor="middle" stroke="none" transform="rotate(${-degrees}, 0, -95)">${label}</text>
       </g>`;
   });
 
   // The dots of the subdivisions (2, 4, 6, 8).
-  for (let d = -172.8; d <= 108; d += 7.2) {
-    if (Math.abs(d % 36) > 2) {
-      s += `
-        <g transform="translate(${cx}, ${cy}) rotate(${d.toFixed(1)})">
+  for (let tickDegrees = -172.8; tickDegrees <= 108; tickDegrees += 7.2) {
+    if (Math.abs(tickDegrees % 36) > 2) {
+      markup += `
+        <g transform="translate(${centreLeft}, ${centreTop}) rotate(${tickDegrees.toFixed(1)})">
           <circle cx="0" cy="-77" r="1.4" stroke="none" fill="${color}" opacity="0.8"/>
         </g>`;
     }
   }
 
-  s += `
-      <text x="${cx}" y="${cy + 104}" font-size="11.5" font-weight="600" text-anchor="middle" stroke="none" fill="${color}" letter-spacing="0.5">(dBm)</text>
+  markup += `
+      <text x="${centreLeft}" y="${centreTop + 104}" font-size="11.5" font-weight="600" text-anchor="middle" stroke="none" fill="${color}" letter-spacing="0.5">(dBm)</text>
     </g>`;
 
-  return s;
+  return markup;
 }
 
 /** Gives the SVG of the M405 knob, turned by angleDeg. Why: the rotor turns; the skirt and the index arrow stay fixed. */
-export function renderWbsM405Knob(cx: number, cy: number, angleDeg = 0): string {
+export function renderWbsM405Knob(centreLeft: number, centreTop: number, angleDegrees = 0): string {
   return `
     <g class="wbs-m405-knob-assembly" filter="url(#knobDropShadow)">
       <!-- Skirt Base Flange -->
-      <circle cx="${cx}" cy="${cy}" r="71" fill="url(#skirtGrad)" stroke="#090a0b" stroke-width="1.2" />
-      <path d="M ${cx - 65},${cy - 28} A 71,71 0 0 1 ${cx + 58},${cy - 41}" fill="none" stroke="#52565c" stroke-width="1.1" stroke-opacity="0.65" />
+      <circle cx="${centreLeft}" cy="${centreTop}" r="71" fill="url(#skirtGrad)" stroke="#090a0b" stroke-width="1.2" />
+      <path d="M ${centreLeft - 65},${centreTop - 28} A 71,71 0 0 1 ${centreLeft + 58},${centreTop - 41}" fill="none" stroke="#52565c" stroke-width="1.1" stroke-opacity="0.65" />
 
       <!-- Fixed Index Arrow Triangle on Housing -->
-      <g transform="translate(${cx}, ${cy})">
+      <g transform="translate(${centreLeft}, ${centreTop})">
         <polygon points="0,-69 -7,-52 7,-52" fill="#eceae2" stroke="#18191b" stroke-width="0.8" />
       </g>
 
       <!-- Rotating Fluted Knob Barrel & Cap Assembly -->
-      <g class="wbs-m405-knob-rotor" transform="translate(${cx}, ${cy}) rotate(${angleDeg.toFixed(1)})">
+      <g class="wbs-m405-knob-rotor" transform="translate(${centreLeft}, ${centreTop}) rotate(${angleDegrees.toFixed(1)})">
         <!-- Fluted Knob Barrel -->
         <g fill="url(#knobBodyGrad)" stroke="#0b0c0d" stroke-width="0.8">
           <circle cx="0" cy="0" r="44" />

@@ -1,11 +1,11 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The panel-meter housings of the MXL theme. A click on an MXL logo selects the next one (user, 2026-12-04, from a
+ * The panel-meter housings of the MXL (Media eXchange Layer) theme. A click on an MXL logo selects the next one (user, 2026-12-04, from a
  * contact sheet of COS φ panel meters): round-bezel meters, DIN squares with the pivot in the middle, and quadrants
  * with the pivot in a corner. Each housing has its sweep: the ±45° law of each scale and needle is made wider by
- * sweep / 90 (round and DIN approx. 240°, quadrants 90° turned onto the corner).
+ * sweep / 90 (round and DIN about 240°, quadrants 90° turned onto the corner).
  *
- * All MXL meters (the four VU / PPM meters and the COS φ phase meter in the centre unit) use the same housing.
+ * All MXL meters (the four VU (Volume Unit) / PPM (Peak Programme Meter) meters and the COS φ phase meter in the centre unit) use the same housing.
  *
  * More housings (user, 2026-12-04: "many square alternates … round with left bend right bend … some scale
  * options"): mirrored quadrants (pivot at the bottom left, the sweep bends right), round dials with a quadrant
@@ -58,13 +58,13 @@ export const MXL_VARIANTS: readonly MxlVariant[] = [
 /** The localStorage key of the housing. */
 const KEY = 'xtm.mxl.meter.v2';
 /** F72B, the covered quadrant: the MXL meter until the first click. */
-const DEFAULT = MXL_VARIANTS.findIndex((v) => v.name === 'F72B');
+const DEFAULT = MXL_VARIANTS.findIndex((variant) => variant.name === 'F72B');
 
 /** Gives the index of the housing that the browser keeps (the default when none or invalid). */
 export function mxlVariantIndex(): number {
   try {
-    const n = Number(localStorage.getItem(KEY));
-    return localStorage.getItem(KEY) !== null && Number.isInteger(n) && n >= 0 && n < MXL_VARIANTS.length ? n : DEFAULT;
+    const storedIndex = Number(localStorage.getItem(KEY));
+    return localStorage.getItem(KEY) !== null && Number.isInteger(storedIndex) && storedIndex >= 0 && storedIndex < MXL_VARIANTS.length ? storedIndex : DEFAULT;
   } catch { return DEFAULT; }
 }
 
@@ -75,25 +75,25 @@ export function mxlVariant(): MxlVariant {
 
 /** Selects and gives the next housing (after the last comes the first). The browser keeps it. Why: a click on an MXL logo. */
 export function nextMxlVariant(): MxlVariant {
-  const n = (mxlVariantIndex() + 1) % MXL_VARIANTS.length;
-  try { localStorage.setItem(KEY, String(n)); } catch { /* storage blocked */ }
-  return MXL_VARIANTS[n]!;
+  const nextIndex = (mxlVariantIndex() + 1) % MXL_VARIANTS.length;
+  try { localStorage.setItem(KEY, String(nextIndex)); } catch { /* storage blocked */ }
+  return MXL_VARIANTS[nextIndex]!;
 }
 
 /**
  * Gives the gain of the needle and engraving angles: the ±45° law times this value. For a centred meter (round,
  * DIN), the sweep option sets it when not 0. Why: the needles and the scales use the same gain.
  */
-export function mxlGain(v: MxlVariant): number {
-  const s = mxlSweep();
-  return (v.housing === 'round' || v.housing === 'din') && s ? s / 90 : v.sweep / 90;
+export function mxlGain(variant: MxlVariant): number {
+  const sweep = mxlSweep();
+  return (variant.housing === 'round' || variant.housing === 'din') && sweep ? sweep / 90 : variant.sweep / 90;
 }
 
 /* ---- The scale options. A click on the caption of a meter selects the next option. ---- */
 /** Reads a localStorage key (null when the storage is blocked). */
-const ls = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
+const ls = (key: string): string | null => { try { return localStorage.getItem(key); } catch { return null; } };
 /** Writes a localStorage key (nothing when the storage is blocked). */
-const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
+const lsSet = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } };
 
 /** The sweep options of the centred meters (round and DIN). 0 = the sweep of the housing (240° / 232°). */
 export const MXL_SWEEPS = [0, 90, 120, 270] as const;
@@ -101,26 +101,26 @@ export const MXL_SWEEPS = [0, 90, 120, 270] as const;
 const SWEEP_KEY = 'xtm.mxl.sweep.v1';
 /** Gives the sweep option that the browser keeps (0 when none). */
 export function mxlSweep(): number {
-  const n = Number(ls(SWEEP_KEY));
-  return (MXL_SWEEPS as readonly number[]).includes(n) ? n : 0;
+  const storedSweep = Number(ls(SWEEP_KEY));
+  return (MXL_SWEEPS as readonly number[]).includes(storedSweep) ? storedSweep : 0;
 }
 /** Selects and gives the next sweep option. Why: a click on the caption of a centred meter. */
 export function nextMxlSweep(): number {
-  const i = (MXL_SWEEPS as readonly number[]).indexOf(mxlSweep());
-  const n = MXL_SWEEPS[(i + 1) % MXL_SWEEPS.length]!;
-  lsSet(SWEEP_KEY, String(n));
-  return n;
+  const sweepIndex = (MXL_SWEEPS as readonly number[]).indexOf(mxlSweep());
+  const nextSweep = MXL_SWEEPS[(sweepIndex + 1) % MXL_SWEEPS.length]!;
+  lsSet(SWEEP_KEY, String(nextSweep));
+  return nextSweep;
 }
 
 /** The COS φ range: full (−1 … 1 … −1, the stereo correlation) or the power factor of the sheet (.5 LEAD … 1 … .5 LAG). */
 export type MxlCosScale = 'full' | 'pf';
 /** The localStorage key of the COS φ range. */
-const COS_KEY = 'xtm.mxl.cos.v1';
+const COSINE_KEY = 'xtm.mxl.cos.v1';
 /** Gives the COS φ range that the browser keeps. Why: the COS φ meter draws its scale with it. */
-export function mxlCosScale(): MxlCosScale { return ls(COS_KEY) === 'pf' ? 'pf' : 'full'; }
+export function mxlCosScale(): MxlCosScale { return ls(COSINE_KEY) === 'pf' ? 'pf' : 'full'; }
 /** Selects and gives the other COS φ range. Why: a click on the caption of the COS φ meter. */
 export function nextMxlCosScale(): MxlCosScale {
-  const n: MxlCosScale = mxlCosScale() === 'pf' ? 'full' : 'pf';
-  lsSet(COS_KEY, n);
-  return n;
+  const nextScale: MxlCosScale = mxlCosScale() === 'pf' ? 'full' : 'pf';
+  lsSet(COSINE_KEY, nextScale);
+  return nextScale;
 }

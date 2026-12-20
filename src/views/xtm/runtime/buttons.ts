@@ -9,7 +9,7 @@
 import { BX } from '../layout/wbs-layout';
 import { BUTTON_PAINT } from '../skins/wbs/buttons';
 
-/** The SVG elements of one button. Why: paintButtons changes their colours. */
+/** The SVG (Scalable Vector Graphics) elements of one button. Why: paintButtons changes their colours. */
 export interface ButtonElementBundle {
   border: SVGElement | null;
   top: SVGElement | null;
@@ -19,28 +19,28 @@ export interface ButtonElementBundle {
 }
 
 /** Finds the elements of each button (BX) in `container` and puts them in btnEls. Why: the view calls it after each SVG rebuild. */
-export function queryButtonEls(container: HTMLElement, btnEls: Record<string, ButtonElementBundle>): void {
-  Object.keys(BX).forEach(b => {
-    btnEls[b] = {
-      border: container.querySelector<SVGElement>(`#xtm_btn_border_${b}`),
-      top: container.querySelector<SVGElement>(`#xtm_btn_top_${b}`),
-      bot: container.querySelector<SVGElement>(`#xtm_btn_bot_${b}`),
-      sheen: container.querySelector<SVGElement>(`#xtm_btn_sheen_${b}`),
-      lbl: container.querySelector<SVGElement>(`#xtm_btn_lbl_${b}`)
+export function queryButtonEls(container: HTMLElement, buttonElements: Record<string, ButtonElementBundle>): void {
+  Object.keys(BX).forEach(buttonName => {
+    buttonElements[buttonName] = {
+      border: container.querySelector<SVGElement>(`#xtm_btn_border_${buttonName}`),
+      top: container.querySelector<SVGElement>(`#xtm_btn_top_${buttonName}`),
+      bot: container.querySelector<SVGElement>(`#xtm_btn_bot_${buttonName}`),
+      sheen: container.querySelector<SVGElement>(`#xtm_btn_sheen_${buttonName}`),
+      lbl: container.querySelector<SVGElement>(`#xtm_btn_lbl_${buttonName}`)
     };
   });
 }
 
 /** Paints the `held` button pressed and the other buttons released. Why: the view calls it at each frame. */
-export function paintButtons(btnEls: Record<string, ButtonElementBundle>, held: string | null): void {
-  Object.keys(BX).forEach(b => {
-    const els = btnEls[b];
-    if (!els || !els.top) return;
-    const c = held === b ? BUTTON_PAINT.down : BUTTON_PAINT.up;
-    els.top.setAttribute('fill', c.top);
-    els.top.setAttribute('stroke', c.topStroke);
-    if (els.bot) els.bot.setAttribute('fill', c.bot);
-    if (els.border) els.border.setAttribute('stroke', c.border);
-    if (els.lbl) els.lbl.setAttribute('fill', c.lbl);
+export function paintButtons(buttonElements: Record<string, ButtonElementBundle>, held: string | null): void {
+  Object.keys(BX).forEach(buttonName => {
+    const elements = buttonElements[buttonName];
+    if (!elements || !elements.top) return;
+    const paint = held === buttonName ? BUTTON_PAINT.down : BUTTON_PAINT.up;
+    elements.top.setAttribute('fill', paint.top);
+    elements.top.setAttribute('stroke', paint.topStroke);
+    if (elements.bot) elements.bot.setAttribute('fill', paint.bot);
+    if (elements.border) elements.border.setAttribute('stroke', paint.border);
+    if (elements.lbl) elements.lbl.setAttribute('fill', paint.lbl);
   });
 }

@@ -13,86 +13,86 @@
  */
 
 /**
- * Gives the SVG path of a fluted knob outline: a circle of baseRadius with fluteCount waves of fluteDepth.
+ * Gives the SVG (Scalable Vector Graphics) path of a fluted knob outline: a circle of baseRadius with fluteCount waves of fluteDepth.
  * Why: the barrel of the attenuator has flutes. The path is centred on 0, 0.
  */
 export function buildFlutedKnobPath(baseRadius: number, fluteDepth: number, fluteCount: number): string {
   const samples = fluteCount * 16;
-  let d = '';
-  for (let i = 0; i <= samples; i++) {
-    const theta = (i / samples) * Math.PI * 2 - Math.PI / 2;
-    const r = baseRadius + fluteDepth * Math.cos(fluteCount * (theta + Math.PI / 2));
-    const x = (r * Math.cos(theta)).toFixed(2);
-    const y = (r * Math.sin(theta)).toFixed(2);
-    d += i === 0 ? `M ${x},${y}` : ` L ${x},${y}`;
+  let path = '';
+  for (let sampleIndex = 0; sampleIndex <= samples; sampleIndex++) {
+    const theta = (sampleIndex / samples) * Math.PI * 2 - Math.PI / 2;
+    const radius = baseRadius + fluteDepth * Math.cos(fluteCount * (theta + Math.PI / 2));
+    const pointLeft = (radius * Math.cos(theta)).toFixed(2);
+    const pointTop = (radius * Math.sin(theta)).toFixed(2);
+    path += sampleIndex === 0 ? `M ${pointLeft},${pointTop}` : ` L ${pointLeft},${pointTop}`;
   }
-  return d + ' Z';
+  return path + ' Z';
 }
 
 /**
  * Gives the SVG of the two concentric scales around the attenuator.
  * Why: the active range ('low' = outer scale, 'high' = inner scale) shows bright; the other scale shows dim.
  */
-export function renderMcCurdyDualScale(cx: number, cy: number, activeRange: 'low' | 'high' = 'low', color = '#edeae0'): string {
+export function renderMcCurdyDualScale(centreLeft: number, centreTop: number, activeRange: 'low' | 'high' = 'low', color = '#edeae0'): string {
   const font = `font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"`;
-  let s = `<g class="mccurdy-dual-scale" ${font} font-weight="700">`;
+  let markup = `<g class="mccurdy-dual-scale" ${font} font-weight="700">`;
 
   // 31 detents in 337.5° = 11.25° for each step (from -258.75° to +78.75°).
   // Click 15 = -90° (9 o'clock).
-  for (let i = 0; i <= 30; i++) {
-    const deg = -258.75 + i * 11.25;
-    const rad = ((deg - 90) * Math.PI) / 180;
-    const lowVal = -50 + i * 2;
-    const highVal = -30 + i * 2;
+  for (let stepIndex = 0; stepIndex <= 30; stepIndex++) {
+    const degrees = -258.75 + stepIndex * 11.25;
+    const radians = ((degrees - 90) * Math.PI) / 180;
+    const lowValue = -50 + stepIndex * 2;
+    const highValue = -30 + stepIndex * 2;
 
-    const lowStr = (lowVal > 0 ? '+' : '') + lowVal;
-    const highStr = (highVal > 0 ? '+' : '') + highVal;
+    const lowText = (lowValue > 0 ? '+' : '') + lowValue;
+    const highText = (highValue > 0 ? '+' : '') + highValue;
 
     // The tick lines.
-    const x1 = cx + 62 * Math.cos(rad);
-    const y1 = cy + 62 * Math.sin(rad);
-    const x2 = cx + 69.5 * Math.cos(rad);
-    const y2 = cy + 69.5 * Math.sin(rad);
+    const tickStartLeft = centreLeft + 62 * Math.cos(radians);
+    const tickStartTop = centreTop + 62 * Math.sin(radians);
+    const tickEndLeft = centreLeft + 69.5 * Math.cos(radians);
+    const tickEndTop = centreTop + 69.5 * Math.sin(radians);
 
-    s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${i % 5 === 0 ? '1.8' : '1.1'}" />`;
+    markup += `<line x1="${tickStartLeft.toFixed(1)}" y1="${tickStartTop.toFixed(1)}" x2="${tickEndLeft.toFixed(1)}" y2="${tickEndTop.toFixed(1)}" stroke="${color}" stroke-width="${stepIndex % 5 === 0 ? '1.8' : '1.1'}" />`;
 
     // The numbers of the inner scale (r = 79.5).
-    const inX = cx + 79.5 * Math.cos(rad);
-    const inY = cy + 79.5 * Math.sin(rad);
+    const innerLabelLeft = centreLeft + 79.5 * Math.cos(radians);
+    const innerLabelTop = centreTop + 79.5 * Math.sin(radians);
     const inOpacity = activeRange === 'high' ? '1' : '0.45';
-    s += `<text x="${inX.toFixed(1)}" y="${(inY + 3.5).toFixed(1)}" font-size="${Math.abs(highVal) >= 10 ? '9.5' : '10.5'}" fill="${color}" fill-opacity="${inOpacity}" text-anchor="middle">${highStr}</text>`;
+    markup += `<text x="${innerLabelLeft.toFixed(1)}" y="${(innerLabelTop + 3.5).toFixed(1)}" font-size="${Math.abs(highValue) >= 10 ? '9.5' : '10.5'}" fill="${color}" fill-opacity="${inOpacity}" text-anchor="middle">${highText}</text>`;
 
     // The numbers of the outer scale (r = 96.5).
-    const outX = cx + 96.5 * Math.cos(rad);
-    const outY = cy + 96.5 * Math.sin(rad);
+    const outerLabelLeft = centreLeft + 96.5 * Math.cos(radians);
+    const outerLabelTop = centreTop + 96.5 * Math.sin(radians);
     const outOpacity = activeRange === 'low' ? '1' : '0.45';
-    s += `<text x="${outX.toFixed(1)}" y="${(outY + 3.5).toFixed(1)}" font-size="${Math.abs(lowVal) >= 10 ? '9.5' : '10.5'}" fill="${color}" fill-opacity="${outOpacity}" text-anchor="middle">${lowStr}</text>`;
+    markup += `<text x="${outerLabelLeft.toFixed(1)}" y="${(outerLabelTop + 3.5).toFixed(1)}" font-size="${Math.abs(lowValue) >= 10 ? '9.5' : '10.5'}" fill="${color}" fill-opacity="${outOpacity}" text-anchor="middle">${lowText}</text>`;
   }
 
-  s += `</g>`;
-  return s;
+  markup += `</g>`;
+  return markup;
 }
 
 /** Gives the SVG of the attenuator knob, turned by angleDeg. Why: the knob shows the step of the attenuator. */
-export function renderMcCurdyAttenuatorKnob(cx: number, cy: number, angleDeg = -90): string {
+export function renderMcCurdyAttenuatorKnob(centreLeft: number, centreTop: number, angleDegrees = -90): string {
   const flutePath = buildFlutedKnobPath(41.5, 2.0, 14);
 
   // 14 molded radial grooves on the flutes of the barrel.
   let grooves = '';
-  for (let i = 0; i < 14; i++) {
-    const angle = (i * 360) / 14 + 360 / 28;
-    const rad = (angle * Math.PI) / 180;
-    grooves += `<line x1="${(36 * Math.cos(rad)).toFixed(2)}" y1="${(36 * Math.sin(rad)).toFixed(2)}" x2="${(41 * Math.cos(rad)).toFixed(2)}" y2="${(41 * Math.sin(rad)).toFixed(2)}" />`;
+  for (let gripIndex = 0; gripIndex < 14; gripIndex++) {
+    const angle = (gripIndex * 360) / 14 + 360 / 28;
+    const radians = (angle * Math.PI) / 180;
+    grooves += `<line x1="${(36 * Math.cos(radians)).toFixed(2)}" y1="${(36 * Math.sin(radians)).toFixed(2)}" x2="${(41 * Math.cos(radians)).toFixed(2)}" y2="${(41 * Math.sin(radians)).toFixed(2)}" />`;
   }
 
   return `
     <g class="mccurdy-attenuator-assembly" filter="url(#mainKnobShadow)">
       <!-- Light-Grey Skirt Base Flange (r=60) -->
-      <circle class="knob-skirt-disc" cx="${cx}" cy="${cy}" r="60" fill="url(#lightGreySkirt)" stroke="#85837a" stroke-width="1.1" />
-      <circle cx="${cx}" cy="${cy}" r="43.5" fill="none" stroke="#9e9b91" stroke-width="0.9" />
+      <circle class="knob-skirt-disc" cx="${centreLeft}" cy="${centreTop}" r="60" fill="url(#lightGreySkirt)" stroke="#85837a" stroke-width="1.1" />
+      <circle cx="${centreLeft}" cy="${centreTop}" r="43.5" fill="none" stroke="#9e9b91" stroke-width="0.9" />
 
       <!-- Concentric Rotor Group -->
-      <g id="knob-main-rotor" transform="translate(${cx}, ${cy}) rotate(${angleDeg.toFixed(1)})">
+      <g id="knob-main-rotor" transform="translate(${centreLeft}, ${centreTop}) rotate(${angleDegrees.toFixed(1)})">
         <!-- Solid Black Triangular Index Pointer Printed on Skirt -->
         <polygon points="0,-59.5 -7.5,-43.5 7.5,-43.5" fill="#141517" />
 

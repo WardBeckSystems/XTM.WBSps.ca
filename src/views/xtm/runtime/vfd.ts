@@ -1,8 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The VFD dot-matrix display: the 8-character text for the current state, and its dot-matrix markup centred in the
- * window. The states are: a flash message, the setup text, NO INPUT or MIC BLOCKED, the loss-of-signal warning, or the cycle of the loudness
- * and the brand words (WardBeck / Systems, or MEDIA / EXCHANGE / LAYER in the MXL theme).
+ * The VFD (Vacuum Fluorescent Display) dot-matrix display: the 8-character text for the current state, and its dot-matrix markup centred in the
+ * window. The states are: a flash message, the setup text, `NO INPUT` or `MIC BLOCKED`, the loss-of-signal warning, or the cycle of the loudness
+ * and the brand words (WardBeck / Systems, or MEDIA / EXCHANGE / LAYER in the MXL (Media eXchange Layer) theme).
  * The file also gives the status title of the mode.
  *
  * Why: the view asks at each frame what the VFD shows. The rules of the text are in one file.
@@ -23,34 +23,34 @@ const VFD_OFF = 'rgba(150,200,60,.06)';
 const WARN_ON = '#fbbf24';
 const WARN_OFF = 'rgba(251,191,36,.08)';
 
-/** Gives the loudness value for the VFD metric of the model (LUFS I, S, M or LRA), max. 8 characters. */
+/** Gives the loudness value for the VFD metric of the model (LUFS (Loudness Units relative to Full Scale) I, S, M or LRA (Loudness Range)), at most 8 characters. */
 function loudnessText(model: XtmModel, levels: MeterFrameTelemetry): string {
   const metric = model.vfdMetric || 'lufs';
-  let val = -60;
+  let value = -60;
   let suffix = 'LU';
 
   if (metric === 'lus') {
-    val = typeof levels.lufs?.s === 'number' ? levels.lufs.s : -60;
+    value = typeof levels.lufs?.s === 'number' ? levels.lufs.s : -60;
     suffix = 'S ';
   } else if (metric === 'lum') {
-    val = typeof levels.lufs?.m === 'number' ? levels.lufs.m : -60;
+    value = typeof levels.lufs?.m === 'number' ? levels.lufs.m : -60;
     suffix = 'M ';
   } else if (metric === 'lui') {
-    val = typeof levels.lufs?.i === 'number' ? levels.lufs.i : -60;
+    value = typeof levels.lufs?.i === 'number' ? levels.lufs.i : -60;
     suffix = 'I ';
   } else if (metric === 'lra') {
-    val = typeof levels.lufs?.lra === 'number' ? levels.lufs.lra : 0;
+    value = typeof levels.lufs?.lra === 'number' ? levels.lufs.lra : 0;
     suffix = 'RA';
   } else {
-    val = typeof levels.lufs?.i === 'number' ? levels.lufs.i : -60;
+    value = typeof levels.lufs?.i === 'number' ? levels.lufs.i : -60;
     suffix = 'LU';
   }
 
   if (metric === 'lra') {
-    return (val.toFixed(1) + ' ' + suffix).padStart(8).substring(0, 8);
-  } else if (Number.isFinite(val) && val > -59.5) {
-    const numStr = val.toFixed(1);
-    return (numStr + ' ' + suffix).length <= 8 ? (numStr + ' ' + suffix).padStart(8) : (numStr + suffix);
+    return (value.toFixed(1) + ' ' + suffix).padStart(8).substring(0, 8);
+  } else if (Number.isFinite(value) && value > -59.5) {
+    const numberText = value.toFixed(1);
+    return (numberText + ' ' + suffix).length <= 8 ? (numberText + ' ' + suffix).padStart(8) : (numberText + suffix);
   }
   return '-INF ' + suffix;
 }
@@ -71,18 +71,18 @@ export function vfdFrame(model: XtmModel, levels: MeterFrameTelemetry, now: numb
   // The brand words after the value: WardBeck Systems, or MEDIA EXCHANGE LAYER in the MXL theme (user, 2026-12-10).
   const words = typeof document !== 'undefined' && document.body?.classList.contains('theme-mxl')
     ? [' MEDIA  ', 'EXCHANGE', ' LAYER  '] : ['WardBeck', 'Systems '];
-  const phaseMs = now % (4000 + words.length * 1000);
-  const txt = phaseMs < 4000 ? loudnessText(model, levels) : words[Math.floor((phaseMs - 4000) / 1000)];
-  return { txt, on: VFD_ON, off: VFD_OFF };
+  const phaseMilliseconds = now % (4000 + words.length * 1000);
+  const text = phaseMilliseconds < 4000 ? loudnessText(model, levels) : words[Math.floor((phaseMilliseconds - 4000) / 1000)];
+  return { txt: text, on: VFD_ON, off: VFD_OFF };
 }
 
 /** Gives the dot-matrix markup of the frame, centred in the VFD window. Why: the view writes it when the text changes. */
-export function renderVfd(f: VfdFrame): string {
-  const p = VFD_PITCH;
-  const w8 = (8 * 6.2 - 1.2) * p;
-  const dx = DISP.x + (DISP.w - w8) / 2;
-  const dy = DISP.y + (DISP.h - 6 * p) / 2;
-  return renderDotMatrix(f.txt, dx, dy, p, f.on, f.off);
+export function renderVfd(frame: VfdFrame): string {
+  const pitch = VFD_PITCH;
+  const eightCellWidth = (8 * 6.2 - 1.2) * pitch;
+  const windowLeft = DISP.x + (DISP.w - eightCellWidth) / 2;
+  const windowTop = DISP.y + (DISP.h - 6 * pitch) / 2;
+  return renderDotMatrix(frame.txt, windowLeft, windowTop, pitch, frame.on, frame.off);
 }
 
 /** Gives the status title of the current mode (#xtm_mode_title). Why: the view shows it above the panel. */
