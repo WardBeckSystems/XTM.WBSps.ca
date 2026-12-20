@@ -13,7 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import virtualMachine from 'node:vm';
 import { INLINE_WORKLET_CODE, METER_BLOCK_FRAMES } from '../src/audio/engine/worklet-source.ts';
 
 const FILE_CODE = readFileSync(new URL('../public/meter-processor.js', import.meta.url), 'utf8');
@@ -25,45 +25,45 @@ const FILE_CODE = readFileSync(new URL('../public/meter-processor.js', import.me
  */
 function load(code, options) {
   const posted = [];
-  let Cls = null;
+  let ProcessorClass = null;
   class AudioWorkletProcessor {
     constructor() {
       this.port = { onmessage: null, postMessage: (data, transfer) => posted.push({ data, transfer: transfer || [] }) };
     }
   }
-  vm.runInNewContext(code, { AudioWorkletProcessor, Float32Array, Math, Number, registerProcessor: (_n, c) => { Cls = c; } });
-  const proc = new Cls(options);
-  return { proc, posted, send: (data) => proc.port.onmessage({ data }) };
+  virtualMachine.runInNewContext(code, { AudioWorkletProcessor, Float32Array, Math, Number, registerProcessor: (_name, processorClass) => { ProcessorClass = processorClass; } });
+  const processor = new ProcessorClass(options);
+  return { processor, posted, send: (data) => processor.port.onmessage({ data }) };
 }
 
-/** Runs `quanta` render quanta of a stereo ramp through `proc`. Why: a ramp shows a lost or moved sample. */
-function run(proc, quanta, start = 0) {
-  let n = start;
-  for (let q = 0; q < quanta; q++) {
-    const l = new Float32Array(128), r = new Float32Array(128);
-    for (let i = 0; i < 128; i++, n++) { l[i] = n; r[i] = -n; }
-    assert.equal(proc.process([[l, r]]), true);
+/** Runs `quanta` render quanta of a stereo ramp through `processor`. Why: a ramp shows a lost or moved sample. */
+function run(processor, quanta, start = 0) {
+  let sampleValue = start;
+  for (let quantum = 0; quantum < quanta; quantum++) {
+    const left = new Float32Array(128), right = new Float32Array(128);
+    for (let sampleIndex = 0; sampleIndex < 128; sampleIndex++, sampleValue++) { left[sampleIndex] = sampleValue; right[sampleIndex] = -sampleValue; }
+    assert.equal(processor.process([[left, right]]), true);
   }
-  return n;
+  return sampleValue;
 }
 
-const opts = { processorOptions: { bufSize: METER_BLOCK_FRAMES } };
+const options = { processorOptions: { bufSize: METER_BLOCK_FRAMES } };
 
 for (const [name, code] of [['public/meter-processor.js', FILE_CODE], ['INLINE_WORKLET_CODE', INLINE_WORKLET_CODE]]) {
   test(`${name}: max. 50 messages each second at 48 kHz, each block transferred and in order`, () => {
-    const { proc, posted } = load(code, opts);
-    run(proc, 375); // 375 × 128 = 48000 frames
+    const { processor, posted } = load(code, options);
+    run(processor, 375); // 375 × 128 = 48000 frames
     assert.ok(posted.length <= 50 && posted.length >= 40, `${posted.length} messages`);
-    let n = 0;
+    let sampleValue = 0;
     for (const { data, transfer } of posted) {
       assert.equal(data.ch0.length, METER_BLOCK_FRAMES);
-      // The transfer list comes from the vm's realm: compare each item, not the array.
+      // The transfer list comes from the virtual machine's realm: compare each item, not the array.
       assert.equal(transfer.length, 2, 'the block is transferred, not copied');
       assert.equal(transfer[0], data.ch0.buffer);
       assert.equal(transfer[1], data.ch1.buffer);
-      for (let i = 0; i < data.ch0.length; i++, n++) {
-        assert.equal(data.ch0[i], n);
-        assert.equal(data.ch1[i], -n);
+      for (let sampleIndex = 0; sampleIndex < data.ch0.length; sampleIndex++, sampleValue++) {
+        assert.equal(data.ch0[sampleIndex], sampleValue);
+        assert.equal(data.ch1[sampleIndex], -sampleValue);
       }
     }
     // Each block has its own buffers: a transferred buffer is not written again.
@@ -71,22 +71,22 @@ for (const [name, code] of [['public/meter-processor.js', FILE_CODE], ['INLINE_W
   });
 
   test(`${name}: {pause: true} stops the messages, {pause: false} starts them again`, () => {
-    const { proc, posted, send } = load(code, opts);
-    run(proc, 4); // a part block (512 frames)
+    const { processor, posted, send } = load(code, options);
+    run(processor, 4); // a part block (512 frames)
     send({ pause: true });
-    run(proc, 375);
+    run(processor, 375);
     assert.equal(posted.length, 0, 'a paused processor posts nothing');
     send({ pause: false });
-    const start = run(proc, 8, 1000);
+    const start = run(processor, 8, 1000);
     assert.equal(posted.length, 1);
     assert.equal(posted[0].data.ch0[0], 1000, 'the part block from before the pause is dropped');
     assert.equal(start, 1000 + 1024);
   });
 
   test(`${name}: no options gives 1024 frames; a size below 128 is not used`, () => {
-    for (const o of [undefined, {}, { processorOptions: { bufSize: 16 } }]) {
-      const { proc, posted } = load(code, o);
-      run(proc, 8);
+    for (const processorOptions of [undefined, {}, { processorOptions: { bufSize: 16 } }]) {
+      const { processor, posted } = load(code, processorOptions);
+      run(processor, 8);
       assert.equal(posted.length, 1);
       assert.equal(posted[0].data.ch0.length, 1024);
     }
@@ -94,10 +94,10 @@ for (const [name, code] of [['public/meter-processor.js', FILE_CODE], ['INLINE_W
 }
 
 test('the two copies post the same blocks', () => {
-  const a = load(FILE_CODE, { processorOptions: { bufSize: 2048 } });
-  const b = load(INLINE_WORKLET_CODE, { processorOptions: { bufSize: 2048 } });
-  run(a.proc, 100);
-  run(b.proc, 100);
-  assert.equal(a.posted.length, b.posted.length);
-  a.posted.forEach((m, i) => assert.deepEqual(Array.from(m.data.ch0), Array.from(b.posted[i].data.ch0)));
+  const fromFile = load(FILE_CODE, { processorOptions: { bufSize: 2048 } });
+  const inline = load(INLINE_WORKLET_CODE, { processorOptions: { bufSize: 2048 } });
+  run(fromFile.processor, 100);
+  run(inline.processor, 100);
+  assert.equal(fromFile.posted.length, inline.posted.length);
+  fromFile.posted.forEach((message, messageIndex) => assert.deepEqual(Array.from(message.data.ch0), Array.from(inline.posted[messageIndex].data.ch0)));
 });

@@ -9,7 +9,7 @@
  *   alarm    a dm-alarm event sends a new report with the alarm and its module
  *   quiet    with no change, the page sends nothing (the keep-alive is 10 s)
  *
- * Why: before #87 a look each 3 s ran over the whole page with getBoundingClientRect (up to 243 ms a look), and slot
+ * Why: before #87 a look each 3 seconds ran over the whole page with getBoundingClientRect (up to 243 milliseconds a look), and slot
  * B was a copy of slot A. Runs NMOS-BCP-008.WBSps.ca/web/rack-report.ts in jsdom, with a fake IntersectionObserver
  * and a fake fetch (nothing goes to the Tap).
  *
@@ -34,29 +34,29 @@ const dom = new JSDOM(`<!doctype html><body>
     ${'<div class="m"><div class="wbs-mod-does">ECHO</div></div>'.repeat(5)}
   </div>
 </body>`, { url: 'http://localhost:5173/', pretendToBeVisual: true });
-const w = dom.window;
-globalThis.window = w;
-globalThis.document = w.document;
-globalThis.location = w.location;
-globalThis.Element = w.Element;
-globalThis.HTMLElement = w.HTMLElement;
-globalThis.Event = w.Event;
-globalThis.CustomEvent = w.CustomEvent;
+const domWindow = dom.window;
+globalThis.window = domWindow;
+globalThis.document = domWindow.document;
+globalThis.location = domWindow.location;
+globalThis.Element = domWindow.Element;
+globalThis.HTMLElement = domWindow.HTMLElement;
+globalThis.Event = domWindow.Event;
+globalThis.CustomEvent = domWindow.CustomEvent;
 
 // The fake observer: every element shows, except those of the hidden stage (display: none does not intersect).
 class FakeIO {
-  constructor(fn) { this.fn = fn; }
-  observe(el) { queueMicrotask(() => this.fn([{ target: el, isIntersecting: !el.closest('#echoStage') }])); }
+  constructor(callback) { this.fn = callback; }
+  observe(element) { queueMicrotask(() => this.fn([{ target: element, isIntersecting: !element.closest('#echoStage') }])); }
   unobserve() {}
 }
 globalThis.IntersectionObserver = FakeIO;
 // No layout may be read
 let layout = 0;
-w.Element.prototype.getBoundingClientRect = function () { layout++; return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; };
-Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { get() { layout++; return null; } });
+domWindow.Element.prototype.getBoundingClientRect = function () { layout++; return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; };
+Object.defineProperty(domWindow.HTMLElement.prototype, 'offsetParent', { get() { layout++; return null; } });
 // The fake fetch: keeps each body
 const posts = [];
-globalThis.fetch = async (url, init) => { posts.push(JSON.parse(init.body).rack); return { ok: true }; };
+globalThis.fetch = async (url, requestOptions) => { posts.push(JSON.parse(requestOptions.body).rack); return { ok: true }; };
 
 const out = await build({ input: 'NMOS-BCP-008.WBSps.ca/web/rack-report.ts', write: false, output: { format: 'esm' }, logLevel: 'silent' });
 const { startRackReport } = await import(`data:text/javascript;base64,${Buffer.from(out.output[0].code).toString('base64')}`);
@@ -64,42 +64,42 @@ const { startRackReport } = await import(`data:text/javascript;base64,${Buffer.f
 let bad = 0;
 /** Prints a fault and counts it. */
 const check = (ok, what) => { if (!ok) { console.log(`FAIL ${what}`); bad++; } };
-/** Waits ms milliseconds. */
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Waits the given milliseconds. */
+const wait = (milliseconds) => new Promise((wake) => setTimeout(wake, milliseconds));
 /** Gives the last report of a slot. */
-const lastOf = (slot) => posts.filter((p) => p.slot === slot).at(-1);
+const lastOf = (slot) => posts.filter((post) => post.slot === slot).at(-1);
 /**
- * Waits until `ok()` holds and no report came for 400 ms, at most 10 s. Why: a fixed 800 ms was too short on a busy
+ * Waits until `ok()` holds and no report came for 400 milliseconds, at most 10 seconds. Why: a fixed 800 milliseconds was too short on a busy
  * machine (the deploy runs its checks side by side), and the test failed with nothing wrong.
  */
 const settle = async (ok) => {
-  const t0 = Date.now();
-  let n = -1;
-  while (Date.now() - t0 < 10_000) {
-    if (ok() && posts.length === n) return;
-    n = posts.length;
+  const startedAt = Date.now();
+  let postCount = -1;
+  while (Date.now() - startedAt < 10_000) {
+    if (ok() && posts.length === postCount) return;
+    postCount = posts.length;
     await wait(400);
   }
 };
 
 startRackReport();
 await settle(() => lastOf('A')?.modules === 3 && lastOf('B')?.modules === 2); // the first look, the observer's answers, the look after them
-const a = lastOf('A'), b = lastOf('B');
-check(a?.name === 'FADERS' && a?.modules === 3, `scope: slot A = FADERS, 3 modules (is ${JSON.stringify(a)})`);
-check(b?.name === 'INTERCOM' && b?.modules === 2, `scope: slot B = INTERCOM, 2 modules (is ${JSON.stringify(b)})`);
+const firstSlotReport = lastOf('A'), secondSlotReport = lastOf('B');
+check(firstSlotReport?.name === 'FADERS' && firstSlotReport?.modules === 3, `scope: slot A = FADERS, 3 modules (is ${JSON.stringify(firstSlotReport)})`);
+check(secondSlotReport?.name === 'INTERCOM' && secondSlotReport?.modules === 2, `scope: slot B = INTERCOM, 2 modules (is ${JSON.stringify(secondSlotReport)})`);
 check(layout === 0, `layout: no getBoundingClientRect / offsetParent (read ${layout} times)`);
 
-const n = posts.length;
+const postCount = posts.length;
 await wait(1000);
-check(posts.length === n, `quiet: no report with no change (${posts.length - n} sent)`);
+check(posts.length === postCount, `quiet: no report with no change (${posts.length - postCount} sent)`);
 
 // A dot alarm comes on FADER 3, as setDotAlarm does it
-const scr = document.querySelector('#fadersStage .scr');
-scr.dataset.dmAlarm = 'NO SIGNAL: input 3';
-w.dispatchEvent(new w.CustomEvent('dm-alarm', { detail: scr }));
+const screen = document.querySelector('#fadersStage .scr');
+screen.dataset.dmAlarm = 'NO SIGNAL: input 3';
+domWindow.dispatchEvent(new domWindow.CustomEvent('dm-alarm', { detail: screen }));
 await settle(() => lastOf('A')?.alarms?.length > 0);
-const a2 = lastOf('A');
-check(a2?.alarms?.[0] === 'FADER 3: NO SIGNAL: input 3', `alarm: the alarm and its module are sent (is ${JSON.stringify(a2?.alarms)})`);
+const firstSlotReportAgain = lastOf('A');
+check(firstSlotReportAgain?.alarms?.[0] === 'FADER 3: NO SIGNAL: input 3', `alarm: the alarm and its module are sent (is ${JSON.stringify(firstSlotReportAgain?.alarms)})`);
 check(lastOf('B')?.alarms?.length === 0, 'alarm: slot B has no alarm');
 check(layout === 0, `layout: still none after the alarm (read ${layout} times)`);
 

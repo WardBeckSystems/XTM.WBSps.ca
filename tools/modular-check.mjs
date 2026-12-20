@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Modularity check for the XTM's module repositories (docs/DOCUMENTATION.md §4).
+ * Modularity check for the XTM's (Ward-Beck XTM console) module repositories (docs/DOCUMENTATION.md §4).
  *
  * What: for each submodule in .gitmodules, it reads every .ts file and finds each import that goes into another
  * submodule. It prints each one and exits with 1 if it finds one that is not in ALLOWED.
@@ -21,7 +21,7 @@ import { join, resolve, dirname, relative, sep } from 'node:path';
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
 
 /**
- * Imports between modules that are permitted for now, with the reason. Each line is "<from repo> -> <to repo>".
+ * Imports between modules that are permitted for now, with the reason. Each line is "<from repository> -> <to repository>".
  * Why: some faces use another module's art or data until it moves into the shell. The list makes each one visible.
  */
 const ALLOWED = new Map([
@@ -36,20 +36,20 @@ const ALLOWED = new Map([
 /** The submodules' folders, from .gitmodules. Why: only these are module repositories; src/ is the shell. */
 function submodules() {
   const text = readFileSync(join(ROOT, '.gitmodules'), 'utf8');
-  return [...text.matchAll(/^\s*path\s*=\s*(.+)$/gm)].map((m) => m[1].trim()).filter((p) => existsSync(join(ROOT, p)));
+  return [...text.matchAll(/^\s*path\s*=\s*(.+)$/gm)].map((match) => match[1].trim()).filter((path) => existsSync(join(ROOT, path)));
 }
 
-/** Every .ts file under `dir`, without node_modules, dist and nested git repositories. */
-function tsFiles(dir, top = true) {
+/** Every .ts file under `directory`, without node_modules, the build output folder and nested git repositories. */
+function typescriptFiles(directory, top = true) {
   const out = [];
-  for (const name of readdirSync(dir)) {
+  for (const name of readdirSync(directory)) {
     if (name === 'node_modules' || name === 'dist' || name === 'target' || name.startsWith('.')) continue;
-    const p = join(dir, name);
-    const st = statSync(p);
-    if (st.isDirectory()) {
-      if (!top && existsSync(join(p, '.git'))) continue; // a nested repository is checked as its own
-      out.push(...tsFiles(p, false));
-    } else if (name.endsWith('.ts') && !name.endsWith('.d.ts')) out.push(p);
+    const path = join(directory, name);
+    const stats = statSync(path);
+    if (stats.isDirectory()) {
+      if (!top && existsSync(join(path, '.git'))) continue; // a nested repository is checked as its own
+      out.push(...typescriptFiles(path, false));
+    } else if (name.endsWith('.ts') && !name.endsWith('.d.ts')) out.push(path);
   }
   return out;
 }
@@ -57,29 +57,29 @@ function tsFiles(dir, top = true) {
 const mods = submodules();
 /** The submodule that holds `file`, or null (the shell). */
 const owner = (file) => {
-  const rel = relative(ROOT, file);
-  return mods.filter((m) => rel === m || rel.startsWith(m + sep)).sort((a, b) => b.length - a.length)[0] ?? null;
+  const relativePath = relative(ROOT, file);
+  return mods.filter((modulePath) => relativePath === modulePath || relativePath.startsWith(modulePath + sep)).sort((first, second) => second.length - first.length)[0] ?? null;
 };
 
 const found = [];
-for (const m of mods) {
-  for (const f of tsFiles(join(ROOT, m))) {
-    const src = readFileSync(f, 'utf8');
-    for (const [, spec] of src.matchAll(/(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g)) {
-      if (!spec || !spec.startsWith('.')) continue;
-      const to = owner(resolve(dirname(f), spec));
-      if (to && to !== m) found.push({ from: m, to, file: relative(ROOT, f), spec });
+for (const modulePath of mods) {
+  for (const file of typescriptFiles(join(ROOT, modulePath))) {
+    const source = readFileSync(file, 'utf8');
+    for (const [, specifier] of source.matchAll(/(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+      if (!specifier || !specifier.startsWith('.')) continue;
+      const to = owner(resolve(dirname(file), specifier));
+      if (to && to !== modulePath) found.push({ from: modulePath, to, file: relative(ROOT, file), specifier });
     }
   }
 }
 
 const list = process.argv.includes('--list');
 let bad = 0;
-for (const e of found) {
-  const key = `${e.from} -> ${e.to}`;
+for (const edge of found) {
+  const key = `${edge.from} -> ${edge.to}`;
   const ok = ALLOWED.has(key);
   if (!ok) bad++;
-  if (!ok || list) console.log(`${ok ? 'allowed' : 'NOT ALLOWED'}  ${key}  (${e.file}: ${e.spec})${ok ? `  — ${ALLOWED.get(key)}` : ''}`);
+  if (!ok || list) console.log(`${ok ? 'allowed' : 'NOT ALLOWED'}  ${key}  (${edge.file}: ${edge.specifier})${ok ? `  — ${ALLOWED.get(key)}` : ''}`);
 }
 console.log(`${mods.length} module repositories, ${found.length} imports between modules, ${bad} not allowed`);
 
@@ -97,14 +97,14 @@ const TAP_WORDS = new Map([
 ]);
 const IN_SENTENCE = /['"`][^'"`]*\s[^'"`]*https?:\/\/(localhost|127\.0\.0\.1):8467\b/;
 let literals = 0;
-for (const f of [...tsFiles(join(ROOT, 'src')), ...mods.flatMap((m) => tsFiles(join(ROOT, m)))]) {
-  if (relative(ROOT, f) === TAP_BASE) continue;
-  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
-    const t = line.trim();
-    if (t.startsWith('*') || t.startsWith('//') || t.startsWith('/*') || !TAP_LITERAL.test(line)) return;
-    if (TAP_WORDS.has(relative(ROOT, f)) && IN_SENTENCE.test(line)) return;
+for (const file of [...typescriptFiles(join(ROOT, 'src')), ...mods.flatMap((modulePath) => typescriptFiles(join(ROOT, modulePath)))]) {
+  if (relative(ROOT, file) === TAP_BASE) continue;
+  readFileSync(file, 'utf8').split('\n').forEach((line, lineIndex) => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('*') || trimmed.startsWith('//') || trimmed.startsWith('/*') || !TAP_LITERAL.test(line)) return;
+    if (TAP_WORDS.has(relative(ROOT, file)) && IN_SENTENCE.test(line)) return;
     literals++;
-    console.log(`TAP ADDRESS  ${relative(ROOT, f)}:${i + 1}: use tapBase() from src/core/tap-base.ts`);
+    console.log(`TAP ADDRESS  ${relative(ROOT, file)}:${lineIndex + 1}: use tapBase() from src/core/tap-base.ts`);
   });
 }
 console.log(`${literals} literal Tap addresses outside src/core/tap-base.ts`);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * check-page-has.mjs: finds the CSS rules that make the whole page restyle on small changes (#76).
+ * check-page-has.mjs: finds the CSS (Cascading Style Sheets) rules that make the whole page restyle on small changes (#76).
  *
  *   page :has   html:has(…), body:has(…) or :root:has(…), unless the argument is only "> body.<class>" (the theme
  *               rules: they change only when the theme changes)
@@ -11,7 +11,7 @@
  * argument names changes; with [style*=…] in it, that is every inline style change on the page. Put a class on the
  * element from the code that changes the state instead (src/app/lower-unit-switcher.ts markBothFaders).
  *
- * Reads the CSS files tracked in the XTM and in each of its module repos (git ls-files: css/ and each module web/ folder, not dist/).
+ * Reads the CSS files tracked in the XTM (Ward-Beck XTM console) and in each of its module repositories (git ls-files: css/ and each module web/ folder, not dist/).
  *
  * Usage: node tools/check-page-has.mjs [--self-test]   Exit 1 on any such rule.
  */
@@ -28,14 +28,14 @@ const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
  */
 export function faults(css) {
   const out = [];
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
-  text.split('\n').forEach((line, i) => {
-    for (const m of line.matchAll(/(^|[\s,>+~(])(html|body|:root):has\(/g)) {
-      const arg = argument(line, m.index + m[0].length);
-      if (!/^>\s*body(\.[\w-]+)+$/.test(arg.trim())) out.push(`${i + 1}: page :has  ${line.trim().slice(0, 140)}`);
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, (commentText) => commentText.replace(/[^\n]/g, ' '));
+  text.split('\n').forEach((line, lineIndex) => {
+    for (const match of line.matchAll(/(^|[\s,>+~(])(html|body|:root):has\(/g)) {
+      const argumentText = argument(line, match.index + match[0].length);
+      if (!/^>\s*body(\.[\w-]+)+$/.test(argumentText.trim())) out.push(`${lineIndex + 1}: page :has  ${line.trim().slice(0, 140)}`);
     }
-    for (const m of line.matchAll(/:has\(/g)) {
-      if (/\[\s*style\b/.test(argument(line, m.index + m[0].length))) out.push(`${i + 1}: style :has  ${line.trim().slice(0, 140)}`);
+    for (const match of line.matchAll(/:has\(/g)) {
+      if (/\[\s*style\b/.test(argument(line, match.index + match[0].length))) out.push(`${lineIndex + 1}: style :has  ${line.trim().slice(0, 140)}`);
     }
   });
   return out;
@@ -44,31 +44,31 @@ export function faults(css) {
 /**
  * Returns the text inside the brackets that open just before index at (up to the bracket that closes them).
  *
- * Why: a :has() argument can hold brackets of its own (:not(…), [attr]), so a regular expression cannot find its end.
+ * Why: a :has() argument can hold brackets of its own (:not(…), [attribute]), so a regular expression cannot find its end.
  */
 function argument(line, at) {
-  let depth = 1, i = at;
-  for (; i < line.length && depth; i++) {
-    if (line[i] === '(') depth++;
-    else if (line[i] === ')') depth--;
+  let depth = 1, position = at;
+  for (; position < line.length && depth; position++) {
+    if (line[position] === '(') depth++;
+    else if (line[position] === ')') depth--;
   }
-  return line.slice(at, depth ? i : i - 1);
+  return line.slice(at, depth ? position : position - 1);
 }
 
 /**
- * Returns the CSS files to check: those git tracks in the XTM (not dist/) and in each module repo it holds.
+ * Returns the CSS files to check: those git tracks in the XTM (not dist/) and in each module repository it holds.
  *
- * Why: the module repos keep their own CSS (Faders.WBSps.ca/web/faders.css), and dist/ is a build of the same rules.
+ * Why: the module repositories keep their own CSS (Faders.WBSps.ca/web/faders.css), and dist/ is a build of the same rules.
  */
 function cssFiles() {
-  const ls = (dir) => {
-    try { return execFileSync('git', ['-C', dir, 'ls-files', '--', '*.css'], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { return []; }
+  const listFiles = (directory) => {
+    try { return execFileSync('git', ['-C', directory, 'ls-files', '--', '*.css'], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { return []; }
   };
-  const files = ls(ROOT).filter((f) => !f.startsWith('dist/')).map((f) => join(ROOT, f));
-  const subs = existsSync(join(ROOT, '.gitmodules')) ? [...readFileSync(join(ROOT, '.gitmodules'), 'utf8').matchAll(/path = (.+)/g)].map((m) => m[1].trim()) : [];
-  for (const s of subs) {
-    if (!existsSync(join(ROOT, s, 'web'))) continue;
-    files.push(...ls(join(ROOT, s)).filter((f) => f.startsWith('web/')).map((f) => join(ROOT, s, f)));
+  const files = listFiles(ROOT).filter((file) => !file.startsWith('dist/')).map((file) => join(ROOT, file));
+  const subs = existsSync(join(ROOT, '.gitmodules')) ? [...readFileSync(join(ROOT, '.gitmodules'), 'utf8').matchAll(/path = (.+)/g)].map((match) => match[1].trim()) : [];
+  for (const submodule of subs) {
+    if (!existsSync(join(ROOT, submodule, 'web'))) continue;
+    files.push(...listFiles(join(ROOT, submodule)).filter((file) => file.startsWith('web/')).map((file) => join(ROOT, submodule, file)));
   }
   return files;
 }
@@ -93,9 +93,9 @@ if (process.argv.includes('--self-test')) {
   if (bad) process.exit(1);
 }
 
-let n = 0;
-for (const f of cssFiles()) {
-  for (const x of faults(readFileSync(f, 'utf8'))) { console.log(`${f.slice(ROOT.length + 1)}:${x}`); n++; }
+let faultCount = 0;
+for (const file of cssFiles()) {
+  for (const fault of faults(readFileSync(file, 'utf8'))) { console.log(`${file.slice(ROOT.length + 1)}:${fault}`); faultCount++; }
 }
-console.log(n ? `${n} rule(s) that restyle the whole page (#76)` : 'no page-wide :has() rule');
-process.exit(n ? 1 : 0);
+console.log(faultCount ? `${faultCount} rule(s) that restyle the whole page (#76)` : 'no page-wide :has() rule');
+process.exit(faultCount ? 1 : 0);
