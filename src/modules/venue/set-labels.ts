@@ -21,6 +21,12 @@ export interface Label {
   /** True for a name below its item: y is then its head. */
   under?: boolean;
 }
+/**
+ * Keeps the names whose item is in the window: an item outside it gets no name, not one pulled in to the edge (user,
+ * 2026-12-20: "only the stuff within the window deserves a label").
+ */
+const inWindow = (labels: Label[], canvasWidth: number, canvasHeight: number): Label[] =>
+  labels.filter((label) => label.anchorHorizontal >= 0 && label.anchorHorizontal <= canvasWidth && label.anchorVertical >= 0 && label.anchorVertical <= canvasHeight);
 /** The box of a name: left, top, right, bottom. */
 export type Box = [number, number, number, number];
 const over = (first: Box, second: Box) => first[0] < second[2] && first[2] > second[0] && first[1] < second[3] && first[3] > second[1];
@@ -92,11 +98,12 @@ const kept = new WeakMap<CanvasRenderingContext2D, Map<string, { signature: stri
  * Writes names at their usual places, each clear of `boxes` and of the others, and adds them to `boxes`. `list` is the
  * name of the list (its layout is kept).
  * - Names with `kinds`: when two of them would touch, all of them take the next shorter kind.
- * - A name past the edge of the set moves in. A name that still touches goes to the nearest free place, with an arrow to its item.
+ * - A name whose item is outside the window is not written. A name past the edge of the set moves in. A name that still touches goes to the nearest free place, with an arrow to its item.
  *
  * Why: the names of the announcers along the front of a set ran into each other (a fault report, 2026-12-17).
  */
-export function labelsNear(context: CanvasRenderingContext2D, list: string, labels: Label[], pixelRatio: number, canvasWidth: number, canvasHeight: number, boxes: Box[]): void {
+export function labelsNear(context: CanvasRenderingContext2D, list: string, allLabels: Label[], pixelRatio: number, canvasWidth: number, canvasHeight: number, boxes: Box[]): void {
+  const labels = inWindow(allLabels, canvasWidth, canvasHeight);
   if (!labels.length) return;
   const signature = JSON.stringify([canvasWidth, canvasHeight, labels.map((label) => [label.kinds ?? label.text, Math.round(label.horizontal), Math.round(label.vertical), label.font]), boxes.map((box) => box.map(Math.round))]);
   let mine = kept.get(context);
@@ -137,7 +144,8 @@ export function labelsNear(context: CanvasRenderingContext2D, list: string, labe
  *
  * Why: the set calls it after it draws all columns.
  */
-export function labelsOut(context: CanvasRenderingContext2D, labels: Label[], pixelRatio: number, canvasWidth: number, canvasHeight: number, boxes: Box[] = []): void {
+export function labelsOut(context: CanvasRenderingContext2D, allLabels: Label[], pixelRatio: number, canvasWidth: number, canvasHeight: number, boxes: Box[] = []): void {
+  const labels = inWindow(allLabels, canvasWidth, canvasHeight);
   if (!labels.length) return;
   const tight = labels.filter((label) => labels.some((other) => other !== label && Math.hypot(other.anchorHorizontal - label.anchorHorizontal, other.anchorVertical - label.anchorVertical) < 80 * pixelRatio));
   const middle = tight.length ? tight : labels;
